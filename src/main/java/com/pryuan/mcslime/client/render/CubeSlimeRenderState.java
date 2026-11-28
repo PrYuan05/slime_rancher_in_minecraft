@@ -14,4 +14,5 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float squish = 0.0F;
     public float visualScale = 1.0F;
     public boolean isTarr = false;
+    public String chickenVariant = "hen_hen";
 }

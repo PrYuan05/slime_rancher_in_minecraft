@@ -52,6 +52,8 @@ public class McSlimeClient {
 
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
+        event.registerLayerDefinition(CubeSlimeModel.FACE_LAYER_LOCATION, CubeSlimeModel::createFaceLayer);
+        event.registerLayerDefinition(ExtraEntityRenderers.CHICKEN_LAYER_LOCATION, ExtraEntityRenderers.SRChickenModel::createBodyLayer);
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

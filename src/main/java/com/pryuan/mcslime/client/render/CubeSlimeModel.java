@@ -7,20 +7,25 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
- * Cube Slimes-inspired 3D model:
- * - Inner opaque jelly core + outer glossy cube shell
- * - Optional 3D Honeycomb Crown (Honey & Honey Largos)
- * - Optional 3D Wearable Fashion Accessories (Ribbon Bow, Sunglasses, Mini Crown, Top Hat, Hydro Bubble!)
+ * Cube Slimes-inspired 3D model with clean zero-overlap 64x64 UV layout:
+ * - Outer glossy translucent cube shell (0,0 -> 48x24)
+ * - Inner opaque jelly core (0,24 -> 36x18)
+ * - 3D Honeycomb Crown (0,42 -> 32x11)
+ * - 3D Wearable Fashion Accessories (Mini Crown 0,53; Bow 36,24; Shades 36,28; Top Hat 32,42; Hydro Bubble)
+ * - Dedicated 16x16 Face Overlay Model for dynamic Slime Rancher 2 expressions!
  */
 public class CubeSlimeModel extends EntityModel<CubeSlimeRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(McSlimeMod.id("cube_slime"), "main");
+    public static final ModelLayerLocation FACE_LAYER_LOCATION =
+            new ModelLayerLocation(McSlimeMod.id("cube_slime_face"), "main");
 
     private final ModelPart outerBody;
     private final ModelPart innerCore;
@@ -47,51 +52,67 @@ public class CubeSlimeModel extends EntityModel<CubeSlimeRenderState> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Outer translucent jelly cube (12x12x12 centered)
+        // Outer translucent jelly cube: 12x12x12 -> UV (0..47, 0..23)
         root.addOrReplaceChild("outer_body",
                 CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, 12.0F, -6.0F, 12.0F, 12.0F, 12.0F),
                 PartPose.ZERO);
 
-        // Inner solid jelly core (9x9x9)
+        // Inner solid jelly core: 9x9x9 -> UV (0..35, 24..41)
         root.addOrReplaceChild("inner_core",
-                CubeListBuilder.create().texOffs(32, 0).addBox(-4.5F, 13.5F, -4.5F, 9.0F, 9.0F, 9.0F),
+                CubeListBuilder.create().texOffs(0, 24).addBox(-4.5F, 13.5F, -4.5F, 9.0F, 9.0F, 9.0F),
                 PartPose.ZERO);
 
-        // 3D Honeycomb crown for Honey Slimes & Honey Largos
+        // 3D Honeycomb crown: 8x3x8 -> UV (0..31, 42..52)
         root.addOrReplaceChild("honeycomb_crown",
-                CubeListBuilder.create().texOffs(0, 32).addBox(-4.0F, 9.0F, -4.0F, 8.0F, 3.0F, 8.0F),
+                CubeListBuilder.create().texOffs(0, 42).addBox(-4.0F, 9.0F, -4.0F, 8.0F, 3.0F, 8.0F),
                 PartPose.ZERO);
 
-        // Wearable 3D Fashion Accessories
+        // Wearable 3D Fashion Accessories (non-overlapping 64x64 regions)
         root.addOrReplaceChild("acc_bow",
                 CubeListBuilder.create()
-                        .texOffs(32, 32).addBox(-5.0F, 9.5F, -1.5F, 4.0F, 2.5F, 2.0F)
-                        .texOffs(32, 32).addBox(1.0F, 9.5F, -1.5F, 4.0F, 2.5F, 2.0F),
+                        .texOffs(36, 24).addBox(-5.0F, 9.8F, -1.5F, 4.0F, 2.0F, 2.0F)
+                        .texOffs(36, 24).addBox(1.0F, 9.8F, -1.5F, 4.0F, 2.0F, 2.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("acc_crown",
-                CubeListBuilder.create().texOffs(0, 32).addBox(-3.5F, 8.5F, -3.5F, 7.0F, 3.5F, 7.0F),
+                CubeListBuilder.create().texOffs(0, 53).addBox(-3.0F, 9.0F, -3.0F, 6.0F, 3.0F, 6.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("acc_top_hat",
                 CubeListBuilder.create()
-                        .texOffs(32, 32).addBox(-5.0F, 10.5F, -5.0F, 10.0F, 1.5F, 10.0F)
-                        .texOffs(32, 32).addBox(-3.5F, 5.5F, -3.5F, 7.0F, 5.0F, 7.0F),
+                        .texOffs(32, 42).addBox(-4.0F, 11.0F, -4.0F, 8.0F, 1.0F, 8.0F)
+                        .texOffs(32, 51).addBox(-3.0F, 7.0F, -3.0F, 6.0F, 4.0F, 6.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("acc_shades",
                 CubeListBuilder.create()
-                        .texOffs(32, 32).addBox(-5.0F, 15.0F, -6.6F, 4.0F, 2.5F, 1.0F)
-                        .texOffs(32, 32).addBox(1.0F, 15.0F, -6.6F, 4.0F, 2.5F, 1.0F)
-                        .texOffs(32, 32).addBox(-1.0F, 15.5F, -6.6F, 2.0F, 1.0F, 1.0F),
+                        .texOffs(36, 28).addBox(-5.0F, 15.0F, -6.5F, 4.0F, 2.0F, 1.0F)
+                        .texOffs(36, 28).addBox(1.0F, 15.0F, -6.5F, 4.0F, 2.0F, 1.0F)
+                        .texOffs(36, 31).addBox(-1.0F, 15.5F, -6.5F, 2.0F, 1.0F, 1.0F),
                 PartPose.ZERO);
 
-        // Hydro Bubble dome protecting Puddle Slimes on dry land!
+        // Hydro Bubble dome protecting Puddle Slimes on dry land (inflated outer shell)
         root.addOrReplaceChild("acc_bubble",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-7.5F, 10.5F, -7.5F, 15.0F, 14.5F, 15.0F),
+                CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, 12.0F, -6.0F, 12.0F, 12.0F, 12.0F, new CubeDeformation(1.6F)),
                 PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    public static LayerDefinition createFaceLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        // Maps the central 12x12 region (u=2..14, v=2..14) of each 16x16 face_<key>.png onto the front (-Z) cube face!
+        root.addOrReplaceChild("face_quad",
+                CubeListBuilder.create().texOffs(2, 2).addBox(-6.0F, 12.0F, -6.06F, 12.0F, 12.0F, 0.0F),
+                PartPose.ZERO);
+        return LayerDefinition.create(mesh, 16, 16);
+    }
+
+    public static class FaceModel extends EntityModel<CubeSlimeRenderState> {
+        public FaceModel(ModelPart root) {
+            super(root);
+        }
     }
 
     @Override
