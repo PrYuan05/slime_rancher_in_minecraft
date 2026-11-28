@@ -1,0 +1,130 @@
+package com.pryuan.mcslime.registry;
+
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.item.EmeraldPouchItem;
+import com.pryuan.mcslime.item.FashionAccessoryItem;
+import com.pryuan.mcslime.item.RanchZoningToolItem;
+import com.pryuan.mcslime.item.SlimeToyItem;
+import com.pryuan.mcslime.item.SlimepediaItem;
+import com.pryuan.mcslime.item.VacpackItem;
+import com.pryuan.mcslime.slime.FashionAccessory;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class McSlimeItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(McSlimeMod.MODID);
+
+    // Core Tools & Guides
+    public static final DeferredItem<VacpackItem> VACPACK =
+            ITEMS.registerItem("vacpack", VacpackItem::new);
+    public static final DeferredItem<SlimepediaItem> SLIMEPEDIA =
+            ITEMS.registerItem("slimepedia", SlimepediaItem::new);
+    public static final DeferredItem<EmeraldPouchItem> EMERALD_POUCH =
+            ITEMS.registerItem("emerald_pouch", EmeraldPouchItem::new);
+    public static final DeferredItem<RanchZoningToolItem> RANCH_ZONING_TOOL =
+            ITEMS.registerItem("ranch_zoning_tool", RanchZoningToolItem::new);
+
+    // Plorts
+    public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort");
+    public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort");
+    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort");
+
+    // Strict SR2 Exclusive Foods (plantable veggies use BlockItem -> SlimeCropBlock!)
+    public static final DeferredItem<Item> POGOFRUIT = ITEMS.registerSimpleItem("pogofruit",
+            p -> p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.4F).build()));
+    public static final DeferredItem<Item> MINT_MANGO = ITEMS.registerSimpleItem("mint_mango",
+            p -> p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build()));
+    public static final DeferredItem<BlockItem> SLIME_CARROT = ITEMS.registerItem("slime_carrot",
+            p -> new BlockItem(McSlimeBlocks.SLIME_CARROT_CROP.get(),
+                    p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build())));
+    public static final DeferredItem<BlockItem> WATER_LETTUCE = ITEMS.registerItem("water_lettuce",
+            p -> new BlockItem(McSlimeBlocks.WATER_LETTUCE_CROP.get(),
+                    p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).build())));
+
+    // Favorite Slime Toys
+    public static final DeferredItem<SlimeToyItem> BEACH_BALL =
+            ITEMS.registerItem("beach_ball", p -> new SlimeToyItem("beach_ball", p));
+    public static final DeferredItem<SlimeToyItem> BUZZY_BEE =
+            ITEMS.registerItem("buzzy_bee", p -> new SlimeToyItem("buzzy_bee", p));
+    public static final DeferredItem<SlimeToyItem> RUBBER_DUCKY =
+            ITEMS.registerItem("rubber_ducky", p -> new SlimeToyItem("rubber_ducky", p));
+
+    // Pet Fashion Accessories
+    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_RIBBON_BOW =
+            ITEMS.registerItem("accessory_ribbon_bow", p -> new FashionAccessoryItem(FashionAccessory.RIBBON_BOW, p));
+    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_SUNGLASSES =
+            ITEMS.registerItem("accessory_sunglasses", p -> new FashionAccessoryItem(FashionAccessory.SUNGLASSES, p));
+    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_MINI_CROWN =
+            ITEMS.registerItem("accessory_mini_crown", p -> new FashionAccessoryItem(FashionAccessory.MINI_CROWN, p));
+    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_FLOWER_CROWN =
+            ITEMS.registerItem("accessory_flower_crown", p -> new FashionAccessoryItem(FashionAccessory.FLOWER_CROWN, p));
+    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_TOP_HAT =
+            ITEMS.registerItem("accessory_top_hat", p -> new FashionAccessoryItem(FashionAccessory.TOP_HAT, p));
+    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_HYDRO_BUBBLE =
+            ITEMS.registerItem("accessory_hydro_bubble", p -> new FashionAccessoryItem(FashionAccessory.HYDRO_BUBBLE, p));
+
+    // Block Items
+    public static final DeferredItem<BlockItem> REFINERY_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY);
+    public static final DeferredItem<BlockItem> PLORT_MARKET_BOARD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_MARKET_BOARD);
+    public static final DeferredItem<BlockItem> SPRINKLER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SPRINKLER);
+    public static final DeferredItem<BlockItem> NUTRIENT_SOIL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.NUTRIENT_SOIL);
+    public static final DeferredItem<BlockItem> AIR_NET_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AIR_NET_PROJECTOR);
+    public static final DeferredItem<BlockItem> PLORT_COLLECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_COLLECTOR);
+    public static final DeferredItem<BlockItem> AUTO_FEEDER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AUTO_FEEDER);
+    public static final DeferredItem<BlockItem> SLIME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_MUSIC_BOX);
+    public static final DeferredItem<BlockItem> SOLAR_SHIELD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SOLAR_SHIELD);
+    public static final DeferredItem<BlockItem> TREASURE_POD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TREASURE_POD);
+    public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
+    public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
+
+    // Spawn Eggs (MC 26.3 uses Properties.spawnEgg(EntityType))
+    public static final DeferredItem<SpawnEggItem> PINK_SLIME_SPAWN_EGG = ITEMS.registerItem("pink_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.PINK_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> HONEY_SLIME_SPAWN_EGG = ITEMS.registerItem("honey_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.HONEY_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> PUDDLE_SLIME_SPAWN_EGG = ITEMS.registerItem("puddle_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.PUDDLE_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> TARR_SLIME_SPAWN_EGG = ITEMS.registerItem("tarr_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.TARR_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> HEN_HEN_SPAWN_EGG = ITEMS.registerItem("hen_hen_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.HEN_HEN.get())));
+    public static final DeferredItem<SpawnEggItem> ROOSTRO_SPAWN_EGG = ITEMS.registerItem("roostro_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.ROOSTRO.get())));
+    public static final DeferredItem<SpawnEggItem> CHICKADOO_SPAWN_EGG = ITEMS.registerItem("chickadoo_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.CHICKADOO.get())));
+
+    public static Item getPlortItem(SlimeSpecies species) {
+        return switch (species) {
+            case PINK -> PINK_PLORT.get();
+            case HONEY -> HONEY_PLORT.get();
+            case PUDDLE -> PUDDLE_PLORT.get();
+        };
+    }
+
+    public static Item getToyItem(String toyId) {
+        return switch (toyId) {
+            case "buzzy_bee" -> BUZZY_BEE.get();
+            case "rubber_ducky" -> RUBBER_DUCKY.get();
+            default -> BEACH_BALL.get();
+        };
+    }
+
+    public static Item getAccessoryItem(FashionAccessory accessory) {
+        return switch (accessory) {
+            case RIBBON_BOW -> ACCESSORY_RIBBON_BOW.get();
+            case SUNGLASSES -> ACCESSORY_SUNGLASSES.get();
+            case MINI_CROWN -> ACCESSORY_MINI_CROWN.get();
+            case FLOWER_CROWN -> ACCESSORY_FLOWER_CROWN.get();
+            case TOP_HAT -> ACCESSORY_TOP_HAT.get();
+            case HYDRO_BUBBLE -> ACCESSORY_HYDRO_BUBBLE.get();
+            case NONE -> null;
+        };
+    }
+
+    private McSlimeItems() {}
+}

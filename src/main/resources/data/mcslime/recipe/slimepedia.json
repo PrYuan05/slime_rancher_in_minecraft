@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "mcslime:pink_plort"
+  ],
+  "result": {
+    "id": "mcslime:slimepedia",
+    "count": 1
+  }
+}

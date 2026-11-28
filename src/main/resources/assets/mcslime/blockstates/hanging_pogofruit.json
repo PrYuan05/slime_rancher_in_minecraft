@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "mcslime:block/hanging_pogofruit_stage0"
+    },
+    "age=1": {
+      "model": "mcslime:block/hanging_pogofruit_stage1"
+    },
+    "age=2": {
+      "model": "mcslime:block/hanging_pogofruit_stage2"
+    }
+  }
+}

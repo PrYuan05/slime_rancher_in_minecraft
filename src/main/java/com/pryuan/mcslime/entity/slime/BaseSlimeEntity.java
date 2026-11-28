@@ -1,0 +1,714 @@
+package com.pryuan.mcslime.entity.slime;
+
+import com.pryuan.mcslime.McSlimeConfig;
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
+import com.pryuan.mcslime.item.FashionAccessoryItem;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.slime.FashionAccessory;
+import com.pryuan.mcslime.slime.RadiantSavedData;
+import com.pryuan.mcslime.slime.SlimeDiet;
+import com.pryuan.mcslime.slime.SlimeExpression;
+import com.pryuan.mcslime.slime.SlimeFoodRegistry;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Core Slime Rancher 2 slime entity supporting:
+ * - Strict SR2 dietary rules + 2x favorite food plort drops
+ * - Largo transformation on eating a second species' plort
+ * - Honey plort sweet aroma attraction
+ * - Puddle slime water dependency, shyness cap (3 normal / 4 with Rubber Ducky), & Hydro Bubble land protection
+ * - Radiant (★) shiny variant + star sparkles
+ * - Never starves to death; deep pet bonding (petting, friendship Lv.1-5, wearable accessories, companion follow + buffs)
+ * - Procedural Squash & Stretch hop animation + dynamic facial expressions
+ */
+public class BaseSlimeEntity extends PathfinderMob {
+    private static final EntityDataAccessor<String> DATA_SPECIES =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_EXPRESSION =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_RADIANT =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> DATA_ACCESSORY =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_FRIENDSHIP =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_COMPANION =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_HUNGER =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_AGITATION =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+
+    // Client-side squash-and-stretch animation fields
+    public float squish = 0.0F;
+    public float oSquish = 0.0F;
+    public float targetSquish = 0.0F;
+    private boolean wasOnGroundLastTick = false;
+
+    // Gameplay timers
+    protected int hopCooldown = 25;
+    protected int hungerTimer = 0;
+    protected int eatCooldown = 0;
+    protected int petCooldown = 0;
+    protected int puddlePlortTimer = 0;
+    protected int outOfWaterTicks = 0;
+    protected int friendshipPoints = 0;
+    @Nullable
+    protected UUID ownerUuid;
+
+    public BaseSlimeEntity(EntityType<? extends BaseSlimeEntity> type, Level level) {
+        super(type, level);
+        this.setPersistenceRequired();
+    }
+
+    public static AttributeSupplier.Builder createSlimeAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.28D)
+                .add(Attributes.FOLLOW_RANGE, 16.0D);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
+        builder.define(DATA_EXPRESSION, SlimeExpression.HAPPY.ordinal());
+        builder.define(DATA_RADIANT, false);
+        builder.define(DATA_ACCESSORY, FashionAccessory.NONE.getId());
+        builder.define(DATA_FRIENDSHIP, 1);
+        builder.define(DATA_COMPANION, false);
+        builder.define(DATA_HUNGER, 20);      // 0 (full) .. 100 (very hungry)
+        builder.define(DATA_AGITATION, 0);    // 0 (calm) .. 100 (very agitated)
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85D));
+        this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+    }
+
+    // --- Accessors ---
+    public SlimeSpecies getSpecies() {
+        return SlimeSpecies.byId(this.entityData.get(DATA_SPECIES));
+    }
+
+    public void setSpecies(SlimeSpecies species) {
+        this.entityData.set(DATA_SPECIES, species.getId());
+    }
+
+    public SlimeExpression getExpression() {
+        return SlimeExpression.byOrdinal(this.entityData.get(DATA_EXPRESSION));
+    }
+
+    public void setExpression(SlimeExpression expr) {
+        this.entityData.set(DATA_EXPRESSION, expr.ordinal());
+    }
+
+    public boolean isRadiant() {
+        return this.entityData.get(DATA_RADIANT);
+    }
+
+    public void setRadiant(boolean radiant) {
+        this.entityData.set(DATA_RADIANT, radiant);
+    }
+
+    public FashionAccessory getAccessory() {
+        return FashionAccessory.byId(this.entityData.get(DATA_ACCESSORY));
+    }
+
+    public void setAccessory(FashionAccessory accessory) {
+        this.entityData.set(DATA_ACCESSORY, accessory.getId());
+    }
+
+    public int getFriendshipLevel() {
+        return this.entityData.get(DATA_FRIENDSHIP);
+    }
+
+    public void setFriendshipLevel(int level) {
+        this.entityData.set(DATA_FRIENDSHIP, Math.max(1, Math.min(5, level)));
+    }
+
+    public boolean isCompanionMode() {
+        return this.entityData.get(DATA_COMPANION);
+    }
+
+    public void setCompanionMode(boolean companion) {
+        this.entityData.set(DATA_COMPANION, companion);
+    }
+
+    public int getHunger() {
+        return this.entityData.get(DATA_HUNGER);
+    }
+
+    public void setHunger(int hunger) {
+        this.entityData.set(DATA_HUNGER, Math.max(0, Math.min(100, hunger)));
+    }
+
+    public int getAgitation() {
+        return this.entityData.get(DATA_AGITATION);
+    }
+
+    public void setAgitation(int agitation) {
+        this.entityData.set(DATA_AGITATION, Math.max(0, Math.min(100, agitation)));
+    }
+
+    @Nullable
+    public UUID getOwnerUuid() {
+        return ownerUuid;
+    }
+
+    public void setOwnerUuid(@Nullable UUID ownerUuid) {
+        this.ownerUuid = ownerUuid;
+    }
+
+    public boolean isHungry() {
+        return getHunger() >= 35;
+    }
+
+    public void calmDown(int amount) {
+        setAgitation(getAgitation() - amount);
+    }
+
+    public void addFriendshipPoints(int points) {
+        this.friendshipPoints += points;
+        int newLevel = Math.min(5, 1 + (this.friendshipPoints / 25));
+        if (newLevel > getFriendshipLevel()) {
+            setFriendshipLevel(newLevel);
+        }
+    }
+
+    @Override
+    public Component getName() {
+        Component base = super.getName();
+        if (isRadiant() && !hasCustomName()) {
+            return Component.translatable("species.mcslime.radiant_prefix")
+                    .append(" ")
+                    .append(base);
+        }
+        return base;
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            EntitySpawnReason spawnReason,
+            @Nullable SpawnGroupData groupData
+    ) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        if (level instanceof ServerLevel serverLevel && !isRadiant()) {
+            if (RadiantSavedData.get(serverLevel).rollNextSpawn(getSpecies())) {
+                setRadiant(true);
+            }
+        }
+        return data;
+    }
+
+    // --- Diet & Eating Logic (Strict SR2 rules) ---
+    public boolean canEatItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        // Check plorts for Largo / Tarr transformation
+        if (McSlimeMod.MODID.equals(key.getNamespace()) && key.getPath().endsWith("_plort")) {
+            SlimeSpecies plortSpecies = SlimeSpecies.byPlortId(key.getPath());
+            return canEatPlort(plortSpecies);
+        }
+        return SlimeFoodRegistry.isSlimeEdibleItem(getSpecies().getDiet(), key.getNamespace(), key.getPath());
+    }
+
+    protected boolean canEatPlort(@Nullable SlimeSpecies plortSpecies) {
+        return plortSpecies != null && SlimeSpecies.canFormLargo(getSpecies(), plortSpecies);
+    }
+
+    public boolean isFavoriteFoodStack(ItemStack stack) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return McSlimeMod.MODID.equals(key.getNamespace()) && getSpecies().isFavoriteFood(key.getPath());
+    }
+
+    public boolean canEatChicken() {
+        return getSpecies().getDiet().acceptsFoodCategory(SlimeDiet.MEAT);
+    }
+
+    public boolean feedItem(ItemStack stack, @Nullable Player feeder) {
+        if (this.level().isClientSide() || !canEatItem(stack)) {
+            return false;
+        }
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (McSlimeMod.MODID.equals(key.getNamespace()) && key.getPath().endsWith("_plort")) {
+            SlimeSpecies plortSpecies = SlimeSpecies.byPlortId(key.getPath());
+            if (plortSpecies != null) {
+                return onConsumePlort(plortSpecies);
+            }
+        }
+
+        boolean favorite = isFavoriteFoodStack(stack);
+        onConsumeFood(favorite, feeder);
+        return true;
+    }
+
+    protected boolean onConsumePlort(SlimeSpecies plortSpecies) {
+        if (!SlimeSpecies.canFormLargo(getSpecies(), plortSpecies)) {
+            return false;
+        }
+        if (this.level() instanceof ServerLevel serverLevel) {
+            LargoSlimeEntity largo = McSlimeEntities.LARGO_SLIME.get().create(serverLevel, EntitySpawnReason.CONVERSION);
+            if (largo != null) {
+                largo.setPos(getX(), getY(), getZ());
+                largo.setYRot(getYRot());
+                largo.setSpecies(getSpecies());
+                largo.setSecondarySpecies(plortSpecies);
+                largo.setRadiant(isRadiant());
+                largo.setAccessory(getAccessory());
+                largo.setFriendshipLevel(getFriendshipLevel());
+                largo.friendshipPoints = this.friendshipPoints;
+                largo.setCompanionMode(isCompanionMode());
+                largo.setOwnerUuid(this.ownerUuid);
+                if (hasCustomName()) {
+                    largo.setCustomName(getCustomName());
+                }
+                serverLevel.addFreshEntity(largo);
+                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.6, getZ(), 14, 0.4, 0.4, 0.4, 0.05);
+                playSound(SoundEvents.SLIME_SQUISH, 1.2F, 0.8F);
+                this.discard();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected void onConsumeFood(boolean favorite, @Nullable Player feeder) {
+        setHunger(Math.max(0, getHunger() - 55));
+        calmDown(favorite ? 35 : 20);
+        setExpression(SlimeExpression.HAPPY);
+        eatCooldown = 40;
+        addFriendshipPoints(favorite ? 12 : 5);
+        if (feeder != null && this.ownerUuid == null) {
+            this.ownerUuid = feeder.getUUID();
+        }
+        producePlorts(favorite ? 2 : 1);
+        playSound(SoundEvents.GENERIC_EAT.value(), 0.9F, 1.25F);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(favorite ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER,
+                    getX(), getY() + 0.6, getZ(), favorite ? 8 : 5, 0.3, 0.3, 0.3, 0.04);
+        }
+    }
+
+    protected void producePlorts(int count) {
+        Item plortItem = McSlimeItems.getPlortItem(getSpecies());
+        if (plortItem != null) {
+            for (int i = 0; i < count; i++) {
+                ItemEntity drop = new ItemEntity(this.level(), getX(), getY() + 0.5, getZ(), new ItemStack(plortItem));
+                drop.setDeltaMovement(
+                        (this.random.nextDouble() - 0.5) * 0.2,
+                        0.28,
+                        (this.random.nextDouble() - 0.5) * 0.2
+                );
+                this.level().addFreshEntity(drop);
+            }
+        }
+    }
+
+    // --- Pet Bonding & Right-Click Interaction ---
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        // 1. Equip wearable Fashion Accessory
+        if (stack.getItem() instanceof FashionAccessoryItem accItem) {
+            if (!this.level().isClientSide()) {
+                FashionAccessory old = getAccessory();
+                FashionAccessory next = accItem.getAccessory();
+                if (old == next) {
+                    return InteractionResult.PASS;
+                }
+                setAccessory(next);
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                if (old != FashionAccessory.NONE) {
+                    Item oldItem = McSlimeItems.getAccessoryItem(old);
+                    if (oldItem != null) {
+                        player.addItem(new ItemStack(oldItem));
+                    }
+                }
+                this.ownerUuid = player.getUUID();
+                addFriendshipPoints(10);
+                player.sendOverlayMessage(Component.translatable("message.mcslime.slime.accessory_equipped",
+                        getName(), stack.getHoverName()));
+                playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.9F, 1.3F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // 2. Direct hand feeding (strict SR2 food)
+        if (!stack.isEmpty() && canEatItem(stack)) {
+            if (!this.level().isClientSide()) {
+                if (feedItem(stack, player)) {
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // 3. Empty-hand interactions: Sneak = toggle Companion Mode; Normal = Pet!
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+            if (!this.level().isClientSide()) {
+                if (player.isShiftKeyDown()) {
+                    toggleCompanionMode(player);
+                } else {
+                    petSlime(player);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        return super.mobInteract(player, hand);
+    }
+
+    public void petSlime(Player player) {
+        if (petCooldown > 0) return;
+        petCooldown = 30;
+        this.ownerUuid = player.getUUID();
+        calmDown(15);
+        addFriendshipPoints(8);
+        setExpression(SlimeExpression.HAPPY);
+        this.setDeltaMovement(this.getDeltaMovement().add(0, 0.28, 0));
+        playSound(SoundEvents.SLIME_JUMP_SMALL, 0.8F, 1.5F);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.7, getZ(), 5, 0.25, 0.25, 0.25, 0.03);
+        }
+        player.sendOverlayMessage(Component.translatable("message.mcslime.slime.pet", getName(), getFriendshipLevel()));
+    }
+
+    public void toggleCompanionMode(Player player) {
+        if (getFriendshipLevel() < 3) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.slime.companion_locked", getFriendshipLevel()));
+            return;
+        }
+        this.ownerUuid = player.getUUID();
+        boolean next = !isCompanionMode();
+        setCompanionMode(next);
+        player.sendOverlayMessage(Component.translatable(
+                next ? "message.mcslime.slime.companion_on" : "message.mcslime.slime.companion_off", getName()));
+        playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, next ? 1.4F : 0.8F);
+    }
+
+    // --- Main Tick Loop ---
+    @Override
+    public void tick() {
+        super.tick();
+
+        // Client-side Squash & Stretch animation + Radiant sparkles
+        if (this.level().isClientSide()) {
+            this.oSquish = this.squish;
+            this.squish += (this.targetSquish - this.squish) * 0.45F;
+            if (this.onGround() && !this.wasOnGroundLastTick) {
+                this.targetSquish = -0.35F;
+            } else if (!this.onGround() && this.wasOnGroundLastTick) {
+                this.targetSquish = 0.4F;
+            } else {
+                this.targetSquish *= 0.6F;
+            }
+            this.wasOnGroundLastTick = this.onGround();
+
+            if (isRadiant() && this.random.nextInt(5) == 0) {
+                this.level().addParticle(ParticleTypes.END_ROD,
+                        getX() + (random.nextDouble() - 0.5) * 0.8,
+                        getY() + 0.4 + random.nextDouble() * 0.5,
+                        getZ() + (random.nextDouble() - 0.5) * 0.8,
+                        0, 0.03, 0);
+            }
+            return;
+        }
+
+        if (eatCooldown > 0) eatCooldown--;
+        if (petCooldown > 0) petCooldown--;
+
+        ServerLevel serverLevel = (ServerLevel) this.level();
+
+        // 1. Tarr panic check
+        List<TarrSlimeEntity> nearbyTarrs = serverLevel.getEntitiesOfClass(TarrSlimeEntity.class, getBoundingBox().inflate(10.0D));
+        if (!nearbyTarrs.isEmpty()) {
+            setExpression(SlimeExpression.SCARED);
+            TarrSlimeEntity tarr = nearbyTarrs.getFirst();
+            Vec3 away = this.position().subtract(tarr.position()).normalize();
+            this.setDeltaMovement(away.x * 0.35, this.onGround() ? 0.35 : this.getDeltaMovement().y, away.z * 0.35);
+            return;
+        }
+
+        // 2. Puddle Slime water dependency & shyness mechanics
+        if (getSpecies().isWaterDependent()) {
+            tickPuddleSlime(serverLevel);
+        } else {
+            tickStandardSlimeHungerAndDiet(serverLevel);
+        }
+
+        // 3. Slime Toy interaction (calms agitation)
+        if (this.tickCount % 40 == 0) {
+            tickToyInteraction(serverLevel);
+        }
+
+        // 4. Companion follow mode & species mini-buffs
+        if (isCompanionMode() && ownerUuid != null) {
+            tickCompanionBehavior(serverLevel);
+        }
+
+        // 5. Cute slime bouncy hop movement
+        if (this.onGround()) {
+            hopCooldown--;
+            if (hopCooldown <= 0) {
+                float agitationBoost = 1.0F + (getAgitation() / 180.0F);
+                double jumpY = getSpecies().isWaterDependent() ? 0.18D : (0.34D * agitationBoost);
+                this.setDeltaMovement(this.getDeltaMovement().x, jumpY, this.getDeltaMovement().z);
+                playSound(SoundEvents.SLIME_JUMP_SMALL, 0.35F, 1.15F + random.nextFloat() * 0.25F);
+                hopCooldown = Math.max(12, 45 - (getAgitation() / 3) + random.nextInt(25));
+            }
+        }
+    }
+
+    private void tickPuddleSlime(ServerLevel level) {
+        boolean hydrated = this.isInWater() || this.isInWaterOrRain() || getAccessory().protectsPuddleOnLand();
+        if (!hydrated) {
+            outOfWaterTicks++;
+            setExpression(SlimeExpression.SCARED);
+            if (outOfWaterTicks % 20 == 0) {
+                level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 2, 0.2, 0.1, 0.2, 0.02);
+            }
+            if (outOfWaterTicks >= 600) { // 30 seconds dry -> evaporate
+                level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.3, getZ(), 10, 0.3, 0.2, 0.3, 0.03);
+                this.discard();
+            }
+            return;
+        }
+        outOfWaterTicks = 0;
+
+        // Check shyness: >3 other slimes nearby (4 if Rubber Ducky is nearby!)
+        int shyCap = hasFavoriteToyNearby(level) ? 4 : 3;
+        List<BaseSlimeEntity> otherSlimes = level.getEntitiesOfClass(BaseSlimeEntity.class, getBoundingBox().inflate(5.0D),
+                other -> other != this);
+        boolean shy = otherSlimes.size() > shyCap;
+        setExpression(shy ? SlimeExpression.SHY_BLUSH : SlimeExpression.HAPPY);
+
+        if (!shy && this.isInWater()) {
+            puddlePlortTimer++;
+            if (puddlePlortTimer >= McSlimeConfig.PUDDLE_PLORT_INTERVAL_TICKS.get()) {
+                puddlePlortTimer = 0;
+                // Cap at 8 puddle plorts nearby (exact SR2 rule)
+                long nearbyPlorts = level.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(6.0D),
+                        it -> it.getItem().is(McSlimeItems.PUDDLE_PLORT.get())).size();
+                if (nearbyPlorts < 8) {
+                    producePlorts(1);
+                }
+            }
+        }
+    }
+
+    private void tickStandardSlimeHungerAndDiet(ServerLevel level) {
+        hungerTimer++;
+        int interval = McSlimeConfig.SLIME_HUNGER_INTERVAL_TICKS.get();
+        if (hungerTimer >= interval) {
+            hungerTimer = 0;
+            setHunger(getHunger() + 10);
+            if (getHunger() >= 65) {
+                setAgitation(getAgitation() + 8);
+            }
+        }
+
+        // Update facial expression dynamically
+        if (getAgitation() >= 60) {
+            setExpression(SlimeExpression.AGITATED);
+        } else if (getHunger() >= 55) {
+            setExpression(SlimeExpression.HUNGRY);
+        } else if (eatCooldown > 20) {
+            setExpression(SlimeExpression.OPEN_MOUTH);
+        } else {
+            setExpression(SlimeExpression.HAPPY);
+        }
+
+        // Seek & eat nearby SR2 food or plorts (Honey plort aroma attracts from 8 blocks!)
+        if (eatCooldown <= 0 && this.tickCount % 10 == 0) {
+            AABB searchBox = getBoundingBox().inflate(8.0D);
+            List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, searchBox);
+            ItemEntity bestTarget = null;
+            double bestDist = Double.MAX_VALUE;
+            for (ItemEntity itemEntity : items) {
+                ItemStack st = itemEntity.getItem();
+                if (!canEatItem(st)) continue;
+                boolean isHoneyPlort = st.is(McSlimeItems.HONEY_PLORT.get());
+                double maxRange = isHoneyPlort ? 8.0D : (isHungry() ? 6.0D : 3.0D);
+                double d = distanceTo(itemEntity);
+                if (d <= maxRange && d < bestDist) {
+                    bestDist = d;
+                    bestTarget = itemEntity;
+                }
+            }
+
+            if (bestTarget != null) {
+                setExpression(SlimeExpression.OPEN_MOUTH);
+                this.getNavigation().moveTo(bestTarget, 1.15D);
+                if (bestDist <= 1.4D) {
+                    ItemStack st = bestTarget.getItem();
+                    if (feedItem(st, null)) {
+                        st.shrink(1);
+                        if (st.isEmpty()) bestTarget.discard();
+                    }
+                }
+            } else if (canEatChicken() && isHungry()) {
+                // Meat/Omnivore slimes eat SR2 chickens (Hen Hen / Roostro)
+                List<SRChickenEntity> chickens = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(5.0D),
+                        c -> !c.isBabyChickadoo());
+                if (!chickens.isEmpty()) {
+                    SRChickenEntity prey = chickens.getFirst();
+                    this.getNavigation().moveTo(prey, 1.15D);
+                    if (distanceTo(prey) <= 1.35D) {
+                        prey.discard();
+                        onConsumeFood(false, null);
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean hasFavoriteToyNearby(ServerLevel level) {
+        String favToy = getSpecies().getFavoriteToyId();
+        if (favToy == null) return false;
+        return !level.getEntitiesOfClass(SlimeToyEntity.class, getBoundingBox().inflate(6.0D),
+                t -> favToy.equals(t.getToyId())).isEmpty();
+    }
+
+    private void tickToyInteraction(ServerLevel level) {
+        List<SlimeToyEntity> toys = level.getEntitiesOfClass(SlimeToyEntity.class, getBoundingBox().inflate(6.0D));
+        if (toys.isEmpty()) return;
+        boolean fav = hasFavoriteToyNearby(level);
+        calmDown(fav ? 12 : 5);
+        if (fav) {
+            addFriendshipPoints(1);
+        }
+    }
+
+    private void tickCompanionBehavior(ServerLevel level) {
+        Player owner = level.getPlayerByUUID(ownerUuid);
+        if (owner == null || !owner.isAlive()) return;
+
+        double dist = distanceTo(owner);
+        if (dist > 18.0D) {
+            this.teleportTo(owner.getX() + (random.nextDouble() - 0.5) * 2.0, owner.getY(), owner.getZ() + (random.nextDouble() - 0.5) * 2.0);
+        } else if (dist > 3.2D) {
+            this.getNavigation().moveTo(owner, 1.3D);
+        }
+
+        // Apply species companion mini-buffs every 2 seconds while close to owner
+        if (this.tickCount % 40 == 0 && dist <= 10.0D) {
+            applyCompanionBuff(owner, level);
+        }
+    }
+
+    protected void applyCompanionBuff(Player owner, ServerLevel level) {
+        switch (getSpecies()) {
+            case PINK -> {
+                owner.addEffect(new MobEffectInstance(MobEffects.LUCK, 80, 0, true, false));
+                // Gentle item magnet aura
+                for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(4.5D))) {
+                    Vec3 pull = owner.position().subtract(item.position()).normalize().scale(0.12D);
+                    item.setDeltaMovement(item.getDeltaMovement().add(pull));
+                }
+            }
+            case HONEY -> {
+                if (owner.getFoodData().getFoodLevel() < 20) {
+                    owner.addEffect(new MobEffectInstance(MobEffects.SATURATION, 20, 0, true, false));
+                }
+            }
+            case PUDDLE -> {
+                owner.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false));
+                if (owner.isOnFire()) {
+                    owner.clearFire();
+                    level.sendParticles(ParticleTypes.SPLASH, owner.getX(), owner.getY() + 1.0, owner.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putString("Species", getSpecies().getId());
+        out.putBoolean("IsRadiant", isRadiant());
+        out.putString("Accessory", getAccessory().getId());
+        out.putInt("FriendshipLevel", getFriendshipLevel());
+        out.putInt("FriendshipPoints", friendshipPoints);
+        out.putBoolean("CompanionMode", isCompanionMode());
+        out.putInt("Hunger", getHunger());
+        out.putInt("Agitation", getAgitation());
+        out.putInt("OutOfWaterTicks", outOfWaterTicks);
+        if (ownerUuid != null) {
+            out.putString("OwnerUuid", ownerUuid.toString());
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
+        setRadiant(in.getBooleanOr("IsRadiant", false));
+        setAccessory(FashionAccessory.byId(in.getStringOr("Accessory", "none")));
+        setFriendshipLevel(in.getIntOr("FriendshipLevel", 1));
+        this.friendshipPoints = in.getIntOr("FriendshipPoints", 0);
+        setCompanionMode(in.getBooleanOr("CompanionMode", false));
+        setHunger(in.getIntOr("Hunger", 20));
+        setAgitation(in.getIntOr("Agitation", 0));
+        this.outOfWaterTicks = in.getIntOr("OutOfWaterTicks", 0);
+        String ownerStr = in.getStringOr("OwnerUuid", "");
+        if (!ownerStr.isEmpty()) {
+            try {
+                this.ownerUuid = UUID.fromString(ownerStr);
+            } catch (IllegalArgumentException ignored) {
+                this.ownerUuid = null;
+            }
+        }
+    }
+}

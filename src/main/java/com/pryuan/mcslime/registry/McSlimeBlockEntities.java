@@ -1,0 +1,33 @@
+package com.pryuan.mcslime.registry;
+
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
+import com.pryuan.mcslime.block.RefineryBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class McSlimeBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, McSlimeMod.MODID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DynamicZoneBlockEntity>> DYNAMIC_ZONE_DEVICE =
+            BLOCK_ENTITIES.register("dynamic_zone_device", () -> new BlockEntityType<>(
+                    DynamicZoneBlockEntity::new,
+                    McSlimeBlocks.SPRINKLER.get(),
+                    McSlimeBlocks.AIR_NET_PROJECTOR.get(),
+                    McSlimeBlocks.PLORT_COLLECTOR.get(),
+                    McSlimeBlocks.AUTO_FEEDER.get(),
+                    McSlimeBlocks.SLIME_MUSIC_BOX.get(),
+                    McSlimeBlocks.SOLAR_SHIELD.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
+            BLOCK_ENTITIES.register("refinery", () -> new BlockEntityType<>(
+                    RefineryBlockEntity::new,
+                    McSlimeBlocks.REFINERY.get()
+            ));
+
+    private McSlimeBlockEntities() {}
+}

@@ -1,0 +1,53 @@
+package com.pryuan.mcslime;
+
+import com.mojang.logging.LogUtils;
+import com.pryuan.mcslime.event.McSlimeEvents;
+import com.pryuan.mcslime.gametest.McSlimeGameTests;
+import com.pryuan.mcslime.network.McSlimeNetwork;
+import com.pryuan.mcslime.registry.McSlimeAttachments;
+import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeCreativeTabs;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+@Mod(McSlimeMod.MODID)
+public class McSlimeMod {
+    public static final String MODID = "mcslime";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public McSlimeMod(IEventBus modEventBus, ModContainer modContainer) {
+        LOGGER.info("Initializing Slime Rancher in Minecraft ({})", MODID);
+
+        // Register DeferredRegisters
+        McSlimeBlocks.BLOCKS.register(modEventBus);
+        McSlimeBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        McSlimeItems.ITEMS.register(modEventBus);
+        McSlimeEntities.ENTITIES.register(modEventBus);
+        McSlimeAttachments.ATTACHMENTS.register(modEventBus);
+        McSlimeCreativeTabs.TABS.register(modEventBus);
+        McSlimeGameTests.TEST_FUNCTIONS.register(modEventBus);
+
+        // Mod-bus listeners
+        modEventBus.addListener(McSlimeEntities::registerAttributes);
+        modEventBus.addListener(McSlimeNetwork::registerPayloads);
+        modEventBus.addListener(McSlimeGameTests::registerGameTests);
+
+        // Game-bus listeners
+        NeoForge.EVENT_BUS.register(new McSlimeEvents());
+
+        // Synced/Local Config (Cozy mode Tarr toggle, Radiant bag multiplier, market volatility)
+        modContainer.registerConfig(ModConfig.Type.LOCAL, McSlimeConfig.SPEC);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+}

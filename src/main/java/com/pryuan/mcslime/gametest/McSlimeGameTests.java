@@ -1,0 +1,340 @@
+package com.pryuan.mcslime.gametest;
+
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
+import com.pryuan.mcslime.block.HangingFruitBlock;
+import com.pryuan.mcslime.block.RefineryBlockEntity;
+import com.pryuan.mcslime.economy.EmeraldPouchModel;
+import com.pryuan.mcslime.economy.PlortMarketSavedData;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
+import com.pryuan.mcslime.entity.slime.GordoSlimeEntity;
+import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
+import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
+import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.slime.FashionAccessory;
+import com.pryuan.mcslime.slime.SlimeExpression;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import com.pryuan.mcslime.vacpack.VacpackInventoryModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * 9 Real in-game Minecraft 26.3 NeoForge GameTests verifying every Phase 1 mcslime system inside a live ServerLevel!
+ */
+public final class McSlimeGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, McSlimeMod.MODID);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STRICT_DIET_AND_FAVORITE =
+            TEST_FUNCTIONS.register("strict_diet_and_favorite", () -> McSlimeGameTests::testStrictDietAndFavorite);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LARGO_TRANSFORMATION =
+            TEST_FUNCTIONS.register("largo_transformation", () -> McSlimeGameTests::testLargoTransformation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE =
+            TEST_FUNCTIONS.register("puddle_shyness_and_hydro_bubble", () -> McSlimeGameTests::testPuddleShynessAndHydroBubble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TARR_WATER_WEAKNESS =
+            TEST_FUNCTIONS.register("tarr_water_weakness", () -> McSlimeGameTests::testTarrWaterWeakness);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_POP_REWARD =
+            TEST_FUNCTIONS.register("gordo_pop_reward", () -> McSlimeGameTests::testGordoPopReward);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_DEVICES_AND_REFINERY =
+            TEST_FUNCTIONS.register("ranch_devices_and_refinery", () -> McSlimeGameTests::testRanchDevicesAndRefinery);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CHICKEN_AUTOBREED_AND_FRUIT_TREE =
+            TEST_FUNCTIONS.register("chicken_autobreed_and_fruit_tree", () -> McSlimeGameTests::testChickenAutoBreedAndFruitTree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PET_BONDING_AND_ACCESSORIES =
+            TEST_FUNCTIONS.register("pet_bonding_and_accessories", () -> McSlimeGameTests::testPetBondingAndAccessories);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIOMES_REGISTERED =
+            TEST_FUNCTIONS.register("biomes_registered", () -> McSlimeGameTests::testBiomesRegistered);
+
+    public static void registerGameTests(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
+                McSlimeMod.id("default_env"),
+                new TestEnvironmentDefinition.AllOf()
+        );
+        Identifier emptyStructure = Identifier.withDefaultNamespace("empty");
+
+        register(event, env, emptyStructure, "strict_diet_and_favorite", FN_STRICT_DIET_AND_FAVORITE.key());
+        register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
+        register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
+        register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
+        register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
+        register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());
+        register(event, env, emptyStructure, "chicken_autobreed_and_fruit_tree", FN_CHICKEN_AUTOBREED_AND_FRUIT_TREE.key());
+        register(event, env, emptyStructure, "pet_bonding_and_accessories", FN_PET_BONDING_AND_ACCESSORIES.key());
+        register(event, env, emptyStructure, "biomes_registered", FN_BIOMES_REGISTERED.key());
+    }
+
+    private static void register(
+            RegisterGameTestsEvent event,
+            Holder<TestEnvironmentDefinition<?>> env,
+            Identifier structure,
+            String name,
+            ResourceKey<Consumer<GameTestHelper>> fnKey
+    ) {
+        // 16-block padding isolates each test arena so nearby slimes never bleed across tests!
+        TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
+                env, Level.OVERWORLD, structure, 100, 0, true, Rotation.NONE, false, 1, 1, false, 16);
+        event.registerTest(McSlimeMod.id(name), new FunctionGameTestInstance(fnKey, data));
+    }
+
+    private static void testStrictDietAndFavorite(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BaseSlimeEntity honey = helper.spawn(McSlimeEntities.HONEY_SLIME.get(), pos);
+
+        if (honey.feedItem(new ItemStack(Items.APPLE), null)) {
+            helper.fail("Honey Slime should reject vanilla Apple!");
+            return;
+        }
+        if (honey.feedItem(new ItemStack(McSlimeItems.SLIME_CARROT.get()), null)) {
+            helper.fail("Honey Slime should reject SR2 Veggie (Slime Carrot)!");
+            return;
+        }
+
+        boolean ate = honey.feedItem(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
+        if (!ate) {
+            helper.fail("Honey Slime must eat favorite Mint Mango!");
+            return;
+        }
+        long plortCount = helper.getLevel().getEntitiesOfClass(ItemEntity.class, honey.getBoundingBox().inflate(4.0D),
+                e -> e.getItem().is(McSlimeItems.HONEY_PLORT.get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        if (plortCount != 2) {
+            helper.fail("Expected 2 Honey Plorts from Mint Mango, got " + plortCount);
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testLargoTransformation(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BaseSlimeEntity pink = helper.spawn(McSlimeEntities.PINK_SLIME.get(), pos);
+        pink.setRadiant(true);
+
+        boolean transformed = pink.feedItem(new ItemStack(McSlimeItems.HONEY_PLORT.get()), null);
+        if (!transformed) {
+            helper.fail("Pink Slime failed to transform into Pink-Honey Largo!");
+            return;
+        }
+        List<LargoSlimeEntity> largos = helper.getLevel().getEntitiesOfClass(LargoSlimeEntity.class, pink.getBoundingBox().inflate(4.0D));
+        if (largos.size() != 1) {
+            helper.fail("Expected 1 Pink-Honey Largo, found " + largos.size());
+            return;
+        }
+        LargoSlimeEntity largo = largos.getFirst();
+        if (!largo.isRadiant() || largo.getSpecies() != SlimeSpecies.PINK || largo.getSecondarySpecies() != SlimeSpecies.HONEY) {
+            helper.fail("Largo did not preserve Radiant or Pink-Honey species pair!");
+            return;
+        }
+
+        largo.feedItem(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
+        int pinkPlorts = helper.getLevel().getEntitiesOfClass(ItemEntity.class, largo.getBoundingBox().inflate(4.0D),
+                e -> e.getItem().is(McSlimeItems.PINK_PLORT.get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        int honeyPlorts = helper.getLevel().getEntitiesOfClass(ItemEntity.class, largo.getBoundingBox().inflate(4.0D),
+                e -> e.getItem().is(McSlimeItems.HONEY_PLORT.get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        if (pinkPlorts != 2 || honeyPlorts != 2) {
+            helper.fail("Expected 2 Pink + 2 Honey plorts from Largo favorite meal, got " + pinkPlorts + " + " + honeyPlorts);
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testPuddleShynessAndHydroBubble(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BaseSlimeEntity puddle = helper.spawn(McSlimeEntities.PUDDLE_SLIME.get(), pos);
+        puddle.setAccessory(FashionAccessory.HYDRO_BUBBLE);
+
+        // Spawn 4 neighbors -> exceeds default shyness cap of 3
+        for (int i = 0; i < 4; i++) {
+            helper.spawn(McSlimeEntities.PINK_SLIME.get(), pos);
+        }
+        puddle.tick();
+        if (puddle.getExpression() != SlimeExpression.SHY_BLUSH) {
+            helper.fail("Puddle Slime with 4 neighbors should blush shyly without Rubber Ducky, got: " + puddle.getExpression());
+            return;
+        }
+
+        // Spawn Rubber Ducky right beside it -> raises shyness cap from 3 to 4 -> HAPPY!
+        SlimeToyEntity ducky = helper.spawn(McSlimeEntities.SLIME_TOY.get(), pos);
+        ducky.setToyId("rubber_ducky");
+
+        puddle.tick();
+        if (puddle.getExpression() != SlimeExpression.HAPPY) {
+            helper.fail("Puddle Slime with 4 neighbors + Rubber Ducky should be HAPPY, got: " + puddle.getExpression());
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testTarrWaterWeakness(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        TarrSlimeEntity tarr = helper.spawn(McSlimeEntities.TARR_SLIME.get(), pos);
+        float initialHp = tarr.getHealth();
+        tarr.splashWithWater();
+        if (tarr.getHealth() >= initialHp) {
+            helper.fail("Tarr should take water damage when splashed!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testGordoPopReward(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        GordoSlimeEntity gordo = helper.spawn(McSlimeEntities.GORDO_SLIME.get(), pos);
+        gordo.setSpecies(SlimeSpecies.HONEY);
+        gordo.setFedGoal(4);
+
+        gordo.tryFeed(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
+        gordo.tryFeed(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
+
+        if (gordo.isAlive()) {
+            helper.fail("Gordo should have POPped after reaching feed goal!");
+            return;
+        }
+        List<BaseSlimeEntity> spawned = helper.getLevel().getEntitiesOfClass(BaseSlimeEntity.class, gordo.getBoundingBox().inflate(5.0D));
+        if (spawned.size() < 4) {
+            helper.fail("Expected 4 Honey Slimes from popped Gordo, got " + spawned.size());
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testRanchDevicesAndRefinery(GameTestHelper helper) {
+        BlockPos collectorPos = new BlockPos(2, 2, 2);
+        helper.setBlock(collectorPos, McSlimeBlocks.PLORT_COLLECTOR.get());
+        DynamicZoneBlockEntity collector = helper.getBlockEntity(collectorPos, DynamicZoneBlockEntity.class);
+        if (collector.getTier().getLevel() != 1 || collector.getTier().getMaxRadius() != 2) {
+            helper.fail("Expected initial Tier 1 (max radius 2)");
+            return;
+        }
+        collector.upgradeTier();
+        collector.setZoneRadii(4, 4);
+        if (collector.getTier().getLevel() != 2 || collector.getRadiusX() != 4) {
+            helper.fail("Expected upgraded Tier 2 with radius 4");
+            return;
+        }
+
+        BlockPos refPos = new BlockPos(4, 2, 2);
+        helper.setBlock(refPos, McSlimeBlocks.REFINERY.get());
+        RefineryBlockEntity ref = helper.getBlockEntity(refPos, RefineryBlockEntity.class);
+        ref.depositMaterial("mcslime:pink_plort", 10);
+        if (ref.getStoredCount("mcslime:pink_plort") != 10) {
+            helper.fail("Refinery did not store deposited plorts!");
+            return;
+        }
+
+        PlortMarketSavedData market = PlortMarketSavedData.get(helper.getLevel());
+        market.tickDayCheck(helper.getLevel());
+        int earned = market.sellPlorts(SlimeSpecies.HONEY, 2);
+        if (earned <= 0) {
+            helper.fail("Market should pay positive Emeralds for Honey Plorts!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testChickenAutoBreedAndFruitTree(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        SRChickenEntity hen = helper.spawn(McSlimeEntities.HEN_HEN.get(), pos);
+        helper.spawn(McSlimeEntities.ROOSTRO.get(), pos);
+
+        boolean bred = hen.tryAutoBreed(helper.getLevel());
+        if (!bred) {
+            helper.fail("Hen Hen + Roostro failed to auto-breed Chickadoo!");
+            return;
+        }
+
+        BlockPos sapPos = new BlockPos(2, 2, 2);
+        helper.setBlock(sapPos.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(sapPos, McSlimeBlocks.MINT_MANGO_SAPLING.get());
+        McSlimeBlocks.MINT_MANGO_SAPLING.get().growTree(helper.getLevel(), helper.absolutePos(sapPos), helper.getLevel().getRandom());
+        if (!helper.getBlockState(sapPos).is(Blocks.BIRCH_LOG)) {
+            helper.fail("Mint Mango Sapling failed to grow Birch trunk!");
+            return;
+        }
+        helper.setBlock(new BlockPos(1, 2, 1), McSlimeBlocks.HANGING_MINT_MANGO.get().defaultBlockState().setValue(HangingFruitBlock.AGE, 2));
+        if (!McSlimeBlocks.HANGING_MINT_MANGO.get().isRipe(helper.getBlockState(new BlockPos(1, 2, 1)))) {
+            helper.fail("Hanging Mint Mango at age 2 should be ripe!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testPetBondingAndAccessories(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BaseSlimeEntity pink = helper.spawn(McSlimeEntities.PINK_SLIME.get(), pos);
+        pink.setAgitation(60);
+        pink.addFriendshipPoints(60); // Should reach Lv.3+
+        if (pink.getFriendshipLevel() < 3) {
+            helper.fail("Expected Friendship Level >= 3 after 60 points, got " + pink.getFriendshipLevel());
+            return;
+        }
+        pink.setAccessory(FashionAccessory.MINI_CROWN);
+        if (pink.getAccessory() != FashionAccessory.MINI_CROWN) {
+            helper.fail("Failed to equip Mini Crown accessory!");
+            return;
+        }
+        pink.calmDown(30);
+        if (pink.getAgitation() != 30) {
+            helper.fail("Expected agitation 30 after calming down, got " + pink.getAgitation());
+            return;
+        }
+        // Verify Vacpack & Pouch roundtrip inside live server environment
+        VacpackInventoryModel vac = new VacpackInventoryModel();
+        vac.setHasWaterTank(true);
+        if (vac.tryInsert("slime:pink:radiant", 1) != 1 || vac.fillWater(10) != 10) {
+            helper.fail("Vacpack failed to store radiant slime or water!");
+            return;
+        }
+        EmeraldPouchModel pouch = new EmeraldPouchModel(25);
+        if (pouch.withdraw(10) != 10 || pouch.getBalance() != 15) {
+            helper.fail("Emerald Pouch failed 1:1 withdraw!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testBiomesRegistered(GameTestHelper helper) {
+        var biomeRegistry = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+        ResourceKey<net.minecraft.world.level.biome.Biome> rfKey = ResourceKey.create(Registries.BIOME, McSlimeMod.id("rainbow_fields"));
+        ResourceKey<net.minecraft.world.level.biome.Biome> ssKey = ResourceKey.create(Registries.BIOME, McSlimeMod.id("starlight_strand"));
+        if (biomeRegistry.get(rfKey).isEmpty()) {
+            helper.fail("Biome mcslime:rainbow_fields was not loaded into Biome registry!");
+            return;
+        }
+        if (biomeRegistry.get(ssKey).isEmpty()) {
+            helper.fail("Biome mcslime:starlight_strand was not loaded into Biome registry!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private McSlimeGameTests() {}
+}

@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#mcslime:has_puddle_slime",
+  "spawners": [
+    {
+      "type": "mcslime:puddle_slime",
+      "weight": 14,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 3
+      }
+    }
+  ]
+}

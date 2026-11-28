@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:river",
+    "minecraft:lush_caves",
+    "minecraft:swamp",
+    "mcslime:starlight_strand"
+  ]
+}

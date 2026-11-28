@@ -1,0 +1,98 @@
+package com.pryuan.mcslime.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.client.render.CubeSlimeModel;
+import com.pryuan.mcslime.client.render.CubeSlimeRenderer;
+import com.pryuan.mcslime.client.render.ExtraEntityRenderers;
+import com.pryuan.mcslime.client.screen.EmeraldPouchScreen;
+import com.pryuan.mcslime.client.screen.RefineryScreen;
+import com.pryuan.mcslime.client.screen.SlimepediaScreen;
+import com.pryuan.mcslime.network.McSlimeNetwork;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(value = McSlimeMod.MODID, dist = Dist.CLIENT)
+public class McSlimeClient {
+    public static final KeyMapping.Category KEY_CATEGORY = new KeyMapping.Category(McSlimeMod.id("keys"));
+    public static final KeyMapping KEY_VAC_PREV = new KeyMapping("key.mcslime.vac_slot_prev", InputConstants.KEY_Z, KEY_CATEGORY);
+    public static final KeyMapping KEY_VAC_NEXT = new KeyMapping("key.mcslime.vac_slot_next", InputConstants.KEY_X, KEY_CATEGORY);
+    public static final KeyMapping KEY_VAC_SHOOT = new KeyMapping("key.mcslime.vac_shoot", InputConstants.KEY_R, KEY_CATEGORY);
+    public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
+
+    public McSlimeClient(IEventBus modEventBus, ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        modEventBus.addListener(this::onClientSetup);
+        modEventBus.addListener(this::onRegisterLayers);
+        modEventBus.addListener(this::onRegisterRenderers);
+        modEventBus.addListener(this::onRegisterKeys);
+        modEventBus.addListener(this::onRegisterGuiLayers);
+        NeoForge.EVENT_BUS.addListener(this::onClientTick);
+    }
+
+    private void onClientSetup(FMLClientSetupEvent event) {
+        ClientScreenOpener.openPouch = () -> Minecraft.getInstance().gui.setScreen(new EmeraldPouchScreen());
+        ClientScreenOpener.openSlimepedia = () -> Minecraft.getInstance().gui.setScreen(new SlimepediaScreen());
+        ClientScreenOpener.openRefinery = pos -> Minecraft.getInstance().gui.setScreen(new RefineryScreen(pos));
+    }
+
+    private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
+    }
+
+    private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(McSlimeEntities.PINK_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HONEY_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.PUDDLE_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.GORDO_SLIME.get(), ExtraEntityRenderers.GordoRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TARR_SLIME.get(), ExtraEntityRenderers.TarrRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.SLIME_TOY.get(), ExtraEntityRenderers.ToyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), ExtraEntityRenderers.ChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), ExtraEntityRenderers.ChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), ExtraEntityRenderers.ChickenRenderer::new);
+    }
+
+    private void onRegisterKeys(RegisterKeyMappingsEvent event) {
+        event.registerCategory(KEY_CATEGORY);
+        event.register(KEY_VAC_PREV);
+        event.register(KEY_VAC_NEXT);
+        event.register(KEY_VAC_SHOOT);
+        event.register(KEY_OPEN_POUCH);
+    }
+
+    private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(McSlimeMod.id("vacpack_hud"), McSlimeHudOverlay::render);
+    }
+
+    private void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.gui.screen() != null) return;
+        while (KEY_VAC_PREV.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
+        }
+        while (KEY_VAC_NEXT.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(1));
+        }
+        while (KEY_VAC_SHOOT.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(2));
+        }
+        while (KEY_OPEN_POUCH.consumeClick()) {
+            mc.gui.setScreen(new EmeraldPouchScreen());
+        }
+    }
+}

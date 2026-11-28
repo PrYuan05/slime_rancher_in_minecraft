@@ -1,0 +1,108 @@
+package com.pryuan.mcslime.registry;
+
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
+import com.pryuan.mcslime.entity.slime.GordoSlimeEntity;
+import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
+import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
+import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class McSlimeEntities {
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(McSlimeMod.MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> PINK_SLIME =
+            ENTITIES.registerEntityType("pink_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.PINK);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> HONEY_SLIME =
+            ENTITIES.registerEntityType("honey_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.HONEY);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.85F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> PUDDLE_SLIME =
+            ENTITIES.registerEntityType("puddle_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.PUDDLE);
+                return s;
+            }, MobCategory.WATER_CREATURE, b -> b.sized(0.85F, 0.45F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<LargoSlimeEntity>> LARGO_SLIME =
+            ENTITIES.registerEntityType("largo_slime", LargoSlimeEntity::new, MobCategory.CREATURE,
+                    b -> b.sized(1.35F, 1.35F).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GordoSlimeEntity>> GORDO_SLIME =
+            ENTITIES.registerEntityType("gordo_slime", GordoSlimeEntity::new, MobCategory.CREATURE,
+                    b -> b.sized(2.4F, 2.4F).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TarrSlimeEntity>> TARR_SLIME =
+            ENTITIES.registerEntityType("tarr_slime", TarrSlimeEntity::new, MobCategory.MONSTER,
+                    b -> b.sized(1.15F, 1.15F).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SlimeToyEntity>> SLIME_TOY =
+            ENTITIES.registerEntityType("slime_toy", SlimeToyEntity::new, MobCategory.MISC,
+                    b -> b.sized(0.55F, 0.55F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SRChickenEntity>> HEN_HEN =
+            ENTITIES.registerEntityType("hen_hen", (type, level) -> {
+                SRChickenEntity c = new SRChickenEntity(type, level);
+                c.setVariant(SRChickenEntity.HEN_HEN);
+                return c;
+            }, MobCategory.CREATURE, b -> b.sized(0.55F, 0.65F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SRChickenEntity>> ROOSTRO =
+            ENTITIES.registerEntityType("roostro", (type, level) -> {
+                SRChickenEntity c = new SRChickenEntity(type, level);
+                c.setVariant(SRChickenEntity.ROOSTRO);
+                return c;
+            }, MobCategory.CREATURE, b -> b.sized(0.6F, 0.72F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SRChickenEntity>> CHICKADOO =
+            ENTITIES.registerEntityType("chickadoo", (type, level) -> {
+                SRChickenEntity c = new SRChickenEntity(type, level);
+                c.setVariant(SRChickenEntity.CHICKADOO);
+                return c;
+            }, MobCategory.CREATURE, b -> b.sized(0.35F, 0.42F).clientTrackingRange(8));
+
+    public static EntityType<BaseSlimeEntity> getSlimeType(SlimeSpecies species) {
+        return switch (species) {
+            case HONEY -> HONEY_SLIME.get();
+            case PUDDLE -> PUDDLE_SLIME.get();
+            default -> PINK_SLIME.get();
+        };
+    }
+
+    public static EntityType<SRChickenEntity> getChickenType(String variant) {
+        return switch (variant) {
+            case SRChickenEntity.ROOSTRO -> ROOSTRO.get();
+            case SRChickenEntity.CHICKADOO -> CHICKADOO.get();
+            default -> HEN_HEN.get();
+        };
+    }
+
+    public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(PINK_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(HONEY_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(PUDDLE_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(LARGO_SLIME.get(), LargoSlimeEntity.createLargoAttributes().build());
+        event.put(GORDO_SLIME.get(), GordoSlimeEntity.createGordoAttributes().build());
+        event.put(TARR_SLIME.get(), TarrSlimeEntity.createTarrAttributes().build());
+        event.put(SLIME_TOY.get(), SlimeToyEntity.createToyAttributes().build());
+        event.put(HEN_HEN.get(), SRChickenEntity.createChickenAttributes().build());
+        event.put(ROOSTRO.get(), SRChickenEntity.createChickenAttributes().build());
+        event.put(CHICKADOO.get(), SRChickenEntity.createChickenAttributes().build());
+    }
+
+    private McSlimeEntities() {}
+}

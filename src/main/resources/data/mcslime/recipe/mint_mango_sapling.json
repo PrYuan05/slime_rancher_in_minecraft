@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcslime:mint_mango",
+    "minecraft:birch_sapling"
+  ],
+  "result": {
+    "id": "mcslime:mint_mango_sapling",
+    "count": 1
+  }
+}

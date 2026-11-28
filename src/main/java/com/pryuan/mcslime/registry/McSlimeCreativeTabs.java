@@ -1,0 +1,69 @@
+package com.pryuan.mcslime.registry;
+
+import com.pryuan.mcslime.McSlimeMod;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class McSlimeCreativeTabs {
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, McSlimeMod.MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MCSLIME_TAB =
+            TABS.register("mcslime_tab", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.mcslime"))
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    .icon(() -> McSlimeItems.PINK_PLORT.get().getDefaultInstance())
+                    .displayItems((params, out) -> {
+                        // Core Tools
+                        out.accept(McSlimeItems.VACPACK.get());
+                        out.accept(McSlimeItems.SLIMEPEDIA.get());
+                        out.accept(McSlimeItems.EMERALD_POUCH.get());
+                        out.accept(McSlimeItems.RANCH_ZONING_TOOL.get());
+                        // Plorts
+                        out.accept(McSlimeItems.PINK_PLORT.get());
+                        out.accept(McSlimeItems.HONEY_PLORT.get());
+                        out.accept(McSlimeItems.PUDDLE_PLORT.get());
+                        // SR2 Foods & Saplings
+                        out.accept(McSlimeItems.POGOFRUIT.get());
+                        out.accept(McSlimeItems.MINT_MANGO.get());
+                        out.accept(McSlimeItems.SLIME_CARROT.get());
+                        out.accept(McSlimeItems.WATER_LETTUCE.get());
+                        out.accept(McSlimeItems.POGOFRUIT_SAPLING_ITEM.get());
+                        out.accept(McSlimeItems.MINT_MANGO_SAPLING_ITEM.get());
+                        // Ranch Facilities & Economy
+                        out.accept(McSlimeItems.REFINERY_ITEM.get());
+                        out.accept(McSlimeItems.PLORT_MARKET_BOARD_ITEM.get());
+                        out.accept(McSlimeItems.SPRINKLER_ITEM.get());
+                        out.accept(McSlimeItems.NUTRIENT_SOIL_ITEM.get());
+                        out.accept(McSlimeItems.AIR_NET_PROJECTOR_ITEM.get());
+                        out.accept(McSlimeItems.PLORT_COLLECTOR_ITEM.get());
+                        out.accept(McSlimeItems.AUTO_FEEDER_ITEM.get());
+                        out.accept(McSlimeItems.SLIME_MUSIC_BOX_ITEM.get());
+                        out.accept(McSlimeItems.SOLAR_SHIELD_ITEM.get());
+                        out.accept(McSlimeItems.TREASURE_POD_ITEM.get());
+                        // Toys & Accessories
+                        out.accept(McSlimeItems.BEACH_BALL.get());
+                        out.accept(McSlimeItems.BUZZY_BEE.get());
+                        out.accept(McSlimeItems.RUBBER_DUCKY.get());
+                        out.accept(McSlimeItems.ACCESSORY_RIBBON_BOW.get());
+                        out.accept(McSlimeItems.ACCESSORY_SUNGLASSES.get());
+                        out.accept(McSlimeItems.ACCESSORY_MINI_CROWN.get());
+                        out.accept(McSlimeItems.ACCESSORY_FLOWER_CROWN.get());
+                        out.accept(McSlimeItems.ACCESSORY_TOP_HAT.get());
+                        out.accept(McSlimeItems.ACCESSORY_HYDRO_BUBBLE.get());
+                        // Spawn Eggs
+                        out.accept(McSlimeItems.PINK_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.HONEY_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.PUDDLE_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.TARR_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.HEN_HEN_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.ROOSTRO_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.CHICKADOO_SPAWN_EGG.get());
+                    }).build());
+
+    private McSlimeCreativeTabs() {}
+}

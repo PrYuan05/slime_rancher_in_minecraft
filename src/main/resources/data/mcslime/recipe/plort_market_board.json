@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PEP",
+    "SSS"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "E": "minecraft:emerald",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "mcslime:plort_market_board",
+    "count": 1
+  }
+}

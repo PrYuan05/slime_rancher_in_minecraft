@@ -1,0 +1,162 @@
+package com.pryuan.mcslime.slime;
+
+import java.util.Locale;
+
+/**
+ * Data-driven Slime Rancher 2 species definitions.
+ * Adding new species in Phase 2-4 requires only registering an entry here plus its assets & behaviors.
+ */
+public enum SlimeSpecies {
+    PINK(
+            "pink",
+            SlimeDiet.OMNIVORE,
+            null,
+            "beach_ball",
+            "pink_plort",
+            true,
+            false,
+            0xFF82B9,
+            0xFF5AA0,
+            0xFFB9F5,
+            ModelFeature.NONE,
+            2000,
+            2,
+            "librarian"
+    ),
+    HONEY(
+            "honey",
+            SlimeDiet.FRUIT,
+            "mint_mango",
+            "buzzy_bee",
+            "honey_plort",
+            true,
+            false,
+            0xF5A523,
+            0xE17D0F,
+            0xE6B4FF,
+            ModelFeature.HONEYCOMB_CROWN,
+            1500,
+            6,
+            "farmer"
+    ),
+    PUDDLE(
+            "puddle",
+            SlimeDiet.WATER,
+            null,
+            "rubber_ducky",
+            "puddle_plort",
+            false,
+            true,
+            0x55CDFF,
+            0x2DA5EB,
+            0x7DFFE1,
+            ModelFeature.PUDDLE_FLAT,
+            75,
+            8,
+            "fisherman"
+    );
+
+    public enum ModelFeature {
+        NONE,
+        HONEYCOMB_CROWN,
+        PUDDLE_FLAT
+    }
+
+    private final String id;
+    private final SlimeDiet diet;
+    private final String favoriteFoodId;
+    private final String favoriteToyId;
+    private final String plortId;
+    private final boolean canLargo;
+    private final boolean waterDependent;
+    private final int outerColor;
+    private final int innerColor;
+    private final int radiantColor;
+    private final ModelFeature modelFeature;
+    private final int radiantShuffleBagSize;
+    private final int baseEmeraldPrice;
+    private final String buyerProfession;
+
+    SlimeSpecies(
+            String id,
+            SlimeDiet diet,
+            String favoriteFoodId,
+            String favoriteToyId,
+            String plortId,
+            boolean canLargo,
+            boolean waterDependent,
+            int outerColor,
+            int innerColor,
+            int radiantColor,
+            ModelFeature modelFeature,
+            int radiantShuffleBagSize,
+            int baseEmeraldPrice,
+            String buyerProfession
+    ) {
+        this.id = id;
+        this.diet = diet;
+        this.favoriteFoodId = favoriteFoodId;
+        this.favoriteToyId = favoriteToyId;
+        this.plortId = plortId;
+        this.canLargo = canLargo;
+        this.waterDependent = waterDependent;
+        this.outerColor = outerColor;
+        this.innerColor = innerColor;
+        this.radiantColor = radiantColor;
+        this.modelFeature = modelFeature;
+        this.radiantShuffleBagSize = radiantShuffleBagSize;
+        this.baseEmeraldPrice = baseEmeraldPrice;
+        this.buyerProfession = buyerProfession;
+    }
+
+    public String getId() { return id; }
+    public SlimeDiet getDiet() { return diet; }
+    public String getFavoriteFoodId() { return favoriteFoodId; }
+    public String getFavoriteToyId() { return favoriteToyId; }
+    public String getPlortId() { return plortId; }
+    public boolean canLargo() { return canLargo; }
+    public boolean isWaterDependent() { return waterDependent; }
+    public int getOuterColor() { return outerColor; }
+    public int getInnerColor() { return innerColor; }
+    public int getRadiantColor() { return radiantColor; }
+    public ModelFeature getModelFeature() { return modelFeature; }
+    public int getRadiantShuffleBagSize() { return radiantShuffleBagSize; }
+    public int getBaseEmeraldPrice() { return baseEmeraldPrice; }
+    public String getBuyerProfession() { return buyerProfession; }
+
+    public boolean isFavoriteFood(String foodPath) {
+        return favoriteFoodId != null && favoriteFoodId.equals(foodPath);
+    }
+
+    public boolean isFavoriteToy(String toyPath) {
+        return favoriteToyId != null && favoriteToyId.equals(toyPath);
+    }
+
+    /**
+     * Checks if two pure species can combine into a Largo hybrid.
+     */
+    public static boolean canFormLargo(SlimeSpecies a, SlimeSpecies b) {
+        return a != null && b != null && a != b && a.canLargo && b.canLargo;
+    }
+
+    public static SlimeSpecies byId(String id) {
+        if (id == null) return PINK;
+        String lower = id.toLowerCase(Locale.ROOT);
+        for (SlimeSpecies species : values()) {
+            if (species.id.equals(lower)) {
+                return species;
+            }
+        }
+        return PINK;
+    }
+
+    public static SlimeSpecies byPlortId(String plortPath) {
+        if (plortPath == null) return null;
+        for (SlimeSpecies species : values()) {
+            if (species.plortId.equals(plortPath)) {
+                return species;
+            }
+        }
+        return null;
+    }
+}
