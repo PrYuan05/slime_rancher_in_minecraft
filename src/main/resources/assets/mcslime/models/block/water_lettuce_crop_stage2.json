@@ -1,7 +1,318 @@
 {
-  "parent": "minecraft:block/crop",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "crop": "mcslime:block/water_lettuce_stage2"
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "mcslime:block/water_lettuce_leaf_stage2",
+  "head": "mcslime:block/water_lettuce_head_stage2",
+  "head_top": "mcslime:block/water_lettuce_head_top_stage2",
+  "leaf": "mcslime:block/water_lettuce_leaf_stage2",
+  "leaf2": "mcslime:block/water_lettuce_leaf2_stage2"
+ },
+ "elements": [
+  {
+   "from": [
+    4.0,
+    -1,
+    4.6
+   ],
+   "to": [
+    12.0,
+    9,
+    4.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     4.6
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    4.0,
+    -1,
+    11.4
+   ],
+   "to": [
+    12.0,
+    9,
+    11.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     11.4
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    4.6,
+    -1,
+    4.0
+   ],
+   "to": [
+    4.6,
+    9,
+    12.0
+   ],
+   "faces": {
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     4.6,
+     -1,
+     8.0
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    11.4,
+    -1,
+    4.0
+   ],
+   "to": [
+    11.4,
+    9,
+    12.0
+   ],
+   "faces": {
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      4.0,
+      6,
+      12.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     11.4,
+     -1,
+     8.0
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    5.0,
+    -1,
+    8
+   ],
+   "to": [
+    11.0,
+    7,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf2",
+     "uv": [
+      5.0,
+      8,
+      11.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf2",
+     "uv": [
+      5.0,
+      8,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     -1,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    5.0,
+    -1,
+    8
+   ],
+   "to": [
+    11.0,
+    7,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf2",
+     "uv": [
+      5.0,
+      8,
+      11.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf2",
+     "uv": [
+      5.0,
+      8,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     -1,
+     8
+    ],
+    "axis": "y",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    5.0,
+    -1,
+    5.0
+   ],
+   "to": [
+    11.0,
+    5,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#head",
+     "uv": [
+      5.0,
+      0,
+      11.0,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#head",
+     "uv": [
+      5.0,
+      0,
+      11.0,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#head",
+     "uv": [
+      5.0,
+      0,
+      11.0,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#head",
+     "uv": [
+      5.0,
+      0,
+      11.0,
+      6
+     ]
+    },
+    "up": {
+     "texture": "#head_top",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    }
+   }
   }
+ ]
 }

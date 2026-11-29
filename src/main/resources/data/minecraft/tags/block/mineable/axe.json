@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:plort_market_board",
+    "mcslime:plort_price_sign",
+    "mcslime:pogofruit_log",
+    "mcslime:mint_mango_log",
+    "mcslime:cuberry_log",
+    "mcslime:phase_lemon_log",
+    "mcslime:polaricherry_log",
+    "mcslime:pomegranite_log",
+    "mcslime:prickle_pear_log"
+  ]
+}

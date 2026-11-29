@@ -3,25 +3,37 @@ package com.pryuan.mcslime.registry;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.DynamicZoneBlock;
 import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
+import com.pryuan.mcslime.block.FruitTreeLogBlock;
 import com.pryuan.mcslime.block.FruitTreeSaplingBlock;
+import com.pryuan.mcslime.block.FruitingLeavesBlock;
 import com.pryuan.mcslime.block.HangingFruitBlock;
 import com.pryuan.mcslime.block.NutrientSoilBlock;
+import com.pryuan.mcslime.block.PlortIntakeBlock;
 import com.pryuan.mcslime.block.PlortMarketBoardBlock;
+import com.pryuan.mcslime.block.PlortPriceSignBlock;
 import com.pryuan.mcslime.block.RefineryBlock;
+import com.pryuan.mcslime.block.RefineryPartBlock;
 import com.pryuan.mcslime.block.SlimeCropBlock;
 import com.pryuan.mcslime.block.TreasurePodBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class McSlimeBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(McSlimeMod.MODID);
 
-    // Economy & Tech
+    // Economy & Multiblock Refinery (3x3x3) + Standalone Plort Market
     public static final DeferredBlock<RefineryBlock> REFINERY =
             BLOCKS.registerBlock("refinery", RefineryBlock::new);
+    public static final DeferredBlock<RefineryPartBlock> REFINERY_CASING =
+            BLOCKS.registerBlock("refinery_casing", RefineryPartBlock::new);
+    public static final DeferredBlock<RefineryPartBlock> REFINERY_BASE =
+            BLOCKS.registerBlock("refinery_base", RefineryPartBlock::new);
     public static final DeferredBlock<PlortMarketBoardBlock> PLORT_MARKET_BOARD =
             BLOCKS.registerBlock("plort_market_board", PlortMarketBoardBlock::new);
+    public static final DeferredBlock<PlortPriceSignBlock> PLORT_PRICE_SIGN =
+            BLOCKS.registerBlock("plort_price_sign", PlortPriceSignBlock::new);
+    public static final DeferredBlock<PlortIntakeBlock> PLORT_INTAKE =
+            BLOCKS.registerBlock("plort_intake", PlortIntakeBlock::new);
 
     // Create-style Dynamic Zoning Ranch Devices
     public static final DeferredBlock<DynamicZoneBlock> SPRINKLER =
@@ -43,23 +55,80 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<TreasurePodBlock> TREASURE_POD =
             BLOCKS.registerBlock("treasure_pod", TreasurePodBlock::new);
 
-    // Hanging Fruit Trees & Multi-Drop SR2 Crops
+    // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =
             BLOCKS.registerBlock("hanging_pogofruit", p -> new HangingFruitBlock(McSlimeItems.POGOFRUIT, p));
     public static final DeferredBlock<HangingFruitBlock> HANGING_MINT_MANGO =
             BLOCKS.registerBlock("hanging_mint_mango", p -> new HangingFruitBlock(McSlimeItems.MINT_MANGO, p));
 
+    // 7 SR2/SR1 Slender Fruit Tree Logs (6px wide matching paint_foods.py)
+    public static final DeferredBlock<FruitTreeLogBlock> POGOFRUIT_LOG =
+            BLOCKS.registerBlock("pogofruit_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> MINT_MANGO_LOG =
+            BLOCKS.registerBlock("mint_mango_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> CUBERRY_LOG =
+            BLOCKS.registerBlock("cuberry_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> PHASE_LEMON_LOG =
+            BLOCKS.registerBlock("phase_lemon_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> POLARICHERRY_LOG =
+            BLOCKS.registerBlock("polaricherry_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> POMEGRANITE_LOG =
+            BLOCKS.registerBlock("pomegranite_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> PRICKLE_PEAR_LOG =
+            BLOCKS.registerBlock("prickle_pear_log", FruitTreeLogBlock::new);
+
+    // 7 SR2/SR1 Fruiting Leaves (age 0..3 -> right-click to harvest ripe fruit!)
+    public static final DeferredBlock<FruitingLeavesBlock> POGOFRUIT_LEAVES =
+            BLOCKS.registerBlock("pogofruit_leaves", p -> new FruitingLeavesBlock(McSlimeItems.POGOFRUIT, p));
+    public static final DeferredBlock<FruitingLeavesBlock> MINT_MANGO_LEAVES =
+            BLOCKS.registerBlock("mint_mango_leaves", p -> new FruitingLeavesBlock(McSlimeItems.MINT_MANGO, p));
+    public static final DeferredBlock<FruitingLeavesBlock> CUBERRY_LEAVES =
+            BLOCKS.registerBlock("cuberry_leaves", p -> new FruitingLeavesBlock(McSlimeItems.CUBERRY, p));
+    public static final DeferredBlock<FruitingLeavesBlock> PHASE_LEMON_LEAVES =
+            BLOCKS.registerBlock("phase_lemon_leaves", p -> new FruitingLeavesBlock(McSlimeItems.PHASE_LEMON, p));
+    public static final DeferredBlock<FruitingLeavesBlock> POLARICHERRY_LEAVES =
+            BLOCKS.registerBlock("polaricherry_leaves", p -> new FruitingLeavesBlock(McSlimeItems.POLARICHERRY, p));
+    public static final DeferredBlock<FruitingLeavesBlock> POMEGRANITE_LEAVES =
+            BLOCKS.registerBlock("pomegranite_leaves", p -> new FruitingLeavesBlock(McSlimeItems.POMEGRANITE, p));
+    public static final DeferredBlock<FruitingLeavesBlock> PRICKLE_PEAR_LEAVES =
+            BLOCKS.registerBlock("prickle_pear_leaves", p -> new FruitingLeavesBlock(McSlimeItems.PRICKLE_PEAR, p));
+
+    // 7 SR2/SR1 Fruit Tree Saplings (compact 4-5 block tall per-species canopies)
     public static final DeferredBlock<FruitTreeSaplingBlock> POGOFRUIT_SAPLING =
             BLOCKS.registerBlock("pogofruit_sapling",
-                    p -> new FruitTreeSaplingBlock(() -> Blocks.OAK_LOG, () -> Blocks.OAK_LEAVES, HANGING_POGOFRUIT, p));
+                    p -> new FruitTreeSaplingBlock(POGOFRUIT_LOG::get, POGOFRUIT_LEAVES::get, FruitTreeSaplingBlock.TreeShape.POGOFRUIT, HANGING_POGOFRUIT, p));
     public static final DeferredBlock<FruitTreeSaplingBlock> MINT_MANGO_SAPLING =
             BLOCKS.registerBlock("mint_mango_sapling",
-                    p -> new FruitTreeSaplingBlock(() -> Blocks.BIRCH_LOG, () -> Blocks.CHERRY_LEAVES, HANGING_MINT_MANGO, p));
+                    p -> new FruitTreeSaplingBlock(MINT_MANGO_LOG::get, MINT_MANGO_LEAVES::get, FruitTreeSaplingBlock.TreeShape.MINT_MANGO, HANGING_MINT_MANGO, p));
+    public static final DeferredBlock<FruitTreeSaplingBlock> CUBERRY_SAPLING =
+            BLOCKS.registerBlock("cuberry_sapling",
+                    p -> new FruitTreeSaplingBlock(CUBERRY_LOG::get, CUBERRY_LEAVES::get, FruitTreeSaplingBlock.TreeShape.CUBERRY, null, p));
+    public static final DeferredBlock<FruitTreeSaplingBlock> PHASE_LEMON_SAPLING =
+            BLOCKS.registerBlock("phase_lemon_sapling",
+                    p -> new FruitTreeSaplingBlock(PHASE_LEMON_LOG::get, PHASE_LEMON_LEAVES::get, FruitTreeSaplingBlock.TreeShape.PHASE_LEMON, null, p));
+    public static final DeferredBlock<FruitTreeSaplingBlock> POLARICHERRY_SAPLING =
+            BLOCKS.registerBlock("polaricherry_sapling",
+                    p -> new FruitTreeSaplingBlock(POLARICHERRY_LOG::get, POLARICHERRY_LEAVES::get, FruitTreeSaplingBlock.TreeShape.POLARICHERRY, null, p));
+    public static final DeferredBlock<FruitTreeSaplingBlock> POMEGRANITE_SAPLING =
+            BLOCKS.registerBlock("pomegranite_sapling",
+                    p -> new FruitTreeSaplingBlock(POMEGRANITE_LOG::get, POMEGRANITE_LEAVES::get, FruitTreeSaplingBlock.TreeShape.POMEGRANITE, null, p));
+    public static final DeferredBlock<FruitTreeSaplingBlock> PRICKLE_PEAR_SAPLING =
+            BLOCKS.registerBlock("prickle_pear_sapling",
+                    p -> new FruitTreeSaplingBlock(PRICKLE_PEAR_LOG::get, PRICKLE_PEAR_LEAVES::get, FruitTreeSaplingBlock.TreeShape.PRICKLE_PEAR, null, p));
 
+    // 6 SR2/SR1 Multi-Harvest Veggie Crops
     public static final DeferredBlock<SlimeCropBlock> SLIME_CARROT_CROP =
             BLOCKS.registerBlock("slime_carrot_crop", p -> new SlimeCropBlock(() -> McSlimeItems.SLIME_CARROT.get(), p));
     public static final DeferredBlock<SlimeCropBlock> WATER_LETTUCE_CROP =
             BLOCKS.registerBlock("water_lettuce_crop", p -> new SlimeCropBlock(() -> McSlimeItems.WATER_LETTUCE.get(), p));
+    public static final DeferredBlock<SlimeCropBlock> HEART_BEET_CROP =
+            BLOCKS.registerBlock("heart_beet_crop", p -> new SlimeCropBlock(() -> McSlimeItems.HEART_BEET.get(), p));
+    public static final DeferredBlock<SlimeCropBlock> OCA_OCA_CROP =
+            BLOCKS.registerBlock("oca_oca_crop", p -> new SlimeCropBlock(() -> McSlimeItems.OCA_OCA.get(), p));
+    public static final DeferredBlock<SlimeCropBlock> ODD_ONION_CROP =
+            BLOCKS.registerBlock("odd_onion_crop", p -> new SlimeCropBlock(() -> McSlimeItems.ODD_ONION.get(), p));
+    public static final DeferredBlock<SlimeCropBlock> SILVER_PARSNIP_CROP =
+            BLOCKS.registerBlock("silver_parsnip_crop", p -> new SlimeCropBlock(() -> McSlimeItems.SILVER_PARSNIP.get(), p));
 
     private McSlimeBlocks() {}
 }

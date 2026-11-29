@@ -7,11 +7,21 @@ import java.util.Map;
  * Ensures every slime strictly obeys SR2 dietary rules (no vanilla apples/bread/etc. bypassing SR2 crops/chickens).
  */
 public final class SlimeFoodRegistry {
-    private static final Map<String, SlimeDiet> ITEM_FOOD_DIETS = Map.of(
-            "pogofruit", SlimeDiet.FRUIT,
-            "mint_mango", SlimeDiet.FRUIT,
-            "slime_carrot", SlimeDiet.VEGGIE,
-            "water_lettuce", SlimeDiet.VEGGIE
+    private static final Map<String, SlimeDiet> ITEM_FOOD_DIETS = Map.ofEntries(
+            Map.entry("pogofruit", SlimeDiet.FRUIT),
+            Map.entry("mint_mango", SlimeDiet.FRUIT),
+            Map.entry("cuberry", SlimeDiet.FRUIT),
+            Map.entry("phase_lemon", SlimeDiet.FRUIT),
+            Map.entry("polaricherry", SlimeDiet.FRUIT),
+            Map.entry("pomegranite", SlimeDiet.FRUIT),
+            Map.entry("prickle_pear", SlimeDiet.FRUIT),
+            Map.entry("slime_carrot", SlimeDiet.VEGGIE),
+            Map.entry("water_lettuce", SlimeDiet.VEGGIE),
+            Map.entry("heart_beet", SlimeDiet.VEGGIE),
+            Map.entry("oca_oca", SlimeDiet.VEGGIE),
+            Map.entry("odd_onion", SlimeDiet.VEGGIE),
+            Map.entry("silver_parsnip", SlimeDiet.VEGGIE),
+            Map.entry("moondew_nectar", SlimeDiet.NECTAR)
     );
 
     private SlimeFoodRegistry() {}

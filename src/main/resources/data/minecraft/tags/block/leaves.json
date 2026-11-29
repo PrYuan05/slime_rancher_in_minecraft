@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:pogofruit_leaves",
+    "mcslime:mint_mango_leaves",
+    "mcslime:cuberry_leaves",
+    "mcslime:phase_lemon_leaves",
+    "mcslime:polaricherry_leaves",
+    "mcslime:pomegranite_leaves",
+    "mcslime:prickle_pear_leaves"
+  ]
+}

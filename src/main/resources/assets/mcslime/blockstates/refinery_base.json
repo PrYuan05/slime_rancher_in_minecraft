@@ -1,0 +1,60 @@
+{
+  "variants": {
+    "facing=south,visual=none": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=south,visual=hidden": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=south,visual=core": {
+      "model": "mcslime:block/refinery_formed_body",
+      "y": 0
+    },
+    "facing=south,visual=chimney": {
+      "model": "mcslime:block/refinery_formed_chimneys",
+      "y": 0
+    },
+    "facing=west,visual=none": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=west,visual=hidden": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=west,visual=core": {
+      "model": "mcslime:block/refinery_formed_body",
+      "y": 90
+    },
+    "facing=west,visual=chimney": {
+      "model": "mcslime:block/refinery_formed_chimneys",
+      "y": 90
+    },
+    "facing=north,visual=none": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=north,visual=hidden": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=north,visual=core": {
+      "model": "mcslime:block/refinery_formed_body",
+      "y": 180
+    },
+    "facing=north,visual=chimney": {
+      "model": "mcslime:block/refinery_formed_chimneys",
+      "y": 180
+    },
+    "facing=east,visual=none": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=east,visual=hidden": {
+      "model": "mcslime:block/refinery_base"
+    },
+    "facing=east,visual=core": {
+      "model": "mcslime:block/refinery_formed_body",
+      "y": 270
+    },
+    "facing=east,visual=chimney": {
+      "model": "mcslime:block/refinery_formed_chimneys",
+      "y": 270
+    }
+  }
+}

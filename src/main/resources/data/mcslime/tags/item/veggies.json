@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "mcslime:slime_carrot",
-    "mcslime:water_lettuce"
+    "mcslime:water_lettuce",
+    "mcslime:heart_beet",
+    "mcslime:oca_oca",
+    "mcslime:odd_onion",
+    "mcslime:silver_parsnip"
   ]
 }

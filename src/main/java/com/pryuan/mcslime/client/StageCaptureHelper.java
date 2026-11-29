@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("review_closeup".equals(CAPTURE_STAGE)) {
+            if ("stage5_farm".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioStage5Farm(server));
+            } else if ("review_closeup".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCloseup(server));
             } else if ("batch4_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch4(server));
@@ -137,7 +139,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("review_closeup".equals(CAPTURE_STAGE)) {
+        if ("stage5_farm".equals(CAPTURE_STAGE)) {
+            tickStage5Farm(mc, server, t);
+        } else if ("review_closeup".equals(CAPTURE_STAGE)) {
             tickStageCloseup(mc, server, t);
         } else if ("batch4_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch4(mc, server, t);
@@ -171,6 +175,111 @@ public final class StageCaptureHelper {
     }
 
     // Partner：審核用特寫（劍齒、雙子、火焰的臉與體型），-Dmcslime.captureStage=review_closeup
+    private static void setupStudioStage5Farm(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        // Clear showcase pad
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dz = -8; dz <= 8; dz++) {
+                for (int dy = 0; dy <= 7; dy++) {
+                    level.setBlock(new BlockPos(dx, groundY + dy, dz), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        // 1. Left: Nutrient Soil rows with all 5 Partner veggie crops at mature stage (age=3)
+        var crops = new com.pryuan.mcslime.block.SlimeCropBlock[]{
+                com.pryuan.mcslime.registry.McSlimeBlocks.WATER_LETTUCE_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.OCA_OCA_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.SILVER_PARSNIP_CROP.get()
+        };
+        for (int i = 0; i < crops.length; i++) {
+            int cx = -6 + i;
+            for (int cz = -1; cz <= 1; cz++) {
+                level.setBlock(new BlockPos(cx, groundY - 1, cz), com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get().defaultBlockState(), 3);
+                level.setBlock(new BlockPos(cx, groundY, cz), crops[i].defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 3), 3);
+            }
+        }
+
+        // 2. Center: Build 3x3x3 Multiblock Refinery and ACTUALLY TRANSFORM it into the 3D SR2 Spherical Refinery!
+        BlockPos refCenter = new BlockPos(0, groundY + 1, -1);
+        BlockPos refTerminal = refCenter.offset(0, 0, 1);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.setBlock(refCenter.offset(dx, -1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_BASE.get().defaultBlockState(), 3);
+                if (dx == 0 && dz == 0) {
+                    level.setBlock(refCenter, Blocks.AIR.defaultBlockState(), 3);
+                } else if (dx == 0 && dz == 1) {
+                    level.setBlock(refTerminal, com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY.get().defaultBlockState()
+                            .setValue(com.pryuan.mcslime.block.RefineryBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                            .setValue(com.pryuan.mcslime.block.RefineryBlock.FORMED, false), 3);
+                } else {
+                    level.setBlock(refCenter.offset(dx, 0, dz), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_CASING.get().defaultBlockState(), 3);
+                }
+                if (Math.abs(dx) + Math.abs(dz) <= 1) {
+                    level.setBlock(refCenter.offset(dx, 1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_CASING.get().defaultBlockState(), 3);
+                }
+            }
+        }
+        com.pryuan.mcslime.block.RefineryBlock.formStructure(level, refTerminal, net.minecraft.core.Direction.SOUTH);
+
+        // 3. Right: Partner's Plort Market Stall (spruce wall + 3 thin boards + stripped spruce counter + 3D intake + 2 signs) + Sprinkler & Treasure Pod
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 0; y <= 2; y++) {
+                level.setBlock(new BlockPos(x, groundY + y, -1), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+            }
+            level.setBlock(new BlockPos(x, groundY + 1, 0), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        }
+        level.setBlock(new BlockPos(3, groundY, 0), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(4, groundY, 0), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_INTAKE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortIntakeBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        level.setBlock(new BlockPos(5, groundY, 0), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(3, groundY, 1), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        level.setBlock(new BlockPos(5, groundY, 1), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        // 3D Sprinkler & Treasure Pod right beside the crops/stall
+        level.setBlock(new BlockPos(-4, groundY, 2), com.pryuan.mcslime.registry.McSlimeBlocks.SPRINKLER.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(7, groundY, 0), com.pryuan.mcslime.registry.McSlimeBlocks.TREASURE_POD.get().defaultBlockState(), 3);
+
+        // 4. Back row: 4 distinct Partner 4-5 block slender-trunk fruit trees (Pogofruit, Cuberry, Mint Mango, Polaricherry)
+        com.pryuan.mcslime.registry.McSlimeBlocks.POGOFRUIT_SAPLING.get().growTree(level, new BlockPos(-6, groundY, -5), level.getRandom());
+        com.pryuan.mcslime.registry.McSlimeBlocks.CUBERRY_SAPLING.get().growTree(level, new BlockPos(-2, groundY, -5), level.getRandom());
+        com.pryuan.mcslime.registry.McSlimeBlocks.MINT_MANGO_SAPLING.get().growTree(level, new BlockPos(2, groundY, -5), level.getRandom());
+        com.pryuan.mcslime.registry.McSlimeBlocks.POLARICHERRY_SAPLING.get().growTree(level, new BlockPos(6, groundY, -5), level.getRandom());
+
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void tickStage5Farm(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 20) {
+            setTime(server, 6000);
+            setCamera(server, 0.2, groundY + 3.0, 9.6, 180.0F, 18.0F);
+        } else if (t == 46) {
+            grab(mc, "stage5_farm_overview.png");
+        } else if (t == 54) {
+            setCamera(server, -3.5, groundY + 2.0, 4.6, 180.0F, 15.0F);
+        } else if (t == 78) {
+            grab(mc, "stage5_crops_closeup.png");
+        } else if (t == 86) {
+            setCamera(server, 2.2, groundY + 2.2, 5.4, 180.0F, 16.0F);
+        } else if (t == 110) {
+            grab(mc, "stage5_machines_closeup.png");
+        } else if (t == 120) {
+            mc.stop();
+        }
+    }
+
     private static void setupStudioCloseup(IntegratedServer server) {
         ServerLevel level = server.overworld();
         for (Entity e : level.getAllEntities()) {

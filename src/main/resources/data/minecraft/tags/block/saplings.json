@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:pogofruit_sapling",
+    "mcslime:mint_mango_sapling",
+    "mcslime:cuberry_sapling",
+    "mcslime:phase_lemon_sapling",
+    "mcslime:polaricherry_sapling",
+    "mcslime:pomegranite_sapling",
+    "mcslime:prickle_pear_sapling"
+  ]
+}

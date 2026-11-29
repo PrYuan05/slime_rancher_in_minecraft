@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class TreasurePodBlock extends Block {
     public TreasurePodBlock(Properties properties) {
-        super(properties.strength(2.5F));
+        super(properties.strength(2.5F).noOcclusion());
     }
 
     @Override

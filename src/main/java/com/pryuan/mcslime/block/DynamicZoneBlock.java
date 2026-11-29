@@ -31,7 +31,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
     private final DynamicZoneBlockEntity.DeviceKind deviceKind;
 
     public DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind deviceKind, Properties properties) {
-        super(properties.strength(2.0F));
+        super(properties.strength(2.0F).noOcclusion());
         this.deviceKind = deviceKind;
     }
 

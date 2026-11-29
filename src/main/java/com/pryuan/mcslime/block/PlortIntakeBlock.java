@@ -1,0 +1,131 @@
+package com.pryuan.mcslime.block;
+
+import com.pryuan.mcslime.economy.PlortMarketSavedData;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+
+/**
+ * Standalone Plort Market Intake block (from Partner's machines_plan.md).
+ * Right-click with any Plort (sneak for whole stack) to sell at today's live market price
+ * plus a Village Buyer Bonus (+5% per nearby matching villager profession, up to +25%).
+ */
+public class PlortIntakeBlock extends Block {
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(0.0, 0.0, 0.0, 16.0, 3.0, 16.0),
+            Block.box(1.0, 3.0, 1.0, 15.0, 13.0, 15.0)
+    );
+
+    public PlortIntakeBlock(Properties properties) {
+        super(properties.strength(2.5F).noOcclusion());
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    public static int computeVillageBonusPercent(ServerLevel level, BlockPos pos, SlimeSpecies species) {
+        String buyerProf = species.getBuyerProfession();
+        if (buyerProf == null || buyerProf.isEmpty()) return 0;
+        AABB box = new AABB(pos).inflate(24.0);
+        List<Villager> villagers = level.getEntitiesOfClass(Villager.class, box);
+        int matching = 0;
+        for (Villager v : villagers) {
+            String profKey = v.getVillagerData().profession().getRegisteredName();
+            if (profKey.endsWith(":" + buyerProf) || profKey.equals(buyerProf)) {
+                matching++;
+            }
+        }
+        return Math.min(25, matching * 5);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!"mcslime".equals(key.getNamespace()) || !key.getPath().endsWith("_plort")) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        String speciesId = key.getPath().substring(0, key.getPath().length() - "_plort".length());
+        SlimeSpecies species = SlimeSpecies.byId(speciesId);
+        if (species == null) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        if (level instanceof ServerLevel serverLevel) {
+            PlortMarketSavedData market = PlortMarketSavedData.get(serverLevel);
+            market.tickDayCheck(serverLevel);
+            int qty = player.isShiftKeyDown() ? stack.getCount() : 1;
+            int baseTotal = market.sellPlorts(species, qty);
+            int bonusPct = computeVillageBonusPercent(serverLevel, pos, species);
+            int totalEmeralds = Math.max(1, Math.round(baseTotal * (1.0F + bonusPct / 100.0F)));
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(qty);
+            }
+
+            ItemStack payout = new ItemStack(Items.EMERALD, totalEmeralds);
+            if (!player.getInventory().add(payout)) {
+                popResource(serverLevel, pos.above(), payout);
+            }
+
+            serverLevel.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.85F, 1.25F);
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.02);
+
+            String bonusTag = bonusPct > 0 ? " §e(村莊加成 +" + bonusPct + "%)" : "";
+            player.sendOverlayMessage(Component.literal(
+                    "§a售出 " + qty + "× " + stack.getHoverName().getString()
+                            + " → §2" + totalEmeralds + " 綠寶石" + bonusTag));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide()) {
+            player.sendOverlayMessage(Component.literal("§e手持任意晶粉右鍵即可售出（蹲下右鍵可整組售出）"));
+        }
+        return InteractionResult.SUCCESS;
+    }
+}
