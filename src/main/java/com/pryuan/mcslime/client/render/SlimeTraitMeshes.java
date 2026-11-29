@@ -1617,15 +1617,17 @@ public final class SlimeTraitMeshes {
         float[] browDark = darken(browCol, 0.74f);
         for (int side : new int[]{-1, 1}) {
             // 眉骨：眼上方微斜立體眉脊
-            float[] ba = surfaceAnchor(side * 22f, 0.66f, shellP);
+            float[] ba = surfaceAnchor(side * 22f, 0.62f, shellP);
+            ba[0] *= 0.95f; ba[2] *= 0.95f;                        // Partner：SABER 體型上半收窄，眉骨跟著往內
             ba[2] -= 0.15f;
             float[][] bb = eulerBasis(0f, (float) Math.toRadians(-10f), (float) Math.toRadians(side * 14f));
             emitTaperedBox(pose, vc, ba, bb, 1.55f, 0.70f, 1.35f, 0.60f, 0.95f,
                     browCol, browLight, browDark, light, overlay);
 
             // 劍齒：上唇兩側向下微內彎的 3 段象牙長牙
-            float[] t0 = surfaceAnchor(side * 23f, 0.34f, shellP);
-            t0[2] -= 0.42f;
+            float[] t0 = surfaceAnchor(side * 18f, 0.30f, shellP);
+            t0[2] -= 0.42f + 1.4f;                                // Partner：掛在前凸的口吻上（SABER 體型）
+            t0[0] *= 1.10f;
             float[][] b0 = eulerBasis((float) Math.toRadians(-side * 6f), (float) Math.toRadians(164f), (float) Math.toRadians(-side * 6f));
             emitTaperedBox(pose, vc, t0, b0, 0.85f, 0.78f, 0.68f, 0.64f, 2.0f,
                     SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);

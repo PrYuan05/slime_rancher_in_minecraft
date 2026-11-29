@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:47:25 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 16:00:27 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ea769d6` (`ea769d6739b973b6ae9866078e0d5c1897d32847`)
+- **HEAD Commit**: `1b66d21` (`1b66d2152763526586b4297650e87e0defa63a66`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -454,11 +454,14 @@ A	docs/art_spec_v7/review/batch4_night.png
 A	docs/art_spec_v7/review/batch4_vs_sr2.png
 A	docs/art_spec_v7/review/body_textures_before_after.png
 A	docs/art_spec_v7/review/body_textures_new_all.png
+A	docs/art_spec_v7/review/slimes_before_after_v2.png
+A	docs/art_spec_v7/review/slimes_new_v2.png
 A	docs/art_spec_v7/review/veg_crops_cabbage.png
 A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
@@ -521,14 +524,14 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1b66d21` (2026-11-29) wip(slime): smooth colour transitions on all body textures (only Twin keeps a hard split); blob normals; Dervish ring tilt — Claude
+- `84e90b2` (2026-11-29) wip(slime): Batch 4/1-3 model fixes (pending review): round Twin orbs outside body, Fire flame mantle + STANDARD body, Sloomber round clouds, Quantum ripple rings, bigger Tangle flower, Yolky egg white, Dervish two-tone ring, Saber tusks, Hunter tail, Phosphor wings; shared emitBlob helper — Claude
+- `c47b32c` (2026-11-29) wip(art): water lettuce colours blend naturally along a 7-step band (pink-purple > violet > blue > light blue > pale cyan) — Claude
+- `fadd0b7` (2026-11-29) wip(art): water lettuce heart cube larger (4/6/8 px by stage) — Claude
 - `ea769d6` (2026-11-29) wip(art): water lettuce redone after SR2 in-game footage: lotus rosette of blue petal-leaves — Claude
 - `6bc01d9` (2026-11-29) wip: per-stage water lettuce textures (no sharing between stages); cotton ears/face/species colour to beige — Claude
 - `429d3cc` (2026-11-29) wip(art): water lettuce head texture redrawn as layered leaves (U-shaped leaf edges + midribs), cyan leaf layers on top — Claude
 - `26a9d66` (2026-11-29) docs(review): in-game before/after of 3D-painted slime body textures — Claude
 - `2303a76` (2026-11-29) wip(slime): twin blue covers the upper-left half seen from the front, pale boundary line — Claude
 - `99d8e54` (2026-11-29) wip(art): water lettuce cabbage after the user's reference; slime translucency tiers + cotton beige — Claude
-- `1f7e9ec` (2026-11-29) wip(art): water lettuce as a cabbage (head + cap + 4 outward-leaning outer leaves); produce back at soil level — Claude
-- `abeca5e` (2026-11-29) wip(slime): body textures painted in 3D so patterns flow across faces (pending user review) — Claude
-- `01add99` (2026-11-29) wip(art): vegetable produce cubes sit higher (stage 2 +3 px, stage 3 +5 px) so they show above the leaves — Claude
-- `7c87989` (2026-11-29) Merge origin/main (Batch 1-4 slimes) into partner/ai-collab for slime revisions — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

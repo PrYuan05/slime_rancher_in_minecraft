@@ -217,7 +217,9 @@ def shade_species(sp, pos, nrm, rim, shell):
     elif sp == "dervish":                                          # 行星帶：中心深、上下漸淡
         w = max(1 - smoothstep(0.0, 0.9, abs(y - 4.0)), 1 - smoothstep(0.0, 0.8, abs(y - 8.5)))
         base = mix(base, dark, w * 0.85)
-    elif sp == "saber":                                            # 背上柔邊短條紋
+    elif sp == "saber":                                            # 正面下半的深色口吻（海象嘴，SR2 圖示）＋背上柔邊短條紋
+        m_ = (1 - smoothstep(-5.0, -2.5, z)) * smoothstep(1.6, 2.8, y) * (1 - smoothstep(5.6, 7.0, y)) * (1 - smoothstep(3.0, 4.6, abs(x)))
+        base = mix(base, tone(Rm, 0.82), m_)
         if z > 1.5 and y > 4.5:
             ph = ((x + 6) % 3.4) / 3.4
             w = (1 - smoothstep(0.0, 0.2, abs(ph - 0.15))) * smoothstep(1.5, 3.0, z)
@@ -247,6 +249,7 @@ RAMPS = {sp: ramp_of(sp) for sp in SPECS}
 RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
+RAMPS["saber"] = ramp_hsv(30, 46, 80)                              # SR2 劍齒的暖褐色（規格色盤亮部太白）
 RAMPS["crystal"] = ramp_hsv(232, 38, 94)                           # 淡藍紫半透明（規格色盤太深）
 TWIN_BLUE = ramp_hsv(212, 72, 92)
 SLOOM_PINK = ramp_hsv(312, 34, 98)
