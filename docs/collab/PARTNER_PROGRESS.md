@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:29:56 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:38:34 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `abeca5e` (`abeca5e4532f832b40a55e2b708dc32f2f842394`)
+- **HEAD Commit**: `99d8e54` (`99d8e54f1e1d3e589c5223f991cc2a2ec64b47c3`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -264,11 +264,9 @@ A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage0.png
 A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage1.png
 A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage2.png
 A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage3.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_produce.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage0.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage1.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage2.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage3.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf.png
 A	docs/art_spec_v7/foods/generated/textures/item/cuberry.png
 A	docs/art_spec_v7/foods/generated/textures/item/heart_beet.png
 A	docs/art_spec_v7/foods/generated/textures/item/mint_mango.png
@@ -494,7 +492,17 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/art_spec_v7/slime_tex/compare_old_new.png
+ M docs/art_spec_v7/slime_tex/paint_slime_textures.py
+ M docs/collab/PARTNER_PROGRESS.md
+ M src/main/resources/assets/mcslime/textures/entity/slime/twin_slime.png
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `99d8e54` (2026-11-29) wip(art): water lettuce cabbage after the user's reference; slime translucency tiers + cotton beige — Claude
+- `1f7e9ec` (2026-11-29) wip(art): water lettuce as a cabbage (head + cap + 4 outward-leaning outer leaves); produce back at soil level — Claude
 - `abeca5e` (2026-11-29) wip(slime): body textures painted in 3D so patterns flow across faces (pending user review) — Claude
 - `01add99` (2026-11-29) wip(art): vegetable produce cubes sit higher (stage 2 +3 px, stage 3 +5 px) so they show above the leaves — Claude
 - `7c87989` (2026-11-29) Merge origin/main (Batch 1-4 slimes) into partner/ai-collab for slime revisions — Claude
@@ -503,6 +511,4 @@ A	tools/texture_audit/inspect_texture.py
 - `62b5555` (2026-11-29) docs(review): in-game review of Batch 1-4 slimes (main fc74377) with SR2 comparison — Claude
 - `700f240` (2026-11-29) wip(art): 5 vegetable crops + moondew nectar (carrot stays vanilla) — Claude
 - `15cd86f` (2026-11-29) wip(art): per-species fruit tree shapes from SR2 in-game references; polaricherry face continuity — Claude
-- `7b27030` (2026-11-29) wip(art): 6 more fruit trees in the approved pogofruit style — Claude
-- `61246ed` (2026-11-29) chore(art): track generated pogofruit models/blockstate (generated/), drop committed pycache — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

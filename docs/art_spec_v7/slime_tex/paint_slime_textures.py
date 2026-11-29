@@ -200,13 +200,11 @@ def shade_species(sp, pos, nrm, rim, shell):
         if z > 2.5 and y > 5 and (x + 6) % 3.4 < 1.0:
             base = Rm[4]
     elif sp == "twin":                                             # 紅色身體＋一側淡藍新月（3D 區域，分界一道亮線）
-        d1 = sum(a * b for a, b in zip(nrm, (0.70, 0.45, -0.55)))
-        d2 = sum(a * b for a, b in zip(nrm, (0.30, 0.35, -0.89)))
-        crescent = d1 > 0.12 and d2 < 0.66
-        if crescent:
+        d1 = sum(a * b for a, b in zip(nrm, (0.80, 0.50, -0.33)))   # 從正面看的左上半邊（臉在 −z，觀看者的左邊是 +x）
+        if d1 > 0.22:
             base = pick(TWIN_BLUE, t)
-            if d1 < 0.20:
-                base = TWIN_BLUE[0]
+        elif d1 > 0.10:
+            base = TWIN_BLUE[0]                                    # 分界一道淡色亮線
     elif sp == "mosaic":                                           # 藍色玻璃＋大片彩色碎片（每片一色）＋淡色接縫
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
         if edge < 0.08:
