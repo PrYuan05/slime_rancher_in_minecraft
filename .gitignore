@@ -39,3 +39,4 @@ run/
 repo/
 !**/src/**/repo/
 .texture_backups/
+__pycache__/

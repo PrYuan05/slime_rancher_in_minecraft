@@ -54,7 +54,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE }
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN }   // Partner：SABER＝海象圓頂（下寬上窄＋口吻前凸）、TWIN＝往一側歪的蛋形
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -210,7 +210,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xFD / 255f, 0xD0 / 255f, 0x59 / 255f},
                 false,
                 1.18f,
-                Shape.PUDDLE);
+                Shape.PUDDLE);   // 使用者確認：Fire 跟 Puddle 一樣是液態水窪
         public static final Style QUANTUM = new Style(
                 QUANTUM_TEX,
                 new float[]{0xFF / 255f, 0xF7 / 255f, 0xB8 / 255f},
@@ -250,7 +250,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xF4 / 255f, 0xE6 / 255f, 0xCC / 255f},
                 false,
                 0.96f,
-                Shape.STANDARD);
+                Shape.SABER);
         public static final Style YOLKY = new Style(
                 YOLKY_TEX,
                 new float[]{0xFF / 255f, 0xF9 / 255f, 0xDC / 255f},
@@ -266,7 +266,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xE8 / 255f, 0xF6 / 255f, 0xFF / 255f},
                 false,
                 1.10f,
-                Shape.STANDARD);
+                Shape.STANDARD);   // 使用者決定：雙子維持原本的形狀
         public static final Style SLOOMBER = new Style(
                 SLOOMBER_TEX,
                 new float[]{0xFA / 255f, 0xEE / 255f, 0xFF / 255f},
@@ -472,6 +472,11 @@ public final class SlimeBodyMesh {
             deformPuddle(p0, bp, out);
             return;
         }
+        if (shape == Shape.SABER || shape == Shape.TWIN) {
+            deform(p0, bp, Shape.STANDARD, out);
+            reshape(p0, shape, out);
+            return;
+        }
         float hm = (1 + bp.stretch()) / (1 + VOL * bp.sag());
         float vol = 1 / (float) Math.sqrt(1 + Math.max(bp.stretch(), 0));   // 壓扁時的變寬已經由 sag 給了
         for (int i = 0; i < p0.length; i += 3) {
@@ -489,6 +494,32 @@ public final class SlimeBodyMesh {
             out[i] = x * s;
             out[i + 1] = (y * (1 - FOOT_PRESS * foot) + lift) * hm;
             out[i + 2] = z * s;
+        }
+    }
+
+    /**
+     * Partner 新增：在標準果凍變形之後再套體型輪廓（h 用變形前的高度算，動畫照常）。
+     * - SABER（SR2 劍齒，海象般的圓頂）：底部外攤到 1.22×、往上收窄到 0.92×（頂部保持圓），整體矮 12%；
+     *   正面下半（嘴巴一帶）往前鼓出最多 1.4 px 的口吻，劍齒掛在口吻上。
+     * - TWIN（SR2 雙子，蛋形／淚滴）：高 1.12×、上半收窄到 0.80×，頭頂往觀看者左邊（+x）歪 1.2 px。
+     */
+    static void reshape(float[] p0, Shape shape, float[] out) {
+        for (int i = 0; i < p0.length; i += 3) {
+            float h = clamp(p0[i + 1] / BODY_H, 0, 1);
+            float x = out[i], y = out[i + 1], z = out[i + 2];
+            if (shape == Shape.SABER) {
+                float s = 1.22f - 0.30f * smoothstep(0.05f, 0.75f, h);    // 下寬上窄，但頂部保持圓頂（不要尖成飯糰）
+                x *= s; z *= s; y *= 0.88f;
+                float front = smoothstep(0f, -4f, p0[i + 2]);                       // 只有正面
+                float band = smoothstep(0.12f, 0.30f, h) * (1f - smoothstep(0.48f, 0.66f, h));
+                float mid = 1f - smoothstep(1.5f, 5.0f, Math.abs(p0[i]));
+                z -= 1.4f * front * band * mid;
+            } else {
+                float s = 1.04f - 0.24f * smoothstep(0.40f, 1.0f, h);
+                x *= s; z *= s; y *= 1.12f;
+                x += 1.2f * smoothstep(0.50f, 1.0f, h);
+            }
+            out[i] = x; out[i + 1] = y; out[i + 2] = z;
         }
     }
 

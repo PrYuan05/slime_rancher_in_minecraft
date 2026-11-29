@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/nutrient_soil"
-    }
+    "": [
+      {
+        "model": "mcslime:block/nutrient_soil"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt",
+        "y": 180
+      }
+    ]
   }
 }

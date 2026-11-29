@@ -1,0 +1,95 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "mcslime:block/water_lettuce_leaf_stage0",
+  "head": "mcslime:block/water_lettuce_head_stage1",
+  "head_top": "mcslime:block/water_lettuce_head_top_stage1",
+  "leaf": "mcslime:block/water_lettuce_leaf_stage0",
+  "leaf2": "mcslime:block/water_lettuce_leaf2_stage2"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    -1,
+    7.6
+   ],
+   "to": [
+    10.0,
+    4,
+    7.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      6.0,
+      11,
+      10.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      6.0,
+      11,
+      10.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     7.6
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    6.0,
+    -1,
+    8.4
+   ],
+   "to": [
+    10.0,
+    4,
+    8.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      6.0,
+      11,
+      10.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      6.0,
+      11,
+      10.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     8.4
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  }
+ ]
+}

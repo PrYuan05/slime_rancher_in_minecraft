@@ -117,7 +117,7 @@ public enum SlimeSpecies {
             "cotton_plort",
             true,
             false,
-            0xF6C052,
+            0xE6CAA1,   // 暖米色（同身體貼圖）
             0xA26C2E,
             0xFFE8B8,
             ModelFeature.NONE,

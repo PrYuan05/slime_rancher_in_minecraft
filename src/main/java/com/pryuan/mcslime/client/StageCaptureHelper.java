@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("batch4_slimes".equals(CAPTURE_STAGE)) {
+            if ("review_closeup".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioCloseup(server));
+            } else if ("batch4_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch4(server));
             } else if ("batch3_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch3(server));
@@ -135,7 +137,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("batch4_slimes".equals(CAPTURE_STAGE)) {
+        if ("review_closeup".equals(CAPTURE_STAGE)) {
+            tickStageCloseup(mc, server, t);
+        } else if ("batch4_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch4(mc, server, t);
         } else if ("batch3_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch3(mc, server, t);
@@ -163,6 +167,33 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    // Partner：審核用特寫（劍齒、雙子、火焰的臉與體型），-Dmcslime.captureStage=review_closeup
+    private static void setupStudioCloseup(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        spawnStudioSlime(level, McSlimeEntities.SABER_SLIME.get(), -1.35, groundY, 1.50, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.TWIN_SLIME.get(),   0.00, groundY, 1.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.FIRE_SLIME.get(),   1.35, groundY, 1.50, SlimeExpression.HAPPY);
+    }
+
+    private static void tickStageCloseup(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY - 0.05, 4.60, 180.0F, 4.0F);
+        } else if (t == 42) {
+            grab(mc, "closeup_front.png");
+        } else if (t == 48) {
+            setCamera(server, 2.20, groundY + 0.05, 4.20, 155.0F, 6.0F);
+        } else if (t == 72) {
+            grab(mc, "closeup_3q.png");
+        } else if (t == 80) {
+            mc.stop();
         }
     }
 

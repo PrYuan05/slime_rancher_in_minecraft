@@ -12,12 +12,14 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+import os
 
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "textures"
 ROOT = HERE.parents[2]
+VANILLA_DEFAULT = Path("/tmp/claude-0/-home-user-slime-rancher-in-minecraft/9c8566cb-8f8f-5ce7-8a14-2edf5efb6490/scratchpad/vanilla/x/assets/minecraft/textures")   # 只有預覽合成圖會用到（環境變數 MC_VANILLA_TEXTURES 可覆寫）
 
 
 def H(h, s, v, a=255):
@@ -393,7 +395,7 @@ def _soil(seed):
             for x in range(16):
                 nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
                 if key[y][x] not in nb:
-                    key[y][x] = max(set(nb), key=nb.count)
+                    key[y][x] = max(sorted(set(nb)), key=nb.count)          # sorted：平手時固定順序（不受 hash 隨機化影響）
     g = [[SOIL[k] for k in r] for r in key]
     # 側面不放結晶（營養成分在頂面的 overlay 上）
     for qx, qy in ():
@@ -504,7 +506,7 @@ def _furrow(seed):
             for x in range(16):
                 nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
                 if key[y][x] not in nb:
-                    key[y][x] = max(set(nb), key=nb.count)
+                    key[y][x] = max(sorted(set(nb)), key=nb.count)          # sorted：平手時固定順序（不受 hash 隨機化影響）
     g = [[SOIL[k] for k in r] for r in key]
     _FURROW["j1"], _FURROW["j2"], _FURROW["seed"] = j1, j2, seed
     return g
@@ -578,7 +580,7 @@ def _facets(pal, seed, ncell, keys, emboss=0.9):
             for x in range(16):
                 nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
                 if key[y][x] not in nb:
-                    key[y][x] = max(set(nb), key=nb.count)
+                    key[y][x] = max(sorted(set(nb)), key=nb.count)          # sorted：平手時固定順序（不受 hash 隨機化影響）
     return [[pal[k] for k in r] for r in key]
 
 
@@ -890,6 +892,75 @@ def _():
     for x, y in ((2, 13), (3, 13), (12, 13), (13, 13)):          # 兩顆綠色指示燈放在下方兩角（放上方會和圓環排成一張臉）
         g[y][x] = LIME["L"]; glow[y][x] = LIME["L"]
     return {"": g, "_glow": glow}
+
+
+# ---------------------------------------------------------------- 晶粉收購攤（村莊市集風格＋SR2 晶粉市場）
+SPR = dict(W=H(40, 48, 63), L=H(36, 54, 54), B=H(33, 58, 46), b=H(33, 57, 42), S=H(28, 64, 34), D=H(22, 72, 26), O=H(16, 78, 17))   # 以原版 spruce_planks（H30–36、V33–53）為基準
+CHALK = dict(L=H(152, 26, 38), B=H(162, 34, 29), b=H(164, 28, 26), S=H(170, 40, 18), D=H(174, 42, 14))     # 墨綠黑板
+CHK = dict(W=H(60, 6, 92), L=H(150, 10, 80))                                                                 # 粉筆白
+EMR = dict(W=H(128, 14, 99), L=H(134, 47, 96), B=H(140, 80, 82), S=H(148, 88, 62), D=H(156, 90, 44))       # 以原版 item/emerald 為基準
+PLP = dict(W=H(345, 20, 99), L=H(338, 42, 99), B=H(330, 58, 90), S=H(322, 64, 78))                         # 粉紅晶粉
+
+
+PAPER = dict(W=H(50, 14, 95), L=H(48, 20, 90), B=H(38, 28, 84), b=H(36, 30, 81), S=H(22, 38, 73), D=H(14, 44, 63))  # 羊皮紙（原版 item/paper 的暖白）
+INK = dict(B=H(18, 72, 22), L=H(22, 60, 32))                                                                 # 墨水（深棕黑，不是純黑）
+
+@tex("market_chalk_tile", "chiseled")
+def _():
+    """價格看板（單格，或相連看板的外框來源）：2 px 雲杉木框＋墨綠黑板。相連時模型只在外圍那一側用這張的框（UV 取 2 px 邊），
+    相連的那一側改用無框的 market_chalk。"""
+    g = blank(CHALK["B"])
+    for i in range(16):
+        g[0][i] = SPR["W"]; g[i][0] = SPR["W"]; g[1][i] = SPR["L"]; g[i][1] = SPR["L"]
+        g[15][i] = SPR["O"]; g[i][15] = SPR["D"]; g[14][i] = SPR["S"]; g[i][14] = SPR["S"]
+    g[0][15] = SPR["B"]; g[15][0] = SPR["B"]; g[1][14] = SPR["B"]; g[14][1] = SPR["S"]; g[1][15] = SPR["S"]; g[15][1] = SPR["S"]
+    for y in range(2, 14):                                       # 黑板：上方偏亮、下方偏暗的柔和簇
+        for x in range(2, 14):
+            g[y][x] = CHALK["L"] if y < 4 and x % 5 in (1, 2, 3) else CHALK["S"] if y > 11 and x % 4 in (0, 1) else CHALK["B"]
+    for x, y in ((3, 6), (4, 6), (11, 5), (12, 5), (3, 8), (4, 8), (11, 8), (12, 8), (7, 8), (8, 8), (5, 10), (6, 10), (9, 11), (10, 11),
+                 (3, 12), (3, 13), (12, 11), (12, 12), (7, 13), (8, 13), (2, 4), (2, 5), (13, 6), (13, 7)):
+        g[y][x] = CHALK["b"]                                     # 粉筆擦痕（2 px 簇）
+    return {"": g}
+
+
+@tex("market_sign", "chiseled")
+def _():
+    """價格牌：1 px 雲杉木框＋羊皮紙，上排中間一個墨水 ▸。BER 像告示牌一樣畫在牌面上：上排晶粉 ▸ 綠寶石兩個物品圖示（y 3–7），
+    下方墨水字價格（y 9.5–13）。"""
+    g = blank(PAPER["B"])
+    for y in range(2, 14):                                       # 羊皮紙：上亮下暗的柔和簇（2 px 以上）
+        for x in range(2, 14):
+            m_ = min(x, 15 - x)
+            g[y][x] = PAPER["L"] if y < 6 and (m_ // 2 + y) % 3 == 0 else PAPER["b"] if y > 7 and (m_ // 2 + y) % 3 != 1 else PAPER["B"]
+    for i in range(1, 15):                                       # 紙面凹在框裡：上、左內緣陰影；下、右內緣受光
+        g[1][i] = PAPER["S"]; g[i][1] = PAPER["S"]; g[14][i] = PAPER["L"]; g[i][14] = PAPER["L"]
+    g[14][1] = PAPER["S"]; g[1][14] = PAPER["S"]
+    for i in range(16):                                          # 木框用雲杉的中、暗階（和紙面明度差 > 22%，色階不會串在一起）
+        g[0][i] = SPR["B"]; g[i][0] = SPR["B"]; g[15][i] = SPR["D"]; g[i][15] = SPR["D"]
+    g[0][15] = SPR["S"]; g[15][0] = SPR["S"]; g[15][15] = SPR["O"]; g[15][14] = SPR["O"]; g[14][15] = SPR["O"]
+    for i in (3, 4, 9, 10):                                      # 框上的木紋微差（2 px 簇）
+        g[0][i] = SPR["b"]; g[i][0] = SPR["b"]
+    for x, y in ((7, 4), (7, 5), (7, 6), (8, 5)):                # 墨水 ▸（上排：晶粉 ▸ 綠寶石；下方寫價格）
+        g[y][x] = INK["L"]
+    g[5][7] = INK["B"]
+    return {"": g}
+
+
+@tex("market_chalk", "block")
+def _():
+    """無框黑板（相連看板的內部，可無縫拼接）：墨綠底＋淡淡的粉筆擦痕簇（2 px 以上）。"""
+    import random
+    def gen(seed):
+        rnd = random.Random(seed)
+        g = blank(CHALK["B"])
+        SH = (((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (1, 0), (0, 1)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (1, 0), (2, 0), (1, 1)))
+        for k, n in (("b", 30), ("L", 16), ("S", 18), ("D", 5)):
+            for _ in range(n):
+                x, y = rnd.randrange(16), rnd.randrange(16)
+                for dx, dy in rnd.choice(SH):
+                    g[(y + dy) % 16][(x + dx) % 16] = CHALK[k]
+        return g
+    return {"": _pick("market_chalk", gen)}
 
 
 def main():

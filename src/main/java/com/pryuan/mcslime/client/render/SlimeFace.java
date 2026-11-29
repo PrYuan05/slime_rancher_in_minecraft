@@ -73,7 +73,7 @@ public final class SlimeFace {
         static final int TABBY_BODY    = 0xA5ACAD;
         static final int ROCK_BODY     = 0x2F5CCD;
         static final int PHOSPHOR_BODY = 0x5D62EB;
-        static final int COTTON_BODY   = 0xF6C052;
+        static final int COTTON_BODY   = 0xE6CAA1;   // 暖米色（同身體貼圖）
         static final int ANGLER_BODY   = 0x1D9CF3;
         static final int BATTY_BODY    = 0x5F19BF;
         static final int FLUTTER_BODY  = 0xF34A22;
@@ -137,16 +137,21 @@ public final class SlimeFace {
         public static final Palette MOSAIC = create(
                 MOSAIC_BODY, rgb(0x0C1E4E), rgb(0x2F308C), rgb(0x0C1E4E), rgb(0xFF88B4), rgb(0x65E58A));
         public static final Palette SABER = create(
-                SABER_BODY, rgb(0x3A2412), rgb(0x642B30), rgb(0x3A2412), rgb(0xE87C78), rgb(0xD8A886));
+                SABER_BODY, rgb(0x2A160C), rgb(0x8A2A3A), rgb(0x2A160C), rgb(0xE8788C), rgb(0xD8A886));   // 眼、嘴線深褐；張嘴是粉紅（SR2 遊戲內）
         public static final Palette YOLKY = create(
                 YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
         public static final Palette TWIN = create(
-                TWIN_BODY, rgb(0x380A14), rgb(0x6E1234), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7));
+                TWIN_BODY, rgb(0x380A14), rgb(0x6E1234), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7))
+                .withEyes(rgb(0xE8283C), rgb(0x1B4FD8));   // 左眼在藍色底上→紅；右眼在紅色底上→藍（SR2 圖示）
         public static final Palette SLOOMBER = create(
                 SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
+        /** Partner：左右眼各自的顏色（null＝用 ink）。左＝觀看者左邊（side −1）。Twin 用：眼睛和背後底色相反。 */
+        float[] eyeLeft, eyeRight;
+
+        Palette withEyes(float[] left, float[] right) { this.eyeLeft = left; this.eyeRight = right; return this; }
 
         private Palette(float[][] feralColors, float[] ink, float[] mouthIn, float[] mouthRim, float[] tongue, float[] blush) {
             System.arraycopy(feralColors, 0, this.feralColors, 0, feralColors.length);
@@ -386,11 +391,30 @@ public final class SlimeFace {
     static float[] P(double x, double y) { return new float[]{(float) x, (float) y}; }
     static float[] lerp3(float[] a, float[] b, float t) { return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t}; }
 
+    /**
+     * Partner：物種專屬的臉型（照 SR2 遊戲內畫面）。表情本身（眼睛開合、嘴巴張合）照常，只改位置與比例。
+     * - SABER：臉長在下半的深褐口吻上——眼睛在口吻上緣兩側（較開），嘴置中在口吻中間、較寬，張嘴時是大圓嘴。
+     */
+    static FaceParams speciesFace(FaceParams p, Palette pal) {
+        if (pal == Palette.SABER && p.feral() < 0.5f) {
+            float[] a = p.arr();
+            a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
+            a[4] = 0.4f;                    // eyeY
+            a[8] = 0f;                      // mouthX：置中
+            a[9] = -1.7f;                   // mouthY：口吻中間
+            a[10] = Math.max(a[10], 2.4f);  // mouthW
+            a[12] = 0f;                     // mouthTilt：左右對稱
+            return FaceParams.of(a);
+        }
+        return p;
+    }
+
     public static List<float[]> build(FaceParams p, boolean lod) {
         return build(p, Palette.PINK, lod);
     }
 
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod) {
+        p = speciesFace(p, pal);
         Mesh m = new Mesh();
         int segEye = lod ? 6 : SEG_EYE, segMouth = lod ? 6 : SEG_MOUTH;
 
@@ -489,7 +513,8 @@ public final class SlimeFace {
         for (int side = -1; side <= 1; side += 2) {
             Eye e = new Eye(p, side);
             float fe = e.fe;
-            float[] frame = lerp3(pal.ink, pal.get(Palette.FRAME), fe);
+            float[] eyeInk = side < 0 ? (pal.eyeLeft != null ? pal.eyeLeft : pal.ink) : (pal.eyeRight != null ? pal.eyeRight : pal.ink);
+            float[] frame = lerp3(eyeInk, pal.get(Palette.FRAME), fe);
             float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, fe > 0 ? e.lidW : 0, side, segEye);
             float[][] top = tb[0], bot = tb[1];
             if (fe > 0.001f) {

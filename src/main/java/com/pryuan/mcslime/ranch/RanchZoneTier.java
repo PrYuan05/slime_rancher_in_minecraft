@@ -5,9 +5,9 @@ package com.pryuan.mcslime.ranch;
  * Higher tiers unlock wider selectable bounding zones and enhanced device abilities.
  */
 public enum RanchZoneTier {
-    TIER_1(1, 2, 1.0f, 9),   // up to 5x5 (radius 2 from center)
-    TIER_2(2, 4, 1.3f, 18),  // up to 9x9 (radius 4)
-    TIER_3(3, 6, 1.6f, 27);  // up to 13x13 (radius 6)
+    TIER_1(1, 3, 1.0f, 9),   // up to 7x7 (radius 3 from center) — matches the 7x7 garden plot
+    TIER_2(2, 5, 1.3f, 18),  // up to 11x11 (radius 5)
+    TIER_3(3, 7, 1.6f, 27);  // up to 15x15 (radius 7)
 
     private final int level;
     private final int maxRadius;

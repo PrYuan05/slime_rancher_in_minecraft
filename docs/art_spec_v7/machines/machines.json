@@ -11509,23 +11509,22 @@
    ]
   },
   {
-   "id": "plort_market",
-   "name_zh": "晶粉市場 Plort Market",
+   "id": "plort_price_board",
+   "name_zh": "晶粉價格看板 Plort Price Board（單格＝單品模式）",
    "footprint_blocks": {
-    "w": 5,
-    "d": 2,
-    "h": 4
+    "w": 1,
+    "d": 1,
+    "h": 1
    },
    "existing_block": "plort_market_board",
-   "notes": "一整面價格牆：兩側米白直條紋立柱、中間 4×3 格價格看板（深藍框＋米白圖示框＋價格條，晶粉圖示與數字由 BER 疊上）；正前方投入口小亭（萊姆綠功能口）。",
+   "notes": "掛在牆上的 1 px 薄黑板（像物品展示框）：雲杉木框＋墨綠黑板。拿晶粉右鍵設定品種；BER 像告示牌一樣把內容寫在牌面上：上方晶粉物品圖示（8×8）、下方一行粉筆字「綠寶石圖示＋價格＋漲跌 ▲▼」。",
    "hotspots": {
-    "投入口": "射入晶粉即販賣",
-    "看板格": "顯示該晶粉今日價格與走勢"
+    "看板正面": "拿晶粉右鍵＝設定品種；空手右鍵＝聊天列顯示詳情（收購職業、昨日價格、今日已賣出量）"
    },
-   "animation": "價格變動時該格翻牌；投入口收到晶粉時萊姆綠環亮起",
+   "animation": "清晨換價時舊價被擦掉、新價從左到右寫上（約 0.5 秒），漲跌符號閃一下",
    "sr2_refs": [
     "fandom_SR2PlortMarket.jpg",
-    "yt_pdG1_LBpdGc.jpg"
+    "原版告示牌"
    ],
    "elements": [
     {
@@ -11535,22 +11534,637 @@
       0
      ],
      "to": [
-      80,
+      16,
+      16,
+      1
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#board_1x1_pink",
+       "uv": [
+        0,
+        0,
+        192,
+        192
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "plort_price_board_wall",
+   "name_zh": "晶粉價格看板（3×2 相連＝清單模式）",
+   "footprint_blocks": {
+    "w": 3,
+    "d": 1,
+    "h": 2
+   },
+   "existing_block": "plort_market_board ×6",
+   "notes": "相鄰、同面向的看板自動相連成一整塊（外框只畫在外圍）。2 塊以上就切成清單模式：最上一列標題（綠寶石圖示＋「晶粉收購價」＋頁碼），下面每列一種晶粉（物品圖示＋價格＋漲跌），每塊寬放一欄、每塊高約放 4 列。放不下就每 5 秒自動翻頁（標題顯示 1/2）。示範：24 種晶粉放在 3×2 上 → 一頁 21 種、共 2 頁。",
+   "hotspots": {
+    "任一塊看板": "空手右鍵＝翻下一頁；拿晶粉右鍵＝把這種晶粉釘在第一列"
+   },
+   "animation": "翻頁時整面一欄一欄擦掉再寫上",
+   "sr2_refs": [
+    "原版告示牌",
+    "Create 的 Display Board（相連看板的概念）"
+   ],
+   "elements": [
+    {
+     "from": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      48,
+      32,
+      1
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#board_3x2_list",
+       "uv": [
+        0,
+        0,
+        576,
+        384
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "plort_price_sign",
+   "name_zh": "晶粉價格牌 Plort Price Sign（獨立方塊）",
+   "footprint_blocks": {
+    "w": 1,
+    "d": 1,
+    "h": 1
+   },
+   "existing_block": "（新）plort_price_sign",
+   "notes": "雲杉框＋羊皮紙的價格牌，可以掛牆或貼在櫃台正面。BER 寫在牌面上：上排「晶粉 ▸ 綠寶石」兩個物品圖示（綠寶石用原版 item/emerald），下方墨水大字＝1 顆晶粉換幾顆綠寶石。拿晶粉右鍵設定品種。價格牌不相連（每塊一種）。",
+   "hotspots": {
+    "牌子正面": "拿晶粉右鍵＝設定品種"
+   },
+   "animation": "換價時舊價被劃掉、新價寫上",
+   "sr2_refs": [
+    "原版告示牌"
+   ],
+   "elements": [
+    {
+     "from": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      16,
+      16,
+      2
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#sign_pink",
+       "uv": [
+        0,
+        0,
+        192,
+        192
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "plort_intake",
+   "name_zh": "晶粉投入口 Plort Intake（獨立方塊）",
+   "footprint_blocks": {
+    "w": 1,
+    "d": 1,
+    "h": 1
+   },
+   "existing_block": "（新）plort_intake",
+   "notes": "SR2 米白機身＋深藍底座，頂面萊姆綠功能口朝上。把晶粉丟進／射進去＝賣給這個村莊裡收購該晶粉的村民，綠寶石從正面出料口吐出（或進綠寶石錢袋）。只在村莊範圍內（附近有收購職業的村民）能用，否則口是暗的。",
+   "hotspots": {
+    "頂面投入口": "丟入／射入晶粉即賣出",
+    "正面出料口": "吐出綠寶石"
+   },
+   "animation": "成交時萊姆綠環亮一圈、附近收購村民點頭並冒綠寶石粒子；村莊外時燈環熄滅",
+   "sr2_refs": [
+    "fandom_SR2PlortMarket.jpg"
+   ],
+   "elements": [
+    {
+     "from": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      16,
+      3,
+      16
+     ],
+     "faces": {
+      "north": {
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
+      },
+      "south": {
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
+      },
+      "east": {
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
+      },
+      "west": {
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
+      },
+      "up": {
+       "texture": "#navy_panel"
+      },
+      "down": {
+       "texture": "#navy_panel"
+      }
+     }
+    },
+    {
+     "from": [
+      1,
+      3,
+      1
+     ],
+     "to": [
+      15,
+      13,
+      15
+     ],
+     "faces": {
+      "north": {
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
+      },
+      "south": {
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
+      },
+      "east": {
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
+      },
+      "west": {
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
+      },
+      "up": {
+       "texture": "#cream_panel"
+      },
+      "down": {
+       "texture": "#cream_panel"
+      }
+     }
+    },
+    {
+     "from": [
+      3.065,
+      13,
+      3.065
+     ],
+     "to": [
+      12.935,
+      13.5,
+      12.935
+     ],
+     "faces": {
+      "north": {
+       "texture": "#port_ring"
+      },
+      "south": {
+       "texture": "#port_ring"
+      },
+      "east": {
+       "texture": "#port_ring"
+      },
+      "west": {
+       "texture": "#port_ring"
+      },
+      "up": {
+       "texture": "#port_ring",
+       "uv": [
+        3.0650000000000004,
+        3.0650000000000004,
+        12.934999999999999,
+        12.934999999999999
+       ],
+       "glow_layer": "#port_ring_glow"
+      },
+      "down": {
+       "texture": "#port_ring"
+      }
+     }
+    },
+    {
+     "from": [
+      5,
+      4,
+      15
+     ],
+     "to": [
+      11,
+      8,
+      16
+     ],
+     "faces": {
+      "north": {
+       "texture": "#navy_vent"
+      },
+      "south": {
+       "texture": "#navy_vent"
+      },
+      "east": {
+       "texture": "#navy_vent"
+      },
+      "west": {
+       "texture": "#navy_vent"
+      },
+      "up": {
+       "texture": "#navy_vent"
+      },
+      "down": {
+       "texture": "#navy_vent"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "plort_market",
+   "name_zh": "晶粉收購攤 Plort Market Stall（村莊結構，用上面三個獨立方塊拼成）",
+   "footprint_blocks": {
+    "w": 3,
+    "d": 2,
+    "h": 4
+   },
+   "existing_block": "結構模板（村莊生成時放置）",
+   "notes": "全部對齊方塊格：後排 3×3 雲杉木板牆（中間一排掛 3 面相連的價格看板＝3×1 清單）；前排櫃台＝去皮雲杉原木｜晶粉投入口｜去皮雲杉原木，兩側原木正面各貼一塊價格牌；前角兩根 2 格高雲杉柵欄撐起雲杉半磚屋頂（第 4 層），上面鋪白／萊姆綠地毯當條紋遮陽棚。除了三個獨立方塊外都是原版方塊，玩家也可以自己蓋。",
+   "hotspots": {
+    "投入口": "見 plort_intake",
+    "價格看板／價格牌": "見 plort_price_board／plort_price_sign"
+   },
+   "animation": "見各獨立方塊",
+   "sr2_refs": [
+    "fandom_SR2PlortMarket.jpg",
+    "原版 village 市集攤位"
+   ],
+   "elements": [
+    {
+     "from": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      48,
+      48,
+      16
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#mc:spruce_planks"
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      0,
+      16,
+      16
+     ],
+     "to": [
+      48,
+      32,
+      17
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#board_3x1_stall",
+       "uv": [
+        0,
+        0,
+        576,
+        192
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      0,
+      0,
+      16
+     ],
+     "to": [
+      16,
+      16,
+      32
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "south": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "east": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "west": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "up": {
+       "texture": "#mc:stripped_spruce_log_top"
+      },
+      "down": {
+       "texture": "#mc:stripped_spruce_log_top"
+      }
+     }
+    },
+    {
+     "from": [
+      32,
+      0,
+      16
+     ],
+     "to": [
+      48,
+      16,
+      32
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "south": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "east": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "west": {
+       "texture": "#mc:stripped_spruce_log"
+      },
+      "up": {
+       "texture": "#mc:stripped_spruce_log_top"
+      },
+      "down": {
+       "texture": "#mc:stripped_spruce_log_top"
+      }
+     }
+    },
+    {
+     "from": [
+      0,
+      0,
+      32
+     ],
+     "to": [
+      16,
+      16,
+      34
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#sign_pink",
+       "uv": [
+        0,
+        0,
+        192,
+        192
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      32,
+      0,
+      32
+     ],
+     "to": [
+      48,
+      16,
+      34
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#sign_honey",
+       "uv": [
+        0,
+        0,
+        192,
+        192
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      16,
+      0,
+      16
+     ],
+     "to": [
+      32,
       3,
       32
      ],
      "faces": {
       "north": {
-       "texture": "#navy_panel"
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
       },
       "south": {
-       "texture": "#navy_panel"
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
       },
       "east": {
-       "texture": "#navy_panel"
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
       },
       "west": {
-       "texture": "#navy_panel"
+       "texture": "#navy_panel",
+       "uv": [
+        0,
+        13,
+        16,
+        16
+       ]
       },
       "up": {
        "texture": "#navy_panel"
@@ -11562,577 +12176,51 @@
     },
     {
      "from": [
-      8,
+      17,
       3,
-      0
+      17
      ],
      "to": [
-      72,
-      58,
-      6
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#navy_panel"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      8,
-      10,
-      6
-     ],
-     "to": [
-      24,
-      26,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      8,
-      26,
-      6
-     ],
-     "to": [
-      24,
-      42,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      8,
-      42,
-      6
-     ],
-     "to": [
-      24,
-      58,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      24,
-      10,
-      6
-     ],
-     "to": [
-      40,
-      26,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      24,
-      26,
-      6
-     ],
-     "to": [
-      40,
-      42,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      24,
-      42,
-      6
-     ],
-     "to": [
-      40,
-      58,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      40,
-      10,
-      6
-     ],
-     "to": [
-      56,
-      26,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      40,
-      26,
-      6
-     ],
-     "to": [
-      56,
-      42,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      40,
-      42,
-      6
-     ],
-     "to": [
-      56,
-      58,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      56,
-      10,
-      6
-     ],
-     "to": [
-      72,
-      26,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      56,
-      26,
-      6
-     ],
-     "to": [
-      72,
-      42,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      56,
-      42,
-      6
-     ],
-     "to": [
-      72,
-      58,
-      7
-     ],
-     "faces": {
-      "north": {
-       "texture": "#navy_panel"
-      },
-      "south": {
-       "texture": "#market_tile"
-      },
-      "east": {
-       "texture": "#navy_panel"
-      },
-      "west": {
-       "texture": "#navy_panel"
-      },
-      "up": {
-       "texture": "#navy_panel"
-      },
-      "down": {
-       "texture": "#navy_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      0,
-      3,
-      0
-     ],
-     "to": [
-      8,
-      58,
-      10
-     ],
-     "faces": {
-      "north": {
-       "texture": "#cream_stave"
-      },
-      "south": {
-       "texture": "#cream_stave"
-      },
-      "east": {
-       "texture": "#cream_stave"
-      },
-      "west": {
-       "texture": "#cream_stave"
-      },
-      "up": {
-       "texture": "#cream_stave"
-      },
-      "down": {
-       "texture": "#cream_stave"
-      }
-     }
-    },
-    {
-     "from": [
-      72,
-      3,
-      0
-     ],
-     "to": [
-      80,
-      58,
-      10
-     ],
-     "faces": {
-      "north": {
-       "texture": "#cream_stave"
-      },
-      "south": {
-       "texture": "#cream_stave"
-      },
-      "east": {
-       "texture": "#cream_stave"
-      },
-      "west": {
-       "texture": "#cream_stave"
-      },
-      "up": {
-       "texture": "#cream_stave"
-      },
-      "down": {
-       "texture": "#cream_stave"
-      }
-     }
-    },
-    {
-     "from": [
-      0,
-      58,
-      0
-     ],
-     "to": [
-      80,
-      64,
-      10
-     ],
-     "faces": {
-      "north": {
-       "texture": "#cream_panel"
-      },
-      "south": {
-       "texture": "#cream_panel"
-      },
-      "east": {
-       "texture": "#cream_panel"
-      },
-      "west": {
-       "texture": "#cream_panel"
-      },
-      "up": {
-       "texture": "#cream_panel"
-      },
-      "down": {
-       "texture": "#cream_panel"
-      }
-     }
-    },
-    {
-     "from": [
-      4,
-      59,
-      10
-     ],
-     "to": [
-      76,
-      61,
-      11
-     ],
-     "faces": {
-      "north": {
-       "texture": "#lime_light",
-       "glow_layer": "#lime_light_glow"
-      },
-      "south": {
-       "texture": "#lime_light",
-       "glow_layer": "#lime_light_glow"
-      },
-      "east": {
-       "texture": "#lime_light",
-       "glow_layer": "#lime_light_glow"
-      },
-      "west": {
-       "texture": "#lime_light",
-       "glow_layer": "#lime_light_glow"
-      },
-      "up": {
-       "texture": "#lime_light",
-       "glow_layer": "#lime_light_glow"
-      },
-      "down": {
-       "texture": "#lime_light",
-       "glow_layer": "#lime_light_glow"
-      }
-     }
-    },
-    {
-     "from": [
-      32,
-      3,
-      10
-     ],
-     "to": [
-      48,
+      31,
       13,
-      26
+      31
      ],
      "faces": {
       "north": {
-       "texture": "#cream_panel"
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
       },
       "south": {
-       "texture": "#cream_panel"
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
       },
       "east": {
-       "texture": "#cream_panel"
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
       },
       "west": {
-       "texture": "#cream_panel"
+       "texture": "#cream_panel",
+       "uv": [
+        1,
+        3,
+        15,
+        13
+       ]
       },
       "up": {
        "texture": "#cream_panel"
@@ -12144,66 +12232,264 @@
     },
     {
      "from": [
-      32,
+      19.065,
       13,
-      10
+      19.065
      ],
      "to": [
-      48,
-      29,
-      26
+      28.935,
+      13.5,
+      28.935
      ],
      "faces": {
       "north": {
-       "texture": "#cream_panel"
+       "texture": "#port_ring"
       },
       "south": {
+       "texture": "#port_ring"
+      },
+      "east": {
+       "texture": "#port_ring"
+      },
+      "west": {
+       "texture": "#port_ring"
+      },
+      "up": {
        "texture": "#port_ring",
+       "uv": [
+        3.0650000000000004,
+        3.0650000000000004,
+        12.934999999999999,
+        12.934999999999999
+       ],
        "glow_layer": "#port_ring_glow"
       },
-      "east": {
-       "texture": "#cream_panel"
-      },
-      "west": {
-       "texture": "#cream_panel"
-      },
-      "up": {
-       "texture": "#cream_panel"
-      },
       "down": {
-       "texture": "#cream_panel"
+       "texture": "#port_ring"
       }
      }
     },
     {
      "from": [
-      30,
-      29,
-      8
+      21,
+      4,
+      31
      ],
      "to": [
-      50,
-      32,
-      28
+      27,
+      8,
+      32
      ],
      "faces": {
       "north": {
-       "texture": "#cream_panel"
+       "texture": "#navy_vent"
       },
       "south": {
-       "texture": "#cream_panel"
+       "texture": "#navy_vent"
       },
       "east": {
-       "texture": "#cream_panel"
+       "texture": "#navy_vent"
       },
       "west": {
-       "texture": "#cream_panel"
+       "texture": "#navy_vent"
       },
       "up": {
-       "texture": "#cream_panel"
+       "texture": "#navy_vent"
       },
       "down": {
-       "texture": "#cream_panel"
+       "texture": "#navy_vent"
+      }
+     }
+    },
+    {
+     "from": [
+      6,
+      16,
+      26
+     ],
+     "to": [
+      10,
+      48,
+      30
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#mc:spruce_planks"
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      38,
+      16,
+      26
+     ],
+     "to": [
+      42,
+      48,
+      30
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#mc:spruce_planks"
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      0,
+      48,
+      0
+     ],
+     "to": [
+      48,
+      56,
+      32
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#mc:spruce_planks"
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    },
+    {
+     "from": [
+      0,
+      56,
+      0
+     ],
+     "to": [
+      16,
+      57,
+      32
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:white_wool"
+      },
+      "south": {
+       "texture": "#mc:white_wool"
+      },
+      "east": {
+       "texture": "#mc:white_wool"
+      },
+      "west": {
+       "texture": "#mc:white_wool"
+      },
+      "up": {
+       "texture": "#mc:white_wool"
+      },
+      "down": {
+       "texture": "#mc:white_wool"
+      }
+     }
+    },
+    {
+     "from": [
+      16,
+      56,
+      0
+     ],
+     "to": [
+      32,
+      57,
+      32
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:lime_wool"
+      },
+      "south": {
+       "texture": "#mc:lime_wool"
+      },
+      "east": {
+       "texture": "#mc:lime_wool"
+      },
+      "west": {
+       "texture": "#mc:lime_wool"
+      },
+      "up": {
+       "texture": "#mc:lime_wool"
+      },
+      "down": {
+       "texture": "#mc:lime_wool"
+      }
+     }
+    },
+    {
+     "from": [
+      32,
+      56,
+      0
+     ],
+     "to": [
+      48,
+      57,
+      32
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:white_wool"
+      },
+      "south": {
+       "texture": "#mc:white_wool"
+      },
+      "east": {
+       "texture": "#mc:white_wool"
+      },
+      "west": {
+       "texture": "#mc:white_wool"
+      },
+      "up": {
+       "texture": "#mc:white_wool"
+      },
+      "down": {
+       "texture": "#mc:white_wool"
       }
      }
     }
