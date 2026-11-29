@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:11:56 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:20:30 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `5f710df` (`5f710dff3583ff36e6b0e4f67589453cfc23a451`)
+- **HEAD Commit**: `3ad0425` (`3ad0425a604b216cd7c09cd4a22ca0ee408c36aa`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -204,6 +204,33 @@ A	docs/art_spec_v7/machines/textures/screen_glow.png
 A	docs/art_spec_v7/machines/textures/speaker.png
 A	docs/art_spec_v7/machines/textures/window_frame.png
 A	docs/art_spec_v7/palette_swatches.png
+A	docs/art_spec_v7/plorts/README.md
+A	docs/art_spec_v7/plorts/audit/texture_audit_angler_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_batty_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_boom_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_cotton_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_crystal_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_dervish_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_fire_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_flutter_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_honey_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_hunter_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_mosaic_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_phosphor_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_pink_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_puddle_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_quantum_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_rad_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_ringtail_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_rock_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_saber_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_sloomber_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_tabby_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_tangle_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_twin_plort.png
+A	docs/art_spec_v7/plorts/audit/texture_audit_yolky_plort.png
+A	docs/art_spec_v7/plorts/paint_plorts.py
+A	docs/art_spec_v7/plorts/plorts_sheet.png
 A	docs/art_spec_v7/references/README.md
 A	docs/art_spec_v7/references/chickens/chickadoo_sr2.png
 A	docs/art_spec_v7/references/chickens/hen_hen_sr2.png
@@ -385,18 +412,89 @@ A	docs/collab/machines_plan.md
 A	docs/collab/slime_models_plan.md
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 M	src/main/resources/assets/mcslime/blockstates/nutrient_soil.json
+A	src/main/resources/assets/mcslime/items/angler_plort.json
+A	src/main/resources/assets/mcslime/items/batty_plort.json
+A	src/main/resources/assets/mcslime/items/boom_plort.json
+A	src/main/resources/assets/mcslime/items/cotton_plort.json
+A	src/main/resources/assets/mcslime/items/crystal_plort.json
+A	src/main/resources/assets/mcslime/items/dervish_plort.json
+A	src/main/resources/assets/mcslime/items/fire_plort.json
+A	src/main/resources/assets/mcslime/items/flutter_plort.json
+A	src/main/resources/assets/mcslime/items/hunter_plort.json
+A	src/main/resources/assets/mcslime/items/mosaic_plort.json
+A	src/main/resources/assets/mcslime/items/phosphor_plort.json
+A	src/main/resources/assets/mcslime/items/quantum_plort.json
+A	src/main/resources/assets/mcslime/items/rad_plort.json
+A	src/main/resources/assets/mcslime/items/ringtail_plort.json
+A	src/main/resources/assets/mcslime/items/rock_plort.json
+A	src/main/resources/assets/mcslime/items/saber_plort.json
+A	src/main/resources/assets/mcslime/items/sloomber_plort.json
+A	src/main/resources/assets/mcslime/items/tabby_plort.json
+A	src/main/resources/assets/mcslime/items/tangle_plort.json
+A	src/main/resources/assets/mcslime/items/twin_plort.json
+A	src/main/resources/assets/mcslime/items/yolky_plort.json
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
 M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
 A	src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
+A	src/main/resources/assets/mcslime/models/item/angler_plort.json
+A	src/main/resources/assets/mcslime/models/item/batty_plort.json
+A	src/main/resources/assets/mcslime/models/item/boom_plort.json
+A	src/main/resources/assets/mcslime/models/item/cotton_plort.json
+A	src/main/resources/assets/mcslime/models/item/crystal_plort.json
+A	src/main/resources/assets/mcslime/models/item/dervish_plort.json
+A	src/main/resources/assets/mcslime/models/item/fire_plort.json
+A	src/main/resources/assets/mcslime/models/item/flutter_plort.json
+A	src/main/resources/assets/mcslime/models/item/hunter_plort.json
+A	src/main/resources/assets/mcslime/models/item/mosaic_plort.json
+A	src/main/resources/assets/mcslime/models/item/phosphor_plort.json
+A	src/main/resources/assets/mcslime/models/item/quantum_plort.json
+A	src/main/resources/assets/mcslime/models/item/rad_plort.json
+A	src/main/resources/assets/mcslime/models/item/ringtail_plort.json
+A	src/main/resources/assets/mcslime/models/item/rock_plort.json
+A	src/main/resources/assets/mcslime/models/item/saber_plort.json
+A	src/main/resources/assets/mcslime/models/item/sloomber_plort.json
+A	src/main/resources/assets/mcslime/models/item/tabby_plort.json
+A	src/main/resources/assets/mcslime/models/item/tangle_plort.json
+A	src/main/resources/assets/mcslime/models/item/twin_plort.json
+A	src/main/resources/assets/mcslime/models/item/yolky_plort.json
 A	src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
+A	src/main/resources/assets/mcslime/textures/item/angler_plort.png
+A	src/main/resources/assets/mcslime/textures/item/batty_plort.png
+A	src/main/resources/assets/mcslime/textures/item/boom_plort.png
+A	src/main/resources/assets/mcslime/textures/item/cotton_plort.png
+A	src/main/resources/assets/mcslime/textures/item/crystal_plort.png
+A	src/main/resources/assets/mcslime/textures/item/dervish_plort.png
+A	src/main/resources/assets/mcslime/textures/item/fire_plort.png
+A	src/main/resources/assets/mcslime/textures/item/flutter_plort.png
+M	src/main/resources/assets/mcslime/textures/item/honey_plort.png
+A	src/main/resources/assets/mcslime/textures/item/hunter_plort.png
+A	src/main/resources/assets/mcslime/textures/item/mosaic_plort.png
+A	src/main/resources/assets/mcslime/textures/item/phosphor_plort.png
+M	src/main/resources/assets/mcslime/textures/item/pink_plort.png
+M	src/main/resources/assets/mcslime/textures/item/puddle_plort.png
+A	src/main/resources/assets/mcslime/textures/item/quantum_plort.png
+A	src/main/resources/assets/mcslime/textures/item/rad_plort.png
+A	src/main/resources/assets/mcslime/textures/item/ringtail_plort.png
+A	src/main/resources/assets/mcslime/textures/item/rock_plort.png
+A	src/main/resources/assets/mcslime/textures/item/saber_plort.png
+A	src/main/resources/assets/mcslime/textures/item/sloomber_plort.png
+A	src/main/resources/assets/mcslime/textures/item/tabby_plort.png
+A	src/main/resources/assets/mcslime/textures/item/tangle_plort.png
+A	src/main/resources/assets/mcslime/textures/item/twin_plort.png
+A	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `3ad0425` (2026-11-29) feat(items): 24 plort item textures in a shared SR2 cube style, register 21 new plorts — Claude
 - `5f710df` (2026-11-29) feat(art): plort price text written on the board face, connectable boards with list mode — Claude
 - `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
 - `c0a55b7` (2026-11-29) docs(collab): partner progress auto-sync — Claude
@@ -406,5 +504,4 @@ A	tools/texture_audit/inspect_texture.py
 - `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
 - `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
 - `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
-- `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

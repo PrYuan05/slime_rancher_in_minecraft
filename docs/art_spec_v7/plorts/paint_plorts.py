@@ -187,11 +187,28 @@ def f_tangle(g, P):                                   # 綠色＋兩側黃色葉
     put(g, [(0, 7), (1, 7), (15, 7), (14, 7)], lf["S"])
 
 
-def f_mosaic(g, P):                                   # 多色拼塊＋白色星芒
-    a, b2 = ramp(115, 70, 85), ramp(28, 80, 96)
-    put(g, [(3, 7), (4, 7), (3, 8), (4, 8)], a["B"])
-    put(g, [(10, 9), (11, 9), (10, 10), (11, 10)], b2["B"])
-    put(g, [(5, 3), (4, 4), (5, 4), (6, 4), (5, 5)], P["W"])
+def f_mosaic(g, P):                                   # 琉璃拼塊：每個面斜切成兩大片不同顏色（6 色），片與片之間一道深藍鉛條；保留各面明暗；白色星芒
+    hues = {"b": P, "g": ramp(112, 68, 80), "o": ramp(26, 80, 94), "y": ramp(50, 72, 94), "m": ramp(318, 58, 86), "c": ramp(180, 62, 86)}
+
+    def face(x, y):
+        ch = TEMPLATE[y][x]
+        return "top" if ch in "WL*" else "left" if x < 8 else "right"
+
+    def patch(x, y):
+        f = face(x, y)
+        if f == "top":
+            return "g" if x - y < 4 else "y"
+        if f == "left":
+            return "b" if y + (x - 1) * 0.6 < 10 else "o"
+        return "m" if y - (x - 8) * 0.6 < 8 else "c"
+
+    for y, row in enumerate(TEMPLATE):
+        for x, ch in enumerate(row):
+            if ch in "LBSDW":
+                lead = any(TEMPLATE[y + dy][x + dx] in "LBSDW" and face(x + dx, y + dy) == face(x, y) and patch(x + dx, y + dy) != patch(x, y)
+                           for dx, dy in ((1, 0), (0, 1)))
+                g[y][x] = (P["D"] if ch in "WL" else P["O"]) if lead else hues[patch(x, y)][KEY[ch]]
+    put(g, [(5, 3), (4, 4), (5, 4), (6, 4), (5, 5)], P["X"])
 
 
 def f_saber(g, P):                                    # 棕褐＋下半部深色鋸齒（劍齒）
@@ -204,14 +221,18 @@ def f_yolky(g, P):                                    # 奶油＋頂面一片蛋
     put(g, [(6, 3), (7, 3)], yo["L"])
 
 
-def f_twin(g, P):                                     # 上藍下紅（分界一道淺藍線）
-    bl = ramp(218, 70, 88)
-    for y in range(1, 7):
+def f_twin(g, P):                                     # 照立方體分色：頂面藍、兩個側面紅，頂面和側面的交界一道淺藍線
+    bl = ramp(222, 76, 76)
+    for (x, y) in TOP:                                           # 頂面用較飽和的藍（反光邊用亮階、其餘用固有色）
+        g[y][x] = bl[{"W": "L", "L": "B", "*": "X"}[TEMPLATE[y][x]]]
+    for y in range(1, 14):                                       # 頂面正下方第一排側面像素（沿著頂面的 V 形下緣）
         for x in range(16):
-            ch = TEMPLATE[y][x]
-            if ch in "WLBS*":
-                g[y][x] = bl[KEY[ch]]
-    put(g, [(x, 7) for x in range(2, 14)], bl["W"])
+            if TEMPLATE[y][x] in "BS" and (x, y - 1) in TOP:
+                g[y][x] = ramp(196, 40, 96)["L"]
+    for y in range(1, 6):                                        # 頂面外圈的外框也換成藍色系
+        for x in range(16):
+            if TEMPLATE[y][x] == "O":
+                g[y][x] = bl["O"]
 
 
 def f_sloomber(g, P):                                 # 淡紫＋白色星芒
