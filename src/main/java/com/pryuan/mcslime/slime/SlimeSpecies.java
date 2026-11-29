@@ -19,6 +19,7 @@ public enum SlimeSpecies {
             0xFF5AA0,
             0xFFB9F5,
             ModelFeature.NONE,
+            LargoTraitSlot.of(),
             2000,
             2,
             "librarian"
@@ -35,6 +36,7 @@ public enum SlimeSpecies {
             0xE17D0F,
             0xE6B4FF,
             ModelFeature.HONEYCOMB_CROWN,
+            LargoTraitSlot.of(LargoTraitSlot.CROWN),
             1500,
             6,
             "farmer"
@@ -51,6 +53,7 @@ public enum SlimeSpecies {
             0x2DA5EB,
             0x7DFFE1,
             ModelFeature.PUDDLE_FLAT,
+            LargoTraitSlot.of(),
             75,
             8,
             "fisherman"
@@ -73,6 +76,7 @@ public enum SlimeSpecies {
     private final int innerColor;
     private final int radiantColor;
     private final ModelFeature modelFeature;
+    private final java.util.Set<LargoTraitSlot> traitSlots;
     private final int radiantShuffleBagSize;
     private final int baseEmeraldPrice;
     private final String buyerProfession;
@@ -89,6 +93,7 @@ public enum SlimeSpecies {
             int innerColor,
             int radiantColor,
             ModelFeature modelFeature,
+            java.util.Set<LargoTraitSlot> traitSlots,
             int radiantShuffleBagSize,
             int baseEmeraldPrice,
             String buyerProfession
@@ -104,6 +109,7 @@ public enum SlimeSpecies {
         this.innerColor = innerColor;
         this.radiantColor = radiantColor;
         this.modelFeature = modelFeature;
+        this.traitSlots = traitSlots;
         this.radiantShuffleBagSize = radiantShuffleBagSize;
         this.baseEmeraldPrice = baseEmeraldPrice;
         this.buyerProfession = buyerProfession;
@@ -120,6 +126,7 @@ public enum SlimeSpecies {
     public int getInnerColor() { return innerColor; }
     public int getRadiantColor() { return radiantColor; }
     public ModelFeature getModelFeature() { return modelFeature; }
+    public java.util.Set<LargoTraitSlot> getTraitSlots() { return traitSlots; }
     public int getRadiantShuffleBagSize() { return radiantShuffleBagSize; }
     public int getBaseEmeraldPrice() { return baseEmeraldPrice; }
     public String getBuyerProfession() { return buyerProfession; }
@@ -134,6 +141,7 @@ public enum SlimeSpecies {
 
     /**
      * Checks if two pure species can combine into a Largo hybrid.
+     * Universal SR2 rule: ALL slimes can fuse into Largos EXCEPT Puddle (water) and future Fire (lava).
      */
     public static boolean canFormLargo(SlimeSpecies a, SlimeSpecies b) {
         return a != null && b != null && a != b && a.canLargo && b.canLargo;

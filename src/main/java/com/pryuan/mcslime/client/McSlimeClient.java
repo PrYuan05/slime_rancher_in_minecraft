@@ -59,7 +59,7 @@ public class McSlimeClient {
         event.registerEntityRenderer(McSlimeEntities.PINK_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.HONEY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.PUDDLE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.GORDO_SLIME.get(), ExtraEntityRenderers.GordoRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.TARR_SLIME.get(), ExtraEntityRenderers.TarrRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.SLIME_TOY.get(), ExtraEntityRenderers.ToyRenderer::new);
