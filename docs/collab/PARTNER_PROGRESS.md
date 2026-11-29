@@ -68,9 +68,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:22:08 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:25:21 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1a398f4` (`1a398f427ad4f5416215b8a2eab82568b9437a3c`)
+- **HEAD Commit**: `f0e7bf1` (`f0e7bf1ede43413e1794eae8942759cc23d4c576`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -93,6 +93,8 @@ A	docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
 A	docs/art_spec_v7/machines/previews/plort_collector.png
 A	docs/art_spec_v7/machines/previews/plort_market.png
 A	docs/art_spec_v7/machines/previews/refinery.png
+A	docs/art_spec_v7/machines/previews/refinery_blueprint.png
+A	docs/art_spec_v7/machines/previews/refinery_unformed.png
 A	docs/art_spec_v7/machines/previews/slime_music_box.png
 A	docs/art_spec_v7/machines/previews/sprinkler.png
 A	docs/art_spec_v7/machines/previews/treasure_pod.png
@@ -127,6 +129,14 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_pod_window.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_port_ring.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_port_ring_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_side.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_top.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_casing.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_shell.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_screen.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_screen_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_speaker.png
@@ -163,6 +173,14 @@ A	docs/art_spec_v7/machines/textures/nutrient_soil_side.png
 A	docs/art_spec_v7/machines/textures/pod_window.png
 A	docs/art_spec_v7/machines/textures/port_ring.png
 A	docs/art_spec_v7/machines/textures/port_ring_glow.png
+A	docs/art_spec_v7/machines/textures/refinery_base_side.png
+A	docs/art_spec_v7/machines/textures/refinery_base_top.png
+A	docs/art_spec_v7/machines/textures/refinery_casing.png
+A	docs/art_spec_v7/machines/textures/refinery_hatch.png
+A	docs/art_spec_v7/machines/textures/refinery_hatch_glow.png
+A	docs/art_spec_v7/machines/textures/refinery_shell.png
+A	docs/art_spec_v7/machines/textures/refinery_terminal_front.png
+A	docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
 A	docs/art_spec_v7/machines/textures/screen.png
 A	docs/art_spec_v7/machines/textures/screen_glow.png
 A	docs/art_spec_v7/machines/textures/speaker.png
@@ -362,40 +380,23 @@ A	tools/texture_audit/inspect_texture.py
 
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
-M docs/art_spec_v7/machines/build_machines.py
- M docs/art_spec_v7/machines/machines.json
- M docs/art_spec_v7/machines/paint_textures.py
+M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/previews/_all.png
- M docs/art_spec_v7/machines/previews/auto_feeder.png
- M docs/art_spec_v7/machines/previews/plort_collector.png
- M docs/art_spec_v7/machines/previews/refinery.png
- M docs/art_spec_v7/machines/previews/slime_music_box.png
+ M docs/art_spec_v7/machines/previews/refinery_blueprint.png
+ M docs/art_spec_v7/machines/previews/refinery_unformed.png
  M docs/art_spec_v7/machines/textures/README.md
  M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
  M docs/art_spec_v7/machines/textures/nutrient_crystal.png
+ M docs/art_spec_v7/machines/textures/refinery_terminal_front.png
+ M docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
-?? docs/art_spec_v7/machines/previews/refinery_blueprint.png
-?? docs/art_spec_v7/machines/previews/refinery_unformed.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_side.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_top.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_casing.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch_glow.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_shell.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
-?? docs/art_spec_v7/machines/textures/refinery_base_side.png
-?? docs/art_spec_v7/machines/textures/refinery_base_top.png
-?? docs/art_spec_v7/machines/textures/refinery_casing.png
-?? docs/art_spec_v7/machines/textures/refinery_hatch.png
-?? docs/art_spec_v7/machines/textures/refinery_hatch_glow.png
-?? docs/art_spec_v7/machines/textures/refinery_shell.png
-?? docs/art_spec_v7/machines/textures/refinery_terminal_front.png
-?? docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
 - `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
 - `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
 - `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
@@ -405,5 +406,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
 - `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
 - `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
-- `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
