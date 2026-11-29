@@ -1,7 +1,7 @@
 """史萊姆食物（蔬菜作物、果樹、花蜜）貼圖：Minecraft 原版作物的畫法＋SR2 的造型與顏色
 
 用法：python3 docs/art_spec_v7/foods/paint_foods.py [--install]
-  預設只輸出到 docs/art_spec_v7/foods/out/ 與對照預覽 foods_sheet.png（不動遊戲資源）；--install 才寫進
+  預設只輸出到 docs/art_spec_v7/foods/generated/ 與對照預覽 foods_sheet.png（不動遊戲資源）；--install 才寫進
   src/main/resources/assets/mcslime/textures/{item,block}/。
 
 畫法（照原版）：
@@ -23,7 +23,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RES = ROOT / "src/main/resources/assets/mcslime/textures"
-OUT = HERE / "out"
+OUT = HERE / "generated"
 CLEAR = (0, 0, 0, 0)
 
 
