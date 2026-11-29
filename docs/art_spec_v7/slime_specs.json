@@ -30,8 +30,7 @@
         "batty",
         "hunter",
         "tabby",
-        "ringtail",
-        "saber"
+        "ringtail"
       ],
       "ANTENNAE": [
         "angler",
@@ -710,12 +709,12 @@
         },
         "TAIL": {
           "kind": "HUGE_BUSHY",
-          "shape": "超大蓬尾：從背後往上捲過頭頂的弧形，7 段（截面 3.5→5→3），總高 14（> 身高），5 道 mask 色環",
+          "shape": "直立膠囊大尾：從背後下方往上立起，長 11（≈ 身高 0.9）、截面直徑 5（兩端圓頭），向後傾 15°、不越過頭頂；4 道 mask 色環（等距）",
           "anchor": [
             180,
-            0.35
+            0.3
           ],
-          "anim": "慢擺 0.6 Hz ±10°",
+          "anim": "慢擺 0.6 Hz ±10°；石化時凍結",
           "color": "main / mask 環"
         },
         "FACE": {
@@ -731,7 +730,13 @@
       },
       "refs": [
         "icons/ringtail_slime_sr2.png",
-        "icons/ringtail_gordo_sr2.png"
+        "icons/ringtail_gordo_sr2.png",
+        "youtube/ringtail_8PO9nCrpzOY.jpg（3D 側面：直立膠囊尾＋石化對照）",
+        "youtube/ringtail_rHj-enyAU1k.jpg（實機背面：尾巴位置）",
+        "youtube/ringtail_CtvFroyB0GE.jpg（實機正面近景）",
+        "youtube/ringtail_eekNd-TvUEY.jpg（夜間＋石化）",
+        "youtube/ringtail_qwG9lf2HenA.jpg（實機）",
+        "youtube/ringtail_Y1E8MzFJx6k.jpg（官方插畫）"
       ]
     },
     "boom": {
@@ -983,7 +988,7 @@
         },
         "FACE": {
           "kind": "ALMOND_EYES_MASK",
-          "shape": "大杏眼：2.4×1.4 黃色發光杏仁形（eye，emissive）＋ 0.4 直立瞳；額頭到眼的 mask 頭罩（PATTERN 繪製，上半頭）",
+          "shape": "大杏眼：2.4×1.4 黃色發光杏仁形（eye，emissive）＋ 0.4 直立瞳；額頭到眼的 mask 頭罩，寬 2.5 px 的帶子繞頭一整圈（背面也看得到，PATTERN 繪製）",
           "color": "eye / mask"
         },
         "AURA": {
@@ -994,7 +999,13 @@
       },
       "refs": [
         "icons/hunter_slime_sr2.png",
-        "icons/hunter_gordo_sr2.png"
+        "icons/hunter_gordo_sr2.png",
+        "youtube/hunter_i1d99_x40nA.jpg（SR1 實機背面：頭罩繞頭一圈、耳朵）",
+        "youtube/hunter_7U-MQIHgT5E.jpg（SR1 實機正面）",
+        "youtube/hunter_PG7ZEaSLKKI.jpg（SR1 Hunter Largo）",
+        "youtube/hunter_LG7begUB9Zc.jpg（SR2 實機）",
+        "youtube/hunter_vQ1R8jD2z94.jpg（SR2 Gordo）",
+        "youtube/hunter_zEpGFBpc8os.jpg（隱身狀態，草叢中）"
       ]
     },
     "fire": {
@@ -1220,7 +1231,7 @@
       "slots": {
         "CROWN": {
           "kind": "CENTER",
-          "shape": "頭頂大花：8 片花瓣（3×1.8×0.5，外翻 25°，petal→petalLight），花心 2 直徑 vine 色",
+          "shape": "頭頂大花：2 層，外層 6 片葉綠色長葉（3.5×1.6×0.4）、內層 6 片黃花瓣（3×1.8×0.4），兩層錯開 30°、幾乎平貼頭頂（上仰 10°），花心 2 直徑 vine 色",
           "anchor": [
             0,
             1.0
@@ -1241,7 +1252,10 @@
       "refs": [
         "icons/tangle_slime_sr2.png",
         "icons/tangle_gordo_sr2.png",
-        "steam/sr2_steam_03.jpg（左上綠色頭頂花）"
+        "steam/sr2_steam_03.jpg（左上綠色頭頂花）",
+        "youtube/tangle_G_D0GkBS2yw.jpg（3D 三隻：花瓣層次）",
+        "youtube/tangle_lqHzXPCKKHI.jpg（實機）",
+        "youtube/tangle_pjpV8b1TbtE.jpg（3D）"
       ]
     },
     "mosaic": {
@@ -1339,17 +1353,8 @@
       "slots": {
         "FACE": {
           "kind": "TUSKS",
-          "shape": "2 根劍齒：從嘴兩端下垂，0.9 粗、長 3.5、微內彎錐體，超出身體下緣前方；下半臉 muzzle 色口吻",
+          "shape": "2 根劍齒：從上唇兩端（mouthX ±0.9）往下垂在下唇外側，0.9 粗、長 3.5、微內彎錐體；眼睛上方 2 個小眉丘（1.4×0.6×0.5 的凸塊，main 亮一階）；下半臉 muzzle 色口吻。3D 原作沒有耳朵（圖示上像耳朵的是眉丘）",
           "color": "tusk / tuskShade / muzzle"
-        },
-        "EARS": {
-          "kind": "SMALL",
-          "shape": "小圓耳 1.6×1.2（幾乎貼頭）",
-          "anchor": [
-            55,
-            0.86
-          ],
-          "color": "muzzle"
         },
         "PATTERN": {
           "kind": "STRIPES",
@@ -1360,14 +1365,16 @@
       "refs": [
         "icons/saber_slime_sr2.png",
         "icons/saber_gordo_sr2.png",
-        "icons/saber_sketch_sr1.png"
+        "icons/saber_sketch_sr1.png",
+        "youtube/saber_yevHIZWwBL0.jpg（官方 3D 主視覺：劍齒、眉丘）",
+        "youtube/saber_tTuGuDD7Ta8.jpg（Gordo 3D 近景）"
       ]
     },
     "yolky": {
       "batch": 4,
       "name_zh": "蛋黃史萊姆",
       "in_sr2": true,
-      "largo": true,
+      "largo": false,
       "size_vs_pink": {
         "xz": 0.95,
         "y": 0.85
@@ -1376,24 +1383,21 @@
         "w": 0.72,
         "h": 0.6
       },
-      "largo_hitbox_blocks": {
-        "w": 1.3,
-        "h": 1.08
-      },
+      "largo_hitbox_blocks": null,
       "hover_blocks": 0,
       "diet": "None",
       "favorite": "—",
-      "behaviour": "從雞窩出生、不進食；讓附近母雞產下巨蛋（SR2 原作不能 Largo，本專案依鐵律改為可融合）",
-      "icon_sample": "#ECC434",
+      "behaviour": "從雞窩出生、不進食；讓附近母雞產下巨蛋；不能成為 Largo（使用者 2026-11-29 決定，同原作）",
+      "icon_sample": "#F0A830",
       "palette": {
-        "sheen": "#FFF8DD",
-        "light": "#FFE99A",
-        "main": "#F6C71E",
-        "shadow": "#C58B0F",
-        "core": "#A26C08",
-        "outline": "#7B4D04",
-        "ink": "#473A0A",
-        "mouthIn": "#64341A",
+        "sheen": "#FFF2DD",
+        "light": "#FFD99A",
+        "main": "#FAA81E",
+        "shadow": "#C8700F",
+        "core": "#A55508",
+        "outline": "#7D3C04",
+        "ink": "#47300A",
+        "mouthIn": "#642D1A",
         "white": "#FFF3CB",
         "whiteEdge": "#F6DD89"
       },
@@ -1403,7 +1407,7 @@
       "slots": {
         "BASE": {
           "kind": "SKIRT",
-          "shape": "荷包蛋白裙：直徑 1.7×身體、厚 0.8 的不規則扁圓盤（12 段外緣隨機 ±0.6），white，外緣 whiteEdge",
+          "shape": "荷包蛋白裙：直徑 1.9×蛋黃、厚 1.2、外緣圓角半徑 0.6 的不規則扁圓盤（12 段外緣隨機 ±0.6），white，外緣 whiteEdge；蛋黃是半透明琥珀色圓頂，只有兩顆小黑點眼、平常不畫嘴",
           "anchor": [
             0,
             0.0
@@ -1423,7 +1427,12 @@
       },
       "refs": [
         "icons/yolky_slime_sr2.png",
-        "icons/yolky_plort_sr2.png"
+        "icons/yolky_plort_sr2.png",
+        "youtube/yolky_KTF6gDR0SiQ.jpg（3D 側面：蛋白裙厚度）",
+        "youtube/yolky_po3N6ef4kTA.jpg（3D 正面：琥珀蛋黃）",
+        "youtube/yolky_rpBA8xMO8Ik.jpg（實機）",
+        "youtube/yolky_2BuvC4JI47g.jpg（實機）",
+        "youtube/yolky_o21iNNxiUjc.jpg（實機群體）"
       ]
     },
     "twin": {
@@ -1457,25 +1466,28 @@
         "outline": "#7D0425",
         "ink": "#470A10",
         "mouthIn": "#640F1E",
-        "blue": "#4190FB",
-        "blueDeep": "#06A8F8"
+        "blue": "#78D2F7",
+        "blueDeep": "#3FA8E8",
+        "orbPale": "#E8F6FF"
       },
       "emissive": {},
       "slots": {
         "PATTERN": {
           "kind": "SPLIT_SWIRL",
-          "shape": "紅／藍雙色太極漩渦：從頭頂中心往下的 S 形分界（貼圖 overlay），右眼在紅、左眼在藍",
+          "shape": "紅身體＋一側淡青色新月：分界是從頭頂偏右往下的弧線，青色約佔身體 35%（貼圖 overlay，分界 1 px 柔邊）；眼睛一顆在紅區、一顆在青區，青區的眼睛用紅色、紅區的用藍色",
           "color": "main / blue / blueDeep"
         },
         "AURA": {
           "kind": "ORBITERS",
-          "shape": "2 顆小球（直徑 2.5，紅與藍）繞身體公轉 0.4 Hz，高度 h 0.9 與 0.3 交錯；相位切換時互換顏色",
+          "shape": "2 顆小球（直徑 2.5，一顆 main 紅、一顆 orbPale 淡白藍，有高光）繞身體公轉 0.4 Hz，高度 h 0.9 與 0.3 交錯；相位切換時互換顏色",
           "color": "main / blue"
         }
       },
       "refs": [
         "icons/twin_slime_sr2.png",
-        "icons/twin_gordo_sr2.png"
+        "icons/twin_gordo_sr2.png",
+        "youtube/twin_sNGHsa9tA98.jpg（官方 3D：新月分色、公轉球）",
+        "youtube/twin_WYNMekGNwGI.jpg（右側 3D）"
       ]
     },
     "sloomber": {
@@ -1484,16 +1496,16 @@
       "in_sr2": true,
       "largo": true,
       "size_vs_pink": {
-        "xz": 1.05,
-        "y": 1.0
+        "xz": 1.0,
+        "y": 1.15
       },
       "hitbox_blocks": {
-        "w": 0.8,
-        "h": 0.75
+        "w": 0.75,
+        "h": 0.85
       },
       "largo_hitbox_blocks": {
-        "w": 1.44,
-        "h": 1.35
+        "w": 1.35,
+        "h": 1.53
       },
       "hover_blocks": 0,
       "diet": "Meat",
@@ -1529,7 +1541,7 @@
         },
         "PATTERN": {
           "kind": "GRADIENT",
-          "shape": "身體上藍（topBlue）→ 下粉（dream）垂直漸層",
+          "shape": "身體上藍（topBlue）→ 下粉（dream）垂直漸層；鐘形（水母狀）：頂部 DOME_UP ×1.6、外殼不透明度 −10%",
           "color": "topBlue / dream"
         },
         "AURA": {
@@ -1546,7 +1558,13 @@
       "refs": [
         "icons/sloomber_slime_sr2.png",
         "icons/sloomber_gordo_sr2.png",
-        "steam/sr2_steam_08.jpg（夢境色調參考）"
+        "steam/sr2_steam_08.jpg（夢境色調參考）",
+        "youtube/sloomber_evcJbHD397A.jpg（3D 鐘形側面）",
+        "youtube/sloomber_dYgyOjZSFjc.jpg（實機近景）",
+        "youtube/sloomber_VBSTS6yFiuA.jpg（實機群體）",
+        "youtube/sloomber_T7GHqmXT9Vg.jpg（實機）",
+        "youtube/sloomber_RzcZ3pWjVnw.jpg（實機）",
+        "youtube/sloomber_6aLiwRAJRa8.jpg（夜間群體）"
       ]
     }
   }

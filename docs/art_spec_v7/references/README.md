@@ -26,7 +26,21 @@
 | `steam/sr2_steam_11.jpg` | 雷暴中的**貓耳＋觸角＋昆蟲翅 Largo**（Phosphor×Tabby 類，暈眩眼），是「耳朵、觸角、翅膀三個槽位並存」的原作實例 |
 | `ingame/*` | Angler：背鰭、胸鰭、尾鰭、誘餌燈、大嘴吞雞，Largo 的閃光 |
 
-## 已知缺口（Open）
+## YouTube 實況縮圖（`youtube/`，第 2 輪補齊多角度）
 
-- **Rad、Quantum、Mosaic 不在 SR2**：wiki.gg 的 `Category:Slimes (SR2)` 沒有這三種（2026-11-29）。本專案用 SR1 圖示的造型，按 SR2 的果凍材質重新設計，規劃書裡標成「SR1 來源」。
-- **Hunter、Saber、Sloomber、Twin、Yolky、Tangle、Ringtail** 目前只有 Slimepedia 圖示（正面），沒有多角度的實機截圖。wiki.gg 這些頁面的圖庫是空的；YouTube 實況截幀需要下載影片，這次沒有做。側面、背面的比例（尾巴長度、耳朵厚度）是依圖示加上同類種族推估的，實作前建議補幾張遊戲內 3/4 視角截圖（見 `docs/collab/PARTNER_PROGRESS.md` 的待決事項）。
+檔名是 `<種>_<YouTube 影片 ID>.jpg`，來源網址是 `https://www.youtube.com/watch?v=<ID>`，影片標題與頻道見 `youtube/SOURCES.txt`。只收遊戲內畫面或官方 3D 圖，同人畫作已排除。
+
+| 種族 | 看得到什麼 |
+| :-- | :-- |
+| Ringtail | 側面直立膠囊尾＋石化對照（`8PO9nCrpzOY`）、背面（`rHj-enyAU1k`）、正面近景、夜間 |
+| Hunter | 背面頭罩與耳朵（`i1d99_x40nA`，SR1）、正面（SR1）、Largo（SR1）、SR2 實機、Gordo、隱身 |
+| Saber | 官方 3D 主視覺（`yevHIZWwBL0`）、Gordo 近景 |
+| Sloomber | 鐘形側面、近景、群體、夜間 |
+| Twin | 官方 3D（`sNGHsa9tA98`：新月分色、公轉球）、3D 側面 |
+| Yolky | 3D 側面（蛋白厚度）、正面、實機群體 |
+| Tangle | 3D 花瓣層次、實機 |
+
+## 已知限制
+
+- **Rad、Quantum、Mosaic 不在 SR2**：照 SR1 圖示的造型、用 SR2 的果凍材質重製（使用者已確認）。
+- 從這台伺服器下載 YouTube 影片會被擋（要求登入驗證），所以沒辦法逐格截圖，用的是影片縮圖（1280×720，多半是遊戲內畫面）。Hunter 的 SR2 多角度實機圖仍少，背面參考是 SR1 的；兩代 Hunter 造型相同。

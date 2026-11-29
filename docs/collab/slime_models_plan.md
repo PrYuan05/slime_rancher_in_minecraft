@@ -10,9 +10,9 @@
 | **本檔** `docs/collab/slime_models_plan.md` | 總則：座標、槽位系統、色盤推導、Largo 融合規則、實作建議、驗收清單 | 先讀這份 |
 | `docs/art_spec_v7/SPECIES_TABLES.md` | 21 種逐一規格：體型／hitbox、8 階色盤、特徵件色、自發光、每個槽位的造型尺寸與錨點、參考圖 | 建模、畫貼圖 |
 | `docs/art_spec_v7/slime_specs.json` | 上一份的機器可讀版本（可直接轉成 Java 常數或 datagen） | 寫程式 |
-| `docs/art_spec_v7/largo_pair_matrix.md` | 190 組可融合配對逐一列出同槽位衝突與跨槽位規則 | 實作與測試 Largo |
+| `docs/art_spec_v7/largo_pair_matrix.md` | 171 組可融合配對逐一列出同槽位衝突與跨槽位規則 | 實作與測試 Largo |
 | `docs/art_spec_v7/palette_swatches.png` | 21 種色盤色票 | 看色 |
-| `docs/art_spec_v7/references/` | SR2 參考圖（圖示 65 張、實機截圖 20 張）＋ 來源索引 `README.md` | 鐵律 3 |
+| `docs/art_spec_v7/references/` | SR2 參考圖（圖示 65 張、實機截圖 20 張、YouTube 實況縮圖 31 張）＋ 來源索引 `README.md` | 鐵律 3 |
 | `docs/art_spec_v7/work/build_slime_specs.py` | 以上 4 份產物的**唯一資料來源**；改規格請改這支再執行 | 維護 |
 
 ```bash
@@ -25,8 +25,8 @@ python3 docs/art_spec_v7/work/build_slime_specs.py
 
 - **來源**：slimerancher.wiki.gg 的 Slimepedia 圖示（每種的史萊姆、晶粉、Gordo）；wiki 頁面圖庫裡的玩家實機截圖（Angler 7 張）；Steam 商店 13 張官方實機截圖。索引與每張截圖看得到哪些種族，見 `docs/art_spec_v7/references/README.md`。
 - **原作實例佐證本規劃的槽位設計**：`steam_02` 有一隻「兔耳＋誘餌燈」的 Largo，`steam_11` 有一隻「貓耳＋觸角＋昆蟲翅」的 Largo。也就是說，SR2 的 Largo 本來就是把兩邊親代的飾件**疊加**，而不是二選一。另外 wiki 原文寫明：Flutter 的 Largo 會保留蝶翼，但翅膀會**染成另一親代的顏色**（就算另一方也有翅膀）。§5 的「形狀取勝方、顏色取敗方」規則就是從這裡來的。
-- **三種不在 SR2**：Rad、Quantum、Mosaic 目前只出現在 SR1（wiki.gg 的 `Category:Slimes (SR2)` 沒有它們）。本規劃沿用 SR1 的造型，套 SR2 的果凍材質，在表格裡標成「SR1 來源」。
-- **缺口**：Hunter、Saber、Sloomber、Twin、Yolky、Tangle、Ringtail 只有正面圖示，側面和背面的比例是推估的（見 §8 待決事項）。
+- **三種不在 SR2**：Rad、Quantum、Mosaic 目前只出現在 SR1（wiki.gg 的 `Category:Slimes (SR2)` 沒有它們）。照 SR1 的造型、套 SR2 的果凍材質重製，在表格裡標成「SR1 來源」（使用者 2026-11-29 確認）。
+- **YouTube 實況補圖（第 2 輪）**：Hunter、Saber、Sloomber、Twin、Yolky、Tangle、Ringtail 原本只有正面圖示，已從 YouTube 實況影片的縮圖（多半是遊戲內畫面）補了 31 張到 `references/youtube/`。修正了 6 處推估錯誤：Ringtail 的尾巴是直立膠囊、不會捲過頭頂；Saber 沒有耳朵（是眉丘），劍齒從上唇垂下；Twin 的藍色是淡青色新月，不是太極漩渦；Sloomber 是比較高的鐘形；Yolky 的蛋黃是琥珀色，蛋白裙寬 1.9 倍；Hunter 的頭罩繞頭一圈（背面也看得到）。
 
 ## 2. 共通約定
 
@@ -93,7 +93,7 @@ python3 docs/art_spec_v7/work/build_slime_specs.py
 | 2 | Angler 鮟鱇 | 天藍 `#1D9CF3` | 1.05×0.95 | 0.80×0.72 | 誘餌燈、背鰭、尾鰭、胸鰭、大嘴 | ✅ |
 | 2 | Batty 蝙蝠 | 紫 `#5F19BF` | 0.92 | 0.70，懸浮 1.0 | 大蝙蝠耳、蝙蝠翼、紅色發光眼＋獠牙 | ✅ |
 | 2 | Flutter 蝴蝶 | 朱橘 `#F33C1D` | 0.90 | 0.68，懸浮 1.5 | 捲觸角、蝶翼（Largo 時會染色） | ✅ |
-| 2 | Ringtail 環尾 | 棕 `#946247` | 1.0 | 0.75 | 圓耳、超大環尾、浣熊眼罩；白天石化 | ✅ |
+| 2 | Ringtail 環尾 | 棕 `#946247` | 1.0 | 0.75 | 圓耳、直立膠囊環尾、浣熊眼罩；白天石化 | ✅ |
 | 3 | Boom 爆炸 | 紅 `#F61E21` | 1.0 | 0.75 | 發光裂紋、大白眼、火花 | ✅ |
 | 3 | Rad 輻射（SR1） | 綠 `#17BF18` | 1.0 | 0.75 | 斑塊、發光內核、1.45 倍輻射球殼 | ✅ |
 | 3 | Crystal 水晶 | 藍紫 `#3324CC` | 1.0 | 0.75 | 晶簇冠（RING）、底部晶刺、閃光 | ✅ |
@@ -103,17 +103,17 @@ python3 docs/art_spec_v7/work/build_slime_specs.py
 | 4 | Dervish 旋風 | 紫 `#AB4DBF` | 1.0 | 0.75 | 土星環（BELT）、色帶、旋風粒子 | ✅ |
 | 4 | Tangle 藤蔓 | 翠綠 `#1ADA83` | 1.0 | 0.75 | 頭頂大花（CENTER）、藤蔓、寬笑 | ✅ |
 | 4 | Mosaic 馬賽克（SR1） | 藍 `#1B6BBF` | 1.0 | 0.75 | 全身玻璃磚、四角星閃光 | ✅ |
-| 4 | Saber 劍齒 | 沙棕 `#D2A26D` | 1.08×1.0 | 0.82×0.75 | 劍齒、小耳、背紋 | ✅ |
-| 4 | Yolky 蛋黃 | 蛋黃 `#F6C71E` | 0.95×0.85 | 0.72×0.60 | 蛋白裙（SKIRT）、溫暖蛋黃核 | ✅（專案覆寫，見下） |
-| 4 | Twin 雙子 | 紅 `#F91E35`＋藍 `#4190FB` | 1.0 | 0.75 | 紅藍太極漩渦、公轉雙球 | ✅ |
-| 4 | Sloomber 睡眠 | 粉紫 `#D497FF` | 1.05×1.0 | 0.80×0.75 | 夢雲底座、上藍下粉漸層、睡眠光環 | ✅ |
+| 4 | Saber 劍齒 | 沙棕 `#D2A26D` | 1.08×1.0 | 0.82×0.75 | 劍齒（上唇垂下）、眉丘、背紋；沒有耳朵 | ✅ |
+| 4 | Yolky 蛋黃 | 琥珀蛋黃 `#FAA81E` | 0.95×0.85 | 0.72×0.60 | 1.9 倍蛋白裙（SKIRT）、溫暖蛋黃核 | ❌（使用者決定） |
+| 4 | Twin 雙子 | 紅 `#F91E35`＋淡青 `#78D2F7` | 1.0 | 0.75 | 紅身體＋一側淡青新月、公轉雙球 | ✅ |
+| 4 | Sloomber 睡眠 | 粉紫 `#D497FF` | 1.0×1.15（鐘形） | 0.75×0.85 | 夢雲底座、上藍下粉漸層、睡眠光環 | ✅ |
 
 主色與 `slime_specs.json` 一致（Twin 的藍色是特徵件色 `blue`）。
 
 **Largo 可融合性**（鐵律 1）：
-- 全專案只有 **Puddle 與 Fire** 不能融合：牠們不會吃別種晶粉變成 Largo，牠們的晶粉被別種吃下也不會產生 Largo（不吃，或照一般食物處理）。
-- **Yolky**：SR2 原作裡 Yolky 不進食（Diet: None），所以實際上不會形成 Largo。本專案依鐵律 1 改成可融合：Yolky 本身仍然不吃東西，但**別種吃下 Yolky 晶粉**會變成帶蛋白裙和蛋黃核的 Largo。這是和原作不同的地方，列在 §8 請使用者確認。
-- 其餘 19 種（含 Rad、Quantum、Mosaic）都可以和彼此、以及既有的 Pink、Honey 融合。
+- 不能融合的有 **Puddle、Fire、Yolky**：牠們不會吃別種晶粉變成 Largo，牠們的晶粉被別種吃下也不會產生 Largo（不吃，或照一般食物處理）。
+- **Yolky** 是 2026-11-29 使用者的決定，與原作一致（原作 Yolky 不進食）。**請 Antigravity 在 `GOAL.md` 鐵律 1 把 Yolky 加進例外**（GOAL.md 屬於 `main`，Partner 不改）。
+- 其餘 18 種（含 Rad、Quantum、Mosaic）都可以和彼此、以及既有的 Pink、Honey 融合。
 
 ## 5. Largo 融合規則
 
@@ -162,7 +162,7 @@ python3 docs/art_spec_v7/work/build_slime_specs.py
 | `X8_CLOAK_FX` | Hunter 隱身 + 另一方的 AURA | 隱身時另一方的光暈、粒子也一起 ×0.12，只留發光的眼睛 |
 | `X9_PETRIFY_STATE` | Ringtail 的任何 Largo | 白天石化是「狀態」，不是圖樣：整體貼圖與所有飾件換成石灰色階、網格停止形變；晚上恢復雙親的外觀 |
 
-`largo_pair_matrix.md` 已經把每一組配對會用到的規則全部列出來（190 組，對照表最上面有每條規則的使用次數）。
+`largo_pair_matrix.md` 已經把每一組配對會用到的規則全部列出來（171 組，對照表最上面有每條規則的使用次數）。
 
 ### 5.4 碰撞防護（最後一道保險）
 規則是設計出來的，數值難免有漏。組裝完一隻 Largo 之後（只在建立時算一次，結果快取在用戶端）：
@@ -203,12 +203,12 @@ public final class LargoComposer { public static SpeciesLook compose(SpeciesLook
 2. **Batch 1**（Tabby、Rock、Phosphor、Cotton）：涵蓋 EARS、TAIL、CROWN/RING、ANTENNAE、WINGS、CORE，做完槽位系統就驗證了一大半。
 3. **Batch 2**（Angler、Batty、Flutter、Ringtail）：加上 SINGLE 觸角、翅膀染色、石化狀態。
 4. **Batch 3**（Boom、Rad、Crystal、Hunter）：主要是 PATTERN、AURA 與 emissive，以及 RING × RING 交錯。
-5. **Batch 4**（9 種）：BELT、SKIRT、ORBITERS、殘影；Fire 要確認不會進入 Largo 流程。
+5. **Batch 4**（9 種）：BELT、SKIRT、ORBITERS、殘影；Fire、Yolky 要確認不會進入 Largo 流程。
 
 ### 6.3 測試草案
 - **對稱性**：對每一組 (A, B)，`compose(A, B)` 與 `compose(B, A)` 產生的飾件清單完全相同。
-- **不穿模**：對全部 190 + 38（和 Pink、Honey 配）組，§5.4 第 4 步的「隱藏」次數必須是 0（推開與縮小可以發生）。
-- **鐵律 1**：Puddle、Fire 吃任何晶粉都不會產生 Largo；別的史萊姆吃 Puddle、Fire 晶粉也不會。
+- **不穿模**：對全部 171 + 36（和 Pink、Honey 配）組，§5.4 第 4 步的「隱藏」次數必須是 0（推開與縮小可以發生）。
+- **鐵律 1**：Puddle、Fire、Yolky 吃任何晶粉都不會產生 Largo；別的史萊姆吃這三種的晶粉也不會。
 - **辨識度**：每一組 Largo 至少保留每個親代的 1 個可見飾件或圖樣（Pink 例外，Pink 只有顏色）。
 - **實機截圖**：每批完成時，在 MC 26.3 裡白天、夜晚各截一張「21 種排成一排」與「隨機 10 組 Largo」，對照 `references/contact_sheet_slimes.png`。
 
@@ -216,9 +216,11 @@ public final class LargoComposer { public static SpeciesLook compose(SpeciesLook
 
 → **`docs/art_spec_v7/SPECIES_TABLES.md`**（由腳本產生，請不要手改）
 
-## 8. 待決事項（請使用者或 Antigravity 決定）
+## 8. 已決事項（2026-11-29 使用者回覆）
 
-1. **Yolky 要不要真的能融合？** 原作不行（不進食），本規劃照鐵律 1 設成「別種吃 Yolky 晶粉可以」。如果要照原作，就把 `slime_specs.json` 的 `yolky.largo` 改成 false，並在 GOAL.md 鐵律 1 加上例外。
-2. **Rad、Quantum、Mosaic 是 SR1 的種族**，SR2 沒有。要保留（照 SR1 造型重製）還是換成 SR2 有、但不在清單裡的種族（例如 Hyper、Shadow）？
-3. **缺少多角度實機圖的 7 種**（Hunter、Saber、Sloomber、Twin、Yolky、Tangle、Ringtail）：可以由使用者提供遊戲內 3/4 視角截圖，或讓 Partner AI 下一輪從 YouTube 實況截幀補齊，再修正尾巴長度、耳朵厚度等推估值。
-4. **Largo 的 hitbox 上限 1.5 格**：Ringtail 的大尾巴放大 1.8 倍後會超過 2 格高，目前是讓尾巴超出 hitbox（只有視覺，不碰撞）。要不要改成 Largo 時尾巴 ×0.8？
+1. **Yolky 不可融合**（同原作）。已更新規格、配對矩陣與測試；GOAL.md 鐵律 1 的例外請 Antigravity 在 `main` 補上。
+2. **Rad、Quantum、Mosaic 保留**，照 SR1 造型以 SR2 材質重製。
+3. **7 種多角度參考已從 YouTube 補齊**，見 §1 與 `references/README.md`。限制：伺服器下載影片會被 YouTube 擋（要求登入驗證），所以用的是影片縮圖，不是逐格截圖；其中 Hunter 有 3 張是 SR1 的畫面，已標明。
+4. **Largo 的飾件可以視覺超出 hitbox**，不做縮小。
+
+目前沒有待決事項。
