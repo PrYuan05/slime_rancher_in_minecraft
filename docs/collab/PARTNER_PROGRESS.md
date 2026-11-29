@@ -67,9 +67,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:05:41 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:09:35 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `e956e7e` (`e956e7e1c0e65bb51b3735948597033ac48c3f07`)
+- **HEAD Commit**: `f3d6f3c` (`f3d6f3cec75ce5f2acfa845a8617345d13537fda`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -372,6 +372,7 @@ M docs/art_spec_v7/machines/build_machines.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
 - `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
 - `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
 - `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
@@ -381,5 +382,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
 - `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
-- `b5ce356` (2026-11-29) art(nutrient_soil): farmland-based top + soil side; plan decisions recorded — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

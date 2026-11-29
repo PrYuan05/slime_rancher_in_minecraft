@@ -310,11 +310,12 @@ def chamfer_tier(cx, cz, h, y0, y1, side_rows, top_tex):
 # 三層倒角方塊（由下往上收小）：第 1 層下半藍底座、上半白殼；第 2 層白殼；第 3 層頂蓋（圓形接縫）
 T1 = 12.5                                                                    # 第 1 層加高到 12.5 px，高過正面的投放面板（面板頂在 11.5）
 chamfer_tier(DX, DZ, 7.5, TOP + 0, TOP + T1, (0, 12.5), "cream_panel")    # 貼圖 v 0–12.5：上 8 px 白殼、下 4.5 px 藍底座
-chamfer_tier(DX, DZ, 6.0, TOP + T1, TOP + T1 + 4, (0, 4), "cream_panel")
-chamfer_tier(DX, DZ, 4.5, TOP + T1 + 4, TOP + T1 + 6.5, (1, 3.5), "garden_dome_top")
+T2 = 2.5                                                                     # 第 2 層高 2.5 px（使用者要求稍微變矮）
+chamfer_tier(DX, DZ, 6.0, TOP + T1, TOP + T1 + T2, (0, 2.5), "cream_panel")
+chamfer_tier(DX, DZ, 4.5, TOP + T1 + T2, TOP + T1 + T2 + 2.5, (1, 3.5), "garden_dome_top")
 for sx, sz in ((-1, -1), (1, 1)):                                           # 兩顆小方塊黃燈：第 2 層頂面的對角上
     lx, lz = DX + sx * 4.6, DZ + sz * 4.6
-    m.box([lx - 0.8, TOP + T1 + 4, lz - 0.8], [lx + 0.8, TOP + T1 + 5.3, lz + 0.8], "lamp_yellow", glow=True,
+    m.box([lx - 0.8, TOP + T1 + T2, lz - 0.8], [lx + 0.8, TOP + T1 + T2 + 1.3, lz + 0.8], "lamp_yellow", glow=True,
           faces={d: {"uv": [9, 9, 10.6, 10.3] if d != "up" else [7.5, 7.5, 9.1, 9.1]} for d in ("north", "south", "east", "west", "up")})   # 側面取偏黃的那段、頂面取亮一點
 m.box([DX - 4, TOP + 1.5, DZ + 6.6], [DX + 4, TOP + 11.5, DZ + 7.9], "cream_panel",       # 正面投放面板（朝外，玩家從欄杆外投）
       faces={"south": {"tex": "garden_dome_front", "glow": "garden_dome_front_glow", "uv": [4, 4, 12, 14]}})
