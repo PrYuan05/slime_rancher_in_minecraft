@@ -137,7 +137,7 @@ public final class SlimeFace {
         public static final Palette MOSAIC = create(
                 MOSAIC_BODY, rgb(0x0C1E4E), rgb(0x2F308C), rgb(0x0C1E4E), rgb(0xFF88B4), rgb(0x65E58A));
         public static final Palette SABER = create(
-                SABER_BODY, rgb(0x3A2412), rgb(0x642B30), rgb(0x3A2412), rgb(0xE87C78), rgb(0xD8A886));
+                SABER_BODY, rgb(0x2A160C), rgb(0x8A2A3A), rgb(0x2A160C), rgb(0xE8788C), rgb(0xD8A886));   // 眼、嘴線深褐；張嘴是粉紅（SR2 遊戲內）
         public static final Palette YOLKY = create(
                 YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
         public static final Palette TWIN = create(
@@ -392,22 +392,18 @@ public final class SlimeFace {
     static float[] lerp3(float[] a, float[] b, float t) { return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t}; }
 
     /**
-     * Partner：物種專屬的臉型（SR2 圖示）。只在平常表情（沒張大嘴、沒野化）時套用。
-     * - SABER（海象）：眼睛是兩道往內下斜的閉眼線；嘴是一條置中、橫跨口吻的寬八字鬍線（中間微微拱起 ∧），不畫笑嘴。
+     * Partner：物種專屬的臉型（照 SR2 遊戲內畫面）。表情本身（眼睛開合、嘴巴張合）照常，只改位置與比例。
+     * - SABER：臉長在下半的深褐口吻上——眼睛在口吻上緣兩側（較開），嘴置中在口吻中間、較寬，張嘴時是大圓嘴。
      */
     static FaceParams speciesFace(FaceParams p, Palette pal) {
-        if (pal == Palette.SABER && p.feral() < 0.5f && p.mouthOpen() < 0.3f) {
+        if (pal == Palette.SABER && p.feral() < 0.5f) {
             float[] a = p.arr();
-            a[1] = Math.min(a[1], 0.08f);   // eyeOpen：閉眼線
-            a[2] = -0.55f;                  // eyeArc：往內下斜（像 SR2 的 \ /）
-            a[3] = 5.4f;                    // eyeGap
-            a[4] = 1.3f;                    // eyeY：眼睛在口吻上方
+            a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
+            a[4] = 0.4f;                    // eyeY
             a[8] = 0f;                      // mouthX：置中
-            a[9] = -1.35f;                  // mouthY：在口吻中段
-            a[10] = Math.max(a[10], 4.4f);  // mouthW：橫跨口吻
-            a[11] = -0.45f;                 // mouthCurve：中間拱起（八字鬍）
-            a[12] = 0f;                     // mouthTilt
-            a[18] = 0.30f;                  // lineW：線稍粗
+            a[9] = -1.7f;                   // mouthY：口吻中間
+            a[10] = Math.max(a[10], 2.4f);  // mouthW
+            a[12] = 0f;                     // mouthTilt：左右對稱
             return FaceParams.of(a);
         }
         return p;

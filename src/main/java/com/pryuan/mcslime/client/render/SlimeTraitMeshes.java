@@ -1613,36 +1613,24 @@ public final class SlimeTraitMeshes {
 
     private static void emitSaberTusksAndBrows(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float[] browCol, int light, int overlay) {
-        float[] browLight = lighten(browCol, 0.16f);
-        float[] browDark = darken(browCol, 0.74f);
+        // Partner（照 SR2 遊戲內畫面）：口吻上緣兩顆小圓凸起（不是方塊眉毛），兩根長白劍齒從嘴兩側垂下、超過身體底部
+        float[] bump = SABER_MUZZLE_RGB;
         for (int side : new int[]{-1, 1}) {
-            // 眉骨：眼上方微斜立體眉脊
-            float[] ba = surfaceAnchor(side * 22f, 0.62f, shellP);
-            ba[0] *= 0.95f; ba[2] *= 0.95f;                        // Partner：SABER 體型上半收窄，眉骨跟著往內
-            ba[2] -= 0.15f;
-            float[][] bb = eulerBasis(0f, (float) Math.toRadians(-10f), (float) Math.toRadians(side * 14f));
-            emitTaperedBox(pose, vc, ba, bb, 1.55f, 0.70f, 1.35f, 0.60f, 0.95f,
-                    browCol, browLight, browDark, light, overlay);
+            float[] ba = surfaceAnchor(side * 16f, 0.66f, shellP);
+            ba[2] -= 0.9f;
+            emitBlob(pose, vc, ba, 1.05f, 0.85f, 0.8f, lighten(bump, 0.18f), bump, darken(bump, 0.8f), 1f, light, overlay);
 
-            // 劍齒：上唇兩側向下微內彎的 3 段象牙長牙
-            float[] t0 = surfaceAnchor(side * 18f, 0.30f, shellP);
-            t0[2] -= 0.42f + 1.4f;                                // Partner：掛在前凸的口吻上（SABER 體型）
-            t0[0] *= 1.10f;
-            float[][] b0 = eulerBasis((float) Math.toRadians(-side * 6f), (float) Math.toRadians(164f), (float) Math.toRadians(-side * 6f));
-            emitTaperedBox(pose, vc, t0, b0, 0.85f, 0.78f, 0.68f, 0.64f, 2.0f,
-                    SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
-
-            float[] t1 = addScaled(t0, b0[1], 1.85f);
-            float[][] b1 = eulerBasis((float) Math.toRadians(-side * 8f), (float) Math.toRadians(178f), (float) Math.toRadians(-side * 10f));
-            emitTaperedBox(pose, vc, t1, b1, 0.68f, 0.64f, 0.42f, 0.42f, 1.9f,
-                    SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
-
-            float[] t2 = addScaled(t1, b1[1], 1.75f);
-            float[][] b2 = eulerBasis((float) Math.toRadians(-side * 10f), (float) Math.toRadians(194f), (float) Math.toRadians(-side * 12f));
-            emitTaperedBox(pose, vc, t2, b2, 0.42f, 0.42f, 0.10f, 0.10f, 1.3f,
-                    SABER_TUSK_DK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
+            float[] t0 = surfaceAnchor(side * 13f, 0.30f, shellP);
+            t0[2] -= 1.6f;
+            float[][] b0 = eulerBasis(0f, (float) Math.toRadians(172f), (float) Math.toRadians(-side * 4f));
+            emitTaperedBox(pose, vc, t0, b0, 0.75f, 0.62f, 0.55f, 0.48f, 3.0f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
+            float[] t1 = addScaled(t0, b0[1], 2.85f);
+            float[][] b1 = eulerBasis(0f, (float) Math.toRadians(184f), (float) Math.toRadians(-side * 7f));
+            emitTaperedBox(pose, vc, t1, b1, 0.55f, 0.48f, 0.10f, 0.10f, 2.6f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
         }
     }
+
+    private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
 
     // =========================================================================
     //  19. YOLKY — 1.75× 不規則荷包蛋蛋白底盤 ＋ 暖金蛋黃內光

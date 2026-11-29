@@ -217,13 +217,10 @@ def shade_species(sp, pos, nrm, rim, shell):
     elif sp == "dervish":                                          # 行星帶：中心深、上下漸淡
         w = max(1 - smoothstep(0.0, 0.9, abs(y - 4.0)), 1 - smoothstep(0.0, 0.8, abs(y - 8.5)))
         base = mix(base, dark, w * 0.85)
-    elif sp == "saber":                                            # 正面下半的深色口吻（海象嘴，SR2 圖示）＋背上柔邊短條紋
-        m_ = (1 - smoothstep(-5.0, -2.5, z)) * smoothstep(1.6, 2.8, y) * (1 - smoothstep(5.6, 7.0, y)) * (1 - smoothstep(3.0, 4.6, abs(x)))
-        base = mix(base, tone(Rm, 0.82), m_)
-        if z > 1.5 and y > 4.5:
-            ph = ((x + 6) % 3.4) / 3.4
-            w = (1 - smoothstep(0.0, 0.2, abs(ph - 0.15))) * smoothstep(1.5, 3.0, z)
-            base = mix(base, dark, w)
+    elif sp == "saber":                                            # 正面下半一大塊圓的深褐口吻（像河馬臉，使用者截圖），邊緣柔和融進奶油色身體
+        e = math.hypot(x / 4.6, (y - 4.6) / 3.2)
+        m_ = (1 - smoothstep(0.85, 1.15, e)) * (1 - smoothstep(-4.6, -2.2, z))
+        base = mix(base, tone(SABER_MUZZLE, t), m_)
     elif sp == "twin":                                             # 雙子：唯一保留硬分色的（使用者指定）
         # 紅藍交界從觀看者的右上經過嘴巴到左下（嘴在臉空間 (1.3, −0.6) → 身體 x = −1.3、y = 5.4）；
         # 交界的左上側（觀看者左＝身體 +x）是藍色。交界有一點 S 形彎曲（像 SR2 的漩渦），並有一道淡色亮線。
@@ -255,7 +252,8 @@ RAMPS = {sp: ramp_of(sp) for sp in SPECS}
 RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
-RAMPS["saber"] = ramp_hsv(30, 46, 80)                              # SR2 劍齒的暖褐色（規格色盤亮部太白）
+RAMPS["saber"] = ramp_hsv(44, 20, 90)                              # SR2 遊戲內：奶油色身體（使用者截圖），口吻才是深褐色
+SABER_MUZZLE = ramp_hsv(28, 46, 56)
 RAMPS["crystal"] = ramp_hsv(232, 38, 94)                           # 淡藍紫半透明（規格色盤太深）
 TWIN_BLUE = ramp_hsv(212, 72, 92)
 SLOOM_PINK = ramp_hsv(312, 34, 98)
@@ -273,7 +271,7 @@ SEMI = {"fire", "rad", "phosphor", "sloomber", "yolky"}
 CLEAR = {"crystal", "mosaic", "quantum"}
 ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k in CLEAR}}
 
-SKIP = {"pink", "honey", "puddle", "tarr"}
+SKIP = {"pink", "honey", "puddle", "tarr", "boom"}               # boom：使用者決定用 Antigravity 原本的裂紋貼圖
 
 
 def paint(sp, old):

@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 16:13:06 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 16:15:12 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `dedb86e` (`dedb86e11fa4b944fe960a8174b8778ac2176ce8`)
+- **HEAD Commit**: `c6f3f0e` (`c6f3f0e645e42fc840b96975a49a5c28ee4e2746`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -459,6 +459,7 @@ A	docs/art_spec_v7/review/body_textures_new_all.png
 A	docs/art_spec_v7/review/saber_twin_fire_closeup.png
 A	docs/art_spec_v7/review/slimes_before_after_v2.png
 A	docs/art_spec_v7/review/slimes_new_v2.png
+A	docs/art_spec_v7/review/twin_shape_boom_mosaic_hard.png
 A	docs/art_spec_v7/review/veg_crops_cabbage.png
 A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
@@ -528,6 +529,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
 - `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
 - `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
 - `1b66d21` (2026-11-29) wip(slime): smooth colour transitions on all body textures (only Twin keeps a hard split); blob normals; Dervish ring tilt — Claude
@@ -537,5 +539,4 @@ A	tools/texture_audit/inspect_texture.py
 - `ea769d6` (2026-11-29) wip(art): water lettuce redone after SR2 in-game footage: lotus rosette of blue petal-leaves — Claude
 - `6bc01d9` (2026-11-29) wip: per-stage water lettuce textures (no sharing between stages); cotton ears/face/species colour to beige — Claude
 - `429d3cc` (2026-11-29) wip(art): water lettuce head texture redrawn as layered leaves (U-shaped leaf edges + midribs), cyan leaf layers on top — Claude
-- `26a9d66` (2026-11-29) docs(review): in-game before/after of 3D-painted slime body textures — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
