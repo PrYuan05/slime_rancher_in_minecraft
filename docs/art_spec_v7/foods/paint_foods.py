@@ -889,11 +889,91 @@ def veg_items():
     return out
 
 
-VEG_RISE = {2: 3, 3: 5}                                         # 作物方塊離土面的高度（px）
+VEG_RISE = {}                                                   # 作物方塊離土面的高度（px）；使用者決定維持原本（貼著土面）
+
+
+# ---- 水生菜：使用者要「高麗菜」的外觀（不用作物葉片平面）：中間一顆菜球＋四片往外翻的外葉，隨階段長大
+CAB_HEAD = {1: 4, 2: 6, 3: 8}                                    # 菜球邊長（px）
+CAB_LEAF = {0: (4, 4), 1: (6, 5), 2: (8, 7), 3: (10, 9)}         # 外葉 寬 × 高（px）
+
+
+def cabbage_textures():
+    """菜球側面（紫色外葉一層層包住，上緣露出青色菜心）、菜球頂面（青色菜心漩渦＋紫色葉緣）、外葉（紫色寬葉，淺色主脈）。"""
+    P, A = ramp(282, 46, 66), ramp(180, 62, 84)
+    side = blank()
+    for y in range(16):
+        for x in range(16):
+            band = (y + (2 if (x // 4) % 2 else 0)) % 5                 # 錯開的葉片層
+            side[y][x] = A["L"] if y < 2 else A["B"] if y < 3 else (P["L"] if band == 0 else P["B"] if band < 3 else P["S"])
+    top = blank()
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            ang = math.atan2(y + 0.5 - 8, x + 0.5 - 8)
+            sw = (ang + r * 0.55) % (2 * math.pi) < 1.6
+            top[y][x] = (A["W"] if r < 1.2 else A["L"] if sw else A["B"]) if r < 4.5 else (P["L"] if sw else P["B"]) if r < 6.5 else P["S"]
+    leaf = blank()
+    for y in range(16):
+        for x in range(16):
+            half = 7.6 * math.sqrt(max(0.0, 1 - ((15.5 - (y + 0.5)) / 14.5) ** 2))   # 圓頂寬葉
+            if abs(x + 0.5 - 8) <= half:
+                k = "L" if x in (7, 8) else "B" if abs(x + 0.5 - 8) < half - 1.2 else "S"
+                if (x in (5, 10) and y % 4 == 1) or (x in (4, 11) and y % 4 == 2):  # 側脈
+                    k = "L"
+                leaf[y][x] = P[k]
+    return cleanup(side), cleanup(top), cleanup(leaf)
+
+
+def cabbage_elements(stage):
+    """回傳 [dict(frm, to, tex, uv{face:uv}, tilt=(axis, deg), origin)]，座標是方塊內 px（土面 y = -1）。"""
+    E = []
+    s = CAB_HEAD.get(stage)
+    if s:
+        lo, hi = 8 - s / 2, 8 + s / 2
+        side_uv = [8 - s / 2, 0, 8 + s / 2, s]
+        top_uv = [8 - s / 2, 8 - s / 2, 8 + s / 2, 8 + s / 2]
+        E.append(dict(frm=[lo, -1, lo], to=[hi, -1 + s, hi], tex="head",
+                      uv={d: side_uv for d in ("north", "south", "east", "west")}, top_uv=top_uv))
+        c = s - 2                                                # 頂上小一號的蓋子：讓菜球看起來圓
+        E.append(dict(frm=[8 - c / 2, -1 + s, 8 - c / 2], to=[8 + c / 2, s, 8 + c / 2], tex="head",
+                      uv={d: [8 - c / 2, 0, 8 + c / 2, 1] for d in ("north", "south", "east", "west")}, top_uv=[8 - c / 2, 8 - c / 2, 8 + c / 2, 8 + c / 2]))
+    w, h = CAB_LEAF[stage]
+    off = (s or 0) / 2 + 0.3
+    uv = [8 - w / 2, 16 - h, 8 + w / 2, 16]
+    for d, axis, deg in (("north", "x", -22.5), ("south", "x", 22.5), ("west", "z", 22.5), ("east", "z", -22.5)):
+        if stage == 0 and d in ("west", "east"):
+            continue
+        if d in ("north", "south"):
+            z = 8 - off if d == "north" else 8 + off
+            frm, to = [8 - w / 2, -1, z - 0.01], [8 + w / 2, -1 + h, z + 0.01]
+        else:
+            x = 8 - off if d == "west" else 8 + off
+            frm, to = [x - 0.01, -1, 8 - w / 2], [x + 0.01, -1 + h, 8 + w / 2]
+        E.append(dict(frm=frm, to=to, tex="leaf", uv={f: uv for f in ("north", "south", "east", "west")},
+                      tilt=(axis, deg if stage else 0), origin=[(frm[0] + to[0]) / 2, -1, (frm[2] + to[2]) / 2]))
+    return E
+
+
+def cabbage_model_json(name, stage):
+    els = []
+    for e in cabbage_elements(stage):
+        faces = {d: {"texture": "#" + e["tex"], "uv": [round(v, 2) for v in u]} for d, u in e["uv"].items()}
+        if e["tex"] == "head":
+            faces["up"] = {"texture": "#head_top", "uv": e["top_uv"]}
+        el = {"from": [round(v, 2) for v in e["frm"]], "to": [round(v, 2) for v in e["to"]], "faces": faces}
+        if e.get("tilt") and e["tilt"][1]:
+            el["rotation"] = {"origin": e["origin"], "axis": e["tilt"][0], "angle": e["tilt"][1]}
+        els.append(el)
+    return {"ambientocclusion": False, "render_type": "minecraft:cutout",
+            "textures": {"particle": f"mcslime:block/{name}_leaf", "head": f"mcslime:block/{name}_head",
+                         "head_top": f"mcslime:block/{name}_head_top", "leaf": f"mcslime:block/{name}_leaf"},
+            "elements": els}
 
 
 def veg_model_json(name, stage, cubes):
-    """作物模型：原版 crop 的 4 片平面（葉子）＋從土裡冒出來的立方體作物。"""
+    """作物模型：原版 crop 的 4 片平面（葉子）＋從土裡冒出來的立方體作物。水生菜改用高麗菜模型。"""
+    if name == "water_lettuce":
+        return cabbage_model_json(name, stage)
     els = []
     for (f, t, faces) in (([4, -1, 0], [4, 15, 16], ("west", "east")), ([12, -1, 0], [12, 15, 16], ("west", "east")),
                           ([0, -1, 4], [16, 15, 4], ("north", "south")), ([0, -1, 12], [16, 15, 12], ("north", "south"))):
@@ -901,7 +981,7 @@ def veg_model_json(name, stage, cubes):
                     "faces": {faces[0]: {"uv": [0, 0, 16, 16], "texture": "#crop"}, faces[1]: {"uv": [16, 0, 0, 16], "texture": "#crop"}}})
     for (cx, cz, size) in cubes.get(stage, []):
         h = size / 2
-        rise = VEG_RISE.get(stage, 0)                               # 使用者回饋：作物冒高一點（不要被葉子蓋住）
+        rise = VEG_RISE.get(stage, 0)
         els.append({"from": [cx - h, -1 + rise, cz - h], "to": [cx + h, size - 1 + rise, cz + h],
                     "faces": {d: {"texture": "#produce", "uv": skin_uv(size if size in (4, 6) else 4, d)} for d in ("north", "south", "east", "west", "up")}})
     return {"ambientocclusion": False, "render_type": "minecraft:cutout",
@@ -929,6 +1009,21 @@ def veg_preview(V, planes, produce, path):
             reg(f"{name}_s{st}", planes[name][st])
             ox, oz = st * 20, row * 22
             m.box([ox, 0, oz], [ox + 16, 15, oz + 16], {"up": "mc:farmland_moist", "side": "mc:dirt", "down": "mc:dirt"})
+            if name == "water_lettuce":
+                if st == 0:
+                    hs, ht, lf = cabbage_textures()
+                    reg("cab_head", hs); reg("cab_top", ht); reg("cab_leaf", lf)
+                for e in cabbage_elements(st):
+                    f = [e["frm"][0] + ox, e["frm"][1] + 15, e["frm"][2] + oz]
+                    t = [e["to"][0] + ox, e["to"][1] + 15, e["to"][2] + oz]
+                    tex = "cab_head" if e["tex"] == "head" else "cab_leaf"
+                    faces = {d: {"uv": u} for d, u in e["uv"].items()}
+                    if e["tex"] == "head":
+                        faces["up"] = {"tex": "cab_top", "uv": e["top_uv"]}
+                    org = [e["origin"][0] + ox, e["origin"][1] + 15, e["origin"][2] + oz] if e.get("origin") else None
+                    m.box(f, t, {} if e["tex"] == "leaf" else tex, faces={k: {**v, "tex": v.get("tex", tex)} for k, v in faces.items()},
+                          tilt=e.get("tilt") if e.get("tilt") and e["tilt"][1] else None, origin=org)
+                continue
             for (f, t, faces) in (([4, 14, 0], [4.01, 30, 16], ("west", "east")), ([12, 14, 0], [12.01, 30, 16], ("west", "east")),
                                   ([0, 14, 4], [16, 30, 4.01], ("north", "south")), ([0, 14, 12], [16, 30, 12.01], ("north", "south"))):
                 m.box([f[0] + ox, f[1], f[2] + oz], [t[0] + ox, t[1], t[2] + oz], {}, faces={d: {"tex": f"{name}_s{st}", "uv": [0, 0, 16, 16]} for d in faces})
@@ -960,8 +1055,16 @@ def main():
     for name, v in V.items():
         planes[name] = crop_planes(v["src"], v["leaf"], v["stem"])
         produce[name] = veg_tiles_tex(v["tiles"], v["P"], v["A"], v["leaf"])
-        files = {f"block/{name}_stage{i}": (g, "item") for i, g in enumerate(planes[name])}
-        files[f"block/{name}_produce"] = (produce[name], "overlay")
+        if name == "water_lettuce":
+            hs, ht, lf = cabbage_textures()
+            files = {f"block/{name}_head": (hs, "overlay"), f"block/{name}_head_top": (ht, "overlay"), f"block/{name}_leaf": (lf, "item")}
+            for old in (OUT / "textures" / "block").glob(f"{name}_stage*.png"):
+                old.unlink()
+            for old in (OUT / "textures" / "block").glob(f"{name}_produce.png"):
+                old.unlink()
+        else:
+            files = {f"block/{name}_stage{i}": (g, "item") for i, g in enumerate(planes[name])}
+            files[f"block/{name}_produce"] = (produce[name], "overlay")
         files[f"item/{name}"] = (items[name], "item")
         for rel, (g, kind) in files.items():
             p = save(g, base / "textures" / f"{rel}.png" if not INSTALL else base / f"{rel}.png")

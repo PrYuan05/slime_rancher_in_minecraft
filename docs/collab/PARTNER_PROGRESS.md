@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:29:45 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:29:56 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `01add99` (`01add995ca93e2e3d1fdace918eaa7c5980e2bf8`)
+- **HEAD Commit**: `abeca5e` (`abeca5e4532f832b40a55e2b708dc32f2f842394`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -432,6 +432,8 @@ A	docs/art_spec_v7/review/batch2_ingame.png
 A	docs/art_spec_v7/review/batch3_ingame.png
 A	docs/art_spec_v7/review/batch4_night.png
 A	docs/art_spec_v7/review/batch4_vs_sr2.png
+A	docs/art_spec_v7/slime_tex/compare_old_new.png
+A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
@@ -444,6 +446,27 @@ A	src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/angler_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/batty_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/boom_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/crystal_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/dervish_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/fire_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/flutter_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/hunter_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/mosaic_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/phosphor_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/quantum_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/rad_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/ringtail_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/rock_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/sloomber_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/tabby_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/tangle_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/twin_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/yolky_slime.png
 M	src/main/resources/assets/mcslime/textures/item/angler_plort.png
 M	src/main/resources/assets/mcslime/textures/item/batty_plort.png
 M	src/main/resources/assets/mcslime/textures/item/boom_plort.png
@@ -471,34 +494,8 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
- M src/main/resources/assets/mcslime/textures/entity/slime/angler_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/batty_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/boom_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/crystal_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/dervish_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/fire_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/flutter_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/hunter_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/mosaic_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/phosphor_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/quantum_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/rad_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/ringtail_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/rock_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/sloomber_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/tabby_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/tangle_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/twin_slime.png
- M src/main/resources/assets/mcslime/textures/entity/slime/yolky_slime.png
-?? docs/art_spec_v7/slime_tex/
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `abeca5e` (2026-11-29) wip(slime): body textures painted in 3D so patterns flow across faces (pending user review) — Claude
 - `01add99` (2026-11-29) wip(art): vegetable produce cubes sit higher (stage 2 +3 px, stage 3 +5 px) so they show above the leaves — Claude
 - `7c87989` (2026-11-29) Merge origin/main (Batch 1-4 slimes) into partner/ai-collab for slime revisions — Claude
 - `37e823c` (2026-11-29) docs(collab): partner progress auto-sync — Claude
@@ -508,5 +505,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `15cd86f` (2026-11-29) wip(art): per-species fruit tree shapes from SR2 in-game references; polaricherry face continuity — Claude
 - `7b27030` (2026-11-29) wip(art): 6 more fruit trees in the approved pogofruit style — Claude
 - `61246ed` (2026-11-29) chore(art): track generated pogofruit models/blockstate (generated/), drop committed pycache — Claude
-- `622de88` (2026-11-29) wip(art): pogofruit fruit as a single cube with a clean tile texture; random fruit placement — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
