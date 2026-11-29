@@ -187,7 +187,7 @@ def f_tangle(g, P):                                   # 綠色＋兩側黃色葉
     put(g, [(0, 7), (1, 7), (15, 7), (14, 7)], lf["S"])
 
 
-def f_mosaic(g, P):                                   # 琉璃拼塊（使用者選定版）：三個面切成多塊不同顏色（藍、綠、橘、黃、洋紅），保留各面的明暗；白色星芒
+def f_mosaic(g, P):                                   # 琉璃拼塊（使用者選定版）：三個面切成多塊不同顏色（藍、綠、橘、黃、洋紅），保留各面的明暗，每片右下緣暗一階；白色星芒
     hues = {"b": P, "g": ramp(112, 68, 80), "o": ramp(26, 80, 94), "y": ramp(50, 72, 94), "m": ramp(318, 58, 86)}
     PATCH = [                                         # 每格屬於哪一片琉璃（只看輪廓內的像素）
         "................",
@@ -207,11 +207,26 @@ def f_mosaic(g, P):                                   # 琉璃拼塊（使用者
         "......gggg......",
         "................",
     ]
+    darker = {"W": "L", "L": "B", "B": "S", "S": "D", "D": "O"}
     for y, row in enumerate(TEMPLATE):
         for x, ch in enumerate(row):
             if ch in "LBSDW":
-                g[y][x] = hues[PATCH[y][x]][KEY[ch]]
+                k = KEY[ch]
+                if any(TEMPLATE[y + dy][x + dx] in "LBSDW" and PATCH[y + dy][x + dx] != PATCH[y][x] for dx, dy in ((1, 0), (0, 1))):
+                    k = darker[k]                               # 每片琉璃的右、下緣暗一階（一點陰影，讓拼塊有厚度）
+                g[y][x] = hues[PATCH[y][x]][k]
     put(g, [(5, 3), (4, 4), (5, 4), (6, 4), (5, 5)], P["X"])
+    lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    for _ in range(4):                                  # 清孤兒像素：周圍 8 格沒有同色的，換成鄰居裡明度最接近的那一色（陰影的位置大致不變）
+        for y in range(16):
+            for x in range(16):
+                c = g[y][x]
+                if c[3] == 0 or TEMPLATE[y][x] in "O*":
+                    continue
+                nb = [g[y + dy][x + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dx or dy) and 0 <= x + dx < 16 and 0 <= y + dy < 16
+                      and g[y + dy][x + dx][3] and TEMPLATE[y + dy][x + dx] not in "O"]
+                if nb and c not in nb:
+                    g[y][x] = min(nb, key=lambda n: abs(lum(n) - lum(c)))
 
 
 def f_saber(g, P):                                    # 棕褐＋下半部深色鋸齒（劍齒）
