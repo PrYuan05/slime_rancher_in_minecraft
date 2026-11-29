@@ -50,24 +50,113 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 06:53:58 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 06:54:06 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9e0a423` (`9e0a4234e9eba473696f748a9f75569356f3c5aa`)
+- **HEAD Commit**: `07b247e` (`07b247e3c124e52c7587cdd9736eb794a81da41d`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
-```
-
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-?? docs/art_spec_v7/
-?? docs/collab/slime_models_plan.md
+A	docs/art_spec_v7/SPECIES_TABLES.md
+A	docs/art_spec_v7/largo_pair_matrix.md
+A	docs/art_spec_v7/palette_swatches.png
+A	docs/art_spec_v7/references/README.md
+A	docs/art_spec_v7/references/contact_sheet_ingame.png
+A	docs/art_spec_v7/references/contact_sheet_slimes.png
+A	docs/art_spec_v7/references/icons/angler_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/angler_plort_sr2.png
+A	docs/art_spec_v7/references/icons/angler_slime_sr2.png
+A	docs/art_spec_v7/references/icons/batty_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/batty_plort_sr2.png
+A	docs/art_spec_v7/references/icons/batty_slime_sr2.png
+A	docs/art_spec_v7/references/icons/boom_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/boom_plort_sr2.png
+A	docs/art_spec_v7/references/icons/boom_slime_sr2.png
+A	docs/art_spec_v7/references/icons/cotton_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/cotton_plort_sr2.png
+A	docs/art_spec_v7/references/icons/cotton_slime_sr2.png
+A	docs/art_spec_v7/references/icons/crystal_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/crystal_plort_sr2.png
+A	docs/art_spec_v7/references/icons/crystal_slime_sr2.png
+A	docs/art_spec_v7/references/icons/dervish_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/dervish_plort_sr2.png
+A	docs/art_spec_v7/references/icons/dervish_slime_sr2.png
+A	docs/art_spec_v7/references/icons/fire_plort_sr2.png
+A	docs/art_spec_v7/references/icons/fire_slime_sr2.png
+A	docs/art_spec_v7/references/icons/flutter_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/flutter_plort_sr2.png
+A	docs/art_spec_v7/references/icons/flutter_slime_sr2.png
+A	docs/art_spec_v7/references/icons/hunter_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/hunter_plort_sr2.png
+A	docs/art_spec_v7/references/icons/hunter_slime_sr2.png
+A	docs/art_spec_v7/references/icons/mosaic_gordo_sr1.png
+A	docs/art_spec_v7/references/icons/mosaic_plort_sr1.png
+A	docs/art_spec_v7/references/icons/mosaic_slime_sr1.png
+A	docs/art_spec_v7/references/icons/phosphor_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/phosphor_plort_sr2.png
+A	docs/art_spec_v7/references/icons/phosphor_slime_sr2.png
+A	docs/art_spec_v7/references/icons/pink_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/pink_plort_sr2.png
+A	docs/art_spec_v7/references/icons/pink_slime_sr2.png
+A	docs/art_spec_v7/references/icons/quantum_gordo_sr1.png
+A	docs/art_spec_v7/references/icons/quantum_plort_sr1.png
+A	docs/art_spec_v7/references/icons/quantum_slime_sr1.png
+A	docs/art_spec_v7/references/icons/rad_gordo_sr1.png
+A	docs/art_spec_v7/references/icons/rad_plort_sr1.png
+A	docs/art_spec_v7/references/icons/rad_slime_sr1.png
+A	docs/art_spec_v7/references/icons/ringtail_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/ringtail_plort_sr2.png
+A	docs/art_spec_v7/references/icons/ringtail_slime_sr2.png
+A	docs/art_spec_v7/references/icons/rock_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/rock_plort_sr2.png
+A	docs/art_spec_v7/references/icons/rock_slime_sr2.png
+A	docs/art_spec_v7/references/icons/saber_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/saber_plort_sr2.png
+A	docs/art_spec_v7/references/icons/saber_sketch_sr1.png
+A	docs/art_spec_v7/references/icons/saber_slime_sr2.png
+A	docs/art_spec_v7/references/icons/sloomber_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/sloomber_plort_sr2.png
+A	docs/art_spec_v7/references/icons/sloomber_slime_sr2.png
+A	docs/art_spec_v7/references/icons/tabby_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/tabby_plort_sr2.png
+A	docs/art_spec_v7/references/icons/tabby_slime_sr2.png
+A	docs/art_spec_v7/references/icons/tangle_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/tangle_plort_sr2.png
+A	docs/art_spec_v7/references/icons/tangle_slime_sr2.png
+A	docs/art_spec_v7/references/icons/twin_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/twin_plort_sr2.png
+A	docs/art_spec_v7/references/icons/twin_slime_sr2.png
+A	docs/art_spec_v7/references/icons/yolky_plort_sr2.png
+A	docs/art_spec_v7/references/icons/yolky_slime_sr2.png
+A	docs/art_spec_v7/references/ingame/AnglerEating1.png
+A	docs/art_spec_v7/references/ingame/AnglerEating2.png
+A	docs/art_spec_v7/references/ingame/AnglerSparkle.png
+A	docs/art_spec_v7/references/ingame/AnglerStunned.png
+A	docs/art_spec_v7/references/ingame/FeralAngler.png
+A	docs/art_spec_v7/references/ingame/HappyAnglerSlime.png
+A	docs/art_spec_v7/references/ingame/WildAnglers.png
+A	docs/art_spec_v7/references/palette_samples.txt
+A	docs/art_spec_v7/references/steam/sr2_steam_01.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_02.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_03.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_04.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_05.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_06.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_07.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_08.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_09.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_10.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_11.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_12.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_13.jpg
+A	docs/art_spec_v7/slime_specs.json
+A	docs/art_spec_v7/work/build_slime_specs.py
+M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/slime_models_plan.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `07b247e` (2026-11-29) docs(art_spec_v7): SR2 Batch 1-4 slime model plan, references, Largo fusion rules — Claude
 - `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
 - `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
 - `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
