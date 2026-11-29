@@ -187,27 +187,30 @@ def f_tangle(g, P):                                   # 綠色＋兩側黃色葉
     put(g, [(0, 7), (1, 7), (15, 7), (14, 7)], lf["S"])
 
 
-def f_mosaic(g, P):                                   # 琉璃拼塊：每個面斜切成兩大片不同顏色（6 色），片與片之間一道深藍鉛條；保留各面明暗；白色星芒
-    hues = {"b": P, "g": ramp(112, 68, 80), "o": ramp(26, 80, 94), "y": ramp(50, 72, 94), "m": ramp(318, 58, 86), "c": ramp(180, 62, 86)}
-
-    def face(x, y):
-        ch = TEMPLATE[y][x]
-        return "top" if ch in "WL*" else "left" if x < 8 else "right"
-
-    def patch(x, y):
-        f = face(x, y)
-        if f == "top":
-            return "g" if x - y < 4 else "y"
-        if f == "left":
-            return "b" if y + (x - 1) * 0.6 < 10 else "o"
-        return "m" if y - (x - 8) * 0.6 < 8 else "c"
-
+def f_mosaic(g, P):                                   # 琉璃拼塊（使用者選定版）：三個面切成多塊不同顏色（藍、綠、橘、黃、洋紅），保留各面的明暗；白色星芒
+    hues = {"b": P, "g": ramp(112, 68, 80), "o": ramp(26, 80, 94), "y": ramp(50, 72, 94), "m": ramp(318, 58, 86)}
+    PATCH = [                                         # 每格屬於哪一片琉璃（只看輪廓內的像素）
+        "................",
+        "......gggg......",
+        "....ggggyyyy....",
+        "..ggggggyyyyyy..",
+        ".bbbbmmmmyyyyyy.",
+        ".bbbbmmmmmmoooo.",
+        ".bbbbbmmmmoooooo",
+        ".ooobbbbggggoooo",
+        ".ooooobbggggbbb.",
+        ".oooooyyggggbbb.",
+        ".gggyyyyggmmmbb.",
+        ".gggyyyymmmmmbb.",
+        "..ggyyyymmmmmm..",
+        "....ggggmmmm....",
+        "......gggg......",
+        "................",
+    ]
     for y, row in enumerate(TEMPLATE):
         for x, ch in enumerate(row):
             if ch in "LBSDW":
-                lead = any(TEMPLATE[y + dy][x + dx] in "LBSDW" and face(x + dx, y + dy) == face(x, y) and patch(x + dx, y + dy) != patch(x, y)
-                           for dx, dy in ((1, 0), (0, 1)))
-                g[y][x] = (P["D"] if ch in "WL" else P["O"]) if lead else hues[patch(x, y)][KEY[ch]]
+                g[y][x] = hues[PATCH[y][x]][KEY[ch]]
     put(g, [(5, 3), (4, 4), (5, 4), (6, 4), (5, 5)], P["X"])
 
 

@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:20:30 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:24:38 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3ad0425` (`3ad0425a604b216cd7c09cd4a22ca0ee408c36aa`)
+- **HEAD Commit**: `54fdc4f` (`54fdc4f5b67627a4515325b89eaeba2512f55d1a`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -494,6 +494,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `54fdc4f` (2026-11-29) fix(items): twin plort split by cube faces, mosaic plort as six-colour stained glass — Claude
 - `3ad0425` (2026-11-29) feat(items): 24 plort item textures in a shared SR2 cube style, register 21 new plorts — Claude
 - `5f710df` (2026-11-29) feat(art): plort price text written on the board face, connectable boards with list mode — Claude
 - `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
@@ -503,5 +504,4 @@ A	tools/texture_audit/inspect_texture.py
 - `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
 - `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
 - `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
-- `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
