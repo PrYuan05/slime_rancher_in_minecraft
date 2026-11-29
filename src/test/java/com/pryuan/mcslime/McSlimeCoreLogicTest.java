@@ -142,4 +142,33 @@ class McSlimeCoreLogicTest {
         assertEquals(6, RanchZoneTier.TIER_3.clampRadius(10));
         assertEquals(1, RanchZoneTier.TIER_1.clampRadius(0));
     }
+
+    @Test
+    void slimeExpressionAndFaceGeometryAlignment() {
+        var exprs = com.pryuan.mcslime.slime.SlimeExpression.values();
+        var presets = com.pryuan.mcslime.client.render.SlimeFace.Expr.values();
+        assertEquals(10, exprs.length);
+        assertEquals(exprs.length, presets.length);
+        for (int i = 0; i < exprs.length; i++) {
+            assertEquals(exprs[i].name(), presets[i].name(), "Ordinal mismatch at " + i);
+            assertEquals(exprs[i], com.pryuan.mcslime.slime.SlimeExpression.byId((byte) i));
+            var quadsHi = com.pryuan.mcslime.client.render.SlimeFace.build(presets[i].params, false);
+            var quadsLo = com.pryuan.mcslime.client.render.SlimeFace.build(presets[i].params, true);
+            assertFalse(quadsHi.isEmpty());
+            assertFalse(quadsLo.isEmpty());
+            for (float[] q : quadsHi) {
+                for (float v : q) {
+                    assertTrue(Float.isFinite(v), "Non-finite vertex in " + presets[i]);
+                }
+            }
+        }
+        // Verify NEUTRAL smirk center (mouthX = +1.3) projects to negative model X (viewer's RIGHT when facing +Z)
+        float[] pt = new float[3];
+        com.pryuan.mcslime.client.render.SlimeBodyMesh.facePoint(
+                com.pryuan.mcslime.client.render.SlimeFace.Expr.NEUTRAL.params.mouthX(),
+                com.pryuan.mcslime.client.render.SlimeFace.Expr.NEUTRAL.params.mouthY(),
+                0.02f, com.pryuan.mcslime.client.render.SlimeBodyMesh.Params.REST, pt);
+        assertTrue(pt[0] < -1.0f, "Smirk must map to negative model X (viewer's RIGHT), got " + pt[0]);
+        assertTrue(pt[2] < -5.5f, "Face must project outward along -Z front normal, got " + pt[2]);
+    }
 }

@@ -75,8 +75,6 @@ public final class ExtraEntityRenderers {
     public static class GordoRenderer extends MobRenderer<GordoSlimeEntity, CubeSlimeRenderState, CubeSlimeModel> {
         public GordoRenderer(EntityRendererProvider.Context ctx) {
             super(ctx, new CubeSlimeModel(ctx.bakeLayer(CubeSlimeModel.LAYER_LOCATION)), 1.4F);
-            this.addLayer(new CubeSlimeRenderer.SlimeFaceLayer(
-                    this, new CubeSlimeModel.FaceModel(ctx.bakeLayer(CubeSlimeModel.FACE_LAYER_LOCATION))));
         }
 
         @Override
@@ -92,8 +90,27 @@ public final class ExtraEntityRenderers {
             super.extractRenderState(entity, state, partialTick);
             state.species = entity.getSpecies();
             float progress = Math.min(1.0F, (float) entity.getFedCount() / Math.max(1, entity.getFedGoal()));
-            state.expression = progress > 0.75F ? SlimeExpression.OPEN_MOUTH : SlimeExpression.HUNGRY;
+            state.expression = progress > 0.75F ? SlimeExpression.FEEDING : SlimeExpression.HUNGRY;
+            state.faceParams = SlimeFace.Expr.from(state.expression).params;
             state.visualScale = 2.8F + progress * 0.7F;
+        }
+
+        @Override
+        public void submit(CubeSlimeRenderState state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector,
+                           net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+            super.submit(state, poseStack, collector, camera);
+            if (!state.isInvisible && state.faceParams != null) {
+                float s = state.visualScale * state.scale;
+                double dx = camera.pos.x - state.x, dy = camera.pos.y - state.y, dz = camera.pos.z - state.z;
+                double distSq = dx * dx + dy * dy + dz * dz;
+                SlimeFace.FaceParams fp = state.faceParams;
+                poseStack.pushPose();
+                poseStack.rotateDegrees(com.mojang.math.Axis.YP, 180.0F - state.bodyRot);
+                poseStack.scale(s / 16.0F, s / 16.0F, s / 16.0F);
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
+                        (pose, vc) -> SlimeFace.emit(pose, vc, state.lightCoords, fp, distSq, SlimeFace.FLAT));
+                poseStack.popPose();
+            }
         }
 
         @Override
@@ -107,16 +124,17 @@ public final class ExtraEntityRenderers {
         }
     }
 
-    public static class TarrRenderer extends MobRenderer<TarrSlimeEntity, CubeSlimeRenderState, CubeSlimeModel> {
-        private static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
+    public static class TarrRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<TarrSlimeEntity, CubeSlimeRenderState> {
+        private static final class TarrAnim {
+            final SlimeBodyMesh.BodyAnim anim = new SlimeBodyMesh.BodyAnim();
+            final SlimeBodyMesh.Frame frame = new SlimeBodyMesh.Frame();
+            long lastNanos = -1L;
+        }
+        private static final java.util.WeakHashMap<TarrSlimeEntity, TarrAnim> ANIMS = new java.util.WeakHashMap<>();
 
         public TarrRenderer(EntityRendererProvider.Context ctx) {
-            super(ctx, new CubeSlimeModel(ctx.bakeLayer(CubeSlimeModel.LAYER_LOCATION)), 0.75F);
-        }
-
-        @Override
-        protected RenderType getRenderType(CubeSlimeRenderState state, boolean bodyVisible, boolean translucent, boolean glowing) {
-            return bodyVisible ? RenderTypes.entityTranslucent(TARR_TEX) : super.getRenderType(state, bodyVisible, translucent, glowing);
+            super(ctx);
+            this.shadowRadius = 0.78F;
         }
 
         @Override
@@ -126,16 +144,98 @@ public final class ExtraEntityRenderers {
         public void extractRenderState(TarrSlimeEntity entity, CubeSlimeRenderState state, float partialTick) {
             super.extractRenderState(entity, state, partialTick);
             state.isTarr = true;
-            state.visualScale = 1.45F;
+            state.bodyRot = net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+            state.scale = entity.getScale();
+            state.visualScale = 1.0F; // Tarr already has Attributes.SCALE = 1.8D (Largo-sized)
+            state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
+            state.isNight = entity.level().isDarkOutside();
+
+            TarrAnim holder = ANIMS.computeIfAbsent(entity, k -> new TarrAnim());
+            long now = System.nanoTime();
+            float dt = holder.lastNanos < 0L ? 0.0F : Math.min((now - holder.lastNanos) / 1.0e9F, 0.25F);
+            holder.lastNanos = now;
+            holder.anim.update(dt, entity.onGround());
+
+            state.shellParams = holder.anim.shell();
+            state.coreParams = holder.anim.core();
+            state.bodyFrame = holder.frame;
+            state.tarrBiteOpen = entity.getBiteOpen01(partialTick);
         }
 
         @Override
-        protected void scale(CubeSlimeRenderState state, PoseStack poseStack) {
-            poseStack.scale(state.visualScale, state.visualScale, state.visualScale);
-        }
+        public void submit(CubeSlimeRenderState state, PoseStack poseStack,
+                           net.minecraft.client.renderer.SubmitNodeCollector collector,
+                           net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+            if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
+                float biteOpen = state.tarrBiteOpen;
+                // 張大嘴咬人時身體略微上仰伸展，讓撲咬更有張力
+                SlimeBodyMesh.Params shellP = biteOpen > 0.01F
+                        ? new SlimeBodyMesh.Params(
+                                state.shellParams.sag() - 0.06F * biteOpen,
+                                state.shellParams.stretch() + 0.10F * biteOpen,
+                                state.shellParams.ground(),
+                                state.shellParams.t(),
+                                state.shellParams.wobble())
+                        : state.shellParams;
+                SlimeBodyMesh.Frame frame = state.bodyFrame.compute(shellP, state.coreParams, SlimeBodyMesh.Shape.STANDARD);
+                int overlay = state.hasRedOverlay
+                        ? net.minecraft.client.renderer.texture.OverlayTexture.pack(
+                                net.minecraft.client.renderer.texture.OverlayTexture.u(0.0F),
+                                net.minecraft.client.renderer.texture.OverlayTexture.v(true))
+                        : net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+                float scale = state.visualScale * state.scale;
+                float rotDeg = 180.0F - state.bodyRot;
 
-        @Override
-        public Identifier getTextureLocation(CubeSlimeRenderState state) { return TARR_TEX; }
+                double cx = camera.pos.x - state.x;
+                double cy = camera.pos.y - (state.y + 0.375D * scale);
+                double cz = camera.pos.z - state.z;
+                double distSq = cx * cx + cy * cy + cz * cz;
+
+                int bodyLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, state.isNight ? 9 : 4);
+                float animT = shellP.t();
+
+                poseStack.pushPose();
+                poseStack.rotateDegrees(com.mojang.math.Axis.YP, rotDeg);
+                poseStack.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
+
+                // 1. Dark plum-obsidian core (order 0)
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.TARR_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
+                // 2. Glossy 80%-alpha iridescent tar shell (order 1)
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TARR_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+                // 3. Swirling rainbow oil-slick sheen (order 2)
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitTarrOilSheen(pose, vc, frame, animT));
+                // 4. Blinding glowing white + swirling cyan/lavender/pink plasma maw when biting (order 3)
+                if (biteOpen > 0.02F) {
+                    collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> SlimeBodyMesh.emitTarrMawCavity(pose, vc, shellP, biteOpen, animT));
+                }
+                // 5. FULL_BRIGHT glowing white menacing slanted eyes + wide irregular jagged teeth (order 4)
+                collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitTarrFace(pose, vc, shellP, biteOpen));
+                // 6. Iridescent cyan-violet rim halo at night (order 5)
+                if (state.isNight) {
+                    double len = Math.sqrt(distSq);
+                    double wx = len > 1.0e-6D ? cx / len : 0.0D;
+                    double wy = len > 1.0e-6D ? cy / len : 0.0D;
+                    double wz = len > 1.0e-6D ? cz / len : 1.0D;
+                    double rad = Math.toRadians(rotDeg);
+                    float cos = (float) Math.cos(rad), sin = (float) Math.sin(rad);
+                    float toCamX = (float) (wx * cos - wz * sin);
+                    float toCamY = (float) wy;
+                    float toCamZ = (float) (wx * sin + wz * cos);
+                    float hueShift = 0.5F + 0.5F * (float) Math.sin(animT * 1.4F);
+                    float[] rimRgb = {0.30F + 0.55F * hueShift, 0.90F - 0.50F * hueShift, 1.0F};
+                    collector.order(5).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, 1.25F, rimRgb));
+                }
+
+                poseStack.popPose();
+            }
+            super.submit(state, poseStack, collector, camera);
+        }
     }
 
     public static class ToyRenderer extends MobRenderer<SlimeToyEntity, CubeSlimeRenderState, CubeSlimeModel> {

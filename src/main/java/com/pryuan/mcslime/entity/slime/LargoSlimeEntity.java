@@ -98,6 +98,20 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
     }
 
     @Override
+    protected boolean isAboutToMutateTarr(ServerLevel level) {
+        if (!McSlimeConfig.ENABLE_TARR.get()) return false;
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(6.0D))) {
+            Identifier key = BuiltInRegistries.ITEM.getKey(item.getItem().getItem());
+            if (McSlimeMod.MODID.equals(key.getNamespace()) && key.getPath().endsWith("_plort")) {
+                if (canEatPlort(SlimeSpecies.byPlortId(key.getPath()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public boolean isFavoriteFoodStack(ItemStack stack) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!McSlimeMod.MODID.equals(key.getNamespace())) return false;

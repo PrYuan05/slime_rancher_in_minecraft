@@ -56,58 +56,32 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-11-29 06:20:32 UTC`
+- **Last Auto-Sync (UTC)**: `2026-11-29 06:35:24 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `42ee294` (`42ee2947177377fdefb7355c41a0265b6195f2c5`)
-- **Commit Timestamp**: `2026-11-29 03:16:50 +0000`
+- **Latest Commit**: `43e0136` (`43e01364cf244b98c0db2c86e367648629479507`)
+- **Commit Timestamp**: `2026-11-29 06:35:24 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body)
-- **Tracked Status**: `## main` (staged: 0, modified/unstaged: 25, untracked: 13)
+- **Commit Subject**: chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts
+- **Tracked Status**: `## main` (staged: 0, modified/unstaged: 25, untracked: 10)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/art_spec_v6/HANDOFF.md                      | 116 +++++++
- docs/art_spec_v6/MCSLIME_ART_SPEC.md             | 334 ++++++++++++++++++++
- docs/art_spec_v6/examples/README_examples.md     | 312 +++++++++++++++++++
- docs/art_spec_v6/examples/SlimeBodyMesh.java     | 435 ++++++++++++++++++++++++++
- docs/art_spec_v6/examples/SlimeFace.java         | 604 ++++++++++++++++++++++++++++++++++++
- docs/art_spec_v6/examples/body_sag.gif           | Bin 0 -> 379021 bytes
- docs/art_spec_v6/examples/body_sag.png           | Bin 0 -> 618272 bytes
- docs/art_spec_v6/examples/face_expressions.png   | Bin 0 -> 652137 bytes
- docs/art_spec_v6/examples/face_feral.gif         | Bin 0 -> 213654 bytes
- docs/art_spec_v6/examples/face_feral.png         | Bin 0 -> 1225222 bytes
- docs/art_spec_v6/examples/face_morph.gif         | Bin 0 -> 183047 bytes
- docs/art_spec_v6/examples/face_morph.png         | Bin 0 -> 171367 bytes
- docs/art_spec_v6/examples/face_white.png         | Bin 0 -> 70 bytes
- docs/art_spec_v6/examples/feral_eyes.png         | Bin 0 -> 123567 bytes
- docs/art_spec_v6/examples/feral_eyes_on_pink.png | Bin 0 -> 198474 bytes
- docs/art_spec_v6/examples/pink_plort.png         | Bin 0 -> 295 bytes
- docs/art_spec_v6/examples/pink_slime.geo.json    | 315 +++++++++++++++++++
- docs/art_spec_v6/examples/pink_slime.png         | Bin 0 -> 710 bytes
- docs/art_spec_v6/examples/pink_slime_halo.png    | Bin 0 -> 370 bytes
- docs/art_spec_v6/examples/preview_plort.png      | Bin 0 -> 59048 bytes
- docs/art_spec_v6/examples/preview_slime.png      | Bin 0 -> 400301 bytes
- docs/art_spec_v6/examples/preview_textures.png   | Bin 0 -> 127584 bytes
- docs/art_spec_v6/references/sr2_face_1.png       | Bin 0 -> 12517 bytes
- docs/art_spec_v6/references/sr2_face_2.png       | Bin 0 -> 48237 bytes
- docs/art_spec_v6/references/sr2_face_3.png       | Bin 0 -> 92900 bytes
- docs/art_spec_v6/references/sr2_face_4.png       | Bin 0 -> 28394 bytes
- docs/art_spec_v6/references/sr2_face_5.png       | Bin 0 -> 74364 bytes
- docs/art_spec_v6/references/sr2_feral.png        | Bin 0 -> 223101 bytes
- docs/art_spec_v6/work/body_mesh.py               | 641 ++++++++++++++++++++++++++++++++++++++
- docs/art_spec_v6/work/body_previews.py           | 245 +++++++++++++++
- docs/art_spec_v6/work/build_assets.py            | 352 +++++++++++++++++++++
- docs/art_spec_v6/work/face.py                    | 720 +++++++++++++++++++++++++++++++++++++++++++
- docs/art_spec_v6/work/face_previews.py           | 282 +++++++++++++++++
- docs/art_spec_v6/work/feral_previews.py          | 254 +++++++++++++++
- docs/art_spec_v6/work/g2.txt                     |  16 +
- docs/art_spec_v6/work/geo_render.py              | 218 +++++++++++++
- docs/art_spec_v6/work/make_previews.py           | 263 ++++++++++++++++
- 37 files changed, 5107 insertions(+)
+.claude/settings.json                                           |  24 ++++
+ .githooks/post-commit                                           |  29 +++++
+ docs/collab/GOAL.md                                             |  84 ++++++++++++
+ docs/collab/PARTNER_PROGRESS.md                                 |  44 +++++++
+ docs/collab/PROGRESS.md                                         | 115 +++++++++++++++++
+ docs/collab/PROJECT_SPEC_FOR_PARTNER_AI.md                      | 111 ++++++++++++++++
+ .../collab/__pycache__/update_partner_progress.cpython-312.pyc  | Bin 0 -> 6330 bytes
+ scripts/collab/sync_partner.sh                                  | 139 ++++++++++++++++++++
+ scripts/collab/update_collab_docs.py                            | 192 ++++++++++++++++++++++++++++
+ scripts/collab/update_partner_progress.py                       | 172 +++++++++++++++++++++++++
+ 10 files changed, 910 insertions(+)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
 - `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
 - `a7dd88d` (2026-11-28) art(textures): v3 SR2-authentic overhaul (candy palette, chunky vacpack, slime/chicken eggs, functional ranch machines, bright jelly slimes) — PrYuan05
 - `3f327e8` (2026-11-28) art(textures): overhaul all 71 mcslime textures to Jappa Vanilla+ style & add translucent face/chicken 3D layers — PrYuan05

@@ -176,7 +176,7 @@ public final class McSlimeGameTests {
             helper.spawn(McSlimeEntities.PINK_SLIME.get(), pos);
         }
         puddle.tick();
-        if (puddle.getExpression() != SlimeExpression.SHY_BLUSH) {
+        if (puddle.getExpression() != SlimeExpression.SHY) {
             helper.fail("Puddle Slime with 4 neighbors should blush shyly without Rubber Ducky, got: " + puddle.getExpression());
             return;
         }

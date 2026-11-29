@@ -1,0 +1,512 @@
+package com.pryuan.mcslime.client;
+
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.client.render.SlimeBodyRenderer;
+import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.slime.SlimeExpression;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Automated in-game screenshot studio activated ONLY when -Dmcslime.captureStage=<stage> is passed.
+ * Zero side effects during normal gameplay.
+ */
+public final class StageCaptureHelper {
+    private static final String CAPTURE_STAGE = System.getProperty("mcslime.captureStage", "");
+    private static boolean worldLaunched = false;
+    private static boolean sceneBuilt = false;
+    private static int ticksInWorld = 0;
+    private static int targetSlimeId = -1;
+    private static int groundY = 65;
+
+    private StageCaptureHelper() {}
+
+    private static String lastScreenName = "";
+    private static boolean createClicked = false;
+    private static boolean confirmedExperimental = false;
+
+    public static void onClientTick(Minecraft mc) {
+        if (CAPTURE_STAGE.isEmpty()) return;
+
+        Object curScreen = mc.gui.screen();
+        String sname = curScreen == null ? "null" : curScreen.getClass().getName();
+        if (!sname.equals(lastScreenName)) {
+            lastScreenName = sname;
+            McSlimeMod.LOGGER.info("[StageCapture] Screen changed -> {}", sname);
+        }
+
+        if (!worldLaunched && curScreen instanceof TitleScreen) {
+            worldLaunched = true;
+            McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
+            CreateWorldScreen.testWorld(mc, () -> {});
+            return;
+        }
+
+        if (!createClicked && curScreen instanceof CreateWorldScreen cws) {
+            createClicked = true;
+            McSlimeMod.LOGGER.info("[StageCapture] Triggering CreateWorldScreen.onCreate()");
+            try {
+                java.lang.reflect.Method m = CreateWorldScreen.class.getDeclaredMethod("onCreate");
+                m.setAccessible(true);
+                m.invoke(cws);
+            } catch (Exception ex) {
+                McSlimeMod.LOGGER.error("[StageCapture] Failed to invoke onCreate()", ex);
+            }
+            return;
+        }
+
+        if (!confirmedExperimental && curScreen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm) {
+            confirmedExperimental = true;
+            McSlimeMod.LOGGER.info("[StageCapture] Auto-confirming ConfirmScreen (Experimental Settings)");
+            try {
+                java.lang.reflect.Field f = net.minecraft.client.gui.screens.ConfirmScreen.class.getDeclaredField("callback");
+                f.setAccessible(true);
+                it.unimi.dsi.fastutil.booleans.BooleanConsumer cb = (it.unimi.dsi.fastutil.booleans.BooleanConsumer) f.get(confirm);
+                cb.accept(true);
+            } catch (Exception ex) {
+                McSlimeMod.LOGGER.error("[StageCapture] Failed to confirm screen", ex);
+            }
+            return;
+        }
+
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
+            return;
+        }
+
+        IntegratedServer server = mc.getSingleplayerServer();
+        ticksInWorld++;
+
+        if (!sceneBuilt && ticksInWorld >= 40) {
+            sceneBuilt = true;
+            mc.gui.hud.toggle();
+            mc.options.fov().set(48);
+            SlimeBodyRenderer.debugSetSnapFace(true);
+            if ("3_tarr".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioTarr(server));
+            } else {
+                server.execute(() -> setupStudioSlime(server,
+                        "3_puddle".equals(CAPTURE_STAGE) ? McSlimeEntities.PUDDLE_SLIME.get()
+                        : ("3_honey".equals(CAPTURE_STAGE) ? McSlimeEntities.HONEY_SLIME.get() : McSlimeEntities.PINK_SLIME.get())));
+            }
+            return;
+        }
+
+        if (!sceneBuilt) return;
+
+        // Keep studio slime grounded & facing South (+Z) cleanly on client
+        BaseSlimeEntity clientSlime = null;
+        if (targetSlimeId >= 0) {
+            Entity ce = mc.level.getEntity(targetSlimeId);
+            if (ce instanceof BaseSlimeEntity slime) {
+                clientSlime = slime;
+                slime.setOnGround(true);
+                slime.setYBodyRot(0.0F);
+                slime.yBodyRotO = 0.0F;
+            } else if (ce instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr) {
+                tarr.setOnGround(true);
+                tarr.setYBodyRot(0.0F);
+                tarr.yBodyRotO = 0.0F;
+            }
+        }
+
+        int t = ticksInWorld - 40;
+        if ("3_tarr".equals(CAPTURE_STAGE)) {
+            tickStage3Tarr(mc, server, t);
+        } else if ("3_puddle".equals(CAPTURE_STAGE)) {
+            tickStage3Puddle(mc, server, t);
+        } else if ("v6_feral".equals(CAPTURE_STAGE)) {
+            tickStageV6Feral(mc, server, t);
+        } else if ("3_honey".equals(CAPTURE_STAGE)) {
+            tickStage3Honey(mc, server, t);
+        } else if ("2b".equals(CAPTURE_STAGE)) {
+            tickStage2b(mc, server, t);
+        } else if ("2".equals(CAPTURE_STAGE)) {
+            tickStage2(mc, server, clientSlime, t);
+        } else {
+            tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    private static void setupStudioTarr(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr = McSlimeEntities.TARR_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (tarr != null) {
+            tarr.setPos(0.5, groundY, 0.5);
+            tarr.setNoAi(true);
+            tarr.setYRot(0.0F);
+            tarr.setYBodyRot(0.0F);
+            tarr.setYHeadRot(0.0F);
+            level.addFreshEntity(tarr);
+            targetSlimeId = tarr.getId();
+        }
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void setTarrBiteTicks(IntegratedServer server, int ticks) {
+        server.execute(() -> {
+            Entity e = server.overworld().getEntity(targetSlimeId);
+            if (e instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr) {
+                tarr.setBiteTicks(ticks);
+            }
+        });
+    }
+
+    private static void tickStage3Tarr(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setTarrBiteTicks(server, 0);
+            setCamera(server, 0.5, groundY - 0.60, 3.45, 180.0F, 9.0F);
+        } else if (t == 40) {
+            grab(mc, "stage3_tarr_day_front.png");
+        } else if (t == 46) {
+            setTarrBiteTicks(server, 8); // peak wide-open chomp (biteOpen = 1.0)
+        } else if (t == 66) {
+            grab(mc, "stage3_tarr_bite_front.png");
+        } else if (t == 72) {
+            setCamera(server, 2.55, groundY + 0.15, 3.10, 142.5F, 22.0F);
+        } else if (t == 94) {
+            grab(mc, "stage3_tarr_bite_3q.png");
+        } else if (t == 100) {
+            setTime(server, 18000);
+            setCamera(server, 0.5, groundY - 0.60, 3.45, 180.0F, 9.0F);
+        } else if (t == 126) {
+            grab(mc, "stage3_tarr_bite_night.png");
+        } else if (t == 136) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Stage 3.3 Tarr bite screenshots captured! Stopping client.");
+            mc.stop();
+        }
+    }
+
+    private static void tickStage3Puddle(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+            setCamera(server, 0.5, groundY - 1.15, 2.45, 180.0F, 9.0F);
+        } else if (t == 40) {
+            grab(mc, "stage3_puddle_day_front.png");
+        } else if (t == 46) {
+            setSlimeExpr(server, SlimeExpression.SHY);
+        } else if (t == 62) {
+            grab(mc, "stage3_puddle_day_shy.png");
+        } else if (t == 68) {
+            setSlimeExpr(server, SlimeExpression.FERAL);
+        } else if (t == 84) {
+            grab(mc, "stage3_puddle_day_feral.png");
+        } else if (t == 90) {
+            setSlimeExpr(server, SlimeExpression.SHY);
+            setCamera(server, 1.85, groundY - 0.50, 2.25, 142.5F, 24.0F);
+        } else if (t == 112) {
+            grab(mc, "stage3_puddle_day_3q.png");
+        } else if (t == 118) {
+            setTime(server, 18000);
+            setSlimeExpr(server, SlimeExpression.SHY);
+        } else if (t == 142) {
+            grab(mc, "stage3_puddle_night_3q.png");
+        } else if (t == 152) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Stage 3.2 Puddle Slime screenshots captured! Stopping client.");
+            mc.stop();
+        }
+    }
+
+    private static void tickStageV6Feral(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 15) {
+            setTime(server, 6000);
+            setSlimeExpr(server, SlimeExpression.FERAL);
+            setCamera(server, 0.5, groundY - 1.12, 2.40, 180.0F, 6.0F);
+        } else if (t == 38) {
+            grab(mc, "v6_pink_feral_day.png");
+        } else if (t == 44) {
+            setTime(server, 18000);
+        } else if (t == 66) {
+            grab(mc, "v6_pink_feral_night.png");
+        } else if (t == 72) {
+            server.execute(() -> setupStudioSlime(server, McSlimeEntities.HONEY_SLIME.get()));
+            setTime(server, 6000);
+        } else if (t == 86) {
+            setSlimeExpr(server, SlimeExpression.FERAL);
+            setCamera(server, 0.5, groundY - 1.12, 2.40, 180.0F, 6.0F);
+        } else if (t == 108) {
+            grab(mc, "v6_honey_feral_day.png");
+        } else if (t == 114) {
+            setTime(server, 18000);
+        } else if (t == 136) {
+            grab(mc, "v6_honey_feral_night.png");
+        } else if (t == 146) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] v6 Feral screenshots captured! Stopping client.");
+            mc.stop();
+        }
+    }
+
+    private static void tickStage3Honey(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 20) {
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+            setCamera(server, 0.5, groundY - 1.12, 2.50, 180.0F, 6.0F);
+        } else if (t == 42) {
+            grab(mc, "stage3_honey_day_front.png");
+        } else if (t == 48) {
+            setSlimeExpr(server, SlimeExpression.EXCITED);
+        } else if (t == 62) {
+            grab(mc, "stage3_honey_day_excited.png");
+        } else if (t == 68) {
+            setSlimeExpr(server, SlimeExpression.HAPPY);
+        } else if (t == 82) {
+            grab(mc, "stage3_honey_day_happy.png");
+        } else if (t == 88) {
+            setSlimeExpr(server, SlimeExpression.FERAL);
+        } else if (t == 102) {
+            grab(mc, "stage3_honey_day_feral.png");
+        } else if (t == 108) {
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+            setCamera(server, 1.80, groundY - 0.56, 2.22, 142.5F, 21.0F);
+        } else if (t == 130) {
+            grab(mc, "stage3_honey_day_3q.png");
+        } else if (t == 136) {
+            setTime(server, 18000);
+            setSlimeExpr(server, SlimeExpression.HAPPY);
+        } else if (t == 162) {
+            grab(mc, "stage3_honey_night_3q.png");
+        } else if (t == 172) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Stage 3.1 Honey Slime screenshots captured! Stopping client.");
+            mc.stop();
+        }
+    }
+
+    private static void tickStage2b(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 20) {
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+            setCamera(server, 0.5, groundY - 1.15, 2.45, 180.0F, 5.0F);
+        } else if (t == 42) {
+            grab(mc, "stage2_day_front_neutral.png");
+        } else if (t == 48) {
+            setSlimeExpr(server, SlimeExpression.SURPRISED);
+        } else if (t == 62) {
+            grab(mc, "stage2_day_front_surprised.png");
+        } else if (t == 68) {
+            setSlimeExpr(server, SlimeExpression.FERAL);
+        } else if (t == 84) {
+            grab(mc, "stage2_day_front_feral.png");
+        } else if (t == 90) {
+            setCamera(server, 1.80, groundY - 0.58, 2.20, 142.5F, 21.0F);
+        } else if (t == 110) {
+            grab(mc, "stage2_day_3q_feral.png");
+        } else if (t == 116) {
+            setTime(server, 18000);
+        } else if (t == 140) {
+            grab(mc, "stage2_night_3q_feral.png");
+        } else if (t == 152) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Stage 2c hue-shifted & white-dominant Feral screenshots captured! Stopping client.");
+            mc.stop();
+        }
+    }
+
+    private static void tickStage1(Minecraft mc, IntegratedServer server, BaseSlimeEntity slime, int t) {
+        if (t == 30) {
+            setCamera(server, 0.5, groundY - 1.15, 2.55, 180.0F, 6.0F);
+        } else if (t == 55) {
+            grab(mc, "stage1_day_front.png");
+        } else if (t == 65) {
+            setCamera(server, 1.85, groundY - 0.55, 2.25, 145.0F, 22.0F);
+        } else if (t == 90) {
+            grab(mc, "stage1_day_3q.png");
+        } else if (t == 100 && slime != null) {
+            SlimeBodyRenderer.debugSetHoldLand(slime, true);
+        } else if (t == 112) {
+            grab(mc, "stage1_day_land.png");
+        } else if (t == 115 && slime != null) {
+            SlimeBodyRenderer.debugSetHoldLand(slime, false);
+        } else if (t == 125) {
+            setTime(server, 18000);
+            setCamera(server, 0.5, groundY - 1.15, 2.55, 180.0F, 6.0F);
+        } else if (t == 150) {
+            grab(mc, "stage1_night_front.png");
+        } else if (t == 160) {
+            setCamera(server, 1.85, groundY - 0.55, 2.25, 145.0F, 22.0F);
+        } else if (t == 185) {
+            grab(mc, "stage1_night_3q.png");
+        } else if (t == 200) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStage2(Minecraft mc, IntegratedServer server, BaseSlimeEntity slime, int t) {
+        // Front camera showcases all 8 daytime expressions + smirk-on-right verification
+        if (t == 25) {
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+            setCamera(server, 0.5, groundY - 1.15, 2.45, 180.0F, 5.0F);
+        } else if (t == 45) {
+            grab(mc, "stage2_day_front_neutral.png");
+        } else if (t == 50) {
+            setSlimeExpr(server, SlimeExpression.HAPPY);
+        } else if (t == 62) {
+            grab(mc, "stage2_day_front_happy.png");
+        } else if (t == 67) {
+            setSlimeExpr(server, SlimeExpression.EXCITED);
+        } else if (t == 79) {
+            grab(mc, "stage2_day_front_excited.png");
+        } else if (t == 84) {
+            setSlimeExpr(server, SlimeExpression.HUNGRY);
+        } else if (t == 96) {
+            grab(mc, "stage2_day_front_hungry.png");
+        } else if (t == 101) {
+            setSlimeExpr(server, SlimeExpression.FEEDING);
+        } else if (t == 113) {
+            grab(mc, "stage2_day_front_feeding.png");
+        } else if (t == 118) {
+            setSlimeExpr(server, SlimeExpression.SURPRISED);
+        } else if (t == 130) {
+            grab(mc, "stage2_day_front_surprised.png");
+        } else if (t == 135) {
+            setSlimeExpr(server, SlimeExpression.SHY);
+        } else if (t == 147) {
+            grab(mc, "stage2_day_front_shy.png");
+        } else if (t == 152) {
+            setSlimeExpr(server, SlimeExpression.AGITATED);
+        } else if (t == 164) {
+            grab(mc, "stage2_day_front_agitated.png");
+        } else if (t == 169) {
+            setSlimeExpr(server, SlimeExpression.FERAL);
+        } else if (t == 181) {
+            grab(mc, "stage2_day_front_feral.png");
+        } else if (t == 186) {
+            // Daytime 3/4 view (NEUTRAL smirk wrapping smoothly onto rounded front!)
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+            setCamera(server, 1.80, groundY - 0.58, 2.20, 142.5F, 21.0F);
+        } else if (t == 208) {
+            grab(mc, "stage2_day_3q_neutral.png");
+        } else if (t == 213) {
+            // Daytime 3/4 EXCITED + Landing Squash (LAND_SAG = 0.20f)
+            setSlimeExpr(server, SlimeExpression.EXCITED);
+            if (slime != null) SlimeBodyRenderer.debugSetHoldLand(slime, true);
+        } else if (t == 228) {
+            grab(mc, "stage2_day_3q_land020.png");
+        } else if (t == 232) {
+            if (slime != null) SlimeBodyRenderer.debugSetHoldLand(slime, false);
+            // Nighttime Front (SLEEPING + brightened rim halo)
+            setTime(server, 18000);
+            setSlimeExpr(server, SlimeExpression.SLEEPING);
+            setCamera(server, 0.5, groundY - 1.15, 2.45, 180.0F, 5.0F);
+        } else if (t == 258) {
+            grab(mc, "stage2_night_front_sleeping.png");
+        } else if (t == 264) {
+            // Nighttime 3/4 (HAPPY + brightened rim halo)
+            setSlimeExpr(server, SlimeExpression.HAPPY);
+            setCamera(server, 1.80, groundY - 0.58, 2.20, 142.5F, 21.0F);
+        } else if (t == 288) {
+            grab(mc, "stage2_night_3q_happy.png");
+        } else if (t == 296) {
+            // Nighttime 3/4 (NEUTRAL + brightened rim halo, for direct comparison with preview_slime.png!)
+            setSlimeExpr(server, SlimeExpression.NEUTRAL);
+        } else if (t == 312) {
+            grab(mc, "stage2_night_3q_neutral.png");
+        } else if (t == 325) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] All Stage 2 screenshots captured! Stopping client.");
+            mc.stop();
+        }
+    }
+
+    private static void setupStudioSlime(IntegratedServer server, net.minecraft.world.entity.EntityType<BaseSlimeEntity> slimeType) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        if (level == null) return;
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+
+        groundY = 65;
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                level.setBlockAndUpdate(new BlockPos(dx, groundY - 1, dz), Blocks.GRASS_BLOCK.defaultBlockState());
+                for (int dy = 0; dy <= 6; dy++) {
+                    level.setBlockAndUpdate(new BlockPos(dx, groundY + dy, dz), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+
+        for (BaseSlimeEntity old : level.getEntitiesOfClass(BaseSlimeEntity.class, player.getBoundingBox().inflate(32.0))) {
+            old.discard();
+        }
+
+        setTime(server, 6000);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "weather clear");
+
+        BaseSlimeEntity slime = slimeType.create(level, EntitySpawnReason.COMMAND);
+        if (slime != null) {
+            slime.setPos(0.5, groundY, 0.5);
+            slime.setNoAi(true);
+            slime.setOnGround(true);
+            slime.setExpression(SlimeExpression.NEUTRAL);
+            slime.setYRot(0.0F);
+            slime.yRotO = 0.0F;
+            slime.setYBodyRot(0.0F);
+            slime.yBodyRotO = 0.0F;
+            slime.setYHeadRot(0.0F);
+            slime.yHeadRotO = 0.0F;
+            level.addFreshEntity(slime);
+            targetSlimeId = slime.getId();
+        }
+
+        player.getAbilities().mayfly = true;
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(0.5, groundY - 1.15, 2.45);
+        player.connection.teleport(0.5, groundY - 1.15, 2.45, 180.0F, 5.0F);
+    }
+
+    private static void setSlimeExpr(IntegratedServer server, SlimeExpression expr) {
+        server.execute(() -> {
+            ServerLevel level = server.getLevel(Level.OVERWORLD);
+            if (level == null || targetSlimeId < 0) return;
+            Entity e = level.getEntity(targetSlimeId);
+            if (e instanceof BaseSlimeEntity slime) {
+                slime.setExpression(expr);
+            }
+        });
+    }
+
+    private static void setTime(IntegratedServer server, int time) {
+        server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack(), "time set " + time));
+    }
+
+    private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
+        server.execute(() -> {
+            if (server.getPlayerList().getPlayers().isEmpty()) return;
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            player.teleportTo(x, y, z);
+            player.setYRot(yRot);
+            player.setXRot(xRot);
+            player.connection.teleport(x, y, z, yRot, xRot);
+        });
+    }
+
+    private static void grab(Minecraft mc, String filename) {
+        McSlimeMod.LOGGER.info("[StageCapture] Grabbing screenshot {}", filename);
+        Screenshot.grab(mc.gameDirectory, filename, mc.gameRenderer.mainRenderTarget(), 1,
+                msg -> McSlimeMod.LOGGER.info("[StageCapture] Saved {}: {}", filename, msg.getString()));
+    }
+}

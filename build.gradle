@@ -39,6 +39,9 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (System.getProperty('mcslime.captureStage')) {
+                systemProperty 'mcslime.captureStage', System.getProperty('mcslime.captureStage')
+            }
         }
 
         server {

@@ -9,10 +9,18 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public SlimeSpecies species = SlimeSpecies.PINK;
     public SlimeSpecies secondarySpecies = null;
     public boolean isRadiant = false;
-    public SlimeExpression expression = SlimeExpression.HAPPY;
+    public SlimeExpression expression = SlimeExpression.NEUTRAL;
     public FashionAccessory accessory = FashionAccessory.NONE;
     public float squish = 0.0F;
     public float visualScale = 1.0F;
     public boolean isTarr = false;
     public String chickenVariant = "hen_hen";
+    public boolean isNight = false;
+    public SlimeBodyMesh.Params shellParams = null;
+    public SlimeBodyMesh.Params coreParams = null;
+    public float bodySquash01 = 0.0F;
+    public SlimeBodyMesh.Frame bodyFrame = null;
+    public SlimeFace.FaceParams faceParams = SlimeFace.Expr.NEUTRAL.params;
+    public double faceDistSq = 0.0D;
+    public float tarrBiteOpen = 0.0F;
 }

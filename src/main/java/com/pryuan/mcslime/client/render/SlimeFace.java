@@ -1,0 +1,644 @@
+package com.pryuan.mcslime.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.slime.SlimeExpression;
+import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 參數化向量臉（規格 art_spec_v6 §2.6）：
+ * - SR2 風格小圓眼＋偏右偷笑小嘴，興奮時張成 O，驚訝時為直立橢圓 O；
+ * - 野化（feral）由小圓點連續變形為「怒眉眼瞼斜切的發光半月眼」：煙霧暗框與尖煙＋細睫毛＋5 層同心發光光環＋臉中下方壓暗＋波浪撇嘴；
+ * - 依物種主色 HSV 色相偏移（非純黑），讓每種史萊姆的表情線條與野化光環都融入自身色調。
+ */
+public final class SlimeFace {
+    private SlimeFace() {}
+
+    // ---- 常數（= art_spec_v6/work/face.py）-----------------------------------
+    static final float FEATHER = 0.08f, BLUSH_FEATHER = 0.4f;
+    static final float FACE_Z = 0.06f, LAYER_DZ = 0.012f;     // 每層拉開間距並配合 SubmitNodeCollector.order，確保不穿插
+    static final int SEG_EYE = 12, SEG_MOUTH = 16, SEG_CAP = 6;
+    static final float[] GLINT = rgb(0xFFFFFF), TOOTH = rgb(0xFFF3F6);
+
+    // 野化（art_spec_v6 §2.6.1 的 feral／shade）：小圓點連續變成怒眉眼瞼斜切的發光半月眼
+    static final float FERAL_RX = 1.6f, FERAL_RY = 1.35f;     // 發光眼橢圓 = eyeR × 這兩個
+    static final float LID_K = 0.9f;                          // 眼瞼斜率：往外眼角每模型像素升 0.9（「\ /」怒眉）
+    static final float LID_D = 0.0f;                          // 完全野化時眼瞼在眼睛中心上方多少（× ry）
+    static final float RIM = 0.06f;                           // 沿眼瞼留下的暗框寬（光環比眼瞼再低這麼多）
+    static final float FOCUS_IN = 0.3f, FOCUS_DOWN = 0.22f;   // 光環中心：往內眼角 0.3 rx、眼瞼下 0.22 ry
+    static final float[] RING_S = {0.88f, 0.7f, 0.6f, 0.38f, 0.26f};   // 光環（外 → 內）對光環中心的縮放
+    static final int[] RING_C = {Palette.PALE, Palette.RING, Palette.CORE, Palette.RING2, Palette.CORE};
+    static final int SEG_RING = 10;
+    static final float SMOKE_RX = 1.1f, SMOKE_RY = 0.85f, SMOKE_DX = 0.35f, SMOKE_DY = 0.18f;
+    static final float WISP = 0.8f, WISP_W = 0.2f, WISP_ANG = (float) (2 * Math.PI * 5 / 28);
+    static final float SMOKE_A = 0.95f, SMOKE_EDGE_A = 0.5f, SMOKE_FEATHER = 0.3f;
+    static final int SEG_SMOKE = 28;
+    static final float LASH_W = 0.06f;
+    static final float[][][] LASHES = {
+        {{0.9f, -0.4f}, {0.35f, -0.1f}, {0.6f, -0.02f}},
+        {{-1.0f, Float.NaN}, {-0.25f, -0.05f}, {-0.45f, -0.02f}}};
+    static final float SHADE_X = 0, SHADE_Y = -1.3f, SHADE_RX = 5.6f, SHADE_RY = 5.0f, SHADE_A = 0.62f;
+    static final int SHADE_RINGS = 6, SEG_SHADE = 32;
+    static final float WAVE_A = 0.09f;
+    static final int BISECT = 30;
+
+    public static final int L_SHADE = 0, L_BLUSH = 1, L_MOUTH = 2, L_TONGUE = 3, L_LINE = 4, L_SMOKE = 5, L_EYE = 6;
+    public static final int L_RING0 = 7, L_RING4 = L_RING0 + 4, L_GLINT = L_RING0 + 5;
+
+    /** 全亮（FULL_BRIGHT）的層：野化光環與反光點，晚上也會亮。 */
+    public static boolean emissive(int layer) { return layer >= L_RING0 && layer <= L_GLINT; }
+
+    /** 1×1 白色貼圖；顏色全部放在頂點色。 */
+    public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
+
+    /**
+     * 物種表情與野化配色：
+     * - 野化 7 色組以粉紅史萊姆（docs/art_spec_v6/references/sr2_feral.png）為基準，
+     *   其他物種將整組色相旋轉「物種主色色相 − 粉紅主色色相」，保留暗框＋白熱核心＋物種光環色調；
+     * - 平常表情的眼嘴線條（ink / mouthIn / mouthRim / tongue / blush）亦依物種色相偏移，絕不用純黑。
+     */
+    public static final class Palette {
+        static final int FRAME = 0, CORE = 1, PALE = 2, RING = 3, RING2 = 4, MOUTH = 5, SHADE = 6;
+        static final int PINK_BODY   = 0xFF2F78;
+        static final int HONEY_BODY  = 0xFFA512;
+        static final int PUDDLE_BODY = 0x38B8FF;
+        static final int TARR_BODY   = 0x5C18A8;
+
+        static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
+
+        public static final Palette PINK = create(
+                PINK_BODY, rgb(0x480A26), rgb(0x6E1234), rgb(0x480A26), rgb(0xFF6698), rgb(0xFF8FB8));
+        public static final Palette HONEY = create(
+                HONEY_BODY, rgb(0x4D2006), rgb(0x74330B), rgb(0x4D2006), rgb(0xF58B42), rgb(0xFF9C66));
+        public static final Palette PUDDLE = create(
+                PUDDLE_BODY, rgb(0x0C3052), rgb(0x164672), rgb(0x0C3052), rgb(0xFF7CA8), rgb(0xFF88B4));
+        public static final Palette TARR = create(
+                TARR_BODY, rgb(0x1E0A2E), rgb(0x2E1044), rgb(0x1E0A2E), rgb(0x8848C8), rgb(0x9868D8));
+
+        final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
+        final float[] ink, mouthIn, mouthRim, tongue, blush;
+
+        private Palette(float[][] feralColors, float[] ink, float[] mouthIn, float[] mouthRim, float[] tongue, float[] blush) {
+            System.arraycopy(feralColors, 0, this.feralColors, 0, feralColors.length);
+            this.ink = ink; this.mouthIn = mouthIn; this.mouthRim = mouthRim; this.tongue = tongue; this.blush = blush;
+        }
+
+        public static Palette create(int bodyRgb, float[] ink, float[] mouthIn, float[] mouthRim, float[] tongue, float[] blush) {
+            float[][] fc = new float[PINK_FERAL_HEX.length][];
+            double dh = hsv(bodyRgb)[0] - hsv(PINK_BODY)[0];
+            for (int k = 0; k < PINK_FERAL_HEX.length; k++) {
+                if (dh == 0) { fc[k] = rgb(PINK_FERAL_HEX[k]); continue; }
+                double[] h = hsv(PINK_FERAL_HEX[k]);
+                fc[k] = hsvToRgb(h[0] + dh, h[1], h[2]);
+            }
+            return new Palette(fc, ink, mouthIn, mouthRim, tongue, blush);
+        }
+
+        public static Palette forSpecies(SlimeSpecies species) {
+            if (species == null) return PINK;
+            return switch (species) {
+                case HONEY -> HONEY;
+                case PUDDLE -> PUDDLE;
+                default -> PINK;
+            };
+        }
+
+        float[] get(int k) { return feralColors[k]; }
+        public float[] feralShade() { return feralColors[SHADE]; }
+
+        static double[] hsv(int c) {
+            double r = (c >> 16 & 255) / 255.0, g = (c >> 8 & 255) / 255.0, b = (c & 255) / 255.0;
+            double mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b)), d = mx - mn, h;
+            if (d <= 0) h = 0;
+            else if (mx == r) h = (((g - b) / d) % 6 + 6) % 6;
+            else if (mx == g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            return new double[]{h * 60, mx > 0 ? d / mx : 0, mx};
+        }
+
+        static float[] hsvToRgb(double h, double s, double v) {
+            h = ((h % 360) + 360) % 360 / 60;
+            double c = v * s, x = c * (1 - Math.abs(h % 2 - 1)), m = v - c, r, g, b;
+            switch ((int) Math.floor(h) % 6) {
+                case 0 -> { r = c; g = x; b = 0; }
+                case 1 -> { r = x; g = c; b = 0; }
+                case 2 -> { r = 0; g = c; b = x; }
+                case 3 -> { r = 0; g = x; b = c; }
+                case 4 -> { r = x; g = 0; b = c; }
+                default -> { r = c; g = 0; b = x; }
+            }
+            return new float[]{(float) (r + m), (float) (g + m), (float) (b + m)};
+        }
+    }
+
+    // ---- 參數（art_spec_v6 §2.6.1 ＋ mouthAspect 直立橢圓驚訝嘴）---------------
+    public record FaceParams(float eyeR, float eyeOpen, float eyeArc, float eyeGap, float eyeY, float glint,
+                             float lookX, float lookY, float mouthX, float mouthY, float mouthW, float mouthCurve,
+                             float mouthTilt, float mouthOpen, float mouthAspect, float tongue, float teeth,
+                             float blush, float lineW, float feral, float shade, float mouthWave) {
+        static final int N = 22, EYE_OPEN = 1, EYE_GAP = 3, LOOK_X = 6, LOOK_Y = 7, MOUTH_W = 10;
+
+        float[] arr() {
+            return new float[]{eyeR, eyeOpen, eyeArc, eyeGap, eyeY, glint, lookX, lookY, mouthX, mouthY,
+                               mouthW, mouthCurve, mouthTilt, mouthOpen, mouthAspect, tongue, teeth,
+                               blush, lineW, feral, shade, mouthWave};
+        }
+
+        static FaceParams of(float[] a) {
+            return new FaceParams(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9],
+                                  a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19], a[20], a[21]);
+        }
+
+        public FaceParams lerp(FaceParams o, float t) {
+            float[] a = arr(), b = o.arr();
+            for (int i = 0; i < N; i++) a[i] += (b[i] - a[i]) * t;
+            return of(a);
+        }
+
+        public FaceParams withEyeOpen(float v) { float[] a = arr(); a[EYE_OPEN] = v; return of(a); }
+
+        public FaceParams withMotion(float eyeOpenScale, float widenFactor, float addLookX, float addLookY) {
+            float[] a = arr();
+            a[EYE_OPEN] *= eyeOpenScale;
+            a[EYE_GAP] *= widenFactor;
+            a[MOUTH_W] *= widenFactor;
+            a[LOOK_X] = clamp1(a[LOOK_X] + addLookX);
+            a[LOOK_Y] = clamp1(a[LOOK_Y] + addLookY);
+            return of(a);
+        }
+
+        public static FaceParams blend(float[] w, FaceParams... p) {
+            float[] out = new float[N]; float tot = 0;
+            for (int k = 0; k < p.length; k++) { float[] a = p[k].arr(); tot += w[k]; for (int i = 0; i < N; i++) out[i] += w[k] * a[i]; }
+            for (int i = 0; i < N; i++) out[i] /= tot;
+            return of(out);
+        }
+    }
+
+    /** 表情預設值（= art_spec_v6/work/face.py PRESETS）。順序就是同步用的 id。 */
+    public enum Expr {
+        //                       eyeR  open  arc   gap   eyeY glint lookX lookY mX    mY    mW    curve tilt  open  aspect tongue teeth blush lineW  feral shade wave
+        NEUTRAL  (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.4f, 0.6f, 0.35f, 0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
+        HAPPY    (new FaceParams(0.5f, 0.15f,0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.8f, 0.9f, 0.4f,  0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
+        EXCITED  (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    0,    -0.6f, 3.2f, 0.6f, 0.35f, 0.9f,1.0f,  0.6f, 0, 0,    0.22f, 0,    0,    0)),
+        HUNGRY   (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0,  -0.5f, 0.4f, -0.6f, 1.8f, 0.6f, 0.35f, 0.35f,1.0f, 0.8f, 0, 0,    0.22f, 0,    0,    0)),
+        FEEDING  (new FaceParams(0.5f, 0.2f, 0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    0,    -0.6f, 3.8f, 0.6f, 0.35f, 1.0f,1.0f,  0.4f, 0, 0,    0.22f, 0,    0,    0)),
+        // 驚訝：長軸直立的橢圓 O 嘴
+        SURPRISED(new FaceParams(0.6f, 1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    0.2f, -0.6f, 1.25f,0.6f, 0.35f, 0.95f,1.50f,0,    0, 0,    0.22f, 0,    0,    0)),
+        SHY      (new FaceParams(0.5f, 1,    0,    5.6f, 0.8f, 0.3f, 0.6f,-0.3f, 1.3f, -0.6f, 1.0f, 0.5f, 0.35f, 0,  1.0f,  0,    0, 0.8f, 0.22f, 0,    0,    0)),
+        AGITATED (new FaceParams(0.45f,1,    0,    5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.6f,-0.6f,-0.3f,  0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
+        SLEEPING (new FaceParams(0.5f, 0,   -0.8f, 5.6f, 0.8f, 0.3f, 0,   0,    1.3f, -0.6f, 1.0f, 0.2f, 0.35f, 0,   1.0f,  0,    0, 0,    0.22f, 0,    0,    0)),
+        // 野化 = v6 發光半月眼＋煙霧暗框＋細睫毛、對稱生氣倒弧嘴（∧）、臉中下方壓暗
+        FERAL    (new FaceParams(0.5f, 1,    0,    6.0f, 0.9f, 0,    0,   0,    0.0f, -0.75f,1.9f,-0.75f, 0.0f,  0,   1.0f,  0,    0, 0,    0.22f, 1,    0.75f,0.0f));
+
+        public final FaceParams params;
+        Expr(FaceParams p) { this.params = p; }
+
+        public static Expr from(SlimeExpression expr) {
+            if (expr == null) return NEUTRAL;
+            Expr[] all = values();
+            int id = expr.ordinal();
+            return (id >= 0 && id < all.length) ? all[id] : NEUTRAL;
+        }
+    }
+
+    // ---- 用戶端每個實體的狀態（= face.py FaceAnimator）-----------------------------
+    public static final class State {
+        static final float BLINK_TICKS = 4;
+        FaceParams current = Expr.NEUTRAL.params;
+        float blinkT = -1, nextBlink = 3;
+        long lastNanos = -1;
+        final java.util.Random rng = new java.util.Random();
+
+        public FaceParams update(Expr target) {
+            return update(target, 0f, 0f, 0f);
+        }
+
+        public FaceParams update(Expr target, float squash01, float lookX, float lookY) {
+            long now = System.nanoTime();
+            float dt = lastNanos < 0 ? 0 : Math.min((now - lastNanos) / 1e9f, 0.25f);
+            lastNanos = now;
+            current = current.lerp(target.params, 1 - (float) Math.exp(-12 * dt));
+            if (blinkT >= 0) { blinkT += dt * 20; if (blinkT >= BLINK_TICKS) blinkT = -1; }
+            else if ((nextBlink -= dt) <= 0) { blinkT = 0; nextBlink = 2.5f + rng.nextFloat() * 3.5f; }
+            float blink = blinkT < 0 ? 1 : 0.5f + 0.5f * (float) Math.cos(2 * Math.PI * blinkT / BLINK_TICKS);
+            float widen = 1f + 0.08f * clamp(squash01);
+            return current.withMotion(blink, widen, lookX, lookY);
+        }
+
+        /** 截圖測試用：立即切換到目標表情，不眨眼。 */
+        public FaceParams snap(Expr target, float squash01) {
+            current = target.params;
+            blinkT = -1;
+            lastNanos = System.nanoTime();
+            float widen = 1f + 0.08f * clamp(squash01);
+            return current.withMotion(1f, widen, 0f, 0f);
+        }
+    }
+
+    // ---- 畫 ---------------------------------------------------------------------
+    @FunctionalInterface
+    public interface Surface { void map(float fx, float fy, float dz, float[] out); }
+
+    public static final Surface FLAT = (fx, fy, dz, out) -> { out[0] = -fx; out[1] = 6 + fy; out[2] = -6 - dz; };
+
+    public static void emit(PoseStack.Pose pose, VertexConsumer vc, int light, FaceParams p, double distSq, Surface surface) {
+        emit(pose, vc, light, p, Palette.PINK, distSq, surface);
+    }
+
+    public static void emit(PoseStack.Pose pose, VertexConsumer vc, int light, FaceParams p, Palette pal, double distSq, Surface surface) {
+        List<float[]> quads = build(p, pal, distSq > 24 * 24);
+        emitLayers(pose, vc, light, quads, L_SHADE, L_GLINT, surface);
+    }
+
+    /**
+     * 依層級範圍送出臉部頂點，配合 SubmitNodeCollector.order(...) 確保煙霧暗框、眼底、5 層光環、舌頭與反光點絕不互相吃圖。
+     */
+    public static void emitLayers(PoseStack.Pose pose, VertexConsumer vc, int light, List<float[]> quads,
+                                  int minLayer, int maxLayer, Surface surface) {
+        float[] m = new float[3];
+        for (float[] q : quads) {
+            int layer = (int) q[0];
+            if (layer < minLayer || layer > maxLayer) continue;
+            float z = FACE_Z + layer * LAYER_DZ;
+            boolean glint = emissive(layer);
+            for (int v = 0; v < 4; v++) {
+                int o = 1 + v * 6;
+                surface.map(q[o], q[o + 1], z, m);
+                vc.addVertex(pose, m[0], m[1], m[2])
+                  .setColor(q[o + 2], q[o + 3], q[o + 4], q[o + 5])
+                  .setUv(0.5f, 0.5f)
+                  .setOverlay(OverlayTexture.NO_OVERLAY)
+                  .setLight(glint ? LightCoordsUtil.FULL_BRIGHT : light)
+                  .setNormal(pose, 0, glint ? 1 : 0, glint ? 0 : -1);
+            }
+        }
+    }
+
+    // ---- 幾何（= art_spec_v6/work/face.py build_face）---------------------------
+    static final class Mesh {
+        final List<float[]> quads = new ArrayList<>();
+        void quad(int layer, float[] a, float[] b, float[] c, float[] d) {
+            float[] q = new float[25]; q[0] = layer;
+            System.arraycopy(a, 0, q, 1, 6); System.arraycopy(b, 0, q, 7, 6);
+            System.arraycopy(c, 0, q, 13, 6); System.arraycopy(d, 0, q, 19, 6);
+            quads.add(q);
+        }
+        void tri(int layer, float[] a, float[] b, float[] c) { quad(layer, a, b, c, c); }
+    }
+
+    static float[] rgb(int c) { return new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }
+    static float[] V(float[] p, float[] col, float a) { return new float[]{p[0], p[1], col[0], col[1], col[2], a}; }
+    static float clamp(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    static float smooth01(float t) { t = clamp(t); return t * t * (3 - 2 * t); }
+    static float clamp1(float v) { return Math.max(-1, Math.min(1, v)); }
+    static float[] P(double x, double y) { return new float[]{(float) x, (float) y}; }
+    static float[] lerp3(float[] a, float[] b, float t) { return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t}; }
+
+    public static List<float[]> build(FaceParams p, boolean lod) {
+        return build(p, Palette.PINK, lod);
+    }
+
+    public static List<float[]> build(FaceParams p, Palette pal, boolean lod) {
+        Mesh m = new Mesh();
+        int segEye = lod ? 6 : SEG_EYE, segMouth = lod ? 6 : SEG_MOUTH;
+
+        // 壓暗：臉中下方一大片柔和的物種色相深暗影（野化）
+        if (p.shade() > 0.005f)
+            softDisc(m, L_SHADE, P(SHADE_X, SHADE_Y), SHADE_RX, SHADE_RY, pal.get(Palette.SHADE), SHADE_A * clamp(p.shade()),
+                     lod ? 3 : SHADE_RINGS, lod ? 16 : SEG_SHADE);
+
+        // 腮紅（只有害羞）：水窪史萊姆為 SR2 標誌性的「鼻樑橫向粉紅底＋斜線腮紅 /////」（對照 IMG_4609.png）
+        if (p.blush() > 0.01f) {
+            float ba = clamp(p.blush());
+            if (pal == Palette.PUDDLE) {
+                float by = p.eyeY() - 0.18f;
+                ellipse(m, L_BLUSH, P(0, by), 1.65f, 0.42f, rgb(0xFF9EC4), ba * 0.65f, lod ? 12 : 20, BLUSH_FEATHER);
+                float[] hatchCol = rgb(0xFF6B9E);
+                for (int k = -2; k <= 2; k++) {
+                    float hx = k * 0.56f;
+                    stroke(m, L_BLUSH, new float[][]{P(hx - 0.18f, by - 0.30f), P(hx + 0.18f, by + 0.30f)},
+                            0.14f, hatchCol, ba * 0.90f);
+                }
+            } else {
+                for (int s = -1; s <= 1; s += 2)
+                    ellipse(m, L_BLUSH, P(s * (p.eyeGap() / 2 + 0.2f), p.eyeY() - 0.85f), 0.75f, 0.32f,
+                            pal.blush, ba * 0.6f, lod ? 12 : 20, BLUSH_FEATHER);
+            }
+        }
+
+        // 嘴：水窪史萊姆在平常／害羞（閉嘴微笑）時依 SR2 原作（IMG_4609 / IMG_4610）不畫嘴線，保留純淨水滴眼＋腮紅；
+        // 其餘表情（開心張嘴、驚訝、野化、煩躁等）照常繪製。
+        float w = p.mouthW(), op = clamp(p.mouthOpen());
+        boolean hidePuddleClosedSmile = (pal == Palette.PUDDLE && op <= 0.005f && p.feral() <= 0.05f
+                && p.mouthCurve() >= 0f && p.eyeOpen() > 0.35f);
+        float cx = p.mouthX() + p.lookX() * 0.2f, cy = p.mouthY() + p.lookY() * 0.15f;
+        float curve = clamp1(p.mouthCurve()) * (1 - 0.75f * op);
+        float tilt = clamp1(p.mouthTilt()) * (1 - 0.75f * op);
+        float sag = 0.3f * w * curve;
+        float[] P0 = P(cx - w / 2, cy + sag / 2 - tilt * w * 0.15f);
+        float[] P2 = P(cx + w / 2, cy + sag / 2 + tilt * w * 0.15f);
+        float[] P1 = P(cx, cy - sag * 1.5f);
+        float[] ts = new float[segMouth + 1];
+        float[][] base = new float[segMouth + 1][];
+        for (int i = 0; i <= segMouth; i++) {
+            ts[i] = (1 - (float) Math.cos(Math.PI * i / segMouth)) / 2;
+            base[i] = bez(P0, P1, P2, ts[i]);
+        }
+        float wave = clamp(p.mouthWave()) * WAVE_A * w * (1 - 0.75f * op);
+        if (wave > 0)
+            for (int i = 0; i <= segMouth; i++) base[i] = P(base[i][0], base[i][1] + wave * Math.sin(2 * Math.PI * ts[i]));
+        float[] rim = lerp3(lerp3(pal.ink, pal.get(Palette.MOUTH), clamp(p.feral())), pal.mouthRim, clamp(op / 0.3f));
+        float[][] upper = base;
+        if (op > 0.005f) {
+            float H = 0.85f * w * op * Math.max(0.5f, p.mouthAspect());
+            float[][] lower = new float[segMouth + 1][];
+            upper = new float[segMouth + 1][];
+            for (int i = 0; i <= segMouth; i++) {
+                float k = 2 * (float) Math.sqrt(Math.max(0, ts[i] * (1 - ts[i])));
+                upper[i] = P(base[i][0], base[i][1] + 0.42f * H * k);
+                lower[i] = P(base[i][0], base[i][1] - 0.58f * H * k);
+            }
+            fillBetween(m, L_MOUTH, upper, lower, pal.mouthIn, 1);
+            float tg = clamp(p.tongue());
+            if (tg > 0.01f) {
+                int i0 = Math.round(segMouth * 0.2f), i1 = Math.round(segMouth * 0.8f), mid = segMouth / 2;
+                float bottom = lower[mid][1] + p.lineW() * 0.4f;
+                float height = tg * 0.5f * (upper[mid][1] - lower[mid][1]);
+                float half = (lower[i1][0] - lower[i0][0]) / 2;
+                float[][] tt = new float[i1 - i0 + 1][], tb = new float[i1 - i0 + 1][];
+                for (int i = i0; i <= i1; i++) {
+                    float x = lower[i][0], s = (x - lower[mid][0]) / half;
+                    float y0 = lower[i][1] + p.lineW() * 0.4f;
+                    float dome = bottom + height * (float) Math.sqrt(Math.max(0, 1 - s * s));
+                    float yt = Math.min(dome, upper[i][1] - p.lineW() * 0.5f);
+                    tb[i - i0] = P(x, y0);
+                    tt[i - i0] = P(x, Math.max(y0, yt));
+                }
+                fillBetween(m, L_TONGUE, tt, tb, pal.tongue, 1);
+            }
+            float th = clamp(p.teeth());
+            if (th > 0.01f)
+                for (float tpar : new float[]{0.22f, 0.4f, 0.6f, 0.78f}) {
+                    int i = Math.round(segMouth * tpar);
+                    float x = upper[i][0], y = upper[i][1] - p.lineW() * 0.3f;
+                    float d = upper[i][1] - lower[i][1], hw = 0.16f * th;
+                    float[] a = P(x - hw, y), b = P(x + hw, y), tip = P(x, y - Math.min(0.5f * th, d * 0.4f));
+                    m.tri(L_LINE, V(a, TOOTH, 1), V(b, TOOTH, 1), V(tip, TOOTH, 1));
+                    feather(m, L_LINE, new float[][]{a, tip, b}, TOOTH, 1, FEATHER * 0.7f);
+                }
+            stroke(m, L_LINE, lower, p.lineW(), rim, clamp(op / 0.1f));
+        }
+        if (!hidePuddleClosedSmile) {
+            stroke(m, L_LINE, upper, p.lineW(), rim, 1);
+        }
+
+        // 眼睛：小圓點＋極小反光；野化時變成怒眉斜切的發光半月眼（煙霧暗框＋睫毛＋5 層同心光環）
+        float eo = clamp(p.eyeOpen());
+        for (int side = -1; side <= 1; side += 2) {
+            Eye e = new Eye(p, side);
+            float fe = e.fe;
+            float[] frame = lerp3(pal.ink, pal.get(Palette.FRAME), fe);
+            float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, fe > 0 ? e.lidW : 0, side, segEye);
+            float[][] top = tb[0], bot = tb[1];
+            if (fe > 0.001f) {
+                float ry0 = p.eyeR() * 1.15f;
+                float[] sc = P(e.cx + side * SMOKE_DX * e.rx * fe, e.cy + SMOKE_DY * fe);
+                float Rx = e.rx + (SMOKE_RX - e.rx) * fe, Ry = ry0 + (SMOKE_RY - ry0) * fe;
+                int ns = lod ? 14 : SEG_SMOKE;
+                float[][] pts = new float[ns][];
+                for (int i = 0; i < ns; i++) {
+                    double a = 2 * Math.PI * i / ns;
+                    double d = ((a - WISP_ANG + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+                    double k = 1 + WISP * fe * Math.exp(-Math.abs(d) / WISP_W);
+                    pts[i] = P(sc[0] + side * Rx * Math.cos(a) * k, sc[1] + Ry * Math.sin(a) * k);
+                }
+                blob(m, L_SMOKE, sc, pts, pal.get(Palette.FRAME), SMOKE_A * fe, SMOKE_EDGE_A * fe, SMOKE_FEATHER);
+            }
+            fillBetween(m, L_EYE, top, bot, frame, 1);
+            if (fe > 0.02f) {
+                float la = 0.8f * clamp(fe / 0.3f);
+                int nl = lod ? 3 : 5;
+                for (float[][] L : LASHES) {
+                    float[] s0 = Float.isNaN(L[0][1]) ? top[0] : P(e.cx + side * L[0][0] * e.rx, e.cy + L[0][1] * e.ry);
+                    float[] q1 = P(s0[0] + side * L[1][0] * fe, s0[1] + L[1][1] * fe);
+                    float[] q2 = P(s0[0] + side * L[2][0] * fe, s0[1] + L[2][1] * fe);
+                    float[][] lp = new float[nl + 1][];
+                    for (int j = 0; j <= nl; j++) lp[j] = bez(s0, q1, q2, (float) j / nl);
+                    stroke(m, L_EYE, lp, LASH_W, pal.get(Palette.FRAME), la);
+                }
+                float ga = smooth01(e.fr / 0.5f) * clamp((eo - 0.15f) / 0.35f);
+                if (ga > 0) {
+                    float ox = e.cx - side * FOCUS_IN * e.rx;
+                    float oy = e.cy + (LID_D - FOCUS_DOWN) * e.ry - LID_K * FOCUS_IN * e.rx * eo;
+                    int nr = lod ? 5 : SEG_RING;
+                    for (int i = 0; i < RING_S.length; i++) {
+                        float sg = RING_S[i] * e.fr;
+                        float rcx = ox + (e.cx - ox) * sg, rcy = oy + (e.cy - oy) * sg, rrx = e.rx * sg, rry = e.ry * sg;
+                        if (rrx < 1e-3f || rry < 1e-3f) continue;
+                        float[][][] r = lidded(u -> rcx + rrx * u,
+                                               u -> rcy + rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
+                                               u -> rcy - rry * (float) Math.sqrt(Math.max(0, 1 - u * u)),
+                                               x -> e.lid(x) - RIM, e.lidW, side, nr);
+                        fillBetween(m, L_RING0 + i, r[0], r[1], pal.get(RING_C[i]), ga);
+                    }
+                }
+            }
+            float r = p.glint() > 0 ? (0.04f + 0.08f * clamp(p.glint())) * clamp((eo - 0.5f) / 0.4f) * (1 - fe) : 0;
+            if (r > 0.005f)
+                ellipse(m, L_GLINT, P(e.cx + 0.35f * e.rx, e.cy + 0.4f * e.ry), r, r, GLINT, 0.8f, lod ? 6 : 8, FEATHER * 0.5f);
+        }
+        return m.quads;
+    }
+
+    static final class Eye {
+        final float close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidD, lidW;
+        final int side;
+        Eye(FaceParams p, int side) {
+            float op = clamp(p.eyeOpen()), c = clamp((0.6f - op) / 0.6f);
+            close = c * c * (3 - 2 * c);
+            fe = smooth01(p.feral());
+            this.side = side;
+            rx = p.eyeR() * (1 + (FERAL_RX - 1) * fe);
+            float ry0 = p.eyeR() * (1.15f + (FERAL_RY - 1.15f) * fe);
+            ry = ry0 * op;
+            aw = rx * (1 + 0.7f * close);
+            cx = side * p.eyeGap() / 2 + p.lookX() * 0.4f;
+            cy = p.eyeY() + p.lookY() * 0.4f;
+            arc = clamp1(p.eyeArc()); hl = p.lineW() / 2;
+            float d0 = ry0 + 2 * rx + 0.2f;
+            fl = smooth01(p.feral() / 0.6f);
+            fr = smooth01((p.feral() - 0.15f) / 0.85f);
+            lidD = d0 + (LID_D * ry0 - d0) * fl;
+            lidW = 1 - close;
+        }
+        float x(float u) { return cx + aw * u; }
+        float lid(float x) { return cy + lidD + LID_K * side * (x - cx); }
+        float[] band(float u) {
+            float e = (float) Math.sqrt(Math.max(0, 1 - u * u));
+            float mid = cy + arc * 0.8f * rx * ((1 - u * u) - 0.5f);
+            return new float[]{e, mid, hl * (0.45f + 0.55f * (float) Math.sqrt(e))};
+        }
+        float top(float u) { float[] b = band(u); float t = cy + ry * b[0]; return t + (b[1] + b[2] - t) * close; }
+        float bottom(float u) { float[] b = band(u); float v = cy - ry * b[0]; return v + (b[1] - b[2] - v) * close; }
+    }
+
+    interface Fn { float f(float v); }
+
+    static float[][][] lidded(Fn x, Fn top, Fn bot, Fn lid, float w, int side, int n) {
+        Fn teff = u -> { float t = top.f(u); return t + (Math.min(t, lid.f(x.f(u))) - t) * w; };
+        Fn D = v -> teff.f(side * v) - bot.f(side * v);
+        float vIn = -1;
+        if (D.f(-1) < 0 && D.f(0) > 0) {
+            float lo = -1, hi = 0;
+            for (int i = 0; i < BISECT; i++) { float mid = (lo + hi) / 2; if (D.f(mid) > 0) hi = mid; else lo = mid; }
+            vIn = hi;
+        }
+        float[] vs = new float[n + 1];
+        for (int i = 0; i <= n; i++) vs[i] = vIn + (1 - vIn) * (1 - (float) Math.cos(Math.PI * i / n)) / 2;
+        vs[0] = vIn; vs[n] = 1;
+        if (w > 0) {
+            Fn K = v -> lid.f(x.f(side * v)) - top.f(side * v);
+            float[] orig = vs.clone(), ks = new float[n + 1];
+            for (int i = 0; i <= n; i++) ks[i] = K.f(orig[i]);
+            for (int i = 1; i <= n; i++) {
+                if ((ks[i - 1] < 0) != (ks[i] < 0)) {
+                    float lo = orig[i - 1], hi = orig[i];
+                    for (int it = 0; it < BISECT; it++) {
+                        float mid = (lo + hi) / 2;
+                        if ((K.f(mid) < 0) == (ks[i - 1] < 0)) lo = mid; else hi = mid;
+                    }
+                    float vk = (lo + hi) / 2;
+                    int j = vk - orig[i - 1] < orig[i] - vk ? i - 1 : i;
+                    if (j > 0 && j < n) vs[j] = vk;
+                }
+            }
+        }
+        float[][] T = new float[n + 1][], B = new float[n + 1][];
+        for (int i = 0; i <= n; i++) {
+            float u = side * vs[i], xx = x.f(u), b = bot.f(u);
+            T[i] = P(xx, Math.max(b, teff.f(u)));
+            B[i] = P(xx, b);
+        }
+        return new float[][][]{T, B};
+    }
+
+    // ---- 基本形狀 ----------------------------------------------------------------
+    static float[] bez(float[] p0, float[] p1, float[] p2, float t) {
+        float u = 1 - t;
+        return P(u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]);
+    }
+
+    static void ellipse(Mesh m, int layer, float[] c, float rx, float ry, float[] col, float alpha, int seg, float fw) {
+        if (alpha <= 0 || rx <= 1e-4f || ry <= 1e-4f) return;
+        float[][] pts = new float[seg][];
+        for (int i = 0; i < seg; i++) {
+            double t = 2 * Math.PI * i / seg;
+            pts[i] = P(c[0] + rx * Math.cos(t), c[1] + ry * Math.sin(t));
+        }
+        for (int i = 0; i < seg; i++) m.tri(layer, V(c, col, alpha), V(pts[i], col, alpha), V(pts[(i + 1) % seg], col, alpha));
+        feather(m, layer, pts, col, alpha, fw);
+    }
+
+    static void blob(Mesh m, int layer, float[] c, float[][] pts, float[] col, float aC, float aE, float fw) {
+        if (aC <= 0 && aE <= 0) return;
+        int n = pts.length;
+        for (int i = 0; i < n; i++) m.tri(layer, V(c, col, aC), V(pts[i], col, aE), V(pts[(i + 1) % n], col, aE));
+        feather(m, layer, pts, col, aE, fw);
+    }
+
+    static void softDisc(Mesh m, int layer, float[] c, float rx, float ry, float[] col, float alpha, int rings, int seg) {
+        if (alpha <= 0) return;
+        Fn aOf = r -> { float t = clamp((r - 0.3f) / 0.7f); return alpha * (1 - t * t * (3 - 2 * t)); };
+        float r1 = 1f / rings;
+        for (int i = 0; i < seg; i++)
+            m.tri(layer, V(c, col, aOf.f(0)), V(discPt(c, rx, ry, r1, i, seg), col, aOf.f(r1)),
+                  V(discPt(c, rx, ry, r1, i + 1, seg), col, aOf.f(r1)));
+        for (int k = 1; k < rings; k++) {
+            float ra = (float) k / rings, rb = (float) (k + 1) / rings;
+            for (int i = 0; i < seg; i++)
+                m.quad(layer, V(discPt(c, rx, ry, ra, i, seg), col, aOf.f(ra)), V(discPt(c, rx, ry, rb, i, seg), col, aOf.f(rb)),
+                       V(discPt(c, rx, ry, rb, i + 1, seg), col, aOf.f(rb)), V(discPt(c, rx, ry, ra, i + 1, seg), col, aOf.f(ra)));
+        }
+    }
+
+    static float[] discPt(float[] c, float rx, float ry, float r, int i, int seg) {
+        double a = 2 * Math.PI * i / seg;
+        return P(c[0] + rx * r * Math.cos(a), c[1] + ry * r * Math.sin(a));
+    }
+
+    static void stroke(Mesh m, int layer, float[][] pts, float width, float[] col, float alpha) {
+        int n = pts.length;
+        if (alpha <= 0 || n < 2) return;
+        float h = width / 2;
+        float[][] L = new float[n][], R = new float[n][], nrm = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float[] a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+            float[] t = norm(b[0] - a[0], b[1] - a[1]);
+            nrm[i] = P(-t[1], t[0]);
+            L[i] = P(pts[i][0] + nrm[i][0] * h, pts[i][1] + nrm[i][1] * h);
+            R[i] = P(pts[i][0] - nrm[i][0] * h, pts[i][1] - nrm[i][1] * h);
+        }
+        for (int i = 0; i < n - 1; i++) m.quad(layer, V(L[i], col, alpha), V(L[i + 1], col, alpha), V(R[i + 1], col, alpha), V(R[i], col, alpha));
+        float[][] end = cap(m, layer, pts[n - 1], nrm[n - 1], h, -1, col, alpha);
+        float[][] start = cap(m, layer, pts[0], nrm[0], h, +1, col, alpha);
+        List<float[]> outline = new ArrayList<>();
+        for (float[] v : L) outline.add(v);
+        for (int k = 1; k < SEG_CAP; k++) outline.add(end[k]);
+        for (int i = n - 1; i >= 0; i--) outline.add(R[i]);
+        for (int k = SEG_CAP - 1; k >= 1; k--) outline.add(start[k]);
+        feather(m, layer, outline.toArray(new float[0][]), col, alpha, FEATHER);
+    }
+
+    static float[][] cap(Mesh m, int layer, float[] c, float[] n, float h, int sign, float[] col, float alpha) {
+        double a0 = Math.atan2(n[1], n[0]);
+        float[][] arc = new float[SEG_CAP + 1][];
+        for (int k = 0; k <= SEG_CAP; k++) {
+            double t = a0 + sign * Math.PI * k / SEG_CAP;
+            arc[k] = P(c[0] + h * Math.cos(t), c[1] + h * Math.sin(t));
+        }
+        for (int k = 0; k < SEG_CAP; k++) m.tri(layer, V(c, col, alpha), V(arc[k], col, alpha), V(arc[k + 1], col, alpha));
+        return arc;
+    }
+
+    static void fillBetween(Mesh m, int layer, float[][] top, float[][] bot, float[] col, float alpha) {
+        if (alpha <= 0) return;
+        int n = top.length;
+        for (int i = 0; i < n - 1; i++) m.quad(layer, V(top[i], col, alpha), V(top[i + 1], col, alpha), V(bot[i + 1], col, alpha), V(bot[i], col, alpha));
+        float[][] outline = new float[2 * n][];
+        for (int i = 0; i < n; i++) { outline[i] = top[i]; outline[2 * n - 1 - i] = bot[i]; }
+        feather(m, layer, outline, col, alpha, FEATHER);
+    }
+
+    static void feather(Mesh m, int layer, float[][] o, float[] col, float alpha, float fw) {
+        int n = o.length;
+        if (n < 3 || alpha <= 0) return;
+        float area = 0;
+        for (int i = 0; i < n; i++) { float[] a = o[i], b = o[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+        float sgn = area > 0 ? 1 : -1;
+        float[][] outer = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float[] p = o[i];
+            int j = Math.floorMod(i - 1, n); while (j != i && d2(o[j], p) < 1e-10f) j = Math.floorMod(j - 1, n);
+            int k = (i + 1) % n;             while (k != i && d2(o[k], p) < 1e-10f) k = (k + 1) % n;
+            float[] e1 = norm(p[0] - o[j][0], p[1] - o[j][1]), e2 = norm(o[k][0] - p[0], o[k][1] - p[1]);
+            float[] nm = norm(e1[1] * sgn + e2[1] * sgn, -e1[0] * sgn - e2[0] * sgn);
+            float miter = 1 / Math.max(0.5f, nm[0] * e2[1] * sgn - nm[1] * e2[0] * sgn);
+            outer[i] = P(p[0] + nm[0] * fw * miter, p[1] + nm[1] * fw * miter);
+        }
+        for (int i = 0; i < n; i++) {
+            int i2 = (i + 1) % n;
+            m.quad(layer, V(o[i], col, alpha), V(o[i2], col, alpha), V(outer[i2], col, 0), V(outer[i], col, 0));
+        }
+    }
+
+    static float d2(float[] a, float[] b) { float dx = a[0] - b[0], dy = a[1] - b[1]; return dx * dx + dy * dy; }
+    static float[] norm(float x, float y) { float l = (float) Math.hypot(x, y); return l > 1e-12f ? P(x / l, y / l) : P(0, 0); }
+}

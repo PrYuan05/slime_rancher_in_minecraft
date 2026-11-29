@@ -113,7 +113,14 @@ public class VacpackItem extends Item {
             if (toEntity.normalize().dot(look) < 0.45D) continue;
 
             // Oversized Largos & Toys get held/pulled toward the nozzle rather than stored inside
-            if (entity instanceof LargoSlimeEntity || entity instanceof SlimeToyEntity) {
+            if (entity instanceof LargoSlimeEntity largo) {
+                largo.onVacuumPulled();
+                Vec3 holdPoint = eye.add(look.scale(2.5D));
+                Vec3 pull = holdPoint.subtract(entity.position()).scale(0.35D);
+                entity.setDeltaMovement(pull);
+                continue;
+            }
+            if (entity instanceof SlimeToyEntity) {
                 Vec3 holdPoint = eye.add(look.scale(2.5D));
                 Vec3 pull = holdPoint.subtract(entity.position()).scale(0.35D);
                 entity.setDeltaMovement(pull);
@@ -121,6 +128,9 @@ public class VacpackItem extends Item {
             }
 
             // Pull closer first
+            if (entity instanceof BaseSlimeEntity pulledSlime) {
+                pulledSlime.onVacuumPulled();
+            }
             Vec3 pull = eye.add(look.scale(1.2D)).subtract(entity.position()).normalize().scale(0.45D);
             entity.setDeltaMovement(pull);
 

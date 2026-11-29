@@ -25,8 +25,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -65,8 +67,8 @@ import java.util.UUID;
 public class BaseSlimeEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> DATA_SPECIES =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
-    private static final EntityDataAccessor<Integer> DATA_EXPRESSION =
-            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> DATA_EXPRESSION =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_RADIANT =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_ACCESSORY =
@@ -80,10 +82,13 @@ public class BaseSlimeEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_AGITATION =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
 
+    public static final byte EVENT_ANTICIPATE = 64;
+
     // Client-side squash-and-stretch animation fields
     public float squish = 0.0F;
     public float oSquish = 0.0F;
     public float targetSquish = 0.0F;
+    public int clientAnticipateSeq = 0;
     private boolean wasOnGroundLastTick = false;
 
     // Gameplay timers
@@ -91,6 +96,9 @@ public class BaseSlimeEntity extends PathfinderMob {
     protected int hungerTimer = 0;
     protected int eatCooldown = 0;
     protected int petCooldown = 0;
+    protected int vacSurprisedTicks = 0;
+    protected int agitatedTicks = 0;
+    protected int happyTicks = 0;
     protected int puddlePlortTimer = 0;
     protected int outOfWaterTicks = 0;
     protected int friendshipPoints = 0;
@@ -113,7 +121,7 @@ public class BaseSlimeEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
-        builder.define(DATA_EXPRESSION, SlimeExpression.HAPPY.ordinal());
+        builder.define(DATA_EXPRESSION, (byte) SlimeExpression.NEUTRAL.ordinal());
         builder.define(DATA_RADIANT, false);
         builder.define(DATA_ACCESSORY, FashionAccessory.NONE.getId());
         builder.define(DATA_FRIENDSHIP, 1);
@@ -140,11 +148,39 @@ public class BaseSlimeEntity extends PathfinderMob {
     }
 
     public SlimeExpression getExpression() {
-        return SlimeExpression.byOrdinal(this.entityData.get(DATA_EXPRESSION));
+        return SlimeExpression.byId(this.entityData.get(DATA_EXPRESSION));
     }
 
     public void setExpression(SlimeExpression expr) {
-        this.entityData.set(DATA_EXPRESSION, expr.ordinal());
+        this.entityData.set(DATA_EXPRESSION, (byte) expr.ordinal());
+    }
+
+    public void onVacuumPulled() {
+        this.vacSurprisedTicks = 16;
+        setExpression(SlimeExpression.SURPRISED);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hit = super.hurtServer(level, source, amount);
+        if (hit) {
+            this.agitatedTicks = 45;
+            setExpression(SlimeExpression.AGITATED);
+        }
+        return hit;
+    }
+
+    @Override
+    public void push(Entity entity) {
+        super.push(entity);
+        if (!this.level().isClientSide() && entity instanceof Player && this.agitatedTicks <= 0) {
+            this.agitatedTicks = 25;
+            setExpression(SlimeExpression.AGITATED);
+        }
+    }
+
+    protected boolean isAboutToMutateTarr(ServerLevel level) {
+        return false;
     }
 
     public boolean isRadiant() {
@@ -322,8 +358,11 @@ public class BaseSlimeEntity extends PathfinderMob {
     protected void onConsumeFood(boolean favorite, @Nullable Player feeder) {
         setHunger(Math.max(0, getHunger() - 55));
         calmDown(favorite ? 35 : 20);
-        setExpression(SlimeExpression.HAPPY);
         eatCooldown = 40;
+        if (favorite) {
+            happyTicks = 70;
+        }
+        setExpression(SlimeExpression.FEEDING);
         addFriendshipPoints(favorite ? 12 : 5);
         if (feeder != null && this.ownerUuid == null) {
             this.ownerUuid = feeder.getUUID();
@@ -413,6 +452,7 @@ public class BaseSlimeEntity extends PathfinderMob {
     public void petSlime(Player player) {
         if (petCooldown > 0) return;
         petCooldown = 30;
+        happyTicks = 60;
         this.ownerUuid = player.getUUID();
         calmDown(15);
         addFriendshipPoints(8);
@@ -468,13 +508,21 @@ public class BaseSlimeEntity extends PathfinderMob {
 
         if (eatCooldown > 0) eatCooldown--;
         if (petCooldown > 0) petCooldown--;
+        if (vacSurprisedTicks > 0) vacSurprisedTicks--;
+        if (agitatedTicks > 0) agitatedTicks--;
+        if (happyTicks > 0) happyTicks--;
+
+        // Preserve manually assigned expressions on NoAI display slimes
+        if (this.isNoAi()) {
+            return;
+        }
 
         ServerLevel serverLevel = (ServerLevel) this.level();
 
         // 1. Tarr panic check
         List<TarrSlimeEntity> nearbyTarrs = serverLevel.getEntitiesOfClass(TarrSlimeEntity.class, getBoundingBox().inflate(10.0D));
         if (!nearbyTarrs.isEmpty()) {
-            setExpression(SlimeExpression.SCARED);
+            setExpression(SlimeExpression.SURPRISED);
             TarrSlimeEntity tarr = nearbyTarrs.getFirst();
             Vec3 away = this.position().subtract(tarr.position()).normalize();
             this.setDeltaMovement(away.x * 0.35, this.onGround() ? 0.35 : this.getDeltaMovement().y, away.z * 0.35);
@@ -501,6 +549,9 @@ public class BaseSlimeEntity extends PathfinderMob {
         // 5. Cute slime bouncy hop movement
         if (this.onGround()) {
             hopCooldown--;
+            if (hopCooldown == 3) {
+                serverLevel.broadcastEntityEvent(this, EVENT_ANTICIPATE);
+            }
             if (hopCooldown <= 0) {
                 float agitationBoost = 1.0F + (getAgitation() / 180.0F);
                 double jumpY = getSpecies().isWaterDependent() ? 0.18D : (0.34D * agitationBoost);
@@ -511,11 +562,20 @@ public class BaseSlimeEntity extends PathfinderMob {
         }
     }
 
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_ANTICIPATE) {
+            this.clientAnticipateSeq++;
+            return;
+        }
+        super.handleEntityEvent(id);
+    }
+
     private void tickPuddleSlime(ServerLevel level) {
         boolean hydrated = this.isInWater() || this.isInWaterOrRain() || getAccessory().protectsPuddleOnLand();
         if (!hydrated) {
             outOfWaterTicks++;
-            setExpression(SlimeExpression.SCARED);
+            setExpression(SlimeExpression.SURPRISED);
             if (outOfWaterTicks % 20 == 0) {
                 level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 2, 0.2, 0.1, 0.2, 0.02);
             }
@@ -528,11 +588,24 @@ public class BaseSlimeEntity extends PathfinderMob {
         outOfWaterTicks = 0;
 
         // Check shyness: >3 other slimes nearby (4 if Rubber Ducky is nearby!)
-        int shyCap = hasFavoriteToyNearby(level) ? 4 : 3;
+        boolean hasDucky = hasFavoriteToyNearby(level);
+        int shyCap = hasDucky ? 4 : 3;
         List<BaseSlimeEntity> otherSlimes = level.getEntitiesOfClass(BaseSlimeEntity.class, getBoundingBox().inflate(5.0D),
                 other -> other != this);
         boolean shy = otherSlimes.size() > shyCap;
-        setExpression(shy ? SlimeExpression.SHY_BLUSH : SlimeExpression.HAPPY);
+        if (vacSurprisedTicks > 0) {
+            setExpression(SlimeExpression.SURPRISED);
+        } else if (agitatedTicks > 0) {
+            setExpression(SlimeExpression.AGITATED);
+        } else if (shy) {
+            setExpression(SlimeExpression.SHY);
+        } else if (hasDucky || happyTicks > 0) {
+            setExpression(SlimeExpression.HAPPY);
+        } else if (level.isDarkOutside() && this.onGround()) {
+            setExpression(SlimeExpression.SLEEPING);
+        } else {
+            setExpression(SlimeExpression.NEUTRAL);
+        }
 
         if (!shy && this.isInWater()) {
             puddlePlortTimer++;
@@ -559,15 +632,25 @@ public class BaseSlimeEntity extends PathfinderMob {
             }
         }
 
-        // Update facial expression dynamically
-        if (getAgitation() >= 60) {
+        // Update 10-state SR2 vector expression (HANDOFF.md Stage 2 #3)
+        if (vacSurprisedTicks > 0) {
+            setExpression(SlimeExpression.SURPRISED);
+        } else if (isAboutToMutateTarr(level)) {
+            setExpression(SlimeExpression.FERAL);
+        } else if (agitatedTicks > 0 || getAgitation() >= 60) {
             setExpression(SlimeExpression.AGITATED);
+        } else if (eatCooldown > 20) {
+            setExpression(SlimeExpression.FEEDING);
+        } else if (!this.onGround()) {
+            setExpression(SlimeExpression.EXCITED);
+        } else if (petCooldown > 0 || happyTicks > 0) {
+            setExpression(SlimeExpression.HAPPY);
         } else if (getHunger() >= 55) {
             setExpression(SlimeExpression.HUNGRY);
-        } else if (eatCooldown > 20) {
-            setExpression(SlimeExpression.OPEN_MOUTH);
+        } else if (level.isDarkOutside()) {
+            setExpression(SlimeExpression.SLEEPING);
         } else {
-            setExpression(SlimeExpression.HAPPY);
+            setExpression(SlimeExpression.NEUTRAL);
         }
 
         // Seek & eat nearby SR2 food or plorts (Honey plort aroma attracts from 8 blocks!)
@@ -589,7 +672,7 @@ public class BaseSlimeEntity extends PathfinderMob {
             }
 
             if (bestTarget != null) {
-                setExpression(SlimeExpression.OPEN_MOUTH);
+                setExpression(SlimeExpression.FEEDING);
                 this.getNavigation().moveTo(bestTarget, 1.15D);
                 if (bestDist <= 1.4D) {
                     ItemStack st = bestTarget.getItem();
