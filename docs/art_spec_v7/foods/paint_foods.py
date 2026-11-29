@@ -889,6 +889,9 @@ def veg_items():
     return out
 
 
+VEG_RISE = {2: 3, 3: 5}                                         # 作物方塊離土面的高度（px）
+
+
 def veg_model_json(name, stage, cubes):
     """作物模型：原版 crop 的 4 片平面（葉子）＋從土裡冒出來的立方體作物。"""
     els = []
@@ -898,7 +901,8 @@ def veg_model_json(name, stage, cubes):
                     "faces": {faces[0]: {"uv": [0, 0, 16, 16], "texture": "#crop"}, faces[1]: {"uv": [16, 0, 0, 16], "texture": "#crop"}}})
     for (cx, cz, size) in cubes.get(stage, []):
         h = size / 2
-        els.append({"from": [cx - h, -1, cz - h], "to": [cx + h, size - 2, cz + h],
+        rise = VEG_RISE.get(stage, 0)                               # 使用者回饋：作物冒高一點（不要被葉子蓋住）
+        els.append({"from": [cx - h, -1 + rise, cz - h], "to": [cx + h, size - 1 + rise, cz + h],
                     "faces": {d: {"texture": "#produce", "uv": skin_uv(size if size in (4, 6) else 4, d)} for d in ("north", "south", "east", "west", "up")}})
     return {"ambientocclusion": False, "render_type": "minecraft:cutout",
             "textures": {"particle": f"mcslime:block/{name}_stage{stage}", "crop": f"mcslime:block/{name}_stage{stage}", "produce": f"mcslime:block/{name}_produce"},
@@ -930,7 +934,8 @@ def veg_preview(V, planes, produce, path):
                 m.box([f[0] + ox, f[1], f[2] + oz], [t[0] + ox, t[1], t[2] + oz], {}, faces={d: {"tex": f"{name}_s{st}", "uv": [0, 0, 16, 16]} for d in faces})
             for (cx, cz, size) in V[name]["cubes"].get(st, []):
                 h = size / 2
-                m.box([ox + cx - h, 14, oz + cz - h], [ox + cx + h, 14 + size - 1, oz + cz + h], f"{name}_produce",
+                rise = VEG_RISE.get(st, 0)
+                m.box([ox + cx - h, 14 + rise, oz + cz - h], [ox + cx + h, 14 + size + rise, oz + cz + h], f"{name}_produce",
                       faces={d: {"uv": skin_uv(size, d)} for d in bm.DIRS})
     bm.render(m, s=6).save(path)
 
