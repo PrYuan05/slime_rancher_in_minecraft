@@ -25,6 +25,8 @@
 | `docs/art_spec_v7/largo_pair_matrix.md` | 171 組可融合配對逐一列出衝突與解法（Yolky 已排除） | Done（腳本產生） |
 | `docs/art_spec_v7/palette_swatches.png` | 21 種色票 | Done（腳本產生） |
 | `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
+| `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
+| `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
 | `docs/art_spec_v7/references/youtube/` | 第 2 輪：7 種的 YouTube 實況縮圖 31 張＋ `SOURCES.txt`（網址、頻道、標題）；據此修正 Ringtail 尾巴、Saber 劍齒／眉丘、Twin 新月分色、Sloomber 鐘形、Yolky 蛋黃與蛋白、Hunter 頭罩 | Done |
 | `docs/art_spec_v7/references/` | SR2 圖示 65 張（史萊姆／晶粉／Gordo）、Steam 官方實機截圖 13 張、Angler 實機截圖 7 張、總覽圖 2 張、取色結果、來源索引 `README.md` | Done |
 
@@ -42,6 +44,7 @@
 
 ## 建議 Antigravity 下一步整合動作（Recommended Next Steps）
 
+0. **優先**：依 `docs/art_spec_v7/TARR_REVISION.md` 的 P0 修正 Tarr（拿掉白色強光、放大笑嘴、身體壓黑、彩虹改細筆觸），再做 P1 咬人動作。
 1. 先實作 `TraitSlot`／`TraitPart`／`SpeciesLook`／`LargoComposer` 與錨點系統（規劃書 §2.2、§6.1），用現有 Pink × Honey 的 GameTest 驗證 Honey 蜂巢冠走新系統。
 2. 依 Batch 1 → 4 順序實作（規劃書 §6.2），每種從 `slime_specs.json` 取色盤與尺寸，並完成鐵律 2 的 7 項檢核。
 3. 加入規劃書 §6.3 的測試：融合對稱性、207 組配對碰撞防護「隱藏」次數為 0、Puddle／Fire／Yolky 不融合。
@@ -52,9 +55,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:02:48 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:11:23 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `21b8cf0` (`21b8cf08b247ca0053c59af2411a3a251e67c201`)
+- **HEAD Commit**: `910a7f7` (`910a7f79a86de3e950852dddcb93f584c26220c4`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -151,6 +154,38 @@ A	docs/art_spec_v7/references/steam/sr2_steam_10.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_11.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_12.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_13.jpg
+A	docs/art_spec_v7/references/youtube/SOURCES.txt
+A	docs/art_spec_v7/references/youtube/hunter_7U-MQIHgT5E.jpg
+A	docs/art_spec_v7/references/youtube/hunter_LG7begUB9Zc.jpg
+A	docs/art_spec_v7/references/youtube/hunter_PG7ZEaSLKKI.jpg
+A	docs/art_spec_v7/references/youtube/hunter_i1d99_x40nA.jpg
+A	docs/art_spec_v7/references/youtube/hunter_vQ1R8jD2z94.jpg
+A	docs/art_spec_v7/references/youtube/hunter_zEpGFBpc8os.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_8PO9nCrpzOY.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_CtvFroyB0GE.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_Y1E8MzFJx6k.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_eekNd-TvUEY.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_qwG9If2HenA.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_rHj-enyAU1k.jpg
+A	docs/art_spec_v7/references/youtube/saber_tTuGuDD7Ta8.jpg
+A	docs/art_spec_v7/references/youtube/saber_yevHIZWwBL0.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_6aLiwRAJRa8.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_RzcZ3pWjVnw.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_T7GHqmXT9Vg.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_VBSTS6yFiuA.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_dYgyOjZSFjc.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_evcJbHD397A.jpg
+A	docs/art_spec_v7/references/youtube/tangle_7ld5jpV9azc.jpg
+A	docs/art_spec_v7/references/youtube/tangle_G_D0GkBS2yw.jpg
+A	docs/art_spec_v7/references/youtube/tangle_IqHzXPCKKHI.jpg
+A	docs/art_spec_v7/references/youtube/tangle_pjpV8b1TbtE.jpg
+A	docs/art_spec_v7/references/youtube/twin_WYNMekGNwGI.jpg
+A	docs/art_spec_v7/references/youtube/twin_sNGHsa9tA98.jpg
+A	docs/art_spec_v7/references/youtube/yolky_2BuvC4Jl47g.jpg
+A	docs/art_spec_v7/references/youtube/yolky_KTF6gDR0SiQ.jpg
+A	docs/art_spec_v7/references/youtube/yolky_o21iNNxiUjc.jpg
+A	docs/art_spec_v7/references/youtube/yolky_po3N6ef4kTA.jpg
+A	docs/art_spec_v7/references/youtube/yolky_rpBA8xMO8lk.jpg
 A	docs/art_spec_v7/slime_specs.json
 A	docs/art_spec_v7/work/build_slime_specs.py
 M	docs/collab/PARTNER_PROGRESS.md
@@ -159,18 +194,13 @@ A	docs/collab/slime_models_plan.md
 
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
-M docs/art_spec_v7/SPECIES_TABLES.md
- M docs/art_spec_v7/largo_pair_matrix.md
- M docs/art_spec_v7/palette_swatches.png
- M docs/art_spec_v7/references/README.md
- M docs/art_spec_v7/slime_specs.json
- M docs/art_spec_v7/work/build_slime_specs.py
- M docs/collab/PARTNER_PROGRESS.md
- M docs/collab/slime_models_plan.md
-?? docs/art_spec_v7/references/youtube/
+M docs/collab/PARTNER_PROGRESS.md
+?? docs/art_spec_v7/TARR_REVISION.md
+?? docs/art_spec_v7/references/tarr/
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `910a7f7` (2026-11-29) docs(art_spec_v7): apply user decisions, add YouTube multi-angle refs — Claude
 - `21b8cf0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `07b247e` (2026-11-29) docs(art_spec_v7): SR2 Batch 1-4 slime model plan, references, Largo fusion rules — Claude
 - `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
