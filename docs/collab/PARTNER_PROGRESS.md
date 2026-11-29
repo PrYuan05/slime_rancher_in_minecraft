@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:08:27 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:13:40 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `15cd86f` (`15cd86f6b266483e4ddb551b013d561be8f11f93`)
+- **HEAD Commit**: `700f240` (`700f24082bb51c5a3d0783143f6e669d65a31e5d`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,12 +83,17 @@ A	docs/art_spec_v7/CHICKEN_REVIEW.md
 A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
 A	docs/art_spec_v7/foods/generated/blockstates/cuberry_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/heart_beet_crop.json
 A	docs/art_spec_v7/foods/generated/blockstates/mint_mango_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/oca_oca_crop.json
+A	docs/art_spec_v7/foods/generated/blockstates/odd_onion_crop.json
 A	docs/art_spec_v7/foods/generated/blockstates/phase_lemon_leaves.json
 A	docs/art_spec_v7/foods/generated/blockstates/pogofruit_leaves.json
 A	docs/art_spec_v7/foods/generated/blockstates/polaricherry_leaves.json
 A	docs/art_spec_v7/foods/generated/blockstates/pomegranite_leaves.json
 A	docs/art_spec_v7/foods/generated/blockstates/prickle_pear_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/silver_parsnip_crop.json
+A	docs/art_spec_v7/foods/generated/blockstates/water_lettuce_crop.json
 A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage0_0.json
 A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage1_0.json
 A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage1_1.json
@@ -102,6 +107,10 @@ A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_0.json
 A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_1.json
 A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_2.json
 A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/heart_beet_crop_stage0.json
+A	docs/art_spec_v7/foods/generated/models/block/heart_beet_crop_stage1.json
+A	docs/art_spec_v7/foods/generated/models/block/heart_beet_crop_stage2.json
+A	docs/art_spec_v7/foods/generated/models/block/heart_beet_crop_stage3.json
 A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage0_0.json
 A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage1_0.json
 A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage1_1.json
@@ -115,6 +124,14 @@ A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_0.json
 A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_1.json
 A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_2.json
 A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/oca_oca_crop_stage0.json
+A	docs/art_spec_v7/foods/generated/models/block/oca_oca_crop_stage1.json
+A	docs/art_spec_v7/foods/generated/models/block/oca_oca_crop_stage2.json
+A	docs/art_spec_v7/foods/generated/models/block/oca_oca_crop_stage3.json
+A	docs/art_spec_v7/foods/generated/models/block/odd_onion_crop_stage0.json
+A	docs/art_spec_v7/foods/generated/models/block/odd_onion_crop_stage1.json
+A	docs/art_spec_v7/foods/generated/models/block/odd_onion_crop_stage2.json
+A	docs/art_spec_v7/foods/generated/models/block/odd_onion_crop_stage3.json
 A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage0_0.json
 A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage1_0.json
 A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage1_1.json
@@ -180,18 +197,41 @@ A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_0.jso
 A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_1.json
 A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_2.json
 A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/silver_parsnip_crop_stage0.json
+A	docs/art_spec_v7/foods/generated/models/block/silver_parsnip_crop_stage1.json
+A	docs/art_spec_v7/foods/generated/models/block/silver_parsnip_crop_stage2.json
+A	docs/art_spec_v7/foods/generated/models/block/silver_parsnip_crop_stage3.json
+A	docs/art_spec_v7/foods/generated/models/block/water_lettuce_crop_stage0.json
+A	docs/art_spec_v7/foods/generated/models/block/water_lettuce_crop_stage1.json
+A	docs/art_spec_v7/foods/generated/models/block/water_lettuce_crop_stage2.json
+A	docs/art_spec_v7/foods/generated/models/block/water_lettuce_crop_stage3.json
 A	docs/art_spec_v7/foods/generated/textures/block/cuberry_blossom.png
 A	docs/art_spec_v7/foods/generated/textures/block/cuberry_fruit.png
 A	docs/art_spec_v7/foods/generated/textures/block/cuberry_leaves.png
 A	docs/art_spec_v7/foods/generated/textures/block/cuberry_log.png
 A	docs/art_spec_v7/foods/generated/textures/block/cuberry_log_top.png
 A	docs/art_spec_v7/foods/generated/textures/block/cuberry_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/heart_beet_produce.png
+A	docs/art_spec_v7/foods/generated/textures/block/heart_beet_stage0.png
+A	docs/art_spec_v7/foods/generated/textures/block/heart_beet_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/heart_beet_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/heart_beet_stage3.png
 A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_blossom.png
 A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_fruit.png
 A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_leaves.png
 A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_log.png
 A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_log_top.png
 A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/oca_oca_produce.png
+A	docs/art_spec_v7/foods/generated/textures/block/oca_oca_stage0.png
+A	docs/art_spec_v7/foods/generated/textures/block/oca_oca_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/oca_oca_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/oca_oca_stage3.png
+A	docs/art_spec_v7/foods/generated/textures/block/odd_onion_produce.png
+A	docs/art_spec_v7/foods/generated/textures/block/odd_onion_stage0.png
+A	docs/art_spec_v7/foods/generated/textures/block/odd_onion_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/odd_onion_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/odd_onion_stage3.png
 A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_blossom.png
 A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_fruit.png
 A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_leaves.png
@@ -222,13 +262,29 @@ A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_leaves.png
 A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_log.png
 A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_log_top.png
 A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_produce.png
+A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage0.png
+A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage3.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_produce.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage0.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_stage3.png
 A	docs/art_spec_v7/foods/generated/textures/item/cuberry.png
+A	docs/art_spec_v7/foods/generated/textures/item/heart_beet.png
 A	docs/art_spec_v7/foods/generated/textures/item/mint_mango.png
+A	docs/art_spec_v7/foods/generated/textures/item/moondew_nectar.png
+A	docs/art_spec_v7/foods/generated/textures/item/oca_oca.png
+A	docs/art_spec_v7/foods/generated/textures/item/odd_onion.png
 A	docs/art_spec_v7/foods/generated/textures/item/phase_lemon.png
 A	docs/art_spec_v7/foods/generated/textures/item/pogofruit.png
 A	docs/art_spec_v7/foods/generated/textures/item/polaricherry.png
 A	docs/art_spec_v7/foods/generated/textures/item/pomegranite.png
 A	docs/art_spec_v7/foods/generated/textures/item/prickle_pear.png
+A	docs/art_spec_v7/foods/generated/textures/item/silver_parsnip.png
+A	docs/art_spec_v7/foods/generated/textures/item/water_lettuce.png
 A	docs/art_spec_v7/foods/paint_foods.py
 A	docs/art_spec_v7/foods/previews/cuberry_tree.png
 A	docs/art_spec_v7/foods/previews/fruit_items.png
@@ -239,6 +295,8 @@ A	docs/art_spec_v7/foods/previews/polaricherry_tree.png
 A	docs/art_spec_v7/foods/previews/pomegranite_tree.png
 A	docs/art_spec_v7/foods/previews/prickle_pear_tree.png
 A	docs/art_spec_v7/foods/previews/trees_all.png
+A	docs/art_spec_v7/foods/previews/veg_crops.png
+A	docs/art_spec_v7/foods/previews/veg_items.png
 A	docs/art_spec_v7/largo_pair_matrix.md
 A	docs/art_spec_v7/machines/build_machines.py
 A	docs/art_spec_v7/machines/machines.json
@@ -699,6 +757,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `700f240` (2026-11-29) wip(art): 5 vegetable crops + moondew nectar (carrot stays vanilla) — Claude
 - `15cd86f` (2026-11-29) wip(art): per-species fruit tree shapes from SR2 in-game references; polaricherry face continuity — Claude
 - `7b27030` (2026-11-29) wip(art): 6 more fruit trees in the approved pogofruit style — Claude
 - `61246ed` (2026-11-29) chore(art): track generated pogofruit models/blockstate (generated/), drop committed pycache — Claude
@@ -708,5 +767,4 @@ A	tools/texture_audit/inspect_texture.py
 - `1a0b477` (2026-11-29) wip(art): pogofruit tree pilot (sapling -> thin-trunk tree with leaves, hanging fruit) + SR2 food icon refs — Claude
 - `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
 - `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
-- `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
