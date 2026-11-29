@@ -28,6 +28,8 @@ EXTRA_TEX = {   # 專案現有貼圖（菜園用）
     "nutrient_soil": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_soil.png",
     "nutrient_soil_side": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png",
     "nutrient_overlay": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png",
+    "nutrient_crystal": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png",
+    "nutrient_pebble": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png",
     "slime_carrot_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/slime_carrot_stage3.png",
     "water_lettuce_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/water_lettuce_stage3.png",
 }
@@ -53,7 +55,7 @@ class Machine:
         self.el = []
         self.extra_views = []
 
-    def box(self, frm, to, t, rot=0.0, origin=None, glow=None, faces=None, bake=True):
+    def box(self, frm, to, t, rot=0.0, origin=None, glow=None, faces=None, bake=True, tilt=None):
         """t：貼圖名（全部面）或 {'side','up','down','south','north','east','west'} 的 dict；faces：個別面的 {'tex','uv','glow'}。"""
         fd = {}
         for dname in DIRS:
@@ -70,7 +72,7 @@ class Machine:
             fd.setdefault(k, {}).update(v)
         if origin is None:
             origin = [(frm[0] + to[0]) / 2, frm[1], (frm[2] + to[2]) / 2]
-        self.el.append({"from": list(frm), "to": list(to), "rot": rot, "origin": list(origin), "faces": fd, "bake": bake})
+        self.el.append({"from": list(frm), "to": list(to), "rot": rot, "origin": list(origin), "faces": fd, "bake": bake, "tilt": tilt})
         return self
 
     def cyl16(self, cx, cz, r, y0, y1, side, up=None, glow=False, bake=True):
@@ -189,23 +191,100 @@ m.cyl16(8, 8, 5, 0, 3, "navy_panel").box([7, 3, 7], [9, 22, 9], "metal_band").cy
 m.box([1, 23, 7], [15, 24, 9], "metal_band", rot=45, origin=[8, 23, 8]).box([1, 23, 7], [15, 24, 9], "metal_band", rot=-45, origin=[8, 23, 8])
 m.box([7, 25, 7], [9, 27, 9], "lime_light", glow=True)
 
+# ---------------------------------------------------------------- 營養土的 3D 碎晶與小石子
+YROTS = (0, 22.5, 45, 67.5, -22.5, -45, -67.5)
+
+
+def nutrient_bits(variant):
+    """回傳一格營養土頂面上的 3D 小元件（方塊座標 px，頂面 y = 16）。兩種擺法（variant 0／1）。
+    碎晶：1.2 px 粗、2–3 px 高的細長小柱，先前後或左右傾斜 ±22.5°、再繞 y 轉 22.5° 的倍數，半數帶一根較短的旁枝；
+    小石子：扁圓石（2.2×0.9×1.6）＋小頂蓋，只繞 y 轉。全部落在 2–14 px 內，和相鄰方塊的元件不會碰到。"""
+    import random
+    rnd = random.Random(1009 + variant * 77)
+    pts = []
+    while len(pts) < 7:
+        x, z = rnd.uniform(2.5, 13.5), rnd.uniform(2.5, 13.5)
+        if all((x - a) ** 2 + (z - b) ** 2 >= 3.4 ** 2 for a, b, _ in pts):
+            pts.append((x, z, "crystal" if len(pts) < 4 else "pebble"))
+    out = []
+    for k, (x, z, kind) in enumerate(pts):
+        yr = rnd.choice(YROTS)
+        u, v = (k * 5 + 1) % 13, (k * 3 + 2) % 11
+        if kind == "crystal":
+            h = rnd.uniform(2.0, 3.0)
+            tilt = (rnd.choice("xz"), rnd.choice((22.5, -22.5)))
+            out.append(dict(frm=[x - 0.6, 15.4, z - 0.6], to=[x + 0.6, 15.4 + h, z + 0.6], tex="nutrient_crystal",
+                            rot=yr, tilt=tilt, origin=[x, 15.4, z], uv=(u, v)))
+            if k % 2 == 0:                                       # 旁枝：較短、往另一邊斜
+                ox_ = 0.9
+                out.append(dict(frm=[x + ox_ - 0.45, 15.4, z - 0.45], to=[x + ox_ + 0.45, 15.4 + h * 0.55, z + 0.45],
+                                tex="nutrient_crystal", rot=yr, tilt=(tilt[0], -tilt[1]), origin=[x + ox_, 15.4, z], uv=(v, u)))
+        else:
+            yr2 = yr + 45 if yr <= 22.5 else yr - 45                # 平躺的扁石：兩塊同高的薄片互轉 45°（從上面看是八角形），只高出地面約 0.35 px
+            r1, r2 = rnd.uniform(1.2, 1.5), rnd.uniform(0.8, 1.05)
+            out.append(dict(frm=[x - r1, 15.9, z - r2], to=[x + r1, 16.32, z + r2], tex="nutrient_pebble",
+                            rot=yr, tilt=None, origin=[x, 15.9, z], uv=(u, v)))
+            out.append(dict(frm=[x - r1 * 0.82, 15.9, z - r2 * 0.82], to=[x + r1 * 0.82, 16.36, z + r2 * 0.82], tex="nutrient_pebble",
+                            rot=yr2, tilt=None, origin=[x, 15.9, z], uv=(v, u)))
+    return out
+
+
+def bit_faces(b):
+    """每個小元件的面從材質上不同位置取小窗（不拉伸：窗的大小 = 面的 px 大小）。"""
+    (x0, y0, z0), (x1, y1, z1) = b["frm"], b["to"]
+    w, h, d = x1 - x0, y1 - y0, z1 - z0
+    u, v = b["uv"]
+    clamp = lambda a, n: min(a, 16 - n)
+    def win(a, bb, du, dv):
+        a, bb = clamp(a, du), clamp(bb, dv)
+        return [round(a, 3), round(bb, 3), round(a + du, 3), round(bb + dv, 3)]
+    return {"up": win(u, v, w, d), "down": win(v, u, w, d), "north": win(u + 1, v, w, h), "south": win(u, v + 1, w, h),
+            "east": win(v, u + 2, d, h), "west": win(v + 2, u, d, h)}
+
+
+def add_soil_block(m, ox, oy, oz, variant, flip):
+    """一格完整的營養土（底圖＋overlay＋3D 元件），flip = 方塊狀態的 y:180。"""
+    m.box([ox, oy, oz], [ox + 16, oy + 16, oz + 16], {"side": "nutrient_soil_side", "up": "nutrient_soil", "down": "nutrient_soil_side"})
+    m.box([ox, oy, oz], [ox + 16, oy + 16.02, oz + 16], {"up": "nutrient_overlay"})
+    for b in nutrient_bits(variant):
+        f, to_, org = list(b["frm"]), list(b["to"]), list(b["origin"])
+        rot = b["rot"]
+        if flip:
+            f, to_ = [16 - to_[0], f[1], 16 - to_[2]], [16 - f[0], to_[1], 16 - f[2]]
+            org = [16 - org[0], org[1], 16 - org[2]]
+        sh = lambda p: [p[0] + ox, p[1] + oy, p[2] + oz]
+        m.box(sh(f), sh(to_), b["tex"], rot=rot, origin=sh(org), tilt=b["tilt"],
+              faces={k: {"uv": uv} for k, uv in bit_faces(b).items()})
+
+
+m = machine("nutrient_soil_patch", "營養土 3×3 近照（3D 碎晶＋小石子）", 3, 3, 1, "nutrient_soil",
+            "營養土方塊：耕地底圖＋營養粉末 overlay＋頂面的 3D 碎晶與小石子。兩種擺法 × 方塊狀態隨機轉 180°，菜園大片鋪開時不會一眼看出重複。",
+            {"頂面": "種植"}, "（靜態；之後可讓碎晶的發光層在夜晚微亮）", ["fandom_GardenNutrientSoil_SR2.jpg"])
+for i in range(3):
+    for j in range(3):
+        add_soil_block(m, i * 16, -16, j * 16, (i + j) % 2, (i * 3 + j) % 3 == 0)
+
+
 # 8. 菜園（7×7）
 m = machine("garden_plot", "菜園地塊 Garden（7×7）", 7, 7, 1, "nutrient_soil",
             "7×7 地塊：米白低框（16 邊形圓角柱收邊）＋專案現有的營養土；右前角是投放用的白色圓頂（頂面萊姆綠功能口），種子丟進圓頂就種下。",
             {"角落圓頂": "丟入作物＝種植／更換作物", "土壤": "收成"},
             "種下時圓頂萊姆綠環轉一圈；營養土上的藍色亮點緩慢閃爍", ["fandom_GardenDefault_SR2.jpg", "fandom_GardenNutrientSoil_SR2.jpg"])
 G = 112
-m.box([4, 0, 4], [G - 4, 3, G - 4], {"side": "nutrient_soil_side", "up": "nutrient_soil"})
-m.box([4, 0, 4], [G - 4, 3.02, G - 4], {"up": "nutrient_overlay"})          # 營養 overlay：同尺寸的第二個元素（預覽抬高 0.02 px 避免深度相同）
+for i in range(7):                                                           # 7×7 格營養土（每格一個方塊：底圖＋overlay＋3D 元件），框蓋在外圈上
+    for j in range(7):
+        if i >= 5 and j >= 5:
+            continue                                                         # 右前角是圓頂
+        add_soil_block(m, i * 16, -13, j * 16, (i * 7 + j) % 2, (i + 2 * j) % 3 == 0)
 for a, b in (([0, 0, 0], [G, 5, 4]), ([0, 0, G - 4], [G, 5, G]), ([0, 0, 4], [4, 5, G - 4]), ([G - 4, 0, 4], [G, 5, G - 4])):
     m.box(a, b, "cream_panel")
 for x, z in ((2, 2), (G - 2, 2), (2, G - 2)):
     m.cyl16(x, z, 3.5, 0, 7, "cream_stave", up="cream_panel")
-for i, x in enumerate(range(12, G - 12, 16)):
-    for j, z in enumerate(range(12, G - 12, 16)):
-        if x > 70 and z > 70:
+for i, x in enumerate(range(8, G, 16)):                                    # 作物種在格子中心，隔一格一株（讓土上的碎晶看得到）
+    for j, z in enumerate(range(8, G, 16)):
+        if (i >= 5 and j >= 5) or (i + j) % 2:
             continue
-        crop = "slime_carrot_stage3" if (i + j) % 2 else "water_lettuce_stage3"
+        crop = "slime_carrot_stage3" if i % 2 else "water_lettuce_stage3"
         m.box([x - 6, 3, z], [x + 6, 15, z + 0.01], {"south": crop, "north": crop}, faces={}).box([x, 3, z - 6], [x + 0.01, 15, z + 6], {"east": crop, "west": crop})
 m.cyl16(G - 14, G - 14, 11, 0, 14, "cream_stave", up="cream_panel").cap_square(G - 14, G - 14, 11, 14, "port_ring", glow=True)
 m.cyl16(G - 14, G - 14, 11.4, 6, 7, "lime_light", up="lime_light", glow=True)
@@ -250,11 +329,19 @@ corral("corral_circle", "圍欄（圓形）",
 C30, S30 = math.cos(math.radians(30)), math.sin(math.radians(30))
 
 
-def rot_y(p, ang, o):
+def rot_y(p, ang, o, tilt=None):
+    """先繞 origin 傾斜（tilt = ('x'|'z', 角度)），再繞 y 軸旋轉（和匯出的 rotation {x/z, y} 一致）。"""
+    x, y, z = p[0] - o[0], p[1] - o[1], p[2] - o[2]
+    if tilt:
+        ax, ta = tilt
+        c, s = math.cos(math.radians(ta)), math.sin(math.radians(ta))
+        if ax == "x":
+            y, z = y * c - z * s, y * s + z * c
+        else:
+            x, y = x * c - y * s, x * s + y * c
     a = math.radians(ang)
-    x, y, z = p[0] - o[0], p[1], p[2] - o[2]
     c, s = math.cos(a), math.sin(a)
-    return np.array([o[0] + x * c + z * s, y, o[2] - x * s + z * c])
+    return np.array([o[0] + x * c + z * s, o[1] + y, o[2] - x * s + z * c])
 
 
 def face_corners(f, t, d):
@@ -275,7 +362,7 @@ def render(m: Machine, s=6.0, ss=2):
     faces = []
     for e in m.el:
         for d, fd in e["faces"].items():
-            TL, TR, BL = (rot_y(p, e["rot"], e["origin"]) for p in face_corners(e["from"], e["to"], d))
+            TL, TR, BL = (rot_y(p, e["rot"], e["origin"], e.get("tilt")) for p in face_corners(e["from"], e["to"], d))
             n = np.cross(BL - TL, TR - TL)
             nn = np.linalg.norm(n)
             if nn == 0:
@@ -365,7 +452,11 @@ def export_json(m: Machine):
         el = {"from": [round(v, 3) for v in e["from"]], "to": [round(v, 3) for v in e["to"]],
               "faces": {d: {"texture": "#" + fd["tex"], **({"uv": fd["uv"]} if fd.get("uv") else {}),
                             **({"glow_layer": "#" + fd["glow"]} if fd.get("glow") else {})} for d, fd in e["faces"].items()}}
-        if e["rot"]:
+        if e.get("tilt"):
+            ax, ta = e["tilt"]
+            el["rotation"] = {"x": ta if ax == "x" else 0, "y": round(e["rot"], 4), "z": ta if ax == "z" else 0,
+                              "origin": [round(v, 3) for v in e["origin"]]}
+        elif e["rot"]:
             el["rotation"] = {"angle": round(e["rot"], 4), "axis": "y", "origin": [round(v, 3) for v in e["origin"]]}
         if not e["bake"]:
             el["render"] = "BER（任意角度，不烘焙）"
@@ -375,7 +466,40 @@ def export_json(m: Machine):
             "sr2_refs": m.refs, "elements": els}
 
 
+def write_soil_models():
+    """把營養土的兩種擺法寫成遊戲用的方塊模型（同 grass_block：第二個同尺寸元素畫 overlay），並寫隨機方塊狀態。"""
+    res = ROOT / "src/main/resources/assets/mcslime"
+    for variant, name in ((0, "nutrient_soil"), (1, "nutrient_soil_alt")):
+        els = [
+            {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+                "down": {"uv": [0, 0, 16, 16], "texture": "#bottom", "cullface": "down"},
+                "up": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "up"},
+                **{d: {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": d} for d in ("north", "south", "west", "east")}}},
+            {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#overlay", "cullface": "up"}}},
+        ]
+        for b in nutrient_bits(variant):
+            el = {"from": [round(v, 3) for v in b["frm"]], "to": [round(v, 3) for v in b["to"]],
+                  "faces": {k: {"uv": uv, "texture": "#crystal" if b["tex"] == "nutrient_crystal" else "#pebble"} for k, uv in bit_faces(b).items()}}
+            if b["tilt"]:
+                ax, ta = b["tilt"]
+                el["rotation"] = {"x": ta if ax == "x" else 0, "y": b["rot"], "z": ta if ax == "z" else 0, "origin": [round(v, 3) for v in b["origin"]]}
+            elif b["rot"]:
+                el["rotation"] = {"angle": b["rot"], "axis": "y", "origin": [round(v, 3) for v in b["origin"]]}
+            els.append(el)
+        model = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                 "textures": {"particle": "mcslime:block/nutrient_soil_side", "top": "mcslime:block/nutrient_soil",
+                              "side": "mcslime:block/nutrient_soil_side", "bottom": "mcslime:block/nutrient_soil_side",
+                              "overlay": "mcslime:block/nutrient_overlay", "crystal": "mcslime:block/nutrient_crystal",
+                              "pebble": "mcslime:block/nutrient_pebble"},
+                 "elements": els}
+        (res / "models/block" / f"{name}.json").write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    bs = {"variants": {"": [{"model": "mcslime:block/nutrient_soil"}, {"model": "mcslime:block/nutrient_soil", "y": 180},
+                            {"model": "mcslime:block/nutrient_soil_alt"}, {"model": "mcslime:block/nutrient_soil_alt", "y": 180}]}}
+    (res / "blockstates/nutrient_soil.json").write_text(json.dumps(bs, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
+    write_soil_models()
     out = HERE / "previews"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.png"):

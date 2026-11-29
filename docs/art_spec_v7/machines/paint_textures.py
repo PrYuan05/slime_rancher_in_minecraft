@@ -497,40 +497,107 @@ def _furrow(seed):
 
 
 def _overlay(j1, j2, seed):
-    """營養 overlay（透明，疊在耕地頂面的第二個元素上）：肥料結晶沉在犁溝裡＋零星的礦物碎屑。
-    結晶 2×2：上排亮刻面（W／L）、下排固有色（B）；碎屑 2×1（S）。發光層只取結晶的亮刻面。"""
+    """營養 overlay（透明，疊在耕地頂面的第二個元素上）：細碎的青色礦物粉末。
+    每粒是斜向的兩段小點（不是方塊）：亮色一對斜點＋暗色一對斜點，每種顏色成對、無孤兒。
+    碎晶和小石子不在這裡，而是模型上真正的 3D 小元素（見 build_machines.py 的 NUTRIENT_BITS）。"""
     import random
     rnd = random.Random(seed * 7 + 3)
     g, glow = blank(), blank()
     used = set()
-    def free(cells):
-        return all(c not in used for c in cells)
-    for i in range(3):                                          # 3 顆結晶：沉在兩道溝裡，上下錯開
-        jj, c0 = (j1, 4) if i % 2 == 0 else (j2, 12)
-        for _ in range(40):
-            y = rnd.randrange(16)
-            x = (c0 + jj[y]) % 16
-            cells = [((x + dx) % 16, (y + dy) % 16) for dx in (-1, 0, 1, 2) for dy in (-1, 0, 1, 2, 3)]
-            if free(cells):
-                break
-        used.update(cells)
-        x2 = (x + 1) % 16
-        top = GRAN["W"] if i < 2 else GRAN["L"]
-        for c, xx, yy in ((top, x, y), (top, x2, y), (GRAN["B"], x, (y + 1) % 16), (GRAN["B"], x2, (y + 1) % 16),
-                          (GRAN["S"], x, (y + 2) % 16), (GRAN["S"], x2, (y + 2) % 16)):
-            g[yy][xx] = c                                       # 2×3：上亮刻面、中固有色、下暗面（每種顏色成對，無孤兒）
-        glow[y][x] = top; glow[y][x2] = top                     # 發光層：亮刻面＋固有色
-        glow[(y + 1) % 16][x] = GRAN["B"]; glow[(y + 1) % 16][x2] = GRAN["B"]
-        glow[(y + 2) % 16][x] = GRAN["S"]; glow[(y + 2) % 16][x2] = GRAN["S"]   # 整顆結晶都微微發光，暗面最弱
-    for i in range(2):                                          # 礦物碎屑：散在脊上（2×1，較暗的青）
-        for _ in range(40):
+    tones = (("W", "B"), ("L", "S"), ("L", "B"), ("B", "S"), ("W", "S"))
+    for a, b in tones:
+        for _ in range(60):
             x, y = rnd.randrange(16), rnd.randrange(16)
-            cells = [((x + dx) % 16, (y + dy) % 16) for dx in (-1, 0, 1, 2) for dy in (-1, 0, 1)]
-            if free(cells):
+            d = rnd.choice((1, -1))                              # 往右下或左下斜
+            pts = [(x, y, a), (x + d, y + 1, a), (x + 2 * d, y + 1, b), (x + 3 * d, y + 2, b)]
+            cells = {((px_ + dx) % 16, (py_ + dy) % 16) for px_, py_, _ in pts for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            if not cells & used:
                 break
-        used.update(cells)
-        g[y][x] = GRAN["S"]; g[y][(x + 1) % 16] = GRAN["S"]
+        used |= {(px_ % 16, py_ % 16) for px_, py_, _ in pts}
+        used |= cells
+        for px_, py_, k in pts:
+            g[py_ % 16][px_ % 16] = GRAN[k]
+            if k == a:
+                glow[py_ % 16][px_ % 16] = GRAN[k]
     return g, glow
+
+
+def _facets(pal, seed, ncell, keys, emboss=0.9):
+    """環面 Voronoi 刻面：每個刻面一個色階（keys 依亮度分配），刻面邊界左上亮、右下暗（像 amethyst_block／gravel 的切面）。"""
+    import random
+    rnd = random.Random(seed)
+    pts = [(rnd.uniform(0, 16), rnd.uniform(0, 16)) for _ in range(ncell)]
+    lv = [rnd.random() for _ in range(ncell)]
+    def near(x, y):
+        best = None
+        for i, (px_, py_) in enumerate(pts):
+            dx = min(abs(x - px_), 16 - abs(x - px_))
+            dy = min(abs(y - py_), 16 - abs(y - py_))
+            d = dx * dx + dy * dy
+            if best is None or d < best[0]:
+                best = (d, i)
+        return best[1]
+    cid = [[near(x + 0.5, y + 0.5) for x in range(16)] for y in range(16)]
+    order = sorted(range(ncell), key=lambda i: lv[i])
+    rank = {i: r / max(1, ncell - 1) for r, i in enumerate(order)}
+    nk = len(keys)
+    key = [[keys[min(nk - 2, int(rank[cid[y][x]] * (nk - 1)))] for x in range(16)] for y in range(16)]
+    lighter = {keys[i]: keys[i - 1] for i in range(1, nk)}
+    darker = {keys[i]: keys[i + 1] for i in range(nk - 1)}
+    for y in range(16):
+        for x in range(16):
+            c = cid[y][x]
+            up, left = cid[(y - 1) % 16][x], cid[y][(x - 1) % 16]
+            down, right = cid[(y + 1) % 16][x], cid[y][(x + 1) % 16]
+            if (down != c or right != c) and key[y][x] in darker:
+                key[y][x] = darker[key[y][x]]                    # 刻面右下緣：暗一階
+            elif (up != c or left != c) and key[y][x] in lighter and rnd.random() < emboss:
+                key[y][x] = lighter[key[y][x]]                   # 刻面左上緣：亮一階
+    for _ in range(3):                                           # 清孤兒像素
+        for y in range(16):
+            for x in range(16):
+                nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
+                if key[y][x] not in nb:
+                    key[y][x] = max(set(nb), key=nb.count)
+    return [[pal[k] for k in r] for r in key]
+
+
+CRYS = dict(W=H(166, 22, 96), L=H(174, 40, 90), B=H(184, 58, 80), b=H(186, 60, 76), S=H(196, 64, 66), D=H(208, 66, 54), O=H(220, 66, 42))
+PEBB = dict(L=H(36, 26, 64), l=H(34, 28, 60), B=H(30, 32, 51), b=H(28, 33, 47), S=H(22, 36, 39), D=H(14, 40, 30), O=H(4, 44, 22))
+
+
+def _pick(name, gen, kind="block", tries=500):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ta", ROOT / "tools" / "texture_audit" / "inspect_texture.py")
+    ta = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ta)
+    stats = {}
+    for seed in range(tries):
+        g = gen(seed)
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), g[y][x])
+        rep, _ = ta.audit(im, kind)
+        bad = [n for n, _, l, _ in rep.rows if l != "✅"]
+        if not bad:
+            print(f"   {name}：種子 {seed} 全部通過")
+            return g
+        for n in bad:
+            stats[n] = stats.get(n, 0) + 1
+    raise SystemExit(f"{name} 找不到全部通過的種子：{stats}")
+
+
+@tex("nutrient_crystal", "block")
+def _():
+    """3D 碎晶用的結晶材質（青藍刻面，參考原版 amethyst_block 的刻面結構）。碎晶元素各面從不同位置取 2×3 px 的小窗。"""
+    return {"": _pick("nutrient_crystal", lambda s: _facets(CRYS, s, 7, ["W", "L", "B", "b", "S", "D", "O"]))}
+
+
+@tex("nutrient_pebble", "block")
+def _():
+    """3D 小石子用的石材（比土偏灰的暗棕卵石，參考原版 gravel 的圓塊像素簇）。"""
+    return {"": _pick("nutrient_pebble", lambda s: _facets(PEBB, s, 11, ["L", "l", "B", "b", "S", "D", "O"], emboss=0.7))}
 
 
 @tex("nutrient_soil", "block")
