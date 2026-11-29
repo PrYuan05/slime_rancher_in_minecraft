@@ -267,7 +267,7 @@ for i in range(3):
 # 8. 菜園（7×7 營養土＋外圈一圈欄杆地磚 = 9×9 佔地）
 m = machine("garden_plot", "菜園地塊 Garden（7×7 土＋外圈欄杆）", 9, 9, 1, "nutrient_soil",
             "7×7 營養土（全部可種）＋外圍一圈「欄杆方塊」：本體是淺灰地磚，白色寬欄杆（頂面藍螺栓）只立在靠土那一半的頂面上，"
-            "和土方塊完全不重疊（不穿模）。右前角那格放投放圓頂（多層收小的半球白殼＋藍底座、對角兩顆 3D 小黃燈、正面綠色齒輪投放口＋向上箭頭）。",
+            "和土方塊完全不重疊（不穿模）。右前角那格放投放圓頂（三層倒角方塊由下往上收小：藍底座＋白殼、對角兩顆小方塊黃燈、正面綠色齒輪投放口＋向上箭頭）。",
             {"角落圓頂投放口": "丟入作物＝種植／更換作物", "土壤": "收成"},
             "種下時齒輪圖示的萊姆綠環轉一圈；兩顆黃燈閃一下", ["fandom_GardenDefault_SR2.jpg", "fandom_GardenNutrientSoil_SR2.jpg"])
 G = 144                                                                      # 9×9 格
@@ -294,21 +294,28 @@ for x, z in ((12, 12), (G - 12, 12), (12, G - 12)):                          # �
         m.el[-1 - k]["faces"].update({d: {"tex": "garden_dome_side", "uv": [0, 0, 3.6, 7]} for d in ("north", "south", "east", "west")})
 # 投放圓頂：坐在右前角那格地磚上（半徑 7.5，不超出這一格），多層收小的 16 邊形疊出半球
 DX = DZ = G - 8
-tiers = [(7.5, 0, 3, "blue"), (7.4, 3, 6, "cream"), (7.0, 6, 8.5, "cream"), (6.3, 8.5, 10.5, "cream"), (5.3, 10.5, 12, "cream"), (4.0, 12, 13, "cream"), (2.4, 13, 13.6, "cream")]
-for r, y0, y1, part in tiers:
-    m.cyl16(DX, DZ, r, TOP + y0, TOP + y1, "garden_dome_side", up="garden_dome_top")
-    uv = [0, 12, 3, 15] if part == "blue" else [0, 1, 3, 4]
-    for k in range(8):
-        m.el[-1 - k]["faces"].update({d: {"tex": "garden_dome_side", "uv": uv} for d in ("north", "south", "east", "west")})
-for ang in (-45, 135):                                                       # 兩顆 3D 小黃燈：在 y≈+10.5 那層的頂面、對角線上
-    a = math.radians(ang)
-    lx, lz = DX + math.cos(a) * 5.6, DZ + math.sin(a) * 5.6
-    m.cyl16(lx, lz, 1.4, TOP + 10.3, TOP + 11.9, "lamp_yellow", up="lamp_yellow", glow=True)
-    for k in range(8):
-        for d in ("north", "south", "east", "west", "up"):
-            m.el[-1 - k]["faces"][d]["uv"] = [6, 6, 7, 7]
-        m.el[-1 - k]["faces"]["up"]["glow"] = "lamp_yellow_glow"
-m.box([DX - 4, TOP + 2.5, DZ + 6.0], [DX + 4, TOP + 12.5, DZ + 7.9], "cream_panel",       # 正面投放面板（朝外，玩家從欄杆外投）
+def chamfer_tier(cx, cz, h, y0, y1, side_rows, top_tex):
+    """倒角方塊（兩個錯開 1 px 的方塊，四角各缺一格）。頂面 UV 和世界座標對齊（以中心為貼圖中心），兩個方塊重疊處取到同一批像素。"""
+    for (ax, az), dy in (((h, h - 1), 0.0), ((h - 1, h), 0.004)):
+        f, to_ = [cx - ax, y0, cz - az], [cx + ax, y1 + dy, cz + az]
+        top_uv = [f[0] - cx + 8, f[2] - cz + 8, to_[0] - cx + 8, to_[2] - cz + 8]
+        faces = {"up": {"tex": top_tex, "uv": top_uv}}
+        for d in ("north", "south"):
+            faces[d] = {"tex": "garden_dome_side", "uv": [8 - ax, side_rows[0], 8 + ax, side_rows[1]]}
+        for d in ("east", "west"):
+            faces[d] = {"tex": "garden_dome_side", "uv": [8 - az, side_rows[0], 8 + az, side_rows[1]]}
+        m.box(f, to_, {"up": top_tex, "side": "garden_dome_side"}, faces=faces)
+
+
+# 三層倒角方塊（由下往上收小）：第 1 層下半藍底座、上半白殼；第 2 層白殼；第 3 層頂蓋（圓形接縫）
+chamfer_tier(DX, DZ, 7.5, TOP + 0, TOP + 7, (5, 12), "cream_panel")     # 貼圖 v 5–12：上 3 px 白殼、下 4 px 藍底座
+chamfer_tier(DX, DZ, 6.0, TOP + 7, TOP + 11, (0, 4), "cream_panel")
+chamfer_tier(DX, DZ, 4.5, TOP + 11, TOP + 13.5, (1, 3.5), "garden_dome_top")
+for sx, sz in ((-1, -1), (1, 1)):                                           # 兩顆小方塊黃燈：第 2 層頂面的對角上
+    lx, lz = DX + sx * 4.6, DZ + sz * 4.6
+    m.box([lx - 0.8, TOP + 11, lz - 0.8], [lx + 0.8, TOP + 12.3, lz + 0.8], "lamp_yellow", glow=True,
+          faces={d: {"uv": [9, 9, 10.6, 10.3] if d != "up" else [7.5, 7.5, 9.1, 9.1]} for d in ("north", "south", "east", "west", "up")})   # 側面取偏黃的那段、頂面取亮一點
+m.box([DX - 4, TOP + 1.5, DZ + 6.6], [DX + 4, TOP + 11.5, DZ + 7.9], "cream_panel",       # 正面投放面板（朝外，玩家從欄杆外投）
       faces={"south": {"tex": "garden_dome_front", "glow": "garden_dome_front_glow", "uv": [4, 4, 12, 14]}})
 for i, x in enumerate(range(24, G - 16, 16)):                               # 作物種在格子中心，隔一格一株（讓土上的碎晶看得到）
     for j, z in enumerate(range(24, G - 16, 16)):
@@ -332,6 +339,16 @@ for e in _g.el:
     if _inside(e):
         e2 = dict(e); e2["faces"] = {k: dict(v) for k, v in e["faces"].items()}
         sh = lambda p: [p[0] - (G - 48), p[1], p[2] - (G - 48)]
+        e2["from"], e2["to"], e2["origin"] = sh(e["from"]), sh(e["to"]), sh(e["origin"])
+        m.el.append(e2)
+m = machine("garden_dome", "投放圓頂近照（三層倒角方塊）", 1, 1, 1, "nutrient_soil",
+            "三層倒角方塊由下往上收小：第 1 層下半藍底座、上半白殼；第 2 層白殼（頂面對角兩顆小方塊黃燈）；第 3 層頂蓋（圓形接縫）。正面投放面板：深色凹口裡的萊姆綠齒輪＋藍帶向上箭頭。",
+            {"正面投放口": "丟入作物＝種植／更換作物"}, "種下時齒輪的萊姆綠環轉一圈；兩顆黃燈閃一下", ["fandom_GardenDefault_SR2.jpg"])
+for e in _g.el:
+    xs = [e["from"][0], e["to"][0]]; zs = [e["from"][2], e["to"][2]]
+    if min(xs) >= G - 16 - 1e-6 and min(zs) >= G - 16 - 1e-6 and e["from"][1] >= TOP - 0.01:
+        e2 = dict(e); e2["faces"] = {k: dict(v) for k, v in e["faces"].items()}
+        sh = lambda p: [p[0] - (G - 16), p[1] - TOP, p[2] - (G - 16)]
         e2["from"], e2["to"], e2["origin"] = sh(e["from"]), sh(e["to"]), sh(e["origin"])
         m.el.append(e2)
 m = _g
@@ -562,7 +579,7 @@ def main():
     tiles = []
     for m in M:
         big = max(m.w, m.d)
-        s = 7 if big <= 1 else 5 if big <= 3 else 3.2 if big <= 5 else 2.4
+        s = 20 if m.id == "garden_dome" else 7 if big <= 1 else 5 if big <= 3 else 3.2 if big <= 5 else 2.4
         img = render(m, s=s)
         img.save(out / f"{m.id}.png", optimize=True)
         tiles.append((m, img))

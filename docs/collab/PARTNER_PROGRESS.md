@@ -67,9 +67,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:53:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:04:05 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3f8d7e6` (`3f8d7e66d2df1f95d0c5a79f5fd7f0295f31ad9e`)
+- **HEAD Commit**: `d9cd0cc` (`d9cd0cc6ccb8668c08db14f90511dc28a6446add`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -105,10 +105,12 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_front.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_front_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_side.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top.png
-A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_paver.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_rail_side.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_rail_top.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_glass.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_tile.png
@@ -137,10 +139,12 @@ A	docs/art_spec_v7/machines/textures/garden_dome_front.png
 A	docs/art_spec_v7/machines/textures/garden_dome_front_glow.png
 A	docs/art_spec_v7/machines/textures/garden_dome_side.png
 A	docs/art_spec_v7/machines/textures/garden_dome_top.png
-A	docs/art_spec_v7/machines/textures/garden_dome_top_glow.png
+A	docs/art_spec_v7/machines/textures/garden_paver.png
 A	docs/art_spec_v7/machines/textures/garden_rail_side.png
 A	docs/art_spec_v7/machines/textures/garden_rail_top.png
 A	docs/art_spec_v7/machines/textures/glass.png
+A	docs/art_spec_v7/machines/textures/lamp_yellow.png
+A	docs/art_spec_v7/machines/textures/lamp_yellow_glow.png
 A	docs/art_spec_v7/machines/textures/lime_light.png
 A	docs/art_spec_v7/machines/textures/lime_light_glow.png
 A	docs/art_spec_v7/machines/textures/market_tile.png
@@ -358,28 +362,16 @@ A	tools/texture_audit/inspect_texture.py
 ```text
 M docs/art_spec_v7/machines/build_machines.py
  M docs/art_spec_v7/machines/machines.json
- M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/previews/_all.png
  M docs/art_spec_v7/machines/previews/garden_corner.png
  M docs/art_spec_v7/machines/previews/garden_plot.png
- M docs/art_spec_v7/machines/textures/README.md
- M docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top.png
- D docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top_glow.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/garden_dome_top.png
- D docs/art_spec_v7/machines/textures/garden_dome_top_glow.png
- M docs/art_spec_v7/machines/textures/nutrient_crystal.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_paver.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow_glow.png
-?? docs/art_spec_v7/machines/textures/garden_paver.png
-?? docs/art_spec_v7/machines/textures/lamp_yellow.png
-?? docs/art_spec_v7/machines/textures/lamp_yellow_glow.png
+?? docs/art_spec_v7/machines/previews/garden_dome.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
 - `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
 - `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
 - `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
@@ -389,5 +381,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
 - `b5ce356` (2026-11-29) art(nutrient_soil): farmland-based top + soil side; plan decisions recorded — Claude
 - `1a6ec58` (2026-11-29) docs(machines): v2 plan — 9 existing machines, drawable corrals, audited textures — Claude
-- `6d8f5f0` (2026-11-29) docs(machines): multi-block machine & workstation appearance plan — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
