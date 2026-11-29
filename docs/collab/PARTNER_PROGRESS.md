@@ -68,9 +68,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:25:21 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:26:26 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f0e7bf1` (`f0e7bf1ede43413e1794eae8942759cc23d4c576`)
+- **HEAD Commit**: `1a74f27` (`1a74f27387f8af5600177766d167f5a1577cc68a`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -391,11 +391,11 @@ M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/textures/nutrient_crystal.png
  M docs/art_spec_v7/machines/textures/refinery_terminal_front.png
  M docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
- M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
 - `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
 - `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
 - `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
@@ -405,5 +405,4 @@ M docs/art_spec_v7/machines/paint_textures.py
 - `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
 - `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
 - `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
-- `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

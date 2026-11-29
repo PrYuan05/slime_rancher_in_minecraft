@@ -828,58 +828,26 @@ def _():
     return {"": g}
 
 
-PINKP = dict(W=H(345, 20, 99), L=H(338, 42, 99), B=H(330, 58, 98), S=H(322, 64, 86), D=H(312, 66, 71))
-
-
 @tex("refinery_terminal_front", "chiseled", glow=True)
 def _():
-    """精煉爐終端（＝現有的 refinery 方塊）：照遊戲裡現在那張精煉爐貼圖重畫，讓玩家認得出來——
-    米白外框；粗橘色管線（3 px）在膠囊頂上拱起、兩側往下；上方兩角青色大方塊、兩側中段青色小接口；
-    正中央灰色金屬框＋深色框的膠囊觀察窗（青色玻璃、一顆粉紅晶粉）。
-    原圖左右不對稱、有 12 個孤兒像素，這裡改成左右對稱（面板類貼圖的規則）並清掉孤兒。"""
-    g = panel(CREAM)
+    """精煉爐終端（＝現有的 refinery 方塊）正面：和組成後的精煉爐同一套語言——組成後這一格就是投入艙口，
+    所以照艙口畫：深槍灰面板、上緣橘色護唇、中間萊姆綠凸環＋深色投入孔（比艙口小一號）、下方兩角綠色指示燈；
+    另外在護唇下加一條青色狀態燈條，表示這是終端。"""
+    g = panel(GUN)
     glow = blank()
-    def put(x, y, c, lit=False):
-        g[y][x] = c
-        if lit:
-            glow[y][x] = c
-    # 粗橘色管線：頂上一道拱（y 1–3），兩側直管（x 1–3、12–14，y 4–13）；外側亮、內側暗
-    for x in range(4, 12):
-        put(x, 1, ORG["W"] if x < 8 else ORG["L"]); put(x, 2, ORG["B"]); put(x, 3, ORG["S"])
-    for y in range(4, 14):
-        put(1, y, ORG["L"]); put(2, y, ORG["B"]); put(3, y, ORG["S"])          # 兩根直管的明暗互為鏡射（外亮內暗），左右對稱
-        put(12, y, ORG["S"]); put(13, y, ORG["B"]); put(14, y, ORG["b"])
-    # 上方兩角：青色大方塊（3×3，左上亮右下暗）
-    for (x0, y0) in ((1, 1), (12, 1)):
-        for dy in range(3):
-            for dx in range(3):
-                k = "L" if dy == 0 or (dx == 0 and dy == 1) else "B"     # 上排與左上亮、其餘固有色（兩色都成片，無孤兒）
-                put(x0 + dx, y0 + dy, CYAN[k], True)
-    # 兩側中段：青色小接口（2×2）
-    for (x0) in (1, 13):
-        for dy in range(2):
-            for dx in range(2):
-                put(x0 + dx, 8 + dy, CYAN["L"] if dy == 0 else CYAN["B"], True)
-    # 膠囊：灰色金屬框（x 4–11）→ 深色框（x 5–10）→ 青色玻璃（x 6–9），上下圓角
-    for y in range(4, 15):
-        for x in range(4, 12):
-            corner = (y in (4, 14)) and x in (4, 11)
-            if corner:
-                put(x, y, ORG["S"] if y == 4 else CREAM["S"])          # 膠囊的圓角：上方接管線內側、下方接外框暗邊
-                continue
-            if x in (4, 11) or y in (4, 14):
-                put(x, y, METAL["L"] if (x == 4 or y == 4) else METAL["S"])
-            elif x in (5, 10) or y in (5, 13):
-                put(x, y, NAVY["S"] if (x == 5 or y == 5) else NAVY["D"])
-            else:
-                tt = (x - 7.5) + (y - 9)
-                put(x, y, CYAN["W"] if tt < -3 else CYAN["L"] if tt < -1 else CYAN["B"] if tt < 2 else CYAN["S"], True)
-    for (x, y, k) in ((7, 8, "W"), (8, 8, "W"), (7, 9, "L"), (8, 9, "L"), (7, 10, "B"), (8, 10, "B"), (7, 11, "S"), (8, 11, "S")):
-        put(x, y, PINKP[k])                                     # 粉紅晶粉：上亮下暗（成對直排）；被玻璃照亮，本身不發光
-        glow[y][x] = (0, 0, 0, 0)
-    for (x, y) in ((6, 9), (9, 9), (6, 10), (9, 10)):
-        put(x, y, PINKP["B"])
-        glow[y][x] = (0, 0, 0, 0)
+    for x in range(1, 15):                                       # 橘色護唇（同艙口）
+        g[1][x] = ORG["W"] if x < 6 else ORG["L"]; g[2][x] = ORG["B"]; g[3][x] = ORG["S"]
+    for x in range(5, 11):                                       # 青色狀態燈條
+        g[5][x] = CYAN["L"]; glow[5][x] = CYAN["L"]
+        g[6][x] = CYAN["B"]; glow[6][x] = CYAN["B"]
+    def ring(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 10.5)
+        return LIME["W"] if tt < -2.5 else LIME["L"] if tt < -0.5 else LIME["B"] if tt < 1.5 else LIME["S"]
+    disc(g, 8, 10.5, 3.6, ring, ring=2.0)
+    disc(glow, 8, 10.5, 3.6, ring, ring=2.0)
+    disc(g, 8, 10.5, 2.0, lambda x, y, d: GUN["O"] if (x + y) < 17 else GUN["D"])
+    for x, y in ((2, 13), (3, 13), (12, 13), (13, 13)):          # 下方兩角綠色指示燈（同艙口）
+        g[y][x] = LIME["L"]; glow[y][x] = LIME["L"]
     return {"": g, "_glow": glow}
 
 
