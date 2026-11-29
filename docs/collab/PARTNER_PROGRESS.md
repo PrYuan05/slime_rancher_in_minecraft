@@ -65,9 +65,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:58:20 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:58:34 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b5ce356` (`b5ce3565973a7b01ea7f09b9fff9c05bd55e1e75`)
+- **HEAD Commit**: `9fb10d0` (`9fb10d0389f1653779d50435a3fc3a33a8bf5a99`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -310,20 +310,17 @@ A	docs/art_spec_v7/work/build_slime_specs.py
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/collab/machines_plan.md
 A	docs/collab/slime_models_plan.md
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
+M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
- M src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
- M src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
 - `b5ce356` (2026-11-29) art(nutrient_soil): farmland-based top + soil side; plan decisions recorded — Claude
 - `1a6ec58` (2026-11-29) docs(machines): v2 plan — 9 existing machines, drawable corrals, audited textures — Claude
 - `6d8f5f0` (2026-11-29) docs(machines): multi-block machine & workstation appearance plan — Claude
@@ -333,5 +330,4 @@ M src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 - `07b247e` (2026-11-29) docs(art_spec_v7): SR2 Batch 1-4 slime model plan, references, Largo fusion rules — Claude
 - `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
 - `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
-- `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->
