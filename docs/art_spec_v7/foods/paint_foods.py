@@ -903,30 +903,49 @@ def cabbage_textures():
     import random
     rnd = random.Random(11)
     P, A = ramp(278, 44, 66), ramp(182, 54, 86)
-    # 菜球側面：紫色斑駁＋淺青色葉脈漩渦（像參考圖的淺色 S 形葉脈）
+    # 菜球側面：參考圖的「一層層包起來的葉子」——紫色斑駁底，上面幾道大弧線是葉片邊緣（淺色），
+    # 弧線內側 2 px 稍亮（疊在上面的那片葉子），每片葉子中間一條淡色主脈；上緣透出一點青色菜心。
     side = [[P["B"]] * 16 for _ in range(16)]
-    for _ in range(40):
+    for _ in range(34):
         x, y = rnd.randrange(16), rnd.randrange(16)
-        k = rnd.choice(("L", "S", "S", "L", "D"))
-        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+        k = rnd.choice(("S", "S", "D", "L"))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
             side[(y + dy) % 16][(x + dx) % 16] = P[k]
-    for (cx, cy, r0, a0) in ((5, 6, 4.5, 0.4), (11, 11, 4.0, 2.6), (12, 3, 3.0, 4.4)):
-        for i in range(26):                                      # 漩渦葉脈（由外往內捲）
-            t = i / 25
-            r = r0 * (1 - t * 0.8)
-            ang = a0 + t * 4.2
-            x, y = int(round(cx + math.cos(ang) * r)), int(round(cy + math.sin(ang) * r))
-            if 0 <= x < 16 and 0 <= y < 16:
-                side[y][x] = A["L"] if t < 0.5 else A["W"]
-    for x in range(16):                                          # 上緣兩排透出青色菜心
-        side[0][x] = A["B"]; side[1][x] = A["L"] if x % 3 else A["B"]
+    leaves = ((3.5, 3, 4.5), (12.5, 2, 4.0), (8, 7, 6.0), (1, 10, 4.0), (15, 11, 4.0))   # 葉片（中心 x、葉頂 y、半寬）：倒 U 形葉緣，後面的先畫
+    for (ci, ti, wi) in leaves:
+        for x in range(16):
+            u = (x + 0.5 - ci) / wi
+            if abs(u) > 1.05:
+                continue
+            yy = ti + u * u * 7.5
+            ye = int(round(yy))
+            for y in range(max(0, ye + 1), min(16, ye + 3)):     # 葉緣內側稍亮（疊在上面的葉子）
+                side[y][x] = P["L"]
+            for y in range(max(0, ye + 3), 16):                  # 葉片內部：蓋掉後面葉子的葉緣
+                if side[y][x] in (P["W"],):
+                    side[y][x] = P["B"]
+            if 0 <= ye < 16:
+                side[ye][x] = P["W"]                             # 葉緣
+        cx = int(ci)
+        for y in range(int(ti) + 2, 16):                         # 主脈
+            if 0 <= cx < 16 and y % 3 != 2:
+                side[y][cx] = P["L"]
+    for x in range(16):                                          # 上緣透出青色菜心
+        side[0][x] = A["L"] if x % 4 else A["B"]
+        side[1][x] = A["B"] if (x + 1) % 5 else P["L"]
+    # 菜球頂面：青色菜心，幾層同心的葉片弧線往中間包，外圈一圈紫色外葉
     top = [[P["B"]] * 16 for _ in range(16)]
     for y in range(16):
         for x in range(16):
-            r = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            rr = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
             ang = math.atan2(y + 0.5 - 8, x + 0.5 - 8)
-            sw = (ang + r * 0.6) % (2 * math.pi) < 1.5
-            top[y][x] = (A["W"] if r < 1.3 else A["L"] if sw else A["B"]) if r < 5 else (P["L"] if sw else P["B"]) if r < 7 else P["S"]
+            wob = rr + 0.9 * math.sin(ang * 3 + rr * 0.5)         # 葉片層（不是正圓，像葉緣）
+            if wob < 6.2:
+                layer = int(wob / 1.6)
+                edge = (wob % 1.6) > 1.15
+                top[y][x] = A["W"] if layer == 0 and not edge else (A["L"] if edge else (A["B"] if layer % 2 else A["S"] if layer == 3 else A["B"]))
+            else:
+                top[y][x] = P["L"] if (wob % 1.6) > 1.15 else P["B"] if rr < 7.2 else P["S"]
     # 地上的大葉子：葉柄在下（y 15）、葉尖在上，鋸齒葉緣，淺色主脈＋側脈
     leaf = blank()
     for y in range(16):

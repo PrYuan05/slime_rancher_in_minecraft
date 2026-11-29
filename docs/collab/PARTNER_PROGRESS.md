@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:38:44 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:40:54 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `2303a76` (`2303a761854fd824abb4b3d67e3c4f69dd8f406f`)
+- **HEAD Commit**: `26a9d66` (`26a9d668d5f54cd7744564e2bba72354e8c1badf`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -430,6 +430,9 @@ A	docs/art_spec_v7/review/batch2_ingame.png
 A	docs/art_spec_v7/review/batch3_ingame.png
 A	docs/art_spec_v7/review/batch4_night.png
 A	docs/art_spec_v7/review/batch4_vs_sr2.png
+A	docs/art_spec_v7/review/body_textures_before_after.png
+A	docs/art_spec_v7/review/body_textures_new_all.png
+A	docs/art_spec_v7/review/veg_crops_cabbage.png
 A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
 M	docs/collab/PARTNER_PROGRESS.md
@@ -493,6 +496,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `26a9d66` (2026-11-29) docs(review): in-game before/after of 3D-painted slime body textures — Claude
 - `2303a76` (2026-11-29) wip(slime): twin blue covers the upper-left half seen from the front, pale boundary line — Claude
 - `99d8e54` (2026-11-29) wip(art): water lettuce cabbage after the user's reference; slime translucency tiers + cotton beige — Claude
 - `1f7e9ec` (2026-11-29) wip(art): water lettuce as a cabbage (head + cap + 4 outward-leaning outer leaves); produce back at soil level — Claude
@@ -502,5 +506,4 @@ A	tools/texture_audit/inspect_texture.py
 - `37e823c` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `5009ef8` (2026-11-29) wip(art): denser vegetable crop leaves (mirrored overlay + potato broad leaves); veg crop refs — Claude
 - `62b5555` (2026-11-29) docs(review): in-game review of Batch 1-4 slimes (main fc74377) with SR2 comparison — Claude
-- `700f240` (2026-11-29) wip(art): 5 vegetable crops + moondew nectar (carrot stays vanilla) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
