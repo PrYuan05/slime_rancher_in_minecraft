@@ -32,6 +32,7 @@
 | `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
 | `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
 | `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
+| `docs/art_spec_v7/CHICKEN_REVIEW.md` | Hen Hen 雞群評價：三隻像「換了顏色的原版雞」；問題依嚴重度：體型直立（SR2 是橫向胖橢圓）、Roostro 配色顛倒（應為墨綠身體＋栗棕頭頸）、Chickadoo 太黃（應為杏橘）、Hen Hen 偏冷灰、雞冠方磚、嘴太大；附 SR2 取色與修改尺寸 | Done |
 | `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
 | `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
 | `docs/art_spec_v7/references/youtube/` | 第 2 輪：7 種的 YouTube 實況縮圖 31 張＋ `SOURCES.txt`（網址、頻道、標題）；據此修正 Ringtail 尾巴、Saber 劍齒／眉丘、Twin 新月分色、Sloomber 鐘形、Yolky 蛋黃與蛋白、Hunter 頭罩 | Done |
@@ -47,7 +48,8 @@
 - [x] Largo 飾件可以視覺超出 hitbox。
 - [x] 機器：先換現有 9 台；地塊 7×7；圍欄真的擋史萊姆、範圍可自己拉。
 - [x] 圍欄面積上限 7×7／11×11／15×15（已改 `RanchZoneTier`）；Tarr 也擋；營養土參考原版耕地。
-- 目前無阻礙項目。
+- [ ] **雞的路線**：維持自訂 `SRChickenModel`（建議，才做得出 SR2 的胖橢圓體型）還是回到 art_spec_v6 §5 的「原版雞＋變種貼圖」？決定後可畫新的三張雞貼圖。
+
 
 ---
 
@@ -65,9 +67,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:26:29 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:44:04 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `45ed0c6` (`45ed0c6ad96a165dd127c213b68bbe1ea917a8d5`)
+- **HEAD Commit**: `fc96ada` (`fc96ada211d498e5fbb4f3597f7b78e7166e077c`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -334,21 +336,37 @@ A	tools/texture_audit/inspect_texture.py
 
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
-M docs/art_spec_v7/machines/paint_textures.py
+M docs/art_spec_v7/machines/build_machines.py
+ M docs/art_spec_v7/machines/machines.json
+ M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/previews/_all.png
  M docs/art_spec_v7/machines/previews/garden_plot.png
- M docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
  M docs/art_spec_v7/machines/textures/README.md
  M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
  M docs/art_spec_v7/machines/textures/nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/nutrient_soil_side.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
- M src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
+?? docs/art_spec_v7/CHICKEN_REVIEW.md
+?? docs/art_spec_v7/machines/previews/garden_corner.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_front.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_front_glow.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_side.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top_glow.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_rail_side.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_garden_rail_top.png
+?? docs/art_spec_v7/machines/textures/garden_dome_front.png
+?? docs/art_spec_v7/machines/textures/garden_dome_front_glow.png
+?? docs/art_spec_v7/machines/textures/garden_dome_side.png
+?? docs/art_spec_v7/machines/textures/garden_dome_top.png
+?? docs/art_spec_v7/machines/textures/garden_dome_top_glow.png
+?? docs/art_spec_v7/machines/textures/garden_rail_side.png
+?? docs/art_spec_v7/machines/textures/garden_rail_top.png
+?? docs/art_spec_v7/references/chickens/
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
 - `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
 - `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
 - `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
@@ -358,5 +376,4 @@ M docs/art_spec_v7/machines/paint_textures.py
 - `1a6ec58` (2026-11-29) docs(machines): v2 plan — 9 existing machines, drawable corrals, audited textures — Claude
 - `6d8f5f0` (2026-11-29) docs(machines): multi-block machine & workstation appearance plan — Claude
 - `f243737` (2026-11-29) docs(art_spec_v7): Tarr visual revision proposal with original references — Claude
-- `910a7f7` (2026-11-29) docs(art_spec_v7): apply user decisions, add YouTube multi-angle refs — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

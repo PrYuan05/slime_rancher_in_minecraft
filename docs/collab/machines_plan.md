@@ -10,7 +10,7 @@
 | 檔案 | 內容 |
 | :-- | :-- |
 | **本檔** | 設計方向、9 台機器規格、圍欄範圍系統、技術架構、實作順序 |
-| `docs/art_spec_v7/machines/textures/` | **25 張 16×16 貼圖**（20 張材質＋5 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
+| `docs/art_spec_v7/machines/textures/` | **32 張 16×16 貼圖**（25 張材質＋7 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
 | `docs/art_spec_v7/machines/textures/audit/` | 每張貼圖的檢核預覽（原圖 ×12、灰階、3×3 平鋪、4×4 原尺寸、色票、18 項結果） |
 | `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新的營養土**（顏色靠近原版耕地＋營養粉末 overlay＋平躺的 3D 碎晶，2 種擺法隨機）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
 | `docs/art_spec_v7/machines/machines.json` | 9 台機器＋2 種圍欄範例的模型元素（Minecraft 方塊模型格式：from／to／rotation／faces） |
@@ -70,8 +70,10 @@ python3 docs/art_spec_v7/machines/build_machines.py
 **灑水器（1×1×2）**　![](../art_spec_v7/machines/previews/sprinkler.png)
 深藍底座、金屬桿、16 邊形米白噴頭、兩支 45° 交叉噴管、萊姆綠頂燈。
 
-**菜園（7×7）**　![](../art_spec_v7/machines/previews/garden_plot.png)
-米白低框（三個角是 16 邊形圓柱收邊），框內是新的營養土；右前角是白色圓頂，頂面功能口，種子丟進去就種下。預覽裡的作物用的是專案現有的作物貼圖。
+**菜園（7×7）**　![](../art_spec_v7/machines/previews/garden_plot.png) ![](../art_spec_v7/machines/previews/garden_corner.png)
+- **欄杆**：寬 8 px、高 5 px 的白色欄杆（`garden_rail_top`／`garden_rail_side`），頂面每 8 px 一顆藍螺栓（SR2 原作的欄杆就是這樣）；三個角是 16 邊形收邊柱。
+- **投放圓頂**（右前角）：16 邊形白殼＋藍色底座（`garden_dome_side`），上方小一圈的頂蓋（`garden_dome_top`，對角兩顆黃燈）；正面凸出一片投放面板（`garden_dome_front`：深色凹口裡的萊姆綠齒輪圖示，下方藍帶上一個向上箭頭）。種子丟進投放口就種下。
+- 框內是營養土方塊（見 §4.2）。
 
 ## 3. 圍欄範圍系統（玩家自己拉、斜邊與圓形、真的擋史萊姆）
 
@@ -129,6 +131,8 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `pod_window` | chiseled | 寶藏艙彩虹窗 |
 | `corral_post` (+glow) | chiseled | 圍欄柱（藍色＋萊姆綠燈條） |
 | `barrier_glass` | overlay | 圍欄玻璃牆 |
+| `garden_rail_top`／`garden_rail_side` | chiseled | **菜園欄杆**：頂面（上下倒角＋藍螺栓；框取 v 4–12，沿 z 的框 UV 轉 90°）／側面（上緣亮線＋凹槽；框取 v 0–5） |
+| `garden_dome_side`／`garden_dome_front` (+glow)／`garden_dome_top` (+glow) | planks／chiseled／chiseled | **投放圓頂**：側面上白下藍的橫帶（16 邊形每面只看得到 ~4 px）／正面深色凹口＋萊姆綠齒輪＋藍帶向上箭頭／頂蓋米白＋對角兩顆黃燈 |
 | `nutrient_soil`／`nutrient_soil_side`／`nutrient_overlay` (+glow)／`nutrient_crystal` | block／block／overlay／block | **營養土**：耕地底圖／側面土層／營養粉末 overlay／平躺 3D 碎晶的材質（已放進資源目錄） |
 
 所有圓形（功能口、窗框、喇叭、按鈕）都用數學圓逐列取像素，中心放在像素交界，左右上下完全對稱、階梯長度單調變化（技能 A-2 第 4 條的無鋸齒曲線）。
@@ -150,7 +154,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - 舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
 
 ### 4.3 檢核結果與檢核工具
-- **25 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
+- **32 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
 - 技能附帶的 `inspect_vanilla_texture.py` 和參考手冊**不在這台機器上**（技能資料夾裡只有 SKILL.md），所以我依 SKILL.md 寫明的規則與門檻重新實作了 `tools/texture_audit/inspect_texture.py`，並用原版 26.3 的貼圖校準（鐵塊、銅塊、石英、觀察者、合成器、玻璃、平滑石、耕地、泥土）。原版本身也會跳幾個警告，符合技能說的「規則比原版更嚴」。
 - 我自己的實作有兩處和 SKILL.md 字面不同，特此說明：
   1. **色階分組**：同一張貼圖裡有多種材質時（例如青色螢幕在深藍外框裡），只看色相會把兩種材質串成同一條色階。我改成「像素實際相鄰、色相差 ≤34°、明度差 ≤0.22 才算同一條」，對應技能說的「每種材質各算一條」。

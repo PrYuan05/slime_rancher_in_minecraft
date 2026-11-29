@@ -655,6 +655,103 @@ def _():
     return {"": ov, "_glow": ovg}
 
 
+# ---------------------------------------------------------------- 菜園框與角落圓頂（SR2：白色欄杆＋藍螺栓；白殼投放器＋綠色齒輪口＋藍帶向上箭頭）
+YEL = dict(W=H(56, 18, 99), L=H(54, 52, 98), B=H(48, 74, 95), b=H(46, 76, 92), S=H(40, 80, 82), D=H(30, 80, 66))
+
+
+@tex("garden_rail_top", "chiseled")
+def _():
+    """欄杆頂面（沿 u 方向延伸）。模型的框寬 8 px，取 v 4–12 這段：上緣亮線、白色主體＋兩顆藍螺栓、下緣陰影。"""
+    g = blank(CREAM["B"])
+    for x in range(16):
+        g[0][x] = CREAM["W"]; g[1][x] = CREAM["L"]; g[2][x] = CREAM["B"] if x % 6 in (0, 1) else CREAM["L"]; g[3][x] = CREAM["B"]
+        g[4][x] = CREAM["W"]                                     # 欄杆上緣倒角（受光）
+        g[11][x] = CREAM["S"]; g[12][x] = CREAM["b"]             # 欄杆下緣倒角（背光）
+        g[13][x] = CREAM["S"] if x % 6 in (3, 4) else CREAM["b"]; g[14][x] = CREAM["S"]; g[15][x] = CREAM["D"]
+    for y in range(5, 11):                                       # 主體：上半偏亮、下半偏暗的柔和簇（左右對稱）
+        for x in range(16):
+            g[y][x] = (CREAM["L"] if y == 5 and x % 8 in (2, 3, 4, 5) else
+                       CREAM["L"] if y == 6 and x % 8 in (3, 4) else
+                       CREAM["b"] if y == 9 and x % 8 in (0, 1, 6, 7) else
+                       CREAM["b"] if y == 10 and x % 8 in (1, 2, 5, 6) else CREAM["B"])
+    for bx in (3, 11):                                           # 藍螺栓 2×2：上排亮、下排暗（成對，無孤兒）
+        g[7][bx] = BLUE["L"]; g[7][bx + 1] = BLUE["L"]
+        g[8][bx] = BLUE["S"]; g[8][bx + 1] = BLUE["S"]
+    for x in range(16):
+        g[0][x] = CREAM["W"]; g[15][x] = CREAM["D"]
+    for y in range(16):
+        g[y][0] = g[y][0] if y in (0, 15) else (CREAM["L"] if y < 8 else g[y][0])
+        g[y][15] = CREAM["S"] if 1 <= y <= 14 else g[y][15]
+    return {"": g}
+
+
+@tex("garden_rail_side", "chiseled")
+def _():
+    """欄杆側面。模型的框高 5 px，取 v 0–5 這段：上緣亮線、白色主體、一道凹槽、下緣陰影。"""
+    g = panel(CREAM)
+    for x in range(1, 15):
+        g[1][x] = CREAM["W"]; g[2][x] = CREAM["L"]; g[3][x] = CREAM["B"]; g[4][x] = CREAM["S"]   # 上段 5 px：給框用
+        g[8][x] = CREAM["S"]; g[9][x] = CREAM["L"]                # 下段一道凹槽（上緣陰影、下緣受光）
+    return {"": g}
+
+
+@tex("garden_dome_side", "planks")
+def _():
+    """圓頂側面（16 邊形每面只看得到最左 ~4 px，所以只用橫向條帶）：上兩帶白殼，下兩帶藍色底座；每帶最下一行最暗。"""
+    rows = [["W", "L", "B", "S"], ["L", "B", "b", "S"], ["L", "B", "b", "S"], ["B", "b", "S", "D"]]
+    g = blank()
+    for band in range(4):
+        pal = CREAM if band < 2 else BLUE
+        for j, k in enumerate(rows[band]):
+            for x in range(16):
+                kk = k
+                if k == "B" and (x + band * 5) % 7 in (0, 1):   # 微差簇（2 px）
+                    kk = "b"
+                g[band * 4 + j][x] = pal[kk]
+    return {"": g}
+
+
+@tex("garden_dome_front", "chiseled", glow=True)
+def _():
+    """投放器正面：米白面板；上方深色凹口（凹：左上暗）裡一個萊姆綠齒輪圖示；下方藍帶上一個深色向上箭頭。"""
+    g = panel(CREAM)
+    glow = blank()
+    def recess(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 6.5)
+        return NAVY["O"] if tt < -2 else NAVY["D"] if tt < 2 else NAVY["S"] if tt < 4 else NAVY["B"]   # 凹：右下內壁受光
+    disc(g, 8, 6.5, 4.6, recess)
+    def ring(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 6.5)
+        return LIME["W"] if tt < -2.5 else LIME["L"] if tt < -1 else LIME["B"] if tt < 1.5 else LIME["S"]
+    disc(g, 8, 6.5, 3.0, ring, ring=1.8)
+    disc(glow, 8, 6.5, 3.0, ring, ring=1.8)
+    for (x, y) in ((7, 2), (8, 2), (11, 6), (11, 7), (4, 6), (4, 7)):   # 齒輪的齒（上、左、右；下方不放，免得和箭頭連成鑰匙孔）
+        g[y][x] = LIME["B"]; glow[y][x] = LIME["B"]
+    for x in range(2, 14):
+        g[11][x] = CREAM["B"]                                    # 凹口和藍帶之間留 1 px 米白間隔
+    for y in range(12, 14):                                      # 藍帶
+        for x in range(2, 14):
+            g[y][x] = BLUE["L"] if y == 12 else BLUE["S"]
+    for x, y in ((7, 12), (8, 12), (6, 13), (7, 13), (8, 13), (9, 13)):   # 小小的向上箭頭（深色）
+        g[y][x] = NAVY["D"]
+    return {"": g, "_glow": glow}
+
+
+@tex("garden_dome_top", "chiseled", glow=True)
+def _():
+    """圓頂頂蓋：米白面板＋左右兩顆黃燈（2×2：上亮下暗）。"""
+    g = panel(CREAM)
+    glow = blank()
+    for bx, by in ((3, 2), (11, 9)):                             # 黃燈 2×4，放在對角線上（左上、右下），不排成一對眼睛：由上往下 W／L／B／S
+        for dy, k in enumerate(("W", "L", "B", "S")):
+            for dx in (0, 1):
+                g[by + dy][bx + dx] = YEL[k]; glow[by + dy][bx + dx] = YEL[k]
+    for x, y in ((9, 7), (10, 7), (6, 8), (7, 8), (8, 9), (9, 9)):   # 幾個不成形的微差簇（避免平塗）
+        if g[y][x] == CREAM["B"]:
+            g[y][x] = CREAM["L"] if y == 7 else CREAM["b"]
+    return {"": g, "_glow": glow}
+
+
 def main():
     for name, (kind, glow, fn) in TEX.items():
         for suf, g in fn().items():
