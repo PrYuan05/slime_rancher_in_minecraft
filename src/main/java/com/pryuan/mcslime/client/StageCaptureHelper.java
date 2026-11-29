@@ -223,15 +223,22 @@ public final class StageCaptureHelper {
             if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
         }
         groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-        spawnStudioSlime(level, McSlimeEntities.SABER_SLIME.get(), -1.35, groundY, 1.50, SlimeExpression.NEUTRAL);
-        spawnStudioSlime(level, McSlimeEntities.TWIN_SLIME.get(),   0.00, groundY, 1.50, SlimeExpression.HAPPY);
-        spawnStudioSlime(level, McSlimeEntities.FIRE_SLIME.get(),   1.35, groundY, 1.50, SlimeExpression.HAPPY);
+        // Batch 4 臉部特寫：前排 5 隻、後排 4 隻（各自用平常會看到的表情）
+        spawnStudioSlime(level, McSlimeEntities.SABER_SLIME.get(),   -2.40, groundY, 1.50, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.TWIN_SLIME.get(),    -1.20, groundY, 1.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.FIRE_SLIME.get(),     0.00, groundY, 1.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(),  1.20, groundY, 1.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.YOLKY_SLIME.get(),    2.40, groundY, 1.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.SLOOMBER_SLIME.get(), -1.80, groundY, -0.30, SlimeExpression.SLEEPING);
+        spawnStudioSlime(level, McSlimeEntities.TANGLE_SLIME.get(),  -0.60, groundY, -0.30, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.DERVISH_SLIME.get(),  0.60, groundY, -0.30, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.MOSAIC_SLIME.get(),   1.80, groundY, -0.30, SlimeExpression.NEUTRAL);
     }
 
     private static void tickStageCloseup(Minecraft mc, IntegratedServer server, int t) {
         if (t == 18) {
             setTime(server, 6000);
-            setCamera(server, 0.0, groundY - 0.05, 4.60, 180.0F, 4.0F);
+            setCamera(server, 0.0, groundY + 0.35, 5.60, 180.0F, 6.0F);
         } else if (t == 42) {
             grab(mc, "closeup_front.png");
         } else if (t == 48) {

@@ -30,17 +30,17 @@
 
 ## 2. 表情（使用者要求：除了一般的幾隻，其他都要調整）
 
-一般表情（Pink 基準）適用：Fire、Dervish、Mosaic、Quantum 以外的大部分 Batch 1–3。下面這些要用 `SlimeFace.speciesFace(...)` 掛鉤做物種專屬臉型（Saber 已示範）：
+**Partner 已在 `SlimeFace.speciesFace(...)` 做完下表（遊戲內截圖 `docs/art_spec_v7/review/batch4_expressions_v1.png`）**；只在平常／開心（沒在吃、沒驚訝、沒野化）時套用，其他表情照原本畫法。Yolky 平常不畫嘴沿用 Puddle 的 `hidePuddleClosedSmile`。
 
 | 種類 | 平常 | 開心／吃東西 | 備註 |
 | :-- | :-- | :-- | :-- |
 | Saber | 小黑點眼在口吻上緣兩側、嘴置中 | 「^ ^」閉眼＋粉紅大圓嘴 | 已做（位置）；閉眼開心版照常 |
-| Twin | 一般眼（雙色） | 嘴偏向藍紅交界、深紅大圓嘴 | 眼睛雙色已做 |
-| Sloomber | 睡：︶ ︶＋小 o 嘴 | 醒：大張嘴 | 睡臉要補嘴 |
-| Yolky | ︶ ︶ 瞇眼、不畫嘴 | 開心時才畫小嘴 | |
-| Tangle | ^ ^ 寬笑 | 張嘴露舌 | |
-| Quantum | 大張嘴（深褐） | 同 | 嘴是招牌 |
-| Fire | 小點眼、小嘴 | 小 o 嘴 | |
+| Twin | 一般眼（雙色）＋大圓嘴在紅藍交界上 | 同 | 已做 |
+| Sloomber | 睡：︶ ︶＋小 o 嘴 | 醒：大張嘴 | 已做 |
+| Yolky | ︶ ︶ 瞇眼、不畫嘴 | 吃東西時才畫嘴 | 已做 |
+| Tangle | ^ ^ 寬笑 | 張嘴露舌 | 已做 |
+| Quantum／Dervish／Mosaic | 大張嘴（Quantum 嘴內深褐） | 同 | 已做 |
+| Fire | 小點眼、眼距小、小嘴 | 小 o 嘴 | 已做 |
 
 ## 3. 驗收方式
 - 用 `-Dmcslime.captureStage=batch4_slimes` 與 `review_closeup` 拍正面、斜角、夜景、Largo，和 `references/batch4/<種類>/_index.jpg` 並排比對；**背面**參考圖很少，請另外拍一張我們的背面（相機放在 z −3、yRot 0）給使用者看。

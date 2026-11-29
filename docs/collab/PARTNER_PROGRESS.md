@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:43:59 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:53:58 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d503a98` (`d503a988d729adbc4fc041eeae88864fbdd6981a`)
+- **HEAD Commit**: `2ded45e` (`2ded45e9f0de467735a3ab6c31008f69aa54e161`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -592,6 +592,7 @@ A	docs/art_spec_v7/review/saber_twin_fire_closeup.png
 A	docs/art_spec_v7/review/slimes_before_after_v2.png
 A	docs/art_spec_v7/review/slimes_new_v2.png
 A	docs/art_spec_v7/review/twin_shape_boom_mosaic_hard.png
+A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
 A	docs/art_spec_v7/review/veg_crops_cabbage.png
 A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
@@ -688,6 +689,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `2ded45e` (2026-11-29) fix: Vacpack no longer clips into the body; slime body textures stepped per the mob texture guide — Claude
 - `d503a98` (2026-11-29) fix(vacpack): hold it by the grip (model shifted so the grip sits at the hand point); softer gunmetal grey — Claude
 - `7b6e664` (2026-11-29) feat(vacpack): SR2-style 3D held model + new inventory icon; texture skill installed — Claude
 - `1701276` (2026-11-29) chore(skills): install minecraft-texture-crafter v2 (adds mob texture guide + inspect_mob_texture.py) — Claude
@@ -697,5 +699,4 @@ A	tools/texture_audit/inspect_texture.py
 - `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
 - `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
 - `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
-- `1b66d21` (2026-11-29) wip(slime): smooth colour transitions on all body textures (only Twin keeps a hard split); blob normals; Dervish ring tilt — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
