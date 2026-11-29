@@ -71,14 +71,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:40:54 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:47:25 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `26a9d66` (`26a9d668d5f54cd7744564e2bba72354e8c1badf`)
+- **HEAD Commit**: `ea769d6` (`ea769d6739b973b6ae9866078e0d5c1897d32847`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	.gitignore
+A	docs/art_spec_v7/foods/README_water_lettuce.md
 A	docs/art_spec_v7/foods/generated/blockstates/cuberry_leaves.json
 A	docs/art_spec_v7/foods/generated/blockstates/heart_beet_crop.json
 A	docs/art_spec_v7/foods/generated/blockstates/mint_mango_leaves.json
@@ -264,9 +265,18 @@ A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage0.png
 A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage1.png
 A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage2.png
 A	docs/art_spec_v7/foods/generated/textures/block/silver_parsnip_stage3.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_top.png
-A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_stage3.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_top_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_top_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_head_top_stage3.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf2_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf2_stage3.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf_stage0.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf_stage1.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf_stage2.png
+A	docs/art_spec_v7/foods/generated/textures/block/water_lettuce_leaf_stage3.png
 A	docs/art_spec_v7/foods/generated/textures/item/cuberry.png
 A	docs/art_spec_v7/foods/generated/textures/item/heart_beet.png
 A	docs/art_spec_v7/foods/generated/textures/item/mint_mango.png
@@ -422,8 +432,20 @@ A	docs/art_spec_v7/references/veg_crops/silver_parsnip_puCJH1FeZSs.jpg
 A	docs/art_spec_v7/references/veg_crops/water_lettuce_6CqKsrjCOVI.jpg
 A	docs/art_spec_v7/references/veg_crops/water_lettuce_6CqKsrjCOVI_max.jpg
 A	docs/art_spec_v7/references/veg_crops/water_lettuce_ROe8SuW6XCM.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_ROe8SuW6XCM_f1.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_ROe8SuW6XCM_f2.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_ROe8SuW6XCM_f3.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_ROe8SuW6XCM_max.jpg
 A	docs/art_spec_v7/references/veg_crops/water_lettuce_meE8WZT9QcU.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_meE8WZT9QcU_f1.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_meE8WZT9QcU_f2.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_meE8WZT9QcU_f3.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_meE8WZT9QcU_max.jpg
 A	docs/art_spec_v7/references/veg_crops/water_lettuce_uK2dHvVg4v4.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_uK2dHvVg4v4_f1.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_uK2dHvVg4v4_f2.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_uK2dHvVg4v4_f3.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_uK2dHvVg4v4_max.jpg
 A	docs/art_spec_v7/review/SLIME_REVIEW.md
 A	docs/art_spec_v7/review/batch1_ingame.png
 A	docs/art_spec_v7/review/batch2_ingame.png
@@ -437,8 +459,11 @@ A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
+M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 M	src/main/resources/assets/mcslime/blockstates/nutrient_soil.json
 M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
@@ -496,6 +521,9 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ea769d6` (2026-11-29) wip(art): water lettuce redone after SR2 in-game footage: lotus rosette of blue petal-leaves — Claude
+- `6bc01d9` (2026-11-29) wip: per-stage water lettuce textures (no sharing between stages); cotton ears/face/species colour to beige — Claude
+- `429d3cc` (2026-11-29) wip(art): water lettuce head texture redrawn as layered leaves (U-shaped leaf edges + midribs), cyan leaf layers on top — Claude
 - `26a9d66` (2026-11-29) docs(review): in-game before/after of 3D-painted slime body textures — Claude
 - `2303a76` (2026-11-29) wip(slime): twin blue covers the upper-left half seen from the front, pale boundary line — Claude
 - `99d8e54` (2026-11-29) wip(art): water lettuce cabbage after the user's reference; slime translucency tiers + cotton beige — Claude
@@ -503,7 +531,4 @@ A	tools/texture_audit/inspect_texture.py
 - `abeca5e` (2026-11-29) wip(slime): body textures painted in 3D so patterns flow across faces (pending user review) — Claude
 - `01add99` (2026-11-29) wip(art): vegetable produce cubes sit higher (stage 2 +3 px, stage 3 +5 px) so they show above the leaves — Claude
 - `7c87989` (2026-11-29) Merge origin/main (Batch 1-4 slimes) into partner/ai-collab for slime revisions — Claude
-- `37e823c` (2026-11-29) docs(collab): partner progress auto-sync — Claude
-- `5009ef8` (2026-11-29) wip(art): denser vegetable crop leaves (mirrored overlay + potato broad leaves); veg crop refs — Claude
-- `62b5555` (2026-11-29) docs(review): in-game review of Batch 1-4 slimes (main fc74377) with SR2 comparison — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
