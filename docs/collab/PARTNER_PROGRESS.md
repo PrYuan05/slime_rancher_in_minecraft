@@ -70,9 +70,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:26:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:48:27 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `0e5c9ff` (`0e5c9ff13eb43959dc944814f184aa48fc569ea3`)
+- **HEAD Commit**: `dd53ad8` (`dd53ad801cffd85cfd4c3edab6641f7acdab4e4f`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -93,7 +93,10 @@ A	docs/art_spec_v7/machines/previews/garden_dome.png
 A	docs/art_spec_v7/machines/previews/garden_plot.png
 A	docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
 A	docs/art_spec_v7/machines/previews/plort_collector.png
+A	docs/art_spec_v7/machines/previews/plort_intake.png
 A	docs/art_spec_v7/machines/previews/plort_market.png
+A	docs/art_spec_v7/machines/previews/plort_price_board.png
+A	docs/art_spec_v7/machines/previews/plort_price_sign.png
 A	docs/art_spec_v7/machines/previews/refinery.png
 A	docs/art_spec_v7/machines/previews/refinery_blueprint.png
 A	docs/art_spec_v7/machines/previews/refinery_unformed.png
@@ -119,6 +122,9 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_chalk_tile.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_digits.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_sign.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_tile.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_metal_band.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_panel.png
@@ -148,6 +154,12 @@ A	docs/art_spec_v7/machines/textures/corral_post.png
 A	docs/art_spec_v7/machines/textures/corral_post_glow.png
 A	docs/art_spec_v7/machines/textures/cream_panel.png
 A	docs/art_spec_v7/machines/textures/cream_stave.png
+A	docs/art_spec_v7/machines/textures/examples/board_honey.png
+A	docs/art_spec_v7/machines/textures/examples/board_pink.png
+A	docs/art_spec_v7/machines/textures/examples/board_puddle.png
+A	docs/art_spec_v7/machines/textures/examples/sign_honey.png
+A	docs/art_spec_v7/machines/textures/examples/sign_pink.png
+A	docs/art_spec_v7/machines/textures/examples/sign_puddle.png
 A	docs/art_spec_v7/machines/textures/feeder_panel.png
 A	docs/art_spec_v7/machines/textures/garden_dome_front.png
 A	docs/art_spec_v7/machines/textures/garden_dome_front_glow.png
@@ -161,6 +173,9 @@ A	docs/art_spec_v7/machines/textures/lamp_yellow.png
 A	docs/art_spec_v7/machines/textures/lamp_yellow_glow.png
 A	docs/art_spec_v7/machines/textures/lime_light.png
 A	docs/art_spec_v7/machines/textures/lime_light_glow.png
+A	docs/art_spec_v7/machines/textures/market_chalk_tile.png
+A	docs/art_spec_v7/machines/textures/market_digits.png
+A	docs/art_spec_v7/machines/textures/market_sign.png
 A	docs/art_spec_v7/machines/textures/market_tile.png
 A	docs/art_spec_v7/machines/textures/metal_band.png
 A	docs/art_spec_v7/machines/textures/navy_panel.png
@@ -380,7 +395,13 @@ A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+?? tools/texture_audit/__pycache__/
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `dd53ad8` (2026-11-29) feat(art): plort market as three standalone blocks with numeric price display — Claude
 - `0e5c9ff` (2026-11-29) art(refinery): terminal now matches the formed refinery, not the old block — Claude
 - `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
 - `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
@@ -390,5 +411,4 @@ A	tools/texture_audit/inspect_texture.py
 - `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
 - `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
 - `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
-- `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
