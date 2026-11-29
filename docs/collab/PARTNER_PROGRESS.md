@@ -71,17 +71,38 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:51:02 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:53:11 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ef14d9d` (`ef14d9d8818f6c10bf598fc59c4f9b558faaab92`)
+- **HEAD Commit**: `61246ed` (`61246ed43c29ee5d17165c6a19bbdeb2099801f6`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+M	.gitignore
 A	docs/art_spec_v7/CHICKEN_REVIEW.md
 A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
-A	docs/art_spec_v7/foods/__pycache__/paint_foods.cpython-313.pyc
+A	docs/art_spec_v7/foods/generated/blockstates/pogofruit_leaves.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/item/pogofruit.png
 A	docs/art_spec_v7/foods/paint_foods.py
 A	docs/art_spec_v7/foods/pogofruit_tree.png
 A	docs/art_spec_v7/largo_pair_matrix.md
@@ -512,6 +533,8 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `61246ed` (2026-11-29) chore(art): track generated pogofruit models/blockstate (generated/), drop committed pycache — Claude
+- `622de88` (2026-11-29) wip(art): pogofruit fruit as a single cube with a clean tile texture; random fruit placement — Claude
 - `ef14d9d` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `475691d` (2026-11-29) wip(art): pogofruit fruits grow on the leaf blocks as 3D fruit models (flat item icon) — Claude
 - `1a0b477` (2026-11-29) wip(art): pogofruit tree pilot (sapling -> thin-trunk tree with leaves, hanging fruit) + SR2 food icon refs — Claude
@@ -520,6 +543,4 @@ A	tools/texture_audit/inspect_texture.py
 - `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
 - `54fdc4f` (2026-11-29) fix(items): twin plort split by cube faces, mosaic plort as six-colour stained glass — Claude
 - `3ad0425` (2026-11-29) feat(items): 24 plort item textures in a shared SR2 cube style, register 21 new plorts — Claude
-- `5f710df` (2026-11-29) feat(art): plort price text written on the board face, connectable boards with list mode — Claude
-- `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

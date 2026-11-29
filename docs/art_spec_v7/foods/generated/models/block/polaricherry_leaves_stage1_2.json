@@ -1,0 +1,110 @@
+{
+ "render_type": "minecraft:cutout_mipped",
+ "ambientocclusion": true,
+ "textures": {
+  "particle": "mcslime:block/polaricherry_leaves",
+  "leaves": "mcslime:block/polaricherry_leaves",
+  "fruit": "mcslime:block/polaricherry_fruit",
+  "blossom": "mcslime:block/polaricherry_blossom",
+  "stem": "mcslime:block/polaricherry_log"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    1.98,
+    -0.02,
+    4.1
+   ],
+   "to": [
+    7.98,
+    -0.01,
+    10.1
+   ],
+   "faces": {
+    "down": {
+     "texture": "#blossom",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   }
+  }
+ ]
+}

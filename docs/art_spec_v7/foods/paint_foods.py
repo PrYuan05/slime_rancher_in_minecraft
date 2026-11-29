@@ -540,36 +540,181 @@ def save(g, path):
     return path
 
 
-def main():
+# ---------------------------------------------------------------- 其他 6 種果樹（同一套：細樹幹、樹葉方塊長立方體果實、隨機位置）
+# 果實圖塊字母：大寫 W L B S D＝果實主色階、小寫 w l b s d＝副色階（斑點、花紋、雙色）、t＝果梗、g＝小葉
+def tiles_tex(tiles, P, A, stem, leaf):
+    col = {**{k: P[k] for k in "WLBSD"}, **{k.lower(): A[k] for k in "WLBSD"}, "t": stem["B"], "g": leaf["B"], "h": leaf["L"]}
+    g = blank()
+    for key, rows in tiles.items():
+        ox, oy, _ = SKIN_TILES[key]
+        for y, r in enumerate(rows):
+            for x, ch in enumerate(r):
+                g[oy + y][ox + x] = col[ch]
+    return g
+
+
+def item_round(P, A, stem, leaf, mask, accents=(), spec=(), top=(8, 3), leaves=((-1, -0.6), (1, 0.7)), pair=((0, 0), (1, 1))):
+    """物品：mask 打光＋accents（[(x, y, 'l'/'b'/…)] 副色像素）＋頂上果梗與小葉。"""
+    g = blank()
+    shade(g, mask, P, spec=spec)
+    for x, y, k in accents:                                      # 每個副色點畫成 2 px 斜對（清孤兒像素時不會被吃掉）
+        for q in ((x + dx, y + dy) for dx, dy in pair):
+            if q in mask:
+                g[q[1]][q[0]] = (A if k.islower() else P)[k.upper()]
+    tx, ty = top
+    if stem:
+        g[ty][tx] = stem["B"]; g[ty - 1][tx] = stem["B"]; g[ty - 1][tx + 1] = stem["S"]
+    for dx, lean in leaves:
+        blade(g, tx + dx, ty, 3, lean, leaf)
+    return cleanup(g)
+
+
+def item_cuberry(P, A, stem, leaf):
+    """方莓物品：和晶粉同一個等角立方體輪廓（頂面亮、左面固有、右面暗），種子是 2 px 斜對的黃點，頂上三片綠葉。"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pp", HERE.parent / "plorts" / "paint_plorts.py")
+    pp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pp)
+    key = {"O": "O", "W": "L", "L": "L", "B": "B", "S": "S", "D": "D", "*": "W"}
+    g = blank()
+    for y, r in enumerate(pp.TEMPLATE):
+        for x, ch in enumerate(r):
+            if ch != ".":
+                g[y][x] = P[key[ch]]
+    for x, y in ((3, 7), (6, 9), (3, 10), (10, 8), (12, 10), (9, 11), (5, 4), (9, 3)):
+        g[y][x] = A["B"]; g[y + 1][x + 1] = A["S"] if pp.TEMPLATE[y + 1][x + 1] in "BSD" else A["B"]
+    for (x, y, k) in ((6, 1, "L"), (7, 1, "B"), (7, 2, "B"), (8, 1, "B"), (9, 1, "L"), (8, 2, "S"), (5, 2, "B"), (10, 2, "B"), (7, 0, "S"), (8, 0, "S")):
+        g[y][x] = leaf[k]
+    return cleanup(g)
+
+
+def hexcube(cx, top, w, h):
+    """等角立方體的輪廓（方莓用）：頂面菱形＋兩側面。"""
+    m = set()
+    for y in range(16):
+        for x in range(16):
+            dx = abs(x + 0.5 - cx)
+            if dx <= w and top + dx * 0.5 <= y + 0.5 <= top + h + (w - dx) * 0.5:
+                m.add((x, y))
+    return m
+
+
+def fruit_specs():
+    F = {}
+    # 薄荷芒果：薄荷綠橢圓果、淡綠葉、灰褐樹皮
+    P, A = ramp(150, 52, 84), ramp(120, 40, 92)
+    F["mint_mango"] = dict(P=P, A=A, leaf=ramp(110, 46, 70), bark=ramp(32, 30, 52), stem=ramp(26, 56, 44), bud=ramp(60, 30, 96), tiles={
+        "side6": ["LLLBBS", "LWLBBS", "LLBBBS", "BBBBBS", "BBBBSD", "SSSDDD"], "top6": ["LLLLBB", "LLBBBS", "LBtgBS", "LBtgBS", "BBBBBS", "BSSSSD"],
+        "bot6": ["BBBBSS", "BSSSSD", "BSSSSD", "BSSSSD", "SSSSDD", "SDDDDD"], "side4": ["LLBS", "LWBS", "BBSD", "SSDD"],
+        "top4": ["LLBB", "LtgS", "BtgS", "BSSD"], "bot4": ["BBSS", "BSSD", "SSDD", "SDDD"]},
+        item=lambda P, A, st, lf: item_round(P, A, st, lf, disc(7.5, 9, 5.2, 5.8), accents=[(4, 6, "l")], spec=((5, 6), (6, 5))))
+    # 方莓：紅色方塊草莓、黃色種子、頂上綠葉
+    P, A = ramp(354, 82, 88), ramp(48, 70, 98)
+    F["cuberry"] = dict(P=P, A=A, leaf=ramp(118, 62, 66), bark=ramp(24, 44, 46), stem=ramp(26, 56, 44), bud=ramp(350, 20, 96), tiles={
+        "side6": ["LLlBBS", "LBBBlS", "lBBBBS", "BBlBBS", "BBBBlD", "SlSDDD"], "top6": ["ghLgBh", "gLBBgS", "LBttBS", "hBtgBg", "BgBBgS", "BSgSSD"],
+        "bot6": ["BBlBSS", "BSSSlD", "lSSSSD", "BSlSSD", "SSSSlD", "SDDDDD"], "side4": ["LlBS", "LBBl", "lBBD", "SSlD"],
+        "top4": ["gLBg", "LttS", "BtgS", "gSSg"], "bot4": ["BlSS", "BSSl", "SlSD", "SDDD"]},
+        item=item_cuberry)
+    # 石榴（Pomegranite）：灰紫色的岩石果，深色裂紋、頂上小冠
+    P, A = ramp(262, 22, 46), ramp(250, 30, 30)
+    F["pomegranite"] = dict(P=P, A=A, leaf=ramp(170, 40, 52), bark=ramp(250, 14, 40), stem=ramp(250, 20, 34), bud=ramp(280, 30, 80), tiles={
+        "side6": ["LLLBBS", "LWBbBS", "LBbBBS", "BbBBbS", "BBBbSD", "SSSDDD"], "top6": ["LLbLBB", "LbBBbS", "LBttBS", "bBtgBb", "BBbBBS", "BSSbSD"],
+        "bot6": ["BBBBSS", "BSbSSD", "BSSbSD", "bSSSSD", "SSbSDD", "SDDDDD"], "side4": ["LLBS", "LbBS", "BBbD", "SSDD"],
+        "top4": ["LbBB", "LttS", "BtgS", "BSbD"], "bot4": ["BBSS", "BbSD", "SSbD", "SDDD"]},
+        item=lambda P, A, st, lf: item_round(P, A, st, lf, disc(8, 9.2, 5.6), accents=[(x, y, "b") for x, y in ((6, 7), (7, 8), (7, 9), (10, 9), (11, 10), (9, 12), (5, 11))],
+                                             spec=((5, 6), (6, 6))))
+    # 相位檸檬：黃色檸檬、淡色方格（相位窗格）
+    P, A = ramp(48, 76, 94), ramp(54, 40, 99)
+    F["phase_lemon"] = dict(P=P, A=A, leaf=ramp(96, 56, 66), bark=ramp(36, 36, 54), stem=ramp(26, 56, 44), bud=ramp(56, 30, 99), tiles={
+        "side6": ["llLLBS", "llLLBS", "LLbbBS", "LLbbBS", "BBBBbD", "SSSDdD"], "top6": ["llLLBB", "llLLBS", "LLttbS", "LLtgbS", "BBBBBS", "BSSSSD"],
+        "bot6": ["BBbbSS", "BBbbSD", "bbSSSD", "bbSSSD", "SSSSDD", "SDDDDD"], "side4": ["llBS", "llBS", "BBbD", "SSDD"],
+        "top4": ["llBB", "ltgS", "BBbS", "BSSD"], "bot4": ["BBSS", "BbSD", "SSDD", "SDDD"]},
+        item=lambda P, A, st, lf: item_round(P, A, st, lf, disc(8, 9, 6.0, 4.8) | {(2, 9), (13, 9)},
+                                             accents=[(x, y, "l") for x, y in ((4, 6), (8, 6), (6, 8), (10, 8), (4, 10), (8, 10))],
+                                             pair=((0, 0), (1, 0), (0, 1), (1, 1)),
+                                             spec=((4, 7),), top=(8, 4)))
+    # 刺梨：紫色梨形、黃綠色斑點
+    P, A = ramp(262, 52, 76), ramp(78, 60, 90)
+    F["prickle_pear"] = dict(P=P, A=A, leaf=ramp(140, 50, 58), bark=ramp(30, 40, 46), stem=ramp(26, 56, 44), bud=ramp(300, 30, 96), tiles={
+        "side6": ["LLLBBS", "LlBBlS", "LBBBBS", "BBlBBS", "BlBBlD", "SSSDDD"], "top6": ["LLLLBB", "LlBBBS", "LBttlS", "LBtgBS", "BlBBBS", "BSSSSD"],
+        "bot6": ["BBBBSS", "BSlSSD", "BSSSlD", "lSSSSD", "SSSlDD", "SDDDDD"], "side4": ["LLBS", "LlBl", "BBBD", "SlDD"],
+        "top4": ["LLBB", "LttS", "BtgS", "BSlD"], "bot4": ["BBSS", "BlSD", "SSDD", "SDlD"]},
+        item=lambda P, A, st, lf: item_round(P, A, st, lf, disc(8, 10.2, 5.0) | disc(8, 5.6, 3.0),
+                                             accents=[(x, y, "l") for x, y in ((6, 6), (9, 5), (5, 9), (10, 9), (7, 11), (11, 12), (5, 13))], spec=((6, 4), (5, 8)), top=(8, 2)))
+    # 極地櫻桃：米白＋洋紅雙色（左米白、右洋紅），中間一道凹槽，淡藍綠的冰葉
+    P, A = ramp(318, 60, 74), ramp(30, 28, 96)
+    F["polaricherry"] = dict(P=P, A=A, leaf=ramp(180, 30, 70), bark=ramp(210, 12, 62), stem=ramp(30, 40, 40), bud=ramp(190, 20, 99), tiles={
+        "side6": ["lllLBS", "lwlLBS", "lllBBS", "bblBBS", "bbbBSD", "sssDDD"], "top6": ["lllLBB", "llLBBS", "lltgBS", "lbtgBS", "bbBBBS", "bsSSSD"],
+        "bot6": ["bbbBSS", "bssSSD", "bssSSD", "bssSSD", "sssSDD", "sddDDD"], "side4": ["llLS", "lwBS", "bbSD", "ssDD"],
+        "top4": ["llBB", "ltgS", "bBSS", "bSSD"], "bot4": ["bbSS", "bsSD", "ssDD", "sdDD"]},
+        item=lambda P, A, st, lf: item_round(P, A, st, lf, disc(8, 9.4, 5.6),
+                                             accents=[(x, y, "l") for y in range(3, 16) for x in range(2, 7)], spec=((4, 7), (5, 6))))
+    return F
+
+
+def make_fruit_tree(name, sp):
+    tree = tree_blocks(sp["bark"], sp["leaf"])
+    return dict(sapling=sapling(sp["leaf"], sp["stem"], bud=sp["bud"]), log=tree[0], log_top=tree[1], leaves=tree[2],
+                fruit=tiles_tex(sp["tiles"], sp["P"], sp["A"], sp["stem"], sp["leaf"]), blossom=blossom(),
+                item=sp["item"](sp["P"], sp["A"], sp["stem"], sp["leaf"]))
+
+
+def write_tree(name, t, base, audit, bad):
     import json
-    audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
-    base = RES if INSTALL else OUT
-    t = pogofruit()
-    files = {"block/pogofruit_sapling": (t["sapling"], "item"), "block/pogofruit_log": (t["log"], "block"),
-             "block/pogofruit_log_top": (t["log_top"], "block"), "block/pogofruit_leaves": (t["leaves"], "block"),
-             "block/pogofruit_fruit": (t["fruit"], "overlay"), "block/pogofruit_blossom": (t["blossom"], "overlay"),
-             "item/pogofruit": (t["item"], "item")}
-    bad = 0
+    files = {f"block/{name}_sapling": (t["sapling"], "item"), f"block/{name}_log": (t["log"], "block"),
+             f"block/{name}_log_top": (t["log_top"], "block"), f"block/{name}_leaves": (t["leaves"], "block"),
+             f"block/{name}_fruit": (t["fruit"], "overlay"), f"block/{name}_blossom": (t["blossom"], "overlay"),
+             f"item/{name}": (t["item"], "item")}
     for rel, (g, kind) in files.items():
         p = save(g, base / "textures" / f"{rel}.png" if not INSTALL else base / f"{rel}.png")
         r = subprocess.run([sys.executable, "-I", str(audit), str(p), "--kind", kind], capture_output=True, text=True)
         fails = [l for l in r.stdout.splitlines() if "❌" in l]
-        bad += bool(fails)
+        bad.append(bool(fails))
         print(("❌ " if fails else "✅ ") + rel + "".join("\n     " + l for l in fails))
     mdir = (ROOT / "src/main/resources/assets/mcslime/models/block") if INSTALL else OUT / "models" / "block"
     mdir.mkdir(parents=True, exist_ok=True)
-    for old in mdir.glob("pogofruit_leaves_stage*.json"):
+    for old in mdir.glob(f"{name}_leaves_stage*.json"):
         old.unlink()
     for st in range(4):
         for lay in range(LAYOUTS if st else 1):
-            (mdir / f"pogofruit_leaves_stage{st}_{lay}.json").write_text(json.dumps(model_json("pogofruit", st, lay), indent=1) + "\n", encoding="utf-8")
-    bs = {"variants": {f"age={st}": [{"model": f"mcslime:block/pogofruit_leaves_stage{st}_{lay}", **({"y": r} if r else {})}
+            (mdir / f"{name}_leaves_stage{st}_{lay}.json").write_text(json.dumps(model_json(name, st, lay), indent=1) + "\n", encoding="utf-8")
+    bs = {"variants": {f"age={st}": [{"model": f"mcslime:block/{name}_leaves_stage{st}_{lay}", **({"y": r} if r else {})}
                                      for lay in range(LAYOUTS if st else 1) for r in (0, 90, 180, 270)] for st in range(4)}}
     bdir = (ROOT / "src/main/resources/assets/mcslime/blockstates") if INSTALL else OUT / "blockstates"
     bdir.mkdir(parents=True, exist_ok=True)
-    (bdir / "pogofruit_leaves.json").write_text(json.dumps(bs, indent=1) + "\n", encoding="utf-8")
-    tree_preview("pogofruit", t, HERE / "pogofruit_tree.png")
-    print("FAILED" if bad else "ALL PASS (no ❌)")
+    (bdir / f"{name}_leaves.json").write_text(json.dumps(bs, indent=1) + "\n", encoding="utf-8")
+
+
+def main():
+    audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
+    base = RES if INSTALL else OUT
+    bad = []
+    trees = {"pogofruit": pogofruit()}
+    for name, sp in fruit_specs().items():
+        trees[name] = make_fruit_tree(name, sp)
+    pv = HERE / "previews"
+    pv.mkdir(exist_ok=True)
+    for name, t in trees.items():
+        write_tree(name, t, base, audit, bad)
+        tree_preview(name, t, pv / f"{name}_tree.png")
+    # 物品對照：本作（放大）｜SR2 圖示
+    refname = {"pogofruit": "pogofruit", "mint_mango": "mintmango", "cuberry": "cuberry", "pomegranite": "pomegranite",
+               "phase_lemon": "phaselemon", "prickle_pear": "pricklepear", "polaricherry": "polaricherry"}
+    sheet = Image.new("RGBA", (len(trees) * 136 + 8, 272), (52, 54, 64, 255))
+    for i, (name, t) in enumerate(trees.items()):
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), t["item"][y][x])
+        sheet.alpha_composite(im.resize((128, 128), Image.NEAREST), (8 + i * 136, 4))
+        ref = Image.open(REF / f"{refname[name]}_sr2.png").convert("RGBA")
+        ref = ref.crop(ref.getbbox()); ref.thumbnail((120, 120))
+        sheet.alpha_composite(ref, (12 + i * 136, 140))
+    sheet.save(pv / "fruit_items.png")
+    old = HERE / "pogofruit_tree.png"
+    if old.exists():
+        old.unlink()
+    print("FAILED" if any(bad) else "ALL PASS (no ❌)")
 
 
 if __name__ == "__main__":
