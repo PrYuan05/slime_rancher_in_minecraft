@@ -2,10 +2,10 @@
  "ambientocclusion": false,
  "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "mcslime:block/water_lettuce_leaf",
-  "head": "mcslime:block/water_lettuce_head",
-  "head_top": "mcslime:block/water_lettuce_head_top",
-  "leaf": "mcslime:block/water_lettuce_leaf"
+  "particle": "mcslime:block/water_lettuce_leaf_stage2",
+  "head": "mcslime:block/water_lettuce_head_stage2",
+  "head_top": "mcslime:block/water_lettuce_head_top_stage2",
+  "leaf": "mcslime:block/water_lettuce_leaf_stage2"
  },
  "elements": [
   {
@@ -23,18 +23,18 @@
     "up": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ]
     },
     "down": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ]
     }
@@ -64,9 +64,9 @@
     "up": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ],
      "rotation": 180
@@ -74,9 +74,9 @@
     "down": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ],
      "rotation": 180
@@ -107,9 +107,9 @@
     "up": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ],
      "rotation": 270
@@ -117,9 +117,9 @@
     "down": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ],
      "rotation": 270
@@ -150,9 +150,9 @@
     "up": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ],
      "rotation": 90
@@ -160,9 +160,9 @@
     "down": {
      "texture": "#leaf",
      "uv": [
-      0,
-      0,
-      16,
+      2.0,
+      3,
+      14.0,
       16
      ],
      "rotation": 90

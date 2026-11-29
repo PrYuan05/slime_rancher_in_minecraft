@@ -39,8 +39,8 @@ public final class SlimeTraitMeshes {
     private static final float[] PHOS_WING    = rgb(0xD2D0FF);
     private static final float[] PHOS_WING_HI = rgb(0xF0F1FF);
 
-    private static final float[] COTTON_MAIN   = rgb(0xF6C052);
-    private static final float[] COTTON_LIGHT  = rgb(0xFFE6B3);
+    private static final float[] COTTON_MAIN   = rgb(0xE6CAA1);   // 暖米色，跟新的身體貼圖同色（原本的橘色太深）
+    private static final float[] COTTON_LIGHT  = rgb(0xF7E9C3);
     private static final float[] COTTON_PUFF   = rgb(0xFFF2D4);
 
     // Batch 2 基準色盤

@@ -73,7 +73,7 @@ public final class SlimeFace {
         static final int TABBY_BODY    = 0xA5ACAD;
         static final int ROCK_BODY     = 0x2F5CCD;
         static final int PHOSPHOR_BODY = 0x5D62EB;
-        static final int COTTON_BODY   = 0xF6C052;
+        static final int COTTON_BODY   = 0xE6CAA1;   // 暖米色（同身體貼圖）
         static final int ANGLER_BODY   = 0x1D9CF3;
         static final int BATTY_BODY    = 0x5F19BF;
         static final int FLUTTER_BODY  = 0xF34A22;
