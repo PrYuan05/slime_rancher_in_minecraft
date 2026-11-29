@@ -1706,10 +1706,11 @@ public final class SlimeTraitMeshes {
         // Partner 修改：方塊 → 圓球；公轉半徑加大（身體外約 0.4 格），不再擋在臉前面或穿進身體
         float ang = animSec * 0.4f * (float) (2.0 * Math.PI);
         float rad = TWIN_ORBIT_R;
-        float[] pRed = {(float) Math.cos(ang) * rad, 9.6f + (float) Math.sin(animSec * 2.2f) * 0.6f, (float) Math.sin(ang) * rad};
+        // 軌道傾斜：轉到正面（臉在 −z）時升到頭頂上方，轉到背後時降低，不會擋住臉
+        float[] pRed = {(float) Math.cos(ang) * rad, 10.5f - 4.5f * (float) Math.sin(ang) + (float) Math.sin(animSec * 2.2f) * 0.5f, (float) Math.sin(ang) * rad};
         emitBlob(pose, vc, pRed, 1.7f, 1.7f, 1.7f, lighten(TWIN_RED, 0.30f), TWIN_RED, darken(TWIN_RED, 0.72f), 1f, light, overlay);
         float ang2 = ang + (float) Math.PI;
-        float[] pBlue = {(float) Math.cos(ang2) * rad, 5.2f - (float) Math.sin(animSec * 2.2f) * 0.6f, (float) Math.sin(ang2) * rad};
+        float[] pBlue = {(float) Math.cos(ang2) * rad, 9.5f - 4.5f * (float) Math.sin(ang2) - (float) Math.sin(animSec * 2.2f) * 0.5f, (float) Math.sin(ang2) * rad};
         emitBlob(pose, vc, pBlue, 1.55f, 1.55f, 1.55f, TWIN_PALE, TWIN_CYAN, darken(TWIN_CYAN, 0.75f), 1f, light, overlay);
     }
 
@@ -1720,8 +1721,8 @@ public final class SlimeTraitMeshes {
         int full = LightCoordsUtil.FULL_BRIGHT;
         float ang = animSec * 0.4f * (float) (2.0 * Math.PI);
         float rad = TWIN_ORBIT_R;
-        float[] pRed = {(float) Math.cos(ang) * rad, 11.2f, (float) Math.sin(ang) * rad};
-        float[] pCyan = {(float) Math.cos(ang + Math.PI) * rad, 6.8f, (float) Math.sin(ang + Math.PI) * rad};
+        float[] pRed = {(float) Math.cos(ang) * rad, 12.1f - 4.5f * (float) Math.sin(ang), (float) Math.sin(ang) * rad};
+        float[] pCyan = {(float) Math.cos(ang + Math.PI) * rad, 11.1f - 4.5f * (float) Math.sin(ang + Math.PI), (float) Math.sin(ang + Math.PI) * rad};
         emitFourPointSparkle(pose, vc, pRed, 0.85f, TWIN_RED, alpha, full);
         emitFourPointSparkle(pose, vc, pCyan, 0.85f, TWIN_CYAN, alpha, full);
     }

@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 16:00:27 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 16:06:37 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1b66d21` (`1b66d2152763526586b4297650e87e0defa63a66`)
+- **HEAD Commit**: `c30eb11` (`c30eb117977236525dea7f088ac594cdca8fd7b3`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -451,6 +451,8 @@ A	docs/art_spec_v7/review/batch1_ingame.png
 A	docs/art_spec_v7/review/batch2_ingame.png
 A	docs/art_spec_v7/review/batch3_ingame.png
 A	docs/art_spec_v7/review/batch4_night.png
+A	docs/art_spec_v7/review/batch4_shapes_v3.png
+A	docs/art_spec_v7/review/batch4_shapes_v3_vs_sr2.png
 A	docs/art_spec_v7/review/batch4_vs_sr2.png
 A	docs/art_spec_v7/review/body_textures_before_after.png
 A	docs/art_spec_v7/review/body_textures_new_all.png
@@ -524,6 +526,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
 - `1b66d21` (2026-11-29) wip(slime): smooth colour transitions on all body textures (only Twin keeps a hard split); blob normals; Dervish ring tilt — Claude
 - `84e90b2` (2026-11-29) wip(slime): Batch 4/1-3 model fixes (pending review): round Twin orbs outside body, Fire flame mantle + STANDARD body, Sloomber round clouds, Quantum ripple rings, bigger Tangle flower, Yolky egg white, Dervish two-tone ring, Saber tusks, Hunter tail, Phosphor wings; shared emitBlob helper — Claude
 - `c47b32c` (2026-11-29) wip(art): water lettuce colours blend naturally along a 7-step band (pink-purple > violet > blue > light blue > pale cyan) — Claude
@@ -533,5 +536,4 @@ A	tools/texture_audit/inspect_texture.py
 - `429d3cc` (2026-11-29) wip(art): water lettuce head texture redrawn as layered leaves (U-shaped leaf edges + midribs), cyan leaf layers on top — Claude
 - `26a9d66` (2026-11-29) docs(review): in-game before/after of 3D-painted slime body textures — Claude
 - `2303a76` (2026-11-29) wip(slime): twin blue covers the upper-left half seen from the front, pale boundary line — Claude
-- `99d8e54` (2026-11-29) wip(art): water lettuce cabbage after the user's reference; slime translucency tiers + cotton beige — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

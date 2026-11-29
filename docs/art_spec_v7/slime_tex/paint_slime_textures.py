@@ -225,10 +225,15 @@ def shade_species(sp, pos, nrm, rim, shell):
             w = (1 - smoothstep(0.0, 0.2, abs(ph - 0.15))) * smoothstep(1.5, 3.0, z)
             base = mix(base, dark, w)
     elif sp == "twin":                                             # 雙子：唯一保留硬分色的（使用者指定）
-        d1 = sum(a_ * b_ for a_, b_ in zip(nrm, (0.80, 0.50, -0.33)))
-        if d1 > 0.22:
+        # 紅藍交界從觀看者的右上經過嘴巴到左下（嘴在臉空間 (1.3, −0.6) → 身體 x = −1.3、y = 5.4）；
+        # 交界的左上側（觀看者左＝身體 +x）是藍色。交界有一點 S 形彎曲（像 SR2 的漩渦），並有一道淡色亮線。
+        k = 1.25
+        d = (y - 5.4) + k * (x + 1.3) + 0.9 * math.sin((y - 5.4) * 0.55)
+        if d > 0.55:
             base = tone(TWIN_BLUE, t)
-        elif d1 > 0.10:
+            if 0.55 < d < 1.6 and nrm[2] < 0:                      # 藍色區邊緣一道淺藍（漩渦的內圈）
+                base = mix(base, TWIN_BLUE[1], 0.6)
+        elif d > -0.15:
             base = TWIN_BLUE[0]
     elif sp == "mosaic":                                           # 玻璃碎片：碎片中心各自的色調，往接縫漸漸混回藍玻璃，接縫淡藍白
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
