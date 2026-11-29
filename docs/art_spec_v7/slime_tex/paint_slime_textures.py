@@ -235,7 +235,7 @@ def shade_species(sp, pos, nrm, rim, shell):
     elif sp == "mosaic":                                           # 馬賽克：每片碎片一個顏色、硬邊（使用者：不要漸變），接縫淡藍白
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
         if edge < 0.06:
-            base = (228, 242, 255)
+            base = (200, 222, 240)
         else:
             base = tone(MOSAIC_TINTS[cell % len(MOSAIC_TINTS)], t)
     elif sp == "sloomber":                                         # 下粉 → 中紫 → 上藍，連續漸層
@@ -249,6 +249,7 @@ def shade_species(sp, pos, nrm, rim, shell):
 
 # 各種的色階（多數照 slime_specs.json；審核後要改色的在這裡覆寫）
 RAMPS = {sp: ramp_of(sp) for sp in SPECS}
+RAMPS["tabby"] = ramp_hsv(204, 14, 78)                             # 略微拉開明度跨度（>= 0.27），保留銀灰虎斑質感
 RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
@@ -294,6 +295,17 @@ def paint(sp, old):
         for tu, tv, pos, nrm, rim, d in texels(shell):
             rgb, a = shade_species(sp, pos, nrm, rim, shell)
             im.putpixel((tu, tv), tuple(rgb) + (a,))
+    # 依原版生物色數標準（8~48 色）做無抖動中位切分量化，同時完整保留原始 alpha 透明通道
+    max_cols = 36 if sp in ("mosaic", "sloomber", "twin") else 24
+    mask_pts = [(x, y, im.getpixel((x, y))) for y in range(64) for x in range(64) if im.getpixel((x, y))[3] > 0]
+    if mask_pts:
+        strip = Image.new("RGB", (len(mask_pts), 1))
+        for idx, (_, _, px) in enumerate(mask_pts):
+            strip.putpixel((idx, 0), px[:3])
+        q = strip.quantize(colors=max_cols, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        for idx, (x, y, px) in enumerate(mask_pts):
+            r, g, b = q.getpixel((idx, 0))
+            im.putpixel((x, y), (r, g, b, px[3]))
     return im
 
 
