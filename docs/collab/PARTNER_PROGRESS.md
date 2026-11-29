@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:13:40 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:21:53 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `700f240` (`700f24082bb51c5a3d0783143f6e669d65a31e5d`)
+- **HEAD Commit**: `5009ef8` (`5009ef80c6ec2349e3f2df9cd3630b98fb620c64`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -636,6 +636,41 @@ A	docs/art_spec_v7/references/tarr/tarr_M8_dFwijINY.jpg
 A	docs/art_spec_v7/references/tarr/tarr_OxTmIZMx9E0.jpg
 A	docs/art_spec_v7/references/tarr/tarr_TxMQOaFCuqY.jpg
 A	docs/art_spec_v7/references/tarr/tarr_icon_sr1.png
+A	docs/art_spec_v7/references/veg_crops/SOURCES.txt
+A	docs/art_spec_v7/references/veg_crops/carrot_Q7VA0loH7vc.jpg
+A	docs/art_spec_v7/references/veg_crops/carrot_RPOdy1XP2WI.jpg
+A	docs/art_spec_v7/references/veg_crops/carrot_iDCsG-ChF58.jpg
+A	docs/art_spec_v7/references/veg_crops/carrot_qybH8fu3l9Y.jpg
+A	docs/art_spec_v7/references/veg_crops/garden_3yXQaOzsJwI.jpg
+A	docs/art_spec_v7/references/veg_crops/garden_3yXQaOzsJwI_max.jpg
+A	docs/art_spec_v7/references/veg_crops/garden_NO6jN6XRjMg.jpg
+A	docs/art_spec_v7/references/veg_crops/garden_Q7VA0loH7vc.jpg
+A	docs/art_spec_v7/references/veg_crops/garden_qybH8fu3l9Y.jpg
+A	docs/art_spec_v7/references/veg_crops/heart_beet_AoyBkT59opk.jpg
+A	docs/art_spec_v7/references/veg_crops/heart_beet_AoyBkT59opk_max.jpg
+A	docs/art_spec_v7/references/veg_crops/heart_beet_XopgyeHB18g.jpg
+A	docs/art_spec_v7/references/veg_crops/heart_beet_XopgyeHB18g_max.jpg
+A	docs/art_spec_v7/references/veg_crops/heart_beet_kb_xNMqZchs.jpg
+A	docs/art_spec_v7/references/veg_crops/heart_beet_wBhEWmaMmIw.jpg
+A	docs/art_spec_v7/references/veg_crops/oca_oca_8TkcCEfMlmI.jpg
+A	docs/art_spec_v7/references/veg_crops/oca_oca_8TkcCEfMlmI_max.jpg
+A	docs/art_spec_v7/references/veg_crops/oca_oca_N9CZx4gsP58.jpg
+A	docs/art_spec_v7/references/veg_crops/oca_oca_Q7VA0loH7vc.jpg
+A	docs/art_spec_v7/references/veg_crops/oca_oca_qybH8fu3l9Y.jpg
+A	docs/art_spec_v7/references/veg_crops/odd_onion_YD11j1toFQ8.jpg
+A	docs/art_spec_v7/references/veg_crops/odd_onion__0lQxMfyaOs.jpg
+A	docs/art_spec_v7/references/veg_crops/odd_onion__0lQxMfyaOs_max.jpg
+A	docs/art_spec_v7/references/veg_crops/odd_onion_bg9NesSmCgE.jpg
+A	docs/art_spec_v7/references/veg_crops/odd_onion_rnkqPJa36H0.jpg
+A	docs/art_spec_v7/references/veg_crops/silver_parsnip_6FGUjGK9occ.jpg
+A	docs/art_spec_v7/references/veg_crops/silver_parsnip_NndMY--ot78.jpg
+A	docs/art_spec_v7/references/veg_crops/silver_parsnip_oeJyVynNnWs.jpg
+A	docs/art_spec_v7/references/veg_crops/silver_parsnip_puCJH1FeZSs.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_6CqKsrjCOVI.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_6CqKsrjCOVI_max.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_ROe8SuW6XCM.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_meE8WZT9QcU.jpg
+A	docs/art_spec_v7/references/veg_crops/water_lettuce_uK2dHvVg4v4.jpg
 A	docs/art_spec_v7/references/youtube/SOURCES.txt
 A	docs/art_spec_v7/references/youtube/hunter_7U-MQIHgT5E.jpg
 A	docs/art_spec_v7/references/youtube/hunter_LG7begUB9Zc.jpg
@@ -668,6 +703,12 @@ A	docs/art_spec_v7/references/youtube/yolky_KTF6gDR0SiQ.jpg
 A	docs/art_spec_v7/references/youtube/yolky_o21iNNxiUjc.jpg
 A	docs/art_spec_v7/references/youtube/yolky_po3N6ef4kTA.jpg
 A	docs/art_spec_v7/references/youtube/yolky_rpBA8xMO8lk.jpg
+A	docs/art_spec_v7/review/SLIME_REVIEW.md
+A	docs/art_spec_v7/review/batch1_ingame.png
+A	docs/art_spec_v7/review/batch2_ingame.png
+A	docs/art_spec_v7/review/batch3_ingame.png
+A	docs/art_spec_v7/review/batch4_night.png
+A	docs/art_spec_v7/review/batch4_vs_sr2.png
 A	docs/art_spec_v7/slime_specs.json
 A	docs/art_spec_v7/work/build_slime_specs.py
 M	docs/collab/PARTNER_PROGRESS.md
@@ -757,6 +798,8 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `5009ef8` (2026-11-29) wip(art): denser vegetable crop leaves (mirrored overlay + potato broad leaves); veg crop refs — Claude
+- `62b5555` (2026-11-29) docs(review): in-game review of Batch 1-4 slimes (main fc74377) with SR2 comparison — Claude
 - `700f240` (2026-11-29) wip(art): 5 vegetable crops + moondew nectar (carrot stays vanilla) — Claude
 - `15cd86f` (2026-11-29) wip(art): per-species fruit tree shapes from SR2 in-game references; polaricherry face continuity — Claude
 - `7b27030` (2026-11-29) wip(art): 6 more fruit trees in the approved pogofruit style — Claude
@@ -765,6 +808,4 @@ A	tools/texture_audit/inspect_texture.py
 - `ef14d9d` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `475691d` (2026-11-29) wip(art): pogofruit fruits grow on the leaf blocks as 3D fruit models (flat item icon) — Claude
 - `1a0b477` (2026-11-29) wip(art): pogofruit tree pilot (sapling -> thin-trunk tree with leaves, hanging fruit) + SR2 food icon refs — Claude
-- `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
-- `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
