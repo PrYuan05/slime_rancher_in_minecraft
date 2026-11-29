@@ -41,7 +41,7 @@ def H(h, s, v, a=255):
 # 色盤（亮部往黃、暗部往藍紫）
 ORG = dict(W=H(46, 40, 99), L=H(40, 70, 99), B=H(32, 84, 96), b=H(30, 84, 92), S=H(20, 86, 82), D=H(10, 82, 66), O=H(356, 74, 48))
 YEL = dict(W=H(54, 34, 99), L=H(48, 66, 99), B=H(42, 84, 97), S=H(34, 86, 86), D=H(24, 84, 70))
-GUN = dict(W=H(210, 8, 64), L=H(214, 12, 52), B=H(222, 18, 40), b=H(224, 19, 37), S=H(232, 24, 30), D=H(244, 28, 22), O=H(254, 32, 15))
+GUN = dict(W=H(210, 6, 78), L=H(214, 9, 68), B=H(220, 12, 58), b=H(222, 13, 55), S=H(228, 16, 49), D=H(238, 19, 40), O=H(248, 22, 30))   # 使用者：深灰柔和一點（明度提高、對比收窄）
 CYAN = dict(W=H(172, 26, 99), L=H(180, 50, 98), B=H(188, 74, 94), S=H(198, 80, 80), D=H(210, 78, 62))
 BLUE = dict(L=H(204, 56, 96), B=H(214, 74, 88), S=H(226, 80, 70))
 CLEAR = (0, 0, 0, 0)
@@ -195,6 +195,9 @@ sys.path.insert(0, str(HERE.parent / "machines"))
 spec = importlib.util.spec_from_file_location("bm", HERE.parent / "machines" / "build_machines.py")
 
 
+GRIP_SHIFT = (0, 3, -9)   # 使用者：握的位置不對 → 整把槍平移，讓握把落在手持點（物品原點 8,8,8）
+
+
 def build_model(bm, texmap):
     m = bm.Machine("vacpack", "真空槍", 1, 2, 1, "", "", {}, "", [])
     T = texmap
@@ -212,6 +215,10 @@ def build_model(bm, texmap):
     m.box([6.8, 1, 19], [9.2, 3, 22], T["gun"])                  # 扳機護弓
     m.box([4.5, 4, 23], [11.5, 11, 28], T["stripe"], faces={d: {"uvrot": 90} for d in ("east", "west", "up", "down")})   # 後方黃黑儲氣筒
     m.box([5.5, 5, 28], [10.5, 10, 29], T["gun"])                # 尾蓋
+    dx, dy, dz = GRIP_SHIFT
+    for e in m.el:
+        for k in ("from", "to", "origin"):
+            e[k] = [e[k][0] + dx, e[k][1] + dy, e[k][2] + dz]
     return m
 
 

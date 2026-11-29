@@ -72,13 +72,21 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 17:52:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:39:15 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `e324b31` (`e324b31dc05c5a793e081e4c7cdbd3b8df2c6448`)
+- **HEAD Commit**: `7b6e664` (`7b6e6643e151058dc262a9bd881419b03d58d920`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	.claude/skills/minecraft-texture-crafter/README.md
+A	.claude/skills/minecraft-texture-crafter/SKILL.md
+A	.claude/skills/minecraft-texture-crafter/references/mob_texture_guide.md
+A	.claude/skills/minecraft-texture-crafter/references/texture_art_handbook.md
+A	.claude/skills/minecraft-texture-crafter/references/vanilla_building_patterns.md
+A	.claude/skills/minecraft-texture-crafter/references/vanilla_building_patterns.png
+A	.claude/skills/minecraft-texture-crafter/scripts/inspect_mob_texture.py
+A	.claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_texture.py
 M	.gitignore
 A	docs/art_spec_v7/foods/README_water_lettuce.md
 A	docs/art_spec_v7/foods/generated/blockstates/cuberry_leaves.json
@@ -511,6 +519,17 @@ A	docs/art_spec_v7/references/fruit_trees/prickle_pear_-sS-O9vmmr4.jpg
 A	docs/art_spec_v7/references/fruit_trees/prickle_pear_3xGRF2rpsdY.jpg
 A	docs/art_spec_v7/references/fruit_trees/prickle_pear_3xGRF2rpsdY_max.jpg
 A	docs/art_spec_v7/references/fruit_trees/prickle_pear_f_p45lLdYGg.jpg
+A	docs/art_spec_v7/references/vacpack/IconVacPalette_Original.png
+A	docs/art_spec_v7/references/vacpack/SOURCES.txt
+A	docs/art_spec_v7/references/vacpack/VacTankIconSR2.png
+A	docs/art_spec_v7/references/vacpack/yt_6tNBtUR98uQ.jpg
+A	docs/art_spec_v7/references/vacpack/yt_I_yBHGhLMgc.jpg
+A	docs/art_spec_v7/references/vacpack/yt_MDquHKKAETE.jpg
+A	docs/art_spec_v7/references/vacpack/yt_VfmnPKtT5Fc.jpg
+A	docs/art_spec_v7/references/vacpack/yt_kD6Wmd74IMQ.jpg
+A	docs/art_spec_v7/references/vacpack/yt_lMXP8KFPy2c.jpg
+A	docs/art_spec_v7/references/vacpack/yt_xqOmbpVBz2A.jpg
+A	docs/art_spec_v7/references/vacpack/yt_yIQ-hadEUnQ.jpg
 A	docs/art_spec_v7/references/veg_crops/SOURCES.txt
 A	docs/art_spec_v7/references/veg_crops/carrot_Q7VA0loH7vc.jpg
 A	docs/art_spec_v7/references/veg_crops/carrot_RPOdy1XP2WI.jpg
@@ -576,6 +595,21 @@ A	docs/art_spec_v7/review/twin_shape_boom_mosaic_hard.png
 A	docs/art_spec_v7/review/veg_crops_cabbage.png
 A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
+A	docs/art_spec_v7/vacpack/build_vacpack.py
+A	docs/art_spec_v7/vacpack/generated/items/vacpack.json
+A	docs/art_spec_v7/vacpack/generated/models/item/vacpack.json
+A	docs/art_spec_v7/vacpack/generated/models/item/vacpack_held.json
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_gun.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_muzzle.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_muzzle_glow.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_orange.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_stripe.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_window.png
+A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_window_glow.png
+A	docs/art_spec_v7/vacpack/previews/vacpack_3d.png
+A	docs/art_spec_v7/vacpack/previews/vacpack_icon.png
+A	docs/art_spec_v7/vacpack/previews/vacpack_overview.png
 A	docs/collab/BATCH4_FOLLOWUP.md
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
@@ -588,8 +622,11 @@ M	src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
 M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 M	src/main/resources/assets/mcslime/blockstates/nutrient_soil.json
+M	src/main/resources/assets/mcslime/items/vacpack.json
 M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
 A	src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
+M	src/main/resources/assets/mcslime/models/item/vacpack.json
+A	src/main/resources/assets/mcslime/models/item/vacpack_held.json
 A	src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
@@ -637,11 +674,21 @@ M	src/main/resources/assets/mcslime/textures/item/sloomber_plort.png
 M	src/main/resources/assets/mcslime/textures/item/tabby_plort.png
 M	src/main/resources/assets/mcslime/textures/item/tangle_plort.png
 M	src/main/resources/assets/mcslime/textures/item/twin_plort.png
+M	src/main/resources/assets/mcslime/textures/item/vacpack.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_gun.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_muzzle.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_muzzle_glow.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_orange.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_stripe.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_window.png
+A	src/main/resources/assets/mcslime/textures/item/vacpack_window_glow.png
 M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7b6e664` (2026-11-29) feat(vacpack): SR2-style 3D held model + new inventory icon; texture skill installed — Claude
+- `1701276` (2026-11-29) chore(skills): install minecraft-texture-crafter v2 (adds mob texture guide + inspect_mob_texture.py) — Claude
 - `e324b31` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `a701018` (2026-11-29) docs(batch4): reference library (front / expressions / in-game / angles) and follow-up sheet for Antigravity — Claude
 - `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
@@ -650,6 +697,4 @@ A	tools/texture_audit/inspect_texture.py
 - `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
 - `1b66d21` (2026-11-29) wip(slime): smooth colour transitions on all body textures (only Twin keeps a hard split); blob normals; Dervish ring tilt — Claude
 - `84e90b2` (2026-11-29) wip(slime): Batch 4/1-3 model fixes (pending review): round Twin orbs outside body, Fire flame mantle + STANDARD body, Sloomber round clouds, Quantum ripple rings, bigger Tangle flower, Yolky egg white, Dervish two-tone ring, Saber tusks, Hunter tail, Phosphor wings; shared emitBlob helper — Claude
-- `c47b32c` (2026-11-29) wip(art): water lettuce colours blend naturally along a 7-step band (pink-purple > violet > blue > light blue > pale cyan) — Claude
-- `fadd0b7` (2026-11-29) wip(art): water lettuce heart cube larger (4/6/8 px by stage) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
