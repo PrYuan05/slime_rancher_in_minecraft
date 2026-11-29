@@ -35,6 +35,10 @@ public final class SlimeBodyMesh {
     public static final Identifier BATTY_TEX = McSlimeMod.id("textures/entity/slime/batty_slime.png");
     public static final Identifier FLUTTER_TEX = McSlimeMod.id("textures/entity/slime/flutter_slime.png");
     public static final Identifier RINGTAIL_TEX = McSlimeMod.id("textures/entity/slime/ringtail_slime.png");
+    public static final Identifier BOOM_TEX = McSlimeMod.id("textures/entity/slime/boom_slime.png");
+    public static final Identifier RAD_TEX = McSlimeMod.id("textures/entity/slime/rad_slime.png");
+    public static final Identifier CRYSTAL_TEX = McSlimeMod.id("textures/entity/slime/crystal_slime.png");
+    public static final Identifier HUNTER_TEX = McSlimeMod.id("textures/entity/slime/hunter_slime.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
     public static final Identifier TARR_STREAKS_TEX = McSlimeMod.id("textures/entity/slime/tarr_rainbow_streaks.png");
@@ -158,6 +162,38 @@ public final class SlimeBodyMesh {
                 false,
                 0.98f,
                 Shape.STANDARD);
+        public static final Style BOOM = new Style(
+                BOOM_TEX,
+                new float[]{0xFF / 255f, 0xE4 / 255f, 0xB8 / 255f},
+                new float[]{0xFF / 255f, 0xC8 / 255f, 0x58 / 255f},
+                new float[]{0xFF / 255f, 0xDF / 255f, 0x5C / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
+        public static final Style RAD = new Style(
+                RAD_TEX,
+                new float[]{0xD8 / 255f, 0xFF / 255f, 0xDE / 255f},
+                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
+                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
+                false,
+                1.24f,
+                Shape.STANDARD);
+        public static final Style CRYSTAL = new Style(
+                CRYSTAL_TEX,
+                new float[]{0xC8 / 255f, 0xF4 / 255f, 0xFF / 255f},
+                new float[]{0x7A / 255f, 0xB8 / 255f, 0xFF / 255f},
+                new float[]{0x5D / 255f, 0xE4 / 255f, 0xFF / 255f},
+                false,
+                1.26f,
+                Shape.STANDARD);
+        public static final Style HUNTER = new Style(
+                HUNTER_TEX,
+                new float[]{0xFF / 255f, 0xF3 / 255f, 0xF0 / 255f},
+                new float[]{0xB8 / 255f, 0x8C / 255f, 0x82 / 255f},
+                new float[]{0xE8 / 255f, 0xD4 / 255f, 0x5E / 255f},
+                false,
+                0.98f,
+                Shape.STANDARD);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -184,6 +220,10 @@ public final class SlimeBodyMesh {
                 case BATTY -> BATTY;
                 case FLUTTER -> FLUTTER;
                 case RINGTAIL -> RINGTAIL;
+                case BOOM -> BOOM;
+                case RAD -> RAD;
+                case CRYSTAL -> CRYSTAL;
+                case HUNTER -> HUNTER;
                 default -> radiant ? PINK_RADIANT : PINK;
             };
         }

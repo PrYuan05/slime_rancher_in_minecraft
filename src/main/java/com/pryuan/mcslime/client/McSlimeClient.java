@@ -71,6 +71,10 @@ public class McSlimeClient {
         event.registerEntityRenderer(McSlimeEntities.BATTY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.FLUTTER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.RINGTAIL_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.BOOM_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.RAD_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.CRYSTAL_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HUNTER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.GORDO_SLIME.get(), ExtraEntityRenderers.GordoRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.TARR_SLIME.get(), ExtraEntityRenderers.TarrRenderer::new);

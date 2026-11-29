@@ -109,5 +109,17 @@
   "item.mcslime.flutter_slime_spawn_egg": "Flutter Slime Spawn Egg",
   "entity.mcslime.ringtail_slime": "Ringtail Slime",
   "item.mcslime.ringtail_plort": "Ringtail Plort",
-  "item.mcslime.ringtail_slime_spawn_egg": "Ringtail Slime Spawn Egg"
+  "item.mcslime.ringtail_slime_spawn_egg": "Ringtail Slime Spawn Egg",
+  "entity.mcslime.boom_slime": "Boom Slime",
+  "item.mcslime.boom_plort": "Boom Plort",
+  "item.mcslime.boom_slime_spawn_egg": "Boom Slime Spawn Egg",
+  "entity.mcslime.rad_slime": "Rad Slime",
+  "item.mcslime.rad_plort": "Rad Plort",
+  "item.mcslime.rad_slime_spawn_egg": "Rad Slime Spawn Egg",
+  "entity.mcslime.crystal_slime": "Crystal Slime",
+  "item.mcslime.crystal_plort": "Crystal Plort",
+  "item.mcslime.crystal_slime_spawn_egg": "Crystal Slime Spawn Egg",
+  "entity.mcslime.hunter_slime": "Hunter Slime",
+  "item.mcslime.hunter_plort": "Hunter Plort",
+  "item.mcslime.hunter_slime_spawn_egg": "Hunter Slime Spawn Egg"
 }

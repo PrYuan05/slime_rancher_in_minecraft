@@ -63,6 +63,18 @@ public final class SlimeTraitMeshes {
     private static final float[] RING_TAN      = rgb(0xC99E76);
     private static final float[] RING_DARK     = rgb(0x3F261A);
 
+    // Batch 3 基準色盤
+    private static final float[] BOOM_CRACK    = rgb(0xFFDF5C);
+    private static final float[] BOOM_CORE     = rgb(0xFF9830);
+    private static final float[] RAD_AURA      = rgb(0x5AFF9C);
+    private static final float[] RAD_LIME      = rgb(0x9CFF2E);
+    private static final float[] CRYS_TOP      = rgb(0x5AE6FF);
+    private static final float[] CRYS_DEEP     = rgb(0x1672D0);
+    private static final float[] CRYS_GLINT    = rgb(0xFFA038);
+    private static final float[] HUNT_MAIN     = rgb(0x946459);
+    private static final float[] HUNT_MASK     = rgb(0x2E3148);
+    private static final float[] HUNT_DARK     = rgb(0x1F2233);
+
     /**
      * 依主／副種族提交所有可組合 3D 特徵飾件（自動套用 §5.2 同槽位優先序染色與 §5.3 跨槽位避讓）。
      */
@@ -81,17 +93,22 @@ public final class SlimeTraitMeshes {
         boolean hasBatty    = primary == SlimeSpecies.BATTY    || secondary == SlimeSpecies.BATTY;
         boolean hasFlutter  = primary == SlimeSpecies.FLUTTER  || secondary == SlimeSpecies.FLUTTER;
         boolean hasRingtail = primary == SlimeSpecies.RINGTAIL || secondary == SlimeSpecies.RINGTAIL;
+        boolean hasBoom     = primary == SlimeSpecies.BOOM     || secondary == SlimeSpecies.BOOM;
+        boolean hasRad      = primary == SlimeSpecies.RAD      || secondary == SlimeSpecies.RAD;
+        boolean hasCrystal  = primary == SlimeSpecies.CRYSTAL  || secondary == SlimeSpecies.CRYSTAL;
+        boolean hasHunter   = primary == SlimeSpecies.HUNTER   || secondary == SlimeSpecies.HUNTER;
 
         if (!hasTabby && !hasRock && !hasPhosphor && !hasCotton
-                && !hasAngler && !hasBatty && !hasFlutter && !hasRingtail) {
+                && !hasAngler && !hasBatty && !hasFlutter && !hasRingtail
+                && !hasBoom && !hasRad && !hasCrystal && !hasHunter) {
             return;
         }
 
         // §5.3 跨槽位條件判斷
-        boolean hasEars = hasCotton || hasBatty || hasTabby || hasRingtail;
+        boolean hasEars = hasCotton || hasBatty || hasHunter || hasTabby || hasRingtail;
         boolean hasPairAntennae = hasPhosphor || hasFlutter;
-        boolean hasRockCrown = hasRock;
-        float earExtraTilt = (hasEars && hasRockCrown) ? 10f : 0f;         // X2_EARS_RINGCROWN
+        boolean hasRingCrown = hasRock || hasCrystal;
+        float earExtraTilt = (hasEars && hasRingCrown) ? 10f : 0f;         // X2_EARS_RINGCROWN
         float earMinAz = (hasEars && hasPairAntennae) ? 40f : 0f;          // X1_EARS_ANTENNAE
         float antAz = hasAngler ? 30f : ((hasEars && hasPairAntennae) ? 10f : 16f); // LURE_CENTER_PAIR_OUT / X1
         float phosWingFreq = isLargo ? 6.3f : 9.0f;
@@ -101,10 +118,10 @@ public final class SlimeTraitMeshes {
         // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）
         collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                 (pose, vc) -> {
-                    // EARS 槽位優先序：Cotton > Batty > Tabby > Ringtail（SHAPE_WIN_TINT_LOSE）
+                    // EARS 槽位優先序：Cotton > Batty > Hunter > Tabby > Ringtail（SHAPE_WIN_TINT_LOSE）
                     if (hasCotton) {
                         float[] earMain = hasTabby ? TABBY_MAIN
-                                : (hasBatty ? BATTY_MAIN : (hasRingtail ? RING_MAIN : primaryMainRgb(primary, COTTON_MAIN)));
+                                : (hasBatty ? BATTY_MAIN : (hasHunter ? HUNT_MAIN : (hasRingtail ? RING_MAIN : primaryMainRgb(primary, COTTON_MAIN))));
                         float[] earInner = hasTabby ? TABBY_INNER : COTTON_LIGHT;
                         float az = Math.max(30f, earMinAz);
                         emitCottonEars(pose, vc, shellP, az, earExtraTilt, squash01, animSec, earMain, earInner, bodyLight, overlay);
@@ -112,6 +129,9 @@ public final class SlimeTraitMeshes {
                         float[] earMain = isLargo ? speciesMainRgb(primary, BATTY_MAIN) : BATTY_MAIN;
                         float[] earInner = darken(earMain, 0.56f);
                         emitBattyEars(pose, vc, shellP, Math.max(34f, earMinAz), earExtraTilt, earMain, earInner, bodyLight, overlay);
+                    } else if (hasHunter) {
+                        float[] earMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
+                        emitHunterEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, HUNT_MASK, HUNT_DARK, bodyLight, overlay);
                     } else if (hasTabby) {
                         float[] earMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
                         emitTabbyEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, TABBY_INNER, bodyLight, overlay);
@@ -120,26 +140,26 @@ public final class SlimeTraitMeshes {
                         emitRingtailEars(pose, vc, shellP, Math.max(40f, earMinAz), earExtraTilt, earMain, RING_TAN, bodyLight, overlay);
                     }
 
-                    // CROWN 槽位
+                    // CROWN 槽位（Rock × Crystal 支援 CROWN_INTERLEAVE 交錯；Crystal 改於半透明水晶層繪製！）
                     if (hasRock) {
-                        emitRockCrown(pose, vc, shellP, hasHoney || hasAngler, bodyLight, overlay);
+                        emitRockCrown(pose, vc, shellP, hasHoney || hasAngler || hasCrystal, bodyLight, overlay);
                         emitRockBaseStuds(pose, vc, shellP, bodyLight, overlay);
                     }
                     if (hasAngler) {
                         float[] finCol = isLargo ? darken(speciesMainRgb(primary, ANGLER_FIN), 0.74f) : ANGLER_FIN;
-                        emitAnglerDorsalFin(pose, vc, shellP, hasHoney || hasRock, finCol, bodyLight, overlay);
+                        emitAnglerDorsalFin(pose, vc, shellP, hasHoney || hasRock || hasCrystal, finCol, bodyLight, overlay);
                         emitAnglerPectoralFins(pose, vc, shellP, finCol, bodyLight, overlay);
                         emitAnglerLureStem(pose, vc, shellP, animSec, bodyLight, overlay);
                     }
 
-                    // ANTENNAE 槽位：Angler 單根誘餌燈可與成對觸角共存（LURE_CENTER_PAIR_OUT）；成對觸角 Flutter > Phosphor
+                    // ANTENNAE 槽位
                     if (hasFlutter) {
                         emitFlutterAntennae(pose, vc, shellP, antAz, animSec, bodyLight, overlay);
                     } else if (hasPhosphor) {
                         emitPhosphorAntennaeStems(pose, vc, shellP, antAz, animSec, bodyLight, overlay);
                     }
 
-                    // TAIL 槽位：Ringtail 巨大環尾 > Tabby 長尾 / Angler 尾鰭；Cotton 棉球可疊於尾根
+                    // TAIL 槽位：Ringtail > Tabby > Hunter > Angler；Cotton 棉球可疊於尾根
                     if (hasCotton) {
                         emitCottonPuffTail(pose, vc, shellP, bodyLight, overlay);
                     }
@@ -152,6 +172,10 @@ public final class SlimeTraitMeshes {
                         float[] tailMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
                         float[] tailStripe = darken(tailMain, 0.64f);
                         emitTabbyTail(pose, vc, shellP, tailH, animSec, tailMain, tailStripe, bodyLight, overlay);
+                    } else if (hasHunter) {
+                        float tailH = hasCotton ? 0.34f : 0.25f;
+                        float[] tailMain = isLargo ? speciesMainRgb(primary, HUNT_MAIN) : HUNT_MAIN;
+                        emitHunterTail(pose, vc, shellP, tailH, animSec, tailMain, HUNT_MASK, bodyLight, overlay);
                     } else if (hasAngler) {
                         float[] finCol = isLargo ? darken(speciesMainRgb(primary, ANGLER_FIN), 0.74f) : ANGLER_FIN;
                         emitAnglerTailFin(pose, vc, shellP, animSec, finCol, bodyLight, overlay);
@@ -170,7 +194,14 @@ public final class SlimeTraitMeshes {
                     (pose, vc) -> emitAnglerLureLantern(pose, vc, shellP, animSec, glowLight, overlay));
         }
 
-        // 3. 翅膀槽位（order 3，雙面半透明）：優先序 Flutter > Batty > Phosphor；Flutter Largo 翅膀染成另一親代色（SR2 Wiki 原作規則）
+        // 3. 半透明層（order 3）：翅膀 ＋ 半透明虹彩水晶簇
+        if (hasCrystal) {
+            collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> {
+                        emitCrystalCrown(pose, vc, shellP, hasHoney || hasAngler, hasRock, bodyLight, overlay);
+                        emitCrystalBaseShards(pose, vc, shellP, bodyLight, overlay);
+                    });
+        }
         if (hasFlutter) {
             SlimeSpecies other = (primary == SlimeSpecies.FLUTTER) ? secondary : primary;
             float[] wingOuter = (isLargo && other != null) ? speciesMainRgb(other, FLUT_OUTER) : FLUT_OUTER;
@@ -189,9 +220,9 @@ public final class SlimeTraitMeshes {
                     (pose, vc) -> emitPhosphorWings(pose, vc, shellP, animSec, freq, bodyLight, overlay));
         }
 
-        // 4. 加法光暈層（order 14，RenderTypes.eyes）：Phosphor 核心＋觸角暈 / Angler 燈籠暈
-        if (hasPhosphor || hasAngler) {
-            float glowAlpha = isNight ? 0.84f : 0.50f;
+        // 4. 加法光暈層（order 14，RenderTypes.eyes）：Phosphor / Angler / Boom / Rad / Crystal 晶體折射微光與四角星閃爍
+        if (hasPhosphor || hasAngler || hasBoom || hasRad || hasCrystal) {
+            float glowAlpha = isNight ? 0.84f : 0.54f;
             boolean drawPhosBulbs = hasPhosphor && !hasFlutter;
             collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                     (pose, vc) -> {
@@ -204,6 +235,15 @@ public final class SlimeTraitMeshes {
                         if (hasAngler) {
                             emitAnglerLureHalo(pose, vc, shellP, animSec, glowAlpha);
                         }
+                        if (hasBoom) {
+                            emitBoomMagmaGlow(pose, vc, shellP, animSec, glowAlpha);
+                        }
+                        if (hasRad) {
+                            emitRadAuraShell(pose, vc, shellP, animSec, isNight ? 0.42f : 0.30f);
+                        }
+                        if (hasCrystal) {
+                            emitCrystalShimmerAndSparkles(pose, vc, shellP, hasHoney || hasAngler, hasRock, animSec, isNight ? 0.85f : 0.65f);
+                        }
                     });
         }
     }
@@ -215,7 +255,7 @@ public final class SlimeTraitMeshes {
             case PHOSPHOR, BATTY -> 0.92f;
             case FLUTTER -> 0.90f;
             case COTTON -> 0.95f;
-            case ANGLER -> 1.05f;
+            case ANGLER, HUNTER -> 1.05f;
             default -> 1.0f;
         };
     }
@@ -922,6 +962,293 @@ public final class SlimeTraitMeshes {
     }
 
     // =========================================================================
+    //  9. BOOM — 發光金黃熔岩裂紋脈動與熾熱核心
+    // =========================================================================
+
+    private static void emitBoomMagmaGlow(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                          float animSec, float alpha) {
+        float[] centerBase = {0f, 5.4f, 0f};
+        float[] center = new float[3];
+        SlimeBodyMesh.deform(centerBase, shellP, center);
+        float pulse = 0.86f + 0.22f * (float) Math.sin(animSec * Math.PI * 3.0);
+        int full = LightCoordsUtil.FULL_BRIGHT;
+        float[][] b = eulerBasis(0f, 0f, 0f);
+
+        // 熾熱熔岩內核柔光
+        float r = 3.9f * pulse;
+        emitTranslucentBox(pose, vc, new float[]{center[0], center[1] - r, center[2]}, b,
+                r * 0.74f, r * 0.74f, r, r, r, BOOM_CORE, alpha * 0.52f, full);
+        emitTranslucentBox(pose, vc, center, b,
+                r, r, r * 0.74f, r * 0.74f, r, BOOM_CRACK, alpha * 0.48f, full);
+
+        // 頭頂與雙側 4 顆懸浮跳動火花（充能感）
+        for (int i = 0; i < 4; i++) {
+            float ang = animSec * 1.4f + i * 1.57f;
+            float sy = 6.5f + ((animSec * 3.5f + i * 1.7f) % 5.5f);
+            float sx = (float) Math.cos(ang) * 6.8f;
+            float sz = (float) Math.sin(ang) * 6.8f;
+            float spR = 0.42f;
+            emitTranslucentBox(pose, vc, new float[]{sx, sy, sz}, b, spR, spR, spR * 0.6f, spR * 0.6f, spR * 1.6f,
+                    BOOM_CRACK, alpha * 0.85f, full);
+        }
+    }
+
+    // =========================================================================
+    //  10. RAD — 1.45× 旋轉螢光綠輻射球殼 ＋ 亮綠赤道輻射環
+    // =========================================================================
+
+    private static void emitRadAuraShell(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                         float animSec, float alpha) {
+        float[] centerBase = {0f, 5.8f, 0f};
+        float[] center = new float[3];
+        SlimeBodyMesh.deform(centerBase, shellP, center);
+        float rot = animSec * 0.2f * (float) (2.0 * Math.PI);
+        float pulse = 0.96f + 0.06f * (float) Math.sin(animSec * Math.PI * 1.6);
+        float r = 9.2f * pulse; // 1.45× 外殼半徑的透明輻射氣泡！
+        int full = LightCoordsUtil.FULL_BRIGHT;
+
+        // 12 邊形雙層八角球殼（旋轉 0.2 Hz，呈現立體發光輻射罩）
+        int segs = 12;
+        float[] ys = {-0.88f, -0.46f, 0.0f, 0.46f, 0.88f};
+        float[] rs = { 0.44f,  0.88f, 1.0f, 0.88f, 0.44f};
+        for (int band = 0; band < ys.length - 1; band++) {
+            float y0 = center[1] + ys[band] * r * 0.82f;
+            float y1 = center[1] + ys[band + 1] * r * 0.82f;
+            float r0 = rs[band] * r;
+            float r1 = rs[band + 1] * r;
+            float bandAlpha = alpha * ((band == 1 || band == 2) ? 0.55f : 0.34f);
+            for (int i = 0; i < segs; i++) {
+                double a0 = rot + (2.0 * Math.PI * i) / segs;
+                double a1 = rot + (2.0 * Math.PI * (i + 1)) / segs;
+                float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
+                float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+                float[] p00 = {center[0] + c0 * r0, y0, center[2] + s0 * r0};
+                float[] p10 = {center[0] + c1 * r0, y0, center[2] + s1 * r0};
+                float[] p11 = {center[0] + c1 * r1, y1, center[2] + s1 * r1};
+                float[] p01 = {center[0] + c0 * r1, y1, center[2] + s0 * r1};
+                putQuadAutoNormal(pose, vc, p01, p00, p10, p11, RAD_AURA, bandAlpha, full, OverlayTexture.NO_OVERLAY);
+            }
+        }
+        // 外緣亮螢光綠赤道輻射環（對照 rad_slime_sr1.png 的外圈亮環）
+        float ringR = r * 1.03f;
+        float ringH = 0.65f;
+        for (int i = 0; i < segs; i++) {
+            double a0 = -rot * 1.3 + (2.0 * Math.PI * i) / segs;
+            double a1 = -rot * 1.3 + (2.0 * Math.PI * (i + 1)) / segs;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
+            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            float[] p00 = {center[0] + c0 * ringR, center[1] - ringH, center[2] + s0 * ringR};
+            float[] p10 = {center[0] + c1 * ringR, center[1] - ringH, center[2] + s1 * ringR};
+            float[] p11 = {center[0] + c1 * ringR, center[1] + ringH, center[2] + s1 * ringR};
+            float[] p01 = {center[0] + c0 * ringR, center[1] + ringH, center[2] + s0 * ringR};
+            emitDoubleQuad(pose, vc, p01, p00, p10, p11, RAD_LIME, alpha * 0.95f, full, OverlayTexture.NO_OVERLAY);
+        }
+    }
+
+    // =========================================================================
+    //  11. CRYSTAL — 半透明稜鏡水晶簇（冰青＋紫羅蘭折射面＋金黃棱光＋四角星閃爍）
+    // =========================================================================
+
+    private static void emitCrystalCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                         boolean widenForCenterCrown, boolean interleaveWithRock,
+                                         int light, int overlay) {
+        int crysLight = LightCoordsUtil.lightCoordsWithEmission(light, 12);
+        float scale = interleaveWithRock ? 0.88f : 1.0f;
+
+        if (!interleaveWithRock) {
+            float[] cAnchor = surfaceAnchor(widenForCenterCrown ? 180f : 0f, widenForCenterCrown ? 0.94f : 0.97f, shellP);
+            cAnchor[1] -= 0.75f;
+            if (widenForCenterCrown) cAnchor[2] += 1.5f;
+            float[][] upB = eulerBasis((float) Math.toRadians(18f), 0f, 0f);
+            emitTranslucentCrystalPrism(pose, vc, cAnchor, upB, 1.55f * scale, 5.8f * scale, 0.68f, crysLight, overlay);
+        }
+
+        // 若與 Rock 融合（CROWN_INTERLEAVE），方位偏移 30° 與岩刺交錯
+        float azShift = interleaveWithRock ? 30f : 0f;
+        float ringH = (widenForCenterCrown || interleaveWithRock) ? 0.84f : 0.87f;
+        float[] azList = {32f + azShift, 90f + azShift, 148f + azShift, -148f + azShift, -90f + azShift, -32f + azShift};
+        float[] hList  = {4.6f, 5.1f, 4.3f, 4.4f, 5.0f, 4.5f};
+        float[] rList  = {1.35f, 1.45f, 1.30f, 1.30f, 1.42f, 1.32f};
+
+        for (int i = 0; i < azList.length; i++) {
+            float az = azList[i];
+            float[] a = surfaceAnchor(az, ringH, shellP);
+            float azRad = (float) Math.toRadians(az);
+            a[0] -= (float) Math.sin(azRad) * 0.65f;
+            a[1] -= 0.65f;
+            a[2] += (float) Math.cos(azRad) * 0.65f;
+            float tilt = (float) Math.toRadians(34f + (widenForCenterCrown ? 8f : 0f));
+            float[][] b = radialTiltBasis(azRad, tilt, i * 0.65f);
+            emitTranslucentCrystalPrism(pose, vc, a, b, rList[i] * scale, hList[i] * scale, 0.66f, crysLight, overlay);
+        }
+    }
+
+    private static void emitCrystalBaseShards(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                              int light, int overlay) {
+        int crysLight = LightCoordsUtil.lightCoordsWithEmission(light, 12);
+        float[] azList = {-132f, -72f, 72f, 132f};
+        for (int i = 0; i < azList.length; i++) {
+            float az = azList[i];
+            float[] a = surfaceAnchor(az, 0.18f, shellP);
+            float azRad = (float) Math.toRadians(az);
+            a[0] -= (float) Math.sin(azRad) * 0.65f;
+            a[2] += (float) Math.cos(azRad) * 0.65f;
+            float[][] b = radialTiltBasis(azRad, (float) Math.toRadians(74f), i * 0.45f);
+            emitTranslucentCrystalPrism(pose, vc, a, b, 1.05f, 3.05f, 0.66f, crysLight, overlay);
+        }
+    }
+
+    /**
+     * 半透明稜鏡水晶尖錐（alpha 0.66）：
+     * 內層含冰白晶芯（alpha 0.82），外層四個折射面分別呈「亮冰青、電光紫、虹彩洋紅、金黃高光」，營造清澈通透的水晶折射感！
+     */
+    private static void emitTranslucentCrystalPrism(PoseStack.Pose pose, VertexConsumer vc, float[] origin, float[][] basis,
+                                                    float baseR, float height, float alpha, int light, int overlay) {
+        float[] colIceCyan  = {0.42f, 0.94f, 1.00f}; // 前左主面：亮冰青
+        float[] colViolet   = {0.58f, 0.28f, 0.98f}; // 右側面：電光紫羅蘭
+        float[] colMagenta  = {0.88f, 0.34f, 0.92f}; // 後側面：虹彩洋紅
+        float[] colGoldEdge = {1.00f, 0.94f, 0.44f}; // 左側面：金黃稜光
+        float[] colCore     = {0.88f, 0.99f, 1.00f}; // 內層晶核
+
+        // 1. 內層小晶芯（營造透明水晶內部折射深度）
+        float cr = baseR * 0.44f;
+        float ch = height * 0.68f;
+        float[] c00 = offsetLocal(origin, basis, -cr, 0.2f, -cr);
+        float[] c10 = offsetLocal(origin, basis,  cr, 0.2f, -cr);
+        float[] c11 = offsetLocal(origin, basis,  cr, 0.2f,  cr);
+        float[] c01 = offsetLocal(origin, basis, -cr, 0.2f,  cr);
+        float[] cTip = offsetLocal(origin, basis, 0f, ch, 0f);
+        putQuadAutoNormal(pose, vc, cTip, c10, c00, cTip, colCore, 0.80f, light, overlay);
+        putQuadAutoNormal(pose, vc, cTip, c11, c10, cTip, colIceCyan, 0.72f, light, overlay);
+        putQuadAutoNormal(pose, vc, cTip, c01, c11, cTip, colViolet, 0.72f, light, overlay);
+        putQuadAutoNormal(pose, vc, cTip, c00, c01, cTip, colGoldEdge, 0.72f, light, overlay);
+
+        // 2. 外層半透明尖錐（尖端收至 0.04 px，四面各自不同虹彩折射色）
+        float tipR = 0.04f;
+        float[] b00 = offsetLocal(origin, basis, -baseR, 0f, -baseR);
+        float[] b10 = offsetLocal(origin, basis,  baseR, 0f, -baseR);
+        float[] b11 = offsetLocal(origin, basis,  baseR, 0f,  baseR);
+        float[] b01 = offsetLocal(origin, basis, -baseR, 0f,  baseR);
+
+        float[] t00 = offsetLocal(origin, basis, -tipR, height, -tipR);
+        float[] t10 = offsetLocal(origin, basis,  tipR, height, -tipR);
+        float[] t11 = offsetLocal(origin, basis,  tipR, height,  tipR);
+        float[] t01 = offsetLocal(origin, basis, -tipR, height,  tipR);
+
+        putQuadAutoNormal(pose, vc, t10, b10, b00, t00, colIceCyan,  alpha, light, overlay); // -Z 前亮面
+        putQuadAutoNormal(pose, vc, t11, b11, b10, t10, colViolet,   alpha, light, overlay); // +X 右紫面
+        putQuadAutoNormal(pose, vc, t01, b01, b11, t11, colMagenta,  alpha, light, overlay); // +Z 後洋紅面
+        putQuadAutoNormal(pose, vc, t00, b00, b01, t01, colGoldEdge, alpha, light, overlay); // -X 左金緣面
+    }
+
+    /** 水晶史萊姆頂部虹彩微光稜線與 4 顆閃爍四角星（對照使用者參考圖 image.png）。 */
+    private static void emitCrystalShimmerAndSparkles(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                                      boolean widenForCenterCrown, boolean interleaveWithRock,
+                                                      float animSec, float alpha) {
+        int full = LightCoordsUtil.FULL_BRIGHT;
+        float[] starCol = {0.95f, 0.99f, 1.0f};
+        float[] prismCol = {0.72f, 0.96f, 1.0f};
+
+        // 4 顆緩慢呼吸閃爍的立體四角星
+        float[][] stars = {
+                {-6.2f, 10.6f, -3.5f, 0.0f},
+                { 6.6f, 11.4f, -2.5f, 1.6f},
+                { 1.8f, 17.6f, -0.5f, 3.1f},
+                {-7.0f,  3.8f, -4.2f, 4.7f},
+        };
+        for (float[] s : stars) {
+            float tw = 0.45f + 0.55f * (float) Math.abs(Math.sin(animSec * 1.6f + s[3]));
+            float r = 1.05f * tw;
+            float w = 0.22f * tw;
+            float[] c = {s[0], s[1], s[2]};
+            // 水平星芒 + 垂直星芒
+            emitDoubleQuad(pose, vc,
+                    new float[]{c[0] - r, c[1], c[2]}, new float[]{c[0], c[1] + w, c[2]},
+                    new float[]{c[0] + r, c[1], c[2]}, new float[]{c[0], c[1] - w, c[2]},
+                    starCol, alpha * tw, full, OverlayTexture.NO_OVERLAY);
+            emitDoubleQuad(pose, vc,
+                    new float[]{c[0] - w, c[1], c[2]}, new float[]{c[0], c[1] + r, c[2]},
+                    new float[]{c[0] + w, c[1], c[2]}, new float[]{c[0], c[1] - r, c[2]},
+                    starCol, alpha * tw, full, OverlayTexture.NO_OVERLAY);
+        }
+
+        // 中央主晶尖的加法虹彩微光
+        if (!interleaveWithRock) {
+            float[] cAnchor = surfaceAnchor(widenForCenterCrown ? 180f : 0f, widenForCenterCrown ? 0.94f : 0.97f, shellP);
+            cAnchor[1] -= 0.75f;
+            float[][] upB = eulerBasis((float) Math.toRadians(18f), 0f, 0f);
+            emitTranslucentBox(pose, vc, cAnchor, upB, 0.75f, 0.75f, 0.08f, 0.08f, 5.8f,
+                    prismCol, alpha * 0.45f, full);
+        }
+    }
+
+    // =========================================================================
+    //  12. HUNTER — 非對稱山貓耳（深藍黑外框＋耳尖黑毛簇）＋ 短粗環紋貓尾
+    // =========================================================================
+
+    private static void emitHunterEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                       float azDeg, float extraTiltDeg, float[] colMain, float[] colMask,
+                                       float[] colDark, int light, int overlay) {
+        float[] colLight = lighten(colMain, 0.14f);
+        // 非對稱山貓耳（與 Tabby 相同自然貼合身側的內平外弧輪廓，但更高挑且帶深藍黑外緣＋尖頂毛簇！）
+        float[][] slices = {
+                {-0.20f, 3.60f, -1.90f, 0.70f},
+                { 0.25f, 3.45f,  0.65f, 0.62f},
+                { 0.78f, 2.65f,  2.85f, 0.46f},
+                { 1.25f, 1.80f,  4.35f, 0.26f},
+        };
+        float[][] innerSlices = {
+                { 0.35f, 2.70f, -0.45f, 0.14f},
+                { 0.62f, 2.60f,  0.95f, 0.12f},
+                { 0.92f, 2.10f,  2.55f, 0.10f},
+                { 1.30f, 1.65f,  3.65f, 0.08f},
+        };
+
+        for (int side : new int[]{-1, 1}) {
+            float[] anchor = surfaceAnchor(side * Math.min(azDeg, 36f), 0.88f, shellP);
+            anchor[1] -= 0.18f;
+            float[][] basis = eulerBasis((float) Math.toRadians(-side * 10f), (float) Math.toRadians(-6f),
+                    (float) Math.toRadians(-side * (7f + extraTiltDeg)));
+
+            // 外耳深藍黑強盜耳緣（colMask）＋ 內耳棕毛（colMain）
+            emitAsymmetricProfile(pose, vc, anchor, basis, side, 0f, slices,
+                    colMask, colDark, darken(colMask, 0.78f), light, overlay);
+            emitAsymmetricProfile(pose, vc, anchor, basis, side, -0.54f, innerSlices,
+                    colMain, colLight, darken(colMain, 0.78f), light, overlay);
+
+            // 山貓耳尖招牌黑毛簇（0.45 × 1.65 px）
+            float[] tip = offsetLocal(anchor, basis, side * 1.52f, 4.20f, 0f);
+            float[][] tuftB = eulerBasis(0f, (float) Math.toRadians(-8f), (float) Math.toRadians(-side * 16f));
+            emitTaperedBox(pose, vc, tip, tuftB, 0.34f, 0.28f, 0.10f, 0.10f, 1.65f,
+                    colDark, colMask, colDark, light, overlay);
+        }
+    }
+
+    private static void emitHunterTail(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                       float anchorH, float animSec, float[] colMain, float[] colMask,
+                                       int light, int overlay) {
+        // 短粗蓬鬆 4 節山貓尾，末端深藍黑蓬鬆尾尖（對照 hunter_slime_sr2.png）
+        float[] cur = surfaceAnchor(180f, anchorH, shellP);
+        cur[2] -= 0.35f;
+        float wag = (float) Math.sin(animSec * 2.0 * Math.PI * 1.0) * 18f + 12f;
+        float[] segLen   = {1.55f, 1.60f, 1.60f, 1.55f};
+        float[] segRad   = {1.25f, 1.42f, 1.55f, 1.35f};
+        float[] segPitch = {60f, 42f, 24f, 12f};
+        float[][] cols   = {colMain, colMain, colMask, colMask};
+
+        for (int i = 0; i < segLen.length; i++) {
+            float yaw = (float) Math.toRadians(wag * (0.35f + 0.18f * i));
+            float[][] b = eulerBasis(yaw, (float) Math.toRadians(segPitch[i]), 0f);
+            float r0 = segRad[i];
+            float r1 = (i + 1 < segRad.length) ? segRad[i + 1] : 0.78f;
+            float[] c = cols[i];
+            emitTaperedBox(pose, vc, cur, b, r0, r0, r1, r1, segLen[i],
+                    c, lighten(c, 0.14f), darken(c, 0.76f), light, overlay);
+            cur = addScaled(cur, b[1], segLen[i] - 0.20f);
+        }
+    }
+
+    // =========================================================================
     //  共用表面錨點與嚴格正向 CCW 幾何工具
     // =========================================================================
 
@@ -1109,6 +1436,10 @@ public final class SlimeTraitMeshes {
             case BATTY -> BATTY_MAIN;
             case FLUTTER -> FLUT_OUTER;
             case RINGTAIL -> RING_MAIN;
+            case BOOM -> rgb(0xF61E21);
+            case RAD -> rgb(0x17BF18);
+            case CRYSTAL -> rgb(0x3828D4);
+            case HUNTER -> HUNT_MAIN;
         };
     }
 

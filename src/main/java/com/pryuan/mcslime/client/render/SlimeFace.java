@@ -78,6 +78,10 @@ public final class SlimeFace {
         static final int BATTY_BODY    = 0x5F19BF;
         static final int FLUTTER_BODY  = 0xF34A22;
         static final int RINGTAIL_BODY = 0x946247;
+        static final int BOOM_BODY     = 0xF61E21;
+        static final int RAD_BODY      = 0x17BF18;
+        static final int CRYSTAL_BODY  = 0x3828D4;
+        static final int HUNTER_BODY   = 0x946459;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -105,6 +109,14 @@ public final class SlimeFace {
                 FLUTTER_BODY, rgb(0x302B49), rgb(0x64161A), rgb(0x302B49), rgb(0xFF8468), rgb(0xFFC278));
         public static final Palette RINGTAIL = create(
                 RINGTAIL_BODY, rgb(0x2E1C14), rgb(0x642F30), rgb(0x2E1C14), rgb(0xE87C78), rgb(0xD8A886));
+        public static final Palette BOOM = create(
+                BOOM_BODY, rgb(0x3A0A0E), rgb(0x640F1A), rgb(0x3A0A0E), rgb(0xFF9844), rgb(0xFFDF5C));
+        public static final Palette RAD = create(
+                RAD_BODY, rgb(0x9CFF2E), rgb(0x52FF48), rgb(0x104A14), rgb(0xB8FF44), rgb(0x5AFF9C));
+        public static final Palette CRYSTAL = create(
+                CRYSTAL_BODY, rgb(0x0F0A47), rgb(0x390F49), rgb(0x0F0A47), rgb(0xE878A4), rgb(0x70E4FF));
+        public static final Palette HUNTER = create(
+                HUNTER_BODY, rgb(0xF6E462), rgb(0x642B30), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
@@ -138,6 +150,10 @@ public final class SlimeFace {
                 case BATTY -> BATTY;
                 case FLUTTER -> FLUTTER;
                 case RINGTAIL -> RINGTAIL;
+                case BOOM -> BOOM;
+                case RAD -> RAD;
+                case CRYSTAL -> CRYSTAL;
+                case HUNTER -> HUNTER;
                 default -> PINK;
             };
         }

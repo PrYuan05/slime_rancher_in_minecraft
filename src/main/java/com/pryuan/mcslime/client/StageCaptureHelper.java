@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("batch2_slimes".equals(CAPTURE_STAGE)) {
+            if ("batch3_slimes".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioBatch3(server));
+            } else if ("batch2_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch2(server));
             } else if ("batch1_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch1(server));
@@ -131,7 +133,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("batch2_slimes".equals(CAPTURE_STAGE)) {
+        if ("batch3_slimes".equals(CAPTURE_STAGE)) {
+            tickStageBatch3(mc, server, t);
+        } else if ("batch2_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch2(mc, server, t);
         } else if ("batch1_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch1(mc, server, t);
@@ -155,6 +159,76 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    private static void setupStudioBatch3(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+
+        // Front row: 4 Pure Batch 3 Slimes (Boom, Rad, Crystal, Hunter)
+        spawnStudioSlime(level, McSlimeEntities.BOOM_SLIME.get(),    -2.25, groundY, 0.50, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.RAD_SLIME.get(),     -0.75, groundY, 0.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.CRYSTAL_SLIME.get(),  0.75, groundY, 0.50, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.HUNTER_SLIME.get(),   2.25, groundY, 0.50, SlimeExpression.HAPPY);
+
+        // Back row: 2 Composable Batch 3 Largos (Rock×Crystal interleaved crown + Hunter×Rad glowing aura!)
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity largo1 = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (largo1 != null) {
+            largo1.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.CRYSTAL);
+            largo1.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.ROCK);
+            largo1.setExpression(SlimeExpression.HAPPY);
+            largo1.setPos(-1.55, groundY, -4.70);
+            largo1.setNoAi(true);
+            largo1.setYRot(0.0F); largo1.setYBodyRot(0.0F); largo1.setYHeadRot(0.0F);
+            level.addFreshEntity(largo1);
+        }
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity largo2 = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (largo2 != null) {
+            largo2.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);
+            largo2.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.RAD);
+            largo2.setExpression(SlimeExpression.HAPPY);
+            largo2.setPos(1.55, groundY, -4.70);
+            largo2.setNoAi(true);
+            largo2.setYRot(0.0F); largo2.setYBodyRot(0.0F); largo2.setYHeadRot(0.0F);
+            level.addFreshEntity(largo2);
+        }
+
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void tickStageBatch3(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY - 0.55, 5.85, 180.0F, 9.0F);
+        } else if (t == 42) {
+            grab(mc, "batch3_day_front.png");
+        } else if (t == 48) {
+            // 背面 3/4 視角：清楚展示 Hunter 環繞面罩與山貓尾、Crystal 晶簇、Rad 輻射球殼、Boom 熔岩裂紋！
+            setCamera(server, 3.05, groundY - 0.10, -2.70, 42.0F, 15.0F);
+        } else if (t == 72) {
+            grab(mc, "batch3_day_3q.png");
+        } else if (t == 78) {
+            setTime(server, 18000);
+            setCamera(server, 0.0, groundY - 0.55, 5.85, 180.0F, 9.0F);
+        } else if (t == 104) {
+            grab(mc, "batch3_night.png");
+        } else if (t == 110) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY - 0.20, -0.25, 180.0F, 10.0F);
+        } else if (t == 134) {
+            grab(mc, "batch3_largo.png");
+        } else if (t == 144) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Batch 3 Slimes screenshots captured! Stopping client.");
+            mc.stop();
         }
     }
 

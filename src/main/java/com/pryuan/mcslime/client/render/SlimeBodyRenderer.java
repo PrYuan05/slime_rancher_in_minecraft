@@ -157,6 +157,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HONEY;
             boolean hasPhosphor = state.species == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR;
+            boolean hasRad = state.species == com.pryuan.mcslime.slime.SlimeSpecies.RAD
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.RAD;
+            boolean hasBoom = state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BOOM;
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom;
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();
@@ -171,11 +176,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     : bodyStyle.haloRgb();
             boolean glossy = sheenBoost > 1.01F;
 
-            int emission = state.isRadiant ? 14 : (hasPhosphor ? (state.isNight ? 14 : 9) : (state.isNight ? 8 : (glossy ? 5 : 0)));
+            int emission = state.isRadiant ? 14 : (hasGlowingBody ? (state.isNight ? 14 : 9) : (state.isNight ? 8 : (glossy ? 5 : 0)));
             int bodyLight = emission > 0
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, emission)
                     : state.lightCoords;
-            int coreLight = hasPhosphor
+            int coreLight = hasGlowingBody
                     ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
                     : bodyLight;
             int sheenLight = glossy
@@ -217,9 +222,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
 
             // 4. Parametric vector face (art_spec_v6) wrapped onto deformed front surface in strict layer order (orders 3..13)
             if (state.faceParams != null && !state.isTarr) {
-                boolean hasBatty = state.species == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
-                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BATTY;
-                int faceLight = hasBatty ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
+                boolean hasGlowEyes = state.species == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
+                        || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
+                        || hasRad;
+                int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
                 java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D);
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
@@ -242,8 +250,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }
 
-            // 5. Emissive rim halo at night, for Radiant, or for glowing Phosphor (order 14, depthWrite = false)
-            if (state.isNight || state.isRadiant || hasPhosphor) {
+            // 5. Emissive rim halo at night, for Radiant, or for glowing species (order 14, depthWrite = false)
+            if (state.isNight || state.isRadiant || hasGlowingBody) {
                 double len = Math.sqrt(distSq);
                 double wx = len > 1.0e-6D ? cx / len : 0.0D;
                 double wy = len > 1.0e-6D ? cy / len : 0.0D;
@@ -254,8 +262,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 float toCamX = (float) (wx * cos - wz * sin);
                 float toCamY = (float) wy;
                 float toCamZ = (float) (wx * sin + wz * cos);
-                float pulse = hasPhosphor ? (0.90F + 0.22F * Mth.sin(animSec * Mth.PI)) : 1.0F;
-                float glow = (state.isRadiant ? 1.5F : (hasPhosphor ? (state.isNight ? 1.60F : 0.55F) : 1.0F)) * pulse;
+                float pulse = hasGlowingBody ? (0.90F + 0.22F * Mth.sin(animSec * Mth.PI)) : 1.0F;
+                float glow = (state.isRadiant ? 1.5F : (hasGlowingBody ? (state.isNight ? 1.55F : 0.55F) : 1.0F)) * pulse;
 
                 collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, glow, haloRgb));

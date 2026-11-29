@@ -109,5 +109,17 @@
   "item.mcslime.flutter_slime_spawn_egg": "蝴蝶史萊姆生怪蛋",
   "entity.mcslime.ringtail_slime": "環尾史萊姆",
   "item.mcslime.ringtail_plort": "環尾晶粉",
-  "item.mcslime.ringtail_slime_spawn_egg": "環尾史萊姆生怪蛋"
+  "item.mcslime.ringtail_slime_spawn_egg": "環尾史萊姆生怪蛋",
+  "entity.mcslime.boom_slime": "爆炸史萊姆",
+  "item.mcslime.boom_plort": "爆炸晶粉",
+  "item.mcslime.boom_slime_spawn_egg": "爆炸史萊姆生怪蛋",
+  "entity.mcslime.rad_slime": "輻射史萊姆",
+  "item.mcslime.rad_plort": "輻射晶粉",
+  "item.mcslime.rad_slime_spawn_egg": "輻射史萊姆生怪蛋",
+  "entity.mcslime.crystal_slime": "水晶史萊姆",
+  "item.mcslime.crystal_plort": "水晶晶粉",
+  "item.mcslime.crystal_slime_spawn_egg": "水晶史萊姆生怪蛋",
+  "entity.mcslime.hunter_slime": "獵人史萊姆",
+  "item.mcslime.hunter_plort": "獵人晶粉",
+  "item.mcslime.hunter_slime_spawn_egg": "獵人史萊姆生怪蛋"
 }
