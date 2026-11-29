@@ -33,7 +33,7 @@
 | `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
 | `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
 | `docs/collab/machines_plan.md`（精煉爐段落）、`previews/refinery_blueprint.png`、`refinery_unformed.png`、`refinery.png` | **大型精煉爐**：玩家蓋 3×3×3 結構（底座 ×9、外殼 ×12、終端 ×1；第 2 層中心與第 3 層四角必須是空氣）→ 空手右鍵終端組成 → 變成 SR2 球形精煉爐（球殼、環帶、三根綠環煙囪、投入艙口、四角管線、橘黃底座）；拆除還原、相容舊 `refinery` 方塊、建議配方 | Done |
-| `docs/collab/machines_plan.md`（晶粉市場段落）、`textures/market_chalk_tile.png`、`market_sign.png`、`textures/examples/`、`previews/plort_price_board.png`、`plort_price_sign.png`、`plort_intake.png`、`plort_market.png` | **晶粉市場（村莊）改成三個獨立方塊**：價格看板（沿用 `plort_market_board`，黑板＋晶粉物品圖示）、價格牌（新，羊皮紙＋「晶粉 ▸ 綠寶石」兩個物品圖示，綠寶石用原版貼圖）、投入口（新，SR2 米白機身＋萊姆綠功能口，賣給附近收購村民）；**價格是浮在方塊上方、面向玩家的文字**（原版字型＋綠寶石圖示＋漲跌 ▲▼），不畫死在貼圖上；村莊攤位是用三個方塊＋原版方塊拼成的結構模板 | Done |
+| `docs/collab/machines_plan.md`（晶粉市場段落）、`textures/market_chalk_tile.png`、`market_chalk.png`、`market_sign.png`、`textures/examples/`、`previews/plort_price_board.png`、`plort_price_board_wall.png`、`plort_price_sign.png`、`plort_intake.png`、`plort_market.png` | **晶粉市場（村莊）改成三個獨立方塊**：價格看板（沿用 `plort_market_board`）、價格牌（新）、投入口（新，賣給附近收購村民）。**價格像告示牌一樣寫在牌面上**（原版字型；晶粉與綠寶石用物品貼圖）。**看板可相連擴大**：單格＝單品（大圖示＋價格＋漲跌），相連 2 塊以上＝清單（標題＋每列一種，W×H 塊可放 W×(⌊(16H−4)/3.5⌋−1) 種，放不下自動翻頁），只列本村收購的晶粉；村莊攤位是結構模板 | Done |
 | `docs/art_spec_v7/CHICKEN_REVIEW.md` | Hen Hen 雞群評價：三隻像「換了顏色的原版雞」；問題依嚴重度：體型直立（SR2 是橫向胖橢圓）、Roostro 配色顛倒（應為墨綠身體＋栗棕頭頸）、Chickadoo 太黃（應為杏橘）、Hen Hen 偏冷灰、雞冠方磚、嘴太大；附 SR2 取色與修改尺寸 | Done |
 | `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
 | `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
@@ -70,9 +70,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:48:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 12:58:21 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c0a55b7` (`c0a55b763aff947b670eea794c546c06026231e4`)
+- **HEAD Commit**: `72ef7be` (`72ef7be5ff7f4bb676579a50b258ab111d18f140`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -123,7 +123,6 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light_glow.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_chalk_tile.png
-A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_digits.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_sign.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_tile.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_metal_band.png
@@ -174,7 +173,6 @@ A	docs/art_spec_v7/machines/textures/lamp_yellow_glow.png
 A	docs/art_spec_v7/machines/textures/lime_light.png
 A	docs/art_spec_v7/machines/textures/lime_light_glow.png
 A	docs/art_spec_v7/machines/textures/market_chalk_tile.png
-A	docs/art_spec_v7/machines/textures/market_digits.png
 A	docs/art_spec_v7/machines/textures/market_sign.png
 A	docs/art_spec_v7/machines/textures/market_tile.png
 A	docs/art_spec_v7/machines/textures/metal_band.png
@@ -396,6 +394,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
 - `c0a55b7` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `dd53ad8` (2026-11-29) feat(art): plort market as three standalone blocks with numeric price display — Claude
 - `0e5c9ff` (2026-11-29) art(refinery): terminal now matches the formed refinery, not the old block — Claude
@@ -405,5 +404,4 @@ A	tools/texture_audit/inspect_texture.py
 - `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
 - `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
 - `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
-- `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -905,14 +905,10 @@ PLP = dict(W=H(345, 20, 99), L=H(338, 42, 99), B=H(330, 58, 90), S=H(322, 64, 78
 PAPER = dict(W=H(50, 14, 95), L=H(48, 20, 90), B=H(38, 28, 84), b=H(36, 30, 81), S=H(22, 38, 73), D=H(14, 44, 63))  # 羊皮紙（原版 item/paper 的暖白）
 INK = dict(B=H(18, 72, 22), L=H(22, 60, 32))                                                                 # 墨水（深棕黑，不是純黑）
 
-# 版面（單位 texel；BER 依這些位置畫物品圖示，數字則是浮在方塊上方的文字，不畫在貼圖上）
-BOARD_ICON = (4, 4, 8)                       # 看板：晶粉物品圖示 x 4–11、y 4–11
-SIGN_ICONS = ((2, 6, 5), (9, 6, 5))          # 價格牌：晶粉圖示 x 2–6、翡翠圖示 x 9–13（都在 y 6–10），中間 ▸ 畫在貼圖上
-
-
 @tex("market_chalk_tile", "chiseled")
 def _():
-    """價格看板：2 px 雲杉木框＋墨綠黑板（淡淡的粉筆擦痕簇）。中央 8×8 由 BER 畫晶粉的物品圖示；價格是浮在上方的文字。"""
+    """價格看板（單格，或相連看板的外框來源）：2 px 雲杉木框＋墨綠黑板。相連時模型只在外圍那一側用這張的框（UV 取 2 px 邊），
+    相連的那一側改用無框的 market_chalk。"""
     g = blank(CHALK["B"])
     for i in range(16):
         g[0][i] = SPR["W"]; g[i][0] = SPR["W"]; g[1][i] = SPR["L"]; g[i][1] = SPR["L"]
@@ -929,8 +925,8 @@ def _():
 
 @tex("market_sign", "chiseled")
 def _():
-    """價格牌：1 px 雲杉木框＋羊皮紙，中間一個墨水 ▸。左右兩格由 BER 畫物品圖示：晶粉 ▸ 綠寶石（原版 item/emerald 貼圖）。
-    價格（1 顆晶粉換幾顆綠寶石）是浮在上方的文字。"""
+    """價格牌：1 px 雲杉木框＋羊皮紙，上排中間一個墨水 ▸。BER 像告示牌一樣畫在牌面上：上排晶粉 ▸ 綠寶石兩個物品圖示（y 3–7），
+    下方墨水字價格（y 9.5–13）。"""
     g = blank(PAPER["B"])
     for y in range(2, 14):                                       # 羊皮紙：上亮下暗的柔和簇（2 px 以上）
         for x in range(2, 14):
@@ -944,41 +940,33 @@ def _():
     g[0][15] = SPR["S"]; g[15][0] = SPR["S"]; g[15][15] = SPR["O"]; g[15][14] = SPR["O"]; g[14][15] = SPR["O"]
     for i in (3, 4, 9, 10):                                      # 框上的木紋微差（2 px 簇）
         g[0][i] = SPR["b"]; g[i][0] = SPR["b"]
-    for x, y in ((7, 7), (7, 8), (7, 9), (8, 8)):                # 墨水 ▸
+    for x, y in ((7, 4), (7, 5), (7, 6), (8, 5)):                # 墨水 ▸（上排：晶粉 ▸ 綠寶石；下方寫價格）
         g[y][x] = INK["L"]
-    g[8][7] = INK["B"]
+    g[5][7] = INK["B"]
     return {"": g}
 
 
-def examples():
-    """預覽用合成圖（BER 畫上物品圖示後的樣子；不放進資源）：4× 放大，圖示用專案的晶粉物品貼圖與原版綠寶石。"""
-    exd = HERE / "textures" / "examples"
-    for old in exd.glob("*.png"):
-        old.unlink()
-    item = ROOT / "src/main/resources/assets/mcslime/textures/item"
-    vanilla = Path(os.environ.get("MC_VANILLA_TEXTURES", str(VANILLA_DEFAULT))) / "item" / "emerald.png"
-    Z = 4
-    def icon(path, sz):
-        im = Image.open(path).convert("RGBA")
-        return im.resize((sz * Z, sz * Z), Image.NEAREST if (sz * Z) % 16 == 0 else Image.LANCZOS)
-    exd.mkdir(parents=True, exist_ok=True)
-    for name in ("pink", "honey", "puddle"):
-        b = Image.open(OUT / "market_chalk_tile.png").convert("RGBA").resize((16 * Z, 16 * Z), Image.NEAREST)
-        x, y, sz = BOARD_ICON
-        b.alpha_composite(icon(item / f"{name}_plort.png", sz), (x * Z, y * Z))
-        b.save(exd / f"board_{name}.png")
-        sg = Image.open(OUT / "market_sign.png").convert("RGBA").resize((16 * Z, 16 * Z), Image.NEAREST)
-        for (x, y, sz), path in zip(SIGN_ICONS, (item / f"{name}_plort.png", vanilla)):
-            if path.exists():
-                sg.alpha_composite(icon(path, sz), (x * Z, y * Z))
-        sg.save(exd / f"sign_{name}.png")
+@tex("market_chalk", "block")
+def _():
+    """無框黑板（相連看板的內部，可無縫拼接）：墨綠底＋淡淡的粉筆擦痕簇（2 px 以上）。"""
+    import random
+    def gen(seed):
+        rnd = random.Random(seed)
+        g = blank(CHALK["B"])
+        SH = (((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (1, 0), (0, 1)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (1, 0), (2, 0), (1, 1)))
+        for k, n in (("b", 30), ("L", 16), ("S", 18), ("D", 5)):
+            for _ in range(n):
+                x, y = rnd.randrange(16), rnd.randrange(16)
+                for dx, dy in rnd.choice(SH):
+                    g[(y + dy) % 16][(x + dx) % 16] = CHALK[k]
+        return g
+    return {"": _pick("market_chalk", gen)}
 
 
 def main():
     for name, (kind, glow, fn) in TEX.items():
         for suf, g in fn().items():
             save(name + suf, g)
-    examples()
     # 檢核（Step 4）
     audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
     prev = HERE / "textures" / "audit"

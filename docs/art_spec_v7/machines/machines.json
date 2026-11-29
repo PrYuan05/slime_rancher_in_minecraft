@@ -11510,20 +11510,21 @@
   },
   {
    "id": "plort_price_board",
-   "name_zh": "晶粉價格看板 Plort Price Board（獨立方塊，取代 plort_market_board）",
+   "name_zh": "晶粉價格看板 Plort Price Board（單格＝單品模式）",
    "footprint_blocks": {
     "w": 1,
     "d": 1,
     "h": 1
    },
    "existing_block": "plort_market_board",
-   "notes": "掛在牆上的 1 px 薄黑板（像物品展示框）：雲杉木框＋墨綠黑板。拿晶粉右鍵設定要顯示的品種；BER 在黑板中央畫晶粉的物品圖示（8×8）；價格是浮在上方、面向玩家的文字（原版字型：綠寶石圖示＋價格＋漲跌 ▲▼）。可以並排掛成一面價目牆。",
+   "notes": "掛在牆上的 1 px 薄黑板（像物品展示框）：雲杉木框＋墨綠黑板。拿晶粉右鍵設定品種；BER 像告示牌一樣把內容寫在牌面上：上方晶粉物品圖示（8×8）、下方一行粉筆字「綠寶石圖示＋價格＋漲跌 ▲▼」。",
    "hotspots": {
     "看板正面": "拿晶粉右鍵＝設定品種；空手右鍵＝聊天列顯示詳情（收購職業、昨日價格、今日已賣出量）"
    },
-   "animation": "清晨換價時浮空數字從舊價滾動到新價，漲跌符號閃一下",
+   "animation": "清晨換價時舊價被擦掉、新價從左到右寫上（約 0.5 秒），漲跌符號閃一下",
    "sr2_refs": [
-    "fandom_SR2PlortMarket.jpg"
+    "fandom_SR2PlortMarket.jpg",
+    "原版告示牌"
    ],
    "elements": [
     {
@@ -11542,12 +11543,71 @@
        "texture": "#mc:spruce_planks"
       },
       "south": {
-       "texture": "#ex_board_pink",
+       "texture": "#board_1x1_pink",
        "uv": [
         0,
         0,
-        64,
-        64
+        192,
+        192
+       ]
+      },
+      "east": {
+       "texture": "#mc:spruce_planks"
+      },
+      "west": {
+       "texture": "#mc:spruce_planks"
+      },
+      "up": {
+       "texture": "#mc:spruce_planks"
+      },
+      "down": {
+       "texture": "#mc:spruce_planks"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "plort_price_board_wall",
+   "name_zh": "晶粉價格看板（3×2 相連＝清單模式）",
+   "footprint_blocks": {
+    "w": 3,
+    "d": 1,
+    "h": 2
+   },
+   "existing_block": "plort_market_board ×6",
+   "notes": "相鄰、同面向的看板自動相連成一整塊（外框只畫在外圍）。2 塊以上就切成清單模式：最上一列標題（綠寶石圖示＋「晶粉收購價」＋頁碼），下面每列一種晶粉（物品圖示＋價格＋漲跌），每塊寬放一欄、每塊高約放 4 列。放不下就每 5 秒自動翻頁（標題顯示 1/2）。示範：24 種晶粉放在 3×2 上 → 一頁 21 種、共 2 頁。",
+   "hotspots": {
+    "任一塊看板": "空手右鍵＝翻下一頁；拿晶粉右鍵＝把這種晶粉釘在第一列"
+   },
+   "animation": "翻頁時整面一欄一欄擦掉再寫上",
+   "sr2_refs": [
+    "原版告示牌",
+    "Create 的 Display Board（相連看板的概念）"
+   ],
+   "elements": [
+    {
+     "from": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      48,
+      32,
+      1
+     ],
+     "faces": {
+      "north": {
+       "texture": "#mc:spruce_planks"
+      },
+      "south": {
+       "texture": "#board_3x2_list",
+       "uv": [
+        0,
+        0,
+        576,
+        384
        ]
       },
       "east": {
@@ -11575,14 +11635,13 @@
     "h": 1
    },
    "existing_block": "（新）plort_price_sign",
-   "notes": "雲杉框＋羊皮紙的價格牌，可以掛牆或貼在櫃台正面。BER 畫兩個物品圖示：晶粉 ▸ 綠寶石（原版 item/emerald），上方浮著價格文字（綠寶石圖示＋1 顆晶粉換幾顆綠寶石）。拿晶粉右鍵設定品種。",
+   "notes": "雲杉框＋羊皮紙的價格牌，可以掛牆或貼在櫃台正面。BER 寫在牌面上：上排「晶粉 ▸ 綠寶石」兩個物品圖示（綠寶石用原版 item/emerald），下方墨水大字＝1 顆晶粉換幾顆綠寶石。拿晶粉右鍵設定品種。價格牌不相連（每塊一種）。",
    "hotspots": {
     "牌子正面": "拿晶粉右鍵＝設定品種"
    },
-   "animation": "換價時浮空數字從舊價滾動到新價",
+   "animation": "換價時舊價被劃掉、新價寫上",
    "sr2_refs": [
-    "原版 village 告示牌",
-    "SR2 晶粉市場的大數字價目"
+    "原版告示牌"
    ],
    "elements": [
     {
@@ -11601,12 +11660,12 @@
        "texture": "#mc:spruce_planks"
       },
       "south": {
-       "texture": "#ex_sign_pink",
+       "texture": "#sign_pink",
        "uv": [
         0,
         0,
-        64,
-        64
+        192,
+        192
        ]
       },
       "east": {
@@ -11838,7 +11897,7 @@
     "h": 4
    },
    "existing_block": "結構模板（村莊生成時放置）",
-   "notes": "全部對齊方塊格：後排 3×3 雲杉木板牆（中間一排掛 3 面價格看板）；前排櫃台＝去皮雲杉原木｜晶粉投入口｜去皮雲杉原木，兩側原木正面各貼一塊價格牌；前角兩根 2 格高雲杉柵欄撐起雲杉半磚屋頂（第 4 層），上面鋪白／萊姆綠地毯當條紋遮陽棚。除了三個獨立方塊外都是原版方塊，玩家也可以自己蓋。",
+   "notes": "全部對齊方塊格：後排 3×3 雲杉木板牆（中間一排掛 3 面相連的價格看板＝3×1 清單）；前排櫃台＝去皮雲杉原木｜晶粉投入口｜去皮雲杉原木，兩側原木正面各貼一塊價格牌；前角兩根 2 格高雲杉柵欄撐起雲杉半磚屋頂（第 4 層），上面鋪白／萊姆綠地毯當條紋遮陽棚。除了三個獨立方塊外都是原版方塊，玩家也可以自己蓋。",
    "hotspots": {
     "投入口": "見 plort_intake",
     "價格看板／價格牌": "見 plort_price_board／plort_price_sign"
@@ -11888,82 +11947,6 @@
       16
      ],
      "to": [
-      16,
-      32,
-      17
-     ],
-     "faces": {
-      "north": {
-       "texture": "#mc:spruce_planks"
-      },
-      "south": {
-       "texture": "#ex_board_pink",
-       "uv": [
-        0,
-        0,
-        64,
-        64
-       ]
-      },
-      "east": {
-       "texture": "#mc:spruce_planks"
-      },
-      "west": {
-       "texture": "#mc:spruce_planks"
-      },
-      "up": {
-       "texture": "#mc:spruce_planks"
-      },
-      "down": {
-       "texture": "#mc:spruce_planks"
-      }
-     }
-    },
-    {
-     "from": [
-      16,
-      16,
-      16
-     ],
-     "to": [
-      32,
-      32,
-      17
-     ],
-     "faces": {
-      "north": {
-       "texture": "#mc:spruce_planks"
-      },
-      "south": {
-       "texture": "#ex_board_honey",
-       "uv": [
-        0,
-        0,
-        64,
-        64
-       ]
-      },
-      "east": {
-       "texture": "#mc:spruce_planks"
-      },
-      "west": {
-       "texture": "#mc:spruce_planks"
-      },
-      "up": {
-       "texture": "#mc:spruce_planks"
-      },
-      "down": {
-       "texture": "#mc:spruce_planks"
-      }
-     }
-    },
-    {
-     "from": [
-      32,
-      16,
-      16
-     ],
-     "to": [
       48,
       32,
       17
@@ -11973,12 +11956,12 @@
        "texture": "#mc:spruce_planks"
       },
       "south": {
-       "texture": "#ex_board_puddle",
+       "texture": "#board_3x1_stall",
        "uv": [
         0,
         0,
-        64,
-        64
+        576,
+        192
        ]
       },
       "east": {
@@ -12075,12 +12058,12 @@
        "texture": "#mc:spruce_planks"
       },
       "south": {
-       "texture": "#ex_sign_pink",
+       "texture": "#sign_pink",
        "uv": [
         0,
         0,
-        64,
-        64
+        192,
+        192
        ]
       },
       "east": {
@@ -12113,12 +12096,12 @@
        "texture": "#mc:spruce_planks"
       },
       "south": {
-       "texture": "#ex_sign_honey",
+       "texture": "#sign_honey",
        "uv": [
         0,
         0,
-        64,
-        64
+        192,
+        192
        ]
       },
       "east": {

@@ -32,9 +32,6 @@ EXTRA_TEX = {   # 專案現有貼圖（菜園用）
     "slime_carrot_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/slime_carrot_stage3.png",
     "water_lettuce_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/water_lettuce_stage3.png",
 }
-for _k in ("board", "sign"):        # 市場：BER 疊上數字與晶粉圖示後的樣子（預覽用合成圖，4× 解析度，見 paint_textures.examples）
-    for _n in ("pink", "honey", "puddle"):
-        EXTRA_TEX[f"ex_{_k}_{_n}"] = TEXDIR / "examples" / f"{_k}_{_n}.png"
 
 _TEX = {}
 # 原版貼圖（mc:xxx）只在預覽時讀取，不放進 repo：從環境變數 MC_VANILLA_TEXTURES（原版 assets/minecraft/textures 目錄）讀；
@@ -60,6 +57,62 @@ def tex(name):
             p = EXTRA_TEX.get(name, TEXDIR / f"{name}.png")
             _TEX[name] = np.asarray(Image.open(p).convert("RGBA"), dtype=np.float32) / 255.0
     return _TEX[name]
+
+
+# ---------------------------------------------------------------- 文字（照原版字型：font/include/default.json 的點陣字＋陰影＋名牌底）
+_FONT = None
+
+
+def mc_font():
+    global _FONT
+    if _FONT is None:
+        _FONT = {" ": (None, 4)}
+        fd = VANILLA_DIR.parent / "font" / "include" / "default.json"
+        if fd.exists():
+            for pv in json.loads(fd.read_text(encoding="utf-8"))["providers"]:
+                if pv.get("type") != "bitmap":
+                    continue
+                img = Image.open(VANILLA_DIR / pv["file"].split(":")[1]).convert("RGBA")
+                rows = pv["chars"]
+                cw, ch = img.width // len(rows[0]), img.height // len(rows)
+                for r, row in enumerate(rows):
+                    for c, k in enumerate(row):
+                        if k in _FONT or k == "\u0000":
+                            continue
+                        cell = img.crop((c * cw, r * ch, c * cw + cw, r * ch + ch))
+                        a = np.asarray(cell)[..., 3]
+                        cols = np.where(a.max(0) > 0)[0]
+                        if len(cols):
+                            _FONT[k] = (cell.crop((0, 0, cols.max() + 1, ch)).resize((cols.max() + 1, 8), Image.NEAREST) if ch != 8 else cell.crop((0, 0, cols.max() + 1, 8)), cols.max() + 2)
+    return _FONT
+
+
+def label_image(parts, bg=True, shadow=True):
+    """一行文字（浮空名牌或牌面上的字），1 字型像素 = 1 px：[(物品貼圖路徑或 None, 文字, (r,g,b))]。物品圖示 8×8（像聊天列的物品圖示）。
+    原版 Font 的畫法：每字寬＋1 px 間距、陰影＝字色 ×0.25 往右下 1 px；底是名牌的半透明黑（alpha 0.25）。"""
+    F = mc_font()
+    items = []
+    for icon, text, col in parts:
+        if icon:
+            items.append(("icon", icon if isinstance(icon, Image.Image) else Image.open(icon).convert("RGBA").resize((8, 8), Image.LANCZOS), 9, None))
+        for k in text:
+            g, adv = F.get(k, F[" "]) if k in F else (None, 6)
+            items.append(("ch", g, adv, col))
+    w = sum(it[2] for it in items) - 1
+    im = Image.new("RGBA", (w + 2, 10), (0, 0, 0, 64) if bg else (0, 0, 0, 0))
+    x = 1
+    for kind, g, adv, col in items:
+        if kind == "icon":
+            im.alpha_composite(g, (x, 1))
+        elif g is not None:
+            a = np.asarray(g)[..., 3:4] > 0
+            sh = Image.fromarray(np.where(a, np.array([*(int(c * 0.25) for c in col), 255]), 0).astype(np.uint8), "RGBA")
+            fg = Image.fromarray(np.where(a, np.array([*col, 255]), 0).astype(np.uint8), "RGBA")
+            if shadow:
+                im.alpha_composite(sh, (x + 1, 2))
+            im.alpha_composite(fg, (x, 1))
+        x += adv
+    return im
 
 
 # ---------------------------------------------------------------- 模型
@@ -195,33 +248,128 @@ m.box([15.5, 24, 41.0], [32.5, 26, 47.5], {"up": "refinery_base_top", "side": "r
 
 
 # 2. 晶粉市場（村莊）：三個獨立方塊＋用它們和原版方塊拼成的攤位
-EX = [0, 0, 64, 64]
-TREND = {"up": ("▲", (85, 255, 85)), "down": ("▼", (255, 85, 85)), "flat": ("-", (170, 170, 170))}
-
-
-def price_label(price, trend):
-    """浮空價格：綠寶石圖示＋白色數字（＋漲跌：綠 ▲／紅 ▼／灰 -，只有看板顯示）。"""
-    parts = [(str(VANILLA_DIR / "item" / "emerald.png"), f" {price}", (255, 255, 255))]
-    if trend:
-        parts.append((None, " " + TREND[trend][0], TREND[trend][1]))
-    return parts                                                          # 預覽合成圖是 4× 解析度
+# 價格像告示牌一樣寫在牌面上（BER 用原版字型畫在方塊正面，不浮空、不畫死在貼圖上）；圖示是物品本身的貼圖。
+ZF = 12                                                                      # 預覽合成圖：1 texel = 12 px
 PLANK = "mc:spruce_planks"
-m = machine("plort_price_board", "晶粉價格看板 Plort Price Board（獨立方塊，取代 plort_market_board）", 1, 1, 1, "plort_market_board",
-            "掛在牆上的 1 px 薄黑板（像物品展示框）：雲杉木框＋墨綠黑板。拿晶粉右鍵設定要顯示的品種；"
-            "BER 在黑板中央畫晶粉的物品圖示（8×8）；價格是浮在上方、面向玩家的文字（原版字型：綠寶石圖示＋價格＋漲跌 ▲▼）。可以並排掛成一面價目牆。",
+SPECIES = ["pink", "honey", "puddle"] + list(json.loads((HERE.parent / "slime_specs.json").read_text(encoding="utf-8"))["species"])
+CHALK_TXT = {"": (236, 236, 222), "up": (140, 232, 120), "down": (240, 128, 112), "flat": (190, 196, 186)}
+INK_TXT = (58, 28, 17)
+TREND_CH = {"up": "▲", "down": "▼", "flat": "-"}
+EMERALD = VANILLA_DIR / "item" / "emerald.png"
+
+
+def plort_icon(sp, size):
+    p = ROOT / "src/main/resources/assets/mcslime/textures/item" / f"{sp}_plort.png"
+    if not p.exists():                                                       # 還沒做物品貼圖的品種：預覽暫用 SR2 圖示（只給人看）
+        p = next((HERE.parent / "references" / "icons").glob(f"{sp}_plort_sr*.png"))
+    im = Image.open(p).convert("RGBA")
+    im = im.crop(im.getbbox())
+    side = max(im.size)
+    sq = Image.new("RGBA", (side, side))
+    sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+    return sq.resize((size, size), Image.NEAREST if size % 16 == 0 and side == 16 else Image.LANCZOS)
+
+
+def demo_price(sp):
+    h = sum(map(ord, sp))
+    return 2 + h % 14, ("up", "down", "flat")[h % 3]
+
+
+def put_text(img, parts, x, y, fp):
+    """把一行字照原版字型畫到牌面上（fp = 每個字型像素幾 px；像告示牌：沒有底色、沒有陰影）。x 為 None 時水平置中。"""
+    t = label_image(parts, bg=False, shadow=False)
+    t = t.crop((1, 0, t.width - 1, 10))
+    t = t.resize((t.width * fp, t.height * fp), Image.NEAREST)
+    img.alpha_composite(t, (int((img.width - t.width) / 2) if x is None else int(x), int(y)))
+
+
+def board_face(W, H, entries, page=None):
+    """W×H 塊相連的價格看板牌面（RGBA，W·16·ZF × H·16·ZF）。
+    外圍用 market_chalk_tile 的 2 px 木框，相連的那一側換成無框的 market_chalk；
+    1×1＝單品模式（大圖示＋一行價格）；2 塊以上＝清單模式（標題列＋每列一種晶粉）。"""
+    tile = np.asarray(Image.open(TEXDIR / "market_chalk_tile.png").convert("RGBA"))
+    plain = np.asarray(Image.open(TEXDIR / "market_chalk.png").convert("RGBA"))
+    face = Image.new("RGBA", (W * 16 * ZF, H * 16 * ZF))
+    for cy in range(H):
+        for cx in range(W):
+            L, R, U, D = cx > 0, cx < W - 1, cy > 0, cy < H - 1
+            c = plain.copy()
+            for y in range(16):
+                for x in range(16):
+                    fl, fr, fu, fd = x < 2 and not L, x > 13 and not R, y < 2 and not U, y > 13 and not D
+                    if fl or fr or fu or fd:                         # 外框：相連那一側的框條延伸過去（取框條中段），角只在兩側都不相連時才有
+                        sx = x if (fl or fr) else (7 if x < 2 else 8 if x > 13 else x)
+                        sy = y if (fu or fd) else (7 if y < 2 else 8 if y > 13 else y)
+                        c[y, x] = tile[sy, sx]
+            face.paste(Image.fromarray(c).resize((16 * ZF, 16 * ZF), Image.NEAREST), (cx * 16 * ZF, cy * 16 * ZF))
+    fp = ZF // 3                                                             # 1 字型像素 = 1/3 texel（縮放 1/48 格）
+    if W == H == 1:
+        sp, price, tr = entries[0]
+        face.alpha_composite(plort_icon(sp, 8 * ZF), (4 * ZF, 2 * ZF))
+        put_text(face, [(Image.open(EMERALD).convert("RGBA").resize((8, 8), Image.LANCZOS), f" {price}", CHALK_TXT[""]),
+                        (None, " " + TREND_CH[tr], CHALK_TXT[tr])], None, 10.5 * ZF, fp)
+        return face
+    row = 3.5 * ZF
+    rows = int((H * 16 - 4) * ZF // row)
+    colw = (W * 16 - 4) * ZF / W
+    put_text(face, [(Image.open(EMERALD).convert("RGBA").resize((8, 8), Image.LANCZOS), " Plort Prices" + (f"  {page}" if page else ""), CHALK_TXT[""])],
+             None, 2 * ZF + 0.5 * ZF, fp)
+    for i, (sp, price, tr) in enumerate(entries[:(rows - 1) * W]):
+        col, r = divmod(i, rows - 1)
+        x, y = 2 * ZF + col * colw + 1 * ZF, 2 * ZF + (r + 1) * row + 0.5 * ZF
+        put_text(face, [(plort_icon(sp, 8), f" {price}", CHALK_TXT[""]), (None, " " + TREND_CH[tr], CHALK_TXT[tr])], x, y, fp)
+    return face
+
+
+def sign_face(sp):
+    """價格牌：上排晶粉 ▸ 綠寶石兩個物品圖示（y 3–7）、下方墨水字價格（1 字型像素 = 0.5 texel，縮放 1/32 格）。"""
+    face = Image.open(TEXDIR / "market_sign.png").convert("RGBA").resize((16 * ZF, 16 * ZF), Image.NEAREST)
+    face.alpha_composite(plort_icon(sp, 5 * ZF), (2 * ZF, 3 * ZF))
+    face.alpha_composite(Image.open(EMERALD).convert("RGBA").resize((5 * ZF, 5 * ZF), Image.NEAREST if (5 * ZF) % 16 == 0 else Image.LANCZOS), (9 * ZF, 3 * ZF))
+    put_text(face, [(None, str(demo_price(sp)[0]), INK_TXT)], None, 9.5 * ZF, ZF // 2)
+    return face
+
+
+def reg(name, img):
+    """預覽合成圖：存到 textures/examples/（不放進資源）並註冊成可用的貼圖名稱。"""
+    exd = TEXDIR / "examples"
+    exd.mkdir(exist_ok=True)
+    img.save(exd / f"{name}.png")
+    _TEX[name] = np.asarray(img, dtype=np.float32) / 255.0
+    return [0, 0, img.width, img.height]
+
+
+for _old in (TEXDIR / "examples").glob("*.png"):
+    _old.unlink()
+ENT = [(sp, *demo_price(sp)) for sp in SPECIES]
+
+m = machine("plort_price_board", "晶粉價格看板 Plort Price Board（單格＝單品模式）", 1, 1, 1, "plort_market_board",
+            "掛在牆上的 1 px 薄黑板（像物品展示框）：雲杉木框＋墨綠黑板。拿晶粉右鍵設定品種；"
+            "BER 像告示牌一樣把內容寫在牌面上：上方晶粉物品圖示（8×8）、下方一行粉筆字「綠寶石圖示＋價格＋漲跌 ▲▼」。",
             {"看板正面": "拿晶粉右鍵＝設定品種；空手右鍵＝聊天列顯示詳情（收購職業、昨日價格、今日已賣出量）"},
-            "清晨換價時浮空數字從舊價滾動到新價，漲跌符號閃一下",
-            ["fandom_SR2PlortMarket.jpg"])
-m.box([0, 0, 0], [16, 16, 1], PLANK, faces={"south": {"tex": "ex_board_pink", "uv": EX}})
-m.labels.append(((8, 19, 1), price_label(12, "up")))
+            "清晨換價時舊價被擦掉、新價從左到右寫上（約 0.5 秒），漲跌符號閃一下",
+            ["fandom_SR2PlortMarket.jpg", "原版告示牌"])
+uv = reg("board_1x1_pink", board_face(1, 1, ENT[:1]))
+m.box([0, 0, 0], [16, 16, 1], PLANK, faces={"south": {"tex": "board_1x1_pink", "uv": uv}})
+
+m = machine("plort_price_board_wall", "晶粉價格看板（3×2 相連＝清單模式）", 3, 1, 2, "plort_market_board ×6",
+            "相鄰、同面向的看板自動相連成一整塊（外框只畫在外圍）。2 塊以上就切成清單模式：最上一列標題（綠寶石圖示＋「晶粉收購價」＋頁碼），"
+            "下面每列一種晶粉（物品圖示＋價格＋漲跌），每塊寬放一欄、每塊高約放 4 列。放不下就每 5 秒自動翻頁（標題顯示 1/2）。"
+            "示範：24 種晶粉放在 3×2 上 → 一頁 21 種、共 2 頁。",
+            {"任一塊看板": "空手右鍵＝翻下一頁；拿晶粉右鍵＝把這種晶粉釘在第一列"},
+            "翻頁時整面一欄一欄擦掉再寫上",
+            ["原版告示牌", "Create 的 Display Board（相連看板的概念）"])
+uv = reg("board_3x2_list", board_face(3, 2, ENT, page="1/2"))
+m.box([0, 0, 0], [48, 32, 1], PLANK, faces={"south": {"tex": "board_3x2_list", "uv": uv}})
+
 m = machine("plort_price_sign", "晶粉價格牌 Plort Price Sign（獨立方塊）", 1, 1, 1, "（新）plort_price_sign",
-            "雲杉框＋羊皮紙的價格牌，可以掛牆或貼在櫃台正面。BER 畫兩個物品圖示：晶粉 ▸ 綠寶石（原版 item/emerald），"
-            "上方浮著價格文字（綠寶石圖示＋1 顆晶粉換幾顆綠寶石）。拿晶粉右鍵設定品種。",
+            "雲杉框＋羊皮紙的價格牌，可以掛牆或貼在櫃台正面。BER 寫在牌面上：上排「晶粉 ▸ 綠寶石」兩個物品圖示（綠寶石用原版 item/emerald），"
+            "下方墨水大字＝1 顆晶粉換幾顆綠寶石。拿晶粉右鍵設定品種。價格牌不相連（每塊一種）。",
             {"牌子正面": "拿晶粉右鍵＝設定品種"},
-            "換價時浮空數字從舊價滾動到新價",
-            ["原版 village 告示牌", "SR2 晶粉市場的大數字價目"])
-m.box([0, 0, 0], [16, 16, 2], PLANK, faces={"south": {"tex": "ex_sign_pink", "uv": EX}})
-m.labels.append(((8, 19, 2), price_label(12, None)))
+            "換價時舊價被劃掉、新價寫上",
+            ["原版告示牌"])
+uv = reg("sign_pink", sign_face("pink"))
+m.box([0, 0, 0], [16, 16, 2], PLANK, faces={"south": {"tex": "sign_pink", "uv": uv}})
 m = machine("plort_intake", "晶粉投入口 Plort Intake（獨立方塊）", 1, 1, 1, "（新）plort_intake",
             "SR2 米白機身＋深藍底座，頂面萊姆綠功能口朝上。把晶粉丟進／射進去＝賣給這個村莊裡收購該晶粉的村民，"
             "綠寶石從正面出料口吐出（或進綠寶石錢袋）。只在村莊範圍內（附近有收購職業的村民）能用，否則口是暗的。",
@@ -234,21 +382,20 @@ m.cap_square(8, 8, 7, 13, "port_ring", glow=True)
 m.box([5, 4, 15], [11, 8, 16], "navy_vent")                                  # 正面出料口
 
 m = machine("plort_market", "晶粉收購攤 Plort Market Stall（村莊結構，用上面三個獨立方塊拼成）", 3, 2, 4, "結構模板（村莊生成時放置）",
-            "全部對齊方塊格：後排 3×3 雲杉木板牆（中間一排掛 3 面價格看板）；前排櫃台＝去皮雲杉原木｜晶粉投入口｜去皮雲杉原木，"
+            "全部對齊方塊格：後排 3×3 雲杉木板牆（中間一排掛 3 面相連的價格看板＝3×1 清單）；前排櫃台＝去皮雲杉原木｜晶粉投入口｜去皮雲杉原木，"
             "兩側原木正面各貼一塊價格牌；前角兩根 2 格高雲杉柵欄撐起雲杉半磚屋頂（第 4 層），上面鋪白／萊姆綠地毯當條紋遮陽棚。"
             "除了三個獨立方塊外都是原版方塊，玩家也可以自己蓋。",
             {"投入口": "見 plort_intake", "價格看板／價格牌": "見 plort_price_board／plort_price_sign"},
             "見各獨立方塊",
             ["fandom_SR2PlortMarket.jpg", "原版 village 市集攤位"])
 m.box([0, 0, 0], [48, 48, 16], PLANK)                                        # 後排：3×3 雲杉木板
-for i, n in enumerate(("pink", "honey", "puddle")):                          # 三面價格看板（貼在木板牆正面）
-    m.box([i * 16, 16, 16], [i * 16 + 16, 32, 17], PLANK, faces={"south": {"tex": f"ex_board_{n}", "uv": EX}})
-    m.labels.append(((i * 16 + 8, 35, 17), price_label(*((12, "up"), (5, "down"), (14, "flat"))[i])))
+uv = reg("board_3x1_stall", board_face(3, 1, ENT[:6]))                       # 三面看板相連成 3×1 清單（本村收購的晶粉才列出）
+m.box([0, 16, 16], [48, 32, 17], PLANK, faces={"south": {"tex": "board_3x1_stall", "uv": uv}})
 for x in (0, 32):                                                            # 櫃台兩側：去皮雲杉原木（直立）
     m.box([x, 0, 16], [x + 16, 16, 32], {"side": "mc:stripped_spruce_log", "up": "mc:stripped_spruce_log_top", "down": "mc:stripped_spruce_log_top"})
 for x, n in ((0, "pink"), (32, "honey")):                                    # 價格牌貼在原木正面
-    m.box([x, 0, 32], [x + 16, 16, 34], PLANK, faces={"south": {"tex": f"ex_sign_{n}", "uv": EX}})
-    m.labels.append(((x + 8, 19, 34), price_label(12 if n == "pink" else 5, None)))
+    uv = reg(f"sign_{n}", sign_face(n))
+    m.box([x, 0, 32], [x + 16, 16, 34], PLANK, faces={"south": {"tex": f"sign_{n}", "uv": uv}})
 m.box([16, 0, 16], [32, 3, 32], "navy_panel", faces={d: {"uv": [0, 13, 16, 16]} for d in ("north", "south", "east", "west")})   # 中間：晶粉投入口
 m.box([17, 3, 17], [31, 13, 31], "cream_panel", faces={d: {"uv": [1, 3, 15, 13]} for d in ("north", "south", "east", "west")})
 m.cap_square(24, 24, 7, 13, "port_ring", glow=True)
@@ -544,61 +691,6 @@ def face_corners(f, t, d):
         "up": ((x0, y1, z0), (x1, y1, z0), (x0, y1, z1)),
         "down": ((x0, y0, z1), (x1, y0, z1), (x0, y0, z0)),
     }[d]
-
-
-# ---------------------------------------------------------------- 浮空文字（照原版字型：font/include/default.json 的點陣字＋陰影＋名牌底）
-_FONT = None
-
-
-def mc_font():
-    global _FONT
-    if _FONT is None:
-        _FONT = {" ": (None, 4)}
-        fd = VANILLA_DIR.parent / "font" / "include" / "default.json"
-        if fd.exists():
-            for pv in json.loads(fd.read_text(encoding="utf-8"))["providers"]:
-                if pv.get("type") != "bitmap":
-                    continue
-                img = Image.open(VANILLA_DIR / pv["file"].split(":")[1]).convert("RGBA")
-                rows = pv["chars"]
-                cw, ch = img.width // len(rows[0]), img.height // len(rows)
-                for r, row in enumerate(rows):
-                    for c, k in enumerate(row):
-                        if k in _FONT or k == "\u0000":
-                            continue
-                        cell = img.crop((c * cw, r * ch, c * cw + cw, r * ch + ch))
-                        a = np.asarray(cell)[..., 3]
-                        cols = np.where(a.max(0) > 0)[0]
-                        if len(cols):
-                            _FONT[k] = (cell.crop((0, 0, cols.max() + 1, ch)).resize((cols.max() + 1, 8), Image.NEAREST) if ch != 8 else cell.crop((0, 0, cols.max() + 1, 8)), cols.max() + 2)
-    return _FONT
-
-
-def label_image(parts):
-    """一行浮空文字，1 字型像素 = 1 px：[(物品貼圖路徑或 None, 文字, (r,g,b))]。物品圖示 8×8（像聊天列的物品圖示）。
-    原版 Font 的畫法：每字寬＋1 px 間距、陰影＝字色 ×0.25 往右下 1 px；底是名牌的半透明黑（alpha 0.25）。"""
-    F = mc_font()
-    items = []
-    for icon, text, col in parts:
-        if icon:
-            items.append(("icon", Image.open(icon).convert("RGBA").resize((8, 8), Image.LANCZOS), 9, None))
-        for k in text:
-            g, adv = F.get(k, F[" "]) if k in F else (None, 6)
-            items.append(("ch", g, adv, col))
-    w = sum(it[2] for it in items) - 1
-    im = Image.new("RGBA", (w + 2, 10), (0, 0, 0, 64))
-    x = 1
-    for kind, g, adv, col in items:
-        if kind == "icon":
-            im.alpha_composite(g, (x, 1))
-        elif g is not None:
-            a = np.asarray(g)[..., 3:4] > 0
-            sh = Image.fromarray(np.where(a, np.array([*(int(c * 0.25) for c in col), 255]), 0).astype(np.uint8), "RGBA")
-            fg = Image.fromarray(np.where(a, np.array([*col, 255]), 0).astype(np.uint8), "RGBA")
-            im.alpha_composite(sh, (x + 1, 2))
-            im.alpha_composite(fg, (x, 1))
-        x += adv
-    return im
 
 
 def render(m: Machine, s=6.0, ss=2):
