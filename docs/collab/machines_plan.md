@@ -138,7 +138,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 
 - **顏色往原版靠**：土色介於原版 `farmland_moist`（V 20–43%）與 `dirt`（V 35–73%）之間的深棕（V 19–62%），只保留一點 SR2 的暖橘（H 25°）。
 - **模型**（`models/block/nutrient_soil.json` 10 個元素、`nutrient_soil_alt.json` 9 個元素）：
-  1. **底圖**（同原版耕地）：頂面 `nutrient_soil.png` 是耕地犁溝（每 16 px 兩道、各自逐列錯開 ±1 px，同一偏移最多連續 3 列）；側面／底面 `nutrient_soil_side.png` 是壓實土層。
+  1. **底圖**（同原版耕地）：頂面 `nutrient_soil.png` 是耕地犁溝（每 16 px 兩道、各自逐列錯開 ±1 px，同一偏移最多連續 3 列）；側面／底面 `nutrient_soil_side.png` 是壓實土層＋一小段淡淡的橫向細裂紋（依使用者要求去掉縱向深色塊；從通過檢核的候選裡挑對角偏斜度最低的一張，避免斜條紋）。
   2. **營養粉末 overlay**（照原版草方塊：同尺寸的第二個元素）：`nutrient_overlay.png`，5 道細碎的斜向青色粉末（不是方塊），`render_type` 為 `minecraft:cutout`。粉末不跨越方塊邊界（座標 1–14）。
   3. **平躺的 3D 碎晶**（使用者要求：不要小石子、以碎晶為主、碎晶平躺、靠近貼圖上的碎晶位置）：每道粉末旁一根橫放的細長晶柱（長 2.2–3.0、寬 1.0、高 0.75 px，貼著土面），順著粉末的斜向（對齊到 22.5° 倍數），往旁邊偏 0.7 px 讓粉末從旁露出來；部分晶柱沿長軸翻滾 ±22.5°，半數帶一段夾 45° 的短旁枝。貼 `nutrient_crystal.png`。
      - 位置怎麼對齊：`paint_textures.py` 畫 overlay 時把每道粉末的中心與方向寫進 `textures/nutrient_overlay_flecks.json`，`build_machines.py` 讀這份資料放碎晶，兩邊用同一份資料，不會各自亂數。

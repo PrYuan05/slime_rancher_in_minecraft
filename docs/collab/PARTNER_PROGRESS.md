@@ -65,9 +65,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:23:08 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:26:29 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d54f73e` (`d54f73e8523e2b8329aa18250474108cc39e059d`)
+- **HEAD Commit**: `45ed0c6` (`45ed0c6ad96a165dd127c213b68bbe1ea917a8d5`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -107,7 +107,6 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_vent.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay_glow.png
-A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_pebble.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_pod_window.png
@@ -132,8 +131,8 @@ A	docs/art_spec_v7/machines/textures/navy_panel.png
 A	docs/art_spec_v7/machines/textures/navy_vent.png
 A	docs/art_spec_v7/machines/textures/nutrient_crystal.png
 A	docs/art_spec_v7/machines/textures/nutrient_overlay.png
+A	docs/art_spec_v7/machines/textures/nutrient_overlay_flecks.json
 A	docs/art_spec_v7/machines/textures/nutrient_overlay_glow.png
-A	docs/art_spec_v7/machines/textures/nutrient_pebble.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil_composite_preview.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil_side.png
@@ -328,7 +327,6 @@ M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
 A	src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
 A	src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
-A	src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
@@ -336,38 +334,22 @@ A	tools/texture_audit/inspect_texture.py
 
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
-M docs/art_spec_v7/machines/build_machines.py
- M docs/art_spec_v7/machines/machines.json
- M docs/art_spec_v7/machines/paint_textures.py
+M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/previews/_all.png
- M docs/art_spec_v7/machines/previews/corral_circle.png
- M docs/art_spec_v7/machines/previews/corral_polygon.png
  M docs/art_spec_v7/machines/previews/garden_plot.png
  M docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
  M docs/art_spec_v7/machines/textures/README.md
  M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay_glow.png
- D docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_pebble.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
  M docs/art_spec_v7/machines/textures/nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/nutrient_overlay.png
- M docs/art_spec_v7/machines/textures/nutrient_overlay_glow.png
- D docs/art_spec_v7/machines/textures/nutrient_pebble.png
- M docs/art_spec_v7/machines/textures/nutrient_soil.png
- M docs/art_spec_v7/machines/textures/nutrient_soil_composite_preview.png
+ M docs/art_spec_v7/machines/textures/nutrient_soil_side.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
- M src/main/resources/assets/mcslime/models/block/nutrient_soil.json
- M src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
- M src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
- M src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
- D src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png
- M src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
-?? docs/art_spec_v7/machines/textures/nutrient_overlay_flecks.json
+ M src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
 - `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
 - `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
 - `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
@@ -377,5 +359,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `6d8f5f0` (2026-11-29) docs(machines): multi-block machine & workstation appearance plan — Claude
 - `f243737` (2026-11-29) docs(art_spec_v7): Tarr visual revision proposal with original references — Claude
 - `910a7f7` (2026-11-29) docs(art_spec_v7): apply user decisions, add YouTube multi-angle refs — Claude
-- `21b8cf0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

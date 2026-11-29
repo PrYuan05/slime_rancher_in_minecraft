@@ -380,8 +380,7 @@ def _soil(seed):
     key = [["S" if v < t1 else "b" if v < t2 else "B" if v < t3 else "l" if v < t4 else "L" for v in r] for r in val]
     # 細龜裂紋（1 px 核心 O；正下方一格 D 緩衝），半封閉、跨邊界環面連續
     o1, o2 = rnd.randrange(16), rnd.randrange(16)
-    crack = [((x + o1) % 16, (5 + (x // 3) % 2 + o2) % 16) for x in range(0, 7)] + \
-            [((9 + o1 + (y // 4) % 2) % 16, (y + o2 + 9) % 16) for y in range(0, 5)]
+    crack = [((x + o1) % 16, (5 + (x // 3) % 2 + o2) % 16) for x in range(0, 7)]   # 只留橫向細裂紋（使用者要求去掉縱向深色塊）
     cset = set(crack)
     for x, y in cset:
         key[y][x] = "D"                                          # 側面裂紋淡一階（D 核心＋S 緩衝），退到背景
@@ -425,12 +424,23 @@ def _soil(seed):
 
 @tex("nutrient_soil_side", "block")
 def _():
-    """營養土側面：壓實的赭橘黏土＋細龜裂紋＋青藍肥料結晶（環面無縫）。
-    底材是程序雜訊：產生多個種子的候選，交給檢核工具篩選，取第一張全部 ✅ 的（篩選本身就是 Step 4 的檢核）。"""
+    """營養土側面：壓實的土層＋淡淡的橫向細裂紋（環面無縫；不放結晶、不放縱向裂紋）。
+    底材是程序雜訊：產生多個種子的候選，交給檢核工具篩選（18 項全部 ✅），
+    再從通過的候選裡挑「兩條對角線方向的明暗相關性最接近」的一張——沒有偏斜的條紋，最像不規則的土塊。"""
     import importlib.util
     spec = importlib.util.spec_from_file_location("ta", ROOT / "tools" / "texture_audit" / "inspect_texture.py")
     ta = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ta)
+    def lum_(c):
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    def aniso(g):
+        L = [[lum_(g[y][x]) for x in range(16)] for y in range(16)]
+        m = sum(map(sum, L)) / 256
+        def corr(dx, dy):
+            return sum((L[y][x] - m) * (L[(y + dy) % 16][(x + dx) % 16] - m) for y in range(16) for x in range(16))
+        v = corr(0, 0) or 1
+        return abs(corr(1, 1) - corr(1, -1)) / v + abs(corr(2, 2) - corr(2, -2)) / v
+    best = None
     for seed in range(400):
         g = _soil(seed)
         im = Image.new("RGBA", (16, 16))
@@ -439,9 +449,13 @@ def _():
                 im.putpixel((x, y), g[y][x])
         rep, _ = ta.audit(im, "block")
         if all(l == "✅" for _, _, l, _ in rep.rows):
-            print(f"   nutrient_soil_side：種子 {seed} 全部通過")
-            return {"": g}
-    raise SystemExit("找不到全部通過的營養土種子")
+            a_ = aniso(g)
+            if best is None or a_ < best[0]:
+                best = (a_, seed, g)
+    if best is None:
+        raise SystemExit("找不到全部通過的營養土側面種子")
+    print(f"   nutrient_soil_side：種子 {best[1]} 全部通過（對角偏斜度 {best[0]:.2f}，候選中最低）")
+    return {"": best[2]}
 
 
 _FURROW = {}
