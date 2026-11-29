@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:30:44 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:34:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `adc2842` (`adc284217df05fbf9fbd8bc6d45ee32de4646d97`)
+- **HEAD Commit**: `4728237` (`4728237bcdf3abfef305773006f0129778de0a75`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -494,6 +494,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
 - `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
 - `54fdc4f` (2026-11-29) fix(items): twin plort split by cube faces, mosaic plort as six-colour stained glass — Claude
 - `3ad0425` (2026-11-29) feat(items): 24 plort item textures in a shared SR2 cube style, register 21 new plorts — Claude
@@ -503,5 +504,4 @@ A	tools/texture_audit/inspect_texture.py
 - `dd53ad8` (2026-11-29) feat(art): plort market as three standalone blocks with numeric price display — Claude
 - `0e5c9ff` (2026-11-29) art(refinery): terminal now matches the formed refinery, not the old block — Claude
 - `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
-- `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
