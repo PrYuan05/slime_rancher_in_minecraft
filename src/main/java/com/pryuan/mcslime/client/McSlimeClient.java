@@ -53,19 +53,44 @@ public class McSlimeClient {
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
         event.registerLayerDefinition(ExtraEntityRenderers.CHICKEN_LAYER_LOCATION, ExtraEntityRenderers.SRChickenModel::createBodyLayer);
+        event.registerLayerDefinition(com.pryuan.mcslime.client.render.SRChickenRenderer.HEN_LAYER,
+                com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel::createHenLayer);
+        event.registerLayerDefinition(com.pryuan.mcslime.client.render.SRChickenRenderer.ROOSTRO_LAYER,
+                com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel::createRoostroLayer);
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(McSlimeEntities.PINK_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.HONEY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.PUDDLE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TABBY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ROCK_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.PHOSPHOR_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.COTTON_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ANGLER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.BATTY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.FLUTTER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.RINGTAIL_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.BOOM_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.RAD_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.CRYSTAL_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HUNTER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.FIRE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.QUANTUM_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.DERVISH_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TANGLE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.MOSAIC_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.SABER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.YOLKY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TWIN_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.SLOOMBER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.GORDO_SLIME.get(), ExtraEntityRenderers.GordoRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.TARR_SLIME.get(), ExtraEntityRenderers.TarrRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.SLIME_TOY.get(), ExtraEntityRenderers.ToyRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), ExtraEntityRenderers.ChickenRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), ExtraEntityRenderers.ChickenRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), ExtraEntityRenderers.ChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

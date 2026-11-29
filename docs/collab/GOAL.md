@@ -66,7 +66,7 @@
 ## 4. 不可違反的鐵律（Ironclad Rules）
 
 ### 鐵律 1：Largo 融合禁令與全融合覆蓋
-- **Puddle Slime 與 Fire Slime 絕對不可形成 Largo**（也不會被其他史萊姆吃下 Plort 變成 Largo）。
+- **Puddle Slime、Fire Slime 與 Yolky Slime 絕對不可形成 Largo**（也不會被其他史萊姆吃下 Plort 變成 Largo）。
 - **除此之外的所有史萊姆（含未來 Batch 1–4）皆必須可與其他任意可融合史萊姆組成 Largo**；因此每種史萊姆在設計階段就必須明確定義其 Largo 貢獻槽位（身體色盤、額頭／頭頂飾件、側面／背部特徵件、表面特效、臉部修飾），避免硬編碼特定配對。
 
 ### 鐵律 2：MC 26.3 實體註冊 7 項檢核清單

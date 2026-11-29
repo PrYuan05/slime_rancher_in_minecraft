@@ -67,9 +67,30 @@ public final class SlimeFace {
     public static final class Palette {
         static final int FRAME = 0, CORE = 1, PALE = 2, RING = 3, RING2 = 4, MOUTH = 5, SHADE = 6;
         static final int PINK_BODY   = 0xFF2F78;
-        static final int HONEY_BODY  = 0xFFA512;
-        static final int PUDDLE_BODY = 0x38B8FF;
-        static final int TARR_BODY   = 0x5C18A8;
+        static final int HONEY_BODY    = 0xFFA512;
+        static final int PUDDLE_BODY   = 0x38B8FF;
+        static final int TARR_BODY     = 0x5C18A8;
+        static final int TABBY_BODY    = 0xA5ACAD;
+        static final int ROCK_BODY     = 0x2F5CCD;
+        static final int PHOSPHOR_BODY = 0x5D62EB;
+        static final int COTTON_BODY   = 0xF6C052;
+        static final int ANGLER_BODY   = 0x1D9CF3;
+        static final int BATTY_BODY    = 0x5F19BF;
+        static final int FLUTTER_BODY  = 0xF34A22;
+        static final int RINGTAIL_BODY = 0x946247;
+        static final int BOOM_BODY     = 0xF61E21;
+        static final int RAD_BODY      = 0x17BF18;
+        static final int CRYSTAL_BODY  = 0x3828D4;
+        static final int HUNTER_BODY   = 0x946459;
+        static final int FIRE_BODY     = 0xF61E21;
+        static final int QUANTUM_BODY  = 0xEAC41C;
+        static final int DERVISH_BODY  = 0xAB4DBF;
+        static final int TANGLE_BODY   = 0x1ADA83;
+        static final int MOSAIC_BODY   = 0x1B6BBF;
+        static final int SABER_BODY    = 0xD2A26D;
+        static final int YOLKY_BODY    = 0xFAA81E;
+        static final int TWIN_BODY     = 0xF91E35;
+        static final int SLOOMBER_BODY = 0xD497FF;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -81,6 +102,48 @@ public final class SlimeFace {
                 PUDDLE_BODY, rgb(0x0C3052), rgb(0x164672), rgb(0x0C3052), rgb(0xFF7CA8), rgb(0xFF88B4));
         public static final Palette TARR = create(
                 TARR_BODY, rgb(0x1E0A2E), rgb(0x2E1044), rgb(0x1E0A2E), rgb(0x8848C8), rgb(0x9868D8));
+        public static final Palette TABBY = create(
+                TABBY_BODY, rgb(0x324547), rgb(0x4B3B49), rgb(0x324547), rgb(0xF08CA4), rgb(0xF4A4B8));
+        public static final Palette ROCK = create(
+                ROCK_BODY, rgb(0x0A1B47), rgb(0x351D49), rgb(0x0A1B47), rgb(0xD85E84), rgb(0x7FA4EE));
+        public static final Palette PHOSPHOR = create(
+                PHOSPHOR_BODY, rgb(0x141547), rgb(0x3E1A49), rgb(0x141547), rgb(0xE87CB4), rgb(0xC6C8FF));
+        public static final Palette COTTON = create(
+                COTTON_BODY, rgb(0x47350F), rgb(0x643120), rgb(0x47350F), rgb(0xF68E78), rgb(0xFFBA90));
+        public static final Palette ANGLER = create(
+                ANGLER_BODY, rgb(0x0A2E47), rgb(0xC3243A), rgb(0x0A2E47), rgb(0xFF6E88), rgb(0x7EE4FF));
+        public static final Palette BATTY = create(
+                BATTY_BODY, rgb(0xFF4A5E), rgb(0xFF4A5E), rgb(0xFF4A5E), rgb(0xFF7B8C), rgb(0xD87AFF));
+        public static final Palette FLUTTER = create(
+                FLUTTER_BODY, rgb(0x302B49), rgb(0x64161A), rgb(0x302B49), rgb(0xFF8468), rgb(0xFFC278));
+        public static final Palette RINGTAIL = create(
+                RINGTAIL_BODY, rgb(0x2E1C14), rgb(0x642F30), rgb(0x2E1C14), rgb(0xE87C78), rgb(0xD8A886));
+        public static final Palette BOOM = create(
+                BOOM_BODY, rgb(0x3A0A0E), rgb(0x640F1A), rgb(0x3A0A0E), rgb(0xFF9844), rgb(0xFFDF5C));
+        public static final Palette RAD = create(
+                RAD_BODY, rgb(0x9CFF2E), rgb(0x52FF48), rgb(0x104A14), rgb(0xB8FF44), rgb(0x5AFF9C));
+        public static final Palette CRYSTAL = create(
+                CRYSTAL_BODY, rgb(0x0F0A47), rgb(0x390F49), rgb(0x0F0A47), rgb(0xE878A4), rgb(0x70E4FF));
+        public static final Palette HUNTER = create(
+                HUNTER_BODY, rgb(0xF6E462), rgb(0x642B30), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462));
+        public static final Palette FIRE = create(
+                FIRE_BODY, rgb(0xFFF3B0), rgb(0xFF9E2C), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38));
+        public static final Palette QUANTUM = create(
+                QUANTUM_BODY, rgb(0x472808), rgb(0x6B3B10), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772));
+        public static final Palette DERVISH = create(
+                DERVISH_BODY, rgb(0x2C113A), rgb(0x573C5D), rgb(0x2C113A), rgb(0xE87CB4), rgb(0xC98AE0));
+        public static final Palette TANGLE = create(
+                TANGLE_BODY, rgb(0x0D3D24), rgb(0x52212E), rgb(0x0D3D24), rgb(0xF3889C), rgb(0x6CF0A8));
+        public static final Palette MOSAIC = create(
+                MOSAIC_BODY, rgb(0x0C1E4E), rgb(0x2F308C), rgb(0x0C1E4E), rgb(0xFF88B4), rgb(0x65E58A));
+        public static final Palette SABER = create(
+                SABER_BODY, rgb(0x3A2412), rgb(0x642B30), rgb(0x3A2412), rgb(0xE87C78), rgb(0xD8A886));
+        public static final Palette YOLKY = create(
+                YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
+        public static final Palette TWIN = create(
+                TWIN_BODY, rgb(0x380A14), rgb(0x6E1234), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7));
+        public static final Palette SLOOMBER = create(
+                SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
@@ -106,6 +169,27 @@ public final class SlimeFace {
             return switch (species) {
                 case HONEY -> HONEY;
                 case PUDDLE -> PUDDLE;
+                case TABBY -> TABBY;
+                case ROCK -> ROCK;
+                case PHOSPHOR -> PHOSPHOR;
+                case COTTON -> COTTON;
+                case ANGLER -> ANGLER;
+                case BATTY -> BATTY;
+                case FLUTTER -> FLUTTER;
+                case RINGTAIL -> RINGTAIL;
+                case BOOM -> BOOM;
+                case RAD -> RAD;
+                case CRYSTAL -> CRYSTAL;
+                case HUNTER -> HUNTER;
+                case FIRE -> FIRE;
+                case QUANTUM -> QUANTUM;
+                case DERVISH -> DERVISH;
+                case TANGLE -> TANGLE;
+                case MOSAIC -> MOSAIC;
+                case SABER -> SABER;
+                case YOLKY -> YOLKY;
+                case TWIN -> TWIN;
+                case SLOOMBER -> SLOOMBER;
                 default -> PINK;
             };
         }

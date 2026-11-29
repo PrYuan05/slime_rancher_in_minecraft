@@ -19,13 +19,38 @@ public final class SlimeBodyMesh {
     private SlimeBodyMesh() {}
 
     public static final Identifier PINK_TEX = McSlimeMod.id("textures/entity/slime/pink_slime.png");
+    public static final Identifier PINK_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/pink_slime_radiant.png");
     public static final Identifier PINK_HALO = McSlimeMod.id("textures/entity/slime/pink_slime_halo.png");
     public static final Identifier HONEY_TEX = McSlimeMod.id("textures/entity/slime/honey_slime.png");
+    public static final Identifier HONEY_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/honey_slime_radiant.png");
     public static final Identifier HONEY_HALO = McSlimeMod.id("textures/entity/slime/honey_slime_halo.png");
     public static final Identifier PUDDLE_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime.png");
+    public static final Identifier PUDDLE_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime_radiant.png");
     public static final Identifier PUDDLE_HALO = McSlimeMod.id("textures/entity/slime/puddle_slime_halo.png");
+    public static final Identifier TABBY_TEX = McSlimeMod.id("textures/entity/slime/tabby_slime.png");
+    public static final Identifier ROCK_TEX = McSlimeMod.id("textures/entity/slime/rock_slime.png");
+    public static final Identifier PHOSPHOR_TEX = McSlimeMod.id("textures/entity/slime/phosphor_slime.png");
+    public static final Identifier COTTON_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime.png");
+    public static final Identifier ANGLER_TEX = McSlimeMod.id("textures/entity/slime/angler_slime.png");
+    public static final Identifier BATTY_TEX = McSlimeMod.id("textures/entity/slime/batty_slime.png");
+    public static final Identifier FLUTTER_TEX = McSlimeMod.id("textures/entity/slime/flutter_slime.png");
+    public static final Identifier RINGTAIL_TEX = McSlimeMod.id("textures/entity/slime/ringtail_slime.png");
+    public static final Identifier BOOM_TEX = McSlimeMod.id("textures/entity/slime/boom_slime.png");
+    public static final Identifier RAD_TEX = McSlimeMod.id("textures/entity/slime/rad_slime.png");
+    public static final Identifier CRYSTAL_TEX = McSlimeMod.id("textures/entity/slime/crystal_slime.png");
+    public static final Identifier HUNTER_TEX = McSlimeMod.id("textures/entity/slime/hunter_slime.png");
+    public static final Identifier FIRE_TEX = McSlimeMod.id("textures/entity/slime/fire_slime.png");
+    public static final Identifier QUANTUM_TEX = McSlimeMod.id("textures/entity/slime/quantum_slime.png");
+    public static final Identifier DERVISH_TEX = McSlimeMod.id("textures/entity/slime/dervish_slime.png");
+    public static final Identifier TANGLE_TEX = McSlimeMod.id("textures/entity/slime/tangle_slime.png");
+    public static final Identifier MOSAIC_TEX = McSlimeMod.id("textures/entity/slime/mosaic_slime.png");
+    public static final Identifier SABER_TEX = McSlimeMod.id("textures/entity/slime/saber_slime.png");
+    public static final Identifier YOLKY_TEX = McSlimeMod.id("textures/entity/slime/yolky_slime.png");
+    public static final Identifier TWIN_TEX = McSlimeMod.id("textures/entity/slime/twin_slime.png");
+    public static final Identifier SLOOMBER_TEX = McSlimeMod.id("textures/entity/slime/sloomber_slime.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
+    public static final Identifier TARR_STREAKS_TEX = McSlimeMod.id("textures/entity/slime/tarr_rainbow_streaks.png");
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
@@ -42,6 +67,14 @@ public final class SlimeBodyMesh {
                 false,
                 1.0f,
                 Shape.STANDARD);
+        public static final Style PINK_RADIANT = new Style(
+                PINK_RADIANT_TEX,
+                new float[]{0xFF / 255f, 0xDA / 255f, 0xFF / 255f},
+                new float[]{0xF4 / 255f, 0x9C / 255f, 0xFF / 255f},
+                new float[]{0xFF / 255f, 0x9E / 255f, 0xFF / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
         public static final Style HONEY = new Style(
                 HONEY_TEX,
                 new float[]{0xFF / 255f, 0xF4 / 255f, 0xA8 / 255f},
@@ -49,6 +82,14 @@ public final class SlimeBodyMesh {
                 new float[]{0xFF / 255f, 0xD6 / 255f, 0x48 / 255f},
                 true,
                 1.25f,
+                Shape.STANDARD);
+        public static final Style HONEY_RADIANT = new Style(
+                HONEY_RADIANT_TEX,
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0xFF / 255f},
+                new float[]{0xE8 / 255f, 0xA6 / 255f, 0xFF / 255f},
+                new float[]{0xEA / 255f, 0xAC / 255f, 0xFF / 255f},
+                true,
+                1.30f,
                 Shape.STANDARD);
         public static final Style PUDDLE = new Style(
                 PUDDLE_TEX,
@@ -58,6 +99,182 @@ public final class SlimeBodyMesh {
                 false,
                 1.18f,
                 Shape.PUDDLE);
+        public static final Style PUDDLE_RADIANT = new Style(
+                PUDDLE_RADIANT_TEX,
+                new float[]{0xC8 / 255f, 0xCE / 255f, 0xFF / 255f},
+                new float[]{0x9C / 255f, 0xA4 / 255f, 0xFF / 255f},
+                new float[]{0x9C / 255f, 0xA4 / 255f, 0xFF / 255f},
+                false,
+                1.24f,
+                Shape.PUDDLE);
+        public static final Style TABBY = new Style(
+                TABBY_TEX,
+                new float[]{0xFD / 255f, 0xFF / 255f, 0xFF / 255f},
+                new float[]{0xBD / 255f, 0xC1 / 255f, 0xC2 / 255f},
+                new float[]{0xBD / 255f, 0xC8 / 255f, 0xCC / 255f},
+                false,
+                1.02f,
+                Shape.STANDARD);
+        public static final Style ROCK = new Style(
+                ROCK_TEX,
+                new float[]{0xE1 / 255f, 0xEA / 255f, 0xFF / 255f},
+                new float[]{0x93 / 255f, 0xA9 / 255f, 0xE2 / 255f},
+                new float[]{0x6C / 255f, 0x9C / 255f, 0xFF / 255f},
+                false,
+                1.10f,
+                Shape.STANDARD);
+        public static final Style PHOSPHOR = new Style(
+                PHOSPHOR_TEX,
+                new float[]{0xE8 / 255f, 0xE9 / 255f, 0xFF / 255f},
+                new float[]{0xB9 / 255f, 0xBC / 255f, 0xFF / 255f},
+                new float[]{0xF3 / 255f, 0xE2 / 255f, 0xB8 / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
+        public static final Style COTTON = new Style(
+                COTTON_TEX,
+                new float[]{0xFF / 255f, 0xF7 / 255f, 0xE6 / 255f},
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0xB3 / 255f},
+                new float[]{0xFF / 255f, 0xDC / 255f, 0x8C / 255f},
+                false,
+                1.06f,
+                Shape.STANDARD);
+        public static final Style ANGLER = new Style(
+                ANGLER_TEX,
+                new float[]{0xDD / 255f, 0xF4 / 255f, 0xFF / 255f},
+                new float[]{0x6C / 255f, 0xE4 / 255f, 0xFF / 255f},
+                new float[]{0x42 / 255f, 0xDC / 255f, 0xFF / 255f},
+                false,
+                1.20f,
+                Shape.STANDARD);
+        public static final Style BATTY = new Style(
+                BATTY_TEX,
+                new float[]{0xEC / 255f, 0xDE / 255f, 0xFF / 255f},
+                new float[]{0xA4 / 255f, 0x81 / 255f, 0xD4 / 255f},
+                new float[]{0xB0 / 255f, 0x6A / 255f, 0xFF / 255f},
+                false,
+                1.06f,
+                Shape.STANDARD);
+        public static final Style FLUTTER = new Style(
+                FLUTTER_TEX,
+                new float[]{0xFF / 255f, 0xEA / 255f, 0xDC / 255f},
+                new float[]{0xFF / 255f, 0xB8 / 255f, 0x6C / 255f},
+                new float[]{0xFF / 255f, 0xB0 / 255f, 0x58 / 255f},
+                false,
+                1.14f,
+                Shape.STANDARD);
+        public static final Style RINGTAIL = new Style(
+                RINGTAIL_TEX,
+                new float[]{0xFF / 255f, 0xF2 / 255f, 0xEB / 255f},
+                new float[]{0xC8 / 255f, 0x9C / 255f, 0x76 / 255f},
+                new float[]{0xC8 / 255f, 0x9C / 255f, 0x76 / 255f},
+                false,
+                0.98f,
+                Shape.STANDARD);
+        public static final Style BOOM = new Style(
+                BOOM_TEX,
+                new float[]{0xFF / 255f, 0xE4 / 255f, 0xB8 / 255f},
+                new float[]{0xFF / 255f, 0xC8 / 255f, 0x58 / 255f},
+                new float[]{0xFF / 255f, 0xDF / 255f, 0x5C / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
+        public static final Style RAD = new Style(
+                RAD_TEX,
+                new float[]{0xD8 / 255f, 0xFF / 255f, 0xDE / 255f},
+                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
+                new float[]{0x5A / 255f, 0xFF / 255f, 0x9C / 255f},
+                false,
+                1.24f,
+                Shape.STANDARD);
+        public static final Style CRYSTAL = new Style(
+                CRYSTAL_TEX,
+                new float[]{0xC8 / 255f, 0xF4 / 255f, 0xFF / 255f},
+                new float[]{0x7A / 255f, 0xB8 / 255f, 0xFF / 255f},
+                new float[]{0x5D / 255f, 0xE4 / 255f, 0xFF / 255f},
+                false,
+                1.26f,
+                Shape.STANDARD);
+        public static final Style HUNTER = new Style(
+                HUNTER_TEX,
+                new float[]{0xFF / 255f, 0xF3 / 255f, 0xF0 / 255f},
+                new float[]{0xB8 / 255f, 0x8C / 255f, 0x82 / 255f},
+                new float[]{0xE8 / 255f, 0xD4 / 255f, 0x5E / 255f},
+                false,
+                1.0f,
+                Shape.STANDARD);
+        public static final Style FIRE = new Style(
+                FIRE_TEX,
+                new float[]{0xFF / 255f, 0xDF / 255f, 0x90 / 255f},
+                new float[]{0xF7 / 255f, 0x78 / 255f, 0x0D / 255f},
+                new float[]{0xFD / 255f, 0xD0 / 255f, 0x59 / 255f},
+                false,
+                1.18f,
+                Shape.PUDDLE);
+        public static final Style QUANTUM = new Style(
+                QUANTUM_TEX,
+                new float[]{0xFF / 255f, 0xF7 / 255f, 0xB8 / 255f},
+                new float[]{0xEA / 255f, 0xC4 / 255f, 0x1C / 255f},
+                new float[]{0xFF / 255f, 0xF7 / 255f, 0x72 / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
+        public static final Style DERVISH = new Style(
+                DERVISH_TEX,
+                new float[]{0xF4 / 255f, 0xDC / 255f, 0xFF / 255f},
+                new float[]{0x8B / 255f, 0x86 / 255f, 0xA9 / 255f},
+                new float[]{0xC9 / 255f, 0x8A / 255f, 0xE0 / 255f},
+                false,
+                1.04f,
+                Shape.STANDARD);
+        public static final Style TANGLE = new Style(
+                TANGLE_TEX,
+                new float[]{0xD8 / 255f, 0xFF / 255f, 0xEA / 255f},
+                new float[]{0x35 / 255f, 0x87 / 255f, 0x52 / 255f},
+                new float[]{0x6C / 255f, 0xF0 / 255f, 0xA8 / 255f},
+                false,
+                1.04f,
+                Shape.STANDARD);
+        public static final Style MOSAIC = new Style(
+                MOSAIC_TEX,
+                new float[]{0xE8 / 255f, 0xFC / 255f, 0xFF / 255f},
+                new float[]{0x65 / 255f, 0xE5 / 255f, 0x8A / 255f},
+                new float[]{0xC0 / 255f, 0xF1 / 255f, 0xF2 / 255f},
+                false,
+                1.28f,
+                Shape.STANDARD);
+        public static final Style SABER = new Style(
+                SABER_TEX,
+                new float[]{0xFF / 255f, 0xF2 / 255f, 0xDF / 255f},
+                new float[]{0x9C / 255f, 0x6F / 255f, 0x44 / 255f},
+                new float[]{0xF4 / 255f, 0xE6 / 255f, 0xCC / 255f},
+                false,
+                0.96f,
+                Shape.STANDARD);
+        public static final Style YOLKY = new Style(
+                YOLKY_TEX,
+                new float[]{0xFF / 255f, 0xF9 / 255f, 0xDC / 255f},
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0x80 / 255f},
+                new float[]{0xFF / 255f, 0xF3 / 255f, 0xCB / 255f},
+                false,
+                1.14f,
+                Shape.STANDARD);
+        public static final Style TWIN = new Style(
+                TWIN_TEX,
+                new float[]{0xFF / 255f, 0xEA / 255f, 0xF4 / 255f},
+                new float[]{0x78 / 255f, 0xD2 / 255f, 0xF7 / 255f},
+                new float[]{0xE8 / 255f, 0xF6 / 255f, 0xFF / 255f},
+                false,
+                1.10f,
+                Shape.STANDARD);
+        public static final Style SLOOMBER = new Style(
+                SLOOMBER_TEX,
+                new float[]{0xFA / 255f, 0xEE / 255f, 0xFF / 255f},
+                new float[]{0x99 / 255f, 0xB5 / 255f, 0xFF / 255f},
+                new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
+                false,
+                1.08f,
+                Shape.STANDARD);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -68,9 +285,37 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
 
         public static Style forSpecies(com.pryuan.mcslime.slime.SlimeSpecies species) {
-            if (species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY) return HONEY;
-            if (species == com.pryuan.mcslime.slime.SlimeSpecies.PUDDLE) return PUDDLE;
-            return PINK;
+            return forSpecies(species, false);
+        }
+
+        public static Style forSpecies(com.pryuan.mcslime.slime.SlimeSpecies species, boolean radiant) {
+            if (species == null) return radiant ? PINK_RADIANT : PINK;
+            return switch (species) {
+                case HONEY -> radiant ? HONEY_RADIANT : HONEY;
+                case PUDDLE -> radiant ? PUDDLE_RADIANT : PUDDLE;
+                case TABBY -> TABBY;
+                case ROCK -> ROCK;
+                case PHOSPHOR -> PHOSPHOR;
+                case COTTON -> COTTON;
+                case ANGLER -> ANGLER;
+                case BATTY -> BATTY;
+                case FLUTTER -> FLUTTER;
+                case RINGTAIL -> RINGTAIL;
+                case BOOM -> BOOM;
+                case RAD -> RAD;
+                case CRYSTAL -> CRYSTAL;
+                case HUNTER -> HUNTER;
+                case FIRE -> FIRE;
+                case QUANTUM -> QUANTUM;
+                case DERVISH -> DERVISH;
+                case TANGLE -> TANGLE;
+                case MOSAIC -> MOSAIC;
+                case SABER -> SABER;
+                case YOLKY -> YOLKY;
+                case TWIN -> TWIN;
+                case SLOOMBER -> SLOOMBER;
+                default -> radiant ? PINK_RADIANT : PINK;
+            };
         }
     }
 
@@ -288,6 +533,89 @@ public final class SlimeBodyMesh {
         }
     }
 
+    /**
+     * 焦油怪撲咬全身 3D 變形（非貼圖零件，直接把整顆 3D 果凍身體上下劈開張大嘴！精準對照 image_2 / image_3）：
+     * - 整體保持寬扁厚實（比高還寬），不拉成長條幽靈狀；
+     * - 上半部（y0 >= 7.2）適度上掀 +16°，保留厚實深黑焦油眉骨與右側向下突出的 3D 大黑尖牙；
+     * - 下半部（y0 <= 2.8）保留厚實深黑下顎唇緣，大幅向前下方探出（-Z 前伸 + 加寬 24%）成巨型吞噬下巴；
+     * - 正中央口部（3.0 < y0 < 7.2）頂點向體內深凹，直接在 3D 身體上拉出四面被深黑焦油包圍的立體發光巨口空腔！
+     */
+    public static void deformTarrBite(float[] p0, Params bp, float biteOpen, float[] out) {
+        deform(p0, bp, Shape.STANDARD, out);
+        // 焦油怪專屬有機寬矮蠕動輪廓（art_spec_v7 P2：寬 ×1.08、矮 ×0.88，外加 3 顆緩慢移動的低頻焦油鼓包）
+        float t = bp.t();
+        for (int i = 0; i < out.length; i += 3) {
+            float x = out[i], y = out[i + 1], z = out[i + 2];
+            float blob = 0.34f * (float) Math.sin(x * 0.42f + y * 0.35f + t * 1.15f)
+                       + 0.24f * (float) Math.cos(z * 0.48f - y * 0.32f - t * 0.85f)
+                       + 0.18f * (float) Math.sin((x - z) * 0.36f + t * 1.45f);
+            float hMask = smoothstep(0.5f, 3.0f, y);
+            float radScale = 1.08f + (blob * 0.045f) * hMask;
+            out[i] = x * radScale;
+            out[i + 1] = Math.max(0.08f, y * 0.88f + blob * 0.22f * hMask);
+            out[i + 2] = z * radScale;
+        }
+        float open = clamp(biteOpen, 0f, 1f);
+        if (open <= 0.005f) return;
+
+        float pivotY = 5.2f, pivotZ = 2.6f;
+        double angUp = Math.toRadians(16.0 * open);
+        float cosU = (float) Math.cos(angUp), sinU = (float) Math.sin(angUp);
+
+        for (int i = 0; i < out.length; i += 3) {
+            float x0 = p0[i], y0 = p0[i + 1], z0 = p0[i + 2];
+            float x = out[i], y = out[i + 1], z = out[i + 2];
+
+            // 右側（模型空間 -X = 觀看者右側）標誌性大黑尖牙向下突出的不規則劈開線
+            float bigFang = 1.35f * (float) Math.exp(-((x0 + 1.55f) / 1.10f) * ((x0 + 1.55f) / 1.10f));
+            float splitY = 5.15f + 0.35f * (float) Math.sin(x0 * 0.72f + 0.4f) - bigFang * open;
+
+            // 前半部權重（背面幾乎不動，正面大幅劈開變形）
+            float front = smoothstep(2.8f, -4.4f, z0);
+            float upperT = smoothstep(splitY - 1.1f, splitY + 1.1f, y0);
+            float lowerT = 1f - upperT;
+
+            // 1. 上顎適度向後上掀（保留厚實圓頂，不拉成細長條）
+            float ry = y - pivotY, rz = z - pivotZ;
+            float uy = pivotY + ry * cosU - rz * sinU;
+            float uz = pivotZ + ry * sinU + rz * cosU;
+
+            float ny = y + (uy - y) * upperT * (0.30f + 0.70f * front);
+            float nz = z + (uz - z) * upperT * (0.30f + 0.70f * front);
+
+            // 2. 下顎保留厚實唇高（不壓扁到地板！），改為大幅向前探出並往左右撐寬成巨型吞噬下巴
+            float lowerJawLip = smoothstep(4.2f, 1.2f, y0) * front;
+            nz -= 3.10f * open * lowerJawLip;
+            // 下顎略微下沉一點點（保留至少 0.25~2.8 的厚實下唇厚度）
+            ny -= 0.45f * open * smoothstep(4.2f, 2.2f, y0) * smoothstep(0.0f, 1.4f, y0) * front;
+
+            // 3. 上顎右側大黑尖牙向下並微微向前突出（嚴格限定在眼睛下方 y0 < 7.2 的上唇，絕不拉扯到右眼！）
+            float upperLipBand = smoothstep(4.4f, 5.8f, y0) * (1f - smoothstep(6.3f, 7.2f, y0)) * front;
+            ny -= 1.55f * bigFang * open * upperLipBand;
+            nz -= 1.00f * bigFang * open * upperLipBand;
+
+            // 4. 整隻張嘴時橫向大幅撐寬（+22%），呈現原作寬大壓迫感的張嘴輪廓
+            float nx = x * (1f + 0.22f * open * (0.45f + 0.55f * front) * (0.75f + 0.25f * lowerT));
+
+            // 5. 正中央口部區域（介於上下厚黑唇之間）平滑向體內凹陷 3.0 px，保留真實 3D 口腔景深且無低模峭壁穿模！
+            float inMouthX = 1f - smoothstep(3.8f, 5.2f, Math.abs(x0));
+            float inMouthY = 1f - smoothstep(1.35f, 2.55f, Math.abs(y0 - splitY));
+            float inMouthZ = smoothstep(-1.8f, -4.8f, z0);
+            float cavity = inMouthX * inMouthY * inMouthZ * open;
+            if (cavity > 0.001f) {
+                nz += 3.0f * cavity;
+                nx *= (1f - 0.05f * cavity);
+            }
+
+            // 6. 上顎頂部微前傾撲咬感
+            nz -= 0.65f * open * smoothstep(2.0f, 11.0f, y0);
+
+            out[i] = nx;
+            out[i + 1] = Math.max(0.08f, ny);
+            out[i + 2] = nz;
+        }
+    }
+
     /** 內核不可以穿出外殼：太高／太寬時把內核壓回去（= body_mesh.contain_core）。 */
     static void containCore(float[] cpos, float[] spos) {
         float st = -1e9f, ct = -1e9f, sr = 0, cr = 0;
@@ -333,6 +661,24 @@ public final class SlimeBodyMesh {
                     cpos[i] *= 0.84f;
                     cpos[i + 1] = cpos[i + 1] * 0.86f + 0.25f;
                     cpos[i + 2] *= 0.84f;
+                }
+            }
+            containCore(cpos, spos);
+            normals(cpos, CORE.quads, cnrm);
+            return this;
+        }
+
+        /** 焦油怪專用：全身 3D 上下顎劈開變形，並把內核向後縮入避免擋住張開的立體巨口空腔。 */
+        public Frame computeTarrBite(Params shell, Params core, float biteOpen) {
+            deformTarrBite(SHELL.pos, shell, biteOpen, spos);
+            normals(spos, SHELL.quads, snrm);
+            deform(CORE.pos, core, Shape.STANDARD, cpos);
+            if (biteOpen > 0.01f) {
+                float shrink = 1f - 0.30f * biteOpen;
+                for (int i = 0; i < cpos.length; i += 3) {
+                    cpos[i] *= shrink;
+                    cpos[i + 1] = cpos[i + 1] * shrink + 1.2f * biteOpen;
+                    cpos[i + 2] = cpos[i + 2] * shrink + 2.6f * biteOpen; // 內核退往後側讓出 3D 巨口空腔
                 }
             }
             containCore(cpos, spos);
@@ -457,6 +803,10 @@ public final class SlimeBodyMesh {
      * 上排 2 格 ＋ 下排中央 1 格，前傾 52° 貼合於變形後的額頭斜面上，採用柔和淺焦糖色與低對比柔邊，融入果凍體色。
      */
     public static void emitHoneycombCrown(PoseStack.Pose pose, VertexConsumer vc, Params shellP, int light, int overlay) {
+        emitHoneycombCrown(pose, vc, shellP, light, overlay, null);
+    }
+
+    public static void emitHoneycombCrown(PoseStack.Pose pose, VertexConsumer vc, Params shellP, int light, int overlay, float[] baseRgb) {
         // 錨點設在額頭前斜面（y=9.8, z=-4.8），隨果凍呼吸／壓扁即時變形
         float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
         float[] base = new float[3], anchor = new float[3];
@@ -478,11 +828,19 @@ public final class SlimeBodyMesh {
             { 0f, -dz * 0.52f},   // 下中格（朝眉心）
         };
 
-        // 對照 ds_honey.jpg：淺暖蜜糖太妃色、低對比（修正為正向 CCW 繞序後正常受光，呈現柔和淺焦糖色）
-        float[] colRim  = {0xF6 / 255f, 0xC2 / 255f, 0x78 / 255f};  // 淺蜂蜜柔亮稜邊
-        float[] colTop  = {0xE6 / 255f, 0xA6 / 255f, 0x5C / 255f};  // 柔和淺暖焦糖頂面
-        float[] colSide = {0xD4 / 255f, 0x90 / 255f, 0x48 / 255f};  // 柔和淺褐側壁（低對比）
-        float[] colEdge = {0xCA / 255f, 0x86 / 255f, 0x40 / 255f};  // 柔邊格縫
+        // 蜂巢冠色彩跟隨主體底色（蜂蜜本體維持淺暖焦糖色；粉紅蜂蜜 Largo 呈現柔粉蜂巢；閃光蜂蜜呈現淡紫蜂巢！）
+        float[] colRim, colTop, colSide, colEdge;
+        if (baseRgb == null) {
+            colRim  = new float[]{0xF6 / 255f, 0xC2 / 255f, 0x78 / 255f};
+            colTop  = new float[]{0xE6 / 255f, 0xA6 / 255f, 0x5C / 255f};
+            colSide = new float[]{0xD4 / 255f, 0x90 / 255f, 0x48 / 255f};
+            colEdge = new float[]{0xCA / 255f, 0x86 / 255f, 0x40 / 255f};
+        } else {
+            colRim  = new float[]{clamp(baseRgb[0] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[1] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[2] * 0.78f + 0.22f, 0, 1)};
+            colTop  = new float[]{clamp(baseRgb[0] * 0.94f, 0, 1),         clamp(baseRgb[1] * 0.94f, 0, 1),         clamp(baseRgb[2] * 0.94f, 0, 1)};
+            colSide = new float[]{clamp(baseRgb[0] * 0.82f, 0, 1),         clamp(baseRgb[1] * 0.82f, 0, 1),         clamp(baseRgb[2] * 0.82f, 0, 1)};
+            colEdge = new float[]{clamp(baseRgb[0] * 0.74f, 0, 1),         clamp(baseRgb[1] * 0.74f, 0, 1),         clamp(baseRgb[2] * 0.74f, 0, 1)};
+        }
         int crownLight = LightCoordsUtil.lightCoordsWithEmission(light, 6);
 
         for (float[] c : centers) {
@@ -581,32 +939,19 @@ public final class SlimeBodyMesh {
     }
 
     /**
-     * 焦油怪專屬「虹彩油漬流動光澤」：
-     * 在深紫黑焦油外殼表面上動態流動電青／霓紫／毒綠／桃紅的油膜虹光，並帶出濕潤焦油高光。
+     * 焦油怪微弱柔光反光（art_spec_v7 P0.1）：
+     * 只在左上方留下柔和的小面積焦油濕潤高光（跟隨環境光，不用 FULL_BRIGHT），
+     * 完全移除整片紫綠塑膠油膜與低模斜線反光，讓純黑焦油本體成為主角。
      */
-    public static void emitTarrOilSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, float t) {
+    public static void emitTarrOilSheen(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light) {
         int n = SHELL.vertexCount();
-        float[] a = new float[n], col = new float[n * 3];
+        float[] a = new float[n];
         for (int k = 0; k < n; k++) {
             int i = k * 3;
-            float x = f.spos[i], y = f.spos[i + 1], z = f.spos[i + 2];
             float nx = f.snrm[i], ny = f.snrm[i + 1], nz = f.snrm[i + 2];
             float nd = nx * SHEEN_DIR[0] + ny * SHEEN_DIR[1] + nz * SHEEN_DIR[2];
-            float phase = x * 0.42f + y * 0.50f - z * 0.35f + t * 1.9f;
-            float swirl = 0.5f + 0.5f * (float) Math.sin(phase * 1.35f + 0.7f * (float) Math.cos(y * 0.6f - t * 1.2f));
-            // 虹彩油膜（青→綠→紫→桃紅）
-            float r = 0.50f + 0.50f * (float) Math.sin(phase + 0.0f);
-            float g = 0.50f + 0.50f * (float) Math.sin(phase + 2.094f);
-            float b = 0.50f + 0.50f * (float) Math.sin(phase + 4.188f);
-            float gloss = 0.42f * smoothstep(0.45f, 0.96f, nd);
-            float oilBand = 0.36f * smoothstep(0.55f, 0.96f, swirl);
-            float alpha = clamp(gloss + oilBand, 0f, 0.68f);
-            // 高光處略偏亮白青，油膜帶維持高飽和虹彩
-            float w = clamp(gloss / Math.max(alpha, 1e-4f) * 0.55f, 0f, 0.55f);
-            a[k] = alpha;
-            col[i]     = r * (1f - w) + 0.85f * w;
-            col[i + 1] = g * (1f - w) + 0.96f * w;
-            col[i + 2] = b * (1f - w) + 1.00f * w;
+            // 僅左上方小塊柔光，alpha 上限 0.22，不搶走深黑本體與發光嘴部對比
+            a[k] = 0.22f * smoothstep(0.78f, 0.98f, nd);
         }
         for (int q = 0; q < SHELL.quadCount(); q++) {
             float mx = 0;
@@ -614,9 +959,51 @@ public final class SlimeBodyMesh {
             if (mx < 0.01f) continue;
             for (int v = 0; v < 4; v++) {
                 int k = SHELL.quads[q * 4 + v], i = k * 3;
-                vc.addVertex(pose, f.spos[i] + f.snrm[i] * 0.014f, f.spos[i + 1] + f.snrm[i + 1] * 0.014f, f.spos[i + 2] + f.snrm[i + 2] * 0.014f)
-                  .setColor(col[i], col[i + 1], col[i + 2], a[k])
+                vc.addVertex(pose, f.spos[i] + f.snrm[i] * 0.012f, f.spos[i + 1] + f.snrm[i + 1] * 0.012f, f.spos[i + 2] + f.snrm[i + 2] * 0.012f)
+                  .setColor(0.88f, 0.84f, 0.96f, a[k])
                   .setUv(0.5f, 0.5f)
+                  .setOverlay(OverlayTexture.NO_OVERLAY)
+                  .setLight(light)
+                  .setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
+            }
+        }
+    }
+
+    /**
+     * 焦油怪「細發光彩虹筆觸」（art_spec_v7 P0.2）：
+     * 以 128×128 細線條遮罩貼圖（TARR_STREAKS_TEX）搭配 RenderTypes.eyes 加法全亮繪製，
+     * UV 隨時間緩慢捲動，頂點色沿筆觸提供飽滿全光譜彩虹漸變（紅→橘→黃→綠→青→紫），
+     * 並避開正臉口腔區域，確保深黑底色＋細彩虹流動線條＋清晰白嘴對比！
+     */
+    public static void emitTarrRainbowStreaks(PoseStack.Pose pose, VertexConsumer vc, Frame f, float t) {
+        float scrollU = (t * 0.045f) % 1.0f;
+        float scrollV = (t * 0.020f) % 1.0f;
+        for (int q = 0; q < SHELL.quadCount(); q++) {
+            for (int v = 0; v < 4; v++) {
+                int k = SHELL.quads[q * 4 + v], i = k * 3;
+                float x0 = SHELL.pos[i], y0 = SHELL.pos[i + 1], z0 = SHELL.pos[i + 2];
+                // 避開嘴巴正中央，筆觸集中於上半身、額頭與側面輪廓
+                float mouthClear = 1f - (1f - smoothstep(3.6f, 5.2f, Math.abs(x0)))
+                        * (1f - smoothstep(1.6f, 3.0f, Math.abs(y0 - 4.8f)))
+                        * smoothstep(-2.0f, -4.8f, z0);
+                float upperBias = 0.35f + 0.65f * smoothstep(1.5f, 7.5f, y0);
+                float intensity = 0.82f * mouthClear * upperBias;
+
+                // 飽滿全光譜彩虹頂點色（沿球面角度流動）
+                float ang = (float) Math.atan2(x0, z0);
+                float hue = ang * 1.15f + y0 * 0.28f + t * 0.85f;
+                float r = (0.52f + 0.48f * (float) Math.sin(hue)) * intensity;
+                float g = (0.52f + 0.48f * (float) Math.sin(hue + 2.094f)) * intensity;
+                float b = (0.52f + 0.48f * (float) Math.sin(hue + 4.188f)) * intensity;
+
+                float uu = (ang / (float) (2.0 * Math.PI) + 0.5f + scrollU) % 1.0f;
+                float vv = (y0 / BODY_H + scrollV) % 1.0f;
+                vc.addVertex(pose,
+                        f.spos[i] + f.snrm[i] * 0.022f,
+                        f.spos[i + 1] + f.snrm[i + 1] * 0.022f,
+                        f.spos[i + 2] + f.snrm[i + 2] * 0.022f)
+                  .setColor(r, g, b, 1.0f)
+                  .setUv(uu, vv)
                   .setOverlay(OverlayTexture.NO_OVERLAY)
                   .setLight(LightCoordsUtil.FULL_BRIGHT)
                   .setNormal(pose, f.snrm[i], f.snrm[i + 1], f.snrm[i + 2]);
@@ -624,197 +1011,173 @@ public final class SlimeBodyMesh {
         }
     }
 
-    // 焦油怪不規則鋸齒裂嘴基礎折點：{fx, upperY, lowerY}
+    // 焦油怪待機不規則寬口巨顎折點：{fx, upperY, lowerY}（與生氣張嘴呼應的寬大鋸齒張口剪影＋右側大黑尖牙缺口）
     private static final float[][] TARR_MAW_BASE = {
-        {-4.65f, -0.35f, -0.82f},   // 左嘴角尖端
-        {-3.85f,  0.55f, -0.30f},   // 左側高拱尖牙
-        {-2.95f, -0.42f, -1.35f},   // 左中深凹
-        {-1.85f,  0.28f, -0.78f},   // 中左厚牙
-        {-0.75f, -0.25f, -1.10f},   // 正中偏左微凹
-        { 0.35f,  0.48f, -0.42f},   // 中右大突起
-        { 1.55f, -0.22f, -1.25f},   // 右中深切口
-        { 2.75f,  0.72f, -0.25f},   // 右側寬大發光厚塊
-        { 3.85f,  0.38f, -0.68f},   // 右外緣厚牙
-        { 4.65f, -0.28f, -0.70f},   // 右嘴角尖端
+        {-4.65f, -0.55f, -1.65f},   // 左嘴角尖端
+        {-3.95f,  0.48f, -2.35f},   // 左頰上拱
+        {-2.85f,  0.88f, -2.55f},   // 左上顎高拱
+        {-1.65f,  0.62f, -2.42f},   // 中左微齒
+        {-0.45f,  1.05f, -2.18f},   // 正中上拱＋下顎微凸牙
+        { 0.65f,  0.82f, -2.48f},   // 中右高拱
+        { 1.55f, -0.42f, -2.58f},   // 右中標誌性大黑尖牙向下切口！
+        { 2.55f,  0.68f, -2.38f},   // 右側寬拱
+        { 3.75f,  0.22f, -1.95f},   // 右外緣
+        { 4.65f, -0.58f, -1.48f},   // 右嘴角尖端
+    };
+
+    // 焦油怪撲咬張大嘴時的不規則巨口折點：{fx, upperY, lowerY}（直接貼附於 deformTarrBite 凹陷的 3D 口腔內壁，硬邊無糊光暈！）
+    private static final float[][] TARR_MAW_BITE = {
+        {-5.05f, -0.70f, -2.25f},   // 左嘴角張開
+        {-4.25f,  0.75f, -3.25f},   // 左頰高拱
+        {-3.05f,  1.35f, -3.55f},   // 左上顎大幅張開
+        {-1.75f,  0.98f, -3.35f},   // 中左上微齒
+        {-0.45f,  1.52f, -2.95f},   // 正中上拱＋下顎中央牙凸起
+        { 0.65f,  1.25f, -3.45f},   // 中右高拱
+        { 1.55f, -0.78f, -3.60f},   // 右中標誌性大黑尖牙深插向下！
+        { 2.65f,  1.08f, -3.30f},   // 右側張開
+        { 3.95f,  0.42f, -2.65f},   // 右外緣
+        { 5.00f, -0.72f, -2.05f},   // 右嘴角張開
     };
 
     /**
-     * 張大嘴咬人時的「高亮度純白＋流動青紫粉虹彩能量巨口」（對照 SR2 實機 image_2.png / image_3.png）：
-     * 外圈熾白發光、內部動態流動電青／薰衣草紫／霓虹粉紅能量漩渦，貼合於果凍曲面上。
+     * 焦油怪「無糊光暈、硬邊不規則外型」3D 口腔內層：
+     * - 直接在張開的 3D 口腔內壁（facePointTarrBite）上貼附一層 alpha=1.0 的不規則鋸齒內壁，完全消除模糊白光暈；
+     * - 待機（biteOpen=0）與撲咬（biteOpen=1）平滑連續變形，不規則外型始終銳利並保留右側大黑尖牙缺口；
+     * - 嘴內顏色以高亮度純白為主體（約 78% 熾白），深喉中央點綴淡青／薰衣草紫／淡粉流動能量漩渦。
      */
     public static void emitTarrMawCavity(PoseStack.Pose pose, VertexConsumer vc, Params shellP, float biteOpen, float animT) {
         float open = clamp(biteOpen, 0f, 1f);
-        if (open <= 0.02f) return;
-        float alpha = smoothstep(0.02f, 0.22f, open);
-        int cols = 10, rows = 6;
-        float[][] px = new float[cols + 1][rows + 1];
-        float[][] py = new float[cols + 1][rows + 1];
-        float[][] pz = new float[cols + 1][rows + 1];
-        float[][] cr = new float[cols + 1][rows + 1];
-        float[][] cg = new float[cols + 1][rows + 1];
-        float[][] cb = new float[cols + 1][rows + 1];
-        float[] tmp = new float[3];
+        int cols = TARR_MAW_BASE.length;
+        int rows = 5;
+        float[][][] pts = new float[cols][rows + 1][3];
+        float[][][] rgb = new float[cols][rows + 1][3];
 
-        for (int i = 0; i <= cols; i++) {
-            float u = (float) i / cols;                  // 0..1 左到右
-            float fx = -4.65f + u * 9.30f;
-            float arch = (float) Math.sqrt(Math.max(0f, 1f - (fx / 4.78f) * (fx / 4.78f)));
-            float topY = 0.05f + 2.05f * open * arch;
-            float botY = -0.65f - 2.65f * open * arch;
-            for (int j = 0; j <= rows; j++) {
-                float v = (float) j / rows;              // 0..1 下到上
-                float fy = botY + v * (topY - botY);
-                facePoint(fx, fy, 0.068f, shellP, Shape.STANDARD, tmp);
-                px[i][j] = tmp[0]; py[i][j] = tmp[1]; pz[i][j] = tmp[2];
+        for (int c = 0; c < cols; c++) {
+            float fx = TARR_MAW_BASE[c][0] + (TARR_MAW_BITE[c][0] - TARR_MAW_BASE[c][0]) * open;
+            float ut = TARR_MAW_BASE[c][1] + (TARR_MAW_BITE[c][1] - TARR_MAW_BASE[c][1]) * open;
+            float lt = TARR_MAW_BASE[c][2] + (TARR_MAW_BITE[c][2] - TARR_MAW_BASE[c][2]) * open;
+            float u = (float) c / (cols - 1);
+            float edgeU = 1f - Math.min(1f, Math.abs(u - 0.5f) * 2.15f);
 
-                // 距離嘴巴邊緣的程度：外緣熾白（#FFFFFF），中央為青／紫／粉虹彩漩渦
-                float dx = (u - 0.5f) * 2f;
-                float dy = (v - 0.5f) * 2f;
-                float dist = (float) Math.sqrt(dx * dx + dy * dy);
-                float edgeWhite = smoothstep(0.50f, 0.92f, dist);
-                float swirl = (float) Math.sin(fx * 0.95f + fy * 0.85f + animT * 3.2f)
-                            + 0.65f * (float) Math.cos(fx * 0.65f - fy * 1.10f - animT * 2.4f);
-                // 三段能量色：亮電青 (#88F6FF) / 薰衣草紫藍 (#9E96FF) / 霓虹粉紫 (#FA82FF)
-                float s01 = clamp(0.5f + 0.35f * swirl, 0f, 1f);
-                float r, g, b;
-                if (s01 < 0.5f) {
-                    float t = s01 * 2f;
-                    r = 0.54f + (0.62f - 0.54f) * t;
-                    g = 0.96f + (0.58f - 0.96f) * t;
-                    b = 1.00f;
+            for (int r = 0; r <= rows; r++) {
+                float v = (float) r / rows; // 0 = 下唇緣, 1 = 上唇緣
+                float fy = lt + (ut - lt) * v;
+                // 緊貼變形後的 3D 凹陷口腔內壁，張嘴時沿正前方 -Z 清出 1.35 像素安全距離，徹底零穿模同時深藏於探出的厚黑上下顎之內！
+                facePointTarrBite(fx, fy, 0.14f, shellP, open, pts[c][r]);
+                pts[c][r][2] -= 1.35f * open;
+
+                // 口腔外圈（靠近焦油唇緣）保持 100% 純白，深喉中央浮現明亮高白度的淡青／淡洋紅／淡粉流動漩渦
+                float centerMask = edgeU * (float) Math.sin(Math.PI * v);
+                float plasmaAmt = centerMask * (0.18f + 0.54f * open);
+                float swirl = (float) Math.sin(fx * 0.88f + fy * 1.15f + animT * 3.6f)
+                            + 0.70f * (float) Math.cos(fx * 0.62f - fy * 1.25f - animT * 2.7f);
+                float s01 = clamp(0.5f + 0.44f * swirl, 0f, 1f);
+                float pr, pg, pb;
+                if (s01 < 0.45f) {
+                    float t = s01 / 0.45f;
+                    pr = 0.74f + (0.94f - 0.74f) * t;
+                    pg = 0.98f + (0.68f - 0.98f) * t;
+                    pb = 1.00f;
                 } else {
-                    float t = (s01 - 0.5f) * 2f;
-                    r = 0.62f + (0.98f - 0.62f) * t;
-                    g = 0.58f + (0.52f - 0.58f) * t;
-                    b = 1.00f;
+                    float t = (s01 - 0.45f) / 0.55f;
+                    pr = 0.94f + (1.00f - 0.94f) * t;
+                    pg = 0.68f + (0.58f - 0.68f) * t;
+                    pb = 1.00f;
                 }
-                // 混合外緣純白高光＋局部白熱亮點
-                float hotSpot = smoothstep(0.90f, 1.45f, swirl) * 0.65f;
-                float w = clamp(Math.max(edgeWhite, hotSpot), 0f, 1f);
-                cr[i][j] = r * (1f - w) + 1.0f * w;
-                cg[i][j] = g * (1f - w) + 1.0f * w;
-                cb[i][j] = b * (1f - w) + 1.0f * w;
+                // 高光熱點直接拉成純白，讓嘴內整體非常雪白透亮
+                float hotWhite = smoothstep(0.15f, 0.95f, swirl) * 0.86f;
+                float colorWeight = clamp(plasmaAmt * (1f - hotWhite), 0f, 0.48f);
+                rgb[c][r][0] = 1.0f * (1f - colorWeight) + pr * colorWeight;
+                rgb[c][r][1] = 1.0f * (1f - colorWeight) + pg * colorWeight;
+                rgb[c][r][2] = 1.0f * (1f - colorWeight) + pb * colorWeight;
             }
         }
 
-        // 正向 CCW 送出細分曲面的發光巨口（FULL_BRIGHT）
-        for (int i = 0; i < cols; i++) {
-            for (int j = 0; j < rows; j++) {
-                putColoredFaceQuad(pose, vc,
-                        px[i][j + 1], py[i][j + 1], pz[i][j + 1], cr[i][j + 1], cg[i][j + 1], cb[i][j + 1],
-                        px[i][j],     py[i][j],     pz[i][j],     cr[i][j],     cg[i][j],     cb[i][j],
-                        px[i + 1][j], py[i + 1][j], pz[i + 1][j], cr[i + 1][j], cg[i + 1][j], cb[i + 1][j],
-                        px[i + 1][j + 1], py[i + 1][j + 1], pz[i + 1][j + 1], cr[i + 1][j + 1], cg[i + 1][j + 1], cb[i + 1][j + 1],
-                        alpha);
+        // 正向 CCW 繞序繪製硬邊不透明（alpha=1.0）的 3D 不規則口腔內壁，絕無模糊外溢光暈！
+        for (int c = 0; c < cols - 1; c++) {
+            for (int r = 0; r < rows; r++) {
+                float[] tl = pts[c][r + 1],     tr = pts[c + 1][r + 1];
+                float[] bl = pts[c][r],         br = pts[c + 1][r];
+                float[] ctl = rgb[c][r + 1],    ctr = rgb[c + 1][r + 1];
+                float[] cbl = rgb[c][r],        cbr = rgb[c + 1][r];
+                putColoredFaceQuad(pose, vc, tl, bl, br, tr, ctl, cbl, cbr, ctr, 1.0f);
             }
         }
     }
 
+    private static void putColoredFaceQuad(PoseStack.Pose pose, VertexConsumer vc,
+                                           float[] a, float[] b, float[] c, float[] d,
+                                           float[] ca, float[] cb, float[] cc, float[] cd, float alpha) {
+        float[][] pts = {a, b, c, d};
+        float[][] cols = {ca, cb, cc, cd};
+        for (int i = 0; i < 4; i++) {
+            vc.addVertex(pose, pts[i][0], pts[i][1], pts[i][2])
+              .setColor(cols[i][0], cols[i][1], cols[i][2], alpha)
+              .setUv(0.5f, 0.5f)
+              .setOverlay(OverlayTexture.NO_OVERLAY)
+              .setLight(LightCoordsUtil.FULL_BRIGHT)
+              .setNormal(pose, 0f, 1f, 0f);
+        }
+    }
+
     /**
-     * 焦油怪專屬發光表情（支援 SR2 原作張大嘴咬人動畫 biteOpen = 0..1，對照 image_2.png / image_3.png）：
-     * - 閉嘴（biteOpen=0）：寬大不規則純白虹彩鋸齒裂嘴；
-     * - 張大嘴咬人（biteOpen=1）：雙眼推高貼近額頭、深黑焦油尖牙從上下唇向內咬出（右側有一顆超醒目大黑尖牙！），框住熾白虹彩巨口！
+     * 焦油怪發光大白眼（art_spec_v7 P1：放大並下移至嘴正上方，支援 3D 上顎上掀，張嘴時略收窄呈凶狠月牙感）。
      */
     public static void emitTarrFace(PoseStack.Pose pose, VertexConsumer vc, Params shellP, float biteOpen) {
         float open = clamp(biteOpen, 0f, 1f);
         float[] glowEyeCol = {1.0f, 0.72f, 0.92f};
-        float[] glowMouthCol = {0.62f, 0.96f, 1.0f};
         float[] white = {1.0f, 1.0f, 1.0f};
-        float[] tarLip = {0x1A / 255f, 0x0A / 255f, 0x1E / 255f};      // 深焦油黑紫唇與大尖牙
-        float[] tarLipEdge = {0x2E / 255f, 0x16 / 255f, 0x36 / 255f};  // 焦油唇厚邊
 
-        // 1. 不對稱斜切發光白眼（張大嘴咬人時大幅推高至額頭邊緣，讓出超大巨口空間）
-        float eyeLift = 1.05f * open;
-        float eyeScaleY = 1.0f + 0.22f * open;
-        emitTarrEye(pose, vc, shellP, -2.55f, 1.85f + eyeLift, 0.98f, 0.44f * eyeScaleY, -0.36f, glowEyeCol, white);
-        emitTarrEye(pose, vc, shellP,  2.45f, 1.95f + eyeLift, 1.16f, 0.54f * eyeScaleY,  0.34f, glowEyeCol, white);
-
-        if (open <= 0.04f) {
-            // 閉嘴：寬大不規則發光鋸齒裂嘴
-            emitTarrMaw(pose, vc, shellP, TARR_MAW_BASE, 0.24f, 0.07f, glowMouthCol, 0.56f);
-            emitTarrMaw(pose, vc, shellP, TARR_MAW_BASE, 0.00f, 0.10f, white, 1.0f);
-        } else {
-            // 張大嘴咬人：深黑焦油上唇與下唇＋向內突出的不規則大黑尖牙（對照 image_2.png / image_3.png！）
-            float fangAlpha = smoothstep(0.04f, 0.25f, open);
-            // 上唇厚焦油外框（貼在發光巨口上方邊緣）
-            float[][] upperLip = new float[9][3];
-            float[][] lowerLip = new float[9][3];
-            for (int i = 0; i < 9; i++) {
-                float u = i / 8f;
-                float x = -4.80f + u * 9.60f;
-                float arch = (float) Math.sqrt(Math.max(0f, 1f - (x / 4.88f) * (x / 4.88f)));
-                float topEdge = 0.05f + 2.05f * open * arch;
-                float botEdge = -0.65f - 2.65f * open * arch;
-                upperLip[i][0] = x; upperLip[i][1] = topEdge + 0.55f; upperLip[i][2] = topEdge - 0.14f;
-                lowerLip[i][0] = x; lowerLip[i][1] = botEdge + 0.16f; lowerLip[i][2] = botEdge - 0.55f;
-            }
-            emitTarrMaw(pose, vc, shellP, upperLip, 0.0f, 0.095f, tarLipEdge, fangAlpha);
-            emitTarrMaw(pose, vc, shellP, lowerLip, 0.0f, 0.095f, tarLipEdge, fangAlpha);
-
-            // 上唇向內刺出的不規則深黑焦油尖牙（{baseLeftX, baseRightX, baseY, tipX, tipY}）
-            float[][] fangs = {
-                {-3.90f, -2.55f, 0.05f + 1.35f * open, -3.15f, 0.05f + 0.55f * open}, // 左側小尖牙
-                {-1.55f, -0.35f, 0.05f + 2.00f * open, -0.95f, 0.05f + 1.15f * open}, // 中左鋸齒
-                { 0.55f,  2.45f, 0.05f + 1.92f * open,  1.55f, 0.05f + 0.10f * open}, // 右側超醒目大黑尖牙（image_2 招牌！）
-                // 下唇向上突出的焦油鋸齒
-                {-2.10f, -0.45f, -0.65f - 2.55f * open, -1.25f, -0.65f - 1.65f * open}, // 下左鈍尖牙
-                { 1.45f,  3.10f, -0.65f - 2.15f * open,  2.20f, -0.65f - 1.35f * open}, // 下右尖牙
-            };
-            float[] pL = new float[3], pR = new float[3], pTip = new float[3];
-            for (float[] fg : fangs) {
-                facePoint(fg[0], fg[2], 0.105f, shellP, Shape.STANDARD, pL);
-                facePoint(fg[1], fg[2], 0.105f, shellP, Shape.STANDARD, pR);
-                facePoint(fg[3], fg[4], 0.105f, shellP, Shape.STANDARD, pTip);
-                // 確保 CCW 正向繞序（上排尖牙向下指、下排尖牙向上指）
-                if (fg[4] < fg[2]) {
-                    putFaceQuad(pose, vc, pL, pTip, pR, pR, tarLip, fangAlpha);
-                } else {
-                    putFaceQuad(pose, vc, pL, pR, pTip, pTip, tarLip, fangAlpha);
-                }
-            }
-        }
+        // 較大的不對稱斜切發光白眼（rx 1.32/1.48，位於嘴正上方 fy 1.62/1.70；張嘴時微壓成月牙眼）
+        float eyeScaleY = 1.0f - 0.18f * open;
+        emitTarrEye(pose, vc, shellP, open, -2.65f, 1.62f + 0.42f * open, 1.32f, 0.74f * eyeScaleY, -0.34f, glowEyeCol, white);
+        emitTarrEye(pose, vc, shellP, open,  2.55f, 1.70f + 0.42f * open, 1.48f, 0.84f * eyeScaleY,  0.32f, glowEyeCol, white);
     }
 
     public static void emitTarrFace(PoseStack.Pose pose, VertexConsumer vc, Params shellP) {
         emitTarrFace(pose, vc, shellP, 0f);
     }
 
-    private static void putColoredFaceQuad(PoseStack.Pose pose, VertexConsumer vc,
-                                           float ax, float ay, float az, float ar, float ag, float ab,
-                                           float bx, float by, float bz, float br, float bg, float bb,
-                                           float cx, float cy, float cz, float cr, float cg, float cb,
-                                           float dx, float dy, float dz, float dr, float dg, float db,
-                                           float alpha) {
-        vc.addVertex(pose, ax, ay, az).setColor(ar, ag, ab, alpha).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0f, 1f, 0f);
-        vc.addVertex(pose, bx, by, bz).setColor(br, bg, bb, alpha).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0f, 1f, 0f);
-        vc.addVertex(pose, cx, cy, cz).setColor(cr, cg, cb, alpha).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0f, 1f, 0f);
-        vc.addVertex(pose, dx, dy, dz).setColor(dr, dg, db, alpha).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0f, 1f, 0f);
+    /** 焦油怪專用 facePoint：直接映射到 deformTarrBite 變形後的 3D 上下顎表面上。 */
+    public static void facePointTarrBite(float fx, float fy, float dz, Params bp, float biteOpen, float[] out) {
+        float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
+        float cx = clamp(-fx, -6, 6), cy = clamp(6 + fy, 0, 12), e = 0.05f;
+        float[] p = new float[9], r = new float[3], d = new float[9];
+        roundPoint(cx, cy, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 0, 3);
+        roundPoint(cx + e, cy, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 3, 3);
+        roundPoint(cx, cy + e, -6, lo, hi, RADII_SHELL, r); System.arraycopy(r, 0, p, 6, 3);
+        deformTarrBite(p, bp, biteOpen, d);
+        float ax = d[6] - d[0], ay = d[7] - d[1], az = d[8] - d[2];
+        float bx = d[3] - d[0], by = d[4] - d[1], bz = d[5] - d[2];
+        float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+        float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (l < 1e-6f) l = 1f;
+        out[0] = d[0] + nx / l * dz; out[1] = d[1] + ny / l * dz; out[2] = d[2] + nz / l * dz;
     }
 
-    private static void emitTarrEye(PoseStack.Pose pose, VertexConsumer vc, Params shellP,
+    private static void emitTarrEye(PoseStack.Pose pose, VertexConsumer vc, Params shellP, float biteOpen,
                                     float cx, float cy, float rx, float ry, float tiltRad,
                                     float[] glowCol, float[] coreCol) {
         float cos = (float) Math.cos(tiltRad), sin = (float) Math.sin(tiltRad);
-        emitTarrOval(pose, vc, shellP, cx, cy, rx * 1.28f, ry * 1.38f, cos, sin, 0.07f, glowCol, 0.48f);
-        emitTarrOval(pose, vc, shellP, cx, cy, rx, ry, cos, sin, 0.10f, coreCol, 1.0f);
+        emitTarrOval(pose, vc, shellP, biteOpen, cx, cy, rx * 1.15f, ry * 1.18f, cos, sin, 0.18f, glowCol, 0.42f);
+        emitTarrOval(pose, vc, shellP, biteOpen, cx, cy, rx, ry, cos, sin, 0.26f, coreCol, 1.0f);
     }
 
-    private static void emitTarrOval(PoseStack.Pose pose, VertexConsumer vc, Params shellP,
+    private static void emitTarrOval(PoseStack.Pose pose, VertexConsumer vc, Params shellP, float biteOpen,
                                      float cx, float cy, float rx, float ry, float cos, float sin,
                                      float dz, float[] col, float alpha) {
         int seg = 12;
         float[] center = new float[3], p1 = new float[3], p2 = new float[3];
-        facePoint(cx, cy, dz, shellP, Shape.STANDARD, center);
+        facePointTarrBite(cx, cy, dz, shellP, biteOpen, center);
         for (int i = 0; i < seg; i++) {
             double a1 = 2 * Math.PI * i / seg;
             double a2 = 2 * Math.PI * (i + 1) / seg;
             float x1 = (float) (rx * Math.cos(a1)), y1 = (float) (ry * Math.sin(a1));
             float x2 = (float) (rx * Math.cos(a2)), y2 = (float) (ry * Math.sin(a2));
-            // 壓平上緣呈現凶狠內斜半月眼
             if (y1 > ry * 0.25f) y1 = ry * 0.25f + (y1 - ry * 0.25f) * 0.25f;
             if (y2 > ry * 0.25f) y2 = ry * 0.25f + (y2 - ry * 0.25f) * 0.25f;
-            facePoint(cx + x1 * cos - y1 * sin, cy + x1 * sin + y1 * cos, dz, shellP, Shape.STANDARD, p1);
-            facePoint(cx + x2 * cos - y2 * sin, cy + x2 * sin + y2 * cos, dz, shellP, Shape.STANDARD, p2);
+            facePointTarrBite(cx + x1 * cos - y1 * sin, cy + x1 * sin + y1 * cos, dz, shellP, biteOpen, p1);
+            facePointTarrBite(cx + x2 * cos - y2 * sin, cy + x2 * sin + y2 * cos, dz, shellP, biteOpen, p2);
             putFaceQuad(pose, vc, center, p1, p2, p2, col, alpha);
         }
     }

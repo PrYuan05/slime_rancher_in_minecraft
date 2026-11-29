@@ -19,6 +19,7 @@ public enum SlimeSpecies {
             0xFF5AA0,
             0xFFB9F5,
             ModelFeature.NONE,
+            LargoTraitSlot.of(),
             2000,
             2,
             "librarian"
@@ -35,6 +36,7 @@ public enum SlimeSpecies {
             0xE17D0F,
             0xE6B4FF,
             ModelFeature.HONEYCOMB_CROWN,
+            LargoTraitSlot.of(LargoTraitSlot.CROWN),
             1500,
             6,
             "farmer"
@@ -51,9 +53,367 @@ public enum SlimeSpecies {
             0x2DA5EB,
             0x7DFFE1,
             ModelFeature.PUDDLE_FLAT,
+            LargoTraitSlot.of(),
             75,
             8,
             "fisherman"
+    ),
+    TABBY(
+            "tabby",
+            SlimeDiet.MEAT,
+            null,
+            "beach_ball",
+            "tabby_plort",
+            true,
+            false,
+            0xA5ACAD,
+            0x6C7172,
+            0xD6E4FF,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.PATTERN, LargoTraitSlot.FACE),
+            1500,
+            4,
+            "butcher"
+    ),
+    ROCK(
+            "rock",
+            SlimeDiet.VEGGIE,
+            "slime_carrot",
+            "beach_ball",
+            "rock_plort",
+            true,
+            false,
+            0x2F5CCD,
+            0x162787,
+            0x8CE8FF,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.BASE, LargoTraitSlot.FACE),
+            1500,
+            5,
+            "mason"
+    ),
+    PHOSPHOR(
+            "phosphor",
+            SlimeDiet.FRUIT,
+            "pogofruit",
+            "buzzy_bee",
+            "phosphor_plort",
+            true,
+            false,
+            0x5D62EB,
+            0xF3E2B8,
+            0xFFF0B8,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.WINGS, LargoTraitSlot.CORE, LargoTraitSlot.AURA),
+            1500,
+            5,
+            "cleric"
+    ),
+    COTTON(
+            "cotton",
+            SlimeDiet.VEGGIE,
+            "water_lettuce",
+            "beach_ball",
+            "cotton_plort",
+            true,
+            false,
+            0xF6C052,
+            0xA26C2E,
+            0xFFE8B8,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE),
+            1500,
+            4,
+            "farmer"
+    ),
+    ANGLER(
+            "angler",
+            SlimeDiet.MEAT,
+            null,
+            "rubber_ducky",
+            "angler_plort",
+            true,
+            false,
+            0x1D9CF3,
+            0x084EA1,
+            0x7EE4FF,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.CROWN, LargoTraitSlot.TAIL, LargoTraitSlot.BASE, LargoTraitSlot.FACE),
+            1200,
+            7,
+            "fisherman"
+    ),
+    BATTY(
+            "batty",
+            SlimeDiet.FRUIT,
+            "pogofruit",
+            "buzzy_bee",
+            "batty_plort",
+            true,
+            false,
+            0x5F19BF,
+            0x2A087E,
+            0xFF6B7D,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.WINGS, LargoTraitSlot.FACE),
+            1200,
+            6,
+            "cleric"
+    ),
+    FLUTTER(
+            "flutter",
+            SlimeDiet.FRUIT,
+            "mint_mango",
+            "buzzy_bee",
+            "flutter_plort",
+            true,
+            false,
+            0xF34A22,
+            0x9E120C,
+            0xFFD06B,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.WINGS, LargoTraitSlot.PATTERN),
+            1000,
+            8,
+            "farmer"
+    ),
+    RINGTAIL(
+            "ringtail",
+            SlimeDiet.OMNIVORE,
+            null,
+            "beach_ball",
+            "ringtail_plort",
+            true,
+            false,
+            0x946247,
+            0x5A3426,
+            0xE0B892,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE, LargoTraitSlot.PATTERN),
+            1000,
+            8,
+            "butcher"
+    ),
+    BOOM(
+            "boom",
+            SlimeDiet.MEAT,
+            null,
+            "beach_ball",
+            "boom_plort",
+            true,
+            false,
+            0xF61E21,
+            0xA2081F,
+            0xFFDF5C,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.FACE, LargoTraitSlot.AURA),
+            1100,
+            9,
+            "weaponsmith"
+    ),
+    RAD(
+            "rad",
+            SlimeDiet.VEGGIE,
+            "slime_carrot",
+            "beach_ball",
+            "rad_plort",
+            true,
+            false,
+            0x17BF18,
+            0x067E17,
+            0x5AFF9C,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.CORE, LargoTraitSlot.AURA, LargoTraitSlot.FACE),
+            1100,
+            9,
+            "cleric"
+    ),
+    CRYSTAL(
+            "crystal",
+            SlimeDiet.VEGGIE,
+            "slime_carrot",
+            "beach_ball",
+            "crystal_plort",
+            true,
+            false,
+            0x3828D4,
+            0x12107A,
+            0x5DCBC7,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.BASE, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "mason"
+    ),
+    HUNTER(
+            "hunter",
+            SlimeDiet.MEAT,
+            null,
+            "beach_ball",
+            "hunter_plort",
+            true,
+            false,
+            0x946459,
+            0x5A3431,
+            0xE8D45E,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "butcher"
+    ),
+    FIRE(
+            "fire",
+            SlimeDiet.ASH,
+            null,
+            "beach_ball",
+            "fire_plort",
+            false,
+            false,
+            0xF61E21,
+            0xF7780D,
+            0xFDD059,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "toolsmith"
+    ),
+    QUANTUM(
+            "quantum",
+            SlimeDiet.FRUIT,
+            null,
+            "beach_ball",
+            "quantum_plort",
+            true,
+            false,
+            0xEAC41C,
+            0xAF6D1C,
+            0xFFF772,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "cleric"
+    ),
+    DERVISH(
+            "dervish",
+            SlimeDiet.FRUIT,
+            null,
+            "beach_ball",
+            "dervish_plort",
+            true,
+            false,
+            0xAB4DBF,
+            0x573C5D,
+            0x8B86A9,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.BELT, LargoTraitSlot.PATTERN),
+            1000,
+            10,
+            "cartographer"
+    ),
+    TANGLE(
+            "tangle",
+            SlimeDiet.MEAT,
+            null,
+            "beach_ball",
+            "tangle_plort",
+            true,
+            false,
+            0x1ADA83,
+            0x358752,
+            0xF3C635,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.FACE),
+            1000,
+            10,
+            "farmer"
+    ),
+    MOSAIC(
+            "mosaic",
+            SlimeDiet.VEGGIE,
+            null,
+            "beach_ball",
+            "mosaic_plort",
+            true,
+            false,
+            0x1B6BBF,
+            0x2F308C,
+            0x65E58A,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "mason"
+    ),
+    SABER(
+            "saber",
+            SlimeDiet.MEAT,
+            null,
+            "beach_ball",
+            "saber_plort",
+            true,
+            false,
+            0xD2A26D,
+            0x9C6F44,
+            0xF4E6CC,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.FACE, LargoTraitSlot.PATTERN),
+            1000,
+            10,
+            "leatherworker"
+    ),
+    YOLKY(
+            "yolky",
+            SlimeDiet.OMNIVORE,
+            null,
+            "rubber_ducky",
+            "yolky_plort",
+            false,
+            false,
+            0xFAA81E,
+            0xFFE680,
+            0xFFF3CB,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.CORE),
+            1000,
+            10,
+            "farmer"
+    ),
+    TWIN(
+            "twin",
+            SlimeDiet.FRUIT,
+            null,
+            "beach_ball",
+            "twin_plort",
+            true,
+            false,
+            0xF91E35,
+            0x3FA8E8,
+            0x78D2F7,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "cleric"
+    ),
+    SLOOMBER(
+            "sloomber",
+            SlimeDiet.MEAT,
+            null,
+            "beach_ball",
+            "sloomber_plort",
+            true,
+            false,
+            0xD497FF,
+            0x99B5FF,
+            0xEFCBFF,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
+            1000,
+            10,
+            "librarian"
     );
 
     public enum ModelFeature {
@@ -73,6 +433,7 @@ public enum SlimeSpecies {
     private final int innerColor;
     private final int radiantColor;
     private final ModelFeature modelFeature;
+    private final java.util.Set<LargoTraitSlot> traitSlots;
     private final int radiantShuffleBagSize;
     private final int baseEmeraldPrice;
     private final String buyerProfession;
@@ -89,6 +450,7 @@ public enum SlimeSpecies {
             int innerColor,
             int radiantColor,
             ModelFeature modelFeature,
+            java.util.Set<LargoTraitSlot> traitSlots,
             int radiantShuffleBagSize,
             int baseEmeraldPrice,
             String buyerProfession
@@ -104,6 +466,7 @@ public enum SlimeSpecies {
         this.innerColor = innerColor;
         this.radiantColor = radiantColor;
         this.modelFeature = modelFeature;
+        this.traitSlots = traitSlots;
         this.radiantShuffleBagSize = radiantShuffleBagSize;
         this.baseEmeraldPrice = baseEmeraldPrice;
         this.buyerProfession = buyerProfession;
@@ -120,6 +483,7 @@ public enum SlimeSpecies {
     public int getInnerColor() { return innerColor; }
     public int getRadiantColor() { return radiantColor; }
     public ModelFeature getModelFeature() { return modelFeature; }
+    public java.util.Set<LargoTraitSlot> getTraitSlots() { return traitSlots; }
     public int getRadiantShuffleBagSize() { return radiantShuffleBagSize; }
     public int getBaseEmeraldPrice() { return baseEmeraldPrice; }
     public String getBuyerProfession() { return buyerProfession; }
@@ -134,6 +498,7 @@ public enum SlimeSpecies {
 
     /**
      * Checks if two pure species can combine into a Largo hybrid.
+     * Universal SR2 rule: ALL slimes can fuse into Largos EXCEPT Puddle (water) and future Fire (lava).
      */
     public static boolean canFormLargo(SlimeSpecies a, SlimeSpecies b) {
         return a != null && b != null && a != b && a.canLargo && b.canLargo;

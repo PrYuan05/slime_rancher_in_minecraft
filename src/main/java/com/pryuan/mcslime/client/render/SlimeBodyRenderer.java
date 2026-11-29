@@ -73,7 +73,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.accessory = entity.getAccessory();
         state.bodyRot = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
         state.scale = entity.getScale();
-        state.visualScale = (entity instanceof LargoSlimeEntity) ? 1.85F : 1.0F;
+        state.visualScale = 1.0F; // LargoSlimeEntity already has Attributes.SCALE = 1.85D
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
         state.isNight = entity.level().isDarkOutside();
 
@@ -135,7 +135,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     @Override
     public void submit(CubeSlimeRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
-            SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species);
+            SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, state.isRadiant);
+            SlimeBodyMesh.Style secStyle = (state.secondarySpecies != null && state.secondarySpecies != state.species)
+                    ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies, state.isRadiant)
+                    : null;
             SlimeBodyMesh.Shape bodyShape = bodyStyle.shape();
             SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
             int overlay = state.hasRedOverlay
@@ -150,65 +153,108 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             double distSq = cx * cx + cy * cy + cz * cz;
 
             SlimeFace.Palette facePal = SlimeFace.Palette.forSpecies(state.species);
-            boolean hasCrown = bodyStyle.hasHoneycombCrown()
+            boolean hasHoney = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HONEY;
-            boolean glossy = bodyStyle.sheenBoost() > 1.01F;
+            boolean hasPhosphor = state.species == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR;
+            boolean hasRad = state.species == com.pryuan.mcslime.slime.SlimeSpecies.RAD
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.RAD;
+            boolean hasBoom = state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BOOM;
+            boolean hasFire = state.species == com.pryuan.mcslime.slime.SlimeSpecies.FIRE
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.FIRE;
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire;
+            float sheenBoost = secStyle != null
+                    ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
+                    : bodyStyle.sheenBoost();
+            float[] sheenRgb = secStyle != null
+                    ? blendRgb(bodyStyle.sheenRgb(), secStyle.sheenRgb(), 0.55F)
+                    : bodyStyle.sheenRgb();
+            float[] bounceRgb = secStyle != null
+                    ? blendRgb(bodyStyle.bounceRgb(), secStyle.bounceRgb(), 0.65F)
+                    : bodyStyle.bounceRgb();
+            float[] haloRgb = secStyle != null
+                    ? blendRgb(bodyStyle.haloRgb(), secStyle.haloRgb(), 0.50F)
+                    : bodyStyle.haloRgb();
+            boolean glossy = sheenBoost > 1.01F;
 
-            int emission = state.isRadiant ? 13 : (state.isNight ? 8 : (glossy ? 5 : 0));
+            int emission = state.isRadiant ? 14 : (hasGlowingBody ? (state.isNight ? 14 : 9) : (state.isNight ? 8 : (glossy ? 5 : 0)));
             int bodyLight = emission > 0
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, emission)
                     : state.lightCoords;
+            int coreLight = hasGlowingBody
+                    ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
+                    : bodyLight;
             int sheenLight = glossy
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 15)
                     : bodyLight;
 
+            float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(state.species);
+            float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species);
+            float animSec = state.ageInTicks / 20.0F;
+
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, rotDeg);
-            poseStack.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
+            poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
 
             // 1. Opaque inner jelly core (order 0)
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),
-                    (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
+                    (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay));
 
-            // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown & Face!)
+            // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
 
-            // 3. Soft top-left gloss + belly bounce light + optional 3D Honeycomb Crown (order 2)
-            if (hasCrown) {
+            // 3. Soft top-left gloss + belly bounce light + modular Largo 3D traits (order 2..3)
+            if (hasHoney) {
                 SlimeBodyMesh.Params shellP = state.shellParams;
+                // 純蜂蜜維持原版暖焦糖蜂巢；混種 Largo 與 Radiant ★ 異色史萊姆的蜂巢冠自動貼合主體底色！
+                float[] crownRgb = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY && !state.isRadiant)
+                        ? null
+                        : bodyStyle.bounceRgb();
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay));
+                        (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay, crownRgb));
             }
+            SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
+                    state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
+                    animSec, bodyLight, overlay);
+            final float finalSheenBoost = sheenBoost;
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
+                    (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, sheenRgb, bounceRgb, finalSheenBoost));
 
             // 4. Parametric vector face (art_spec_v6) wrapped onto deformed front surface in strict layer order (orders 3..13)
             if (state.faceParams != null && !state.isTarr) {
+                boolean hasGlowEyes = state.species == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
+                        || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
+                        || hasRad
+                        || hasFire;
+                int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
                 java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D);
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
                 collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_MOUTH, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_MOUTH, surface));
                 collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_TONGUE, SlimeFace.L_TONGUE, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_TONGUE, SlimeFace.L_TONGUE, surface));
                 collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
                 collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                 collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_EYE, SlimeFace.L_EYE, surface));
                 for (int r = 0; r < 5; r++) {
                     final int ringLayer = SlimeFace.L_RING0 + r;
                     collector.order(8 + r).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, ringLayer, ringLayer, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, ringLayer, ringLayer, surface));
                 }
                 collector.order(13).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
+                        (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }
 
-            // 5. Emissive rim halo at night or for Radiant (order 14, depthWrite = false)
-            if (state.isNight || state.isRadiant) {
+            // 5. Emissive rim halo at night, for Radiant, or for glowing species (order 14, depthWrite = false)
+            if (state.isNight || state.isRadiant || hasGlowingBody) {
                 double len = Math.sqrt(distSq);
                 double wx = len > 1.0e-6D ? cx / len : 0.0D;
                 double wy = len > 1.0e-6D ? cy / len : 0.0D;
@@ -219,14 +265,23 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 float toCamX = (float) (wx * cos - wz * sin);
                 float toCamY = (float) wy;
                 float toCamZ = (float) (wx * sin + wz * cos);
-                float glow = state.isRadiant ? 1.5F : 1.0F;
+                float pulse = hasGlowingBody ? (0.90F + 0.22F * Mth.sin(animSec * Mth.PI)) : 1.0F;
+                float glow = (state.isRadiant ? 1.5F : (hasGlowingBody ? (state.isNight ? 1.55F : 0.55F) : 1.0F)) * pulse;
 
                 collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, glow, bodyStyle.haloRgb()));
+                        (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, glow, haloRgb));
             }
 
             poseStack.popPose();
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static float[] blendRgb(float[] a, float[] b, float t) {
+        return new float[]{
+                a[0] + (b[0] - a[0]) * t,
+                a[1] + (b[1] - a[1]) * t,
+                a[2] + (b[2] - a[2]) * t
+        };
     }
 }

@@ -110,6 +110,48 @@ public final class McSlimeItems {
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.HONEY_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> PUDDLE_SLIME_SPAWN_EGG = ITEMS.registerItem("puddle_slime_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.PUDDLE_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> TABBY_SLIME_SPAWN_EGG = ITEMS.registerItem("tabby_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.TABBY_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> ROCK_SLIME_SPAWN_EGG = ITEMS.registerItem("rock_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.ROCK_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> PHOSPHOR_SLIME_SPAWN_EGG = ITEMS.registerItem("phosphor_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.PHOSPHOR_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> COTTON_SLIME_SPAWN_EGG = ITEMS.registerItem("cotton_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.COTTON_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> ANGLER_SLIME_SPAWN_EGG = ITEMS.registerItem("angler_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.ANGLER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> BATTY_SLIME_SPAWN_EGG = ITEMS.registerItem("batty_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.BATTY_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> FLUTTER_SLIME_SPAWN_EGG = ITEMS.registerItem("flutter_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.FLUTTER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> RINGTAIL_SLIME_SPAWN_EGG = ITEMS.registerItem("ringtail_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.RINGTAIL_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> BOOM_SLIME_SPAWN_EGG = ITEMS.registerItem("boom_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.BOOM_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> RAD_SLIME_SPAWN_EGG = ITEMS.registerItem("rad_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.RAD_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> CRYSTAL_SLIME_SPAWN_EGG = ITEMS.registerItem("crystal_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.CRYSTAL_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> HUNTER_SLIME_SPAWN_EGG = ITEMS.registerItem("hunter_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.HUNTER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> FIRE_SLIME_SPAWN_EGG = ITEMS.registerItem("fire_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.FIRE_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> QUANTUM_SLIME_SPAWN_EGG = ITEMS.registerItem("quantum_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.QUANTUM_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> DERVISH_SLIME_SPAWN_EGG = ITEMS.registerItem("dervish_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.DERVISH_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> TANGLE_SLIME_SPAWN_EGG = ITEMS.registerItem("tangle_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.TANGLE_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> MOSAIC_SLIME_SPAWN_EGG = ITEMS.registerItem("mosaic_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.MOSAIC_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> SABER_SLIME_SPAWN_EGG = ITEMS.registerItem("saber_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.SABER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> YOLKY_SLIME_SPAWN_EGG = ITEMS.registerItem("yolky_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.YOLKY_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> TWIN_SLIME_SPAWN_EGG = ITEMS.registerItem("twin_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.TWIN_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> SLOOMBER_SLIME_SPAWN_EGG = ITEMS.registerItem("sloomber_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.SLOOMBER_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> TARR_SLIME_SPAWN_EGG = ITEMS.registerItem("tarr_slime_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.TARR_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> HEN_HEN_SPAWN_EGG = ITEMS.registerItem("hen_hen_spawn_egg",
@@ -124,6 +166,27 @@ public final class McSlimeItems {
             case PINK -> PINK_PLORT.get();
             case HONEY -> HONEY_PLORT.get();
             case PUDDLE -> PUDDLE_PLORT.get();
+            case TABBY -> TABBY_PLORT.get();
+            case ROCK -> ROCK_PLORT.get();
+            case PHOSPHOR -> PHOSPHOR_PLORT.get();
+            case COTTON -> COTTON_PLORT.get();
+            case ANGLER -> ANGLER_PLORT.get();
+            case BATTY -> BATTY_PLORT.get();
+            case FLUTTER -> FLUTTER_PLORT.get();
+            case RINGTAIL -> RINGTAIL_PLORT.get();
+            case BOOM -> BOOM_PLORT.get();
+            case RAD -> RAD_PLORT.get();
+            case CRYSTAL -> CRYSTAL_PLORT.get();
+            case HUNTER -> HUNTER_PLORT.get();
+            case FIRE -> FIRE_PLORT.get();
+            case QUANTUM -> QUANTUM_PLORT.get();
+            case DERVISH -> DERVISH_PLORT.get();
+            case TANGLE -> TANGLE_PLORT.get();
+            case MOSAIC -> MOSAIC_PLORT.get();
+            case SABER -> SABER_PLORT.get();
+            case YOLKY -> YOLKY_PLORT.get();
+            case TWIN -> TWIN_PLORT.get();
+            case SLOOMBER -> SLOOMBER_PLORT.get();
         };
     }
 

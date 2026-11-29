@@ -38,17 +38,18 @@
 
 ## 2. 進行中與待辦（Next Up）
 
-- [ ] **Stage 3.4**：Largo 可組合融合引擎（`1.8x` 雙種族色盤與可組合特徵插槽，排除 Puddle & Fire）
-- [ ] **Stage 3.5**：Radiant 變異特效與 Gordo 巨型史萊姆
-- [ ] **Stage 4**：SR2 Chickens（原版骨架＋高辨識度變種貼圖與生態）
-- [ ] **Stage 5**：Items & Machines（Vacpack、Plort Market、Refinery、Slimepedia UI）
-- [ ] **Future**：SR2 Slimes Batch 1–4
+- [x] **Stage 3.4**：Largo 可組合融合引擎（`1.8x` 雙種族色盤與可組合特徵插槽，排除 Puddle / Fire / Yolky）
+- [x] **Stage 3.5**：Radiant 變異特效與 Gordo 巨型史萊姆
+- [x] **Stage 4**：SR2 Chickens（Hen Hen、Roostro、Chickadoo）
+- [x] **SR2 Slimes Batch 1–4（全部 24 種史萊姆實裝完成，已交付 Partner AI 審核與微調）**
+- [ ] **Stage 5**：Items & Machines（對接 Partner AI 實作的 9 種牧場機器與道具）
 
 ---
 
 ## 3. 里程碑紀錄（Milestone Log）
 
 - `2026-11-29`：建立多 AI 協作架構（`docs/collab/`、`scripts/collab/`、`.githooks/post-commit`），完成 Stage 1 ~ Stage 3.3 狀態盤點。
+- `2026-11-29`：完成 Batch 1–4 全部 24 種 SR2/SR1 史萊姆（包含壓軸 9 種：`Fire` 半透明水窪岩漿+火焰粒子、`Quantum` 量子幻影分身+波紋裙、`Dervish` 0.5 Hz 自轉土星環、`Tangle` 雙層花冠、`Mosaic` 半透明玻璃外殼+內部彩色多面體核心、`Saber` 無耳彎曲劍齒、`Yolky` 荷包蛋蛋白底盤、`Twin` 陰陽雙色+雙軌公轉星球、`Sloomber` 藍紫鐘罩+粉紅內核+雲朵裙）。請 **Partner AI (Claude)** 審核外觀表現與細節並依需求進行微調／修改！
 <!-- MILESTONE-LOG:END -->
 
 ---
@@ -56,34 +57,69 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-11-29 06:35:24 UTC`
+- **Last Auto-Sync (UTC)**: `2026-11-29 13:11:14 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `43e0136` (`43e01364cf244b98c0db2c86e367648629479507`)
-- **Commit Timestamp**: `2026-11-29 06:35:24 +0000`
+- **Latest Commit**: `fb241b4` (`fb241b406891e2acac799e1c122290067d907a8f`)
+- **Commit Timestamp**: `2026-11-29 13:11:13 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts
-- **Tracked Status**: `## main` (staged: 0, modified/unstaged: 25, untracked: 10)
+- **Commit Subject**: feat(slime): add Batch 3 SR2 slimes (Boom, Rad, translucent prismatic Crystal, Hunter)
+- **Tracked Status**: `## main` (staged: 0, modified/unstaged: 1, untracked: 2)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-.claude/settings.json                                           |  24 ++++
- .githooks/post-commit                                           |  29 +++++
- docs/collab/GOAL.md                                             |  84 ++++++++++++
- docs/collab/PARTNER_PROGRESS.md                                 |  44 +++++++
- docs/collab/PROGRESS.md                                         | 115 +++++++++++++++++
- docs/collab/PROJECT_SPEC_FOR_PARTNER_AI.md                      | 111 ++++++++++++++++
- .../collab/__pycache__/update_partner_progress.cpython-312.pyc  | Bin 0 -> 6330 bytes
- scripts/collab/sync_partner.sh                                  | 139 ++++++++++++++++++++
- scripts/collab/update_collab_docs.py                            | 192 ++++++++++++++++++++++++++++
- scripts/collab/update_partner_progress.py                       | 172 +++++++++++++++++++++++++
- 10 files changed, 910 insertions(+)
+src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |   4 +
+ src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java |  78 +++++-
+ .../java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java    |  40 +++
+ .../com/pryuan/mcslime/client/render/SlimeBodyRenderer.java     |  26 +-
+ src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java   |  16 ++
+ .../java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java | 363 ++++++++++++++++++++++++++--
+ .../java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java   |   8 +
+ src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java  |  36 +++
+ src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java     |  16 ++
+ src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java        |  68 ++++++
+ src/main/resources/assets/mcslime/items/boom_plort.json         |   6 +
+ .../resources/assets/mcslime/items/boom_slime_spawn_egg.json    |   6 +
+ src/main/resources/assets/mcslime/items/crystal_plort.json      |   6 +
+ .../resources/assets/mcslime/items/crystal_slime_spawn_egg.json |   6 +
+ src/main/resources/assets/mcslime/items/hunter_plort.json       |   6 +
+ .../resources/assets/mcslime/items/hunter_slime_spawn_egg.json  |   6 +
+ src/main/resources/assets/mcslime/items/rad_plort.json          |   6 +
+ .../resources/assets/mcslime/items/rad_slime_spawn_egg.json     |   6 +
+ src/main/resources/assets/mcslime/lang/en_us.json               |  14 +-
+ src/main/resources/assets/mcslime/lang/zh_tw.json               |  14 +-
+ src/main/resources/assets/mcslime/models/item/boom_plort.json   |   6 +
+ .../assets/mcslime/models/item/boom_slime_spawn_egg.json        |   6 +
+ .../resources/assets/mcslime/models/item/crystal_plort.json     |   6 +
+ .../assets/mcslime/models/item/crystal_slime_spawn_egg.json     |   6 +
+ src/main/resources/assets/mcslime/models/item/hunter_plort.json |   6 +
+ .../assets/mcslime/models/item/hunter_slime_spawn_egg.json      |   6 +
+ src/main/resources/assets/mcslime/models/item/rad_plort.json    |   6 +
+ .../assets/mcslime/models/item/rad_slime_spawn_egg.json         |   6 +
+ .../assets/mcslime/textures/entity/slime/boom_slime.png         | Bin 0 -> 1088 bytes
+ .../assets/mcslime/textures/entity/slime/crystal_slime.png      | Bin 0 -> 753 bytes
+ .../assets/mcslime/textures/entity/slime/hunter_slime.png       | Bin 0 -> 811 bytes
+ .../assets/mcslime/textures/entity/slime/rad_slime.png          | Bin 0 -> 869 bytes
+ src/main/resources/assets/mcslime/textures/item/boom_plort.png  | Bin 0 -> 214 bytes
+ .../assets/mcslime/textures/item/boom_slime_spawn_egg.png       | Bin 0 -> 220 bytes
+ .../resources/assets/mcslime/textures/item/crystal_plort.png    | Bin 0 -> 238 bytes
+ .../assets/mcslime/textures/item/crystal_slime_spawn_egg.png    | Bin 0 -> 228 bytes
+ .../resources/assets/mcslime/textures/item/hunter_plort.png     | Bin 0 -> 239 bytes
+ .../assets/mcslime/textures/item/hunter_slime_spawn_egg.png     | Bin 0 -> 231 bytes
+ src/main/resources/assets/mcslime/textures/item/rad_plort.png   | Bin 0 -> 234 bytes
+ .../assets/mcslime/textures/item/rad_slime_spawn_egg.png        | Bin 0 -> 226 bytes
+ 40 files changed, 750 insertions(+), 29 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `fb241b4` (2026-11-29) feat(slime): add Batch 3 SR2 slimes (Boom, Rad, translucent prismatic Crystal, Hunter) — PrYuan05
+- `408344f` (2026-11-29) feat(slime): add Batch 2 SR2 slimes (Angler, Batty, Flutter, Ringtail) + rounded patterned wings & opacity tuning — PrYuan05
+- `d5dadbd` (2026-11-29) feat(slime): add Batch 1 SR2 slimes (Tabby, Rock, Phosphor, Cotton) + composable 3D trait meshes — PrYuan05
+- `a1676ab` (2026-11-29) feat(chickens): complete Stage 4 vanilla-native Temperate+3D comb/tail Hen Hen & Roostro and BabyChickenModel Chickadoo — PrYuan05
+- `baa80c2` (2026-11-29) feat(slime): complete Stage 3.5 Radiant variants, body-matched honeycomb crown, and deformable jelly Gordo — PrYuan05
+- `1a85814` (2026-11-29) feat(largo): add GeckoLib 5.5.7 and Stage 3.4 composable 1.85x Largo fusion engine — PrYuan05
+- `cfebb85` (2026-11-29) feat(tarr): implement art_spec_v7 near-black body, thin rainbow streaks, and crisp zero-halo 3D bite maw — PrYuan05
+- `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
 - `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
 - `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
-- `a7dd88d` (2026-11-28) art(textures): v3 SR2-authentic overhaul (candy palette, chunky vacpack, slime/chicken eggs, functional ranch machines, bright jelly slimes) — PrYuan05
-- `3f327e8` (2026-11-28) art(textures): overhaul all 71 mcslime textures to Jappa Vanilla+ style & add translucent face/chicken 3D layers — PrYuan05
-- `e8f38f5` (2026-11-28) feat(mcslime): implement & verify Phase 1 Slime Rancher mod for Minecraft 26.3 NeoForge — PrYuan05
 <!-- AUTO-SYNC:END -->
