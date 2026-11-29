@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 16:15:12 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 17:52:33 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c6f3f0e` (`c6f3f0e645e42fc840b96975a49a5c28ee4e2746`)
+- **HEAD Commit**: `a701018` (`a70101870a928a7ae6d22f25685a0630f7bbf747`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -353,6 +353,117 @@ A	docs/art_spec_v7/plorts/audit/texture_audit_twin_plort.png
 A	docs/art_spec_v7/plorts/audit/texture_audit_yolky_plort.png
 A	docs/art_spec_v7/plorts/paint_plorts.py
 A	docs/art_spec_v7/plorts/plorts_sheet.png
+A	docs/art_spec_v7/references/batch4/README.md
+A	docs/art_spec_v7/references/batch4/dervish/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/dervish/_index.jpg
+A	docs/art_spec_v7/references/batch4/dervish/expressions/yt_ZBVbflIRXp0_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/expressions/yt_yNoQzUNl8j4_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/front/yt_4eL4rwnuC6k_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/front/yt_bULTzHVeY4I_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/front/yt_vdiFm6UzItk_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/group_angles/yt_c4huEnPDdYg_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/group_angles/yt_znC7rWoXrcg_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/dervish/ingame/yt_NXMShB4gSdU_hq1.jpg
+A	docs/art_spec_v7/references/batch4/dervish/ingame/yt_znC7rWoXrcg_hq1.jpg
+A	docs/art_spec_v7/references/batch4/fire/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/fire/_index.jpg
+A	docs/art_spec_v7/references/batch4/fire/expressions/yt_kVKJmbH9pM8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/expressions/yt_rBOOLOz8Dbc_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/front/yt_2HxzrVurUYc_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/front/yt_4ZwTlwpHnjo_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/front/yt_Sfcqozc_TJE_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/front/yt_buKGjzaCQGs_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/ingame/yt_RmZotb37_B8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/fire/ingame/yt_Sfcqozc_TJE_hq2.jpg
+A	docs/art_spec_v7/references/batch4/fire/ingame/yt_SgbXyFgXAx0_hq1.jpg
+A	docs/art_spec_v7/references/batch4/fire/ingame/yt_SgbXyFgXAx0_hq2.jpg
+A	docs/art_spec_v7/references/batch4/fire/ingame/yt_UiC-2h0bQVM_hq3.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/mosaic/_index.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/expressions/yt_IS0qhcQCOfg_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/expressions/yt_OILaRFlEL3Q_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/front/yt_F0_hLgGTXQE_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/front/yt_InVLARgpRLE_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/front/yt_ucqFtyvN5cU_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/ingame/yt_IS0qhcQCOfg_hq1.jpg
+A	docs/art_spec_v7/references/batch4/mosaic/ingame/yt_kAOrfGz0jg0_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/quantum/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/quantum/_index.jpg
+A	docs/art_spec_v7/references/batch4/quantum/expressions/yt_n4SEfW-SNQo_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/quantum/expressions/yt_tJmRX1W8BkI_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/quantum/front/yt_WtV5n6Xoj9I_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/quantum/front/yt_sWKlfD4ID6U_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/quantum/ingame/yt_5NW-N8A0hU8_hq1.jpg
+A	docs/art_spec_v7/references/batch4/quantum/ingame/yt_5NW-N8A0hU8_hq2.jpg
+A	docs/art_spec_v7/references/batch4/quantum/ingame/yt_a8Cg7ybwuXo_hq2.jpg
+A	docs/art_spec_v7/references/batch4/quantum/ingame/yt_a8Cg7ybwuXo_hq3.jpg
+A	docs/art_spec_v7/references/batch4/quantum/ingame/yt_zxjEFsNHR2s_hq3.jpg
+A	docs/art_spec_v7/references/batch4/saber/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/saber/_index.jpg
+A	docs/art_spec_v7/references/batch4/saber/expressions/yt_O58zNalIKcw_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/saber/expressions/yt_Si_wyyLWvug_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/saber/expressions/yt_SvOr8SXRKTM_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/saber/front/yt_SMJM7WMUdxE_hq1.jpg
+A	docs/art_spec_v7/references/batch4/saber/front/yt_Si_wyyLWvug_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/saber/front/yt_r17SZRZiqR4_hq3.jpg
+A	docs/art_spec_v7/references/batch4/saber/group_angles/yt_yevHIZWwBL0_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/saber/ingame/yt_SMJM7WMUdxE_hq1.jpg
+A	docs/art_spec_v7/references/batch4/saber/ingame/yt_r17SZRZiqR4_hq3.jpg
+A	docs/art_spec_v7/references/batch4/saber/user_ingame_happy_front.png
+A	docs/art_spec_v7/references/batch4/saber/user_ingame_neutral_3q.png
+A	docs/art_spec_v7/references/batch4/sloomber/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/sloomber/_index.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/expressions/yt_SIVQZvaX1fg_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/expressions/yt_T7GHqmXT9Vg_hq1.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/expressions/yt_dC60ah9LRMA_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/expressions/yt_evcJbHD397A_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/front/yt_SIVQZvaX1fg_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/front/yt_dYgyOjZSFjc_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/group_angles/yt_6aLiwRAJRa8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/group_angles/yt_evcJbHD397A_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/ingame/yt_6aLiwRAJRa8_hq1.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/ingame/yt_6aLiwRAJRa8_hq2.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/ingame/yt_6aLiwRAJRa8_hq3.jpg
+A	docs/art_spec_v7/references/batch4/sloomber/ingame/yt_6aLiwRAJRa8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/tangle/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/tangle/_index.jpg
+A	docs/art_spec_v7/references/batch4/tangle/expressions/yt_G_D0GkBS2yw_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/tangle/expressions/yt_S71dtV_dzg8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/tangle/expressions/yt_ntbv3UPn4NE_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/tangle/front/yt_IqHzXPCKKHI_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/tangle/front/yt_RxVVpYGAgBM_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/tangle/front/yt_ntbv3UPn4NE_hq1.jpg
+A	docs/art_spec_v7/references/batch4/tangle/ingame/yt_G_D0GkBS2yw_hq3.jpg
+A	docs/art_spec_v7/references/batch4/tangle/ingame/yt_Z9qVNFqDufg_hq2.jpg
+A	docs/art_spec_v7/references/batch4/tangle/ingame/yt_Z9qVNFqDufg_hq3.jpg
+A	docs/art_spec_v7/references/batch4/twin/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/twin/_index.jpg
+A	docs/art_spec_v7/references/batch4/twin/expressions/yt_BjfL2uWE6H8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/expressions/yt_WYNMekGNwGI_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/front/yt_-DSfZkDcI84_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/front/yt_9IfXRnfHokY_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/front/yt_S2f5PHmlt0Y_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/gordo/yt_BjfL2uWE6H8_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/gordo/yt_WwgL-gwdoJY_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/twin/ingame/yt_-DSfZkDcI84_hq1.jpg
+A	docs/art_spec_v7/references/batch4/twin/ingame/yt_-DSfZkDcI84_hq2.jpg
+A	docs/art_spec_v7/references/batch4/twin/ingame/yt_S2f5PHmlt0Y_hq2.jpg
+A	docs/art_spec_v7/references/batch4/twin/ingame/yt_S2f5PHmlt0Y_hq3.jpg
+A	docs/art_spec_v7/references/batch4/twin/statues_angles/yt_HqubfnNsaCc_hq1.jpg
+A	docs/art_spec_v7/references/batch4/twin/statues_angles/yt_HqubfnNsaCc_hq2.jpg
+A	docs/art_spec_v7/references/batch4/yolky/SOURCES.txt
+A	docs/art_spec_v7/references/batch4/yolky/_index.jpg
+A	docs/art_spec_v7/references/batch4/yolky/expressions/yt_3ALS6I54vS0_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/expressions/yt_KTF6gDR0SiQ_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/expressions/yt_haNLqr5eTEE_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/expressions/yt_pH1yI7CCzFI_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/expressions/yt_po3N6ef4kTA_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/front/yt_2BuvC4Jl47g_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/front/yt_lN1jHVoy9fA_hq1.jpg
+A	docs/art_spec_v7/references/batch4/yolky/front/yt_lN1jHVoy9fA_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/ingame/yt_I1rD5_oDhRU_maxresdefault.jpg
+A	docs/art_spec_v7/references/batch4/yolky/ingame/yt_JbDWOJVl_gE_hq1.jpg
+A	docs/art_spec_v7/references/batch4/yolky/ingame/yt_qB4glJqTDlk_hq3.jpg
 A	docs/art_spec_v7/references/foods/SOURCES.txt
 A	docs/art_spec_v7/references/foods/carrot_sr2.png
 A	docs/art_spec_v7/references/foods/cuberry_sr2.png
@@ -457,6 +568,7 @@ A	docs/art_spec_v7/review/batch4_shapes_v3_vs_sr2.png
 A	docs/art_spec_v7/review/batch4_vs_sr2.png
 A	docs/art_spec_v7/review/body_textures_before_after.png
 A	docs/art_spec_v7/review/body_textures_new_all.png
+A	docs/art_spec_v7/review/saber_ingame_style_boom_original.png
 A	docs/art_spec_v7/review/saber_twin_fire_closeup.png
 A	docs/art_spec_v7/review/slimes_before_after_v2.png
 A	docs/art_spec_v7/review/slimes_new_v2.png
@@ -464,6 +576,7 @@ A	docs/art_spec_v7/review/twin_shape_boom_mosaic_hard.png
 A	docs/art_spec_v7/review/veg_crops_cabbage.png
 A	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/slime_tex/paint_slime_textures.py
+A	docs/collab/BATCH4_FOLLOWUP.md
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
@@ -483,7 +596,6 @@ M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/angler_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/batty_slime.png
-M	src/main/resources/assets/mcslime/textures/entity/slime/boom_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/crystal_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/dervish_slime.png
@@ -529,7 +641,14 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `a701018` (2026-11-29) docs(batch4): reference library (front / expressions / in-game / angles) and follow-up sheet for Antigravity — Claude
+- `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
 - `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
 - `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
 - `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
@@ -538,6 +657,4 @@ A	tools/texture_audit/inspect_texture.py
 - `c47b32c` (2026-11-29) wip(art): water lettuce colours blend naturally along a 7-step band (pink-purple > violet > blue > light blue > pale cyan) — Claude
 - `fadd0b7` (2026-11-29) wip(art): water lettuce heart cube larger (4/6/8 px by stage) — Claude
 - `ea769d6` (2026-11-29) wip(art): water lettuce redone after SR2 in-game footage: lotus rosette of blue petal-leaves — Claude
-- `6bc01d9` (2026-11-29) wip: per-stage water lettuce textures (no sharing between stages); cotton ears/face/species colour to beige — Claude
-- `429d3cc` (2026-11-29) wip(art): water lettuce head texture redrawn as layered leaves (U-shaped leaf edges + midribs), cyan leaf layers on top — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
