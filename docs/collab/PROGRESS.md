@@ -56,31 +56,32 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-11-29 06:35:24 UTC`
+- **Last Auto-Sync (UTC)**: `2026-11-29 10:34:17 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `43e0136` (`43e01364cf244b98c0db2c86e367648629479507`)
-- **Commit Timestamp**: `2026-11-29 06:35:24 +0000`
+- **Latest Commit**: `a1676ab` (`a1676abaacc383a2346f1d35b448a5cd9a1b28da`)
+- **Commit Timestamp**: `2026-11-29 10:34:16 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts
-- **Tracked Status**: `## main` (staged: 0, modified/unstaged: 25, untracked: 10)
+- **Commit Subject**: feat(chickens): complete Stage 4 vanilla-native Temperate+3D comb/tail Hen Hen & Roostro and BabyChickenModel Chickadoo
+- **Tracked Status**: `## main` (staged: 0, modified/unstaged: 1, untracked: 2)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-.claude/settings.json                                           |  24 ++++
- .githooks/post-commit                                           |  29 +++++
- docs/collab/GOAL.md                                             |  84 ++++++++++++
- docs/collab/PARTNER_PROGRESS.md                                 |  44 +++++++
- docs/collab/PROGRESS.md                                         | 115 +++++++++++++++++
- docs/collab/PROJECT_SPEC_FOR_PARTNER_AI.md                      | 111 ++++++++++++++++
- .../collab/__pycache__/update_partner_progress.cpython-312.pyc  | Bin 0 -> 6330 bytes
- scripts/collab/sync_partner.sh                                  | 139 ++++++++++++++++++++
- scripts/collab/update_collab_docs.py                            | 192 ++++++++++++++++++++++++++++
- scripts/collab/update_partner_progress.py                       | 172 +++++++++++++++++++++++++
- 10 files changed, 910 insertions(+)
+src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |  10 +-
+ src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java |  85 +++++++++++++++-
+ .../com/pryuan/mcslime/client/render/SRChickenRenderer.java     | 151 ++++++++++++++++++++++++++++
+ .../assets/mcslime/textures/entity/chicken/chickadoo.png        | Bin 790 -> 358 bytes
+ .../assets/mcslime/textures/entity/chicken/hen_hen.png          | Bin 854 -> 1423 bytes
+ .../assets/mcslime/textures/entity/chicken/roostro.png          | Bin 940 -> 1675 bytes
+ 6 files changed, 241 insertions(+), 5 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `a1676ab` (2026-11-29) feat(chickens): complete Stage 4 vanilla-native Temperate+3D comb/tail Hen Hen & Roostro and BabyChickenModel Chickadoo — PrYuan05
+- `baa80c2` (2026-11-29) feat(slime): complete Stage 3.5 Radiant variants, body-matched honeycomb crown, and deformable jelly Gordo — PrYuan05
+- `1a85814` (2026-11-29) feat(largo): add GeckoLib 5.5.7 and Stage 3.4 composable 1.85x Largo fusion engine — PrYuan05
+- `cfebb85` (2026-11-29) feat(tarr): implement art_spec_v7 near-black body, thin rainbow streaks, and crisp zero-halo 3D bite maw — PrYuan05
+- `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
 - `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
 - `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
 - `a7dd88d` (2026-11-28) art(textures): v3 SR2-authentic overhaul (candy palette, chunky vacpack, slime/chicken eggs, functional ranch machines, bright jelly slimes) — PrYuan05

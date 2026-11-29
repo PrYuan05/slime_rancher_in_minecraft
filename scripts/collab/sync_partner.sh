@@ -50,6 +50,7 @@ done
 echo "[sync-partner] Fetching all remotes (--all --prune)..."
 if [[ -n "$(git remote)" ]]; then
   git fetch --all --prune
+  git fetch origin '+refs/heads/partner/*:refs/remotes/origin/partner/*' '+refs/heads/claude/*:refs/remotes/origin/claude/*' 2>/dev/null || true
 else
   echo "[sync-partner] No git remotes configured; skipping fetch."
 fi

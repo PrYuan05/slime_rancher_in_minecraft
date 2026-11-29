@@ -1,6 +1,5 @@
 {
   "itemGroup.mcslime": "史萊姆牧場 (Slime Rancher)",
-
   "entity.mcslime.slime": "史萊姆",
   "entity.mcslime.pink_slime": "粉紅史萊姆",
   "entity.mcslime.honey_slime": "蜂蜜史萊姆",
@@ -12,37 +11,30 @@
   "entity.mcslime.roostro": "公雞",
   "entity.mcslime.chickadoo": "小雞",
   "entity.mcslime.slime_toy": "史萊姆玩具",
-
   "species.mcslime.pink": "粉紅",
   "species.mcslime.honey": "蜂蜜",
   "species.mcslime.puddle": "水窪",
   "species.mcslime.radiant_prefix": "★ 光輝",
-
   "item.mcslime.vacpack": "真空槍 (Vacpack)",
   "item.mcslime.slimepedia": "史萊姆圖鑑 (Slimepedia)",
   "item.mcslime.emerald_pouch": "綠寶石錢袋",
   "item.mcslime.ranch_zoning_tool": "牧場範圍圈選扳手",
-
   "item.mcslime.pink_plort": "粉紅結晶",
   "item.mcslime.honey_plort": "蜂蜜結晶",
   "item.mcslime.puddle_plort": "水窪結晶",
-
   "item.mcslime.pogofruit": "波果",
   "item.mcslime.mint_mango": "薄荷芒果",
   "item.mcslime.slime_carrot": "牧場胡蘿蔔",
   "item.mcslime.water_lettuce": "水生菜",
-
   "item.mcslime.beach_ball": "海灘球（粉紅最愛玩具）",
   "item.mcslime.buzzy_bee": "嗡嗡蜂（蜂蜜最愛玩具）",
   "item.mcslime.rubber_ducky": "小黃鴨（水窪最愛玩具）",
-
   "item.mcslime.accessory_ribbon_bow": "可愛蝴蝶結飾品",
   "item.mcslime.accessory_sunglasses": "酷炫墨鏡飾品",
   "item.mcslime.accessory_mini_crown": "迷你皇冠飾品",
   "item.mcslime.accessory_flower_crown": "繁花花環飾品",
   "item.mcslime.accessory_top_hat": "紳士高帽飾品",
   "item.mcslime.accessory_hydro_bubble": "保濕泡泡飾品（水窪陸行用）",
-
   "item.mcslime.pink_slime_spawn_egg": "粉紅史萊姆生怪蛋",
   "item.mcslime.honey_slime_spawn_egg": "蜂蜜史萊姆生怪蛋",
   "item.mcslime.puddle_slime_spawn_egg": "水窪史萊姆生怪蛋",
@@ -50,7 +42,6 @@
   "item.mcslime.hen_hen_spawn_egg": "普通母雞生怪蛋",
   "item.mcslime.roostro_spawn_egg": "公雞生怪蛋",
   "item.mcslime.chickadoo_spawn_egg": "小雞生怪蛋",
-
   "block.mcslime.refinery": "大型精煉廠",
   "block.mcslime.plort_market_board": "村民結晶浮動市場看板",
   "block.mcslime.sprinkler": "牧場灑水器",
@@ -67,16 +58,13 @@
   "block.mcslime.hanging_mint_mango": "懸掛薄荷芒果",
   "block.mcslime.slime_carrot_crop": "牧場胡蘿蔔作物",
   "block.mcslime.water_lettuce_crop": "水生菜作物",
-
   "biome.mcslime.rainbow_fields": "彩虹原野",
   "biome.mcslime.starlight_strand": "星光海岸",
-
   "key.categories.mcslime": "史萊姆牧場 (mcslime)",
   "key.mcslime.vac_slot_next": "切換下一個真空槽",
   "key.mcslime.vac_slot_prev": "切換上一個真空槽",
   "key.mcslime.vac_shoot": "真空槍發射",
   "key.mcslime.open_pouch": "開啟綠寶石錢袋",
-
   "gui.mcslime.emerald_pouch.title": "綠寶石錢袋",
   "gui.mcslime.emerald_pouch.balance": "錢袋餘額：%s 綠寶石",
   "gui.mcslime.emerald_pouch.withdraw": "提領 %s",
@@ -84,7 +72,6 @@
   "gui.mcslime.refinery.title": "大型互動精煉廠",
   "gui.mcslime.market.title": "村民浮動結晶市場",
   "gui.mcslime.slimepedia.title": "史萊姆圖鑑 (Slimepedia)",
-
   "message.mcslime.slime.pet": "你摸了摸 %s 的頭，牠看起來超開心！(親密度 %s/5)",
   "message.mcslime.slime.companion_on": "%s 進入了「夥伴跟隨模式」！",
   "message.mcslime.slime.companion_off": "%s 切回了「留守牧場模式」。",
@@ -94,5 +81,21 @@
   "message.mcslime.market.wrong_profession": "這位村民不需要這種結晶！提示：%s 才收購 %s。",
   "message.mcslime.zoning.bound": "已綁定 %s（Lv.%s，最大半徑 %s 格）。對角右鍵或潛行右鍵調整範圍！",
   "message.mcslime.zoning.updated": "已更新 %s 作用範圍為 %s×%s×%s！",
-  "message.mcslime.pod.opened": "打開了彩虹寶藏艙，獲得了驚喜寶物！"
+  "message.mcslime.pod.opened": "打開了彩虹寶藏艙，獲得了驚喜寶物！",
+  "species.mcslime.tabby": "虎斑",
+  "entity.mcslime.tabby_slime": "虎斑史萊姆",
+  "item.mcslime.tabby_plort": "虎斑結晶",
+  "item.mcslime.tabby_slime_spawn_egg": "虎斑史萊姆生怪蛋",
+  "species.mcslime.rock": "岩石",
+  "entity.mcslime.rock_slime": "岩石史萊姆",
+  "item.mcslime.rock_plort": "岩石結晶",
+  "item.mcslime.rock_slime_spawn_egg": "岩石史萊姆生怪蛋",
+  "species.mcslime.phosphor": "磷光",
+  "entity.mcslime.phosphor_slime": "磷光史萊姆",
+  "item.mcslime.phosphor_plort": "磷光結晶",
+  "item.mcslime.phosphor_slime_spawn_egg": "磷光史萊姆生怪蛋",
+  "species.mcslime.cotton": "棉花",
+  "entity.mcslime.cotton_slime": "棉花史萊姆",
+  "item.mcslime.cotton_plort": "棉花結晶",
+  "item.mcslime.cotton_slime_spawn_egg": "棉花史萊姆生怪蛋"
 }

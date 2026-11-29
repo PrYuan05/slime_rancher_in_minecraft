@@ -38,6 +38,34 @@ public final class McSlimeEntities {
                 return s;
             }, MobCategory.WATER_CREATURE, b -> b.sized(0.85F, 0.45F).clientTrackingRange(8));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> TABBY_SLIME =
+            ENTITIES.registerEntityType("tabby_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.TABBY);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> ROCK_SLIME =
+            ENTITIES.registerEntityType("rock_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.ROCK);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.72F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> PHOSPHOR_SLIME =
+            ENTITIES.registerEntityType("phosphor_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.PHOSPHOR);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.70F, 0.70F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> COTTON_SLIME =
+            ENTITIES.registerEntityType("cotton_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.COTTON);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.72F, 0.72F).clientTrackingRange(8));
+
     public static final DeferredHolder<EntityType<?>, EntityType<LargoSlimeEntity>> LARGO_SLIME =
             ENTITIES.registerEntityType("largo_slime", LargoSlimeEntity::new, MobCategory.CREATURE,
                     b -> b.sized(1.35F, 1.35F).clientTrackingRange(10));
@@ -79,6 +107,10 @@ public final class McSlimeEntities {
         return switch (species) {
             case HONEY -> HONEY_SLIME.get();
             case PUDDLE -> PUDDLE_SLIME.get();
+            case TABBY -> TABBY_SLIME.get();
+            case ROCK -> ROCK_SLIME.get();
+            case PHOSPHOR -> PHOSPHOR_SLIME.get();
+            case COTTON -> COTTON_SLIME.get();
             default -> PINK_SLIME.get();
         };
     }
@@ -95,6 +127,10 @@ public final class McSlimeEntities {
         event.put(PINK_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(HONEY_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(PUDDLE_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(TABBY_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(ROCK_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(PHOSPHOR_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(COTTON_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(LARGO_SLIME.get(), LargoSlimeEntity.createLargoAttributes().build());
         event.put(GORDO_SLIME.get(), GordoSlimeEntity.createGordoAttributes().build());
         event.put(TARR_SLIME.get(), TarrSlimeEntity.createTarrAttributes().build());

@@ -4,39 +4,33 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Modular 3D anatomical trait slots for the Composable Largo Fusion Engine (Stage 3.4+).
- * <p>
- * Every Largo-able slime species (all SR2 species EXCEPT Puddle &amp; Fire) declares which
- * non-overlapping 3D trait slots it contributes. When two species fuse into a Largo (1.85x scale),
- * the Largo inherits:
- * <ul>
- *   <li>Primary species deformable jelly body texture &amp; base palette</li>
- *   <li>Union of 3D anatomical traits from BOTH primary and secondary species (no slot conflicts)</li>
- *   <li>Blended glossy sheen, belly bounce light, and night rim halo incorporating secondary species</li>
- * </ul>
- * Future Batch 1-4 articulated bone traits (WINGS, EARS, TAIL, ANTENNA) can be driven by GeckoLib 5.5.7.
+ * 11 Orthogonal Modular 3D Trait Slots for the Composable Largo Fusion Engine
+ * (aligned 1:1 with docs/collab/slime_models_plan.md §3 / art_spec_v7).
  */
 public enum LargoTraitSlot {
-    /** Top-of-head crown / cap (e.g., Honey 3-cell honeycomb crown, Crystal crown). */
+    /** Top-of-head crown / cap / ring (Honey honeycomb, Rock spikes, Crystal shards, Tangle flower, Angler dorsal fin, Fire flame). */
     CROWN,
-    /** Articulated ears (future: Tabby cat ears, Cotton bunny ears, Batty ears, Hunter ears). */
+    /** Articulated ears (Tabby cat ears, Cotton bunny ears, Batty ears, Ringtail ears, Hunter ears). */
     EARS,
-    /** Articulated tail (future: Tabby striped tail, Cotton pom tail, Angler fin tail, Ringtail tail). */
-    TAIL,
-    /** Articulated wings (future: Phosphor wings, Batty wings, Flutter butterfly wings). */
+    /** Head antennae / lure (Phosphor bulb antennae, Flutter curly antennae, Angler glowing lure). */
+    ANTENNAE,
+    /** Articulated wings (Phosphor insect wings, Batty bat wings, Flutter butterfly wings). */
     WINGS,
-    /** Head antenna / lure (future: Phosphor antennae, Angler glowing lure, Flutter antennae). */
-    ANTENNA,
-    /** Dorsal spikes / shards (future: Rock spikes, Crystal shards). */
-    BACK_SPINES,
-    /** Facial markings / fangs (future: Tabby stripes, Hunter mask, Saber fangs). */
-    FACE_EXTRAS,
-    /** Ambient energy aura (future: Rad field, Dervish rings, Mosaic glitter). */
-    AURA;
+    /** Articulated tail (Tabby striped tail, Cotton puff tail, Ringtail bushy tail, Hunter tail, Angler tail fin). */
+    TAIL,
+    /** Facial modifiers (Tabby cat mouth, Rock bar eyes, Cotton whiskers, Saber fangs, etc.). */
+    FACE,
+    /** Secondary shell overlay pattern (Tabby stripes, Boom cracks, Mosaic tiles, Twin crescent, etc.). */
+    PATTERN,
+    /** Specialized inner core / emissive core (Phosphor butter-yellow glow core, Rad core, Fire core, Yolky yolk). */
+    CORE,
+    /** Ambient additive glow / particles / shell aura (Phosphor night glow, Rad shell, Sloomber halo, etc.). */
+    AURA,
+    /** Ground-level skirt or base studs (Rock side studs, Crystal shards, Angler pectoral fins, Yolky/Sloomber skirt). */
+    BASE,
+    /** Equatorial belt / ring (Dervish Saturn ring). */
+    BELT;
 
-    /**
-     * Resolves the combined set of 3D trait slots for a Largo fusion of two species.
-     */
     public static EnumSet<LargoTraitSlot> combine(SlimeSpecies primary, SlimeSpecies secondary) {
         EnumSet<LargoTraitSlot> combined = EnumSet.noneOf(LargoTraitSlot.class);
         if (primary != null) {
@@ -48,9 +42,6 @@ public enum LargoTraitSlot {
         return combined;
     }
 
-    /**
-     * Convenience helper for immutable species trait declarations.
-     */
     public static Set<LargoTraitSlot> of(LargoTraitSlot... slots) {
         if (slots == null || slots.length == 0) {
             return EnumSet.noneOf(LargoTraitSlot.class);

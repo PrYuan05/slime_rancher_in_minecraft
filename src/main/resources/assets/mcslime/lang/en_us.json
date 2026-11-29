@@ -1,6 +1,5 @@
 {
   "itemGroup.mcslime": "Slime Rancher in Minecraft",
-
   "entity.mcslime.slime": "Slime",
   "entity.mcslime.pink_slime": "Pink Slime",
   "entity.mcslime.honey_slime": "Honey Slime",
@@ -12,37 +11,30 @@
   "entity.mcslime.roostro": "Roostro",
   "entity.mcslime.chickadoo": "Chickadoo",
   "entity.mcslime.slime_toy": "Slime Toy",
-
   "species.mcslime.pink": "Pink",
   "species.mcslime.honey": "Honey",
   "species.mcslime.puddle": "Puddle",
   "species.mcslime.radiant_prefix": "★ Radiant",
-
   "item.mcslime.vacpack": "Vacpack",
   "item.mcslime.slimepedia": "Slimepedia",
   "item.mcslime.emerald_pouch": "Emerald Coin Pouch",
   "item.mcslime.ranch_zoning_tool": "Ranch Zoning Wrench",
-
   "item.mcslime.pink_plort": "Pink Plort",
   "item.mcslime.honey_plort": "Honey Plort",
   "item.mcslime.puddle_plort": "Puddle Plort",
-
   "item.mcslime.pogofruit": "Pogofruit",
   "item.mcslime.mint_mango": "Mint Mango",
   "item.mcslime.slime_carrot": "Ranch Carrot",
   "item.mcslime.water_lettuce": "Water Lettuce",
-
   "item.mcslime.beach_ball": "Beach Ball (Pink Fav Toy)",
   "item.mcslime.buzzy_bee": "Buzzy Bee (Honey Fav Toy)",
   "item.mcslime.rubber_ducky": "Rubber Ducky (Puddle Fav Toy)",
-
   "item.mcslime.accessory_ribbon_bow": "Cute Ribbon Bow",
   "item.mcslime.accessory_sunglasses": "Cool Sunglasses",
   "item.mcslime.accessory_mini_crown": "Mini Crown",
   "item.mcslime.accessory_flower_crown": "Flower Crown",
   "item.mcslime.accessory_top_hat": "Dapper Top Hat",
   "item.mcslime.accessory_hydro_bubble": "Hydro Bubble (Puddle Land Travel)",
-
   "item.mcslime.pink_slime_spawn_egg": "Pink Slime Spawn Egg",
   "item.mcslime.honey_slime_spawn_egg": "Honey Slime Spawn Egg",
   "item.mcslime.puddle_slime_spawn_egg": "Puddle Slime Spawn Egg",
@@ -50,7 +42,6 @@
   "item.mcslime.hen_hen_spawn_egg": "Hen Hen Spawn Egg",
   "item.mcslime.roostro_spawn_egg": "Roostro Spawn Egg",
   "item.mcslime.chickadoo_spawn_egg": "Chickadoo Spawn Egg",
-
   "block.mcslime.refinery": "Interactive Refinery",
   "block.mcslime.plort_market_board": "Villager Plort Market Board",
   "block.mcslime.sprinkler": "Ranch Sprinkler",
@@ -67,16 +58,13 @@
   "block.mcslime.hanging_mint_mango": "Hanging Mint Mango",
   "block.mcslime.slime_carrot_crop": "Ranch Carrot Crop",
   "block.mcslime.water_lettuce_crop": "Water Lettuce Crop",
-
   "biome.mcslime.rainbow_fields": "Rainbow Fields",
   "biome.mcslime.starlight_strand": "Starlight Strand",
-
   "key.categories.mcslime": "Slime Rancher (mcslime)",
   "key.mcslime.vac_slot_next": "Next Vac Slot",
   "key.mcslime.vac_slot_prev": "Previous Vac Slot",
   "key.mcslime.vac_shoot": "Vacpack Shoot",
   "key.mcslime.open_pouch": "Open Emerald Pouch",
-
   "gui.mcslime.emerald_pouch.title": "Emerald Coin Pouch",
   "gui.mcslime.emerald_pouch.balance": "Balance: %s Emeralds",
   "gui.mcslime.emerald_pouch.withdraw": "Withdraw %s",
@@ -84,7 +72,6 @@
   "gui.mcslime.refinery.title": "Interactive Refinery",
   "gui.mcslime.market.title": "Villager Plort Market",
   "gui.mcslime.slimepedia.title": "Slimepedia",
-
   "message.mcslime.slime.pet": "You petted %s! It looks thrilled! (Friendship %s/5)",
   "message.mcslime.slime.companion_on": "%s switched to Companion Follow Mode!",
   "message.mcslime.slime.companion_off": "%s switched to Ranch Stay Mode.",
@@ -94,5 +81,21 @@
   "message.mcslime.market.wrong_profession": "This villager doesn't buy that plort! Hint: %s buys %s.",
   "message.mcslime.zoning.bound": "Bound to %s (Lv.%s, max radius %s). Right-click corners or sneak-right-click to resize!",
   "message.mcslime.zoning.updated": "Updated %s zone to %s×%s×%s!",
-  "message.mcslime.pod.opened": "Opened Rainbow Treasure Pod and discovered loot!"
+  "message.mcslime.pod.opened": "Opened Rainbow Treasure Pod and discovered loot!",
+  "species.mcslime.tabby": "Tabby",
+  "entity.mcslime.tabby_slime": "Tabby Slime",
+  "item.mcslime.tabby_plort": "Tabby Plort",
+  "item.mcslime.tabby_slime_spawn_egg": "Tabby Slime Spawn Egg",
+  "species.mcslime.rock": "Rock",
+  "entity.mcslime.rock_slime": "Rock Slime",
+  "item.mcslime.rock_plort": "Rock Plort",
+  "item.mcslime.rock_slime_spawn_egg": "Rock Slime Spawn Egg",
+  "species.mcslime.phosphor": "Phosphor",
+  "entity.mcslime.phosphor_slime": "Phosphor Slime",
+  "item.mcslime.phosphor_plort": "Phosphor Plort",
+  "item.mcslime.phosphor_slime_spawn_egg": "Phosphor Slime Spawn Egg",
+  "species.mcslime.cotton": "Cotton",
+  "entity.mcslime.cotton_slime": "Cotton Slime",
+  "item.mcslime.cotton_plort": "Cotton Plort",
+  "item.mcslime.cotton_slime_spawn_egg": "Cotton Slime Spawn Egg"
 }

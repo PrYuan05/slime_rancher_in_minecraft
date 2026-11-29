@@ -27,6 +27,10 @@ public final class SlimeBodyMesh {
     public static final Identifier PUDDLE_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime.png");
     public static final Identifier PUDDLE_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime_radiant.png");
     public static final Identifier PUDDLE_HALO = McSlimeMod.id("textures/entity/slime/puddle_slime_halo.png");
+    public static final Identifier TABBY_TEX = McSlimeMod.id("textures/entity/slime/tabby_slime.png");
+    public static final Identifier ROCK_TEX = McSlimeMod.id("textures/entity/slime/rock_slime.png");
+    public static final Identifier PHOSPHOR_TEX = McSlimeMod.id("textures/entity/slime/phosphor_slime.png");
+    public static final Identifier COTTON_TEX = McSlimeMod.id("textures/entity/slime/cotton_slime.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
     public static final Identifier TARR_STREAKS_TEX = McSlimeMod.id("textures/entity/slime/tarr_rainbow_streaks.png");
@@ -86,6 +90,38 @@ public final class SlimeBodyMesh {
                 false,
                 1.24f,
                 Shape.PUDDLE);
+        public static final Style TABBY = new Style(
+                TABBY_TEX,
+                new float[]{0xFD / 255f, 0xFF / 255f, 0xFF / 255f},
+                new float[]{0xBD / 255f, 0xC1 / 255f, 0xC2 / 255f},
+                new float[]{0xBD / 255f, 0xC8 / 255f, 0xCC / 255f},
+                false,
+                1.02f,
+                Shape.STANDARD);
+        public static final Style ROCK = new Style(
+                ROCK_TEX,
+                new float[]{0xE1 / 255f, 0xEA / 255f, 0xFF / 255f},
+                new float[]{0x93 / 255f, 0xA9 / 255f, 0xE2 / 255f},
+                new float[]{0x6C / 255f, 0x9C / 255f, 0xFF / 255f},
+                false,
+                1.10f,
+                Shape.STANDARD);
+        public static final Style PHOSPHOR = new Style(
+                PHOSPHOR_TEX,
+                new float[]{0xE8 / 255f, 0xE9 / 255f, 0xFF / 255f},
+                new float[]{0xB9 / 255f, 0xBC / 255f, 0xFF / 255f},
+                new float[]{0xF3 / 255f, 0xE2 / 255f, 0xB8 / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
+        public static final Style COTTON = new Style(
+                COTTON_TEX,
+                new float[]{0xFF / 255f, 0xF7 / 255f, 0xE6 / 255f},
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0xB3 / 255f},
+                new float[]{0xFF / 255f, 0xDC / 255f, 0x8C / 255f},
+                false,
+                1.06f,
+                Shape.STANDARD);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -100,9 +136,16 @@ public final class SlimeBodyMesh {
         }
 
         public static Style forSpecies(com.pryuan.mcslime.slime.SlimeSpecies species, boolean radiant) {
-            if (species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY) return radiant ? HONEY_RADIANT : HONEY;
-            if (species == com.pryuan.mcslime.slime.SlimeSpecies.PUDDLE) return radiant ? PUDDLE_RADIANT : PUDDLE;
-            return radiant ? PINK_RADIANT : PINK;
+            if (species == null) return radiant ? PINK_RADIANT : PINK;
+            return switch (species) {
+                case HONEY -> radiant ? HONEY_RADIANT : HONEY;
+                case PUDDLE -> radiant ? PUDDLE_RADIANT : PUDDLE;
+                case TABBY -> TABBY;
+                case ROCK -> ROCK;
+                case PHOSPHOR -> PHOSPHOR;
+                case COTTON -> COTTON;
+                default -> radiant ? PINK_RADIANT : PINK;
+            };
         }
     }
 

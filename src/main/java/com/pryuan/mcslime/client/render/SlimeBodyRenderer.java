@@ -153,9 +153,10 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             double distSq = cx * cx + cy * cy + cz * cz;
 
             SlimeFace.Palette facePal = SlimeFace.Palette.forSpecies(state.species);
-            java.util.EnumSet<com.pryuan.mcslime.slime.LargoTraitSlot> activeTraits =
-                    com.pryuan.mcslime.slime.LargoTraitSlot.combine(state.species, state.secondarySpecies);
-            boolean hasCrown = activeTraits.contains(com.pryuan.mcslime.slime.LargoTraitSlot.CROWN);
+            boolean hasHoney = state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HONEY;
+            boolean hasPhosphor = state.species == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR;
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();
@@ -170,28 +171,35 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     : bodyStyle.haloRgb();
             boolean glossy = sheenBoost > 1.01F;
 
-            int emission = state.isRadiant ? 13 : (state.isNight ? 8 : (glossy ? 5 : 0));
+            int emission = state.isRadiant ? 14 : (hasPhosphor ? (state.isNight ? 14 : 9) : (state.isNight ? 8 : (glossy ? 5 : 0)));
             int bodyLight = emission > 0
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, emission)
                     : state.lightCoords;
+            int coreLight = hasPhosphor
+                    ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT
+                    : bodyLight;
             int sheenLight = glossy
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 15)
                     : bodyLight;
 
+            float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(state.species);
+            float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species);
+            float animSec = state.ageInTicks / 20.0F;
+
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, rotDeg);
-            poseStack.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
+            poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
 
             // 1. Opaque inner jelly core (order 0)
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),
-                    (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
+                    (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay));
 
-            // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown & Face!)
+            // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
 
-            // 3. Soft top-left gloss + belly bounce light + modular Largo 3D traits (order 2)
-            if (hasCrown) {
+            // 3. Soft top-left gloss + belly bounce light + modular Largo 3D traits (order 2..3)
+            if (hasHoney) {
                 SlimeBodyMesh.Params shellP = state.shellParams;
                 // 純蜂蜜維持原版暖焦糖蜂巢；混種 Largo 與 Radiant ★ 異色史萊姆的蜂巢冠自動貼合主體底色！
                 float[] crownRgb = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY && !state.isRadiant)
@@ -200,6 +208,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay, crownRgb));
             }
+            SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
+                    state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
+                    animSec, bodyLight, overlay);
             final float finalSheenBoost = sheenBoost;
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, sheenRgb, bounceRgb, finalSheenBoost));
@@ -228,8 +239,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_GLINT, SlimeFace.L_GLINT, surface));
             }
 
-            // 5. Emissive rim halo at night or for Radiant (order 14, depthWrite = false)
-            if (state.isNight || state.isRadiant) {
+            // 5. Emissive rim halo at night, for Radiant, or for glowing Phosphor (order 14, depthWrite = false)
+            if (state.isNight || state.isRadiant || hasPhosphor) {
                 double len = Math.sqrt(distSq);
                 double wx = len > 1.0e-6D ? cx / len : 0.0D;
                 double wy = len > 1.0e-6D ? cy / len : 0.0D;
@@ -240,7 +251,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 float toCamX = (float) (wx * cos - wz * sin);
                 float toCamY = (float) wy;
                 float toCamZ = (float) (wx * sin + wz * cos);
-                float glow = state.isRadiant ? 1.5F : 1.0F;
+                float pulse = hasPhosphor ? (0.90F + 0.22F * Mth.sin(animSec * Mth.PI)) : 1.0F;
+                float glow = (state.isRadiant ? 1.5F : (hasPhosphor ? (state.isNight ? 1.60F : 0.55F) : 1.0F)) * pulse;
 
                 collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, glow, haloRgb));

@@ -9,9 +9,9 @@
 ## 基本資訊（Metadata）
 
 - **Branch Name**：`partner/ai-collab`
-- **Base `main` Commit**：`<請填入 git merge-base origin/main HEAD 的短雜湊，例如 42ee294>`
-- **Last Updated (UTC)**：`<YYYY-MM-DD HH:MM UTC>`
-- **Current Focus**：`Mission #1 — 其他更多史萊姆的模型規劃（SR2 Batch 1–4）`
+- **Base `main` Commit**：`9e0a423`
+- **Last Updated (UTC)**：`2026-11-29 07:30 UTC`
+- **Current Focus**：`Mission #2 — 牧場機器外觀（第 2 版：9 台現有機器、圍欄範圍系統、貼圖庫、營養土）`；Mission #1 ✅ 第 2 版
 
 ---
 
@@ -19,26 +19,390 @@
 
 | 檔案路徑 | 用途與重點說明 | 狀態 |
 | :--- | :--- | :--- |
-| `<例如 docs/collab/slime_models_plan.md>` | `<說明該檔案定義了哪些史萊姆規格、色盤、特徵槽位與融合衝突規則>` | In Progress |
+| `docs/collab/slime_models_plan.md` | 主規劃書：座標與錨點（貼在變形網格上）、11 個正交槽位、色盤推導（以 Pink 校準）、21 種總覽、Largo 融合規則（13 條同槽位規則＋9 條跨槽位規則＋碰撞防護）、Java 資料結構草案、實作順序、測試草案 | Done |
+| `docs/art_spec_v7/SPECIES_TABLES.md` | 21 種逐一規格：尺寸／hitbox／懸浮、8 階色盤（含非黑墨線 ink）、特徵件色、自發光色、每個槽位的造型尺寸與錨點、對應參考圖 | Done（腳本產生） |
+| `docs/art_spec_v7/slime_specs.json` | 同上的機器可讀版本，可直接轉 Java 常數或 datagen | Done（腳本產生） |
+| `docs/art_spec_v7/largo_pair_matrix.md` | 171 組可融合配對逐一列出衝突與解法（Yolky 已排除） | Done（腳本產生） |
+| `docs/art_spec_v7/palette_swatches.png` | 21 種色票 | Done（腳本產生） |
+| `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
+| `docs/collab/machines_plan.md` | 機器規劃第 2 版：只換現有 9 台外觀、菜園 7×7、圍欄範圍系統（玩家拉多邊形含斜邊或圓形、牆真的擋史萊姆、SR2 跳牆規則）、16 邊形圓柱（原版 22.5° 旋轉元素）、多格方塊架構 | Done |
+| `docs/art_spec_v7/machines/textures/` | 共用材質庫 26 張（21＋5 發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新營養土**：顏色往原版耕地／泥土靠（深棕＋一點暖橘）；模型照草方塊疊營養粉末 overlay，頂面再放平躺的 3D 碎晶（貼著粉末位置、順著粉末方向；不放小石子）；2 種擺法 × 隨機轉 180°。舊檔在 git 歷史（`9e0a423`） | Done |
+| `src/main/java/.../ranch/RanchZoneTier.java`、`gametest/McSlimeGameTests.java`、`slimepedia/SlimepediaEntryCatalog.java` | 圍欄等級半徑 2／4／6 → 3／5／7（7×7／11×11／15×15），GameTest 斷言與圖鑑文字同步 | Done |
+| `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
+| `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
+| `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
+| `docs/collab/machines_plan.md`（精煉爐段落）、`previews/refinery_blueprint.png`、`refinery_unformed.png`、`refinery.png` | **大型精煉爐**：玩家蓋 3×3×3 結構（底座 ×9、外殼 ×12、終端 ×1；第 2 層中心與第 3 層四角必須是空氣）→ 空手右鍵終端組成 → 變成 SR2 球形精煉爐（球殼、環帶、三根綠環煙囪、投入艙口、四角管線、橘黃底座）；拆除還原、相容舊 `refinery` 方塊、建議配方 | Done |
+| `docs/art_spec_v7/CHICKEN_REVIEW.md` | Hen Hen 雞群評價：三隻像「換了顏色的原版雞」；問題依嚴重度：體型直立（SR2 是橫向胖橢圓）、Roostro 配色顛倒（應為墨綠身體＋栗棕頭頸）、Chickadoo 太黃（應為杏橘）、Hen Hen 偏冷灰、雞冠方磚、嘴太大；附 SR2 取色與修改尺寸 | Done |
+| `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
+| `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
+| `docs/art_spec_v7/references/youtube/` | 第 2 輪：7 種的 YouTube 實況縮圖 31 張＋ `SOURCES.txt`（網址、頻道、標題）；據此修正 Ringtail 尾巴、Saber 劍齒／眉丘、Twin 新月分色、Sloomber 鐘形、Yolky 蛋黃與蛋白、Hunter 頭罩 | Done |
+| `docs/art_spec_v7/references/` | SR2 圖示 65 張（史萊姆／晶粉／Gordo）、Steam 官方實機截圖 13 張、Angler 實機截圖 7 張、總覽圖 2 張、取色結果、來源索引 `README.md` | Done |
 
 ---
 
 ## 待決事項與開放問題（Open Questions / Decisions Needed）
 
-- [ ] `<列出需要 Antigravity 或使用者拍板的設計問題，若無請寫「目前無阻礙項目」>`
+- [x] Yolky 不可融合（使用者決定）。**需要 Antigravity 在 `main` 的 `GOAL.md` 鐵律 1 加上 Yolky 例外。**
+- [x] Rad、Quantum、Mosaic 照 SR1 造型以 SR2 材質重製。
+- [x] 7 種多角度參考已補（YouTube 實況縮圖；伺服器下載影片會被擋，無法逐格截圖）。
+- [x] Largo 飾件可以視覺超出 hitbox。
+- [x] 機器：先換現有 9 台；地塊 7×7；圍欄真的擋史萊姆、範圍可自己拉。
+- [x] 圍欄面積上限 7×7／11×11／15×15（已改 `RanchZoneTier`）；Tarr 也擋；營養土參考原版耕地。
+- [ ] **雞的路線**：維持自訂 `SRChickenModel`（建議，才做得出 SR2 的胖橢圓體型）還是回到 art_spec_v6 §5 的「原版雞＋變種貼圖」？決定後可畫新的三張雞貼圖。
+
 
 ---
 
 ## 建議 Antigravity 下一步整合動作（Recommended Next Steps）
 
-1. `<例如：合併本分支後，依 docs/collab/slime_models_plan.md 實作 LargoTraitSlot 枚舉與 Batch 1–4 史萊姆模型>`
-2. `<例如：補跑 ./gradlew test 與實機截圖驗證>`
+0. **機器外觀**：依 `docs/collab/machines_plan.md` §6 順序：營養土已換好→共用材質庫＋升級塔→多格框架＋精煉爐、市場→圍欄範圍系統→菜園 7×7。
+1. **優先**：依 `docs/art_spec_v7/TARR_REVISION.md` 的 P0 修正 Tarr（拿掉白色強光、放大笑嘴、身體壓黑、彩虹改細筆觸），再做 P1 咬人動作。
+1. 先實作 `TraitSlot`／`TraitPart`／`SpeciesLook`／`LargoComposer` 與錨點系統（規劃書 §2.2、§6.1），用現有 Pink × Honey 的 GameTest 驗證 Honey 蜂巢冠走新系統。
+2. 依 Batch 1 → 4 順序實作（規劃書 §6.2），每種從 `slime_specs.json` 取色盤與尺寸，並完成鐵律 2 的 7 項檢核。
+3. 加入規劃書 §6.3 的測試：融合對稱性、207 組配對碰撞防護「隱藏」次數為 0、Puddle／Fire／Yolky 不融合。
+4. 每批完成後在 MC 26.3 實機截日／夜圖，對照 `docs/art_spec_v7/references/contact_sheet_slimes.png`。
 
 ---
 
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `(pending first partner branch run)`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:26:26 UTC`
 - **Partner Branch**: `partner/ai-collab`
+- **HEAD Commit**: `1a74f27` (`1a74f27387f8af5600177766d167f5a1577cc68a`)
+- **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
+
+### Files Changed Relative to `origin/main` (`git diff --name-status`)
+```text
+A	docs/art_spec_v7/CHICKEN_REVIEW.md
+A	docs/art_spec_v7/SPECIES_TABLES.md
+A	docs/art_spec_v7/TARR_REVISION.md
+A	docs/art_spec_v7/largo_pair_matrix.md
+A	docs/art_spec_v7/machines/build_machines.py
+A	docs/art_spec_v7/machines/machines.json
+A	docs/art_spec_v7/machines/paint_textures.py
+A	docs/art_spec_v7/machines/previews/_all.png
+A	docs/art_spec_v7/machines/previews/auto_feeder.png
+A	docs/art_spec_v7/machines/previews/corral_circle.png
+A	docs/art_spec_v7/machines/previews/corral_polygon.png
+A	docs/art_spec_v7/machines/previews/garden_corner.png
+A	docs/art_spec_v7/machines/previews/garden_dome.png
+A	docs/art_spec_v7/machines/previews/garden_plot.png
+A	docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
+A	docs/art_spec_v7/machines/previews/plort_collector.png
+A	docs/art_spec_v7/machines/previews/plort_market.png
+A	docs/art_spec_v7/machines/previews/refinery.png
+A	docs/art_spec_v7/machines/previews/refinery_blueprint.png
+A	docs/art_spec_v7/machines/previews/refinery_unformed.png
+A	docs/art_spec_v7/machines/previews/slime_music_box.png
+A	docs/art_spec_v7/machines/previews/sprinkler.png
+A	docs/art_spec_v7/machines/previews/treasure_pod.png
+A	docs/art_spec_v7/machines/textures/README.md
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_barrier_glass.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_corral_post.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_corral_post_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_cream_panel.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_cream_stave.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_feeder_panel.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_front.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_front_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_side.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_dome_top.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_paver.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_rail_side.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_garden_rail_top.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_glass.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_lamp_yellow_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_lime_light_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_tile.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_metal_band.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_panel.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_vent.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_pod_window.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_port_ring.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_port_ring_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_side.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_top.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_casing.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_shell.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_screen.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_screen_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_speaker.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_window_frame.png
+A	docs/art_spec_v7/machines/textures/barrier_glass.png
+A	docs/art_spec_v7/machines/textures/corral_post.png
+A	docs/art_spec_v7/machines/textures/corral_post_glow.png
+A	docs/art_spec_v7/machines/textures/cream_panel.png
+A	docs/art_spec_v7/machines/textures/cream_stave.png
+A	docs/art_spec_v7/machines/textures/feeder_panel.png
+A	docs/art_spec_v7/machines/textures/garden_dome_front.png
+A	docs/art_spec_v7/machines/textures/garden_dome_front_glow.png
+A	docs/art_spec_v7/machines/textures/garden_dome_side.png
+A	docs/art_spec_v7/machines/textures/garden_dome_top.png
+A	docs/art_spec_v7/machines/textures/garden_paver.png
+A	docs/art_spec_v7/machines/textures/garden_rail_side.png
+A	docs/art_spec_v7/machines/textures/garden_rail_top.png
+A	docs/art_spec_v7/machines/textures/glass.png
+A	docs/art_spec_v7/machines/textures/lamp_yellow.png
+A	docs/art_spec_v7/machines/textures/lamp_yellow_glow.png
+A	docs/art_spec_v7/machines/textures/lime_light.png
+A	docs/art_spec_v7/machines/textures/lime_light_glow.png
+A	docs/art_spec_v7/machines/textures/market_tile.png
+A	docs/art_spec_v7/machines/textures/metal_band.png
+A	docs/art_spec_v7/machines/textures/navy_panel.png
+A	docs/art_spec_v7/machines/textures/navy_vent.png
+A	docs/art_spec_v7/machines/textures/nutrient_crystal.png
+A	docs/art_spec_v7/machines/textures/nutrient_overlay.png
+A	docs/art_spec_v7/machines/textures/nutrient_overlay_flecks.json
+A	docs/art_spec_v7/machines/textures/nutrient_overlay_glow.png
+A	docs/art_spec_v7/machines/textures/nutrient_soil.png
+A	docs/art_spec_v7/machines/textures/nutrient_soil_composite_preview.png
+A	docs/art_spec_v7/machines/textures/nutrient_soil_side.png
+A	docs/art_spec_v7/machines/textures/pod_window.png
+A	docs/art_spec_v7/machines/textures/port_ring.png
+A	docs/art_spec_v7/machines/textures/port_ring_glow.png
+A	docs/art_spec_v7/machines/textures/refinery_base_side.png
+A	docs/art_spec_v7/machines/textures/refinery_base_top.png
+A	docs/art_spec_v7/machines/textures/refinery_casing.png
+A	docs/art_spec_v7/machines/textures/refinery_hatch.png
+A	docs/art_spec_v7/machines/textures/refinery_hatch_glow.png
+A	docs/art_spec_v7/machines/textures/refinery_shell.png
+A	docs/art_spec_v7/machines/textures/refinery_terminal_front.png
+A	docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
+A	docs/art_spec_v7/machines/textures/screen.png
+A	docs/art_spec_v7/machines/textures/screen_glow.png
+A	docs/art_spec_v7/machines/textures/speaker.png
+A	docs/art_spec_v7/machines/textures/window_frame.png
+A	docs/art_spec_v7/palette_swatches.png
+A	docs/art_spec_v7/references/README.md
+A	docs/art_spec_v7/references/chickens/chickadoo_sr2.png
+A	docs/art_spec_v7/references/chickens/hen_hen_sr2.png
+A	docs/art_spec_v7/references/chickens/mcslime_current_chickens.png
+A	docs/art_spec_v7/references/chickens/roostro_sr2.png
+A	docs/art_spec_v7/references/contact_sheet_ingame.png
+A	docs/art_spec_v7/references/contact_sheet_slimes.png
+A	docs/art_spec_v7/references/icons/angler_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/angler_plort_sr2.png
+A	docs/art_spec_v7/references/icons/angler_slime_sr2.png
+A	docs/art_spec_v7/references/icons/batty_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/batty_plort_sr2.png
+A	docs/art_spec_v7/references/icons/batty_slime_sr2.png
+A	docs/art_spec_v7/references/icons/boom_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/boom_plort_sr2.png
+A	docs/art_spec_v7/references/icons/boom_slime_sr2.png
+A	docs/art_spec_v7/references/icons/cotton_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/cotton_plort_sr2.png
+A	docs/art_spec_v7/references/icons/cotton_slime_sr2.png
+A	docs/art_spec_v7/references/icons/crystal_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/crystal_plort_sr2.png
+A	docs/art_spec_v7/references/icons/crystal_slime_sr2.png
+A	docs/art_spec_v7/references/icons/dervish_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/dervish_plort_sr2.png
+A	docs/art_spec_v7/references/icons/dervish_slime_sr2.png
+A	docs/art_spec_v7/references/icons/fire_plort_sr2.png
+A	docs/art_spec_v7/references/icons/fire_slime_sr2.png
+A	docs/art_spec_v7/references/icons/flutter_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/flutter_plort_sr2.png
+A	docs/art_spec_v7/references/icons/flutter_slime_sr2.png
+A	docs/art_spec_v7/references/icons/hunter_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/hunter_plort_sr2.png
+A	docs/art_spec_v7/references/icons/hunter_slime_sr2.png
+A	docs/art_spec_v7/references/icons/mosaic_gordo_sr1.png
+A	docs/art_spec_v7/references/icons/mosaic_plort_sr1.png
+A	docs/art_spec_v7/references/icons/mosaic_slime_sr1.png
+A	docs/art_spec_v7/references/icons/phosphor_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/phosphor_plort_sr2.png
+A	docs/art_spec_v7/references/icons/phosphor_slime_sr2.png
+A	docs/art_spec_v7/references/icons/pink_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/pink_plort_sr2.png
+A	docs/art_spec_v7/references/icons/pink_slime_sr2.png
+A	docs/art_spec_v7/references/icons/quantum_gordo_sr1.png
+A	docs/art_spec_v7/references/icons/quantum_plort_sr1.png
+A	docs/art_spec_v7/references/icons/quantum_slime_sr1.png
+A	docs/art_spec_v7/references/icons/rad_gordo_sr1.png
+A	docs/art_spec_v7/references/icons/rad_plort_sr1.png
+A	docs/art_spec_v7/references/icons/rad_slime_sr1.png
+A	docs/art_spec_v7/references/icons/ringtail_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/ringtail_plort_sr2.png
+A	docs/art_spec_v7/references/icons/ringtail_slime_sr2.png
+A	docs/art_spec_v7/references/icons/rock_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/rock_plort_sr2.png
+A	docs/art_spec_v7/references/icons/rock_slime_sr2.png
+A	docs/art_spec_v7/references/icons/saber_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/saber_plort_sr2.png
+A	docs/art_spec_v7/references/icons/saber_sketch_sr1.png
+A	docs/art_spec_v7/references/icons/saber_slime_sr2.png
+A	docs/art_spec_v7/references/icons/sloomber_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/sloomber_plort_sr2.png
+A	docs/art_spec_v7/references/icons/sloomber_slime_sr2.png
+A	docs/art_spec_v7/references/icons/tabby_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/tabby_plort_sr2.png
+A	docs/art_spec_v7/references/icons/tabby_slime_sr2.png
+A	docs/art_spec_v7/references/icons/tangle_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/tangle_plort_sr2.png
+A	docs/art_spec_v7/references/icons/tangle_slime_sr2.png
+A	docs/art_spec_v7/references/icons/twin_gordo_sr2.png
+A	docs/art_spec_v7/references/icons/twin_plort_sr2.png
+A	docs/art_spec_v7/references/icons/twin_slime_sr2.png
+A	docs/art_spec_v7/references/icons/yolky_plort_sr2.png
+A	docs/art_spec_v7/references/icons/yolky_slime_sr2.png
+A	docs/art_spec_v7/references/ingame/AnglerEating1.png
+A	docs/art_spec_v7/references/ingame/AnglerEating2.png
+A	docs/art_spec_v7/references/ingame/AnglerSparkle.png
+A	docs/art_spec_v7/references/ingame/AnglerStunned.png
+A	docs/art_spec_v7/references/ingame/FeralAngler.png
+A	docs/art_spec_v7/references/ingame/HappyAnglerSlime.png
+A	docs/art_spec_v7/references/ingame/WildAnglers.png
+A	docs/art_spec_v7/references/machines/SOURCES.txt
+A	docs/art_spec_v7/references/machines/fandom_BlueTeleporterUnlinked.jpg
+A	docs/art_spec_v7/references/machines/fandom_BlueWarpDepotUnlinked.jpg
+A	docs/art_spec_v7/references/machines/fandom_CoopFullUpgradesSR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_CorralFullUpgradesSR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_DroneStationModule.jpg
+A	docs/art_spec_v7/references/machines/fandom_Fabricator SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GadgetsMyWayPlacement SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenDefault SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenNutrientSoil SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenScareslime SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenSprinkler SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_Refinery SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2 Incinerator AshTrough.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2 Incinerator Default.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2 Incinerator Plort Collector.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CoopDefault.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralAirNet.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralAutofeeder.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralDefault.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralHighWalls.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralMusicBox.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralPlortCollector.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralSolarShield.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2PlortMarket.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2PondDefault.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2PondPlortCollector.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2QuantumDrone.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2SiloTier1.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2SiloTier4.jpg
+A	docs/art_spec_v7/references/machines/fandom_TreasurePod1SR2.jpg
+A	docs/art_spec_v7/references/machines/yt_AfWMC2YKcoM.jpg
+A	docs/art_spec_v7/references/machines/yt_IV8P-knHWSE.jpg
+A	docs/art_spec_v7/references/machines/yt_QV_qhp5ZLOM.jpg
+A	docs/art_spec_v7/references/machines/yt_ewZHjTz-X2Q.jpg
+A	docs/art_spec_v7/references/machines/yt_pdG1_LBpdGc.jpg
+A	docs/art_spec_v7/references/palette_samples.txt
+A	docs/art_spec_v7/references/steam/sr2_steam_01.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_02.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_03.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_04.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_05.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_06.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_07.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_08.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_09.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_10.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_11.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_12.jpg
+A	docs/art_spec_v7/references/steam/sr2_steam_13.jpg
+A	docs/art_spec_v7/references/tarr/SOURCES.txt
+A	docs/art_spec_v7/references/tarr/compare_current_vs_original.jpg
+A	docs/art_spec_v7/references/tarr/mcslime_current_tarr.png
+A	docs/art_spec_v7/references/tarr/tarr_7XtF0iNiwOw.jpg
+A	docs/art_spec_v7/references/tarr/tarr_B45MIp7Dnxc.jpg
+A	docs/art_spec_v7/references/tarr/tarr_D5xqW5sk4hI.jpg
+A	docs/art_spec_v7/references/tarr/tarr_FEthq7zJR4E.jpg
+A	docs/art_spec_v7/references/tarr/tarr_IbQr82LPFq8.jpg
+A	docs/art_spec_v7/references/tarr/tarr_ImjccBAAmV8.jpg
+A	docs/art_spec_v7/references/tarr/tarr_M8_dFwijINY.jpg
+A	docs/art_spec_v7/references/tarr/tarr_OxTmIZMx9E0.jpg
+A	docs/art_spec_v7/references/tarr/tarr_TxMQOaFCuqY.jpg
+A	docs/art_spec_v7/references/tarr/tarr_icon_sr1.png
+A	docs/art_spec_v7/references/youtube/SOURCES.txt
+A	docs/art_spec_v7/references/youtube/hunter_7U-MQIHgT5E.jpg
+A	docs/art_spec_v7/references/youtube/hunter_LG7begUB9Zc.jpg
+A	docs/art_spec_v7/references/youtube/hunter_PG7ZEaSLKKI.jpg
+A	docs/art_spec_v7/references/youtube/hunter_i1d99_x40nA.jpg
+A	docs/art_spec_v7/references/youtube/hunter_vQ1R8jD2z94.jpg
+A	docs/art_spec_v7/references/youtube/hunter_zEpGFBpc8os.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_8PO9nCrpzOY.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_CtvFroyB0GE.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_Y1E8MzFJx6k.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_eekNd-TvUEY.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_qwG9If2HenA.jpg
+A	docs/art_spec_v7/references/youtube/ringtail_rHj-enyAU1k.jpg
+A	docs/art_spec_v7/references/youtube/saber_tTuGuDD7Ta8.jpg
+A	docs/art_spec_v7/references/youtube/saber_yevHIZWwBL0.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_6aLiwRAJRa8.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_RzcZ3pWjVnw.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_T7GHqmXT9Vg.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_VBSTS6yFiuA.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_dYgyOjZSFjc.jpg
+A	docs/art_spec_v7/references/youtube/sloomber_evcJbHD397A.jpg
+A	docs/art_spec_v7/references/youtube/tangle_7ld5jpV9azc.jpg
+A	docs/art_spec_v7/references/youtube/tangle_G_D0GkBS2yw.jpg
+A	docs/art_spec_v7/references/youtube/tangle_IqHzXPCKKHI.jpg
+A	docs/art_spec_v7/references/youtube/tangle_pjpV8b1TbtE.jpg
+A	docs/art_spec_v7/references/youtube/twin_WYNMekGNwGI.jpg
+A	docs/art_spec_v7/references/youtube/twin_sNGHsa9tA98.jpg
+A	docs/art_spec_v7/references/youtube/yolky_2BuvC4Jl47g.jpg
+A	docs/art_spec_v7/references/youtube/yolky_KTF6gDR0SiQ.jpg
+A	docs/art_spec_v7/references/youtube/yolky_o21iNNxiUjc.jpg
+A	docs/art_spec_v7/references/youtube/yolky_po3N6ef4kTA.jpg
+A	docs/art_spec_v7/references/youtube/yolky_rpBA8xMO8lk.jpg
+A	docs/art_spec_v7/slime_specs.json
+A	docs/art_spec_v7/work/build_slime_specs.py
+M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/machines_plan.md
+A	docs/collab/slime_models_plan.md
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
+M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+M	src/main/resources/assets/mcslime/blockstates/nutrient_soil.json
+M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
+A	src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
+A	src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
+A	src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
+M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
+A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
+A	tools/texture_audit/inspect_texture.py
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/art_spec_v7/machines/paint_textures.py
+ M docs/art_spec_v7/machines/previews/_all.png
+ M docs/art_spec_v7/machines/previews/refinery_blueprint.png
+ M docs/art_spec_v7/machines/previews/refinery_unformed.png
+ M docs/art_spec_v7/machines/textures/README.md
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
+ M docs/art_spec_v7/machines/textures/nutrient_crystal.png
+ M docs/art_spec_v7/machines/textures/refinery_terminal_front.png
+ M docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
+ M docs/collab/machines_plan.md
+```
+
+### Recent Commits on Partner Branch (`git log -n 10`)
+- `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
+- `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
+- `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
+- `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
+- `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
+- `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
+- `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
+- `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
+- `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
+- `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

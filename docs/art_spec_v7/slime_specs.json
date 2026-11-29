@@ -1,0 +1,1571 @@
+{
+  "meta": {
+    "version": "art_spec_v7 / slime_models_plan r1",
+    "units": "model px; Pink shell 12x12x12; Pink hitbox 0.75 blocks; Largo = 1.8x",
+    "anchor": "[azimuth_deg, h]; azimuth 0 = face front, +90 = slime's left (viewer's right), 180 = back; h = height/12 on the deformed shell",
+    "slots": {
+      "CROWN": "頭頂中央（h 0.88–1.05，方位任意）：棘刺、晶簇、花冠、背鰭、火焰、蜂巢",
+      "EARS": "頭頂兩側（h 0.80–0.98，方位 ±35–60°）：貓耳、兔耳、蝙蝠耳、熊耳",
+      "ANTENNAE": "頭頂前方（h 0.92–1.0，方位 ±0–25°）：觸角、誘餌燈",
+      "WINGS": "身側後方（h 0.50–0.75，方位 ±95–130°）：昆蟲翅、蝙蝠翼、蝶翼",
+      "TAIL": "背後（h 0.15–0.50，方位 180°）：貓尾、蓬尾、環尾、尾鰭",
+      "FACE": "臉部附加（由 SlimeFace 繪製）：眼型、獠牙、劍齒、鬍鬚、面罩、貓嘴",
+      "PATTERN": "外殼貼圖疊層（第二張 64×64 overlay）：條紋、裂紋、馬賽克、雙色漩渦",
+      "CORE": "內核材質／自發光",
+      "AURA": "加法光暈／粒子／殘影（RenderType.eyes 或粒子）",
+      "BASE": "貼地一圈（h 0–0.18）：蛋白裙、雲朵、碎石、晶片、胸鰭、漣漪",
+      "BELT": "腰部赤道環（h 0.30–0.45）：土星環"
+    },
+    "slot_priority": {
+      "CROWN": [
+        "fire",
+        "crystal",
+        "rock",
+        "tangle",
+        "honey",
+        "angler"
+      ],
+      "EARS": [
+        "cotton",
+        "batty",
+        "hunter",
+        "tabby",
+        "ringtail"
+      ],
+      "ANTENNAE": [
+        "angler",
+        "flutter",
+        "phosphor"
+      ],
+      "WINGS": [
+        "flutter",
+        "batty",
+        "phosphor"
+      ],
+      "TAIL": [
+        "ringtail",
+        "tabby",
+        "hunter",
+        "angler",
+        "cotton"
+      ],
+      "PATTERN": [
+        "twin",
+        "mosaic",
+        "boom",
+        "rad",
+        "tabby",
+        "saber",
+        "ringtail",
+        "dervish",
+        "quantum",
+        "sloomber",
+        "flutter"
+      ],
+      "CORE": [
+        "phosphor",
+        "rad",
+        "fire",
+        "yolky"
+      ],
+      "AURA": [
+        "rad",
+        "sloomber",
+        "hunter",
+        "quantum",
+        "twin",
+        "fire",
+        "boom",
+        "phosphor",
+        "crystal",
+        "mosaic",
+        "tangle",
+        "dervish"
+      ],
+      "BASE": [
+        "yolky",
+        "sloomber",
+        "quantum",
+        "rock",
+        "crystal",
+        "angler"
+      ],
+      "BELT": [
+        "dervish"
+      ]
+    },
+    "face_priority": [
+      "hunter",
+      "batty",
+      "boom",
+      "rock",
+      "saber",
+      "ringtail",
+      "angler",
+      "tangle",
+      "tabby",
+      "cotton",
+      "rad",
+      "sloomber",
+      "yolky"
+    ],
+    "face_parts": {
+      "CAT_MOUTH": [
+        "MOUTH"
+      ],
+      "EYE_BAR": [
+        "EYES",
+        "MOUTH"
+      ],
+      "WHISKERS": [
+        "CHEEK"
+      ],
+      "BIG_MOUTH": [
+        "MOUTH"
+      ],
+      "GLOW_EYES_FANGS": [
+        "EYES",
+        "FANGS"
+      ],
+      "MASK": [
+        "MASK",
+        "MUZZLE"
+      ],
+      "WIDE_EYES": [
+        "EYES"
+      ],
+      "GLOW_MOUTH": [
+        "MOUTH_FX"
+      ],
+      "ALMOND_EYES_MASK": [
+        "EYES",
+        "MASK"
+      ],
+      "WIDE_SMILE": [
+        "MOUTH"
+      ],
+      "TUSKS": [
+        "FANGS",
+        "MUZZLE"
+      ],
+      "SLEEPY": [
+        "EYES"
+      ]
+    },
+    "palette_keys": "sheen=top gloss, light=bounce/rim/halo, main=shell, shadow=-20%V cool<=6deg, core=-34%V, outline=-50%V, ink=non-black face ink (V28), mouthIn"
+  },
+  "species": {
+    "tabby": {
+      "batch": 1,
+      "name_zh": "虎斑史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Stony Hen",
+      "behaviour": "Steal（叼走不吃的食物）、Pounce（撲向玩家）",
+      "icon_sample": "#979E9F",
+      "palette": {
+        "sheen": "#FDFFFF",
+        "light": "#BDC1C2",
+        "main": "#A5ACAD",
+        "shadow": "#83898B",
+        "core": "#6C7172",
+        "outline": "#525557",
+        "ink": "#324547",
+        "mouthIn": "#4B3B49"
+      },
+      "emissive": {},
+      "slots": {
+        "EARS": {
+          "kind": "POINTED",
+          "shape": "貓耳：底 3.2×高 3.0×厚 1.0 的三角錐（2 段倒角），內耳 1.8×1.8 淺粉灰",
+          "anchor": [
+            48,
+            0.9
+          ],
+          "tilt": "外傾 15°、後仰 8°",
+          "color": "main / 內耳 #D9C3C3"
+        },
+        "TAIL": {
+          "kind": "LONG",
+          "shape": "細長貓尾：6 節 1.6×1.6 圓角盒鏈，總長 9，上翹 S 形，帶 3 道深灰環紋",
+          "anchor": [
+            180,
+            0.25
+          ],
+          "anim": "sin 擺動 1.2 Hz ±25°",
+          "color": "main + shadow 環紋"
+        },
+        "PATTERN": {
+          "kind": "STRIPES",
+          "shape": "頭頂到背部 5 道深灰虎斑（寬 1–1.5 px，前額 3 道短紋）",
+          "color": "outline 60%"
+        },
+        "FACE": {
+          "kind": "CAT_MOUTH",
+          "shape": "貓嘴「ω」：mouthX 0、mouthW 1.6，嘴線用 2 段相連弧；開心時瞇眼（預設 happy）"
+        }
+      },
+      "refs": [
+        "icons/tabby_slime_sr2.png",
+        "icons/tabby_gordo_sr2.png",
+        "steam/sr2_steam_07.jpg（近景白色貓耳 Largo：耳朵比例）"
+      ]
+    },
+    "rock": {
+      "batch": 1,
+      "name_zh": "岩石史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 0.95
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.72
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.3
+      },
+      "hover_blocks": 0,
+      "diet": "Veggie",
+      "favorite": "Heart Beet",
+      "behaviour": "滾動衝撞，碰到會受傷",
+      "icon_sample": "#4F70C3",
+      "palette": {
+        "sheen": "#E1EAFF",
+        "light": "#93A9E2",
+        "main": "#2F5CCD",
+        "shadow": "#1F37A4",
+        "core": "#162787",
+        "outline": "#0F1A67",
+        "ink": "#0A1B47",
+        "mouthIn": "#351D49",
+        "rock": "#556170",
+        "rockLight": "#6F809A",
+        "rockDark": "#303C55"
+      },
+      "emissive": {},
+      "slots": {
+        "CROWN": {
+          "kind": "RING",
+          "shape": "7 根岩刺：中央 1 根高 5、周圍 6 根高 3–4，底寬 2.5–3，四面錐＋1 px 倒角；平頂碎面（低多邊形感）",
+          "anchor": [
+            0,
+            1.0
+          ],
+          "ring_r": 3.0,
+          "color": "rock / rockLight 頂面 / rockDark 底"
+        },
+        "BASE": {
+          "kind": "ITEMS",
+          "shape": "左右下側各 1 塊岩塊（2.5×2×2），像小手",
+          "anchor": [
+            110,
+            0.12
+          ],
+          "color": "rock"
+        },
+        "FACE": {
+          "kind": "EYE_BAR",
+          "shape": "橫條眼：eyeR 0.5 改為 1.6×0.7 圓角矩形（濃眉沉眼），mouthW 1.2 平直 mouthCurve 0"
+        }
+      },
+      "refs": [
+        "icons/rock_slime_sr2.png",
+        "icons/rock_gordo_sr2.png",
+        "steam/sr2_steam_05.jpg（晶石與岩刺質感參考）"
+      ]
+    },
+    "phosphor": {
+      "batch": 1,
+      "name_zh": "磷光史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 0.92,
+        "y": 0.92
+      },
+      "hitbox_blocks": {
+        "w": 0.7,
+        "h": 0.7
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.26,
+        "h": 1.26
+      },
+      "hover_blocks": 1.2,
+      "diet": "Fruit",
+      "favorite": "Cuberry",
+      "behaviour": "夜行；白天在陽光下會蒸發（需遮蔽）；飛行",
+      "icon_sample": "#787CE1",
+      "palette": {
+        "sheen": "#E8E9FF",
+        "light": "#B9BCFF",
+        "main": "#5D62EB",
+        "shadow": "#4444BC",
+        "core": "#36369B",
+        "outline": "#272776",
+        "ink": "#141547",
+        "mouthIn": "#3E1A49"
+      },
+      "emissive": {
+        "coreGlow": "#F3E2B8",
+        "night": true
+      },
+      "slots": {
+        "ANTENNAE": {
+          "kind": "PAIR",
+          "shape": "2 根細觸角：0.5×0.5 鏈 4 節，長 4，末端 1.4 直徑發光球",
+          "anchor": [
+            14,
+            0.97
+          ],
+          "color": "light / 球 coreGlow（emissive）"
+        },
+        "WINGS": {
+          "kind": "INSECT",
+          "shape": "1 對半透明橢圓翅：5×3.5 平面四邊形（雙面），alpha 45%，邊緣 light",
+          "anchor": [
+            115,
+            0.7
+          ],
+          "anim": "拍動 9 Hz ±35°",
+          "color": "#C9C6F2 alpha .45"
+        },
+        "CORE": {
+          "kind": "GLOW",
+          "shape": "內核換成發光奶油黃球（直徑 7，正面可見），夜間 eyes 層亮度 1.0、白天 0.35",
+          "color": "coreGlow"
+        },
+        "AURA": {
+          "kind": "SOFT_GLOW",
+          "shape": "夜間 halo 常開，顏色 coreGlow，脈動 0.5 Hz",
+          "color": "coreGlow"
+        }
+      },
+      "refs": [
+        "icons/phosphor_slime_sr2.png",
+        "icons/phosphor_gordo_sr2.png",
+        "steam/sr2_steam_11.jpg（觸角＋昆蟲翅 Largo，雷暴夜光）",
+        "steam/sr2_steam_01.jpg"
+      ]
+    },
+    "cotton": {
+      "batch": 1,
+      "name_zh": "棉花史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 0.95,
+        "y": 0.95
+      },
+      "hitbox_blocks": {
+        "w": 0.72,
+        "h": 0.72
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.3,
+        "h": 1.3
+      },
+      "hover_blocks": 0,
+      "diet": "Veggie",
+      "favorite": "Water Lettuce",
+      "behaviour": "超高跳躍（跳躍高度 ×2）",
+      "icon_sample": "#ECC473",
+      "palette": {
+        "sheen": "#FFF7E6",
+        "light": "#FFE6B3",
+        "main": "#F6C052",
+        "shadow": "#C58A3B",
+        "core": "#A26C2E",
+        "outline": "#7B4E21",
+        "ink": "#47350F",
+        "mouthIn": "#643120"
+      },
+      "emissive": {},
+      "slots": {
+        "EARS": {
+          "kind": "LONG",
+          "shape": "長兔耳：2 節（2.2×5 + 1.8×3），總高 8，上半段可彎折 20°；內耳 light",
+          "anchor": [
+            30,
+            0.95
+          ],
+          "anim": "跳躍時後甩",
+          "color": "main / 內耳 light"
+        },
+        "TAIL": {
+          "kind": "PUFF",
+          "shape": "棉花球尾：直徑 3.5 的雙階倒角立方，比 main 亮一階",
+          "anchor": [
+            180,
+            0.22
+          ],
+          "color": "light"
+        },
+        "FACE": {
+          "kind": "WHISKERS",
+          "shape": "鬍鬚 2×3 條（每側 3 條，0.12 寬，長 2.2）＋ 2 顆兔門牙（張嘴時）",
+          "color": "ink"
+        }
+      },
+      "refs": [
+        "icons/cotton_slime_sr2.png",
+        "icons/cotton_gordo_sr2.png",
+        "steam/sr2_steam_02.jpg（兔耳 Largo）",
+        "steam/sr2_steam_03.jpg（發光兔耳 Largo）",
+        "steam/sr2_steam_09.jpg"
+      ]
+    },
+    "angler": {
+      "batch": 2,
+      "name_zh": "鮟鱇史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.05,
+        "y": 0.95
+      },
+      "hitbox_blocks": {
+        "w": 0.8,
+        "h": 0.72
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.44,
+        "h": 1.3
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Sea Hen",
+      "behaviour": "誘餌燈閃光使玩家暫時眩光；張大口吞雞",
+      "icon_sample": "#319EE9",
+      "palette": {
+        "sheen": "#DDF1FF",
+        "light": "#9AD6FF",
+        "main": "#1D9CF3",
+        "shadow": "#0F67C3",
+        "core": "#084EA1",
+        "outline": "#04367A",
+        "ink": "#0A2E47",
+        "mouthIn": "#342B49",
+        "fin": "#2055AB",
+        "finDark": "#243D6D",
+        "mouthRed": "#C3243A"
+      },
+      "emissive": {
+        "lure": "#FFC23A",
+        "lureCore": "#FFF4C8"
+      },
+      "slots": {
+        "ANTENNAE": {
+          "kind": "SINGLE",
+          "shape": "誘餌燈：從額頭前上方伸出 1 根彎桿（0.5 粗、長 5，2 段 30° 前彎），末端 2.2 八角發光球（core lureCore）",
+          "anchor": [
+            0,
+            0.96
+          ],
+          "color": "fin 桿 / lure（emissive，eyes 層）"
+        },
+        "CROWN": {
+          "kind": "CENTER",
+          "shape": "背鰭：沿頭頂中線從前到後的扇形鰭 7×3.5×0.8，3 道鰭條，深藍",
+          "anchor": [
+            180,
+            1.0
+          ],
+          "color": "fin / finDark"
+        },
+        "TAIL": {
+          "kind": "FIN",
+          "shape": "尾鰭：Y 形 4×3.5×0.6 平板，後方",
+          "anchor": [
+            180,
+            0.3
+          ],
+          "anim": "擺動 1.5 Hz ±15°",
+          "color": "fin"
+        },
+        "BASE": {
+          "kind": "ITEMS",
+          "shape": "兩片胸鰭 2.5×1.5×0.5，下側斜貼",
+          "anchor": [
+            110,
+            0.1
+          ],
+          "color": "fin"
+        },
+        "FACE": {
+          "kind": "BIG_MOUTH",
+          "shape": "嘴寬係數 ×1.35；O 嘴內 mouthRed，上緣 4 顆小尖牙（teeth 0.6 預設）",
+          "color": "mouthIn = #5A0F24, 牙 #FFF6E8"
+        }
+      },
+      "refs": [
+        "icons/angler_slime_sr2.png",
+        "ingame/AnglerEating1.png",
+        "ingame/AnglerEating2.png",
+        "ingame/HappyAnglerSlime.png",
+        "ingame/AnglerStunned.png",
+        "ingame/FeralAngler.png",
+        "ingame/AnglerSparkle.png（Angler×Phosphor Largo）",
+        "steam/sr2_steam_10.jpg"
+      ]
+    },
+    "batty": {
+      "batch": 2,
+      "name_zh": "蝙蝠史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 0.92,
+        "y": 0.92
+      },
+      "hitbox_blocks": {
+        "w": 0.7,
+        "h": 0.7
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.26,
+        "h": 1.26
+      },
+      "hover_blocks": 1.0,
+      "diet": "Fruit",
+      "favorite": "Pomegranite",
+      "behaviour": "倒掛洞頂、俯衝嚇人；夜行飛行",
+      "icon_sample": "#6537A5",
+      "palette": {
+        "sheen": "#ECDEFF",
+        "light": "#A481D4",
+        "main": "#5F19BF",
+        "shadow": "#3A0E99",
+        "core": "#2A087E",
+        "outline": "#1B0460",
+        "ink": "#240A47",
+        "mouthIn": "#480F49"
+      },
+      "emissive": {
+        "eye": "#FF4A5E"
+      },
+      "slots": {
+        "EARS": {
+          "kind": "POINTED_TALL",
+          "shape": "大蝙蝠耳：底 3.5×高 4.5，薄 0.8，內耳 #D06981",
+          "anchor": [
+            40,
+            0.92
+          ],
+          "color": "main / 內 #D06981"
+        },
+        "WINGS": {
+          "kind": "BAT",
+          "shape": "蝙蝠翼：3 根骨（0.4 粗）＋翼膜，展開 6×4，膜 shadow 色 alpha 90%，扇形 3 尖",
+          "anchor": [
+            105,
+            0.62
+          ],
+          "anim": "拍動 6 Hz ±40°；停棲時收合",
+          "color": "shadow 膜 / outline 骨"
+        },
+        "FACE": {
+          "kind": "GLOW_EYES_FANGS",
+          "shape": "紅色發光小眼（eye，emissive，eyeR 0.55）＋ 2 顆小獠牙（0.35×0.55 白三角，嘴兩側下緣）",
+          "color": "eye / 牙 #FFF0F4"
+        }
+      },
+      "refs": [
+        "icons/batty_slime_sr2.png",
+        "icons/batty_gordo_sr2.png",
+        "steam/sr2_steam_03.jpg（紫色 Batty Largo：大耳）"
+      ]
+    },
+    "flutter": {
+      "batch": 2,
+      "name_zh": "蝴蝶史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 0.9,
+        "y": 0.9
+      },
+      "hitbox_blocks": {
+        "w": 0.68,
+        "h": 0.68
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.22,
+        "h": 1.22
+      },
+      "hover_blocks": 1.5,
+      "diet": "Nectar",
+      "favorite": "Moondew Nectar",
+      "behaviour": "只吃花蜜；飛行；Largo 翅膀會染成另一親代顏色（SR2 Wiki 原文）",
+      "icon_sample": "#E95239",
+      "palette": {
+        "sheen": "#FFE2DD",
+        "light": "#FFA89A",
+        "main": "#F33C1D",
+        "shadow": "#C3160F",
+        "core": "#A10908",
+        "outline": "#7A0407",
+        "ink": "#47130A",
+        "mouthIn": "#64161A",
+        "wingVein": "#302B49",
+        "wingInner": "#F0A370"
+      },
+      "emissive": {},
+      "slots": {
+        "ANTENNAE": {
+          "kind": "PAIR_LONG",
+          "shape": "2 根細長捲觸角：0.45 粗，長 6，末端向外捲 1 圈（6 節）",
+          "anchor": [
+            18,
+            0.97
+          ],
+          "color": "wingVein"
+        },
+        "WINGS": {
+          "kind": "BUTTERFLY",
+          "shape": "蝶翼：上翅 5×4.5、下翅 3.5×3，平面雙面；黑色翅脈（wingVein 0.4 px）＋ 內側 wingInner 漸層 ＋ 邊緣 3 個白點",
+          "anchor": [
+            120,
+            0.66
+          ],
+          "anim": "拍動 4 Hz ±50°",
+          "color": "main / wingInner / wingVein"
+        },
+        "PATTERN": {
+          "kind": "RIM",
+          "shape": "身體下半部亮橘漸層（wingInner 30%）",
+          "color": "wingInner"
+        }
+      },
+      "refs": [
+        "icons/flutter_slime_sr2.png",
+        "icons/flutter_gordo_sr2.png",
+        "steam/sr2_steam_01.jpg（中央蝶翼）"
+      ]
+    },
+    "ringtail": {
+      "batch": 2,
+      "name_zh": "環尾史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Everything",
+      "favorite": "—",
+      "behaviour": "夜間偷竊；白天石化（Petrification：貼圖換石灰色、停止形變）",
+      "icon_sample": "#734C37",
+      "palette": {
+        "sheen": "#FFF2EB",
+        "light": "#A88F81",
+        "main": "#946247",
+        "shadow": "#764636",
+        "core": "#62372B",
+        "outline": "#4A2720",
+        "ink": "#472C1D",
+        "mouthIn": "#642F30",
+        "muzzle": "#B78C6C",
+        "mask": "#493124",
+        "stone": "#8C8C8C"
+      },
+      "emissive": {},
+      "slots": {
+        "EARS": {
+          "kind": "ROUND",
+          "shape": "圓熊耳：2.6×2.4×1.0 雙階倒角，內耳 muzzle",
+          "anchor": [
+            45,
+            0.9
+          ],
+          "color": "main / muzzle"
+        },
+        "TAIL": {
+          "kind": "HUGE_BUSHY",
+          "shape": "直立膠囊大尾：從背後下方往上立起，長 11（≈ 身高 0.9）、截面直徑 5（兩端圓頭），向後傾 15°、不越過頭頂；4 道 mask 色環（等距）",
+          "anchor": [
+            180,
+            0.3
+          ],
+          "anim": "慢擺 0.6 Hz ±10°；石化時凍結",
+          "color": "main / mask 環"
+        },
+        "FACE": {
+          "kind": "MASK",
+          "shape": "浣熊眼罩：橫跨兩眼 9×2.2 深色帶（PATTERN 層繪製）＋ 下半臉 muzzle 色口吻區（橢圓 7×4）",
+          "color": "mask / muzzle"
+        },
+        "PATTERN": {
+          "kind": "PETRIFY",
+          "shape": "日間石化：整體換 stone 色階、加 1 px 裂紋，SlimeBodyMesh 形變凍結",
+          "color": "stone"
+        }
+      },
+      "refs": [
+        "icons/ringtail_slime_sr2.png",
+        "icons/ringtail_gordo_sr2.png",
+        "youtube/ringtail_8PO9nCrpzOY.jpg（3D 側面：直立膠囊尾＋石化對照）",
+        "youtube/ringtail_rHj-enyAU1k.jpg（實機背面：尾巴位置）",
+        "youtube/ringtail_CtvFroyB0GE.jpg（實機正面近景）",
+        "youtube/ringtail_eekNd-TvUEY.jpg（夜間＋石化）",
+        "youtube/ringtail_qwG9lf2HenA.jpg（實機）",
+        "youtube/ringtail_Y1E8MzFJx6k.jpg（官方插畫）"
+      ]
+    },
+    "boom": {
+      "batch": 3,
+      "name_zh": "爆炸史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Briar Hen",
+      "behaviour": "充能 → 爆炸擊退，之後暈眩",
+      "icon_sample": "#EC2E31",
+      "palette": {
+        "sheen": "#FFDDDE",
+        "light": "#FF9A9C",
+        "main": "#F61E21",
+        "shadow": "#C50F24",
+        "core": "#A2081F",
+        "outline": "#7B041A",
+        "ink": "#470A0B",
+        "mouthIn": "#640F1A"
+      },
+      "emissive": {
+        "crack": "#FFDF5C"
+      },
+      "slots": {
+        "PATTERN": {
+          "kind": "CRACKS",
+          "shape": "全身黃色發光裂紋（0.8 px 寬，分支網狀，約 14 條），充能時亮度 0.4→1.0、閃爍 6 Hz",
+          "color": "crack（emissive overlay，eyes 層）"
+        },
+        "FACE": {
+          "kind": "WIDE_EYES",
+          "shape": "大白眼：eyeR 1.1 白色圓＋ 0.5 黑瞳（驚嚇感），暈眩時瞳孔畫螺旋",
+          "color": "白 #FFF8EE / 瞳 ink"
+        },
+        "AURA": {
+          "kind": "SPARK",
+          "shape": "充能粒子：黃色小火花＋爆炸後 2 秒煙圈",
+          "color": "crack"
+        }
+      },
+      "refs": [
+        "icons/boom_slime_sr2.png",
+        "icons/boom_gordo_sr2.png",
+        "steam/sr2_steam_06.jpg（左側紅色爆炸史萊姆＋爆炸）"
+      ]
+    },
+    "rad": {
+      "batch": 3,
+      "name_zh": "輻射史萊姆",
+      "in_sr2": false,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Veggie",
+      "favorite": "Oca Oca",
+      "behaviour": "輻射光環：靠近玩家造成輻射傷害",
+      "icon_sample": "#158B16",
+      "palette": {
+        "sheen": "#DDFFDE",
+        "light": "#80D481",
+        "main": "#17BF18",
+        "shadow": "#0C991B",
+        "core": "#067E17",
+        "outline": "#036013",
+        "ink": "#0A470B",
+        "mouthIn": "#343F1A",
+        "blotch": "#3ED364"
+      },
+      "emissive": {
+        "aura": "#5AFF9C",
+        "mouth": "#9CFF2E"
+      },
+      "slots": {
+        "PATTERN": {
+          "kind": "BLOTCH",
+          "shape": "不規則亮綠斑塊 6–8 塊（blotch），像放射性黏液",
+          "color": "blotch"
+        },
+        "CORE": {
+          "kind": "GLOW",
+          "shape": "內核螢光綠（aura），夜間發光",
+          "color": "aura"
+        },
+        "AURA": {
+          "kind": "RAD_SHELL",
+          "shape": "輻射球殼：半徑 1.45× 外殼的透明綠球（eyes 層 alpha 25%）＋ 外緣一圈亮環，旋轉 0.2 Hz",
+          "color": "aura"
+        },
+        "FACE": {
+          "kind": "GLOW_MOUTH",
+          "shape": "張嘴時嘴內發光（mouth emissive）",
+          "color": "mouth"
+        }
+      },
+      "refs": [
+        "icons/rad_slime_sr1.png",
+        "icons/rad_gordo_sr1.png",
+        "（SR2 尚未收錄：依 SR1 造型以 SR2 材質重製）"
+      ]
+    },
+    "crystal": {
+      "batch": 3,
+      "name_zh": "水晶史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Veggie",
+      "favorite": "Odd Onion",
+      "behaviour": "身旁生成晶刺陷阱",
+      "icon_sample": "#5247C2",
+      "palette": {
+        "sheen": "#E2DFFF",
+        "light": "#958DE1",
+        "main": "#3324CC",
+        "shadow": "#1616A3",
+        "core": "#0F0F87",
+        "outline": "#0A0A66",
+        "ink": "#0F0A47",
+        "mouthIn": "#390F49",
+        "crystal": "#5DCBC7",
+        "crystalDeep": "#1470CB",
+        "glint": "#FF8A3C"
+      },
+      "emissive": {},
+      "slots": {
+        "CROWN": {
+          "kind": "RING",
+          "shape": "晶簇冠：6–8 根六角柱晶（1.6–2.2 粗，高 3–5.5），放射狀外傾 20–35°，半透明 crystal→crystalDeep 漸層＋ 1 px glint 橘色底邊",
+          "anchor": [
+            0,
+            1.0
+          ],
+          "ring_r": 3.2,
+          "color": "crystal / crystalDeep / glint"
+        },
+        "BASE": {
+          "kind": "ITEMS",
+          "shape": "下緣 3–4 根小晶刺（高 2）斜插",
+          "anchor": [
+            140,
+            0.1
+          ],
+          "color": "crystal"
+        },
+        "AURA": {
+          "kind": "GLINT",
+          "shape": "晶尖閃光粒子（每 3 秒一次）",
+          "color": "#E8FFFF"
+        }
+      },
+      "refs": [
+        "icons/crystal_slime_sr2.png",
+        "icons/crystal_gordo_sr2.png",
+        "steam/sr2_steam_05.jpg（紅色史萊姆旁的藍色晶簇）"
+      ]
+    },
+    "hunter": {
+      "batch": 3,
+      "name_zh": "獵人史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.05,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.8,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.44,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Roostro",
+      "behaviour": "隱身（Cloak）：靠近獵物時身體 alpha→0.12，只剩發光杏眼；野性會傳給 Largo",
+      "icon_sample": "#84594F",
+      "palette": {
+        "sheen": "#FFF3F0",
+        "light": "#A8908A",
+        "main": "#946459",
+        "shadow": "#764944",
+        "core": "#623A37",
+        "outline": "#4A2A29",
+        "ink": "#47251D",
+        "mouthIn": "#642B30",
+        "mask": "#2F3246",
+        "maskDark": "#23272F"
+      },
+      "emissive": {
+        "eye": "#E8D45E"
+      },
+      "slots": {
+        "EARS": {
+          "kind": "POINTED_TUFT",
+          "shape": "山貓耳：底 3×高 4，頂端 0.5×2 黑毛簇",
+          "anchor": [
+            46,
+            0.92
+          ],
+          "color": "mask / 簇 maskDark"
+        },
+        "TAIL": {
+          "kind": "LONG",
+          "shape": "短粗尾：4 節 2×2，長 6，3 道 mask 環",
+          "anchor": [
+            180,
+            0.25
+          ],
+          "color": "main / mask"
+        },
+        "FACE": {
+          "kind": "ALMOND_EYES_MASK",
+          "shape": "大杏眼：2.4×1.4 黃色發光杏仁形（eye，emissive）＋ 0.4 直立瞳；額頭到眼的 mask 頭罩，寬 2.5 px 的帶子繞頭一整圈（背面也看得到，PATTERN 繪製）",
+          "color": "eye / mask"
+        },
+        "AURA": {
+          "kind": "CLOAK",
+          "shape": "隱身：外殼、內核、飾件 alpha 漸變到 0.12；只留眼睛",
+          "color": "—"
+        }
+      },
+      "refs": [
+        "icons/hunter_slime_sr2.png",
+        "icons/hunter_gordo_sr2.png",
+        "youtube/hunter_i1d99_x40nA.jpg（SR1 實機背面：頭罩繞頭一圈、耳朵）",
+        "youtube/hunter_7U-MQIHgT5E.jpg（SR1 實機正面）",
+        "youtube/hunter_PG7ZEaSLKKI.jpg（SR1 Hunter Largo）",
+        "youtube/hunter_LG7begUB9Zc.jpg（SR2 實機）",
+        "youtube/hunter_vQ1R8jD2z94.jpg（SR2 Gordo）",
+        "youtube/hunter_zEpGFBpc8os.jpg（隱身狀態，草叢中）"
+      ]
+    },
+    "fire": {
+      "batch": 4,
+      "name_zh": "火焰史萊姆",
+      "in_sr2": true,
+      "largo": false,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": null,
+      "hover_blocks": 0,
+      "diet": "Ash",
+      "favorite": "—",
+      "behaviour": "只吃灰燼；離開灰燼槽會熄滅；接觸點燃；不能成為 Largo（鐵律）",
+      "icon_sample": "#EC2E31",
+      "palette": {
+        "sheen": "#FFDDDE",
+        "light": "#FF9A9C",
+        "main": "#F61E21",
+        "shadow": "#C50F24",
+        "core": "#A2081F",
+        "outline": "#7B041A",
+        "ink": "#470A0B",
+        "mouthIn": "#640F1A"
+      },
+      "emissive": {
+        "flame": "#F7780D",
+        "flameCore": "#FDD059"
+      },
+      "slots": {
+        "CROWN": {
+          "kind": "FLAME",
+          "shape": "火焰冠：從身體後上方包覆的火舌（3 層 billboard 四邊形，外 flame、內 flameCore），總高 +7，頂端 1 顆跳躍火星",
+          "anchor": [
+            180,
+            0.9
+          ],
+          "color": "flame / flameCore（emissive）"
+        },
+        "AURA": {
+          "kind": "FLAME_SHELL",
+          "shape": "全身火焰光暈 halo ×1.6 強度＋上升火星粒子",
+          "color": "flame"
+        },
+        "CORE": {
+          "kind": "GLOW",
+          "shape": "內核 flameCore 發光",
+          "color": "flameCore"
+        }
+      },
+      "refs": [
+        "icons/fire_slime_sr2.png",
+        "icons/fire_plort_sr2.png"
+      ]
+    },
+    "quantum": {
+      "batch": 4,
+      "name_zh": "量子史萊姆",
+      "in_sr2": false,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Fruit",
+      "favorite": "Phase Lemon",
+      "behaviour": "產生「幽靈」殘影並瞬移到殘影位置",
+      "icon_sample": "#E0C344",
+      "palette": {
+        "sheen": "#FFF9DD",
+        "light": "#FFEC9A",
+        "main": "#EAC41C",
+        "shadow": "#BB8A0E",
+        "core": "#9B6C08",
+        "outline": "#754D04",
+        "ink": "#473C0A",
+        "mouthIn": "#64361A",
+        "swirl": "#AF6D1C"
+      },
+      "emissive": {
+        "ghost": "#FFF772"
+      },
+      "slots": {
+        "PATTERN": {
+          "kind": "SWIRL",
+          "shape": "頭頂 1 個琥珀色漩渦紋（swirl，半徑 3）＋ 身體半透明度提高 15%",
+          "color": "swirl"
+        },
+        "BASE": {
+          "kind": "SKIRT",
+          "shape": "底部波紋流痕：3 段向下滴落的扁平波紋盤（寬 1.3× 身體，高 1）",
+          "anchor": [
+            0,
+            0.0
+          ],
+          "color": "shadow"
+        },
+        "AURA": {
+          "kind": "GHOST",
+          "shape": "殘影：同網格以 ghost 色、alpha 30% 偏移 0.5–1.5 格繪製 1–2 隻，0.5 秒淡出",
+          "color": "ghost"
+        }
+      },
+      "refs": [
+        "icons/quantum_slime_sr1.png",
+        "icons/quantum_gordo_sr1.png",
+        "（SR2 尚未收錄：依 SR1 造型以 SR2 材質重製）"
+      ]
+    },
+    "dervish": {
+      "batch": 4,
+      "name_zh": "旋風史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Fruit",
+      "favorite": "Prickle Pear",
+      "behaviour": "乘龍捲風高速移動",
+      "icon_sample": "#7E4A89",
+      "palette": {
+        "sheen": "#FBE8FF",
+        "light": "#CA9BD4",
+        "main": "#AB4DBF",
+        "shadow": "#7F3999",
+        "core": "#652D7E",
+        "outline": "#4A2160",
+        "ink": "#3E1447",
+        "mouthIn": "#5E1949",
+        "ring": "#8B86A9",
+        "ringDark": "#573C5D"
+      },
+      "emissive": {},
+      "slots": {
+        "BELT": {
+          "kind": "SATURN_RING",
+          "shape": "土星環：外徑 1.75×身體、內徑 1.05×、厚 1.2 的扁環（32 段），上面 ring、下面 ringDark，2 道同心深紋；繞 y 軸自轉 0.5 Hz",
+          "anchor": [
+            0,
+            0.38
+          ],
+          "color": "ring / ringDark"
+        },
+        "PATTERN": {
+          "kind": "BANDS",
+          "shape": "身體 2 道水平深紫帶（像行星帶）",
+          "color": "shadow"
+        },
+        "AURA": {
+          "kind": "CYCLONE",
+          "shape": "移動時腳下白色旋風粒子柱（高 2 格）",
+          "color": "#F0F0FF"
+        }
+      },
+      "refs": [
+        "icons/dervish_slime_sr2.png",
+        "icons/dervish_gordo_sr2.png",
+        "steam/sr2_steam_09.jpg（左上土星環＋龍捲風）"
+      ]
+    },
+    "tangle": {
+      "batch": 4,
+      "name_zh": "藤蔓史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Painted Hen",
+      "behaviour": "甩出藤蔓抓取物品",
+      "icon_sample": "#26D083",
+      "palette": {
+        "sheen": "#DDFFF0",
+        "light": "#90EFC4",
+        "main": "#1ADA83",
+        "shadow": "#0DAF76",
+        "core": "#079064",
+        "outline": "#036D4F",
+        "ink": "#0A472C",
+        "mouthIn": "#343F34",
+        "petal": "#F3C635",
+        "petalLight": "#EBE469",
+        "vine": "#358752"
+      },
+      "emissive": {},
+      "slots": {
+        "CROWN": {
+          "kind": "CENTER",
+          "shape": "頭頂大花：2 層，外層 6 片葉綠色長葉（3.5×1.6×0.4）、內層 6 片黃花瓣（3×1.8×0.4），兩層錯開 30°、幾乎平貼頭頂（上仰 10°），花心 2 直徑 vine 色",
+          "anchor": [
+            0,
+            1.0
+          ],
+          "color": "petal / petalLight / vine"
+        },
+        "AURA": {
+          "kind": "VINES",
+          "shape": "抓取時從身體甩出 2–3 條藤蔓（0.6 粗貝茲鏈 12 節，帶葉）",
+          "color": "vine"
+        },
+        "FACE": {
+          "kind": "WIDE_SMILE",
+          "shape": "寬笑：mouthW 2.4、mouthCurve 0.9、mouthX 0（原作 caption：wide smile）",
+          "color": "ink"
+        }
+      },
+      "refs": [
+        "icons/tangle_slime_sr2.png",
+        "icons/tangle_gordo_sr2.png",
+        "steam/sr2_steam_03.jpg（左上綠色頭頂花）",
+        "youtube/tangle_G_D0GkBS2yw.jpg（3D 三隻：花瓣層次）",
+        "youtube/tangle_lqHzXPCKKHI.jpg（實機）",
+        "youtube/tangle_pjpV8b1TbtE.jpg（3D）"
+      ]
+    },
+    "mosaic": {
+      "batch": 4,
+      "name_zh": "馬賽克史萊姆",
+      "in_sr2": false,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Veggie",
+      "favorite": "Silver Parsnip",
+      "behaviour": "玻璃磚反光造成眩光／傷害",
+      "icon_sample": "#336396",
+      "palette": {
+        "sheen": "#DEEEFF",
+        "light": "#82AAD4",
+        "main": "#1B6BBF",
+        "shadow": "#0F4499",
+        "core": "#09327E",
+        "outline": "#052260",
+        "ink": "#0A2847",
+        "mouthIn": "#342649",
+        "tileA": "#65E58A",
+        "tileB": "#E1A861",
+        "tileC": "#2F9196",
+        "tileD": "#2F308C",
+        "glass": "#C0F1F2"
+      },
+      "emissive": {},
+      "slots": {
+        "PATTERN": {
+          "kind": "TILES",
+          "shape": "全身彩色玻璃磚：3×3～4×4 px 不規則多邊形磚，tileA–D 隨機 + 1 px glass 白縫；外殼 alpha 提高到 75%",
+          "color": "tileA–D / glass"
+        },
+        "AURA": {
+          "kind": "GLINT",
+          "shape": "四角星閃光（2 個，左上與右下，每 1.5 秒交替）",
+          "color": "#FFFFFF"
+        }
+      },
+      "refs": [
+        "icons/mosaic_slime_sr1.png",
+        "icons/mosaic_gordo_sr1.png",
+        "（SR2 尚未收錄：依 SR1 造型以 SR2 材質重製）"
+      ]
+    },
+    "saber": {
+      "batch": 4,
+      "name_zh": "劍齒史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.08,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.82,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.48,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Thundercluck",
+      "behaviour": "高敏捷撲擊；會叼起食物",
+      "icon_sample": "#C89A68",
+      "palette": {
+        "sheen": "#FFF6ED",
+        "light": "#E7CFB5",
+        "main": "#D2A26D",
+        "shadow": "#A87753",
+        "core": "#8B5F43",
+        "outline": "#694532",
+        "ink": "#47331D",
+        "mouthIn": "#643330",
+        "muzzle": "#9C6F44",
+        "tusk": "#F4E6CC",
+        "tuskShade": "#C9B48F"
+      },
+      "emissive": {},
+      "slots": {
+        "FACE": {
+          "kind": "TUSKS",
+          "shape": "2 根劍齒：從上唇兩端（mouthX ±0.9）往下垂在下唇外側，0.9 粗、長 3.5、微內彎錐體；眼睛上方 2 個小眉丘（1.4×0.6×0.5 的凸塊，main 亮一階）；下半臉 muzzle 色口吻。3D 原作沒有耳朵（圖示上像耳朵的是眉丘）",
+          "color": "tusk / tuskShade / muzzle"
+        },
+        "PATTERN": {
+          "kind": "STRIPES",
+          "shape": "背部 3 道短 muzzle 色條紋（SR1 劍齒虎紋）",
+          "color": "muzzle"
+        }
+      },
+      "refs": [
+        "icons/saber_slime_sr2.png",
+        "icons/saber_gordo_sr2.png",
+        "icons/saber_sketch_sr1.png",
+        "youtube/saber_yevHIZWwBL0.jpg（官方 3D 主視覺：劍齒、眉丘）",
+        "youtube/saber_tTuGuDD7Ta8.jpg（Gordo 3D 近景）"
+      ]
+    },
+    "yolky": {
+      "batch": 4,
+      "name_zh": "蛋黃史萊姆",
+      "in_sr2": true,
+      "largo": false,
+      "size_vs_pink": {
+        "xz": 0.95,
+        "y": 0.85
+      },
+      "hitbox_blocks": {
+        "w": 0.72,
+        "h": 0.6
+      },
+      "largo_hitbox_blocks": null,
+      "hover_blocks": 0,
+      "diet": "None",
+      "favorite": "—",
+      "behaviour": "從雞窩出生、不進食；讓附近母雞產下巨蛋；不能成為 Largo（使用者 2026-11-29 決定，同原作）",
+      "icon_sample": "#F0A830",
+      "palette": {
+        "sheen": "#FFF2DD",
+        "light": "#FFD99A",
+        "main": "#FAA81E",
+        "shadow": "#C8700F",
+        "core": "#A55508",
+        "outline": "#7D3C04",
+        "ink": "#47300A",
+        "mouthIn": "#642D1A",
+        "white": "#FFF3CB",
+        "whiteEdge": "#F6DD89"
+      },
+      "emissive": {
+        "warm": "#FFE680"
+      },
+      "slots": {
+        "BASE": {
+          "kind": "SKIRT",
+          "shape": "荷包蛋白裙：直徑 1.9×蛋黃、厚 1.2、外緣圓角半徑 0.6 的不規則扁圓盤（12 段外緣隨機 ±0.6），white，外緣 whiteEdge；蛋黃是半透明琥珀色圓頂，只有兩顆小黑點眼、平常不畫嘴",
+          "anchor": [
+            0,
+            0.0
+          ],
+          "color": "white / whiteEdge"
+        },
+        "CORE": {
+          "kind": "GLOW",
+          "shape": "溫暖金色蛋黃核（warm，弱發光 0.4）",
+          "color": "warm"
+        },
+        "FACE": {
+          "kind": "SLEEPY",
+          "shape": "預設 happy 瞇眼＋ mouthW 1.2",
+          "color": "ink"
+        }
+      },
+      "refs": [
+        "icons/yolky_slime_sr2.png",
+        "icons/yolky_plort_sr2.png",
+        "youtube/yolky_KTF6gDR0SiQ.jpg（3D 側面：蛋白裙厚度）",
+        "youtube/yolky_po3N6ef4kTA.jpg（3D 正面：琥珀蛋黃）",
+        "youtube/yolky_rpBA8xMO8Ik.jpg（實機）",
+        "youtube/yolky_2BuvC4JI47g.jpg（實機）",
+        "youtube/yolky_o21iNNxiUjc.jpg（實機群體）"
+      ]
+    },
+    "twin": {
+      "batch": 4,
+      "name_zh": "雙子史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.0
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.75
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.35
+      },
+      "hover_blocks": 0,
+      "diet": "Fruit",
+      "favorite": "Polaricherry",
+      "behaviour": "雙子傳送門：在兩個相位間切換",
+      "icon_sample": "#EF4355",
+      "palette": {
+        "sheen": "#FFDDE1",
+        "light": "#FF9AA5",
+        "main": "#F91E35",
+        "shadow": "#C70F35",
+        "core": "#A4082D",
+        "outline": "#7D0425",
+        "ink": "#470A10",
+        "mouthIn": "#640F1E",
+        "blue": "#78D2F7",
+        "blueDeep": "#3FA8E8",
+        "orbPale": "#E8F6FF"
+      },
+      "emissive": {},
+      "slots": {
+        "PATTERN": {
+          "kind": "SPLIT_SWIRL",
+          "shape": "紅身體＋一側淡青色新月：分界是從頭頂偏右往下的弧線，青色約佔身體 35%（貼圖 overlay，分界 1 px 柔邊）；眼睛一顆在紅區、一顆在青區，青區的眼睛用紅色、紅區的用藍色",
+          "color": "main / blue / blueDeep"
+        },
+        "AURA": {
+          "kind": "ORBITERS",
+          "shape": "2 顆小球（直徑 2.5，一顆 main 紅、一顆 orbPale 淡白藍，有高光）繞身體公轉 0.4 Hz，高度 h 0.9 與 0.3 交錯；相位切換時互換顏色",
+          "color": "main / blue"
+        }
+      },
+      "refs": [
+        "icons/twin_slime_sr2.png",
+        "icons/twin_gordo_sr2.png",
+        "youtube/twin_sNGHsa9tA98.jpg（官方 3D：新月分色、公轉球）",
+        "youtube/twin_WYNMekGNwGI.jpg（右側 3D）"
+      ]
+    },
+    "sloomber": {
+      "batch": 4,
+      "name_zh": "睡眠史萊姆",
+      "in_sr2": true,
+      "largo": true,
+      "size_vs_pink": {
+        "xz": 1.0,
+        "y": 1.15
+      },
+      "hitbox_blocks": {
+        "w": 0.75,
+        "h": 0.85
+      },
+      "largo_hitbox_blocks": {
+        "w": 1.35,
+        "h": 1.53
+      },
+      "hover_blocks": 0,
+      "diet": "Meat",
+      "favorite": "Candied Hen",
+      "behaviour": "睡眠光環（Sleep Aura）：使附近生物昏睡",
+      "icon_sample": "#DEAFFF",
+      "palette": {
+        "sheen": "#F9EFFF",
+        "light": "#ECD0FF",
+        "main": "#D497FF",
+        "shadow": "#9F75CC",
+        "core": "#805EA8",
+        "outline": "#5E4680",
+        "ink": "#382247",
+        "mouthIn": "#592449",
+        "cloud": "#EFCBFF",
+        "cloudShade": "#AE97F3",
+        "topBlue": "#99B5FF"
+      },
+      "emissive": {
+        "sparkle": "#FFFFFF",
+        "dream": "#F4A3FC"
+      },
+      "slots": {
+        "BASE": {
+          "kind": "SKIRT",
+          "shape": "夢雲：底部 7–9 顆雲朵球（直徑 2.5–4）環繞，cloud → cloudShade",
+          "anchor": [
+            0,
+            0.05
+          ],
+          "color": "cloud / cloudShade"
+        },
+        "PATTERN": {
+          "kind": "GRADIENT",
+          "shape": "身體上藍（topBlue）→ 下粉（dream）垂直漸層；鐘形（水母狀）：頂部 DOME_UP ×1.6、外殼不透明度 −10%",
+          "color": "topBlue / dream"
+        },
+        "AURA": {
+          "kind": "SLEEP",
+          "shape": "四角星 sparkle 與「z」粒子；Sleep Aura 半徑 4 格淡紫光暈（eyes 層 alpha 15%）",
+          "color": "sparkle / dream"
+        },
+        "FACE": {
+          "kind": "SLEEPY",
+          "shape": "預設 sleeping 表情（eyeOpen 0、eyeArc −0.8）",
+          "color": "ink"
+        }
+      },
+      "refs": [
+        "icons/sloomber_slime_sr2.png",
+        "icons/sloomber_gordo_sr2.png",
+        "steam/sr2_steam_08.jpg（夢境色調參考）",
+        "youtube/sloomber_evcJbHD397A.jpg（3D 鐘形側面）",
+        "youtube/sloomber_dYgyOjZSFjc.jpg（實機近景）",
+        "youtube/sloomber_VBSTS6yFiuA.jpg（實機群體）",
+        "youtube/sloomber_T7GHqmXT9Vg.jpg（實機）",
+        "youtube/sloomber_RzcZ3pWjVnw.jpg（實機）",
+        "youtube/sloomber_6aLiwRAJRa8.jpg（夜間群體）"
+      ]
+    }
+  }
+}
