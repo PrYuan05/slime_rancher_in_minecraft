@@ -783,6 +783,115 @@ def _():
     return {"": g}
 
 
+# ---------------------------------------------------------------- 大型精煉爐（SR2 精煉爐：深槍灰球殼、淺灰環帶、萊姆綠煙囪、投入艙口、橘黃底座）
+GUN = dict(W=H(45, 4, 80), L=H(40, 3, 68), B=H(210, 8, 55), b=H(212, 9, 51), S=H(220, 12, 43), D=H(232, 16, 34), O=H(245, 20, 25))
+ORG = dict(W=H(50, 30, 99), L=H(44, 56, 98), B=H(36, 78, 96), b=H(34, 80, 92), S=H(26, 84, 84), D=H(16, 84, 71), O=H(8, 82, 56))
+
+
+@tex("refinery_casing", "chiseled")
+def _():
+    """精煉爐外殼方塊（玩家蓋結構用）：深槍灰金屬板，1 px 斜面外框，四角 2×2 鉚釘（上暗下亮＝凹陷的螺孔），中央一道橫向接縫。"""
+    g = panel(GUN)
+    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):           # 鉚釘貼著四個角（不排成眼睛）
+        g[y][x] = GUN["O"]; g[y][x + 1] = GUN["O"]; g[y + 1][x] = GUN["S"]; g[y + 1][x + 1] = GUN["S"]
+    for x, y in ((6, 6), (7, 6), (9, 9), (9, 10), (5, 10), (6, 10), (10, 4), (11, 4), (4, 7), (4, 8)):   # 金屬板的微差簇
+        g[y][x] = GUN["b"] if g[y][x] == GUN["B"] else GUN["B"]
+    return {"": g}
+
+
+@tex("refinery_base_top", "chiseled")
+def _():
+    """精煉爐底座方塊頂面：橘黃金屬底板（SR2 圖示的底盤），四角深色螺栓。"""
+    g = panel(ORG)
+    for x, y in ((6, 4), (7, 4), (9, 7), (10, 7), (5, 9), (5, 10), (8, 11), (9, 11)):   # 金屬板的微差簇
+        g[y][x] = ORG["b"] if g[y][x] == ORG["B"] else ORG["B"]
+    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
+        g[y][x] = GUN["D"]; g[y][x + 1] = GUN["D"]; g[y + 1][x] = GUN["S"]; g[y + 1][x + 1] = GUN["S"]
+    return {"": g}
+
+
+@tex("refinery_base_side", "chiseled")
+def _():
+    """精煉爐底座方塊側面：上 4 px 是橘黃底板的厚度，下面是深槍灰底座＋兩道通風槽。"""
+    g = panel(GUN, mottle=False)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            g[y][x] = GUN["B"] if (x + y) % 5 else GUN["b"]
+    for y, ks in ((0, "W"), (1, "L"), (2, "B"), (3, "S")):
+        for x in range(16):
+            g[y][x] = ORG[ks]
+    for y0 in (7, 11):
+        for x in range(4, 12):
+            g[y0 - 1][x] = GUN["S"]; g[y0][x] = GUN["O"]; g[y0 + 1][x] = GUN["L"]
+    for y in range(4, 16):
+        g[y][15] = GUN["S"] if y < 15 else GUN["O"]
+    return {"": g}
+
+
+@tex("refinery_terminal_front", "chiseled", glow=True)
+def _():
+    """精煉爐終端正面（結構未組成前的樣子）：深槍灰面板、上方青色小螢幕、下方萊姆綠圓鈕。"""
+    g = panel(GUN)
+    glow = blank()
+    for y in range(3, 8):
+        for x in range(3, 13):
+            c = CYAN["S"] if (y in (3, 7) or x in (3, 12)) else CYAN["B"]
+            g[y][x] = c; glow[y][x] = c
+    for x in range(4, 9):
+        g[4][x] = CYAN["W"]; glow[4][x] = CYAN["W"]
+        g[5][x] = CYAN["L"]; glow[5][x] = CYAN["L"]
+    for x in range(4, 7):
+        g[6][x] = LIME["B"]; glow[6][x] = LIME["B"]
+    def btn(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 11)
+        return LIME["W"] if tt < -2 else LIME["L"] if tt < 0 else LIME["B"] if tt < 2 else LIME["S"]
+    disc(g, 8, 11, 3.0, btn, ring=1.5)                           # 環狀按鈕（和艙口同一語言）
+    disc(glow, 8, 11, 3.0, btn, ring=1.5)
+    disc(g, 8, 11, 1.5, lambda x, y, d: GUN["D"])
+    return {"": g, "_glow": glow}
+
+
+@tex("refinery_shell", "planks")
+def _():
+    """組成後的球殼（16 邊形每面只看得到 ~6–9 px，所以只用橫向條帶）：深槍灰金屬板，每帶最下一行是接縫。"""
+    rows = [["W", "L", "B", "S"], ["L", "B", "b", "S"], ["L", "B", "b", "D"], ["B", "b", "S", "D"]]
+    g = blank()
+    for band in range(4):
+        for j, k in enumerate(rows[band]):
+            for x in range(16):
+                kk = k
+                if k in ("B", "b") and (x + band * 5) % 7 in (0, 1):
+                    kk = "b" if k == "B" else "B"
+                g[band * 4 + j][x] = GUN[kk]
+    for band in range(4):                                       # 鉚釘（2 px，錯開）
+        x = (band * 7 + 3) % 14
+        g[band * 4 + 1][x] = GUN["D"]; g[band * 4 + 1][x + 1] = GUN["D"]
+    return {"": g}
+
+
+@tex("refinery_hatch", "chiseled", glow=True)
+def _():
+    """投入艙口（送進物品的地方）：深槍灰艙門、上緣橘色護唇、中央萊姆綠凸環＋深色投入孔＋內圈小綠環、門上兩顆綠色指示燈。"""
+    g = panel(GUN)
+    glow = blank()
+    for x in range(1, 15):
+        g[1][x] = ORG["W"] if x < 6 else ORG["L"]; g[2][x] = ORG["B"]; g[3][x] = ORG["S"]
+    def ring(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 9.5)
+        return LIME["W"] if tt < -3 else LIME["L"] if tt < -1 else LIME["B"] if tt < 2 else LIME["S"]
+    disc(g, 8, 9.5, 4.6, ring, ring=3.0)
+    disc(glow, 8, 9.5, 4.6, ring, ring=3.0)
+    def hole(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 9.5)
+        return GUN["O"] if tt < -1 else GUN["D"]
+    disc(g, 8, 9.5, 3.0, hole)
+    disc(g, 8, 9.5, 1.6, lambda x, y, d: LIME["B"], ring=0.6)
+    disc(glow, 8, 9.5, 1.6, lambda x, y, d: LIME["B"], ring=0.6)
+    for x, y in ((2, 13), (3, 13), (12, 13), (13, 13)):          # 兩顆綠色指示燈放在下方兩角（放上方會和圓環排成一張臉）
+        g[y][x] = LIME["L"]; glow[y][x] = LIME["L"]
+    return {"": g, "_glow": glow}
+
+
 def main():
     for name, (kind, glow, fn) in TEX.items():
         for suf, g in fn().items():

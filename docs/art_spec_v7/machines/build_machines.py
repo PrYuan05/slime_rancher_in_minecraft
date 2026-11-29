@@ -85,7 +85,9 @@ class Machine:
             self.box([cx - r, y0, cz - s / 2], [cx + r, y1 + dy, cz + s / 2],
                      {"side": side, "up": cap, "down": cap}, rot=ang, origin=[cx, y0, cz],
                      glow=("north", "south", "east", "west") if glow else None, bake=bake,
-                     faces={"up": {"uv": [8, 8, 9, 9]}, "down": {"uv": [8, 8, 9, 9]}})
+                     faces={"up": {"uv": [8, 8, 9, 9]}, "down": {"uv": [8, 8, 9, 9]},
+                            **({d: {"uv": [4, 5, 4 + min(9, s), min(11, 5 + (y1 - y0))]} for d in ("north", "south", "east", "west")}
+                               if side == "lime_light" else {})})            # 燈條貼圖的萊姆綠在第 3–12 欄、第 5–10 列，側面從 (4, 5) 開始取
         return self
 
     def cap_square(self, cx, cz, r, y, t, glow=False, h=0.5):
@@ -106,21 +108,71 @@ def machine(*a, **k):
     return m
 
 
-# 1. 精煉爐（3×3×3）
-m = machine("refinery", "精煉爐 Refinery", 3, 3, 3, "refinery",
-            "圓頂儲槽（16 邊形，米白直條紋）坐在深藍底座上；腰部萊姆綠發光環；正面圓形觀察窗＋下方狀態螢幕；左側投料斗頂面是萊姆綠功能口；右側出料口。",
-            {"左側投料斗頂面（功能口）": "射入／丟入晶粉與資源", "正面螢幕": "開啟精煉爐 GUI", "右側出料口": "取出成品"},
-            "觀察窗內資源圖示繞圈（BER）；腰環呼吸 0.5 Hz；投料時天線閃一下",
-            ["fandom_Refinery_SR2.jpg", "yt_QV_qhp5ZLOM.jpg"])
-m.box([0, 0, 0], [48, 4, 48], "navy_panel").box([2, 4, 2], [46, 5, 46], {"side": "lime_light", "up": "navy_panel"}, glow=("north", "south", "east", "west"))
-m.cyl16(24, 24, 18, 5, 36, "cream_stave", up="cream_panel")
-m.cyl16(24, 24, 19.6, 19, 22, "lime_light", up="lime_light", glow=True)
-m.cyl16(24, 24, 14, 36, 41, "cream_stave", up="cream_panel").cyl16(24, 24, 8, 41, 45, "navy_vent", up="navy_panel").cap_square(24, 24, 8, 45, "navy_vent")
-m.box([23, 45, 23], [25, 48, 25], "lime_light", glow=True)
-m.box([16, 18, 40], [32, 34, 44], "cream_panel", faces={"south": {"tex": "window_frame"}})
-m.box([16, 3, 43], [32, 19, 47], "navy_panel", faces={"south": {"tex": "screen", "glow": "screen_glow"}})
-m.box([0, 20, 16], [16, 34, 32], {"side": "navy_vent", "up": "port_ring"}, glow=("up",))
-m.box([38, 8, 16], [48, 24, 32], {"side": "metal_band", "east": "port_ring"}, glow=("east",))
+# 1. 精煉爐（玩家蓋 3×3×3 結構 → 終端組成 → 變成 SR2 的球形精煉爐）
+REF_PATTERN = [                                                              # 由後（z=0）往前（z=2）；B 底座、C 外殼、T 終端、. 空氣
+    ["BBB", "BBB", "BBB"],                                                   # 第 1 層（y=0）
+    ["CCC", "C.C", "CTC"],                                                   # 第 2 層（y=1）：中間留空當爐膛，正面中間是終端
+    [".C.", "CCC", ".C."],                                                   # 第 3 層（y=2）：十字形，四角留空 → 輪廓接近圓形
+]
+m = machine("refinery_unformed", "精煉爐結構（玩家要蓋的 3×3×3）", 3, 3, 3, "refinery（終端）＋ refinery_casing ＋ refinery_base",
+            "玩家照藍圖蓋：第 1 層 9 塊底座、第 2 層 8 塊（7 外殼＋正面中間的終端，中心留空）、第 3 層十字形 5 塊外殼。蓋好後對終端操作即組成。",
+            {"終端（refinery）": "空手右鍵：結構完整就組成；不完整時顯示缺哪幾格（幽靈方塊）"},
+            "組成時從終端往外一格一格亮起萊姆綠，最後換成球形外觀", ["fandom_Refinery_SR2.jpg"])
+for ly, layer in enumerate(REF_PATTERN):
+    for lz, row in enumerate(layer):
+        for lx, ch in enumerate(row):
+            if ch == ".":
+                continue
+            f, to_ = [lx * 16, ly * 16, lz * 16], [lx * 16 + 16, ly * 16 + 16, lz * 16 + 16]
+            if ch == "B":
+                m.box(f, to_, {"up": "refinery_base_top", "side": "refinery_base_side", "down": "refinery_casing"})
+            elif ch == "C":
+                m.box(f, to_, "refinery_casing")
+            else:
+                m.box(f, to_, "refinery_casing", faces={"south": {"tex": "refinery_terminal_front", "glow": "refinery_terminal_front_glow"}})
+
+m = machine("refinery", "精煉爐 Refinery（組成後）", 3, 3, 4, "refinery",
+            "SR2 精煉爐：深槍灰球殼（16 邊形分層疊出球體）、中段淺灰環帶、頂上三根煙囪（萊姆綠環發光）、正面投入艙口（萊姆綠凸環＋深色投入孔，上方橘色護簷）、四角直立管線、橘黃底座。",
+            {"正面投入艙口（原本終端那格）": "射入／丟入晶粉與資源（送進物品的地方）",
+             "艙口上方的護簷": "空手右鍵開精煉爐 GUI（原本終端的功能）"},
+            "投入時艙口萊姆綠環亮一圈、煙囪冒一團白煙；運作中三根煙囪的綠環依序呼吸",
+            ["fandom_Refinery_SR2.jpg（使用者提供的 Fandom 圖示）"])
+m.box([0, 0, 0], [48, 2, 48], {"up": "refinery_casing", "side": "refinery_base_side"},
+      faces={d: {"uv": [0, 4, 16, 6]} for d in ("north", "south", "east", "west")})
+m.box([1, 2, 1], [47, 4, 47], {"up": "refinery_base_top", "side": "refinery_base_side"},
+      faces={d: {"uv": [0, 0, 16, 2]} for d in ("north", "south", "east", "west")})
+CY, RS = 26.0, 22.0                                                          # 球心 y、球半徑：撐滿 3×3×3（寬 44 px ≈ 2.75 格，底 y 4、頂 y 48）
+bands = [4, 6, 9, 13, 18, 24, 30, 35, 40, 44, 47, 48]
+for k, (y0, y1) in enumerate(zip(bands, bands[1:])):
+    yn = min(max(CY, y0), y1)                                                # 這一層裡最靠近球心的高度 → 半徑最大處
+    r = math.sqrt(max(0.0, RS * RS - (yn - CY) ** 2))
+    m.cyl16(24, 24, r, y0, y1, "refinery_shell", up="refinery_casing")      # 頂面取外殼貼圖中央的中灰色
+    w = 2 * r * math.tan(math.radians(11.25))
+    for q in range(8):
+        for d in ("north", "south", "east", "west"):
+            m.el[-1 - q]["faces"][d]["uv"] = [0, (k * 5) % 12, min(16, w), (k * 5) % 12 + (y1 - y0)]
+m.cyl16(24, 24, 22.8, 27, 31, "metal_band", up="metal_band")                 # 中段淺灰環帶
+for cx, y0, y1 in ((13, 42, 52), (24, 45, 56), (35, 42, 52)):                # 三根煙囪（中間最高），冒出結構頂部；頂端一圈萊姆綠
+    m.cyl16(cx, 24, 3.0, y0, y1 - 1.8, "metal_band", up="metal_band")
+    m.cyl16(cx, 24, 3.4, y1 - 1.8, y1, "lime_light", up="refinery_casing", glow=True)
+for phi in (45, 135, 225, 315):                                              # 四根管線：上段貼著球身直立，下段斜 22.5° 往外接到底座
+    a = math.radians(phi)
+    ux, uz = math.cos(a), math.sin(a)
+    tx_, tz_ = 24 + ux * 22.0, 24 + uz * 22.0
+    m.box([tx_ - 1, 14, tz_ - 1], [tx_ + 1, 27, tz_ + 1], "metal_band")       # 上段（接到環帶）
+    bx_, bz_ = 24 + ux * 25.2, 24 + uz * 25.2                                # 下段的底端（在底座上）
+    yr = -phi
+    tilt = 22.5
+    while yr <= -90:
+        yr += 180; tilt = -tilt
+    while yr > 90:
+        yr -= 180; tilt = -tilt
+    m.box([bx_ - 1, 4, bz_ - 1], [bx_ + 1, 15, bz_ + 1], "metal_band", rot=yr, tilt=("z", tilt), origin=[bx_, 4, bz_])
+m.box([16.5, 8, 42.0], [31.5, 24, 46.5], "refinery_casing",                  # 正面投入艙口（原本終端那格）
+      faces={"south": {"tex": "refinery_hatch", "glow": "refinery_hatch_glow", "uv": [0.5, 0, 15.5, 16]}})
+m.box([15.5, 24, 41.0], [32.5, 26, 47.5], {"up": "refinery_base_top", "side": "refinery_base_side"},   # 艙口上方的橘色護簷
+      faces={d: {"uv": [0, 0, 16, 2]} for d in ("north", "south", "east", "west")})
+
 
 # 2. 晶粉市場（5×2×4）
 m = machine("plort_market", "晶粉市場 Plort Market", 5, 2, 4, "plort_market_board",
@@ -568,6 +620,35 @@ def write_soil_models():
     (res / "blockstates/nutrient_soil.json").write_text(json.dumps(bs, indent=2) + "\n", encoding="utf-8")
 
 
+def refinery_blueprint(path):
+    """給玩家看的建造藍圖：三層俯視（後→前由上往下），每格放該方塊的貼圖。"""
+    from PIL import ImageFont
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 15)   # 中文字型（沒有就退回預設字型）
+    except OSError:
+        font = ImageFont.load_default()
+    cell, gap = 56, 40
+    W_ = 3 * (3 * cell) + 4 * gap
+    img = Image.new("RGB", (W_, 3 * cell + 100), (34, 36, 46))
+    d = ImageDraw.Draw(img)
+    texmap = {"B": "refinery_base_top", "C": "refinery_casing", "T": "refinery_terminal_front"}
+    names = {"B": "底座", "C": "外殼", "T": "終端"}
+    for ly, layer in enumerate(REF_PATTERN):
+        x0 = gap + ly * (3 * cell + gap)
+        d.text((x0, 8), f"第 {ly + 1} 層", fill="white", font=font)
+        for lz, row in enumerate(layer):
+            for lx, ch in enumerate(row):
+                x, y = x0 + lx * cell, 30 + lz * cell
+                if ch == ".":
+                    d.rectangle([x + 2, y + 2, x + cell - 3, y + cell - 3], outline=(80, 84, 96))
+                    continue
+                tx = Image.fromarray((tex(texmap[ch]) * 255).astype("uint8")).convert("RGB").resize((cell - 4, cell - 4), Image.NEAREST)
+                img.paste(tx, (x + 2, y + 2))
+        d.text((x0, 30 + 3 * cell + 8), "↓ 正面（玩家站這邊）", fill=(190, 230, 190), font=font)
+    d.text((gap, 30 + 3 * cell + 30), "底座 ×9　外殼 ×12　終端 ×1；空格＝必須是空氣（第 2 層中心是爐膛）", fill="white", font=font)
+    img.save(path)
+
+
 def main():
     write_soil_models()
     out = HERE / "previews"
@@ -586,6 +667,7 @@ def main():
         img.save(out / f"{m.id}.png", optimize=True)
         tiles.append((m, img))
         data["machines"].append(export_json(m))
+    refinery_blueprint(out / "refinery_blueprint.png")
     (HERE / "machines.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     cw, ch, cols = 440, 440, 4
     rows = (len(tiles) + cols - 1) // cols

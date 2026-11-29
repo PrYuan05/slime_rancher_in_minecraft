@@ -32,6 +32,7 @@
 | `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
 | `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
 | `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
+| `docs/collab/machines_plan.md`（精煉爐段落）、`previews/refinery_blueprint.png`、`refinery_unformed.png`、`refinery.png` | **大型精煉爐**：玩家蓋 3×3×3 結構（底座 ×9、外殼 ×12、終端 ×1；第 2 層中心與第 3 層四角必須是空氣）→ 空手右鍵終端組成 → 變成 SR2 球形精煉爐（球殼、環帶、三根綠環煙囪、投入艙口、四角管線、橘黃底座）；拆除還原、相容舊 `refinery` 方塊、建議配方 | Done |
 | `docs/art_spec_v7/CHICKEN_REVIEW.md` | Hen Hen 雞群評價：三隻像「換了顏色的原版雞」；問題依嚴重度：體型直立（SR2 是橫向胖橢圓）、Roostro 配色顛倒（應為墨綠身體＋栗棕頭頸）、Chickadoo 太黃（應為杏橘）、Hen Hen 偏冷灰、雞冠方磚、嘴太大；附 SR2 取色與修改尺寸 | Done |
 | `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
 | `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
@@ -67,9 +68,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:11:07 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:22:08 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1b83e3e` (`1b83e3e8b640a5d9e62d4cfa6a9fa652c4b0818a`)
+- **HEAD Commit**: `1a398f4` (`1a398f427ad4f5416215b8a2eab82568b9437a3c`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -363,15 +364,39 @@ A	tools/texture_audit/inspect_texture.py
 ```text
 M docs/art_spec_v7/machines/build_machines.py
  M docs/art_spec_v7/machines/machines.json
+ M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/previews/_all.png
- M docs/art_spec_v7/machines/previews/garden_corner.png
- M docs/art_spec_v7/machines/previews/garden_dome.png
- M docs/art_spec_v7/machines/previews/garden_plot.png
+ M docs/art_spec_v7/machines/previews/auto_feeder.png
+ M docs/art_spec_v7/machines/previews/plort_collector.png
+ M docs/art_spec_v7/machines/previews/refinery.png
+ M docs/art_spec_v7/machines/previews/slime_music_box.png
+ M docs/art_spec_v7/machines/textures/README.md
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
+ M docs/art_spec_v7/machines/textures/nutrient_crystal.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
+?? docs/art_spec_v7/machines/previews/refinery_blueprint.png
+?? docs/art_spec_v7/machines/previews/refinery_unformed.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_side.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_base_top.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_casing.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_hatch_glow.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_shell.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
+?? docs/art_spec_v7/machines/textures/refinery_base_side.png
+?? docs/art_spec_v7/machines/textures/refinery_base_top.png
+?? docs/art_spec_v7/machines/textures/refinery_casing.png
+?? docs/art_spec_v7/machines/textures/refinery_hatch.png
+?? docs/art_spec_v7/machines/textures/refinery_hatch_glow.png
+?? docs/art_spec_v7/machines/textures/refinery_shell.png
+?? docs/art_spec_v7/machines/textures/refinery_terminal_front.png
+?? docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
 - `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
 - `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
 - `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
@@ -381,5 +406,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
 - `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
 - `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
-- `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

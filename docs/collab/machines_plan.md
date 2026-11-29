@@ -10,7 +10,7 @@
 | 檔案 | 內容 |
 | :-- | :-- |
 | **本檔** | 設計方向、9 台機器規格、圍欄範圍系統、技術架構、實作順序 |
-| `docs/art_spec_v7/machines/textures/` | **34 張 16×16 貼圖**（27 張材質＋7 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
+| `docs/art_spec_v7/machines/textures/` | **42 張 16×16 貼圖**（33 張材質＋9 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
 | `docs/art_spec_v7/machines/textures/audit/` | 每張貼圖的檢核預覽（原圖 ×12、灰階、3×3 平鋪、4×4 原尺寸、色票、18 項結果） |
 | `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新的營養土**（顏色靠近原版耕地＋營養粉末 overlay＋平躺的 3D 碎晶，2 種擺法隨機）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
 | `docs/art_spec_v7/machines/machines.json` | 9 台機器＋2 種圍欄範例的模型元素（Minecraft 方塊模型格式：from／to／rotation／faces） |
@@ -43,7 +43,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 
 | id | 名稱 | 佔地 寬×深×高（格） | 現有方塊 | 互動點 |
 | :-- | :-- | :-- | :-- | :-- |
-| `refinery` | 精煉爐 | 3×3×3 | `refinery` | 左側投料斗頂面（功能口）、正面螢幕、右側出料口 |
+| `refinery` | 精煉爐（玩家蓋結構＋終端組成） | 3×3×3（煙囪冒出到 3.5 格） | `refinery`（變成終端）＋新的 `refinery_casing`、`refinery_base` | 正面投入艙口（送進物品）、艙口上方護簷（GUI） |
 | `plort_market` | 晶粉市場 | 5×2×4 | `plort_market_board` | 投入口、看板格 |
 | `treasure_pod` | 寶藏艙 | 1×1×2 | `treasure_pod` | 正面窗 |
 | `plort_collector` | 晶粉收集器 | 1×1×3 | `plort_collector` | 螢幕、出料艙口 |
@@ -55,8 +55,34 @@ python3 docs/art_spec_v7/machines/build_machines.py
 
 每台的設計重點、動畫、參考圖都在 `machines.json` 的 `notes`、`animation`、`sr2_refs`，以下只寫重點。
 
-**精煉爐（3×3×3）**　![](../art_spec_v7/machines/previews/refinery.png)
-16 邊形米白儲槽（`cream_stave` 直條紋，邊心距 18 px）坐在深藍底座上，底座外緣與腰部各一圈萊姆綠發光環；上方兩階收頂（米白、深藍通風），頂端萊姆綠天線。正面是米白圓框觀察窗（`window_frame`）與下方青色螢幕（`screen`）；左側投料斗頂面是功能口（`port_ring`），右側出料口在側面。
+**精煉爐（玩家蓋 3×3×3 結構 → 用終端組成 → 變成 SR2 的球形精煉爐）**
+
+![藍圖](../art_spec_v7/machines/previews/refinery_blueprint.png)
+
+![組成前](../art_spec_v7/machines/previews/refinery_unformed.png) ![組成後](../art_spec_v7/machines/previews/refinery.png)
+
+- **要蓋的結構**（上圖藍圖，`build_machines.py` 的 `REF_PATTERN`；正面＝玩家站的那一側）：
+  - 第 1 層：9 塊**精煉爐底座** `refinery_base`（頂面橘黃金屬板、側面深灰＋通風槽）。
+  - 第 2 層：8 塊圍成一圈，**中心必須是空氣**（爐膛）；正面中間是**精煉爐終端**（就是現有的 `refinery` 方塊），其餘 7 塊是**精煉爐外殼** `refinery_casing`（深槍灰金屬板、四角鉚釘）。
+  - 第 3 層：十字形 5 塊外殼，**四個角必須是空氣**（讓輪廓接近圓形）。
+  - 合計：底座 ×9、外殼 ×12、終端 ×1。結構可以朝四個方向，以終端的朝向為正面。
+- **組成**：空手右鍵終端 → 檢查結構。
+  - 完整：從終端往外一格一格亮起萊姆綠，然後 22 個方塊換成「精煉爐部件方塊」（記住原本是哪種方塊），整座換成組成後的外觀。
+  - 不完整：不組成，缺少或放錯的格子用半透明幽靈方塊標示 5 秒，並在動作列顯示「還缺 X 塊外殼」之類的訊息。
+- **組成後的外觀**（SR2 精煉爐圖示）：撐滿整個 3×3×3。
+  - 深槍灰球殼：半徑 22 px，用 11 層 16 邊形疊成球（`refinery_shell`），頂面中灰。
+  - 中段淺灰環帶（`metal_band`）。
+  - 頂上三根煙囪：中間最高，冒出結構頂部到 3.5 格；頂端一圈萊姆綠發光環。
+  - 正面**投入艙口**（`refinery_hatch`）：深灰艙門、萊姆綠凸環、深色投入孔、內圈小綠環、下方兩顆綠色指示燈，上方一片橘色護簷。艙口就在原本終端的位置。
+  - 四角各一根管線：上段貼著球身直立，下段斜 22.5° 接到底座。
+  - 底座：深灰底盤＋橘黃底板。
+- **互動**：
+  - **投入艙口**＝送進物品的地方：射入或右鍵丟入晶粉、資源（沿用現有 `RefineryBlock.useItemOn` 的存入邏輯）。
+  - **艙口上方的護簷**：空手右鍵開精煉爐 GUI（沿用 `ClientScreenOpener.openRefineryScreen`）。
+- **拆除**：打掉任何一個部件 → 整座還原成原本的 22 個方塊（只掉落被打掉的那一塊），外觀回到未組成的狀態；終端的儲存內容保留在終端方塊裡。
+- **相容**：現有世界裡單獨放著的 `refinery` 方塊會自動變成終端，儲存的晶粉不會遺失。單獨的終端仍可開 GUI，但**不能存入新的物品**，存入要等結構組成。
+- **建議配方**（數值請 Antigravity 依平衡調整）：外殼＝4 鐵錠＋4 石頭＋1 任意晶粉（產 4 塊）；底座＝3 銅錠＋1 外殼（產 1 塊）。
+- **動畫**：投入時艙口萊姆綠環亮一圈、煙囪冒一團白煙；運作中三根煙囪的綠環依序呼吸。
 
 **晶粉市場（5×2×4）**　![](../art_spec_v7/machines/previews/plort_market.png)
 兩側米白直條紋立柱、中間 4×3 格價格看板（`market_tile`：深藍框、米白圖示框、價格條；晶粉圖示與數字由 BER 疊上）、頂樑一條萊姆綠燈。正前方的投入口小亭正面是功能口。
@@ -132,6 +158,8 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `pod_window` | chiseled | 寶藏艙彩虹窗 |
 | `corral_post` (+glow) | chiseled | 圍欄柱（藍色＋萊姆綠燈條） |
 | `barrier_glass` | overlay | 圍欄玻璃牆 |
+| `refinery_casing`／`refinery_base_top`／`refinery_base_side`／`refinery_terminal_front` (+glow) | chiseled | **精煉爐建材**（玩家蓋結構用）：外殼／底座頂面／底座側面／終端正面 |
+| `refinery_shell`／`refinery_hatch` (+glow) | planks／chiseled | **組成後的精煉爐**：球殼橫帶／投入艙口 |
 | `garden_rail_top`／`garden_rail_side` | chiseled | **菜園欄杆**：頂面（上下倒角＋藍螺栓；框取 v 4–12，沿 z 的框 UV 轉 90°）／側面（上緣亮線＋凹槽；框取 v 0–5） |
 | `garden_dome_side`／`garden_dome_front` (+glow)／`garden_dome_top` | planks／chiseled／chiseled | **投放圓頂**：側面上白下藍的橫帶（16 邊形每面只看得到 ~3–4 px）／正面深色凹口＋萊姆綠齒輪＋藍帶向上箭頭／頂蓋米白＋一圈圓形接縫 |
 | `lamp_yellow` (+glow) | chiseled | 3D 小黃燈的燈罩（亮核在左上、稜面微差簇） |
@@ -157,7 +185,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - 舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
 
 ### 4.3 檢核結果與檢核工具
-- **34 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
+- **42 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
 - 技能附帶的 `inspect_vanilla_texture.py` 和參考手冊**不在這台機器上**（技能資料夾裡只有 SKILL.md），所以我依 SKILL.md 寫明的規則與門檻重新實作了 `tools/texture_audit/inspect_texture.py`，並用原版 26.3 的貼圖校準（鐵塊、銅塊、石英、觀察者、合成器、玻璃、平滑石、耕地、泥土）。原版本身也會跳幾個警告，符合技能說的「規則比原版更嚴」。
 - 我自己的實作有兩處和 SKILL.md 字面不同，特此說明：
   1. **色階分組**：同一張貼圖裡有多種材質時（例如青色螢幕在深藍外框裡），只看色相會把兩種材質串成同一條色階。我改成「像素實際相鄰、色相差 ≤34°、明度差 ≤0.22 才算同一條」，對應技能說的「每種材質各算一條」。
@@ -173,7 +201,8 @@ python3 docs/art_spec_v7/machines/build_machines.py
 
 ### 5.2 模型（16 邊形是旋轉元素，不能逐格切）
 - 旋轉過的元素不能被切成每格一塊，所以改成「**整個元素歸屬給某一格**」：Minecraft 模型座標允許 −16～32 px，也就是以某一格為中心、前後左右上下各延伸 1 格。
-  - **3×3×3 以內**（精煉爐、升級塔、寶藏艙、灑水器）：整台模型掛在中央那一格（精煉爐是中層正中央），一個 JSON 模型就裝得下。
+  - **3×3×3 以內**（升級塔、寶藏艙、灑水器）：整台模型掛在中央那一格，一個 JSON 模型就裝得下。
+  - **精煉爐**：球殼、環帶、艙口、管線、底座掛在中層正中央那一格（−16～32 剛好涵蓋 3×3×3）；**三根煙囪冒出到 y 56，超出這一格的範圍**，所以煙囪改掛在第 3 層中央那一格（以它為基準可到 y 64）。
   - **晶粉市場（5×2×4）、菜園（7×7）**：元素依位置分給 2～4 個部件格，每格的模型只含完全落在它 −16～32 範圍內的元素。
 - **發光**：發光層用同一組元素再畫一次發光貼圖，搭配 NeoForge 元素級的光照覆寫（`neoforge_data` 的 `block_light`／`sky_light` = 15）。實作時請以 26.3 版文件確認欄位名稱。
 - **大於 16 px 的面**：`machines.json` 為了易讀，保留整面；匯出時請切成 ≤16 px 的元素（或換成同密度的 32×32 貼圖），不要拉伸。
@@ -187,7 +216,8 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | **營養土** | 完整方塊 0–16 | 頂面的 3D 碎晶與粉末都**沒有碰撞**（純裝飾）：碎晶平躺，最高只到 y 16.6（翻滾的約 16.8），比頂面高不到 1 px，玩家站上去會被腳蓋住；作物照常種在頂面上。 |
 | **欄杆方塊**（菜園外圈） | 完整方塊 0–16 ＋ 欄杆盒（靠土那半邊：寬 8 × 高 5，y 16–21） | 轉角格是 L 形的兩個欄杆盒。欄杆只高 5/16 格，**低於玩家自動跨上的高度（0.6 格）**，玩家可以直接走進菜園；史萊姆也能跳過（菜園不是圍欄，不擋）。 |
 | **投放圓頂**（菜園角落那格） | 三層：x、z 0.5–15.5、y 0–12.5；2–14、y 12.5–15；3.5–12.5、y 15–17.5（從地磚頂面起算） | 碰撞箱就是三層方塊本身（倒角的 1 px 缺角忽略）。圓頂高出地面約 1.1 格、連同底下的地磚方塊約 2.1 格，**超過單一方塊建議的 1.5 格**，所以做成上下兩格：角落地磚格＋上方一個「圓頂部件格」，每格只描述自己那段的盒子。玩家跨不上去（實心，和原作一樣）。 |
-| **多格機器**（精煉爐、晶粉市場） | 每一格 = 落在該格內的元素聯集，簡化到最多 8 個盒子 | 16 邊形圓柱用「互轉 90° 的兩個長方塊」組成的十字近似（寬 2r、深 1.66r），和真正的圓差不到 1 px。 |
+| **精煉爐（組成後）** | 每一格 = 落在該格內的球殼部分，用 1～3 個盒子近似；第 3 層中央那一格再加煙囪的盒子（到 y 56，高出結構頂 0.5 格，未超過單一方塊建議的 1.5 格） | 組成前就是一般的完整方塊。 |
+| **多格機器**（晶粉市場） | 每一格 = 落在該格內的元素聯集，簡化到最多 8 個盒子 | 16 邊形圓柱用「互轉 90° 的兩個長方塊」組成的十字近似（寬 2r、深 1.66r），和真正的圓差不到 1 px。 |
 | **升級塔**（1×1×3） | 三格各一段：底座 0–16 × 0–4，塔身十字盒（x、z 1.5–14.5） | 每一格的碰撞只描述自己那一段，不做跨格的高碰撞箱。 |
 | **寶藏艙**（1×1×2） | 兩格各一段：16 邊形身體用十字盒近似 | 和升級塔相同的做法。 |
 | **灑水器**（1×1×2） | 底座 3–13 × 0–3 ＋ 細桿 7–9 × 3–22 | 噴頭和噴管**沒有碰撞**（避免玩家在菜園裡被卡住）。 |
@@ -200,7 +230,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 ## 6. 實作順序與驗收
 1. 營養土、圍欄等級半徑：已在本分支完成，進遊戲確認即可。
 2. 共用材質庫＋圍欄升級塔家族（3 座 1×1×3，最快看到整套風格）。
-3. 多格框架（控制方塊＋部件方塊）＋精煉爐、晶粉市場。
+3. 多格框架（控制方塊＋部件方塊）＋**精煉爐（結構檢查、終端組成、拆除還原）**、晶粉市場。
 4. 圍欄範圍系統：`ZoneSavedData`、規劃工具的拉點與拖曳、牆的阻擋、BER 外觀、Air Net／Solar Shield 改成圍欄升級。
 5. 菜園 7×7、灑水器、寶藏艙。
 
