@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("review_closeup".equals(CAPTURE_STAGE)) {
+            if ("review_vacpack".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacpack(server));
+            } else if ("review_closeup".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCloseup(server));
             } else if ("batch4_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch4(server));
@@ -137,7 +139,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("review_closeup".equals(CAPTURE_STAGE)) {
+        if ("review_vacpack".equals(CAPTURE_STAGE)) {
+            tickStageVacpack(mc, server, t);
+        } else if ("review_closeup".equals(CAPTURE_STAGE)) {
             tickStageCloseup(mc, server, t);
         } else if ("batch4_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch4(mc, server, t);
@@ -167,6 +171,42 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    // Partner：真空槍審核（第一人稱手持、物品欄圖示、丟在地上），-Dmcslime.captureStage=review_vacpack
+    private static void setupStudioVacpack(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get()));
+        player.getInventory().setSelectedSlot(0);
+        spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), 0.0, groundY, -3.0, SlimeExpression.HAPPY);
+    }
+
+    private static void tickStageVacpack(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY + 0.2, 1.5, 180.0F, 12.0F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        } else if (t == 60) {
+            grab(mc, "vacpack_thirdperson.png");
+        } else if (t == 66) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 100) {
+            grab(mc, "vacpack_firstperson.png");
+        } else if (t == 104) {
+            if (mc.player != null) mc.player.getInventory().setSelectedSlot(1);
+        } else if (t == 124) {
+            grab(mc, "plort_firstperson.png");
+        } else if (t == 130) {
+            mc.stop();
         }
     }
 

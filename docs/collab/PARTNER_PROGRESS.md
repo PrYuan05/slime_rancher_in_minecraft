@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 17:52:33 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 17:52:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `a701018` (`a70101870a928a7ae6d22f25685a0630f7bbf747`)
+- **HEAD Commit**: `e324b31` (`e324b31dc05c5a793e081e4c7cdbd3b8df2c6448`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -641,12 +641,8 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `e324b31` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `a701018` (2026-11-29) docs(batch4): reference library (front / expressions / in-game / angles) and follow-up sheet for Antigravity — Claude
 - `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
 - `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
@@ -656,5 +652,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `84e90b2` (2026-11-29) wip(slime): Batch 4/1-3 model fixes (pending review): round Twin orbs outside body, Fire flame mantle + STANDARD body, Sloomber round clouds, Quantum ripple rings, bigger Tangle flower, Yolky egg white, Dervish two-tone ring, Saber tusks, Hunter tail, Phosphor wings; shared emitBlob helper — Claude
 - `c47b32c` (2026-11-29) wip(art): water lettuce colours blend naturally along a 7-step band (pink-purple > violet > blue > light blue > pale cyan) — Claude
 - `fadd0b7` (2026-11-29) wip(art): water lettuce heart cube larger (4/6/8 px by stage) — Claude
-- `ea769d6` (2026-11-29) wip(art): water lettuce redone after SR2 in-game footage: lotus rosette of blue petal-leaves — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
