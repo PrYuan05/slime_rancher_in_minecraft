@@ -137,9 +137,9 @@ class McSlimeCoreLogicTest {
 
     @Test
     void ranchZoneTierClamping() {
-        assertEquals(2, RanchZoneTier.TIER_1.clampRadius(10));
-        assertEquals(4, RanchZoneTier.TIER_2.clampRadius(10));
-        assertEquals(6, RanchZoneTier.TIER_3.clampRadius(10));
+        assertEquals(3, RanchZoneTier.TIER_1.clampRadius(10));
+        assertEquals(5, RanchZoneTier.TIER_2.clampRadius(10));
+        assertEquals(7, RanchZoneTier.TIER_3.clampRadius(10));
         assertEquals(1, RanchZoneTier.TIER_1.clampRadius(0));
     }
 

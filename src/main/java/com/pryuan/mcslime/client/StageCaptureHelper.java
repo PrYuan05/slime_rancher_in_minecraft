@@ -207,16 +207,16 @@ public final class StageCaptureHelper {
         groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
 
         // Front row (z = 1.60): 5 Pure Batch 4 Slimes (Fire, Quantum, Dervish, Tangle, Mosaic)
-        spawnStudioSlime(level, McSlimeEntities.FIRE_SLIME.get(),     -3.00, groundY,  1.60, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.FIRE_SLIME.get(),     -3.00, groundY,  1.60, SlimeExpression.NEUTRAL);
         spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(),  -1.50, groundY,  1.60, SlimeExpression.HAPPY);
         spawnStudioSlime(level, McSlimeEntities.DERVISH_SLIME.get(),   0.00, groundY,  1.60, SlimeExpression.EXCITED);
-        spawnStudioSlime(level, McSlimeEntities.TANGLE_SLIME.get(),    1.50, groundY,  1.60, SlimeExpression.HAPPY);
-        spawnStudioSlime(level, McSlimeEntities.MOSAIC_SLIME.get(),    3.00, groundY,  1.60, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.TANGLE_SLIME.get(),    1.50, groundY,  1.60, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.MOSAIC_SLIME.get(),    3.00, groundY,  1.60, SlimeExpression.EXCITED);
 
         // Middle row (z = -1.20): 4 Pure Batch 4 Slimes (Saber, Yolky, Twin, Sloomber)
         spawnStudioSlime(level, McSlimeEntities.SABER_SLIME.get(),    -2.25, groundY, -1.20, SlimeExpression.NEUTRAL);
-        spawnStudioSlime(level, McSlimeEntities.YOLKY_SLIME.get(),    -0.75, groundY, -1.20, SlimeExpression.HAPPY);
-        spawnStudioSlime(level, McSlimeEntities.TWIN_SLIME.get(),      0.75, groundY, -1.20, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.YOLKY_SLIME.get(),    -0.75, groundY, -1.20, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.TWIN_SLIME.get(),      0.75, groundY, -1.20, SlimeExpression.EXCITED);
         spawnStudioSlime(level, McSlimeEntities.SLOOMBER_SLIME.get(),  2.25, groundY, -1.20, SlimeExpression.SLEEPING);
 
         // Back row (z = -6.00): 2 Composable Batch 4 Largos (Tangle×Dervish + Saber×Mosaic)
@@ -266,7 +266,12 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, groundY - 0.10, -1.35, 180.0F, 10.0F);
         } else if (t == 134) {
             grab(mc, "batch4_largo.png");
-        } else if (t == 144) {
+        } else if (t == 140) {
+            // 純背面視角（BATCH4_FOLLOWUP.md 驗收要求：相機放在背面、yRot 0）
+            setCamera(server, 0.0, groundY + 0.85, -4.40, 0.0F, 16.0F);
+        } else if (t == 164) {
+            grab(mc, "batch4_back.png");
+        } else if (t == 174) {
             SlimeBodyRenderer.debugSetSnapFace(false);
             McSlimeMod.LOGGER.info("[StageCapture] Batch 4 Slimes screenshots captured! Stopping client.");
             mc.stop();

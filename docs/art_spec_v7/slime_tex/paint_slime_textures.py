@@ -255,21 +255,35 @@ RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋�
 RAMPS["saber"] = ramp_hsv(44, 20, 90)                              # SR2 遊戲內：奶油色身體（使用者截圖），口吻才是深褐色
 SABER_MUZZLE = ramp_hsv(28, 46, 56)
 RAMPS["crystal"] = ramp_hsv(232, 38, 94)                           # 淡藍紫半透明（規格色盤太深）
-TWIN_BLUE = ramp_hsv(212, 72, 92)
+RAMPS["twin"] = ramp_hsv(340, 48, 99)                              # SR2 遊戲內實機：發光粉紅與淡青半透明雙子
+TWIN_BLUE = ramp_hsv(192, 52, 99)
 SLOOM_PINK = ramp_hsv(312, 34, 98)
 SLOOM_MID = ramp_hsv(276, 32, 98)
-MOSAIC_TINTS = [ramp_hsv(208, 66, 88), ramp_hsv(176, 58, 86), ramp_hsv(118, 56, 80), ramp_hsv(28, 76, 96), ramp_hsv(196, 40, 96)]
+MOSAIC_TINTS = [
+    ramp_hsv(150, 62, 92),  # mint
+    ramp_hsv(34,  78, 98),  # amber/gold
+    ramp_hsv(334, 62, 96),  # magenta/rose
+    ramp_hsv(194, 68, 96),  # cyan
+    ramp_hsv(52,  76, 98),  # warm yellow
+    ramp_hsv(256, 60, 94),  # violet
+]
 BOOM_SEEDS = sphere_seeds(9, 7)
-MOSAIC_SEEDS = sphere_seeds(11, 3)
+_PHI = (1 + 5 ** 0.5) / 2
+_ICO_RAW = [
+    (-1, _PHI, 0), (1, _PHI, 0), (-1, -_PHI, 0), (1, -_PHI, 0),
+    (0, -1, _PHI), (0, 1, _PHI), (0, -1, -_PHI), (0, 1, -_PHI),
+    (_PHI, 0, -1), (_PHI, 0, 1), (-_PHI, 0, -1), (-_PHI, 0, 1),
+]
+MOSAIC_SEEDS = [tuple(c / math.sqrt(x*x + y*y + z*z) for c in (x, y, z)) for (x, y, z) in _ICO_RAW]
 # 半透明程度（使用者要求評估）：照 SR2 的材質感分三級
-#   不透明 255：有毛、岩石、皮革感的（Tabby、Cotton、Rock、Hunter、Ringtail、Saber、Batty、Boom、Dervish、Tangle、Angler、Flutter、Twin）
-#   半透明 205：發光或柔軟果凍感，但要看得出顏色與花紋的（Fire、Rad、Phosphor、Sloomber、Yolky 的蛋黃）
+#   不透明 255：有毛、岩石、皮革感的（Tabby、Cotton、Rock、Hunter、Ringtail、Saber、Batty、Boom、Dervish、Tangle、Angler、Flutter）
+#   半透明 195-205：發光或柔軟果凍感，但要看得出顏色與花紋的（Fire、Rad、Phosphor、Sloomber、Yolky 的蛋黃、Twin 遊戲內發光粉青）
 #   透明 130：玻璃／水晶／量子這種「看得到裡面」本身就是特徵的（Crystal、Mosaic、Quantum）
 #   Pink／Honey／Puddle 照原本的手繪貼圖（約 115），不在這裡處理。
-OPAQUE = {"tabby", "cotton", "rock", "hunter", "ringtail", "saber", "batty", "boom", "dervish", "tangle", "angler", "flutter", "twin"}
-SEMI = {"fire", "rad", "phosphor", "sloomber", "yolky"}
+OPAQUE = {"tabby", "cotton", "rock", "hunter", "ringtail", "saber", "batty", "boom", "dervish", "tangle", "angler", "flutter"}
+SEMI = {"fire", "rad", "phosphor", "sloomber", "yolky", "twin"}
 CLEAR = {"crystal", "mosaic", "quantum"}
-ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k in CLEAR}}
+ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k in CLEAR}, "twin": 182}
 
 SKIP = {"pink", "honey", "puddle", "tarr", "boom"}               # boom：使用者決定用 Antigravity 原本的裂紋貼圖
 

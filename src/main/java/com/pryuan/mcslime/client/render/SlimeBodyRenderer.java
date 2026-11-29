@@ -163,7 +163,13 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BOOM;
             boolean hasFire = state.species == com.pryuan.mcslime.slime.SlimeSpecies.FIRE
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.FIRE;
-            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire;
+            boolean hasSloomber = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER;
+            boolean hasQuantum = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
+            boolean hasTwin = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasSloomber || hasTwin;
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();
@@ -204,6 +210,19 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+
+            // 2b. Quantum Slime: true same-mesh translucent ghost afterimages (order 3)
+            if (hasQuantum) {
+                float qShift = 4.2F + (float) Math.sin(animSec * 2.1F) * 1.4F;
+                int ghostLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 12);
+                collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
+                        (pose, vc) -> {
+                            SlimeBodyMesh.emitShellOffset(pose, vc, frame, ghostLight, overlay,
+                                    qShift, 0.25F, 0.85F, 0.90F, 1.0F, 0.96F, 0.55F, 0.30F);
+                            SlimeBodyMesh.emitShellOffset(pose, vc, frame, ghostLight, overlay,
+                                    -qShift, 0.25F, 0.85F, 0.90F, 0.96F, 0.84F, 0.25F, 0.24F);
+                        });
+            }
 
             // 3. Soft top-left gloss + belly bounce light + modular Largo 3D traits (order 2..3)
             if (hasHoney) {

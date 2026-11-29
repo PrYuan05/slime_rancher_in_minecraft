@@ -54,7 +54,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE, SABER, TWIN }   // Partner：SABER＝海象圓頂（下寬上窄＋口吻前凸）、TWIN＝往一側歪的蛋形
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -274,7 +274,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
                 false,
                 1.08f,
-                Shape.STANDARD);
+                Shape.SLOOMBER);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -472,7 +472,7 @@ public final class SlimeBodyMesh {
             deformPuddle(p0, bp, out);
             return;
         }
-        if (shape == Shape.SABER || shape == Shape.TWIN) {
+        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER) {
             deform(p0, bp, Shape.STANDARD, out);
             reshape(p0, shape, out);
             return;
@@ -501,6 +501,7 @@ public final class SlimeBodyMesh {
      * Partner 新增：在標準果凍變形之後再套體型輪廓（h 用變形前的高度算，動畫照常）。
      * - SABER（SR2 劍齒，海象般的圓頂）：底部外攤到 1.22×、往上收窄到 0.92×（頂部保持圓），整體矮 12%；
      *   正面下半（嘴巴一帶）往前鼓出最多 1.4 px 的口吻，劍齒掛在口吻上。
+     * - SLOOMBER（SR2 夢境，鐘形水母圓頂）：上半拉高 1.12×、頂部圓潤微收（0.90×）、下緣略張（1.06×）。
      * - TWIN（SR2 雙子，蛋形／淚滴）：高 1.12×、上半收窄到 0.80×，頭頂往觀看者左邊（+x）歪 1.2 px。
      */
     static void reshape(float[] p0, Shape shape, float[] out) {
@@ -514,6 +515,11 @@ public final class SlimeBodyMesh {
                 float band = smoothstep(0.12f, 0.30f, h) * (1f - smoothstep(0.48f, 0.66f, h));
                 float mid = 1f - smoothstep(1.5f, 5.0f, Math.abs(p0[i]));
                 z -= 1.4f * front * band * mid;
+            } else if (shape == Shape.SLOOMBER) {
+                float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
+                x *= s; z *= s;
+                float bellLift = 1.0f + 0.14f * smoothstep(0.25f, 1.0f, h);
+                y *= bellLift;
             } else {
                 float s = 1.04f - 0.24f * smoothstep(0.40f, 1.0f, h);
                 x *= s; z *= s; y *= 1.12f;
@@ -727,6 +733,24 @@ public final class SlimeBodyMesh {
     /** 外殼：RenderTypes.entityTranslucent(TEX)（不剔除，背面也畫）。 */
     public static void emitShell(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay) {
         emit(pose, vc, SHELL, f.spos, f.snrm, light, overlay, 1f);
+    }
+
+    /** 量子史萊姆專用：平移縮放的同網格半透明殘影複製（取代舊版方塊殘影）。 */
+    public static void emitShellOffset(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
+                                       float dx, float dy, float dz, float scale, float r, float g, float b, float alpha) {
+        Base m = SHELL;
+        float[] pos = f.spos, nrm = f.snrm;
+        for (int q = 0; q < m.quadCount(); q++) {
+            for (int v = 0; v < 4; v++) {
+                int i = m.quads[q * 4 + v] * 3;
+                vc.addVertex(pose, pos[i] * scale + dx, pos[i + 1] * scale + dy, pos[i + 2] * scale + dz)
+                  .setColor(r, g, b, alpha)
+                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
+                  .setOverlay(overlay)
+                  .setLight(light)
+                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
+            }
+        }
     }
 
     static void emit(PoseStack.Pose pose, VertexConsumer vc, Base m, float[] pos, float[] nrm, int light, int overlay, float a) {
