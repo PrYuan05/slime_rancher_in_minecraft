@@ -892,116 +892,88 @@ def veg_items():
 VEG_RISE = {}                                                   # 作物方塊離土面的高度（px）；使用者決定維持原本（貼著土面）
 
 
-# ---- 水生菜：使用者要「高麗菜」的外觀（參考使用者提供的 Minecraft 高麗菜截圖）：
-#      一顆接近整格的大方塊菜球（每面是斑駁的葉色＋淺色葉脈漩渦），底下幾片大葉子幾乎平貼地面、往外伸出方塊範圍。
-#      顏色照 SR2 水生菜：紫色外葉、青色菜心。
-CAB_HEAD = {1: 6, 2: 9, 3: 12}                                   # 菜球邊長（px）；高度是邊長 − 1
-CAB_LEAF_LEN = {0: 7, 1: 11, 2: 13, 3: 15}
-CAB_LEAF_W = {0: 6, 1: 10, 2: 12, 3: 14}                         # 地上大葉子的寬（px）                        # 地上大葉子從中心往外的長度（px）
+# ---- 水生菜（依 SR2 遊戲內影片重做；references/veg_crops/water_lettuce_*）：
+#      不是高麗菜，而是「蓮座」：一圈往上張開的藍色大葉片（半透明蠟質、葉緣淡青、葉基帶紫粉），中間一顆小小的紫色菜心（頂上青色）。
+#      繪製前設定卡見 docs/art_spec_v7/foods/README_water_lettuce.md。每個階段各一套貼圖，葉片照實際大小畫（1 texel = 1 px）。
+LOTUS = {   # stage: (菜心邊長, 外葉 寬, 外葉 高, 內葉 寬, 內葉 高)
+    0: (0, 4, 5, 0, 0),
+    1: (3, 6, 7, 0, 0),
+    2: (4, 8, 10, 6, 8),
+    3: (6, 10, 12, 8, 10),
+}
+
+
+def lotus_petal(stage, W, Hh):
+    """一片葉子（倒卵形、頂端圓、往下收窄成葉基），畫在貼圖底部中央、和葉子實際一樣大。"""
+    P = {0: ramp(214, 40, 86), 1: ramp(216, 48, 84), 2: ramp(219, 56, 82), 3: ramp(222, 62, 80)}[stage]
+    rim = ramp(188, 40, 96)                                      # 淡青葉緣
+    base = ramp(300, 40, 76)                                     # 葉基的紫粉
+    g = blank()
+    if not W:
+        return g
+    top = 16 - Hh
+    for y in range(top, 16):
+        t = (y + 0.5 - top) / Hh                                 # 0 葉頂 → 1 葉基
+        half = W / 2 * (math.sqrt(max(0.0, 1 - ((t - 0.42) / 0.58) ** 2)) if t < 0.42 else 1 - (t - 0.42) / 0.58 * 0.72)
+        for x in range(16):
+            dx = x + 0.5 - 8
+            if abs(dx) > half + 0.15:
+                continue
+            k = "B"
+            if t > 0.82:
+                k = "b"                                          # 葉基
+            elif abs(dx) < 0.6 and t > 0.25:
+                k = "S"                                          # 主脈（較深）
+            elif abs(dx) > half - 1.05 or y == top:
+                k = "R" if (dx < 0 or t < 0.3) else "L"          # 葉緣：左上受光側用淡青
+            elif stage >= 2 and abs(abs(dx) - (1 - t) * W * 0.35) < 0.5 and 0.3 < t < 0.8:
+                k = "L"                                          # 側脈（長大後才有）
+            elif dx > 1.5 and t > 0.5:
+                k = "S"                                          # 右下背光
+            g[y][x] = {"B": P["B"], "S": P["S"], "L": P["L"], "R": rim["L"], "b": base["B"]}[k]
+    return cleanup(g)
 
 
 def cabbage_textures(stage=3):
-    """每個階段各一套（使用者要求不同階段不要共用貼圖）：
-    幼株葉子較鬆、顏色較淺、幾乎看不到菜心；成熟後葉片層數多、顏色深、頂上大片青色菜心。"""
-    import random
-    rnd = random.Random(11 + stage)
-    P = {0: ramp(292, 34, 76), 1: ramp(288, 38, 72), 2: ramp(282, 42, 68), 3: ramp(278, 44, 66)}[stage]
-    A = ramp(182, 54, 86)
-    # 菜球側面：參考圖的「一層層包起來的葉子」——紫色斑駁底，上面幾道大弧線是葉片邊緣（淺色），
-    # 弧線內側 2 px 稍亮（疊在上面的那片葉子），每片葉子中間一條淡色主脈；上緣透出一點青色菜心。
-    side = [[P["B"]] * 16 for _ in range(16)]
-    for _ in range(34):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        k = rnd.choice(("S", "S", "D", "L"))
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            side[(y + dy) % 16][(x + dx) % 16] = P[k]
-    leaves = {1: ((5, 4, 6.0), (12, 8, 5.5)),                               # 葉片（中心 x、葉頂 y、半寬）：倒 U 形葉緣，後面的先畫
-              2: ((3.5, 3, 5.0), (12.5, 3, 4.5), (8, 8, 6.0)),
-              3: ((3.5, 3, 4.5), (12.5, 2, 4.0), (8, 7, 6.0), (1, 10, 4.0), (15, 11, 4.0))}.get(stage, ())
-    for (ci, ti, wi) in leaves:
-        for x in range(16):
-            u = (x + 0.5 - ci) / wi
-            if abs(u) > 1.05:
-                continue
-            yy = ti + u * u * 7.5
-            ye = int(round(yy))
-            for y in range(max(0, ye + 1), min(16, ye + 3)):     # 葉緣內側稍亮（疊在上面的葉子）
-                side[y][x] = P["L"]
-            for y in range(max(0, ye + 3), 16):                  # 葉片內部：蓋掉後面葉子的葉緣
-                if side[y][x] in (P["W"],):
-                    side[y][x] = P["B"]
-            if 0 <= ye < 16:
-                side[ye][x] = P["W"]                             # 葉緣
-        cx = int(ci)
-        for y in range(int(ti) + 2, 16):                         # 主脈
-            if 0 <= cx < 16 and y % 3 != 2:
-                side[y][cx] = P["L"]
-    for x in range(16):                                          # 上緣透出青色菜心（越成熟露越多）
-        if stage >= 2:
-            side[0][x] = A["L"] if x % 4 else A["B"]
-        if stage >= 3:
-            side[1][x] = A["B"] if (x + 1) % 5 else P["L"]
-    # 菜球頂面：青色菜心，幾層同心的葉片弧線往中間包，外圈一圈紫色外葉
-    top = [[P["B"]] * 16 for _ in range(16)]
+    """回傳 (菜心側面, 菜心頂面, 外葉, 內葉)：每個階段各一套。"""
+    hs, W, Hh, W2, H2 = LOTUS[stage]
+    P, A = ramp(290, 46, 64), ramp(182, 56, 86)
+    side, top = blank(), blank()
     for y in range(16):
         for x in range(16):
-            rr = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            ang = math.atan2(y + 0.5 - 8, x + 0.5 - 8)
-            wob = rr + 0.9 * math.sin(ang * 3 + rr * 0.5)         # 葉片層（不是正圓，像葉緣）
-            if wob < {0: 0.0, 1: 2.4, 2: 4.3, 3: 6.2}[stage]:              # 菜心越長越大
-                layer = int(wob / 1.6)
-                edge = (wob % 1.6) > 1.15
-                top[y][x] = A["W"] if layer == 0 and not edge else (A["L"] if edge else (A["B"] if layer % 2 else A["S"] if layer == 3 else A["B"]))
-            else:
-                top[y][x] = P["L"] if (wob % 1.6) > 1.15 else P["B"] if rr < 7.2 else P["S"]
-    # 地上的大葉子：葉柄在下（y 15）、葉尖在上，鋸齒葉緣，淺色主脈＋側脈
-    leaf = blank()                                               # 照這個階段葉子的實際大小畫（1 texel = 1 px，不拉伸）
-    LW, LL = CAB_LEAF_W[stage], CAB_LEAF_LEN[stage]
-    for y in range(16 - LL, 16):
-        for x in range(16):
-            t = (15.5 - (y + 0.5)) / LL                             # 0 葉柄 → 1 葉尖
-            half = LW / 2 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8
-            if (x + y) % 3 == 0 and stage:
-                half -= 0.9                                      # 鋸齒（幼葉沒有）
-            if abs(x + 0.5 - 8) <= half:
-                k = "B"
-                if x in (7, 8):
-                    k = "L"
-                elif stage >= 2 and abs(abs(x + 0.5 - 8) - (y % 5)) < 0.6:
-                    k = "L"                                     # 側脈（長大後才明顯）
-                elif abs(x + 0.5 - 8) > half - 1.2:
-                    k = "S"
-                leaf[y][x] = P[k]
-    return cleanup(side), cleanup(top), cleanup(leaf)
+            side[y][x] = A["L"] if y == 0 else P["L"] if y == 1 else P["B"] if (x + y) % 5 else P["S"]
+            r = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            top[y][x] = A["W"] if r < 1.0 else A["L"] if r < 2.0 else P["L"] if r < 3.2 else P["B"]
+    return cleanup(side), cleanup(top), lotus_petal(stage, W, Hh), lotus_petal(stage, W2, H2)
 
 
 def cabbage_elements(stage):
-    """回傳 [dict(frm, to, tex, uv{face:uv}, tilt=(axis, deg), origin)]，座標是方塊內 px（土面 y = -1）。"""
+    """回傳 [dict(frm, to, tex, uv{face:uv}, tilt/rot, origin)]，座標是方塊內 px（土面 y = -1）。"""
+    hs, W, Hh, W2, H2 = LOTUS[stage]
     E = []
-    s = CAB_HEAD.get(stage)
-    L = CAB_LEAF_LEN[stage]
-    w = CAB_LEAF_W[stage]
-    # 地上的大葉子：4 片（第 0 階段 2 片），水平平面，外端往上翹 22.5°，伸出方塊範圍
-    for d, axis, deg in (("north", "x", 22.5), ("south", "x", -22.5), ("west", "z", -22.5), ("east", "z", 22.5)):
+    off = hs / 2 + 0.4
+    uv = [8 - W / 2, 16 - Hh, 8 + W / 2, 16]
+    for d, axis, deg in (("north", "x", -22.5), ("south", "x", 22.5), ("west", "z", 22.5), ("east", "z", -22.5)):
         if stage == 0 and d in ("west", "east"):
             continue
-        y = -0.8
-        if d == "north":
-            frm, to = [8 - w / 2, y, 8 - L], [8 + w / 2, y, 8]
-        elif d == "south":
-            frm, to = [8 - w / 2, y, 8], [8 + w / 2, y, 8 + L]
-        elif d == "west":
-            frm, to = [8 - L, y, 8 - w / 2], [8, y, 8 + w / 2]
+        if d in ("north", "south"):
+            z = 8 - off if d == "north" else 8 + off
+            frm, to, faces = [8 - W / 2, -1, z], [8 + W / 2, -1 + Hh, z], ("north", "south")
         else:
-            frm, to = [8, y, 8 - w / 2], [8 + L, y, 8 + w / 2]
-        luv = [8 - w / 2, 16 - L, 8 + w / 2, 16]                    # 和葉子一樣大的窗（不拉伸）
-        E.append(dict(frm=frm, to=to, tex="leaf", uv={"up": luv, "down": luv},
-                      tilt=(axis, deg), origin=[8, y, 8], leafdir=d))
-    if s:
-        lo, hi = 8 - s / 2, 8 + s / 2
-        E.append(dict(frm=[lo, -1, lo], to=[hi, -2 + s, hi], tex="head",
-                      uv={d: [8 - s / 2, 0, 8 + s / 2, s - 1] for d in ("north", "south", "east", "west")},
-                      top_uv=[8 - s / 2, 8 - s / 2, 8 + s / 2, 8 + s / 2]))
+            x = 8 - off if d == "west" else 8 + off
+            frm, to, faces = [x, -1, 8 - W / 2], [x, -1 + Hh, 8 + W / 2], ("east", "west")
+        E.append(dict(frm=frm, to=to, tex="leaf", uv={f: uv for f in faces}, tilt=(axis, deg),
+                      origin=[(frm[0] + to[0]) / 2, -1, (frm[2] + to[2]) / 2]))
+    if W2:                                                       # 內圈兩片斜向交叉的葉子（轉 45°）
+        uv2 = [8 - W2 / 2, 16 - H2, 8 + W2 / 2, 16]
+        for rot in (45, -45):
+            E.append(dict(frm=[8 - W2 / 2, -1, 8], to=[8 + W2 / 2, -1 + H2, 8], tex="leaf2", uv={"north": uv2, "south": uv2},
+                          rot=rot, origin=[8, -1, 8]))
+    if hs:
+        lo, hi = 8 - hs / 2, 8 + hs / 2
+        E.append(dict(frm=[lo, -1, lo], to=[hi, -1 + hs, hi], tex="head",
+                      uv={d: [8 - hs / 2, 0, 8 + hs / 2, hs] for d in ("north", "south", "east", "west")},
+                      top_uv=[8 - hs / 2, 8 - hs / 2, 8 + hs / 2, 8 + hs / 2]))
     return E
 
 
@@ -1012,17 +984,15 @@ def cabbage_model_json(name, stage):
         if e["tex"] == "head":
             faces["up"] = {"texture": "#head_top", "uv": e["top_uv"]}
         el = {"from": [round(v, 2) for v in e["frm"]], "to": [round(v, 2) for v in e["to"]], "faces": faces}
-        if e.get("tilt") and e["tilt"][1]:
+        if e.get("tilt"):
             el["rotation"] = {"origin": e["origin"], "axis": e["tilt"][0], "angle": e["tilt"][1]}
-        if e["tex"] == "leaf":                                   # 葉子貼圖的葉柄朝中心：依方向轉 UV
-            rotu = {"north": 0, "south": 180, "west": 270, "east": 90}[e["leafdir"]]
-            for f in el["faces"].values():
-                if rotu:
-                    f["rotation"] = rotu
+        elif e.get("rot"):
+            el["rotation"] = {"origin": e["origin"], "axis": "y", "angle": e["rot"]}
         els.append(el)
     return {"ambientocclusion": False, "render_type": "minecraft:cutout",
-            "textures": {"particle": f"mcslime:block/{name}_leaf_stage{stage}", "head": f"mcslime:block/{name}_head_stage{stage}",
-                         "head_top": f"mcslime:block/{name}_head_top_stage{stage}", "leaf": f"mcslime:block/{name}_leaf_stage{stage}"},
+            "textures": {"particle": f"mcslime:block/{name}_leaf_stage{stage}", "head": f"mcslime:block/{name}_head_stage{max(1, stage)}",
+                         "head_top": f"mcslime:block/{name}_head_top_stage{max(1, stage)}", "leaf": f"mcslime:block/{name}_leaf_stage{stage}",
+                         "leaf2": f"mcslime:block/{name}_leaf2_stage{max(2, stage)}"},
             "elements": els}
 
 
@@ -1066,18 +1036,22 @@ def veg_preview(V, planes, produce, path):
             ox, oz = st * 20, row * 22
             m.box([ox, 0, oz], [ox + 16, 15, oz + 16], {"up": "mc:farmland_moist", "side": "mc:dirt", "down": "mc:dirt"})
             if name == "water_lettuce":
-                hs, ht, lf = cabbage_textures(st)
-                reg("cab_head", hs); reg("cab_top", ht); reg("cab_leaf", lf)
+                hs_, ht_, lf_, lf2_ = cabbage_textures(st)
+                reg("cab_head", hs_); reg("cab_top", ht_); reg("cab_leaf", lf_); reg("cab_leaf2", lf2_)
                 for e in cabbage_elements(st):
                     f = [e["frm"][0] + ox, e["frm"][1] + 15, e["frm"][2] + oz]
                     t = [e["to"][0] + ox, e["to"][1] + 15, e["to"][2] + oz]
-                    tex = "cab_head" if e["tex"] == "head" else "cab_leaf"
-                    faces = {d: {"uv": u} for d, u in e["uv"].items()}
+                    tex = {"head": "cab_head", "leaf": "cab_leaf", "leaf2": "cab_leaf2"}[e["tex"]]
+                    faces = {d: {"uv": u, "tex": tex} for d, u in e["uv"].items()}
                     if e["tex"] == "head":
                         faces["up"] = {"tex": "cab_top", "uv": e["top_uv"]}
                     org = [e["origin"][0] + ox, e["origin"][1] + 15, e["origin"][2] + oz] if e.get("origin") else None
-                    m.box(f, t, {} if e["tex"] == "leaf" else tex, faces={k: {**v, "tex": v.get("tex", tex)} for k, v in faces.items()},
-                          tilt=e.get("tilt") if e.get("tilt") and e["tilt"][1] else None, origin=org)
+                    if e["tex"] != "head":                       # 平面：給一點厚度，雙面都畫
+                        if e["tex"] == "leaf2" or e.get("tilt", ("", 0))[0] == "x":
+                            f[2] -= 0.01; t[2] += 0.01
+                        else:
+                            f[0] -= 0.01; t[0] += 0.01
+                    m.box(f, t, {} if e["tex"] != "head" else tex, faces=faces, tilt=e.get("tilt"), rot=e.get("rot", 0), origin=org)
                 continue
             for (f, t, faces) in (([4, 14, 0], [4.01, 30, 16], ("west", "east")), ([12, 14, 0], [12.01, 30, 16], ("west", "east")),
                                   ([0, 14, 4], [16, 30, 4.01], ("north", "south")), ([0, 14, 12], [16, 30, 12.01], ("north", "south"))):
@@ -1113,17 +1087,16 @@ def main():
         if name == "water_lettuce":
             files = {}
             for st in range(4):                                  # 每個階段各一套貼圖
-                hs, ht, lf = cabbage_textures(st)
+                hs_, ht_, lf_, lf2_ = cabbage_textures(st)
                 if st:
-                    files[f"block/{name}_head_stage{st}"] = (hs, "overlay")
-                    files[f"block/{name}_head_top_stage{st}"] = (ht, "overlay")
-                files[f"block/{name}_leaf_stage{st}"] = (lf, "item")
-            for old in (OUT / "textures" / "block").glob(f"{name}_head.png"):
-                old.unlink()
-            for old in (OUT / "textures" / "block").glob(f"{name}_head_top.png"):
-                old.unlink()
-            for old in (OUT / "textures" / "block").glob(f"{name}_leaf.png"):
-                old.unlink()
+                    files[f"block/{name}_head_stage{st}"] = (hs_, "overlay")
+                    files[f"block/{name}_head_top_stage{st}"] = (ht_, "overlay")
+                files[f"block/{name}_leaf_stage{st}"] = (lf_, "item")
+                if st >= 2:
+                    files[f"block/{name}_leaf2_stage{st}"] = (lf2_, "item")
+            for pat in (f"{name}_head.png", f"{name}_head_top.png", f"{name}_leaf.png"):
+                for old in (OUT / "textures" / "block").glob(pat):
+                    old.unlink()
             for old in (OUT / "textures" / "block").glob(f"{name}_stage*.png"):
                 old.unlink()
             for old in (OUT / "textures" / "block").glob(f"{name}_produce.png"):

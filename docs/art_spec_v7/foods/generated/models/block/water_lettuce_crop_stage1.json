@@ -5,234 +5,229 @@
   "particle": "mcslime:block/water_lettuce_leaf_stage1",
   "head": "mcslime:block/water_lettuce_head_stage1",
   "head_top": "mcslime:block/water_lettuce_head_top_stage1",
-  "leaf": "mcslime:block/water_lettuce_leaf_stage1"
+  "leaf": "mcslime:block/water_lettuce_leaf_stage1",
+  "leaf2": "mcslime:block/water_lettuce_leaf2_stage2"
  },
  "elements": [
   {
    "from": [
-    3.0,
-    -0.8,
-    -3
+    5.0,
+    -1,
+    6.1
    ],
    "to": [
-    13.0,
-    -0.8,
-    8
+    11.0,
+    6,
+    6.1
    ],
    "faces": {
-    "up": {
+    "north": {
      "texture": "#leaf",
      "uv": [
-      3.0,
-      5,
-      13.0,
+      5.0,
+      9,
+      11.0,
       16
      ]
     },
-    "down": {
+    "south": {
      "texture": "#leaf",
      "uv": [
-      3.0,
-      5,
-      13.0,
+      5.0,
+      9,
+      11.0,
       16
      ]
     }
    },
    "rotation": {
     "origin": [
-     8,
-     -0.8,
-     8
-    ],
-    "axis": "x",
-    "angle": 22.5
-   }
-  },
-  {
-   "from": [
-    3.0,
-    -0.8,
-    8
-   ],
-   "to": [
-    13.0,
-    -0.8,
-    19
-   ],
-   "faces": {
-    "up": {
-     "texture": "#leaf",
-     "uv": [
-      3.0,
-      5,
-      13.0,
-      16
-     ],
-     "rotation": 180
-    },
-    "down": {
-     "texture": "#leaf",
-     "uv": [
-      3.0,
-      5,
-      13.0,
-      16
-     ],
-     "rotation": 180
-    }
-   },
-   "rotation": {
-    "origin": [
-     8,
-     -0.8,
-     8
+     8.0,
+     -1,
+     6.1
     ],
     "axis": "x",
     "angle": -22.5
-   }
-  },
-  {
-   "from": [
-    -3,
-    -0.8,
-    3.0
-   ],
-   "to": [
-    8,
-    -0.8,
-    13.0
-   ],
-   "faces": {
-    "up": {
-     "texture": "#leaf",
-     "uv": [
-      3.0,
-      5,
-      13.0,
-      16
-     ],
-     "rotation": 270
-    },
-    "down": {
-     "texture": "#leaf",
-     "uv": [
-      3.0,
-      5,
-      13.0,
-      16
-     ],
-     "rotation": 270
-    }
-   },
-   "rotation": {
-    "origin": [
-     8,
-     -0.8,
-     8
-    ],
-    "axis": "z",
-    "angle": -22.5
-   }
-  },
-  {
-   "from": [
-    8,
-    -0.8,
-    3.0
-   ],
-   "to": [
-    19,
-    -0.8,
-    13.0
-   ],
-   "faces": {
-    "up": {
-     "texture": "#leaf",
-     "uv": [
-      3.0,
-      5,
-      13.0,
-      16
-     ],
-     "rotation": 90
-    },
-    "down": {
-     "texture": "#leaf",
-     "uv": [
-      3.0,
-      5,
-      13.0,
-      16
-     ],
-     "rotation": 90
-    }
-   },
-   "rotation": {
-    "origin": [
-     8,
-     -0.8,
-     8
-    ],
-    "axis": "z",
-    "angle": 22.5
    }
   },
   {
    "from": [
     5.0,
     -1,
-    5.0
+    9.9
    ],
    "to": [
     11.0,
-    4,
+    6,
+    9.9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     9.9
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    6.1,
+    -1,
+    5.0
+   ],
+   "to": [
+    6.1,
+    6,
     11.0
+   ],
+   "faces": {
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     6.1,
+     -1,
+     8.0
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    9.9,
+    -1,
+    5.0
+   ],
+   "to": [
+    9.9,
+    6,
+    11.0
+   ],
+   "faces": {
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     9.9,
+     -1,
+     8.0
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    6.5,
+    -1,
+    6.5
+   ],
+   "to": [
+    9.5,
+    2,
+    9.5
    ],
    "faces": {
     "north": {
      "texture": "#head",
      "uv": [
-      5.0,
+      6.5,
       0,
-      11.0,
-      5
+      9.5,
+      3
      ]
     },
     "south": {
      "texture": "#head",
      "uv": [
-      5.0,
+      6.5,
       0,
-      11.0,
-      5
+      9.5,
+      3
      ]
     },
     "east": {
      "texture": "#head",
      "uv": [
-      5.0,
+      6.5,
       0,
-      11.0,
-      5
+      9.5,
+      3
      ]
     },
     "west": {
      "texture": "#head",
      "uv": [
-      5.0,
+      6.5,
       0,
-      11.0,
-      5
+      9.5,
+      3
      ]
     },
     "up": {
      "texture": "#head_top",
      "uv": [
-      5.0,
-      5.0,
-      11.0,
-      11.0
+      6.5,
+      6.5,
+      9.5,
+      9.5
      ]
     }
    }
