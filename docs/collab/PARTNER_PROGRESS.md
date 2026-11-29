@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:53:11 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:01:40 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `61246ed` (`61246ed43c29ee5d17165c6a19bbdeb2099801f6`)
+- **HEAD Commit**: `7b27030` (`7b270305b249670808fc3e008d5dc6793fe62c85`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -82,7 +82,52 @@ M	.gitignore
 A	docs/art_spec_v7/CHICKEN_REVIEW.md
 A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
+A	docs/art_spec_v7/foods/generated/blockstates/cuberry_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/mint_mango_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/phase_lemon_leaves.json
 A	docs/art_spec_v7/foods/generated/blockstates/pogofruit_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/polaricherry_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/pomegranite_leaves.json
+A	docs/art_spec_v7/foods/generated/blockstates/prickle_pear_leaves.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/cuberry_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/mint_mango_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/phase_lemon_leaves_stage3_3.json
 A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage0_0.json
 A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage1_0.json
 A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage1_1.json
@@ -96,15 +141,104 @@ A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_0.json
 A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_1.json
 A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_2.json
 A	docs/art_spec_v7/foods/generated/models/block/pogofruit_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/polaricherry_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/pomegranite_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage0_0.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage1_0.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage1_1.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage1_2.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage1_3.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage2_0.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage2_1.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage2_2.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage2_3.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_0.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_1.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_2.json
+A	docs/art_spec_v7/foods/generated/models/block/prickle_pear_leaves_stage3_3.json
+A	docs/art_spec_v7/foods/generated/textures/block/cuberry_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/cuberry_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/cuberry_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/cuberry_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/cuberry_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/cuberry_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/mint_mango_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/phase_lemon_sapling.png
 A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_blossom.png
 A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_fruit.png
 A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_leaves.png
 A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_log.png
 A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_log_top.png
 A	docs/art_spec_v7/foods/generated/textures/block/pogofruit_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/polaricherry_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/polaricherry_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/polaricherry_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/polaricherry_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/polaricherry_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/polaricherry_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/pomegranite_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/pomegranite_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/pomegranite_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/pomegranite_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/pomegranite_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/pomegranite_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_blossom.png
+A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_fruit.png
+A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_leaves.png
+A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_log.png
+A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_log_top.png
+A	docs/art_spec_v7/foods/generated/textures/block/prickle_pear_sapling.png
+A	docs/art_spec_v7/foods/generated/textures/item/cuberry.png
+A	docs/art_spec_v7/foods/generated/textures/item/mint_mango.png
+A	docs/art_spec_v7/foods/generated/textures/item/phase_lemon.png
 A	docs/art_spec_v7/foods/generated/textures/item/pogofruit.png
+A	docs/art_spec_v7/foods/generated/textures/item/polaricherry.png
+A	docs/art_spec_v7/foods/generated/textures/item/pomegranite.png
+A	docs/art_spec_v7/foods/generated/textures/item/prickle_pear.png
 A	docs/art_spec_v7/foods/paint_foods.py
-A	docs/art_spec_v7/foods/pogofruit_tree.png
+A	docs/art_spec_v7/foods/previews/cuberry_tree.png
+A	docs/art_spec_v7/foods/previews/fruit_items.png
+A	docs/art_spec_v7/foods/previews/mint_mango_tree.png
+A	docs/art_spec_v7/foods/previews/phase_lemon_tree.png
+A	docs/art_spec_v7/foods/previews/pogofruit_tree.png
+A	docs/art_spec_v7/foods/previews/polaricherry_tree.png
+A	docs/art_spec_v7/foods/previews/pomegranite_tree.png
+A	docs/art_spec_v7/foods/previews/prickle_pear_tree.png
+A	docs/art_spec_v7/foods/previews/trees_all.png
 A	docs/art_spec_v7/largo_pair_matrix.md
 A	docs/art_spec_v7/machines/build_machines.py
 A	docs/art_spec_v7/machines/machines.json
@@ -533,6 +667,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7b27030` (2026-11-29) wip(art): 6 more fruit trees in the approved pogofruit style — Claude
 - `61246ed` (2026-11-29) chore(art): track generated pogofruit models/blockstate (generated/), drop committed pycache — Claude
 - `622de88` (2026-11-29) wip(art): pogofruit fruit as a single cube with a clean tile texture; random fruit placement — Claude
 - `ef14d9d` (2026-11-29) docs(collab): partner progress auto-sync — Claude
@@ -542,5 +677,4 @@ A	tools/texture_audit/inspect_texture.py
 - `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
 - `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
 - `54fdc4f` (2026-11-29) fix(items): twin plort split by cube faces, mosaic plort as six-colour stained glass — Claude
-- `3ad0425` (2026-11-29) feat(items): 24 plort item textures in a shared SR2 cube style, register 21 new plorts — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

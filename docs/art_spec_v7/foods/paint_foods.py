@@ -463,6 +463,27 @@ def model_json(name, stage, layout):
             "elements": els}
 
 
+def _layer(y, kind):
+    if kind == "square":
+        return [(x, y, z) for x in range(3) for z in range(3)]
+    if kind == "plus":
+        return [(x, y, z) for x in range(3) for z in range(3) if abs(x - 1) + abs(z - 1) <= 1]
+    return [(1, y, 1)]
+
+
+# 每種果樹的樹形（方塊座標，3×3 佔地，中心是 (1, *, 1)；樹幹是 6 px 細幹 (x0, y0, z0, y1)，單位 px）
+# 依 SR2 遊戲內畫面（references/fruit_trees/）：
+TREE_SHAPES = {
+    "pogofruit": dict(trunk=[(21, 0, 21, 48)], leaves=_layer(2, "square") + _layer(3, "plus") + _layer(4, "center")),             # 中型圓樹
+    "mint_mango": dict(trunk=[(21, 0, 21, 32), (23, 32, 22, 64)], leaves=_layer(3, "square") + _layer(4, "plus")),                # 高、樹幹微彎、圓蓬樹冠
+    "cuberry": dict(trunk=[(21, 0, 21, 24)], leaves=_layer(1, "square") + _layer(2, "square") + _layer(3, "plus")),               # 矮圓灌木，果掛在樹冠下
+    "pomegranite": dict(trunk=[(21, 0, 21, 88)], leaves=_layer(2, "plus") + _layer(3, "square") + _layer(5, "plus")),            # 細高、分層的樹冠
+    "phase_lemon": dict(trunk=[(21, 0, 21, 48)], leaves=_layer(2, "plus") + _layer(3, "square") + _layer(4, "plus")),            # 倒錐形樹冠
+    "prickle_pear": dict(trunk=[(21, 0, 21, 40)], leaves=_layer(2, "square") + _layer(3, "square") + _layer(4, "plus")),         # 茂密的寬樹冠
+    "polaricherry": dict(trunk=[(21, 0, 21, 20)], leaves=_layer(1, "plus") + _layer(2, "square") + _layer(3, "plus")),           # 低矮的深藍圓灌木
+}
+
+
 def tree_preview(name, t, path):
     """用機器預覽的渲染器畫：左邊一棵長大的樹（細樹幹 3 格高、樹葉兩層＋頂一格，樹葉方塊各在不同階段：花／小果／成熟果），
     右邊一排單一樹葉方塊的 4 個階段，最右是樹苗。"""
@@ -510,16 +531,17 @@ def tree_preview(name, t, path):
                 continue
             m.box(f, to, TEXMAP[e["tex"]], rot=rot, origin=[ox + 8, oy, oz + 8], faces=faces)
 
-    m.box([21, 0, 21], [27, 48, 27], {"side": f"{name}_log", "up": f"{name}_log_top", "down": f"{name}_log_top"},
-          faces={d: {"uv": [5, 0, 11, 48]} for d in ("north", "south", "east", "west")})
-    stages = {(2, 2): 3, (1, 2): 3, (2, 1): 2, (0, 2): 1, (2, 0): 3, (0, 0): 0, (0, 1): 2, (1, 0): 1}
-    for bx in range(3):
-        for bz in range(3):
-            if (bx, bz) != (1, 1):
-                leaf_block(bx * 16, 32, bz * 16, stages[(bx, bz)])
-            if abs(bx - 1) + abs(bz - 1) <= 1:
-                leaf_block(bx * 16, 48, bz * 16, 0 if (bx, bz) != (1, 2) else 3)
-    leaf_block(16, 64, 16, 0)
+    shape = TREE_SHAPES.get(name, TREE_SHAPES["pogofruit"])
+    for (x0, y0, z0, y1) in shape["trunk"]:                      # 細樹幹（6 px），可以分段錯開做出彎曲
+        m.box([x0, y0, z0], [x0 + 6, y1, z0 + 6], {"side": f"{name}_log", "up": f"{name}_log_top", "down": f"{name}_log_top"},
+              faces={d: {"uv": [5, 0, 11, y1 - y0]} for d in ("north", "south", "east", "west")})
+    trunk_cells = {(bx, by, bz) for (x0, y0, z0, y1) in shape["trunk"] for by in range(y0 // 16, (y1 + 15) // 16)
+                   for bx, bz in [((x0 + 3) // 16, (z0 + 3) // 16)]}
+    for (bx, by, bz) in shape["leaves"]:
+        if (bx, by, bz) in trunk_cells:
+            continue
+        below = (bx, by - 1, bz) not in shape["leaves"]
+        leaf_block(bx * 16, by * 16, bz * 16, rnd.choice((2, 3, 3, 1)) if below or rnd.random() < 0.4 else 0)
     for i in range(4):                                           # 單一樹葉方塊的 4 階段（往右排）
         leaf_block(64 + i * 24, 16, 24, i, best=True)
     for rot in (45, -45):
@@ -617,7 +639,7 @@ def fruit_specs():
         item=item_cuberry)
     # 石榴（Pomegranite）：灰紫色的岩石果，深色裂紋、頂上小冠
     P, A = ramp(262, 22, 46), ramp(250, 30, 30)
-    F["pomegranite"] = dict(P=P, A=A, leaf=ramp(170, 40, 52), bark=ramp(250, 14, 40), stem=ramp(250, 20, 34), bud=ramp(280, 30, 80), tiles={
+    F["pomegranite"] = dict(P=P, A=A, leaf=ramp(192, 44, 62), bark=ramp(250, 14, 40), stem=ramp(250, 20, 34), bud=ramp(280, 30, 80), tiles={
         "side6": ["LLLBBS", "LWBbBS", "LBbBBS", "BbBBbS", "BBBbSD", "SSSDDD"], "top6": ["LLbLBB", "LbBBbS", "LBttBS", "bBtgBb", "BBbBBS", "BSSbSD"],
         "bot6": ["BBBBSS", "BSbSSD", "BSSbSD", "bSSSSD", "SSbSDD", "SDDDDD"], "side4": ["LLBS", "LbBS", "BBbD", "SSDD"],
         "top4": ["LbBB", "LttS", "BtgS", "BSbD"], "bot4": ["BBSS", "BbSD", "SSbD", "SDDD"]},
@@ -643,10 +665,11 @@ def fruit_specs():
                                              accents=[(x, y, "l") for x, y in ((6, 6), (9, 5), (5, 9), (10, 9), (7, 11), (11, 12), (5, 13))], spec=((6, 4), (5, 8)), top=(8, 2)))
     # 極地櫻桃：米白＋洋紅雙色（左米白、右洋紅），中間一道凹槽，淡藍綠的冰葉
     P, A = ramp(318, 60, 74), ramp(30, 28, 96)
-    F["polaricherry"] = dict(P=P, A=A, leaf=ramp(180, 30, 70), bark=ramp(210, 12, 62), stem=ramp(30, 40, 40), bud=ramp(190, 20, 99), tiles={
-        "side6": ["lllLBS", "lwlLBS", "lllBBS", "bblBBS", "bbbBSD", "sssDDD"], "top6": ["lllLBB", "llLBBS", "lltgBS", "lbtgBS", "bbBBBS", "bsSSSD"],
-        "bot6": ["bbbBSS", "bssSSD", "bssSSD", "bssSSD", "sssSDD", "sddDDD"], "side4": ["llLS", "lwBS", "bbSD", "ssDD"],
-        "top4": ["llBB", "ltgS", "bBSS", "bSSD"], "bot4": ["bbSS", "bsSD", "ssDD", "sdDD"]},
+    F["polaricherry"] = dict(P=P, A=A, leaf=ramp(232, 46, 54), bark=ramp(220, 16, 46), stem=ramp(30, 40, 40), bud=ramp(330, 30, 99), tiles={
+        # 上半米白、下半洋紅（水平分色），頂面全米白、底面全洋紅：四個側面和頂／底面的接縫顏色都接得上
+        "side6": ["lllllb", "lwlllb", "lllbbs", "LLBBBS", "BBBBSD", "SSSDDD"], "top6": ["llllll", "lwlllb", "lltgbb", "llggbb", "lbbbbs", "bbbbss"],
+        "bot6": ["BBBBSS", "BSSSSD", "BSSSSD", "BSSSSD", "SSSSDD", "SDDDDD"], "side4": ["lllb", "lwbs", "LBBS", "SSDD"],
+        "top4": ["llll", "ltgb", "lggb", "bbbs"], "bot4": ["BBSS", "BSSD", "SSDD", "SDDD"]},
         item=lambda P, A, st, lf: item_round(P, A, st, lf, disc(8, 9.4, 5.6),
                                              accents=[(x, y, "l") for y in range(3, 16) for x in range(2, 7)], spec=((4, 7), (5, 6))))
     return F
