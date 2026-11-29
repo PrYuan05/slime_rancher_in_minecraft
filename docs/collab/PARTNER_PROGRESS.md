@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:34:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:42:39 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `4728237` (`4728237bcdf3abfef305773006f0129778de0a75`)
+- **HEAD Commit**: `30bef22` (`30bef2204002450fff8fe4bd05c099383d5c1f04`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -81,6 +81,8 @@
 A	docs/art_spec_v7/CHICKEN_REVIEW.md
 A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
+A	docs/art_spec_v7/foods/foods_sheet.png
+A	docs/art_spec_v7/foods/paint_foods.py
 A	docs/art_spec_v7/largo_pair_matrix.md
 A	docs/art_spec_v7/machines/build_machines.py
 A	docs/art_spec_v7/machines/machines.json
@@ -494,6 +496,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
 - `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
 - `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
 - `54fdc4f` (2026-11-29) fix(items): twin plort split by cube faces, mosaic plort as six-colour stained glass — Claude
@@ -503,5 +506,4 @@ A	tools/texture_audit/inspect_texture.py
 - `c0a55b7` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `dd53ad8` (2026-11-29) feat(art): plort market as three standalone blocks with numeric price display — Claude
 - `0e5c9ff` (2026-11-29) art(refinery): terminal now matches the formed refinery, not the old block — Claude
-- `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -157,7 +157,7 @@ def hue_of(c):
     return h * 360, s, v
 
 
-def remap(src, rules, drop=lambda x, y, c: False):
+def remap(src, rules, drop=lambda x, y, c: False, fine=False):
     """rules：[(判斷函式(h,s,v)->bool, 色階 dict)]；每群把原版的顏色依明度排序，平均分到 O D S B L W。"""
     keys = ["O", "D", "S", "B", "L", "W"]
     groups = {}
@@ -175,6 +175,14 @@ def remap(src, rules, drop=lambda x, y, c: False):
         order = sorted(cols, key=lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
         n = len(order)
         for j, c in enumerate(order):
+            if fine and n > 4:                                       # 色多（樹皮、年輪）：在 D→L 之間內插，保留原版的細階與柔和邊界
+                P = rules[i][1]
+                stops = [P["D"], P["S"], P["B"], P["L"]]
+                t = j / (n - 1) * 3
+                a_, b_ = stops[int(min(2, t))], stops[int(min(2, t)) + 1]
+                f = t - int(min(2, t))
+                lut[(i, c)] = tuple(round(a_[q] + (b_[q] - a_[q]) * f) for q in range(3)) + (255,)
+                continue
             lo = 1 if n > 2 else 2                                   # 色少時不用 O（外框色），避免整叢太暗
             k = keys[min(5, lo + round(j * (4 - lo) / max(1, n - 1)))] if n > 1 else "B"
             lut[(i, c)] = rules[i][1][k]
@@ -241,72 +249,155 @@ def item_heart_beet():
     return cleanup(g)
 
 
-# ---------------------------------------------------------------- 果實（樹苗＋懸掛 3 階段＋物品）
-def fruit_pogo(cx, cy, r, g):
-    """波果（SR2 Pogofruit）：圓潤的粉橘色彈力果，中段一圈淺色環紋。"""
-    P = ramp(8, 62, 96)
+# ---------------------------------------------------------------- 果樹：樹苗 → 中型樹（細樹幹＋樹葉方塊）→ 樹葉下掛果（3 階段）
+ANY = lambda h, s, v: True
+REF = HERE.parent / "references" / "foods"
+
+
+def tree_blocks(bark, leaf, leaf_src="oak_leaves"):
+    """細樹幹（側面＋頂面年輪）與樹葉方塊：結構照原版 oak_log／oak_log_top／oak_leaves，換成這種果樹的色階。
+    樹幹模型只有 6 px 寬（x、z 5–11），側面 UV 取 x 5–11。"""
+    side = remap(vanilla("oak_log"), [(ANY, bark)], fine=True)
+    top = remap(vanilla("oak_log_top"), [(lambda h, s, v: v < 0.45, bark), (ANY, ramp(38, 34, 74))], fine=True)
+    leaves = remap(vanilla(leaf_src), [(ANY, leaf)])
+    return cleanup(side), cleanup(top), leaves
+
+
+def sapling(leaf, stem, bud=None):
+    """樹苗：照原版 oak_sapling 的結構（細枝＋葉叢，像素顆粒感），bud 是葉間的小花苞顏色。"""
+    g = remap(vanilla("oak_sapling"), [(GREEN, leaf), (NOT_GREEN, stem)])
+    if bud:
+        for (x, y) in ((5, 4), (6, 4), (10, 3), (10, 2)):
+            g[y][x] = bud["L"] if y < 4 else bud["B"]
+    return cleanup(g)
+
+
+def hang_stem(g, leaf, stem):
+    """懸掛果上方：從樹葉方塊底面垂下來的短梗＋兩片小葉（y 0–4）。"""
+    for y in range(0, 4):
+        g[y][8] = stem["B"]; g[y][7] = stem["S"] if y > 1 else g[y][7]
+    for (x, y, k) in ((5, 1, "B"), (6, 1, "L"), (6, 2, "B"), (4, 2, "S"), (5, 2, "S"),
+                      (10, 1, "B"), (9, 1, "L"), (9, 2, "B"), (11, 2, "S"), (10, 2, "S")):
+        g[y][x] = leaf[k]
+
+
+# ---- 波果（SR2 Pogofruit：紅色圓果、表面橘色斑點、頂上咖啡色短梗＋兩片綠葉）
+POGO = ramp(4, 82, 88)
+POGO_SPOT = ramp(24, 80, 98)
+
+
+def pogo_fruit(g, cx, cy, r):
     m = disc(cx, cy, r)
-    shade(g, m, P, spec=((int(cx - r * 0.45), int(cy - r * 0.5)), (int(cx - r * 0.45) + 1, int(cy - r * 0.5))))
-    if r > 2:
-        for (x, y) in m:
-            if abs(y + 0.5 - (cy + r * 0.15)) < 0.6 and abs(x + 0.5 - cx) < r - 1:
-                g[y][x] = P["L"]
+    shade(g, m, POGO, spec=((int(cx - r * 0.5), int(cy - r * 0.55)), (int(cx - r * 0.5) + 1, int(cy - r * 0.55))))
+    if r >= 2.5:                                                 # 橘色斑點（2 px 簇），照 SR2 圖示的分布
+        for dx, dy in ((-0.45, 0.15), (0.35, -0.35), (0.25, 0.45), (-0.05, -0.05)):
+            x, y = int(cx + dx * r), int(cy + dy * r)
+            for q in ((x, y), (x + 1, y)):
+                if q in m and g[q[1]][q[0]] not in (POGO["W"], POGO["O"]):
+                    g[q[1]][q[0]] = POGO_SPOT["B"] if dy < 0.3 else POGO_SPOT["S"]
     return m
 
 
-def fruit_set(fruit):
-    """懸掛果：上半部的葉叢照原版 cave_vines 的結構（只取 y 0–7），下面掛果，3 階段由小到大；
-    樹苗照原版 oak_sapling 的結構，葉叢裡點兩顆小果。"""
-    stem = ramp(30, 46, 42)
-    top = vanilla("cave_vines")
-    stages = []
-    for st, r in enumerate((1.6, 2.6, 3.8)):
-        g = remap(top, [(GREEN, LEAF), (NOT_GREEN, LEAF)], drop=lambda x, y, c: y > 6 or not GREEN(*hue_of(c)))
-        g[6][7] = LEAF["S"]; g[7][7] = LEAF["S"]; g[6][8] = LEAF["D"]
-        fruit(8, 8 + r, r, g)
-        stages.append(cleanup(g))
-    sap = remap(vanilla("oak_sapling"), [(GREEN, LEAF), (NOT_GREEN, stem)])
-    fruit(5, 5, 1.1, sap); fruit(11, 4, 1.1, sap)
+def pogofruit():
+    leaf, stem = ramp(150, 60, 62), ramp(26, 56, 44)
+    tree = tree_blocks(ramp(24, 44, 46), ramp(128, 54, 58))
+    sap = sapling(ramp(128, 54, 62), stem, bud=ramp(4, 60, 92))
+    hang = []
+    for st, r in enumerate((1.8, 2.8, 4.0)):
+        g = blank()
+        hang_stem(g, leaf, stem)
+        if st == 0:                                              # 第 0 階：小花（白粉色五瓣）
+            fl = ramp(350, 22, 96)
+            for (x, y, k) in ((7, 4, "L"), (8, 4, "B"), (7, 5, "B"), (8, 5, "S"), (6, 5, "L"), (9, 5, "S"), (7, 6, "S"), (8, 6, "D")):
+                g[y][x] = fl[k]
+            g[5][7] = POGO_SPOT["L"]; g[5][8] = POGO_SPOT["L"]
+        else:
+            pogo_fruit(g, 8, 4.5 + r, r)
+        hang.append(cleanup(g))
     item = blank()
-    fruit(8, 9, 5.4, item)
-    for dx, lean in ((0, -0.5), (1, 0.6)):
-        blade(item, 8 + dx, 3, 3, lean, LEAF)
-    return stages, cleanup(sap), cleanup(item)
+    pogo_fruit(item, 8, 9.2, 5.6)
+    for y in (2, 3):
+        item[y][8] = stem["B"]; item[y][9] = stem["S"]
+    for (x, y, k) in ((5, 2, "L"), (6, 2, "B"), (6, 3, "B"), (7, 3, "S"), (10, 1, "L"), (11, 1, "B"), (10, 2, "B"), (11, 2, "S"), (12, 2, "S")):
+        item[y][x] = leaf[k]
+    return dict(sapling=sap, log=tree[0], log_top=tree[1], leaves=tree[2], hang=hang, item=cleanup(item))
+
+
+def tree_preview(name, t, path):
+    """用機器預覽的渲染器畫一棵長大的樹（3×3×5）：細樹幹 3 格高、樹葉兩層＋頂一格、樹葉下 3 顆懸掛果；旁邊放樹苗。"""
+    sys.path.insert(0, str(HERE.parent / "machines"))
+    import importlib
+    bm = importlib.import_module("build_machines")
+    import numpy as np
+    tmp = {}
+    for k in ("log", "log_top", "leaves", "sapling", "hang0", "hang1", "hang2"):
+        g = t[k] if not k.startswith("hang") else t["hang"][int(k[-1])]
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), g[y][x])
+        bm._TEX[f"{name}_{k}"] = np.asarray(im, dtype=np.float32) / 255.0
+    m = bm.Machine(name, name, 4, 3, 5, "", "", {}, "", [])
+
+    def cross(x, y, z, tex):
+        for rot in (45, -45):
+            m.box([x, y, z + 7.99], [x + 16, y + 16, z + 8.01], tex, rot=rot, origin=[x + 8, y + 8, z + 8])
+
+    m.box([21, 0, 21], [27, 48, 27], {"side": f"{name}_log", "up": f"{name}_log_top", "down": f"{name}_log_top"},
+          faces={d: {"uv": [5, 0, 11, 48]} for d in ("north", "south", "east", "west")})
+    L = f"{name}_leaves"
+    for bx in range(3):
+        for bz in range(3):
+            if (bx, bz) != (1, 1):
+                m.box([bx * 16, 32, bz * 16], [bx * 16 + 16, 48, bz * 16 + 16], L)
+            if abs(bx - 1) + abs(bz - 1) <= 1:
+                m.box([bx * 16, 48, bz * 16], [bx * 16 + 16, 64, bz * 16 + 16], L)
+    m.box([16, 64, 16], [32, 80, 32], L)
+    for (bx, bz), st in (((2, 1), 2), ((1, 2), 2), ((0, 1), 1), ((2, 0), 0)):
+        cross(bx * 16, 16, bz * 16, f"{name}_hang{st}")
+    cross(56, 0, 20, f"{name}_sapling")
+    bm.render(m, s=7).save(path)
 
 
 INSTALL = "--install" in sys.argv
 
 
+def save(g, path):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), g[y][x])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path)
+    return path
+
+
 def main():
     audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
-    rows = []
-    st, it = veg("slime_carrot", "carrots", ramp(26, 86, 96), item=item_carrot)
-    rows.append(("slime_carrot", [install_or_out(f"slime_carrot_stage{i}", "block", g) for i, g in enumerate(st)] + [install_or_out("slime_carrot", "item", it)]))
-    st, it = veg("heart_beet", "beetroots", ramp(334, 78, 72), stem=ramp(350, 70, 70), item=item_heart_beet)
-    rows.append(("heart_beet", [install_or_out(f"heart_beet_stage{i}", "block", g) for i, g in enumerate(st)] + [install_or_out("heart_beet", "item", it)]))
-    st, sap, it = fruit_set(fruit_pogo)
-    rows.append(("pogofruit", [install_or_out("pogofruit_sapling", "block", sap)] + [install_or_out(f"hanging_pogofruit_stage{i}", "block", g) for i, g in enumerate(st)]
-                 + [install_or_out("pogofruit", "item", it)]))
+    base = RES if INSTALL else OUT
+    t = pogofruit()
+    files = {"block/pogofruit_sapling": (t["sapling"], "item"), "block/pogofruit_log": (t["log"], "block"),
+             "block/pogofruit_log_top": (t["log_top"], "block"), "block/pogofruit_leaves": (t["leaves"], "block"),
+             "item/pogofruit": (t["item"], "item")}
+    for i, g in enumerate(t["hang"]):
+        files[f"block/hanging_pogofruit_stage{i}"] = (g, "item")
     bad = 0
-    for name, paths in rows:
-        for p in paths:
-            r = subprocess.run([sys.executable, "-I", str(audit), str(p), "--kind", "item"], capture_output=True, text=True)
-            fails = [l for l in r.stdout.splitlines() if "❌" in l]
-            bad += bool(fails)
-            print(("❌ " if fails else "✅ ") + p.name + "".join("\n     " + l for l in fails))
-    # 對照預覽：每列 舊（目前資源）｜新
-    old = {"slime_carrot": ["block/slime_carrot_stage0", "block/slime_carrot_stage1", "block/slime_carrot_stage2", "block/slime_carrot_stage3", "item/slime_carrot"],
-           "pogofruit": ["block/pogofruit_sapling", "block/hanging_pogofruit_stage0", "block/hanging_pogofruit_stage1", "block/hanging_pogofruit_stage2", "item/pogofruit"]}
+    for rel, (g, kind) in files.items():
+        p = save(g, base / f"{rel}.png")
+        r = subprocess.run([sys.executable, "-I", str(audit), str(p), "--kind", kind], capture_output=True, text=True)
+        fails = [l for l in r.stdout.splitlines() if "❌" in l]
+        bad += bool(fails)
+        print(("❌ " if fails else "✅ ") + rel + "".join("\n     " + l for l in fails))
+    tree_preview("pogofruit", t, HERE / "pogofruit_tree.png")
     Z = 6
-    sheet = Image.new("RGBA", (5 * (16 * Z + 8) + 8, len(rows) * 2 * (16 * Z + 8) + 8), (52, 54, 64, 255))
-    y = 4
-    for name, paths in rows:
-        for line in ([RES / f"{o}.png" for o in old[name]] if name in old else None, paths):
-            if line:
-                for i, p in enumerate(line):
-                    if Path(p).exists():
-                        sheet.alpha_composite(Image.open(p).convert("RGBA").resize((16 * Z, 16 * Z), Image.NEAREST), (4 + i * (16 * Z + 8), y))
-            y += 16 * Z + 8
+    order = ["block/pogofruit_sapling", "block/hanging_pogofruit_stage0", "block/hanging_pogofruit_stage1", "block/hanging_pogofruit_stage2",
+             "item/pogofruit", "block/pogofruit_log", "block/pogofruit_log_top", "block/pogofruit_leaves"]
+    sheet = Image.new("RGBA", (len(order) * (16 * Z + 8) + 8, 2 * (16 * Z + 8) + 8), (52, 54, 64, 255))
+    for i, rel in enumerate(order):
+        sheet.alpha_composite(Image.open(base / f"{rel}.png").convert("RGBA").resize((16 * Z, 16 * Z), Image.NEAREST), (4 + i * (16 * Z + 8), 4))
+    ref = Image.open(REF / "pogofruit_sr2.png").convert("RGBA")
+    ref = ref.crop(ref.getbbox()); ref.thumbnail((16 * Z, 16 * Z))
+    sheet.alpha_composite(ref, (4 + 4 * (16 * Z + 8), 16 * Z + 12))
     sheet.save(HERE / "foods_sheet.png")
     print("FAILED" if bad else "ALL PASS (no ❌)")
 
