@@ -135,9 +135,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     @Override
     public void submit(CubeSlimeRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
-            SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species);
+            SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, state.isRadiant);
             SlimeBodyMesh.Style secStyle = (state.secondarySpecies != null && state.secondarySpecies != state.species)
-                    ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies)
+                    ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies, state.isRadiant)
                     : null;
             SlimeBodyMesh.Shape bodyShape = bodyStyle.shape();
             SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
@@ -193,8 +193,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 3. Soft top-left gloss + belly bounce light + modular Largo 3D traits (order 2)
             if (hasCrown) {
                 SlimeBodyMesh.Params shellP = state.shellParams;
+                // 純蜂蜜維持原版暖焦糖蜂巢；混種 Largo 與 Radiant ★ 異色史萊姆的蜂巢冠自動貼合主體底色！
+                float[] crownRgb = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY && !state.isRadiant)
+                        ? null
+                        : bodyStyle.bounceRgb();
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay));
+                        (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay, crownRgb));
             }
             final float finalSheenBoost = sheenBoost;
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),

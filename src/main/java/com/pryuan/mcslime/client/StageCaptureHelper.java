@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("3_largo".equals(CAPTURE_STAGE)) {
+            if ("3_radiant_gordo".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioRadiant(server));
+            } else if ("3_largo".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioLargo(server));
             } else if ("3_tarr".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioTarr(server));
@@ -123,7 +125,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("3_largo".equals(CAPTURE_STAGE)) {
+        if ("3_radiant_gordo".equals(CAPTURE_STAGE)) {
+            tickStage3RadiantGordo(mc, server, t);
+        } else if ("3_largo".equals(CAPTURE_STAGE)) {
             tickStage3Largo(mc, server, t);
         } else if ("3_tarr".equals(CAPTURE_STAGE)) {
             tickStage3Tarr(mc, server, t);
@@ -139,6 +143,127 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    private static void setupStudioRadiant(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity
+                    || e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+
+        // 1. Radiant ★ Pink
+        BaseSlimeEntity rPink = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (rPink != null) {
+            rPink.setRadiant(true);
+            rPink.setExpression(SlimeExpression.HAPPY);
+            rPink.setPos(-2.2, groundY, 0.5);
+            rPink.setNoAi(true);
+            rPink.setYRot(0.0F); rPink.setYBodyRot(0.0F); rPink.setYHeadRot(0.0F);
+            level.addFreshEntity(rPink);
+        }
+        // 2. Radiant ★ Honey (body-matched lavender crown!)
+        BaseSlimeEntity rHoney = McSlimeEntities.HONEY_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (rHoney != null) {
+            rHoney.setRadiant(true);
+            rHoney.setExpression(SlimeExpression.HAPPY);
+            rHoney.setPos(-0.6, groundY, 0.5);
+            rHoney.setNoAi(true);
+            rHoney.setYRot(0.0F); rHoney.setYBodyRot(0.0F); rHoney.setYHeadRot(0.0F);
+            level.addFreshEntity(rHoney);
+        }
+        // 3. Radiant ★ Puddle (periwinkle #9CA4FF!)
+        BaseSlimeEntity rPuddle = McSlimeEntities.PUDDLE_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (rPuddle != null) {
+            rPuddle.setRadiant(true);
+            rPuddle.setExpression(SlimeExpression.SHY);
+            rPuddle.setPos(1.0, groundY, 0.5);
+            rPuddle.setNoAi(true);
+            rPuddle.setYRot(0.0F); rPuddle.setYBodyRot(0.0F); rPuddle.setYHeadRot(0.0F);
+            level.addFreshEntity(rPuddle);
+        }
+        // 4. Pink-Honey Largo (with body-matched rosy-pink honeycomb crown!)
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity largo = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (largo != null) {
+            largo.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+            largo.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.HONEY);
+            largo.setExpression(SlimeExpression.HAPPY);
+            largo.setPos(2.9, groundY, 0.3);
+            largo.setNoAi(true);
+            largo.setYRot(0.0F); largo.setYBodyRot(0.0F); largo.setYHeadRot(0.0F);
+            level.addFreshEntity(largo);
+            targetSlimeId = largo.getId();
+        }
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void setupStudioGordo(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity
+                    || e instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity) e.discard();
+        }
+        // Left: Giant Pink Gordo (3.2x deformable jelly)
+        com.pryuan.mcslime.entity.slime.GordoSlimeEntity pinkGordo = McSlimeEntities.GORDO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (pinkGordo != null) {
+            pinkGordo.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+            pinkGordo.setFedCount(15);
+            pinkGordo.setPos(-1.6, groundY, 0.5);
+            pinkGordo.setYRot(0.0F); pinkGordo.setYBodyRot(0.0F); pinkGordo.setYHeadRot(0.0F);
+            level.addFreshEntity(pinkGordo);
+        }
+        // Right: Giant Honey Gordo (3.2x deformable jelly + giant honeycomb crown)
+        com.pryuan.mcslime.entity.slime.GordoSlimeEntity honeyGordo = McSlimeEntities.GORDO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (honeyGordo != null) {
+            honeyGordo.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.HONEY);
+            honeyGordo.setFedCount(25); // FEEDING expression + swollen
+            honeyGordo.setPos(2.1, groundY, 0.5);
+            honeyGordo.setYRot(0.0F); honeyGordo.setYBodyRot(0.0F); honeyGordo.setYHeadRot(0.0F);
+            level.addFreshEntity(honeyGordo);
+        }
+        // Front center reference: 1.0x Pink Slime for dramatic scale comparison!
+        BaseSlimeEntity refPink = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (refPink != null) {
+            refPink.setExpression(SlimeExpression.HAPPY);
+            refPink.setPos(0.25, groundY, 2.35);
+            refPink.setNoAi(true);
+            refPink.setYRot(0.0F); refPink.setYBodyRot(0.0F); refPink.setYHeadRot(0.0F);
+            level.addFreshEntity(refPink);
+            targetSlimeId = refPink.getId();
+        }
+    }
+
+    private static void tickStage3RadiantGordo(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.35, groundY - 0.50, 6.20, 180.0F, 9.0F);
+        } else if (t == 42) {
+            grab(mc, "stage3_radiant_day.png");
+        } else if (t == 48) {
+            setTime(server, 18000);
+        } else if (t == 72) {
+            grab(mc, "stage3_radiant_night.png");
+        } else if (t == 78) {
+            server.execute(() -> setupStudioGordo(server));
+            setTime(server, 6000);
+        } else if (t == 94) {
+            setCamera(server, 0.25, groundY + 0.40, 8.20, 180.0F, 11.0F);
+        } else if (t == 118) {
+            grab(mc, "stage3_gordo_day.png");
+        } else if (t == 124) {
+            setTime(server, 18000);
+        } else if (t == 148) {
+            grab(mc, "stage3_gordo_night.png");
+        } else if (t == 158) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Stage 3.5 Radiant & Gordo screenshots captured! Stopping client.");
+            mc.stop();
         }
     }
 

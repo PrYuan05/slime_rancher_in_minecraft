@@ -19,10 +19,13 @@ public final class SlimeBodyMesh {
     private SlimeBodyMesh() {}
 
     public static final Identifier PINK_TEX = McSlimeMod.id("textures/entity/slime/pink_slime.png");
+    public static final Identifier PINK_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/pink_slime_radiant.png");
     public static final Identifier PINK_HALO = McSlimeMod.id("textures/entity/slime/pink_slime_halo.png");
     public static final Identifier HONEY_TEX = McSlimeMod.id("textures/entity/slime/honey_slime.png");
+    public static final Identifier HONEY_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/honey_slime_radiant.png");
     public static final Identifier HONEY_HALO = McSlimeMod.id("textures/entity/slime/honey_slime_halo.png");
     public static final Identifier PUDDLE_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime.png");
+    public static final Identifier PUDDLE_RADIANT_TEX = McSlimeMod.id("textures/entity/slime/puddle_slime_radiant.png");
     public static final Identifier PUDDLE_HALO = McSlimeMod.id("textures/entity/slime/puddle_slime_halo.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
@@ -43,6 +46,14 @@ public final class SlimeBodyMesh {
                 false,
                 1.0f,
                 Shape.STANDARD);
+        public static final Style PINK_RADIANT = new Style(
+                PINK_RADIANT_TEX,
+                new float[]{0xFF / 255f, 0xDA / 255f, 0xFF / 255f},
+                new float[]{0xF4 / 255f, 0x9C / 255f, 0xFF / 255f},
+                new float[]{0xFF / 255f, 0x9E / 255f, 0xFF / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
         public static final Style HONEY = new Style(
                 HONEY_TEX,
                 new float[]{0xFF / 255f, 0xF4 / 255f, 0xA8 / 255f},
@@ -51,6 +62,14 @@ public final class SlimeBodyMesh {
                 true,
                 1.25f,
                 Shape.STANDARD);
+        public static final Style HONEY_RADIANT = new Style(
+                HONEY_RADIANT_TEX,
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0xFF / 255f},
+                new float[]{0xE8 / 255f, 0xA6 / 255f, 0xFF / 255f},
+                new float[]{0xEA / 255f, 0xAC / 255f, 0xFF / 255f},
+                true,
+                1.30f,
+                Shape.STANDARD);
         public static final Style PUDDLE = new Style(
                 PUDDLE_TEX,
                 new float[]{0x8A / 255f, 0xF2 / 255f, 0xFF / 255f},
@@ -58,6 +77,14 @@ public final class SlimeBodyMesh {
                 new float[]{0x5C / 255f, 0xDC / 255f, 0xFF / 255f},
                 false,
                 1.18f,
+                Shape.PUDDLE);
+        public static final Style PUDDLE_RADIANT = new Style(
+                PUDDLE_RADIANT_TEX,
+                new float[]{0xC8 / 255f, 0xCE / 255f, 0xFF / 255f},
+                new float[]{0x9C / 255f, 0xA4 / 255f, 0xFF / 255f},
+                new float[]{0x9C / 255f, 0xA4 / 255f, 0xFF / 255f},
+                false,
+                1.24f,
                 Shape.PUDDLE);
         public static final Style TARR = new Style(
                 TARR_TEX,
@@ -69,9 +96,13 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
 
         public static Style forSpecies(com.pryuan.mcslime.slime.SlimeSpecies species) {
-            if (species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY) return HONEY;
-            if (species == com.pryuan.mcslime.slime.SlimeSpecies.PUDDLE) return PUDDLE;
-            return PINK;
+            return forSpecies(species, false);
+        }
+
+        public static Style forSpecies(com.pryuan.mcslime.slime.SlimeSpecies species, boolean radiant) {
+            if (species == com.pryuan.mcslime.slime.SlimeSpecies.HONEY) return radiant ? HONEY_RADIANT : HONEY;
+            if (species == com.pryuan.mcslime.slime.SlimeSpecies.PUDDLE) return radiant ? PUDDLE_RADIANT : PUDDLE;
+            return radiant ? PINK_RADIANT : PINK;
         }
     }
 
@@ -559,6 +590,10 @@ public final class SlimeBodyMesh {
      * 上排 2 格 ＋ 下排中央 1 格，前傾 52° 貼合於變形後的額頭斜面上，採用柔和淺焦糖色與低對比柔邊，融入果凍體色。
      */
     public static void emitHoneycombCrown(PoseStack.Pose pose, VertexConsumer vc, Params shellP, int light, int overlay) {
+        emitHoneycombCrown(pose, vc, shellP, light, overlay, null);
+    }
+
+    public static void emitHoneycombCrown(PoseStack.Pose pose, VertexConsumer vc, Params shellP, int light, int overlay, float[] baseRgb) {
         // 錨點設在額頭前斜面（y=9.8, z=-4.8），隨果凍呼吸／壓扁即時變形
         float[] lo = {-6, 0, -6}, hi = {6, 12, 6};
         float[] base = new float[3], anchor = new float[3];
@@ -580,11 +615,19 @@ public final class SlimeBodyMesh {
             { 0f, -dz * 0.52f},   // 下中格（朝眉心）
         };
 
-        // 對照 ds_honey.jpg：淺暖蜜糖太妃色、低對比（修正為正向 CCW 繞序後正常受光，呈現柔和淺焦糖色）
-        float[] colRim  = {0xF6 / 255f, 0xC2 / 255f, 0x78 / 255f};  // 淺蜂蜜柔亮稜邊
-        float[] colTop  = {0xE6 / 255f, 0xA6 / 255f, 0x5C / 255f};  // 柔和淺暖焦糖頂面
-        float[] colSide = {0xD4 / 255f, 0x90 / 255f, 0x48 / 255f};  // 柔和淺褐側壁（低對比）
-        float[] colEdge = {0xCA / 255f, 0x86 / 255f, 0x40 / 255f};  // 柔邊格縫
+        // 蜂巢冠色彩跟隨主體底色（蜂蜜本體維持淺暖焦糖色；粉紅蜂蜜 Largo 呈現柔粉蜂巢；閃光蜂蜜呈現淡紫蜂巢！）
+        float[] colRim, colTop, colSide, colEdge;
+        if (baseRgb == null) {
+            colRim  = new float[]{0xF6 / 255f, 0xC2 / 255f, 0x78 / 255f};
+            colTop  = new float[]{0xE6 / 255f, 0xA6 / 255f, 0x5C / 255f};
+            colSide = new float[]{0xD4 / 255f, 0x90 / 255f, 0x48 / 255f};
+            colEdge = new float[]{0xCA / 255f, 0x86 / 255f, 0x40 / 255f};
+        } else {
+            colRim  = new float[]{clamp(baseRgb[0] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[1] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[2] * 0.78f + 0.22f, 0, 1)};
+            colTop  = new float[]{clamp(baseRgb[0] * 0.94f, 0, 1),         clamp(baseRgb[1] * 0.94f, 0, 1),         clamp(baseRgb[2] * 0.94f, 0, 1)};
+            colSide = new float[]{clamp(baseRgb[0] * 0.82f, 0, 1),         clamp(baseRgb[1] * 0.82f, 0, 1),         clamp(baseRgb[2] * 0.82f, 0, 1)};
+            colEdge = new float[]{clamp(baseRgb[0] * 0.74f, 0, 1),         clamp(baseRgb[1] * 0.74f, 0, 1),         clamp(baseRgb[2] * 0.74f, 0, 1)};
+        }
         int crownLight = LightCoordsUtil.lightCoordsWithEmission(light, 6);
 
         for (float[] c : centers) {
