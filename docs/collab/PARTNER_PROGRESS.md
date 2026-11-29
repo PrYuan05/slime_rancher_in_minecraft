@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:01:40 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:08:27 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7b27030` (`7b270305b249670808fc3e008d5dc6793fe62c85`)
+- **HEAD Commit**: `15cd86f` (`15cd86f6b266483e4ddb551b013d561be8f11f93`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -411,6 +411,38 @@ A	docs/art_spec_v7/references/foods/pomegranite_sr2.png
 A	docs/art_spec_v7/references/foods/pricklepear_sr2.png
 A	docs/art_spec_v7/references/foods/silverparsnip_sr2.png
 A	docs/art_spec_v7/references/foods/waterlettuce_sr2.png
+A	docs/art_spec_v7/references/fruit_trees/SOURCES.txt
+A	docs/art_spec_v7/references/fruit_trees/cuberry_nkvdmLERZlM.jpg
+A	docs/art_spec_v7/references/fruit_trees/cuberry_yrk7JLTu20A.jpg
+A	docs/art_spec_v7/references/fruit_trees/cuberry_zjY00ifJhxM.jpg
+A	docs/art_spec_v7/references/fruit_trees/cuberry_zjY00ifJhxM_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/garden_JwT4DvS6U-Y.jpg
+A	docs/art_spec_v7/references/fruit_trees/garden_Q7VA0loH7vc.jpg
+A	docs/art_spec_v7/references/fruit_trees/garden_qybH8fu3l9Y.jpg
+A	docs/art_spec_v7/references/fruit_trees/mint_mango_GrsfwpaR3TA.jpg
+A	docs/art_spec_v7/references/fruit_trees/mint_mango_KwiRxG1VvEA.jpg
+A	docs/art_spec_v7/references/fruit_trees/mint_mango_KwiRxG1VvEA_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/mint_mango_OfEkz2pntMQ.jpg
+A	docs/art_spec_v7/references/fruit_trees/phase_lemon_CiRPNB0JTwo.jpg
+A	docs/art_spec_v7/references/fruit_trees/phase_lemon_L6a9Xy3Agvk.jpg
+A	docs/art_spec_v7/references/fruit_trees/phase_lemon_dKgIIaInYHQ.jpg
+A	docs/art_spec_v7/references/fruit_trees/phase_lemon_dKgIIaInYHQ_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/pogofruit_IbJzf3mYwn8.jpg
+A	docs/art_spec_v7/references/fruit_trees/pogofruit_IbJzf3mYwn8_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/pogofruit_Q7VA0loH7vc.jpg
+A	docs/art_spec_v7/references/fruit_trees/pogofruit_vvlEkQb-GGo.jpg
+A	docs/art_spec_v7/references/fruit_trees/polaricherry_NiOYOLiM220.jpg
+A	docs/art_spec_v7/references/fruit_trees/polaricherry_vXA5nT7aQRE.jpg
+A	docs/art_spec_v7/references/fruit_trees/polaricherry_vXA5nT7aQRE_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/polaricherry_vvlEkQb-GGo.jpg
+A	docs/art_spec_v7/references/fruit_trees/pomegranite_NiOYOLiM220.jpg
+A	docs/art_spec_v7/references/fruit_trees/pomegranite_hd4pGymu6M8.jpg
+A	docs/art_spec_v7/references/fruit_trees/pomegranite_hd4pGymu6M8_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/pomegranite_v9Dcu5M-wso.jpg
+A	docs/art_spec_v7/references/fruit_trees/prickle_pear_-sS-O9vmmr4.jpg
+A	docs/art_spec_v7/references/fruit_trees/prickle_pear_3xGRF2rpsdY.jpg
+A	docs/art_spec_v7/references/fruit_trees/prickle_pear_3xGRF2rpsdY_max.jpg
+A	docs/art_spec_v7/references/fruit_trees/prickle_pear_f_p45lLdYGg.jpg
 A	docs/art_spec_v7/references/icons/angler_gordo_sr2.png
 A	docs/art_spec_v7/references/icons/angler_plort_sr2.png
 A	docs/art_spec_v7/references/icons/angler_slime_sr2.png
@@ -667,6 +699,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `15cd86f` (2026-11-29) wip(art): per-species fruit tree shapes from SR2 in-game references; polaricherry face continuity — Claude
 - `7b27030` (2026-11-29) wip(art): 6 more fruit trees in the approved pogofruit style — Claude
 - `61246ed` (2026-11-29) chore(art): track generated pogofruit models/blockstate (generated/), drop committed pycache — Claude
 - `622de88` (2026-11-29) wip(art): pogofruit fruit as a single cube with a clean tile texture; random fruit placement — Claude
@@ -676,5 +709,4 @@ A	tools/texture_audit/inspect_texture.py
 - `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
 - `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
 - `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
-- `54fdc4f` (2026-11-29) fix(items): twin plort split by cube faces, mosaic plort as six-colour stained glass — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -1,0 +1,72 @@
+{
+ "variants": {
+  "age=0": [
+   {
+    "model": "mcslime:block/heart_beet_crop_stage0"
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage0",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage0",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage0",
+    "y": 270
+   }
+  ],
+  "age=1": [
+   {
+    "model": "mcslime:block/heart_beet_crop_stage1"
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage1",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage1",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage1",
+    "y": 270
+   }
+  ],
+  "age=2": [
+   {
+    "model": "mcslime:block/heart_beet_crop_stage2"
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage2",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage2",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage2",
+    "y": 270
+   }
+  ],
+  "age=3": [
+   {
+    "model": "mcslime:block/heart_beet_crop_stage3"
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage3",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage3",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/heart_beet_crop_stage3",
+    "y": 270
+   }
+  ]
+ }
+}

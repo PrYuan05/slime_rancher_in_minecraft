@@ -1,0 +1,202 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "mcslime:block/heart_beet_stage2",
+  "crop": "mcslime:block/heart_beet_stage2",
+  "produce": "mcslime:block/heart_beet_produce"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    -1,
+    0
+   ],
+   "to": [
+    4,
+    15,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#crop"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#crop"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    -1,
+    0
+   ],
+   "to": [
+    12,
+    15,
+    16
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#crop"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#crop"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    -1,
+    4
+   ],
+   "to": [
+    16,
+    15,
+    4
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#crop"
+    },
+    "south": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#crop"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    -1,
+    12
+   ],
+   "to": [
+    16,
+    15,
+    12
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#crop"
+    },
+    "south": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#crop"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    -1,
+    6.0
+   ],
+   "to": [
+    10.0,
+    2,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#produce",
+     "uv": [
+      12,
+      0,
+      16,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#produce",
+     "uv": [
+      12,
+      0,
+      16,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#produce",
+     "uv": [
+      12,
+      0,
+      16,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#produce",
+     "uv": [
+      12,
+      0,
+      16,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#produce",
+     "uv": [
+      12,
+      4,
+      16,
+      8
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -708,7 +708,202 @@ def write_tree(name, t, base, audit, bad):
     (bdir / f"{name}_leaves.json").write_text(json.dumps(bs, indent=1) + "\n", encoding="utf-8")
 
 
+# ---------------------------------------------------------------- 蔬菜作物：原版作物平面（葉子）＋土裡冒出的立方體作物（和果實同一套圖塊材質）
+# 胡蘿蔔用原版（使用者決定），這裡做另外 5 種。
+def crop_planes(src_name, leaf, stem):
+    """葉子：原版作物某一階段的結構，綠色換成這種蔬菜的葉色，非綠色（原版的根頭）去掉或換成莖色。"""
+    def gen(st):
+        src = vanilla(f"{src_name}_stage{st}")
+        if stem:
+            g = remap(src, [(GREEN, leaf), (NOT_GREEN, stem)], drop=lambda x, y, c: y >= 12 and not GREEN(*hue_of(c)))
+        else:
+            g = remap(src, [(GREEN, leaf)], drop=lambda x, y, c: not GREEN(*hue_of(c)))
+        return cleanup(g)
+    return [gen(st) for st in range(4)]
+
+
+def veg_specs():
+    V = {}
+    leaf_stub = lambda c: c
+    # 心形甜菜：深紅甜菜、青綠寬葉＋紅莖
+    V["heart_beet"] = dict(src="beetroots", leaf=ramp(166, 56, 60), stem=ramp(350, 70, 62), P=ramp(350, 80, 70), A=ramp(336, 50, 92),
+        cubes={2: [(8, 8, 4)], 3: [(8, 8, 6)]}, tiles={
+        "side6": ["LLLBBS", "LaLBBS", "LBBBBS", "BBBaBS", "BBBBSD", "SSSDDD"], "top6": ["LLgLBB", "LgBgBS", "LBggBS", "LBBBBS", "BBBBBS", "BSSSSD"],
+        "bot6": ["BBBBSS", "BSSSSD", "BSSSSD", "BSSSSD", "SSSSDD", "SDDDDD"], "side4": ["LLBS", "LaBS", "BBSD", "SSDD"],
+        "top4": ["LgBB", "LggS", "BBBS", "BSSD"], "bot4": ["BBSS", "BSSD", "SSDD", "SDDD"]})
+    # Oca Oca：咖啡色小塊莖（3 顆）、紅葉
+    V["oca_oca"] = dict(src="potatoes", leaf=ramp(354, 60, 66), stem=None, P=ramp(28, 52, 64), A=ramp(36, 40, 80),
+        cubes={2: [(8, 8, 4)], 3: [(6, 6, 4), (10.5, 9, 4), (7, 11, 4)]}, tiles={
+        "side6": ["LLLBBS", "LaLBBS", "LBBBaS", "BaBBBS", "BBBBSD", "SSSDDD"], "top6": ["LLgLBB", "LgBBBS", "LBBaBS", "LBBBBS", "BaBBBS", "BSSSSD"],
+        "bot6": ["BBBBSS", "BSSSSD", "BSSSSD", "BSSSSD", "SSSSDD", "SDDDDD"], "side4": ["LLBS", "LaBS", "BBSD", "SSDD"],
+        "top4": ["LgBB", "gaBS", "BBBS", "BSSD"], "bot4": ["BBSS", "BSSD", "SSDD", "SDDD"]})
+    # 怪洋蔥：白色球莖＋紅色漩渦、紫色細葉
+    V["odd_onion"] = dict(src="carrots", leaf=ramp(274, 50, 82), stem=None, P=ramp(40, 10, 88), A=ramp(6, 70, 82),
+        cubes={2: [(8, 8, 4)], 3: [(8, 8, 6)]}, tiles={
+        "side6": ["LLLBBS", "LaaaaS", "LaBBaS", "BaBaaS", "BBBBSD", "SSSDDD"], "top6": ["LLLLBB", "LLggBS", "LgggBS", "LBggBS", "BBBBBS", "BSSSSD"],
+        "bot6": ["BBBBSS", "BSSSSD", "BSaaSD", "BSaaSD", "SSSSDD", "SDDDDD"], "side4": ["LaaS", "LaBS", "BaaD", "SSDD"],
+        "top4": ["LLBB", "LggS", "BggS", "BSSD"], "bot4": ["BBSS", "BaaD", "SSDD", "SDDD"]})
+    # 銀色歐防風：米灰色根頭（環紋）、淡灰綠細葉
+    V["silver_parsnip"] = dict(src="carrots", leaf=ramp(100, 26, 66), stem=None, P=ramp(40, 14, 80), A=ramp(200, 8, 94),
+        cubes={2: [(8, 8, 4)], 3: [(8, 8, 6)]}, tiles={
+        "side6": ["LaLBBS", "LLLBBS", "SSSSSD", "LBBBBS", "BBBBSD", "SSSDDD"], "top6": ["LLLLBB", "LLggBS", "LgggBS", "LBggBS", "BBBBBS", "BSSSSD"],
+        "bot6": ["BBBBSS", "BSSSSD", "BSSSSD", "BSSSSD", "SSSSDD", "SDDDDD"], "side4": ["LaBS", "SSSD", "BBSD", "SSDD"],
+        "top4": ["LLBB", "LggS", "BggS", "BSSD"], "bot4": ["BBSS", "BSSD", "SSDD", "SDDD"]})
+    # 水生菜：紫色外葉包著青色菜心（菜球）
+    V["water_lettuce"] = dict(src="potatoes", leaf=ramp(284, 44, 58), stem=None, P=ramp(180, 62, 84), A=ramp(282, 46, 66),
+        cubes={2: [(8, 8, 4)], 3: [(8, 8, 6)]}, tiles={
+        "side6": ["BLBBBS", "LBBBBS", "llllbs", "lbbbbs", "bbbbsd", "sssddd"], "top6": ["llllll", "lLLBBl", "lLWBSl", "lBBSSl", "lBSSSl", "llllll"],
+        "bot6": ["bbbbss", "bsssd", "bsssd", "bsssd", "sssdd", "sdddd"], "side4": ["LBBS", "llbs", "bbsd", "ssdd"],
+        "top4": ["llll", "lLBl", "lBSl", "llll"], "bot4": ["bbss", "bssd", "ssdd", "sddd"]})
+    return V
+
+
+def veg_tiles_tex(tiles, P, A, leaf):
+    col = {**{k: P[k] for k in "WLBSD"}, "a": A["B"], "l": A["L"], "b": A["B"], "s": A["S"], "d": A["D"], "g": leaf["B"]}
+    g = blank()
+    for key, rows in tiles.items():
+        ox, oy, _ = SKIN_TILES[key]
+        for y, r in enumerate(rows):
+            for x, ch in enumerate(r.ljust(len(rows[0]), r[-1])):
+                g[oy + y][ox + x] = col[ch]
+    return g
+
+
+def veg_items():
+    """物品圖示（照 SR2 圖示重畫）。"""
+    out = {}
+    # 心形甜菜：深紅心形＋青綠大葉
+    P, L, st = ramp(350, 80, 70), ramp(166, 56, 62), ramp(350, 70, 62)
+    g = blank()
+    m = disc(6, 9, 3.4) | disc(10.5, 9, 3.4) | {(x, y) for y in range(9, 16) for x in range(16) if abs(x + 0.5 - 8.25) <= (15.5 - y) * 0.95}
+    m = {p for p in m if p[1] >= 6}
+    shade(g, m, P, spec=((5, 8), (6, 7)))
+    for (x, y) in ((9, 11), (10, 12)):
+        g[y][x] = ramp(336, 50, 92)["B"]
+    leafm = {(x, y) for y in range(16) for x in range(16) if ((x + 0.5 - 4.6) * 0.8 + (y + 0.5 - 4.2) * 0.6) ** 2 / 10 + ((x + 0.5 - 4.6) * -0.6 + (y + 0.5 - 4.2) * 0.8) ** 2 / 3.2 <= 1}
+    leafm -= m
+    shade(g, leafm, L, spec=((3, 3),))
+    for i in range(4):                                            # 葉脈
+        q = (3 + i, 3 + i // 2)
+        if q in leafm:
+            g[q[1]][q[0]] = L["S"]
+    for x0, lean, n in ((8, 0.0, 4), (9, 0.8, 4)):
+        blade(g, x0, 6, n, lean, L, st)
+    out["heart_beet"] = cleanup(g)
+    # Oca Oca：三顆咖啡色塊莖＋紅葉
+    P, L = ramp(28, 52, 64), ramp(354, 60, 66)
+    g = blank()
+    for cx, cy, rx, ry in ((10.5, 9.0, 3.2, 2.8), (5.2, 10.2, 3.0, 2.6), (8.6, 13.0, 3.0, 2.2)):    # 由後往前畫，每顆都有自己的外框
+        mm = disc(cx, cy, rx, ry)
+        for (x, y) in list(mm):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in mm:
+                    g[q[1]][q[0]] = P["O"]
+        for q in mm:
+            g[q[1]][q[0]] = CLEAR
+        shade(g, mm, P, spec=((int(cx - 1), int(cy - 1)),), outline=False)
+        for (x, y) in ((int(cx), int(cy)), (int(cx) + 1, int(cy))):          # 芽眼
+            if (x, y) in mm:
+                g[y][x] = ramp(36, 40, 80)["B"]
+    for x0, lean, n in ((7, -0.7, 5), (8, 0.3, 6), (9, 1.0, 4)):
+        blade(g, x0, 7, n, lean, L)
+    out["oca_oca"] = cleanup(g)
+    # 怪洋蔥：白色球莖＋紅色漩渦＋紫色細葉
+    P, A, L = ramp(40, 10, 88), ramp(6, 70, 82), ramp(272, 52, 60)
+    g = blank()
+    m = disc(8, 10.5, 5.0) | {(x, y) for y in range(4, 7) for x in range(16) if abs(x + 0.5 - 8) <= (y - 3) * 0.9}
+    shade(g, m, P, spec=((5, 8), (6, 7)))
+    for (x, y) in ((8, 10), (9, 10), (9, 11), (8, 12), (7, 12), (6, 11), (6, 10), (6, 9), (7, 8), (8, 8), (9, 8), (10, 9), (11, 10), (11, 11)):
+        g[y][x] = A["B"]                                          # 紅色漩渦（由中心往外繞）
+    for x0, lean, n in ((7, -0.9, 4), (8, -0.2, 5), (9, 0.8, 4)):
+        blade(g, x0, 4, n, lean, L)
+    out["odd_onion"] = cleanup(g)
+    # 銀色歐防風：斜放的米灰色長根＋淡灰綠葉
+    P, L = ramp(40, 14, 80), ramp(100, 26, 66)
+    g = blank()
+    m = set()
+    for i in range(12):
+        t = i / 11
+        cx, cy, r = 3 + t * 8, 13 - t * 8, 0.6 + t * 2.2
+        m |= {(x, y) for y in range(16) for x in range(16) if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r}
+    shade(g, m, P, spec=((9, 5), (10, 5)))
+    for (x, y) in ((5, 10), (6, 11), (8, 8), (9, 9)):
+        if (x, y) in m:
+            g[y][x] = P["S"]
+    for lean, n in ((0.2, 4), (0.9, 4), (1.6, 3)):
+        blade(g, 12, 4, n, lean, L)
+    out["silver_parsnip"] = cleanup(g)
+    # 水生菜：紫色外葉、青色菜心漩渦
+    P, A = ramp(282, 46, 66), ramp(180, 62, 84)
+    g = blank()
+    shade(g, disc(8, 9, 6.2, 5.8), P)
+    inner = disc(8.5, 8, 3.6)
+    for (x, y) in inner:
+        g[y][x] = A["L"] if x + y < 15 else A["B"] if x + y < 18 else A["S"]
+    for (x, y) in ((7, 7), (8, 7), (9, 8)):
+        g[y][x] = A["W"]
+    out["water_lettuce"] = cleanup(g)
+    # 月露花蜜：紫色泡泡裡的青綠色漩渦液體
+    P, A = ramp(190, 72, 92), ramp(158, 62, 70)                  # 青藍色液珠＋右下一道綠色漩渦
+    g = blank()
+    m = disc(8, 8.5, 6.2)
+    shade(g, m, P, spec=((5, 5), (6, 5), (5, 6)))
+    for (x, y) in m:
+        if (y + 0.5) - 8.5 > -(x + 0.5 - 8) * 0.9 + math.sin((x + 0.5) * 0.6) * 1.3 + 1 and g[y][x] != P["O"]:
+            g[y][x] = A["S"] if (x, y) not in disc(8, 8.5, 5.0) else A["B"] if y > 10 else A["L"]
+    out["moondew_nectar"] = cleanup(g)
+    return out
+
+
+def veg_model_json(name, stage, cubes):
+    """作物模型：原版 crop 的 4 片平面（葉子）＋從土裡冒出來的立方體作物。"""
+    els = []
+    for (f, t, faces) in (([4, -1, 0], [4, 15, 16], ("west", "east")), ([12, -1, 0], [12, 15, 16], ("west", "east")),
+                          ([0, -1, 4], [16, 15, 4], ("north", "south")), ([0, -1, 12], [16, 15, 12], ("north", "south"))):
+        els.append({"from": f, "to": t, "shade_direction_override": "up",
+                    "faces": {faces[0]: {"uv": [0, 0, 16, 16], "texture": "#crop"}, faces[1]: {"uv": [16, 0, 0, 16], "texture": "#crop"}}})
+    for (cx, cz, size) in cubes.get(stage, []):
+        h = size / 2
+        els.append({"from": [cx - h, -1, cz - h], "to": [cx + h, size - 2, cz + h],
+                    "faces": {d: {"texture": "#produce", "uv": skin_uv(size if size in (4, 6) else 4, d)} for d in ("north", "south", "east", "west", "up")}})
+    return {"ambientocclusion": False, "render_type": "minecraft:cutout",
+            "textures": {"particle": f"mcslime:block/{name}_stage{stage}", "crop": f"mcslime:block/{name}_stage{stage}", "produce": f"mcslime:block/{name}_produce"},
+            "elements": els}
+
+
+def veg_preview(V, planes, produce, path):
+    """每種一列：耕地上 4 個生長階段（原版 farmland_moist）。"""
+    sys.path.insert(0, str(HERE.parent / "machines"))
+    import importlib
+    bm = importlib.import_module("build_machines")
+    import numpy as np
+
+    def reg(key, g):
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), g[y][x])
+        bm._TEX[key] = np.asarray(im, dtype=np.float32) / 255.0
+    m = bm.Machine("veg", "veg", 4, len(V), 2, "", "", {}, "", [])
+    for row, name in enumerate(V):
+        reg(f"{name}_produce", produce[name])
+        for st in range(4):
+            reg(f"{name}_s{st}", planes[name][st])
+            ox, oz = st * 20, row * 22
+            m.box([ox, 0, oz], [ox + 16, 15, oz + 16], {"up": "mc:farmland_moist", "side": "mc:dirt", "down": "mc:dirt"})
+            for (f, t, faces) in (([4, 14, 0], [4.01, 30, 16], ("west", "east")), ([12, 14, 0], [12.01, 30, 16], ("west", "east")),
+                                  ([0, 14, 4], [16, 30, 4.01], ("north", "south")), ([0, 14, 12], [16, 30, 12.01], ("north", "south"))):
+                m.box([f[0] + ox, f[1], f[2] + oz], [t[0] + ox, t[1], t[2] + oz], {}, faces={d: {"tex": f"{name}_s{st}", "uv": [0, 0, 16, 16]} for d in faces})
+            for (cx, cz, size) in V[name]["cubes"].get(st, []):
+                h = size / 2
+                m.box([ox + cx - h, 14, oz + cz - h], [ox + cx + h, 14 + size - 1, oz + cz + h], f"{name}_produce",
+                      faces={d: {"uv": skin_uv(size, d)} for d in bm.DIRS})
+    bm.render(m, s=6).save(path)
+
+
 def main():
+    import json
     audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
     base = RES if INSTALL else OUT
     bad = []
@@ -720,6 +915,48 @@ def main():
     for name, t in trees.items():
         write_tree(name, t, base, audit, bad)
         tree_preview(name, t, pv / f"{name}_tree.png")
+    # 蔬菜
+    V = veg_specs()
+    items = veg_items()
+    planes, produce = {}, {}
+    for name, v in V.items():
+        planes[name] = crop_planes(v["src"], v["leaf"], v["stem"])
+        produce[name] = veg_tiles_tex(v["tiles"], v["P"], v["A"], v["leaf"])
+        files = {f"block/{name}_stage{i}": (g, "item") for i, g in enumerate(planes[name])}
+        files[f"block/{name}_produce"] = (produce[name], "overlay")
+        files[f"item/{name}"] = (items[name], "item")
+        for rel, (g, kind) in files.items():
+            p = save(g, base / "textures" / f"{rel}.png" if not INSTALL else base / f"{rel}.png")
+            r = subprocess.run([sys.executable, "-I", str(audit), str(p), "--kind", kind], capture_output=True, text=True)
+            fails = [l for l in r.stdout.splitlines() if "❌" in l]
+            bad.append(bool(fails))
+            print(("❌ " if fails else "✅ ") + rel + "".join("\n     " + l for l in fails))
+        mdir = (ROOT / "src/main/resources/assets/mcslime/models/block") if INSTALL else OUT / "models" / "block"
+        mdir.mkdir(parents=True, exist_ok=True)
+        for st in range(4):
+            (mdir / f"{name}_crop_stage{st}.json").write_text(json.dumps(veg_model_json(name, st, v["cubes"]), indent=1) + "\n", encoding="utf-8")
+        bdir = (ROOT / "src/main/resources/assets/mcslime/blockstates") if INSTALL else OUT / "blockstates"
+        bdir.mkdir(parents=True, exist_ok=True)
+        bs = {"variants": {f"age={st}": [{"model": f"mcslime:block/{name}_crop_stage{st}", **({"y": r} if r else {})} for r in (0, 90, 180, 270)] for st in range(4)}}
+        (bdir / f"{name}_crop.json").write_text(json.dumps(bs, indent=1) + "\n", encoding="utf-8")
+    p = save(items["moondew_nectar"], base / "textures" / "item/moondew_nectar.png" if not INSTALL else base / "item/moondew_nectar.png")
+    r = subprocess.run([sys.executable, "-I", str(audit), str(p), "--kind", "item"], capture_output=True, text=True)
+    bad.append("❌" in r.stdout)
+    print(("❌ " if "❌" in r.stdout else "✅ ") + "item/moondew_nectar")
+    veg_preview(V, planes, produce, pv / "veg_crops.png")
+    refname = {"heart_beet": "heartbeet", "oca_oca": "ocaoca", "odd_onion": "oddonion", "silver_parsnip": "silverparsnip",
+               "water_lettuce": "waterlettuce", "moondew_nectar": "moondewnectar"}
+    sheet = Image.new("RGBA", (len(refname) * 136 + 8, 272), (52, 54, 64, 255))
+    for i, name in enumerate(refname):
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), items[name][y][x])
+        sheet.alpha_composite(im.resize((128, 128), Image.NEAREST), (8 + i * 136, 4))
+        ref = Image.open(REF / f"{refname[name]}_sr2.png").convert("RGBA")
+        ref = ref.crop(ref.getbbox()); ref.thumbnail((120, 120))
+        sheet.alpha_composite(ref, (12 + i * 136, 140))
+    sheet.save(pv / "veg_items.png")
     # 物品對照：本作（放大）｜SR2 圖示
     refname = {"pogofruit": "pogofruit", "mint_mango": "mintmango", "cuberry": "cuberry", "pomegranite": "pomegranite",
                "phase_lemon": "phaselemon", "prickle_pear": "pricklepear", "polaricherry": "polaricherry"}
@@ -734,9 +971,6 @@ def main():
         ref = ref.crop(ref.getbbox()); ref.thumbnail((120, 120))
         sheet.alpha_composite(ref, (12 + i * 136, 140))
     sheet.save(pv / "fruit_items.png")
-    old = HERE / "pogofruit_tree.png"
-    if old.exists():
-        old.unlink()
     print("FAILED" if any(bad) else "ALL PASS (no ❌)")
 
 
