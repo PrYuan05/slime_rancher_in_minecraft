@@ -1459,8 +1459,8 @@ public final class SlimeTraitMeshes {
         SlimeBodyMesh.deform(centerBase, shellP, center);
 
         float spin = animSec * 0.5f * (float) (2.0 * Math.PI);
-        float tiltX = (float) Math.toRadians(9.0);
-        float tiltZ = (float) Math.toRadians(-11.0);
+        float tiltX = (float) Math.toRadians(16.0);   // Partner：傾斜加大，平視時才看得出是一圈環（原本像一根棍子）
+        float tiltZ = (float) Math.toRadians(-14.0);
         float[][] basis = eulerBasis(0f, tiltX, tiltZ);
 
         int segs = 24;
@@ -1827,7 +1827,14 @@ public final class SlimeTraitMeshes {
                 double p0 = 2 * Math.PI * j / lon, p1 = 2 * Math.PI * (j + 1) / lon;
                 float[] a = blobPt(c, rx, ry, rz, t0, p0), b = blobPt(c, rx, ry, rz, t0, p1);
                 float[] d = blobPt(c, rx, ry, rz, t1, p0), e = blobPt(c, rx, ry, rz, t1, p1);
-                putQuadAutoNormal(pose, vc, a, d, e, b, col, alpha, light, overlay);
+                // 法線＝從球心指向這塊面中心（極點的退化四邊形也不會算錯而變黑）
+                float[] m = {(a[0] + b[0] + d[0] + e[0]) / 4 - c[0], ((a[1] + b[1] + d[1] + e[1]) / 4 - c[1]) * rx / Math.max(ry, 1e-4f),
+                        (a[2] + b[2] + d[2] + e[2]) / 4 - c[2]};
+                float[] n = SlimeBodyMesh.norm(m[0], m[1], m[2]);
+                for (float[] p : new float[][]{a, d, e, b}) {
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], alpha).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                }
             }
         }
     }

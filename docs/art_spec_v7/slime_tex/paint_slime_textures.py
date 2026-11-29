@@ -156,67 +156,89 @@ def voronoi(nrm, seeds):
     return d[0][1], math.sqrt(d[1][0]) - math.sqrt(d[0][0])     # 所屬格、離邊界的距離
 
 
+def mix(c1, c2, f):
+    f = clamp(f, 0.0, 1.0)
+    return tuple(round(a + (b - a) * f) for a, b in zip(c1, c2))
+
+
+def smoothstep(e0, e1, x):
+    t = clamp((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def tone(R, t):
+    """連續光影（使用者回饋：不要跳色）：t 0 亮 → 1 暗，沿色階 light → main → shadow → core 平滑內插。
+    色階本身已經做了色相偏移（亮部往黃、暗部往藍紫），內插時色相也跟著平順轉。"""
+    stops = [R[1], R[2], R[3], R[4]]
+    u = clamp(t, 0, 0.999) * 2.4                                    # 大面只用到 light→shadow 之間，core 只在最暗處帶到一點
+    i = int(u)
+    return mix(stops[i], stops[i + 1], u - i)
+
+
 def shade_species(sp, pos, nrm, rim, shell):
-    """回傳 (rgb, alpha)。"""
+    """回傳 (rgb, alpha)。所有花紋都用柔邊（smoothstep）跟底色混合，只有 Twin 保留硬分色。"""
     x, y, z = pos                                                  # 臉在 −z（north 面，SlimeFace 錨點 z = −4.8），背在 +z
     Rm = RAMPS[sp]
     t = level(pos, nrm)
-    base = pick(Rm, t)
+    base = tone(Rm, t)
     a = (max(230, ALPHA.get(sp, 150)) if rim else ALPHA.get(sp, 150)) if shell else 255
-    if not shell:                                                  # 內核：較深、不透明（Sloomber 的內核跟著上藍下粉，透出來才不會像一塊方塊）
+    if not shell:                                                  # 內核：比外殼暗一點、不透明
         if sp == "sloomber":
-            return pick(SLOOM_PINK if y < 5 else SLOOM_MID, t), 255
-        return (Rm[3] if t > 0.45 else Rm[2]), 255
-    if sp == "tabby":                                              # 頭頂到背部的深色虎斑條紋（前臉乾淨）
-        if y > 6.5 and z > -3.5 and (x + 6) % 3.2 < 1.0:
-            base = Rm[3] if t < 0.6 else Rm[4]
-    elif sp == "boom":                                             # 紅色身體＋焦黑斑塊＋發亮的黃色裂紋（3D Voronoi 邊界）
+            u = clamp((y - 1) / 8, 0, 1)
+            return mix(tone(SLOOM_PINK, t + 0.2), tone(SLOOM_MID, t + 0.2), smoothstep(0.2, 0.8, u)), 255
+        return tone(Rm, t * 0.6 + 0.35), 255
+    dark = tone(Rm, min(1.0, t + 0.38))                            # 同色相的深一階（花紋用，不換色相）
+    if sp == "tabby":                                              # 虎斑：柔邊條紋（中心深、兩側漸淡）
+        if y > 6.0 and z > -3.5:
+            ph = ((x + 6) % 3.2) / 3.2
+            w = 1 - smoothstep(0.0, 0.22, abs(ph - 0.15))
+            base = mix(base, dark, w * smoothstep(6.0, 7.5, y))
+    elif sp == "boom":                                             # 爆炸：裂紋中心亮黃 → 橘 → 紅，焦痕只是身體色變暗
         cell, edge = voronoi(nrm, BOOM_SEEDS)
-        if edge < 0.045:
-            base = H(48, 70, 99)
-        elif cell % 3 == 0:
-            base = Rm[4]
-    elif sp == "hunter":                                           # 眼睛高度的深色臉罩帶（正面）
-        if 5.8 < y < 8.8 and z < 0.5:                             # 包住前半圈的臉罩
-            base = Rm[5]
-    elif sp == "ringtail":                                         # 浣熊眼罩（眼睛高度的深色帶）＋臉下半淺色口吻
-        if 6.0 < y < 8.6 and z < 0.5:
-            base = Rm[5]
-        elif y < 5.5 and z < -3.5 and abs(x) < 3.5:
-            base = Rm[1]
-    elif sp == "angler":                                           # 淺色肚子
-        if y < 5 and z < -2:
-            base = Rm[1]
-    elif sp == "quantum":                                          # 頭頂琥珀色漩渦
-        if nrm[1] > 0.55:
+        if cell % 3 == 0:
+            base = mix(base, dark, 0.45 * smoothstep(0.02, 0.18, edge))
+        glow = 1 - smoothstep(0.0, 0.09, edge)
+        base = mix(base, mix(H(24, 82, 98), H(50, 60, 99), 1 - smoothstep(0.0, 0.04, edge)), glow)
+    elif sp in ("hunter", "ringtail"):                             # 眼罩帶：邊緣往身體色漸淡
+        w = smoothstep(5.4, 6.4, y) * (1 - smoothstep(8.2, 9.2, y)) * (1 - smoothstep(-0.5, 1.5, z))
+        base = mix(base, tone(Rm, 0.95) if sp == "ringtail" else mix(dark, Rm[5], 0.5), w)
+        if sp == "ringtail":
+            m_ = (1 - smoothstep(4.5, 5.8, y)) * (1 - smoothstep(-4.5, -2.5, z)) * (1 - smoothstep(2.5, 4.0, abs(x)))
+            base = mix(base, Rm[1], m_)
+    elif sp == "angler":                                           # 淺色肚子（往下漸亮）
+        base = mix(base, Rm[1], (1 - smoothstep(3.0, 6.0, y)) * (1 - smoothstep(-3.5, -0.5, z)) * 0.8)
+    elif sp == "quantum":                                          # 頭頂漩渦：柔邊琥珀
+        if nrm[1] > 0.3:
             ang = math.atan2(z, x)
             r = math.hypot(x, z)
-            if (ang + r * 0.9) % (2 * math.pi) < 1.4:
-                base = H(36, 80, 70)
-    elif sp == "dervish":                                          # 身體兩道深紫色水平帶（像行星帶）
-        if 3.4 < y < 4.6 or 8.0 < y < 9.0:
-            base = Rm[4]
-    elif sp == "saber":                                            # 背上 3 道深色短條紋（劍齒虎紋）
-        if z > 2.5 and y > 5 and (x + 6) % 3.4 < 1.0:
-            base = Rm[4]
-    elif sp == "twin":                                             # 紅色身體＋一側淡藍新月（3D 區域，分界一道亮線）
-        d1 = sum(a * b for a, b in zip(nrm, (0.80, 0.50, -0.33)))   # 從正面看的左上半邊（臉在 −z，觀看者的左邊是 +x）
+            ph = ((ang + r * 0.9) % (2 * math.pi)) / (2 * math.pi)
+            w = (1 - smoothstep(0.0, 0.12, abs(ph - 0.11))) * smoothstep(0.3, 0.7, nrm[1])
+            base = mix(base, H(36, 76, 74), w)
+    elif sp == "dervish":                                          # 行星帶：中心深、上下漸淡
+        w = max(1 - smoothstep(0.0, 0.9, abs(y - 4.0)), 1 - smoothstep(0.0, 0.8, abs(y - 8.5)))
+        base = mix(base, dark, w * 0.85)
+    elif sp == "saber":                                            # 背上柔邊短條紋
+        if z > 1.5 and y > 4.5:
+            ph = ((x + 6) % 3.4) / 3.4
+            w = (1 - smoothstep(0.0, 0.2, abs(ph - 0.15))) * smoothstep(1.5, 3.0, z)
+            base = mix(base, dark, w)
+    elif sp == "twin":                                             # 雙子：唯一保留硬分色的（使用者指定）
+        d1 = sum(a_ * b_ for a_, b_ in zip(nrm, (0.80, 0.50, -0.33)))
         if d1 > 0.22:
-            base = pick(TWIN_BLUE, t)
+            base = tone(TWIN_BLUE, t)
         elif d1 > 0.10:
-            base = TWIN_BLUE[0]                                    # 分界一道淡色亮線
-    elif sp == "mosaic":                                           # 藍色玻璃＋大片彩色碎片（每片一色）＋淡色接縫
+            base = TWIN_BLUE[0]
+    elif sp == "mosaic":                                           # 玻璃碎片：碎片中心各自的色調，往接縫漸漸混回藍玻璃，接縫淡藍白
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
-        if edge < 0.08:
-            base, a = (232, 246, 255), 210
-        else:
-            base = pick(MOSAIC_TINTS[cell % len(MOSAIC_TINTS)], t)
-    elif sp == "sloomber":                                         # 上藍下粉的垂直漸層
-        u = clamp((y - 2) / 9, 0, 1)
-        base = pick(SLOOM_PINK if u < 0.42 else (SLOOM_MID if u < 0.7 else Rm), t)
-    elif sp == "fire":                                             # 紅色果凍，下緣偏橘（火光反射）
-        if y < 3.5:
-            base = H(18, 86, 92)
+        tint = tone(MOSAIC_TINTS[cell % len(MOSAIC_TINTS)], t)
+        base = mix(base, tint, smoothstep(0.03, 0.22, edge) * 0.85)
+        base = mix(base, (228, 242, 255), 1 - smoothstep(0.0, 0.06, edge))
+    elif sp == "sloomber":                                         # 下粉 → 中紫 → 上藍，連續漸層
+        u = clamp((y - 1.5) / 9.5, 0, 1)
+        lo, mid, hi = tone(SLOOM_PINK, t), tone(SLOOM_MID, t), base
+        base = mix(lo, mid, smoothstep(0.0, 0.5, u)) if u < 0.5 else mix(mid, hi, smoothstep(0.5, 1.0, u))
+    elif sp == "fire":                                             # 下緣往橘漸變（火光反射）
+        base = mix(base, H(20, 84, 94), 1 - smoothstep(1.5, 5.0, y))
     return base, a
 
 
