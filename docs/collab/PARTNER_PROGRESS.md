@@ -26,8 +26,8 @@
 | `docs/art_spec_v7/palette_swatches.png` | 21 種色票 | Done（腳本產生） |
 | `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
 | `docs/collab/machines_plan.md` | 機器規劃第 2 版：只換現有 9 台外觀、菜園 7×7、圍欄範圍系統（玩家拉多邊形含斜邊或圓形、牆真的擋史萊姆、SR2 跳牆規則）、16 邊形圓柱（原版 22.5° 旋轉元素）、多格方塊架構 | Done |
-| `docs/art_spec_v7/machines/textures/` | 共用材質庫 22 張（18＋4 發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
-| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`models/block/nutrient_soil.json` | **新營養土**：頂面照原版耕地的犁溝結構、側面是龜裂黏土；SR2 赭橘色＋青藍結晶；模型改 `cube_bottom_top`。舊檔在 git 歷史（`9e0a423`） | Done |
+| `docs/art_spec_v7/machines/textures/` | 共用材質庫 24 張（19＋5 發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`models/block/nutrient_soil.json` | **新營養土**：顏色往原版耕地／泥土靠（深棕＋一點暖橘）；模型照草方塊改成兩個元素：耕地底圖＋營養 overlay（青藍結晶），cutout。舊檔在 git 歷史（`9e0a423`） | Done |
 | `src/main/java/.../ranch/RanchZoneTier.java`、`gametest/McSlimeGameTests.java`、`slimepedia/SlimepediaEntryCatalog.java` | 圍欄等級半徑 2／4／6 → 3／5／7（7×7／11×11／15×15），GameTest 斷言與圖鑑文字同步 | Done |
 | `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
 | `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
@@ -65,9 +65,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:58:34 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 08:05:35 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9fb10d0` (`9fb10d0389f1653779d50435a3fc3a33a8bf5a99`)
+- **HEAD Commit**: `5d168d0` (`5d168d0c5a4c7d427239b69fabaf3e136d9a3433`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -319,7 +319,35 @@ A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/art_spec_v7/machines/build_machines.py
+ M docs/art_spec_v7/machines/machines.json
+ M docs/art_spec_v7/machines/paint_textures.py
+ M docs/art_spec_v7/machines/previews/_all.png
+ M docs/art_spec_v7/machines/previews/corral_circle.png
+ M docs/art_spec_v7/machines/previews/corral_polygon.png
+ M docs/art_spec_v7/machines/previews/garden_plot.png
+ M docs/art_spec_v7/machines/textures/README.md
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
+ M docs/art_spec_v7/machines/textures/nutrient_soil.png
+ M docs/art_spec_v7/machines/textures/nutrient_soil_side.png
+ M docs/collab/PARTNER_PROGRESS.md
+ M docs/collab/machines_plan.md
+ M src/main/resources/assets/mcslime/models/block/nutrient_soil.json
+ M src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
+ M src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay.png
+?? docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay_glow.png
+?? docs/art_spec_v7/machines/textures/nutrient_overlay.png
+?? docs/art_spec_v7/machines/textures/nutrient_overlay_glow.png
+?? docs/art_spec_v7/machines/textures/nutrient_soil_composite_preview.png
+?? src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
 - `b5ce356` (2026-11-29) art(nutrient_soil): farmland-based top + soil side; plan decisions recorded — Claude
 - `1a6ec58` (2026-11-29) docs(machines): v2 plan — 9 existing machines, drawable corrals, audited textures — Claude
@@ -329,5 +357,4 @@ A	tools/texture_audit/inspect_texture.py
 - `21b8cf0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `07b247e` (2026-11-29) docs(art_spec_v7): SR2 Batch 1-4 slime model plan, references, Largo fusion rules — Claude
 - `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
-- `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->

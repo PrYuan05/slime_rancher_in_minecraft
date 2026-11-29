@@ -357,8 +357,8 @@ def _():
     return {"": g}
 
 
-SOIL = dict(L=H(30, 42, 86), l=H(27, 46, 82), B=H(22, 55, 74), b=H(20, 57, 70), S=H(12, 60, 61), D=H(2, 58, 51), O=H(350, 55, 41))
-GRAN = dict(W=H(168, 22, 98), L=H(176, 42, 95), B=H(184, 62, 86), S=H(196, 68, 70))
+SOIL = dict(L=H(30, 48, 62), l=H(28, 52, 58), B=H(25, 60, 48), b=H(24, 62, 44), S=H(20, 66, 35), D=H(14, 70, 27), O=H(6, 72, 19))   # 介於原版 farmland_moist（V20–43）與 dirt（V35–73）之間
+GRAN = dict(W=H(168, 24, 92), L=H(176, 44, 88), B=H(184, 62, 78), S=H(196, 66, 62))   # 降一點亮度，在深色土上不搶戲
 
 
 def _soil(seed):
@@ -384,11 +384,11 @@ def _soil(seed):
             [((9 + o1 + (y // 4) % 2) % 16, (y + o2 + 9) % 16) for y in range(0, 5)]
     cset = set(crack)
     for x, y in cset:
-        key[y][x] = "O"
+        key[y][x] = "D"                                          # 側面裂紋淡一階（D 核心＋S 緩衝），退到背景
     for x, y in cset:
         p_ = (x, (y + 1) % 16)
         if p_ not in cset:
-            key[p_[1]][p_[0]] = "D"
+            key[p_[1]][p_[0]] = "S"
     for _ in range(3):                                           # 清孤兒像素
         for y in range(16):
             for x in range(16):
@@ -396,8 +396,8 @@ def _soil(seed):
                 if key[y][x] not in nb:
                     key[y][x] = max(set(nb), key=nb.count)
     g = [[SOIL[k] for k in r] for r in key]
-    # 肥料結晶：2×2（上排亮刻面、下排固有色）＋正下方一對深色土影；每個象限一顆，分佈均衡
-    for qx, qy in ((0, 0), (8, 0), (0, 8), (8, 8)):
+    # 側面不放結晶（營養成分在頂面的 overlay 上）
+    for qx, qy in ():
         for _ in range(20):
             gx, gy = qx + rnd.randrange(1, 6), qy + rnd.randrange(1, 5)
             cells = [(gx, gy), (gx + 1, gy), (gx, gy + 1), (gx + 1, gy + 1), (gx, gy + 2), (gx + 1, gy + 2)]
@@ -444,6 +444,9 @@ def _():
     raise SystemExit("找不到全部通過的營養土種子")
 
 
+_FURROW = {}
+
+
 def _furrow(seed):
     """頂面：照原版耕地（block/farmland）的結構重畫——每 16 px 兩道縱向犁溝（週期 8 px），
     每道溝有自己的逐列偏移（±1 px 的隨機遊走，環面連續）。橫切面：脊頂亮 → 右坡漸暗 → 溝底最暗 → 左坡朝光漸亮。"""
@@ -453,8 +456,17 @@ def _furrow(seed):
         while True:
             j = [0]
             for _ in range(15):
-                j.append(max(-1, min(1, j[-1] + rnd.choice((-1, 0, 0, 1)))))
-            if abs(j[15] - j[0]) <= 1:
+                step = rnd.choice((-1, 0, 1))
+                if len(j) >= 3 and j[-1] == j[-2] == j[-3]:
+                    step = 1 if j[-1] == -1 else -1 if j[-1] == 1 else rnd.choice((-1, 1))   # 同一偏移最多連續 3 列（往離開邊界的方向），避免 >4 px 的直線
+                j.append(max(-1, min(1, j[-1] + step)))
+            run = 1
+            while run < 16 and j[-run - 1] == j[-1]:
+                run += 1
+            head = 1
+            while head < 16 and j[head] == j[0]:
+                head += 1
+            if abs(j[15] - j[0]) <= 1 and not (j[15] == j[0] and run + head > 3):
                 return j
     j1, j2 = walk(), walk()
     prof = ["L", "B", "b", "S", "D", "S", "B", "l"]                 # p = 0（脊頂）… 4（溝底）… 7
@@ -480,46 +492,85 @@ def _furrow(seed):
                 if key[y][x] not in nb:
                     key[y][x] = max(set(nb), key=nb.count)
     g = [[SOIL[k] for k in r] for r in key]
-    # 肥料結晶沉在溝底：兩顆 2×2（上排亮刻面、下排固有色）＋一顆 2×1，下方一對最深的土影
-    used = set()
-    for i, (jj, c0) in enumerate(((j1, 4), (j2, 12), (j1, 4))):
-        for _ in range(30):
-            y = rnd.randrange(16)
-            if all(((y + k) % 16) not in used for k in range(-1, 4)):
-                break
-        x = (c0 + jj[y]) % 16
-        big = i < 2
-        g[y][x] = GRAN["L"]; g[y][(x + 1) % 16] = GRAN["L"]
-        rows = 3 if big else 2
-        if big:
-            g[(y + 1) % 16][x] = GRAN["B"]; g[(y + 1) % 16][(x + 1) % 16] = GRAN["B"]
-        g[(y + rows - 1) % 16][x] = SOIL["O"]; g[(y + rows - 1) % 16][(x + 1) % 16] = SOIL["O"]
-        used.update((y + k) % 16 for k in range(rows))
+    _FURROW["j1"], _FURROW["j2"], _FURROW["seed"] = j1, j2, seed
     return g
+
+
+def _overlay(j1, j2, seed):
+    """營養 overlay（透明，疊在耕地頂面的第二個元素上）：肥料結晶沉在犁溝裡＋零星的礦物碎屑。
+    結晶 2×2：上排亮刻面（W／L）、下排固有色（B）；碎屑 2×1（S）。發光層只取結晶的亮刻面。"""
+    import random
+    rnd = random.Random(seed * 7 + 3)
+    g, glow = blank(), blank()
+    used = set()
+    def free(cells):
+        return all(c not in used for c in cells)
+    for i in range(3):                                          # 3 顆結晶：沉在兩道溝裡，上下錯開
+        jj, c0 = (j1, 4) if i % 2 == 0 else (j2, 12)
+        for _ in range(40):
+            y = rnd.randrange(16)
+            x = (c0 + jj[y]) % 16
+            cells = [((x + dx) % 16, (y + dy) % 16) for dx in (-1, 0, 1, 2) for dy in (-1, 0, 1, 2, 3)]
+            if free(cells):
+                break
+        used.update(cells)
+        x2 = (x + 1) % 16
+        top = GRAN["W"] if i < 2 else GRAN["L"]
+        for c, xx, yy in ((top, x, y), (top, x2, y), (GRAN["B"], x, (y + 1) % 16), (GRAN["B"], x2, (y + 1) % 16),
+                          (GRAN["S"], x, (y + 2) % 16), (GRAN["S"], x2, (y + 2) % 16)):
+            g[yy][xx] = c                                       # 2×3：上亮刻面、中固有色、下暗面（每種顏色成對，無孤兒）
+        glow[y][x] = top; glow[y][x2] = top                     # 發光層：亮刻面＋固有色
+        glow[(y + 1) % 16][x] = GRAN["B"]; glow[(y + 1) % 16][x2] = GRAN["B"]
+        glow[(y + 2) % 16][x] = GRAN["S"]; glow[(y + 2) % 16][x2] = GRAN["S"]   # 整顆結晶都微微發光，暗面最弱
+    for i in range(2):                                          # 礦物碎屑：散在脊上（2×1，較暗的青）
+        for _ in range(40):
+            x, y = rnd.randrange(16), rnd.randrange(16)
+            cells = [((x + dx) % 16, (y + dy) % 16) for dx in (-1, 0, 1, 2) for dy in (-1, 0, 1)]
+            if free(cells):
+                break
+        used.update(cells)
+        g[y][x] = GRAN["S"]; g[y][(x + 1) % 16] = GRAN["S"]
+    return g, glow
 
 
 @tex("nutrient_soil", "block")
 def _():
-    """營養土頂面（犁溝）。產生多個種子的候選，交給檢核工具篩選，取第一張全部 ✅ 的。"""
+    """營養土頂面底圖（犁溝，像原版耕地）。產生候選後，底圖本身與「底圖＋營養 overlay」的合成圖都要 18 項全部 ✅。"""
     import importlib.util
     spec = importlib.util.spec_from_file_location("ta", ROOT / "tools" / "texture_audit" / "inspect_texture.py")
     ta = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ta)
-    stats = {}
-    for seed in range(600):
-        g = _furrow(seed)
+    def toimg(g):
         im = Image.new("RGBA", (16, 16))
         for y in range(16):
             for x in range(16):
                 im.putpixel((x, y), g[y][x])
-        rep, _ = ta.audit(im, "block")
-        bad = [n for n, _, l, _ in rep.rows if l != "✅"]
+        return im
+    def ok(im, kind):
+        rep, _ = ta.audit(im, kind)
+        return [n for n, _, l, _ in rep.rows if l != "✅"]
+    stats = {}
+    for seed in range(800):
+        g = _furrow(seed)
+        bad = ok(toimg(g), "block")
+        if not bad:
+            ov, ovg = _overlay(_FURROW["j1"], _FURROW["j2"], seed)
+            comp = [[ov[y][x] if ov[y][x][3] else g[y][x] for x in range(16)] for y in range(16)]
+            bad = ["合成" + str(n) for n in ok(toimg(comp), "block")] + ["overlay" + str(n) for n in ok(toimg(ov), "overlay")]
+            if not bad:
+                print(f"   nutrient_soil（犁溝底圖＋營養 overlay）：種子 {seed} 全部通過")
+                _FURROW["overlay"] = (ov, ovg, comp)
+                return {"": g}
         for n in bad:
             stats[n] = stats.get(n, 0) + 1
-        if not bad:
-            print(f"   nutrient_soil（犁溝頂面）：種子 {seed} 全部通過")
-            return {"": g}
-    raise SystemExit(f"找不到全部通過的犁溝種子：{stats}")
+    raise SystemExit(f"找不到全部通過的營養土種子：{stats}")
+
+
+@tex("nutrient_overlay", "overlay", glow=True)
+def _():
+    ov, ovg, comp = _FURROW["overlay"]
+    save("nutrient_soil_composite_preview", comp)               # 只給人看的合成圖（不放進資源）
+    return {"": ov, "_glow": ovg}
 
 
 def main():

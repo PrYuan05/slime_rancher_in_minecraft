@@ -10,9 +10,9 @@
 | 檔案 | 內容 |
 | :-- | :-- |
 | **本檔** | 設計方向、9 台機器規格、圍欄範圍系統、技術架構、實作順序 |
-| `docs/art_spec_v7/machines/textures/` | **22 張 16×16 貼圖**（18 張材質＋4 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
+| `docs/art_spec_v7/machines/textures/` | **24 張 16×16 貼圖**（19 張材質＋5 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
 | `docs/art_spec_v7/machines/textures/audit/` | 每張貼圖的檢核預覽（原圖 ×12、灰階、3×3 平鋪、4×4 原尺寸、色票、18 項結果） |
-| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`models/block/nutrient_soil.json` | **新的營養土**（頂面照原版耕地的犁溝、側面土層）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`models/block/nutrient_soil.json` | **新的營養土**（顏色靠近原版耕地＋營養 overlay 元素）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
 | `docs/art_spec_v7/machines/machines.json` | 9 台機器＋2 種圍欄範例的模型元素（Minecraft 方塊模型格式：from／to／rotation／faces） |
 | `docs/art_spec_v7/machines/previews/` | 用真正的貼圖算出來的預覽（原版方向明暗、發光層全亮、玻璃半透明） |
 | `docs/art_spec_v7/machines/paint_textures.py` | 貼圖產生器（色盤、每張貼圖的畫法），最後自動跑檢核 |
@@ -129,20 +129,22 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `pod_window` | chiseled | 寶藏艙彩虹窗 |
 | `corral_post` (+glow) | chiseled | 圍欄柱（藍色＋萊姆綠燈條） |
 | `barrier_glass` | overlay | 圍欄玻璃牆 |
-| `nutrient_soil`／`nutrient_soil_side` | block | **營養土**頂面（犁溝）／側面（已放進資源目錄，模型改成 `cube_bottom_top`） |
+| `nutrient_soil`／`nutrient_soil_side`／`nutrient_overlay` (+glow) | block／block／overlay | **營養土**：耕地底圖／側面土層／營養 overlay（已放進資源目錄，模型改成兩個元素） |
 
 所有圓形（功能口、窗框、喇叭、按鈕）都用數學圓逐列取像素，中心放在像素交界，左右上下完全對稱、階梯長度單調變化（技能 A-2 第 4 條的無鋸齒曲線）。
 
-### 4.2 營養土（參考原版耕地）
-- **結構照原版耕地**（`block/farmland`、`farmland_moist`）：營養土本來就是耕作用的土，所以改成和耕地一樣的「**頂面犁溝＋側面土層**」兩張貼圖：
-  - **頂面 `nutrient_soil.png`**：照耕地的結構重畫（不是把原版換色）。每 16 px 兩道縱向犁溝（週期 8 px），每道溝各自逐列左右錯開 ±1 px；橫切面是「脊頂亮 → 右坡漸暗 → 溝底最暗 → 左坡朝光漸亮」。青藍肥料結晶沉在溝底，位置和原版耕地的小石子相當。
-  - **側面／底面 `nutrient_soil_side.png`**：壓實的赭橘黏土＋1 px 細龜裂紋＋結晶（上一版的營養土，原本就通過全部檢核）。
-  - **模型** `models/block/nutrient_soil.json`：`cube_all` 改成 `cube_bottom_top`（只改資源檔；原版耕地是往下凹 1 px 的 `template_cube_bottom_top_indented`，那需要改碰撞箱，所以先不採用）。
-- **配色**維持 SR2 的赭橘土（H 22°，亮部往暖到 30°、暗部往紅紫到 350°）＋青藍結晶（H 176–184°）。比原版耕地亮，因為 SR2 的營養土本來就是亮赭橘色。
-- 兩張都是從程序產生的候選中，取第一張 18 項全部 ✅ 的（頂面種子 1、側面種子 28）。舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
+### 4.2 營養土（參考原版耕地＋營養 overlay）
+- **顏色往原版靠**：土色改成介於原版 `farmland_moist`（V 20–43%）與 `dirt`（V 35–73%）之間的深棕（V 19–62%），只保留一點 SR2 的暖橘色調（H 25°，亮部往暖到 30°、暗部往紅到 6°）。
+- **用模型加「營養」**：照原版草方塊疊側面 overlay 的作法，模型有兩個同尺寸的元素：
+  1. **底圖**：頂面 `nutrient_soil.png` 是乾淨的耕地犁溝（每 16 px 兩道縱向犁溝、各自逐列錯開 ±1 px，同一偏移最多連續 3 列；脊的左坡亮、右坡暗），側面和底面是 `nutrient_soil_side.png`（壓實土層＋淡淡的細裂紋）。
+  2. **營養 overlay**：第二個元素只有頂面，貼 `nutrient_overlay.png`（透明）：3 顆青藍肥料結晶沉在犁溝裡（2×3：上亮刻面、中固有色、下暗面），加上零星的礦物碎屑。`render_type` 設為 `minecraft:cutout`（專案其他模型已經這樣用）。
+  - 好處：底圖保持像原版耕地；營養感集中在 overlay，之後要做「施肥前／施肥後」「養分用完」等狀態，只要換 overlay 或把它關掉。
+  - **發光層** `nutrient_overlay_glow.png` 已畫好（結晶由亮到暗），但這次沒有接進模型；要讓結晶晚上微微發光時，再用 NeoForge 元素級光照或 BER 接上。
+- 檢核：底圖、側面各自 18 項全部 ✅，**底圖＋overlay 的合成圖也要全部 ✅** 才採用（底圖種子 0、側面種子 212）。對照圖：`textures/nutrient_soil_composite_preview.png`。
+- 舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
 
 ### 4.3 檢核結果與檢核工具
-- **22 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
+- **24 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
 - 技能附帶的 `inspect_vanilla_texture.py` 和參考手冊**不在這台機器上**（技能資料夾裡只有 SKILL.md），所以我依 SKILL.md 寫明的規則與門檻重新實作了 `tools/texture_audit/inspect_texture.py`，並用原版 26.3 的貼圖校準（鐵塊、銅塊、石英、觀察者、合成器、玻璃、平滑石、耕地、泥土）。原版本身也會跳幾個警告，符合技能說的「規則比原版更嚴」。
 - 我自己的實作有兩處和 SKILL.md 字面不同，特此說明：
   1. **色階分組**：同一張貼圖裡有多種材質時（例如青色螢幕在深藍外框裡），只看色相會把兩種材質串成同一條色階。我改成「像素實際相鄰、色相差 ≤34°、明度差 ≤0.22 才算同一條」，對應技能說的「每種材質各算一條」。
