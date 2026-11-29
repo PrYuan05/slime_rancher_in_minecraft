@@ -26,13 +26,14 @@
 | `docs/art_spec_v7/palette_swatches.png` | 21 種色票 | Done（腳本產生） |
 | `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
 | `docs/collab/machines_plan.md` | 機器規劃第 2 版：只換現有 9 台外觀、菜園 7×7、圍欄範圍系統（玩家拉多邊形含斜邊或圓形、牆真的擋史萊姆、SR2 跳牆規則）、16 邊形圓柱（原版 22.5° 旋轉元素）、多格方塊架構 | Done |
-| `docs/art_spec_v7/machines/textures/` | 共用材質庫 26 張（21＋5 發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
+| `docs/art_spec_v7/machines/textures/` | 共用材質庫（含精煉爐、菜園、晶粉市場與發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
 | `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新營養土**：顏色往原版耕地／泥土靠（深棕＋一點暖橘）；模型照草方塊疊營養粉末 overlay，頂面再放平躺的 3D 碎晶（貼著粉末位置、順著粉末方向；不放小石子）；2 種擺法 × 隨機轉 180°。舊檔在 git 歷史（`9e0a423`） | Done |
 | `src/main/java/.../ranch/RanchZoneTier.java`、`gametest/McSlimeGameTests.java`、`slimepedia/SlimepediaEntryCatalog.java` | 圍欄等級半徑 2／4／6 → 3／5／7（7×7／11×11／15×15），GameTest 斷言與圖鑑文字同步 | Done |
 | `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
 | `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
 | `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
 | `docs/collab/machines_plan.md`（精煉爐段落）、`previews/refinery_blueprint.png`、`refinery_unformed.png`、`refinery.png` | **大型精煉爐**：玩家蓋 3×3×3 結構（底座 ×9、外殼 ×12、終端 ×1；第 2 層中心與第 3 層四角必須是空氣）→ 空手右鍵終端組成 → 變成 SR2 球形精煉爐（球殼、環帶、三根綠環煙囪、投入艙口、四角管線、橘黃底座）；拆除還原、相容舊 `refinery` 方塊、建議配方 | Done |
+| `docs/collab/machines_plan.md`（晶粉市場段落）、`textures/market_chalk_tile.png`、`market_sign.png`、`market_digits.png`、`textures/examples/`、`previews/plort_price_board.png`、`plort_price_sign.png`、`plort_intake.png`、`plort_market.png` | **晶粉市場（村莊）改成三個獨立方塊**：價格看板（沿用 `plort_market_board`，黑板＋粉筆數字＋漲跌箭頭）、價格牌（新，羊皮紙＋墨水大字＋「晶粉 ▸ 翡翠」）、投入口（新，SR2 米白機身＋萊姆綠功能口，賣給附近收購村民）；**數字由 BER 依 64×32 字型表逐字畫出**（小字 3×5、大字 5×7，同 texel 密度）；村莊攤位是用三個方塊＋原版方塊拼成的結構模板 | Done |
 | `docs/art_spec_v7/CHICKEN_REVIEW.md` | Hen Hen 雞群評價：三隻像「換了顏色的原版雞」；問題依嚴重度：體型直立（SR2 是橫向胖橢圓）、Roostro 配色顛倒（應為墨綠身體＋栗棕頭頸）、Chickadoo 太黃（應為杏橘）、Hen Hen 偏冷灰、雞冠方磚、嘴太大；附 SR2 取色與修改尺寸 | Done |
 | `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
 | `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
@@ -49,6 +50,7 @@
 - [x] Largo 飾件可以視覺超出 hitbox。
 - [x] 機器：先換現有 9 台；地塊 7×7；圍欄真的擋史萊姆、範圍可自己拉。
 - [x] 圍欄面積上限 7×7／11×11／15×15（已改 `RanchZoneTier`）；Tarr 也擋；營養土參考原版耕地。
+- [ ] **晶粉市場的本村加成**：建議依附近收購村民的人數／等級加成（例如每位 +5%、上限 +25%），數值請 Antigravity 決定。
 - [ ] **雞的路線**：維持自訂 `SRChickenModel`（建議，才做得出 SR2 的胖橢圓體型）還是回到 art_spec_v6 §5 的「原版雞＋變種貼圖」？決定後可畫新的三張雞貼圖。
 
 
@@ -56,7 +58,7 @@
 
 ## 建議 Antigravity 下一步整合動作（Recommended Next Steps）
 
-0. **機器外觀**：依 `docs/collab/machines_plan.md` §6 順序：營養土已換好→共用材質庫＋升級塔→多格框架＋精煉爐、市場→圍欄範圍系統→菜園 7×7。
+0. **機器外觀**：依 `docs/collab/machines_plan.md` §6 順序：營養土已換好→共用材質庫＋升級塔→多格框架＋精煉爐→晶粉市場三個單格方塊＋數字 BER＋村莊攤位結構→圍欄範圍系統→菜園 7×7。
 1. **優先**：依 `docs/art_spec_v7/TARR_REVISION.md` 的 P0 修正 Tarr（拿掉白色強光、放大笑嘴、身體壓黑、彩虹改細筆觸），再做 P1 咬人動作。
 1. 先實作 `TraitSlot`／`TraitPart`／`SpeciesLook`／`LargoComposer` 與錨點系統（規劃書 §2.2、§6.1），用現有 Pink × Honey 的 GameTest 驗證 Honey 蜂巢冠走新系統。
 2. 依 Batch 1 → 4 順序實作（規劃書 §6.2），每種從 `slime_specs.json` 取色盤與尺寸，並完成鐵律 2 的 7 項檢核。
@@ -68,9 +70,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:26:26 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:26:39 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1a74f27` (`1a74f27387f8af5600177766d167f5a1577cc68a`)
+- **HEAD Commit**: `0e5c9ff` (`0e5c9ff13eb43959dc944814f184aa48fc569ea3`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -378,23 +380,8 @@ A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/art_spec_v7/machines/paint_textures.py
- M docs/art_spec_v7/machines/previews/_all.png
- M docs/art_spec_v7/machines/previews/refinery_blueprint.png
- M docs/art_spec_v7/machines/previews/refinery_unformed.png
- M docs/art_spec_v7/machines/textures/README.md
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front.png
- M docs/art_spec_v7/machines/textures/audit/texture_audit_refinery_terminal_front_glow.png
- M docs/art_spec_v7/machines/textures/nutrient_crystal.png
- M docs/art_spec_v7/machines/textures/refinery_terminal_front.png
- M docs/art_spec_v7/machines/textures/refinery_terminal_front_glow.png
- M docs/collab/machines_plan.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `0e5c9ff` (2026-11-29) art(refinery): terminal now matches the formed refinery, not the old block — Claude
 - `1a74f27` (2026-11-29) art(refinery): terminal texture redrawn after the current refinery.png — Claude
 - `f0e7bf1` (2026-11-29) art(refinery): player-built 3x3x3 refinery that forms into the SR2 sphere — Claude
 - `1a398f4` (2026-11-29) art(garden): yellow lamps on all four corners of the dome — Claude
@@ -404,5 +391,4 @@ M docs/art_spec_v7/machines/paint_textures.py
 - `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
 - `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
 - `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
-- `45ed0c6` (2026-11-29) art(nutrient_soil): crystals only, lying flat next to the overlay dust — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

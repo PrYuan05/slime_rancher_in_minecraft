@@ -32,14 +32,33 @@ EXTRA_TEX = {   # 專案現有貼圖（菜園用）
     "slime_carrot_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/slime_carrot_stage3.png",
     "water_lettuce_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/water_lettuce_stage3.png",
 }
+for _k in ("board", "sign"):        # 市場：BER 疊上數字與晶粉圖示後的樣子（預覽用合成圖，4× 解析度，見 paint_textures.examples）
+    for _n in ("pink", "honey", "puddle"):
+        EXTRA_TEX[f"ex_{_k}_{_n}"] = TEXDIR / "examples" / f"{_k}_{_n}.png"
 
 _TEX = {}
+# 原版貼圖（mc:xxx）只在預覽時讀取，不放進 repo：從環境變數 MC_VANILLA_TEXTURES（原版 assets/minecraft/textures 目錄）讀；
+# 找不到時用一個平均色代替，腳本照樣能跑。
+import os
+VANILLA_DIR = Path(os.environ.get("MC_VANILLA_TEXTURES", "/tmp/claude-0/-home-user-slime-rancher-in-minecraft/9c8566cb-8f8f-5ce7-8a14-2edf5efb6490/scratchpad/vanilla/x/assets/minecraft/textures"))
+VANILLA_FALLBACK = {"spruce_log": (0.33, 0.23, 0.12), "spruce_planks": (0.45, 0.33, 0.19), "stripped_spruce_log": (0.45, 0.33, 0.2),
+                    "white_wool": (0.92, 0.92, 0.9), "lime_wool": (0.44, 0.73, 0.1), "spruce_log_top": (0.4, 0.3, 0.18)}
 
 
 def tex(name):
     if name not in _TEX:
-        p = EXTRA_TEX.get(name, TEXDIR / f"{name}.png")
-        _TEX[name] = np.asarray(Image.open(p).convert("RGBA"), dtype=np.float32) / 255.0
+        if name.startswith("mc:"):
+            n = name[3:]
+            p = VANILLA_DIR / "block" / f"{n}.png"
+            if p.exists():
+                _TEX[name] = np.asarray(Image.open(p).convert("RGBA"), dtype=np.float32)[:16, :16] / 255.0
+            else:
+                a = np.ones((16, 16, 4), np.float32)
+                a[..., :3] = VANILLA_FALLBACK.get(n, (0.5, 0.5, 0.5))
+                _TEX[name] = a
+        else:
+            p = EXTRA_TEX.get(name, TEXDIR / f"{name}.png")
+            _TEX[name] = np.asarray(Image.open(p).convert("RGBA"), dtype=np.float32) / 255.0
     return _TEX[name]
 
 
@@ -174,21 +193,59 @@ m.box([15.5, 24, 41.0], [32.5, 26, 47.5], {"up": "refinery_base_top", "side": "r
       faces={d: {"uv": [0, 0, 16, 2]} for d in ("north", "south", "east", "west")})
 
 
-# 2. 晶粉市場（5×2×4）
-m = machine("plort_market", "晶粉市場 Plort Market", 5, 2, 4, "plort_market_board",
-            "一整面價格牆：兩側米白直條紋立柱、中間 4×3 格價格看板（深藍框＋米白圖示框＋價格條，晶粉圖示與數字由 BER 疊上）；正前方投入口小亭（萊姆綠功能口）。",
-            {"投入口": "射入晶粉即販賣", "看板格": "顯示該晶粉今日價格與走勢"},
-            "價格變動時該格翻牌；投入口收到晶粉時萊姆綠環亮起",
-            ["fandom_SR2PlortMarket.jpg", "yt_pdG1_LBpdGc.jpg"])
-m.box([0, 0, 0], [80, 3, 32], "navy_panel")
-m.box([8, 3, 0], [72, 58, 6], "navy_panel")
-for cx in range(8, 72, 16):
-    for cy in (10, 26, 42):
-        m.box([cx, cy, 6], [cx + 16, cy + 16, 7], "navy_panel", faces={"south": {"tex": "market_tile"}})
-m.box([0, 3, 0], [8, 58, 10], "cream_stave").box([72, 3, 0], [80, 58, 10], "cream_stave")
-m.box([0, 58, 0], [80, 64, 10], "cream_panel").box([4, 59, 10], [76, 61, 11], "lime_light", glow=True)
-m.box([32, 3, 10], [48, 13, 26], "cream_panel").box([32, 13, 10], [48, 29, 26], "cream_panel", faces={"south": {"tex": "port_ring", "glow": "port_ring_glow"}})
-m.box([30, 29, 8], [50, 32, 28], "cream_panel")
+# 2. 晶粉市場（村莊）：三個獨立方塊＋用它們和原版方塊拼成的攤位
+EX = [0, 0, 64, 64]                                                          # 預覽合成圖是 4× 解析度
+PLANK = "mc:spruce_planks"
+m = machine("plort_price_board", "晶粉價格看板 Plort Price Board（獨立方塊，取代 plort_market_board）", 1, 1, 1, "plort_market_board",
+            "掛在牆上的 1 px 薄黑板（像物品展示框）：雲杉木框＋墨綠黑板。拿晶粉右鍵設定要顯示的品種；"
+            "BER 疊上：上方晶粉圖示（6×6）、下方粉筆數字＝本村今日收購價＋漲跌箭頭（綠↑／紅↓／白－）。可以並排掛成一面價目牆。",
+            {"看板正面": "拿晶粉右鍵＝設定品種；空手右鍵＝聊天列顯示詳情（收購職業、昨日價格、今日已賣出量）"},
+            "清晨換價時舊字用粉筆擦掉（數字逐格消失）再一格一格寫上新價",
+            ["fandom_SR2PlortMarket.jpg"])
+m.box([0, 0, 0], [16, 16, 1], PLANK, faces={"south": {"tex": "ex_board_pink", "uv": EX}})
+m = machine("plort_price_sign", "晶粉價格牌 Plort Price Sign（獨立方塊）", 1, 1, 1, "（新）plort_price_sign",
+            "雲杉框＋羊皮紙的價格牌，可以掛牆或貼在櫃台正面。BER 疊上：上方墨水大字（5×7）＝本村今日收購價；"
+            "下方一行「晶粉圖示 ▸ 翡翠」＝ 1 顆這種晶粉換幾顆綠寶石。拿晶粉右鍵設定品種。",
+            {"牌子正面": "拿晶粉右鍵＝設定品種"},
+            "換價時新數字由上往下「印」出來",
+            ["原版 village 告示牌", "SR2 晶粉市場的大數字價目"])
+m.box([0, 0, 0], [16, 16, 2], PLANK, faces={"south": {"tex": "ex_sign_pink", "uv": EX}})
+m = machine("plort_intake", "晶粉投入口 Plort Intake（獨立方塊）", 1, 1, 1, "（新）plort_intake",
+            "SR2 米白機身＋深藍底座，頂面萊姆綠功能口朝上。把晶粉丟進／射進去＝賣給這個村莊裡收購該晶粉的村民，"
+            "綠寶石從正面出料口吐出（或進綠寶石錢袋）。只在村莊範圍內（附近有收購職業的村民）能用，否則口是暗的。",
+            {"頂面投入口": "丟入／射入晶粉即賣出", "正面出料口": "吐出綠寶石"},
+            "成交時萊姆綠環亮一圈、附近收購村民點頭並冒綠寶石粒子；村莊外時燈環熄滅",
+            ["fandom_SR2PlortMarket.jpg"])
+m.box([0, 0, 0], [16, 3, 16], "navy_panel", faces={d: {"uv": [0, 13, 16, 16]} for d in ("north", "south", "east", "west")})
+m.box([1, 3, 1], [15, 13, 15], "cream_panel", faces={d: {"uv": [1, 3, 15, 13]} for d in ("north", "south", "east", "west")})
+m.cap_square(8, 8, 7, 13, "port_ring", glow=True)
+m.box([5, 4, 15], [11, 8, 16], "navy_vent")                                  # 正面出料口
+
+m = machine("plort_market", "晶粉收購攤 Plort Market Stall（村莊結構，用上面三個獨立方塊拼成）", 3, 2, 4, "結構模板（村莊生成時放置）",
+            "全部對齊方塊格：後排 3×3 雲杉木板牆（中間一排掛 3 面價格看板）；前排櫃台＝去皮雲杉原木｜晶粉投入口｜去皮雲杉原木，"
+            "兩側原木正面各貼一塊價格牌；前角兩根 2 格高雲杉柵欄撐起雲杉半磚屋頂（第 4 層），上面鋪白／萊姆綠地毯當條紋遮陽棚。"
+            "除了三個獨立方塊外都是原版方塊，玩家也可以自己蓋。",
+            {"投入口": "見 plort_intake", "價格看板／價格牌": "見 plort_price_board／plort_price_sign"},
+            "見各獨立方塊",
+            ["fandom_SR2PlortMarket.jpg", "原版 village 市集攤位"])
+m.box([0, 0, 0], [48, 48, 16], PLANK)                                        # 後排：3×3 雲杉木板
+for i, n in enumerate(("pink", "honey", "puddle")):                          # 三面價格看板（貼在木板牆正面）
+    m.box([i * 16, 16, 16], [i * 16 + 16, 32, 17], PLANK, faces={"south": {"tex": f"ex_board_{n}", "uv": EX}})
+for x in (0, 32):                                                            # 櫃台兩側：去皮雲杉原木（直立）
+    m.box([x, 0, 16], [x + 16, 16, 32], {"side": "mc:stripped_spruce_log", "up": "mc:stripped_spruce_log_top", "down": "mc:stripped_spruce_log_top"})
+for x, n in ((0, "pink"), (32, "honey")):                                    # 價格牌貼在原木正面
+    m.box([x, 0, 32], [x + 16, 16, 34], PLANK, faces={"south": {"tex": f"ex_sign_{n}", "uv": EX}})
+m.box([16, 0, 16], [32, 3, 32], "navy_panel", faces={d: {"uv": [0, 13, 16, 16]} for d in ("north", "south", "east", "west")})   # 中間：晶粉投入口
+m.box([17, 3, 17], [31, 13, 31], "cream_panel", faces={d: {"uv": [1, 3, 15, 13]} for d in ("north", "south", "east", "west")})
+m.cap_square(24, 24, 7, 13, "port_ring", glow=True)
+m.box([21, 4, 31], [27, 8, 32], "navy_vent")
+for x in (0, 32):                                                            # 前角雲杉柵欄（柵欄柱 4×16×4，置中）
+    m.box([x + 6, 16, 26], [x + 10, 48, 30], PLANK)
+m.box([0, 48, 0], [48, 56, 32], PLANK)                                       # 雲杉半磚屋頂（第 4 層的下半磚，蓋住前後排）
+for i in range(3):                                                           # 地毯條紋遮陽棚（每格一色，沿 x 方向白／綠／白）
+    t_ = "mc:white_wool" if i % 2 == 0 else "mc:lime_wool"
+    m.box([i * 16, 56, 0], [i * 16 + 16, 57, 32], t_)
+
 
 # 3. 寶藏艙（1×1×2）
 m = machine("treasure_pod", "寶藏艙 Treasure Pod", 1, 1, 2, "treasure_pod",

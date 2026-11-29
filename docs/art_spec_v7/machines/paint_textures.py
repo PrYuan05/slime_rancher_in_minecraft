@@ -393,7 +393,7 @@ def _soil(seed):
             for x in range(16):
                 nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
                 if key[y][x] not in nb:
-                    key[y][x] = max(set(nb), key=nb.count)
+                    key[y][x] = max(sorted(set(nb)), key=nb.count)          # sorted：平手時固定順序（不受 hash 隨機化影響）
     g = [[SOIL[k] for k in r] for r in key]
     # 側面不放結晶（營養成分在頂面的 overlay 上）
     for qx, qy in ():
@@ -504,7 +504,7 @@ def _furrow(seed):
             for x in range(16):
                 nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
                 if key[y][x] not in nb:
-                    key[y][x] = max(set(nb), key=nb.count)
+                    key[y][x] = max(sorted(set(nb)), key=nb.count)          # sorted：平手時固定順序（不受 hash 隨機化影響）
     g = [[SOIL[k] for k in r] for r in key]
     _FURROW["j1"], _FURROW["j2"], _FURROW["seed"] = j1, j2, seed
     return g
@@ -578,7 +578,7 @@ def _facets(pal, seed, ncell, keys, emboss=0.9):
             for x in range(16):
                 nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
                 if key[y][x] not in nb:
-                    key[y][x] = max(set(nb), key=nb.count)
+                    key[y][x] = max(sorted(set(nb)), key=nb.count)          # sorted：平手時固定順序（不受 hash 隨機化影響）
     return [[pal[k] for k in r] for r in key]
 
 
@@ -892,10 +892,161 @@ def _():
     return {"": g, "_glow": glow}
 
 
+# ---------------------------------------------------------------- 晶粉收購攤（村莊市集風格＋SR2 晶粉市場）
+SPR = dict(W=H(40, 48, 63), L=H(36, 54, 54), B=H(33, 58, 46), b=H(33, 57, 42), S=H(28, 64, 34), D=H(22, 72, 26), O=H(16, 78, 17))   # 以原版 spruce_planks（H30–36、V33–53）為基準
+CHALK = dict(L=H(152, 26, 38), B=H(162, 34, 29), b=H(164, 28, 26), S=H(170, 40, 18), D=H(174, 42, 14))     # 墨綠黑板
+CHK = dict(W=H(60, 6, 92), L=H(150, 10, 80))                                                                 # 粉筆白
+EMR = dict(W=H(128, 14, 99), L=H(134, 47, 96), B=H(140, 80, 82), S=H(148, 88, 62), D=H(156, 90, 44))       # 以原版 item/emerald 為基準
+PLP = dict(W=H(345, 20, 99), L=H(338, 42, 99), B=H(330, 58, 90), S=H(322, 64, 78))                         # 粉紅晶粉
+
+
+PAPER = dict(W=H(50, 14, 95), L=H(48, 20, 90), B=H(38, 28, 84), b=H(36, 30, 81), S=H(22, 38, 73), D=H(14, 44, 63))  # 羊皮紙（原版 item/paper 的暖白）
+INK = dict(B=H(18, 72, 22), L=H(22, 60, 32))                                                                 # 墨水（深棕黑，不是純黑）
+RED = dict(L=H(6, 66, 86), B=H(2, 74, 72), S=H(354, 78, 56))                                                 # 跌價箭頭
+
+
+@tex("market_chalk_tile", "chiseled")
+def _():
+    """價格看板的一格：2 px 雲杉木框＋墨綠黑板（淡淡的粉筆擦痕簇）。
+    版面（BER 疊上，不畫在貼圖上）：上方 x5–10、y2–7 晶粉圖示；下方 y9–13、x3–13 粉筆數字「價格＋漲跌箭頭」（market_digits 小字）。"""
+    g = blank(CHALK["B"])
+    for i in range(16):
+        g[0][i] = SPR["W"]; g[i][0] = SPR["W"]; g[1][i] = SPR["L"]; g[i][1] = SPR["L"]
+        g[15][i] = SPR["O"]; g[i][15] = SPR["D"]; g[14][i] = SPR["S"]; g[i][14] = SPR["S"]
+    g[0][15] = SPR["B"]; g[15][0] = SPR["B"]; g[1][14] = SPR["B"]; g[14][1] = SPR["S"]; g[1][15] = SPR["S"]; g[15][1] = SPR["S"]
+    for y in range(2, 14):                                       # 黑板：上方偏亮、下方偏暗的柔和簇
+        for x in range(2, 14):
+            g[y][x] = CHALK["L"] if y < 4 and x % 5 in (1, 2, 3) else CHALK["S"] if y > 11 and x % 4 in (0, 1) else CHALK["B"]
+    for x, y in ((3, 6), (4, 6), (11, 5), (12, 5), (3, 8), (4, 8), (11, 8), (12, 8), (7, 8), (8, 8), (5, 10), (6, 10), (9, 11), (10, 11),
+                 (3, 12), (3, 13), (12, 11), (12, 12), (7, 13), (8, 13), (2, 4), (2, 5), (13, 6), (13, 7)):
+        g[y][x] = CHALK["b"]                                     # 粉筆擦痕（2 px 簇，避開圖示與數字的位置）
+    return {"": g}
+
+
+@tex("market_sign", "chiseled")
+def _():
+    """價格牌（獨立方塊）：1 px 雲杉木框＋羊皮紙。
+    版面：上方 y2–8 留給大字價格（market_digits 大字 5×7，BER 疊上，最多 2 位數）；
+    下方一行「晶粉圖示（x2–5、y10–13，BER 疊上）▸ 翡翠（畫在貼圖上）」＝ 1 顆晶粉換幾顆綠寶石。"""
+    g = blank(PAPER["B"])
+    for y in range(2, 14):                                       # 羊皮紙：上亮下暗的柔和簇（2 px 以上）
+        for x in range(2, 14):
+            m_ = min(x, 15 - x)
+            g[y][x] = PAPER["L"] if y < 6 and (m_ // 2 + y) % 3 == 0 else PAPER["b"] if y > 7 and (m_ // 2 + y) % 3 != 1 else PAPER["B"]
+    for i in range(1, 15):                                       # 紙面凹在框裡：上、左內緣陰影；下、右內緣受光
+        g[1][i] = PAPER["S"]; g[i][1] = PAPER["S"]; g[14][i] = PAPER["L"]; g[i][14] = PAPER["L"]
+    g[14][1] = PAPER["S"]; g[1][14] = PAPER["S"]
+    for i in range(16):                                          # 木框用雲杉的中、暗階（和紙面明度差 > 22%，色階不會串在一起）
+        g[0][i] = SPR["B"]; g[i][0] = SPR["B"]; g[15][i] = SPR["D"]; g[i][15] = SPR["D"]
+    g[0][15] = SPR["S"]; g[15][0] = SPR["S"]; g[15][15] = SPR["O"]; g[15][14] = SPR["O"]; g[14][15] = SPR["O"]
+    for i in (3, 4, 9, 10):                                      # 框上的木紋微差（2 px 簇）
+        g[0][i] = SPR["b"]; g[i][0] = SPR["b"]
+    for x, y in ((6, 11), (7, 12), (6, 13)):                     # 墨水小箭頭 ▸
+        g[y][x] = INK["L"]
+    g[12][6] = INK["L"]
+    GEM = [".LLL.", "LLBBS", "BBBSS", ".SSDD"]                   # 小翡翠（切割寶石剪影，左上亮、右下暗），佔 x 9–13、y 10–13
+    for y, row in enumerate(GEM):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                g[10 + y][9 + x] = EMR[ch]
+    return {"": g}
+
+
+# ---------------------------------------------------------------- 價格數字字型（BER 用）
+SMALL = {   # 3×5
+    "0": ["###", "#.#", "#.#", "#.#", "###"], "1": [".#.", "##.", ".#.", ".#.", "###"], "2": ["##.", "..#", ".#.", "#..", "###"],
+    "3": ["##.", "..#", ".#.", "..#", "##."], "4": ["#.#", "#.#", "###", "..#", "..#"], "5": ["###", "#..", "##.", "..#", "##."],
+    "6": [".##", "#..", "###", "#.#", "###"], "7": ["###", "..#", ".#.", ".#.", ".#."], "8": ["###", "#.#", "###", "#.#", "###"],
+    "9": ["###", "#.#", "###", "..#", "##."], "up": [".#.", "###", ".#.", ".#.", ".#."], "down": [".#.", ".#.", ".#.", "###", ".#."],
+    "flat": ["...", "...", "###", "...", "..."], "plus": ["...", ".#.", "###", ".#.", "..."],
+}
+BIG = {     # 5×7
+    "0": [".###.", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."], "1": ["..##.", ".###.", "..##.", "..##.", "..##.", "..##.", ".####"],
+    "2": [".###.", "##.##", "...##", "..##.", ".##..", "##...", "#####"], "3": ["####.", "...##", "...##", ".###.", "...##", "...##", "####."],
+    "4": ["...##", "..###", ".####", "##.##", "#####", "...##", "...##"], "5": ["#####", "##...", "####.", "...##", "...##", "##.##", ".###."],
+    "6": [".###.", "##...", "####.", "##.##", "##.##", "##.##", ".###."], "7": ["#####", "...##", "..##.", "..##.", ".##..", ".##..", ".##.."],
+    "8": [".###.", "##.##", "##.##", ".###.", "##.##", "##.##", ".###."], "9": [".###.", "##.##", "##.##", ".####", "...##", "...##", ".###."],
+}
+ORDER = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "up", "down", "flat", "plus"]
+
+
+def digit_sheet():
+    """64×32：y0–7 粉筆小字（3×5，每格 4×8，字在格內 (0,1)）、y8–15 墨水小字、y16–23 墨水大字（5×7，每格 6×8，字在 (0,0)）、y24–31 粉筆大字。
+    粉筆字：主體 CHK W，最下一列 CHK L（粉筆往下變淡）；墨水字：主體 INK B，最上一列 INK L。箭頭：漲＝翡翠綠、跌＝紅、持平＝字色。"""
+    g = [[(0, 0, 0, 0)] * 64 for _ in range(32)]
+    def put(glyph, ox, oy, main, soft, soft_row):
+        for y, row in enumerate(glyph):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    g[oy + y][ox + x] = soft if y == soft_row else main
+    for i, k in enumerate(ORDER):
+        gl = SMALL[k]
+        if k == "up":
+            put(gl, i * 4, 1, EMR["L"], EMR["W"], 0); put(gl, i * 4, 9, EMR["S"], EMR["B"], 0)
+        elif k == "down":
+            put(gl, i * 4, 1, RED["L"], RED["B"], 4); put(gl, i * 4, 9, RED["B"], RED["S"], 4)
+        else:
+            put(gl, i * 4, 1, CHK["W"], CHK["L"], 4); put(gl, i * 4, 9, INK["B"], INK["L"], 0)
+    for i, k in enumerate(ORDER[:10]):
+        put(BIG[k], i * 6, 16, INK["B"], INK["L"], 0)
+        put(BIG[k], i * 6, 24, CHK["W"], CHK["L"], 6)
+    return g
+
+
+def save_any(name, g, d=OUT):
+    im = Image.new("RGBA", (len(g[0]), len(g)))
+    for y, row in enumerate(g):
+        for x, c in enumerate(row):
+            im.putpixel((x, y), c)
+    d.mkdir(parents=True, exist_ok=True)
+    im.save(d / f"{name}.png")
+    return im
+
+
+def glyph(sheet, k, big, ink):
+    """從字型表取一個字（回傳 RGBA 小圖）。"""
+    i = ORDER.index(k)
+    if big:
+        return sheet.crop((i * 6, 16 if ink else 24, i * 6 + 5, (16 if ink else 24) + 7))
+    return sheet.crop((i * 4, (8 if ink else 0) + 1, i * 4 + 3, (8 if ink else 0) + 6))
+
+
+def examples(sheet):
+    """預覽用合成圖（BER 實際畫出來的樣子；不放進資源）：4× 放大，晶粉圖示用專案現有的物品貼圖。"""
+    exd = HERE / "textures" / "examples"
+    item = ROOT / "src/main/resources/assets/mcslime/textures/item"
+    Z = 4
+    def compose(base, parts, icon, icon_box):
+        im = Image.open(OUT / f"{base}.png").convert("RGBA").resize((16 * Z, 16 * Z), Image.NEAREST)
+        x0, y0, sz = icon_box
+        ic = Image.open(item / f"{icon}.png").convert("RGBA").resize((sz * Z, sz * Z), Image.NEAREST if sz * Z % 16 == 0 else Image.LANCZOS)
+        im.alpha_composite(ic, (x0 * Z, y0 * Z))
+        for gl, x, y in parts:
+            im.alpha_composite(gl.resize((gl.width * Z, gl.height * Z), Image.NEAREST), (x * Z, y * Z))
+        return im
+    exd.mkdir(parents=True, exist_ok=True)
+    for name, icon, price, trend in (("pink", "pink_plort", "12", "up"), ("honey", "honey_plort", "5", "down"), ("puddle", "puddle_plort", "14", "flat")):
+        # 看板：價格靠右對齊到 x 9，箭頭在 x 11–13
+        parts, x = [], 9 - 4 * (len(price) - 1) - 2
+        for ch in price:
+            parts.append((glyph(sheet, ch, False, False), x, 9)); x += 4
+        parts.append((glyph(sheet, trend, False, False), 11, 9))
+        compose("market_chalk_tile", parts, icon, (5, 2, 6)).save(exd / f"board_{name}.png")
+        # 價格牌：大字置中
+        w = 6 * len(price) - 1
+        x = 8 - (w + 1) // 2
+        parts = []
+        for ch in price:
+            parts.append((glyph(sheet, ch, True, True), x, 2)); x += 6
+        compose("market_sign", parts, icon, (2, 10, 4)).save(exd / f"sign_{name}.png")
+
+
 def main():
     for name, (kind, glow, fn) in TEX.items():
         for suf, g in fn().items():
             save(name + suf, g)
+    sheet = save_any("market_digits", digit_sheet())
+    examples(sheet)
     # 檢核（Step 4）
     audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
     prev = HERE / "textures" / "audit"
@@ -908,6 +1059,8 @@ def main():
             status = "❌" if r.returncode else ("⚠️" if lines else "✅")
             bad += r.returncode != 0
             print(f"{status} {n} ({k})" + ("".join("\n     " + l for l in lines)))
+    r = subprocess.run([sys.executable, "-I", str(audit), str(OUT / "market_digits.png"), "--kind", "overlay", "--out", str(prev)], capture_output=True, text=True)
+    print(("❌" if r.returncode else "✅") + " market_digits (overlay，字型表只看色彩規則)" + "".join("\n     " + l for l in r.stdout.splitlines() if "❌" in l or "⚠️" in l))
     print("FAILED" if bad else "ALL PASS (no ❌)")
 
 
