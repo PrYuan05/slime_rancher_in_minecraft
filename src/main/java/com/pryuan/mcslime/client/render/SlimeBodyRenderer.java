@@ -161,7 +161,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.RAD;
             boolean hasBoom = state.species == com.pryuan.mcslime.slime.SlimeSpecies.BOOM
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BOOM;
-            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom;
+            boolean hasFire = state.species == com.pryuan.mcslime.slime.SlimeSpecies.FIRE
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.FIRE;
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire;
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();
@@ -226,7 +228,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
                         || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
                         || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
-                        || hasRad;
+                        || hasRad
+                        || hasFire;
                 int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
                 java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D);

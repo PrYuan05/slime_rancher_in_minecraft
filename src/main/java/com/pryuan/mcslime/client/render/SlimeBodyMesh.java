@@ -39,6 +39,15 @@ public final class SlimeBodyMesh {
     public static final Identifier RAD_TEX = McSlimeMod.id("textures/entity/slime/rad_slime.png");
     public static final Identifier CRYSTAL_TEX = McSlimeMod.id("textures/entity/slime/crystal_slime.png");
     public static final Identifier HUNTER_TEX = McSlimeMod.id("textures/entity/slime/hunter_slime.png");
+    public static final Identifier FIRE_TEX = McSlimeMod.id("textures/entity/slime/fire_slime.png");
+    public static final Identifier QUANTUM_TEX = McSlimeMod.id("textures/entity/slime/quantum_slime.png");
+    public static final Identifier DERVISH_TEX = McSlimeMod.id("textures/entity/slime/dervish_slime.png");
+    public static final Identifier TANGLE_TEX = McSlimeMod.id("textures/entity/slime/tangle_slime.png");
+    public static final Identifier MOSAIC_TEX = McSlimeMod.id("textures/entity/slime/mosaic_slime.png");
+    public static final Identifier SABER_TEX = McSlimeMod.id("textures/entity/slime/saber_slime.png");
+    public static final Identifier YOLKY_TEX = McSlimeMod.id("textures/entity/slime/yolky_slime.png");
+    public static final Identifier TWIN_TEX = McSlimeMod.id("textures/entity/slime/twin_slime.png");
+    public static final Identifier SLOOMBER_TEX = McSlimeMod.id("textures/entity/slime/sloomber_slime.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
     public static final Identifier TARR_STREAKS_TEX = McSlimeMod.id("textures/entity/slime/tarr_rainbow_streaks.png");
@@ -192,7 +201,79 @@ public final class SlimeBodyMesh {
                 new float[]{0xB8 / 255f, 0x8C / 255f, 0x82 / 255f},
                 new float[]{0xE8 / 255f, 0xD4 / 255f, 0x5E / 255f},
                 false,
-                0.98f,
+                1.0f,
+                Shape.STANDARD);
+        public static final Style FIRE = new Style(
+                FIRE_TEX,
+                new float[]{0xFF / 255f, 0xDF / 255f, 0x90 / 255f},
+                new float[]{0xF7 / 255f, 0x78 / 255f, 0x0D / 255f},
+                new float[]{0xFD / 255f, 0xD0 / 255f, 0x59 / 255f},
+                false,
+                1.18f,
+                Shape.PUDDLE);
+        public static final Style QUANTUM = new Style(
+                QUANTUM_TEX,
+                new float[]{0xFF / 255f, 0xF7 / 255f, 0xB8 / 255f},
+                new float[]{0xEA / 255f, 0xC4 / 255f, 0x1C / 255f},
+                new float[]{0xFF / 255f, 0xF7 / 255f, 0x72 / 255f},
+                false,
+                1.22f,
+                Shape.STANDARD);
+        public static final Style DERVISH = new Style(
+                DERVISH_TEX,
+                new float[]{0xF4 / 255f, 0xDC / 255f, 0xFF / 255f},
+                new float[]{0x8B / 255f, 0x86 / 255f, 0xA9 / 255f},
+                new float[]{0xC9 / 255f, 0x8A / 255f, 0xE0 / 255f},
+                false,
+                1.04f,
+                Shape.STANDARD);
+        public static final Style TANGLE = new Style(
+                TANGLE_TEX,
+                new float[]{0xD8 / 255f, 0xFF / 255f, 0xEA / 255f},
+                new float[]{0x35 / 255f, 0x87 / 255f, 0x52 / 255f},
+                new float[]{0x6C / 255f, 0xF0 / 255f, 0xA8 / 255f},
+                false,
+                1.04f,
+                Shape.STANDARD);
+        public static final Style MOSAIC = new Style(
+                MOSAIC_TEX,
+                new float[]{0xE8 / 255f, 0xFC / 255f, 0xFF / 255f},
+                new float[]{0x65 / 255f, 0xE5 / 255f, 0x8A / 255f},
+                new float[]{0xC0 / 255f, 0xF1 / 255f, 0xF2 / 255f},
+                false,
+                1.28f,
+                Shape.STANDARD);
+        public static final Style SABER = new Style(
+                SABER_TEX,
+                new float[]{0xFF / 255f, 0xF2 / 255f, 0xDF / 255f},
+                new float[]{0x9C / 255f, 0x6F / 255f, 0x44 / 255f},
+                new float[]{0xF4 / 255f, 0xE6 / 255f, 0xCC / 255f},
+                false,
+                0.96f,
+                Shape.STANDARD);
+        public static final Style YOLKY = new Style(
+                YOLKY_TEX,
+                new float[]{0xFF / 255f, 0xF9 / 255f, 0xDC / 255f},
+                new float[]{0xFF / 255f, 0xE6 / 255f, 0x80 / 255f},
+                new float[]{0xFF / 255f, 0xF3 / 255f, 0xCB / 255f},
+                false,
+                1.14f,
+                Shape.STANDARD);
+        public static final Style TWIN = new Style(
+                TWIN_TEX,
+                new float[]{0xFF / 255f, 0xEA / 255f, 0xF4 / 255f},
+                new float[]{0x78 / 255f, 0xD2 / 255f, 0xF7 / 255f},
+                new float[]{0xE8 / 255f, 0xF6 / 255f, 0xFF / 255f},
+                false,
+                1.10f,
+                Shape.STANDARD);
+        public static final Style SLOOMBER = new Style(
+                SLOOMBER_TEX,
+                new float[]{0xFA / 255f, 0xEE / 255f, 0xFF / 255f},
+                new float[]{0x99 / 255f, 0xB5 / 255f, 0xFF / 255f},
+                new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
+                false,
+                1.08f,
                 Shape.STANDARD);
         public static final Style TARR = new Style(
                 TARR_TEX,
@@ -224,6 +305,15 @@ public final class SlimeBodyMesh {
                 case RAD -> RAD;
                 case CRYSTAL -> CRYSTAL;
                 case HUNTER -> HUNTER;
+                case FIRE -> FIRE;
+                case QUANTUM -> QUANTUM;
+                case DERVISH -> DERVISH;
+                case TANGLE -> TANGLE;
+                case MOSAIC -> MOSAIC;
+                case SABER -> SABER;
+                case YOLKY -> YOLKY;
+                case TWIN -> TWIN;
+                case SLOOMBER -> SLOOMBER;
                 default -> radiant ? PINK_RADIANT : PINK;
             };
         }

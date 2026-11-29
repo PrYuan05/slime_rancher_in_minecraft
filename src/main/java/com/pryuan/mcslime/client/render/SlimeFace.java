@@ -82,6 +82,15 @@ public final class SlimeFace {
         static final int RAD_BODY      = 0x17BF18;
         static final int CRYSTAL_BODY  = 0x3828D4;
         static final int HUNTER_BODY   = 0x946459;
+        static final int FIRE_BODY     = 0xF61E21;
+        static final int QUANTUM_BODY  = 0xEAC41C;
+        static final int DERVISH_BODY  = 0xAB4DBF;
+        static final int TANGLE_BODY   = 0x1ADA83;
+        static final int MOSAIC_BODY   = 0x1B6BBF;
+        static final int SABER_BODY    = 0xD2A26D;
+        static final int YOLKY_BODY    = 0xFAA81E;
+        static final int TWIN_BODY     = 0xF91E35;
+        static final int SLOOMBER_BODY = 0xD497FF;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -117,6 +126,24 @@ public final class SlimeFace {
                 CRYSTAL_BODY, rgb(0x0F0A47), rgb(0x390F49), rgb(0x0F0A47), rgb(0xE878A4), rgb(0x70E4FF));
         public static final Palette HUNTER = create(
                 HUNTER_BODY, rgb(0xF6E462), rgb(0x642B30), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462));
+        public static final Palette FIRE = create(
+                FIRE_BODY, rgb(0xFFF3B0), rgb(0xFF9E2C), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38));
+        public static final Palette QUANTUM = create(
+                QUANTUM_BODY, rgb(0x472808), rgb(0x6B3B10), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772));
+        public static final Palette DERVISH = create(
+                DERVISH_BODY, rgb(0x2C113A), rgb(0x573C5D), rgb(0x2C113A), rgb(0xE87CB4), rgb(0xC98AE0));
+        public static final Palette TANGLE = create(
+                TANGLE_BODY, rgb(0x0D3D24), rgb(0x52212E), rgb(0x0D3D24), rgb(0xF3889C), rgb(0x6CF0A8));
+        public static final Palette MOSAIC = create(
+                MOSAIC_BODY, rgb(0x0C1E4E), rgb(0x2F308C), rgb(0x0C1E4E), rgb(0xFF88B4), rgb(0x65E58A));
+        public static final Palette SABER = create(
+                SABER_BODY, rgb(0x3A2412), rgb(0x642B30), rgb(0x3A2412), rgb(0xE87C78), rgb(0xD8A886));
+        public static final Palette YOLKY = create(
+                YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
+        public static final Palette TWIN = create(
+                TWIN_BODY, rgb(0x380A14), rgb(0x6E1234), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7));
+        public static final Palette SLOOMBER = create(
+                SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
@@ -154,6 +181,15 @@ public final class SlimeFace {
                 case RAD -> RAD;
                 case CRYSTAL -> CRYSTAL;
                 case HUNTER -> HUNTER;
+                case FIRE -> FIRE;
+                case QUANTUM -> QUANTUM;
+                case DERVISH -> DERVISH;
+                case TANGLE -> TANGLE;
+                case MOSAIC -> MOSAIC;
+                case SABER -> SABER;
+                case YOLKY -> YOLKY;
+                case TWIN -> TWIN;
+                case SLOOMBER -> SLOOMBER;
                 default -> PINK;
             };
         }

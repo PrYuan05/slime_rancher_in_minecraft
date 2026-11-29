@@ -122,6 +122,69 @@ public final class McSlimeEntities {
                 return s;
             }, MobCategory.CREATURE, b -> b.sized(0.80F, 0.75F).clientTrackingRange(8));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> FIRE_SLIME =
+            ENTITIES.registerEntityType("fire_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.FIRE);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> QUANTUM_SLIME =
+            ENTITIES.registerEntityType("quantum_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.QUANTUM);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> DERVISH_SLIME =
+            ENTITIES.registerEntityType("dervish_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.DERVISH);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.85F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> TANGLE_SLIME =
+            ENTITIES.registerEntityType("tangle_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.TANGLE);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.80F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> MOSAIC_SLIME =
+            ENTITIES.registerEntityType("mosaic_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.MOSAIC);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.75F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> SABER_SLIME =
+            ENTITIES.registerEntityType("saber_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.SABER);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.82F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> YOLKY_SLIME =
+            ENTITIES.registerEntityType("yolky_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.YOLKY);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.85F, 0.65F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> TWIN_SLIME =
+            ENTITIES.registerEntityType("twin_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.TWIN);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> SLOOMBER_SLIME =
+            ENTITIES.registerEntityType("sloomber_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.SLOOMBER);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.85F).clientTrackingRange(8));
+
     public static final DeferredHolder<EntityType<?>, EntityType<LargoSlimeEntity>> LARGO_SLIME =
             ENTITIES.registerEntityType("largo_slime", LargoSlimeEntity::new, MobCategory.CREATURE,
                     b -> b.sized(1.35F, 1.35F).clientTrackingRange(10));
@@ -175,6 +238,15 @@ public final class McSlimeEntities {
             case RAD -> RAD_SLIME.get();
             case CRYSTAL -> CRYSTAL_SLIME.get();
             case HUNTER -> HUNTER_SLIME.get();
+            case FIRE -> FIRE_SLIME.get();
+            case QUANTUM -> QUANTUM_SLIME.get();
+            case DERVISH -> DERVISH_SLIME.get();
+            case TANGLE -> TANGLE_SLIME.get();
+            case MOSAIC -> MOSAIC_SLIME.get();
+            case SABER -> SABER_SLIME.get();
+            case YOLKY -> YOLKY_SLIME.get();
+            case TWIN -> TWIN_SLIME.get();
+            case SLOOMBER -> SLOOMBER_SLIME.get();
             default -> PINK_SLIME.get();
         };
     }
@@ -203,6 +275,15 @@ public final class McSlimeEntities {
         event.put(RAD_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(CRYSTAL_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(HUNTER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(FIRE_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(QUANTUM_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(DERVISH_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(TANGLE_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(MOSAIC_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(SABER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(YOLKY_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(TWIN_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(SLOOMBER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(LARGO_SLIME.get(), LargoSlimeEntity.createLargoAttributes().build());
         event.put(GORDO_SLIME.get(), GordoSlimeEntity.createGordoAttributes().build());
         event.put(TARR_SLIME.get(), TarrSlimeEntity.createTarrAttributes().build());

@@ -39,6 +39,15 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RAD_PLORT.get());
                         out.accept(McSlimeItems.CRYSTAL_PLORT.get());
                         out.accept(McSlimeItems.HUNTER_PLORT.get());
+                        out.accept(McSlimeItems.FIRE_PLORT.get());
+                        out.accept(McSlimeItems.QUANTUM_PLORT.get());
+                        out.accept(McSlimeItems.DERVISH_PLORT.get());
+                        out.accept(McSlimeItems.TANGLE_PLORT.get());
+                        out.accept(McSlimeItems.MOSAIC_PLORT.get());
+                        out.accept(McSlimeItems.SABER_PLORT.get());
+                        out.accept(McSlimeItems.YOLKY_PLORT.get());
+                        out.accept(McSlimeItems.TWIN_PLORT.get());
+                        out.accept(McSlimeItems.SLOOMBER_PLORT.get());
                         // SR2 Foods & Saplings
                         out.accept(McSlimeItems.POGOFRUIT.get());
                         out.accept(McSlimeItems.MINT_MANGO.get());
@@ -83,6 +92,15 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RAD_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.CRYSTAL_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.HUNTER_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.FIRE_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.QUANTUM_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.DERVISH_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.TANGLE_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.MOSAIC_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.SABER_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.YOLKY_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.TWIN_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.SLOOMBER_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.TARR_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.HEN_HEN_SPAWN_EGG.get());
                         out.accept(McSlimeItems.ROOSTRO_SPAWN_EGG.get());

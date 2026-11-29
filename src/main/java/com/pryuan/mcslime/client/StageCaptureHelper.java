@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("batch3_slimes".equals(CAPTURE_STAGE)) {
+            if ("batch4_slimes".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioBatch4(server));
+            } else if ("batch3_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch3(server));
             } else if ("batch2_slimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioBatch2(server));
@@ -133,7 +135,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("batch3_slimes".equals(CAPTURE_STAGE)) {
+        if ("batch4_slimes".equals(CAPTURE_STAGE)) {
+            tickStageBatch4(mc, server, t);
+        } else if ("batch3_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch3(mc, server, t);
         } else if ("batch2_slimes".equals(CAPTURE_STAGE)) {
             tickStageBatch2(mc, server, t);
@@ -159,6 +163,82 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    private static void setupStudioBatch4(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+
+        // Front row (z = 1.60): 5 Pure Batch 4 Slimes (Fire, Quantum, Dervish, Tangle, Mosaic)
+        spawnStudioSlime(level, McSlimeEntities.FIRE_SLIME.get(),     -3.00, groundY,  1.60, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(),  -1.50, groundY,  1.60, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.DERVISH_SLIME.get(),   0.00, groundY,  1.60, SlimeExpression.EXCITED);
+        spawnStudioSlime(level, McSlimeEntities.TANGLE_SLIME.get(),    1.50, groundY,  1.60, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.MOSAIC_SLIME.get(),    3.00, groundY,  1.60, SlimeExpression.HAPPY);
+
+        // Middle row (z = -1.20): 4 Pure Batch 4 Slimes (Saber, Yolky, Twin, Sloomber)
+        spawnStudioSlime(level, McSlimeEntities.SABER_SLIME.get(),    -2.25, groundY, -1.20, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.YOLKY_SLIME.get(),    -0.75, groundY, -1.20, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.TWIN_SLIME.get(),      0.75, groundY, -1.20, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.SLOOMBER_SLIME.get(),  2.25, groundY, -1.20, SlimeExpression.SLEEPING);
+
+        // Back row (z = -6.00): 2 Composable Batch 4 Largos (Tangle×Dervish + Saber×Mosaic)
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity largo1 = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (largo1 != null) {
+            largo1.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE);
+            largo1.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.DERVISH);
+            largo1.setExpression(SlimeExpression.HAPPY);
+            largo1.setPos(-1.65, groundY, -6.00);
+            largo1.setNoAi(true);
+            largo1.setYRot(0.0F); largo1.setYBodyRot(0.0F); largo1.setYHeadRot(0.0F);
+            level.addFreshEntity(largo1);
+        }
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity largo2 = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (largo2 != null) {
+            largo2.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.SABER);
+            largo2.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.MOSAIC);
+            largo2.setExpression(SlimeExpression.HAPPY);
+            largo2.setPos(1.65, groundY, -6.00);
+            largo2.setNoAi(true);
+            largo2.setYRot(0.0F); largo2.setYBodyRot(0.0F); largo2.setYHeadRot(0.0F);
+            level.addFreshEntity(largo2);
+        }
+
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void tickStageBatch4(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY + 1.05, 7.80, 180.0F, 18.0F);
+        } else if (t == 42) {
+            grab(mc, "batch4_day_front.png");
+        } else if (t == 48) {
+            setCamera(server, 4.60, groundY + 0.45, -3.60, 46.0F, 16.0F);
+        } else if (t == 72) {
+            grab(mc, "batch4_day_3q.png");
+        } else if (t == 78) {
+            setTime(server, 18000);
+            setCamera(server, 0.0, groundY + 1.05, 7.80, 180.0F, 18.0F);
+        } else if (t == 104) {
+            grab(mc, "batch4_night.png");
+        } else if (t == 110) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY - 0.10, -1.35, 180.0F, 10.0F);
+        } else if (t == 134) {
+            grab(mc, "batch4_largo.png");
+        } else if (t == 144) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Batch 4 Slimes screenshots captured! Stopping client.");
+            mc.stop();
         }
     }
 
