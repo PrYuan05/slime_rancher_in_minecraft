@@ -10,9 +10,9 @@
 | 檔案 | 內容 |
 | :-- | :-- |
 | **本檔** | 設計方向、9 台機器規格、圍欄範圍系統、技術架構、實作順序 |
-| `docs/art_spec_v7/machines/textures/` | **21 張 16×16 貼圖**（17 張材質＋4 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
+| `docs/art_spec_v7/machines/textures/` | **22 張 16×16 貼圖**（18 張材質＋4 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
 | `docs/art_spec_v7/machines/textures/audit/` | 每張貼圖的檢核預覽（原圖 ×12、灰階、3×3 平鋪、4×4 原尺寸、色票、18 項結果） |
-| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` | **新的營養土**（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`models/block/nutrient_soil.json` | **新的營養土**（頂面照原版耕地的犁溝、側面土層）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
 | `docs/art_spec_v7/machines/machines.json` | 9 台機器＋2 種圍欄範例的模型元素（Minecraft 方塊模型格式：from／to／rotation／faces） |
 | `docs/art_spec_v7/machines/previews/` | 用真正的貼圖算出來的預覽（原版方向明暗、發光層全亮、玻璃半透明） |
 | `docs/art_spec_v7/machines/paint_textures.py` | 貼圖產生器（色盤、每張貼圖的畫法），最後自動跑檢核 |
@@ -89,7 +89,8 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | 多邊形 | 3～12 個頂點，任意角度（含斜邊），可以是凹多邊形，不可自交 | 每邊 ≥ 2 格；面積上限依圍欄等級（見下） |
 | 圓形 | 圓心＋半徑 | 半徑上限依等級（見下）；柱子沿圓周每 30°（或弧長 ≤ 3 格）一根，牆是弦 |
 
-**面積上限**：現有 `RanchZoneTier` 是 T1 5×5、T2 9×9、T3 13×13（半徑 2／4／6），T1 比這次決定的 7×7 地塊還小。建議調成 **T1 7×7、T2 11×11、T3 15×15**，換算成面積上限 49／121／225 格²，圓形半徑上限 4／6／8.5 格（面積相近）。調整數值會影響現有平衡，所以列為待確認（§7）。
+**面積上限（使用者已決定）**：**T1 7×7、T2 11×11、T3 15×15**，對齊 7×7 地塊。多邊形面積上限 49／121／225 格²，圓形半徑上限 4／6／8.5 格（面積相近）。
+`RanchZoneTier` 的半徑已在本分支改成 3／5／7（原本 2／4／6），同步修改 GameTest `testRanchDevicesAndRefinery` 的斷言（初始半徑 2 → 3）與圖鑑說明文字。
 
 ### 3.3 怎麼拉（擴充現有的 `RanchZoningToolItem`）
 - **新增頂點**：手持規劃工具，對地面右鍵＝在準星位置加一個頂點；預設吸附到 0.5 格格點，按住潛行＝不吸附（可以拉出任意斜角）。
@@ -103,6 +104,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - 範圍存在 `ZoneSavedData`（每個維度一份）：形狀、頂點或圓心半徑、牆高、升級清單，並以區塊建立索引。
 - **阻擋**：史萊姆每 tick 移動前，檢查「這一步的水平位移線段」是否穿過任何一段牆（牆往外加厚史萊姆的半徑）。會穿過且史萊姆腳底低於牆頂，就把水平速度投影到牆的切線方向（沿牆滑動），再加一點往內的反彈（0.1）。圓形用距離判斷。
 - **跳過牆**：照 SR2 的規則，牆高 2 格時，跳得夠高的史萊姆（例如 Cotton 的高跳）可以越過；裝了 High Walls（4 格）就越不過。
+- **Tarr 也會被擋（使用者已決定）**：Tarr 和一般史萊姆一樣不能穿牆，但仍然可以吃掉牆內的史萊姆（只要自己在牆內）。
 - **不擋的東西**：玩家、物品、晶粉、雞；剛被真空槍射出的史萊姆在 1 秒內可以穿過（SR2 可以把史萊姆射進圍欄）。
 - **升級件與範圍的連動**：升級塔（收集器、餵食器、音樂盒）放在範圍內或邊上，自動掛到該範圍；Air Net、Solar Shield 的作用範圍就是這個多邊形或圓形。
 - **相容舊存檔**：現有 `DynamicZoneBlockEntity` 的長方形範圍（`radiusX`、`radiusZ`）載入時自動轉成 4 個頂點的多邊形。
@@ -127,19 +129,20 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `pod_window` | chiseled | 寶藏艙彩虹窗 |
 | `corral_post` (+glow) | chiseled | 圍欄柱（藍色＋萊姆綠燈條） |
 | `barrier_glass` | overlay | 圍欄玻璃牆 |
-| `nutrient_soil` | block | **營養土**（已替換到資源目錄） |
+| `nutrient_soil`／`nutrient_soil_side` | block | **營養土**頂面（犁溝）／側面（已放進資源目錄，模型改成 `cube_bottom_top`） |
 
 所有圓形（功能口、窗框、喇叭、按鈕）都用數學圓逐列取像素，中心放在像素交界，左右上下完全對稱、階梯長度單調變化（技能 A-2 第 4 條的無鋸齒曲線）。
 
-### 4.2 營養土（使用者追加要求）
-原本的營養土是淺棕色大塊斑駁＋3 個綠色方塊，和 SR2 差很多，而且有 8 個孤兒像素（❌）。新版：
-- **土**：SR2 的赭橘色壓實黏土（H 22°，亮部往暖到 30°、暗部往紅紫到 350°），表面用環面平滑雜訊做出土丘，再加浮雕讓每個土丘左上亮、右下暗。
-- **龜裂紋**：1 px 細裂紋，半封閉、跨越邊界時無縫接回；正下方一格深色緩衝。
-- **肥料結晶**：青藍色（H 176–184°）2×2 與 2×1 兩種大小交錯，下方一對深色土影（照技能礦石規則，像嵌在土裡）。
-- 底材雜訊取 400 個種子的候選，直接用檢核工具篩選，第 28 號是第一張 18 項全部 ✅ 的。
+### 4.2 營養土（參考原版耕地）
+- **結構照原版耕地**（`block/farmland`、`farmland_moist`）：營養土本來就是耕作用的土，所以改成和耕地一樣的「**頂面犁溝＋側面土層**」兩張貼圖：
+  - **頂面 `nutrient_soil.png`**：照耕地的結構重畫（不是把原版換色）。每 16 px 兩道縱向犁溝（週期 8 px），每道溝各自逐列左右錯開 ±1 px；橫切面是「脊頂亮 → 右坡漸暗 → 溝底最暗 → 左坡朝光漸亮」。青藍肥料結晶沉在溝底，位置和原版耕地的小石子相當。
+  - **側面／底面 `nutrient_soil_side.png`**：壓實的赭橘黏土＋1 px 細龜裂紋＋結晶（上一版的營養土，原本就通過全部檢核）。
+  - **模型** `models/block/nutrient_soil.json`：`cube_all` 改成 `cube_bottom_top`（只改資源檔；原版耕地是往下凹 1 px 的 `template_cube_bottom_top_indented`，那需要改碰撞箱，所以先不採用）。
+- **配色**維持 SR2 的赭橘土（H 22°，亮部往暖到 30°、暗部往紅紫到 350°）＋青藍結晶（H 176–184°）。比原版耕地亮，因為 SR2 的營養土本來就是亮赭橘色。
+- 兩張都是從程序產生的候選中，取第一張 18 項全部 ✅ 的（頂面種子 1、側面種子 28）。舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
 
 ### 4.3 檢核結果與檢核工具
-- **21 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
+- **22 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
 - 技能附帶的 `inspect_vanilla_texture.py` 和參考手冊**不在這台機器上**（技能資料夾裡只有 SKILL.md），所以我依 SKILL.md 寫明的規則與門檻重新實作了 `tools/texture_audit/inspect_texture.py`，並用原版 26.3 的貼圖校準（鐵塊、銅塊、石英、觀察者、合成器、玻璃、平滑石、耕地、泥土）。原版本身也會跳幾個警告，符合技能說的「規則比原版更嚴」。
 - 我自己的實作有兩處和 SKILL.md 字面不同，特此說明：
   1. **色階分組**：同一張貼圖裡有多種材質時（例如青色螢幕在深藍外框裡），只看色相會把兩種材質串成同一條色階。我改成「像素實際相鄰、色相差 ≤34°、明度差 ≤0.22 才算同一條」，對應技能說的「每種材質各算一條」。
@@ -166,7 +169,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - 營養土已經直接換掉貼圖，方塊本身不用改。
 
 ## 6. 實作順序與驗收
-1. 營養土：已完成，進遊戲確認即可。
+1. 營養土、圍欄等級半徑：已在本分支完成，進遊戲確認即可。
 2. 共用材質庫＋圍欄升級塔家族（3 座 1×1×3，最快看到整套風格）。
 3. 多格框架（控制方塊＋部件方塊）＋精煉爐、晶粉市場。
 4. 圍欄範圍系統：`ZoneSavedData`、規劃工具的拉點與拖曳、牆的阻擋、BER 外觀、Air Net／Solar Shield 改成圍欄升級。
@@ -178,5 +181,4 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - 遊戲內截圖和 `previews/` 的比例、配色一致。
 
 ## 7. 待決事項
-1. **圍欄等級的面積上限**要不要從 5×5／9×9／13×13 調成 7×7／11×11／15×15（§3.2）？
-2. **Tarr 要不要也被圍欄擋住？** 本規劃預設會擋。
+- 目前沒有阻礙項目。（已決：面積 7×7／11×11／15×15；Tarr 也擋；營養土參考原版耕地。）

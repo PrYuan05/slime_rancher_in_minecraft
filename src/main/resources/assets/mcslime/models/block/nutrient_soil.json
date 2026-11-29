@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mcslime:block/nutrient_soil"
+    "top": "mcslime:block/nutrient_soil",
+    "side": "mcslime:block/nutrient_soil_side",
+    "bottom": "mcslime:block/nutrient_soil_side"
   }
 }

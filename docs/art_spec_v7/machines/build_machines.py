@@ -26,6 +26,7 @@ TEXDIR = HERE / "textures"
 ROOT = HERE.parents[2]
 EXTRA_TEX = {   # 專案現有貼圖（菜園用）
     "nutrient_soil": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_soil.png",
+    "nutrient_soil_side": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png",
     "slime_carrot_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/slime_carrot_stage3.png",
     "water_lettuce_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/water_lettuce_stage3.png",
 }
@@ -193,7 +194,7 @@ m = machine("garden_plot", "菜園地塊 Garden（7×7）", 7, 7, 1, "nutrient_s
             {"角落圓頂": "丟入作物＝種植／更換作物", "土壤": "收成"},
             "種下時圓頂萊姆綠環轉一圈；營養土上的藍色亮點緩慢閃爍", ["fandom_GardenDefault_SR2.jpg", "fandom_GardenNutrientSoil_SR2.jpg"])
 G = 112
-m.box([4, 0, 4], [G - 4, 3, G - 4], {"side": "nutrient_soil", "up": "nutrient_soil"})
+m.box([4, 0, 4], [G - 4, 3, G - 4], {"side": "nutrient_soil_side", "up": "nutrient_soil"})
 for a, b in (([0, 0, 0], [G, 5, 4]), ([0, 0, G - 4], [G, 5, G]), ([0, 0, 4], [4, 5, G - 4]), ([G - 4, 0, 4], [G, 5, G - 4])):
     m.box(a, b, "cream_panel")
 for x, z in ((2, 2), (G - 2, 2), (2, G - 2)):

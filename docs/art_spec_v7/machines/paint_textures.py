@@ -423,9 +423,9 @@ def _soil(seed):
     return g
 
 
-@tex("nutrient_soil", "block")
+@tex("nutrient_soil_side", "block")
 def _():
-    """SR2 營養土：壓實的赭橘黏土＋細龜裂紋＋青藍肥料結晶（環面無縫）。
+    """營養土側面：壓實的赭橘黏土＋細龜裂紋＋青藍肥料結晶（環面無縫）。
     底材是程序雜訊：產生多個種子的候選，交給檢核工具篩選，取第一張全部 ✅ 的（篩選本身就是 Step 4 的檢核）。"""
     import importlib.util
     spec = importlib.util.spec_from_file_location("ta", ROOT / "tools" / "texture_audit" / "inspect_texture.py")
@@ -439,9 +439,87 @@ def _():
                 im.putpixel((x, y), g[y][x])
         rep, _ = ta.audit(im, "block")
         if all(l == "✅" for _, _, l, _ in rep.rows):
-            print(f"   nutrient_soil：種子 {seed} 全部通過")
+            print(f"   nutrient_soil_side：種子 {seed} 全部通過")
             return {"": g}
     raise SystemExit("找不到全部通過的營養土種子")
+
+
+def _furrow(seed):
+    """頂面：照原版耕地（block/farmland）的結構重畫——每 16 px 兩道縱向犁溝（週期 8 px），
+    每道溝有自己的逐列偏移（±1 px 的隨機遊走，環面連續）。橫切面：脊頂亮 → 右坡漸暗 → 溝底最暗 → 左坡朝光漸亮。"""
+    import random
+    rnd = random.Random(seed)
+    def walk():
+        while True:
+            j = [0]
+            for _ in range(15):
+                j.append(max(-1, min(1, j[-1] + rnd.choice((-1, 0, 0, 1)))))
+            if abs(j[15] - j[0]) <= 1:
+                return j
+    j1, j2 = walk(), walk()
+    prof = ["L", "B", "b", "S", "D", "S", "B", "l"]                 # p = 0（脊頂）… 4（溝底）… 7
+    key = [[""] * 16 for _ in range(16)]
+    for y in range(16):
+        c1, c2 = 4 + j1[y], 12 + j2[y]
+        for x in range(16):
+            d1 = ((x - c1 + 8) % 16) - 8
+            d2 = ((x - c2 + 8) % 16) - 8
+            d = d1 if abs(d1) <= abs(d2) else d2
+            key[y][x] = prof[(d + 4) % 8]
+    for _ in range(5):                                            # 脊上的微差簇（2 列高，避免死平）
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        for yy in (y, (y + 1) % 16):
+            if key[yy][x] == "B":
+                key[yy][x] = "b"
+            elif key[yy][x] == "L":
+                key[yy][x] = "l"
+    for _ in range(3):
+        for y in range(16):
+            for x in range(16):
+                nb = [key[(y + dy) % 16][(x + dx) % 16] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
+                if key[y][x] not in nb:
+                    key[y][x] = max(set(nb), key=nb.count)
+    g = [[SOIL[k] for k in r] for r in key]
+    # 肥料結晶沉在溝底：兩顆 2×2（上排亮刻面、下排固有色）＋一顆 2×1，下方一對最深的土影
+    used = set()
+    for i, (jj, c0) in enumerate(((j1, 4), (j2, 12), (j1, 4))):
+        for _ in range(30):
+            y = rnd.randrange(16)
+            if all(((y + k) % 16) not in used for k in range(-1, 4)):
+                break
+        x = (c0 + jj[y]) % 16
+        big = i < 2
+        g[y][x] = GRAN["L"]; g[y][(x + 1) % 16] = GRAN["L"]
+        rows = 3 if big else 2
+        if big:
+            g[(y + 1) % 16][x] = GRAN["B"]; g[(y + 1) % 16][(x + 1) % 16] = GRAN["B"]
+        g[(y + rows - 1) % 16][x] = SOIL["O"]; g[(y + rows - 1) % 16][(x + 1) % 16] = SOIL["O"]
+        used.update((y + k) % 16 for k in range(rows))
+    return g
+
+
+@tex("nutrient_soil", "block")
+def _():
+    """營養土頂面（犁溝）。產生多個種子的候選，交給檢核工具篩選，取第一張全部 ✅ 的。"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ta", ROOT / "tools" / "texture_audit" / "inspect_texture.py")
+    ta = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ta)
+    stats = {}
+    for seed in range(600):
+        g = _furrow(seed)
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), g[y][x])
+        rep, _ = ta.audit(im, "block")
+        bad = [n for n, _, l, _ in rep.rows if l != "✅"]
+        for n in bad:
+            stats[n] = stats.get(n, 0) + 1
+        if not bad:
+            print(f"   nutrient_soil（犁溝頂面）：種子 {seed} 全部通過")
+            return {"": g}
+    raise SystemExit(f"找不到全部通過的犁溝種子：{stats}")
 
 
 def main():

@@ -10653,22 +10653,22 @@
      ],
      "faces": {
       "north": {
-       "texture": "#nutrient_soil"
+       "texture": "#nutrient_soil_side"
       },
       "south": {
-       "texture": "#nutrient_soil"
+       "texture": "#nutrient_soil_side"
       },
       "east": {
-       "texture": "#nutrient_soil"
+       "texture": "#nutrient_soil_side"
       },
       "west": {
-       "texture": "#nutrient_soil"
+       "texture": "#nutrient_soil_side"
       },
       "up": {
        "texture": "#nutrient_soil"
       },
       "down": {
-       "texture": "#nutrient_soil"
+       "texture": "#nutrient_soil_side"
       }
      }
     },
