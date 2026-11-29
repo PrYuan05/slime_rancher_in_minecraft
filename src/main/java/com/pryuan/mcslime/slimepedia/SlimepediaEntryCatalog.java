@@ -59,7 +59,7 @@ public final class SlimepediaEntryCatalog {
             new Entry("ranch_devices", "Ranching", "動態圈選牧場設備", "Create 風格自由範圍升級", List.of(
                     "• 自由用原版方塊蓋牧場，再以「牧場範圍圈選扳手」框選設備作用區！",
                     "• 支援灑水器、營養土、空氣網投影柱、結晶收集器、自動餵食器與音樂盒。",
-                    "• Lv.1 (5×5) → Lv.2 (9×9) → Lv.3 (13×13) 隨等級擴大範圍並解鎖智慧能力！"
+                    "• Lv.1 (7×7) → Lv.2 (11×11) → Lv.3 (15×15) 隨等級擴大範圍並解鎖智慧能力！"
             )),
             new Entry("economy_refinery", "Economy", "村民浮動市場 × 錢袋 × 精煉廠", "完整經濟與科技循環", List.of(
                     "• 持結晶右鍵對應職業村民即可依當日浮動價出售，收益自動存入「綠寶石錢袋」。",

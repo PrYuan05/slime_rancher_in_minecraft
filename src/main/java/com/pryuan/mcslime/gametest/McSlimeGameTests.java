@@ -230,8 +230,8 @@ public final class McSlimeGameTests {
         BlockPos collectorPos = new BlockPos(2, 2, 2);
         helper.setBlock(collectorPos, McSlimeBlocks.PLORT_COLLECTOR.get());
         DynamicZoneBlockEntity collector = helper.getBlockEntity(collectorPos, DynamicZoneBlockEntity.class);
-        if (collector.getTier().getLevel() != 1 || collector.getTier().getMaxRadius() != 2) {
-            helper.fail("Expected initial Tier 1 (max radius 2)");
+        if (collector.getTier().getLevel() != 1 || collector.getTier().getMaxRadius() != 3) {
+            helper.fail("Expected initial Tier 1 (max radius 3)");
             return;
         }
         collector.upgradeTier();

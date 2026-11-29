@@ -65,9 +65,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:58:07 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:58:20 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1a6ec58` (`1a6ec58996300b1ba9da1c46f46bad96f92fe77c`)
+- **HEAD Commit**: `b5ce356` (`b5ce3565973a7b01ea7f09b9fff9c05bd55e1e75`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -104,6 +104,7 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_metal_band.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_panel.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_vent.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_pod_window.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_port_ring.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_port_ring_glow.png
@@ -125,6 +126,7 @@ A	docs/art_spec_v7/machines/textures/metal_band.png
 A	docs/art_spec_v7/machines/textures/navy_panel.png
 A	docs/art_spec_v7/machines/textures/navy_vent.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil.png
+A	docs/art_spec_v7/machines/textures/nutrient_soil_side.png
 A	docs/art_spec_v7/machines/textures/pod_window.png
 A	docs/art_spec_v7/machines/textures/port_ring.png
 A	docs/art_spec_v7/machines/textures/port_ring_glow.png
@@ -308,35 +310,21 @@ A	docs/art_spec_v7/work/build_slime_specs.py
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/collab/machines_plan.md
 A	docs/collab/slime_models_plan.md
+M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
+A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
-M docs/art_spec_v7/machines/build_machines.py
- M docs/art_spec_v7/machines/machines.json
- M docs/art_spec_v7/machines/paint_textures.py
- M docs/art_spec_v7/machines/previews/_all.png
- M docs/art_spec_v7/machines/previews/corral_circle.png
- M docs/art_spec_v7/machines/previews/corral_polygon.png
- M docs/art_spec_v7/machines/previews/garden_plot.png
- M docs/art_spec_v7/machines/textures/README.md
- M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
- M docs/art_spec_v7/machines/textures/nutrient_soil.png
- M docs/collab/PARTNER_PROGRESS.md
- M docs/collab/machines_plan.md
- M src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
  M src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
  M src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
- M src/main/resources/assets/mcslime/models/block/nutrient_soil.json
- M src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
-?? docs/art_spec_v7/machines/textures/nutrient_soil_side.png
-?? src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b5ce356` (2026-11-29) art(nutrient_soil): farmland-based top + soil side; plan decisions recorded — Claude
 - `1a6ec58` (2026-11-29) docs(machines): v2 plan — 9 existing machines, drawable corrals, audited textures — Claude
 - `6d8f5f0` (2026-11-29) docs(machines): multi-block machine & workstation appearance plan — Claude
 - `f243737` (2026-11-29) docs(art_spec_v7): Tarr visual revision proposal with original references — Claude
@@ -346,5 +334,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `9e0a423` (2026-11-29) feat(slime): Stage 1-3.3 deformable jelly slimes (Pink, Honey, Puddle, 1.8x Tarr with glowing rainbow bite maw) & art_spec_v6 feral faces — PrYuan05
 - `43e0136` (2026-11-29) chore(collab): add multi-AI collab docs, git/Claude Code hooks, and partner sync scripts — PrYuan05
 - `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
-- `a7dd88d` (2026-11-28) art(textures): v3 SR2-authentic overhaul (candy palette, chunky vacpack, slime/chicken eggs, functional ranch machines, bright jelly slimes) — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->
