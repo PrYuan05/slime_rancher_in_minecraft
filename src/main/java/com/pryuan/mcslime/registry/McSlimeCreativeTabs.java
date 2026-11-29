@@ -27,6 +27,27 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.PINK_PLORT.get());
                         out.accept(McSlimeItems.HONEY_PLORT.get());
                         out.accept(McSlimeItems.PUDDLE_PLORT.get());
+                        out.accept(McSlimeItems.TABBY_PLORT.get());
+                        out.accept(McSlimeItems.ROCK_PLORT.get());
+                        out.accept(McSlimeItems.PHOSPHOR_PLORT.get());
+                        out.accept(McSlimeItems.COTTON_PLORT.get());
+                        out.accept(McSlimeItems.ANGLER_PLORT.get());
+                        out.accept(McSlimeItems.BATTY_PLORT.get());
+                        out.accept(McSlimeItems.FLUTTER_PLORT.get());
+                        out.accept(McSlimeItems.RINGTAIL_PLORT.get());
+                        out.accept(McSlimeItems.BOOM_PLORT.get());
+                        out.accept(McSlimeItems.RAD_PLORT.get());
+                        out.accept(McSlimeItems.CRYSTAL_PLORT.get());
+                        out.accept(McSlimeItems.HUNTER_PLORT.get());
+                        out.accept(McSlimeItems.FIRE_PLORT.get());
+                        out.accept(McSlimeItems.QUANTUM_PLORT.get());
+                        out.accept(McSlimeItems.DERVISH_PLORT.get());
+                        out.accept(McSlimeItems.TANGLE_PLORT.get());
+                        out.accept(McSlimeItems.MOSAIC_PLORT.get());
+                        out.accept(McSlimeItems.SABER_PLORT.get());
+                        out.accept(McSlimeItems.YOLKY_PLORT.get());
+                        out.accept(McSlimeItems.TWIN_PLORT.get());
+                        out.accept(McSlimeItems.SLOOMBER_PLORT.get());
                         // SR2 Foods & Saplings
                         out.accept(McSlimeItems.POGOFRUIT.get());
                         out.accept(McSlimeItems.MINT_MANGO.get());

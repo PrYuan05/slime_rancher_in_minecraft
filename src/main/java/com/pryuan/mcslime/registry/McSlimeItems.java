@@ -33,6 +33,27 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort");
     public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort");
     public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort");
+    public static final DeferredItem<Item> TABBY_PLORT = ITEMS.registerSimpleItem("tabby_plort");
+    public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort");
+    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort");
+    public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort");
+    public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort");
+    public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort");
+    public static final DeferredItem<Item> FLUTTER_PLORT = ITEMS.registerSimpleItem("flutter_plort");
+    public static final DeferredItem<Item> RINGTAIL_PLORT = ITEMS.registerSimpleItem("ringtail_plort");
+    public static final DeferredItem<Item> BOOM_PLORT = ITEMS.registerSimpleItem("boom_plort");
+    public static final DeferredItem<Item> RAD_PLORT = ITEMS.registerSimpleItem("rad_plort");
+    public static final DeferredItem<Item> CRYSTAL_PLORT = ITEMS.registerSimpleItem("crystal_plort");
+    public static final DeferredItem<Item> HUNTER_PLORT = ITEMS.registerSimpleItem("hunter_plort");
+    public static final DeferredItem<Item> FIRE_PLORT = ITEMS.registerSimpleItem("fire_plort");
+    public static final DeferredItem<Item> QUANTUM_PLORT = ITEMS.registerSimpleItem("quantum_plort");
+    public static final DeferredItem<Item> DERVISH_PLORT = ITEMS.registerSimpleItem("dervish_plort");
+    public static final DeferredItem<Item> TANGLE_PLORT = ITEMS.registerSimpleItem("tangle_plort");
+    public static final DeferredItem<Item> MOSAIC_PLORT = ITEMS.registerSimpleItem("mosaic_plort");
+    public static final DeferredItem<Item> SABER_PLORT = ITEMS.registerSimpleItem("saber_plort");
+    public static final DeferredItem<Item> YOLKY_PLORT = ITEMS.registerSimpleItem("yolky_plort");
+    public static final DeferredItem<Item> TWIN_PLORT = ITEMS.registerSimpleItem("twin_plort");
+    public static final DeferredItem<Item> SLOOMBER_PLORT = ITEMS.registerSimpleItem("sloomber_plort");
 
     // Strict SR2 Exclusive Foods (plantable veggies use BlockItem -> SlimeCropBlock!)
     public static final DeferredItem<Item> POGOFRUIT = ITEMS.registerSimpleItem("pogofruit",
