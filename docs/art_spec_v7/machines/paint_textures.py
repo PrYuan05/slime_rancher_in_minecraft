@@ -499,26 +499,32 @@ def _furrow(seed):
 def _overlay(j1, j2, seed):
     """營養 overlay（透明，疊在耕地頂面的第二個元素上）：細碎的青色礦物粉末。
     每粒是斜向的兩段小點（不是方塊）：亮色一對斜點＋暗色一對斜點，每種顏色成對、無孤兒。
-    碎晶和小石子不在這裡，而是模型上真正的 3D 小元素（見 build_machines.py 的 NUTRIENT_BITS）。"""
+    每道粉末旁邊，模型會放一根平躺的 3D 碎晶（位置與方向由這裡記下的 flecks 決定，見 build_machines.py 的 nutrient_bits）。
+    粉末不跨越方塊邊界（座標 1–14），碎晶才不會被環繞到方塊另一側。"""
     import random
     rnd = random.Random(seed * 7 + 3)
     g, glow = blank(), blank()
     used = set()
     tones = (("W", "B"), ("L", "S"), ("L", "B"), ("B", "S"), ("W", "S"))
+    flecks = []
     for a, b in tones:
-        for _ in range(60):
+        for _ in range(300):
             x, y = rnd.randrange(16), rnd.randrange(16)
             d = rnd.choice((1, -1))                              # 往右下或左下斜
             pts = [(x, y, a), (x + d, y + 1, a), (x + 2 * d, y + 1, b), (x + 3 * d, y + 2, b)]
-            cells = {((px_ + dx) % 16, (py_ + dy) % 16) for px_, py_, _ in pts for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            if not all(1 <= px_ <= 14 and 1 <= py_ <= 14 for px_, py_, _ in pts):
+                continue
+            cells = {((px_ + dx) % 16, (py_ + dy) % 16) for px_, py_, _ in pts for dx in (-2, -1, 0, 1, 2) for dy in (-1, 0, 1, 2)}
             if not cells & used:
                 break
+        flecks.append({"cx": sum(p_[0] for p_ in pts) / 4 + 0.5, "cz": sum(p_[1] for p_ in pts) / 4 + 0.5, "dx": 3 * d, "dz": 2})
         used |= {(px_ % 16, py_ % 16) for px_, py_, _ in pts}
         used |= cells
         for px_, py_, k in pts:
             g[py_ % 16][px_ % 16] = GRAN[k]
             if k == a:
                 glow[py_ % 16][px_ % 16] = GRAN[k]
+    _FURROW["flecks"] = flecks
     return g, glow
 
 
@@ -563,7 +569,6 @@ def _facets(pal, seed, ncell, keys, emboss=0.9):
 
 
 CRYS = dict(W=H(166, 22, 96), L=H(174, 40, 90), B=H(184, 58, 80), b=H(186, 60, 76), S=H(196, 64, 66), D=H(208, 66, 54), O=H(220, 66, 42))
-PEBB = dict(L=H(36, 26, 64), l=H(34, 28, 60), B=H(30, 32, 51), b=H(28, 33, 47), S=H(22, 36, 39), D=H(14, 40, 30), O=H(4, 44, 22))
 
 
 def _pick(name, gen, kind="block", tries=500):
@@ -594,12 +599,6 @@ def _():
     return {"": _pick("nutrient_crystal", lambda s: _facets(CRYS, s, 7, ["W", "L", "B", "b", "S", "D", "O"]))}
 
 
-@tex("nutrient_pebble", "block")
-def _():
-    """3D 小石子用的石材（比土偏灰的暗棕卵石，參考原版 gravel 的圓塊像素簇）。"""
-    return {"": _pick("nutrient_pebble", lambda s: _facets(PEBB, s, 11, ["L", "l", "B", "b", "S", "D", "O"], emboss=0.7))}
-
-
 @tex("nutrient_soil", "block")
 def _():
     """營養土頂面底圖（犁溝，像原版耕地）。產生候選後，底圖本身與「底圖＋營養 overlay」的合成圖都要 18 項全部 ✅。"""
@@ -626,7 +625,7 @@ def _():
             bad = ["合成" + str(n) for n in ok(toimg(comp), "block")] + ["overlay" + str(n) for n in ok(toimg(ov), "overlay")]
             if not bad:
                 print(f"   nutrient_soil（犁溝底圖＋營養 overlay）：種子 {seed} 全部通過")
-                _FURROW["overlay"] = (ov, ovg, comp)
+                _FURROW["overlay"] = (ov, ovg, comp, _FURROW["flecks"])
                 return {"": g}
         for n in bad:
             stats[n] = stats.get(n, 0) + 1
@@ -635,8 +634,10 @@ def _():
 
 @tex("nutrient_overlay", "overlay", glow=True)
 def _():
-    ov, ovg, comp = _FURROW["overlay"]
+    ov, ovg, comp, flecks = _FURROW["overlay"]
     save("nutrient_soil_composite_preview", comp)               # 只給人看的合成圖（不放進資源）
+    import json
+    (OUT / "nutrient_overlay_flecks.json").write_text(json.dumps(flecks, indent=1) + "\n", encoding="utf-8")   # 給模型放平躺碎晶用
     return {"": ov, "_glow": ovg}
 
 

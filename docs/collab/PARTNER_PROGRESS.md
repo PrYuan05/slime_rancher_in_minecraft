@@ -27,7 +27,7 @@
 | `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
 | `docs/collab/machines_plan.md` | 機器規劃第 2 版：只換現有 9 台外觀、菜園 7×7、圍欄範圍系統（玩家拉多邊形含斜邊或圓形、牆真的擋史萊姆、SR2 跳牆規則）、16 邊形圓柱（原版 22.5° 旋轉元素）、多格方塊架構 | Done |
 | `docs/art_spec_v7/machines/textures/` | 共用材質庫 26 張（21＋5 發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
-| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`models/block/nutrient_soil.json` | **新營養土**：顏色往原版耕地／泥土靠（深棕＋一點暖橘）；模型照草方塊疊營養粉末 overlay，頂面再長出 3D 碎晶（傾斜 ±22.5°）與平躺的扁小石子；2 種擺法 × 隨機轉 180°（新增 `nutrient_soil_alt.json`、`nutrient_crystal.png`、`nutrient_pebble.png`、方塊狀態 4 個隨機變體）。舊檔在 git 歷史（`9e0a423`） | Done |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新營養土**：顏色往原版耕地／泥土靠（深棕＋一點暖橘）；模型照草方塊疊營養粉末 overlay，頂面再放平躺的 3D 碎晶（貼著粉末位置、順著粉末方向；不放小石子）；2 種擺法 × 隨機轉 180°。舊檔在 git 歷史（`9e0a423`） | Done |
 | `src/main/java/.../ranch/RanchZoneTier.java`、`gametest/McSlimeGameTests.java`、`slimepedia/SlimepediaEntryCatalog.java` | 圍欄等級半徑 2／4／6 → 3／5／7（7×7／11×11／15×15），GameTest 斷言與圖鑑文字同步 | Done |
 | `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
 | `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
@@ -65,9 +65,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:19:18 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 09:23:08 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b5fa49a` (`b5fa49a780db338d23fc80d23e300ef7195f4d55`)
+- **HEAD Commit**: `d54f73e` (`d54f73e8523e2b8329aa18250474108cc39e059d`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,6 +83,7 @@ A	docs/art_spec_v7/machines/previews/auto_feeder.png
 A	docs/art_spec_v7/machines/previews/corral_circle.png
 A	docs/art_spec_v7/machines/previews/corral_polygon.png
 A	docs/art_spec_v7/machines/previews/garden_plot.png
+A	docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
 A	docs/art_spec_v7/machines/previews/plort_collector.png
 A	docs/art_spec_v7/machines/previews/plort_market.png
 A	docs/art_spec_v7/machines/previews/refinery.png
@@ -103,8 +104,10 @@ A	docs/art_spec_v7/machines/textures/audit/texture_audit_market_tile.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_metal_band.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_panel.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_navy_vent.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay_glow.png
+A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_pebble.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil_side.png
 A	docs/art_spec_v7/machines/textures/audit/texture_audit_pod_window.png
@@ -127,8 +130,10 @@ A	docs/art_spec_v7/machines/textures/market_tile.png
 A	docs/art_spec_v7/machines/textures/metal_band.png
 A	docs/art_spec_v7/machines/textures/navy_panel.png
 A	docs/art_spec_v7/machines/textures/navy_vent.png
+A	docs/art_spec_v7/machines/textures/nutrient_crystal.png
 A	docs/art_spec_v7/machines/textures/nutrient_overlay.png
 A	docs/art_spec_v7/machines/textures/nutrient_overlay_glow.png
+A	docs/art_spec_v7/machines/textures/nutrient_pebble.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil_composite_preview.png
 A	docs/art_spec_v7/machines/textures/nutrient_soil_side.png
@@ -318,8 +323,12 @@ A	docs/collab/slime_models_plan.md
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/RanchZoneTier.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+M	src/main/resources/assets/mcslime/blockstates/nutrient_soil.json
 M	src/main/resources/assets/mcslime/models/block/nutrient_soil.json
+A	src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
+A	src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
+A	src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png
 M	src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
 A	src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png
 A	tools/texture_audit/inspect_texture.py
@@ -331,29 +340,35 @@ M docs/art_spec_v7/machines/build_machines.py
  M docs/art_spec_v7/machines/machines.json
  M docs/art_spec_v7/machines/paint_textures.py
  M docs/art_spec_v7/machines/previews/_all.png
+ M docs/art_spec_v7/machines/previews/corral_circle.png
+ M docs/art_spec_v7/machines/previews/corral_polygon.png
  M docs/art_spec_v7/machines/previews/garden_plot.png
+ M docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
  M docs/art_spec_v7/machines/textures/README.md
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
  M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay.png
  M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_overlay_glow.png
+ D docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_pebble.png
+ M docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_soil.png
+ M docs/art_spec_v7/machines/textures/nutrient_crystal.png
  M docs/art_spec_v7/machines/textures/nutrient_overlay.png
  M docs/art_spec_v7/machines/textures/nutrient_overlay_glow.png
+ D docs/art_spec_v7/machines/textures/nutrient_pebble.png
+ M docs/art_spec_v7/machines/textures/nutrient_soil.png
  M docs/art_spec_v7/machines/textures/nutrient_soil_composite_preview.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
- M src/main/resources/assets/mcslime/blockstates/nutrient_soil.json
  M src/main/resources/assets/mcslime/models/block/nutrient_soil.json
+ M src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
+ M src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
  M src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png
-?? docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_crystal.png
-?? docs/art_spec_v7/machines/textures/audit/texture_audit_nutrient_pebble.png
-?? docs/art_spec_v7/machines/textures/nutrient_crystal.png
-?? docs/art_spec_v7/machines/textures/nutrient_pebble.png
-?? src/main/resources/assets/mcslime/models/block/nutrient_soil_alt.json
-?? src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png
-?? src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png
+ D src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png
+ M src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
+?? docs/art_spec_v7/machines/textures/nutrient_overlay_flecks.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
 - `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
 - `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
@@ -363,5 +378,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `f243737` (2026-11-29) docs(art_spec_v7): Tarr visual revision proposal with original references — Claude
 - `910a7f7` (2026-11-29) docs(art_spec_v7): apply user decisions, add YouTube multi-angle refs — Claude
 - `21b8cf0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
-- `07b247e` (2026-11-29) docs(art_spec_v7): SR2 Batch 1-4 slime model plan, references, Largo fusion rules — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

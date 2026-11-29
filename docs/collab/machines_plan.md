@@ -10,9 +10,9 @@
 | 檔案 | 內容 |
 | :-- | :-- |
 | **本檔** | 設計方向、9 台機器規格、圍欄範圍系統、技術架構、實作順序 |
-| `docs/art_spec_v7/machines/textures/` | **26 張 16×16 貼圖**（21 張材質＋5 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
+| `docs/art_spec_v7/machines/textures/` | **25 張 16×16 貼圖**（20 張材質＋5 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
 | `docs/art_spec_v7/machines/textures/audit/` | 每張貼圖的檢核預覽（原圖 ×12、灰階、3×3 平鋪、4×4 原尺寸、色票、18 項結果） |
-| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`nutrient_pebble.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新的營養土**（顏色靠近原版耕地＋營養粉末 overlay＋3D 碎晶與小石子，2 種擺法隨機）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新的營養土**（顏色靠近原版耕地＋營養粉末 overlay＋平躺的 3D 碎晶，2 種擺法隨機）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
 | `docs/art_spec_v7/machines/machines.json` | 9 台機器＋2 種圍欄範例的模型元素（Minecraft 方塊模型格式：from／to／rotation／faces） |
 | `docs/art_spec_v7/machines/previews/` | 用真正的貼圖算出來的預覽（原版方向明暗、發光層全亮、玻璃半透明） |
 | `docs/art_spec_v7/machines/paint_textures.py` | 貼圖產生器（色盤、每張貼圖的畫法），最後自動跑檢核 |
@@ -129,28 +129,28 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `pod_window` | chiseled | 寶藏艙彩虹窗 |
 | `corral_post` (+glow) | chiseled | 圍欄柱（藍色＋萊姆綠燈條） |
 | `barrier_glass` | overlay | 圍欄玻璃牆 |
-| `nutrient_soil`／`nutrient_soil_side`／`nutrient_overlay` (+glow)／`nutrient_crystal`／`nutrient_pebble` | block／block／overlay／block／block | **營養土**：耕地底圖／側面土層／營養粉末 overlay／3D 碎晶材質／3D 小石子材質（已放進資源目錄） |
+| `nutrient_soil`／`nutrient_soil_side`／`nutrient_overlay` (+glow)／`nutrient_crystal` | block／block／overlay／block | **營養土**：耕地底圖／側面土層／營養粉末 overlay／平躺 3D 碎晶的材質（已放進資源目錄） |
 
 所有圓形（功能口、窗框、喇叭、按鈕）都用數學圓逐列取像素，中心放在像素交界，左右上下完全對稱、階梯長度單調變化（技能 A-2 第 4 條的無鋸齒曲線）。
 
-### 4.2 營養土（參考原版耕地＋營養 overlay＋3D 碎晶與小石子）
+### 4.2 營養土（參考原版耕地＋營養粉末 overlay＋平躺的 3D 碎晶）
 ![營養土 3×3](../art_spec_v7/machines/previews/nutrient_soil_patch.png)
 
 - **顏色往原版靠**：土色介於原版 `farmland_moist`（V 20–43%）與 `dirt`（V 35–73%）之間的深棕（V 19–62%），只保留一點 SR2 的暖橘（H 25°）。
-- **模型**（`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`，各 14 個元素）：
+- **模型**（`models/block/nutrient_soil.json` 10 個元素、`nutrient_soil_alt.json` 9 個元素）：
   1. **底圖**（同原版耕地）：頂面 `nutrient_soil.png` 是耕地犁溝（每 16 px 兩道、各自逐列錯開 ±1 px，同一偏移最多連續 3 列）；側面／底面 `nutrient_soil_side.png` 是壓實土層。
-  2. **營養粉末 overlay**（照原版草方塊：同尺寸的第二個元素）：`nutrient_overlay.png`，細碎的青色礦物粉末，每粒是斜向的兩段小點（不是方塊），`render_type` 為 `minecraft:cutout`。
-  3. **3D 碎晶與小石子**（使用者要求的立體小石塊）：每格 4 根碎晶＋3 顆平躺的小石子，長在頂面上（y 15.4～18.4 px，全部在 2～14 px 內，相鄰方塊不會互碰）。
-     - **碎晶**：1.2 px 粗、2～3 px 高的細長小柱，先前後或左右傾斜 ±22.5°、再繞 y 轉 22.5° 的倍數；半數帶一根往反方向斜的短旁枝。貼 `nutrient_crystal.png`（青藍刻面結晶）。
-     - **小石子（平躺）**：兩片同高的薄石片互轉 45°（從上面看是八角形），只比地面高約 0.35 px，像扁石平躺在土上；貼 `nutrient_pebble.png`（暗棕卵石）。
-     - 每個面從材質的不同位置取「和面一樣大」的小窗，不拉伸；旋轉用原版 26.3 的多軸 `rotation {x, y, z}` 寫法（原版吊牌模型就是這樣寫），角度都是 22.5° 的倍數。
-- **避免重複**：兩種擺法 × 方塊狀態隨機轉 180°（`blockstates/nutrient_soil.json` 的 4 個隨機變體）。只轉 180°，犁溝方向才不會亂掉。
-- **發光層** `nutrient_overlay_glow.png` 已畫好但沒有接進模型；要讓營養粉末夜晚微亮時再接（碎晶也可以比照）。
-- 檢核：底圖、側面、overlay、碎晶材質、小石子材質各自 18 項全部 ✅，「底圖＋overlay」合成圖也要全部 ✅ 才採用。模型 JSON 已檢查：座標都在 −16～32、UV 在 0～16、旋轉角都是 22.5° 的倍數。
+  2. **營養粉末 overlay**（照原版草方塊：同尺寸的第二個元素）：`nutrient_overlay.png`，5 道細碎的斜向青色粉末（不是方塊），`render_type` 為 `minecraft:cutout`。粉末不跨越方塊邊界（座標 1–14）。
+  3. **平躺的 3D 碎晶**（使用者要求：不要小石子、以碎晶為主、碎晶平躺、靠近貼圖上的碎晶位置）：每道粉末旁一根橫放的細長晶柱（長 2.2–3.0、寬 1.0、高 0.75 px，貼著土面），順著粉末的斜向（對齊到 22.5° 倍數），往旁邊偏 0.7 px 讓粉末從旁露出來；部分晶柱沿長軸翻滾 ±22.5°，半數帶一段夾 45° 的短旁枝。貼 `nutrient_crystal.png`。
+     - 位置怎麼對齊：`paint_textures.py` 畫 overlay 時把每道粉末的中心與方向寫進 `textures/nutrient_overlay_flecks.json`，`build_machines.py` 讀這份資料放碎晶，兩邊用同一份資料，不會各自亂數。
+     - 每個面從材質的不同位置取「和面一樣大」的小窗，不拉伸；旋轉用原版 26.3 的多軸 `rotation {x, y, z}` 寫法，角度都是 22.5° 的倍數。
+- **避免重複**：兩種擺法（位置相同，長度、翻滾、旁枝不同）× 方塊狀態隨機轉 180°（`blockstates/nutrient_soil.json` 的 4 個隨機變體）。整個模型一起轉，碎晶和粉末始終對齊；只轉 180°，犁溝方向才不會亂掉。
+- **發光層** `nutrient_overlay_glow.png` 已畫好但沒有接進模型；要讓營養粉末夜晚微亮時再接。
+- 檢核：底圖、側面、overlay、碎晶材質各自 18 項全部 ✅，「底圖＋overlay」合成圖也要全部 ✅ 才採用。模型 JSON 已檢查：座標都在 −16～32、UV 在 0～16、旋轉角都是 22.5° 的倍數。
+- 待進遊戲確認：同時有傾斜與 y 旋轉的元素，遊戲套用兩者的先後順序在這裡沒辦法驗證；順序相反時，翻滾的晶柱會和預覽略有不同。
 - 舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
 
 ### 4.3 檢核結果與檢核工具
-- **26 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
+- **25 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
 - 技能附帶的 `inspect_vanilla_texture.py` 和參考手冊**不在這台機器上**（技能資料夾裡只有 SKILL.md），所以我依 SKILL.md 寫明的規則與門檻重新實作了 `tools/texture_audit/inspect_texture.py`，並用原版 26.3 的貼圖校準（鐵塊、銅塊、石英、觀察者、合成器、玻璃、平滑石、耕地、泥土）。原版本身也會跳幾個警告，符合技能說的「規則比原版更嚴」。
 - 我自己的實作有兩處和 SKILL.md 字面不同，特此說明：
   1. **色階分組**：同一張貼圖裡有多種材質時（例如青色螢幕在深藍外框裡），只看色相會把兩種材質串成同一條色階。我改成「像素實際相鄰、色相差 ≤34°、明度差 ≤0.22 才算同一條」，對應技能說的「每種材質各算一條」。

@@ -29,7 +29,6 @@ EXTRA_TEX = {   # 專案現有貼圖（菜園用）
     "nutrient_soil_side": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_soil_side.png",
     "nutrient_overlay": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_overlay.png",
     "nutrient_crystal": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_crystal.png",
-    "nutrient_pebble": ROOT / "src/main/resources/assets/mcslime/textures/block/nutrient_pebble.png",
     "slime_carrot_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/slime_carrot_stage3.png",
     "water_lettuce_stage3": ROOT / "src/main/resources/assets/mcslime/textures/block/water_lettuce_stage3.png",
 }
@@ -196,36 +195,36 @@ YROTS = (0, 22.5, 45, 67.5, -22.5, -45, -67.5)
 
 
 def nutrient_bits(variant):
-    """回傳一格營養土頂面上的 3D 小元件（方塊座標 px，頂面 y = 16）。兩種擺法（variant 0／1）。
-    碎晶：1.2 px 粗、2–3 px 高的細長小柱，先前後或左右傾斜 ±22.5°、再繞 y 轉 22.5° 的倍數，半數帶一根較短的旁枝；
-    小石子：扁圓石（2.2×0.9×1.6）＋小頂蓋，只繞 y 轉。全部落在 2–14 px 內，和相鄰方塊的元件不會碰到。"""
+    """回傳一格營養土頂面上的 3D 碎晶（方塊座標 px，頂面 y = 16）。只有碎晶、沒有小石子（使用者要求）。
+    碎晶平躺：橫放的細長晶柱（長 2.2–3.0、寬 1.0、高 0.75 px），貼著土面；
+    位置與方向取自 overlay 貼圖上那 5 道青色粉末（textures/nutrient_overlay_flecks.json，由 paint_textures.py 寫出），
+    碎晶順著粉末的斜向（對齊到 22.5° 倍數），往旁邊偏 0.7 px，讓粉末從碎晶旁露出來，像掉落時灑出的粉。
+    擺法 0／1 位置相同（才對得上同一張 overlay），差在長度、翻滾角與旁枝；方塊狀態再隨機轉 180°。"""
     import random
+    flecks = json.loads((TEXDIR / "nutrient_overlay_flecks.json").read_text(encoding="utf-8"))
     rnd = random.Random(1009 + variant * 77)
-    pts = []
-    while len(pts) < 7:
-        x, z = rnd.uniform(2.5, 13.5), rnd.uniform(2.5, 13.5)
-        if all((x - a) ** 2 + (z - b) ** 2 >= 3.4 ** 2 for a, b, _ in pts):
-            pts.append((x, z, "crystal" if len(pts) < 4 else "pebble"))
     out = []
-    for k, (x, z, kind) in enumerate(pts):
-        yr = rnd.choice(YROTS)
+    for k, f in enumerate(flecks):
+        ang = -math.degrees(math.atan2(f["dz"], f["dx"]))       # 讓元素的 +x 長軸順著粉末方向（rot_y 的正角把 +x 轉向 −z）
+        ang = ((ang + 90) % 180) - 90
+        ang = round(ang / 22.5) * 22.5
+        if ang == -90:
+            ang = 90
+        L = rnd.uniform(2.2, 3.0)
+        a = math.radians(ang)
+        ux, uz = math.cos(a), -math.sin(a)                       # 長軸方向
+        px_, pz_ = -uz, ux                                       # 垂直方向
+        side = 0.7 if (k + variant) % 2 else -0.7
+        cx, cz = f["cx"] + px_ * side, f["cz"] + pz_ * side
+        roll = ("x", 22.5 if (k + variant) % 3 == 0 else -22.5 if (k + variant) % 3 == 1 else 0)
         u, v = (k * 5 + 1) % 13, (k * 3 + 2) % 11
-        if kind == "crystal":
-            h = rnd.uniform(2.0, 3.0)
-            tilt = (rnd.choice("xz"), rnd.choice((22.5, -22.5)))
-            out.append(dict(frm=[x - 0.6, 15.4, z - 0.6], to=[x + 0.6, 15.4 + h, z + 0.6], tex="nutrient_crystal",
-                            rot=yr, tilt=tilt, origin=[x, 15.4, z], uv=(u, v)))
-            if k % 2 == 0:                                       # 旁枝：較短、往另一邊斜
-                ox_ = 0.9
-                out.append(dict(frm=[x + ox_ - 0.45, 15.4, z - 0.45], to=[x + ox_ + 0.45, 15.4 + h * 0.55, z + 0.45],
-                                tex="nutrient_crystal", rot=yr, tilt=(tilt[0], -tilt[1]), origin=[x + ox_, 15.4, z], uv=(v, u)))
-        else:
-            yr2 = yr + 45 if yr <= 22.5 else yr - 45                # 平躺的扁石：兩塊同高的薄片互轉 45°（從上面看是八角形），只高出地面約 0.35 px
-            r1, r2 = rnd.uniform(1.2, 1.5), rnd.uniform(0.8, 1.05)
-            out.append(dict(frm=[x - r1, 15.9, z - r2], to=[x + r1, 16.32, z + r2], tex="nutrient_pebble",
-                            rot=yr, tilt=None, origin=[x, 15.9, z], uv=(u, v)))
-            out.append(dict(frm=[x - r1 * 0.82, 15.9, z - r2 * 0.82], to=[x + r1 * 0.82, 16.36, z + r2 * 0.82], tex="nutrient_pebble",
-                            rot=yr2, tilt=None, origin=[x, 15.9, z], uv=(v, u)))
+        out.append(dict(frm=[cx - L / 2, 15.85, cz - 0.5], to=[cx + L / 2, 16.6, cz + 0.5], tex="nutrient_crystal",
+                        rot=ang, tilt=roll if roll[1] else None, origin=[cx, 15.85, cz], uv=(u, v)))
+        if (k + variant) % 2 == 0:                               # 旁枝：一小段，和主晶柱夾 45°，也平躺
+            ang2 = ang + 45 if ang <= 45 else ang - 45
+            ex, ez = cx + ux * (L / 2 - 0.3), cz + uz * (L / 2 - 0.3)
+            out.append(dict(frm=[ex - 0.7, 15.85, ez - 0.4], to=[ex + 0.7, 16.45, ez + 0.4], tex="nutrient_crystal",
+                            rot=ang2, tilt=None, origin=[ex, 15.85, ez], uv=(v, u)))
     return out
 
 
@@ -257,8 +256,8 @@ def add_soil_block(m, ox, oy, oz, variant, flip):
               faces={k: {"uv": uv} for k, uv in bit_faces(b).items()})
 
 
-m = machine("nutrient_soil_patch", "營養土 3×3 近照（3D 碎晶＋小石子）", 3, 3, 1, "nutrient_soil",
-            "營養土方塊：耕地底圖＋營養粉末 overlay＋頂面的 3D 碎晶與小石子。兩種擺法 × 方塊狀態隨機轉 180°，菜園大片鋪開時不會一眼看出重複。",
+m = machine("nutrient_soil_patch", "營養土 3×3 近照（平躺的 3D 碎晶）", 3, 3, 1, "nutrient_soil",
+            "營養土方塊：耕地底圖＋營養粉末 overlay＋頂面平躺的 3D 碎晶（貼著粉末擺）。兩種擺法 × 方塊狀態隨機轉 180°，菜園大片鋪開時不會一眼看出重複。",
             {"頂面": "種植"}, "（靜態；之後可讓碎晶的發光層在夜晚微亮）", ["fandom_GardenNutrientSoil_SR2.jpg"])
 for i in range(3):
     for j in range(3):
@@ -479,7 +478,7 @@ def write_soil_models():
         ]
         for b in nutrient_bits(variant):
             el = {"from": [round(v, 3) for v in b["frm"]], "to": [round(v, 3) for v in b["to"]],
-                  "faces": {k: {"uv": uv, "texture": "#crystal" if b["tex"] == "nutrient_crystal" else "#pebble"} for k, uv in bit_faces(b).items()}}
+                  "faces": {k: {"uv": uv, "texture": "#crystal"} for k, uv in bit_faces(b).items()}}
             if b["tilt"]:
                 ax, ta = b["tilt"]
                 el["rotation"] = {"x": ta if ax == "x" else 0, "y": b["rot"], "z": ta if ax == "z" else 0, "origin": [round(v, 3) for v in b["origin"]]}
@@ -489,8 +488,7 @@ def write_soil_models():
         model = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                  "textures": {"particle": "mcslime:block/nutrient_soil_side", "top": "mcslime:block/nutrient_soil",
                               "side": "mcslime:block/nutrient_soil_side", "bottom": "mcslime:block/nutrient_soil_side",
-                              "overlay": "mcslime:block/nutrient_overlay", "crystal": "mcslime:block/nutrient_crystal",
-                              "pebble": "mcslime:block/nutrient_pebble"},
+                              "overlay": "mcslime:block/nutrient_overlay", "crystal": "mcslime:block/nutrient_crystal"},
                  "elements": els}
         (res / "models/block" / f"{name}.json").write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     bs = {"variants": {"": [{"model": "mcslime:block/nutrient_soil"}, {"model": "mcslime:block/nutrient_soil", "y": 180},
