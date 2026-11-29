@@ -737,19 +737,50 @@ def _():
     return {"": g, "_glow": glow}
 
 
-@tex("garden_dome_top", "chiseled", glow=True)
+@tex("garden_dome_top", "chiseled")
 def _():
-    """圓頂頂蓋：米白面板＋左右兩顆黃燈（2×2：上亮下暗）。"""
+    """圓頂頂蓋：米白面板＋一圈圓形接縫（凹：上半陰影、下半受光），強調圓頂；黃燈改成模型上的 3D 小圓燈（lamp_yellow）。"""
     g = panel(CREAM)
-    glow = blank()
-    for bx, by in ((3, 2), (11, 9)):                             # 黃燈 2×4，放在對角線上（左上、右下），不排成一對眼睛：由上往下 W／L／B／S
-        for dy, k in enumerate(("W", "L", "B", "S")):
-            for dx in (0, 1):
-                g[by + dy][bx + dx] = YEL[k]; glow[by + dy][bx + dx] = YEL[k]
-    for x, y in ((9, 7), (10, 7), (6, 8), (7, 8), (8, 9), (9, 9)):   # 幾個不成形的微差簇（避免平塗）
-        if g[y][x] == CREAM["B"]:
-            g[y][x] = CREAM["L"] if y == 7 else CREAM["b"]
+    def seam(x, y, d):
+        tt = (x + 0.5 - 8) + (y + 0.5 - 8)
+        return CREAM["S"] if tt < 0 else CREAM["L"]
+    disc(g, 8, 8, 5.2, seam, ring=4.2)
+    return {"": g}
+
+
+@tex("lamp_yellow", "chiseled", glow=True)
+def _():
+    """黃色燈罩（3D 小圓燈用；小燈的每一面從中央取小窗）：亮核在左上、往右下漸暗，1 px 斜面外框。"""
+    g = blank()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - 6.5, y + 0.5 - 6.5)            # 亮核偏左上
+            k = "W" if d < 2.5 else "L" if d < 5 else "B" if d < 8 else "b" if d < 10 else "S"
+            if (x // 2 + y // 2) % 2 == 0 and k in ("L", "B", "b"):          # 2×2 的稜面微差簇（燈罩的切面）
+                k = {"L": "W", "B": "L", "b": "B"}[k] if (x // 2) % 2 == 0 else {"L": "B", "B": "b", "b": "S"}[k]
+            g[y][x] = YEL[k]
+    for i in range(16):
+        g[0][i] = YEL["W"]; g[i][0] = YEL["W"]; g[15][i] = YEL["D"]; g[i][15] = YEL["S"]
+    for y in range(1, 15):                                       # 清孤兒像素（併入周圍最多的顏色）
+        for x in range(1, 15):
+            nb = [g[y + dy][x + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
+            if g[y][x] not in nb:
+                g[y][x] = max(set(nb), key=nb.count)
+    glow = [row[:] for row in g]
     return {"": g, "_glow": glow}
+
+
+STONE = dict(W=H(42, 4, 91), L=H(46, 4, 85), B=H(220, 6, 76), b=H(222, 7, 72), S=H(228, 9, 63), D=H(236, 12, 53), O=H(246, 16, 42))
+
+
+@tex("garden_paver", "chiseled")
+def _():
+    """菜園欄杆外側的淺灰地磚（SR2 原作欄杆外就是這種石板）：1 px 斜面外框＋柔和的石面像素簇。"""
+    g = panel(STONE)
+    for x, y in ((4, 3), (5, 3), (9, 6), (10, 6), (3, 8), (3, 9), (12, 9), (12, 10), (7, 11), (8, 11), (6, 5), (7, 5),
+                 (11, 3), (12, 3), (5, 12), (6, 12), (9, 9), (9, 10), (2, 5), (2, 6), (11, 12), (12, 12), (8, 3), (8, 4)):
+        g[y][x] = STONE["b"] if g[y][x] == STONE["B"] else STONE["B"]                   # 石面顆粒（2 px 簇）
+    return {"": g}
 
 
 def main():

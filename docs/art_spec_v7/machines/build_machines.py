@@ -264,41 +264,58 @@ for i in range(3):
         add_soil_block(m, i * 16, -16, j * 16, (i + j) % 2, (i * 3 + j) % 3 == 0)
 
 
-# 8. 菜園（7×7）
-m = machine("garden_plot", "菜園地塊 Garden（7×7）", 7, 7, 1, "nutrient_soil",
-            "7×7 地塊：白色寬欄杆（頂面藍螺栓，三個角是 16 邊形收邊柱）＋營養土；右前角是投放圓頂（白殼＋藍底座、頂蓋黃燈、正面綠色齒輪投放口＋向上箭頭），種子丟進去就種下。",
-            {"角落圓頂": "丟入作物＝種植／更換作物", "土壤": "收成"},
-            "種下時圓頂萊姆綠環轉一圈；營養土上的藍色亮點緩慢閃爍", ["fandom_GardenDefault_SR2.jpg", "fandom_GardenNutrientSoil_SR2.jpg"])
-G = 112
-for i in range(7):                                                           # 7×7 格營養土（每格一個方塊：底圖＋overlay＋3D 元件），框蓋在外圈上
-    for j in range(7):
-        if i >= 5 and j >= 5:
-            continue                                                         # 右前角是圓頂
-        add_soil_block(m, i * 16, -13, j * 16, (i * 7 + j) % 2, (i + 2 * j) % 3 == 0)
-FW, FH = 8, 5                                                                # 框：寬 8 px、高 5 px（SR2 的欄杆很寬）
-for a, b in (([0, 0, 0], [G, FH, FW]), ([0, 0, G - FW], [G, FH, G])):       # 沿 x 的兩條：頂面取欄杆頂面貼圖 v 4–12
+# 8. 菜園（7×7 營養土＋外圈一圈欄杆地磚 = 9×9 佔地）
+m = machine("garden_plot", "菜園地塊 Garden（7×7 土＋外圈欄杆）", 9, 9, 1, "nutrient_soil",
+            "7×7 營養土（全部可種）＋外圍一圈「欄杆方塊」：本體是淺灰地磚，白色寬欄杆（頂面藍螺栓）只立在靠土那一半的頂面上，"
+            "和土方塊完全不重疊（不穿模）。右前角那格放投放圓頂（多層收小的半球白殼＋藍底座、對角兩顆 3D 小黃燈、正面綠色齒輪投放口＋向上箭頭）。",
+            {"角落圓頂投放口": "丟入作物＝種植／更換作物", "土壤": "收成"},
+            "種下時齒輪圖示的萊姆綠環轉一圈；兩顆黃燈閃一下", ["fandom_GardenDefault_SR2.jpg", "fandom_GardenNutrientSoil_SR2.jpg"])
+G = 144                                                                      # 9×9 格
+GY = -13                                                                     # 方塊底（預覽裡地面＝y 3）
+for i in range(9):
+    for j in range(9):
+        ox, oz = i * 16, j * 16
+        if 1 <= i <= 7 and 1 <= j <= 7:
+            add_soil_block(m, ox, GY, oz, (i * 7 + j) % 2, (i + 2 * j) % 3 == 0)    # 7×7 營養土
+        else:
+            m.box([ox, GY, oz], [ox + 16, GY + 16, oz + 16], {"up": "garden_paver", "side": "garden_paver"})   # 外圈地磚
+FW, FH, TOP = 8, 5, GY + 16                                                  # 欄杆：寬 8 px（地磚靠土那一半）、高出地面 5 px
+for a, b in (([8, TOP, 8], [G - 8, TOP + FH, 16]), ([8, TOP, G - 16], [G - 16, TOP + FH, G - 8])):   # 沿 x 的兩條
     L = b[0] - a[0]
     m.box(a, b, {"up": "garden_rail_top", "side": "garden_rail_side"},
           faces={"up": {"uv": [0, 4, L, 12]}, **{d: {"uv": [0, 0, (L if d in ("north", "south") else FW), FH]} for d in ("north", "south", "east", "west")}})
-for a, b in (([0, 0, FW], [FW, FH, G - FW]), ([G - FW, 0, FW], [G, FH, G - FW])):   # 沿 z 的兩條：頂面貼圖轉 90°
+for a, b in (([8, TOP, 16], [16, TOP + FH, G - 16]), ([G - 16, TOP, 16], [G - 8, TOP + FH, G - 16])):   # 沿 z 的兩條：頂面貼圖轉 90°
     L = b[2] - a[2]
     m.box(a, b, {"up": "garden_rail_top", "side": "garden_rail_side"},
           faces={"up": {"uv": [0, 4, L, 12], "uvrot": 90}, **{d: {"uv": [0, 0, (L if d in ("east", "west") else FW), FH]} for d in ("north", "south", "east", "west")}})
-for x, z in ((4, 4), (G - 4, 4), (4, G - 4)):                               # 三個角：圓形收邊柱（16 邊形）
-    m.cyl16(x, z, 5, 0, 7, "garden_dome_side", up="cream_panel")
-for i, x in enumerate(range(8, G, 16)):                                    # 作物種在格子中心，隔一格一株（讓土上的碎晶看得到）
-    for j, z in enumerate(range(8, G, 16)):
-        if (i >= 5 and j >= 5) or (i + j) % 2:
+for x, z in ((12, 12), (G - 12, 12), (12, G - 12)):                          # 三個內角：圓形收邊柱（16 邊形）
+    m.cyl16(x, z, 4.5, TOP, TOP + 7, "garden_dome_side", up="cream_panel")
+    for k in range(8):
+        m.el[-1 - k]["faces"].update({d: {"tex": "garden_dome_side", "uv": [0, 0, 3.6, 7]} for d in ("north", "south", "east", "west")})
+# 投放圓頂：坐在右前角那格地磚上（半徑 7.5，不超出這一格），多層收小的 16 邊形疊出半球
+DX = DZ = G - 8
+tiers = [(7.5, 0, 3, "blue"), (7.4, 3, 6, "cream"), (7.0, 6, 8.5, "cream"), (6.3, 8.5, 10.5, "cream"), (5.3, 10.5, 12, "cream"), (4.0, 12, 13, "cream"), (2.4, 13, 13.6, "cream")]
+for r, y0, y1, part in tiers:
+    m.cyl16(DX, DZ, r, TOP + y0, TOP + y1, "garden_dome_side", up="garden_dome_top")
+    uv = [0, 12, 3, 15] if part == "blue" else [0, 1, 3, 4]
+    for k in range(8):
+        m.el[-1 - k]["faces"].update({d: {"tex": "garden_dome_side", "uv": uv} for d in ("north", "south", "east", "west")})
+for ang in (-45, 135):                                                       # 兩顆 3D 小黃燈：在 y≈+10.5 那層的頂面、對角線上
+    a = math.radians(ang)
+    lx, lz = DX + math.cos(a) * 5.6, DZ + math.sin(a) * 5.6
+    m.cyl16(lx, lz, 1.4, TOP + 10.3, TOP + 11.9, "lamp_yellow", up="lamp_yellow", glow=True)
+    for k in range(8):
+        for d in ("north", "south", "east", "west", "up"):
+            m.el[-1 - k]["faces"][d]["uv"] = [6, 6, 7, 7]
+        m.el[-1 - k]["faces"]["up"]["glow"] = "lamp_yellow_glow"
+m.box([DX - 4, TOP + 2.5, DZ + 6.0], [DX + 4, TOP + 12.5, DZ + 7.9], "cream_panel",       # 正面投放面板（朝外，玩家從欄杆外投）
+      faces={"south": {"tex": "garden_dome_front", "glow": "garden_dome_front_glow", "uv": [4, 4, 12, 14]}})
+for i, x in enumerate(range(24, G - 16, 16)):                               # 作物種在格子中心，隔一格一株（讓土上的碎晶看得到）
+    for j, z in enumerate(range(24, G - 16, 16)):
+        if (i + j) % 2:
             continue
         crop = "slime_carrot_stage3" if i % 2 else "water_lettuce_stage3"
-        m.box([x - 6, 3, z], [x + 6, 15, z + 0.01], {"south": crop, "north": crop}, faces={}).box([x, 3, z - 6], [x + 0.01, 15, z + 6], {"east": crop, "west": crop})
-DX = DZ = G - 14                                                             # 角落投放圓頂：白殼＋藍底座、頂蓋黃燈、正面投放面板
-m.cyl16(DX, DZ, 11, 0, 12, "garden_dome_side", up="cream_panel")
-for k in range(8):                                                           # 側面取貼圖 v 4–16：上段白殼、下段藍底座（每面寬 ≈4.4 px）
-    m.el[-1 - k]["faces"].update({d: {"tex": "garden_dome_side", "uv": [0, 4, 4.4, 16]} for d in ("north", "south", "east", "west")})
-m.cyl16(DX, DZ, 8.5, 12, 16, "cream_stave", up="cream_panel").cap_square(DX, DZ, 8.5, 16, "garden_dome_top", glow=True)
-m.box([DX - 5, 1, DZ + 9.5], [DX + 5, 13, DZ + 11.8], "cream_panel",
-      faces={"south": {"tex": "garden_dome_front", "glow": "garden_dome_front_glow", "uv": [3, 2, 13, 14]}})
+        m.box([x - 6, TOP, z], [x + 6, TOP + 12, z + 0.01], {"south": crop, "north": crop}, faces={}).box([x, TOP, z - 6], [x + 0.01, TOP + 12, z + 6], {"east": crop, "west": crop})
 
 
 # 8b. 菜園角落近照（投放圓頂＋欄杆）：從菜園模型裡取右前角 3×3 格的元素

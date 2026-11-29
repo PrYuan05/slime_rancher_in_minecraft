@@ -10,7 +10,7 @@
 | 檔案 | 內容 |
 | :-- | :-- |
 | **本檔** | 設計方向、9 台機器規格、圍欄範圍系統、技術架構、實作順序 |
-| `docs/art_spec_v7/machines/textures/` | **32 張 16×16 貼圖**（25 張材質＋7 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
+| `docs/art_spec_v7/machines/textures/` | **34 張 16×16 貼圖**（27 張材質＋7 張 `_glow` 發光層），全部通過檢核；`README.md` 是每個材質家族的繪製前設定卡 |
 | `docs/art_spec_v7/machines/textures/audit/` | 每張貼圖的檢核預覽（原圖 ×12、灰階、3×3 平鋪、4×4 原尺寸、色票、18 項結果） |
 | `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png`、`nutrient_soil_side.png`、`nutrient_overlay.png`、`nutrient_crystal.png`、`models/block/nutrient_soil.json`、`nutrient_soil_alt.json`、`blockstates/nutrient_soil.json` | **新的營養土**（顏色靠近原版耕地＋營養粉末 overlay＋平躺的 3D 碎晶，2 種擺法隨機）（已直接替換；舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原） |
 | `docs/art_spec_v7/machines/machines.json` | 9 台機器＋2 種圍欄範例的模型元素（Minecraft 方塊模型格式：from／to／rotation／faces） |
@@ -50,7 +50,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `auto_feeder` | 自動餵食器 | 1×1×3 | `auto_feeder` | 頂部漏斗（功能口）、＋／O 圓鈕 |
 | `slime_music_box` | 音樂盒 | 1×1×3 | `slime_music_box` | 喇叭 |
 | `sprinkler` | 灑水器 | 1×1×2 | `sprinkler` | 噴頭 |
-| `garden_plot` | 菜園 | **7×7**×1 | `nutrient_soil` | 角落圓頂（功能口）、土壤 |
+| `garden_plot` | 菜園 | **9×9**×1（7×7 營養土＋外圈欄杆） | `nutrient_soil` | 角落圓頂（功能口）、土壤 |
 | 圍欄 | 圍欄柱＋玻璃牆 | 玩家自己拉的範圍 | `air_net_projector`、`solar_shield`（變成圍欄升級） | 任一圍欄柱 |
 
 每台的設計重點、動畫、參考圖都在 `machines.json` 的 `notes`、`animation`、`sr2_refs`，以下只寫重點。
@@ -70,10 +70,10 @@ python3 docs/art_spec_v7/machines/build_machines.py
 **灑水器（1×1×2）**　![](../art_spec_v7/machines/previews/sprinkler.png)
 深藍底座、金屬桿、16 邊形米白噴頭、兩支 45° 交叉噴管、萊姆綠頂燈。
 
-**菜園（7×7）**　![](../art_spec_v7/machines/previews/garden_plot.png) ![](../art_spec_v7/machines/previews/garden_corner.png)
-- **欄杆**：寬 8 px、高 5 px 的白色欄杆（`garden_rail_top`／`garden_rail_side`），頂面每 8 px 一顆藍螺栓（SR2 原作的欄杆就是這樣）；三個角是 16 邊形收邊柱。
-- **投放圓頂**（右前角）：16 邊形白殼＋藍色底座（`garden_dome_side`），上方小一圈的頂蓋（`garden_dome_top`，對角兩顆黃燈）；正面凸出一片投放面板（`garden_dome_front`：深色凹口裡的萊姆綠齒輪圖示，下方藍帶上一個向上箭頭）。種子丟進投放口就種下。
-- 框內是營養土方塊（見 §4.2）。
+**菜園（7×7 土＋外圈欄杆，佔地 9×9）**　![](../art_spec_v7/machines/previews/garden_plot.png) ![](../art_spec_v7/machines/previews/garden_corner.png)
+- **7×7 全部是可種的營養土**；欄杆不放在土上，而是放在外面一圈的「欄杆方塊」上，所以和土、碎晶完全不重疊（之前欄杆埋進最外圈的土 3 px、碎晶會從欄杆穿出來，這次修掉了）。
+- **欄杆方塊**：本體是淺灰地磚（`garden_paver`，SR2 原作欄杆外就是石板地磚）；白色寬欄杆（`garden_rail_top`／`garden_rail_side`，頂面每 8 px 一顆藍螺栓）只立在**靠土那一半**的頂面上，高出地面 5 px；三個內角是 16 邊形收邊柱。
+- **投放圓頂**：坐在右前角那一格地磚上（半徑 7.5 px，不超出這一格）。用 7 層逐漸收小的 16 邊形疊成半球（最底一層藍色底座），頂蓋有一圈圓形接縫（`garden_dome_top`）；兩顆 **3D 小黃燈**（16 邊形小燈罩＋發光，`lamp_yellow`）放在對角線上；正面凸出投放面板（`garden_dome_front`：深色凹口裡的萊姆綠齒輪＋藍帶向上箭頭），朝外，玩家從欄杆外投種子。
 
 ## 3. 圍欄範圍系統（玩家自己拉、斜邊與圓形、真的擋史萊姆）
 
@@ -132,7 +132,9 @@ python3 docs/art_spec_v7/machines/build_machines.py
 | `corral_post` (+glow) | chiseled | 圍欄柱（藍色＋萊姆綠燈條） |
 | `barrier_glass` | overlay | 圍欄玻璃牆 |
 | `garden_rail_top`／`garden_rail_side` | chiseled | **菜園欄杆**：頂面（上下倒角＋藍螺栓；框取 v 4–12，沿 z 的框 UV 轉 90°）／側面（上緣亮線＋凹槽；框取 v 0–5） |
-| `garden_dome_side`／`garden_dome_front` (+glow)／`garden_dome_top` (+glow) | planks／chiseled／chiseled | **投放圓頂**：側面上白下藍的橫帶（16 邊形每面只看得到 ~4 px）／正面深色凹口＋萊姆綠齒輪＋藍帶向上箭頭／頂蓋米白＋對角兩顆黃燈 |
+| `garden_dome_side`／`garden_dome_front` (+glow)／`garden_dome_top` | planks／chiseled／chiseled | **投放圓頂**：側面上白下藍的橫帶（16 邊形每面只看得到 ~3–4 px）／正面深色凹口＋萊姆綠齒輪＋藍帶向上箭頭／頂蓋米白＋一圈圓形接縫 |
+| `lamp_yellow` (+glow) | chiseled | 3D 小黃燈的燈罩（亮核在左上、稜面微差簇） |
+| `garden_paver` | chiseled | 菜園外圈的淺灰地磚（欄杆方塊的本體） |
 | `nutrient_soil`／`nutrient_soil_side`／`nutrient_overlay` (+glow)／`nutrient_crystal` | block／block／overlay／block | **營養土**：耕地底圖／側面土層／營養粉末 overlay／平躺 3D 碎晶的材質（已放進資源目錄） |
 
 所有圓形（功能口、窗框、喇叭、按鈕）都用數學圓逐列取像素，中心放在像素交界，左右上下完全對稱、階梯長度單調變化（技能 A-2 第 4 條的無鋸齒曲線）。
@@ -154,7 +156,7 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - 舊檔可用 `git show 9e0a423:src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` 還原。
 
 ### 4.3 檢核結果與檢核工具
-- **32 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
+- **34 張全部 ✅**：18 項檢核零 ❌、零 ⚠️。每張的檢核預覽圖在 `textures/audit/`。
 - 技能附帶的 `inspect_vanilla_texture.py` 和參考手冊**不在這台機器上**（技能資料夾裡只有 SKILL.md），所以我依 SKILL.md 寫明的規則與門檻重新實作了 `tools/texture_audit/inspect_texture.py`，並用原版 26.3 的貼圖校準（鐵塊、銅塊、石英、觀察者、合成器、玻璃、平滑石、耕地、泥土）。原版本身也會跳幾個警告，符合技能說的「規則比原版更嚴」。
 - 我自己的實作有兩處和 SKILL.md 字面不同，特此說明：
   1. **色階分組**：同一張貼圖裡有多種材質時（例如青色螢幕在深藍外框裡），只看色相會把兩種材質串成同一條色階。我改成「像素實際相鄰、色相差 ≤34°、明度差 ≤0.22 才算同一條」，對應技能說的「每種材質各算一條」。
@@ -176,7 +178,21 @@ python3 docs/art_spec_v7/machines/build_machines.py
 - **大於 16 px 的面**：`machines.json` 為了易讀，保留整面；匯出時請切成 ≤16 px 的元素（或換成同密度的 32×32 貼圖），不要拉伸。
 - **只有會動的部分用 BER**：精煉爐窗內資源、螢幕捲動、晶粉看板翻牌、寶藏艙斜紋流動、喇叭彈動、灑水噴頭旋轉，以及圍欄牆（任意角度）。
 
-### 5.3 相容性
+### 5.3 碰撞箱
+原則：碰撞箱照實際形狀，但盡量少用盒子；裝飾性的小東西沒有碰撞；**選取框（滑鼠指到的黑框）用和碰撞箱相同的形狀**，多格機器則畫整台的外框。
+
+| 方塊 | 碰撞箱（px，1 格 = 16） | 說明 |
+| :-- | :-- | :-- |
+| **營養土** | 完整方塊 0–16 | 頂面的 3D 碎晶與粉末都**沒有碰撞**（純裝飾）：碎晶平躺，最高只到 y 16.6（翻滾的約 16.8），比頂面高不到 1 px，玩家站上去會被腳蓋住；作物照常種在頂面上。 |
+| **欄杆方塊**（菜園外圈） | 完整方塊 0–16 ＋ 欄杆盒（靠土那半邊：寬 8 × 高 5，y 16–21） | 轉角格是 L 形的兩個欄杆盒。欄杆只高 5/16 格，**低於玩家自動跨上的高度（0.6 格）**，玩家可以直接走進菜園；史萊姆也能跳過（菜園不是圍欄，不擋）。 |
+| **投放圓頂**（菜園角落那格） | 完整方塊 0–16 ＋ 下段 x、z 0.5–15.5、y 16–24 ＋ 上段 x、z 3–13、y 24–30 | 兩個盒子近似半球；總高約 1.9 格，玩家跨不上去（會擋路，和原作一樣是實心的）。 |
+| **多格機器**（精煉爐、晶粉市場） | 每一格 = 落在該格內的元素聯集，簡化到最多 8 個盒子 | 16 邊形圓柱用「互轉 90° 的兩個長方塊」組成的十字近似（寬 2r、深 1.66r），和真正的圓差不到 1 px。 |
+| **升級塔**（1×1×3） | 三格各一段：底座 0–16 × 0–4，塔身十字盒（x、z 1.5–14.5） | 每一格的碰撞只描述自己那一段，不做跨格的高碰撞箱。 |
+| **寶藏艙**（1×1×2） | 兩格各一段：16 邊形身體用十字盒近似 | 和升級塔相同的做法。 |
+| **灑水器**（1×1×2） | 底座 3–13 × 0–3 ＋ 細桿 7–9 × 3–22 | 噴頭和噴管**沒有碰撞**（避免玩家在菜園裡被卡住）。 |
+| **圍欄柱與玻璃牆** | 沒有方塊碰撞 | 柱和牆都不是方塊（BER 畫的），玩家可以穿過；**史萊姆（含 Tarr）由 §3.4 的範圍邏輯擋住**，不靠碰撞箱。 |
+
+### 5.4 相容性
 - 9 台都保留原本的註冊名與功能。已經放在世界裡的舊單格方塊，載入時嘗試長出部件；空間不夠就維持舊外觀，並提示要重新放置。
 - 營養土已經直接換掉貼圖，方塊本身不用改。
 
