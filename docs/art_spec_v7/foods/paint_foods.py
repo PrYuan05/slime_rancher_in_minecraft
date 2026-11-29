@@ -298,65 +298,197 @@ def pogo_fruit(g, cx, cy, r):
     return m
 
 
+def pick(name, gen, kind="block", tries=400):
+    """從種子 0 起找沒有 ❌、⚠️ 最少的程序貼圖（先清孤兒像素）。"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ta", ROOT / "tools" / "texture_audit" / "inspect_texture.py")
+    ta = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ta)
+    best = None
+    for seed in range(tries):
+        g = cleanup(gen(seed))
+        im = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), g[y][x])
+        rep, _ = ta.audit(im, kind)
+        levels = [l for _, _, l, _ in rep.rows]
+        if "❌" in levels:
+            continue
+        warn = levels.count("⚠️")
+        if best is None or warn < best[0]:
+            best = (warn, seed, g)
+        if warn == 0:
+            break
+    if best is None:
+        raise SystemExit(f"{name}：找不到沒有 ❌ 的種子")
+    print(f"   {name}：種子 {best[1]}（⚠️ {best[0]} 項，零 ❌）")
+    return best[2]
+
+
+def skin(P, spot, seed_name):
+    """3D 果實的果皮材質（無縫）：固有色底、柔和的亮／暗簇，加上斑點簇（spot 色階）。果實每個面從這張取和面一樣大的小窗。"""
+    import random
+
+    def gen(seed):
+        rnd = random.Random(seed)
+        g = [[P["B"]] * 16 for _ in range(16)]
+        SH = (((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (1, 0), (0, 1)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (1, 0), (0, 1), (1, 1)))
+        mid = tuple((a + b) // 2 for a, b in zip(P["B"], P["S"]))   # 微差副色（B 與 S 之間）
+        pals = {**P, "m": mid}
+        for k, n, pal, bias in (("m", 22, pals, 0), ("L", 14, P, -1), ("S", 16, P, 1), ("D", 3, P, 1)):
+            for _ in range(n):
+                while True:                                     # 亮簇偏左上、暗簇偏右下（左上光源）
+                    x, y = rnd.randrange(16), rnd.randrange(16)
+                    if bias == 0 or (bias < 0 and x + y < 17) or (bias > 0 and x + y > 13):
+                        break
+                for dx, dy in rnd.choice(SH):
+                    g[(y + dy) % 16][(x + dx) % 16] = pal[k]
+        for _ in range(4):                                  # 斑點：4 個 2×2 的橘色圓點（上亮下暗），不重疊
+            x, y = rnd.randrange(16), rnd.randrange(16)
+            for dx, dy, k in ((0, 0, "L"), (1, 0, "B"), (0, 1, "B"), (1, 1, "S")):
+                g[(y + dy) % 16][(x + dx) % 16] = spot[k]
+        return g
+    return pick(seed_name, gen)
+
+
+def blossom():
+    """花：6×6 的五瓣小白花（粉色花心），畫在貼圖 x、y 5–10；模型上用和面一樣大的 6×6 窗。"""
+    fl, core = ramp(350, 16, 96), ramp(20, 70, 96)
+    g = blank()
+    for (x, y, k) in ((7, 5, "L"), (8, 5, "B"), (5, 7, "L"), (6, 7, "B"), (9, 7, "B"), (10, 7, "S"), (5, 8, "B"), (6, 8, "S"),
+                      (9, 8, "S"), (10, 8, "D"), (6, 10, "B"), (7, 10, "S"), (8, 10, "S"), (9, 10, "D"), (6, 6, "B"), (9, 6, "B"),
+                      (6, 9, "S"), (9, 9, "S"), (7, 6, "B"), (8, 6, "S"), (7, 9, "S"), (8, 9, "D")):
+        g[y][x] = fl[k]
+    for (x, y, k) in ((7, 7, "L"), (8, 7, "B"), (7, 8, "B"), (8, 8, "S")):
+        g[y][x] = core[k]
+    return g
+
+
+# 3D 果實（方塊組成的圓果）：size 6＝成熟、4＝小果；anchor 是果實頂面中心（掛在樹葉底面或側面）
+def fruit_boxes(cx, top, cz, size):
+    h, w, n = size - 1, size / 2, (size - 2) / 2
+    return [([cx - w, top - h, cz - n], [cx + w, top, cz + n]),        # 東西向寬盒
+            ([cx - n, top - h, cz - w], [cx + n, top, cz + w]),        # 南北向寬盒
+            ([cx - n, top - h - 1, cz - n], [cx + n, top + 0.01, cz + n])]   # 上下各多 1 px 的芯（圓滾的頂底）
+
+
+def fruit_leaves_elements(stage):
+    """樹葉方塊（完整方塊）＋這一階段的果實元素。座標是方塊內 px（可以超出 0–16，模型允許 −16～32）。
+    stage 0：只有樹葉；1：兩朵花（底面一朵十字、南面一朵貼面）；2：三顆小果；3：三顆成熟果（一顆掛在底面、南面和東面各長出一顆）。方塊狀態再隨機轉 0／90／180／270°，每片樹葉的果位置不同。"""
+    E = [dict(frm=[0, 0, 0], to=[16, 16, 16], tex="leaves")]
+    if stage == 1:
+        for rot in (45, -45):
+            E.append(dict(frm=[5, -4, 7.99], to=[11, 2, 8.01], tex="blossom", rot=rot, origin=[8, -1, 8], uv=[5, 5, 11, 11]))
+        E.append(dict(frm=[9, 2, 16.02], to=[15, 8, 16.03], tex="blossom", uv=[5, 5, 11, 11], only="south"))
+    elif stage >= 2:
+        sz = 4 if stage == 2 else 6
+        top = 6 if stage == 3 else 5
+        side_s = fruit_boxes(11, top, 16 + sz / 2 - 1.5, sz)                      # 從南面長出來
+        side_e = [([16 + sz / 2 - 1.5 - (t[2] - f[2]) / 2, f[1], 5 - (t[0] - f[0]) / 2], [16 + sz / 2 - 1.5 + (t[2] - f[2]) / 2, t[1], 5 + (t[0] - f[0]) / 2])
+                  for f, t in fruit_boxes(11, top - 3, 16 + sz / 2 - 1.5, sz)]           # 從東面長出來（同形狀轉 90°，位置錯開）
+        for i, (f, t) in enumerate(fruit_boxes(8, 0, 8, sz) + side_s + side_e):
+            E.append(dict(frm=f, to=t, tex="skin", uvoff=(i * 5) % 11))
+        E.append(dict(frm=[7.5, 0, 7.5], to=[8.5, 1.5, 8.5], tex="stem"))
+    return E
+
+
 def pogofruit():
     leaf, stem = ramp(150, 60, 62), ramp(26, 56, 44)
     tree = tree_blocks(ramp(24, 44, 46), ramp(128, 54, 58))
     sap = sapling(ramp(128, 54, 62), stem, bud=ramp(4, 60, 92))
-    hang = []
-    for st, r in enumerate((1.8, 2.8, 4.0)):
-        g = blank()
-        hang_stem(g, leaf, stem)
-        if st == 0:                                              # 第 0 階：小花（白粉色五瓣）
-            fl = ramp(350, 22, 96)
-            for (x, y, k) in ((7, 4, "L"), (8, 4, "B"), (7, 5, "B"), (8, 5, "S"), (6, 5, "L"), (9, 5, "S"), (7, 6, "S"), (8, 6, "D")):
-                g[y][x] = fl[k]
-            g[5][7] = POGO_SPOT["L"]; g[5][8] = POGO_SPOT["L"]
-        else:
-            pogo_fruit(g, 8, 4.5 + r, r)
-        hang.append(cleanup(g))
     item = blank()
     pogo_fruit(item, 8, 9.2, 5.6)
     for y in (2, 3):
         item[y][8] = stem["B"]; item[y][9] = stem["S"]
     for (x, y, k) in ((5, 2, "L"), (6, 2, "B"), (6, 3, "B"), (7, 3, "S"), (10, 1, "L"), (11, 1, "B"), (10, 2, "B"), (11, 2, "S"), (12, 2, "S")):
         item[y][x] = leaf[k]
-    return dict(sapling=sap, log=tree[0], log_top=tree[1], leaves=tree[2], hang=hang, item=cleanup(item))
+    return dict(sapling=sap, log=tree[0], log_top=tree[1], leaves=tree[2], item=cleanup(item),
+                skin=skin(POGO, POGO_SPOT, "pogofruit_skin"), blossom=blossom())
+
+
+def model_json(name, stage):
+    """Minecraft 方塊模型 JSON（elements）：樹葉＋果實。"""
+    els = []
+    for e in fruit_leaves_elements(stage):
+        f, t = e["frm"], e["to"]
+        faces = {}
+        for d in ("north", "south", "east", "west", "up", "down"):
+            if e.get("only") and d != e["only"]:
+                continue
+            if e["tex"] == "skin":
+                w = {"north": t[0] - f[0], "south": t[0] - f[0], "east": t[2] - f[2], "west": t[2] - f[2]}.get(d, t[0] - f[0])
+                hgt = (t[1] - f[1]) if d not in ("up", "down") else (t[2] - f[2])
+                o = e["uvoff"]
+                uv = [o, o % 7, o + w, o % 7 + hgt]
+            elif e["tex"] == "stem":
+                uv = [7, 0, 8, 2]
+            else:
+                uv = e.get("uv", [0, 0, 16, 16])
+            faces[d] = {"texture": "#" + e["tex"], "uv": [round(v, 3) for v in uv]}
+            if e["tex"] == "leaves":
+                faces[d]["cullface"] = d
+                faces[d]["tintindex"] = -1 if False else None
+                del faces[d]["tintindex"]
+        el = {"from": f, "to": t, "faces": faces}
+        if e.get("rot"):
+            el["rotation"] = {"origin": e["origin"], "axis": "y", "angle": e["rot"]}
+        els.append(el)
+    return {"render_type": "minecraft:cutout_mipped", "ambientocclusion": True,
+            "textures": {"particle": f"mcslime:block/{name}_leaves", "leaves": f"mcslime:block/{name}_leaves",
+                         "skin": f"mcslime:block/{name}_skin", "blossom": f"mcslime:block/{name}_blossom", "stem": f"mcslime:block/{name}_log"},
+            "elements": els}
 
 
 def tree_preview(name, t, path):
-    """用機器預覽的渲染器畫一棵長大的樹（3×3×5）：細樹幹 3 格高、樹葉兩層＋頂一格、樹葉下 3 顆懸掛果；旁邊放樹苗。"""
+    """用機器預覽的渲染器畫：左邊一棵長大的樹（細樹幹 3 格高、樹葉兩層＋頂一格，樹葉方塊各在不同階段：花／小果／成熟果），
+    右邊一排單一樹葉方塊的 4 個階段，最右是樹苗。"""
     sys.path.insert(0, str(HERE.parent / "machines"))
     import importlib
     bm = importlib.import_module("build_machines")
     import numpy as np
-    tmp = {}
-    for k in ("log", "log_top", "leaves", "sapling", "hang0", "hang1", "hang2"):
-        g = t[k] if not k.startswith("hang") else t["hang"][int(k[-1])]
+    for k in ("log", "log_top", "leaves", "sapling", "skin", "blossom"):
+        g = t[k]
         im = Image.new("RGBA", (16, 16))
         for y in range(16):
             for x in range(16):
                 im.putpixel((x, y), g[y][x])
         bm._TEX[f"{name}_{k}"] = np.asarray(im, dtype=np.float32) / 255.0
-    m = bm.Machine(name, name, 4, 3, 5, "", "", {}, "", [])
+    TEXMAP = {"leaves": f"{name}_leaves", "skin": f"{name}_skin", "blossom": f"{name}_blossom", "stem": f"{name}_log"}
+    m = bm.Machine(name, name, 9, 3, 5, "", "", {}, "", [])
 
-    def cross(x, y, z, tex):
-        for rot in (45, -45):
-            m.box([x, y, z + 7.99], [x + 16, y + 16, z + 8.01], tex, rot=rot, origin=[x + 8, y + 8, z + 8])
+    def leaf_block(ox, oy, oz, stage):
+        for e in fruit_leaves_elements(stage):
+            f = [e["frm"][0] + ox, e["frm"][1] + oy, e["frm"][2] + oz]
+            to = [e["to"][0] + ox, e["to"][1] + oy, e["to"][2] + oz]
+            faces = None
+            if e["tex"] == "skin":
+                o = e["uvoff"]
+                faces = {d: {"uv": [o, o % 7, o + 16, o % 7 + 16]} for d in bm.DIRS}
+            elif e.get("uv"):
+                faces = {d: {"uv": e["uv"]} for d in bm.DIRS}
+            if e.get("only"):
+                faces = {e["only"]: {"tex": TEXMAP[e["tex"]], "uv": e["uv"]}}
+                m.box(f, to, {}, faces=faces)
+                continue
+            org = [e["origin"][0] + ox, e["origin"][1] + oy, e["origin"][2] + oz] if e.get("origin") else None
+            m.box(f, to, TEXMAP[e["tex"]], rot=e.get("rot", 0), origin=org, faces=faces)
 
     m.box([21, 0, 21], [27, 48, 27], {"side": f"{name}_log", "up": f"{name}_log_top", "down": f"{name}_log_top"},
           faces={d: {"uv": [5, 0, 11, 48]} for d in ("north", "south", "east", "west")})
-    L = f"{name}_leaves"
+    stages = {(2, 2): 3, (1, 2): 3, (2, 1): 2, (0, 2): 1, (2, 0): 3, (0, 0): 0, (0, 1): 2, (1, 0): 1}
     for bx in range(3):
         for bz in range(3):
             if (bx, bz) != (1, 1):
-                m.box([bx * 16, 32, bz * 16], [bx * 16 + 16, 48, bz * 16 + 16], L)
+                leaf_block(bx * 16, 32, bz * 16, stages[(bx, bz)])
             if abs(bx - 1) + abs(bz - 1) <= 1:
-                m.box([bx * 16, 48, bz * 16], [bx * 16 + 16, 64, bz * 16 + 16], L)
-    m.box([16, 64, 16], [32, 80, 32], L)
-    for (bx, bz), st in (((2, 1), 2), ((1, 2), 2), ((0, 1), 1), ((2, 0), 0)):
-        cross(bx * 16, 16, bz * 16, f"{name}_hang{st}")
-    cross(56, 0, 20, f"{name}_sapling")
-    bm.render(m, s=7).save(path)
+                leaf_block(bx * 16, 48, bz * 16, 0 if (bx, bz) != (1, 2) else 3)
+    leaf_block(16, 64, 16, 0)
+    for i in range(4):                                           # 單一樹葉方塊的 4 階段（往右排）
+        leaf_block(64 + i * 24, 16, 24, i)
+    for rot in (45, -45):
+        m.box([160, 0, 31.99], [176, 16, 32.01], f"{name}_sapling", rot=rot, origin=[168, 8, 32])
+    bm.render(m, s=6).save(path)
 
 
 INSTALL = "--install" in sys.argv
@@ -373,32 +505,31 @@ def save(g, path):
 
 
 def main():
+    import json
     audit = ROOT / "tools" / "texture_audit" / "inspect_texture.py"
     base = RES if INSTALL else OUT
     t = pogofruit()
     files = {"block/pogofruit_sapling": (t["sapling"], "item"), "block/pogofruit_log": (t["log"], "block"),
              "block/pogofruit_log_top": (t["log_top"], "block"), "block/pogofruit_leaves": (t["leaves"], "block"),
+             "block/pogofruit_skin": (t["skin"], "block"), "block/pogofruit_blossom": (t["blossom"], "overlay"),
              "item/pogofruit": (t["item"], "item")}
-    for i, g in enumerate(t["hang"]):
-        files[f"block/hanging_pogofruit_stage{i}"] = (g, "item")
     bad = 0
     for rel, (g, kind) in files.items():
-        p = save(g, base / f"{rel}.png")
+        p = save(g, base / "textures" / f"{rel}.png" if not INSTALL else base / f"{rel}.png")
         r = subprocess.run([sys.executable, "-I", str(audit), str(p), "--kind", kind], capture_output=True, text=True)
         fails = [l for l in r.stdout.splitlines() if "❌" in l]
         bad += bool(fails)
         print(("❌ " if fails else "✅ ") + rel + "".join("\n     " + l for l in fails))
+    mdir = (ROOT / "src/main/resources/assets/mcslime/models/block") if INSTALL else OUT / "models" / "block"
+    mdir.mkdir(parents=True, exist_ok=True)
+    for st in range(4):
+        (mdir / f"pogofruit_leaves_stage{st}.json").write_text(json.dumps(model_json("pogofruit", st), indent=1) + "\n", encoding="utf-8")
+    bs = {"variants": {f"age={st}": [{"model": f"mcslime:block/pogofruit_leaves_stage{st}", **({"y": r} if r else {})} for r in (0, 90, 180, 270)]
+                       for st in range(4)}}
+    bdir = (ROOT / "src/main/resources/assets/mcslime/blockstates") if INSTALL else OUT / "blockstates"
+    bdir.mkdir(parents=True, exist_ok=True)
+    (bdir / "pogofruit_leaves.json").write_text(json.dumps(bs, indent=1) + "\n", encoding="utf-8")
     tree_preview("pogofruit", t, HERE / "pogofruit_tree.png")
-    Z = 6
-    order = ["block/pogofruit_sapling", "block/hanging_pogofruit_stage0", "block/hanging_pogofruit_stage1", "block/hanging_pogofruit_stage2",
-             "item/pogofruit", "block/pogofruit_log", "block/pogofruit_log_top", "block/pogofruit_leaves"]
-    sheet = Image.new("RGBA", (len(order) * (16 * Z + 8) + 8, 2 * (16 * Z + 8) + 8), (52, 54, 64, 255))
-    for i, rel in enumerate(order):
-        sheet.alpha_composite(Image.open(base / f"{rel}.png").convert("RGBA").resize((16 * Z, 16 * Z), Image.NEAREST), (4 + i * (16 * Z + 8), 4))
-    ref = Image.open(REF / "pogofruit_sr2.png").convert("RGBA")
-    ref = ref.crop(ref.getbbox()); ref.thumbnail((16 * Z, 16 * Z))
-    sheet.alpha_composite(ref, (4 + 4 * (16 * Z + 8), 16 * Z + 12))
-    sheet.save(HERE / "foods_sheet.png")
     print("FAILED" if bad else "ALL PASS (no ❌)")
 
 

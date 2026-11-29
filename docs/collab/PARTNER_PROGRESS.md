@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:42:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:46:07 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `30bef22` (`30bef2204002450fff8fe4bd05c099383d5c1f04`)
+- **HEAD Commit**: `1a0b477` (`1a0b4772791217b5b02769a20d88316b9c07c96f`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,6 +83,8 @@ A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
 A	docs/art_spec_v7/foods/foods_sheet.png
 A	docs/art_spec_v7/foods/paint_foods.py
+A	docs/art_spec_v7/foods/pogofruit_pilot.png
+A	docs/art_spec_v7/foods/pogofruit_tree.png
 A	docs/art_spec_v7/largo_pair_matrix.md
 A	docs/art_spec_v7/machines/build_machines.py
 A	docs/art_spec_v7/machines/machines.json
@@ -240,6 +242,21 @@ A	docs/art_spec_v7/references/chickens/mcslime_current_chickens.png
 A	docs/art_spec_v7/references/chickens/roostro_sr2.png
 A	docs/art_spec_v7/references/contact_sheet_ingame.png
 A	docs/art_spec_v7/references/contact_sheet_slimes.png
+A	docs/art_spec_v7/references/foods/SOURCES.txt
+A	docs/art_spec_v7/references/foods/carrot_sr2.png
+A	docs/art_spec_v7/references/foods/cuberry_sr2.png
+A	docs/art_spec_v7/references/foods/heartbeet_sr2.png
+A	docs/art_spec_v7/references/foods/mintmango_sr2.png
+A	docs/art_spec_v7/references/foods/moondewnectar_sr2.png
+A	docs/art_spec_v7/references/foods/ocaoca_sr2.png
+A	docs/art_spec_v7/references/foods/oddonion_sr2.png
+A	docs/art_spec_v7/references/foods/phaselemon_sr2.png
+A	docs/art_spec_v7/references/foods/pogofruit_sr2.png
+A	docs/art_spec_v7/references/foods/polaricherry_sr2.png
+A	docs/art_spec_v7/references/foods/pomegranite_sr2.png
+A	docs/art_spec_v7/references/foods/pricklepear_sr2.png
+A	docs/art_spec_v7/references/foods/silverparsnip_sr2.png
+A	docs/art_spec_v7/references/foods/waterlettuce_sr2.png
 A	docs/art_spec_v7/references/icons/angler_gordo_sr2.png
 A	docs/art_spec_v7/references/icons/angler_plort_sr2.png
 A	docs/art_spec_v7/references/icons/angler_slime_sr2.png
@@ -496,6 +513,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1a0b477` (2026-11-29) wip(art): pogofruit tree pilot (sapling -> thin-trunk tree with leaves, hanging fruit) + SR2 food icon refs — Claude
 - `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
 - `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
 - `adc2842` (2026-11-29) fix(items): restore the multi-pane mosaic plort the user preferred — Claude
@@ -505,5 +523,4 @@ A	tools/texture_audit/inspect_texture.py
 - `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
 - `c0a55b7` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `dd53ad8` (2026-11-29) feat(art): plort market as three standalone blocks with numeric price display — Claude
-- `0e5c9ff` (2026-11-29) art(refinery): terminal now matches the formed refinery, not the old block — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
