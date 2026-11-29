@@ -11,7 +11,7 @@
 - **Branch Name**：`partner/ai-collab`
 - **Base `main` Commit**：`9e0a423`
 - **Last Updated (UTC)**：`2026-11-29 07:30 UTC`
-- **Current Focus**：`Mission #2 — 牧場機器與工作檯外觀規劃（多格）`；Mission #1 ✅ 第 2 版
+- **Current Focus**：`Mission #2 — 牧場機器外觀（第 2 版：9 台現有機器、圍欄範圍系統、貼圖庫、營養土）`；Mission #1 ✅ 第 2 版
 
 ---
 
@@ -25,8 +25,11 @@
 | `docs/art_spec_v7/largo_pair_matrix.md` | 171 組可融合配對逐一列出衝突與解法（Yolky 已排除） | Done（腳本產生） |
 | `docs/art_spec_v7/palette_swatches.png` | 21 種色票 | Done（腳本產生） |
 | `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
-| `docs/collab/machines_plan.md` | 機器外觀規劃：19 項（9 項換外觀＋10 項 SR2 補齊），SR2 機器設計語言（米白／深藍／萊姆綠）、Minecraft 像素語法、各機器佔地／互動點／動畫、多格方塊技術架構（控制方塊＋部件方塊、烘焙模型＋BER）、貼圖規則、實作順序 | Done |
-| `docs/art_spec_v7/machines/` | `build_machines.py`（外型定義＋等角預覽產生器）、`machines.json`、`previews/`（19 張預覽＋總覽） | Done |
+| `docs/collab/machines_plan.md` | 機器規劃第 2 版：只換現有 9 台外觀、菜園 7×7、圍欄範圍系統（玩家拉多邊形含斜邊或圓形、牆真的擋史萊姆、SR2 跳牆規則）、16 邊形圓柱（原版 22.5° 旋轉元素）、多格方塊架構 | Done |
+| `docs/art_spec_v7/machines/textures/` | 共用材質庫 21 張（17＋4 發光層），18 項檢核全部 ✅；`README.md` 繪製前設定卡；`audit/` 檢核預覽 | Done |
+| `src/main/resources/assets/mcslime/textures/block/nutrient_soil.png` | **新營養土**（SR2 赭橘黏土＋細裂紋＋青藍結晶），已直接替換；舊檔在 git 歷史（`9e0a423`） | Done |
+| `docs/art_spec_v7/machines/`（`build_machines.py`、`paint_textures.py`、`machines.json`、`previews/`） | 模型元素定義＋貼圖預覽渲染器（原版方向明暗）＋貼圖產生器 | Done |
+| `tools/texture_audit/inspect_texture.py` | texture-crafter 技能 18 項檢核的重新實作（原腳本不在環境裡），已用原版 26.3 貼圖校準 | Done |
 | `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
 | `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
 | `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
@@ -41,16 +44,15 @@
 - [x] Rad、Quantum、Mosaic 照 SR1 造型以 SR2 材質重製。
 - [x] 7 種多角度參考已補（YouTube 實況縮圖；伺服器下載影片會被擋，無法逐格截圖）。
 - [x] Largo 飾件可以視覺超出 hitbox。
-- [ ] 機器規劃：10 台規劃中的機器要不要全部做功能，還是先換現有 9 台的外觀？
-- [ ] 地塊尺寸 5×5 還是 7×7？
-- [ ] 圍欄框要不要真的擋住史萊姆（目前規劃成純視覺）？
-
+- [x] 機器：先換現有 9 台；地塊 7×7；圍欄真的擋史萊姆、範圍可自己拉（使用者已決定）。
+- [ ] 圍欄等級面積上限要不要從 5×5／9×9／13×13 調成 7×7／11×11／15×15？
+- [ ] Tarr 要不要也被圍欄擋住（預設會擋）？
 
 ---
 
 ## 建議 Antigravity 下一步整合動作（Recommended Next Steps）
 
-0. **機器外觀**：依 `docs/collab/machines_plan.md` §6 順序，先做多格框架與精煉爐。
+0. **機器外觀**：依 `docs/collab/machines_plan.md` §6 順序：營養土已換好→共用材質庫＋升級塔→多格框架＋精煉爐、市場→圍欄範圍系統→菜園 7×7。
 1. **優先**：依 `docs/art_spec_v7/TARR_REVISION.md` 的 P0 修正 Tarr（拿掉白色強光、放大笑嘴、身體壓黑、彩虹改細筆觸），再做 P1 咬人動作。
 1. 先實作 `TraitSlot`／`TraitPart`／`SpeciesLook`／`LargoComposer` 與錨點系統（規劃書 §2.2、§6.1），用現有 Pink × Honey 的 GameTest 驗證 Honey 蜂巢冠走新系統。
 2. 依 Batch 1 → 4 順序實作（規劃書 §6.2），每種從 `slime_specs.json` 取色盤與尺寸，並完成鐵律 2 的 7 項檢核。
@@ -62,9 +64,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:26:25 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:51:26 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f243737` (`f243737df082fc2bb31572988e4c34d9e8b2b451`)
+- **HEAD Commit**: `6d8f5f0` (`6d8f5f082e879c0c727624b868844f8af6306734`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -72,6 +74,28 @@
 A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
 A	docs/art_spec_v7/largo_pair_matrix.md
+A	docs/art_spec_v7/machines/build_machines.py
+A	docs/art_spec_v7/machines/machines.json
+A	docs/art_spec_v7/machines/previews/_all.png
+A	docs/art_spec_v7/machines/previews/auto_feeder.png
+A	docs/art_spec_v7/machines/previews/coop_plot.png
+A	docs/art_spec_v7/machines/previews/corral_frame.png
+A	docs/art_spec_v7/machines/previews/drone_station.png
+A	docs/art_spec_v7/machines/previews/fabricator.png
+A	docs/art_spec_v7/machines/previews/garden_plot.png
+A	docs/art_spec_v7/machines/previews/incinerator.png
+A	docs/art_spec_v7/machines/previews/market_link.png
+A	docs/art_spec_v7/machines/previews/plort_collector.png
+A	docs/art_spec_v7/machines/previews/plort_market.png
+A	docs/art_spec_v7/machines/previews/pond_plot.png
+A	docs/art_spec_v7/machines/previews/refinery.png
+A	docs/art_spec_v7/machines/previews/refinery_link.png
+A	docs/art_spec_v7/machines/previews/silo.png
+A	docs/art_spec_v7/machines/previews/slime_music_box.png
+A	docs/art_spec_v7/machines/previews/sprinkler.png
+A	docs/art_spec_v7/machines/previews/teleporter.png
+A	docs/art_spec_v7/machines/previews/treasure_pod.png
+A	docs/art_spec_v7/machines/previews/warp_depot.png
 A	docs/art_spec_v7/palette_swatches.png
 A	docs/art_spec_v7/references/README.md
 A	docs/art_spec_v7/references/contact_sheet_ingame.png
@@ -148,6 +172,42 @@ A	docs/art_spec_v7/references/ingame/AnglerStunned.png
 A	docs/art_spec_v7/references/ingame/FeralAngler.png
 A	docs/art_spec_v7/references/ingame/HappyAnglerSlime.png
 A	docs/art_spec_v7/references/ingame/WildAnglers.png
+A	docs/art_spec_v7/references/machines/SOURCES.txt
+A	docs/art_spec_v7/references/machines/fandom_BlueTeleporterUnlinked.jpg
+A	docs/art_spec_v7/references/machines/fandom_BlueWarpDepotUnlinked.jpg
+A	docs/art_spec_v7/references/machines/fandom_CoopFullUpgradesSR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_CorralFullUpgradesSR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_DroneStationModule.jpg
+A	docs/art_spec_v7/references/machines/fandom_Fabricator SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GadgetsMyWayPlacement SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenDefault SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenNutrientSoil SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenScareslime SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_GardenSprinkler SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_Refinery SR2.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2 Incinerator AshTrough.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2 Incinerator Default.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2 Incinerator Plort Collector.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CoopDefault.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralAirNet.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralAutofeeder.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralDefault.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralHighWalls.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralMusicBox.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralPlortCollector.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2CorralSolarShield.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2PlortMarket.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2PondDefault.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2PondPlortCollector.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2QuantumDrone.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2SiloTier1.jpg
+A	docs/art_spec_v7/references/machines/fandom_SR2SiloTier4.jpg
+A	docs/art_spec_v7/references/machines/fandom_TreasurePod1SR2.jpg
+A	docs/art_spec_v7/references/machines/yt_AfWMC2YKcoM.jpg
+A	docs/art_spec_v7/references/machines/yt_IV8P-knHWSE.jpg
+A	docs/art_spec_v7/references/machines/yt_QV_qhp5ZLOM.jpg
+A	docs/art_spec_v7/references/machines/yt_ewZHjTz-X2Q.jpg
+A	docs/art_spec_v7/references/machines/yt_pdG1_LBpdGc.jpg
 A	docs/art_spec_v7/references/palette_samples.txt
 A	docs/art_spec_v7/references/steam/sr2_steam_01.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_02.jpg
@@ -210,18 +270,46 @@ A	docs/art_spec_v7/references/youtube/yolky_rpBA8xMO8lk.jpg
 A	docs/art_spec_v7/slime_specs.json
 A	docs/art_spec_v7/work/build_slime_specs.py
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/machines_plan.md
 A	docs/collab/slime_models_plan.md
 ```
 
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
-M docs/collab/PARTNER_PROGRESS.md
-?? docs/art_spec_v7/machines/
-?? docs/art_spec_v7/references/machines/
-?? docs/collab/machines_plan.md
+M docs/art_spec_v7/machines/build_machines.py
+ M docs/art_spec_v7/machines/machines.json
+ M docs/art_spec_v7/machines/previews/_all.png
+ M docs/art_spec_v7/machines/previews/auto_feeder.png
+ D docs/art_spec_v7/machines/previews/coop_plot.png
+ D docs/art_spec_v7/machines/previews/corral_frame.png
+ D docs/art_spec_v7/machines/previews/drone_station.png
+ D docs/art_spec_v7/machines/previews/fabricator.png
+ M docs/art_spec_v7/machines/previews/garden_plot.png
+ D docs/art_spec_v7/machines/previews/incinerator.png
+ D docs/art_spec_v7/machines/previews/market_link.png
+ M docs/art_spec_v7/machines/previews/plort_collector.png
+ M docs/art_spec_v7/machines/previews/plort_market.png
+ D docs/art_spec_v7/machines/previews/pond_plot.png
+ M docs/art_spec_v7/machines/previews/refinery.png
+ D docs/art_spec_v7/machines/previews/refinery_link.png
+ D docs/art_spec_v7/machines/previews/silo.png
+ M docs/art_spec_v7/machines/previews/slime_music_box.png
+ M docs/art_spec_v7/machines/previews/sprinkler.png
+ D docs/art_spec_v7/machines/previews/teleporter.png
+ M docs/art_spec_v7/machines/previews/treasure_pod.png
+ D docs/art_spec_v7/machines/previews/warp_depot.png
+ M docs/collab/PARTNER_PROGRESS.md
+ M docs/collab/machines_plan.md
+ M src/main/resources/assets/mcslime/textures/block/nutrient_soil.png
+?? docs/art_spec_v7/machines/paint_textures.py
+?? docs/art_spec_v7/machines/previews/corral_circle.png
+?? docs/art_spec_v7/machines/previews/corral_polygon.png
+?? docs/art_spec_v7/machines/textures/
+?? tools/
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `6d8f5f0` (2026-11-29) docs(machines): multi-block machine & workstation appearance plan — Claude
 - `f243737` (2026-11-29) docs(art_spec_v7): Tarr visual revision proposal with original references — Claude
 - `910a7f7` (2026-11-29) docs(art_spec_v7): apply user decisions, add YouTube multi-angle refs — Claude
 - `21b8cf0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
@@ -231,5 +319,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `42ee294` (2026-11-29) docs: art spec v6 handoff package (SR2 jelly slimes, vector faces, gravity-sag body) — PrYuan05
 - `a7dd88d` (2026-11-28) art(textures): v3 SR2-authentic overhaul (candy palette, chunky vacpack, slime/chicken eggs, functional ranch machines, bright jelly slimes) — PrYuan05
 - `3f327e8` (2026-11-28) art(textures): overhaul all 71 mcslime textures to Jappa Vanilla+ style & add translucent face/chicken 3D layers — PrYuan05
-- `e8f38f5` (2026-11-28) feat(mcslime): implement & verify Phase 1 Slime Rancher mod for Minecraft 26.3 NeoForge — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->
