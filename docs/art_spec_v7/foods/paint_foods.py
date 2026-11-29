@@ -903,14 +903,33 @@ LOTUS = {   # stage: (菜心邊長, 外葉 寬, 外葉 高, 內葉 寬, 內葉 �
 }
 
 
+# 水生菜的連續色帶（使用者回饋：藍、紫、淺藍要自然過渡）：紫粉 → 紫 → 藍紫 → 藍 → 淺藍 → 淡藍 → 淡青，
+# 每階 ΔH 約 15–25°、ΔV 約 4–8%，畫的時候在交界用 2 px 的錯開像素簇過渡（不是棋盤格）。
+LETTUCE_BAND = [(300, 38, 78), (282, 42, 75), (258, 48, 74), (228, 56, 78), (212, 48, 86), (198, 38, 92), (184, 30, 96)]
+
+
+def band(i, shade=0):
+    """色帶第 i 階（可為小數，四捨五入），shade>0 往暗（背光面：V −10%、往藍紫 +6°）。"""
+    i = max(0, min(len(LETTUCE_BAND) - 1, i))
+    h, s_, v = LETTUCE_BAND[int(round(i))]
+    return H(h + 6 * shade, s_ + 4 * shade, v - 10 * shade)
+
+
+def band_px(x, y, f, shade=0):
+    """把連續的色帶位置 f 量化成一階，在兩階交界用 2×2 像素簇錯開（自然過渡）。"""
+    lo = math.floor(f)
+    frac = f - lo
+    cluster = ((x // 2) * 7 + (y // 2) * 3) % 4 / 4 + 0.125     # 2×2 簇的門檻
+    return band(lo + (1 if frac > cluster else 0), shade)
+
+
 def lotus_petal(stage, W, Hh):
-    """一片葉子（倒卵形、頂端圓、往下收窄成葉基），畫在貼圖底部中央、和葉子實際一樣大。"""
-    P = {0: ramp(214, 40, 86), 1: ramp(216, 48, 84), 2: ramp(219, 56, 82), 3: ramp(222, 62, 80)}[stage]
-    rim = ramp(188, 40, 96)                                      # 淡青葉緣
-    base = ramp(300, 40, 76)                                     # 葉基的紫粉
+    """一片葉子（倒卵形、頂端圓、往下收窄成葉基），畫在貼圖底部中央、和葉子實際一樣大。
+    顏色沿色帶過渡：葉基紫粉 → 紫 → 藍（葉身）→ 淺藍 → 葉緣淡青；越成熟葉身越藍、越飽和。"""
     g = blank()
     if not W:
         return g
+    body = {0: 3.6, 1: 3.3, 2: 3.1, 3: 3.0}[stage]                    # 葉身在色帶上的位置（幼葉偏淺藍）
     top = 16 - Hh
     for y in range(top, 16):
         t = (y + 0.5 - top) / Hh                                 # 0 葉頂 → 1 葉基
@@ -919,31 +938,45 @@ def lotus_petal(stage, W, Hh):
             dx = x + 0.5 - 8
             if abs(dx) > half + 0.15:
                 continue
-            k = "B"
-            if t > 0.82:
-                k = "b"                                          # 葉基
-            elif abs(dx) < 0.6 and t > 0.25:
-                k = "S"                                          # 主脈（較深）
-            elif abs(dx) > half - 1.05 or y == top:
-                k = "R" if (dx < 0 or t < 0.3) else "L"          # 葉緣：左上受光側用淡青
-            elif stage >= 2 and abs(abs(dx) - (1 - t) * W * 0.35) < 0.5 and 0.3 < t < 0.8:
-                k = "L"                                          # 側脈（長大後才有）
-            elif dx > 1.5 and t > 0.5:
-                k = "S"                                          # 右下背光
-            g[y][x] = {"B": P["B"], "S": P["S"], "L": P["L"], "R": rim["L"], "b": base["B"]}[k]
+            edge = half - abs(dx)                                # 離葉緣的距離
+            f = body
+            f -= max(0.0, (t - 0.55) / 0.45) * 3.0                # 往葉基漸漸變紫粉
+            if edge < 1.1:
+                f += 2.2 if dx < 0 or t < 0.3 else 1.2           # 葉緣：受光側淡青、背光側淺藍
+            elif edge < 2.0:
+                f += 1.0                                         # 葉緣內側的緩衝淺藍
+            elif stage >= 2 and abs(abs(dx) - (1 - t) * W * 0.35) < 0.5 and 0.3 < t < 0.75:
+                f += 0.8                                         # 側脈
+            shade = 1 if (dx > 1.5 and t > 0.45 and edge >= 1.1) else 0
+            if abs(dx) < 0.6 and 0.25 < t < 0.8:
+                shade = 1                                        # 主脈較深
+            g[y][x] = band_px(x, y, f, shade)
     return cleanup(g)
 
 
 def cabbage_textures(stage=3):
-    """回傳 (菜心側面, 菜心頂面, 外葉, 內葉)：每個階段各一套。"""
+    """回傳 (菜心側面, 菜心頂面, 外葉, 內葉)：每個階段各一套。
+    菜心不是純紫：側面由下往上 紫粉 → 紫 → 藍紫 → 藍 → 淺藍，最上緣淡青；頂面中間淡青、往外漸漸變藍、外圈藍紫。"""
+    import random
+    rnd = random.Random(40 + stage)
     hs, W, Hh, W2, H2 = LOTUS[stage]
-    P, A = ramp(290, 46, 64), ramp(182, 56, 86)
     side, top = blank(), blank()
+    n = max(1, hs)
     for y in range(16):
         for x in range(16):
-            side[y][x] = A["L"] if y == 0 else P["L"] if y == 1 else P["B"] if (x + y) % 5 else P["S"]
+            u = min(1.0, y / n)                                   # 0 頂 → 1 底（菜心側面只用到最上面 hs 列）
+            f = 5.6 - u * 5.0 + (0.6 if (x * 5 + y * 3) % 11 == 0 else 0)
+            side[y][x] = band_px(x, y, f, 1 if x > 11 else 0)
+    for _ in range(10):                                          # 柔和斑駁（2 px 簇，往色帶上或下一階）
+        x, y = rnd.randrange(16), rnd.randrange(n)
+        f = 5.6 - min(1.0, y / n) * 5.0 + rnd.choice((-1, 1))
+        for dx in (0, 1):
+            side[y][(x + dx) % 16] = band(f)
+    for y in range(16):
+        for x in range(16):
             r = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            top[y][x] = A["W"] if r < 1.0 else A["L"] if r < 2.0 else P["L"] if r < 3.2 else P["B"]
+            f = 6.0 - r / max(1.0, hs / 2) * 3.4                  # 中心淡青 → 外圈藍紫
+            top[y][x] = band_px(x, y, f, 1 if (x - 8) + (y - 8) > hs * 0.6 else 0)
     return cleanup(side), cleanup(top), lotus_petal(stage, W, Hh), lotus_petal(stage, W2, H2)
 
 
