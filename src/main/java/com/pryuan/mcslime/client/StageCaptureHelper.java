@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("3_radiant_gordo".equals(CAPTURE_STAGE)) {
+            if ("4_chickens".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioChickens(server));
+            } else if ("3_radiant_gordo".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioRadiant(server));
             } else if ("3_largo".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioLargo(server));
@@ -125,7 +127,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("3_radiant_gordo".equals(CAPTURE_STAGE)) {
+        if ("4_chickens".equals(CAPTURE_STAGE)) {
+            tickStage4Chickens(mc, server, t);
+        } else if ("3_radiant_gordo".equals(CAPTURE_STAGE)) {
             tickStage3RadiantGordo(mc, server, t);
         } else if ("3_largo".equals(CAPTURE_STAGE)) {
             tickStage3Largo(mc, server, t);
@@ -143,6 +147,83 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    private static void setupStudioChickens(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+
+        // 1. Left: Hen Hen
+        com.pryuan.mcslime.entity.chicken.SRChickenEntity hen = McSlimeEntities.HEN_HEN.get().create(level, EntitySpawnReason.COMMAND);
+        if (hen != null) {
+            hen.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN);
+            hen.setPos(-1.15, groundY, 0.5);
+            hen.setNoAi(true);
+            hen.setYRot(0.0F); hen.setYBodyRot(0.0F); hen.setYHeadRot(0.0F);
+            level.addFreshEntity(hen);
+        }
+        // 2. Center: Roostro
+        com.pryuan.mcslime.entity.chicken.SRChickenEntity roostro = McSlimeEntities.ROOSTRO.get().create(level, EntitySpawnReason.COMMAND);
+        if (roostro != null) {
+            roostro.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO);
+            roostro.setPos(0.25, groundY, 0.5);
+            roostro.setNoAi(true);
+            roostro.setYRot(0.0F); roostro.setYBodyRot(0.0F); roostro.setYHeadRot(0.0F);
+            level.addFreshEntity(roostro);
+        }
+        // 3. Right: Chickadoo
+        com.pryuan.mcslime.entity.chicken.SRChickenEntity chick = McSlimeEntities.CHICKADOO.get().create(level, EntitySpawnReason.COMMAND);
+        if (chick != null) {
+            chick.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO);
+            chick.setPos(1.55, groundY, 0.55);
+            chick.setNoAi(true);
+            chick.setYRot(0.0F); chick.setYBodyRot(0.0F); chick.setYHeadRot(0.0F);
+            level.addFreshEntity(chick);
+        }
+        // 4. Far right reference: 1.0x Pink Slime for scale!
+        BaseSlimeEntity refPink = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (refPink != null) {
+            refPink.setExpression(SlimeExpression.HAPPY);
+            refPink.setPos(2.85, groundY, 0.45);
+            refPink.setNoAi(true);
+            refPink.setYRot(0.0F); refPink.setYBodyRot(0.0F); refPink.setYHeadRot(0.0F);
+            level.addFreshEntity(refPink);
+            targetSlimeId = refPink.getId();
+        }
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void tickStage4Chickens(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.65, groundY - 0.85, 4.60, 180.0F, 9.0F);
+        } else if (t == 42) {
+            grab(mc, "stage4_chickens_front.png");
+        } else if (t == 48) {
+            setCamera(server, 2.55, groundY - 0.35, 3.60, 146.0F, 18.0F);
+        } else if (t == 72) {
+            grab(mc, "stage4_chickens_3q_right.png");
+        } else if (t == 78) {
+            setCamera(server, -2.05, groundY - 0.35, 3.40, -142.0F, 18.0F);
+        } else if (t == 102) {
+            grab(mc, "stage4_chickens_3q_left.png");
+        } else if (t == 108) {
+            setTime(server, 18000);
+            setCamera(server, 0.65, groundY - 0.85, 4.60, 180.0F, 9.0F);
+        } else if (t == 134) {
+            grab(mc, "stage4_chickens_night.png");
+        } else if (t == 144) {
+            SlimeBodyRenderer.debugSetSnapFace(false);
+            McSlimeMod.LOGGER.info("[StageCapture] Stage 4 Chickens screenshots captured! Stopping client.");
+            mc.stop();
         }
     }
 
