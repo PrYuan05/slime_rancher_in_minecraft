@@ -11,7 +11,7 @@
 - **Branch Name**：`partner/ai-collab`
 - **Base `main` Commit**：`9e0a423`
 - **Last Updated (UTC)**：`2026-11-29 07:30 UTC`
-- **Current Focus**：`Mission #1 — 其他更多史萊姆的模型規劃（SR2 Batch 1–4）` ✅ 第 2 版（依使用者回覆修訂）
+- **Current Focus**：`Mission #2 — 牧場機器與工作檯外觀規劃（多格）`；Mission #1 ✅ 第 2 版
 
 ---
 
@@ -25,6 +25,9 @@
 | `docs/art_spec_v7/largo_pair_matrix.md` | 171 組可融合配對逐一列出衝突與解法（Yolky 已排除） | Done（腳本產生） |
 | `docs/art_spec_v7/palette_swatches.png` | 21 種色票 | Done（腳本產生） |
 | `docs/art_spec_v7/work/build_slime_specs.py` | 上面 4 份的唯一資料來源與產生器 | Done |
+| `docs/collab/machines_plan.md` | 機器外觀規劃：19 項（9 項換外觀＋10 項 SR2 補齊），SR2 機器設計語言（米白／深藍／萊姆綠）、Minecraft 像素語法、各機器佔地／互動點／動畫、多格方塊技術架構（控制方塊＋部件方塊、烘焙模型＋BER）、貼圖規則、實作順序 | Done |
+| `docs/art_spec_v7/machines/` | `build_machines.py`（外型定義＋等角預覽產生器）、`machines.json`、`previews/`（19 張預覽＋總覽） | Done |
+| `docs/art_spec_v7/references/machines/` | SR2 機器參考圖 35 張＋ `SOURCES.txt` | Done |
 | `docs/art_spec_v7/TARR_REVISION.md` | Tarr 視覺修正提案：對照原作實機畫面，列出 6 個問題（白色強光、笑嘴被淹沒、身體不夠黑、眼睛太小太高、咬人時黑牙、外形像方塊）及其程式原因與具體參數修改，分 P0／P1／P2 | Done |
 | `docs/art_spec_v7/references/tarr/` | Tarr 原作實機截圖 9 張、目前畫面、對照圖、`SOURCES.txt` | Done |
 | `docs/art_spec_v7/references/youtube/` | 第 2 輪：7 種的 YouTube 實況縮圖 31 張＋ `SOURCES.txt`（網址、頻道、標題）；據此修正 Ringtail 尾巴、Saber 劍齒／眉丘、Twin 新月分色、Sloomber 鐘形、Yolky 蛋黃與蛋白、Hunter 頭罩 | Done |
@@ -38,13 +41,17 @@
 - [x] Rad、Quantum、Mosaic 照 SR1 造型以 SR2 材質重製。
 - [x] 7 種多角度參考已補（YouTube 實況縮圖；伺服器下載影片會被擋，無法逐格截圖）。
 - [x] Largo 飾件可以視覺超出 hitbox。
-- 目前無阻礙項目。
+- [ ] 機器規劃：10 台規劃中的機器要不要全部做功能，還是先換現有 9 台的外觀？
+- [ ] 地塊尺寸 5×5 還是 7×7？
+- [ ] 圍欄框要不要真的擋住史萊姆（目前規劃成純視覺）？
+
 
 ---
 
 ## 建議 Antigravity 下一步整合動作（Recommended Next Steps）
 
-0. **優先**：依 `docs/art_spec_v7/TARR_REVISION.md` 的 P0 修正 Tarr（拿掉白色強光、放大笑嘴、身體壓黑、彩虹改細筆觸），再做 P1 咬人動作。
+0. **機器外觀**：依 `docs/collab/machines_plan.md` §6 順序，先做多格框架與精煉爐。
+1. **優先**：依 `docs/art_spec_v7/TARR_REVISION.md` 的 P0 修正 Tarr（拿掉白色強光、放大笑嘴、身體壓黑、彩虹改細筆觸），再做 P1 咬人動作。
 1. 先實作 `TraitSlot`／`TraitPart`／`SpeciesLook`／`LargoComposer` 與錨點系統（規劃書 §2.2、§6.1），用現有 Pink × Honey 的 GameTest 驗證 Honey 蜂巢冠走新系統。
 2. 依 Batch 1 → 4 順序實作（規劃書 §6.2），每種從 `slime_specs.json` 取色盤與尺寸，並完成鐵律 2 的 7 項檢核。
 3. 加入規劃書 §6.3 的測試：融合對稱性、207 組配對碰撞防護「隱藏」次數為 0、Puddle／Fire／Yolky 不融合。
@@ -55,14 +62,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:11:23 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 07:26:25 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `910a7f7` (`910a7f79a86de3e950852dddcb93f584c26220c4`)
+- **HEAD Commit**: `f243737` (`f243737df082fc2bb31572988e4c34d9e8b2b451`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 A	docs/art_spec_v7/SPECIES_TABLES.md
+A	docs/art_spec_v7/TARR_REVISION.md
 A	docs/art_spec_v7/largo_pair_matrix.md
 A	docs/art_spec_v7/palette_swatches.png
 A	docs/art_spec_v7/references/README.md
@@ -154,6 +162,19 @@ A	docs/art_spec_v7/references/steam/sr2_steam_10.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_11.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_12.jpg
 A	docs/art_spec_v7/references/steam/sr2_steam_13.jpg
+A	docs/art_spec_v7/references/tarr/SOURCES.txt
+A	docs/art_spec_v7/references/tarr/compare_current_vs_original.jpg
+A	docs/art_spec_v7/references/tarr/mcslime_current_tarr.png
+A	docs/art_spec_v7/references/tarr/tarr_7XtF0iNiwOw.jpg
+A	docs/art_spec_v7/references/tarr/tarr_B45MIp7Dnxc.jpg
+A	docs/art_spec_v7/references/tarr/tarr_D5xqW5sk4hI.jpg
+A	docs/art_spec_v7/references/tarr/tarr_FEthq7zJR4E.jpg
+A	docs/art_spec_v7/references/tarr/tarr_IbQr82LPFq8.jpg
+A	docs/art_spec_v7/references/tarr/tarr_ImjccBAAmV8.jpg
+A	docs/art_spec_v7/references/tarr/tarr_M8_dFwijINY.jpg
+A	docs/art_spec_v7/references/tarr/tarr_OxTmIZMx9E0.jpg
+A	docs/art_spec_v7/references/tarr/tarr_TxMQOaFCuqY.jpg
+A	docs/art_spec_v7/references/tarr/tarr_icon_sr1.png
 A	docs/art_spec_v7/references/youtube/SOURCES.txt
 A	docs/art_spec_v7/references/youtube/hunter_7U-MQIHgT5E.jpg
 A	docs/art_spec_v7/references/youtube/hunter_LG7begUB9Zc.jpg
@@ -195,11 +216,13 @@ A	docs/collab/slime_models_plan.md
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
 M docs/collab/PARTNER_PROGRESS.md
-?? docs/art_spec_v7/TARR_REVISION.md
-?? docs/art_spec_v7/references/tarr/
+?? docs/art_spec_v7/machines/
+?? docs/art_spec_v7/references/machines/
+?? docs/collab/machines_plan.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f243737` (2026-11-29) docs(art_spec_v7): Tarr visual revision proposal with original references — Claude
 - `910a7f7` (2026-11-29) docs(art_spec_v7): apply user decisions, add YouTube multi-angle refs — Claude
 - `21b8cf0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `07b247e` (2026-11-29) docs(art_spec_v7): SR2 Batch 1-4 slime model plan, references, Largo fusion rules — Claude
