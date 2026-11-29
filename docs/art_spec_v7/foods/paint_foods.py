@@ -711,15 +711,48 @@ def write_tree(name, t, base, audit, bad):
 # ---------------------------------------------------------------- 蔬菜作物：原版作物平面（葉子）＋土裡冒出的立方體作物（和果實同一套圖塊材質）
 # 胡蘿蔔用原版（使用者決定），這裡做另外 5 種。
 def crop_planes(src_name, leaf, stem):
-    """葉子：原版作物某一階段的結構，綠色換成這種蔬菜的葉色，非綠色（原版的根頭）去掉或換成莖色。"""
-    def gen(st):
-        src = vanilla(f"{src_name}_stage{st}")
+    """葉子：原版作物某一階段的結構，綠色換成這種蔬菜的葉色，非綠色（原版的根頭）去掉或換成莖色。
+    使用者回饋「太稀疏」：每一階段再疊上同結構的左右鏡射（錯開 2 px），第 2 階段起再疊一層原版 potatoes 的寬葉，把空隙補滿（原本的像素優先）。"""
+    def one(name, mirror=False, shift=0):
+        src = vanilla(name)
+        if mirror:
+            src = [[row[(15 - x + shift) % 16] for x in range(16)] for row in src]
         if stem:
-            g = remap(src, [(GREEN, leaf), (NOT_GREEN, stem)], drop=lambda x, y, c: y >= 12 and not GREEN(*hue_of(c)))
-        else:
-            g = remap(src, [(GREEN, leaf)], drop=lambda x, y, c: not GREEN(*hue_of(c)))
-        return cleanup(g)
-    return [gen(st) for st in range(4)]
+            return remap(src, [(GREEN, leaf), (NOT_GREEN, stem)], drop=lambda x, y, c: y >= 12 and not GREEN(*hue_of(c)))
+        return remap(src, [(GREEN, leaf)], drop=lambda x, y, c: not GREEN(*hue_of(c)))
+
+    def fill(g, h):
+        for y in range(16):
+            for x in range(16):
+                if g[y][x][3] == 0 and h[y][x][3]:
+                    g[y][x] = h[y][x]
+        return g
+
+    out = []
+    for st in range(4):
+        g = one(f"{src_name}_stage{st}")
+        g = fill(g, one(f"{src_name}_stage{st}", mirror=True, shift=2))
+        if st >= 2 and src_name != "potatoes":
+            g = fill(g, one(f"potatoes_stage{st}", mirror=st == 3))
+        out.append(cleanup(de_checker(g)))
+    return out
+
+
+def de_checker(g):
+    """拿掉 3×3 棋盤格混色（疊圖時偶爾會出現）：把棋盤中心換成上方像素的顏色。"""
+    for _ in range(3):
+        hit = False
+        for y in range(14):
+            for x in range(14):
+                a, b = g[y][x], g[y][x + 1]
+                if a == b:
+                    continue
+                if all(g[y + j][x + i] == (a if (i + j) % 2 == 0 else b) for i in range(3) for j in range(3)):
+                    g[y + 1][x + 1] = g[y][x + 1]
+                    hit = True
+        if not hit:
+            break
+    return g
 
 
 def veg_specs():
