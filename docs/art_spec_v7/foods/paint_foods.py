@@ -892,34 +892,57 @@ def veg_items():
 VEG_RISE = {}                                                   # 作物方塊離土面的高度（px）；使用者決定維持原本（貼著土面）
 
 
-# ---- 水生菜：使用者要「高麗菜」的外觀（不用作物葉片平面）：中間一顆菜球＋四片往外翻的外葉，隨階段長大
-CAB_HEAD = {1: 4, 2: 6, 3: 8}                                    # 菜球邊長（px）
-CAB_LEAF = {0: (4, 4), 1: (6, 5), 2: (8, 7), 3: (10, 9)}         # 外葉 寬 × 高（px）
+# ---- 水生菜：使用者要「高麗菜」的外觀（參考使用者提供的 Minecraft 高麗菜截圖）：
+#      一顆接近整格的大方塊菜球（每面是斑駁的葉色＋淺色葉脈漩渦），底下幾片大葉子幾乎平貼地面、往外伸出方塊範圍。
+#      顏色照 SR2 水生菜：紫色外葉、青色菜心。
+CAB_HEAD = {1: 6, 2: 9, 3: 12}                                   # 菜球邊長（px）；高度是邊長 − 1
+CAB_LEAF_LEN = {0: 7, 1: 11, 2: 13, 3: 15}                        # 地上大葉子從中心往外的長度（px）
 
 
 def cabbage_textures():
-    """菜球側面（紫色外葉一層層包住，上緣露出青色菜心）、菜球頂面（青色菜心漩渦＋紫色葉緣）、外葉（紫色寬葉，淺色主脈）。"""
-    P, A = ramp(282, 46, 66), ramp(180, 62, 84)
-    side = blank()
-    for y in range(16):
-        for x in range(16):
-            band = (y + (2 if (x // 4) % 2 else 0)) % 5                 # 錯開的葉片層
-            side[y][x] = A["L"] if y < 2 else A["B"] if y < 3 else (P["L"] if band == 0 else P["B"] if band < 3 else P["S"])
-    top = blank()
+    import random
+    rnd = random.Random(11)
+    P, A = ramp(278, 44, 66), ramp(182, 54, 86)
+    # 菜球側面：紫色斑駁＋淺青色葉脈漩渦（像參考圖的淺色 S 形葉脈）
+    side = [[P["B"]] * 16 for _ in range(16)]
+    for _ in range(40):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        k = rnd.choice(("L", "S", "S", "L", "D"))
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            side[(y + dy) % 16][(x + dx) % 16] = P[k]
+    for (cx, cy, r0, a0) in ((5, 6, 4.5, 0.4), (11, 11, 4.0, 2.6), (12, 3, 3.0, 4.4)):
+        for i in range(26):                                      # 漩渦葉脈（由外往內捲）
+            t = i / 25
+            r = r0 * (1 - t * 0.8)
+            ang = a0 + t * 4.2
+            x, y = int(round(cx + math.cos(ang) * r)), int(round(cy + math.sin(ang) * r))
+            if 0 <= x < 16 and 0 <= y < 16:
+                side[y][x] = A["L"] if t < 0.5 else A["W"]
+    for x in range(16):                                          # 上緣兩排透出青色菜心
+        side[0][x] = A["B"]; side[1][x] = A["L"] if x % 3 else A["B"]
+    top = [[P["B"]] * 16 for _ in range(16)]
     for y in range(16):
         for x in range(16):
             r = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
             ang = math.atan2(y + 0.5 - 8, x + 0.5 - 8)
-            sw = (ang + r * 0.55) % (2 * math.pi) < 1.6
-            top[y][x] = (A["W"] if r < 1.2 else A["L"] if sw else A["B"]) if r < 4.5 else (P["L"] if sw else P["B"]) if r < 6.5 else P["S"]
+            sw = (ang + r * 0.6) % (2 * math.pi) < 1.5
+            top[y][x] = (A["W"] if r < 1.3 else A["L"] if sw else A["B"]) if r < 5 else (P["L"] if sw else P["B"]) if r < 7 else P["S"]
+    # 地上的大葉子：葉柄在下（y 15）、葉尖在上，鋸齒葉緣，淺色主脈＋側脈
     leaf = blank()
     for y in range(16):
         for x in range(16):
-            half = 7.6 * math.sqrt(max(0.0, 1 - ((15.5 - (y + 0.5)) / 14.5) ** 2))   # 圓頂寬葉
+            t = (15.5 - (y + 0.5)) / 15                            # 0 葉柄 → 1 葉尖
+            half = 7.6 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8
+            if (x + y) % 3 == 0:
+                half -= 0.9                                      # 鋸齒
             if abs(x + 0.5 - 8) <= half:
-                k = "L" if x in (7, 8) else "B" if abs(x + 0.5 - 8) < half - 1.2 else "S"
-                if (x in (5, 10) and y % 4 == 1) or (x in (4, 11) and y % 4 == 2):  # 側脈
+                k = "B"
+                if x in (7, 8):
                     k = "L"
+                elif abs(abs(x + 0.5 - 8) - (y % 5)) < 0.6:
+                    k = "L"                                     # 側脈
+                elif abs(x + 0.5 - 8) > half - 1.2:
+                    k = "S"
                 leaf[y][x] = P[k]
     return cleanup(side), cleanup(top), cleanup(leaf)
 
@@ -928,29 +951,28 @@ def cabbage_elements(stage):
     """回傳 [dict(frm, to, tex, uv{face:uv}, tilt=(axis, deg), origin)]，座標是方塊內 px（土面 y = -1）。"""
     E = []
     s = CAB_HEAD.get(stage)
-    if s:
-        lo, hi = 8 - s / 2, 8 + s / 2
-        side_uv = [8 - s / 2, 0, 8 + s / 2, s]
-        top_uv = [8 - s / 2, 8 - s / 2, 8 + s / 2, 8 + s / 2]
-        E.append(dict(frm=[lo, -1, lo], to=[hi, -1 + s, hi], tex="head",
-                      uv={d: side_uv for d in ("north", "south", "east", "west")}, top_uv=top_uv))
-        c = s - 2                                                # 頂上小一號的蓋子：讓菜球看起來圓
-        E.append(dict(frm=[8 - c / 2, -1 + s, 8 - c / 2], to=[8 + c / 2, s, 8 + c / 2], tex="head",
-                      uv={d: [8 - c / 2, 0, 8 + c / 2, 1] for d in ("north", "south", "east", "west")}, top_uv=[8 - c / 2, 8 - c / 2, 8 + c / 2, 8 + c / 2]))
-    w, h = CAB_LEAF[stage]
-    off = (s or 0) / 2 + 0.3
-    uv = [8 - w / 2, 16 - h, 8 + w / 2, 16]
-    for d, axis, deg in (("north", "x", -22.5), ("south", "x", 22.5), ("west", "z", 22.5), ("east", "z", -22.5)):
+    L = CAB_LEAF_LEN[stage]
+    w = {0: 6, 1: 10, 2: 12, 3: 14}[stage]                         # 葉子寬（px）
+    # 地上的大葉子：4 片（第 0 階段 2 片），水平平面，外端往上翹 22.5°，伸出方塊範圍
+    for d, axis, deg in (("north", "x", 22.5), ("south", "x", -22.5), ("west", "z", -22.5), ("east", "z", 22.5)):
         if stage == 0 and d in ("west", "east"):
             continue
-        if d in ("north", "south"):
-            z = 8 - off if d == "north" else 8 + off
-            frm, to = [8 - w / 2, -1, z - 0.01], [8 + w / 2, -1 + h, z + 0.01]
+        y = -0.8
+        if d == "north":
+            frm, to = [8 - w / 2, y, 8 - L], [8 + w / 2, y, 8]
+        elif d == "south":
+            frm, to = [8 - w / 2, y, 8], [8 + w / 2, y, 8 + L]
+        elif d == "west":
+            frm, to = [8 - L, y, 8 - w / 2], [8, y, 8 + w / 2]
         else:
-            x = 8 - off if d == "west" else 8 + off
-            frm, to = [x - 0.01, -1, 8 - w / 2], [x + 0.01, -1 + h, 8 + w / 2]
-        E.append(dict(frm=frm, to=to, tex="leaf", uv={f: uv for f in ("north", "south", "east", "west")},
-                      tilt=(axis, deg if stage else 0), origin=[(frm[0] + to[0]) / 2, -1, (frm[2] + to[2]) / 2]))
+            frm, to = [8, y, 8 - w / 2], [8 + L, y, 8 + w / 2]
+        E.append(dict(frm=frm, to=to, tex="leaf", uv={"up": [0, 0, 16, 16], "down": [0, 0, 16, 16]},
+                      tilt=(axis, deg), origin=[8, y, 8], leafdir=d))
+    if s:
+        lo, hi = 8 - s / 2, 8 + s / 2
+        E.append(dict(frm=[lo, -1, lo], to=[hi, -2 + s, hi], tex="head",
+                      uv={d: [8 - s / 2, 0, 8 + s / 2, s - 1] for d in ("north", "south", "east", "west")},
+                      top_uv=[8 - s / 2, 8 - s / 2, 8 + s / 2, 8 + s / 2]))
     return E
 
 
@@ -963,6 +985,11 @@ def cabbage_model_json(name, stage):
         el = {"from": [round(v, 2) for v in e["frm"]], "to": [round(v, 2) for v in e["to"]], "faces": faces}
         if e.get("tilt") and e["tilt"][1]:
             el["rotation"] = {"origin": e["origin"], "axis": e["tilt"][0], "angle": e["tilt"][1]}
+        if e["tex"] == "leaf":                                   # 葉子貼圖的葉柄朝中心：依方向轉 UV
+            rotu = {"north": 0, "south": 180, "west": 270, "east": 90}[e["leafdir"]]
+            for f in el["faces"].values():
+                if rotu:
+                    f["rotation"] = rotu
         els.append(el)
     return {"ambientocclusion": False, "render_type": "minecraft:cutout",
             "textures": {"particle": f"mcslime:block/{name}_leaf", "head": f"mcslime:block/{name}_head",

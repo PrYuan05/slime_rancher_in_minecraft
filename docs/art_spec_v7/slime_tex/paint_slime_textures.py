@@ -158,27 +158,31 @@ def voronoi(nrm, seeds):
 
 def shade_species(sp, pos, nrm, rim, shell):
     """回傳 (rgb, alpha)。"""
-    x, y, z = pos
+    x, y, z = pos                                                  # 臉在 −z（north 面，SlimeFace 錨點 z = −4.8），背在 +z
     Rm = RAMPS[sp]
     t = level(pos, nrm)
     base = pick(Rm, t)
-    a = (230 if rim else ALPHA.get(sp, 150)) if shell else 255
-    if not shell:                                                  # 內核：較深、不透明
+    a = (max(230, ALPHA.get(sp, 150)) if rim else ALPHA.get(sp, 150)) if shell else 255
+    if not shell:                                                  # 內核：較深、不透明（Sloomber 的內核跟著上藍下粉，透出來才不會像一塊方塊）
+        if sp == "sloomber":
+            return pick(SLOOM_PINK if y < 5 else SLOOM_MID, t), 255
         return (Rm[3] if t > 0.45 else Rm[2]), 255
     if sp == "tabby":                                              # 頭頂到背部的深色虎斑條紋（前臉乾淨）
         if y > 6.5 and z > -3.5 and (x + 6) % 3.2 < 1.0:
             base = Rm[3] if t < 0.6 else Rm[4]
     elif sp == "boom":                                             # 紅色身體＋焦黑斑塊＋發亮的黃色裂紋（3D Voronoi 邊界）
         cell, edge = voronoi(nrm, BOOM_SEEDS)
-        if edge < 0.10:
+        if edge < 0.045:
             base = H(48, 70, 99)
         elif cell % 3 == 0:
             base = Rm[4]
     elif sp == "hunter":                                           # 眼睛高度的深色臉罩帶（正面）
-        if 5.6 < y < 8.6 and z < -2:
+        if 5.8 < y < 8.8 and z < 0.5:                             # 包住前半圈的臉罩
             base = Rm[5]
-    elif sp == "ringtail":                                         # 臉下半淺色口吻
-        if y < 5.5 and z < -3.5 and abs(x) < 3.5:
+    elif sp == "ringtail":                                         # 浣熊眼罩（眼睛高度的深色帶）＋臉下半淺色口吻
+        if 6.0 < y < 8.6 and z < 0.5:
+            base = Rm[5]
+        elif y < 5.5 and z < -3.5 and abs(x) < 3.5:
             base = Rm[1]
     elif sp == "angler":                                           # 淺色肚子
         if y < 5 and z < -2:
@@ -196,12 +200,12 @@ def shade_species(sp, pos, nrm, rim, shell):
         if z > 2.5 and y > 5 and (x + 6) % 3.4 < 1.0:
             base = Rm[4]
     elif sp == "twin":                                             # 紅色身體＋一側淡藍新月（3D 區域，分界一道亮線）
-        d1 = sum(a * b for a, b in zip(nrm, (0.62, 0.55, -0.56)))
-        d2 = sum(a * b for a, b in zip(nrm, (0.25, 0.42, -0.87)))
-        crescent = d1 > 0.30 and d2 < 0.62
+        d1 = sum(a * b for a, b in zip(nrm, (0.70, 0.45, -0.55)))
+        d2 = sum(a * b for a, b in zip(nrm, (0.30, 0.35, -0.89)))
+        crescent = d1 > 0.12 and d2 < 0.66
         if crescent:
             base = pick(TWIN_BLUE, t)
-            if d1 < 0.38:
+            if d1 < 0.20:
                 base = TWIN_BLUE[0]
     elif sp == "mosaic":                                           # 藍色玻璃＋大片彩色碎片（每片一色）＋淡色接縫
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
@@ -220,18 +224,25 @@ def shade_species(sp, pos, nrm, rim, shell):
 
 # 各種的色階（多數照 slime_specs.json；審核後要改色的在這裡覆寫）
 RAMPS = {sp: ramp_of(sp) for sp in SPECS}
-RAMPS["cotton"] = ramp_hsv(40, 14, 96)                             # SR2 的 Cotton 是米白色（原本被做成橘色）
+RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
+RAMPS["crystal"] = ramp_hsv(232, 38, 94)                           # 淡藍紫半透明（規格色盤太深）
 TWIN_BLUE = ramp_hsv(212, 72, 92)
 SLOOM_PINK = ramp_hsv(312, 34, 98)
 SLOOM_MID = ramp_hsv(276, 32, 98)
 MOSAIC_TINTS = [ramp_hsv(208, 66, 88), ramp_hsv(176, 58, 86), ramp_hsv(118, 56, 80), ramp_hsv(28, 76, 96), ramp_hsv(196, 40, 96)]
 BOOM_SEEDS = sphere_seeds(9, 7)
 MOSAIC_SEEDS = sphere_seeds(11, 3)
-ALPHA = {"cotton": 225, "tabby": 215, "rock": 200, "boom": 215, "hunter": 220, "ringtail": 220, "saber": 220, "dervish": 200,
-         "fire": 190, "twin": 200, "tangle": 190, "yolky": 165, "quantum": 140, "mosaic": 120, "crystal": 130, "sloomber": 165,
-         "phosphor": 150, "batty": 200, "flutter": 190, "angler": 175, "rad": 160}
+# 半透明程度（使用者要求評估）：照 SR2 的材質感分三級
+#   不透明 255：有毛、岩石、皮革感的（Tabby、Cotton、Rock、Hunter、Ringtail、Saber、Batty、Boom、Dervish、Tangle、Angler、Flutter、Twin）
+#   半透明 205：發光或柔軟果凍感，但要看得出顏色與花紋的（Fire、Rad、Phosphor、Sloomber、Yolky 的蛋黃）
+#   透明 130：玻璃／水晶／量子這種「看得到裡面」本身就是特徵的（Crystal、Mosaic、Quantum）
+#   Pink／Honey／Puddle 照原本的手繪貼圖（約 115），不在這裡處理。
+OPAQUE = {"tabby", "cotton", "rock", "hunter", "ringtail", "saber", "batty", "boom", "dervish", "tangle", "angler", "flutter", "twin"}
+SEMI = {"fire", "rad", "phosphor", "sloomber", "yolky"}
+CLEAR = {"crystal", "mosaic", "quantum"}
+ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k in CLEAR}}
 
 SKIP = {"pink", "honey", "puddle", "tarr"}
 
