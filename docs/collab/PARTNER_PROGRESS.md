@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:38:34 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 14:38:44 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `99d8e54` (`99d8e54f1e1d3e589c5223f991cc2a2ec64b47c3`)
+- **HEAD Commit**: `2303a76` (`2303a761854fd824abb4b3d67e3c4f69dd8f406f`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -492,15 +492,8 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/art_spec_v7/slime_tex/compare_old_new.png
- M docs/art_spec_v7/slime_tex/paint_slime_textures.py
- M docs/collab/PARTNER_PROGRESS.md
- M src/main/resources/assets/mcslime/textures/entity/slime/twin_slime.png
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `2303a76` (2026-11-29) wip(slime): twin blue covers the upper-left half seen from the front, pale boundary line — Claude
 - `99d8e54` (2026-11-29) wip(art): water lettuce cabbage after the user's reference; slime translucency tiers + cotton beige — Claude
 - `1f7e9ec` (2026-11-29) wip(art): water lettuce as a cabbage (head + cap + 4 outward-leaning outer leaves); produce back at soil level — Claude
 - `abeca5e` (2026-11-29) wip(slime): body textures painted in 3D so patterns flow across faces (pending user review) — Claude
@@ -510,5 +503,4 @@ M docs/art_spec_v7/slime_tex/compare_old_new.png
 - `5009ef8` (2026-11-29) wip(art): denser vegetable crop leaves (mirrored overlay + potato broad leaves); veg crop refs — Claude
 - `62b5555` (2026-11-29) docs(review): in-game review of Batch 1-4 slimes (main fc74377) with SR2 comparison — Claude
 - `700f240` (2026-11-29) wip(art): 5 vegetable crops + moondew nectar (carrot stays vanilla) — Claude
-- `15cd86f` (2026-11-29) wip(art): per-species fruit tree shapes from SR2 in-game references; polaricherry face continuity — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
