@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:46:07 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:49:53 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1a0b477` (`1a0b4772791217b5b02769a20d88316b9c07c96f`)
+- **HEAD Commit**: `475691d` (`475691d5af2cc28528705e01b77cfc11f5b7581b`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -81,9 +81,8 @@
 A	docs/art_spec_v7/CHICKEN_REVIEW.md
 A	docs/art_spec_v7/SPECIES_TABLES.md
 A	docs/art_spec_v7/TARR_REVISION.md
-A	docs/art_spec_v7/foods/foods_sheet.png
+A	docs/art_spec_v7/foods/__pycache__/paint_foods.cpython-313.pyc
 A	docs/art_spec_v7/foods/paint_foods.py
-A	docs/art_spec_v7/foods/pogofruit_pilot.png
 A	docs/art_spec_v7/foods/pogofruit_tree.png
 A	docs/art_spec_v7/largo_pair_matrix.md
 A	docs/art_spec_v7/machines/build_machines.py
@@ -513,6 +512,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `475691d` (2026-11-29) wip(art): pogofruit fruits grow on the leaf blocks as 3D fruit models (flat item icon) — Claude
 - `1a0b477` (2026-11-29) wip(art): pogofruit tree pilot (sapling -> thin-trunk tree with leaves, hanging fruit) + SR2 food icon refs — Claude
 - `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
 - `4728237` (2026-11-29) fix(items): mosaic plort panes get one-step darker right/bottom edges (shadow) — Claude
@@ -522,5 +522,4 @@ A	tools/texture_audit/inspect_texture.py
 - `5f710df` (2026-11-29) feat(art): plort price text written on the board face, connectable boards with list mode — Claude
 - `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
 - `c0a55b7` (2026-11-29) docs(collab): partner progress auto-sync — Claude
-- `dd53ad8` (2026-11-29) feat(art): plort market as three standalone blocks with numeric price display — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
