@@ -67,9 +67,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:09:35 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:11:07 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f3d6f3c` (`f3d6f3cec75ce5f2acfa845a8617345d13537fda`)
+- **HEAD Commit**: `1b83e3e` (`1b83e3e8b640a5d9e62d4cfa6a9fa652c4b0818a`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -372,6 +372,7 @@ M docs/art_spec_v7/machines/build_machines.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1b83e3e` (2026-11-29) art(garden): lower the dome's second tier to 2.5 px — Claude
 - `f3d6f3c` (2026-11-29) art(garden): raise the dome's bottom tier above the front panel — Claude
 - `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
 - `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
@@ -381,5 +382,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `d54f73e` (2026-11-29) art(nutrient_soil): 3D fertilizer shards and flat-lying pebbles on the top — Claude
 - `b5fa49a` (2026-11-29) art(nutrient_soil): vanilla-farmland colours + nutrient overlay element — Claude
 - `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
-- `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

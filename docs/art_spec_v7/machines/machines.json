@@ -16358,7 +16358,7 @@
     "h": 1
    },
    "existing_block": "nutrient_soil",
-   "notes": "7×7 營養土（全部可種）＋外圍一圈「欄杆方塊」：本體是淺灰地磚，白色寬欄杆（頂面藍螺栓）只立在靠土那一半的頂面上，和土方塊完全不重疊（不穿模）。右前角那格放投放圓頂（三層倒角方塊由下往上收小：藍底座＋白殼、對角兩顆小方塊黃燈、正面綠色齒輪投放口＋向上箭頭）。",
+   "notes": "7×7 營養土（全部可種）＋外圍一圈「欄杆方塊」：本體是淺灰地磚，白色寬欄杆（頂面藍螺栓）只立在靠土那一半的頂面上，和土方塊完全不重疊（不穿模）。右前角那格放投放圓頂（三層倒角方塊由下往上收小：藍底座＋白殼、四角各一顆小方塊黃燈、正面綠色齒輪投放口＋向上箭頭）。",
    "hotspots": {
     "角落圓頂投放口": "丟入作物＝種植／更換作物",
     "土壤": "收成"
@@ -50817,6 +50817,142 @@
      "from": [
       139.8,
       18.0,
+      130.6
+     ],
+     "to": [
+      141.4,
+      19.3,
+      132.2
+     ],
+     "faces": {
+      "north": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "south": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "east": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "west": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "up": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        7.5,
+        7.5,
+        9.1,
+        9.1
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "down": {
+       "texture": "#lamp_yellow",
+       "glow_layer": "#lamp_yellow_glow"
+      }
+     }
+    },
+    {
+     "from": [
+      130.6,
+      18.0,
+      139.8
+     ],
+     "to": [
+      132.2,
+      19.3,
+      141.4
+     ],
+     "faces": {
+      "north": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "south": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "east": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "west": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "up": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        7.5,
+        7.5,
+        9.1,
+        9.1
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "down": {
+       "texture": "#lamp_yellow",
+       "glow_layer": "#lamp_yellow_glow"
+      }
+     }
+    },
+    {
+     "from": [
+      139.8,
+      18.0,
       139.8
      ],
      "to": [
@@ -55189,6 +55325,142 @@
      "from": [
       43.8,
       18.0,
+      34.6
+     ],
+     "to": [
+      45.4,
+      19.3,
+      36.2
+     ],
+     "faces": {
+      "north": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "south": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "east": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "west": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "up": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        7.5,
+        7.5,
+        9.1,
+        9.1
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "down": {
+       "texture": "#lamp_yellow",
+       "glow_layer": "#lamp_yellow_glow"
+      }
+     }
+    },
+    {
+     "from": [
+      34.6,
+      18.0,
+      43.8
+     ],
+     "to": [
+      36.2,
+      19.3,
+      45.4
+     ],
+     "faces": {
+      "north": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "south": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "east": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "west": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "up": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        7.5,
+        7.5,
+        9.1,
+        9.1
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "down": {
+       "texture": "#lamp_yellow",
+       "glow_layer": "#lamp_yellow_glow"
+      }
+     }
+    },
+    {
+     "from": [
+      43.8,
+      18.0,
       43.8
      ],
      "to": [
@@ -55383,11 +55655,11 @@
     "h": 1
    },
    "existing_block": "nutrient_soil",
-   "notes": "三層倒角方塊由下往上收小：第 1 層下半藍底座、上半白殼；第 2 層白殼（頂面對角兩顆小方塊黃燈）；第 3 層頂蓋（圓形接縫）。正面投放面板：深色凹口裡的萊姆綠齒輪＋藍帶向上箭頭。",
+   "notes": "三層倒角方塊由下往上收小：第 1 層下半藍底座、上半白殼；第 2 層白殼（頂面四個角各一顆小方塊黃燈）；第 3 層頂蓋（圓形接縫）。正面投放面板：深色凹口裡的萊姆綠齒輪＋藍帶向上箭頭。",
    "hotspots": {
     "正面投放口": "丟入作物＝種植／更換作物"
    },
-   "animation": "種下時齒輪的萊姆綠環轉一圈；兩顆黃燈閃一下",
+   "animation": "種下時齒輪的萊姆綠環轉一圈；四顆黃燈依序閃一下",
    "sr2_refs": [
     "fandom_GardenDefault_SR2.jpg"
    ],
@@ -55774,6 +56046,142 @@
       4.2,
       16.3,
       4.2
+     ],
+     "faces": {
+      "north": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "south": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "east": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "west": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "up": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        7.5,
+        7.5,
+        9.1,
+        9.1
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "down": {
+       "texture": "#lamp_yellow",
+       "glow_layer": "#lamp_yellow_glow"
+      }
+     }
+    },
+    {
+     "from": [
+      11.8,
+      15.0,
+      2.6
+     ],
+     "to": [
+      13.4,
+      16.3,
+      4.2
+     ],
+     "faces": {
+      "north": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "south": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "east": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "west": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        9,
+        9,
+        10.6,
+        10.3
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "up": {
+       "texture": "#lamp_yellow",
+       "uv": [
+        7.5,
+        7.5,
+        9.1,
+        9.1
+       ],
+       "glow_layer": "#lamp_yellow_glow"
+      },
+      "down": {
+       "texture": "#lamp_yellow",
+       "glow_layer": "#lamp_yellow_glow"
+      }
+     }
+    },
+    {
+     "from": [
+      2.6,
+      15.0,
+      11.8
+     ],
+     "to": [
+      4.2,
+      16.3,
+      13.4
      ],
      "faces": {
       "north": {
