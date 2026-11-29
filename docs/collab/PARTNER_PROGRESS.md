@@ -71,9 +71,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:49:53 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 13:51:02 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `475691d` (`475691d5af2cc28528705e01b77cfc11f5b7581b`)
+- **HEAD Commit**: `ef14d9d` (`ef14d9d8818f6c10bf598fc59c4f9b558faaab92`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -512,6 +512,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ef14d9d` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `475691d` (2026-11-29) wip(art): pogofruit fruits grow on the leaf blocks as 3D fruit models (flat item icon) — Claude
 - `1a0b477` (2026-11-29) wip(art): pogofruit tree pilot (sapling -> thin-trunk tree with leaves, hanging fruit) + SR2 food icon refs — Claude
 - `30bef22` (2026-11-29) wip(art): crop/fruit texture pilot (ranch carrot, heart beet, pogofruit), vanilla-structure based — Claude
@@ -521,5 +522,4 @@ A	tools/texture_audit/inspect_texture.py
 - `3ad0425` (2026-11-29) feat(items): 24 plort item textures in a shared SR2 cube style, register 21 new plorts — Claude
 - `5f710df` (2026-11-29) feat(art): plort price text written on the board face, connectable boards with list mode — Claude
 - `72ef7be` (2026-11-29) feat(art): plort market prices as floating billboard text, emerald from item texture — Claude
-- `c0a55b7` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
