@@ -67,9 +67,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:04:05 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 10:05:41 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d9cd0cc` (`d9cd0cc6ccb8668c08db14f90511dc28a6446add`)
+- **HEAD Commit**: `e956e7e` (`e956e7e1c0e65bb51b3735948597033ac48c3f07`)
 - **Base `origin/main` Commit**: `9e0a423` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -86,6 +86,7 @@ A	docs/art_spec_v7/machines/previews/auto_feeder.png
 A	docs/art_spec_v7/machines/previews/corral_circle.png
 A	docs/art_spec_v7/machines/previews/corral_polygon.png
 A	docs/art_spec_v7/machines/previews/garden_corner.png
+A	docs/art_spec_v7/machines/previews/garden_dome.png
 A	docs/art_spec_v7/machines/previews/garden_plot.png
 A	docs/art_spec_v7/machines/previews/nutrient_soil_patch.png
 A	docs/art_spec_v7/machines/previews/plort_collector.png
@@ -364,13 +365,14 @@ M docs/art_spec_v7/machines/build_machines.py
  M docs/art_spec_v7/machines/machines.json
  M docs/art_spec_v7/machines/previews/_all.png
  M docs/art_spec_v7/machines/previews/garden_corner.png
+ M docs/art_spec_v7/machines/previews/garden_dome.png
  M docs/art_spec_v7/machines/previews/garden_plot.png
  M docs/collab/PARTNER_PROGRESS.md
  M docs/collab/machines_plan.md
-?? docs/art_spec_v7/machines/previews/garden_dome.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `e956e7e` (2026-11-29) art(garden): boxier three-tier deposit dome — Claude
 - `d9cd0cc` (2026-11-29) art(garden): no rail/soil clipping, rounder dome, 3D lamps; collision spec — Claude
 - `3f8d7e6` (2026-11-29) art(garden): rail and deposit-dome textures; chicken review — Claude
 - `fc96ada` (2026-11-29) art(nutrient_soil_side): drop the vertical dark crack blocks — Claude
@@ -380,5 +382,4 @@ M docs/art_spec_v7/machines/build_machines.py
 - `5d168d0` (2026-11-29) docs(collab): refresh partner auto-sync telemetry — Claude
 - `9fb10d0` (2026-11-29) feat(ranch): corral tiers 7x7 / 11x11 / 15x15 — Claude
 - `b5ce356` (2026-11-29) art(nutrient_soil): farmland-based top + soil side; plan decisions recorded — Claude
-- `1a6ec58` (2026-11-29) docs(machines): v2 plan — 9 existing machines, drawable corrals, audited textures — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
