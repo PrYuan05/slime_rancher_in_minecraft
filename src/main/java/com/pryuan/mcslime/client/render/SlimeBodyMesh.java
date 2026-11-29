@@ -210,7 +210,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xFD / 255f, 0xD0 / 255f, 0x59 / 255f},
                 false,
                 1.18f,
-                Shape.PUDDLE);
+                Shape.STANDARD);   // Partner：SR2 的 Fire 是實心果凍，不是水窪
         public static final Style QUANTUM = new Style(
                 QUANTUM_TEX,
                 new float[]{0xFF / 255f, 0xF7 / 255f, 0xB8 / 255f},
