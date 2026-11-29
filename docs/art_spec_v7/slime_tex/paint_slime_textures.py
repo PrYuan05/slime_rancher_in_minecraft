@@ -193,12 +193,12 @@ def shade_species(sp, pos, nrm, rim, shell):
             ph = ((x + 6) % 3.2) / 3.2
             w = 1 - smoothstep(0.0, 0.22, abs(ph - 0.15))
             base = mix(base, dark, w * smoothstep(6.0, 7.5, y))
-    elif sp == "boom":                                             # 爆炸：裂紋中心亮黃 → 橘 → 紅，焦痕只是身體色變暗
+    elif sp == "boom":                                             # 爆炸：裂紋是硬邊的亮黃線（使用者：不要漸變），焦痕區硬邊暗一階
         cell, edge = voronoi(nrm, BOOM_SEEDS)
-        if cell % 3 == 0:
-            base = mix(base, dark, 0.45 * smoothstep(0.02, 0.18, edge))
-        glow = 1 - smoothstep(0.0, 0.09, edge)
-        base = mix(base, mix(H(24, 82, 98), H(50, 60, 99), 1 - smoothstep(0.0, 0.04, edge)), glow)
+        if edge < 0.045:
+            base = H(50, 66, 99)
+        elif cell % 3 == 0:
+            base = dark
     elif sp in ("hunter", "ringtail"):                             # 眼罩帶：邊緣往身體色漸淡
         w = smoothstep(5.4, 6.4, y) * (1 - smoothstep(8.2, 9.2, y)) * (1 - smoothstep(-0.5, 1.5, z))
         base = mix(base, tone(Rm, 0.95) if sp == "ringtail" else mix(dark, Rm[5], 0.5), w)
@@ -235,11 +235,12 @@ def shade_species(sp, pos, nrm, rim, shell):
                 base = mix(base, TWIN_BLUE[1], 0.6)
         elif d > -0.15:
             base = TWIN_BLUE[0]
-    elif sp == "mosaic":                                           # 玻璃碎片：碎片中心各自的色調，往接縫漸漸混回藍玻璃，接縫淡藍白
+    elif sp == "mosaic":                                           # 馬賽克：每片碎片一個顏色、硬邊（使用者：不要漸變），接縫淡藍白
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
-        tint = tone(MOSAIC_TINTS[cell % len(MOSAIC_TINTS)], t)
-        base = mix(base, tint, smoothstep(0.03, 0.22, edge) * 0.85)
-        base = mix(base, (228, 242, 255), 1 - smoothstep(0.0, 0.06, edge))
+        if edge < 0.06:
+            base = (228, 242, 255)
+        else:
+            base = tone(MOSAIC_TINTS[cell % len(MOSAIC_TINTS)], t)
     elif sp == "sloomber":                                         # 下粉 → 中紫 → 上藍，連續漸層
         u = clamp((y - 1.5) / 9.5, 0, 1)
         lo, mid, hi = tone(SLOOM_PINK, t), tone(SLOOM_MID, t), base

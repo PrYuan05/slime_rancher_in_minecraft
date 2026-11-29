@@ -266,7 +266,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xE8 / 255f, 0xF6 / 255f, 0xFF / 255f},
                 false,
                 1.10f,
-                Shape.TWIN);
+                Shape.STANDARD);   // 使用者決定：雙子維持原本的形狀
         public static final Style SLOOMBER = new Style(
                 SLOOMBER_TEX,
                 new float[]{0xFA / 255f, 0xEE / 255f, 0xFF / 255f},
