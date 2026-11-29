@@ -195,7 +195,7 @@ sys.path.insert(0, str(HERE.parent / "machines"))
 spec = importlib.util.spec_from_file_location("bm", HERE.parent / "machines" / "build_machines.py")
 
 
-GRIP_SHIFT = (0, 3, -9)   # 使用者：握的位置不對 → 整把槍平移，讓握把落在手持點（物品原點 8,8,8）
+GRIP_SHIFT = (0, 3, -13)   # 使用者：握的位置不對 → 整把槍平移，讓握把落在手持點（物品原點 8,8,8）
 
 
 def build_model(bm, texmap):
@@ -211,8 +211,8 @@ def build_model(bm, texmap):
     m.box([3.9, 4, 13], [12.1, 11, 22], T["gun"],                # 兩側青色窗（凸出 0.1 px）
           faces={"east": {"tex": T["window"], "glow": T["window_glow"]}, "west": {"tex": T["window"], "glow": T["window_glow"]}})
     m.box([5, 12, 13], [11, 13.5, 22], T["gun"])                 # 背上提把座
-    m.box([6.5, -3, 15], [9.5, 3, 18.5], T["gun"], tilt=("x", 22.5), origin=[8, 3, 17])   # 握把（往後傾）
-    m.box([6.8, 1, 19], [9.2, 3, 22], T["gun"])                  # 扳機護弓
+    m.box([6.5, -3, 19], [9.5, 3, 22.5], T["gun"], tilt=("x", 22.5), origin=[8, 3, 21])   # 握把（往後傾，靠後：手握在這裡，後面只剩短短的儲氣筒，不會穿進身體）
+    m.box([6.8, 1, 15], [9.2, 3, 19], T["gun"])                  # 扳機護弓（握把前方）
     m.box([4.5, 4, 23], [11.5, 11, 28], T["stripe"], faces={d: {"uvrot": 90} for d in ("east", "west", "up", "down")})   # 後方黃黑儲氣筒
     m.box([5.5, 5, 28], [10.5, 10, 29], T["gun"])                # 尾蓋
     dx, dy, dz = GRIP_SHIFT
@@ -273,8 +273,8 @@ def main():
              "display": {
                  "firstperson_righthand": {"rotation": [0, 0, 0], "translation": [3, 1, -2], "scale": [0.6, 0.6, 0.6]},
                  "firstperson_lefthand": {"rotation": [0, 0, 0], "translation": [3, 1, -2], "scale": [0.6, 0.6, 0.6]},
-                 "thirdperson_righthand": {"rotation": [-90, 0, 0], "translation": [0, 2, -1], "scale": [0.5, 0.5, 0.5]},
-                 "thirdperson_lefthand": {"rotation": [-90, 0, 0], "translation": [0, 2, -1], "scale": [0.5, 0.5, 0.5]},
+                 "thirdperson_righthand": {"rotation": [-90, 0, 0], "translation": [1.5, 3, -1], "scale": [0.45, 0.45, 0.45]},
+                 "thirdperson_lefthand": {"rotation": [-90, 0, 0], "translation": [1.5, 3, -1], "scale": [0.45, 0.45, 0.45]},
                  "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4]},
                  "fixed": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]}}}
     mdir = OUT / "models" / "item"

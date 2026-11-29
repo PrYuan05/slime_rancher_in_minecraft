@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:39:15 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:43:59 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7b6e664` (`7b6e6643e151058dc262a9bd881419b03d58d920`)
+- **HEAD Commit**: `d503a98` (`d503a988d729adbc4fc041eeae88864fbdd6981a`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -608,6 +608,7 @@ A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_stripe.png
 A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_window.png
 A	docs/art_spec_v7/vacpack/generated/textures/item/vacpack_window_glow.png
 A	docs/art_spec_v7/vacpack/previews/vacpack_3d.png
+A	docs/art_spec_v7/vacpack/previews/vacpack_grip_v2.png
 A	docs/art_spec_v7/vacpack/previews/vacpack_icon.png
 A	docs/art_spec_v7/vacpack/previews/vacpack_overview.png
 A	docs/collab/BATCH4_FOLLOWUP.md
@@ -687,6 +688,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d503a98` (2026-11-29) fix(vacpack): hold it by the grip (model shifted so the grip sits at the hand point); softer gunmetal grey — Claude
 - `7b6e664` (2026-11-29) feat(vacpack): SR2-style 3D held model + new inventory icon; texture skill installed — Claude
 - `1701276` (2026-11-29) chore(skills): install minecraft-texture-crafter v2 (adds mob texture guide + inspect_mob_texture.py) — Claude
 - `e324b31` (2026-11-29) docs(collab): partner progress auto-sync — Claude
@@ -696,5 +698,4 @@ A	tools/texture_audit/inspect_texture.py
 - `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
 - `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
 - `1b66d21` (2026-11-29) wip(slime): smooth colour transitions on all body textures (only Twin keeps a hard split); blob normals; Dervish ring tilt — Claude
-- `84e90b2` (2026-11-29) wip(slime): Batch 4/1-3 model fixes (pending review): round Twin orbs outside body, Fire flame mantle + STANDARD body, Sloomber round clouds, Quantum ripple rings, bigger Tangle flower, Yolky egg white, Dervish two-tone ring, Saber tusks, Hunter tail, Phosphor wings; shared emitBlob helper — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -252,6 +252,7 @@ RAMPS = {sp: ramp_of(sp) for sp in SPECS}
 RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
+RAMPS["tabby"] = ramp_hsv(205, 6, 74)                               # 灰色虎斑：明度跨度拉開一點（生物檢核 ≥ 0.25）
 RAMPS["saber"] = ramp_hsv(44, 20, 90)                              # SR2 遊戲內：奶油色身體（使用者截圖），口吻才是深褐色
 SABER_MUZZLE = ramp_hsv(28, 46, 56)
 RAMPS["crystal"] = ramp_hsv(232, 38, 94)                           # 淡藍紫半透明（規格色盤太深）
@@ -274,13 +275,29 @@ ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k i
 SKIP = {"pink", "honey", "puddle", "tarr", "boom"}               # boom：使用者決定用 Antigravity 原本的裂紋貼圖
 
 
+# 分階（使用者同意，照 minecraft-texture-crafter 生物專欄）：生物貼圖整張 8~48 色、每種材質 3~5 階，
+# 「升級靠筆觸與花紋，不靠平滑漸層」。先在 3D 上畫連續的光影與花紋，最後量化成有限的分明色階。
+STEPS = {"twin": 22, "mosaic": 24, "sloomber": 20, "quantum": 18, "crystal": 18}   # 多色的種類多給幾階，其他 16
+
+
+def stepped(im, n):
+    rgb = im.convert("RGB").quantize(colors=n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    out = Image.new("RGBA", im.size)
+    pa, pq, po = im.load(), rgb.load(), out.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            a = pa[x, y][3]
+            po[x, y] = pq[x, y] + (a,) if a else (0, 0, 0, 0)
+    return out
+
+
 def paint(sp, old):
     im = Image.new("RGBA", (64, 64))                                # 從空白開始（沒用到的 texel 保持透明）
     for shell in (True, False):
         for tu, tv, pos, nrm, rim, d in texels(shell):
             rgb, a = shade_species(sp, pos, nrm, rim, shell)
             im.putpixel((tu, tv), tuple(rgb) + (a,))
-    return im
+    return stepped(im, STEPS.get(sp, 16))
 
 
 def main():
