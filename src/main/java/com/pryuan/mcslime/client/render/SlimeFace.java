@@ -74,6 +74,10 @@ public final class SlimeFace {
         static final int ROCK_BODY     = 0x2F5CCD;
         static final int PHOSPHOR_BODY = 0x5D62EB;
         static final int COTTON_BODY   = 0xF6C052;
+        static final int ANGLER_BODY   = 0x1D9CF3;
+        static final int BATTY_BODY    = 0x5F19BF;
+        static final int FLUTTER_BODY  = 0xF34A22;
+        static final int RINGTAIL_BODY = 0x946247;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -93,6 +97,14 @@ public final class SlimeFace {
                 PHOSPHOR_BODY, rgb(0x141547), rgb(0x3E1A49), rgb(0x141547), rgb(0xE87CB4), rgb(0xC6C8FF));
         public static final Palette COTTON = create(
                 COTTON_BODY, rgb(0x47350F), rgb(0x643120), rgb(0x47350F), rgb(0xF68E78), rgb(0xFFBA90));
+        public static final Palette ANGLER = create(
+                ANGLER_BODY, rgb(0x0A2E47), rgb(0xC3243A), rgb(0x0A2E47), rgb(0xFF6E88), rgb(0x7EE4FF));
+        public static final Palette BATTY = create(
+                BATTY_BODY, rgb(0xFF4A5E), rgb(0xFF4A5E), rgb(0xFF4A5E), rgb(0xFF7B8C), rgb(0xD87AFF));
+        public static final Palette FLUTTER = create(
+                FLUTTER_BODY, rgb(0x302B49), rgb(0x64161A), rgb(0x302B49), rgb(0xFF8468), rgb(0xFFC278));
+        public static final Palette RINGTAIL = create(
+                RINGTAIL_BODY, rgb(0x2E1C14), rgb(0x642F30), rgb(0x2E1C14), rgb(0xE87C78), rgb(0xD8A886));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
@@ -122,6 +134,10 @@ public final class SlimeFace {
                 case ROCK -> ROCK;
                 case PHOSPHOR -> PHOSPHOR;
                 case COTTON -> COTTON;
+                case ANGLER -> ANGLER;
+                case BATTY -> BATTY;
+                case FLUTTER -> FLUTTER;
+                case RINGTAIL -> RINGTAIL;
                 default -> PINK;
             };
         }

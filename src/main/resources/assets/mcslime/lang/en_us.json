@@ -97,5 +97,17 @@
   "species.mcslime.cotton": "Cotton",
   "entity.mcslime.cotton_slime": "Cotton Slime",
   "item.mcslime.cotton_plort": "Cotton Plort",
-  "item.mcslime.cotton_slime_spawn_egg": "Cotton Slime Spawn Egg"
+  "item.mcslime.cotton_slime_spawn_egg": "Cotton Slime Spawn Egg",
+  "entity.mcslime.angler_slime": "Angler Slime",
+  "item.mcslime.angler_plort": "Angler Plort",
+  "item.mcslime.angler_slime_spawn_egg": "Angler Slime Spawn Egg",
+  "entity.mcslime.batty_slime": "Batty Slime",
+  "item.mcslime.batty_plort": "Batty Plort",
+  "item.mcslime.batty_slime_spawn_egg": "Batty Slime Spawn Egg",
+  "entity.mcslime.flutter_slime": "Flutter Slime",
+  "item.mcslime.flutter_plort": "Flutter Plort",
+  "item.mcslime.flutter_slime_spawn_egg": "Flutter Slime Spawn Egg",
+  "entity.mcslime.ringtail_slime": "Ringtail Slime",
+  "item.mcslime.ringtail_plort": "Ringtail Plort",
+  "item.mcslime.ringtail_slime_spawn_egg": "Ringtail Slime Spawn Egg"
 }

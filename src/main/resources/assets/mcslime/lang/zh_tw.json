@@ -97,5 +97,17 @@
   "species.mcslime.cotton": "棉花",
   "entity.mcslime.cotton_slime": "棉花史萊姆",
   "item.mcslime.cotton_plort": "棉花結晶",
-  "item.mcslime.cotton_slime_spawn_egg": "棉花史萊姆生怪蛋"
+  "item.mcslime.cotton_slime_spawn_egg": "棉花史萊姆生怪蛋",
+  "entity.mcslime.angler_slime": "鮟鱇史萊姆",
+  "item.mcslime.angler_plort": "鮟鱇晶粉",
+  "item.mcslime.angler_slime_spawn_egg": "鮟鱇史萊姆生怪蛋",
+  "entity.mcslime.batty_slime": "蝙蝠史萊姆",
+  "item.mcslime.batty_plort": "蝙蝠晶粉",
+  "item.mcslime.batty_slime_spawn_egg": "蝙蝠史萊姆生怪蛋",
+  "entity.mcslime.flutter_slime": "蝴蝶史萊姆",
+  "item.mcslime.flutter_plort": "蝴蝶晶粉",
+  "item.mcslime.flutter_slime_spawn_egg": "蝴蝶史萊姆生怪蛋",
+  "entity.mcslime.ringtail_slime": "環尾史萊姆",
+  "item.mcslime.ringtail_plort": "環尾晶粉",
+  "item.mcslime.ringtail_slime_spawn_egg": "環尾史萊姆生怪蛋"
 }

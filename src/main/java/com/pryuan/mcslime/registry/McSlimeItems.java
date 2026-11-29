@@ -37,6 +37,10 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort");
     public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort");
     public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort");
+    public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort");
+    public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort");
+    public static final DeferredItem<Item> FLUTTER_PLORT = ITEMS.registerSimpleItem("flutter_plort");
+    public static final DeferredItem<Item> RINGTAIL_PLORT = ITEMS.registerSimpleItem("ringtail_plort");
 
     // Strict SR2 Exclusive Foods (plantable veggies use BlockItem -> SlimeCropBlock!)
     public static final DeferredItem<Item> POGOFRUIT = ITEMS.registerSimpleItem("pogofruit",
@@ -101,6 +105,14 @@ public final class McSlimeItems {
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.PHOSPHOR_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> COTTON_SLIME_SPAWN_EGG = ITEMS.registerItem("cotton_slime_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.COTTON_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> ANGLER_SLIME_SPAWN_EGG = ITEMS.registerItem("angler_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.ANGLER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> BATTY_SLIME_SPAWN_EGG = ITEMS.registerItem("batty_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.BATTY_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> FLUTTER_SLIME_SPAWN_EGG = ITEMS.registerItem("flutter_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.FLUTTER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> RINGTAIL_SLIME_SPAWN_EGG = ITEMS.registerItem("ringtail_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.RINGTAIL_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> TARR_SLIME_SPAWN_EGG = ITEMS.registerItem("tarr_slime_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.TARR_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> HEN_HEN_SPAWN_EGG = ITEMS.registerItem("hen_hen_spawn_egg",
@@ -119,6 +131,10 @@ public final class McSlimeItems {
             case ROCK -> ROCK_PLORT.get();
             case PHOSPHOR -> PHOSPHOR_PLORT.get();
             case COTTON -> COTTON_PLORT.get();
+            case ANGLER -> ANGLER_PLORT.get();
+            case BATTY -> BATTY_PLORT.get();
+            case FLUTTER -> FLUTTER_PLORT.get();
+            case RINGTAIL -> RINGTAIL_PLORT.get();
         };
     }
 

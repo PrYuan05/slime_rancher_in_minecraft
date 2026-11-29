@@ -31,6 +31,10 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.ROCK_PLORT.get());
                         out.accept(McSlimeItems.PHOSPHOR_PLORT.get());
                         out.accept(McSlimeItems.COTTON_PLORT.get());
+                        out.accept(McSlimeItems.ANGLER_PLORT.get());
+                        out.accept(McSlimeItems.BATTY_PLORT.get());
+                        out.accept(McSlimeItems.FLUTTER_PLORT.get());
+                        out.accept(McSlimeItems.RINGTAIL_PLORT.get());
                         // SR2 Foods & Saplings
                         out.accept(McSlimeItems.POGOFRUIT.get());
                         out.accept(McSlimeItems.MINT_MANGO.get());
@@ -67,6 +71,10 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.ROCK_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.PHOSPHOR_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.COTTON_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.ANGLER_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.BATTY_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.FLUTTER_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.RINGTAIL_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.TARR_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.HEN_HEN_SPAWN_EGG.get());
                         out.accept(McSlimeItems.ROOSTRO_SPAWN_EGG.get());
