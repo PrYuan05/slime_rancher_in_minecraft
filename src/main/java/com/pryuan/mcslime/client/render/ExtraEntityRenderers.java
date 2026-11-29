@@ -177,7 +177,7 @@ public final class ExtraEntityRenderers {
                                 state.shellParams.t(),
                                 state.shellParams.wobble())
                         : state.shellParams;
-                SlimeBodyMesh.Frame frame = state.bodyFrame.compute(shellP, state.coreParams, SlimeBodyMesh.Shape.STANDARD);
+                SlimeBodyMesh.Frame frame = state.bodyFrame.computeTarrBite(shellP, state.coreParams, biteOpen);
                 int overlay = state.hasRedOverlay
                         ? net.minecraft.client.renderer.texture.OverlayTexture.pack(
                                 net.minecraft.client.renderer.texture.OverlayTexture.u(0.0F),
@@ -191,31 +191,32 @@ public final class ExtraEntityRenderers {
                 double cz = camera.pos.z - state.z;
                 double distSq = cx * cx + cy * cy + cz * cz;
 
-                int bodyLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, state.isNight ? 9 : 4);
+                int bodyLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, state.isNight ? 2 : 0);
                 float animT = shellP.t();
 
                 poseStack.pushPose();
                 poseStack.rotateDegrees(com.mojang.math.Axis.YP, rotDeg);
                 poseStack.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
 
-                // 1. Dark plum-obsidian core (order 0)
+                // 1. Deep near-black core (pulled back during bite, order 0)
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.TARR_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
-                // 2. Glossy 80%-alpha iridescent tar shell (order 1)
+                // 2. Near-black 92%-alpha organic undulating tar shell (hinged wide open in 3D during bite, order 1)
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TARR_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
-                // 3. Swirling rainbow oil-slick sheen (order 2)
+                // 3. Subtle world-lit top-left specular wet glint ONLY (art_spec_v7 P0.1, order 2)
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeBodyMesh.emitTarrOilSheen(pose, vc, frame, animT));
-                // 4. Blinding glowing white + swirling cyan/lavender/pink plasma maw when biting (order 3)
-                if (biteOpen > 0.02F) {
-                    collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                            (pose, vc) -> SlimeBodyMesh.emitTarrMawCavity(pose, vc, shellP, biteOpen, animT));
-                }
-                // 5. FULL_BRIGHT glowing white menacing slanted eyes + wide irregular jagged teeth (order 4)
+                        (pose, vc) -> SlimeBodyMesh.emitTarrOilSheen(pose, vc, frame, bodyLight));
+                // 4. Thin 128x128 glowing flowing rainbow brushstrokes (art_spec_v7 P0.2, order 3)
+                collector.order(3).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.TARR_STREAKS_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitTarrRainbowStreaks(pose, vc, frame, animT));
+                // 5. Crisp, hard-edged irregular 3D inner mouth liner (zero blurry halo, blazing white + pink/cyan swirls, order 4)
                 collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitTarrMawCavity(pose, vc, shellP, biteOpen, animT));
+                // 6. Larger FULL_BRIGHT glowing white slanted eyes riding the 3D upper jaw (order 5)
+                collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitTarrFace(pose, vc, shellP, biteOpen));
-                // 6. Iridescent cyan-violet rim halo at night (order 5)
+                // 7. Subtle iridescent rim halo at night only (art_spec_v7 P2: 0.50F, order 6)
                 if (state.isNight) {
                     double len = Math.sqrt(distSq);
                     double wx = len > 1.0e-6D ? cx / len : 0.0D;
@@ -228,8 +229,8 @@ public final class ExtraEntityRenderers {
                     float toCamZ = (float) (wx * sin + wz * cos);
                     float hueShift = 0.5F + 0.5F * (float) Math.sin(animT * 1.4F);
                     float[] rimRgb = {0.30F + 0.55F * hueShift, 0.90F - 0.50F * hueShift, 1.0F};
-                    collector.order(5).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
-                            (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, 1.25F, rimRgb));
+                    collector.order(6).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+                            (pose, vc) -> SlimeBodyMesh.emitHalo(pose, vc, frame, toCamX, toCamY, toCamZ, 0.50F, rimRgb));
                 }
 
                 poseStack.popPose();
