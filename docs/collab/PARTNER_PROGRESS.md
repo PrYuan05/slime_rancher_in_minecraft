@@ -73,13 +73,14 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:58:14 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:58:54 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `dfbce88` (`dfbce88dd1271f9a81ebcc013359b0a1187a2883`)
+- **HEAD Commit**: `c30bcf2` (`c30bcf23c3f9d756185a3d786c418188b23b9a07`)
 - **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	docs/art_spec_v7/plorts/HOW_TO_EDIT.md
 A	docs/art_spec_v7/plorts/make_plort_3d.py
 A	docs/art_spec_v7/references/ui_sr2_corral_upgrades.png
 A	docs/art_spec_v7/review/eat_plort3d_v1.png
@@ -189,6 +190,7 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c30bcf2` (2026-11-30) docs(plort): how to edit the 3D plort model and textures locally — Claude
 - `dfbce88` (2026-11-30) feat(plort): replace the glow halo with a solid outline in the icon's outline colour (inverted hull, culled render type), on the ground, in hands and in item frames — Claude
 - `3daf6bb` (2026-11-30) feat(plort): 3D plort is a plain cube unfolded from the icon (top lozenge flattened, original side faces), with a soft round camera-facing glow in the icon's outline colour on the ground and in item frames (PlortHaloSpecialRenderer) — Claude
 - `94bb87b` (2026-11-30) chore: partner progress sync — Claude
@@ -198,5 +200,4 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 - `c7a11a1` (2026-11-30) feat(vacpack): SR2-style slot cards (colour fill by amount/64, enlarged icon, x N, number tab, name pill), equip key (V) that keeps the Vacpack in hand and replaces the hotbar (1-5 / wheel pick slots, left click shoots), shooting stored block items places them where you aim — Claude
 - `97b1e54` (2026-11-30) docs(review): vacpack held in hand by the brown handle (third person) — Claude
 - `61840ee` (2026-11-30) wip(vacpack): handle centred on the item pivot; own held display base model (vacpack_mesh.json) — Claude
-- `df08c48` (2026-11-30) feat(vacpack): brown handle from the rear-top of the yellow frame down to the tank ball (the hand holds it); ball moved back under it; mesh shifted so the handle is at the hand point — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
