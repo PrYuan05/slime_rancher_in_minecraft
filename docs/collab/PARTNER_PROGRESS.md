@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:53:58 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:59:53 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `2ded45e` (`2ded45e9f0de467735a3ab6c31008f69aa54e161`)
+- **HEAD Commit**: `f14ea93` (`f14ea933289f6ef7b570df89de3ef2c7a72f178c`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -581,6 +581,7 @@ A	docs/art_spec_v7/review/SLIME_REVIEW.md
 A	docs/art_spec_v7/review/batch1_ingame.png
 A	docs/art_spec_v7/review/batch2_ingame.png
 A	docs/art_spec_v7/review/batch3_ingame.png
+A	docs/art_spec_v7/review/batch4_expressions_v1.png
 A	docs/art_spec_v7/review/batch4_night.png
 A	docs/art_spec_v7/review/batch4_shapes_v3.png
 A	docs/art_spec_v7/review/batch4_shapes_v3_vs_sr2.png
@@ -689,6 +690,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f14ea93` (2026-11-29) feat(slime): Batch 4 species expressions via SlimeFace.speciesFace — Claude
 - `2ded45e` (2026-11-29) fix: Vacpack no longer clips into the body; slime body textures stepped per the mob texture guide — Claude
 - `d503a98` (2026-11-29) fix(vacpack): hold it by the grip (model shifted so the grip sits at the hand point); softer gunmetal grey — Claude
 - `7b6e664` (2026-11-29) feat(vacpack): SR2-style 3D held model + new inventory icon; texture skill installed — Claude
@@ -698,5 +700,4 @@ A	tools/texture_audit/inspect_texture.py
 - `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
 - `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
 - `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
-- `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

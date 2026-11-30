@@ -163,7 +163,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BOOM;
             boolean hasFire = state.species == com.pryuan.mcslime.slime.SlimeSpecies.FIRE
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.FIRE;
-            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire;
+            boolean hasTwin = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasTwin;   // Twin：遊戲內是微微發光的半透明果凍
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();

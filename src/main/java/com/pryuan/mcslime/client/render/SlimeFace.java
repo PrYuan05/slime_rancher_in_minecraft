@@ -89,7 +89,7 @@ public final class SlimeFace {
         static final int MOSAIC_BODY   = 0x1B6BBF;
         static final int SABER_BODY    = 0xD2A26D;
         static final int YOLKY_BODY    = 0xFAA81E;
-        static final int TWIN_BODY     = 0xF91E35;
+        static final int TWIN_BODY     = 0xFA7FB0;
         static final int SLOOMBER_BODY = 0xD497FF;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
@@ -142,7 +142,7 @@ public final class SlimeFace {
                 YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
         public static final Palette TWIN = create(
                 TWIN_BODY, rgb(0x380A14), rgb(0x7A1228), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7))
-                .withEyes(rgb(0xE8283C), rgb(0x1B4FD8));   // 左眼在藍色底上→紅；右眼在紅色底上→藍（SR2 圖示）
+                .withEyes(rgb(0xD8306E), rgb(0x1E8FA8));   // 左眼在淡青底上→粉紅；右眼在粉紅底上→青（照遊戲內配色）
         public static final Palette SLOOMBER = create(
                 SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
 

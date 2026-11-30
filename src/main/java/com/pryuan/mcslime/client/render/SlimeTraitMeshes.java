@@ -97,8 +97,8 @@ public final class SlimeTraitMeshes {
     private static final float[] YOLKY_WHITE   = rgb(0xFFF3CB);
     private static final float[] YOLKY_CREAM   = rgb(0xF6DD89);
     private static final float[] YOLKY_CORE    = rgb(0xFFE680);
-    private static final float[] TWIN_RED      = rgb(0xF91E35);
-    private static final float[] TWIN_CYAN     = rgb(0x78D2F7);
+    private static final float[] TWIN_RED      = rgb(0xFA7FB0);   // 使用者：照遊戲內，半透明粉紅
+    private static final float[] TWIN_CYAN     = rgb(0x8FECF2);   // 淡青
     private static final float[] TWIN_PALE     = rgb(0xE8F6FF);
     private static final float[] SLOOM_CLOUD   = rgb(0xEFCBFF);
     private static final float[] SLOOM_LAV     = rgb(0xAE97F3);
@@ -304,7 +304,7 @@ public final class SlimeTraitMeshes {
 
         // 4. 加法光暈層（order 14，RenderTypes.eyes）：發光、火焰冠、閃爍星芒
         if (hasPhosphor || hasAngler || hasBoom || hasRad || hasCrystal
-                || hasFire || hasQuantum || hasMosaic || hasYolky || hasTwin || hasSloomber) {
+                || hasFire || hasQuantum || hasMosaic || hasYolky || hasTwin || hasSloomber || hasDervish) {
             float glowAlpha = isNight ? 0.84f : 0.56f;
             boolean drawPhosBulbs = hasPhosphor && !hasFlutter;
             collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
@@ -341,6 +341,9 @@ public final class SlimeTraitMeshes {
                         }
                         if (hasTwin) {
                             emitTwinOrbSparkles(pose, vc, shellP, animSec, glowAlpha * 0.70f);
+                        }
+                        if (hasDervish) {
+                            emitDervishCyclone(pose, vc, animSec, isNight ? 0.55f : 0.42f);
                         }
                         if (hasSloomber) {
                             emitSloomberSleepAura(pose, vc, shellP, animSec, isNight ? 0.78f : 0.55f);
@@ -1361,6 +1364,32 @@ public final class SlimeTraitMeshes {
                                                     float animSec, float alpha) {
         int full = LightCoordsUtil.FULL_BRIGHT;
         float[] top = surfaceAnchor(0f, 0.99f, shellP);
+        // Partner（使用者：火舌連成一片）：先畫一整片包在身體後半圈的火焰披風——
+        // 沿身體後半（方位 90°→270°）一圈連續的雙面四邊形，上緣是會流動的波浪（外層橘、內層金黃、最內亮黃），火舌球疊在披風上。
+        {
+            int segs = 18;
+            float[][] layers = {{1.18f, 1.00f}, {1.10f, 0.74f}, {1.03f, 0.48f}};   // {外推倍率, 高度倍率}
+            float[][] cols = {FIRE_RED, FIRE_ORANGE, FIRE_GOLD};
+            float[] alphas = {0.55f, 0.70f, 0.85f};
+            for (int L = 0; L < layers.length; L++) {
+                float[] prevB = null, prevT = null;
+                for (int i = 0; i <= segs; i++) {
+                    float az = 70f + 220f * i / segs;
+                    float[] b0 = surfaceAnchor(az, 0.30f, shellP);
+                    float push = layers[L][0];
+                    b0[0] *= push; b0[2] *= push;
+                    float back = (float) Math.max(0.0, -Math.cos(Math.toRadians(az)));      // 正後方最高
+                    float wave = 0.65f + 0.35f * (float) Math.sin(animSec * 6.0f + i * 1.3f + L)
+                            + 0.25f * (float) Math.sin(animSec * 9.0f - i * 2.1f);
+                    float h = (5.0f + 6.5f * back) * wave * layers[L][1];
+                    float[] t0 = {b0[0] * 0.92f, b0[1] + 6.0f + h, b0[2] * 0.92f};
+                    if (prevB != null) {
+                        emitDoubleQuad(pose, vc, prevB, b0, t0, prevT, cols[L], alpha * alphas[L], full, OverlayTexture.NO_OVERLAY);
+                    }
+                    prevB = b0; prevT = t0;
+                }
+            }
+        }
         // Partner 修改：拿掉三角錐（看起來像水晶刺），改成 SR2 的「火焰披風」——
         // 從身體後上方往上竄的淚滴形火舌：每條由 3 顆往上變小的球疊成（外紅、中橘、內金），左右擺動、上下伸縮。
         float[][] tongues = {      // 方位（180 = 正後方）、高度 h、粗細、長度倍率、相位
@@ -1381,7 +1410,7 @@ public final class SlimeTraitMeshes {
             for (int k = 0; k < 3; k++) {
                 float rk = r * (1.0f - k * 0.30f);
                 float[] c = {base[0] + sx * k, base[1] + (k * 2.1f + 1.0f) * len, base[2] + sz * k};
-                emitBlob(pose, vc, c, rk, rk * 1.25f, rk, FIRE_ORANGE, FIRE_RED, FIRE_RED, alpha * 0.55f, full, OverlayTexture.NO_OVERLAY);
+                emitBlob(pose, vc, c, rk * 0.8f, rk, rk * 0.8f, FIRE_ORANGE, FIRE_RED, FIRE_RED, alpha * 0.45f, full, OverlayTexture.NO_OVERLAY);
                 emitBlob(pose, vc, new float[]{c[0], c[1] - 0.2f, c[2]}, rk * 0.62f, rk * 0.8f, rk * 0.62f,
                         FIRE_GOLD, FIRE_ORANGE, FIRE_ORANGE, alpha * 0.75f, full, OverlayTexture.NO_OVERLAY);
             }
@@ -1483,6 +1512,31 @@ public final class SlimeTraitMeshes {
             // 外環帶（深紫與淺灰交錯）
             emitRingSeg(pose, vc, center, basis, rMid, rOut, hHalf * 0.85f, c0, s0, c1, s1,
                     cDark, light, overlay);
+        }
+    }
+
+    /**
+     * Partner：Dervish 的旋風粒子（規格 AURA CYCLONE）：腳下一圈往上旋轉的白色風帶——3 層螺旋，每層 10 段細長半透明條，
+     * 越往上半徑越大、越淡，整體 1.2 Hz 旋轉，像一個小龍捲風把史萊姆托起來。
+     */
+    private static void emitDervishCyclone(PoseStack.Pose pose, VertexConsumer vc, float animSec, float alpha) {
+        int full = LightCoordsUtil.FULL_BRIGHT;
+        float[] white = {0.96f, 0.95f, 1.0f};
+        float[] lilac = {0.86f, 0.80f, 0.98f};
+        for (int tier = 0; tier < 3; tier++) {
+            float y = 0.4f + tier * 1.6f;
+            float r = 8.0f + tier * 2.0f;
+            float spin = animSec * 7.5f * (tier % 2 == 0 ? 1 : 0.8f) + tier * 0.7f;
+            int n = 10;
+            for (int i = 0; i < n; i++) {
+                if ((i + tier) % 3 == 2) continue;                // 留空隙，看起來是一道道風
+                float a0 = spin + i * (float) (2 * Math.PI / n), a1 = a0 + 0.45f;
+                float[] p0 = {(float) Math.cos(a0) * r, y, (float) Math.sin(a0) * r};
+                float[] p1 = {(float) Math.cos(a1) * r, y + 0.5f, (float) Math.sin(a1) * r};
+                float[] p2 = {p1[0], p1[1] + 0.35f, p1[2]};
+                float[] p3 = {p0[0], p0[1] + 0.35f, p0[2]};
+                emitDoubleQuad(pose, vc, p0, p1, p2, p3, tier == 1 ? lilac : white, alpha * (1f - tier * 0.25f), full, OverlayTexture.NO_OVERLAY);
+            }
         }
     }
 

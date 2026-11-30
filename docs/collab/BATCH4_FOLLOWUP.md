@@ -14,6 +14,12 @@
 | `textures/entity/slime/*.png`（21 種） | `docs/art_spec_v7/slime_tex/paint_slime_textures.py` 用 3D 位置畫，花紋跨面連續、顏色自然過渡；Boom 用回 `main` 原本的貼圖（使用者偏好）；Mosaic、Boom 硬邊，其餘柔邊 |
 | `client/StageCaptureHelper.java` | 新增 `review_closeup` 特寫鏡頭（Saber／Twin／Fire） |
 
+## 0.5 使用者決定與 Partner 後續已完成（2026-11-30）
+- **Twin 照遊戲內**：半透明粉紅（`0xFA7FB0`）＋淡青（`0x8FECF2`）、微發光；眼睛跟背後底色相反（淡青底上粉紅、粉紅底上青）；衛星球粉紅／淡青。
+- **Mosaic 六角碎片**：身體貼圖用足球（截角二十面體）的 32 個面切分，20 個六角＋12 個五角，每片一色、淡藍白接縫、硬邊（使用者指定不漸變；生物檢核「硬跳 32%」是刻意的）。
+- **Fire 火舌連成一片**：身體後半圈一整片三層（紅／橘／金黃）波浪狀火焰披風，火舌球縮小疊在上面。
+- **Dervish 旋風粒子**：腳下三層往上擴的白／淡紫螺旋風帶，1.2 Hz 旋轉（目前常駐；要改成只在移動時出現，需要把移動狀態傳進 `SlimeTraitMeshes.submitAll`）。
+
 ## 1. 每種還要改的（依優先度）
 
 | # | 種類 | 規格（SPECIES_TABLES） | 參考圖看到的（`references/batch4/<種類>/`） | 目前狀態 | 還要做 |
