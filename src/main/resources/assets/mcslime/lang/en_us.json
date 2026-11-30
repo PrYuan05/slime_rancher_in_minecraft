@@ -293,5 +293,12 @@
   "gui.mcslime.refinery.missing": "Need %s more %s",
   "gui.mcslime.refinery.no_money": "%s more emeralds needed",
   "gui.mcslime.refinery.done": "Made: %s",
-  "key.mcslime.vac_page": "Vacpack: next 4 slots (hold + mouse wheel)"
+  "key.mcslime.vac_page": "Vacpack: next 4 slots (hold + mouse wheel)",
+  "gui.mcslime.ranch.feeder_on": "Auto Feeder",
+  "gui.mcslime.ranch.feeder_off": "Remove Auto Feeder",
+  "gui.mcslime.ranch.feeder_desc": "Places a feeder in the corral. Right-click it with food (or use a hopper); it drops food for hungry slimes.",
+  "gui.mcslime.ranch.collector_on": "Plort Collector",
+  "gui.mcslime.ranch.collector_off": "Remove Plort Collector",
+  "gui.mcslime.ranch.collector_desc": "Places a collector that gathers every plort on the corral floor. Right-click it empty-handed to take them (hoppers work too).",
+  "message.mcslime.ranch.no_room": "No 3-block-high free spot inside the corral"
 }

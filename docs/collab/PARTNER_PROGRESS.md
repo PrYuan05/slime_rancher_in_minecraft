@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 13:44:16 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 13:56:19 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `8ef56f8` (`8ef56f8a5c8efd327e1b3d59268d2b7b9482e8ef`)
+- **HEAD Commit**: `ab146ea` (`ab146ea35f1e1e23059a1387d038c764557ad043`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -86,6 +86,7 @@ A	docs/art_spec_v7/review/garden_corner_L_fix.png
 A	docs/art_spec_v7/review/refinery_menu_v1.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v3_pages.png
+A	docs/art_spec_v7/review/vacpack_hotbar_v4_modes.png
 M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
 M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
 M	docs/collab/PARTNER_PROGRESS.md
@@ -138,6 +139,7 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ab146ea` (2026-11-30) feat(vacpack): hotbar always drawn as 9 compact SR2 cards (slots 6-9 framed); V switches to the big video-style cards, opening on slots 6-9, Alt + wheel flips to the four other slots (never the Vacpack's own); offhand card — Claude
 - `8ef56f8` (2026-11-30) feat(vacpack): storage is hotbar slots 6-9 (stored slimes / chickens are marked eggs locked to 6-9: no mouse pickup, strays moved back, dropping releases the animal; old storage migrated); equipped: 4 compact cards show one page of the hotbar (Alt + wheel, rebindable: 1-4 / 5-8 / 9,1,2,3), wheel picks a card, left click shoots its item; water card; teal frames on slots 6-9 in HUD and inventories — Claude
 - `fa22b92` (2026-11-30) feat(refinery): SR2-style refinery shop (carousel, cute upgrade icons, needed plorts with stored/needed, emerald price, says what is missing, owned badge); refinery syncs stored plorts to clients; owned upgrades can't be bought twice — Claude
 - `1676036` (2026-11-30) chore: partner progress sync — Claude
@@ -147,5 +149,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `a5e335e` (2026-11-30) fix(corral): no more flickering walls / air net / solar roof (single quads instead of coplanar double faces, net ropes offset at crossings), glass no longer writes depth so slimes' jelly and faces show through from outside; corral posts follow the terrain (each post on its own ground height, sloped walls, local wall height for containment, net at the highest wall top); Cotton gets the w mouth — Claude
 - `9a64b7b` (2026-11-30) chore: partner progress sync — Claude
 - `b7bb3c3` (2026-11-30) feat(slime): hops ~0.85 blocks high, a full ~1.3 block jump only when a block is in the way; idle slimes mostly bounce in place (wander every ~15 s instead of ~6 s, half of wander hops in place, shorter forward dash); review_hop check stage — Claude
-- `4edd7b6` (2026-11-30) docs: in-game check of the hand-made plort retexture; partner progress sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

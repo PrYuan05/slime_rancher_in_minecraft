@@ -302,11 +302,96 @@ def owned():
     return c
 
 
+def feeder():
+    """Cream feeder bowl on a navy stand, heaped with carrots / fruit."""
+    c = C()
+    c.rect(14, 20, 17, 27, NAVY)
+    c.rect(9, 27, 22, 28, NAVY_D)
+    c.disc(16, 15, 10, CREAM)
+    c.rect(5, 4, 27, 14, (0, 0, 0, 0))
+    c.rect(6, 12, 25, 14, CREAM_D)
+    c.disc(11, 10, 3, hx('FF8A2A'))                   # carrot / fruit pile
+    c.disc(16, 9, 3.4, hx('F25C8E'))
+    c.disc(21, 10, 3, hx('7EDB3A'))
+    c.px(15, 7, WHITE)
+    c.outline()
+    return c
+
+
+def collector():
+    """Navy funnel tank pulling in a pink plort."""
+    c = C()
+    for i in range(8):                                # funnel
+        c.rect(6 + i, 4 + i, 25 - i, 4 + i, NAVY_L if i < 2 else NAVY)
+    c.rect(12, 12, 19, 27, NAVY)
+    c.rect(13, 13, 14, 25, NAVY_L)
+    c.rect(15, 18, 18, 22, SKY)
+    for i in range(4):                                # plort cube
+        c.rect(12 + i, 1, 19 - i, 1 + i, PINK)
+    c.rect(13, 1, 14, 1, WHITE)
+    c.outline()
+    return c
+
+
+def heart(col=hx('FF4F7B'), hi=hx('FFB3C6')):
+    c = C()
+    c.disc(11, 12, 6.5, col)
+    c.disc(21, 12, 6.5, col)
+    for i in range(12):                               # bottom point
+        c.rect(5 + i, 13 + i, 26 - i, 13 + i, col)
+    c.disc(10, 10, 2.2, hi)
+    c.outline()
+    return c
+
+
+def hud_heart():
+    return heart()
+
+
+def hud_mount():
+    return heart(hx('F7A23B'), hx('FFE0A8'))
+
+
+def hud_food():
+    """Drumstick."""
+    c = C()
+    c.disc(13, 13, 8, hx('C9783A'))
+    c.disc(11, 11, 3, hx('E8A46A'))
+    for i in range(8):
+        c.rect(18 + i, 18 + i, 20 + i, 20 + i, WHITE)
+    c.disc(27, 26, 2.5, WHITE)
+    c.disc(25, 28, 2.5, WHITE)
+    c.outline()
+    return c
+
+
+def hud_armor():
+    """Shield / chestplate."""
+    c = C()
+    c.rect(7, 5, 24, 16, GREY_L)
+    for i in range(10):
+        c.rect(7 + i, 16 + i, 24 - i, 16 + i, GREY_L)
+    c.rect(15, 6, 16, 24, GREY)
+    c.rect(8, 6, 10, 9, WHITE)
+    c.outline()
+    return c
+
+
+def hud_air():
+    c = C()
+    c.disc(16, 16, 11, SKY)
+    c.disc(16, 16, 8, SKY_L)
+    c.disc(12, 12, 3, WHITE)
+    c.outline()
+    return c
+
+
 ICONS = {'high_walls': high_walls, 'lower_walls': low_walls, 'air_net': air_net, 'solar_shield': solar,
          'trash': trash, 'round_corral': round_corral, 'poly_corral': poly_corral, 'garden': garden,
          'undo': undo, 'cancel': cancel, 'coin': coin,
          'water_tank': water_tank, 'tank_booster': tank_booster, 'jetpack': jetpack, 'pulse_wave': pulse_wave,
-         'companion_whistle': whistle, 'owned': owned}
+         'companion_whistle': whistle, 'owned': owned, 'auto_feeder': feeder, 'plort_collector': collector,
+         'hud_heart': hud_heart, 'hud_mount': hud_mount, 'hud_food': hud_food, 'hud_armor': hud_armor, 'hud_air': hud_air}
 
 
 def main():

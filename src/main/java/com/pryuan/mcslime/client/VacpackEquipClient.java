@@ -59,8 +59,10 @@ public final class VacpackEquipClient {
     public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator()) return;
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
-            event.setCanceled(true);
+        if (event.getName().equals(VanillaGuiLayers.HOTBAR) || event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)
+                || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL) || event.getName().equals(VanillaGuiLayers.ARMOR_LEVEL)
+                || event.getName().equals(VanillaGuiLayers.AIR_LEVEL) || event.getName().equals(VanillaGuiLayers.VEHICLE_HEALTH)) {
+            event.setCanceled(true);   // replaced by our cards and StatBarsHud
         } else if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME) && isEquipped()
                 && mc.player.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem) {
             event.setCanceled(true);

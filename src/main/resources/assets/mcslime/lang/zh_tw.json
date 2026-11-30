@@ -309,5 +309,12 @@
   "gui.mcslime.refinery.recipe.hydro_bubble": "水泡泡（Puddle 上陸）",
   "gui.mcslime.refinery.recipe.ribbon_bow": "可愛蝴蝶結",
   "gui.mcslime.refinery.recipe.mini_crown": "迷你皇冠",
-  "key.mcslime.vac_page": "真空槍：切換到下一組四格（按住＋滾輪）"
+  "key.mcslime.vac_page": "真空槍：切換到下一組四格（按住＋滾輪）",
+  "gui.mcslime.ranch.feeder_on": "自動餵食槽",
+  "gui.mcslime.ranch.feeder_off": "拆除自動餵食槽",
+  "gui.mcslime.ranch.feeder_desc": "在圍欄裡放一座餵食槽。拿食物對它右鍵裝填（漏斗也可以），會定時把食物丟給肚子餓的史萊姆。",
+  "gui.mcslime.ranch.collector_on": "自動吸晶槽",
+  "gui.mcslime.ranch.collector_off": "拆除自動吸晶槽",
+  "gui.mcslime.ranch.collector_desc": "在圍欄裡放一座吸晶槽，會把整個圍欄地上的粉晶吸進去。空手對它右鍵一次全部拿走（漏斗也可以接）。",
+  "message.mcslime.ranch.no_room": "圍欄裡找不到 3 格高的空位可以放"
 }

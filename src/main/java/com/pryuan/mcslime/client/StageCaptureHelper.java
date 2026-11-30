@@ -199,6 +199,22 @@ public final class StageCaptureHelper {
             tickStageVacHotbar(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
+            if (t == 150) server.execute(() -> {   // corral devices: buy feeder + collector, drop plorts, check
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                com.pryuan.mcslime.network.McSlimeNetwork.handleCorralAction(p, corralId, 5);
+                com.pryuan.mcslime.network.McSlimeNetwork.handleCorralAction(p, corralId, 6);
+                for (int i = 0; i < 3; i++) server.overworld().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(server.overworld(),
+                        -1.5 + i, groundY + 0.3, 2.0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get())));
+            });
+            if (t == 199) server.execute(() -> {
+                var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(server.overworld()).find(corralId).orElse(null);
+                var f = zone == null ? null : com.pryuan.mcslime.ranch.CorralDevices.find(server.overworld(), zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER);
+                var c = zone == null ? null : com.pryuan.mcslime.ranch.CorralDevices.find(server.overworld(), zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
+                int stored = 0;
+                if (c != null && server.overworld().getBlockEntity(c) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity be)
+                    for (int i = 0; i < be.getContainerSize(); i++) stored += be.getItem(i).getCount();
+                McSlimeMod.LOGGER.info("[DevCheck] feeder at {} collector at {} plorts collected {}", f, c, stored);
+            });
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -832,6 +848,9 @@ public final class StageCaptureHelper {
                 p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 3));
                 p.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 12));
                 p.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+                p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                p.setHealth(13.0F);
+                p.getFoodData().setFoodLevel(15);
             });
         } else if (t == 24) {
             server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));

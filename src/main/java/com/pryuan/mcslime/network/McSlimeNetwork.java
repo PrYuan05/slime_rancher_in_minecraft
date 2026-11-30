@@ -143,6 +143,24 @@ public final class McSlimeNetwork {
                 }
                 data.replaceZone(zone.withSolarShield(!zone.solarShield()));
             }
+            case 5, 6 -> {   // auto feeder / plort collector: place inside the corral, or take it away
+                var kind = action == 5 ? com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
+                        : com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
+                int cost = action == 5 ? com.pryuan.mcslime.ranch.CorralDevices.FEEDER_COST : com.pryuan.mcslime.ranch.CorralDevices.COLLECTOR_COST;
+                net.minecraft.core.BlockPos have = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
+                if (have != null) {
+                    com.pryuan.mcslime.ranch.CorralDevices.remove(sl, have);
+                    refund.accept(cost / 2);
+                } else {
+                    if (!pay.test(cost)) return;
+                    if (!com.pryuan.mcslime.ranch.CorralDevices.place(sl, zone, kind)) {
+                        refund.accept(cost);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
+                        return;
+                    }
+                    player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.6F, 1.4F);
+                }
+            }
             case 4 -> {
                 refund.accept(zone.upgradeValue() / 2);
                 data.removeZone(zone.id());

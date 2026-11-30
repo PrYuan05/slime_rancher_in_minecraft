@@ -84,6 +84,15 @@ public class RanchMenuScreen extends Screen {
                     z.airNet() ? -1 : CorralZoneSavedData.AIR_NET_COST, true, false, () -> corral(2)));
             o.add(new Option("solar_shield", z.solarShield() ? tr("solar_off") : tr("solar_on"), tr("solar_desc"),
                     z.solarShield() ? -1 : CorralZoneSavedData.SOLAR_SHIELD_COST, true, false, () -> corral(3)));
+            var lvl = Minecraft.getInstance().level;
+            boolean feeder = lvl != null && com.pryuan.mcslime.ranch.CorralDevices.find(lvl, z,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER) != null;
+            boolean collector = lvl != null && com.pryuan.mcslime.ranch.CorralDevices.find(lvl, z,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) != null;
+            o.add(new Option("auto_feeder", feeder ? tr("feeder_off") : tr("feeder_on"), tr("feeder_desc"),
+                    feeder ? -1 : com.pryuan.mcslime.ranch.CorralDevices.FEEDER_COST, true, feeder, () -> corral(5)));
+            o.add(new Option("plort_collector", collector ? tr("collector_off") : tr("collector_on"), tr("collector_desc"),
+                    collector ? -1 : com.pryuan.mcslime.ranch.CorralDevices.COLLECTOR_COST, true, collector, () -> corral(6)));
         } else {
             o.add(new Option("poly_corral", tr("poly"), tr("poly_desc"), -1, true, false, () -> tool(0, true)));
             o.add(new Option("round_corral", tr("round"), tr("round_desc"), -1, true, false, () -> tool(1, true)));
