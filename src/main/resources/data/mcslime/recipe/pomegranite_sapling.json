@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcslime:pomegranite",
+    "minecraft:oak_sapling"
+  ],
+  "result": {
+    "id": "mcslime:pomegranite_sapling",
+    "count": 1
+  }
+}

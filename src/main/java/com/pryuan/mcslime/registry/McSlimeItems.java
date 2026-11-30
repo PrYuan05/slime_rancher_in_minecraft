@@ -60,12 +60,36 @@ public final class McSlimeItems {
             p -> p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.4F).build()));
     public static final DeferredItem<Item> MINT_MANGO = ITEMS.registerSimpleItem("mint_mango",
             p -> p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build()));
+    public static final DeferredItem<Item> CUBERRY = ITEMS.registerSimpleItem("cuberry",
+            p -> p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).build()));
+    public static final DeferredItem<Item> PHASE_LEMON = ITEMS.registerSimpleItem("phase_lemon",
+            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+    public static final DeferredItem<Item> POLARICHERRY = ITEMS.registerSimpleItem("polaricherry",
+            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+    public static final DeferredItem<Item> POMEGRANITE = ITEMS.registerSimpleItem("pomegranite",
+            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+    public static final DeferredItem<Item> PRICKLE_PEAR = ITEMS.registerSimpleItem("prickle_pear",
+            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+    public static final DeferredItem<Item> MOONDEW_NECTAR = ITEMS.registerSimpleItem("moondew_nectar",
+            p -> p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.8F).build()));
     public static final DeferredItem<BlockItem> SLIME_CARROT = ITEMS.registerItem("slime_carrot",
             p -> new BlockItem(McSlimeBlocks.SLIME_CARROT_CROP.get(),
                     p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build())));
     public static final DeferredItem<BlockItem> WATER_LETTUCE = ITEMS.registerItem("water_lettuce",
             p -> new BlockItem(McSlimeBlocks.WATER_LETTUCE_CROP.get(),
                     p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).build())));
+    public static final DeferredItem<BlockItem> HEART_BEET = ITEMS.registerItem("heart_beet",
+            p -> new BlockItem(McSlimeBlocks.HEART_BEET_CROP.get(),
+                    p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
+    public static final DeferredItem<BlockItem> OCA_OCA = ITEMS.registerItem("oca_oca",
+            p -> new BlockItem(McSlimeBlocks.OCA_OCA_CROP.get(),
+                    p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
+    public static final DeferredItem<BlockItem> ODD_ONION = ITEMS.registerItem("odd_onion",
+            p -> new BlockItem(McSlimeBlocks.ODD_ONION_CROP.get(),
+                    p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
+    public static final DeferredItem<BlockItem> SILVER_PARSNIP = ITEMS.registerItem("silver_parsnip",
+            p -> new BlockItem(McSlimeBlocks.SILVER_PARSNIP_CROP.get(),
+                    p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
 
     // Favorite Slime Toys
     public static final DeferredItem<SlimeToyItem> BEACH_BALL =
@@ -91,7 +115,11 @@ public final class McSlimeItems {
 
     // Block Items
     public static final DeferredItem<BlockItem> REFINERY_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY);
+    public static final DeferredItem<BlockItem> REFINERY_CASING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY_CASING);
+    public static final DeferredItem<BlockItem> REFINERY_BASE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY_BASE);
     public static final DeferredItem<BlockItem> PLORT_MARKET_BOARD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_MARKET_BOARD);
+    public static final DeferredItem<BlockItem> PLORT_PRICE_SIGN_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_PRICE_SIGN);
+    public static final DeferredItem<BlockItem> PLORT_INTAKE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_INTAKE);
     public static final DeferredItem<BlockItem> SPRINKLER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SPRINKLER);
     public static final DeferredItem<BlockItem> NUTRIENT_SOIL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.NUTRIENT_SOIL);
     public static final DeferredItem<BlockItem> AIR_NET_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AIR_NET_PROJECTOR);
@@ -102,6 +130,18 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> TREASURE_POD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TREASURE_POD);
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
+    public static final DeferredItem<BlockItem> CUBERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_SAPLING);
+    public static final DeferredItem<BlockItem> PHASE_LEMON_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PHASE_LEMON_SAPLING);
+    public static final DeferredItem<BlockItem> POLARICHERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POLARICHERRY_SAPLING);
+    public static final DeferredItem<BlockItem> POMEGRANITE_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POMEGRANITE_SAPLING);
+    public static final DeferredItem<BlockItem> PRICKLE_PEAR_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PRICKLE_PEAR_SAPLING);
+    public static final DeferredItem<BlockItem> POGOFRUIT_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_LOG);
+    public static final DeferredItem<BlockItem> MINT_MANGO_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_LOG);
+    public static final DeferredItem<BlockItem> CUBERRY_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_LOG);
+    public static final DeferredItem<BlockItem> PHASE_LEMON_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PHASE_LEMON_LOG);
+    public static final DeferredItem<BlockItem> POLARICHERRY_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POLARICHERRY_LOG);
+    public static final DeferredItem<BlockItem> POMEGRANITE_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POMEGRANITE_LOG);
+    public static final DeferredItem<BlockItem> PRICKLE_PEAR_LOG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PRICKLE_PEAR_LOG);
 
     // Spawn Eggs (MC 26.3 uses Properties.spawnEgg(EntityType))
     public static final DeferredItem<SpawnEggItem> PINK_SLIME_SPAWN_EGG = ITEMS.registerItem("pink_slime_spawn_egg",

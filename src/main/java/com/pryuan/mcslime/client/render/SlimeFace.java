@@ -89,7 +89,7 @@ public final class SlimeFace {
         static final int MOSAIC_BODY   = 0x1B6BBF;
         static final int SABER_BODY    = 0xD2A26D;
         static final int YOLKY_BODY    = 0xFAA81E;
-        static final int TWIN_BODY     = 0xFA7FB0;
+        static final int TWIN_BODY     = 0xF91E35;
         static final int SLOOMBER_BODY = 0xD497FF;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
@@ -129,7 +129,7 @@ public final class SlimeFace {
         public static final Palette FIRE = create(
                 FIRE_BODY, rgb(0xFFF3B0), rgb(0xFF9E2C), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38));
         public static final Palette QUANTUM = create(
-                QUANTUM_BODY, rgb(0x472808), rgb(0x4A2208), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772));
+                QUANTUM_BODY, rgb(0x472808), rgb(0x6B3B10), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772));
         public static final Palette DERVISH = create(
                 DERVISH_BODY, rgb(0x2C113A), rgb(0x573C5D), rgb(0x2C113A), rgb(0xE87CB4), rgb(0xC98AE0));
         public static final Palette TANGLE = create(
@@ -141,8 +141,8 @@ public final class SlimeFace {
         public static final Palette YOLKY = create(
                 YOLKY_BODY, rgb(0x4D2A06), rgb(0x7A420C), rgb(0x4D2A06), rgb(0xFF9466), rgb(0xFFE680));
         public static final Palette TWIN = create(
-                TWIN_BODY, rgb(0x380A14), rgb(0x7A1228), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7))
-                .withEyes(rgb(0xD8306E), rgb(0x1E8FA8));   // 左眼在淡青底上→粉紅；右眼在粉紅底上→青（照遊戲內配色）
+                TWIN_BODY, rgb(0x380A14), rgb(0x6E1234), rgb(0x380A14), rgb(0xFF7CA8), rgb(0x78D2F7))
+                .withEyes(rgb(0xE8283C), rgb(0x1B4FD8));   // 左眼在藍色底上→紅；右眼在紅色底上→藍（SR2 圖示）
         public static final Palette SLOOMBER = create(
                 SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
 
@@ -396,33 +396,98 @@ public final class SlimeFace {
      * - SABER：臉長在下半的深褐口吻上——眼睛在口吻上緣兩側（較開），嘴置中在口吻中間、較寬，張嘴時是大圓嘴。
      */
     static FaceParams speciesFace(FaceParams p, Palette pal) {
-        if (p.feral() >= 0.5f) return p;                       // 野化表情照常
-        float[] a = p.arr();
-        boolean calm = p.mouthOpen() < 0.3f;                    // 平常／開心（沒在吃、沒驚訝）
-        boolean asleep = p.eyeOpen() < 0.05f && p.eyeArc() < 0f;
-        if (pal == Palette.SABER) {                              // 臉長在口吻上：眼睛較開、嘴置中在口吻中間
-            a[3] = 6.4f; a[4] = 0.4f; a[8] = 0f; a[9] = -1.7f; a[10] = Math.max(a[10], 2.4f); a[12] = 0f;
-        } else if (pal == Palette.TWIN) {                        // 大圓嘴、置中在紅藍交界上（嘴內深紅）
-            a[8] = 0f; a[12] = 0f;
-            if (calm && !asleep) { a[13] = 0.75f; a[10] = 2.4f; a[14] = 1.05f; }
-        } else if (pal == Palette.SLOOMBER) {                    // 睡覺：︶ ︶ 閉眼＋小 o 嘴；醒著大張嘴
-            a[8] = 0f; a[12] = 0f;
-            if (asleep) { a[13] = 0.55f; a[10] = 0.9f; a[14] = 1.35f; a[9] = -0.9f; }
-            else if (calm) { a[13] = 0.8f; a[10] = 2.6f; }
-        } else if (pal == Palette.YOLKY) {                       // ︶ ︶ 瞇眼；平常不畫嘴（見 build 的 hideClosedMouth）
-            if (calm) { a[1] = Math.min(a[1], 0.15f); a[2] = 0.8f; }
-            a[3] = 4.8f;
-        } else if (pal == Palette.TANGLE) {                      // ^ ^ 閉眼寬笑
-            if (calm) { a[1] = Math.min(a[1], 0.15f); a[2] = 0.8f; a[10] = 2.8f; a[11] = 0.95f; a[8] = 0f; a[12] = 0f; }
-        } else if (pal == Palette.QUANTUM || pal == Palette.DERVISH || pal == Palette.MOSAIC) {   // 招牌大張嘴
-            a[8] = 0f; a[12] = 0f;
-            if (calm && !asleep) { a[13] = 0.85f; a[10] = 2.8f; a[14] = 1.0f; a[9] = -0.9f; }
-        } else if (pal == Palette.FIRE) {                        // 小點眼、眼距小、小嘴
-            a[0] = 0.42f; a[3] = 4.4f; a[10] = Math.min(a[10], 1.1f); a[8] = 0f; a[12] = 0f;
-        } else {
-            return p;
+        if (p.feral() >= 0.5f) return p;
+        if (pal == Palette.SABER) {
+            float[] a = p.arr();
+            a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
+            a[4] = 0.4f;                    // eyeY
+            a[8] = 0f;                      // mouthX：置中
+            a[9] = -1.55f;                  // mouthY：口吻中間（左右端點剛好黏接兩根劍齒）
+            a[10] = Math.max(a[10], 3.0f);  // mouthW：寬度 3.0（fx = ±1.50）
+            a[12] = 0f;                     // mouthTilt：左右對稱
+            return FaceParams.of(a);
         }
-        return FaceParams.of(a);
+        if (pal == Palette.TWIN) {
+            float[] a = p.arr();
+            if (a[13] > 0.10f) {            // 張嘴時：偏藍紅交界的大圓嘴
+                a[8] = -0.55f;
+                a[10] = Math.max(a[10], 2.70f);
+                a[13] = Math.max(a[13], 0.74f);
+                a[14] = 0.95f;
+                a[15] = Math.max(a[15], 0.65f);
+            }
+            return FaceParams.of(a);
+        }
+        if (pal == Palette.SLOOMBER) {
+            float[] a = p.arr();
+            if (a[1] < 0.15f && a[2] < 0f) { // 睡覺：︶ ︶ ＋ 小 o 嘴
+                a[8] = 0f;
+                a[9] = -1.15f;
+                a[10] = 1.25f;
+                a[12] = 0f;
+                a[13] = 0.62f;
+                a[14] = 0.92f;
+                a[15] = 0f;
+            } else {                         // 醒著：大張嘴
+                a[10] = Math.max(a[10], 2.65f);
+                a[13] = Math.max(a[13], 0.78f);
+                a[15] = Math.max(a[15], 0.72f);
+            }
+            return FaceParams.of(a);
+        }
+        if (pal == Palette.QUANTUM) {        // 量子招牌：深褐大張嘴
+            float[] a = p.arr();
+            a[8] = 0f;
+            a[9] = -1.45f;
+            a[10] = Math.max(a[10], 3.45f);
+            a[12] = 0f;
+            a[13] = Math.max(a[13], 0.86f);
+            a[14] = 0.95f;
+            a[15] = Math.max(a[15], 0.65f);
+            return FaceParams.of(a);
+        }
+        if (pal == Palette.FIRE) {           // 火焰：眼距窄、小點眼、小嘴／小 o 嘴
+            float[] a = p.arr();
+            a[0] *= 0.76f;
+            a[3] = 4.1f;
+            a[4] = -0.25f;
+            a[9] = -1.45f;
+            a[10] = Math.min(a[10], 1.35f);
+            if (a[13] > 0.12f) {
+                a[10] = 1.22f;
+                a[13] = 0.58f;
+                a[14] = 0.95f;
+            }
+            return FaceParams.of(a);
+        }
+        if (pal == Palette.TANGLE) {         // 藤蔓：預設 ^ ^ 閉眼寬笑；張嘴露舌
+            float[] a = p.arr();
+            if (a[13] <= 0.25f) {
+                a[1] = 0f;
+                a[2] = 0.85f;
+                a[10] = Math.max(a[10], 2.65f);
+                a[11] = Math.max(a[11], 0.88f);
+                a[12] = 0f;
+            } else {
+                a[10] = Math.max(a[10], 2.80f);
+                a[15] = Math.max(a[15], 0.85f);
+            }
+            return FaceParams.of(a);
+        }
+        if (pal == Palette.YOLKY) {          // 蛋黃：預設 ︶ ︶ 瞇眼不畫嘴，開心張嘴才畫小嘴
+            float[] a = p.arr();
+            a[3] = 5.2f;
+            a[4] = -0.55f;
+            if (a[13] <= 0.15f) {
+                a[1] = 0f;
+                a[2] = 0.72f;
+            } else {
+                a[9] = -1.60f;
+                a[10] = Math.min(a[10], 1.65f);
+            }
+            return FaceParams.of(a);
+        }
+        return p;
     }
 
     public static List<float[]> build(FaceParams p, boolean lod) {
@@ -458,12 +523,11 @@ public final class SlimeFace {
             }
         }
 
-        // 嘴：水窪史萊姆在平常／害羞（閉嘴微笑）時依 SR2 原作（IMG_4609 / IMG_4610）不畫嘴線，保留純淨水滴眼＋腮紅；
-        // 其餘表情（開心張嘴、驚訝、野化、煩躁等）照常繪製。
+        // 嘴：水窪史萊姆與蛋黃史萊姆在平常（閉嘴）時依 SR2 原作不畫嘴線；開心張嘴、野化等照常繪製。
         float w = p.mouthW(), op = clamp(p.mouthOpen());
         boolean hidePuddleClosedSmile = (pal == Palette.PUDDLE && op <= 0.005f && p.feral() <= 0.05f
                 && p.mouthCurve() >= 0f && p.eyeOpen() > 0.35f)
-                || (pal == Palette.YOLKY && op <= 0.005f && p.feral() <= 0.05f && p.mouthCurve() >= 0f);   // Yolky 平常不畫嘴（SR2）
+                || (pal == Palette.YOLKY && op <= 0.15f && p.feral() <= 0.05f);
         float cx = p.mouthX() + p.lookX() * 0.2f, cy = p.mouthY() + p.lookY() * 0.15f;
         float curve = clamp1(p.mouthCurve()) * (1 - 0.75f * op);
         float tilt = clamp1(p.mouthTilt()) * (1 - 0.75f * op);
@@ -473,13 +537,34 @@ public final class SlimeFace {
         float[] P1 = P(cx, cy - sag * 1.5f);
         float[] ts = new float[segMouth + 1];
         float[][] base = new float[segMouth + 1][];
-        for (int i = 0; i <= segMouth; i++) {
-            ts[i] = (1 - (float) Math.cos(Math.PI * i / segMouth)) / 2;
-            base[i] = bez(P0, P1, P2, ts[i]);
+        boolean isCatMouth = (pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER)
+                && op <= 0.05f && p.feral() <= 0.05f;
+        if (isCatMouth) {
+            float dip = (pal == Palette.SABER) ? 0.52f : 0.46f;
+            float peak = (pal == Palette.SABER) ? 0.34f : 0.28f;
+            float[] L0 = P(cx - w / 2, cy + 0.08f);
+            float[] L1 = P(cx - w / 4, cy - dip);
+            float[] M  = P(cx, cy + peak);
+            float[] R1 = P(cx + w / 4, cy - dip);
+            float[] R2 = P(cx + w / 2, cy + 0.08f);
+            for (int i = 0; i <= segMouth; i++) {
+                float t = i / (float) segMouth;
+                ts[i] = t;
+                if (t <= 0.5f) {
+                    base[i] = bez(L0, L1, M, t * 2.0f);
+                } else {
+                    base[i] = bez(M, R1, R2, (t - 0.5f) * 2.0f);
+                }
+            }
+        } else {
+            for (int i = 0; i <= segMouth; i++) {
+                ts[i] = (1 - (float) Math.cos(Math.PI * i / segMouth)) / 2;
+                base[i] = bez(P0, P1, P2, ts[i]);
+            }
+            float wave = clamp(p.mouthWave()) * WAVE_A * w * (1 - 0.75f * op);
+            if (wave > 0)
+                for (int i = 0; i <= segMouth; i++) base[i] = P(base[i][0], base[i][1] + wave * Math.sin(2 * Math.PI * ts[i]));
         }
-        float wave = clamp(p.mouthWave()) * WAVE_A * w * (1 - 0.75f * op);
-        if (wave > 0)
-            for (int i = 0; i <= segMouth; i++) base[i] = P(base[i][0], base[i][1] + wave * Math.sin(2 * Math.PI * ts[i]));
         float[] rim = lerp3(lerp3(pal.ink, pal.get(Palette.MOUTH), clamp(p.feral())), pal.mouthRim, clamp(op / 0.3f));
         float[][] upper = base;
         if (op > 0.005f) {

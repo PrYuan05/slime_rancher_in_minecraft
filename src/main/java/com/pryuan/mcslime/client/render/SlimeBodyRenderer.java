@@ -76,9 +76,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.visualScale = 1.0F; // LargoSlimeEntity already has Attributes.SCALE = 1.85D
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
         state.isNight = entity.level().isDarkOutside();
-        boolean quantum = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
+        boolean quantumTrail = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
                 || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
-        state.quantumGhosts = quantum
+        state.quantumGhosts = quantumTrail
                 ? QuantumTrail.update(entity, state.x, state.y, state.z, state.bodyRot, (entity.tickCount + partialTick) / 20.0F)
                 : java.util.List.of();
 
@@ -168,9 +168,13 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.BOOM;
             boolean hasFire = state.species == com.pryuan.mcslime.slime.SlimeSpecies.FIRE
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.FIRE;
+            boolean hasSloomber = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER;
+            boolean hasQuantum = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
             boolean hasTwin = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN
                     || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
-            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasTwin;   // Twin：遊戲內是微微發光的半透明果凍
+            boolean hasGlowingBody = hasPhosphor || hasRad || hasBoom || hasFire || hasSloomber || hasTwin;
             float sheenBoost = secStyle != null
                     ? Math.max(bodyStyle.sheenBoost(), secStyle.sheenBoost())
                     : bodyStyle.sheenBoost();
@@ -200,18 +204,6 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species);
             float animSec = state.ageInTicks / 20.0F;
 
-            // Partner：Quantum 殘影——畫在牠之前的位置（世界座標固定），用當時的朝向，0.8 秒淡出
-            for (QuantumTrail.View g : state.quantumGhosts) {
-                poseStack.pushPose();
-                poseStack.translate(g.dx(), g.dy(), g.dz());
-                poseStack.rotateDegrees(Axis.YP, 180.0F - g.bodyRot());
-                poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
-                final float fade = 1.0F - g.age01();
-                collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
-                        (pose, vc) -> SlimeTraitMeshes.emitQuantumGhost(pose, vc, fade, bodyLight));
-                poseStack.popPose();
-            }
-
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, rotDeg);
             poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
@@ -223,6 +215,27 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+
+            // 2b. Quantum Slime: same-mesh translucent ghost afterimages (order 3)
+            //     使用者：只在移動或跳躍後出現，位置是牠之前的位置（QuantumTrail 記錄；殘影固定在世界中、0.8 秒淡出）
+            if (hasQuantum && !state.quantumGhosts.isEmpty()) {
+                int ghostLight = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 12);
+                for (QuantumTrail.View g : state.quantumGhosts) {
+                    poseStack.popPose();
+                    poseStack.pushPose();
+                    poseStack.translate(g.dx(), g.dy(), g.dz());
+                    poseStack.rotateDegrees(Axis.YP, 180.0F - g.bodyRot());
+                    poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
+                    final float fade = 1.0F - g.age01();
+                    collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
+                            (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, ghostLight, overlay,
+                                    0F, 0F, 0F, 0.94F, 1.0F, 0.96F, 0.55F, 0.34F * fade));
+                }
+                poseStack.popPose();
+                poseStack.pushPose();
+                poseStack.rotateDegrees(Axis.YP, rotDeg);
+                poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
+            }
 
             // 3. Soft top-left gloss + belly bounce light + modular Largo 3D traits (order 2..3)
             if (hasHoney) {

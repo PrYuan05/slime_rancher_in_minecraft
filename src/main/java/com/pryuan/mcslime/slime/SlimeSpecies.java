@@ -78,7 +78,7 @@ public enum SlimeSpecies {
     ROCK(
             "rock",
             SlimeDiet.VEGGIE,
-            "slime_carrot",
+            "heart_beet",
             "beach_ball",
             "rock_plort",
             true,
@@ -95,7 +95,7 @@ public enum SlimeSpecies {
     PHOSPHOR(
             "phosphor",
             SlimeDiet.FRUIT,
-            "pogofruit",
+            "cuberry",
             "buzzy_bee",
             "phosphor_plort",
             true,
@@ -146,7 +146,7 @@ public enum SlimeSpecies {
     BATTY(
             "batty",
             SlimeDiet.FRUIT,
-            "pogofruit",
+            "pomegranite",
             "buzzy_bee",
             "batty_plort",
             true,
@@ -163,7 +163,7 @@ public enum SlimeSpecies {
     FLUTTER(
             "flutter",
             SlimeDiet.FRUIT,
-            "mint_mango",
+            "moondew_nectar",
             "buzzy_bee",
             "flutter_plort",
             true,
@@ -214,7 +214,7 @@ public enum SlimeSpecies {
     RAD(
             "rad",
             SlimeDiet.VEGGIE,
-            "slime_carrot",
+            "oca_oca",
             "beach_ball",
             "rad_plort",
             true,
@@ -231,7 +231,7 @@ public enum SlimeSpecies {
     CRYSTAL(
             "crystal",
             SlimeDiet.VEGGIE,
-            "slime_carrot",
+            "odd_onion",
             "beach_ball",
             "crystal_plort",
             true,
@@ -282,7 +282,7 @@ public enum SlimeSpecies {
     QUANTUM(
             "quantum",
             SlimeDiet.FRUIT,
-            null,
+            "phase_lemon",
             "beach_ball",
             "quantum_plort",
             true,
@@ -299,7 +299,7 @@ public enum SlimeSpecies {
     DERVISH(
             "dervish",
             SlimeDiet.FRUIT,
-            null,
+            "prickle_pear",
             "beach_ball",
             "dervish_plort",
             true,
@@ -333,7 +333,7 @@ public enum SlimeSpecies {
     MOSAIC(
             "mosaic",
             SlimeDiet.VEGGIE,
-            null,
+            "silver_parsnip",
             "beach_ball",
             "mosaic_plort",
             true,
@@ -384,7 +384,7 @@ public enum SlimeSpecies {
     TWIN(
             "twin",
             SlimeDiet.FRUIT,
-            null,
+            "polaricherry",
             "beach_ball",
             "twin_plort",
             true,

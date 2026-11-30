@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "mcslime:block/refinery"
+    "particle": "mcslime:block/refinery_casing",
+    "north": "mcslime:block/refinery_casing",
+    "south": "mcslime:block/refinery_terminal_front",
+    "east": "mcslime:block/refinery_casing",
+    "west": "mcslime:block/refinery_casing",
+    "up": "mcslime:block/refinery_casing",
+    "down": "mcslime:block/refinery_casing"
   }
 }

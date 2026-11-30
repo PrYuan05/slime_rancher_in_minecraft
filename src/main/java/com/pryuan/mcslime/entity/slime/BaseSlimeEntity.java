@@ -482,6 +482,9 @@ public class BaseSlimeEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide() && !this.isNoAi()) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+        }
 
         // Client-side Squash & Stretch animation + Radiant sparkles
         if (this.level().isClientSide()) {

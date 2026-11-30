@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mcslime:block/refinery_shell",
+    "front": "mcslime:block/refinery_hatch",
+    "side": "mcslime:block/refinery_shell"
+  }
+}

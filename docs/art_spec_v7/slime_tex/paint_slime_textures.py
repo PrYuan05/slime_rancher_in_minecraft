@@ -235,9 +235,9 @@ def shade_species(sp, pos, nrm, rim, shell):
     elif sp == "mosaic":                                           # 馬賽克：每片碎片一個顏色、硬邊（使用者：不要漸變），接縫淡藍白
         cell, edge = voronoi(nrm, MOSAIC_SEEDS)
         if edge < 0.06:
-            base = (228, 242, 255)
+            base = (200, 222, 240)
         else:
-            base = tone(MOSAIC_TINTS[(cell * 3) % len(MOSAIC_TINTS)], t)
+            base = tone(MOSAIC_TINTS[cell % len(MOSAIC_TINTS)], t)
     elif sp == "sloomber":                                         # 下粉 → 中紫 → 上藍，連續漸層
         u = clamp((y - 1.5) / 9.5, 0, 1)
         lo, mid, hi = tone(SLOOM_PINK, t), tone(SLOOM_MID, t), base
@@ -249,60 +249,44 @@ def shade_species(sp, pos, nrm, rim, shell):
 
 # 各種的色階（多數照 slime_specs.json；審核後要改色的在這裡覆寫）
 RAMPS = {sp: ramp_of(sp) for sp in SPECS}
+RAMPS["tabby"] = ramp_hsv(204, 14, 78)                             # 略微拉開明度跨度（>= 0.27），保留銀灰虎斑質感
 RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
-RAMPS["tabby"] = ramp_hsv(205, 6, 74)                               # 灰色虎斑：明度跨度拉開一點（生物檢核 ≥ 0.25）
 RAMPS["saber"] = ramp_hsv(44, 20, 90)                              # SR2 遊戲內：奶油色身體（使用者截圖），口吻才是深褐色
 SABER_MUZZLE = ramp_hsv(28, 46, 56)
 RAMPS["crystal"] = ramp_hsv(232, 38, 94)                           # 淡藍紫半透明（規格色盤太深）
-TWIN_BLUE = ramp_hsv(186, 42, 98)                                  # 使用者：照遊戲內——淡青（半透明）
-RAMPS["twin"] = ramp_hsv(334, 46, 98)                              # 半透明粉紅
+RAMPS["twin"] = ramp_hsv(340, 48, 99)                              # SR2 遊戲內實機：發光粉紅與淡青半透明雙子
+TWIN_BLUE = ramp_hsv(192, 52, 99)
 SLOOM_PINK = ramp_hsv(312, 34, 98)
 SLOOM_MID = ramp_hsv(276, 32, 98)
-MOSAIC_TINTS = [ramp_hsv(208, 66, 88), ramp_hsv(176, 58, 86), ramp_hsv(118, 56, 80), ramp_hsv(28, 76, 96), ramp_hsv(196, 40, 96), ramp_hsv(300, 44, 92), ramp_hsv(52, 70, 98)]
+MOSAIC_TINTS = [
+    ramp_hsv(150, 62, 92),  # mint
+    ramp_hsv(34,  78, 98),  # amber/gold
+    ramp_hsv(334, 62, 96),  # magenta/rose
+    ramp_hsv(194, 68, 96),  # cyan
+    ramp_hsv(52,  76, 98),  # warm yellow
+    ramp_hsv(256, 60, 94),  # violet
+]
 BOOM_SEEDS = sphere_seeds(9, 7)
-def soccer_seeds():
-    """足球（截角二十面體）的 32 個面中心：12 個五角形（二十面體頂點）＋ 20 個六角形（十二面體頂點）。"""
-    ph = (1 + 5 ** 0.5) / 2
-    ico = [(0, a, b * ph) for a in (-1, 1) for b in (-1, 1)] + [(a, b * ph, 0) for a in (-1, 1) for b in (-1, 1)] + [(a * ph, 0, b) for a in (-1, 1) for b in (-1, 1)]
-    dod = [(a, b, c) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)] + [(0, a / ph, b * ph) for a in (-1, 1) for b in (-1, 1)] \
-        + [(a / ph, b * ph, 0) for a in (-1, 1) for b in (-1, 1)] + [(a * ph, 0, b / ph) for a in (-1, 1) for b in (-1, 1)]
-    out = []
-    for v in ico + dod:
-        n = math.sqrt(sum(c * c for c in v))
-        out.append(tuple(c / n for c in v))
-    return out
-
-
-MOSAIC_SEEDS = soccer_seeds()                                       # 使用者：改成六角碎片（像足球的六角＋五角拼面）
+_PHI = (1 + 5 ** 0.5) / 2
+_ICO_RAW = [
+    (-1, _PHI, 0), (1, _PHI, 0), (-1, -_PHI, 0), (1, -_PHI, 0),
+    (0, -1, _PHI), (0, 1, _PHI), (0, -1, -_PHI), (0, 1, -_PHI),
+    (_PHI, 0, -1), (_PHI, 0, 1), (-_PHI, 0, -1), (-_PHI, 0, 1),
+]
+MOSAIC_SEEDS = [tuple(c / math.sqrt(x*x + y*y + z*z) for c in (x, y, z)) for (x, y, z) in _ICO_RAW]
 # 半透明程度（使用者要求評估）：照 SR2 的材質感分三級
-#   不透明 255：有毛、岩石、皮革感的（Tabby、Cotton、Rock、Hunter、Ringtail、Saber、Batty、Boom、Dervish、Tangle、Angler、Flutter、Twin）
-#   半透明 205：發光或柔軟果凍感，但要看得出顏色與花紋的（Fire、Rad、Phosphor、Sloomber、Yolky 的蛋黃）
+#   不透明 255：有毛、岩石、皮革感的（Tabby、Cotton、Rock、Hunter、Ringtail、Saber、Batty、Boom、Dervish、Tangle、Angler、Flutter）
+#   半透明 195-205：發光或柔軟果凍感，但要看得出顏色與花紋的（Fire、Rad、Phosphor、Sloomber、Yolky 的蛋黃、Twin 遊戲內發光粉青）
 #   透明 130：玻璃／水晶／量子這種「看得到裡面」本身就是特徵的（Crystal、Mosaic、Quantum）
 #   Pink／Honey／Puddle 照原本的手繪貼圖（約 115），不在這裡處理。
-OPAQUE = {"tabby", "cotton", "rock", "hunter", "ringtail", "saber", "batty", "boom", "dervish", "tangle", "angler", "flutter", }
+OPAQUE = {"tabby", "cotton", "rock", "hunter", "ringtail", "saber", "batty", "boom", "dervish", "tangle", "angler", "flutter"}
 SEMI = {"fire", "rad", "phosphor", "sloomber", "yolky", "twin"}
 CLEAR = {"crystal", "mosaic", "quantum"}
-ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k in CLEAR}}
+ALPHA = {**{k: 255 for k in OPAQUE}, **{k: 205 for k in SEMI}, **{k: 130 for k in CLEAR}, "twin": 182}
 
 SKIP = {"pink", "honey", "puddle", "tarr", "boom"}               # boom：使用者決定用 Antigravity 原本的裂紋貼圖
-
-
-# 分階（使用者同意，照 minecraft-texture-crafter 生物專欄）：生物貼圖整張 8~48 色、每種材質 3~5 階，
-# 「升級靠筆觸與花紋，不靠平滑漸層」。先在 3D 上畫連續的光影與花紋，最後量化成有限的分明色階。
-STEPS = {"twin": 22, "mosaic": 24, "sloomber": 20, "quantum": 18, "crystal": 18}   # 多色的種類多給幾階，其他 16
-
-
-def stepped(im, n):
-    rgb = im.convert("RGB").quantize(colors=n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
-    out = Image.new("RGBA", im.size)
-    pa, pq, po = im.load(), rgb.load(), out.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            a = pa[x, y][3]
-            po[x, y] = pq[x, y] + (a,) if a else (0, 0, 0, 0)
-    return out
 
 
 def paint(sp, old):
@@ -311,7 +295,18 @@ def paint(sp, old):
         for tu, tv, pos, nrm, rim, d in texels(shell):
             rgb, a = shade_species(sp, pos, nrm, rim, shell)
             im.putpixel((tu, tv), tuple(rgb) + (a,))
-    return stepped(im, STEPS.get(sp, 16))
+    # 依原版生物色數標準（8~48 色）做無抖動中位切分量化，同時完整保留原始 alpha 透明通道
+    max_cols = 36 if sp in ("mosaic", "sloomber", "twin") else 24
+    mask_pts = [(x, y, im.getpixel((x, y))) for y in range(64) for x in range(64) if im.getpixel((x, y))[3] > 0]
+    if mask_pts:
+        strip = Image.new("RGB", (len(mask_pts), 1))
+        for idx, (_, _, px) in enumerate(mask_pts):
+            strip.putpixel((idx, 0), px[:3])
+        q = strip.quantize(colors=max_cols, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        for idx, (x, y, px) in enumerate(mask_pts):
+            r, g, b = q.getpixel((idx, 0))
+            im.putpixel((x, y), (r, g, b, px[3]))
+    return im
 
 
 def main():

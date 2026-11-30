@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:52:31 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:52:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d9bee69` (`d9bee69bb27d0dc3fe3f602aec3d64db1f42d73e`)
+- **HEAD Commit**: `d29c3c0` (`d29c3c08ca697579123c7326d21437ffd5075e75`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -695,12 +695,8 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d29c3c0` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `d9bee69` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `e83f349` (2026-11-30) feat(slime): Quantum afterimages only after moving or jumping, left at its previous positions — Claude
 - `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
@@ -710,5 +706,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `2ded45e` (2026-11-29) fix: Vacpack no longer clips into the body; slime body textures stepped per the mob texture guide — Claude
 - `d503a98` (2026-11-29) fix(vacpack): hold it by the grip (model shifted so the grip sits at the hand point); softer gunmetal grey — Claude
 - `7b6e664` (2026-11-29) feat(vacpack): SR2-style 3D held model + new inventory icon; texture skill installed — Claude
-- `1701276` (2026-11-29) chore(skills): install minecraft-texture-crafter v2 (adds mob texture guide + inspect_mob_texture.py) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

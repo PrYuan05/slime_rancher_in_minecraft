@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "mcslime:pogofruit",
-    "mcslime:mint_mango"
+    "mcslime:mint_mango",
+    "mcslime:cuberry",
+    "mcslime:phase_lemon",
+    "mcslime:polaricherry",
+    "mcslime:pomegranite",
+    "mcslime:prickle_pear"
   ]
 }

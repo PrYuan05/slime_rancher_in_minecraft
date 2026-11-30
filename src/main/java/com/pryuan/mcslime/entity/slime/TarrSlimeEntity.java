@@ -129,6 +129,9 @@ public class TarrSlimeEntity extends PathfinderMob {
             }
             return;
         }
+        if (!this.isNoAi()) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+        }
 
         int bt = getBiteTicks();
         if (bt > 0 && !isNoAi()) {

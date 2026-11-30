@@ -1,7 +1,36 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/refinery"
+    "facing=south,formed=false": {
+      "model": "mcslime:block/refinery",
+      "y": 0
+    },
+    "facing=south,formed=true": {
+      "model": "mcslime:block/refinery",
+      "y": 0
+    },
+    "facing=west,formed=false": {
+      "model": "mcslime:block/refinery",
+      "y": 90
+    },
+    "facing=west,formed=true": {
+      "model": "mcslime:block/refinery",
+      "y": 90
+    },
+    "facing=north,formed=false": {
+      "model": "mcslime:block/refinery",
+      "y": 180
+    },
+    "facing=north,formed=true": {
+      "model": "mcslime:block/refinery",
+      "y": 180
+    },
+    "facing=east,formed=false": {
+      "model": "mcslime:block/refinery",
+      "y": 270
+    },
+    "facing=east,formed=true": {
+      "model": "mcslime:block/refinery",
+      "y": 270
     }
   }
 }

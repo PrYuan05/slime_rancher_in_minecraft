@@ -29,5 +29,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.REFINERY.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity>> PLORT_MARKET_DISPLAY =
+            BLOCK_ENTITIES.register("plort_market_display", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity::new,
+                    McSlimeBlocks.PLORT_MARKET_BOARD.get(),
+                    McSlimeBlocks.PLORT_PRICE_SIGN.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

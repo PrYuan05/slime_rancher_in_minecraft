@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcslime:cuberry",
+    "minecraft:oak_sapling"
+  ],
+  "result": {
+    "id": "mcslime:cuberry_sapling",
+    "count": 1
+  }
+}

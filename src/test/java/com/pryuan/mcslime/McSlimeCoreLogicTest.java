@@ -137,9 +137,9 @@ class McSlimeCoreLogicTest {
 
     @Test
     void ranchZoneTierClamping() {
-        assertEquals(2, RanchZoneTier.TIER_1.clampRadius(10));
-        assertEquals(4, RanchZoneTier.TIER_2.clampRadius(10));
-        assertEquals(6, RanchZoneTier.TIER_3.clampRadius(10));
+        assertEquals(3, RanchZoneTier.TIER_1.clampRadius(10));
+        assertEquals(5, RanchZoneTier.TIER_2.clampRadius(10));
+        assertEquals(7, RanchZoneTier.TIER_3.clampRadius(10));
         assertEquals(1, RanchZoneTier.TIER_1.clampRadius(0));
     }
 
@@ -170,5 +170,42 @@ class McSlimeCoreLogicTest {
                 0.02f, com.pryuan.mcslime.client.render.SlimeBodyMesh.Params.REST, pt);
         assertTrue(pt[0] < -1.0f, "Smirk must map to negative model X (viewer's RIGHT), got " + pt[0]);
         assertTrue(pt[2] < -5.5f, "Face must project outward along -Z front normal, got " + pt[2]);
+    }
+
+    @Test
+    void corralZonePolygonAndCircleBarrierPhysics() {
+        // Pentagon with diagonal edges
+        var pentagon = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(
+                java.util.List.of(
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0, 0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(6, 0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7, 4),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(3, 7),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-1, 4)
+                ), 64.0, 1, false, false, false);
+        assertFalse(com.pryuan.mcslime.ranch.CorralZoneSavedData.isSelfIntersecting(pentagon.vertices()));
+        assertTrue(com.pryuan.mcslime.ranch.CorralZoneSavedData.polygonArea(pentagon.vertices()) <= 49.0);
+
+        // Slime inside trying to cross bottom wall z=0 -> blocked & bounced inward
+        var res = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(pentagon, 3.0, 64.5, 0.4, 0.1, -0.5, 0.4, false);
+        assertTrue(res.blocked(), "Slime must be blocked by polygon wall");
+        assertTrue(res.newVz() > 0, "Slime must bounce back inward");
+
+        // Cotton Slime jumping above 2-block wall clears normal corral, but is blocked by 4-block High Walls
+        var jumpNormal = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(pentagon, 3.0, 66.2, 0.4, 0.0, -0.5, 0.4, false);
+        assertFalse(jumpNormal.blocked(), "High jump should clear 2-block wall");
+        var highPentagon = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(pentagon.vertices(), 64.0, 1, true, false, false);
+        var jumpHigh = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(highPentagon, 3.0, 66.2, 0.4, 0.0, -0.5, 0.4, false);
+        assertTrue(jumpHigh.blocked(), "4-block High Walls must block high jump");
+
+        // VacPack-launched slime passes through during 1s grace window
+        var vacShot = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(pentagon, 3.0, 64.5, 0.4, 0.0, -0.5, 0.4, true);
+        assertFalse(vacShot.blocked(), "VacPack-launched slime must pass through wall");
+
+        // Circle corral blocks slime crossing radius
+        var circle = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(0.0, 0.0, 4.0, 64.0, 1, false, false, false);
+        var cRes = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(circle, 3.5, 64.5, 0.0, 0.5, 0.2, 0.4, false);
+        assertTrue(cRes.blocked(), "Circle corral must block slime crossing radius");
+        assertTrue(cRes.newVx() < 0, "Circle corral must bounce slime inward");
     }
 }

@@ -1,7 +1,236 @@
 {
-  "parent": "minecraft:block/crop",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "crop": "mcslime:block/water_lettuce_stage1"
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "mcslime:block/water_lettuce_leaf_stage1",
+  "head": "mcslime:block/water_lettuce_head_stage1",
+  "head_top": "mcslime:block/water_lettuce_head_top_stage1",
+  "leaf": "mcslime:block/water_lettuce_leaf_stage1",
+  "leaf2": "mcslime:block/water_lettuce_leaf2_stage2"
+ },
+ "elements": [
+  {
+   "from": [
+    5.0,
+    -1,
+    5.6
+   ],
+   "to": [
+    11.0,
+    6,
+    5.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     5.6
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    5.0,
+    -1,
+    10.4
+   ],
+   "to": [
+    11.0,
+    6,
+    10.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     -1,
+     10.4
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    5.6,
+    -1,
+    5.0
+   ],
+   "to": [
+    5.6,
+    6,
+    11.0
+   ],
+   "faces": {
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     5.6,
+     -1,
+     8.0
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    10.4,
+    -1,
+    5.0
+   ],
+   "to": [
+    10.4,
+    6,
+    11.0
+   ],
+   "faces": {
+    "east": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#leaf",
+     "uv": [
+      5.0,
+      9,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     10.4,
+     -1,
+     8.0
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    6.0,
+    -1,
+    6.0
+   ],
+   "to": [
+    10.0,
+    3,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#head",
+     "uv": [
+      6.0,
+      0,
+      10.0,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#head",
+     "uv": [
+      6.0,
+      0,
+      10.0,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#head",
+     "uv": [
+      6.0,
+      0,
+      10.0,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#head",
+     "uv": [
+      6.0,
+      0,
+      10.0,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#head_top",
+     "uv": [
+      6.0,
+      6.0,
+      10.0,
+      10.0
+     ]
+    }
+   }
   }
+ ]
 }

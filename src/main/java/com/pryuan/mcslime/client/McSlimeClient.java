@@ -91,6 +91,10 @@ public class McSlimeClient {
         event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_MARKET_DISPLAY.get(),
+                com.pryuan.mcslime.client.render.PlortMarketDisplayRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {
