@@ -1,0 +1,4 @@
+honey_slime_sr2.png | https://slimerancher.wiki.gg/images/HoneySlimeIconSR2.png
+puddle_slime_sr2.png | https://slimerancher.wiki.gg/images/PuddleSlimeIconSR2.png
+rad_slime_sr2.png | https://slimerancher.wiki.gg/images/RadSlimeIconSR2.png
+quantum_slime_sr2.png | https://slimerancher.wiki.gg/images/QuantumSlimeIconSR2.png

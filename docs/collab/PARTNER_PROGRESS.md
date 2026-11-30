@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 03:03:49 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 03:05:50 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `09697de` (`09697de6d68db5a7d9fae81c2dd1b4c7b582ab44`)
+- **HEAD Commit**: `bea20f1` (`bea20f120357a3c683f74c0845f6728bb36c97e0`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -131,6 +131,7 @@ A	docs/art_spec_v7/review/chickens_v2_upgrade.png
 A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/slime_icons_v1.png
 A	docs/art_spec_v7/review/slime_icons_v2.png
+A	docs/art_spec_v7/review/slime_icons_v3.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
@@ -262,6 +263,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `bea20f1` (2026-11-30) art(item): slime icons back to 16x16 stepped pixel art with the in-game face (ink 1x2 eyes, thin mouth, in-game mouth colours) and hand-placed features — Claude
 - `09697de` (2026-11-30) art(item): slime icons v2 at 32x32, in-game face (ink oval eyes with glint, thin smile, in-game mouth colours) and finer species features — Claude
 - `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
 - `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
@@ -271,5 +273,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
 - `023fc0a` (2026-11-30) Merge origin/main (stage 5/6: crops, fruit trees, refinery, plort market, towers, corrals) into partner/ai-collab — Claude
 - `d29c3c0` (2026-11-30) docs(collab): partner progress auto-sync — Claude
-- `d9bee69` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
