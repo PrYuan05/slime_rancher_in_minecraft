@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:46:01 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:50:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d4464a6` (`d4464a629aa381fd0baebd19371cfc206edba4e3`)
+- **HEAD Commit**: `e83f349` (`e83f349d9bf5204675856d4016bccca1352da7b9`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -589,6 +589,7 @@ A	docs/art_spec_v7/review/batch4_shapes_v3_vs_sr2.png
 A	docs/art_spec_v7/review/batch4_vs_sr2.png
 A	docs/art_spec_v7/review/body_textures_before_after.png
 A	docs/art_spec_v7/review/body_textures_new_all.png
+A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/saber_ingame_style_boom_original.png
 A	docs/art_spec_v7/review/saber_twin_fire_closeup.png
 A	docs/art_spec_v7/review/slimes_before_after_v2.png
@@ -619,6 +620,8 @@ A	docs/collab/BATCH4_FOLLOWUP.md
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
+A	src/main/java/com/pryuan/mcslime/client/render/QuantumTrail.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
@@ -692,7 +695,13 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `e83f349` (2026-11-30) feat(slime): Quantum afterimages only after moving or jumping, left at its previous positions — Claude
 - `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `6646649` (2026-11-30) feat(slime): Sloomber bell shape; Quantum afterimages as round translucent jelly copies — Claude
 - `aa73b32` (2026-11-30) feat(slime): Mosaic hexagon panes, Dervish cyclone, Fire connected flame sheet, Twin in-game colours — Claude
@@ -702,5 +711,4 @@ A	tools/texture_audit/inspect_texture.py
 - `7b6e664` (2026-11-29) feat(vacpack): SR2-style 3D held model + new inventory icon; texture skill installed — Claude
 - `1701276` (2026-11-29) chore(skills): install minecraft-texture-crafter v2 (adds mob texture guide + inspect_mob_texture.py) — Claude
 - `e324b31` (2026-11-29) docs(collab): partner progress auto-sync — Claude
-- `a701018` (2026-11-29) docs(batch4): reference library (front / expressions / in-game / angles) and follow-up sheet for Antigravity — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
