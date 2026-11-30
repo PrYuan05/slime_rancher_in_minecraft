@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:36:38 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:43:01 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c764654` (`c764654abdc01988b4cd39416f3a1da40b3fe6ad`)
+- **HEAD Commit**: `69b8ec2` (`69b8ec2c2ed5832cc0cddbc2f95bcb3942dc6677`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -130,6 +130,7 @@ A	docs/art_spec_v7/review/chickens_v1_side.png
 A	docs/art_spec_v7/review/chickens_v2_upgrade.png
 A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
+A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
 M	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/vacpack/build_vacpack.py
@@ -227,7 +228,13 @@ M	src/main/resources/data/mcslime/worldgen/biome/rainbow_fields.json
 M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
 - `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
 - `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
 - `023fc0a` (2026-11-30) Merge origin/main (stage 5/6: crops, fruit trees, refinery, plort market, towers, corrals) into partner/ai-collab — Claude
@@ -237,5 +244,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `6646649` (2026-11-30) feat(slime): Sloomber bell shape; Quantum afterimages as round translucent jelly copies — Claude
 - `aa73b32` (2026-11-30) feat(slime): Mosaic hexagon panes, Dervish cyclone, Fire connected flame sheet, Twin in-game colours — Claude
-- `3ce89f4` (2026-11-30) feat(stage6): live Plort Market BER, 3x 1x1x3 SR2 Upgrade Towers, Polygon/Circle Corral barrier physics, and Partner 3D VacPack — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->
