@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  */
 public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
     /** Barrel axis. Shifted so the brown handle (where the player holds it) sits at the old model's grip point. */
-    private static final float AX = 8.0f, AY = 3.6f, Z0 = -20.4f;
+    private static final float AX = 8.0f, AY = 8.4f, Z0 = -19.9f;     // handle centre at (8, 8, 8): the item pivot
     /** Low-poly on purpose (Minecraft-ish facets): 8-sided revolutions, flat-shaded faces. */
     private static final int SEG = 8;
     /** centre of the current revolution axis (barrel by default; the tank ball sits lower and further back) */

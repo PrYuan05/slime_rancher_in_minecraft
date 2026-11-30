@@ -17,7 +17,7 @@
     ],
     "fallback": {
       "type": "minecraft:special",
-      "base": "mcslime:item/vacpack_held",
+      "base": "mcslime:item/vacpack_mesh",
       "model": {
         "type": "mcslime:vacpack"
       },

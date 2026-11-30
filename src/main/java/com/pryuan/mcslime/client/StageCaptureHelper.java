@@ -817,6 +817,8 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, groundY + 0.2, 1.5, 120.0F, 12.0F);
         } else if (t == 88) {
             grab(mc, "vacpack_thirdperson_back.png");
+        } else if (t == 89) {
+            grab(mc, "vacpack_thirdperson_back2.png");
         } else if (t == 90) {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         } else if (t == 100) {
