@@ -60,7 +60,7 @@ public final class McSlimeHudOverlay {
         final int CW = 32, CH = 44, GAP = 5;
         int total = cards * CW + (cards - 1) * GAP;
         int x0 = (gui.guiWidth() - total) / 2;
-        int y0 = gui.guiHeight() - 80 - CH;      // above the stat bars
+        int y0 = gui.guiHeight() - CH - 12;      // in the hotbar's place; the stat bars move up above the cards
         for (int i = 0; i < cards; i++) {
             boolean water = i == 4;
             int hb = water ? -1 : com.pryuan.mcslime.vacpack.VacHotbar.hotbarIndex(player, vac, i);

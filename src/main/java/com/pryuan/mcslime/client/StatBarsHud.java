@@ -24,7 +24,10 @@ public final class StatBarsHud {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (p == null || mc.gui.hud.isHidden() || mc.gameMode == null || !mc.gameMode.canHurtPlayer()) return;
-        int cx = g.guiWidth() / 2, base = g.guiHeight() - 47;
+        // Vacpack equipped (V): the big cards take the bottom, so the bars sit above them (clear of the name pill)
+        boolean vacMode = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).isEquipped()
+                && p.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem;
+        int cx = g.guiWidth() / 2, base = g.guiHeight() - (vacMode ? 90 : 47);
         int lx = cx - 91, rx = cx + 91 - W;
 
         // left column: health, armour
