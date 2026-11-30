@@ -67,7 +67,7 @@
   "gui.mcslime.emerald_pouch.balance": "Balance: %s Emeralds",
   "gui.mcslime.emerald_pouch.withdraw": "Withdraw %s",
   "gui.mcslime.emerald_pouch.deposit": "Deposit %s",
-  "gui.mcslime.refinery.title": "Interactive Refinery",
+  "gui.mcslime.refinery.title": "Refinery",
   "gui.mcslime.market.title": "Villager Plort Market",
   "gui.mcslime.slimepedia.title": "Slimepedia",
   "message.mcslime.slime.pet": "You petted %s! It looks thrilled! (Friendship %s/5)",
@@ -286,5 +286,11 @@
   "message.mcslime.ranch.garden_built": "Garden plot ready!",
   "message.mcslime.ranch.garden_blocked": "Something is in the way",
   "message.mcslime.ranch.garden_removed": "Garden removed",
-  "message.mcslime.ranch.no_garden": "Stand in a garden to remove it"
+  "message.mcslime.ranch.no_garden": "Stand in a garden to remove it",
+  "gui.mcslime.refinery.hint": "Right-click the refinery holding plorts, or shoot them in",
+  "gui.mcslime.refinery.owned": "You already have this upgrade",
+  "gui.mcslime.refinery.owned_short": "OWNED",
+  "gui.mcslime.refinery.missing": "Need %s more %s",
+  "gui.mcslime.refinery.no_money": "%s more emeralds needed",
+  "gui.mcslime.refinery.done": "Made: %s"
 }

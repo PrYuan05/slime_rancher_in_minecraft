@@ -219,9 +219,94 @@ def coin():
     return c
 
 
+def water_tank():
+    """Round glass tank full of water with a navy cap and a droplet."""
+    c = C()
+    c.rect(11, 4, 20, 7, NAVY)                       # cap
+    c.rect(12, 5, 19, 5, NAVY_L)
+    c.disc(16, 18, 11, hx('D6EEFF'))                 # glass
+    c.disc(16, 19, 9, SKY)                           # water
+    for x in range(6, 27):                            # water surface wave
+        y = 14 + int(round(math.sin(x * 0.7)))
+        c.px(x, y, SKY_L)
+    c.rect(10, 12, 11, 15, WHITE)                     # glass glint
+    c.disc(22, 22, 2.2, WHITE)                        # bubble
+    c.outline()
+    return c
+
+
+def tank_booster():
+    """Navy tank with a big green up-arrow (more room per slot)."""
+    c = C()
+    c.rect(8, 9, 23, 27, NAVY)
+    c.rect(9, 10, 22, 11, NAVY_L)
+    c.rect(11, 6, 20, 8, YEL)
+    for i in range(7):                                # arrow head
+        c.rect(16 - i, 12 + i, 15 + i, 12 + i, GREEN)
+    c.rect(13, 19, 18, 24, GREEN)
+    c.rect(14, 13, 15, 16, GREEN_L)
+    c.outline()
+    return c
+
+
+def jetpack():
+    """Twin yellow thrusters with orange flames."""
+    c = C()
+    for x0 in (7, 17):
+        c.rect(x0, 5, x0 + 7, 19, YEL)
+        c.rect(x0 + 1, 6, x0 + 2, 17, YEL_L)
+        c.rect(x0, 19, x0 + 7, 21, NAVY)
+        c.rect(x0 + 2, 22, x0 + 5, 24, hx('FF8A2A'))
+        c.rect(x0 + 3, 25, x0 + 4, 28, hx('FFD24A'))
+    c.rect(14, 9, 17, 13, NAVY)                       # strap between
+    c.outline()
+    return c
+
+
+def pulse_wave():
+    """Pink core with two expanding rings (pushes slimes away)."""
+    c = C()
+    c.ring(16, 16, 14, 2, SKY)
+    c.ring(16, 16, 10, 2, SKY_L)
+    c.disc(16, 16, 6, PINK)
+    c.disc(15, 15, 2, WHITE)
+    c.outline()
+    return c
+
+
+def whistle():
+    """Cream whistle with a pink ribbon and music notes."""
+    c = C()
+    c.disc(13, 19, 7, CREAM)
+    c.rect(13, 13, 26, 18, CREAM)
+    c.rect(22, 12, 26, 13, CREAM_D)
+    c.disc(13, 19, 3, CREAM_D)
+    c.rect(4, 22, 7, 25, PINK)                        # ribbon
+    c.rect(20, 4, 21, 10, NAVY)                       # note
+    c.disc(19, 10, 2, NAVY)
+    c.rect(26, 5, 27, 9, NAVY)
+    c.disc(25, 9, 1.6, NAVY)
+    c.outline()
+    return c
+
+
+def owned():
+    """Green check badge (upgrade already installed)."""
+    c = C()
+    c.disc(16, 16, 12, GREEN)
+    for i in range(5):
+        c.rect(9 + i, 15 + i, 10 + i, 16 + i, WHITE)
+    for i in range(9):
+        c.rect(14 + i, 19 - i, 15 + i, 20 - i, WHITE)
+    c.outline()
+    return c
+
+
 ICONS = {'high_walls': high_walls, 'lower_walls': low_walls, 'air_net': air_net, 'solar_shield': solar,
          'trash': trash, 'round_corral': round_corral, 'poly_corral': poly_corral, 'garden': garden,
-         'undo': undo, 'cancel': cancel, 'coin': coin}
+         'undo': undo, 'cancel': cancel, 'coin': coin,
+         'water_tank': water_tank, 'tank_booster': tank_booster, 'jetpack': jetpack, 'pulse_wave': pulse_wave,
+         'companion_whistle': whistle, 'owned': owned}
 
 
 def main():

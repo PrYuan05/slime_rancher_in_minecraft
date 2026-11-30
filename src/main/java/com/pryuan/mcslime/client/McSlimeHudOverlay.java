@@ -117,7 +117,7 @@ public final class McSlimeHudOverlay {
     private static final java.util.Map<Identifier, Boolean> FLAT_TEX = new java.util.HashMap<>();
 
     /** Flat items (plorts, spawn-egg faces, food): blit the 16 px texture enlarged. 3D block items return false. */
-    private static boolean drawBigIcon(GuiGraphicsExtractor gui, ItemStack icon, int x, int y, int size) {
+    public static boolean drawBigIcon(GuiGraphicsExtractor gui, ItemStack icon, int x, int y, int size) {
         if (icon.isEmpty()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(icon.getItem());
         Identifier tex = Identifier.fromNamespaceAndPath(key.getNamespace(), "textures/item/" + key.getPath() + ".png");

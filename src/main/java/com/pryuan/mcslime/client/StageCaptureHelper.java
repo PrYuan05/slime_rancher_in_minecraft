@@ -116,6 +116,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioSlope(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_refinery".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -189,6 +191,8 @@ public final class StageCaptureHelper {
             tickStageSlope(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
+        } else if ("review_refinery".equals(CAPTURE_STAGE)) {
+            tickStageRefinery(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -800,6 +804,53 @@ public final class StageCaptureHelper {
         } else if (t == 224) {
             mc.stop();
         }
+    }
+
+    // Partner：精煉廠新介面（輪播、需要的粉晶、缺什麼、已擁有），-Dmcslime.captureStage=review_refinery
+    private static final net.minecraft.core.BlockPos REF_POS = new net.minecraft.core.BlockPos(0, 120, 0);
+
+    private static com.pryuan.mcslime.block.RefineryBlockEntity refinery(IntegratedServer server) {
+        return server.overworld().getBlockEntity(REF_POS) instanceof com.pryuan.mcslime.block.RefineryBlockEntity r ? r : null;
+    }
+
+    private static void tickStageRefinery(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                server.overworld().setBlockAndUpdate(REF_POS, com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY.get().defaultBlockState());
+                var r = refinery(server);
+                if (r != null) r.depositMaterial("mcslime:pink_plort", 8);
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).deposit(40);
+                p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+            });
+        } else if (t == 30) {
+            mc.gui.setScreen(new com.pryuan.mcslime.client.screen.RefineryScreen(REF_POS));
+        } else if (t == 40) {
+            grab(mc, "refinery_water_tank.png");
+            pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);   // missing puddle plorts
+        } else if (t == 44) {
+            grab(mc, "refinery_missing.png");
+        } else if (t == 46) {
+            server.execute(() -> { var r = refinery(server); if (r != null) r.depositMaterial("mcslime:puddle_plort", 4); });
+        } else if (t == 56) {
+            pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+        } else if (t == 70) {
+            grab(mc, "refinery_bought.png");
+            server.execute(() -> McSlimeMod.LOGGER.info("[RefCheck] water tank={} balance={} stored={}",
+                    server.getPlayerList().getPlayers().getFirst().getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).hasWaterTank(),
+                    server.getPlayerList().getPlayers().getFirst().getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).getBalance(),
+                    refinery(server) == null ? null : refinery(server).getStoredMaterials()));
+            pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+        } else if (t == 76) {
+            grab(mc, "refinery_next.png");
+        } else if (t == 82) {
+            mc.stop();
+        }
+    }
+
+    private static void pressKey(Minecraft mc, int key) {
+        if (mc.gui.screen() != null) mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(key, 0, 0));
     }
 
     // Partner：真空槍吸物品進槍（不進背包）、吸方塊、HUD 卡片在原版快捷欄上方，-Dmcslime.captureStage=review_vacblock
