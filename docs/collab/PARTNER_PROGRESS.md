@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:55:15 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:58:17 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `0502bf2` (`0502bf2494a82439d8f80cea4f57989a4996fff0`)
+- **HEAD Commit**: `f3fb469` (`f3fb469087aaa0af6c0b216649ccc09af58d9428`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -129,10 +129,13 @@ A	docs/art_spec_v7/review/chickens_v1_back.png
 A	docs/art_spec_v7/review/chickens_v1_side.png
 A	docs/art_spec_v7/review/chickens_v2_upgrade.png
 A	docs/art_spec_v7/review/quantum_trail.png
+A	docs/art_spec_v7/review/slime_icons_v1.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
 A	docs/art_spec_v7/review/vacuum_v1.png
+A	docs/art_spec_v7/slime_icons/paint_slime_icons.py
+A	docs/art_spec_v7/slime_icons/previews/slime_icons.png
 M	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/vacpack/build_vacpack.py
 A	docs/art_spec_v7/vacpack/generated/items/vacpack.json
@@ -215,25 +218,50 @@ A	src/main/resources/assets/mcslime/textures/entity/chicken/stony_chick.png
 A	src/main/resources/assets/mcslime/textures/entity/chicken/stony_hen.png
 A	src/main/resources/assets/mcslime/textures/entity/chicken/thunder_chick.png
 A	src/main/resources/assets/mcslime/textures/entity/chicken/thundercluck.png
+M	src/main/resources/assets/mcslime/textures/item/angler_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/batty_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/boom_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/briar_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/briar_hen_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/candied_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/candied_hen_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/cotton_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/crystal_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/dervish_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/elder_hen_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/elder_roostro_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/fire_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/flutter_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/honey_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/hunter_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/mosaic_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/painted_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/painted_hen_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/phosphor_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/pink_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/puddle_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/quantum_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/rad_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/ringtail_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/rock_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/saber_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/sea_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/sea_hen_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/sloomber_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/stony_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/stony_hen_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/tabby_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/tangle_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/thunder_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/thundercluck_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/twin_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/yolky_slime_spawn_egg.png
 M	src/main/resources/data/mcslime/worldgen/biome/rainbow_fields.json
 M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
 - `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
 - `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
@@ -243,5 +271,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `d29c3c0` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `d9bee69` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `e83f349` (2026-11-30) feat(slime): Quantum afterimages only after moving or jumping, left at its previous positions — Claude
-- `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
