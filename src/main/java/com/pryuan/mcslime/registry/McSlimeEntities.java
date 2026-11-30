@@ -1,7 +1,10 @@
 package com.pryuan.mcslime.registry;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.entity.chicken.SRChickenBreed;
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.entity.slime.GordoSlimeEntity;
 import com.pryuan.mcslime.entity.slime.LargoSlimeEntity;
@@ -222,6 +225,23 @@ public final class McSlimeEntities {
                 return c;
             }, MobCategory.CREATURE, b -> b.sized(0.35F, 0.42F).clientTrackingRange(8));
 
+    /** The other SR2 breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder), keyed by variant id. */
+    public static final Map<String, DeferredHolder<EntityType<?>, EntityType<SRChickenEntity>>> EXTRA_CHICKENS = new LinkedHashMap<>();
+
+    static {
+        for (String v : SRChickenBreed.allVariants()) {
+            if (v.equals(SRChickenEntity.HEN_HEN) || v.equals(SRChickenEntity.ROOSTRO) || v.equals(SRChickenEntity.CHICKADOO)) continue;
+            SRChickenBreed.Stage stage = SRChickenBreed.stageOf(v);
+            float w = stage == SRChickenBreed.Stage.CHICK ? 0.35F : (stage == SRChickenBreed.Stage.ROOSTER ? 0.6F : 0.55F);
+            float h = stage == SRChickenBreed.Stage.CHICK ? 0.42F : (stage == SRChickenBreed.Stage.ROOSTER ? 0.72F : 0.65F);
+            EXTRA_CHICKENS.put(v, ENTITIES.registerEntityType(v, (type, level) -> {
+                SRChickenEntity c = new SRChickenEntity(type, level);
+                c.setVariant(v);
+                return c;
+            }, MobCategory.CREATURE, b -> b.sized(w, h).clientTrackingRange(8)));
+        }
+    }
+
     public static EntityType<BaseSlimeEntity> getSlimeType(SlimeSpecies species) {
         return switch (species) {
             case HONEY -> HONEY_SLIME.get();
@@ -255,7 +275,8 @@ public final class McSlimeEntities {
         return switch (variant) {
             case SRChickenEntity.ROOSTRO -> ROOSTRO.get();
             case SRChickenEntity.CHICKADOO -> CHICKADOO.get();
-            default -> HEN_HEN.get();
+            case SRChickenEntity.HEN_HEN -> HEN_HEN.get();
+            default -> EXTRA_CHICKENS.containsKey(variant) ? EXTRA_CHICKENS.get(variant).get() : HEN_HEN.get();
         };
     }
 
@@ -291,6 +312,9 @@ public final class McSlimeEntities {
         event.put(HEN_HEN.get(), SRChickenEntity.createChickenAttributes().build());
         event.put(ROOSTRO.get(), SRChickenEntity.createChickenAttributes().build());
         event.put(CHICKADOO.get(), SRChickenEntity.createChickenAttributes().build());
+        for (var holder : EXTRA_CHICKENS.values()) {
+            event.put(holder.get(), SRChickenEntity.createChickenAttributes().build());
+        }
     }
 
     private McSlimeEntities() {}

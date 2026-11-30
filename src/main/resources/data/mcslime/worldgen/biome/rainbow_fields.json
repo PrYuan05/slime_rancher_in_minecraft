@@ -70,6 +70,24 @@
               "type": "mcslime:roostro",
               "count": 1,
               "weight": 6
+            },
+            {
+              "type": "mcslime:stony_hen",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 4
+            },
+            {
+              "type": "mcslime:briar_hen",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 4
             }
           ],
           "monster": [

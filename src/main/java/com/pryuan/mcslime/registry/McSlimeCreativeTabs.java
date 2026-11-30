@@ -133,6 +133,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.HEN_HEN_SPAWN_EGG.get());
                         out.accept(McSlimeItems.ROOSTRO_SPAWN_EGG.get());
                         out.accept(McSlimeItems.CHICKADOO_SPAWN_EGG.get());
+                        McSlimeItems.CHICKEN_SPAWN_EGGS.values().forEach(egg -> out.accept(egg.get()));
                     }).build());
 
     private McSlimeCreativeTabs() {}

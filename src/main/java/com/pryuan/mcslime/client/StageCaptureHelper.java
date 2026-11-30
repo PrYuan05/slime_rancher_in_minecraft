@@ -94,6 +94,14 @@ public final class StageCaptureHelper {
             SlimeBodyRenderer.debugSetSnapFace(true);
             if ("stage6_wave3".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage6Wave3(server));
+            } else if ("review_quantum".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioQuantum(server));
+            } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacpack(server));
+            } else if ("review_chickens".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioAllChickens(server));
+            } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage5Farm(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -143,6 +151,14 @@ public final class StageCaptureHelper {
         int t = ticksInWorld - 40;
         if ("stage6_wave3".equals(CAPTURE_STAGE)) {
             tickStage6Wave3(mc, server, t);
+        } else if ("review_quantum".equals(CAPTURE_STAGE)) {
+            tickStageQuantum(mc, server, t);
+        } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
+            tickStageVacpack(mc, server, t);
+        } else if ("review_chickens".equals(CAPTURE_STAGE)) {
+            tickStageAllChickens(mc, server, t);
+        } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
+            tickStageVacuum(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -439,6 +455,226 @@ public final class StageCaptureHelper {
         } else if (t == 72) {
             grab(mc, "closeup_3q.png");
         } else if (t == 80) {
+            mc.stop();
+        }
+    }
+
+    // Partner：Quantum 殘影審核：一隻往右滑行、一隻原地起跳，-Dmcslime.captureStage=review_quantum
+    private static void setupStudioQuantum(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(), -2.5, groundY, 0.0, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(), 1.8, groundY, 0.0, SlimeExpression.HAPPY);
+    }
+
+    private static void tickStageQuantum(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY + 1.2, 7.0, 180.0F, 10.0F);
+        }
+        if (t >= 30 && t <= 70) {
+            server.execute(() -> {
+                java.util.List<BaseSlimeEntity> qs = new java.util.ArrayList<>();
+                for (Entity e : server.overworld().getAllEntities()) if (e instanceof BaseSlimeEntity b) qs.add(b);
+                qs.sort(java.util.Comparator.comparingDouble(Entity::getX));
+                if (qs.size() >= 2) {
+                    BaseSlimeEntity mover = qs.get(0), jumper = qs.get(1);
+                    mover.setPos(mover.getX() + 0.09, mover.getY(), mover.getZ());           // 往右滑
+                    if (t == 52) jumper.setDeltaMovement(0, 0.55, 0);                          // 原地跳
+                }
+            });
+        }
+        if (t == 60) {
+            grab(mc, "quantum_trail.png");
+        } else if (t == 66) {
+            grab(mc, "quantum_trail_later.png");
+        } else if (t == 90) {
+            grab(mc, "quantum_idle.png");
+        } else if (t == 96) {
+            mc.stop();
+        }
+    }
+
+    // Partner：真空槍吸入過程（史萊姆、雞、晶粉依序被吸）與格子圖示，-Dmcslime.captureStage=review_vacuum
+    private static void setupStudioVacuum(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity
+                    || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        player.getInventory().setSelectedSlot(0);
+        com.pryuan.mcslime.vacpack.VacpackInventoryModel vac = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        for (int i = 0; i < 4; i++) vac.getSlot(i).clear();
+        vac.tryInsert("slime:tabby:radiant", 3);
+        player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        sceneBuilt = true;
+    }
+
+    /** Vacuum targets need physics (no-AI display mobs would not fly toward the nozzle). */
+    private static void wakeVacTargets(IntegratedServer server) {
+        for (Entity e : server.overworld().getAllEntities()) {
+            if (e instanceof net.minecraft.world.entity.Mob m) m.setNoAi(false);
+        }
+    }
+
+    private static void vacPulse(IntegratedServer server) {
+        server.execute(() -> {
+            if (server.getPlayerList().getPlayers().isEmpty()) return;
+            com.pryuan.mcslime.item.VacpackItem.vacuumPulse(server.overworld(), server.getPlayerList().getPlayers().getFirst());
+        });
+    }
+
+    private static void tickStageVacuum(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 0.4, 5.0, 180.0F, 14.0F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 30) {
+            server.execute(() -> { spawnStudioSlime(server.overworld(), McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, -0.5, SlimeExpression.HAPPY); wakeVacTargets(server); });
+        } else if (t == 70) {
+            server.execute(() -> { spawnReviewChicken(server.overworld(), "hen_hen", 0.0, -0.8); wakeVacTargets(server); });
+        } else if (t == 110) {
+            server.execute(() -> {
+                net.minecraft.world.entity.item.ItemEntity plort = new net.minecraft.world.entity.item.ItemEntity(server.overworld(),
+                        0.5, groundY + 0.2, -0.5, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get()));
+                plort.setDeltaMovement(0, 0, 0);
+                server.overworld().addFreshEntity(plort);
+            });
+        }
+        // suction pulses (holding right click repeats every ~4 ticks)
+        if ((t >= 40 && t <= 64) || (t >= 80 && t <= 104) || (t >= 120 && t <= 144)) {
+            if (t % 3 == 0) vacPulse(server);
+        }
+        for (int base : new int[] {40, 80, 120}) {
+            int k = t - base;
+            if (k == 3 || k == 6 || k == 9 || k == 12 || k == 15) {
+                String what = base == 40 ? "slime" : (base == 80 ? "chicken" : "plort");
+                grab(mc, "vacuum_" + what + "_" + (k / 3) + ".png");
+            }
+        }
+        if (t == 156) {
+            grab(mc, "vacuum_hud.png");
+        } else if (t == 160) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            server.execute(() -> { spawnStudioSlime(server.overworld(), McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, -0.5, SlimeExpression.HAPPY); wakeVacTargets(server); });
+        } else if (t > 170 && t <= 190 && t % 3 == 0) {
+            vacPulse(server);
+            if (t == 177 || t == 183) grab(mc, "vacuum_thirdperson_" + t + ".png");
+        } else if (t == 200) {
+            mc.stop();
+        }
+    }
+
+    // Partner：SR2 全部雞種審核（前排成雞 10 種、後排小雞 7 種），-Dmcslime.captureStage=review_chickens
+    private static void setupStudioAllChickens(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        java.util.List<String> adults = com.pryuan.mcslime.entity.chicken.SRChickenBreed.adultVariants();
+        java.util.List<String> chicks = new java.util.ArrayList<>();
+        for (String v : com.pryuan.mcslime.entity.chicken.SRChickenBreed.allVariants()) {
+            if (!adults.contains(v)) chicks.add(v);
+        }
+        for (int i = 0; i < adults.size(); i++) {
+            spawnReviewChicken(level, adults.get(i), (i - (adults.size() - 1) / 2.0) * 0.95, -0.4);
+        }
+        for (int i = 0; i < chicks.size(); i++) {
+            spawnReviewChicken(level, chicks.get(i), (i - (chicks.size() - 1) / 2.0) * 0.95, 1.0);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void spawnReviewChicken(ServerLevel level, String variant, double x, double z) {
+        com.pryuan.mcslime.entity.chicken.SRChickenEntity c =
+                McSlimeEntities.getChickenType(variant).create(level, EntitySpawnReason.COMMAND);
+        if (c == null) return;
+        c.setVariant(variant);
+        c.setPos(x + 0.5, groundY, z + 0.5);
+        c.setNoAi(true);
+        c.setYRot(0.0F); c.setYBodyRot(0.0F); c.setYHeadRot(0.0F);
+        level.addFreshEntity(c);
+    }
+
+    private static void tickStageAllChickens(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY - 0.2, 6.4, 180.0F, 14.0F);
+        } else if (t == 42) {
+            grab(mc, "chickens_all_front.png");
+        } else if (t == 48) {
+            setCamera(server, -1.9, groundY - 0.9, 3.3, 180.0F, 10.0F);
+        } else if (t == 72) {
+            grab(mc, "chickens_left_close.png");
+        } else if (t == 78) {
+            setCamera(server, 2.9, groundY - 0.9, 3.3, 180.0F, 10.0F);
+        } else if (t == 102) {
+            grab(mc, "chickens_right_close.png");
+        } else if (t == 108) {
+            setCamera(server, 6.6, groundY - 0.4, 3.6, 125.0F, 14.0F);
+        } else if (t == 132) {
+            grab(mc, "chickens_side.png");
+        } else if (t == 138) {
+            setCamera(server, 0.5, groundY - 0.2, -5.0, 0.0F, 16.0F);
+        } else if (t == 162) {
+            grab(mc, "chickens_back.png");
+        } else if (t == 168) {
+            // Thundercluck close-up (it is the 8th adult: x = (7 - 4.5) * 0.95 + 0.5)
+            setCamera(server, 4.2, groundY - 0.95, 1.5, 135.0F, 8.0F);
+        } else if (t == 192) {
+            grab(mc, "chickens_thundercluck_close.png");
+        } else if (t == 200) {
+            mc.stop();
+        }
+    }
+
+    // Partner：真空槍審核（第一人稱手持、物品欄圖示、丟在地上），-Dmcslime.captureStage=review_vacpack
+    private static void setupStudioVacpack(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get()));
+        player.getInventory().setSelectedSlot(0);
+        spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), 0.0, groundY, -3.0, SlimeExpression.HAPPY);
+    }
+
+    private static void tickStageVacpack(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY + 0.2, 1.5, 180.0F, 12.0F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        } else if (t == 60) {
+            grab(mc, "vacpack_thirdperson.png");
+        } else if (t == 62) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        } else if (t == 64) {
+            setCamera(server, 0.0, groundY + 0.2, 1.5, 120.0F, 12.0F);
+        } else if (t == 88) {
+            grab(mc, "vacpack_thirdperson_back.png");
+        } else if (t == 90) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 100) {
+            grab(mc, "vacpack_firstperson.png");
+        } else if (t == 104) {
+            if (mc.player != null) mc.player.getInventory().setSelectedSlot(1);
+        } else if (t == 124) {
+            grab(mc, "plort_firstperson.png");
+        } else if (t == 130) {
             mc.stop();
         }
     }

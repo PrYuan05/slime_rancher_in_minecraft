@@ -29,10 +29,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.List;
 
 /**
- * Slime Rancher 2 Chickens: Hen Hen, Roostro, and Chickadoo!
- * - Hen Hen automatically breeds a Chickadoo when a Roostro is nearby (and coop isn't overcrowded < 10)
+ * Slime Rancher 2 Chickens: Hen Hen, Roostro, Chickadoo and the other SR2 breeds ({@link SRChickenBreed}).
+ * - A hen automatically lays a chick of its own breed when any rooster is nearby (and coop isn't overcrowded < 10)
  * - Players can also feed seeds to speed up breeding
- * - Chickadoos grow naturally into Hen Hens (75%) or Roostros (25%)
+ * - Chicks grow into their breed's hen, or (Hen Hen breed only) a Roostro 25% of the time
  */
 public class SRChickenEntity extends PathfinderMob {
     public static final String HEN_HEN = "hen_hen";
@@ -42,6 +42,11 @@ public class SRChickenEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> DATA_VARIANT =
             SynchedEntityData.defineId(SRChickenEntity.class, EntityDataSerializers.STRING);
 
+    /** Entity id of the player whose Vacpack is pulling this chicken (-1 = none); drives the suction look. */
+    private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
+            SynchedEntityData.defineId(SRChickenEntity.class, EntityDataSerializers.INT);
+
+    private int vacPullTicks = 0;
     private int breedTimer = 0;
     private int growTimer = 0;
 
@@ -59,6 +64,7 @@ public class SRChickenEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, HEN_HEN);
+        builder.define(DATA_VAC_PULLER, -1);
     }
 
     @Override
@@ -72,9 +78,21 @@ public class SRChickenEntity extends PathfinderMob {
 
     public String getVariant() { return entityData.get(DATA_VARIANT); }
     public void setVariant(String variant) { entityData.set(DATA_VARIANT, variant); }
-    public boolean isBabyChickadoo() { return CHICKADOO.equals(getVariant()); }
-    public boolean isRoostro() { return ROOSTRO.equals(getVariant()); }
-    public boolean isHen() { return HEN_HEN.equals(getVariant()); }
+    /** Called every Vacpack suction pulse while this chicken is being pulled toward the nozzle. */
+    public void markVacPulled(Player puller) {
+        this.vacPullTicks = com.pryuan.mcslime.vacpack.VacSuction.PULL_TICKS;
+        this.entityData.set(DATA_VAC_PULLER, puller.getId());
+    }
+
+    public int getVacPullerId() { return this.entityData.get(DATA_VAC_PULLER); }
+
+    public SRChickenBreed getBreed() { return SRChickenBreed.of(getVariant()); }
+    /** True for every breed's chick (Chickadoo, Stony Chick, Sea Chick, ...). */
+    public boolean isBabyChickadoo() { return SRChickenBreed.stageOf(getVariant()) == SRChickenBreed.Stage.CHICK; }
+    /** True for every rooster (Roostro, Elder Roostro). */
+    public boolean isRoostro() { return SRChickenBreed.stageOf(getVariant()) == SRChickenBreed.Stage.ROOSTER; }
+    /** True for every breed's hen (Hen Hen, Stony Hen, Thundercluck, ...). */
+    public boolean isHen() { return SRChickenBreed.stageOf(getVariant()) == SRChickenBreed.Stage.HEN; }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -99,11 +117,13 @@ public class SRChickenEntity extends PathfinderMob {
         super.tick();
         if (this.level().isClientSide()) return;
         ServerLevel serverLevel = (ServerLevel) this.level();
+        if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
 
         if (isBabyChickadoo()) {
             growTimer++;
             if (growTimer >= 2400) {
-                setVariant(random.nextFloat() < 0.25F ? ROOSTRO : HEN_HEN);
+                SRChickenBreed breed = getBreed();
+                setVariant(breed.rooster != null && random.nextFloat() < 0.25F ? breed.rooster : breed.hen);
                 growTimer = 0;
                 playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.2F);
             }
@@ -118,14 +138,16 @@ public class SRChickenEntity extends PathfinderMob {
 
     public boolean tryAutoBreed(ServerLevel level) {
         if (!isHen()) return false;
+        SRChickenBreed breed = getBreed();
+        if (breed.chick == null) return false; // Elder hens no longer lay
         List<SRChickenEntity> nearby = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(6.0D));
         if (nearby.size() >= 10) return false; // SR2 overcrowding check
         boolean hasRoostro = nearby.stream().anyMatch(SRChickenEntity::isRoostro);
         if (!hasRoostro) return false;
 
-        SRChickenEntity chick = McSlimeEntities.CHICKADOO.get().create(level, EntitySpawnReason.BREEDING);
+        SRChickenEntity chick = McSlimeEntities.getChickenType(breed.chick).create(level, EntitySpawnReason.BREEDING);
         if (chick != null) {
-            chick.setVariant(CHICKADOO);
+            chick.setVariant(breed.chick);
             chick.setPos(getX() + (random.nextDouble() - 0.5), getY(), getZ() + (random.nextDouble() - 0.5));
             level.addFreshEntity(chick);
             level.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.5, getZ(), 5, 0.25, 0.25, 0.25, 0.02);

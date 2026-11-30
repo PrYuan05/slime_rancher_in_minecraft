@@ -389,7 +389,7 @@ public enum SlimeSpecies {
             "twin_plort",
             true,
             false,
-            0xF91E35,
+            0xFA7FB0,   // 遊戲內的半透明粉紅
             0x3FA8E8,
             0x78D2F7,
             ModelFeature.NONE,

@@ -14,6 +14,14 @@
 | `textures/entity/slime/*.png`（21 種） | `docs/art_spec_v7/slime_tex/paint_slime_textures.py` 用 3D 位置畫，花紋跨面連續、顏色自然過渡；Boom 用回 `main` 原本的貼圖（使用者偏好）；Mosaic、Boom 硬邊，其餘柔邊 |
 | `client/StageCaptureHelper.java` | 新增 `review_closeup` 特寫鏡頭（Saber／Twin／Fire） |
 
+## 0.5 使用者決定與 Partner 後續已完成（2026-11-30）
+- **Twin 照遊戲內**：半透明粉紅（`0xFA7FB0`）＋淡青（`0x8FECF2`）、微發光；眼睛跟背後底色相反（淡青底上粉紅、粉紅底上青）；衛星球粉紅／淡青。
+- **Mosaic 六角碎片**：身體貼圖用足球（截角二十面體）的 32 個面切分，20 個六角＋12 個五角，每片一色、淡藍白接縫、硬邊（使用者指定不漸變；生物檢核「硬跳 32%」是刻意的）。
+- **Fire 火舌連成一片**：身體後半圈一整片三層（紅／橘／金黃）波浪狀火焰披風，火舌球縮小疊在上面。
+- **Sloomber 鐘形**：新增 `Shape.SLOOMBER`——上寬下窄的圓頂鐘罩（下緣 0.86、頂部 1.06、高 1.15 倍），收進雲朵裙。
+- **Quantum 殘影**（使用者：只在移動或跳躍後出現，位置是牠之前的位置）：`client/render/QuantumTrail.java` 用戶端記錄——每移動 0.6 格或剛起跳時，在「上一個位置」留下一個殘影（當時的朝向），殘影固定在世界中不動、0.8 秒淡出，最多 4 個；站著不動就沒有。殘影是和身體一樣圓潤的半透明果凍（外殼＋內核），由 `SlimeBodyRenderer` 畫、`SlimeTraitMeshes.emitQuantumGhost`。審核鏡頭 `review_quantum`。
+- **Dervish 旋風粒子**：腳下三層往上擴的白／淡紫螺旋風帶，1.2 Hz 旋轉（目前常駐；要改成只在移動時出現，需要把移動狀態傳進 `SlimeTraitMeshes.submitAll`）。
+
 ## 1. 每種還要改的（依優先度）
 
 | # | 種類 | 規格（SPECIES_TABLES） | 參考圖看到的（`references/batch4/<種類>/`） | 目前狀態 | 還要做 |
@@ -30,17 +38,17 @@
 
 ## 2. 表情（使用者要求：除了一般的幾隻，其他都要調整）
 
-一般表情（Pink 基準）適用：Fire、Dervish、Mosaic、Quantum 以外的大部分 Batch 1–3。下面這些要用 `SlimeFace.speciesFace(...)` 掛鉤做物種專屬臉型（Saber 已示範）：
+**Partner 已在 `SlimeFace.speciesFace(...)` 做完下表（遊戲內截圖 `docs/art_spec_v7/review/batch4_expressions_v1.png`）**；只在平常／開心（沒在吃、沒驚訝、沒野化）時套用，其他表情照原本畫法。Yolky 平常不畫嘴沿用 Puddle 的 `hidePuddleClosedSmile`。
 
 | 種類 | 平常 | 開心／吃東西 | 備註 |
 | :-- | :-- | :-- | :-- |
 | Saber | 小黑點眼在口吻上緣兩側、嘴置中 | 「^ ^」閉眼＋粉紅大圓嘴 | 已做（位置）；閉眼開心版照常 |
-| Twin | 一般眼（雙色） | 嘴偏向藍紅交界、深紅大圓嘴 | 眼睛雙色已做 |
-| Sloomber | 睡：︶ ︶＋小 o 嘴 | 醒：大張嘴 | 睡臉要補嘴 |
-| Yolky | ︶ ︶ 瞇眼、不畫嘴 | 開心時才畫小嘴 | |
-| Tangle | ^ ^ 寬笑 | 張嘴露舌 | |
-| Quantum | 大張嘴（深褐） | 同 | 嘴是招牌 |
-| Fire | 小點眼、小嘴 | 小 o 嘴 | |
+| Twin | 一般眼（雙色）＋大圓嘴在紅藍交界上 | 同 | 已做 |
+| Sloomber | 睡：︶ ︶＋小 o 嘴 | 醒：大張嘴 | 已做 |
+| Yolky | ︶ ︶ 瞇眼、不畫嘴 | 吃東西時才畫嘴 | 已做 |
+| Tangle | ^ ^ 寬笑 | 張嘴露舌 | 已做 |
+| Quantum／Dervish／Mosaic | 大張嘴（Quantum 嘴內深褐） | 同 | 已做 |
+| Fire | 小點眼、眼距小、小嘴 | 小 o 嘴 | 已做 |
 
 ## 3. 驗收方式
 - 用 `-Dmcslime.captureStage=batch4_slimes` 與 `review_closeup` 拍正面、斜角、夜景、Largo，和 `references/batch4/<種類>/_index.jpg` 並排比對；**背面**參考圖很少，請另外拍一張我們的背面（相機放在 z −3、yRot 0）給使用者看。

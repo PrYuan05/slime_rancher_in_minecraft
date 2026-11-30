@@ -15,6 +15,10 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float visualScale = 1.0F;
     public boolean isTarr = false;
     public String chickenVariant = "hen_hen";
+    /** Vacpack suction look (1 / 1 / 0 = not being pulled). */
+    public float vacShrink = 1.0F;
+    public float vacStretch = 1.0F;
+    public float vacSpin = 0.0F;
     public boolean isNight = false;
     public SlimeBodyMesh.Params shellParams = null;
     public SlimeBodyMesh.Params coreParams = null;
@@ -23,4 +27,5 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public SlimeFace.FaceParams faceParams = SlimeFace.Expr.NEUTRAL.params;
     public double faceDistSq = 0.0D;
     public float tarrBiteOpen = 0.0F;
+    public java.util.List<QuantumTrail.View> quantumGhosts = java.util.List.of();   // Partner：Quantum 殘影
 }
