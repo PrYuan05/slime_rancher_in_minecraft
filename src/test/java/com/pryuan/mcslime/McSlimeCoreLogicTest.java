@@ -208,4 +208,16 @@ class McSlimeCoreLogicTest {
         assertTrue(cRes.blocked(), "Circle corral must block slime crossing radius");
         assertTrue(cRes.newVx() < 0, "Circle corral must bounce slime inward");
     }
+
+    @Test
+    void slimepediaCatalogContainsStage5And6Entries() {
+        var entries = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.getAll();
+        assertTrue(entries.size() >= 13, "Expected at least 13 Slimepedia entries");
+        var ids = entries.stream().map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id).toList();
+        assertTrue(ids.contains("crops_and_fruit_trees"));
+        assertTrue(ids.contains("garden_plot_dome"));
+        assertTrue(ids.contains("corral_barriers"));
+        assertTrue(ids.contains("refinery_multiblock"));
+        assertTrue(ids.contains("economy_refinery"));
+    }
 }

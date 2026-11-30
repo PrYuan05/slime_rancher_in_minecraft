@@ -255,6 +255,21 @@ public final class StageCaptureHelper {
 
         com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
 
+        // 4. Front-left: Partner's complete 3x2x4 roofed Village Plort Market Stall (3x1 connected board)
+        com.pryuan.mcslime.world.VillagePlortStallBuilder.placeStall(level, new BlockPos(-10, groundY, 5), net.minecraft.core.Direction.SOUTH);
+
+        // 5. Right of Stall: Partner's 3x2 Giant Connected Plort Market Wall (21 plorts per page, all 24 across 2 pages!)
+        for (int x = -5; x <= -3; x++) {
+            for (int y = 0; y <= 2; y++) {
+                level.setBlock(new BlockPos(x, groundY + y, 4), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+            }
+            for (int y = 1; y <= 2; y++) {
+                level.setBlock(new BlockPos(x, groundY + y, 5), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+            }
+        }
+        com.pryuan.mcslime.block.PlortMarketBoardBlock.refreshConnectedGroup(level, new BlockPos(-5, groundY + 2, 5));
+
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
         player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
@@ -263,18 +278,14 @@ public final class StageCaptureHelper {
     private static void tickStage6Wave3(Minecraft mc, IntegratedServer server, int t) {
         if (t == 20) {
             setTime(server, 6000);
-            setCamera(server, -0.5, groundY + 4.8, 12.2, 180.0F, 22.0F);
+            setCamera(server, -3.5, groundY + 2.0, 9.2, 180.0F, 6.0F);
         } else if (t == 46) {
-            grab(mc, "stage6_wave3_overview.png");
+            grab(mc, "stage7_big_board_3x2.png");
         } else if (t == 54) {
-            setCamera(server, -8.0, groundY + 2.2, 5.2, 165.0F, 22.0F);
+            setCamera(server, -7.2, groundY + 2.6, 11.4, 180.0F, 14.0F);
         } else if (t == 78) {
-            grab(mc, "stage6_wave3_garden.png");
-        } else if (t == 86) {
-            setCamera(server, 4.2, groundY + 3.2, 7.2, 180.0F, 20.0F);
-        } else if (t == 110) {
-            grab(mc, "stage6_wave3_corrals.png");
-        } else if (t == 120) {
+            grab(mc, "stage7_village_stall_and_board.png");
+        } else if (t == 88) {
             mc.stop();
         }
     }

@@ -100,4 +100,23 @@ public final class McSlimeEvents {
         player.sendOverlayMessage(Component.translatable("message.mcslime.market.sold",
                 villager.getName(), sellCount, stack.getHoverName(), earned));
     }
+
+    @SubscribeEvent
+    public void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        event.getDispatcher().register(
+                net.minecraft.commands.Commands.literal("mcslime")
+                        .then(net.minecraft.commands.Commands.literal("stall")
+                                .executes(ctx -> {
+                                    var src = ctx.getSource();
+                                    ServerPlayer sp = src.getPlayerOrException();
+                                    if (sp.level() instanceof ServerLevel sl) {
+                                        var facing = sp.getDirection().getOpposite();
+                                        var origin = sp.blockPosition().relative(sp.getDirection(), 4);
+                                        com.pryuan.mcslime.world.VillagePlortStallBuilder.placeStall(sl, origin, facing);
+                                        src.sendSuccess(() -> Component.literal("§a已於前方生成 3×2×4 村莊晶粉市場攤位！"), true);
+                                    }
+                                    return 1;
+                                }))
+        );
+    }
 }

@@ -45,7 +45,7 @@
 - [x] **Stage 5（Wave 1）**：Partner 作物、7 種 6 px 細樹幹 4–5 格結果果樹、3×3×3 多方塊 3D 球形精煉爐轉化、3D 晶粉市場攤位（看板／價格牌／投入口＋村莊收購加成）、3D 灑水器／寶藏艙、完整配方與掉落表
 - [x] **Stage 6（Wave 2）**：晶粉看板／價格牌即時 BER 牌面寫字與圖示、3 座 1×1×3 圍欄升級塔、多邊形／圓形圍欄物理阻擋系統（`CorralZoneSavedData`）、Partner 3D 真空槍模型與新圖示
 - [x] **Stage 6（Wave 3）**：9×9 菜園外圈欄杆（`GardenRailBlock`）＋三層倒角投放圓頂（`GardenDomeBlock`）、規劃工具多邊形／圓形拉點（`RanchZoningToolItem`）＋S2C 同步＋無鋸齒 16 邊形柱＆任意斜角玻璃牆渲染（`CorralZoneRenderer`）、Partner 真空槍握把修正
-- [ ] **Stage 7**：村莊晶粉市場攤位結構模板（3×2×4）與史萊姆圖鑑（`SlimepediaEntryCatalog`）完整條目更新
+- [x] **Stage 7**：W×H 無縫連體全晶粉看板（自動／手動翻頁涵蓋全 24 種晶粉）、3×2×4 村莊晶粉市場攤位（`VillagePlortStallBuilder` + `village_plort_stall.nbt` + `/mcslime stall`）與史萊姆圖鑑（`SlimepediaEntryCatalog`）完整 13 篇條目更新
 
 ---
 
@@ -57,6 +57,7 @@
 - `2026-11-29`：完成 **Stage 5（Wave 1）** — 全面整合 Partner 作物、7 種 6 px 細樹幹 4–5 格專屬樹冠果樹（`FruitTreeLogBlock`＋`FruitingLeavesBlock`＋灑水器催熟／T3 自動落果）、10 項史萊姆最愛食物串接、3×3×3 多方塊精煉爐實機 3D 轉化為 16 邊形球形精煉爐與三支煙囪、3D 晶粉市場（投入口村莊收購加成最高 +25%、1 px 掛牆看板、2 px 價格牌）、3D 灑水器／寶藏艙與完整合成配方／掉落表／標籤，通過 `./gradlew test` 與 Minecraft 26.3 實機截圖驗收！
 - `2026-11-29`：完成 **Stage 6（Wave 2）** — 實作 `PlortMarketDisplayBlockEntity` + `PlortMarketDisplayRenderer`（黑板與羊皮紙牌面即時繪製結晶／綠寶石圖示、即時價格與彩色漲跌箭頭）、3 座 1×1×3 圍欄升級塔（晶粉收集器、自動餵食器、史萊姆音樂盒）自動 3 格組裝、多邊形／圓形圍欄物理阻擋系統（`CorralZoneSavedData`，阻擋一般史萊姆與 Tarr、支援 2 格跳牆 vs 4 格高牆與真空槍 1 秒穿牆寬限），並併入 Partner 3D 真空槍手持模型，通過 `./gradlew test` 與 Minecraft 26.3 實機截圖驗收！
 - `2026-11-29`：完成 **Stage 6（Wave 3）** — 實作 Partner 9×9 菜園外圈欄杆（`GardenRailBlock`）與 11 元素三層倒角投放圓頂（`GardenDomeBlock`，持蔬菜／樹苗右鍵自動播種）、升級 `RanchZoningToolItem` 自由拉點多邊形／圓形圍欄、S2C `SyncCorralZonesPayload` 同步與 `CorralZoneRenderer`（無鋸齒 16 邊形藍白柱＋任意斜角／圓形半透明 `barrier_glass` 玻璃牆），並併入 Partner 真空槍握把修正（`2ded45e`），通過 `./gradlew test` 與 Minecraft 26.3 實機截圖驗收！
+- `2026-11-29`：完成 **Stage 7** — 實作 W×H 四向無縫連體全晶粉行情看板（`PlortMarketBoardBlock` multipart 外框＋`PlortMarketDisplayRenderer` 多欄清單、3×2 單頁 21 種／自動與手動翻頁涵蓋全 24 種）、3×2×4 村莊晶粉市場攤位（`VillagePlortStallBuilder` + `village_plort_stall.nbt` + `/mcslime stall`）與 `SlimepediaEntryCatalog` 全部 13 篇完整條目更新，通過 `./gradlew test` 與 Minecraft 26.3 實機截圖驗收！
 <!-- MILESTONE-LOG:END -->
 
 ---
@@ -64,54 +65,52 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-11-30 00:50:12 UTC`
+- **Last Auto-Sync (UTC)**: `2026-11-30 02:16:33 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `3ce89f4` (`3ce89f471c97aae8cf62cb87d4d42d2631821847`)
-- **Commit Timestamp**: `2026-11-30 00:50:11 +0000`
+- **Latest Commit**: `e27ec48` (`e27ec48c85c89093896a90d61a3730b0ccee3ef5`)
+- **Commit Timestamp**: `2026-11-30 02:16:32 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(stage6): live Plort Market BER, 3x 1x1x3 SR2 Upgrade Towers, Polygon/Circle Corral barrier physics, and Partner 3D VacPack
+- **Commit Subject**: feat(stage6-wave3): 9x9 Garden Rail & Depositor Dome, interactive Polygon/Circle Corral tool, S2C sync & 3D barrier_glass renderer, and VacPack grip fix
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |  471 ++++++-
- src/main/java/com/pryuan/mcslime/block/DynamicZoneBlock.java    |  169 ++-
- .../java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java    |   35 +-
- .../com/pryuan/mcslime/block/PlortMarketDisplayBlockEntity.java |  110 ++
- src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java |   17 +-
- src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |    4 +
- src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java |   42 +-
- .../mcslime/client/render/PlortMarketDisplayRenderer.java       |  162 +++
- .../java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java   |    3 +
- .../java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java   |    3 +
- src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java |  300 ++++
- .../java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java  |    7 +
- .../resources/assets/mcslime/blockstates/air_net_projector.json |   67 +-
- src/main/resources/assets/mcslime/blockstates/auto_feeder.json  |   67 +-
- .../resources/assets/mcslime/blockstates/plort_collector.json   |   67 +-
- .../resources/assets/mcslime/blockstates/slime_music_box.json   |   67 +-
- src/main/resources/assets/mcslime/blockstates/solar_shield.json |   67 +-
- src/main/resources/assets/mcslime/blockstates/sprinkler.json    |   67 +-
- src/main/resources/assets/mcslime/items/vacpack.json            |   23 +-
- .../assets/mcslime/models/block/auto_feeder_tower.json          | 2014 +++++++++++++++++++++++++++
- .../assets/mcslime/models/block/plort_collector_tower.json      | 2007 ++++++++++++++++++++++++++
- .../assets/mcslime/models/block/slime_music_box_tower.json      | 2006 ++++++++++++++++++++++++++
- src/main/resources/assets/mcslime/models/item/vacpack.json      |    2 +-
- src/main/resources/assets/mcslime/models/item/vacpack_held.json |  496 +++++++
- src/main/resources/assets/mcslime/textures/item/vacpack.png     |  Bin 313 -> 460 bytes
- src/main/resources/assets/mcslime/textures/item/vacpack_gun.png |  Bin 0 -> 256 bytes
- .../resources/assets/mcslime/textures/item/vacpack_muzzle.png   |  Bin 0 -> 316 bytes
- .../assets/mcslime/textures/item/vacpack_muzzle_glow.png        |  Bin 0 -> 145 bytes
- .../resources/assets/mcslime/textures/item/vacpack_orange.png   |  Bin 0 -> 221 bytes
- .../resources/assets/mcslime/textures/item/vacpack_stripe.png   |  Bin 0 -> 140 bytes
- .../resources/assets/mcslime/textures/item/vacpack_window.png   |  Bin 0 -> 180 bytes
- .../assets/mcslime/textures/item/vacpack_window_glow.png        |  Bin 0 -> 157 bytes
- src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java      |   37 +
- 33 files changed, 8231 insertions(+), 79 deletions(-)
+docs/collab/PROGRESS.md                                         | 473 ++------------------
+ src/main/java/com/pryuan/mcslime/block/GardenDomeBlock.java     | 163 +++++++
+ src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java     |  78 ++++
+ src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |   1 +
+ src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java | 108 ++++-
+ .../com/pryuan/mcslime/client/render/CorralZoneClientCache.java |  27 ++
+ .../com/pryuan/mcslime/client/render/CorralZoneRenderer.java    | 186 ++++++++
+ src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java       |   1 +
+ src/main/java/com/pryuan/mcslime/item/RanchZoningToolItem.java  | 121 ++++-
+ src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java    |  31 ++
+ src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java    |   4 +
+ .../java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java   |   2 +
+ src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java     |   2 +
+ src/main/resources/assets/mcslime/blockstates/garden_dome.json  |  20 +
+ src/main/resources/assets/mcslime/blockstates/garden_rail.json  |  36 ++
+ src/main/resources/assets/mcslime/items/garden_dome.json        |   6 +
+ src/main/resources/assets/mcslime/items/garden_rail.json        |   6 +
+ src/main/resources/assets/mcslime/lang/en_us.json               |  10 +-
+ src/main/resources/assets/mcslime/lang/zh_tw.json               | 400 +++++++++--------
+ src/main/resources/assets/mcslime/models/block/garden_dome.json | 671 ++++++++++++++++++++++++++++
+ src/main/resources/assets/mcslime/models/block/garden_rail.json | 147 ++++++
+ .../assets/mcslime/models/block/garden_rail_corner.json         | 147 ++++++
+ src/main/resources/assets/mcslime/models/item/garden_dome.json  |   3 +
+ src/main/resources/assets/mcslime/models/item/garden_rail.json  |   3 +
+ src/main/resources/assets/mcslime/models/item/vacpack_held.json |  62 +--
+ .../resources/data/mcslime/loot_table/blocks/garden_dome.json   |  20 +
+ .../resources/data/mcslime/loot_table/blocks/garden_rail.json   |  20 +
+ src/main/resources/data/mcslime/recipe/garden_dome.json         |  20 +
+ src/main/resources/data/mcslime/recipe/garden_rail.json         |  16 +
+ .../resources/data/minecraft/tags/block/mineable/pickaxe.json   |   4 +-
+ 30 files changed, 2116 insertions(+), 672 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `e27ec48` (2026-11-30) feat(stage6-wave3): 9x9 Garden Rail & Depositor Dome, interactive Polygon/Circle Corral tool, S2C sync & 3D barrier_glass renderer, and VacPack grip fix — PrYuan05
 - `3ce89f4` (2026-11-30) feat(stage6): live Plort Market BER, 3x 1x1x3 SR2 Upgrade Towers, Polygon/Circle Corral barrier physics, and Partner 3D VacPack — PrYuan05
 - `33542cc` (2026-11-29) feat(stage5): integrate Partner crops, slender 4-5b fruit trees, 3D spherical Refinery transformation, 3D Plort Market/Sprinkler/TreasurePod & recipes/loot tables — PrYuan05
 - `25579b5` (2026-11-29) art(mobs): vanilla-calibrate all 31 entity textures via inspect_mob_texture.py (30/31 zero-warning) — PrYuan05
@@ -121,5 +120,4 @@ docs/collab/PROGRESS.md                                         |  471 ++++++-
 - `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
 - `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
 - `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
-- `c30eb11` (2026-11-29) wip(slime): special body shapes for Saber (walrus dome + muzzle) and Twin (leaning egg); Fire back to liquid puddle — Claude
 <!-- AUTO-SYNC:END -->
