@@ -1456,12 +1456,20 @@ public final class SlimeTraitMeshes {
 
     private static void emitQuantumGhostAfterimages(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                     float animSec, int light) {
-        float shift = 4.6f + (float) Math.sin(animSec * 2.1f) * 1.4f;
-        float[][] b = eulerBasis(0f, 0f, 0f);
-        emitTranslucentBox(pose, vc, new float[]{shift, 0.6f, 0.6f}, b,
-                4.2f, 4.0f, 3.3f, 3.2f, 8.8f, QUANTUM_GHOST, 0.32f, light);
-        emitTranslucentBox(pose, vc, new float[]{-shift, 0.6f, 0.6f}, b,
-                4.2f, 4.0f, 3.3f, 3.2f, 8.8f, QUANTUM_GOLD, 0.28f, light);
+        // Partner（規格 AURA GHOST）：方塊殘影 → 和身體同樣圓潤的半透明果凍殘影。
+        // 兩個殘影輪流在左右 0.5–1.5 格處出現：淡入 → 停留 → 0.5 秒淡出，往外飄一點；顏色 ghost 黃與金黃。
+        float[] lt = lighten(QUANTUM_GHOST, 0.25f);
+        for (int k = 0; k < 2; k++) {
+            float ph = (animSec * 0.55f + k * 0.5f) % 1.0f;               // 0→1 一個週期
+            float fade = ph < 0.15f ? ph / 0.15f : (ph < 0.6f ? 1f : Math.max(0f, 1f - (ph - 0.6f) / 0.4f));
+            if (fade <= 0.01f) continue;
+            float side = k == 0 ? 1f : -1f;
+            float dist = 9f + ph * 10f;                                   // 0.55 → 1.2 格往外飄
+            float[] c = {side * dist, 5.6f, 1.5f - ph * 2f};
+            float[] col = k == 0 ? QUANTUM_GHOST : QUANTUM_GOLD;
+            emitBlob(pose, vc, c, 6.0f, 5.6f, 6.0f, lt, col, darken(col, 0.85f), 0.30f * fade, light, OverlayTexture.NO_OVERLAY);
+            emitBlob(pose, vc, new float[]{c[0], c[1] - 0.6f, c[2]}, 3.6f, 3.4f, 3.6f, col, col, col, 0.22f * fade, light, OverlayTexture.NO_OVERLAY);   // 內核
+        }
     }
 
     private static void emitQuantumSparkles(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,

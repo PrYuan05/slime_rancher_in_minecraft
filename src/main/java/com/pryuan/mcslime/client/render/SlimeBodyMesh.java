@@ -54,7 +54,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE, SABER, TWIN }   // Partner：SABER＝海象圓頂（下寬上窄＋口吻前凸）、TWIN＝往一側歪的蛋形
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER }   // SLOOMBER＝鐘形（水母：高、圓頂、下緣微收）   // Partner：SABER＝海象圓頂（下寬上窄＋口吻前凸）、TWIN＝往一側歪的蛋形
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -274,7 +274,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xEF / 255f, 0xCB / 255f, 0xFF / 255f},
                 false,
                 1.08f,
-                Shape.STANDARD);
+                Shape.SLOOMBER);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -472,7 +472,7 @@ public final class SlimeBodyMesh {
             deformPuddle(p0, bp, out);
             return;
         }
-        if (shape == Shape.SABER || shape == Shape.TWIN) {
+        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER) {
             deform(p0, bp, Shape.STANDARD, out);
             reshape(p0, shape, out);
             return;
@@ -514,6 +514,12 @@ public final class SlimeBodyMesh {
                 float band = smoothstep(0.12f, 0.30f, h) * (1f - smoothstep(0.48f, 0.66f, h));
                 float mid = 1f - smoothstep(1.5f, 5.0f, Math.abs(p0[i]));
                 z -= 1.4f * front * band * mid;
+            } else if (shape == Shape.SLOOMBER) {
+                // 鐘形（SR2 Sloomber，像水母）：上寬下窄的圓頂鐘罩，高 1.15 倍
+                float s = 0.86f + 0.20f * smoothstep(0.05f, 0.60f, h);      // 下緣收、上半寬（頂部最寬 1.06：圓圓的鐘罩）
+                x *= s; z *= s; y *= 1.15f;
+                float rr = clamp((p0[i] * p0[i] + p0[i + 2] * p0[i + 2]) / 36f, 0, 1);
+                y += 0.4f * smoothstep(0.8f, 1.0f, h) * (1f - rr);       // 頂部只微微鼓起，保持圓頂不變尖
             } else {
                 float s = 1.04f - 0.24f * smoothstep(0.40f, 1.0f, h);
                 x *= s; z *= s; y *= 1.12f;

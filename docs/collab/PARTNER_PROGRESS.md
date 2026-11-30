@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-29 18:59:53 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:41:57 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f14ea93` (`f14ea933289f6ef7b570df89de3ef2c7a72f178c`)
+- **HEAD Commit**: `aa73b32` (`aa73b3224461570d1692cf4f3946b311c3a46e4c`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -582,6 +582,7 @@ A	docs/art_spec_v7/review/batch1_ingame.png
 A	docs/art_spec_v7/review/batch2_ingame.png
 A	docs/art_spec_v7/review/batch3_ingame.png
 A	docs/art_spec_v7/review/batch4_expressions_v1.png
+A	docs/art_spec_v7/review/batch4_mosaic_dervish_fire_twin.png
 A	docs/art_spec_v7/review/batch4_night.png
 A	docs/art_spec_v7/review/batch4_shapes_v3.png
 A	docs/art_spec_v7/review/batch4_shapes_v3_vs_sr2.png
@@ -618,6 +619,7 @@ M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/machines_plan.md
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
@@ -690,6 +692,7 @@ A	tools/texture_audit/inspect_texture.py
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `aa73b32` (2026-11-30) feat(slime): Mosaic hexagon panes, Dervish cyclone, Fire connected flame sheet, Twin in-game colours — Claude
 - `f14ea93` (2026-11-29) feat(slime): Batch 4 species expressions via SlimeFace.speciesFace — Claude
 - `2ded45e` (2026-11-29) fix: Vacpack no longer clips into the body; slime body textures stepped per the mob texture guide — Claude
 - `d503a98` (2026-11-29) fix(vacpack): hold it by the grip (model shifted so the grip sits at the hand point); softer gunmetal grey — Claude
@@ -699,5 +702,4 @@ A	tools/texture_audit/inspect_texture.py
 - `a701018` (2026-11-29) docs(batch4): reference library (front / expressions / in-game / angles) and follow-up sheet for Antigravity — Claude
 - `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
 - `c6f3f0e` (2026-11-29) wip(slime): Twin back to the original standard shape; Boom cracks and Mosaic tiles hard-edged (no gradient) — Claude
-- `dedb86e` (2026-11-29) wip(slime): Saber walrus face, Twin split through the mouth with opposite-colour eyes, tilted Twin orbits — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
