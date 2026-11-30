@@ -73,13 +73,14 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:58:54 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 09:01:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c30bcf2` (`c30bcf23c3f9d756185a3d786c418188b23b9a07`)
+- **HEAD Commit**: `a29e042` (`a29e042df931afd71262ebaffe93c0fc220f7ffd`)
 - **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	docs/art_spec_v7/facilities/HOW_TO_EDIT.md
 A	docs/art_spec_v7/plorts/HOW_TO_EDIT.md
 A	docs/art_spec_v7/plorts/make_plort_3d.py
 A	docs/art_spec_v7/references/ui_sr2_corral_upgrades.png
@@ -190,6 +191,8 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `a29e042` (2026-11-30) chore: partner progress sync — Claude
+- `3810ee2` (2026-11-30) docs(facilities): how to edit facility block models and textures locally — Claude
 - `c30bcf2` (2026-11-30) docs(plort): how to edit the 3D plort model and textures locally — Claude
 - `dfbce88` (2026-11-30) feat(plort): replace the glow halo with a solid outline in the icon's outline colour (inverted hull, culled render type), on the ground, in hands and in item frames — Claude
 - `3daf6bb` (2026-11-30) feat(plort): 3D plort is a plain cube unfolded from the icon (top lozenge flattened, original side faces), with a soft round camera-facing glow in the icon's outline colour on the ground and in item frames (PlortHaloSpecialRenderer) — Claude
@@ -198,6 +201,4 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 - `87749f6` (2026-11-30) feat(ui): SR2-style floating ranch menu (carousel of icon bubbles, teal name pill, description, coin price, BUY) for corral upgrades and building (polygon / round corral, 9x9 garden plot), undo / cancel drawing, remove garden; live ground preview while drawing; cute 32px menu icons — Claude
 - `72a5178` (2026-11-30) feat(ui): all mod screens and buttons in SR2 cream (CreamButton, cream panels, dark brown text), cream pouch pill — Claude
 - `c7a11a1` (2026-11-30) feat(vacpack): SR2-style slot cards (colour fill by amount/64, enlarged icon, x N, number tab, name pill), equip key (V) that keeps the Vacpack in hand and replaces the hotbar (1-5 / wheel pick slots, left click shoots), shooting stored block items places them where you aim — Claude
-- `97b1e54` (2026-11-30) docs(review): vacpack held in hand by the brown handle (third person) — Claude
-- `61840ee` (2026-11-30) wip(vacpack): handle centred on the item pivot; own held display base model (vacpack_mesh.json) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

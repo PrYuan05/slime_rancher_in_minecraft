@@ -143,7 +143,11 @@ for f in sorted(glob.glob(f'{TEX_IN}/*_plort.png')):
     put(tex, 8, 8, bottom)
     tex.save(f'{TEX_OUT}/{name}.png')
 
-    outline_int = (outline[0] << 16) | (outline[1] << 8) | outline[2]
+    # outline stroke: the icon's outline colour, lifted (user: too dark), keeping its hue and saturation
+    h_, l_, s_ = colorsys.rgb_to_hls(*(c / 255 for c in outline[:3]))
+    lr, lg, lb = colorsys.hls_to_rgb(h_, min(0.72, l_ * 1.7 + 0.08), s_)
+    stroke = (round(lr * 255), round(lg * 255), round(lb * 255))
+    outline_int = (stroke[0] << 16) | (stroke[1] << 8) | stroke[2]
 
     elements = [{'from': list(CUBE[0]), 'to': list(CUBE[1]), 'faces': cube_faces()}]
     model = {
