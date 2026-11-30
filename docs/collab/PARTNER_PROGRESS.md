@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:19:35 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:26:01 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `e26a2f7` (`e26a2f75f1ba092dc5f732ba3e6500122716948d`)
+- **HEAD Commit**: `9f5dad9` (`9f5dad95fc0afdfc21307355a80ce35f080e243f`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -139,6 +139,7 @@ A	docs/art_spec_v7/review/slime_icons_v1.png
 A	docs/art_spec_v7/review/slime_icons_v2.png
 A	docs/art_spec_v7/review/slime_icons_v3.png
 A	docs/art_spec_v7/review/slime_icons_v4_downscaled.png
+A	docs/art_spec_v7/review/slime_icons_v4_fixes.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
@@ -272,6 +273,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `9f5dad9` (2026-11-30) art(item): fix faces of downscaled Pink, Honey, Tabby, Batty, Flutter, Crystal, Twin; Phosphor wings and thin antennae — Claude
 - `e26a2f7` (2026-11-30) docs(review): Puddle icon comparison — Claude
 - `0320272` (2026-11-30) art(item): Puddle icon keeps the SR2 icon's own eyes (no added face) — Claude
 - `23d411e` (2026-11-30) art(item): outline around the downscaled slime icons; hand-drawn Cotton, Saber tusks and Puddle face restored — Claude
@@ -281,5 +283,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
 - `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
 - `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
-- `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -160,7 +160,6 @@ def f_pink(im, put, hexc):
     put([(5, 5), (10, 5)], hexc('F98AB0'))                       # little lit cheeks above the eyes
     for x in (5, 6, 9, 10):
         put([(x, 6), (x, 7)], ink)
-    put([(5, 6), (9, 6)], hexc('FFE8F0'))                         # glints
     put([(6, 9), (7, 9), (8, 9), (9, 9), (6, 10), (9, 10), (7, 11), (8, 11)], ink)   # big open mouth
     put([(7, 10), (8, 10)], hexc('FF6698'))
 
@@ -170,7 +169,6 @@ def f_honey(im, put, hexc):
     _fill(im, (4, 4, 12, 11), body)
     for x in (5, 9):
         put([(x, 6), (x, 7)], ink)
-    put([(5, 6), (9, 6)], hexc('FFE0B0'))
     put([(6, 9), (7, 10), (8, 9)], ink)                           # smile
 
 
@@ -196,14 +194,13 @@ def f_phosphor(im, put, hexc):
 
 
 def f_batty(im, put, hexc):
-    body, ink = hexc('733F9F'), hexc('1E0A30')
+    """SR2 Batty: orange-red eyes and mouth, no white."""
+    body, red, deep = hexc('733F9F'), hexc('F0503A'), hexc('B02A2A')
     _fill(im, (4, 6, 11, 12), body)
     for x in (5, 10):
-        put([(x, 7), (x, 8)], ink)
-    put([(5, 7), (10, 7)], hexc('F0E0FF'))
-    put([(7, 10), (8, 10)], ink)
-    put([(7, 11), (8, 11)], hexc('FF7B8C'))
-    put([(6, 10), (9, 10)], hexc('F4F0FA'))                       # fangs
+        put([(x, 7), (x, 8)], red)
+    put([(6, 10), (7, 10), (8, 10), (9, 10), (7, 11), (8, 11)], red)
+    put([(7, 11), (8, 11)], deep)
 
 
 def f_flutter(im, put, hexc):
@@ -217,7 +214,6 @@ def f_flutter(im, put, hexc):
     _fill(im, (8, 8, 12, 12), body)
     for x in (8, 11):
         put([(x, 9), (x, 10)], ink)
-    put([(8, 9), (11, 9)], hexc('FFE0D0'))
     put([(9, 12), (10, 12)], ink)
 
 
@@ -226,7 +222,6 @@ def f_crystal(im, put, hexc):
     _fill(im, (4, 6, 12, 12), body)
     for x in (5, 10):
         put([(x, 7), (x, 8)], ink)
-    put([(5, 7), (10, 7)], hexc('C8F4FF'))
     put([(6, 10), (7, 10), (8, 10), (9, 10), (7, 11), (8, 11)], ink)   # open mouth, separate from the eyes
     put([(7, 11), (8, 11)], hexc('E878A4'))
 
@@ -240,7 +235,6 @@ def f_twin(im, put, hexc):
                 im.putpixel((x, y), (blue if x < 7 - (y - 6) // 3 + 1 else red) + (255,))
     put([(5, 7), (5, 8)], hexc('E8283C'))                         # left eye on blue -> red
     put([(10, 7), (10, 8)], hexc('1B4FD8'))                       # right eye on red -> blue
-    put([(5, 7), (10, 7)], hexc('FFE8EE'))
     put([(6, 10), (7, 10), (8, 10), (9, 10), (6, 11), (9, 11), (7, 12), (8, 12)], hexc('380A14'))
     put([(7, 11), (8, 11)], hexc('FF7CA8'))
 
