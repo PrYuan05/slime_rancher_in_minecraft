@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 03:05:50 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:16:07 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `bea20f1` (`bea20f120357a3c683f74c0845f6728bb36c97e0`)
+- **HEAD Commit**: `5e5a438` (`5e5a438218afb33125da494999dace4b28ff55a1`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -110,6 +110,11 @@ A	docs/art_spec_v7/references/chickens/sr2/StonyChick.png
 A	docs/art_spec_v7/references/chickens/sr2/StonyHen.png
 A	docs/art_spec_v7/references/chickens/sr2/ThunderChick.png
 A	docs/art_spec_v7/references/chickens/sr2/Thundercluck.png
+A	docs/art_spec_v7/references/icons/honey_slime_sr2.png
+A	docs/art_spec_v7/references/icons/puddle_slime_sr2.png
+A	docs/art_spec_v7/references/icons/quantum_slime_sr2.png
+A	docs/art_spec_v7/references/icons/rad_slime_sr2.png
+A	docs/art_spec_v7/references/icons_SOURCES_extra.txt
 A	docs/art_spec_v7/references/vacpack/IconVacPalette_Original.png
 A	docs/art_spec_v7/references/vacpack/SOURCES.txt
 A	docs/art_spec_v7/references/vacpack/VacTankIconSR2.png
@@ -132,12 +137,15 @@ A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/slime_icons_v1.png
 A	docs/art_spec_v7/review/slime_icons_v2.png
 A	docs/art_spec_v7/review/slime_icons_v3.png
+A	docs/art_spec_v7/review/slime_icons_v4_downscaled.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
 A	docs/art_spec_v7/review/vacuum_v1.png
+A	docs/art_spec_v7/slime_icons/downscale_icons.py
 A	docs/art_spec_v7/slime_icons/paint_slime_icons.py
 A	docs/art_spec_v7/slime_icons/previews/slime_icons.png
+A	docs/art_spec_v7/slime_icons/previews/slime_icons_downscaled.png
 M	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/vacpack/build_vacpack.py
 A	docs/art_spec_v7/vacpack/generated/items/vacpack.json
@@ -263,6 +271,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `5e5a438` (2026-11-30) art(item): slime icons = SR2 Slimepedia icons shrunk to 16x16 (sticker border removed, feature-preserving block sampling, 14-colour palette, darker edge) — Claude
 - `bea20f1` (2026-11-30) art(item): slime icons back to 16x16 stepped pixel art with the in-game face (ink 1x2 eyes, thin mouth, in-game mouth colours) and hand-placed features — Claude
 - `09697de` (2026-11-30) art(item): slime icons v2 at 32x32, in-game face (ink oval eyes with glint, thin smile, in-game mouth colours) and finer species features — Claude
 - `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
@@ -272,5 +281,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
 - `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
 - `023fc0a` (2026-11-30) Merge origin/main (stage 5/6: crops, fruit trees, refinery, plort market, towers, corrals) into partner/ai-collab — Claude
-- `d29c3c0` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

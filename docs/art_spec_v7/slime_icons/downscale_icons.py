@@ -1,9 +1,10 @@
 """Slime icons = the SR2 Slimepedia icons shrunk to 16x16 (user's choice, v4).
 
 1. drop the white sticker outline (near-white pixels connected to the outside),
-2. crop, fit into 15x15 (1 px margin, bottom-aligned), area-average on premultiplied alpha,
+2. crop, fit into 14x14 (bottom-aligned; the outline takes the outer ring), area-average on premultiplied alpha,
 3. alpha cut at 50 %, reduce to a small palette (stepped colours, no smooth gradients),
-4. 1 px edge pixels one step darker so the silhouette reads on any background.
+4. a 1 px outline outside the silhouette (deep shade of the touching colour, no pure black),
+5. hand touch-ups (patch) where 16 px loses the signature: Cotton, Saber, Puddle.
 Sources: docs/art_spec_v7/references/icons/<species>_slime_sr2.png (Mosaic: _sr1, SR2 has none).
 Tarr keeps its hand-drawn icon.
 
@@ -116,29 +117,81 @@ def reduce_palette(im, n=COLOURS):
 
 
 def outline(im):
+    """1 px outline OUTSIDE the silhouette (8-neighbour), coloured as a deep, slightly cooler shade of the
+    pixel it touches (sel-out: no pure black)."""
     w, h = im.size
     src = im.copy()
     for y in range(h):
         for x in range(w):
-            p = src.getpixel((x, y))
-            if not p[3]:
+            if src.getpixel((x, y))[3]:
                 continue
-            edge = any(not (0 <= x + dx < w and 0 <= y + dy < h) or src.getpixel((x + dx, y + dy))[3] == 0
-                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if edge:
-                hh, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in p[:3]])
-                r, g, b = colorsys.hsv_to_rgb(hh, min(1, s + 0.12), v * 0.62)
-                im.putpixel((x, y), (round(r * 255), round(g * 255), round(b * 255), 255))
+            nb = [src.getpixel((x + dx, y + dy)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+                  if 0 <= x + dx < w and 0 <= y + dy < h and src.getpixel((x + dx, y + dy))[3]]
+            if not nb:
+                continue
+            # darkest-looking neighbour decides the outline hue
+            p = min(nb, key=lambda c: c[0] + c[1] + c[2])
+            hh, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in p[:3]])
+            r, g, b = colorsys.hsv_to_rgb((hh + 0.02) % 1, min(0.85, s + 0.20), max(0.10, min(0.30, v * 0.38)))
+            im.putpixel((x, y), (round(r * 255), round(g * 255), round(b * 255), 255))
+    return im
+
+
+def patch(sp, im):
+    """Hand touch-ups where 16 px loses the species' signature."""
+    def put(pts, c):
+        for (x, y) in pts:
+            im.putpixel((x, y), tuple(c) + (255,))
+
+    def hexc(h):
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+    if sp == 'cotton':
+        # the SR2 icon's tall ears squash the body at 16 px: hand-drawn in the icon's own colours
+        pal = {'L': hexc('FFE3AC'), 'B': hexc('ECC473'), 'S': hexc('D2A85A'), 'P': hexc('F2B8A0'),
+               'E': hexc('47350F'), 'W': hexc('9A7A40'), 'H': hexc('FFF2D8')}
+        rows = ["..LB......BL..",
+                "..LPB....BPL..",
+                "..LPB....BPL..",
+                "..LPB....BPL..",
+                "..BBB....BBB..",
+                "...BLLLLLLB...",
+                "..BLHHLLLLLB..",
+                ".BLHLBBBBBBBB.",
+                ".BLBEBBBBEBBB.",
+                "WBBBEBBBBEBBBW",
+                ".SBBBBBBBBBBS.",
+                "WSBBBBEBEBBBSW",
+                ".SSBBBBEBBBSS.",
+                "..SSSSSSSSSS.."]
+        for y in range(16):
+            for x in range(16):
+                im.putpixel((x, y), (0, 0, 0, 0))
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch != '.':
+                    im.putpixel((1 + i, 1 + j), pal[ch] + (255,))
+    elif sp == 'saber':
+        # long white sabre tusks under the muzzle (lost when shrinking)
+        put([(6, 12), (6, 13), (9, 12), (9, 13)], hexc('F4EEDC'))
+        put([(6, 14), (9, 14)], hexc('D8CCB0'))
+        put([(7, 12), (8, 12)], hexc('7A4A2E'))
+    elif sp == 'puddle':
+        # the face disappears at 16 px: in-game ink eyes + a small smile
+        ink = hexc('0C3052')
+        put([(6, 9), (6, 10), (10, 9), (10, 10)], ink)
+        put([(7, 12), (8, 12), (9, 12)], ink)
+        put([(6, 8), (10, 8)], hexc('8FE8FF'))
     return im
 
 
 def make(sp):
-    im = shrink(strip_sticker(Image.open(source(sp))))
+    im = shrink(strip_sticker(Image.open(source(sp))), size=14)
     im = reduce_palette(im)
-    im = outline(im)
     out = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    out.paste(im, (0, 1))
-    return out
+    out.paste(im, (1, 1))
+    out = patch(sp, out)
+    return outline(out)
 
 
 def main():
