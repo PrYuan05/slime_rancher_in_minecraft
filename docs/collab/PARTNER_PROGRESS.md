@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:58:17 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 03:03:49 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f3fb469` (`f3fb469087aaa0af6c0b216649ccc09af58d9428`)
+- **HEAD Commit**: `09697de` (`09697de6d68db5a7d9fae81c2dd1b4c7b582ab44`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -130,6 +130,7 @@ A	docs/art_spec_v7/review/chickens_v1_side.png
 A	docs/art_spec_v7/review/chickens_v2_upgrade.png
 A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/slime_icons_v1.png
+A	docs/art_spec_v7/review/slime_icons_v2.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
@@ -261,6 +262,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `09697de` (2026-11-30) art(item): slime icons v2 at 32x32, in-game face (ink oval eyes with glint, thin smile, in-game mouth colours) and finer species features — Claude
 - `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
 - `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
 - `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
@@ -270,5 +272,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `023fc0a` (2026-11-30) Merge origin/main (stage 5/6: crops, fruit trees, refinery, plort market, towers, corrals) into partner/ai-collab — Claude
 - `d29c3c0` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `d9bee69` (2026-11-30) docs(collab): partner progress auto-sync — Claude
-- `e83f349` (2026-11-30) feat(slime): Quantum afterimages only after moving or jumping, left at its previous positions — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
