@@ -73,25 +73,25 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 07:21:06 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 07:40:37 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `906063c` (`906063cc2f01557008d4686d34b13fb364681096`)
-- **Base `origin/main` Commit**: `a040f7d` (merge-base with `origin/main`)
+- **HEAD Commit**: `ee6c6c1` (`ee6c6c16838d0fbd8b6de67d8a45a3b1952aa2b5`)
+- **Base `origin/main` Commit**: `ee6c6c1` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-M	docs/collab/PARTNER_PROGRESS.md
+(no committed file differences vs base)
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ee6c6c1` (2026-11-30) feat: slime hop movement (no sliding, anticipate + forward hop, 1-1.5 block jumps, winged slimes higher + glide), no fall damage, species abilities (Fire immune, Boom shockwave, Rad glow, Crystal prick, Tangle pull, Dervish whirlwind, Quantum phase) incl. Largos; the mod's own particle system (vacpack vortex, embers, sparks, glints, petals, wind, dream, honey, goo splats) replacing per-frame sparkle meshes; liquid Yolky egg white and Sloomber cloud roll; upgradable corrals (wall Lv1-3, Air Net, Solar Shield) with a management/removal UI — Claude
+- `582f965` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 - `906063c` (2026-11-30) docs(collab): partner progress auto-sync — Claude
+- `462d26a` (2026-11-30) Merge origin/main (keep user's latest slime icons) — PrYuan05
+- `f3fb0e3` (2026-11-30) fix: Vacpack HUD crash (scaled fakeItem), new 16x16 slime icons, saber Largo face/brow/tusk alignment — PrYuan05
+- `4af8b66` (2026-11-30) Merge partner/ai-collab: 7 chicken breeds, vacpack suction visuals + HUD icons, 24 slime icons, quantum afterimages — PrYuan05
 - `a040f7d` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 - `3db5c36` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `23feafc` (2026-11-30) art(item): user's hand-finished 16x16 slime icons (all 25); generator now keeps hand_fixed/ icons — Claude
 - `80cab8e` (2026-11-30) art(item): keep the shrunk SR2 expressions for Pink/Honey/Tabby/Phosphor/Batty/Flutter/Crystal/Twin and only strengthen the eyes (no white; Batty orange-red); Phosphor wings and Flutter antennae kept — Claude
-- `7b797ca` (2026-11-30) art(item): no white glints on the fixed slime faces; Batty eyes and mouth orange-red — Claude
-- `9f5dad9` (2026-11-30) art(item): fix faces of downscaled Pink, Honey, Tabby, Batty, Flutter, Crystal, Twin; Phosphor wings and thin antennae — Claude
-- `fbcedde` (2026-11-30) feat(stage7): seamless WxH connected all-plorts market board, 3x2x4 Village Plort Stall NBT template & /mcslime stall, and complete 13-entry Slimepedia — PrYuan05
-- `e26a2f7` (2026-11-30) docs(review): Puddle icon comparison — Claude
-- `0320272` (2026-11-30) art(item): Puddle icon keeps the SR2 icon's own eyes (no added face) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
