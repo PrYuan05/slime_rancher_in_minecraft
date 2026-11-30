@@ -107,6 +107,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     // Gameplay timers
     protected int hopCooldown = 25;
+    /** Winged slimes: > 0 = hovering for this many more ticks; < 0 = resting on the ground for -n more ticks. */
+    protected int flightTicks = -100;
+    private float flightPhase = 0F;
+    private Vec3 flightDrift = Vec3.ZERO;
+    private double flightAlt = 1.5D;
     protected int hungerTimer = 0;
     protected int eatCooldown = 0;
     protected int petCooldown = 0;
@@ -183,9 +188,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         double vy;
         if (hasSpecies(SlimeSpecies.PUDDLE) && this.isInWater()) {
             vy = 0.18D;
-        } else if (hasWings()) {
-            // winged slimes flutter up ~2.5-3 blocks: they clear basic 2-block corral walls
-            vy = 0.60D + random.nextDouble() * 0.07D;
         } else if (climb) {
             vy = CLIMB_VY + random.nextDouble() * 0.02D;
         } else if (hasSpecies(SlimeSpecies.COTTON)) {
@@ -272,6 +274,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     public void onVacuumPulled() {
+        if (flightTicks > 0) { flightTicks = -200; this.setNoGravity(false); }   // sucked out of the air
         this.vacSurprisedTicks = 16;
         setExpression(SlimeExpression.SURPRISED);
     }
@@ -728,6 +731,14 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             tickCompanionBehavior(serverLevel);
         }
 
+        // 4b. Winged slimes take off now and then, hover and drift, then come down to rest
+        if (hasWings() && !(this.isInWater())) {
+            if (tickFlight()) {
+                tickSpeciesAbilities(serverLevel);
+                return;
+            }
+        }
+
         // 5. Hop movement: wind up (EVENT_ANTICIPATE squash), then a quick hop forward
         if (this.onGround() || (hasSpecies(SlimeSpecies.PUDDLE) && this.isInWater())) {
             if (hopCooldown > nextHopDelayCap()) hopCooldown = nextHopDelayCap();
@@ -745,6 +756,51 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             this.setDeltaMovement(v.x, v.y * 0.82D, v.z);
         }
         tickSpeciesAbilities(serverLevel);
+    }
+
+    /**
+     * Hover: 1.4-2.8 blocks above the ground (per flight; the high ones clear a basic 2-block wall), bobbing, drifting toward
+     * where it wants to go (or a random direction); 6-12 s in the air, then gravity brings it down for a 8-16 s rest.
+     * @return true while flying (normal hopping is skipped)
+     */
+    protected boolean tickFlight() {
+        if (flightTicks < 0) {
+            if (this.onGround()) flightTicks++;
+            if (flightTicks == 0) {
+                flightTicks = 120 + random.nextInt(120);
+                // most flights stay low; some go high enough to clear a basic 2-block wall (higher walls hold them)
+                flightAlt = 1.4D + random.nextDouble() * 1.4D;
+                double a = random.nextDouble() * Math.PI * 2;
+                flightDrift = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(0.045D);
+                this.setDeltaMovement(this.getDeltaMovement().add(0, 0.35D, 0));   // take-off flap
+            }
+            return false;
+        }
+        if (--flightTicks <= 0) {
+            flightTicks = -(160 + random.nextInt(160));   // land and rest
+            this.setNoGravity(false);
+            return false;
+        }
+        this.setNoGravity(true);
+        flightPhase += 0.12F;
+        double ground = this.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (int) Math.floor(getX()), (int) Math.floor(getZ()));
+        double targetY = ground + flightAlt + Math.sin(flightPhase) * 0.3D;
+        Vec3 drift = flightDrift;
+        if (hopTarget != null) {
+            Vec3 d = new Vec3(hopTarget.x - getX(), 0, hopTarget.z - getZ());
+            if (d.lengthSqr() > 0.04D) drift = d.normalize().scale(0.06D * Math.min(1.3D, hopSpeed));
+        }
+        Vec3 v = this.getDeltaMovement();
+        double vy = Mth.clamp((targetY - getY()) * 0.08D, -0.08D, 0.08D);
+        this.setDeltaMovement(v.x * 0.8D + drift.x, vy, v.z * 0.8D + drift.z);
+        if (drift.lengthSqr() > 1.0E-4D) {
+            float yaw = (float) (Mth.atan2(drift.z, drift.x) * (180.0D / Math.PI)) - 90.0F;
+            this.setYRot(Mth.rotLerp(0.2F, this.getYRot(), yaw));
+            this.yBodyRot = this.getYRot();
+        }
+        this.needsSync = true;
+        return true;
     }
 
     private int nextHopDelayCap() {

@@ -120,6 +120,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_fly".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -197,6 +199,8 @@ public final class StageCaptureHelper {
             tickStageRefinery(mc, server, t);
         } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
             tickStageVacHotbar(mc, server, t);
+        } else if ("review_fly".equals(CAPTURE_STAGE)) {
+            tickStageFly(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
             if (t == 150) server.execute(() -> {   // corral devices: buy feeder + collector, drop plorts, check
@@ -905,6 +909,38 @@ public final class StageCaptureHelper {
         } else if (t == 118) {
             grab(mc, "vh_inventory.png");
         } else if (t == 124) {
+            mc.stop();
+        }
+    }
+
+    // Partner：有翅膀的史萊姆會飛一陣子再下來休息，-Dmcslime.captureStage=review_fly
+    private static BaseSlimeEntity flyer;
+    private static int flyAir, flyTicksSeen;
+    private static double flyMax;
+
+    private static void tickStageFly(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 0.5, 7.0, 180.0F, 6.0F);
+            server.execute(() -> {
+                flyer = McSlimeEntities.FLUTTER_SLIME.get().create(server.overworld(), EntitySpawnReason.COMMAND);
+                flyer.setPos(0.5, groundY, 0.5);
+                server.overworld().addFreshEntity(flyer);
+            });
+        }
+        if (t > 20 && t < 620) server.execute(() -> {
+            if (flyer == null) return;
+            double h = flyer.getY() - groundY;
+            flyMax = Math.max(flyMax, h);
+            flyTicksSeen++;
+            if (h > 0.9) flyAir++;
+            if (t % 40 == 0) McSlimeMod.LOGGER.info("[FlyCheck] t={} height={}", t, String.format("%.2f", h));
+        });
+        if (t == 300) grab(mc, "fly_mid.png");
+        if (t == 620) {
+            server.execute(() -> McSlimeMod.LOGGER.info("[FlyCheck] max height={} ticks above 0.9 = {} of {}",
+                    String.format("%.2f", flyMax), flyAir, flyTicksSeen));
+        } else if (t == 626) {
             mc.stop();
         }
     }

@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:01:25 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:03:58 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7967dc4` (`7967dc4a1e86dbc815c547613893b915f2ce9851`)
+- **HEAD Commit**: `c276262` (`c276262c771a6937ba6df84372f55a80d855b7e3`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -88,6 +88,7 @@ A	docs/art_spec_v7/review/refinery_menu_v1.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v3_pages.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v4_modes.png
+A	docs/art_spec_v7/review/vacpack_vmode_bars_v2.png
 M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
 M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
 M	docs/collab/PARTNER_PROGRESS.md
@@ -150,6 +151,7 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c276262` (2026-11-30) feat(hud): Vacpack (V) mode puts the big cards at the bottom and moves the stat bars up above them — Claude
 - `7967dc4` (2026-11-30) feat: SR2-style stat bars (health + absorption, armour, food, mount health, air) replace vanilla hearts / food / armour / air above the hotbar; corral upgrades Auto Feeder and Plort Collector (place the device towers inside the corral covering it, remove refunds half), new menu icons — Claude
 - `ab146ea` (2026-11-30) feat(vacpack): hotbar always drawn as 9 compact SR2 cards (slots 6-9 framed); V switches to the big video-style cards, opening on slots 6-9, Alt + wheel flips to the four other slots (never the Vacpack's own); offhand card — Claude
 - `8ef56f8` (2026-11-30) feat(vacpack): storage is hotbar slots 6-9 (stored slimes / chickens are marked eggs locked to 6-9: no mouse pickup, strays moved back, dropping releases the animal; old storage migrated); equipped: 4 compact cards show one page of the hotbar (Alt + wheel, rebindable: 1-4 / 5-8 / 9,1,2,3), wheel picks a card, left click shoots its item; water card; teal frames on slots 6-9 in HUD and inventories — Claude
@@ -159,5 +161,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
 - `85cdc95` (2026-11-30) fix(garden): rail corner is an L that joins both outer curbs (was a lone quarter post leaving a gap), with matching L collision per facing — Claude
 - `a5e335e` (2026-11-30) fix(corral): no more flickering walls / air net / solar roof (single quads instead of coplanar double faces, net ropes offset at crossings), glass no longer writes depth so slimes' jelly and faces show through from outside; corral posts follow the terrain (each post on its own ground height, sloped walls, local wall height for containment, net at the highest wall top); Cotton gets the w mouth — Claude
-- `9a64b7b` (2026-11-30) chore: partner progress sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
