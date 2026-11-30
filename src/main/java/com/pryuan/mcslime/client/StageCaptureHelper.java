@@ -122,6 +122,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_fly".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_shotfx".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -201,6 +203,8 @@ public final class StageCaptureHelper {
             tickStageVacHotbar(mc, server, t);
         } else if ("review_fly".equals(CAPTURE_STAGE)) {
             tickStageFly(mc, server, t);
+        } else if ("review_shotfx".equals(CAPTURE_STAGE)) {
+            tickStageShotFx(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
             if (t == 150) server.execute(() -> {   // corral devices: buy feeder + collector, drop plorts, check
@@ -914,6 +918,80 @@ public final class StageCaptureHelper {
         } else if (t == 124) {
             mc.stop();
         }
+    }
+
+    // Partner：射進市場收購口／精煉爐會看到物品飛進洞裡、吸的一圈圈螺旋、射出螺旋、潑水，-Dmcslime.captureStage=review_shotfx
+    private static void shoot(IntegratedServer server) {
+        server.execute(() -> com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(server.overworld(), server.getPlayerList().getPlayers().getFirst()));
+    }
+
+    private static void selectCard(IntegratedServer server, int card) {
+        server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            vac.setPage(0); vac.setSelectedSlot(card);
+            p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        });
+    }
+
+    private static void tickStageShotFx(Minecraft mc, IntegratedServer server, int t) {
+        int g = (int) groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(0, g, -3), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_INTAKE.get().defaultBlockState());
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(3, g, -3), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY.get().defaultBlockState());
+                var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+                vac.setHasWaterTank(true); vac.setWaterAmount(20);
+                p.getInventory().setItem(5, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), 5));
+                p.getInventory().setItem(6, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.HONEY_PLORT.get(), 5));
+                p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+                com.pryuan.mcslime.item.VacpackItem.toggleEquip(p);
+            });
+            setCamera(server, 0.5, g, 1.5, 180.0F, 18.0F);        // facing the intake
+        } else if (t == 30) {
+            server.execute(() -> {   // migrated tabby from the studio setup sits in slot 6; put the plorts on cards 1-2
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.getInventory().setItem(5, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), 5));
+                p.getInventory().setItem(6, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.HONEY_PLORT.get(), 5));
+            });
+            selectCard(server, 0);
+        } else if (t == 34) {
+            shoot(server);
+        } else if (t == 37) {
+            grab(mc, "shot_intake_flying.png");
+        } else if (t == 50) {
+            grab(mc, "shot_intake_done.png");
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                int em = 0;
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.EMERALD)) em += p.getInventory().getItem(i).getCount();
+                McSlimeMod.LOGGER.info("[ShotCheck] emeralds after selling one pink plort: {}", em);
+            });
+            setCamera(server, 0.5, g, 1.5, 225.0F, 15.0F);         // turn toward the refinery
+            selectCard(server, 1);
+        } else if (t == 58) {
+            shoot(server);
+        } else if (t == 61) {
+            grab(mc, "shot_refinery_flying.png");
+        } else if (t == 76) {
+            server.execute(() -> McSlimeMod.LOGGER.info("[ShotCheck] refinery stored: {}",
+                    server.overworld().getBlockEntity(new net.minecraft.core.BlockPos(3, g, -3)) instanceof com.pryuan.mcslime.block.RefineryBlockEntity r ? r.getStoredMaterials() : "none"));
+            setCamera(server, 0.5, g, 1.5, 150.0F, 10.0F);
+        }
+        if (t >= 80 && t <= 96 && t % 4 == 0) vacPulse(server);
+        if (t == 93) grab(mc, "suck_rings.png");
+        if (t == 100) { selectCard(server, 4); }
+        if (t == 104) shoot(server);
+        if (t == 106) grab(mc, "water_spray.png");
+        if (t == 112) { selectCard(server, 0); }
+        if (t == 116) shoot(server);
+        if (t == 117) grab(mc, "shoot_spiral.png");
+        if (t == 124) mc.stop();
     }
 
     // Partner：有翅膀的史萊姆會飛一陣子再下來休息，-Dmcslime.captureStage=review_fly

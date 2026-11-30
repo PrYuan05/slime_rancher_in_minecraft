@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:07:45 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:09:41 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b20392a` (`b20392a14381dde6acfe307b71a9b85d1812e651`)
+- **HEAD Commit**: `6c8d81a` (`6c8d81ac588b5434dc023c4f8a7a56895eb9d763`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -89,6 +89,7 @@ A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v3_pages.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v4_modes.png
 A	docs/art_spec_v7/review/vacpack_vmode_bars_v2.png
+A	docs/art_spec_v7/review/vacpack_vmode_side_column.png
 M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
 M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
 M	docs/collab/PARTNER_PROGRESS.md
@@ -96,6 +97,7 @@ A	docs/compat/SODIUM_IRIS.md
 M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
 M	src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+A	src/main/java/com/pryuan/mcslime/client/McSlimeClientConfig.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 A	src/main/java/com/pryuan/mcslime/client/StatBarsHud.java
@@ -139,6 +141,7 @@ A	src/main/resources/assets/mcslime/textures/gui/icons/hud_armor.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/hud_food.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/hud_heart.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/hud_mount.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/hud_xp.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/jetpack.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/owned.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/plort_collector.png
@@ -151,6 +154,7 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
 - `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
 - `c276262` (2026-11-30) feat(hud): Vacpack (V) mode puts the big cards at the bottom and moves the stat bars up above them — Claude
 - `7967dc4` (2026-11-30) feat: SR2-style stat bars (health + absorption, armour, food, mount health, air) replace vanilla hearts / food / armour / air above the hotbar; corral upgrades Auto Feeder and Plort Collector (place the device towers inside the corral covering it, remove refunds half), new menu icons — Claude
@@ -160,5 +164,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `1676036` (2026-11-30) chore: partner progress sync — Claude
 - `37438ff` (2026-11-30) feat: corrals hold every mob except players, walls reach 1 block underground, air net / solar roof follow the terrain; remove superseded air-net-projector and solar-shield blocks; Vacpack: pulled items go into the Vacpack (not the inventory), Shift + suction sucks up the aimed block, vanilla 9-slot hotbar stays usable with the Vacpack cards above it (wheel = vac slots, 1-9 = hotbar), HUD respects F1 — Claude
 - `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
-- `85cdc95` (2026-11-30) fix(garden): rail corner is an L that joins both outer curbs (was a lone quarter post leaving a gap), with matching L collision per facing — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

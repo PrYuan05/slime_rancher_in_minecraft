@@ -94,15 +94,24 @@ public class PlortIntakeBlock extends Block {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            PlortMarketSavedData market = PlortMarketSavedData.get(serverLevel);
-            market.tickDayCheck(serverLevel);
             int qty = player.isShiftKeyDown() ? stack.getCount() : 1;
-            int baseTotal = market.sellPlorts(species, qty);
-            int bonusPct = computeVillageBonusPercent(serverLevel, pos, species);
-            int totalEmeralds = Math.max(1, Math.round(baseTotal * (1.0F + bonusPct / 100.0F)));
+            String name = stack.getHoverName().getString();
             if (!player.getAbilities().instabuild) {
                 stack.shrink(qty);
             }
+            sell(serverLevel, pos, player, species, qty, name);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Sell plorts at this intake (right-click, or a plort shot in by the Vacpack): emeralds to the player. */
+    public static void sell(ServerLevel serverLevel, BlockPos pos, Player player, SlimeSpecies species, int qty, String name) {
+        {
+            PlortMarketSavedData market = PlortMarketSavedData.get(serverLevel);
+            market.tickDayCheck(serverLevel);
+            int baseTotal = market.sellPlorts(species, qty);
+            int bonusPct = computeVillageBonusPercent(serverLevel, pos, species);
+            int totalEmeralds = Math.max(1, Math.round(baseTotal * (1.0F + bonusPct / 100.0F)));
 
             ItemStack payout = new ItemStack(Items.EMERALD, totalEmeralds);
             if (!player.getInventory().add(payout)) {
@@ -115,10 +124,9 @@ public class PlortIntakeBlock extends Block {
 
             String bonusTag = bonusPct > 0 ? " §e(村莊加成 +" + bonusPct + "%)" : "";
             player.sendOverlayMessage(Component.literal(
-                    "§a售出 " + qty + "× " + stack.getHoverName().getString()
+                    "§a售出 " + qty + "× " + name
                             + " → §2" + totalEmeralds + " 綠寶石" + bonusTag));
         }
-        return InteractionResult.SUCCESS;
     }
 
     @Override

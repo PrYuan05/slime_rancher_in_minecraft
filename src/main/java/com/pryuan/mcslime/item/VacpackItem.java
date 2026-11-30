@@ -78,16 +78,24 @@ public class VacpackItem extends Item {
         Vec3 look = player.getLookAngle();
         Vec3 coneEnd = eye.add(look.scale(7.0D));
 
-        // Suction vortex: our own air-streak particles that spiral in around the nozzle line
+        // Suction vortex, ring by ring: 3 rings of air streaks at staggered depths along the cone, each streak
+        // spiralling in to the nozzle; the rings step closer every pulse, so it reads as "one ring after another"
         Vec3 nozzle = eye.add(look.scale(0.7D)).add(0.0D, -0.25D, 0.0D);
-        for (int i = 0; i < 7; i++) {
-            double along = 2.0D + level.getRandom().nextDouble() * 4.5D;
-            double spread = 0.3D + along * 0.25D;
-            Vec3 p = eye.add(look.scale(along)).add((level.getRandom().nextDouble() - 0.5D) * spread,
-                    (level.getRandom().nextDouble() - 0.5D) * spread, (level.getRandom().nextDouble() - 0.5D) * spread);
-            Vec3 d = nozzle.subtract(p);
-            // count 0: (dx, dy, dz) * speed arrives as the particle's "velocity" = displacement to the nozzle
-            level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1.0D);
+        Vec3 side = look.cross(new Vec3(0, 1, 0));
+        if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
+        side = side.normalize();
+        Vec3 up = side.cross(look).normalize();
+        long gt = level.getGameTime();
+        for (int ring = 0; ring < 3; ring++) {
+            double along = 1.6D + ((gt / 4 + ring * 2) % 6) * 0.9D;
+            double rad = 0.25D + along * 0.2D;
+            int n = 10;
+            for (int k = 0; k < n; k++) {
+                double ang = (k / (double) n) * Math.PI * 2 + gt * 0.35D + ring;
+                Vec3 p = eye.add(look.scale(along)).add(side.scale(Math.cos(ang) * rad)).add(up.scale(Math.sin(ang) * rad));
+                Vec3 d = nozzle.subtract(p);
+                level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1.0D);
+            }
         }
 
         // 1. Check Water Tank refill if looking at water
@@ -364,9 +372,14 @@ public class VacpackItem extends Item {
             player.playSound(SoundEvents.PLAYER_SPLASH, 0.8F, 1.3F);
 
             Vec3 sprayEnd = eye.add(look.scale(8.0D));
-            for (int i = 1; i <= 8; i++) {
-                Vec3 p = eye.add(look.scale(i * 0.9D));
-                level.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 4, 0.15, 0.15, 0.15, 0.04);
+            for (int i = 1; i <= 16; i++) {          // dense spray cone of our own droplet clumps
+                Vec3 p = eye.add(look.scale(0.8D + i * 0.45D)).add(0, -0.2D, 0);
+                double spread = 0.06D + i * 0.025D;
+                level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), p.x, p.y, p.z, 5, spread, spread, spread, 0.03D);
+                if (i % 3 == 0) {
+                    Vec3 v = look.scale(0.35D);
+                    level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), p.x, p.y, p.z, 0, v.x, v.y + 0.05D, v.z, 1.0D);
+                }
             }
             AABB hitBox = new AABB(eye, sprayEnd).inflate(1.2D);
             for (TarrSlimeEntity tarr : level.getEntitiesOfClass(TarrSlimeEntity.class, hitBox)) {
@@ -384,6 +397,7 @@ public class VacpackItem extends Item {
         ItemStack one = src.split(1);
         player.getInventory().setChanged();
         String entry = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(one);
+        shootSpiral(level, eye, look);
         Vec3 spawnPos = eye.add(look.scale(1.15D));
         Vec3 velocity = look.scale(0.85D);
 
@@ -419,13 +433,28 @@ public class VacpackItem extends Item {
                     ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
             if (blockHit.getType() == HitResult.Type.BLOCK
                     && level.getBlockEntity(blockHit.getBlockPos()) instanceof RefineryBlockEntity refinery) {
-                refinery.depositMaterial(itemIdStr, 1);
-                level.sendParticles(ParticleTypes.ENCHANT,
-                        blockHit.getBlockPos().getX() + 0.5,
-                        blockHit.getBlockPos().getY() + 1.1,
-                        blockHit.getBlockPos().getZ() + 0.5,
-                        8, 0.3, 0.3, 0.3, 0.05);
-                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.5F);
+                // the plort flies into the refinery's opening, then counts as deposited
+                Vec3 hole = blockHit.getLocation();
+                com.pryuan.mcslime.vacpack.ShotDelivery.launch(level, spawnPos, hole, one, st -> {
+                    refinery.depositMaterial(itemIdStr, st.getCount());
+                    level.sendParticles(ParticleTypes.ENCHANT, hole.x, hole.y, hole.z, 10, 0.25, 0.25, 0.25, 0.05);
+                    level.playSound(null, refinery.getBlockPos(), SoundEvents.EXPERIENCE_ORB_PICKUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.5F);
+                });
+                player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
+                return;
+            }
+            if (blockHit.getType() == HitResult.Type.BLOCK
+                    && level.getBlockState(blockHit.getBlockPos()).getBlock() instanceof com.pryuan.mcslime.block.PlortIntakeBlock
+                    && itemIdStr.startsWith("mcslime:") && itemIdStr.endsWith("_plort")) {
+                // shot into the market intake: flies into the hole on top, then sells
+                BlockPos ip = blockHit.getBlockPos();
+                Vec3 hole = new Vec3(ip.getX() + 0.5D, ip.getY() + 0.9D, ip.getZ() + 0.5D);
+                SlimeSpecies sp = SlimeSpecies.byPlortId(itemIdStr.substring("mcslime:".length()));
+                String nm = one.getHoverName().getString();
+                com.pryuan.mcslime.vacpack.ShotDelivery.launch(level, spawnPos, hole, one, st -> {
+                    if (sp != null) com.pryuan.mcslime.block.PlortIntakeBlock.sell(level, ip, player, sp, st.getCount(), nm);
+                });
+                player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
                 return;
             }
 
@@ -444,6 +473,22 @@ public class VacpackItem extends Item {
                 level.addFreshEntity(dropped);
                 player.playSound(SoundEvents.SNOWBALL_THROW, 0.7F, 1.2F);
             }
+        }
+    }
+
+    /** Shooting: a corkscrew of air streaks wound around the shot's path, rushing out of the nozzle. */
+    private static void shootSpiral(ServerLevel level, Vec3 eye, Vec3 look) {
+        Vec3 side = look.cross(new Vec3(0, 1, 0));
+        if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
+        side = side.normalize();
+        Vec3 up = side.cross(look).normalize();
+        for (int i = 0; i < 24; i++) {
+            double t = 0.9D + i * 0.15D;
+            double ang = i * 0.9D;
+            double rad = 0.12D + i * 0.012D;
+            Vec3 p = eye.add(look.scale(t)).add(0, -0.2D, 0).add(side.scale(Math.cos(ang) * rad)).add(up.scale(Math.sin(ang) * rad));
+            Vec3 d = look.scale(0.8D).add(side.scale(Math.cos(ang + 1.2D) * 0.25D)).add(up.scale(Math.sin(ang + 1.2D) * 0.25D));
+            level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1.0D);
         }
     }
 

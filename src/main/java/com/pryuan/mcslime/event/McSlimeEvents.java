@@ -84,6 +84,11 @@ public final class McSlimeEvents {
     }
 
     @SubscribeEvent
+    public void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        com.pryuan.mcslime.vacpack.ShotDelivery.tick();
+    }
+
+    @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel serverLevel
                 && serverLevel == serverLevel.getServer().overworld()

@@ -85,6 +85,12 @@ P = {
     'feather': ({'W': hx('F6F2EA'), 'g': hx('D8D0C2'), 'q': hx('A89A88')}, [
         ["......W.", ".....WW.", "....WWg.", "...WWg..", "..WWg...", ".gWg....", ".q......", "q......."],
     ]),
+    # Vacpack water spray: a dense clump of droplets that breaks up as it flies
+    'water_spray': ({'W': hx('F4FCFF'), 'l': hx('9FE0FF', 235), 'b': hx('3FA8E8', 225), 'd': hx('1F6FC0', 200)}, [
+        [".l..lb..", "lWbllbb.", "bllWbbd.", ".bbWlbl.", "lbllbbd.", ".dblWb..", "..bdbd..", "...d...."],
+        ["..l.....", ".lWb.l..", ".bbl.bb.", "l.bWb...", ".lb.lbd.", "..dbb...", ".l..d...", "........"],
+        ["........", "..l.....", ".lb...l.", "....bW..", ".l..db..", "..b.....", "......d.", "........"],
+    ]),
     # grey-scale jelly droplet, tinted by the species colour at runtime
     'goo': ({'W': hx('FFFFFF'), 'l': hx('E6E6E6'), 'm': hx('BEBEBE'), 'd': hx('8C8C8C')}, [
         ["........", "........", "...ll...", "..lWml..", "..lmmd..", "...dd...", "........", "........"],

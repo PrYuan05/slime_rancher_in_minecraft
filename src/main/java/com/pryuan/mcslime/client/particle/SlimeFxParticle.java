@@ -15,7 +15,7 @@ import net.minecraft.util.RandomSource;
  * with a motion style per kind. Glowing kinds ignore world light.
  */
 public class SlimeFxParticle extends SingleQuadParticle {
-    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, FEATHER, GOO }
+    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, FEATHER, GOO, WATER_SPRAY }
 
     private static final int FULL_BRIGHT = 15728880;
 
@@ -53,6 +53,7 @@ public class SlimeFxParticle extends SingleQuadParticle {
             case HONEY_DRIP -> { s = 0.06F; life = 26 + random.nextInt(10); this.gravity = 0.25F; this.hasPhysics = true; }
             case GLOW -> { s = 0.06F + random.nextFloat() * 0.05F; life = 30 + random.nextInt(20); }
             case FEATHER -> { s = 0.1F; life = 30 + random.nextInt(16); this.gravity = 0.03F; sp = 0.2F; }
+            case WATER_SPRAY -> { s = 0.16F + random.nextFloat() * 0.1F; life = 12 + random.nextInt(8); this.gravity = 0.45F; this.hasPhysics = true; this.friction = 0.94F; sp = 0.1F; }
             case GOO -> { s = 0.07F + random.nextFloat() * 0.05F; life = 14 + random.nextInt(8); this.gravity = 0.6F; this.hasPhysics = true; }
         }
         this.baseSize = s;
