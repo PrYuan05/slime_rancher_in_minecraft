@@ -42,6 +42,9 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterKeys);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onRegisterParticles);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->
+                e.register(com.pryuan.mcslime.McSlimeMod.id("vacpack"),
+                        com.pryuan.mcslime.client.render.VacpackSpecialRenderer.Unbaked.MAP_CODEC));
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
     }

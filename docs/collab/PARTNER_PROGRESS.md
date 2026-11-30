@@ -73,17 +73,23 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 07:40:37 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 07:42:37 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ee6c6c1` (`ee6c6c16838d0fbd8b6de67d8a45a3b1952aa2b5`)
+- **HEAD Commit**: `d49f43d` (`d49f43d7f56827f75e408be9ea30d85b8aef298b`)
 - **Base `origin/main` Commit**: `ee6c6c1` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/SOURCES.txt
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq1.jpg
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq2.jpg
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq3.jpg
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/maxresdefault.jpg
+M	docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d49f43d` (2026-11-30) docs(ref): Lightning Cosplay real-world Vacpack build thumbnails — Claude
 - `ee6c6c1` (2026-11-30) feat: slime hop movement (no sliding, anticipate + forward hop, 1-1.5 block jumps, winged slimes higher + glide), no fall damage, species abilities (Fire immune, Boom shockwave, Rad glow, Crystal prick, Tangle pull, Dervish whirlwind, Quantum phase) incl. Largos; the mod's own particle system (vacpack vortex, embers, sparks, glints, petals, wind, dream, honey, goo splats) replacing per-frame sparkle meshes; liquid Yolky egg white and Sloomber cloud roll; upgradable corrals (wall Lv1-3, Air Net, Solar Shield) with a management/removal UI — Claude
 - `582f965` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 - `906063c` (2026-11-30) docs(collab): partner progress auto-sync — Claude
@@ -93,5 +99,4 @@
 - `a040f7d` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 - `3db5c36` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `23feafc` (2026-11-30) art(item): user's hand-finished 16x16 slime icons (all 25); generator now keeps hand_fixed/ icons — Claude
-- `80cab8e` (2026-11-30) art(item): keep the shrunk SR2 expressions for Pink/Honey/Tabby/Phosphor/Batty/Flutter/Crystal/Twin and only strengthen the eyes (no white; Batty orange-red); Phosphor wings and Flutter antennae kept — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
