@@ -11,6 +11,8 @@
     "mcslime:auto_feeder",
     "mcslime:slime_music_box",
     "mcslime:solar_shield",
-    "mcslime:treasure_pod"
+    "mcslime:treasure_pod",
+    "mcslime:garden_rail",
+    "mcslime:garden_dome"
   ]
 }

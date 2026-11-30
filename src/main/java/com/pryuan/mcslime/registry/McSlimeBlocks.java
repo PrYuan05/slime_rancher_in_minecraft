@@ -40,6 +40,10 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("sprinkler", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.SPRINKLER, p));
     public static final DeferredBlock<NutrientSoilBlock> NUTRIENT_SOIL =
             BLOCKS.registerBlock("nutrient_soil", NutrientSoilBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.GardenRailBlock> GARDEN_RAIL =
+            BLOCKS.registerBlock("garden_rail", com.pryuan.mcslime.block.GardenRailBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.GardenDomeBlock> GARDEN_DOME =
+            BLOCKS.registerBlock("garden_dome", com.pryuan.mcslime.block.GardenDomeBlock::new);
     public static final DeferredBlock<DynamicZoneBlock> AIR_NET_PROJECTOR =
             BLOCKS.registerBlock("air_net_projector", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.AIR_NET, p));
     public static final DeferredBlock<DynamicZoneBlock> PLORT_COLLECTOR =

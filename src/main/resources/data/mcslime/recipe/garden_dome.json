@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GQG",
+    "IHI",
+    "LIL"
+  ],
+  "key": {
+    "G": "minecraft:glowstone_dust",
+    "Q": "minecraft:quartz_block",
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hopper",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "result": {
+    "id": "mcslime:garden_dome",
+    "count": 1
+  }
+}

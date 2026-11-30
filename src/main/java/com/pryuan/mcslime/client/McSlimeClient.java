@@ -42,6 +42,7 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterKeys);
         modEventBus.addListener(this::onRegisterGuiLayers);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {

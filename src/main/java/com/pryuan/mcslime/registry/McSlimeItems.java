@@ -122,6 +122,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> PLORT_INTAKE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_INTAKE);
     public static final DeferredItem<BlockItem> SPRINKLER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SPRINKLER);
     public static final DeferredItem<BlockItem> NUTRIENT_SOIL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.NUTRIENT_SOIL);
+    public static final DeferredItem<BlockItem> GARDEN_RAIL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_RAIL);
+    public static final DeferredItem<BlockItem> GARDEN_DOME_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_DOME);
     public static final DeferredItem<BlockItem> AIR_NET_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AIR_NET_PROJECTOR);
     public static final DeferredItem<BlockItem> PLORT_COLLECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_COLLECTOR);
     public static final DeferredItem<BlockItem> AUTO_FEEDER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AUTO_FEEDER);

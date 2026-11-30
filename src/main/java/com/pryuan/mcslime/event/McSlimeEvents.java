@@ -40,6 +40,7 @@ public final class McSlimeEvents {
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
             player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZonesToPlayer(player);
         }
     }
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "QQQ",
+    "SSS"
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "mcslime:garden_rail",
+    "count": 6
+  }
+}
