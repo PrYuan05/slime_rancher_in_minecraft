@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:19:24 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 16:47:30 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1dd972a` (`1dd972a31139bdb4a9c55044be87afe558e564a1`)
+- **HEAD Commit**: `95209f3` (`95209f3695290fbe2bd3fbc742b7e234d10e8025`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -97,6 +97,7 @@ M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
 M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/compat/SODIUM_IRIS.md
+M	src/main/java/com/pryuan/mcslime/McSlimeMod.java
 M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
 M	src/main/java/com/pryuan/mcslime/block/PlortIntakeBlock.java
 M	src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java
@@ -123,6 +124,7 @@ M	src/main/java/com/pryuan/mcslime/registry/McSlimeAttachments.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
 A	src/main/java/com/pryuan/mcslime/vacpack/ShotDelivery.java
@@ -161,10 +163,59 @@ A	src/main/resources/assets/mcslime/textures/particle/water_spray_1.png
 A	src/main/resources/assets/mcslime/textures/particle/water_spray_2.png
 D	src/main/resources/data/mcslime/loot_table/blocks/air_net_projector.json
 D	src/main/resources/data/mcslime/loot_table/blocks/solar_shield.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_angler_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_batty_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_boom_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_cotton_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_crystal_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_dervish_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_fire_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_flutter_slime.json
+M	src/main/resources/data/mcslime/neoforge/biome_modifier/add_honey_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_hunter_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_mosaic_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_phosphor_slime.json
+M	src/main/resources/data/mcslime/neoforge/biome_modifier/add_pink_slime.json
+M	src/main/resources/data/mcslime/neoforge/biome_modifier/add_puddle_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_quantum_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_rad_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_ringtail_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_rock_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_saber_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_sloomber_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_tabby_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_tangle_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_twin_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_yolky_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_angler_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_batty_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_boom_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_cotton_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_crystal_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_dervish_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_fire_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_flutter_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_hunter_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_mosaic_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_phosphor_slime.json
+M	src/main/resources/data/mcslime/tags/worldgen/biome/has_pink_slime.json
+M	src/main/resources/data/mcslime/tags/worldgen/biome/has_puddle_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_quantum_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_rad_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_ringtail_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_rock_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_saber_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_sloomber_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_tabby_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_tangle_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_twin_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_yolky_slime.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
+A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `95209f3` (2026-11-30) feat(world): Rainbow Fields / Starlight Strand now generate in new worlds (normal world preset with the vanilla overworld climate table, Sunflower Plains -> Rainbow Fields, warm beaches -> Starlight Strand); natural spawns + spawn rules for all 24 slime species (night-only Phosphor / Batty / Sloomber, Puddle rarer and in shallow water); Puddle swims with dashes, prefers shallow water, returns to water from land — Claude
 - `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
 - `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
 - `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
@@ -174,5 +225,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `8ef56f8` (2026-11-30) feat(vacpack): storage is hotbar slots 6-9 (stored slimes / chickens are marked eggs locked to 6-9: no mouse pickup, strays moved back, dropping releases the animal; old storage migrated); equipped: 4 compact cards show one page of the hotbar (Alt + wheel, rebindable: 1-4 / 5-8 / 9,1,2,3), wheel picks a card, left click shoots its item; water card; teal frames on slots 6-9 in HUD and inventories — Claude
 - `fa22b92` (2026-11-30) feat(refinery): SR2-style refinery shop (carousel, cute upgrade icons, needed plorts with stored/needed, emerald price, says what is missing, owned badge); refinery syncs stored plorts to clients; owned upgrades can't be bought twice — Claude
 - `1676036` (2026-11-30) chore: partner progress sync — Claude
-- `37438ff` (2026-11-30) feat: corrals hold every mob except players, walls reach 1 block underground, air net / solar roof follow the terrain; remove superseded air-net-projector and solar-shield blocks; Vacpack: pulled items go into the Vacpack (not the inventory), Shift + suction sucks up the aimed block, vanilla 9-slot hotbar stays usable with the Vacpack cards above it (wheel = vac slots, 1-9 = hotbar), HUD respects F1 — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

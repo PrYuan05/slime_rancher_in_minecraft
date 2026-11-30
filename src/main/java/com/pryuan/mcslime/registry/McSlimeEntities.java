@@ -348,6 +348,8 @@ public final class McSlimeEntities {
         var below = level.getBlockState(pos.below());
         if (below.isAir() || !below.getFluidState().isEmpty()) return false;
         if (reason != net.minecraft.world.entity.EntitySpawnReason.NATURAL && reason != net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION) return true;
+        var dim = level.getLevel().dimension();
+        if (dim == net.minecraft.world.level.Level.NETHER || dim == net.minecraft.world.level.Level.END) return true;   // always dark there
         if (night && !level.getLevel().isDarkOutside()) return false;
         return night || level.getRawBrightness(pos, 0) > 8;
     }

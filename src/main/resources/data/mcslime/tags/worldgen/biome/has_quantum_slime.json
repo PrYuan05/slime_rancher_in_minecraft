@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "minecraft:mushroom_fields",
-    "minecraft:cherry_grove"
+    "minecraft:cherry_grove",
+    "minecraft:end_highlands",
+    "minecraft:end_midlands"
   ]
 }
