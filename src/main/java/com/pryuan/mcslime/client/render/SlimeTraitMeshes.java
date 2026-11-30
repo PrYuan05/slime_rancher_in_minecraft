@@ -205,7 +205,10 @@ public final class SlimeTraitMeshes {
                     // FACE 槽位：Saber 劍齒與口吻圓凸起（Largo 時口吻色跟隨主種族色）
                     if (hasSaber) {
                         float[] browCol = isLargo ? darken(speciesMainRgb(primary, SABER_BROW), 0.72f) : SABER_MUZZLE_RGB;
-                        emitSaberTusksAndBrows(pose, vc, shellP, browCol, bodyLight, overlay);
+                        emitSaberTusksAndBrows(pose, vc, shellP, browCol, bodyLight, overlay,
+                                SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
+                                        || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER
+                                        : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape());
                     }
 
                     // BELT 槽位：Dervish 赤道土星環
@@ -1659,17 +1662,17 @@ public final class SlimeTraitMeshes {
     // =========================================================================
 
     private static void emitSaberTusksAndBrows(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                               float[] browCol, int light, int overlay) {
+                                               float[] browCol, int light, int overlay, SlimeBodyMesh.Shape shape) {
         // 口吻上緣兩顆圓凸起（Largo 時跟隨主種族色）＋ 兩根直接黏接於貓嘴 w 左右嘴角的下彎象牙劍齒（零割裂）
         float[] bump = (browCol != null) ? browCol : SABER_MUZZLE_RGB;
         for (int side : new int[]{-1, 1}) {
             float[] ba = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.65f, 1.45f, -0.05f, shellP, SlimeBodyMesh.Shape.SABER, ba);
+            SlimeBodyMesh.facePoint(side * 1.65f, 1.45f, -0.05f, shellP, shape, ba);
             emitBlob(pose, vc, ba, 1.05f, 0.85f, 0.80f, lighten(bump, 0.18f), bump, darken(bump, 0.8f), 1f, light, overlay);
 
             // 精準錨定於 Saber 嘴型左右端點（fx = ±1.48, fy = -1.55），微微嵌入嘴唇上緣使牙根與嘴線完全貼合
             float[] t0 = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.48f, -1.55f, -0.10f, shellP, SlimeBodyMesh.Shape.SABER, t0);
+            SlimeBodyMesh.facePoint(side * 1.48f, -1.55f, -0.10f, shellP, shape, t0);
             float[][] b0 = eulerBasis(0f, (float) Math.toRadians(172f), (float) Math.toRadians(side * 5f));
             emitTaperedBox(pose, vc, t0, b0, 0.68f, 0.56f, 0.52f, 0.44f, 2.75f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
             float[] t1 = addScaled(t0, b0[1], 2.60f);

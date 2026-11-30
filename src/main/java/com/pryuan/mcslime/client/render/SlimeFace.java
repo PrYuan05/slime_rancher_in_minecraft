@@ -396,8 +396,13 @@ public final class SlimeFace {
      * - SABER：臉長在下半的深褐口吻上——眼睛在口吻上緣兩側（較開），嘴置中在口吻中間、較寬，張嘴時是大圓嘴。
      */
     static FaceParams speciesFace(FaceParams p, Palette pal) {
+        return speciesFace(p, pal, false);
+    }
+
+    /** saberLayout：Largo 含劍齒時，臉部排版（眼距、置中貓嘴）沿用 Saber，顏色仍用主種族色盤。 */
+    static FaceParams speciesFace(FaceParams p, Palette pal, boolean saberLayout) {
         if (p.feral() >= 0.5f) return p;
-        if (pal == Palette.SABER) {
+        if (pal == Palette.SABER || saberLayout) {
             float[] a = p.arr();
             a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
             a[4] = 0.4f;                    // eyeY
@@ -495,7 +500,11 @@ public final class SlimeFace {
     }
 
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod) {
-        p = speciesFace(p, pal);
+        return build(p, pal, lod, false);
+    }
+
+    public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout) {
+        p = speciesFace(p, pal, saberLayout);
         Mesh m = new Mesh();
         int segEye = lod ? 6 : SEG_EYE, segMouth = lod ? 6 : SEG_MOUTH;
 
@@ -537,11 +546,11 @@ public final class SlimeFace {
         float[] P1 = P(cx, cy - sag * 1.5f);
         float[] ts = new float[segMouth + 1];
         float[][] base = new float[segMouth + 1][];
-        boolean isCatMouth = (pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER)
+        boolean isCatMouth = (saberLayout || pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER)
                 && op <= 0.05f && p.feral() <= 0.05f;
         if (isCatMouth) {
-            float dip = (pal == Palette.SABER) ? 0.52f : 0.46f;
-            float peak = (pal == Palette.SABER) ? 0.34f : 0.28f;
+            float dip = (saberLayout || pal == Palette.SABER) ? 0.52f : 0.46f;
+            float peak = (saberLayout || pal == Palette.SABER) ? 0.34f : 0.28f;
             float[] L0 = P(cx - w / 2, cy + 0.08f);
             float[] L1 = P(cx - w / 4, cy - dip);
             float[] M  = P(cx, cy + peak);

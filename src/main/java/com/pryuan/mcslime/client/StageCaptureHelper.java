@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("review_quantum".equals(CAPTURE_STAGE)) {
+            if ("stage6_wave3".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioStage6Wave3(server));
+            } else if ("review_quantum".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioQuantum(server));
             } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacpack(server));
@@ -100,8 +102,6 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioAllChickens(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("stage6_wave3".equals(CAPTURE_STAGE)) {
-                server.execute(() -> setupStudioStage6Wave3(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage5Farm(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -149,7 +149,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("review_quantum".equals(CAPTURE_STAGE)) {
+        if ("stage6_wave3".equals(CAPTURE_STAGE)) {
+            tickStage6Wave3(mc, server, t);
+        } else if ("review_quantum".equals(CAPTURE_STAGE)) {
             tickStageQuantum(mc, server, t);
         } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
             tickStageVacpack(mc, server, t);
@@ -157,8 +159,6 @@ public final class StageCaptureHelper {
             tickStageAllChickens(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
             tickStageVacuum(mc, server, t);
-        } else if ("stage6_wave3".equals(CAPTURE_STAGE)) {
-            tickStage6Wave3(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {

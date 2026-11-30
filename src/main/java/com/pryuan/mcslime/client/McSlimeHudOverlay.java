@@ -60,12 +60,9 @@ public final class McSlimeHudOverlay {
                     String shortName = slot.isEmpty() ? "-" : formatShortId(slot.entryId);
                     gui.text(mc.font, Component.literal(shortName), x + 3, baseY + 4, 0xFFFFB8E0);
                 } else {
-                    // icon (face icon for slimes & chickens, item icon for plorts / food), drawn 1.5x
-                    gui.pose().pushMatrix();
-                    gui.pose().translate(x + 2, baseY + 1);
-                    gui.pose().scale(1.5F, 1.5F);
-                    gui.fakeItem(icon, 0, 0);
-                    gui.pose().popMatrix();
+                    // icon (face icon for slimes & chickens, item icon for plorts / food), drawn unscaled
+                    // (a scaled pose around fakeItem yields a zero-height scissor in 26.3 and crashes)
+                    gui.fakeItem(icon, x + 12, baseY + 3);
                     if (slot.entryId.endsWith(":radiant")) {
                         gui.text(mc.font, Component.literal("\u2605"), x + 30, baseY + 2, 0xFFFFE066);
                     }
