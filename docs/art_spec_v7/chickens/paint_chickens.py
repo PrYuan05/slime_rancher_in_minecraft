@@ -37,9 +37,16 @@ def shift(c, dv=0.0, ds=0.0, dh=0.0):
 
 
 def ramp(base):
-    """4 stepped tones dark -> light with a small hue shift (shadows cooler, lights warmer)."""
+    """4 stepped tones dark -> light (mob guide sec. 5): shadows more saturated and hue-shifted
+    10-15 deg (warm hues toward red, cool hues toward violet), lights toward yellow and desaturated."""
     c = hx(base) if isinstance(base, str) else base
-    return [shift(c, -0.20, 0.06, -0.015), shift(c, -0.09, 0.03, -0.006), c, shift(c, 0.06, -0.07, 0.008)]
+    h, sat, v = colorsys.rgb_to_hsv(*[x / 255 for x in c])
+    cool = 0.40 < h < 0.85
+    d = 0.035 if cool else -0.03          # shadow hue direction
+    lt = -0.015 if cool else 0.02         # light hue direction (toward warm/yellow)
+    ds = 0.10 if sat > 0.08 else 0.05     # near-white plumage: shadow becomes a warm grey
+    return [shift(c, -0.15, ds + 0.04, d), shift(c, -0.065, ds * 0.6, d * 0.5), c,
+            shift(c, 0.05 if v < 0.92 else 0.03, -0.07, lt)]
 
 
 def faces(u, v, w, h, d):
@@ -85,6 +92,94 @@ class Tex:
             for x in range(x0, x0 + w):
                 if (x + y) % 3 == 0:
                     self.px(x, y, tones[1])
+
+
+def hsh(*a):
+    h = 2166136261
+    for x in a:
+        h = ((h ^ (x & 0xffffffff)) * 16777619) & 0xffffffff
+    return h
+
+
+def scales(t, rect, tones, cw=3, ch=3, tip='down', strength=1.0, seed=0, hi=0.5):
+    """Overlapping scale feathers (mob guide sec. 6), tips toward the tail.
+    Each 3x3 feather is a U-shaped scallop: shadowed sides on the middle row, shadowed tip at the
+    bottom centre, a light quill at the root; rows are staggered by half a feather so they interlock.
+    tip='down'/'up'/'left'/'right' = direction the feather tips point inside the face."""
+    x0, y0, w, h = rect
+    stamp = [[2, 3, 2],
+             [1, 2, 1],
+             [2, 1, 2]]
+    for y in range(h):
+        for x in range(w):
+            if tip in ('down', 'up'):
+                a, b = y, x
+            else:
+                a, b = x, y
+            if tip == 'up':
+                a = h - 1 - a
+            elif tip == 'left':
+                a = w - 1 - a
+            row = a // ch
+            b2 = b + (row % 2) * (cw // 2 + (cw % 2) // 2 if cw > 2 else 1)
+            col = b2 // cw
+            ia, ib = a % ch, b2 % cw
+            k = hsh(seed, row, col)
+            ia3 = min(2, ia * 3 // ch)
+            ib3 = min(2, ib * 3 // cw)
+            tone = stamp[ia3][ib3]
+            if tone == 3 and (k % 100) >= hi * 100:
+                tone = 2
+            if tone == 1 and ia3 == 2 and (k >> 7) % 3 == 0 and strength >= 0.6:
+                tone = 0                        # a few deeper tips for depth
+            if strength < 0.6 and tone == 1 and ia3 == 1:
+                tone = 2                        # soft variant: only the tip shows
+            t.px(x0 + x, y0 + y, tones[tone])
+
+
+def band(t, rect, tones, side, k=1, tone=1):
+    """Darken (or lighten) k rows/cols along one edge of a face: contact shadow / belly band."""
+    x0, y0, w, h = rect
+    for i in range(k):
+        if side in ('bottom', 'top'):
+            yy = y0 + h - 1 - i if side == 'bottom' else y0 + i
+            for x in range(x0, x0 + w):
+                t.px(x, yy, tones[tone])
+        else:
+            xx = x0 + w - 1 - i if side == 'right' else x0 + i
+            for y in range(y0, y0 + h):
+                t.px(xx, y, tones[tone])
+
+
+def down(t, rect, tones, seed, base=2, light=0.18, dark=0.12):
+    """Soft down / short head feathers: base tone with 1x2 tufts one step lighter or darker."""
+    x0, y0, w, h = rect
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            t.px(x, y, tones[base])
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            k = hsh(seed, x, y) % 1000 / 1000
+            if k < light:
+                t.px(x, y, tones[min(base + 1, 3)])
+                if y + 1 < y0 + h and (hsh(seed, y, x) & 1):
+                    t.px(x, y + 1, tones[min(base + 1, 3)])
+            elif k > 1 - dark:
+                t.px(x, y, tones[max(base - 1, 0)])
+
+
+def blob(t, x, y, r, tones, clip):
+    """A rounded patch with a 1-step softened rim (Thundercluck patches, Stony pebbles)."""
+    x0, y0, w, h = clip
+    for yy in range(int(y - r - 1), int(y + r + 2)):
+        for xx in range(int(x - r - 1), int(x + r + 2)):
+            if not (x0 <= xx < x0 + w and y0 <= yy < y0 + h):
+                continue
+            d = math.hypot(xx - x, yy - y)
+            if d <= r - 0.3:
+                t.px(xx, yy, tones[0] if d < r - 1.2 else tones[1])
+            elif d <= r + 0.5:
+                t.px(xx, yy, tones[2])
 
 
 # ---------------------------------------------------------------- adult layout
@@ -162,65 +257,85 @@ def paint_adult(name, cfg):
     wing = ramp(cfg.get('wing', cfg['body']))
     tail = ramp(cfg.get('tail', cfg['body']))
 
-    # head: all six faces; neck (lower rows of the side/back) may differ
+    seed = hsh(*[ord(ch) for ch in name])
+    # head: short soft feathers; crown a touch lighter; neck ruff = scale row on the lower 2 rows
     for f, r in HEAD.items():
-        t.fill(r, head, grain=0.22)
+        down(t, r, head, seed + len(f), light=0.14, dark=0.10)
+    down(t, HEAD['top'], head, seed + 7, base=2, light=0.35, dark=0.0)
+    neck = ramp(cfg['neck']) if 'neck' in cfg else head
+    for f in ('right', 'left', 'back'):
+        x0, y0, w, h = HEAD[f]
+        scales(t, (x0, y0 + 3, w, 3), neck, cw=3, ch=3, tip='down', seed=seed + 11, hi=0.4)
     if 'neck' in cfg:
-        neck = ramp(cfg['neck'])
-        for f in ('right', 'left', 'back', 'front'):
-            x0, y0, w, h = HEAD[f]
-            t.fill((x0, y0 + 4, w, 2), neck, grain=0.3)
+        x0, y0, w, h = HEAD['front']
+        for x in range(x0, x0 + w):
+            for y in (y0 + 5,):
+                if t.get(x, y) == head[2] or True:
+                    t.px(x, y, neck[2])
+    down(t, HEAD['bottom'], neck, seed + 3, base=1, light=0.2, dark=0.0)
 
-    # body: chest, rear, sides, belly, back
+    # body (rotated): back = top of the back, sides, chest, belly, rear
     chest = ramp(cfg.get('chest', cfg['body']))
     belly = ramp(cfg.get('belly', cfg['body']))
-    t.fill(BODY['top'], chest, grain=0.25)
-    t.fill(BODY['bottom'], tail, grain=0.25)
-    t.fill(BODY['front'], belly, grain=0.18, base=2)
-    t.fill(BODY['back'], back, grain=0.32)
-    t.feather_rows(BODY['back'], back, every=2)
+    scales(t, BODY['back'], back, cw=3, ch=3, tip='down', seed=seed + 21, hi=0.55)
     for f in ('right', 'left'):
-        t.fill(BODY[f], body, grain=0.28)
-        t.feather_rows(BODY[f], body, every=2, offset=1)
-    if 'side_top' in cfg:   # Sea Hen: blue saddle on the upper half of the sides
+        scales(t, BODY[f], body, cw=3, ch=3, tip='down', seed=seed + 23, hi=0.45)
+    # sides: the column next to the belly is in shadow, the one next to the back catches light
+    band(t, BODY['right'], body, 'right', 1, 1)
+    band(t, BODY['left'], body, 'left', 1, 1)
+    band(t, BODY['right'], body, 'left', 1, 3)
+    band(t, BODY['left'], body, 'right', 1, 3)
+    scales(t, BODY['top'], chest, cw=2, ch=2, tip='down', seed=seed + 25, hi=0.4, strength=0.5)
+    down(t, BODY['front'], belly, seed + 27, base=1, light=0.22, dark=0.05)
+    band(t, BODY['front'], belly, 'bottom', 1, 0)          # under the tail
+    down(t, BODY['bottom'], tail, seed + 29, base=1, light=0.2, dark=0.1)
+    if 'side_top' in cfg:   # Sea Hen: blue saddle over the back half of the sides, scale edge
         st = ramp(cfg['side_top'])
-        for f, cols in (('right', range(0, 3)), ('left', range(15, 18))):
+        for f, cols in (('right', (0, 1, 2)), ('left', (15, 16, 17))):
             x0, y0, w, h = BODY[f]
-            for y in range(y0, y0 + h):
-                for x in cols:
-                    t.px(x, y, st[2] if (x + y) % 4 else st[1])
-    if 'front_half' in cfg:  # Painted Hen: blue front half, orange rear half
+            scales(t, (cols[0], y0, 3, h), st, cw=3, ch=3, tip='down', seed=seed + 31, hi=0.4)
+    if 'front_half' in cfg:  # Painted Hen: blue fore-quarters, ragged scale border into the orange
         fh = ramp(cfg['front_half'])
         for f in ('right', 'left', 'back', 'front'):
             x0, y0, w, h = BODY[f]
-            for y in range(y0, y0 + 3):
-                for x in range(x0, x0 + w):
-                    t.px(x, y, fh[2] if (x * 3 + y) % 5 else fh[1])
+            scales(t, (x0, y0, w, 3), fh, cw=3, ch=3, tip='down', seed=seed + 33, hi=0.4)
             for x in range(x0, x0 + w):
-                if (x + 1) % 2:
+                if hsh(seed, x) % 2:
                     t.px(x, y0 + 3, fh[1])
+        scales(t, BODY['top'], fh, cw=2, ch=2, tip='down', seed=seed + 35, hi=0.4, strength=0.5)
 
-    # wings: darker tip at the back end (west face x=24, east face x=36)
-    for f, r in WING.items():
-        t.fill(r, wing, grain=0.22)
-    t.feather_rows(WING['right'], wing, every=2)
-    t.feather_rows(WING['left'], wing, every=2)
-    tip = ramp(cfg['wing_tip']) if 'wing_tip' in cfg else [wing[0]] * 4
-    for y in range(19, 23):
-        for x in (24, 25, 35, 36):
-            t.px(x, y, tip[1] if 'wing_tip' in cfg else wing[0])
-        if 'wing_tip' in cfg:
-            t.px(26, y, tip[2])
-            t.px(34, y, tip[2])
+    # wings: coverts (2x2 scales) on the top 2 rows, primaries = long feathers pointing back
+    tipc = ramp(cfg['wing_tip']) if 'wing_tip' in cfg else wing
+    for f, back_edge in (('right', 'left'), ('left', 'right')):
+        x0, y0, w, h = WING[f]
+        scales(t, (x0, y0, w, 2), wing, cw=2, ch=2, tip=back_edge, seed=seed + 41, hi=0.5)
+        for y in (y0 + 2, y0 + 3):
+            for i in range(w):
+                x = x0 + i if back_edge == 'left' else x0 + w - 1 - i   # i = 0 at the wing tip
+                tones = tipc if i < 3 else wing
+                c = tones[2] if (y - y0) % 2 == 0 else tones[1]
+                if i == 0:
+                    c = tones[0] if y == y0 + 3 else tones[1]
+                t.px(x, y, c)
+            # quill gap between the two primary rows
+        t.px(x0 + (w // 2), y0 + 2, wing[3])
+    for f in ('top', 'bottom', 'front', 'back'):
+        down(t, WING[f], wing, seed + 45, base=2 if f == 'top' else 1, light=0.2, dark=0.0)
 
-    # tail
-    t.fill(TAIL, tail, grain=0.3)
+    # tail: long feathers, light shafts, darker tips at the top
+    x0, y0, w, h = TAIL
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            c = tail[2] if x % 2 == 0 else tail[1]
+            if y - y0 < 2:
+                c = tail[3] if x % 3 == 0 else tail[2]
+            t.px(x, y, c)
     if 'tail_tip' in cfg:
         tt = ramp(cfg['tail_tip'])
-        x0, y0, w, h = TAIL
         for x in range(x0, x0 + w):
             for y in range(y0 + 2, y0 + 4):
-                t.px(x, y, tt[2] if (x + y) % 3 else tt[3])
+                t.px(x, y, tt[2] if x % 2 == 0 else tt[1])
+            t.px(x, y0 + 1, tt[3] if x % 3 == 0 else tt[2])
 
     # legs: vanilla 26.3 leg is a see-through 3x5x3 box with a thin leg + foot drawn in it
     legs = ramp('#E8A040')
@@ -264,35 +379,51 @@ def paint_adult(name, cfg):
     if 'spikes' in cfg:
         t.fill(SPIKE, ramp(cfg['spikes']), grain=0.2)
 
-    # pattern spots that cross faces (Stony pebbles, Thundercluck dino patches, candy sparkles, briar streaks)
-    if 'spots' in cfg:
+    # patterns that cross faces (mob guide sec. 6: 3-8 px patches with a 1-step rim)
+    if name == 'thundercluck':
         sp = ramp(cfg['spots'])
-        rng = random.Random(name + 'spots')
-        dense = name == 'thundercluck'
-        targets = [BODY['back'], BODY['right'], BODY['left'], HEAD['back'], WING['right'], WING['left']]
-        for r in targets:
-            x0, y0, w, h = r
-            for _ in range(max(2, (w * h) // (6 if dense else 10))):
-                x = x0 + rng.randrange(w)
-                y = y0 + rng.randrange(h)
-                t.px(x, y, sp[1])
-                if dense or rng.random() < 0.5:
-                    if x + 1 < x0 + w:
-                        t.px(x + 1, y, sp[2] if not dense else sp[1])
-                    if dense and y + 1 < y0 + h:
-                        t.px(x, y + 1, sp[0])
-    if 'streak' in cfg:   # Briar: thorny dark strokes running along the back and wings
-        s = hx(cfg['streak'])
-        for r in (BODY['back'], BODY['right'], BODY['left'], WING['right'], WING['left'], TAIL):
+        mid = [sp[1], sp[2], shift(sp[3], 0.30, -0.35)]
+        # patches placed on the back, sides and wings so they meet across the edges
+        # irregular patches: two overlapping blobs each; the back patch runs off both edges onto the sides
+        for (x, y, r, clip) in [(19, 17, 2.0, BODY['back']), (21, 18, 1.6, BODY['back']), (22, 21, 1.6, BODY['back']),
+                                (0, 17, 1.8, BODY['right']), (1, 19, 1.4, BODY['right']), (4, 21, 1.4, BODY['right']),
+                                (17, 17, 1.8, BODY['left']), (16, 19, 1.4, BODY['left']), (13, 21, 1.4, BODY['left']),
+                                (26, 20, 1.5, WING['right']), (34, 20, 1.5, WING['left']),
+                                (11, 5, 1.5, HEAD['back']), (0, 6, 1.3, HEAD['right']), (9, 6, 1.3, HEAD['left'])]:
+            blob(t, x, y, r, mid, clip)
+    if name == 'stony_hen':
+        sp = ramp(cfg['spots'])
+        peb = [sp[0], sp[1], sp[2]]
+        for (x, y, r, clip) in [(19, 16, 1.0, BODY['back']), (22, 19, 1.0, BODY['back']), (20, 21, 0.8, BODY['back']),
+                                (1, 16, 0.9, BODY['right']), (16, 16, 0.9, BODY['left']),
+                                (25, 19, 0.8, WING['right']), (35, 19, 0.8, WING['left'])]:
+            blob(t, x, y, r, peb, clip)
+    if 'streak' in cfg:   # Briar: dark brown feather tips = thorny streaks along back and wings
+        s_ = ramp(cfg['streak'])
+        for r in (BODY['back'], BODY['right'], BODY['left']):
             x0, y0, w, h = r
             for y in range(y0, y0 + h):
                 for x in range(x0, x0 + w):
-                    if (x * 2 + y) % 5 == 0 and (y - y0) % 3 != 2:
-                        t.px(x, y, s)
-    if 'sparkle' in cfg:
-        s = hx(cfg['sparkle'])
-        for (x, y) in [(20, 17), (2, 18), (15, 20), (27, 20), (33, 21), (9, 12)]:
-            t.px(x, y, s)
+                    # short diagonal thorn strokes (2 px) running toward the tail, staggered
+                    band_ = (y - y0) // 3
+                    if (y - y0) % 3 in (1, 2) and (x - (y - y0) + band_ * 2) % 4 == 0:
+                        t.px(x, y, s_[1] if (y - y0) % 3 == 1 else s_[0])
+        for f in ('right', 'left'):
+            x0, y0, w, h = WING[f]
+            for x in range(x0, x0 + w):
+                if x % 2:
+                    t.px(x, y0 + 1, s_[1])
+        x0, y0, w, h = TAIL
+        for x in range(x0, x0 + w, 2):
+            t.px(x, y0 + 3, s_[1])
+            t.px(x, y0 + 4, s_[1])
+    if 'sparkle' in cfg:   # Candied: tiny 4-point sparkles, bright centre + pale arms
+        s_ = hx(cfg['sparkle'])
+        arm = shift(body[3], 0.0, -0.10)
+        for (x, y) in [(20, 17), (2, 19), (15, 20), (27, 20), (33, 21), (9, 12)]:
+            t.px(x, y, s_)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                t.px(x + dx, y + dy, arm)
 
     paint_eyes(t, cfg['face'], cfg)
     return t.im
@@ -302,10 +433,10 @@ def paint_adult(name, cfg):
 CHICK = dict(base='#ECA654', face='normal')
 CHICKS = {
     'chickadoo': dict(),
-    'stony_chick': dict(spots='#9C6A3A'),
+    'stony_chick': dict(spots='#C28644'),
     'sea_chick': dict(wing='#7B9AC0', back='#7B9AC0', beak_tip='#D9503F'),
-    'briar_chick': dict(lower='#9B612E', brow='#7A4524', face='brow'),
-    'painted_chick': dict(front='#566E91', head_top='#3A567E'),
+    'briar_chick': dict(lower='#B0703A', brow='#7A4524', face='brow'),
+    'painted_chick': dict(front='#6A84A8', head_top='#4E6A92'),
     'candied_chick': dict(base='#FFCFFC', wing='#FFB3FF', beak='#E070C8'),
     'thunder_chick': dict(wing='#7E7944', back='#7E7944', face='angry', brow='#4A3A24'),
 }
@@ -316,15 +447,26 @@ def paint_chick(name, cfg):
     cfg = dict(CHICK, **cfg)
     t = Tex(16, 16, name)
     base = ramp(cfg['base'])
+    seed = hsh(*[ord(ch) for ch in name])
+    # fluffy down: 1x2 tufts, crown lighter, the bottom row of every side a darker band (mob guide sec. 4)
     for f, r in C_FACES.items():
-        t.fill(r, base, grain=0.25)
+        down(t, r, base, seed + len(f), light=0.30, dark=0.04)
+    down(t, C_FACES['top'], base, seed + 3, light=0.45, dark=0.0)
+    down(t, C_FACES['bottom'], base, seed + 5, base=1, light=0.15, dark=0.1)
+    for f in ('right', 'front', 'left', 'back'):
+        band(t, C_FACES[f], base, 'bottom', 1, 1)
+    # tuft of down sticking up on the crown edge
+    for (x, y) in [(5, 3), (6, 3), (5, 0)]:
+        t.px(x, y, base[3])
     if 'back' in cfg:
         b = ramp(cfg['back'])
-        t.fill(C_FACES['back'], b, grain=0.25)
-        t.fill(C_FACES['top'], b, grain=0.25)
-        for x in range(0, 16):
-            if C_FACES['right'][0] <= x < 4 or 8 <= x < 12:
-                pass
+        down(t, C_FACES['back'], b, seed + 7, light=0.2, dark=0.12)
+        down(t, C_FACES['top'], b, seed + 9, light=0.3, dark=0.05)
+        band(t, C_FACES['back'], b, 'bottom', 1, 1)
+        # the colour wraps onto the back columns of both sides (pattern continues across faces)
+        for y in range(4, 8):
+            t.px(0, y, b[2])
+            t.px(11, y, b[2])
     if 'front' in cfg:   # Painted chick: blue face & chest, darker blue crown
         fr = ramp(cfg['front'])
         t.fill(C_FACES['front'], fr, grain=0.2)
