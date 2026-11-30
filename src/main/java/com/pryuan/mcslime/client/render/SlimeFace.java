@@ -546,7 +546,8 @@ public final class SlimeFace {
         float[] P1 = P(cx, cy - sag * 1.5f);
         float[] ts = new float[segMouth + 1];
         float[][] base = new float[segMouth + 1][];
-        boolean isCatMouth = (saberLayout || pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER)
+        // Cotton（兔子）也用 w 嘴（使用者要求）
+        boolean isCatMouth = (saberLayout || pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER || pal == Palette.COTTON)
                 && op <= 0.05f && p.feral() <= 0.05f;
         if (isCatMouth) {
             float dip = (saberLayout || pal == Palette.SABER) ? 0.52f : 0.46f;

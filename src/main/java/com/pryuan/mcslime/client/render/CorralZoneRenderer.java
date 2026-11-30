@@ -38,13 +38,21 @@ public final class CorralZoneRenderer {
         poseStack.pushPose();
         poseStack.translate(-cam.x, -cam.y, -cam.z);
 
+        net.minecraft.world.level.BlockGetter level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) { poseStack.popPose(); return; }
+        // every post stands on the ground where it is; walls slope between neighbouring posts
+        java.util.Map<CorralZoneSavedData.CorralZone, double[]> heights = new java.util.HashMap<>();
+        for (CorralZoneSavedData.CorralZone zone : zones) heights.put(zone, CorralZoneSavedData.postBaseYs(level, zone));
+
         // 1. Opaque 16-sided blue+lime posts
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_POST), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 List<CorralZoneSavedData.Vertex2D> pts = resolvePostPoints(zone);
-                float y0 = (float) zone.baseY();
-                float postTop = y0 + (float) zone.wallHeight() + 0.35F;
-                for (CorralZoneSavedData.Vertex2D p : pts) {
+                double[] ys = heights.get(zone);
+                for (int i = 0; i < pts.size(); i++) {
+                    CorralZoneSavedData.Vertex2D p = pts.get(i);
+                    float y0 = (float) ys[i];
+                    float postTop = y0 + (float) zone.wallHeight() + 0.35F;
                     emitCylinder(pose, vc, (float) p.x(), y0 + 0.25F, (float) p.z(), 0.145F, postTop - (y0 + 0.25F), FULL_BRIGHT);
                 }
             }
@@ -54,37 +62,42 @@ public final class CorralZoneRenderer {
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_CREAM), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 List<CorralZoneSavedData.Vertex2D> pts = resolvePostPoints(zone);
-                float y0 = (float) zone.baseY();
-                float postTop = y0 + (float) zone.wallHeight() + 0.35F;
+                double[] ys = heights.get(zone);
                 int n = pts.size();
                 for (int i = 0; i < n; i++) {
                     CorralZoneSavedData.Vertex2D a = pts.get(i);
                     CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
-                    emitBox(pose, vc, (float) a.x() - 0.19F, y0, (float) a.z() - 0.19F,
-                            (float) a.x() + 0.19F, y0 + 0.25F, (float) a.z() + 0.19F, FULL_BRIGHT);
+                    float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+                    float postTop = ya + (float) zone.wallHeight() + 0.35F;
+                    emitBox(pose, vc, (float) a.x() - 0.19F, ya, (float) a.z() - 0.19F,
+                            (float) a.x() + 0.19F, ya + 0.25F, (float) a.z() + 0.19F, FULL_BRIGHT);
                     emitBox(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
                             (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, FULL_BRIGHT);
                     emitWallStrip(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            y0, y0 + 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, FULL_BRIGHT);
+                            ya, yb, 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, FULL_BRIGHT);
                 }
             }
         });
 
-        // 3. Translucent barrier_glass walls (arbitrary angle!)
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_GLASS), (pose, vc) -> {
+        // 3. Translucent barrier_glass walls (arbitrary angle, sloped with the terrain)
+        // entityTranslucentEmissive = translucent WITHOUT depth write: the glass must not hide the slimes'
+        // translucent jelly shell and faces behind it (with depth write they vanished seen from outside)
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEX_GLASS), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 List<CorralZoneSavedData.Vertex2D> pts = resolvePostPoints(zone);
-                float y0 = (float) zone.baseY() + 0.18F;
-                float y1 = (float) (zone.baseY() + zone.wallHeight());
+                double[] ys = heights.get(zone);
+                float h = (float) zone.wallHeight();
                 int n = pts.size();
                 for (int i = 0; i < n; i++) {
                     CorralZoneSavedData.Vertex2D a = pts.get(i);
                     CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
-                    emitDoubleSidedGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            y0, y1, 0.85F, FULL_BRIGHT);
+                    float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+                    emitGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
+                            ya + 0.18F, yb + 0.18F, ya + h, yb + h, 0.85F, FULL_BRIGHT);
                 }
-                if (zone.airNet()) emitAirNet(pose, vc, zone, pts, y1 + 0.05F);
-                if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, y1 + 0.45F);
+                float top = (float) (CorralZoneSavedData.maxOf(ys) + h);
+                if (zone.airNet()) emitAirNet(pose, vc, zone, pts, top + 0.05F);
+                if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, top + 0.45F);
             }
         });
 
@@ -92,18 +105,7 @@ public final class CorralZoneRenderer {
     }
 
     private static List<CorralZoneSavedData.Vertex2D> resolvePostPoints(CorralZoneSavedData.CorralZone zone) {
-        if (!zone.circle()) {
-            return zone.vertices();
-        }
-        int count = Math.max(10, Math.min(20, (int) Math.ceil(2.0 * Math.PI * zone.radius() / 2.2)));
-        List<CorralZoneSavedData.Vertex2D> pts = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            double ang = (2.0 * Math.PI * i) / count;
-            pts.add(new CorralZoneSavedData.Vertex2D(
-                    zone.centerX() + Math.cos(ang) * zone.radius(),
-                    zone.centerZ() + Math.sin(ang) * zone.radius()));
-        }
-        return pts;
+        return CorralZoneSavedData.postPoints(zone);
     }
 
     private static void emitCylinder(PoseStack.Pose pose, VertexConsumer vc, float cx, float y0, float cz, float r, float h, int light) {
@@ -137,18 +139,15 @@ public final class CorralZoneRenderer {
                 if (CorralZoneSavedData.isInsideHorizontally(zone, gx, gz) && CorralZoneSavedData.isInsideHorizontally(zone, gx, gz + 0.5)) {
                     quad(pose, vc, (float) gx - w, y, (float) gz, (float) gx + w, y, (float) gz, (float) gx + w, y, (float) gz + 0.5F,
                             (float) gx - w, y, (float) gz + 0.5F, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, FULL_BRIGHT);
-                    quad(pose, vc, (float) gx - w, y, (float) gz + 0.5F, (float) gx + w, y, (float) gz + 0.5F, (float) gx + w, y, (float) gz,
-                            (float) gx - w, y, (float) gz, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, -1, 0, FULL_BRIGHT);
                 }
             }
         }
+        y += 0.02F;   // ropes along x sit just above the ropes along z, so the crossings don't z-fight
         for (double gz = Math.ceil(minZ); gz <= maxZ; gz += 1.0) {
             for (double gx = Math.floor(minX); gx < maxX; gx += 0.5) {
                 if (CorralZoneSavedData.isInsideHorizontally(zone, gx, gz) && CorralZoneSavedData.isInsideHorizontally(zone, gx + 0.5, gz)) {
                     quad(pose, vc, (float) gx, y, (float) gz + w, (float) gx + 0.5F, y, (float) gz + w, (float) gx + 0.5F, y, (float) gz - w,
                             (float) gx, y, (float) gz - w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, FULL_BRIGHT);
-                    quad(pose, vc, (float) gx, y, (float) gz - w, (float) gx + 0.5F, y, (float) gz - w, (float) gx + 0.5F, y, (float) gz + w,
-                            (float) gx, y, (float) gz + w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, -1, 0, FULL_BRIGHT);
                 }
             }
         }
@@ -166,14 +165,12 @@ public final class CorralZoneRenderer {
             CorralZoneSavedData.Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
             quad(pose, vc, (float) a.x(), y, (float) a.z(), (float) b.x(), y, (float) b.z(), (float) cx, top, (float) cz,
                     (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, 1, 0, FULL_BRIGHT);
-            quad(pose, vc, (float) b.x(), y, (float) b.z(), (float) a.x(), y, (float) a.z(), (float) cx, top, (float) cz,
-                    (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, -1, 0, FULL_BRIGHT);
         }
     }
 
-    private static void emitDoubleSidedGlassQuad(PoseStack.Pose pose, VertexConsumer vc,
-                                                 float x0, float z0, float x1, float z1,
-                                                 float y0, float y1, float alpha, int light) {
+    private static void emitGlassQuad(PoseStack.Pose pose, VertexConsumer vc,
+                                      float x0, float z0, float x1, float z1,
+                                      float yb0, float yb1, float yt0, float yt1, float alpha, int light) {
         float dx = x1 - x0;
         float dz = z1 - z0;
         float len = (float) Math.hypot(dx, dz);
@@ -181,13 +178,15 @@ public final class CorralZoneRenderer {
         float nx = -dz / len;
         float nz = dx / len;
         float uMax = Math.max(1.0F, Math.round(len));
-        quad(pose, vc, x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y1, z0, 0.0F, 1.0F, uMax, 0.0F, 1, 1, 1, alpha, nx, 0, nz, light);
-        quad(pose, vc, x1, y0, z1, x0, y0, z0, x0, y1, z0, x1, y1, z1, 0.0F, 1.0F, uMax, 0.0F, 1, 1, 1, alpha, -nx, 0, -nz, light);
+        // One quad only: the translucent render type does not cull, so it already shows from both sides.
+        // (A second, back-facing copy in the same plane z-fought with it and made the walls flicker.)
+        quad(pose, vc, x0, yb0, z0, x1, yb1, z1, x1, yt1, z1, x0, yt0, z0, 0.0F, 1.0F, uMax, 0.0F, 1, 1, 1, alpha, nx, 0, nz, light);
     }
 
+    /** Low curb along a wall: bottoms at ya / yb (the two posts' ground), height h. */
     private static void emitWallStrip(PoseStack.Pose pose, VertexConsumer vc,
                                       float x0, float z0, float x1, float z1,
-                                      float y0, float y1, float halfThick,
+                                      float ya, float yb, float h, float halfThick,
                                       float r, float g, float b, float a, int light) {
         float dx = x1 - x0;
         float dz = z1 - z0;
@@ -196,11 +195,11 @@ public final class CorralZoneRenderer {
         float nx = (-dz / len) * halfThick;
         float nz = (dx / len) * halfThick;
         // Two sides + top
-        quad(pose, vc, x0 + nx, y0, z0 + nz, x1 + nx, y0, z1 + nz, x1 + nx, y1, z1 + nz, x0 + nx, y1, z0 + nz,
+        quad(pose, vc, x0 + nx, ya, z0 + nz, x1 + nx, yb, z1 + nz, x1 + nx, yb + h, z1 + nz, x0 + nx, ya + h, z0 + nz,
                 0, 1, 1, 0, r, g, b, a, nx, 0, nz, light);
-        quad(pose, vc, x1 - nx, y0, z1 - nz, x0 - nx, y0, z0 - nz, x0 - nx, y1, z0 - nz, x1 - nx, y1, z1 - nz,
+        quad(pose, vc, x1 - nx, yb, z1 - nz, x0 - nx, ya, z0 - nz, x0 - nx, ya + h, z0 - nz, x1 - nx, yb + h, z1 - nz,
                 0, 1, 1, 0, r, g, b, a, -nx, 0, -nz, light);
-        quad(pose, vc, x0 - nx, y1, z0 - nz, x1 - nx, y1, z1 - nz, x1 + nx, y1, z1 + nz, x0 + nx, y1, z0 + nz,
+        quad(pose, vc, x0 - nx, ya + h, z0 - nz, x1 - nx, yb + h, z1 - nz, x1 + nx, yb + h, z1 + nz, x0 + nx, ya + h, z0 + nz,
                 0, 1, 1, 0, r, g, b, a, 0, 1, 0, light);
     }
 
@@ -208,8 +207,7 @@ public final class CorralZoneRenderer {
                                 float x0, float y0, float z0, float x1, float y1, float z1, int light) {
         // Top
         quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, light);
-        // Bottom
-        quad(pose, vc, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, 0, 1, 1, 0, 1, 1, 1, 1, 0, -1, 0, light);
+        // (no bottom face: boxes stand on the ground and it would z-fight with the block top)
         // North (-Z)
         quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, -1, light);
         // South (+Z)

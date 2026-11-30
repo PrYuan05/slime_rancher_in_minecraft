@@ -112,6 +112,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioEat(server));
             } else if ("review_hop".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioHop(server));
+            } else if ("review_slope".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioSlope(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -181,6 +183,8 @@ public final class StageCaptureHelper {
             tickStageEat(mc, server, t);
         } else if ("review_hop".equals(CAPTURE_STAGE)) {
             tickStageHop(mc, server, t);
+        } else if ("review_slope".equals(CAPTURE_STAGE)) {
+            tickStageSlope(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -781,6 +785,60 @@ public final class StageCaptureHelper {
         } else if (t >= 196 && t <= 216 && t % 4 == 0) {
             grab(mc, "fx_hop_" + t + ".png");
         } else if (t == 224) {
+            mc.stop();
+        }
+    }
+
+    // Partner：圍欄跟著地形（柱子各自站在不同高度的地面上）、Cotton w 嘴，-Dmcslime.captureStage=review_slope
+    private static void setupStudioSlope(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        int g = (int) groundY;
+        // terraces: x >= 1 one block up, x >= 3 two blocks up
+        for (int x = -6; x <= 8; x++) for (int z = -6; z <= 6; z++) {
+            int h = x >= 3 ? 2 : (x >= 1 ? 1 : 0);
+            for (int y = 0; y < h; y++) level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, g + y, z),
+                    net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        for (var z : java.util.List.copyOf(data.getZones())) data.removeZone(z.id());
+        java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D> pts = java.util.List.of(
+                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-3.5, -3.5),
+                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(5.5, -3.5),
+                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(5.5, 3.5),
+                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-3.5, 3.5));
+        data.addZone(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(pts, groundY, 1, false, false, false));
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+        spawnStudioSlime(level, McSlimeEntities.COTTON_SLIME.get(), -1.5, groundY, 0.5, SlimeExpression.NEUTRAL);
+        BaseSlimeEntity hi = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        hi.setPos(4.5, groundY + 2, 0.5);
+        level.addFreshEntity(hi);   // AI on: must stay inside on the high terrace
+        hopIdle = hi;
+        sceneBuilt = true;
+    }
+
+    private static void tickStageSlope(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 1.0, groundY + 3.5, 13.0, 180.0F, 22.0F);
+        } else if (t == 50) {
+            grab(mc, "slope_corral.png");
+        } else if (t == 54) {
+            setCamera(server, -1.5, groundY - 0.9, 2.2, 180.0F, 8.0F);
+        } else if (t == 80) {
+            grab(mc, "cotton_w_mouth.png");
+        } else if (t == 84) {
+            setCamera(server, 13.0, groundY + 3.0, 0.5, 90.0F, 18.0F);
+        } else if (t == 110) {
+            grab(mc, "slope_corral_side.png");
+        } else if (t == 600) {
+            server.execute(() -> McSlimeMod.LOGGER.info("[SlopeCheck] high pink at x={} y={} z={} inside={}",
+                    String.format("%.2f", hopIdle.getX()), String.format("%.2f", hopIdle.getY()), String.format("%.2f", hopIdle.getZ()),
+                    hopIdle.getX() > -3.5 && hopIdle.getX() < 5.5 && hopIdle.getZ() > -3.5 && hopIdle.getZ() < 3.5));
+        } else if (t == 606) {
             mc.stop();
         }
     }

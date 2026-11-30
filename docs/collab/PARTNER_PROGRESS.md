@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 10:39:36 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 10:39:47 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b7bb3c3` (`b7bb3c3003dcc14e41c5da03cc8971b9e76a90d8`)
+- **HEAD Commit**: `9a64b7b` (`9a64b7b7916493b90d710926cfee4f470acd6729`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -85,12 +85,8 @@ M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `9a64b7b` (2026-11-30) chore: partner progress sync — Claude
 - `b7bb3c3` (2026-11-30) feat(slime): hops ~0.85 blocks high, a full ~1.3 block jump only when a block is in the way; idle slimes mostly bounce in place (wander every ~15 s instead of ~6 s, half of wander hops in place, shorter forward dash); review_hop check stage — Claude
 - `4edd7b6` (2026-11-30) docs: in-game check of the hand-made plort retexture; partner progress sync — Claude
 - `d507b79` (2026-11-30) plort texture and model retexture — PrYuan05
@@ -100,5 +96,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `3810ee2` (2026-11-30) docs(facilities): how to edit facility block models and textures locally — Claude
 - `c30bcf2` (2026-11-30) docs(plort): how to edit the 3D plort model and textures locally — Claude
 - `dfbce88` (2026-11-30) feat(plort): replace the glow halo with a solid outline in the icon's outline colour (inverted hull, culled render type), on the ground, in hands and in item frames — Claude
-- `3daf6bb` (2026-11-30) feat(plort): 3D plort is a plain cube unfolded from the icon (top lozenge flattened, original side faces), with a soft round camera-facing glow in the icon's outline colour on the ground and in item frames (PlortHaloSpecialRenderer) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -60,7 +60,7 @@ public final class ZoningPreviewRenderer {
         PoseStack ps = event.getPoseStack();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
-        event.getSubmitNodeCollector().submitCustomGeometry(ps, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE), (pose, vc) -> {
+        event.getSubmitNodeCollector().submitCustomGeometry(ps, RenderTypes.entityTranslucentEmissive(SlimeBodyMesh.WHITE), (pose, vc) -> {
             float t = (System.currentTimeMillis() % 1000L) / 1000f;
             if (mode == RanchZoningToolItem.DrawMode.GARDEN.ordinal()) {
                 if (mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) {
@@ -142,7 +142,7 @@ public final class ZoningPreviewRenderer {
         if (l < 1e-4f) return;
         float nx = -dz / l, nz = dx / l;
         q(pose, vc, x0, y, z0, x1, y, z1, x1, y + h, z1, x0, y + h, z0, r, g, b, a, nx, 0, nz);
-        q(pose, vc, x1, y, z1, x0, y, z0, x0, y + h, z0, x1, y + h, z1, r, g, b, a, -nx, 0, -nz);
+        // single quad: entityTranslucent does not cull, a coplanar back copy would z-fight (flicker)
     }
 
     private static void flat(PoseStack.Pose pose, VertexConsumer vc, float x0, float z0, float x1, float z1, float y,

@@ -3,7 +3,9 @@ package com.pryuan.mcslime.ranch;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.pryuan.mcslime.McSlimeMod;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -241,6 +243,76 @@ public class CorralZoneSavedData extends SavedData {
         return (bx - ax) * (pz - az) - (bz - az) * (px - ax);
     }
 
+    // ------------------------------------------------------------------ terrain following
+    /** Post positions: the polygon's vertices, or evenly spaced points on the circle. */
+    public static List<Vertex2D> postPoints(CorralZone zone) {
+        if (!zone.circle()) return zone.vertices();
+        int count = Math.max(10, Math.min(20, (int) Math.ceil(2.0 * Math.PI * zone.radius() / 2.2)));
+        List<Vertex2D> pts = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            double ang = (2.0 * Math.PI * i) / count;
+            pts.add(new Vertex2D(zone.centerX() + Math.cos(ang) * zone.radius(), zone.centerZ() + Math.sin(ang) * zone.radius()));
+        }
+        return pts;
+    }
+
+    /** Top of the ground (first solid block or fluid going down) at (x, z), searched within 8 blocks of refY. */
+    public static double groundY(BlockGetter level, double x, double z, double refY) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        int start = (int) Math.floor(refY) + 8;
+        for (int y = start; y >= (int) Math.floor(refY) - 8; y--) {
+            BlockPos below = new BlockPos(bx, y - 1, bz);
+            BlockPos at = new BlockPos(bx, y, bz);
+            boolean belowSolid = !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
+                    || !level.getFluidState(below).isEmpty();
+            boolean atFree = level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getFluidState(at).isEmpty();
+            if (belowSolid && atFree) return y;
+        }
+        return refY;
+    }
+
+    private record CachedHeights(double[] ys, long at) {}
+    private static final java.util.Map<BlockGetter, java.util.Map<String, CachedHeights>> HEIGHT_CACHE = new java.util.WeakHashMap<>();
+
+    /** Ground height under every post (cached ~2 s per level), so each post stands on the terrain where it is. */
+    public static synchronized double[] postBaseYs(BlockGetter level, CorralZone zone) {
+        java.util.Map<String, CachedHeights> m = HEIGHT_CACHE.computeIfAbsent(level, k -> new java.util.HashMap<>());
+        long now = System.currentTimeMillis();
+        CachedHeights c = m.get(zone.id());
+        List<Vertex2D> pts = postPoints(zone);
+        if (c == null || now - c.at() > 2000L || c.ys().length != pts.size()) {
+            double[] ys = new double[pts.size()];
+            for (int i = 0; i < ys.length; i++) ys[i] = groundY(level, pts.get(i).x(), pts.get(i).z(), zone.baseY());
+            c = new CachedHeights(ys, now);
+            m.put(zone.id(), c);
+        }
+        return c.ys();
+    }
+
+    /** Wall bottom height at the wall point nearest to (x, z), interpolated between the two posts of that wall. */
+    public static double baseAt(CorralZone zone, double[] ys, double x, double z) {
+        List<Vertex2D> pts = postPoints(zone);
+        int n = pts.size();
+        if (n == 0) return zone.baseY();
+        double best = Double.MAX_VALUE, base = zone.baseY();
+        for (int i = 0; i < n; i++) {
+            Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
+            double ex = b.x() - a.x(), ez = b.z() - a.z();
+            double l2 = ex * ex + ez * ez;
+            double t = l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((x - a.x()) * ex + (z - a.z()) * ez) / l2));
+            double px = a.x() + ex * t, pz = a.z() + ez * t;
+            double d = (x - px) * (x - px) + (z - pz) * (z - pz);
+            if (d < best) {
+                best = d;
+                base = ys[i] + (ys[(i + 1) % n] - ys[i]) * t;
+            }
+        }
+        return base;
+    }
+
+    public static double minOf(double[] ys) { double m = Double.MAX_VALUE; for (double y : ys) m = Math.min(m, y); return m; }
+    public static double maxOf(double[] ys) { double m = -Double.MAX_VALUE; for (double y : ys) m = Math.max(m, y); return m; }
+
     /**
      * Pure-math barrier check for a slime/Tarr step (x,y,z) + (vx,vz) against a single CorralZone.
      * Projects velocity onto wall tangent + 0.1 inward bounce when blocked!
@@ -251,11 +323,22 @@ public class CorralZoneSavedData extends SavedData {
             double vx, double vz,
             double entityRadius,
             boolean vacShotGrace) {
+        return enforceZone(zone, x, y, z, vx, vz, entityRadius, vacShotGrace, zone.baseY());
+    }
+
+    /** As above, with the wall's bottom height at this spot (walls follow the terrain between posts). */
+    public static BarrierResult enforceZone(
+            CorralZone zone,
+            double x, double y, double z,
+            double vx, double vz,
+            double entityRadius,
+            boolean vacShotGrace,
+            double localBase) {
         if (vacShotGrace) {
             return new BarrierResult(false, x, z, vx, vz);
         }
         // SR2 jump-over rule: if entity's feet are above wall top (or well below base), do not block horizontally
-        if (y < zone.baseY() - 0.5 || y >= zone.baseY() + zone.wallHeight()) {
+        if (y < localBase - 0.5 || y >= localBase + zone.wallHeight()) {
             return new BarrierResult(false, x, z, vx, vz);
         }
 
@@ -340,14 +423,17 @@ public class CorralZoneSavedData extends SavedData {
         Vec3 vel = mob.getDeltaMovement();
         double radius = Math.max(0.35, mob.getBbWidth() * 0.5);
         for (CorralZone zone : data.zones) {
-            // Air Net ceiling bounce
-            if (zone.airNet() && mob.getY() >= zone.baseY() + zone.wallHeight() - 0.3
-                    && mob.getY() <= zone.baseY() + zone.wallHeight() + 0.8 && vel.y > 0) {
+            if (Math.abs(mob.getY() - zone.baseY()) > 16) continue;
+            double[] ys = postBaseYs(serverLevel, zone);
+            double netY = maxOf(ys) + zone.wallHeight();
+            // Air Net ceiling bounce (flat net at the highest wall top)
+            if (zone.airNet() && mob.getY() >= netY - 0.3 && mob.getY() <= netY + 0.8 && vel.y > 0) {
                 if (isInsideHorizontally(zone, mob.getX(), mob.getZ())) {
                     mob.setDeltaMovement(vel.x * 0.8, -Math.max(0.25, vel.y * 0.6), vel.z * 0.8);
                 }
             }
-            BarrierResult res = enforceZone(zone, mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace);
+            double localBase = baseAt(zone, ys, mob.getX(), mob.getZ());
+            BarrierResult res = enforceZone(zone, mob.getX(), mob.getY(), mob.getZ(), vel.x, vel.z, radius, vacShotGrace, localBase);
             if (res.blocked()) {
                 mob.setPos(res.newX(), mob.getY(), res.newZ());
                 mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
@@ -358,7 +444,8 @@ public class CorralZoneSavedData extends SavedData {
 
     public static boolean isUnderSolarShield(ServerLevel level, Mob mob) {
         for (CorralZone z : get(level).zones) {
-            if (z.solarShield() && mob.getY() >= z.baseY() - 1 && mob.getY() <= z.baseY() + z.wallHeight() + 1
+            double[] ys = z.solarShield() ? postBaseYs(level, z) : null;
+            if (z.solarShield() && mob.getY() >= minOf(ys) - 1 && mob.getY() <= maxOf(ys) + z.wallHeight() + 1
                     && isInsideHorizontally(z, mob.getX(), mob.getZ())) return true;
         }
         return false;
