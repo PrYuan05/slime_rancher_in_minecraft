@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 16:47:30 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 17:02:22 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `95209f3` (`95209f3695290fbe2bd3fbc742b7e234d10e8025`)
+- **HEAD Commit**: `fd3c0b1` (`fd3c0b1ceb30e286b8e43106352a15a2f440641c`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -215,6 +215,7 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `fd3c0b1` (2026-11-30) feat(spawns): slimes in the Nether (Fire, Boom, Rock, Rad) and the End (Quantum, Crystal, Phosphor); no light check in those dimensions — Claude
 - `95209f3` (2026-11-30) feat(world): Rainbow Fields / Starlight Strand now generate in new worlds (normal world preset with the vanilla overworld climate table, Sunflower Plains -> Rainbow Fields, warm beaches -> Starlight Strand); natural spawns + spawn rules for all 24 slime species (night-only Phosphor / Batty / Sloomber, Puddle rarer and in shallow water); Puddle swims with dashes, prefers shallow water, returns to water from land — Claude
 - `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
 - `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
@@ -224,5 +225,4 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 - `ab146ea` (2026-11-30) feat(vacpack): hotbar always drawn as 9 compact SR2 cards (slots 6-9 framed); V switches to the big video-style cards, opening on slots 6-9, Alt + wheel flips to the four other slots (never the Vacpack's own); offhand card — Claude
 - `8ef56f8` (2026-11-30) feat(vacpack): storage is hotbar slots 6-9 (stored slimes / chickens are marked eggs locked to 6-9: no mouse pickup, strays moved back, dropping releases the animal; old storage migrated); equipped: 4 compact cards show one page of the hotbar (Alt + wheel, rebindable: 1-4 / 5-8 / 9,1,2,3), wheel picks a card, left click shoots its item; water card; teal frames on slots 6-9 in HUD and inventories — Claude
 - `fa22b92` (2026-11-30) feat(refinery): SR2-style refinery shop (carousel, cute upgrade icons, needed plorts with stored/needed, emerald price, says what is missing, owned badge); refinery syncs stored plorts to clients; owned upgrades can't be bought twice — Claude
-- `1676036` (2026-11-30) chore: partner progress sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

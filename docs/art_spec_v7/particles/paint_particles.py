@@ -86,10 +86,11 @@ P = {
         ["......W.", ".....WW.", "....WWg.", "...WWg..", "..WWg...", ".gWg....", ".q......", "q......."],
     ]),
     # Vacpack water spray: a dense clump of droplets that breaks up as it flies
-    'water_spray': ({'W': hx('F4FCFF'), 'l': hx('9FE0FF', 235), 'b': hx('3FA8E8', 225), 'd': hx('1F6FC0', 200)}, [
-        [".l..lb..", "lWbllbb.", "bllWbbd.", ".bbWlbl.", "lbllbbd.", ".dblWb..", "..bdbd..", "...d...."],
-        ["..l.....", ".lWb.l..", ".bbl.bb.", "l.bWb...", ".lb.lbd.", "..dbb...", ".l..d...", "........"],
-        ["........", "..l.....", ".lb...l.", "....bW..", ".l..db..", "..b.....", "......d.", "........"],
+    'water_spray': ({'o': hx('2E6FB8'), 'b': hx('5EB8F2'), 'l': hx('A8E4FF'), 'W': hx('F2FCFF')}, [
+        ["..oooo..", ".obllbo.", "obllWlbo", "oblWWlbo", "obblllbo", "obbbblbo", ".obbbbo.", "..oooo.."],
+        [".ooo....", "oblWo...", "obllbo..", ".obbo.oo", "..oo.olo", "....obbo", "....oboo", ".....o.."],
+        ["........", ".oo.....", "oWbo..o.", ".oo..olo", "......o.", "..oo....", ".oblo...", "..oo...."],
+        ["........", "........", "..o.....", ".olo..o.", "..o..olo", "......o.", "...o....", "........"],
     ]),
     # grey-scale jelly droplet, tinted by the species colour at runtime
     'goo': ({'W': hx('FFFFFF'), 'l': hx('E6E6E6'), 'm': hx('BEBEBE'), 'd': hx('8C8C8C')}, [

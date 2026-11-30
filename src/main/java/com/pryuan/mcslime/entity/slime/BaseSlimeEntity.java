@@ -690,6 +690,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         tickGulp();
+        if (this.level() instanceof ServerLevel tl) SlimeAbilities.tickTornado(this, tl);
         if (eatCooldown > 0) eatCooldown--;
         if (petCooldown > 0) petCooldown--;
         if (vacSurprisedTicks > 0) vacSurprisedTicks--;

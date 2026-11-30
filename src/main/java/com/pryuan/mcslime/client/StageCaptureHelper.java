@@ -837,6 +837,8 @@ public final class StageCaptureHelper {
             });
         } else if (t == 135) {
             grab(mc, "fx_boom_dervish.png");
+        } else if (t == 139) {
+            grab(mc, "fx_dervish_tornado.png");
         } else if (t == 140) {
             setTime(server, 18000);
         } else if (t == 166) {

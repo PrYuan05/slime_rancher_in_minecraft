@@ -97,15 +97,38 @@ public final class SlimeAbilities {
             Vec3 tangent = new Vec3(-d.z, 0, d.x).normalize().scale(0.18D);
             it.setDeltaMovement(it.getDeltaMovement().add(tangent).add(0, 0.32D, 0));
         }
-        // a tall funnel: 3 spiral turns, wider at the top
-        for (int i = 0; i < 54; i++) {
-            double a = i * Math.PI / 9.0D;
-            double h = i * 0.055D;
-            double r = 0.7D + h * 0.75D;
-            level.sendParticles(McSlimeParticles.WIND.get(), s.getX() + Math.cos(a) * r, s.getY() + 0.1 + h,
-                    s.getZ() + Math.sin(a) * r, 0, -Math.sin(a) * 0.12, 0.04, Math.cos(a) * 0.12, 1.0);
+        TORNADO.put(s, 40);                       // the tornado keeps spinning for 2 s (tickTornado)
+        s.playSound(SoundEvents.BREEZE_WHIRL, 0.8F, 1.1F);
+    }
+
+    private static final java.util.Map<BaseSlimeEntity, Integer> TORNADO = new java.util.WeakHashMap<>();
+
+    /**
+     * Dervish tornado: three interleaved helices of wind streaks (like a twisted rope) climbing ~4 blocks,
+     * narrow at the ground and flaring at the top, rotating every tick; dense at the bottom, gusts flung outward.
+     */
+    public static void tickTornado(BaseSlimeEntity s, ServerLevel level) {
+        Integer left = TORNADO.get(s);
+        if (left == null) return;
+        if (left <= 0) { TORNADO.remove(s); return; }
+        TORNADO.put(s, left - 1);
+        double spin = (40 - left) * 0.45D;
+        double sc = s.getScale();
+        for (int strand = 0; strand < 3; strand++) {
+            for (int i = 0; i < 16; i++) {
+                double h = i * 0.25D * sc;
+                double a = spin + strand * (Math.PI * 2 / 3) + h * 2.2D;
+                double r = (0.35D + h * 0.38D) * sc;
+                double x = s.getX() + Math.cos(a) * r, z = s.getZ() + Math.sin(a) * r;
+                // tangential + upward motion: streaks swirl round and climb
+                level.sendParticles(McSlimeParticles.WIND.get(), x, s.getY() + 0.1 + h, z, 0,
+                        -Math.sin(a) * 0.22, 0.09, Math.cos(a) * 0.22, 1.0);
+            }
         }
-        s.playSound(SoundEvents.BREEZE_IDLE_GROUND, 0.5F, 1.4F);
+        if (left % 4 == 0) {                      // dust kicked up at the base, gusts thrown off the top
+            level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 0.15, s.getZ(), 6, 0.5 * sc, 0.05, 0.5 * sc, 0.06);
+            level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 3.8 * sc, s.getZ(), 4, 1.2 * sc, 0.2, 1.2 * sc, 0.12);
+        }
     }
 
     /** Quantum: when hungry or agitated, phases a few blocks away (leaves its afterimage behind). */
@@ -173,9 +196,9 @@ public final class SlimeAbilities {
             level.addParticle(McSlimeParticles.PETAL.get(), x, top + 0.1, z, (r.nextDouble() - 0.5) * 0.05, 0.02, (r.nextDouble() - 0.5) * 0.05);
         }
         if (s.hasSpecies(SlimeSpecies.DERVISH)) {
-            // a constant little cyclone around its base: two streaks per tick spiralling up
-            for (int k = 0; k < 2; k++) {
-                double a = (s.tickCount * 0.55D + k * Math.PI) % (Math.PI * 2);
+            // a constant little cyclone around its base: three strands per tick spiralling up
+            for (int k = 0; k < 3; k++) {
+                double a = (s.tickCount * 0.55D + k * Math.PI * 2 / 3) % (Math.PI * 2);
                 double h = r.nextDouble() * 0.9D * scale;
                 double rad = w * (1.6D + h * 1.2D);
                 level.addParticle(McSlimeParticles.WIND.get(), x + Math.cos(a) * rad, y + 0.05 + h, z + Math.sin(a) * rad,

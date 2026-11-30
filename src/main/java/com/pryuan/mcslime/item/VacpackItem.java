@@ -86,6 +86,10 @@ public class VacpackItem extends Item {
         side = side.normalize();
         Vec3 up = side.cross(look).normalize();
         long gt = level.getGameTime();
+        if (gt % 8 < 4) {                         // suction whoosh, every other pulse so it doesn't stutter
+            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BREEZE_INHALE,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 1.5F + level.getRandom().nextFloat() * 0.2F);
+        }
         for (int ring = 0; ring < 3; ring++) {
             double along = 1.6D + ((gt / 4 + ring * 2) % 6) * 0.9D;
             double rad = 0.25D + along * 0.2D;
@@ -355,6 +359,8 @@ public class VacpackItem extends Item {
     private static void storePoof(ServerLevel level, Player player, net.minecraft.core.particles.ParticleOptions particle, int count) {
         Vec3 n = player.getEyePosition().add(player.getLookAngle().scale(1.3D)).add(0.0D, -0.35D, 0.0D);
         level.sendParticles(particle, n.x, n.y, n.z, Math.max(2, count / 2), 0.06D, 0.06D, 0.06D, 0.03D);
+        level.playSound(null, n.x, n.y, n.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, net.minecraft.sounds.SoundSource.PLAYERS,
+                0.7F, 1.2F + level.getRandom().nextFloat() * 0.3F);   // "thwup" as it goes into the tank
     }
 
     public static void shootFromVacpack(ServerLevel level, Player player) {
@@ -369,7 +375,10 @@ public class VacpackItem extends Item {
                 return;
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
-            player.playSound(SoundEvents.PLAYER_SPLASH, 0.8F, 1.3F);
+            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BUCKET_EMPTY,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.3F);
+            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_SPLASH,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.5F);
 
             Vec3 sprayEnd = eye.add(look.scale(8.0D));
             for (int i = 1; i <= 16; i++) {          // dense spray cone of our own droplet clumps
@@ -478,6 +487,8 @@ public class VacpackItem extends Item {
 
     /** Shooting: a corkscrew of air streaks wound around the shot's path, rushing out of the nozzle. */
     private static void shootSpiral(ServerLevel level, Vec3 eye, Vec3 look) {
+        level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.WIND_CHARGE_THROW, net.minecraft.sounds.SoundSource.PLAYERS,
+                0.6F, 1.35F + level.getRandom().nextFloat() * 0.15F);
         Vec3 side = look.cross(new Vec3(0, 1, 0));
         if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
         side = side.normalize();
