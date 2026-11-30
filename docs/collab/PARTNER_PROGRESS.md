@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:43:13 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:55:15 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `327b2b1` (`327b2b1a845b927d4605883d48b860604ce9f10f`)
+- **HEAD Commit**: `0502bf2` (`0502bf2494a82439d8f80cea4f57989a4996fff0`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -132,6 +132,7 @@ A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
+A	docs/art_spec_v7/review/vacuum_v1.png
 M	docs/art_spec_v7/slime_tex/compare_old_new.png
 A	docs/art_spec_v7/vacpack/build_vacpack.py
 A	docs/art_spec_v7/vacpack/generated/items/vacpack.json
@@ -152,6 +153,7 @@ A	docs/art_spec_v7/vacpack/previews/vacpack_overview.png
 M	docs/collab/BATCH4_FOLLOWUP.md
 M	docs/collab/PARTNER_PROGRESS.md
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
 A	src/main/java/com/pryuan/mcslime/client/render/QuantumTrail.java
@@ -159,10 +161,13 @@ M	src/main/java/com/pryuan/mcslime/client/render/SRChickenRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 A	src/main/java/com/pryuan/mcslime/entity/chicken/SRChickenBreed.java
 M	src/main/java/com/pryuan/mcslime/entity/chicken/SRChickenEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
 M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
+A	src/main/java/com/pryuan/mcslime/vacpack/VacSuction.java
 A	src/main/resources/assets/mcslime/items/briar_chick_spawn_egg.json
 A	src/main/resources/assets/mcslime/items/briar_hen_spawn_egg.json
 A	src/main/resources/assets/mcslime/items/candied_chick_spawn_egg.json
@@ -229,6 +234,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
 - `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
 - `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
@@ -238,5 +244,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `d9bee69` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `e83f349` (2026-11-30) feat(slime): Quantum afterimages only after moving or jumping, left at its previous positions — Claude
 - `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
-- `6646649` (2026-11-30) feat(slime): Sloomber bell shape; Quantum afterimages as round translucent jelly copies — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
