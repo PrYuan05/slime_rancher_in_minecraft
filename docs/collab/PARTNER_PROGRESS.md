@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:03:58 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:07:45 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c276262` (`c276262c771a6937ba6df84372f55a80d855b7e3`)
+- **HEAD Commit**: `b20392a` (`b20392a14381dde6acfe307b71a9b85d1812e651`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -151,6 +151,7 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
 - `c276262` (2026-11-30) feat(hud): Vacpack (V) mode puts the big cards at the bottom and moves the stat bars up above them — Claude
 - `7967dc4` (2026-11-30) feat: SR2-style stat bars (health + absorption, armour, food, mount health, air) replace vanilla hearts / food / armour / air above the hotbar; corral upgrades Auto Feeder and Plort Collector (place the device towers inside the corral covering it, remove refunds half), new menu icons — Claude
 - `ab146ea` (2026-11-30) feat(vacpack): hotbar always drawn as 9 compact SR2 cards (slots 6-9 framed); V switches to the big video-style cards, opening on slots 6-9, Alt + wheel flips to the four other slots (never the Vacpack's own); offhand card — Claude
@@ -160,5 +161,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `37438ff` (2026-11-30) feat: corrals hold every mob except players, walls reach 1 block underground, air net / solar roof follow the terrain; remove superseded air-net-projector and solar-shield blocks; Vacpack: pulled items go into the Vacpack (not the inventory), Shift + suction sucks up the aimed block, vanilla 9-slot hotbar stays usable with the Vacpack cards above it (wheel = vac slots, 1-9 = hotbar), HUD respects F1 — Claude
 - `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
 - `85cdc95` (2026-11-30) fix(garden): rail corner is an L that joins both outer curbs (was a lone quarter post leaving a gap), with matching L collision per facing — Claude
-- `a5e335e` (2026-11-30) fix(corral): no more flickering walls / air net / solar roof (single quads instead of coplanar double faces, net ropes offset at crossings), glass no longer writes depth so slimes' jelly and faces show through from outside; corral posts follow the terrain (each post on its own ground height, sloped walls, local wall height for containment, net at the highest wall top); Cotton gets the w mouth — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

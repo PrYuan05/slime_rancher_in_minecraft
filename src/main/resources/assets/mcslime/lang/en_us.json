@@ -300,5 +300,7 @@
   "gui.mcslime.ranch.collector_on": "Plort Collector",
   "gui.mcslime.ranch.collector_off": "Remove Plort Collector",
   "gui.mcslime.ranch.collector_desc": "Places a collector that gathers every plort on the corral floor. Right-click it empty-handed to take them (hoppers work too).",
-  "message.mcslime.ranch.no_room": "No 3-block-high free spot inside the corral"
+  "message.mcslime.ranch.no_room": "No 3-block-high free spot inside the corral",
+  "mcslime.configuration.vacHudSide": "Vacpack HUD side",
+  "mcslime.configuration.vacHudSide.tooltip": "Which side the stat and XP bars move to while the Vacpack is equipped (V). Right sits mid-height to stay clear of subtitles."
 }

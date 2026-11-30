@@ -882,8 +882,11 @@ public final class StageCaptureHelper {
                 vac.setPage(1); vac.setSelectedSlot(1);
                 p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
             });
+        } else if (t == 80) {
+            McSlimeClientConfig.VAC_HUD_SIDE.set(McSlimeClientConfig.Side.RIGHT);
         } else if (t == 84) {
             grab(mc, "vh_page2.png");
+            McSlimeClientConfig.VAC_HUD_SIDE.set(McSlimeClientConfig.Side.LEFT);
         } else if (t == 86) {
             server.execute(() -> {   // a stored slime egg forced into slot 3 must go back to 6-9
                 ServerPlayer p = server.getPlayerList().getPlayers().getFirst();

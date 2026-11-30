@@ -38,6 +38,7 @@ public class McSlimeClient {
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, McSlimeClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterLayers);

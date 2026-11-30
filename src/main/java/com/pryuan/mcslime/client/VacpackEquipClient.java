@@ -63,9 +63,10 @@ public final class VacpackEquipClient {
                 || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL) || event.getName().equals(VanillaGuiLayers.ARMOR_LEVEL)
                 || event.getName().equals(VanillaGuiLayers.AIR_LEVEL) || event.getName().equals(VanillaGuiLayers.VEHICLE_HEALTH)) {
             event.setCanceled(true);   // replaced by our cards and StatBarsHud
-        } else if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME) && isEquipped()
-                && mc.player.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem) {
-            event.setCanceled(true);
+        } else if (isEquipped() && mc.player.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem
+                && (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME) || event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL)
+                    || event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR) || event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND))) {
+            event.setCanceled(true);   // V mode: XP moves into the side column (StatBarsHud)
         }
     }
 

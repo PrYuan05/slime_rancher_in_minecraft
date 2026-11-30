@@ -24,22 +24,50 @@ public final class StatBarsHud {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (p == null || mc.gui.hud.isHidden() || mc.gameMode == null || !mc.gameMode.canHurtPlayer()) return;
-        // Vacpack equipped (V): the big cards take the bottom, so the bars sit above them (clear of the name pill)
+        // Vacpack equipped (V): the big cards take the bottom, so all bars (and the XP bar) go into a column at the
+        // screen side chosen in the client config (left by default; right sits mid-height, clear of subtitles)
         boolean vacMode = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).isEquipped()
                 && p.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem;
-        int cx = g.guiWidth() / 2, base = g.guiHeight() - (vacMode ? 90 : 47);
+        float hp = p.getHealth(), max = Math.max(1F, p.getMaxHealth()), abs = p.getAbsorptionAmount();
+        String hpTxt = Mth.ceil(hp) + (abs > 0 ? "+" + Mth.ceil(abs) : "");
+        int armor = p.getArmorValue();
+        int air = p.getAirSupply(), maxAir = p.getMaxAirSupply();
+        boolean showAir = p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) || air < maxAir;
+        LivingEntity mount = p.getVehicle() instanceof LivingEntity le ? le : null;
+
+        if (vacMode) {
+            boolean right = McSlimeClientConfig.VAC_HUD_SIDE.get() == McSlimeClientConfig.Side.RIGHT;
+            int x = right ? g.guiWidth() - W - 8 : 10;
+            java.util.List<Runnable> rows = new java.util.ArrayList<>();
+            int[] y = {0};
+            rows.add(() -> bar(g, mc, x, y[0], "hud_heart", hp / max, abs > 0 ? Math.min(1F, abs / max) : 0F, 0xFFF25C7E, hpTxt));
+            if (mount != null) rows.add(() -> bar(g, mc, x, y[0], "hud_mount", mount.getHealth() / Math.max(1F, mount.getMaxHealth()), 0F,
+                    0xFFF7A23B, String.valueOf(Mth.ceil(mount.getHealth()))));
+            else rows.add(() -> bar(g, mc, x, y[0], "hud_food", p.getFoodData().getFoodLevel() / 20F, 0F, 0xFFD9893A,
+                    String.valueOf(p.getFoodData().getFoodLevel())));
+            if (armor > 0) rows.add(() -> bar(g, mc, x, y[0], "hud_armor", armor / 20F, 0F, 0xFF8A93C6, String.valueOf(armor)));
+            if (showAir) rows.add(() -> bar(g, mc, x, y[0], "hud_air", Math.max(0, air) / (float) maxAir, 0F, 0xFF4FB6F0, Math.max(0, air) / 20 + "s"));
+            rows.add(() -> bar(g, mc, x, y[0], "hud_xp", p.experienceProgress, 0F, 0xFF6FD13A, "Lv " + p.experienceLevel));
+            if (right) {
+                y[0] = g.guiHeight() / 2 - 20;                       // mid-height, downwards
+                for (Runnable r : rows) { r.run(); y[0] += 16; }
+            } else {
+                y[0] = g.guiHeight() - 8 - H;                        // bottom-left corner, upwards
+                for (Runnable r : rows) { r.run(); y[0] -= 16; }
+            }
+            return;
+        }
+
+        int cx = g.guiWidth() / 2, base = g.guiHeight() - 47;
         int lx = cx - 91, rx = cx + 91 - W;
 
         // left column: health, armour
-        float hp = p.getHealth(), max = Math.max(1F, p.getMaxHealth()), abs = p.getAbsorptionAmount();
-        String hpTxt = Mth.ceil(hp) + (abs > 0 ? "+" + Mth.ceil(abs) : "");
         bar(g, mc, lx, base, "hud_heart", hp / max, abs > 0 ? Math.min(1F, abs / max) : 0F, 0xFFF25C7E, hpTxt);
-        int armor = p.getArmorValue();
         if (armor > 0) bar(g, mc, lx, base - 15, "hud_armor", armor / 20F, 0F, 0xFF8A93C6, String.valueOf(armor));
 
         // right column: food (or mount health while riding something alive), air
         int ry = base;
-        if (p.getVehicle() instanceof LivingEntity mount) {
+        if (mount != null) {
             float mh = mount.getHealth(), mm = Math.max(1F, mount.getMaxHealth());
             bar(g, mc, rx, ry, "hud_mount", mh / mm, 0F, 0xFFF7A23B, String.valueOf(Mth.ceil(mh)));
         } else {
@@ -47,8 +75,7 @@ public final class StatBarsHud {
             bar(g, mc, rx, ry, "hud_food", food / 20F, 0F, 0xFFD9893A, String.valueOf(food));
         }
         ry -= 15;
-        int air = p.getAirSupply(), maxAir = p.getMaxAirSupply();
-        if (p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) || air < maxAir) {
+        if (showAir) {
             int secs = Math.max(0, air) / 20;
             bar(g, mc, rx, ry, "hud_air", Math.max(0, air) / (float) maxAir, 0F, 0xFF4FB6F0, secs + "s");
         }

@@ -386,12 +386,22 @@ def hud_air():
     return c
 
 
+def hud_xp():
+    """Green experience orb."""
+    c = C()
+    c.disc(16, 16, 11, hx('6FD13A'))
+    c.disc(16, 16, 7, hx('C8F56A'))
+    c.disc(12, 12, 3, WHITE)
+    c.outline()
+    return c
+
+
 ICONS = {'high_walls': high_walls, 'lower_walls': low_walls, 'air_net': air_net, 'solar_shield': solar,
          'trash': trash, 'round_corral': round_corral, 'poly_corral': poly_corral, 'garden': garden,
          'undo': undo, 'cancel': cancel, 'coin': coin,
          'water_tank': water_tank, 'tank_booster': tank_booster, 'jetpack': jetpack, 'pulse_wave': pulse_wave,
          'companion_whistle': whistle, 'owned': owned, 'auto_feeder': feeder, 'plort_collector': collector,
-         'hud_heart': hud_heart, 'hud_mount': hud_mount, 'hud_food': hud_food, 'hud_armor': hud_armor, 'hud_air': hud_air}
+         'hud_heart': hud_heart, 'hud_mount': hud_mount, 'hud_food': hud_food, 'hud_armor': hud_armor, 'hud_air': hud_air, 'hud_xp': hud_xp}
 
 
 def main():
