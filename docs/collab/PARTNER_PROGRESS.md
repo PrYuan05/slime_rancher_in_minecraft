@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 09:02:18 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 09:04:55 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `6b24858` (`6b24858db60ed8a04fd06d94b9c0eb61fec15472`)
+- **HEAD Commit**: `aa00c7d` (`aa00c7dac51482582ce2bd87cf4edda1a8b20d5b`)
 - **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -191,6 +191,7 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `aa00c7d` (2026-11-30) chore: partner progress sync — Claude
 - `6b24858` (2026-11-30) feat(plort): brighter outline stroke (icon outline colour lifted in lightness, same hue and saturation) — Claude
 - `a29e042` (2026-11-30) chore: partner progress sync — Claude
 - `3810ee2` (2026-11-30) docs(facilities): how to edit facility block models and textures locally — Claude
@@ -200,5 +201,4 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 - `94bb87b` (2026-11-30) chore: partner progress sync — Claude
 - `44f0c35` (2026-11-30) feat(slime): eating sequence (food swallowed into the jelly, body swells while digesting, plorts spat out of the front, wobble back to size); 3D bevelled-cube plorts on the ground / in hand / item frames (flat icon kept in GUI) — Claude
 - `87749f6` (2026-11-30) feat(ui): SR2-style floating ranch menu (carousel of icon bubbles, teal name pill, description, coin price, BUY) for corral upgrades and building (polygon / round corral, 9x9 garden plot), undo / cancel drawing, remove garden; live ground preview while drawing; cute 32px menu icons — Claude
-- `72a5178` (2026-11-30) feat(ui): all mod screens and buttons in SR2 cream (CreamButton, cream panels, dark brown text), cream pouch pill — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
