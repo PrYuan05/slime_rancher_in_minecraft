@@ -577,6 +577,15 @@ public final class StageCaptureHelper {
                     server.getPlayerList().getPlayers().getFirst(), new net.minecraft.core.BlockPos(0, (int) groundY - 1, 0)));
         } else if (t == 100) {
             grab(mc, "ranch_garden_built.png");
+            // close look at the south-east L corner, from outside
+            setCamera(server, 7.0, groundY + 0.2, 7.0, 135.0F, 40.0F);
+            server.execute(() -> server.getPlayerList().getPlayers().getFirst().getInventory().setItem(0, net.minecraft.world.item.ItemStack.EMPTY));
+        } else if (t == 102) {
+            com.pryuan.mcslime.client.render.ZoningPreviewRenderer.setDraft(-1, java.util.List.of(), groundY);
+        } else if (t == 103) {
+            grab(mc, "ranch_garden_corner.png");
+            server.execute(() -> server.getPlayerList().getPlayers().getFirst().getInventory().setItem(0,
+                    new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.RANCH_ZONING_TOOL.get())));
         } else if (t == 104) {
             setCamera(server, 20.5, groundY, 0.5, 180.0F, 20.0F);
         } else if (t == 118) {

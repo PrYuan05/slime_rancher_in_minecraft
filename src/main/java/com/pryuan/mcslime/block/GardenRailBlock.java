@@ -55,7 +55,13 @@ public class GardenRailBlock extends Block {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (state.getValue(CORNER)) {
-            return Shapes.or(PAVER, Block.box(0.0, 16.0, 0.0, 16.0, 21.0, 16.0));
+            // L-shaped outer corner: the two rails it joins (matches garden_rail_corner.json + blockstate rotation)
+            return switch (state.getValue(FACING)) {
+                case WEST -> Shapes.or(RAIL_SOUTH, RAIL_WEST);   // north + east bars
+                case NORTH -> Shapes.or(RAIL_NORTH, RAIL_WEST);  // south + east bars
+                case EAST -> Shapes.or(RAIL_EAST, RAIL_NORTH);   // west + south bars
+                default -> Shapes.or(RAIL_SOUTH, RAIL_EAST);     // north + west bars
+            };
         }
         return switch (state.getValue(FACING)) {
             case NORTH -> RAIL_NORTH;
