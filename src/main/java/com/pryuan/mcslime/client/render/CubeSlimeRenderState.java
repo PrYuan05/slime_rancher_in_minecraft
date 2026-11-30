@@ -23,4 +23,5 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public SlimeFace.FaceParams faceParams = SlimeFace.Expr.NEUTRAL.params;
     public double faceDistSq = 0.0D;
     public float tarrBiteOpen = 0.0F;
+    public java.util.List<QuantumTrail.View> quantumGhosts = java.util.List.of();   // Partner：Quantum 殘影
 }

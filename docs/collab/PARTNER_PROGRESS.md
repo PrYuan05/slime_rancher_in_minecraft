@@ -72,9 +72,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:45:51 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 01:46:01 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `6646649` (`6646649fffe0f1c86850c3e8022807616a630aad`)
+- **HEAD Commit**: `d4464a6` (`d4464a629aa381fd0baebd19371cfc206edba4e3`)
 - **Base `origin/main` Commit**: `fc74377` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -692,12 +692,8 @@ M	src/main/resources/assets/mcslime/textures/item/yolky_plort.png
 A	tools/texture_audit/inspect_texture.py
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `6646649` (2026-11-30) feat(slime): Sloomber bell shape; Quantum afterimages as round translucent jelly copies — Claude
 - `aa73b32` (2026-11-30) feat(slime): Mosaic hexagon panes, Dervish cyclone, Fire connected flame sheet, Twin in-game colours — Claude
 - `f14ea93` (2026-11-29) feat(slime): Batch 4 species expressions via SlimeFace.speciesFace — Claude
@@ -707,5 +703,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `1701276` (2026-11-29) chore(skills): install minecraft-texture-crafter v2 (adds mob texture guide + inspect_mob_texture.py) — Claude
 - `e324b31` (2026-11-29) docs(collab): partner progress auto-sync — Claude
 - `a701018` (2026-11-29) docs(batch4): reference library (front / expressions / in-game / angles) and follow-up sheet for Antigravity — Claude
-- `9f34698` (2026-11-29) wip(slime): Saber after the user's in-game screenshots; Boom back to Antigravity's crack texture — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

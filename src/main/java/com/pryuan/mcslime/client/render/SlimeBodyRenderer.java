@@ -76,6 +76,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.visualScale = 1.0F; // LargoSlimeEntity already has Attributes.SCALE = 1.85D
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
         state.isNight = entity.level().isDarkOutside();
+        boolean quantum = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
+                || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
+        state.quantumGhosts = quantum
+                ? QuantumTrail.update(entity, state.x, state.y, state.z, state.bodyRot, (entity.tickCount + partialTick) / 20.0F)
+                : java.util.List.of();
 
         ClientAnimHolder holder = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
         long now = System.nanoTime();
@@ -194,6 +199,18 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(state.species);
             float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species);
             float animSec = state.ageInTicks / 20.0F;
+
+            // Partner：Quantum 殘影——畫在牠之前的位置（世界座標固定），用當時的朝向，0.8 秒淡出
+            for (QuantumTrail.View g : state.quantumGhosts) {
+                poseStack.pushPose();
+                poseStack.translate(g.dx(), g.dy(), g.dz());
+                poseStack.rotateDegrees(Axis.YP, 180.0F - g.bodyRot());
+                poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
+                final float fade = 1.0F - g.age01();
+                collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeTraitMeshes.emitQuantumGhost(pose, vc, fade, bodyLight));
+                poseStack.popPose();
+            }
 
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, rotDeg);

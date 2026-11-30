@@ -92,7 +92,9 @@ public final class StageCaptureHelper {
             mc.gui.hud.toggle();
             mc.options.fov().set(48);
             SlimeBodyRenderer.debugSetSnapFace(true);
-            if ("review_vacpack".equals(CAPTURE_STAGE)) {
+            if ("review_quantum".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioQuantum(server));
+            } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacpack(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCloseup(server));
@@ -139,7 +141,9 @@ public final class StageCaptureHelper {
         }
 
         int t = ticksInWorld - 40;
-        if ("review_vacpack".equals(CAPTURE_STAGE)) {
+        if ("review_quantum".equals(CAPTURE_STAGE)) {
+            tickStageQuantum(mc, server, t);
+        } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
             tickStageVacpack(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
             tickStageCloseup(mc, server, t);
@@ -171,6 +175,45 @@ public final class StageCaptureHelper {
             tickStage2(mc, server, clientSlime, t);
         } else {
             tickStage1(mc, server, clientSlime, t);
+        }
+    }
+
+    // Partner：Quantum 殘影審核：一隻往右滑行、一隻原地起跳，-Dmcslime.captureStage=review_quantum
+    private static void setupStudioQuantum(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(), -2.5, groundY, 0.0, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.QUANTUM_SLIME.get(), 1.8, groundY, 0.0, SlimeExpression.HAPPY);
+    }
+
+    private static void tickStageQuantum(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY + 1.2, 7.0, 180.0F, 10.0F);
+        }
+        if (t >= 30 && t <= 70) {
+            server.execute(() -> {
+                java.util.List<BaseSlimeEntity> qs = new java.util.ArrayList<>();
+                for (Entity e : server.overworld().getAllEntities()) if (e instanceof BaseSlimeEntity b) qs.add(b);
+                qs.sort(java.util.Comparator.comparingDouble(Entity::getX));
+                if (qs.size() >= 2) {
+                    BaseSlimeEntity mover = qs.get(0), jumper = qs.get(1);
+                    mover.setPos(mover.getX() + 0.09, mover.getY(), mover.getZ());           // 往右滑
+                    if (t == 52) jumper.setDeltaMovement(0, 0.55, 0);                          // 原地跳
+                }
+            });
+        }
+        if (t == 60) {
+            grab(mc, "quantum_trail.png");
+        } else if (t == 66) {
+            grab(mc, "quantum_trail_later.png");
+        } else if (t == 90) {
+            grab(mc, "quantum_idle.png");
+        } else if (t == 96) {
+            mc.stop();
         }
     }
 
