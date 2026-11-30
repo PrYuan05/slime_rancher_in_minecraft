@@ -25,7 +25,8 @@ import java.util.function.Consumer;
  * reused as the base): muzzle toward -z (z = -13), rear at z = 16, barrel axis at x = 8, y = 11.
  */
 public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
-    private static final float AX = 8.0f, AY = 11.0f, Z0 = -13.0f;
+    /** Barrel axis. Shifted so the brown handle (where the player holds it) sits at the old model's grip point. */
+    private static final float AX = 8.0f, AY = 3.6f, Z0 = -20.4f;
     /** Low-poly on purpose (Minecraft-ish facets): 8-sided revolutions, flat-shaded faces. */
     private static final int SEG = 8;
     /** centre of the current revolution axis (barrel by default; the tank ball sits lower and further back) */
@@ -291,17 +292,19 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
             tube(op, ring, 0.32f, 4, NAVY_L, 1f);
             box(op, AX + s * 3.25f - 0.2f, AY - 5.95f, Z0 + 8.55f, AX + s * 3.25f + 0.2f, AY - 5.25f, Z0 + 9.25f, NAVY_D, NAVY_D);
         }
-        // 6. brown grip angled down and back, and the trigger
-        float[][] grip = {{20.2f, -6.4f}, {21.0f, -8.6f}, {22.0f, -10.8f}};
-        sweep(op, AX, 1.15f, grip, 1.35f, BROWN, BROWN);
-        box(op, AX - 0.45f, AY - 9.0f, Z0 + 18.6f, AX + 0.45f, AY - 6.8f, Z0 + 19.4f, BROWN_D, BROWN_D);
-        box(op, AX - 1.4f, AY - 7.0f, Z0 + 19.0f, AX + 1.4f, AY - 6.2f, Z0 + 23.2f, NAVY_D, NAVY);   // grip collar
+        // 6. rear-top yellow horn of the frame, and the brown handle running from it down to the tank bracket
+        //    (the player holds this handle)
+        box(op, AX - 3.75f, AY + 2.6f, Z0 + 24.6f, AX + 3.75f, AY + 4.6f, Z0 + 27.2f, YEL, YEL_L);
+        float[][] handle = {{26.6f, 3.4f}, {27.4f, 1.0f}, {28.3f, -1.6f}, {29.2f, -4.2f}};
+        sweep(op, AX, 1.15f, handle, 1.25f, BROWN, rgb(0xB06A3E));
+        box(op, AX - 0.45f, AY - 0.4f, Z0 + 25.4f, AX + 0.45f, AY + 1.0f, Z0 + 26.6f, BROWN_D, BROWN_D);   // trigger
+        box(op, AX - 1.5f, AY - 4.9f, Z0 + 27.6f, AX + 1.5f, AY - 4.0f, Z0 + 30.6f, NAVY, NAVY_L);         // handle foot
 
         // 7. the tank ball at the very back (stores what you vacuum): yellow sphere with its pole facing back,
         //    a navy equator band, a navy rear cap with stepped rings, held by a navy bracket; ribbed grey hose
         cx = AX;
         cy = AY - 9.2f;
-        float bz = 25.6f, br = 4.6f;
+        float bz = 29.6f, br = 4.6f;
         float[][] front = new float[5][], back = new float[5][];
         for (int i = 0; i <= 4; i++) {
             double th = Math.PI / 2 * i / 4;                  // 0 = pole, 90deg = equator
@@ -318,8 +321,8 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
         disc(op, bz - br * 0.72f, br * 0.45f, br * 0.68f, YEL_L, true);                                     // front dome rim detail
         cx = AX;
         cy = AY;
-        box(op, AX - 1.6f, AY - 6.4f, Z0 + 21.0f, AX + 1.6f, AY - 4.4f, Z0 + 26.5f, NAVY, NAVY_L);          // bracket
-        box(op, AX - 1.2f, AY - 7.4f, Z0 + 24.2f, AX + 1.2f, AY - 6.4f, Z0 + 26.2f, NAVY_D, NAVY);
+        box(op, AX - 1.6f, AY - 6.4f, Z0 + 21.0f, AX + 1.6f, AY - 4.4f, Z0 + 28.6f, NAVY, NAVY_L);          // bracket to the ball
+        box(op, AX - 1.2f, AY - 7.4f, Z0 + 26.0f, AX + 1.2f, AY - 6.4f, Z0 + 29.0f, NAVY_D, NAVY);
         List<float[]> hose = new ArrayList<>();
         for (int i = 0; i <= 10; i++) {
             float t = i / 10f;
@@ -359,7 +362,7 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
     public void getExtents(Consumer<Vector3fc> out) {
         for (float x : new float[]{AX - 5, AX + 5}) {
             for (float y : new float[]{AY - 14.5f, AY + 5.5f}) {
-                for (float z : new float[]{Z0, Z0 + 31}) {
+                for (float z : new float[]{Z0, Z0 + 35}) {
                     out.accept(new Vector3f(x / 16f, y / 16f, z / 16f));
                 }
             }
