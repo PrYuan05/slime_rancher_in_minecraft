@@ -158,35 +158,63 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         return hasSpecies(SlimeSpecies.PHOSPHOR) || hasSpecies(SlimeSpecies.BATTY) || hasSpecies(SlimeSpecies.FLUTTER);
     }
 
+    /** Hop speeds: v = 0.34 peaks at ~0.85 blocks; v = 0.43 at ~1.3 blocks (clears one block). */
+    protected static final double HOP_VY = 0.336D, CLIMB_VY = 0.43D;
+
     /**
-     * One hop: turn already done by the move control; jump 1-1.5 blocks high and, when it has somewhere
-     * to go, dash forward toward it. Cotton jumps higher; Puddle bobs gently in water.
+     * One hop (turn already done by the move control). Normal hops are ~0.85 blocks high; only when a block
+     * is in the way does the slime jump high enough to get on top of it. Idle slimes mostly bounce in place;
+     * when going somewhere they hop forward. Winged slimes still flutter high (corral walls), Cotton a bit
+     * higher than the rest, Puddle bobs in water.
      */
     protected void performSlimeHop() {
+        boolean eager = chasingFood || getAgitation() >= 50 || hopSpeed > 1.05D;
+        Vec3 dir = null;
+        double len = 0.0D;
+        if (hopTarget != null) {
+            Vec3 d = new Vec3(hopTarget.x - getX(), 0.0D, hopTarget.z - getZ());
+            len = d.length();
+            if (len > 0.05D) dir = d.scale(1.0D / len);
+        }
+        // idle wandering: about half the hops are just bouncing in place
+        if (dir != null && !eager && random.nextFloat() < 0.5F) dir = null;
+        boolean climb = dir != null && blockAhead(dir);
+
         double vy;
         if (hasSpecies(SlimeSpecies.PUDDLE) && this.isInWater()) {
             vy = 0.18D;
         } else if (hasWings()) {
             // winged slimes flutter up ~2.5-3 blocks: they clear basic 2-block corral walls
             vy = 0.60D + random.nextDouble() * 0.07D;
+        } else if (climb) {
+            vy = CLIMB_VY + random.nextDouble() * 0.02D;
         } else if (hasSpecies(SlimeSpecies.COTTON)) {
-            vy = 0.48D + random.nextDouble() * 0.04D;
+            vy = 0.37D + random.nextDouble() * 0.02D;       // ~1 block
         } else {
-            vy = 0.43D + random.nextDouble() * 0.05D;
+            vy = HOP_VY + random.nextDouble() * 0.008D;     // ~0.84-0.87 blocks
         }
         double hx = 0.0D, hz = 0.0D;
-        if (hopTarget != null) {
-            Vec3 d = new Vec3(hopTarget.x - getX(), 0.0D, hopTarget.z - getZ());
-            double len = d.length();
-            if (len > 0.05D) {
-                double dash = Math.min(len * 0.16D, (0.26D + random.nextDouble() * 0.08D) * Math.min(1.4D, hopSpeed));
-                hx = d.x / len * dash;
-                hz = d.z / len * dash;
-            }
+        if (dir != null) {
+            double dash = eager
+                    ? Math.min(len * 0.16D, (0.24D + random.nextDouble() * 0.06D) * Math.min(1.4D, hopSpeed))
+                    : Math.min(len * 0.14D, 0.12D + random.nextDouble() * 0.05D);
+            hx = dir.x * dash;
+            hz = dir.z * dash;
         }
         this.setDeltaMovement(hx, vy, hz);
         this.needsSync = true;
         playSound(SoundEvents.SLIME_JUMP_SMALL, 0.35F, 1.15F + random.nextFloat() * 0.25F);
+    }
+
+    /** A solid block right in front at foot level (with room above it), so the next hop has to climb. */
+    protected boolean blockAhead(Vec3 dir) {
+        if (this.horizontalCollision) return true;
+        double reach = getBbWidth() * 0.5D + 0.45D;
+        net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(getX() + dir.x * reach, getY() + 0.1D, getZ() + dir.z * reach);
+        net.minecraft.world.level.Level lv = this.level();
+        if (lv.getBlockState(feet).getCollisionShape(lv, feet).isEmpty()) return false;
+        net.minecraft.core.BlockPos above = feet.above();
+        return lv.getBlockState(above).getCollisionShape(lv, above).isEmpty();
     }
 
     /** Ticks until the next hop: 10-32, sooner when agitated or chasing food. */
@@ -220,7 +248,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85D));
+        // wander rarely (vanilla interval 120): idle slimes mostly bounce in place
+        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85D) {{ this.interval = 300; }});
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }

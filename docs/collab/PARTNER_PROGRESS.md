@@ -73,124 +73,19 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 09:04:55 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 10:22:09 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `aa00c7d` (`aa00c7dac51482582ce2bd87cf4edda1a8b20d5b`)
-- **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
+- **HEAD Commit**: `4edd7b6` (`4edd7b61529b26cb573395441ff13075b56ac629`)
+- **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-A	docs/art_spec_v7/facilities/HOW_TO_EDIT.md
-A	docs/art_spec_v7/plorts/HOW_TO_EDIT.md
-A	docs/art_spec_v7/plorts/make_plort_3d.py
-A	docs/art_spec_v7/references/ui_sr2_corral_upgrades.png
-A	docs/art_spec_v7/review/eat_plort3d_v1.png
-A	docs/art_spec_v7/review/plort3d_cube_outline_v4_bright.png
-A	docs/art_spec_v7/review/ranch_menu_v1.png
-A	docs/art_spec_v7/ui_icons/paint_ui_icons.py
-A	docs/art_spec_v7/ui_icons/ui_icons_preview.png
-M	docs/collab/PARTNER_PROGRESS.md
-M	src/main/java/com/pryuan/mcslime/client/ClientScreenOpener.java
-M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
-A	src/main/java/com/pryuan/mcslime/client/render/PlortOutlineSpecialRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
-A	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
-A	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/LargoSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
-M	src/main/java/com/pryuan/mcslime/item/RanchZoningToolItem.java
-M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
-M	src/main/resources/assets/mcslime/items/angler_plort.json
-M	src/main/resources/assets/mcslime/items/batty_plort.json
-M	src/main/resources/assets/mcslime/items/boom_plort.json
-M	src/main/resources/assets/mcslime/items/cotton_plort.json
-M	src/main/resources/assets/mcslime/items/crystal_plort.json
-M	src/main/resources/assets/mcslime/items/dervish_plort.json
-M	src/main/resources/assets/mcslime/items/fire_plort.json
-M	src/main/resources/assets/mcslime/items/flutter_plort.json
-M	src/main/resources/assets/mcslime/items/honey_plort.json
-M	src/main/resources/assets/mcslime/items/hunter_plort.json
-M	src/main/resources/assets/mcslime/items/mosaic_plort.json
-M	src/main/resources/assets/mcslime/items/phosphor_plort.json
-M	src/main/resources/assets/mcslime/items/pink_plort.json
-M	src/main/resources/assets/mcslime/items/puddle_plort.json
-M	src/main/resources/assets/mcslime/items/quantum_plort.json
-M	src/main/resources/assets/mcslime/items/rad_plort.json
-M	src/main/resources/assets/mcslime/items/ringtail_plort.json
-M	src/main/resources/assets/mcslime/items/rock_plort.json
-M	src/main/resources/assets/mcslime/items/saber_plort.json
-M	src/main/resources/assets/mcslime/items/sloomber_plort.json
-M	src/main/resources/assets/mcslime/items/tabby_plort.json
-M	src/main/resources/assets/mcslime/items/tangle_plort.json
-M	src/main/resources/assets/mcslime/items/twin_plort.json
-M	src/main/resources/assets/mcslime/items/yolky_plort.json
-M	src/main/resources/assets/mcslime/lang/en_us.json
-M	src/main/resources/assets/mcslime/lang/zh_tw.json
-A	src/main/resources/assets/mcslime/models/item/angler_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/batty_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/boom_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/cotton_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/crystal_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/dervish_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/fire_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/flutter_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/honey_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/hunter_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/mosaic_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/phosphor_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/pink_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/puddle_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/quantum_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/rad_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/ringtail_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/rock_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/saber_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/sloomber_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/tabby_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/tangle_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/twin_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/yolky_plort_3d.json
-A	src/main/resources/assets/mcslime/textures/gui/icons/air_net.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/cancel.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/coin.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/garden.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/high_walls.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/lower_walls.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/poly_corral.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/round_corral.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/solar_shield.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/trash.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/undo.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/angler_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/batty_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/boom_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/cotton_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/crystal_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/dervish_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/fire_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/flutter_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/honey_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/hunter_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/mosaic_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/phosphor_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/pink_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/puddle_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/quantum_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/rad_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/ringtail_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/rock_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/saber_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/sloomber_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/tabby_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/tangle_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/twin_plort.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
+(no committed file differences vs base)
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4edd7b6` (2026-11-30) docs: in-game check of the hand-made plort retexture; partner progress sync — Claude
+- `d507b79` (2026-11-30) plort texture and model retexture — PrYuan05
 - `aa00c7d` (2026-11-30) chore: partner progress sync — Claude
 - `6b24858` (2026-11-30) feat(plort): brighter outline stroke (icon outline colour lifted in lightness, same hue and saturation) — Claude
 - `a29e042` (2026-11-30) chore: partner progress sync — Claude
@@ -199,6 +94,4 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 - `dfbce88` (2026-11-30) feat(plort): replace the glow halo with a solid outline in the icon's outline colour (inverted hull, culled render type), on the ground, in hands and in item frames — Claude
 - `3daf6bb` (2026-11-30) feat(plort): 3D plort is a plain cube unfolded from the icon (top lozenge flattened, original side faces), with a soft round camera-facing glow in the icon's outline colour on the ground and in item frames (PlortHaloSpecialRenderer) — Claude
 - `94bb87b` (2026-11-30) chore: partner progress sync — Claude
-- `44f0c35` (2026-11-30) feat(slime): eating sequence (food swallowed into the jelly, body swells while digesting, plorts spat out of the front, wobble back to size); 3D bevelled-cube plorts on the ground / in hand / item frames (flat icon kept in GUI) — Claude
-- `87749f6` (2026-11-30) feat(ui): SR2-style floating ranch menu (carousel of icon bubbles, teal name pill, description, coin price, BUY) for corral upgrades and building (polygon / round corral, 9x9 garden plot), undo / cancel drawing, remove garden; live ground preview while drawing; cute 32px menu icons — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -110,6 +110,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioRanchUi(server));
             } else if ("review_eat".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioEat(server));
+            } else if ("review_hop".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioHop(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -177,6 +179,8 @@ public final class StageCaptureHelper {
             tickStageRanchUi(mc, server, t);
         } else if ("review_eat".equals(CAPTURE_STAGE)) {
             tickStageEat(mc, server, t);
+        } else if ("review_hop".equals(CAPTURE_STAGE)) {
+            tickStageHop(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -777,6 +781,79 @@ public final class StageCaptureHelper {
         } else if (t >= 196 && t <= 216 && t % 4 == 0) {
             grab(mc, "fx_hop_" + t + ".png");
         } else if (t == 224) {
+            mc.stop();
+        }
+    }
+
+    // Partner：跳躍高度與爬一格（idle 原地跳、0.85 格高；前方有一格方塊時才跳高），-Dmcslime.captureStage=review_hop
+    private static BaseSlimeEntity hopIdle, hopClimb;
+    private static double hopBaseY, hopPeak, hopStartX, hopStartZ, hopMaxDrift;
+    private static int hopCount, hopInPlace;
+    private static boolean hopWasGround = true;
+
+    private static void setupStudioHop(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        // 1-block step at x=6..8 with food on top for the climbing slime
+        for (int x = 6; x <= 8; x++) for (int z = -1; z <= 1; z++) {
+            level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, (int) groundY, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        }
+        hopIdle = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        hopIdle.setPos(-3.5, groundY, 0.5);
+        hopIdle.setHunger(0);
+        level.addFreshEntity(hopIdle);
+        hopClimb = McSlimeEntities.HONEY_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        hopClimb.setPos(4.5, groundY, 0.5);
+        hopClimb.setHunger(90);
+        level.addFreshEntity(hopClimb);
+        hopBaseY = groundY;
+        hopStartX = -3.0; hopStartZ = 0.5;
+        sceneBuilt = true;
+    }
+
+    private static void tickStageHop(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 1.0, groundY + 0.5, 8.0, 180.0F, 14.0F);
+        } else if (t == 30) {
+            server.execute(() -> {
+                net.minecraft.world.entity.item.ItemEntity food = new net.minecraft.world.entity.item.ItemEntity(server.overworld(),
+                        7.5, groundY + 1.1, 0.5, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.MINT_MANGO.get()));
+                food.setDeltaMovement(0, 0, 0);
+                food.setPickUpDelay(32767);
+                server.overworld().addFreshEntity(food);
+            });
+        }
+        if (t > 30 && t < 640) {
+            server.execute(() -> {
+                if (hopIdle == null || hopClimb == null) return;
+                hopPeak = Math.max(hopPeak, hopIdle.getY() - hopBaseY);
+                boolean ground = hopIdle.onGround();
+                if (hopWasGround && !ground) {
+                    hopCount++;
+                    hopStartX = hopIdle.getX(); hopStartZ = hopIdle.getZ();
+                }
+                if (!hopWasGround && ground) {
+                    double moved = Math.hypot(hopIdle.getX() - hopStartX, hopIdle.getZ() - hopStartZ);
+                    if (moved < 0.05) hopInPlace++;
+                    McSlimeMod.LOGGER.info("[HopCheck] hop #{} peak={} moved={}", hopCount, String.format("%.3f", hopPeak), String.format("%.3f", moved));
+                    hopPeak = 0;
+                }
+                hopWasGround = ground;
+            });
+        }
+        if (t == 200) grab(mc, "hop_mid.png");
+        if (t == 640) {
+            server.execute(() -> McSlimeMod.LOGGER.info("[HopCheck] idle hops={} inPlace={} climber y={} (step top={}) ate={}",
+                    hopCount, hopInPlace, String.format("%.2f", hopClimb.getY()), groundY + 1,
+                    server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(5, groundY, -2, 10, groundY + 3, 3),
+                            e -> e.getItem().is(com.pryuan.mcslime.registry.McSlimeItems.MINT_MANGO.get())).isEmpty()));
+            grab(mc, "hop_end.png");
+        } else if (t == 650) {
             mc.stop();
         }
     }
