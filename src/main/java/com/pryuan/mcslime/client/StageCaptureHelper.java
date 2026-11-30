@@ -433,7 +433,12 @@ public final class StageCaptureHelper {
             setCamera(server, 0.5, groundY - 0.2, -5.0, 0.0F, 16.0F);
         } else if (t == 162) {
             grab(mc, "chickens_back.png");
-        } else if (t == 170) {
+        } else if (t == 168) {
+            // Thundercluck close-up (it is the 8th adult: x = (7 - 4.5) * 0.95 + 0.5)
+            setCamera(server, 4.2, groundY - 0.95, 1.5, 135.0F, 8.0F);
+        } else if (t == 192) {
+            grab(mc, "chickens_thundercluck_close.png");
+        } else if (t == 200) {
             mc.stop();
         }
     }

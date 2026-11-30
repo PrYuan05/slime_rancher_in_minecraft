@@ -350,13 +350,23 @@ def paint_adult(name, cfg):
         for (x, y) in [(18, 4), (19, 4), (18, 5), (19, 5), (17, 4), (17, 5), (20, 4), (20, 5),
                        (18, 3), (19, 3)]:
             t.px(x, y, bt[2])
-    if 'zig' in cfg:          # Thundercluck (2x2x3): zig-zag "lightning" lip on the side faces
-        z = hx(cfg['zig'])
-        for x in range(14, 24):
-            if x % 2 == 0:
-                t.px(x, 4, z)
-            else:
-                t.px(x, 3, z)
+    if 'zig' in cfg:          # Thundercluck beak (2x2x3, texOffs 14,0): two-tone, flipped at the base
+        bl = shift(hx(cfg['beak']), 0.12, -0.28, 0.02)    # light (upper)
+        bd = shift(hx(cfg['beak']), -0.24, 0.10, -0.03)   # dark (lower)
+        # side faces: right x=14..16 (x=14 next to the head), left x=19..21 (x=21 next to the head)
+        for x in list(range(14, 17)) + list(range(19, 22)):
+            at_body = x in (14, 21)
+            t.px(x, 3, bd if at_body else bl)
+            t.px(x, 4, bl if at_body else bd)
+        for x in (17, 18):        # front (tip)
+            t.px(x, 3, bl)
+            t.px(x, 4, bd)
+        for x in (17, 18):        # top face light, bottom face dark (3 rows: y=0..2, the row y=0 is at the head)
+            for y in range(0, 3):
+                t.px(x, y, bl if y > 0 else bd)
+        for x in (19, 20):
+            for y in range(0, 3):
+                t.px(x, y, bd if y > 0 else bl)
     if 'wattle' in cfg:
         t.fill((14, 4, 6, 3), ramp(cfg['wattle']), grain=0.2)
 

@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:24:56 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:36:38 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `e223047` (`e22304774116e8dacfc10d8953eacb260af39b1b`)
+- **HEAD Commit**: `c764654` (`c764654abdc01988b4cd39416f3a1da40b3fe6ad`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -127,6 +127,7 @@ A	docs/art_spec_v7/review/chickens_v1.png
 A	docs/art_spec_v7/review/chickens_v1_all_front.png
 A	docs/art_spec_v7/review/chickens_v1_back.png
 A	docs/art_spec_v7/review/chickens_v1_side.png
+A	docs/art_spec_v7/review/chickens_v2_upgrade.png
 A	docs/art_spec_v7/review/quantum_trail.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
@@ -227,6 +228,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
 - `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
 - `023fc0a` (2026-11-30) Merge origin/main (stage 5/6: crops, fruit trees, refinery, plort market, towers, corrals) into partner/ai-collab — Claude
 - `d29c3c0` (2026-11-30) docs(collab): partner progress auto-sync — Claude
@@ -236,5 +238,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `6646649` (2026-11-30) feat(slime): Sloomber bell shape; Quantum afterimages as round translucent jelly copies — Claude
 - `aa73b32` (2026-11-30) feat(slime): Mosaic hexagon panes, Dervish cyclone, Fire connected flame sheet, Twin in-game colours — Claude
 - `3ce89f4` (2026-11-30) feat(stage6): live Plort Market BER, 3x 1x1x3 SR2 Upgrade Towers, Polygon/Circle Corral barrier physics, and Partner 3D VacPack — PrYuan05
-- `f14ea93` (2026-11-29) feat(slime): Batch 4 species expressions via SlimeFace.speciesFace — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -33,7 +33,7 @@
 | Briar | briar_hen／—／briar_chick | 小嘴 | 紅冠三瓣＋肉垂 | 褐色眉 | 淺褐頭、褐背加深褐「荊棘」斜紋；小雞下半深褐 | Boom | Rainbow Fields |
 | Painted | painted_hen／—／painted_chick | 小嘴 | 紫色往後梳的冠羽 | 一般 | 藍頭藍胸、前半藍後半橘；小雞藍臉 | Tangle | Starlight Strand |
 | Candied | candied_hen／—／candied_chick | 洋紅小嘴 | **棒棒糖漩渦圓盤**（側面畫漩渦） | 眼睛高光 | 粉紅、身上白色閃光點；小雞粉紅 | Sloomber | Starlight Strand（少） |
-| Thundercluck | thundercluck／—／thunder_chick | 嘴 2×2×3，鋸齒狀「閃電」嘴緣 | 綠色恐龍刺，從頭頂延伸到背上 | 一般；小雞生氣眉 | 白身＋深綠斑塊、綠刺；小雞橄欖綠背 | Saber | 只有生怪蛋（Powderfall Bluffs 尚未做） |
+| Thundercluck | thundercluck／—／thunder_chick | 嘴 2×2×3，雙色：上淺下深，最靠身體那一格顛倒（上深下淺） | 綠色恐龍刺，從頭頂延伸到背上 | 一般；小雞生氣眉 | 白身＋深綠斑塊、綠刺；小雞橄欖綠背 | Saber | 只有生怪蛋（Powderfall Bluffs 尚未做） |
 | Elder | elder_hen／elder_roostro／— | 暗橘小嘴 | 灰色雞冠攤平、垂到腦後 | **瞇眼睡臉** | 灰褐、背部褐色；老公雞也有雙層尾羽 | — | 只有生怪蛋；老母雞不下蛋 |
 
 ## 3. 行為
