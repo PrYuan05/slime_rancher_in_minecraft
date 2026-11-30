@@ -12,6 +12,29 @@
           "type": "minecraft:model",
           "model": "mcslime:item/hunter_plort"
         }
+      },
+      {
+        "when": [
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mcslime:item/hunter_plort_3d"
+            },
+            {
+              "type": "minecraft:special",
+              "base": "mcslime:item/hunter_plort_3d",
+              "model": {
+                "type": "mcslime:plort_halo",
+                "color": 2954783
+              }
+            }
+          ]
+        }
       }
     ],
     "fallback": {

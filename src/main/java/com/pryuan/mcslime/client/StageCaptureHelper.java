@@ -832,6 +832,11 @@ public final class StageCaptureHelper {
         } else if (t == 146) {
             grab(mc, "plorts_ground_close.png");
         } else if (t == 150) {
+            setTime(server, 18000);
+            setCamera(server, 0.5, groundY + 0.3, 2.6, 180.0F, 36.0F);
+        } else if (t == 172) {
+            grab(mc, "plorts_ground_night.png");
+        } else if (t == 178) {
             mc.stop();
         }
     }

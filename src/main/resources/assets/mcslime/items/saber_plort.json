@@ -12,6 +12,29 @@
           "type": "minecraft:model",
           "model": "mcslime:item/saber_plort"
         }
+      },
+      {
+        "when": [
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mcslime:item/saber_plort_3d"
+            },
+            {
+              "type": "minecraft:special",
+              "base": "mcslime:item/saber_plort_3d",
+              "model": {
+                "type": "mcslime:plort_halo",
+                "color": 8076605
+              }
+            }
+          ]
+        }
       }
     ],
     "fallback": {

@@ -44,8 +44,12 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onRegisterParticles);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->
+        {
                 e.register(com.pryuan.mcslime.McSlimeMod.id("vacpack"),
-                        com.pryuan.mcslime.client.render.VacpackSpecialRenderer.Unbaked.MAP_CODEC));
+                        com.pryuan.mcslime.client.render.VacpackSpecialRenderer.Unbaked.MAP_CODEC);
+                e.register(com.pryuan.mcslime.McSlimeMod.id("plort_halo"),
+                        com.pryuan.mcslime.client.render.PlortHaloSpecialRenderer.Unbaked.MAP_CODEC);
+        });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
