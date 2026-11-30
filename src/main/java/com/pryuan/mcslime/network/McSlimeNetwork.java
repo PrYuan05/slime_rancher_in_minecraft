@@ -237,6 +237,10 @@ public final class McSlimeNetwork {
                         }
                         case 2 -> VacpackItem.shootFromVacpack(sl, sp);
                         case 3 -> VacpackItem.toggleEquip(sp);
+                        case 4, 5 -> {   // Alt + wheel: next / previous 4 hotbar slots on the cards
+                            vac.setPage(vac.getPage() + (payload.action() == 5 ? 1 : -1));
+                            sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                        }
                         default -> {
                             if (payload.action() >= 10 && payload.action() <= 14) {
                                 vac.setSelectedSlot(payload.action() - 10);

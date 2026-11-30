@@ -245,7 +245,7 @@
   "message.mcslime.corral.no_money": "錢包裡的綠寶石不夠（需要 %s）",
   "message.mcslime.corral.removed": "圍欄已拆除",
   "key.mcslime.vac_equip": "裝備／收起真空槍",
-  "message.mcslime.vacpack.equipped": "已裝備真空槍（1–5／滾輪選格子，左鍵射出，右鍵吸入）",
+  "message.mcslime.vacpack.equipped": "真空槍已裝備（滾輪：選格子，Alt＋滾輪：換下一組四格，左鍵：射出，右鍵：吸，Shift＋右鍵：吸方塊）",
   "message.mcslime.vacpack.put_away": "已收起真空槍",
   "message.mcslime.vacpack.none": "你身上沒有真空槍",
   "gui.mcslime.ranch.build": "建造",
@@ -308,5 +308,6 @@
   "gui.mcslime.refinery.recipe.rubber_ducky": "橡皮鴨（Puddle 最愛）",
   "gui.mcslime.refinery.recipe.hydro_bubble": "水泡泡（Puddle 上陸）",
   "gui.mcslime.refinery.recipe.ribbon_bow": "可愛蝴蝶結",
-  "gui.mcslime.refinery.recipe.mini_crown": "迷你皇冠"
+  "gui.mcslime.refinery.recipe.mini_crown": "迷你皇冠",
+  "key.mcslime.vac_page": "真空槍：切換到下一組四格（按住＋滾輪）"
 }

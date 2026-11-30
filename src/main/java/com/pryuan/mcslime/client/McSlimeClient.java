@@ -33,6 +33,8 @@ public class McSlimeClient {
     public static final KeyMapping KEY_VAC_NEXT = new KeyMapping("key.mcslime.vac_slot_next", InputConstants.KEY_X, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_SHOOT = new KeyMapping("key.mcslime.vac_shoot", InputConstants.KEY_R, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_EQUIP = new KeyMapping("key.mcslime.vac_equip", InputConstants.KEY_V, KEY_CATEGORY);
+    /** Held + mouse wheel: flip the Vacpack cards to the next 4 hotbar slots (rebindable in Controls). */
+    public static final KeyMapping KEY_VAC_PAGE = new KeyMapping("key.mcslime.vac_page", InputConstants.KEY_LALT, KEY_CATEGORY);
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
@@ -55,6 +57,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
     }
@@ -165,6 +168,7 @@ public class McSlimeClient {
         event.register(KEY_VAC_SHOOT);
         event.register(KEY_OPEN_POUCH);
         event.register(KEY_VAC_EQUIP);
+        event.register(KEY_VAC_PAGE);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {

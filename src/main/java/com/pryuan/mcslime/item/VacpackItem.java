@@ -112,7 +112,7 @@ public class VacpackItem extends Item {
             if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
                 Item fruitItem = fruitBlock.getFruitItem();
                 String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
-                if (vac.tryInsert(entryId, 1) > 0) {
+                if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
                     level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
                     player.syncData(McSlimeAttachments.VACPACK_DATA);
                     player.playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.4F);
@@ -172,7 +172,7 @@ public class VacpackItem extends Item {
             if (dist <= 2.4D) {
                 if (entity instanceof BaseSlimeEntity slime) {
                     String key = "slime:" + slime.getSpecies().getId() + (slime.isRadiant() ? ":radiant" : "");
-                    if (vac.tryInsert(key, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) > 0) {
                         unlockSlimepedia(player, "slime_" + slime.getSpecies().getId());
                         if (slime.isRadiant()) unlockSlimepedia(player, "slime_radiant");
                         slime.discard();
@@ -182,7 +182,7 @@ public class VacpackItem extends Item {
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
                     String key = "chicken:" + chicken.getVariant();
-                    if (vac.tryInsert(key, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) > 0) {
                         chicken.discard();
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
                         changed = true;
@@ -192,7 +192,7 @@ public class VacpackItem extends Item {
                     ItemStack stack = itemEntity.getItem();
                     Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
                     String key = "item:" + itemId;
-                    int inserted = vac.tryInsert(key, stack.getCount());
+                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, stack.getCount());
                     if (inserted > 0) {
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 5);
                         stack.shrink(inserted);
@@ -239,7 +239,7 @@ public class VacpackItem extends Item {
             return false;
         }
         String key = "item:" + BuiltInRegistries.ITEM.getKey(item);
-        if (!vac.canInsert(key)) return false;
+        if (!com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, key)) return false;
         MiningState m = MINING.get(player.getUUID());
         if (m == null || !m.pos().equals(pos)) m = new MiningState(pos, 0F);
         float need = Math.max(4F, hardness * 12F);           // ticks of suction
@@ -252,7 +252,7 @@ public class VacpackItem extends Item {
         }
         MINING.remove(player.getUUID());
         level.destroyBlockProgress(id, pos, -1);
-        if (vac.tryInsert(key, 1) <= 0) return false;
+        if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) <= 0) return false;
         level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));   // break particles + sound
         level.removeBlock(pos, false);
         storePoof(level, player, McSlimeParticles.GLOW.get(), 4);
@@ -275,6 +275,19 @@ public class VacpackItem extends Item {
         }
         var inv = player.getInventory();
         int sel = inv.getSelectedSlot();
+        if (com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(sel)) {
+            // slots 6-9 hold the Vacpack's contents: the Vacpack itself goes to a slot 1-5
+            int free = -1;
+            for (int i = 0; i < com.pryuan.mcslime.vacpack.VacHotbar.FIRST; i++) {
+                if (inv.getItem(i).getItem() instanceof VacpackItem) { free = i; break; }
+            }
+            if (free < 0) for (int i = 0; i < com.pryuan.mcslime.vacpack.VacHotbar.FIRST; i++) {
+                if (inv.getItem(i).isEmpty()) { free = i; break; }
+            }
+            sel = free < 0 ? 0 : free;
+            inv.setSelectedSlot(sel);
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(sel));
+        }
         int found = -1;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (inv.getItem(i).getItem() instanceof VacpackItem) { found = i; break; }
@@ -360,12 +373,15 @@ public class VacpackItem extends Item {
             return;
         }
 
-        // 2. Shoot stored slime / chicken / item
-        String entry = vac.extractOneFromSelected();
-        if (entry == null) {
+        // 2. Shoot one of whatever sits in the hotbar slot under the selected card (slots 6-9 are the Vacpack's)
+        int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(vac);
+        ItemStack src = player.getInventory().getItem(hb);
+        if (src.isEmpty() || src.getItem() instanceof VacpackItem) {
             return;
         }
-        player.syncData(McSlimeAttachments.VACPACK_DATA);
+        ItemStack one = src.split(1);
+        player.getInventory().setChanged();
+        String entry = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(one);
         Vec3 spawnPos = eye.add(look.scale(1.15D));
         Vec3 velocity = look.scale(0.85D);
 
@@ -420,7 +436,7 @@ public class VacpackItem extends Item {
                 }
             }
             if (item != null) {
-                ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, new ItemStack(item));
+                ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, one);
                 dropped.setDeltaMovement(velocity);
                 dropped.setPickUpDelay(20);
                 level.addFreshEntity(dropped);

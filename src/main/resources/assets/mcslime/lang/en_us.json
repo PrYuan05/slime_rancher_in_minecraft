@@ -245,7 +245,7 @@
   "message.mcslime.corral.no_money": "Not enough emeralds in the pouch (need %s)",
   "message.mcslime.corral.removed": "Corral removed",
   "key.mcslime.vac_equip": "Equip / put away Vacpack",
-  "message.mcslime.vacpack.equipped": "Vacpack equipped (1-5 / wheel: slots, left click: shoot, right click: vacuum)",
+  "message.mcslime.vacpack.equipped": "Vacpack equipped (wheel: card, Alt + wheel: next 4 slots, left click: shoot, right click: vacuum, Shift + right click: suck block)",
   "message.mcslime.vacpack.put_away": "Vacpack put away",
   "message.mcslime.vacpack.none": "You don't have a Vacpack",
   "gui.mcslime.ranch.build": "BUILD",
@@ -292,5 +292,6 @@
   "gui.mcslime.refinery.owned_short": "OWNED",
   "gui.mcslime.refinery.missing": "Need %s more %s",
   "gui.mcslime.refinery.no_money": "%s more emeralds needed",
-  "gui.mcslime.refinery.done": "Made: %s"
+  "gui.mcslime.refinery.done": "Made: %s",
+  "key.mcslime.vac_page": "Vacpack: next 4 slots (hold + mouse wheel)"
 }

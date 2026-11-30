@@ -184,6 +184,12 @@ public class VacpackInventoryModel {
     public boolean hasCompanionWhistle() { return hasCompanionWhistle; }
     public void setHasCompanionWhistle(boolean hasCompanionWhistle) { this.hasCompanionWhistle = hasCompanionWhistle; }
 
+    /** Which 4 hotbar slots the equipped Vacpack shows: page 0 = 1-4, 1 = 5-8, 2 = 9,1,2,3. */
+    private int page = 0;
+    public static final int PAGES = 3;
+    public int getPage() { return page; }
+    public void setPage(int page) { this.page = Math.floorMod(page, PAGES); }
+
     public boolean isEquipped() { return equipped; }
     public void setEquipped(boolean equipped) { this.equipped = equipped; }
 

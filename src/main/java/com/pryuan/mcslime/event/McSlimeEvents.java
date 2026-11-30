@@ -48,6 +48,27 @@ public final class McSlimeEvents {
     public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
             com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
+            com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
+        }
+    }
+
+    /** Stored slimes / chickens (marked eggs in hotbar 6-9) can't be picked up or swapped with the mouse. */
+    @SubscribeEvent
+    public void onItemStackedOn(net.neoforged.neoforge.event.ItemStackedOnOtherEvent event) {
+        if (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(event.getStackedOnItem())
+                || com.pryuan.mcslime.vacpack.VacHotbar.isLocked(event.getCarriedItem())) {
+            event.cancelWithResult(true);   // true = the click is consumed, nothing moves
+        }
+    }
+
+    /** A stored slime / chicken dropped out of the hotbar (Q) hops out as the animal, not as an egg item. */
+    @SubscribeEvent
+    public void onEntityJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel sl
+                && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity ie
+                && com.pryuan.mcslime.vacpack.VacHotbar.isLocked(ie.getItem())) {
+            com.pryuan.mcslime.vacpack.VacHotbar.release(sl, ie.position(), ie.getItem());
+            event.setCanceled(true);
         }
     }
 

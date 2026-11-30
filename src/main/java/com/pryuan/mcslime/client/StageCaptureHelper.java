@@ -118,6 +118,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -193,6 +195,8 @@ public final class StageCaptureHelper {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
             tickStageRefinery(mc, server, t);
+        } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
+            tickStageVacHotbar(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -802,6 +806,86 @@ public final class StageCaptureHelper {
         } else if (t >= 196 && t <= 216 && t % 4 == 0) {
             grab(mc, "fx_hop_" + t + ".png");
         } else if (t == 224) {
+            mc.stop();
+        }
+    }
+
+    // Partner：真空槍＝快捷欄 6-9（卡片分頁、史萊姆蛋鎖定、丟出變回史萊姆、背包外框），-Dmcslime.captureStage=review_vachotbar
+    private static String hotbarDump(ServerPlayer p) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 9; i++) {
+            var st = p.getInventory().getItem(i);
+            sb.append(i + 1).append('=').append(st.isEmpty() ? "-" : com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st) + "x" + st.getCount()).append(' ');
+        }
+        return sb.toString();
+    }
+
+    private static void tickStageVacHotbar(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            setCamera(server, 0.5, groundY, 3.5, 180.0F, 15.0F);
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 3));
+                p.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 12));
+                p.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+            });
+        } else if (t == 24) {
+            server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+        } else if (t == 30) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, 0.8, SlimeExpression.HAPPY);
+                for (Entity e : level.getAllEntities()) if (e instanceof BaseSlimeEntity b) b.setNoAi(false);
+                for (int i = 0; i < 2; i++) {
+                    var it = new net.minecraft.world.entity.item.ItemEntity(level, 0.2 + i * 0.6, groundY + 0.2, 1.4,
+                            new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get()));
+                    it.setDeltaMovement(0, 0, 0);
+                    level.addFreshEntity(it);
+                }
+            });
+        }
+        if (t >= 34 && t <= 70 && t % 4 == 0) vacPulse(server);
+        if (t == 76) {
+            server.execute(() -> McSlimeMod.LOGGER.info("[VHCheck] after vacuum: {}", hotbarDump(server.getPlayerList().getPlayers().getFirst())));
+            grab(mc, "vh_page1.png");
+        } else if (t == 78) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+                vac.setPage(1); vac.setSelectedSlot(1);
+                p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            });
+        } else if (t == 84) {
+            grab(mc, "vh_page2.png");
+        } else if (t == 86) {
+            server.execute(() -> {   // a stored slime egg forced into slot 3 must go back to 6-9
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.getInventory().setItem(2, com.pryuan.mcslime.vacpack.VacHotbar.toStack("slime:honey", 2));
+            });
+        } else if (t == 100) {
+            server.execute(() -> McSlimeMod.LOGGER.info("[VHCheck] after stray egg: {}", hotbarDump(server.getPlayerList().getPlayers().getFirst())));
+            server.execute(() -> {   // drop a stored egg: it should hop out as a slime
+                ServerLevel level = server.overworld();
+                long before = level.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-10, groundY - 3, -10, 10, groundY + 5, 10)).size();
+                level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, 0.5, groundY + 0.5, 0.5,
+                        com.pryuan.mcslime.vacpack.VacHotbar.toStack("slime:tabby", 1)));
+                long after = level.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-10, groundY - 3, -10, 10, groundY + 5, 10)).size();
+                long eggs = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(-10, groundY - 3, -10, 10, groundY + 5, 10),
+                        e -> com.pryuan.mcslime.vacpack.VacHotbar.isLocked(e.getItem())).size();
+                McSlimeMod.LOGGER.info("[VHCheck] drop egg: slimes {} -> {}, egg items on ground {}", before, after, eggs);
+            });
+        } else if (t == 104) {
+            server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+        } else if (t == 110) {
+            grab(mc, "vh_unequipped.png");
+            mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        } else if (t == 118) {
+            grab(mc, "vh_inventory.png");
+        } else if (t == 124) {
             mc.stop();
         }
     }
