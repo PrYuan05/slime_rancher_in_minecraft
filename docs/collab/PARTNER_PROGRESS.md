@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:26:01 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:27:14 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9f5dad9` (`9f5dad95fc0afdfc21307355a80ce35f080e243f`)
+- **HEAD Commit**: `7b797ca` (`7b797caaceefae2c3503d4db2cc010acf60a193a`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -273,6 +273,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7b797ca` (2026-11-30) art(item): no white glints on the fixed slime faces; Batty eyes and mouth orange-red — Claude
 - `9f5dad9` (2026-11-30) art(item): fix faces of downscaled Pink, Honey, Tabby, Batty, Flutter, Crystal, Twin; Phosphor wings and thin antennae — Claude
 - `e26a2f7` (2026-11-30) docs(review): Puddle icon comparison — Claude
 - `0320272` (2026-11-30) art(item): Puddle icon keeps the SR2 icon's own eyes (no added face) — Claude
@@ -282,5 +283,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `09697de` (2026-11-30) art(item): slime icons v2 at 32x32, in-game face (ink oval eyes with glint, thin smile, in-game mouth colours) and finer species features — Claude
 - `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
 - `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
-- `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
