@@ -17,20 +17,23 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Compact Plort Price Sign (standalone block from Partner's machines_plan.md).
- * Right-click with any Plort to inspect its exact live price, trend, and village buyer bonus;
- * empty-hand right-click shows the top 3 highest-value plorts today.
+ * Right-click with any Plort to pin & inspect its exact live price, trend, and village buyer bonus
+ * (rendered live onto the parchment face by PlortMarketDisplayRenderer).
  */
-public class PlortPriceSignBlock extends Block {
+public class PlortPriceSignBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE_SOUTH = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 2.0);
     private static final VoxelShape SHAPE_NORTH = Block.box(0.0, 0.0, 14.0, 16.0, 16.0, 16.0);
@@ -50,6 +53,11 @@ public class PlortPriceSignBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new PlortMarketDisplayBlockEntity(pos, state);
     }
 
     @Override
@@ -74,6 +82,9 @@ public class PlortPriceSignBlock extends Block {
         if (species == null) return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level instanceof ServerLevel serverLevel) {
+            if (level.getBlockEntity(pos) instanceof PlortMarketDisplayBlockEntity be) {
+                be.setPinnedSpecies(species, serverLevel);
+            }
             PlortMarketSavedData market = PlortMarketSavedData.get(serverLevel);
             market.tickDayCheck(serverLevel);
             int price = market.getCalculator().getPrice(species);

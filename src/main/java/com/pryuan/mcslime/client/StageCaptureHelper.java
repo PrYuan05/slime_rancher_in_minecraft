@@ -230,25 +230,47 @@ public final class StageCaptureHelper {
         }
         com.pryuan.mcslime.block.RefineryBlock.formStructure(level, refTerminal, net.minecraft.core.Direction.SOUTH);
 
-        // 3. Right: Partner's Plort Market Stall (spruce wall + 3 thin boards + stripped spruce counter + 3D intake + 2 signs) + Sprinkler & Treasure Pod
-        for (int x = 3; x <= 5; x++) {
+        // 3. Right: Partner's Plort Market Stall with LIVE BER prices/icons + 3x 1x1x3 Upgrade Towers + Sprinkler & Treasure Pod
+        String[] boardSpecies = {"pink", "honey", "crystal"};
+        int[] boardPrices = {2, 5, 11};
+        int[] boardTrends = {1, -1, 1};
+        for (int i = 0; i < 3; i++) {
+            int x = 3 + i;
             for (int y = 0; y <= 2; y++) {
                 level.setBlock(new BlockPos(x, groundY + y, -1), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
             }
-            level.setBlock(new BlockPos(x, groundY + 1, 0), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+            BlockPos bp = new BlockPos(x, groundY + 1, 0);
+            level.setBlock(bp, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
                     .setValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+            if (level.getBlockEntity(bp) instanceof com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity be) {
+                be.setDisplaySnapshot(boardSpecies[i], boardPrices[i], boardTrends[i]);
+            }
         }
         level.setBlock(new BlockPos(3, groundY, 0), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 3);
         level.setBlock(new BlockPos(4, groundY, 0), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_INTAKE.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.PlortIntakeBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
         level.setBlock(new BlockPos(5, groundY, 0), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(3, groundY, 1), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
+        BlockPos signL = new BlockPos(3, groundY, 1);
+        level.setBlock(signL, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
-        level.setBlock(new BlockPos(5, groundY, 1), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
+        if (level.getBlockEntity(signL) instanceof com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity be) {
+            be.setDisplaySnapshot("pink", 2, 0);
+        }
+        BlockPos signR = new BlockPos(5, groundY, 1);
+        level.setBlock(signR, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
-        // 3D Sprinkler & Treasure Pod right beside the crops/stall
+        if (level.getBlockEntity(signR) instanceof com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity be) {
+            be.setDisplaySnapshot("honey", 5, 1);
+        }
+        // 3D Sprinkler, Treasure Pod, and ALL 3 1x1x3 Upgrade Towers!
         level.setBlock(new BlockPos(-4, groundY, 2), com.pryuan.mcslime.registry.McSlimeBlocks.SPRINKLER.get().defaultBlockState(), 3);
-        level.setBlock(new BlockPos(7, groundY, 0), com.pryuan.mcslime.registry.McSlimeBlocks.TREASURE_POD.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(7, groundY, 1), com.pryuan.mcslime.registry.McSlimeBlocks.TREASURE_POD.get().defaultBlockState(), 3);
+        com.pryuan.mcslime.block.DynamicZoneBlock.placeTower(level, new BlockPos(7, groundY, -2),
+                com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_COLLECTOR.get(), net.minecraft.core.Direction.SOUTH);
+        com.pryuan.mcslime.block.DynamicZoneBlock.placeTower(level, new BlockPos(9, groundY, -2),
+                com.pryuan.mcslime.registry.McSlimeBlocks.AUTO_FEEDER.get(), net.minecraft.core.Direction.SOUTH);
+        com.pryuan.mcslime.block.DynamicZoneBlock.placeTower(level, new BlockPos(11, groundY, -2),
+                com.pryuan.mcslime.registry.McSlimeBlocks.SLIME_MUSIC_BOX.get(), net.minecraft.core.Direction.SOUTH);
 
         // 4. Back row: 4 distinct Partner 4-5 block slender-trunk fruit trees (Pogofruit, Cuberry, Mint Mango, Polaricherry)
         com.pryuan.mcslime.registry.McSlimeBlocks.POGOFRUIT_SAPLING.get().growTree(level, new BlockPos(-6, groundY, -5), level.getRandom());
@@ -264,15 +286,15 @@ public final class StageCaptureHelper {
     private static void tickStage5Farm(Minecraft mc, IntegratedServer server, int t) {
         if (t == 20) {
             setTime(server, 6000);
-            setCamera(server, 0.2, groundY + 3.0, 9.6, 180.0F, 18.0F);
+            setCamera(server, 2.2, groundY + 3.4, 11.4, 180.0F, 17.0F);
         } else if (t == 46) {
             grab(mc, "stage5_farm_overview.png");
         } else if (t == 54) {
-            setCamera(server, -3.5, groundY + 2.0, 4.6, 180.0F, 15.0F);
+            setCamera(server, 4.0, groundY + 1.4, 4.2, 180.0F, 10.0F);
         } else if (t == 78) {
             grab(mc, "stage5_crops_closeup.png");
         } else if (t == 86) {
-            setCamera(server, 2.2, groundY + 2.2, 5.4, 180.0F, 16.0F);
+            setCamera(server, 9.0, groundY + 2.3, 4.6, 180.0F, 12.0F);
         } else if (t == 110) {
             grab(mc, "stage5_machines_closeup.png");
         } else if (t == 120) {

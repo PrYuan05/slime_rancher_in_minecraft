@@ -18,14 +18,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Connectable Villager Plort Market Board displaying today's live floating Emerald prices, trends,
  * connected board size (single item vs multi-block list), and nearby village buyer bonuses!
+ * Right-click with any Plort to pin that species directly onto the chalkboard face (rendered by PlortMarketDisplayRenderer).
  */
-public class PlortMarketBoardBlock extends Block {
+public class PlortMarketBoardBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE_SOUTH = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SHAPE_NORTH = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
@@ -48,6 +56,11 @@ public class PlortMarketBoardBlock extends Block {
     }
 
     @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new PlortMarketDisplayBlockEntity(pos, state);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
             case NORTH -> SHAPE_NORTH;
@@ -55,6 +68,26 @@ public class PlortMarketBoardBlock extends Block {
             case WEST -> SHAPE_WEST;
             default -> SHAPE_SOUTH;
         };
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if ("mcslime".equals(key.getNamespace()) && key.getPath().endsWith("_plort")) {
+            String speciesId = key.getPath().substring(0, key.getPath().length() - "_plort".length());
+            SlimeSpecies species = SlimeSpecies.byId(speciesId);
+            if (species != null) {
+                if (level instanceof ServerLevel serverLevel
+                        && level.getBlockEntity(pos) instanceof PlortMarketDisplayBlockEntity be) {
+                    be.setPinnedSpecies(species, serverLevel);
+                    player.sendOverlayMessage(Component.literal(
+                            "§a已將看板設定為【" + stack.getHoverName().getString() + "】：今日 " + be.getDisplayPrice() + " 綠寶石"));
+                }
+                return InteractionResult.SUCCESS;
+            }
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     private int countConnectedPanels(Level level, BlockPos pos) {
