@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:49:43 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:58:14 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3daf6bb` (`3daf6bbf95521a191a5ce9c52b4b9b2bd54e0939`)
+- **HEAD Commit**: `dfbce88` (`dfbce88dd1271f9a81ebcc013359b0a1187a2883`)
 - **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,7 +83,7 @@
 A	docs/art_spec_v7/plorts/make_plort_3d.py
 A	docs/art_spec_v7/references/ui_sr2_corral_upgrades.png
 A	docs/art_spec_v7/review/eat_plort3d_v1.png
-A	docs/art_spec_v7/review/plort3d_cube_halo_v2.png
+A	docs/art_spec_v7/review/plort3d_cube_outline_v3.png
 A	docs/art_spec_v7/review/ranch_menu_v1.png
 A	docs/art_spec_v7/ui_icons/paint_ui_icons.py
 A	docs/art_spec_v7/ui_icons/ui_icons_preview.png
@@ -92,7 +92,7 @@ M	src/main/java/com/pryuan/mcslime/client/ClientScreenOpener.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
-A	src/main/java/com/pryuan/mcslime/client/render/PlortHaloSpecialRenderer.java
+A	src/main/java/com/pryuan/mcslime/client/render/PlortOutlineSpecialRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 A	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
 A	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
@@ -186,10 +186,10 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/tabby_plort.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/tangle_plort.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/twin_plort.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
-A	src/main/resources/assets/mcslime/textures/misc/plort_halo.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `dfbce88` (2026-11-30) feat(plort): replace the glow halo with a solid outline in the icon's outline colour (inverted hull, culled render type), on the ground, in hands and in item frames — Claude
 - `3daf6bb` (2026-11-30) feat(plort): 3D plort is a plain cube unfolded from the icon (top lozenge flattened, original side faces), with a soft round camera-facing glow in the icon's outline colour on the ground and in item frames (PlortHaloSpecialRenderer) — Claude
 - `94bb87b` (2026-11-30) chore: partner progress sync — Claude
 - `44f0c35` (2026-11-30) feat(slime): eating sequence (food swallowed into the jelly, body swells while digesting, plorts spat out of the front, wobble back to size); 3D bevelled-cube plorts on the ground / in hand / item frames (flat icon kept in GUI) — Claude
@@ -199,5 +199,4 @@ A	src/main/resources/assets/mcslime/textures/misc/plort_halo.png
 - `97b1e54` (2026-11-30) docs(review): vacpack held in hand by the brown handle (third person) — Claude
 - `61840ee` (2026-11-30) wip(vacpack): handle centred on the item pivot; own held display base model (vacpack_mesh.json) — Claude
 - `df08c48` (2026-11-30) feat(vacpack): brown handle from the rear-top of the yellow frame down to the tank ball (the hand holds it); ball moved back under it; mesh shifted so the handle is at the hand point — Claude
-- `c6fe1ce` (2026-11-30) feat(vacpack): tank ball at the back (yellow sphere, navy band and stepped rear cap, navy bracket, grey hose); low-poly flat-shaded facets (8-sided) for a Minecraft-ish look — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
