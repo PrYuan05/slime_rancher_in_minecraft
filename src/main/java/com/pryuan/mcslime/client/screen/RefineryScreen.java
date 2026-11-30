@@ -45,19 +45,19 @@ public class RefineryScreen extends Screen {
             RefineryRecipeRegistry.RefineryRecipe recipe = all.get(i);
             int row = i - start;
             String label = recipe.displayName() + " [" + recipe.emeraldCost() + "E]";
-            addRenderableWidget(Button.builder(Component.literal(label),
+            addRenderableWidget(CreamButton.cream(Component.literal(label),
                     b -> ClientPacketDistributor.sendToServer(new McSlimeNetwork.RefineryCraftPayload(refineryPos, recipe.id())))
                     .bounds(cx - 125, top + 24 + row * 22, 250, 20).build());
         }
 
         if (page > 0) {
-            addRenderableWidget(Button.builder(Component.literal("< Prev"), b -> {
+            addRenderableWidget(CreamButton.cream(Component.literal("< Prev"), b -> {
                 page--;
                 rebuildButtons();
             }).bounds(cx - 125, top + 160, 60, 20).build());
         }
         if (end < all.size()) {
-            addRenderableWidget(Button.builder(Component.literal("Next >"), b -> {
+            addRenderableWidget(CreamButton.cream(Component.literal("Next >"), b -> {
                 page++;
                 rebuildButtons();
             }).bounds(cx + 65, top + 160, 60, 20).build());
@@ -68,14 +68,14 @@ public class RefineryScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
         int cx = this.width / 2;
         int top = this.height / 2 - 85;
-        gui.fill(cx - 140, top, cx + 140, top + 195, 0xDD1A2233);
-        gui.text(this.font, this.title, cx - 60, top + 8, 0xFF70EEFF);
+        gui.fill(cx - 140, top, cx + 140, top + 195, 0xFFF6EBCB);
+        gui.text(this.font, this.title, cx - 60, top + 8, 0xFF8A5A1E, false);
 
         long balance = 0;
         if (Minecraft.getInstance().player != null) {
             balance = Minecraft.getInstance().player.getData(McSlimeAttachments.EMERALD_POUCH).getBalance();
         }
-        gui.text(this.font, Component.literal("Emerald Pouch: " + balance + " E"), cx - 125, top + 20, 0xFF66FFAA);
+        gui.text(this.font, Component.literal("Emerald Pouch: " + balance + " E"), cx - 125, top + 20, 0xFF3E8A4E, false);
         super.extractRenderState(gui, mouseX, mouseY, partialTick);
     }
 

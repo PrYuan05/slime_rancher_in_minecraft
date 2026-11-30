@@ -43,12 +43,12 @@ public class CorralManagerScreen extends Screen {
     protected void init() {
         int cx = this.width / 2;
         int cy = this.height / 2;
-        wallUp = addRenderableWidget(Button.builder(Component.empty(), b -> send(0)).bounds(cx - 120, cy - 22, 116, 20).build());
-        wallDown = addRenderableWidget(Button.builder(Component.translatable("gui.mcslime.corral.wall_down"), b -> send(1))
+        wallUp = addRenderableWidget(CreamButton.cream(Component.empty(), b -> send(0)).bounds(cx - 120, cy - 22, 116, 20).build());
+        wallDown = addRenderableWidget(CreamButton.cream(Component.translatable("gui.mcslime.corral.wall_down"), b -> send(1))
                 .bounds(cx + 4, cy - 22, 116, 20).build());
-        airNet = addRenderableWidget(Button.builder(Component.empty(), b -> send(2)).bounds(cx - 120, cy + 4, 116, 20).build());
-        solar = addRenderableWidget(Button.builder(Component.empty(), b -> send(3)).bounds(cx + 4, cy + 4, 116, 20).build());
-        remove = addRenderableWidget(Button.builder(Component.empty(), b -> {
+        airNet = addRenderableWidget(CreamButton.cream(Component.empty(), b -> send(2)).bounds(cx - 120, cy + 4, 116, 20).build());
+        solar = addRenderableWidget(CreamButton.cream(Component.empty(), b -> send(3)).bounds(cx + 4, cy + 4, 116, 20).build());
+        remove = addRenderableWidget(CreamButton.cream(Component.empty(), b -> {
             if (!confirmRemove) {
                 confirmRemove = true;
             } else {
@@ -56,7 +56,7 @@ public class CorralManagerScreen extends Screen {
                 this.onClose();
             }
         }).bounds(cx - 120, cy + 36, 240, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> this.onClose())
+        addRenderableWidget(CreamButton.cream(Component.translatable("gui.done"), b -> this.onClose())
                 .bounds(cx - 40, cy + 62, 80, 20).build());
     }
 
@@ -85,22 +85,22 @@ public class CorralManagerScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
         int cx = this.width / 2;
         int cy = this.height / 2;
-        gui.fill(cx - 130, cy - 82, cx + 130, cy + 90, 0xCC10283A);
-        gui.fill(cx - 128, cy - 80, cx + 128, cy + 88, 0xEE173A52);
+        gui.fill(cx - 130, cy - 82, cx + 130, cy + 90, 0xFFD6C391);
+        gui.fill(cx - 128, cy - 80, cx + 128, cy + 88, 0xFFF6EBCB);
         CorralZone z = zone();
-        gui.text(this.font, this.title, cx - 120, cy - 72, 0xFF7FE0FF);
+        gui.text(this.font, this.title, cx - 120, cy - 72, 0xFF8A5A1E, false);
         if (z != null) {
             Component shape = z.circle()
                     ? Component.translatable("gui.mcslime.corral.shape_circle", String.format("%.1f", z.radius()))
                     : Component.translatable("gui.mcslime.corral.shape_polygon", z.vertices().size(),
                             String.format("%.0f", CorralZoneSavedData.polygonArea(z.vertices())));
-            gui.text(this.font, shape, cx - 120, cy - 58, 0xFFFFFFFF);
+            gui.text(this.font, shape, cx - 120, cy - 58, 0xFF4A3A28, false);
             gui.text(this.font, Component.translatable("gui.mcslime.corral.wall_now", z.effectiveWallLevel(),
-                    String.format("%.1f", z.wallHeight())), cx - 120, cy - 46, 0xFFFFE9A8);
+                    String.format("%.1f", z.wallHeight())), cx - 120, cy - 46, 0xFF9A6A10, false);
             long balance = Minecraft.getInstance().player != null
                     ? Minecraft.getInstance().player.getData(McSlimeAttachments.EMERALD_POUCH).getBalance() : 0;
-            gui.text(this.font, Component.translatable("gui.mcslime.corral.balance", balance), cx - 120, cy - 34, 0xFF66FFAA);
-            gui.text(this.font, Component.translatable("gui.mcslime.corral.hint"), cx - 120, cy + 26, 0xFFB8C8D8);
+            gui.text(this.font, Component.translatable("gui.mcslime.corral.balance", balance), cx - 120, cy - 34, 0xFF3E8A4E, false);
+            gui.text(this.font, Component.translatable("gui.mcslime.corral.hint"), cx - 120, cy + 26, 0xFF8A7B58, false);
         }
         super.extractRenderState(gui, mouseX, mouseY, partialTick);
     }

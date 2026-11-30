@@ -32,8 +32,9 @@ public final class McSlimeHudOverlay {
         if (balance > 0 || holdingVac) {
             int w = gui.guiWidth();
             String balText = "◆ " + balance + " E";
-            gui.fill(w - 86, 8, w - 8, 24, 0xAA163222);
-            gui.text(mc.font, Component.literal(balText), w - 80, 12, 0xFF66FFAA);
+            gui.fill(w - 87, 7, w - 7, 25, 0xFFD6C391);
+            gui.fill(w - 86, 8, w - 8, 24, 0xFFF6EBCB);
+            gui.text(mc.font, Component.literal(balText), w - 80, 12, 0xFF3E8A4E, false);
         }
 
         // 2. Vacpack slots, SR2 style: cream cards with a navy icon window that fills with the stored thing's
