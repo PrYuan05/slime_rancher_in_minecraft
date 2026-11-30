@@ -20,6 +20,9 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float vacStretch = 1.0F;
     public float vacSpin = 0.0F;
     public boolean isNight = false;
+    /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
+    public float gulpT = -1.0F;
+    public final net.minecraft.client.renderer.item.ItemStackRenderState gulpItem = new net.minecraft.client.renderer.item.ItemStackRenderState();
     public SlimeBodyMesh.Params shellParams = null;
     public SlimeBodyMesh.Params coreParams = null;
     public float bodySquash01 = 0.0F;

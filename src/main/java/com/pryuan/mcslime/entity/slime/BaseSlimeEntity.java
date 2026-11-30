@@ -18,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.util.Mth;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -82,6 +83,16 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     private static final EntityDataAccessor<Integer> DATA_AGITATION =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     /** Entity id of the player whose Vacpack is pulling this slime (-1 = none); drives the suction look. */
+    /** Food currently being swallowed / digested (shown inside the jelly while it swells). */
+    private static final EntityDataAccessor<ItemStack> DATA_GULP_ITEM =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** Eating sequence length (ticks): gulp 0-7, swell 7-24, spit at {@link #GULP_SPIT_AT}, settle until the end. */
+    public static final int GULP_TOTAL = 34;
+    public static final int GULP_SPIT_AT = 25;
+    private int gulpAge = -1;
+    private int gulpPlorts = 0;
+    /** Client: tickCount when the current gulp started (-1 = none). */
+    public int clientGulpStart = -1;
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
 
@@ -203,6 +214,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_HUNGER, 20);      // 0 (full) .. 100 (very hungry)
         builder.define(DATA_AGITATION, 0);    // 0 (calm) .. 100 (very agitated)
         builder.define(DATA_VAC_PULLER, -1);
+        builder.define(DATA_GULP_ITEM, ItemStack.EMPTY);
     }
 
     @Override
@@ -239,6 +251,66 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public void markVacPulled(net.minecraft.world.entity.player.Player puller) {
         this.vacPullTicks = com.pryuan.mcslime.vacpack.VacSuction.PULL_TICKS;
         this.entityData.set(DATA_VAC_PULLER, puller.getId());
+    }
+
+    public ItemStack getGulpItem() { return this.entityData.get(DATA_GULP_ITEM); }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_GULP_ITEM.equals(key) && this.level().isClientSide()) {
+            clientGulpStart = getGulpItem().isEmpty() ? -1 : this.tickCount;
+        }
+    }
+
+    /** Swallow the food: it sits inside the body while the slime swells, then the plorts are spat out. */
+    protected void startGulp(ItemStack food, int plorts) {
+        if (gulpAge >= 0) spitPendingPlorts();
+        ItemStack shown = food.isEmpty() ? ItemStack.EMPTY : food.copyWithCount(1);
+        this.entityData.set(DATA_GULP_ITEM, shown.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.SLIME_BALL) : shown);
+        gulpAge = 0;
+        gulpPlorts = plorts;
+        playSound(SoundEvents.GENERIC_DRINK.value(), 0.8F, 1.5F);
+    }
+
+    /** Ends digestion at once (spits any pending plorts). Also used by game tests. */
+    public void spitPendingPlorts() {
+        if (gulpAge < 0) return;
+        if (gulpPlorts > 0) {
+            producePlorts(gulpPlorts);
+            playSound(SoundEvents.SLIME_SQUISH_SMALL, 1.0F, 1.5F);
+            playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.3F);
+        }
+        gulpPlorts = 0;
+        gulpAge = -1;
+        this.entityData.set(DATA_GULP_ITEM, ItemStack.EMPTY);
+    }
+
+    private void tickGulp() {
+        if (gulpAge < 0) return;
+        gulpAge++;
+        if (gulpAge == GULP_SPIT_AT && gulpPlorts > 0) {
+            producePlorts(gulpPlorts);
+            gulpPlorts = 0;
+            playSound(SoundEvents.SLIME_SQUISH_SMALL, 1.0F, 1.5F);
+            playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.3F);
+        }
+        if (gulpAge >= GULP_TOTAL) {
+            gulpAge = -1;
+            this.entityData.set(DATA_GULP_ITEM, ItemStack.EMPTY);
+        }
+    }
+
+    /** A plort spat out of the front of the body. */
+    protected void spitPlort(Item plort, double upOffset) {
+        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
+        double r = 0.45 * getScale();
+        ItemEntity drop = new ItemEntity(this.level(), getX() + fx * r, getY() + 0.45 * getScale() + upOffset, getZ() + fz * r, new ItemStack(plort));
+        drop.setDeltaMovement(fx * 0.12 + (this.random.nextDouble() - 0.5) * 0.08, 0.26 + this.random.nextDouble() * 0.05,
+                fz * 0.12 + (this.random.nextDouble() - 0.5) * 0.08);
+        drop.setPickUpDelay(10);
+        this.level().addFreshEntity(drop);
     }
 
     public int getVacPullerId() { return this.entityData.get(DATA_VAC_PULLER); }
@@ -404,7 +476,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         boolean favorite = isFavoriteFoodStack(stack);
-        onConsumeFood(favorite, feeder);
+        onConsumeFood(favorite, feeder, stack);
         return true;
     }
 
@@ -439,6 +511,10 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     protected void onConsumeFood(boolean favorite, @Nullable Player feeder) {
+        onConsumeFood(favorite, feeder, ItemStack.EMPTY);
+    }
+
+    protected void onConsumeFood(boolean favorite, @Nullable Player feeder, ItemStack food) {
         setHunger(Math.max(0, getHunger() - 55));
         calmDown(favorite ? 35 : 20);
         eatCooldown = 40;
@@ -450,7 +526,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (feeder != null && this.ownerUuid == null) {
             this.ownerUuid = feeder.getUUID();
         }
-        producePlorts(favorite ? 2 : 1);
+        startGulp(food, favorite ? 2 : 1);
         playSound(SoundEvents.GENERIC_EAT.value(), 0.9F, 1.25F);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(favorite ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER,
@@ -462,13 +538,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         Item plortItem = McSlimeItems.getPlortItem(getSpecies());
         if (plortItem != null) {
             for (int i = 0; i < count; i++) {
-                ItemEntity drop = new ItemEntity(this.level(), getX(), getY() + 0.5, getZ(), new ItemStack(plortItem));
-                drop.setDeltaMovement(
-                        (this.random.nextDouble() - 0.5) * 0.2,
-                        0.28,
-                        (this.random.nextDouble() - 0.5) * 0.2
-                );
-                this.level().addFreshEntity(drop);
+                spitPlort(plortItem, i * 0.08);
             }
         }
     }
@@ -587,6 +657,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             return;
         }
 
+        tickGulp();
         if (eatCooldown > 0) eatCooldown--;
         if (petCooldown > 0) petCooldown--;
         if (vacSurprisedTicks > 0) vacSurprisedTicks--;
@@ -785,7 +856,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                     this.getNavigation().moveTo(prey, 1.15D);
                     if (distanceTo(prey) <= 1.35D) {
                         prey.discard();
-                        onConsumeFood(false, null);
+                        onConsumeFood(false, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
                     }
                 }
             }

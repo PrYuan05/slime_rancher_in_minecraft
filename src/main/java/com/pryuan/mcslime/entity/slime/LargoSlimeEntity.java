@@ -152,13 +152,7 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
         Item secondPlort = McSlimeItems.getPlortItem(getSecondarySpecies());
         if (secondPlort != null) {
             for (int i = 0; i < countPerSpecies; i++) {
-                ItemEntity drop = new ItemEntity(this.level(), getX(), getY() + 0.7, getZ(), new ItemStack(secondPlort));
-                drop.setDeltaMovement(
-                        (this.random.nextDouble() - 0.5) * 0.25,
-                        0.32,
-                        (this.random.nextDouble() - 0.5) * 0.25
-                );
-                this.level().addFreshEntity(drop);
+                spitPlort(secondPlort, 0.15 + i * 0.08);
             }
         }
     }

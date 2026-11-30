@@ -124,6 +124,7 @@ public final class McSlimeGameTests {
             helper.fail("Honey Slime must eat favorite Mint Mango!");
             return;
         }
+        honey.spitPendingPlorts();
         long plortCount = helper.getLevel().getEntitiesOfClass(ItemEntity.class, honey.getBoundingBox().inflate(4.0D),
                 e -> e.getItem().is(McSlimeItems.HONEY_PLORT.get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
         if (plortCount != 2) {
@@ -155,6 +156,7 @@ public final class McSlimeGameTests {
         }
 
         largo.feedItem(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
+        largo.spitPendingPlorts();
         int pinkPlorts = helper.getLevel().getEntitiesOfClass(ItemEntity.class, largo.getBoundingBox().inflate(4.0D),
                 e -> e.getItem().is(McSlimeItems.PINK_PLORT.get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
         int honeyPlorts = helper.getLevel().getEntitiesOfClass(ItemEntity.class, largo.getBoundingBox().inflate(4.0D),

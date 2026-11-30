@@ -53,8 +53,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         debugSnapFace = snap;
     }
 
+    private final net.minecraft.client.renderer.item.ItemModelResolver itemModelResolver;
+
     public SlimeBodyRenderer(EntityRendererProvider.Context context) {
         super(context);
+        this.itemModelResolver = context.getItemModelResolver();
         this.shadowRadius = 0.42F;
     }
 
@@ -81,6 +84,14 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.vacStretch = vacLook.stretch();
         state.vacSpin = vacLook.spinDeg();
         state.isNight = entity.level().isDarkOutside();
+        net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
+        if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
+            state.gulpT = Math.max(0.0F, entity.tickCount - entity.clientGulpStart + partialTick);
+            itemModelResolver.updateForNonLiving(state.gulpItem, gulp, net.minecraft.world.item.ItemDisplayContext.GROUND, entity);
+        } else {
+            state.gulpT = -1.0F;
+            state.gulpItem.clear();
+        }
         boolean quantumTrail = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
                 || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
         state.quantumGhosts = quantumTrail
@@ -210,6 +221,32 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species) * state.vacShrink * state.vacStretch;
             float animSec = state.ageInTicks / 20.0F;
 
+            // Eating: gulp (squash) -> swell up with the food inside -> deflate and spit the plort out
+            float[] gulpScale = gulpBody(state.gulpT);
+            sxz *= gulpScale[0];
+            sy *= gulpScale[1];
+            if (state.gulpT >= 0.0F && state.gulpT < com.pryuan.mcslime.entity.slime.BaseSlimeEntity.GULP_SPIT_AT && !state.gulpItem.isEmpty()) {
+                float t = state.gulpT;
+                float in = Mth.clamp(t / 7.0F, 0.0F, 1.0F);
+                float ease = 1.0F - (1.0F - in) * (1.0F - in);
+                float dissolve = Mth.clamp((t - 7.0F) / 17.0F, 0.0F, 1.0F);
+                float itemScale = Mth.lerp(ease, 0.95F, 0.5F) * (1.0F - 0.6F * dissolve) * scale;
+                float bodyH = 0.75F * sy;
+                poseStack.pushPose();
+                poseStack.rotateDegrees(Axis.YP, rotDeg);
+                // local -Z is the slime's front (face side)
+                // ends half sunk into the opaque core, just under the jelly skin and beside the mouth, so it shows through
+                float bodyW = sxz / 16.0F * 16.0F;
+                poseStack.translate(Mth.lerp(ease, 0.0F, 0.17F * bodyW), Mth.lerp(ease, 0.42F * bodyH, 0.22F * bodyH) - 0.12F * itemScale,
+                        Mth.lerp(ease, -0.62F * scale, -0.40F * bodyW));
+                // keep it facing out of the front (flat item sprites would vanish edge-on), just tumbling a little
+                poseStack.rotateDegrees(Axis.YP, 180.0F + 18.0F * Mth.sin(t * 0.35F));
+                poseStack.rotateDegrees(Axis.ZP, 25.0F * Mth.sin(t * 0.5F));
+                poseStack.scale(itemScale, itemScale, itemScale);
+                state.gulpItem.submit(poseStack, collector, bodyLight, OverlayTexture.NO_OVERLAY, 0);
+                poseStack.popPose();
+            }
+
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, rotDeg);
             poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
@@ -315,6 +352,28 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             poseStack.popPose();
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /** Body scale {xz, y} during the eating sequence (t = ticks since the gulp, -1 = none). */
+    static float[] gulpBody(float t) {
+        if (t < 0.0F) return new float[]{1.0F, 1.0F};
+        float spit = com.pryuan.mcslime.entity.slime.BaseSlimeEntity.GULP_SPIT_AT;
+        float total = com.pryuan.mcslime.entity.slime.BaseSlimeEntity.GULP_TOTAL;
+        if (t < 7.0F) {                       // gulp: quick squash as the food goes in
+            float k = Mth.sin(t / 7.0F * Mth.PI);
+            return new float[]{1.0F + 0.12F * k, 1.0F - 0.16F * k};
+        }
+        if (t < spit) {                       // swell: puff up, wobbling while it digests
+            float u = Mth.clamp((t - 7.0F) / 6.0F, 0.0F, 1.0F);
+            float puff = 1.0F + 0.26F * (1.0F - (1.0F - u) * (1.0F - u));
+            float wob = 0.035F * Mth.sin((t - 7.0F) * 1.7F) * u;
+            float rise = Mth.clamp((t - (spit - 4.0F)) / 4.0F, 0.0F, 1.0F);   // tense up just before the spit
+            return new float[]{puff + wob - 0.06F * rise, puff - wob + 0.08F * rise};
+        }
+        // spit + settle: snap back below rest size, then damped wobble to 1
+        float u = (t - spit) / (total - spit);
+        float d = (float) Math.exp(-4.0F * u) * Mth.cos(u * 3.0F * Mth.PI);
+        return new float[]{1.0F + 0.16F * d * -1.0F + 0.0F, 1.0F + 0.20F * d};
     }
 
     private static float[] blendRgb(float[] a, float[] b, float t) {

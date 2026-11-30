@@ -108,6 +108,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacHud(server));
             } else if ("review_ranchui".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioRanchUi(server));
+            } else if ("review_eat".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioEat(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -173,6 +175,8 @@ public final class StageCaptureHelper {
             tickStageVacHud(mc, server, t);
         } else if ("review_ranchui".equals(CAPTURE_STAGE)) {
             tickStageRanchUi(mc, server, t);
+        } else if ("review_eat".equals(CAPTURE_STAGE)) {
+            tickStageEat(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -773,6 +777,61 @@ public final class StageCaptureHelper {
         } else if (t >= 196 && t <= 216 && t % 4 == 0) {
             grab(mc, "fx_hop_" + t + ".png");
         } else if (t == 224) {
+            mc.stop();
+        }
+    }
+
+    // Partner：史萊姆吃東西（吞下→脹大→吐出粉晶）與地上的立體粉晶，-Dmcslime.captureStage=review_eat
+    private static void setupStudioEat(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity
+                    || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        spawnStudioSlime(level, McSlimeEntities.HONEY_SLIME.get(), 0.5, groundY, 0.5, SlimeExpression.HAPPY);
+        sceneBuilt = true;
+    }
+
+    private static void tickStageEat(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 2.2, groundY - 0.75, 3.6, 155.0F, 9.0F);
+        } else if (t == 40) {
+            server.execute(() -> {
+                for (Entity e : server.overworld().getAllEntities()) {
+                    if (e instanceof BaseSlimeEntity s) s.feedItem(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.MINT_MANGO.get()), null);
+                }
+            });
+        }
+        int k = t - 40;
+        if (k == 2 || k == 4 || k == 7 || k == 12 || k == 20 || k == 24 || k == 25 || k == 26 || k == 27 || k == 29 || k == 33 || k == 45) {
+            grab(mc, String.format("eat_%02d.png", k));
+        }
+        if (t == 90) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                for (Entity e : level.getAllEntities()) {
+                    if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+                }
+                String[] ids = {"pink", "honey", "tabby", "boom", "rad", "crystal", "phosphor", "mosaic", "twin", "quantum", "saber", "angler"};
+                for (int i = 0; i < ids.length; i++) {
+                    net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id(ids[i] + "_plort"));
+                    double x = (i % 6 - 2.5) * 0.55 + 0.5, z = (i / 6) * 0.7;
+                    net.minecraft.world.entity.item.ItemEntity p = new net.minecraft.world.entity.item.ItemEntity(level, x, groundY + 0.05, z, new net.minecraft.world.item.ItemStack(it));
+                    p.setDeltaMovement(0, 0, 0);
+                    p.setNoGravity(false);
+                    level.addFreshEntity(p);
+                }
+            });
+            setCamera(server, 0.5, groundY + 0.3, 2.6, 180.0F, 36.0F);
+        } else if (t == 120) {
+            grab(mc, "plorts_ground.png");
+        } else if (t == 124) {
+            setCamera(server, 0.0, groundY - 0.8, 1.5, 180.0F, 28.0F);
+        } else if (t == 146) {
+            grab(mc, "plorts_ground_close.png");
+        } else if (t == 150) {
             mc.stop();
         }
     }
