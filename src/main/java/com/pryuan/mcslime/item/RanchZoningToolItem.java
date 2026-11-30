@@ -29,7 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * - Click back near vertex #1 (with >=3 vertices) to close & create a real SR2 glass-walled Corral!
  */
 public class RanchZoningToolItem extends Item {
-    public enum DrawMode { POLYGON, CIRCLE }
+    public enum DrawMode { POLYGON, CIRCLE, GARDEN }
+
+    public static final int GARDEN_COST = 15;
 
     private static final Map<UUID, BlockPos> BOUND_DEVICES = new ConcurrentHashMap<>();
     private static final Map<UUID, DrawMode> DRAW_MODES = new ConcurrentHashMap<>();
@@ -44,29 +46,146 @@ public class RanchZoningToolItem extends Item {
         return BOUND_DEVICES.get(playerUuid);
     }
 
+    /** Right-click the air: open the SR2-style ranch menu (upgrade the corral you stand in, or pick what to build). */
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (player.isShiftKeyDown()) {
-            if (!level.isClientSide()) {
-                UUID id = player.getUUID();
-                BOUND_DEVICES.remove(id);
+        if (level.isClientSide()) {
+            com.pryuan.mcslime.client.ClientScreenOpener.openRanchMenu.run();
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    public static DrawMode getMode(UUID id) {
+        return DRAW_MODES.getOrDefault(id, DrawMode.POLYGON);
+    }
+
+    /** Menu actions: 0 polygon, 1 circle, 2 garden (switch mode, clears the draft), 3 undo last point, 4 cancel draft, 5 remove the garden you stand in. */
+    public static void handleToolAction(net.minecraft.server.level.ServerPlayer player, int action) {
+        UUID id = player.getUUID();
+        switch (action) {
+            case 0, 1, 2 -> {
+                DRAW_MODES.put(id, DrawMode.values()[action]);
                 DRAFT_VERTICES.remove(id);
-                DrawMode next = DRAW_MODES.getOrDefault(id, DrawMode.POLYGON) == DrawMode.POLYGON
-                        ? DrawMode.CIRCLE : DrawMode.POLYGON;
-                DRAW_MODES.put(id, next);
-                player.sendOverlayMessage(Component.literal(
-                        next == DrawMode.POLYGON
-                                ? "§b圍欄規劃模式：多邊形（右鍵地面加頂點，點回第一點封閉）"
-                                : "§b圍欄規劃模式：圓形（第一點設圓心，第二點設半徑）"));
+                BOUND_DEVICES.remove(id);
+                player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.mode_" + DrawMode.values()[action].name().toLowerCase(java.util.Locale.ROOT)));
                 player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 1.4F);
             }
-            return InteractionResult.SUCCESS;
+            case 3 -> {
+                List<CorralZoneSavedData.Vertex2D> pts = DRAFT_VERTICES.get(id);
+                if (pts != null && !pts.isEmpty()) pts.removeLast();
+                player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.9F);
+            }
+            case 4 -> {
+                DRAFT_VERTICES.remove(id);
+                player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.7F);
+            }
+            case 5 -> removeGardenAt(player);
+            default -> { }
         }
-        // Right-click (not sneaking) while standing in / next to a corral: open the corral management UI
-        if (level.isClientSide() && com.pryuan.mcslime.client.ClientScreenOpener.openNearestCorral.getAsBoolean()) {
-            return InteractionResult.SUCCESS;
+        syncDraft(player);
+    }
+
+    public static void syncDraft(net.minecraft.server.level.ServerPlayer player) {
+        UUID id = player.getUUID();
+        List<CorralZoneSavedData.Vertex2D> pts = DRAFT_VERTICES.getOrDefault(id, List.of());
+        McSlimeNetwork.sendDraft(player, getMode(id).ordinal(), new ArrayList<>(pts), DRAFT_BASE_Y.getOrDefault(id, player.getY()));
+    }
+
+    /** 9x9 garden plot centred on the clicked block: rail ring around a 7x7 nutrient-soil bed. */
+    public static boolean buildGarden(ServerLevel level, Player player, BlockPos center) {
+        var pouch = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        if (!player.getAbilities().instabuild && pouch.getBalance() < GARDEN_COST) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.corral.no_money", GARDEN_COST));
+            return false;
         }
-        return InteractionResult.PASS;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                BlockPos p = center.offset(dx, 0, dz);
+                if (level.getBlockEntity(p) != null) {
+                    player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.garden_blocked"));
+                    return false;
+                }
+            }
+        }
+        var rail = com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_RAIL.get().defaultBlockState();
+        var soil = com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get().defaultBlockState();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                BlockPos p = center.offset(dx, 0, dz);
+                boolean edgeX = Math.abs(dx) == 4, edgeZ = Math.abs(dz) == 4;
+                net.minecraft.world.level.block.state.BlockState st;
+                if (edgeX || edgeZ) {
+                    net.minecraft.core.Direction f;
+                    if (edgeX && edgeZ) {
+                        f = dz < 0 ? (dx < 0 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.WEST)
+                                : (dx < 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.NORTH);
+                    } else if (edgeZ) {
+                        f = dz < 0 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH;
+                    } else {
+                        f = dx < 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST;
+                    }
+                    st = rail.setValue(com.pryuan.mcslime.block.GardenRailBlock.FACING, f)
+                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.CORNER, edgeX && edgeZ);
+                } else {
+                    st = soil;
+                }
+                level.setBlock(p, st, 3);
+                BlockPos up = p.above();
+                if (level.getBlockState(up).canBeReplaced()) level.setBlock(up, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        if (!player.getAbilities().instabuild) {
+            pouch.spend(GARDEN_COST);
+            player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        }
+        level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.CRYSTAL_GLINT.get(),
+                center.getX() + 0.5, center.getY() + 1.2, center.getZ() + 0.5, 30, 2.5, 0.3, 2.5, 0);
+        player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.garden_built"));
+        player.playSound(SoundEvents.BEACON_ACTIVATE, 0.7F, 1.5F);
+        return true;
+    }
+
+    /** Remove the garden plot the player stands in (back to dirt), refunding half. */
+    private static void removeGardenAt(net.minecraft.server.level.ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        var soil = com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get();
+        var railB = com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_RAIL.get();
+        BlockPos start = null;
+        for (int dy = 0; dy <= 2 && start == null; dy++) {
+            BlockPos p = player.blockPosition().below(dy);
+            if (level.getBlockState(p).is(soil) || level.getBlockState(p).is(railB)) start = p;
+        }
+        if (start == null) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.no_garden"));
+            return;
+        }
+        // walk to the rail on each side to find the plot's centre
+        int[] ext = new int[4];
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int d = 0; d < 4; d++) {
+            for (int k = 0; k <= 9; k++) {
+                BlockPos p = start.offset(dirs[d][0] * k, 0, dirs[d][1] * k);
+                if (level.getBlockState(p).is(railB)) { ext[d] = k; break; }
+                ext[d] = k;
+            }
+        }
+        BlockPos center = start.offset((ext[0] - ext[1]) / 2, 0, (ext[2] - ext[3]) / 2);
+        var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                BlockPos p = center.offset(dx, 0, dz);
+                var st = level.getBlockState(p);
+                if (st.is(soil) || st.is(railB)) level.setBlock(p, dirt, 3);
+                var up = level.getBlockState(p.above());
+                if (up.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock) level.destroyBlock(p.above(), true);
+            }
+        }
+        if (!player.getAbilities().instabuild) {
+            player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).deposit(GARDEN_COST / 2);
+            player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        }
+        player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.garden_removed"));
+        player.playSound(SoundEvents.GRAVEL_BREAK, 0.8F, 1.0F);
     }
 
     @Override
@@ -117,6 +236,10 @@ public class RanchZoningToolItem extends Item {
         }
         UUID id = player.getUUID();
         DrawMode mode = DRAW_MODES.getOrDefault(id, DrawMode.POLYGON);
+        if (mode == DrawMode.GARDEN) {
+            buildGarden(serverLevel, player, clicked);
+            return InteractionResult.SUCCESS;
+        }
         double vx = context.getClickLocation().x;
         double vz = context.getClickLocation().z;
         if (!player.isShiftKeyDown()) {
@@ -150,6 +273,7 @@ public class RanchZoningToolItem extends Item {
                     player.playSound(SoundEvents.BEACON_ACTIVATE, 0.8F, 1.3F);
                 }
             }
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
             return InteractionResult.SUCCESS;
         }
 
@@ -160,12 +284,14 @@ public class RanchZoningToolItem extends Item {
                 if (CorralZoneSavedData.isSelfIntersecting(pts)) {
                     player.sendOverlayMessage(Component.literal("§c多邊形邊線自交，已重置草稿！"));
                     pts.clear();
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
                     return InteractionResult.SUCCESS;
                 }
                 double area = CorralZoneSavedData.polygonArea(pts);
                 if (area < 4.0 || area > 225.0) {
                     player.sendOverlayMessage(Component.literal("§c多邊形面積需介於 4 ～ 225 格²（目前 " + String.format("%.1f", area) + " 格²），已重置草稿"));
                     pts.clear();
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
                     return InteractionResult.SUCCESS;
                 }
                 int tier = area <= 49.0 ? 1 : (area <= 121.0 ? 2 : 3);
@@ -175,6 +301,7 @@ public class RanchZoningToolItem extends Item {
                 pts.clear();
                 player.sendOverlayMessage(Component.literal("§a多邊形圍欄已建立（面積 " + String.format("%.1f", area) + " 格²，T" + tier + "）！"));
                 player.playSound(SoundEvents.BEACON_ACTIVATE, 0.8F, 1.3F);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
                 return InteractionResult.SUCCESS;
             }
         }
@@ -185,6 +312,7 @@ public class RanchZoningToolItem extends Item {
         pts.add(new CorralZoneSavedData.Vertex2D(vx, vz));
         player.sendOverlayMessage(Component.literal("§a已新增圍欄頂點 #" + pts.size() + (pts.size() >= 3 ? "（點回頂點 #1 即可封閉）" : "")));
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.1F + pts.size() * 0.05F);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
         return InteractionResult.SUCCESS;
     }
 }

@@ -154,6 +154,33 @@ public final class McSlimeNetwork {
         syncCorralZones(sl);
     }
 
+    // 6. Ranch tool menu actions (C2S) and the drawing draft for the client preview (S2C)
+    public record RanchToolPayload(int action) implements CustomPacketPayload {
+        public static final Type<RanchToolPayload> TYPE = new Type<>(McSlimeMod.id("ranch_tool"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RanchToolPayload> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(RanchToolPayload::new, RanchToolPayload::action).cast();
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record DraftSyncPayload(int mode, java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D> points, double baseY)
+            implements CustomPacketPayload {
+        public static final Type<DraftSyncPayload> TYPE = new Type<>(McSlimeMod.id("draft_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, DraftSyncPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, DraftSyncPayload::mode,
+                ByteBufCodecs.fromCodec(com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D.CODEC).apply(ByteBufCodecs.list()), DraftSyncPayload::points,
+                ByteBufCodecs.DOUBLE, DraftSyncPayload::baseY,
+                DraftSyncPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void sendDraft(ServerPlayer player, int mode, java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D> pts, double baseY) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new DraftSyncPayload(mode, pts, baseY));
+    }
+
     public static void syncCorralZones(ServerLevel level) {
         var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).getZones());
         for (ServerPlayer sp : level.players()) {
@@ -173,6 +200,18 @@ public final class McSlimeNetwork {
 
         registrar.playToClient(SyncCorralZonesPayload.TYPE, SyncCorralZonesPayload.STREAM_CODEC, (payload, ctx) -> {
             ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.CorralZoneClientCache.setZones(payload.zones()));
+        });
+
+        registrar.playToServer(RanchToolPayload.TYPE, RanchToolPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    com.pryuan.mcslime.item.RanchZoningToolItem.handleToolAction(sp, payload.action());
+                }
+            });
+        });
+        registrar.playToClient(DraftSyncPayload.TYPE, DraftSyncPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.ZoningPreviewRenderer.setDraft(
+                    payload.mode(), payload.points(), payload.baseY()));
         });
 
         registrar.playToServer(CorralActionPayload.TYPE, CorralActionPayload.STREAM_CODEC, (payload, ctx) -> {

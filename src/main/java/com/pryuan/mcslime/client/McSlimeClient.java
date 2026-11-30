@@ -52,6 +52,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -70,8 +71,13 @@ public class McSlimeClient {
                 if (d <= bestD) { bestD = d; best = z; }
             }
             if (best == null) return false;
-            Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.CorralManagerScreen(best.id()));
+            Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(best.id()));
             return true;
+        };
+        ClientScreenOpener.openRanchMenu = () -> {
+            if (!ClientScreenOpener.openNearestCorral.getAsBoolean()) {
+                Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(null));
+            }
         };
     }
 

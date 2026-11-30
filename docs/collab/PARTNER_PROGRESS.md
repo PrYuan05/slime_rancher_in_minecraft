@@ -73,51 +73,18 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:13:31 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:16:55 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c7a11a1` (`c7a11a1a7e618fd6ec9aea1814b405102a3e3077`)
-- **Base `origin/main` Commit**: `ee6c6c1` (merge-base with `origin/main`)
+- **HEAD Commit**: `72a5178` (`72a51786e882fbefa4ab5e1222cb16cd8fb2455f`)
+- **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/SOURCES.txt
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq1.jpg
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq2.jpg
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq3.jpg
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/maxresdefault.jpg
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/00eea3b1-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/6e191e39-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/7d5a0c9a-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/811b4b1e-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/986639b2-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/aa6b061f-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/e343b61b-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/fa696c1a-image.png
-A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/tank_ball.png
-A	docs/art_spec_v7/references/vacpack/sr2_hud_firstperson.png
-A	docs/art_spec_v7/review/vacpack_hud_equip_v1.png
-A	docs/art_spec_v7/review/vacpack_mesh_v1.png
-A	docs/art_spec_v7/review/vacpack_mesh_v2.png
-A	docs/art_spec_v7/review/vacpack_mesh_v3.png
-A	docs/art_spec_v7/review/vacpack_mesh_v4_hand.png
-M	docs/collab/PARTNER_PROGRESS.md
-M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
-M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-A	src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java
-A	src/main/java/com/pryuan/mcslime/client/render/VacpackSpecialRenderer.java
-M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
-M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
-M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeAttachments.java
-M	src/main/java/com/pryuan/mcslime/vacpack/VacpackInventoryModel.java
-M	src/main/resources/assets/mcslime/items/vacpack.json
-M	src/main/resources/assets/mcslime/lang/en_us.json
-M	src/main/resources/assets/mcslime/lang/zh_tw.json
-A	src/main/resources/assets/mcslime/models/item/vacpack_mesh.json
+(no committed file differences vs base)
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `72a5178` (2026-11-30) feat(ui): all mod screens and buttons in SR2 cream (CreamButton, cream panels, dark brown text), cream pouch pill — Claude
 - `c7a11a1` (2026-11-30) feat(vacpack): SR2-style slot cards (colour fill by amount/64, enlarged icon, x N, number tab, name pill), equip key (V) that keeps the Vacpack in hand and replaces the hotbar (1-5 / wheel pick slots, left click shoots), shooting stored block items places them where you aim — Claude
 - `97b1e54` (2026-11-30) docs(review): vacpack held in hand by the brown handle (third person) — Claude
 - `61840ee` (2026-11-30) wip(vacpack): handle centred on the item pivot; own held display base model (vacpack_mesh.json) — Claude
@@ -127,5 +94,4 @@ A	src/main/resources/assets/mcslime/models/item/vacpack_mesh.json
 - `d49f43d` (2026-11-30) docs(ref): Lightning Cosplay real-world Vacpack build thumbnails — Claude
 - `ee6c6c1` (2026-11-30) feat: slime hop movement (no sliding, anticipate + forward hop, 1-1.5 block jumps, winged slimes higher + glide), no fall damage, species abilities (Fire immune, Boom shockwave, Rad glow, Crystal prick, Tangle pull, Dervish whirlwind, Quantum phase) incl. Largos; the mod's own particle system (vacpack vortex, embers, sparks, glints, petals, wind, dream, honey, goo splats) replacing per-frame sparkle meshes; liquid Yolky egg white and Sloomber cloud roll; upgradable corrals (wall Lv1-3, Air Net, Solar Shield) with a management/removal UI — Claude
 - `582f965` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
-- `906063c` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -106,6 +106,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioFx(server));
             } else if ("review_vachud".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacHud(server));
+            } else if ("review_ranchui".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioRanchUi(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -169,6 +171,8 @@ public final class StageCaptureHelper {
             tickStageFx(mc, server, t);
         } else if ("review_vachud".equals(CAPTURE_STAGE)) {
             tickStageVacHud(mc, server, t);
+        } else if ("review_ranchui".equals(CAPTURE_STAGE)) {
+            tickStageRanchUi(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -506,6 +510,68 @@ public final class StageCaptureHelper {
         } else if (t == 90) {
             grab(mc, "quantum_idle.png");
         } else if (t == 96) {
+            mc.stop();
+        }
+    }
+
+    // Partner：SR2 樣式牧場選單、繪製預覽、菜園，-Dmcslime.captureStage=review_ranchui
+    private static void setupStudioRanchUi(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        for (var z : java.util.List.copyOf(data.getZones())) data.removeZone(z.id());
+        var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(20.5, 0.5, 4.0, groundY, 1, false, false, false);
+        data.addZone(zone);
+        corralId = zone.id();
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.RANCH_ZONING_TOOL.get()));
+        player.getInventory().setSelectedSlot(0);
+        player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).deposit(80);
+        player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        sceneBuilt = true;
+    }
+
+    private static void tickStageRanchUi(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 1.0, 6.5, 180.0F, 38.0F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 30) {
+            com.pryuan.mcslime.client.ClientScreenOpener.openRanchMenu.run();
+        } else if (t == 42) {
+            grab(mc, "ranch_menu_build.png");
+        } else if (t == 44) {
+            mc.gui.setScreen(null);
+            com.pryuan.mcslime.client.render.ZoningPreviewRenderer.setDraft(0, java.util.List.of(
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-3.0, -2.0),
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(3.5, -3.0),
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(4.5, 2.5)), groundY);
+        } else if (t == 56) {
+            grab(mc, "ranch_preview_polygon.png");
+        } else if (t == 58) {
+            com.pryuan.mcslime.client.render.ZoningPreviewRenderer.setDraft(1, java.util.List.of(
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.5, 0.5)), groundY);
+        } else if (t == 70) {
+            grab(mc, "ranch_preview_circle.png");
+        } else if (t == 72) {
+            com.pryuan.mcslime.client.render.ZoningPreviewRenderer.setDraft(2, java.util.List.of(), groundY);
+        } else if (t == 84) {
+            grab(mc, "ranch_preview_garden.png");
+        } else if (t == 86) {
+            server.execute(() -> com.pryuan.mcslime.item.RanchZoningToolItem.buildGarden(server.overworld(),
+                    server.getPlayerList().getPlayers().getFirst(), new net.minecraft.core.BlockPos(0, (int) groundY - 1, 0)));
+        } else if (t == 100) {
+            grab(mc, "ranch_garden_built.png");
+        } else if (t == 104) {
+            setCamera(server, 20.5, groundY, 0.5, 180.0F, 20.0F);
+        } else if (t == 118) {
+            com.pryuan.mcslime.client.ClientScreenOpener.openRanchMenu.run();
+        } else if (t == 130) {
+            grab(mc, "ranch_menu_corral.png");
+        } else if (t == 136) {
             mc.stop();
         }
     }
