@@ -12,34 +12,24 @@
           "type": "minecraft:model",
           "model": "mcslime:item/ringtail_plort"
         }
-      },
-      {
-        "when": [
-          "ground",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
-              "type": "minecraft:model",
-              "model": "mcslime:item/ringtail_plort_3d"
-            },
-            {
-              "type": "minecraft:special",
-              "base": "mcslime:item/ringtail_plort_3d",
-              "model": {
-                "type": "mcslime:plort_halo",
-                "color": 5449773
-              }
-            }
-          ]
-        }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "mcslime:item/ringtail_plort_3d"
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "mcslime:item/ringtail_plort_3d"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "mcslime:item/ringtail_plort_3d",
+          "model": {
+            "type": "mcslime:plort_outline",
+            "color": 4331806
+          }
+        }
+      ]
     }
   }
 }

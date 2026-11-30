@@ -3,8 +3,8 @@
 Icon layout (isometric cube): top lozenge with vertices T(7.5,1.5) R(13.5,4.5) L(1.5,4.5); left face cols 2-7 and
 right face cols 8-13, each column 7 px tall starting at y = 4.67 + |x - 1.5| / 3 (mirrored for the right face).
 Cube texture (16x16): (0,0) left face, (8,0) top (lozenge flattened to a square), (0,8) right face, (8,8) bottom.
-Halo: a camera-facing soft round glow (PlortHaloSpecialRenderer, textures/misc/plort_halo.png) tinted with
-the icon's outline colour, added on the ground and in item frames through a composite item model. Item definition keeps the flat icon in the GUI / on shelves
+Outline: a solid stroke in the icon's outline colour around the cube (PlortOutlineSpecialRenderer, inverted hull),
+added everywhere outside the GUI through a composite item model. Item definition keeps the flat icon in the GUI / on shelves
 and uses the 3D model everywhere else (ground, hands, item frames).
 Run from the repo root: python3 docs/art_spec_v7/plorts/make_plort_3d.py
 """
@@ -122,21 +122,6 @@ def cube_faces():
             'up': f(8, 0), 'down': f(8, 8)}
 
 
-def halo_texture():
-    """32x32 white disc, alpha in 4 hard steps (Minecraft-ish, not a smooth blur)."""
-    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
-    for y in range(32):
-        for x in range(32):
-            d = ((x - 15.5) ** 2 + (y - 15.5) ** 2) ** 0.5 / 16
-            if d < 1:
-                a = (1 - d) ** 1.3
-                a = round(a * 4) / 4
-                img.putpixel((x, y), (255, 255, 255, int(a * 245)))
-    os.makedirs(f'{ROOT}/textures/misc', exist_ok=True)
-    img.save(f'{ROOT}/textures/misc/plort_halo.png')
-
-
-halo_texture()
 names = []
 for f in sorted(glob.glob(f'{TEX_IN}/*_plort.png')):
     name = os.path.basename(f)[:-4]
@@ -158,11 +143,7 @@ for f in sorted(glob.glob(f'{TEX_IN}/*_plort.png')):
     put(tex, 8, 8, bottom)
     tex.save(f'{TEX_OUT}/{name}.png')
 
-    glow = shade(outline, 1.35)
-    glow_int = (glow[0] << 16) | (glow[1] << 8) | glow[2]
-    stale = f'{TEX_OUT}/{name}_halo.png'
-    if os.path.exists(stale):
-        os.remove(stale)
+    outline_int = (outline[0] << 16) | (outline[1] << 8) | outline[2]
 
     elements = [{'from': list(CUBE[0]), 'to': list(CUBE[1]), 'faces': cube_faces()}]
     model = {
@@ -175,14 +156,11 @@ for f in sorted(glob.glob(f'{TEX_IN}/*_plort.png')):
         json.dump(model, fh, indent=2)
     item = {'model': {
         'type': 'minecraft:select', 'property': 'minecraft:display_context',
-        'cases': [
-            {'when': ['gui', 'on_shelf'], 'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}},
-            {'when': ['ground', 'fixed'], 'model': {'type': 'minecraft:composite', 'models': [
-                {'type': 'minecraft:model', 'model': f'mcslime:item/{name}_3d'},
-                {'type': 'minecraft:special', 'base': f'mcslime:item/{name}_3d',
-                 'model': {'type': 'mcslime:plort_halo', 'color': glow_int}}]}},
-        ],
-        'fallback': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}_3d'},
+        'cases': [{'when': ['gui', 'on_shelf'], 'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}}],
+        'fallback': {'type': 'minecraft:composite', 'models': [
+            {'type': 'minecraft:model', 'model': f'mcslime:item/{name}_3d'},
+            {'type': 'minecraft:special', 'base': f'mcslime:item/{name}_3d',
+             'model': {'type': 'mcslime:plort_outline', 'color': outline_int}}]},
     }}
     with open(f'{ROOT}/items/{name}.json', 'w') as fh:
         json.dump(item, fh, indent=2)

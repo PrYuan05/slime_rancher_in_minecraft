@@ -12,34 +12,24 @@
           "type": "minecraft:model",
           "model": "mcslime:item/fire_plort"
         }
-      },
-      {
-        "when": [
-          "ground",
-          "fixed"
-        ],
-        "model": {
-          "type": "minecraft:composite",
-          "models": [
-            {
-              "type": "minecraft:model",
-              "model": "mcslime:item/fire_plort_3d"
-            },
-            {
-              "type": "minecraft:special",
-              "base": "mcslime:item/fire_plort_3d",
-              "model": {
-                "type": "mcslime:plort_halo",
-                "color": 10623825
-              }
-            }
-          ]
-        }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "mcslime:item/fire_plort_3d"
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "mcslime:item/fire_plort_3d"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "mcslime:item/fire_plort_3d",
+          "model": {
+            "type": "mcslime:plort_outline",
+            "color": 8718137
+          }
+        }
+      ]
     }
   }
 }
