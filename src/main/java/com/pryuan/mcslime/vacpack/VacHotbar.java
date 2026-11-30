@@ -38,13 +38,23 @@ public final class VacHotbar {
         return hotbarIndex >= FIRST && hotbarIndex <= LAST;
     }
 
-    /** Hotbar index shown on card {@code card} (0-3) of the current page. */
-    public static int hotbarIndex(VacpackInventoryModel vac, int card) {
-        return (vac.getPage() * 4 + card) % 9;
+    /**
+     * Hotbar index shown on card {@code card} (0-3): page 0 = slots 6-9; page 1 = the four of slots 1-5 that
+     * aren't holding the Vacpack itself.
+     */
+    public static int hotbarIndex(Player player, VacpackInventoryModel vac, int card) {
+        if (vac.getPage() == 0) return FIRST + card;
+        Inventory inv = player.getInventory();
+        int n = 0;
+        for (int i = 0; i < FIRST; i++) {
+            if (inv.getItem(i).getItem() instanceof com.pryuan.mcslime.item.VacpackItem && i == inv.getSelectedSlot()) continue;
+            if (n++ == card) return i;
+        }
+        return card;
     }
 
-    public static int selectedHotbarIndex(VacpackInventoryModel vac) {
-        return hotbarIndex(vac, Math.min(3, vac.getSelectedSlot()));
+    public static int selectedHotbarIndex(Player player, VacpackInventoryModel vac) {
+        return hotbarIndex(player, vac, Math.min(3, vac.getSelectedSlot()));
     }
 
     // ------------------------------------------------------------------ entry <-> stack

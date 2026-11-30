@@ -303,6 +303,8 @@ public class VacpackItem extends Item {
             inv.setItem(found, other);
         }
         vac.setEquipped(true);
+        vac.setPage(0);            // equipping always shows the Vacpack slots 6-9 first
+        vac.setSelectedSlot(0);
         player.syncData(McSlimeAttachments.VACPACK_DATA);
         player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped"));
         player.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.7F, 1.2F);
@@ -374,7 +376,7 @@ public class VacpackItem extends Item {
         }
 
         // 2. Shoot one of whatever sits in the hotbar slot under the selected card (slots 6-9 are the Vacpack's)
-        int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(vac);
+        int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(player, vac);
         ItemStack src = player.getInventory().getItem(hb);
         if (src.isEmpty() || src.getItem() instanceof VacpackItem) {
             return;

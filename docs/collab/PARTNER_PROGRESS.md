@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 13:27:16 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 13:44:16 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1676036` (`167603688c91e6b9f534f7cd23949b8a0c213bfc`)
+- **HEAD Commit**: `8ef56f8` (`8ef56f8a5c8efd327e1b3d59268d2b7b9482e8ef`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,25 +83,35 @@
 A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
 A	docs/art_spec_v7/review/corral_slope_cotton_w.png
 A	docs/art_spec_v7/review/garden_corner_L_fix.png
+A	docs/art_spec_v7/review/refinery_menu_v1.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
+A	docs/art_spec_v7/review/vacpack_hotbar_v3_pages.png
+M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
+M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/compat/SODIUM_IRIS.md
 M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
+M	src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/screen/RefineryScreen.java
 M	src/main/java/com/pryuan/mcslime/economy/RefineryRecipeRegistry.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
 M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
+M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
 M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeAttachments.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+A	src/main/java/com/pryuan/mcslime/vacpack/VacHotbar.java
 M	src/main/java/com/pryuan/mcslime/vacpack/VacpackInventoryModel.java
 D	src/main/resources/assets/mcslime/blockstates/air_net_projector.json
 D	src/main/resources/assets/mcslime/blockstates/solar_shield.json
@@ -116,12 +126,20 @@ D	src/main/resources/assets/mcslime/models/item/air_net_projector.json
 D	src/main/resources/assets/mcslime/models/item/solar_shield.json
 D	src/main/resources/assets/mcslime/textures/block/air_net_projector.png
 D	src/main/resources/assets/mcslime/textures/block/solar_shield.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/companion_whistle.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/jetpack.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/owned.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/pulse_wave.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/tank_booster.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/water_tank.png
 D	src/main/resources/data/mcslime/loot_table/blocks/air_net_projector.json
 D	src/main/resources/data/mcslime/loot_table/blocks/solar_shield.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `8ef56f8` (2026-11-30) feat(vacpack): storage is hotbar slots 6-9 (stored slimes / chickens are marked eggs locked to 6-9: no mouse pickup, strays moved back, dropping releases the animal; old storage migrated); equipped: 4 compact cards show one page of the hotbar (Alt + wheel, rebindable: 1-4 / 5-8 / 9,1,2,3), wheel picks a card, left click shoots its item; water card; teal frames on slots 6-9 in HUD and inventories — Claude
+- `fa22b92` (2026-11-30) feat(refinery): SR2-style refinery shop (carousel, cute upgrade icons, needed plorts with stored/needed, emerald price, says what is missing, owned badge); refinery syncs stored plorts to clients; owned upgrades can't be bought twice — Claude
 - `1676036` (2026-11-30) chore: partner progress sync — Claude
 - `37438ff` (2026-11-30) feat: corrals hold every mob except players, walls reach 1 block underground, air net / solar roof follow the terrain; remove superseded air-net-projector and solar-shield blocks; Vacpack: pulled items go into the Vacpack (not the inventory), Shift + suction sucks up the aimed block, vanilla 9-slot hotbar stays usable with the Vacpack cards above it (wheel = vac slots, 1-9 = hotbar), HUD respects F1 — Claude
 - `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
@@ -130,6 +148,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `9a64b7b` (2026-11-30) chore: partner progress sync — Claude
 - `b7bb3c3` (2026-11-30) feat(slime): hops ~0.85 blocks high, a full ~1.3 block jump only when a block is in the way; idle slimes mostly bounce in place (wander every ~15 s instead of ~6 s, half of wander hops in place, shorter forward dash); review_hop check stage — Claude
 - `4edd7b6` (2026-11-30) docs: in-game check of the hand-made plort retexture; partner progress sync — Claude
-- `d507b79` (2026-11-30) plort texture and model retexture — PrYuan05
-- `aa00c7d` (2026-11-30) chore: partner progress sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

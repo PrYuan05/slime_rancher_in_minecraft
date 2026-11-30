@@ -37,87 +37,96 @@ public final class McSlimeHudOverlay {
             gui.text(mc.font, Component.literal(balText), w - 80, 12, 0xFF3E8A4E, false);
         }
 
-        // 2. Vacpack = hotbar slots 6-9 (design A). Not equipped: teal frames mark slots 6-9 on the vanilla hotbar.
-        //    Equipped: the vanilla hotbar is replaced by 4 SR2 cards showing one page of the hotbar
-        //    (1-4 / 5-8 / 9,1,2,3 -- Alt + wheel), wheel picks a card, left click shoots it; + water card.
+        // 2. Hotbar, SR2 style. Normal: the vanilla hotbar is drawn as 9 compact cream cards (works like vanilla;
+        //    slots 6-9 = the Vacpack's storage, teal frame). Vacpack equipped (V): the big video-style cards, one
+        //    page of 4 (slots 6-9, or Alt + wheel the four other slots), wheel picks a card, left click shoots it.
+        if (player.isSpectator()) return;
         VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
         boolean equipped = vac.isEquipped() && holdingVac;
+        int cap = vac.getSlotCapacity();
         if (!equipped) {
-            if (!player.isSpectator()) {
-                int left = gui.guiWidth() / 2 - 91, top = gui.guiHeight() - 22;
-                for (int i = com.pryuan.mcslime.vacpack.VacHotbar.FIRST; i <= com.pryuan.mcslime.vacpack.VacHotbar.LAST; i++) {
-                    frame(gui, left + 1 + i * 20, top + 1, 20, 20, 0xFF2BB5C9);
-                }
+            int x0 = gui.guiWidth() / 2 - 90, y0 = gui.guiHeight() - 21;
+            int sel = player.getInventory().getSelectedSlot();
+            for (int i = 0; i < 9; i++) {
+                ItemStack st = player.getInventory().getItem(i);
+                card(gui, mc, x0 + i * 20, y0 - (i == sel ? 2 : 0), false, i == sel,
+                        com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(i), st, false, String.valueOf(i + 1), cap, vac);
             }
+            ItemStack off = player.getOffhandItem();
+            if (!off.isEmpty()) card(gui, mc, x0 - 29, y0, false, false, false, off, false, "", cap, vac);
             return;
         }
         int cards = vac.hasWaterTank() ? 5 : 4;
-        // compact cards in the hotbar's own strip, so hearts / hunger above stay visible
-        final int CW = 26, CH = 26, GAP = 4;
+        final int CW = 32, CH = 44, GAP = 5;
         int total = cards * CW + (cards - 1) * GAP;
         int x0 = (gui.guiWidth() - total) / 2;
-        int y0 = gui.guiHeight() - CH - 2;
-        int cap = vac.getSlotCapacity();
+        int y0 = gui.guiHeight() - 60 - CH;      // above hearts / hunger / armour
         for (int i = 0; i < cards; i++) {
             boolean water = i == 4;
-            boolean selected = vac.getSelectedSlot() == i;
-            int hb = water ? -1 : com.pryuan.mcslime.vacpack.VacHotbar.hotbarIndex(vac, i);
+            int hb = water ? -1 : com.pryuan.mcslime.vacpack.VacHotbar.hotbarIndex(player, vac, i);
             ItemStack st = water ? ItemStack.EMPTY : player.getInventory().getItem(hb);
-            boolean vacSlot = !water && com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(hb);
-            String entry = water ? null : com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
-            int amount = water ? vac.getWaterAmount() : st.getCount();
-            boolean empty = amount <= 0;
-            int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8 : colorFor(entry));
-            int x = x0 + i * (CW + GAP);
-            int y = y0 - (selected ? 2 : 0);
+            boolean selected = vac.getSelectedSlot() == i;
+            card(gui, mc, x0 + i * (CW + GAP), y0 - (selected ? 5 : 0), true, selected,
+                    !water && com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(hb), st, water, water ? "~" : String.valueOf(hb + 1), cap, vac);
+        }
+        for (int p = 0; p < VacpackInventoryModel.PAGES; p++) {   // page dots
+            roundRect(gui, gui.guiWidth() / 2 - 9 + p * 12, y0 + CH + 12, 6, 3, p == vac.getPage() ? 0xFF2BB5C9 : 0xFFD6C391);
+        }
+    }
 
-            // card (+ teal outer frame for the Vacpack slots 6-9) + number tab = hotbar number
-            int edge = selected ? (0xFF000000 | col) : 0xFFD6C391;
-            if (vacSlot) roundRect(gui, x - 3, y - 3, CW + 6, CH + 6, 0xFF2BB5C9);
-            roundRect(gui, x - 1, y - 1, CW + 2, CH + 2, edge);
-            roundRect(gui, x, y, CW, CH, 0xFFF6EBCB);
-            String num = water ? "~" : String.valueOf(hb + 1);
+    /**
+     * One SR2 slot card. big = the video-style Vacpack card (32x44: navy window filled with the item's colour by
+     * amount / capacity, enlarged icon, "x N", number tab, name pill when selected); small = 20x20 hotbar card.
+     */
+    private static void card(GuiGraphicsExtractor gui, Minecraft mc, int x, int y, boolean big, boolean selected, boolean vacSlot,
+                             ItemStack st, boolean water, String num, int cap, VacpackInventoryModel vac) {
+        int CW = big ? 32 : 20, CH = big ? 44 : 20;
+        String entry = water ? null : com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
+        int amount = water ? vac.getWaterAmount() : st.getCount();
+        boolean empty = amount <= 0;
+        int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8 : colorFor(entry));
 
-            // icon window: navy, filled from the bottom with the item's colour by amount / capacity
-            int wx = x + 3, wy = y + 3, ws = CW - 6;
-            gui.fill(wx, wy, wx + ws, wy + ws, 0xFF2D3657);
-            int full = water ? Math.max(1, vac.getWaterCapacity()) : Math.max(1, Math.min(cap, st.getMaxStackSize()));
-            if (!empty) {
-                int fillH = Math.max(1, Math.min(ws, Math.round(ws * Math.min(1.0F, amount / (float) full))));
-                gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws, 0xD0000000 | col);
-                gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws - fillH + 1, 0xFF000000 | brighten(col));
+        int edge = selected ? (empty ? 0xFF8A7B58 : 0xFF000000 | col) : 0xFFD6C391;
+        if (vacSlot) roundRect(gui, x - 2, y - 2, CW + 4, CH + 4, 0xFF2BB5C9);
+        roundRect(gui, x - 1, y - 1, CW + 2, CH + 2, edge);
+        roundRect(gui, x, y, CW, CH, 0xFFF6EBCB);
+        if (big) {
+            roundRect(gui, x + CW / 2 - 6, y + CH - 1, 12, 9, 0xFFF6EBCB);
+            gui.text(mc.font, Component.literal(num), x + CW / 2 - mc.font.width(num) / 2, y + CH, 0xFF8A7B58, false);
+        }
+        int pad = big ? 3 : 2;
+        int wx = x + pad, wy = y + pad, ws = CW - pad * 2;
+        gui.fill(wx, wy, wx + ws, wy + ws, 0xFF2D3657);
+        int full = water ? Math.max(1, vac.getWaterCapacity()) : Math.max(1, Math.min(cap, st.getMaxStackSize()));
+        if (!empty) {
+            int fillH = Math.max(1, Math.min(ws, Math.round(ws * Math.min(1.0F, amount / (float) full))));
+            gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws, 0xD0000000 | col);
+            gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws - fillH + 1, 0xFF000000 | brighten(col));
+            ItemStack icon = water ? new ItemStack(Items.WATER_BUCKET) : st;
+            if (!big || !drawBigIcon(gui, icon, wx + 1, wy + 1, ws - 2)) {
+                gui.fakeItem(icon, wx + (ws - 16) / 2, wy + (ws - 16) / 2);
             }
-            if (empty) {
-                drawX(gui, wx + 6, wy + 6, ws - 12, 0xFF8C93A8);
-            } else {
-                ItemStack icon = water ? new ItemStack(Items.WATER_BUCKET) : st;
-                if (!drawBigIcon(gui, icon, wx + 1, wy + 1, ws - 2)) {
-                    gui.fakeItem(icon, wx + (ws - 16) / 2, wy + (ws - 16) / 2);
-                }
-                if (entry != null && entry.endsWith(":radiant")) {
-                    gui.text(mc.font, Component.literal("\u2605"), wx + ws - 7, wy + 1, 0xFFFFE066, true);
-                }
+            if (entry != null && entry.endsWith(":radiant")) {
+                gui.text(mc.font, Component.literal("\u2605"), wx + ws - 7, wy + 1, 0xFFFFE066, true);
             }
-            // hotbar number (top-left) and count (bottom-right), like vanilla slot numbers / stack counts
-            gui.text(mc.font, Component.literal(num), wx + 1, wy, 0xFFE8E4EE, true);
-            String cnt = empty ? "" : String.valueOf(amount);
-            gui.text(mc.font, Component.literal(cnt), wx + ws - mc.font.width(cnt), wy + ws - 8, 0xFFFFFFFF, true);
-
+        } else if (big) {
+            drawX(gui, wx + 6, wy + 6, ws - 12, 0xFF8C93A8);
+        }
+        if (big) {
+            String cnt = empty ? "" : "x " + amount;
+            gui.text(mc.font, Component.literal(cnt), x + CW / 2 - mc.font.width(cnt) / 2, y + CH - 12, 0xFF000000 | darken(col), false);
             if (selected && !empty) {
                 Component name = water ? Component.translatable("block.minecraft.water")
                         : (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(st) ? nameFor(entry) : st.getHoverName());
                 String txt = name.getString().toUpperCase(java.util.Locale.ROOT);
                 int tw = mc.font.width(txt) + 10;
                 int px = x + CW / 2 - tw / 2;
-                int py = gui.guiHeight() - 62;   // above hearts / hunger / armour
-                roundRect(gui, px, py, tw, 12, 0xF0F6EBCB);
-                gui.text(mc.font, Component.literal(txt), px + 5, py + 2, 0xFF000000 | darken(col), false);
+                roundRect(gui, px, y - 15, tw, 12, 0xF0F6EBCB);
+                gui.text(mc.font, Component.literal(txt), px + 5, y - 13, 0xFF000000 | darken(col), false);
             }
-        }
-        // page dots (1-4 / 5-8 / 9-3)
-        for (int p = 0; p < VacpackInventoryModel.PAGES; p++) {
-            int dx = gui.guiWidth() / 2 - 12 + p * 12;
-            roundRect(gui, dx, gui.guiHeight() - 30, 6, 3, p == vac.getPage() ? 0xFF2BB5C9 : 0xFFD6C391);
+        } else if (amount > 1) {
+            String cnt = String.valueOf(amount);
+            gui.text(mc.font, Component.literal(cnt), x + CW - mc.font.width(cnt), y + CH - 8, 0xFFFFFFFF, true);
         }
     }
 

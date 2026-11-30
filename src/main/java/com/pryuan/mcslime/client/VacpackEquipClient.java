@@ -12,8 +12,9 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Client side of the equipped Vacpack (SR2 style, design A): the Vacpack's storage is hotbar slots 6-9. Equipped,
- * 4 cards show one page of the hotbar (1-4 / 5-8 / 9,1,2,3): the wheel picks a card, the page key (Alt, rebindable)
- * + wheel flips the page, left click shoots the card's item, right click vacuums; number keys still pick hotbar slots.
+ * the big cards show slots 6-9 (or, page key Alt + wheel, the four other slots), the wheel picks a card, left click
+ * shoots its item, right click vacuums; number keys still pick hotbar slots. Not equipped, the hotbar is drawn as
+ * compact SR2 cards.
  */
 public final class VacpackEquipClient {
 
@@ -54,12 +55,14 @@ public final class VacpackEquipClient {
         }
     }
 
-    /** Equipped: the 4 Vacpack cards stand in for the vanilla hotbar (and its item-name popup). */
+    /** Our SR2 cards always stand in for the vanilla hotbar; equipped, the item-name popup goes too. */
     public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
-        if (!isEquipped()) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !(mc.player.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem)) return;
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR) || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
+        if (mc.player == null || mc.player.isSpectator()) return;
+        if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
+            event.setCanceled(true);
+        } else if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME) && isEquipped()
+                && mc.player.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem) {
             event.setCanceled(true);
         }
     }
