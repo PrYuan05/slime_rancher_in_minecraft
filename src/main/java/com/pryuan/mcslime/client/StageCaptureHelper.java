@@ -127,6 +127,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_swim".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_tornado".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -210,6 +212,8 @@ public final class StageCaptureHelper {
             tickStageShotFx(mc, server, t);
         } else if ("review_swim".equals(CAPTURE_STAGE)) {
             tickStageSwim(mc, server, t);
+        } else if ("review_tornado".equals(CAPTURE_STAGE)) {
+            tickStageTornado(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
@@ -974,6 +978,49 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[BiomeDump] wrote {} entries ({} rainbow_fields, {} starlight_strand) to {}", biomes.size(), rainbow, strand, out.toAbsolutePath());
         } catch (Exception ex) {
             McSlimeMod.LOGGER.error("[BiomeDump] failed", ex);
+        }
+    }
+
+    // Partner：Dervish 龍捲風把自己和附近生物捲高，-Dmcslime.captureStage=review_tornado
+    private static void logLiving(IntegratedServer server, String tag) {
+        server.execute(() -> {
+            for (Entity e : server.overworld().getAllEntities()) {
+                if (e instanceof net.minecraft.world.entity.LivingEntity le && !(e instanceof ServerPlayer)) {
+                    McSlimeMod.LOGGER.info("[TornadoCheck] {} {} height={} hp={}", tag, e.getType().toShortString(),
+                            String.format("%.2f", e.getY() - groundY), le.getHealth());
+                }
+            }
+        });
+    }
+
+    private static void tickStageTornado(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 0.5, 8.0, 180.0F, 4.0F);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                spawnStudioSlime(level, McSlimeEntities.DERVISH_SLIME.get(), 0.5, groundY, 0.5, SlimeExpression.EXCITED);
+                var pig = net.minecraft.world.entity.EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
+                pig.setPos(2.0, groundY, 0.5);
+                level.addFreshEntity(pig);
+                spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), -1.2, groundY, 1.2, SlimeExpression.SURPRISED);
+                for (Entity e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.Mob m) m.setNoAi(false);
+            });
+        } else if (t == 30) {
+            server.execute(() -> {
+                for (Entity e : server.overworld().getAllEntities()) {
+                    if (e instanceof BaseSlimeEntity b && b.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.DERVISH) {
+                        com.pryuan.mcslime.entity.slime.SlimeAbilities.dervishWhirl(b, server.overworld());
+                    }
+                }
+            });
+        } else if (t == 38 || t == 44 || t == 50) {
+            grab(mc, "tornado_" + t + ".png");
+            logLiving(server, "t=" + t);
+        } else if (t == 100) {
+            logLiving(server, "after");
+        } else if (t == 104) {
+            mc.stop();
         }
     }
 

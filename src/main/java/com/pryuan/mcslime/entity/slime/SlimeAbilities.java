@@ -125,6 +125,33 @@ public final class SlimeAbilities {
                         -Math.sin(a) * 0.22, 0.09, Math.cos(a) * 0.22, 1.0);
             }
         }
+        // the funnel lifts: the Dervish rides up its own tornado, nearby creatures get swept round and up
+        double base = s.getY();
+        Vec3 sv = s.getDeltaMovement();
+        double lift = left > 12 ? 0.12D : 0.0D;                  // last 0.6 s: let go, drift back down
+        s.setDeltaMovement(sv.x * 0.6D, Math.max(sv.y, lift), sv.z * 0.6D);
+        s.setYRot(s.getYRot() + 25.0F);
+        s.yBodyRot = s.getYRot();
+        s.resetFallDistance();
+        for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                s.getBoundingBox().inflate(3.5D, 3.0D, 3.5D), e -> e != s && e.isAlive() && !e.isSpectator())) {
+            if (e instanceof net.minecraft.world.entity.player.Player pl && (pl.isCreative() && pl.getAbilities().flying)) continue;
+            Vec3 d = e.position().subtract(s.position());
+            double dist = Math.max(0.5D, Math.sqrt(d.x * d.x + d.z * d.z));
+            Vec3 tangent = new Vec3(-d.z, 0, d.x).scale(1.0D / dist);
+            Vec3 inward = new Vec3(-d.x, 0, -d.z).scale(1.0D / dist);
+            boolean player = e instanceof net.minecraft.world.entity.player.Player;
+            double up = left > 12 && e.getY() < base + 3.0D ? (player ? 0.08D : 0.11D) : 0.0D;
+            Vec3 v = e.getDeltaMovement();
+            e.setDeltaMovement(v.x * 0.7D + tangent.x * 0.22D + inward.x * 0.05D, Math.max(v.y, up), v.z * 0.7D + tangent.z * 0.22D + inward.z * 0.05D);
+            e.needsSync = true;
+            e.resetFallDistance();
+            if (left == 1 && !(e instanceof BaseSlimeEntity)) {   // set them down gently
+                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 50, 0, false, false));
+            }
+        }
+        s.needsSync = true;
+
         if (left % 4 == 0) {                      // dust kicked up at the base, gusts thrown off the top
             level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 0.15, s.getZ(), 6, 0.5 * sc, 0.05, 0.5 * sc, 0.06);
             level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 3.8 * sc, s.getZ(), 4, 1.2 * sc, 0.2, 1.2 * sc, 0.12);

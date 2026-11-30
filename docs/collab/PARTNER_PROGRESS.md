@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 17:02:22 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 17:07:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `fd3c0b1` (`fd3c0b1ceb30e286b8e43106352a15a2f440641c`)
+- **HEAD Commit**: `7a52c74` (`7a52c743e2c775c43ea1ae38db7b58172f567c75`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -85,6 +85,7 @@ M	docs/art_spec_v7/particles/particles_preview.png
 A	docs/art_spec_v7/review/corral_devices_statbars_v1.png
 A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
 A	docs/art_spec_v7/review/corral_slope_cotton_w.png
+A	docs/art_spec_v7/review/dervish_tornado_water_v2.png
 A	docs/art_spec_v7/review/garden_corner_L_fix.png
 A	docs/art_spec_v7/review/refinery_menu_v1.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
@@ -115,6 +116,7 @@ M	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
 M	src/main/java/com/pryuan/mcslime/client/screen/RefineryScreen.java
 M	src/main/java/com/pryuan/mcslime/economy/RefineryRecipeRegistry.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
 M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
 M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
@@ -161,6 +163,7 @@ A	src/main/resources/assets/mcslime/textures/gui/icons/water_tank.png
 A	src/main/resources/assets/mcslime/textures/particle/water_spray_0.png
 A	src/main/resources/assets/mcslime/textures/particle/water_spray_1.png
 A	src/main/resources/assets/mcslime/textures/particle/water_spray_2.png
+A	src/main/resources/assets/mcslime/textures/particle/water_spray_3.png
 D	src/main/resources/data/mcslime/loot_table/blocks/air_net_projector.json
 D	src/main/resources/data/mcslime/loot_table/blocks/solar_shield.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_angler_slime.json
@@ -215,6 +218,7 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7a52c74` (2026-11-30) feat(fx): chunky outlined water-spray droplets; Dervish whirl is a 2 s tornado of three interleaved rising helices flaring at the top (denser cyclone too); Vacpack sounds: suction whoosh, shot wind-throw, water splash, pop when something is stored — Claude
 - `fd3c0b1` (2026-11-30) feat(spawns): slimes in the Nether (Fire, Boom, Rock, Rad) and the End (Quantum, Crystal, Phosphor); no light check in those dimensions — Claude
 - `95209f3` (2026-11-30) feat(world): Rainbow Fields / Starlight Strand now generate in new worlds (normal world preset with the vanilla overworld climate table, Sunflower Plains -> Rainbow Fields, warm beaches -> Starlight Strand); natural spawns + spawn rules for all 24 slime species (night-only Phosphor / Batty / Sloomber, Puddle rarer and in shallow water); Puddle swims with dashes, prefers shallow water, returns to water from land — Claude
 - `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
@@ -224,5 +228,4 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 - `7967dc4` (2026-11-30) feat: SR2-style stat bars (health + absorption, armour, food, mount health, air) replace vanilla hearts / food / armour / air above the hotbar; corral upgrades Auto Feeder and Plort Collector (place the device towers inside the corral covering it, remove refunds half), new menu icons — Claude
 - `ab146ea` (2026-11-30) feat(vacpack): hotbar always drawn as 9 compact SR2 cards (slots 6-9 framed); V switches to the big video-style cards, opening on slots 6-9, Alt + wheel flips to the four other slots (never the Vacpack's own); offhand card — Claude
 - `8ef56f8` (2026-11-30) feat(vacpack): storage is hotbar slots 6-9 (stored slimes / chickens are marked eggs locked to 6-9: no mouse pickup, strays moved back, dropping releases the animal; old storage migrated); equipped: 4 compact cards show one page of the hotbar (Alt + wheel, rebindable: 1-4 / 5-8 / 9,1,2,3), wheel picks a card, left click shoots its item; water card; teal frames on slots 6-9 in HUD and inventories — Claude
-- `fa22b92` (2026-11-30) feat(refinery): SR2-style refinery shop (carousel, cute upgrade icons, needed plorts with stored/needed, emerald price, says what is missing, owned badge); refinery syncs stored plorts to clients; owned upgrades can't be bought twice — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
