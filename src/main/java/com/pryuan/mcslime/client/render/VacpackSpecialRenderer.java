@@ -26,7 +26,10 @@ import java.util.function.Consumer;
  */
 public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
     private static final float AX = 8.0f, AY = 11.0f, Z0 = -13.0f;
-    private static final int SEG = 24;
+    /** Low-poly on purpose (Minecraft-ish facets): 8-sided revolutions, flat-shaded faces. */
+    private static final int SEG = 8;
+    /** centre of the current revolution axis (barrel by default; the tank ball sits lower and further back) */
+    private static float cx = AX, cy = AY;
 
     // palette (SR2 Original: navy, copper, warm yellow, cyan glow)
     private static final float[] NAVY = rgb(0x2E366E), NAVY_L = rgb(0x4B58A2), NAVY_D = rgb(0x1D2350);
@@ -72,7 +75,7 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
 
     /** point on the barrel axis frame: (z along axis from the muzzle, radius, angle) */
     private static float[] axial(float z, float r, double ang) {
-        return new float[]{AX + r * (float) Math.cos(ang), AY + r * (float) Math.sin(ang), Z0 + z};
+        return new float[]{cx + r * (float) Math.cos(ang), cy + r * (float) Math.sin(ang), Z0 + z};
     }
 
     /**
@@ -84,15 +87,15 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
             float z0 = prof[k][0], r0 = prof[k][1], z1 = prof[k + 1][0], r1 = prof[k + 1][1];
             float dz = z1 - z0, dr = r1 - r0;
             for (int s = 0; s < SEG; s++) {
-                double a0 = 2 * Math.PI * s / SEG, a1 = 2 * Math.PI * (s + 1) / SEG;
+                double a0 = 2 * Math.PI * (s + 0.5) / SEG, a1 = 2 * Math.PI * (s + 1.5) / SEG;
                 float[] p00 = axial(z0, r0, a0), p01 = axial(z0, r0, a1), p11 = axial(z1, r1, a1), p10 = axial(z1, r1, a0);
                 float[][] nv = new float[4][];
                 double[] angs = {a0, a1, a1, a0};
                 for (int i = 0; i < 4; i++) {
-                    float cx = (float) Math.cos(angs[i]), cy = (float) Math.sin(angs[i]);
                     // profile normal in (r, z): (dz, -dr) normalised
                     float[] pn = norm(dz, 0, -dr);
-                    float[] nn = norm(cx * pn[0], cy * pn[0], pn[2]);
+                    double mid = (a0 + a1) * 0.5;      // flat shading: one normal per face
+                    float[] nn = norm((float) Math.cos(mid) * pn[0], (float) Math.sin(mid) * pn[0], pn[2]);
                     nv[i] = outward ? nn : new float[]{-nn[0], -nn[1], -nn[2]};
                 }
                 // light from above: colour varies with the angle (top lighter)
@@ -107,7 +110,7 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
     /** a ring band (flat annulus) facing -z (front=true) or +z. */
     private static void disc(List<Quad> out, float z, float rIn, float rOut, float[] col, boolean front) {
         for (int s = 0; s < SEG; s++) {
-            double a0 = 2 * Math.PI * s / SEG, a1 = 2 * Math.PI * (s + 1) / SEG;
+            double a0 = 2 * Math.PI * (s + 0.5) / SEG, a1 = 2 * Math.PI * (s + 1.5) / SEG;
             float[] o0 = axial(z, rOut, a0), o1 = axial(z, rOut, a1), i1 = axial(z, rIn, a1), i0 = axial(z, rIn, a0);
             float[] n = {0, 0, front ? -1 : 1};
             float[][] nv = {n, n, n, n};
@@ -132,7 +135,8 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
                 float[] q01 = {p0[0] + d1[0] * rad, p0[1] + d1[1] * rad, p0[2] + d1[2] * rad};
                 float[] q10 = {p1[0] + d0[0] * rad, p1[1] + d0[1] * rad, p1[2] + d0[2] * rad};
                 float[] q11 = {p1[0] + d1[0] * rad, p1[1] + d1[1] * rad, p1[2] + d1[2] * rad};
-                quad(out, new float[][]{q00, q10, q11, q01}, new float[][]{d0, d0, d1, d1}, col, a);
+                float[] fm = norm(d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2]);
+                quad(out, new float[][]{q00, q10, q11, q01}, new float[][]{fm, fm, fm, fm}, col, a);
             }
         }
     }
@@ -219,22 +223,22 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
         disc(op, 0.0f, 3.35f, 4.3f, NAVY_L, true);
         lathe(op, new float[][]{{0.0f, 3.35f}, {2.6f, 3.0f}}, NAVY_D, NAVY, 1f, false);
         disc(op, 2.6f, 0.0f, 3.0f, NAVY_D, true);
-        for (int b = 0; b < 12; b++) {                         // turbine blades, swept like the real intake
-            double base = 2 * Math.PI * b / 12;
-            for (int k = 0; k < 4; k++) {
-                float r0 = 0.7f + k * 0.55f, r1 = r0 + 0.55f;
-                double a0 = base + k * 0.16, a1 = base + (k + 1) * 0.16;
+        for (int b = 0; b < 8; b++) {                          // turbine blades, swept like the real intake
+            double base = 2 * Math.PI * b / 8;
+            for (int k = 0; k < 2; k++) {
+                float r0 = 0.7f + k * 1.1f, r1 = r0 + 1.1f;
+                double a0 = base + k * 0.3, a1 = base + (k + 1) * 0.3;
                 float[] p0 = axial(2.5f, r0, a0), p1 = axial(2.5f, r1, a1);
                 float[] p2 = axial(1.5f, r1, a1 + 0.22), p3 = axial(1.5f, r0, a0 + 0.22);
                 float[] n = faceN(p0, p1, p2);
-                quad(gw, new float[][]{p0, p1, p2, p3}, new float[][]{n, n, n, n}, k > 1 ? TURBINE : GLOW_D, 1f);
+                quad(gw, new float[][]{p0, p1, p2, p3}, new float[][]{n, n, n, n}, k > 0 ? TURBINE : GLOW_D, 1f);
                 float[] m = {-n[0], -n[1], -n[2]};
-                quad(gw, new float[][]{p0, p3, p2, p1}, new float[][]{m, m, m, m}, k > 1 ? TURBINE : GLOW_D, 1f);
+                quad(gw, new float[][]{p0, p3, p2, p1}, new float[][]{m, m, m, m}, k > 0 ? TURBINE : GLOW_D, 1f);
             }
         }
         // barrel ribs (raised vertical bars around the barrel)
-        for (int r = 0; r < 10; r++) {
-            double a = 2 * Math.PI * r / 10 + 0.1;
+        for (int r = 0; r < 8; r++) {
+            double a = 2 * Math.PI * (r + 0.5) / 8;
             for (int k = 0; k < 2; k++) {
                 float z0 = 2.5f + k * 2.3f, z1 = z0 + 2.0f;
                 float ra = 3.9f - k * 0.3f, rb = ra - 0.3f;
@@ -251,13 +255,13 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
         lathe(op, new float[][]{{9.6f, 1.25f}, {18.0f, 1.25f}}, NAVY_D, NAVY, 1f, true);
         List<float[]> coil = new ArrayList<>();
         float turns = 3.0f;
-        for (int i = 0; i <= 72; i++) {
-            float t = i / 72f;
+        for (int i = 0; i <= 24; i++) {
+            float t = i / 24f;
             double ang = t * turns * 2 * Math.PI;
             float z = 10.4f + t * 6.8f;
             coil.add(axial(z, 2.3f, ang));
         }
-        tube(gw, coil, 0.48f, 6, GLOW, 1f);
+        tube(gw, coil, 0.5f, 4, GLOW, 1f);
         lathe(gl, new float[][]{{9.7f, 3.3f}, {10.4f, 3.45f}, {17.4f, 3.45f}, {18.1f, 3.3f}}, GLASS, mix(GLASS, new float[]{1, 1, 1}, 0.6f), 0.26f, true);
         lathe(gl, new float[][]{{9.7f, 3.3f}, {10.4f, 3.45f}, {17.4f, 3.45f}, {18.1f, 3.3f}}, GLASS, GLASS, 0.14f, false);
         // 4. rounded navy rear cap with a cyan light slit
@@ -280,11 +284,11 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
         box(op, AX - 3.21f, AY - 6.3f, Z0 + 11.0f, AX + 3.21f, AY - 5.9f, Z0 + 19.5f, NAVY, NAVY);  // navy stripe
         for (int s = -1; s <= 1; s += 2) {
             List<float[]> ring = new ArrayList<>();
-            for (int i = 0; i <= 16; i++) {
-                double a = 2 * Math.PI * i / 16;
+            for (int i = 0; i <= 8; i++) {
+                double a = 2 * Math.PI * i / 8;
                 ring.add(new float[]{AX + s * 3.25f, AY - 5.6f + 0.8f * (float) Math.sin(a), Z0 + 8.9f + 0.8f * (float) Math.cos(a)});
             }
-            tube(op, ring, 0.32f, 6, NAVY_L, 1f);
+            tube(op, ring, 0.32f, 4, NAVY_L, 1f);
             box(op, AX + s * 3.25f - 0.2f, AY - 5.95f, Z0 + 8.55f, AX + s * 3.25f + 0.2f, AY - 5.25f, Z0 + 9.25f, NAVY_D, NAVY_D);
         }
         // 6. brown grip angled down and back, and the trigger
@@ -292,6 +296,38 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
         sweep(op, AX, 1.15f, grip, 1.35f, BROWN, BROWN);
         box(op, AX - 0.45f, AY - 9.0f, Z0 + 18.6f, AX + 0.45f, AY - 6.8f, Z0 + 19.4f, BROWN_D, BROWN_D);
         box(op, AX - 1.4f, AY - 7.0f, Z0 + 19.0f, AX + 1.4f, AY - 6.2f, Z0 + 23.2f, NAVY_D, NAVY);   // grip collar
+
+        // 7. the tank ball at the very back (stores what you vacuum): yellow sphere with its pole facing back,
+        //    a navy equator band, a navy rear cap with stepped rings, held by a navy bracket; ribbed grey hose
+        cx = AX;
+        cy = AY - 9.2f;
+        float bz = 25.6f, br = 4.6f;
+        float[][] front = new float[5][], back = new float[5][];
+        for (int i = 0; i <= 4; i++) {
+            double th = Math.PI / 2 * i / 4;                  // 0 = pole, 90deg = equator
+            front[i] = new float[]{bz - br * (float) Math.cos(th), br * (float) Math.sin(th)};
+            back[4 - i] = new float[]{bz + br * (float) Math.cos(th), br * (float) Math.sin(th)};
+        }
+        lathe(op, front, YEL_D, YEL_L, 1f, true);
+        lathe(op, new float[][]{{bz - 0.9f, br + 0.25f}, {bz + 0.9f, br + 0.25f}}, NAVY_D, NAVY_L, 1f, true);   // navy equator band
+        disc(op, bz - 0.9f, br * 0.97f, br + 0.25f, NAVY, true);
+        disc(op, bz + 0.9f, br * 0.97f, br + 0.25f, NAVY, false);
+        lathe(op, new float[][]{back[0], back[1], back[2]}, YEL_D, YEL_L, 1f, true);
+        lathe(op, new float[][]{back[2], back[3], back[4]}, NAVY_D, NAVY_L, 1f, true);                       // navy rear cap
+        lathe(op, new float[][]{{bz + br + 0.0f, 1.9f}, {bz + br + 0.5f, 1.9f}, {bz + br + 0.5f, 0.0f}}, NAVY_D, NAVY, 1f, true);
+        disc(op, bz - br * 0.72f, br * 0.45f, br * 0.68f, YEL_L, true);                                     // front dome rim detail
+        cx = AX;
+        cy = AY;
+        box(op, AX - 1.6f, AY - 6.4f, Z0 + 21.0f, AX + 1.6f, AY - 4.4f, Z0 + 26.5f, NAVY, NAVY_L);          // bracket
+        box(op, AX - 1.2f, AY - 7.4f, Z0 + 24.2f, AX + 1.2f, AY - 6.4f, Z0 + 26.2f, NAVY_D, NAVY);
+        List<float[]> hose = new ArrayList<>();
+        for (int i = 0; i <= 10; i++) {
+            float t = i / 10f;
+            float z = 8.0f + t * (bz - 3.2f - 8.0f);
+            float y = -7.0f - 5.0f * (float) Math.sin(t * Math.PI * 0.55) - 1.2f * t;
+            hose.add(new float[]{AX, AY + y, Z0 + z});
+        }
+        tube(op, hose, 0.6f, 4, rgb(0x8C929C), 1f);
 
         OPAQUE = op;
         GLASSQ = gl;
@@ -322,8 +358,8 @@ public class VacpackSpecialRenderer implements NoDataSpecialModelRenderer {
     @Override
     public void getExtents(Consumer<Vector3fc> out) {
         for (float x : new float[]{AX - 5, AX + 5}) {
-            for (float y : new float[]{AY - 11, AY + 5.5f}) {
-                for (float z : new float[]{Z0, Z0 + 26}) {
+            for (float y : new float[]{AY - 14.5f, AY + 5.5f}) {
+                for (float z : new float[]{Z0, Z0 + 31}) {
                     out.accept(new Vector3f(x / 16f, y / 16f, z / 16f));
                 }
             }

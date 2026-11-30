@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 07:42:37 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 07:51:43 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d49f43d` (`d49f43d7f56827f75e408be9ea30d85b8aef298b`)
+- **HEAD Commit**: `201a44c` (`201a44cfc0ffd3643ff4b218dee7d227a0941c94`)
 - **Base `origin/main` Commit**: `ee6c6c1` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -85,10 +85,23 @@ A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq1.jpg
 A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq2.jpg
 A	docs/art_spec_v7/references/vacpack/lightning_cosplay/hq3.jpg
 A	docs/art_spec_v7/references/vacpack/lightning_cosplay/maxresdefault.jpg
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/00eea3b1-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/6e191e39-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/7d5a0c9a-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/811b4b1e-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/986639b2-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/aa6b061f-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/e343b61b-image.png
+A	docs/art_spec_v7/references/vacpack/lightning_cosplay/user_screens/fa696c1a-image.png
+A	docs/art_spec_v7/review/vacpack_mesh_v1.png
 M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+A	src/main/java/com/pryuan/mcslime/client/render/VacpackSpecialRenderer.java
+M	src/main/resources/assets/mcslime/items/vacpack.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `201a44c` (2026-11-30) feat(vacpack): held Vacpack as a smooth procedural mesh (special item renderer): flared navy muzzle with glowing intake turbine, ribbed barrel, copper ring, glass chamber with glowing coil, rounded rear cap, yellow S-frame, lower housing with navy stripe and boss, brown grip; references from Lightning Cosplay's real build — Claude
 - `d49f43d` (2026-11-30) docs(ref): Lightning Cosplay real-world Vacpack build thumbnails — Claude
 - `ee6c6c1` (2026-11-30) feat: slime hop movement (no sliding, anticipate + forward hop, 1-1.5 block jumps, winged slimes higher + glide), no fall damage, species abilities (Fire immune, Boom shockwave, Rad glow, Crystal prick, Tangle pull, Dervish whirlwind, Quantum phase) incl. Largos; the mod's own particle system (vacpack vortex, embers, sparks, glints, petals, wind, dream, honey, goo splats) replacing per-frame sparkle meshes; liquid Yolky egg white and Sloomber cloud roll; upgradable corrals (wall Lv1-3, Air Net, Solar Shield) with a management/removal UI — Claude
 - `582f965` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
@@ -98,5 +111,4 @@ M	docs/collab/PARTNER_PROGRESS.md
 - `4af8b66` (2026-11-30) Merge partner/ai-collab: 7 chicken breeds, vacpack suction visuals + HUD icons, 24 slime icons, quantum afterimages — PrYuan05
 - `a040f7d` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 - `3db5c36` (2026-11-30) docs(collab): partner progress auto-sync — Claude
-- `23feafc` (2026-11-30) art(item): user's hand-finished 16x16 slime icons (all 25); generator now keeps hand_fixed/ icons — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
