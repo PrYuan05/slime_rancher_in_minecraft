@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 12:25:45 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 13:27:06 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ac722df` (`ac722df8b9c9a0365cf2f682403924a0cb083594`)
+- **HEAD Commit**: `37438ff` (`37438fff981394b872570ed3477574c90323cdd4`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,19 +83,51 @@
 A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
 A	docs/art_spec_v7/review/corral_slope_cotton_w.png
 A	docs/art_spec_v7/review/garden_corner_L_fix.png
+A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/compat/SODIUM_IRIS.md
 M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
+M	src/main/java/com/pryuan/mcslime/economy/RefineryRecipeRegistry.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
+M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
 M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+M	src/main/java/com/pryuan/mcslime/vacpack/VacpackInventoryModel.java
+D	src/main/resources/assets/mcslime/blockstates/air_net_projector.json
+D	src/main/resources/assets/mcslime/blockstates/solar_shield.json
+D	src/main/resources/assets/mcslime/items/air_net_projector.json
+D	src/main/resources/assets/mcslime/items/solar_shield.json
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
+D	src/main/resources/assets/mcslime/models/block/air_net_projector.json
 M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
+D	src/main/resources/assets/mcslime/models/block/solar_shield.json
+D	src/main/resources/assets/mcslime/models/item/air_net_projector.json
+D	src/main/resources/assets/mcslime/models/item/solar_shield.json
+D	src/main/resources/assets/mcslime/textures/block/air_net_projector.png
+D	src/main/resources/assets/mcslime/textures/block/solar_shield.png
+D	src/main/resources/data/mcslime/loot_table/blocks/air_net_projector.json
+D	src/main/resources/data/mcslime/loot_table/blocks/solar_shield.json
+M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `37438ff` (2026-11-30) feat: corrals hold every mob except players, walls reach 1 block underground, air net / solar roof follow the terrain; remove superseded air-net-projector and solar-shield blocks; Vacpack: pulled items go into the Vacpack (not the inventory), Shift + suction sucks up the aimed block, vanilla 9-slot hotbar stays usable with the Vacpack cards above it (wheel = vac slots, 1-9 = hotbar), HUD respects F1 — Claude
 - `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
 - `85cdc95` (2026-11-30) fix(garden): rail corner is an L that joins both outer curbs (was a lone quarter post leaving a gap), with matching L collision per facing — Claude
 - `a5e335e` (2026-11-30) fix(corral): no more flickering walls / air net / solar roof (single quads instead of coplanar double faces, net ropes offset at crossings), glass no longer writes depth so slimes' jelly and faces show through from outside; corral posts follow the terrain (each post on its own ground height, sloped walls, local wall height for containment, net at the highest wall top); Cotton gets the w mouth — Claude
@@ -105,5 +137,4 @@ M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
 - `d507b79` (2026-11-30) plort texture and model retexture — PrYuan05
 - `aa00c7d` (2026-11-30) chore: partner progress sync — Claude
 - `6b24858` (2026-11-30) feat(plort): brighter outline stroke (icon outline colour lifted in lightness, same hue and saturation) — Claude
-- `a29e042` (2026-11-30) chore: partner progress sync — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
