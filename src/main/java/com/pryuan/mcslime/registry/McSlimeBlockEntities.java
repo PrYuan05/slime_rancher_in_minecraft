@@ -16,11 +16,9 @@ public final class McSlimeBlockEntities {
             BLOCK_ENTITIES.register("dynamic_zone_device", () -> new BlockEntityType<>(
                     DynamicZoneBlockEntity::new,
                     McSlimeBlocks.SPRINKLER.get(),
-                    McSlimeBlocks.AIR_NET_PROJECTOR.get(),
                     McSlimeBlocks.PLORT_COLLECTOR.get(),
                     McSlimeBlocks.AUTO_FEEDER.get(),
-                    McSlimeBlocks.SLIME_MUSIC_BOX.get(),
-                    McSlimeBlocks.SOLAR_SHIELD.get()
+                    McSlimeBlocks.SLIME_MUSIC_BOX.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =

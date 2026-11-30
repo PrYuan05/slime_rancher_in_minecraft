@@ -22,7 +22,7 @@ public final class McSlimeHudOverlay {
     public static void render(GuiGraphicsExtractor gui, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null) return;
+        if (player == null || mc.gui.hud.isHidden()) return;   // F1 hides our HUD too
 
         // 1. Emerald Coin Pouch balance pill (top-right corner)
         long balance = player.getData(McSlimeAttachments.EMERALD_POUCH).getBalance();
@@ -39,7 +39,7 @@ public final class McSlimeHudOverlay {
 
         // 2. Vacpack slots, SR2 style: cream cards with a navy icon window that fills with the stored thing's
         //    colour in proportion to amount / 64, the enlarged icon on top, "x N" below, slot number tab.
-        //    Equipped: the cards replace the vanilla hotbar; just holding it: the cards sit above the hotbar.
+        //    The cards always sit above the vanilla hotbar, hearts, hunger and armour (the 9-slot hotbar stays usable).
         if (!holdingVac) return;
         VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
         boolean equipped = vac.isEquipped();
@@ -47,7 +47,7 @@ public final class McSlimeHudOverlay {
         final int CW = 32, CH = 44, GAP = 5;
         int total = slotCount * CW + (slotCount - 1) * GAP;
         int x0 = (gui.guiWidth() - total) / 2;
-        int y0 = equipped ? gui.guiHeight() - CH - 10 : gui.guiHeight() - 22 - CH - 14;
+        int y0 = gui.guiHeight() - 60 - CH;
         for (int i = 0; i < slotCount; i++) {
             boolean selected = vac.getSelectedSlot() == i;
             int x = x0 + i * (CW + GAP);

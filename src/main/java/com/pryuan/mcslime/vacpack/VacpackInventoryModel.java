@@ -95,6 +95,18 @@ public class VacpackInventoryModel {
      *
      * @return how many items/slimes were actually stored.
      */
+    /** True if at least one more of {@code entryId} would fit (matching slot with room, or any empty slot). */
+    public boolean canInsert(String entryId) {
+        int cap = getSlotCapacity();
+        for (VacSlot slot : slots) {
+            if (entryId.equals(slot.entryId)) return slot.count < cap;
+        }
+        for (VacSlot slot : slots) {
+            if (slot.isEmpty()) return true;
+        }
+        return false;
+    }
+
     public int tryInsert(String entryId, int amount) {
         if (entryId == null || entryId.isEmpty() || amount <= 0) return 0;
         int cap = getSlotCapacity();

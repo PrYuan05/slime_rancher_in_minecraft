@@ -54,7 +54,11 @@ public class VacpackItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level instanceof ServerLevel serverLevel) {
-            if (player.isShiftKeyDown()) {
+            boolean equipped = player.getData(McSlimeAttachments.VACPACK_DATA).isEquipped();
+            if (player.isShiftKeyDown() && equipped) {
+                // equipped: left click shoots, so Shift + hold right click sucks up the aimed block
+                vacuumPulse(serverLevel, player, true);
+            } else if (player.isShiftKeyDown()) {
                 shootFromVacpack(serverLevel, player);
             } else {
                 vacuumPulse(serverLevel, player);
@@ -64,6 +68,11 @@ public class VacpackItem extends Item {
     }
 
     public static void vacuumPulse(ServerLevel level, Player player) {
+        vacuumPulse(level, player, false);
+    }
+
+    /** @param mineBlocks Shift + suction: tear the aimed block loose into the Vacpack (never during normal vacuuming). */
+    public static void vacuumPulse(ServerLevel level, Player player, boolean mineBlocks) {
         VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
@@ -116,6 +125,7 @@ public class VacpackItem extends Item {
         AABB searchBox = new AABB(eye, coneEnd).inflate(2.2D);
         List<Entity> targets = level.getEntities(player, searchBox, e -> e.isAlive() && !e.isSpectator());
         boolean changed = false;
+        boolean pulledAny = false;
 
         for (Entity entity : targets) {
             Vec3 toEntity = entity.position().add(0, entity.getBbHeight() * 0.5, 0).subtract(eye);
@@ -149,12 +159,15 @@ public class VacpackItem extends Item {
                             entity.getX(), entity.getY() + 0.4D, entity.getZ(), 1, 0.15D, 0.15D, 0.15D, 0.02D);
                 }
             } else if (entity instanceof ItemEntity pulledItem) {
+                // being sucked into the Vacpack: the player must not grab it into the normal inventory on the way
+                pulledItem.setPickUpDelay(10);
                 // plorts / fruit leave a short sparkle trail of their own bits
                 level.sendParticles(McSlimeParticles.GLOW.get(),
                         entity.getX(), entity.getY() + 0.15D, entity.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.01D);
             }
             Vec3 pull = eye.add(look.scale(1.2D)).subtract(entity.position()).normalize().scale(0.45D);
             entity.setDeltaMovement(pull);
+            pulledAny = true;
 
             if (dist <= 2.4D) {
                 if (entity instanceof BaseSlimeEntity slime) {
@@ -191,9 +204,59 @@ public class VacpackItem extends Item {
             }
         }
 
+        // 4. Shift + suction with nothing to pull: slowly tear the aimed block loose and store it (shooting puts it back)
+        if (mineBlocks && !pulledAny) {
+            if (suckBlock(level, player, vac, blockHit)) changed = true;
+        } else {
+            MINING.remove(player.getUUID());
+        }
+
         if (changed) {
             player.syncData(McSlimeAttachments.VACPACK_DATA);
         }
+    }
+
+    private record MiningState(BlockPos pos, float progress) {}
+    private static final java.util.Map<java.util.UUID, MiningState> MINING = new java.util.HashMap<>();
+
+    /**
+     * Block suction: each pulse adds progress (about as fast as a stone pickaxe); when the block comes loose it
+     * goes into the Vacpack as its item. Skips unbreakable blocks, blocks with contents (chests, machines),
+     * fluids, and anything the Vacpack has no room for.
+     */
+    private static boolean suckBlock(ServerLevel level, Player player, VacpackInventoryModel vac, BlockHitResult hit) {
+        if (hit.getType() != HitResult.Type.BLOCK || hit.getLocation().distanceTo(player.getEyePosition()) > 5.5D) {
+            MINING.remove(player.getUUID());
+            return false;
+        }
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        float hardness = state.getDestroySpeed(level, pos);
+        Item item = state.getBlock().asItem();
+        if (state.isAir() || hardness < 0 || level.getBlockEntity(pos) != null || item == net.minecraft.world.item.Items.AIR
+                || !player.mayBuild() || !level.mayInteract(player, pos)) {
+            MINING.remove(player.getUUID());
+            return false;
+        }
+        String key = "item:" + BuiltInRegistries.ITEM.getKey(item);
+        if (!vac.canInsert(key)) return false;
+        MiningState m = MINING.get(player.getUUID());
+        if (m == null || !m.pos().equals(pos)) m = new MiningState(pos, 0F);
+        float need = Math.max(4F, hardness * 12F);           // ticks of suction
+        float progress = m.progress() + 4F / need;            // ~one pulse every 4 ticks
+        int id = -1 - player.getId();
+        if (progress < 1F) {
+            MINING.put(player.getUUID(), new MiningState(pos, progress));
+            level.destroyBlockProgress(id, pos, (int) (progress * 10F));
+            return false;
+        }
+        MINING.remove(player.getUUID());
+        level.destroyBlockProgress(id, pos, -1);
+        if (vac.tryInsert(key, 1) <= 0) return false;
+        level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));   // break particles + sound
+        level.removeBlock(pos, false);
+        storePoof(level, player, McSlimeParticles.GLOW.get(), 4);
+        return true;
     }
 
     /**

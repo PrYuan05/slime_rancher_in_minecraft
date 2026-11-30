@@ -51,6 +51,17 @@ public final class McSlimeEvents {
         }
     }
 
+    /** Corrals hold every mob (not just slimes): only players can walk through the walls. */
+    @SubscribeEvent
+    public void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide()
+                && !(mob instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity)
+                && !(mob instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity)
+                && !mob.isPassenger()) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(mob, false);
+        }
+    }
+
     @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel serverLevel

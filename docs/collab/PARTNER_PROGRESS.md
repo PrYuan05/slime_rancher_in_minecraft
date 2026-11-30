@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 10:56:29 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 12:25:45 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `85cdc95` (`85cdc95dc337417362463386525d17f7860ab6f3`)
+- **HEAD Commit**: `ac722df` (`ac722df8b9c9a0365cf2f682403924a0cb083594`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -84,6 +84,7 @@ A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
 A	docs/art_spec_v7/review/corral_slope_cotton_w.png
 A	docs/art_spec_v7/review/garden_corner_L_fix.png
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/compat/SODIUM_IRIS.md
 M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
@@ -95,6 +96,7 @@ M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
 - `85cdc95` (2026-11-30) fix(garden): rail corner is an L that joins both outer curbs (was a lone quarter post leaving a gap), with matching L collision per facing — Claude
 - `a5e335e` (2026-11-30) fix(corral): no more flickering walls / air net / solar roof (single quads instead of coplanar double faces, net ropes offset at crossings), glass no longer writes depth so slimes' jelly and faces show through from outside; corral posts follow the terrain (each post on its own ground height, sloped walls, local wall height for containment, net at the highest wall top); Cotton gets the w mouth — Claude
 - `9a64b7b` (2026-11-30) chore: partner progress sync — Claude
@@ -104,5 +106,4 @@ M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
 - `aa00c7d` (2026-11-30) chore: partner progress sync — Claude
 - `6b24858` (2026-11-30) feat(plort): brighter outline stroke (icon outline colour lifted in lightness, same hue and saturation) — Claude
 - `a29e042` (2026-11-30) chore: partner progress sync — Claude
-- `3810ee2` (2026-11-30) docs(facilities): how to edit facility block models and textures locally — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

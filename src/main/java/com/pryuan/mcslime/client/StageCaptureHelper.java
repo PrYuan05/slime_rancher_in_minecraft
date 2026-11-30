@@ -114,6 +114,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioHop(server));
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
+            } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -185,6 +187,8 @@ public final class StageCaptureHelper {
             tickStageHop(mc, server, t);
         } else if ("review_slope".equals(CAPTURE_STAGE)) {
             tickStageSlope(mc, server, t);
+        } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
+            tickStageVacBlock(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -794,6 +798,64 @@ public final class StageCaptureHelper {
         } else if (t >= 196 && t <= 216 && t % 4 == 0) {
             grab(mc, "fx_hop_" + t + ".png");
         } else if (t == 224) {
+            mc.stop();
+        }
+    }
+
+    // Partner：真空槍吸物品進槍（不進背包）、吸方塊、HUD 卡片在原版快捷欄上方，-Dmcslime.captureStage=review_vacblock
+    private static void tickStageVacBlock(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 3));
+                p.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 12));
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(0, (int) groundY, -2), net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState());
+            });
+            // stand at (0.5, z=1.5) looking at the cobblestone at z=-2 (slightly down)
+            setCamera(server, 0.5, groundY, 1.5, 180.0F, 18.0F);
+        } else if (t == 30) {
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.item.ItemEntity it = new net.minecraft.world.entity.item.ItemEntity(level, 0.5 + (i - 1) * 0.6, groundY + 0.2, -0.8,
+                            new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get()));
+                    it.setDeltaMovement(0, 0, 0);
+                    level.addFreshEntity(it);
+                }
+            });
+        }
+        if (t >= 34 && t <= 70 && t % 4 == 0) vacPulse(server);
+        if (t > 70 && t <= 120 && t % 4 == 0) server.execute(() -> com.pryuan.mcslime.item.VacpackItem.vacuumPulse(server.overworld(),
+                server.getPlayerList().getPlayers().getFirst(), t <= 98));   // Shift-suction for a while, then plain suction
+        if (t == 40) grab(mc, "vacblock_mining.png");
+        if (t == 104 && mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        if (t == 104) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        });
+        if (t == 124) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                int invPlorts = 0;
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                    if (p.getInventory().getItem(i).is(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get())) invPlorts += p.getInventory().getItem(i).getCount();
+                }
+                var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < 4; i++) sb.append(vac.getSlot(i).entryId).append('x').append(vac.getSlot(i).count).append(' ');
+                McSlimeMod.LOGGER.info("[VacCheck] server mode={} client mode={}", p.gameMode(),
+                        mc.gameMode == null ? null : mc.gameMode.getPlayerMode());
+                McSlimeMod.LOGGER.info("[VacCheck] plorts in inventory={} cobble still there={} vac=[{}]", invPlorts,
+                        !server.overworld().getBlockState(new net.minecraft.core.BlockPos(0, (int) groundY, -2)).isAir(), sb);
+            });
+            grab(mc, "vacblock_hud.png");
+        } else if (t == 130) {
             mc.stop();
         }
     }

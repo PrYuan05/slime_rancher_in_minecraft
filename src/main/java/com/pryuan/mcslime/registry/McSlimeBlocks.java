@@ -44,16 +44,13 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("garden_rail", com.pryuan.mcslime.block.GardenRailBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.GardenDomeBlock> GARDEN_DOME =
             BLOCKS.registerBlock("garden_dome", com.pryuan.mcslime.block.GardenDomeBlock::new);
-    public static final DeferredBlock<DynamicZoneBlock> AIR_NET_PROJECTOR =
-            BLOCKS.registerBlock("air_net_projector", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.AIR_NET, p));
+    // (air_net_projector and solar_shield blocks removed: both are corral upgrades in the ranch menu now)
     public static final DeferredBlock<DynamicZoneBlock> PLORT_COLLECTOR =
             BLOCKS.registerBlock("plort_collector", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR, p));
     public static final DeferredBlock<DynamicZoneBlock> AUTO_FEEDER =
             BLOCKS.registerBlock("auto_feeder", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER, p));
     public static final DeferredBlock<DynamicZoneBlock> SLIME_MUSIC_BOX =
             BLOCKS.registerBlock("slime_music_box", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX, p));
-    public static final DeferredBlock<DynamicZoneBlock> SOLAR_SHIELD =
-            BLOCKS.registerBlock("solar_shield", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.SOLAR_SHIELD, p));
 
     // Exploration
     public static final DeferredBlock<TreasurePodBlock> TREASURE_POD =

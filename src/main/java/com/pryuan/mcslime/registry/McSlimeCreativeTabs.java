@@ -88,11 +88,9 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.NUTRIENT_SOIL_ITEM.get());
                         out.accept(McSlimeItems.GARDEN_RAIL_ITEM.get());
                         out.accept(McSlimeItems.GARDEN_DOME_ITEM.get());
-                        out.accept(McSlimeItems.AIR_NET_PROJECTOR_ITEM.get());
                         out.accept(McSlimeItems.PLORT_COLLECTOR_ITEM.get());
                         out.accept(McSlimeItems.AUTO_FEEDER_ITEM.get());
                         out.accept(McSlimeItems.SLIME_MUSIC_BOX_ITEM.get());
-                        out.accept(McSlimeItems.SOLAR_SHIELD_ITEM.get());
                         out.accept(McSlimeItems.TREASURE_POD_ITEM.get());
                         // Toys & Accessories
                         out.accept(McSlimeItems.BEACH_BALL.get());

@@ -11,9 +11,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * Client side of the equipped Vacpack (SR2 style): while equipped, the Vacpack slots take over the hotbar --
- * number keys 1-5 and the mouse wheel pick Vacpack slots (the held hotbar slot stays on the Vacpack),
- * left click shoots, right click vacuums, and the vanilla hotbar is replaced by the Vacpack cards.
+ * Client side of the equipped Vacpack (SR2 style): the vanilla 9-slot hotbar stays as it is; while equipped the
+ * mouse wheel picks Vacpack slots (cards above the hotbar), left click shoots, right click vacuums, and the
+ * number keys switch hotbar slots as usual (which puts the Vacpack away).
  */
 public final class VacpackEquipClient {
 
@@ -26,17 +26,8 @@ public final class VacpackEquipClient {
         ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(action));
     }
 
-    /** Before vanilla handles keybinds: steal the hotbar number keys for Vacpack slots. */
+    /** Number keys 1-9 are left to the vanilla hotbar (picking another slot puts the Vacpack away). */
     public static void onClientTickPre(ClientTickEvent.Pre event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.gui.screen() != null || !isEquipped()) return;
-        VacpackInventoryModel vac = mc.player.getData(McSlimeAttachments.VACPACK_DATA);
-        int slots = vac.hasWaterTank() ? VacpackInventoryModel.TOTAL_SLOTS : VacpackInventoryModel.VAC_SLOT_COUNT;
-        for (int i = 0; i < mc.options.keyHotbarSlots.length; i++) {
-            while (mc.options.keyHotbarSlots[i].consumeClick()) {
-                if (i < slots) send(10 + i);
-            }
-        }
     }
 
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
@@ -60,10 +51,11 @@ public final class VacpackEquipClient {
         }
     }
 
-    /** Equipped: the Vacpack cards replace the vanilla hotbar (and its item-name popup). */
+    /** Vanilla hotbar stays; only its item-name popup is hidden while holding the Vacpack (it would sit on the cards). */
     public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
-        if (!isEquipped()) return;
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR) || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem
+                && event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
             event.setCanceled(true);
         }
     }

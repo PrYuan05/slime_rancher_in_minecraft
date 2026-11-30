@@ -338,7 +338,8 @@ public class CorralZoneSavedData extends SavedData {
             return new BarrierResult(false, x, z, vx, vz);
         }
         // SR2 jump-over rule: if entity's feet are above wall top (or well below base), do not block horizontally
-        if (y < localBase - 0.5 || y >= localBase + zone.wallHeight()) {
+        // walls reach 1 block under the ground, so nothing can dig / slip underneath
+        if (y < localBase - 1.5 || y >= localBase + zone.wallHeight()) {
             return new BarrierResult(false, x, z, vx, vz);
         }
 
@@ -424,9 +425,10 @@ public class CorralZoneSavedData extends SavedData {
         double radius = Math.max(0.35, mob.getBbWidth() * 0.5);
         for (CorralZone zone : data.zones) {
             if (Math.abs(mob.getY() - zone.baseY()) > 16) continue;
+            if (!zone.circle() && zone.vertices().size() < 3) continue;
             double[] ys = postBaseYs(serverLevel, zone);
-            double netY = maxOf(ys) + zone.wallHeight();
-            // Air Net ceiling bounce (flat net at the highest wall top)
+            // Air Net ceiling follows the terrain: local wall top at this spot
+            double netY = baseAt(zone, ys, mob.getX(), mob.getZ()) + zone.wallHeight();
             if (zone.airNet() && mob.getY() >= netY - 0.3 && mob.getY() <= netY + 0.8 && vel.y > 0) {
                 if (isInsideHorizontally(zone, mob.getX(), mob.getZ())) {
                     mob.setDeltaMovement(vel.x * 0.8, -Math.max(0.25, vel.y * 0.6), vel.z * 0.8);
