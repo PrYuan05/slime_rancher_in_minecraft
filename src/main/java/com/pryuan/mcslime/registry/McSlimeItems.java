@@ -201,6 +201,14 @@ public final class McSlimeItems {
     public static final DeferredItem<SpawnEggItem> CHICKADOO_SPAWN_EGG = ITEMS.registerItem("chickadoo_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.CHICKADOO.get())));
 
+    /** Spawn eggs for the other SR2 chicken breeds, keyed by variant id (item id = variant + "_spawn_egg"). */
+    public static final java.util.Map<String, DeferredItem<SpawnEggItem>> CHICKEN_SPAWN_EGGS = new java.util.LinkedHashMap<>();
+
+    static {
+        McSlimeEntities.EXTRA_CHICKENS.forEach((v, holder) -> CHICKEN_SPAWN_EGGS.put(v,
+                ITEMS.registerItem(v + "_spawn_egg", p -> new SpawnEggItem(p.spawnEgg(holder.get())))));
+    }
+
     public static Item getPlortItem(SlimeSpecies species) {
         return switch (species) {
             case PINK -> PINK_PLORT.get();

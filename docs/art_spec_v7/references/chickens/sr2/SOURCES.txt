@@ -1,0 +1,17 @@
+HenHen.png | https://slimerancher.wiki.gg/images/HenHenIconSR2.png?2dc549
+Roostro.png | https://slimerancher.wiki.gg/images/RoostroIconSR2.png?98a552
+Chickadoo.png | https://slimerancher.wiki.gg/images/ChickadooIconSR2.png?5156e0
+StonyHen.png | https://slimerancher.wiki.gg/images/StonyHenIconSR2.png?210e7b
+StonyChick.png | https://slimerancher.wiki.gg/images/StonyChickIconSR2.png?cdc1dd
+SeaHen.png | https://slimerancher.wiki.gg/images/SeaHenIconSR2.png?67d535
+SeaChick.png | https://slimerancher.wiki.gg/images/SeaChickIconSR2.png?cf5a68
+BriarHen.png | https://slimerancher.wiki.gg/images/BriarHenIconSR2.png?9354b3
+BriarChick.png | https://slimerancher.wiki.gg/images/BriarChickIconSR2.png?4fb5c8
+PaintedHen.png | https://slimerancher.wiki.gg/images/PaintedHenIconSR2.png?21ef36
+PaintedChick.png | https://slimerancher.wiki.gg/images/PaintedChickIconSR2.png?ee2043
+CandiedHen.png | https://slimerancher.wiki.gg/images/CandiedHenIconSR2.png?70f4e0
+CandiedChick.png | https://slimerancher.wiki.gg/images/CandiedChickIconSR2.png?ba082d
+Thundercluck.png | https://slimerancher.wiki.gg/images/ThundercluckIconSR2.png?a6b395
+ThunderChick.png | https://slimerancher.wiki.gg/images/ThunderChickIconSR2.png?2dd004
+ElderHen.png | https://slimerancher.wiki.gg/images/ElderHenIconSR2.png?15ed14
+ElderRoostro.png | https://slimerancher.wiki.gg/images/ElderRoostroIconSR2.png?9002af

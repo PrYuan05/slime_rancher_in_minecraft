@@ -96,6 +96,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioQuantum(server));
             } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacpack(server));
+            } else if ("review_chickens".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioAllChickens(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage5Farm(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -147,6 +149,8 @@ public final class StageCaptureHelper {
             tickStageQuantum(mc, server, t);
         } else if ("review_vacpack".equals(CAPTURE_STAGE)) {
             tickStageVacpack(mc, server, t);
+        } else if ("review_chickens".equals(CAPTURE_STAGE)) {
+            tickStageAllChickens(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -371,6 +375,65 @@ public final class StageCaptureHelper {
         } else if (t == 90) {
             grab(mc, "quantum_idle.png");
         } else if (t == 96) {
+            mc.stop();
+        }
+    }
+
+    // Partner：SR2 全部雞種審核（前排成雞 10 種、後排小雞 7 種），-Dmcslime.captureStage=review_chickens
+    private static void setupStudioAllChickens(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        java.util.List<String> adults = com.pryuan.mcslime.entity.chicken.SRChickenBreed.adultVariants();
+        java.util.List<String> chicks = new java.util.ArrayList<>();
+        for (String v : com.pryuan.mcslime.entity.chicken.SRChickenBreed.allVariants()) {
+            if (!adults.contains(v)) chicks.add(v);
+        }
+        for (int i = 0; i < adults.size(); i++) {
+            spawnReviewChicken(level, adults.get(i), (i - (adults.size() - 1) / 2.0) * 0.95, -0.4);
+        }
+        for (int i = 0; i < chicks.size(); i++) {
+            spawnReviewChicken(level, chicks.get(i), (i - (chicks.size() - 1) / 2.0) * 0.95, 1.0);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void spawnReviewChicken(ServerLevel level, String variant, double x, double z) {
+        com.pryuan.mcslime.entity.chicken.SRChickenEntity c =
+                McSlimeEntities.getChickenType(variant).create(level, EntitySpawnReason.COMMAND);
+        if (c == null) return;
+        c.setVariant(variant);
+        c.setPos(x + 0.5, groundY, z + 0.5);
+        c.setNoAi(true);
+        c.setYRot(0.0F); c.setYBodyRot(0.0F); c.setYHeadRot(0.0F);
+        level.addFreshEntity(c);
+    }
+
+    private static void tickStageAllChickens(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY - 0.2, 6.4, 180.0F, 14.0F);
+        } else if (t == 42) {
+            grab(mc, "chickens_all_front.png");
+        } else if (t == 48) {
+            setCamera(server, -1.9, groundY - 0.9, 3.3, 180.0F, 10.0F);
+        } else if (t == 72) {
+            grab(mc, "chickens_left_close.png");
+        } else if (t == 78) {
+            setCamera(server, 2.9, groundY - 0.9, 3.3, 180.0F, 10.0F);
+        } else if (t == 102) {
+            grab(mc, "chickens_right_close.png");
+        } else if (t == 108) {
+            setCamera(server, 6.6, groundY - 0.4, 3.6, 125.0F, 14.0F);
+        } else if (t == 132) {
+            grab(mc, "chickens_side.png");
+        } else if (t == 138) {
+            setCamera(server, 0.5, groundY - 0.2, -5.0, 0.0F, 16.0F);
+        } else if (t == 162) {
+            grab(mc, "chickens_back.png");
+        } else if (t == 170) {
             mc.stop();
         }
     }

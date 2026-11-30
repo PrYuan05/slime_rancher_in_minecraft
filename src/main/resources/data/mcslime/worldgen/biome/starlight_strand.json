@@ -68,6 +68,33 @@
               "type": "mcslime:hen_hen",
               "count": 2,
               "weight": 8
+            },
+            {
+              "type": "mcslime:sea_hen",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 5
+            },
+            {
+              "type": "mcslime:painted_hen",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 3
+            },
+            {
+              "type": "mcslime:candied_hen",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 2
             }
           ],
           "monster": [

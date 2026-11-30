@@ -53,10 +53,9 @@ public class McSlimeClient {
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
         event.registerLayerDefinition(ExtraEntityRenderers.CHICKEN_LAYER_LOCATION, ExtraEntityRenderers.SRChickenModel::createBodyLayer);
-        event.registerLayerDefinition(com.pryuan.mcslime.client.render.SRChickenRenderer.HEN_LAYER,
-                com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel::createHenLayer);
-        event.registerLayerDefinition(com.pryuan.mcslime.client.render.SRChickenRenderer.ROOSTRO_LAYER,
-                com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel::createRoostroLayer);
+        com.pryuan.mcslime.client.render.SRChickenRenderer.ADULT_LAYERS.forEach((variant, layer) ->
+                event.registerLayerDefinition(layer,
+                        () -> com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel.createLayer(variant)));
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -91,6 +90,8 @@ public class McSlimeClient {
         event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        McSlimeEntities.EXTRA_CHICKENS.values().forEach(holder ->
+                event.registerEntityRenderer(holder.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new));
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_MARKET_DISPLAY.get(),
                 com.pryuan.mcslime.client.render.PlortMarketDisplayRenderer::new
