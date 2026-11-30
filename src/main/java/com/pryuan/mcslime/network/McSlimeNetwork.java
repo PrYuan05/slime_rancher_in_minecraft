@@ -60,8 +60,39 @@ public final class McSlimeNetwork {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // 4. S2C Sync Corral Zones (Polygon & Circle barrier walls)
+    public record SyncCorralZonesPayload(java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone> zones) implements CustomPacketPayload {
+        public static final Type<SyncCorralZonesPayload> TYPE = new Type<>(McSlimeMod.id("sync_corral_zones"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SyncCorralZonesPayload> STREAM_CODEC =
+                ByteBufCodecs.fromCodec(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.CODEC)
+                        .apply(ByteBufCodecs.list())
+                        .map(SyncCorralZonesPayload::new, SyncCorralZonesPayload::zones)
+                        .cast();
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void syncCorralZones(ServerLevel level) {
+        var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).getZones());
+        for (ServerPlayer sp : level.players()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, payload);
+        }
+    }
+
+    public static void syncCorralZonesToPlayer(ServerPlayer player) {
+        if (player.level() instanceof ServerLevel sl) {
+            var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(sl).getZones());
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+
+        registrar.playToClient(SyncCorralZonesPayload.TYPE, SyncCorralZonesPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.CorralZoneClientCache.setZones(payload.zones()));
+        });
 
         registrar.playToServer(VacpackActionPayload.TYPE, VacpackActionPayload.STREAM_CODEC, (payload, ctx) -> {
             ctx.enqueueWork(() -> {

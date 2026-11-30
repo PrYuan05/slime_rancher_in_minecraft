@@ -100,6 +100,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioAllChickens(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("stage6_wave3".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioStage6Wave3(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage5Farm(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -155,6 +157,8 @@ public final class StageCaptureHelper {
             tickStageAllChickens(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
             tickStageVacuum(mc, server, t);
+        } else if ("stage6_wave3".equals(CAPTURE_STAGE)) {
+            tickStage6Wave3(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -191,6 +195,117 @@ public final class StageCaptureHelper {
     }
 
     // Partner：審核用特寫（劍齒、雙子、火焰的臉與體型），-Dmcslime.captureStage=review_closeup
+    private static void setupStudioStage6Wave3(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        for (int dx = -14; dx <= 14; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                for (int dy = 0; dy <= 6; dy++) {
+                    level.setBlock(new BlockPos(dx, groundY + dy, dz), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        // 1. Left: Partner's Garden Plot (5x5 Nutrient Soil + outer garden_rail ring + front-right garden_dome + crops)
+        int gx0 = -10, gz0 = -2;
+        var soilState = com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get().defaultBlockState();
+        var railBlock = com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_RAIL.get();
+        var crops = new com.pryuan.mcslime.block.SlimeCropBlock[]{
+                com.pryuan.mcslime.registry.McSlimeBlocks.WATER_LETTUCE_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.OCA_OCA_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.SILVER_PARSNIP_CROP.get()
+        };
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                BlockPos p = new BlockPos(gx0 + dx, groundY - 1, gz0 + dz);
+                boolean edgeX = Math.abs(dx) == 3;
+                boolean edgeZ = Math.abs(dz) == 3;
+                if (edgeX || edgeZ) {
+                    boolean corner = edgeX && edgeZ;
+                    net.minecraft.core.Direction f;
+                    if (dz == 3) f = net.minecraft.core.Direction.SOUTH;
+                    else if (dz == -3) f = net.minecraft.core.Direction.NORTH;
+                    else if (dx == 3) f = net.minecraft.core.Direction.EAST;
+                    else f = net.minecraft.core.Direction.WEST;
+                    level.setBlock(p, railBlock.defaultBlockState()
+                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.FACING, f)
+                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.CORNER, corner), 3);
+                } else {
+                    level.setBlock(p, soilState, 3);
+                    level.setBlock(p.above(), crops[(dx + 2) % crops.length].defaultBlockState()
+                            .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 3), 3);
+                }
+            }
+        }
+        // Front-right corner Depositor Dome sitting on the corner paver!
+        level.setBlock(new BlockPos(gx0 + 3, groundY, gz0 + 3),
+                com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_DOME.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.GardenDomeBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+
+        // 2. Center: Diagonal Pentagon Corral + Pink & Honey Slimes inside
+        var corralData = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        var pentagon = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(
+                java.util.List.of(
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-2.5, 1.5),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(2.5, 1.5),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(3.5, -2.5),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.0, -5.0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-3.5, -2.5)
+                ), groundY, 1, false, false, false);
+        corralData.addZone(pentagon);
+        spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), -0.8, groundY, -1.5, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.HONEY_SLIME.get(), 1.0, groundY, -1.8, SlimeExpression.HAPPY);
+
+        // 3. Right: Smooth Circular Corral + Cotton & Tabby Slimes inside
+        var circle = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(8.5, -1.5, 3.2, groundY, 1, false, false, false);
+        corralData.addZone(circle);
+        spawnStudioSlime(level, McSlimeEntities.COTTON_SLIME.get(), 7.6, groundY, -1.4, SlimeExpression.HAPPY);
+        spawnStudioSlime(level, McSlimeEntities.TABBY_SLIME.get(), 9.4, groundY, -1.6, SlimeExpression.HAPPY);
+
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+
+        // 4. Front-left: Partner's complete 3x2x4 roofed Village Plort Market Stall (3x1 connected board)
+        com.pryuan.mcslime.world.VillagePlortStallBuilder.placeStall(level, new BlockPos(-10, groundY, 5), net.minecraft.core.Direction.SOUTH);
+
+        // 5. Right of Stall: Partner's 3x2 Giant Connected Plort Market Wall (21 plorts per page, all 24 across 2 pages!)
+        for (int x = -5; x <= -3; x++) {
+            for (int y = 0; y <= 2; y++) {
+                level.setBlock(new BlockPos(x, groundY + y, 4), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+            }
+            for (int y = 1; y <= 2; y++) {
+                level.setBlock(new BlockPos(x, groundY + y, 5), com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+            }
+        }
+        com.pryuan.mcslime.block.PlortMarketBoardBlock.refreshConnectedGroup(level, new BlockPos(-5, groundY + 2, 5));
+
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    private static void tickStage6Wave3(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 20) {
+            setTime(server, 6000);
+            setCamera(server, -3.5, groundY + 2.0, 9.2, 180.0F, 6.0F);
+        } else if (t == 46) {
+            grab(mc, "stage7_big_board_3x2.png");
+        } else if (t == 54) {
+            setCamera(server, -7.2, groundY + 2.6, 11.4, 180.0F, 14.0F);
+        } else if (t == 78) {
+            grab(mc, "stage7_village_stall_and_board.png");
+        } else if (t == 88) {
+            mc.stop();
+        }
+    }
+
     private static void setupStudioStage5Farm(IntegratedServer server) {
         ServerLevel level = server.overworld();
         ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();

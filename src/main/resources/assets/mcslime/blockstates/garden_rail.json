@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=south,corner=false": {
+      "model": "mcslime:block/garden_rail",
+      "y": 0
+    },
+    "facing=south,corner=true": {
+      "model": "mcslime:block/garden_rail_corner",
+      "y": 0
+    },
+    "facing=west,corner=false": {
+      "model": "mcslime:block/garden_rail",
+      "y": 90
+    },
+    "facing=west,corner=true": {
+      "model": "mcslime:block/garden_rail_corner",
+      "y": 90
+    },
+    "facing=north,corner=false": {
+      "model": "mcslime:block/garden_rail",
+      "y": 180
+    },
+    "facing=north,corner=true": {
+      "model": "mcslime:block/garden_rail_corner",
+      "y": 180
+    },
+    "facing=east,corner=false": {
+      "model": "mcslime:block/garden_rail",
+      "y": 270
+    },
+    "facing=east,corner=true": {
+      "model": "mcslime:block/garden_rail_corner",
+      "y": 270
+    }
+  }
+}
