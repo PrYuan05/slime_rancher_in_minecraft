@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:18:32 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 05:12:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `23d411e` (`23d411e87df8f105d9203502379a7eeb3e8b068f`)
+- **HEAD Commit**: `23feafc` (`23feafc339d2de90c916f3859155e0a7e1f3734c`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -133,16 +133,44 @@ A	docs/art_spec_v7/review/chickens_v1_all_front.png
 A	docs/art_spec_v7/review/chickens_v1_back.png
 A	docs/art_spec_v7/review/chickens_v1_side.png
 A	docs/art_spec_v7/review/chickens_v2_upgrade.png
+A	docs/art_spec_v7/review/puddle_icon_v4.png
 A	docs/art_spec_v7/review/quantum_trail.png
+A	docs/art_spec_v7/review/slime_icons_final_user.png
 A	docs/art_spec_v7/review/slime_icons_v1.png
 A	docs/art_spec_v7/review/slime_icons_v2.png
 A	docs/art_spec_v7/review/slime_icons_v3.png
 A	docs/art_spec_v7/review/slime_icons_v4_downscaled.png
+A	docs/art_spec_v7/review/slime_icons_v4_fixes.png
 A	docs/art_spec_v7/review/sloomber_bell_quantum_ghosts.png
 A	docs/art_spec_v7/review/thundercluck_beak_v3.png
 A	docs/art_spec_v7/review/vacpack_noclip_slimes_stepped.png
 A	docs/art_spec_v7/review/vacuum_v1.png
 A	docs/art_spec_v7/slime_icons/downscale_icons.py
+A	docs/art_spec_v7/slime_icons/hand_fixed/angler_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/batty_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/boom_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/cotton_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/crystal_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/dervish_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/fire_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/flutter_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/honey_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/hunter_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/mosaic_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/phosphor_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/pink_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/puddle_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/quantum_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/rad_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/ringtail_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/rock_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/saber_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/sloomber_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/tabby_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/tangle_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/tarr_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/twin_slime_spawn_egg.png
+A	docs/art_spec_v7/slime_icons/hand_fixed/yolky_slime_spawn_egg.png
 A	docs/art_spec_v7/slime_icons/paint_slime_icons.py
 A	docs/art_spec_v7/slime_icons/previews/slime_icons.png
 A	docs/art_spec_v7/slime_icons/previews/slime_icons_downscaled.png
@@ -262,6 +290,7 @@ A	src/main/resources/assets/mcslime/textures/item/stony_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/stony_hen_spawn_egg.png
 M	src/main/resources/assets/mcslime/textures/item/tabby_slime_spawn_egg.png
 M	src/main/resources/assets/mcslime/textures/item/tangle_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/tarr_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/thunder_chick_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/thundercluck_spawn_egg.png
 M	src/main/resources/assets/mcslime/textures/item/twin_slime_spawn_egg.png
@@ -271,14 +300,14 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `23feafc` (2026-11-30) art(item): user's hand-finished 16x16 slime icons (all 25); generator now keeps hand_fixed/ icons — Claude
+- `80cab8e` (2026-11-30) art(item): keep the shrunk SR2 expressions for Pink/Honey/Tabby/Phosphor/Batty/Flutter/Crystal/Twin and only strengthen the eyes (no white; Batty orange-red); Phosphor wings and Flutter antennae kept — Claude
+- `7b797ca` (2026-11-30) art(item): no white glints on the fixed slime faces; Batty eyes and mouth orange-red — Claude
+- `9f5dad9` (2026-11-30) art(item): fix faces of downscaled Pink, Honey, Tabby, Batty, Flutter, Crystal, Twin; Phosphor wings and thin antennae — Claude
+- `e26a2f7` (2026-11-30) docs(review): Puddle icon comparison — Claude
+- `0320272` (2026-11-30) art(item): Puddle icon keeps the SR2 icon's own eyes (no added face) — Claude
 - `23d411e` (2026-11-30) art(item): outline around the downscaled slime icons; hand-drawn Cotton, Saber tusks and Puddle face restored — Claude
 - `5e5a438` (2026-11-30) art(item): slime icons = SR2 Slimepedia icons shrunk to 16x16 (sticker border removed, feature-preserving block sampling, 14-colour palette, darker edge) — Claude
 - `bea20f1` (2026-11-30) art(item): slime icons back to 16x16 stepped pixel art with the in-game face (ink 1x2 eyes, thin mouth, in-game mouth colours) and hand-placed features — Claude
 - `09697de` (2026-11-30) art(item): slime icons v2 at 32x32, in-game face (ink oval eyes with glint, thin smile, in-game mouth colours) and finer species features — Claude
-- `f3fb469` (2026-11-30) art(item): redraw all 24 slime face icons (spawn eggs + Vacpack slots) with each species' SR2 feature and expression — Claude
-- `0502bf2` (2026-11-30) feat(vacpack): suction look (pulled slimes/chickens shrink, stretch and spin into the nozzle; chickens flap; plort trails; suction stream) and slot icons instead of text — Claude
-- `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
-- `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
-- `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
-- `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
