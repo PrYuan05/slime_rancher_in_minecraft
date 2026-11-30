@@ -45,6 +45,13 @@ public final class McSlimeEvents {
     }
 
     @SubscribeEvent
+    public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
+            com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
+        }
+    }
+
+    @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel serverLevel
                 && serverLevel == serverLevel.getServer().overworld()

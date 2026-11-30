@@ -245,5 +245,9 @@
   "gui.mcslime.corral.remove_confirm": "Click again to remove (refund %s)",
   "gui.mcslime.corral.hint": "Winged slimes hop over 2-block walls",
   "message.mcslime.corral.no_money": "Not enough emeralds in the pouch (need %s)",
-  "message.mcslime.corral.removed": "Corral removed"
+  "message.mcslime.corral.removed": "Corral removed",
+  "key.mcslime.vac_equip": "Equip / put away Vacpack",
+  "message.mcslime.vacpack.equipped": "Vacpack equipped (1-5 / wheel: slots, left click: shoot, right click: vacuum)",
+  "message.mcslime.vacpack.put_away": "Vacpack put away",
+  "message.mcslime.vacpack.none": "You don't have a Vacpack"
 }

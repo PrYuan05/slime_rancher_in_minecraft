@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:08:43 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:09:01 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `61840ee` (`61840ee449c45823072a9e933edbfbb3465fed12`)
+- **HEAD Commit**: `97b1e54` (`97b1e543cdab3e739db9d6181cfe3b20ff7f24b6`)
 - **Base `origin/main` Commit**: `ee6c6c1` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -98,6 +98,7 @@ A	docs/art_spec_v7/references/vacpack/sr2_hud_firstperson.png
 A	docs/art_spec_v7/review/vacpack_mesh_v1.png
 A	docs/art_spec_v7/review/vacpack_mesh_v2.png
 A	docs/art_spec_v7/review/vacpack_mesh_v3.png
+A	docs/art_spec_v7/review/vacpack_mesh_v4_hand.png
 M	docs/collab/PARTNER_PROGRESS.md
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
@@ -107,6 +108,7 @@ A	src/main/resources/assets/mcslime/models/item/vacpack_mesh.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `97b1e54` (2026-11-30) docs(review): vacpack held in hand by the brown handle (third person) — Claude
 - `61840ee` (2026-11-30) wip(vacpack): handle centred on the item pivot; own held display base model (vacpack_mesh.json) — Claude
 - `df08c48` (2026-11-30) feat(vacpack): brown handle from the rear-top of the yellow frame down to the tank ball (the hand holds it); ball moved back under it; mesh shifted so the handle is at the hand point — Claude
 - `c6fe1ce` (2026-11-30) feat(vacpack): tank ball at the back (yellow sphere, navy band and stepped rear cap, navy bracket, grey hose); low-poly flat-shaded facets (8-sided) for a Minecraft-ish look — Claude
@@ -116,5 +118,4 @@ A	src/main/resources/assets/mcslime/models/item/vacpack_mesh.json
 - `582f965` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 - `906063c` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `462d26a` (2026-11-30) Merge origin/main (keep user's latest slime icons) — PrYuan05
-- `f3fb0e3` (2026-11-30) fix: Vacpack HUD crash (scaled fakeItem), new 16x16 slime icons, saber Largo face/brow/tusk alignment — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -35,6 +35,8 @@ public class VacpackInventoryModel {
     private boolean hasJetpack = false;
     private boolean hasPulseWave = false;
     private boolean hasCompanionWhistle = false;
+    /** Equipped (SR2 style): the Vacpack stays in hand and its slots replace the hotbar. */
+    private boolean equipped = false;
 
     public VacpackInventoryModel() {
         for (int i = 0; i < VAC_SLOT_COUNT; i++) {
@@ -169,6 +171,9 @@ public class VacpackInventoryModel {
     public void setHasPulseWave(boolean hasPulseWave) { this.hasPulseWave = hasPulseWave; }
     public boolean hasCompanionWhistle() { return hasCompanionWhistle; }
     public void setHasCompanionWhistle(boolean hasCompanionWhistle) { this.hasCompanionWhistle = hasCompanionWhistle; }
+
+    public boolean isEquipped() { return equipped; }
+    public void setEquipped(boolean equipped) { this.equipped = equipped; }
 
     public int getTotalStoredCount() {
         return Arrays.stream(slots).mapToInt(s -> s.count).sum();

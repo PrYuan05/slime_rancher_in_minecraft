@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * and Interactive Refinery dual-cost crafting.
  */
 public final class McSlimeNetwork {
-    // 1. Vacpack Action (action: 0 = prev slot, 1 = next slot, 2 = shoot)
+    // 1. Vacpack Action (0 = prev slot, 1 = next slot, 2 = shoot, 3 = equip / put away, 10..14 = select slot n-10)
     public record VacpackActionPayload(int action) implements CustomPacketPayload {
         public static final Type<VacpackActionPayload> TYPE = new Type<>(McSlimeMod.id("vacpack_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, VacpackActionPayload> STREAM_CODEC =
@@ -197,6 +197,13 @@ public final class McSlimeNetwork {
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);
                         }
                         case 2 -> VacpackItem.shootFromVacpack(sl, sp);
+                        case 3 -> VacpackItem.toggleEquip(sp);
+                        default -> {
+                            if (payload.action() >= 10 && payload.action() <= 14) {
+                                vac.setSelectedSlot(payload.action() - 10);
+                                sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            }
+                        }
                     }
                 }
             });

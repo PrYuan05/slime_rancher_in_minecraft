@@ -196,6 +196,75 @@ public class VacpackItem extends Item {
         }
     }
 
+    /**
+     * SR2-style equip: puts the Vacpack in the selected hotbar slot (swapping with whatever was there) and
+     * marks it equipped -- its slots then replace the hotbar, number keys / wheel pick vac slots, left click
+     * shoots. Pressing again puts it away (normal hotbar back).
+     */
+    public static void toggleEquip(net.minecraft.server.level.ServerPlayer player) {
+        VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
+        if (vac.isEquipped()) {
+            vac.setEquipped(false);
+            player.syncData(McSlimeAttachments.VACPACK_DATA);
+            player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.put_away"));
+            player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 0.9F);
+            return;
+        }
+        var inv = player.getInventory();
+        int sel = inv.getSelectedSlot();
+        int found = -1;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).getItem() instanceof VacpackItem) { found = i; break; }
+        }
+        if (found < 0) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.none"));
+            return;
+        }
+        if (found != sel) {
+            ItemStack vacStack = inv.getItem(found);
+            ItemStack other = inv.getItem(sel);
+            inv.setItem(sel, vacStack);
+            inv.setItem(found, other);
+        }
+        vac.setEquipped(true);
+        player.syncData(McSlimeAttachments.VACPACK_DATA);
+        player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped"));
+        player.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.7F, 1.2F);
+    }
+
+    /** Server tick: an equipped Vacpack must stay in the main hand, otherwise it is unequipped. */
+    public static void tickEquip(net.minecraft.server.level.ServerPlayer player) {
+        VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
+        if (vac.isEquipped() && !(player.getMainHandItem().getItem() instanceof VacpackItem)) {
+            vac.setEquipped(false);
+            player.syncData(McSlimeAttachments.VACPACK_DATA);
+        }
+    }
+
+    /**
+     * Shooting a stored vanilla block (or any block item) places it where the player is aiming
+     * (up to 10 blocks), with the suction stream running from the nozzle to the spot.
+     */
+    private static boolean placeShotBlock(ServerLevel level, Player player, net.minecraft.world.item.BlockItem blockItem) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getLookAngle().scale(10.0D));
+        BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        if (hit.getType() != HitResult.Type.BLOCK) return false;
+        ItemStack temp = new ItemStack(blockItem);
+        var ctx = new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, temp, hit);
+        InteractionResult res = blockItem.place(ctx);
+        if (!res.consumesAction()) return false;
+        BlockPos placed = ctx.getClickedPos();
+        Vec3 nozzle = eye.add(player.getLookAngle().scale(0.7D)).add(0.0D, -0.25D, 0.0D);
+        Vec3 target = Vec3.atCenterOf(placed);
+        for (int i = 0; i < 6; i++) {
+            Vec3 p = nozzle.add(target.subtract(nozzle).scale(i / 6.0D));
+            level.sendParticles(McSlimeParticles.GLOW.get(), p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+        }
+        level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), target.x, target.y, target.z, 6, 0.4, 0.4, 0.4, 0.0);
+        return true;
+    }
+
     /** A small burst at the nozzle when something is stored. */
     private static void storePoof(ServerLevel level, Player player, net.minecraft.core.particles.ParticleOptions particle, int count) {
         Vec3 n = player.getEyePosition().add(player.getLookAngle().scale(1.3D)).add(0.0D, -0.35D, 0.0D);
@@ -281,6 +350,12 @@ public class VacpackItem extends Item {
 
             Identifier itemId = Identifier.parse(itemIdStr);
             Item item = BuiltInRegistries.ITEM.getValue(itemId);
+            if (item instanceof net.minecraft.world.item.BlockItem blockItem && !(item instanceof net.minecraft.world.item.SpawnEggItem)) {
+                if (placeShotBlock(level, player, blockItem)) {
+                    player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.6F, 1.6F);
+                    return;
+                }
+            }
             if (item != null) {
                 ItemEntity dropped = new ItemEntity(level, spawnPos.x, spawnPos.y - 0.1, spawnPos.z, new ItemStack(item));
                 dropped.setDeltaMovement(velocity);

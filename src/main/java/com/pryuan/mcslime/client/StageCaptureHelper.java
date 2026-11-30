@@ -104,6 +104,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_fx".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioFx(server));
+            } else if ("review_vachud".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacHud(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -165,6 +167,8 @@ public final class StageCaptureHelper {
             tickStageVacuum(mc, server, t);
         } else if ("review_fx".equals(CAPTURE_STAGE)) {
             tickStageFx(mc, server, t);
+        } else if ("review_vachud".equals(CAPTURE_STAGE)) {
+            tickStageVacHud(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -502,6 +506,64 @@ public final class StageCaptureHelper {
         } else if (t == 90) {
             grab(mc, "quantum_idle.png");
         } else if (t == 96) {
+            mc.stop();
+        }
+    }
+
+    // Partner：SR2 樣式真空槍格子（取代 hotbar）、裝備、射出方塊放置，-Dmcslime.captureStage=review_vachud
+    private static void setupStudioVacHud(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 5));
+        player.getInventory().setSelectedSlot(0);
+        var vac = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        for (int i = 0; i < 4; i++) vac.getSlot(i).clear();
+        vac.getSlot(0).entryId = "item:mcslime:cotton_plort"; vac.getSlot(0).count = 8;
+        vac.getSlot(1).entryId = "slime:pink"; vac.getSlot(1).count = 3;
+        vac.getSlot(3).entryId = "item:minecraft:oak_planks"; vac.getSlot(3).count = 50;
+        vac.setSelectedSlot(3);
+        player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        sceneBuilt = true;
+    }
+
+    private static void tickStageVacHud(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY, 0.5, 180.0F, 35.0F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 30) {
+            grab(mc, "vachud_not_equipped.png");
+        } else if (t == 34) {
+            server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+        } else if (t == 50) {
+            grab(mc, "vachud_equipped.png");
+        } else if (t == 54 || t == 58 || t == 62) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.setYRot(180.0F + (t - 58) * 6.0F);
+                com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(server.overworld(), p);
+            });
+        } else if (t == 66) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).setSelectedSlot(0);
+                p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            });
+        } else if (t == 80) {
+            grab(mc, "vachud_placed_blocks.png");
+        } else if (t == 84) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        } else if (t == 100) {
+            grab(mc, "vachud_thirdperson.png");
+        } else if (t == 106) {
             mc.stop();
         }
     }

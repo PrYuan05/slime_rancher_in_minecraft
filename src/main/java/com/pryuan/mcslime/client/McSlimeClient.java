@@ -32,6 +32,7 @@ public class McSlimeClient {
     public static final KeyMapping KEY_VAC_PREV = new KeyMapping("key.mcslime.vac_slot_prev", InputConstants.KEY_Z, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_NEXT = new KeyMapping("key.mcslime.vac_slot_next", InputConstants.KEY_X, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_SHOOT = new KeyMapping("key.mcslime.vac_shoot", InputConstants.KEY_R, KEY_CATEGORY);
+    public static final KeyMapping KEY_VAC_EQUIP = new KeyMapping("key.mcslime.vac_equip", InputConstants.KEY_V, KEY_CATEGORY);
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
@@ -46,6 +47,10 @@ public class McSlimeClient {
                 e.register(com.pryuan.mcslime.McSlimeMod.id("vacpack"),
                         com.pryuan.mcslime.client.render.VacpackSpecialRenderer.Unbaked.MAP_CODEC));
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
     }
 
@@ -149,6 +154,7 @@ public class McSlimeClient {
         event.register(KEY_VAC_NEXT);
         event.register(KEY_VAC_SHOOT);
         event.register(KEY_OPEN_POUCH);
+        event.register(KEY_VAC_EQUIP);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -167,6 +173,9 @@ public class McSlimeClient {
         }
         while (KEY_VAC_SHOOT.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(2));
+        }
+        while (KEY_VAC_EQUIP.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(3));
         }
         while (KEY_OPEN_POUCH.consumeClick()) {
             mc.gui.setScreen(new EmeraldPouchScreen());

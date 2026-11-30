@@ -245,5 +245,9 @@
   "gui.mcslime.corral.remove_confirm": "再按一次拆除（退還 %s）",
   "gui.mcslime.corral.hint": "有翅膀的史萊姆跳得過 2 格高的牆",
   "message.mcslime.corral.no_money": "錢包裡的綠寶石不夠（需要 %s）",
-  "message.mcslime.corral.removed": "圍欄已拆除"
+  "message.mcslime.corral.removed": "圍欄已拆除",
+  "key.mcslime.vac_equip": "裝備／收起真空槍",
+  "message.mcslime.vacpack.equipped": "已裝備真空槍（1–5／滾輪選格子，左鍵射出，右鍵吸入）",
+  "message.mcslime.vacpack.put_away": "已收起真空槍",
+  "message.mcslime.vacpack.none": "你身上沒有真空槍"
 }
