@@ -6,7 +6,13 @@ import com.pryuan.mcslime.vacpack.VacpackInventoryModel;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.pryuan.mcslime.McSlimeMod;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -49,11 +55,41 @@ public final class McSlimeHudOverlay {
                 gui.text(mc.font, Component.literal(vac.getWaterAmount() + "/" + vac.getWaterCapacity()), x + 4, baseY + 18, 0xFFFFFFFF);
             } else {
                 VacpackInventoryModel.VacSlot slot = vac.getSlot(i);
-                String shortName = slot.isEmpty() ? "-" : formatShortId(slot.entryId);
-                gui.text(mc.font, Component.literal(shortName), x + 3, baseY + 4, 0xFFFFB8E0);
-                gui.text(mc.font, Component.literal(slot.count + "/" + vac.getSlotCapacity()), x + 3, baseY + 18, 0xFFFFFFFF);
+                ItemStack icon = slot.isEmpty() ? ItemStack.EMPTY : iconFor(slot.entryId);
+                if (icon.isEmpty()) {
+                    String shortName = slot.isEmpty() ? "-" : formatShortId(slot.entryId);
+                    gui.text(mc.font, Component.literal(shortName), x + 3, baseY + 4, 0xFFFFB8E0);
+                } else {
+                    // icon (face icon for slimes & chickens, item icon for plorts / food), drawn 1.5x
+                    gui.pose().pushMatrix();
+                    gui.pose().translate(x + 2, baseY + 1);
+                    gui.pose().scale(1.5F, 1.5F);
+                    gui.fakeItem(icon, 0, 0);
+                    gui.pose().popMatrix();
+                    if (slot.entryId.endsWith(":radiant")) {
+                        gui.text(mc.font, Component.literal("\u2605"), x + 30, baseY + 2, 0xFFFFE066);
+                    }
+                }
+                String count = slot.isEmpty() ? "" : String.valueOf(slot.count);
+                gui.text(mc.font, Component.literal(count), x + 39 - mc.font.width(count), baseY + 22, 0xFFFFFFFF);
             }
         }
+    }
+
+    /** Vacpack entry id -> icon: "slime:<species>[:radiant]", "chicken:<variant>", "item:<item id>". */
+    private static ItemStack iconFor(String entryId) {
+        Identifier id = null;
+        if (entryId.startsWith("slime:")) {
+            String species = entryId.split(":")[1];
+            id = McSlimeMod.id(species + "_slime_spawn_egg");
+        } else if (entryId.startsWith("chicken:")) {
+            id = McSlimeMod.id(entryId.substring("chicken:".length()) + "_spawn_egg");
+        } else if (entryId.startsWith("item:")) {
+            id = Identifier.tryParse(entryId.substring("item:".length()));
+        }
+        if (id == null) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.getValue(id);
+        return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     private static String formatShortId(String entryId) {

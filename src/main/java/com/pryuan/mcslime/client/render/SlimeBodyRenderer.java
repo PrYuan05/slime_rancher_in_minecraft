@@ -75,6 +75,11 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.scale = entity.getScale();
         state.visualScale = 1.0F; // LargoSlimeEntity already has Attributes.SCALE = 1.85D
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
+        com.pryuan.mcslime.vacpack.VacSuction.Look vacLook = com.pryuan.mcslime.vacpack.VacSuction.look(
+                entity.level(), entity.getVacPullerId(), entity, partialTick, entity.tickCount + partialTick);
+        state.vacShrink = vacLook.shrink();
+        state.vacStretch = vacLook.stretch();
+        state.vacSpin = vacLook.spinDeg();
         state.isNight = entity.level().isDarkOutside();
         boolean quantumTrail = state.species == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM
                 || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.QUANTUM;
@@ -134,7 +139,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     @Override
     protected float getShadowRadius(CubeSlimeRenderState state) {
         float sag = state.shellParams != null ? state.shellParams.sag() : SlimeBodyMesh.SAG0;
-        return 0.40F * (1.0F + sag * 1.15F) * state.visualScale * state.scale;
+        return 0.40F * (1.0F + sag * 1.15F) * state.visualScale * state.scale * state.vacShrink;
     }
 
     @Override
@@ -150,7 +155,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     ? OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(true))
                     : LivingEntityRenderer.getOverlayCoords(state, 0.0F);
             float scale = state.visualScale * state.scale;
-            float rotDeg = 180.0F - state.bodyRot;
+            float rotDeg = 180.0F - state.bodyRot + state.vacSpin;
 
             double cx = camera.pos.x - state.x;
             double cy = camera.pos.y - (state.y + 0.375D * scale);
@@ -200,8 +205,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                     ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(bodyLight, 15)
                     : bodyLight;
 
-            float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(state.species);
-            float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species);
+            // Vacpack suction: shrink toward the nozzle, stretched tall (narrower) and spinning
+            float sxz = scale * SlimeTraitMeshes.speciesScaleXZ(state.species) * state.vacShrink / (float) Math.sqrt(state.vacStretch);
+            float sy  = scale * SlimeTraitMeshes.speciesScaleY(state.species) * state.vacShrink * state.vacStretch;
             float animSec = state.ageInTicks / 20.0F;
 
             poseStack.pushPose();

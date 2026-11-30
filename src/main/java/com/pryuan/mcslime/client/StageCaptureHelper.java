@@ -98,6 +98,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacpack(server));
             } else if ("review_chickens".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioAllChickens(server));
+            } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage5Farm(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -151,6 +153,8 @@ public final class StageCaptureHelper {
             tickStageVacpack(mc, server, t);
         } else if ("review_chickens".equals(CAPTURE_STAGE)) {
             tickStageAllChickens(mc, server, t);
+        } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
+            tickStageVacuum(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -375,6 +379,81 @@ public final class StageCaptureHelper {
         } else if (t == 90) {
             grab(mc, "quantum_idle.png");
         } else if (t == 96) {
+            mc.stop();
+        }
+    }
+
+    // Partner：真空槍吸入過程（史萊姆、雞、晶粉依序被吸）與格子圖示，-Dmcslime.captureStage=review_vacuum
+    private static void setupStudioVacuum(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity
+                    || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        player.getInventory().setSelectedSlot(0);
+        com.pryuan.mcslime.vacpack.VacpackInventoryModel vac = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        for (int i = 0; i < 4; i++) vac.getSlot(i).clear();
+        vac.tryInsert("slime:tabby:radiant", 3);
+        player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        sceneBuilt = true;
+    }
+
+    /** Vacuum targets need physics (no-AI display mobs would not fly toward the nozzle). */
+    private static void wakeVacTargets(IntegratedServer server) {
+        for (Entity e : server.overworld().getAllEntities()) {
+            if (e instanceof net.minecraft.world.entity.Mob m) m.setNoAi(false);
+        }
+    }
+
+    private static void vacPulse(IntegratedServer server) {
+        server.execute(() -> {
+            if (server.getPlayerList().getPlayers().isEmpty()) return;
+            com.pryuan.mcslime.item.VacpackItem.vacuumPulse(server.overworld(), server.getPlayerList().getPlayers().getFirst());
+        });
+    }
+
+    private static void tickStageVacuum(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 0.4, 5.0, 180.0F, 14.0F);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 30) {
+            server.execute(() -> { spawnStudioSlime(server.overworld(), McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, -0.5, SlimeExpression.HAPPY); wakeVacTargets(server); });
+        } else if (t == 70) {
+            server.execute(() -> { spawnReviewChicken(server.overworld(), "hen_hen", 0.0, -0.8); wakeVacTargets(server); });
+        } else if (t == 110) {
+            server.execute(() -> {
+                net.minecraft.world.entity.item.ItemEntity plort = new net.minecraft.world.entity.item.ItemEntity(server.overworld(),
+                        0.5, groundY + 0.2, -0.5, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get()));
+                plort.setDeltaMovement(0, 0, 0);
+                server.overworld().addFreshEntity(plort);
+            });
+        }
+        // suction pulses (holding right click repeats every ~4 ticks)
+        if ((t >= 40 && t <= 64) || (t >= 80 && t <= 104) || (t >= 120 && t <= 144)) {
+            if (t % 3 == 0) vacPulse(server);
+        }
+        for (int base : new int[] {40, 80, 120}) {
+            int k = t - base;
+            if (k == 3 || k == 6 || k == 9 || k == 12 || k == 15) {
+                String what = base == 40 ? "slime" : (base == 80 ? "chicken" : "plort");
+                grab(mc, "vacuum_" + what + "_" + (k / 3) + ".png");
+            }
+        }
+        if (t == 156) {
+            grab(mc, "vacuum_hud.png");
+        } else if (t == 160) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            server.execute(() -> { spawnStudioSlime(server.overworld(), McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, -0.5, SlimeExpression.HAPPY); wakeVacTargets(server); });
+        } else if (t > 170 && t <= 190 && t % 3 == 0) {
+            vacPulse(server);
+            if (t == 177 || t == 183) grab(mc, "vacuum_thirdperson_" + t + ".png");
+        } else if (t == 200) {
             mc.stop();
         }
     }

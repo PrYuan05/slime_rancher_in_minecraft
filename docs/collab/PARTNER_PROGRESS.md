@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:43:01 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 02:43:13 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `69b8ec2` (`69b8ec2c2ed5832cc0cddbc2f95bcb3942dc6677`)
+- **HEAD Commit**: `327b2b1` (`327b2b1a845b927d4605883d48b860604ce9f10f`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -228,12 +228,8 @@ M	src/main/resources/data/mcslime/worldgen/biome/rainbow_fields.json
 M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `327b2b1` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
 - `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
 - `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
@@ -243,5 +239,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `e83f349` (2026-11-30) feat(slime): Quantum afterimages only after moving or jumping, left at its previous positions — Claude
 - `d4464a6` (2026-11-30) docs(collab): partner progress auto-sync — Claude
 - `6646649` (2026-11-30) feat(slime): Sloomber bell shape; Quantum afterimages as round translucent jelly copies — Claude
-- `aa73b32` (2026-11-30) feat(slime): Mosaic hexagon panes, Dervish cyclone, Fire connected flame sheet, Twin in-game colours — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

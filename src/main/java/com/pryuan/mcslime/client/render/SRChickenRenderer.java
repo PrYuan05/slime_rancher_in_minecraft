@@ -45,6 +45,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
 
     public static class SRChickenState extends ChickenRenderState {
         public String srVariant = SRChickenEntity.HEN_HEN;
+        public com.pryuan.mcslime.vacpack.VacSuction.Look vac = com.pryuan.mcslime.vacpack.VacSuction.Look.NONE;
     }
 
     /**
@@ -175,7 +176,11 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         super.extractRenderState(entity, state, partialTick);
         state.srVariant = entity.getVariant();
         state.isBaby = entity.isBabyChickadoo();
-        boolean flapping = !entity.isNoAi() && !entity.onGround() && entity.getDeltaMovement().y < -0.05D;
+        state.vac = com.pryuan.mcslime.vacpack.VacSuction.look(entity.level(), entity.getVacPullerId(), entity,
+                partialTick, entity.tickCount + partialTick);
+        // flaps when falling, and frantically while being vacuumed
+        boolean flapping = state.vac.active()
+                || (!entity.isNoAi() && !entity.onGround() && entity.getDeltaMovement().y < -0.05D);
         state.flap = flapping ? (entity.tickCount + partialTick) * 0.45F : 0.0F;
         state.flapSpeed = flapping ? 1.0F : 0.0F;
     }
@@ -193,11 +198,18 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         if (SRChickenBreed.stageOf(state.srVariant) == SRChickenBreed.Stage.ROOSTER) {
             poseStack.scale(1.12F, 1.12F, 1.12F);
         }
+        if (state.vac.active()) {
+            // Vacpack suction: shrink, stretch tall and spin (model space is y-down, flipped around 1.5 blocks)
+            poseStack.rotateDegrees(com.mojang.math.Axis.YP, state.vac.spinDeg());
+            float s = state.vac.shrink();
+            float st = state.vac.stretch();
+            poseStack.scale(s / (float) Math.sqrt(st), s * st, s / (float) Math.sqrt(st));
+        }
     }
 
     @Override
     protected float getShadowRadius(SRChickenState state) {
-        return state.isBaby ? 0.20F : 0.30F;
+        return (state.isBaby ? 0.20F : 0.30F) * state.vac.shrink();
     }
 
     @Override

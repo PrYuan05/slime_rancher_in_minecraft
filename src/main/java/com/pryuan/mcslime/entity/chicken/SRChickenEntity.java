@@ -42,6 +42,11 @@ public class SRChickenEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> DATA_VARIANT =
             SynchedEntityData.defineId(SRChickenEntity.class, EntityDataSerializers.STRING);
 
+    /** Entity id of the player whose Vacpack is pulling this chicken (-1 = none); drives the suction look. */
+    private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
+            SynchedEntityData.defineId(SRChickenEntity.class, EntityDataSerializers.INT);
+
+    private int vacPullTicks = 0;
     private int breedTimer = 0;
     private int growTimer = 0;
 
@@ -59,6 +64,7 @@ public class SRChickenEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, HEN_HEN);
+        builder.define(DATA_VAC_PULLER, -1);
     }
 
     @Override
@@ -72,6 +78,14 @@ public class SRChickenEntity extends PathfinderMob {
 
     public String getVariant() { return entityData.get(DATA_VARIANT); }
     public void setVariant(String variant) { entityData.set(DATA_VARIANT, variant); }
+    /** Called every Vacpack suction pulse while this chicken is being pulled toward the nozzle. */
+    public void markVacPulled(Player puller) {
+        this.vacPullTicks = com.pryuan.mcslime.vacpack.VacSuction.PULL_TICKS;
+        this.entityData.set(DATA_VAC_PULLER, puller.getId());
+    }
+
+    public int getVacPullerId() { return this.entityData.get(DATA_VAC_PULLER); }
+
     public SRChickenBreed getBreed() { return SRChickenBreed.of(getVariant()); }
     /** True for every breed's chick (Chickadoo, Stony Chick, Sea Chick, ...). */
     public boolean isBabyChickadoo() { return SRChickenBreed.stageOf(getVariant()) == SRChickenBreed.Stage.CHICK; }
@@ -103,6 +117,7 @@ public class SRChickenEntity extends PathfinderMob {
         super.tick();
         if (this.level().isClientSide()) return;
         ServerLevel serverLevel = (ServerLevel) this.level();
+        if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
 
         if (isBabyChickadoo()) {
             growTimer++;

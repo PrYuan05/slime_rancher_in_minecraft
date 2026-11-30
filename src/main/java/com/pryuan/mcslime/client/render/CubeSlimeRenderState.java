@@ -15,6 +15,10 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float visualScale = 1.0F;
     public boolean isTarr = false;
     public String chickenVariant = "hen_hen";
+    /** Vacpack suction look (1 / 1 / 0 = not being pulled). */
+    public float vacShrink = 1.0F;
+    public float vacStretch = 1.0F;
+    public float vacSpin = 0.0F;
     public boolean isNight = false;
     public SlimeBodyMesh.Params shellParams = null;
     public SlimeBodyMesh.Params coreParams = null;

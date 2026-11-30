@@ -81,6 +81,9 @@ public class BaseSlimeEntity extends PathfinderMob {
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_AGITATION =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    /** Entity id of the player whose Vacpack is pulling this slime (-1 = none); drives the suction look. */
+    private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
 
     public static final byte EVENT_ANTICIPATE = 64;
 
@@ -97,6 +100,7 @@ public class BaseSlimeEntity extends PathfinderMob {
     protected int eatCooldown = 0;
     protected int petCooldown = 0;
     protected int vacSurprisedTicks = 0;
+    protected int vacPullTicks = 0;
     protected int agitatedTicks = 0;
     protected int happyTicks = 0;
     protected int puddlePlortTimer = 0;
@@ -128,6 +132,7 @@ public class BaseSlimeEntity extends PathfinderMob {
         builder.define(DATA_COMPANION, false);
         builder.define(DATA_HUNGER, 20);      // 0 (full) .. 100 (very hungry)
         builder.define(DATA_AGITATION, 0);    // 0 (calm) .. 100 (very agitated)
+        builder.define(DATA_VAC_PULLER, -1);
     }
 
     @Override
@@ -159,6 +164,14 @@ public class BaseSlimeEntity extends PathfinderMob {
         this.vacSurprisedTicks = 16;
         setExpression(SlimeExpression.SURPRISED);
     }
+
+    /** Called every Vacpack suction pulse while this slime is being pulled toward the nozzle. */
+    public void markVacPulled(net.minecraft.world.entity.player.Player puller) {
+        this.vacPullTicks = com.pryuan.mcslime.vacpack.VacSuction.PULL_TICKS;
+        this.entityData.set(DATA_VAC_PULLER, puller.getId());
+    }
+
+    public int getVacPullerId() { return this.entityData.get(DATA_VAC_PULLER); }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -512,6 +525,7 @@ public class BaseSlimeEntity extends PathfinderMob {
         if (eatCooldown > 0) eatCooldown--;
         if (petCooldown > 0) petCooldown--;
         if (vacSurprisedTicks > 0) vacSurprisedTicks--;
+        if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
         if (agitatedTicks > 0) agitatedTicks--;
         if (happyTicks > 0) happyTicks--;
 

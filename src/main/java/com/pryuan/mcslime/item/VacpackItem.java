@@ -12,6 +12,7 @@ import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.VacpackInventoryModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -66,9 +68,19 @@ public class VacpackItem extends Item {
         Vec3 look = player.getLookAngle();
         Vec3 coneEnd = eye.add(look.scale(7.0D));
 
-        // Visual suction swirl particles
-        level.sendParticles(ParticleTypes.CLOUD, eye.x + look.x * 2.0, eye.y + look.y * 2.0, eye.z + look.z * 2.0,
-                3, 0.25, 0.25, 0.25, 0.01);
+        // Visual suction stream: puffs spread in the cone ahead, each flying back into the nozzle
+        Vec3 nozzle = eye.add(look.scale(0.7D)).add(0.0D, -0.25D, 0.0D);
+        for (int i = 0; i < 3; i++) {
+            double along = 3.0D + level.getRandom().nextDouble() * 3.5D;
+            double spread = 0.25D + along * 0.22D;
+            Vec3 p = eye.add(look.scale(along)).add((level.getRandom().nextDouble() - 0.5D) * spread,
+                    (level.getRandom().nextDouble() - 0.5D) * spread, (level.getRandom().nextDouble() - 0.5D) * spread);
+            Vec3 v = nozzle.subtract(p);
+            double len = v.length();
+            v = v.scale(1.0D / Math.max(len, 0.001D));
+            // count 0 = one particle with velocity (dx, dy, dz) * speed
+            level.sendParticles(ParticleTypes.WHITE_SMOKE, p.x, p.y, p.z, 0, v.x, v.y, v.z, 0.12D + len * 0.04D);
+        }
 
         // 1. Check Water Tank refill if looking at water
         BlockHitResult fluidHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
@@ -127,9 +139,20 @@ public class VacpackItem extends Item {
                 continue;
             }
 
-            // Pull closer first
+            // Pull closer first; mark it so clients draw it shrinking / stretching / spinning into the nozzle
             if (entity instanceof BaseSlimeEntity pulledSlime) {
                 pulledSlime.onVacuumPulled();
+                pulledSlime.markVacPulled(player);
+            } else if (entity instanceof SRChickenEntity pulledChicken) {
+                pulledChicken.markVacPulled(player);
+                if (level.getRandom().nextInt(3) == 0) {   // a loose feather now and then
+                    level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.FEATHER),
+                            entity.getX(), entity.getY() + 0.4D, entity.getZ(), 1, 0.15D, 0.15D, 0.15D, 0.02D);
+                }
+            } else if (entity instanceof ItemEntity pulledItem) {
+                // plorts / fruit leave a short sparkle trail of their own bits
+                level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, pulledItem.getItem().getItem()),
+                        entity.getX(), entity.getY() + 0.15D, entity.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.01D);
             }
             Vec3 pull = eye.add(look.scale(1.2D)).subtract(entity.position()).normalize().scale(0.45D);
             entity.setDeltaMovement(pull);
@@ -141,6 +164,7 @@ public class VacpackItem extends Item {
                         unlockSlimepedia(player, "slime_" + slime.getSpecies().getId());
                         if (slime.isRadiant()) unlockSlimepedia(player, "slime_radiant");
                         slime.discard();
+                        storePoof(level, player, ParticleTypes.ITEM_SLIME, 6);
                         changed = true;
                         player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 1.5F);
                     }
@@ -148,6 +172,7 @@ public class VacpackItem extends Item {
                     String key = "chicken:" + chicken.getVariant();
                     if (vac.tryInsert(key, 1) > 0) {
                         chicken.discard();
+                        storePoof(level, player, new ItemParticleOption(ParticleTypes.ITEM, Items.FEATHER), 6);
                         changed = true;
                         player.playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.4F);
                     }
@@ -157,6 +182,7 @@ public class VacpackItem extends Item {
                     String key = "item:" + itemId;
                     int inserted = vac.tryInsert(key, stack.getCount());
                     if (inserted > 0) {
+                        storePoof(level, player, new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), 5);
                         stack.shrink(inserted);
                         if (stack.isEmpty()) itemEntity.discard();
                         changed = true;
@@ -169,6 +195,12 @@ public class VacpackItem extends Item {
         if (changed) {
             player.syncData(McSlimeAttachments.VACPACK_DATA);
         }
+    }
+
+    /** A small burst at the nozzle when something is stored. */
+    private static void storePoof(ServerLevel level, Player player, net.minecraft.core.particles.ParticleOptions particle, int count) {
+        Vec3 n = player.getEyePosition().add(player.getLookAngle().scale(1.3D)).add(0.0D, -0.35D, 0.0D);
+        level.sendParticles(particle, n.x, n.y, n.z, Math.max(2, count / 2), 0.06D, 0.06D, 0.06D, 0.03D);
     }
 
     public static void shootFromVacpack(ServerLevel level, Player player) {
