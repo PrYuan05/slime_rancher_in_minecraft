@@ -275,11 +275,17 @@ def make(sp):
     return post(sp, outline(out))
 
 
+HAND_FIXED = os.path.join(os.path.dirname(__file__), 'hand_fixed')
+
+
 def main():
+    """Icons the user hand-finished (hand_fixed/<species>_slime_spawn_egg.png) always win: they are copied
+    as-is and never regenerated."""
     os.makedirs(PREVIEW, exist_ok=True)
     sheet = Image.new('RGBA', (8 * 140, 3 * 140), (44, 46, 56, 255))
     for i, sp in enumerate(SPECIES):
-        icon = make(sp)
+        fixed = os.path.join(HAND_FIXED, sp + '_slime_spawn_egg.png')
+        icon = Image.open(fixed).convert('RGBA') if os.path.exists(fixed) else make(sp)
         icon.save(os.path.join(OUT, sp + '_slime_spawn_egg.png'))
         sheet.alpha_composite(icon.resize((128, 128), Image.NEAREST), ((i % 8) * 140 + 6, (i // 8) * 140 + 6))
     sheet.save(os.path.join(PREVIEW, 'slime_icons_downscaled.png'))
