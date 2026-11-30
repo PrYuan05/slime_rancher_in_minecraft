@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:16:07 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 04:18:32 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `5e5a438` (`5e5a438218afb33125da494999dace4b28ff55a1`)
+- **HEAD Commit**: `23d411e` (`23d411e87df8f105d9203502379a7eeb3e8b068f`)
 - **Base `origin/main` Commit**: `3ce89f4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -271,6 +271,7 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `23d411e` (2026-11-30) art(item): outline around the downscaled slime icons; hand-drawn Cotton, Saber tusks and Puddle face restored — Claude
 - `5e5a438` (2026-11-30) art(item): slime icons = SR2 Slimepedia icons shrunk to 16x16 (sticker border removed, feature-preserving block sampling, 14-colour palette, darker edge) — Claude
 - `bea20f1` (2026-11-30) art(item): slime icons back to 16x16 stepped pixel art with the in-game face (ink 1x2 eyes, thin mouth, in-game mouth colours) and hand-placed features — Claude
 - `09697de` (2026-11-30) art(item): slime icons v2 at 32x32, in-game face (ink oval eyes with glint, thin smile, in-game mouth colours) and finer species features — Claude
@@ -280,5 +281,4 @@ M	src/main/resources/data/mcslime/worldgen/biome/starlight_strand.json
 - `69b8ec2` (2026-11-30) art(chicken): Thundercluck beak two-tone (light upper, dark lower; flipped at the pixel next to the head) — Claude
 - `c764654` (2026-11-30) art(chicken): upgrade all chicken textures per the mob texture guide (scale feathers, neck ruff, coverts + primaries, belly bands, cross-face patterns) — Claude
 - `e223047` (2026-11-30) feat(chicken): all SR2 chicken breeds (Stony, Sea, Briar, Painted, Candied, Thundercluck, Elder) with per-breed beak, comb, face and plumage — Claude
-- `023fc0a` (2026-11-30) Merge origin/main (stage 5/6: crops, fruit trees, refinery, plort market, towers, corrals) into partner/ai-collab — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

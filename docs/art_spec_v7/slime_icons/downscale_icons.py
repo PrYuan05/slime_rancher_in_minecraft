@@ -4,7 +4,7 @@
 2. crop, fit into 14x14 (bottom-aligned; the outline takes the outer ring), area-average on premultiplied alpha,
 3. alpha cut at 50 %, reduce to a small palette (stepped colours, no smooth gradients),
 4. a 1 px outline outside the silhouette (deep shade of the touching colour, no pure black),
-5. hand touch-ups (patch) where 16 px loses the signature: Cotton, Saber, Puddle.
+5. hand touch-ups (patch) where 16 px loses the signature: Cotton (redrawn), Saber (tusks).
 Sources: docs/art_spec_v7/references/icons/<species>_slime_sr2.png (Mosaic: _sr1, SR2 has none).
 Tarr keeps its hand-drawn icon.
 
@@ -177,11 +177,7 @@ def patch(sp, im):
         put([(6, 14), (9, 14)], hexc('D8CCB0'))
         put([(7, 12), (8, 12)], hexc('7A4A2E'))
     elif sp == 'puddle':
-        # the face disappears at 16 px: in-game ink eyes + a small smile
-        ink = hexc('0C3052')
-        put([(6, 9), (6, 10), (10, 9), (10, 10)], ink)
-        put([(7, 12), (8, 12), (9, 12)], ink)
-        put([(6, 8), (10, 8)], hexc('8FE8FF'))
+        pass  # keep the SR2 icon's own eyes and no mouth, exactly as the original (user preference)
     return im
 
 
