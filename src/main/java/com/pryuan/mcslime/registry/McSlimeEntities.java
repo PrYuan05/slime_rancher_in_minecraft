@@ -318,4 +318,47 @@ public final class McSlimeEntities {
     }
 
     private McSlimeEntities() {}
+
+    /**
+     * Natural spawning rules: slimes need grass-like ground and light (like animals); Phosphor, Batty and Sloomber
+     * only come out at night; Puddle spawns in shallow water (at most 3 blocks deep).
+     */
+    public static void registerSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+        for (com.pryuan.mcslime.slime.SlimeSpecies sp : com.pryuan.mcslime.slime.SlimeSpecies.values()) {
+            EntityType<BaseSlimeEntity> type;
+            try { type = getSlimeType(sp); } catch (Exception e) { continue; }
+            if (type == null) continue;
+            if (sp == com.pryuan.mcslime.slime.SlimeSpecies.PUDDLE) {
+                event.register(type, net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        McSlimeEntities::shallowWater, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+                continue;
+            }
+            boolean night = sp == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR || sp == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
+                    || sp == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER;
+            event.register(type, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (t, level, reason, pos, random) -> groundOk(level, reason, pos, night),
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        }
+    }
+
+    private static boolean groundOk(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.EntitySpawnReason reason,
+                                    net.minecraft.core.BlockPos pos, boolean night) {
+        var below = level.getBlockState(pos.below());
+        if (below.isAir() || !below.getFluidState().isEmpty()) return false;
+        if (reason != net.minecraft.world.entity.EntitySpawnReason.NATURAL && reason != net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION) return true;
+        if (night && !level.getLevel().isDarkOutside()) return false;
+        return night || level.getRawBrightness(pos, 0) > 8;
+    }
+
+    private static boolean shallowWater(EntityType<BaseSlimeEntity> t, net.minecraft.world.level.ServerLevelAccessor level,
+                                        net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.core.BlockPos pos,
+                                        net.minecraft.util.RandomSource random) {
+        if (!level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) return false;
+        int depth = 0;
+        net.minecraft.core.BlockPos p = pos;
+        while (depth < 6 && level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) { depth++; p = p.below(); }
+        return depth <= 3;
+    }
 }

@@ -49,7 +49,8 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            CreateWorldScreen.testWorld(mc, () -> {});
+            if ("check_biomes".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+            else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
 
@@ -123,6 +124,8 @@ public final class StageCaptureHelper {
             } else if ("review_fly".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shotfx".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_swim".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
@@ -205,6 +208,20 @@ public final class StageCaptureHelper {
             tickStageFly(mc, server, t);
         } else if ("review_shotfx".equals(CAPTURE_STAGE)) {
             tickStageShotFx(mc, server, t);
+        } else if ("review_swim".equals(CAPTURE_STAGE)) {
+            tickStageSwim(mc, server, t);
+        } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
+            if (t == 20) { dumpOverworldPreset(); mc.stop(); }
+        } else if ("check_biomes".equals(CAPTURE_STAGE)) {
+            if (t == 20) server.execute(() -> {
+                ServerLevel level = server.overworld();
+                for (String b : new String[]{"rainbow_fields", "starlight_strand"}) {
+                    var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, McSlimeMod.id(b));
+                    var found = level.findClosestBiome3d(h -> h.is(key), net.minecraft.core.BlockPos.ZERO.atY(64), 6400, 32, 64);
+                    McSlimeMod.LOGGER.info("[BiomeCheck] {} -> {}", b, found == null ? "NOT FOUND within 6400" : found.getFirst());
+                }
+            });
+            if (t == 40) mc.stop();
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
             if (t == 150) server.execute(() -> {   // corral devices: buy feeder + collector, drop plorts, check
@@ -918,6 +935,84 @@ public final class StageCaptureHelper {
         } else if (t == 124) {
             mc.stop();
         }
+    }
+
+    /**
+     * Dev tool (-Dmcslime.captureStage=dump_biomes): writes data/minecraft/worldgen/world_preset/normal.json with the
+     * vanilla overworld climate table, where Sunflower Plains -> mcslime:rainbow_fields and warm beaches ->
+     * mcslime:starlight_strand, so new worlds generate our biomes (no TerraBlender needed).
+     */
+    private static void dumpOverworldPreset() {
+        var params = net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.knownPresets()
+                .get(net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD);
+        com.google.gson.JsonArray biomes = new com.google.gson.JsonArray();
+        int rainbow = 0, strand = 0;
+        for (var pair : params.values()) {
+            var point = pair.getFirst();
+            String id = pair.getSecond().identifier().toString();
+            if (id.equals("minecraft:sunflower_plains")) { id = "mcslime:rainbow_fields"; rainbow++; }
+            else if (id.equals("minecraft:beach") && point.temperature().min() >= net.minecraft.world.level.biome.Climate.quantizeCoord(0.2F)) {
+                id = "mcslime:starlight_strand"; strand++;
+            }
+            com.google.gson.JsonObject e = new com.google.gson.JsonObject();
+            e.addProperty("biome", id);
+            e.add("parameters", net.minecraft.world.level.biome.Climate.ParameterPoint.CODEC
+                    .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, point).getOrThrow());
+            biomes.add(e);
+        }
+        String json = "{\"dimensions\":{"
+                + "\"minecraft:overworld\":{\"type\":\"minecraft:overworld\",\"generator\":{\"type\":\"minecraft:noise\","
+                + "\"biome_source\":{\"type\":\"minecraft:multi_noise\",\"biomes\":" + biomes + "},\"settings\":\"minecraft:overworld\"}},"
+                + "\"minecraft:the_end\":{\"type\":\"minecraft:the_end\",\"generator\":{\"type\":\"minecraft:noise\",\"biome_source\":{\"type\":\"minecraft:the_end\"},\"settings\":\"minecraft:end\"}},"
+                + "\"minecraft:the_nether\":{\"type\":\"minecraft:the_nether\",\"generator\":{\"type\":\"minecraft:noise\",\"biome_source\":{\"type\":\"minecraft:multi_noise\",\"preset\":\"minecraft:nether\"},\"settings\":\"minecraft:nether\"}}"
+                + "}}";
+        try {
+            java.nio.file.Path out = java.nio.file.Path.of(System.getProperty("mcslime.dumpOut", "normal_preset.json"));
+            java.nio.file.Files.writeString(out, json);
+            McSlimeMod.LOGGER.info("[BiomeDump] wrote {} entries ({} rainbow_fields, {} starlight_strand) to {}", biomes.size(), rainbow, strand, out.toAbsolutePath());
+        } catch (Exception ex) {
+            McSlimeMod.LOGGER.error("[BiomeDump] failed", ex);
+        }
+    }
+
+    // Partner：Puddle 在水裡游泳衝刺、偏愛淺水，-Dmcslime.captureStage=review_swim
+    private static BaseSlimeEntity swimmer;
+    private static int swimShallow, swimDeep;
+    private static double swimDist;
+    private static net.minecraft.world.phys.Vec3 swimLast;
+
+    private static void tickStageSwim(Minecraft mc, IntegratedServer server, int t) {
+        int g = (int) groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                // pool: x -6..-1 shallow (1 deep), x 0..6 deep (4 deep), z -4..4
+                for (int x = -6; x <= 6; x++) for (int z = -4; z <= 4; z++) {
+                    int depth = x < 0 ? 1 : 4;
+                    for (int d = 1; d <= 5; d++) {
+                        var bp = new net.minecraft.core.BlockPos(x, g - d, z);
+                        level.setBlockAndUpdate(bp, d <= depth ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+                    }
+                }
+                swimmer = McSlimeEntities.PUDDLE_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+                swimmer.setPos(3.5, g - 1.5, 0.5);
+                level.addFreshEntity(swimmer);
+                swimLast = swimmer.position();
+            });
+            setCamera(server, 0.5, g + 3, 9.0, 180.0F, 30.0F);
+        }
+        if (t > 30 && t < 630) server.execute(() -> {
+            if (swimmer == null) return;
+            if (swimmer.getX() < 0) swimShallow++; else swimDeep++;
+            swimDist += swimmer.position().distanceTo(swimLast);
+            swimLast = swimmer.position();
+        });
+        if (t == 200) grab(mc, "swim_mid.png");
+        if (t == 630) server.execute(() -> McSlimeMod.LOGGER.info("[SwimCheck] ticks in shallow={} deep={} distance swum={} inWater={}",
+                swimShallow, swimDeep, String.format("%.1f", swimDist), swimmer.isInWater()));
+        if (t == 636) mc.stop();
     }
 
     // Partner：射進市場收購口／精煉爐會看到物品飛進洞裡、吸的一圈圈螺旋、射出螺旋、潑水，-Dmcslime.captureStage=review_shotfx

@@ -73,13 +73,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:09:41 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 14:19:24 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `6c8d81a` (`6c8d81ac588b5434dc023c4f8a7a56895eb9d763`)
+- **HEAD Commit**: `1dd972a` (`1dd972a31139bdb4a9c55044be87afe558e564a1`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+M	docs/art_spec_v7/particles/paint_particles.py
+M	docs/art_spec_v7/particles/particles_preview.png
 A	docs/art_spec_v7/review/corral_devices_statbars_v1.png
 A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
 A	docs/art_spec_v7/review/corral_slope_cotton_w.png
@@ -88,6 +90,7 @@ A	docs/art_spec_v7/review/refinery_menu_v1.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v3_pages.png
 A	docs/art_spec_v7/review/vacpack_hotbar_v4_modes.png
+A	docs/art_spec_v7/review/vacpack_shot_fx_v1.png
 A	docs/art_spec_v7/review/vacpack_vmode_bars_v2.png
 A	docs/art_spec_v7/review/vacpack_vmode_side_column.png
 M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
@@ -95,6 +98,7 @@ M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/compat/SODIUM_IRIS.md
 M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
+M	src/main/java/com/pryuan/mcslime/block/PlortIntakeBlock.java
 M	src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 A	src/main/java/com/pryuan/mcslime/client/McSlimeClientConfig.java
@@ -102,6 +106,7 @@ M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 A	src/main/java/com/pryuan/mcslime/client/StatBarsHud.java
 M	src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java
+M	src/main/java/com/pryuan/mcslime/client/particle/SlimeFxParticle.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
@@ -119,6 +124,8 @@ M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
+A	src/main/java/com/pryuan/mcslime/vacpack/ShotDelivery.java
 A	src/main/java/com/pryuan/mcslime/vacpack/VacHotbar.java
 M	src/main/java/com/pryuan/mcslime/vacpack/VacpackInventoryModel.java
 D	src/main/resources/assets/mcslime/blockstates/air_net_projector.json
@@ -132,6 +139,7 @@ M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
 D	src/main/resources/assets/mcslime/models/block/solar_shield.json
 D	src/main/resources/assets/mcslime/models/item/air_net_projector.json
 D	src/main/resources/assets/mcslime/models/item/solar_shield.json
+A	src/main/resources/assets/mcslime/particles/water_spray.json
 D	src/main/resources/assets/mcslime/textures/block/air_net_projector.png
 D	src/main/resources/assets/mcslime/textures/block/solar_shield.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/auto_feeder.png
@@ -148,12 +156,16 @@ A	src/main/resources/assets/mcslime/textures/gui/icons/plort_collector.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/pulse_wave.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/tank_booster.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/water_tank.png
+A	src/main/resources/assets/mcslime/textures/particle/water_spray_0.png
+A	src/main/resources/assets/mcslime/textures/particle/water_spray_1.png
+A	src/main/resources/assets/mcslime/textures/particle/water_spray_2.png
 D	src/main/resources/data/mcslime/loot_table/blocks/air_net_projector.json
 D	src/main/resources/data/mcslime/loot_table/blocks/solar_shield.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
 - `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
 - `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
 - `c276262` (2026-11-30) feat(hud): Vacpack (V) mode puts the big cards at the bottom and moves the stat bars up above them — Claude
@@ -163,5 +175,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `fa22b92` (2026-11-30) feat(refinery): SR2-style refinery shop (carousel, cute upgrade icons, needed plorts with stored/needed, emerald price, says what is missing, owned badge); refinery syncs stored plorts to clients; owned upgrades can't be bought twice — Claude
 - `1676036` (2026-11-30) chore: partner progress sync — Claude
 - `37438ff` (2026-11-30) feat: corrals hold every mob except players, walls reach 1 block underground, air net / solar roof follow the terrain; remove superseded air-net-projector and solar-shield blocks; Vacpack: pulled items go into the Vacpack (not the inventory), Shift + suction sucks up the aimed block, vanilla 9-slot hotbar stays usable with the Vacpack cards above it (wheel = vac slots, 1-9 = hotbar), HUD respects F1 — Claude
-- `ac722df` (2026-11-30) docs(compat): Sodium / Iris test results on NeoForge 26.3.0.118 (crash is Sodium 0.9.2 vs this NeoForge build; Sodium 0.9.4-beta.2 alone works with mcslime) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -731,6 +731,18 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             tickCompanionBehavior(serverLevel);
         }
 
+        // 4a. Puddle slimes swim (dashing, preferring shallow water) and head back to water when on land
+        if (hasSpecies(SlimeSpecies.PUDDLE)) {
+            if (this.isInWater()) {
+                tickSwim(serverLevel);
+                tickSpeciesAbilities(serverLevel);
+                return;
+            } else if (this.tickCount % 40 == 0 && hopTarget == null) {
+                net.minecraft.core.BlockPos w = findShallowWater(serverLevel, 8);
+                if (w != null) this.getNavigation().moveTo(w.getX() + 0.5, w.getY(), w.getZ() + 0.5, 1.0D);
+            }
+        }
+
         // 4b. Winged slimes take off now and then, hover and drift, then come down to rest
         if (hasWings() && !(this.isInWater())) {
             if (tickFlight()) {
@@ -801,6 +813,84 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
         this.needsSync = true;
         return true;
+    }
+
+    private int swimCooldown = 10;
+
+    /** Water depth (blocks of water straight down from the surface) at x, z near this slime; 0 = no water. */
+    private int waterDepthAt(ServerLevel level, int x, int z) {
+        int y0 = (int) Math.floor(getY()) + 2;
+        int top = Integer.MIN_VALUE;
+        for (int y = y0; y >= y0 - 6; y--) {
+            if (level.getFluidState(new net.minecraft.core.BlockPos(x, y, z)).is(net.minecraft.tags.FluidTags.WATER)) { top = y; break; }
+        }
+        if (top == Integer.MIN_VALUE) return 0;
+        int d = 0;
+        while (d < 8 && level.getFluidState(new net.minecraft.core.BlockPos(x, top - d, z)).is(net.minecraft.tags.FluidTags.WATER)) d++;
+        return d;
+    }
+
+    @Nullable
+    private net.minecraft.core.BlockPos findShallowWater(ServerLevel level, int r) {
+        net.minecraft.core.BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (int i = 0; i < 24; i++) {
+            int x = (int) Math.floor(getX()) + random.nextInt(2 * r + 1) - r;
+            int z = (int) Math.floor(getZ()) + random.nextInt(2 * r + 1) - r;
+            int depth = waterDepthAt(level, x, z);
+            if (depth < 1 || depth > 3) continue;
+            double d = (x - getX()) * (x - getX()) + (z - getZ()) * (z - getZ());
+            if (d < bestD) { bestD = d; best = new net.minecraft.core.BlockPos(x, (int) Math.floor(getY()), z); }
+        }
+        return best;
+    }
+
+    /**
+     * Puddle swimming: floats just under the surface and glides; every 1-2 s a swim dash (splash + bubbles) toward
+     * where it wants to go, or, idle, toward the shallowest nearby water (it likes 1-2 deep water best).
+     */
+    protected void tickSwim(ServerLevel level) {
+        int bx = (int) Math.floor(getX()), bz = (int) Math.floor(getZ());
+        int surface = (int) Math.floor(getY());
+        while (surface < getY() + 4 && level.getFluidState(new net.minecraft.core.BlockPos(bx, surface + 1, bz)).is(net.minecraft.tags.FluidTags.WATER)) surface++;
+        double targetY = surface + 1.0D - 0.55D;
+        Vec3 v = this.getDeltaMovement();
+        double vy = Mth.clamp((targetY - getY()) * 0.12D, -0.07D, 0.07D);
+        this.setDeltaMovement(v.x * 0.9D, vy, v.z * 0.9D);
+
+        if (--swimCooldown <= 0) {
+            Vec3 dir = null;
+            boolean eager = chasingFood || getAgitation() >= 50 || hopSpeed > 1.05D;
+            if (hopTarget != null && eager) {      // idle wandering targets are land-minded: ignore them in water
+                Vec3 d = new Vec3(hopTarget.x - getX(), 0, hopTarget.z - getZ());
+                if (d.lengthSqr() > 0.04D) dir = d.normalize();
+            }
+            if (dir == null) {
+                double bestScore = -1e9;
+                for (int k = 0; k < 8; k++) {
+                    double a = random.nextDouble() * Math.PI * 2;
+                    Vec3 c = new Vec3(Math.cos(a), 0, Math.sin(a));
+                    double score = 0;
+                    for (int reach : new int[]{3, 6}) {    // look a little ahead and further: shallow water wins
+                        int depth = waterDepthAt(level, (int) Math.floor(getX() + c.x * reach), (int) Math.floor(getZ() + c.z * reach));
+                        score += depth == 0 ? -6 : (depth <= 2 ? 3 - depth * 0.2 : 0.8 - depth * 0.4);
+                    }
+                    score += random.nextDouble() * 0.6;
+                    if (score > bestScore) { bestScore = score; dir = c; }
+                }
+            }
+            double dash = (0.32D + random.nextDouble() * 0.1D) * Math.min(1.3D, Math.max(0.8D, hopSpeed));
+            this.setDeltaMovement(this.getDeltaMovement().add(dir.x * dash, 0.02D, dir.z * dash));
+            float yaw = (float) (Mth.atan2(dir.z, dir.x) * (180.0D / Math.PI)) - 90.0F;
+            this.setYRot(yaw);
+            this.yBodyRot = yaw;
+            level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.WATER_SPRAY.get(), getX() - dir.x * 0.4D, getY() + 0.3D,
+                    getZ() - dir.z * 0.4D, 4, 0.15D, 0.05D, 0.15D, 0.02D);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, getX(), getY() + 0.1D, getZ(), 5, 0.2D, 0.1D, 0.2D, 0.05D);
+            playSound(SoundEvents.FISH_SWIM, 0.5F, 1.3F + random.nextFloat() * 0.3F);
+            swimCooldown = 20 + random.nextInt(25);
+        }
+        this.needsSync = true;
     }
 
     private int nextHopDelayCap() {

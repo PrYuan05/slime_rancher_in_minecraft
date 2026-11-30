@@ -38,6 +38,7 @@ public class McSlimeMod {
 
         // Mod-bus listeners
         modEventBus.addListener(McSlimeEntities::registerAttributes);
+        modEventBus.addListener(McSlimeEntities::registerSpawnPlacements);
         modEventBus.addListener(McSlimeNetwork::registerPayloads);
         modEventBus.addListener(McSlimeGameTests::registerGameTests);
 
