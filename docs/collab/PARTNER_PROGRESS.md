@@ -73,17 +73,42 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:16:55 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 08:27:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `72a5178` (`72a51786e882fbefa4ab5e1222cb16cd8fb2455f`)
+- **HEAD Commit**: `87749f6` (`87749f663dc3416948dd9c996f94212ac32a8e0d`)
 - **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
+A	docs/art_spec_v7/references/ui_sr2_corral_upgrades.png
+A	docs/art_spec_v7/review/ranch_menu_v1.png
+A	docs/art_spec_v7/ui_icons/paint_ui_icons.py
+A	docs/art_spec_v7/ui_icons/ui_icons_preview.png
+M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/client/ClientScreenOpener.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+A	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
+A	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
+M	src/main/java/com/pryuan/mcslime/item/RanchZoningToolItem.java
+M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
+A	src/main/resources/assets/mcslime/textures/gui/icons/air_net.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/cancel.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/coin.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/garden.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/high_walls.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/lower_walls.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/poly_corral.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/round_corral.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/solar_shield.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/trash.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/undo.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `87749f6` (2026-11-30) feat(ui): SR2-style floating ranch menu (carousel of icon bubbles, teal name pill, description, coin price, BUY) for corral upgrades and building (polygon / round corral, 9x9 garden plot), undo / cancel drawing, remove garden; live ground preview while drawing; cute 32px menu icons — Claude
 - `72a5178` (2026-11-30) feat(ui): all mod screens and buttons in SR2 cream (CreamButton, cream panels, dark brown text), cream pouch pill — Claude
 - `c7a11a1` (2026-11-30) feat(vacpack): SR2-style slot cards (colour fill by amount/64, enlarged icon, x N, number tab, name pill), equip key (V) that keeps the Vacpack in hand and replaces the hotbar (1-5 / wheel pick slots, left click shoots), shooting stored block items places them where you aim — Claude
 - `97b1e54` (2026-11-30) docs(review): vacpack held in hand by the brown handle (third person) — Claude
@@ -93,5 +118,4 @@
 - `201a44c` (2026-11-30) feat(vacpack): held Vacpack as a smooth procedural mesh (special item renderer): flared navy muzzle with glowing intake turbine, ribbed barrel, copper ring, glass chamber with glowing coil, rounded rear cap, yellow S-frame, lower housing with navy stripe and boss, brown grip; references from Lightning Cosplay's real build — Claude
 - `d49f43d` (2026-11-30) docs(ref): Lightning Cosplay real-world Vacpack build thumbnails — Claude
 - `ee6c6c1` (2026-11-30) feat: slime hop movement (no sliding, anticipate + forward hop, 1-1.5 block jumps, winged slimes higher + glide), no fall damage, species abilities (Fire immune, Boom shockwave, Rad glow, Crystal prick, Tangle pull, Dervish whirlwind, Quantum phase) incl. Largos; the mod's own particle system (vacpack vortex, embers, sparks, glints, petals, wind, dream, honey, goo splats) replacing per-frame sparkle meshes; liquid Yolky egg white and Sloomber cloud roll; upgradable corrals (wall Lv1-3, Air Net, Solar Shield) with a management/removal UI — Claude
-- `582f965` (2026-11-30) Merge remote-tracking branch 'origin/main' into partner/ai-collab — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
