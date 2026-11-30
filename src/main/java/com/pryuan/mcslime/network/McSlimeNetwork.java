@@ -73,6 +73,87 @@ public final class McSlimeNetwork {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // 5. Corral management UI actions: 0 wall up, 1 wall down, 2 toggle air net, 3 toggle solar shield, 4 remove
+    public record CorralActionPayload(String zoneId, int action) implements CustomPacketPayload {
+        public static final Type<CorralActionPayload> TYPE = new Type<>(McSlimeMod.id("corral_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CorralActionPayload> STREAM_CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.STRING_UTF8, CorralActionPayload::zoneId,
+                        ByteBufCodecs.VAR_INT, CorralActionPayload::action,
+                        CorralActionPayload::new
+                );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void handleCorralAction(ServerPlayer player, String zoneId, int action) {
+        if (!(player.level() instanceof ServerLevel sl)) return;
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(sl);
+        var opt = data.find(zoneId);
+        if (opt.isEmpty()) return;
+        var zone = opt.get();
+        double cx = zone.circle() ? zone.centerX() : zone.vertices().stream().mapToDouble(v -> v.x()).average().orElse(player.getX());
+        double cz = zone.circle() ? zone.centerZ() : zone.vertices().stream().mapToDouble(v -> v.z()).average().orElse(player.getZ());
+        if (Math.hypot(player.getX() - cx, player.getZ() - cz) > 32.0) return;   // must be near the corral
+        EmeraldPouchModel pouch = player.getData(McSlimeAttachments.EMERALD_POUCH);
+        java.util.function.IntPredicate pay = cost -> {
+            if (player.getAbilities().instabuild) return true;
+            if (pouch.getBalance() < cost) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.no_money", cost));
+                return false;
+            }
+            pouch.withdraw(cost);
+            player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            return true;
+        };
+        java.util.function.IntConsumer refund = amount -> {
+            if (amount > 0 && !player.getAbilities().instabuild) {
+                pouch.deposit(amount);
+                player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            }
+        };
+        switch (action) {
+            case 0 -> {
+                int next = zone.effectiveWallLevel() + 1;
+                if (next > com.pryuan.mcslime.ranch.CorralZoneSavedData.MAX_WALL_LEVEL) return;
+                if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.wallUpgradeCost(next))) return;
+                data.replaceZone(zone.withWallLevel(next));
+                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.6F, 1.4F);
+            }
+            case 1 -> {
+                int cur = zone.effectiveWallLevel();
+                if (cur <= 1) return;
+                refund.accept(com.pryuan.mcslime.ranch.CorralZoneSavedData.wallUpgradeCost(cur) / 2);
+                data.replaceZone(zone.withWallLevel(cur - 1));
+            }
+            case 2 -> {
+                if (!zone.airNet()) {
+                    if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.AIR_NET_COST)) return;
+                } else {
+                    refund.accept(com.pryuan.mcslime.ranch.CorralZoneSavedData.AIR_NET_COST / 2);
+                }
+                data.replaceZone(zone.withAirNet(!zone.airNet()));
+            }
+            case 3 -> {
+                if (!zone.solarShield()) {
+                    if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.SOLAR_SHIELD_COST)) return;
+                } else {
+                    refund.accept(com.pryuan.mcslime.ranch.CorralZoneSavedData.SOLAR_SHIELD_COST / 2);
+                }
+                data.replaceZone(zone.withSolarShield(!zone.solarShield()));
+            }
+            case 4 -> {
+                refund.accept(zone.upgradeValue() / 2);
+                data.removeZone(zone.id());
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.removed"));
+                player.playSound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, 0.7F, 1.2F);
+            }
+            default -> { return; }
+        }
+        syncCorralZones(sl);
+    }
+
     public static void syncCorralZones(ServerLevel level) {
         var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).getZones());
         for (ServerPlayer sp : level.players()) {
@@ -92,6 +173,14 @@ public final class McSlimeNetwork {
 
         registrar.playToClient(SyncCorralZonesPayload.TYPE, SyncCorralZonesPayload.STREAM_CODEC, (payload, ctx) -> {
             ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.CorralZoneClientCache.setZones(payload.zones()));
+        });
+
+        registrar.playToServer(CorralActionPayload.TYPE, CorralActionPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    handleCorralAction(sp, payload.zoneId(), payload.action());
+                }
+            });
         });
 
         registrar.playToServer(VacpackActionPayload.TYPE, VacpackActionPayload.STREAM_CODEC, (payload, ctx) -> {

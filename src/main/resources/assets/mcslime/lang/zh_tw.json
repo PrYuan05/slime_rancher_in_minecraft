@@ -228,5 +228,22 @@
   "block.mcslime.garden_rail": "菜園欄杆地磚",
   "block.mcslime.garden_dome": "菜園投放圓頂",
   "item.mcslime.garden_rail": "菜園欄杆地磚",
-  "item.mcslime.garden_dome": "菜園投放圓頂"
+  "item.mcslime.garden_dome": "菜園投放圓頂",
+  "gui.mcslime.corral.title": "圍欄管理",
+  "gui.mcslime.corral.shape_circle": "圓形圍欄，半徑 %s 格",
+  "gui.mcslime.corral.shape_polygon": "%s 邊形圍欄，%s 格²",
+  "gui.mcslime.corral.wall_now": "圍牆：第 %s 級（高 %s 格）",
+  "gui.mcslime.corral.balance": "錢包：%s 綠寶石",
+  "gui.mcslime.corral.wall_up": "圍牆升到 %s 級（%s）",
+  "gui.mcslime.corral.wall_max": "圍牆已是最高",
+  "gui.mcslime.corral.wall_down": "降低圍牆",
+  "gui.mcslime.corral.air_net_on": "加裝空中網（%s）",
+  "gui.mcslime.corral.air_net_off": "拆掉空中網",
+  "gui.mcslime.corral.solar_on": "加裝太陽能護罩（%s）",
+  "gui.mcslime.corral.solar_off": "拆掉太陽能護罩",
+  "gui.mcslime.corral.remove": "拆除圍欄",
+  "gui.mcslime.corral.remove_confirm": "再按一次拆除（退還 %s）",
+  "gui.mcslime.corral.hint": "有翅膀的史萊姆跳得過 2 格高的牆",
+  "message.mcslime.corral.no_money": "錢包裡的綠寶石不夠（需要 %s）",
+  "message.mcslime.corral.removed": "圍欄已拆除"
 }

@@ -102,6 +102,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioAllChickens(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_fx".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioFx(server));
+            } else if ("review_corral".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioStage5Farm(server));
             } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -159,6 +163,10 @@ public final class StageCaptureHelper {
             tickStageAllChickens(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
             tickStageVacuum(mc, server, t);
+        } else if ("review_fx".equals(CAPTURE_STAGE)) {
+            tickStageFx(mc, server, t);
+        } else if ("review_corral".equals(CAPTURE_STAGE)) {
+            tickStageCorral(mc, server, t);
         } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
             tickStage5Farm(mc, server, t);
         } else if ("review_closeup".equals(CAPTURE_STAGE)) {
@@ -494,6 +502,149 @@ public final class StageCaptureHelper {
         } else if (t == 90) {
             grab(mc, "quantum_idle.png");
         } else if (t == 96) {
+            mc.stop();
+        }
+    }
+
+    // Partner：可升級圍欄＋管理介面，-Dmcslime.captureStage=review_corral
+    private static String corralId = null;
+
+    private static void setupStudioCorral(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        for (var z : java.util.List.copyOf(data.getZones())) data.removeZone(z.id());
+        var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(0.5, 0.5, 4.0, groundY, 1, false, false, false);
+        data.addZone(zone);
+        corralId = zone.id();
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.RANCH_ZONING_TOOL.get()));
+        player.getInventory().setSelectedSlot(0);
+        net.minecraft.world.entity.EntityType<?>[] kinds = {McSlimeEntities.PHOSPHOR_SLIME.get(), McSlimeEntities.BATTY_SLIME.get(),
+                McSlimeEntities.FLUTTER_SLIME.get(), McSlimeEntities.PINK_SLIME.get(), McSlimeEntities.PINK_SLIME.get()};
+        for (int i = 0; i < kinds.length; i++) {
+            @SuppressWarnings("unchecked")
+            net.minecraft.world.entity.EntityType<BaseSlimeEntity> type = (net.minecraft.world.entity.EntityType<BaseSlimeEntity>) kinds[i];
+            BaseSlimeEntity s = type.create(level, EntitySpawnReason.COMMAND);
+            if (s != null) {
+                double a = i * Math.PI * 2 / kinds.length;
+                s.setPos(0.5 + Math.cos(a) * 1.8, groundY, 0.5 + Math.sin(a) * 1.8);
+                level.addFreshEntity(s);
+            }
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageCorral(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 3.2, 10.5, 180.0F, 24.0F);
+        } else if (t >= 40 && t <= 120 && t % 20 == 0) {
+            grab(mc, "corral_lv1_" + t + ".png");
+        } else if (t == 124) {
+            setCamera(server, 0.5, groundY, 0.5, 180.0F, 10.0F);
+        } else if (t == 134) {
+            com.pryuan.mcslime.client.ClientScreenOpener.openNearestCorral.getAsBoolean();
+        } else if (t == 146) {
+            grab(mc, "corral_ui_lv1.png");
+        } else if (t == 150) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                com.pryuan.mcslime.network.McSlimeNetwork.handleCorralAction(p, corralId, 0);
+                com.pryuan.mcslime.network.McSlimeNetwork.handleCorralAction(p, corralId, 0);
+                com.pryuan.mcslime.network.McSlimeNetwork.handleCorralAction(p, corralId, 2);
+                com.pryuan.mcslime.network.McSlimeNetwork.handleCorralAction(p, corralId, 3);
+            });
+        } else if (t == 162) {
+            grab(mc, "corral_ui_upgraded.png");
+        } else if (t == 166) {
+            mc.gui.setScreen(null);
+            setCamera(server, 0.5, groundY + 3.2, 10.5, 180.0F, 24.0F);
+        } else if (t >= 190 && t <= 250 && t % 20 == 10) {
+            grab(mc, "corral_lv3_" + t + ".png");
+        } else if (t == 256) {
+            mc.stop();
+        }
+    }
+
+    // Partner：自製粒子、液態雲／蛋白、跳躍移動、能力審核，-Dmcslime.captureStage=review_fx
+    private static void setupStudioFx(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity
+                    || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        // close-up pair: Yolky & Sloomber
+        spawnStudioSlime(level, McSlimeEntities.YOLKY_SLIME.get(), -0.9, groundY, 0.0, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.SLOOMBER_SLIME.get(), 0.9, groundY, 0.0, SlimeExpression.SLEEPING);
+        // particle row (display slimes keep their ambience)
+        net.minecraft.world.entity.EntityType<?>[] row = {McSlimeEntities.FIRE_SLIME.get(), McSlimeEntities.RAD_SLIME.get(),
+                McSlimeEntities.CRYSTAL_SLIME.get(), McSlimeEntities.DERVISH_SLIME.get(), McSlimeEntities.QUANTUM_SLIME.get(),
+                McSlimeEntities.PHOSPHOR_SLIME.get(), McSlimeEntities.HONEY_SLIME.get(), McSlimeEntities.BOOM_SLIME.get()};
+        for (int i = 0; i < row.length; i++) {
+            @SuppressWarnings("unchecked")
+            net.minecraft.world.entity.EntityType<BaseSlimeEntity> type = (net.minecraft.world.entity.EntityType<BaseSlimeEntity>) row[i];
+            spawnStudioSlime(level, type, -5.25 + i * 1.5, groundY, -6.0, SlimeExpression.NEUTRAL);
+        }
+        // hoppers (with AI) far to the side
+        for (int i = 0; i < 4; i++) {
+            BaseSlimeEntity s = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+            if (s != null) {
+                s.setPos(12.0 + i * 1.6, groundY, -2.0 + (i % 2));
+                level.addFreshEntity(s);
+            }
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageFx(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY - 0.4, 3.0, 180.0F, 14.0F);
+        } else if (t == 44) {
+            grab(mc, "fx_yolky_sloomber.png");
+        } else if (t == 50) {
+            setCamera(server, -0.9, groundY - 0.9, 1.7, 180.0F, 18.0F);
+        } else if (t == 70) {
+            grab(mc, "fx_yolky_close.png");
+        } else if (t == 74) {
+            setCamera(server, 0.9, groundY - 0.9, 1.7, 180.0F, 18.0F);
+        } else if (t == 94) {
+            grab(mc, "fx_sloomber_close.png");
+        } else if (t == 100) {
+            setCamera(server, 0.0, groundY - 0.2, -1.5, 180.0F, 12.0F);
+        } else if (t == 130) {
+            grab(mc, "fx_particles_row.png");
+        } else if (t == 132) {
+            server.execute(() -> {
+                for (Entity e : server.overworld().getAllEntities()) {
+                    if (e instanceof BaseSlimeEntity b && b.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.BOOM) {
+                        com.pryuan.mcslime.entity.slime.SlimeAbilities.boomShockwave(b, server.overworld());
+                    }
+                    if (e instanceof BaseSlimeEntity b && b.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.DERVISH) {
+                        com.pryuan.mcslime.entity.slime.SlimeAbilities.dervishWhirl(b, server.overworld());
+                    }
+                }
+            });
+        } else if (t == 135) {
+            grab(mc, "fx_boom_dervish.png");
+        } else if (t == 140) {
+            setTime(server, 18000);
+        } else if (t == 166) {
+            grab(mc, "fx_particles_night.png");
+        } else if (t == 170) {
+            setTime(server, 6000);
+            setCamera(server, 14.4, groundY + 0.2, 4.5, 180.0F, 10.0F);
+        } else if (t >= 196 && t <= 216 && t % 4 == 0) {
+            grab(mc, "fx_hop_" + t + ".png");
+        } else if (t == 224) {
             mc.stop();
         }
     }

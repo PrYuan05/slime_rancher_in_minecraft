@@ -38,7 +38,8 @@ public class CorralZoneSavedData extends SavedData {
             boolean highWalls,
             boolean airNet,
             boolean solarShield,
-            int tierLevel
+            int tierLevel,
+            int wallLevel
     ) {
         public static final Codec<CorralZone> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.STRING.fieldOf("id").forGetter(CorralZone::id),
@@ -51,20 +52,63 @@ public class CorralZoneSavedData extends SavedData {
                 Codec.BOOL.fieldOf("high_walls").forGetter(CorralZone::highWalls),
                 Codec.BOOL.fieldOf("air_net").forGetter(CorralZone::airNet),
                 Codec.BOOL.fieldOf("solar_shield").forGetter(CorralZone::solarShield),
-                Codec.INT.fieldOf("tier").forGetter(CorralZone::tierLevel)
+                Codec.INT.fieldOf("tier").forGetter(CorralZone::tierLevel),
+                Codec.INT.optionalFieldOf("wall_level", 0).forGetter(CorralZone::wallLevel)
         ).apply(inst, CorralZone::new));
 
+        /** Wall upgrade level 1..3 (old saves: highWalls -> 2). */
+        public int effectiveWallLevel() {
+            if (wallLevel > 0) return Math.min(MAX_WALL_LEVEL, wallLevel);
+            return highWalls ? 2 : 1;
+        }
+
+        /** Wall height in blocks per level: 2 / 3.5 / 5 (winged slimes hop over 2-block walls). */
         public double wallHeight() {
-            return highWalls ? 4.0 : 2.0;
+            return switch (effectiveWallLevel()) {
+                case 2 -> 3.5;
+                case 3 -> 5.0;
+                default -> 2.0;
+            };
+        }
+
+        public CorralZone withWallLevel(int level) {
+            int lv = Math.max(1, Math.min(MAX_WALL_LEVEL, level));
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, lv >= 2, airNet, solarShield, tierLevel, lv);
+        }
+
+        public CorralZone withAirNet(boolean on) {
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, on, solarShield, tierLevel, effectiveWallLevel());
+        }
+
+        public CorralZone withSolarShield(boolean on) {
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, on, tierLevel, effectiveWallLevel());
+        }
+
+        /** Emeralds spent on this corral's upgrades (refund base when removing). */
+        public int upgradeValue() {
+            int v = 0;
+            for (int lv = 2; lv <= effectiveWallLevel(); lv++) v += wallUpgradeCost(lv);
+            if (airNet) v += AIR_NET_COST;
+            if (solarShield) v += SOLAR_SHIELD_COST;
+            return v;
         }
 
         public static CorralZone polygon(List<Vertex2D> verts, double baseY, int tier, boolean highWalls, boolean airNet, boolean solarShield) {
-            return new CorralZone(UUID.randomUUID().toString(), false, List.copyOf(verts), 0, 0, 0, baseY, highWalls, airNet, solarShield, tier);
+            return new CorralZone(UUID.randomUUID().toString(), false, List.copyOf(verts), 0, 0, 0, baseY, highWalls, airNet, solarShield, tier, highWalls ? 2 : 1);
         }
 
         public static CorralZone circle(double cx, double cz, double radius, double baseY, int tier, boolean highWalls, boolean airNet, boolean solarShield) {
-            return new CorralZone(UUID.randomUUID().toString(), true, List.of(), cx, cz, radius, baseY, highWalls, airNet, solarShield, tier);
+            return new CorralZone(UUID.randomUUID().toString(), true, List.of(), cx, cz, radius, baseY, highWalls, airNet, solarShield, tier, highWalls ? 2 : 1);
         }
+    }
+
+    // ---- Corral upgrades (paid from the Emerald Pouch) ----
+    public static final int MAX_WALL_LEVEL = 3;
+    public static final int AIR_NET_COST = 30;
+    public static final int SOLAR_SHIELD_COST = 25;
+
+    public static int wallUpgradeCost(int toLevel) {
+        return toLevel == 2 ? 20 : (toLevel == 3 ? 40 : 0);
     }
 
     public record BarrierResult(boolean blocked, double newX, double newZ, double newVx, double newVz) {}
@@ -96,6 +140,37 @@ public class CorralZoneSavedData extends SavedData {
     public void addZone(CorralZone zone) {
         zones.add(zone);
         setDirty();
+    }
+
+    public java.util.Optional<CorralZone> find(String id) {
+        return zones.stream().filter(z -> z.id().equals(id)).findFirst();
+    }
+
+    public void replaceZone(CorralZone zone) {
+        for (int i = 0; i < zones.size(); i++) {
+            if (zones.get(i).id().equals(zone.id())) {
+                zones.set(i, zone);
+                setDirty();
+                return;
+            }
+        }
+    }
+
+    /** Horizontal distance from (x, z) to the corral's wall line (0 on the wall). */
+    public static double distanceToWall(CorralZone zone, double x, double z) {
+        if (zone.circle()) {
+            return Math.abs(Math.hypot(x - zone.centerX(), z - zone.centerZ()) - zone.radius());
+        }
+        double best = Double.MAX_VALUE;
+        List<Vertex2D> v = zone.vertices();
+        for (int i = 0; i < v.size(); i++) {
+            Vertex2D a = v.get(i), b = v.get((i + 1) % v.size());
+            double ex = b.x() - a.x(), ez = b.z() - a.z();
+            double len2 = ex * ex + ez * ez;
+            double t = len2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((x - a.x()) * ex + (z - a.z()) * ez) / len2));
+            best = Math.min(best, Math.hypot(x - (a.x() + ex * t), z - (a.z() + ez * t)));
+        }
+        return best;
     }
 
     public boolean removeZone(String id) {
@@ -279,6 +354,14 @@ public class CorralZoneSavedData extends SavedData {
                 return;
             }
         }
+    }
+
+    public static boolean isUnderSolarShield(ServerLevel level, Mob mob) {
+        for (CorralZone z : get(level).zones) {
+            if (z.solarShield() && mob.getY() >= z.baseY() - 1 && mob.getY() <= z.baseY() + z.wallHeight() + 1
+                    && isInsideHorizontally(z, mob.getX(), mob.getZ())) return true;
+        }
+        return false;
     }
 
     public static boolean isInsideHorizontally(CorralZone zone, double x, double z) {

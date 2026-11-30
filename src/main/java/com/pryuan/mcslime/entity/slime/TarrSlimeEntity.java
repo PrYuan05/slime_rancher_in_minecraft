@@ -102,6 +102,12 @@ public class TarrSlimeEntity extends PathfinderMob {
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    /** Slimes are bouncy: no fall damage. */
+    @Override
+    public boolean causeFallDamage(double fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return false;
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         triggerBite();
@@ -131,6 +137,19 @@ public class TarrSlimeEntity extends PathfinderMob {
         }
         if (!this.isNoAi()) {
             com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
+        }
+
+        // pounce: when chasing a target on the ground, lunge forward with a hop now and then
+        LivingEntity chase = getTarget();
+        if (chase != null && chase.isAlive() && this.onGround() && !isNoAi() && this.tickCount % 24 == 0) {
+            double dsq = distanceToSqr(chase);
+            if (dsq > 2.0D && dsq < 64.0D) {
+                net.minecraft.world.phys.Vec3 d = chase.position().subtract(this.position());
+                double len = Math.sqrt(dsq);
+                this.setDeltaMovement(d.x / len * 0.5D, 0.42D, d.z / len * 0.5D);
+                this.needsSync = true;
+                triggerBite();
+            }
         }
 
         int bt = getBiteTicks();

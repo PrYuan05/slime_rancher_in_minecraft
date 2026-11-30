@@ -41,6 +41,7 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);
         modEventBus.addListener(this::onRegisterGuiLayers);
+        modEventBus.addListener(this::onRegisterParticles);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
     }
@@ -49,6 +50,46 @@ public class McSlimeClient {
         ClientScreenOpener.openPouch = () -> Minecraft.getInstance().gui.setScreen(new EmeraldPouchScreen());
         ClientScreenOpener.openSlimepedia = () -> Minecraft.getInstance().gui.setScreen(new SlimepediaScreen());
         ClientScreenOpener.openRefinery = pos -> Minecraft.getInstance().gui.setScreen(new RefineryScreen(pos));
+        ClientScreenOpener.openNearestCorral = () -> {
+            var player = Minecraft.getInstance().player;
+            if (player == null) return false;
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone best = null;
+            double bestD = 3.0;
+            for (var z : com.pryuan.mcslime.client.render.CorralZoneClientCache.getZones()) {
+                if (Math.abs(player.getY() - z.baseY()) > 8) continue;
+                double d = com.pryuan.mcslime.ranch.CorralZoneSavedData.isInsideHorizontally(z, player.getX(), player.getZ())
+                        ? 0.0 : com.pryuan.mcslime.ranch.CorralZoneSavedData.distanceToWall(z, player.getX(), player.getZ());
+                if (d <= bestD) { bestD = d; best = z; }
+            }
+            if (best == null) return false;
+            Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.CorralManagerScreen(best.id()));
+            return true;
+        };
+    }
+
+    private void onRegisterParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.EMBER.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.EMBER);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.BOOM_SPARK.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.BOOM_SPARK);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.SHOCKWAVE.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.SHOCKWAVE);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.RAD_MOTE.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.RAD_MOTE);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.CRYSTAL_GLINT.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CRYSTAL_GLINT);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.PETAL.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.PETAL);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.WIND.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WIND);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.QUANTUM.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.QUANTUM);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.DREAM.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.DREAM);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.HONEY_DRIP.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.HONEY_DRIP);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.GLOW.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.GLOW);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.FEATHER.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.FEATHER);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.VAC_SWIRL.get(),
+                com.pryuan.mcslime.client.particle.VacSwirlParticle.Provider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
+                com.pryuan.mcslime.client.particle.SlimeFxParticle.GooProvider::new);
+    }
+
+    private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
+                              net.minecraft.core.particles.SimpleParticleType type,
+                              com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind kind) {
+        event.registerSpriteSet(type, sprites -> new com.pryuan.mcslime.client.particle.SlimeFxParticle.Provider(sprites, kind));
     }
 
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

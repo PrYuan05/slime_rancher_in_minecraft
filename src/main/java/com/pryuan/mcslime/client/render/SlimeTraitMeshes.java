@@ -324,28 +324,28 @@ public final class SlimeTraitMeshes {
                             emitRadAuraShell(pose, vc, shellP, animSec, isNight ? 0.42f : 0.30f);
                         }
                         if (hasCrystal) {
-                            emitCrystalShimmerAndSparkles(pose, vc, shellP, hasHoney || hasAngler, hasRock, animSec, isNight ? 0.85f : 0.65f);
+                            // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
                         if (hasFire) {
                             emitFireFlameCrownAndEmbers(pose, vc, shellP, animSec, isNight ? 0.92f : 0.78f);
                         }
                         if (hasQuantum) {
-                            emitQuantumSparkles(pose, vc, shellP, animSec, glowAlpha * 0.75f);
+                            // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
                         if (hasDervish) {
-                            emitDervishCycloneSwirls(pose, vc, shellP, animSec, isNight ? 0.68f : 0.50f);
+                            // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
                         if (hasMosaic) {
-                            emitMosaicSparkles(pose, vc, shellP, animSec, isNight ? 0.90f : 0.72f);
+                            // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
                         if (hasYolky) {
                             emitYolkyCoreGlow(pose, vc, shellP, animSec, isNight ? 0.68f : 0.46f);
                         }
                         if (hasTwin) {
-                            emitTwinOrbSparkles(pose, vc, shellP, animSec, glowAlpha * 0.70f);
+                            // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
                         if (hasSloomber) {
-                            emitSloomberSleepAura(pose, vc, shellP, animSec, isNight ? 0.88f : 0.60f);
+                            // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
                     });
         }
@@ -1088,16 +1088,7 @@ public final class SlimeTraitMeshes {
         emitTranslucentBox(pose, vc, center, b,
                 r, r, r * 0.74f, r * 0.74f, r, BOOM_CRACK, alpha * 0.48f, full);
 
-        // 頭頂與雙側 4 顆懸浮跳動火花（充能感）
-        for (int i = 0; i < 4; i++) {
-            float ang = animSec * 1.4f + i * 1.57f;
-            float sy = 6.5f + ((animSec * 3.5f + i * 1.7f) % 5.5f);
-            float sx = (float) Math.cos(ang) * 6.8f;
-            float sz = (float) Math.sin(ang) * 6.8f;
-            float spR = 0.42f;
-            emitTranslucentBox(pose, vc, new float[]{sx, sy, sz}, b, spR, spR, spR * 0.6f, spR * 0.6f, spR * 1.6f,
-                    BOOM_CRACK, alpha * 0.85f, full);
-        }
+        // (sparks are now BOOM_SPARK particles: SlimeAbilities.clientTick)
     }
 
     // =========================================================================
@@ -1418,17 +1409,7 @@ public final class SlimeTraitMeshes {
             emitBlob(pose, vc, new float[]{base[0] + sx * 3, base[1] + 7.2f * len, base[2] + sz * 3}, r * 0.22f, r * 0.42f, r * 0.22f,
                     FIRE_GOLD, FIRE_GOLD, FIRE_ORANGE, alpha * 0.85f, full, OverlayTexture.NO_OVERLAY);
         }
-        // 3. 12 顆從岩漿身上升起的火焰粒子
-        for (int i = 0; i < 12; i++) {
-            float phase = (animSec * 0.95f + i * (1.0f / 12.0f)) % 1.0f;
-            float ang = animSec * 1.2f + i * (float) (Math.PI * 2.0 / 12.0);
-            float rad = 4.2f + (i % 3) * 1.8f + (1f - phase) * 1.2f;
-            float y = 1.2f + phase * 10.5f;
-            float spR = (0.34f + (i % 2) * 0.14f) * (1.15f - phase * 0.55f);
-            float[] pCol = (i % 3 == 0) ? FIRE_RED : ((i % 3 == 1) ? FIRE_ORANGE : FIRE_GOLD);
-            emitBlob(pose, vc, new float[]{(float) Math.cos(ang) * rad, y, (float) Math.sin(ang) * rad},
-                    spR, spR * 1.4f, spR, pCol, pCol, pCol, alpha * (1f - phase * 0.85f), full, OverlayTexture.NO_OVERLAY);
-        }
+        // (rising embers are now EMBER particles: SlimeAbilities.clientTick)
     }
 
     // =========================================================================
@@ -1687,48 +1668,72 @@ public final class SlimeTraitMeshes {
     //  19. YOLKY — 1.9× 不規則荷包蛋蛋白底盤 ＋ 暖金蛋黃內光
     // =========================================================================
 
+    /**
+     * Yolky egg white as a liquid pool: one smooth surface (radial grid with smooth normals) — thick around
+     * the yolk, thinning outward and ending in a rounded, wobbling meniscus edge; slow ripples run outward
+     * and a wet highlight follows the surface curvature.
+     */
     private static void emitYolkyEggWhiteSkirt(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float animSec, int light, int overlay) {
-        int segs = 20;
-        float[] cTop = YOLKY_WHITE;
-        float[] cRim = YOLKY_CREAM;
-        float[] cBot = darken(YOLKY_CREAM, 0.85f);
-        float[] center = {0f, 0.05f, 0f};
-
-        for (int i = 0; i < segs; i++) {
-            float a0 = i * (float) (2.0 * Math.PI / segs);
-            float a1 = (i + 1) * (float) (2.0 * Math.PI / segs);
-            float wave0 = 1.0f + 0.22f * (float) Math.sin(a0 * 3.0f + 0.4f)
-                    + 0.12f * (float) Math.cos(a0 * 5.0f - 0.8f)
-                    + 0.08f * (float) Math.sin(a0 * 2.0f + 1.1f)
-                    + 0.05f * (float) Math.cos(animSec * 1.5f + a0 * 2f);
-            float wave1 = 1.0f + 0.22f * (float) Math.sin(a1 * 3.0f + 0.4f)
-                    + 0.12f * (float) Math.cos(a1 * 5.0f - 0.8f)
-                    + 0.08f * (float) Math.sin(a1 * 2.0f + 1.1f)
-                    + 0.05f * (float) Math.cos(animSec * 1.5f + a1 * 2f);
-            float rOut0 = 12.6f * wave0;
-            float rOut1 = 12.6f * wave1;
-            float rIn = 5.2f;
-            float hIn = 1.25f;
-            float hOut = 0.72f;
-
-            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
-            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
-
-            float[] it0 = {rIn * c0, hIn, rIn * s0};
-            float[] it1 = {rIn * c1, hIn, rIn * s1};
-            float[] ot0 = {rOut0 * c0, hOut, rOut0 * s0};
-            float[] ot1 = {rOut1 * c1, hOut, rOut1 * s1};
-
-            float[] ib0 = {rIn * c0, center[1], rIn * s0};
-            float[] ib1 = {rIn * c1, center[1], rIn * s1};
-            float[] ob0 = {rOut0 * c0, center[1], rOut0 * s0};
-            float[] ob1 = {rOut1 * c1, center[1], rOut1 * s1};
-
-            putQuadAutoNormal(pose, vc, it0, ot0, ot1, it1, cTop, 1f, light, overlay);
-            putQuadAutoNormal(pose, vc, ib1, ob1, ob0, ib0, cBot, 1f, light, overlay);
-            putQuadAutoNormal(pose, vc, ot0, ob0, ob1, ot1, cRim, 1f, light, overlay);
+        final int RU = 10, SEG = 44;
+        float[][][] P = new float[RU + 1][SEG + 1][];
+        float[][][] N = new float[RU + 1][SEG + 1][];
+        for (int j = 0; j <= SEG; j++) {
+            float th = j * (float) (2.0 * Math.PI / SEG);
+            float rEdge = 12.6f * (1.0f + 0.10f * (float) Math.sin(th * 3.0f + 0.4f) + 0.06f * (float) Math.cos(th * 5.0f - 0.8f)
+                    + 0.035f * (float) Math.sin(th * 2.0f + animSec * 0.9f) + 0.02f * (float) Math.sin(th * 7.0f - animSec * 1.7f));
+            for (int i = 0; i <= RU; i++) {
+                float u = i / (float) RU;
+                float r = 4.0f + (rEdge - 4.0f) * u;
+                float h;
+                if (u < 0.82f) {
+                    h = 1.45f - 0.55f * u;
+                } else {
+                    float k = (u - 0.82f) / 0.18f;
+                    h = (1.45f - 0.55f * 0.82f) * (float) Math.sqrt(Math.max(0.0f, 1.0f - k * k)) + 0.03f;
+                }
+                h += 0.10f * (float) Math.sin(u * 13.0f - animSec * 2.2f) * (1.0f - u) * (u < 0.82f ? 1f : 0f);
+                P[i][j] = new float[]{r * (float) Math.cos(th), h, r * (float) Math.sin(th)};
+            }
         }
+        for (int i = 0; i <= RU; i++) {
+            for (int j = 0; j <= SEG; j++) {
+                float[] a0 = P[Math.max(0, i - 1)][j], a1 = P[Math.min(RU, i + 1)][j];
+                float[] b0 = P[i][(j + SEG - 1) % SEG], b1 = P[i][(j + 1) % SEG];
+                float ux = a1[0] - a0[0], uy = a1[1] - a0[1], uz = a1[2] - a0[2];
+                float vx = b1[0] - b0[0], vy = b1[1] - b0[1], vz = b1[2] - b0[2];
+                float[] n = SlimeBodyMesh.norm(vy * uz - vz * uy, vz * ux - vx * uz, vx * uy - vy * ux);
+                if (n[1] < 0) n = new float[]{-n[0], -n[1], -n[2]};
+                N[i][j] = n;
+            }
+        }
+        float[] shine = SlimeBodyMesh.norm(-0.35f, 0.85f, -0.4f);
+        for (int i = 0; i < RU; i++) {
+            for (int j = 0; j < SEG; j++) {
+                int[][] idx = {{i, j}, {i, j + 1}, {i + 1, j + 1}, {i + 1, j}};
+                for (int[] q : idx) {
+                    float[] p = P[q[0]][q[1]], n = N[q[0]][q[1]];
+                    float u = q[0] / (float) RU;
+                    float[] col = lerp3(YOLKY_WHITE, YOLKY_CREAM, Math.min(1f, u * 1.1f));
+                    float spec = Math.max(0f, n[0] * shine[0] + n[1] * shine[1] + n[2] * shine[2]);
+                    spec = (float) Math.pow(spec, 18.0);
+                    col = lerp3(col, new float[]{1f, 1f, 0.98f}, Math.min(0.8f, spec));
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                }
+            }
+        }
+        // underside (flat, rarely seen)
+        float[] cBot = darken(YOLKY_CREAM, 0.85f);
+        for (int j = 0; j < SEG; j++) {
+            float[] o0 = P[RU][j], o1 = P[RU][j + 1];
+            putQuadAutoNormal(pose, vc, new float[]{0f, 0.02f, 0f}, new float[]{o1[0], 0.02f, o1[2]},
+                    new float[]{o0[0], 0.02f, o0[2]}, new float[]{0f, 0.02f, 0f}, cBot, 1f, light, overlay);
+        }
+    }
+
+    private static float[] lerp3(float[] a, float[] b, float t) {
+        return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t};
     }
 
     private static void emitYolkyCoreGlow(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
@@ -1776,20 +1781,53 @@ public final class SlimeTraitMeshes {
     //  21. SLOOMBER — 夢境雲朵底座裙 ＋ 粉藍夢幻星芒與夜間柔光
     // =========================================================================
 
+    /**
+     * Sloomber's cloud as one soft, flowing roll of foam around the bottom: a tube whose thickness swells
+     * and shrinks around the body and slowly churns over time (no separate balls), smooth-shaded,
+     * white on top blending into the pink/lilac underside.
+     */
     private static void emitSloomberCloudSkirt(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float animSec, int light, int overlay) {
-        // Partner 修改：硬邊方塊 → 9 顆大小不一、互相重疊的圓雲球（白 → 淡粉），包住身體下半圈
-        int puffs = 9;
-        for (int i = 0; i < puffs; i++) {
-            float az = i * (360f / puffs) + 10f;
-            float bob = (float) Math.sin(animSec * 1.4f + i * 0.9f) * 0.25f;
+        final int SEG = 48, RING = 10;
+        float[][][] P = new float[SEG + 1][RING + 1][];
+        float[][][] N = new float[SEG + 1][RING + 1][];
+        float[][][] C = new float[SEG + 1][RING + 1][];
+        float[] top = lighten(SLOOM_CLOUD, 0.45f);
+        for (int i = 0; i <= SEG; i++) {
+            float phi = i * (float) (2.0 * Math.PI / SEG);
+            float az = (float) Math.toDegrees(phi);
             float[] a = surfaceAnchor(az, 0.16f, shellP);
-            a[0] *= 1.12f;
-            a[2] *= 1.12f;
-            float r = 2.4f + (i % 3) * 0.55f;
-            a[1] = r * 0.55f + bob;
-            float[] cMain = (i % 3 == 0) ? SLOOM_PINK : SLOOM_CLOUD;
-            emitBlob(pose, vc, a, r, r * 0.82f, r, lighten(cMain, 0.35f), lighten(cMain, 0.15f), cMain, 1f, light, overlay);
+            float rad = (float) Math.sqrt(a[0] * a[0] + a[2] * a[2]) * 1.10f;
+            float dx = (float) Math.sin(phi), dz = (float) Math.cos(phi);
+            if (rad > 1e-3f) { dx = a[0] / (rad / 1.10f); dz = a[2] / (rad / 1.10f); }
+            float rt = 2.55f + 0.55f * (float) Math.sin(phi * 3.0f + animSec * 1.1f)
+                    + 0.35f * (float) Math.sin(phi * 5.0f - animSec * 0.7f + 1.0f)
+                    + 0.22f * (float) Math.sin(phi * 9.0f + animSec * 1.9f);
+            float cy = rt * 0.62f + 0.18f * (float) Math.sin(animSec * 1.3f + phi * 2.0f);
+            float pinkMix = 0.35f + 0.35f * (float) Math.sin(phi * 2.0f + 0.6f);
+            float[] under = lerp3(SLOOM_CLOUD, SLOOM_PINK, pinkMix);
+            for (int k = 0; k <= RING; k++) {
+                float psi = k * (float) (2.0 * Math.PI / RING);
+                float cr = (float) Math.cos(psi), sr = (float) Math.sin(psi);
+                float ox = cr * rt, oy = sr * rt * 0.80f;
+                P[i][k] = new float[]{dx * (rad + ox), cy + oy, dz * (rad + ox)};
+                N[i][k] = SlimeBodyMesh.norm(dx * cr, sr * 1.25f, dz * cr);
+                float up = 0.5f + 0.5f * sr;
+                C[i][k] = lerp3(under, top, up * up);
+            }
+        }
+        float[] shine = SlimeBodyMesh.norm(-0.35f, 0.85f, -0.4f);
+        for (int i = 0; i < SEG; i++) {
+            for (int k = 0; k < RING; k++) {
+                int[][] q4 = {{i, k}, {i, k + 1}, {i + 1, k + 1}, {i + 1, k}};
+                for (int[] q : q4) {
+                    float[] p = P[q[0]][q[1]], n = N[q[0]][q[1]];
+                    float spec = (float) Math.pow(Math.max(0f, n[0] * shine[0] + n[1] * shine[1] + n[2] * shine[2]), 10.0);
+                    float[] col = lerp3(C[q[0]][q[1]], new float[]{1f, 1f, 1f}, Math.min(0.6f, spec));
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                }
+            }
         }
     }
 

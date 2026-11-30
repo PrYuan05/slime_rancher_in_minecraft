@@ -228,5 +228,22 @@
   "block.mcslime.garden_rail": "Garden Rail Paver",
   "block.mcslime.garden_dome": "Garden Depositor Dome",
   "item.mcslime.garden_rail": "Garden Rail Paver",
-  "item.mcslime.garden_dome": "Garden Depositor Dome"
+  "item.mcslime.garden_dome": "Garden Depositor Dome",
+  "gui.mcslime.corral.title": "Corral",
+  "gui.mcslime.corral.shape_circle": "Round corral, radius %s",
+  "gui.mcslime.corral.shape_polygon": "%s-sided corral, %s blocks²",
+  "gui.mcslime.corral.wall_now": "Walls: level %s (%s blocks high)",
+  "gui.mcslime.corral.balance": "Pouch: %s emeralds",
+  "gui.mcslime.corral.wall_up": "Walls to Lv%s (%s)",
+  "gui.mcslime.corral.wall_max": "Walls at max",
+  "gui.mcslime.corral.wall_down": "Lower walls",
+  "gui.mcslime.corral.air_net_on": "Add Air Net (%s)",
+  "gui.mcslime.corral.air_net_off": "Remove Air Net",
+  "gui.mcslime.corral.solar_on": "Add Solar Shield (%s)",
+  "gui.mcslime.corral.solar_off": "Remove Solar Shield",
+  "gui.mcslime.corral.remove": "Remove corral",
+  "gui.mcslime.corral.remove_confirm": "Click again to remove (refund %s)",
+  "gui.mcslime.corral.hint": "Winged slimes hop over 2-block walls",
+  "message.mcslime.corral.no_money": "Not enough emeralds in the pouch (need %s)",
+  "message.mcslime.corral.removed": "Corral removed"
 }

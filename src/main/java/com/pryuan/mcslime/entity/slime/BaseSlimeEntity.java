@@ -64,7 +64,7 @@ import java.util.UUID;
  * - Never starves to death; deep pet bonding (petting, friendship Lv.1-5, wearable accessories, companion follow + buffs)
  * - Procedural Squash & Stretch hop animation + dynamic facial expressions
  */
-public class BaseSlimeEntity extends PathfinderMob {
+public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper {
     private static final EntityDataAccessor<String> DATA_SPECIES =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> DATA_EXPRESSION =
@@ -109,9 +109,79 @@ public class BaseSlimeEntity extends PathfinderMob {
     @Nullable
     protected UUID ownerUuid;
 
+    /** Hop movement state (see SlimeHopMoveControl): where the slime wants to hop, how eagerly. */
+    @Nullable
+    protected Vec3 hopTarget;
+    protected double hopSpeed = 1.0D;
+    protected boolean chasingFood = false;
+
     public BaseSlimeEntity(EntityType<? extends BaseSlimeEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
+        this.moveControl = new SlimeHopMoveControl(this, this);
+    }
+
+    @Override
+    public void setHopTarget(@Nullable Vec3 target, double speed) {
+        this.hopTarget = target;
+        this.hopSpeed = speed;
+    }
+
+    /** True for this slime's species, or either half of a Largo. */
+    public boolean hasSpecies(SlimeSpecies species) {
+        return getSpecies() == species;
+    }
+
+    /** Slimes are bouncy: no fall damage. */
+    @Override
+    public boolean causeFallDamage(double fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return hasSpecies(SlimeSpecies.FIRE) || super.fireImmune();
+    }
+
+    protected boolean hasWings() {
+        return hasSpecies(SlimeSpecies.PHOSPHOR) || hasSpecies(SlimeSpecies.BATTY) || hasSpecies(SlimeSpecies.FLUTTER);
+    }
+
+    /**
+     * One hop: turn already done by the move control; jump 1-1.5 blocks high and, when it has somewhere
+     * to go, dash forward toward it. Cotton jumps higher; Puddle bobs gently in water.
+     */
+    protected void performSlimeHop() {
+        double vy;
+        if (hasSpecies(SlimeSpecies.PUDDLE) && this.isInWater()) {
+            vy = 0.18D;
+        } else if (hasWings()) {
+            // winged slimes flutter up ~2.5-3 blocks: they clear basic 2-block corral walls
+            vy = 0.60D + random.nextDouble() * 0.07D;
+        } else if (hasSpecies(SlimeSpecies.COTTON)) {
+            vy = 0.48D + random.nextDouble() * 0.04D;
+        } else {
+            vy = 0.43D + random.nextDouble() * 0.05D;
+        }
+        double hx = 0.0D, hz = 0.0D;
+        if (hopTarget != null) {
+            Vec3 d = new Vec3(hopTarget.x - getX(), 0.0D, hopTarget.z - getZ());
+            double len = d.length();
+            if (len > 0.05D) {
+                double dash = Math.min(len * 0.16D, (0.26D + random.nextDouble() * 0.08D) * Math.min(1.4D, hopSpeed));
+                hx = d.x / len * dash;
+                hz = d.z / len * dash;
+            }
+        }
+        this.setDeltaMovement(hx, vy, hz);
+        this.needsSync = true;
+        playSound(SoundEvents.SLIME_JUMP_SMALL, 0.35F, 1.15F + random.nextFloat() * 0.25F);
+    }
+
+    /** Ticks until the next hop: 10-32, sooner when agitated or chasing food. */
+    protected int nextHopDelay() {
+        boolean eager = chasingFood || getAgitation() >= 50 || hopTarget != null && hopSpeed > 1.05D;
+        return eager ? 10 + random.nextInt(9) : 18 + random.nextInt(15);
     }
 
     public static AttributeSupplier.Builder createSlimeAttributes() {
@@ -503,7 +573,9 @@ public class BaseSlimeEntity extends PathfinderMob {
         if (this.level().isClientSide()) {
             this.oSquish = this.squish;
             this.squish += (this.targetSquish - this.squish) * 0.45F;
-            if (this.onGround() && !this.wasOnGroundLastTick) {
+            boolean justLanded = this.onGround() && !this.wasOnGroundLastTick;
+            SlimeAbilities.clientTick(this, justLanded);
+            if (justLanded) {
                 this.targetSquish = -0.35F;
             } else if (!this.onGround() && this.wasOnGroundLastTick) {
                 this.targetSquish = 0.4F;
@@ -512,13 +584,6 @@ public class BaseSlimeEntity extends PathfinderMob {
             }
             this.wasOnGroundLastTick = this.onGround();
 
-            if (isRadiant() && this.random.nextInt(5) == 0) {
-                this.level().addParticle(ParticleTypes.END_ROD,
-                        getX() + (random.nextDouble() - 0.5) * 0.8,
-                        getY() + 0.4 + random.nextDouble() * 0.5,
-                        getZ() + (random.nextDouble() - 0.5) * 0.8,
-                        0, 0.03, 0);
-            }
             return;
         }
 
@@ -563,20 +628,32 @@ public class BaseSlimeEntity extends PathfinderMob {
             tickCompanionBehavior(serverLevel);
         }
 
-        // 5. Cute slime bouncy hop movement
-        if (this.onGround()) {
+        // 5. Hop movement: wind up (EVENT_ANTICIPATE squash), then a quick hop forward
+        if (this.onGround() || (hasSpecies(SlimeSpecies.PUDDLE) && this.isInWater())) {
+            if (hopCooldown > nextHopDelayCap()) hopCooldown = nextHopDelayCap();
             hopCooldown--;
-            if (hopCooldown == 3) {
+            if (hopCooldown == 4) {
                 serverLevel.broadcastEntityEvent(this, EVENT_ANTICIPATE);
             }
             if (hopCooldown <= 0) {
-                float agitationBoost = 1.0F + (getAgitation() / 180.0F);
-                double jumpY = getSpecies().isWaterDependent() ? 0.18D : (0.34D * agitationBoost);
-                this.setDeltaMovement(this.getDeltaMovement().x, jumpY, this.getDeltaMovement().z);
-                playSound(SoundEvents.SLIME_JUMP_SMALL, 0.35F, 1.15F + random.nextFloat() * 0.25F);
-                hopCooldown = Math.max(12, 45 - (getAgitation() / 3) + random.nextInt(25));
+                performSlimeHop();
+                hopCooldown = nextHopDelay();
             }
+        } else if (hasWings() && this.getDeltaMovement().y < -0.08D) {
+            // winged slimes glide a little on the way down
+            Vec3 v = this.getDeltaMovement();
+            this.setDeltaMovement(v.x, v.y * 0.82D, v.z);
         }
+        tickSpeciesAbilities(serverLevel);
+    }
+
+    private int nextHopDelayCap() {
+        return (chasingFood || getAgitation() >= 50) ? 18 : 32;
+    }
+
+    /** Species abilities (pure slimes and Largos alike, via hasSpecies). */
+    protected void tickSpeciesAbilities(ServerLevel level) {
+        SlimeAbilities.tick(this, level);
     }
 
     @Override
@@ -688,6 +765,7 @@ public class BaseSlimeEntity extends PathfinderMob {
                 }
             }
 
+            chasingFood = bestTarget != null;
             if (bestTarget != null) {
                 setExpression(SlimeExpression.FEEDING);
                 this.getNavigation().moveTo(bestTarget, 1.15D);

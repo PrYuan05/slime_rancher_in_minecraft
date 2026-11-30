@@ -31,6 +31,7 @@ public class McSlimeMod {
         McSlimeBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         McSlimeItems.ITEMS.register(modEventBus);
         McSlimeEntities.ENTITIES.register(modEventBus);
+        com.pryuan.mcslime.registry.McSlimeParticles.PARTICLE_TYPES.register(modEventBus);
         McSlimeAttachments.ATTACHMENTS.register(modEventBus);
         McSlimeCreativeTabs.TABS.register(modEventBus);
         McSlimeGameTests.TEST_FUNCTIONS.register(modEventBus);

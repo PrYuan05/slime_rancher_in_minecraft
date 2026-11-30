@@ -10,6 +10,8 @@ public final class ClientScreenOpener {
     public static Runnable openPouch = () -> {};
     public static Runnable openSlimepedia = () -> {};
     public static java.util.function.Consumer<BlockPos> openRefinery = pos -> {};
+    /** Opens the corral management UI for the corral the player stands in / next to; returns false if none. */
+    public static java.util.function.BooleanSupplier openNearestCorral = () -> false;
 
     public static void openEmeraldPouchScreen() {
         openPouch.run();

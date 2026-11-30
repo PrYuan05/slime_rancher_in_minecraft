@@ -54,6 +54,11 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
         builder.define(DATA_SECONDARY_SPECIES, SlimeSpecies.HONEY.getId());
     }
 
+    @Override
+    public boolean hasSpecies(SlimeSpecies species) {
+        return getSpecies() == species || getSecondarySpecies() == species;
+    }
+
     public SlimeSpecies getSecondarySpecies() {
         return SlimeSpecies.byId(this.entityData.get(DATA_SECONDARY_SPECIES));
     }

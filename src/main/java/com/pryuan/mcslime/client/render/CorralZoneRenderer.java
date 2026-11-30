@@ -83,6 +83,8 @@ public final class CorralZoneRenderer {
                     emitDoubleSidedGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
                             y0, y1, 0.85F, FULL_BRIGHT);
                 }
+                if (zone.airNet()) emitAirNet(pose, vc, zone, pts, y1 + 0.05F);
+                if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, y1 + 0.45F);
             }
         });
 
@@ -118,6 +120,54 @@ public final class CorralZoneRenderer {
             float u0 = (float) i / CYL_SIDES;
             float u1 = (float) (i + 1) / CYL_SIDES;
             quad(pose, vc, x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y1, z0, u0, 1.0F, u1, 0.0F, 1, 1, 1, 1, nx, 0, nz, light);
+        }
+    }
+
+    /** Air Net upgrade: a light-blue rope grid (1-block mesh) spanning the top of the walls. */
+    private static void emitAirNet(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
+                                   List<CorralZoneSavedData.Vertex2D> pts, float y) {
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        for (CorralZoneSavedData.Vertex2D p : pts) {
+            minX = Math.min(minX, p.x()); maxX = Math.max(maxX, p.x());
+            minZ = Math.min(minZ, p.z()); maxZ = Math.max(maxZ, p.z());
+        }
+        float w = 0.05F;
+        for (double gx = Math.ceil(minX); gx <= maxX; gx += 1.0) {
+            for (double gz = Math.floor(minZ); gz < maxZ; gz += 0.5) {
+                if (CorralZoneSavedData.isInsideHorizontally(zone, gx, gz) && CorralZoneSavedData.isInsideHorizontally(zone, gx, gz + 0.5)) {
+                    quad(pose, vc, (float) gx - w, y, (float) gz, (float) gx + w, y, (float) gz, (float) gx + w, y, (float) gz + 0.5F,
+                            (float) gx - w, y, (float) gz + 0.5F, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, FULL_BRIGHT);
+                    quad(pose, vc, (float) gx - w, y, (float) gz + 0.5F, (float) gx + w, y, (float) gz + 0.5F, (float) gx + w, y, (float) gz,
+                            (float) gx - w, y, (float) gz, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, -1, 0, FULL_BRIGHT);
+                }
+            }
+        }
+        for (double gz = Math.ceil(minZ); gz <= maxZ; gz += 1.0) {
+            for (double gx = Math.floor(minX); gx < maxX; gx += 0.5) {
+                if (CorralZoneSavedData.isInsideHorizontally(zone, gx, gz) && CorralZoneSavedData.isInsideHorizontally(zone, gx + 0.5, gz)) {
+                    quad(pose, vc, (float) gx, y, (float) gz + w, (float) gx + 0.5F, y, (float) gz + w, (float) gx + 0.5F, y, (float) gz - w,
+                            (float) gx, y, (float) gz - w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, FULL_BRIGHT);
+                    quad(pose, vc, (float) gx, y, (float) gz - w, (float) gx + 0.5F, y, (float) gz - w, (float) gx + 0.5F, y, (float) gz + w,
+                            (float) gx, y, (float) gz + w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, -1, 0, FULL_BRIGHT);
+                }
+            }
+        }
+    }
+
+    /** Solar Shield upgrade: a warm translucent canopy over the corral. */
+    private static void emitSolarRoof(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
+                                      List<CorralZoneSavedData.Vertex2D> pts, float y) {
+        double cx = 0, cz = 0;
+        for (CorralZoneSavedData.Vertex2D p : pts) { cx += p.x(); cz += p.z(); }
+        cx /= pts.size(); cz /= pts.size();
+        float top = y + 0.6F;
+        int n = pts.size();
+        for (int i = 0; i < n; i++) {
+            CorralZoneSavedData.Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
+            quad(pose, vc, (float) a.x(), y, (float) a.z(), (float) b.x(), y, (float) b.z(), (float) cx, top, (float) cz,
+                    (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, 1, 0, FULL_BRIGHT);
+            quad(pose, vc, (float) b.x(), y, (float) b.z(), (float) a.x(), y, (float) a.z(), (float) cx, top, (float) cz,
+                    (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, -1, 0, FULL_BRIGHT);
         }
     }
 

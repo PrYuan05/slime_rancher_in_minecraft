@@ -62,6 +62,10 @@ public class RanchZoningToolItem extends Item {
             }
             return InteractionResult.SUCCESS;
         }
+        // Right-click (not sneaking) while standing in / next to a corral: open the corral management UI
+        if (level.isClientSide() && com.pryuan.mcslime.client.ClientScreenOpener.openNearestCorral.getAsBoolean()) {
+            return InteractionResult.SUCCESS;
+        }
         return InteractionResult.PASS;
     }
 

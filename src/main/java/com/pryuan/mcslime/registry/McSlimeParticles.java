@@ -1,0 +1,55 @@
+package com.pryuan.mcslime.registry;
+
+import com.mojang.serialization.MapCodec;
+import com.pryuan.mcslime.McSlimeMod;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * The mod's own particles (own pixel-art textures in textures/particle/, own motion in
+ * client/particle/), used instead of vanilla particle effects.
+ */
+public final class McSlimeParticles {
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, McSlimeMod.MODID);
+
+    /** Vacpack suction stream: spirals from the spawn point into (x + dx, y + dy, z + dz). Send with count 0. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VAC_SWIRL = simple("vac_swirl");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER = simple("ember");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOOM_SPARK = simple("boom_spark");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SHOCKWAVE = simple("shockwave");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RAD_MOTE = simple("rad_mote");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CRYSTAL_GLINT = simple("crystal_glint");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PETAL = simple("petal");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WIND = simple("wind");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> QUANTUM = simple("quantum");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DREAM = simple("dream");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HONEY_DRIP = simple("honey_drip");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GLOW = simple("glow");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FEATHER = simple("feather");
+    /** Coloured jelly droplet (species colour): landing splats, storing a slime in the Vacpack. */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> GOO =
+            PARTICLE_TYPES.register("goo", () -> new ParticleType<ColorParticleOption>(false) {
+                @Override
+                public MapCodec<ColorParticleOption> codec() {
+                    return ColorParticleOption.codec(this);
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+                    return ColorParticleOption.streamCodec(this);
+                }
+            });
+
+    private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
+        return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(false) { });
+    }
+
+    private McSlimeParticles() {}
+}
