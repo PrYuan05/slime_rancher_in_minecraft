@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 09:01:10 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 09:02:18 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `a29e042` (`a29e042df931afd71262ebaffe93c0fc220f7ffd`)
+- **HEAD Commit**: `6b24858` (`6b24858db60ed8a04fd06d94b9c0eb61fec15472`)
 - **Base `origin/main` Commit**: `72a5178` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -85,7 +85,7 @@ A	docs/art_spec_v7/plorts/HOW_TO_EDIT.md
 A	docs/art_spec_v7/plorts/make_plort_3d.py
 A	docs/art_spec_v7/references/ui_sr2_corral_upgrades.png
 A	docs/art_spec_v7/review/eat_plort3d_v1.png
-A	docs/art_spec_v7/review/plort3d_cube_outline_v3.png
+A	docs/art_spec_v7/review/plort3d_cube_outline_v4_bright.png
 A	docs/art_spec_v7/review/ranch_menu_v1.png
 A	docs/art_spec_v7/ui_icons/paint_ui_icons.py
 A	docs/art_spec_v7/ui_icons/ui_icons_preview.png
@@ -191,6 +191,7 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `6b24858` (2026-11-30) feat(plort): brighter outline stroke (icon outline colour lifted in lightness, same hue and saturation) — Claude
 - `a29e042` (2026-11-30) chore: partner progress sync — Claude
 - `3810ee2` (2026-11-30) docs(facilities): how to edit facility block models and textures locally — Claude
 - `c30bcf2` (2026-11-30) docs(plort): how to edit the 3D plort model and textures locally — Claude
@@ -200,5 +201,4 @@ A	src/main/resources/assets/mcslime/textures/item/plort3d/yolky_plort.png
 - `44f0c35` (2026-11-30) feat(slime): eating sequence (food swallowed into the jelly, body swells while digesting, plorts spat out of the front, wobble back to size); 3D bevelled-cube plorts on the ground / in hand / item frames (flat icon kept in GUI) — Claude
 - `87749f6` (2026-11-30) feat(ui): SR2-style floating ranch menu (carousel of icon bubbles, teal name pill, description, coin price, BUY) for corral upgrades and building (polygon / round corral, 9x9 garden plot), undo / cancel drawing, remove garden; live ground preview while drawing; cute 32px menu icons — Claude
 - `72a5178` (2026-11-30) feat(ui): all mod screens and buttons in SR2 cream (CreamButton, cream panels, dark brown text), cream pouch pill — Claude
-- `c7a11a1` (2026-11-30) feat(vacpack): SR2-style slot cards (colour fill by amount/64, enlarged icon, x N, number tab, name pill), equip key (V) that keeps the Vacpack in hand and replaces the hotbar (1-5 / wheel pick slots, left click shoots), shooting stored block items places them where you aim — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
