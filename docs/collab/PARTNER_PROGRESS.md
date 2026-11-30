@@ -73,19 +73,30 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 10:39:47 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-11-30 10:56:29 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9a64b7b` (`9a64b7b7916493b90d710926cfee4f470acd6729`)
+- **HEAD Commit**: `85cdc95` (`85cdc95dc337417362463386525d17f7860ab6f3`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
+A	docs/art_spec_v7/review/corral_slope_cotton_w.png
+A	docs/art_spec_v7/review/garden_corner_L_fix.png
 M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
+M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `85cdc95` (2026-11-30) fix(garden): rail corner is an L that joins both outer curbs (was a lone quarter post leaving a gap), with matching L collision per facing — Claude
+- `a5e335e` (2026-11-30) fix(corral): no more flickering walls / air net / solar roof (single quads instead of coplanar double faces, net ropes offset at crossings), glass no longer writes depth so slimes' jelly and faces show through from outside; corral posts follow the terrain (each post on its own ground height, sloped walls, local wall height for containment, net at the highest wall top); Cotton gets the w mouth — Claude
 - `9a64b7b` (2026-11-30) chore: partner progress sync — Claude
 - `b7bb3c3` (2026-11-30) feat(slime): hops ~0.85 blocks high, a full ~1.3 block jump only when a block is in the way; idle slimes mostly bounce in place (wander every ~15 s instead of ~6 s, half of wander hops in place, shorter forward dash); review_hop check stage — Claude
 - `4edd7b6` (2026-11-30) docs: in-game check of the hand-made plort retexture; partner progress sync — Claude
@@ -94,6 +105,4 @@ M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 - `6b24858` (2026-11-30) feat(plort): brighter outline stroke (icon outline colour lifted in lightness, same hue and saturation) — Claude
 - `a29e042` (2026-11-30) chore: partner progress sync — Claude
 - `3810ee2` (2026-11-30) docs(facilities): how to edit facility block models and textures locally — Claude
-- `c30bcf2` (2026-11-30) docs(plort): how to edit the 3D plort model and textures locally — Claude
-- `dfbce88` (2026-11-30) feat(plort): replace the glow halo with a solid outline in the icon's outline colour (inverted hull, culled render type), on the ground, in hands and in item frames — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
