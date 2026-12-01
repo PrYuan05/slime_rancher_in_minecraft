@@ -225,7 +225,15 @@ public final class StageCaptureHelper {
                     McSlimeMod.LOGGER.info("[BiomeCheck] {} -> {}", b, found == null ? "NOT FOUND within 6400" : found.getFirst());
                 }
             });
-            if (t == 40) mc.stop();
+            if (t == 1300) server.execute(() -> {
+                ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+                java.util.Map<String, Integer> counts = new java.util.TreeMap<>();
+                for (BaseSlimeEntity b : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, pl.getBoundingBox().inflate(96)))
+                    counts.merge(b.getSpecies().getId(), 1, Integer::sum);
+                McSlimeMod.LOGGER.info("[SpawnCheck] biome at player={} slimes within 96: {}",
+                        server.overworld().getBiome(pl.blockPosition()).unwrapKey().map(k -> k.identifier().toString()).orElse("?"), counts);
+            });
+            if (t == 1310) mc.stop();
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
             if (t == 150) server.execute(() -> {   // corral devices: buy feeder + collector, drop plorts, check

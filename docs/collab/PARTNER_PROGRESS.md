@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-01 01:45:53 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-01 01:52:59 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `36a0d27` (`36a0d27be31a2d015e7a605303cfc23882661cca`)
+- **HEAD Commit**: `9e7f319` (`9e7f319ff1ead1bc9d644a4e53f8942bfd5ad007`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -219,6 +219,7 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `9e7f319` (2026-12-01) feat(slime): playful random idle hops (small bounce / normal / high 1.5 / long leap ~3 / big leap 1.5 high 2.5 far), random direction biased ahead, hops every 0.6-1.2 s with quick double hops, new wander target ~every 5 s; applies to Cotton and winged slimes on the ground too — Claude
 - `36a0d27` (2026-12-01) chore: partner progress sync — Claude
 - `d073ae0` (2026-11-30) chore: partner progress sync — Claude
 - `13ba9e6` (2026-11-30) feat(dervish): the tornado lifts the Dervish itself and sweeps nearby creatures (players gentler) round and up ~2-3 blocks, then sets them down (no fall damage, brief slow falling for non-slimes) — Claude
@@ -228,5 +229,4 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 - `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
 - `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
 - `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
-- `c276262` (2026-11-30) feat(hud): Vacpack (V) mode puts the big cards at the bottom and moves the stat bars up above them — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

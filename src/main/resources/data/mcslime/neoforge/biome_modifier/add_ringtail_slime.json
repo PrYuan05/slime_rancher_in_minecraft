@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "mcslime:ringtail_slime",
-      "weight": 10,
+      "weight": 25,
       "count": {
         "type": "minecraft:uniform",
         "min_inclusive": 1,

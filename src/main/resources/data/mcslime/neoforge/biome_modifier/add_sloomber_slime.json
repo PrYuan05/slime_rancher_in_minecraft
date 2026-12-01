@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "mcslime:sloomber_slime",
-      "weight": 6,
+      "weight": 15,
       "count": {
         "type": "minecraft:uniform",
         "min_inclusive": 1,

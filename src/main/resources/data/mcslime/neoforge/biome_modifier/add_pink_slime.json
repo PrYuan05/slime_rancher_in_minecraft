@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "mcslime:pink_slime",
-      "weight": 16,
+      "weight": 40,
       "count": {
         "type": "minecraft:uniform",
         "min_inclusive": 2,

@@ -361,6 +361,6 @@ public final class McSlimeEntities {
         int depth = 0;
         net.minecraft.core.BlockPos p = pos;
         while (depth < 6 && level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) { depth++; p = p.below(); }
-        return depth <= 3;
+        return depth <= 5;   // likes shallow water, but rivers are often 3-5 deep
     }
 }

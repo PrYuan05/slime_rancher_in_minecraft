@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "mcslime:hunter_slime",
-      "weight": 8,
+      "weight": 20,
       "count": {
         "type": "minecraft:uniform",
         "min_inclusive": 1,

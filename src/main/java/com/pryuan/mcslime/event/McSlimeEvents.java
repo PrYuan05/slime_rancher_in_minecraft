@@ -90,6 +90,7 @@ public final class McSlimeEvents {
 
     @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel topUp) com.pryuan.mcslime.world.SlimeTopUpSpawner.tick(topUp);
         if (event.getLevel() instanceof ServerLevel serverLevel
                 && serverLevel == serverLevel.getServer().overworld()
                 && serverLevel.getGameTime() % 200 == 0) {
