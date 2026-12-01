@@ -18,6 +18,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Rainbow Treasure Pod found across Rainbow Fields & Starlight Strand!
  * Right-click pops it open to reward Fashion Accessories, Slime Toys, Plorts, and Emerald Pouch coins!
@@ -31,18 +34,9 @@ public class TreasurePodBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel serverLevel) {
             RandomSource rng = serverLevel.getRandom();
-            Item[] lootPool = new Item[]{
-                    McSlimeItems.BEACH_BALL.get(),
-                    McSlimeItems.BUZZY_BEE.get(),
-                    McSlimeItems.RUBBER_DUCKY.get(),
-                    McSlimeItems.ACCESSORY_RIBBON_BOW.get(),
-                    McSlimeItems.ACCESSORY_SUNGLASSES.get(),
-                    McSlimeItems.ACCESSORY_MINI_CROWN.get(),
-                    McSlimeItems.ACCESSORY_FLOWER_CROWN.get(),
-                    McSlimeItems.ACCESSORY_TOP_HAT.get(),
-                    McSlimeItems.ACCESSORY_HYDRO_BUBBLE.get()
-            };
-            Item reward = lootPool[rng.nextInt(lootPool.length)];
+            List<Item> lootPool = new ArrayList<>();
+            McSlimeItems.getAllToyItems().forEach(t -> lootPool.add(t.get()));
+            Item reward = lootPool.get(rng.nextInt(lootPool.size()));
             popResource(serverLevel, pos, new ItemStack(reward));
             popResource(serverLevel, pos, new ItemStack(McSlimeItems.HONEY_PLORT.get(), 2 + rng.nextInt(3)));
 

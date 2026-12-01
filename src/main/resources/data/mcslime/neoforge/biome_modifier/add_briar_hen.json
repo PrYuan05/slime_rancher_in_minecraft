@@ -1,0 +1,24 @@
+{
+    "spawners":  [
+                     {
+                         "count":  {
+                                       "min_inclusive":  2,
+                                       "type":  "minecraft:uniform",
+                                       "max_inclusive":  3
+                                   },
+                         "weight":  10,
+                         "type":  "mcslime:briar_hen"
+                     },
+                     {
+                         "count":  {
+                                       "min_inclusive":  1,
+                                       "type":  "minecraft:uniform",
+                                       "max_inclusive":  2
+                                   },
+                         "weight":  3,
+                         "type":  "mcslime:roostro"
+                     }
+                 ],
+    "type":  "neoforge:add_spawns",
+    "biomes":  "#mcslime:has_briar_hen"
+}

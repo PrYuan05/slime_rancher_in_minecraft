@@ -92,16 +92,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.AUTO_FEEDER_ITEM.get());
                         out.accept(McSlimeItems.SLIME_MUSIC_BOX_ITEM.get());
                         out.accept(McSlimeItems.TREASURE_POD_ITEM.get());
-                        // Toys & Accessories
-                        out.accept(McSlimeItems.BEACH_BALL.get());
-                        out.accept(McSlimeItems.BUZZY_BEE.get());
-                        out.accept(McSlimeItems.RUBBER_DUCKY.get());
-                        out.accept(McSlimeItems.ACCESSORY_RIBBON_BOW.get());
-                        out.accept(McSlimeItems.ACCESSORY_SUNGLASSES.get());
-                        out.accept(McSlimeItems.ACCESSORY_MINI_CROWN.get());
-                        out.accept(McSlimeItems.ACCESSORY_FLOWER_CROWN.get());
-                        out.accept(McSlimeItems.ACCESSORY_TOP_HAT.get());
-                        out.accept(McSlimeItems.ACCESSORY_HYDRO_BUBBLE.get());
+                        // Favorite Slime Toys
+                        McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs
                         out.accept(McSlimeItems.PINK_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.HONEY_SLIME_SPAWN_EGG.get());

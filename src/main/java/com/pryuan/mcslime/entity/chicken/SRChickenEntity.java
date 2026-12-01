@@ -1,11 +1,13 @@
 package com.pryuan.mcslime.entity.chicken;
 
 import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -163,6 +165,28 @@ public class SRChickenEntity extends PathfinderMob {
         out.putString("Variant", getVariant());
         out.putInt("BreedTimer", breedTimer);
         out.putInt("GrowTimer", growTimer);
+    }
+
+    public void boostBreedTimer(int ticks) {
+        if (isHen()) {
+            this.breedTimer += ticks;
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        if (getBreed() == SRChickenBreed.SEA) {
+            return McSlimeSounds.SEA_HEN_IDLE.get();
+        }
+        return super.getAmbientSound();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        if (getBreed() == SRChickenBreed.SEA) {
+            return McSlimeSounds.SEA_HEN_DEATH.get();
+        }
+        return super.getDeathSound();
     }
 
     @Override

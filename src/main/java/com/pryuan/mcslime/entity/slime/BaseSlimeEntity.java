@@ -4,10 +4,9 @@ import com.pryuan.mcslime.McSlimeConfig;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
-import com.pryuan.mcslime.item.FashionAccessoryItem;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
-import com.pryuan.mcslime.slime.FashionAccessory;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.RadiantSavedData;
 import com.pryuan.mcslime.slime.SlimeDiet;
 import com.pryuan.mcslime.slime.SlimeExpression;
@@ -22,6 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -72,8 +72,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_RADIANT =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<String> DATA_ACCESSORY =
-            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> DATA_FRIENDSHIP =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_COMPANION =
@@ -119,6 +117,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected int vacPullTicks = 0;
     protected int agitatedTicks = 0;
     protected int happyTicks = 0;
+    protected int toyPlayCooldown = 0;
     protected int puddlePlortTimer = 0;
     protected int outOfWaterTicks = 0;
     protected int friendshipPoints = 0;
@@ -227,6 +226,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         this.setDeltaMovement(hx, vy, hz);
         this.needsSync = true;
         playSound(SoundEvents.SLIME_JUMP_SMALL, 0.35F, 1.15F + random.nextFloat() * 0.25F);
+        playHappySpeciesVoice(0.12F);
     }
 
     /** A solid block right in front at foot level (with room above it), so the next hop has to climb. */
@@ -261,7 +261,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
         builder.define(DATA_EXPRESSION, (byte) SlimeExpression.NEUTRAL.ordinal());
         builder.define(DATA_RADIANT, false);
-        builder.define(DATA_ACCESSORY, FashionAccessory.NONE.getId());
         builder.define(DATA_FRIENDSHIP, 1);
         builder.define(DATA_COMPANION, false);
         builder.define(DATA_HUNGER, 20);      // 0 (full) .. 100 (very hungry)
@@ -376,6 +375,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (hit) {
             this.agitatedTicks = 45;
             setExpression(SlimeExpression.AGITATED);
+            playSurprisedSpeciesVoice();
         }
         return hit;
     }
@@ -399,14 +399,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     public void setRadiant(boolean radiant) {
         this.entityData.set(DATA_RADIANT, radiant);
-    }
-
-    public FashionAccessory getAccessory() {
-        return FashionAccessory.byId(this.entityData.get(DATA_ACCESSORY));
-    }
-
-    public void setAccessory(FashionAccessory accessory) {
-        this.entityData.set(DATA_ACCESSORY, accessory.getId());
     }
 
     public int getFriendshipLevel() {
@@ -547,7 +539,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 largo.setSpecies(getSpecies());
                 largo.setSecondarySpecies(plortSpecies);
                 largo.setRadiant(isRadiant());
-                largo.setAccessory(getAccessory());
                 largo.setFriendshipLevel(getFriendshipLevel());
                 largo.friendshipPoints = this.friendshipPoints;
                 largo.setCompanionMode(isCompanionMode());
@@ -583,6 +574,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
         startGulp(food, favorite ? 2 : 1);
         playSound(SoundEvents.GENERIC_EAT.value(), 0.9F, 1.25F);
+        playHappySpeciesVoice(favorite ? 1.0F : 0.65F);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(favorite ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER,
                     getX(), getY() + 0.6, getZ(), favorite ? 8 : 5, 0.3, 0.3, 0.3, 0.04);
@@ -602,33 +594,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-
-        // 1. Equip wearable Fashion Accessory
-        if (stack.getItem() instanceof FashionAccessoryItem accItem) {
-            if (!this.level().isClientSide()) {
-                FashionAccessory old = getAccessory();
-                FashionAccessory next = accItem.getAccessory();
-                if (old == next) {
-                    return InteractionResult.PASS;
-                }
-                setAccessory(next);
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
-                if (old != FashionAccessory.NONE) {
-                    Item oldItem = McSlimeItems.getAccessoryItem(old);
-                    if (oldItem != null) {
-                        player.addItem(new ItemStack(oldItem));
-                    }
-                }
-                this.ownerUuid = player.getUUID();
-                addFriendshipPoints(10);
-                player.sendOverlayMessage(Component.translatable("message.mcslime.slime.accessory_equipped",
-                        getName(), stack.getHoverName()));
-                playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.9F, 1.3F);
-            }
-            return InteractionResult.SUCCESS;
-        }
 
         // 2. Direct hand feeding (strict SR2 food)
         if (!stack.isEmpty() && canEatItem(stack)) {
@@ -667,6 +632,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         setExpression(SlimeExpression.HAPPY);
         this.setDeltaMovement(this.getDeltaMovement().add(0, 0.28, 0));
         playSound(SoundEvents.SLIME_JUMP_SMALL, 0.8F, 1.5F);
+        playHappySpeciesVoice(0.85F);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.7, getZ(), 5, 0.25, 0.25, 0.25, 0.03);
         }
@@ -720,6 +686,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
         if (agitatedTicks > 0) agitatedTicks--;
         if (happyTicks > 0) happyTicks--;
+        if (toyPlayCooldown > 0) toyPlayCooldown--;
 
         // Preserve manually assigned expressions on NoAI display slimes
         if (this.isNoAi()) {
@@ -745,9 +712,28 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             tickStandardSlimeHungerAndDiet(serverLevel);
         }
 
-        // 3. Slime Toy interaction (calms agitation)
+        // 3. Slime Toy interaction (passive calm + active playful chasing & booping)
         if (this.tickCount % 40 == 0) {
             tickToyInteraction(serverLevel);
+        }
+        if (this.tickCount % 10 == 0 && !chasingFood && toyPlayCooldown <= 0 && !isRingtailPetrified(serverLevel)) {
+            tickActiveToyPlay(serverLevel);
+        }
+
+        // 3b. Fire Slime panics & leaps out of water
+        if (hasSpecies(SlimeSpecies.FIRE) && this.isInWater() && this.tickCount % 20 == 0) {
+            playSurprisedSpeciesVoice();
+            serverLevel.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.4, getZ(), 6, 0.25, 0.2, 0.25, 0.04);
+            this.setDeltaMovement(this.getDeltaMovement().x, 0.44D, this.getDeltaMovement().z);
+            this.needsSync = true;
+        }
+
+        // 3c. Ringtail Slime petrifies peacefully in direct daytime sunlight (unless under Solar Shield)
+        if (isRingtailPetrified(serverLevel)) {
+            setExpression(SlimeExpression.SLEEPING);
+            this.setDeltaMovement(this.getDeltaMovement().x * 0.2D, this.getDeltaMovement().y, this.getDeltaMovement().z * 0.2D);
+            tickSpeciesAbilities(serverLevel);
+            return;
         }
 
         // 4. Companion follow mode & species mini-buffs
@@ -936,7 +922,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     private void tickPuddleSlime(ServerLevel level) {
-        boolean hydrated = this.isInWater() || this.isInWaterOrRain() || getAccessory().protectsPuddleOnLand();
+        boolean hydrated = this.isInWater() || this.isInWaterOrRain();
         if (!hydrated) {
             outOfWaterTicks++;
             setExpression(SlimeExpression.SURPRISED);
@@ -1069,6 +1055,57 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 t -> favToy.equals(t.getToyId())).isEmpty();
     }
 
+    public boolean isRingtailPetrified(ServerLevel level) {
+        return hasSpecies(SlimeSpecies.RINGTAIL)
+                && !level.isDarkOutside()
+                && level.canSeeSky(this.blockPosition())
+                && !com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, this);
+    }
+
+    public void boostHappyTicks(int ticks) {
+        this.happyTicks = Math.max(this.happyTicks, ticks);
+    }
+
+    public void triggerHappyVoice(float chance) {
+        playHappySpeciesVoice(chance);
+    }
+
+    private void tickActiveToyPlay(ServerLevel level) {
+        List<SlimeToyEntity> toys = level.getEntitiesOfClass(SlimeToyEntity.class, getBoundingBox().inflate(7.0D));
+        if (toys.isEmpty()) return;
+
+        String favToy = getSpecies().getFavoriteToyId();
+        SlimeToyEntity target = null;
+        double bestDist = Double.MAX_VALUE;
+        boolean targetIsFav = false;
+        for (SlimeToyEntity toy : toys) {
+            boolean isFav = favToy != null && favToy.equals(toy.getToyId());
+            double d = distanceTo(toy);
+            if (target == null || (isFav && !targetIsFav) || (isFav == targetIsFav && d < bestDist)) {
+                target = toy;
+                bestDist = d;
+                targetIsFav = isFav;
+            }
+        }
+        if (target == null) return;
+
+        if (bestDist <= 1.45D) {
+            target.boopFrom(this.position(), targetIsFav ? 0.34D : 0.24D, targetIsFav ? 0.28D : 0.20D);
+            Vec3 v = this.getDeltaMovement();
+            this.setDeltaMovement(v.x, Math.max(v.y, 0.26D), v.z);
+            this.needsSync = true;
+            this.happyTicks = Math.max(this.happyTicks, 55);
+            setExpression(targetIsFav ? SlimeExpression.EXCITED : SlimeExpression.HAPPY);
+            level.sendParticles(targetIsFav ? ParticleTypes.HEART : ParticleTypes.NOTE,
+                    target.getX(), target.getY() + 0.55, target.getZ(),
+                    targetIsFav ? 4 : 2, 0.25, 0.25, 0.25, 0.04);
+            playHappySpeciesVoice(targetIsFav ? 0.85F : 0.40F);
+            this.toyPlayCooldown = 70 + random.nextInt(50);
+        } else if (targetIsFav || random.nextFloat() < 0.45F) {
+            this.getNavigation().moveTo(target, targetIsFav ? 1.15D : 1.0D);
+        }
+    }
+
     private void tickToyInteraction(ServerLevel level) {
         List<SlimeToyEntity> toys = level.getEntitiesOfClass(SlimeToyEntity.class, getBoundingBox().inflate(6.0D));
         if (toys.isEmpty()) return;
@@ -1126,7 +1163,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         super.addAdditionalSaveData(out);
         out.putString("Species", getSpecies().getId());
         out.putBoolean("IsRadiant", isRadiant());
-        out.putString("Accessory", getAccessory().getId());
         out.putInt("FriendshipLevel", getFriendshipLevel());
         out.putInt("FriendshipPoints", friendshipPoints);
         out.putBoolean("CompanionMode", isCompanionMode());
@@ -1143,7 +1179,6 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         super.readAdditionalSaveData(in);
         setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
         setRadiant(in.getBooleanOr("IsRadiant", false));
-        setAccessory(FashionAccessory.byId(in.getStringOr("Accessory", "none")));
         setFriendshipLevel(in.getIntOr("FriendshipLevel", 1));
         this.friendshipPoints = in.getIntOr("FriendshipPoints", 0);
         setCompanionMode(in.getBooleanOr("CompanionMode", false));
@@ -1157,6 +1192,29 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             } catch (IllegalArgumentException ignored) {
                 this.ownerUuid = null;
             }
+        }
+    }
+
+    private void playHappySpeciesVoice(float chance) {
+        if (random.nextFloat() > chance) return;
+        SoundEvent sfx = null;
+        if (hasSpecies(SlimeSpecies.FIRE)) sfx = McSlimeSounds.SLIME_FIRE_HAPPY.get();
+        else if (hasSpecies(SlimeSpecies.RINGTAIL)) sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get();
+        else if (hasSpecies(SlimeSpecies.YOLKY)) sfx = McSlimeSounds.SLIME_YOLKY_HAPPY.get();
+        else if (hasSpecies(SlimeSpecies.SABER) && random.nextInt(4) == 0) sfx = McSlimeSounds.SLIME_SABER_ROAR.get();
+        if (sfx != null) {
+            playSound(sfx, 0.7F, 0.95F + random.nextFloat() * 0.1F);
+        }
+    }
+
+    private void playSurprisedSpeciesVoice() {
+        SoundEvent sfx = null;
+        if (hasSpecies(SlimeSpecies.FIRE)) sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get();
+        else if (hasSpecies(SlimeSpecies.RINGTAIL)) sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get();
+        else if (hasSpecies(SlimeSpecies.YOLKY)) sfx = McSlimeSounds.SLIME_YOLKY_SURPRISED.get();
+        else if (hasSpecies(SlimeSpecies.SABER)) sfx = McSlimeSounds.SLIME_SABER_ROAR.get();
+        if (sfx != null) {
+            playSound(sfx, 0.85F, 0.95F + random.nextFloat() * 0.1F);
         }
     }
 }

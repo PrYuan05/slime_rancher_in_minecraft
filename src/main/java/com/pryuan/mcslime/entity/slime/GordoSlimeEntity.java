@@ -3,6 +3,7 @@ package com.pryuan.mcslime.entity.slime;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.particles.ParticleTypes;
@@ -115,6 +116,7 @@ public class GordoSlimeEntity extends Mob {
         int nextFed = getFedCount() + (fav ? 2 : 1);
         setFedCount(nextFed);
         playSound(SoundEvents.GENERIC_EAT.value(), 1.2F, 0.7F);
+        playSound(McSlimeSounds.GORDO_ECHO_AURA.get(), 0.55F, 0.95F + random.nextFloat() * 0.1F);
 
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.5, getZ(), 8, 0.8, 0.6, 0.8, 0.05);
@@ -131,6 +133,7 @@ public class GordoSlimeEntity extends Mob {
 
     private void popGordo(ServerLevel level) {
         playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.3F);
+        playSound(McSlimeSounds.GORDO_ECHO_BURST.get(), 1.1F, 1.0F);
         level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.2, getZ(), 6, 0.8, 0.8, 0.8, 0.1);
 
         // Spawn 4 pure slimes
@@ -149,7 +152,7 @@ public class GordoSlimeEntity extends Mob {
         if (plort != null) {
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.0, getZ(), new ItemStack(plort, 6)));
         }
-        Item rewardToy = getSpecies() == SlimeSpecies.HONEY ? McSlimeItems.BUZZY_BEE.get() : McSlimeItems.BEACH_BALL.get();
+        Item rewardToy = McSlimeItems.getToyItem(getSpecies().getFavoriteToyId());
         level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.2, getZ(), new ItemStack(rewardToy)));
 
         this.discard();

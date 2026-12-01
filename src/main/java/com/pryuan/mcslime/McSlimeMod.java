@@ -10,6 +10,7 @@ import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeCreativeTabs;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -32,6 +33,7 @@ public class McSlimeMod {
         McSlimeItems.ITEMS.register(modEventBus);
         McSlimeEntities.ENTITIES.register(modEventBus);
         com.pryuan.mcslime.registry.McSlimeParticles.PARTICLE_TYPES.register(modEventBus);
+        McSlimeSounds.SOUND_EVENTS.register(modEventBus);
         McSlimeAttachments.ATTACHMENTS.register(modEventBus);
         McSlimeCreativeTabs.TABS.register(modEventBus);
         McSlimeGameTests.TEST_FUNCTIONS.register(modEventBus);

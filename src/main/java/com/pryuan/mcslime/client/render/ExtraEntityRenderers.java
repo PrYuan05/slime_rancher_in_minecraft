@@ -318,29 +318,92 @@ public final class ExtraEntityRenderers {
         }
     }
 
-    public static class ToyRenderer extends MobRenderer<SlimeToyEntity, CubeSlimeRenderState, CubeSlimeModel> {
+    public static class ToyRenderState extends net.minecraft.client.renderer.entity.state.EntityRenderState {
+        public String toyId = "beach_ball";
+        public float bodyRot;
+        public boolean isInWater;
+        public boolean isGlowing;
+        public final net.minecraft.client.renderer.item.ItemStackRenderState toyItem =
+                new net.minecraft.client.renderer.item.ItemStackRenderState();
+    }
+
+    public static class ToyRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<SlimeToyEntity, ToyRenderState> {
+        private final net.minecraft.client.renderer.item.ItemModelResolver itemModelResolver;
+
         public ToyRenderer(EntityRendererProvider.Context ctx) {
-            super(ctx, new CubeSlimeModel(ctx.bakeLayer(CubeSlimeModel.LAYER_LOCATION)), 0.3F);
+            super(ctx);
+            this.shadowRadius = 0.28F;
+            this.itemModelResolver = ctx.getItemModelResolver();
         }
 
         @Override
-        public CubeSlimeRenderState createRenderState() { return new CubeSlimeRenderState(); }
+        public ToyRenderState createRenderState() {
+            return new ToyRenderState();
+        }
 
         @Override
-        public void extractRenderState(SlimeToyEntity entity, CubeSlimeRenderState state, float partialTick) {
+        public void extractRenderState(SlimeToyEntity entity, ToyRenderState state, float partialTick) {
             super.extractRenderState(entity, state, partialTick);
-            state.isTarr = true;
-            state.visualScale = 0.55F;
+            String id = entity.getToyId();
+            state.toyId = id;
+            state.bodyRot = net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+            state.isInWater = entity.isInWater();
+            state.isGlowing = "night_light".equals(id) || "glow_worm".equals(id)
+                    || "full_moon".equals(id) || "crystal_ball".equals(id)
+                    || "charcoal_brick".equals(id) || "power_cell".equals(id);
+            net.minecraft.world.item.Item toyItem = com.pryuan.mcslime.registry.McSlimeItems.getToyItem(id);
+            itemModelResolver.updateForNonLiving(
+                    state.toyItem,
+                    new net.minecraft.world.item.ItemStack(toyItem),
+                    net.minecraft.world.item.ItemDisplayContext.NONE,
+                    entity);
         }
 
         @Override
-        protected void scale(CubeSlimeRenderState state, PoseStack poseStack) {
-            poseStack.scale(state.visualScale, state.visualScale, state.visualScale);
-        }
+        public void submit(ToyRenderState state, PoseStack poseStack,
+                           net.minecraft.client.renderer.SubmitNodeCollector collector,
+                           net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+            if (!state.isInvisible && !state.toyItem.isEmpty()) {
+                float scale = 0.85F;
+                float t = state.ageInTicks;
+                String id = state.toyId;
 
-        @Override
-        public Identifier getTextureLocation(CubeSlimeRenderState state) {
-            return McSlimeMod.id("textures/entity/slime/pink_slime.png");
+                float bobY = 0.0F;
+                float spinDeg = 0.0F;
+                float rockDeg = 0.0F;
+
+                if (state.isInWater && ("rubber_ducky".equals(id) || "beach_ball".equals(id) || "pufferfish".equals(id))) {
+                    bobY = 0.045F * net.minecraft.util.Mth.sin(t * 0.14F);
+                    rockDeg = 6.0F * net.minecraft.util.Mth.sin(t * 0.11F);
+                } else if ("buzzy_bee".equals(id) || "night_light".equals(id) || "full_moon".equals(id)) {
+                    bobY = 0.07F + 0.04F * net.minecraft.util.Mth.sin(t * 0.10F);
+                }
+                if ("gyro_top".equals(id) || "spinner_toy".equals(id) || "disco_ball".equals(id)) {
+                    spinDeg = (t * 2.5F) % 360.0F;
+                }
+
+                int light = state.isGlowing
+                        ? net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, 10)
+                        : state.lightCoords;
+
+                poseStack.pushPose();
+                // ItemStackRenderState centers [0..1] model coordinates by (-0.5, -0.5, -0.5);
+                // offsetting +0.5 * scale keeps y=0 model bases flush with the ground.
+                poseStack.translate(0.0F, 0.5F * scale + bobY, 0.0F);
+                poseStack.rotateDegrees(com.mojang.math.Axis.YP, -state.bodyRot + spinDeg);
+                if (rockDeg != 0.0F) {
+                    poseStack.rotateDegrees(com.mojang.math.Axis.ZP, rockDeg);
+                }
+                poseStack.scale(scale, scale, scale);
+                state.toyItem.submit(
+                        poseStack,
+                        collector,
+                        light,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        state.outlineColor);
+                poseStack.popPose();
+            }
+            super.submit(state, poseStack, collector, camera);
         }
     }
 

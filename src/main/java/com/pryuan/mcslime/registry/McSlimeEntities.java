@@ -341,6 +341,21 @@ public final class McSlimeEntities {
                     (t, level, reason, pos, random) -> groundOk(level, reason, pos, night),
                     net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
+
+        // Register natural ON_GROUND spawn placements for all SR2 chicken breeds
+        java.util.List<EntityType<SRChickenEntity>> chickenTypes = new java.util.ArrayList<>();
+        chickenTypes.add(HEN_HEN.get());
+        chickenTypes.add(ROOSTRO.get());
+        chickenTypes.add(CHICKADOO.get());
+        for (var holder : EXTRA_CHICKENS.values()) {
+            chickenTypes.add(holder.get());
+        }
+        for (EntityType<SRChickenEntity> cType : chickenTypes) {
+            event.register(cType, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (t, level, reason, pos, random) -> groundOk(level, reason, pos, false),
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        }
     }
 
     private static boolean groundOk(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.EntitySpawnReason reason,

@@ -61,15 +61,75 @@ public final class McSlimeEvents {
         }
     }
 
-    /** A stored slime / chicken dropped out of the hotbar (Q) hops out as the animal, not as an egg item. */
+    /**
+     * 1) A stored slime / chicken dropped out of the hotbar (Q) hops out as the animal, not as an egg item.
+     * 2) Any vanilla minecraft:chicken spawning in the world is replaced with a biome-appropriate SR2 chicken.
+     */
     @SubscribeEvent
     public void onEntityJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
-        if (event.getLevel() instanceof ServerLevel sl
-                && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity ie
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity ie
                 && com.pryuan.mcslime.vacpack.VacHotbar.isLocked(ie.getItem())) {
             com.pryuan.mcslime.vacpack.VacHotbar.release(sl, ie.position(), ie.getItem());
             event.setCanceled(true);
+            return;
         }
+        Identifier entKey = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
+        if ("minecraft".equals(entKey.getNamespace()) && "chicken".equals(entKey.getPath())) {
+            var vanilla = event.getEntity();
+            boolean isBaby = vanilla instanceof net.minecraft.world.entity.AgeableMob ageable && ageable.isBaby();
+            String biomePath = sl.getBiome(vanilla.blockPosition()).unwrapKey()
+                    .map(k -> k.identifier().getPath())
+                    .orElse("plains");
+            String variant = pickChickenVariantForBiome(biomePath, isBaby, sl.getRandom());
+            var customName = vanilla.getCustomName();
+            double x = vanilla.getX(), y = vanilla.getY(), z = vanilla.getZ();
+            float yRot = vanilla.getYRot(), xRot = vanilla.getXRot();
+            event.setCanceled(true);
+            sl.getServer().execute(() -> {
+                var sr = com.pryuan.mcslime.registry.McSlimeEntities.getChickenType(variant)
+                        .create(sl, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+                if (sr != null) {
+                    sr.setVariant(variant);
+                    sr.snapTo(x, y, z, yRot, xRot);
+                    if (customName != null) sr.setCustomName(customName);
+                    sl.addFreshEntity(sr);
+                }
+            });
+        }
+    }
+
+    /** Maps a Minecraft biome path to an authentic SR2 chicken variant (hen, rooster, elder, or chick). */
+    public static String pickChickenVariantForBiome(String biomePath, boolean baby, net.minecraft.util.RandomSource rng) {
+        String b = biomePath == null ? "plains" : biomePath.toLowerCase(java.util.Locale.ROOT);
+        com.pryuan.mcslime.entity.chicken.SRChickenBreed breed;
+        if (b.contains("beach") || b.contains("ocean") || b.contains("river") || b.contains("swamp")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.SEA;
+        } else if (b.contains("mountain") || b.contains("peak") || b.contains("stony") || b.contains("hill") || b.contains("windswept")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.STONY;
+        } else if (b.contains("jungle") || b.contains("dark_forest") || b.contains("taiga") || b.contains("starlight")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.BRIAR;
+        } else if (b.contains("desert") || b.contains("badlands") || b.contains("savanna")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.PAINTED;
+        } else if (b.contains("cherry") || b.contains("flower") || b.contains("mushroom")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.CANDIED;
+        } else if (b.contains("snow") || b.contains("frozen") || b.contains("ice") || b.contains("grove")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.THUNDER;
+        } else {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.HEN_HEN;
+        }
+
+        if (baby && breed.chick != null) {
+            return breed.chick;
+        }
+        float roll = rng.nextFloat();
+        if (roll < 0.04F) {
+            return rng.nextBoolean() ? "elder_hen" : "elder_roostro";
+        }
+        if (roll < 0.22F) {
+            return "roostro";
+        }
+        return breed.hen;
     }
 
     /** Corrals hold every mob (not just slimes): only players can walk through the walls. */

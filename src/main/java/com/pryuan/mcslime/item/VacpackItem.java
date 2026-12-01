@@ -9,6 +9,7 @@ import com.pryuan.mcslime.entity.slime.TarrSlimeEntity;
 import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.VacpackInventoryModel;
 import net.minecraft.core.BlockPos;
@@ -145,15 +146,9 @@ public class VacpackItem extends Item {
             if (dist > 7.5D) continue;
             if (toEntity.normalize().dot(look) < 0.45D) continue;
 
-            // Oversized Largos & Toys get held/pulled toward the nozzle rather than stored inside
+            // Oversized Largos get held/pulled toward the nozzle rather than stored inside
             if (entity instanceof LargoSlimeEntity largo) {
                 largo.onVacuumPulled();
-                Vec3 holdPoint = eye.add(look.scale(2.5D));
-                Vec3 pull = holdPoint.subtract(entity.position()).scale(0.35D);
-                entity.setDeltaMovement(pull);
-                continue;
-            }
-            if (entity instanceof SlimeToyEntity) {
                 Vec3 holdPoint = eye.add(look.scale(2.5D));
                 Vec3 pull = holdPoint.subtract(entity.position()).scale(0.35D);
                 entity.setDeltaMovement(pull);
@@ -179,6 +174,7 @@ public class VacpackItem extends Item {
             }
             Vec3 pull = eye.add(look.scale(1.2D)).subtract(entity.position()).normalize().scale(0.45D);
             entity.setDeltaMovement(pull);
+            entity.needsSync = true;
             pulledAny = true;
 
             if (dist <= 2.4D) {
@@ -199,6 +195,15 @@ public class VacpackItem extends Item {
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
                         changed = true;
                         player.playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.4F);
+                    }
+                } else if (entity instanceof SlimeToyEntity toy) {
+                    Item toyItem = McSlimeItems.getToyItem(toy.getToyId());
+                    String key = "item:" + BuiltInRegistries.ITEM.getKey(toyItem);
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) > 0) {
+                        toy.discard();
+                        storePoof(level, player, McSlimeParticles.GLOW.get(), 6);
+                        changed = true;
+                        player.playSound(SoundEvents.ITEM_PICKUP, 0.7F, 1.3F);
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
@@ -469,6 +474,18 @@ public class VacpackItem extends Item {
 
             Identifier itemId = Identifier.parse(itemIdStr);
             Item item = BuiltInRegistries.ITEM.getValue(itemId);
+            if (item instanceof SlimeToyItem toyItem) {
+                SlimeToyEntity toy = McSlimeEntities.SLIME_TOY.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+                if (toy != null) {
+                    toy.setToyId(toyItem.getToyId());
+                    toy.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
+                    toy.setDeltaMovement(velocity);
+                    toy.needsSync = true;
+                    level.addFreshEntity(toy);
+                    player.playSound(SoundEvents.SLIME_JUMP, 0.7F, 1.35F);
+                    return;
+                }
+            }
             if (item instanceof net.minecraft.world.item.BlockItem blockItem && !(item instanceof net.minecraft.world.item.SpawnEggItem)) {
                 if (placeShotBlock(level, player, blockItem)) {
                     player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.6F, 1.6F);

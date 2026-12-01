@@ -235,6 +235,10 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         }
         level.sendParticles(ParticleTypes.NOTE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
                 2, 0.3, 0.2, 0.3, 0.05);
+        if (tickCounter % 480 == 0) {
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.RANCH_MUSIC_BOX.get(),
+                    net.minecraft.sounds.SoundSource.RECORDS, 0.55F, 1.0F);
+        }
     }
 
     private void tickSolarShield(ServerLevel level) {

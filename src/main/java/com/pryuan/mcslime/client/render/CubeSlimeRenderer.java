@@ -48,7 +48,6 @@ public class CubeSlimeRenderer<T extends BaseSlimeEntity> extends MobRenderer<T,
         state.secondarySpecies = (entity instanceof LargoSlimeEntity largo) ? largo.getSecondarySpecies() : null;
         state.isRadiant = entity.isRadiant();
         state.expression = entity.getExpression();
-        state.accessory = entity.getAccessory();
         state.squish = Mth.lerp(partialTick, entity.oSquish, entity.squish);
         state.visualScale = (entity instanceof LargoSlimeEntity) ? 1.85F : 1.0F;
         state.isTarr = false;

@@ -4,7 +4,6 @@ import com.pryuan.mcslime.economy.EmeraldPouchModel;
 import com.pryuan.mcslime.economy.PlortMarketCalculator;
 import com.pryuan.mcslime.economy.RefineryRecipeRegistry;
 import com.pryuan.mcslime.ranch.RanchZoneTier;
-import com.pryuan.mcslime.slime.FashionAccessory;
 import com.pryuan.mcslime.slime.RadiantShuffleBag;
 import com.pryuan.mcslime.slime.SlimeDiet;
 import com.pryuan.mcslime.slime.SlimeSpecies;
@@ -42,10 +41,10 @@ class McSlimeCoreLogicTest {
     }
 
     @Test
-    void hydroBubbleProtectsPuddleSlimeOnDryLand() {
-        assertTrue(FashionAccessory.HYDRO_BUBBLE.protectsPuddleOnLand());
-        assertFalse(FashionAccessory.RIBBON_BOW.protectsPuddleOnLand());
-        assertFalse(FashionAccessory.MINI_CROWN.protectsPuddleOnLand());
+    void refineryHasNoNonWikiAccessoryRecipes() {
+        assertNull(RefineryRecipeRegistry.byId("hydro_bubble"));
+        assertNull(RefineryRecipeRegistry.byId("ribbon_bow"));
+        assertNull(RefineryRecipeRegistry.byId("mini_crown"));
     }
 
     @Test
@@ -219,5 +218,30 @@ class McSlimeCoreLogicTest {
         assertTrue(ids.contains("corral_barriers"));
         assertTrue(ids.contains("refinery_multiblock"));
         assertTrue(ids.contains("economy_refinery"));
+    }
+
+    @Test
+    void allSlimeSpeciesHaveUniqueFavoriteToysAndRefineryRecipes() {
+        var toyIds = new java.util.HashSet<String>();
+        for (com.pryuan.mcslime.slime.SlimeSpecies species : com.pryuan.mcslime.slime.SlimeSpecies.values()) {
+            String toyId = species.getFavoriteToyId();
+            assertNotNull(toyId, "Species missing favoriteToyId: " + species);
+            assertTrue(toyIds.add(toyId), "Duplicate favoriteToyId across species: " + toyId);
+            assertNotNull(RefineryRecipeRegistry.byId(toyId), "Missing refinery recipe for toy: " + toyId);
+        }
+        assertEquals(24, toyIds.size(), "All 24 species must have distinct favorite toys");
+        assertNotNull(RefineryRecipeRegistry.byId("rocket_ship"), "Hyper Rocket Ship toy recipe must exist");
+    }
+
+    @Test
+    void vanillaChickenReplacementPicksBiomeAppropriateSRChickens() {
+        var rng = net.minecraft.util.RandomSource.create(12345L);
+        assertEquals("sea_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("beach", true, rng));
+        assertEquals("stony_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("windswept_hills", true, rng));
+        assertEquals("briar_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("jungle", true, rng));
+        assertEquals("painted_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("badlands", true, rng));
+        assertEquals("candied_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("cherry_grove", true, rng));
+        assertEquals("thunder_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("snowy_plains", true, rng));
+        assertEquals("chickadoo", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("plains", true, rng));
     }
 }

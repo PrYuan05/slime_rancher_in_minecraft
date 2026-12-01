@@ -1,17 +1,25 @@
 package com.pryuan.mcslime.entity.slime;
 
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.registry.McSlimeParticles;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.SlimeExpression;
 import com.pryuan.mcslime.slime.SlimeSpecies;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -38,6 +46,21 @@ public final class SlimeAbilities {
         }
         if (s.hasSpecies(SlimeSpecies.QUANTUM) && (s.isHungry() || s.getAgitation() >= 50) && every(s, 70)
                 && s.getRandom().nextInt(3) == 0) quantumPhase(s, level);
+
+        // Species-distinct ecological behaviors
+        if (s.hasSpecies(SlimeSpecies.TABBY) && every(s, 90)) tabbyBoop(s, level);
+        if (s.hasSpecies(SlimeSpecies.HUNTER) && every(s, 80)) hunterStealth(s, level);
+        if (s.hasSpecies(SlimeSpecies.ROCK) && every(s, 180)) rockRoll(s, level);
+        if (s.hasSpecies(SlimeSpecies.HONEY) && every(s, 110)) honeyAroma(s, level);
+        if (s.hasSpecies(SlimeSpecies.ANGLER) && every(s, 100)) anglerFlash(s, level);
+        if (s.hasSpecies(SlimeSpecies.FLUTTER) && every(s, 80)) flutterNectarCalm(s, level);
+        if (s.hasSpecies(SlimeSpecies.FIRE) && every(s, 80)) fireHeatJoy(s, level);
+        if (s.hasSpecies(SlimeSpecies.MOSAIC) && every(s, 90)) mosaicGlintLure(s, level);
+        if (s.hasSpecies(SlimeSpecies.SABER) && every(s, 130)) saberPounceRoar(s, level);
+        if (s.hasSpecies(SlimeSpecies.YOLKY) && every(s, 100)) yolkyEncourageHens(s, level);
+        if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 20)) twinDoubleHop(s, level);
+        if (s.hasSpecies(SlimeSpecies.SLOOMBER) && every(s, 80)) sloomberDreamCalm(s, level);
+        if (s.hasSpecies(SlimeSpecies.PINK) && every(s, 120)) pinkCuriousGreet(s, level);
     }
 
     /** Boom: harmless shockwave that knocks nearby creatures back (no block damage). */
@@ -170,6 +193,169 @@ public final class SlimeAbilities {
                 s.playSound(SoundEvents.CHORUS_FRUIT_TELEPORT, 0.4F, 1.6F);
                 return;
             }
+        }
+    }
+
+    /** Tabby: playfully boops nearby players or loose items and hops with affection. */
+    private static void tabbyBoop(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isHungry()) return;
+        Player pl = level.getNearestPlayer(s, 4.0D);
+        if (pl != null && !pl.isSpectator()) {
+            Vec3 d = pl.position().subtract(s.position());
+            double len = Math.max(0.4D, d.length());
+            if (len < 3.5D && s.onGround()) {
+                s.setDeltaMovement(d.x / len * 0.28D, 0.30D, d.z / len * 0.28D);
+                s.needsSync = true;
+                s.boostHappyTicks(40);
+                s.setExpression(SlimeExpression.HAPPY);
+                level.sendParticles(ParticleTypes.HEART, s.getX(), s.getY() + 0.7, s.getZ(), 2, 0.2, 0.2, 0.2, 0.02);
+            }
+        }
+    }
+
+    /** Hunter: turns stealthy invisible when calm; reveals itself when pouncing near chickens or players. */
+    private static void hunterStealth(BaseSlimeEntity s, ServerLevel level) {
+        boolean nearPrey = !level.getEntitiesOfClass(SRChickenEntity.class, s.getBoundingBox().inflate(2.5D)).isEmpty();
+        if (s.hurtTime > 0 || nearPrey || s.getAgitation() >= 55) {
+            if (s.hasEffect(MobEffects.INVISIBILITY)) {
+                s.removeEffect(MobEffects.INVISIBILITY);
+            }
+            return;
+        }
+        if (s.getRandom().nextFloat() < 0.45F) {
+            s.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 75, 0, true, false));
+        }
+    }
+
+    /** Rock: curls into a spiny ball and rolls forward, gently nudging non-slime creatures in its path. */
+    private static void rockRoll(BaseSlimeEntity s, ServerLevel level) {
+        if (!s.onGround() || s.isInWater()) return;
+        float yaw = s.getYRot() * (float) (Math.PI / 180.0D);
+        double dx = -Math.sin(yaw), dz = Math.cos(yaw);
+        s.setDeltaMovement(dx * 0.52D, 0.14D, dz * 0.52D);
+        s.needsSync = true;
+        s.playSound(SoundEvents.STONE_STEP, 0.7F, 0.8F);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(1.5D),
+                e -> e != s && !(e instanceof BaseSlimeEntity))) {
+            e.push(dx * 0.45D, 0.22D, dz * 0.45D);
+            e.needsSync = true;
+        }
+    }
+
+    /** Honey: sweet nectar aroma gently attracts & calms nearby slimes. */
+    private static void honeyAroma(BaseSlimeEntity s, ServerLevel level) {
+        for (BaseSlimeEntity other : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(5.5D),
+                o -> o != s && !o.hasSpecies(SlimeSpecies.HONEY))) {
+            other.calmDown(3);
+        }
+        level.sendParticles(McSlimeParticles.HONEY_DRIP.get(), s.getX(), s.getY() + 0.5, s.getZ(), 4, 0.6, 0.3, 0.6, 0.01);
+    }
+
+    /** Angler: flashes its bioluminescent lure when agitated, briefly slowing/blinding nearby hostile mobs. */
+    private static void anglerFlash(BaseSlimeEntity s, ServerLevel level) {
+        if (s.getAgitation() < 35 && s.hurtTime <= 0) return;
+        List<Monster> threats = level.getEntitiesOfClass(Monster.class, s.getBoundingBox().inflate(4.5D));
+        if (threats.isEmpty()) return;
+        for (Monster m : threats) {
+            m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
+            m.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false));
+        }
+        level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.9, s.getZ(), 10, 0.5, 0.4, 0.5, 0.03);
+        s.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.6F);
+    }
+
+    /** Flutter: calms down and flutters gently when near flowers. */
+    private static void flutterNectarCalm(BaseSlimeEntity s, ServerLevel level) {
+        BlockPos origin = s.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, -1, -2), origin.offset(2, 1, 2))) {
+            if (level.getBlockState(pos).is(BlockTags.FLOWERS)) {
+                s.calmDown(8);
+                s.boostHappyTicks(35);
+                level.sendParticles(McSlimeParticles.PETAL.get(), s.getX(), s.getY() + 0.6, s.getZ(), 3, 0.35, 0.25, 0.35, 0.02);
+                return;
+            }
+        }
+    }
+
+    /** Fire: loves sitting near lava, campfires, or magma blocks — becomes joyful and calm. */
+    private static void fireHeatJoy(BaseSlimeEntity s, ServerLevel level) {
+        BlockPos origin = s.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, -1, -2), origin.offset(2, 1, 2))) {
+            BlockState st = level.getBlockState(pos);
+            if (st.is(Blocks.LAVA) || st.is(Blocks.MAGMA_BLOCK) || st.is(Blocks.CAMPFIRE) || st.is(Blocks.SOUL_CAMPFIRE)) {
+                s.calmDown(10);
+                s.boostHappyTicks(45);
+                s.triggerHappyVoice(0.35F);
+                level.sendParticles(McSlimeParticles.EMBER.get(), s.getX(), s.getY() + 0.6, s.getZ(), 5, 0.3, 0.25, 0.3, 0.03);
+                return;
+            }
+        }
+    }
+
+    /** Mosaic: daytime sunlit glints attract nearby curious slimes. */
+    private static void mosaicGlintLure(BaseSlimeEntity s, ServerLevel level) {
+        if (level.isDarkOutside()) return;
+        level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), s.getX(), s.getY() + 0.4, s.getZ(), 6, 0.9, 0.3, 0.9, 0.01);
+        for (BaseSlimeEntity other : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(5.0D),
+                o -> o != s && !o.isHungry())) {
+            other.calmDown(2);
+        }
+    }
+
+    /** Saber: roars when hungry/agitated and leaps eagerly toward nearby chickens. */
+    private static void saberPounceRoar(BaseSlimeEntity s, ServerLevel level) {
+        if (!s.isHungry() && s.getAgitation() < 45) return;
+        List<SRChickenEntity> hens = level.getEntitiesOfClass(SRChickenEntity.class, s.getBoundingBox().inflate(7.5D));
+        if (hens.isEmpty()) return;
+        SRChickenEntity prey = hens.getFirst();
+        Vec3 d = prey.position().subtract(s.position());
+        double len = Math.max(0.5D, d.length());
+        s.playSound(McSlimeSounds.SLIME_SABER_ROAR.get(), 0.75F, 0.95F + s.getRandom().nextFloat() * 0.1F);
+        if (s.onGround()) {
+            s.setDeltaMovement(d.x / len * 0.48D, 0.42D, d.z / len * 0.48D);
+            s.needsSync = true;
+        }
+    }
+
+    /** Yolky: hops cheerfully near hens and speeds up their breeding timer! */
+    private static void yolkyEncourageHens(BaseSlimeEntity s, ServerLevel level) {
+        List<SRChickenEntity> hens = level.getEntitiesOfClass(SRChickenEntity.class, s.getBoundingBox().inflate(6.0D),
+                SRChickenEntity::isHen);
+        if (hens.isEmpty()) return;
+        SRChickenEntity hen = hens.getFirst();
+        hen.boostBreedTimer(200);
+        s.boostHappyTicks(40);
+        s.triggerHappyVoice(0.45F);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, hen.getX(), hen.getY() + 0.6, hen.getZ(), 3, 0.25, 0.2, 0.25, 0.02);
+    }
+
+    /** Twin: performs a playful mid-air double-hop with a glowing pulse. */
+    private static void twinDoubleHop(BaseSlimeEntity s, ServerLevel level) {
+        Vec3 v = s.getDeltaMovement();
+        if (!s.onGround() && !s.isInWater() && v.y < 0.05D && v.y > -0.15D && s.getRandom().nextFloat() < 0.25F) {
+            s.setDeltaMovement(v.x * 1.1D, 0.28D, v.z * 1.1D);
+            s.needsSync = true;
+            level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.2, s.getZ(), 5, 0.3, 0.1, 0.3, 0.02);
+        }
+    }
+
+    /** Sloomber: releases soothing dream clouds that calm nearby agitated slimes. */
+    private static void sloomberDreamCalm(BaseSlimeEntity s, ServerLevel level) {
+        for (BaseSlimeEntity other : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(5.0D),
+                o -> o != s)) {
+            other.calmDown(10);
+        }
+        level.sendParticles(McSlimeParticles.DREAM.get(), s.getX(), s.getY() + 0.8, s.getZ(), 5, 0.8, 0.3, 0.8, 0.015);
+    }
+
+    /** Pink: cheerfully bounces toward nearby players to say hi. */
+    private static void pinkCuriousGreet(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isHungry()) return;
+        Player pl = level.getNearestPlayer(s, 5.0D);
+        if (pl != null && !pl.isSpectator() && s.onGround()) {
+            s.boostHappyTicks(30);
+            s.setExpression(SlimeExpression.HAPPY);
+            s.getNavigation().moveTo(pl, 1.0D);
         }
     }
 

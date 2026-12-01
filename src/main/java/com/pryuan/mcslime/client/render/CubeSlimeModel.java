@@ -1,7 +1,6 @@
 package com.pryuan.mcslime.client.render;
 
 import com.pryuan.mcslime.McSlimeMod;
-import com.pryuan.mcslime.slime.FashionAccessory;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -103,11 +102,10 @@ public class CubeSlimeModel extends EntityModel<CubeSlimeRenderState> {
         boolean hasHoneycomb = state.species == SlimeSpecies.HONEY || state.secondarySpecies == SlimeSpecies.HONEY;
         this.honeycombCrown.visible = hasHoneycomb && !state.isTarr;
 
-        FashionAccessory acc = state.accessory;
-        this.accessoryBow.visible = (acc == FashionAccessory.RIBBON_BOW || acc == FashionAccessory.FLOWER_CROWN);
-        this.accessoryCrown.visible = (acc == FashionAccessory.MINI_CROWN);
-        this.accessoryTopHat.visible = (acc == FashionAccessory.TOP_HAT);
-        this.accessoryShades.visible = (acc == FashionAccessory.SUNGLASSES);
-        this.accessoryBubble.visible = (acc == FashionAccessory.HYDRO_BUBBLE);
+        this.accessoryBow.visible = false;
+        this.accessoryCrown.visible = false;
+        this.accessoryTopHat.visible = false;
+        this.accessoryShades.visible = false;
+        this.accessoryBubble.visible = false;
     }
 }

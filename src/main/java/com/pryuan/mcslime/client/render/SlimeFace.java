@@ -504,6 +504,10 @@ public final class SlimeFace {
     }
 
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout) {
+        return build(p, pal, lod, saberLayout, pal == Palette.TABBY || pal == Palette.HUNTER);
+    }
+
+    public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers) {
         p = speciesFace(p, pal, saberLayout);
         Mesh m = new Mesh();
         int segEye = lod ? 6 : SEG_EYE, segMouth = lod ? 6 : SEG_MOUTH;
@@ -618,6 +622,35 @@ public final class SlimeFace {
         }
         if (!hidePuddleClosedSmile) {
             stroke(m, L_LINE, upper, p.lineW(), rim, 1);
+        }
+
+        // 虎斑（Tabby）與獵手（Hunter）臉頰兩側的貓咪鬍鬚（含對應 Largo）
+        if (hasCatWhiskers) {
+            float halfGap = p.eyeGap() * 0.5f;
+            float wy = (p.eyeY() + cy) * 0.5f - 0.15f + p.lookY() * 0.15f;
+            float wxOff = p.lookX() * 0.25f;
+            float[] whiskerCol = (pal == Palette.HUNTER) ? pal.mouthRim : pal.ink;
+            float wLine = p.lineW() * 0.85f;
+            int wSeg = lod ? 4 : 7;
+            for (int side = -1; side <= 1; side += 2) {
+                // 上根鬍鬚（微向上弧）
+                float[] u0 = P(wxOff + side * (halfGap + 0.55f), wy + 0.24f);
+                float[] u1 = P(wxOff + side * (halfGap + 1.45f), wy + 0.46f);
+                float[] u2 = P(wxOff + side * (halfGap + 2.35f), wy + 0.52f);
+                // 下根鬍鬚（微向下弧）
+                float[] d0 = P(wxOff + side * (halfGap + 0.55f), wy - 0.18f);
+                float[] d1 = P(wxOff + side * (halfGap + 1.45f), wy - 0.28f);
+                float[] d2 = P(wxOff + side * (halfGap + 2.30f), wy - 0.48f);
+                float[][] upPts = new float[wSeg + 1][];
+                float[][] dnPts = new float[wSeg + 1][];
+                for (int i = 0; i <= wSeg; i++) {
+                    float t = i / (float) wSeg;
+                    upPts[i] = bez(u0, u1, u2, t);
+                    dnPts[i] = bez(d0, d1, d2, t);
+                }
+                stroke(m, L_LINE, upPts, wLine, whiskerCol, 1);
+                stroke(m, L_LINE, dnPts, wLine, whiskerCol, 1);
+            }
         }
 
         // 眼睛：小圓點＋極小反光；野化時變成怒眉斜切的發光半月眼（煙霧暗框＋睫毛＋5 層同心光環）

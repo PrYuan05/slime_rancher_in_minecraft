@@ -73,7 +73,6 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.secondarySpecies = (entity instanceof LargoSlimeEntity largo) ? largo.getSecondarySpecies() : null;
         state.isRadiant = entity.isRadiant();
         state.expression = entity.getExpression();
-        state.accessory = entity.getAccessory();
         state.bodyRot = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
         state.scale = entity.getScale();
         state.visualScale = 1.0F; // LargoSlimeEntity already has Attributes.SCALE = 1.85D
@@ -307,9 +306,14 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         || hasFire;
                 int faceLight = hasGlowEyes ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : bodyLight;
                 SlimeBodyMesh.Params shellP = state.shellParams;
+                boolean hasCatWhiskers = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
+                        || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER
+                        || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
                 java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D,
                         state.species != com.pryuan.mcslime.slime.SlimeSpecies.SABER
-                                && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER);
+                                && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER,
+                        hasCatWhiskers);
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
                 collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                         (pose, vc) -> SlimeFace.emitLayers(pose, vc, faceLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_MOUTH, surface));

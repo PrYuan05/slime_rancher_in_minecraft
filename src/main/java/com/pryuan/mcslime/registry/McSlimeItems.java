@@ -2,12 +2,10 @@ package com.pryuan.mcslime.registry;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.item.EmeraldPouchItem;
-import com.pryuan.mcslime.item.FashionAccessoryItem;
 import com.pryuan.mcslime.item.RanchZoningToolItem;
 import com.pryuan.mcslime.item.SlimeToyItem;
 import com.pryuan.mcslime.item.SlimepediaItem;
 import com.pryuan.mcslime.item.VacpackItem;
-import com.pryuan.mcslime.slime.FashionAccessory;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -15,6 +13,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class McSlimeItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(McSlimeMod.MODID);
@@ -91,27 +93,40 @@ public final class McSlimeItems {
             p -> new BlockItem(McSlimeBlocks.SILVER_PARSNIP_CROP.get(),
                     p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
 
-    // Favorite Slime Toys
-    public static final DeferredItem<SlimeToyItem> BEACH_BALL =
-            ITEMS.registerItem("beach_ball", p -> new SlimeToyItem("beach_ball", p));
-    public static final DeferredItem<SlimeToyItem> BUZZY_BEE =
-            ITEMS.registerItem("buzzy_bee", p -> new SlimeToyItem("buzzy_bee", p));
-    public static final DeferredItem<SlimeToyItem> RUBBER_DUCKY =
-            ITEMS.registerItem("rubber_ducky", p -> new SlimeToyItem("rubber_ducky", p));
+    // Favorite Slime Toys (all 25 species + Hyper Rocket Ship)
+    private static final Map<String, DeferredItem<SlimeToyItem>> TOY_ITEMS = new LinkedHashMap<>();
 
-    // Pet Fashion Accessories
-    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_RIBBON_BOW =
-            ITEMS.registerItem("accessory_ribbon_bow", p -> new FashionAccessoryItem(FashionAccessory.RIBBON_BOW, p));
-    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_SUNGLASSES =
-            ITEMS.registerItem("accessory_sunglasses", p -> new FashionAccessoryItem(FashionAccessory.SUNGLASSES, p));
-    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_MINI_CROWN =
-            ITEMS.registerItem("accessory_mini_crown", p -> new FashionAccessoryItem(FashionAccessory.MINI_CROWN, p));
-    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_FLOWER_CROWN =
-            ITEMS.registerItem("accessory_flower_crown", p -> new FashionAccessoryItem(FashionAccessory.FLOWER_CROWN, p));
-    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_TOP_HAT =
-            ITEMS.registerItem("accessory_top_hat", p -> new FashionAccessoryItem(FashionAccessory.TOP_HAT, p));
-    public static final DeferredItem<FashionAccessoryItem> ACCESSORY_HYDRO_BUBBLE =
-            ITEMS.registerItem("accessory_hydro_bubble", p -> new FashionAccessoryItem(FashionAccessory.HYDRO_BUBBLE, p));
+    private static DeferredItem<SlimeToyItem> registerToy(String toyId) {
+        DeferredItem<SlimeToyItem> item = ITEMS.registerItem(toyId, p -> new SlimeToyItem(toyId, p));
+        TOY_ITEMS.put(toyId, item);
+        return item;
+    }
+
+    public static final DeferredItem<SlimeToyItem> BEACH_BALL = registerToy("beach_ball");
+    public static final DeferredItem<SlimeToyItem> YARN_BALL = registerToy("yarn_ball");
+    public static final DeferredItem<SlimeToyItem> NIGHT_LIGHT = registerToy("night_light");
+    public static final DeferredItem<SlimeToyItem> BUZZY_BEE = registerToy("buzzy_bee");
+    public static final DeferredItem<SlimeToyItem> RUBBER_DUCKY = registerToy("rubber_ducky");
+    public static final DeferredItem<SlimeToyItem> BOUNCY_BALL = registerToy("bouncy_ball");
+    public static final DeferredItem<SlimeToyItem> GLOW_WORM = registerToy("glow_worm");
+    public static final DeferredItem<SlimeToyItem> FULL_MOON = registerToy("full_moon");
+    public static final DeferredItem<SlimeToyItem> PUFFERFISH = registerToy("pufferfish");
+    public static final DeferredItem<SlimeToyItem> TRASH_CAN = registerToy("trash_can");
+    public static final DeferredItem<SlimeToyItem> STEGO_BUDDY = registerToy("stego_buddy");
+    public static final DeferredItem<SlimeToyItem> HAPPY_PLUSH_BREAD_LOAF = registerToy("happy_plush_bread_loaf");
+    public static final DeferredItem<SlimeToyItem> STUFFED_CHICKEN = registerToy("stuffed_chicken");
+    public static final DeferredItem<SlimeToyItem> SOL_MATE = registerToy("sol_mate");
+    public static final DeferredItem<SlimeToyItem> GYRO_TOP = registerToy("gyro_top");
+    public static final DeferredItem<SlimeToyItem> SPINNER_TOY = registerToy("spinner_toy");
+    public static final DeferredItem<SlimeToyItem> STUFFED_SHEEP = registerToy("stuffed_sheep");
+    public static final DeferredItem<SlimeToyItem> ROCKET_SHIP = registerToy("rocket_ship");
+    public static final DeferredItem<SlimeToyItem> BIG_ROCK = registerToy("big_rock");
+    public static final DeferredItem<SlimeToyItem> BOMB_BALL = registerToy("bomb_ball");
+    public static final DeferredItem<SlimeToyItem> CRYSTAL_BALL = registerToy("crystal_ball");
+    public static final DeferredItem<SlimeToyItem> CHARCOAL_BRICK = registerToy("charcoal_brick");
+    public static final DeferredItem<SlimeToyItem> POWER_CELL = registerToy("power_cell");
+    public static final DeferredItem<SlimeToyItem> PUZZLE_CUBE = registerToy("puzzle_cube");
+    public static final DeferredItem<SlimeToyItem> DISCO_BALL = registerToy("disco_ball");
 
     // Block Items
     public static final DeferredItem<BlockItem> REFINERY_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY);
@@ -238,24 +253,25 @@ public final class McSlimeItems {
         };
     }
 
-    public static Item getToyItem(String toyId) {
-        return switch (toyId) {
-            case "buzzy_bee" -> BUZZY_BEE.get();
-            case "rubber_ducky" -> RUBBER_DUCKY.get();
-            default -> BEACH_BALL.get();
+    public static Item getChickenSpawnEgg(String variant) {
+        return switch (variant) {
+            case com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN -> HEN_HEN_SPAWN_EGG.get();
+            case com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO -> ROOSTRO_SPAWN_EGG.get();
+            case com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO -> CHICKADOO_SPAWN_EGG.get();
+            default -> {
+                DeferredItem<SpawnEggItem> egg = CHICKEN_SPAWN_EGGS.get(variant);
+                yield egg == null ? null : egg.get();
+            }
         };
     }
 
-    public static Item getAccessoryItem(FashionAccessory accessory) {
-        return switch (accessory) {
-            case RIBBON_BOW -> ACCESSORY_RIBBON_BOW.get();
-            case SUNGLASSES -> ACCESSORY_SUNGLASSES.get();
-            case MINI_CROWN -> ACCESSORY_MINI_CROWN.get();
-            case FLOWER_CROWN -> ACCESSORY_FLOWER_CROWN.get();
-            case TOP_HAT -> ACCESSORY_TOP_HAT.get();
-            case HYDRO_BUBBLE -> ACCESSORY_HYDRO_BUBBLE.get();
-            case NONE -> null;
-        };
+    public static Item getToyItem(String toyId) {
+        DeferredItem<SlimeToyItem> toy = TOY_ITEMS.get(toyId);
+        return toy != null ? toy.get() : BEACH_BALL.get();
+    }
+
+    public static Collection<DeferredItem<SlimeToyItem>> getAllToyItems() {
+        return TOY_ITEMS.values();
     }
 
     private McSlimeItems() {}

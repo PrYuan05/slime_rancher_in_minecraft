@@ -1,0 +1,162 @@
+{
+  "entity.mcslime.fire_slime.happy": {
+    "subtitle": "subtitles.mcslime.fire_slime.happy",
+    "sounds": [
+      "mcslime:slime/fire_happy_1",
+      "mcslime:slime/fire_happy_2",
+      "mcslime:slime/fire_happy_3",
+      "mcslime:slime/fire_happy_4",
+      "mcslime:slime/fire_happy_5"
+    ]
+  },
+  "entity.mcslime.fire_slime.surprised": {
+    "subtitle": "subtitles.mcslime.fire_slime.surprised",
+    "sounds": [
+      "mcslime:slime/fire_surprised_1",
+      "mcslime:slime/fire_surprised_2",
+      "mcslime:slime/fire_surprised_3",
+      "mcslime:slime/fire_surprised_4"
+    ]
+  },
+  "entity.mcslime.ringtail_slime.wiggle": {
+    "subtitle": "subtitles.mcslime.ringtail_slime.wiggle",
+    "sounds": [
+      "mcslime:slime/ringtail_wiggle_1",
+      "mcslime:slime/ringtail_wiggle_2",
+      "mcslime:slime/ringtail_wiggle_3",
+      "mcslime:slime/ringtail_wiggle_4"
+    ]
+  },
+  "entity.mcslime.ringtail_slime.splat": {
+    "subtitle": "subtitles.mcslime.ringtail_slime.splat",
+    "sounds": [
+      "mcslime:slime/ringtail_splat_1",
+      "mcslime:slime/ringtail_splat_2",
+      "mcslime:slime/ringtail_splat_3"
+    ]
+  },
+  "entity.mcslime.yolky_slime.happy": {
+    "subtitle": "subtitles.mcslime.yolky_slime.happy",
+    "sounds": [
+      "mcslime:slime/yolky_happy_1",
+      "mcslime:slime/yolky_happy_2",
+      "mcslime:slime/yolky_happy_3",
+      "mcslime:slime/yolky_happy_4",
+      "mcslime:slime/yolky_happy_5"
+    ]
+  },
+  "entity.mcslime.yolky_slime.surprised": {
+    "subtitle": "subtitles.mcslime.yolky_slime.surprised",
+    "sounds": [
+      "mcslime:slime/yolky_surprised_1",
+      "mcslime:slime/yolky_surprised_2",
+      "mcslime:slime/yolky_surprised_3",
+      "mcslime:slime/yolky_surprised_4",
+      "mcslime:slime/yolky_surprised_5"
+    ]
+  },
+  "entity.mcslime.yolky_egg.idle": {
+    "subtitle": "subtitles.mcslime.yolky_egg.idle",
+    "sounds": [
+      "mcslime:slime/yolky_egg_idle"
+    ]
+  },
+  "entity.mcslime.yolky_egg.create": {
+    "subtitle": "subtitles.mcslime.yolky_egg.create",
+    "sounds": [
+      "mcslime:slime/yolky_egg_create_1",
+      "mcslime:slime/yolky_egg_create_2"
+    ]
+  },
+  "entity.mcslime.yolky_egg.break": {
+    "subtitle": "subtitles.mcslime.yolky_egg.break",
+    "sounds": [
+      "mcslime:slime/yolky_egg_break_1",
+      "mcslime:slime/yolky_egg_break_2"
+    ]
+  },
+  "entity.mcslime.saber_slime.roar": {
+    "subtitle": "subtitles.mcslime.saber_slime.roar",
+    "sounds": [
+      "mcslime:slime/saber_roar_01"
+    ]
+  },
+  "entity.mcslime.gold_slime.sparkle": {
+    "subtitle": "subtitles.mcslime.gold_slime.sparkle",
+    "sounds": [
+      "mcslime:slime/goldslime_sparkle"
+    ]
+  },
+  "entity.mcslime.lucky_slime.coins": {
+    "subtitle": "subtitles.mcslime.lucky_slime.coins",
+    "sounds": [
+      "mcslime:slime/lucky_coins"
+    ]
+  },
+  "entity.mcslime.lucky_slime.jingle": {
+    "subtitle": "subtitles.mcslime.lucky_slime.jingle",
+    "sounds": [
+      "mcslime:slime/lucky_jingle"
+    ]
+  },
+  "entity.mcslime.lucky_slime.puff": {
+    "subtitle": "subtitles.mcslime.lucky_slime.puff",
+    "sounds": [
+      "mcslime:slime/lucky_puff"
+    ]
+  },
+  "entity.mcslime.gordo.aura": {
+    "subtitle": "subtitles.mcslime.gordo.aura",
+    "sounds": [
+      "mcslime:slime/gordo_echo_aura_01"
+    ]
+  },
+  "entity.mcslime.gordo.burst": {
+    "subtitle": "subtitles.mcslime.gordo.burst",
+    "sounds": [
+      "mcslime:slime/gordo_echo_burst_01"
+    ]
+  },
+  "ui.mcslime.slime_alarm": {
+    "subtitle": "subtitles.mcslime.slime_alarm",
+    "sounds": [
+      "mcslime:slime/vo_slime_alarm_02"
+    ]
+  },
+  "entity.mcslime.sea_hen.idle": {
+    "subtitle": "subtitles.mcslime.sea_hen.idle",
+    "sounds": [
+      "mcslime:chicken/sea_hen_idle_1",
+      "mcslime:chicken/sea_hen_idle_2",
+      "mcslime:chicken/sea_hen_idle_3",
+      "mcslime:chicken/sea_hen_idle_4",
+      "mcslime:chicken/sea_hen_idle_5",
+      "mcslime:chicken/sea_hen_idle_6",
+      "mcslime:chicken/sea_hen_idle_7",
+      "mcslime:chicken/sea_hen_idle_8",
+      "mcslime:chicken/sea_hen_idle_9",
+      "mcslime:chicken/sea_hen_idle_10",
+      "mcslime:chicken/sea_hen_idle_11",
+      "mcslime:chicken/sea_hen_idle_12",
+      "mcslime:chicken/sea_hen_idle_13"
+    ]
+  },
+  "entity.mcslime.sea_hen.death": {
+    "subtitle": "subtitles.mcslime.sea_hen.death",
+    "sounds": [
+      "mcslime:chicken/sea_hen_death_1",
+      "mcslime:chicken/sea_hen_death_2",
+      "mcslime:chicken/sea_hen_death_3",
+      "mcslime:chicken/sea_hen_death_4"
+    ]
+  },
+  "block.mcslime.music_box": {
+    "subtitle": "subtitles.mcslime.music_box",
+    "sounds": [
+      {
+        "name": "mcslime:ranch/musicbox_full",
+        "stream": true
+      }
+    ]
+  }
+}

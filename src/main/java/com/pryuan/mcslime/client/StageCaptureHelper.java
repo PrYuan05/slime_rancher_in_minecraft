@@ -101,6 +101,10 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacpack(server));
             } else if ("review_chickens".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioAllChickens(server));
+            } else if ("review_toys".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioToys(server));
+            } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioWhiskers(server));
             } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_fx".equals(CAPTURE_STAGE)) {
@@ -186,6 +190,10 @@ public final class StageCaptureHelper {
             tickStageVacpack(mc, server, t);
         } else if ("review_chickens".equals(CAPTURE_STAGE)) {
             tickStageAllChickens(mc, server, t);
+        } else if ("review_toys".equals(CAPTURE_STAGE)) {
+            tickStageToys(mc, server, t);
+        } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
+            tickStageWhiskers(mc, server, t);
         } else if ("review_vacuum".equals(CAPTURE_STAGE)) {
             tickStageVacuum(mc, server, t);
         } else if ("review_fx".equals(CAPTURE_STAGE)) {
@@ -1605,6 +1613,113 @@ public final class StageCaptureHelper {
         } else if (t == 192) {
             grab(mc, "chickens_thundercluck_close.png");
         } else if (t == 200) {
+            mc.stop();
+        }
+    }
+
+    // 25 3D Slime Toys Showcase (-Dmcslime.captureStage=review_toys)
+    private static void setupStudioToys(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof ServerPlayer)) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        // Clean flat quartz stage platform (x in -5..5, z in -5..5)
+        for (int bx = -5; bx <= 5; bx++) {
+            for (int bz = -5; bz <= 5; bz++) {
+                level.setBlock(new BlockPos(bx, groundY - 1, bz),
+                        net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(bx, groundY, bz),
+                        net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        java.util.List<com.pryuan.mcslime.item.SlimeToyItem> toys = new java.util.ArrayList<>();
+        com.pryuan.mcslime.registry.McSlimeItems.getAllToyItems().forEach(t -> toys.add(t.get()));
+        for (int i = 0; i < toys.size(); i++) {
+            com.pryuan.mcslime.entity.toy.SlimeToyEntity ent =
+                    McSlimeEntities.SLIME_TOY.get().create(level, EntitySpawnReason.COMMAND);
+            if (ent == null) continue;
+            ent.setToyId(toys.get(i).getToyId());
+            int col = i % 5;
+            int row = i / 5;
+            double x = (col - 2.0) * 1.45 + 0.5;
+            double z = (row - 2.0) * 1.45 + 0.5;
+            ent.setPos(x, groundY, z);
+            ent.setNoAi(true);
+            ent.setYRot(15.0F);
+            ent.setYBodyRot(15.0F);
+            ent.setYHeadRot(15.0F);
+            level.addFreshEntity(ent);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageToys(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY + 1.58, 7.6, 180.0F, 24.0F);
+        } else if (t == 42) {
+            grab(mc, "toys_all_front.png");
+        } else if (t == 48) {
+            setCamera(server, 0.5, groundY - 0.12, 4.6, 180.0F, 18.0F);
+        } else if (t == 72) {
+            grab(mc, "toys_front_rows_close.png");
+        } else if (t == 78) {
+            setCamera(server, 0.5, groundY - 0.02, 1.2, 180.0F, 20.0F);
+        } else if (t == 102) {
+            grab(mc, "toys_back_rows_close.png");
+        } else if (t == 108) {
+            setCamera(server, 5.2, groundY - 1.17, 1.0, 100.0F, 5.0F);
+        } else if (t == 132) {
+            grab(mc, "toys_ground_side.png");
+        } else if (t == 142) {
+            mc.stop();
+        }
+    }
+
+    // Tabby & Hunter Whiskers Verification (-Dmcslime.captureStage=review_whiskers)
+    private static void setupStudioWhiskers(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof ServerPlayer)) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        spawnStudioSlime(level, McSlimeEntities.TABBY_SLIME.get(), -1.2, groundY, 0.5, SlimeExpression.NEUTRAL);
+        spawnStudioSlime(level, McSlimeEntities.HUNTER_SLIME.get(), 1.2, groundY, 0.5, SlimeExpression.NEUTRAL);
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity l1 = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (l1 != null) {
+            l1.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+            l1.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.TABBY);
+            l1.setExpression(SlimeExpression.HAPPY);
+            l1.setPos(-1.6, groundY, -2.0);
+            l1.setNoAi(true);
+            l1.setYRot(0.0F); l1.setYBodyRot(0.0F); l1.setYHeadRot(0.0F);
+            level.addFreshEntity(l1);
+        }
+        com.pryuan.mcslime.entity.slime.LargoSlimeEntity l2 = McSlimeEntities.LARGO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (l2 != null) {
+            l2.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.HONEY);
+            l2.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);
+            l2.setExpression(SlimeExpression.NEUTRAL);
+            l2.setPos(1.6, groundY, -2.0);
+            l2.setNoAi(true);
+            l2.setYRot(0.0F); l2.setYBodyRot(0.0F); l2.setYHeadRot(0.0F);
+            level.addFreshEntity(l2);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageWhiskers(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.0, groundY - 0.65, 3.6, 180.0F, 8.0F);
+        } else if (t == 42) {
+            grab(mc, "whiskers_front.png");
+        } else if (t == 48) {
+            setCamera(server, 2.4, groundY - 0.65, 2.6, 140.0F, 8.0F);
+        } else if (t == 72) {
+            grab(mc, "whiskers_3q.png");
+        } else if (t == 80) {
             mc.stop();
         }
     }

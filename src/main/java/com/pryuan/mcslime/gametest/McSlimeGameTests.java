@@ -15,7 +15,6 @@ import com.pryuan.mcslime.entity.toy.SlimeToyEntity;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
-import com.pryuan.mcslime.slime.FashionAccessory;
 import com.pryuan.mcslime.slime.SlimeExpression;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.vacpack.VacpackInventoryModel;
@@ -171,7 +170,6 @@ public final class McSlimeGameTests {
     private static void testPuddleShynessAndHydroBubble(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         BaseSlimeEntity puddle = helper.spawn(McSlimeEntities.PUDDLE_SLIME.get(), pos);
-        puddle.setAccessory(FashionAccessory.HYDRO_BUBBLE);
 
         // Spawn 4 neighbors -> exceeds default shyness cap of 3
         for (int i = 0; i < 4; i++) {
@@ -296,11 +294,6 @@ public final class McSlimeGameTests {
         pink.addFriendshipPoints(60); // Should reach Lv.3+
         if (pink.getFriendshipLevel() < 3) {
             helper.fail("Expected Friendship Level >= 3 after 60 points, got " + pink.getFriendshipLevel());
-            return;
-        }
-        pink.setAccessory(FashionAccessory.MINI_CROWN);
-        if (pink.getAccessory() != FashionAccessory.MINI_CROWN) {
-            helper.fail("Failed to equip Mini Crown accessory!");
             return;
         }
         pink.calmDown(30);

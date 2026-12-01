@@ -76,8 +76,7 @@ public final class VacHotbar {
             item = BuiltInRegistries.ITEM.getValue(McSlimeMod.id(p[1] + "_slime_spawn_egg"));
             radiant = p.length >= 3 && "radiant".equals(p[2]);
         } else if (entry.startsWith("chicken:")) {
-            var egg = McSlimeItems.CHICKEN_SPAWN_EGGS.get(entry.substring(8));
-            item = egg == null ? null : egg.get();
+            item = McSlimeItems.getChickenSpawnEgg(entry.substring(8));
         } else if (entry.startsWith("item:")) {
             Identifier id = Identifier.tryParse(entry.substring(5));
             item = id == null ? null : BuiltInRegistries.ITEM.getValue(id);
