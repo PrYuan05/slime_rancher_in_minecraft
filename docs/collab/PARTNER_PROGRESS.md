@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-11-30 17:22:40 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-01 01:45:36 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `13ba9e6` (`13ba9e617fd9154b12156931ceb29d5a711a0b24`)
+- **HEAD Commit**: `d073ae0` (`d073ae07f81bc1f3f816254b43538279f285c0a9`)
 - **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -224,6 +224,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d073ae0` (2026-11-30) chore: partner progress sync — Claude
 - `13ba9e6` (2026-11-30) feat(dervish): the tornado lifts the Dervish itself and sweeps nearby creatures (players gentler) round and up ~2-3 blocks, then sets them down (no fall damage, brief slow falling for non-slimes) — Claude
 - `7a52c74` (2026-11-30) feat(fx): chunky outlined water-spray droplets; Dervish whirl is a 2 s tornado of three interleaved rising helices flaring at the top (denser cyclone too); Vacpack sounds: suction whoosh, shot wind-throw, water splash, pop when something is stored — Claude
 - `fd3c0b1` (2026-11-30) feat(spawns): slimes in the Nether (Fire, Boom, Rock, Rad) and the End (Quantum, Crystal, Phosphor); no light check in those dimensions — Claude
@@ -233,5 +234,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
 - `c276262` (2026-11-30) feat(hud): Vacpack (V) mode puts the big cards at the bottom and moves the stat bars up above them — Claude
 - `7967dc4` (2026-11-30) feat: SR2-style stat bars (health + absorption, armour, food, mount health, air) replace vanilla hearts / food / armour / air above the hotbar; corral upgrades Auto Feeder and Plort Collector (place the device towers inside the corral covering it, remove refunds half), new menu icons — Claude
-- `ab146ea` (2026-11-30) feat(vacpack): hotbar always drawn as 9 compact SR2 cards (slots 6-9 framed); V switches to the big video-style cards, opening on slots 6-9, Alt + wheel flips to the four other slots (never the Vacpack's own); offhand card — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
