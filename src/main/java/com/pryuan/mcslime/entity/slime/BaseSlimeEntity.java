@@ -181,15 +181,36 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             len = d.length();
             if (len > 0.05D) dir = d.scale(1.0D / len);
         }
-        // idle wandering: about half the hops are just bouncing in place
-        if (dir != null && !eager && random.nextFloat() < 0.5F) dir = null;
+        // idle: a playful random hop -- direction mostly ahead (sometimes a turn), style picked at random
+        double idleVy = -1, idleDash = 0;
+        if (!eager) {
+            float yawRad = this.getYRot() * Mth.DEG_TO_RAD;
+            double turn = random.nextFloat() < 0.75F ? (random.nextDouble() - 0.5D) * 2.1D : (random.nextDouble() - 0.5D) * 4.2D;
+            Vec3 fwd = dir != null && random.nextFloat() < 0.6F ? dir
+                    : new Vec3(-Mth.sin(yawRad), 0, Mth.cos(yawRad));
+            double c = Math.cos(turn), sn = Math.sin(turn);
+            dir = new Vec3(fwd.x * c - fwd.z * sn, 0, fwd.x * sn + fwd.z * c).normalize();
+            float r = random.nextFloat();
+            if (r < 0.30F)      { idleVy = 0.30D; idleDash = 0.10D; }   // small bounce   ~0.7 high, 0.6 far
+            else if (r < 0.65F) { idleVy = 0.36D; idleDash = 0.18D; }   // normal hop     ~1.0 high, 1.2 far
+            else if (r < 0.80F) { idleVy = 0.46D; idleDash = 0.08D; }   // high hop       ~1.5 high, 0.6 far
+            else if (r < 0.95F) { idleVy = 0.38D; idleDash = 0.42D; }   // long leap      ~1.1 high, 3 far
+            else                { idleVy = 0.46D; idleDash = 0.32D; }   // big leap       ~1.5 high, 2.5 far
+            idleVy += random.nextDouble() * 0.01D;
+            idleDash *= 1.8D;   // the launch tick still counts as on-ground (ground friction ~x0.55): compensate
+            float yaw = (float) (Mth.atan2(dir.z, dir.x) * (180.0D / Math.PI)) - 90.0F;
+            this.setYRot(yaw);
+            this.yBodyRot = yaw;
+        }
         boolean climb = dir != null && blockAhead(dir);
 
         double vy;
         if (hasSpecies(SlimeSpecies.PUDDLE) && this.isInWater()) {
             vy = 0.18D;
         } else if (climb) {
-            vy = CLIMB_VY + random.nextDouble() * 0.02D;
+            vy = Math.max(CLIMB_VY + random.nextDouble() * 0.02D, idleVy);
+        } else if (idleVy > 0) {
+            vy = idleVy;                                     // capped at ~1.5 blocks (basic 2-block walls hold)
         } else if (hasSpecies(SlimeSpecies.COTTON)) {
             vy = 0.37D + random.nextDouble() * 0.02D;       // ~1 block
         } else {
@@ -199,7 +220,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (dir != null) {
             double dash = eager
                     ? Math.min(len * 0.16D, (0.24D + random.nextDouble() * 0.06D) * Math.min(1.4D, hopSpeed))
-                    : Math.min(len * 0.14D, 0.12D + random.nextDouble() * 0.05D);
+                    : idleDash;
             hx = dir.x * dash;
             hz = dir.z * dash;
         }
@@ -222,7 +243,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Ticks until the next hop: 10-32, sooner when agitated or chasing food. */
     protected int nextHopDelay() {
         boolean eager = chasingFood || getAgitation() >= 50 || hopTarget != null && hopSpeed > 1.05D;
-        return eager ? 10 + random.nextInt(9) : 18 + random.nextInt(15);
+        if (eager) return 10 + random.nextInt(9);
+        if (random.nextFloat() < 0.2F) return 4 + random.nextInt(3);       // quick little double / triple hops
+        return 12 + random.nextInt(13);                                     // 0.6-1.2 s between idle hops
     }
 
     public static AttributeSupplier.Builder createSlimeAttributes() {
@@ -251,7 +274,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         // wander rarely (vanilla interval 120): idle slimes mostly bounce in place
-        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85D) {{ this.interval = 300; }});
+        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85D) {{ this.interval = 100; }});
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }
