@@ -117,6 +117,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected int vacPullTicks = 0;
     protected int agitatedTicks = 0;
     protected int happyTicks = 0;
+    protected int happyVoiceCooldown = 0;
     protected int toyPlayCooldown = 0;
     protected int puddlePlortTimer = 0;
     protected int outOfWaterTicks = 0;
@@ -225,8 +226,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
         this.setDeltaMovement(hx, vy, hz);
         this.needsSync = true;
-        playSound(SoundEvents.SLIME_JUMP_SMALL, 0.35F, 1.15F + random.nextFloat() * 0.25F);
-        playHappySpeciesVoice(0.12F);
+        playSound(SoundEvents.SLIME_JUMP_SMALL, 0.22F, 1.15F + random.nextFloat() * 0.25F);
+        playHappySpeciesVoice(0.03F);
     }
 
     /** A solid block right in front at foot level (with room above it), so the next hop has to climb. */
@@ -686,6 +687,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
         if (agitatedTicks > 0) agitatedTicks--;
         if (happyTicks > 0) happyTicks--;
+        if (happyVoiceCooldown > 0) happyVoiceCooldown--;
         if (toyPlayCooldown > 0) toyPlayCooldown--;
 
         // Preserve manually assigned expressions on NoAI display slimes
@@ -1230,7 +1232,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     private void playHappySpeciesVoice(float chance) {
+        if (chance < 0.80F && happyVoiceCooldown > 0) return;
         if (random.nextFloat() > chance) return;
+        happyVoiceCooldown = 120 + random.nextInt(80);
         SoundEvent sfx;
         float pitch = 1.0F;
         float vol = 0.7F;
@@ -1273,7 +1277,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 playSound(McSlimeSounds.SLIME_AURA_SHIMMER.get(), 0.45F, 1.15F + random.nextFloat() * 0.15F);
             }
         }
-        playSound(sfx, vol, pitch * (0.95F + random.nextFloat() * 0.1F));
+        playSound(sfx, vol * 0.55F, pitch * (0.95F + random.nextFloat() * 0.1F));
     }
 
     private void playSurprisedSpeciesVoice() {

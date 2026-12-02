@@ -65,56 +65,29 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 07:12:32 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 07:22:30 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `4be6327` (`4be6327433edf034ce14ecab8015e06cb9aac07c`)
-- **Commit Timestamp**: `2026-12-02 07:12:31 +0000`
+- **Latest Commit**: `88fc429` (`88fc429343ab2d82bbbcf2d08847e6a7f1ba9ecc`)
+- **Commit Timestamp**: `2026-12-02 07:22:30 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook
+- **Commit Subject**: fix: open Garden upgrades from tool/rail/dome, fix Harvester crop text, and use whirlwind suction sound for Plort Collector
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/EXPANSION_HANDBOOK.md                                      |  80 +++++++
- docs/collab/PROGRESS.md                                         | 128 ++++++++----
- src/main/java/com/pryuan/mcslime/block/DynamicZoneBlock.java    |  16 +-
- .../java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java   | 148 ++++++++++++-
- src/main/java/com/pryuan/mcslime/block/NutrientSoilBlock.java   |  29 ++-
- .../pryuan/mcslime/client/render/DynamicZoneDeviceRenderer.java |  45 +++-
- .../java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java  |  70 ++++++-
- src/main/java/com/pryuan/mcslime/item/RanchZoningToolItem.java  |  63 ++++++
- src/main/java/com/pryuan/mcslime/ranch/GardenDevices.java       | 206 ++++++++++++++++++
- src/main/java/com/pryuan/mcslime/ranch/GardenPlotSavedData.java |  15 +-
- .../java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java  |   2 +
- src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java    |   4 +
- src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java     |   2 +
- src/main/resources/assets/mcslime/blockstates/harvester.json    | 196 +++++++++++++++++
- .../resources/assets/mcslime/blockstates/nutrient_soil.json     |  36 +++-
- src/main/resources/assets/mcslime/blockstates/scarecrow.json    | 196 +++++++++++++++++
- src/main/resources/assets/mcslime/items/harvester.json          |   6 +
- src/main/resources/assets/mcslime/items/scarecrow.json          |   6 +
- src/main/resources/assets/mcslime/lang/en_us.json               |  23 +-
- src/main/resources/assets/mcslime/lang/zh_tw.json               |  23 +-
- src/main/resources/assets/mcslime/models/block/harvester.json   | 312 ++++++++++++++++++++++++++++
- src/main/resources/assets/mcslime/models/block/scarecrow.json   | 207 ++++++++++++++++++
- .../assets/mcslime/textures/block/scarecrow_tarr_body.png       | Bin 0 -> 336 bytes
- .../assets/mcslime/textures/block/scarecrow_tarr_face.png       | Bin 0 -> 419 bytes
- .../resources/assets/mcslime/textures/block/scarecrow_wood.png  | Bin 0 -> 129 bytes
- .../resources/assets/mcslime/textures/gui/icons/harvester.png   | Bin 0 -> 312 bytes
- .../resources/assets/mcslime/textures/gui/icons/scarecrow.png   | Bin 0 -> 449 bytes
- .../resources/assets/mcslime/textures/gui/icons/sprinkler.png   | Bin 0 -> 347 bytes
- .../data/mcslime/loot_table/blocks/gilded_ginger_crop.json      |  14 ++
- .../resources/data/mcslime/loot_table/blocks/harvester.json     |  20 ++
- .../data/mcslime/loot_table/blocks/kookadoba_leaves.json        |  53 +++++
- .../resources/data/mcslime/loot_table/blocks/kookadoba_log.json |  20 ++
- .../data/mcslime/loot_table/blocks/kookadoba_sapling.json       |  20 ++
- .../resources/data/mcslime/loot_table/blocks/scarecrow.json     |  20 ++
- .../data/mcslime/loot_table/blocks/turbo_tater_crop.json        |  14 ++
- 35 files changed, 1905 insertions(+), 69 deletions(-)
+docs/collab/PROGRESS.md                                         | 115 ++++++++++------------------
+ src/main/java/com/pryuan/mcslime/block/DynamicZoneBlock.java    |   7 +-
+ .../java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java   |   5 +-
+ src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |   4 +
+ .../java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java  |  21 ++++-
+ src/main/java/com/pryuan/mcslime/item/RanchZoningToolItem.java  |  22 +++++-
+ src/main/resources/assets/mcslime/sounds.json                   |   4 +-
+ 7 files changed, 93 insertions(+), 85 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `88fc429` (2026-12-02) fix: open Garden upgrades from tool/rail/dome, fix Harvester crop text, and use whirlwind suction sound for Plort Collector — PrYuan05
 - `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
 - `0a627aa` (2026-12-02) feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees — PrYuan05
 - `69a60f5` (2026-12-02) feat: add 17 SR1/SR2 3D crops, synced trees/bushes, ranch devices, Vacpack polish, and SR audio — PrYuan05
@@ -124,5 +97,4 @@ docs/EXPANSION_HANDBOOK.md                                      |  80 +++++++
 - `36a0d27` (2026-12-01) chore: partner progress sync — Claude
 - `d073ae0` (2026-11-30) chore: partner progress sync — Claude
 - `13ba9e6` (2026-11-30) feat(dervish): the tornado lifts the Dervish itself and sweeps nearby creatures (players gentler) round and up ~2-3 blocks, then sets them down (no fall damage, brief slow falling for non-slimes) — Claude
-- `7a52c74` (2026-11-30) feat(fx): chunky outlined water-spray droplets; Dervish whirl is a 2 s tornado of three interleaved rising helices flaring at the top (denser cyclone too); Vacpack sounds: suction whoosh, shot wind-throw, water splash, pop when something is stored — Claude
 <!-- AUTO-SYNC:END -->
