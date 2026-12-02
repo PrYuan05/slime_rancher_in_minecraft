@@ -392,5 +392,7 @@
   "gui.mcslime.ranch.harvester_desc": "Mounts on the garden corner. Lv.1 collects dropped produce; Lv.2 auto-harvests ripe crops.",
   "message.mcslime.garden.soil_upgraded": "§aGarden soil upgraded to Lv.%s!",
   "message.mcslime.garden.no_corner": "§cNo free corner on the garden border!",
-  "subtitles.mcslime.harvester.collect": "Crop Harvester collects"
+  "subtitles.mcslime.harvester.collect": "Crop Harvester collects",
+  "key.mcslime.vac_pulse": "Vacpack Pulse Wave",
+  "message.mcslime.vacpack.need_pulse": "§eUnlock Pulse Wave at the Refinery first!"
 }

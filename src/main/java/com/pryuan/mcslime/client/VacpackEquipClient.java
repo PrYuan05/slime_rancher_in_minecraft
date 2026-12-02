@@ -29,6 +29,16 @@ public final class VacpackEquipClient {
 
     /** Number keys 1-9 are left to the vanilla hotbar (picking another slot puts the Vacpack away). */
     public static void onClientTickPre(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.gui.screen() != null) return;
+        var vac = mc.player.getData(McSlimeAttachments.VACPACK_DATA);
+        boolean holding = vac.isEquipped()
+                || mc.player.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get())
+                || mc.player.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
+        if (holding && vac.hasJetpack() && mc.options.keyJump.isDown()
+                && !mc.player.onGround() && !mc.player.isInWater()) {
+            send(6);
+        }
     }
 
     /** Equipped: wheel picks a card; page key (Alt) + wheel flips to the next / previous 4 hotbar slots. */

@@ -36,6 +36,7 @@ public class McSlimeClient {
     /** Held + mouse wheel: flip the Vacpack cards to the next 4 hotbar slots (rebindable in Controls). */
     public static final KeyMapping KEY_VAC_PAGE = new KeyMapping("key.mcslime.vac_page", InputConstants.KEY_LALT, KEY_CATEGORY);
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
+    public static final KeyMapping KEY_VAC_PULSE = new KeyMapping("key.mcslime.vac_pulse", InputConstants.KEY_G, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, McSlimeClientConfig.SPEC);
@@ -187,6 +188,7 @@ public class McSlimeClient {
         event.register(KEY_OPEN_POUCH);
         event.register(KEY_VAC_EQUIP);
         event.register(KEY_VAC_PAGE);
+        event.register(KEY_VAC_PULSE);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -211,6 +213,9 @@ public class McSlimeClient {
         }
         while (KEY_VAC_EQUIP.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(3));
+        }
+        while (KEY_VAC_PULSE.consumeClick()) {
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(7));
         }
         while (KEY_OPEN_POUCH.consumeClick()) {
             mc.gui.setScreen(new EmeraldPouchScreen());

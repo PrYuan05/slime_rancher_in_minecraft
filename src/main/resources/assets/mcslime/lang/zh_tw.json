@@ -427,5 +427,7 @@
   "gui.mcslime.ranch.harvester_desc": "安裝於菜園邊框角落：Lv.1 自動收集掉落熟果與作物；Lv.2 自動收割成熟作物。",
   "message.mcslime.garden.soil_upgraded": "§a菜園土壤已升級至 Lv.%s！",
   "message.mcslime.garden.no_corner": "§c菜園邊框角落沒有空位可安裝！",
-  "subtitles.mcslime.harvester.collect": "菜園採收器：採收作物"
+  "subtitles.mcslime.harvester.collect": "菜園採收器：採收作物",
+  "key.mcslime.vac_pulse": "真空槍脈衝波",
+  "message.mcslime.vacpack.need_pulse": "§e請先在精煉爐解鎖脈衝波（Pulse Wave）！"
 }

@@ -108,7 +108,7 @@ public final class VacHotbar {
 
     // ------------------------------------------------------------------ insert
     private static int cap(Player player, ItemStack proto) {
-        return Math.min(player.getData(McSlimeAttachments.VACPACK_DATA).getSlotCapacity(), proto.getMaxStackSize());
+        return Math.min(99, player.getData(McSlimeAttachments.VACPACK_DATA).getSlotCapacity());
     }
 
     public static boolean canInsert(Player player, String entry) {
@@ -132,6 +132,9 @@ public final class VacHotbar {
         for (int i = FIRST; i <= LAST && left > 0; i++) {
             ItemStack s = inv.getItem(i);
             if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, proto) && s.getCount() < c) {
+                if (c > s.getMaxStackSize()) {
+                    s.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, c);
+                }
                 int add = Math.min(left, c - s.getCount());
                 s.grow(add);
                 left -= add;
@@ -140,7 +143,11 @@ public final class VacHotbar {
         for (int i = FIRST; i <= LAST && left > 0; i++) {
             if (inv.getItem(i).isEmpty()) {
                 int add = Math.min(left, c);
-                inv.setItem(i, toStack(entry, add));
+                ItemStack st = toStack(entry, add);
+                if (c > st.getMaxStackSize()) {
+                    st.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, c);
+                }
+                inv.setItem(i, st);
                 left -= add;
             }
         }

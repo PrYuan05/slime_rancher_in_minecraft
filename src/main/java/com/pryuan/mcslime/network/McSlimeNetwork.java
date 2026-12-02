@@ -284,6 +284,8 @@ public final class McSlimeNetwork {
                             VacpackItem.toggleEquip(sp);
                             sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.65F, 0.90F);
                         }
+                        case 6 -> VacpackItem.tickJetpack(sl, sp);
+                        case 7 -> VacpackItem.triggerPulseWave(sl, sp);
                         case 4, 5 -> {   // Alt + wheel: next / previous 4 hotbar slots on the cards
                             vac.setPage(vac.getPage() + (payload.action() == 5 ? 1 : -1));
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);

@@ -683,6 +683,72 @@ public class VacpackItem extends Item {
         }
     }
 
+    /** Jetpack thrust (Refinery upgrade): lifts player while airborne and holding Space with Vacpack. */
+    public static void tickJetpack(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
+        if (!vac.hasJetpack()) return;
+        boolean holding = player.getMainHandItem().is(McSlimeItems.VACPACK.get())
+                || player.getOffhandItem().is(McSlimeItems.VACPACK.get())
+                || vac.isEquipped();
+        if (!holding || player.onGround() || player.isInWater()) return;
+
+        int fuel = JETPACK_FUEL.getOrDefault(player.getUUID(), 100);
+        if (fuel < 3 && !player.getAbilities().instabuild) return;
+        if (!player.getAbilities().instabuild) {
+            JETPACK_FUEL.put(player.getUUID(), fuel - 3);
+        }
+
+        Vec3 dm = player.getDeltaMovement();
+        double newY = Math.min(0.42D, Math.max(0.08D, dm.y + 0.11D));
+        player.setDeltaMovement(dm.x, newY, dm.z);
+        player.fallDistance = 0.0F;
+        player.needsSync = true;
+
+        level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.15, player.getZ(), 2, 0.2, 0.05, 0.2, 0.02);
+        level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.1, player.getZ(), 1, 0.12, 0.02, 0.12, 0.01);
+        if (player.tickCount % 4 == 0) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BREEZE_IDLE_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 1.45F);
+        }
+    }
+
+    /** Pulse Wave (Refinery upgrade, default key G): radial shockwave knocking back nearby slimes/mobs. */
+    public static void triggerPulseWave(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
+        if (!vac.hasPulseWave()) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.need_pulse"));
+            return;
+        }
+        long now = level.getGameTime();
+        long readyAt = PULSE_COOLDOWN.getOrDefault(player.getUUID(), 0L);
+        if (now < readyAt && !player.getAbilities().instabuild) {
+            return;
+        }
+        PULSE_COOLDOWN.put(player.getUUID(), now + 50L);
+
+        Vec3 center = player.position().add(0.0D, 0.8D, 0.0D);
+        level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.SHOCKWAVE.get(),
+                center.x, center.y, center.z, 12, 0.8D, 0.25D, 0.8D, 0.15D);
+        level.sendParticles(ParticleTypes.END_ROD, center.x, center.y, center.z, 18, 1.4D, 0.4D, 1.4D, 0.08D);
+        level.playSound(null, center.x, center.y, center.z,
+                com.pryuan.mcslime.registry.McSlimeSounds.VAC_PULSE_WAVE.get(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.90F, 1.05F);
+
+        AABB box = player.getBoundingBox().inflate(6.5D);
+        for (Entity e : level.getEntities(player, box, ent -> ent.isAlive() && !ent.isSpectator())) {
+            Vec3 away = e.position().subtract(player.position());
+            double dist = away.length();
+            if (dist > 6.5D) continue;
+            Vec3 dir = dist > 0.05D ? away.scale(1.0D / dist) : new Vec3(1.0D, 0.0D, 0.0D);
+            double strength = (e instanceof ItemEntity ? 0.85D : 1.35D) * Math.max(0.45D, 1.0D - dist / 8.0D);
+            e.setDeltaMovement(dir.x * strength, 0.42D, dir.z * strength);
+            e.needsSync = true;
+            if (e instanceof BaseSlimeEntity slime) {
+                slime.calmDown(12);
+            }
+        }
+    }
+
     public static void unlockSlimepedia(Player player, String entryId) {
         var data = player.getData(McSlimeAttachments.SLIMEPEDIA_DATA);
         if (data.unlock(entryId)) {

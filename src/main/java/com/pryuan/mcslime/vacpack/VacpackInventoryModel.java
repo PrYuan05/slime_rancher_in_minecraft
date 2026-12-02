@@ -46,15 +46,21 @@ public class VacpackInventoryModel {
 
     public int getSlotCapacity() {
         return switch (tankLevel) {
-            case 1 -> 40;
-            case 2 -> 60;
-            case 3 -> 100;
-            default -> 20;
+            case 1 -> 25;
+            case 2 -> 50;
+            case 3 -> 99;
+            default -> 10;
         };
     }
 
     public int getWaterCapacity() {
-        return hasWaterTank ? getSlotCapacity() : 0;
+        if (!hasWaterTank) return 0;
+        return switch (tankLevel) {
+            case 1 -> 35;
+            case 2 -> 65;
+            case 3 -> 100;
+            default -> 15;
+        };
     }
 
     public VacSlot getSlot(int index) {

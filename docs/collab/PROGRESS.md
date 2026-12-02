@@ -65,23 +65,24 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 11:56:45 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 11:59:19 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `8dd40aa` (`8dd40aa738539a326b0cd86545a1c00623335d27`)
-- **Commit Timestamp**: `2026-12-02 11:56:44 +0000`
+- **Latest Commit**: `1b908d3` (`1b908d3d2aec1f06d530835fc1d79213029d47cb`)
+- **Commit Timestamp**: `2026-12-02 11:59:18 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire)
+- **Commit Subject**: fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                | 25 ++++++++++---------------
- src/main/java/com/pryuan/mcslime/item/VacpackItem.java | 23 ++++++++++++++++++++---
- 2 files changed, 30 insertions(+), 18 deletions(-)
+docs/collab/PROGRESS.md                                | 18 ++++++++----------
+ src/main/java/com/pryuan/mcslime/item/VacpackItem.java |  2 +-
+ 2 files changed, 9 insertions(+), 11 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `1b908d3` (2026-12-02) fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync — PrYuan05
 - `8dd40aa` (2026-12-02) feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire) — PrYuan05
 - `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
 - `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
@@ -91,5 +92,4 @@ docs/collab/PROGRESS.md                                | 25 ++++++++++----------
 - `0a434f6` (2026-12-02) fix(harvester): use dedicated harvester sound/subtitle and show crop display on inward face — PrYuan05
 - `6af207f` (2026-12-02) fix(audio): lower slime hop voice frequency/volume with cooldown and soften music box — PrYuan05
 - `88fc429` (2026-12-02) fix: open Garden upgrades from tool/rail/dome, fix Harvester crop text, and use whirlwind suction sound for Plort Collector — PrYuan05
-- `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
 <!-- AUTO-SYNC:END -->
