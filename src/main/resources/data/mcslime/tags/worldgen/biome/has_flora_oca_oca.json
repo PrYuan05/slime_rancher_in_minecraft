@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "mcslime:starlight_strand"
+  ]
+}

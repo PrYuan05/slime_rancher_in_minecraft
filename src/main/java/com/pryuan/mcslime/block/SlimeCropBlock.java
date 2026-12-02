@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
@@ -60,7 +61,8 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
-        return below.is(Blocks.FARMLAND) || below.getBlock() instanceof NutrientSoilBlock;
+        return below.is(Blocks.FARMLAND) || below.getBlock() instanceof NutrientSoilBlock
+                || below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);
     }
 
     public Item getHarvestItem() {

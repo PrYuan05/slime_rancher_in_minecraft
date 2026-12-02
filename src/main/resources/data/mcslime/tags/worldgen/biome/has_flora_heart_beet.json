@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:plains",
+    "minecraft:birch_forest",
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks",
+    "mcslime:rainbow_fields"
+  ]
+}

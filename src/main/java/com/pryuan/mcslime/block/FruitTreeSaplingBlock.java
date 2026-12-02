@@ -5,7 +5,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealSource;
@@ -110,7 +112,7 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         if (below.getBlock() instanceof NutrientSoilBlock) {
             return isBush() || !hasAnotherFruitTreeInGarden(level, pos);
         }
-        return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.FARMLAND);
+        return below.is(BlockTags.DIRT) || below.is(Blocks.FARMLAND) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);
     }
 
     /**
@@ -170,7 +172,7 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         growTree(level, pos, random);
     }
 
-    public void growTree(ServerLevel level, BlockPos origin, RandomSource random) {
+    public void growTree(WorldGenLevel level, BlockPos origin, RandomSource random) {
         BlockState trunkState = logBlock.get().defaultBlockState();
         FruitingLeavesBlock leaves = leavesBlock.get();
 
