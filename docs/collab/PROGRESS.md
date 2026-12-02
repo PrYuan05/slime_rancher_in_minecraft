@@ -65,25 +65,24 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 11:32:10 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 11:56:45 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `b173121` (`b17312190f7d59bdb9321d0b7ec2cb40959d37b2`)
-- **Commit Timestamp**: `2026-12-02 11:32:10 +0000`
+- **Latest Commit**: `8dd40aa` (`8dd40aa738539a326b0cd86545a1c00623335d27`)
+- **Commit Timestamp**: `2026-12-02 11:56:44 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center
+- **Commit Subject**: feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire)
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |  40 +--
- .../assets/mcslime/models/block/kookadoba_leaves_stage1.json    | 431 ++++++++++++++++++++++++++-
- .../assets/mcslime/models/block/kookadoba_leaves_stage2.json    | 431 ++++++++++++++++++++++++++-
- .../assets/mcslime/models/block/kookadoba_leaves_stage3.json    | 445 ++++++++++++++++++++++++----
- 4 files changed, 1225 insertions(+), 122 deletions(-)
+docs/collab/PROGRESS.md                                | 25 ++++++++++---------------
+ src/main/java/com/pryuan/mcslime/item/VacpackItem.java | 23 ++++++++++++++++++++---
+ 2 files changed, 30 insertions(+), 18 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `8dd40aa` (2026-12-02) feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire) — PrYuan05
 - `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
 - `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
 - `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
@@ -93,5 +92,4 @@ docs/collab/PROGRESS.md                                         |  40 +--
 - `6af207f` (2026-12-02) fix(audio): lower slime hop voice frequency/volume with cooldown and soften music box — PrYuan05
 - `88fc429` (2026-12-02) fix: open Garden upgrades from tool/rail/dome, fix Harvester crop text, and use whirlwind suction sound for Plort Collector — PrYuan05
 - `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
-- `0a627aa` (2026-12-02) feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees — PrYuan05
 <!-- AUTO-SYNC:END -->

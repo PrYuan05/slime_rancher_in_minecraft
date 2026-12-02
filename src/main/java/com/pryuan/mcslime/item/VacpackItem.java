@@ -557,7 +557,7 @@ public class VacpackItem extends Item {
                     entity.setDeltaMovement(entity.getDeltaMovement().add(look.x * 0.65D * falloff, 0.24D, look.z * 0.65D * falloff));
                 } else {
                     entity.setDeltaMovement(entity.getDeltaMovement().add(look.x * 0.78D * falloff, 0.28D, look.z * 0.78D * falloff));
-                    entity.hurtMarked = true;
+                    entity.needsSync = true;
                 }
             }
             return;
