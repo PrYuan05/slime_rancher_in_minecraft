@@ -60,6 +60,7 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (!level.getFluidState(pos).isEmpty()) return false;
         BlockState below = level.getBlockState(pos.below());
         return below.is(Blocks.FARMLAND) || below.getBlock() instanceof NutrientSoilBlock
                 || below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);

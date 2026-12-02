@@ -65,23 +65,24 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:35:20 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:42:34 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `f3ee687` (`f3ee687e3aa77b5548f9a5824b9bd6cfda3a365b`)
-- **Commit Timestamp**: `2026-12-02 12:35:19 +0000`
+- **Latest Commit**: `a44ac59` (`a44ac592d3b152244b5c40da23879324fdc53a91`)
+- **Commit Timestamp**: `2026-12-02 12:42:33 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(client): qualify McSlimeAttachments in McSlimeClient
+- **Commit Subject**: fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                    | 22 +++++++++++-----------
- src/main/java/com/pryuan/mcslime/client/McSlimeClient.java |  2 +-
- 2 files changed, 12 insertions(+), 12 deletions(-)
+docs/collab/PROGRESS.md                                        | 19 ++++++++-----------
+ src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java |  6 +++---
+ 2 files changed, 11 insertions(+), 14 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `a44ac59` (2026-12-02) fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards — PrYuan05
 - `f3ee687` (2026-12-02) fix(client): qualify McSlimeAttachments in McSlimeClient — PrYuan05
 - `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
 - `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
@@ -91,5 +92,4 @@ docs/collab/PROGRESS.md                                    | 22 +++++++++++-----
 - `ca011de` (2026-12-02) fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields — PrYuan05
 - `3c2e42b` (2026-12-02) feat(vacpack): implement Jetpack (Space in air), Pulse Wave (G), and Tank Booster necessity (10->25->50->99) — PrYuan05
 - `1b908d3` (2026-12-02) fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync — PrYuan05
-- `8dd40aa` (2026-12-02) feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire) — PrYuan05
 <!-- AUTO-SYNC:END -->

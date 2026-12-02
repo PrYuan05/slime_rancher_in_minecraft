@@ -38,7 +38,7 @@ public final class McSlimeWorldgen {
 
     private static boolean isReplaceableAir(WorldGenLevel level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
-        return st.isAir() || st.canBeReplaced();
+        return st.getFluidState().isEmpty() && (st.isAir() || st.canBeReplaced());
     }
 
     /** Places a small natural cluster (3-6 mature plants) of a SlimeCropBlock. */
