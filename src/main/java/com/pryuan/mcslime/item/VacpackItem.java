@@ -53,6 +53,8 @@ public class VacpackItem extends Item {
     public static final int MAX_USE_DURATION = 72000;
     /** Client-only hook registered in McSlimeClient to trigger first-person shoot recoil. */
     public static Runnable clientOnShoot = () -> {};
+    private static final java.util.Map<java.util.UUID, Integer> JETPACK_FUEL = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Long> PULSE_COOLDOWN = new java.util.HashMap<>();
 
     public VacpackItem(Properties properties) {
         super(properties.stacksTo(1));

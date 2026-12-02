@@ -32,75 +32,75 @@ public final class McSlimeItems {
             ITEMS.registerItem("ranch_zoning_tool", RanchZoningToolItem::new);
 
     // Plorts
-    public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort");
-    public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort");
-    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort");
-    public static final DeferredItem<Item> TABBY_PLORT = ITEMS.registerSimpleItem("tabby_plort");
-    public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort");
-    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort");
-    public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort");
-    public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort");
-    public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort");
-    public static final DeferredItem<Item> FLUTTER_PLORT = ITEMS.registerSimpleItem("flutter_plort");
-    public static final DeferredItem<Item> RINGTAIL_PLORT = ITEMS.registerSimpleItem("ringtail_plort");
-    public static final DeferredItem<Item> BOOM_PLORT = ITEMS.registerSimpleItem("boom_plort");
-    public static final DeferredItem<Item> RAD_PLORT = ITEMS.registerSimpleItem("rad_plort");
-    public static final DeferredItem<Item> CRYSTAL_PLORT = ITEMS.registerSimpleItem("crystal_plort");
-    public static final DeferredItem<Item> HUNTER_PLORT = ITEMS.registerSimpleItem("hunter_plort");
-    public static final DeferredItem<Item> FIRE_PLORT = ITEMS.registerSimpleItem("fire_plort");
-    public static final DeferredItem<Item> QUANTUM_PLORT = ITEMS.registerSimpleItem("quantum_plort");
-    public static final DeferredItem<Item> DERVISH_PLORT = ITEMS.registerSimpleItem("dervish_plort");
-    public static final DeferredItem<Item> TANGLE_PLORT = ITEMS.registerSimpleItem("tangle_plort");
-    public static final DeferredItem<Item> MOSAIC_PLORT = ITEMS.registerSimpleItem("mosaic_plort");
-    public static final DeferredItem<Item> SABER_PLORT = ITEMS.registerSimpleItem("saber_plort");
-    public static final DeferredItem<Item> YOLKY_PLORT = ITEMS.registerSimpleItem("yolky_plort");
-    public static final DeferredItem<Item> TWIN_PLORT = ITEMS.registerSimpleItem("twin_plort");
-    public static final DeferredItem<Item> SLOOMBER_PLORT = ITEMS.registerSimpleItem("sloomber_plort");
+    public static final DeferredItem<Item> PINK_PLORT = ITEMS.registerSimpleItem("pink_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> HONEY_PLORT = ITEMS.registerSimpleItem("honey_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> PUDDLE_PLORT = ITEMS.registerSimpleItem("puddle_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> TABBY_PLORT = ITEMS.registerSimpleItem("tabby_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> ROCK_PLORT = ITEMS.registerSimpleItem("rock_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> PHOSPHOR_PLORT = ITEMS.registerSimpleItem("phosphor_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> COTTON_PLORT = ITEMS.registerSimpleItem("cotton_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> ANGLER_PLORT = ITEMS.registerSimpleItem("angler_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> BATTY_PLORT = ITEMS.registerSimpleItem("batty_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> FLUTTER_PLORT = ITEMS.registerSimpleItem("flutter_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> RINGTAIL_PLORT = ITEMS.registerSimpleItem("ringtail_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> BOOM_PLORT = ITEMS.registerSimpleItem("boom_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> RAD_PLORT = ITEMS.registerSimpleItem("rad_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> CRYSTAL_PLORT = ITEMS.registerSimpleItem("crystal_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> HUNTER_PLORT = ITEMS.registerSimpleItem("hunter_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> FIRE_PLORT = ITEMS.registerSimpleItem("fire_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> QUANTUM_PLORT = ITEMS.registerSimpleItem("quantum_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> DERVISH_PLORT = ITEMS.registerSimpleItem("dervish_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> TANGLE_PLORT = ITEMS.registerSimpleItem("tangle_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> MOSAIC_PLORT = ITEMS.registerSimpleItem("mosaic_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> SABER_PLORT = ITEMS.registerSimpleItem("saber_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> YOLKY_PLORT = ITEMS.registerSimpleItem("yolky_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> TWIN_PLORT = ITEMS.registerSimpleItem("twin_plort", p -> p.stacksTo(10));
+    public static final DeferredItem<Item> SLOOMBER_PLORT = ITEMS.registerSimpleItem("sloomber_plort", p -> p.stacksTo(10));
 
     // Strict SR2 Exclusive Foods (plantable veggies use BlockItem -> SlimeCropBlock!)
     public static final DeferredItem<Item> POGOFRUIT = ITEMS.registerSimpleItem("pogofruit",
-            p -> p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.4F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.4F).build()));
     public static final DeferredItem<Item> MINT_MANGO = ITEMS.registerSimpleItem("mint_mango",
-            p -> p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build()));
     public static final DeferredItem<Item> CUBERRY = ITEMS.registerSimpleItem("cuberry",
-            p -> p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).build()));
     public static final DeferredItem<Item> PHASE_LEMON = ITEMS.registerSimpleItem("phase_lemon",
-            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> POLARICHERRY = ITEMS.registerSimpleItem("polaricherry",
-            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> POMEGRANITE = ITEMS.registerSimpleItem("pomegranite",
-            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<Item> PRICKLE_PEAR = ITEMS.registerSimpleItem("prickle_pear",
-            p -> p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
     public static final DeferredItem<BlockItem> KOOKADOBA = ITEMS.registerItem("kookadoba",
             p -> new BlockItem(McSlimeBlocks.KOOKADOBA_LEAVES.get(),
-                    p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
     public static final DeferredItem<Item> MOONDEW_NECTAR = ITEMS.registerSimpleItem("moondew_nectar",
-            p -> p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.8F).build()));
+            p -> p.stacksTo(10).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.8F).build()));
     public static final DeferredItem<BlockItem> SLIME_CARROT = ITEMS.registerItem("slime_carrot",
             p -> new BlockItem(McSlimeBlocks.SLIME_CARROT_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build())));
     public static final DeferredItem<BlockItem> WATER_LETTUCE = ITEMS.registerItem("water_lettuce",
             p -> new BlockItem(McSlimeBlocks.WATER_LETTUCE_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).build())));
     public static final DeferredItem<BlockItem> HEART_BEET = ITEMS.registerItem("heart_beet",
             p -> new BlockItem(McSlimeBlocks.HEART_BEET_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
     public static final DeferredItem<BlockItem> OCA_OCA = ITEMS.registerItem("oca_oca",
             p -> new BlockItem(McSlimeBlocks.OCA_OCA_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
     public static final DeferredItem<BlockItem> ODD_ONION = ITEMS.registerItem("odd_onion",
             p -> new BlockItem(McSlimeBlocks.ODD_ONION_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
     public static final DeferredItem<BlockItem> SILVER_PARSNIP = ITEMS.registerItem("silver_parsnip",
             p -> new BlockItem(McSlimeBlocks.SILVER_PARSNIP_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
     public static final DeferredItem<BlockItem> GILDED_GINGER = ITEMS.registerItem("gilded_ginger",
             p -> new BlockItem(McSlimeBlocks.GILDED_GINGER_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(8).saturationModifier(1.0F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(8).saturationModifier(1.0F).build())));
     public static final DeferredItem<BlockItem> TURBO_TATER = ITEMS.registerItem("turbo_tater",
             p -> new BlockItem(McSlimeBlocks.TURBO_TATER_CROP.get(),
-                    p.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
+                    p.stacksTo(10).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
 
     // Favorite Slime Toys (all 25 species + Hyper Rocket Ship)
     private static final Map<String, DeferredItem<SlimeToyItem>> TOY_ITEMS = new LinkedHashMap<>();
