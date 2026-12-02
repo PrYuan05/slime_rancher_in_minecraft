@@ -1269,8 +1269,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 case COTTON -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.24F; }
                 case HONEY -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.92F; }
                 case TWIN -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.16F; }
-                case TABBY -> { sfx = McSlimeSounds.SLIME_LUCKY_AMBIENT.get(); pitch = 1.10F; vol = 0.72F; }
-                case HUNTER -> { sfx = McSlimeSounds.SLIME_LUCKY_AMBIENT.get(); pitch = 0.85F; vol = 0.72F; }
+                case TABBY -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.10F; vol = 0.72F; }
+                case HUNTER -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.85F; vol = 0.72F; }
                 case BATTY -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.38F; vol = 0.55F; }
                 case PHOSPHOR -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 1.10F; vol = 0.62F; }
                 case FLUTTER -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 1.28F; vol = 0.65F; }
@@ -1320,7 +1320,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 case PHOSPHOR -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.22F; }
                 case FLUTTER -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.28F; }
                 case CRYSTAL -> { sfx = McSlimeSounds.YOLKY_EGG_BREAK.get(); pitch = 1.18F; vol = 0.7F; }
-                case MOSAIC -> { sfx = McSlimeSounds.SLIME_LUCKY_COINS.get(); pitch = 1.20F; vol = 0.7F; }
+                case MOSAIC -> { sfx = McSlimeSounds.SLIME_BELL_CHIME.get(); pitch = 1.32F; vol = 0.7F; }
                 case PUDDLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 1.32F; vol = 0.65F; }
                 case ANGLER -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.84F; }
                 case ROCK -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.68F; }

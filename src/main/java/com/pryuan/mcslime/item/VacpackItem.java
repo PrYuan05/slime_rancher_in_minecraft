@@ -717,8 +717,11 @@ public class VacpackItem extends Item {
                 center.x, center.y, center.z, 12, 0.8D, 0.25D, 0.8D, 0.15D);
         level.sendParticles(ParticleTypes.END_ROD, center.x, center.y, center.z, 18, 1.4D, 0.4D, 1.4D, 0.08D);
         level.playSound(null, center.x, center.y, center.z,
-                com.pryuan.mcslime.registry.McSlimeSounds.VAC_PULSE_WAVE.get(),
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.90F, 1.05F);
+                SoundEvents.GENERIC_EXPLODE.value(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, 1.35F);
+        level.playSound(null, center.x, center.y, center.z,
+                SoundEvents.WIND_CHARGE_BURST.value(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.85F, 1.05F);
 
         AABB box = player.getBoundingBox().inflate(6.5D);
         for (Entity e : level.getEntities(player, box, ent -> ent.isAlive() && !ent.isSpectator())) {

@@ -39,12 +39,6 @@ public final class McSlimeSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_GOLD_SPARKLE =
             register("entity.mcslime.gold_slime.sparkle");
-    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_LUCKY_COINS =
-            register("entity.mcslime.lucky_slime.coins");
-    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_LUCKY_JINGLE =
-            register("entity.mcslime.lucky_slime.jingle");
-    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_LUCKY_PUFF =
-            register("entity.mcslime.lucky_slime.puff");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_ECHO_AURA =
             register("entity.mcslime.gordo.aura");
@@ -84,8 +78,6 @@ public final class McSlimeSounds {
             register("block.mcslime.garden_dome.plant");
 
     // Authentic Slime Rancher audio clips integrated for slimes, vacpack, ranch upgrades, and player events
-    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_LUCKY_AMBIENT =
-            register("entity.mcslime.slime.lucky_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_FLUTE_CHIME =
             register("entity.mcslime.slime.flute_chime");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_BELL_CHIME =

@@ -65,24 +65,25 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 13:55:37 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 14:04:40 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `215d6c7` (`215d6c79fd6484bd09174b9997cf7c4fba064d7f`)
-- **Commit Timestamp**: `2026-12-02 13:55:36 +0000`
+- **Latest Commit**: `c2e6881` (`c2e6881d0dd2d0136c8c301aef3690084bdf0c3d`)
+- **Commit Timestamp**: `2026-12-02 14:04:39 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(ui): remove slime HUD name/fullness overlay and paginate Slimepedia starter book cleanly
+- **Commit Subject**: feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         | 47 +++++++++++++---------
- src/main/java/com/pryuan/mcslime/client/StatBarsHud.java        | 20 ----------
- .../java/com/pryuan/mcslime/client/screen/SlimepediaScreen.java | 60 ++++++++++++++++++++++++-----
- 3 files changed, 78 insertions(+), 49 deletions(-)
+docs/collab/PROGRESS.md                                         |  37 ++---
+ .../java/com/pryuan/mcslime/client/screen/SlimepediaScreen.java |  46 ++++--
+ .../com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java   | 233 +++++++++++++++++++---------
+ 3 files changed, 206 insertions(+), 110 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `c2e6881` (2026-12-02) feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs — PrYuan05
 - `215d6c7` (2026-12-02) fix(ui): remove slime HUD name/fullness overlay and paginate Slimepedia starter book cleanly — PrYuan05
 - `7bcbedc` (2026-12-02) feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles — PrYuan05
 - `b4e2c8d` (2026-12-02) fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora — PrYuan05
@@ -92,5 +93,4 @@ docs/collab/PROGRESS.md                                         | 47 +++++++++++
 - `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
 - `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
 - `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
-- `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
 <!-- AUTO-SYNC:END -->
