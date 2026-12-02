@@ -539,9 +539,26 @@ public class VacpackItem extends Item {
                     level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), p.x, p.y, p.z, 0, v.x, v.y + 0.05D, v.z, 1.0D);
                 }
             }
-            AABB hitBox = new AABB(eye, sprayEnd).inflate(1.2D);
-            for (TarrSlimeEntity tarr : level.getEntitiesOfClass(TarrSlimeEntity.class, hitBox)) {
-                tarr.splashWithWater();
+            AABB hitBox = new AABB(eye, sprayEnd).inflate(1.5D);
+            for (Entity entity : level.getEntities(player, hitBox, e -> e.isAlive() && !e.isSpectator())) {
+                Vec3 toEntity = entity.position().add(0, entity.getBbHeight() * 0.5, 0).subtract(eye);
+                double dist = toEntity.length();
+                if (dist > 8.5D || (dist > 0.05D && toEntity.normalize().dot(look) < 0.45D)) {
+                    continue;
+                }
+                if (entity instanceof TarrSlimeEntity tarr) {
+                    tarr.splashWithWater();
+                }
+                if (entity.isOnFire()) {
+                    entity.clearFire();
+                }
+                double falloff = Math.max(0.45D, 1.0D - (dist / 12.0D));
+                if (entity instanceof ItemEntity) {
+                    entity.setDeltaMovement(entity.getDeltaMovement().add(look.x * 0.65D * falloff, 0.24D, look.z * 0.65D * falloff));
+                } else {
+                    entity.setDeltaMovement(entity.getDeltaMovement().add(look.x * 0.78D * falloff, 0.28D, look.z * 0.78D * falloff));
+                    entity.hurtMarked = true;
+                }
             }
             return;
         }

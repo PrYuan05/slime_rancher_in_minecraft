@@ -65,30 +65,26 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 11:12:05 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 11:32:10 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `5b98fd7` (`5b98fd767f80f70514288a8d375804637f5fb36a`)
-- **Commit Timestamp**: `2026-12-02 11:12:04 +0000`
+- **Latest Commit**: `b173121` (`b17312190f7d59bdb9321d0b7ec2cb40959d37b2`)
+- **Commit Timestamp**: `2026-12-02 11:32:10 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush
+- **Commit Subject**: fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |   33 +-
- .../java/com/pryuan/mcslime/block/FruitTreeSaplingBlock.java    |    8 +-
- src/main/java/com/pryuan/mcslime/block/FruitingLeavesBlock.java |   12 +-
- .../assets/mcslime/models/block/kookadoba_leaves_stage0.json    |  213 +++++-
- .../assets/mcslime/models/block/kookadoba_leaves_stage1.json    |  281 ++++++-
- .../assets/mcslime/models/block/kookadoba_leaves_stage2.json    | 1006 ++++---------------------
- .../assets/mcslime/models/block/kookadoba_leaves_stage3.json    | 1078 ++++++---------------------
- .../assets/mcslime/models/block/kookadoba_sapling.json          |   94 ++-
- .../resources/assets/mcslime/textures/block/kookadoba_leaf.png  |  Bin 0 -> 164 bytes
- 9 files changed, 966 insertions(+), 1759 deletions(-)
+docs/collab/PROGRESS.md                                         |  40 +--
+ .../assets/mcslime/models/block/kookadoba_leaves_stage1.json    | 431 ++++++++++++++++++++++++++-
+ .../assets/mcslime/models/block/kookadoba_leaves_stage2.json    | 431 ++++++++++++++++++++++++++-
+ .../assets/mcslime/models/block/kookadoba_leaves_stage3.json    | 445 ++++++++++++++++++++++++----
+ 4 files changed, 1225 insertions(+), 122 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
 - `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
 - `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
 - `e5cf254` (2026-12-02) fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles) — PrYuan05
@@ -98,5 +94,4 @@ docs/collab/PROGRESS.md                                         |   33 +-
 - `88fc429` (2026-12-02) fix: open Garden upgrades from tool/rail/dome, fix Harvester crop text, and use whirlwind suction sound for Plort Collector — PrYuan05
 - `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
 - `0a627aa` (2026-12-02) feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees — PrYuan05
-- `69a60f5` (2026-12-02) feat: add 17 SR1/SR2 3D crops, synced trees/bushes, ranch devices, Vacpack polish, and SR audio — PrYuan05
 <!-- AUTO-SYNC:END -->
