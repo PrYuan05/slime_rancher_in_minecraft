@@ -46,20 +46,20 @@ public class VacpackInventoryModel {
 
     public int getSlotCapacity() {
         return switch (tankLevel) {
-            case 1 -> 25;
-            case 2 -> 50;
-            case 3 -> 99;
-            default -> 10;
+            case 1 -> 48;
+            case 2 -> 64;
+            case 3 -> 99;   // Minecraft Item.ABSOLUTE_MAX_STACK_SIZE = 99
+            default -> 32;
         };
     }
 
     public int getWaterCapacity() {
         if (!hasWaterTank) return 0;
         return switch (tankLevel) {
-            case 1 -> 35;
-            case 2 -> 65;
-            case 3 -> 100;
-            default -> 15;
+            case 1 -> 48;
+            case 2 -> 64;
+            case 3 -> 128;
+            default -> 32;
         };
     }
 

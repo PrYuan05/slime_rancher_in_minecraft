@@ -65,24 +65,23 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:11:20 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:12:30 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `ca011de` (`ca011de5dbb8f8e03a9493a30e1b5a469963d1d6`)
-- **Commit Timestamp**: `2026-12-02 12:11:19 +0000`
+- **Latest Commit**: `8a3f1a0` (`8a3f1a0a58e05f095c80163f98ee0e5c018fb70e`)
+- **Commit Timestamp**: `2026-12-02 12:12:29 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields
+- **Commit Subject**: feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                     | 23 +++++----
- src/main/java/com/pryuan/mcslime/item/VacpackItem.java      |  2 +
- src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java | 82 ++++++++++++++++-----------------
- 3 files changed, 58 insertions(+), 49 deletions(-)
+docs/collab/PROGRESS.md | 24 +++++++++---------------
+ 1 file changed, 9 insertions(+), 15 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
 - `ca011de` (2026-12-02) fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields — PrYuan05
 - `3c2e42b` (2026-12-02) feat(vacpack): implement Jetpack (Space in air), Pulse Wave (G), and Tank Booster necessity (10->25->50->99) — PrYuan05
 - `1b908d3` (2026-12-02) fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync — PrYuan05
@@ -92,5 +91,4 @@ docs/collab/PROGRESS.md                                     | 23 +++++----
 - `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
 - `e5cf254` (2026-12-02) fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles) — PrYuan05
 - `25b9d98` (2026-12-02) fix(audio): play only clean breeze suction wind sound for Plort Collector and Harvester — PrYuan05
-- `0a434f6` (2026-12-02) fix(harvester): use dedicated harvester sound/subtitle and show crop display on inward face — PrYuan05
 <!-- AUTO-SYNC:END -->

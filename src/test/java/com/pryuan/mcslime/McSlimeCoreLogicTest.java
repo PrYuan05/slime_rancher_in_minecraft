@@ -114,24 +114,23 @@ class McSlimeCoreLogicTest {
     @Test
     void vacpackSlotsCapacityAndWaterTank() {
         VacpackInventoryModel vac = new VacpackInventoryModel();
-        assertEquals(20, vac.getSlotCapacity());
+        assertEquals(32, vac.getSlotCapacity());
         assertEquals(0, vac.getWaterCapacity());
 
-        assertEquals(15, vac.tryInsert("slime:pink", 15));
-        assertEquals(5, vac.tryInsert("slime:pink", 10)); // fills slot 0 to 20, remaining 5 go to slot 1? Wait: slot 1 gets 5!
-        // Let's check exact behavior: 10 inserted -> 5 fill slot 0 (20), 5 go to slot 1 -> total inserted = 10!
+        assertEquals(20, vac.tryInsert("slime:pink", 20));
+        assertEquals(12, vac.tryInsert("slime:pink", 15));
         VacpackInventoryModel vac2 = new VacpackInventoryModel();
-        assertEquals(20, vac2.tryInsert("slime:pink", 20));
+        assertEquals(32, vac2.tryInsert("slime:pink", 32));
         assertEquals(5, vac2.tryInsert("slime:honey", 5));
         assertEquals("slime:pink", vac2.extractOneFromSelected());
-        assertEquals(19, vac2.getSlot(0).count);
+        assertEquals(31, vac2.getSlot(0).count);
 
         vac2.setHasWaterTank(true);
         vac2.setTankLevel(2);
-        assertEquals(60, vac2.getSlotCapacity());
-        assertEquals(60, vac2.fillWater(100));
+        assertEquals(64, vac2.getSlotCapacity());
+        assertEquals(64, vac2.fillWater(100));
         assertTrue(vac2.consumeWater(10));
-        assertEquals(50, vac2.getWaterAmount());
+        assertEquals(54, vac2.getWaterAmount());
     }
 
     @Test
