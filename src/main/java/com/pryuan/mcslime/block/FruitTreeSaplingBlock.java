@@ -173,8 +173,14 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
     }
 
     public void growTree(WorldGenLevel level, BlockPos origin, RandomSource random) {
-        BlockState trunkState = logBlock.get().defaultBlockState();
         FruitingLeavesBlock leaves = leavesBlock.get();
+        if (this.shape == TreeShape.KOOKADOBA) {
+            // Pineapple-like tropical rosette plant growing straight from the ground
+            int initialAge = 2 + random.nextInt(2);
+            level.setBlock(origin, leaves.defaultBlockState().setValue(FruitingLeavesBlock.AGE, initialAge), 3);
+            return;
+        }
+        BlockState trunkState = logBlock.get().defaultBlockState();
 
         // Collect trunk & leaf positions
         Set<BlockPos> trunkSet = new HashSet<>();

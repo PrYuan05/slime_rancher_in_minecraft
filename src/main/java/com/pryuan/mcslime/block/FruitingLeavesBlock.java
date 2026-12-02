@@ -18,7 +18,10 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
@@ -37,9 +40,11 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
         this(fruitItem, false, properties);
     }
 
+    private static final VoxelShape ROSETTE_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
+
     public FruitingLeavesBlock(Supplier<Item> fruitItem, boolean bushMode, Properties properties) {
         super(bushMode
-                ? properties.strength(0.2F).randomTicks().sound(SoundType.SWEET_BERRY_BUSH).noOcclusion().noCollision()
+                ? properties.strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().noCollision()
                 : properties.strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
         this.fruitItem = fruitItem;
         this.bushMode = bushMode;
@@ -52,6 +57,11 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
 
     public Item getFruitItem() {
         return fruitItem.get();
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return bushMode ? ROSETTE_SHAPE : super.getShape(state, level, pos, context);
     }
 
     @Override

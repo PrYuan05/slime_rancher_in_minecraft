@@ -65,23 +65,41 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 08:33:40 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 10:12:26 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `e5cf254` (`e5cf254d05717b9c8da3c2dd582d21319695a7d5`)
-- **Commit Timestamp**: `2026-12-02 08:33:39 +0000`
+- **Latest Commit**: `ee0c3ba` (`ee0c3ba2e1c536bb59825a51661640ee6e06d162`)
+- **Commit Timestamp**: `2026-12-02 10:12:25 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles)
+- **Commit Subject**: fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                            | 21 ++++++++-------------
- src/main/java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java |  2 --
- 2 files changed, 8 insertions(+), 15 deletions(-)
+docs/collab/PROGRESS.md                                         | 16 +++---
+ src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java     | 38 +++++++++-----
+ .../resources/assets/mcslime/models/block/kookadoba_log.json    | 81 +++++++++++++++++++++++++++--
+ .../data/mcslime/worldgen/placed_feature/wild_cuberry.json      |  2 +-
+ .../mcslime/worldgen/placed_feature/wild_gilded_ginger.json     |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_heart_beet.json   |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_kookadoba.json    |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_mint_mango.json   |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_oca_oca.json      |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_odd_onion.json    |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_phase_lemon.json  |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_pogofruit.json    |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_polaricherry.json |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_pomegranite.json  |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_prickle_pear.json |  2 +-
+ .../mcslime/worldgen/placed_feature/wild_silver_parsnip.json    |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_slime_carrot.json |  2 +-
+ .../data/mcslime/worldgen/placed_feature/wild_turbo_tater.json  |  2 +-
+ .../mcslime/worldgen/placed_feature/wild_water_lettuce.json     |  2 +-
+ 19 files changed, 126 insertions(+), 41 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
 - `e5cf254` (2026-12-02) fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles) — PrYuan05
 - `25b9d98` (2026-12-02) fix(audio): play only clean breeze suction wind sound for Plort Collector and Harvester — PrYuan05
 - `0a434f6` (2026-12-02) fix(harvester): use dedicated harvester sound/subtitle and show crop display on inward face — PrYuan05
@@ -91,5 +109,4 @@ docs/collab/PROGRESS.md                                            | 21 ++++++++
 - `0a627aa` (2026-12-02) feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees — PrYuan05
 - `69a60f5` (2026-12-02) feat: add 17 SR1/SR2 3D crops, synced trees/bushes, ranch devices, Vacpack polish, and SR audio — PrYuan05
 - `baea99f` (2026-12-02) feat(toys,chickens,slimes): 3D Jappa toys, SR2 outlines, wiki sounds, chicken spawns & vacpack fixes — PrYuan05
-- `4031ce7` (2026-12-01) feat(spawns): slimes spawn more (weights x2.5, Puddle weight 10 and water up to 5 deep) plus a top-up spawner: every 15 s a player with fewer than 6 slimes within 64 blocks gets a small group of a species native to that biome 24-48 blocks away (same spawn rules; Puddle in water, Nether floors) — Claude
 <!-- AUTO-SYNC:END -->
