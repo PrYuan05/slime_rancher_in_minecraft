@@ -65,40 +65,31 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 10:12:26 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 11:12:05 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `ee0c3ba` (`ee0c3ba2e1c536bb59825a51661640ee6e06d162`)
-- **Commit Timestamp**: `2026-12-02 10:12:25 +0000`
+- **Latest Commit**: `5b98fd7` (`5b98fd767f80f70514288a8d375804637f5fb36a`)
+- **Commit Timestamp**: `2026-12-02 11:12:04 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass
+- **Commit Subject**: feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         | 16 +++---
- src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java     | 38 +++++++++-----
- .../resources/assets/mcslime/models/block/kookadoba_log.json    | 81 +++++++++++++++++++++++++++--
- .../data/mcslime/worldgen/placed_feature/wild_cuberry.json      |  2 +-
- .../mcslime/worldgen/placed_feature/wild_gilded_ginger.json     |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_heart_beet.json   |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_kookadoba.json    |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_mint_mango.json   |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_oca_oca.json      |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_odd_onion.json    |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_phase_lemon.json  |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_pogofruit.json    |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_polaricherry.json |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_pomegranite.json  |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_prickle_pear.json |  2 +-
- .../mcslime/worldgen/placed_feature/wild_silver_parsnip.json    |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_slime_carrot.json |  2 +-
- .../data/mcslime/worldgen/placed_feature/wild_turbo_tater.json  |  2 +-
- .../mcslime/worldgen/placed_feature/wild_water_lettuce.json     |  2 +-
- 19 files changed, 126 insertions(+), 41 deletions(-)
+docs/collab/PROGRESS.md                                         |   33 +-
+ .../java/com/pryuan/mcslime/block/FruitTreeSaplingBlock.java    |    8 +-
+ src/main/java/com/pryuan/mcslime/block/FruitingLeavesBlock.java |   12 +-
+ .../assets/mcslime/models/block/kookadoba_leaves_stage0.json    |  213 +++++-
+ .../assets/mcslime/models/block/kookadoba_leaves_stage1.json    |  281 ++++++-
+ .../assets/mcslime/models/block/kookadoba_leaves_stage2.json    | 1006 ++++---------------------
+ .../assets/mcslime/models/block/kookadoba_leaves_stage3.json    | 1078 ++++++---------------------
+ .../assets/mcslime/models/block/kookadoba_sapling.json          |   94 ++-
+ .../resources/assets/mcslime/textures/block/kookadoba_leaf.png  |  Bin 0 -> 164 bytes
+ 9 files changed, 966 insertions(+), 1759 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
 - `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
 - `e5cf254` (2026-12-02) fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles) — PrYuan05
 - `25b9d98` (2026-12-02) fix(audio): play only clean breeze suction wind sound for Plort Collector and Harvester — PrYuan05
@@ -108,5 +99,4 @@ docs/collab/PROGRESS.md                                         | 16 +++---
 - `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
 - `0a627aa` (2026-12-02) feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees — PrYuan05
 - `69a60f5` (2026-12-02) feat: add 17 SR1/SR2 3D crops, synced trees/bushes, ranch devices, Vacpack polish, and SR audio — PrYuan05
-- `baea99f` (2026-12-02) feat(toys,chickens,slimes): 3D Jappa toys, SR2 outlines, wiki sounds, chicken spawns & vacpack fixes — PrYuan05
 <!-- AUTO-SYNC:END -->
