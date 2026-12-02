@@ -467,8 +467,8 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             this.lastActionTick = level.getGameTime();
             this.lastActionKind = ACTION_COLLECT;
             level.sendParticles(McSlimeParticles.GLOW.get(), intake.x, intake.y, intake.z, 3, 0.2, 0.2, 0.2, 0.02);
-            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_COLLECTOR_SUCK.get(),
-                    SoundSource.BLOCKS, 0.55F, 1.15F);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.HARVESTER_COLLECT.get(),
+                    SoundSource.BLOCKS, 0.40F, 1.25F);
             level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.45F, 1.3F);
             syncToClients();
         }

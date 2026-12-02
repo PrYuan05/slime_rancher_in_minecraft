@@ -211,6 +211,12 @@
       { "name": "mcslime:slime/lucky_puff", "volume": 0.75, "pitch": 1.35 }
     ]
   },
+  "block.mcslime.harvester.collect": {
+    "subtitle": "subtitles.mcslime.harvester.collect",
+    "sounds": [
+      { "name": "mcslime:slime/lucky_puff", "volume": 0.35, "pitch": 1.35 }
+    ]
+  },
   "block.mcslime.plort_collector.suck": {
     "subtitle": "subtitles.mcslime.plort_collector.suck",
     "sounds": [

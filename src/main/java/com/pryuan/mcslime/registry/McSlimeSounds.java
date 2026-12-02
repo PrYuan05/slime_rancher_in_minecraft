@@ -76,6 +76,8 @@ public final class McSlimeSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> AUTO_FEEDER_DISPENSE =
             register("block.mcslime.auto_feeder.dispense");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARVESTER_COLLECT =
+            register("block.mcslime.harvester.collect");
     public static final DeferredHolder<SoundEvent, SoundEvent> PLORT_COLLECTOR_SUCK =
             register("block.mcslime.plort_collector.suck");
     public static final DeferredHolder<SoundEvent, SoundEvent> GARDEN_DOME_PLANT =

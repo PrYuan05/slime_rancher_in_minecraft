@@ -172,7 +172,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             drawScreenPanel(poseStack, collector, frontRot, 1.0625F, food.icon, "x" + food.count, 0xFFFFF5D0, light, hop * 0.25F, scaleBoost, 0.28F);
         } else if (state.kind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
             // 1-block Crop Harvester: show crop icon & count on the 3 non-nozzle faces (opposite, left, right)
-            Direction[] sides = new Direction[]{state.facing, state.facing.getClockWise(), state.facing.getCounterClockWise()};
+            Direction[] sides = new Direction[]{state.facing.getOpposite(), state.facing.getClockWise(), state.facing.getCounterClockWise()};
             float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.22F;
             for (int i = 0; i < sides.length; i++) {
                 float rot = dirToYRot(sides[i]);
