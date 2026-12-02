@@ -36,7 +36,12 @@ public final class McSlimeWorldgen {
         return below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);
     }
 
-    /** Places a small natural cluster (2-5 mature plants) of a SlimeCropBlock. */
+    private static boolean isReplaceableAir(WorldGenLevel level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        return st.isAir() || st.canBeReplaced();
+    }
+
+    /** Places a small natural cluster (3-6 mature plants) of a SlimeCropBlock. */
     public record WildCropPatchFeature(Block block) implements Feature {
         public static final MapCodec<WildCropPatchFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(WildCropPatchFeature::block)
@@ -55,14 +60,15 @@ public final class McSlimeWorldgen {
             BlockState mature = block.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE);
 
             int placed = 0;
-            for (int i = 0; i < 8 && placed < 5; i++) {
-                BlockPos pos = origin.offset(
-                        random.nextInt(5) - 2,
-                        random.nextInt(3) - 1,
-                        random.nextInt(5) - 2);
-                if (level.isEmptyBlock(pos) && isWildSoil(level.getBlockState(pos.below()))) {
-                    level.setBlock(pos, mature, 2);
-                    placed++;
+            for (int i = 0; i < 14 && placed < 6; i++) {
+                BlockPos base = origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+                for (int dy = 2; dy >= -2; dy--) {
+                    BlockPos pos = base.above(dy);
+                    if (isReplaceableAir(level, pos) && isWildSoil(level.getBlockState(pos.below()))) {
+                        level.setBlock(pos, mature, 2);
+                        placed++;
+                        break;
+                    }
                 }
             }
             return placed > 0;
@@ -85,15 +91,23 @@ public final class McSlimeWorldgen {
             if (!(block instanceof FruitTreeSaplingBlock sapling)) {
                 return false;
             }
-            if (!isWildSoil(level.getBlockState(origin.below()))) {
+            BlockPos spot = null;
+            for (int dy = 2; dy >= -2; dy--) {
+                BlockPos p = origin.above(dy);
+                if (isReplaceableAir(level, p) && isWildSoil(level.getBlockState(p.below()))) {
+                    spot = p;
+                    break;
+                }
+            }
+            if (spot == null) {
                 return false;
             }
             for (int dy = 0; dy <= 5; dy++) {
-                if (!level.isEmptyBlock(origin.above(dy))) {
+                if (!isReplaceableAir(level, spot.above(dy))) {
                     return false;
                 }
             }
-            sapling.growTree(level, origin, random);
+            sapling.growTree(level, spot, random);
             return true;
         }
     }

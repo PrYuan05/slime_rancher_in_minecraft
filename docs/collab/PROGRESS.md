@@ -65,23 +65,24 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 07:48:22 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 08:33:40 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `25b9d98` (`25b9d9838fc0f0038e9a074aca777ddcd374700a`)
-- **Commit Timestamp**: `2026-12-02 07:48:22 +0000`
+- **Latest Commit**: `e5cf254` (`e5cf254d05717b9c8da3c2dd582d21319695a7d5`)
+- **Commit Timestamp**: `2026-12-02 08:33:39 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(audio): play only clean breeze suction wind sound for Plort Collector and Harvester
+- **Commit Subject**: fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles)
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                            | 22 +++++++++++++---------
- src/main/java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java |  9 ++-------
- 2 files changed, 15 insertions(+), 16 deletions(-)
+docs/collab/PROGRESS.md                                            | 21 ++++++++-------------
+ src/main/java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java |  2 --
+ 2 files changed, 8 insertions(+), 15 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `e5cf254` (2026-12-02) fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles) — PrYuan05
 - `25b9d98` (2026-12-02) fix(audio): play only clean breeze suction wind sound for Plort Collector and Harvester — PrYuan05
 - `0a434f6` (2026-12-02) fix(harvester): use dedicated harvester sound/subtitle and show crop display on inward face — PrYuan05
 - `6af207f` (2026-12-02) fix(audio): lower slime hop voice frequency/volume with cooldown and soften music box — PrYuan05
@@ -91,5 +92,4 @@ docs/collab/PROGRESS.md                                            | 22 ++++++++
 - `69a60f5` (2026-12-02) feat: add 17 SR1/SR2 3D crops, synced trees/bushes, ranch devices, Vacpack polish, and SR audio — PrYuan05
 - `baea99f` (2026-12-02) feat(toys,chickens,slimes): 3D Jappa toys, SR2 outlines, wiki sounds, chicken spawns & vacpack fixes — PrYuan05
 - `4031ce7` (2026-12-01) feat(spawns): slimes spawn more (weights x2.5, Puddle weight 10 and water up to 5 deep) plus a top-up spawner: every 15 s a player with fewer than 6 slimes within 64 blocks gets a small group of a species native to that biome 24-48 blocks away (same spawn rules; Puddle in water, Nether floors) — Claude
-- `9e7f319` (2026-12-01) feat(slime): playful random idle hops (small bounce / normal / high 1.5 / long leap ~3 / big leap 1.5 high 2.5 far), random direction biased ahead, hops every 0.6-1.2 s with quick double hops, new wander target ~every 5 s; applies to Cotton and winged slimes on the ground too — Claude
 <!-- AUTO-SYNC:END -->
