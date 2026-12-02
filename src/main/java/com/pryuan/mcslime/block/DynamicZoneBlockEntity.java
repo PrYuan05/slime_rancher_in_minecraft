@@ -317,10 +317,7 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         if (collectedAny) {
             this.lastActionTick = level.getGameTime();
             this.lastActionKind = ACTION_COLLECT;
-            level.playSound(null, worldPosition.above(), SoundEvents.BREEZE_INHALE, SoundSource.BLOCKS, 0.65F, 1.25F);
-            level.playSound(null, worldPosition.above(), SoundEvents.BREEZE_IDLE_GROUND, SoundSource.BLOCKS, 0.50F, 1.40F);
-            level.playSound(null, worldPosition.above(), com.pryuan.mcslime.registry.McSlimeSounds.PLORT_COLLECTOR_SUCK.get(),
-                    SoundSource.BLOCKS, 0.45F, 1.15F + level.getRandom().nextFloat() * 0.10F);
+            level.playSound(null, worldPosition.above(), SoundEvents.BREEZE_INHALE, SoundSource.BLOCKS, 0.55F, 1.30F);
             syncToClients();
         }
     }
@@ -467,9 +464,7 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             this.lastActionTick = level.getGameTime();
             this.lastActionKind = ACTION_COLLECT;
             level.sendParticles(McSlimeParticles.GLOW.get(), intake.x, intake.y, intake.z, 3, 0.2, 0.2, 0.2, 0.02);
-            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.HARVESTER_COLLECT.get(),
-                    SoundSource.BLOCKS, 0.40F, 1.25F);
-            level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.45F, 1.3F);
+            level.playSound(null, worldPosition, SoundEvents.BREEZE_INHALE, SoundSource.BLOCKS, 0.45F, 1.35F);
             syncToClients();
         }
     }

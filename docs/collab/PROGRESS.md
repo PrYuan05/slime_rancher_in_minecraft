@@ -65,24 +65,29 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 07:39:44 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 07:45:36 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `6af207f` (`6af207f024db425095b98b812d197968db0d0276`)
-- **Commit Timestamp**: `2026-12-02 07:39:42 +0000`
+- **Latest Commit**: `0a434f6` (`0a434f6e88c965ebd039dd24632d41854f6d44a6`)
+- **Commit Timestamp**: `2026-12-02 07:45:36 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(audio): lower slime hop voice frequency/volume with cooldown and soften music box
+- **Commit Subject**: fix(harvester): use dedicated harvester sound/subtitle and show crop display on inward face
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         | 54 +++++++----------------------
- .../java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java   |  4 +--
- .../java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java   | 10 ++++--
- 3 files changed, 22 insertions(+), 46 deletions(-)
+docs/collab/PROGRESS.md                                                | 22 +++++++++-------------
+ src/main/java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java     |  4 ++--
+ .../com/pryuan/mcslime/client/render/DynamicZoneDeviceRenderer.java    |  2 +-
+ src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java           |  2 ++
+ src/main/resources/assets/mcslime/lang/en_us.json                      |  3 ++-
+ src/main/resources/assets/mcslime/lang/zh_tw.json                      |  3 ++-
+ src/main/resources/assets/mcslime/sounds.json                          |  6 ++++++
+ 7 files changed, 24 insertions(+), 18 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `0a434f6` (2026-12-02) fix(harvester): use dedicated harvester sound/subtitle and show crop display on inward face — PrYuan05
 - `6af207f` (2026-12-02) fix(audio): lower slime hop voice frequency/volume with cooldown and soften music box — PrYuan05
 - `88fc429` (2026-12-02) fix: open Garden upgrades from tool/rail/dome, fix Harvester crop text, and use whirlwind suction sound for Plort Collector — PrYuan05
 - `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
@@ -92,5 +97,4 @@ docs/collab/PROGRESS.md                                         | 54 +++++++----
 - `4031ce7` (2026-12-01) feat(spawns): slimes spawn more (weights x2.5, Puddle weight 10 and water up to 5 deep) plus a top-up spawner: every 15 s a player with fewer than 6 slimes within 64 blocks gets a small group of a species native to that biome 24-48 blocks away (same spawn rules; Puddle in water, Nether floors) — Claude
 - `9e7f319` (2026-12-01) feat(slime): playful random idle hops (small bounce / normal / high 1.5 / long leap ~3 / big leap 1.5 high 2.5 far), random direction biased ahead, hops every 0.6-1.2 s with quick double hops, new wander target ~every 5 s; applies to Cotton and winged slimes on the ground too — Claude
 - `36a0d27` (2026-12-01) chore: partner progress sync — Claude
-- `d073ae0` (2026-11-30) chore: partner progress sync — Claude
 <!-- AUTO-SYNC:END -->
