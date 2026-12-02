@@ -447,6 +447,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         return getHunger() >= 35;
     }
 
+    /** Fullness = 100 - hunger; when hunger <= 15 (fullness >= 85%) the slime is full and won't eat more yet. */
+    public boolean isFull() {
+        return getHunger() <= 15;
+    }
+
     public void calmDown(int amount) {
         setAgitation(getAgitation() - amount);
     }
@@ -521,6 +526,13 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (plortSpecies != null) {
                 return onConsumePlort(plortSpecies);
             }
+        }
+
+        if (isFull()) {
+            if (feeder != null) {
+                feeder.sendOverlayMessage(Component.translatable("message.mcslime.slime.full"));
+            }
+            return false;
         }
 
         boolean favorite = isFavoriteFoodStack(stack);
@@ -1014,6 +1026,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             for (ItemEntity itemEntity : items) {
                 ItemStack st = itemEntity.getItem();
                 if (!canEatItem(st)) continue;
+                Identifier ik = BuiltInRegistries.ITEM.getKey(st.getItem());
+                boolean isPlort = McSlimeMod.MODID.equals(ik.getNamespace()) && ik.getPath().endsWith("_plort");
+                if (isFull() && !isPlort) continue;
                 boolean isHoneyPlort = st.is(McSlimeItems.HONEY_PLORT.get());
                 double maxRange = isHoneyPlort ? 8.0D : (isHungry() ? 6.0D : 3.0D);
                 double d = distanceTo(itemEntity);

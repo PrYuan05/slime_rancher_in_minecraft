@@ -65,24 +65,35 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:49:36 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 13:36:43 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `1cb3dba` (`1cb3dbaaf721f5f788637a4eda2e9a68ea75c3af`)
-- **Commit Timestamp**: `2026-12-02 12:49:35 +0000`
+- **Latest Commit**: `b4e2c8d` (`b4e2c8df7b145c90577eb1981ab6471807968ebf`)
+- **Commit Timestamp**: `2026-12-02 13:36:42 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water
+- **Commit Subject**: fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                     | 16 ++++++++--------
- src/main/java/com/pryuan/mcslime/block/SlimeCropBlock.java  |  1 +
- src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java |  2 +-
- 3 files changed, 10 insertions(+), 9 deletions(-)
+docs/collab/PROGRESS.md                                                     | 17 +++++++++--------
+ src/main/java/com/pryuan/mcslime/block/SlimeCropBlock.java                  |  9 ++++++---
+ src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java                 |  6 ++++--
+ .../resources/data/mcslime/tags/worldgen/biome/has_flora_pogofruit.json     |  6 +++++-
+ .../resources/data/mcslime/tags/worldgen/biome/has_flora_slime_carrot.json  |  6 +++++-
+ .../resources/data/mcslime/worldgen/placed_feature/wild_gilded_ginger.json  |  2 +-
+ src/main/resources/data/mcslime/worldgen/placed_feature/wild_odd_onion.json |  2 +-
+ .../resources/data/mcslime/worldgen/placed_feature/wild_phase_lemon.json    |  2 +-
+ src/main/resources/data/mcslime/worldgen/placed_feature/wild_pogofruit.json |  2 +-
+ .../resources/data/mcslime/worldgen/placed_feature/wild_polaricherry.json   |  2 +-
+ .../resources/data/mcslime/worldgen/placed_feature/wild_pomegranite.json    |  2 +-
+ .../resources/data/mcslime/worldgen/placed_feature/wild_silver_parsnip.json |  2 +-
+ .../resources/data/mcslime/worldgen/placed_feature/wild_slime_carrot.json   |  2 +-
+ 13 files changed, 37 insertions(+), 23 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `b4e2c8d` (2026-12-02) fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora — PrYuan05
 - `1cb3dba` (2026-12-02) fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water — PrYuan05
 - `a44ac59` (2026-12-02) fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards — PrYuan05
 - `f3ee687` (2026-12-02) fix(client): qualify McSlimeAttachments in McSlimeClient — PrYuan05
@@ -92,5 +103,4 @@ docs/collab/PROGRESS.md                                     | 16 ++++++++-------
 - `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
 - `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
 - `ca011de` (2026-12-02) fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields — PrYuan05
-- `3c2e42b` (2026-12-02) feat(vacpack): implement Jetpack (Space in air), Pulse Wave (G), and Tank Booster necessity (10->25->50->99) — PrYuan05
 <!-- AUTO-SYNC:END -->

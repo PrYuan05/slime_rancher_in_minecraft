@@ -429,5 +429,6 @@
   "message.mcslime.garden.no_corner": "§c菜園邊框角落沒有空位可安裝！",
   "subtitles.mcslime.harvester.collect": "菜園採收器：採收作物",
   "key.mcslime.vac_pulse": "真空槍脈衝波",
-  "message.mcslime.vacpack.need_pulse": "§e請先在精煉爐解鎖脈衝波（Pulse Wave）！"
+  "message.mcslime.vacpack.need_pulse": "§e請先在精煉爐解鎖脈衝波（Pulse Wave）！",
+  "message.mcslime.slime.full": "§e這隻史萊姆已經吃飽了，暫時不想吃東西！"
 }

@@ -30,6 +30,7 @@ public final class StatBarsHud {
         boolean survival = mc.gameMode.canHurtPlayer();
         boolean showJet = vac.hasJetpack() && (vacMode || !p.onGround());
         boolean showPulse = vac.hasPulseWave() && (vacMode || VacpackEquipClient.pulseReadyFrac() < 1.0F);
+        renderLookedAtSlimeHungerBar(g, mc);
         if (!survival && !showJet && !showPulse) return;
         float hp = p.getHealth(), max = Math.max(1F, p.getMaxHealth()), abs = p.getAbsorptionAmount();
         String hpTxt = Mth.ceil(hp) + (abs > 0 ? "+" + Mth.ceil(abs) : "");
@@ -141,6 +142,26 @@ public final class StatBarsHud {
         g.fill(x0 + r, y0, x1 - r, y1, col);
         disc(g, x0 + r, y0 + r, r, col);
         disc(g, x1 - r, y1 - r - ((y1 - y0) % 2 == 0 ? 0 : 0), r, col);
+    }
+
+
+    /** Shows a compact SR2 fullness/hunger bar at top-center when aiming at a slime. */
+    private static void renderLookedAtSlimeHungerBar(GuiGraphicsExtractor g, Minecraft mc) {
+        if (!(mc.crosshairPickEntity instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime)) return;
+        if (slime.getSpecies().isWaterDependent()) return;
+        int fullness = Math.max(0, Math.min(100, 100 - slime.getHunger()));
+        float frac = fullness / 100.0F;
+        int barCol = slime.isFull() ? 0xFF5AD86E : (slime.isHungry() ? 0xFFE8634F : 0xFFF2B63D);
+        String label = slime.isFull() ? ("FULL " + fullness + "%") : (fullness + "%");
+
+        int cx = g.guiWidth() / 2;
+        int bx = cx - W / 2;
+        int by = 18;
+        Component name = slime.getDisplayName();
+        int nw = mc.font.width(name);
+        pill(g, cx - nw / 2 - 6, 4, cx + nw / 2 + 6, 15, CREAM);
+        g.text(mc.font, name, cx - nw / 2, 6, 0xFF4A3528, false);
+        bar(g, mc, bx, by, "hud_food", frac, 0F, barCol, label);
     }
 
     private StatBarsHud() {}

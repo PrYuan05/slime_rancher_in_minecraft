@@ -1,104 +1,403 @@
 {
-	"format_version": "26.3",
-	"credit": "Made with Blockbench",
-	"parent": "minecraft:block/block",
-	"render_type": "minecraft:cutout",
-	"texture_size": [64, 64],
-	"textures": {
-		"veggie": "mcslime:item/veggie3d/turbo_tater",
-		"particle": "mcslime:item/turbo_tater"
-	},
-	"elements": [
-		{
-			"from": [4, 0, 5.7],
-			"to": [9, 4.5, 10.3],
-			"faces": {
-				"north": {"uv": [0.25, 0.25, 2.25, 2], "texture": "#veggie"},
-				"east": {"uv": [9.25, 0.25, 11, 2], "texture": "#veggie"},
-				"south": {"uv": [2.5, 0.25, 4.5, 2], "texture": "#veggie"},
-				"west": {"uv": [11.25, 0.25, 13, 2], "texture": "#veggie"},
-				"up": {"uv": [4.75, 0.25, 6.75, 2], "texture": "#veggie"},
-				"down": {"uv": [7, 0.25, 9, 2], "texture": "#veggie"}
-			}
-		},
-		{
-			"from": [8.6, 0.6, 6.2],
-			"to": [12.2, 4.1, 9.8],
-			"faces": {
-				"north": {"uv": [13.25, 0.25, 14.5, 1.5], "texture": "#veggie"},
-				"east": {"uv": [1.75, 2.25, 3, 3.5], "texture": "#veggie"},
-				"south": {"uv": [0.25, 2.25, 1.5, 3.5], "texture": "#veggie"},
-				"west": {"uv": [3.25, 2.25, 4.5, 3.5], "texture": "#veggie"},
-				"up": {"uv": [4.75, 2.25, 6, 3.5], "texture": "#veggie"},
-				"down": {"uv": [6.25, 2.25, 7.5, 3.5], "texture": "#veggie"}
-			}
-		},
-		{
-			"from": [8.4, 4.1, 8],
-			"to": [12.4, 6.8, 8],
-			"rotation": {"angle": -22.5, "axis": "z", "origin": [8.4, 4.1, 8]},
-			"faces": {
-				"north": {"uv": [7.75, 2.25, 9.25, 3.25], "texture": "#veggie"},
-				"south": {"uv": [7.75, 2.25, 9.25, 3.25], "texture": "#veggie"}
-			}
-		},
-		{
-			"from": [10.1, 4.6, 6.5],
-			"to": [13.7, 4.6, 8],
-			"rotation": {"angle": 22.5, "axis": "z", "origin": [10.1, 4.6, 8]},
-			"faces": {
-				"up": {"uv": [9.5, 2.25, 10.75, 2.75], "texture": "#veggie"},
-				"down": {"uv": [9.5, 2.25, 10.75, 2.75], "texture": "#veggie"}
-			}
-		},
-		{
-			"from": [7.79829, 5.07851, 8],
-			"to": [11.39829, 5.07851, 9.5],
-			"rotation": {"angle": -7.5, "axis": "z", "origin": [9.59829, 5.07851, 8.75]},
-			"faces": {
-				"up": {"uv": [11, 2.25, 12.25, 2.75], "texture": "#veggie"},
-				"down": {"uv": [11, 2.25, 12.25, 2.75], "texture": "#veggie"}
-			}
-		}
-	],
-	"display": {
-		"thirdperson_righthand": {
-			"rotation": [15, 45, 0],
-			"translation": [0, 3, 1],
-			"scale": [0.5, 0.5, 0.5]
-		},
-		"thirdperson_lefthand": {
-			"rotation": [15, 45, 0],
-			"translation": [0, 3, 1],
-			"scale": [0.5, 0.5, 0.5]
-		},
-		"firstperson_righthand": {
-			"rotation": [0, 45, 0],
-			"translation": [1.5, 4, 0],
-			"scale": [0.55, 0.55, 0.55]
-		},
-		"firstperson_lefthand": {
-			"rotation": [0, 45, 0],
-			"translation": [1.5, 4, 0],
-			"scale": [0.55, 0.55, 0.55]
-		},
-		"ground": {
-			"rotation": [0, 20, 0],
-			"translation": [0, 2.2, 0],
-			"scale": [0.68, 0.68, 0.68]
-		},
-		"gui": {
-			"rotation": [30, -135, 0],
-			"translation": [0, 1.5, 0],
-			"scale": [0.85, 0.85, 0.85]
-		},
-		"head": {
-			"translation": [0, 14.5, 0],
-			"scale": [0.95, 0.95, 0.95]
-		},
-		"fixed": {
-			"translation": [0, 2, 0],
-			"scale": [0.85, 0.85, 0.85]
-		}
-	}
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "veggie": "mcslime:item/veggie3d/turbo_tater",
+    "particle": "mcslime:item/veggie3d/turbo_tater"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        5.7
+      ],
+      "to": [
+        9,
+        4.5,
+        10.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            2.25,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            0.25,
+            11,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            0.25,
+            4.5,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            11.25,
+            0.25,
+            13,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            0.25,
+            6.75,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            7,
+            0.25,
+            9,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      }
+    },
+    {
+      "from": [
+        8.6,
+        0.6,
+        6.2
+      ],
+      "to": [
+        12.2,
+        4.1,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.25,
+            0.25,
+            14.5,
+            1.5
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            1.75,
+            2.25,
+            3,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            2.25,
+            1.5,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            3.25,
+            2.25,
+            4.5,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            2.25,
+            6,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            6.25,
+            2.25,
+            7.5,
+            3.5
+          ],
+          "texture": "#veggie"
+        }
+      }
+    },
+    {
+      "from": [
+        8.4,
+        4.1,
+        8
+      ],
+      "to": [
+        12.4,
+        6.8,
+        8
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          8.4,
+          4.1,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.75,
+            2.25,
+            9.25,
+            3.25
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            2.25,
+            9.25,
+            3.25
+          ],
+          "texture": "#veggie"
+        }
+      }
+    },
+    {
+      "from": [
+        10.1,
+        4.6,
+        6.5
+      ],
+      "to": [
+        13.7,
+        4.6,
+        8
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          10.1,
+          4.6,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            9.5,
+            2.25,
+            10.75,
+            2.75
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            9.5,
+            2.25,
+            10.75,
+            2.75
+          ],
+          "texture": "#veggie"
+        }
+      }
+    },
+    {
+      "from": [
+        7.79829,
+        5.07851,
+        8
+      ],
+      "to": [
+        11.39829,
+        5.07851,
+        9.5
+      ],
+      "rotation": {
+        "angle": -7.5,
+        "axis": "z",
+        "origin": [
+          9.59829,
+          5.07851,
+          8.75
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            2.25,
+            12.25,
+            2.75
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            11,
+            2.25,
+            12.25,
+            2.75
+          ],
+          "texture": "#veggie"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        15,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        15,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        1.5,
+        4,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        1.5,
+        4,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        14.5,
+        0
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    }
+  }
 }
