@@ -317,9 +317,10 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         if (collectedAny) {
             this.lastActionTick = level.getGameTime();
             this.lastActionKind = ACTION_COLLECT;
+            level.playSound(null, worldPosition.above(), SoundEvents.BREEZE_INHALE, SoundSource.BLOCKS, 0.65F, 1.25F);
+            level.playSound(null, worldPosition.above(), SoundEvents.BREEZE_IDLE_GROUND, SoundSource.BLOCKS, 0.50F, 1.40F);
             level.playSound(null, worldPosition.above(), com.pryuan.mcslime.registry.McSlimeSounds.PLORT_COLLECTOR_SUCK.get(),
-                    SoundSource.BLOCKS, 0.80F, 0.95F + level.getRandom().nextFloat() * 0.12F);
-            level.playSound(null, worldPosition.above(), SoundEvents.BREEZE_INHALE, SoundSource.BLOCKS, 0.35F, 1.45F);
+                    SoundSource.BLOCKS, 0.45F, 1.15F + level.getRandom().nextFloat() * 0.10F);
             syncToClients();
         }
     }

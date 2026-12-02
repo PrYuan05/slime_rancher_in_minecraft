@@ -87,6 +87,10 @@ public class McSlimeClient {
             return true;
         };
         ClientScreenOpener.openRanchMenu = () -> {
+            if (com.pryuan.mcslime.client.screen.RanchMenuScreen.standingGardenCenter() != null) {
+                Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(null));
+                return;
+            }
             if (!ClientScreenOpener.openNearestCorral.getAsBoolean()) {
                 Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(null));
             }

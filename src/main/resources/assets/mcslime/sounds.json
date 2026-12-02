@@ -214,8 +214,8 @@
   "block.mcslime.plort_collector.suck": {
     "subtitle": "subtitles.mcslime.plort_collector.suck",
     "sounds": [
-      { "name": "mcslime:slime/lucky_coins", "volume": 0.80, "pitch": 1.25 },
-      { "name": "mcslime:slime/gordo_echo_aura_01", "volume": 0.55, "pitch": 1.65 }
+      { "name": "mcslime:slime/lucky_puff", "volume": 0.75, "pitch": 1.25 },
+      { "name": "mcslime:slime/lucky_puff", "volume": 0.70, "pitch": 1.45 }
     ]
   },
   "block.mcslime.garden_dome.plant": {

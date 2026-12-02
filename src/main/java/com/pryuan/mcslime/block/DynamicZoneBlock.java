@@ -330,10 +330,13 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                     be.syncToClients();
                     level.playSound(null, basePos.above(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.85F, 1.3F);
                 }
+                boolean isHarvester = deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER;
                 player.sendOverlayMessage(Component.literal(
                         extracted > 0
-                                ? "Collected " + extracted + " plorts!"
-                                : "Plort Collector is empty (Lv." + be.getTier().getLevel() + ", " + be.getMaxPlortTypes() + " types)"));
+                                ? "Collected " + extracted + (isHarvester ? " crops!" : " plorts!")
+                                : (isHarvester
+                                    ? "Crop Harvester is empty (Lv." + be.getTier().getLevel() + ")"
+                                    : "Plort Collector is empty (Lv." + be.getTier().getLevel() + ", " + be.getMaxPlortTypes() + " types)")));
                 return InteractionResult.SUCCESS;
             }
             player.sendOverlayMessage(Component.literal(

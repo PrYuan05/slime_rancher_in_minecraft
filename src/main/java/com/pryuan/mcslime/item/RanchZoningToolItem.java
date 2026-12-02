@@ -289,6 +289,15 @@ public class RanchZoningToolItem extends Item {
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
         BlockPos clicked = context.getClickedPos();
+        var clickedSt = level.getBlockState(clicked);
+        if (clickedSt.is(com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get())
+                || clickedSt.is(com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_RAIL.get())
+                || clickedSt.is(com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_DOME.get())) {
+            if (level.isClientSide()) {
+                com.pryuan.mcslime.client.ClientScreenOpener.openRanchMenu.run();
+            }
+            return InteractionResult.SUCCESS;
+        }
         BlockEntity be = level.getBlockEntity(clicked);
 
         // 1. Existing DynamicZoneBlock binding & resizing
@@ -421,7 +430,18 @@ public class RanchZoningToolItem extends Item {
             var rec = data.findContaining(feet.below(dy));
             if (rec != null) return rec;
         }
-        return null;
+        // Also allow standing just outside the rail or aiming at the garden
+        com.pryuan.mcslime.ranch.GardenPlotSavedData.GardenRecord best = null;
+        double bestDist = 49.0D; // 7 blocks from center (radius 4.5 + 2.5 reach)
+        for (var g : data.getGardens()) {
+            if (Math.abs(feet.getY() - g.center().getY()) > 4) continue;
+            double dSq = g.center().distSqr(feet);
+            if (dSq <= bestDist) {
+                bestDist = dSq;
+                best = g;
+            }
+        }
+        return best;
     }
 
     private static void upgradeGardenSoil(net.minecraft.server.level.ServerPlayer player) {

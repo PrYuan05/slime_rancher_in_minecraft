@@ -65,89 +65,57 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 06:06:01 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 07:12:32 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `0a627aa` (`0a627aadc2ebcbbb41aba0d777fedf9e159a398f`)
-- **Commit Timestamp**: `2026-12-02 06:06:00 +0000`
+- **Latest Commit**: `4be6327` (`4be6327433edf034ce14ecab8015e06cb9aac07c`)
+- **Commit Timestamp**: `2026-12-02 07:12:31 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees
+- **Commit Subject**: feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-src/main/java/com/pryuan/mcslime/McSlimeMod.java                |   1 +
- .../java/com/pryuan/mcslime/block/FruitTreeSaplingBlock.java    |   6 +-
- src/main/java/com/pryuan/mcslime/block/SlimeCropBlock.java      |   4 +-
- src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java     | 102 ++++++++++++++++++++++++++++
- .../data/mcslime/neoforge/biome_modifier/add_flora_cuberry.json |   6 ++
- .../neoforge/biome_modifier/add_flora_gilded_ginger.json        |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_heart_beet.json   |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_kookadoba.json    |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_mint_mango.json   |   6 ++
- .../data/mcslime/neoforge/biome_modifier/add_flora_oca_oca.json |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_odd_onion.json    |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_phase_lemon.json  |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_pogofruit.json    |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_polaricherry.json |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_pomegranite.json  |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_prickle_pear.json |   6 ++
- .../neoforge/biome_modifier/add_flora_silver_parsnip.json       |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_slime_carrot.json |   6 ++
- .../mcslime/neoforge/biome_modifier/add_flora_turbo_tater.json  |   6 ++
- .../neoforge/biome_modifier/add_flora_water_lettuce.json        |   6 ++
- .../data/mcslime/tags/worldgen/biome/has_flora_cuberry.json     |  10 +++
- .../mcslime/tags/worldgen/biome/has_flora_gilded_ginger.json    |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_heart_beet.json  |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_kookadoba.json   |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_mint_mango.json  |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_oca_oca.json     |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_odd_onion.json   |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_phase_lemon.json |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_pogofruit.json   |  10 +++
- .../mcslime/tags/worldgen/biome/has_flora_polaricherry.json     |   9 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_pomegranite.json |   9 +++
- .../mcslime/tags/worldgen/biome/has_flora_prickle_pear.json     |   9 +++
- .../mcslime/tags/worldgen/biome/has_flora_silver_parsnip.json   |  10 +++
- .../mcslime/tags/worldgen/biome/has_flora_slime_carrot.json     |  10 +++
- .../data/mcslime/tags/worldgen/biome/has_flora_turbo_tater.json |  10 +++
- .../mcslime/tags/worldgen/biome/has_flora_water_lettuce.json    |  10 +++
- .../resources/data/mcslime/worldgen/feature/wild_cuberry.json   |   4 ++
- .../data/mcslime/worldgen/feature/wild_gilded_ginger.json       |   4 ++
- .../data/mcslime/worldgen/feature/wild_heart_beet.json          |   4 ++
- .../resources/data/mcslime/worldgen/feature/wild_kookadoba.json |   4 ++
- .../data/mcslime/worldgen/feature/wild_mint_mango.json          |   4 ++
- .../resources/data/mcslime/worldgen/feature/wild_oca_oca.json   |   4 ++
- .../resources/data/mcslime/worldgen/feature/wild_odd_onion.json |   4 ++
- .../data/mcslime/worldgen/feature/wild_phase_lemon.json         |   4 ++
- .../resources/data/mcslime/worldgen/feature/wild_pogofruit.json |   4 ++
- .../data/mcslime/worldgen/feature/wild_polaricherry.json        |   4 ++
- .../data/mcslime/worldgen/feature/wild_pomegranite.json         |   4 ++
- .../data/mcslime/worldgen/feature/wild_prickle_pear.json        |   4 ++
- .../data/mcslime/worldgen/feature/wild_silver_parsnip.json      |   4 ++
- .../data/mcslime/worldgen/feature/wild_slime_carrot.json        |   4 ++
- .../data/mcslime/worldgen/feature/wild_turbo_tater.json         |   4 ++
- .../data/mcslime/worldgen/feature/wild_water_lettuce.json       |   4 ++
- .../data/mcslime/worldgen/placed_feature/wild_cuberry.json      |  19 ++++++
- .../mcslime/worldgen/placed_feature/wild_gilded_ginger.json     |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_heart_beet.json   |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_kookadoba.json    |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_mint_mango.json   |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_oca_oca.json      |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_odd_onion.json    |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_phase_lemon.json  |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_pogofruit.json    |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_polaricherry.json |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_pomegranite.json  |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_prickle_pear.json |  19 ++++++
- .../mcslime/worldgen/placed_feature/wild_silver_parsnip.json    |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_slime_carrot.json |  19 ++++++
- .../data/mcslime/worldgen/placed_feature/wild_turbo_tater.json  |  19 ++++++
- .../mcslime/worldgen/placed_feature/wild_water_lettuce.json     |  19 ++++++
- 68 files changed, 731 insertions(+), 3 deletions(-)
+docs/EXPANSION_HANDBOOK.md                                      |  80 +++++++
+ docs/collab/PROGRESS.md                                         | 128 ++++++++----
+ src/main/java/com/pryuan/mcslime/block/DynamicZoneBlock.java    |  16 +-
+ .../java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java   | 148 ++++++++++++-
+ src/main/java/com/pryuan/mcslime/block/NutrientSoilBlock.java   |  29 ++-
+ .../pryuan/mcslime/client/render/DynamicZoneDeviceRenderer.java |  45 +++-
+ .../java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java  |  70 ++++++-
+ src/main/java/com/pryuan/mcslime/item/RanchZoningToolItem.java  |  63 ++++++
+ src/main/java/com/pryuan/mcslime/ranch/GardenDevices.java       | 206 ++++++++++++++++++
+ src/main/java/com/pryuan/mcslime/ranch/GardenPlotSavedData.java |  15 +-
+ .../java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java  |   2 +
+ src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java    |   4 +
+ src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java     |   2 +
+ src/main/resources/assets/mcslime/blockstates/harvester.json    | 196 +++++++++++++++++
+ .../resources/assets/mcslime/blockstates/nutrient_soil.json     |  36 +++-
+ src/main/resources/assets/mcslime/blockstates/scarecrow.json    | 196 +++++++++++++++++
+ src/main/resources/assets/mcslime/items/harvester.json          |   6 +
+ src/main/resources/assets/mcslime/items/scarecrow.json          |   6 +
+ src/main/resources/assets/mcslime/lang/en_us.json               |  23 +-
+ src/main/resources/assets/mcslime/lang/zh_tw.json               |  23 +-
+ src/main/resources/assets/mcslime/models/block/harvester.json   | 312 ++++++++++++++++++++++++++++
+ src/main/resources/assets/mcslime/models/block/scarecrow.json   | 207 ++++++++++++++++++
+ .../assets/mcslime/textures/block/scarecrow_tarr_body.png       | Bin 0 -> 336 bytes
+ .../assets/mcslime/textures/block/scarecrow_tarr_face.png       | Bin 0 -> 419 bytes
+ .../resources/assets/mcslime/textures/block/scarecrow_wood.png  | Bin 0 -> 129 bytes
+ .../resources/assets/mcslime/textures/gui/icons/harvester.png   | Bin 0 -> 312 bytes
+ .../resources/assets/mcslime/textures/gui/icons/scarecrow.png   | Bin 0 -> 449 bytes
+ .../resources/assets/mcslime/textures/gui/icons/sprinkler.png   | Bin 0 -> 347 bytes
+ .../data/mcslime/loot_table/blocks/gilded_ginger_crop.json      |  14 ++
+ .../resources/data/mcslime/loot_table/blocks/harvester.json     |  20 ++
+ .../data/mcslime/loot_table/blocks/kookadoba_leaves.json        |  53 +++++
+ .../resources/data/mcslime/loot_table/blocks/kookadoba_log.json |  20 ++
+ .../data/mcslime/loot_table/blocks/kookadoba_sapling.json       |  20 ++
+ .../resources/data/mcslime/loot_table/blocks/scarecrow.json     |  20 ++
+ .../data/mcslime/loot_table/blocks/turbo_tater_crop.json        |  14 ++
+ 35 files changed, 1905 insertions(+), 69 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `4be6327` (2026-12-02) feat(garden): border-mounted Sprinkler/Scarecrow/Harvester, default soil_level=0 upgrades, 3D models & icons, BER display, FX/sounds, missing loot tables, and expansion handbook — PrYuan05
 - `0a627aa` (2026-12-02) feat(worldgen): add natural world generation for all 8 SR crops and 8 fruit trees — PrYuan05
 - `69a60f5` (2026-12-02) feat: add 17 SR1/SR2 3D crops, synced trees/bushes, ranch devices, Vacpack polish, and SR audio — PrYuan05
 - `baea99f` (2026-12-02) feat(toys,chickens,slimes): 3D Jappa toys, SR2 outlines, wiki sounds, chicken spawns & vacpack fixes — PrYuan05
@@ -157,5 +125,4 @@ src/main/java/com/pryuan/mcslime/McSlimeMod.java                |   1 +
 - `d073ae0` (2026-11-30) chore: partner progress sync — Claude
 - `13ba9e6` (2026-11-30) feat(dervish): the tornado lifts the Dervish itself and sweeps nearby creatures (players gentler) round and up ~2-3 blocks, then sets them down (no fall damage, brief slow falling for non-slimes) — Claude
 - `7a52c74` (2026-11-30) feat(fx): chunky outlined water-spray droplets; Dervish whirl is a 2 s tornado of three interleaved rising helices flaring at the top (denser cyclone too); Vacpack sounds: suction whoosh, shot wind-throw, water splash, pop when something is stored — Claude
-- `fd3c0b1` (2026-11-30) feat(spawns): slimes in the Nether (Fire, Boom, Rock, Rad) and the End (Quantum, Crystal, Phosphor); no light check in those dimensions — Claude
 <!-- AUTO-SYNC:END -->

@@ -138,14 +138,27 @@ public class RanchMenuScreen extends Screen {
     }
 
     @org.jetbrains.annotations.Nullable
-    private net.minecraft.core.BlockPos standingGardenCenter() {
-        var p = Minecraft.getInstance().player;
+    public static net.minecraft.core.BlockPos standingGardenCenter() {
+        var mc = Minecraft.getInstance();
+        var p = mc.player;
         if (p == null) return null;
         var lvl = p.level();
+        java.util.List<net.minecraft.core.BlockPos> seeds = new java.util.ArrayList<>();
+        if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr) {
+            seeds.add(bhr.getBlockPos());
+        }
         for (int dy = 0; dy <= 2; dy++) {
-            net.minecraft.core.BlockPos base = p.blockPosition().below(dy);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    seeds.add(p.blockPosition().offset(dx, -dy, dz));
+                }
+            }
+        }
+        for (net.minecraft.core.BlockPos base : seeds) {
             var st = lvl.getBlockState(base);
-            if (st.is(McSlimeBlocks.NUTRIENT_SOIL.get()) || st.is(McSlimeBlocks.GARDEN_RAIL.get())) {
+            if (st.is(McSlimeBlocks.NUTRIENT_SOIL.get())
+                    || st.is(McSlimeBlocks.GARDEN_RAIL.get())
+                    || st.is(McSlimeBlocks.GARDEN_DOME.get())) {
                 // Find center of the 7x7 nutrient soil bed
                 int minX = base.getX(), maxX = base.getX(), minZ = base.getZ(), maxZ = base.getZ();
                 int y = st.is(McSlimeBlocks.GARDEN_RAIL.get()) ? base.getY() : base.getY();
