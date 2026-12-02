@@ -65,26 +65,27 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:30:31 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:32:48 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `0778fef` (`0778fef2e6a35f8ec26cbb26cd4345b2d8c83474`)
-- **Commit Timestamp**: `2026-12-02 12:30:30 +0000`
+- **Latest Commit**: `870c580` (`870c580f50f67ad3bb0938ff5f1d71d62ce423ef`)
+- **Commit Timestamp**: `2026-12-02 12:32:47 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap
+- **Commit Subject**: feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         | 18 ++++++-------
- src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java |  5 +++-
- src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java | 42 ++++++++++++++++++++++++-----
- src/main/java/com/pryuan/mcslime/item/VacpackItem.java          | 26 ++++--------------
- src/main/java/com/pryuan/mcslime/vacpack/VacHotbar.java         | 35 ++++++++++++++++++------
- 5 files changed, 79 insertions(+), 47 deletions(-)
+docs/collab/PROGRESS.md                                         | 19 ++++---
+ src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |  4 ++
+ src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java  |  2 +-
+ src/main/java/com/pryuan/mcslime/client/StatBarsHud.java        | 83 +++++++++++++++++++----------
+ src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java | 22 ++++++++
+ 5 files changed, 93 insertions(+), 37 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
 - `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
 - `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
 - `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
@@ -94,5 +95,4 @@ docs/collab/PROGRESS.md                                         | 18 ++++++-----
 - `1b908d3` (2026-12-02) fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync — PrYuan05
 - `8dd40aa` (2026-12-02) feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire) — PrYuan05
 - `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
-- `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
 <!-- AUTO-SYNC:END -->

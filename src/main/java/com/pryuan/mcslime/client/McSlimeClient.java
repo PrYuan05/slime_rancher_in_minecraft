@@ -215,7 +215,7 @@ public class McSlimeClient {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(3));
         }
         while (KEY_VAC_PULSE.consumeClick()) {
-            if (mc.player != null && mc.player.getData(McSlimeAttachments.VACPACK_DATA).hasPulseWave()
+            if (mc.player != null && mc.player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).hasPulseWave()
                     && VacpackEquipClient.pulseReadyFrac() >= 1.0F) {
                 VacpackEquipClient.markPulseUsed();
             }
