@@ -111,14 +111,37 @@ public final class VacHotbar {
         return Math.min(99, player.getData(McSlimeAttachments.VACPACK_DATA).getSlotCapacity());
     }
 
+    private static void applyCap(ItemStack stack, int c) {
+        if (stack.isEmpty() || stack.getItem().getDefaultMaxStackSize() <= 1) return;
+        if (c > stack.getMaxStackSize()) {
+            stack.set(DataComponents.MAX_STACK_SIZE, c);
+        }
+    }
+
+    /** Refreshes MAX_STACK_SIZE on existing stacks in slots 6-9 after Tank Booster upgrades. */
+    public static void refreshSlotCaps(Player player) {
+        int c = Math.min(99, player.getData(McSlimeAttachments.VACPACK_DATA).getSlotCapacity());
+        Inventory inv = player.getInventory();
+        boolean changed = false;
+        for (int i = FIRST; i <= LAST; i++) {
+            ItemStack s = inv.getItem(i);
+            if (!s.isEmpty() && s.getItem().getDefaultMaxStackSize() > 1 && c > s.getMaxStackSize()) {
+                s.set(DataComponents.MAX_STACK_SIZE, c);
+                changed = true;
+            }
+        }
+        if (changed) inv.setChanged();
+    }
+
     public static boolean canInsert(Player player, String entry) {
         ItemStack proto = toStack(entry, 1);
         if (proto.isEmpty()) return false;
+        int c = cap(player, proto);
         Inventory inv = player.getInventory();
         for (int i = FIRST; i <= LAST; i++) {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty()) return true;
-            if (ItemStack.isSameItemSameComponents(s, proto) && s.getCount() < cap(player, proto)) return true;
+            if (entry.equals(entryOf(s)) && s.getCount() < c) return true;
         }
         return false;
     }
@@ -131,10 +154,8 @@ public final class VacHotbar {
         int c = cap(player, proto), left = n;
         for (int i = FIRST; i <= LAST && left > 0; i++) {
             ItemStack s = inv.getItem(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, proto) && s.getCount() < c) {
-                if (c > s.getMaxStackSize()) {
-                    s.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, c);
-                }
+            if (!s.isEmpty() && entry.equals(entryOf(s)) && s.getCount() < c) {
+                applyCap(s, c);
                 int add = Math.min(left, c - s.getCount());
                 s.grow(add);
                 left -= add;
@@ -144,9 +165,7 @@ public final class VacHotbar {
             if (inv.getItem(i).isEmpty()) {
                 int add = Math.min(left, c);
                 ItemStack st = toStack(entry, add);
-                if (c > st.getMaxStackSize()) {
-                    st.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, c);
-                }
+                applyCap(st, c);
                 inv.setItem(i, st);
                 left -= add;
             }

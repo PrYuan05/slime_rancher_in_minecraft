@@ -685,32 +685,16 @@ public class VacpackItem extends Item {
         }
     }
 
-    /** Jetpack thrust (Refinery upgrade): lifts player while airborne and holding Space with Vacpack. */
+    /** Jetpack thrust (Refinery upgrade): server FX/sound + fall-damage protection (24-block climb cap enforced on client). */
     public static void tickJetpack(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
-        if (!vac.hasJetpack()) return;
-        boolean holding = player.getMainHandItem().is(McSlimeItems.VACPACK.get())
-                || player.getOffhandItem().is(McSlimeItems.VACPACK.get())
-                || vac.isEquipped();
-        if (!holding || player.onGround() || player.isInWater()) return;
-
-        int fuel = JETPACK_FUEL.getOrDefault(player.getUUID(), 100);
-        if (fuel < 3 && !player.getAbilities().instabuild) return;
-        if (!player.getAbilities().instabuild) {
-            JETPACK_FUEL.put(player.getUUID(), fuel - 3);
-        }
-
-        Vec3 dm = player.getDeltaMovement();
-        double newY = Math.min(0.42D, Math.max(0.08D, dm.y + 0.11D));
-        player.setDeltaMovement(dm.x, newY, dm.z);
-        player.fallDistance = 0.0F;
-        player.needsSync = true;
-
+        if (!vac.hasJetpack() || player.onGround() || player.isInWater()) return;
+        player.resetFallDistance();
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.15, player.getZ(), 2, 0.2, 0.05, 0.2, 0.02);
         level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.1, player.getZ(), 1, 0.12, 0.02, 0.12, 0.01);
-        if (player.tickCount % 4 == 0) {
+        if (player.tickCount % 5 == 0) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.BREEZE_IDLE_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 1.45F);
+                    SoundEvents.BREEZE_IDLE_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 0.30F, 1.45F);
         }
     }
 

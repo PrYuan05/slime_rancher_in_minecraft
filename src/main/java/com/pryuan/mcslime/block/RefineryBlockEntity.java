@@ -96,7 +96,10 @@ public class RefineryBlockEntity extends BlockEntity {
         var vac = player.getData(McSlimeAttachments.VACPACK_DATA);
         switch (recipe.rewardType()) {
             case VACPACK_WATER_TANK -> vac.setHasWaterTank(true);
-            case VACPACK_TANK_UPGRADE -> vac.setTankLevel(vac.getTankLevel() + 1);
+            case VACPACK_TANK_UPGRADE -> {
+                vac.setTankLevel(vac.getTankLevel() + 1);
+                com.pryuan.mcslime.vacpack.VacHotbar.refreshSlotCaps(player);
+            }
             case VACPACK_JETPACK -> vac.setHasJetpack(true);
             case VACPACK_PULSE_WAVE -> vac.setHasPulseWave(true);
             case VACPACK_COMPANION_WHISTLE -> vac.setHasCompanionWhistle(true);

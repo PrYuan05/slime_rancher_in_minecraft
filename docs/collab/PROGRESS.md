@@ -65,25 +65,24 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:14:37 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:18:12 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `86fdd55` (`86fdd55bcf1eeff297e980f97ea103ba32d9da74`)
-- **Commit Timestamp**: `2026-12-02 12:14:37 +0000`
+- **Latest Commit**: `121bc42` (`121bc423519b16ab47aa0d4bcf78a043065b1105`)
+- **Commit Timestamp**: `2026-12-02 12:18:11 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests
+- **Commit Subject**: fix: restore McSlimeItems.java with 32-stack cap
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |  16 +-
- src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java     | 291 ----------------------------
- .../java/com/pryuan/mcslime/vacpack/VacpackInventoryModel.java  |  16 +-
- src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java      |  17 +-
- 4 files changed, 23 insertions(+), 317 deletions(-)
+docs/collab/PROGRESS.md                                     |  17 +-
+ src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java | 291 ++++++++++++++++++++++++++++++++
+ 2 files changed, 301 insertions(+), 7 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
 - `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
 - `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
 - `ca011de` (2026-12-02) fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields — PrYuan05
@@ -93,5 +92,4 @@ docs/collab/PROGRESS.md                                         |  16 +-
 - `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
 - `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
 - `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
-- `e5cf254` (2026-12-02) fix(audio): mute periodic collection sound on Harvester and Plort Collector (keep glow/swirl particles) — PrYuan05
 <!-- AUTO-SYNC:END -->

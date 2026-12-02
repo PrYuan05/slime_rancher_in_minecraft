@@ -17,6 +17,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * compact SR2 cards.
  */
 public final class VacpackEquipClient {
+    private static double jetpackTakeoffY = Double.NaN;
+    private static final double JETPACK_MAX_HEIGHT = 24.0D;
 
     public static boolean isEquipped() {
         Minecraft mc = Minecraft.getInstance();
@@ -30,14 +32,40 @@ public final class VacpackEquipClient {
     /** Number keys 1-9 are left to the vanilla hotbar (picking another slot puts the Vacpack away). */
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.gui.screen() != null) return;
-        var vac = mc.player.getData(McSlimeAttachments.VACPACK_DATA);
-        boolean holding = vac.isEquipped()
-                || mc.player.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get())
-                || mc.player.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
-        if (holding && vac.hasJetpack() && mc.options.keyJump.isDown()
-                && !mc.player.onGround() && !mc.player.isInWater()) {
+        var player = mc.player;
+        if (player == null) return;
+        if (player.onGround() || player.isInWater() || Double.isNaN(jetpackTakeoffY)) {
+            jetpackTakeoffY = player.getY();
+        }
+        if (mc.gui.screen() != null || player.getAbilities().flying) return;
+        var vac = player.getData(McSlimeAttachments.VACPACK_DATA);
+        if (!vac.hasJetpack()) return;
+        if (!mc.options.keyJump.isDown() || player.onGround() || player.isInWater()) return;
+
+        // Check if player owns a Vacpack in inventory or equipped
+        boolean hasVac = vac.isEquipped()
+                || player.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get())
+                || player.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
+        if (!hasVac) {
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                if (player.getInventory().getItem(i).is(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get())) {
+                    hasVac = true;
+                    break;
+                }
+            }
+        }
+        if (!hasVac) return;
+
+        double climbed = player.getY() - jetpackTakeoffY;
+        var dm = player.getDeltaMovement();
+        if (climbed < JETPACK_MAX_HEIGHT) {
+            double newY = Math.min(0.42D, Math.max(0.16D, dm.y + 0.12D));
+            player.setDeltaMovement(dm.x, newY, dm.z);
+            player.resetFallDistance();
             send(6);
+        } else if (dm.y > 0.0D) {
+            // Reached 24-block ceiling: stop upward climb
+            player.setDeltaMovement(dm.x, 0.0D, dm.z);
         }
     }
 
