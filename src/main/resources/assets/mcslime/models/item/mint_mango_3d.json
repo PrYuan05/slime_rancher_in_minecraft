@@ -1,0 +1,89 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"texture_size": [64, 64],
+	"textures": {
+		"fruit": "mcslime:item/fruit3d/mint_mango",
+		"particle": "mcslime:item/mint_mango"
+	},
+	"elements": [
+		{
+			"from": [4.2, 0, 5],
+			"to": [11.8, 6.2, 11],
+			"faces": {
+				"north": {"uv": [0.25, 0.25, 3, 2.5], "texture": "#fruit"},
+				"east": {"uv": [12.25, 0.25, 14.5, 2.5], "texture": "#fruit"},
+				"south": {"uv": [3.25, 0.25, 6, 2.5], "texture": "#fruit"},
+				"west": {"uv": [0.25, 2.75, 2.5, 5], "texture": "#fruit"},
+				"up": {"uv": [6.25, 0.25, 9, 2.5], "texture": "#fruit"},
+				"down": {"uv": [9.25, 0.25, 12, 2.5], "texture": "#fruit"}
+			}
+		},
+		{
+			"from": [7.5, 6.2, 7.5],
+			"to": [8.5, 7.8, 8.5],
+			"faces": {
+				"north": {"uv": [6.75, 2.75, 7.25, 3.25], "texture": "#fruit"},
+				"east": {"uv": [8.25, 2.75, 8.75, 3.25], "texture": "#fruit"},
+				"south": {"uv": [7.5, 2.75, 8, 3.25], "texture": "#fruit"},
+				"west": {"uv": [9, 2.75, 9.5, 3.25], "texture": "#fruit"},
+				"up": {"uv": [9.75, 2.75, 10.25, 3.25], "texture": "#fruit"},
+				"down": {"uv": [10.5, 2.75, 11, 3.25], "texture": "#fruit"}
+			}
+		},
+		{
+			"from": [5.5, 6.6, 7.4],
+			"to": [7.6, 7.6, 8.6],
+			"rotation": {"angle": 22.5, "axis": "z", "origin": [7.5, 7, 8]},
+			"faces": {
+				"north": {"uv": [2.75, 2.75, 3.5, 3.25], "texture": "#fruit"},
+				"east": {"uv": [11.25, 2.75, 11.75, 3.25], "texture": "#fruit"},
+				"south": {"uv": [3.75, 2.75, 4.5, 3.25], "texture": "#fruit"},
+				"west": {"uv": [12, 2.75, 12.5, 3.25], "texture": "#fruit"},
+				"up": {"uv": [4.75, 2.75, 5.5, 3.25], "texture": "#fruit"},
+				"down": {"uv": [5.75, 2.75, 6.5, 3.25], "texture": "#fruit"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [15, 45, 0],
+			"translation": [0, 3, 1],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [15, 45, 0],
+			"translation": [0, 3, 1],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"translation": [1.5, 4, 0],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 45, 0],
+			"translation": [1.5, 4, 0],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"ground": {
+			"rotation": [0, 20, 0],
+			"translation": [0, 2.2, 0],
+			"scale": [0.68, 0.68, 0.68]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"translation": [0, 1.5, 0],
+			"scale": [0.85, 0.85, 0.85]
+		},
+		"head": {
+			"translation": [0, 14.5, 0],
+			"scale": [0.95, 0.95, 0.95]
+		},
+		"fixed": {
+			"translation": [0, 2, 0],
+			"scale": [0.85, 0.85, 0.85]
+		}
+	}
+}

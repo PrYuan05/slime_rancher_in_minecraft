@@ -1,66 +1,194 @@
 {
   "variants": {
-    "facing=south,part=single": {
+    "facing=south,part=single,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 0
     },
-    "facing=south,part=lower": {
+    "facing=south,part=single,tier=2": {
       "model": "mcslime:block/sprinkler",
       "y": 0
     },
-    "facing=south,part=middle": {
+    "facing=south,part=single,tier=3": {
       "model": "mcslime:block/sprinkler",
       "y": 0
     },
-    "facing=south,part=upper": {
+    "facing=south,part=lower,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 0
     },
-    "facing=west,part=single": {
+    "facing=south,part=lower,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=lower,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=middle,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=middle,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=middle,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=upper,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=upper,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=south,part=upper,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 0
+    },
+    "facing=west,part=single,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 90
     },
-    "facing=west,part=lower": {
+    "facing=west,part=single,tier=2": {
       "model": "mcslime:block/sprinkler",
       "y": 90
     },
-    "facing=west,part=middle": {
+    "facing=west,part=single,tier=3": {
       "model": "mcslime:block/sprinkler",
       "y": 90
     },
-    "facing=west,part=upper": {
+    "facing=west,part=lower,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 90
     },
-    "facing=north,part=single": {
+    "facing=west,part=lower,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=lower,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=middle,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=middle,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=middle,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=upper,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=upper,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=west,part=upper,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 90
+    },
+    "facing=north,part=single,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 180
     },
-    "facing=north,part=lower": {
+    "facing=north,part=single,tier=2": {
       "model": "mcslime:block/sprinkler",
       "y": 180
     },
-    "facing=north,part=middle": {
+    "facing=north,part=single,tier=3": {
       "model": "mcslime:block/sprinkler",
       "y": 180
     },
-    "facing=north,part=upper": {
+    "facing=north,part=lower,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 180
     },
-    "facing=east,part=single": {
+    "facing=north,part=lower,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=lower,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=middle,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=middle,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=middle,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=upper,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=upper,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=north,part=upper,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 180
+    },
+    "facing=east,part=single,tier=1": {
       "model": "mcslime:block/sprinkler",
       "y": 270
     },
-    "facing=east,part=lower": {
+    "facing=east,part=single,tier=2": {
       "model": "mcslime:block/sprinkler",
       "y": 270
     },
-    "facing=east,part=middle": {
+    "facing=east,part=single,tier=3": {
       "model": "mcslime:block/sprinkler",
       "y": 270
     },
-    "facing=east,part=upper": {
+    "facing=east,part=lower,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=lower,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=lower,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=middle,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=middle,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=middle,tier=3": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=upper,tier=1": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=upper,tier=2": {
+      "model": "mcslime:block/sprinkler",
+      "y": 270
+    },
+    "facing=east,part=upper,tier=3": {
       "model": "mcslime:block/sprinkler",
       "y": 270
     }

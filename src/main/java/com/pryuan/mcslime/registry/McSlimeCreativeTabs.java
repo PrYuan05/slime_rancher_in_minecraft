@@ -56,6 +56,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.POLARICHERRY.get());
                         out.accept(McSlimeItems.POMEGRANITE.get());
                         out.accept(McSlimeItems.PRICKLE_PEAR.get());
+                        out.accept(McSlimeItems.KOOKADOBA.get());
                         out.accept(McSlimeItems.MOONDEW_NECTAR.get());
                         out.accept(McSlimeItems.SLIME_CARROT.get());
                         out.accept(McSlimeItems.WATER_LETTUCE.get());
@@ -63,6 +64,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.OCA_OCA.get());
                         out.accept(McSlimeItems.ODD_ONION.get());
                         out.accept(McSlimeItems.SILVER_PARSNIP.get());
+                        out.accept(McSlimeItems.GILDED_GINGER.get());
+                        out.accept(McSlimeItems.TURBO_TATER.get());
                         out.accept(McSlimeItems.POGOFRUIT_SAPLING_ITEM.get());
                         out.accept(McSlimeItems.MINT_MANGO_SAPLING_ITEM.get());
                         out.accept(McSlimeItems.CUBERRY_SAPLING_ITEM.get());
@@ -70,6 +73,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.POLARICHERRY_SAPLING_ITEM.get());
                         out.accept(McSlimeItems.POMEGRANITE_SAPLING_ITEM.get());
                         out.accept(McSlimeItems.PRICKLE_PEAR_SAPLING_ITEM.get());
+                        out.accept(McSlimeItems.KOOKADOBA_SAPLING_ITEM.get());
                         out.accept(McSlimeItems.POGOFRUIT_LOG_ITEM.get());
                         out.accept(McSlimeItems.MINT_MANGO_LOG_ITEM.get());
                         out.accept(McSlimeItems.CUBERRY_LOG_ITEM.get());
@@ -77,6 +81,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.POLARICHERRY_LOG_ITEM.get());
                         out.accept(McSlimeItems.POMEGRANITE_LOG_ITEM.get());
                         out.accept(McSlimeItems.PRICKLE_PEAR_LOG_ITEM.get());
+                        out.accept(McSlimeItems.KOOKADOBA_LOG_ITEM.get());
                         // Ranch Facilities & Economy
                         out.accept(McSlimeItems.REFINERY_ITEM.get());
                         out.accept(McSlimeItems.REFINERY_CASING_ITEM.get());

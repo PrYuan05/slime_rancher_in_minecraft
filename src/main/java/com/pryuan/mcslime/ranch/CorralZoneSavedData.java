@@ -263,9 +263,15 @@ public class CorralZoneSavedData extends SavedData {
         for (int y = start; y >= (int) Math.floor(refY) - 8; y--) {
             BlockPos below = new BlockPos(bx, y - 1, bz);
             BlockPos at = new BlockPos(bx, y, bz);
-            boolean belowSolid = !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
+            var belowState = level.getBlockState(below);
+            var atState = level.getBlockState(at);
+            // Ignore DynamicZoneBlock towers mounted on corral posts so the post never gets lifted onto the tower!
+            boolean belowSolid = (!(belowState.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock)
+                    && !belowState.getCollisionShape(level, below).isEmpty())
                     || !level.getFluidState(below).isEmpty();
-            boolean atFree = level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getFluidState(at).isEmpty();
+            boolean atFree = ((atState.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock)
+                    || atState.getCollisionShape(level, at).isEmpty())
+                    && level.getFluidState(at).isEmpty();
             if (belowSolid && atFree) return y;
         }
         return refY;

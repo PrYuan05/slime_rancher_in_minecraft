@@ -46,6 +46,8 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterKeys);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onRegisterParticles);
+        modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) ->
+                e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->
         {
                 e.register(com.pryuan.mcslime.McSlimeMod.id("vacpack"),
@@ -59,11 +61,13 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
+        NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
+        com.pryuan.mcslime.item.VacpackItem.clientOnShoot = VacpackHandAnimator::triggerShoot;
         ClientScreenOpener.openPouch = () -> Minecraft.getInstance().gui.setScreen(new EmeraldPouchScreen());
         ClientScreenOpener.openSlimepedia = () -> Minecraft.getInstance().gui.setScreen(new SlimepediaScreen());
         ClientScreenOpener.openRefinery = pos -> Minecraft.getInstance().gui.setScreen(new RefineryScreen(pos));
@@ -161,6 +165,14 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_MARKET_DISPLAY.get(),
                 com.pryuan.mcslime.client.render.PlortMarketDisplayRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.DYNAMIC_ZONE_DEVICE.get(),
+                com.pryuan.mcslime.client.render.DynamicZoneDeviceRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.GARDEN_DOME.get(),
+                com.pryuan.mcslime.client.render.GardenDomeRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -181,6 +193,7 @@ public class McSlimeClient {
     private void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         StageCaptureHelper.onClientTick(mc);
+        VacpackHandAnimator.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
@@ -189,6 +202,7 @@ public class McSlimeClient {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(1));
         }
         while (KEY_VAC_SHOOT.consumeClick()) {
+            VacpackHandAnimator.triggerShoot();
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(2));
         }
         while (KEY_VAC_EQUIP.consumeClick()) {

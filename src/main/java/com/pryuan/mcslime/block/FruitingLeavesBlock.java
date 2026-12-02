@@ -31,11 +31,23 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
     public static final IntegerProperty AGE = IntegerProperty.create("age", 0, MAX_AGE);
 
     private final Supplier<Item> fruitItem;
+    private final boolean bushMode;
 
     public FruitingLeavesBlock(Supplier<Item> fruitItem, Properties properties) {
-        super(properties.strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
+        this(fruitItem, false, properties);
+    }
+
+    public FruitingLeavesBlock(Supplier<Item> fruitItem, boolean bushMode, Properties properties) {
+        super(bushMode
+                ? properties.strength(0.2F).randomTicks().sound(SoundType.SWEET_BERRY_BUSH).noOcclusion().noCollision()
+                : properties.strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion());
         this.fruitItem = fruitItem;
+        this.bushMode = bushMode;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
+    }
+
+    public boolean isBush() {
+        return bushMode;
     }
 
     public Item getFruitItem() {
@@ -50,9 +62,26 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int age = state.getValue(AGE);
-        if (age >= MAX_AGE) return;
-        if (random.nextInt(4) == 0) {
-            level.setBlock(pos, state.setValue(AGE, age + 1), 2);
+        if (age < MAX_AGE) {
+            if (random.nextInt(4) == 0) {
+                level.setBlock(pos, state.setValue(AGE, age + 1), 2);
+            }
+            return;
+        }
+        // Ripe canopy fruits naturally fall to the ground (or pop out of a bush) so players can vac them or slimes can eat them
+        if (random.nextInt(3) == 0 && (bushMode || level.getBlockState(pos.below()).isAir())) {
+            var nearby = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(pos).inflate(4.0D, 6.0D, 4.0D));
+            if (nearby.size() < 12) {
+                double dropY = bushMode ? pos.getY() + 0.45 : pos.getY() - 0.25;
+                var drop = new net.minecraft.world.entity.item.ItemEntity(
+                        level, pos.getX() + 0.5, dropY, pos.getZ() + 0.5,
+                        new ItemStack(fruitItem.get(), 1));
+                drop.setDeltaMovement((random.nextDouble() - 0.5) * 0.14, bushMode ? 0.14 : -0.05, (random.nextDouble() - 0.5) * 0.14);
+                level.addFreshEntity(drop);
+                level.setBlock(pos, state.setValue(AGE, bushMode ? 1 : 0), 3);
+                level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 0.5F, 1.15F);
+            }
         }
     }
 
@@ -63,7 +92,7 @@ public class FruitingLeavesBlock extends Block implements BonemealableBlock {
                 int count = 1 + level.getRandom().nextInt(2);
                 popResource(level, pos, new ItemStack(fruitItem.get(), count));
                 level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.setBlock(pos, state.setValue(AGE, 0), 2);
+                level.setBlock(pos, state.setValue(AGE, bushMode ? 1 : 0), 2);
             }
             return InteractionResult.SUCCESS;
         }

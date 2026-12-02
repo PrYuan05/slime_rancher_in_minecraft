@@ -1,95 +1,411 @@
 {
- "ambientocclusion": false,
- "render_type": "minecraft:cutout",
- "textures": {
-  "particle": "mcslime:block/water_lettuce_leaf_stage0",
-  "head": "mcslime:block/water_lettuce_head_stage1",
-  "head_top": "mcslime:block/water_lettuce_head_top_stage1",
-  "leaf": "mcslime:block/water_lettuce_leaf_stage0",
-  "leaf2": "mcslime:block/water_lettuce_leaf2_stage2"
- },
- "elements": [
-  {
-   "from": [
-    6.0,
-    -1,
-    7.6
-   ],
-   "to": [
-    10.0,
-    4,
-    7.6
-   ],
-   "faces": {
-    "north": {
-     "texture": "#leaf",
-     "uv": [
-      6.0,
-      11,
-      10.0,
-      16
-     ]
-    },
-    "south": {
-     "texture": "#leaf",
-     "uv": [
-      6.0,
-      11,
-      10.0,
-      16
-     ]
-    }
-   },
-   "rotation": {
-    "origin": [
-     8.0,
-     -1,
-     7.6
-    ],
-    "axis": "x",
-    "angle": -22.5
-   }
+  "format_version": "26.3",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "veggie": "mcslime:block/veggie3d/water_lettuce",
+    "particle": "mcslime:block/veggie3d/water_lettuce"
   },
-  {
-   "from": [
-    6.0,
-    -1,
-    8.4
-   ],
-   "to": [
-    10.0,
-    4,
-    8.4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#leaf",
-     "uv": [
-      6.0,
-      11,
-      10.0,
-      16
-     ]
+  "elements": [
+    {
+      "from": [
+        6.492,
+        -0.718,
+        6.492
+      ],
+      "to": [
+        9.508,
+        1.846,
+        9.508
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.75,
+            2.25,
+            9.25,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            11.25,
+            2.25,
+            12.75,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            2.25,
+            11,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            13,
+            2.25,
+            14.5,
+            3.5
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            2.25,
+            5.75,
+            3.75
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            6,
+            2.25,
+            7.5,
+            3.75
+          ],
+          "texture": "#veggie"
+        }
+      }
     },
-    "south": {
-     "texture": "#leaf",
-     "uv": [
-      6.0,
-      11,
-      10.0,
-      16
-     ]
+    {
+      "from": [
+        6.19,
+        -0.718,
+        6.53
+      ],
+      "to": [
+        9.81,
+        2.6,
+        6.53
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            0.25,
+            12,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            10.25,
+            0.25,
+            12,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          -0.718,
+          6.53
+        ]
+      }
+    },
+    {
+      "from": [
+        6.19,
+        -0.718,
+        9.47
+      ],
+      "to": [
+        9.81,
+        2.6,
+        9.47
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.25,
+            14,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.25,
+            14,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          -0.718,
+          9.47
+        ]
+      }
+    },
+    {
+      "from": [
+        6.53,
+        -0.718,
+        6.19
+      ],
+      "to": [
+        6.53,
+        2.6,
+        9.81
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.25,
+            2.25,
+            2,
+            4
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            2.25,
+            2,
+            4
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          6.53,
+          -0.718,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        9.47,
+        -0.718,
+        6.19
+      ],
+      "to": [
+        9.47,
+        2.6,
+        9.81
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2.25,
+            2.25,
+            4,
+            4
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            2.25,
+            4,
+            4
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          9.47,
+          -0.718,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        5.738,
+        -0.868,
+        6.266
+      ],
+      "to": [
+        10.262,
+        2.525,
+        6.266
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            2.5,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.25,
+            2.5,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [
+          8.0,
+          -0.868,
+          6.266
+        ]
+      }
+    },
+    {
+      "from": [
+        5.738,
+        -0.868,
+        9.734
+      ],
+      "to": [
+        10.262,
+        2.525,
+        9.734
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.75,
+            0.25,
+            5,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            0.25,
+            5,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [
+          8.0,
+          -0.868,
+          9.734
+        ]
+      }
+    },
+    {
+      "from": [
+        6.266,
+        -0.868,
+        5.738
+      ],
+      "to": [
+        6.266,
+        2.525,
+        10.262
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5.25,
+            0.25,
+            7.5,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            5.25,
+            0.25,
+            7.5,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          6.266,
+          -0.868,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        9.734,
+        -0.868,
+        5.738
+      ],
+      "to": [
+        9.734,
+        2.525,
+        10.262
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7.75,
+            0.25,
+            10,
+            2
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            7.75,
+            0.25,
+            10,
+            2
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          9.734,
+          -0.868,
+          8.0
+        ]
+      }
     }
-   },
-   "rotation": {
-    "origin": [
-     8.0,
-     -1,
-     8.4
-    ],
-    "axis": "x",
-    "angle": 22.5
-   }
-  }
- ]
+  ]
 }

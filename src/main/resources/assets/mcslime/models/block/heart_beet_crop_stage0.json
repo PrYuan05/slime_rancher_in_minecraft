@@ -1,143 +1,373 @@
 {
- "ambientocclusion": false,
- "render_type": "minecraft:cutout",
- "textures": {
-  "particle": "mcslime:block/heart_beet_stage0",
-  "crop": "mcslime:block/heart_beet_stage0",
-  "produce": "mcslime:block/heart_beet_produce"
- },
- "elements": [
-  {
-   "from": [
-    4,
-    -1,
-    0
-   ],
-   "to": [
-    4,
-    15,
-    16
-   ],
-   "shade_direction_override": "up",
-   "faces": {
-    "west": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#crop"
-    },
-    "east": {
-     "uv": [
-      16,
-      0,
-      0,
-      16
-     ],
-     "texture": "#crop"
-    }
-   }
+  "format_version": "26.3",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "veggie": "mcslime:block/veggie3d/heart_beet",
+    "particle": "mcslime:block/veggie3d/heart_beet"
   },
-  {
-   "from": [
-    12,
-    -1,
-    0
-   ],
-   "to": [
-    12,
-    15,
-    16
-   ],
-   "shade_direction_override": "up",
-   "faces": {
-    "west": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#crop"
+  "elements": [
+    {
+      "from": [
+        6.086,
+        -1.0,
+        6.326
+      ],
+      "to": [
+        9.914,
+        0.686,
+        9.674
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            3.25,
+            3.5,
+            5.25
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            3.25,
+            10,
+            5.25
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            3.25,
+            7,
+            5.25
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            10.25,
+            3.25,
+            13,
+            5.25
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.25,
+            3.5,
+            3
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            0.25,
+            7,
+            3
+          ],
+          "texture": "#veggie"
+        }
+      }
     },
-    "east": {
-     "uv": [
-      16,
-      0,
-      0,
-      16
-     ],
-     "texture": "#crop"
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    -1,
-    4
-   ],
-   "to": [
-    16,
-    15,
-    4
-   ],
-   "shade_direction_override": "up",
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#crop"
+    {
+      "from": [
+        6.086,
+        0.686,
+        6.565
+      ],
+      "to": [
+        7.821,
+        1.404,
+        9.435
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.25,
+            6.75,
+            14.75,
+            7.25
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            2.25,
+            6.75,
+            4.75,
+            7.25
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            7.75,
+            1.75,
+            8.25
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            5,
+            6.75,
+            7.5,
+            7.25
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            0.25,
+            8.75,
+            2.75
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            9,
+            0.25,
+            10.5,
+            2.75
+          ],
+          "texture": "#veggie"
+        }
+      }
     },
-    "south": {
-     "uv": [
-      16,
-      0,
-      0,
-      16
-     ],
-     "texture": "#crop"
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    -1,
-    12
-   ],
-   "to": [
-    16,
-    15,
-    12
-   ],
-   "shade_direction_override": "up",
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#crop"
+    {
+      "from": [
+        8.179,
+        0.686,
+        6.565
+      ],
+      "to": [
+        9.914,
+        1.404,
+        9.435
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            7.75,
+            3.5,
+            8.25
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            7.75,
+            6.75,
+            10.25,
+            7.25
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            7.75,
+            5.25,
+            8.25
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            6.75,
+            13,
+            7.25
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            0.25,
+            12.25,
+            2.75
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            0.25,
+            14,
+            2.75
+          ],
+          "texture": "#veggie"
+        }
+      }
     },
-    "south": {
-     "uv": [
-      16,
-      0,
-      0,
-      16
-     ],
-     "texture": "#crop"
+    {
+      "from": [
+        7.043,
+        1.404,
+        7.522
+      ],
+      "to": [
+        7.94,
+        2.6,
+        8.478
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.25,
+            5.5,
+            6,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            5.5,
+            8,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            6.25,
+            5.5,
+            7,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            5.5,
+            9,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            13.25,
+            5.5,
+            14,
+            6.25
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            14.25,
+            5.5,
+            15,
+            6.25
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": 20,
+        "axis": "z",
+        "origin": [
+          7.94,
+          1.404,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        7.94,
+        1.404,
+        7.522
+      ],
+      "to": [
+        8.837,
+        2.6,
+        8.478
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.25,
+            5.5,
+            10,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "east": {
+          "uv": [
+            11.25,
+            5.5,
+            12,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "south": {
+          "uv": [
+            10.25,
+            5.5,
+            11,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            5.5,
+            13,
+            6.5
+          ],
+          "texture": "#veggie"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            6.75,
+            1,
+            7.5
+          ],
+          "texture": "#veggie"
+        },
+        "down": {
+          "uv": [
+            1.25,
+            6.75,
+            2,
+            7.5
+          ],
+          "texture": "#veggie"
+        }
+      },
+      "rotation": {
+        "angle": -20,
+        "axis": "z",
+        "origin": [
+          7.94,
+          1.404,
+          8.0
+        ]
+      }
     }
-   }
-  }
- ]
+  ]
 }

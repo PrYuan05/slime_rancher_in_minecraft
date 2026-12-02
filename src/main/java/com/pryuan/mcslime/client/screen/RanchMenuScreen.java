@@ -85,14 +85,19 @@ public class RanchMenuScreen extends Screen {
             o.add(new Option("solar_shield", z.solarShield() ? tr("solar_off") : tr("solar_on"), tr("solar_desc"),
                     z.solarShield() ? -1 : CorralZoneSavedData.SOLAR_SHIELD_COST, true, false, () -> corral(3)));
             var lvl = Minecraft.getInstance().level;
-            boolean feeder = lvl != null && com.pryuan.mcslime.ranch.CorralDevices.find(lvl, z,
-                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER) != null;
-            boolean collector = lvl != null && com.pryuan.mcslime.ranch.CorralDevices.find(lvl, z,
-                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) != null;
-            o.add(new Option("auto_feeder", feeder ? tr("feeder_off") : tr("feeder_on"), tr("feeder_desc"),
-                    feeder ? -1 : com.pryuan.mcslime.ranch.CorralDevices.FEEDER_COST, true, feeder, () -> corral(5)));
-            o.add(new Option("plort_collector", collector ? tr("collector_off") : tr("collector_on"), tr("collector_desc"),
-                    collector ? -1 : com.pryuan.mcslime.ranch.CorralDevices.COLLECTOR_COST, true, collector, () -> corral(6)));
+            int feederLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.CorralDevices.tierOf(lvl, z,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER);
+            int collectorLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.CorralDevices.tierOf(lvl, z,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
+            int musicLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.CorralDevices.tierOf(lvl, z,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX);
+
+            o.add(deviceOption("auto_feeder", "feeder", feederLv,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER, () -> corral(5)));
+            o.add(deviceOption("plort_collector", "collector", collectorLv,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR, () -> corral(6)));
+            o.add(deviceOption("music_box", "music", musicLv,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX, () -> corral(7)));
         } else {
             o.add(new Option("poly_corral", tr("poly"), tr("poly_desc"), -1, true, false, () -> tool(0, true)));
             o.add(new Option("round_corral", tr("round"), tr("round_desc"), -1, true, false, () -> tool(1, true)));
@@ -117,6 +122,20 @@ public class RanchMenuScreen extends Screen {
             if (st.is(McSlimeBlocks.NUTRIENT_SOIL.get()) || st.is(McSlimeBlocks.GARDEN_RAIL.get())) return true;
         }
         return false;
+    }
+
+    private static Option deviceOption(String icon, String keyPrefix, int currentLv,
+                                       com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind kind, Runnable action) {
+        if (currentLv == 0) {
+            int cost = com.pryuan.mcslime.ranch.CorralDevices.installCost(kind);
+            return new Option(icon, tr(keyPrefix + "_on"), tr(keyPrefix + "_desc"), cost, true, false, action);
+        }
+        if (currentLv < 3) {
+            int nextLv = currentLv + 1;
+            int cost = com.pryuan.mcslime.ranch.CorralDevices.upgradeCost(kind, nextLv);
+            return new Option(icon, tr(keyPrefix + "_up", nextLv), tr(keyPrefix + "_desc"), cost, true, false, action);
+        }
+        return new Option(icon, tr(keyPrefix + "_off"), tr(keyPrefix + "_desc"), -1, true, true, action);
     }
 
     private static Component tr(String k, Object... args) {

@@ -1,291 +1,994 @@
 {
- "render_type": "minecraft:cutout_mipped",
- "ambientocclusion": true,
- "textures": {
-  "particle": "mcslime:block/polaricherry_leaves",
-  "leaves": "mcslime:block/polaricherry_leaves",
-  "fruit": "mcslime:block/polaricherry_fruit",
-  "blossom": "mcslime:block/polaricherry_blossom",
-  "stem": "mcslime:block/polaricherry_log"
- },
- "elements": [
-  {
-   "from": [
-    0,
-    0,
-    0
-   ],
-   "to": [
-    16,
-    16,
-    16
-   ],
-   "faces": {
-    "north": {
-     "texture": "#leaves",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "cullface": "north"
-    },
-    "south": {
-     "texture": "#leaves",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "cullface": "south"
-    },
-    "east": {
-     "texture": "#leaves",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "cullface": "east"
-    },
-    "west": {
-     "texture": "#leaves",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "cullface": "west"
-    },
-    "up": {
-     "texture": "#leaves",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "cullface": "up"
-    },
-    "down": {
-     "texture": "#leaves",
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "cullface": "down"
-    }
-   }
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": true,
+  "textures": {
+    "particle": "mcslime:block/polaricherry_leaves",
+    "leaves": "mcslime:block/polaricherry_leaves",
+    "fruit": "mcslime:block/polaricherry_fruit",
+    "blossom": "mcslime:block/polaricherry_blossom",
+    "stem": "mcslime:block/polaricherry_log",
+    "fruit3d": "mcslime:block/fruit3d/polaricherry"
   },
-  {
-   "from": [
-    1.33,
-    -5,
-    5.6
-   ],
-   "to": [
-    7.33,
-    1,
-    11.6
-   ],
-   "faces": {
-    "north": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leaves",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#leaves",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#leaves",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#leaves",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#leaves",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#leaves",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
     },
-    "south": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
+    {
+      "from": [
+        1.47,
+        -5.4,
+        7.0
+      ],
+      "to": [
+        4.67,
+        -2.2,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            0.25,
+            3.75,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            5.75,
+            0.25,
+            7.25,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            4,
+            0.25,
+            5.5,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0.25,
+            9,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            9.25,
+            0.25,
+            10.75,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            11,
+            0.25,
+            12.5,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": 10,
+        "axis": "z",
+        "origin": [
+          3.07,
+          -3.8,
+          8.6
+        ]
+      }
     },
-    "east": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
+    {
+      "from": [
+        3.99,
+        -5.32,
+        6.8
+      ],
+      "to": [
+        7.19,
+        -2.12,
+        10.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.75,
+            0.25,
+            14.25,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            2,
+            2.25,
+            3.5,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            2.25,
+            5.25,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            2.25,
+            7,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            2.25,
+            8.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": -10,
+        "axis": "z",
+        "origin": [
+          5.59,
+          -3.72,
+          8.6
+        ]
+      }
     },
-    "west": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
+    {
+      "from": [
+        2.15,
+        -2.76,
+        8.28
+      ],
+      "to": [
+        2.79,
+        1.0,
+        8.92
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            0.5,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            1.25,
+            0.25,
+            1.5,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0.25,
+            1,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            1.75,
+            0.25,
+            2,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            4,
+            13,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            4,
+            13.5,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          2.47,
+          -2.76,
+          8.6
+        ]
+      }
     },
-    "up": {
-     "texture": "#fruit",
-     "uv": [
-      6,
-      0,
-      12,
-      6
-     ]
+    {
+      "from": [
+        5.35,
+        -2.28,
+        8.28
+      ],
+      "to": [
+        5.99,
+        1.16,
+        8.92
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            2.25,
+            9.25,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            10,
+            2.25,
+            10.25,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            2.25,
+            9.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            2.25,
+            10.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            13.75,
+            4,
+            14,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            14.25,
+            4,
+            14.5,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          5.67,
+          -2.28,
+          8.6
+        ]
+      }
     },
-    "down": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      6,
-      6,
-      12
-     ]
+    {
+      "from": [
+        3.59,
+        0.6,
+        8.2
+      ],
+      "to": [
+        4.55,
+        1.4,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            4,
+            0.75,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            1.75,
+            4,
+            2.25,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            1,
+            4,
+            1.5,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            4,
+            3,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            4,
+            3.75,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            4.5,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        }
+      }
+    },
+    {
+      "from": [
+        4.31,
+        0.68,
+        7.08
+      ],
+      "to": [
+        6.71,
+        0.76,
+        9.32
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.75,
+            4,
+            5.75,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            4,
+            8,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            6,
+            4,
+            7,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            4,
+            9,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            11,
+            2.25,
+            12,
+            3
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            2.25,
+            13.25,
+            3
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": -10.5,
+        "axis": "z",
+        "origin": [
+          4.31,
+          0.52,
+          8.6
+        ]
+      }
+    },
+    {
+      "from": [
+        -4.86,
+        3.0,
+        7.51
+      ],
+      "to": [
+        -1.66,
+        6.2,
+        10.71
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            0.25,
+            3.75,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            5.75,
+            0.25,
+            7.25,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            4,
+            0.25,
+            5.5,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0.25,
+            9,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            9.25,
+            0.25,
+            10.75,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            11,
+            0.25,
+            12.5,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": 10,
+        "axis": "z",
+        "origin": [
+          -3.26,
+          4.6,
+          9.11
+        ]
+      }
+    },
+    {
+      "from": [
+        -2.34,
+        3.08,
+        7.31
+      ],
+      "to": [
+        0.86,
+        6.28,
+        10.91
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.75,
+            0.25,
+            14.25,
+            1.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            2,
+            2.25,
+            3.5,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            2.25,
+            5.25,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            2.25,
+            7,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            2.25,
+            8.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": -10,
+        "axis": "z",
+        "origin": [
+          -0.74,
+          4.68,
+          9.11
+        ]
+      }
+    },
+    {
+      "from": [
+        -4.18,
+        5.64,
+        8.79
+      ],
+      "to": [
+        -3.54,
+        9.4,
+        9.43
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            0.5,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            1.25,
+            0.25,
+            1.5,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0.25,
+            1,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            1.75,
+            0.25,
+            2,
+            2
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            4,
+            13,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            4,
+            13.5,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          -3.86,
+          5.64,
+          9.11
+        ]
+      }
+    },
+    {
+      "from": [
+        -0.98,
+        6.12,
+        8.79
+      ],
+      "to": [
+        -0.34,
+        9.56,
+        9.43
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            2.25,
+            9.25,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            10,
+            2.25,
+            10.25,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            2.25,
+            9.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            2.25,
+            10.75,
+            3.75
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            13.75,
+            4,
+            14,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            14.25,
+            4,
+            14.5,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          -0.66,
+          6.12,
+          9.11
+        ]
+      }
+    },
+    {
+      "from": [
+        -2.74,
+        9.0,
+        8.71
+      ],
+      "to": [
+        -1.78,
+        9.8,
+        9.51
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            4,
+            0.75,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            1.75,
+            4,
+            2.25,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            1,
+            4,
+            1.5,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            4,
+            3,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            4,
+            3.75,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            4.5,
+            4.5
+          ],
+          "texture": "#fruit3d"
+        }
+      }
+    },
+    {
+      "from": [
+        -2.02,
+        9.08,
+        7.59
+      ],
+      "to": [
+        0.38,
+        9.16,
+        9.83
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.75,
+            4,
+            5.75,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            4,
+            8,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "south": {
+          "uv": [
+            6,
+            4,
+            7,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            4,
+            9,
+            4.25
+          ],
+          "texture": "#fruit3d"
+        },
+        "up": {
+          "uv": [
+            11,
+            2.25,
+            12,
+            3
+          ],
+          "texture": "#fruit3d"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            2.25,
+            13.25,
+            3
+          ],
+          "texture": "#fruit3d"
+        }
+      },
+      "rotation": {
+        "angle": -10.5,
+        "axis": "z",
+        "origin": [
+          -2.02,
+          8.92,
+          9.11
+        ]
+      }
     }
-   }
-  },
-  {
-   "from": [
-    3.83,
-    1,
-    8.1
-   ],
-   "to": [
-    4.83,
-    2,
-    9.1
-   ],
-   "faces": {
-    "north": {
-     "texture": "#stem",
-     "uv": [
-      7,
-      0,
-      8,
-      1
-     ]
-    },
-    "south": {
-     "texture": "#stem",
-     "uv": [
-      7,
-      0,
-      8,
-      1
-     ]
-    },
-    "east": {
-     "texture": "#stem",
-     "uv": [
-      7,
-      0,
-      8,
-      1
-     ]
-    },
-    "west": {
-     "texture": "#stem",
-     "uv": [
-      7,
-      0,
-      8,
-      1
-     ]
-    },
-    "up": {
-     "texture": "#stem",
-     "uv": [
-      7,
-      0,
-      8,
-      1
-     ]
-    },
-    "down": {
-     "texture": "#stem",
-     "uv": [
-      7,
-      0,
-      8,
-      1
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    -5,
-    3.4,
-    6.11
-   ],
-   "to": [
-    1,
-    9.4,
-    12.11
-   ],
-   "faces": {
-    "north": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
-    },
-    "south": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
-    },
-    "east": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
-    },
-    "west": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      0,
-      6,
-      6
-     ]
-    },
-    "up": {
-     "texture": "#fruit",
-     "uv": [
-      6,
-      0,
-      12,
-      6
-     ]
-    },
-    "down": {
-     "texture": "#fruit",
-     "uv": [
-      0,
-      6,
-      6,
-      12
-     ]
-    }
-   }
-  }
- ]
+  ]
 }

@@ -15,12 +15,15 @@ public final class SlimeFoodRegistry {
             Map.entry("polaricherry", SlimeDiet.FRUIT),
             Map.entry("pomegranite", SlimeDiet.FRUIT),
             Map.entry("prickle_pear", SlimeDiet.FRUIT),
+            Map.entry("kookadoba", SlimeDiet.FRUIT),
             Map.entry("slime_carrot", SlimeDiet.VEGGIE),
             Map.entry("water_lettuce", SlimeDiet.VEGGIE),
             Map.entry("heart_beet", SlimeDiet.VEGGIE),
             Map.entry("oca_oca", SlimeDiet.VEGGIE),
             Map.entry("odd_onion", SlimeDiet.VEGGIE),
             Map.entry("silver_parsnip", SlimeDiet.VEGGIE),
+            Map.entry("gilded_ginger", SlimeDiet.VEGGIE),
+            Map.entry("turbo_tater", SlimeDiet.VEGGIE),
             Map.entry("moondew_nectar", SlimeDiet.NECTAR)
     );
 

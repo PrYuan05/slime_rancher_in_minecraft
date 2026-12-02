@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -63,6 +64,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<TowerPart> PART = EnumProperty.create("part", TowerPart.class);
+    public static final IntegerProperty TIER = IntegerProperty.create("tier", 1, 3);
 
     private static final VoxelShape TOWER_BASE_SHAPE = Shapes.or(
             Block.box(0.0, 0.0, 0.0, 16.0, 4.0, 16.0),
@@ -82,7 +84,8 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         this.deviceKind = deviceKind;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.SOUTH)
-                .setValue(PART, TowerPart.SINGLE));
+                .setValue(PART, TowerPart.SINGLE)
+                .setValue(TIER, 1));
     }
 
     public DynamicZoneBlockEntity.DeviceKind getDeviceKind() {
@@ -97,7 +100,22 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, PART);
+        builder.add(FACING, PART, TIER);
+    }
+
+    /** Updates the TIER blockstate across all parts of a 3-block tower so Lv.1/2/3 multi-panel models swap live. */
+    public static void syncTowerTier(Level level, BlockPos basePos, int tierLevel) {
+        int clamped = Math.max(1, Math.min(3, tierLevel));
+        BlockState base = level.getBlockState(basePos);
+        if (!(base.getBlock() instanceof DynamicZoneBlock dzb)) return;
+        int maxDy = dzb.isThreeBlockTower() ? 2 : 0;
+        for (int dy = 0; dy <= maxDy; dy++) {
+            BlockPos p = basePos.above(dy);
+            BlockState st = level.getBlockState(p);
+            if (st.is(dzb) && st.getValue(TIER) != clamped) {
+                level.setBlock(p, st.setValue(TIER, clamped), 3);
+            }
+        }
     }
 
     @Override
@@ -120,8 +138,9 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide() && isThreeBlockTower() && state.getValue(PART) == TowerPart.LOWER) {
             Direction facing = state.getValue(FACING);
-            level.setBlock(pos.above(1), this.defaultBlockState().setValue(FACING, facing).setValue(PART, TowerPart.MIDDLE), 3);
-            level.setBlock(pos.above(2), this.defaultBlockState().setValue(FACING, facing).setValue(PART, TowerPart.UPPER), 3);
+            int tier = state.getValue(TIER);
+            level.setBlock(pos.above(1), this.defaultBlockState().setValue(FACING, facing).setValue(PART, TowerPart.MIDDLE).setValue(TIER, tier), 3);
+            level.setBlock(pos.above(2), this.defaultBlockState().setValue(FACING, facing).setValue(PART, TowerPart.UPPER).setValue(TIER, tier), 3);
         }
     }
 
@@ -237,16 +256,17 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        // Insert food into Auto-Feeder
+        // Insert food into Auto-Feeder (stacks cleanly into existing food slots & syncs display immediately)
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER && !stack.isEmpty()) {
             if (!level.isClientSide()) {
-                for (int i = 0; i < be.getContainerSize(); i++) {
-                    if (be.getItem(i).isEmpty()) {
-                        be.setItem(i, stack.copy());
-                        if (!player.getAbilities().instabuild) stack.setCount(0);
-                        player.sendOverlayMessage(Component.literal("Loaded food into Auto-Feeder!"));
-                        return InteractionResult.SUCCESS;
-                    }
+                ItemStack toInsert = player.getAbilities().instabuild ? stack.copy() : stack;
+                if (be.insertFood(toInsert)) {
+                    level.playSound(null, basePos.above(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.85F, 1.25F);
+                    player.sendOverlayMessage(Component.literal("Loaded food into Auto-Feeder!"));
+                    return InteractionResult.SUCCESS;
+                } else {
+                    player.sendOverlayMessage(Component.literal("Auto-Feeder is full!"));
+                    return InteractionResult.SUCCESS;
                 }
             }
             return InteractionResult.SUCCESS;
@@ -259,17 +279,47 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         BlockPos basePos = resolveBasePos(state, pos);
         if (!level.isClientSide() && level.getBlockEntity(basePos) instanceof DynamicZoneBlockEntity be) {
             if (deviceKind == DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) {
+                // Match the clicked face to the active panel order (Lv.1: front; Lv.2: front/back; Lv.3: front/CW/back/CCW)
+                var entries = be.getDisplayEntries();
+                Direction front = state.getValue(FACING);
+                Direction clicked = hit.getDirection();
+                int tierLv = be.getTier().getLevel();
+                Direction[] faces = tierLv >= 3
+                        ? new Direction[]{front, front.getClockWise(), front.getOpposite(), front.getCounterClockWise()}
+                        : (tierLv == 2 ? new Direction[]{front, front.getOpposite()} : new Direction[]{front});
+                int faceIdx = -1;
+                for (int f = 0; f < faces.length; f++) {
+                    if (faces[f] == clicked) { faceIdx = f; break; }
+                }
                 int extracted = 0;
-                for (int i = 0; i < be.getContainerSize(); i++) {
-                    ItemStack st = be.getItem(i);
-                    if (!st.isEmpty()) {
-                        extracted += st.getCount();
-                        player.addItem(st.copy());
-                        be.setItem(i, ItemStack.EMPTY);
+                if (faceIdx >= 0 && faceIdx < entries.size()) {
+                    var targetItem = entries.get(faceIdx).icon().getItem();
+                    for (int i = 0; i < be.getContainerSize(); i++) {
+                        ItemStack st = be.getItem(i);
+                        if (!st.isEmpty() && st.is(targetItem)) {
+                            extracted += st.getCount();
+                            player.addItem(st.copy());
+                            be.setItem(i, ItemStack.EMPTY);
+                        }
+                    }
+                } else {
+                    for (int i = 0; i < be.getContainerSize(); i++) {
+                        ItemStack st = be.getItem(i);
+                        if (!st.isEmpty()) {
+                            extracted += st.getCount();
+                            player.addItem(st.copy());
+                            be.setItem(i, ItemStack.EMPTY);
+                        }
                     }
                 }
+                if (extracted > 0) {
+                    be.syncToClients();
+                    level.playSound(null, basePos.above(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.85F, 1.3F);
+                }
                 player.sendOverlayMessage(Component.literal(
-                        extracted > 0 ? "Collected " + extracted + " plorts!" : "Plort Collector is empty (Lv." + be.getTier().getLevel() + ")"));
+                        extracted > 0
+                                ? "Collected " + extracted + " plorts!"
+                                : "Plort Collector is empty (Lv." + be.getTier().getLevel() + ", " + be.getMaxPlortTypes() + " types)"));
                 return InteractionResult.SUCCESS;
             }
             player.sendOverlayMessage(Component.literal(

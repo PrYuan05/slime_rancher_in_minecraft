@@ -158,5 +158,141 @@
         "stream": true
       }
     ]
+  },
+  "entity.mcslime.slime.happy": {
+    "subtitle": "subtitles.mcslime.slime.happy",
+    "sounds": [
+      "mcslime:slime/yolky_happy_1",
+      "mcslime:slime/yolky_happy_2",
+      "mcslime:slime/yolky_happy_3",
+      "mcslime:slime/yolky_happy_4",
+      "mcslime:slime/yolky_happy_5"
+    ]
+  },
+  "entity.mcslime.slime.surprised": {
+    "subtitle": "subtitles.mcslime.slime.surprised",
+    "sounds": [
+      "mcslime:slime/yolky_surprised_1",
+      "mcslime:slime/yolky_surprised_2",
+      "mcslime:slime/yolky_surprised_3",
+      "mcslime:slime/yolky_surprised_4",
+      "mcslime:slime/yolky_surprised_5"
+    ]
+  },
+  "entity.mcslime.slime.sparkle": {
+    "subtitle": "subtitles.mcslime.slime.sparkle",
+    "sounds": [
+      { "name": "mcslime:slime/goldslime_sparkle", "volume": 0.85 },
+      { "name": "mcslime:slime/lucky_jingle", "volume": 0.75, "pitch": 1.15 }
+    ]
+  },
+  "entity.mcslime.slime.cat_happy": {
+    "subtitle": "subtitles.mcslime.slime.cat_happy",
+    "sounds": [
+      { "name": "mcslime:slime/ringtail_wiggle_1", "pitch": 1.15 },
+      { "name": "mcslime:slime/ringtail_wiggle_2", "pitch": 1.15 },
+      { "name": "mcslime:slime/ringtail_wiggle_3", "pitch": 1.15 },
+      { "name": "mcslime:slime/lucky_jingle", "volume": 0.75, "pitch": 1.1 }
+    ]
+  },
+  "entity.mcslime.slime.puff": {
+    "subtitle": "subtitles.mcslime.slime.puff",
+    "sounds": [
+      { "name": "mcslime:slime/lucky_puff", "volume": 0.85 },
+      { "name": "mcslime:slime/ringtail_splat_1", "volume": 0.75, "pitch": 1.1 },
+      { "name": "mcslime:slime/ringtail_splat_2", "volume": 0.75, "pitch": 1.1 }
+    ]
+  },
+  "block.mcslime.auto_feeder.dispense": {
+    "subtitle": "subtitles.mcslime.auto_feeder.dispense",
+    "sounds": [
+      { "name": "mcslime:slime/yolky_egg_create_1", "volume": 0.85, "pitch": 1.25 },
+      { "name": "mcslime:slime/yolky_egg_create_2", "volume": 0.85, "pitch": 1.25 },
+      { "name": "mcslime:slime/lucky_puff", "volume": 0.75, "pitch": 1.35 }
+    ]
+  },
+  "block.mcslime.plort_collector.suck": {
+    "subtitle": "subtitles.mcslime.plort_collector.suck",
+    "sounds": [
+      { "name": "mcslime:slime/lucky_coins", "volume": 0.80, "pitch": 1.25 },
+      { "name": "mcslime:slime/gordo_echo_aura_01", "volume": 0.55, "pitch": 1.65 }
+    ]
+  },
+  "block.mcslime.garden_dome.plant": {
+    "subtitle": "subtitles.mcslime.garden_dome.plant",
+    "sounds": [
+      { "name": "mcslime:slime/yolky_egg_create_1", "volume": 0.85, "pitch": 1.12 },
+      { "name": "mcslime:slime/yolky_egg_create_2", "volume": 0.85, "pitch": 1.12 },
+      { "name": "mcslime:slime/goldslime_sparkle", "volume": 0.75, "pitch": 1.18 },
+      { "name": "mcslime:ui/marimba_01", "volume": 0.75, "pitch": 1.10 },
+      { "name": "mcslime:ui/marimba_02", "volume": 0.75, "pitch": 1.10 }
+    ]
+  },
+  "entity.mcslime.slime.lucky_ambient": {
+    "subtitle": "subtitles.mcslime.slime.lucky_ambient",
+    "sounds": [
+      { "name": "mcslime:slime/lucky_ambient_01", "volume": 0.80 }
+    ]
+  },
+  "entity.mcslime.slime.flute_chime": {
+    "subtitle": "subtitles.mcslime.slime.flute_chime",
+    "sounds": [
+      { "name": "mcslime:slime/flute_01", "volume": 0.75 },
+      { "name": "mcslime:slime/flute_02", "volume": 0.75 }
+    ]
+  },
+  "entity.mcslime.slime.bell_chime": {
+    "subtitle": "subtitles.mcslime.slime.bell_chime",
+    "sounds": [
+      { "name": "mcslime:slime/bells_01", "volume": 0.75 },
+      { "name": "mcslime:slime/bells_02", "volume": 0.75 }
+    ]
+  },
+  "entity.mcslime.slime.aura_shimmer": {
+    "subtitle": "subtitles.mcslime.slime.aura_shimmer",
+    "sounds": [
+      { "name": "mcslime:slime/ginger_aura_01", "volume": 0.70 }
+    ]
+  },
+  "item.mcslime.vacpack.shoot_pop": {
+    "subtitle": "subtitles.mcslime.vacpack.shoot_pop",
+    "sounds": [
+      { "name": "mcslime:ui/plunky_01", "volume": 0.80, "pitch": 1.18 },
+      { "name": "mcslime:ui/plunky_02", "volume": 0.80, "pitch": 1.22 }
+    ]
+  },
+  "item.mcslime.vacpack.pulse_wave": {
+    "subtitle": "subtitles.mcslime.vacpack.pulse_wave",
+    "sounds": [
+      { "name": "mcslime:slime/gordo_echo_burst_01", "volume": 0.75, "pitch": 1.35 },
+      { "name": "mcslime:slime/lucky_puff", "volume": 0.80, "pitch": 0.90 }
+    ]
+  },
+  "item.mcslime.vacpack.slot_switch": {
+    "subtitle": "subtitles.mcslime.vacpack.slot_switch",
+    "sounds": [
+      { "name": "mcslime:ui/plunky_03", "volume": 0.55, "pitch": 1.35 }
+    ]
+  },
+  "ui.mcslime.upgrade_chime": {
+    "subtitle": "subtitles.mcslime.upgrade_chime",
+    "sounds": [
+      { "name": "mcslime:ui/chime_c", "volume": 0.80 },
+      { "name": "mcslime:ui/chime_e", "volume": 0.80 },
+      { "name": "mcslime:ui/chime_g", "volume": 0.80 }
+    ]
+  },
+  "ui.mcslime.sell_chime": {
+    "subtitle": "subtitles.mcslime.sell_chime",
+    "sounds": [
+      { "name": "mcslime:slime/lucky_coins", "volume": 0.85, "pitch": 1.10 },
+      { "name": "mcslime:ui/chime_g", "volume": 0.70, "pitch": 1.15 }
+    ]
+  },
+  "entity.mcslime.player.knocked_out": {
+    "subtitle": "subtitles.mcslime.player.knocked_out",
+    "sounds": [
+      { "name": "mcslime:player/knocked_out", "volume": 0.90 }
+    ]
   }
 }

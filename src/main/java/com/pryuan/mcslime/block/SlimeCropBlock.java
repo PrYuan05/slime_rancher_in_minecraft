@@ -63,11 +63,40 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
         return below.is(Blocks.FARMLAND) || below.getBlock() instanceof NutrientSoilBlock;
     }
 
+    public Item getHarvestItem() {
+        return harvestItem.get();
+    }
+
+    public boolean isRipe(BlockState state) {
+        return state.getValue(AGE) >= MAX_AGE;
+    }
+
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int age = state.getValue(AGE);
-        if (age >= MAX_AGE) return;
         boolean onNutrient = level.getBlockState(pos.below()).getBlock() instanceof NutrientSoilBlock;
+        if (age >= MAX_AGE) {
+            // SR2 garden behavior: ripe veggies pop out onto the soil as 3D items for vacuuming or slimes to eat!
+            if (random.nextInt(onNutrient ? 2 : 3) == 0) {
+                var nearby = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(pos).inflate(3.0D));
+                if (nearby.size() < 10) {
+                    int drops = 1 + random.nextInt(2) + (onNutrient ? 1 : 0);
+                    for (int i = 0; i < drops; i++) {
+                        double ox = (random.nextDouble() - 0.5) * 0.45;
+                        double oz = (random.nextDouble() - 0.5) * 0.45;
+                        var drop = new net.minecraft.world.entity.item.ItemEntity(
+                                level, pos.getX() + 0.5 + ox, pos.getY() + 0.35, pos.getZ() + 0.5 + oz,
+                                new ItemStack(harvestItem.get(), 1));
+                        drop.setDeltaMovement(ox * 0.25, 0.22, oz * 0.25);
+                        level.addFreshEntity(drop);
+                    }
+                    level.setBlock(pos, state.setValue(AGE, 0), 3);
+                    level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 0.55F, 1.25F);
+                }
+            }
+            return;
+        }
         int chance = onNutrient ? 2 : 4;
         if (random.nextInt(chance) == 0) {
             level.setBlock(pos, state.setValue(AGE, age + 1), 2);

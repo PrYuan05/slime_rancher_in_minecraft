@@ -1,0 +1,126 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"texture_size": [64, 64],
+	"textures": {
+		"veggie": "mcslime:item/veggie3d/silver_parsnip",
+		"particle": "mcslime:item/silver_parsnip"
+	},
+	"elements": [
+		{
+			"from": [7, 0, 7],
+			"to": [9, 2, 9],
+			"faces": {
+				"north": {"uv": [0.25, 4.75, 1.25, 5.75], "texture": "#veggie"},
+				"east": {"uv": [2.75, 4.75, 3.75, 5.75], "texture": "#veggie"},
+				"south": {"uv": [1.5, 4.75, 2.5, 5.75], "texture": "#veggie"},
+				"west": {"uv": [4, 4.75, 5, 5.75], "texture": "#veggie"},
+				"up": {"uv": [5.25, 4.75, 6.25, 5.75], "texture": "#veggie"},
+				"down": {"uv": [6.5, 4.75, 7.5, 5.75], "texture": "#veggie"}
+			}
+		},
+		{
+			"from": [6, 2, 6],
+			"to": [10, 5, 10],
+			"faces": {
+				"north": {"uv": [10.25, 0.25, 12.25, 1.75], "texture": "#veggie"},
+				"east": {"uv": [0.25, 3, 2.25, 4.5], "texture": "#veggie"},
+				"south": {"uv": [12.5, 0.25, 14.5, 1.75], "texture": "#veggie"},
+				"west": {"uv": [2.5, 3, 4.5, 4.5], "texture": "#veggie"},
+				"up": {"uv": [5.75, 0.25, 7.75, 2.25], "texture": "#veggie"},
+				"down": {"uv": [8, 0.25, 10, 2.25], "texture": "#veggie"}
+			}
+		},
+		{
+			"from": [5.5, 5, 5.5],
+			"to": [10.5, 7.5, 10.5],
+			"faces": {
+				"north": {"uv": [4.75, 3, 7.25, 4.25], "texture": "#veggie"},
+				"east": {"uv": [10.25, 3, 12.75, 4.25], "texture": "#veggie"},
+				"south": {"uv": [7.5, 3, 10, 4.25], "texture": "#veggie"},
+				"west": {"uv": [13, 3, 15.5, 4.25], "texture": "#veggie"},
+				"up": {"uv": [0.25, 0.25, 2.75, 2.75], "texture": "#veggie"},
+				"down": {"uv": [3, 0.25, 5.5, 2.75], "texture": "#veggie"}
+			}
+		},
+		{
+			"from": [7.2, 7.5, 7.2],
+			"to": [8.8, 9.3, 8.8],
+			"faces": {
+				"north": {"uv": [7.75, 4.75, 8.5, 5.75], "texture": "#veggie"},
+				"east": {"uv": [9.75, 4.75, 10.5, 5.75], "texture": "#veggie"},
+				"south": {"uv": [8.75, 4.75, 9.5, 5.75], "texture": "#veggie"},
+				"west": {"uv": [10.75, 4.75, 11.5, 5.75], "texture": "#veggie"},
+				"up": {"uv": [11.75, 4.75, 12.5, 5.5], "texture": "#veggie"},
+				"down": {"uv": [12.75, 4.75, 13.5, 5.5], "texture": "#veggie"}
+			}
+		},
+		{
+			"from": [6, 7.5, 7.4],
+			"to": [7.5, 8.8, 8.6],
+			"rotation": {"angle": 22.5, "axis": "z", "origin": [7.5, 7.5, 8]},
+			"faces": {
+				"north": {"uv": [13.75, 4.75, 14.5, 5.5], "texture": "#veggie"},
+				"east": {"uv": [2.25, 6, 2.75, 6.75], "texture": "#veggie"},
+				"south": {"uv": [14.75, 4.75, 15.5, 5.5], "texture": "#veggie"},
+				"west": {"uv": [3, 6, 3.5, 6.75], "texture": "#veggie"},
+				"up": {"uv": [5.25, 6, 6, 6.5], "texture": "#veggie"},
+				"down": {"uv": [6.25, 6, 7, 6.5], "texture": "#veggie"}
+			}
+		},
+		{
+			"from": [8.5, 7.5, 7.4],
+			"to": [10, 8.8, 8.6],
+			"rotation": {"angle": -22.5, "axis": "z", "origin": [8.5, 7.5, 8]},
+			"faces": {
+				"north": {"uv": [0.25, 6, 1, 6.75], "texture": "#veggie"},
+				"east": {"uv": [3.75, 6, 4.25, 6.75], "texture": "#veggie"},
+				"south": {"uv": [1.25, 6, 2, 6.75], "texture": "#veggie"},
+				"west": {"uv": [4.5, 6, 5, 6.75], "texture": "#veggie"},
+				"up": {"uv": [7.25, 6, 8, 6.5], "texture": "#veggie"},
+				"down": {"uv": [8.25, 6, 9, 6.5], "texture": "#veggie"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [15, 45, 0],
+			"translation": [0, 3, 1],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [15, 45, 0],
+			"translation": [0, 3, 1],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"translation": [1.5, 4, 0],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 45, 0],
+			"translation": [1.5, 4, 0],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"ground": {
+			"rotation": [0, 20, 0],
+			"translation": [0, 2.2, 0],
+			"scale": [0.68, 0.68, 0.68]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"translation": [0, 1.5, 0],
+			"scale": [0.85, 0.85, 0.85]
+		},
+		"head": {
+			"translation": [0, 14.5, 0],
+			"scale": [0.95, 0.95, 0.95]
+		},
+		"fixed": {
+			"translation": [0, 2, 0],
+			"scale": [0.85, 0.85, 0.85]
+		}
+	}
+}

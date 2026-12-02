@@ -91,7 +91,7 @@ public class RanchZoningToolItem extends Item {
         McSlimeNetwork.sendDraft(player, getMode(id).ordinal(), new ArrayList<>(pts), DRAFT_BASE_Y.getOrDefault(id, player.getY()));
     }
 
-    /** 9x9 garden plot centred on the clicked block: rail ring around a 7x7 nutrient-soil bed. */
+    /** 9x9 garden plot centred on the clicked block: rail ring around a 7x7 nutrient-soil bed + Garden Dome on the corner closest to the player. */
     public static boolean buildGarden(ServerLevel level, Player player, BlockPos center) {
         var pouch = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
         if (!player.getAbilities().instabuild && pouch.getBalance() < GARDEN_COST) {
@@ -107,11 +107,33 @@ public class RanchZoningToolItem extends Item {
                 }
             }
         }
+
+        // Pick the 9x9 corner rail closest to the player for the Garden Depositor Dome!
+        BlockPos[] corners = {
+                center.offset(-4, 0, -4),
+                center.offset(4, 0, -4),
+                center.offset(-4, 0, 4),
+                center.offset(4, 0, 4)
+        };
+        BlockPos bestCorner = corners[0];
+        double bestDistSq = Double.MAX_VALUE;
+        for (BlockPos c : corners) {
+            double d = player.distanceToSqr(c.getX() + 0.5, c.getY() + 1.0, c.getZ() + 0.5);
+            if (d < bestDistSq) {
+                bestDistSq = d;
+                bestCorner = c;
+            }
+        }
+        BlockPos domePos = bestCorner.above();
+
+        // Record EVERY original BlockState before placing so canceling/removing restores the exact terrain!
+        List<com.pryuan.mcslime.ranch.GardenPlotSavedData.ReplacedBlock> replaced = new ArrayList<>();
         var rail = com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_RAIL.get().defaultBlockState();
         var soil = com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get().defaultBlockState();
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 BlockPos p = center.offset(dx, 0, dz);
+                replaced.add(new com.pryuan.mcslime.ranch.GardenPlotSavedData.ReplacedBlock(p.immutable(), level.getBlockState(p)));
                 boolean edgeX = Math.abs(dx) == 4, edgeZ = Math.abs(dz) == 4;
                 net.minecraft.world.level.block.state.BlockState st;
                 if (edgeX || edgeZ) {
@@ -124,16 +146,48 @@ public class RanchZoningToolItem extends Item {
                     } else {
                         f = dx < 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST;
                     }
-                    st = rail.setValue(com.pryuan.mcslime.block.GardenRailBlock.FACING, f)
-                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.CORNER, edgeX && edgeZ);
+                    st = rail.setValue(com.pryuan.mcslime.block.GardenRailBlock.FACING, f);
                 } else {
                     st = soil;
                 }
                 level.setBlock(p, st, 3);
                 BlockPos up = p.above();
-                if (level.getBlockState(up).canBeReplaced()) level.setBlock(up, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                var upState = level.getBlockState(up);
+                if (up.equals(domePos)) {
+                    replaced.add(new com.pryuan.mcslime.ranch.GardenPlotSavedData.ReplacedBlock(up.immutable(), upState));
+                } else if (!upState.isAir() && upState.canBeReplaced()) {
+                    replaced.add(new com.pryuan.mcslime.ranch.GardenPlotSavedData.ReplacedBlock(up.immutable(), upState));
+                    level.setBlock(up, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
             }
         }
+        // Resolve stair-like auto-connected corner shapes once the entire ring is placed
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (Math.abs(dx) == 4 || Math.abs(dz) == 4) {
+                    BlockPos p = center.offset(dx, 0, dz);
+                    var cur = level.getBlockState(p);
+                    if (cur.getBlock() instanceof com.pryuan.mcslime.block.GardenRailBlock) {
+                        level.setBlock(p, cur.setValue(
+                                com.pryuan.mcslime.block.GardenRailBlock.SHAPE,
+                                com.pryuan.mcslime.block.GardenRailBlock.computeShape(cur, level, p)), 3);
+                    }
+                }
+            }
+        }
+
+        // Place Garden Dome on the corner closest to the player, facing outward toward the player
+        double pdx = player.getX() - (center.getX() + 0.5);
+        double pdz = player.getZ() - (center.getZ() + 0.5);
+        net.minecraft.core.Direction domeFacing = Math.abs(pdx) >= Math.abs(pdz)
+                ? (pdx >= 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST)
+                : (pdz >= 0 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH);
+        level.setBlock(domePos, com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_DOME.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.GardenDomeBlock.FACING, domeFacing), 3);
+
+        com.pryuan.mcslime.ranch.GardenPlotSavedData.get(level).addGarden(
+                new com.pryuan.mcslime.ranch.GardenPlotSavedData.GardenRecord(center.immutable(), domePos.immutable(), replaced));
+
         if (!player.getAbilities().instabuild) {
             pouch.spend(GARDEN_COST);
             player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
@@ -141,43 +195,80 @@ public class RanchZoningToolItem extends Item {
         level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.CRYSTAL_GLINT.get(),
                 center.getX() + 0.5, center.getY() + 1.2, center.getZ() + 0.5, 30, 2.5, 0.3, 2.5, 0);
         player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.garden_built"));
-        player.playSound(SoundEvents.BEACON_ACTIVATE, 0.7F, 1.5F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.05F);
+        player.playSound(SoundEvents.BEACON_ACTIVATE, 0.55F, 1.5F);
         return true;
     }
 
-    /** Remove the garden plot the player stands in (back to dirt), refunding half. */
+    /** Remove the garden plot the player stands in, restoring every original block it replaced and refunding half. */
     private static void removeGardenAt(net.minecraft.server.level.ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         var soil = com.pryuan.mcslime.registry.McSlimeBlocks.NUTRIENT_SOIL.get();
         var railB = com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_RAIL.get();
+        var domeB = com.pryuan.mcslime.registry.McSlimeBlocks.GARDEN_DOME.get();
         BlockPos start = null;
         for (int dy = 0; dy <= 2 && start == null; dy++) {
             BlockPos p = player.blockPosition().below(dy);
-            if (level.getBlockState(p).is(soil) || level.getBlockState(p).is(railB)) start = p;
+            var st = level.getBlockState(p);
+            if (st.is(soil) || st.is(railB) || st.is(domeB)) start = p;
         }
         if (start == null) {
             player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.no_garden"));
             return;
         }
-        // walk to the rail on each side to find the plot's centre
-        int[] ext = new int[4];
-        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int d = 0; d < 4; d++) {
-            for (int k = 0; k <= 9; k++) {
-                BlockPos p = start.offset(dirs[d][0] * k, 0, dirs[d][1] * k);
-                if (level.getBlockState(p).is(railB)) { ext[d] = k; break; }
-                ext[d] = k;
+
+        var gardenData = com.pryuan.mcslime.ranch.GardenPlotSavedData.get(level);
+        var record = gardenData.findContaining(start);
+        if (record != null) {
+            BlockPos center = record.center();
+            // Drop any planted crops/saplings cleanly first
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    BlockPos up = center.offset(dx, 1, dz);
+                    var upState = level.getBlockState(up);
+                    if (upState.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock
+                            || upState.getBlock() instanceof com.pryuan.mcslime.block.FruitTreeSaplingBlock) {
+                        level.destroyBlock(up, true);
+                    }
+                }
             }
-        }
-        BlockPos center = start.offset((ext[0] - ext[1]) / 2, 0, (ext[2] - ext[3]) / 2);
-        var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
-                BlockPos p = center.offset(dx, 0, dz);
-                var st = level.getBlockState(p);
-                if (st.is(soil) || st.is(railB)) level.setBlock(p, dirt, 3);
-                var up = level.getBlockState(p.above());
-                if (up.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock) level.destroyBlock(p.above(), true);
+            if (level.getBlockState(record.domePos()).is(domeB)) {
+                level.setBlock(record.domePos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            // Restore all original replaced blocks (floor first, then any y+1 foliage/air)
+            for (var rb : record.replacedBlocks()) {
+                if (rb.pos().getY() == center.getY()) {
+                    level.setBlock(rb.pos(), rb.state(), 3);
+                }
+            }
+            for (var rb : record.replacedBlocks()) {
+                if (rb.pos().getY() > center.getY()) {
+                    level.setBlock(rb.pos(), rb.state(), 3);
+                }
+            }
+            gardenData.removeGarden(record);
+        } else {
+            // Fallback for older gardens built before block-history recording
+            int[] ext = new int[4];
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int d = 0; d < 4; d++) {
+                for (int k = 0; k <= 9; k++) {
+                    BlockPos p = start.offset(dirs[d][0] * k, 0, dirs[d][1] * k);
+                    if (level.getBlockState(p).is(railB)) { ext[d] = k; break; }
+                    ext[d] = k;
+                }
+            }
+            BlockPos center = start.offset((ext[0] - ext[1]) / 2, 0, (ext[2] - ext[3]) / 2);
+            var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    BlockPos p = center.offset(dx, 0, dz);
+                    var st = level.getBlockState(p);
+                    if (st.is(soil) || st.is(railB)) level.setBlock(p, dirt, 3);
+                    var up = level.getBlockState(p.above());
+                    if (up.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock) level.destroyBlock(p.above(), true);
+                    if (up.is(domeB)) level.setBlock(p.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
             }
         }
         if (!player.getAbilities().instabuild) {
@@ -270,7 +361,8 @@ public class RanchZoningToolItem extends Item {
                     McSlimeNetwork.syncCorralZones(serverLevel);
                     pts.clear();
                     player.sendOverlayMessage(Component.literal("§a圓形圍欄已建立（半徑 " + String.format("%.1f", r) + " 格，T" + tier + "）！"));
-                    player.playSound(SoundEvents.BEACON_ACTIVATE, 0.8F, 1.3F);
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.0F);
+                    player.playSound(SoundEvents.BEACON_ACTIVATE, 0.55F, 1.3F);
                 }
             }
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
@@ -300,7 +392,8 @@ public class RanchZoningToolItem extends Item {
                 McSlimeNetwork.syncCorralZones(serverLevel);
                 pts.clear();
                 player.sendOverlayMessage(Component.literal("§a多邊形圍欄已建立（面積 " + String.format("%.1f", area) + " 格²，T" + tier + "）！"));
-                player.playSound(SoundEvents.BEACON_ACTIVATE, 0.8F, 1.3F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.0F);
+                player.playSound(SoundEvents.BEACON_ACTIVATE, 0.55F, 1.3F);
                 if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
                 return InteractionResult.SUCCESS;
             }

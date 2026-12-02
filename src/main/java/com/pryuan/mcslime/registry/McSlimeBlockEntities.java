@@ -34,5 +34,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.PLORT_PRICE_SIGN.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GardenDomeBlockEntity>> GARDEN_DOME =
+            BLOCK_ENTITIES.register("garden_dome", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GardenDomeBlockEntity::new,
+                    McSlimeBlocks.GARDEN_DOME.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

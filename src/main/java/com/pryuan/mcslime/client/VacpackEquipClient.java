@@ -47,6 +47,7 @@ public final class VacpackEquipClient {
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         if (!isEquipped()) return;
         if (event.isAttack()) {
+            VacpackHandAnimator.triggerShoot();
             send(2);
             event.setSwingHand(false);
             event.setCanceled(true);

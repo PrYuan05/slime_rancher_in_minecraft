@@ -1032,16 +1032,50 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                         if (st.isEmpty()) bestTarget.discard();
                     }
                 }
-            } else if (canEatChicken() && isHungry()) {
-                // Meat/Omnivore slimes eat SR2 chickens (Hen Hen / Roostro)
-                List<SRChickenEntity> chickens = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(5.0D),
-                        c -> !c.isBabyChickadoo());
-                if (!chickens.isEmpty()) {
-                    SRChickenEntity prey = chickens.getFirst();
-                    this.getNavigation().moveTo(prey, 1.15D);
-                    if (distanceTo(prey) <= 1.35D) {
-                        prey.discard();
-                        onConsumeFood(false, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
+            } else if (isHungry()) {
+                // Hungry slimes can also walk up to ripe SlimeCropBlock on the ground and chomp it directly!
+                net.minecraft.core.BlockPos bestCrop = null;
+                double bestCropDist = Double.MAX_VALUE;
+                net.minecraft.core.BlockPos origin = this.blockPosition();
+                for (int dx = -4; dx <= 4; dx++) {
+                    for (int dz = -4; dz <= 4; dz++) {
+                        for (int dy = -1; dy <= 1; dy++) {
+                            net.minecraft.core.BlockPos cp = origin.offset(dx, dy, dz);
+                            var cState = level.getBlockState(cp);
+                            if (cState.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock crop && crop.isRipe(cState)) {
+                                if (!canEatItem(new ItemStack(crop.getHarvestItem()))) continue;
+                                double d = this.distanceToSqr(cp.getX() + 0.5, cp.getY() + 0.2, cp.getZ() + 0.5);
+                                if (d < bestCropDist) {
+                                    bestCropDist = d;
+                                    bestCrop = cp;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (bestCrop != null) {
+                    setExpression(SlimeExpression.FEEDING);
+                    this.getNavigation().moveTo(bestCrop.getX() + 0.5, bestCrop.getY(), bestCrop.getZ() + 0.5, 1.15D);
+                    if (bestCropDist <= 2.25D) {
+                        var cState = level.getBlockState(bestCrop);
+                        if (cState.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock crop && crop.isRipe(cState)) {
+                            if (feedItem(new ItemStack(crop.getHarvestItem()), null)) {
+                                level.setBlock(bestCrop, cState.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 0), 3);
+                                level.playSound(null, bestCrop, SoundEvents.CROP_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.2F);
+                            }
+                        }
+                    }
+                } else if (canEatChicken()) {
+                    // Meat/Omnivore slimes eat SR2 chickens (Hen Hen / Roostro)
+                    List<SRChickenEntity> chickens = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(5.0D),
+                            c -> !c.isBabyChickadoo());
+                    if (!chickens.isEmpty()) {
+                        SRChickenEntity prey = chickens.getFirst();
+                        this.getNavigation().moveTo(prey, 1.15D);
+                        if (distanceTo(prey) <= 1.35D) {
+                            prey.discard();
+                            onConsumeFood(false, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
+                        }
                     }
                 }
             }
@@ -1197,24 +1231,89 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     private void playHappySpeciesVoice(float chance) {
         if (random.nextFloat() > chance) return;
-        SoundEvent sfx = null;
-        if (hasSpecies(SlimeSpecies.FIRE)) sfx = McSlimeSounds.SLIME_FIRE_HAPPY.get();
-        else if (hasSpecies(SlimeSpecies.RINGTAIL)) sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get();
-        else if (hasSpecies(SlimeSpecies.YOLKY)) sfx = McSlimeSounds.SLIME_YOLKY_HAPPY.get();
-        else if (hasSpecies(SlimeSpecies.SABER) && random.nextInt(4) == 0) sfx = McSlimeSounds.SLIME_SABER_ROAR.get();
-        if (sfx != null) {
-            playSound(sfx, 0.7F, 0.95F + random.nextFloat() * 0.1F);
+        SoundEvent sfx;
+        float pitch = 1.0F;
+        float vol = 0.7F;
+        SlimeSpecies sp = getSpecies();
+        if (hasSpecies(SlimeSpecies.FIRE)) {
+            sfx = McSlimeSounds.SLIME_FIRE_HAPPY.get();
+        } else if (hasSpecies(SlimeSpecies.RINGTAIL)) {
+            sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get();
+        } else if (hasSpecies(SlimeSpecies.YOLKY)) {
+            sfx = McSlimeSounds.SLIME_YOLKY_HAPPY.get();
+        } else if (hasSpecies(SlimeSpecies.SABER) && random.nextInt(3) == 0) {
+            sfx = McSlimeSounds.SLIME_SABER_ROAR.get();
+            vol = 0.65F;
+        } else {
+            switch (sp) {
+                case PINK -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.05F; }
+                case COTTON -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.24F; }
+                case HONEY -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.92F; }
+                case TWIN -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.16F; }
+                case TABBY -> { sfx = McSlimeSounds.SLIME_LUCKY_AMBIENT.get(); pitch = 1.10F; vol = 0.72F; }
+                case HUNTER -> { sfx = McSlimeSounds.SLIME_LUCKY_AMBIENT.get(); pitch = 0.85F; vol = 0.72F; }
+                case BATTY -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.38F; vol = 0.55F; }
+                case PHOSPHOR -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 1.10F; vol = 0.62F; }
+                case FLUTTER -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 1.28F; vol = 0.65F; }
+                case CRYSTAL -> { sfx = McSlimeSounds.SLIME_BELL_CHIME.get(); pitch = 0.95F; vol = 0.68F; }
+                case MOSAIC -> { sfx = McSlimeSounds.SLIME_BELL_CHIME.get(); pitch = 1.24F; vol = 0.68F; }
+                case PUDDLE -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.26F; vol = 0.55F; }
+                case ANGLER -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.80F; }
+                case ROCK -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.72F; vol = 0.65F; }
+                case BOOM -> { sfx = McSlimeSounds.SLIME_FIRE_HAPPY.get(); pitch = 0.78F; vol = 0.72F; }
+                case RAD -> { sfx = McSlimeSounds.SLIME_AURA_SHIMMER.get(); pitch = 1.18F; vol = 0.55F; }
+                case QUANTUM -> { sfx = McSlimeSounds.SLIME_AURA_SHIMMER.get(); pitch = 1.35F; vol = 0.55F; }
+                case DERVISH -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 0.92F; vol = 0.65F; }
+                case TANGLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get(); pitch = 0.94F; vol = 0.65F; }
+                case SLOOMBER -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 0.82F; vol = 0.55F; }
+                case SABER -> { sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get(); pitch = 0.76F; vol = 0.65F; }
+                default -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.0F; }
+            }
+            if (isRadiant() && random.nextInt(3) == 0) {
+                playSound(McSlimeSounds.SLIME_AURA_SHIMMER.get(), 0.45F, 1.15F + random.nextFloat() * 0.15F);
+            }
         }
+        playSound(sfx, vol, pitch * (0.95F + random.nextFloat() * 0.1F));
     }
 
     private void playSurprisedSpeciesVoice() {
-        SoundEvent sfx = null;
-        if (hasSpecies(SlimeSpecies.FIRE)) sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get();
-        else if (hasSpecies(SlimeSpecies.RINGTAIL)) sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get();
-        else if (hasSpecies(SlimeSpecies.YOLKY)) sfx = McSlimeSounds.SLIME_YOLKY_SURPRISED.get();
-        else if (hasSpecies(SlimeSpecies.SABER)) sfx = McSlimeSounds.SLIME_SABER_ROAR.get();
-        if (sfx != null) {
-            playSound(sfx, 0.85F, 0.95F + random.nextFloat() * 0.1F);
+        SoundEvent sfx;
+        float pitch = 1.0F;
+        float vol = 0.80F;
+        SlimeSpecies sp = getSpecies();
+        if (hasSpecies(SlimeSpecies.FIRE)) {
+            sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get();
+        } else if (hasSpecies(SlimeSpecies.RINGTAIL)) {
+            sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get();
+        } else if (hasSpecies(SlimeSpecies.YOLKY)) {
+            sfx = McSlimeSounds.SLIME_YOLKY_SURPRISED.get();
+        } else if (hasSpecies(SlimeSpecies.SABER)) {
+            sfx = McSlimeSounds.SLIME_SABER_ROAR.get();
+        } else {
+            switch (sp) {
+                case PINK -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.06F; }
+                case COTTON -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.25F; }
+                case HONEY -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 1.04F; }
+                case TWIN -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.18F; }
+                case TABBY -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.18F; }
+                case HUNTER -> { sfx = McSlimeSounds.SLIME_SABER_ROAR.get(); pitch = 1.32F; vol = 0.65F; }
+                case BATTY -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.38F; }
+                case PHOSPHOR -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.22F; }
+                case FLUTTER -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.28F; }
+                case CRYSTAL -> { sfx = McSlimeSounds.YOLKY_EGG_BREAK.get(); pitch = 1.18F; vol = 0.7F; }
+                case MOSAIC -> { sfx = McSlimeSounds.SLIME_LUCKY_COINS.get(); pitch = 1.20F; vol = 0.7F; }
+                case PUDDLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 1.32F; vol = 0.65F; }
+                case ANGLER -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.84F; }
+                case ROCK -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.68F; }
+                case BOOM -> { sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get(); pitch = 0.74F; }
+                case RAD -> { sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get(); pitch = 0.88F; }
+                case QUANTUM -> { sfx = McSlimeSounds.SLIME_SPARKLE_HAPPY.get(); pitch = 1.35F; }
+                case DERVISH -> { sfx = McSlimeSounds.GORDO_ECHO_BURST.get(); pitch = 1.38F; vol = 0.55F; }
+                case TANGLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.90F; }
+                case SLOOMBER -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 0.80F; vol = 0.65F; }
+                default -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.0F; }
+            }
         }
+        playSound(sfx, vol, pitch * (0.95F + random.nextFloat() * 0.1F));
     }
 }

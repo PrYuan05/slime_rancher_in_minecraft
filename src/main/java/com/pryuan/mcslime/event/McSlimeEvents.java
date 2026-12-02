@@ -201,9 +201,16 @@ public final class McSlimeEvents {
         player.syncData(McSlimeAttachments.EMERALD_POUCH);
 
         villager.playSound(SoundEvents.VILLAGER_YES, 0.9F, 1.1F);
-        player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, 1.3F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), 0.85F, 1.0F);
         player.sendOverlayMessage(Component.translatable("message.mcslime.market.sold",
                 villager.getName(), sellCount, stack.getHoverName(), earned));
+    }
+
+    @SubscribeEvent
+    public void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PLAYER_KNOCKED_OUT.get(), 0.9F, 1.0F);
+        }
     }
 
     @SubscribeEvent

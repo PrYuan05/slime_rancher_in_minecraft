@@ -77,6 +77,8 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("pomegranite_log", FruitTreeLogBlock::new);
     public static final DeferredBlock<FruitTreeLogBlock> PRICKLE_PEAR_LOG =
             BLOCKS.registerBlock("prickle_pear_log", FruitTreeLogBlock::new);
+    public static final DeferredBlock<FruitTreeLogBlock> KOOKADOBA_LOG =
+            BLOCKS.registerBlock("kookadoba_log", FruitTreeLogBlock::new);
 
     // 7 SR2/SR1 Fruiting Leaves (age 0..3 -> right-click to harvest ripe fruit!)
     public static final DeferredBlock<FruitingLeavesBlock> POGOFRUIT_LEAVES =
@@ -93,6 +95,8 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("pomegranite_leaves", p -> new FruitingLeavesBlock(McSlimeItems.POMEGRANITE, p));
     public static final DeferredBlock<FruitingLeavesBlock> PRICKLE_PEAR_LEAVES =
             BLOCKS.registerBlock("prickle_pear_leaves", p -> new FruitingLeavesBlock(McSlimeItems.PRICKLE_PEAR, p));
+    public static final DeferredBlock<FruitingLeavesBlock> KOOKADOBA_LEAVES =
+            BLOCKS.registerBlock("kookadoba_leaves", p -> new FruitingLeavesBlock(() -> McSlimeItems.KOOKADOBA.get(), true, p));
 
     // 7 SR2/SR1 Fruit Tree Saplings (compact 4-5 block tall per-species canopies)
     public static final DeferredBlock<FruitTreeSaplingBlock> POGOFRUIT_SAPLING =
@@ -116,8 +120,11 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<FruitTreeSaplingBlock> PRICKLE_PEAR_SAPLING =
             BLOCKS.registerBlock("prickle_pear_sapling",
                     p -> new FruitTreeSaplingBlock(PRICKLE_PEAR_LOG::get, PRICKLE_PEAR_LEAVES::get, FruitTreeSaplingBlock.TreeShape.PRICKLE_PEAR, null, p));
+    public static final DeferredBlock<FruitTreeSaplingBlock> KOOKADOBA_SAPLING =
+            BLOCKS.registerBlock("kookadoba_sapling",
+                    p -> new FruitTreeSaplingBlock(KOOKADOBA_LOG::get, KOOKADOBA_LEAVES::get, FruitTreeSaplingBlock.TreeShape.KOOKADOBA, null, p));
 
-    // 6 SR2/SR1 Multi-Harvest Veggie Crops
+    // 8 SR1/SR2 Multi-Harvest Veggie Crops
     public static final DeferredBlock<SlimeCropBlock> SLIME_CARROT_CROP =
             BLOCKS.registerBlock("slime_carrot_crop", p -> new SlimeCropBlock(() -> McSlimeItems.SLIME_CARROT.get(), p));
     public static final DeferredBlock<SlimeCropBlock> WATER_LETTUCE_CROP =
@@ -130,6 +137,10 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("odd_onion_crop", p -> new SlimeCropBlock(() -> McSlimeItems.ODD_ONION.get(), p));
     public static final DeferredBlock<SlimeCropBlock> SILVER_PARSNIP_CROP =
             BLOCKS.registerBlock("silver_parsnip_crop", p -> new SlimeCropBlock(() -> McSlimeItems.SILVER_PARSNIP.get(), p));
+    public static final DeferredBlock<SlimeCropBlock> GILDED_GINGER_CROP =
+            BLOCKS.registerBlock("gilded_ginger_crop", p -> new SlimeCropBlock(() -> McSlimeItems.GILDED_GINGER.get(), p));
+    public static final DeferredBlock<SlimeCropBlock> TURBO_TATER_CROP =
+            BLOCKS.registerBlock("turbo_tater_crop", p -> new SlimeCropBlock(() -> McSlimeItems.TURBO_TATER.get(), p));
 
     private McSlimeBlocks() {}
 }

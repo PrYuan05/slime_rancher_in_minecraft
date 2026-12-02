@@ -119,7 +119,8 @@ public final class McSlimeNetwork {
                 if (next > com.pryuan.mcslime.ranch.CorralZoneSavedData.MAX_WALL_LEVEL) return;
                 if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.wallUpgradeCost(next))) return;
                 data.replaceZone(zone.withWallLevel(next));
-                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.6F, 1.4F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
             }
             case 1 -> {
                 int cur = zone.effectiveWallLevel();
@@ -143,25 +144,48 @@ public final class McSlimeNetwork {
                 }
                 data.replaceZone(zone.withSolarShield(!zone.solarShield()));
             }
-            case 5, 6 -> {   // auto feeder / plort collector: place inside the corral, or take it away
-                var kind = action == 5 ? com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
-                        : com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
-                int cost = action == 5 ? com.pryuan.mcslime.ranch.CorralDevices.FEEDER_COST : com.pryuan.mcslime.ranch.CorralDevices.COLLECTOR_COST;
+            case 5, 6, 7 -> {   // auto feeder / plort collector / music box: install Lv.1 on post -> upgrade Lv.2 -> Lv.3 -> remove
+                var kind = switch (action) {
+                    case 5 -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER;
+                    case 6 -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
+                    default -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX;
+                };
                 net.minecraft.core.BlockPos have = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
-                if (have != null) {
-                    com.pryuan.mcslime.ranch.CorralDevices.remove(sl, have);
-                    refund.accept(cost / 2);
-                } else {
+                if (have == null) {
+                    int cost = com.pryuan.mcslime.ranch.CorralDevices.installCost(kind);
                     if (!pay.test(cost)) return;
                     if (!com.pryuan.mcslime.ranch.CorralDevices.place(sl, zone, kind)) {
                         refund.accept(cost);
                         player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
                         return;
                     }
-                    player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.6F, 1.4F);
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                } else {
+                    int curLv = com.pryuan.mcslime.ranch.CorralDevices.tierOf(sl, zone, kind);
+                    if (curLv < 3) {
+                        int nextLv = curLv + 1;
+                        int upCost = com.pryuan.mcslime.ranch.CorralDevices.upgradeCost(kind, nextLv);
+                        if (!pay.test(upCost)) return;
+                        if (com.pryuan.mcslime.ranch.CorralDevices.upgrade(sl, zone, have)) {
+                            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.15F);
+                            player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 0.55F, 1.35F);
+                        }
+                    } else {
+                        com.pryuan.mcslime.ranch.CorralDevices.remove(sl, have);
+                        refund.accept(com.pryuan.mcslime.ranch.CorralDevices.installCost(kind) / 2);
+                    }
                 }
             }
             case 4 -> {
+                for (var kind : new com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind[]{
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX
+                }) {
+                    net.minecraft.core.BlockPos dp = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
+                    if (dp != null) com.pryuan.mcslime.ranch.CorralDevices.remove(sl, dp);
+                }
                 refund.accept(zone.upgradeValue() / 2);
                 data.removeZone(zone.id());
                 player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.removed"));
@@ -248,21 +272,28 @@ public final class McSlimeNetwork {
                         case 0 -> {
                             vac.cycleSlot(-1);
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.55F, 1.0F);
                         }
                         case 1 -> {
                             vac.cycleSlot(1);
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.55F, 1.10F);
                         }
                         case 2 -> VacpackItem.shootFromVacpack(sl, sp);
-                        case 3 -> VacpackItem.toggleEquip(sp);
+                        case 3 -> {
+                            VacpackItem.toggleEquip(sp);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.65F, 0.90F);
+                        }
                         case 4, 5 -> {   // Alt + wheel: next / previous 4 hotbar slots on the cards
                             vac.setPage(vac.getPage() + (payload.action() == 5 ? 1 : -1));
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.60F, 1.22F);
                         }
                         default -> {
                             if (payload.action() >= 10 && payload.action() <= 14) {
                                 vac.setSelectedSlot(payload.action() - 10);
                                 sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                                sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.55F, 1.05F);
                             }
                         }
                     }

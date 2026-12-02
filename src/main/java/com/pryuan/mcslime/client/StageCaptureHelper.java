@@ -329,15 +329,13 @@ public final class StageCaptureHelper {
                 boolean edgeX = Math.abs(dx) == 3;
                 boolean edgeZ = Math.abs(dz) == 3;
                 if (edgeX || edgeZ) {
-                    boolean corner = edgeX && edgeZ;
                     net.minecraft.core.Direction f;
-                    if (dz == 3) f = net.minecraft.core.Direction.SOUTH;
-                    else if (dz == -3) f = net.minecraft.core.Direction.NORTH;
-                    else if (dx == 3) f = net.minecraft.core.Direction.EAST;
-                    else f = net.minecraft.core.Direction.WEST;
+                    if (dz == 3) f = net.minecraft.core.Direction.NORTH;
+                    else if (dz == -3) f = net.minecraft.core.Direction.SOUTH;
+                    else if (dx == 3) f = net.minecraft.core.Direction.WEST;
+                    else f = net.minecraft.core.Direction.EAST;
                     level.setBlock(p, railBlock.defaultBlockState()
-                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.FACING, f)
-                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.CORNER, corner), 3);
+                            .setValue(com.pryuan.mcslime.block.GardenRailBlock.FACING, f), 3);
                 } else {
                     level.setBlock(p, soilState, 3);
                     level.setBlock(p.above(), crops[(dx + 2) % crops.length].defaultBlockState()

@@ -60,7 +60,12 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         POLARICHERRY(2, List.of(
                 new CanopyLayer(1, CanopyLayerKind.PLUS),
                 new CanopyLayer(2, CanopyLayerKind.SQUARE),
-                new CanopyLayer(3, CanopyLayerKind.PLUS)));
+                new CanopyLayer(3, CanopyLayerKind.PLUS))),
+        // SR1 Ogden's Wilds low rounded Kookadoba Bush (1-block woody core wrapped in a lush bush mound)
+        KOOKADOBA(1, List.of(
+                new CanopyLayer(0, CanopyLayerKind.PLUS),
+                new CanopyLayer(1, CanopyLayerKind.SQUARE),
+                new CanopyLayer(2, CanopyLayerKind.CENTER)));
 
         public final int trunkHeight;
         public final List<CanopyLayer> layers;
@@ -95,11 +100,52 @@ public class FruitTreeSaplingBlock extends Block implements BonemealableBlock {
         return SHAPE;
     }
 
+    public boolean isBush() {
+        return this.shape == TreeShape.KOOKADOBA;
+    }
+
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
-        return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.FARMLAND)
-                || below.getBlock() instanceof NutrientSoilBlock;
+        if (below.getBlock() instanceof NutrientSoilBlock) {
+            return isBush() || !hasAnotherFruitTreeInGarden(level, pos);
+        }
+        return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.FARMLAND);
+    }
+
+    /**
+     * Each connected Nutrient Soil garden plot can hold at most ONE fruit tree (sapling or grown trunk).
+     * Bushes (like Kookadoba) are exempt from the single-tree limit.
+     */
+    public static boolean hasAnotherFruitTreeInGarden(LevelReader level, BlockPos ignorePos) {
+        BlockPos startSoil = ignorePos.below();
+        if (!(level.getBlockState(startSoil).getBlock() instanceof NutrientSoilBlock)) {
+            return false;
+        }
+        Set<BlockPos> visited = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        visited.add(startSoil);
+        queue.add(startSoil);
+        int limit = 100;
+        while (!queue.isEmpty() && visited.size() <= limit) {
+            BlockPos soil = queue.poll();
+            BlockPos above = soil.above();
+            if (!above.equals(ignorePos)) {
+                Block aboveBlock = level.getBlockState(above).getBlock();
+                if ((aboveBlock instanceof FruitTreeSaplingBlock sap && !sap.isBush())
+                        || (aboveBlock instanceof FruitTreeLogBlock && aboveBlock != com.pryuan.mcslime.registry.McSlimeBlocks.KOOKADOBA_LOG.get())) {
+                    return true;
+                }
+            }
+            BlockPos[] neighbors = {soil.north(), soil.south(), soil.east(), soil.west()};
+            for (BlockPos n : neighbors) {
+                if (!visited.contains(n) && level.getBlockState(n).getBlock() instanceof NutrientSoilBlock) {
+                    visited.add(n);
+                    queue.add(n);
+                }
+            }
+        }
+        return false;
     }
 
     @Override

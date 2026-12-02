@@ -26,10 +26,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -48,24 +50,60 @@ import java.util.List;
  * - Sneak + Right-click (or Shoot keybind): Shoot stored slime/item/plort or Water Spray
  */
 public class VacpackItem extends Item {
+    public static final int MAX_USE_DURATION = 72000;
+    /** Client-only hook registered in McSlimeClient to trigger first-person shoot recoil. */
+    public static Runnable clientOnShoot = () -> {};
+
     public VacpackItem(Properties properties) {
         super(properties.stacksTo(1));
     }
 
     @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return MAX_USE_DURATION;
+    }
+
+    @Override
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.NONE;
+    }
+
+    @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (level instanceof ServerLevel serverLevel) {
-            boolean equipped = player.getData(McSlimeAttachments.VACPACK_DATA).isEquipped();
-            if (player.isShiftKeyDown() && equipped) {
-                // equipped: left click shoots, so Shift + hold right click sucks up the aimed block
-                vacuumPulse(serverLevel, player, true);
-            } else if (player.isShiftKeyDown()) {
+        boolean equipped = player.getData(McSlimeAttachments.VACPACK_DATA).isEquipped();
+        if (player.isShiftKeyDown() && !equipped) {
+            if (level instanceof ServerLevel serverLevel) {
                 shootFromVacpack(serverLevel, player);
             } else {
-                vacuumPulse(serverLevel, player);
+                clientOnShoot.run();
             }
+            return InteractionResult.CONSUME;
         }
-        return InteractionResult.SUCCESS;
+        // Continuous vacuum hold (right-click, or Shift + right-click while equipped to mine blocks)
+        player.startUsingItem(hand);
+        if (level instanceof ServerLevel serverLevel) {
+            vacuumPulse(serverLevel, player, player.isShiftKeyDown() && equipped);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        if (level instanceof ServerLevel serverLevel && entity instanceof Player player) {
+            int elapsed = MAX_USE_DURATION - remainingUseDuration;
+            boolean equipped = player.getData(McSlimeAttachments.VACPACK_DATA).isEquipped();
+            boolean fullPulse = elapsed > 0 && elapsed % 4 == 0;
+            tickSuctionStream(serverLevel, player, fullPulse, player.isShiftKeyDown() && equipped);
+        }
+    }
+
+    @Override
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeCharged) {
+        if (!level.isClientSide()) {
+            STREAM_STATES.remove(entity.getUUID());
+            MINING.remove(entity.getUUID());
+        }
+        return false;
     }
 
     public static void vacuumPulse(ServerLevel level, Player player) {
@@ -74,71 +112,164 @@ public class VacpackItem extends Item {
 
     /** @param mineBlocks Shift + suction: tear the aimed block loose into the Vacpack (never during normal vacuuming). */
     public static void vacuumPulse(ServerLevel level, Player player, boolean mineBlocks) {
+        tickSuctionStream(level, player, true, mineBlocks);
+    }
+
+    /** Angular look-vector delta per tick that triggers a suction-vortex whip fling. */
+    public static final double WHIP_TURN_THRESHOLD = 0.26D;
+
+    private static final class StreamState {
+        Vec3 lastLook;
+        long lastTick;
+        long flingCooldownUntil;
+        final java.util.Set<Integer> trackedIds = new java.util.HashSet<>();
+    }
+
+    private static final java.util.Map<java.util.UUID, StreamState> STREAM_STATES = new java.util.HashMap<>();
+
+    private static String entryKeyFor(Entity entity) {
+        if (entity instanceof LargoSlimeEntity) return null;
+        if (entity instanceof BaseSlimeEntity slime) {
+            return "slime:" + slime.getSpecies().getId() + (slime.isRadiant() ? ":radiant" : "");
+        }
+        if (entity instanceof SRChickenEntity chicken) {
+            return "chicken:" + chicken.getVariant();
+        }
+        if (entity instanceof SlimeToyEntity toy) {
+            Item toyItem = McSlimeItems.getToyItem(toy.getToyId());
+            return "item:" + BuiltInRegistries.ITEM.getKey(toyItem);
+        }
+        if (entity instanceof ItemEntity itemEntity) {
+            return "item:" + BuiltInRegistries.ITEM.getKey(itemEntity.getItem().getItem());
+        }
+        return null;
+    }
+
+    private static void hoverEntity(Entity entity, Vec3 eye, Vec3 look, double holdDist, long gt) {
+        double bob = Math.sin(gt * 0.25D + entity.getId()) * 0.06D;
+        Vec3 holdPoint = eye.add(look.scale(holdDist)).add(0.0D, bob, 0.0D);
+        Vec3 center = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
+        Vec3 delta = holdPoint.subtract(center);
+        Vec3 vel = delta.scale(0.32D).add(0.0D, 0.04D, 0.0D);
+        double len = vel.length();
+        if (len > 0.75D) {
+            vel = vel.scale(0.75D / len);
+        }
+        entity.setDeltaMovement(vel);
+        entity.fallDistance = 0.0F;
+        entity.needsSync = true;
+    }
+
+    private static void tickSuctionStream(ServerLevel level, Player player, boolean fullPulse, boolean mineBlocks) {
         VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         Vec3 coneEnd = eye.add(look.scale(7.0D));
-
-        // Suction vortex, ring by ring: 3 rings of air streaks at staggered depths along the cone, each streak
-        // spiralling in to the nozzle; the rings step closer every pulse, so it reads as "one ring after another"
-        Vec3 nozzle = eye.add(look.scale(0.7D)).add(0.0D, -0.25D, 0.0D);
-        Vec3 side = look.cross(new Vec3(0, 1, 0));
-        if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
-        side = side.normalize();
-        Vec3 up = side.cross(look).normalize();
         long gt = level.getGameTime();
-        if (gt % 8 < 4) {                         // suction whoosh, every other pulse so it doesn't stutter
-            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BREEZE_INHALE,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 1.5F + level.getRandom().nextFloat() * 0.2F);
-        }
-        for (int ring = 0; ring < 3; ring++) {
-            double along = 1.6D + ((gt / 4 + ring * 2) % 6) * 0.9D;
-            double rad = 0.25D + along * 0.2D;
-            int n = 10;
-            for (int k = 0; k < n; k++) {
-                double ang = (k / (double) n) * Math.PI * 2 + gt * 0.35D + ring;
-                Vec3 p = eye.add(look.scale(along)).add(side.scale(Math.cos(ang) * rad)).add(up.scale(Math.sin(ang) * rad));
-                Vec3 d = nozzle.subtract(p);
-                level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1.0D);
-            }
-        }
 
-        // 1. Check Water Tank refill if looking at water
-        BlockHitResult fluidHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
-        if (fluidHit.getType() == HitResult.Type.BLOCK && vac.hasWaterTank()) {
-            BlockState hitState = level.getBlockState(fluidHit.getBlockPos());
-            if (hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty()) {
-                int added = vac.fillWater(5);
-                if (added > 0) {
-                    player.syncData(McSlimeAttachments.VACPACK_DATA);
-                    player.playSound(SoundEvents.BUCKET_FILL, 0.7F, 1.3F);
+        StreamState st = STREAM_STATES.computeIfAbsent(player.getUUID(), k -> new StreamState());
+
+        // 0. Detect fast camera turn: whip/fling all entities currently riding the suction vortex!
+        if (st.lastLook != null && gt > st.lastTick && (gt - st.lastTick) <= 2 && !st.trackedIds.isEmpty()) {
+            Vec3 deltaLook = look.subtract(st.lastLook);
+            double turnSpeed = deltaLook.length();
+            if (turnSpeed >= WHIP_TURN_THRESHOLD) {
+                Vec3 whipDir = deltaLook.normalize();
+                double speed = Math.min(1.75D, 0.75D + turnSpeed * 1.45D);
+                boolean flungAny = false;
+                for (int id : st.trackedIds) {
+                    Entity e = level.getEntity(id);
+                    if (e == null || !e.isAlive()) continue;
+                    Vec3 toE = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye);
+                    if (toE.length() > 8.5D) continue;
+                    if (turnSpeed >= 0.36D || toE.normalize().dot(look) < 0.88D) {
+                        Vec3 fling = whipDir.scale(speed).add(look.scale(0.30D)).add(0.0D, 0.26D, 0.0D);
+                        e.setDeltaMovement(fling);
+                        e.needsSync = true;
+                        level.sendParticles(McSlimeParticles.WIND.get(), e.getX(), e.getY() + 0.3D, e.getZ(), 4, 0.15, 0.15, 0.15, 0.08);
+                        flungAny = true;
+                    }
+                }
+                if (flungAny) {
+                    level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.WIND_CHARGE_THROW,
+                            net.minecraft.sounds.SoundSource.PLAYERS, 0.65F, 1.3F);
+                    st.trackedIds.clear();
+                    st.flingCooldownUntil = gt + 6;
+                    st.lastLook = look;
+                    st.lastTick = gt;
                     return;
                 }
             }
         }
+        st.lastLook = look;
+        st.lastTick = gt;
 
-        // 2. Harvest ripe hanging fruits right off fruit trees!
-        BlockHitResult blockHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            BlockPos pos = blockHit.getBlockPos();
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
-                Item fruitItem = fruitBlock.getFruitItem();
-                String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
-                if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
-                    level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
-                    player.syncData(McSlimeAttachments.VACPACK_DATA);
-                    player.playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.4F);
-                    return;
+        // Suction vortex particles & sound (throttled to every 4 ticks so it stays crisp and smooth)
+        if (fullPulse) {
+            Vec3 nozzle = eye.add(look.scale(0.7D)).add(0.0D, -0.25D, 0.0D);
+            Vec3 side = look.cross(new Vec3(0, 1, 0));
+            if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
+            side = side.normalize();
+            Vec3 up = side.cross(look).normalize();
+            if (gt % 8 < 4) {                         // suction whoosh, every other pulse so it doesn't stutter
+                level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BREEZE_INHALE,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 1.5F + level.getRandom().nextFloat() * 0.2F);
+            }
+            for (int ring = 0; ring < 3; ring++) {
+                double along = 1.6D + ((gt / 4 + ring * 2) % 6) * 0.9D;
+                double rad = 0.25D + along * 0.2D;
+                int n = 10;
+                for (int k = 0; k < n; k++) {
+                    double ang = (k / (double) n) * Math.PI * 2 + gt * 0.35D + ring;
+                    Vec3 p = eye.add(look.scale(along)).add(side.scale(Math.cos(ang) * rad)).add(up.scale(Math.sin(ang) * rad));
+                    Vec3 d = nozzle.subtract(p);
+                    level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1.0D);
+                }
+            }
+
+            // 1. Check Water Tank refill if looking at water
+            BlockHitResult fluidHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
+            if (fluidHit.getType() == HitResult.Type.BLOCK && vac.hasWaterTank()) {
+                BlockState hitState = level.getBlockState(fluidHit.getBlockPos());
+                if (hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty()) {
+                    int added = vac.fillWater(5);
+                    if (added > 0) {
+                        player.syncData(McSlimeAttachments.VACPACK_DATA);
+                        player.playSound(SoundEvents.BUCKET_FILL, 0.7F, 1.3F);
+                        return;
+                    }
+                }
+            }
+
+            // 2. Harvest ripe hanging fruits right off fruit trees!
+            BlockHitResult blockHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = blockHit.getBlockPos();
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
+                    Item fruitItem = fruitBlock.getFruitItem();
+                    String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
+                        level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
+                        player.syncData(McSlimeAttachments.VACPACK_DATA);
+                        player.playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.4F);
+                        return;
+                    }
                 }
             }
         }
 
-        // 3. Pull entities in front cone
+        // Brief grace period after flinging entities so they fly away cleanly instead of being re-grabbed
+        if (gt < st.flingCooldownUntil) {
+            return;
+        }
+
+        // 3. Pull or hover entities in front cone (runs every tick for silky-smooth hovering!)
         AABB searchBox = new AABB(eye, coneEnd).inflate(2.2D);
         List<Entity> targets = level.getEntities(player, searchBox, e -> e.isAlive() && !e.isSpectator());
         boolean changed = false;
         boolean pulledAny = false;
+        java.util.Set<Integer> nextTracked = new java.util.HashSet<>();
 
         for (Entity entity : targets) {
             Vec3 toEntity = entity.position().add(0, entity.getBbHeight() * 0.5, 0).subtract(eye);
@@ -146,86 +277,99 @@ public class VacpackItem extends Item {
             if (dist > 7.5D) continue;
             if (toEntity.normalize().dot(look) < 0.45D) continue;
 
-            // Oversized Largos get held/pulled toward the nozzle rather than stored inside
-            if (entity instanceof LargoSlimeEntity largo) {
-                largo.onVacuumPulled();
-                Vec3 holdPoint = eye.add(look.scale(2.5D));
-                Vec3 pull = holdPoint.subtract(entity.position()).scale(0.35D);
-                entity.setDeltaMovement(pull);
+            nextTracked.add(entity.getId());
+            pulledAny = true;
+
+            String entryKey = entryKeyFor(entity);
+            boolean canStore = entryKey != null && com.pryuan.mcslime.vacpack.VacHotbar.canInsert(player, entryKey);
+
+            // Anything that cannot be stored (Largos, or when Vacpack slots are full) hovers steadily in front of the nozzle!
+            if (!canStore) {
+                if (entity instanceof BaseSlimeEntity s) {
+                    s.onVacuumPulled();
+                } else if (entity instanceof ItemEntity pulledItem) {
+                    pulledItem.setPickUpDelay(10);
+                }
+                double holdDist = (entity instanceof LargoSlimeEntity) ? 2.65D : 2.35D;
+                hoverEntity(entity, eye, look, holdDist, gt);
                 continue;
             }
 
-            // Pull closer first; mark it so clients draw it shrinking / stretching / spinning into the nozzle
+            // Storable: pull smoothly toward nozzle & mark for shrink/spin animation
             if (entity instanceof BaseSlimeEntity pulledSlime) {
                 pulledSlime.onVacuumPulled();
                 pulledSlime.markVacPulled(player);
             } else if (entity instanceof SRChickenEntity pulledChicken) {
                 pulledChicken.markVacPulled(player);
-                if (level.getRandom().nextInt(3) == 0) {   // a loose feather now and then
+                if (fullPulse && level.getRandom().nextInt(3) == 0) {   // a loose feather now and then
                     level.sendParticles(McSlimeParticles.FEATHER.get(),
                             entity.getX(), entity.getY() + 0.4D, entity.getZ(), 1, 0.15D, 0.15D, 0.15D, 0.02D);
                 }
             } else if (entity instanceof ItemEntity pulledItem) {
-                // being sucked into the Vacpack: the player must not grab it into the normal inventory on the way
                 pulledItem.setPickUpDelay(10);
-                // plorts / fruit leave a short sparkle trail of their own bits
-                level.sendParticles(McSlimeParticles.GLOW.get(),
-                        entity.getX(), entity.getY() + 0.15D, entity.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.01D);
+                if (fullPulse) {
+                    level.sendParticles(McSlimeParticles.GLOW.get(),
+                            entity.getX(), entity.getY() + 0.15D, entity.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.01D);
+                }
             }
             Vec3 pull = eye.add(look.scale(1.2D)).subtract(entity.position()).normalize().scale(0.45D);
             entity.setDeltaMovement(pull);
             entity.needsSync = true;
-            pulledAny = true;
 
             if (dist <= 2.4D) {
                 if (entity instanceof BaseSlimeEntity slime) {
-                    String key = "slime:" + slime.getSpecies().getId() + (slime.isRadiant() ? ":radiant" : "");
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
                         unlockSlimepedia(player, "slime_" + slime.getSpecies().getId());
                         if (slime.isRadiant()) unlockSlimepedia(player, "slime_radiant");
                         slime.discard();
+                        nextTracked.remove(entity.getId());
                         storePoof(level, player, net.minecraft.core.particles.ColorParticleOption.create(McSlimeParticles.GOO.get(), slime.getSpecies().getOuterColor()), 6);
                         changed = true;
                         player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 1.5F);
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
-                    String key = "chicken:" + chicken.getVariant();
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
                         chicken.discard();
+                        nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
                         changed = true;
                         player.playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.4F);
                     }
                 } else if (entity instanceof SlimeToyEntity toy) {
-                    Item toyItem = McSlimeItems.getToyItem(toy.getToyId());
-                    String key = "item:" + BuiltInRegistries.ITEM.getKey(toyItem);
-                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, 1) > 0) {
+                    if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
                         toy.discard();
+                        nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 6);
                         changed = true;
                         player.playSound(SoundEvents.ITEM_PICKUP, 0.7F, 1.3F);
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
-                    Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                    String key = "item:" + itemId;
-                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, stack.getCount());
+                    int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, stack.getCount());
                     if (inserted > 0) {
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 5);
                         stack.shrink(inserted);
-                        if (stack.isEmpty()) itemEntity.discard();
+                        if (stack.isEmpty()) {
+                            itemEntity.discard();
+                            nextTracked.remove(entity.getId());
+                        }
                         changed = true;
                         player.playSound(SoundEvents.ITEM_PICKUP, 0.7F, 1.3F);
                     }
                 }
             }
         }
+        st.trackedIds.clear();
+        st.trackedIds.addAll(nextTracked);
 
         // 4. Shift + suction with nothing to pull: slowly tear the aimed block loose and store it (shooting puts it back)
-        if (mineBlocks && !pulledAny) {
-            if (suckBlock(level, player, vac, blockHit)) changed = true;
-        } else {
-            MINING.remove(player.getUUID());
+        if (fullPulse) {
+            BlockHitResult blockHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+            if (mineBlocks && !pulledAny) {
+                if (suckBlock(level, player, vac, blockHit)) changed = true;
+            } else {
+                MINING.remove(player.getUUID());
+            }
         }
 
         if (changed) {
@@ -504,8 +648,10 @@ public class VacpackItem extends Item {
 
     /** Shooting: a corkscrew of air streaks wound around the shot's path, rushing out of the nozzle. */
     private static void shootSpiral(ServerLevel level, Vec3 eye, Vec3 look) {
+        level.playSound(null, eye.x, eye.y, eye.z, com.pryuan.mcslime.registry.McSlimeSounds.VAC_SHOOT_POP.get(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.78F, 0.96F + level.getRandom().nextFloat() * 0.14F);
         level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.WIND_CHARGE_THROW, net.minecraft.sounds.SoundSource.PLAYERS,
-                0.6F, 1.35F + level.getRandom().nextFloat() * 0.15F);
+                0.45F, 1.35F + level.getRandom().nextFloat() * 0.15F);
         Vec3 side = look.cross(new Vec3(0, 1, 0));
         if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
         side = side.normalize();

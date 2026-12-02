@@ -40,14 +40,21 @@ public final class CorralZoneRenderer {
 
         net.minecraft.world.level.BlockGetter level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) { poseStack.popPose(); return; }
-        // every post stands on the ground where it is; walls slope between neighbouring posts
+        // every post stands on the ground where it is; walls slope between neighbouring posts.
+        // If a corral device tower (Auto-Feeder / Plort Collector / Music Box) is mounted on a post,
+        // snap that post vertex to the tower's exact block center (bx + 0.5, bz + 0.5) so the post & glass align dead-center!
         java.util.Map<CorralZoneSavedData.CorralZone, double[]> heights = new java.util.HashMap<>();
-        for (CorralZoneSavedData.CorralZone zone : zones) heights.put(zone, CorralZoneSavedData.postBaseYs(level, zone));
+        java.util.Map<CorralZoneSavedData.CorralZone, List<CorralZoneSavedData.Vertex2D>> snappedPts = new java.util.HashMap<>();
+        for (CorralZoneSavedData.CorralZone zone : zones) {
+            double[] ys = CorralZoneSavedData.postBaseYs(level, zone);
+            heights.put(zone, ys);
+            snappedPts.put(zone, resolveSnappedPostPoints(level, zone, ys));
+        }
 
         // 1. Opaque 16-sided blue+lime posts
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_POST), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
-                List<CorralZoneSavedData.Vertex2D> pts = resolvePostPoints(zone);
+                List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 for (int i = 0; i < pts.size(); i++) {
                     CorralZoneSavedData.Vertex2D p = pts.get(i);
@@ -61,7 +68,7 @@ public final class CorralZoneRenderer {
         // 2. Opaque cream post bases, caps, and wall bottom curbs
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_CREAM), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
-                List<CorralZoneSavedData.Vertex2D> pts = resolvePostPoints(zone);
+                List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 int n = pts.size();
                 for (int i = 0; i < n; i++) {
@@ -84,7 +91,7 @@ public final class CorralZoneRenderer {
         // translucent jelly shell and faces behind it (with depth write they vanished seen from outside)
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEX_GLASS), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
-                List<CorralZoneSavedData.Vertex2D> pts = resolvePostPoints(zone);
+                List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 float h = (float) zone.wallHeight();
                 int n = pts.size();
@@ -104,8 +111,38 @@ public final class CorralZoneRenderer {
         poseStack.popPose();
     }
 
-    private static List<CorralZoneSavedData.Vertex2D> resolvePostPoints(CorralZoneSavedData.CorralZone zone) {
-        return CorralZoneSavedData.postPoints(zone);
+    private static List<CorralZoneSavedData.Vertex2D> resolveSnappedPostPoints(
+            net.minecraft.world.level.BlockGetter level,
+            CorralZoneSavedData.CorralZone zone,
+            double[] ys
+    ) {
+        List<CorralZoneSavedData.Vertex2D> raw = CorralZoneSavedData.postPoints(zone);
+        List<CorralZoneSavedData.Vertex2D> out = new java.util.ArrayList<>(raw.size());
+        for (int i = 0; i < raw.size(); i++) {
+            CorralZoneSavedData.Vertex2D p = raw.get(i);
+            int px = (int) Math.floor(p.x());
+            int py = (int) Math.floor(ys[i]);
+            int pz = (int) Math.floor(p.z());
+            CorralZoneSavedData.Vertex2D snapped = p;
+            double bestD2 = 1.44; // within 1.2 blocks horizontally
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    net.minecraft.core.BlockPos check = new net.minecraft.core.BlockPos(px + dx, py, pz + dz);
+                    var st = level.getBlockState(check);
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock dzb && dzb.isThreeBlockTower()) {
+                        double cx = check.getX() + 0.5;
+                        double cz = check.getZ() + 0.5;
+                        double d2 = (cx - p.x()) * (cx - p.x()) + (cz - p.z()) * (cz - p.z());
+                        if (d2 < bestD2) {
+                            bestD2 = d2;
+                            snapped = new CorralZoneSavedData.Vertex2D(cx, cz);
+                        }
+                    }
+                }
+            }
+            out.add(snapped);
+        }
+        return out;
     }
 
     private static void emitCylinder(PoseStack.Pose pose, VertexConsumer vc, float cx, float y0, float cz, float r, float h, int light) {
