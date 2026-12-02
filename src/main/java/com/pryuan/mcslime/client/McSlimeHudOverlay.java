@@ -103,7 +103,7 @@ public final class McSlimeHudOverlay {
             gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws, 0xD0000000 | col);
             gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws - fillH + 1, 0xFF000000 | brighten(col));
             ItemStack icon = water ? new ItemStack(Items.WATER_BUCKET) : st;
-            if (!big || !drawBigIcon(gui, icon, wx + 1, wy + 1, ws - 2)) {
+            if (!big || !drawBigIcon(gui, icon, wx, wy, ws)) {
                 gui.fakeItem(icon, wx + (ws - 16) / 2, wy + (ws - 16) / 2);
             }
             if (entry != null && entry.endsWith(":radiant")) {
@@ -151,14 +151,14 @@ public final class McSlimeHudOverlay {
 
     private static final java.util.Map<Identifier, Boolean> FLAT_TEX = new java.util.HashMap<>();
 
-    /** Flat items (plorts, spawn-egg faces, food): blit the 16 px texture enlarged. 3D block items return false. */
+    /** Flat items (plorts, spawn-egg faces, fruits, veggie BlockItems): blit the 16 px texture enlarged. */
     public static boolean drawBigIcon(GuiGraphicsExtractor gui, ItemStack icon, int x, int y, int size) {
         if (icon.isEmpty()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(icon.getItem());
         Identifier tex = Identifier.fromNamespaceAndPath(key.getNamespace(), "textures/item/" + key.getPath() + ".png");
         boolean exists = FLAT_TEX.computeIfAbsent(tex,
                 t -> Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
-        if (!exists || icon.getItem() instanceof net.minecraft.world.item.BlockItem) return false;
+        if (!exists) return false;
         gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0F, 0.0F, size, size, 16, 16, 16, 16);
         return true;
     }

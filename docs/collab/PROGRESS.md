@@ -65,26 +65,24 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:32:48 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:35:20 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `870c580` (`870c580f50f67ad3bb0938ff5f1d71d62ce423ef`)
-- **Commit Timestamp**: `2026-12-02 12:32:47 +0000`
+- **Latest Commit**: `f3ee687` (`f3ee687e3aa77b5548f9a5824b9bd6cfda3a365b`)
+- **Commit Timestamp**: `2026-12-02 12:35:19 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio
+- **Commit Subject**: fix(client): qualify McSlimeAttachments in McSlimeClient
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         | 19 ++++---
- src/main/java/com/pryuan/mcslime/client/McSlimeClient.java      |  4 ++
- src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java  |  2 +-
- src/main/java/com/pryuan/mcslime/client/StatBarsHud.java        | 83 +++++++++++++++++++----------
- src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java | 22 ++++++++
- 5 files changed, 93 insertions(+), 37 deletions(-)
+docs/collab/PROGRESS.md                                    | 22 +++++++++++-----------
+ src/main/java/com/pryuan/mcslime/client/McSlimeClient.java |  2 +-
+ 2 files changed, 12 insertions(+), 12 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `f3ee687` (2026-12-02) fix(client): qualify McSlimeAttachments in McSlimeClient — PrYuan05
 - `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
 - `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
 - `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
@@ -94,5 +92,4 @@ docs/collab/PROGRESS.md                                         | 19 ++++---
 - `3c2e42b` (2026-12-02) feat(vacpack): implement Jetpack (Space in air), Pulse Wave (G), and Tank Booster necessity (10->25->50->99) — PrYuan05
 - `1b908d3` (2026-12-02) fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync — PrYuan05
 - `8dd40aa` (2026-12-02) feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire) — PrYuan05
-- `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
 <!-- AUTO-SYNC:END -->
