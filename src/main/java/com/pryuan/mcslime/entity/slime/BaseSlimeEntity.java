@@ -500,7 +500,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             SlimeSpecies plortSpecies = SlimeSpecies.byPlortId(key.getPath());
             return canEatPlort(plortSpecies);
         }
-        return SlimeFoodRegistry.isSlimeEdibleItem(getSpecies().getDiet(), key.getNamespace(), key.getPath());
+        return isFavoriteFoodStack(stack)
+                || SlimeFoodRegistry.isSlimeEdibleItem(getSpecies().getDiet(), key.getNamespace(), key.getPath());
     }
 
     protected boolean canEatPlort(@Nullable SlimeSpecies plortSpecies) {
@@ -514,6 +515,13 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     public boolean canEatChicken() {
         return getSpecies().getDiet().acceptsFoodCategory(SlimeDiet.MEAT);
+    }
+
+    protected boolean isFavoriteChicken(SRChickenEntity chicken) {
+        String variant = chicken.getVariant();
+        if (getSpecies().isFavoriteFood(variant)) return true;
+        if (this instanceof LargoSlimeEntity largo && largo.getSecondarySpecies().isFavoriteFood(variant)) return true;
+        return false;
     }
 
     public boolean feedItem(ItemStack stack, @Nullable Player feeder) {
@@ -1083,19 +1091,45 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                         }
                     }
                 } else if (canEatChicken()) {
-                    // Meat/Omnivore slimes eat SR2 chickens (Hen Hen / Roostro)
-                    List<SRChickenEntity> chickens = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(5.0D),
-                            c -> !c.isBabyChickadoo());
-                    if (!chickens.isEmpty()) {
-                        SRChickenEntity prey = chickens.getFirst();
-                        this.getNavigation().moveTo(prey, 1.15D);
-                        if (distanceTo(prey) <= 1.35D) {
-                            prey.discard();
-                            onConsumeFood(false, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
-                        }
-                    }
+                    huntNearbyChicken(level, 8.0D);
                 }
+            } else if (!isFull() && canEatChicken()) {
+                huntNearbyChicken(level, 6.0D);
             }
+        }
+    }
+
+    private void huntNearbyChicken(ServerLevel level, double range) {
+        List<SRChickenEntity> chickens = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(range),
+                c -> c.isAlive() && !c.isBabyChickadoo());
+        if (chickens.isEmpty()) return;
+        SRChickenEntity prey = null;
+        double bestScore = Double.MAX_VALUE;
+        for (SRChickenEntity c : chickens) {
+            double d = distanceTo(c);
+            double score = isFavoriteChicken(c) ? d * 0.65D : d;
+            if (score < bestScore) {
+                bestScore = score;
+                prey = c;
+            }
+        }
+        if (prey == null) return;
+        chasingFood = true;
+        setExpression(SlimeExpression.FEEDING);
+        this.getNavigation().moveTo(prey, 1.25D);
+        double dist = distanceTo(prey);
+        if (this.onGround() && dist > 1.8D) {
+            Vec3 toPrey = prey.position().subtract(this.position());
+            double hLen = Math.hypot(toPrey.x, toPrey.z);
+            if (hLen > 0.05D) {
+                this.setDeltaMovement(toPrey.x / hLen * 0.32D, 0.34D, toPrey.z / hLen * 0.32D);
+                this.needsSync = true;
+            }
+        }
+        if (dist <= 1.65D) {
+            boolean fav = isFavoriteChicken(prey);
+            prey.discard();
+            onConsumeFood(fav, null, new ItemStack(net.minecraft.world.item.Items.CHICKEN));
         }
     }
 

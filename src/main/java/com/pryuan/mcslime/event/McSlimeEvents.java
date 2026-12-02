@@ -231,4 +231,53 @@ public final class McSlimeEvents {
                                 }))
         );
     }
+
+    /** Breaking any vanilla flower has a chance to drop Moondew Nectar (50% at night, 20% during day). */
+    @SubscribeEvent
+    public void onFlowerBreakMoondewDrop(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
+        ServerLevel sl = event.getLevel();
+        if (!event.getState().is(net.minecraft.tags.BlockTags.FLOWERS)) return;
+        float chance = sl.isDarkOutside() ? 0.50F : 0.20F;
+        if (sl.getRandom().nextFloat() < chance) {
+            net.minecraft.core.BlockPos p = event.getPos();
+            var drop = new net.minecraft.world.entity.item.ItemEntity(
+                    sl, p.getX() + 0.5D, p.getY() + 0.45D, p.getZ() + 0.5D,
+                    new ItemStack(McSlimeItems.MOONDEW_NECTAR.get()));
+            drop.setDefaultPickUpDelay();
+            event.getDrops().add(drop);
+        }
+    }
+
+    /** At night, Moondew Nectar naturally condenses above nearby flowers (just like Slime Rancher 2). */
+    @SubscribeEvent
+    public void onPlayerTickMoondewBloom(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(player.level() instanceof ServerLevel sl)) return;
+        if (player.tickCount % 200 != 0 || !sl.isDarkOutside()) return;
+        if (sl.getRandom().nextFloat() > 0.40F) return;
+
+        var nearbyNectar = sl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                player.getBoundingBox().inflate(20.0D),
+                e -> e.getItem().is(McSlimeItems.MOONDEW_NECTAR.get()));
+        if (nearbyNectar.size() >= 6) return;
+
+        net.minecraft.core.BlockPos center = player.blockPosition();
+        for (int tries = 0; tries < 24; tries++) {
+            int dx = sl.getRandom().nextInt(33) - 16;
+            int dz = sl.getRandom().nextInt(33) - 16;
+            int dy = sl.getRandom().nextInt(7) - 3;
+            net.minecraft.core.BlockPos pos = center.offset(dx, dy, dz);
+            if (sl.getBlockState(pos).is(net.minecraft.tags.BlockTags.FLOWERS) && sl.getBlockState(pos.above()).isAir()) {
+                var nectar = new net.minecraft.world.entity.item.ItemEntity(
+                        sl, pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D,
+                        new ItemStack(McSlimeItems.MOONDEW_NECTAR.get()));
+                nectar.setDeltaMovement(0.0D, 0.06D, 0.0D);
+                sl.addFreshEntity(nectar);
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                        pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D,
+                        6, 0.2D, 0.2D, 0.2D, 0.02D);
+                break;
+            }
+        }
+    }
 }

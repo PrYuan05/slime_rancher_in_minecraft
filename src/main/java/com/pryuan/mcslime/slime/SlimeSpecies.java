@@ -61,7 +61,7 @@ public enum SlimeSpecies {
     TABBY(
             "tabby",
             SlimeDiet.MEAT,
-            null,
+            "stony_hen",
             "yarn_ball",
             "tabby_plort",
             true,
@@ -129,7 +129,7 @@ public enum SlimeSpecies {
     ANGLER(
             "angler",
             SlimeDiet.MEAT,
-            null,
+            "sea_hen",
             "pufferfish",
             "angler_plort",
             true,
@@ -197,7 +197,7 @@ public enum SlimeSpecies {
     BOOM(
             "boom",
             SlimeDiet.MEAT,
-            null,
+            "briar_hen",
             "bomb_ball",
             "boom_plort",
             true,
@@ -248,7 +248,7 @@ public enum SlimeSpecies {
     HUNTER(
             "hunter",
             SlimeDiet.MEAT,
-            null,
+            "roostro",
             "stuffed_chicken",
             "hunter_plort",
             true,
@@ -316,7 +316,7 @@ public enum SlimeSpecies {
     TANGLE(
             "tangle",
             SlimeDiet.MEAT,
-            null,
+            "painted_hen",
             "sol_mate",
             "tangle_plort",
             true,
@@ -350,7 +350,7 @@ public enum SlimeSpecies {
     SABER(
             "saber",
             SlimeDiet.MEAT,
-            null,
+            "thundercluck",
             "stego_buddy",
             "saber_plort",
             true,
@@ -401,7 +401,7 @@ public enum SlimeSpecies {
     SLOOMBER(
             "sloomber",
             SlimeDiet.MEAT,
-            null,
+            "candied_hen",
             "stuffed_sheep",
             "sloomber_plort",
             true,

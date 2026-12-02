@@ -65,24 +65,33 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 14:04:40 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 14:42:10 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `c2e6881` (`c2e6881d0dd2d0136c8c301aef3690084bdf0c3d`)
-- **Commit Timestamp**: `2026-12-02 14:04:39 +0000`
+- **Latest Commit**: `47f4df8` (`47f4df8bffc87dc9936dc8bfd65ba055cac214dd`)
+- **Commit Timestamp**: `2026-12-02 14:42:09 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs
+- **Commit Subject**: chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |  37 ++---
- .../java/com/pryuan/mcslime/client/screen/SlimepediaScreen.java |  46 ++++--
- .../com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java   | 233 +++++++++++++++++++---------
- 3 files changed, 206 insertions(+), 110 deletions(-)
+docs/collab/PROGRESS.md                                         |  18 +++++-----
+ .../java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java   |   6 ++--
+ src/main/java/com/pryuan/mcslime/item/VacpackItem.java          |   7 ++--
+ src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java    |   8 -----
+ src/main/resources/assets/mcslime/lang/en_us.json               |   4 ---
+ src/main/resources/assets/mcslime/lang/zh_tw.json               |   4 ---
+ src/main/resources/assets/mcslime/sounds.json                   |  50 ++++++----------------------
+ .../resources/assets/mcslime/sounds/slime/lucky_ambient_01.ogg  | Bin 113220 -> 0 bytes
+ src/main/resources/assets/mcslime/sounds/slime/lucky_coins.ogg  | Bin 10649 -> 0 bytes
+ src/main/resources/assets/mcslime/sounds/slime/lucky_jingle.ogg | Bin 79155 -> 0 bytes
+ src/main/resources/assets/mcslime/sounds/slime/lucky_puff.ogg   | Bin 12000 -> 0 bytes
+ 11 files changed, 27 insertions(+), 70 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `47f4df8` (2026-12-02) chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio — PrYuan05
 - `c2e6881` (2026-12-02) feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs — PrYuan05
 - `215d6c7` (2026-12-02) fix(ui): remove slime HUD name/fullness overlay and paginate Slimepedia starter book cleanly — PrYuan05
 - `7bcbedc` (2026-12-02) feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles — PrYuan05
@@ -92,5 +101,4 @@ docs/collab/PROGRESS.md                                         |  37 ++---
 - `f3ee687` (2026-12-02) fix(client): qualify McSlimeAttachments in McSlimeClient — PrYuan05
 - `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
 - `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
-- `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
 <!-- AUTO-SYNC:END -->

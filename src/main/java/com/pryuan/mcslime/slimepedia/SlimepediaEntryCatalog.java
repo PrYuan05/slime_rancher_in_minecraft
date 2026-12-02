@@ -74,9 +74,9 @@ public final class SlimepediaEntryCatalog {
                     "• 特性：泡在水中自動產晶粉，離水過久會蒸發（戴「保濕泡泡」可上岸）。",
                     "• 害羞：周圍 >3 隻史萊姆會臉紅拒產（放小黃鴨可放寬至 4 隻）。"
             )),
-            new Entry("slime_tabby", "Slimes", "虎斑史萊姆 (Tabby)", "肉食｜玩具：毛線球", List.of(
+            new Entry("slime_tabby", "Slimes", "虎斑史萊姆 (Tabby)", "肉食｜最愛：石雞｜玩具：毛線球", List.of(
                     "• 生態域：森林、樺木林、平原、彩虹原野。",
-                    "• 飲食：肉食（模組雞類）。",
+                    "• 飲食：肉食；餵食石雞產出 2× 晶粉。",
                     "• 特性：貓耳貓尾造型，喜歡撲跳玩耍與頂撞物品。"
             )),
             new Entry("slime_rock", "Slimes", "岩石史萊姆 (Rock)", "蔬菜｜最愛：心形甜菜｜玩具：大岩石", List.of(
@@ -94,9 +94,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：蔬菜限定；餵食水生萵苣產出 2× 晶粉。",
                     "• 特性：兔耳與蓬鬆圓尾，跳躍高度比一般史萊姆更高！"
             )),
-            new Entry("slime_angler", "Slimes", "燈籠魚史萊姆 (Angler)", "肉食｜玩具：河豚玩偶", List.of(
+            new Entry("slime_angler", "Slimes", "燈籠魚史萊姆 (Angler)", "肉食｜最愛：海雞｜玩具：河豚玩偶", List.of(
                     "• 生態域：海灘、石岸、星光海岸。",
-                    "• 飲食：肉食（模組雞類，偏好海雞）。",
+                    "• 飲食：肉食；餵食海雞產出 2× 晶粉。",
                     "• 特性：頭頂發光誘餌燈籠與魚鰭，夜間會發出柔和微光。"
             )),
             new Entry("slime_batty", "Slimes", "蝙蝠史萊姆 (Batty)", "水果｜最愛：石榴｜玩具：滿月燈", List.of(
@@ -104,9 +104,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：水果限定；餵食石榴產出 2× 晶粉。",
                     "• 特性：雙翼可滑翔飛躍，怕強光，在暗處最活躍。"
             )),
-            new Entry("slime_flutter", "Slimes", "蝴蝶史萊姆 (Flutter)", "水果｜最愛：月露花蜜｜玩具：螢火蟲", List.of(
+            new Entry("slime_flutter", "Slimes", "蝴蝶史萊姆 (Flutter)", "水果／花蜜｜最愛：月露花蜜｜玩具：螢火蟲", List.of(
                     "• 生態域：繁花森林、草甸、櫻花林、彩虹原野。",
-                    "• 飲食：水果／花蜜；餵食月露花蜜產出 2× 晶粉。",
+                    "• 飲食：水果／花蜜；餵食月露花蜜產出 2× 晶粉（夜間花叢上方自然凝結，採花亦有機率掉落）。",
                     "• 特性：帝王蝶花瓣翼可輕盈滑翔，飄落花瓣粒子。"
             )),
             new Entry("slime_ringtail", "Slimes", "環尾史萊姆 (Ringtail)", "全雜食｜玩具：垃圾桶", List.of(
@@ -114,9 +114,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：全雜食（什麼都吃，食量驚人）。",
                     "• 特性：條紋浣熊尾與狡黠微笑，白天強光下容易發呆石化感。"
             )),
-            new Entry("slime_boom", "Slimes", "爆炸史萊姆 (Boom)", "肉食｜玩具：炸彈球", List.of(
+            new Entry("slime_boom", "Slimes", "爆炸史萊姆 (Boom)", "肉食｜最愛：荊棘雞｜玩具：炸彈球", List.of(
                     "• 生態域：莽原、惡地、下界荒地、靈魂沙峽谷。",
-                    "• 飲食：肉食（模組雞類）。",
+                    "• 飲食：肉食；餵食荊棘雞產出 2× 晶粉。",
                     "• 特性：週期性釋放無傷方塊的震波擊退周圍生物，建議高牆飼養。"
             )),
             new Entry("slime_rad", "Slimes", "輻射史萊姆 (Rad)", "蔬菜｜最愛：奧卡薯｜玩具：能量核心", List.of(
@@ -129,9 +129,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：蔬菜限定；餵食奇異洋蔥產出 2× 晶粉。",
                     "• 特性：渾身紫色晶柱，碰撞野生個體會受到輕微刺傷。"
             )),
-            new Entry("slime_hunter", "Slimes", "獵人史萊姆 (Hunter)", "肉食｜玩具：絨毛雞", List.of(
+            new Entry("slime_hunter", "Slimes", "獵人史萊姆 (Hunter)", "肉食｜最愛：公雞｜玩具：絨毛雞", List.of(
                     "• 生態域：針葉林、原始松木／雲杉針葉林。",
-                    "• 飲食：肉食（模組雞類）。",
+                    "• 飲食：肉食；餵食公雞產出 2× 晶粉。",
                     "• 特性：善於隱匿與埋伏，飢餓時容易進入躁動野化狀態。"
             )),
             new Entry("slime_fire", "Slimes", "火焰史萊姆 (Fire)", "灰燼｜不可混種｜玩具：木炭磚", List.of(
@@ -148,9 +148,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：水果限定；餵食刺梨產出 2× 晶粉。",
                     "• 特性：土星環造型，發動龍捲風會捲起自身與周圍生物／掉落物旋轉升空！"
             )),
-            new Entry("slime_tangle", "Slimes", "蔓藤史萊姆 (Tangle)", "肉食｜玩具：太陽花玩偶", List.of(
+            new Entry("slime_tangle", "Slimes", "蔓藤史萊姆 (Tangle)", "肉食｜最愛：彩繪雞｜玩具：太陽花玩偶", List.of(
                     "• 生態域：叢林、竹林、稀疏叢林、星光海岸。",
-                    "• 飲食：肉食（模組雞類）。",
+                    "• 飲食：肉食；餵食彩繪雞產出 2× 晶粉。",
                     "• 特性：頭頂大花冠，飢餓時會從遠處隔空把 6.5 格內食物拉向自己。"
             )),
             new Entry("slime_mosaic", "Slimes", "馬賽克史萊姆 (Mosaic)", "蔬菜｜最愛：銀防風草｜玩具：迪斯可球", List.of(
@@ -158,9 +158,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：蔬菜限定；餵食銀防風草產出 2× 晶粉。",
                     "• 特性：半透明玻璃多面體外殼包覆多彩核心，閃耀繽紛星火粒子。"
             )),
-            new Entry("slime_saber", "Slimes", "劍齒史萊姆 (Saber)", "肉食｜玩具：劍龍夥伴", List.of(
+            new Entry("slime_saber", "Slimes", "劍齒史萊姆 (Saber)", "肉食｜最愛：雷鳴雞｜玩具：劍龍夥伴", List.of(
                     "• 生態域：雪坡、雪林、冰封山峰。",
-                    "• 飲食：肉食（模組雞類，偏好雷鳴雞）。",
+                    "• 飲食：肉食；餵食雷鳴雞產出 2× 晶粉。",
                     "• 特性：遠古海象圓頂與平滑彎曲象牙劍齒，叫聲帶有低沉咆哮。"
             )),
             new Entry("slime_yolky", "Slimes", "蛋黃史萊姆 (Yolky)", "全雜食｜不可混種｜玩具：吐司玩偶", List.of(
@@ -172,9 +172,9 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：水果限定；餵食極光櫻桃產出 2× 晶粉。",
                     "• 特性：雙色漸層蛋形身軀與環繞光球，釋放電弧微光粒子。"
             )),
-            new Entry("slime_sloomber", "Slimes", "夢境史萊姆 (Sloomber)", "肉食｜玩具：絨毛羊", List.of(
+            new Entry("slime_sloomber", "Slimes", "夢境史萊姆 (Sloomber)", "肉食｜最愛：糖果雞｜玩具：絨毛羊", List.of(
                     "• 生態域：夜間出沒於黑森林、原始雲杉針葉林。",
-                    "• 飲食：肉食（模組雞類）。",
+                    "• 飲食：肉食；餵食糖果雞產出 2× 晶粉。",
                     "• 特性：鐘形水母圓頂與雲朵裙邊，常打瞌睡並飄散夢境音符粒子。"
             ))
     );
