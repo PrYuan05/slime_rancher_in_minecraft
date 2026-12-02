@@ -17,6 +17,8 @@ public final class McSlimeBlockEntities {
                     DynamicZoneBlockEntity::new,
                     McSlimeBlocks.SPRINKLER.get(),
                     McSlimeBlocks.PLORT_COLLECTOR.get(),
+                    McSlimeBlocks.SCARECROW.get(),
+                    McSlimeBlocks.HARVESTER.get(),
                     McSlimeBlocks.AUTO_FEEDER.get(),
                     McSlimeBlocks.SLIME_MUSIC_BOX.get()
             ));

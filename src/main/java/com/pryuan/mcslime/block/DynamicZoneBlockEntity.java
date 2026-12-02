@@ -57,7 +57,9 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         PLORT_COLLECTOR,
         AUTO_FEEDER,
         MUSIC_BOX,
-        SOLAR_SHIELD
+        SOLAR_SHIELD,
+        SCARECROW,
+        HARVESTER
     }
 
     public record DisplayEntry(ItemStack icon, int count) {}
@@ -190,6 +192,18 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
                     base = base.minmax(corralBox);
                 }
             }
+            for (var garden : com.pryuan.mcslime.ranch.GardenPlotSavedData.get(serverLevel).getGardens()) {
+                BlockPos c = garden.center();
+                if (Math.abs(worldPosition.getX() - c.getX()) <= 5
+                        && Math.abs(worldPosition.getZ() - c.getZ()) <= 5
+                        && Math.abs(worldPosition.getY() - c.getY()) <= 3) {
+                    AABB gardenBox = new AABB(
+                            c.getX() - 4.0, c.getY() - 1.0, c.getZ() - 4.0,
+                            c.getX() + 5.0, c.getY() + Math.max(zoneHeight, 6), c.getZ() + 5.0
+                    );
+                    base = base.minmax(gardenBox);
+                }
+            }
         }
         return base;
     }
@@ -207,6 +221,8 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             case AUTO_FEEDER -> be.tickAutoFeeder(serverLevel);
             case MUSIC_BOX -> be.tickMusicBox(serverLevel);
             case SOLAR_SHIELD -> be.tickSolarShield(serverLevel);
+            case SCARECROW -> be.tickScarecrow(serverLevel);
+            case HARVESTER -> be.tickHarvester(serverLevel);
         }
     }
 
@@ -214,10 +230,14 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         int interval = Math.max(20, (int) (80 / tier.getEfficiencyMultiplier()));
         if (tickCounter % interval != 0) return;
 
-        for (int dx = -radiusX; dx <= radiusX; dx++) {
-            for (int dz = -radiusZ; dz <= radiusZ; dz++) {
-                for (int dy = -1; dy <= zoneHeight; dy++) {
-                    BlockPos p = worldPosition.offset(dx, dy, dz);
+        AABB box = getActiveZoneBox();
+        int minX = (int) Math.floor(box.minX), maxX = (int) Math.floor(box.maxX - 0.01);
+        int minY = (int) Math.floor(box.minY), maxY = (int) Math.floor(box.maxY - 0.01);
+        int minZ = (int) Math.floor(box.minZ), maxZ = (int) Math.floor(box.maxZ - 0.01);
+        for (int bx = minX; bx <= maxX; bx++) {
+            for (int bz = minZ; bz <= maxZ; bz++) {
+                for (int by = minY; by <= maxY; by++) {
+                    BlockPos p = new BlockPos(bx, by, bz);
                     BlockState st = level.getBlockState(p);
                     if (st.is(Blocks.FARMLAND) && st.getValue(FarmlandBlock.MOISTURE) < 7) {
                         level.setBlock(p, st.setValue(FarmlandBlock.MOISTURE, 7), 2);
@@ -247,8 +267,11 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
                 }
             }
         }
-        level.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
-                6, radiusX * 0.4, 0.2, radiusZ * 0.4, 0.05);
+        level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
+                10, 0.35, 0.15, 0.35, 0.08);
+        level.sendParticles(ParticleTypes.SPLASH, box.getCenter().x, box.minY + 1.15, box.getCenter().z,
+                8, 2.2, 0.2, 2.2, 0.04);
+        level.playSound(null, worldPosition, SoundEvents.WEATHER_RAIN, SoundSource.BLOCKS, 0.22F, 1.45F);
     }
 
     private void tickAirNet(ServerLevel level) {
@@ -361,6 +384,117 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.RANCH_MUSIC_BOX.get(),
                     net.minecraft.sounds.SoundSource.RECORDS, 0.55F, 1.0F);
         }
+    }
+
+    private void tickScarecrow(ServerLevel level) {
+        if (tickCounter % 10 != 0) return;
+        double range = tier.getLevel() >= 2 ? 9.0D : 6.0D;
+        AABB zone = getActiveZoneBox().inflate(range - 4.0D);
+        Vec3 center = getActiveZoneBox().getCenter();
+        for (BaseSlimeEntity slime : level.getEntitiesOfClass(BaseSlimeEntity.class, zone)) {
+            if (slime.isCompanionMode()) continue;
+            Vec3 away = slime.position().subtract(center);
+            double horiz = Math.hypot(away.x, away.z);
+            if (horiz < 0.01D) away = new Vec3(1.0D, 0.0D, 0.0D);
+            else away = new Vec3(away.x / horiz, 0.0D, away.z / horiz);
+            double pushSpeed = tier.getLevel() >= 2 ? 0.42D : 0.28D;
+            slime.setDeltaMovement(away.x * pushSpeed, Math.max(slime.getDeltaMovement().y, 0.22D), away.z * pushSpeed);
+            if (tickCounter % 30 == 0) {
+                level.sendParticles(ParticleTypes.WITCH, slime.getX(), slime.getY() + 0.5, slime.getZ(), 4, 0.25, 0.2, 0.25, 0.03);
+                level.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.15, worldPosition.getZ() + 0.5,
+                        3, 0.2, 0.15, 0.2, 0.02);
+                level.playSound(null, worldPosition.above(), SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.35F, 1.35F);
+            }
+        }
+    }
+
+    private void tickHarvester(ServerLevel level) {
+        if (tickCounter % 20 != 0) return;
+        AABB zone = getActiveZoneBox();
+        boolean collectedAny = false;
+        Vec3 intake = new Vec3(worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5);
+
+        // 1. Collect dropped crops & fruits inside the garden
+        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, zone)) {
+            if (drop.getAge() < 15) continue; // Let freshly tossed items settle briefly
+            ItemStack st = drop.getItem();
+            Identifier key = BuiltInRegistries.ITEM.getKey(st.getItem());
+            if ("mcslime".equals(key.getNamespace()) && !key.getPath().endsWith("_plort")) {
+                if (insertIntoBuffer(st)) {
+                    Vec3 from = drop.position().add(0.0, 0.25, 0.0);
+                    for (int s = 0; s < 5; s++) {
+                        Vec3 p = from.lerp(intake, s / 4.0);
+                        Vec3 d = intake.subtract(p).scale(0.35);
+                        level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.x, p.y, p.z, 0, d.x, d.y, d.z, 1.0);
+                    }
+                    if (st.isEmpty()) drop.discard();
+                    collectedAny = true;
+                }
+            }
+        }
+
+        // 2. Lv.2+: automatically harvest fully ripe SlimeCropBlocks & reset to AGE 0
+        if (tier.getLevel() >= 2 && tickCounter % 40 == 0) {
+            int minX = (int) Math.floor(zone.minX), maxX = (int) Math.floor(zone.maxX - 0.01);
+            int minY = (int) Math.floor(zone.minY), maxY = (int) Math.floor(zone.maxY - 0.01);
+            int minZ = (int) Math.floor(zone.minZ), maxZ = (int) Math.floor(zone.maxZ - 0.01);
+            for (int bx = minX; bx <= maxX; bx++) {
+                for (int bz = minZ; bz <= maxZ; bz++) {
+                    for (int by = minY; by <= maxY; by++) {
+                        BlockPos p = new BlockPos(bx, by, bz);
+                        BlockState st = level.getBlockState(p);
+                        if (st.getBlock() instanceof SlimeCropBlock crop && crop.isRipe(st)) {
+                            ItemStack harvested = new ItemStack(crop.getHarvestItem(), 1);
+                            if (insertIntoBuffer(harvested)) {
+                                level.setBlock(p, st.setValue(SlimeCropBlock.AGE, 0), 3);
+                                Vec3 from = new Vec3(p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5);
+                                for (int sIdx = 0; sIdx < 5; sIdx++) {
+                                    Vec3 pt = from.lerp(intake, sIdx / 4.0);
+                                    Vec3 dir = intake.subtract(pt).scale(0.35);
+                                    level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), pt.x, pt.y, pt.z, 0, dir.x, dir.y, dir.z, 1.0);
+                                }
+                                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.02);
+                                collectedAny = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (collectedAny) {
+            this.lastActionTick = level.getGameTime();
+            this.lastActionKind = ACTION_COLLECT;
+            level.sendParticles(McSlimeParticles.GLOW.get(), intake.x, intake.y, intake.z, 3, 0.2, 0.2, 0.2, 0.02);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_COLLECTOR_SUCK.get(),
+                    SoundSource.BLOCKS, 0.55F, 1.15F);
+            level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.45F, 1.3F);
+            syncToClients();
+        }
+    }
+
+    private boolean insertIntoBuffer(ItemStack incoming) {
+        if (incoming.isEmpty()) return false;
+        int limit = Math.min(items.size(), tier.getStorageSlots());
+        for (int i = 0; i < limit; i++) {
+            ItemStack slot = items.get(i);
+            if (!slot.isEmpty() && ItemStack.isSameItemSameComponents(slot, incoming)) {
+                int space = slot.getMaxStackSize() - slot.getCount();
+                if (space > 0) {
+                    int move = Math.min(space, incoming.getCount());
+                    slot.grow(move);
+                    incoming.shrink(move);
+                    if (incoming.isEmpty()) return true;
+                }
+            }
+        }
+        for (int i = 0; i < limit; i++) {
+            if (items.get(i).isEmpty()) {
+                items.set(i, incoming.split(incoming.getCount()));
+                return true;
+            }
+        }
+        return false;
     }
 
     private void tickSolarShield(ServerLevel level) {

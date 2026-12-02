@@ -149,6 +149,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> GARDEN_RAIL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_RAIL);
     public static final DeferredItem<BlockItem> GARDEN_DOME_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_DOME);
     public static final DeferredItem<BlockItem> PLORT_COLLECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_COLLECTOR);
+    public static final DeferredItem<BlockItem> SCARECROW_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SCARECROW);
+    public static final DeferredItem<BlockItem> HARVESTER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.HARVESTER);
     public static final DeferredItem<BlockItem> AUTO_FEEDER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AUTO_FEEDER);
     public static final DeferredItem<BlockItem> SLIME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_MUSIC_BOX);
     public static final DeferredItem<BlockItem> TREASURE_POD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TREASURE_POD);

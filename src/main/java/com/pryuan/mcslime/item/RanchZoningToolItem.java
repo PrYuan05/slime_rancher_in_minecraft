@@ -80,6 +80,10 @@ public class RanchZoningToolItem extends Item {
                 player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.7F);
             }
             case 5 -> removeGardenAt(player);
+            case 6 -> upgradeGardenSoil(player);
+            case 7 -> upgradeGardenDevice(player, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SPRINKLER);
+            case 8 -> upgradeGardenDevice(player, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SCARECROW);
+            case 9 -> upgradeGardenDevice(player, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.HARVESTER);
             default -> { }
         }
         syncDraft(player);
@@ -407,5 +411,64 @@ public class RanchZoningToolItem extends Item {
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.1F + pts.size() * 0.05F);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
         return InteractionResult.SUCCESS;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static com.pryuan.mcslime.ranch.GardenPlotSavedData.GardenRecord findStandingGarden(net.minecraft.server.level.ServerPlayer player, ServerLevel level) {
+        var data = com.pryuan.mcslime.ranch.GardenPlotSavedData.get(level);
+        BlockPos feet = player.blockPosition();
+        for (int dy = 0; dy <= 2; dy++) {
+            var rec = data.findContaining(feet.below(dy));
+            if (rec != null) return rec;
+        }
+        return null;
+    }
+
+    private static void upgradeGardenSoil(net.minecraft.server.level.ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+        var rec = findStandingGarden(player, level);
+        if (rec == null) return;
+        int cur = com.pryuan.mcslime.ranch.GardenDevices.soilLevelOf(level, rec.center());
+        if (cur >= com.pryuan.mcslime.block.NutrientSoilBlock.MAX_SOIL_LEVEL) return;
+        int next = cur + 1;
+        int cost = com.pryuan.mcslime.ranch.GardenDevices.soilUpgradeCost(next);
+        var pouch = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        if (!player.getAbilities().instabuild && !pouch.spend(cost)) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.corral.no_money", cost));
+            return;
+        }
+        player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        com.pryuan.mcslime.ranch.GardenDevices.applySoilLevel(level, rec, next);
+        level.playSound(null, rec.center(), SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.3F);
+        player.sendOverlayMessage(Component.translatable("message.mcslime.garden.soil_upgraded", next));
+    }
+
+    private static void upgradeGardenDevice(net.minecraft.server.level.ServerPlayer player,
+                                            com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind kind) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+        var rec = findStandingGarden(player, level);
+        if (rec == null) return;
+        BlockPos existing = com.pryuan.mcslime.ranch.GardenDevices.find(level, rec.center(), kind);
+        int cur = com.pryuan.mcslime.ranch.GardenDevices.tierOf(level, rec.center(), kind);
+        int max = com.pryuan.mcslime.ranch.GardenDevices.maxTier(kind);
+        if (cur >= max) return;
+        int target = cur + 1;
+        int cost = cur == 0 ? com.pryuan.mcslime.ranch.GardenDevices.installCost(kind)
+                : com.pryuan.mcslime.ranch.GardenDevices.upgradeCost(kind, target);
+        var pouch = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        if (!player.getAbilities().instabuild && !pouch.spend(cost)) {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.corral.no_money", cost));
+            return;
+        }
+        boolean ok = existing == null
+                ? com.pryuan.mcslime.ranch.GardenDevices.place(level, rec, kind)
+                : com.pryuan.mcslime.ranch.GardenDevices.upgrade(level, existing, kind);
+        if (!ok) {
+            if (!player.getAbilities().instabuild) pouch.deposit(cost);
+            player.sendOverlayMessage(Component.translatable("message.mcslime.garden.no_corner"));
+            return;
+        }
+        player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+        level.playSound(null, rec.center(), SoundEvents.ANVIL_USE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.3F);
     }
 }

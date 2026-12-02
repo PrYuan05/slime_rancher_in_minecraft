@@ -107,11 +107,79 @@ public class RanchMenuScreen extends Screen {
                 o.add(new Option("undo", tr("undo"), tr("undo_desc"), -1, true, false, () -> tool(3, false)));
                 o.add(new Option("cancel", tr("cancel"), tr("cancel_desc"), -1, true, false, () -> tool(4, false)));
             }
-            if (standingOnGarden()) {
+            net.minecraft.core.BlockPos gardenCenter = standingGardenCenter();
+            if (gardenCenter != null) {
+                var lvl = Minecraft.getInstance().level;
+                int soilLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.GardenDevices.soilLevelOf(lvl, gardenCenter);
+                int sprLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.GardenDevices.tierOf(lvl, gardenCenter,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SPRINKLER);
+                int scareLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.GardenDevices.tierOf(lvl, gardenCenter,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SCARECROW);
+                int harvLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.GardenDevices.tierOf(lvl, gardenCenter,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.HARVESTER);
+
+                if (soilLv < 2) {
+                    int nextSoil = soilLv + 1;
+                    o.add(new Option("garden", tr("soil_up", nextSoil), tr("soil_desc"),
+                            com.pryuan.mcslime.ranch.GardenDevices.soilUpgradeCost(nextSoil), true, false, () -> tool(6, false)));
+                } else {
+                    o.add(new Option("garden", tr("soil_max"), tr("soil_desc"), -1, false, false, () -> {}));
+                }
+                o.add(gardenDeviceOption("sprinkler", "sprinkler", sprLv,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SPRINKLER, () -> tool(7, false)));
+                o.add(gardenDeviceOption("scarecrow", "scarecrow", scareLv,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SCARECROW, () -> tool(8, false)));
+                o.add(gardenDeviceOption("harvester", "harvester", harvLv,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.HARVESTER, () -> tool(9, false)));
                 o.add(new Option("trash", tr("garden_remove"), tr("garden_remove_desc"), -1, true, true, () -> tool(5, true)));
             }
         }
         return o;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private net.minecraft.core.BlockPos standingGardenCenter() {
+        var p = Minecraft.getInstance().player;
+        if (p == null) return null;
+        var lvl = p.level();
+        for (int dy = 0; dy <= 2; dy++) {
+            net.minecraft.core.BlockPos base = p.blockPosition().below(dy);
+            var st = lvl.getBlockState(base);
+            if (st.is(McSlimeBlocks.NUTRIENT_SOIL.get()) || st.is(McSlimeBlocks.GARDEN_RAIL.get())) {
+                // Find center of the 7x7 nutrient soil bed
+                int minX = base.getX(), maxX = base.getX(), minZ = base.getZ(), maxZ = base.getZ();
+                int y = st.is(McSlimeBlocks.GARDEN_RAIL.get()) ? base.getY() : base.getY();
+                for (int dx = -8; dx <= 8; dx++) {
+                    for (int dz = -8; dz <= 8; dz++) {
+                        for (int sy = -1; sy <= 1; sy++) {
+                            var sp = base.offset(dx, sy, dz);
+                            if (lvl.getBlockState(sp).is(McSlimeBlocks.NUTRIENT_SOIL.get())) {
+                                minX = Math.min(minX, sp.getX()); maxX = Math.max(maxX, sp.getX());
+                                minZ = Math.min(minZ, sp.getZ()); maxZ = Math.max(maxZ, sp.getZ());
+                                y = sp.getY();
+                            }
+                        }
+                    }
+                }
+                return new net.minecraft.core.BlockPos((minX + maxX) / 2, y, (minZ + maxZ) / 2);
+            }
+        }
+        return null;
+    }
+
+    private static Option gardenDeviceOption(String icon, String keyPrefix, int currentLv,
+                                             com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind kind, Runnable action) {
+        int max = com.pryuan.mcslime.ranch.GardenDevices.maxTier(kind);
+        if (currentLv == 0) {
+            return new Option(icon, tr(keyPrefix + "_on"), tr(keyPrefix + "_desc"),
+                    com.pryuan.mcslime.ranch.GardenDevices.installCost(kind), true, false, action);
+        }
+        if (currentLv < max) {
+            int nextLv = currentLv + 1;
+            return new Option(icon, tr(keyPrefix + "_up", nextLv), tr(keyPrefix + "_desc"),
+                    com.pryuan.mcslime.ranch.GardenDevices.upgradeCost(kind, nextLv), true, false, action);
+        }
+        return new Option(icon, tr(keyPrefix + "_max"), tr(keyPrefix + "_desc"), -1, false, false, () -> {});
     }
 
     private boolean standingOnGarden() {

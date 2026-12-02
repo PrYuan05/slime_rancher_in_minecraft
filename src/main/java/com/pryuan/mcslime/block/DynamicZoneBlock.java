@@ -72,6 +72,14 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
     );
     private static final VoxelShape TOWER_SHAFT_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 16.0, 14.5);
     private static final VoxelShape TOWER_TOP_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 14.0, 14.5);
+    private static final VoxelShape SCARECROW_SHAPE = Shapes.or(
+            Block.box(6, 0, 6, 10, 12, 10),
+            Block.box(3, 12, 3, 13, 22, 13)
+    );
+    private static final VoxelShape HARVESTER_SHAPE = Shapes.or(
+            Block.box(1, 0, 1, 15, 5, 15),
+            Block.box(2, 5, 2, 14, 15, 14)
+    );
     private static final VoxelShape SPRINKLER_SHAPE = Shapes.or(
             Block.box(3.0, 0.0, 3.0, 13.0, 3.0, 13.0),
             Block.box(7.0, 3.0, 7.0, 9.0, 16.0, 9.0)
@@ -186,6 +194,12 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.SPRINKLER) {
             return SPRINKLER_SHAPE;
         }
+        if (deviceKind == DynamicZoneBlockEntity.DeviceKind.SCARECROW) {
+            return SCARECROW_SHAPE;
+        }
+        if (deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
+            return HARVESTER_SHAPE;
+        }
         if (isThreeBlockTower()) {
             return switch (state.getValue(PART)) {
                 case LOWER -> TOWER_BASE_SHAPE;
@@ -278,7 +292,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         BlockPos basePos = resolveBasePos(state, pos);
         if (!level.isClientSide() && level.getBlockEntity(basePos) instanceof DynamicZoneBlockEntity be) {
-            if (deviceKind == DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) {
+            if ((deviceKind == DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR || deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER)) {
                 // Match the clicked face to the active panel order (Lv.1: front; Lv.2: front/back; Lv.3: front/CW/back/CCW)
                 var entries = be.getDisplayEntries();
                 Direction front = state.getValue(FACING);

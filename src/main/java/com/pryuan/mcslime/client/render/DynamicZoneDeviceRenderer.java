@@ -93,7 +93,8 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         state.slots.clear();
 
         if (state.kind != DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
-                && state.kind != DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) {
+                && state.kind != DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR
+                && state.kind != DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
             return;
         }
 
@@ -110,7 +111,11 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
 
         var entries = be.getDisplayEntries();
         int seed = (int) be.getBlockPos().asLong();
-        int maxShow = state.kind == DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR ? state.maxPlortTypes : 1;
+        int maxShow = switch (state.kind) {
+            case PLORT_COLLECTOR -> state.maxPlortTypes;
+            case HARVESTER -> Math.min(3, state.tierLevel + 1);
+            default -> 1;
+        };
         for (int i = 0; i < Math.min(entries.size(), maxShow); i++) {
             var e = entries.get(i);
             SlotVisual sv = new SlotVisual();
@@ -144,7 +149,8 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (state.kind != DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
-                && state.kind != DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) {
+                && state.kind != DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR
+                && state.kind != DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
             return;
         }
 
@@ -164,6 +170,19 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             float scaleBoost = 1.0F + pulse * 0.22F;
 
             drawScreenPanel(poseStack, collector, frontRot, 1.0625F, food.icon, "x" + food.count, 0xFFFFF5D0, light, hop * 0.25F, scaleBoost, 0.28F);
+        } else if (state.kind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
+            // 1-block Crop Harvester: show crop icon & count on the 3 non-nozzle faces (opposite, left, right)
+            Direction[] sides = new Direction[]{state.facing, state.facing.getClockWise(), state.facing.getCounterClockWise()};
+            float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.22F;
+            for (int i = 0; i < sides.length; i++) {
+                float rot = dirToYRot(sides[i]);
+                if (i < state.slots.size()) {
+                    SlotVisual sv = state.slots.get(i);
+                    drawScreenPanel(poseStack, collector, rot, 0.48F, 0.365F, sv.icon, "x" + sv.count, 0xFF9EFFC8, light, 0.0F, scaleBoost, 0.28F);
+                } else if (i == 0) {
+                    drawScreenPanel(poseStack, collector, rot, 0.48F, 0.365F, null, "0", 0xFF7D93A8, light, 0.0F, 1.0F, 0.28F);
+                }
+            }
         } else {
             // Plort Collector: Lv.1 = 1 panel (front), Lv.2 = 2 panels (front + opposite), Lv.3 = 4 panels (all 4 sides)
             // Dark-blue screen panel: y ∈ [0.8125, 1.4375], center y = 1.125, z = 0.46875
@@ -196,11 +215,27 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             float scaleBoost,
             float iconSize
     ) {
+        drawScreenPanel(poseStack, collector, yRotDeg, panelCenterY, 0.482F, icon, label, textColor, light, yHop, scaleBoost, iconSize);
+    }
+
+    private void drawScreenPanel(
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            float yRotDeg,
+            float panelCenterY,
+            float panelZ,
+            @Nullable ItemStackRenderState icon,
+            String label,
+            int textColor,
+            int light,
+            float yHop,
+            float scaleBoost,
+            float iconSize
+    ) {
         poseStack.pushPose();
         poseStack.translate(0.5, panelCenterY, 0.5);
         poseStack.rotateDegrees(Axis.YP, yRotDeg);
-        // Dark-blue panel face sits at 15.5/16 - 0.5 = 0.46875; place content cleanly at +0.482 right on the glass!
-        poseStack.translate(0.0, 0.0, 0.482);
+        poseStack.translate(0.0, 0.0, panelZ);
 
         if (icon != null) {
             poseStack.pushPose();

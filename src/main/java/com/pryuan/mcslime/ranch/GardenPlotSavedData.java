@@ -25,11 +25,20 @@ public class GardenPlotSavedData extends SavedData {
         ).apply(inst, ReplacedBlock::new));
     }
 
-    public record GardenRecord(BlockPos center, BlockPos domePos, List<ReplacedBlock> replacedBlocks) {
+    public record GardenRecord(BlockPos center, BlockPos domePos, List<ReplacedBlock> replacedBlocks, int soilLevel) {
+        public GardenRecord(BlockPos center, BlockPos domePos, List<ReplacedBlock> replacedBlocks) {
+            this(center, domePos, replacedBlocks, 0);
+        }
+
+        public GardenRecord withSoilLevel(int level) {
+            return new GardenRecord(center, domePos, replacedBlocks, Math.max(0, Math.min(2, level)));
+        }
+
         public static final Codec<GardenRecord> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 BlockPos.CODEC.fieldOf("center").forGetter(GardenRecord::center),
                 BlockPos.CODEC.fieldOf("dome_pos").forGetter(GardenRecord::domePos),
-                ReplacedBlock.CODEC.listOf().fieldOf("replaced").forGetter(GardenRecord::replacedBlocks)
+                ReplacedBlock.CODEC.listOf().fieldOf("replaced").forGetter(GardenRecord::replacedBlocks),
+                Codec.INT.optionalFieldOf("soil_level", 0).forGetter(GardenRecord::soilLevel)
         ).apply(inst, GardenRecord::new));
 
         public boolean contains(BlockPos p) {
@@ -58,6 +67,8 @@ public class GardenPlotSavedData extends SavedData {
     public static GardenPlotSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(TYPE);
     }
+
+    public List<GardenRecord> getGardens() { return gardens; }
 
     public void addGarden(GardenRecord record) {
         gardens.removeIf(g -> g.center().equals(record.center()));

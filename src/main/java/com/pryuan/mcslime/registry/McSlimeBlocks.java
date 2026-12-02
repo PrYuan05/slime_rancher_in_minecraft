@@ -47,6 +47,10 @@ public final class McSlimeBlocks {
     // (air_net_projector and solar_shield blocks removed: both are corral upgrades in the ranch menu now)
     public static final DeferredBlock<DynamicZoneBlock> PLORT_COLLECTOR =
             BLOCKS.registerBlock("plort_collector", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR, p));
+    public static final DeferredBlock<DynamicZoneBlock> SCARECROW =
+            BLOCKS.registerBlock("scarecrow", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.SCARECROW, p));
+    public static final DeferredBlock<DynamicZoneBlock> HARVESTER =
+            BLOCKS.registerBlock("harvester", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.HARVESTER, p));
     public static final DeferredBlock<DynamicZoneBlock> AUTO_FEEDER =
             BLOCKS.registerBlock("auto_feeder", p -> new DynamicZoneBlock(DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER, p));
     public static final DeferredBlock<DynamicZoneBlock> SLIME_MUSIC_BOX =
