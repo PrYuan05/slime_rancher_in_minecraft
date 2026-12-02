@@ -19,6 +19,28 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public final class VacpackEquipClient {
     private static double jetpackTakeoffY = Double.NaN;
     private static final double JETPACK_MAX_HEIGHT = 24.0D;
+    private static long lastPulseClientMs = 0L;
+    private static final long PULSE_COOLDOWN_MS = 2500L;
+
+    public static void markPulseUsed() { lastPulseClientMs = System.currentTimeMillis(); }
+
+    /** 1.0 = full 24-block climb remaining, 0.0 = reached 24-block ceiling. */
+    public static float jetpackRemainingFrac() {
+        var p = Minecraft.getInstance().player;
+        if (p == null || p.onGround() || p.isInWater() || Double.isNaN(jetpackTakeoffY)) return 1.0F;
+        double climbed = Math.max(0.0D, p.getY() - jetpackTakeoffY);
+        return (float) Math.max(0.0D, Math.min(1.0D, 1.0D - climbed / JETPACK_MAX_HEIGHT));
+    }
+
+    public static int jetpackRemainingBlocks() {
+        return Math.round(jetpackRemainingFrac() * (float) JETPACK_MAX_HEIGHT);
+    }
+
+    /** 1.0 = Pulse Wave ready, 0..1 = recharging. */
+    public static float pulseReadyFrac() {
+        long elapsed = System.currentTimeMillis() - lastPulseClientMs;
+        return elapsed >= PULSE_COOLDOWN_MS ? 1.0F : Math.max(0.0F, elapsed / (float) PULSE_COOLDOWN_MS);
+    }
 
     public static boolean isEquipped() {
         Minecraft mc = Minecraft.getInstance();

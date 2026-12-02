@@ -23,11 +23,14 @@ public final class StatBarsHud {
     public static void render(GuiGraphicsExtractor g, DeltaTracker dt) {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
-        if (p == null || mc.gui.hud.isHidden() || mc.gameMode == null || !mc.gameMode.canHurtPlayer()) return;
-        // Vacpack equipped (V): the big cards take the bottom, so all bars (and the XP bar) go into a column at the
-        // screen side chosen in the client config (left by default; right sits mid-height, clear of subtitles)
-        boolean vacMode = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).isEquipped()
+        if (p == null || mc.gui.hud.isHidden() || mc.gameMode == null) return;
+        var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        boolean vacMode = vac.isEquipped()
                 && p.getMainHandItem().getItem() instanceof com.pryuan.mcslime.item.VacpackItem;
+        boolean survival = mc.gameMode.canHurtPlayer();
+        boolean showJet = vac.hasJetpack() && (vacMode || !p.onGround());
+        boolean showPulse = vac.hasPulseWave() && (vacMode || VacpackEquipClient.pulseReadyFrac() < 1.0F);
+        if (!survival && !showJet && !showPulse) return;
         float hp = p.getHealth(), max = Math.max(1F, p.getMaxHealth()), abs = p.getAbsorptionAmount();
         String hpTxt = Mth.ceil(hp) + (abs > 0 ? "+" + Mth.ceil(abs) : "");
         int armor = p.getArmorValue();
@@ -40,14 +43,25 @@ public final class StatBarsHud {
             int x = right ? g.guiWidth() - W - 8 : 10;
             java.util.List<Runnable> rows = new java.util.ArrayList<>();
             int[] y = {0};
-            rows.add(() -> bar(g, mc, x, y[0], "hud_heart", hp / max, abs > 0 ? Math.min(1F, abs / max) : 0F, 0xFFF25C7E, hpTxt));
-            if (mount != null) rows.add(() -> bar(g, mc, x, y[0], "hud_mount", mount.getHealth() / Math.max(1F, mount.getMaxHealth()), 0F,
-                    0xFFF7A23B, String.valueOf(Mth.ceil(mount.getHealth()))));
-            else rows.add(() -> bar(g, mc, x, y[0], "hud_food", p.getFoodData().getFoodLevel() / 20F, 0F, 0xFFD9893A,
-                    String.valueOf(p.getFoodData().getFoodLevel())));
-            if (armor > 0) rows.add(() -> bar(g, mc, x, y[0], "hud_armor", armor / 20F, 0F, 0xFF8A93C6, String.valueOf(armor)));
-            if (showAir) rows.add(() -> bar(g, mc, x, y[0], "hud_air", Math.max(0, air) / (float) maxAir, 0F, 0xFF4FB6F0, Math.max(0, air) / 20 + "s"));
-            rows.add(() -> bar(g, mc, x, y[0], "hud_xp", p.experienceProgress, 0F, 0xFF6FD13A, "Lv " + p.experienceLevel));
+            if (survival) {
+                rows.add(() -> bar(g, mc, x, y[0], "hud_heart", hp / max, abs > 0 ? Math.min(1F, abs / max) : 0F, 0xFFF25C7E, hpTxt));
+                if (mount != null) rows.add(() -> bar(g, mc, x, y[0], "hud_mount", mount.getHealth() / Math.max(1F, mount.getMaxHealth()), 0F,
+                        0xFFF7A23B, String.valueOf(Mth.ceil(mount.getHealth()))));
+                else rows.add(() -> bar(g, mc, x, y[0], "hud_food", p.getFoodData().getFoodLevel() / 20F, 0F, 0xFFD9893A,
+                        String.valueOf(p.getFoodData().getFoodLevel())));
+                if (armor > 0) rows.add(() -> bar(g, mc, x, y[0], "hud_armor", armor / 20F, 0F, 0xFF8A93C6, String.valueOf(armor)));
+                if (showAir) rows.add(() -> bar(g, mc, x, y[0], "hud_air", Math.max(0, air) / (float) maxAir, 0F, 0xFF4FB6F0, Math.max(0, air) / 20 + "s"));
+                rows.add(() -> bar(g, mc, x, y[0], "hud_xp", p.experienceProgress, 0F, 0xFF6FD13A, "Lv " + p.experienceLevel));
+            }
+            if (showJet) {
+                float jf = VacpackEquipClient.jetpackRemainingFrac();
+                rows.add(() -> bar(g, mc, x, y[0], "jetpack", jf, 0F, 0xFF46C6E8, VacpackEquipClient.jetpackRemainingBlocks() + "m"));
+            }
+            if (showPulse) {
+                float pf = VacpackEquipClient.pulseReadyFrac();
+                String pt = pf >= 1.0F ? "READY" : String.format("%.1fs", (1.0F - pf) * 2.5F);
+                rows.add(() -> bar(g, mc, x, y[0], "pulse_wave", pf, 0F, 0xFFA66BFF, pt));
+            }
             if (right) {
                 y[0] = g.guiHeight() / 2 - 20;                       // mid-height, downwards
                 for (Runnable r : rows) { r.run(); y[0] += 16; }
@@ -61,23 +75,36 @@ public final class StatBarsHud {
         int cx = g.guiWidth() / 2, base = g.guiHeight() - 47;
         int lx = cx - 91, rx = cx + 91 - W;
 
-        // left column: health, armour
-        bar(g, mc, lx, base, "hud_heart", hp / max, abs > 0 ? Math.min(1F, abs / max) : 0F, 0xFFF25C7E, hpTxt);
-        if (armor > 0) bar(g, mc, lx, base - 15, "hud_armor", armor / 20F, 0F, 0xFF8A93C6, String.valueOf(armor));
-
-        // right column: food (or mount health while riding something alive), air
-        int ry = base;
-        if (mount != null) {
-            float mh = mount.getHealth(), mm = Math.max(1F, mount.getMaxHealth());
-            bar(g, mc, rx, ry, "hud_mount", mh / mm, 0F, 0xFFF7A23B, String.valueOf(Mth.ceil(mh)));
-        } else {
-            int food = p.getFoodData().getFoodLevel();
-            bar(g, mc, rx, ry, "hud_food", food / 20F, 0F, 0xFFD9893A, String.valueOf(food));
+        int ly = base, ry = base;
+        if (survival) {
+            bar(g, mc, lx, ly, "hud_heart", hp / max, abs > 0 ? Math.min(1F, abs / max) : 0F, 0xFFF25C7E, hpTxt);
+            ly -= 15;
+            if (armor > 0) {
+                bar(g, mc, lx, ly, "hud_armor", armor / 20F, 0F, 0xFF8A93C6, String.valueOf(armor));
+                ly -= 15;
+            }
+            if (mount != null) {
+                float mh = mount.getHealth(), mm = Math.max(1F, mount.getMaxHealth());
+                bar(g, mc, rx, ry, "hud_mount", mh / mm, 0F, 0xFFF7A23B, String.valueOf(Mth.ceil(mh)));
+            } else {
+                int food = p.getFoodData().getFoodLevel();
+                bar(g, mc, rx, ry, "hud_food", food / 20F, 0F, 0xFFD9893A, String.valueOf(food));
+            }
+            ry -= 15;
+            if (showAir) {
+                int secs = Math.max(0, air) / 20;
+                bar(g, mc, rx, ry, "hud_air", Math.max(0, air) / (float) maxAir, 0F, 0xFF4FB6F0, secs + "s");
+                ry -= 15;
+            }
         }
-        ry -= 15;
-        if (showAir) {
-            int secs = Math.max(0, air) / 20;
-            bar(g, mc, rx, ry, "hud_air", Math.max(0, air) / (float) maxAir, 0F, 0xFF4FB6F0, secs + "s");
+        if (showJet) {
+            float jf = VacpackEquipClient.jetpackRemainingFrac();
+            bar(g, mc, lx, ly, "jetpack", jf, 0F, 0xFF46C6E8, VacpackEquipClient.jetpackRemainingBlocks() + "m");
+        }
+        if (showPulse) {
+            float pf = VacpackEquipClient.pulseReadyFrac();
+            String pt = pf >= 1.0F ? "READY" : String.format("%.1fs", (1.0F - pf) * 2.5F);
+            bar(g, mc, rx, ry, "pulse_wave", pf, 0F, 0xFFA66BFF, pt);
         }
     }
 

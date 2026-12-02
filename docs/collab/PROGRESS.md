@@ -65,23 +65,27 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:18:12 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:30:31 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `121bc42` (`121bc423519b16ab47aa0d4bcf78a043065b1105`)
-- **Commit Timestamp**: `2026-12-02 12:18:11 +0000`
+- **Latest Commit**: `0778fef` (`0778fef2e6a35f8ec26cbb26cd4345b2d8c83474`)
+- **Commit Timestamp**: `2026-12-02 12:30:30 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix: restore McSlimeItems.java with 32-stack cap
+- **Commit Subject**: fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                     |  17 +-
- src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java | 291 ++++++++++++++++++++++++++++++++
- 2 files changed, 301 insertions(+), 7 deletions(-)
+docs/collab/PROGRESS.md                                         | 18 ++++++-------
+ src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java |  5 +++-
+ src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java | 42 ++++++++++++++++++++++++-----
+ src/main/java/com/pryuan/mcslime/item/VacpackItem.java          | 26 ++++--------------
+ src/main/java/com/pryuan/mcslime/vacpack/VacHotbar.java         | 35 ++++++++++++++++++------
+ 5 files changed, 79 insertions(+), 47 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
 - `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
 - `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
 - `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
@@ -91,5 +95,4 @@ docs/collab/PROGRESS.md                                     |  17 +-
 - `8dd40aa` (2026-12-02) feat(vacpack): water spray knocks back mobs, slimes, and items (and extinguishes fire) — PrYuan05
 - `b173121` (2026-12-02) fix(kookadoba): use exact 3D Kookadoba fruit model scaled from small to large in rosette center — PrYuan05
 - `5b98fd7` (2026-12-02) feat(kookadoba): redesign Kookadoba into a pineapple-style rosette plant instead of berry bush — PrYuan05
-- `ee0c3ba` (2026-12-02) fix: align kookadoba_log 6px model with hitbox and make wild crops/trees spawn reliably over grass — PrYuan05
 <!-- AUTO-SYNC:END -->

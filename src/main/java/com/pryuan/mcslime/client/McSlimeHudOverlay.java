@@ -97,7 +97,7 @@ public final class McSlimeHudOverlay {
         int pad = big ? 3 : 2;
         int wx = x + pad, wy = y + pad, ws = CW - pad * 2;
         gui.fill(wx, wy, wx + ws, wy + ws, 0xFF2D3657);
-        int full = water ? Math.max(1, vac.getWaterCapacity()) : Math.max(1, Math.min(cap, st.getMaxStackSize()));
+        int full = water ? Math.max(1, vac.getWaterCapacity()) : (vacSlot && st.getItem().getDefaultMaxStackSize() > 1 ? Math.max(1, cap) : Math.max(1, Math.min(cap, st.getMaxStackSize())));
         if (!empty) {
             int fillH = Math.max(1, Math.min(ws, Math.round(ws * Math.min(1.0F, amount / (float) full))));
             gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws, 0xD0000000 | col);
