@@ -65,34 +65,44 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 13:36:43 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 13:52:55 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `b4e2c8d` (`b4e2c8df7b145c90577eb1981ab6471807968ebf`)
-- **Commit Timestamp**: `2026-12-02 13:36:42 +0000`
+- **Latest Commit**: `7bcbedc` (`7bcbedc1479f35868954a9ca1e849caef2d2cac6`)
+- **Commit Timestamp**: `2026-12-02 13:52:55 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora
+- **Commit Subject**: feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                                     | 17 +++++++++--------
- src/main/java/com/pryuan/mcslime/block/SlimeCropBlock.java                  |  9 ++++++---
- src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java                 |  6 ++++--
- .../resources/data/mcslime/tags/worldgen/biome/has_flora_pogofruit.json     |  6 +++++-
- .../resources/data/mcslime/tags/worldgen/biome/has_flora_slime_carrot.json  |  6 +++++-
- .../resources/data/mcslime/worldgen/placed_feature/wild_gilded_ginger.json  |  2 +-
- src/main/resources/data/mcslime/worldgen/placed_feature/wild_odd_onion.json |  2 +-
- .../resources/data/mcslime/worldgen/placed_feature/wild_phase_lemon.json    |  2 +-
- src/main/resources/data/mcslime/worldgen/placed_feature/wild_pogofruit.json |  2 +-
- .../resources/data/mcslime/worldgen/placed_feature/wild_polaricherry.json   |  2 +-
- .../resources/data/mcslime/worldgen/placed_feature/wild_pomegranite.json    |  2 +-
- .../resources/data/mcslime/worldgen/placed_feature/wild_silver_parsnip.json |  2 +-
- .../resources/data/mcslime/worldgen/placed_feature/wild_slime_carrot.json   |  2 +-
- 13 files changed, 37 insertions(+), 23 deletions(-)
+docs/collab/PROGRESS.md                                         |   28 +-
+ src/main/java/com/pryuan/mcslime/client/StatBarsHud.java        |   21 +
+ .../java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java   |   15 +
+ src/main/resources/assets/mcslime/lang/en_us.json               |    3 +-
+ src/main/resources/assets/mcslime/lang/zh_tw.json               |    3 +-
+ src/main/resources/assets/mcslime/models/item/cuberry_3d.json   |  441 +++++--
+ .../resources/assets/mcslime/models/item/gilded_ginger_3d.json  |  815 ++++++++++---
+ .../resources/assets/mcslime/models/item/heart_beet_3d.json     |  691 +++++++++--
+ src/main/resources/assets/mcslime/models/item/kookadoba_3d.json |  743 +++++++++---
+ .../resources/assets/mcslime/models/item/mint_mango_3d.json     |  441 +++++--
+ .../resources/assets/mcslime/models/item/moondew_nectar_3d.json |  551 +++++++--
+ src/main/resources/assets/mcslime/models/item/oca_oca_3d.json   | 1433 ++++++++++++++++++-----
+ src/main/resources/assets/mcslime/models/item/odd_onion_3d.json |  881 +++++++++++---
+ .../resources/assets/mcslime/models/item/phase_lemon_3d.json    |  671 +++++++++--
+ src/main/resources/assets/mcslime/models/item/pogofruit_3d.json |  521 +++++++--
+ .../resources/assets/mcslime/models/item/polaricherry_3d.json   |  721 ++++++++++--
+ .../resources/assets/mcslime/models/item/pomegranite_3d.json    | 1672 ++++++++++++++++++++++-----
+ .../resources/assets/mcslime/models/item/prickle_pear_3d.json   | 1511 ++++++++++++++++++++----
+ .../resources/assets/mcslime/models/item/silver_parsnip_3d.json |  691 +++++++++--
+ .../resources/assets/mcslime/models/item/slime_carrot_3d.json   |  691 +++++++++--
+ .../resources/assets/mcslime/models/item/turbo_tater_3d.json    |  503 ++++++--
+ .../resources/assets/mcslime/models/item/water_lettuce_3d.json  |  673 ++++++++---
+ 22 files changed, 11275 insertions(+), 2445 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `7bcbedc` (2026-12-02) feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles — PrYuan05
 - `b4e2c8d` (2026-12-02) fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora — PrYuan05
 - `1cb3dba` (2026-12-02) fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water — PrYuan05
 - `a44ac59` (2026-12-02) fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards — PrYuan05
@@ -102,5 +112,4 @@ docs/collab/PROGRESS.md                                                     | 17
 - `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
 - `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
 - `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
-- `ca011de` (2026-12-02) fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields — PrYuan05
 <!-- AUTO-SYNC:END -->
