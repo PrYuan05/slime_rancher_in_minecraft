@@ -33,7 +33,9 @@ public final class McSlimeWorldgen {
             FEATURE_TYPES.register("wild_fruit_tree", () -> WildFruitTreeFeature.CODEC);
 
     private static boolean isWildSoil(BlockState below) {
-        return below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);
+        return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.PODZOL)
+                || below.is(Blocks.COARSE_DIRT) || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_BLOCK)
+                || below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);
     }
 
     private static boolean isReplaceableAir(WorldGenLevel level, BlockPos pos) {
@@ -60,7 +62,7 @@ public final class McSlimeWorldgen {
             BlockState mature = block.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE);
 
             int placed = 0;
-            for (int i = 0; i < 14 && placed < 6; i++) {
+            for (int i = 0; i < 20 && placed < 8; i++) {
                 BlockPos base = origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
                 for (int dy = 2; dy >= -2; dy--) {
                     BlockPos pos = base.above(dy);

@@ -77,10 +77,13 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int age = state.getValue(AGE);
-        boolean onNutrient = level.getBlockState(pos.below()).getBlock() instanceof NutrientSoilBlock;
+        BlockState below = level.getBlockState(pos.below());
+        boolean onNutrient = below.getBlock() instanceof NutrientSoilBlock;
+        boolean onFarm = onNutrient || below.is(Blocks.FARMLAND);
         if (age >= MAX_AGE) {
-            // SR2 garden behavior: ripe veggies pop out onto the soil as 3D items for vacuuming or slimes to eat!
-            if (random.nextInt(onNutrient ? 2 : 3) == 0) {
+            // Only cultivated crops (on Nutrient Soil / Farmland) auto-pop ripe veggies onto the ground;
+            // wild crops stay planted in the ground until harvested!
+            if (onFarm && random.nextInt(onNutrient ? 2 : 3) == 0) {
                 var nearby = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                         new net.minecraft.world.phys.AABB(pos).inflate(3.0D));
                 if (nearby.size() < 10) {

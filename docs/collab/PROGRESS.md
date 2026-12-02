@@ -65,23 +65,25 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 12:42:34 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 12:49:36 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `a44ac59` (`a44ac592d3b152244b5c40da23879324fdc53a91`)
-- **Commit Timestamp**: `2026-12-02 12:42:33 +0000`
+- **Latest Commit**: `1cb3dba` (`1cb3dbaaf721f5f788637a4eda2e9a68ea75c3af`)
+- **Commit Timestamp**: `2026-12-02 12:49:35 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards
+- **Commit Subject**: fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                        | 19 ++++++++-----------
- src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java |  6 +++---
- 2 files changed, 11 insertions(+), 14 deletions(-)
+docs/collab/PROGRESS.md                                     | 16 ++++++++--------
+ src/main/java/com/pryuan/mcslime/block/SlimeCropBlock.java  |  1 +
+ src/main/java/com/pryuan/mcslime/world/McSlimeWorldgen.java |  2 +-
+ 3 files changed, 10 insertions(+), 9 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `1cb3dba` (2026-12-02) fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water — PrYuan05
 - `a44ac59` (2026-12-02) fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards — PrYuan05
 - `f3ee687` (2026-12-02) fix(client): qualify McSlimeAttachments in McSlimeClient — PrYuan05
 - `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
@@ -91,5 +93,4 @@ docs/collab/PROGRESS.md                                        | 19 ++++++++----
 - `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
 - `ca011de` (2026-12-02) fix(vacpack): add JETPACK_FUEL and PULSE_COOLDOWN fields — PrYuan05
 - `3c2e42b` (2026-12-02) feat(vacpack): implement Jetpack (Space in air), Pulse Wave (G), and Tank Booster necessity (10->25->50->99) — PrYuan05
-- `1b908d3` (2026-12-02) fix(vacpack): use Entity.needsSync for MC 26.3 water knockback sync — PrYuan05
 <!-- AUTO-SYNC:END -->
