@@ -65,43 +65,25 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 13:52:55 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-02 13:55:37 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `7bcbedc` (`7bcbedc1479f35868954a9ca1e849caef2d2cac6`)
-- **Commit Timestamp**: `2026-12-02 13:52:55 +0000`
+- **Latest Commit**: `215d6c7` (`215d6c79fd6484bd09174b9997cf7c4fba064d7f`)
+- **Commit Timestamp**: `2026-12-02 13:55:36 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles
+- **Commit Subject**: fix(ui): remove slime HUD name/fullness overlay and paginate Slimepedia starter book cleanly
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |   28 +-
- src/main/java/com/pryuan/mcslime/client/StatBarsHud.java        |   21 +
- .../java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java   |   15 +
- src/main/resources/assets/mcslime/lang/en_us.json               |    3 +-
- src/main/resources/assets/mcslime/lang/zh_tw.json               |    3 +-
- src/main/resources/assets/mcslime/models/item/cuberry_3d.json   |  441 +++++--
- .../resources/assets/mcslime/models/item/gilded_ginger_3d.json  |  815 ++++++++++---
- .../resources/assets/mcslime/models/item/heart_beet_3d.json     |  691 +++++++++--
- src/main/resources/assets/mcslime/models/item/kookadoba_3d.json |  743 +++++++++---
- .../resources/assets/mcslime/models/item/mint_mango_3d.json     |  441 +++++--
- .../resources/assets/mcslime/models/item/moondew_nectar_3d.json |  551 +++++++--
- src/main/resources/assets/mcslime/models/item/oca_oca_3d.json   | 1433 ++++++++++++++++++-----
- src/main/resources/assets/mcslime/models/item/odd_onion_3d.json |  881 +++++++++++---
- .../resources/assets/mcslime/models/item/phase_lemon_3d.json    |  671 +++++++++--
- src/main/resources/assets/mcslime/models/item/pogofruit_3d.json |  521 +++++++--
- .../resources/assets/mcslime/models/item/polaricherry_3d.json   |  721 ++++++++++--
- .../resources/assets/mcslime/models/item/pomegranite_3d.json    | 1672 ++++++++++++++++++++++-----
- .../resources/assets/mcslime/models/item/prickle_pear_3d.json   | 1511 ++++++++++++++++++++----
- .../resources/assets/mcslime/models/item/silver_parsnip_3d.json |  691 +++++++++--
- .../resources/assets/mcslime/models/item/slime_carrot_3d.json   |  691 +++++++++--
- .../resources/assets/mcslime/models/item/turbo_tater_3d.json    |  503 ++++++--
- .../resources/assets/mcslime/models/item/water_lettuce_3d.json  |  673 ++++++++---
- 22 files changed, 11275 insertions(+), 2445 deletions(-)
+docs/collab/PROGRESS.md                                         | 47 +++++++++++++---------
+ src/main/java/com/pryuan/mcslime/client/StatBarsHud.java        | 20 ----------
+ .../java/com/pryuan/mcslime/client/screen/SlimepediaScreen.java | 60 ++++++++++++++++++++++++-----
+ 3 files changed, 78 insertions(+), 49 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `215d6c7` (2026-12-02) fix(ui): remove slime HUD name/fullness overlay and paginate Slimepedia starter book cleanly — PrYuan05
 - `7bcbedc` (2026-12-02) feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles — PrYuan05
 - `b4e2c8d` (2026-12-02) fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora — PrYuan05
 - `1cb3dba` (2026-12-02) fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water — PrYuan05
@@ -111,5 +93,4 @@ docs/collab/PROGRESS.md                                         |   28 +-
 - `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
 - `121bc42` (2026-12-02) fix: restore McSlimeItems.java with 32-stack cap — PrYuan05
 - `86fdd55` (2026-12-02) feat(vacpack): set Tank Booster progression 32 -> 48 -> 64 -> 99 (water 128) and update tests — PrYuan05
-- `8a3f1a0` (2026-12-02) feat(vacpack): cap plorts and SR produce at 10 outside Vacpack so Tank Booster (25/50/99) is essential — PrYuan05
 <!-- AUTO-SYNC:END -->

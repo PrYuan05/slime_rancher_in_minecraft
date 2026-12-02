@@ -9,16 +9,28 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.List;
 
 /**
- * Portable Slimepedia guidebook screen displaying all slimes, strict diets, villager buyers, and ranching guides.
- * Uses clean left-sidebar pagination and dynamic wrapped line heights so entries never overflow the panel.
+ * Portable Slimepedia guidebook screen displaying updated ranching guides and all 24 slime species.
+ * Supports category tabs (All / Guides / Slimes) and clean left-sidebar pagination.
  */
 public class SlimepediaScreen extends Screen {
-    private static final int PER_PAGE = 7;
+    private static final int PER_PAGE = 6;
+    private int filterTab = 0; // 0 = All, 1 = Guides, 2 = Slimes
     private int selectedIndex = 0;
     private int page = 0;
 
     public SlimepediaScreen() {
         super(Component.translatable("gui.mcslime.slimepedia.title"));
+    }
+
+    private List<SlimepediaEntryCatalog.Entry> filteredEntries() {
+        List<SlimepediaEntryCatalog.Entry> all = SlimepediaEntryCatalog.getAll();
+        if (filterTab == 1) {
+            return all.stream().filter(e -> !"Slimes".equals(e.category())).toList();
+        }
+        if (filterTab == 2) {
+            return all.stream().filter(e -> "Slimes".equals(e.category())).toList();
+        }
+        return all;
     }
 
     @Override
@@ -30,9 +42,23 @@ public class SlimepediaScreen extends Screen {
         clearWidgets();
         int left = this.width / 2 - 175;
         int top = this.height / 2 - 105;
-        List<SlimepediaEntryCatalog.Entry> entries = SlimepediaEntryCatalog.getAll();
+
+        // Category tabs on top-right of header
+        String[] tabLabels = {"全部", "指南", "史萊姆"};
+        for (int t = 0; t < 3; t++) {
+            final int tabIdx = t;
+            addRenderableWidget(CreamButton.cream(Component.literal(tabLabels[t]), b -> {
+                filterTab = tabIdx;
+                page = 0;
+                selectedIndex = 0;
+                rebuildEntries();
+            }).bounds(left + 178 + t * 56, top + 3, 52, 15).build());
+        }
+
+        List<SlimepediaEntryCatalog.Entry> entries = filteredEntries();
         int totalPages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
         page = Math.max(0, Math.min(page, totalPages - 1));
+        if (selectedIndex >= entries.size()) selectedIndex = 0;
 
         int start = page * PER_PAGE;
         int end = Math.min(entries.size(), start + PER_PAGE);
@@ -44,7 +70,7 @@ public class SlimepediaScreen extends Screen {
             if (label.length() > 11) label = label.substring(0, 10) + "…";
             addRenderableWidget(CreamButton.cream(Component.literal(label),
                     b -> this.selectedIndex = idx)
-                    .bounds(left + 6, top + 24 + (i - start) * 22, 118, 19).build());
+                    .bounds(left + 6, top + 24 + (i - start) * 25, 118, 21).build());
         }
 
         if (totalPages > 1) {
@@ -64,10 +90,10 @@ public class SlimepediaScreen extends Screen {
         int left = this.width / 2 - 175;
         int top = this.height / 2 - 105;
         gui.fill(left, top, left + 350, top + 210, 0xFFF6EBCB);
-        gui.fill(left + 128, top + 20, left + 344, top + 204, 0xFFEADBB4);
+        gui.fill(left + 128, top + 22, left + 344, top + 204, 0xFFEADBB4);
         gui.text(this.font, this.title, left + 10, top + 7, 0xFF8A5A1E, false);
 
-        List<SlimepediaEntryCatalog.Entry> entries = SlimepediaEntryCatalog.getAll();
+        List<SlimepediaEntryCatalog.Entry> entries = filteredEntries();
         int totalPages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
         if (totalPages > 1) {
             String pStr = (page + 1) + "/" + totalPages;
@@ -76,9 +102,9 @@ public class SlimepediaScreen extends Screen {
 
         if (selectedIndex >= 0 && selectedIndex < entries.size()) {
             SlimepediaEntryCatalog.Entry entry = entries.get(selectedIndex);
-            gui.text(this.font, Component.literal(entry.title()), left + 136, top + 28, 0xFF9A6A10, false);
-            gui.text(this.font, Component.literal(entry.subtitle()), left + 136, top + 41, 0xFF2E6E8E, false);
-            int y = top + 58;
+            gui.text(this.font, Component.literal(entry.title()), left + 136, top + 30, 0xFF9A6A10, false);
+            gui.text(this.font, Component.literal(entry.subtitle()), left + 136, top + 43, 0xFF2E6E8E, false);
+            int y = top + 60;
             int maxY = top + 196;
             for (String line : entry.lines()) {
                 List<FormattedCharSequence> wrapped = this.font.split(Component.literal(line), 200);
