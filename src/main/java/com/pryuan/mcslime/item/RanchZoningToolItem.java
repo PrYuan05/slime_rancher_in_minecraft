@@ -68,16 +68,16 @@ public class RanchZoningToolItem extends Item {
                 DRAFT_VERTICES.remove(id);
                 BOUND_DEVICES.remove(id);
                 player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.mode_" + DrawMode.values()[action].name().toLowerCase(java.util.Locale.ROOT)));
-                player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 1.4F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_BUTTON_PRESS.get(), 0.7F, 1.05F);
             }
             case 3 -> {
                 List<CorralZoneSavedData.Vertex2D> pts = DRAFT_VERTICES.get(id);
                 if (pts != null && !pts.isEmpty()) pts.removeLast();
-                player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.9F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_BUTTON_PRESS.get(), 0.7F, 0.95F);
             }
             case 4 -> {
                 DRAFT_VERTICES.remove(id);
-                player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.7F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_BUTTON_PRESS.get(), 0.7F, 0.85F);
             }
             case 5 -> removeGardenAt(player);
             case 6 -> upgradeGardenSoil(player);
@@ -200,7 +200,7 @@ public class RanchZoningToolItem extends Item {
                 center.getX() + 0.5, center.getY() + 1.2, center.getZ() + 0.5, 30, 2.5, 0.3, 2.5, 0);
         player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.garden_built"));
         player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.05F);
-        player.playSound(SoundEvents.BEACON_ACTIVATE, 0.55F, 1.5F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_BUILD_SPECIAL.get(), 0.70F, 1.0F);
         return true;
     }
 
@@ -375,7 +375,7 @@ public class RanchZoningToolItem extends Item {
                     pts.clear();
                     player.sendOverlayMessage(Component.literal("§a圓形圍欄已建立（半徑 " + String.format("%.1f", r) + " 格，T" + tier + "）！"));
                     player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.0F);
-                    player.playSound(SoundEvents.BEACON_ACTIVATE, 0.55F, 1.3F);
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_BUILD_PEN.get(), 0.75F, 1.0F);
                 }
             }
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
@@ -406,7 +406,7 @@ public class RanchZoningToolItem extends Item {
                 pts.clear();
                 player.sendOverlayMessage(Component.literal("§a多邊形圍欄已建立（面積 " + String.format("%.1f", area) + " 格²，T" + tier + "）！"));
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.0F);
-                player.playSound(SoundEvents.BEACON_ACTIVATE, 0.55F, 1.3F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_BUILD_PEN.get(), 0.75F, 1.0F);
                 if (player instanceof net.minecraft.server.level.ServerPlayer sp) syncDraft(sp);
                 return InteractionResult.SUCCESS;
             }

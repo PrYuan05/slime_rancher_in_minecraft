@@ -93,11 +93,14 @@ public final class ExtraEntityRenderers {
             super.extractRenderState(entity, state, partialTick);
             state.species = entity.getSpecies();
             float progress = Math.min(1.0F, (float) entity.getFedCount() / Math.max(1, entity.getFedGoal()));
-            state.expression = progress > 0.75F ? SlimeExpression.FEEDING : SlimeExpression.HUNGRY;
+            state.gulpT = entity.clientFeedAnimTicks > 0 ? Math.max(0.0F, 20.0F - (entity.clientFeedAnimTicks - partialTick)) : -1.0F;
+            state.expression = (state.gulpT >= 0.0F && state.gulpT < 10.0F) || progress > 0.75F
+                    ? SlimeExpression.FEEDING : SlimeExpression.HUNGRY;
             state.faceParams = SlimeFace.Expr.from(state.expression).params;
             state.bodyRot = net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
             state.scale = entity.getScale(); // Attributes.SCALE = 3.2D
             state.visualScale = 0.88F + progress * 0.22F; // 2.82x -> 3.52x swelling as fed!
+            state.squish = progress; // Carry feed progress for near-burst tremble
             state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
             state.isNight = entity.level().isDarkOutside();
 
@@ -146,7 +149,46 @@ public final class ExtraEntityRenderers {
 
                 poseStack.pushPose();
                 poseStack.rotateDegrees(com.mojang.math.Axis.YP, rotDeg);
-                poseStack.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
+                float sxz = 1.0F;
+                float sy = 1.0F;
+                float swayDeg = 0.0F;
+                if (state.gulpT >= 0.0F && state.gulpT <= 20.0F) {
+                    float t = state.gulpT;
+                    if (t < 5.0F) {
+                        // Gulp squash: wide & low as it swallows food
+                        float k = net.minecraft.util.Mth.sin((t / 5.0F) * net.minecraft.util.Mth.PI);
+                        sxz += 0.14F * k;
+                        sy -= 0.15F * k;
+                    } else if (t < 12.0F) {
+                        // Big chubby swell & joyful side sway
+                        float u = (t - 5.0F) / 7.0F;
+                        float swell = net.minecraft.util.Mth.sin(u * net.minecraft.util.Mth.PI);
+                        sxz += 0.11F * swell;
+                        sy += 0.13F * swell;
+                        swayDeg += 5.5F * net.minecraft.util.Mth.sin(u * net.minecraft.util.Mth.TWO_PI);
+                    } else {
+                        // Damped springy jelly wobble settling back
+                        float u = (t - 12.0F) / 8.0F;
+                        float damp = (float) Math.exp(-3.2F * u) * net.minecraft.util.Mth.cos(u * 2.5F * net.minecraft.util.Mth.PI);
+                        sxz += 0.08F * damp;
+                        sy -= 0.09F * damp;
+                        swayDeg += 3.0F * (1.0F - u) * net.minecraft.util.Mth.sin(u * net.minecraft.util.Mth.TWO_PI);
+                    }
+                }
+                // Near-burst strain tremble when >= 70% full
+                if (state.squish >= 0.70F) {
+                    float intensity = (state.squish - 0.70F) / 0.30F;
+                    float wob = net.minecraft.util.Mth.sin(state.ageInTicks * 1.8F) * 0.045F * intensity;
+                    sxz += wob;
+                    sy -= wob;
+                    swayDeg += net.minecraft.util.Mth.cos(state.ageInTicks * 2.1F) * 2.2F * intensity;
+                }
+                if (swayDeg != 0.0F) {
+                    poseStack.rotateDegrees(com.mojang.math.Axis.ZP, swayDeg);
+                }
+                float spXZ = SlimeTraitMeshes.speciesScaleXZ(state.species);
+                float spY = SlimeTraitMeshes.speciesScaleY(state.species);
+                poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
@@ -157,12 +199,18 @@ public final class ExtraEntityRenderers {
                     collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                             (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay));
                 }
+                // Render ALL species 3D traits (ears, tails, wings, spikes, crystals, lures, halos, tusks, etc.) at Gordo scale!
+                SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
+                        false, state.isNight, state.shellParams, 0.0F,
+                        state.ageInTicks / 20.0F, bodyLight, overlay);
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
 
                 if (state.faceParams != null) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
-                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D);
+                    boolean hasCatWhiskers = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
+                            || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
+                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers);
                     SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_MOUTH, surface));

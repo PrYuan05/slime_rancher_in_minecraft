@@ -18,6 +18,7 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float vacStretch = 1.0F;
     public float vacSpin = 0.0F;
     public boolean isNight = false;
+    public boolean isPetrified = false;
     /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
     public float gulpT = -1.0F;
     public final net.minecraft.client.renderer.item.ItemStackRenderState gulpItem = new net.minecraft.client.renderer.item.ItemStackRenderState();
@@ -29,4 +30,14 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public double faceDistSq = 0.0D;
     public float tarrBiteOpen = 0.0F;
     public java.util.List<QuantumTrail.View> quantumGhosts = java.util.List.of();   // Partner：Quantum 殘影
+    /** Smooth remaining skill animation ticks (0 = inactive). */
+    public float skillDervish = 0.0F;
+    public float skillBoom = 0.0F;
+    public float skillRockRoll = 0.0F;
+    public float skillAnglerFlash = 0.0F;
+    public float skillTangleVine = 0.0F;
+    public float skillTabbyWiggle = 0.0F;
+    public float skillSaberRoar = 0.0F;
+    public float skillTwinHop = 0.0F;
+    public float skillFlutterCalm = 0.0F;
 }

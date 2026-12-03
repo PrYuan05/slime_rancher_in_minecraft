@@ -83,6 +83,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.vacStretch = vacLook.stretch();
         state.vacSpin = vacLook.spinDeg();
         state.isNight = entity.level().isDarkOutside();
+        state.isPetrified = entity.isPetrified();
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
             state.gulpT = Math.max(0.0F, entity.tickCount - entity.clientGulpStart + partialTick);
@@ -96,6 +97,15 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.quantumGhosts = quantumTrail
                 ? QuantumTrail.update(entity, state.x, state.y, state.z, state.bodyRot, (entity.tickCount + partialTick) / 20.0F)
                 : java.util.List.of();
+        state.skillDervish = entity.clientDervishTicks > 0 ? Math.max(0.0F, entity.clientDervishTicks - partialTick) : 0.0F;
+        state.skillBoom = entity.clientBoomTicks > 0 ? Math.max(0.0F, entity.clientBoomTicks - partialTick) : 0.0F;
+        state.skillRockRoll = entity.clientRockRollTicks > 0 ? Math.max(0.0F, entity.clientRockRollTicks - partialTick) : 0.0F;
+        state.skillAnglerFlash = entity.clientAnglerFlashTicks > 0 ? Math.max(0.0F, entity.clientAnglerFlashTicks - partialTick) : 0.0F;
+        state.skillTangleVine = entity.clientTangleVineTicks > 0 ? Math.max(0.0F, entity.clientTangleVineTicks - partialTick) : 0.0F;
+        state.skillTabbyWiggle = entity.clientTabbyWiggleTicks > 0 ? Math.max(0.0F, entity.clientTabbyWiggleTicks - partialTick) : 0.0F;
+        state.skillSaberRoar = entity.clientSaberRoarTicks > 0 ? Math.max(0.0F, entity.clientSaberRoarTicks - partialTick) : 0.0F;
+        state.skillTwinHop = entity.clientTwinHopTicks > 0 ? Math.max(0.0F, entity.clientTwinHopTicks - partialTick) : 0.0F;
+        state.skillFlutterCalm = entity.clientFlutterCalmTicks > 0 ? Math.max(0.0F, entity.clientFlutterCalmTicks - partialTick) : 0.0F;
 
         ClientAnimHolder holder = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
         long now = System.nanoTime();
@@ -106,15 +116,21 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             holder.lastAnticipateSeq = entity.clientAnticipateSeq;
             holder.anim.anticipate();
         }
-        if (debugHoldLand) {
-            holder.anim.land();
+        if (state.isPetrified) {
+            // Freeze jelly wobble completely when turned into a solid stone statue
+            state.bodySquash01 = 0.0F;
+            state.shellParams = SlimeBodyMesh.Params.REST;
+            state.coreParams = SlimeBodyMesh.Params.REST;
         } else {
-            holder.anim.update(dt, entity.onGround());
+            if (debugHoldLand) {
+                holder.anim.land();
+            } else {
+                holder.anim.update(dt, entity.onGround());
+            }
+            state.shellParams = holder.anim.shell();
+            state.coreParams = holder.anim.core();
+            state.bodySquash01 = holder.anim.squash01();
         }
-
-        state.shellParams = holder.anim.shell();
-        state.coreParams = holder.anim.core();
-        state.bodySquash01 = holder.anim.squash01();
         state.bodyFrame = holder.frame;
 
         SlimeFace.Expr targetExpr = SlimeFace.Expr.from(state.expression);
@@ -224,6 +240,24 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             float[] gulpScale = gulpBody(state.gulpT);
             sxz *= gulpScale[0];
             sy *= gulpScale[1];
+
+            // Species skill body deformations (Boom swell, Sloomber sleepy breathing, Saber roar chest puff)
+            if (state.skillBoom > 0.01F) {
+                float bt = 1.0F - Mth.clamp(state.skillBoom / 22.0F, 0.0F, 1.0F);
+                float puff = 1.0F + 0.24F * Mth.sin(bt * Mth.PI);
+                sxz *= puff;
+                sy *= puff;
+            }
+            if (state.skillSaberRoar > 0.01F) {
+                float st = Mth.sin((1.0F - Mth.clamp(state.skillSaberRoar / 18.0F, 0.0F, 1.0F)) * Mth.PI);
+                sxz *= (1.0F + 0.14F * st);
+                sy *= (1.0F + 0.10F * st);
+            }
+            if (hasSloomber && state.expression == com.pryuan.mcslime.slime.SlimeExpression.SLEEPING) {
+                float breath = 0.045F * Mth.sin(animSec * 2.2F);
+                sxz *= (1.0F + breath);
+                sy *= (1.0F - breath * 0.8F);
+            }
             if (state.gulpT >= 0.0F && state.gulpT < com.pryuan.mcslime.entity.slime.BaseSlimeEntity.GULP_SPIT_AT && !state.gulpItem.isEmpty()) {
                 float t = state.gulpT;
                 float in = Mth.clamp(t / 7.0F, 0.0F, 1.0F);
@@ -246,8 +280,60 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 poseStack.popPose();
             }
 
+            // Petrified Ringtail: render as a solid, matte Minecraft stone statue (no jelly translucency, no gloss, no halo!)
+            if (state.isPetrified) {
+                poseStack.pushPose();
+                poseStack.rotateDegrees(Axis.YP, rotDeg);
+                poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeSkillVisuals.STONE_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, state.lightCoords, overlay));
+                if (state.faceParams != null) {
+                    SlimeBodyMesh.Params shellP = state.shellParams;
+                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D, false, false);
+                    SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
+                    collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
+                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, state.lightCoords, faceQuads, SlimeFace.L_LINE, SlimeFace.L_EYE, surface));
+                }
+                poseStack.popPose();
+                SlimeSkillVisuals.submitStoneStatueExtras(collector, poseStack, scale, rotDeg, state.lightCoords, overlay);
+                super.submit(state, poseStack, collector, camera);
+                return;
+            }
+
             poseStack.pushPose();
-            poseStack.rotateDegrees(Axis.YP, rotDeg);
+            // Skill-driven body rotation animations (Rock somersault roll, Dervish cyclone spin, Tabby wiggle, Saber rear-back, Twin 360 spin)
+            float extraYaw = 0.0F;
+            float extraPitch = 0.0F;
+            float extraRoll = 0.0F;
+            if (state.skillDervish > 0.01F) {
+                float dt = 1.0F - Mth.clamp(state.skillDervish / 42.0F, 0.0F, 1.0F);
+                extraYaw += dt * 1440.0F;
+                extraRoll += 12.0F * Mth.sin(dt * Mth.PI);
+            }
+            if (state.skillTwinHop > 0.01F) {
+                float tt = 1.0F - Mth.clamp(state.skillTwinHop / 16.0F, 0.0F, 1.0F);
+                extraYaw += tt * 360.0F;
+            }
+            if (state.skillRockRoll > 0.01F) {
+                float rt = 1.0F - Mth.clamp(state.skillRockRoll / 22.0F, 0.0F, 1.0F);
+                extraPitch -= rt * 720.0F;
+            }
+            if (state.skillTabbyWiggle > 0.01F) {
+                float wt = 1.0F - Mth.clamp(state.skillTabbyWiggle / 16.0F, 0.0F, 1.0F);
+                extraRoll += 16.0F * Mth.sin(wt * Mth.TWO_PI * 3.0F) * (1.0F - wt);
+            }
+            if (state.skillSaberRoar > 0.01F) {
+                float srt = 1.0F - Mth.clamp(state.skillSaberRoar / 18.0F, 0.0F, 1.0F);
+                extraPitch += 18.0F * Mth.sin(srt * Mth.PI);
+            }
+            poseStack.rotateDegrees(Axis.YP, rotDeg + extraYaw);
+            if (extraPitch != 0.0F || extraRoll != 0.0F) {
+                float pivotY = 0.375F * sy;
+                poseStack.translate(0.0F, pivotY, 0.0F);
+                if (extraPitch != 0.0F) poseStack.rotateDegrees(Axis.XP, extraPitch);
+                if (extraRoll != 0.0F) poseStack.rotateDegrees(Axis.ZP, extraRoll);
+                poseStack.translate(0.0F, -pivotY, 0.0F);
+            }
             poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
 
             // 1. Opaque inner jelly core (order 0)
@@ -354,6 +440,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
 
             poseStack.popPose();
+
+            // 6. 3D Skill Models & Ecological Aura Visuals (world-aligned around the slime, unaffected by body tumble)
+            SlimeSkillVisuals.submitAll(collector, poseStack, state, scale, rotDeg, animSec);
         }
         super.submit(state, poseStack, collector, camera);
     }

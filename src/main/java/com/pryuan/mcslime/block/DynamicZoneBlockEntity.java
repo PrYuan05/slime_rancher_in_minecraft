@@ -271,7 +271,8 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
                 10, 0.35, 0.15, 0.35, 0.08);
         level.sendParticles(ParticleTypes.SPLASH, box.getCenter().x, box.minY + 1.15, box.getCenter().z,
                 8, 2.2, 0.2, 2.2, 0.04);
-        level.playSound(null, worldPosition, SoundEvents.WEATHER_RAIN, SoundSource.BLOCKS, 0.22F, 1.45F);
+        level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.RANCH_SPRINKLER.get(),
+                SoundSource.BLOCKS, 0.45F, 0.95F + level.getRandom().nextFloat() * 0.1F);
     }
 
     private void tickAirNet(ServerLevel level) {
@@ -400,7 +401,8 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
                 level.sendParticles(ParticleTypes.WITCH, slime.getX(), slime.getY() + 0.5, slime.getZ(), 4, 0.25, 0.2, 0.25, 0.03);
                 level.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.15, worldPosition.getZ() + 0.5,
                         3, 0.2, 0.15, 0.2, 0.02);
-                level.playSound(null, worldPosition.above(), SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.35F, 1.35F);
+                level.playSound(null, worldPosition.above(), com.pryuan.mcslime.registry.McSlimeSounds.RANCH_SCARESLIME_HIT.get(),
+                        SoundSource.BLOCKS, 0.65F, 1.0F);
             }
         }
     }

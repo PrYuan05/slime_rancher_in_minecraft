@@ -76,7 +76,8 @@ public final class SlimeAbilities {
         }
         level.sendParticles(McSlimeParticles.SHOCKWAVE.get(), c.x, c.y, c.z, 1, 0, 0, 0, 0);
         level.sendParticles(McSlimeParticles.BOOM_SPARK.get(), c.x, c.y, c.z, 14, 0.3, 0.2, 0.3, 0.25);
-        s.playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.5F, 1.5F);
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_BOOM_PULSE);
+        s.playSound(McSlimeSounds.SLIME_BOOM_EXPLODE.get(), 0.75F, 1.0F);
     }
 
     /** Rad: nearby creatures glow for a moment; agitated Rads also make players queasy. */
@@ -103,6 +104,7 @@ public final class SlimeAbilities {
     private static void tanglePull(BaseSlimeEntity s, ServerLevel level) {
         List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(6.5D),
                 it -> s.canEatItem(it.getItem()));
+        boolean pulledAny = false;
         for (ItemEntity it : items) {
             Vec3 d = s.position().add(0, 0.3, 0).subtract(it.position());
             double len = d.length();
@@ -110,6 +112,13 @@ public final class SlimeAbilities {
             it.setDeltaMovement(it.getDeltaMovement().add(d.scale(0.11D / len)).add(0, 0.04, 0));
             Vec3 mid = it.position().add(d.scale(0.5D));
             level.sendParticles(McSlimeParticles.PETAL.get(), mid.x, mid.y + 0.2, mid.z, 1, 0.1, 0.1, 0.1, 0);
+            pulledAny = true;
+        }
+        if (pulledAny) {
+            level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TANGLE_VINE);
+            if (s.getRandom().nextFloat() < 0.35F) {
+                s.playSound(McSlimeSounds.SLIME_TANGLE_VINE.get(), 0.60F, 0.95F + s.getRandom().nextFloat() * 0.12F);
+            }
         }
     }
 
@@ -121,7 +130,7 @@ public final class SlimeAbilities {
             it.setDeltaMovement(it.getDeltaMovement().add(tangent).add(0, 0.32D, 0));
         }
         TORNADO.put(s, 40);                       // the tornado keeps spinning for 2 s (tickTornado)
-        s.playSound(SoundEvents.BREEZE_WHIRL, 0.8F, 1.1F);
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_DERVISH_TORNADO);
     }
 
     private static final java.util.Map<BaseSlimeEntity, Integer> TORNADO = new java.util.WeakHashMap<>();
@@ -137,15 +146,16 @@ public final class SlimeAbilities {
         TORNADO.put(s, left - 1);
         double spin = (40 - left) * 0.45D;
         double sc = s.getScale();
-        for (int strand = 0; strand < 3; strand++) {
-            for (int i = 0; i < 16; i++) {
-                double h = i * 0.25D * sc;
-                double a = spin + strand * (Math.PI * 2 / 3) + h * 2.2D;
-                double r = (0.35D + h * 0.38D) * sc;
-                double x = s.getX() + Math.cos(a) * r, z = s.getZ() + Math.sin(a) * r;
-                // tangential + upward motion: streaks swirl round and climb
-                level.sendParticles(McSlimeParticles.WIND.get(), x, s.getY() + 0.1 + h, z, 0,
-                        -Math.sin(a) * 0.22, 0.09, Math.cos(a) * 0.22, 1.0);
+        if (left % 3 == 0) {
+            for (int strand = 0; strand < 2; strand++) {
+                for (int i = 0; i < 5; i++) {
+                    double h = (0.4D + i * 0.95D) * sc;
+                    double a = spin + strand * Math.PI + h * 1.6D;
+                    double r = (0.65D + h * 0.42D) * sc;
+                    double x = s.getX() + Math.cos(a) * r, z = s.getZ() + Math.sin(a) * r;
+                    level.sendParticles(McSlimeParticles.WIND.get(), x, s.getY() + 0.1 + h, z, 0,
+                            -Math.sin(a) * 0.24, 0.09, Math.cos(a) * 0.24, 1.0);
+                }
             }
         }
         // the funnel lifts: the Dervish rides up its own tornado, nearby creatures get swept round and up
@@ -175,9 +185,9 @@ public final class SlimeAbilities {
         }
         s.needsSync = true;
 
-        if (left % 4 == 0) {                      // dust kicked up at the base, gusts thrown off the top
-            level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 0.15, s.getZ(), 6, 0.5 * sc, 0.05, 0.5 * sc, 0.06);
-            level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 3.8 * sc, s.getZ(), 4, 1.2 * sc, 0.2, 1.2 * sc, 0.12);
+        if (left % 8 == 0) {                      // light dust accent at base and top
+            level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 0.2, s.getZ(), 2, 0.7 * sc, 0.08, 0.7 * sc, 0.06);
+            level.sendParticles(McSlimeParticles.WIND.get(), s.getX(), s.getY() + 4.5 * sc, s.getZ(), 2, 1.6 * sc, 0.2, 1.6 * sc, 0.12);
         }
     }
 
@@ -190,7 +200,7 @@ public final class SlimeAbilities {
             if (s.randomTeleport(x, s.getY(), z, false, st -> true)) {
                 level.sendParticles(McSlimeParticles.QUANTUM.get(), from.x, from.y + 0.4, from.z, 10, 0.3, 0.3, 0.3, 0.02);
                 level.sendParticles(McSlimeParticles.QUANTUM.get(), s.getX(), s.getY() + 0.4, s.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
-                s.playSound(SoundEvents.CHORUS_FRUIT_TELEPORT, 0.4F, 1.6F);
+                s.playSound(McSlimeSounds.PORTAL_DEPART.get(), 0.45F, 1.35F);
                 return;
             }
         }
@@ -208,6 +218,8 @@ public final class SlimeAbilities {
                 s.needsSync = true;
                 s.boostHappyTicks(40);
                 s.setExpression(SlimeExpression.HAPPY);
+                level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TABBY_BOOP);
+                s.playSound(McSlimeSounds.SLIME_TABBY_WIGGLE.get(), 0.65F, 0.96F + s.getRandom().nextFloat() * 0.10F);
                 level.sendParticles(ParticleTypes.HEART, s.getX(), s.getY() + 0.7, s.getZ(), 2, 0.2, 0.2, 0.2, 0.02);
             }
         }
@@ -219,11 +231,13 @@ public final class SlimeAbilities {
         if (s.hurtTime > 0 || nearPrey || s.getAgitation() >= 55) {
             if (s.hasEffect(MobEffects.INVISIBILITY)) {
                 s.removeEffect(MobEffects.INVISIBILITY);
+                s.playSound(McSlimeSounds.SLIME_HUNTER_APPEAR.get(), 0.7F, 1.0F);
             }
             return;
         }
-        if (s.getRandom().nextFloat() < 0.45F) {
+        if (!s.hasEffect(MobEffects.INVISIBILITY) && s.getRandom().nextFloat() < 0.45F) {
             s.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 75, 0, true, false));
+            s.playSound(McSlimeSounds.SLIME_HUNTER_VANISH.get(), 0.65F, 1.0F);
         }
     }
 
@@ -234,7 +248,8 @@ public final class SlimeAbilities {
         double dx = -Math.sin(yaw), dz = Math.cos(yaw);
         s.setDeltaMovement(dx * 0.52D, 0.14D, dz * 0.52D);
         s.needsSync = true;
-        s.playSound(SoundEvents.STONE_STEP, 0.7F, 0.8F);
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_ROCK_ROLL);
+        s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.70F, 0.92F + s.getRandom().nextFloat() * 0.12F);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(1.5D),
                 e -> e != s && !(e instanceof BaseSlimeEntity))) {
             e.push(dx * 0.45D, 0.22D, dz * 0.45D);
@@ -261,7 +276,8 @@ public final class SlimeAbilities {
             m.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false));
         }
         level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.9, s.getZ(), 10, 0.5, 0.4, 0.5, 0.03);
-        s.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.6F);
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_ANGLER_FLASH);
+        s.playSound(McSlimeSounds.SLIME_ANGLER_FLASH.get(), 0.75F, 1.0F);
     }
 
     /** Flutter: calms down and flutters gently when near flowers. */
@@ -271,6 +287,10 @@ public final class SlimeAbilities {
             if (level.getBlockState(pos).is(BlockTags.FLOWERS)) {
                 s.calmDown(8);
                 s.boostHappyTicks(35);
+                level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_FLUTTER_CALM);
+                if (s.getRandom().nextFloat() < 0.40F) {
+                    s.playSound(McSlimeSounds.SLIME_FLUTTER_CALM.get(), 0.55F, 1.0F);
+                }
                 level.sendParticles(McSlimeParticles.PETAL.get(), s.getX(), s.getY() + 0.6, s.getZ(), 3, 0.35, 0.25, 0.35, 0.02);
                 return;
             }
@@ -286,6 +306,9 @@ public final class SlimeAbilities {
                 s.calmDown(10);
                 s.boostHappyTicks(45);
                 s.triggerHappyVoice(0.35F);
+                if (s.getRandom().nextFloat() < 0.45F) {
+                    s.playSound(McSlimeSounds.SLIME_FIRE_AURA.get(), 0.55F, 0.96F + s.getRandom().nextFloat() * 0.10F);
+                }
                 level.sendParticles(McSlimeParticles.EMBER.get(), s.getX(), s.getY() + 0.6, s.getZ(), 5, 0.3, 0.25, 0.3, 0.03);
                 return;
             }
@@ -310,6 +333,7 @@ public final class SlimeAbilities {
         SRChickenEntity prey = hens.getFirst();
         Vec3 d = prey.position().subtract(s.position());
         double len = Math.max(0.5D, d.length());
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_SABER_ROAR);
         s.playSound(McSlimeSounds.SLIME_SABER_ROAR.get(), 0.75F, 0.95F + s.getRandom().nextFloat() * 0.1F);
         if (s.onGround()) {
             s.setDeltaMovement(d.x / len * 0.48D, 0.42D, d.z / len * 0.48D);
@@ -335,6 +359,7 @@ public final class SlimeAbilities {
         if (!s.onGround() && !s.isInWater() && v.y < 0.05D && v.y > -0.15D && s.getRandom().nextFloat() < 0.25F) {
             s.setDeltaMovement(v.x * 1.1D, 0.28D, v.z * 1.1D);
             s.needsSync = true;
+            level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TWIN_HOP);
             level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.2, s.getZ(), 5, 0.3, 0.1, 0.3, 0.02);
         }
     }
@@ -408,15 +433,13 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.TANGLE) && r.nextInt(45) == 0) {
             level.addParticle(McSlimeParticles.PETAL.get(), x, top + 0.1, z, (r.nextDouble() - 0.5) * 0.05, 0.02, (r.nextDouble() - 0.5) * 0.05);
         }
-        if (s.hasSpecies(SlimeSpecies.DERVISH)) {
-            // a constant little cyclone around its base: three strands per tick spiralling up
-            for (int k = 0; k < 3; k++) {
-                double a = (s.tickCount * 0.55D + k * Math.PI * 2 / 3) % (Math.PI * 2);
-                double h = r.nextDouble() * 0.9D * scale;
-                double rad = w * (1.6D + h * 1.2D);
-                level.addParticle(McSlimeParticles.WIND.get(), x + Math.cos(a) * rad, y + 0.05 + h, z + Math.sin(a) * rad,
-                        -Math.sin(a) * 0.09, 0.035, Math.cos(a) * 0.09);
-            }
+        if (s.hasSpecies(SlimeSpecies.DERVISH) && s.tickCount % 2 == 0) {
+            // light ambient breeze swirl around its base
+            double a = (s.tickCount * 0.55D) % (Math.PI * 2);
+            double h = r.nextDouble() * 0.85D * scale;
+            double rad = w * (1.6D + h * 1.2D);
+            level.addParticle(McSlimeParticles.WIND.get(), x + Math.cos(a) * rad, y + 0.08 + h, z + Math.sin(a) * rad,
+                    -Math.sin(a) * 0.09, 0.035, Math.cos(a) * 0.09);
         }
         if (s.hasSpecies(SlimeSpecies.QUANTUM) && r.nextInt(10) == 0) {
             level.addParticle(McSlimeParticles.QUANTUM.get(), x + (r.nextDouble() - 0.5) * w * 2.4, y + r.nextDouble() * scale,

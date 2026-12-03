@@ -1,207 +1,76 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "navy": "mcslime:block/navy_panel",
-    "band": "mcslime:block/metal_band",
-    "wood": "mcslime:block/scarecrow_wood",
-    "tarr_body": "mcslime:block/scarecrow_tarr_body",
-    "tarr_face": "mcslime:block/scarecrow_tarr_face",
-    "cream": "mcslime:block/cream_panel",
-    "lime": "mcslime:block/lime_light",
-    "particle": "mcslime:block/scarecrow_tarr_face"
-  },
-  "elements": [
-    {
-      "from": [
-        4,
-        0,
-        4
-      ],
-      "to": [
-        12,
-        2,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#navy"
-        },
-        "south": {
-          "texture": "#navy"
-        },
-        "east": {
-          "texture": "#navy"
-        },
-        "west": {
-          "texture": "#navy"
-        },
-        "up": {
-          "texture": "#band"
-        },
-        "down": {
-          "texture": "#navy"
-        }
-      }
-    },
-    {
-      "from": [
-        6.5,
-        2,
-        6.5
-      ],
-      "to": [
-        9.5,
-        12,
-        9.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        9,
-        7
-      ],
-      "to": [
-        14,
-        11,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#band"
-        },
-        "west": {
-          "texture": "#band"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        11.5,
-        4
-      ],
-      "to": [
-        12,
-        19.5,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#tarr_face"
-        },
-        "south": {
-          "texture": "#tarr_body"
-        },
-        "east": {
-          "texture": "#tarr_body"
-        },
-        "west": {
-          "texture": "#tarr_body"
-        },
-        "up": {
-          "texture": "#tarr_body"
-        },
-        "down": {
-          "texture": "#tarr_body"
-        }
-      }
-    },
-    {
-      "from": [
-        2.5,
-        19.5,
-        2.5
-      ],
-      "to": [
-        13.5,
-        20.5,
-        13.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cream"
-        },
-        "south": {
-          "texture": "#cream"
-        },
-        "east": {
-          "texture": "#cream"
-        },
-        "west": {
-          "texture": "#cream"
-        },
-        "up": {
-          "texture": "#cream"
-        },
-        "down": {
-          "texture": "#band"
-        }
-      }
-    },
-    {
-      "from": [
-        5.5,
-        20.5,
-        5.5
-      ],
-      "to": [
-        10.5,
-        21.5,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lime"
-        },
-        "south": {
-          "texture": "#lime"
-        },
-        "east": {
-          "texture": "#lime"
-        },
-        "west": {
-          "texture": "#lime"
-        },
-        "up": {
-          "texture": "#cream"
-        },
-        "down": {
-          "texture": "#cream"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"texture_size": [64, 64],
+	"textures": {
+		"5": "mcslime:block/scarecrow_tarr_body",
+		"navy": "mcslime:block/navy_panel",
+		"band": "mcslime:block/metal_band",
+		"wood": "mcslime:block/scarecrow_wood",
+		"particle": "mcslime:block/scarecrow_tarr_body"
+	},
+	"elements": [
+		{
+			"from": [4, 0, 4],
+			"to": [12, 2, 12],
+			"faces": {
+				"north": {"uv": [4, 14, 12, 16], "texture": "#navy"},
+				"east": {"uv": [4, 14, 12, 16], "texture": "#navy"},
+				"south": {"uv": [4, 14, 12, 16], "texture": "#navy"},
+				"west": {"uv": [4, 14, 12, 16], "texture": "#navy"},
+				"up": {"uv": [4, 4, 12, 12], "texture": "#band"},
+				"down": {"uv": [4, 4, 12, 12], "texture": "#navy"}
+			}
+		},
+		{
+			"from": [6.5, 2, 6.5],
+			"to": [9.5, 12, 9.5],
+			"faces": {
+				"north": {"uv": [6.5, 4, 9.5, 14], "texture": "#wood"},
+				"east": {"uv": [6.5, 4, 9.5, 14], "texture": "#wood"},
+				"south": {"uv": [6.5, 4, 9.5, 14], "texture": "#wood"},
+				"west": {"uv": [6.5, 4, 9.5, 14], "texture": "#wood"},
+				"up": {"uv": [6.5, 6.5, 9.5, 9.5], "texture": "#wood"},
+				"down": {"uv": [6.5, 6.5, 9.5, 9.5], "texture": "#wood"}
+			}
+		},
+		{
+			"from": [2, 8.25, 7],
+			"to": [14, 10.25, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, -0.75, 0]},
+			"faces": {
+				"north": {"uv": [2, 5.75, 14, 7.75], "texture": "#wood"},
+				"east": {"uv": [7, 5.75, 9, 7.75], "texture": "#band"},
+				"south": {"uv": [2, 5.75, 14, 7.75], "texture": "#wood"},
+				"west": {"uv": [7, 5.75, 9, 7.75], "texture": "#band"},
+				"up": {"uv": [2, 7, 14, 9], "texture": "#wood"},
+				"down": {"uv": [2, 7, 14, 9], "texture": "#wood"}
+			}
+		},
+		{
+			"from": [4, 12.5, 4],
+			"to": [12, 19.5, 12],
+			"faces": {
+				"north": {"uv": [3, 3.5, 5, 5.5], "texture": "#5"},
+				"east": {"uv": [0, 4.5, 2, 6.5], "texture": "#5"},
+				"south": {"uv": [5, 3.5, 7, 5.5], "texture": "#5"},
+				"west": {"uv": [2, 5.5, 4, 7.5], "texture": "#5"},
+				"up": {"uv": [4, 5.5, 6, 7.5], "texture": "#5"},
+				"down": {"uv": [6, 0, 8, 2], "texture": "#5"}
+			}
+		},
+		{
+			"from": [2, 11.5, 3.4],
+			"to": [14, 18.5, 12.6],
+			"faces": {
+				"north": {"uv": [3, 0, 6, 1.75], "texture": "#5"},
+				"east": {"uv": [6, 5.5, 8.25, 7.25], "texture": "#5"},
+				"south": {"uv": [3, 1.75, 6, 3.5], "texture": "#5"},
+				"west": {"uv": [7, 2, 9.25, 3.75], "texture": "#5"},
+				"up": {"uv": [0, 0, 3, 2.25], "texture": "#5"},
+				"down": {"uv": [0, 2.25, 3, 4.5], "texture": "#5"}
+			}
+		}
+	]
 }

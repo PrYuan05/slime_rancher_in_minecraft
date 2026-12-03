@@ -2,12 +2,13 @@ package com.pryuan.mcslime.entity.slime;
 
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -31,16 +32,26 @@ import java.util.List;
  * - Largo-sized (1.8x normal slime) with wide-open chomping bite animation when lunging/attacking/devouring
  * - Weak to water (Vacpack water stream or water contact quickly extinguishes it)
  */
-public class TarrSlimeEntity extends PathfinderMob {
+public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper {
     public static final int BITE_DURATION_TICKS = 14;
     private static final EntityDataAccessor<Integer> DATA_BITE_TICKS =
             SynchedEntityData.defineId(TarrSlimeEntity.class, EntityDataSerializers.INT);
 
     private int hungerDecayTicks = 0;
     private int prevBiteTicks = 0;
+    private net.minecraft.world.phys.Vec3 hopTarget = null;
+    private double hopSpeed = 0.0D;
+    private int hopCooldown = 10;
 
     public TarrSlimeEntity(EntityType<? extends TarrSlimeEntity> type, Level level) {
         super(type, level);
+        this.moveControl = new SlimeHopMoveControl(this, this);
+    }
+
+    @Override
+    public void setHopTarget(net.minecraft.world.phys.Vec3 target, double speed) {
+        this.hopTarget = target;
+        this.hopSpeed = speed;
     }
 
     @Override
@@ -102,9 +113,12 @@ public class TarrSlimeEntity extends PathfinderMob {
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
-    /** Slimes are bouncy: no fall damage. */
+    /** Slimes are bouncy: no fall damage, heavy splat on high drops. */
     @Override
     public boolean causeFallDamage(double fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        if (!this.level().isClientSide() && fallDistance > 1.8D) {
+            playSound(McSlimeSounds.SLIME_SPLAT_HEAVY.get(), 0.75F, 0.82F + random.nextFloat() * 0.12F);
+        }
         return false;
     }
 
@@ -121,7 +135,7 @@ public class TarrSlimeEntity extends PathfinderMob {
         if (this.level() instanceof ServerLevel serverLevel) {
             this.hurtServer(serverLevel, damageSources().drown(), 12.0F);
             serverLevel.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.6, getZ(), 12, 0.4, 0.4, 0.4, 0.08);
-            playSound(SoundEvents.FIRE_EXTINGUISH, 1.0F, 1.1F);
+            playSound(McSlimeSounds.TARR_FEAR.get(), 1.0F, 1.0F);
         }
     }
 
@@ -139,16 +153,10 @@ public class TarrSlimeEntity extends PathfinderMob {
             com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
         }
 
-        // pounce: when chasing a target on the ground, lunge forward with a hop now and then
-        LivingEntity chase = getTarget();
-        if (chase != null && chase.isAlive() && this.onGround() && !isNoAi() && this.tickCount % 24 == 0) {
-            double dsq = distanceToSqr(chase);
-            if (dsq > 2.0D && dsq < 64.0D) {
-                net.minecraft.world.phys.Vec3 d = chase.position().subtract(this.position());
-                double len = Math.sqrt(dsq);
-                this.setDeltaMovement(d.x / len * 0.5D, 0.42D, d.z / len * 0.5D);
-                this.needsSync = true;
-                triggerBite();
+        // Hop-driven movement (no horizontal sliding): aggressive leaps when chasing, bouncy hops when wandering
+        if (this.onGround() && !isNoAi()) {
+            if (--hopCooldown <= 0) {
+                performTarrHop();
             }
         }
 
@@ -177,13 +185,14 @@ public class TarrSlimeEntity extends PathfinderMob {
                 victim.discard();
                 triggerBite();
                 hungerDecayTicks = 0;
-                playSound(SoundEvents.GENERIC_EAT.value(), 1.1F, 0.6F);
+                playSound(McSlimeSounds.TARR_CHOMP.get(), 1.1F, 1.0F);
                 int nearbyTarrs = serverLevel.getEntitiesOfClass(TarrSlimeEntity.class, getBoundingBox().inflate(16.0D)).size();
                 if (nearbyTarrs < 6) {
                     TarrSlimeEntity clone = McSlimeEntities.TARR_SLIME.get().create(serverLevel, EntitySpawnReason.REINFORCEMENT);
                     if (clone != null) {
                         clone.setPos(getX() + (random.nextDouble() - 0.5), getY() + 0.3, getZ() + (random.nextDouble() - 0.5));
                         serverLevel.addFreshEntity(clone);
+                        playSound(McSlimeSounds.TARR_INFECT.get(), 0.95F, 1.0F);
                     }
                 }
             }
@@ -194,5 +203,76 @@ public class TarrSlimeEntity extends PathfinderMob {
         if (serverLevel.canSeeSky(blockPosition()) && !serverLevel.isDarkOutside() && hungerDecayTicks > 400 && this.tickCount % 40 == 0) {
             this.hurtServer(serverLevel, damageSources().onFire(), 2.0F);
         }
+    }
+
+    private void performTarrHop() {
+        LivingEntity chase = getTarget();
+        net.minecraft.world.phys.Vec3 dir = null;
+        double distSq = 0.0D;
+        boolean chasing = chase != null && chase.isAlive();
+        if (chasing) {
+            net.minecraft.world.phys.Vec3 d = new net.minecraft.world.phys.Vec3(chase.getX() - getX(), 0.0D, chase.getZ() - getZ());
+            distSq = d.lengthSqr();
+            if (distSq > 0.04D) {
+                dir = d.normalize();
+            }
+        } else if (hopTarget != null) {
+            net.minecraft.world.phys.Vec3 d = new net.minecraft.world.phys.Vec3(hopTarget.x - getX(), 0.0D, hopTarget.z - getZ());
+            distSq = d.lengthSqr();
+            if (distSq > 0.09D) {
+                dir = d.normalize();
+            }
+        }
+        if (dir == null) {
+            double ang = random.nextDouble() * Math.PI * 2.0D;
+            dir = new net.minecraft.world.phys.Vec3(Math.cos(ang), 0.0D, Math.sin(ang));
+        }
+
+        float yaw = (float) (net.minecraft.util.Mth.atan2(dir.z, dir.x) * (180.0D / Math.PI)) - 90.0F;
+        this.setYRot(yaw);
+        this.yBodyRot = yaw;
+        this.yHeadRot = yaw;
+
+        boolean climb = this.horizontalCollision || blockAhead(dir);
+        double vy;
+        double dash;
+        if (chasing) {
+            vy = climb ? 0.56D : (0.42D + random.nextDouble() * 0.06D);
+            dash = Math.min(0.56D, Math.max(0.36D, Math.sqrt(distSq) * 0.16D));
+            if (distSq < 36.0D) {
+                triggerBite();
+            }
+            playSound(McSlimeSounds.TARR_JUMP.get(), 0.80F, 0.94F + random.nextFloat() * 0.14F);
+            hopCooldown = 9 + random.nextInt(6);
+        } else {
+            vy = climb ? 0.52D : (0.35D + random.nextDouble() * 0.05D);
+            dash = (hopTarget != null ? 0.30D : 0.22D) * Math.max(0.85D, hopSpeed);
+            playSound(McSlimeSounds.SLIME_BOUNCE.get(), 0.55F, 0.72F + random.nextFloat() * 0.10F);
+            hopCooldown = 14 + random.nextInt(12);
+        }
+        this.setDeltaMovement(dir.x * dash, vy, dir.z * dash);
+        this.needsSync = true;
+    }
+
+    private boolean blockAhead(net.minecraft.world.phys.Vec3 dir) {
+        double reach = getBbWidth() * 0.5D + 0.45D;
+        net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(getX() + dir.x * reach, getY() + 0.1D, getZ() + dir.z * reach);
+        return !this.level().getBlockState(feet).getCollisionShape(this.level(), feet).isEmpty()
+                && this.level().getBlockState(feet.above()).getCollisionShape(this.level(), feet.above()).isEmpty();
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return McSlimeSounds.TARR_ALARM.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+        return McSlimeSounds.TARR_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return McSlimeSounds.TARR_DEATH.get();
     }
 }

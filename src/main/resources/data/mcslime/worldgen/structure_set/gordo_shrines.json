@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 742915381,
+    "spacing": 24,
+    "separation": 16
+  },
+  "structures": [
+    {
+      "structure": "mcslime:gordo_shrine_plains",
+      "weight": 1
+    },
+    {
+      "structure": "mcslime:gordo_shrine_forest",
+      "weight": 1
+    },
+    {
+      "structure": "mcslime:gordo_shrine_mountain",
+      "weight": 1
+    },
+    {
+      "structure": "mcslime:gordo_shrine_desert",
+      "weight": 1
+    },
+    {
+      "structure": "mcslime:gordo_shrine_jungle",
+      "weight": 1
+    },
+    {
+      "structure": "mcslime:gordo_shrine_snowy",
+      "weight": 1
+    },
+    {
+      "structure": "mcslime:gordo_shrine_coast",
+      "weight": 1
+    }
+  ]
+}

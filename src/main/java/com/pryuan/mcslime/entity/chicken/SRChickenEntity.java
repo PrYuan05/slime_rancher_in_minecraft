@@ -118,6 +118,9 @@ public class SRChickenEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) return;
+        if (!this.onGround() && this.getDeltaMovement().y < -0.05D && this.tickCount % 12 == 0) {
+            playSound(McSlimeSounds.CHICKEN_FLAP.get(), 0.45F, 0.95F + random.nextFloat() * 0.15F);
+        }
         ServerLevel serverLevel = (ServerLevel) this.level();
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
 
@@ -175,16 +178,28 @@ public class SRChickenEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
+        if (isBabyChickadoo()) {
+            return McSlimeSounds.CHICK_IDLE.get();
+        }
+        if (isRoostro()) {
+            return McSlimeSounds.ROOSTER_IDLE.get();
+        }
         if (getBreed() == SRChickenBreed.SEA) {
             return McSlimeSounds.SEA_HEN_IDLE.get();
         }
-        return super.getAmbientSound();
+        if (getBreed() == SRChickenBreed.THUNDER) {
+            return McSlimeSounds.THUNDERCLUCK_IDLE.get();
+        }
+        return McSlimeSounds.HEN_IDLE.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
         if (getBreed() == SRChickenBreed.SEA) {
             return McSlimeSounds.SEA_HEN_DEATH.get();
+        }
+        if (getBreed() == SRChickenBreed.THUNDER) {
+            return McSlimeSounds.THUNDERCLUCK_DEATH.get();
         }
         return super.getDeathSound();
     }

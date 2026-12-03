@@ -46,7 +46,8 @@ public class TreasurePodBlock extends Block {
 
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
                     18, 0.4, 0.4, 0.4, 0.06);
-            serverLevel.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.3F);
+            serverLevel.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.TREASURE_POD_OPEN.get(),
+                    SoundSource.BLOCKS, 0.90F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.pod.opened")
                     .append(" (+" + bonusEmeralds + " Emeralds)"));
             serverLevel.removeBlock(pos, false);

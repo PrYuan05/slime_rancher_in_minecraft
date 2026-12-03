@@ -21,6 +21,9 @@ public final class VacpackEquipClient {
     private static final double JETPACK_MAX_HEIGHT = 24.0D;
     private static long lastPulseClientMs = 0L;
     private static final long PULSE_COOLDOWN_MS = 2500L;
+    private static boolean jetpackingNow = false;
+    private static int jetpackWarnCooldown = 0;
+    private static ContinuousLoopSound jetpackLoopSound = null;
 
     public static void markPulseUsed() { lastPulseClientMs = System.currentTimeMillis(); }
 
@@ -55,14 +58,23 @@ public final class VacpackEquipClient {
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         var player = mc.player;
-        if (player == null) return;
+        if (jetpackWarnCooldown > 0) jetpackWarnCooldown--;
+        if (player == null) {
+            stopJetpackAudio(mc, null);
+            return;
+        }
         if (player.onGround() || player.isInWater() || Double.isNaN(jetpackTakeoffY)) {
             jetpackTakeoffY = player.getY();
         }
-        if (mc.gui.screen() != null || player.getAbilities().flying) return;
+        if (mc.gui.screen() != null || player.getAbilities().flying) {
+            stopJetpackAudio(mc, player);
+            return;
+        }
         var vac = player.getData(McSlimeAttachments.VACPACK_DATA);
-        if (!vac.hasJetpack()) return;
-        if (!mc.options.keyJump.isDown() || player.onGround() || player.isInWater()) return;
+        if (!vac.hasJetpack() || !mc.options.keyJump.isDown() || player.onGround() || player.isInWater()) {
+            stopJetpackAudio(mc, player);
+            return;
+        }
 
         // Check if player owns a Vacpack in inventory or equipped
         boolean hasVac = vac.isEquipped()
@@ -76,7 +88,10 @@ public final class VacpackEquipClient {
                 }
             }
         }
-        if (!hasVac) return;
+        if (!hasVac) {
+            stopJetpackAudio(mc, player);
+            return;
+        }
 
         double climbed = player.getY() - jetpackTakeoffY;
         var dm = player.getDeltaMovement();
@@ -85,9 +100,44 @@ public final class VacpackEquipClient {
             player.setDeltaMovement(dm.x, newY, dm.z);
             player.resetFallDistance();
             send(6);
-        } else if (dm.y > 0.0D) {
-            // Reached 24-block ceiling: stop upward climb
-            player.setDeltaMovement(dm.x, 0.0D, dm.z);
+            if (!jetpackingNow) {
+                jetpackingNow = true;
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.JETPACK_START.get(), 0.45F, 1.0F);
+            }
+            if (jetpackLoopSound == null || jetpackLoopSound.isStopped()) {
+                jetpackLoopSound = new ContinuousLoopSound(
+                        com.pryuan.mcslime.registry.McSlimeSounds.JETPACK_LOOP.get(),
+                        net.minecraft.sounds.SoundSource.PLAYERS,
+                        player,
+                        0.40F,
+                        1.0F,
+                        () -> jetpackingNow
+                );
+                mc.getSoundManager().play(jetpackLoopSound);
+            }
+        } else {
+            stopJetpackAudio(mc, player);
+            if (dm.y > 0.0D) {
+                // Reached 24-block ceiling: stop upward climb
+                player.setDeltaMovement(dm.x, 0.0D, dm.z);
+            }
+            if (jetpackWarnCooldown == 0) {
+                jetpackWarnCooldown = 25;
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.JETPACK_WARNING.get(), 0.45F, 1.0F);
+            }
+        }
+    }
+
+    private static void stopJetpackAudio(Minecraft mc, net.minecraft.world.entity.player.Player player) {
+        if (jetpackingNow) {
+            jetpackingNow = false;
+            if (player != null) {
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.JETPACK_END.get(), 0.42F, 1.0F);
+            }
+        }
+        if (jetpackLoopSound != null && !jetpackLoopSound.isStopped()) {
+            mc.getSoundManager().stop(jetpackLoopSound);
+            jetpackLoopSound = null;
         }
     }
 

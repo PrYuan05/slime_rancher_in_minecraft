@@ -54,6 +54,8 @@ public class VacpackItem extends Item {
     /** Client-only hook registered in McSlimeClient to trigger first-person shoot recoil. */
     public static Runnable clientOnShoot = () -> {};
     private static final java.util.Map<java.util.UUID, Integer> JETPACK_FUEL = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Long> LAST_SHOOT_TICK = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Integer> SHOOT_COMBO = new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID, Long> PULSE_COOLDOWN = new java.util.HashMap<>();
 
     public VacpackItem(Properties properties) {
@@ -213,10 +215,7 @@ public class VacpackItem extends Item {
             if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
             side = side.normalize();
             Vec3 up = side.cross(look).normalize();
-            if (gt % 8 < 4) {                         // suction whoosh, every other pulse so it doesn't stutter
-                level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BREEZE_INHALE,
-                        net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 1.5F + level.getRandom().nextFloat() * 0.2F);
-            }
+            // Sustained suction hum is handled seamlessly on the client by ContinuousLoopSound (stops instantly on release).
             for (int ring = 0; ring < 3; ring++) {
                 double along = 1.6D + ((gt / 4 + ring * 2) % 6) * 0.9D;
                 double rad = 0.25D + along * 0.2D;
@@ -550,6 +549,8 @@ public class VacpackItem extends Item {
                 }
                 if (entity instanceof TarrSlimeEntity tarr) {
                     tarr.splashWithWater();
+                } else if (entity instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity gordo) {
+                    gordo.feedWater(player, 2);
                 }
                 if (entity.isOnFire()) {
                     entity.clearFire();
@@ -569,12 +570,17 @@ public class VacpackItem extends Item {
         int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(player, vac);
         ItemStack src = player.getInventory().getItem(hb);
         if (src.isEmpty() || src.getItem() instanceof VacpackItem) {
+            if (level.getGameTime() % 8 == 0) {
+                level.playSound(null, eye.x, eye.y, eye.z,
+                        com.pryuan.mcslime.registry.McSlimeSounds.VAC_EMPTYSHOT.get(),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, 1.0F);
+            }
             return;
         }
         ItemStack one = src.split(1);
         player.getInventory().setChanged();
         String entry = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(one);
-        shootSpiral(level, eye, look);
+        shootSpiral(level, player, eye, look);
         Vec3 spawnPos = eye.add(look.scale(1.15D));
         Vec3 velocity = look.scale(0.85D);
 
@@ -590,7 +596,7 @@ public class VacpackItem extends Item {
                 slime.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 slime.setDeltaMovement(velocity);
                 level.addFreshEntity(slime);
-                player.playSound(SoundEvents.SLIME_JUMP, 0.8F, 1.3F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.05F);
             }
         } else if (entry.startsWith("chicken:")) {
             String variant = entry.substring("chicken:".length());
@@ -665,12 +671,18 @@ public class VacpackItem extends Item {
         }
     }
 
-    /** Shooting: a corkscrew of air streaks wound around the shot's path, rushing out of the nozzle. */
-    private static void shootSpiral(ServerLevel level, Vec3 eye, Vec3 look) {
+    /** Shooting: a corkscrew of air streaks wound around the shot's path, with escalating rapid-fire combo pitch. */
+    private static void shootSpiral(ServerLevel level, Player player, Vec3 eye, Vec3 look) {
+        long now = level.getGameTime();
+        long prev = LAST_SHOOT_TICK.getOrDefault(player.getUUID(), -100L);
+        int combo = (now - prev <= 14L)
+                ? Math.min(8, SHOOT_COMBO.getOrDefault(player.getUUID(), 0) + 1)
+                : 0;
+        LAST_SHOOT_TICK.put(player.getUUID(), now);
+        SHOOT_COMBO.put(player.getUUID(), combo);
+        float pitch = 0.94F + combo * 0.065F + level.getRandom().nextFloat() * 0.03F;
         level.playSound(null, eye.x, eye.y, eye.z, com.pryuan.mcslime.registry.McSlimeSounds.VAC_SHOOT_POP.get(),
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.78F, 0.96F + level.getRandom().nextFloat() * 0.14F);
-        level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.WIND_CHARGE_THROW, net.minecraft.sounds.SoundSource.PLAYERS,
-                0.45F, 1.35F + level.getRandom().nextFloat() * 0.15F);
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.85F, pitch);
         Vec3 side = look.cross(new Vec3(0, 1, 0));
         if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
         side = side.normalize();
@@ -692,10 +704,7 @@ public class VacpackItem extends Item {
         player.resetFallDistance();
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.15, player.getZ(), 2, 0.2, 0.05, 0.2, 0.02);
         level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.1, player.getZ(), 1, 0.12, 0.02, 0.12, 0.01);
-        if (player.tickCount % 5 == 0) {
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.BREEZE_IDLE_GROUND, net.minecraft.sounds.SoundSource.PLAYERS, 0.30F, 1.45F);
-        }
+        // Jetpack start/loop/end/warning audio is handled seamlessly on the client by VacpackEquipClient.
     }
 
     /** Pulse Wave (Refinery upgrade, default key G): radial shockwave knocking back nearby slimes/mobs. */

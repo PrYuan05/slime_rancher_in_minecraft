@@ -93,8 +93,31 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int clientGulpStart = -1;
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_PETRIFIED =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
 
     public static final byte EVENT_ANTICIPATE = 64;
+    public static final byte EVENT_DERVISH_TORNADO = 65;
+    public static final byte EVENT_BOOM_PULSE = 66;
+    public static final byte EVENT_ROCK_ROLL = 67;
+    public static final byte EVENT_ANGLER_FLASH = 68;
+    public static final byte EVENT_TANGLE_VINE = 69;
+    public static final byte EVENT_TABBY_BOOP = 70;
+    public static final byte EVENT_SABER_ROAR = 71;
+    public static final byte EVENT_TWIN_HOP = 72;
+    public static final byte EVENT_FLUTTER_CALM = 73;
+    /** Client-only hook populated by McSlimeClient to start spatial Dervish cyclone audio safely. */
+    public static java.util.function.Consumer<BaseSlimeEntity> CLIENT_DERVISH_SOUND = s -> {};
+    /** Client-only skill animation countdown timers (ticks remaining; decremented in client tick). */
+    public int clientDervishTicks = 0;
+    public int clientBoomTicks = 0;
+    public int clientRockRollTicks = 0;
+    public int clientAnglerFlashTicks = 0;
+    public int clientTangleVineTicks = 0;
+    public int clientTabbyWiggleTicks = 0;
+    public int clientSaberRoarTicks = 0;
+    public int clientTwinHopTicks = 0;
+    public int clientFlutterCalmTicks = 0;
 
     // Client-side squash-and-stretch animation fields
     public float squish = 0.0F;
@@ -102,6 +125,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public float targetSquish = 0.0F;
     public int clientAnticipateSeq = 0;
     private boolean wasOnGroundLastTick = false;
+    private boolean wasPetrifiedLastTick = false;
 
     // Gameplay timers
     protected int hopCooldown = 25;
@@ -148,9 +172,16 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         return getSpecies() == species;
     }
 
-    /** Slimes are bouncy: no fall damage. */
+    /** Slimes are bouncy: no fall damage, but heavy landings splat! */
     @Override
     public boolean causeFallDamage(double fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        if (!this.level().isClientSide() && fallDistance > 1.8D) {
+            float vol = Math.min(0.85F, 0.35F + (float) (fallDistance * 0.08D));
+            SoundEvent splat = (this instanceof LargoSlimeEntity)
+                    ? McSlimeSounds.SLIME_SPLAT_HEAVY.get()
+                    : McSlimeSounds.SLIME_SPLAT.get();
+            playSound(splat, vol, 0.94F + random.nextFloat() * 0.12F);
+        }
         return false;
     }
 
@@ -226,7 +257,13 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
         this.setDeltaMovement(hx, vy, hz);
         this.needsSync = true;
-        playSound(SoundEvents.SLIME_JUMP_SMALL, 0.22F, 1.15F + random.nextFloat() * 0.25F);
+        SoundEvent bounceSfx = hasSpecies(SlimeSpecies.BATTY)
+                ? McSlimeSounds.SLIME_BATTY_BOUNCE.get()
+                : (hasSpecies(SlimeSpecies.FLUTTER) ? McSlimeSounds.SLIME_FLUTTER_BOUNCE.get() : McSlimeSounds.SLIME_BOUNCE.get());
+        playSound(bounceSfx, 0.55F, 0.95F + random.nextFloat() * 0.12F);
+        if (hasSpecies(SlimeSpecies.COTTON) && vy >= 0.37D && random.nextFloat() < 0.35F) {
+            playSound(McSlimeSounds.SLIME_COTTON_HIGHJUMP.get(), 0.45F, 0.96F + random.nextFloat() * 0.08F);
+        }
         playHappySpeciesVoice(0.03F);
     }
 
@@ -268,6 +305,34 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_AGITATION, 0);    // 0 (calm) .. 100 (very agitated)
         builder.define(DATA_VAC_PULLER, -1);
         builder.define(DATA_GULP_ITEM, ItemStack.EMPTY);
+        builder.define(DATA_PETRIFIED, false);
+    }
+
+    public boolean isPetrified() { return entityData.get(DATA_PETRIFIED); }
+    public void setPetrified(boolean petrified) { entityData.set(DATA_PETRIFIED, petrified); }
+
+    @Override
+    public boolean canBeCollidedWith(@Nullable net.minecraft.world.entity.Entity other) {
+        return isPetrified() || super.canBeCollidedWith(other);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isPetrified() && super.isPushable();
+    }
+
+    @Override
+    public void push(double x, double y, double z) {
+        if (!isPetrified()) {
+            super.push(x, y, z);
+        }
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z, net.minecraft.world.damagesource.DamageSource source, float damage, boolean bypassArmor) {
+        if (!isPetrified()) {
+            super.knockback(strength, x, z, source, damage, bypassArmor);
+        }
     }
 
     @Override
@@ -333,8 +398,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (gulpAge < 0) return;
         if (gulpPlorts > 0) {
             producePlorts(gulpPlorts);
-            playSound(SoundEvents.SLIME_SQUISH_SMALL, 1.0F, 1.5F);
-            playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.3F);
+            playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.80F, 0.96F + random.nextFloat() * 0.10F);
         }
         gulpPlorts = 0;
         gulpAge = -1;
@@ -347,8 +411,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (gulpAge == GULP_SPIT_AT && gulpPlorts > 0) {
             producePlorts(gulpPlorts);
             gulpPlorts = 0;
-            playSound(SoundEvents.SLIME_SQUISH_SMALL, 1.0F, 1.5F);
-            playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.3F);
+            playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.80F, 0.96F + random.nextFloat() * 0.10F);
         }
         if (gulpAge >= GULP_TOTAL) {
             gulpAge = -1;
@@ -569,7 +632,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 }
                 serverLevel.addFreshEntity(largo);
                 serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.6, getZ(), 14, 0.4, 0.4, 0.4, 0.05);
-                playSound(SoundEvents.SLIME_SQUISH, 1.2F, 0.8F);
+                playSound(McSlimeSounds.SLIME_SPLAT.get(), 0.95F, 0.95F);
                 this.discard();
                 return true;
             }
@@ -594,7 +657,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             this.ownerUuid = feeder.getUUID();
         }
         startGulp(food, favorite ? 2 : 1);
-        playSound(SoundEvents.GENERIC_EAT.value(), 0.9F, 1.25F);
+        playSound(McSlimeSounds.SLIME_CHOMP.get(), 0.80F, 0.96F + random.nextFloat() * 0.08F);
         playHappySpeciesVoice(favorite ? 1.0F : 0.65F);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(favorite ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER,
@@ -652,7 +715,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         addFriendshipPoints(8);
         setExpression(SlimeExpression.HAPPY);
         this.setDeltaMovement(this.getDeltaMovement().add(0, 0.28, 0));
-        playSound(SoundEvents.SLIME_JUMP_SMALL, 0.8F, 1.5F);
+        playSound(McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.15F);
         playHappySpeciesVoice(0.85F);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.7, getZ(), 5, 0.25, 0.25, 0.25, 0.03);
@@ -681,8 +744,17 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(this, this.tickCount < 20);
         }
 
-        // Client-side Squash & Stretch animation + Radiant sparkles
+        // Client-side Squash & Stretch animation + Radiant sparkles + skill animation timers
         if (this.level().isClientSide()) {
+            if (clientDervishTicks > 0) clientDervishTicks--;
+            if (clientBoomTicks > 0) clientBoomTicks--;
+            if (clientRockRollTicks > 0) clientRockRollTicks--;
+            if (clientAnglerFlashTicks > 0) clientAnglerFlashTicks--;
+            if (clientTangleVineTicks > 0) clientTangleVineTicks--;
+            if (clientTabbyWiggleTicks > 0) clientTabbyWiggleTicks--;
+            if (clientSaberRoarTicks > 0) clientSaberRoarTicks--;
+            if (clientTwinHopTicks > 0) clientTwinHopTicks--;
+            if (clientFlutterCalmTicks > 0) clientFlutterCalmTicks--;
             this.oSquish = this.squish;
             this.squish += (this.targetSquish - this.squish) * 0.45F;
             boolean justLanded = this.onGround() && !this.wasOnGroundLastTick;
@@ -750,12 +822,26 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             this.needsSync = true;
         }
 
-        // 3c. Ringtail Slime petrifies peacefully in direct daytime sunlight (unless under Solar Shield)
-        if (isRingtailPetrified(serverLevel)) {
+        // 3c. Ringtail Slime petrifies into a solid stone statue in direct daytime sunlight (unless under Solar Shield)
+        boolean petrifiedNow = isRingtailPetrified(serverLevel);
+        if (petrifiedNow != wasPetrifiedLastTick) {
+            wasPetrifiedLastTick = petrifiedNow;
+            setPetrified(petrifiedNow);
+            if (hasSpecies(SlimeSpecies.RINGTAIL)) {
+                playSound(McSlimeSounds.SLIME_RINGTAIL_TRANSFORM.get(), 0.80F, petrifiedNow ? 0.95F : 1.08F);
+            }
+        } else if (isPetrified() != petrifiedNow) {
+            setPetrified(petrifiedNow);
+        }
+        if (petrifiedNow) {
             setExpression(SlimeExpression.SLEEPING);
-            this.setDeltaMovement(this.getDeltaMovement().x * 0.2D, this.getDeltaMovement().y, this.getDeltaMovement().z * 0.2D);
+            this.setDeltaMovement(0.0D, Math.min(0.0D, this.getDeltaMovement().y), 0.0D);
+            this.getNavigation().stop();
             tickSpeciesAbilities(serverLevel);
             return;
+        }
+        if (hasSpecies(SlimeSpecies.SLOOMBER) && getExpression() == SlimeExpression.SLEEPING && this.tickCount % 90 == 0 && random.nextFloat() < 0.45F) {
+            playSound(McSlimeSounds.SLIME_SLOOMBER_SLEEP.get(), 0.45F, 0.95F + random.nextFloat() * 0.10F);
         }
 
         // 4. Companion follow mode & species mini-buffs
@@ -817,8 +903,18 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 double a = random.nextDouble() * Math.PI * 2;
                 flightDrift = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(0.045D);
                 this.setDeltaMovement(this.getDeltaMovement().add(0, 0.35D, 0));   // take-off flap
+                SoundEvent flySfx = hasSpecies(SlimeSpecies.BATTY)
+                        ? McSlimeSounds.SLIME_BATTY_FLY.get()
+                        : McSlimeSounds.SLIME_FLUTTER_FLY.get();
+                playSound(flySfx, 0.50F, 0.95F + random.nextFloat() * 0.12F);
             }
             return false;
+        }
+        if (flightTicks % 24 == 0) {
+            SoundEvent flySfx = hasSpecies(SlimeSpecies.BATTY)
+                    ? McSlimeSounds.SLIME_BATTY_FLY.get()
+                    : McSlimeSounds.SLIME_FLUTTER_FLY.get();
+            playSound(flySfx, 0.28F, 0.95F + random.nextFloat() * 0.10F);
         }
         if (--flightTicks <= 0) {
             flightTicks = -(160 + random.nextInt(160));   // land and rest
@@ -919,7 +1015,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.WATER_SPRAY.get(), getX() - dir.x * 0.4D, getY() + 0.3D,
                     getZ() - dir.z * 0.4D, 4, 0.15D, 0.05D, 0.15D, 0.02D);
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, getX(), getY() + 0.1D, getZ(), 5, 0.2D, 0.1D, 0.2D, 0.05D);
-            playSound(SoundEvents.FISH_SWIM, 0.5F, 1.3F + random.nextFloat() * 0.3F);
+            playSound(McSlimeSounds.SLIME_PUDDLE_TOOT.get(), 0.45F, 0.95F + random.nextFloat() * 0.12F);
             swimCooldown = 20 + random.nextInt(25);
         }
         this.needsSync = true;
@@ -940,6 +1036,19 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             this.clientAnticipateSeq++;
             return;
         }
+        if (id == EVENT_DERVISH_TORNADO) {
+            this.clientDervishTicks = 42;
+            CLIENT_DERVISH_SOUND.accept(this);
+            return;
+        }
+        if (id == EVENT_BOOM_PULSE) { this.clientBoomTicks = 22; return; }
+        if (id == EVENT_ROCK_ROLL) { this.clientRockRollTicks = 22; return; }
+        if (id == EVENT_ANGLER_FLASH) { this.clientAnglerFlashTicks = 18; return; }
+        if (id == EVENT_TANGLE_VINE) { this.clientTangleVineTicks = 18; return; }
+        if (id == EVENT_TABBY_BOOP) { this.clientTabbyWiggleTicks = 16; return; }
+        if (id == EVENT_SABER_ROAR) { this.clientSaberRoarTicks = 18; return; }
+        if (id == EVENT_TWIN_HOP) { this.clientTwinHopTicks = 16; return; }
+        if (id == EVENT_FLUTTER_CALM) { this.clientFlutterCalmTicks = 24; return; }
         super.handleEntityEvent(id);
     }
 
@@ -1300,26 +1409,26 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         } else {
             switch (sp) {
                 case PINK -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.05F; }
-                case COTTON -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.24F; }
+                case COTTON -> { sfx = McSlimeSounds.SLIME_COTTON_HOP.get(); pitch = 1.0F; }
                 case HONEY -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.92F; }
-                case TWIN -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.16F; }
-                case TABBY -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.10F; vol = 0.72F; }
-                case HUNTER -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.85F; vol = 0.72F; }
-                case BATTY -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.38F; vol = 0.55F; }
+                case TWIN -> { sfx = McSlimeSounds.SLIME_TWIN_HAPPY.get(); pitch = 1.0F; }
+                case TABBY -> { sfx = McSlimeSounds.SLIME_CAT_HAPPY.get(); pitch = 1.0F; vol = 0.78F; }
+                case HUNTER -> { sfx = McSlimeSounds.SLIME_CAT_HAPPY.get(); pitch = 0.80F; vol = 0.72F; }
+                case BATTY -> { sfx = McSlimeSounds.SLIME_BATTY_HAPPY.get(); pitch = 1.0F; vol = 0.70F; }
                 case PHOSPHOR -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 1.10F; vol = 0.62F; }
-                case FLUTTER -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 1.28F; vol = 0.65F; }
-                case CRYSTAL -> { sfx = McSlimeSounds.SLIME_BELL_CHIME.get(); pitch = 0.95F; vol = 0.68F; }
+                case FLUTTER -> { sfx = McSlimeSounds.SLIME_FLUTTER_HAPPY.get(); pitch = 1.0F; vol = 0.72F; }
+                case CRYSTAL -> { sfx = McSlimeSounds.SLIME_CRYSTAL_FORM.get(); pitch = 1.0F; vol = 0.72F; }
                 case MOSAIC -> { sfx = McSlimeSounds.SLIME_BELL_CHIME.get(); pitch = 1.24F; vol = 0.68F; }
-                case PUDDLE -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.26F; vol = 0.55F; }
-                case ANGLER -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.80F; }
+                case PUDDLE -> { sfx = McSlimeSounds.SLIME_PUDDLE_HAPPY.get(); pitch = 1.0F; vol = 0.70F; }
+                case ANGLER -> { sfx = McSlimeSounds.SLIME_ANGLER_HAPPY.get(); pitch = 1.0F; }
                 case ROCK -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.72F; vol = 0.65F; }
-                case BOOM -> { sfx = McSlimeSounds.SLIME_FIRE_HAPPY.get(); pitch = 0.78F; vol = 0.72F; }
+                case BOOM -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 0.90F; vol = 0.72F; }
                 case RAD -> { sfx = McSlimeSounds.SLIME_AURA_SHIMMER.get(); pitch = 1.18F; vol = 0.55F; }
                 case QUANTUM -> { sfx = McSlimeSounds.SLIME_AURA_SHIMMER.get(); pitch = 1.35F; vol = 0.55F; }
                 case DERVISH -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 0.92F; vol = 0.65F; }
-                case TANGLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get(); pitch = 0.94F; vol = 0.65F; }
-                case SLOOMBER -> { sfx = McSlimeSounds.SLIME_FLUTE_CHIME.get(); pitch = 0.82F; vol = 0.55F; }
-                case SABER -> { sfx = McSlimeSounds.SLIME_RINGTAIL_WIGGLE.get(); pitch = 0.76F; vol = 0.65F; }
+                case TANGLE -> { sfx = McSlimeSounds.SLIME_TANGLE_AURA.get(); pitch = 1.0F; vol = 0.68F; }
+                case SLOOMBER -> { sfx = McSlimeSounds.SLIME_SLOOMBER_YAWN.get(); pitch = 1.0F; vol = 0.68F; }
+                case SABER -> { sfx = McSlimeSounds.SLIME_SABER_WIGGLE.get(); pitch = 1.0F; vol = 0.72F; }
                 default -> { sfx = McSlimeSounds.SLIME_CLASSIC_HAPPY.get(); pitch = 1.0F; }
             }
             if (isRadiant() && random.nextInt(3) == 0) {
@@ -1345,28 +1454,43 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         } else {
             switch (sp) {
                 case PINK -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.06F; }
-                case COTTON -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.25F; }
+                case COTTON -> { sfx = McSlimeSounds.SLIME_COTTON_HIGHJUMP.get(); pitch = 1.0F; }
                 case HONEY -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 1.04F; }
-                case TWIN -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.18F; }
-                case TABBY -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.18F; }
+                case TWIN -> { sfx = McSlimeSounds.SLIME_TWIN_SURPRISED.get(); pitch = 1.0F; }
+                case TABBY -> { sfx = McSlimeSounds.SLIME_CAT_HAPPY.get(); pitch = 1.16F; }
                 case HUNTER -> { sfx = McSlimeSounds.SLIME_SABER_ROAR.get(); pitch = 1.32F; vol = 0.65F; }
-                case BATTY -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.38F; }
+                case BATTY -> { sfx = McSlimeSounds.SLIME_BATTY_SURPRISED.get(); pitch = 1.0F; }
                 case PHOSPHOR -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.22F; }
-                case FLUTTER -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.28F; }
-                case CRYSTAL -> { sfx = McSlimeSounds.YOLKY_EGG_BREAK.get(); pitch = 1.18F; vol = 0.7F; }
+                case FLUTTER -> { sfx = McSlimeSounds.SLIME_FLUTTER_SURPRISED.get(); pitch = 1.0F; }
+                case CRYSTAL -> { sfx = McSlimeSounds.SLIME_CRYSTAL_EXPLODE.get(); pitch = 1.0F; vol = 0.75F; }
                 case MOSAIC -> { sfx = McSlimeSounds.SLIME_BELL_CHIME.get(); pitch = 1.32F; vol = 0.7F; }
-                case PUDDLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 1.32F; vol = 0.65F; }
-                case ANGLER -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.84F; }
+                case PUDDLE -> { sfx = McSlimeSounds.SLIME_PUDDLE_SURPRISED.get(); pitch = 1.0F; vol = 0.72F; }
+                case ANGLER -> { sfx = McSlimeSounds.SLIME_ANGLER_SURPRISED.get(); pitch = 1.0F; }
                 case ROCK -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.68F; }
-                case BOOM -> { sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get(); pitch = 0.74F; }
-                case RAD -> { sfx = McSlimeSounds.SLIME_FIRE_SURPRISED.get(); pitch = 0.88F; }
+                case BOOM -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 0.90F; }
+                case RAD -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 0.94F; }
                 case QUANTUM -> { sfx = McSlimeSounds.SLIME_SPARKLE_HAPPY.get(); pitch = 1.35F; }
-                case DERVISH -> { sfx = McSlimeSounds.GORDO_ECHO_BURST.get(); pitch = 1.38F; vol = 0.55F; }
+                case DERVISH -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 1.12F; vol = 0.65F; }
                 case TANGLE -> { sfx = McSlimeSounds.SLIME_RINGTAIL_SPLAT.get(); pitch = 0.90F; }
-                case SLOOMBER -> { sfx = McSlimeSounds.SLIME_SOFT_PUFF.get(); pitch = 0.80F; vol = 0.65F; }
+                case SLOOMBER -> { sfx = McSlimeSounds.SLIME_SLOOMBER_PUFF.get(); pitch = 1.0F; vol = 0.72F; }
                 default -> { sfx = McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(); pitch = 1.0F; }
             }
         }
         playSound(sfx, vol, pitch * (0.95F + random.nextFloat() * 0.1F));
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+        if (isPetrified()) return SoundEvents.STONE_HIT;
+        if (hasSpecies(SlimeSpecies.BATTY)) return McSlimeSounds.SLIME_BATTY_DAMAGE.get();
+        if (hasSpecies(SlimeSpecies.ANGLER)) return McSlimeSounds.SLIME_ANGLER_DAMAGE.get();
+        if (hasSpecies(SlimeSpecies.FIRE)) return McSlimeSounds.SLIME_FIRE_SURPRISED.get();
+        if (hasSpecies(SlimeSpecies.YOLKY)) return McSlimeSounds.SLIME_YOLKY_SURPRISED.get();
+        if (hasSpecies(SlimeSpecies.PUDDLE)) return McSlimeSounds.SLIME_PUDDLE_SURPRISED.get();
+        if (hasSpecies(SlimeSpecies.FLUTTER)) return McSlimeSounds.SLIME_FLUTTER_SURPRISED.get();
+        if (hasSpecies(SlimeSpecies.TWIN)) return McSlimeSounds.SLIME_TWIN_SURPRISED.get();
+        if (hasSpecies(SlimeSpecies.COTTON)) return McSlimeSounds.SLIME_COTTON_LEAPAWAY.get();
+        if (hasSpecies(SlimeSpecies.SABER)) return McSlimeSounds.SLIME_SABER_ROAR.get();
+        return McSlimeSounds.SLIME_DAMAGE.get();
     }
 }

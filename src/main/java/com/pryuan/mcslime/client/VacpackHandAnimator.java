@@ -35,6 +35,7 @@ public final class VacpackHandAnimator {
     private static float prevRecoilTicks = 0.0F;
     private static float recoilTicks = 0.0F;
     private static int animTick = 0;
+    private static ContinuousLoopSound vacLoopSound = null;
 
     public static void triggerShoot() {
         recoilTicks = RECOIL_DURATION;
@@ -53,8 +54,32 @@ public final class VacpackHandAnimator {
 
         if (vacuuming) {
             suctionBlend = Math.min(1.0F, suctionBlend + 0.25F);
+            if (vacLoopSound == null || vacLoopSound.isStopped()) {
+                mc.player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_INITIATE.get(), 0.45F, 1.0F);
+                vacLoopSound = new ContinuousLoopSound(
+                        com.pryuan.mcslime.registry.McSlimeSounds.VAC_SUSTAINED.get(),
+                        net.minecraft.sounds.SoundSource.PLAYERS,
+                        mc.player,
+                        0.42F,
+                        1.0F,
+                        () -> {
+                            Minecraft m = Minecraft.getInstance();
+                            return m.player != null
+                                    && m.player.isUsingItem()
+                                    && m.player.getUseItem().getItem() instanceof VacpackItem;
+                        }
+                );
+                mc.getSoundManager().play(vacLoopSound);
+            }
         } else {
             suctionBlend = Math.max(0.0F, suctionBlend - 0.20F);
+            if (vacLoopSound != null && !vacLoopSound.isStopped()) {
+                mc.getSoundManager().stop(vacLoopSound);
+                vacLoopSound = null;
+                if (mc.player != null) {
+                    mc.player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_END.get(), 0.45F, 1.0F);
+                }
+            }
         }
 
         if (recoilTicks > 0.0F) {
