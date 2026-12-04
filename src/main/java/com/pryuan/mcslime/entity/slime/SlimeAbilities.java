@@ -58,6 +58,8 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.MOSAIC) && every(s, 90)) mosaicGlintLure(s, level);
         if (s.hasSpecies(SlimeSpecies.SABER) && every(s, 130)) saberPounceRoar(s, level);
         if (s.hasSpecies(SlimeSpecies.YOLKY) && every(s, 100)) yolkyEncourageHens(s, level);
+        if (s.hasSpecies(SlimeSpecies.SHADOW) && every(s, 5)) shadowSkitter(s, level);
+        if (s.hasSpecies(SlimeSpecies.HYPER) && every(s, 50)) hyperDash(s, level);
         if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 20)) twinDoubleHop(s, level);
         if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 300)) twinPortal(s, level);
         if (s.hasSpecies(SlimeSpecies.SLOOMBER) && every(s, 80)) sloomberDreamCalm(s, level);
@@ -386,6 +388,38 @@ public final class SlimeAbilities {
             portalFx(level, to);
             s.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.5F, 1.2F);
         }
+    }
+
+    /**
+     * SR2 Shadow: stares at the player, bolts away when the player gets close and, when cornered, vanishes in a
+     * black swirl to reappear some way off.
+     */
+    private static void shadowSkitter(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isAuraAsleep()) return;
+        net.minecraft.world.entity.player.Player p = level.getNearestPlayer(s, 9.0D);
+        if (p == null || p.isSpectator() || p.isCreative() && p.isShiftKeyDown()) return;
+        s.getLookControl().setLookAt(p, 40.0F, 40.0F);
+        double d = s.distanceTo(p);
+        if (d < 3.5D && s.shadowVanishCooldown <= 0) {
+            s.vanishShadow(level);
+            return;
+        }
+        if (s.onGround() && d < 8.0D) {
+            Vec3 away = s.position().subtract(p.position());
+            Vec3 n = new Vec3(away.x, 0.0D, away.z).normalize();
+            s.setDeltaMovement(n.x * 0.42D, 0.30D, n.z * 0.42D);
+            s.needsSync = true;
+        }
+    }
+
+    /** SR2 Hyper: restless dashes -- bursts of speed and bounce in random directions, bouncing off walls. */
+    private static void hyperDash(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isAuraAsleep() || !s.onGround() || s.isInWater()) return;
+        if (level.getRandom().nextFloat() > 0.6F) return;
+        double ang = level.getRandom().nextDouble() * Math.PI * 2.0D;
+        s.setDeltaMovement(Math.cos(ang) * 0.55D, 0.38D, Math.sin(ang) * 0.55D);
+        s.needsSync = true;
+        level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.2, s.getZ(), 4, 0.25, 0.1, 0.25, 0.03);
     }
 
     private static void portalFx(ServerLevel level, Vec3 at) {

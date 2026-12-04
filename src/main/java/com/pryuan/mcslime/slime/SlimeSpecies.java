@@ -414,6 +414,42 @@ public enum SlimeSpecies {
             1000,
             10,
             "librarian"
+    ),
+    /** SR2 Shadow: near-black, slightly translucent, white eyes; eats nothing, flees, vanishes in a swirl. */
+    SHADOW(
+            "shadow",
+            SlimeDiet.NONE,
+            null,
+            null,
+            "shadow_plort",
+            true,
+            false,
+            0x1C162C,
+            0x08060F,
+            0x8C7EB4,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.AURA),
+            1000,
+            14,
+            "cleric"
+    ),
+    /** SR2 Hyper: docile veggie eater that dashes about; favourite Turbo Tater, toy Rocket Ship. */
+    HYPER(
+            "hyper",
+            SlimeDiet.VEGGIE,
+            "turbo_tater",
+            "rocket_ship",
+            "hyper_plort",
+            true,
+            false,
+            0xB6F03C,
+            0x4CC82C,
+            0xFAFF9A,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.TAIL, LargoTraitSlot.AURA),
+            1000,
+            12,
+            "farmer"
     );
 
     public enum ModelFeature {

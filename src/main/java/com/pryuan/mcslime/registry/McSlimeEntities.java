@@ -188,6 +188,20 @@ public final class McSlimeEntities {
                 return s;
             }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.85F).clientTrackingRange(8));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> SHADOW_SLIME =
+            ENTITIES.registerEntityType("shadow_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.SHADOW);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> HYPER_SLIME =
+            ENTITIES.registerEntityType("hyper_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.HYPER);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.8F, 0.7F).clientTrackingRange(8));
+
     public static final DeferredHolder<EntityType<?>, EntityType<LargoSlimeEntity>> LARGO_SLIME =
             ENTITIES.registerEntityType("largo_slime", LargoSlimeEntity::new, MobCategory.CREATURE,
                     b -> b.sized(1.35F, 1.35F).clientTrackingRange(10));
@@ -267,6 +281,8 @@ public final class McSlimeEntities {
             case YOLKY -> YOLKY_SLIME.get();
             case TWIN -> TWIN_SLIME.get();
             case SLOOMBER -> SLOOMBER_SLIME.get();
+            case SHADOW -> SHADOW_SLIME.get();
+            case HYPER -> HYPER_SLIME.get();
             default -> PINK_SLIME.get();
         };
     }
@@ -305,6 +321,8 @@ public final class McSlimeEntities {
         event.put(YOLKY_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(TWIN_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(SLOOMBER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(SHADOW_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(HYPER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(LARGO_SLIME.get(), LargoSlimeEntity.createLargoAttributes().build());
         event.put(GORDO_SLIME.get(), GordoSlimeEntity.createGordoAttributes().build());
         event.put(TARR_SLIME.get(), TarrSlimeEntity.createTarrAttributes().build());
@@ -335,7 +353,7 @@ public final class McSlimeEntities {
                 continue;
             }
             boolean night = sp == com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR || sp == com.pryuan.mcslime.slime.SlimeSpecies.BATTY
-                    || sp == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER;
+                    || sp == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER || sp == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW;
             event.register(type, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (t, level, reason, pos, random) -> groundOk(level, reason, pos, night),

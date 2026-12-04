@@ -91,6 +91,8 @@ public final class SlimeFace {
         static final int YOLKY_BODY    = 0xFAA81E;
         static final int TWIN_BODY     = 0xF91E35;
         static final int SLOOMBER_BODY = 0xD497FF;
+        static final int SHADOW_BODY   = 0x1C162C;
+        static final int HYPER_BODY    = 0xB6F03C;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -146,6 +148,12 @@ public final class SlimeFace {
         public static final Palette SLOOMBER = create(
                 SLOOMBER_BODY, rgb(0x3D235C), rgb(0x663B8A), rgb(0x3D235C), rgb(0xF4A3FC), rgb(0x99B5FF));
 
+        /** Shadow: white eyes on a near-black body (SR2 wiki), tiny pale mouth. */
+        public static final Palette SHADOW = create(
+                SHADOW_BODY, rgb(0xF4F0FF), rgb(0x3A3050), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
+        public static final Palette HYPER = create(
+                HYPER_BODY, rgb(0x16400E), rgb(0x2E7A18), rgb(0x16400E), rgb(0xFFA060), rgb(0xFAFF9A));
+
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
         /** Partner：左右眼各自的顏色（null＝用 ink）。左＝觀看者左邊（side −1）。Twin 用：眼睛和背後底色相反。 */
@@ -195,6 +203,8 @@ public final class SlimeFace {
                 case YOLKY -> YOLKY;
                 case TWIN -> TWIN;
                 case SLOOMBER -> SLOOMBER;
+                case SHADOW -> SHADOW;
+                case HYPER -> HYPER;
                 default -> PINK;
             };
         }

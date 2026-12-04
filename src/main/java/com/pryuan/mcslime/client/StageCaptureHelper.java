@@ -137,7 +137,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_shrine".equals(CAPTURE_STAGE)) {
+            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
@@ -232,6 +232,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
+            tickStageNewSlimes(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
             tickStageShrine(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
@@ -1034,6 +1036,26 @@ public final class StageCaptureHelper {
         } else if (t >= 40 && (t - 40) % 24 == 14 && (t - 40) / 24 < SHRINES.length) {
             grab(mc, "shrine_" + SHRINES[(t - 40) / 24] + ".png");
         } else if (t == 40 + 24 * SHRINES.length + 6) {
+            mc.stop();
+        }
+    }
+
+    // Partner：Shadow / Hyper 外觀（正面、側面），-Dmcslime.captureStage=review_newslimes
+    private static void tickStageNewSlimes(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                spawnStudioSlime(server.overworld(), McSlimeEntities.SHADOW_SLIME.get(), -0.6, groundY, 0.5, SlimeExpression.NEUTRAL);
+                spawnStudioSlime(server.overworld(), McSlimeEntities.HYPER_SLIME.get(), 0.6, groundY, 0.5, SlimeExpression.EXCITED);
+            });
+            setCamera(server, 0.0, gy - 0.4, 3.2, 180.0F, 10.0F);
+        } else if (t == 50) {
+            grab(mc, "newslimes_front.png");
+            setCamera(server, 2.6, gy - 0.4, 2.0, 130.0F, 10.0F);
+        } else if (t == 72) {
+            grab(mc, "newslimes_side.png");
+        } else if (t == 78) {
             mc.stop();
         }
     }

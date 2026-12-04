@@ -224,11 +224,12 @@ class McSlimeCoreLogicTest {
         var toyIds = new java.util.HashSet<String>();
         for (com.pryuan.mcslime.slime.SlimeSpecies species : com.pryuan.mcslime.slime.SlimeSpecies.values()) {
             String toyId = species.getFavoriteToyId();
+            if (species == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW) { assertNull(toyId, "SR2 Shadow has no favourite toy"); continue; }
             assertNotNull(toyId, "Species missing favoriteToyId: " + species);
             assertTrue(toyIds.add(toyId), "Duplicate favoriteToyId across species: " + toyId);
             assertNotNull(RefineryRecipeRegistry.byId(toyId), "Missing refinery recipe for toy: " + toyId);
         }
-        assertEquals(24, toyIds.size(), "All 24 species must have distinct favorite toys");
+        assertEquals(com.pryuan.mcslime.slime.SlimeSpecies.values().length - 1, toyIds.size(), "Every species except Shadow (no toy in SR2) must have a distinct favorite toy");
         assertNotNull(RefineryRecipeRegistry.byId("rocket_ship"), "Hyper Rocket Ship toy recipe must exist");
     }
 

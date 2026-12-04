@@ -524,5 +524,11 @@
   "gui.mcslime.refinery.recipe.rocket_ship": "Rocket Ship (Hyper Fav)",
   "message.mcslime.sloomber_plort_drowsy": "Holding a Sloomber Plort makes you drowsy... put it down.",
   "block.mcslime.giant_egg": "Giant Egg",
-  "message.mcslime.giant_egg_stale": "The egg has gone stale... only a plain chick this time."
+  "message.mcslime.giant_egg_stale": "The egg has gone stale... only a plain chick this time.",
+  "entity.mcslime.shadow_slime": "Shadow Slime",
+  "entity.mcslime.hyper_slime": "Hyper Slime",
+  "item.mcslime.shadow_plort": "Shadow Plort",
+  "item.mcslime.hyper_plort": "Hyper Plort",
+  "item.mcslime.shadow_slime_spawn_egg": "Shadow Slime Spawn Egg",
+  "item.mcslime.hyper_slime_spawn_egg": "Hyper Slime Spawn Egg"
 }

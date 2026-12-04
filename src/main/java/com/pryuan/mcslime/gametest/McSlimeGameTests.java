@@ -82,12 +82,15 @@ public final class McSlimeGameTests {
         String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
                 "tangle", "saber", "angler", "puddle", "phosphor", "batty", "hunter", "ringtail"};
         var level = helper.getLevel();
-        BlockPos origin = helper.absolutePos(new BlockPos(0, 4, 0)).offset(0, 0, 40);
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 4, 0));   // re-use one spot that is certainly loaded and ticking
         for (int i = 0; i < species.length; i++) {
             var opt = level.getServer().getStructureTemplateManager().get(McSlimeMod.id("gordo_shrine_" + species[i]));
             if (opt.isEmpty()) { helper.fail("Missing Gordo shrine template: " + species[i]); return; }
             var tpl = opt.get();
-            BlockPos at = origin.offset(i * 16, 0, 0);
+            BlockPos at = origin;
+            for (var old : level.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class,
+                    new net.minecraft.world.phys.AABB(at).inflate(24, 16, 24))) old.discard();
+            for (BlockPos q : BlockPos.betweenClosed(at.offset(-12, -6, -12), at.offset(24, 14, 24))) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             level.getChunkAt(at); level.getChunkAt(at.offset(12, 0, 12)); level.getChunkAt(at.offset(-8, 0, -8)); // make sure the chunks exist before placing
             tpl.placeInWorld(level, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
                     level.getRandom(), 2);
@@ -137,6 +140,29 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_HYPER =
+            TEST_FUNCTIONS.register("shadow_and_hyper", () -> McSlimeGameTests::testShadowAndHyper);
+
+    /** Shadow vanishes and drops a plort when offered an item; Hyper is a veggie eater that loves Turbo Tater. */
+    private static void testShadowAndHyper(GameTestHelper helper) {
+        var shadow = helper.spawn(McSlimeEntities.SHADOW_SLIME.get(), 2, 1, 2);
+        var hyper = helper.spawn(McSlimeEntities.HYPER_SLIME.get(), 4, 1, 2);
+        if (shadow.getSpecies() != com.pryuan.mcslime.slime.SlimeSpecies.SHADOW) { helper.fail("shadow species wrong"); return; }
+        if (hyper.getSpecies().getDiet() != com.pryuan.mcslime.slime.SlimeDiet.VEGGIE) { helper.fail("hyper must be a veggie eater"); return; }
+        if (!hyper.canEatItem(new net.minecraft.world.item.ItemStack(McSlimeItems.TURBO_TATER.get()))) { helper.fail("hyper should eat turbo tater"); return; }
+        if (shadow.canEatItem(new net.minecraft.world.item.ItemStack(McSlimeItems.TURBO_TATER.get()))) { helper.fail("shadow should eat nothing"); return; }
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 2));
+        shadow.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, shadow.position());
+        helper.runAfterDelay(5, () -> {
+            var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(new net.minecraft.core.BlockPos(3, 1, 2))).inflate(20),
+                    e -> e.getItem().is(McSlimeItems.SHADOW_PLORT.get()));
+            if (drops.isEmpty()) { helper.fail("striking a Shadow with an item should drop a Shadow Plort"); return; }
+            helper.succeed();
+        });
+    }
+
     public static void registerGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 McSlimeMod.id("default_env"),
@@ -149,6 +175,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
         register(event, env, emptyStructure, "giant_egg_and_sleep", FN_GIANT_EGG.key());
+        register(event, env, emptyStructure, "shadow_and_hyper", FN_SHADOW_HYPER.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

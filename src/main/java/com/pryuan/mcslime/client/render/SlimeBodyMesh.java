@@ -47,6 +47,8 @@ public final class SlimeBodyMesh {
     public static final Identifier SABER_TEX = McSlimeMod.id("textures/entity/slime/saber_slime.png");
     public static final Identifier YOLKY_TEX = McSlimeMod.id("textures/entity/slime/yolky_slime.png");
     public static final Identifier TWIN_TEX = McSlimeMod.id("textures/entity/slime/twin_slime.png");
+    public static final Identifier SHADOW_TEX = McSlimeMod.id("textures/entity/slime/shadow_slime.png");
+    public static final Identifier HYPER_TEX = McSlimeMod.id("textures/entity/slime/hyper_slime.png");
     public static final Identifier SLOOMBER_TEX = McSlimeMod.id("textures/entity/slime/sloomber_slime.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
@@ -275,6 +277,22 @@ public final class SlimeBodyMesh {
                 false,
                 1.08f,
                 Shape.SLOOMBER);
+        public static final Style SHADOW = new Style(
+                SHADOW_TEX,
+                new float[]{0x44 / 255f, 0x3A / 255f, 0x62 / 255f},
+                new float[]{0x08 / 255f, 0x06 / 255f, 0x10 / 255f},
+                new float[]{0x8C / 255f, 0x7E / 255f, 0xB4 / 255f},
+                false,
+                1.10f,
+                Shape.STANDARD);
+        public static final Style HYPER = new Style(
+                HYPER_TEX,
+                new float[]{0xE8 / 255f, 0xFF / 255f, 0x7A / 255f},
+                new float[]{0x4C / 255f, 0xC8 / 255f, 0x2C / 255f},
+                new float[]{0xFA / 255f, 0xFF / 255f, 0x9A / 255f},
+                false,
+                1.12f,
+                Shape.STANDARD);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -314,6 +332,8 @@ public final class SlimeBodyMesh {
                 case YOLKY -> YOLKY;
                 case TWIN -> TWIN;
                 case SLOOMBER -> SLOOMBER;
+                case SHADOW -> SHADOW;
+                case HYPER -> HYPER;
                 default -> radiant ? PINK_RADIANT : PINK;
             };
         }

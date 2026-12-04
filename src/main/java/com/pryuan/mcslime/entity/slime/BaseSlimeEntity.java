@@ -413,6 +413,27 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         this.entityData.set(DATA_EXPRESSION, (byte) expr.ordinal());
     }
 
+    /** Shadow: ticks until it may vanish again (also used as the struck-by-item cooldown). */
+    public int shadowVanishCooldown = 0;
+
+    /** SR2 Shadow: disappears in a swirl of black and reappears 8-14 blocks away. */
+    public void vanishShadow(ServerLevel level) {
+        shadowVanishCooldown = 80;
+        level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.QUANTUM.get(), getX(), getY() + 0.4D, getZ(), 14, 0.3, 0.3, 0.3, 0.05);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, getX(), getY() + 0.4D, getZ(), 10, 0.25, 0.25, 0.25, 0.02);
+        for (int i = 0; i < 8; i++) {
+            double ang = random.nextDouble() * Math.PI * 2.0D;
+            double r = 8.0D + random.nextDouble() * 6.0D;
+            double x = getX() + Math.cos(ang) * r, z = getZ() + Math.sin(ang) * r;
+            net.minecraft.core.BlockPos g = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.core.BlockPos.containing(x, getY(), z));
+            if (Math.abs(g.getY() - getY()) > 6 || !level.getFluidState(g.below()).isEmpty()) continue;
+            this.teleportTo(x, g.getY(), z);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, g.getY() + 0.4D, z, 10, 0.25, 0.25, 0.25, 0.02);
+            break;
+        }
+    }
+
     /** Ticks left asleep from a Sloomber's aura (0 = awake). */
     protected int sleepAuraTicks = 0;
 
@@ -742,6 +763,16 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        // SR2 Shadow: it eats nothing; a thrown/offered item startles it into dropping plorts, then it vanishes
+        if (hasSpecies(SlimeSpecies.SHADOW) && !stack.isEmpty()) {
+            if (!this.level().isClientSide() && this.level() instanceof ServerLevel sl && shadowVanishCooldown <= 0) {
+                if (!player.getAbilities().instabuild) stack.shrink(1);
+                spitPlort(com.pryuan.mcslime.registry.McSlimeItems.SHADOW_PLORT.get(), 0.0D);
+                vanishShadow(sl);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         // 2. Direct hand feeding (strict SR2 food)
         if (!stack.isEmpty() && canEatItem(stack)) {
             if (!this.level().isClientSide()) {
@@ -845,6 +876,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             }
             return;
         }
+        if (shadowVanishCooldown > 0) shadowVanishCooldown--;
         tickGulp();
         if (this.level() instanceof ServerLevel tl) SlimeAbilities.tickTornado(this, tl);
         if (eatCooldown > 0) eatCooldown--;

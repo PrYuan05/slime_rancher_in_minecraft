@@ -48,6 +48,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.YOLKY_PLORT.get());
                         out.accept(McSlimeItems.TWIN_PLORT.get());
                         out.accept(McSlimeItems.SLOOMBER_PLORT.get());
+                        out.accept(McSlimeItems.SHADOW_PLORT.get());
+                        out.accept(McSlimeItems.HYPER_PLORT.get());
                         // SR2 Foods & Saplings
                         out.accept(McSlimeItems.POGOFRUIT.get());
                         out.accept(McSlimeItems.MINT_MANGO.get());
@@ -125,6 +127,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.YOLKY_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.TWIN_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.SLOOMBER_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.SHADOW_SLIME_SPAWN_EGG.get());
+                        out.accept(McSlimeItems.HYPER_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.TARR_SLIME_SPAWN_EGG.get());
                         out.accept(McSlimeItems.HEN_HEN_SPAWN_EGG.get());
                         out.accept(McSlimeItems.ROOSTRO_SPAWN_EGG.get());

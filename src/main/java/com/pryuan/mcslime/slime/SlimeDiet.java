@@ -10,7 +10,9 @@ public enum SlimeDiet {
     MEAT("meat"),
     WATER("water"),
     ASH("ash"),
-    NECTAR("nectar");
+    NECTAR("nectar"),
+    /** Shadow slimes eat nothing; they only drop plorts when struck by an item. */
+    NONE("none");
 
     private final String id;
 

@@ -2125,6 +2125,8 @@ public final class SlimeTraitMeshes {
             case YOLKY -> rgb(0xFAA81E);
             case TWIN -> TWIN_RED;
             case SLOOMBER -> rgb(0xD497FF);
+            case SHADOW -> rgb(0x2A2244);
+            case HYPER -> rgb(0xB6F03C);
         };
     }
 
