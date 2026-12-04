@@ -98,7 +98,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         }
         state.isPetrified = entity.isPetrified();
         state.twinBlue = entity.isTwinBlue();
-        if (entity.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
+        if (entity.hasSpecies(com.pryuan.mcslime.slime.SlimeSpecies.TWIN)) {
             ClientAnimHolder th = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
             float tgt = state.twinBlue ? 1.0F : 0.0F;
             long now = System.nanoTime();
@@ -198,7 +198,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     public void submit(CubeSlimeRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
             SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, state.isRadiant);
-            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null) {
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
                 bodyStyle = bodyStyle.withTex(SlimeBodyMesh.TWIN_PINK_TEX);
             }
             SlimeBodyMesh.Style secStyle = (state.secondarySpecies != null && state.secondarySpecies != state.species)
@@ -372,7 +372,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
 
             // 1. Opaque inner jelly core (order 0)
-            final net.minecraft.resources.Identifier coreTex = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null && state.twinBlend > 0.5F)
+            final net.minecraft.resources.Identifier coreTex = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.995F)
                     ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex();
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(coreTex),
                     (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay));
@@ -381,12 +381,20 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
 
-            // 2-twin. pink -> blue crossfade: blue shell layer fades in over the pink one
-            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null && state.twinBlend > 0.01F) {
+            // 2-twin. pink <-> blue crossfade (Twin primary: blue layer over pink; Twin as Largo's 2nd species: soft tint)
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.twinBlend > 0.01F) {
                 final float blend = state.twinBlend;
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_BLUE_TEX),
                         (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
                                 0F, 0F, 0F, 1.003F, 1F, 1F, 1F, blend));
+            } else if (state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
+                final float blend = state.twinBlend;
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_PINK_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
+                                0F, 0F, 0F, 1.003F, 1F, 1F, 1F, 0.45F * (1.0F - blend)));
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_BLUE_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
+                                0F, 0F, 0F, 1.004F, 1F, 1F, 1F, 0.45F * blend));
             }
 
             // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly

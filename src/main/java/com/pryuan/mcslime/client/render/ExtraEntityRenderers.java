@@ -77,6 +77,7 @@ public final class ExtraEntityRenderers {
             final SlimeBodyMesh.BodyAnim anim = new SlimeBodyMesh.BodyAnim();
             final SlimeBodyMesh.Frame frame = new SlimeBodyMesh.Frame();
             long lastNanos = -1L;
+            float twinBlend = -1.0F;
         }
         private static final java.util.WeakHashMap<GordoSlimeEntity, GordoAnim> ANIMS = new java.util.WeakHashMap<>();
 
@@ -110,6 +111,13 @@ public final class ExtraEntityRenderers {
             long now = System.nanoTime();
             float dt = holder.lastNanos < 0L ? 0.0F : Math.min((now - holder.lastNanos) / 1.0e9F, 0.25F);
             holder.lastNanos = now;
+            if (entity.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
+                float tgt = ((entity.tickCount / 300) & 1) == 1 ? 1.0F : 0.0F; // flips every 15 s like the small ones' portals
+                if (holder.twinBlend < 0.0F) holder.twinBlend = tgt;
+                float stp = dt / 0.9F;
+                holder.twinBlend = holder.twinBlend < tgt ? Math.min(tgt, holder.twinBlend + stp) : Math.max(tgt, holder.twinBlend - stp);
+                state.twinBlend = holder.twinBlend;
+            }
             holder.anim.update(dt * 0.65F, true); // Slow, weighty giant breathing
             SlimeBodyMesh.Params baseShell = holder.anim.shell();
             SlimeBodyMesh.Params baseCore = holder.anim.core();
@@ -123,7 +131,10 @@ public final class ExtraEntityRenderers {
         public void submit(CubeSlimeRenderState state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector,
                            net.minecraft.client.renderer.state.level.CameraRenderState camera) {
             if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
-                SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, false);
+                final boolean twinG = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN;
+                SlimeBodyMesh.Style bodyStyle = twinG
+                        ? SlimeBodyMesh.Style.forSpecies(state.species, false).withTex(SlimeBodyMesh.TWIN_PINK_TEX)
+                        : SlimeBodyMesh.Style.forSpecies(state.species, false);
                 // SR2: the Sloomber Gordo is a wide, rounded dome sitting on its clouds -- not the tall bell of the small one
                 SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
                 SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
@@ -194,10 +205,16 @@ public final class ExtraEntityRenderers {
                 if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER) { spXZ = 1.2F; spY = 0.86F; }
                 poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
-                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(twinG && state.twinBlend > 0.5F ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+                if (twinG && state.twinBlend > 0.01F) {
+                    final float tb = state.twinBlend;
+                    collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_BLUE_TEX),
+                            (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
+                                    0F, 0F, 0F, 1.003F, 1F, 1F, 1F, tb));
+                }
                 if (state.petrifyProg > 0.02F) {
                     final float coat = state.petrifyProg;
                     collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.STONE_TEX),

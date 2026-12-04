@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:39:45 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:44:19 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `cd6fed3` (`cd6fed3ac7047fa8b46f89db501f28f7b8b79dbc`)
+- **HEAD Commit**: `cd1c2df` (`cd1c2df14043206dd743954c0085a3bee56eed1d`)
 - **Base `origin/main` Commit**: `3ad6dd7` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -94,6 +94,7 @@ A	src/main/resources/assets/mcslime/textures/entity/slime/twin_slime_pink.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `cd1c2df` (2026-12-04) feat(twin): crossfade between pink and cerulean forms — Claude
 - `cd6fed3` (2026-12-04) feat(twin): pink and cerulean forms that swap with each portal — Claude
 - `6852379` (2026-12-04) chore: partner progress sync — Claude
 - `3ad6dd7` (2026-12-04) feat(sloomber): wide dome Gordo shape; Sloomber Plort deep sleep after prolonged holding; Slimepedia — Claude
@@ -103,5 +104,4 @@ A	src/main/resources/assets/mcslime/textures/entity/slime/twin_slime_pink.png
 - `62489d2` (2026-12-04) feat(slimes): Hyper recolour to orange, spark/wisp particles, Hyper halo+visor and Shadow wisp meshes (Largo-aware) — Claude
 - `4ea7cc8` (2026-12-04) feat(slimes): Shadow and Hyper species (traits, assets, spawns, lang, Slimepedia, GameTest) — Claude
 - `23d9279` (2026-12-04) feat(yolky): giant egg block laid near Yolky; GameTest for egg and stable shrine chunk loading — Claude
-- `141d327` (2026-12-04) feat(slimes): Twin portals, Sloomber sleep aura and drowsy plort — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

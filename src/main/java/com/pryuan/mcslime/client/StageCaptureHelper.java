@@ -1071,10 +1071,17 @@ public final class StageCaptureHelper {
             setCamera(server, 0.0, gy + 0.6, 9.0, 180.0F, 6.0F);
         } else if (t == 60) {
             grab(mc, "gordo2_front.png");
+            server.execute(() -> {
+                for (BaseSlimeEntity b : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(0, groundY, 4, 0, groundY, 4).inflate(3)))
+                    if (b.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) b.setTwinBlue(!b.isTwinBlue());
+            });
+        } else if (t == 66) {
+            grab(mc, "gordo2_mid.png");
+        } else if (t == 70) {
             setCamera(server, 6.0, gy + 0.6, 5.0, 140.0F, 6.0F);
-        } else if (t == 82) {
+        } else if (t == 90) {
             grab(mc, "gordo2_side.png");
-        } else if (t == 88) {
+        } else if (t == 96) {
             mc.stop();
         }
     }

@@ -779,6 +779,29 @@ public final class SlimeBodyMesh {
         }
     }
 
+    /** Twin 換色：由下往上擴散的漸變遮罩（blend 0..1）；core=true 畫內核，否則畫外殼。 */
+    public static void emitWipe(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
+                                boolean core, float scale, float blend) {
+        Base m = core ? CORE : SHELL;
+        float[] pos = core ? f.cpos : f.spos, nrm = core ? f.cnrm : f.snrm;
+        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
+        for (int i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
+        float span = Math.max(1e-3f, hi - lo);
+        for (int q = 0; q < m.quadCount(); q++) {
+            for (int v = 0; v < 4; v++) {
+                int i = m.quads[q * 4 + v] * 3;
+                float t = (pos[i + 1] - lo) / span;
+                float a = Math.max(0f, Math.min(1f, blend * 1.8f - t * 0.8f));
+                vc.addVertex(pose, pos[i] * scale, pos[i + 1] * scale, pos[i + 2] * scale)
+                  .setColor(1f, 1f, 1f, a)
+                  .setUv(m.uv[q * 8 + v * 2] / 64f, m.uv[q * 8 + v * 2 + 1] / 64f)
+                  .setOverlay(overlay)
+                  .setLight(light)
+                  .setNormal(pose, nrm[i], nrm[i + 1], nrm[i + 2]);
+            }
+        }
+    }
+
     static void emit(PoseStack.Pose pose, VertexConsumer vc, Base m, float[] pos, float[] nrm, int light, int overlay, float a) {
         for (int q = 0; q < m.quadCount(); q++)
             for (int v = 0; v < 4; v++) {
