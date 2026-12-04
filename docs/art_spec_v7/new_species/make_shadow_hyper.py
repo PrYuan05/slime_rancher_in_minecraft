@@ -1,7 +1,6 @@
 """Shadow / Hyper 的貼圖產生器（由既有 Yolky 身體貼圖、Twin 結晶與生怪蛋重新上色）。
 
-SR2 維基頁面（wiki.gg）只寫 Shadow＝黑色、微半透明、白色眼睛；Hyper 的外觀頁面是空的，
-所以 Hyper 的配色是本專案自行設計（電光黃綠），不是原作考據。
+SR2 維基頁面（wiki.gg）只寫 Shadow＝黑色、微半透明、白色眼睛；Hyper 依 fandom 圖庫截圖：橘色身體、黃色鋸齒光暈、淺色面罩帶。
 用法：python3 docs/art_spec_v7/new_species/make_shadow_hyper.py   （從專案根目錄）
 """
 from pathlib import Path
@@ -13,7 +12,7 @@ A = ROOT / "src/main/resources/assets/mcslime/textures"
 RAMPS = {
     # (暗, 中, 亮) —— Shadow：近黑帶一點藍紫；Hyper：電光萊姆黃
     "shadow": [(0x02, 0x02, 0x05), (0x08, 0x07, 0x12), (0x1A, 0x16, 0x2C), (0x4A, 0x42, 0x68)],
-    "hyper": [(0x1E, 0x6A, 0x1E), (0x4C, 0xC8, 0x2C), (0xB6, 0xF0, 0x3C), (0xFA, 0xFF, 0x9A)],
+    "hyper": [(0xB8, 0x3A, 0x08), (0xE8, 0x62, 0x10), (0xF5, 0x80, 0x1C), (0xFF, 0xB8, 0x38)],
 }
 ALPHA_MULT = {"shadow": 0.78, "hyper": 1.0}
 

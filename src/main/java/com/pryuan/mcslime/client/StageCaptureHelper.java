@@ -1048,6 +1048,19 @@ public final class StageCaptureHelper {
             server.execute(() -> {
                 spawnStudioSlime(server.overworld(), McSlimeEntities.SHADOW_SLIME.get(), -0.6, groundY, 0.5, SlimeExpression.NEUTRAL);
                 spawnStudioSlime(server.overworld(), McSlimeEntities.HYPER_SLIME.get(), 0.6, groundY, 0.5, SlimeExpression.EXCITED);
+                ServerLevel lv = server.overworld();
+                                com.pryuan.mcslime.slime.SlimeSpecies[] seconds = {com.pryuan.mcslime.slime.SlimeSpecies.SHADOW, com.pryuan.mcslime.slime.SlimeSpecies.HYPER};
+                for (int i = 0; i < 2; i++) {
+                    com.pryuan.mcslime.entity.slime.LargoSlimeEntity lg = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (lg == null) continue;
+                    lg.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+                    lg.setSecondarySpecies(seconds[i]);
+                    lg.setExpression(SlimeExpression.NEUTRAL);
+                    lg.setPos(-1.5 + i * 3.0, groundY, -2.0);
+                    lg.setNoAi(true);
+                    lg.setYRot(0.0F); lg.setYBodyRot(0.0F); lg.setYHeadRot(0.0F);
+                    lv.addFreshEntity(lg);
+                }
             });
             setCamera(server, 0.0, gy - 0.4, 3.2, 180.0F, 10.0F);
         } else if (t == 50) {

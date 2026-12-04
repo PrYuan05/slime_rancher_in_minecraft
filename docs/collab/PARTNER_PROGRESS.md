@@ -73,25 +73,117 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 13:20:38 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 13:47:44 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d796a7c` (`d796a7c6d84c00674f1f7743924cd3b60a9e9f2c`)
+- **HEAD Commit**: `4ea7cc8` (`4ea7cc8f7684c956b92bd318883843e8db92928b`)
 - **Base `origin/main` Commit**: `d796a7c` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
+A	docs/art_spec_v7/gordo/make_shrines.py
+A	docs/art_spec_v7/new_species/make_shadow_hyper.py
+A	docs/art_spec_v7/review/gordo_shrines_v2.png
+A	docs/art_spec_v7/review/shadow_hyper_front.png
+M	docs/collab/PARTNER_PROGRESS.md
+A	src/main/java/com/pryuan/mcslime/block/GiantEggBlock.java
+M	src/main/java/com/pryuan/mcslime/block/TreasurePodBlock.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
+M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+M	src/main/java/com/pryuan/mcslime/slime/SlimeDiet.java
+M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
+M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+A	src/main/resources/assets/mcslime/blockstates/giant_egg.json
+M	src/main/resources/assets/mcslime/blockstates/treasure_pod.json
+A	src/main/resources/assets/mcslime/items/giant_egg.json
+A	src/main/resources/assets/mcslime/items/hyper_plort.json
+A	src/main/resources/assets/mcslime/items/hyper_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/items/shadow_plort.json
+A	src/main/resources/assets/mcslime/items/shadow_slime_spawn_egg.json
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_briar.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_candied.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_hen_hen.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_painted.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_sea.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_stony.json
+A	src/main/resources/assets/mcslime/models/block/giant_egg_thunder.json
+A	src/main/resources/assets/mcslime/models/item/hyper_plort.json
+A	src/main/resources/assets/mcslime/models/item/hyper_plort_3d.json
+A	src/main/resources/assets/mcslime/models/item/hyper_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/models/item/shadow_plort.json
+A	src/main/resources/assets/mcslime/models/item/shadow_plort_3d.json
+A	src/main/resources/assets/mcslime/models/item/shadow_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_briar.png
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_candied.png
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_hen_hen.png
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_painted.png
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_sea.png
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_stony.png
+A	src/main/resources/assets/mcslime/textures/block/giant_egg_thunder.png
+A	src/main/resources/assets/mcslime/textures/entity/slime/hyper_slime.png
+A	src/main/resources/assets/mcslime/textures/entity/slime/shadow_slime.png
+A	src/main/resources/assets/mcslime/textures/item/hyper_plort.png
+A	src/main/resources/assets/mcslime/textures/item/hyper_slime_spawn_egg.png
+A	src/main/resources/assets/mcslime/textures/item/plort3d/hyper_plort.png
+A	src/main/resources/assets/mcslime/textures/item/plort3d/shadow_plort.png
+A	src/main/resources/assets/mcslime/textures/item/shadow_plort.png
+A	src/main/resources/assets/mcslime/textures/item/shadow_slime_spawn_egg.png
+A	src/main/resources/data/mcslime/loot_table/blocks/giant_egg.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_hyper_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_shadow_slime.json
+M	src/main/resources/data/mcslime/structure/gordo_shrine_angler.nbt
+A	src/main/resources/data/mcslime/structure/gordo_shrine_batty.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_boom.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_cotton.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_crystal.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_dervish.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_flutter.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_honey.nbt
+A	src/main/resources/data/mcslime/structure/gordo_shrine_hunter.nbt
+A	src/main/resources/data/mcslime/structure/gordo_shrine_phosphor.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_pink.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_puddle.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_quantum.nbt
+A	src/main/resources/data/mcslime/structure/gordo_shrine_ringtail.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_rock.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_saber.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_tabby.nbt
+M	src/main/resources/data/mcslime/structure/gordo_shrine_tangle.nbt
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_hyper_slime.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_coast.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_desert.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_forest.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_jungle.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_mountain.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_plains.json
+M	src/main/resources/data/mcslime/worldgen/structure/gordo_shrine_snowy.json
+M	src/main/resources/data/mcslime/worldgen/template_pool/gordo_shrine_coast.json
+M	src/main/resources/data/mcslime/worldgen/template_pool/gordo_shrine_desert.json
+M	src/main/resources/data/mcslime/worldgen/template_pool/gordo_shrine_forest.json
+M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4ea7cc8` (2026-12-04) feat(slimes): Shadow and Hyper species (traits, assets, spawns, lang, Slimepedia, GameTest) — Claude
+- `23d9279` (2026-12-04) feat(yolky): giant egg block laid near Yolky; GameTest for egg and stable shrine chunk loading — Claude
+- `141d327` (2026-12-04) feat(slimes): Twin portals, Sloomber sleep aura and drowsy plort — Claude
+- `5cc112f` (2026-12-04) feat(gordo): shrines regenerated by docs/art_spec_v7/gordo/make_shrines.py: no brick ruins, the Gordo sits in a pressed-down crater with a natural biome ground rim; treasure pod now has FACING and faces the same way as its Gordo (rotates with the structure); new Phosphor (cave mouth, pod inside), Batty (scorched rock), Hunter (rock alcove + mushrooms) and Ringtail (stone pillars) shrines added to their biome pools; GameTest checks all 18 — Claude
 - `d796a7c` (2026-12-04) chore: partner progress sync — Claude
 - `d274e46` (2026-12-04) docs(collab): Gordo + new-slime traits spec for review (4 missing SR2 Gordos, Shadow/Hyper, Twin/Sloomber/Yolky), nothing built yet — Claude
 - `ab4c1df` (2026-12-04) i18n+docs: unify 晶粉 to 結晶 (official term 史萊姆結晶), English names for all refinery recipes, Slimepedia entries for SR2 chickens and liquid slimes plus Shift-suction / shoot-into-machine tips — Claude
 - `df4bcaa` (2026-12-04) docs: Vibe Modding system prompt filled in for MC 26.3 / NeoForge 26.3.0.118 with project rules and verified 26.3 API notes — Claude
 - `db4f5fb` (2026-12-04) feat(tangle): flower bud rebuilt from the SR2 screenshots: ringed green stalk with a yellow-green bud, 8 broad pointed peach petals in two crosses (lower cross flatter, upper cross rotated 45 deg pressed on top) — Claude
 - `3f95102` (2026-12-04) feat(slime): liquid slimes (Puddle, Fire, Yolky) have no mouth at all (eyes + pink blush only) and crawl like snails instead of hopping (steady slide, body stretches along its heading with a rippling pulse; a ledge gets a small heave) — Claude
-- `a1088fd` (2026-12-04) test: fix the two failing GameTests (Puddle must stand in water and may be EXCITED by toy play; trees grow their own Mint Mango trunk) — Claude
-- `f8815b4` (2026-12-03) feat: authentic SR2 audio suite, 3D skill models, Ringtail statue collision, Tarr hopping, and official NBT Gordo/Village structures — PrYuan05
-- `adfefbd` (2026-12-02) feat(slimes): improve carnivore chicken hunting, favorite chickens, Moondew Nectar bloom, and Slimepedia — PrYuan05
-- `47f4df8` (2026-12-02) chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->

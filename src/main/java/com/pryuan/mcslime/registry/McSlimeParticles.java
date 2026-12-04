@@ -33,6 +33,8 @@ public final class McSlimeParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HONEY_DRIP = simple("honey_drip");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GLOW = simple("glow");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FEATHER = simple("feather");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARK = simple("spark");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP = simple("wisp");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WATER_SPRAY = simple("water_spray");
     /** Coloured jelly droplet (species colour): landing splats, storing a slime in the Vacpack. */
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> GOO =

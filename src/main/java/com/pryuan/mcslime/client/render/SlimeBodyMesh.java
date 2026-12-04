@@ -287,9 +287,9 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style HYPER = new Style(
                 HYPER_TEX,
-                new float[]{0xE8 / 255f, 0xFF / 255f, 0x7A / 255f},
-                new float[]{0x4C / 255f, 0xC8 / 255f, 0x2C / 255f},
-                new float[]{0xFA / 255f, 0xFF / 255f, 0x9A / 255f},
+                new float[]{0xFF / 255f, 0xB0 / 255f, 0x40 / 255f},
+                new float[]{0xE8 / 255f, 0x5E / 255f, 0x10 / 255f},
+                new float[]{0xFF / 255f, 0xEE / 255f, 0x60 / 255f},
                 false,
                 1.12f,
                 Shape.STANDARD);

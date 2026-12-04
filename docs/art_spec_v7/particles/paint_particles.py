@@ -92,6 +92,17 @@ P = {
         ["........", ".oo.....", "oWbo..o.", ".oo..olo", "......o.", "..oo....", ".oblo...", "..oo...."],
         ["........", "........", "..o.....", ".olo..o.", "..o..olo", "......o.", "...o....", "........"],
     ]),
+    # Hyper: a small jagged electric spark (bright yellow core, orange edge)
+    'spark': ({'W': hx('FFFBD0'), 'y': hx('FFE23A', 235), 'o': hx('FF9A1E', 200)}, [
+        ["........", "....o...", "...oy...", "..oyW...", "...yWyo.", "....yo..", "....o...", "........"],
+        ["........", "........", "..o.....", "..yoo...", "...WyyO.".replace('O','o'), "....oy..", ".....o..", "........"],
+    ]),
+    # Shadow: a dark curling wisp of smoke with a violet rim
+    'wisp': ({'k': hx('0A0612', 230), 'v': hx('2C2248', 200), 'p': hx('5A4C86', 140)}, [
+        ["........", "...pp...", "..pvvp..", ".pvkkvp.", ".pvkkvp.", "..pvvp..", "...pp...", "........"],
+        ["........", "........", "...pp...", "..pvvp..", "..pvkp..", "...pp...", "........", "........"],
+        ["........", "........", "........", "...pp...", "..pvp...", "...p....", "........", "........"],
+    ]),
     # grey-scale jelly droplet, tinted by the species colour at runtime
     'goo': ({'W': hx('FFFFFF'), 'l': hx('E6E6E6'), 'm': hx('BEBEBE'), 'd': hx('8C8C8C')}, [
         ["........", "........", "...ll...", "..lWml..", "..lmmd..", "...dd...", "........", "........"],

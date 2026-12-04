@@ -532,6 +532,22 @@ public final class SlimeAbilities {
             level.addParticle(McSlimeParticles.GLOW.get(), x + (r.nextDouble() - 0.5) * w * 3, y + 0.4 * scale + r.nextDouble() * 0.6 * scale,
                     z + (r.nextDouble() - 0.5) * w * 3, 0, 0.005, 0);
         }
+        if (s.hasSpecies(SlimeSpecies.HYPER)) {
+            // restless crackle: sparks fizzing off the whole body, a few trailing streaks when it is moving fast
+            if (r.nextInt(3) == 0) {
+                level.addParticle(McSlimeParticles.SPARK.get(), x + (r.nextDouble() - 0.5) * w * 2.6, y + 0.1 * scale + r.nextDouble() * 0.8 * scale,
+                        z + (r.nextDouble() - 0.5) * w * 2.6, (r.nextDouble() - 0.5) * 0.06, 0.02 + r.nextDouble() * 0.04, (r.nextDouble() - 0.5) * 0.06);
+            }
+            if (s.getDeltaMovement().horizontalDistanceSqr() > 0.02D && r.nextInt(2) == 0) {
+                level.addParticle(McSlimeParticles.GLOW.get(), x, y + 0.35 * scale, z, 0, 0.01, 0);
+            }
+        }
+        if (s.hasSpecies(SlimeSpecies.SHADOW)) {
+            if (r.nextInt(4) == 0) {
+                level.addParticle(McSlimeParticles.WISP.get(), x + (r.nextDouble() - 0.5) * w * 2.2, y + r.nextDouble() * 0.7 * scale,
+                        z + (r.nextDouble() - 0.5) * w * 2.2, 0, 0.012, 0);
+            }
+        }
         if (s.hasSpecies(SlimeSpecies.TANGLE) && r.nextInt(45) == 0) {
             level.addParticle(McSlimeParticles.PETAL.get(), x, top + 0.1, z, (r.nextDouble() - 0.5) * 0.05, 0.02, (r.nextDouble() - 0.5) * 0.05);
         }

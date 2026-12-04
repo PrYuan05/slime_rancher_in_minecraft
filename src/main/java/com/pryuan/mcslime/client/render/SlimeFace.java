@@ -92,7 +92,7 @@ public final class SlimeFace {
         static final int TWIN_BODY     = 0xF91E35;
         static final int SLOOMBER_BODY = 0xD497FF;
         static final int SHADOW_BODY   = 0x1C162C;
-        static final int HYPER_BODY    = 0xB6F03C;
+        static final int HYPER_BODY    = 0xF5801E;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -152,7 +152,7 @@ public final class SlimeFace {
         public static final Palette SHADOW = create(
                 SHADOW_BODY, rgb(0xF4F0FF), rgb(0x3A3050), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
-                HYPER_BODY, rgb(0x16400E), rgb(0x2E7A18), rgb(0x16400E), rgb(0xFFA060), rgb(0xFAFF9A));
+                HYPER_BODY, rgb(0x5A5A10), rgb(0xD8283A), rgb(0x5A5A10), rgb(0xE8283A), rgb(0xFFE84A));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;

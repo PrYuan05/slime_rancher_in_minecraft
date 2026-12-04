@@ -143,12 +143,14 @@ public final class SlimeTraitMeshes {
         boolean hasYolky    = primary == SlimeSpecies.YOLKY    || secondary == SlimeSpecies.YOLKY;
         boolean hasTwin     = primary == SlimeSpecies.TWIN     || secondary == SlimeSpecies.TWIN;
         boolean hasSloomber = primary == SlimeSpecies.SLOOMBER || secondary == SlimeSpecies.SLOOMBER;
+        boolean hasShadow   = primary == SlimeSpecies.SHADOW   || secondary == SlimeSpecies.SHADOW;
+        boolean hasHyper    = primary == SlimeSpecies.HYPER    || secondary == SlimeSpecies.HYPER;
 
         if (!hasTabby && !hasRock && !hasPhosphor && !hasCotton
                 && !hasAngler && !hasBatty && !hasFlutter && !hasRingtail
                 && !hasBoom && !hasRad && !hasCrystal && !hasHunter
                 && !hasFire && !hasQuantum && !hasDervish && !hasTangle
-                && !hasMosaic && !hasSaber && !hasYolky && !hasTwin && !hasSloomber) {
+                && !hasMosaic && !hasSaber && !hasYolky && !hasTwin && !hasSloomber && !hasShadow && !hasHyper) {
             return;
         }
 
@@ -235,6 +237,14 @@ public final class SlimeTraitMeshes {
                         emitSloomberCloudSkirt(pose, vc, shellP, animSec, bodyLight, overlay);
                     }
 
+                    // FACE / AURA：Hyper 面罩帶、Shadow 黑霧（Largo 時自動疊上）
+                    if (hasHyper) {
+                        emitHyperVisor(pose, vc, shellP, bodyLight, overlay);
+                    }
+                    if (hasShadow) {
+                        emitShadowWisps(pose, vc, shellP, animSec, bodyLight, overlay);
+                    }
+
                     // AURA 衛星球：Twin 雙子星
                     if (hasTwin) {
                         emitTwinOrbitingSpheres(pose, vc, shellP, animSec, bodyLight, overlay);
@@ -310,7 +320,7 @@ public final class SlimeTraitMeshes {
 
         // 4. 加法光暈層（order 14，RenderTypes.eyes）：發光、火焰冠、旋風氣流、閃爍星芒
         if (hasPhosphor || hasAngler || hasBoom || hasRad || hasCrystal
-                || hasFire || hasQuantum || hasDervish || hasMosaic || hasYolky || hasTwin || hasSloomber) {
+                || hasFire || hasQuantum || hasDervish || hasMosaic || hasYolky || hasTwin || hasSloomber || hasHyper) {
             float glowAlpha = isNight ? 0.84f : 0.56f;
             boolean drawPhosBulbs = hasPhosphor && !hasFlutter;
             collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
@@ -353,6 +363,9 @@ public final class SlimeTraitMeshes {
                         }
                         if (hasSloomber) {
                             // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
+                        }
+                        if (hasHyper) {
+                            emitHyperHalo(pose, vc, shellP, animSec, isNight ? 0.9f : 0.7f);
                         }
                     });
         }
@@ -1876,6 +1889,78 @@ public final class SlimeTraitMeshes {
         }
     }
 
+    // =========================================================================
+    //  HYPER — 黃色鋸齒光暈（身後兩片交叉的抖動火花環）＋ 額前淺色 V 形面罩帶（fandom 圖庫）
+    // =========================================================================
+
+    private static final float[] HYPER_YELLOW = rgb(0xFFE23A);
+    private static final float[] HYPER_ORANGE = rgb(0xFF9A1E);
+    private static final float[] HYPER_VISOR  = rgb(0xFFE978);
+
+    private static void emitHyperHalo(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                      float animSec, float alpha) {
+        int full = LightCoordsUtil.FULL_BRIGHT;
+        float[] c = new float[3];
+        SlimeBodyMesh.deform(new float[]{0f, 4.8f, 0f}, shellP, c);
+        final int N = 22;
+        for (int plane = 0; plane < 2; plane++) {
+            for (int i = 0; i < N; i++) {
+                float a0 = (float) (i * Math.PI * 2 / N), a1 = (float) ((i + 1) * Math.PI * 2 / N), am = (a0 + a1) * 0.5f;
+                float jag = 0.55f + 0.45f * (float) Math.abs(Math.sin(i * 2.7f + animSec * 11f + plane));
+                float rIn = 6.3f, rOut = 8.0f + 3.2f * jag * (i % 2 == 0 ? 1f : 0.55f);
+                float[] b0 = ringPt(c, plane, a0, rIn), b1 = ringPt(c, plane, a1, rIn), tip = ringPt(c, plane, am, rOut);
+                emitDoubleQuad(pose, vc, b0, tip, b1, b1, HYPER_YELLOW, alpha * 0.6f, full, OverlayTexture.NO_OVERLAY);
+                float[] tip2 = ringPt(c, plane, am, rIn + (rOut - rIn) * 0.55f);
+                emitDoubleQuad(pose, vc, b0, tip2, b1, b1, HYPER_ORANGE, alpha * 0.5f, full, OverlayTexture.NO_OVERLAY);
+            }
+        }
+    }
+
+    /** plane 0: vertical plane across the front (XY, slightly behind); plane 1: side plane (ZY). */
+    private static float[] ringPt(float[] c, int plane, float ang, float r) {
+        float u = (float) Math.sin(ang) * r, v = (float) Math.cos(ang) * r * 0.92f;
+        return plane == 0 ? new float[]{c[0] + u, c[1] + v, c[2] + 1.2f} : new float[]{c[0], c[1] + v, c[2] + u};
+    }
+
+    private static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                       int light, int overlay) {
+        // V-shaped band across the brow, pushed through the body deformation so it hugs the front
+        float[][] up = {{-4.3f, 11.6f, -5.0f}, {0f, 9.4f, -5.6f}, {4.3f, 11.6f, -5.0f}};
+        float[][] lo = {{-4.3f, 10.3f, -5.0f}, {0f, 8.1f, -5.6f}, {4.3f, 10.3f, -5.0f}};
+        float[][] u = new float[3][3], l = new float[3][3];
+        for (int k = 0; k < 3; k++) {
+            SlimeBodyMesh.deform(up[k], shellP, u[k]);
+            SlimeBodyMesh.deform(lo[k], shellP, l[k]);
+            u[k][2] -= 0.1f;
+            l[k][2] -= 0.1f;
+        }
+        emitDoubleQuad(pose, vc, u[0], u[1], l[1], l[0], HYPER_VISOR, 0.95f, light, overlay);
+        emitDoubleQuad(pose, vc, u[1], u[2], l[2], l[1], HYPER_VISOR, 0.95f, light, overlay);
+    }
+
+    // =========================================================================
+    //  SHADOW — 身側緩緩上飄的黑色霧團（消失時留下的黑色漩渦的常駐版）
+    // =========================================================================
+
+    private static final float[] SHADOW_BLACK = rgb(0x07050E);
+    private static final float[] SHADOW_MID   = rgb(0x1C162C);
+    private static final float[] SHADOW_RIM   = rgb(0x4A4268);
+
+    private static void emitShadowWisps(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                        float animSec, int light, int overlay) {
+        for (int i = 0; i < 7; i++) {
+            float phase = (animSec * 0.22f + i / 7.0f) % 1.0f;
+            float az = i * 51.4f + animSec * 30f;
+            float[] p = surfaceAnchor(az, 0.30f + (i % 3) * 0.12f, shellP);
+            float spread = 1.12f + phase * 0.35f;
+            p[0] *= spread;
+            p[2] *= spread;
+            p[1] += phase * 5.5f;
+            float s = 1.25f * (float) Math.sin(Math.min(1f, phase * 1.15f) * Math.PI) + 0.1f;
+            emitBlob(pose, vc, p, s * 0.8f, s * 0.7f, s * 0.8f, SHADOW_RIM, SHADOW_MID, SHADOW_BLACK, 0.42f * (1f - phase * 0.7f), light, overlay);
+        }
+    }
+
     private static void emitFourPointSparkle(PoseStack.Pose pose, VertexConsumer vc, float[] c,
                                              float r, float[] col, float alpha, int light) {
         float w = r * 0.22f;
@@ -2126,7 +2211,7 @@ public final class SlimeTraitMeshes {
             case TWIN -> TWIN_RED;
             case SLOOMBER -> rgb(0xD497FF);
             case SHADOW -> rgb(0x2A2244);
-            case HYPER -> rgb(0xB6F03C);
+            case HYPER -> rgb(0xF5801E);
         };
     }
 
