@@ -65,6 +65,8 @@ SPECIES = {
     'tangle': ('jungle', 'flowers:fern,short_grass'), 'saber': ('snowy', 'icespikes'),
     'angler': ('coast', 'wet'), 'puddle': ('coast', 'wet'),
     'phosphor': ('coast', 'cavearch'), 'batty': ('badlands', 'batty'), 'hunter': ('forest', 'alcove'), 'ringtail': ('mountain', 'pillars'),
+    'rad': ('mountain', 'radglow'), 'fire': ('badlands', 'fire'), 'mosaic': ('plains', 'tiles'),
+    'yolky': ('plains', 'hay'), 'twin': ('forest', 'twinpillars'), 'sloomber': ('forest', 'dream'),
 }
 
 class Shrine:
@@ -171,6 +173,43 @@ class Shrine:
             a = k * math.pi / 3 + 0.2
             x, z = C + round(5.6 * math.cos(a)), C + round(5.6 * math.sin(a))
             for y in range(2, 5): self.put(x, y, z, 'polished_andesite' if y < 4 else 'andesite')
+
+    def acc_radglow(self):           # Rad: cracked stone with glowing green growth around the crater
+        for (x, z) in [(1, 5), (2, 9), (11, 5), (10, 9), (6, 1)]:
+            self.put(x, 2, z, 'moss_block'); self.put(x, 3, z, 'verdant_froglight')
+        for (x, z) in self.rim_cells(4.7, 6.3):
+            if self.rng.random() < 0.22: self.put(x, 1, z, 'green_terracotta')
+    def acc_fire(self):              # Fire: scorched ground, magma veins and little campfires
+        for (x, z) in [(1, 6), (2, 9), (11, 6), (10, 9), (6, 1)]:
+            self.put(x, 1, z, 'magma_block'); self.put(x, 2, z, 'blackstone')
+        for (x, z) in [(2, 4), (10, 4)]:
+            self.put(x, 1, z, 'netherrack'); self.put(x, 2, z, 'campfire', {'lit': 'true', 'facing': 'north', 'signal_fire': 'false', 'waterlogged': 'false'})
+        for (x, z) in self.rim_cells(4.7, 6.3):
+            if self.rng.random() < 0.25: self.put(x, 1, z, 'basalt')
+    def acc_tiles(self):             # Mosaic: a ring of coloured glazed-terracotta tiles pushed up out of the ground
+        cols = ['red', 'yellow', 'lime', 'cyan', 'blue', 'magenta']
+        for k in range(6):
+            a = k * math.pi / 3 + 0.4
+            x, z = C + round(5.3 * math.cos(a)), C + round(5.3 * math.sin(a))
+            self.put(x, 2, z, cols[k] + '_glazed_terracotta')
+            if k % 2 == 0: self.put(x, 3, z, cols[(k + 3) % 6] + '_stained_glass')
+    def acc_hay(self):               # Yolky: a straw nest of hay bales around the crater
+        for (x, z) in self.rim_cells(4.4, 6.0):
+            if self.rng.random() < 0.55:
+                self.put(x, 2, z, 'hay_block', {'axis': 'x' if (x + z) % 2 else 'z'})
+        for (x, z) in [(2, 3), (10, 3)]: self.put(x, 3, z, 'hay_block', {'axis': 'y'})
+    def acc_twinpillars(self):       # Twin: two birch pillars capped with pink and cyan glass (the twins)
+        for (x, z, glass) in [(2, 5, 'pink_stained_glass'), (10, 5, 'light_blue_stained_glass')]:
+            for y in range(2, 5): self.put(x, y, z, 'birch_log', {'axis': 'y'})
+            self.put(x, 5, z, glass)
+        for (x, z) in self.rim_cells(4.6, 6.3):
+            if self.rng.random() < 0.18: self.put(x, 2, z, 'birch_leaves', {'persistent': 'true'})
+    def acc_dream(self):             # Sloomber: soft wool clouds with purple glass, lanterns of sleep
+        for (x, z) in [(1, 6), (11, 6), (3, 10), (9, 10), (6, 1)]:
+            for dx, dz in [(0, 0), (1, 0), (0, 1)]: self.put(x + dx, 2, z + dz, 'white_wool')
+            self.put(x, 3, z, 'purple_stained_glass')
+        for (x, z) in self.rim_cells(4.7, 6.3):
+            if self.rng.random() < 0.18: self.put(x, 2, z, 'lavender_placeholder' if False else 'purple_wool')
 
     # ---- output ---------------------------------------------------------------------------------
     def nbt(self):

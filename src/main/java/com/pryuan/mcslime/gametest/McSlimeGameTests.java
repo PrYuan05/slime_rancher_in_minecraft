@@ -80,7 +80,8 @@ public final class McSlimeGameTests {
     /** Every Gordo shrine template loads, holds exactly one Gordo of its species and a treasure pod facing the same way. */
     private static void testGordoShrines(GameTestHelper helper) {
         String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
-                "tangle", "saber", "angler", "puddle", "phosphor", "batty", "hunter", "ringtail"};
+                "tangle", "saber", "angler", "puddle", "phosphor", "batty", "hunter", "ringtail",
+                "rad", "fire", "mosaic", "yolky", "twin", "sloomber"};
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(0, 4, 0));   // re-use one spot that is certainly loaded and ticking
         for (int i = 0; i < species.length; i++) {

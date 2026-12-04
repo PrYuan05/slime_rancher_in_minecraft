@@ -1012,7 +1012,7 @@ public final class StageCaptureHelper {
     }
 
     // Partner：Gordo 神殿（新 4 座＋改版舊神殿），-Dmcslime.captureStage=review_shrine
-    private static final String[] SHRINES = {"phosphor", "batty", "hunter", "ringtail", "pink", "angler"};
+    private static final String[] SHRINES = {"rad", "fire", "mosaic", "yolky", "twin", "sloomber"};
 
     private static void tickStageShrine(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;

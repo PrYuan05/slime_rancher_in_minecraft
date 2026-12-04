@@ -1895,7 +1895,7 @@ public final class SlimeTraitMeshes {
 
     private static final float[] HYPER_YELLOW = rgb(0xFFE23A);
     private static final float[] HYPER_ORANGE = rgb(0xFF9A1E);
-    private static final float[] HYPER_VISOR  = rgb(0xFFE978);
+    private static final float[] HYPER_VISOR  = rgb(0xFFD040);
 
     private static void emitHyperHalo(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                       float animSec, float alpha) {
@@ -1924,15 +1924,15 @@ public final class SlimeTraitMeshes {
 
     private static void emitHyperVisor(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        int light, int overlay) {
-        // V-shaped band across the brow, pushed through the body deformation so it hugs the front
-        float[][] up = {{-4.3f, 11.6f, -5.0f}, {0f, 9.4f, -5.6f}, {4.3f, 11.6f, -5.0f}};
-        float[][] lo = {{-4.3f, 10.3f, -5.0f}, {0f, 8.1f, -5.6f}, {4.3f, 10.3f, -5.0f}};
+        // V-shaped orange goggle band worn over the eyes (the face layers draw on top of it)
+        float[][] up = {{-4.6f, 9.3f, -5.45f}, {0f, 7.1f, -6.05f}, {4.6f, 9.3f, -5.45f}};
+        float[][] lo = {{-4.6f, 7.7f, -5.45f}, {0f, 5.5f, -6.05f}, {4.6f, 7.7f, -5.45f}};
         float[][] u = new float[3][3], l = new float[3][3];
         for (int k = 0; k < 3; k++) {
             SlimeBodyMesh.deform(up[k], shellP, u[k]);
             SlimeBodyMesh.deform(lo[k], shellP, l[k]);
-            u[k][2] -= 0.1f;
-            l[k][2] -= 0.1f;
+            u[k][2] -= 0.15f;
+            l[k][2] -= 0.15f;
         }
         emitDoubleQuad(pose, vc, u[0], u[1], l[1], l[0], HYPER_VISOR, 0.95f, light, overlay);
         emitDoubleQuad(pose, vc, u[1], u[2], l[2], l[1], HYPER_VISOR, 0.95f, light, overlay);
