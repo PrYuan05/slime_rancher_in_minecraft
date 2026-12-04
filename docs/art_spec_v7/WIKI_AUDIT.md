@@ -54,4 +54,4 @@ Ringtail／Shadow／Yolky 的史萊姆、Puddle／Shadow／Yolky 的 Gordo 在�
 - D 區：Hyper(金黃)/Shadow(深藍)/Boom(橘紅)/Fire(橘紅)/Flutter(桃粉) plort 已重新上色（含 plort3d）。
 - 已補：Honey 蜂巢冠改褐色、Sloomber 圓頂縮矮（截圖確認）。
 - 已補：Boom 改不規則熔岩裂紋貼圖、Angler plort 誘餌改發光黃、plort/蛋/stego/bomb 物品統一「白外框＋深色內框」。
-- 已補：Phosphor 肚子內部發光（表層放射漸層，中心最亮、底部圓收；取代先前的實體肚盤）、Saber／Hunter 3D 模型嘴（隨表情張合）、張嘴改上淺 U＋下深 U、Gordo 常態張大嘴、Saber Gordo 拉高、Rock 冠改淺色。
+- 已補：Phosphor 肚子內部發光（表層放射漸層，中心最亮、底部圓收；取代先前的實體肚盤）、Saber 口吻從身體捏出（較突出）＋嘴做成有厚度的薄片、Hunter 小口鼻捏出＋深色 W 形薄片嘴、張嘴對照參考圖改為上小弧＋下大弧且不畫舌頭、Gordo 常態張大嘴、Saber Gordo 拉高、Rock 冠改淺色。

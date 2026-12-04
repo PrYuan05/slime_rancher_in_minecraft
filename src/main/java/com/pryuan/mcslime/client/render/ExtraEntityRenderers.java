@@ -248,6 +248,17 @@ public final class ExtraEntityRenderers {
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_TONGUE, SlimeFace.L_TONGUE, surface));
                     collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
+                    // 嘴做成貼在捏出口吻上的薄片（Saber 稍微突出、Hunter W 形薄片）：把嘴的圖層往外疊出厚度
+                    if (SlimeTraitMeshes.hasModelMouth(state.species, null)) {
+                        boolean saberMouth = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER;
+                        float thick = saberMouth ? 0.34F : 0.24F;
+                        for (int k = 1; k <= 5; k++) {
+                            final float off = thick * k / 5.0F;
+                            SlimeFace.Surface sheet = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + off, shellP, bodyShape, out);
+                            collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
+                                    (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_LINE, sheet));
+                        }
+                    }
                     collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SMOKE, SlimeFace.L_SMOKE, surface));
                     collector.order(7).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),

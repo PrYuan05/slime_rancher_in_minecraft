@@ -123,7 +123,7 @@ public final class SlimeTraitMeshes {
         submitAll(collector, poseStack, primary, secondary, isRadiant, isNight, shellP, squash01, animSec, bodyLight, overlay, null);
     }
 
-    /** 物種是否用 3D 模型嘴（口吻＋可張合下顎）取代 2D 貼花嘴。 */
+    /** 物種的嘴做成有厚度的薄片（Saber 稍微突出、Hunter W 形薄片），貼在捏出來的口吻上。 */
     public static boolean hasModelMouth(SlimeSpecies primary, SlimeSpecies secondary) {
         return primary == SlimeSpecies.SABER || secondary == SlimeSpecies.SABER
                 || primary == SlimeSpecies.HUNTER || secondary == SlimeSpecies.HUNTER;
@@ -232,11 +232,7 @@ public final class SlimeTraitMeshes {
                         SlimeBodyMesh.Shape faceShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape() == SlimeBodyMesh.Shape.SABER
                                         || primary == SlimeSpecies.SABER ? SlimeBodyMesh.Shape.SABER
                                         : SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
-                        float[] padCol = isLargo ? darken(speciesMainRgb(primary, SABER_BROW), 0.80f) : SABER_MUZZLE_PAD;
-                        emitSaberMuzzle(pose, vc, shellP, faceShape, face, padCol, browCol, bodyLight, overlay);
-                    } else if (hasHunter) {
-                        SlimeBodyMesh.Shape faceShape = SlimeBodyMesh.Style.forSpecies(primary, isRadiant).shape();
-                        emitHunterMuzzle(pose, vc, shellP, faceShape, face, bodyLight, overlay);
+                        emitSaberTusksAndBrows(pose, vc, shellP, browCol, bodyLight, overlay, faceShape);
                     }
 
                     // BELT 槽位：Dervish 赤道土星環
@@ -1758,7 +1754,7 @@ public final class SlimeTraitMeshes {
 
             // 精準錨定於 Saber 嘴型左右端點（fx = ±1.48, fy = -1.55），微微嵌入嘴唇上緣使牙根與嘴線完全貼合
             float[] t0 = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.48f, -1.55f, -0.10f, shellP, shape, t0);
+            SlimeBodyMesh.facePoint(side * 1.48f, -1.55f, 0.12f, shellP, shape, t0);
             float[][] b0 = eulerBasis(0f, (float) Math.toRadians(172f), (float) Math.toRadians(side * 5f));
             emitTaperedBox(pose, vc, t0, b0, 0.68f, 0.56f, 0.52f, 0.44f, 2.75f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
             float[] t1 = addScaled(t0, b0[1], 2.60f);
@@ -1768,113 +1764,6 @@ public final class SlimeTraitMeshes {
     }
 
     private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
-    private static final float[] SABER_MUZZLE_PAD = rgb(0xA87A4E);
-    private static final float[] SABER_MOUTH_IN   = rgb(0x5A1E26);
-    private static final float[] HUNT_MOUTH_IN    = rgb(0x8E1F2C);
-    private static final float[] MOUTH_TONGUE     = rgb(0xE8788C);
-
-    /**
-     * 3D 模型嘴（使用者要求：嘴長在模型上，同時跟情緒／行為反應）。
-     * 上唇墊固定在臉上；口腔是內凹的深色縫，沿嘴角弧度排列（笑＝嘴角上揚、生氣＝下垂）；
-     * 下顎依 mouthOpen 往下拉開（進食大口咬、驚訝張嘴），野化時咬緊並前推。
-     * 回傳兩個嘴角的臉部座標 {fxL, fyL, fxR, fyR}，給 Saber 獠牙當牙根。
-     */
-    private static float[] emitMuzzleMouth(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                           SlimeBodyMesh.Shape shape, SlimeFace.FaceParams fp,
-                                           float cx, float cy, float halfW, float padH, float depth,
-                                           float[] padCol, float[] jawCol, float[] mouthCol, int light, int overlay) {
-        float feral = Math.max(0f, Math.min(1f, fp.feral()));
-        float op = Math.max(0f, Math.min(1f, fp.mouthOpen())) * (1f - 0.85f * feral);
-        float curve = Math.max(-1f, Math.min(1f, fp.mouthCurve())) * (1f - 0.6f * op);
-        if (feral > 0.3f) curve = Math.min(curve, -0.6f * feral);
-        float drop = op * padH * 1.15f * Math.max(0.6f, fp.mouthAspect());
-        float lx = cx + fp.lookX() * 0.2f, ly = fp.lookY() * 0.15f;
-        float[] c = new float[3];
-
-        // 口腔：一條沿臉面彎曲的連續管狀凹槽（橫向 14 段 × 截面 10 點），嘴角弧度＝笑／怒，高度＝張嘴
-        final int SEG = 14, RING = 10;
-        float[][][] ring = new float[SEG + 1][RING][];
-        for (int i = 0; i <= SEG; i++) {
-            float u = (i / (float) SEG) * 2f - 1f;
-            float k = (float) Math.sqrt(Math.max(0f, 1f - u * u));
-            float x = lx + u * halfW;
-            float yBase = cy + ly + curve * 0.45f * (u * u - 0.4f);
-            float yTop = yBase - 0.16f * drop * k + 0.08f * k;             // 上緣：淺 U
-            float yBot = yBase - (0.14f + drop * 1.05f * (0.55f + 0.45f * k)) * k - 0.04f; // 下緣：深 U
-            float yc = (yTop + yBot) * 0.5f;
-            float h = Math.max(0.05f, (yTop - yBot) * 0.5f);
-            float d = (0.10f + 0.45f * k) * depth;
-            for (int j = 0; j < RING; j++) {
-                double a = 2 * Math.PI * j / RING;
-                float[] p = new float[3];
-                SlimeBodyMesh.facePoint(x, yc + h * (float) Math.cos(a), (0.05f + d * (float) Math.sin(a)) , shellP, shape, p);
-                ring[i][j] = p;
-            }
-        }
-        for (int i = 0; i < SEG; i++) {
-            for (int j = 0; j < RING; j++) {
-                int j1 = (j + 1) % RING;
-                putQuadAutoNormal(pose, vc, ring[i][j], ring[i + 1][j], ring[i + 1][j1], ring[i][j1], mouthCol, 1f, light, overlay);
-                putQuadAutoNormal(pose, vc, ring[i][j1], ring[i + 1][j1], ring[i + 1][j], ring[i][j], mouthCol, 1f, light, overlay);
-            }
-        }
-        // 舌頭（張大嘴時）
-        float tg = Math.max(0f, Math.min(1f, fp.tongue()));
-        if (tg > 0.05f && drop > 0.3f) {
-            SlimeBodyMesh.facePoint(lx, cy + ly - drop * 0.80f, 0.20f * depth, shellP, shape, c);
-            emitSmoothPuff(pose, vc, c, halfW * 0.55f, 0.32f + drop * 0.18f, 0.50f * depth,
-                    darken(MOUTH_TONGUE, 0.85f), MOUTH_TONGUE, light, overlay);
-        }
-        // 上唇墊
-        SlimeBodyMesh.facePoint(lx, cy + ly + padH * 0.52f, -0.25f * depth, shellP, shape, c);
-        emitSmoothPuff(pose, vc, c, halfW * 1.18f, padH * 0.74f, 1.15f * depth, darken(padCol, 0.86f), lighten(padCol, 0.06f), light, overlay);
-        // 下顎：張嘴時往下拉；野化咬緊往前頂
-        SlimeBodyMesh.facePoint(lx, cy + ly - padH * 0.30f - drop, (-0.20f + 0.35f * feral) * depth, shellP, shape, c);
-        emitSmoothPuff(pose, vc, c, halfW * (0.86f + 0.10f * Math.max(0f, curve)), padH * 0.46f, 0.95f * depth,
-                darken(jawCol, 0.82f), jawCol, light, overlay);
-        return new float[]{lx - halfW * 0.80f, cy + ly - 0.05f, lx + halfW * 0.80f, cy + ly - 0.05f};
-    }
-
-    /** Saber：上半口吻（淺褐墊＋兩顆鬍鬚圓凸）＋ 3D 嘴，獠牙從上唇兩側長出、跟著嘴形移動。 */
-    private static void emitSaberMuzzle(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                        SlimeBodyMesh.Shape shape, SlimeFace.FaceParams fp,
-                                        float[] padCol, float[] nubCol, int light, int overlay) {
-        float[] corners = emitMuzzleMouth(pose, vc, shellP, shape, fp, 0f, -1.85f, 2.6f, 2.5f, 1.0f,
-                padCol, darken(padCol, 0.92f), SABER_MOUTH_IN, light, overlay);
-        float lx = fp.lookX() * 0.2f, ly = fp.lookY() * 0.15f;
-        float raise = 0.35f * Math.max(0f, fp.eyeOpen() - 1f) + 0.25f * Math.max(0f, fp.mouthOpen());
-        float feral = Math.max(0f, Math.min(1f, fp.feral()));
-        float[] c = new float[3];
-        for (int side = -1; side <= 1; side += 2) {
-            // 口吻上緣兩顆圓凸（驚訝／張嘴時上揚，生氣時往中間皺）
-            SlimeBodyMesh.facePoint(lx + side * (1.15f - 0.25f * feral), -0.05f + ly + raise, 0.55f, shellP, shape, c);
-            emitBlob(pose, vc, c, 0.95f, 0.78f, 0.72f, lighten(nubCol, 0.18f), nubCol, darken(nubCol, 0.8f), 1f, light, overlay);
-            // 獠牙：從上唇嘴角下方長出，往下微外彎（生氣時往內收）
-            float[] t0 = new float[3];
-            float fx = side < 0 ? corners[0] : corners[2];
-            SlimeBodyMesh.facePoint(fx, corners[1] - 0.15f, 0.85f, shellP, shape, t0);
-            float splay = side * (5f - 4f * feral);
-            float[][] b0 = eulerBasis((float) Math.toRadians(-8f), (float) Math.toRadians(172f), (float) Math.toRadians(splay));
-            emitTaperedBox(pose, vc, t0, b0, 0.62f, 0.52f, 0.48f, 0.40f, 2.75f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
-            float[] t1 = addScaled(t0, b0[1], 2.60f);
-            float[][] b1 = eulerBasis((float) Math.toRadians(-14f), (float) Math.toRadians(184f), (float) Math.toRadians(side * 8f));
-            emitTaperedBox(pose, vc, t1, b1, 0.48f, 0.40f, 0.10f, 0.10f, 2.35f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
-        }
-    }
-
-    /** Hunter：深色獵人口吻（原作在臉右下的深藍黑口鼻塊）＋ 3D 嘴，張嘴是深紅口腔。 */
-    private static void emitHunterMuzzle(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                         SlimeBodyMesh.Shape shape, SlimeFace.FaceParams fp, int light, int overlay) {
-        float cx = Math.max(-1.6f, Math.min(1.6f, fp.mouthX()));
-        float cy = Math.min(-0.9f, fp.mouthY() - 0.35f);
-        float halfW = Math.max(1.25f, fp.mouthW() * 0.62f);
-        emitMuzzleMouth(pose, vc, shellP, shape, fp, cx, cy, halfW, 1.55f, 0.85f,
-                HUNT_MASK, HUNT_MASK, HUNT_MOUTH_IN, light, overlay);
-        // 鼻頭
-        float[] c = new float[3];
-        SlimeBodyMesh.facePoint(cx + fp.lookX() * 0.2f, cy + 1.55f * 0.95f + fp.lookY() * 0.15f, 0.55f, shellP, shape, c);
-        emitSmoothPuff(pose, vc, c, 0.55f, 0.38f, 0.45f, HUNT_DARK, lighten(HUNT_DARK, 0.12f), light, overlay);
-    }
 
     // =========================================================================
     //  19. YOLKY — 1.9× 不規則荷包蛋蛋白底盤 ＋ 暖金蛋黃內光

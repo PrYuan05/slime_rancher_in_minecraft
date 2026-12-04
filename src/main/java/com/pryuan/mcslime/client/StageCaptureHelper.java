@@ -1167,6 +1167,12 @@ public final class StageCaptureHelper {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                if (System.getenv("MCSLIME_AUDIT_FACES") != null) {
+                    // 表情對照列：平常／開心／進食張嘴／驚訝／生氣
+                    SlimeExpression[] ex = {SlimeExpression.NEUTRAL, SlimeExpression.HAPPY, SlimeExpression.FEEDING, SlimeExpression.SURPRISED, SlimeExpression.AGITATED};
+                    for (int k = 0; k < ex.length; k++)
+                        spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), -3.2 + k * 1.6, groundY, 0.0, ex[k]);
+                } else
                 spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
                 var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
                 if (g != null) {
@@ -1177,7 +1183,8 @@ public final class StageCaptureHelper {
                     lv.addFreshEntity(g);
                 }
             });
-            setCamera(server, 0.0, gy - 0.1, 2.6, 180.0F, 6.0F);
+            if (System.getenv("MCSLIME_AUDIT_FACES") != null) setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
+            else setCamera(server, 0.0, gy - 0.1, 2.6, 180.0F, 6.0F);
         } else if (ph == 7) {
             grab(mc, "audit_" + id + "_slime.png");
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);

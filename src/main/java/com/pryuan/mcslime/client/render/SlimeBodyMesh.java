@@ -58,7 +58,7 @@ public final class SlimeBodyMesh {
     public static final Identifier WHITE = McSlimeMod.id("textures/entity/slime/face_white.png");
 
     /** 身體變形輪廓：標準果凍圓頂，或水窪史萊姆的寬裙擺液態水窪。 */
-    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
+    public enum Shape { STANDARD, PUDDLE, SABER, TWIN, SLOOMBER, HUNTER }   // Partner：SABER＝海象圓頂、TWIN＝蛋形；SLOOMBER＝鐘形水母圓頂
 
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
@@ -210,7 +210,7 @@ public final class SlimeBodyMesh {
                 new float[]{0xE8 / 255f, 0xD4 / 255f, 0x5E / 255f},
                 false,
                 1.0f,
-                Shape.STANDARD);
+                Shape.HUNTER);
         public static final Style FIRE = new Style(
                 FIRE_TEX,
                 new float[]{0xFF / 255f, 0xDF / 255f, 0x90 / 255f},
@@ -498,7 +498,7 @@ public final class SlimeBodyMesh {
             deformPuddle(p0, bp, out);
             return;
         }
-        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER) {
+        if (shape == Shape.SABER || shape == Shape.TWIN || shape == Shape.SLOOMBER || shape == Shape.HUNTER) {
             deform(p0, bp, Shape.STANDARD, out);
             reshape(p0, shape, out);
             return;
@@ -539,8 +539,14 @@ public final class SlimeBodyMesh {
                 x *= s; z *= s; y *= 0.88f;
                 float front = smoothstep(0f, -4f, p0[i + 2]);                       // 只有正面
                 float band = smoothstep(0.12f, 0.30f, h) * (1f - smoothstep(0.48f, 0.66f, h));
-                float mid = 1f - smoothstep(1.5f, 5.0f, Math.abs(p0[i]));
-                z -= 1.4f * front * band * mid;
+                float mid = 1f - smoothstep(2.0f, 5.4f, Math.abs(p0[i]));
+                z -= 2.1f * front * band * mid;                                     // 口吻從身體捏出來（使用者：嘴型稍微突出）
+            } else if (shape == Shape.HUNTER) {
+                // 獵手：嘴巴一帶從身體輕輕捏出一個小口鼻（不是另外黏上的球）
+                float front = smoothstep(0f, -4f, p0[i + 2]);
+                float dx = p0[i] + 0.7f, dy = p0[i + 1] - 5.0f;
+                float g = (float) Math.exp(-(dx * dx) / (2f * 2.6f * 2.6f) - (dy * dy) / (2f * 1.7f * 1.7f));
+                z -= 0.95f * front * g;
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;
