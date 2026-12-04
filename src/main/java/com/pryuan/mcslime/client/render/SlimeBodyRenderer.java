@@ -31,6 +31,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         final SlimeBodyMesh.Frame frame = new SlimeBodyMesh.Frame();
         final SlimeFace.State face = new SlimeFace.State();
         float glide = 0.0F;
+        float twinBlend = -1.0F;
+        long twinNanos = -1L;
         int lastAnticipateSeq = 0;
         long lastNanos = -1L;
     }
@@ -96,6 +98,17 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         }
         state.isPetrified = entity.isPetrified();
         state.twinBlue = entity.isTwinBlue();
+        if (entity.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.TWIN) {
+            ClientAnimHolder th = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
+            float tgt = state.twinBlue ? 1.0F : 0.0F;
+            long now = System.nanoTime();
+            if (th.twinBlend < 0.0F) th.twinBlend = tgt;
+            float dt = th.twinNanos < 0 ? 0.0F : Math.min(0.1F, (now - th.twinNanos) / 1.0e9F);
+            th.twinNanos = now;
+            float step = dt / 0.9F; // ~0.9 s crossfade
+            th.twinBlend = th.twinBlend < tgt ? Math.min(tgt, th.twinBlend + step) : Math.max(tgt, th.twinBlend - step);
+            state.twinBlend = th.twinBlend;
+        }
         state.petrifyProg = entity.getPetrifyProgress01();
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
@@ -186,7 +199,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
             SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, state.isRadiant);
             if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null) {
-                bodyStyle = bodyStyle.withTex(state.twinBlue ? SlimeBodyMesh.TWIN_BLUE_TEX : SlimeBodyMesh.TWIN_PINK_TEX);
+                bodyStyle = bodyStyle.withTex(SlimeBodyMesh.TWIN_PINK_TEX);
             }
             SlimeBodyMesh.Style secStyle = (state.secondarySpecies != null && state.secondarySpecies != state.species)
                     ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies, state.isRadiant)
@@ -359,12 +372,22 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
 
             // 1. Opaque inner jelly core (order 0)
-            collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),
+            final net.minecraft.resources.Identifier coreTex = (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null && state.twinBlend > 0.5F)
+                    ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex();
+            collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(coreTex),
                     (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, coreLight, overlay));
 
             // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+
+            // 2-twin. pink -> blue crossfade: blue shell layer fades in over the pink one
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null && state.twinBlend > 0.01F) {
+                final float blend = state.twinBlend;
+                collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.TWIN_BLUE_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
+                                0F, 0F, 0F, 1.003F, 1F, 1F, 1F, blend));
+            }
 
             // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly
             if (state.petrifyProg > 0.02F) {

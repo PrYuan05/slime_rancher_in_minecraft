@@ -23,6 +23,7 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float glidePhase = 0.0F;
     public boolean isPetrified = false;
     public boolean twinBlue = false;
+    public float twinBlend = 0.0F;
     /** 0..1: Ringtail sunlight stiffening progress (render a growing stone coat). */
     public float petrifyProg = 0.0F;
     /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
