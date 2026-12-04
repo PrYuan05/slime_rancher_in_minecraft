@@ -88,6 +88,13 @@ public final class SlimeTraitMeshes {
     private static final float[] TANG_LEAF_LT  = rgb(0x1ADA83);
     private static final float[] TANG_PETAL    = rgb(0xF3C635);
     private static final float[] TANG_PETAL_LT = rgb(0xEBE469);
+    // Tangle bud (from the SR2 screenshots): peach-orange pointed petals, green ringed stalk, yellow-green bud
+    private static final float[] TANG_PETAL_OR    = rgb(0xE8A062);
+    private static final float[] TANG_PETAL_OR_LT = rgb(0xF4BE82);
+    private static final float[] TANG_PETAL_OR_DK = rgb(0xB8693A);
+    private static final float[] TANG_STALK       = rgb(0x4E9A4A);
+    private static final float[] TANG_BUD         = rgb(0xB5D44E);
+    private static final float[] TANG_BUD_LT      = rgb(0xDDF07A);
     private static final float[] MOSAIC_GLINT  = rgb(0xC0F1F2);
     private static final float[] MOSAIC_MINT   = rgb(0x65E58A);
     private static final float[] SABER_TAN     = rgb(0xD2A26D);
@@ -1542,7 +1549,7 @@ public final class SlimeTraitMeshes {
     }
 
     // =========================================================================
-    //  16. TANGLE — 頭頂雙層扁平花冠（6 片綠外葉 ＋ 6 片黃內瓣 ＋ 花蕊）
+    //  16. TANGLE — 頭頂花苞：細緻環紋花梗 ＋ 8 片尖頭花瓣（下十字 ＋ 45° 上十字壓在其上）
     // =========================================================================
 
     private static void emitTangleFlowerCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
@@ -1550,28 +1557,43 @@ public final class SlimeTraitMeshes {
         float[] center = surfaceAnchor(splitBack ? 180f : 0f, splitBack ? 0.92f : 0.99f, shellP);
         center[1] -= 0.15f;
         float sway = (float) Math.sin(animSec * 1.8f) * 0.06f;
+        float[][] up = eulerBasis(0f, 0f, 0f);
 
-        // 外層 8 片深綠葉
-        for (int i = 0; i < 8; i++) {
-            float az = i * 45f;
-            float[][] b = radialTiltBasis((float) Math.toRadians(az), (float) Math.toRadians(72f + sway * 15f), 0f);
+        // 花梗（stalk）：細綠梗，分三節環紋（深淺交替的節環），頂端一顆黃綠花苞球
+        float[] stalkCol = TANG_STALK, stalkDk = darken(TANG_STALK, 0.72f), stalkLt = lighten(TANG_STALK, 0.18f);
+        float y = 0.0f;
+        float[][] seg = {{1.55f, 1.25f, 0.95f}, {1.30f, 1.55f, 0.55f}, {1.20f, 1.05f, 0.85f}, {1.10f, 1.40f, 0.5f}};   // {w0, w1, h}
+        for (int i = 0; i < seg.length; i++) {
+            boolean ring = i % 2 == 1;
+            emitTaperedBox(pose, vc, new float[]{center[0], center[1] + y, center[2]}, up,
+                    seg[i][0], seg[i][0], seg[i][1], seg[i][1], seg[i][2],
+                    ring ? stalkDk : stalkCol, ring ? stalkCol : stalkLt, stalkDk, light, overlay);
+            y += seg[i][2];
+        }
+        // 花苞球（花蕊）：黃綠色小圓座＋亮頂
+        emitTaperedBox(pose, vc, new float[]{center[0], center[1] + y, center[2]}, up,
+                1.7f, 1.7f, 1.35f, 1.35f, 1.0f, TANG_BUD, TANG_BUD_LT, darken(TANG_BUD, 0.7f), light, overlay);
+        emitTaperedBox(pose, vc, new float[]{center[0], center[1] + y + 1.0f, center[2]}, up,
+                1.35f, 1.35f, 0.7f, 0.7f, 0.45f, TANG_BUD_LT, lighten(TANG_BUD_LT, 0.2f), TANG_BUD, light, overlay);
+
+        // 八片尖頭花瓣，兩組十字：下十字（0/90/180/270°、較平攤）在下；上十字（45° 錯位、較直立）壓在它上面，
+        // 兩組在花梗周圍交疊，像一朵還沒全開的花苞
+        for (int i = 0; i < 4; i++) {                       // 下十字
+            float az = i * 90f;
+            float[][] b = radialTiltBasis((float) Math.toRadians(az), (float) Math.toRadians(62f + sway * 15f), 0f);
+            float[] orig = addScaled(center, b[1], 0.45f);
+            orig[1] += 0.9f;
+            emitTaperedBox(pose, vc, orig, b, 4.0f, 0.62f, 1.05f, 0.30f, 5.3f,
+                    TANG_PETAL_OR, TANG_PETAL_OR_LT, TANG_PETAL_OR, light, overlay);
+        }
+        for (int i = 0; i < 4; i++) {                       // 上十字（壓在下十字之上）
+            float az = i * 90f + 45f;
+            float[][] b = radialTiltBasis((float) Math.toRadians(az), (float) Math.toRadians(46f + sway * 18f), 0f);
             float[] orig = addScaled(center, b[1], 0.35f);
-            emitTaperedBox(pose, vc, orig, b, 2.35f, 0.45f, 1.65f, 0.35f, 6.4f,
-                    TANG_LEAF, TANG_LEAF_LT, darken(TANG_LEAF, 0.78f), light, overlay);
+            orig[1] += 1.55f;
+            emitTaperedBox(pose, vc, orig, b, 4.1f, 0.62f, 1.05f, 0.30f, 5.0f,
+                    TANG_PETAL_OR_LT, lighten(TANG_PETAL_OR_LT, 0.12f), TANG_PETAL_OR, light, overlay);
         }
-        // 內層 8 片寬大明黃花瓣（錯位 22.5°、幾乎平攤在頭頂）
-        for (int i = 0; i < 8; i++) {
-            float az = i * 45f + 22.5f;
-            float[][] b = radialTiltBasis((float) Math.toRadians(az), (float) Math.toRadians(68f + sway * 18f), 0f);
-            float[] orig = addScaled(center, b[1], 0.25f);
-            orig[1] += 0.48f;
-            emitTaperedBox(pose, vc, orig, b, 2.35f, 0.42f, 2.75f, 0.32f, 5.7f,
-                    TANG_PETAL, TANG_PETAL_LT, darken(TANG_PETAL, 0.82f), light, overlay);
-        }
-        // 中央花蕊圓座
-        float[][] cb = eulerBasis(0f, 0f, 0f);
-        emitTaperedBox(pose, vc, new float[]{center[0], center[1] + 0.15f, center[2]}, cb,
-                2.1f, 2.1f, 1.65f, 1.65f, 1.1f, darken(TANG_PETAL, 0.62f), darken(TANG_PETAL, 0.75f), darken(TANG_PETAL, 0.5f), light, overlay);
     }
 
     // =========================================================================

@@ -135,6 +135,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_liquid".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_tangle".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -226,6 +228,8 @@ public final class StageCaptureHelper {
             tickStageTornado(mc, server, t);
         } else if ("review_liquid".equals(CAPTURE_STAGE)) {
             tickStageLiquid(mc, server, t);
+        } else if ("review_tangle".equals(CAPTURE_STAGE)) {
+            tickStageTangle(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
@@ -996,6 +1000,29 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[BiomeDump] wrote {} entries ({} rainbow_fields, {} starlight_strand) to {}", biomes.size(), rainbow, strand, out.toAbsolutePath());
         } catch (Exception ex) {
             McSlimeMod.LOGGER.error("[BiomeDump] failed", ex);
+        }
+    }
+
+    // Partner：Tangle 花苞特寫（前、斜上、側、後），-Dmcslime.captureStage=review_tangle
+    private static void tickStageTangle(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> spawnStudioSlime(server.overworld(), McSlimeEntities.TANGLE_SLIME.get(), 0.5, groundY, 0.5, SlimeExpression.HAPPY));
+            setCamera(server, 0.5, gy - 0.5, 2.4, 180.0F, 12.0F);
+        } else if (t == 40) {
+            grab(mc, "tangle_front.png");
+            setCamera(server, 0.5, gy + 0.9, 1.6, 180.0F, 52.0F);
+        } else if (t == 62) {
+            grab(mc, "tangle_top.png");
+            setCamera(server, 2.4, gy - 0.5, 0.5, 90.0F, 10.0F);
+        } else if (t == 84) {
+            grab(mc, "tangle_side.png");
+            setCamera(server, 0.5, gy - 0.5, -1.4, 0.0F, 12.0F);
+        } else if (t == 106) {
+            grab(mc, "tangle_back.png");
+        } else if (t == 112) {
+            mc.stop();
         }
     }
 
