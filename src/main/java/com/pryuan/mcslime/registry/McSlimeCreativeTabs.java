@@ -97,6 +97,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.AUTO_FEEDER_ITEM.get());
                         out.accept(McSlimeItems.SLIME_MUSIC_BOX_ITEM.get());
                         out.accept(McSlimeItems.TREASURE_POD_ITEM.get());
+                        out.accept(McSlimeItems.GIANT_EGG_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

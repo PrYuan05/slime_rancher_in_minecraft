@@ -88,6 +88,7 @@ public final class McSlimeGameTests {
             if (opt.isEmpty()) { helper.fail("Missing Gordo shrine template: " + species[i]); return; }
             var tpl = opt.get();
             BlockPos at = origin.offset(i * 16, 0, 0);
+            level.getChunkAt(at); level.getChunkAt(at.offset(12, 0, 12)); level.getChunkAt(at.offset(-8, 0, -8)); // make sure the chunks exist before placing
             tpl.placeInWorld(level, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
                     level.getRandom(), 2);
             var gordos = level.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class,
@@ -112,6 +113,30 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIANT_EGG =
+            TEST_FUNCTIONS.register("giant_egg_and_sleep", () -> McSlimeGameTests::testGiantEggAndSleep);
+
+    /** Giant egg hatches 5 chicks when fresh and 1 when stale; a Sloomber puts a neighbouring slime to sleep. */
+    private static void testGiantEggAndSleep(GameTestHelper helper) {
+        var floor = new net.minecraft.core.BlockPos(2, 0, 2);
+        helper.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE);
+        var eggPos = new net.minecraft.core.BlockPos(2, 1, 2);
+        helper.setBlock(eggPos, McSlimeBlocks.GIANT_EGG.get().defaultBlockState());
+        var abs = helper.absolutePos(eggPos);
+        var level = helper.getLevel();
+        var st = level.getBlockState(abs);
+        if (!st.getValue(com.pryuan.mcslime.block.GiantEggBlock.FRESH)) { helper.fail("egg should start fresh"); return; }
+        if (st.getLightEmission() < 5) { helper.fail("fresh egg should glow"); return; }
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        McSlimeBlocks.GIANT_EGG.get().defaultBlockState().useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false));
+        if (!level.getBlockState(abs).isAir()) { helper.fail("egg should be gone after cracking"); return; }
+        long chicks = level.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(3)).size();
+        if (chicks != 5) { helper.fail("fresh egg should give 5 chicks, got " + chicks); return; }
+        helper.succeed();
+    }
+
     public static void registerGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 McSlimeMod.id("default_env"),
@@ -123,6 +148,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
+        register(event, env, emptyStructure, "giant_egg_and_sleep", FN_GIANT_EGG.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

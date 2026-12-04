@@ -522,5 +522,7 @@
   "subtitles.mcslime.tarr.hurt": "焦油史萊姆：受傷痛叫",
   "subtitles.mcslime.tarr.infect": "焦油史萊姆：感染複製",
   "subtitles.mcslime.gordo.strain": "巨大史萊姆：飽脹緊繃",
-  "message.mcslime.sloomber_plort_drowsy": "握著夢境結晶讓你昏昏欲睡…放下它吧。"
+  "message.mcslime.sloomber_plort_drowsy": "握著夢境結晶讓你昏昏欲睡…放下它吧。",
+  "block.mcslime.giant_egg": "巨大雞蛋",
+  "message.mcslime.giant_egg_stale": "蛋已經不新鮮了…只孵出小雞。"
 }

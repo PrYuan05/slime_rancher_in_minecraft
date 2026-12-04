@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "variant=0": {
+   "model": "mcslime:block/giant_egg_hen_hen"
+  },
+  "variant=1": {
+   "model": "mcslime:block/giant_egg_stony"
+  },
+  "variant=2": {
+   "model": "mcslime:block/giant_egg_sea"
+  },
+  "variant=3": {
+   "model": "mcslime:block/giant_egg_briar"
+  },
+  "variant=4": {
+   "model": "mcslime:block/giant_egg_painted"
+  },
+  "variant=5": {
+   "model": "mcslime:block/giant_egg_candied"
+  },
+  "variant=6": {
+   "model": "mcslime:block/giant_egg_thunder"
+  }
+ }
+}

@@ -399,6 +399,17 @@ public final class SlimeAbilities {
         if (hens.isEmpty()) return;
         SRChickenEntity hen = hens.getFirst();
         hen.boostBreedTimer(200);
+        // SR2: a Yolky nearby can make the hen lay a Giant Egg instead (one per area)
+        if (hen.getBreed().chick != null && level.getRandom().nextFloat() < 0.08F) {
+            net.minecraft.core.BlockPos hp = hen.blockPosition();
+            boolean eggNear = net.minecraft.core.BlockPos.betweenClosedStream(hp.offset(-6, -2, -6), hp.offset(6, 2, 6))
+                    .anyMatch(p -> level.getBlockState(p).getBlock() instanceof com.pryuan.mcslime.block.GiantEggBlock);
+            if (!eggNear && level.getBlockState(hp).isAir() && level.getBlockState(hp.below()).isFaceSturdy(level, hp.below(), net.minecraft.core.Direction.UP)) {
+                level.setBlock(hp, com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_EGG.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.GiantEggBlock.VARIANT, com.pryuan.mcslime.block.GiantEggBlock.variantOf(hen.getBreed())), 3);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, hp.getX() + 0.5, hp.getY() + 0.6, hp.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.02);
+            }
+        }
         s.boostHappyTicks(40);
         s.triggerHappyVoice(0.45F);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, hen.getX(), hen.getY() + 0.6, hen.getZ(), 3, 0.25, 0.2, 0.25, 0.02);

@@ -153,6 +153,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> HARVESTER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.HARVESTER);
     public static final DeferredItem<BlockItem> AUTO_FEEDER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.AUTO_FEEDER);
     public static final DeferredItem<BlockItem> SLIME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_MUSIC_BOX);
+    public static final DeferredItem<BlockItem> GIANT_EGG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GIANT_EGG);
     public static final DeferredItem<BlockItem> TREASURE_POD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TREASURE_POD);
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);

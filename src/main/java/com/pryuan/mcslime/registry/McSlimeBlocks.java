@@ -60,6 +60,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<TreasurePodBlock> TREASURE_POD =
             BLOCKS.registerBlock("treasure_pod", TreasurePodBlock::new);
 
+    public static final DeferredBlock<com.pryuan.mcslime.block.GiantEggBlock> GIANT_EGG =
+            BLOCKS.registerBlock("giant_egg", com.pryuan.mcslime.block.GiantEggBlock::new);
+
     // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =
             BLOCKS.registerBlock("hanging_pogofruit", p -> new HangingFruitBlock(McSlimeItems.POGOFRUIT, p));

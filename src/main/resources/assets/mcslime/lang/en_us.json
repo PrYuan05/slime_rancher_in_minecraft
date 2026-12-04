@@ -522,5 +522,7 @@
   "gui.mcslime.refinery.recipe.spinner_toy": "Spinner Toy (Twin Fav)",
   "gui.mcslime.refinery.recipe.stuffed_sheep": "Stuffed Sheep (Sloomber Fav)",
   "gui.mcslime.refinery.recipe.rocket_ship": "Rocket Ship (Hyper Fav)",
-  "message.mcslime.sloomber_plort_drowsy": "Holding a Sloomber Plort makes you drowsy... put it down."
+  "message.mcslime.sloomber_plort_drowsy": "Holding a Sloomber Plort makes you drowsy... put it down.",
+  "block.mcslime.giant_egg": "Giant Egg",
+  "message.mcslime.giant_egg_stale": "The egg has gone stale... only a plain chick this time."
 }
