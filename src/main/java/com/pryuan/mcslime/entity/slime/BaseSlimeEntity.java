@@ -66,6 +66,9 @@ import java.util.UUID;
  * - Procedural Squash & Stretch hop animation + dynamic facial expressions
  */
 public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveControl.Hopper {
+    /** Twin: false = pink form, true = cerulean form (it phases between the two). */
+    private static final EntityDataAccessor<Boolean> DATA_TWIN_BLUE =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_SPECIES =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> DATA_EXPRESSION =
@@ -353,6 +356,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
+        builder.define(DATA_TWIN_BLUE, false);
         builder.define(DATA_EXPRESSION, (byte) SlimeExpression.NEUTRAL.ordinal());
         builder.define(DATA_RADIANT, false);
         builder.define(DATA_FRIENDSHIP, 1);
@@ -409,6 +413,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     public void setSpecies(SlimeSpecies species) {
         this.entityData.set(DATA_SPECIES, species.getId());
+        if (species == SlimeSpecies.TWIN) this.entityData.set(DATA_TWIN_BLUE, this.random.nextBoolean());
     }
 
     public SlimeExpression getExpression() {
@@ -418,6 +423,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public void setExpression(SlimeExpression expr) {
         this.entityData.set(DATA_EXPRESSION, (byte) expr.ordinal());
     }
+
+    public boolean isTwinBlue() { return this.entityData.get(DATA_TWIN_BLUE); }
+    public void setTwinBlue(boolean blue) { this.entityData.set(DATA_TWIN_BLUE, blue); }
 
     /** Shadow: ticks until it may vanish again (also used as the struck-by-item cooldown). */
     public int shadowVanishCooldown = 0;
@@ -1499,6 +1507,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.putString("Species", getSpecies().getId());
+        out.putBoolean("TwinBlue", isTwinBlue());
         out.putBoolean("IsRadiant", isRadiant());
         out.putInt("FriendshipLevel", getFriendshipLevel());
         out.putInt("FriendshipPoints", friendshipPoints);
@@ -1515,6 +1524,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
         setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
+        setTwinBlue(in.getBooleanOr("TwinBlue", isTwinBlue()));
         setRadiant(in.getBooleanOr("IsRadiant", false));
         setFriendshipLevel(in.getIntOr("FriendshipLevel", 1));
         this.friendshipPoints = in.getIntOr("FriendshipPoints", 0);

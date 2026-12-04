@@ -46,6 +46,8 @@ public final class SlimeBodyMesh {
     public static final Identifier MOSAIC_TEX = McSlimeMod.id("textures/entity/slime/mosaic_slime.png");
     public static final Identifier SABER_TEX = McSlimeMod.id("textures/entity/slime/saber_slime.png");
     public static final Identifier YOLKY_TEX = McSlimeMod.id("textures/entity/slime/yolky_slime.png");
+    public static final Identifier TWIN_PINK_TEX = McSlimeMod.id("textures/entity/slime/twin_slime_pink.png");
+    public static final Identifier TWIN_BLUE_TEX = McSlimeMod.id("textures/entity/slime/twin_slime_blue.png");
     public static final Identifier TWIN_TEX = McSlimeMod.id("textures/entity/slime/twin_slime.png");
     public static final Identifier SHADOW_TEX = McSlimeMod.id("textures/entity/slime/shadow_slime.png");
     public static final Identifier HYPER_TEX = McSlimeMod.id("textures/entity/slime/hyper_slime.png");
@@ -61,6 +63,10 @@ public final class SlimeBodyMesh {
     /** 各物種果凍身體視覺樣式（貼圖、頂部柔光、腹部反光、夜間輪廓光暈、蜂巢冠、光澤強度、體型）。 */
     public record Style(Identifier tex, float[] sheenRgb, float[] bounceRgb, float[] haloRgb,
                         boolean hasHoneycombCrown, float sheenBoost, Shape shape) {
+        public Style withTex(Identifier t) {
+            return new Style(t, sheenRgb, bounceRgb, haloRgb, hasHoneycombCrown, sheenBoost, shape);
+        }
+
         public static final Style PINK = new Style(
                 PINK_TEX,
                 new float[]{0xFF / 255f, 0xE0 / 255f, 0xEC / 255f},

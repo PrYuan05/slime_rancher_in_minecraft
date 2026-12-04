@@ -95,6 +95,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             state.glide = 0.0F;
         }
         state.isPetrified = entity.isPetrified();
+        state.twinBlue = entity.isTwinBlue();
         state.petrifyProg = entity.getPetrifyProgress01();
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
@@ -184,6 +185,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
     public void submit(CubeSlimeRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
             SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, state.isRadiant);
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.TWIN && state.secondarySpecies == null) {
+                bodyStyle = bodyStyle.withTex(state.twinBlue ? SlimeBodyMesh.TWIN_BLUE_TEX : SlimeBodyMesh.TWIN_PINK_TEX);
+            }
             SlimeBodyMesh.Style secStyle = (state.secondarySpecies != null && state.secondarySpecies != state.species)
                     ? SlimeBodyMesh.Style.forSpecies(state.secondarySpecies, state.isRadiant)
                     : null;

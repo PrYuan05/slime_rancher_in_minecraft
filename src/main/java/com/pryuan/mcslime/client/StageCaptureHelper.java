@@ -1061,6 +1061,13 @@ public final class StageCaptureHelper {
                     server.overworld().addFreshEntity(g);
                 }
             });
+            server.execute(() -> {
+                for (int i = 0; i < 2; i++) {
+                    spawnStudioSlime(server.overworld(), McSlimeEntities.TWIN_SLIME.get(), -0.7 + i * 1.4, groundY, 4.0, SlimeExpression.HAPPY);
+                }
+                var tw = server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(0, groundY, 4, 0, groundY, 4).inflate(3));
+                for (int i = 0; i < tw.size(); i++) tw.get(i).setTwinBlue(i % 2 == 1);
+            });
             setCamera(server, 0.0, gy + 0.6, 9.0, 180.0F, 6.0F);
         } else if (t == 60) {
             grab(mc, "gordo2_front.png");

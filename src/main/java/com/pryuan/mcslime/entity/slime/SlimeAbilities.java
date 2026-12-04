@@ -352,6 +352,10 @@ public final class SlimeAbilities {
      */
     private static void twinPortal(BaseSlimeEntity s, ServerLevel level) {
         if (s.isAuraAsleep()) return;
+        // each portal swaps the Twin to its other phase: pink <-> cerulean
+        s.setTwinBlue(!s.isTwinBlue());
+        portalFx(level, s.position().add(0.0D, 0.5D, 0.0D));
+        s.playSound(McSlimeSounds.SLIME_TWIN_PORTAL.get(), 0.6F, 1.0F);
         var rnd = level.getRandom();
         net.minecraft.core.BlockPos base = s.blockPosition();
         net.minecraft.core.BlockPos fruit = null;
