@@ -251,7 +251,7 @@ public class PlortMarketBoardBlock extends Block implements EntityBlock {
             if (ctrl != null && ctrl.getBoardWidth() * ctrl.getBoardHeight() >= 2 && !player.isShiftKeyDown()) {
                 ctrl.nextPage(serverLevel);
                 ctrl.refreshAllPrices(serverLevel);
-                player.sendOverlayMessage(Component.literal("§b已翻頁並更新全晶粉行情（潛行右鍵可印出詳細文字表）"));
+                player.sendOverlayMessage(Component.literal("§b已翻頁並更新全結晶行情（潛行右鍵可印出詳細文字表）"));
                 return InteractionResult.SUCCESS;
             }
             PlortMarketSavedData market = PlortMarketSavedData.get(serverLevel);
@@ -259,7 +259,7 @@ public class PlortMarketBoardBlock extends Block implements EntityBlock {
             String mode = (ctrl != null && ctrl.getBoardWidth() * ctrl.getBoardHeight() >= 2)
                     ? "相連清單看板 " + ctrl.getBoardWidth() + "×" + ctrl.getBoardHeight()
                     : "單格行情看板";
-            player.sendSystemMessage(Component.literal("§6=== 村莊浮動晶粉市場【" + mode + "】==="));
+            player.sendSystemMessage(Component.literal("§6=== 村莊浮動結晶市場【" + mode + "】==="));
             for (SlimeSpecies sp : SlimeSpecies.values()) {
                 PlortMarketCalculator.MarketEntry e = market.getCalculator().getEntry(sp);
                 int bonus = PlortIntakeBlock.computeVillageBonusPercent(serverLevel, pos, sp);

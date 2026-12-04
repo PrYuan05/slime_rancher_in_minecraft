@@ -290,7 +290,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                         formed = true;
                     } else {
                         player.sendOverlayMessage(Component.literal(
-                                "§c請先組裝 3×3×3 精煉爐結構再投入晶粉（缺底座 " + check.missingBases()
+                                "§c請先組裝 3×3×3 精煉爐結構再投入結晶（缺底座 " + check.missingBases()
                                         + "、缺外殼 " + check.missingCasings()
                                         + (check.blockedAir() > 0 ? "、需清空 " + check.blockedAir() + " 格空氣" : "") + "）"));
                         return InteractionResult.SUCCESS;
@@ -331,7 +331,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                                 center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5, 28, 1.2, 1.0, 1.2, 0.05);
                     }
-                    player.sendOverlayMessage(Component.literal("§a精煉爐已組裝轉化為 SR2 球形精煉爐！右鍵可開啟介面或投入晶粉"));
+                    player.sendOverlayMessage(Component.literal("§a精煉爐已組裝轉化為 SR2 球形精煉爐！右鍵可開啟介面或投入結晶"));
                 } else {
                     player.sendOverlayMessage(Component.literal(
                             "§e精煉爐尚未完成：缺底座 " + check.missingBases()

@@ -1555,7 +1555,7 @@ public final class StageCaptureHelper {
         }
     }
 
-    // Partner：真空槍吸入過程（史萊姆、雞、晶粉依序被吸）與格子圖示，-Dmcslime.captureStage=review_vacuum
+    // Partner：真空槍吸入過程（史萊姆、雞、結晶依序被吸）與格子圖示，-Dmcslime.captureStage=review_vacuum
     private static void setupStudioVacuum(IntegratedServer server) {
         ServerLevel level = server.overworld();
         ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();

@@ -225,7 +225,7 @@ public final class McSlimeEvents {
                                         var facing = sp.getDirection().getOpposite();
                                         var origin = sp.blockPosition().relative(sp.getDirection(), 4);
                                         com.pryuan.mcslime.world.VillagePlortStallBuilder.placeStall(sl, origin, facing);
-                                        src.sendSuccess(() -> Component.literal("§a已於前方生成 3×2×4 村莊晶粉市場攤位！"), true);
+                                        src.sendSuccess(() -> Component.literal("§a已於前方生成 3×2×4 村莊結晶市場攤位！"), true);
                                     }
                                     return 1;
                                 }))

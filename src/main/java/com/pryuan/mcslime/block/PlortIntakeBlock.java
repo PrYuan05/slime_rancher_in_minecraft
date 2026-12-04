@@ -134,7 +134,7 @@ public class PlortIntakeBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            player.sendOverlayMessage(Component.literal("§e手持任意晶粉右鍵即可售出（蹲下右鍵可整組售出）"));
+            player.sendOverlayMessage(Component.literal("§e手持任意結晶右鍵即可售出（蹲下右鍵可整組售出）"));
         }
         return InteractionResult.SUCCESS;
     }

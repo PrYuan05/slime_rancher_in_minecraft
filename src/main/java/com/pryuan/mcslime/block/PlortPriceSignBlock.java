@@ -115,8 +115,8 @@ public class PlortPriceSignBlock extends Block implements EntityBlock {
                 }
             }
             player.sendOverlayMessage(Component.literal(
-                    "§6今日最高價晶粉：§f" + best.getId().toUpperCase() + " §a" + bestPrice
-                            + " 綠寶石 §7（手持晶粉右鍵可查詢指定行情）"));
+                    "§6今日最高價結晶：§f" + best.getId().toUpperCase() + " §a" + bestPrice
+                            + " 綠寶石 §7（手持結晶右鍵可查詢指定行情）"));
         }
         return InteractionResult.SUCCESS;
     }
