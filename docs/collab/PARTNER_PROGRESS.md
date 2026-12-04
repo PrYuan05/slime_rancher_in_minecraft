@@ -73,14 +73,14 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:53:28 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:54:37 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `56f2972` (`56f2972eef07762f8c35ebda57230428987cebf2`)
+- **HEAD Commit**: `3784b41` (`3784b417e905e401555c5399c724b4f19ca496bf`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
+M	docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Uncommitted Working Tree Status (`git status --short`)
@@ -89,6 +89,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `3784b41` (2026-12-04) docs(collab): sync progress — Claude
 - `56f2972` (2026-12-04) docs(collab): sync progress — Claude
 - `d5bdd85` (2026-12-04) docs(collab): sync progress — Claude
 - `edffb9d` (2026-12-04) feat(twin): Gordo and Largo Twin crossfade between pink and cerulean too — Claude
@@ -98,5 +99,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `3ad6dd7` (2026-12-04) feat(sloomber): wide dome Gordo shape; Sloomber Plort deep sleep after prolonged holding; Slimepedia — Claude
 - `47bb4a3` (2026-12-04) feat(gordo): Ringtail Gordo petrifies gradually in daylight; Slimepedia entries for new traits, Shadow/Hyper, Gordo shrines — Claude
 - `e823348` (2026-12-04) feat(gordo): six more shrines (Rad, Fire, Mosaic, Yolky, Twin, Sloomber); Hyper goggles over the eyes — Claude
-- `9c71cce` (2026-12-04) feat(ringtail): gradual petrification (progress, slowing, stone coat, dust) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
