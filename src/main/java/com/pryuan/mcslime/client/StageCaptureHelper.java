@@ -137,7 +137,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE)) {
+            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
@@ -238,6 +238,8 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
+        } else if ("audit_all".equals(CAPTURE_STAGE)) {
+            tickStageAuditAll(mc, server, t);
         } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
             tickStageHyperLaunch(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
@@ -1144,6 +1146,40 @@ public final class StageCaptureHelper {
             grab(mc, "newslimes_side.png");
         } else if (t == 78) {
             mc.stop();
+        }
+    }
+
+    // Partner：全物種外觀核對（每種：史萊姆正面 + Gordo 正面），-Dmcslime.captureStage=audit_all
+    private static void tickStageAuditAll(Minecraft mc, IntegratedServer server, int t) {
+        var all = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        final int STEP = 16, T0 = 20;
+        if (t == 18) setTime(server, 6000);
+        int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
+        if (t < T0) return;
+        if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
+        var sp = all[idx];
+        String id = sp.getId();
+        double gy = groundY;
+        if (ph == 0) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-40, gy - 5, -40, 40, gy + 20, 40))) e.discard();
+                spawnStudioSlime(lv, McSlimeEntities.getSlimeType(sp), 0.0, groundY, 0.0, SlimeExpression.NEUTRAL);
+                var g = McSlimeEntities.GORDO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(sp); g.setFedCount(0);
+                    g.setPos(0.0, groundY, -14.0);
+                    g.setNoAi(true);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    lv.addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy - 0.1, 2.6, 180.0F, 6.0F);
+        } else if (ph == 7) {
+            grab(mc, "audit_" + id + "_slime.png");
+            setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
+        } else if (ph == 14) {
+            grab(mc, "audit_" + id + "_gordo.png");
         }
     }
 
