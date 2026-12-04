@@ -413,7 +413,18 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         this.entityData.set(DATA_EXPRESSION, (byte) expr.ordinal());
     }
 
+    /** Ticks left asleep from a Sloomber's aura (0 = awake). */
+    protected int sleepAuraTicks = 0;
+
+    public void fallAsleepFromAura(int ticks) {
+        if (isNoAi()) return;
+        this.sleepAuraTicks = Math.max(this.sleepAuraTicks, ticks);
+    }
+
+    public boolean isAuraAsleep() { return sleepAuraTicks > 0; }
+
     public void onVacuumPulled() {
+        this.sleepAuraTicks = 0;      // sucked awake
         if (flightTicks > 0) { flightTicks = -200; this.setNoGravity(false); }   // sucked out of the air
         this.vacSurprisedTicks = 16;
         setExpression(SlimeExpression.SURPRISED);
@@ -823,6 +834,17 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             return;
         }
 
+        // Sloomber's sleep aura: a sleeping slime stays put, eats nothing and makes no plorts until it wakes up
+        if (sleepAuraTicks > 0) {
+            sleepAuraTicks--;
+            setExpression(SlimeExpression.SLEEPING);
+            Vec3 sv = this.getDeltaMovement();
+            if (this.onGround()) this.setDeltaMovement(0.0D, sv.y, 0.0D);
+            if (this.tickCount % 40 == 0 && this.level() instanceof ServerLevel sl) {
+                sl.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.DREAM.get(), getX(), getY() + getBbHeight() + 0.2D, getZ(), 1, 0.2, 0.1, 0.2, 0.01);
+            }
+            return;
+        }
         tickGulp();
         if (this.level() instanceof ServerLevel tl) SlimeAbilities.tickTornado(this, tl);
         if (eatCooldown > 0) eatCooldown--;

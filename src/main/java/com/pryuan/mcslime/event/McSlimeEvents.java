@@ -50,6 +50,14 @@ public final class McSlimeEvents {
             com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
             com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
         }
+        // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
+        if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()
+                && (sp.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get())
+                    || sp.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get()))) {
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 100, 1, false, false));
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false));
+            sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_drowsy"));
+        }
     }
 
     /** Stored slimes / chickens (marked eggs in hotbar 6-9) can't be picked up or swapped with the mouse. */

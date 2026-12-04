@@ -59,6 +59,7 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.SABER) && every(s, 130)) saberPounceRoar(s, level);
         if (s.hasSpecies(SlimeSpecies.YOLKY) && every(s, 100)) yolkyEncourageHens(s, level);
         if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 20)) twinDoubleHop(s, level);
+        if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 300)) twinPortal(s, level);
         if (s.hasSpecies(SlimeSpecies.SLOOMBER) && every(s, 80)) sloomberDreamCalm(s, level);
         if (s.hasSpecies(SlimeSpecies.PINK) && every(s, 120)) pinkCuriousGreet(s, level);
     }
@@ -342,6 +343,56 @@ public final class SlimeAbilities {
     }
 
     /** Yolky: hops cheerfully near hens and speeds up their breeding timer! */
+    /**
+     * SR2 Twin Portals: every ~15 s the Twin opens a pair of reality-defying portals that snag something from the
+     * environment and drop it somewhere else -- usually a ripe fruit that hangs out of reach (dropped at its feet),
+     * sometimes a loose item flung just to cause trouble.
+     */
+    private static void twinPortal(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isAuraAsleep()) return;
+        var rnd = level.getRandom();
+        net.minecraft.core.BlockPos base = s.blockPosition();
+        net.minecraft.core.BlockPos fruit = null;
+        int count = 0;
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(base.offset(-8, -1, -8), base.offset(8, 6, 8))) {
+            BlockState st = level.getBlockState(p);
+            if (st.getBlock() instanceof com.pryuan.mcslime.block.HangingFruitBlock hf && hf.isRipe(st) && rnd.nextInt(++count) == 0) {
+                fruit = p.immutable();
+            }
+        }
+        boolean trouble = rnd.nextFloat() < 0.25F;
+        if (fruit != null) {
+            BlockState st = level.getBlockState(fruit);
+            var hf = (com.pryuan.mcslime.block.HangingFruitBlock) st.getBlock();
+            level.setBlock(fruit, st.setValue(com.pryuan.mcslime.block.HangingFruitBlock.AGE, 0), 3);
+            Vec3 from = Vec3.atCenterOf(fruit);
+            Vec3 to = trouble ? s.position().add((rnd.nextDouble() - 0.5D) * 16.0D, 0.5D, (rnd.nextDouble() - 0.5D) * 16.0D)
+                              : s.position().add(0.0D, 0.6D, 0.0D);
+            portalFx(level, from);
+            portalFx(level, to);
+            ItemEntity drop = new ItemEntity(level, to.x, to.y, to.z, new net.minecraft.world.item.ItemStack(hf.getFruitItem()));
+            drop.setDeltaMovement(0.0D, 0.12D, 0.0D);
+            level.addFreshEntity(drop);
+            s.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.5F, 1.6F);
+            return;
+        }
+        List<ItemEntity> loose = level.getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(8.0D, 3.0D, 8.0D));
+        if (!loose.isEmpty() && trouble) {
+            ItemEntity it = loose.get(rnd.nextInt(loose.size()));
+            portalFx(level, it.position());
+            Vec3 to = it.position().add((rnd.nextDouble() - 0.5D) * 20.0D, 1.0D, (rnd.nextDouble() - 0.5D) * 20.0D);
+            it.setPos(to.x, to.y, to.z);
+            it.setDeltaMovement(0.0D, 0.1D, 0.0D);
+            portalFx(level, to);
+            s.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.5F, 1.2F);
+        }
+    }
+
+    private static void portalFx(ServerLevel level, Vec3 at) {
+        level.sendParticles(McSlimeParticles.QUANTUM.get(), at.x, at.y, at.z, 10, 0.25, 0.3, 0.25, 0.04);
+        level.sendParticles(McSlimeParticles.GLOW.get(), at.x, at.y, at.z, 4, 0.2, 0.3, 0.2, 0.02);
+    }
+
     private static void yolkyEncourageHens(BaseSlimeEntity s, ServerLevel level) {
         List<SRChickenEntity> hens = level.getEntitiesOfClass(SRChickenEntity.class, s.getBoundingBox().inflate(6.0D),
                 SRChickenEntity::isHen);
@@ -365,10 +416,16 @@ public final class SlimeAbilities {
     }
 
     /** Sloomber: releases soothing dream clouds that calm nearby agitated slimes. */
+    /**
+     * SR2 Sleep Aura: other slimes (other Sloombers too) near a Sloomber doze off for a while, which disrupts
+     * feeding schedules and plort production. Players holding a Sloomber Plort get drowsy (see McSlimeEvents).
+     */
     private static void sloomberDreamCalm(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isAuraAsleep()) return;       // a sleeping Sloomber's aura is down too
         for (BaseSlimeEntity other : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(5.0D),
                 o -> o != s)) {
             other.calmDown(10);
+            other.fallAsleepFromAura(200 + level.getRandom().nextInt(100));
         }
         level.sendParticles(McSlimeParticles.DREAM.get(), s.getX(), s.getY() + 0.8, s.getZ(), 5, 0.8, 0.3, 0.8, 0.015);
     }

@@ -521,5 +521,6 @@
   "gui.mcslime.refinery.recipe.happy_plush_bread_loaf": "Happy Plush Bread Loaf (Yolky Fav)",
   "gui.mcslime.refinery.recipe.spinner_toy": "Spinner Toy (Twin Fav)",
   "gui.mcslime.refinery.recipe.stuffed_sheep": "Stuffed Sheep (Sloomber Fav)",
-  "gui.mcslime.refinery.recipe.rocket_ship": "Rocket Ship (Hyper Fav)"
+  "gui.mcslime.refinery.recipe.rocket_ship": "Rocket Ship (Hyper Fav)",
+  "message.mcslime.sloomber_plort_drowsy": "Holding a Sloomber Plort makes you drowsy... put it down."
 }
