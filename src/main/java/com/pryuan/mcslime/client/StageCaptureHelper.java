@@ -133,6 +133,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tornado".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_liquid".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -222,6 +224,8 @@ public final class StageCaptureHelper {
             tickStageSwim(mc, server, t);
         } else if ("review_tornado".equals(CAPTURE_STAGE)) {
             tickStageTornado(mc, server, t);
+        } else if ("review_liquid".equals(CAPTURE_STAGE)) {
+            tickStageLiquid(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
@@ -992,6 +996,54 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[BiomeDump] wrote {} entries ({} rainbow_fields, {} starlight_strand) to {}", biomes.size(), rainbow, strand, out.toAbsolutePath());
         } catch (Exception ex) {
             McSlimeMod.LOGGER.error("[BiomeDump] failed", ex);
+        }
+    }
+
+    // Partner：液態史萊姆（Puddle / Fire / Yolky）無嘴巴、像蝸牛一樣拖曳爬行，-Dmcslime.captureStage=review_liquid
+    private static final java.util.List<BaseSlimeEntity> liquids = new java.util.ArrayList<>();
+    private static final java.util.Map<BaseSlimeEntity, double[]> liquidStats = new java.util.HashMap<>();   // {peak, dist, lastX, lastZ}
+
+    private static void tickStageLiquid(Minecraft mc, IntegratedServer server, int t) {
+        int g = (int) groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, g + 0.3, 3.2, 180.0F, 8.0F);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                net.minecraft.world.entity.EntityType<BaseSlimeEntity>[] types = new net.minecraft.world.entity.EntityType[]{
+                        McSlimeEntities.PUDDLE_SLIME.get(), McSlimeEntities.FIRE_SLIME.get(), McSlimeEntities.YOLKY_SLIME.get()};
+                SlimeExpression[] exprs = {SlimeExpression.SHY, SlimeExpression.HAPPY, SlimeExpression.SURPRISED};
+                for (int i = 0; i < 3; i++) {   // static face check row (display slimes, fixed expression)
+                    spawnStudioSlime(level, types[i], -1.6 + i * 1.6, groundY, -1.2, exprs[i]);
+                }
+                for (int i = 0; i < 3; i++) {   // crawlers with AI
+                    BaseSlimeEntity b = types[i].create(level, EntitySpawnReason.COMMAND);
+                    b.setPos(-1.6 + i * 1.6, groundY, 1.2);
+                    b.setHunger(0);
+                    level.addFreshEntity(b);
+                    liquids.add(b);
+                    liquidStats.put(b, new double[]{0, 0, b.getX(), b.getZ()});
+                }
+            });
+        } else if (t == 40) {
+            grab(mc, "liquid_faces.png");
+        }
+        if (t > 20 && t < 260) server.execute(() -> {
+            for (BaseSlimeEntity b : liquids) {
+                double[] st = liquidStats.get(b);
+                st[0] = Math.max(st[0], b.getY() - groundY);
+                st[1] += Math.hypot(b.getX() - st[2], b.getZ() - st[3]);
+                st[2] = b.getX(); st[3] = b.getZ();
+            }
+        });
+        if (t == 120 || t == 200) grab(mc, "liquid_crawl_" + t + ".png");
+        if (t == 260) {
+            server.execute(() -> { for (BaseSlimeEntity b : liquids) {
+                double[] st = liquidStats.get(b);
+                McSlimeMod.LOGGER.info("[LiquidCheck] {} peak={} distance={}", b.getSpecies().getId(), String.format("%.2f", st[0]), String.format("%.1f", st[1]));
+            } });
+        } else if (t == 266) {
+            mc.stop();
         }
     }
 

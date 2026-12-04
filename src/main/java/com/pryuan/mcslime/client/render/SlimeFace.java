@@ -509,6 +509,15 @@ public final class SlimeFace {
 
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers) {
         p = speciesFace(p, pal, saberLayout);
+        // SR2: the liquid slimes (Puddle, Fire, Yolky) have no mouth at all -- eyes and, when shy, a pink blush only
+        final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY;
+        if (noMouth) {
+            float[] a = p.arr();
+            a[13] = 0f;   // mouthOpen
+            a[15] = 0f;   // tongue
+            a[16] = 0f;   // teeth
+            p = FaceParams.of(a);
+        }
         Mesh m = new Mesh();
         int segEye = lod ? 6 : SEG_EYE, segMouth = lod ? 6 : SEG_MOUTH;
 
@@ -538,7 +547,7 @@ public final class SlimeFace {
 
         // 嘴：水窪史萊姆與蛋黃史萊姆在平常（閉嘴）時依 SR2 原作不畫嘴線；開心張嘴、野化等照常繪製。
         float w = p.mouthW(), op = clamp(p.mouthOpen());
-        boolean hidePuddleClosedSmile = (pal == Palette.PUDDLE && op <= 0.005f && p.feral() <= 0.05f
+        boolean hidePuddleClosedSmile = noMouth || (pal == Palette.PUDDLE && op <= 0.005f && p.feral() <= 0.05f
                 && p.mouthCurve() >= 0f && p.eyeOpen() > 0.35f)
                 || (pal == Palette.YOLKY && op <= 0.15f && p.feral() <= 0.05f);
         float cx = p.mouthX() + p.lookX() * 0.2f, cy = p.mouthY() + p.lookY() * 0.15f;

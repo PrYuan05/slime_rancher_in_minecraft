@@ -167,6 +167,58 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         this.hopSpeed = speed;
     }
 
+    /** Liquid slimes (Puddle, Fire, Yolky) don't hop on land: they ooze along the ground like a snail. */
+    public boolean isLiquid() {
+        return getSpecies() == SlimeSpecies.PUDDLE || getSpecies() == SlimeSpecies.FIRE || getSpecies() == SlimeSpecies.YOLKY;
+    }
+
+    private int glideTicks = 0, glideRest = 30, glideClimbCooldown = 0;
+    private Vec3 glideDir = Vec3.ZERO;
+
+    /**
+     * Snail-like crawl: a steady slow slide (about 1 block/s, 1.8 when eager) toward the move target, or, idle, short
+     * wanders of 1.5-4 s with rests in between. Only a ledge in the way gets a small hop; the renderer stretches the
+     * body along its heading while it moves (see SlimeBodyRenderer).
+     */
+    protected void tickGlide(ServerLevel level) {
+        if (glideClimbCooldown > 0) glideClimbCooldown--;
+        boolean eager = chasingFood || getAgitation() >= 50 || hopSpeed > 1.05D;
+        Vec3 dir = null;
+        if (hopTarget != null) {
+            Vec3 d = new Vec3(hopTarget.x - getX(), 0.0D, hopTarget.z - getZ());
+            if (d.lengthSqr() > 0.04D) dir = d.normalize();
+        }
+        if (dir == null) {
+            if (glideTicks > 0) {
+                glideTicks--;
+                dir = glideDir;
+            } else if (--glideRest <= 0) {
+                double a = random.nextDouble() * Math.PI * 2;
+                glideDir = new Vec3(Math.cos(a), 0, Math.sin(a));
+                glideTicks = 30 + random.nextInt(50);
+                glideRest = 40 + random.nextInt(100);
+            }
+        } else {
+            glideDir = dir;
+        }
+        Vec3 v = this.getDeltaMovement();
+        if (dir != null && this.onGround()) {
+            double speed = eager ? 0.09D : 0.055D;
+            double vy = v.y;
+            if (blockAhead(dir) && glideClimbCooldown == 0) {      // a ledge: heave up it
+                vy = 0.42D;
+                glideClimbCooldown = 20;
+            }
+            this.setDeltaMovement(dir.x * speed, vy, dir.z * speed);
+            float yaw = (float) (Mth.atan2(dir.z, dir.x) * (180.0D / Math.PI)) - 90.0F;
+            this.setYRot(Mth.rotLerp(0.15F, this.getYRot(), yaw));
+            this.yBodyRot = this.getYRot();
+            this.needsSync = true;
+        } else if (this.onGround()) {
+            this.setDeltaMovement(v.x * 0.5D, v.y, v.z * 0.5D);
+        }
+    }
+
     /** True for this slime's species, or either half of a Largo. */
     public boolean hasSpecies(SlimeSpecies species) {
         return getSpecies() == species;
@@ -867,6 +919,13 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 tickSpeciesAbilities(serverLevel);
                 return;
             }
+        }
+
+        // 4c. Liquid slimes crawl instead of hopping
+        if (isLiquid() && !this.isNoAi()) {
+            tickGlide(serverLevel);
+            tickSpeciesAbilities(serverLevel);
+            return;
         }
 
         // 5. Hop movement: wind up (EVENT_ANTICIPATE squash), then a quick hop forward

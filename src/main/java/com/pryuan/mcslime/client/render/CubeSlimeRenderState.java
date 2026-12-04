@@ -18,6 +18,9 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float vacStretch = 1.0F;
     public float vacSpin = 0.0F;
     public boolean isNight = false;
+    /** Liquid slimes: 0 = still .. 1 = sliding, and the crawl-wave phase. */
+    public float glide = 0.0F;
+    public float glidePhase = 0.0F;
     public boolean isPetrified = false;
     /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
     public float gulpT = -1.0F;

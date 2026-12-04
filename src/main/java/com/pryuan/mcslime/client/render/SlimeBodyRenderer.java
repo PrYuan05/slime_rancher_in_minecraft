@@ -30,6 +30,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         final SlimeBodyMesh.BodyAnim anim = new SlimeBodyMesh.BodyAnim();
         final SlimeBodyMesh.Frame frame = new SlimeBodyMesh.Frame();
         final SlimeFace.State face = new SlimeFace.State();
+        float glide = 0.0F;
         int lastAnticipateSeq = 0;
         long lastNanos = -1L;
     }
@@ -83,6 +84,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.vacStretch = vacLook.stretch();
         state.vacSpin = vacLook.spinDeg();
         state.isNight = entity.level().isDarkOutside();
+        if (entity.isLiquid()) {
+            ClientAnimHolder gh = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
+            float speed = (float) Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo);
+            float target = Mth.clamp(speed / 0.05F, 0.0F, 1.0F);
+            gh.glide += (target - gh.glide) * 0.12F;
+            state.glide = gh.glide;
+            state.glidePhase = (entity.tickCount + partialTick) * 0.35F;
+        } else {
+            state.glide = 0.0F;
+        }
         state.isPetrified = entity.isPetrified();
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
@@ -335,6 +346,12 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 poseStack.translate(0.0F, -pivotY, 0.0F);
             }
             poseStack.scale(sxz / 16.0F, sy / 16.0F, sxz / 16.0F);
+            if (state.glide > 0.01F) {
+                // snail crawl: stretched along the heading (local z), a bit flatter and narrower, with a slow
+                // front-to-back pulse like a foot rippling
+                float gl = state.glide, wave = Mth.sin(state.glidePhase) * 0.07F * gl;
+                poseStack.scale(1.0F - 0.10F * gl, 1.0F - 0.16F * gl - wave * 0.5F, 1.0F + 0.28F * gl + wave);
+            }
 
             // 1. Opaque inner jelly core (order 0)
             collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),
