@@ -36,6 +36,8 @@ public final class SlimeAbilities {
 
     // ------------------------------------------------------------------ server
     public static void tick(BaseSlimeEntity s, ServerLevel level) {
+        if (s.hyperWatchTicks > 0) watchHyper(s, level);
+        if (s.hasSpecies(SlimeSpecies.HYPER)) tickHyperLaunch(s, level);
         if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
         if (s.hasSpecies(SlimeSpecies.RAD) && every(s, 100)) radGlow(s, level);
         if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && every(s, 10)) crystalPrick(s, level);
@@ -418,12 +420,104 @@ public final class SlimeAbilities {
 
     /** SR2 Hyper: restless dashes -- bursts of speed and bounce in random directions, bouncing off walls. */
     private static void hyperDash(BaseSlimeEntity s, ServerLevel level) {
-        if (s.isAuraAsleep() || !s.onGround() || s.isInWater()) return;
+        if (s.isAuraAsleep() || !s.onGround() || s.isInWater() || s.hyperChargeTicks > 0 || s.hyperFlightTicks > 0) return;
         if (level.getRandom().nextFloat() > 0.6F) return;
         double ang = level.getRandom().nextDouble() * Math.PI * 2.0D;
         s.setDeltaMovement(Math.cos(ang) * 0.55D, 0.38D, Math.sin(ang) * 0.55D);
         s.needsSync = true;
         level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.2, s.getZ(), 4, 0.25, 0.1, 0.25, 0.03);
+    }
+
+    public static final int HYPER_CHARGE = 14;
+
+    /**
+     * Hyper "shooting through the air": now and then it trembles and crackles for a moment, then rockets off
+     * 6-10 blocks in a long arc trailing electric sparks, and lands in a burst. Slimes nearby stop and watch it go.
+     */
+    private static void tickHyperLaunch(BaseSlimeEntity s, ServerLevel level) {
+        if (s.hyperChargeTicks > 0) {
+            s.hyperChargeTicks--;
+            Vec3 v = s.getDeltaMovement();
+            s.setDeltaMovement(0.0D, v.y, 0.0D);
+            if (s.hyperChargeTicks % 3 == 0) {
+                level.sendParticles(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.3 * s.getScale(), s.getZ(),
+                        3, 0.35 * s.getScale(), 0.25 * s.getScale(), 0.35 * s.getScale(), 0.05);
+            }
+            if (s.hyperChargeTicks == 0) hyperLaunch(s, level);
+            return;
+        }
+        if (s.hyperFlightTicks > 0) {
+            s.hyperFlightTicks--;
+            if (s.onGround() && s.hyperFlightTicks < 36 || s.isInWater() || s.hyperFlightTicks == 0) {
+                s.hyperFlightTicks = 0;
+                level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_LAND);
+                level.sendParticles(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.1, s.getZ(), 18, 0.6, 0.15, 0.6, 0.12);
+                level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.1, s.getZ(), 6, 0.5, 0.1, 0.5, 0.03);
+                s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.55F, 1.5F);
+            }
+            return;
+        }
+        if (every(s, 200) && !s.isAuraAsleep() && s.onGround() && !s.isInWater() && !s.isNoAi()
+                && level.getRandom().nextFloat() < 0.55F) {
+            s.hyperChargeTicks = HYPER_CHARGE;
+            level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_CHARGE);
+            s.playSound(McSlimeSounds.SLIME_COTTON_HIGHJUMP.get(), 0.5F, 1.6F);
+        }
+    }
+
+    private static void hyperLaunch(BaseSlimeEntity s, ServerLevel level) {
+        // pick the clearest of a few random headings so it does not just smack into a wall
+        double best = -1, bestAng = 0;
+        for (int k = 0; k < 6; k++) {
+            double ang = level.getRandom().nextDouble() * Math.PI * 2.0D, free = 0;
+            for (int d = 1; d <= 8; d++) {
+                net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(s.getX() + Math.cos(ang) * d, s.getY() + 1.5, s.getZ() + Math.sin(ang) * d);
+                if (!level.getBlockState(bp).isAir()) break;
+                free = d;
+            }
+            if (free > best) { best = free; bestAng = ang; }
+        }
+        double speed = 1.0D + level.getRandom().nextDouble() * 0.35D;
+        s.setDeltaMovement(Math.cos(bestAng) * speed, 0.62D, Math.sin(bestAng) * speed);
+        s.setYRot((float) Math.toDegrees(bestAng) - 90.0F);
+        s.yBodyRot = s.getYRot();
+        s.needsSync = true;
+        s.hyperFlightTicks = 40;
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_LAUNCH);
+        level.sendParticles(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.2, s.getZ(), 14, 0.4, 0.1, 0.4, 0.15);
+        s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.75F, 1.8F);
+        // its friends stop and watch it fly
+        for (BaseSlimeEntity o : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(10.0D),
+                o -> o != s && !o.isNoAi() && !o.isAuraAsleep())) {
+            o.hyperWatchTicks = 45 + o.getRandom().nextInt(15);
+            o.hyperWatchTarget = s.getId();
+            if (o.getRandom().nextBoolean()) o.startSurprised(30); else o.startHappy(50);
+        }
+    }
+
+    /** Watching a Hyper: stand still and keep turning to face it. */
+    private static void watchHyper(BaseSlimeEntity s, ServerLevel level) {
+        s.hyperWatchTicks--;
+        net.minecraft.world.entity.Entity t = level.getEntity(s.hyperWatchTarget);
+        if (t == null || !t.isAlive()) { s.hyperWatchTicks = 0; return; }
+        double dx = t.getX() - s.getX(), dz = t.getZ() - s.getZ();
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx))) - 90.0F;
+        s.setYRot(yaw);
+        s.yBodyRot = yaw;
+        s.yHeadRot = yaw;
+        s.getNavigation().stop();
+        Vec3 v = s.getDeltaMovement();
+        if (s.onGround()) s.setDeltaMovement(0.0D, v.y, 0.0D);
+    }
+
+    /** Client: spark burst where a launched Hyper lands. */
+    public static void hyperLandFx(BaseSlimeEntity s) {
+        Level level = s.level();
+        var r = s.getRandom();
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI * 2 / 16;
+            level.addParticle(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.1, s.getZ(), Math.cos(a) * 0.25, 0.05 + r.nextDouble() * 0.08, Math.sin(a) * 0.25);
+        }
     }
 
     private static void portalFx(ServerLevel level, Vec3 at) {
@@ -545,6 +639,14 @@ public final class SlimeAbilities {
             if (s.getDeltaMovement().horizontalDistanceSqr() > 0.02D && r.nextInt(2) == 0) {
                 level.addParticle(McSlimeParticles.GLOW.get(), x, y + 0.35 * scale, z, 0, 0.01, 0);
             }
+        }
+        if (s.clientHyperFlightTicks > 0 && !s.onGround()) {
+            // electric trail while it rockets through the air
+            for (int k = 0; k < 3; k++) {
+                level.addParticle(McSlimeParticles.SPARK.get(), x + (r.nextDouble() - 0.5) * w, y + (0.2 + r.nextDouble() * 0.5) * scale,
+                        z + (r.nextDouble() - 0.5) * w, 0, 0, 0);
+            }
+            level.addParticle(McSlimeParticles.GLOW.get(), x, y + 0.35 * scale, z, 0, 0, 0);
         }
         if (s.hasSpecies(SlimeSpecies.SHADOW)) {
             if (r.nextInt(4) == 0) {

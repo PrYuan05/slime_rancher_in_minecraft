@@ -143,6 +143,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_HYPER =
             TEST_FUNCTIONS.register("shadow_and_hyper", () -> McSlimeGameTests::testShadowAndHyper);
+    public static final Holder<Consumer<GameTestHelper>> FN_HYPER_LAUNCH =
+            TEST_FUNCTIONS.register("hyper_launch", () -> McSlimeGameTests::testHyperLaunch);
 
     /** Shadow vanishes and drops a plort when offered an item; Hyper is a veggie eater that loves Turbo Tater. */
     private static void testShadowAndHyper(GameTestHelper helper) {
@@ -164,6 +166,24 @@ public final class McSlimeGameTests {
         });
     }
 
+    /** Hyper launch: winds up, rockets off at speed, and friends nearby stop and watch it. */
+    private static void testHyperLaunch(GameTestHelper helper) {
+        var flyer = helper.spawn(McSlimeEntities.HYPER_SLIME.get(), 8, 1, 8);
+        var friend = helper.spawn(McSlimeEntities.PINK_SLIME.get(), 10, 1, 8);
+        flyer.hyperChargeTicks = 1;
+        // gametest entities are not ticked on their own, so drive the ability by hand
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(flyer, helper.getLevel());
+        net.minecraft.world.phys.Vec3 v = flyer.getDeltaMovement();
+        if (Math.hypot(v.x, v.z) < 0.9D || v.y < 0.4D) { helper.fail("Hyper launch should rocket it off fast, got " + v); return; }
+        if (flyer.hyperFlightTicks <= 0) { helper.fail("Hyper should be flying after the launch"); return; }
+        if (friend.hyperWatchTicks <= 0 || friend.hyperWatchTarget != flyer.getId()) { helper.fail("nearby slime should watch the launched Hyper"); return; }
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(friend, helper.getLevel());
+        double dx = flyer.getX() - friend.getX(), dz = flyer.getZ() - friend.getZ();
+        float want = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
+        if (Math.abs(net.minecraft.util.Mth.wrapDegrees(friend.getYRot() - want)) > 1.0F) { helper.fail("watcher should face the Hyper"); return; }
+        helper.succeed();
+    }
+
     public static void registerGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 McSlimeMod.id("default_env"),
@@ -177,6 +197,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
         register(event, env, emptyStructure, "giant_egg_and_sleep", FN_GIANT_EGG.key());
         register(event, env, emptyStructure, "shadow_and_hyper", FN_SHADOW_HYPER.key());
+        register(event, env, emptyStructure, "hyper_launch", FN_HYPER_LAUNCH.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

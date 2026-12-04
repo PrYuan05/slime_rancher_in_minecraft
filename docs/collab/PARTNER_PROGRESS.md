@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:42:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:42:50 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9d80186` (`9d80186527e638707e47a83603c61ffa888edeeb`)
+- **HEAD Commit**: `ba304e2` (`ba304e28fe10339f04ffcb76f57846901ab593a7`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -104,12 +104,8 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_1.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ba304e2` (2026-12-04) docs(collab): sync progress — Claude
 - `9d80186` (2026-12-04) feat(shadow,hyper): unstable grey aura rim on Shadow; hand-drawn Shadow and Hyper icons — Claude
 - `e0a519e` (2026-12-04) feat(sloomber): cloud wisp particles fill the gaps between cloud puffs — Claude
 - `b28df5d` (2026-12-04) feat(sloomber): cloud skirt as clumps of separate cloud puffs — Claude
@@ -119,5 +115,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `d5bdd85` (2026-12-04) docs(collab): sync progress — Claude
 - `edffb9d` (2026-12-04) feat(twin): Gordo and Largo Twin crossfade between pink and cerulean too — Claude
 - `cd1c2df` (2026-12-04) feat(twin): crossfade between pink and cerulean forms — Claude
-- `cd6fed3` (2026-12-04) feat(twin): pink and cerulean forms that swap with each portal — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

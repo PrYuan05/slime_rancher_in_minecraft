@@ -46,5 +46,7 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float skillTabbyWiggle = 0.0F;
     public float skillSaberRoar = 0.0F;
     public float skillTwinHop = 0.0F;
+    public float skillHyperCharge = 0.0F;
+    public boolean hyperFlying = false;
     public float skillFlutterCalm = 0.0F;
 }

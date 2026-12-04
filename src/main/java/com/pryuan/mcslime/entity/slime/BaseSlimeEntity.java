@@ -113,6 +113,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public static final byte EVENT_SABER_ROAR = 71;
     public static final byte EVENT_TWIN_HOP = 72;
     public static final byte EVENT_FLUTTER_CALM = 73;
+    public static final byte EVENT_HYPER_CHARGE = 74;
+    public static final byte EVENT_HYPER_LAUNCH = 75;
+    public static final byte EVENT_HYPER_LAND = 76;
     /** Client-only hook populated by McSlimeClient to start spatial Dervish cyclone audio safely. */
     public static java.util.function.Consumer<BaseSlimeEntity> CLIENT_DERVISH_SOUND = s -> {};
     /** Client-only skill animation countdown timers (ticks remaining; decremented in client tick). */
@@ -125,6 +128,16 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int clientSaberRoarTicks = 0;
     public int clientTwinHopTicks = 0;
     public int clientFlutterCalmTicks = 0;
+    public int clientHyperChargeTicks = 0;
+    public int clientHyperFlightTicks = 0;
+    /** Hyper launch (server): wind-up ticks left, then ticks of flight left. */
+    public int hyperChargeTicks = 0;
+    public int hyperFlightTicks = 0;
+    /** A slime watching a Hyper shoot past: ticks left and the Hyper's entity id. */
+    public int hyperWatchTicks = 0;
+    public int hyperWatchTarget = -1;
+    public void startSurprised(int ticks) { this.vacSurprisedTicks = Math.max(this.vacSurprisedTicks, ticks); }
+    public void startHappy(int ticks) { this.happyTicks = Math.max(this.happyTicks, ticks); }
 
     // Client-side squash-and-stretch animation fields
     public float squish = 0.0F;
@@ -863,6 +876,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (clientSaberRoarTicks > 0) clientSaberRoarTicks--;
             if (clientTwinHopTicks > 0) clientTwinHopTicks--;
             if (clientFlutterCalmTicks > 0) clientFlutterCalmTicks--;
+            if (clientHyperChargeTicks > 0) clientHyperChargeTicks--;
+            if (clientHyperFlightTicks > 0) clientHyperFlightTicks--;
             this.oSquish = this.squish;
             this.squish += (this.targetSquish - this.squish) * 0.45F;
             boolean justLanded = this.onGround() && !this.wasOnGroundLastTick;
@@ -1200,6 +1215,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (id == EVENT_SABER_ROAR) { this.clientSaberRoarTicks = 18; return; }
         if (id == EVENT_TWIN_HOP) { this.clientTwinHopTicks = 16; return; }
         if (id == EVENT_FLUTTER_CALM) { this.clientFlutterCalmTicks = 24; return; }
+        if (id == EVENT_HYPER_CHARGE) { this.clientHyperChargeTicks = SlimeAbilities.HYPER_CHARGE; return; }
+        if (id == EVENT_HYPER_LAUNCH) { this.clientHyperChargeTicks = 0; this.clientHyperFlightTicks = 40; return; }
+        if (id == EVENT_HYPER_LAND) { this.clientHyperFlightTicks = 0; SlimeAbilities.hyperLandFx(this); return; }
         super.handleEntityEvent(id);
     }
 

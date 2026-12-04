@@ -131,6 +131,8 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.skillTabbyWiggle = entity.clientTabbyWiggleTicks > 0 ? Math.max(0.0F, entity.clientTabbyWiggleTicks - partialTick) : 0.0F;
         state.skillSaberRoar = entity.clientSaberRoarTicks > 0 ? Math.max(0.0F, entity.clientSaberRoarTicks - partialTick) : 0.0F;
         state.skillTwinHop = entity.clientTwinHopTicks > 0 ? Math.max(0.0F, entity.clientTwinHopTicks - partialTick) : 0.0F;
+        state.skillHyperCharge = entity.clientHyperChargeTicks > 0 ? Math.max(0.0F, entity.clientHyperChargeTicks - partialTick) : 0.0F;
+        state.hyperFlying = entity.clientHyperFlightTicks > 0 && !entity.onGround();
         state.skillFlutterCalm = entity.clientFlutterCalmTicks > 0 ? Math.max(0.0F, entity.clientFlutterCalmTicks - partialTick) : 0.0F;
 
         ClientAnimHolder holder = ANIMS.computeIfAbsent(entity, k -> new ClientAnimHolder());
@@ -276,6 +278,16 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 float puff = 1.0F + 0.24F * Mth.sin(bt * Mth.PI);
                 sxz *= puff;
                 sy *= puff;
+            }
+            if (state.skillHyperCharge > 0.01F) {
+                // Hyper winding up: squats down lower and lower while it trembles
+                float ct = 1.0F - Mth.clamp(state.skillHyperCharge / 14.0F, 0.0F, 1.0F);
+                float jit = Mth.sin(state.ageInTicks * 3.1F) * 0.05F * (0.4F + ct);
+                sxz *= (1.0F + 0.18F * ct + jit);
+                sy *= (1.0F - 0.26F * ct - jit);
+            } else if (state.hyperFlying) {
+                sxz *= 0.90F;   // stretched out like a bullet while it flies
+                sy *= 1.16F;
             }
             if (state.skillSaberRoar > 0.01F) {
                 float st = Mth.sin((1.0F - Mth.clamp(state.skillSaberRoar / 18.0F, 0.0F, 1.0F)) * Mth.PI);

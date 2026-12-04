@@ -238,6 +238,8 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
+        } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
+            tickStageHyperLaunch(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
             tickStageShrine(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
@@ -1141,6 +1143,43 @@ public final class StageCaptureHelper {
         } else if (t == 72) {
             grab(mc, "newslimes_side.png");
         } else if (t == 78) {
+            mc.stop();
+        }
+    }
+
+    // Partner：Hyper 發射飛行（蓄力 → 飛行 → 落地、旁邊的朋友轉頭看），-Dmcslime.captureStage=review_hyperlaunch
+    private static BaseSlimeEntity hyperFlyer;
+    private static double hyperStartX, hyperStartZ, hyperMaxDist;
+
+    private static void tickStageHyperLaunch(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (int i = 0; i < 3; i++) {
+                    BaseSlimeEntity f = McSlimeEntities.PINK_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                    if (f == null) continue;
+                    f.setPos(-2.5 + i * 2.5, groundY, 3.0);
+                    f.setYRot(0.0F);
+                    lv.addFreshEntity(f);
+                }
+                BaseSlimeEntity h = McSlimeEntities.HYPER_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (h != null) { h.setPos(0.0, groundY, 0.0); h.setYRot(0.0F); lv.addFreshEntity(h); hyperFlyer = h; }
+            });
+            setCamera(server, 0.0, gy + 2.0, 9.0, 180.0F, 14.0F);
+        } else if (t == 40) {
+            server.execute(() -> { if (hyperFlyer != null) { hyperStartX = hyperFlyer.getX(); hyperStartZ = hyperFlyer.getZ(); hyperFlyer.hyperChargeTicks = 14; hyperFlyer.setYRot(0.0F);
+                server.overworld().broadcastEntityEvent(hyperFlyer, BaseSlimeEntity.EVENT_HYPER_CHARGE); } });
+        } else if (t == 50) {
+            grab(mc, "hyperlaunch_charge.png");
+        } else if (t >= 54 && t <= 100) {
+            server.execute(() -> { if (hyperFlyer != null) hyperMaxDist = Math.max(hyperMaxDist, Math.hypot(hyperFlyer.getX() - hyperStartX, hyperFlyer.getZ() - hyperStartZ)); });
+            if (t == 60) grab(mc, "hyperlaunch_fly1.png");
+            if (t == 66) grab(mc, "hyperlaunch_fly2.png");
+            if (t == 74) grab(mc, "hyperlaunch_land.png");
+        } else if (t == 104) {
+            System.out.println("HYPERLAUNCH maxDist=" + hyperMaxDist + " endpos=" + (hyperFlyer == null ? "null" : hyperFlyer.position().toString()));
             mc.stop();
         }
     }
