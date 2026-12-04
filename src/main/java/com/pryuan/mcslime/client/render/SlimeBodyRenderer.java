@@ -95,6 +95,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             state.glide = 0.0F;
         }
         state.isPetrified = entity.isPetrified();
+        state.petrifyProg = entity.getPetrifyProgress01();
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
             state.gulpT = Math.max(0.0F, entity.tickCount - entity.clientGulpStart + partialTick);
@@ -360,6 +361,14 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             // 2. Translucent outer jelly shell (order 1 — MUST draw before Sheen, Crown, Traits & Face!)
             collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                     (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+
+            // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly
+            if (state.petrifyProg > 0.02F) {
+                final float coat = state.petrifyProg;
+                collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.STONE_TEX),
+                        (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
+                                0F, 0F, 0F, 1.012F, 0.86F, 0.88F, 0.92F, Math.min(1.0F, coat * coat * 1.15F)));
+            }
 
             // 2b. Quantum Slime: same-mesh translucent ghost afterimages (order 3)
             //     使用者：只在移動或跳躍後出現，位置是牠之前的位置（QuantumTrail 記錄；殘影固定在世界中、0.8 秒淡出）

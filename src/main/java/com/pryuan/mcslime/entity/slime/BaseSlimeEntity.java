@@ -93,6 +93,10 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public int clientGulpStart = -1;
     private static final EntityDataAccessor<Integer> DATA_VAC_PULLER =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    /** Ringtail: 0..PETRIFY_MAX, how far the sunlight stiffening has got (fully stone at PETRIFY_MAX). */
+    private static final EntityDataAccessor<Integer> DATA_PETRIFY_PROG =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    public static final int PETRIFY_MAX = 70;
     private static final EntityDataAccessor<Boolean> DATA_PETRIFIED =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -358,9 +362,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_VAC_PULLER, -1);
         builder.define(DATA_GULP_ITEM, ItemStack.EMPTY);
         builder.define(DATA_PETRIFIED, false);
+        builder.define(DATA_PETRIFY_PROG, 0);
     }
 
     public boolean isPetrified() { return entityData.get(DATA_PETRIFIED); }
+    public float getPetrifyProgress01() { return entityData.get(DATA_PETRIFY_PROG) / (float) PETRIFY_MAX; }
     public void setPetrified(boolean petrified) { entityData.set(DATA_PETRIFIED, petrified); }
 
     @Override
@@ -929,7 +935,31 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
 
         // 3c. Ringtail Slime petrifies into a solid stone statue in direct daytime sunlight (unless under Solar Shield)
-        boolean petrifiedNow = isRingtailPetrified(serverLevel);
+        // Gradual: the sun stiffens it over ~3.5 s (slowing, then drowsy, dust puffing off), shade thaws it twice as fast
+        int prog = entityData.get(DATA_PETRIFY_PROG);
+        if (hasSpecies(SlimeSpecies.RINGTAIL)) {
+            boolean sun = isRingtailPetrified(serverLevel);
+            int np = sun ? Math.min(PETRIFY_MAX, prog + 1) : Math.max(0, prog - 2);
+            if (np != prog) {
+                if (prog == 0) playSound(McSlimeSounds.SLIME_RINGTAIL_TRANSFORM.get(), 0.5F, 1.25F);
+                entityData.set(DATA_PETRIFY_PROG, np);
+                prog = np;
+            }
+            if (prog > 0 && prog < PETRIFY_MAX) {
+                double k = 1.0D - prog / (double) PETRIFY_MAX;
+                Vec3 mv = this.getDeltaMovement();
+                this.setDeltaMovement(mv.x * (0.55D + 0.45D * k), mv.y, mv.z * (0.55D + 0.45D * k));
+                if (prog > PETRIFY_MAX / 2 && getExpression() != SlimeExpression.SLEEPING) setExpression(SlimeExpression.SLEEPING);
+                if (this.tickCount % 5 == 0) {
+                    serverLevel.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+                            net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()),
+                            getX(), getY() + 0.35D, getZ(), 1, 0.28D, 0.3D, 0.28D, 0.02D);
+                }
+            }
+        } else if (prog != 0) {
+            entityData.set(DATA_PETRIFY_PROG, 0);
+        }
+        boolean petrifiedNow = hasSpecies(SlimeSpecies.RINGTAIL) && prog >= PETRIFY_MAX;
         if (petrifiedNow != wasPetrifiedLastTick) {
             wasPetrifiedLastTick = petrifiedNow;
             setPetrified(petrifiedNow);

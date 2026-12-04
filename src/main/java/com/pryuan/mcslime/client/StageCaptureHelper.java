@@ -137,7 +137,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE)) {
+            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
@@ -232,6 +232,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
+            tickStageRingtail(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
@@ -1036,6 +1038,23 @@ public final class StageCaptureHelper {
         } else if (t >= 40 && (t - 40) % 24 == 14 && (t - 40) / 24 < SHRINES.length) {
             grab(mc, "shrine_" + SHRINES[(t - 40) / 24] + ".png");
         } else if (t == 40 + 24 * SHRINES.length + 6) {
+            mc.stop();
+        }
+    }
+
+    // Partner：Ringtail 漸進石化（曬太陽後每隔約 1 秒一張），-Dmcslime.captureStage=review_ringtail
+    private static void tickStageRingtail(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                spawnStudioSlime(server.overworld(), McSlimeEntities.RINGTAIL_SLIME.get(), 0.5, groundY, 0.5, SlimeExpression.NEUTRAL);
+                for (BaseSlimeEntity b : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(0.5, groundY, 0.5, 0.5, groundY, 0.5).inflate(3))) b.setNoAi(false);
+            });
+            setCamera(server, 0.5, gy - 0.4, 3.0, 180.0F, 10.0F);
+        } else if (t == 24 || t == 44 || t == 64 || t == 84 || t == 104 || t == 124 || t == 164) {
+            grab(mc, "ringtail_t" + t + ".png");
+        } else if (t == 170) {
             mc.stop();
         }
     }
