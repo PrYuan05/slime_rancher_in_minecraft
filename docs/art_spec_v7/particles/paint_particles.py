@@ -103,6 +103,12 @@ P = {
         ["........", "........", "...pp...", "..pvvp..", "..pvkp..", "...pp...", "........", "........"],
         ["........", "........", "........", "...pp...", "..pvp...", "...p....", "........", "........"],
     ]),
+    # Sloomber: a soft fluffy cloud puff (white core, lilac rim) that fills the gaps between the cloud balls
+    'cloud': ({'W': hx('FFFFFF', 235), 'z': hx('F2E6FF', 215), 'p': hx('D9BFF5', 170), 'r': hx('C4A6E8', 110)}, [
+        ["........", "..rppr..", ".rpzzpr.", "rpzWWzpr", "rpzWWzpr", ".rpzzpr.", "..rppr..", "........"],
+        ["........", ".rppr...", "rpzzzpr.", "rpzWWzpr", ".rpzWzp.", "..rpzpr.", "...rpr..", "........"],
+        ["........", "...rppr.", ".rpzzzpr", ".pzWWzpr", ".rpzWzp.", "..rpzpr.", "..rrpr..", "........"],
+    ]),
     # grey-scale jelly droplet, tinted by the species colour at runtime
     'goo': ({'W': hx('FFFFFF'), 'l': hx('E6E6E6'), 'm': hx('BEBEBE'), 'd': hx('8C8C8C')}, [
         ["........", "........", "...ll...", "..lWml..", "..lmmd..", "...dd...", "........", "........"],

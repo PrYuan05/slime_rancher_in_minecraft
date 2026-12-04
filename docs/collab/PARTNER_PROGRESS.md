@@ -73,17 +73,20 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:54:46 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:22:25 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `4a3d91d` (`4a3d91dd7e6a06b8a00be39c63580709507e1469`)
+- **HEAD Commit**: `b28df5d` (`b28df5d6eb4d7bb7dd47b1ca066956983d24fbf2`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	docs/art_spec_v7/review/sloomber_cloud_puffs.png
 M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b28df5d` (2026-12-04) feat(sloomber): cloud skirt as clumps of separate cloud puffs — Claude
 - `4a3d91d` (2026-12-04) docs(collab): sync progress — Claude
 - `3784b41` (2026-12-04) docs(collab): sync progress — Claude
 - `56f2972` (2026-12-04) docs(collab): sync progress — Claude
@@ -93,5 +96,4 @@ M	docs/collab/PARTNER_PROGRESS.md
 - `cd6fed3` (2026-12-04) feat(twin): pink and cerulean forms that swap with each portal — Claude
 - `6852379` (2026-12-04) chore: partner progress sync — Claude
 - `3ad6dd7` (2026-12-04) feat(sloomber): wide dome Gordo shape; Sloomber Plort deep sleep after prolonged holding; Slimepedia — Claude
-- `47bb4a3` (2026-12-04) feat(gordo): Ringtail Gordo petrifies gradually in daylight; Slimepedia entries for new traits, Shadow/Hyper, Gordo shrines — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

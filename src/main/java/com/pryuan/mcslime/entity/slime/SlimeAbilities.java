@@ -570,6 +570,12 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.SLOOMBER) && s.getExpression() == SlimeExpression.SLEEPING && r.nextInt(25) == 0) {
             level.addParticle(McSlimeParticles.DREAM.get(), x + 0.2 * scale, top + 0.1, z, 0, 0.012, 0);
         }
+        if (s.hasSpecies(SlimeSpecies.SLOOMBER) && r.nextInt(3) == 0) {
+            // fluffy cloud wisps puffing out from between the cloud balls around its base
+            double a = r.nextDouble() * Math.PI * 2, rad = w * (1.5D + r.nextDouble() * 1.1D);
+            level.addParticle(McSlimeParticles.CLOUD.get(), x + Math.cos(a) * rad, y + (0.05D + r.nextDouble() * 0.22D) * scale, z + Math.sin(a) * rad,
+                    Math.cos(a) * 0.004, 0.004 + r.nextDouble() * 0.004, Math.sin(a) * 0.004);
+        }
         if (s.hasSpecies(SlimeSpecies.HONEY) && r.nextInt(30) == 0) {
             level.addParticle(McSlimeParticles.HONEY_DRIP.get(), x + (r.nextDouble() - 0.5) * w * 1.6, y + 0.3 * scale,
                     z + (r.nextDouble() - 0.5) * w * 1.6, 0, 0, 0);

@@ -114,6 +114,17 @@ public class GordoSlimeEntity extends Mob {
             if (this.tickCount % 10 == 0) {
                 CLIENT_AURA_TICK.accept(this);
             }
+            if (getSpecies() == SlimeSpecies.SLOOMBER && !isPetrified()) {
+                var r = this.getRandom();
+                double sc = this.getScale();
+                for (int k = 0; k < 2; k++) {
+                    if (r.nextInt(2) != 0) continue;
+                    double a = r.nextDouble() * Math.PI * 2, rad = (0.9D + r.nextDouble() * 0.9D) * sc * 0.55D;
+                    this.level().addParticle(com.pryuan.mcslime.registry.McSlimeParticles.CLOUD.get(),
+                            getX() + Math.cos(a) * rad, getY() + (0.05D + r.nextDouble() * 0.25D) * sc, getZ() + Math.sin(a) * rad,
+                            Math.cos(a) * 0.006, 0.006 + r.nextDouble() * 0.006, Math.sin(a) * 0.006);
+                }
+            }
             return;
         }
         if (this.level() instanceof ServerLevel pl) tickPetrify(pl);

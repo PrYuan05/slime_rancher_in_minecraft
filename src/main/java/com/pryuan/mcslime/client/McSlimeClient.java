@@ -114,6 +114,7 @@ public class McSlimeClient {
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.GLOW.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.GLOW);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.FEATHER.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.FEATHER);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.SPARK.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.SPARK);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.CLOUD.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CLOUD);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.WISP.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WISP);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.WATER_SPRAY.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WATER_SPRAY);
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.VAC_SWIRL.get(),
