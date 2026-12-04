@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 16:11:55 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 16:13:02 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `473efbd` (`473efbd2bb31061146e2099ea942a272f1c9edbc`)
+- **HEAD Commit**: `c926ff9` (`c926ff9bddf2c2bf13ed002b1a5cab2b059ae9a1`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -115,6 +115,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c926ff9` (2026-12-04) docs(collab): sync progress — Claude
 - `473efbd` (2026-12-04) docs(collab): sync progress — Claude
 - `f780aa8` (2026-12-04) feat(hyper): rocket launch through the air with spark trail; nearby slimes stop and watch — Claude
 - `ba304e2` (2026-12-04) docs(collab): sync progress — Claude
@@ -124,5 +125,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `4a3d91d` (2026-12-04) docs(collab): sync progress — Claude
 - `3784b41` (2026-12-04) docs(collab): sync progress — Claude
 - `56f2972` (2026-12-04) docs(collab): sync progress — Claude
-- `d5bdd85` (2026-12-04) docs(collab): sync progress — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
