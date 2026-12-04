@@ -47,3 +47,9 @@ Ringtail／Shadow／Yolky 的史萊姆、Puddle／Shadow／Yolky 的 Gordo 在�
 ## 備註
 - 我們的史萊姆是蛋形偏高，wiki 立繪較扁寬——這是 Minecraft 版刻意的造型取捨，未列為問題。
 - Twin 的粉／藍雙樣態是使用者指定的設計，與 wiki 的紅藍分割不同，屬刻意。
+
+## 修正狀態（partner/ai-collab）
+- A 區三個疑似 bug：Dervish Gordo 環（傾斜 30°、加厚、紫色）已修；Rad 光罩半徑 1.55→0.82 已修；Ringtail Gordo「黑方塊」為石化 BLOCK 粒子（石屑），非 bug。
+- B 區：Cotton/Crystal/Puddle/Rad/Saber/Sloomber/Tabby/Hunter/Shadow/Honey 貼圖主色已依維基原圖映射重新上色；Crystal 稜柱改為冰青/藍色面。
+- D 區：Hyper(金黃)/Shadow(深藍)/Boom(橘紅)/Fire(橘紅)/Flutter(桃粉) plort 已重新上色（含 plort3d）。
+- 尚未處理（結構性差異）：Boom 熔岩裂紋貼圖、Honey 褐色蜂巢冠、Phosphor 大肚盤、Sloomber 較矮圓頂、Gordo 大張嘴表情與 Saber/Rock Gordo 造型、Angler plort 發光誘餌。

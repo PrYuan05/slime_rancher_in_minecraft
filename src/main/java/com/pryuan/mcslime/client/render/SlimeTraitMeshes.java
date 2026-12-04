@@ -1223,9 +1223,9 @@ public final class SlimeTraitMeshes {
     private static void emitTranslucentCrystalPrism(PoseStack.Pose pose, VertexConsumer vc, float[] origin, float[][] basis,
                                                     float baseR, float height, float alpha, int light, int overlay) {
         float[] colIceCyan  = {0.42f, 0.94f, 1.00f}; // 前左主面：亮冰青
-        float[] colViolet   = {0.58f, 0.28f, 0.98f}; // 右側面：電光紫羅蘭
-        float[] colMagenta  = {0.88f, 0.34f, 0.92f}; // 後側面：虹彩洋紅
-        float[] colGoldEdge = {1.00f, 0.94f, 0.44f}; // 左側面：金黃稜光
+        float[] colViolet   = {0.34f, 0.46f, 1.00f}; // 右側面：電光紫羅蘭
+        float[] colMagenta  = {0.46f, 0.62f, 1.00f}; // 後側面：虹彩洋紅
+        float[] colGoldEdge = {0.66f, 0.92f, 1.00f}; // 左側面：金黃稜光
         float[] colCore     = {0.88f, 0.99f, 1.00f}; // 內層晶核
 
         // 1. 內層小晶芯（營造透明水晶內部折射深度）
