@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 16:13:02 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 16:13:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c926ff9` (`c926ff9bddf2c2bf13ed002b1a5cab2b059ae9a1`)
+- **HEAD Commit**: `4314201` (`4314201030f5391d3f7f15328b7ba6d241858503`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -109,12 +109,8 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_1.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4314201` (2026-12-04) docs(collab): sync progress — Claude
 - `c926ff9` (2026-12-04) docs(collab): sync progress — Claude
 - `473efbd` (2026-12-04) docs(collab): sync progress — Claude
 - `f780aa8` (2026-12-04) feat(hyper): rocket launch through the air with spark trail; nearby slimes stop and watch — Claude
@@ -124,5 +120,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `b28df5d` (2026-12-04) feat(sloomber): cloud skirt as clumps of separate cloud puffs — Claude
 - `4a3d91d` (2026-12-04) docs(collab): sync progress — Claude
 - `3784b41` (2026-12-04) docs(collab): sync progress — Claude
-- `56f2972` (2026-12-04) docs(collab): sync progress — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
