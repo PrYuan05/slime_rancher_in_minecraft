@@ -397,6 +397,15 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                                 0F, 0F, 0F, 1.004F, 1F, 1F, 1F, 0.45F * blend));
             }
 
+            // 2-shadow. unstable smoky grey rim around the dark body
+            if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW
+                    || state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW) {
+                final float auraT = state.ageInTicks / 20.0F;
+                collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
+                        (pose, vc) -> SlimeBodyMesh.emitUnstableAura(pose, vc, frame, bodyLight, overlay, auraT,
+                                0x6A / 255f, 0x70 / 255f, 0x80 / 255f, 0.85F));
+            }
+
             // 2a. Ringtail turning to stone: a growing grey stone coat fades in over the jelly
             if (state.petrifyProg > 0.02F) {
                 final float coat = state.petrifyProg;

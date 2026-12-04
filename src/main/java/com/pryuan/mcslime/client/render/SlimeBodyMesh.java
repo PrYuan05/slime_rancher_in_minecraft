@@ -802,6 +802,41 @@ public final class SlimeBodyMesh {
         }
     }
 
+    /**
+     * Shadow Slime: an unstable smoky aura -- a slightly larger copy of the shell whose surface keeps bubbling in
+     * and out (travelling bumps), drawn translucent grey around the dark body like the SR2 icon's wobbly rim.
+     */
+    public static void emitUnstableAura(PoseStack.Pose pose, VertexConsumer vc, Frame f, int light, int overlay,
+                                        float time, float r, float g, float b, float alpha) {
+        Base m = SHELL;
+        float[] pos = f.spos, nrm = f.snrm;
+        float cx = 0, cy = 0, cz = 0;
+        int n = m.vertexCount();
+        for (int i = 0; i < n; i++) { cx += pos[i * 3]; cy += pos[i * 3 + 1]; cz += pos[i * 3 + 2]; }
+        cx /= n; cy /= n; cz /= n;
+        for (int q = 0; q < m.quadCount(); q++) {
+            for (int vv = 0; vv < 4; vv++) {
+                int v = 3 - vv; // reversed winding: with back-face culling only the far side shows -> a rim around the silhouette
+                int i = m.quads[q * 4 + v] * 3;
+                float px = pos[i] - cx, py = pos[i + 1] - cy, pz = pos[i + 2] - cz;
+                float len = (float) Math.sqrt(px * px + py * py + pz * pz) + 1e-4f;
+                float ux = px / len, uy = py / len, uz = pz / len;
+                float bump = 0.55f * (float) Math.sin(ux * 4.1f + time * 2.3f) * (float) Math.sin(uz * 3.7f - time * 1.9f)
+                        + 0.35f * (float) Math.sin(uy * 5.3f + ux * 2.0f - time * 3.1f)
+                        + 0.25f * (float) Math.sin((ux + uz) * 7.0f + time * 4.2f);
+                float bloat = Math.max(0f, bump);
+                float k = 1.13f + 0.08f * bump + 0.26f * bloat * bloat + 0.06f * Math.max(0f, uy);
+                float a = alpha * (0.85f + 0.15f * (float) Math.sin(time * 5.0f + ux * 6.0f + uy * 4.0f));
+                vc.addVertex(pose, cx + px * k, cy + py * k, cz + pz * k)
+                  .setColor(r, g, b, a)
+                  .setUv(0.5f, 0.5f)
+                  .setOverlay(overlay)
+                  .setLight(light)
+                  .setNormal(pose, 0f, 1f, -0.35f); // flat, evenly lit grey like the icon rim
+            }
+        }
+    }
+
     static void emit(PoseStack.Pose pose, VertexConsumer vc, Base m, float[] pos, float[] nrm, int light, int overlay, float a) {
         for (int q = 0; q < m.quadCount(); q++)
             for (int v = 0; v < 4; v++) {

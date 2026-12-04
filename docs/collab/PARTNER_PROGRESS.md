@@ -73,19 +73,32 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:22:25 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:32:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b28df5d` (`b28df5d6eb4d7bb7dd47b1ca066956983d24fbf2`)
+- **HEAD Commit**: `e0a519e` (`e0a519ed652254adfd56fe4dac6d7538c822075c`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+M	docs/art_spec_v7/particles/paint_particles.py
+M	docs/art_spec_v7/particles/particles_preview.png
 A	docs/art_spec_v7/review/sloomber_cloud_puffs.png
 M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/particle/SlimeFxParticle.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
+M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+A	src/main/resources/assets/mcslime/particles/cloud.json
+A	src/main/resources/assets/mcslime/textures/particle/cloud_0.png
+A	src/main/resources/assets/mcslime/textures/particle/cloud_1.png
+A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `e0a519e` (2026-12-04) feat(sloomber): cloud wisp particles fill the gaps between cloud puffs — Claude
 - `b28df5d` (2026-12-04) feat(sloomber): cloud skirt as clumps of separate cloud puffs — Claude
 - `4a3d91d` (2026-12-04) docs(collab): sync progress — Claude
 - `3784b41` (2026-12-04) docs(collab): sync progress — Claude
@@ -95,5 +108,4 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 - `cd1c2df` (2026-12-04) feat(twin): crossfade between pink and cerulean forms — Claude
 - `cd6fed3` (2026-12-04) feat(twin): pink and cerulean forms that swap with each portal — Claude
 - `6852379` (2026-12-04) chore: partner progress sync — Claude
-- `3ad6dd7` (2026-12-04) feat(sloomber): wide dome Gordo shape; Sloomber Plort deep sleep after prolonged holding; Slimepedia — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
