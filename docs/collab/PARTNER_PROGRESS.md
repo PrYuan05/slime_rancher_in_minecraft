@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:56:08 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:58:18 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f4368e9` (`f4368e9816994b1387e6dc1fdf2fe80ad55841ae`)
+- **HEAD Commit**: `ca43183` (`ca43183328eaa8a4d8e4262206b8e3eccf1a78dc`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -1027,6 +1027,7 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ca43183` (2026-12-04) art: Honey crown brown, Sloomber shorter dome — Claude
 - `f4368e9` (2026-12-04) art: recolor slimes/plorts toward wiki references, crystal facets cyan — Claude
 - `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
 - `4387cbb` (2026-12-04) docs(art): wiki appearance audit (slimes, Gordos, plorts) with comparison sheets; audit_all capture stage — Claude
@@ -1036,5 +1037,4 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 - `4314201` (2026-12-04) docs(collab): sync progress — Claude
 - `c926ff9` (2026-12-04) docs(collab): sync progress — Claude
 - `473efbd` (2026-12-04) docs(collab): sync progress — Claude
-- `f780aa8` (2026-12-04) feat(hyper): rocket launch through the air with spark trail; nearby slimes stop and watch — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
