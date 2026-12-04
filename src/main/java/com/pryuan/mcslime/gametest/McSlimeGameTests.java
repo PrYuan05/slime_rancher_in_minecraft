@@ -174,7 +174,7 @@ public final class McSlimeGameTests {
         // gametest entities are not ticked on their own, so drive the ability by hand
         com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(flyer, helper.getLevel());
         net.minecraft.world.phys.Vec3 v = flyer.getDeltaMovement();
-        if (Math.hypot(v.x, v.z) < 0.9D || v.y < 0.4D) { helper.fail("Hyper launch should rocket it off fast, got " + v); return; }
+        if (Math.hypot(v.x, v.z) < 0.55D || v.y < 0.25D) { helper.fail("Hyper launch should rocket it off fast, got " + v); return; }
         if (flyer.hyperFlightTicks <= 0) { helper.fail("Hyper should be flying after the launch"); return; }
         if (friend.hyperWatchTicks <= 0 || friend.hyperWatchTarget != flyer.getId()) { helper.fail("nearby slime should watch the launched Hyper"); return; }
         com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(friend, helper.getLevel());

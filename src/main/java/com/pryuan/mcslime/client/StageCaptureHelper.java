@@ -1150,6 +1150,7 @@ public final class StageCaptureHelper {
     // Partner：Hyper 發射飛行（蓄力 → 飛行 → 落地、旁邊的朋友轉頭看），-Dmcslime.captureStage=review_hyperlaunch
     private static BaseSlimeEntity hyperFlyer;
     private static double hyperStartX, hyperStartZ, hyperMaxDist;
+    private static boolean hyperInFlight;
 
     private static void tickStageHyperLaunch(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;
@@ -1174,7 +1175,7 @@ public final class StageCaptureHelper {
         } else if (t == 50) {
             grab(mc, "hyperlaunch_charge.png");
         } else if (t >= 54 && t <= 100) {
-            server.execute(() -> { if (hyperFlyer != null) hyperMaxDist = Math.max(hyperMaxDist, Math.hypot(hyperFlyer.getX() - hyperStartX, hyperFlyer.getZ() - hyperStartZ)); });
+            server.execute(() -> { if (hyperFlyer != null) { if (hyperFlyer.hyperFlightTicks > 0 && !hyperInFlight) { hyperInFlight = true; hyperStartX = hyperFlyer.getX(); hyperStartZ = hyperFlyer.getZ(); } else if (hyperInFlight && hyperFlyer.hyperFlightTicks == 0) { hyperInFlight = false; hyperMaxDist = Math.hypot(hyperFlyer.getX() - hyperStartX, hyperFlyer.getZ() - hyperStartZ); } } });
             if (t == 60) grab(mc, "hyperlaunch_fly1.png");
             if (t == 66) grab(mc, "hyperlaunch_fly2.png");
             if (t == 74) grab(mc, "hyperlaunch_land.png");

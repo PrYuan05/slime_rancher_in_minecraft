@@ -432,13 +432,14 @@ public final class SlimeAbilities {
 
     /**
      * Hyper "shooting through the air": now and then it trembles and crackles for a moment, then rockets off
-     * 6-10 blocks in a long arc trailing electric sparks, and lands in a burst. Slimes nearby stop and watch it go.
+     * a few blocks in a short fast dash trailing electric sparks, and lands in a burst. Slimes nearby stop and watch it go.
      */
     private static void tickHyperLaunch(BaseSlimeEntity s, ServerLevel level) {
         if (s.hyperChargeTicks > 0) {
             s.hyperChargeTicks--;
-            Vec3 v = s.getDeltaMovement();
-            s.setDeltaMovement(0.0D, v.y, 0.0D);
+            // hovers in the air while it charges (SR2 wiki: "hover in the air for a short time and charge up")
+            s.setDeltaMovement(0.0D, s.hyperChargeTicks > HYPER_CHARGE - 4 ? 0.14D : 0.0D, 0.0D);
+            s.needsSync = true;
             if (s.hyperChargeTicks % 3 == 0) {
                 level.sendParticles(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.3 * s.getScale(), s.getZ(),
                         3, 0.35 * s.getScale(), 0.25 * s.getScale(), 0.35 * s.getScale(), 0.05);
@@ -457,8 +458,10 @@ public final class SlimeAbilities {
             }
             return;
         }
-        if (every(s, 200) && !s.isAuraAsleep() && s.onGround() && !s.isInWater() && !s.isNoAi()
-                && level.getRandom().nextFloat() < 0.55F) {
+        // SR2 wiki: dashes more often when agitated
+        boolean agitated = s.getAgitation() >= 50;
+        if (every(s, agitated ? 50 : 160) && !s.isAuraAsleep() && s.onGround() && !s.isInWater() && !s.isNoAi()
+                && level.getRandom().nextFloat() < (agitated ? 0.85F : 0.50F)) {
             s.hyperChargeTicks = HYPER_CHARGE;
             level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_CHARGE);
             s.playSound(McSlimeSounds.SLIME_COTTON_HIGHJUMP.get(), 0.5F, 1.6F);
@@ -470,15 +473,16 @@ public final class SlimeAbilities {
         double best = -1, bestAng = 0;
         for (int k = 0; k < 6; k++) {
             double ang = level.getRandom().nextDouble() * Math.PI * 2.0D, free = 0;
-            for (int d = 1; d <= 8; d++) {
+            for (int d = 1; d <= 5; d++) {
                 net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(s.getX() + Math.cos(ang) * d, s.getY() + 1.5, s.getZ() + Math.sin(ang) * d);
                 if (!level.getBlockState(bp).isAir()) break;
                 free = d;
             }
             if (free > best) { best = free; bestAng = ang; }
         }
-        double speed = 1.0D + level.getRandom().nextDouble() * 0.35D;
-        s.setDeltaMovement(Math.cos(bestAng) * speed, 0.62D, Math.sin(bestAng) * speed);
+        // SR2 wiki: "a small but fast dash" -> a few blocks, not a long flight
+        double speed = 0.62D + level.getRandom().nextDouble() * 0.22D;
+        s.setDeltaMovement(Math.cos(bestAng) * speed, 0.30D, Math.sin(bestAng) * speed);
         s.setYRot((float) Math.toDegrees(bestAng) - 90.0F);
         s.yBodyRot = s.getYRot();
         s.needsSync = true;
