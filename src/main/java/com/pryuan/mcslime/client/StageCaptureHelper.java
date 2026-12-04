@@ -137,6 +137,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_shrine".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -230,6 +232,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_shrine".equals(CAPTURE_STAGE)) {
+            tickStageShrine(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
@@ -1000,6 +1004,37 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[BiomeDump] wrote {} entries ({} rainbow_fields, {} starlight_strand) to {}", biomes.size(), rainbow, strand, out.toAbsolutePath());
         } catch (Exception ex) {
             McSlimeMod.LOGGER.error("[BiomeDump] failed", ex);
+        }
+    }
+
+    // Partner：Gordo 神殿（新 4 座＋改版舊神殿），-Dmcslime.captureStage=review_shrine
+    private static final String[] SHRINES = {"phosphor", "batty", "hunter", "ringtail", "pink", "angler"};
+
+    private static void tickStageShrine(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        int gyi = (int) groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                for (Entity e : level.getAllEntities()) if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+                for (int i = 0; i < SHRINES.length; i++) {
+                    var tpl = server.getStructureTemplateManager().get(McSlimeMod.id("gordo_shrine_" + SHRINES[i])).orElse(null);
+                    if (tpl == null) continue;
+                    net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(i * 20 - 50, gyi - 2, 0);
+                    tpl.placeInWorld(level, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), 2);
+                }
+                for (Entity e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.Mob m) m.setNoAi(true);
+            });
+        }
+        int k = (t - 40) / 24;
+        if (t >= 40 && (t - 40) % 24 == 0 && k >= 0 && k < SHRINES.length) {
+            double cx = k * 20 - 50 + 6.5;
+            setCamera(server, cx + 7.0, gy + 2.2, -5.0, 22.0F, 20.0F);   // from the north-east, looking at the crater
+        } else if (t >= 40 && (t - 40) % 24 == 14 && (t - 40) / 24 < SHRINES.length) {
+            grab(mc, "shrine_" + SHRINES[(t - 40) / 24] + ".png");
+        } else if (t == 40 + 24 * SHRINES.length + 6) {
+            mc.stop();
         }
     }
 

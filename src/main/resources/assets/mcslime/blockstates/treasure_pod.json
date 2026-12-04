@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=south": {
       "model": "mcslime:block/treasure_pod"
+    },
+    "facing=west": {
+      "model": "mcslime:block/treasure_pod",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "mcslime:block/treasure_pod",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "mcslime:block/treasure_pod",
+      "y": 270
     }
   }
 }

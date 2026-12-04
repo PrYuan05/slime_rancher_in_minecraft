@@ -73,36 +73,18 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 13:18:52 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 13:20:38 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d274e46` (`d274e460384e6b650825f04b68b244240d81ee34`)
-- **Base `origin/main` Commit**: `f8815b4` (merge-base with `origin/main`)
+- **HEAD Commit**: `d796a7c` (`d796a7c6d84c00674f1f7743924cd3b60a9e9f2c`)
+- **Base `origin/main` Commit**: `d796a7c` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-A	docs/art_spec_v7/review/liquid_slimes_nomouth_crawl.png
-A	docs/art_spec_v7/review/tangle_bud_v2.png
-A	docs/collab/MODDING_SYSTEM_PROMPT.md
-M	docs/collab/PARTNER_PROGRESS.md
-A	docs/collab/gordo_and_new_slimes_spec.md
-M	src/main/java/com/pryuan/mcslime/block/PlortIntakeBlock.java
-M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
-M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
-M	src/main/java/com/pryuan/mcslime/block/RefineryBlock.java
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
-M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
-M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
-M	src/main/resources/assets/mcslime/lang/en_us.json
-M	src/main/resources/assets/mcslime/lang/zh_tw.json
+(no committed file differences vs base)
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d796a7c` (2026-12-04) chore: partner progress sync — Claude
 - `d274e46` (2026-12-04) docs(collab): Gordo + new-slime traits spec for review (4 missing SR2 Gordos, Shadow/Hyper, Twin/Sloomber/Yolky), nothing built yet — Claude
 - `ab4c1df` (2026-12-04) i18n+docs: unify 晶粉 to 結晶 (official term 史萊姆結晶), English names for all refinery recipes, Slimepedia entries for SR2 chickens and liquid slimes plus Shift-suction / shoot-into-machine tips — Claude
 - `df4bcaa` (2026-12-04) docs: Vibe Modding system prompt filled in for MC 26.3 / NeoForge 26.3.0.118 with project rules and verified 26.3 API notes — Claude
@@ -112,5 +94,4 @@ M	src/main/resources/assets/mcslime/lang/zh_tw.json
 - `f8815b4` (2026-12-03) feat: authentic SR2 audio suite, 3D skill models, Ringtail statue collision, Tarr hopping, and official NBT Gordo/Village structures — PrYuan05
 - `adfefbd` (2026-12-02) feat(slimes): improve carnivore chicken hunting, favorite chickens, Moondew Nectar bloom, and Slimepedia — PrYuan05
 - `47f4df8` (2026-12-02) chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio — PrYuan05
-- `c2e6881` (2026-12-02) feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->

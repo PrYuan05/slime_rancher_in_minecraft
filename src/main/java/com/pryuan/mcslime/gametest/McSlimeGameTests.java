@@ -74,6 +74,44 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIOMES_REGISTERED =
             TEST_FUNCTIONS.register("biomes_registered", () -> McSlimeGameTests::testBiomesRegistered);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_SHRINES =
+            TEST_FUNCTIONS.register("gordo_shrines", () -> McSlimeGameTests::testGordoShrines);
+
+    /** Every Gordo shrine template loads, holds exactly one Gordo of its species and a treasure pod facing the same way. */
+    private static void testGordoShrines(GameTestHelper helper) {
+        String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
+                "tangle", "saber", "angler", "puddle", "phosphor", "batty", "hunter", "ringtail"};
+        var level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 4, 0)).offset(0, 0, 40);
+        for (int i = 0; i < species.length; i++) {
+            var opt = level.getServer().getStructureTemplateManager().get(McSlimeMod.id("gordo_shrine_" + species[i]));
+            if (opt.isEmpty()) { helper.fail("Missing Gordo shrine template: " + species[i]); return; }
+            var tpl = opt.get();
+            BlockPos at = origin.offset(i * 16, 0, 0);
+            tpl.placeInWorld(level, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
+                    level.getRandom(), 2);
+            var gordos = level.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class,
+                    new net.minecraft.world.phys.AABB(at).inflate(8, 8, 8));
+            if (gordos.size() != 1 || !gordos.getFirst().getSpecies().getId().equals(species[i])) {
+                helper.fail("Shrine " + species[i] + " should hold exactly one " + species[i] + " Gordo, found " + gordos.size());
+                return;
+            }
+            boolean pod = false;
+            for (BlockPos p : BlockPos.betweenClosed(at, at.offset(12, 8, 12))) {
+                var st = level.getBlockState(p);
+                if (st.is(McSlimeBlocks.TREASURE_POD.get())) {
+                    pod = true;
+                    if (st.getValue(com.pryuan.mcslime.block.TreasurePodBlock.FACING) != net.minecraft.core.Direction.NORTH) {
+                        helper.fail("Treasure pod in the " + species[i] + " shrine must face the same way as its Gordo (north)");
+                        return;
+                    }
+                }
+            }
+            if (!pod) { helper.fail("Shrine " + species[i] + " has no treasure pod"); return; }
+        }
+        helper.succeed();
+    }
+
     public static void registerGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 McSlimeMod.id("default_env"),
@@ -84,6 +122,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "strict_diet_and_favorite", FN_STRICT_DIET_AND_FAVORITE.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
+        register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

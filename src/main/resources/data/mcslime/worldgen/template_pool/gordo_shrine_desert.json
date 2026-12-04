@@ -33,6 +33,17 @@
         },
         "projection": "rigid"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:gordo_shrine_batty",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
     }
   ]
 }
