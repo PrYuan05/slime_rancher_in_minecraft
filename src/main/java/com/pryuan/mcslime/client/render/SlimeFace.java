@@ -129,7 +129,7 @@ public final class SlimeFace {
         public static final Palette HUNTER = create(
                 HUNTER_BODY, rgb(0xF6E462), rgb(0x642B30), rgb(0x212438), rgb(0xE87C78), rgb(0xF6E462));
         public static final Palette FIRE = create(
-                FIRE_BODY, rgb(0xFFF3B0), rgb(0xFF9E2C), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38));
+                FIRE_BODY, rgb(0x3A1408), rgb(0xFF9E2C), rgb(0x580B0C), rgb(0xFDD059), rgb(0xFF7A38));
         public static final Palette QUANTUM = create(
                 QUANTUM_BODY, rgb(0x472808), rgb(0x6B3B10), rgb(0x472808), rgb(0xFF9466), rgb(0xFFF772));
         public static final Palette DERVISH = create(
@@ -150,7 +150,7 @@ public final class SlimeFace {
 
         /** Shadow: white eyes on a near-black body (SR2 wiki), tiny pale mouth. */
         public static final Palette SHADOW = create(
-                SHADOW_BODY, rgb(0xF4F0FF), rgb(0x3A3050), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
+                SHADOW_BODY, rgb(0xF4F0FF), rgb(0xC8C0E8), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
                 HYPER_BODY, rgb(0x5A5A10), rgb(0xD8283A), rgb(0x5A5A10), rgb(0xE8283A), rgb(0xFFE84A));
 
@@ -471,13 +471,13 @@ public final class SlimeFace {
             if (a[13] > 0.12f) {
                 a[10] = 1.22f;
                 a[13] = 0.58f;
-                a[14] = 0.95f;
+                a[14] = Math.max(a[14], 0.95f);   // 保留驚訝的直立比例（沒嘴時用來畫白眼圈）
             }
             return FaceParams.of(a);
         }
-        if (pal == Palette.TANGLE) {         // 藤蔓：預設 ^ ^ 閉眼寬笑；張嘴露舌
+        if (pal == Palette.TANGLE) {         // 藤蔓：預設 ^ ^ 閉眼寬笑；張嘴露舌（生氣時不瞇眼）
             float[] a = p.arr();
-            if (a[13] <= 0.25f) {
+            if (a[13] <= 0.25f && a[11] >= 0f) {
                 a[1] = 0f;
                 a[2] = 0.85f;
                 a[10] = Math.max(a[10], 2.65f);
@@ -493,7 +493,7 @@ public final class SlimeFace {
             float[] a = p.arr();
             a[3] = 5.2f;
             a[4] = -0.55f;
-            if (a[13] <= 0.15f) {
+            if (a[13] <= 0.15f && a[11] >= 0f) {   // 生氣（嘴角下垂）時不瞇眼，才看得出斜切怒眼
                 a[1] = 0f;
                 a[2] = 0.72f;
             } else {
@@ -646,10 +646,11 @@ public final class SlimeFace {
                     m.tri(L_LINE, V(a, TOOTH, 1), V(b, TOOTH, 1), V(tip, TOOTH, 1));
                     feather(m, L_LINE, new float[][]{a, tip, b}, TOOTH, 1, FEATHER * 0.7f);
                 }
-            stroke(m, L_LINE, lower, p.lineW(), rim, clamp(op / 0.1f));
         }
-        if (!hidePuddleClosedSmile) {
-            stroke(m, L_LINE, upper, p.lineW(), rim, 1);
+        // 像遊戲內一樣不描邊：張嘴時只有實心口腔，閉嘴的那條線本身就是嘴（張開時淡出）
+        float lineA = 1f - clamp((op - 0.02f) / 0.10f);
+        if (!hidePuddleClosedSmile && lineA > 0.01f) {
+            stroke(m, L_LINE, upper, p.lineW(), rim, lineA);
         }
 
         // 虎斑（Tabby）與獵手（Hunter）臉頰兩側的貓咪鬍鬚（含對應 Largo）
@@ -688,7 +689,10 @@ public final class SlimeFace {
             float fe = e.fe;
             float[] eyeInk = side < 0 ? (pal.eyeLeft != null ? pal.eyeLeft : pal.ink) : (pal.eyeRight != null ? pal.eyeRight : pal.ink);
             float[] frame = lerp3(eyeInk, pal.get(Palette.FRAME), fe);
-            float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, fe > 0 ? e.lidW : 0, side, segEye);
+            float[][][] tb = lidded(e::x, e::top, e::bottom, e::lid, (fe > 0 || e.angry > 0) ? e.lidW : 0, side, segEye);
+            // 沒有嘴的史萊姆（Puddle／Fire／Yolky）驚訝、害怕：深色瞳孔外一圈白眼（維基 Fire 害怕圖）
+            if (noMouth && fe < 0.05f && p.mouthAspect() >= 1.3f && eo > 0.5f)
+                ellipse(m, L_SMOKE, P(e.cx, e.cy), e.rx * 1.75f, e.ry * 1.55f, rgb(0xFFFFFF), 1f, lod ? 12 : 20, FEATHER * 0.5f);
             float[][] top = tb[0], bot = tb[1];
             if (fe > 0.001f) {
                 float ry0 = p.eyeR() * 1.15f;
@@ -741,7 +745,8 @@ public final class SlimeFace {
     }
 
     static final class Eye {
-        final float close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidD, lidW;
+        final float close, fe, fl, fr, rx, ry, aw, cx, cy, arc, hl, lidW;
+        float lidD, angry;
         final int side;
         Eye(FaceParams p, int side) {
             float op = clamp(p.eyeOpen()), c = clamp((0.6f - op) / 0.6f);
@@ -760,6 +765,12 @@ public final class SlimeFace {
             fr = smooth01((p.feral() - 0.15f) / 0.85f);
             lidD = d0 + (LID_D * ry0 - d0) * fl;
             lidW = 1 - close;
+            // 生氣（嘴角下垂、非野化）：眼睛上緣斜切，沒有嘴的史萊姆也看得出情緒
+            angry = clamp((-p.mouthCurve() - 0.3f) / 0.3f) * (1 - fe);
+            if (angry > 0) {
+                float fa = Math.max(fl, 0.8f * angry);
+                lidD = d0 + (LID_D * ry0 - d0) * fa;
+            }
         }
         float x(float u) { return cx + aw * u; }
         float lid(float x) { return cy + lidD + LID_K * side * (x - cx); }
