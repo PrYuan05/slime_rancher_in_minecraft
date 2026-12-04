@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:42:50 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 15:55:54 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ba304e2` (`ba304e28fe10339f04ffcb76f57846901ab593a7`)
+- **HEAD Commit**: `f780aa8` (`f780aa8346538edb7dfa5ffdc33b56d33beadebb`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,17 +83,22 @@
 A	docs/art_spec_v7/new_species/paint_shadow_hyper_icons.py
 M	docs/art_spec_v7/particles/paint_particles.py
 M	docs/art_spec_v7/particles/particles_preview.png
+A	docs/art_spec_v7/review/hyper_launch.png
 M	docs/art_spec_v7/review/shadow_hyper_front.png
 A	docs/art_spec_v7/review/shadow_hyper_icons.png
 A	docs/art_spec_v7/review/sloomber_cloud_puffs.png
 M	docs/collab/PARTNER_PROGRESS.md
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/particle/SlimeFxParticle.java
+M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 A	src/main/resources/assets/mcslime/particles/cloud.json
@@ -104,7 +109,13 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_1.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
+```
+
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f780aa8` (2026-12-04) feat(hyper): rocket launch through the air with spark trail; nearby slimes stop and watch — Claude
 - `ba304e2` (2026-12-04) docs(collab): sync progress — Claude
 - `9d80186` (2026-12-04) feat(shadow,hyper): unstable grey aura rim on Shadow; hand-drawn Shadow and Hyper icons — Claude
 - `e0a519e` (2026-12-04) feat(sloomber): cloud wisp particles fill the gaps between cloud puffs — Claude
@@ -114,5 +125,4 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 - `56f2972` (2026-12-04) docs(collab): sync progress — Claude
 - `d5bdd85` (2026-12-04) docs(collab): sync progress — Claude
 - `edffb9d` (2026-12-04) feat(twin): Gordo and Largo Twin crossfade between pink and cerulean too — Claude
-- `cd1c2df` (2026-12-04) feat(twin): crossfade between pink and cerulean forms — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
