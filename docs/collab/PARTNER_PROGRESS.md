@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:49:19 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:56:08 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `4387cbb` (`4387cbb647e1b3674df8479d0e03634a002eb91f`)
+- **HEAD Commit**: `f4368e9` (`f4368e9816994b1387e6dc1fdf2fe80ad55841ae`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -990,6 +990,7 @@ M	src/main/java/com/pryuan/mcslime/client/particle/SlimeFxParticle.java
 M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeSkillVisuals.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
@@ -998,7 +999,27 @@ M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 A	src/main/resources/assets/mcslime/particles/cloud.json
+M	src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/crystal_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/honey_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/hunter_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/puddle_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/rad_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/shadow_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/sloomber_slime.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/tabby_slime.png
+M	src/main/resources/assets/mcslime/textures/item/boom_plort.png
+M	src/main/resources/assets/mcslime/textures/item/fire_plort.png
+M	src/main/resources/assets/mcslime/textures/item/flutter_plort.png
+M	src/main/resources/assets/mcslime/textures/item/hyper_plort.png
 M	src/main/resources/assets/mcslime/textures/item/hyper_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/plort3d/boom_plort.png
+M	src/main/resources/assets/mcslime/textures/item/plort3d/fire_plort.png
+M	src/main/resources/assets/mcslime/textures/item/plort3d/flutter_plort.png
+M	src/main/resources/assets/mcslime/textures/item/plort3d/hyper_plort.png
+M	src/main/resources/assets/mcslime/textures/item/plort3d/shadow_plort.png
+M	src/main/resources/assets/mcslime/textures/item/shadow_plort.png
 M	src/main/resources/assets/mcslime/textures/item/shadow_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_0.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_1.png
@@ -1006,6 +1027,8 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f4368e9` (2026-12-04) art: recolor slimes/plorts toward wiki references, crystal facets cyan — Claude
+- `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
 - `4387cbb` (2026-12-04) docs(art): wiki appearance audit (slimes, Gordos, plorts) with comparison sheets; audit_all capture stage — Claude
 - `a86cba4` (2026-12-04) feat(hyper): short fast dash (3-5 blocks), hovers while charging, dashes more often when agitated — Claude
 - `555ceb7` (2026-12-04) docs(reference): add Slime Rancher wiki text pack (images stay on Drive) — Claude
@@ -1014,6 +1037,4 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 - `c926ff9` (2026-12-04) docs(collab): sync progress — Claude
 - `473efbd` (2026-12-04) docs(collab): sync progress — Claude
 - `f780aa8` (2026-12-04) feat(hyper): rocket launch through the air with spark trail; nearby slimes stop and watch — Claude
-- `ba304e2` (2026-12-04) docs(collab): sync progress — Claude
-- `9d80186` (2026-12-04) feat(shadow,hyper): unstable grey aura rim on Shadow; hand-drawn Shadow and Hyper icons — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -544,7 +544,7 @@ public final class SlimeBodyMesh {
             } else if (shape == Shape.SLOOMBER) {
                 float s = 1.08f - 0.18f * smoothstep(0.28f, 0.95f, h);    // 鐘形：下寬上圓收
                 x *= s; z *= s;
-                float bellLift = 1.0f + 0.14f * smoothstep(0.25f, 1.0f, h);
+                float bellLift = 1.0f + 0.02f * smoothstep(0.25f, 1.0f, h);
                 y *= bellLift;
             } else {
                 float s = 1.04f - 0.24f * smoothstep(0.40f, 1.0f, h);
@@ -970,10 +970,10 @@ public final class SlimeBodyMesh {
         // 蜂巢冠色彩跟隨主體底色（蜂蜜本體維持淺暖焦糖色；粉紅蜂蜜 Largo 呈現柔粉蜂巢；閃光蜂蜜呈現淡紫蜂巢！）
         float[] colRim, colTop, colSide, colEdge;
         if (baseRgb == null) {
-            colRim  = new float[]{0xF6 / 255f, 0xC2 / 255f, 0x78 / 255f};
-            colTop  = new float[]{0xE6 / 255f, 0xA6 / 255f, 0x5C / 255f};
-            colSide = new float[]{0xD4 / 255f, 0x90 / 255f, 0x48 / 255f};
-            colEdge = new float[]{0xCA / 255f, 0x86 / 255f, 0x40 / 255f};
+            colRim  = new float[]{0xB8 / 255f, 0x7C / 255f, 0x40 / 255f};
+            colTop  = new float[]{0x9A / 255f, 0x62 / 255f, 0x2C / 255f};
+            colSide = new float[]{0x84 / 255f, 0x50 / 255f, 0x22 / 255f};
+            colEdge = new float[]{0x6E / 255f, 0x40 / 255f, 0x1A / 255f};
         } else {
             colRim  = new float[]{clamp(baseRgb[0] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[1] * 0.78f + 0.22f, 0, 1), clamp(baseRgb[2] * 0.78f + 0.22f, 0, 1)};
             colTop  = new float[]{clamp(baseRgb[0] * 0.94f, 0, 1),         clamp(baseRgb[1] * 0.94f, 0, 1),         clamp(baseRgb[2] * 0.94f, 0, 1)};
