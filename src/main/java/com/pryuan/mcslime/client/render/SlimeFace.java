@@ -518,9 +518,15 @@ public final class SlimeFace {
     }
 
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers) {
+        return build(p, pal, lod, saberLayout, hasCatWhiskers, false);
+    }
+
+    /** modelMouth：嘴由 SlimeTraitMeshes 以 3D 模型畫（Saber／Hunter），貼花只畫眼睛、腮紅、鬍鬚。 */
+    public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers,
+                                      boolean modelMouth) {
         p = speciesFace(p, pal, saberLayout);
         // SR2: the liquid slimes (Puddle, Fire, Yolky) have no mouth at all -- eyes and, when shy, a pink blush only
-        final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY;
+        final boolean noMouth = modelMouth || pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY;
         if (noMouth) {
             float[] a = p.arr();
             a[13] = 0f;   // mouthOpen
@@ -606,8 +612,11 @@ public final class SlimeFace {
             upper = new float[segMouth + 1][];
             for (int i = 0; i <= segMouth; i++) {
                 float k = 2 * (float) Math.sqrt(Math.max(0, ts[i] * (1 - ts[i])));
-                upper[i] = P(base[i][0], base[i][1] + 0.42f * H * k);
-                lower[i] = P(base[i][0], base[i][1] - 0.58f * H * k);
+                // 使用者要求：上下是兩個大小不同的 U（上緣淺 U、下緣深 U），不是橢圓口袋；
+                // mouthAspect 高（驚訝 o 嘴）時上緣才往上拱回圓形
+                float upK = 0.42f * clamp((p.mouthAspect() - 1.15f) / 0.6f) - 0.16f * (1f - clamp((p.mouthAspect() - 1.15f) / 0.6f));
+                upper[i] = P(base[i][0], base[i][1] + upK * H * k);
+                lower[i] = P(base[i][0], base[i][1] - 0.95f * H * k * (0.55f + 0.45f * k));
             }
             fillBetween(m, L_MOUTH, upper, lower, pal.mouthIn, 1);
             float tg = clamp(p.tongue());

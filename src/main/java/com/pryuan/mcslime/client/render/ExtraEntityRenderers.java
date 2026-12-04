@@ -231,7 +231,7 @@ public final class ExtraEntityRenderers {
                 // Render ALL species 3D traits (ears, tails, wings, spikes, crystals, lures, halos, tusks, etc.) at Gordo scale!
                 SlimeTraitMeshes.submitAll(collector, poseStack, state.species, null,
                         false, state.isNight, state.shellParams, 0.0F,
-                        state.ageInTicks / 20.0F, bodyLight, overlay);
+                        state.ageInTicks / 20.0F, bodyLight, overlay, state.faceParams);
                 collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                         (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, bodyStyle.sheenRgb(), bodyStyle.bounceRgb(), bodyStyle.sheenBoost()));
 
@@ -239,7 +239,8 @@ public final class ExtraEntityRenderers {
                     SlimeBodyMesh.Params shellP = state.shellParams;
                     boolean hasCatWhiskers = state.species == com.pryuan.mcslime.slime.SlimeSpecies.TABBY
                             || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
-                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers);
+                    java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers,
+                            SlimeTraitMeshes.hasModelMouth(state.species, null));
                     SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_MOUTH, surface));
