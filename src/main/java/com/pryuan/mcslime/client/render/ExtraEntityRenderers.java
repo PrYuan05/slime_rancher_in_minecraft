@@ -124,7 +124,8 @@ public final class ExtraEntityRenderers {
                            net.minecraft.client.renderer.state.level.CameraRenderState camera) {
             if (!state.isInvisible && state.bodyFrame != null && state.shellParams != null && state.coreParams != null) {
                 SlimeBodyMesh.Style bodyStyle = SlimeBodyMesh.Style.forSpecies(state.species, false);
-                SlimeBodyMesh.Shape bodyShape = bodyStyle.shape();
+                // SR2: the Sloomber Gordo is a wide, rounded dome sitting on its clouds -- not the tall bell of the small one
+                SlimeBodyMesh.Shape bodyShape = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER ? SlimeBodyMesh.Shape.STANDARD : bodyStyle.shape();
                 SlimeBodyMesh.Frame frame = state.bodyFrame.compute(state.shellParams, state.coreParams, bodyShape);
                 int overlay = state.hasRedOverlay
                         ? net.minecraft.client.renderer.texture.OverlayTexture.pack(
@@ -190,6 +191,7 @@ public final class ExtraEntityRenderers {
                 }
                 float spXZ = SlimeTraitMeshes.speciesScaleXZ(state.species);
                 float spY = SlimeTraitMeshes.speciesScaleY(state.species);
+                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER) { spXZ = 1.2F; spY = 0.86F; }
                 poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyStyle.tex()),

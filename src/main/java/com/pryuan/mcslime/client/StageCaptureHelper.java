@@ -137,7 +137,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE)) {
+            } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
@@ -232,6 +232,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
+            tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
             tickStageRingtail(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
@@ -1038,6 +1040,34 @@ public final class StageCaptureHelper {
         } else if (t >= 40 && (t - 40) % 24 == 14 && (t - 40) / 24 < SHRINES.length) {
             grab(mc, "shrine_" + SHRINES[(t - 40) / 24] + ".png");
         } else if (t == 40 + 24 * SHRINES.length + 6) {
+            mc.stop();
+        }
+    }
+
+    // Partner：Sloomber / Twin Gordo 外形，-Dmcslime.captureStage=review_gordo2
+    private static void tickStageGordo2(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var sp = new com.pryuan.mcslime.slime.SlimeSpecies[]{com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER, com.pryuan.mcslime.slime.SlimeSpecies.TWIN};
+                for (int i = 0; i < 2; i++) {
+                    var g = McSlimeEntities.GORDO_SLIME.get().create(server.overworld(), EntitySpawnReason.COMMAND);
+                    if (g == null) continue;
+                    g.setSpecies(sp[i]);
+                    g.setFedCount(20);
+                    g.setPos(-3.0 + i * 6.0, groundY, 0.5);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    server.overworld().addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.0, gy + 0.6, 9.0, 180.0F, 6.0F);
+        } else if (t == 60) {
+            grab(mc, "gordo2_front.png");
+            setCamera(server, 6.0, gy + 0.6, 5.0, 140.0F, 6.0F);
+        } else if (t == 82) {
+            grab(mc, "gordo2_side.png");
+        } else if (t == 88) {
             mc.stop();
         }
     }

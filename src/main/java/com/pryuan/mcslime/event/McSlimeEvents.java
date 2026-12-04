@@ -44,6 +44,8 @@ public final class McSlimeEvents {
         }
     }
 
+    private static final java.util.Map<java.util.UUID, Integer> SLOOMBER_HOLD = new java.util.concurrent.ConcurrentHashMap<>();
+
     @SubscribeEvent
     public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
@@ -51,12 +53,22 @@ public final class McSlimeEvents {
             com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
         }
         // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
-        if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()
-                && (sp.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get())
-                    || sp.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get()))) {
-            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 100, 1, false, false));
-            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false));
-            sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_drowsy"));
+        if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()) {
+            boolean holding = sp.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get())
+                    || sp.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get());
+            int n = holding ? SLOOMBER_HOLD.merge(sp.getUUID(), 1, Integer::sum) : 0;
+            if (!holding) SLOOMBER_HOLD.remove(sp.getUUID());
+            if (holding && n >= 4) {
+                // SR2: holding one too long -> deep sleep (cannot move, cannot see) for 8 s
+                SLOOMBER_HOLD.put(sp.getUUID(), 0);
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 160, 6, false, false));
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 160, 0, false, false));
+                sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_asleep"));
+            } else if (holding) {
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 100, 1, false, false));
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false));
+                sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_drowsy"));
+            }
         }
     }
 
