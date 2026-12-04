@@ -1817,50 +1817,54 @@ public final class SlimeTraitMeshes {
     // =========================================================================
 
     /**
-     * Sloomber's cloud as one soft, flowing roll of foam around the bottom: a tube whose thickness swells
-     * and shrinks around the body and slowly churns over time (no separate balls), smooth-shaded,
-     * white on top blending into the pink/lilac underside.
+     * Sloomber's cloud as a clump of separate fluffy cloud balls (like the SR2 reference): an inner ring of big
+     * puffs hugging the body, an outer ring of smaller ones in the gaps, each bobbing gently on its own phase.
+     * Smooth-shaded, white on top fading to pink/lilac underneath.
      */
     private static void emitSloomberCloudSkirt(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                                float animSec, int light, int overlay) {
-        final int SEG = 48, RING = 10;
-        float[][][] P = new float[SEG + 1][RING + 1][];
-        float[][][] N = new float[SEG + 1][RING + 1][];
-        float[][][] C = new float[SEG + 1][RING + 1][];
-        float[] top = lighten(SLOOM_CLOUD, 0.45f);
-        for (int i = 0; i <= SEG; i++) {
-            float phi = i * (float) (2.0 * Math.PI / SEG);
-            float az = (float) Math.toDegrees(phi);
-            float[] a = surfaceAnchor(az, 0.16f, shellP);
-            float rad = (float) Math.sqrt(a[0] * a[0] + a[2] * a[2]) * 1.10f;
-            float dx = (float) Math.sin(phi), dz = (float) Math.cos(phi);
-            if (rad > 1e-3f) { dx = a[0] / (rad / 1.10f); dz = a[2] / (rad / 1.10f); }
-            float rt = 2.55f + 0.55f * (float) Math.sin(phi * 3.0f + animSec * 1.1f)
-                    + 0.35f * (float) Math.sin(phi * 5.0f - animSec * 0.7f + 1.0f)
-                    + 0.22f * (float) Math.sin(phi * 9.0f + animSec * 1.9f);
-            float cy = rt * 0.62f + 0.18f * (float) Math.sin(animSec * 1.3f + phi * 2.0f);
-            float pinkMix = 0.35f + 0.35f * (float) Math.sin(phi * 2.0f + 0.6f);
-            float[] under = lerp3(SLOOM_CLOUD, SLOOM_PINK, pinkMix);
-            for (int k = 0; k <= RING; k++) {
-                float psi = k * (float) (2.0 * Math.PI / RING);
-                float cr = (float) Math.cos(psi), sr = (float) Math.sin(psi);
-                float ox = cr * rt, oy = sr * rt * 0.80f;
-                P[i][k] = new float[]{dx * (rad + ox), cy + oy, dz * (rad + ox)};
-                N[i][k] = SlimeBodyMesh.norm(dx * cr, sr * 1.25f, dz * cr);
-                float up = 0.5f + 0.5f * sr;
-                C[i][k] = lerp3(under, top, up * up);
+        final int N = 11;
+        for (int layer = 0; layer < 2; layer++) {
+            for (int i = 0; i < N; i++) {
+                float phi = (i + layer * 0.5f) * (float) (2.0 * Math.PI / N) + layer * 0.15f;
+                float az = (float) Math.toDegrees(phi);
+                float[] a = surfaceAnchor(az, 0.16f, shellP);
+                float rad = (float) Math.sqrt(a[0] * a[0] + a[2] * a[2]);
+                float dx = (float) Math.sin(phi), dz = (float) Math.cos(phi);
+                if (rad > 1e-3f) { dx = a[0] / rad; dz = a[2] / rad; }
+                float var = 0.85f + 0.30f * (0.5f + 0.5f * (float) Math.sin(i * 2.399f + layer * 1.7f));
+                float bob = 0.18f * (float) Math.sin(animSec * 1.2f + i * 1.9f + layer * 2.3f);
+                float r = (layer == 0 ? 0.36f : 0.27f) * rad * var;
+                float ring = rad * (layer == 0 ? 1.08f : 1.36f);
+                float cy = (layer == 0 ? 0.80f : 0.55f) * r + bob;
+                float[] c = {dx * ring, cy, dz * ring};
+                float pink = 0.30f + 0.35f * (float) Math.sin(i * 1.3f + layer);
+                float[] under = lerp3(SLOOM_CLOUD, SLOOM_PINK, pink);
+                emitSmoothPuff(pose, vc, c, r, r * 0.92f, r, under, lighten(SLOOM_CLOUD, 0.45f), light, overlay);
             }
         }
+    }
+
+    /** Smooth-shaded ellipsoid puff: radial normals, colour fading from {@code under} (bottom) to {@code top}. */
+    private static void emitSmoothPuff(PoseStack.Pose pose, VertexConsumer vc, float[] c, float rx, float ry, float rz,
+                                       float[] under, float[] top, int light, int overlay) {
+        final int LAT = 8, LON = 12;
         float[] shine = SlimeBodyMesh.norm(-0.35f, 0.85f, -0.4f);
-        for (int i = 0; i < SEG; i++) {
-            for (int k = 0; k < RING; k++) {
-                int[][] q4 = {{i, k}, {i, k + 1}, {i + 1, k + 1}, {i + 1, k}};
-                for (int[] q : q4) {
-                    float[] p = P[q[0]][q[1]], n = N[q[0]][q[1]];
-                    float spec = (float) Math.pow(Math.max(0f, n[0] * shine[0] + n[1] * shine[1] + n[2] * shine[2]), 10.0);
-                    float[] col = lerp3(C[q[0]][q[1]], new float[]{1f, 1f, 1f}, Math.min(0.6f, spec));
-                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
-                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+        for (int i = 0; i < LAT; i++) {
+            double t0 = Math.PI * i / LAT - Math.PI / 2, t1 = Math.PI * (i + 1) / LAT - Math.PI / 2;
+            for (int j = 0; j < LON; j++) {
+                double p0 = 2 * Math.PI * j / LON, p1 = 2 * Math.PI * (j + 1) / LON;
+                double[][] corners = {{t0, p0}, {t1, p0}, {t1, p1}, {t0, p1}};
+                for (double[] q : corners) {
+                    float cl = (float) Math.cos(q[0]), sl = (float) Math.sin(q[0]);
+                    float nx = cl * (float) Math.cos(q[1]), ny = sl, nz = cl * (float) Math.sin(q[1]);
+                    float up = 0.5f + 0.5f * ny;
+                    float[] col = lerp3(under, top, up * up);
+                    float spec = (float) Math.pow(Math.max(0f, nx * shine[0] + ny * shine[1] + nz * shine[2]), 10.0);
+                    col = lerp3(col, new float[]{1f, 1f, 1f}, Math.min(0.5f, spec));
+                    vc.addVertex(pose, c[0] + rx * nx, c[1] + ry * ny, c[2] + rz * nz)
+                      .setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
                 }
             }
         }

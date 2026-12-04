@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:54:37 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:54:46 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3784b41` (`3784b417e905e401555c5399c724b4f19ca496bf`)
+- **HEAD Commit**: `4a3d91d` (`4a3d91dd7e6a06b8a00be39c63580709507e1469`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,12 +83,8 @@
 M	docs/collab/PARTNER_PROGRESS.md
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4a3d91d` (2026-12-04) docs(collab): sync progress — Claude
 - `3784b41` (2026-12-04) docs(collab): sync progress — Claude
 - `56f2972` (2026-12-04) docs(collab): sync progress — Claude
 - `d5bdd85` (2026-12-04) docs(collab): sync progress — Claude
@@ -98,5 +94,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `6852379` (2026-12-04) chore: partner progress sync — Claude
 - `3ad6dd7` (2026-12-04) feat(sloomber): wide dome Gordo shape; Sloomber Plort deep sleep after prolonged holding; Slimepedia — Claude
 - `47bb4a3` (2026-12-04) feat(gordo): Ringtail Gordo petrifies gradually in daylight; Slimepedia entries for new traits, Shadow/Hyper, Gordo shrines — Claude
-- `e823348` (2026-12-04) feat(gordo): six more shrines (Rad, Fire, Mosaic, Yolky, Twin, Sloomber); Hyper goggles over the eyes — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
