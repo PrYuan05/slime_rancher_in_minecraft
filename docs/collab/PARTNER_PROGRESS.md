@@ -73,28 +73,23 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:51:10 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 14:52:02 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `edffb9d` (`edffb9dbca6cbb6b879746c63d7f12ab0e868c04`)
-- **Base `origin/main` Commit**: `3ad6dd7` (merge-base with `origin/main`)
+- **HEAD Commit**: `d5bdd85` (`d5bdd85369c8b2ac2f1e50bbfa070569ab86063c`)
+- **Base `origin/main` Commit**: `d5bdd85` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-A	docs/art_spec_v7/review/twin_pink_blue.png
-M	docs/collab/PARTNER_PROGRESS.md
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
-M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
-M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
-A	src/main/resources/assets/mcslime/textures/entity/slime/twin_slime_blue.png
-A	src/main/resources/assets/mcslime/textures/entity/slime/twin_slime_pink.png
+(no committed file differences vs base)
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d5bdd85` (2026-12-04) docs(collab): sync progress — Claude
 - `edffb9d` (2026-12-04) feat(twin): Gordo and Largo Twin crossfade between pink and cerulean too — Claude
 - `cd1c2df` (2026-12-04) feat(twin): crossfade between pink and cerulean forms — Claude
 - `cd6fed3` (2026-12-04) feat(twin): pink and cerulean forms that swap with each portal — Claude
@@ -104,5 +99,4 @@ A	src/main/resources/assets/mcslime/textures/entity/slime/twin_slime_pink.png
 - `e823348` (2026-12-04) feat(gordo): six more shrines (Rad, Fire, Mosaic, Yolky, Twin, Sloomber); Hyper goggles over the eyes — Claude
 - `9c71cce` (2026-12-04) feat(ringtail): gradual petrification (progress, slowing, stone coat, dust) — Claude
 - `62489d2` (2026-12-04) feat(slimes): Hyper recolour to orange, spark/wisp particles, Hyper halo+visor and Shadow wisp meshes (Largo-aware) — Claude
-- `4ea7cc8` (2026-12-04) feat(slimes): Shadow and Hyper species (traits, assets, spawns, lang, Slimepedia, GameTest) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
