@@ -73,152 +73,18 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-01 01:52:59 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 12:45:39 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9e7f319` (`9e7f319ff1ead1bc9d644a4e53f8942bfd5ad007`)
-- **Base `origin/main` Commit**: `4edd7b6` (merge-base with `origin/main`)
+- **HEAD Commit**: `4031ce7` (`4031ce7cd532597c570e6169c166cd195c4e28d1`)
+- **Base `origin/main` Commit**: `4031ce7` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-M	docs/art_spec_v7/particles/paint_particles.py
-M	docs/art_spec_v7/particles/particles_preview.png
-A	docs/art_spec_v7/review/corral_devices_statbars_v1.png
-A	docs/art_spec_v7/review/corral_glass_fix_before_after.png
-A	docs/art_spec_v7/review/corral_slope_cotton_w.png
-A	docs/art_spec_v7/review/dervish_tornado_lift.png
-A	docs/art_spec_v7/review/dervish_tornado_water_v2.png
-A	docs/art_spec_v7/review/garden_corner_L_fix.png
-A	docs/art_spec_v7/review/refinery_menu_v1.png
-A	docs/art_spec_v7/review/vacpack_hotbar_v2.png
-A	docs/art_spec_v7/review/vacpack_hotbar_v3_pages.png
-A	docs/art_spec_v7/review/vacpack_hotbar_v4_modes.png
-A	docs/art_spec_v7/review/vacpack_shot_fx_v1.png
-A	docs/art_spec_v7/review/vacpack_vmode_bars_v2.png
-A	docs/art_spec_v7/review/vacpack_vmode_side_column.png
-M	docs/art_spec_v7/ui_icons/paint_ui_icons.py
-M	docs/art_spec_v7/ui_icons/ui_icons_preview.png
-M	docs/collab/PARTNER_PROGRESS.md
-A	docs/compat/SODIUM_IRIS.md
-M	src/main/java/com/pryuan/mcslime/McSlimeMod.java
-M	src/main/java/com/pryuan/mcslime/block/GardenRailBlock.java
-M	src/main/java/com/pryuan/mcslime/block/PlortIntakeBlock.java
-M	src/main/java/com/pryuan/mcslime/block/RefineryBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
-A	src/main/java/com/pryuan/mcslime/client/McSlimeClientConfig.java
-M	src/main/java/com/pryuan/mcslime/client/McSlimeHudOverlay.java
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-A	src/main/java/com/pryuan/mcslime/client/StatBarsHud.java
-M	src/main/java/com/pryuan/mcslime/client/VacpackEquipClient.java
-M	src/main/java/com/pryuan/mcslime/client/particle/SlimeFxParticle.java
-M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
-M	src/main/java/com/pryuan/mcslime/client/render/ZoningPreviewRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
-M	src/main/java/com/pryuan/mcslime/client/screen/RefineryScreen.java
-M	src/main/java/com/pryuan/mcslime/economy/RefineryRecipeRegistry.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
-M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
-M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
-M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
-A	src/main/java/com/pryuan/mcslime/ranch/CorralDevices.java
-M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeAttachments.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
-A	src/main/java/com/pryuan/mcslime/vacpack/ShotDelivery.java
-A	src/main/java/com/pryuan/mcslime/vacpack/VacHotbar.java
-M	src/main/java/com/pryuan/mcslime/vacpack/VacpackInventoryModel.java
-D	src/main/resources/assets/mcslime/blockstates/air_net_projector.json
-D	src/main/resources/assets/mcslime/blockstates/solar_shield.json
-D	src/main/resources/assets/mcslime/items/air_net_projector.json
-D	src/main/resources/assets/mcslime/items/solar_shield.json
-M	src/main/resources/assets/mcslime/lang/en_us.json
-M	src/main/resources/assets/mcslime/lang/zh_tw.json
-D	src/main/resources/assets/mcslime/models/block/air_net_projector.json
-M	src/main/resources/assets/mcslime/models/block/garden_rail_corner.json
-D	src/main/resources/assets/mcslime/models/block/solar_shield.json
-D	src/main/resources/assets/mcslime/models/item/air_net_projector.json
-D	src/main/resources/assets/mcslime/models/item/solar_shield.json
-A	src/main/resources/assets/mcslime/particles/water_spray.json
-D	src/main/resources/assets/mcslime/textures/block/air_net_projector.png
-D	src/main/resources/assets/mcslime/textures/block/solar_shield.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/auto_feeder.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/companion_whistle.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/hud_air.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/hud_armor.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/hud_food.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/hud_heart.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/hud_mount.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/hud_xp.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/jetpack.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/owned.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/plort_collector.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/pulse_wave.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/tank_booster.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/water_tank.png
-A	src/main/resources/assets/mcslime/textures/particle/water_spray_0.png
-A	src/main/resources/assets/mcslime/textures/particle/water_spray_1.png
-A	src/main/resources/assets/mcslime/textures/particle/water_spray_2.png
-A	src/main/resources/assets/mcslime/textures/particle/water_spray_3.png
-D	src/main/resources/data/mcslime/loot_table/blocks/air_net_projector.json
-D	src/main/resources/data/mcslime/loot_table/blocks/solar_shield.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_angler_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_batty_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_boom_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_cotton_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_crystal_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_dervish_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_fire_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_flutter_slime.json
-M	src/main/resources/data/mcslime/neoforge/biome_modifier/add_honey_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_hunter_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_mosaic_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_phosphor_slime.json
-M	src/main/resources/data/mcslime/neoforge/biome_modifier/add_pink_slime.json
-M	src/main/resources/data/mcslime/neoforge/biome_modifier/add_puddle_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_quantum_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_rad_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_ringtail_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_rock_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_saber_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_sloomber_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_tabby_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_tangle_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_twin_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_yolky_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_angler_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_batty_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_boom_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_cotton_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_crystal_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_dervish_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_fire_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_flutter_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_hunter_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_mosaic_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_phosphor_slime.json
-M	src/main/resources/data/mcslime/tags/worldgen/biome/has_pink_slime.json
-M	src/main/resources/data/mcslime/tags/worldgen/biome/has_puddle_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_quantum_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_rad_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_ringtail_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_rock_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_saber_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_sloomber_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_tabby_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_tangle_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_twin_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_yolky_slime.json
-M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
-A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
+(no committed file differences vs base)
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4031ce7` (2026-12-01) feat(spawns): slimes spawn more (weights x2.5, Puddle weight 10 and water up to 5 deep) plus a top-up spawner: every 15 s a player with fewer than 6 slimes within 64 blocks gets a small group of a species native to that biome 24-48 blocks away (same spawn rules; Puddle in water, Nether floors) — Claude
 - `9e7f319` (2026-12-01) feat(slime): playful random idle hops (small bounce / normal / high 1.5 / long leap ~3 / big leap 1.5 high 2.5 far), random direction biased ahead, hops every 0.6-1.2 s with quick double hops, new wander target ~every 5 s; applies to Cotton and winged slimes on the ground too — Claude
 - `36a0d27` (2026-12-01) chore: partner progress sync — Claude
 - `d073ae0` (2026-11-30) chore: partner progress sync — Claude
@@ -228,5 +94,4 @@ A	src/main/resources/data/minecraft/worldgen/world_preset/normal.json
 - `95209f3` (2026-11-30) feat(world): Rainbow Fields / Starlight Strand now generate in new worlds (normal world preset with the vanilla overworld climate table, Sunflower Plains -> Rainbow Fields, warm beaches -> Starlight Strand); natural spawns + spawn rules for all 24 slime species (night-only Phosphor / Batty / Sloomber, Puddle rarer and in shallow water); Puddle swims with dashes, prefers shallow water, returns to water from land — Claude
 - `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
 - `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
-- `b20392a` (2026-11-30) feat(slime): winged slimes (Phosphor, Batty, Flutter, and their Largos) take off now and then: hover 1.4-2.8 blocks up for 6-12 s, bobbing and drifting, then land and rest 8-16 s with normal hops; the Vacpack pulls them out of the air — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

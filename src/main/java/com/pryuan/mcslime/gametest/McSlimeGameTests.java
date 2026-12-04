@@ -169,6 +169,7 @@ public final class McSlimeGameTests {
 
     private static void testPuddleShynessAndHydroBubble(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, Blocks.WATER);   // a dry Puddle Slime panics (SURPRISED) and evaporates: it must stand in water
         BaseSlimeEntity puddle = helper.spawn(McSlimeEntities.PUDDLE_SLIME.get(), pos);
 
         // Spawn 4 neighbors -> exceeds default shyness cap of 3
@@ -186,8 +187,10 @@ public final class McSlimeGameTests {
         ducky.setToyId("rubber_ducky");
 
         puddle.tick();
-        if (puddle.getExpression() != SlimeExpression.HAPPY) {
-            helper.fail("Puddle Slime with 4 neighbors + Rubber Ducky should be HAPPY, got: " + puddle.getExpression());
+        // with its favourite toy beside it the shyness cap rises, so it is no longer shy: HAPPY, or EXCITED when it
+        // starts playing with the toy (active toy play)
+        if (puddle.getExpression() != SlimeExpression.HAPPY && puddle.getExpression() != SlimeExpression.EXCITED) {
+            helper.fail("Puddle Slime with 4 neighbors + Rubber Ducky should be HAPPY or EXCITED, got: " + puddle.getExpression());
             return;
         }
         helper.succeed();
@@ -275,8 +278,8 @@ public final class McSlimeGameTests {
         helper.setBlock(sapPos.below(), Blocks.GRASS_BLOCK);
         helper.setBlock(sapPos, McSlimeBlocks.MINT_MANGO_SAPLING.get());
         McSlimeBlocks.MINT_MANGO_SAPLING.get().growTree(helper.getLevel(), helper.absolutePos(sapPos), helper.getLevel().getRandom());
-        if (!helper.getBlockState(sapPos).is(Blocks.BIRCH_LOG)) {
-            helper.fail("Mint Mango Sapling failed to grow Birch trunk!");
+        if (!helper.getBlockState(sapPos).is(McSlimeBlocks.MINT_MANGO_LOG.get())) {
+            helper.fail("Mint Mango Sapling failed to grow its own Mint Mango trunk!");
             return;
         }
         helper.setBlock(new BlockPos(1, 2, 1), McSlimeBlocks.HANGING_MINT_MANGO.get().defaultBlockState().setValue(HangingFruitBlock.AGE, 2));
