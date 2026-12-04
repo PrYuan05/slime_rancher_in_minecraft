@@ -241,22 +241,22 @@ public final class ExtraEntityRenderers {
                             || state.species == com.pryuan.mcslime.slime.SlimeSpecies.HUNTER;
                     java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 48.0D * 48.0D, false, hasCatWhiskers,
                             SlimeTraitMeshes.hasModelMouth(state.species, null));
-                    SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz, shellP, bodyShape, out);
+                    final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
+                SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
                     collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_MOUTH, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_SHADE, SlimeFace.L_BLUSH, surface));
                     collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_TONGUE, SlimeFace.L_TONGUE, surface));
+                            (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_TONGUE, surface)); // 口腔獨立一層，不和底色混排
                     collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
                             (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, surface));
                     // 嘴做成貼在捏出口吻上的薄片（Saber 稍微突出、Hunter W 形薄片）：把嘴的圖層往外疊出厚度
-                    if (SlimeTraitMeshes.hasModelMouth(state.species, null)) {
-                        boolean saberMouth = state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER;
-                        float thick = saberMouth ? 0.34F : 0.24F;
+                    if (SlimeTraitMeshes.hasHunterSheetMouth(state.species, null)) {
+                        float thick = 0.24F;
                         for (int k = 1; k <= 5; k++) {
                             final float off = thick * k / 5.0F;
                             SlimeFace.Surface sheet = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + off, shellP, bodyShape, out);
                             collector.order(5).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),
-                                    (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_MOUTH, SlimeFace.L_LINE, sheet));
+                                    (pose, vc) -> SlimeFace.emitLayers(pose, vc, bodyLight, faceQuads, SlimeFace.L_LINE, SlimeFace.L_LINE, sheet));
                         }
                     }
                     collector.order(6).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),

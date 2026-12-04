@@ -538,9 +538,9 @@ public final class SlimeBodyMesh {
                 float s = 1.22f - 0.30f * smoothstep(0.05f, 0.75f, h);    // 下寬上窄，但頂部保持圓頂（不要尖成飯糰）
                 x *= s; z *= s; y *= 0.88f;
                 float front = smoothstep(0f, -4f, p0[i + 2]);                       // 只有正面
-                float band = smoothstep(0.12f, 0.30f, h) * (1f - smoothstep(0.48f, 0.66f, h));
+                float band = smoothstep(0.0f, 0.34f, h) * (1f - smoothstep(0.50f, 0.70f, h)); // 下緣坡度放緩，嘴不會落到凸起底下
                 float mid = 1f - smoothstep(2.0f, 5.4f, Math.abs(p0[i]));
-                z -= 2.1f * front * band * mid;                                     // 口吻從身體捏出來（使用者：嘴型稍微突出）
+                z -= 1.9f * front * band * mid;                                     // 口吻從身體捏出來（使用者：嘴型稍微突出）
             } else if (shape == Shape.HUNTER) {
                 // 獵手：嘴巴一帶從身體輕輕捏出一個小口鼻（不是另外黏上的球）
                 float front = smoothstep(0f, -4f, p0[i + 2]);

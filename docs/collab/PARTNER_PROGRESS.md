@@ -73,14 +73,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 19:35:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 19:44:37 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9d2686b` (`9d2686b0c1d61a66b12ee6fda9faa2e0cb01e158`)
+- **HEAD Commit**: `d806d2a` (`d806d2a4f35e1e4ce3a5db4282398dee44e70cfb`)
 - **Base `origin/main` Commit**: `318564e` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/art_spec_v7/WIKI_AUDIT.md
+M	docs/collab/PARTNER_PROGRESS.md
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
@@ -90,6 +91,7 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
 - `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
 - `281ea02` (2026-12-04) art: phosphor belly as surface glow, 3D muzzle mouths for Saber/Hunter, two-U open mouth shape — Claude
 - `318564e` (2026-12-04) art: phosphor belly disc, open-mouth Gordos, taller Saber Gordo, light Rock crown — Claude
@@ -99,5 +101,4 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 - `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
 - `4387cbb` (2026-12-04) docs(art): wiki appearance audit (slimes, Gordos, plorts) with comparison sheets; audit_all capture stage — Claude
 - `a86cba4` (2026-12-04) feat(hyper): short fast dash (3-5 blocks), hovers while charging, dashes more often when agitated — Claude
-- `555ceb7` (2026-12-04) docs(reference): add Slime Rancher wiki text pack (images stay on Drive) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

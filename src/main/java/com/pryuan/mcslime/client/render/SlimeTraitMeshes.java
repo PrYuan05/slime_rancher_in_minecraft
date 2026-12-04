@@ -124,6 +124,12 @@ public final class SlimeTraitMeshes {
     }
 
     /** 物種的嘴做成有厚度的薄片（Saber 稍微突出、Hunter W 形薄片），貼在捏出來的口吻上。 */
+    /** Hunter 的 W 嘴做成薄片（只疊嘴線，張嘴的實心口腔不疊，避免半透明邊緣疊出毛邊）。Saber 的口吻已從模型捏出，嘴不疊層。 */
+    public static boolean hasHunterSheetMouth(SlimeSpecies primary, SlimeSpecies secondary) {
+        boolean saber = primary == SlimeSpecies.SABER || secondary == SlimeSpecies.SABER;
+        return !saber && (primary == SlimeSpecies.HUNTER || secondary == SlimeSpecies.HUNTER);
+    }
+
     public static boolean hasModelMouth(SlimeSpecies primary, SlimeSpecies secondary) {
         return primary == SlimeSpecies.SABER || secondary == SlimeSpecies.SABER
                 || primary == SlimeSpecies.HUNTER || secondary == SlimeSpecies.HUNTER;
@@ -1754,7 +1760,7 @@ public final class SlimeTraitMeshes {
 
             // 精準錨定於 Saber 嘴型左右端點（fx = ±1.48, fy = -1.55），微微嵌入嘴唇上緣使牙根與嘴線完全貼合
             float[] t0 = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.48f, -1.55f, 0.12f, shellP, shape, t0);
+            SlimeBodyMesh.facePoint(side * 1.48f, -1.25f, 0.95f, shellP, shape, t0);
             float[][] b0 = eulerBasis(0f, (float) Math.toRadians(172f), (float) Math.toRadians(side * 5f));
             emitTaperedBox(pose, vc, t0, b0, 0.68f, 0.56f, 0.52f, 0.44f, 2.75f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
             float[] t1 = addScaled(t0, b0[1], 2.60f);

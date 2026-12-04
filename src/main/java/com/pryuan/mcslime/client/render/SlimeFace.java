@@ -362,22 +362,74 @@ public final class SlimeFace {
      */
     public static void emitLayers(PoseStack.Pose pose, VertexConsumer vc, int light, List<float[]> quads,
                                   int minLayer, int maxLayer, Surface surface) {
+        emitLayers(pose, vc, light, quads, minLayer, maxLayer, surface, false);
+    }
+
+    public static void emitLayers(PoseStack.Pose pose, VertexConsumer vc, int light, List<float[]> quads,
+                                  int minLayer, int maxLayer, Surface surface, boolean twoSided) {
         float[] m = new float[3];
         for (float[] q : quads) {
             int layer = (int) q[0];
             if (layer < minLayer || layer > maxLayer) continue;
             float z = FACE_Z + layer * LAYER_DZ;
             boolean glint = emissive(layer);
-            for (int v = 0; v < 4; v++) {
-                int o = 1 + v * 6;
-                surface.map(q[o], q[o + 1], z, m);
-                vc.addVertex(pose, m[0], m[1], m[2])
-                  .setColor(q[o + 2], q[o + 3], q[o + 4], q[o + 5])
-                  .setUv(0.5f, 0.5f)
-                  .setOverlay(OverlayTexture.NO_OVERLAY)
-                  .setLight(glint ? LightCoordsUtil.FULL_BRIGHT : light)
-                  .setNormal(pose, 0, glint ? 1 : 0, glint ? 0 : -1);
+            int lt = glint ? LightCoordsUtil.FULL_BRIGHT : light;
+            // 大面積的貼花四邊形先切細再貼到曲面，避免跨過內凹處（如 Saber 捏出的口吻下緣）時中段陷進身體破圖
+            float ext = 0f;
+            for (int v = 1; v < 4; v++) {
+                ext = Math.max(ext, Math.abs(q[1 + v * 6] - q[1]));
+                ext = Math.max(ext, Math.abs(q[2 + v * 6] - q[2]));
             }
+            // 同一層用固定段數，相鄰色塊的共用邊才會對齊，不會出現細縫
+            int n = (layer == L_MOUTH || layer == L_SHADE || layer == L_BLUSH || ext > 0.45f) ? 4 : 1;
+            if (n == 1) {
+                for (int v = 0; v < 4; v++) {
+                    int o = 1 + v * 6;
+                    surface.map(q[o], q[o + 1], z, m);
+                    vc.addVertex(pose, m[0], m[1], m[2])
+                      .setColor(q[o + 2], q[o + 3], q[o + 4], q[o + 5])
+                      .setUv(0.5f, 0.5f)
+                      .setOverlay(OverlayTexture.NO_OVERLAY)
+                      .setLight(lt)
+                      .setNormal(pose, 0, glint ? 1 : 0, glint ? 0 : -1);
+                }
+                continue;
+            }
+            float[] tmp = new float[6];
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    float[][] uv = {{i / (float) n, j / (float) n}, {(i + 1) / (float) n, j / (float) n},
+                                    {(i + 1) / (float) n, (j + 1) / (float) n}, {i / (float) n, (j + 1) / (float) n}};
+                    float[][] mv = new float[4][], cv = new float[4][];
+                    for (int v = 0; v < 4; v++) {
+                        bilerp(q, uv[v][0], uv[v][1], tmp);
+                        float[] mm = new float[3];
+                        surface.map(tmp[0], tmp[1], z, mm);
+                        mv[v] = mm; cv[v] = tmp.clone();
+                    }
+                    // 雙面：曲面上切細的小塊若因曲率翻面也不會被剔除成破洞
+                    for (int pass = 0; pass < (twoSided ? 2 : 1); pass++) {
+                        for (int v = 0; v < 4; v++) {
+                            int vi = pass == 0 ? v : 3 - v;
+                            vc.addVertex(pose, mv[vi][0], mv[vi][1], mv[vi][2])
+                              .setColor(cv[vi][2], cv[vi][3], cv[vi][4], cv[vi][5])
+                              .setUv(0.5f, 0.5f)
+                              .setOverlay(OverlayTexture.NO_OVERLAY)
+                              .setLight(lt)
+                              .setNormal(pose, 0, glint ? 1 : 0, glint ? 0 : -1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** 四邊形 a→b→c→d 的雙線性內插（s 沿 a→b，t 沿 a→d），含顏色。 */
+    private static void bilerp(float[] q, float s, float t, float[] out) {
+        for (int k = 0; k < 6; k++) {
+            float a = q[1 + k], b = q[7 + k], c = q[13 + k], d = q[19 + k];
+            float ab = a + (b - a) * s, dc = d + (c - d) * s;
+            out[k] = ab + (dc - ab) * t;
         }
     }
 
@@ -417,7 +469,7 @@ public final class SlimeFace {
             a[3] = 6.4f;                    // eyeGap：眼睛在口吻兩側
             a[4] = 0.4f;                    // eyeY
             a[8] = 0f;                      // mouthX：置中
-            a[9] = -1.55f;                  // mouthY：口吻中間（左右端點剛好黏接兩根劍齒）
+            a[9] = -1.25f;                  // mouthY：口吻正面（左右端點剛好黏接兩根劍齒）
             a[10] = Math.max(a[10], 3.0f);  // mouthW：寬度 3.0（fx = ±1.50）
             a[12] = 0f;                     // mouthTilt：左右對稱
             return FaceParams.of(a);
