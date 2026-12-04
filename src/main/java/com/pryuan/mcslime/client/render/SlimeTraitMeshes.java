@@ -30,9 +30,9 @@ public final class SlimeTraitMeshes {
     private static final float[] TABBY_SHADOW = rgb(0x6E7578);
     private static final float[] TABBY_INNER  = rgb(0xD9C3C3);
 
-    private static final float[] ROCK_LIGHT   = rgb(0x7B8FA8);
-    private static final float[] ROCK_MAIN    = rgb(0x556170);
-    private static final float[] ROCK_DARK    = rgb(0x303C55);
+    private static final float[] ROCK_LIGHT   = rgb(0xB4CCE4);
+    private static final float[] ROCK_MAIN    = rgb(0x8AA2BE);
+    private static final float[] ROCK_DARK    = rgb(0x5A7096);
 
     private static final float[] PHOS_STEM    = rgb(0xB9BCFF);
     private static final float[] PHOS_BULB    = rgb(0xF3E2B8);
@@ -285,6 +285,15 @@ public final class SlimeTraitMeshes {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorAntennaeBulbs(pose, vc, shellP, antAz, animSec, glowLight, overlay));
+        }
+        if (hasPhosphor && !hasFlutter) {
+            // 維基原圖：奶油色大肚盤（貼在前下方的扁橢球）
+            collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+                    (pose, vc) -> {
+                        float[] a = surfaceAnchor(0f, 0.10f, shellP);
+                        emitSmoothPuff(pose, vc, new float[]{a[0], a[1], a[2] + 0.3f}, 4.2f, 2.3f, 0.9f,
+                                lighten(PHOS_BULB, -0.08f), lighten(PHOS_BULB, 0.06f), bodyLight, overlay);
+                    });
         }
         if (hasAngler) {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;

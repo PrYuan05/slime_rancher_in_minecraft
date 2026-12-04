@@ -96,7 +96,7 @@ public final class ExtraEntityRenderers {
             float progress = Math.min(1.0F, (float) entity.getFedCount() / Math.max(1, entity.getFedGoal()));
             state.gulpT = entity.clientFeedAnimTicks > 0 ? Math.max(0.0F, 20.0F - (entity.clientFeedAnimTicks - partialTick)) : -1.0F;
             state.expression = (state.gulpT >= 0.0F && state.gulpT < 10.0F) || progress > 0.75F
-                    ? SlimeExpression.FEEDING : SlimeExpression.HUNGRY;
+                    ? SlimeExpression.FEEDING : SlimeExpression.FEEDING; // 維基原圖：Gordo 常態張大嘴
             state.faceParams = SlimeFace.Expr.from(state.expression).params;
             state.bodyRot = net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
             state.scale = entity.getScale(); // Attributes.SCALE = 3.2D
@@ -203,6 +203,8 @@ public final class ExtraEntityRenderers {
                 float spXZ = SlimeTraitMeshes.speciesScaleXZ(state.species);
                 float spY = SlimeTraitMeshes.speciesScaleY(state.species);
                 if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER) { spXZ = 1.2F; spY = 0.86F; }
+                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.SABER) { spXZ = 1.0F; spY = 1.32F; }
+                if (state.species == com.pryuan.mcslime.slime.SlimeSpecies.ROCK) { spY = 1.05F; }
                 poseStack.scale(scale * spXZ * sxz / 16.0F, scale * spY * sy / 16.0F, scale * spXZ * sxz / 16.0F);
 
                 collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(twinG && state.twinBlend > 0.5F ? SlimeBodyMesh.TWIN_BLUE_TEX : bodyStyle.tex()),

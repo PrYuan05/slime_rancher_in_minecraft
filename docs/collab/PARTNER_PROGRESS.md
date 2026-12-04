@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:58:18 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 19:16:07 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ca43183` (`ca43183328eaa8a4d8e4262206b8e3eccf1a78dc`)
+- **HEAD Commit**: `df02a3c` (`df02a3c32eb6a1462a4015ea8f87edea951dec85`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -999,6 +999,7 @@ M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeParticles.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 A	src/main/resources/assets/mcslime/particles/cloud.json
+M	src/main/resources/assets/mcslime/textures/entity/slime/boom_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/crystal_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/honey_slime.png
@@ -1009,7 +1010,10 @@ M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/shadow_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/sloomber_slime.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/tabby_slime.png
+M	src/main/resources/assets/mcslime/textures/item/angler_plort.png
 M	src/main/resources/assets/mcslime/textures/item/boom_plort.png
+M	src/main/resources/assets/mcslime/textures/item/briar_chick_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/briar_hen_spawn_egg.png
 M	src/main/resources/assets/mcslime/textures/item/fire_plort.png
 M	src/main/resources/assets/mcslime/textures/item/flutter_plort.png
 M	src/main/resources/assets/mcslime/textures/item/hyper_plort.png
@@ -1019,14 +1023,17 @@ M	src/main/resources/assets/mcslime/textures/item/plort3d/fire_plort.png
 M	src/main/resources/assets/mcslime/textures/item/plort3d/flutter_plort.png
 M	src/main/resources/assets/mcslime/textures/item/plort3d/hyper_plort.png
 M	src/main/resources/assets/mcslime/textures/item/plort3d/shadow_plort.png
+M	src/main/resources/assets/mcslime/textures/item/quantum_slime_spawn_egg.png
 M	src/main/resources/assets/mcslime/textures/item/shadow_plort.png
 M	src/main/resources/assets/mcslime/textures/item/shadow_slime_spawn_egg.png
+M	src/main/resources/assets/mcslime/textures/item/stego_buddy.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_0.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_1.png
 A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `df02a3c` (2026-12-04) art: boom lava cracks, angler lure glow, item outline white+dark inner — Claude
 - `ca43183` (2026-12-04) art: Honey crown brown, Sloomber shorter dome — Claude
 - `f4368e9` (2026-12-04) art: recolor slimes/plorts toward wiki references, crystal facets cyan — Claude
 - `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
@@ -1036,5 +1043,4 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 - `1d9f71f` (2026-12-04) docs(reference): add Slime Rancher wiki text pack (images stay on Drive) — Claude
 - `4314201` (2026-12-04) docs(collab): sync progress — Claude
 - `c926ff9` (2026-12-04) docs(collab): sync progress — Claude
-- `473efbd` (2026-12-04) docs(collab): sync progress — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
