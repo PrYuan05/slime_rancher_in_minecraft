@@ -81,9 +81,9 @@ public final class SlimeTraitMeshes {
     private static final float[] FIRE_GOLD     = rgb(0xFDD059);
     private static final float[] QUANTUM_GOLD  = rgb(0xEAC41C);
     private static final float[] QUANTUM_GHOST = rgb(0xFFF772);
-    private static final float[] DERV_RING_LT  = rgb(0xB8AEE0);
-    private static final float[] DERV_RING_MD  = rgb(0x8B86A9);
-    private static final float[] DERV_RING_DK  = rgb(0x573C5D);
+    private static final float[] DERV_RING_LT  = rgb(0xBBA3D8);
+    private static final float[] DERV_RING_MD  = rgb(0x9272B2);
+    private static final float[] DERV_RING_DK  = rgb(0x6F4C94);
     private static final float[] TANG_LEAF     = rgb(0x358752);
     private static final float[] TANG_LEAF_LT  = rgb(0x1ADA83);
     private static final float[] TANG_PETAL    = rgb(0xF3C635);
@@ -1479,15 +1479,15 @@ public final class SlimeTraitMeshes {
         SlimeBodyMesh.deform(centerBase, shellP, center);
 
         float spin = animSec * 0.5f * (float) (2.0 * Math.PI);
-        float tiltX = (float) Math.toRadians(16.0);   // Partner：傾斜加大，平視時才看得出是一圈環（原本像一根棍子）
-        float tiltZ = (float) Math.toRadians(-14.0);
+        float tiltX = (float) Math.toRadians(30.0);   // tilted enough that it reads as a ring seen from eye level, not an edge-on stick (Gordo too)
+        float tiltZ = (float) Math.toRadians(-9.0);
         float[][] basis = eulerBasis(0f, tiltX, tiltZ);
 
         int segs = 24;
         float rIn = 7.0f;    // Partner：環加寬加厚，內圈淡紫、外圈深紫兩色
         float rMid = 9.8f;
         float rOut = 12.8f;
-        float hHalf = 0.42f;
+        float hHalf = 0.55f;
         float[] cDark = DERV_RING_DK;
 
         for (int i = 0; i < segs; i++) {

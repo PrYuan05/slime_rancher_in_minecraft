@@ -68,8 +68,8 @@ public final class SlimeSkillVisuals {
         // 1. Rad Slime: flicker-free single-sided outward translucent green radiation dome
         if (has(st, SlimeSpecies.RAD)) {
             float pulse = 1.0F + 0.06F * Mth.sin(animSec * 3.6F);
-            float rad = 1.55F * scale * pulse;
-            float alpha = 0.16F + 0.04F * Mth.sin(animSec * 4.2F);
+            float rad = 0.82F * scale * pulse;   // hugs the body like the wiki's halo (was 1.55: a huge dome)
+            float alpha = 0.13F + 0.03F * Mth.sin(animSec * 4.2F);
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.36F * scale, 0.0F);
             collector.order(15).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),

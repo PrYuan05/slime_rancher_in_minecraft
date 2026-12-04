@@ -73,13 +73,14 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:40:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 18:49:19 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `555ceb7` (`555ceb76911745c6f69d41b2353ba95287fb0e45`)
+- **HEAD Commit**: `4387cbb` (`4387cbb647e1b3674df8479d0e03634a002eb91f`)
 - **Base `origin/main` Commit**: `56f2972` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	docs/art_spec_v7/WIKI_AUDIT.md
 A	docs/art_spec_v7/new_species/paint_shadow_hyper_icons.py
 M	docs/art_spec_v7/particles/paint_particles.py
 M	docs/art_spec_v7/particles/particles_preview.png
@@ -87,6 +88,23 @@ A	docs/art_spec_v7/review/hyper_launch.png
 M	docs/art_spec_v7/review/shadow_hyper_front.png
 A	docs/art_spec_v7/review/shadow_hyper_icons.png
 A	docs/art_spec_v7/review/sloomber_cloud_puffs.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_00.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_01.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_02.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_03.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_04.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_05.png
+A	docs/art_spec_v7/review/wiki_audit/gordo_06.png
+A	docs/art_spec_v7/review/wiki_audit/plorts_0.png
+A	docs/art_spec_v7/review/wiki_audit/plorts_1.png
+A	docs/art_spec_v7/review/wiki_audit/plorts_2.png
+A	docs/art_spec_v7/review/wiki_audit/slime_00.png
+A	docs/art_spec_v7/review/wiki_audit/slime_01.png
+A	docs/art_spec_v7/review/wiki_audit/slime_02.png
+A	docs/art_spec_v7/review/wiki_audit/slime_03.png
+A	docs/art_spec_v7/review/wiki_audit/slime_04.png
+A	docs/art_spec_v7/review/wiki_audit/slime_05.png
+A	docs/art_spec_v7/review/wiki_audit/slime_06.png
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/reference/slime_rancher_wiki/Characters/beatrix_le_beau/info.md
 A	docs/reference/slime_rancher_wiki/Characters/bob/info.md
@@ -988,6 +1006,8 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `4387cbb` (2026-12-04) docs(art): wiki appearance audit (slimes, Gordos, plorts) with comparison sheets; audit_all capture stage — Claude
+- `a86cba4` (2026-12-04) feat(hyper): short fast dash (3-5 blocks), hovers while charging, dashes more often when agitated — Claude
 - `555ceb7` (2026-12-04) docs(reference): add Slime Rancher wiki text pack (images stay on Drive) — Claude
 - `1d9f71f` (2026-12-04) docs(reference): add Slime Rancher wiki text pack (images stay on Drive) — Claude
 - `4314201` (2026-12-04) docs(collab): sync progress — Claude
@@ -996,6 +1016,4 @@ A	src/main/resources/assets/mcslime/textures/particle/cloud_2.png
 - `f780aa8` (2026-12-04) feat(hyper): rocket launch through the air with spark trail; nearby slimes stop and watch — Claude
 - `ba304e2` (2026-12-04) docs(collab): sync progress — Claude
 - `9d80186` (2026-12-04) feat(shadow,hyper): unstable grey aura rim on Shadow; hand-drawn Shadow and Hyper icons — Claude
-- `e0a519e` (2026-12-04) feat(sloomber): cloud wisp particles fill the gaps between cloud puffs — Claude
-- `b28df5d` (2026-12-04) feat(sloomber): cloud skirt as clumps of separate cloud puffs — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

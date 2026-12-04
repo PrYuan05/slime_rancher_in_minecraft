@@ -1151,7 +1151,10 @@ public final class StageCaptureHelper {
 
     // Partner：全物種外觀核對（每種：史萊姆正面 + Gordo 正面），-Dmcslime.captureStage=audit_all
     private static void tickStageAuditAll(Minecraft mc, IntegratedServer server, int t) {
-        var all = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        var allSp = com.pryuan.mcslime.slime.SlimeSpecies.values();
+        String only = System.getenv("MCSLIME_AUDIT_ONLY");
+        var all = (only == null || only.isBlank()) ? allSp
+                : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
         final int STEP = 16, T0 = 20;
         if (t == 18) setTime(server, 6000);
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
