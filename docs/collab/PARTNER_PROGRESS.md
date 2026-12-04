@@ -73,25 +73,44 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 12:45:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 13:18:52 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `4031ce7` (`4031ce7cd532597c570e6169c166cd195c4e28d1`)
-- **Base `origin/main` Commit**: `4031ce7` (merge-base with `origin/main`)
+- **HEAD Commit**: `d274e46` (`d274e460384e6b650825f04b68b244240d81ee34`)
+- **Base `origin/main` Commit**: `f8815b4` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
+A	docs/art_spec_v7/review/liquid_slimes_nomouth_crawl.png
+A	docs/art_spec_v7/review/tangle_bud_v2.png
+A	docs/collab/MODDING_SYSTEM_PROMPT.md
+M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/gordo_and_new_slimes_spec.md
+M	src/main/java/com/pryuan/mcslime/block/PlortIntakeBlock.java
+M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
+M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
+M	src/main/java/com/pryuan/mcslime/block/RefineryBlock.java
+M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/event/McSlimeEvents.java
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
-- `4031ce7` (2026-12-01) feat(spawns): slimes spawn more (weights x2.5, Puddle weight 10 and water up to 5 deep) plus a top-up spawner: every 15 s a player with fewer than 6 slimes within 64 blocks gets a small group of a species native to that biome 24-48 blocks away (same spawn rules; Puddle in water, Nether floors) — Claude
-- `9e7f319` (2026-12-01) feat(slime): playful random idle hops (small bounce / normal / high 1.5 / long leap ~3 / big leap 1.5 high 2.5 far), random direction biased ahead, hops every 0.6-1.2 s with quick double hops, new wander target ~every 5 s; applies to Cotton and winged slimes on the ground too — Claude
-- `36a0d27` (2026-12-01) chore: partner progress sync — Claude
-- `d073ae0` (2026-11-30) chore: partner progress sync — Claude
-- `13ba9e6` (2026-11-30) feat(dervish): the tornado lifts the Dervish itself and sweeps nearby creatures (players gentler) round and up ~2-3 blocks, then sets them down (no fall damage, brief slow falling for non-slimes) — Claude
-- `7a52c74` (2026-11-30) feat(fx): chunky outlined water-spray droplets; Dervish whirl is a 2 s tornado of three interleaved rising helices flaring at the top (denser cyclone too); Vacpack sounds: suction whoosh, shot wind-throw, water splash, pop when something is stored — Claude
-- `fd3c0b1` (2026-11-30) feat(spawns): slimes in the Nether (Fire, Boom, Rock, Rad) and the End (Quantum, Crystal, Phosphor); no light check in those dimensions — Claude
-- `95209f3` (2026-11-30) feat(world): Rainbow Fields / Starlight Strand now generate in new worlds (normal world preset with the vanilla overworld climate table, Sunflower Plains -> Rainbow Fields, warm beaches -> Starlight Strand); natural spawns + spawn rules for all 24 slime species (night-only Phosphor / Batty / Sloomber, Puddle rarer and in shallow water); Puddle swims with dashes, prefers shallow water, returns to water from land — Claude
-- `1dd972a` (2026-11-30) feat(vacpack): suction drawn as rings of spiralling air streaks, a corkscrew when shooting, dense hand-drawn water spray particle; plorts shot at the market intake / refinery visibly fly into the opening (spiral path, burst at the hole) and then sell / deposit — Claude
-- `6c8d81a` (2026-11-30) feat(hud): in Vacpack (V) mode all stat bars plus an SR2-style XP bar move into a column at the screen side (client config vacHudSide: LEFT bottom corner / RIGHT mid-height, clear of subtitles) — Claude
+- `d274e46` (2026-12-04) docs(collab): Gordo + new-slime traits spec for review (4 missing SR2 Gordos, Shadow/Hyper, Twin/Sloomber/Yolky), nothing built yet — Claude
+- `ab4c1df` (2026-12-04) i18n+docs: unify 晶粉 to 結晶 (official term 史萊姆結晶), English names for all refinery recipes, Slimepedia entries for SR2 chickens and liquid slimes plus Shift-suction / shoot-into-machine tips — Claude
+- `df4bcaa` (2026-12-04) docs: Vibe Modding system prompt filled in for MC 26.3 / NeoForge 26.3.0.118 with project rules and verified 26.3 API notes — Claude
+- `db4f5fb` (2026-12-04) feat(tangle): flower bud rebuilt from the SR2 screenshots: ringed green stalk with a yellow-green bud, 8 broad pointed peach petals in two crosses (lower cross flatter, upper cross rotated 45 deg pressed on top) — Claude
+- `3f95102` (2026-12-04) feat(slime): liquid slimes (Puddle, Fire, Yolky) have no mouth at all (eyes + pink blush only) and crawl like snails instead of hopping (steady slide, body stretches along its heading with a rippling pulse; a ledge gets a small heave) — Claude
+- `a1088fd` (2026-12-04) test: fix the two failing GameTests (Puddle must stand in water and may be EXCITED by toy play; trees grow their own Mint Mango trunk) — Claude
+- `f8815b4` (2026-12-03) feat: authentic SR2 audio suite, 3D skill models, Ringtail statue collision, Tarr hopping, and official NBT Gordo/Village structures — PrYuan05
+- `adfefbd` (2026-12-02) feat(slimes): improve carnivore chicken hunting, favorite chickens, Moondew Nectar bloom, and Slimepedia — PrYuan05
+- `47f4df8` (2026-12-02) chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio — PrYuan05
+- `c2e6881` (2026-12-02) feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs — PrYuan05
 <!-- PARTNER-AUTO-SYNC:END -->
