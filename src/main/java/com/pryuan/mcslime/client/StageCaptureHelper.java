@@ -1051,7 +1051,16 @@ public final class StageCaptureHelper {
                 spawnStudioSlime(server.overworld(), McSlimeEntities.RINGTAIL_SLIME.get(), 0.5, groundY, 0.5, SlimeExpression.NEUTRAL);
                 for (BaseSlimeEntity b : server.overworld().getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(0.5, groundY, 0.5, 0.5, groundY, 0.5).inflate(3))) b.setNoAi(false);
             });
-            setCamera(server, 0.5, gy - 0.4, 3.0, 180.0F, 10.0F);
+            server.execute(() -> {
+                var g = McSlimeEntities.GORDO_SLIME.get().create(server.overworld(), EntitySpawnReason.COMMAND);
+                if (g != null) {
+                    g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
+                    g.setPos(0.5, groundY, -5.0);
+                    g.setYRot(0.0F); g.setYBodyRot(0.0F); g.setYHeadRot(0.0F);
+                    server.overworld().addFreshEntity(g);
+                }
+            });
+            setCamera(server, 0.5, gy + 0.6, 6.0, 180.0F, 8.0F);
         } else if (t == 24 || t == 44 || t == 64 || t == 84 || t == 104 || t == 124 || t == 164) {
             grab(mc, "ringtail_t" + t + ".png");
         } else if (t == 170) {

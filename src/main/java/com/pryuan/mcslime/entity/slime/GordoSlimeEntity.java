@@ -44,6 +44,11 @@ public class GordoSlimeEntity extends Mob {
     private static final EntityDataAccessor<Integer> DATA_GOAL =
             SynchedEntityData.defineId(GordoSlimeEntity.class, EntityDataSerializers.INT);
 
+    /** Ringtail Gordo: 0..PETRIFY_MAX, sunlight stiffening progress (it is a stone statue at PETRIFY_MAX and cannot be fed). */
+    private static final EntityDataAccessor<Integer> DATA_PETRIFY_PROG =
+            SynchedEntityData.defineId(GordoSlimeEntity.class, EntityDataSerializers.INT);
+    public static final int PETRIFY_MAX = 70;
+
     public static final byte EVENT_GORDO_FEED = 64;
     /** Client-only hook populated by McSlimeClient to manage non-overlapping spatial Gordo aura audio. */
     public static java.util.function.Consumer<GordoSlimeEntity> CLIENT_AURA_TICK = g -> {};
@@ -68,6 +73,25 @@ public class GordoSlimeEntity extends Mob {
         builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
         builder.define(DATA_FED, 0);
         builder.define(DATA_GOAL, 30);
+        builder.define(DATA_PETRIFY_PROG, 0);
+    }
+
+    public float getPetrifyProgress01() { return entityData.get(DATA_PETRIFY_PROG) / (float) PETRIFY_MAX; }
+    public boolean isPetrified() { return entityData.get(DATA_PETRIFY_PROG) >= PETRIFY_MAX; }
+
+    private void tickPetrify(ServerLevel level) {
+        int prog = entityData.get(DATA_PETRIFY_PROG);
+        boolean sun = getSpecies() == SlimeSpecies.RINGTAIL && !level.isDarkOutside() && level.canSeeSky(this.blockPosition().above())
+                && !com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, this);
+        int np = sun ? Math.min(PETRIFY_MAX, prog + 1) : Math.max(0, prog - 2);
+        if (np == prog) return;
+        if (prog == 0 || (prog == PETRIFY_MAX && np < prog)) playSound(McSlimeSounds.SLIME_RINGTAIL_TRANSFORM.get(), 1.0F, np > prog ? 0.8F : 1.0F);
+        entityData.set(DATA_PETRIFY_PROG, np);
+        if (np > 0 && np < PETRIFY_MAX && this.tickCount % 4 == 0) {
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()),
+                    getX(), getY() + 1.4D, getZ(), 3, 0.9D, 0.9D, 0.9D, 0.03D);
+        }
     }
 
     public SlimeSpecies getSpecies() { return SlimeSpecies.byId(entityData.get(DATA_SPECIES)); }
@@ -92,6 +116,7 @@ public class GordoSlimeEntity extends Mob {
             }
             return;
         }
+        if (this.level() instanceof ServerLevel pl) tickPetrify(pl);
         if (this.tickCount % 10 != 0) return;
 
         // Automatically consume nearby dropped SR2 food matching diet
@@ -108,6 +133,10 @@ public class GordoSlimeEntity extends Mob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (isPetrified()) {
+            if (!this.level().isClientSide()) player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_petrified"));
+            return InteractionResult.SUCCESS;
+        }
         if (!stack.isEmpty() && !this.level().isClientSide()) {
             // Special container feeding for Puddle Gordo (Water Bucket -> Bucket, Water Bottle -> Glass Bottle)
             if (getSpecies() == SlimeSpecies.PUDDLE) {
@@ -139,12 +168,13 @@ public class GordoSlimeEntity extends Mob {
 
     /** Called by Vacpack Water Tank spray when hydrating a Puddle Gordo. */
     public boolean feedWater(Player feeder, int amount) {
-        if (getSpecies() != SlimeSpecies.PUDDLE || this.level().isClientSide()) return false;
+        if (getSpecies() != SlimeSpecies.PUDDLE || isPetrified() || this.level().isClientSide()) return false;
         feedAmount(amount, feeder);
         return true;
     }
 
     public boolean tryFeed(ItemStack stack, Player feeder) {
+        if (isPetrified()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         int amount = 0;
         if (getSpecies() == SlimeSpecies.PUDDLE) {

@@ -103,6 +103,8 @@ public final class ExtraEntityRenderers {
             state.squish = progress; // Carry feed progress for near-burst tremble
             state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
             state.isNight = entity.level().isDarkOutside();
+            state.petrifyProg = entity.getPetrifyProgress01();
+            if (state.petrifyProg > 0.5F) { state.expression = SlimeExpression.SLEEPING; state.faceParams = SlimeFace.Expr.from(state.expression).params; }
 
             GordoAnim holder = ANIMS.computeIfAbsent(entity, k -> new GordoAnim());
             long now = System.nanoTime();
@@ -194,6 +196,12 @@ public final class ExtraEntityRenderers {
                         (pose, vc) -> SlimeBodyMesh.emitCore(pose, vc, frame, bodyLight, overlay));
                 collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(bodyStyle.tex()),
                         (pose, vc) -> SlimeBodyMesh.emitShell(pose, vc, frame, bodyLight, overlay));
+                if (state.petrifyProg > 0.02F) {
+                    final float coat = state.petrifyProg;
+                    collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeSkillVisuals.STONE_TEX),
+                            (pose, vc) -> SlimeBodyMesh.emitShellOffset(pose, vc, frame, bodyLight, overlay,
+                                    0F, 0F, 0F, 1.012F, 0.86F, 0.88F, 0.92F, Math.min(1.0F, coat * coat * 1.15F)));
+                }
                 if (bodyStyle.hasHoneycombCrown()) {
                     SlimeBodyMesh.Params shellP = state.shellParams;
                     collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
