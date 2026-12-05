@@ -73,14 +73,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 02:04:59 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 02:31:19 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `5e16808` (`5e168088d0a4aad695da28956b907adfd94ba147`)
+- **HEAD Commit**: `d71f1b6` (`d71f1b6c100d685ef9c16e38021505424dacb62e`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/incinerator_space_compare.png
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
@@ -91,11 +92,14 @@ M	src/main/java/com/pryuan/mcslime/block/PlortMarketDisplayBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
+A	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
 M	src/main/java/com/pryuan/mcslime/economy/PlortMarketCalculator.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
@@ -103,6 +107,9 @@ M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
+M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
+M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
+A	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
@@ -133,11 +140,14 @@ A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/models/item/incinerator.json
 A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
 M	src/main/resources/assets/mcslime/sounds.json
+A	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 A	src/main/resources/assets/mcslime/textures/entity/slime/gold_slime.png
 A	src/main/resources/assets/mcslime/textures/entity/slime/lucky_slime.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/incinerator.png
 A	src/main/resources/assets/mcslime/textures/item/ash.png
 A	src/main/resources/assets/mcslime/textures/item/gold_plort.png
 A	src/main/resources/assets/mcslime/textures/item/gold_slime_spawn_egg.png
+A	src/main/resources/assets/mcslime/textures/item/incinerator.png
 A	src/main/resources/assets/mcslime/textures/item/lucky_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/gold_plort.png
 A	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
@@ -153,6 +163,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d71f1b6` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `8413dfc` (2026-12-05) feat: Incinerator space corral upgrade with SR2-style incinerator column — Claude
 - `5e16808` (2026-12-05) feat: Fire slime ecology — ash, incinerator, ash trough, habitat, burning touch, water douse — Claude
 - `7edae97` (2026-12-05) feat: Gold and Lucky use the mod's own sparkle, jingle, coin, alarm and poof sounds — Claude
 - `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -161,6 +173,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `3c3db7a` (2026-12-05) docs: full wiki gap report across all 15 categories — Claude
 - `1d03b37` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
