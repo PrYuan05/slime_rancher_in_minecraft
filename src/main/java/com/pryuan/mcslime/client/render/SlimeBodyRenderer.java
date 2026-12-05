@@ -504,7 +504,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                 java.util.List<float[]> faceQuads = SlimeFace.build(state.faceParams, facePal, distSq > 24.0D * 24.0D,
                         state.species != com.pryuan.mcslime.slime.SlimeSpecies.SABER
                                 && state.secondarySpecies == com.pryuan.mcslime.slime.SlimeSpecies.SABER,
-                        hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies));
+                        hasCatWhiskers, SlimeTraitMeshes.hasModelMouth(state.species, state.secondarySpecies),
+                        SlimeFace.hasCatEars(facePal)
+                                || (state.secondarySpecies != null && SlimeFace.hasCatEars(SlimeFace.Palette.forSpecies(state.secondarySpecies))));
                 final float faceLift = bodyShape == SlimeBodyMesh.Shape.SABER ? 0.6F : 0.0F; // 捏出的口吻下緣內凹，貼花抬高避免被網格蓋住
                 SlimeFace.Surface surface = (fx, fy, dz, out) -> SlimeBodyMesh.facePoint(fx, fy, dz + faceLift, shellP, bodyShape, out);
                 collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeFace.WHITE),

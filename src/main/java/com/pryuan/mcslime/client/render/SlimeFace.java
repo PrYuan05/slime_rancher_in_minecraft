@@ -586,6 +586,17 @@ public final class SlimeFace {
     /** modelMouth：保留參數（嘴改由渲染器疊成薄片厚度），貼花照常畫嘴。 */
     public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers,
                                       boolean modelMouth) {
+        return build(p, pal, lod, saberLayout, hasCatWhiskers, modelMouth, hasCatEars(pal) || saberLayout);
+    }
+
+    /** 有貓耳的物種（Saber/Tabby/Hunter/Cotton/Lucky）：臉用 w 形貓嘴。Largo 的任一親本屬於這些時也要用。 */
+    public static boolean hasCatEars(Palette pal) {
+        return pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER || pal == Palette.COTTON || pal == Palette.LUCKY;
+    }
+
+    /** catMouth：嘴畫成 w（閉嘴＝w 線；開心／張嘴＝上緣為 w 的嘴）。 */
+    public static List<float[]> build(FaceParams p, Palette pal, boolean lod, boolean saberLayout, boolean hasCatWhiskers,
+                                      boolean modelMouth, boolean catMouth) {
         p = speciesFace(p, pal, saberLayout);
         // SR2: the liquid slimes (Puddle, Fire, Yolky) have no mouth at all -- eyes and, when shy, a pink blush only
         final boolean noMouth = pal == Palette.PUDDLE || pal == Palette.FIRE || pal == Palette.YOLKY;
@@ -637,26 +648,34 @@ public final class SlimeFace {
         float[] P0 = P(cx - w / 2, cy + sag / 2 - tilt * w * 0.15f);
         float[] P2 = P(cx + w / 2, cy + sag / 2 + tilt * w * 0.15f);
         float[] P1 = P(cx, cy - sag * 1.5f);
+        // 貓嘴：w 形（兩段向下鼓的弧在中心尖點相接）。張嘴／開心時上緣仍是 w，下緣是一條圓弧。
+        final boolean isCatMouth = catMouth;
+        if (isCatMouth && (segMouth & 1) == 1) segMouth++;   // 中心點要落在取樣點上
         float[] ts = new float[segMouth + 1];
         float[][] base = new float[segMouth + 1][];
-        // Cotton（兔子）也用 w 嘴（使用者要求）
-        boolean isCatMouth = (saberLayout || pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER || pal == Palette.COTTON || pal == Palette.LUCKY)
-                && op <= 0.05f && p.feral() <= 0.05f;
+        float[][] catLow = null;
         if (isCatMouth) {
-            float dip = (saberLayout || pal == Palette.SABER) ? 0.52f : 0.46f;
-            float peak = (saberLayout || pal == Palette.SABER) ? 0.34f : 0.28f;
-            float[] L0 = P(cx - w / 2, cy + 0.08f);
-            float[] L1 = P(cx - w / 4, cy - dip);
-            float[] M  = P(cx, cy + peak);
-            float[] R1 = P(cx + w / 4, cy - dip);
-            float[] R2 = P(cx + w / 2, cy + 0.08f);
+            boolean sab = saberLayout || pal == Palette.SABER;
+            float openK = clamp(op / 0.3f);          // 張嘴／開心時 w 的起伏加深，上緣的 w 才看得清楚
+            float depth = (sab ? 0.40f : 0.34f) * (1f + 0.9f * openK);   // 每段弧向下鼓的深度
+            float peak = (sab ? 0.30f : 0.26f) * (1f + 0.5f * openK);    // 中心尖點高出嘴角的量
+            float yc = cy + 0.08f + 0.22f * curve;  // 開心時嘴角上揚
+            float yL = yc - tilt * w * 0.15f, yR = yc + tilt * w * 0.15f, yM = (yL + yR) / 2 + peak;
             for (int i = 0; i <= segMouth; i++) {
                 float t = i / (float) segMouth;
                 ts[i] = t;
-                if (t <= 0.5f) {
-                    base[i] = bez(L0, L1, M, t * 2.0f);
-                } else {
-                    base[i] = bez(M, R1, R2, (t - 0.5f) * 2.0f);
+                float s = t <= 0.5f ? t * 2f : (t - 0.5f) * 2f;
+                float y0 = t <= 0.5f ? yL : yM, y1 = t <= 0.5f ? yM : yR;
+                base[i] = P(cx - w / 2 + w * t, y0 + (y1 - y0) * s - depth * (float) Math.sin(Math.PI * s));
+            }
+            if (op > 0.005f) {
+                float H = 0.85f * w * op * Math.max(0.5f, p.mouthAspect());
+                catLow = new float[segMouth + 1][];
+                for (int i = 0; i <= segMouth; i++) {
+                    float t = ts[i], k = 2 * (float) Math.sqrt(Math.max(0, t * (1 - t)));
+                    float chord = yL + (yR - yL) * t;
+                    float low = chord - 0.9f * H * (float) Math.pow(k, 0.75);
+                    catLow[i] = P(base[i][0], Math.min(low, base[i][1] - 0.06f * k));
                 }
             }
         } else {
@@ -675,6 +694,10 @@ public final class SlimeFace {
             float H = 0.85f * w * op * Math.max(0.5f, p.mouthAspect());
             float[][] lower = new float[segMouth + 1][];
             upper = new float[segMouth + 1][];
+            if (isCatMouth) {
+                upper = base;
+                lower = catLow;
+            } else
             for (int i = 0; i <= segMouth; i++) {
                 float k = 2 * (float) Math.sqrt(Math.max(0, ts[i] * (1 - ts[i])));
                 // 對照使用者參考圖（Phosphor 張嘴）：上緣是小而淺的弧、下緣是較大的圓弧，兩邊嘴角圓順收起

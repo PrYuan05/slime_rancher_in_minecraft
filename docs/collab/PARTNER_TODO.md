@@ -59,6 +59,9 @@
 - [ ] Powderfall Bluffs（雪地：Sloomber／Hyper）
 - [ ] 各區的採集資源（SR2 共 21 種，先做這兩區會用到的）
 
+## G. 臉部修正
+- [x] 有貓耳的物種（Cotton／Tabby／Hunter／Saber／Lucky 與其 Largo）嘴巴改為 w 形，開心張嘴時上緣也是 w（對照圖 `cat_w_mouth.png`）
+
 ## 每次做完的固定流程
 1. `./gradlew build runGameTestServer`（目前 23 個測試全過）。
 2. 實機截圖確認（牧場：`MCSLIME_RANCH3=1 MCSLIME_AUDIT_ONLY=pink`；焚化爐：`MCSLIME_INCSHOT=1 MCSLIME_AUDIT_ONLY=fire`），截圖放 `docs/collab/`。
