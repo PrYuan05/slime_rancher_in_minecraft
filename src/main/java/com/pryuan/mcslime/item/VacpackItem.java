@@ -247,6 +247,11 @@ public class VacpackItem extends Item {
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
                 BlockState state = level.getBlockState(pos);
+                // 2a. SR2 silo: vacuuming at it pulls the selected slot's items straight into the Vacpack
+                if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
+                    if (fullPulse && pullFromSilo(level, player, silo)) player.syncData(McSlimeAttachments.VACPACK_DATA);
+                    return;
+                }
                 if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
                     Item fruitItem = fruitBlock.getFruitItem();
                     String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
@@ -381,6 +386,25 @@ public class VacpackItem extends Item {
         if (changed) {
             player.syncData(McSlimeAttachments.VACPACK_DATA);
         }
+    }
+
+    /** Items per suction pulse taken out of a silo (a pulse every 4 ticks: 10 items a second). */
+    public static final int SILO_PULL_PER_PULSE = 2;
+
+    /** Moves up to SILO_PULL_PER_PULSE items from the silo into the Vacpack; false when nothing moved. */
+    public static boolean pullFromSilo(ServerLevel level, Player player, com.pryuan.mcslime.block.SiloBlockEntity silo) {
+        int slot = silo.vacSlot();
+        if (slot < 0) return false;
+        Item it = silo.itemAt(slot);
+        String key = "item:" + BuiltInRegistries.ITEM.getKey(it);
+        int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, silo.countAt(slot)));
+        if (n <= 0) return false;
+        silo.take(slot, n);
+        net.minecraft.core.BlockPos p = silo.getBlockPos();
+        Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
+        level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
+        player.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.5F);
+        return true;
     }
 
     private record MiningState(BlockPos pos, float progress) {}

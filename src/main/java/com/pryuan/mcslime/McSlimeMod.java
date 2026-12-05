@@ -44,6 +44,10 @@ public class McSlimeMod {
         modEventBus.addListener(McSlimeEntities::registerSpawnPlacements);
         modEventBus.addListener(McSlimeNetwork::registerPayloads);
         modEventBus.addListener(McSlimeGameTests::registerGameTests);
+        // Silo talks to hoppers and pipes through the NeoForge item capability
+        modEventBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent e) -> e.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
+                (be, side) -> be.handler()));
 
         // Game-bus listeners
         NeoForge.EVENT_BUS.register(new McSlimeEvents());

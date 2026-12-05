@@ -366,6 +366,50 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_TRANSFER =
+            TEST_FUNCTIONS.register("silo_transfer", () -> McSlimeGameTests::testSiloTransfer);
+
+    /** Silo: item capability (rollback + same-kind-first), real hoppers in and out, Vacpack suction pulls items out. */
+    private static void testSiloTransfer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos siloRel = new BlockPos(4, 2, 4);
+        helper.setBlock(siloRel, McSlimeBlocks.SILO.get());
+        if (!(level.getBlockEntity(helper.absolutePos(siloRel)) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) { helper.fail("silo block entity missing"); return; }
+        silo.insert(new ItemStack(McSlimeItems.PINK_PLORT.get(), 30));
+        var cap = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, helper.absolutePos(siloRel), net.minecraft.core.Direction.UP);
+        if (cap == null) { helper.fail("silo exposes no item capability"); return; }
+        var plort = net.neoforged.neoforge.transfer.item.ItemResource.of(McSlimeItems.PINK_PLORT.get());
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            cap.insert(plort, 10, tx);   // not committed: must roll back
+        }
+        if (silo.countAt(0) != 30) { helper.fail("an aborted insert must roll back, got " + silo.countAt(0)); return; }
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            if (cap.insert(plort, 10, tx) != 10) { helper.fail("capability insert should take 10"); return; }
+            tx.commit();
+        }
+        if (silo.countAt(0) != 40 || silo.countAt(1) != 0) { helper.fail("inserted plorts should join the same slot: " + silo.countAt(0)); return; }
+        // Vacpack suction at the silo pulls the selected slot into the Vacpack
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        if (!com.pryuan.mcslime.item.VacpackItem.pullFromSilo(level, player, silo)
+                || silo.countAt(0) != 40 - com.pryuan.mcslime.item.VacpackItem.SILO_PULL_PER_PULSE) { helper.fail("vacuum should pull plorts out of the silo"); return; }
+        // hoppers: one above feeds pogofruit in, one below pulls items out
+        helper.setBlock(siloRel.above(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HopperBlock.FACING, net.minecraft.core.Direction.DOWN));
+        helper.setBlock(siloRel.below(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HopperBlock.FACING, net.minecraft.core.Direction.NORTH));
+        if (level.getBlockEntity(helper.absolutePos(siloRel.above())) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity top)
+            top.setItem(0, new ItemStack(McSlimeItems.POGOFRUIT.get(), 3));
+        helper.succeedWhen(() -> {
+            boolean fruitIn = false;
+            for (int i = 0; i < silo.slotCount(); i++) if (silo.itemAt(i) == McSlimeItems.POGOFRUIT.get()) fruitIn = true;
+            helper.assertTrue(fruitIn, "the hopper above should feed pogofruit into the silo");
+            if (!(level.getBlockEntity(helper.absolutePos(siloRel.below())) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity bottom)) throw helper.assertionException("no hopper below");
+            boolean got = false;
+            for (int i = 0; i < bottom.getContainerSize(); i++) if (!bottom.getItem(i).isEmpty()) got = true;
+            helper.assertTrue(got, "the hopper below should pull items out of the silo");
+        });
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
             TEST_FUNCTIONS.register("crystal_spikes", () -> McSlimeGameTests::testCrystalSpikes);
 
@@ -417,6 +461,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "fire_ecology", FN_FIRE_ECOLOGY.key());
         register(event, env, emptyStructure, "incinerator_space", FN_INCINERATOR_SPACE.key());
         register(event, env, emptyStructure, "pond_coop_silo", FN_POND_COOP_SILO.key());
+        register(event, env, emptyStructure, "silo_transfer", FN_SILO_TRANSFER.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

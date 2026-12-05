@@ -90,6 +90,79 @@ public class SiloBlockEntity extends BlockEntity {
         return out;
     }
 
+    /** The slot the Vacpack pulls from: the selected one, or the first slot that holds something. */
+    public int vacSlot() {
+        if (counts[selected()] > 0) return selected();
+        for (int i = 0; i < slotCount(); i++) if (counts[i] > 0) return i;
+        return -1;
+    }
+
+    /** Removes n items from a slot (the caller already moved them elsewhere). */
+    public void take(int slot, int n) {
+        if (slot < 0 || slot >= slotCount() || n <= 0) return;
+        counts[slot] = Math.max(0, counts[slot] - n);
+        if (counts[slot] == 0) items[slot] = Items.AIR;
+        changed();
+    }
+
+    // ---- hoppers / pipes: NeoForge item capability (transactional, same kind first like a Vacpack shot)
+    private final Handler handler = new Handler();
+    public net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> handler() { return handler; }
+
+    private static boolean storable(net.neoforged.neoforge.transfer.item.ItemResource res) {
+        return !res.isEmpty() && res.isComponentsPatchEmpty()
+                && !(res.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof SiloBlock);
+    }
+
+    private record Snap(Item[] items, int[] counts) {}
+
+    private final class Handler extends net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Snap>
+            implements net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> {
+        @Override protected Snap createSnapshot() { return new Snap(items.clone(), counts.clone()); }
+        @Override protected void revertToSnapshot(Snap s) {
+            System.arraycopy(s.items(), 0, items, 0, items.length);
+            System.arraycopy(s.counts(), 0, counts, 0, counts.length);
+        }
+        @Override protected void onRootCommit(Snap original) { changed(); }
+
+        @Override public int size() { return slotCount(); }
+        @Override public net.neoforged.neoforge.transfer.item.ItemResource getResource(int slot) {
+            return slot < slotCount() && counts[slot] > 0 ? net.neoforged.neoforge.transfer.item.ItemResource.of(items[slot]) : net.neoforged.neoforge.transfer.item.ItemResource.EMPTY;
+        }
+        @Override public long getAmountAsLong(int slot) { return slot < slotCount() ? counts[slot] : 0; }
+        @Override public long getCapacityAsLong(int slot, net.neoforged.neoforge.transfer.item.ItemResource res) { return SLOT_CAPACITY; }
+        @Override public boolean isValid(int slot, net.neoforged.neoforge.transfer.item.ItemResource res) {
+            return slot < slotCount() && storable(res) && (counts[slot] == 0 || items[slot] == res.getItem());
+        }
+        @Override public int insert(int slot, net.neoforged.neoforge.transfer.item.ItemResource res, int amount,
+                                    net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+            if (amount <= 0 || !isValid(slot, res)) return 0;
+            int n = Math.min(amount, SLOT_CAPACITY - counts[slot]);
+            if (n <= 0) return 0;
+            updateSnapshots(tx);
+            items[slot] = res.getItem();
+            counts[slot] += n;
+            return n;
+        }
+        @Override public int insert(net.neoforged.neoforge.transfer.item.ItemResource res, int amount,
+                                    net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+            int left = amount;
+            for (int pass = 0; pass < 2 && left > 0; pass++)
+                for (int i = 0; i < slotCount() && left > 0; i++)
+                    if (pass == 0 ? (counts[i] > 0 && items[i] == res.getItem()) : counts[i] == 0) left -= insert(i, res, left, tx);
+            return amount - left;
+        }
+        @Override public int extract(int slot, net.neoforged.neoforge.transfer.item.ItemResource res, int amount,
+                                     net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+            if (amount <= 0 || slot >= slotCount() || counts[slot] <= 0 || items[slot] != res.getItem() || !res.isComponentsPatchEmpty()) return 0;
+            int n = Math.min(amount, counts[slot]);
+            updateSnapshots(tx);
+            counts[slot] -= n;
+            if (counts[slot] == 0) items[slot] = Items.AIR;
+            return n;
+        }
+    }
+
     /** Next slot that holds something (or simply the next slot when all are empty). */
     public void cycleSelected() {
         int n = slotCount();
