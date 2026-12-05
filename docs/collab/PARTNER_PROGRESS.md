@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:26:01 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:30:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3e92ca4` (`3e92ca4a348300b60bf5e2ac953400fabc738287`)
+- **HEAD Commit**: `c088ffe` (`c088ffe3da0711498bee1661da6741ede6b56ee3`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -197,6 +197,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c088ffe` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `d35eddd` (2026-12-05) style: ranch and silo textures back to 16x16 per face — Claude
 - `3e92ca4` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `918d2d3` (2026-12-05) style: finer ranch textures (128 px atlas regions, 64 px silo) — Claude
 - `a4df892` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -205,6 +207,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `3ab1c4f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `18b0410` (2026-12-05) feat: incinerator Plort Collector look + robust central column rendering — Claude
 - `ff34eec` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `ae481d5` (2026-12-05) fix: corral and incinerator walls keep true colours by day, darken only at night — Claude
-- `d189082` (2026-12-05) test: make incinerator_space deterministic — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
