@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:06:18 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:14:47 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `0840d6b` (`0840d6b507a9d34d26a3c3661a32f1d487c6625e`)
+- **HEAD Commit**: `29c1cdc` (`29c1cdc72ac6ca59a768d79d2a9c1fab0e5cd92c`)
 - **Base `origin/main` Commit**: `98b88a6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -158,6 +158,7 @@ A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
 - `0840d6b` (2026-12-05) art: ash layer texture follows vanilla gravel structure — Claude
 - `04f5cc5` (2026-12-05) feat: ash fringe corners and terrain-following edges; framed ash item icon — Claude
 - `003018c` (2026-12-05) feat: ash layer up to 16 high with feathered edges, remove ash block — Claude
@@ -167,5 +168,4 @@ A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 - `23e4e68` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `98b88a6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `5670c0e` (2026-12-05) fix: market board and price sign mount flat on the clicked wall face — Claude
-- `6103a8f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
