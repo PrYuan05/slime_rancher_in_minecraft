@@ -1,0 +1,77 @@
+package com.pryuan.mcslime.ranch;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * SR2 Pond as a corral upgrade: the top layer of ground inside the corral becomes still water (real water
+ * source blocks), giving Puddle slimes a home, a water source for the Vacpack tank and a place to calm slimes
+ * or defeat the Tarr. The corral's Plort Collector picks up the Puddle plorts. Removing it puts grass back.
+ */
+public final class PondSpace {
+    /** Cells (ground block positions that become water) of this corral's floor. */
+    static List<BlockPos> floorCells(ServerLevel level, CorralZoneSavedData.CorralZone zone) {
+        AABB b = IncineratorSpace.bounds(zone);
+        List<BlockPos> out = new ArrayList<>();
+        for (int x = (int) Math.floor(b.minX); x <= (int) Math.floor(b.maxX); x++) {
+            for (int z = (int) Math.floor(b.minZ); z <= (int) Math.floor(b.maxZ); z++) {
+                if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
+                // keep a 0.6-block dry rim along the walls so the water never spills out under the glass
+                if (CorralZoneSavedData.distanceToWall(zone, x + 0.5, z + 0.5) < 0.6) continue;
+                double gy = CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY());
+                out.add(BlockPos.containing(x, gy - 1, z));
+            }
+        }
+        return out;
+    }
+
+    private static boolean diggable(ServerLevel level, BlockPos p, BlockState st) {
+        if (st.hasBlockEntity() || st.getDestroySpeed(level, p) < 0) return false;
+        return !st.isAir() && st.getFluidState().isEmpty();
+    }
+
+    /** Fills the floor with water. Returns how many blocks became water (0 = nowhere to put a pond). */
+    public static int fill(ServerLevel level, CorralZoneSavedData.CorralZone zone) {
+        int n = 0;
+        for (BlockPos p : floorCells(level, zone)) {
+            BlockState st = level.getBlockState(p);
+            if (st.is(Blocks.WATER)) { n++; continue; }
+            if (!diggable(level, p, st)) continue;
+            BlockState above = level.getBlockState(p.above());
+            if (above.canBeReplaced() && above.getFluidState().isEmpty()) level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(p, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+            n++;
+        }
+        if (n > 0) {
+            level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 0.9F);
+            level.sendParticles(ParticleTypes.SPLASH, zone.midX(), zone.baseY() + 0.2, zone.midZ(), 60, 1.5, 0.1, 1.5, 0.1);
+        }
+        return n;
+    }
+
+    /** Turns the pond back into grass (only water source blocks on the floor layer are touched). */
+    public static void drain(ServerLevel level, CorralZoneSavedData.CorralZone zone) {
+        for (BlockPos p : floorCells(level, zone)) {
+            for (int dy = 0; dy >= -1; dy--) {
+                BlockPos q = p.above(dy);
+                BlockState st = level.getBlockState(q);
+                if (st.is(Blocks.WATER) && st.getFluidState().isSource()) {
+                    level.setBlock(q, (dy == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
+        level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 0.9F);
+    }
+
+    private PondSpace() {}
+}

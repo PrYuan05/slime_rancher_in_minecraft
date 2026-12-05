@@ -84,8 +84,28 @@ public class RanchMenuScreen extends Screen {
                     z.airNet() ? -1 : CorralZoneSavedData.AIR_NET_COST, true, false, () -> corral(2)));
             o.add(new Option("solar_shield", z.solarShield() ? tr("solar_off") : tr("solar_on"), tr("solar_desc"),
                     z.solarShield() ? -1 : CorralZoneSavedData.SOLAR_SHIELD_COST, true, false, () -> corral(3)));
-            o.add(new Option("incinerator", z.incinerator() ? tr("incin_off") : tr("incin_on"), tr("incin_desc"),
-                    z.incinerator() ? -1 : CorralZoneSavedData.INCINERATOR_COST, true, z.incinerator(), () -> corral(8)));
+            // building type: a plain corral can become an Incinerator, a Pond or a Coop (one at a time)
+            if (z.isPlainCorral() || z.incinerator())
+                o.add(new Option("incinerator", z.incinerator() ? tr("incin_off") : tr("incin_on"), tr("incin_desc"),
+                        z.incinerator() ? -1 : CorralZoneSavedData.INCINERATOR_COST, true, z.incinerator(), () -> corral(8)));
+            if (z.isPlainCorral() || z.pond())
+                o.add(new Option("pond", z.pond() ? tr("pond_off") : tr("pond_on"), tr("pond_desc"),
+                        z.pond() ? -1 : CorralZoneSavedData.POND_COST, true, z.pond(), () -> corral(9)));
+            if (z.isPlainCorral() || z.coop())
+                o.add(new Option("coop", z.coop() ? tr("coop_off") : tr("coop_on"), tr("coop_desc"),
+                        z.coop() ? -1 : CorralZoneSavedData.COOP_COST, true, z.coop(), () -> corral(10)));
+            if (z.coop()) {
+                boolean sg = z.has(CorralZoneSavedData.CorralZone.SPRING_GRASS), vt = z.has(CorralZoneSavedData.CorralZone.VITAMIZER),
+                        ec = z.has(CorralZoneSavedData.CorralZone.ELDER_COLLECTOR);
+                o.add(new Option("spring_grass", sg ? tr("spring_off") : tr("spring_on"), tr("spring_desc"),
+                        sg ? -1 : CorralZoneSavedData.SPRING_GRASS_COST, true, sg, () -> corral(11)));
+                o.add(new Option("vitamizer", vt ? tr("vita_off") : tr("vita_on"), tr("vita_desc"),
+                        vt ? -1 : CorralZoneSavedData.VITAMIZER_COST, true, vt, () -> corral(12)));
+                o.add(new Option("elder_collector", ec ? tr("elder_off") : tr("elder_on"), tr("elder_desc", z.elderStored()),
+                        ec ? -1 : CorralZoneSavedData.ELDER_COLLECTOR_COST, true, ec, () -> corral(13)));
+                if (z.elderStored() > 0)
+                    o.add(new Option("elder_release", tr("elder_release", z.elderStored()), tr("elder_release_desc"), -1, true, false, () -> corral(14)));
+            }
             var lvl = Minecraft.getInstance().level;
             int feederLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.CorralDevices.tierOf(lvl, z,
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER);

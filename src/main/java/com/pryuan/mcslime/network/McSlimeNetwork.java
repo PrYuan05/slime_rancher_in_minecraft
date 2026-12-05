@@ -187,6 +187,8 @@ public final class McSlimeNetwork {
                     if (dp != null) com.pryuan.mcslime.ranch.CorralDevices.remove(sl, dp);
                 }
                 if (zone.incinerator()) com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
+                if (zone.pond()) com.pryuan.mcslime.ranch.PondSpace.drain(sl, zone);
+                if (zone.coop() && zone.elderStored() > 0) com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
                 refund.accept(zone.upgradeValue() / 2);
                 data.removeZone(zone.id());
                 player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.removed"));
@@ -195,6 +197,7 @@ public final class McSlimeNetwork {
             case 8 -> {   // Incinerator space: central SR2 incinerator + ember floor (toggle)
                 var cost = com.pryuan.mcslime.ranch.CorralZoneSavedData.INCINERATOR_COST;
                 if (!zone.incinerator()) {
+                    if (!zone.isPlainCorral()) return;
                     if (!pay.test(cost)) return;
                     if (!com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(sl, zone)) {
                         refund.accept(cost);
@@ -210,6 +213,59 @@ public final class McSlimeNetwork {
                     data.replaceZone(zone.withIncinerator(false));
                     player.playSound(net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.0F);
                 }
+            }
+            case 9 -> {   // Pond: the floor becomes water (toggle)
+                int cost = com.pryuan.mcslime.ranch.CorralZoneSavedData.POND_COST;
+                if (!zone.pond()) {
+                    if (!zone.isPlainCorral() || !pay.test(cost)) return;
+                    if (com.pryuan.mcslime.ranch.PondSpace.fill(sl, zone) == 0) {
+                        refund.accept(cost);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
+                        return;
+                    }
+                    data.replaceZone(zone.withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true));
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                } else {
+                    com.pryuan.mcslime.ranch.PondSpace.drain(sl, zone);
+                    refund.accept(cost / 2);
+                    data.replaceZone(zone.withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, false));
+                }
+            }
+            case 10, 11, 12, 13 -> {   // Coop (toggle) and its upgrades: Spring Grass / Vitamizer / Elder Collector
+                int flag = switch (action) {
+                    case 10 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP;
+                    case 11 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS;
+                    case 12 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER;
+                    default -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR;
+                };
+                int cost = switch (action) {
+                    case 10 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.COOP_COST;
+                    case 11 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.SPRING_GRASS_COST;
+                    case 12 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.VITAMIZER_COST;
+                    default -> com.pryuan.mcslime.ranch.CorralZoneSavedData.ELDER_COLLECTOR_COST;
+                };
+                if (action == 10 ? !zone.coop() && !zone.isPlainCorral() : !zone.coop()) return;
+                if (!zone.has(flag)) {
+                    if (!pay.test(cost)) return;
+                    data.replaceZone(zone.withFlag(flag, true));
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                    player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                } else {
+                    int back = cost / 2;
+                    if (action == 10) {   // removing the coop also removes its upgrades and lets the elders out
+                        if (zone.elderStored() > 0) com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
+                        if (zone.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS)) back += com.pryuan.mcslime.ranch.CorralZoneSavedData.SPRING_GRASS_COST / 2;
+                        if (zone.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER)) back += com.pryuan.mcslime.ranch.CorralZoneSavedData.VITAMIZER_COST / 2;
+                        if (zone.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR)) back += com.pryuan.mcslime.ranch.CorralZoneSavedData.ELDER_COLLECTOR_COST / 2;
+                        zone = data.find(zone.id()).orElse(zone);
+                    }
+                    refund.accept(back);
+                    data.replaceZone(zone.withFlag(flag, false));
+                }
+            }
+            case 14 -> {   // release the elders held by the Elder Collector
+                int n = com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
+                if (n == 0) return;
             }
             default -> { return; }
         }

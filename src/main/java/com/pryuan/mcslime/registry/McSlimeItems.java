@@ -153,6 +153,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> GARDEN_DOME_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_DOME);
     public static final DeferredItem<BlockItem> INCINERATOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.INCINERATOR);
     public static final DeferredItem<BlockItem> ASH_TROUGH_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.ASH_TROUGH);
+    public static final DeferredItem<BlockItem> SILO_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SILO);
     /** SR2 Ash: what food turns into in the Incinerator; the only thing Fire slimes eat. */
     public static final DeferredItem<Item> ASH = ITEMS.registerSimpleItem("ash", p -> p.stacksTo(64));
     public static final DeferredItem<BlockItem> PLORT_COLLECTOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PLORT_COLLECTOR);

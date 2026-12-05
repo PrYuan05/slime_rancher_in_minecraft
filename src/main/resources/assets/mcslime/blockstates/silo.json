@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,ports=1": {
+      "model": "mcslime:block/silo_p1"
+    },
+    "facing=east,ports=1": {
+      "model": "mcslime:block/silo_p1",
+      "y": 90
+    },
+    "facing=south,ports=1": {
+      "model": "mcslime:block/silo_p1",
+      "y": 180
+    },
+    "facing=west,ports=1": {
+      "model": "mcslime:block/silo_p1",
+      "y": 270
+    },
+    "facing=north,ports=2": {
+      "model": "mcslime:block/silo_p2"
+    },
+    "facing=east,ports=2": {
+      "model": "mcslime:block/silo_p2",
+      "y": 90
+    },
+    "facing=south,ports=2": {
+      "model": "mcslime:block/silo_p2",
+      "y": 180
+    },
+    "facing=west,ports=2": {
+      "model": "mcslime:block/silo_p2",
+      "y": 270
+    },
+    "facing=north,ports=3": {
+      "model": "mcslime:block/silo_p3"
+    },
+    "facing=east,ports=3": {
+      "model": "mcslime:block/silo_p3",
+      "y": 90
+    },
+    "facing=south,ports=3": {
+      "model": "mcslime:block/silo_p3",
+      "y": 180
+    },
+    "facing=west,ports=3": {
+      "model": "mcslime:block/silo_p3",
+      "y": 270
+    },
+    "facing=north,ports=4": {
+      "model": "mcslime:block/silo_p4"
+    },
+    "facing=east,ports=4": {
+      "model": "mcslime:block/silo_p4",
+      "y": 90
+    },
+    "facing=south,ports=4": {
+      "model": "mcslime:block/silo_p4",
+      "y": 180
+    },
+    "facing=west,ports=4": {
+      "model": "mcslime:block/silo_p4",
+      "y": 270
+    }
+  }
+}

@@ -51,6 +51,9 @@ public class SRChickenEntity extends PathfinderMob {
     private int vacPullTicks = 0;
     private int breedTimer = 0;
     private int growTimer = 0;
+    /** Ticks lived as an adult; Elder at CoopSpace.ELDER_AGE. */
+    private int ageTicks = 0;
+    private com.pryuan.mcslime.ranch.CorralZoneSavedData.@org.jetbrains.annotations.Nullable CorralZone cachedCoop;
 
     public SRChickenEntity(EntityType<? extends SRChickenEntity> type, Level level) {
         super(type, level);
@@ -124,8 +127,22 @@ public class SRChickenEntity extends PathfinderMob {
         ServerLevel serverLevel = (ServerLevel) this.level();
         if (vacPullTicks > 0 && --vacPullTicks == 0) this.entityData.set(DATA_VAC_PULLER, -1);
 
+        // Coop membership is looked up once a second (cheap enough for a flock)
+        if (this.tickCount % 20 == 0) cachedCoop = com.pryuan.mcslime.ranch.CoopSpace.coopAt(serverLevel, this);
+        if (cachedCoop != null && com.pryuan.mcslime.ranch.CoopSpace.isElder(this)
+                && cachedCoop.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR) && this.tickCount % 40 == 0) {
+            var fresh = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(serverLevel).find(cachedCoop.id()).orElse(cachedCoop);
+            com.pryuan.mcslime.ranch.CoopSpace.collectElder(serverLevel, this, fresh);
+            return;
+        }
+        if (!isBabyChickadoo() && !com.pryuan.mcslime.ranch.CoopSpace.isElder(this) && ++ageTicks >= com.pryuan.mcslime.ranch.CoopSpace.ELDER_AGE) {
+            setVariant(isRoostro() ? SRChickenBreed.ELDER.rooster : SRChickenBreed.ELDER.hen);   // grows old
+            ageTicks = 0;
+            playSound(McSlimeSounds.HEN_IDLE.get(), 0.8F, 0.7F);
+        }
         if (isBabyChickadoo()) {
             growTimer++;
+            if (cachedCoop != null && cachedCoop.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS)) growTimer++;   // Spring Grass: 2x
             if (growTimer >= 2400) {
                 SRChickenBreed breed = getBreed();
                 setVariant(breed.rooster != null && random.nextFloat() < 0.25F ? breed.rooster : breed.hen);
@@ -145,9 +162,11 @@ public class SRChickenEntity extends PathfinderMob {
         if (!isHen()) return false;
         SRChickenBreed breed = getBreed();
         if (breed.chick == null) return false; // Elder hens no longer lay
+        var coop = com.pryuan.mcslime.ranch.CoopSpace.coopAt(level, this);
+        if (coop != null) return com.pryuan.mcslime.ranch.CoopSpace.coopBreed(level, this, coop);
         List<SRChickenEntity> nearby = level.getEntitiesOfClass(SRChickenEntity.class, getBoundingBox().inflate(6.0D));
         if (nearby.size() >= 10) return false; // SR2 overcrowding check
-        boolean hasRoostro = nearby.stream().anyMatch(SRChickenEntity::isRoostro);
+        boolean hasRoostro = nearby.stream().anyMatch(c -> c.isRoostro() && !com.pryuan.mcslime.ranch.CoopSpace.isElder(c));
         if (!hasRoostro) return false;
 
         SRChickenEntity chick = McSlimeEntities.getChickenType(breed.chick).create(level, EntitySpawnReason.BREEDING);
@@ -168,6 +187,7 @@ public class SRChickenEntity extends PathfinderMob {
         out.putString("Variant", getVariant());
         out.putInt("BreedTimer", breedTimer);
         out.putInt("GrowTimer", growTimer);
+        out.putInt("AgeTicks", ageTicks);
     }
 
     public void boostBreedTimer(int ticks) {
@@ -210,5 +230,6 @@ public class SRChickenEntity extends PathfinderMob {
         setVariant(in.getStringOr("Variant", HEN_HEN));
         breedTimer = in.getIntOr("BreedTimer", 0);
         growTimer = in.getIntOr("GrowTimer", 0);
+        ageTicks = in.getIntOr("AgeTicks", 0);
     }
 }

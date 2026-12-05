@@ -18,8 +18,8 @@
 | 3 | Gordo | ⚠️ **所有 Gordo 都要餵 30 個才爆**，wiki SR2 依種類是 15／25／30／50。 | `GordoSlimeEntity DATA_GOAL=30`；wiki Gordo 表 |
 | 4 | Plort | ⚠️ **Plort 價格高低順序和 wiki 差很多**（例：Honey、Puddle 應和 Boom 同級；Dervish 應最貴）。 | 見 §4 對照表 |
 | 5 | 牧場 | ❌ **沒有焚化爐（Incinerator）**：連帶 Fire 沒灰可吃（#1）。 | wiki Ranch Buildings |
-| 6 | 牧場 | ❌ **沒有池塘（Pond）**：Puddle 史萊姆沒有專屬養法。 | 同上 |
-| 7 | 牧場 | ❌ **沒有雞舍（Coop）與穀倉（Silo）**。 | 同上 |
+| 6 | 牧場 | ✅（已補）~~沒有池塘（Pond）~~：Puddle 史萊姆沒有專屬養法。 | 同上 |
+| 7 | 牧場 | ✅（已補）~~沒有雞舍（Coop）與筒倉（Silo）~~。 | 同上 |
 | 8 | Gordo | ❌ **沒有 Gordo 誘捕器（Novice／Advanced／Master Gordo Snare）**，Gordo 打爆後無法再生。 | wiki Gordos |
 | 9 | 吸塵槍 | ❌ SR2 的升級大多沒有：Extra Tank、Tank Guard、Dash Boots、Heart Module、Regenerator、Power Core、Sureshot 等（Tank Booster、Jetpack、水槽有）。 | §11 |
 | 10 | 史萊姆行為 | ❌ 幾個招牌行為缺：Tabby 偷食物、Tangle 長花苞、Phosphor 曬太陽會消失、Batty 怕光、Feral Hunter Largo。 | §1.2 |
@@ -194,9 +194,9 @@
 |---|---|---|---|
 | Corral | High Walls、Music Box、Auto-Feeder、Air Net、Plort Collector、Solar Shield | 六項都有 | ✅ |
 | Garden | Nutrient Soil、Sprinkler、Scareslime | 三項都有 | ✅ |
-| Coop | High Walls、Spring Grass（長大快 2 倍）、Vitamizer（生蛋快）、Elder Collector | 雞會自動繁殖，但沒有雞舍與升級 | ❌ |
-| Silo | 最多 4 個儲存口 | 沒有 | ❌ |
-| Pond | Plort Collector | 沒有 | ❌ |
+| Coop | High Walls、Spring Grass（長大快 2 倍）、Vitamizer（生蛋快）、Elder Collector | 圍欄升級「雞舍」：有非長老公雞就生蛋、上限 12 隻；春草（小雞長大 ×2）、維他命燈（50% 生兩隻）、長老收集器（收長老雞、選單放出）；高牆沿用圍欄牆面升級 | ✅ |
+| Silo | 最多 4 個儲存口 | 筒倉方塊：1～4 埠口、每埠 3 格、每格 100 個；射進去自動存、右鍵取出、埠口螢幕顯示內容 | ✅ |
+| Pond | Plort Collector | 圍欄升級「池塘」：地板變水（離牆留邊），可裝圍欄的結晶收集器 | ✅ |
 | Incinerator | Ash Trough、Plort Collector | 圍欄升級「焚化空間」＋灰燼槽＋結晶收集器（收 Fire 結晶） | ✅ |
 | Range Exchange、Ranch House、7Zee、Starmail、Decorizer、Chime Changer | — | — | ➖ SR1 或非核心 |
 
@@ -282,3 +282,4 @@ wiki 有 83 個 SR2 裝置條目。模組目前只有牧場內的升級塔與精
 - 第 2 步（Fire 生態）已做：灰燼物品、焚化爐（燒食物／雞成灰燼）、灰燼槽（裝灰燼、餵 Fire）、Fire 離開棲地約 2 分鐘會熄滅消失、燃燒時碰到的食物與小雞會燒掉、其他史萊姆被燙開；水會讓火熄 30 秒。未做：焚化爐的 Plort Collector 升級、Fire 結晶碰水爆掉、Charcoal Brick 多產結晶。
 
 - 焚化爐改成圍欄升級「焚化空間」（任意形狀範圍，中央 SR2 焚化爐柱、餘燼地板、白藍矮牆）；結晶收集器升級：Fire 結晶不會被燒、會被收走，柱子亮綠色燈條、雷射牆變綠。
+- 第 3 步（其他牧場建築）已做：池塘（圍欄地板變水、可裝結晶收集器）、雞舍（草頂雞窩、棲木；春草、維他命燈、長老收集器三種升級，成年雞兩天後變長老雞）、筒倉（1～4 埠口、每埠 3 格 × 100 個，蹲下拿綠寶石右鍵加埠口 50/58/65）。未做：真空槍直接從筒倉吸東西出來（目前用空手右鍵取出）、漏斗接筒倉。

@@ -195,6 +195,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.INCINERATOR.get(),
                 com.pryuan.mcslime.client.render.IncineratorRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
+                com.pryuan.mcslime.client.render.SiloRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

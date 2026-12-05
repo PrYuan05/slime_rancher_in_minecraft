@@ -297,6 +297,75 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final Holder<Consumer<GameTestHelper>> FN_POND_COOP_SILO =
+            TEST_FUNCTIONS.register("pond_coop_silo", () -> McSlimeGameTests::testPondCoopSilo);
+
+    /** Step 3 ranch buildings: pond fill/drain, coop breeding + Vitamizer + Elder Collector, silo ports. */
+    private static void testPondCoopSilo(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        // --- Pond
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {
+            helper.setBlock(new BlockPos(x, -1, z), net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+        }
+        var c = helper.absolutePos(new BlockPos(4, 1, 4));
+        var pond = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 3.6, c.getY(), 1, false, false, false)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true);
+        int filled = com.pryuan.mcslime.ranch.PondSpace.fill(level, pond);
+        if (filled < 9 || !level.getFluidState(c.below()).is(net.minecraft.tags.FluidTags.WATER)) { helper.fail("pond should fill its floor with water, filled " + filled); return; }
+        if (!level.getBlockState(helper.absolutePos(new BlockPos(0, 0, 0))).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) { helper.fail("pond must stay inside its walls"); return; }
+        com.pryuan.mcslime.ranch.PondSpace.drain(level, pond);
+        if (!level.getBlockState(c.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) { helper.fail("draining the pond should give grass back"); return; }
+
+        // --- Coop with Vitamizer + Elder Collector
+        var coop = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 3.6, c.getY(), 1, false, false, false)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP, true)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER, true)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR, true);
+        data.addZone(coop);
+        try {
+            var hen = helper.spawn(McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN), 3, 1, 4);
+            hen.setNoAi(true);
+            if (com.pryuan.mcslime.ranch.CoopSpace.coopBreed(level, hen, coop)) { helper.fail("no roostro in the coop: no chicks"); return; }
+            var elderV = com.pryuan.mcslime.entity.chicken.SRChickenBreed.ELDER.rooster;
+            var elder = helper.spawn(McSlimeEntities.getChickenType(elderV), 5, 1, 4);
+            elder.setVariant(elderV);
+            elder.setNoAi(true);
+            if (com.pryuan.mcslime.ranch.CoopSpace.coopBreed(level, hen, coop)) { helper.fail("an elder roostro must not breed"); return; }
+            var roo = helper.spawn(McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO), 4, 1, 3);
+            roo.setNoAi(true);
+            int before = com.pryuan.mcslime.ranch.CoopSpace.flock(level, coop).size();
+            int laid = 0;
+            for (int i = 0; i < 6; i++) if (com.pryuan.mcslime.ranch.CoopSpace.coopBreed(level, hen, coop)) laid++;
+            int after = com.pryuan.mcslime.ranch.CoopSpace.flock(level, coop).size();
+            if (laid < 3 || after - before < 6) { helper.fail("6 lays should give at least 6 chicks, got " + (after - before)); return; }
+            if (after > com.pryuan.mcslime.ranch.CoopSpace.MAX_FLOCK) { helper.fail("coop flock must stop at 12"); return; }
+            com.pryuan.mcslime.ranch.CoopSpace.collectElder(level, elder, coop);
+            var stored = data.find(coop.id()).orElseThrow();
+            if (elder.isAlive() || stored.elderStored() != 1) { helper.fail("Elder Collector should take the elder in"); return; }
+        } finally {
+            data.removeZone(coop.id());
+        }
+
+        // --- Silo
+        BlockPos siloRel = new BlockPos(7, 1, 7);
+        helper.setBlock(siloRel, McSlimeBlocks.SILO.get());
+        if (!(level.getBlockEntity(helper.absolutePos(siloRel)) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) { helper.fail("silo block entity missing"); return; }
+        if (silo.slotCount() != 3) { helper.fail("a new silo has 1 port = 3 slots"); return; }
+        int in = silo.insert(new ItemStack(McSlimeItems.PINK_PLORT.get(), 64)) + silo.insert(new ItemStack(McSlimeItems.PINK_PLORT.get(), 64));
+        if (in != 128 || silo.countAt(0) != 100 || silo.countAt(1) != 28) { helper.fail("silo slots hold 100 each: " + silo.countAt(0) + "/" + silo.countAt(1)); return; }
+        silo.insert(new ItemStack(McSlimeItems.POGOFRUIT.get(), 5));
+        if (silo.insert(new ItemStack(McSlimeItems.FIRE_PLORT.get(), 1)) != 0) { helper.fail("a 1-port silo only has 3 kinds of room"); return; }
+        level.setBlock(helper.absolutePos(siloRel), level.getBlockState(helper.absolutePos(siloRel)).setValue(com.pryuan.mcslime.block.SiloBlock.PORTS, 2), 3);
+        if (silo.slotCount() != 6) { helper.fail("2 ports should give 6 slots"); return; }
+        var shot = helper.spawnItem(McSlimeItems.FIRE_PLORT.get(), 7.5F, 1.5F, 7.5F);
+        if (silo.absorbItems(level) != 1 || shot.isAlive()) { helper.fail("a plort shot into the silo should be stored"); return; }
+        ItemStack out = silo.extract(0, 64);
+        if (out.isEmpty() || out.getCount() + silo.countAt(0) != 100) { helper.fail("taking out should give one stack"); return; }
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
             TEST_FUNCTIONS.register("crystal_spikes", () -> McSlimeGameTests::testCrystalSpikes);
 
@@ -347,6 +416,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gold_and_lucky", FN_GOLD_AND_LUCKY.key());
         register(event, env, emptyStructure, "fire_ecology", FN_FIRE_ECOLOGY.key());
         register(event, env, emptyStructure, "incinerator_space", FN_INCINERATOR_SPACE.key());
+        register(event, env, emptyStructure, "pond_coop_silo", FN_POND_COOP_SILO.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

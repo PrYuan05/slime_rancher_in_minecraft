@@ -98,6 +98,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.GARDEN_DOME_ITEM.get());
                         out.accept(McSlimeItems.INCINERATOR_ITEM.get());
                         out.accept(McSlimeItems.ASH_TROUGH_ITEM.get());
+                        out.accept(McSlimeItems.SILO_ITEM.get());
                         out.accept(McSlimeItems.ASH.get());
                         out.accept(McSlimeItems.PLORT_COLLECTOR_ITEM.get());
                         out.accept(McSlimeItems.AUTO_FEEDER_ITEM.get());

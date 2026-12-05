@@ -42,11 +42,32 @@ public class CorralZoneSavedData extends SavedData {
             boolean solarShield,
             int tierLevel,
             int wallLevel,
-            boolean incinerator
+            boolean incinerator,
+            int buildFlags,
+            int elderStored
     ) {
+        /** buildFlags bits: the corral turned into a Pond / Coop, and the Coop's own upgrades. */
+        public static final int POND = 1, COOP = 2, SPRING_GRASS = 4, VITAMIZER = 8, ELDER_COLLECTOR = 16;
+
         public CorralZone(String id, boolean circle, List<Vertex2D> vertices, double centerX, double centerZ, double radius,
                           double baseY, boolean highWalls, boolean airNet, boolean solarShield, int tierLevel, int wallLevel) {
-            this(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, wallLevel, false);
+            this(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, wallLevel, false, 0, 0);
+        }
+
+        public boolean has(int flag) { return (buildFlags & flag) != 0; }
+        public boolean pond() { return has(POND); }
+        public boolean coop() { return has(COOP); }
+        /** A corral can be only one kind of building: plain, Incinerator, Pond or Coop. */
+        public boolean isPlainCorral() { return !incinerator && !pond() && !coop(); }
+
+        public CorralZone withFlag(int flag, boolean on) {
+            int f = on ? (buildFlags | flag) : (buildFlags & ~flag);
+            if (flag == COOP && !on) f &= ~(SPRING_GRASS | VITAMIZER | ELDER_COLLECTOR);
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, effectiveWallLevel(), incinerator, f, elderStored);
+        }
+
+        public CorralZone withElderStored(int n) {
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, effectiveWallLevel(), incinerator, buildFlags, Math.max(0, n));
         }
 
         public static final Codec<CorralZone> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -62,7 +83,9 @@ public class CorralZoneSavedData extends SavedData {
                 Codec.BOOL.fieldOf("solar_shield").forGetter(CorralZone::solarShield),
                 Codec.INT.fieldOf("tier").forGetter(CorralZone::tierLevel),
                 Codec.INT.optionalFieldOf("wall_level", 0).forGetter(CorralZone::wallLevel),
-                Codec.BOOL.optionalFieldOf("incinerator", false).forGetter(CorralZone::incinerator)
+                Codec.BOOL.optionalFieldOf("incinerator", false).forGetter(CorralZone::incinerator),
+                Codec.INT.optionalFieldOf("build_flags", 0).forGetter(CorralZone::buildFlags),
+                Codec.INT.optionalFieldOf("elder_stored", 0).forGetter(CorralZone::elderStored)
         ).apply(inst, CorralZone::new));
 
         /** Wall upgrade level 1..3 (old saves: highWalls -> 2). */
@@ -82,19 +105,19 @@ public class CorralZoneSavedData extends SavedData {
 
         public CorralZone withWallLevel(int level) {
             int lv = Math.max(1, Math.min(MAX_WALL_LEVEL, level));
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, lv >= 2, airNet, solarShield, tierLevel, lv, incinerator);
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, lv >= 2, airNet, solarShield, tierLevel, lv, incinerator, buildFlags, elderStored);
         }
 
         public CorralZone withAirNet(boolean on) {
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, on, solarShield, tierLevel, effectiveWallLevel(), incinerator);
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, on, solarShield, tierLevel, effectiveWallLevel(), incinerator, buildFlags, elderStored);
         }
 
         public CorralZone withSolarShield(boolean on) {
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, on, tierLevel, effectiveWallLevel(), incinerator);
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, on, tierLevel, effectiveWallLevel(), incinerator, buildFlags, elderStored);
         }
 
         public CorralZone withIncinerator(boolean on) {
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, effectiveWallLevel(), on);
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, effectiveWallLevel(), on, buildFlags, elderStored);
         }
 
         /** Emeralds spent on this corral's upgrades (refund base when removing). */
@@ -104,6 +127,11 @@ public class CorralZoneSavedData extends SavedData {
             if (airNet) v += AIR_NET_COST;
             if (solarShield) v += SOLAR_SHIELD_COST;
             if (incinerator) v += INCINERATOR_COST;
+            if (pond()) v += POND_COST;
+            if (coop()) v += COOP_COST;
+            if (has(SPRING_GRASS)) v += SPRING_GRASS_COST;
+            if (has(VITAMIZER)) v += VITAMIZER_COST;
+            if (has(ELDER_COLLECTOR)) v += ELDER_COLLECTOR_COST;
             return v;
         }
 
@@ -131,6 +159,18 @@ public class CorralZoneSavedData extends SavedData {
     public static final int SOLAR_SHIELD_COST = 25;
     /** Turning a corral into an Incinerator space (central incinerator + ember floor). */
     public static final int INCINERATOR_COST = 35;
+    /** SR2 prices / 10: Pond 450, Coop 250, Spring Grass 600, Vitamizer 700, Elder Collector 1300. */
+    public static final int POND_COST = 45, COOP_COST = 25, SPRING_GRASS_COST = 60, VITAMIZER_COST = 70, ELDER_COLLECTOR_COST = 130;
+
+    /** The Coop / Pond / Incinerator corral containing (x, z) near height y, or null. */
+    public static @org.jetbrains.annotations.Nullable CorralZone zoneAt(ServerLevel level, double x, double y, double z,
+                                                                       java.util.function.Predicate<CorralZone> kind) {
+        for (CorralZone zn : get(level).zones) {
+            if (!kind.test(zn) || !isInsideHorizontally(zn, x, z)) continue;
+            if (y >= zn.baseY() - 6 && y <= zn.baseY() + zn.wallHeight() + 6) return zn;
+        }
+        return null;
+    }
 
     public static int wallUpgradeCost(int toLevel) {
         return toLevel == 2 ? 20 : (toLevel == 3 ? 40 : 0);

@@ -1187,6 +1187,56 @@ public final class StageCaptureHelper {
                 com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(lv);
             });
         }
+        // 第 3 步牧場建築：左邊雞舍（春草＋維他命燈＋長老收集器）、右邊池塘、中間筒倉，MCSLIME_RANCH3=1
+        if (t == 4 && System.getenv("MCSLIME_RANCH3") != null) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var V = (java.util.function.BiFunction<Double, Double, com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D>) com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D::new;
+                var coop = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-8.5, -10.0), V.apply(-1.5, -10.0), V.apply(-1.5, -3.0), V.apply(-8.5, -3.0)),
+                                groundY, 2, false, false, false)
+                        .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP, true)
+                        .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS, true)
+                        .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER, true)
+                        .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR, true)
+                        .withElderStored(3);
+                var pond = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(0.8, -10.0), V.apply(7.5, -10.0), V.apply(7.5, -3.0), V.apply(0.8, -3.0)),
+                        groundY, 1, false, false, false).withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true);
+                var d = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(lv);
+                d.addZone(coop); d.addZone(pond);
+                com.pryuan.mcslime.ranch.PondSpace.fill(lv, pond);
+                String[] vs = {com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO,
+                        com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO, com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN};
+                for (int i = 0; i < vs.length; i++) {
+                    var ch = McSlimeEntities.getChickenType(vs[i]).create(lv, EntitySpawnReason.COMMAND);
+                    if (ch == null) continue;
+                    ch.setVariant(vs[i]); ch.setNoAi(true);
+                    ch.setPos(-6.8 + i * 1.2, groundY, -4.6 - (i % 2) * 0.8); ch.setYRot(180.0F); ch.setYBodyRot(180.0F); ch.setYHeadRot(180.0F);
+                    lv.addFreshEntity(ch);
+                }
+                var sp = net.minecraft.core.BlockPos.containing(-0.4, groundY, -9.0);
+                lv.setBlock(sp, com.pryuan.mcslime.registry.McSlimeBlocks.SILO.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.SiloBlock.PORTS, 4).setValue(com.pryuan.mcslime.block.SiloBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+                if (lv.getBlockEntity(sp) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
+                    silo.insert(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), 64));
+                    silo.insert(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), 23));
+                    for (int k = 0; k < 3; k++) silo.insert(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.POGOFRUIT.get(), 10));
+                }
+                com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(lv);
+            });
+        }
+        if (System.getenv("MCSLIME_RANCH3") != null) {   // own camera path for the ranch buildings
+            double g = groundY;
+            switch (t) {
+                case 30 -> setCamera(server, -0.3, g + 6.5, 3.5, 180.0F, 38.0F);
+                case 42 -> { grab(mc, "ranch3_overview.png"); setCamera(server, -5.0, g + 2.6, -0.6, 180.0F, 22.0F); }
+                case 54 -> { grab(mc, "ranch3_coop.png"); setCamera(server, -0.5, g - 0.7, -6.3, 180.0F, 14.0F); }
+                case 66 -> { grab(mc, "ranch3_silo.png"); setCamera(server, 4.2, g + 3.0, -0.8, 180.0F, 30.0F); }
+                case 78 -> grab(mc, "ranch3_pond.png");
+                case 82 -> mc.stop();
+                default -> { }
+            }
+            return;
+        }
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
         if (t < T0) return;
         if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }

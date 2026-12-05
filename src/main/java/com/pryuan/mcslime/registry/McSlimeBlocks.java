@@ -68,6 +68,8 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("incinerator", com.pryuan.mcslime.block.IncineratorBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.AshTroughBlock> ASH_TROUGH =
             BLOCKS.registerBlock("ash_trough", com.pryuan.mcslime.block.AshTroughBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.SiloBlock> SILO =
+            BLOCKS.registerBlock("silo", com.pryuan.mcslime.block.SiloBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.CrystalSpikeBlock> CRYSTAL_SPIKE =
             BLOCKS.registerBlock("crystal_spike", com.pryuan.mcslime.block.CrystalSpikeBlock::new);
 

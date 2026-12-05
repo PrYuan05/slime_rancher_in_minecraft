@@ -59,5 +59,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.ASH_TROUGH.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.SiloBlockEntity>> SILO =
+            BLOCK_ENTITIES.register("silo", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.SiloBlockEntity::new,
+                    McSlimeBlocks.SILO.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }
