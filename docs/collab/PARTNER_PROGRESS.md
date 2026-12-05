@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:05:24 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:13:24 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1f49f51` (`1f49f5142ae0428f7ea440b1c12291ee8b08df4a`)
+- **HEAD Commit**: `d2fae59` (`d2fae59410cd4a7bad734a6691e9f45f91d0ee83`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -148,6 +148,8 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d2fae59` (2026-12-05) fix: ash side as standalone texture single face (no flicker), fringe on dirt vertical faces — Claude
+- `e96d191` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1f49f51` (2026-12-05) fix: ash fringe only on faces not bordering the dirt below — Claude
 - `bb5fd35` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `2159260` (2026-12-05) fix: ash side uses side tile with inset UVs (no flicker/stretch); fringe where ash meets dirt — Claude
@@ -156,6 +158,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `0135f6b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1e26908` (2026-12-05) fix: virtual ash skirts inset so they no longer flicker against block faces — Claude
 - `5a661b6` (2026-12-05) fix: riser faces no longer coplanar with curbs (texture flicker) — Claude
-- `34a4d2f` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `3d95320` (2026-12-05) fix: walls only lift where a block really touches the wall line — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
