@@ -580,6 +580,5 @@
   "message.mcslime.gordo_snare.baited": "已放上誘餌：%s，Gordo 過一會兒就會出現",
   "message.mcslime.gordo_snare.empty": "拿史萊姆食物對誘捕器右鍵放上誘餌",
   "message.mcslime.gordo_snare.waiting": "誘餌：%s（大約還要 %s 秒）",
-  "block.mcslime.ash_layer": "灰燼層",
-  "block.mcslime.ash_block": "灰燼方塊"
+  "block.mcslime.ash_layer": "灰燼層"
 }

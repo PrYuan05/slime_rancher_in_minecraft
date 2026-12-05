@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:47:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:47:50 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `2ebd7fe` (`2ebd7fe430d3d2ac27b3ca67d9ccae0d5c66cccc`)
+- **HEAD Commit**: `0e6d24f` (`0e6d24f4fc287c9acecaf803be328248c72fc4ce`)
 - **Base `origin/main` Commit**: `98b88a6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -147,12 +147,8 @@ A	src/main/resources/data/mcslime/recipe/ash_layer.json
 A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `0e6d24f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `7042b35` (2026-12-05) feat: per-face texel UVs for facilities, replaced-block restore, ash layer — Claude
 - `23e4e68` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -162,5 +158,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `7ed551a` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e31e9f5` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1c467de` (2026-12-05) feat: Tangle pods show the mod fruit or veggie they will drop — Claude
-- `7555b26` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -1187,9 +1187,8 @@ public final class StageCaptureHelper {
                 // ash on the ground just outside the curb: layers 1..4 and a full block
                 for (int i = 0; i < 4; i++) {
                     var ap = net.minecraft.core.BlockPos.containing(-1.0 + i, groundY, -1.0);
-                    for (int k = 0; k <= i; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, ap, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
+                    for (int k = 0; k < new int[]{1, 4, 9, 16}[i]; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, ap, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
                 }
-                lv.setBlock(net.minecraft.core.BlockPos.containing(3.0, groundY, -1.0), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_BLOCK.get().defaultBlockState(), 3);
                 com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(lv);
             });
         }
@@ -1204,6 +1203,8 @@ public final class StageCaptureHelper {
                     var p = net.minecraft.core.BlockPos.containing(-1.5 + i * 1.5, groundY, -1.5);
                     lv.setBlock(p, snares.get(i).defaultBlockState().setValue(com.pryuan.mcslime.block.GordoSnareBlock.BAITED, i > 0), 3);
                 }
+                for (int[] ap : new int[][]{{-2, -3, 1}, {-1, -3, 4}, {0, -3, 9}, {1, -3, 16}, {-1, -2, 2}, {0, -2, 6}})   // ash layers: x, z, height
+                    for (int k = 0; k < ap[2]; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, net.minecraft.core.BlockPos.containing(ap[0] + 0.5, groundY, ap[1] + 0.5), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
                 for (int i = 0; i < 3; i++) {
                     BaseSlimeEntity tg = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
                     if (tg == null) continue;

@@ -1,28 +1,168 @@
 {
-  "variants": {
-    "layers=1": {
-      "model": "mcslime:block/ash_layer_height2"
+  "multipart": [
+    {
+      "when": {
+        "layers": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height1"
+      }
     },
-    "layers=2": {
-      "model": "mcslime:block/ash_layer_height4"
+    {
+      "when": {
+        "layers": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height2"
+      }
     },
-    "layers=3": {
-      "model": "mcslime:block/ash_layer_height6"
+    {
+      "when": {
+        "layers": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height3"
+      }
     },
-    "layers=4": {
-      "model": "mcslime:block/ash_layer_height8"
+    {
+      "when": {
+        "layers": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height4"
+      }
     },
-    "layers=5": {
-      "model": "mcslime:block/ash_layer_height10"
+    {
+      "when": {
+        "layers": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height5"
+      }
     },
-    "layers=6": {
-      "model": "mcslime:block/ash_layer_height12"
+    {
+      "when": {
+        "layers": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height6"
+      }
     },
-    "layers=7": {
-      "model": "mcslime:block/ash_layer_height14"
+    {
+      "when": {
+        "layers": "7"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height7"
+      }
     },
-    "layers=8": {
-      "model": "mcslime:block/ash_layer_height16"
+    {
+      "when": {
+        "layers": "8"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height8"
+      }
+    },
+    {
+      "when": {
+        "layers": "9"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height9"
+      }
+    },
+    {
+      "when": {
+        "layers": "10"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height10"
+      }
+    },
+    {
+      "when": {
+        "layers": "11"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height11"
+      }
+    },
+    {
+      "when": {
+        "layers": "12"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height12"
+      }
+    },
+    {
+      "when": {
+        "layers": "13"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height13"
+      }
+    },
+    {
+      "when": {
+        "layers": "14"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height14"
+      }
+    },
+    {
+      "when": {
+        "layers": "15"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height15"
+      }
+    },
+    {
+      "when": {
+        "layers": "16"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height16"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 270
+      }
     }
-  }
+  ]
 }

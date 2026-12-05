@@ -1,0 +1,33 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "mcslime:block/ash_fringe",
+    "fringe": "mcslime:block/ash_fringe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.05,
+        -4
+      ],
+      "to": [
+        16,
+        0.05,
+        0
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#fringe",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

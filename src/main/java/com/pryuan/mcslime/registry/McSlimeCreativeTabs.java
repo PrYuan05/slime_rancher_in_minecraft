@@ -99,7 +99,6 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.INCINERATOR_ITEM.get());
                         out.accept(McSlimeItems.ASH_TROUGH_ITEM.get());
                         out.accept(McSlimeItems.ASH_LAYER_ITEM.get());
-                        out.accept(McSlimeItems.ASH_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.SILO_ITEM.get());
                         out.accept(McSlimeItems.NOVICE_GORDO_SNARE_ITEM.get());
                         out.accept(McSlimeItems.ADVANCED_GORDO_SNARE_ITEM.get());
