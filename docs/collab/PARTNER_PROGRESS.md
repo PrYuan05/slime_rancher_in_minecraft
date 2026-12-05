@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:57:38 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:01:00 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `78285c0` (`78285c09c8aadfb101f7bde21dd34cc56b90895d`)
+- **HEAD Commit**: `6e7d6c8` (`6e7d6c8a42ad5750a44413da7a96147747383204`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -108,6 +108,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `6e7d6c8` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `78285c0` (2026-12-05) feat: hungry Fire slimes eat ash layers off the ground — Claude
 - `70d2975` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `9dbc9b1` (2026-12-05) feat: incinerator ash store shown as ash layers over the ember floor; fix base leg flicker — Claude
@@ -117,5 +118,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
 - `0840d6b` (2026-12-05) art: ash layer texture follows vanilla gravel structure — Claude
 - `04f5cc5` (2026-12-05) feat: ash fringe corners and terrain-following edges; framed ash item icon — Claude
-- `003018c` (2026-12-05) feat: ash layer up to 16 high with feathered edges, remove ash block — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
