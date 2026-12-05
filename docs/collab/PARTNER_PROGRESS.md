@@ -73,22 +73,18 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:57:16 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:57:34 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `e31e9f5` (`e31e9f53c6eaf172b1e4f16c27581961b009e0b1`)
+- **HEAD Commit**: `7ed551a` (`7ed551a6178562b801f7dc782d3265675bca0fd5`)
 - **Base `origin/main` Commit**: `e31e9f5` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
-```
-
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
+M	docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7ed551a` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e31e9f5` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1c467de` (2026-12-05) feat: Tangle pods show the mod fruit or veggie they will drop — Claude
 - `7555b26` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -98,5 +94,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `d0ea2bf` (2026-12-05) feat: Gordo Snares, Gold Gordo and the step 5 slime behaviours — Claude
 - `a8296c1` (2026-12-05) revert: restore the original cuberry and Tarr scarecrow textures — Claude
 - `60d707f` (2026-12-05) feat: silo works with hoppers and the Vacpack; TV scan band back; cuberry and Tarr scarecrow redrawn — Claude
-- `3802a91` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
