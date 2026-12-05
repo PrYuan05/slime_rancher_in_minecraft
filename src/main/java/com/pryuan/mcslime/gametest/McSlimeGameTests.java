@@ -243,6 +243,12 @@ public final class McSlimeGameTests {
         if (!com.pryuan.mcslime.slime.SlimeFoodRegistry.isSlimeEdibleItem(com.pryuan.mcslime.slime.SlimeDiet.ASH, "mcslime", "ash")) {
             helper.fail("fire slimes must eat ash"); return;
         }
+        if (com.pryuan.mcslime.block.IncineratorBlockEntity.ashFor(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS)) != 1
+                || com.pryuan.mcslime.block.IncineratorBlockEntity.ashFor(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD)) != 1
+                || com.pryuan.mcslime.block.IncineratorBlockEntity.ashFor(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE)) != 0
+                || com.pryuan.mcslime.block.IncineratorBlockEntity.ashFor(new net.minecraft.world.item.ItemStack(McSlimeItems.ASH.get())) >= 0) {
+            helper.fail("wood and food make ash, other items burn away without ash, ash itself is fireproof"); return;
+        }
         var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 4, 1, 3);
         if (!fire.isFireLit()) { helper.fail("fire should start lit"); return; }
         fire.splashWithWater();

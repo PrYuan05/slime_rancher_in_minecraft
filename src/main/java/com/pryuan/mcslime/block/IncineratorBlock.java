@@ -48,7 +48,7 @@ public class IncineratorBlock extends Block implements EntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         int ash = IncineratorBlockEntity.ashFor(stack);
-        if (ash < 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (ash <= 0) return InteractionResult.TRY_WITH_EMPTY_HAND;   // only things that make ash are burnt from the hand
         if (level instanceof ServerLevel sl) {
             int n = player.isShiftKeyDown() ? stack.getCount() : 1;
             if (!player.getAbilities().instabuild) stack.shrink(n);

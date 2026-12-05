@@ -93,15 +93,31 @@ public class IncineratorBlockEntity extends BlockEntity {
         return amount;
     }
 
-    /** Ash produced by burning one of this item: 1 for SR2 fruit/veggies/meat, 0 for plorts, -1 = won't burn. */
+    /**
+     * Ash produced by burning one of this item: 1 each for SR2 fruit/veggies/meat, vanilla food and wooden things (logs, planks,
+     * sticks, wooden tools...), 0 for everything else (it just burns away), -1 = fireproof (Ash itself).
+     */
     public static int ashFor(ItemStack stack) {
         if (stack.isEmpty()) return -1;
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!McSlimeMod.MODID.equals(key.getNamespace())) return -1;
-        if (key.getPath().endsWith("_plort")) return 0;
-        SlimeDiet cat = SlimeFoodRegistry.getFoodCategory(key.getNamespace(), key.getPath());
-        if (cat == SlimeDiet.FRUIT || cat == SlimeDiet.VEGGIE || cat == SlimeDiet.MEAT) return 1;
-        return -1;
+        if (McSlimeMod.MODID.equals(key.getNamespace())) {
+            if (key.getPath().equals("ash")) return -1;
+            if (key.getPath().endsWith("_plort")) return 0;
+            SlimeDiet cat = SlimeFoodRegistry.getFoodCategory(key.getNamespace(), key.getPath());
+            return cat == SlimeDiet.FRUIT || cat == SlimeDiet.VEGGIE || cat == SlimeDiet.MEAT ? 1 : 0;
+        }
+        return stack.has(net.minecraft.core.component.DataComponents.FOOD) || isWooden(stack) ? 1 : 0;
+    }
+
+    private static boolean isWooden(ItemStack stack) {
+        if (stack.is(net.minecraft.tags.ItemTags.LOGS) || stack.is(net.minecraft.tags.ItemTags.PLANKS)
+                || stack.is(net.minecraft.tags.ItemTags.WOODEN_SLABS) || stack.is(net.minecraft.tags.ItemTags.WOODEN_STAIRS)
+                || stack.is(net.minecraft.tags.ItemTags.WOODEN_FENCES) || stack.is(net.minecraft.tags.ItemTags.WOODEN_DOORS)
+                || stack.is(net.minecraft.tags.ItemTags.WOODEN_BUTTONS) || stack.is(net.minecraft.tags.ItemTags.WOODEN_PRESSURE_PLATES)
+                || stack.is(net.minecraft.tags.ItemTags.WOODEN_TRAPDOORS) || stack.is(net.minecraft.tags.ItemTags.SIGNS)
+                || stack.is(net.minecraft.tags.ItemTags.BOATS) || stack.is(net.minecraft.world.item.Items.STICK)) return true;
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return path.startsWith("wooden_") || path.endsWith("_wood") || path.endsWith("_hyphae") || path.equals("bowl") || path.equals("barrel") || path.equals("chest");
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos) {
@@ -114,13 +130,13 @@ public class IncineratorBlockEntity extends BlockEntity {
     /** Burns everything burnable sitting in the bowl right now. */
     public static void burnContents(ServerLevel level, BlockPos pos) {
         // anything touching the column (body + flame tube, ~3 blocks tall)
-        AABB inside = new AABB(pos.getX() - 0.05, pos.getY() + 0.2, pos.getZ() - 0.05,
-                pos.getX() + 1.05, pos.getY() + 3.0, pos.getZ() + 1.05);
+        AABB inside = new AABB(pos.getX() - 2.0, pos.getY() - 0.5, pos.getZ() - 2.0,
+                pos.getX() + 3.0, pos.getY() + 4.5, pos.getZ() + 3.0);   // 5x5 around the column, so thrown items don't have to hit it dead on
         int ash = 0;
         boolean burned = false;
         for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, inside)) {
             int per = ashFor(it.getItem());
-            if (per < 0) continue;
+            if (per < 0 || BuiltInRegistries.ITEM.getKey(it.getItem().getItem()).getPath().equals("fire_plort")) continue;   // Fire plorts survive, as in the space
             ash += per * it.getItem().getCount();
             it.discard();
             burned = true;
