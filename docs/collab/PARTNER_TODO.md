@@ -49,7 +49,7 @@
 - [ ] 各區的採集資源（SR2 共 21 種，先做這兩區會用到的）
 
 ## 每次做完的固定流程
-1. `./gradlew build runGameTestServer`（目前 22 個測試全過）。）。
+1. `./gradlew build runGameTestServer`（目前 22 個測試全過）。
 2. 實機截圖確認（牧場：`MCSLIME_RANCH3=1 MCSLIME_AUDIT_ONLY=pink`；焚化爐：`MCSLIME_INCSHOT=1 MCSLIME_AUDIT_ONLY=fire`），截圖放 `docs/collab/`。
 3. 更新 `WIKI_GAP_REPORT.md` 的進度紀錄與本清單。
 4. 提交到 `partner/ai-collab`，`PARTNER_PROGRESS.md` 另外單獨提交「docs: partner auto-sync telemetry」。
