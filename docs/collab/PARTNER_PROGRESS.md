@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 19:54:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:05:50 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f97ccda` (`f97ccda24fe9fb9410da9e269f4692eb14874bf3`)
+- **HEAD Commit**: `0174ffd` (`0174ffdabb7e0c7abfed01db8d6749363d0b4c1c`)
 - **Base `origin/main` Commit**: `318564e` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -87,11 +87,13 @@ M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeSkillVisuals.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
 - `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
 - `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
 - `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
@@ -101,5 +103,4 @@ M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 - `ca43183` (2026-12-04) art: Honey crown brown, Sloomber shorter dome — Claude
 - `f4368e9` (2026-12-04) art: recolor slimes/plorts toward wiki references, crystal facets cyan — Claude
 - `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
-- `4387cbb` (2026-12-04) docs(art): wiki appearance audit (slimes, Gordos, plorts) with comparison sheets; audit_all capture stage — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
