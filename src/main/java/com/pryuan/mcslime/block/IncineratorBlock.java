@@ -59,6 +59,21 @@ public class IncineratorBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level instanceof ServerLevel sl && sl.getBlockEntity(pos) instanceof IncineratorBlockEntity be) {
+            int got = be.takeAsh(64);
+            if (got > 0) {
+                ItemStack out = new ItemStack(com.pryuan.mcslime.registry.McSlimeItems.ASH.get(), got);
+                player.getInventory().add(out);
+                if (!out.isEmpty()) IncineratorBlockEntity.dropAsh(sl, pos, out.getCount());
+                sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.SAND_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.9F);
+            }
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.incinerator.ash", be.getAshStored(), IncineratorBlockEntity.MAX_ASH));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new IncineratorBlockEntity(pos, state);
     }

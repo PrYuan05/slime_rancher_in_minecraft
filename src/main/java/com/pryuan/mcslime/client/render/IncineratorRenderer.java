@@ -90,8 +90,10 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         for (int i = 0; i < 4; i++) {
             double a = Math.PI / 4 + i * Math.PI / 2;
             float c = (float) Math.cos(a), s = (float) Math.sin(a);
-            leg(pose, vc, c, s, 0.08F, 0.40F, 0.74F, 0.58F, 0.17F, 0.16F, 0.08F, 0.38F, BLUE, light);
-            leg(pose, vc, c, s, 0.40F, 0.58F, 0.62F, 0.36F, 0.16F, 0.12F, 0.38F, 1.02F, WHITE, light);
+            // the boot's top is covered by the fin (no top face: it would sit coplanar with the fin's underside),
+            // and the fin's inner and outer faces no longer cross each other (they used to, which flickered)
+            leg(pose, vc, c, s, 0.27F, 0.40F, 0.74F, 0.62F, 0.17F, 0.16F, 0.08F, 0.38F, BLUE, false, light);
+            leg(pose, vc, c, s, 0.40F, 0.27F, 0.62F, 0.36F, 0.16F, 0.12F, 0.38F, 1.02F, WHITE, true, light);
         }
         // collar under the tube
         cylinder(pose, vc, 0, 0.98F, 0.44F, 0.44F, 0.16F, WHITE, 1, 1, 1, light, false);
@@ -352,7 +354,7 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
      */
     private static void leg(PoseStack.Pose pose, VertexConsumer vc, float c, float s,
                             float rIn0, float rIn1, float rOut0, float rOut1, float w0, float w1, float y0, float y1,
-                            int region, int light) {
+                            int region, boolean topFace, int light) {
         float tx = -s, tz = c;
         float[][] b = {
                 {c * rIn0 - tx * w0, y0, s * rIn0 - tz * w0}, {c * rIn0 + tx * w0, y0, s * rIn0 + tz * w0},
@@ -364,7 +366,7 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         face(pose, vc, b[3], b[2], u[2], u[3], region, 1.0F, c, 0.3F, s, light);
         face(pose, vc, b[2], b[1], u[1], u[2], region, 0.92F, tx, 0, tz, light);
         face(pose, vc, b[0], b[3], u[3], u[0], region, 0.92F, -tx, 0, -tz, light);
-        face(pose, vc, u[0], u[3], u[2], u[1], top(region), 0.95F, 0, 1, 0, light);
+        if (topFace) face(pose, vc, u[0], u[3], u[2], u[1], top(region), 0.95F, 0, 1, 0, light);
         face(pose, vc, b[1], b[0], u[0], u[1], region, 0.85F, -c, 0, -s, light);
     }
 

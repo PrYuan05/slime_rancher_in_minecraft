@@ -186,15 +186,9 @@ def lime_strip():
 
 
 def ash_top():
-    rnd = random.Random(23)
-    g = canvas(ASH[2])
-    for _ in range(9):
-        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), rnd.randint(3, 6), ASH[3])
-    for _ in range(7):
-        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), rnd.randint(2, 4), ASH[1], hl=ASH[0], sh=ASH[4])
-    for _ in range(4):
-        x, y = rnd.randrange(16), rnd.randrange(16); put(g, x, y, ASH[5])
-    return g
+    """The incinerator floor's ash layer: the same gravel-style tile as the ash_layer block (textures/block/ash_layer_top.png)."""
+    im = Image.open(TEX + 'ash_layer_top.png').convert('RGBA')
+    return [[im.getpixel((x, y)) for x in range(16)] for y in range(16)]
 
 
 def region(img, r, size):

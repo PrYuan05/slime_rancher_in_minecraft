@@ -295,6 +295,13 @@ public final class McSlimeGameTests {
                 || trough.getAsh() != 1) { helper.fail("1 pogofruit should give 1 ash in the trough inside the corral"); return; }
         if (!fire.isAlive()) { helper.fail("fire slimes must not burn in the incinerator space"); return; }
         if (!habitat) { helper.fail("incinerator space should be fire habitat"); return; }
+        // the floor keeps the ash the troughs could not take, up to its maximum, shown as up to 16 layers
+        com.pryuan.mcslime.ranch.IncineratorSpace.outputAsh(level, center, zone, 700);
+        if (!(level.getBlockEntity(center) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib)
+                || ib.getAshStored() != com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH || ib.getAshLayers() != 16) {
+            helper.fail("incinerator floor should hold its maximum ash as 16 layers"); return;
+        }
+        if (ib.takeAsh(64) != 64 || ib.getAshLayers() != 14) { helper.fail("taking 64 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
         com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(level, zone);
         if (!level.getBlockState(center).is(net.minecraft.world.level.block.Blocks.SNOW)) { helper.fail("removing the incinerator should put the snow back, got " + level.getBlockState(center)); return; }
         // ash on the ground: layers stack like snow and count as Fire habitat

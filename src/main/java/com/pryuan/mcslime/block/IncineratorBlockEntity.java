@@ -8,6 +8,14 @@ import com.pryuan.mcslime.slime.SlimeDiet;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -24,8 +32,65 @@ public class IncineratorBlockEntity extends BlockEntity {
     /** Ash made from one chicken (SR2 chickens burn into more ash than a single crop). */
     public static final int ASH_PER_CHICKEN = 2;
 
+    /** Most ash the incinerator floor holds: 16 layers of 32. The floor shows it as ash layers rising over the embers. */
+    public static final int MAX_ASH = 512;
+    public static final int ASH_PER_LAYER = MAX_ASH / 16;
+
+    private int ashStored;
+
     public IncineratorBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.INCINERATOR.get(), pos, state);
+    }
+
+    public int getAshStored() { return ashStored; }
+
+    /** Whole ash layers (0..16) on the floor. */
+    public int getAshLayers() { return Math.min(16, (ashStored + ASH_PER_LAYER - 1) / ASH_PER_LAYER); }
+
+    /** Adds ash up to the maximum; returns how much was taken. */
+    public int addAsh(int n) {
+        int took = Math.max(0, Math.min(n, MAX_ASH - ashStored));
+        if (took > 0) { ashStored += took; sync(); }
+        return took;
+    }
+
+    public int takeAsh(int n) {
+        int took = Math.max(0, Math.min(n, ashStored));
+        if (took > 0) { ashStored -= took; sync(); }
+        return took;
+    }
+
+    private void sync() {
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        out.putInt("AshStored", ashStored);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        ashStored = in.getIntOr("AshStored", 0);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Puts what fits on the floor of the incinerator at pos; returns the rest. */
+    public static int store(ServerLevel level, BlockPos pos, int amount) {
+        if (amount > 0 && level.getBlockEntity(pos) instanceof IncineratorBlockEntity be) amount -= be.addAsh(amount);
+        return amount;
     }
 
     /** Ash produced by burning one of this item: 1 for SR2 fruit/veggies/meat, 0 for plorts, -1 = won't burn. */
@@ -88,6 +153,12 @@ public class IncineratorBlockEntity extends BlockEntity {
                 }
             }
         }
+        amount = store(level, pos, amount);
+        dropAsh(level, pos, amount);
+    }
+
+    /** Pops ash items out beside the incinerator. */
+    public static void dropAsh(ServerLevel level, BlockPos pos, int amount) {
         while (amount > 0) {
             int n = Math.min(64, amount);
             amount -= n;

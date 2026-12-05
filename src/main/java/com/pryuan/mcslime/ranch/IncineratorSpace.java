@@ -50,6 +50,7 @@ public final class IncineratorSpace {
         for (int dy = -3; dy <= 3; dy++) {
             BlockPos q = p.above(dy);
             if (level.getBlockState(q).is(McSlimeBlocks.INCINERATOR.get())) {
+                if (level.getBlockEntity(q) instanceof IncineratorBlockEntity be) IncineratorBlockEntity.dropAsh(level, q, be.takeAsh(IncineratorBlockEntity.MAX_ASH));
                 ReplacedBlocks.restore(level, q, st -> st.is(McSlimeBlocks.INCINERATOR.get()), Blocks.AIR.defaultBlockState());
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, q.getX() + 0.5, q.getY() + 1.0, q.getZ() + 0.5, 20, 0.3, 0.8, 0.3, 0.02);
             }
@@ -142,16 +143,8 @@ public final class IncineratorSpace {
                 }
             }
         }
-        while (amount > 0) {
-            int n = Math.min(64, amount);
-            amount -= n;
-            double ang = level.getRandom().nextDouble() * Math.PI * 2;
-            ItemEntity drop = new ItemEntity(level, center.getX() + 0.5 + Math.cos(ang) * 0.9, center.getY() + 0.4,
-                    center.getZ() + 0.5 + Math.sin(ang) * 0.9, new ItemStack(McSlimeItems.ASH.get(), n));
-            drop.setDeltaMovement(Math.cos(ang) * 0.12, 0.2, Math.sin(ang) * 0.12);
-            drop.setPickUpDelay(10);
-            level.addFreshEntity(drop);
-        }
+        amount = IncineratorBlockEntity.store(level, center, amount);   // the rest settles on the floor, up to its maximum
+        IncineratorBlockEntity.dropAsh(level, center, amount);
     }
 
     private IncineratorSpace() {}

@@ -580,5 +580,6 @@
   "message.mcslime.gordo_snare.baited": "Snare baited with %s. A Gordo should turn up soon.",
   "message.mcslime.gordo_snare.empty": "Bait the snare with a slime food",
   "message.mcslime.gordo_snare.waiting": "Baited with %s (about %ss left)",
-  "block.mcslime.ash_layer": "Ash Layer"
+  "block.mcslime.ash_layer": "Ash Layer",
+  "message.mcslime.incinerator.ash": "Incinerator floor: %s / %s ash"
 }

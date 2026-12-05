@@ -129,7 +129,9 @@ public final class CorralZoneRenderer {
                         IncineratorRenderer.domeAt(pose, vc, ax, az, postTop, 0.21F, IncineratorRenderer.WHITE, wallLight);
                         emitIncineratorCurb(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(), ya, yb, i);
                     }
-                    emitEmberFloor(pose, vc, level, zone);
+                    net.minecraft.core.BlockPos ashAt = incineratorCenter(level, zone);
+                    int ashLayers = ashAt != null && level.getBlockEntity(ashAt) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib ? ib.getAshLayers() : 0;
+                    emitEmberFloor(pose, vc, level, zone, ashLayers);
                 }
             });
         }
@@ -297,7 +299,7 @@ public final class CorralZoneRenderer {
 
     /** Ember floor: one glowing quad on top of the ground in every block cell inside the corral (heights cached ~2 s). */
     private static void emitEmberFloor(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level,
-                                       CorralZoneSavedData.CorralZone zone) {
+                                       CorralZoneSavedData.CorralZone zone, int ashLayers) {
         long now = System.currentTimeMillis();
         EmberCache c = EMBER_CACHE.get(zone.id());
         if (c == null || now - c.at() > 2000L) {
@@ -331,25 +333,15 @@ public final class CorralZoneRenderer {
             vc.addVertex(pose, x + 1, y, z).setColor(1f, 1f, 1f, 1f).setUv(p2[0], p2[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
             vc.addVertex(pose, x, y, z).setColor(1f, 1f, 1f, 1f).setUv(p3[0], p3[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         }
-        // drifts of grey ash on the embers: thick around the column, scattered further out
-        net.minecraft.world.phys.AABB bb = com.pryuan.mcslime.ranch.IncineratorSpace.bounds(zone);
-        float cx = (float) ((bb.minX + bb.maxX) * 0.5), cz = (float) ((bb.minZ + bb.maxZ) * 0.5);
-        int ash = IncineratorRenderer.ASH;
-        for (int i = 0; i < a.length; i += 3) {
-            float x = a[i], y = a[i + 1] + 0.02F, z = a[i + 2];
-            int hh = (int) x * 0x27d4eb2d + (int) z * 0x165667b1;
-            hh ^= hh >>> 15; hh *= 0x2c1b3c6d; hh ^= hh >>> 12;
-            int hsh = Math.floorMod(hh, 1000);
-            float d = (float) Math.hypot(x + 0.5F - cx, z + 0.5F - cz);
-            boolean near = d < 1.6F;
-            if (!(near ? hsh < 650 : hsh < 110)) continue;
-            // a small drift inside the cell, sampled at 16 texels per block so it doesn't stretch
-            float size = near ? 0.45F + (hsh % 5) * 0.06F : 0.28F + (hsh % 4) * 0.06F;
-            float ox = ((hsh / 5) % 10) / 10F * (1 - size), oz = ((hsh / 50) % 10) / 10F * (1 - size);
-            float xa = x + ox, xb = xa + size, za = z + oz, zb = za + size;
-            float g = 0.66F;
-            IncineratorRenderer.dqRaw(pose, vc, new float[]{xa, y, zb}, new float[]{xb, y, zb}, new float[]{xb, y, za}, new float[]{xa, y, za},
-                    xa - x, xb - x, 1 - (zb - z), 1 - (za - z), ash, g, g, g, 1F, 0, 1, 0, FULL_BRIGHT);
+        // the ash the incinerator holds: whole 1/16-block layers rising over every ember cell (0 = bare embers, 16 = a full block)
+        if (ashLayers > 0) {
+            int ash = IncineratorRenderer.ASH;
+            float h = ashLayers / 16.0F;
+            for (int i = 0; i < a.length; i += 3) {
+                float x = a[i], y = a[i + 1] + Math.max(h, 0.02F), z = a[i + 2];
+                IncineratorRenderer.dqRaw(pose, vc, new float[]{x, y, z + 1}, new float[]{x + 1, y, z + 1}, new float[]{x + 1, y, z}, new float[]{x, y, z},
+                        0, 1, 0, 1, ash, 1F, 1F, 1F, 1F, 0, 1, 0, FULL_BRIGHT);
+            }
         }
     }
 

@@ -1179,6 +1179,8 @@ public final class StageCaptureHelper {
                         new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
                 com.pryuan.mcslime.ranch.CorralZoneSavedData.get(lv).addZone(zone);
                 com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(lv, zone);
+                if (System.getenv("MCSLIME_INC_ASH") != null && lv.getBlockEntity(com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(lv, zone)) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibe)
+                    ibe.addAsh(Integer.parseInt(System.getenv("MCSLIME_INC_ASH")));
                 if (System.getenv("MCSLIME_INC_COLLECTOR") != null)   // SR2 variant with the Plort Collector
                     com.pryuan.mcslime.ranch.CorralDevices.place(lv, zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
                 var tro = net.minecraft.core.BlockPos.containing(6.0, groundY, -7.5);
@@ -1279,8 +1281,11 @@ public final class StageCaptureHelper {
             switch (t) {
                 case 30 -> setCamera(server, 4.15, g + 0.9, -1.9, 180.0F, 4.0F);
                 case 42 -> { grab(mc, "inc_column.png"); setCamera(server, 4.15, g + 2.4, -3.2, 180.0F, 40.0F); }
-                case 54 -> grab(mc, "inc_floor.png");
-                case 56 -> mc.stop();
+                case 54 -> { grab(mc, "inc_floor.png"); setCamera(server, 4.75, g + 1.1, -4.0, 158.0F, 24.0F); }
+                case 60 -> { grab(mc, "inc_base1.png"); setCamera(server, 3.4, g + 0.8, -4.3, 202.0F, 20.0F); }
+                case 61 -> { grab(mc, "inc_base2.png"); setCamera(server, 4.15, g + 0.55, -4.4, 180.0F, 18.0F); }
+                case 62 -> grab(mc, "inc_base3.png");
+                case 64 -> mc.stop();
                 default -> { }
             }
             return;
