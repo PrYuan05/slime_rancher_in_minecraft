@@ -73,16 +73,22 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 06:46:26 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:11:44 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `ff34eec` (`ff34eecb5e499c9e601d4f4f51a565235d6d0810`)
+- **HEAD Commit**: `5c675e9` (`5c675e9b8ddb38d8736de0d12aa4fa3e77876bd8`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/incinerator_collector_day_night.png
 A	docs/collab/incinerator_day_night.png
 A	docs/collab/incinerator_space_compare.png
+A	docs/collab/ranch3_coop.png
+A	docs/collab/ranch3_icons.png
+A	docs/collab/ranch3_overview.png
+A	docs/collab/ranch3_pond.png
+A	docs/collab/ranch3_silo.png
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
@@ -91,17 +97,21 @@ A	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
 M	src/main/java/com/pryuan/mcslime/block/PlortMarketDisplayBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
+A	src/main/java/com/pryuan/mcslime/block/SiloBlock.java
+A	src/main/java/com/pryuan/mcslime/block/SiloBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
 A	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
+A	src/main/java/com/pryuan/mcslime/client/render/SiloRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
 M	src/main/java/com/pryuan/mcslime/economy/PlortMarketCalculator.java
+M	src/main/java/com/pryuan/mcslime/entity/chicken/SRChickenEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
@@ -109,8 +119,10 @@ M	src/main/java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
 M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
+A	src/main/java/com/pryuan/mcslime/ranch/CoopSpace.java
 M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
 A	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
+A	src/main/java/com/pryuan/mcslime/ranch/PondSpace.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
@@ -122,17 +134,23 @@ M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 A	src/main/resources/assets/mcslime/blockstates/ash_trough.json
 A	src/main/resources/assets/mcslime/blockstates/incinerator.json
+A	src/main/resources/assets/mcslime/blockstates/silo.json
 A	src/main/resources/assets/mcslime/items/ash.json
 A	src/main/resources/assets/mcslime/items/ash_trough.json
 A	src/main/resources/assets/mcslime/items/gold_plort.json
 A	src/main/resources/assets/mcslime/items/gold_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/items/incinerator.json
 A	src/main/resources/assets/mcslime/items/lucky_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/items/silo.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
 A	src/main/resources/assets/mcslime/models/block/ash_trough.json
 A	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
 A	src/main/resources/assets/mcslime/models/block/incinerator.json
+A	src/main/resources/assets/mcslime/models/block/silo_p1.json
+A	src/main/resources/assets/mcslime/models/block/silo_p2.json
+A	src/main/resources/assets/mcslime/models/block/silo_p3.json
+A	src/main/resources/assets/mcslime/models/block/silo_p4.json
 A	src/main/resources/assets/mcslime/models/item/ash.json
 A	src/main/resources/assets/mcslime/models/item/ash_trough.json
 A	src/main/resources/assets/mcslime/models/item/gold_plort.json
@@ -140,11 +158,21 @@ A	src/main/resources/assets/mcslime/models/item/gold_plort_3d.json
 A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/models/item/incinerator.json
 A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/models/item/silo.json
 M	src/main/resources/assets/mcslime/sounds.json
 A	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
+A	src/main/resources/assets/mcslime/textures/block/silo_port.png
+A	src/main/resources/assets/mcslime/textures/block/silo_side.png
+A	src/main/resources/assets/mcslime/textures/block/silo_top.png
 A	src/main/resources/assets/mcslime/textures/entity/slime/gold_slime.png
 A	src/main/resources/assets/mcslime/textures/entity/slime/lucky_slime.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/coop.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/elder_collector.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/elder_release.png
 A	src/main/resources/assets/mcslime/textures/gui/icons/incinerator.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/pond.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/spring_grass.png
+A	src/main/resources/assets/mcslime/textures/gui/icons/vitamizer.png
 A	src/main/resources/assets/mcslime/textures/item/ash.png
 A	src/main/resources/assets/mcslime/textures/item/gold_plort.png
 A	src/main/resources/assets/mcslime/textures/item/gold_slime_spawn_egg.png
@@ -153,10 +181,12 @@ A	src/main/resources/assets/mcslime/textures/item/lucky_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/gold_plort.png
 A	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
 A	src/main/resources/data/mcslime/loot_table/blocks/incinerator.json
+A	src/main/resources/data/mcslime/loot_table/blocks/silo.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_gold_slime.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_lucky_slime.json
 A	src/main/resources/data/mcslime/recipe/ash_trough.json
 A	src/main/resources/data/mcslime/recipe/incinerator.json
+A	src/main/resources/data/mcslime/recipe/silo.json
 A	src/main/resources/data/mcslime/tags/worldgen/biome/has_gold_slime.json
 A	src/main/resources/data/mcslime/tags/worldgen/biome/has_lucky_slime.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
@@ -164,6 +194,9 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `5c675e9` (2026-12-05) feat: step 3 ranch buildings - pond, coop with upgrades, silo — Claude
+- `3ab1c4f` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `18b0410` (2026-12-05) feat: incinerator Plort Collector look + robust central column rendering — Claude
 - `ff34eec` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `ae481d5` (2026-12-05) fix: corral and incinerator walls keep true colours by day, darken only at night — Claude
 - `d189082` (2026-12-05) test: make incinerator_space deterministic — Claude
@@ -171,7 +204,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `ed8362c` (2026-12-05) art: smooth high-res incinerator textures (atlas 256x128, soft gradients and glow) — Claude
 - `d71f1b6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `8413dfc` (2026-12-05) feat: Incinerator space corral upgrade with SR2-style incinerator column — Claude
-- `5e16808` (2026-12-05) feat: Fire slime ecology — ash, incinerator, ash trough, habitat, burning touch, water douse — Claude
-- `7edae97` (2026-12-05) feat: Gold and Lucky use the mod's own sparkle, jingle, coin, alarm and poof sounds — Claude
-- `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
