@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:19:17 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:19:25 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `25f9e59` (`25f9e594de0d5a582d98ccfdc1483b319b23b294`)
+- **HEAD Commit**: `6064365` (`6064365a52b368bbbe26c7ccd32630d89e50039f`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -102,12 +102,8 @@ M	src/main/resources/assets/mcslime/lang/zh_tw.json
 M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `6064365` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `25f9e59` (2026-12-05) fix: cat-eared slimes get a w mouth and w smile — Claude
 - `6c981be` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ecdec9` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -117,5 +113,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `70d2975` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `9dbc9b1` (2026-12-05) feat: incinerator ash store shown as ash layers over the ember floor; fix base leg flicker — Claude
 - `11c9aba` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `ac37720` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
