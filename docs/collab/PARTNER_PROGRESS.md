@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:27:36 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:29:31 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d9b94ca` (`d9b94ca55566960cdc96d79b5e812ced2ffd64d4`)
+- **HEAD Commit**: `c36f300` (`c36f300f963336e77adc44e34b5e0e6aeb54912e`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -130,6 +130,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c36f300` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `de2dc94` (2026-12-05) feat: dug-out incinerator ash cells stay empty and shrink the store — Claude
 - `d9b94ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `f4b70f0` (2026-12-05) feat: incinerator floor ash as real Ash Layer blocks, 1 ash = 1 layer, corral height unaffected — Claude
 - `f53e7ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -138,6 +140,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `538513a` (2026-12-05) feat: wider incinerator burn range; only wood and food make ash, other items burn away — Claude
 - `bdbad8e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `27c06f3` (2026-12-05) feat: incinerator floor ash piles at uneven heights per cell — Claude
-- `b7dfcb7` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `aa3b7d8` (2026-12-05) feat: incinerator floor ash stacks faster (8 per layer) and fire slimes eat floor layers — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
