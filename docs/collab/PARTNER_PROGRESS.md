@@ -73,14 +73,14 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:28:12 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:34:24 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `927f392` (`927f392dfbf1535f579865734f7ab0529c212b11`)
+- **HEAD Commit**: `ac37720` (`ac377201329c9665cf539cb54f0e88a3bac849de`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-(no committed file differences vs base)
+M	docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Uncommitted Working Tree Status (`git status --short`)
@@ -89,6 +89,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ac37720` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `927f392` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
 - `0840d6b` (2026-12-05) art: ash layer texture follows vanilla gravel structure — Claude
@@ -98,5 +99,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `7042b35` (2026-12-05) feat: per-face texel UVs for facilities, replaced-block restore, ash layer — Claude
 - `23e4e68` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `98b88a6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
