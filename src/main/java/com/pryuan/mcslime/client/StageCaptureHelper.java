@@ -1179,6 +1179,8 @@ public final class StageCaptureHelper {
                         new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
                 com.pryuan.mcslime.ranch.CorralZoneSavedData.get(lv).addZone(zone);
                 com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(lv, zone);
+                if (System.getenv("MCSLIME_INC_COLLECTOR") != null)   // SR2 variant with the Plort Collector
+                    com.pryuan.mcslime.ranch.CorralDevices.place(lv, zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
                 var tro = net.minecraft.core.BlockPos.containing(6.0, groundY, -7.5);
                 lv.setBlock(tro, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
                 if (lv.getBlockEntity(tro) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity tr) tr.addAsh(10);

@@ -281,7 +281,11 @@ public final class McSlimeGameTests {
         var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 5, 1, 2);
         tarr.setNoAi(true);   // keep both still so the test checks the incinerator, not slime wandering
         fire.setNoAi(true);
+        var firePlort = helper.spawnItem(McSlimeItems.FIRE_PLORT.get(), 3.5F, 1.3F, 3.5F);
+        var pinkPlort = helper.spawnItem(McSlimeItems.PINK_PLORT.get(), 5.5F, 1.3F, 5.5F);
         com.pryuan.mcslime.ranch.IncineratorSpace.tick(level, center, zone, true);
+        if (!firePlort.isAlive()) { data.removeZone(zone.id()); helper.fail("Fire plorts must survive for the Plort Collector"); return; }
+        if (pinkPlort.isAlive()) { data.removeZone(zone.id()); helper.fail("other plorts should burn away"); return; }
         boolean habitat = com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level);
         data.removeZone(zone.id());
         if (food.isAlive()) { helper.fail("food on the ember floor should burn"); return; }

@@ -34,6 +34,8 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
 
     public static class RenderState extends BlockEntityRenderState {
         public float time;
+        /** Drawn by CorralZoneRenderer instead (centre of an incinerator space). */
+        public boolean zoneDraws;
     }
 
     @Override
@@ -54,10 +56,17 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         long gt = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         state.time = (gt % 24000L + partialTick) / 20.0F;
+        state.zoneDraws = false;
+        if (be.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel cl) {
+            for (var z : CorralZoneClientCache.getZones()) {
+                if (z.incinerator() && be.getBlockPos().equals(CorralZoneRenderer.incineratorCenter(cl, z))) { state.zoneDraws = true; break; }
+            }
+        }
     }
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.zoneDraws) return;
         int light = state.lightCoords;
         float t = state.time;
         poseStack.pushPose();
@@ -134,6 +143,11 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
 
     static void cylinder(PoseStack.Pose pose, VertexConsumer vc, float cy, float y0, float rBottom, float rTop, float h,
                          int region, float r, float g, float b, int light, boolean shadeStripes) {
+        cylinderAt(pose, vc, 0, 0, y0, rBottom, rTop, h, region, r, g, b, light, shadeStripes);
+    }
+
+    static void cylinderAt(PoseStack.Pose pose, VertexConsumer vc, float ox, float oz, float y0, float rBottom, float rTop, float h,
+                           int region, float r, float g, float b, int light, boolean shadeStripes) {
         float y1 = y0 + h;
         float ua = u0(region), va = v0(region);
         for (int i = 0; i < SIDES; i++) {
@@ -145,13 +159,13 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
             if (shadeStripes) {
                 // wrap the texture once around the core (1/12 per face, half its height) so the stripes stay diagonal
                 float uA = ua + 0.25F * i / SIDES, uB = ua + 0.25F * (i + 1) / SIDES;
-                quad(pose, vc, c0 * rBottom, y0, s0 * rBottom, c1 * rBottom, y0, s1 * rBottom,
-                        c1 * rTop, y1, s1 * rTop, c0 * rTop, y1, s0 * rTop,
+                quad(pose, vc, ox + c0 * rBottom, y0, oz + s0 * rBottom, ox + c1 * rBottom, y0, oz + s1 * rBottom,
+                        ox + c1 * rTop, y1, oz + s1 * rTop, ox + c0 * rTop, y1, oz + s0 * rTop,
                         uA, va + 0.25F, uB, va, r * shade, g * shade, b * shade, 1.0F, nx, 0, nz, light);
                 continue;
             }
-            quad(pose, vc, c0 * rBottom, y0, s0 * rBottom, c1 * rBottom, y0, s1 * rBottom,
-                    c1 * rTop, y1, s1 * rTop, c0 * rTop, y1, s0 * rTop,
+            quad(pose, vc, ox + c0 * rBottom, y0, oz + s0 * rBottom, ox + c1 * rBottom, y0, oz + s1 * rBottom,
+                    ox + c1 * rTop, y1, oz + s1 * rTop, ox + c0 * rTop, y1, oz + s0 * rTop,
                     ua, va + 0.5F, ua + 0.25F, va, r * shade, g * shade, b * shade, 1.0F, nx, 0, nz, light);
         }
     }
@@ -180,8 +194,12 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
     }
 
     private static void dome(PoseStack.Pose pose, VertexConsumer vc, float y, float rad, int light) {
+        domeAt(pose, vc, 0, 0, y, rad, DOME, light);
+    }
+
+    static void domeAt(PoseStack.Pose pose, VertexConsumer vc, float ox, float oz, float y, float rad, int region, int light) {
         int rings = 4;
-        float ua = u0(DOME), va = v0(DOME);
+        float ua = u0(region), va = v0(region);
         for (int j = 0; j < rings; j++) {
             double p0 = (Math.PI / 2) * j / rings, p1 = (Math.PI / 2) * (j + 1) / rings;
             float r0 = (float) Math.cos(p0) * rad, r1 = (float) Math.cos(p1) * rad;
@@ -192,7 +210,7 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
                 float ny = (float) Math.sin((p0 + p1) / 2), nh = (float) Math.cos((p0 + p1) / 2);
                 float nx = (float) Math.cos((a0 + a1) / 2) * nh, nz = (float) Math.sin((a0 + a1) / 2) * nh;
                 float shade = 0.85F + 0.15F * ny;
-                quad(pose, vc, c0 * r0, h0, s0 * r0, c1 * r0, h0, s1 * r0, c1 * r1, h1, s1 * r1, c0 * r1, h1, s0 * r1,
+                quad(pose, vc, ox + c0 * r0, h0, oz + s0 * r0, ox + c1 * r0, h0, oz + s1 * r0, ox + c1 * r1, h1, oz + s1 * r1, ox + c0 * r1, h1, oz + s0 * r1,
                         ua, va + 0.5F - j * 0.12F, ua + 0.25F, va + 0.5F - (j + 1) * 0.12F, shade, shade, shade, 1, nx, ny, nz, light);
             }
         }

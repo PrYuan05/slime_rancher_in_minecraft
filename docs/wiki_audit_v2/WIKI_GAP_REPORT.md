@@ -197,7 +197,7 @@
 | Coop | High Walls、Spring Grass（長大快 2 倍）、Vitamizer（生蛋快）、Elder Collector | 雞會自動繁殖，但沒有雞舍與升級 | ❌ |
 | Silo | 最多 4 個儲存口 | 沒有 | ❌ |
 | Pond | Plort Collector | 沒有 | ❌ |
-| Incinerator | Ash Trough、Plort Collector | 沒有 | ❌（連帶 Fire 無法養） |
+| Incinerator | Ash Trough、Plort Collector | 圍欄升級「焚化空間」＋灰燼槽＋結晶收集器（收 Fire 結晶） | ✅ |
 | Range Exchange、Ranch House、7Zee、Starmail、Decorizer、Chime Changer | — | — | ➖ SR1 或非核心 |
 
 ---
@@ -280,3 +280,5 @@ wiki 有 83 個 SR2 裝置條目。模組目前只有牧場內的升級塔與精
 - 第 1 步（資料錯誤）已修：Shadow 不可融合、Yolky 不進食、Gordo 依種類需要 15/25/30/50 份、結晶價格改成 wiki 相對值（Newbucks ÷ 5）。
 - 稀有史萊姆已新增：Gold（黃金結晶，基準 60 綠寶石）、Lucky（吃肉噴綠寶石進錢包，不產結晶）；兩者都吸不進真空槍、Tarr 吃不了、不能融合。
 - 第 2 步（Fire 生態）已做：灰燼物品、焚化爐（燒食物／雞成灰燼）、灰燼槽（裝灰燼、餵 Fire）、Fire 離開棲地約 2 分鐘會熄滅消失、燃燒時碰到的食物與小雞會燒掉、其他史萊姆被燙開；水會讓火熄 30 秒。未做：焚化爐的 Plort Collector 升級、Fire 結晶碰水爆掉、Charcoal Brick 多產結晶。
+
+- 焚化爐改成圍欄升級「焚化空間」（任意形狀範圍，中央 SR2 焚化爐柱、餘燼地板、白藍矮牆）；結晶收集器升級：Fire 結晶不會被燒、會被收走，柱子亮綠色燈條、雷射牆變綠。

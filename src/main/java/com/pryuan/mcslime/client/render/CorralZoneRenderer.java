@@ -66,6 +66,7 @@ public final class CorralZoneRenderer {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
+                if (zone.incinerator()) continue;   // incinerator spaces get SR2 capsule posts (pass 2b)
                 for (int i = 0; i < pts.size(); i++) {
                     CorralZoneSavedData.Vertex2D p = pts.get(i);
                     wallLight = lights.get(zone)[i];
@@ -113,13 +114,59 @@ public final class CorralZoneRenderer {
                         wallLight = lights.get(zone)[i];
                         float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
                         float postTop = ya + (float) zone.wallHeight() + 0.35F;
-                        IncineratorRenderer.box(pose, vc, (float) a.x() - 0.26F, ya, (float) a.z() - 0.26F,
-                                (float) a.x() + 0.26F, ya + 0.5F, (float) a.z() + 0.26F, IncineratorRenderer.BLUE, 1.0F, wallLight);
-                        IncineratorRenderer.box(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
-                                (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, IncineratorRenderer.WHITE, 1.0F, wallLight);
+                        // SR2 incinerator post: square blue foot, blue lower capsule, white upper with a white dome
+                        float ax = (float) a.x(), az = (float) a.z();
+                        IncineratorRenderer.box(pose, vc, ax - 0.27F, ya, az - 0.27F, ax + 0.27F, ya + 0.22F, az + 0.27F, IncineratorRenderer.BLUE, 1.0F, wallLight);
+                        float split = ya + 0.22F + (postTop - ya) * 0.42F;
+                        IncineratorRenderer.cylinderAt(pose, vc, ax, az, ya - 0.3F, 0.21F, 0.21F, split - (ya - 0.3F), IncineratorRenderer.BLUE, 1, 1, 1, wallLight, false);
+                        IncineratorRenderer.cylinderAt(pose, vc, ax, az, split, 0.21F, 0.21F, postTop - split, IncineratorRenderer.WHITE, 1, 1, 1, wallLight, false);
+                        IncineratorRenderer.domeAt(pose, vc, ax, az, postTop, 0.21F, IncineratorRenderer.WHITE, wallLight);
                         emitIncineratorCurb(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(), ya, yb, i);
                     }
                     emitEmberFloor(pose, vc, level, zone);
+                }
+            });
+        }
+
+        // 2b'. The central incinerator column of each incinerator space, drawn from the synced zone data every frame
+        // (block-entity renderers only come from section rebuilds, which sometimes miss a block placed right next to the player)
+        float animT = (float) ((level.getGameTime() % 24000L) + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)) / 20.0F;
+        for (CorralZoneSavedData.CorralZone zone : zones) {
+            if (!zone.incinerator()) continue;
+            net.minecraft.core.BlockPos c = incineratorCenter(level, zone);
+            if (c == null) continue;
+            int cl = lightAt(level, c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+            poseStack.pushPose();
+            poseStack.translate(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(IncineratorRenderer.ATLAS), (pose, vc) -> IncineratorRenderer.emitBody(pose, vc, cl));
+            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(IncineratorRenderer.ATLAS), (pose, vc) -> IncineratorRenderer.emitHalo(pose, vc, animT));
+            poseStack.popPose();
+        }
+
+        // 2c. Plort Collector in an incinerator space: glowing lime light rods on every post (unlit, like SR2)
+        if (zones.stream().anyMatch(z -> z.incinerator() && hasCollector(level, z))) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(IncineratorRenderer.ATLAS), (pose, vc) -> {
+                for (CorralZoneSavedData.CorralZone zone : zones) {
+                    if (!zone.incinerator() || !hasCollector(level, zone)) continue;
+                    List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
+                    double[] ys = heights.get(zone);
+                    double mx = zone.midX(), mz = zone.midZ();
+                    for (int i = 0; i < pts.size(); i++) {
+                        CorralZoneSavedData.Vertex2D a = pts.get(i);
+                        float ya = (float) ys[i];
+                        float postTop = ya + (float) zone.wallHeight() + 0.35F;
+                        double dx = mx - a.x(), dz = mz - a.z(), len = Math.max(1e-4, Math.hypot(dx, dz));
+                        float nx = (float) (dx / len), nz = (float) (dz / len);
+                        float y0 = ya + 0.22F + (postTop - ya) * 0.42F + 0.08F, y1 = postTop - 0.12F;
+                        for (int side = -1; side <= 1; side += 2) {   // inward and outward faces of the post
+                            float fx = (float) a.x() + nx * 0.215F * side, fz = (float) a.z() + nz * 0.215F * side;
+                            float tx = -nz * 0.045F, tz = nx * 0.045F;
+                            for (int w = -1; w <= 1; w += 2) {          // double-sided strip
+                                IncineratorRenderer.quad(pose, vc, fx - tx, y0, fz - tz, fx + tx, y0, fz + tz, fx + tx, y1, fz + tz, fx - tx, y1, fz - tz,
+                                        IncineratorRenderer.FLAME, 0.62F, 1.0F, 0.30F, 1.0F, nx * side * w, 0, nz * side * w, FULL_BRIGHT);
+                            }
+                        }
+                    }
                 }
             });
         }
@@ -139,6 +186,10 @@ public final class CorralZoneRenderer {
                     wallLight = lights.get(zone)[i];
                     float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
                     // glass runs 1 block into the ground (visible where the ground is dug away)
+                    if (zone.incinerator() && hasCollector(level, zone)) {   // SR2 green laser walls with the Plort Collector
+                        emitGlassQuadTinted(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
+                                ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
+                    } else
                     emitGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
                             ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.5F, wallLight);
                 }
@@ -160,6 +211,31 @@ public final class CorralZoneRenderer {
             sky = Math.max(sky, level.getBrightness(net.minecraft.world.level.LightLayer.SKY, q));
         }
         return net.minecraft.util.LightCoordsUtil.pack(block, sky);
+    }
+
+    /** The incinerator block standing at this incinerator space's middle (client view), or null. */
+    static net.minecraft.core.BlockPos incineratorCenter(net.minecraft.client.multiplayer.ClientLevel level, CorralZoneSavedData.CorralZone zone) {
+        net.minecraft.core.BlockPos p = CorralZoneSavedData.incineratorPos(level, zone);
+        for (int dy = 0; dy >= -1; dy--) {
+            if (level.getBlockState(p.above(dy)).getBlock() instanceof com.pryuan.mcslime.block.IncineratorBlock) return p.above(dy);
+        }
+        return null;
+    }
+
+    private record CollectorCache(boolean has, long at) {}
+    private static final java.util.Map<String, CollectorCache> COLLECTOR_CACHE = new java.util.HashMap<>();
+
+    /** Whether a Plort Collector tower is mounted on this corral (cached 0.5 s). */
+    private static boolean hasCollector(net.minecraft.client.multiplayer.ClientLevel level, CorralZoneSavedData.CorralZone zone) {
+        long now = System.currentTimeMillis();
+        CollectorCache c = COLLECTOR_CACHE.get(zone.id());
+        if (c == null || now - c.at() > 500L) {
+            boolean has = com.pryuan.mcslime.ranch.CorralDevices.find(level, zone,
+                    com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR) != null;
+            c = new CollectorCache(has, now);
+            COLLECTOR_CACHE.put(zone.id(), c);
+        }
+        return c.has();
     }
 
     private record EmberCache(float[] cells, long at) {}
@@ -337,6 +413,17 @@ public final class CorralZoneRenderer {
         // One quad only: the translucent render type does not cull, so it already shows from both sides.
         // (A second, back-facing copy in the same plane z-fought with it and made the walls flicker.)
         quad(pose, vc, x0, yb0, z0, x1, yb1, z1, x1, yt1, z1, x0, yt0, z0, 0.0F, 1.0F, uMax, 0.0F, 1, 1, 1, alpha, nx, 0, nz, light);
+    }
+
+    private static void emitGlassQuadTinted(PoseStack.Pose pose, VertexConsumer vc,
+                                            float x0, float z0, float x1, float z1,
+                                            float yb0, float yb1, float yt0, float yt1, float alpha, int light,
+                                            float r, float g, float b) {
+        float dx = x1 - x0, dz = z1 - z0;
+        float len = (float) Math.hypot(dx, dz);
+        if (len < 1e-4F) return;
+        float uMax = Math.max(1.0F, Math.round(len));
+        quad(pose, vc, x0, yb0, z0, x1, yb1, z1, x1, yt1, z1, x0, yt0, z0, 0.0F, 1.0F, uMax, 0.0F, r, g, b, alpha, -dz / len, 0, dx / len, light);
     }
 
     /** Low curb along a wall: bottoms at ya / yb (the two posts' ground), height h. */
