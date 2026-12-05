@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:13:17 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:18:07 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `bdbad8e` (`bdbad8e7c78e58ef108f15bf88ac05972585d68b`)
+- **HEAD Commit**: `af96972` (`af96972386601eb8f350cdb5d60904cb731211fb`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -124,6 +124,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `af96972` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `538513a` (2026-12-05) feat: wider incinerator burn range; only wood and food make ash, other items burn away — Claude
 - `bdbad8e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `27c06f3` (2026-12-05) feat: incinerator floor ash piles at uneven heights per cell — Claude
 - `b7dfcb7` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -132,6 +134,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `e0ddf54` (2026-12-05) test: end-to-end incinerator burn capture (MCSLIME_INC_BURN) — Claude
 - `0aa8be8` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `74d2c36` (2026-12-05) art: restore original pale khaki cotton body and ear/tail colours — Claude
-- `a96ac7b` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `dbc1b65` (2026-12-05) feat: remove ash trough; burned ash piles on incinerator floor; cotton back to pale khaki — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
