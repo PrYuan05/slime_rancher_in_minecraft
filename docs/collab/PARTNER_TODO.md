@@ -67,3 +67,5 @@
 2. 實機截圖確認（牧場：`MCSLIME_RANCH3=1 MCSLIME_AUDIT_ONLY=pink`；焚化爐：`MCSLIME_INCSHOT=1 MCSLIME_AUDIT_ONLY=fire`），截圖放 `docs/collab/`。
 3. 更新 `WIKI_GAP_REPORT.md` 的進度紀錄與本清單。
 4. 提交到 `partner/ai-collab`，`PARTNER_PROGRESS.md` 另外單獨提交「docs: partner auto-sync telemetry」。
+
+- Saber 獠牙改沿臉部輪廓（facePoint 四點彎管）並讓根部漸層融入皮膚色；Cotton 耳/尾改蜜奶油黃＋淡粉內耳＋奶白棉球尾；張嘴/開心嘴型上緣放寬至 2.2 倍（上限 4.6 寬，高度仍依原寬度）。截圖：saber_tusks_v2.png、cotton_recolor_wide_mouth.png。

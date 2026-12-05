@@ -39,9 +39,10 @@ public final class SlimeTraitMeshes {
     private static final float[] PHOS_WING    = rgb(0xD2D0FF);
     private static final float[] PHOS_WING_HI = rgb(0xF0F1FF);
 
-    private static final float[] COTTON_MAIN   = rgb(0xE6CAA1);   // 暖米色，跟新的身體貼圖同色（原本的橘色太深）
-    private static final float[] COTTON_LIGHT  = rgb(0xF7E9C3);
-    private static final float[] COTTON_PUFF   = rgb(0xFFF2D4);
+    private static final float[] COTTON_MAIN   = rgb(0xF0DB86);   // 蜜奶油黃：跟黃色身體同色系（之前的米褐色看起來像髒掉的耳朵）
+    private static final float[] COTTON_LIGHT  = rgb(0xFFF3C4);   // 鬍鬚、耳緣
+    private static final float[] COTTON_INNER  = rgb(0xF4B9A6);   // 內耳淡粉
+    private static final float[] COTTON_PUFF   = rgb(0xFFF9E0);   // 棉花球尾：偏白的奶油色
 
     // Batch 2 基準色盤
     private static final float[] ANGLER_FIN    = rgb(0x204EB2);
@@ -209,7 +210,7 @@ public final class SlimeTraitMeshes {
                     if (hasCotton) {
                         float[] earMain = hasTabby ? TABBY_MAIN
                                 : (hasBatty ? BATTY_MAIN : (hasHunter ? HUNT_MAIN : (hasRingtail ? RING_MAIN : primaryMainRgb(primary, COTTON_MAIN))));
-                        float[] earInner = hasTabby ? TABBY_INNER : COTTON_LIGHT;
+                        float[] earInner = hasTabby ? TABBY_INNER : COTTON_INNER;
                         float az = Math.max(30f, earMinAz);
                         emitCottonEars(pose, vc, shellP, az, earExtraTilt, squash01, animSec, earMain, earInner, bodyLight, overlay);
                     } else if (hasBatty) {
@@ -821,12 +822,12 @@ public final class SlimeTraitMeshes {
             float[] cheekTop = surfaceAnchor(side * 68f, 0.48f, shellP);
             float[][] w1 = eulerBasis(0f, 0f, (float) Math.toRadians(-side * 82f));
             emitTaperedBox(pose, vc, cheekTop, w1, 0.28f, 0.22f, 0.18f, 0.16f, 2.15f,
-                    colInner, lighten(colInner, 0.10f), colMain, light, overlay);
+                    colLight, lighten(colLight, 0.10f), colMain, light, overlay);
 
             float[] cheekBot = surfaceAnchor(side * 72f, 0.35f, shellP);
             float[][] w2 = eulerBasis(0f, 0f, (float) Math.toRadians(-side * 102f));
             emitTaperedBox(pose, vc, cheekBot, w2, 0.26f, 0.20f, 0.16f, 0.14f, 1.90f,
-                    colInner, lighten(colInner, 0.10f), colMain, light, overlay);
+                    colLight, lighten(colLight, 0.10f), colMain, light, overlay);
         }
     }
 
@@ -1803,15 +1804,15 @@ public final class SlimeTraitMeshes {
             SlimeBodyMesh.facePoint(side * 1.65f, 1.45f, -0.05f, shellP, shape, ba);
             emitBlob(pose, vc, ba, 1.05f, 0.85f, 0.80f, lighten(bump, 0.18f), bump, darken(bump, 0.8f), 1f, light, overlay);
 
-            // 獠牙：圓截面的平滑彎管——上端沿圓弧插回身體（根部藏在口吻裡），從嘴角長出後往下微外彎
-            float[] root = new float[3], lip = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.36f, -0.30f, -1.10f, shellP, shape, root);   // 身體內
-            SlimeBodyMesh.facePoint(side * 1.48f, -1.25f, 0.70f, shellP, shape, lip);     // 嘴角外
-            float[][] b0 = eulerBasis(0f, (float) Math.toRadians(172f), (float) Math.toRadians(side * 5f));
-            float[][] b1 = eulerBasis(0f, (float) Math.toRadians(184f), (float) Math.toRadians(side * 8f));
-            float[] mid = addScaled(lip, b0[1], 2.60f);
-            float[] tip = addScaled(mid, b1[1], 2.35f);
-            emitRoundTusk(pose, vc, new float[][]{root, lip, mid, tip}, 0.74f, 0.10f, light, overlay);
+            // 獠牙：圓截面的平滑彎管，整條沿臉部輪廓（facePoint）長——根部深埋在口吻裡、與皮膚同色融合，
+            // 從嘴角長出後貼著身體曲面往下、尖端再微微向前彎，不再是一根直直垂下的圓錐
+            float[] root = new float[3], lip = new float[3], mid = new float[3], tip = new float[3];
+            SlimeBodyMesh.facePoint(side * 1.28f, -0.10f, -1.50f, shellP, shape, root);   // 身體內
+            SlimeBodyMesh.facePoint(side * 1.48f, -1.25f, 0.55f, shellP, shape, lip);     // 嘴角外（出皮膚處）
+            SlimeBodyMesh.facePoint(side * 1.56f, -2.55f, 1.00f, shellP, shape, mid);
+            SlimeBodyMesh.facePoint(side * 1.48f, -3.85f, 1.55f, shellP, shape, tip);
+            float[] skin = lighten(bump, 0.5f);
+            emitRoundTusk(pose, vc, new float[][]{root, lip, mid, tip}, 0.78f, 0.10f, skin, light, overlay);
         }
     }
 
@@ -1820,7 +1821,7 @@ public final class SlimeTraitMeshes {
      * 根部端點收成圓頭（藏在身體裡），整條用平滑法線。
      */
     private static void emitRoundTusk(PoseStack.Pose pose, VertexConsumer vc, float[][] pts, float r0, float r1,
-                                      int light, int overlay) {
+                                      float[] skin, int light, int overlay) {
         final int SEG = 22, RING = 12;
         int nSpan = pts.length - 1;
         float[][] C = new float[SEG + 1][];
@@ -1877,6 +1878,9 @@ public final class SlimeTraitMeshes {
         for (int i = 0; i < SEG; i++) {
             float u = (i + 0.5f) / SEG;
             float[] col = lerp3(SABER_TUSK_DK, SABER_TUSK, Math.min(1f, 0.35f + u));
+            // the top of the tusk melts into the skin: skin colour at the root, tusk colour a little way out of the mouth
+            float melt = Math.min(1f, Math.max(0f, (u - uLip * 0.55f) / (uLip * 1.25f + 0.10f)));
+            col = lerp3(skin, col, melt * melt * (3f - 2f * melt));
             for (int j = 0; j < RING; j++) {
                 int j1 = (j + 1) % RING;
                 int[][] idx = {{i, j}, {i, j1}, {i + 1, j1}, {i + 1, j}};

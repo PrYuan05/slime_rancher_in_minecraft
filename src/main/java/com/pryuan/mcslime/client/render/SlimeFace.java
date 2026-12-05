@@ -638,6 +638,13 @@ public final class SlimeFace {
         float w = p.mouthW(), op = clamp(p.mouthOpen());
         // Saber：閉嘴時嘴線縮到兩根加粗獠牙之間（不然 ω 兩端被獠牙蓋住，只剩中間一個尖角像破圖）；張嘴時再放寬。
         if ((saberLayout || pal == Palette.SABER) && p.feral() <= 0.05f) w = 1.55f + (w - 1.55f) * clamp(op / 0.3f);
+        // 張嘴／開心：上緣（嘴的寬度）比原本寬 2.2 倍（小嘴才放大，已經很寬的最多放到 4.6 寬）；高度仍照原寬度算，避免變成大張的怪嘴
+        final float w0 = w;
+        {
+            float k = clamp(op / 0.3f);
+            float target = Math.max(w, Math.min(w * 2.2f, 4.6f));
+            w = w + (target - w) * k;
+        }
         boolean hidePuddleClosedSmile = noMouth || (pal == Palette.PUDDLE && op <= 0.005f && p.feral() <= 0.05f
                 && p.mouthCurve() >= 0f && p.eyeOpen() > 0.35f)
                 || (pal == Palette.YOLKY && op <= 0.15f && p.feral() <= 0.05f);
@@ -669,7 +676,7 @@ public final class SlimeFace {
                 base[i] = P(cx - w / 2 + w * t, y0 + (y1 - y0) * s - depth * (float) Math.sin(Math.PI * s));
             }
             if (op > 0.005f) {
-                float H = 0.85f * w * op * Math.max(0.5f, p.mouthAspect());
+                float H = 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
                 catLow = new float[segMouth + 1][];
                 for (int i = 0; i <= segMouth; i++) {
                     float t = ts[i], k = 2 * (float) Math.sqrt(Math.max(0, t * (1 - t)));
@@ -691,7 +698,7 @@ public final class SlimeFace {
         if (pal == Palette.HUNTER) rim = pal.mouthRim;   // 獵手眼睛是黃色，嘴線用深色（原作）
         float[][] upper = base;
         if (op > 0.005f) {
-            float H = 0.85f * w * op * Math.max(0.5f, p.mouthAspect());
+            float H = 0.85f * w0 * op * Math.max(0.5f, p.mouthAspect());
             float[][] lower = new float[segMouth + 1][];
             upper = new float[segMouth + 1][];
             if (isCatMouth) {

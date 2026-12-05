@@ -1332,6 +1332,7 @@ public final class StageCaptureHelper {
                 }
             });
             if (System.getenv("MCSLIME_AUDIT_FACES") != null) setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
+            else if (System.getenv("MCSLIME_AUDIT_CLOSE") != null) setCamera(server, 0.0, gy + 0.3, 2.3, 180.0F, 14.0F);
             else setCamera(server, 0.0, gy - 0.1, 2.6, 180.0F, 6.0F);
         } else if (ph == 7) {
             grab(mc, "audit_" + id + "_slime.png");
