@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:56:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 15:04:10 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7072c19` (`7072c19f0ce861f3b600dfebf1d2116a15b366ae`)
+- **HEAD Commit**: `b8fff32` (`b8fff32f513ec568640d3bcd37d5a349dad6d1ab`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -96,6 +96,8 @@ A	docs/collab/incinerator_burn_e2e.png
 A	docs/collab/incinerator_ember_clipped.png
 A	docs/collab/incinerator_ember_clipped_L.png
 A	docs/collab/incinerator_legs.png
+A	docs/collab/incinerator_virtual_ash.png
+A	docs/collab/incinerator_virtual_ash_L.png
 A	docs/collab/saber_tusks_v2.png
 M	src/main/java/com/pryuan/mcslime/block/AshLayerBlock.java
 D	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
@@ -138,6 +140,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b8fff32` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `6ae7112` (2026-12-05) feat: virtual low ash layer joins the real ash blocks to the curb; uneven curb height test — Claude
 - `7072c19` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `a950b76` (2026-12-05) feat: ember floor clipped to the corral outline, fringe over embers, ash max 8 layers — Claude
 - `9c69bbc` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -146,6 +150,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `d04ca47` (2026-12-05) fix: incinerator floor ash keeps clear of the curb; centre column picks a whole block inside irregular corrals — Claude
 - `f2f083f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `be0e7fd` (2026-12-05) fix: resync incinerator floor ash blocks periodically and clamp old saves — Claude
-- `c36f300` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `de2dc94` (2026-12-05) feat: dug-out incinerator ash cells stay empty and shrink the store — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
