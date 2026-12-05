@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-04 19:44:37 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-04 19:54:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d806d2a` (`d806d2a4f35e1e4ce3a5db4282398dee44e70cfb`)
+- **HEAD Commit**: `f97ccda` (`f97ccda24fe9fb9410da9e269f4692eb14874bf3`)
 - **Base `origin/main` Commit**: `318564e` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -88,9 +88,11 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
 - `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
 - `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
 - `281ea02` (2026-12-04) art: phosphor belly as surface glow, 3D muzzle mouths for Saber/Hunter, two-U open mouth shape — Claude
@@ -100,5 +102,4 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 - `f4368e9` (2026-12-04) art: recolor slimes/plorts toward wiki references, crystal facets cyan — Claude
 - `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
 - `4387cbb` (2026-12-04) docs(art): wiki appearance audit (slimes, Gordos, plorts) with comparison sheets; audit_all capture stage — Claude
-- `a86cba4` (2026-12-04) feat(hyper): short fast dash (3-5 blocks), hovers while charging, dashes more often when agitated — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

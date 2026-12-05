@@ -259,25 +259,94 @@ public final class SlimeSkillVisuals {
         }
     }
 
+    /**
+     * 維基原圖（Creating crystals on the ground）：地上長出一叢藍青色六角晶柱，底下一灘洋紅色晶液。
+     * 三叢晶簇分散在史萊姆周圍，每叢 3~4 根高低、傾角不同的晶柱（雙面半透明，面與面用深淺藍做出稜面）。
+     */
     private static void emitCrystalSpikes(PoseStack.Pose pose, VertexConsumer vc, float scale, float pulse,
                                           float animSec, int light, int overlay) {
-        int count = 5;
-        float dist = 0.68F * scale;
-        float baseY = 0.025F;
-        for (int i = 0; i < count; i++) {
-            float ang = (i / (float) count) * Mth.TWO_PI + 0.3F;
-            float cx = Mth.cos(ang) * dist;
-            float cz = Mth.sin(ang) * dist;
-            float h = baseY + (0.42F + 0.08F * Mth.sin(animSec * 3.0F + i)) * scale * pulse;
-            float w = 0.11F * scale;
-            float tx = cx + Mth.cos(ang) * 0.14F * scale;
-            float tz = cz + Mth.sin(ang) * 0.14F * scale;
-            float r = 0.82F, g = 0.36F, b = 0.96F, a = 0.72F;
-            quad(pose, vc, cx - w, baseY, cz - w, tx, h, tz, tx, h, tz, cx + w, baseY, cz - w, r, g, b, a, light, overlay);
-            quad(pose, vc, cx + w, baseY, cz - w, tx, h, tz, tx, h, tz, cx + w, baseY, cz + w, r, g, b, a, light, overlay);
-            quad(pose, vc, cx + w, baseY, cz + w, tx, h, tz, tx, h, tz, cx - w, baseY, cz + w, r, g, b, a, light, overlay);
-            quad(pose, vc, cx - w, baseY, cz + w, tx, h, tz, tx, h, tz, cx - w, baseY, cz - w, r, g, b, a, light, overlay);
+        float[][] clusters = {{0.72F, 0.55F}, {2.65F, 0.62F}, {4.55F, 0.58F}};   // {方位角, 距離}
+        for (int c = 0; c < clusters.length; c++) {
+            float ang = clusters[c][0];
+            float cx = Mth.cos(ang) * clusters[c][1] * scale;
+            float cz = Mth.sin(ang) * clusters[c][1] * scale;
+            emitGoo(pose, vc, cx, cz, 0.20F * scale, c, light, overlay);
+            int n = 3 + (c % 2);
+            for (int k = 0; k < n; k++) {
+                float a = ang + k * 2.1F + c;
+                float off = k == 0 ? 0.0F : 0.075F * scale;
+                float px = cx + Mth.cos(a) * off, pz = cz + Mth.sin(a) * off;
+                float h = (k == 0 ? 0.40F : 0.22F + 0.06F * k) * scale * (0.96F + 0.04F * pulse);
+                float r = (k == 0 ? 0.050F : 0.034F) * scale;
+                float tilt = k == 0 ? 0.10F : 0.42F;
+                emitHexCrystal(pose, vc, px, 0.02F, pz, r, h, Mth.cos(a) * tilt, Mth.sin(a) * tilt, k + c, light, overlay);
+            }
         }
+    }
+
+    /** 洋紅色晶液斑（不規則扁平圓盤，貼地 0.02）。 */
+    private static void emitGoo(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float rad, int seed,
+                                int light, int overlay) {
+        int seg = 14;
+        float y = 0.021F;
+        for (int i = 0; i < seg; i++) {
+            float a0 = i * Mth.TWO_PI / seg, a1 = (i + 1) * Mth.TWO_PI / seg;
+            float r0 = rad * (0.78F + 0.22F * Mth.sin(a0 * 3.0F + seed * 1.7F));
+            float r1 = rad * (0.78F + 0.22F * Mth.sin(a1 * 3.0F + seed * 1.7F));
+            float x0 = cx + Mth.cos(a0) * r0, z0 = cz + Mth.sin(a0) * r0;
+            float x1 = cx + Mth.cos(a1) * r1, z1 = cz + Mth.sin(a1) * r1;
+            // 中心較亮、外緣較深
+            vtx(pose, vc, cx, y, cz, 0.95F, 0.38F, 0.86F, 0.85F, light, overlay, 0, 1, 0);
+            vtx(pose, vc, x1, y, z1, 0.74F, 0.16F, 0.66F, 0.80F, light, overlay, 0, 1, 0);
+            vtx(pose, vc, x0, y, z0, 0.74F, 0.16F, 0.66F, 0.80F, light, overlay, 0, 1, 0);
+            vtx(pose, vc, cx, y, cz, 0.95F, 0.38F, 0.86F, 0.85F, light, overlay, 0, 1, 0);
+        }
+    }
+
+    /** 六角晶柱＋尖頂：側面依朝向在亮青與深藍之間變化（全亮光照下用顏色做稜面），雙面繪製。 */
+    private static void emitHexCrystal(PoseStack.Pose pose, VertexConsumer vc, float bx, float by, float bz,
+                                       float r, float h, float tiltX, float tiltZ, int seed, int light, int overlay) {
+        float body = h * 0.70F;
+        float[] up = {tiltX, 1.0F, tiltZ};
+        float len = Mth.sqrt(up[0] * up[0] + up[1] * up[1] + up[2] * up[2]);
+        up[0] /= len; up[1] /= len; up[2] /= len;
+        float[] ex = {1, 0, 0};
+        float d = ex[0] * up[0];
+        ex = new float[]{ex[0] - up[0] * d, -up[1] * d, -up[2] * d};
+        float el = Mth.sqrt(ex[0] * ex[0] + ex[1] * ex[1] + ex[2] * ex[2]);
+        ex[0] /= el; ex[1] /= el; ex[2] /= el;
+        float[] ez = {up[1] * ex[2] - up[2] * ex[1], up[2] * ex[0] - up[0] * ex[2], up[0] * ex[1] - up[1] * ex[0]};
+        float[][] bot = new float[6][], top = new float[6][];
+        for (int i = 0; i < 6; i++) {
+            float a = i * Mth.TWO_PI / 6.0F + seed * 0.4F;
+            float ca = Mth.cos(a) * r, sa = Mth.sin(a) * r;
+            bot[i] = new float[]{bx + ex[0] * ca + ez[0] * sa, by + ex[1] * ca + ez[1] * sa, bz + ex[2] * ca + ez[2] * sa};
+            top[i] = new float[]{bot[i][0] + up[0] * body, bot[i][1] + up[1] * body, bot[i][2] + up[2] * body};
+        }
+        float[] tip = {bx + up[0] * h, by + up[1] * h, bz + up[2] * h};
+        for (int i = 0; i < 6; i++) {
+            int j = (i + 1) % 6;
+            float k = 0.5F + 0.5F * Mth.sin(i * 1.9F + seed);            // 每面不同的稜面明暗
+            float cr = 0.22F + 0.30F * k, cg = 0.50F + 0.40F * k, cb = 1.0F;
+            twoSided(pose, vc, bot[i], bot[j], top[j], top[i], cr, cg, cb, 0.80F, light, overlay);
+            float tr = Math.min(1F, cr + 0.25F), tg = Math.min(1F, cg + 0.20F);
+            twoSided(pose, vc, top[i], top[j], tip, tip, tr, tg, cb, 0.86F, light, overlay);
+        }
+    }
+
+    private static void twoSided(PoseStack.Pose pose, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
+                                 float r, float g, float bl, float al, int light, int overlay) {
+        float[][] q = {a, b, c, d};
+        for (int pass = 0; pass < 2; pass++)
+            for (int v = 0; v < 4; v++) {
+                float[] p = q[pass == 0 ? v : 3 - v];
+                vtx(pose, vc, p[0], p[1], p[2], r, g, bl, al, light, overlay, 0, 1, 0);
+            }
+    }
+
+    private static void vtx(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z,
+                            float r, float g, float b, float a, int light, int overlay, float nx, float ny, float nz) {
+        vc.addVertex(pose, x, y, z).setColor(r, g, b, a).setUv(0.5F, 0.5F).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
     }
 
     /** Small non-intersecting 3D octahedron prism facets orbiting Mosaic in daylight. */

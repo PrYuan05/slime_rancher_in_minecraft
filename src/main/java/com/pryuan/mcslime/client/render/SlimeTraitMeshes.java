@@ -1758,15 +1758,94 @@ public final class SlimeTraitMeshes {
             SlimeBodyMesh.facePoint(side * 1.65f, 1.45f, -0.05f, shellP, shape, ba);
             emitBlob(pose, vc, ba, 1.05f, 0.85f, 0.80f, lighten(bump, 0.18f), bump, darken(bump, 0.8f), 1f, light, overlay);
 
-            // 精準錨定於 Saber 嘴型左右端點（fx = ±1.48, fy = -1.55），微微嵌入嘴唇上緣使牙根與嘴線完全貼合
-            float[] t0 = new float[3];
-            SlimeBodyMesh.facePoint(side * 1.48f, -1.25f, 0.95f, shellP, shape, t0);
+            // 獠牙：圓截面的平滑彎管——上端沿圓弧插回身體（根部藏在口吻裡），從嘴角長出後往下微外彎
+            float[] root = new float[3], lip = new float[3];
+            SlimeBodyMesh.facePoint(side * 1.36f, -0.30f, -1.10f, shellP, shape, root);   // 身體內
+            SlimeBodyMesh.facePoint(side * 1.48f, -1.25f, 0.70f, shellP, shape, lip);     // 嘴角外
             float[][] b0 = eulerBasis(0f, (float) Math.toRadians(172f), (float) Math.toRadians(side * 5f));
-            emitTaperedBox(pose, vc, t0, b0, 0.68f, 0.56f, 0.52f, 0.44f, 2.75f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
-            float[] t1 = addScaled(t0, b0[1], 2.60f);
             float[][] b1 = eulerBasis(0f, (float) Math.toRadians(184f), (float) Math.toRadians(side * 8f));
-            emitTaperedBox(pose, vc, t1, b1, 0.52f, 0.44f, 0.10f, 0.10f, 2.35f, SABER_TUSK, SABER_TUSK, SABER_TUSK_DK, light, overlay);
+            float[] mid = addScaled(lip, b0[1], 2.60f);
+            float[] tip = addScaled(mid, b1[1], 2.35f);
+            emitRoundTusk(pose, vc, new float[][]{root, lip, mid, tip}, 0.60f, 0.09f, light, overlay);
         }
+    }
+
+    /**
+     * 沿 Catmull-Rom 曲線（經過 pts）長出圓截面管，半徑在第 2 點（出嘴處）前維持 r0、之後收尖到 r1；
+     * 根部端點收成圓頭（藏在身體裡），整條用平滑法線。
+     */
+    private static void emitRoundTusk(PoseStack.Pose pose, VertexConsumer vc, float[][] pts, float r0, float r1,
+                                      int light, int overlay) {
+        final int SEG = 22, RING = 12;
+        int nSpan = pts.length - 1;
+        float[][] C = new float[SEG + 1][];
+        for (int i = 0; i <= SEG; i++) {
+            float u = i / (float) SEG * nSpan;
+            int k = Math.min(nSpan - 1, (int) u);
+            float t = u - k;
+            float[] p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(nSpan, k + 2)];
+            float[] c = new float[3];
+            for (int d = 0; d < 3; d++) {
+                c[d] = 0.5f * ((2 * p1[d]) + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t * t
+                        + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t * t * t);
+            }
+            C[i] = c;
+        }
+        float uLip = 1f / nSpan;   // 出嘴處的參數位置
+        float[] nPrev = null;
+        float[][][] ring = new float[SEG + 1][RING][];
+        float[][][] nrm = new float[SEG + 1][RING][];
+        for (int i = 0; i <= SEG; i++) {
+            float[] T = sub(C[Math.min(SEG, i + 1)], C[Math.max(0, i - 1)]);
+            T = SlimeBodyMesh.norm(T[0], T[1], T[2]);
+            float[] N;
+            if (nPrev == null) {
+                float[] ref = Math.abs(T[1]) < 0.9f ? new float[]{0, 1, 0} : new float[]{1, 0, 0};
+                N = cross(cross(T, ref), T);
+            } else {
+                float dp = nPrev[0] * T[0] + nPrev[1] * T[1] + nPrev[2] * T[2];
+                N = new float[]{nPrev[0] - T[0] * dp, nPrev[1] - T[1] * dp, nPrev[2] - T[2] * dp};
+            }
+            N = SlimeBodyMesh.norm(N[0], N[1], N[2]);
+            nPrev = N;
+            float[] B = cross(T, N);
+            float u = i / (float) SEG;
+            float rad;
+            if (u <= uLip) {
+                float k = u / uLip;                       // 根部圓頭：0 → r0（四分之一圓）
+                rad = r0 * (float) Math.sqrt(Math.max(0f, 1f - (1f - k) * (1f - k)));
+                rad = Math.max(rad, 0.02f);
+            } else {
+                float k = (u - uLip) / (1f - uLip);
+                rad = r0 + (r1 - r0) * (float) Math.pow(k, 1.3);
+            }
+            for (int j = 0; j < RING; j++) {
+                double a = 2 * Math.PI * j / RING;
+                float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+                float[] n = {N[0] * ca + B[0] * sa, N[1] * ca + B[1] * sa, N[2] * ca + B[2] * sa};
+                nrm[i][j] = n;
+                ring[i][j] = new float[]{C[i][0] + n[0] * rad, C[i][1] + n[1] * rad, C[i][2] + n[2] * rad};
+            }
+        }
+        for (int i = 0; i < SEG; i++) {
+            float u = (i + 0.5f) / SEG;
+            float[] col = lerp3(SABER_TUSK_DK, SABER_TUSK, Math.min(1f, 0.35f + u));
+            for (int j = 0; j < RING; j++) {
+                int j1 = (j + 1) % RING;
+                int[][] idx = {{i, j}, {i, j1}, {i + 1, j1}, {i + 1, j}};
+                for (int[] q : idx) {
+                    float[] p = ring[q[0]][q[1]], n = nrm[q[0]][q[1]];
+                    vc.addVertex(pose, p[0], p[1], p[2]).setColor(col[0], col[1], col[2], 1f).setUv(0.5f, 0.5f)
+                      .setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+                }
+            }
+        }
+    }
+
+    private static float[] sub(float[] a, float[] b) { return new float[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
+
+    private static float[] cross(float[] a, float[] b) {
+        return new float[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
     }
 
     private static final float[] SABER_MUZZLE_RGB = rgb(0x8C6440);
