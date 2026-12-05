@@ -81,7 +81,7 @@ public class IncineratorBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        ashStored = in.getIntOr("AshStored", 0);
+        ashStored = Math.min(MAX_ASH, in.getIntOr("AshStored", 0));   // saves from before the 16-layer rule held bigger amounts
         dug.clear();
         in.read("Dug", com.mojang.serialization.Codec.LONG.listOf()).ifPresent(dug::addAll);
     }
@@ -131,6 +131,8 @@ public class IncineratorBlockEntity extends BlockEntity {
 
     public static void serverTick(ServerLevel level, BlockPos pos) {
         if ((level.getGameTime() + pos.asLong()) % 5 != 0) return;
+        // keep the floor blocks in step with the store (older saves, chunks that were unloaded, a block broken by something else...)
+        if (((level.getGameTime() + pos.asLong()) % 100) < 5) com.pryuan.mcslime.ranch.IncineratorSpace.syncAsh(level, pos);
         burnContents(level, pos);
         var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         if (zone != null) com.pryuan.mcslime.ranch.IncineratorSpace.tick(level, pos, zone);
