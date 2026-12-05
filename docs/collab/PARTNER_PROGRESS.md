@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:30:10 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:36:40 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c088ffe` (`c088ffe3da0711498bee1661da6741ede6b56ee3`)
+- **HEAD Commit**: `d203267` (`d20326789341bfe2b4cbe4aa1ef3a58dc29545a0`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -90,6 +90,8 @@ A	docs/collab/ranch3_overview.png
 A	docs/collab/ranch3_pond.png
 A	docs/collab/ranch3_silo.png
 A	docs/collab/ranch3_textures.png
+A	docs/collab/ranch3_tv1.png
+A	docs/collab/ranch3_tv2.png
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
@@ -163,6 +165,7 @@ A	src/main/resources/assets/mcslime/models/item/silo.json
 M	src/main/resources/assets/mcslime/sounds.json
 A	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 A	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
+A	src/main/resources/assets/mcslime/textures/block/ranch_tv.png
 A	src/main/resources/assets/mcslime/textures/block/silo_base.png
 A	src/main/resources/assets/mcslime/textures/block/silo_port.png
 A	src/main/resources/assets/mcslime/textures/block/silo_side.png
@@ -197,6 +200,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d203267` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `c5c0c18` (2026-12-05) style: animated elder collector TV, natural light stone, atlas UV inset — Claude
 - `c088ffe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d35eddd` (2026-12-05) style: ranch and silo textures back to 16x16 per face — Claude
 - `3e92ca4` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -205,6 +210,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `fe4a8be` (2026-12-05) style: SR2 look for coop, pond and silo; flat-colour icons and textures — Claude
 - `5c675e9` (2026-12-05) feat: step 3 ranch buildings - pond, coop with upgrades, silo — Claude
 - `3ab1c4f` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `18b0410` (2026-12-05) feat: incinerator Plort Collector look + robust central column rendering — Claude
-- `ff34eec` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
