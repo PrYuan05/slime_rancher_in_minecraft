@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:27:28 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:36:44 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `96943e7` (`96943e7b61b8d085a0560e3642cacddbd7e348e3`)
+- **HEAD Commit**: `a96ac7b` (`a96ac7bf637a149ddff65b4ce233042155eff38f`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -84,10 +84,13 @@ M	docs/art_spec_v7/facilities/paint_atlases.py
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/PARTNER_TODO.md
 A	docs/collab/cat_w_mouth.png
+A	docs/collab/cotton_khaki.png
 A	docs/collab/cotton_recolor_wide_mouth.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_legs.png
 A	docs/collab/saber_tusks_v2.png
+D	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
+D	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
@@ -100,12 +103,26 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+D	src/main/resources/assets/mcslime/blockstates/ash_trough.json
+D	src/main/resources/assets/mcslime/items/ash_trough.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
+D	src/main/resources/assets/mcslime/models/block/ash_trough.json
+D	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
+D	src/main/resources/assets/mcslime/models/item/ash_trough.json
 M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
+D	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
+D	src/main/resources/data/mcslime/recipe/ash_trough.json
+M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `a96ac7b` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `dbc1b65` (2026-12-05) feat: remove ash trough; burned ash piles on incinerator floor; cotton back to pale khaki — Claude
 - `96943e7` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d9f0d02` (2026-12-05) feat: saber tusks follow face contour and melt into skin; cotton ear/tail recolour; wider open-mouth top — Claude
 - `6064365` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -114,6 +131,4 @@ M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 - `1ecdec9` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `c806747` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `6e7d6c8` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `78285c0` (2026-12-05) feat: hungry Fire slimes eat ash layers off the ground — Claude
-- `70d2975` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
