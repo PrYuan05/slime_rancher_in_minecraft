@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 15:43:28 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 15:49:06 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3d95320` (`3d95320ac00363b83fd622153d8ff61fce2f7918`)
+- **HEAD Commit**: `1e26908` (`1e2690848a4b0785945c51f860976fd3330db03b`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -146,6 +146,9 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1e26908` (2026-12-05) fix: virtual ash skirts inset so they no longer flicker against block faces — Claude
+- `5a661b6` (2026-12-05) fix: riser faces no longer coplanar with curbs (texture flicker) — Claude
+- `34a4d2f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `3d95320` (2026-12-05) fix: walls only lift where a block really touches the wall line — Claude
 - `c86f732` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `447c7d2` (2026-12-05) tweak: wider ledge reach and longer crawl-up for liquid slimes — Claude
@@ -153,7 +156,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `e29aefe` (2026-12-05) fix: stepped right-angle corral walls, anti squeeze-out guard, fire slimes crawl up ledges — Claude
 - `a00a030` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `a48e12c` (2026-12-05) tweak: virtual ash layer 4-6 sixteenths high — Claude
-- `b8fff32` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `6ae7112` (2026-12-05) feat: virtual low ash layer joins the real ash blocks to the curb; uneven curb height test — Claude
-- `7072c19` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
