@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:13:24 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:21:35 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d2fae59` (`d2fae59410cd4a7bad734a6691e9f45f91d0ee83`)
+- **HEAD Commit**: `859148e` (`859148eeeaf744be703c75589e687d2a9c96efe3`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -148,6 +148,8 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `859148e` (2026-12-05) feat: real Ash Layer cells get the same dirt-face fringe as the virtual ash — Claude
+- `cba4051` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d2fae59` (2026-12-05) fix: ash side as standalone texture single face (no flicker), fringe on dirt vertical faces — Claude
 - `e96d191` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1f49f51` (2026-12-05) fix: ash fringe only on faces not bordering the dirt below — Claude
@@ -156,6 +158,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `cfcd7e2` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `92607df` (2026-12-05) feat: ash fringe edge texture at the foot of virtual-ash height changes — Claude
 - `0135f6b` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `1e26908` (2026-12-05) fix: virtual ash skirts inset so they no longer flicker against block faces — Claude
-- `5a661b6` (2026-12-05) fix: riser faces no longer coplanar with curbs (texture flicker) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
