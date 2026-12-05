@@ -30,6 +30,7 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public boolean fireOut = false;
     /** Tangle pod on the flower: 0 none, 1 fruit, 2 veggie, 3 meat. */
     public int tangleBud = 0;
+    public final net.minecraft.client.renderer.item.ItemStackRenderState tanglePodItem = new net.minecraft.client.renderer.item.ItemStackRenderState();
     /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
     public float gulpT = -1.0F;
     public final net.minecraft.client.renderer.item.ItemStackRenderState gulpItem = new net.minecraft.client.renderer.item.ItemStackRenderState();

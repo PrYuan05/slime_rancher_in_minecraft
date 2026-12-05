@@ -484,6 +484,16 @@ public final class McSlimeGameTests {
         com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleGrowBud(tangle, level);
         if (tangle.getTangleBud() == 0) { helper.fail("a content Tangle should grow a pod"); return; }
         int kind = tangle.getTangleBud();
+        // fruit / veggie pods hold one of the mod's own foods, and that exact item is what drops
+        tangle.setTangleBud(0); tangle.setTangleBud(1);
+        var podItem = tangle.getTanglePodItem();
+        if (podItem.isEmpty() || !"mcslime".equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(podItem.getItem()).getNamespace())) { helper.fail("a fruit pod should hold a mod fruit"); return; }
+        tangle.popTangleBud(level);
+        boolean same = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, tangle.getBoundingBox().inflate(3.0D))
+                .stream().anyMatch(e -> e.getItem().is(podItem.getItem()));
+        if (!same) { helper.fail("the dropped fruit should be the one shown in the pod"); return; }
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, tangle.getBoundingBox().inflate(3.0D)).forEach(e -> e.discard());
+        tangle.setTangleBud(kind);
         if (!tangle.popTangleBud(level) || tangle.getTangleBud() != 0) { helper.fail("picking the pod should empty the flower"); return; }
         var around = tangle.getBoundingBox().inflate(3.0D);
         boolean gotIt = kind == 3 ? !level.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class, around).isEmpty()

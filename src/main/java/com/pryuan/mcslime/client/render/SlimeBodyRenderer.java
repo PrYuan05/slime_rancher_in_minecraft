@@ -112,6 +112,9 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         state.petrifyProg = entity.getPetrifyProgress01();
         state.fireOut = !entity.isFireLit();
         state.tangleBud = entity.getTangleBud();
+        net.minecraft.world.item.ItemStack pod = entity.getTanglePodItem();
+        if (pod.isEmpty()) state.tanglePodItem.clear();
+        else itemModelResolver.updateForNonLiving(state.tanglePodItem, pod, net.minecraft.world.item.ItemDisplayContext.GROUND, entity);
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
             state.gulpT = Math.max(0.0F, entity.tickCount - entity.clientGulpStart + partialTick);
@@ -465,6 +468,21 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
                     state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
                     animSec, bodyLight, overlay, state.isTarr ? null : state.faceParams);
+            // Tangle pod: the mod fruit / veggie itself sits in the flower, turning slowly like a dropped item
+            if (!state.tanglePodItem.isEmpty()) {
+                float[] pa = SlimeTraitMeshes.tanglePodAnchor(state.species, state.secondarySpecies, state.shellParams);
+                if (pa != null) {
+                    poseStack.pushPose();
+                    poseStack.translate(pa[0], pa[1], pa[2]);
+                    poseStack.scale(16.0F / sxz, 16.0F / sy, 16.0F / sxz);   // undo the shell's squash so the item keeps its shape
+                    float podScale = 0.8F * sxz;
+                    poseStack.scale(podScale, podScale, podScale);
+                    poseStack.translate(0.0F, 0.32F, 0.0F);
+                    poseStack.rotateDegrees(Axis.YP, animSec * 45.0F);
+                    state.tanglePodItem.submit(poseStack, collector, bodyLight, OverlayTexture.NO_OVERLAY, 0);
+                    poseStack.popPose();
+                }
+            }
             final float finalSheenBoost = sheenBoost;
             collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
                     (pose, vc) -> SlimeBodyMesh.emitSheen(pose, vc, frame, sheenLight, sheenRgb, bounceRgb, finalSheenBoost));

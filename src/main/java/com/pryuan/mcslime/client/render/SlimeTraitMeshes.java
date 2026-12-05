@@ -1657,6 +1657,19 @@ public final class SlimeTraitMeshes {
     private static final float[] TANG_POD_VEGGIE = rgb(0xF08A2C);
     private static final float[] TANG_POD_MEAT   = rgb(0xF2EAD6);
 
+    /** Height of the stalk + bud the pod sits on (sum of the stalk segments plus the bud ball). */
+    private static final float TANGLE_POD_BASE = 0.95f + 0.55f + 0.85f + 0.5f + 1.0f;
+
+    /** Where a fruit / veggie pod item sits on a Tangle's flower, in the shell's 16-unit model space; null without a flower. */
+    public static float[] tanglePodAnchor(SlimeSpecies primary, SlimeSpecies secondary, SlimeBodyMesh.Params shellP) {
+        if (shellP == null || (primary != SlimeSpecies.TANGLE && secondary != SlimeSpecies.TANGLE)) return null;
+        boolean splitBack = primary == SlimeSpecies.HONEY || secondary == SlimeSpecies.HONEY
+                || primary == SlimeSpecies.ROCK || secondary == SlimeSpecies.ROCK
+                || primary == SlimeSpecies.ANGLER || secondary == SlimeSpecies.ANGLER;
+        float[] c = surfaceAnchor(splitBack ? 180f : 0f, splitBack ? 0.92f : 0.99f, shellP);
+        return new float[]{c[0], c[1] - 0.15f + TANGLE_POD_BASE, c[2]};
+    }
+
     private static void emitTangleFlowerCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                               boolean splitBack, float animSec, int light, int overlay, int bud) {
         float[] center = surfaceAnchor(splitBack ? 180f : 0f, splitBack ? 0.92f : 0.99f, shellP);
@@ -1680,7 +1693,7 @@ public final class SlimeTraitMeshes {
                 1.7f, 1.7f, 1.35f, 1.35f, 1.0f, TANG_BUD, TANG_BUD_LT, darken(TANG_BUD, 0.7f), light, overlay);
         emitTaperedBox(pose, vc, new float[]{center[0], center[1] + y + 1.0f, center[2]}, up,
                 1.35f, 1.35f, 0.7f, 0.7f, 0.45f, TANG_BUD_LT, lighten(TANG_BUD_LT, 0.2f), TANG_BUD, light, overlay);
-        if (bud > 0) {   // ripe pod sitting in the flower: round, coloured by what is inside
+        if (bud == 3) {   // chick pod: a round egg-white pod (fruit and veggie pods show the real item, drawn by SlimeBodyRenderer)
             float[] pc = bud == 1 ? TANG_POD_FRUIT : bud == 2 ? TANG_POD_VEGGIE : TANG_POD_MEAT;
             float py = center[1] + y + 1.0f;
             emitTaperedBox(pose, vc, new float[]{center[0], py, center[2]}, up,

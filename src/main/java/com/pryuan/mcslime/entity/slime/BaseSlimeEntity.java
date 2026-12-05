@@ -108,6 +108,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Tangle: the pod on its flower (0 = none, 1 = fruit, 2 = veggie, 3 = meat / a chick). */
     private static final EntityDataAccessor<Integer> DATA_TANGLE_BUD =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    /** Which mod fruit / veggie is in the pod (index into SlimeAbilities.TANGLE_FRUITS / TANGLE_VEGGIES). */
+    private static final EntityDataAccessor<Integer> DATA_TANGLE_POD =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     /** Largo gone feral (SR2): growls, lunges at ranchers, only food calms it down. */
     private static final EntityDataAccessor<Boolean> DATA_FERAL =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -391,11 +394,29 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_PETRIFIED, false);
         builder.define(DATA_PETRIFY_PROG, 0);
         builder.define(DATA_TANGLE_BUD, 0);
+        builder.define(DATA_TANGLE_POD, 0);
         builder.define(DATA_FERAL, false);
     }
 
     public int getTangleBud() { return entityData.get(DATA_TANGLE_BUD); }
-    public void setTangleBud(int kind) { entityData.set(DATA_TANGLE_BUD, Math.max(0, Math.min(3, kind))); }
+    /** Setting a fruit or veggie pod also picks which one grows in it. */
+    public void setTangleBud(int kind) {
+        int k = Math.max(0, Math.min(3, kind));
+        if (k != getTangleBud() && (k == 1 || k == 2)) {
+            String[] pool = k == 1 ? SlimeAbilities.TANGLE_FRUITS : SlimeAbilities.TANGLE_VEGGIES;
+            entityData.set(DATA_TANGLE_POD, random.nextInt(pool.length));
+        }
+        entityData.set(DATA_TANGLE_BUD, k);
+    }
+    public int getTanglePod() { return entityData.get(DATA_TANGLE_POD); }
+
+    /** The mod item growing in the pod, or EMPTY for no pod / a chick pod. */
+    public ItemStack getTanglePodItem() {
+        int k = getTangleBud();
+        if (k != 1 && k != 2) return ItemStack.EMPTY;
+        String[] pool = k == 1 ? SlimeAbilities.TANGLE_FRUITS : SlimeAbilities.TANGLE_VEGGIES;
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(McSlimeMod.id(pool[Math.floorMod(getTanglePod(), pool.length)])));
+    }
     public boolean isFeral() { return entityData.get(DATA_FERAL); }
     public void setFeral(boolean feral) { entityData.set(DATA_FERAL, feral); }
 
@@ -412,6 +433,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public boolean popTangleBud(ServerLevel level) {
         int kind = getTangleBud();
         if (kind == 0) return false;
+        ItemStack podItem = getTanglePodItem();
         setTangleBud(0);
         double y = getY() + getBbHeight() + 0.2;
         if (kind == 3) {
@@ -422,9 +444,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                 level.addFreshEntity(chick);
             }
         } else {
-            String[] pool = kind == 1 ? SlimeAbilities.TANGLE_FRUITS : SlimeAbilities.TANGLE_VEGGIES;
-            Item it = BuiltInRegistries.ITEM.getValue(McSlimeMod.id(pool[random.nextInt(pool.length)]));
-            ItemEntity drop = new ItemEntity(level, getX(), y, getZ(), new ItemStack(it));
+            ItemEntity drop = new ItemEntity(level, getX(), y, getZ(), podItem);
             drop.setDeltaMovement((random.nextDouble() - 0.5) * 0.2, 0.25, (random.nextDouble() - 0.5) * 0.2);
             level.addFreshEntity(drop);
         }
@@ -1634,6 +1654,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         out.putInt("Agitation", getAgitation());
         out.putInt("OutOfWaterTicks", outOfWaterTicks);
         out.putInt("TangleBud", getTangleBud());
+        out.putInt("TanglePod", getTanglePod());
         out.putBoolean("Feral", isFeral());
         out.putInt("FeralCalm", feralCalmTicks);
         out.putInt("CrystalPause", crystalPauseTicks);
@@ -1657,6 +1678,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         setAgitation(in.getIntOr("Agitation", 0));
         this.outOfWaterTicks = in.getIntOr("OutOfWaterTicks", 0);
         setTangleBud(in.getIntOr("TangleBud", 0));
+        entityData.set(DATA_TANGLE_POD, in.getIntOr("TanglePod", getTanglePod()));
         setFeral(in.getBooleanOr("Feral", false));
         this.feralCalmTicks = in.getIntOr("FeralCalm", 0);
         this.crystalPauseTicks = in.getIntOr("CrystalPause", 0);
