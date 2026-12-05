@@ -506,6 +506,7 @@ public final class CorralZoneRenderer {
                 if (nb == null) continue;
                 float nbTop = nb.y() + top.get(nk);
                 if (myTop - nbTop < 0.003F) continue;   // only where the pile is higher than what is beside it
+                if (nb.y() < cell.y() - 0.01F) continue;   // a dirt face drops away below the pile here: its border stays plain
                 float y = nbTop + 0.02F;
                 // quad ax,az -> bx,bz, then pushed out into the lower cell by w
                 float[][] q = {{ax, az, 0F, w}, {bx, bz, 1F, w}, {bx + dx * w, bz + dz * w, 1F, 0F}, {ax + dx * w, az + dz * w, 0F, 0F}};
