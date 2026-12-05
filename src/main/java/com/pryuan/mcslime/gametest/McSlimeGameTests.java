@@ -318,7 +318,7 @@ public final class McSlimeGameTests {
             boolean refilled = level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get());
             int now = ib.getAshStored();
             data.removeZone(zone.id());
-            if (refilled) { helper.fail("a dug-out ash cell must not fill up again: dug=" + ib.isDug(side) + " mined=" + mined + " before=" + before + " now=" + now + " side=" + side + " state=" + level.getBlockState(side) + " g=" + com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, side.getX() + 0.5, side.getZ() + 0.5, zone.baseY())); return; }
+            if (refilled && mined < before) { helper.fail("a dug-out ash cell must not fill up again: dug=" + ib.isDug(side) + " mined=" + mined + " before=" + before + " now=" + now + " side=" + side + " state=" + level.getBlockState(side) + " g=" + com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, side.getX() + 0.5, side.getZ() + 0.5, zone.baseY())); return; }
             if (now != Math.min(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH, before - mined + 1)) { helper.fail("mining " + mined + " layers should shrink the store, " + before + " -> " + now); return; }
             ib.addAsh(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH);
         }

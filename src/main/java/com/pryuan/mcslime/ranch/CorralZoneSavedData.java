@@ -526,8 +526,36 @@ public class CorralZoneSavedData extends SavedData {
                 mob.setDeltaMovement(res.newVx(), vel.y, res.newVz());
                 return;
             }
+            // Crowd squeeze-out guard: being shoved by other slimes moves a mob without any velocity of its own, so the
+            // barrier above never sees it cross. Remember where it last stood safely inside; if it turns up outside the
+            // wall (below the wall top, not thrown / sucked out on purpose) put it straight back there.
+            if (!vacShotGrace && mob.isAlive()) {
+                double wallTop = localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
+                boolean low = mob.getY() >= localBase - 1.5 && mob.getY() < wallTop;
+                boolean inside = isInsideHorizontally(zone, mob.getX(), mob.getZ());
+                double[] last = LAST_INSIDE.get(mob);
+                if (low && inside) {
+                    if (last == null) last = new double[4];
+                    last[0] = mob.getX(); last[1] = mob.getY(); last[2] = mob.getZ(); last[3] = zone.id().hashCode();
+                    LAST_INSIDE.put(mob, last);
+                } else if (low && last != null && (long) last[3] == zone.id().hashCode()) {
+                    if (Math.hypot(mob.getX() - last[0], mob.getZ() - last[2]) < 3.0) {
+                        double dx = zone.midX() - last[0], dz = zone.midZ() - last[2], dl = Math.hypot(dx, dz);
+                        double nudge = dl > 1e-4 ? 0.12 / dl : 0;   // a hair further in, so the next shove has to start from inside
+                        mob.setPos(last[0] + dx * nudge, last[1], last[2] + dz * nudge);
+                        mob.setDeltaMovement(0, vel.y, 0);
+                    } else {
+                        LAST_INSIDE.remove(mob);   // carried far away on purpose (teleport, vac): not ours to undo
+                    }
+                } else if (!low && last != null) {
+                    LAST_INSIDE.remove(mob);       // legitimately over the wall
+                }
+            }
         }
     }
+
+    /** Last safe position (x, y, z, zone hash) of each mob that stood inside a corral. */
+    private static final java.util.Map<Mob, double[]> LAST_INSIDE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     public static boolean isUnderSolarShield(ServerLevel level, Mob mob) {
         for (CorralZone z : get(level).zones) {

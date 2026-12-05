@@ -100,8 +100,8 @@ public final class CorralZoneRenderer {
                             (float) a.x() + 0.19F, ya + 0.25F, (float) a.z() + 0.19F, wallLight);
                     emitBox(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
                             (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, wallLight);
-                    emitWallStrip(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            ya, yb, 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, wallLight);
+                    for (float[] sg : stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb))
+                        emitWallStrip(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, wallLight);
                 }
             }
         });
@@ -127,7 +127,7 @@ public final class CorralZoneRenderer {
                         IncineratorRenderer.cylinderAt(pose, vc, ax, az, ya - 0.3F, 0.21F, 0.21F, split - (ya - 0.3F), IncineratorRenderer.BLUE, 1, 1, 1, wallLight, false);
                         IncineratorRenderer.cylinderAt(pose, vc, ax, az, split, 0.21F, 0.21F, postTop - split, IncineratorRenderer.WHITE, 1, 1, 1, wallLight, false);
                         IncineratorRenderer.domeAt(pose, vc, ax, az, postTop, 0.21F, IncineratorRenderer.WHITE, wallLight);
-                        emitIncineratorCurb(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(), ya, yb, i);
+                        for (float[] sg : stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb)) emitIncineratorCurb(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], i);
                     }
                     net.minecraft.core.BlockPos ashAt = incineratorCenter(level, zone);
                     var ashBe = ashAt != null && level.getBlockEntity(ashAt) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib ? ib : null;
@@ -238,16 +238,18 @@ public final class CorralZoneRenderer {
                     CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
                     wallLight = lights.get(zone)[i];
                     float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
-                    // glass runs 1 block into the ground (visible where the ground is dug away)
-                    if (zone.incinerator() && hasCollector(level, zone)) {   // SR2 green laser walls with the Plort Collector
-                        emitGlassQuadTinted(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                                ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
-                    } else if (zone.pond()) {   // pond: only a faint laser above the stone rim
-                        emitGlassQuadTinted(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                                ya + 0.3F, yb + 0.3F, ya + h, yb + h, 0.28F, wallLight, 0.70F, 0.88F, 1.0F);
-                    } else
-                    emitGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.5F, wallLight);
+                    // glass runs 1 block into the ground (visible where the ground is dug away); flat right-angle steps, no slopes
+                    boolean laser = zone.incinerator() && hasCollector(level, zone);
+                    for (float[] sg : stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb)) {
+                        float y = sg[4];
+                        if (laser) {   // SR2 green laser walls with the Plort Collector
+                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, y + h, y + h, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
+                        } else if (zone.pond()) {   // pond: only a faint laser above the stone rim
+                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y + 0.3F, y + 0.3F, y + h, y + h, 0.28F, wallLight, 0.70F, 0.88F, 1.0F);
+                        } else {
+                            emitGlassQuad(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, y + h, y + h, 0.5F, wallLight);
+                        }
+                    }
                 }
                 if (zone.airNet()) emitAirNet(pose, vc, zone, pts, ys, h + 0.05F);
                 if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, ys, h + 0.45F);
@@ -255,6 +257,39 @@ public final class CorralZoneRenderer {
         });
 
         poseStack.popPose();
+    }
+
+    /**
+     * Splits one wall edge into flat, right-angle steps: one piece per block the edge crosses, each standing on that
+     * block's own ground (the highest of the block and its two sides, so a raised neighbour never pokes through).
+     * Replaces the old slope between posts, which left air gaps and let blocks cut through the wall at height changes.
+     * Each piece is {x0, z0, x1, z1, baseY}; neighbours at the same height are merged.
+     */
+    static java.util.List<float[]> stepWall(net.minecraft.world.level.BlockGetter level, double ax, double az, double bx, double bz,
+                                            float ya, float yb) {
+        double dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
+        java.util.List<float[]> out = new java.util.ArrayList<>();
+        if (len < 1e-4) return out;
+        java.util.TreeSet<Double> ts = new java.util.TreeSet<>();
+        ts.add(0.0D); ts.add(1.0D);
+        if (Math.abs(dx) > 1e-6) for (int k = (int) Math.floor(Math.min(ax, bx)) + 1; k <= (int) Math.floor(Math.max(ax, bx)); k++) { double t = (k - ax) / dx; if (t > 1e-4 && t < 1 - 1e-4) ts.add(t); }
+        if (Math.abs(dz) > 1e-6) for (int k = (int) Math.floor(Math.min(az, bz)) + 1; k <= (int) Math.floor(Math.max(az, bz)); k++) { double t = (k - az) / dz; if (t > 1e-4 && t < 1 - 1e-4) ts.add(t); }
+        double nx = -dz / len * 0.55, nz = dx / len * 0.55;
+        Double prev = null;
+        for (double t : ts) {
+            if (prev != null) {
+                double tm = (prev + t) * 0.5, mx = ax + dx * tm, mz = az + dz * tm;
+                double ref = ya + (yb - ya) * tm;
+                double g = Math.max(CorralZoneSavedData.groundY(level, mx, mz, ref),
+                        Math.max(CorralZoneSavedData.groundY(level, mx + nx, mz + nz, ref), CorralZoneSavedData.groundY(level, mx - nx, mz - nz, ref)));
+                float y = (float) g;
+                float[] last = out.isEmpty() ? null : out.get(out.size() - 1);
+                if (last != null && last[4] == y) { last[2] = (float) (ax + dx * t); last[3] = (float) (az + dz * t); }
+                else out.add(new float[]{(float) (ax + dx * prev), (float) (az + dz * prev), (float) (ax + dx * t), (float) (az + dz * t), y});
+            }
+            prev = t;
+        }
+        return out;
     }
 
     /** World light (block + sky) just above the ground at a post. */

@@ -204,7 +204,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         return getSpecies() == SlimeSpecies.PUDDLE || getSpecies() == SlimeSpecies.FIRE || getSpecies() == SlimeSpecies.YOLKY;
     }
 
-    private int glideTicks = 0, glideRest = 30, glideClimbCooldown = 0;
+    private int glideTicks = 0, glideRest = 30, glideClimbCooldown = 0, glideClimbTicks = 0;
     private Vec3 glideDir = Vec3.ZERO;
 
     /**
@@ -234,13 +234,19 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             glideDir = dir;
         }
         Vec3 v = this.getDeltaMovement();
+        // a ledge in the way: crawl up it (a steady slow rise while pressed against it) instead of hopping over
+        if (dir != null && glideClimbTicks > 0 && blockAhead(dir)) {
+            glideClimbTicks--;
+            double speed = eager ? 0.07D : 0.045D;
+            this.setDeltaMovement(dir.x * speed, 0.2D, dir.z * speed);
+            this.needsSync = true;
+            return;
+        }
+        glideClimbTicks = 0;
         if (dir != null && this.onGround()) {
             double speed = eager ? 0.09D : 0.055D;
             double vy = v.y;
-            if (blockAhead(dir) && glideClimbCooldown == 0) {      // a ledge: heave up it
-                vy = 0.42D;
-                glideClimbCooldown = 20;
-            }
+            if (blockAhead(dir)) glideClimbTicks = 10;
             this.setDeltaMovement(dir.x * speed, vy, dir.z * speed);
             float yaw = (float) (Mth.atan2(dir.z, dir.x) * (180.0D / Math.PI)) - 90.0F;
             this.setYRot(Mth.rotLerp(0.15F, this.getYRot(), yaw));
