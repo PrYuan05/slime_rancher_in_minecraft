@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:33:31 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:33:39 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `952d62b` (`952d62bf257e0669d720a338e58b4a562a8fa9b6`)
+- **HEAD Commit**: `1d03b37` (`1d03b37a880c5d360750b61e7127c3ac1d05e36d`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,12 +83,8 @@
 M	docs/collab/PARTNER_PROGRESS.md
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1d03b37` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
@@ -98,5 +94,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
 - `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
-- `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
