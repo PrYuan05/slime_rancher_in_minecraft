@@ -1189,6 +1189,8 @@ public final class StageCaptureHelper {
                             new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.3), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.6, -9.3),
                             new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.6, -5.6), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(4.3, -3.2),
                             new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.2)), groundY, 2, false, false, false).withIncinerator(true);
+                    for (int sz = -10; sz <= -9; sz++) for (int sx = 0; sx <= 1; sx++)   // a rise under the north-west post, so the curb height varies
+                        lv.setBlock(net.minecraft.core.BlockPos.containing(sx + 0.5, groundY, sz + 0.5), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
                     for (int sx = 1; sx <= 2; sx++) for (int sz = -8; sz <= -7; sz++)
                         lv.setBlock(net.minecraft.core.BlockPos.containing(sx + 0.5, groundY, sz + 0.5), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);   // a one-block rise inside
                 }

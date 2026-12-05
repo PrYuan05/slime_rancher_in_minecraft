@@ -374,7 +374,10 @@ public final class McSlimeGameTests {
                     new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 7.6, oz + 4.4), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 4.2, oz + 4.4),
                     new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 4.2, oz + 7.7), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 1.3, oz + 7.7)),
                     o.getY() + 1, 1, false, false, false).withIncinerator(true);
+            helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.STONE);   // a rise under the first post: the curb height varies
             data.addZone(zl);
+            double[] postBefore = new double[zl.vertices().size()];
+            for (int i = 0; i < postBefore.length; i++) postBefore[i] = com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, zl.vertices().get(i).x(), zl.vertices().get(i).z(), zl.baseY());
             com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(level, zl);
             var cz = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(level, zl);
             if (!(level.getBlockEntity(cz) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibz)) { data.removeZone(zl.id()); helper.fail("L-shaped zone needs its incinerator"); return; }
@@ -389,6 +392,13 @@ public final class McSlimeGameTests {
                 placed++;
                 if (!com.pryuan.mcslime.ranch.IncineratorSpace.ashCellFits(zl, ax, az)) bad = "ash outside the clearance at " + bp;
             }
+            double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+            for (int i = 0; i < postBefore.length; i++) {
+                double after = com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, zl.vertices().get(i).x(), zl.vertices().get(i).z(), zl.baseY());
+                lo = Math.min(lo, after); hi = Math.max(hi, after);
+                if (after != postBefore[i]) bad = "the ash pile changed the curb height at post " + i;
+            }
+            if (hi - lo < 0.5) bad = "test setup: the curb heights should differ between posts";
             boolean zoneAtDbg = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, cz.getX() + 0.5, cz.getY(), cz.getZ() + 0.5) != null;
             com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(level, zl);
             data.removeZone(zl.id());

@@ -130,8 +130,8 @@ public final class CorralZoneRenderer {
                         emitIncineratorCurb(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(), ya, yb, i);
                     }
                     net.minecraft.core.BlockPos ashAt = incineratorCenter(level, zone);
-                    int ashLayers = ashAt != null && level.getBlockEntity(ashAt) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib ? ib.getAshLayers() : 0;
-                    emitEmberFloor(pose, vc, level, zone, ashLayers);
+                    var ashBe = ashAt != null && level.getBlockEntity(ashAt) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib ? ib : null;
+                    emitEmberFloor(pose, vc, level, zone, ashBe);
                 }
             });
         }
@@ -339,7 +339,7 @@ public final class CorralZoneRenderer {
      * pokes out past the curb and never leaves a bare strip beside it), at the ground height of each block (cached ~2 s).
      */
     private static void emitEmberFloor(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level,
-                                       CorralZoneSavedData.CorralZone zone, int ashLayers) {
+                                       CorralZoneSavedData.CorralZone zone, com.pryuan.mcslime.block.IncineratorBlockEntity ashBe) {
         long now = System.currentTimeMillis();
         EmberCache c = EMBER_CACHE.get(zone.id());
         if (c == null || now - c.at() > 2000L) {
@@ -389,7 +389,76 @@ public final class CorralZoneRenderer {
                     vc.addVertex(pose, q[0], y, q[1]).setColor(1f, 1f, 1f, 1f).setUv(q[2], q[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
             }
         }
-        // the ash itself is real Ash Layer blocks placed by IncineratorSpace.syncAsh
+        // the ash itself is real Ash Layer blocks placed by IncineratorSpace.syncAsh; where no block fits (the strip along the curb,
+        // cells cut by the edge) a low "virtual" ash layer, 2-3 sixteenths high and cut to the corral outline, joins the pile to the curb
+        int layers = ashBe == null ? 0 : ashBe.getAshLayers();
+        if (layers > 0) emitVirtualAsh(pose, vc, level, c.cells(), ashBe, layers, u0, v0, u1, v1);
+    }
+
+    private static long cellKey(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
+
+    private static void emitVirtualAsh(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level, java.util.List<EmberCell> cells,
+                                       com.pryuan.mcslime.block.IncineratorBlockEntity be, int layers, float eu0, float ev0, float eu1, float ev1) {
+        var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
+        int ar = IncineratorRenderer.top(IncineratorRenderer.ASH);
+        float u0 = IncineratorRenderer.u0(ar), u1 = u0 + IncineratorRenderer.RW, v0 = IncineratorRenderer.v0(ar), v1 = v0 + IncineratorRenderer.RH;
+        java.util.Map<Long, EmberCell> byKey = new java.util.HashMap<>();
+        java.util.Map<Long, Float> top = new java.util.HashMap<>();   // height of the pile in each cell: real block or virtual layer
+        java.util.List<EmberCell> virt = new ArrayList<>();
+        for (EmberCell cell : cells) {
+            int cx = (int) cell.x(), cz = (int) cell.z();
+            var bp = new net.minecraft.core.BlockPos(cx, Math.round(cell.y()), cz);
+            byKey.put(cellKey(cx, cz), cell);
+            var st = level.getBlockState(bp);
+            if (st.is(layerBlock)) top.put(cellKey(cx, cz), st.getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) / 16F);
+            else if (be.isDug(bp)) top.put(cellKey(cx, cz), 0F);
+            else {
+                float vv = Math.min(layers, 2 + (com.pryuan.mcslime.ranch.IncineratorSpace.cellNoise(cx, cz, 3) > 0.5F ? 1 : 0)) / 16F;
+                top.put(cellKey(cx, cz), vv);
+                virt.add(cell);
+            }
+        }
+        for (EmberCell cell : virt) {
+            int cx = (int) cell.x(), cz = (int) cell.z();
+            float vv = top.get(cellKey(cx, cz)), y = cell.y() + vv;
+            int rot = Math.floorMod(cx * 31 + cz * 17 + 1, 4);
+            int n = cell.pts().length / 2;
+            float[][] v = new float[n][4];
+            for (int i = 0; i < n; i++) {
+                float px = cell.pts()[i * 2], pz = cell.pts()[i * 2 + 1];
+                float s = px - cell.x(), t = 1F - (pz - cell.z());
+                for (int r = 0; r < rot; r++) { float ns = 1F - t, nt = s; s = ns; t = nt; }
+                v[i] = new float[]{px, pz, u0 + s * (u1 - u0), v0 + t * (v1 - v0)};
+            }
+            for (int i = 1; i + 1 < n; i++) {
+                float[][] tri = {v[0], v[i], v[i + 1], v[i + 1]};
+                for (float[] q : tri)
+                    vc.addVertex(pose, q[0], y, q[1]).setColor(1f, 1f, 1f, 1f).setUv(q[2], q[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            }
+            // a skirt down to the neighbour wherever it is lower (cell boundaries only; edges along the curb stay hidden under it)
+            for (int i = 0; i < n; i++) {
+                float ax = cell.pts()[i * 2], az = cell.pts()[i * 2 + 1], bx = cell.pts()[((i + 1) % n) * 2], bz = cell.pts()[((i + 1) % n) * 2 + 1];
+                int dx = 0, dz = 0;
+                float e = 0.002F;
+                if (Math.abs(ax - cell.x()) < e && Math.abs(bx - cell.x()) < e) dx = -1;
+                else if (Math.abs(ax - cell.x() - 1) < e && Math.abs(bx - cell.x() - 1) < e) dx = 1;
+                else if (Math.abs(az - cell.z()) < e && Math.abs(bz - cell.z()) < e) dz = -1;
+                else if (Math.abs(az - cell.z() - 1) < e && Math.abs(bz - cell.z() - 1) < e) dz = 1;
+                else continue;
+                long nk = cellKey(cx + dx, cz + dz);
+                EmberCell nb = byKey.get(nk);
+                if (nb == null) continue;   // beyond the corral: that edge is the curb
+                float lo = Math.max(cell.y(), nb.y() + top.get(nk));
+                if (y - lo < 0.003F) continue;
+                float hgt = y - lo;
+                for (int pass = 0; pass < 2; pass++) {   // both windings, so it shows whichever way the buffer culls
+                    float[] A = pass == 0 ? new float[]{ax, az} : new float[]{bx, bz}, Bp = pass == 0 ? new float[]{bx, bz} : new float[]{ax, az};
+                    float[][] q = {{A[0], lo, A[1], u0, v0 + hgt * (v1 - v0)}, {Bp[0], lo, Bp[1], u1, v0 + hgt * (v1 - v0)}, {Bp[0], y, Bp[1], u1, v0}, {A[0], y, A[1], u0, v0}};
+                    for (float[] p : q)
+                        vc.addVertex(pose, p[0], p[1], p[2]).setColor(0.86f, 0.86f, 0.86f, 1f).setUv(p[3], p[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
+                }
+            }
+        }
     }
 
     /**

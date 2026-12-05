@@ -200,7 +200,7 @@ public final class IncineratorSpace {
         return true;
     }
 
-    private static float cellNoise(int x, int z, int salt) {
+    public static float cellNoise(int x, int z, int salt) {
         int h = x * 374761393 + z * 668265263 + salt * 1274126177;
         h = (h ^ (h >>> 13)) * 1274126177;
         h ^= h >>> 16;
