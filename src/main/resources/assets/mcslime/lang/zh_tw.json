@@ -539,5 +539,6 @@
   "item.mcslime.gold_plort": "黃金結晶",
   "item.mcslime.gold_slime_spawn_egg": "黃金史萊姆生怪蛋",
   "item.mcslime.lucky_slime_spawn_egg": "幸運史萊姆生怪蛋",
-  "message.mcslime.lucky_coins": "幸運史萊姆噴出了 %s 顆綠寶石！"
+  "message.mcslime.lucky_coins": "幸運史萊姆噴出了 %s 顆綠寶石！",
+  "subtitles.mcslime.rare_slime.poof": "稀有史萊姆：噗地消失"
 }

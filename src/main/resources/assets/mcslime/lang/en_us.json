@@ -539,5 +539,6 @@
   "item.mcslime.gold_plort": "Gold Plort",
   "item.mcslime.gold_slime_spawn_egg": "Gold Slime Spawn Egg",
   "item.mcslime.lucky_slime_spawn_egg": "Lucky Slime Spawn Egg",
-  "message.mcslime.lucky_coins": "The Lucky Slime burst into %s emeralds!"
+  "message.mcslime.lucky_coins": "The Lucky Slime burst into %s emeralds!",
+  "subtitles.mcslime.rare_slime.poof": "Rare slime poofs away"
 }

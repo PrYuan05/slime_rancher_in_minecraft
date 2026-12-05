@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:56:05 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:56:15 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b07257e` (`b07257ee7b2f91a0724e3fae3a9b14bc7161cdf3`)
+- **HEAD Commit**: `b943908` (`b943908588fbee8ded8836ebb0b698d925caf3b1`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -123,12 +123,8 @@ A	src/main/resources/data/mcslime/tags/worldgen/biome/has_lucky_slime.json
 M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `b07257e` (2026-12-05) feat: add rare Gold and Lucky slimes — Claude
 - `a74d3d2` (2026-12-05) fix: wiki data — Shadow can't Largo, Yolky doesn't eat, per-species Gordo burst counts, plort price order — Claude
 - `3c3db7a` (2026-12-05) docs: full wiki gap report across all 15 categories — Claude
@@ -138,5 +134,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
 - `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
 - `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

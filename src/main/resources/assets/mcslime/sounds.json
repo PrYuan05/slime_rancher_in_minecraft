@@ -1115,5 +1115,11 @@
       "mcslime:slime/gordo_strain_01",
       "mcslime:slime/gordo_strain_02"
     ]
+  },
+  "entity.mcslime.rare_slime.poof": {
+    "subtitle": "subtitles.mcslime.rare_slime.poof",
+    "sounds": [
+      "mcslime:slime/hunterslime_vanish_02"
+    ]
   }
 }

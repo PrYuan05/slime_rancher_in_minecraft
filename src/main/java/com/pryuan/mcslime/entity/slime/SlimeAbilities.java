@@ -433,8 +433,8 @@ public final class SlimeAbilities {
         boolean gold = s.getSpecies() == SlimeSpecies.GOLD;
         // ambient: Gold sparkles, Lucky's coins jingle
         if (every(s, 70)) {
-            if (gold) s.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.5F + level.getRandom().nextFloat() * 0.3F);
-            else s.playSound(SoundEvents.CHAIN_STEP, 0.6F, 1.8F + level.getRandom().nextFloat() * 0.2F);
+            if (gold) s.playSound(McSlimeSounds.SLIME_GOLD_SPARKLE.get(), 0.8F, 0.95F + level.getRandom().nextFloat() * 0.1F);
+            else s.playSound(McSlimeSounds.SLIME_LUCKY_AMBIENT.get(), 0.8F, 0.95F + level.getRandom().nextFloat() * 0.1F);
         }
         if (gold && s.goldStruckCooldown <= 0 && every(s, 2)) goldTouchItems(s, level);
 
@@ -473,7 +473,7 @@ public final class SlimeAbilities {
         boolean gold = s.getSpecies() == SlimeSpecies.GOLD;
         s.rareSpottedTicks = gold ? 90 : 60;
         s.setExpression(SlimeExpression.SURPRISED);
-        s.playSound(McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(), 1.0F, gold ? 1.45F : 1.2F);
+        s.playSound(McSlimeSounds.SLIME_ALARM.get(), 1.0F, gold ? 1.1F : 1.0F);
         // they can't be vacuumed, so meeting one is what unlocks its Slimepedia page
         Player p = level.getNearestPlayer(s, 32.0D);
         if (p != null) com.pryuan.mcslime.item.VacpackItem.unlockSlimepedia(p, "slime_" + s.getSpecies().getId());
@@ -483,7 +483,7 @@ public final class SlimeAbilities {
         boolean gold = s.getSpecies() == SlimeSpecies.GOLD;
         level.sendParticles(ParticleTypes.POOF, s.getX(), s.getY() + 0.4D, s.getZ(), 16, 0.3, 0.3, 0.3, 0.04);
         level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), s.getX(), s.getY() + 0.5D, s.getZ(), 10, 0.4, 0.4, 0.4, 0.02);
-        s.playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR, 0.8F, gold ? 1.4F : 1.1F);
+        s.playSound(McSlimeSounds.RARE_SLIME_POOF.get(), 1.0F, gold ? 1.15F : 1.0F);
         s.discard();
     }
 
@@ -491,7 +491,8 @@ public final class SlimeAbilities {
     public static void goldStruck(BaseSlimeEntity s, ServerLevel level) {
         s.goldStruckCooldown = 12;
         s.spitGoldPlort();
-        s.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
+        s.playSound(McSlimeSounds.SLIME_GOLD_SPARKLE.get(), 1.0F, 1.1F);
+        s.playSound(McSlimeSounds.SLIME_PLORT_POP.get(), 0.9F, 1.0F);
         level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), s.getX(), s.getY() + 0.5D, s.getZ(), 12, 0.35, 0.35, 0.35, 0.03);
         rareSpotted(s, level);
     }
@@ -521,8 +522,7 @@ public final class SlimeAbilities {
         int emeralds = coins * LUCKY_EMERALDS_PER_COIN;
         s.setDeltaMovement(s.getDeltaMovement().x * 0.3D, 0.95D, s.getDeltaMovement().z * 0.3D);
         s.needsSync = true;
-        s.playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 1.6F);
-        s.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 0.9F);
+        s.playSound(McSlimeSounds.SLIME_LUCKY_COINS.get(), 1.0F, 0.95F + r.nextFloat() * 0.1F);
         var emeraldFx = new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM,
                 net.minecraft.world.item.Items.EMERALD);
         level.sendParticles(emeraldFx, s.getX(), s.getY() + 0.6D, s.getZ(), 10 + coins * 3, 0.35, 0.4, 0.35, 0.22);

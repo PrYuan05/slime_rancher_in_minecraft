@@ -205,6 +205,8 @@ public final class McSlimeSounds {
             register("entity.mcslime.lucky_slime.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_LUCKY_COINS =
             register("entity.mcslime.lucky_slime.coins");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RARE_SLIME_POOF =
+            register("entity.mcslime.rare_slime.poof");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_FERAL_GROWL =
             register("entity.mcslime.feral_slime.growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_FERAL_RECOVER =
