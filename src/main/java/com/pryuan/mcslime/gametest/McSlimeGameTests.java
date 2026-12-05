@@ -349,6 +349,17 @@ public final class McSlimeGameTests {
         if (!level.getBlockState(ashAt).is(layer) || level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) != 1 || fire.getHunger() >= 80) {
             helper.fail("a hungry fire slime should eat one ash layer off the ground"); return;
         }
+        // a slime hopping off a full block of ash (feet 1.9 above the wall's base) must still be stopped by the incinerator corral's wall
+        {
+            var sq = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0, 0), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(6, 0),
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(6, 6), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0, 6)),
+                    0, 1, false, false, false);
+            double feet = sq.wallHeight() + 0.4;
+            boolean plain = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(sq, 5.7, feet, 3, 0.4, 0, 0.35, false, 0).blocked();
+            boolean inc = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(sq.withIncinerator(true), 5.7, feet, 3, 0.4, 0, 0.35, false, 0).blocked();
+            if (plain || !inc) { helper.fail("incinerator corral walls must stop a slime hopping off the ash pile (plain=" + plain + ", incinerator=" + inc + ")"); return; }
+        }
         // irregular corral (L shape, edges between blocks) on uneven ground: whole-block ash must stay clear of the curb and follow the ground
         {
             var o = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 0));
