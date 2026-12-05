@@ -152,7 +152,6 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> GARDEN_RAIL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_RAIL);
     public static final DeferredItem<BlockItem> GARDEN_DOME_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GARDEN_DOME);
     public static final DeferredItem<BlockItem> INCINERATOR_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.INCINERATOR);
-    public static final DeferredItem<BlockItem> ASH_TROUGH_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.ASH_TROUGH);
     public static final DeferredItem<BlockItem> ASH_LAYER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.ASH_LAYER);
     public static final DeferredItem<BlockItem> SILO_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SILO);
     public static final DeferredItem<BlockItem> NOVICE_GORDO_SNARE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.NOVICE_GORDO_SNARE);

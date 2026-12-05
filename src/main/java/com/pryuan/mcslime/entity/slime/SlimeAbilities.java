@@ -718,7 +718,7 @@ public final class SlimeAbilities {
         if (com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, s.getX(), s.getY(), s.getZ()) != null) return true;
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, -2, -3), o.offset(3, 1, 3))) {
             BlockState st = level.getBlockState(p);
-            if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get()) || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get())
+            if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get())
                     || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get())
                     || st.is(Blocks.LAVA) || st.is(Blocks.MAGMA_BLOCK) || st.is(BlockTags.FIRE)
                     || (st.is(BlockTags.CAMPFIRES) && st.getValue(net.minecraft.world.level.block.CampfireBlock.LIT))) return true;

@@ -1,6 +1,5 @@
 package com.pryuan.mcslime.ranch;
 
-import com.pryuan.mcslime.block.AshTroughBlockEntity;
 import com.pryuan.mcslime.block.IncineratorBlockEntity;
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
@@ -26,7 +25,7 @@ import net.minecraft.world.phys.AABB;
  *   <li>Food (fruit / veggies / meat) and chickens that land anywhere on the floor burn to Ash.</li>
  *   <li>Plorts and other slime goods just burn away; the Tarr is destroyed on contact.</li>
  *   <li>Other slimes burn while they stand in it; Fire slimes are at home (it counts as their habitat).</li>
- *   <li>Ash fills the Ash Troughs inside the corral, or piles up next to the incinerator.</li>
+ *   <li>Ash piles up on the incinerator floor as layers (max 16), then pops out as Ash items.</li>
  * </ul>
  */
 public final class IncineratorSpace {
@@ -122,28 +121,11 @@ public final class IncineratorSpace {
         level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.3F);
     }
 
-    /** Ash goes into the Ash Troughs standing in the corral; whatever doesn't fit piles up beside the incinerator. */
+    /** Ash settles on the incinerator floor (up to its maximum); whatever doesn't fit pops out as Ash items. */
     public static void outputAsh(ServerLevel level, BlockPos center, CorralZoneSavedData.CorralZone zone, int amount) {
-        AABB b = bounds(zone);
-        int y0 = (int) Math.floor(zone.baseY()) - 3, y1 = (int) Math.floor(zone.baseY()) + 3;
-        outer:
-        for (int x = (int) Math.floor(b.minX); x <= (int) Math.floor(b.maxX); x++) {
-            for (int z = (int) Math.floor(b.minZ); z <= (int) Math.floor(b.maxZ); z++) {
-                if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
-                for (int y = y0; y <= y1; y++) {
-                    BlockPos p = new BlockPos(x, y, z);
-                    if (level.getBlockEntity(p) instanceof AshTroughBlockEntity trough) {
-                        int took = trough.addAsh(amount);
-                        if (took > 0) {
-                            amount -= took;
-                            level.sendParticles(ParticleTypes.ASH, x + 0.5, y + 0.6, z + 0.5, 12, 0.3, 0.1, 0.3, 0.0);
-                        }
-                        if (amount <= 0) break outer;
-                    }
-                }
-            }
-        }
-        amount = IncineratorBlockEntity.store(level, center, amount);   // the rest settles on the floor, up to its maximum
+        // 先落在焚化爐地板（燒東西就要看得到灰燼層堆起來），地板滿了才溢到灰燼槽
+        amount = IncineratorBlockEntity.store(level, center, amount);
+        if (amount <= 0) return;
         IncineratorBlockEntity.dropAsh(level, center, amount);
     }
 

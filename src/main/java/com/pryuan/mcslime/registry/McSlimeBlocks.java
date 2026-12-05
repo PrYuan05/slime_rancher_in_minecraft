@@ -66,8 +66,6 @@ public final class McSlimeBlocks {
     /** Crystal 史萊姆長在地上的晶簇（水槍可擊碎）。 */
     public static final DeferredBlock<com.pryuan.mcslime.block.IncineratorBlock> INCINERATOR =
             BLOCKS.registerBlock("incinerator", com.pryuan.mcslime.block.IncineratorBlock::new);
-    public static final DeferredBlock<com.pryuan.mcslime.block.AshTroughBlock> ASH_TROUGH =
-            BLOCKS.registerBlock("ash_trough", com.pryuan.mcslime.block.AshTroughBlock::new);
     /** Ash on the ground: a snow-like layer, 1 to 16 high, with a feathered edge. */
     public static final DeferredBlock<com.pryuan.mcslime.block.AshLayerBlock> ASH_LAYER =
             BLOCKS.registerBlock("ash_layer", p -> new com.pryuan.mcslime.block.AshLayerBlock(p.strength(0.1F)

@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * SR2 Incinerator: an open-topped furnace bowl. Food (fruit, veggies, meat) and chickens that land in it
- * burn to Ash, which pours into an Ash Trough next to it (or pops out on top if there is none).
+ * burn to Ash, which piles up on the floor around it as ash layers (extra pops out on top).
  * Plorts thrown in just burn away. Right-click with food to burn it from your hand.
  */
 public class IncineratorBlock extends Block implements EntityBlock {

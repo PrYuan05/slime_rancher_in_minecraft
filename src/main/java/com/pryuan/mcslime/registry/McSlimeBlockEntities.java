@@ -53,12 +53,6 @@ public final class McSlimeBlockEntities {
                     com.pryuan.mcslime.block.IncineratorBlockEntity::new,
                     McSlimeBlocks.INCINERATOR.get()
             ));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.AshTroughBlockEntity>> ASH_TROUGH =
-            BLOCK_ENTITIES.register("ash_trough", () -> new BlockEntityType<>(
-                    com.pryuan.mcslime.block.AshTroughBlockEntity::new,
-                    McSlimeBlocks.ASH_TROUGH.get()
-            ));
-
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GordoSnareBlockEntity>> GORDO_SNARE =
             BLOCK_ENTITIES.register("gordo_snare", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.GordoSnareBlockEntity::new,

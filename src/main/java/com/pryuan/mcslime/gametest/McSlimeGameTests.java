@@ -231,26 +231,19 @@ public final class McSlimeGameTests {
     private static void testFireEcology(GameTestHelper helper) {
         var level = helper.getLevel();
         var incPos = new net.minecraft.core.BlockPos(2, 1, 2);
-        var troughPos = new net.minecraft.core.BlockPos(3, 1, 2);
         helper.setBlock(incPos, com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get());
-        helper.setBlock(troughPos, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get());
         var absInc = helper.absolutePos(incPos);
         var food = new net.minecraft.world.entity.item.ItemEntity(level, absInc.getX() + 0.5, absInc.getY() + 0.5, absInc.getZ() + 0.5,
                 new net.minecraft.world.item.ItemStack(McSlimeItems.POGOFRUIT.get(), 3));
         level.addFreshEntity(food);
         com.pryuan.mcslime.block.IncineratorBlockEntity.burnContents(level, absInc);
-        if (!(level.getBlockEntity(helper.absolutePos(troughPos)) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity trough)) {
-            helper.fail("ash trough block entity missing"); return;
+        if (!(level.getBlockEntity(absInc) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity floor) || food.isAlive() || floor.getAshStored() != 3 || floor.getAshLayers() != 1) {
+            helper.fail("3 pogofruit should burn into 3 ash on the incinerator floor (1 layer)"); return;
         }
-        if (food.isAlive() || trough.getAsh() != 3) { helper.fail("3 pogofruit should burn into 3 ash in the trough, got " + trough.getAsh()); return; }
         if (!com.pryuan.mcslime.slime.SlimeFoodRegistry.isSlimeEdibleItem(com.pryuan.mcslime.slime.SlimeDiet.ASH, "mcslime", "ash")) {
             helper.fail("fire slimes must eat ash"); return;
         }
         var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 4, 1, 3);
-        fire.setHunger(80);
-        trough.feedFireSlimes(level);
-        if (trough.getAsh() != 2 || fire.getHunger() >= 80) { helper.fail("hungry fire slime should eat ash from the trough"); return; }
-        if (!com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level)) { helper.fail("ash trough should be fire habitat"); return; }
         if (!fire.isFireLit()) { helper.fail("fire should start lit"); return; }
         fire.splashWithWater();
         if (fire.isFireLit()) { helper.fail("water should douse a fire slime"); return; }
@@ -276,7 +269,6 @@ public final class McSlimeGameTests {
         if (!level.getBlockState(center).is(McSlimeBlocks.INCINERATOR.get()) || !center.equals(c)) {
             helper.fail("incinerator should stand in the middle at " + c + " but is at " + center); return;
         }
-        helper.setBlock(new net.minecraft.core.BlockPos(2, 1, 4), McSlimeBlocks.ASH_TROUGH.get());
         var food = helper.spawnItem(McSlimeItems.POGOFRUIT.get(), 2.5F, 1.3F, 5.5F);
         var tarr = helper.spawn(McSlimeEntities.TARR_SLIME.get(), 4, 1, 6);
         var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 5, 1, 2);
@@ -291,8 +283,9 @@ public final class McSlimeGameTests {
         data.removeZone(zone.id());
         if (food.isAlive()) { helper.fail("food on the ember floor should burn"); return; }
         if (tarr.isAlive()) { helper.fail("the Tarr should burn in the incinerator space"); return; }
-        if (!(level.getBlockEntity(helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 4))) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity trough)
-                || trough.getAsh() != 1) { helper.fail("1 pogofruit should give 1 ash in the trough inside the corral"); return; }
+        if (!(level.getBlockEntity(center) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity floor0) || floor0.getAshStored() != 1) {
+            helper.fail("1 pogofruit should add 1 ash (1 layer) to the incinerator floor"); return;
+        }
         if (!fire.isAlive()) { helper.fail("fire slimes must not burn in the incinerator space"); return; }
         if (!habitat) { helper.fail("incinerator space should be fire habitat"); return; }
         // the floor keeps the ash the troughs could not take, up to its maximum, shown as up to 16 layers

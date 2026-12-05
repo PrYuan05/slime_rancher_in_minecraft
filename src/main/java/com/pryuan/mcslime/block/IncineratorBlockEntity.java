@@ -142,18 +142,9 @@ public class IncineratorBlockEntity extends BlockEntity {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 3.0, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
     }
 
-    /** Pours ash into the nearest Ash Trough beside (or below) the incinerator; leftovers pop out on top. */
+    /** Piles ash on the incinerator floor; leftovers pop out on top. */
     public static void outputAsh(ServerLevel level, BlockPos pos, int amount) {
-        for (Direction d : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
-            if (amount <= 0) break;
-            for (BlockPos p : new BlockPos[]{pos.relative(d), pos.relative(d).below()}) {
-                if (amount > 0 && level.getBlockEntity(p) instanceof AshTroughBlockEntity trough) {
-                    amount -= trough.addAsh(amount);
-                    level.sendParticles(ParticleTypes.ASH, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 12, 0.3, 0.1, 0.3, 0.0);
-                }
-            }
-        }
-        amount = store(level, pos, amount);
+        amount = store(level, pos, amount);   // 地板優先，滿了才進槽
         dropAsh(level, pos, amount);
     }
 

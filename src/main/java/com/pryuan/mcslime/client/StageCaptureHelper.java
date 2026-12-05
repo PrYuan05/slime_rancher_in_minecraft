@@ -1183,9 +1183,6 @@ public final class StageCaptureHelper {
                     ibe.addAsh(Integer.parseInt(System.getenv("MCSLIME_INC_ASH")));
                 if (System.getenv("MCSLIME_INC_COLLECTOR") != null)   // SR2 variant with the Plort Collector
                     com.pryuan.mcslime.ranch.CorralDevices.place(lv, zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
-                var tro = net.minecraft.core.BlockPos.containing(6.0, groundY, -7.5);
-                lv.setBlock(tro, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
-                if (lv.getBlockEntity(tro) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity tr) tr.addAsh(10);
                 // ash on the ground just outside the curb: layers 1..4 and a full block
                 for (int i = 0; i < 4; i++) {
                     var ap = net.minecraft.core.BlockPos.containing(-1.0 + i, groundY, -1.0);
