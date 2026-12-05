@@ -94,13 +94,13 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
             poseStack.translate(0.0, 0.0, 6.0 / 16.0 + 0.012);   // port window sits on the 12 px wide body
             if (port.hasItem) {
                 poseStack.pushPose();
-                poseStack.translate(0.0, 0.33, 0.0);
-                poseStack.scale(0.30F, 0.30F, 0.02F);
+                poseStack.translate(0.0, 0.22, 0.0);
+                poseStack.scale(0.26F, 0.26F, 0.02F);
                 port.icon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
             }
             poseStack.pushPose();
-            poseStack.translate(0.0, 0.10, 0.004);
+            poseStack.translate(0.0, 0.035, 0.004);
             float s = 1.0F / 64.0F;
             poseStack.scale(s, -s, s);
             String txt = port.hasItem ? String.valueOf(port.count) : "-";
@@ -109,8 +109,8 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                     light, port.selected ? 0xFFFFE27A : 0xFFE8F4FF, 0, 0);
             String slotTxt = (port.slot % SiloBlockEntity.SLOTS_PER_PORT + 1) + "/" + SiloBlockEntity.SLOTS_PER_PORT;
             FormattedCharSequence seq2 = Component.literal(slotTxt).getVisualOrderText();
-            poseStack.translate(0, 10, 0);
-            poseStack.scale(0.7F, 0.7F, 0.7F);
+            poseStack.translate(0, 9, 0);
+            poseStack.scale(0.6F, 0.6F, 0.6F);
             collector.submitText(poseStack, -font.width(seq2) / 2.0F, 0.0F, seq2, false, Font.DisplayMode.POLYGON_OFFSET, light, 0xFF9FC4E8, 0, 0);
             poseStack.popPose();
             poseStack.popPose();
