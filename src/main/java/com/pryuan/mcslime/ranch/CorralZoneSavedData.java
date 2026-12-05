@@ -341,10 +341,12 @@ public class CorralZoneSavedData extends SavedData {
             // Ignore DynamicZoneBlock towers mounted on corral posts so the post never gets lifted onto the tower!
             boolean belowSolid = (!(belowState.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock)
                     && !(belowState.getBlock() instanceof com.pryuan.mcslime.block.IncineratorBlock)
+                    && !(belowState.getBlock() instanceof com.pryuan.mcslime.block.AshLayerBlock)   // ash piles never raise the corral
                     && !belowState.getCollisionShape(level, below).isEmpty())
                     || !level.getFluidState(below).isEmpty();
             boolean atFree = ((atState.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock)
                     || (atState.getBlock() instanceof com.pryuan.mcslime.block.IncineratorBlock)
+                    || (atState.getBlock() instanceof com.pryuan.mcslime.block.AshLayerBlock)
                     || atState.getCollisionShape(level, at).isEmpty())
                     && level.getFluidState(at).isEmpty();
             if (belowSolid && atFree) return y;

@@ -79,7 +79,7 @@ public class AshLayerBlock extends Block {
     }
 
     /** Recomputes the fringe sides and corners from what stands around pos. */
-    private BlockState withNeighbours(BlockState st, BlockGetter level, BlockPos pos) {
+    public BlockState withNeighbours(BlockState st, BlockGetter level, BlockPos pos) {
         for (Direction d : Direction.Plane.HORIZONTAL) st = st.setValue(side(d), edgeAt(level, pos, d));
         st = st.setValue(NW, corner(st, level, pos, NORTH, WEST, Direction.NORTH, Direction.WEST));
         st = st.setValue(NE, corner(st, level, pos, NORTH, EAST, Direction.NORTH, Direction.EAST));

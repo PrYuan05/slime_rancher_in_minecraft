@@ -16,6 +16,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -49,7 +50,7 @@ public final class IncineratorSpace {
         for (int dy = -3; dy <= 3; dy++) {
             BlockPos q = p.above(dy);
             if (level.getBlockState(q).is(McSlimeBlocks.INCINERATOR.get())) {
-                if (level.getBlockEntity(q) instanceof IncineratorBlockEntity be) IncineratorBlockEntity.dropAsh(level, q, be.takeAsh(IncineratorBlockEntity.MAX_ASH));
+                if (level.getBlockEntity(q) instanceof IncineratorBlockEntity be) { IncineratorBlockEntity.dropAsh(level, q, be.takeAsh(IncineratorBlockEntity.MAX_ASH)); syncAsh(level, q, zone); }
                 ReplacedBlocks.restore(level, q, st -> st.is(McSlimeBlocks.INCINERATOR.get()), Blocks.AIR.defaultBlockState());
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, q.getX() + 0.5, q.getY() + 1.0, q.getZ() + 0.5, 20, 0.3, 0.8, 0.3, 0.02);
             }
@@ -127,6 +128,57 @@ public final class IncineratorSpace {
         amount = IncineratorBlockEntity.store(level, center, amount);
         if (amount <= 0) return;
         IncineratorBlockEntity.dropAsh(level, center, amount);
+    }
+
+    /**
+     * The ash the incinerator holds is real Ash Layer blocks on its floor: every ash is one layer, spread over the cells with a
+     * little unevenness (about 55%..105% of the level, a few bare cells while it is thin). Called whenever the store changes.
+     * The blocks are ignored when the corral measures its ground, so the walls never rise with the pile.
+     */
+    public static void syncAsh(ServerLevel level, BlockPos center) {
+        syncAsh(level, center, CorralZoneSavedData.incineratorZoneAt(level, center.getX() + 0.5, center.getY(), center.getZ() + 0.5));
+    }
+
+    public static void syncAsh(ServerLevel level, BlockPos center, CorralZoneSavedData.CorralZone zone) {
+        if (zone == null || !(level.getBlockEntity(center) instanceof IncineratorBlockEntity be)) return;
+        int lv = be.getAshLayers();
+        var layer = McSlimeBlocks.ASH_LAYER.get();
+        AABB b = bounds(zone);
+        for (int x = (int) Math.floor(b.minX); x <= (int) Math.floor(b.maxX); x++) {
+            for (int z = (int) Math.floor(b.minZ); z <= (int) Math.floor(b.maxZ); z++) {
+                if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
+                if (x == center.getX() && z == center.getZ()) continue;
+                int gy = (int) Math.floor(CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY()));
+                BlockPos pos = new BlockPos(x, gy, z);
+                BlockPos under = pos.below();
+                if (!level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP)) continue;
+                float f = 0.55F + 0.5F * (0.6F * cellNoise(x, z, 0) + 0.4F * cellNoise(x >> 1, z >> 1, 7));
+                float want = Math.min(16F, lv * f);
+                int target = lv <= 0 || want < 0.5F ? 0 : Math.max(1, Math.round(want));
+                BlockState cur = level.getBlockState(pos);
+                boolean isAsh = cur.is(layer);
+                int have = isAsh ? cur.getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) : 0;
+                if (target == have) continue;
+                if (target == 0) {
+                    ReplacedBlocks.restore(level, pos, st -> st.is(layer), Blocks.AIR.defaultBlockState());
+                    continue;
+                }
+                if (!isAsh) {
+                    if (!cur.canBeReplaced() || !cur.getFluidState().isEmpty()) continue;
+                    ReplacedBlocks.record(level, pos);
+                }
+                BlockState put = ((com.pryuan.mcslime.block.AshLayerBlock) layer).withNeighbours(
+                        layer.defaultBlockState().setValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS, target), level, pos);
+                level.setBlock(pos, put, Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    private static float cellNoise(int x, int z, int salt) {
+        int h = x * 374761393 + z * 668265263 + salt * 1274126177;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        h ^= h >>> 16;
+        return (h & 0xffff) / 65535F;
     }
 
     private IncineratorSpace() {}

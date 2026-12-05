@@ -237,8 +237,8 @@ public final class McSlimeGameTests {
                 new net.minecraft.world.item.ItemStack(McSlimeItems.POGOFRUIT.get(), 3));
         level.addFreshEntity(food);
         com.pryuan.mcslime.block.IncineratorBlockEntity.burnContents(level, absInc);
-        if (!(level.getBlockEntity(absInc) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity floor) || food.isAlive() || floor.getAshStored() != 3 || floor.getAshLayers() != 1) {
-            helper.fail("3 pogofruit should burn into 3 ash on the incinerator floor (1 layer)"); return;
+        if (!(level.getBlockEntity(absInc) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity floor) || food.isAlive() || floor.getAshStored() != 3 || floor.getAshLayers() != 3) {
+            helper.fail("3 pogofruit should burn into 3 ash on the incinerator floor (3 layers)"); return;
         }
         if (!com.pryuan.mcslime.slime.SlimeFoodRegistry.isSlimeEdibleItem(com.pryuan.mcslime.slime.SlimeDiet.ASH, "mcslime", "ash")) {
             helper.fail("fire slimes must eat ash"); return;
@@ -290,7 +290,7 @@ public final class McSlimeGameTests {
         if (food.isAlive()) { helper.fail("food on the ember floor should burn"); return; }
         if (tarr.isAlive()) { helper.fail("the Tarr should burn in the incinerator space"); return; }
         if (!(level.getBlockEntity(center) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity floor0) || floor0.getAshStored() != 1) {
-            helper.fail("1 pogofruit should add 1 ash (1 layer) to the incinerator floor"); return;
+            helper.fail("1 pogofruit should add 1 ash (3 layers) to the incinerator floor"); return;
         }
         if (!fire.isAlive()) { helper.fail("fire slimes must not burn in the incinerator space"); return; }
         if (!habitat) { helper.fail("incinerator space should be fire habitat"); return; }
@@ -300,7 +300,15 @@ public final class McSlimeGameTests {
                 || ib.getAshStored() != com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH || ib.getAshLayers() != 16) {
             helper.fail("incinerator floor should hold its maximum ash as 16 layers"); return;
         }
-        if (ib.takeAsh(16) != 16 || ib.getAshLayers() != 14) { helper.fail("taking 16 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
+        // the floor ash is real Ash Layer blocks, and they do not lift the corral's ground
+        data.addZone(zone);
+        com.pryuan.mcslime.ranch.IncineratorSpace.syncAsh(level, center, zone);
+        var side = center.east();
+        double gAfter = com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, side.getX() + 0.5, side.getZ() + 0.5, zone.baseY());
+        data.removeZone(zone.id());
+        if (!level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get())) { helper.fail("16 ash should pile real ash layer blocks on the floor, got " + level.getBlockState(side)); return; }
+        if (gAfter != side.getY()) { helper.fail("ash layers must not raise the corral ground (" + gAfter + " vs " + side.getY() + ")"); return; }
+        if (ib.takeAsh(2) != 2 || ib.getAshLayers() != 14) { helper.fail("taking 2 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
         // a hungry fire slime standing in the space eats one floor layer
         data.addZone(zone);
         fire.setNoAi(false);
