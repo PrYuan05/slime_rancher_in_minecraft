@@ -168,8 +168,10 @@ public final class CorralZoneRenderer {
                             float fx = (float) a.x() + nx * 0.215F * side, fz = (float) a.z() + nz * 0.215F * side;
                             float tx = -nz * 0.045F, tz = nx * 0.045F;
                             for (int w = -1; w <= 1; w += 2) {          // double-sided strip
-                                IncineratorRenderer.quad(pose, vc, fx - tx, y0, fz - tz, fx + tx, y0, fz + tz, fx + tx, y1, fz + tz, fx - tx, y1, fz - tz,
-                                        IncineratorRenderer.FLAME, 0.62F, 1.0F, 0.30F, 1.0F, nx * side * w, 0, nz * side * w, FULL_BRIGHT);
+                                float sw = 0.09F, s0 = IncineratorRenderer.centred(sw);
+                                IncineratorRenderer.dqRaw(pose, vc, new float[]{fx - tx, y0, fz - tz}, new float[]{fx + tx, y0, fz + tz},
+                                        new float[]{fx + tx, y1, fz + tz}, new float[]{fx - tx, y1, fz - tz}, s0, s0 + sw, y0, y1,
+                                        IncineratorRenderer.LIME, 1.0F, 1.0F, 1.0F, 1.0F, nx * side * w, 0, nz * side * w, FULL_BRIGHT);
                             }
                         }
                     }
@@ -320,7 +322,8 @@ public final class CorralZoneRenderer {
             float x = a[i], y = a[i + 1] + 0.012F, z = a[i + 2];
             // vary the tile orientation by cell so the speckles don't line up
             int rot = Math.floorMod((int) x * 31 + (int) z * 17, 4);
-            float u0 = 0.25F, u1 = 0.5F, v0 = 0.5F, v1 = 1.0F;
+            int er = IncineratorRenderer.top(IncineratorRenderer.EMBER);
+            float u0 = IncineratorRenderer.u0(er), u1 = u0 + IncineratorRenderer.RW, v0 = IncineratorRenderer.v0(er), v1 = v0 + IncineratorRenderer.RH;
             float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
             float[] p0 = uv[rot], p1 = uv[(rot + 1) % 4], p2 = uv[(rot + 2) % 4], p3 = uv[(rot + 3) % 4];
             vc.addVertex(pose, x, y, z + 1).setColor(1f, 1f, 1f, 1f).setUv(p0[0], p0[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
@@ -328,28 +331,59 @@ public final class CorralZoneRenderer {
             vc.addVertex(pose, x + 1, y, z).setColor(1f, 1f, 1f, 1f).setUv(p2[0], p2[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
             vc.addVertex(pose, x, y, z).setColor(1f, 1f, 1f, 1f).setUv(p3[0], p3[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         }
+        // drifts of grey ash on the embers: thick around the column, scattered further out
+        net.minecraft.world.phys.AABB bb = com.pryuan.mcslime.ranch.IncineratorSpace.bounds(zone);
+        float cx = (float) ((bb.minX + bb.maxX) * 0.5), cz = (float) ((bb.minZ + bb.maxZ) * 0.5);
+        int ash = IncineratorRenderer.ASH;
+        for (int i = 0; i < a.length; i += 3) {
+            float x = a[i], y = a[i + 1] + 0.02F, z = a[i + 2];
+            int hh = (int) x * 0x27d4eb2d + (int) z * 0x165667b1;
+            hh ^= hh >>> 15; hh *= 0x2c1b3c6d; hh ^= hh >>> 12;
+            int hsh = Math.floorMod(hh, 1000);
+            float d = (float) Math.hypot(x + 0.5F - cx, z + 0.5F - cz);
+            boolean near = d < 1.6F;
+            if (!(near ? hsh < 650 : hsh < 110)) continue;
+            // a small drift inside the cell, sampled at 16 texels per block so it doesn't stretch
+            float size = near ? 0.45F + (hsh % 5) * 0.06F : 0.28F + (hsh % 4) * 0.06F;
+            float ox = ((hsh / 5) % 10) / 10F * (1 - size), oz = ((hsh / 50) % 10) / 10F * (1 - size);
+            float xa = x + ox, xb = xa + size, za = z + oz, zb = za + size;
+            float g = 0.66F;
+            IncineratorRenderer.dqRaw(pose, vc, new float[]{xa, y, zb}, new float[]{xb, y, zb}, new float[]{xb, y, za}, new float[]{xa, y, za},
+                    xa - x, xb - x, 1 - (zb - z), 1 - (za - z), ash, g, g, g, 1F, 0, 1, 0, FULL_BRIGHT);
+        }
     }
 
-    /** Chunky SR2 incinerator curb: white panel over a blue band and a dark vent, every other wall gets a warning plate. */
+    /**
+     * Chunky SR2 incinerator curb: white panel over a blue band and a dark vent, every other wall gets a warning plate.
+     * Mapped at 16 texels per block along the wall (the texture runs on from one block to the next), the warning plate
+     * is a decal centred on its block, the top uses the curb's own top texture.
+     */
     private static void emitIncineratorCurb(PoseStack.Pose pose, VertexConsumer vc, float x0, float z0, float x1, float z1,
                                             float ya, float yb, int index) {
         float dx = x1 - x0, dz = z1 - z0;
         float len = (float) Math.hypot(dx, dz);
         if (len < 1e-4F) return;
-        float ht = 0.13F, h = 0.42F;
+        float ht = 0.13F, h = 0.42F, sink = 0.1F, th = h + sink;
         float nx = (-dz / len) * ht, nz = (dx / len) * ht;
         int segs = Math.max(1, Math.round(len));
+        float t0 = 1.0F - th;   // bottom of the face sits so its top edge meets the texture's top row
         for (int k = 0; k < segs; k++) {
-            float t0 = (float) k / segs, t1 = (float) (k + 1) / segs;
-            float ax = x0 + dx * t0, az = z0 + dz * t0, bx = x0 + dx * t1, bz = z0 + dz * t1;
-            float yA = ya + (yb - ya) * t0, yB = ya + (yb - ya) * t1;
-            int side = (index % 2 == 0 && k == segs / 2) ? IncineratorRenderer.PLATE : IncineratorRenderer.CURB;
-            IncineratorRenderer.quad(pose, vc, ax + nx, yA - 0.1F, az + nz, bx + nx, yB - 0.1F, bz + nz, bx + nx, yB + h, bz + nz, ax + nx, yA + h, az + nz,
-                    side, 1, 1, 1, 1, nx, 0, nz, wallLight);
-            IncineratorRenderer.quad(pose, vc, bx - nx, yB - 0.1F, bz - nz, ax - nx, yA - 0.1F, az - nz, ax - nx, yA + h, az - nz, bx - nx, yB + h, bz - nz,
-                    IncineratorRenderer.CURB, 1, 1, 1, 1, -nx, 0, -nz, wallLight);
-            IncineratorRenderer.quad(pose, vc, ax - nx, yA + h, az - nz, bx - nx, yB + h, bz - nz, bx + nx, yB + h, bz + nz, ax + nx, yA + h, az + nz,
-                    IncineratorRenderer.WHITE, 1, 1, 1, 1, 0, 1, 0, wallLight);
+            float t0f = (float) k / segs, t1f = (float) (k + 1) / segs;
+            float ax = x0 + dx * t0f, az = z0 + dz * t0f, bx = x0 + dx * t1f, bz = z0 + dz * t1f;
+            float yA = ya + (yb - ya) * t0f, yB = ya + (yb - ya) * t1f;
+            float sA = len * t0f, sB = len * t1f;
+            boolean plate = index % 2 == 0 && k == segs / 2;
+            int side = plate ? IncineratorRenderer.PLATE : IncineratorRenderer.CURB;
+            float ps0 = plate ? IncineratorRenderer.centred(sB - sA) : sA, ps1 = plate ? ps0 + (sB - sA) : sB;
+            IncineratorRenderer.dq(pose, vc, new float[]{ax + nx, yA - sink, az + nz}, new float[]{bx + nx, yB - sink, bz + nz},
+                    new float[]{bx + nx, yB + h, bz + nz}, new float[]{ax + nx, yA + h, az + nz},
+                    ps0, ps1, t0, 1.0F, side, 1, 1, 1, 1, nx, 0, nz, wallLight);
+            IncineratorRenderer.dq(pose, vc, new float[]{bx - nx, yB - sink, bz - nz}, new float[]{ax - nx, yA - sink, az - nz},
+                    new float[]{ax - nx, yA + h, az - nz}, new float[]{bx - nx, yB + h, bz - nz},
+                    len - sB, len - sA, t0, 1.0F, IncineratorRenderer.CURB, 1, 1, 1, 1, -nx, 0, -nz, wallLight);
+            IncineratorRenderer.dq(pose, vc, new float[]{ax + nx, yA + h, az + nz}, new float[]{bx + nx, yB + h, bz + nz},
+                    new float[]{bx - nx, yB + h, bz - nz}, new float[]{ax - nx, yA + h, az - nz},
+                    sA, sB, 0.5F - ht, 0.5F + ht, IncineratorRenderer.top(IncineratorRenderer.CURB), 1, 1, 1, 1, 0, 1, 0, wallLight);
         }
     }
 
@@ -387,8 +421,13 @@ public final class CorralZoneRenderer {
         return out;
     }
 
+    /**
+     * Round corral post on corral_post.png (its own texture, so UVs past 1 repeat): 16 texels per block around the
+     * post and up it, with the circumference rounded to a whole block so the wrap closes cleanly.
+     */
     private static void emitCylinder(PoseStack.Pose pose, VertexConsumer vc, float cx, float y0, float cz, float r, float h, int light) {
         float y1 = y0 + h;
+        float wrap = Math.max(1, Math.round((float) (2 * Math.PI * r)));
         for (int i = 0; i < CYL_SIDES; i++) {
             double a0 = (2.0 * Math.PI * i) / CYL_SIDES;
             double a1 = (2.0 * Math.PI * (i + 1)) / CYL_SIDES;
@@ -398,9 +437,9 @@ public final class CorralZoneRenderer {
             float z1 = cz + (float) Math.sin(a1) * r;
             float nx = (float) Math.cos((a0 + a1) * 0.5);
             float nz = (float) Math.sin((a0 + a1) * 0.5);
-            float u0 = (float) i / CYL_SIDES;
-            float u1 = (float) (i + 1) / CYL_SIDES;
-            quad(pose, vc, x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y1, z0, u0, 1.0F, u1, 0.0F, 1, 1, 1, 1, nx, 0, nz, light);
+            float u0 = wrap * i / CYL_SIDES;
+            float u1 = wrap * (i + 1) / CYL_SIDES;
+            quad(pose, vc, x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y1, z0, u0, -y0, u1, -y1, 1, 1, 1, 1, nx, 0, nz, light);
         }
     }
 
@@ -489,28 +528,30 @@ public final class CorralZoneRenderer {
         if (len < 1e-4F) return;
         float nx = (-dz / len) * halfThick;
         float nz = (dx / len) * halfThick;
-        // Two sides + top
+        // Two sides + top, 16 texels per block (cream_panel repeats along the wall; the strip shows its top rows)
+        float tw = halfThick * 2.0F;
         quad(pose, vc, x0 + nx, ya, z0 + nz, x1 + nx, yb, z1 + nz, x1 + nx, yb + h, z1 + nz, x0 + nx, ya + h, z0 + nz,
-                0, 1, 1, 0, r, g, b, a, nx, 0, nz, light);
+                0, h, len, 0, r, g, b, a, nx, 0, nz, light);
         quad(pose, vc, x1 - nx, yb, z1 - nz, x0 - nx, ya, z0 - nz, x0 - nx, ya + h, z0 - nz, x1 - nx, yb + h, z1 - nz,
-                0, 1, 1, 0, r, g, b, a, -nx, 0, -nz, light);
+                0, h, len, 0, r, g, b, a, -nx, 0, -nz, light);
         quad(pose, vc, x0 - nx, ya + h, z0 - nz, x1 - nx, yb + h, z1 - nz, x1 + nx, yb + h, z1 + nz, x0 + nx, ya + h, z0 + nz,
-                0, 1, 1, 0, r, g, b, a, 0, 1, 0, light);
+                0, 0.5F + tw * 0.5F, len, 0.5F - tw * 0.5F, r, g, b, a, 0, 1, 0, light);
     }
 
+    /** Cream post foot / cap on cream_panel.png at 16 texels per block (world-aligned, like a Blockbench cube). */
     private static void emitBox(PoseStack.Pose pose, VertexConsumer vc,
                                 float x0, float y0, float z0, float x1, float y1, float z1, int light) {
         // Top
-        quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, light);
+        quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, x0, z1, x1, z0, 1, 1, 1, 1, 0, 1, 0, light);
         // (no bottom face: boxes stand on the ground and it would z-fight with the block top)
         // North (-Z)
-        quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, -1, light);
+        quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, -x1, -y0, -x0, -y1, 1, 1, 1, 1, 0, 0, -1, light);
         // South (+Z)
-        quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, light);
+        quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, -y0, x1, -y1, 1, 1, 1, 1, 0, 0, 1, light);
         // West (-X)
-        quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, 0, 1, 1, 0, 1, 1, 1, 1, -1, 0, 0, light);
+        quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, z0, -y0, z1, -y1, 1, 1, 1, 1, -1, 0, 0, light);
         // East (+X)
-        quad(pose, vc, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, light);
+        quad(pose, vc, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, -z1, -y0, -z0, -y1, 1, 1, 1, 1, 1, 0, 0, light);
     }
 
     private static void quad(PoseStack.Pose pose, VertexConsumer vc,
@@ -614,35 +655,40 @@ public final class CorralZoneRenderer {
         poseStack.mulPose(new org.joml.Matrix4f().rotateY(c.dev()[(k - 1) * 3 + 2]));
     }
 
-    /** Axis-aligned box (local frame) on an atlas region, tinted. */
+    /** Axis-aligned box (local frame) on an atlas region, tinted, at 16 texels per block (top uses the TOP region). */
     private static void rbox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
                              int region, float r, float g, float b, int light) {
-        IncineratorRenderer.quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, region, r, g, b, 1, 0, 1, 0, light);
-        IncineratorRenderer.quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, region, r, g, b, 1, 0, 0, -1, light);
-        IncineratorRenderer.quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, region, r, g, b, 1, 0, 0, 1, light);
-        IncineratorRenderer.quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, region, r, g, b, 1, -1, 0, 0, light);
-        IncineratorRenderer.quad(pose, vc, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, region, r, g, b, 1, 1, 0, 0, light);
+        IncineratorRenderer.box(pose, vc, x0, y0, z0, x1, y1, z1, region, r, g, b, light);
     }
 
-    /** Flat panel facing +Z (nz = 1) or -Z (nz = -1) at depth z. */
+    /** Flat panel facing +Z (nz = 1) or -Z (nz = -1) at depth z, at 16 texels per block (centred on its region). */
     private static void fquad(PoseStack.Pose pose, VertexConsumer vc, float x0, float x1, float y0, float y1, float z,
                               int region, float r, float g, float b, float a, float nz, int light) {
-        IncineratorRenderer.quad(pose, vc, x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z, region, r, g, b, a, 0, 0, nz, light);
+        float w = x1 - x0, h = y1 - y0, s0 = IncineratorRenderer.centred(w), t0 = IncineratorRenderer.centred(h);
+        IncineratorRenderer.dqRaw(pose, vc, new float[]{x0, y0, z}, new float[]{x1, y0, z}, new float[]{x1, y1, z}, new float[]{x0, y1, z},
+                s0, s0 + w, t0, t0 + h, region, r, g, b, a, 0, 0, nz, light);
     }
 
-    /** Oriented box along the unit direction (ux, uz): half length hl, half width hw. */
+    /** Oriented box along the unit direction (ux, uz): half length hl, half width hw, at 16 texels per block. */
     private static void obox(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float y0, float y1, float ux, float uz,
                              float hl, float hw, int region, float t, int light) {
         float vx = -uz, vz = ux;
         float[][] p = {
                 {cx - ux * hl - vx * hw, cz - uz * hl - vz * hw}, {cx + ux * hl - vx * hw, cz + uz * hl - vz * hw},
                 {cx + ux * hl + vx * hw, cz + uz * hl + vz * hw}, {cx - ux * hl + vx * hw, cz - uz * hl + vz * hw}};
-        IncineratorRenderer.quad(pose, vc, p[0][0], y1, p[0][1], p[1][0], y1, p[1][1], p[2][0], y1, p[2][1], p[3][0], y1, p[3][1], region, t, t, t, 1, 0, 1, 0, light);
+        // texture position follows the world along the box, so a row of stones reads as one continuous rim
+        float along = cx * ux + cz * uz;
+        IncineratorRenderer.dqRaw(pose, vc, new float[]{p[0][0], y1, p[0][1]}, new float[]{p[1][0], y1, p[1][1]},
+                new float[]{p[2][0], y1, p[2][1]}, new float[]{p[3][0], y1, p[3][1]},
+                along - hl, along + hl, 0.5F - hw, 0.5F + hw, IncineratorRenderer.top(region), t, t, t, 1, 0, 1, 0, light);
         float[][] nrm = {{-vx, -vz}, {ux, uz}, {vx, vz}, {-ux, -uz}};
+        float[] len = {2 * hl, 2 * hw, 2 * hl, 2 * hw};
+        float[] st = {along - hl, -hw, -(along + hl), hw - 2 * hw};
         for (int i = 0; i < 4; i++) {
             float[] a = p[i], b = p[(i + 1) % 4];
-            IncineratorRenderer.quad(pose, vc, a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y1, a[1], region, t * 0.92F, t * 0.92F, t * 0.92F, 1,
-                    nrm[i][0], 0, nrm[i][1], light);
+            float s0 = i % 2 == 0 ? st[i] : IncineratorRenderer.centred(len[i]);
+            IncineratorRenderer.dqRaw(pose, vc, new float[]{a[0], y0, a[1]}, new float[]{b[0], y0, b[1]}, new float[]{b[0], y1, b[1]},
+                    new float[]{a[0], y1, a[1]}, s0, s0 + len[i], y0, y1, region, t * 0.92F, t * 0.92F, t * 0.92F, 1, nrm[i][0], 0, nrm[i][1], light);
         }
     }
 

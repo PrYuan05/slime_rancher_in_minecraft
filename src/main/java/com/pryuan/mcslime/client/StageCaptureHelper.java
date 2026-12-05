@@ -1184,6 +1184,12 @@ public final class StageCaptureHelper {
                 var tro = net.minecraft.core.BlockPos.containing(6.0, groundY, -7.5);
                 lv.setBlock(tro, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
                 if (lv.getBlockEntity(tro) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity tr) tr.addAsh(10);
+                // ash on the ground just outside the curb: layers 1..4 and a full block
+                for (int i = 0; i < 4; i++) {
+                    var ap = net.minecraft.core.BlockPos.containing(-1.0 + i, groundY, -1.0);
+                    for (int k = 0; k <= i; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, ap, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
+                }
+                lv.setBlock(net.minecraft.core.BlockPos.containing(3.0, groundY, -1.0), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_BLOCK.get().defaultBlockState(), 3);
                 com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(lv);
             });
         }

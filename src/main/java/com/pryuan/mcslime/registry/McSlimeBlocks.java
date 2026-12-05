@@ -68,6 +68,15 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("incinerator", com.pryuan.mcslime.block.IncineratorBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.AshTroughBlock> ASH_TROUGH =
             BLOCKS.registerBlock("ash_trough", com.pryuan.mcslime.block.AshTroughBlock::new);
+    /** Ash on the ground: a snow-like layer (1-8) and a full block. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.AshLayerBlock> ASH_LAYER =
+            BLOCKS.registerBlock("ash_layer", p -> new com.pryuan.mcslime.block.AshLayerBlock(p.strength(0.1F)
+                    .sound(net.minecraft.world.level.block.SoundType.SAND).replaceable().forceSolidOff()
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> ASH_BLOCK =
+            BLOCKS.registerBlock("ash_block", p -> new net.minecraft.world.level.block.Block(p.strength(0.5F)
+                    .sound(net.minecraft.world.level.block.SoundType.SAND)
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY)));
     public static final DeferredBlock<com.pryuan.mcslime.block.SiloBlock> SILO =
             BLOCKS.registerBlock("silo", com.pryuan.mcslime.block.SiloBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.GordoSnareBlock> NOVICE_GORDO_SNARE =

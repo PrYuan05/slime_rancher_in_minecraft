@@ -4,7 +4,8 @@
     "frame": "mcslime:block/gordo_snare_master",
     "bowl": "mcslime:block/gordo_snare_bowl",
     "bait": "mcslime:block/gordo_snare_bait",
-    "particle": "mcslime:block/gordo_snare_master"
+    "particle": "mcslime:block/gordo_snare_master",
+    "top": "mcslime:block/gordo_snare_master_top"
   },
   "elements": [
     {
@@ -56,7 +57,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             1,
             1,
@@ -124,7 +125,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             1,
             1,
@@ -192,7 +193,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             13,
             1,
@@ -260,7 +261,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             1,
             13,
@@ -328,7 +329,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             13,
             13,
@@ -396,7 +397,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             3,
             1,
@@ -464,7 +465,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             3,
             13,
@@ -532,7 +533,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             1,
             3,
@@ -600,7 +601,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#top",
           "uv": [
             13,
             3,

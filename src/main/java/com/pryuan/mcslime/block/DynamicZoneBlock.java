@@ -147,6 +147,10 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && isThreeBlockTower() && state.getValue(PART) == TowerPart.LOWER) {
             Direction facing = state.getValue(FACING);
             int tier = state.getValue(TIER);
+            if (level instanceof net.minecraft.server.level.ServerLevel sl) {   // tall grass / snow the tower grows through
+                com.pryuan.mcslime.ranch.ReplacedBlocks.record(sl, pos.above(1));
+                com.pryuan.mcslime.ranch.ReplacedBlocks.record(sl, pos.above(2));
+            }
             level.setBlock(pos.above(1), this.defaultBlockState().setValue(FACING, facing).setValue(PART, TowerPart.MIDDLE).setValue(TIER, tier), 3);
             level.setBlock(pos.above(2), this.defaultBlockState().setValue(FACING, facing).setValue(PART, TowerPart.UPPER).setValue(TIER, tier), 3);
         }
@@ -175,6 +179,9 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                     if (!p.equals(pos) && level.getBlockState(p).is(this)) {
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), 35);
                     }
+                }
+                if (level instanceof net.minecraft.server.level.ServerLevel sl) {   // put back what the upper parts replaced
+                    for (int dy = 1; dy <= 2; dy++) com.pryuan.mcslime.ranch.ReplacedBlocks.restore(sl, base.above(dy), BlockState::isAir, null);
                 }
             }
         }

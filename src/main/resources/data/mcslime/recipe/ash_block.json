@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": "mcslime:ash"
+  },
+  "result": {
+    "id": "mcslime:ash_block",
+    "count": 1
+  }
+}

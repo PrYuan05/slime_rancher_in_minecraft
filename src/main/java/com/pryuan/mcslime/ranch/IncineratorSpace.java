@@ -39,6 +39,7 @@ public final class IncineratorSpace {
             var st = level.getBlockState(p.above(dy));
             if (!st.canBeReplaced() && !st.is(McSlimeBlocks.INCINERATOR.get())) return false;
         }
+        if (!level.getBlockState(p).is(McSlimeBlocks.INCINERATOR.get())) ReplacedBlocks.record(level, p);
         level.setBlock(p, McSlimeBlocks.INCINERATOR.get().defaultBlockState(), Block.UPDATE_ALL);
         IncineratorBlockEntity.burnEffects(level, p);
         return true;
@@ -49,7 +50,7 @@ public final class IncineratorSpace {
         for (int dy = -3; dy <= 3; dy++) {
             BlockPos q = p.above(dy);
             if (level.getBlockState(q).is(McSlimeBlocks.INCINERATOR.get())) {
-                level.setBlock(q, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                ReplacedBlocks.restore(level, q, st -> st.is(McSlimeBlocks.INCINERATOR.get()), Blocks.AIR.defaultBlockState());
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, q.getX() + 0.5, q.getY() + 1.0, q.getZ() + 0.5, 20, 0.3, 0.8, 0.3, 0.02);
             }
         }

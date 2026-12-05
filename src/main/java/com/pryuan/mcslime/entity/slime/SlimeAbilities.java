@@ -680,6 +680,10 @@ public final class SlimeAbilities {
             s.playSound(McSlimeSounds.SLIME_FIRE_SNUFF.get(), 1.0F, 0.9F);
             Player p = level.getNearestPlayer(s, 24.0D);
             if (p != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.fire_snuffed"));
+            // it leaves a little heap of ash where it went out
+            int heap = s instanceof LargoSlimeEntity ? 3 : 2;
+            for (int i = 0; i < heap; i++)
+                com.pryuan.mcslime.block.AshLayerBlock.addLayer(level, s.blockPosition(), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
             s.discard();
         }
     }
@@ -692,6 +696,7 @@ public final class SlimeAbilities {
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, -2, -3), o.offset(3, 1, 3))) {
             BlockState st = level.getBlockState(p);
             if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get()) || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get())
+                    || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get()) || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_BLOCK.get())
                     || st.is(Blocks.LAVA) || st.is(Blocks.MAGMA_BLOCK) || st.is(BlockTags.FIRE)
                     || (st.is(BlockTags.CAMPFIRES) && st.getValue(net.minecraft.world.level.block.CampfireBlock.LIT))) return true;
         }

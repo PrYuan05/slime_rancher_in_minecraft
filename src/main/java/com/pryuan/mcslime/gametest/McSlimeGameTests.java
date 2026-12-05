@@ -266,6 +266,7 @@ public final class McSlimeGameTests {
         for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++)
             helper.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
         var c = helper.absolutePos(new net.minecraft.core.BlockPos(4, 1, 4));
+        helper.setBlock(new net.minecraft.core.BlockPos(4, 1, 4), net.minecraft.world.level.block.Blocks.SNOW);   // replaced by the column
         var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
         var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 3.6, c.getY(), 1, false, false, false)
                 .withIncinerator(true);
@@ -294,6 +295,15 @@ public final class McSlimeGameTests {
                 || trough.getAsh() != 1) { helper.fail("1 pogofruit should give 1 ash in the trough inside the corral"); return; }
         if (!fire.isAlive()) { helper.fail("fire slimes must not burn in the incinerator space"); return; }
         if (!habitat) { helper.fail("incinerator space should be fire habitat"); return; }
+        com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(level, zone);
+        if (!level.getBlockState(center).is(net.minecraft.world.level.block.Blocks.SNOW)) { helper.fail("removing the incinerator should put the snow back, got " + level.getBlockState(center)); return; }
+        // ash on the ground: layers stack like snow and count as Fire habitat
+        var ashAt = helper.absolutePos(new net.minecraft.core.BlockPos(7, 1, 7));
+        var layer = McSlimeBlocks.ASH_LAYER.get();
+        if (!com.pryuan.mcslime.block.AshLayerBlock.addLayer(level, ashAt, layer) || !com.pryuan.mcslime.block.AshLayerBlock.addLayer(level, ashAt, layer)
+                || level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) != 2) { helper.fail("two ash layers should stack to height 2"); return; }
+        fire.setPos(ashAt.getX() + 0.5, ashAt.getY() + 0.3, ashAt.getZ() + 0.5);
+        if (!com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level)) { helper.fail("ash on the ground should be fire habitat"); return; }
         helper.succeed();
     }
 
@@ -310,6 +320,8 @@ public final class McSlimeGameTests {
             helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
         }
         var c = helper.absolutePos(new BlockPos(4, 1, 4));
+        helper.setBlock(new BlockPos(3, 0, 4), net.minecraft.world.level.block.Blocks.SAND);      // ground the pond replaces
+        helper.setBlock(new BlockPos(5, 1, 4), net.minecraft.world.level.block.Blocks.POPPY);     // a plant on it
         var pond = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 3.6, c.getY(), 1, false, false, false)
                 .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true);
         int filled = com.pryuan.mcslime.ranch.PondSpace.fill(level, pond);
@@ -317,6 +329,8 @@ public final class McSlimeGameTests {
         if (!level.getBlockState(helper.absolutePos(new BlockPos(0, 0, 0))).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) { helper.fail("pond must stay inside its walls"); return; }
         com.pryuan.mcslime.ranch.PondSpace.drain(level, pond);
         if (!level.getBlockState(c.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) { helper.fail("draining the pond should give grass back"); return; }
+        if (!level.getBlockState(helper.absolutePos(new BlockPos(3, 0, 4))).is(net.minecraft.world.level.block.Blocks.SAND)) { helper.fail("draining should put the replaced sand back"); return; }
+        if (!level.getBlockState(helper.absolutePos(new BlockPos(5, 1, 4))).is(net.minecraft.world.level.block.Blocks.POPPY)) { helper.fail("draining should put the poppy back"); return; }
 
         // --- Coop with Vitamizer + Elder Collector
         var coop = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 3.6, c.getY(), 1, false, false, false)

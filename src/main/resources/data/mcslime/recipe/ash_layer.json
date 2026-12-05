@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA"
+  ],
+  "key": {
+    "A": "mcslime:ash"
+  },
+  "result": {
+    "id": "mcslime:ash_layer",
+    "count": 6
+  }
+}

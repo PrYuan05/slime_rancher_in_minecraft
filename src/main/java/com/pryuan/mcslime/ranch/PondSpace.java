@@ -48,7 +48,13 @@ public final class PondSpace {
             if (st.is(Blocks.WATER)) { n++; continue; }
             if (!diggable(level, p, st)) continue;
             BlockState above = level.getBlockState(p.above());
-            if (above.canBeReplaced() && above.getFluidState().isEmpty()) level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            boolean plant = !above.isAir() && above.getFluidState().isEmpty() && !above.hasBlockEntity()
+                    && (above.canBeReplaced() || above.getCollisionShape(level, p.above()).isEmpty());
+            if (plant) {
+                ReplacedBlocks.record(level, p.above());   // grass tufts, flowers, saplings, snow: back after draining
+                level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            ReplacedBlocks.record(level, p);
             level.setBlock(p, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
             n++;
         }
@@ -59,16 +65,21 @@ public final class PondSpace {
         return n;
     }
 
-    /** Turns the pond back into grass (only water source blocks on the floor layer are touched). */
+    /**
+     * Drains the pond: every water block the pond made gets back the block it replaced (sand, stone, dirt...) and the
+     * plant that stood on it; cells with nothing remembered (ponds from older saves) fall back to grass / dirt.
+     * Only still water sources on the floor layer are touched.
+     */
     public static void drain(ServerLevel level, CorralZoneSavedData.CorralZone zone) {
+        java.util.function.Predicate<BlockState> water = st -> st.is(Blocks.WATER) && st.getFluidState().isSource();
         for (BlockPos p : floorCells(level, zone)) {
             for (int dy = 0; dy >= -1; dy--) {
                 BlockPos q = p.above(dy);
-                BlockState st = level.getBlockState(q);
-                if (st.is(Blocks.WATER) && st.getFluidState().isSource()) {
-                    level.setBlock(q, (dy == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_ALL);
-                }
+                ReplacedBlocks.restore(level, q, water, (dy == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState());
             }
+        }
+        for (BlockPos p : floorCells(level, zone)) {   // then the plants, now that their ground is back
+            for (int dy = 1; dy >= 0; dy--) ReplacedBlocks.restore(level, p.above(dy), BlockState::isAir, null);
         }
         level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 0.9F);
     }

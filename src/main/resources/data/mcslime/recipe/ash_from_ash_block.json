@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcslime:ash_block"
+  ],
+  "result": {
+    "id": "mcslime:ash",
+    "count": 9
+  }
+}
