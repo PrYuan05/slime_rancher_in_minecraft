@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:54:12 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 12:57:38 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9dbc9b1` (`9dbc9b191818f46f15c670ec40fa8e7337be21d7`)
+- **HEAD Commit**: `78285c0` (`78285c09c8aadfb101f7bde21dd34cc56b90895d`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -90,6 +90,7 @@ M	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
 M	src/main/resources/assets/mcslime/lang/en_us.json
@@ -107,6 +108,8 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `78285c0` (2026-12-05) feat: hungry Fire slimes eat ash layers off the ground — Claude
+- `70d2975` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `9dbc9b1` (2026-12-05) feat: incinerator ash store shown as ash layers over the ember floor; fix base leg flicker — Claude
 - `11c9aba` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `ac37720` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -115,6 +118,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `0840d6b` (2026-12-05) art: ash layer texture follows vanilla gravel structure — Claude
 - `04f5cc5` (2026-12-05) feat: ash fringe corners and terrain-following edges; framed ash item icon — Claude
 - `003018c` (2026-12-05) feat: ash layer up to 16 high with feathered edges, remove ash block — Claude
-- `0e6d24f` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
