@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:03:17 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:13:17 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b7dfcb7` (`b7dfcb70e1720957d6647199a6f45b50adb83445`)
+- **HEAD Commit**: `bdbad8e` (`bdbad8e7c78e58ef108f15bf88ac05972585d68b`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -87,6 +87,7 @@ A	docs/collab/cat_w_mouth.png
 A	docs/collab/cotton_khaki.png
 A	docs/collab/cotton_recolor_wide_mouth.png
 A	docs/collab/incinerator_ash_floor.png
+A	docs/collab/incinerator_ash_uneven.png
 A	docs/collab/incinerator_burn_e2e.png
 A	docs/collab/incinerator_legs.png
 A	docs/collab/saber_tusks_v2.png
@@ -123,6 +124,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `bdbad8e` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `27c06f3` (2026-12-05) feat: incinerator floor ash piles at uneven heights per cell — Claude
 - `b7dfcb7` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `aa3b7d8` (2026-12-05) feat: incinerator floor ash stacks faster (8 per layer) and fire slimes eat floor layers — Claude
 - `2924607` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -131,6 +134,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `74d2c36` (2026-12-05) art: restore original pale khaki cotton body and ear/tail colours — Claude
 - `a96ac7b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `dbc1b65` (2026-12-05) feat: remove ash trough; burned ash piles on incinerator floor; cotton back to pale khaki — Claude
-- `96943e7` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `d9f0d02` (2026-12-05) feat: saber tusks follow face contour and melt into skin; cotton ear/tail recolour; wider open-mouth top — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
