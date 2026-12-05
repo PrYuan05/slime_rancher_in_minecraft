@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:55:04 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:03:17 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `2924607` (`29246070bf0a4fc84502419bd1116dbbc598b768`)
+- **HEAD Commit**: `b7dfcb7` (`b7dfcb70e1720957d6647199a6f45b50adb83445`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -123,6 +123,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b7dfcb7` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `aa3b7d8` (2026-12-05) feat: incinerator floor ash stacks faster (8 per layer) and fire slimes eat floor layers — Claude
 - `2924607` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e0ddf54` (2026-12-05) test: end-to-end incinerator burn capture (MCSLIME_INC_BURN) — Claude
 - `0aa8be8` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -131,6 +133,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `dbc1b65` (2026-12-05) feat: remove ash trough; burned ash piles on incinerator floor; cotton back to pale khaki — Claude
 - `96943e7` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d9f0d02` (2026-12-05) feat: saber tusks follow face contour and melt into skin; cotton ear/tail recolour; wider open-mouth top — Claude
-- `6064365` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `25f9e59` (2026-12-05) fix: cat-eared slimes get a w mouth and w smile — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
