@@ -294,7 +294,7 @@ public final class CorralZoneRenderer {
         ts.add(0.0D); ts.add(1.0D);
         if (Math.abs(dx) > 1e-6) for (int k = (int) Math.floor(Math.min(ax, bx)) + 1; k <= (int) Math.floor(Math.max(ax, bx)); k++) { double t = (k - ax) / dx; if (t > 1e-4 && t < 1 - 1e-4) ts.add(t); }
         if (Math.abs(dz) > 1e-6) for (int k = (int) Math.floor(Math.min(az, bz)) + 1; k <= (int) Math.floor(Math.max(az, bz)); k++) { double t = (k - az) / dz; if (t > 1e-4 && t < 1 - 1e-4) ts.add(t); }
-        double nx = -dz / len * 0.55, nz = dx / len * 0.55;
+        double nx = -dz / len * 0.05, nz = dx / len * 0.05;   // only blocks the wall line actually touches lift it
         Double prev = null;
         for (double t : ts) {
             if (prev != null) {
