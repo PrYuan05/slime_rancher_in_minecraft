@@ -73,20 +73,18 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 09:06:26 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 09:08:22 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `98b88a6` (`98b88a691f899fd2e39e5711be9facced2fc930f`)
-- **Base `origin/main` Commit**: `e31e9f5` (merge-base with `origin/main`)
+- **HEAD Commit**: `23e4e68` (`23e4e68a68192bffc3600f05abfc971f752edfea`)
+- **Base `origin/main` Commit**: `98b88a6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
-M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
-M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
-M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `23e4e68` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `98b88a6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `5670c0e` (2026-12-05) fix: market board and price sign mount flat on the clicked wall face — Claude
 - `6103a8f` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -96,5 +94,4 @@ M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 - `7555b26` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `044418e` (2026-12-05) feat: Vacpack picks ripe crops, empties collectors, and shoots into feeders and gardens — Claude
 - `8017e6e` (2026-12-05) docs: fix TODO checklist line — Claude
-- `d29991e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
