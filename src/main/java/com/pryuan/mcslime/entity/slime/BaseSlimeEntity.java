@@ -246,7 +246,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         if (dir != null && this.onGround()) {
             double speed = eager ? 0.09D : 0.055D;
             double vy = v.y;
-            if (blockAhead(dir)) glideClimbTicks = 10;
+            if (blockAhead(dir)) glideClimbTicks = 14;
             this.setDeltaMovement(dir.x * speed, vy, dir.z * speed);
             float yaw = (float) (Mth.atan2(dir.z, dir.x) * (180.0D / Math.PI)) - 90.0F;
             this.setYRot(Mth.rotLerp(0.15F, this.getYRot(), yaw));
@@ -360,7 +360,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** A solid block right in front at foot level (with room above it), so the next hop has to climb. */
     protected boolean blockAhead(Vec3 dir) {
         if (this.horizontalCollision) return true;
-        double reach = getBbWidth() * 0.5D + 0.45D;
+        double reach = getBbWidth() * 0.5D + 0.7D;   // starts the climb a little earlier
         net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(getX() + dir.x * reach, getY() + 0.1D, getZ() + dir.z * reach);
         net.minecraft.world.level.Level lv = this.level();
         if (lv.getBlockState(feet).getCollisionShape(lv, feet).isEmpty()) return false;
