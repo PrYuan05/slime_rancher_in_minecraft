@@ -73,17 +73,19 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:33:39 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:42:02 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1d03b37` (`1d03b37a880c5d360750b61e7127c3ac1d05e36d`)
+- **HEAD Commit**: `3c3db7a` (`3c3db7a645b37442b03389f860ed9d8cc39d71dd`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `3c3db7a` (2026-12-05) docs: full wiki gap report across all 15 categories — Claude
 - `1d03b37` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -93,5 +95,4 @@ M	docs/collab/PARTNER_PROGRESS.md
 - `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
 - `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
-- `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -38,7 +38,7 @@ public enum SlimeSpecies {
             ModelFeature.HONEYCOMB_CROWN,
             LargoTraitSlot.of(LargoTraitSlot.CROWN),
             1500,
-            6,
+            9,
             "farmer"
     ),
     PUDDLE(
@@ -55,7 +55,7 @@ public enum SlimeSpecies {
             ModelFeature.PUDDLE_FLAT,
             LargoTraitSlot.of(),
             75,
-            8,
+            9,
             "fisherman"
     ),
     TABBY(
@@ -89,7 +89,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.BASE, LargoTraitSlot.FACE),
             1500,
-            5,
+            4,
             "mason"
     ),
     PHOSPHOR(
@@ -106,7 +106,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.WINGS, LargoTraitSlot.CORE, LargoTraitSlot.AURA),
             1500,
-            5,
+            4,
             "cleric"
     ),
     COTTON(
@@ -123,7 +123,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE),
             1500,
-            4,
+            3,
             "farmer"
     ),
     ANGLER(
@@ -140,7 +140,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.CROWN, LargoTraitSlot.TAIL, LargoTraitSlot.BASE, LargoTraitSlot.FACE),
             1200,
-            7,
+            4,
             "fisherman"
     ),
     BATTY(
@@ -157,7 +157,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.WINGS, LargoTraitSlot.FACE),
             1200,
-            6,
+            4,
             "cleric"
     ),
     FLUTTER(
@@ -174,7 +174,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.WINGS, LargoTraitSlot.PATTERN),
             1000,
-            8,
+            4,
             "farmer"
     ),
     RINGTAIL(
@@ -191,7 +191,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE, LargoTraitSlot.PATTERN),
             1000,
-            8,
+            5,
             "butcher"
     ),
     BOOM(
@@ -242,7 +242,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.BASE, LargoTraitSlot.AURA),
             1000,
-            10,
+            12,
             "mason"
     ),
     HUNTER(
@@ -259,7 +259,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE, LargoTraitSlot.AURA),
             1000,
-            10,
+            12,
             "butcher"
     ),
     FIRE(
@@ -276,7 +276,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.AURA),
             1000,
-            10,
+            9,
             "toolsmith"
     ),
     QUANTUM(
@@ -293,7 +293,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
             1000,
-            10,
+            12,
             "cleric"
     ),
     DERVISH(
@@ -310,7 +310,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BELT, LargoTraitSlot.PATTERN),
             1000,
-            10,
+            15,
             "cartographer"
     ),
     TANGLE(
@@ -327,7 +327,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.FACE),
             1000,
-            10,
+            6,
             "farmer"
     ),
     MOSAIC(
@@ -344,7 +344,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
             1000,
-            10,
+            15,
             "mason"
     ),
     SABER(
@@ -361,12 +361,12 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.FACE, LargoTraitSlot.PATTERN),
             1000,
-            10,
+            12,
             "leatherworker"
     ),
     YOLKY(
             "yolky",
-            SlimeDiet.OMNIVORE,
+            SlimeDiet.NONE,
             null,
             "happy_plush_bread_loaf",
             "yolky_plort",
@@ -378,7 +378,7 @@ public enum SlimeSpecies {
             ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.CORE),
             1000,
-            10,
+            6,
             "farmer"
     ),
     TWIN(
@@ -422,7 +422,7 @@ public enum SlimeSpecies {
             null,
             null,
             "shadow_plort",
-            true,
+            false,
             false,
             0x1C162C,
             0x08060F,

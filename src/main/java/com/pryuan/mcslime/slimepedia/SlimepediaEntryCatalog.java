@@ -67,6 +67,7 @@ public final class SlimepediaEntryCatalog {
             new Entry("gordo_shrines", "Special", "Gordo 神殿", "24 座神殿 × 餵食 × 寶藏艙", List.of(
                     "• 各生態域會生成 Gordo 神殿：地面被它壓出一圈凹陷，裡面是巨大的 Gordo 和一個朝同一方向的彩虹寶藏艙。",
                     "• 餵牠最愛的食物算 2 份；餵滿後 Gordo 爆開，掉出結晶、玩具與飾品。Puddle Gordo 可用水桶、水瓶或真空槍水箱補水。",
+                    "• 需要的份數依種類不同：Flutter 15、Tangle 25；Pink、Cotton、Phosphor、Saber、Sloomber、Hyper 等 30；Hunter、Honey、Rock、Tabby、Boom、Crystal 等大多數 50。",
                     "• 環尾 Gordo 白天曬太陽會慢慢石化成石像，這時不能餵，要等夜晚或躲進陰影才恢復。",
                     "• 神殿分佈：平原（Pink、Cotton、Mosaic、Yolky）、森林（Honey、Tabby、Flutter、Hunter、Twin、Sloomber）、山地（Rock、Crystal、Rad）、沙漠與惡地（Dervish、Boom、Quantum、Batty、Fire）、叢林（Tangle）、雪原（Saber）、海岸（Angler、Puddle、Phosphor、Ringtail）。"
             )),
@@ -181,9 +182,10 @@ public final class SlimepediaEntryCatalog {
                     "• 飲食：肉食；餵食雷鳴雞產出 2× 結晶。",
                     "• 特性：遠古海象圓頂與平滑彎曲象牙劍齒，叫聲帶有低沉咆哮。"
             )),
-            new Entry("slime_yolky", "Slimes", "蛋黃史萊姆 (Yolky)", "全雜食｜不可混種｜玩具：吐司玩偶", List.of(
+            new Entry("slime_yolky", "Slimes", "蛋黃史萊姆 (Yolky)", "不進食｜不可混種｜玩具：吐司玩偶", List.of(
                     "• 生態域：向日葵平原、彩虹原野（稀有）。",
                     "• 特性：宛如太陽蛋的可愛外型與蛋白裙邊，與雞隻相處融洽。",
+                    "• 不吃任何食物，結晶只能從巨蛋取得。",
                     "• 環境反應：附近有能繁殖的母雞時，偶爾會讓母雞下一顆發光的「巨蛋」；新鮮時敲開得 5 隻同品種小雞和 1～3 顆蛋黃結晶，放太久（約 3 分鐘）會失去光芒，只孵出 1 隻小雞。"
             )),
             new Entry("slime_twin", "Slimes", "雙子史萊姆 (Twin)", "水果｜最愛：極光櫻桃｜玩具：旋轉陀螺", List.of(
@@ -198,7 +200,7 @@ public final class SlimepediaEntryCatalog {
                     "• 特性：鐘形水母圓頂與一團團雲球組成的裙邊，雲球縫隙間不斷冒出柔軟的雲霧粒子；常打瞌睡並飄散夢境音符粒子。",
                     "• 環境反應（睡眠光環）：5 格內的其他史萊姆（連 Sloomber 也一樣）會睡著 10～15 秒，睡著時不動、不吃、不產結晶。手上拿著夢境結晶的玩家會變慢、視線變暗，握超過約 8 秒會直接睡著（動彈不得、看不見 8 秒）；Sloomber Gordo 比小的更寬更圓，像坐在雲上的大圓頂。"
             )),
-            new Entry("slime_shadow", "Slimes", "暗影史萊姆 (Shadow)", "不進食｜被物品打到會掉暗影結晶", List.of(
+            new Entry("slime_shadow", "Slimes", "暗影史萊姆 (Shadow)", "不進食｜不可混種｜被物品打到會掉暗影結晶", List.of(
                     "• 生態域：主世界夜晚，2～5 隻成群（原作棲息於灰色迷宮，本專案沒有該區域）。",
                     "• 特性：近黑、微半透明的身體與白色眼睛，外面包著一圈不斷冒泡起伏的灰色不穩定外框；一直盯著玩家，玩家靠近就逃跑，被逼近時化成黑色漩渦消失。身上不斷飄出黑色煙霧，融合成 Largo 後也會帶有黑霧。",
                     "• 取得結晶：對它右鍵遞出任何物品（會消耗 1 個）就會掉 1 顆暗影結晶，然後它會消失換位置。"

@@ -95,7 +95,21 @@ public class GordoSlimeEntity extends Mob {
     }
 
     public SlimeSpecies getSpecies() { return SlimeSpecies.byId(entityData.get(DATA_SPECIES)); }
-    public void setSpecies(SlimeSpecies species) { entityData.set(DATA_SPECIES, species.getId()); }
+    public void setSpecies(SlimeSpecies species) {
+        entityData.set(DATA_SPECIES, species.getId());
+        setFedGoal(goalFor(species));
+    }
+
+    /** SR2 wiki burst counts: how many foods a Gordo of this species eats before it bursts. */
+    public static int goalFor(SlimeSpecies species) {
+        return switch (species) {
+            case FLUTTER -> 15;
+            case TANGLE -> 25;
+            case HUNTER, HONEY, RINGTAIL, ANGLER, BATTY, BOOM, CRYSTAL, ROCK, TABBY, TWIN,
+                 DERVISH, RAD, QUANTUM, MOSAIC -> 50;
+            default -> 30;
+        };
+    }
     public int getFedCount() { return entityData.get(DATA_FED); }
     public void setFedCount(int fed) { entityData.set(DATA_FED, fed); }
     public int getFedGoal() { return entityData.get(DATA_GOAL); }
@@ -282,6 +296,7 @@ public class GordoSlimeEntity extends Mob {
         out.putString("Species", getSpecies().getId());
         out.putInt("Fed", getFedCount());
         out.putInt("Goal", getFedGoal());
+        out.putBoolean("GoalV2", true);
     }
 
     @Override
@@ -289,6 +304,8 @@ public class GordoSlimeEntity extends Mob {
         super.readAdditionalSaveData(in);
         setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
         setFedCount(in.getIntOr("Fed", 0));
-        setFedGoal(in.getIntOr("Goal", 30));
+        // Saves written before per-species goals stored a flat 30: migrate those to the species value.
+        if (in.getBooleanOr("GoalV2", false)) setFedGoal(in.getIntOr("Goal", goalFor(getSpecies())));
+        else setFedGoal(goalFor(getSpecies()));
     }
 }
