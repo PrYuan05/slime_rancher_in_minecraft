@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:36:29 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:48:20 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f2f083f` (`f2f083f22c3947c645e7b08a55cef9a0bb6bd3b4`)
+- **HEAD Commit**: `bfc0783` (`bfc0783a97a0d4418b6aeb8d898ed6ee89997b25`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -86,8 +86,10 @@ M	docs/collab/PARTNER_TODO.md
 A	docs/collab/cat_w_mouth.png
 A	docs/collab/cotton_khaki.png
 A	docs/collab/cotton_recolor_wide_mouth.png
+A	docs/collab/incinerator_ash_Lshape.png
 A	docs/collab/incinerator_ash_blocks.png
 A	docs/collab/incinerator_ash_burn_blocks.png
+A	docs/collab/incinerator_ash_clearance.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_ash_uneven.png
 A	docs/collab/incinerator_burn_e2e.png
@@ -131,6 +133,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `bfc0783` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `d04ca47` (2026-12-05) fix: incinerator floor ash keeps clear of the curb; centre column picks a whole block inside irregular corrals — Claude
 - `f2f083f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `be0e7fd` (2026-12-05) fix: resync incinerator floor ash blocks periodically and clamp old saves — Claude
 - `c36f300` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -139,6 +143,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `f4b70f0` (2026-12-05) feat: incinerator floor ash as real Ash Layer blocks, 1 ash = 1 layer, corral height unaffected — Claude
 - `f53e7ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `b733b57` (2026-12-05) feat: merge Ash item and Ash Layer (placing ash piles layers) — Claude
-- `af96972` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `538513a` (2026-12-05) feat: wider incinerator burn range; only wood and food make ash, other items burn away — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
