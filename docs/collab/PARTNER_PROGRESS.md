@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:58:34 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:04:56 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `aa35ecb` (`aa35ecb51e2fe53358492a6f65903e9da139102c`)
+- **HEAD Commit**: `c7df48c` (`c7df48cc7294473eced2f37b61c3165cfe892df6`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -84,6 +84,7 @@ M	docs/collab/PARTNER_PROGRESS.md
 A	docs/collab/incinerator16_column.png
 A	docs/collab/incinerator16_floor.png
 A	docs/collab/incinerator16_textures.png
+A	docs/collab/incinerator16_tiling.png
 A	docs/collab/incinerator_collector_day_night.png
 A	docs/collab/incinerator_day_night.png
 A	docs/collab/incinerator_space_compare.png
@@ -203,6 +204,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `c7df48c` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `db8c64c` (2026-12-05) fix: round caps sample only the plain part of their region (no grey spokes) — Claude
 - `aa35ecb` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `92f6faf` (2026-12-05) style: incinerator atlas redrawn as 16x16 pixel art — Claude
 - `5ac251c` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -211,6 +214,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `d203267` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `c5c0c18` (2026-12-05) style: animated elder collector TV, natural light stone, atlas UV inset — Claude
 - `c088ffe` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `d35eddd` (2026-12-05) style: ranch and silo textures back to 16x16 per face — Claude
-- `3e92ca4` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
