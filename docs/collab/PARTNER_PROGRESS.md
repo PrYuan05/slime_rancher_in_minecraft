@@ -73,39 +73,18 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:16:41 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:17:48 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `fc2225a` (`fc2225a4e3bf0381384a631bf67a53cde0217e88`)
-- **Base `origin/main` Commit**: `318564e` (merge-base with `origin/main`)
+- **HEAD Commit**: `7877367` (`787736733a9ec295eaae41b444fd21f5b4ba68a2`)
+- **Base `origin/main` Commit**: `fc2225a` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-M	docs/art_spec_v7/WIKI_AUDIT.md
 M	docs/collab/PARTNER_PROGRESS.md
-A	src/main/java/com/pryuan/mcslime/block/CrystalSpikeBlock.java
-A	src/main/java/com/pryuan/mcslime/block/CrystalSpikeBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-A	src/main/java/com/pryuan/mcslime/client/render/CrystalSpikeRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeSkillVisuals.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
-M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
-M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
-A	src/main/resources/assets/mcslime/blockstates/crystal_spike.json
-M	src/main/resources/assets/mcslime/lang/en_us.json
-M	src/main/resources/assets/mcslime/lang/zh_tw.json
-A	src/main/resources/assets/mcslime/models/block/crystal_spike.json
-M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
 - `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
@@ -115,5 +94,4 @@ M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 - `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
 - `281ea02` (2026-12-04) art: phosphor belly as surface glow, 3D muzzle mouths for Saber/Hunter, two-U open mouth shape — Claude
 - `318564e` (2026-12-04) art: phosphor belly disc, open-mouth Gordos, taller Saber Gordo, light Rock crown — Claude
-- `df02a3c` (2026-12-04) art: boom lava cracks, angler lure glow, item outline white+dark inner — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

@@ -1766,7 +1766,7 @@ public final class SlimeTraitMeshes {
             float[][] b1 = eulerBasis(0f, (float) Math.toRadians(184f), (float) Math.toRadians(side * 8f));
             float[] mid = addScaled(lip, b0[1], 2.60f);
             float[] tip = addScaled(mid, b1[1], 2.35f);
-            emitRoundTusk(pose, vc, new float[][]{root, lip, mid, tip}, 0.60f, 0.09f, light, overlay);
+            emitRoundTusk(pose, vc, new float[][]{root, lip, mid, tip}, 0.74f, 0.10f, light, overlay);
         }
     }
 
@@ -1817,7 +1817,9 @@ public final class SlimeTraitMeshes {
                 rad = Math.max(rad, 0.02f);
             } else {
                 float k = (u - uLip) / (1f - uLip);
-                rad = r0 + (r1 - r0) * (float) Math.pow(k, 1.3);
+                // 中段加粗：出嘴後先鼓起（約 1/3 處最粗）再收尖
+                float bulge = 1f + 0.32f * (float) Math.sin(Math.PI * Math.min(1f, k * 1.4f));
+                rad = (r0 + (r1 - r0) * (float) Math.pow(k, 1.6)) * bulge;
             }
             for (int j = 0; j < RING; j++) {
                 double a = 2 * Math.PI * j / RING;
