@@ -73,20 +73,27 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:58:05 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 02:04:59 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7edae97` (`7edae97a4cad1b076bdce2481b3fc0985d4a935f`)
+- **HEAD Commit**: `5e16808` (`5e168088d0a4aad695da28956b907adfd94ba147`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
+A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
+A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
+A	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
+A	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
 M	src/main/java/com/pryuan/mcslime/block/PlortMarketDisplayBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
 M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/economy/PlortMarketCalculator.java
@@ -96,36 +103,57 @@ M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java
+M	src/main/java/com/pryuan/mcslime/slime/SlimeFoodRegistry.java
 M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+A	src/main/resources/assets/mcslime/blockstates/ash_trough.json
+A	src/main/resources/assets/mcslime/blockstates/incinerator.json
+A	src/main/resources/assets/mcslime/items/ash.json
+A	src/main/resources/assets/mcslime/items/ash_trough.json
 A	src/main/resources/assets/mcslime/items/gold_plort.json
 A	src/main/resources/assets/mcslime/items/gold_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/items/incinerator.json
 A	src/main/resources/assets/mcslime/items/lucky_slime_spawn_egg.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
+A	src/main/resources/assets/mcslime/models/block/ash_trough.json
+A	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
+A	src/main/resources/assets/mcslime/models/block/incinerator.json
+A	src/main/resources/assets/mcslime/models/item/ash.json
+A	src/main/resources/assets/mcslime/models/item/ash_trough.json
 A	src/main/resources/assets/mcslime/models/item/gold_plort.json
 A	src/main/resources/assets/mcslime/models/item/gold_plort_3d.json
 A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/models/item/incinerator.json
 A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
 M	src/main/resources/assets/mcslime/sounds.json
 A	src/main/resources/assets/mcslime/textures/entity/slime/gold_slime.png
 A	src/main/resources/assets/mcslime/textures/entity/slime/lucky_slime.png
+A	src/main/resources/assets/mcslime/textures/item/ash.png
 A	src/main/resources/assets/mcslime/textures/item/gold_plort.png
 A	src/main/resources/assets/mcslime/textures/item/gold_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/lucky_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/gold_plort.png
+A	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
+A	src/main/resources/data/mcslime/loot_table/blocks/incinerator.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_gold_slime.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_lucky_slime.json
+A	src/main/resources/data/mcslime/recipe/ash_trough.json
+A	src/main/resources/data/mcslime/recipe/incinerator.json
 A	src/main/resources/data/mcslime/tags/worldgen/biome/has_gold_slime.json
 A	src/main/resources/data/mcslime/tags/worldgen/biome/has_lucky_slime.json
+M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `5e16808` (2026-12-05) feat: Fire slime ecology — ash, incinerator, ash trough, habitat, burning touch, water douse — Claude
 - `7edae97` (2026-12-05) feat: Gold and Lucky use the mod's own sparkle, jingle, coin, alarm and poof sounds — Claude
 - `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `b07257e` (2026-12-05) feat: add rare Gold and Lucky slimes — Claude
@@ -135,5 +163,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
-- `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
