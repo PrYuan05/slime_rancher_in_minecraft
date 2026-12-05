@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:19:25 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:27:28 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `6064365` (`6064365a52b368bbbe26c7ccd32630d89e50039f`)
+- **HEAD Commit**: `96943e7` (`96943e7b61b8d085a0560e3642cacddbd7e348e3`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -84,8 +84,10 @@ M	docs/art_spec_v7/facilities/paint_atlases.py
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/PARTNER_TODO.md
 A	docs/collab/cat_w_mouth.png
+A	docs/collab/cotton_recolor_wide_mouth.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_legs.png
+A	docs/collab/saber_tusks_v2.png
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
@@ -94,6 +96,7 @@ M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
 M	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
@@ -103,6 +106,8 @@ M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `96943e7` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `d9f0d02` (2026-12-05) feat: saber tusks follow face contour and melt into skin; cotton ear/tail recolour; wider open-mouth top — Claude
 - `6064365` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `25f9e59` (2026-12-05) fix: cat-eared slimes get a w mouth and w smile — Claude
 - `6c981be` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -111,6 +116,4 @@ M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 - `6e7d6c8` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `78285c0` (2026-12-05) feat: hungry Fire slimes eat ash layers off the ground — Claude
 - `70d2975` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `9dbc9b1` (2026-12-05) feat: incinerator ash store shown as ash layers over the ember floor; fix base leg flicker — Claude
-- `11c9aba` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
