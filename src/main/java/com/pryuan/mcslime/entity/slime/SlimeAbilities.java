@@ -665,6 +665,7 @@ public final class SlimeAbilities {
 
         // habitat: ash troughs, the incinerator, lava, magma, fire, or its home biomes; elsewhere it slowly snuffs out
         if (!every(s, 20)) return;
+        eatAshLayer(s, level);
         if (fireHasHabitat(s, level)) {
             s.fireHomelessTicks = 0;
             return;
@@ -686,6 +687,28 @@ public final class SlimeAbilities {
                 com.pryuan.mcslime.block.AshLayerBlock.addLayer(level, s.blockPosition(), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
             s.discard();
         }
+    }
+
+    /** A hungry ash-eater eats from the Ash Layer block near its feet: one layer per bite, with a puff of ash. */
+    private static void eatAshLayer(BaseSlimeEntity s, ServerLevel level) {
+        if (s.getSpecies().getDiet() != com.pryuan.mcslime.slime.SlimeDiet.ASH || !s.isHungry()) return;
+        var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
+        BlockPos o = s.blockPosition(), best = null;
+        double bd = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-2, -1, -2), o.offset(2, 0, 2))) {
+            if (!level.getBlockState(p).is(layerBlock)) continue;
+            double d = p.distToCenterSqr(s.getX(), s.getY(), s.getZ());
+            if (d < bd) { bd = d; best = p.immutable(); }
+        }
+        if (best == null || !s.feedItem(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.ASH.get()), null)) return;
+        BlockState st = level.getBlockState(best);
+        int n = st.getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS);
+        if (n <= 1) level.setBlock(best, Blocks.AIR.defaultBlockState(), 3);
+        else level.setBlock(best, st.setValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS, n - 1), 3);
+        double h = (n - 1) / 16.0D;
+        level.sendParticles(ParticleTypes.ASH, best.getX() + 0.5, best.getY() + h + 0.1, best.getZ() + 0.5, 14, 0.3, 0.08, 0.3, 0.0);
+        level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + 0.4, s.getZ(), 4, 0.15, 0.1, 0.15, 0.01);
+        s.playSound(SoundEvents.SAND_BREAK, 0.6F, 1.1F);
     }
 
     public static boolean fireHasHabitat(BaseSlimeEntity s, ServerLevel level) {

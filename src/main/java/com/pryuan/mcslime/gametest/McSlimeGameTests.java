@@ -311,6 +311,13 @@ public final class McSlimeGameTests {
                 || level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) != 2) { helper.fail("two ash layers should stack to height 2"); return; }
         fire.setPos(ashAt.getX() + 0.5, ashAt.getY() + 0.3, ashAt.getZ() + 0.5);
         if (!com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level)) { helper.fail("ash on the ground should be fire habitat"); return; }
+        fire.setNoAi(false);
+        fire.setHunger(80);
+        fire.setPos(ashAt.getX() + 0.5, ashAt.getY(), ashAt.getZ() + 0.5);
+        for (int i = 0; i < 40 && level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) == 2; i++) { fire.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(fire, level); }
+        if (!level.getBlockState(ashAt).is(layer) || level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) != 1 || fire.getHunger() >= 80) {
+            helper.fail("a hungry fire slime should eat one ash layer off the ground"); return;
+        }
         helper.succeed();
     }
 
