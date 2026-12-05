@@ -100,8 +100,15 @@ public final class CorralZoneRenderer {
                             (float) a.x() + 0.19F, ya + 0.25F, (float) a.z() + 0.19F, wallLight);
                     emitBox(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
                             (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, wallLight);
-                    for (float[] sg : stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb))
+                    java.util.List<float[]> sgs = stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb);
+                    for (int q = 0; q < sgs.size(); q++) {
+                        float[] sg = sgs.get(q);
                         emitWallStrip(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, wallLight);
+                        if (q + 1 < sgs.size() && sgs.get(q + 1)[4] != sg[4]) {   // height change: vertical riser joining the two curbs
+                            float lo = Math.min(sg[4], sgs.get(q + 1)[4]), hi = Math.max(sg[4], sgs.get(q + 1)[4]);
+                            emitBox(pose, vc, sg[2] - 0.06F, lo, sg[3] - 0.06F, sg[2] + 0.06F, hi + 0.18F, sg[3] + 0.06F, wallLight);
+                        }
+                    }
                 }
             }
         });
@@ -127,7 +134,15 @@ public final class CorralZoneRenderer {
                         IncineratorRenderer.cylinderAt(pose, vc, ax, az, ya - 0.3F, 0.21F, 0.21F, split - (ya - 0.3F), IncineratorRenderer.BLUE, 1, 1, 1, wallLight, false);
                         IncineratorRenderer.cylinderAt(pose, vc, ax, az, split, 0.21F, 0.21F, postTop - split, IncineratorRenderer.WHITE, 1, 1, 1, wallLight, false);
                         IncineratorRenderer.domeAt(pose, vc, ax, az, postTop, 0.21F, IncineratorRenderer.WHITE, wallLight);
-                        for (float[] sg : stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb)) emitIncineratorCurb(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], i);
+                        {
+                            java.util.List<float[]> sgs = stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb);
+                            for (int q = 0; q < sgs.size(); q++) {
+                                float[] sg = sgs.get(q);
+                                emitIncineratorCurb(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], i);
+                                if (q + 1 < sgs.size() && sgs.get(q + 1)[4] != sg[4])   // height change: close it with a vertical riser
+                                    emitCurbRiser(pose, vc, sg[2], sg[3], sg[2] - sg[0], sg[3] - sg[1], Math.min(sg[4], sgs.get(q + 1)[4]), Math.max(sg[4], sgs.get(q + 1)[4]));
+                            }
+                        }
                     }
                     net.minecraft.core.BlockPos ashAt = incineratorCenter(level, zone);
                     var ashBe = ashAt != null && level.getBlockEntity(ashAt) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib ? ib : null;
@@ -242,12 +257,17 @@ public final class CorralZoneRenderer {
                     boolean laser = zone.incinerator() && hasCollector(level, zone);
                     for (float[] sg : stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb)) {
                         float y = sg[4];
+                        // the bottom follows the ground in right-angle steps, the top edge keeps the slope between the two posts
+                        double elen = Math.hypot(b.x() - a.x(), b.z() - a.z());
+                        float t0 = elen < 1e-4 ? 0 : (float) (Math.hypot(sg[0] - a.x(), sg[1] - a.z()) / elen);
+                        float t1 = elen < 1e-4 ? 1 : (float) (Math.hypot(sg[2] - a.x(), sg[3] - a.z()) / elen);
+                        float top0 = Math.max(ya + (yb - ya) * t0 + h, y + 1.0F), top1 = Math.max(ya + (yb - ya) * t1 + h, y + 1.0F);
                         if (laser) {   // SR2 green laser walls with the Plort Collector
-                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, y + h, y + h, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
+                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
                         } else if (zone.pond()) {   // pond: only a faint laser above the stone rim
-                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y + 0.3F, y + 0.3F, y + h, y + h, 0.28F, wallLight, 0.70F, 0.88F, 1.0F);
+                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y + 0.3F, y + 0.3F, top0, top1, 0.28F, wallLight, 0.70F, 0.88F, 1.0F);
                         } else {
-                            emitGlassQuad(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, y + h, y + h, 0.5F, wallLight);
+                            emitGlassQuad(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.5F, wallLight);
                         }
                     }
                 }
@@ -501,6 +521,21 @@ public final class CorralZoneRenderer {
      * Mapped at 16 texels per block along the wall (the texture runs on from one block to the next), the warning plate
      * is a decal centred on its block, the top uses the curb's own top texture.
      */
+    /** Vertical end cap closing the incinerator curb where the wall steps up or down (edge direction ex, ez). */
+    private static void emitCurbRiser(PoseStack.Pose pose, VertexConsumer vc, float x, float z, float ex, float ez, float lo, float hi) {
+        float len = (float) Math.hypot(ex, ez);
+        if (len < 1e-4F) return;
+        float ht = 0.13F, h = 0.42F, sink = 0.1F;
+        float nx = (-ez / len) * ht, nz = (ex / len) * ht, ux = ex / len * 0.001F, uz = ez / len * 0.001F;
+        float yb = lo - sink, yt = hi + h, v0 = Math.max(0.0F, 1.0F - (yt - yb));
+        for (int side = -1; side <= 1; side += 2) {   // both faces of the riser, so it shows from either side
+            float ox = ux * side, oz = uz * side;
+            IncineratorRenderer.dq(pose, vc, new float[]{x - nx + ox, yb, z - nz + oz}, new float[]{x + nx + ox, yb, z + nz + oz},
+                    new float[]{x + nx + ox, yt, z + nz + oz}, new float[]{x - nx + ox, yt, z - nz + oz},
+                    0, ht * 2, v0, 1.0F, IncineratorRenderer.CURB, 1, 1, 1, 1, ex / len * side, 0, ez / len * side, wallLight);
+        }
+    }
+
     private static void emitIncineratorCurb(PoseStack.Pose pose, VertexConsumer vc, float x0, float z0, float x1, float z1,
                                             float ya, float yb, int index) {
         float dx = x1 - x0, dz = z1 - z0;
