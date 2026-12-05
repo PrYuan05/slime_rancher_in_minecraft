@@ -252,6 +252,16 @@ public class VacpackItem extends Item {
                     if (fullPulse && pullFromSilo(level, player, silo)) player.syncData(McSlimeAttachments.VACPACK_DATA);
                     return;
                 }
+                // 2b. Plort Collector / Harvester: pull their stored contents out the same way
+                if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity dev && dev.isVacPullable()) {
+                    if (fullPulse && pullFromDevice(level, player, dev)) player.syncData(McSlimeAttachments.VACPACK_DATA);
+                    return;
+                }
+                // 2c. Ripe tree/bush fruit and fully grown veggies come straight off the plant
+                if (fullPulse && harvestBySuction(level, player, pos, state)) {
+                    player.syncData(McSlimeAttachments.VACPACK_DATA);
+                    return;
+                }
                 if (state.getBlock() instanceof HangingFruitBlock fruitBlock && fruitBlock.isRipe(state)) {
                     Item fruitItem = fruitBlock.getFruitItem();
                     String entryId = "item:" + BuiltInRegistries.ITEM.getKey(fruitItem);
@@ -408,6 +418,54 @@ public class VacpackItem extends Item {
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
         player.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.5F);
+        return true;
+    }
+
+    /** Moves up to SILO_PULL_PER_PULSE items from a Plort Collector or Harvester into the Vacpack. */
+    public static boolean pullFromDevice(ServerLevel level, Player player, com.pryuan.mcslime.block.DynamicZoneBlockEntity dev) {
+        int slot = dev.firstFilledSlot();
+        if (slot < 0) return false;
+        ItemStack st = dev.getItem(slot);
+        String key = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
+        int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, st.getCount()));
+        if (n <= 0) return false;
+        dev.removeItem(slot, n);
+        dev.syncToClients();
+        net.minecraft.core.BlockPos p = dev.getBlockPos();
+        Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
+        level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
+        player.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.5F);
+        return true;
+    }
+
+    /**
+     * Vacuuming a ripe plant picks it: fruiting leaves/bushes give 1-2 fruit, grown veggie crops 2-3
+     * (one more on Nutrient Soil), and the plant resets like a hand harvest. Nothing happens if the Vacpack is full.
+     */
+    public static boolean harvestBySuction(ServerLevel level, Player player, BlockPos pos, BlockState state) {
+        Item item;
+        int n;
+        BlockState after;
+        if (state.getBlock() instanceof com.pryuan.mcslime.block.FruitingLeavesBlock leaves
+                && state.getValue(com.pryuan.mcslime.block.FruitingLeavesBlock.AGE) >= com.pryuan.mcslime.block.FruitingLeavesBlock.MAX_AGE) {
+            item = leaves.getFruitItem();
+            n = 1 + level.getRandom().nextInt(2);
+            after = state.setValue(com.pryuan.mcslime.block.FruitingLeavesBlock.AGE, leaves.isBush() ? 1 : 0);
+        } else if (state.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock crop && crop.isRipe(state)) {
+            item = crop.getHarvestItem();
+            boolean rich = level.getBlockState(pos.below()).getBlock() instanceof com.pryuan.mcslime.block.NutrientSoilBlock;
+            n = 2 + level.getRandom().nextInt(2) + (rich ? 1 : 0);
+            after = state.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 0);
+        } else {
+            return false;
+        }
+        int got = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, "item:" + BuiltInRegistries.ITEM.getKey(item), n);
+        if (got <= 0) return false;
+        level.setBlock(pos, after, 3);
+        Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(pos));
+        level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
+        level.playSound(null, pos, SoundEvents.CROP_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.3F);
+        player.playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.4F);
         return true;
     }
 
@@ -686,6 +744,10 @@ public class VacpackItem extends Item {
 
             Identifier itemId = Identifier.parse(itemIdStr);
             Item item = BuiltInRegistries.ITEM.getValue(itemId);
+            if (blockHit.getType() == HitResult.Type.BLOCK && item != null && shootIntoTarget(level, player, blockHit, spawnPos, one, item)) {
+                player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
+                return;
+            }
             if (item instanceof SlimeToyItem toyItem) {
                 SlimeToyEntity toy = McSlimeEntities.SLIME_TOY.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
                 if (toy != null) {
@@ -712,6 +774,48 @@ public class VacpackItem extends Item {
                 player.playSound(SoundEvents.SNOWBALL_THROW, 0.7F, 1.2F);
             }
         }
+    }
+
+    /**
+     * Shot targets that take food: an Auto Feeder stores it, a Garden Dome plants it in its bed, and bare
+     * Nutrient Soil / Farmland plants that tile. The item flies there first; if the target no longer takes
+     * it on arrival (full, already planted), it drops on top instead of vanishing.
+     */
+    public static boolean shootIntoTarget(ServerLevel level, Player player, BlockHitResult hit, Vec3 from, ItemStack one, Item item) {
+        BlockPos bp = hit.getBlockPos();
+        java.util.function.Predicate<ItemStack> accept;
+        if (level.getBlockEntity(bp) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity dev
+                && dev.getDeviceKind() == com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
+                && isSlimeFood(item)) {
+            accept = st -> dev.insertFood(st.copy());
+        } else if (level.getBlockState(bp).getBlock() instanceof com.pryuan.mcslime.block.GardenDomeBlock
+                && com.pryuan.mcslime.block.GardenDomeBlock.resolvePlantBlock(item) != null) {
+            accept = st -> com.pryuan.mcslime.block.GardenDomeBlock.plantShot(level, bp, item);
+        } else if (hit.getDirection() == net.minecraft.core.Direction.UP && level.isEmptyBlock(bp.above())
+                && com.pryuan.mcslime.block.GardenDomeBlock.resolvePlantBlock(item) instanceof com.pryuan.mcslime.block.SlimeCropBlock
+                && (level.getBlockState(bp).getBlock() instanceof com.pryuan.mcslime.block.NutrientSoilBlock
+                    || level.getBlockState(bp).is(net.minecraft.world.level.block.Blocks.FARMLAND))) {
+            accept = st -> com.pryuan.mcslime.block.GardenDomeBlock.plantOnSoil(level, bp, item);
+        } else {
+            return false;
+        }
+        Vec3 to = Vec3.atCenterOf(bp).add(0, 0.55D, 0);
+        com.pryuan.mcslime.vacpack.ShotDelivery.launch(level, from, to, one, st -> {
+            if (accept.test(st)) {
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, to.x, to.y, to.z, 6, 0.3, 0.2, 0.3, 0.02);
+            } else {
+                ItemEntity drop = new ItemEntity(level, to.x, to.y + 0.3D, to.z, st);
+                drop.setPickUpDelay(10);
+                level.addFreshEntity(drop);
+            }
+        });
+        return true;
+    }
+
+    /** Whatever the Auto Feeder itself would dispense (SR2 fruit, veggies, meat). */
+    private static boolean isSlimeFood(Item item) {
+        Identifier k = BuiltInRegistries.ITEM.getKey(item);
+        return com.pryuan.mcslime.slime.SlimeFoodRegistry.getFoodCategory(k.getNamespace(), k.getPath()) != null;
     }
 
     /** Shooting: a corkscrew of air streaks wound around the shot's path, with escalating rapid-fire combo pitch. */

@@ -31,6 +31,9 @@
 - [x] 野化 Largo：暴躁滿格的 Largo 會野化（紅眼、低吼、撲向玩家、碰到會受傷），餵食才會冷靜；Hunter Largo 平常就是野化的，餵食後只冷靜 2 分鐘。
 
 ## D. 第 6 步：吸塵槍 SR2 升級
+- [x] 吸塵槍對著成熟的樹果、灌木果、長好的蔬菜吸，直接摘進吸塵槍（作物會重新長）。
+- [x] 吸塵槍對著結晶收集器、採收機吸，把裡面存的東西吸出來（每次 2 個，跟筒倉一樣）。
+- [x] 吸塵槍射出：對著自動餵食器會存進去；對著農地圓頂會種在苗床空格；對著空的營養土／耕地會直接種下。目標滿了就掉在上面，不會消失。
 - [ ] Heart Module（生命上限，4 級）
 - [ ] Regenerator（2 級）
 - [ ] Dash Boots（2 級）
@@ -49,7 +52,7 @@
 - [ ] 各區的採集資源（SR2 共 21 種，先做這兩區會用到的）
 
 ## 每次做完的固定流程
-1. `./gradlew build runGameTestServer`（目前 22 個測試全過）。
+1. `./gradlew build runGameTestServer`（目前 23 個測試全過）。
 2. 實機截圖確認（牧場：`MCSLIME_RANCH3=1 MCSLIME_AUDIT_ONLY=pink`；焚化爐：`MCSLIME_INCSHOT=1 MCSLIME_AUDIT_ONLY=fire`），截圖放 `docs/collab/`。
 3. 更新 `WIKI_GAP_REPORT.md` 的進度紀錄與本清單。
 4. 提交到 `partner/ai-collab`，`PARTNER_PROGRESS.md` 另外單獨提交「docs: partner auto-sync telemetry」。

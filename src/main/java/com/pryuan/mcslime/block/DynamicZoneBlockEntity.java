@@ -513,6 +513,17 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         return insertIntoInventory(stack);
     }
 
+    /** Plort Collector and Harvester store what they gather; a Vacpack aimed at them can pull it back out. */
+    public boolean isVacPullable() {
+        return getDeviceKind() == DeviceKind.PLORT_COLLECTOR || getDeviceKind() == DeviceKind.HARVESTER;
+    }
+
+    /** First non-empty stored stack's slot, or -1. */
+    public int firstFilledSlot() {
+        for (int i = 0; i < getContainerSize(); i++) if (!items.get(i).isEmpty()) return i;
+        return -1;
+    }
+
     public boolean insertFood(ItemStack stack) {
         boolean inserted = insertIntoInventory(stack);
         if (inserted) syncToClients();

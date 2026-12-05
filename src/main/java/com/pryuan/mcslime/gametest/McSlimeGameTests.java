@@ -410,6 +410,66 @@ public final class McSlimeGameTests {
         });
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_VACPACK_FARMING =
+            TEST_FUNCTIONS.register("vacpack_farming", () -> McSlimeGameTests::testVacpackFarming);
+
+    private static int vacCount(net.minecraft.world.entity.player.Player p, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(item)) n += s.getCount();
+        }
+        return n;
+    }
+
+    /** Vacpack: suction picks ripe crops/fruit and empties a Plort Collector; shots feed the Auto Feeder and plant soil. */
+    private static void testVacpackFarming(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        // ripe veggie on Nutrient Soil
+        BlockPos soilRel = new BlockPos(2, 1, 2);
+        helper.setBlock(soilRel, McSlimeBlocks.NUTRIENT_SOIL.get());
+        helper.setBlock(soilRel.above(), McSlimeBlocks.SLIME_CARROT_CROP.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, com.pryuan.mcslime.block.SlimeCropBlock.MAX_AGE));
+        BlockPos cropAbs = helper.absolutePos(soilRel.above());
+        if (!com.pryuan.mcslime.item.VacpackItem.harvestBySuction(level, player, cropAbs, level.getBlockState(cropAbs))) { helper.fail("vacuum should pick a ripe veggie"); return; }
+        if (vacCount(player, McSlimeItems.SLIME_CARROT.get()) < 3) { helper.fail("a ripe carrot on nutrient soil gives 3-4"); return; }
+        if (level.getBlockState(cropAbs).getValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE) != 0) { helper.fail("the crop should reset after vacuuming"); return; }
+        if (com.pryuan.mcslime.item.VacpackItem.harvestBySuction(level, player, cropAbs, level.getBlockState(cropAbs))) { helper.fail("an unripe crop must not be picked"); return; }
+        // ripe fruit leaves
+        BlockPos leafRel = new BlockPos(4, 3, 2);
+        helper.setBlock(leafRel, McSlimeBlocks.KOOKADOBA_LEAVES.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.FruitingLeavesBlock.AGE, com.pryuan.mcslime.block.FruitingLeavesBlock.MAX_AGE));
+        BlockPos leafAbs = helper.absolutePos(leafRel);
+        if (!com.pryuan.mcslime.item.VacpackItem.harvestBySuction(level, player, leafAbs, level.getBlockState(leafAbs))
+                || vacCount(player, McSlimeItems.KOOKADOBA.get()) < 1) { helper.fail("vacuum should pick ripe fruit off leaves"); return; }
+        // Plort Collector contents
+        BlockPos colRel = new BlockPos(6, 2, 2);
+        helper.setBlock(colRel, McSlimeBlocks.PLORT_COLLECTOR.get());
+        if (!(level.getBlockEntity(helper.absolutePos(colRel)) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity col)) { helper.fail("collector missing"); return; }
+        col.setItem(0, new ItemStack(McSlimeItems.PINK_PLORT.get(), 5));
+        if (!com.pryuan.mcslime.item.VacpackItem.pullFromDevice(level, player, col)
+                || col.getItem(0).getCount() != 5 - com.pryuan.mcslime.item.VacpackItem.SILO_PULL_PER_PULSE
+                || vacCount(player, McSlimeItems.PINK_PLORT.get()) != com.pryuan.mcslime.item.VacpackItem.SILO_PULL_PER_PULSE) { helper.fail("vacuum should pull plorts out of the collector"); return; }
+        // shots: one carrot into an Auto Feeder, one onto bare Nutrient Soil
+        BlockPos feedRel = new BlockPos(2, 2, 6);
+        helper.setBlock(feedRel, McSlimeBlocks.AUTO_FEEDER.get());
+        if (!(level.getBlockEntity(helper.absolutePos(feedRel)) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity feeder)) { helper.fail("feeder missing"); return; }
+        BlockPos bareRel = new BlockPos(6, 1, 6);
+        helper.setBlock(bareRel, McSlimeBlocks.NUTRIENT_SOIL.get());
+        net.minecraft.world.phys.Vec3 from = helper.absoluteVec(new net.minecraft.world.phys.Vec3(4, 3, 4));
+        BlockPos feedAbs = helper.absolutePos(feedRel), bareAbs = helper.absolutePos(bareRel);
+        var feedHit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(feedAbs), net.minecraft.core.Direction.UP, feedAbs, false);
+        var soilHit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(bareAbs), net.minecraft.core.Direction.UP, bareAbs, false);
+        if (!com.pryuan.mcslime.item.VacpackItem.shootIntoTarget(level, player, feedHit, from, new ItemStack(McSlimeItems.SLIME_CARROT.get()), McSlimeItems.SLIME_CARROT.get())) { helper.fail("the Auto Feeder should take a shot carrot"); return; }
+        if (!com.pryuan.mcslime.item.VacpackItem.shootIntoTarget(level, player, soilHit, from, new ItemStack(McSlimeItems.SLIME_CARROT.get()), McSlimeItems.SLIME_CARROT.get())) { helper.fail("bare soil should take a shot carrot"); return; }
+        if (com.pryuan.mcslime.item.VacpackItem.shootIntoTarget(level, player, feedHit, from, new ItemStack(McSlimeItems.PINK_PLORT.get()), McSlimeItems.PINK_PLORT.get())) { helper.fail("a plort is not feeder food"); return; }
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!feeder.isEmpty() && feeder.getItem(0).is(McSlimeItems.SLIME_CARROT.get()), "the carrot should land in the feeder");
+            helper.assertTrue(level.getBlockState(bareAbs.above()).getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock, "the carrot should be planted on the soil");
+        });
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOURS =
             TEST_FUNCTIONS.register("slime_behaviours", () -> McSlimeGameTests::testSlimeBehaviours);
 
@@ -566,6 +626,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "pond_coop_silo", FN_POND_COOP_SILO.key());
         register(event, env, emptyStructure, "silo_transfer", FN_SILO_TRANSFER.key());
         register(event, env, emptyStructure, "slime_behaviours", FN_SLIME_BEHAVIOURS.key());
+        register(event, env, emptyStructure, "vacpack_farming", FN_VACPACK_FARMING.key());
         register(event, env, emptyStructure, "gordo_snares", FN_GORDO_SNARES.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());

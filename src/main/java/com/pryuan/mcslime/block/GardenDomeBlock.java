@@ -74,7 +74,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
     }
 
     @Nullable
-    private static Block resolvePlantBlock(Item item) {
+    public static Block resolvePlantBlock(Item item) {
         if (item == McSlimeItems.SLIME_CARROT.get()) return McSlimeBlocks.SLIME_CARROT_CROP.get();
         if (item == McSlimeItems.WATER_LETTUCE.get()) return McSlimeBlocks.WATER_LETTUCE_CROP.get();
         if (item == McSlimeItems.HEART_BEET.get()) return McSlimeBlocks.HEART_BEET_CROP.get();
@@ -95,6 +95,45 @@ public class GardenDomeBlock extends Block implements EntityBlock {
             return bi.getBlock();
         }
         return null;
+    }
+
+    /**
+     * A Vacpack shot landing on the dome: plants one veggie (or a sapling, if the bed has no tree yet) on the
+     * bed's first empty soil tile. Returns false when the item can't be planted here, leaving it unused.
+     */
+    public static boolean plantShot(Level level, BlockPos domePos, Item item) {
+        Block plant = resolvePlantBlock(item);
+        if (plant == null) return false;
+        List<BlockPos> soil = findGardenSoilTiles(level, domePos);
+        BlockPos target = null;
+        for (BlockPos s : soil) {
+            Block above = level.getBlockState(s.above()).getBlock();
+            if (plant instanceof FruitTreeSaplingBlock && (above instanceof FruitTreeSaplingBlock || above instanceof FruitTreeLogBlock)) {
+                return false;
+            }
+            if (target == null && level.isEmptyBlock(s.above())) target = s.above();
+        }
+        if (target == null) return false;
+        level.setBlock(target, plant.defaultBlockState(), 3);
+        if (level.getBlockEntity(domePos) instanceof GardenDomeBlockEntity be) {
+            int planted = 0;
+            for (BlockPos s : soil) if (!level.isEmptyBlock(s.above())) planted++;
+            be.updateDisplay(new ItemStack(item), planted, soil.size());
+        }
+        level.playSound(null, target, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 1.15F);
+        return true;
+    }
+
+    /** A Vacpack shot landing on bare Nutrient Soil or Farmland plants that one tile. */
+    public static boolean plantOnSoil(Level level, BlockPos soilPos, Item item) {
+        Block plant = resolvePlantBlock(item);
+        if (plant == null || plant instanceof FruitTreeSaplingBlock || plant instanceof FruitingLeavesBlock) return false;
+        BlockState soil = level.getBlockState(soilPos);
+        if (!(soil.getBlock() instanceof NutrientSoilBlock) && !soil.is(net.minecraft.world.level.block.Blocks.FARMLAND)) return false;
+        if (!level.isEmptyBlock(soilPos.above())) return false;
+        level.setBlock(soilPos.above(), plant.defaultBlockState(), 3);
+        level.playSound(null, soilPos, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 1.15F);
+        return true;
     }
 
     /**
