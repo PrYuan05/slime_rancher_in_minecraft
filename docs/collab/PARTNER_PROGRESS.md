@@ -73,14 +73,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:04:56 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:16:44 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c7df48c` (`c7df48cc7294473eced2f37b61c3165cfe892df6`)
+- **HEAD Commit**: `3802a91` (`3802a91ca17bcea1dba1e3ff0121beba971e6085`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/PARTNER_TODO.md
 A	docs/collab/incinerator16_column.png
 A	docs/collab/incinerator16_floor.png
 A	docs/collab/incinerator16_textures.png
@@ -204,6 +205,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `3802a91` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `99113fe` (2026-12-05) docs: partner TODO list for the next sessions — Claude
 - `c7df48c` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `db8c64c` (2026-12-05) fix: round caps sample only the plain part of their region (no grey spokes) — Claude
 - `aa35ecb` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -212,6 +215,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `62bc202` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1088e04` (2026-12-05) style: elder collector TV scan lines stay still — Claude
 - `d203267` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `c5c0c18` (2026-12-05) style: animated elder collector TV, natural light stone, atlas UV inset — Claude
-- `c088ffe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
