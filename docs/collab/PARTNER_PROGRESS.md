@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:06:03 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:11:26 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c806747` (`c8067478a031c91291ed2784f80c70b8b64ceb0f`)
+- **HEAD Commit**: `1ecdec9` (`1ecdec956925bfdd7cf88984b12e71d632e52daf`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -108,6 +108,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1ecdec9` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `c806747` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `6e7d6c8` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `78285c0` (2026-12-05) feat: hungry Fire slimes eat ash layers off the ground — Claude
@@ -117,5 +118,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `ac37720` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `927f392` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
-- `0840d6b` (2026-12-05) art: ash layer texture follows vanilla gravel structure — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
