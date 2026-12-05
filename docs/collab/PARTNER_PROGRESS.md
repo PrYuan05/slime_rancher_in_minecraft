@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:38:12 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:49:58 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `8017e6e` (`8017e6ea92147be05b94dd505cdc65a876dfbeaf`)
+- **HEAD Commit**: `7555b26` (`7555b264e0568841f55797e19c76e5b746c49fb7`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -104,6 +104,8 @@ A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 M	src/main/java/com/pryuan/mcslime/McSlimeMod.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
+M	src/main/java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java
+M	src/main/java/com/pryuan/mcslime/block/GardenDomeBlock.java
 A	src/main/java/com/pryuan/mcslime/block/GordoSnareBlock.java
 A	src/main/java/com/pryuan/mcslime/block/GordoSnareBlockEntity.java
 A	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
@@ -239,6 +241,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7555b26` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `044418e` (2026-12-05) feat: Vacpack picks ripe crops, empties collectors, and shoots into feeders and gardens — Claude
 - `8017e6e` (2026-12-05) docs: fix TODO checklist line — Claude
 - `d29991e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d0ea2bf` (2026-12-05) feat: Gordo Snares, Gold Gordo and the step 5 slime behaviours — Claude
@@ -247,6 +251,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `3802a91` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `99113fe` (2026-12-05) docs: partner TODO list for the next sessions — Claude
 - `c7df48c` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `db8c64c` (2026-12-05) fix: round caps sample only the plain part of their region (no grey spokes) — Claude
-- `aa35ecb` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
