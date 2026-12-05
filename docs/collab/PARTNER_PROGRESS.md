@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:21:41 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:27:36 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f53e7ca` (`f53e7ca4be8fc43308ebf6990868b5be375b3a7a`)
+- **HEAD Commit**: `d9b94ca` (`d9b94ca55566960cdc96d79b5e812ced2ffd64d4`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -86,11 +86,13 @@ M	docs/collab/PARTNER_TODO.md
 A	docs/collab/cat_w_mouth.png
 A	docs/collab/cotton_khaki.png
 A	docs/collab/cotton_recolor_wide_mouth.png
+A	docs/collab/incinerator_ash_blocks.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_ash_uneven.png
 A	docs/collab/incinerator_burn_e2e.png
 A	docs/collab/incinerator_legs.png
 A	docs/collab/saber_tusks_v2.png
+M	src/main/java/com/pryuan/mcslime/block/AshLayerBlock.java
 D	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 D	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
@@ -104,6 +106,7 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
 M	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
@@ -127,6 +130,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d9b94ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `f4b70f0` (2026-12-05) feat: incinerator floor ash as real Ash Layer blocks, 1 ash = 1 layer, corral height unaffected — Claude
 - `f53e7ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `b733b57` (2026-12-05) feat: merge Ash item and Ash Layer (placing ash piles layers) — Claude
 - `af96972` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -135,6 +140,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `27c06f3` (2026-12-05) feat: incinerator floor ash piles at uneven heights per cell — Claude
 - `b7dfcb7` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `aa3b7d8` (2026-12-05) feat: incinerator floor ash stacks faster (8 per layer) and fire slimes eat floor layers — Claude
-- `2924607` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `e0ddf54` (2026-12-05) test: end-to-end incinerator burn capture (MCSLIME_INC_BURN) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
