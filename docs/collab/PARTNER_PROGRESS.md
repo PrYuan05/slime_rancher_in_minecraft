@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:49:57 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:55:04 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `0aa8be8` (`0aa8be829b77c77aa663242a4969ce4d6465550c`)
+- **HEAD Commit**: `2924607` (`29246070bf0a4fc84502419bd1116dbbc598b768`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -87,6 +87,7 @@ A	docs/collab/cat_w_mouth.png
 A	docs/collab/cotton_khaki.png
 A	docs/collab/cotton_recolor_wide_mouth.png
 A	docs/collab/incinerator_ash_floor.png
+A	docs/collab/incinerator_burn_e2e.png
 A	docs/collab/incinerator_legs.png
 A	docs/collab/saber_tusks_v2.png
 D	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
@@ -122,6 +123,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `2924607` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `e0ddf54` (2026-12-05) test: end-to-end incinerator burn capture (MCSLIME_INC_BURN) — Claude
 - `0aa8be8` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `74d2c36` (2026-12-05) art: restore original pale khaki cotton body and ear/tail colours — Claude
 - `a96ac7b` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -130,6 +133,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `d9f0d02` (2026-12-05) feat: saber tusks follow face contour and melt into skin; cotton ear/tail recolour; wider open-mouth top — Claude
 - `6064365` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `25f9e59` (2026-12-05) fix: cat-eared slimes get a w mouth and w smile — Claude
-- `6c981be` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `1ecdec9` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
