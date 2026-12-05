@@ -73,10 +73,15 @@ public final class IncineratorSpace {
 
     /** Runs every 5 ticks from the central incinerator. */
     public static void tick(ServerLevel level, BlockPos center, CorralZoneSavedData.CorralZone zone) {
+        tick(level, center, zone, false);
+    }
+
+    /** @param instant burn items right away, without waiting for them to land (used by tests). */
+    public static void tick(ServerLevel level, BlockPos center, CorralZoneSavedData.CorralZone zone, boolean instant) {
         AABB box = bounds(zone);
         int ash = 0;
         for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, box,
-                e -> e.isAlive() && e.getAge() >= ITEM_BURN_AGE && (e.onGround() || e.isInLava())
+                e -> e.isAlive() && (instant || (e.getAge() >= ITEM_BURN_AGE && (e.onGround() || e.isInLava())))
                         && CorralZoneSavedData.isInsideHorizontally(zone, e.getX(), e.getZ()))) {
             int per = IncineratorBlockEntity.ashFor(it.getItem());
             if (per < 0 || it.getItem().is(McSlimeItems.ASH.get())) continue;

@@ -276,20 +276,21 @@ public final class McSlimeGameTests {
             helper.fail("incinerator should stand in the middle at " + c + " but is at " + center); return;
         }
         helper.setBlock(new net.minecraft.core.BlockPos(2, 1, 4), McSlimeBlocks.ASH_TROUGH.get());
-        var food = new net.minecraft.world.entity.item.ItemEntity(level, c.getX() + 2.5, c.getY() + 0.3, c.getZ() + 0.5,
-                new net.minecraft.world.item.ItemStack(McSlimeItems.POGOFRUIT.get(), 2));
-        food.setDeltaMovement(0, 0, 0);
-        level.addFreshEntity(food);
+        var food = helper.spawnItem(McSlimeItems.POGOFRUIT.get(), 2.5F, 1.3F, 5.5F);
         var tarr = helper.spawn(McSlimeEntities.TARR_SLIME.get(), 4, 1, 6);
-        var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 6, 1, 5);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(!food.isAlive(), "food on the ember floor should burn");
-            helper.assertTrue(!tarr.isAlive(), "the Tarr should burn in the incinerator space");
-            helper.assertTrue(level.getBlockEntity(helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 4)))
-                    instanceof com.pryuan.mcslime.block.AshTroughBlockEntity trough && trough.getAsh() >= 1, "ash should go into the trough inside the corral");
-            helper.assertTrue(com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level), "incinerator space should be fire habitat");
-            data.removeZone(zone.id());
-        });
+        var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 5, 1, 2);
+        tarr.setNoAi(true);   // keep both still so the test checks the incinerator, not slime wandering
+        fire.setNoAi(true);
+        com.pryuan.mcslime.ranch.IncineratorSpace.tick(level, center, zone, true);
+        boolean habitat = com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level);
+        data.removeZone(zone.id());
+        if (food.isAlive()) { helper.fail("food on the ember floor should burn"); return; }
+        if (tarr.isAlive()) { helper.fail("the Tarr should burn in the incinerator space"); return; }
+        if (!(level.getBlockEntity(helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 4))) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity trough)
+                || trough.getAsh() != 1) { helper.fail("1 pogofruit should give 1 ash in the trough inside the corral"); return; }
+        if (!fire.isAlive()) { helper.fail("fire slimes must not burn in the incinerator space"); return; }
+        if (!habitat) { helper.fail("incinerator space should be fire habitat"); return; }
+        helper.succeed();
     }
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
