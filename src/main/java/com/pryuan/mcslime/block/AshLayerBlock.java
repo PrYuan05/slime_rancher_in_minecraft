@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -28,31 +29,66 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class AshLayerBlock extends Block {
     public static final int MAX_HEIGHT = 16;
     public static final IntegerProperty LAYERS = IntegerProperty.create("layers", 1, MAX_HEIGHT);
-    public static final BooleanProperty NORTH = BooleanProperty.create("north");
-    public static final BooleanProperty EAST = BooleanProperty.create("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
-    public static final BooleanProperty WEST = BooleanProperty.create("west");
+    /** What lies beside one side: more ash (no fringe), or where the fringe goes: flat on the ground, down a step, up a wall. */
+    public enum Edge implements net.minecraft.util.StringRepresentable {
+        ASH("ash"), FLAT("flat"), DOWN("down"), WALL("wall");
+        private final String n;
+        Edge(String n) { this.n = n; }
+        @Override public String getSerializedName() { return n; }
+    }
+    public static final EnumProperty<Edge> NORTH = EnumProperty.create("north", Edge.class);
+    public static final EnumProperty<Edge> EAST = EnumProperty.create("east", Edge.class);
+    public static final EnumProperty<Edge> SOUTH = EnumProperty.create("south", Edge.class);
+    public static final EnumProperty<Edge> WEST = EnumProperty.create("west", Edge.class);
+    /** Corner fringes (both sides flat, nothing diagonal). */
+    public static final BooleanProperty NW = BooleanProperty.create("nw");
+    public static final BooleanProperty NE = BooleanProperty.create("ne");
+    public static final BooleanProperty SE = BooleanProperty.create("se");
+    public static final BooleanProperty SW = BooleanProperty.create("sw");
     private static final VoxelShape[] SHAPES = new VoxelShape[MAX_HEIGHT + 1];
     static { for (int i = 0; i <= MAX_HEIGHT; i++) SHAPES[i] = Block.box(0, 0, 0, 16, i, 16); }
 
     public AshLayerBlock(BlockBehaviour.Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(LAYERS, 1)
-                .setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
+                .setValue(NORTH, Edge.FLAT).setValue(EAST, Edge.FLAT).setValue(SOUTH, Edge.FLAT).setValue(WEST, Edge.FLAT)
+                .setValue(NW, false).setValue(NE, false).setValue(SE, false).setValue(SW, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(LAYERS, NORTH, EAST, SOUTH, WEST);
+        b.add(LAYERS, NORTH, EAST, SOUTH, WEST, NW, NE, SE, SW);
     }
 
-    private static BooleanProperty side(Direction d) {
+    private static EnumProperty<Edge> side(Direction d) {
         return switch (d) { case NORTH -> NORTH; case EAST -> EAST; case SOUTH -> SOUTH; default -> WEST; };
     }
 
+    private Edge edgeAt(BlockGetter level, BlockPos pos, Direction d) {
+        BlockPos np = pos.relative(d);
+        BlockState nb = level.getBlockState(np);
+        if (nb.is(this)) return Edge.ASH;
+        if (Block.isFaceFull(nb.getCollisionShape(level, np), d.getOpposite())) return Edge.WALL;
+        BlockPos bp = np.below();
+        if (!Block.isFaceFull(level.getBlockState(bp).getCollisionShape(level, bp), Direction.UP)) {
+            BlockPos bb = bp.below();
+            if (Block.isFaceFull(level.getBlockState(bb).getCollisionShape(level, bb), Direction.UP)
+                    && level.getBlockState(bp).getCollisionShape(level, bp).isEmpty()) return Edge.DOWN;
+        }
+        return Edge.FLAT;
+    }
+
+    /** Recomputes the fringe sides and corners from what stands around pos. */
     private BlockState withNeighbours(BlockState st, BlockGetter level, BlockPos pos) {
-        for (Direction d : Direction.Plane.HORIZONTAL) st = st.setValue(side(d), level.getBlockState(pos.relative(d)).is(this));
-        return st;
+        for (Direction d : Direction.Plane.HORIZONTAL) st = st.setValue(side(d), edgeAt(level, pos, d));
+        st = st.setValue(NW, corner(st, level, pos, NORTH, WEST, Direction.NORTH, Direction.WEST));
+        st = st.setValue(NE, corner(st, level, pos, NORTH, EAST, Direction.NORTH, Direction.EAST));
+        st = st.setValue(SE, corner(st, level, pos, SOUTH, EAST, Direction.SOUTH, Direction.EAST));
+        return st.setValue(SW, corner(st, level, pos, SOUTH, WEST, Direction.SOUTH, Direction.WEST));
+    }
+
+    private boolean corner(BlockState st, BlockGetter level, BlockPos pos, EnumProperty<Edge> a, EnumProperty<Edge> b, Direction da, Direction db) {
+        return st.getValue(a) == Edge.FLAT && st.getValue(b) == Edge.FLAT && !level.getBlockState(pos.relative(da).relative(db)).is(this);
     }
 
     @Override
@@ -88,7 +124,7 @@ public class AshLayerBlock extends Block {
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
                                      Direction dir, BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
         if (!state.canSurvive(level, pos)) return Blocks.AIR.defaultBlockState();
-        if (dir.getAxis().isHorizontal()) return state.setValue(side(dir), neighbour.is(this));
+        if (dir.getAxis().isHorizontal() || dir == Direction.DOWN) return withNeighbours(state, level, pos);
         return super.updateShape(state, level, ticks, pos, dir, neighbourPos, neighbour, random);
     }
 

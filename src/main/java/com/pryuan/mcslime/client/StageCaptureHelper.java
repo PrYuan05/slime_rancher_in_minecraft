@@ -1205,6 +1205,8 @@ public final class StageCaptureHelper {
                 }
                 for (int[] ap : new int[][]{{-2, -3, 1}, {-1, -3, 4}, {0, -3, 9}, {1, -3, 16}, {-1, -2, 2}, {0, -2, 6}})   // ash layers: x, z, height
                     for (int k = 0; k < ap[2]; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, net.minecraft.core.BlockPos.containing(ap[0] + 0.5, groundY, ap[1] + 0.5), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
+                lv.setBlock(net.minecraft.core.BlockPos.containing(2.5, groundY, -2.5), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);   // a wall beside the 16-high ash
+                lv.setBlock(net.minecraft.core.BlockPos.containing(-2.5, groundY - 1, -2.5), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);   // a step down beside the 1-high ash
                 for (int i = 0; i < 3; i++) {
                     BaseSlimeEntity tg = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
                     if (tg == null) continue;

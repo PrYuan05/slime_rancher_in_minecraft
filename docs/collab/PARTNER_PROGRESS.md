@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:47:50 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:54:43 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `0e6d24f` (`0e6d24f4fc287c9acecaf803be328248c72fc4ce`)
+- **HEAD Commit**: `003018c` (`003018cc5c0af1f4517770955fd44a62d6860233`)
 - **Base `origin/main` Commit**: `98b88a6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -87,6 +87,7 @@ A	docs/art_spec_v7/facilities/src/incinerator_atlas_v1.png
 A	docs/art_spec_v7/facilities/src/ranch_atlas_v1.png
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/PARTNER_TODO.md
+A	docs/collab/ash_layers.png
 M	docs/collab/step45_snares.png
 A	docs/collab/texel_incinerator_floor.png
 A	docs/collab/texel_pond.png
@@ -103,23 +104,29 @@ A	src/main/java/com/pryuan/mcslime/ranch/ReplacedBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
-A	src/main/resources/assets/mcslime/blockstates/ash_block.json
 A	src/main/resources/assets/mcslime/blockstates/ash_layer.json
-A	src/main/resources/assets/mcslime/items/ash_block.json
 A	src/main/resources/assets/mcslime/items/ash_layer.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
 M	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare.json
 M	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare_baited.json
-A	src/main/resources/assets/mcslime/models/block/ash_block.json
+A	src/main/resources/assets/mcslime/models/block/ash_fringe.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height1.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height10.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height11.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height12.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height13.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height14.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height15.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height16.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height2.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height3.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height4.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height5.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height6.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height7.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height8.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height9.json
 M	src/main/resources/assets/mcslime/models/block/auto_feeder_tower.json
 M	src/main/resources/assets/mcslime/models/block/master_gordo_snare.json
 M	src/main/resources/assets/mcslime/models/block/master_gordo_snare_baited.json
@@ -132,22 +139,21 @@ M	src/main/resources/assets/mcslime/models/block/refinery_formed_body.json
 M	src/main/resources/assets/mcslime/models/block/refinery_formed_chimneys.json
 M	src/main/resources/assets/mcslime/models/block/slime_music_box_tower.json
 M	src/main/resources/assets/mcslime/models/block/sprinkler.json
-A	src/main/resources/assets/mcslime/textures/block/ash_block.png
+A	src/main/resources/assets/mcslime/textures/block/ash_fringe.png
 A	src/main/resources/assets/mcslime/textures/block/ash_layer_side.png
+A	src/main/resources/assets/mcslime/textures/block/ash_layer_top.png
 A	src/main/resources/assets/mcslime/textures/block/gordo_snare_advanced_top.png
 A	src/main/resources/assets/mcslime/textures/block/gordo_snare_master_top.png
 A	src/main/resources/assets/mcslime/textures/block/gordo_snare_novice_top.png
 M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 M	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
-A	src/main/resources/data/mcslime/loot_table/blocks/ash_block.json
 A	src/main/resources/data/mcslime/loot_table/blocks/ash_layer.json
-A	src/main/resources/data/mcslime/recipe/ash_block.json
-A	src/main/resources/data/mcslime/recipe/ash_from_ash_block.json
 A	src/main/resources/data/mcslime/recipe/ash_layer.json
 A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `003018c` (2026-12-05) feat: ash layer up to 16 high with feathered edges, remove ash block — Claude
 - `0e6d24f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `7042b35` (2026-12-05) feat: per-face texel UVs for facilities, replaced-block restore, ash layer — Claude
@@ -157,5 +163,4 @@ A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 - `6103a8f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `7ed551a` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e31e9f5` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `1c467de` (2026-12-05) feat: Tangle pods show the mod fruit or veggie they will drop — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

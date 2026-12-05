@@ -130,7 +130,7 @@
     },
     {
       "when": {
-        "north": "false"
+        "north": "flat"
       },
       "apply": {
         "model": "mcslime:block/ash_fringe",
@@ -139,7 +139,25 @@
     },
     {
       "when": {
-        "east": "false"
+        "north": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "north": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "flat"
       },
       "apply": {
         "model": "mcslime:block/ash_fringe",
@@ -148,7 +166,25 @@
     },
     {
       "when": {
-        "south": "false"
+        "east": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "flat"
       },
       "apply": {
         "model": "mcslime:block/ash_fringe",
@@ -157,10 +193,82 @@
     },
     {
       "when": {
-        "west": "false"
+        "south": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "flat"
       },
       "apply": {
         "model": "mcslime:block/ash_fringe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "nw": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "ne": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "se": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "sw": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
         "y": 270
       }
     }
