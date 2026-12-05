@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
  * Zero side effects during normal gameplay.
  */
 public final class StageCaptureHelper {
+    static com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone BURN_ZONE;
     private static final String CAPTURE_STAGE = System.getProperty("mcslime.captureStage", "");
     private static boolean worldLaunched = false;
     private static boolean sceneBuilt = false;
@@ -1167,6 +1168,12 @@ public final class StageCaptureHelper {
                             com.pryuan.mcslime.registry.McSlimeBlocks.CRYSTAL_SPIKE.get().defaultBlockState(), 3);
             });
         }
+        if (BURN_ZONE != null && t > 4 && t % 40 == 0) server.execute(() -> {
+            ServerLevel lv = server.overworld();
+            var c = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(lv, BURN_ZONE);
+            int items = lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, com.pryuan.mcslime.ranch.IncineratorSpace.bounds(BURN_ZONE)).size();
+            try { java.nio.file.Files.writeString(java.nio.file.Path.of("/tmp/burntest.log"), "[BURNTEST] t=" + t + " items=" + items + " be=" + (lv.getBlockEntity(c) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity b ? b.getAshStored() + "/" + b.getAshLayers() : "none") + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND); } catch (Exception ex) {}
+        });
         // 單獨核對 Fire 時，旁邊擺焚化爐＋灰燼槽（有灰燼）
         if (t == 4 && all.length <= 3 && java.util.Arrays.asList(all).contains(com.pryuan.mcslime.slime.SlimeSpecies.FIRE)) {
             server.execute(() -> {
@@ -1183,6 +1190,13 @@ public final class StageCaptureHelper {
                     ibe.addAsh(Integer.parseInt(System.getenv("MCSLIME_INC_ASH")));
                 if (System.getenv("MCSLIME_INC_COLLECTOR") != null)   // SR2 variant with the Plort Collector
                     com.pryuan.mcslime.ranch.CorralDevices.place(lv, zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
+                if (System.getenv("MCSLIME_INC_BURN") != null) {   // end-to-end: food lying on the ember floor must burn into ash layers
+                    int n = Integer.parseInt(System.getenv("MCSLIME_INC_BURN"));
+                    for (int i = 0; i < n; i++)
+                        lv.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(lv, 2.5 + (i % 4) * 1.2, groundY + 1.0, -8.0 + (i / 4) * 1.2,
+                                new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.POGOFRUIT.get(), 8)));
+                    BURN_ZONE = zone;
+                }
                 // ash on the ground just outside the curb: layers 1..4 and a full block
                 for (int i = 0; i < 4; i++) {
                     var ap = net.minecraft.core.BlockPos.containing(-1.0 + i, groundY, -1.0);
