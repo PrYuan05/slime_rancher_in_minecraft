@@ -40,7 +40,7 @@ public class CrystalSpikeRenderer implements BlockEntityRenderer<CrystalSpikeBlo
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
-                (pose, vc) -> SlimeSkillVisuals.emitCrystalCluster(pose, vc, 0, 0, 1.35F, seed, light, OverlayTexture.NO_OVERLAY));
+                (pose, vc) -> SlimeSkillVisuals.emitCrystalCluster(pose, vc, 0, 0, 1.25F, seed, light, OverlayTexture.NO_OVERLAY));
         poseStack.popPose();
     }
 }

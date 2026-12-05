@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CrystalSpikeBlock extends Block implements EntityBlock {
     public static final int LIFETIME_TICKS = 2400;
-    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 9, 13);
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 13, 14);
 
     public CrystalSpikeBlock(Properties props) {
         super(props.strength(1.5F).sound(SoundType.AMETHYST_CLUSTER).noCollision().noOcclusion()

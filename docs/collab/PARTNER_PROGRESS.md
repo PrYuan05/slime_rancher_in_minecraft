@@ -73,26 +73,41 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:05:50 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:13:48 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `0174ffd` (`0174ffdabb7e0c7abfed01db8d6749363d0b4c1c`)
+- **HEAD Commit**: `a89252e` (`a89252e4750a53ffa0fa5e7d8e3bef498f206877`)
 - **Base `origin/main` Commit**: `318564e` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/art_spec_v7/WIKI_AUDIT.md
 M	docs/collab/PARTNER_PROGRESS.md
+A	src/main/java/com/pryuan/mcslime/block/CrystalSpikeBlock.java
+A	src/main/java/com/pryuan/mcslime/block/CrystalSpikeBlockEntity.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+A	src/main/java/com/pryuan/mcslime/client/render/CrystalSpikeRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeSkillVisuals.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
+A	src/main/resources/assets/mcslime/blockstates/crystal_spike.json
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
+A	src/main/resources/assets/mcslime/models/block/crystal_spike.json
 M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
 - `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
 - `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
 - `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
@@ -101,6 +116,4 @@ M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 - `318564e` (2026-12-04) art: phosphor belly disc, open-mouth Gordos, taller Saber Gordo, light Rock crown — Claude
 - `df02a3c` (2026-12-04) art: boom lava cracks, angler lure glow, item outline white+dark inner — Claude
 - `ca43183` (2026-12-04) art: Honey crown brown, Sloomber shorter dome — Claude
-- `f4368e9` (2026-12-04) art: recolor slimes/plorts toward wiki references, crystal facets cyan — Claude
-- `1eec2bf` (2026-12-04) fix(visual): Dervish Gordo ring tilt/purple, Rad dome radius, audit species filter — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

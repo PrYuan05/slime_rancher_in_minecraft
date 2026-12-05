@@ -258,17 +258,22 @@ public final class SlimeSkillVisuals {
      */
     public static void emitCrystalCluster(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float scale,
                                           int seed, int light, int overlay) {
-        float ang = seed * 2.399F;
-        emitGoo(pose, vc, cx, cz, 0.20F * scale, seed, light, overlay);
-        int n = 3 + Math.floorMod(seed, 2);
+        float ang0 = seed * 2.399F;
+        emitGoo(pose, vc, cx, cz, 0.27F * scale, seed, light, overlay);
+        // 主水晶：中央最高最粗，幾乎直立
+        emitHexCrystal(pose, vc, cx, 0.02F, cz, 0.078F * scale, 0.58F * scale,
+                Mth.cos(ang0) * 0.06F, Mth.sin(ang0) * 0.06F, seed, light, overlay);
+        // 周圍一圈由小到大的晶柱（繞一圈逐漸變大），越小的越往外傾
+        int n = 7;
         for (int k = 0; k < n; k++) {
-            float a = ang + k * 2.1F + seed;
-            float off = k == 0 ? 0.0F : 0.075F * scale;
-            float px = cx + Mth.cos(a) * off, pz = cz + Mth.sin(a) * off;
-            float h = (k == 0 ? 0.40F : 0.22F + 0.06F * k) * scale;
-            float r = (k == 0 ? 0.050F : 0.034F) * scale;
-            float tilt = k == 0 ? 0.10F : 0.42F;
-            emitHexCrystal(pose, vc, px, 0.02F, pz, r, h, Mth.cos(a) * tilt, Mth.sin(a) * tilt, k + seed, light, overlay);
+            float t = k / (float) (n - 1);
+            float a = ang0 + k * (Mth.TWO_PI / n) + 0.25F * Mth.sin(seed + k * 1.3F);
+            float dist = (0.085F + 0.055F * t) * scale;
+            float px = cx + Mth.cos(a) * dist, pz = cz + Mth.sin(a) * dist;
+            float h = (0.10F + 0.30F * t) * scale;
+            float r = (0.020F + 0.038F * t) * scale;
+            float tilt = 0.75F - 0.40F * t;
+            emitHexCrystal(pose, vc, px, 0.02F, pz, r, h, Mth.cos(a) * tilt, Mth.sin(a) * tilt, seed + k + 1, light, overlay);
         }
     }
 
