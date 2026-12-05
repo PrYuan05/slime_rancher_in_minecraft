@@ -117,6 +117,8 @@ public final class SlimeTraitMeshes {
      */
     /** Set by the renderer right before {@link #submitAll}: the Fire slime's flame is doused (render thread only). */
     public static boolean nextFireOut = false;
+    /** Tangle pod of the slime about to be drawn (0 = none, 1 fruit, 2 veggie, 3 meat). */
+    public static int nextTangleBud = 0;
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
                                  SlimeSpecies primary, SlimeSpecies secondary,
@@ -146,6 +148,8 @@ public final class SlimeTraitMeshes {
         final SlimeFace.FaceParams face = faceIn != null ? faceIn : SlimeFace.Expr.NEUTRAL.params;
         final boolean fireOut = nextFireOut;
         nextFireOut = false;
+        final int tangleBud = nextTangleBud;
+        nextTangleBud = 0;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -235,7 +239,7 @@ public final class SlimeTraitMeshes {
                         emitAnglerLureStem(pose, vc, shellP, animSec, bodyLight, overlay);
                     }
                     if (hasTangle) {
-                        emitTangleFlowerCrown(pose, vc, shellP, hasHoney || hasRock || hasAngler, animSec, bodyLight, overlay);
+                        emitTangleFlowerCrown(pose, vc, shellP, hasHoney || hasRock || hasAngler, animSec, bodyLight, overlay, tangleBud);
                     }
 
                     // FACE 槽位：Saber 劍齒與口吻圓凸起（Largo 時口吻色跟隨主種族色）
@@ -1649,8 +1653,12 @@ public final class SlimeTraitMeshes {
     //  16. TANGLE — 頭頂花苞：細緻環紋花梗 ＋ 8 片尖頭花瓣（下十字 ＋ 45° 上十字壓在其上）
     // =========================================================================
 
+    private static final float[] TANG_POD_FRUIT  = rgb(0xE8455A);
+    private static final float[] TANG_POD_VEGGIE = rgb(0xF08A2C);
+    private static final float[] TANG_POD_MEAT   = rgb(0xF2EAD6);
+
     private static void emitTangleFlowerCrown(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
-                                              boolean splitBack, float animSec, int light, int overlay) {
+                                              boolean splitBack, float animSec, int light, int overlay, int bud) {
         float[] center = surfaceAnchor(splitBack ? 180f : 0f, splitBack ? 0.92f : 0.99f, shellP);
         center[1] -= 0.15f;
         float sway = (float) Math.sin(animSec * 1.8f) * 0.06f;
@@ -1672,6 +1680,18 @@ public final class SlimeTraitMeshes {
                 1.7f, 1.7f, 1.35f, 1.35f, 1.0f, TANG_BUD, TANG_BUD_LT, darken(TANG_BUD, 0.7f), light, overlay);
         emitTaperedBox(pose, vc, new float[]{center[0], center[1] + y + 1.0f, center[2]}, up,
                 1.35f, 1.35f, 0.7f, 0.7f, 0.45f, TANG_BUD_LT, lighten(TANG_BUD_LT, 0.2f), TANG_BUD, light, overlay);
+        if (bud > 0) {   // ripe pod sitting in the flower: round, coloured by what is inside
+            float[] pc = bud == 1 ? TANG_POD_FRUIT : bud == 2 ? TANG_POD_VEGGIE : TANG_POD_MEAT;
+            float py = center[1] + y + 1.0f;
+            emitTaperedBox(pose, vc, new float[]{center[0], py, center[2]}, up,
+                    0.9f, 0.9f, 1.55f, 1.55f, 1.2f, darken(pc, 0.8f), darken(pc, 0.92f), darken(pc, 0.6f), light, overlay);
+            emitTaperedBox(pose, vc, new float[]{center[0], py + 1.2f, center[2]}, up,
+                    1.55f, 1.55f, 1.65f, 1.65f, 1.4f, pc, pc, darken(pc, 0.85f), light, overlay);
+            emitTaperedBox(pose, vc, new float[]{center[0], py + 2.6f, center[2]}, up,
+                    1.65f, 1.65f, 0.85f, 0.85f, 1.2f, pc, lighten(pc, 0.22f), pc, light, overlay);
+            emitTaperedBox(pose, vc, new float[]{center[0], py + 3.8f, center[2]}, up,
+                    0.25f, 0.25f, 0.2f, 0.2f, 0.8f, TANG_STALK, lighten(TANG_STALK, 0.2f), darken(TANG_STALK, 0.7f), light, overlay);
+        }
 
         // 八片尖頭花瓣，兩組十字：下十字（0/90/180/270°、較平攤）在下；上十字（45° 錯位、較直立）壓在它上面，
         // 兩組在花梗周圍交疊，像一朵還沒全開的花苞

@@ -43,7 +43,11 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
         if (s.hasSpecies(SlimeSpecies.RAD) && every(s, 100)) radGlow(s, level);
         if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && every(s, 10)) crystalPrick(s, level);
-        if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && s.onGround() && every(s, 160)
+        if (s.crystalPauseTicks > 0) {
+            s.crystalPauseTicks--;
+            if (every(s, 15)) level.sendParticles(ParticleTypes.DRIPPING_WATER, s.getX(), s.getY() + s.getBbHeight(), s.getZ(), 1, 0.25, 0.1, 0.25, 0);
+        }
+        if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && s.onGround() && s.crystalPauseTicks <= 0 && every(s, 160)
                 && s.getRandom().nextInt(s.getAgitation() >= 50 ? 1 : 2) == 0) {
             com.pryuan.mcslime.block.CrystalSpikeBlock.tryGrowNear(level, s);   // SR2：在身邊地上長出晶簇
         }
@@ -72,6 +76,198 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.TWIN) && every(s, 300)) twinPortal(s, level);
         if (s.hasSpecies(SlimeSpecies.SLOOMBER) && every(s, 80)) sloomberDreamCalm(s, level);
         if (s.hasSpecies(SlimeSpecies.PINK) && every(s, 120)) pinkCuriousGreet(s, level);
+
+        // Wiki gap step 5: signature behaviours
+        if (s.hasSpecies(SlimeSpecies.TANGLE) && every(s, 20)) tangleGrowBud(s, level);
+        if (s.hasSpecies(SlimeSpecies.TABBY)) tabbyCarry(s, level);
+        if (s.hasSpecies(SlimeSpecies.TABBY) && every(s, 60)) tabbySteal(s, level);
+        if (s.hasSpecies(SlimeSpecies.PHOSPHOR) && every(s, 20)) phosphorSun(s, level);
+        if (s.hasSpecies(SlimeSpecies.BATTY) && every(s, 20)) battyLight(s, level);
+        if (s instanceof LargoSlimeEntity largo) tickFeral(largo, level);
+    }
+
+    // ------------------------------------------------------------------ step 5 behaviours
+    public static final int CRYSTAL_WATER_PAUSE = 1200;   // 60 s without new crystal spikes after a soaking
+    public static final int PHOSPHOR_SUN_LIMIT = 300;     // 15 s of direct sun and a Phosphor slime evaporates
+    public static final int TANGLE_BUD_TICKS = 1200;      // 1 min of contentment grows a pod on the flower
+    public static final int FERAL_CALM_TICKS = 2400;      // a fed Hunter Largo stays calm for 2 min
+    public static final String[] TANGLE_FRUITS = {"pogofruit", "cuberry", "mint_mango", "pomegranite"};
+    public static final String[] TANGLE_VEGGIES = {"slime_carrot", "heart_beet", "oca_oca", "odd_onion"};
+
+    /** Direct sunlight on this slime (day, open sky, no Solar Shield, not sheltered by rain or water). */
+    public static boolean inSunlight(BaseSlimeEntity s, ServerLevel level) {
+        return !level.isDarkOutside() && !level.isRaining() && !s.isInWater()
+                && level.canSeeSky(BlockPos.containing(s.getX(), s.getEyeY(), s.getZ()))
+                && !com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, s);
+    }
+
+    /** Tangle: a well-fed, calm Tangle slowly grows a pod (fruit, veggie or a chick) on its flower. */
+    public static void tangleGrowBud(BaseSlimeEntity s, ServerLevel level) {
+        if (s.getTangleBud() > 0) return;
+        if (s.isHungry() || s.getAgitation() >= 30) { s.tangleContentTicks = Math.max(0, s.tangleContentTicks - 40); return; }
+        s.tangleContentTicks += 20;
+        if (s.tangleContentTicks < TANGLE_BUD_TICKS) return;
+        s.tangleContentTicks = 0;
+        s.setTangleBud(1 + s.getRandom().nextInt(3));
+        level.sendParticles(McSlimeParticles.PETAL.get(), s.getX(), s.getY() + s.getBbHeight() + 0.3, s.getZ(), 8, 0.25, 0.2, 0.25, 0.02);
+        s.playSound(SoundEvents.CHORUS_FLOWER_GROW, 0.7F, 1.4F);
+    }
+
+    /** Tabby: what each Tabby is running off with (the item entity rides on its head). */
+    private static final java.util.Map<BaseSlimeEntity, ItemEntity> TABBY_LOOT = new java.util.WeakHashMap<>();
+    private static final java.util.Map<BaseSlimeEntity, Integer> TABBY_LOOT_TICKS = new java.util.WeakHashMap<>();
+
+    public static boolean isFood(net.minecraft.world.item.ItemStack st) {
+        var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem());
+        com.pryuan.mcslime.slime.SlimeDiet cat = com.pryuan.mcslime.slime.SlimeFoodRegistry.getFoodCategory(key.getNamespace(), key.getPath());
+        return cat == com.pryuan.mcslime.slime.SlimeDiet.FRUIT || cat == com.pryuan.mcslime.slime.SlimeDiet.VEGGIE;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public static ItemEntity tabbyLoot(BaseSlimeEntity s) { return TABBY_LOOT.get(s); }
+
+    /** Tabby (SR2): steals food lying around or straight out of a silo, and runs off with it on its head. */
+    public static void tabbySteal(BaseSlimeEntity s, ServerLevel level) {
+        if (TABBY_LOOT.containsKey(s) || s.isCompanionMode() || s.getRandom().nextInt(3) != 0) return;
+        ItemEntity target = null;
+        double best = Double.MAX_VALUE;
+        for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(6.0D),
+                it -> it.isAlive() && isFood(it.getItem()) && !TABBY_LOOT.containsValue(it))) {
+            double d = it.distanceToSqr(s);
+            if (d < best) { best = d; target = it; }
+        }
+        if (target == null) {   // raid a silo
+            BlockPos c = s.blockPosition();
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-3, -1, -3), c.offset(3, 2, 3))) {
+                if (!(level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) continue;
+                for (int i = 0; i < silo.slotCount(); i++) {
+                    if (silo.countAt(i) <= 0 || !isFood(new net.minecraft.world.item.ItemStack(silo.itemAt(i)))) continue;
+                    net.minecraft.world.item.ItemStack one = silo.extract(i, 1);
+                    target = new ItemEntity(level, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, one);
+                    level.addFreshEntity(target);
+                    break;
+                }
+                if (target != null) break;
+            }
+        }
+        if (target == null) return;
+        if (target.distanceToSqr(s) > 2.5D) {   // hop over to it first
+            Vec3 d = target.position().subtract(s.position());
+            if (s.onGround()) { s.setDeltaMovement(d.x * 0.12, 0.38, d.z * 0.12); s.needsSync = true; }
+            return;
+        }
+        target.setNoGravity(true);
+        target.setPickUpDelay(40);
+        TABBY_LOOT.put(s, target);
+        TABBY_LOOT_TICKS.put(s, 0);
+        s.setExpression(SlimeExpression.EXCITED);
+        level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TABBY_BOOP);
+        s.playSound(McSlimeSounds.SLIME_TABBY_WIGGLE.get(), 0.8F, 1.25F);
+    }
+
+    /** Keeps the loot on the Tabby's head; it scampers away from ranchers, then eats it or drops it somewhere. */
+    static void tabbyCarry(BaseSlimeEntity s, ServerLevel level) {
+        ItemEntity loot = TABBY_LOOT.get(s);
+        if (loot == null) return;
+        int t = TABBY_LOOT_TICKS.merge(s, 1, Integer::sum);
+        if (!loot.isAlive() || t > 200 || s.getVacPullerId() >= 0) { dropLoot(s, level, loot); return; }
+        loot.setPos(s.getX(), s.getY() + s.getBbHeight() + 0.05, s.getZ());
+        loot.setDeltaMovement(Vec3.ZERO);
+        loot.setPickUpDelay(40);
+        Player pl = level.getNearestPlayer(s, 6.0D);
+        if (pl != null && s.onGround() && t % 10 == 0) {   // scamper off
+            Vec3 away = s.position().subtract(pl.position()).multiply(1, 0, 1);
+            if (away.lengthSqr() > 1e-4) {
+                away = away.normalize();
+                s.setDeltaMovement(away.x * 0.36, 0.34, away.z * 0.36);
+                s.needsSync = true;
+            }
+        }
+        if (t > 60 && s.isHungry() && s.canEatItem(loot.getItem())) {   // a hungry Tabby eats what it stole
+            TABBY_LOOT.remove(s); TABBY_LOOT_TICKS.remove(s);
+            loot.setNoGravity(false);
+            s.feedItem(loot.getItem(), null);
+            loot.discard();
+        }
+    }
+
+    private static void dropLoot(BaseSlimeEntity s, ServerLevel level, ItemEntity loot) {
+        TABBY_LOOT.remove(s);
+        TABBY_LOOT_TICKS.remove(s);
+        if (!loot.isAlive()) return;
+        loot.setNoGravity(false);
+        loot.setPickUpDelay(10);
+        loot.setDeltaMovement((s.getRandom().nextDouble() - 0.5) * 0.2, 0.2, (s.getRandom().nextDouble() - 0.5) * 0.2);
+    }
+
+    /** Phosphor (SR2): direct sunlight makes it evaporate; it fizzles first, shade or night resets the timer. */
+    public static void phosphorSun(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isCompanionMode()) { s.sunTicks = 0; return; }
+        if (!inSunlight(s, level)) { s.sunTicks = Math.max(0, s.sunTicks - 40); return; }
+        s.sunTicks += 20;
+        s.setAgitation(s.getAgitation() + 3);
+        if (s.sunTicks >= PHOSPHOR_SUN_LIMIT / 3) {
+            s.setExpression(SlimeExpression.SURPRISED);
+            level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + s.getBbHeight() * 0.8, s.getZ(), 3 + s.sunTicks / 60, 0.3, 0.2, 0.3, 0.01);
+            s.playSound(SoundEvents.FIRE_EXTINGUISH, 0.25F, 1.6F);
+        }
+        if (s.sunTicks >= PHOSPHOR_SUN_LIMIT) {
+            level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.5, s.getZ(), 24, 0.4, 0.4, 0.4, 0.04);
+            level.sendParticles(ParticleTypes.CLOUD, s.getX(), s.getY() + 0.5, s.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
+            s.playSound(SoundEvents.FIRE_EXTINGUISH, 0.8F, 1.2F);
+            s.discard();
+        }
+    }
+
+    /** Batty (SR2): hates daylight; it gets agitated in the sun and flutters off toward shade, and relaxes at night. */
+    static void battyLight(BaseSlimeEntity s, ServerLevel level) {
+        if (!inSunlight(s, level)) {
+            if (level.isDarkOutside() && every(s, 100)) { s.calmDown(2); s.boostHappyTicks(30); }
+            return;
+        }
+        s.setAgitation(s.getAgitation() + 2);
+        if (!s.onGround() && !s.isInWater()) return;
+        BlockPos shade = null;
+        BlockPos c = s.blockPosition();
+        double best = Double.MAX_VALUE;
+        for (int dx = -6; dx <= 6; dx += 2) for (int dz = -6; dz <= 6; dz += 2) {
+            BlockPos p = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.offset(dx, 0, dz));
+            BlockPos ground = BlockPos.containing(c.getX() + dx, c.getY(), c.getZ() + dz);
+            if (p.getY() <= ground.getY() + 1) continue;   // open sky here
+            double d = dx * dx + dz * dz;
+            if (d < best) { best = d; shade = ground; }
+        }
+        if (shade != null) s.getNavigation().moveTo(shade.getX() + 0.5, shade.getY(), shade.getZ() + 0.5, 1.15D);
+        else if (s.getRandom().nextInt(3) == 0) { s.setDeltaMovement(s.getDeltaMovement().add((s.getRandom().nextDouble() - 0.5) * 0.4, 0.3, (s.getRandom().nextDouble() - 0.5) * 0.4)); s.needsSync = true; }
+    }
+
+    /** Feral Largo (SR2): a maxed-out Largo turns feral; Hunter Largos are feral unless just fed. */
+    public static void tickFeral(LargoSlimeEntity s, ServerLevel level) {
+        if (s.feralCalmTicks > 0) s.feralCalmTicks--;
+        if (!s.isFeral()) {
+            boolean goFeral = s.getAgitation() >= 100 || (s.hasSpecies(SlimeSpecies.HUNTER) && s.feralCalmTicks <= 0);
+            if (goFeral && !s.isCompanionMode()) {
+                s.setFeral(true);
+                s.playSound(McSlimeSounds.SLIME_FERAL_GROWL.get(), 1.0F, 0.9F);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, s.getX(), s.getY() + 0.8, s.getZ(), 10, 0.5, 0.4, 0.5, 0.02);
+            }
+            return;
+        }
+        s.setAgitation(100);
+        if (every(s, 10)) s.setExpression(SlimeExpression.FERAL);
+        if (every(s, 30)) level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + s.getBbHeight(), s.getZ(), 2, 0.3, 0.1, 0.3, 0.01);
+        Player pl = level.getNearestPlayer(s, 7.0D);
+        if (pl == null || pl.isSpectator() || pl.getAbilities().instabuild) return;
+        if (s.getBoundingBox().inflate(0.25D).intersects(pl.getBoundingBox()) && every(s, 20)) {
+            pl.hurtServer(level, s.damageSources().mobAttack(s), 3.0F);
+        }
+        if (s.onGround() && every(s, 35)) {   // lunge
+            Vec3 d = pl.position().subtract(s.position());
+            double len = Math.max(0.5D, d.horizontalDistance());
+            s.setDeltaMovement(d.x / len * 0.55D, 0.42D, d.z / len * 0.55D);
+            s.needsSync = true;
+            if (s.getRandom().nextInt(3) == 0) s.playSound(McSlimeSounds.SLIME_FERAL_GROWL.get(), 0.8F, 1.0F);
+        }
     }
 
     /** Boom: harmless shockwave that knocks nearby creatures back (no block damage). */

@@ -111,6 +111,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
         }
         state.petrifyProg = entity.getPetrifyProgress01();
         state.fireOut = !entity.isFireLit();
+        state.tangleBud = entity.getTangleBud();
         net.minecraft.world.item.ItemStack gulp = entity.getGulpItem();
         if (!gulp.isEmpty() && entity.clientGulpStart >= 0) {
             state.gulpT = Math.max(0.0F, entity.tickCount - entity.clientGulpStart + partialTick);
@@ -460,6 +461,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
                         (pose, vc) -> SlimeBodyMesh.emitHoneycombCrown(pose, vc, shellP, bodyLight, overlay, crownRgb));
             }
             SlimeTraitMeshes.nextFireOut = state.fireOut;
+            SlimeTraitMeshes.nextTangleBud = state.tangleBud;
             SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
                     state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
                     animSec, bodyLight, overlay, state.isTarr ? null : state.faceParams);

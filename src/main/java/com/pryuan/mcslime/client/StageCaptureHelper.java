@@ -1188,6 +1188,47 @@ public final class StageCaptureHelper {
             });
         }
         // 第 3 步牧場建築：左邊雞舍（春草＋維他命燈＋長老收集器）、右邊池塘、中間筒倉，MCSLIME_RANCH3=1
+        // Step 4/5 review: three Gordo Snares (empty / baited), Tangles with pods, a feral Hunter Largo. MCSLIME_STEP45=1
+        if (t == 4 && System.getenv("MCSLIME_STEP45") != null) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var snares = java.util.List.of(com.pryuan.mcslime.registry.McSlimeBlocks.NOVICE_GORDO_SNARE.get(),
+                        com.pryuan.mcslime.registry.McSlimeBlocks.ADVANCED_GORDO_SNARE.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MASTER_GORDO_SNARE.get());
+                for (int i = 0; i < 3; i++) {
+                    var p = net.minecraft.core.BlockPos.containing(-1.5 + i * 1.5, groundY, -1.5);
+                    lv.setBlock(p, snares.get(i).defaultBlockState().setValue(com.pryuan.mcslime.block.GordoSnareBlock.BAITED, i > 0), 3);
+                }
+                for (int i = 0; i < 3; i++) {
+                    BaseSlimeEntity tg = McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE).create(lv, EntitySpawnReason.COMMAND);
+                    if (tg == null) continue;
+                    tg.setPos(-2.6 + i * 2.6, groundY, -5.0); tg.setNoAi(true); tg.setHunger(0);
+                    tg.setYRot(0.0F); tg.setYBodyRot(0.0F); tg.setYHeadRot(0.0F);
+                    tg.setTangleBud(i + 1);
+                    lv.addFreshEntity(tg);
+                }
+                var largo = McSlimeEntities.LARGO_SLIME.get().create(lv, EntitySpawnReason.COMMAND);
+                if (largo != null) {
+                    largo.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);
+                    largo.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+                    largo.setPos(4.5, groundY, -8.5); largo.setNoAi(true); largo.setFeral(true);
+                    largo.setExpression(SlimeExpression.FERAL);
+                    largo.setYRot(0.0F); largo.setYBodyRot(0.0F); largo.setYHeadRot(0.0F);
+                    lv.addFreshEntity(largo);
+                }
+            });
+        }
+        if (System.getenv("MCSLIME_STEP45") != null) {
+            double g = groundY;
+            switch (t) {
+                case 30 -> setCamera(server, 0.0, g + 1.1, 1.6, 180.0F, 28.0F);
+                case 42 -> { grab(mc, "step45_snares.png"); setCamera(server, 0.0, g + 1.4, -1.0, 180.0F, 14.0F); }
+                case 54 -> { grab(mc, "step45_tangle.png"); setCamera(server, 4.5, g + 1.5, -4.4, 180.0F, 12.0F); }
+                case 66 -> grab(mc, "step45_feral.png");
+                case 68 -> mc.stop();
+                default -> { }
+            }
+            if (t > 4) return;
+        }
         if (t == 4 && System.getenv("MCSLIME_RANCH3") != null) {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();

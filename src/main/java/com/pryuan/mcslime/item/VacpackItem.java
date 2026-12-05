@@ -287,6 +287,10 @@ public class VacpackItem extends Item {
                 com.pryuan.mcslime.entity.slime.SlimeAbilities.rareSpotted(rare, level);
                 continue;
             }
+            // A Tangle's ripe pod comes off the flower first (then gets vacuumed like any food)
+            if (entity instanceof BaseSlimeEntity tangle && tangle.getTangleBud() > 0) {
+                tangle.popTangleBud(level);
+            }
 
             nextTracked.add(entity.getId());
             pulledAny = true;

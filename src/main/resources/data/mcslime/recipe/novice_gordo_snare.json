@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "SPS",
+    "SSS"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "#minecraft:planks",
+    "P": "mcslime:pink_plort"
+  },
+  "result": {
+    "id": "mcslime:novice_gordo_snare",
+    "count": 1
+  }
+}

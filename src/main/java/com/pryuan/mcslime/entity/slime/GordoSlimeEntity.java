@@ -103,6 +103,7 @@ public class GordoSlimeEntity extends Mob {
     /** SR2 wiki burst counts: how many foods a Gordo of this species eats before it bursts. */
     public static int goalFor(SlimeSpecies species) {
         return switch (species) {
+            case GOLD -> 6;          // SR2 Gold Gordo: 6 Gilded Ginger
             case FLUTTER -> 15;
             case TANGLE -> 25;
             case HUNTER, HONEY, RINGTAIL, ANGLER, BATTY, BOOM, CRYSTAL, ROCK, TABBY, TWIN,
@@ -202,6 +203,11 @@ public class GordoSlimeEntity extends Mob {
         if (isPetrified()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         int amount = 0;
+        if (getSpecies() == SlimeSpecies.GOLD) {   // only Gilded Ginger
+            if (!(McSlimeMod.MODID.equals(key.getNamespace()) && "gilded_ginger".equals(key.getPath()))) return false;
+            feedAmount(1, feeder);
+            return true;
+        }
         if (getSpecies() == SlimeSpecies.PUDDLE) {
             if (stack.is(net.minecraft.world.item.Items.WET_SPONGE)) amount = 4;
             else if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) amount = 5;
@@ -254,6 +260,13 @@ public class GordoSlimeEntity extends Mob {
         playSound(McSlimeSounds.GORDO_ECHO_BURST.get(), 1.15F, 1.0F);
         level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.2, getZ(), 6, 0.8, 0.8, 0.8, 0.1);
 
+        if (getSpecies() == SlimeSpecies.GOLD) {   // SR2 Gold Gordo: a shower of gold plorts and emeralds, no slimes
+            level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.0, getZ(), new ItemStack(McSlimeItems.GOLD_PLORT.get(), 8)));
+            level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.2, getZ(), new ItemStack(net.minecraft.world.item.Items.EMERALD, 12)));
+            level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 1.2, getZ(), 40, 1.0, 1.0, 1.0, 0.2);
+            this.discard();
+            return;
+        }
         // Spawn 4 pure slimes
         EntityType<BaseSlimeEntity> slimeType = McSlimeEntities.getSlimeType(getSpecies());
         for (int i = 0; i < 4; i++) {

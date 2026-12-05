@@ -28,6 +28,8 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float petrifyProg = 0.0F;
     /** Fire: flame doused by water (hide the flame mantle). */
     public boolean fireOut = false;
+    /** Tangle pod on the flower: 0 none, 1 fruit, 2 veggie, 3 meat. */
+    public int tangleBud = 0;
     /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
     public float gulpT = -1.0F;
     public final net.minecraft.client.renderer.item.ItemStackRenderState gulpItem = new net.minecraft.client.renderer.item.ItemStackRenderState();

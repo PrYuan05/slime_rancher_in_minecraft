@@ -146,6 +146,21 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
         return false;
     }
 
+    /** Food calms a feral Largo (Hunter Largos only stay calm for a while). */
+    @Override
+    protected void onConsumeFood(boolean favorite, @Nullable Player feeder, ItemStack food) {
+        if (isFeral()) {
+            setFeral(false);
+            setAgitation(0);
+            feralCalmTicks = SlimeAbilities.FERAL_CALM_TICKS;
+            setExpression(com.pryuan.mcslime.slime.SlimeExpression.HAPPY);
+            playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_FERAL_RECOVER.get(), 1.0F, 1.0F);
+        } else if (hasSpecies(SlimeSpecies.HUNTER)) {
+            feralCalmTicks = SlimeAbilities.FERAL_CALM_TICKS;
+        }
+        super.onConsumeFood(favorite, feeder, food);
+    }
+
     @Override
     protected void producePlorts(int countPerSpecies) {
         super.producePlorts(countPerSpecies);

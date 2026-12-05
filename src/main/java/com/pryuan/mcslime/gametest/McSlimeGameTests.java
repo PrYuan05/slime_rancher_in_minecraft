@@ -410,6 +410,109 @@ public final class McSlimeGameTests {
         });
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOURS =
+            TEST_FUNCTIONS.register("slime_behaviours", () -> McSlimeGameTests::testSlimeBehaviours);
+
+    /** Step 5: Tangle pods, Phosphor sun, Crystal water pause, feral Hunter Largo, Tabby stealing from a silo. */
+    private static void testSlimeBehaviours(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Tangle: a content Tangle grows a pod; picking it gives food or a chick
+        var tangle = helper.spawn(McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TANGLE), 2, 2, 2);
+        tangle.setNoAi(true);
+        tangle.setHunger(0); tangle.setAgitation(0);
+        tangle.tangleContentTicks = com.pryuan.mcslime.entity.slime.SlimeAbilities.TANGLE_BUD_TICKS;
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.tangleGrowBud(tangle, level);
+        if (tangle.getTangleBud() == 0) { helper.fail("a content Tangle should grow a pod"); return; }
+        int kind = tangle.getTangleBud();
+        if (!tangle.popTangleBud(level) || tangle.getTangleBud() != 0) { helper.fail("picking the pod should empty the flower"); return; }
+        var around = tangle.getBoundingBox().inflate(3.0D);
+        boolean gotIt = kind == 3 ? !level.getEntitiesOfClass(com.pryuan.mcslime.entity.chicken.SRChickenEntity.class, around).isEmpty()
+                : !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, around).isEmpty();
+        if (!gotIt) { helper.fail("the pod should drop food or a chick (kind " + kind + ")"); return; }
+        // Crystal: a soaking pauses its crystal growth
+        var crystal = helper.spawn(McSlimeEntities.CRYSTAL_SLIME.get(), 6, 2, 2);
+        crystal.splashWithWater();
+        if (crystal.crystalPauseTicks != com.pryuan.mcslime.entity.slime.SlimeAbilities.CRYSTAL_WATER_PAUSE) { helper.fail("water should pause crystal growth"); return; }
+        // Phosphor: evaporates after enough sun (driven directly: the test level's sky is not guaranteed)
+        var phosphor = helper.spawn(McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.PHOSPHOR), 2, 2, 6);
+        phosphor.sunTicks = com.pryuan.mcslime.entity.slime.SlimeAbilities.PHOSPHOR_SUN_LIMIT;
+        if (com.pryuan.mcslime.entity.slime.SlimeAbilities.inSunlight(phosphor, level)) {
+            com.pryuan.mcslime.entity.slime.SlimeAbilities.phosphorSun(phosphor, level);
+            if (phosphor.isAlive()) { helper.fail("Phosphor in full sun should evaporate"); return; }
+        }
+        // Hunter Largo: feral until fed, food calms it
+        var largo = McSlimeEntities.LARGO_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+        if (largo == null) { helper.fail("no largo"); return; }
+        largo.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.HUNTER);
+        largo.setSecondarySpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+        largo.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(6.5, 2, 6.5)));
+        largo.setNoAi(true);
+        level.addFreshEntity(largo);
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.tickFeral(largo, level);
+        if (!largo.isFeral()) { helper.fail("a Hunter Largo should be feral"); return; }
+        largo.setHunger(80);
+        if (!largo.feedItem(new ItemStack(McSlimeItems.POGOFRUIT.get()), null) || largo.isFeral()) { helper.fail("food should calm a feral Largo"); return; }
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.tickFeral(largo, level);
+        if (largo.isFeral()) { helper.fail("a fed Hunter Largo stays calm for a while"); return; }
+        // Tabby: raids a silo for food
+        BlockPos siloRel = new BlockPos(4, 2, 4);
+        helper.setBlock(siloRel, McSlimeBlocks.SILO.get());
+        if (!(level.getBlockEntity(helper.absolutePos(siloRel)) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) { helper.fail("no silo"); return; }
+        silo.insert(new ItemStack(McSlimeItems.POGOFRUIT.get(), 10));
+        for (var loose : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12.0D)))
+            loose.discard();   // only the silo has food now
+        var tabby = helper.spawn(McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.TABBY), 4, 2, 5);
+        tabby.setNoAi(true);
+        for (int i = 0; i < 60 && com.pryuan.mcslime.entity.slime.SlimeAbilities.tabbyLoot(tabby) == null; i++) {
+            com.pryuan.mcslime.entity.slime.SlimeAbilities.tabbySteal(tabby, level);
+            var loose = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, tabby.getBoundingBox().inflate(4.0D));
+            for (var it : loose) it.setPos(tabby.getX(), tabby.getY(), tabby.getZ());   // bring the stolen fruit within reach
+        }
+        if (com.pryuan.mcslime.entity.slime.SlimeAbilities.tabbyLoot(tabby) == null || silo.countAt(0) != 9) {
+            helper.fail("a Tabby should steal food from the silo (silo now " + silo.countAt(0) + ")"); return;
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_SNARES =
+            TEST_FUNCTIONS.register("gordo_snares", () -> McSlimeGameTests::testGordoSnares);
+
+    /** Step 4: Gordo Snares pick the Gordo from the bait; Master guarantees the favourite; Gilded Ginger lures Gold. */
+    private static void testGordoSnares(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var rnd = level.getRandom();
+        var pogo = McSlimeItems.POGOFRUIT.get();
+        for (int i = 0; i < 20; i++) {
+            var sp = com.pryuan.mcslime.block.GordoSnareBlockEntity.pickGordo(0, pogo, rnd);
+            if (sp == null || !com.pryuan.mcslime.block.GordoSnareBlockEntity.NOVICE_POOL.contains(sp)
+                    || !sp.getDiet().acceptsFoodCategory(com.pryuan.mcslime.slime.SlimeDiet.FRUIT)) { helper.fail("novice snare lured " + sp); return; }
+        }
+        var ginger = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id("gilded_ginger"));
+        if (com.pryuan.mcslime.block.GordoSnareBlockEntity.pickGordo(2, ginger, rnd) != com.pryuan.mcslime.slime.SlimeSpecies.GOLD) { helper.fail("ginger should lure the Gold Gordo"); return; }
+        if (com.pryuan.mcslime.block.GordoSnareBlockEntity.pickGordo(0, ginger, rnd) == com.pryuan.mcslime.slime.SlimeSpecies.GOLD) { helper.fail("a novice snare cannot lure Gold"); return; }
+        for (var target : com.pryuan.mcslime.slime.SlimeSpecies.values()) {   // master: the Gordo whose favourite food it is
+            String fav = target.getFavoriteFoodId();
+            if (fav == null || target.isRareWild()) continue;
+            var favItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(McSlimeMod.id(fav));
+            if (favItem == net.minecraft.world.item.Items.AIR) continue;
+            var got = com.pryuan.mcslime.block.GordoSnareBlockEntity.pickGordo(2, favItem, rnd);
+            if (got != null && !got.isFavoriteFood(fav)) { helper.fail("master snare with " + fav + " lured " + got); return; }
+        }
+        // a baited snare springs into a Gordo and is used up
+        BlockPos rel = new BlockPos(4, 2, 4);
+        helper.setBlock(rel, McSlimeBlocks.ADVANCED_GORDO_SNARE.get());
+        if (!(level.getBlockEntity(helper.absolutePos(rel)) instanceof com.pryuan.mcslime.block.GordoSnareBlockEntity snare)) { helper.fail("no snare block entity"); return; }
+        snare.bait(ginger, level.getGameTime());
+        var gordo = snare.spring(level);
+        if (gordo == null || gordo.getSpecies() != com.pryuan.mcslime.slime.SlimeSpecies.GOLD || gordo.getFedGoal() != 6) { helper.fail("the snare should spring a Gold Gordo needing 6 ginger"); return; }
+        if (!level.getBlockState(helper.absolutePos(rel)).isAir()) { helper.fail("a sprung snare is used up"); return; }
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        if (gordo.tryFeed(new ItemStack(pogo), player)) { helper.fail("the Gold Gordo eats only Gilded Ginger"); return; }
+        for (int i = 0; i < 6; i++) gordo.tryFeed(new ItemStack(ginger), player);
+        if (gordo.isAlive()) { helper.fail("6 ginger should burst the Gold Gordo"); return; }
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
             TEST_FUNCTIONS.register("crystal_spikes", () -> McSlimeGameTests::testCrystalSpikes);
 
@@ -462,6 +565,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "incinerator_space", FN_INCINERATOR_SPACE.key());
         register(event, env, emptyStructure, "pond_coop_silo", FN_POND_COOP_SILO.key());
         register(event, env, emptyStructure, "silo_transfer", FN_SILO_TRANSFER.key());
+        register(event, env, emptyStructure, "slime_behaviours", FN_SLIME_BEHAVIOURS.key());
+        register(event, env, emptyStructure, "gordo_snares", FN_GORDO_SNARES.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

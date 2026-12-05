@@ -70,6 +70,12 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("ash_trough", com.pryuan.mcslime.block.AshTroughBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.SiloBlock> SILO =
             BLOCKS.registerBlock("silo", com.pryuan.mcslime.block.SiloBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.GordoSnareBlock> NOVICE_GORDO_SNARE =
+            BLOCKS.registerBlock("novice_gordo_snare", p -> new com.pryuan.mcslime.block.GordoSnareBlock(p, 0));
+    public static final DeferredBlock<com.pryuan.mcslime.block.GordoSnareBlock> ADVANCED_GORDO_SNARE =
+            BLOCKS.registerBlock("advanced_gordo_snare", p -> new com.pryuan.mcslime.block.GordoSnareBlock(p, 1));
+    public static final DeferredBlock<com.pryuan.mcslime.block.GordoSnareBlock> MASTER_GORDO_SNARE =
+            BLOCKS.registerBlock("master_gordo_snare", p -> new com.pryuan.mcslime.block.GordoSnareBlock(p, 2));
     public static final DeferredBlock<com.pryuan.mcslime.block.CrystalSpikeBlock> CRYSTAL_SPIKE =
             BLOCKS.registerBlock("crystal_spike", com.pryuan.mcslime.block.CrystalSpikeBlock::new);
 

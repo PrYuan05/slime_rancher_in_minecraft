@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "baited=false": {
+      "model": "mcslime:block/advanced_gordo_snare"
+    },
+    "baited=true": {
+      "model": "mcslime:block/advanced_gordo_snare_baited"
+    }
+  }
+}

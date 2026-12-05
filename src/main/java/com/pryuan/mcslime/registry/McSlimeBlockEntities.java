@@ -59,6 +59,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.ASH_TROUGH.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GordoSnareBlockEntity>> GORDO_SNARE =
+            BLOCK_ENTITIES.register("gordo_snare", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GordoSnareBlockEntity::new,
+                    McSlimeBlocks.NOVICE_GORDO_SNARE.get(), McSlimeBlocks.ADVANCED_GORDO_SNARE.get(), McSlimeBlocks.MASTER_GORDO_SNARE.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.SiloBlockEntity>> SILO =
             BLOCK_ENTITIES.register("silo", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.SiloBlockEntity::new,

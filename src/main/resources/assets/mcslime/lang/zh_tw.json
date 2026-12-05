@@ -573,5 +573,11 @@
   "message.mcslime.silo.stored": "已存入 %s 個（筒倉共 %s 個）",
   "message.mcslime.silo.full": "筒倉放不下這個了",
   "message.mcslime.silo.port_added": "已加裝筒倉埠口（%s / %s）",
-  "message.mcslime.silo.max_ports": "這座筒倉已有 4 個埠口"
+  "message.mcslime.silo.max_ports": "這座筒倉已有 4 個埠口",
+  "block.mcslime.novice_gordo_snare": "初階 Gordo 誘捕器",
+  "block.mcslime.advanced_gordo_snare": "進階 Gordo 誘捕器",
+  "block.mcslime.master_gordo_snare": "大師 Gordo 誘捕器",
+  "message.mcslime.gordo_snare.baited": "已放上誘餌：%s，Gordo 過一會兒就會出現",
+  "message.mcslime.gordo_snare.empty": "拿史萊姆食物對誘捕器右鍵放上誘餌",
+  "message.mcslime.gordo_snare.waiting": "誘餌：%s（大約還要 %s 秒）"
 }

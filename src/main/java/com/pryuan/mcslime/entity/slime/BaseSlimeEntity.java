@@ -105,6 +105,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public static final int PETRIFY_MAX = 70;
     private static final EntityDataAccessor<Boolean> DATA_PETRIFIED =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Tangle: the pod on its flower (0 = none, 1 = fruit, 2 = veggie, 3 = meat / a chick). */
+    private static final EntityDataAccessor<Integer> DATA_TANGLE_BUD =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
+    /** Largo gone feral (SR2): growls, lunges at ranchers, only food calms it down. */
+    private static final EntityDataAccessor<Boolean> DATA_FERAL =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
 
     public static final byte EVENT_ANTICIPATE = 64;
     public static final byte EVENT_DERVISH_TORNADO = 65;
@@ -384,6 +390,47 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         builder.define(DATA_GULP_ITEM, ItemStack.EMPTY);
         builder.define(DATA_PETRIFIED, false);
         builder.define(DATA_PETRIFY_PROG, 0);
+        builder.define(DATA_TANGLE_BUD, 0);
+        builder.define(DATA_FERAL, false);
+    }
+
+    public int getTangleBud() { return entityData.get(DATA_TANGLE_BUD); }
+    public void setTangleBud(int kind) { entityData.set(DATA_TANGLE_BUD, Math.max(0, Math.min(3, kind))); }
+    public boolean isFeral() { return entityData.get(DATA_FERAL); }
+    public void setFeral(boolean feral) { entityData.set(DATA_FERAL, feral); }
+
+    /** Crystal: ticks left before it grows spikes again after a soaking (SR2: water stops the crystal growth). */
+    public int crystalPauseTicks = 0;
+    /** Phosphor: ticks spent in direct sunlight (it evaporates at {@link SlimeAbilities#PHOSPHOR_SUN_LIMIT}). */
+    public int sunTicks = 0;
+    /** Tangle: how long it has been content (a pod grows at {@link SlimeAbilities#TANGLE_BUD_TICKS}). */
+    public int tangleContentTicks = 0;
+    /** Feral Largo: ticks of calm left after being fed (Hunter Largos turn feral again when it runs out). */
+    public int feralCalmTicks = 0;
+
+    /** Tangle: the pod pops off its flower as food (fruit / veggie) or a chick (meat). */
+    public boolean popTangleBud(ServerLevel level) {
+        int kind = getTangleBud();
+        if (kind == 0) return false;
+        setTangleBud(0);
+        double y = getY() + getBbHeight() + 0.2;
+        if (kind == 3) {
+            var chick = McSlimeEntities.getChickenType(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO).create(level, EntitySpawnReason.EVENT);
+            if (chick != null) {
+                chick.setVariant(com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO);
+                chick.setPos(getX(), y, getZ());
+                level.addFreshEntity(chick);
+            }
+        } else {
+            String[] pool = kind == 1 ? SlimeAbilities.TANGLE_FRUITS : SlimeAbilities.TANGLE_VEGGIES;
+            Item it = BuiltInRegistries.ITEM.getValue(McSlimeMod.id(pool[random.nextInt(pool.length)]));
+            ItemEntity drop = new ItemEntity(level, getX(), y, getZ(), new ItemStack(it));
+            drop.setDeltaMovement((random.nextDouble() - 0.5) * 0.2, 0.25, (random.nextDouble() - 0.5) * 0.2);
+            level.addFreshEntity(drop);
+        }
+        level.sendParticles(com.pryuan.mcslime.registry.McSlimeParticles.PETAL.get(), getX(), y, getZ(), 10, 0.3, 0.2, 0.3, 0.05);
+        playSound(SoundEvents.CHORUS_FLOWER_GROW, 0.8F, 1.3F);
+        return true;
     }
 
     public boolean isPetrified() { return entityData.get(DATA_PETRIFIED); }
@@ -454,6 +501,10 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Splashed by the Vacpack water tank: puts out a Fire slime's flame for a while. */
     public void splashWithWater() {
         if (getSpecies() == SlimeSpecies.FIRE && this.level() instanceof ServerLevel sl) SlimeAbilities.extinguishFire(this, sl);
+        if (hasSpecies(SlimeSpecies.CRYSTAL)) {   // SR2: a soaked Crystal slime stops growing crystals for a while
+            crystalPauseTicks = SlimeAbilities.CRYSTAL_WATER_PAUSE;
+            if (this.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.6, getZ(), 12, 0.3, 0.3, 0.3, 0.1);
+        }
     }
 
     /** Gold / Lucky: ticks left before a spotted rare slime poofs away (-1 = hasn't seen a rancher). */
@@ -849,6 +900,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                     }
                 }
             }
+            return InteractionResult.SUCCESS;
+        }
+
+        // Tangle pod: an empty hand picks it off the flower
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND && getTangleBud() > 0) {
+            if (this.level() instanceof ServerLevel sl) popTangleBud(sl);
             return InteractionResult.SUCCESS;
         }
 
@@ -1576,6 +1633,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         out.putInt("Hunger", getHunger());
         out.putInt("Agitation", getAgitation());
         out.putInt("OutOfWaterTicks", outOfWaterTicks);
+        out.putInt("TangleBud", getTangleBud());
+        out.putBoolean("Feral", isFeral());
+        out.putInt("FeralCalm", feralCalmTicks);
+        out.putInt("CrystalPause", crystalPauseTicks);
+        out.putInt("SunTicks", sunTicks);
         if (ownerUuid != null) {
             out.putString("OwnerUuid", ownerUuid.toString());
         }
@@ -1594,6 +1656,11 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         setHunger(in.getIntOr("Hunger", 20));
         setAgitation(in.getIntOr("Agitation", 0));
         this.outOfWaterTicks = in.getIntOr("OutOfWaterTicks", 0);
+        setTangleBud(in.getIntOr("TangleBud", 0));
+        setFeral(in.getBooleanOr("Feral", false));
+        this.feralCalmTicks = in.getIntOr("FeralCalm", 0);
+        this.crystalPauseTicks = in.getIntOr("CrystalPause", 0);
+        this.sunTicks = in.getIntOr("SunTicks", 0);
         String ownerStr = in.getStringOr("OwnerUuid", "");
         if (!ownerStr.isEmpty()) {
             try {

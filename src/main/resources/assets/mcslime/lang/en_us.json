@@ -573,5 +573,11 @@
   "message.mcslime.silo.stored": "Stored %s (silo holds %s)",
   "message.mcslime.silo.full": "The silo has no room for that",
   "message.mcslime.silo.port_added": "Silo port added (%s / %s)",
-  "message.mcslime.silo.max_ports": "This silo already has all 4 ports"
+  "message.mcslime.silo.max_ports": "This silo already has all 4 ports",
+  "block.mcslime.novice_gordo_snare": "Novice Gordo Snare",
+  "block.mcslime.advanced_gordo_snare": "Advanced Gordo Snare",
+  "block.mcslime.master_gordo_snare": "Master Gordo Snare",
+  "message.mcslime.gordo_snare.baited": "Snare baited with %s. A Gordo should turn up soon.",
+  "message.mcslime.gordo_snare.empty": "Bait the snare with a slime food",
+  "message.mcslime.gordo_snare.waiting": "Baited with %s (about %ss left)"
 }
