@@ -37,6 +37,11 @@ public class IncineratorBlockEntity extends BlockEntity {
     public static final int ASH_PER_LAYER = 1;
 
     private int ashStored;
+    /** Floor cells a player dug out: the pile does not grow back there (cleared when the floor is empty again). */
+    private final java.util.Set<Long> dug = new java.util.HashSet<>();
+
+    public boolean isDug(BlockPos p) { return dug.contains(p.asLong()); }
+    public void markDug(BlockPos p) { dug.add(p.asLong()); setChanged(); }
 
     public IncineratorBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.INCINERATOR.get(), pos, state);
@@ -56,7 +61,7 @@ public class IncineratorBlockEntity extends BlockEntity {
 
     public int takeAsh(int n) {
         int took = Math.max(0, Math.min(n, ashStored));
-        if (took > 0) { ashStored -= took; sync(); }
+        if (took > 0) { ashStored -= took; if (ashStored == 0) dug.clear(); sync(); }
         return took;
     }
 
@@ -70,12 +75,15 @@ public class IncineratorBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.putInt("AshStored", ashStored);
+        out.store("Dug", com.mojang.serialization.Codec.LONG.listOf(), new java.util.ArrayList<>(dug));
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         ashStored = in.getIntOr("AshStored", 0);
+        dug.clear();
+        in.read("Dug", com.mojang.serialization.Codec.LONG.listOf()).ifPresent(dug::addAll);
     }
 
     @Override

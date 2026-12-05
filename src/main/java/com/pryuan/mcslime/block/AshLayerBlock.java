@@ -143,6 +143,13 @@ public class AshLayerBlock extends Block {
     }
 
     @Override
+    public BlockState playerWillDestroy(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.player.Player player) {
+        if (level instanceof ServerLevel sl && !player.isCreative())
+            com.pryuan.mcslime.ranch.IncineratorSpace.onAshMined(sl, pos, state.getValue(LAYERS));
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         // ash does not melt
     }

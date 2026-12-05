@@ -704,6 +704,7 @@ public final class SlimeAbilities {
                 s.playSound(SoundEvents.SAND_BREAK, 0.6F, 1.1F);
                 return;
             }
+            return;   // inside the incinerator space only the floor store is eaten (its blocks are drawn from it)
         }
         var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
         BlockPos o = s.blockPosition(), best = null;

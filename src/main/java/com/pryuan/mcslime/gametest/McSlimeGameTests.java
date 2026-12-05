@@ -308,6 +308,20 @@ public final class McSlimeGameTests {
         data.removeZone(zone.id());
         if (!level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get())) { helper.fail("16 ash should pile real ash layer blocks on the floor, got " + level.getBlockState(side)); return; }
         if (gAfter != side.getY()) { helper.fail("ash layers must not raise the corral ground (" + gAfter + " vs " + side.getY() + ")"); return; }
+        // digging a floor layer out empties that cell for good and the store shrinks by what it held
+        {
+            data.addZone(zone);
+            int mined = level.getBlockState(side).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS), before = ib.getAshStored();
+            com.pryuan.mcslime.ranch.IncineratorSpace.onAshMined(level, side, mined);
+            level.setBlock(side, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            ib.addAsh(1);   // triggers another sync
+            boolean refilled = level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get());
+            int now = ib.getAshStored();
+            data.removeZone(zone.id());
+            if (refilled) { helper.fail("a dug-out ash cell must not fill up again"); return; }
+            if (now != Math.min(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH, before - mined + 1)) { helper.fail("mining " + mined + " layers should shrink the store, " + before + " -> " + now); return; }
+            ib.addAsh(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH);
+        }
         if (ib.takeAsh(2) != 2 || ib.getAshLayers() != 14) { helper.fail("taking 2 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
         // a hungry fire slime standing in the space eats one floor layer
         data.addZone(zone);

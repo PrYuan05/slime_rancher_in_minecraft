@@ -148,6 +148,7 @@ public final class IncineratorSpace {
             for (int z = (int) Math.floor(b.minZ); z <= (int) Math.floor(b.maxZ); z++) {
                 if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
                 if (x == center.getX() && z == center.getZ()) continue;
+                if (be.isDug(new BlockPos(x, (int) Math.floor(CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY())), z))) continue;
                 int gy = (int) Math.floor(CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY()));
                 BlockPos pos = new BlockPos(x, gy, z);
                 BlockPos under = pos.below();
@@ -172,6 +173,17 @@ public final class IncineratorSpace {
                 level.setBlock(pos, put, Block.UPDATE_ALL);
             }
         }
+    }
+
+    /** A player broke an Ash Layer on an incinerator floor: that cell stays empty and the incinerator's store shrinks by what it dropped. */
+    public static void onAshMined(ServerLevel level, BlockPos pos, int layers) {
+        var zone = CorralZoneSavedData.incineratorZoneAt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        if (zone == null) return;
+        BlockPos c = CorralZoneSavedData.incineratorPos(level, zone);
+        if (!(level.getBlockEntity(c) instanceof IncineratorBlockEntity be)) return;
+        if (Math.abs(pos.getY() - zone.baseY()) > 2) return;
+        be.markDug(pos);
+        be.takeAsh(layers);
     }
 
     private static float cellNoise(int x, int z, int salt) {
