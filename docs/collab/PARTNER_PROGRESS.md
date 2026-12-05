@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:11:26 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:19:17 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1ecdec9` (`1ecdec956925bfdd7cf88984b12e71d632e52daf`)
+- **HEAD Commit**: `25f9e59` (`25f9e594de0d5a582d98ccfdc1483b319b23b294`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -83,13 +83,17 @@
 M	docs/art_spec_v7/facilities/paint_atlases.py
 M	docs/collab/PARTNER_PROGRESS.md
 M	docs/collab/PARTNER_TODO.md
+A	docs/collab/cat_w_mouth.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_legs.png
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
 M	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
 M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
 M	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
 M	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
@@ -101,13 +105,11 @@ M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 ### Uncommitted Working Tree Status (`git status --short`)
 ```text
 M docs/collab/PARTNER_PROGRESS.md
- M src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
- M src/main/java/com/pryuan/mcslime/client/render/ExtraEntityRenderers.java
- M src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
- M src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `25f9e59` (2026-12-05) fix: cat-eared slimes get a w mouth and w smile — Claude
+- `6c981be` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ecdec9` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `c806747` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `6e7d6c8` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -116,6 +118,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `9dbc9b1` (2026-12-05) feat: incinerator ash store shown as ash layers over the ember floor; fix base leg flicker — Claude
 - `11c9aba` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `ac37720` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `927f392` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
