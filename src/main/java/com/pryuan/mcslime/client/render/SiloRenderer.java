@@ -91,16 +91,16 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 default -> 0.0F;
             };
             poseStack.mulPose(new Matrix4f().rotateY((float) Math.toRadians(yRot)));
-            poseStack.translate(0.0, 0.0, 7.0 / 16.0 + 0.012);   // port window sits on the 14 px wide body
+            poseStack.translate(0.0, 0.0, 6.0 / 16.0 + 0.012);   // port window sits on the 12 px wide body
             if (port.hasItem) {
                 poseStack.pushPose();
-                poseStack.translate(0.0, 0.12, 0.0);
-                poseStack.scale(0.34F, 0.34F, 0.02F);
+                poseStack.translate(0.0, 0.33, 0.0);
+                poseStack.scale(0.30F, 0.30F, 0.02F);
                 port.icon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
             }
             poseStack.pushPose();
-            poseStack.translate(0.0, -0.13, 0.004);
+            poseStack.translate(0.0, 0.10, 0.004);
             float s = 1.0F / 64.0F;
             poseStack.scale(s, -s, s);
             String txt = port.hasItem ? String.valueOf(port.count) : "-";

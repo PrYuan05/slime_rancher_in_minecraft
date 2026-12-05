@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 public class SiloBlock extends Block implements EntityBlock {
     public static final IntegerProperty PORTS = IntegerProperty.create("ports", 1, SiloBlockEntity.MAX_PORTS);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 24, 14);
 
     public SiloBlock(BlockBehaviour.Properties props) {
         super(props.strength(2.5F).sound(SoundType.METAL).noOcclusion());

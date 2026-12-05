@@ -96,7 +96,17 @@ public class CorralZoneSavedData extends SavedData {
 
         /** Wall height in blocks per level: 2 / 3.5 / 5 (winged slimes hop over 2-block walls). */
         public double wallHeight() {
-            return switch (effectiveWallLevel()) {
+            return wallHeightAt(effectiveWallLevel());
+        }
+
+        /**
+         * Wall height at a given wall level. SR2 coops and ponds have low fences: a coop is knee-high
+         * (1.3 / 2.2 / 3 with High Walls), a pond only has a low stone rim with a 1-block laser.
+         */
+        public double wallHeightAt(int level) {
+            if (pond()) return level >= 3 ? 2.0 : level == 2 ? 1.5 : 1.0;
+            if (coop()) return level >= 3 ? 3.0 : level == 2 ? 2.2 : 1.3;
+            return switch (level) {
                 case 2 -> 3.5;
                 case 3 -> 5.0;
                 default -> 2.0;

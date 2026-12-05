@@ -26,8 +26,8 @@ public final class PondSpace {
         for (int x = (int) Math.floor(b.minX); x <= (int) Math.floor(b.maxX); x++) {
             for (int z = (int) Math.floor(b.minZ); z <= (int) Math.floor(b.maxZ); z++) {
                 if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
-                // keep a 0.6-block dry rim along the walls so the water never spills out under the glass
-                if (CorralZoneSavedData.distanceToWall(zone, x + 0.5, z + 0.5) < 0.6) continue;
+                // keep a thin dry rim along the walls (the stone rim covers it) so the water never spills out under the wall
+                if (CorralZoneSavedData.distanceToWall(zone, x + 0.5, z + 0.5) < 0.35) continue;
                 double gy = CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY());
                 out.add(BlockPos.containing(x, gy - 1, z));
             }

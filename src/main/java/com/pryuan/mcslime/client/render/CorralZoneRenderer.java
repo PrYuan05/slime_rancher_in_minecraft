@@ -23,6 +23,9 @@ public final class CorralZoneRenderer {
     private static final Identifier TEX_POST = McSlimeMod.id("textures/block/corral_post.png");
     private static final Identifier TEX_CREAM = McSlimeMod.id("textures/block/cream_panel.png");
     private static final Identifier TEX_GLASS = McSlimeMod.id("textures/block/barrier_glass.png");
+    /** Ranch buildings atlas (4x2 like the incinerator atlas): WHITE, BLUE, LAMP, WOOD / STRAW, STONE, SCREEN, NAVY. */
+    static final Identifier RANCH_ATLAS = McSlimeMod.id("textures/block/ranch_atlas.png");
+    static final int R_WHITE = 0, R_BLUE = 1, R_LAMP = 2, R_WOOD = 3, R_STRAW = 4, R_STONE = 5, R_SCREEN = 6, R_NAVY = 7;
 
     private static final int FULL_BRIGHT = 0x00F000F0;
     /**
@@ -66,7 +69,7 @@ public final class CorralZoneRenderer {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
-                if (zone.incinerator()) continue;   // incinerator spaces get SR2 capsule posts (pass 2b)
+                if (zone.incinerator() || zone.pond()) continue;   // incinerator spaces get SR2 capsule posts (pass 2b), ponds a stone rim
                 for (int i = 0; i < pts.size(); i++) {
                     CorralZoneSavedData.Vertex2D p = pts.get(i);
                     wallLight = lights.get(zone)[i];
@@ -80,7 +83,7 @@ public final class CorralZoneRenderer {
         // 2. Opaque cream post bases, caps, and wall bottom curbs
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_CREAM), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
-                if (zone.incinerator()) continue;
+                if (zone.incinerator() || zone.pond()) continue;
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 int n = pts.size();
@@ -171,24 +174,45 @@ public final class CorralZoneRenderer {
             });
         }
 
-        // 2d. Coop (SR2): straw-roofed nest hut and a perch; Vitamizer lamp, Elder Collector box, Spring Grass tufts
-        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::coop)) {
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(IncineratorRenderer.ATLAS), (pose, vc) -> {
-                for (CorralZoneSavedData.CorralZone zone : zones) {
-                    if (zone.coop()) emitCoop(pose, vc, level, zone, animT);
+        // 2d. Coop / pond (SR2 look, ranch atlas): coop nest + spring grass, Vitamizer and Elder Collector standing
+        //     on the fence line; pond stone rim with a pump on one side
+        for (CorralZoneSavedData.CorralZone zone : zones) {
+            if (!zone.coop() && !zone.pond()) continue;
+            RanchCache c = ranchCache(level, zone);
+            if (zone.coop()) {
+                final int lm = c.light()[0];
+                poseStack.pushPose();
+                poseStack.translate(zone.midX(), c.ys()[0], zone.midZ());
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitNest(pose, vc, lm));
+                poseStack.popPose();
+                if (zone.has(CorralZoneSavedData.CorralZone.SPRING_GRASS)) {
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitSpringGrass(pose, vc, c, animT));
                 }
-            });
-            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(IncineratorRenderer.ATLAS), (pose, vc) -> {
-                for (CorralZoneSavedData.CorralZone zone : zones) {
-                    if (!zone.coop() || !zone.has(CorralZoneSavedData.CorralZone.VITAMIZER)) continue;
-                    CoopCache c = coopCache(level, zone);
-                    float x = (float) zone.midX(), z = (float) zone.midZ(), y = c.ys()[0] + 1.25F;
-                    float pulse = 0.80F + 0.20F * (float) Math.sin(animT * 2.0F);
-                    // glowing violet bulb (unlit) just over the lit bulb, with a brighter core band
-                    IncineratorRenderer.cylinderAt(pose, vc, x, z, y - 0.03F, 0.31F, 0.31F, 0.51F, IncineratorRenderer.WHITE, 0.78F * pulse, 0.50F * pulse, 1.0F * pulse, FULL_BRIGHT, false);
-                    IncineratorRenderer.cylinderAt(pose, vc, x, z, y + 0.12F, 0.315F, 0.315F, 0.18F, IncineratorRenderer.WHITE, 0.95F, 0.85F, 1.0F, FULL_BRIGHT, false);
+                if (zone.has(CorralZoneSavedData.CorralZone.VITAMIZER)) {
+                    final int lv = c.light()[1];
+                    pushDevice(poseStack, c, 1);
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitVitamizer(pose, vc, lv));
+                    collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_ATLAS), (pose, vc) -> emitVitamizerGlow(pose, vc, animT));
+                    poseStack.popPose();
                 }
-            });
+                if (zone.has(CorralZoneSavedData.CorralZone.ELDER_COLLECTOR)) {
+                    final int le = c.light()[2];
+                    final int stored = zone.elderStored();
+                    pushDevice(poseStack, c, 2);
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitElderCollector(pose, vc, le));
+                    collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_ATLAS), (pose, vc) -> emitElderCollectorGlow(pose, vc, stored, animT));
+                    poseStack.popPose();
+                }
+            } else {
+                List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
+                double[] ys = heights.get(zone);
+                int[] li = lights.get(zone);
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitPondRim(pose, vc, zone, pts, ys, li));
+                final int lp = c.light()[1];
+                pushDevice(poseStack, c, 1);
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitPondPump(pose, vc, lp));
+                poseStack.popPose();
+            }
         }
 
         // 3. Translucent barrier_glass walls (arbitrary angle, sloped with the terrain)
@@ -209,12 +233,9 @@ public final class CorralZoneRenderer {
                     if (zone.incinerator() && hasCollector(level, zone)) {   // SR2 green laser walls with the Plort Collector
                         emitGlassQuadTinted(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
                                 ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
-                    } else if (zone.pond()) {   // pond: cool blue glass
+                    } else if (zone.pond()) {   // pond: only a faint laser above the stone rim
                         emitGlassQuadTinted(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                                ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.5F, wallLight, 0.70F, 0.88F, 1.0F);
-                    } else if (zone.coop()) {   // coop: warm straw-tinted glass
-                        emitGlassQuadTinted(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                                ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.5F, wallLight, 1.0F, 0.92F, 0.70F);
+                                ya + 0.3F, yb + 0.3F, ya + h, yb + h, 0.28F, wallLight, 0.70F, 0.88F, 1.0F);
                     } else
                     emitGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
                             ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.5F, wallLight);
@@ -528,134 +549,242 @@ public final class CorralZoneRenderer {
     }
 
 
-    // ------------------------------------------------------------------ coop furniture
-    private record CoopCache(float[] ys, float[] grass, int[] light, long at) {}
-    private static final java.util.Map<String, CoopCache> COOP_CACHE = new java.util.HashMap<>();
+    // ------------------------------------------------------------------ coop / pond (ranch atlas)
+    /** ys/light: [mid, device 1, device 2]; dev: x, z, yaw for device 1 and 2; grass: x, y, z, phase, kind. */
+    private record RanchCache(float[] ys, float[] dev, float[] grass, int[] light, long at) {}
+    private static final java.util.Map<String, RanchCache> RANCH_CACHE = new java.util.HashMap<>();
 
-    /** Ground heights for the coop furniture (mid, hut, collector, perch) plus Spring Grass tuft spots (cached 1 s). */
-    private static CoopCache coopCache(net.minecraft.client.multiplayer.ClientLevel level, CorralZoneSavedData.CorralZone zone) {
+    private static RanchCache ranchCache(net.minecraft.client.multiplayer.ClientLevel level, CorralZoneSavedData.CorralZone zone) {
         long now = System.currentTimeMillis();
-        CoopCache c = COOP_CACHE.get(zone.id());
+        RanchCache c = RANCH_CACHE.get(zone.id());
         if (c != null && now - c.at() <= 1000L) return c;
         double mx = zone.midX(), mz = zone.midZ();
-        double[][] spots = {{mx, mz}, {mx + 1.6, mz}, {mx - 1.6, mz}, {mx, mz + 1.6}};
-        float[] ys = new float[spots.length];
-        int[] li = new int[spots.length];
-        for (int i = 0; i < spots.length; i++) {
-            ys[i] = (float) CorralZoneSavedData.groundY(level, spots[i][0], spots[i][1], zone.baseY());
-            li[i] = lightAt(level, spots[i][0], ys[i], spots[i][1]);
+        List<CorralZoneSavedData.Vertex2D> pts = CorralZoneSavedData.postPoints(zone);
+        int n = Math.max(1, pts.size());
+        float[] dev = new float[6];
+        float[] ys = new float[3];
+        int[] li = new int[3];
+        ys[0] = (float) CorralZoneSavedData.groundY(level, mx, mz, zone.baseY());
+        li[0] = lightAt(level, mx, ys[0], mz);
+        int[] edges = {0, n / 2};
+        for (int k = 0; k < 2; k++) {
+            if (pts.size() < 2) break;
+            var a = pts.get(edges[k] % n);
+            var b = pts.get((edges[k] + 1) % n);
+            double ex = b.x() - a.x(), ez = b.z() - a.z(), len = Math.max(1e-4, Math.hypot(ex, ez));
+            double nx = -ez / len, nz = ex / len;
+            double px = (a.x() + b.x()) * 0.5, pz = (a.z() + b.z()) * 0.5;
+            if (nx * (mx - px) + nz * (mz - pz) < 0) { nx = -nx; nz = -nz; }   // point inward
+            if (zone.pond()) { px -= nx * 0.8; pz -= nz * 0.8; }               // the pond pump stands outside the rim
+            dev[k * 3] = (float) px; dev[k * 3 + 1] = (float) pz; dev[k * 3 + 2] = (float) Math.atan2(nx, nz);
+            ys[k + 1] = (float) CorralZoneSavedData.groundY(level, px, pz, zone.baseY());
+            li[k + 1] = lightAt(level, px, ys[k + 1], pz);
         }
         List<Float> g = new ArrayList<>();
-        net.minecraft.world.phys.AABB bb = com.pryuan.mcslime.ranch.IncineratorSpace.bounds(zone);
-        for (int x = (int) Math.floor(bb.minX); x <= (int) Math.floor(bb.maxX); x++) {
-            for (int z = (int) Math.floor(bb.minZ); z <= (int) Math.floor(bb.maxZ); z++) {
-                int hsh = Math.floorMod(x * 734287 + z * 912931, 1000);
-                if (hsh % 3 != 0) continue;   // about a third of the cells get a tuft
-                double tx = x + 0.2 + (hsh % 7) / 10.0, tz = z + 0.2 + (hsh % 11) / 18.0;
-                if (!CorralZoneSavedData.isInsideHorizontally(zone, tx, tz)) continue;
-                if (Math.abs(tx - mx) < 0.7 && Math.abs(tz - mz) < 0.7) continue;
-                float gy = (float) CorralZoneSavedData.groundY(level, tx, tz, zone.baseY());
-                var below = net.minecraft.core.BlockPos.containing(tx, gy - 1, tz);
-                if (!level.getFluidState(below).isEmpty()) continue;
-                g.add((float) tx); g.add(gy); g.add((float) tz); g.add((float) (hsh % 360));
+        if (zone.coop()) {
+            for (double gx = mx - 2.4; gx <= mx + 2.4; gx += 0.42) {
+                for (double gz = mz - 2.4; gz <= mz + 2.4; gz += 0.42) {
+                    int h = Math.floorMod((int) Math.floor(gx * 97.0) * 7349 + (int) Math.floor(gz * 89.0) * 9151, 1000);
+                    double tx = gx + (h % 13) / 60.0 - 0.1, tz = gz + (h % 17) / 80.0 - 0.1;
+                    double r = Math.hypot(tx - mx, tz - mz);
+                    if (r < 0.62 || r > 2.4 || h % 5 == 0) continue;
+                    if (!CorralZoneSavedData.isInsideHorizontally(zone, tx, tz)) continue;
+                    float gy = (float) CorralZoneSavedData.groundY(level, tx, tz, zone.baseY());
+                    int kind = h % 7 == 0 ? 2 : (h % 3 == 0 ? 1 : 0);   // 0 green tuft, 1 golden tuft, 2 pink flower
+                    g.add((float) tx); g.add(gy); g.add((float) tz); g.add((float) (h % 360)); g.add((float) kind);
+                }
             }
         }
         float[] arr = new float[g.size()];
         for (int i = 0; i < arr.length; i++) arr[i] = g.get(i);
-        c = new CoopCache(ys, arr, li, now);
-        COOP_CACHE.put(zone.id(), c);
+        c = new RanchCache(ys, dev, arr, li, now);
+        RANCH_CACHE.put(zone.id(), c);
         return c;
     }
 
-    /** Atlas box tinted with an arbitrary colour (wood / straw parts). */
-    private static void tbox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
-                             float r, float g, float b, int light) {
-        int W = IncineratorRenderer.WHITE;
-        IncineratorRenderer.quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, W, r, g, b, 1, 0, 1, 0, light);
-        IncineratorRenderer.quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, W, r, g, b, 1, 0, 0, -1, light);
-        IncineratorRenderer.quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, W, r, g, b, 1, 0, 0, 1, light);
-        IncineratorRenderer.quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, W, r, g, b, 1, -1, 0, 0, light);
-        IncineratorRenderer.quad(pose, vc, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, W, r, g, b, 1, 1, 0, 0, light);
+    /** Moves the pose to fence device k (1 or 2): local +Z faces into the coop / pond, the fence runs along X. */
+    private static void pushDevice(PoseStack poseStack, RanchCache c, int k) {
+        poseStack.pushPose();
+        poseStack.translate(c.dev()[(k - 1) * 3], c.ys()[k], c.dev()[(k - 1) * 3 + 1]);
+        poseStack.mulPose(new org.joml.Matrix4f().rotateY(c.dev()[(k - 1) * 3 + 2]));
     }
 
-    private static void emitCoop(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
-                                 CorralZoneSavedData.CorralZone zone, float animT) {
-        CoopCache c = coopCache(level, zone);
-        float mx = (float) zone.midX(), mz = (float) zone.midZ();
-        int W = IncineratorRenderer.WHITE;
-        // nest hut: plank walls, dark doorway, straw gable roof
-        {
-            float x = mx + 1.6F, z = mz, y = c.ys()[1]; int l = c.light()[1];
-            tbox(pose, vc, x - 0.45F, y, z - 0.35F, x + 0.45F, y + 0.55F, z + 0.35F, 0.66F, 0.43F, 0.24F, l);
-            for (int k = 1; k <= 2; k++)
-                tbox(pose, vc, x - 0.455F, y + k * 0.18F, z - 0.355F, x + 0.455F, y + k * 0.18F + 0.02F, z + 0.355F, 0.50F, 0.31F, 0.16F, l);
-            tbox(pose, vc, x - 0.47F, y + 0.06F, z - 0.15F, x - 0.44F, y + 0.40F, z + 0.15F, 0.22F, 0.13F, 0.08F, l);
-            tbox(pose, vc, x - 0.46F, y + 0.06F, z - 0.10F, x - 0.43F, y + 0.24F, z + 0.10F, 0.97F, 0.95F, 0.88F, l);   // an egg in the doorway
-            float ry = y + 0.55F, rt = y + 0.92F;
-            IncineratorRenderer.quad(pose, vc, x - 0.55F, ry, z - 0.47F, x + 0.55F, ry, z - 0.47F, x + 0.55F, rt, z, x - 0.55F, rt, z,
-                    W, 0.93F, 0.78F, 0.36F, 1, 0, 0.7F, -0.7F, l);
-            IncineratorRenderer.quad(pose, vc, x + 0.55F, ry, z + 0.47F, x - 0.55F, ry, z + 0.47F, x - 0.55F, rt, z, x + 0.55F, rt, z,
-                    W, 0.93F, 0.78F, 0.36F, 1, 0, 0.7F, 0.7F, l);
-            for (int s = -1; s <= 1; s += 2) {   // gable ends
-                float gx = x + s * 0.45F;
-                IncineratorRenderer.quad(pose, vc, gx, ry, z - 0.35F, gx, ry, z + 0.35F, gx, rt - 0.05F, z, gx, rt - 0.05F, z,
-                        W, 0.66F, 0.43F, 0.24F, 1, s, 0, 0, l);
-            }
+    /** Axis-aligned box (local frame) on an atlas region, tinted. */
+    private static void rbox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
+                             int region, float r, float g, float b, int light) {
+        IncineratorRenderer.quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, region, r, g, b, 1, 0, 1, 0, light);
+        IncineratorRenderer.quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, region, r, g, b, 1, 0, 0, -1, light);
+        IncineratorRenderer.quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, region, r, g, b, 1, 0, 0, 1, light);
+        IncineratorRenderer.quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, region, r, g, b, 1, -1, 0, 0, light);
+        IncineratorRenderer.quad(pose, vc, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, region, r, g, b, 1, 1, 0, 0, light);
+    }
+
+    /** Flat panel facing +Z (nz = 1) or -Z (nz = -1) at depth z. */
+    private static void fquad(PoseStack.Pose pose, VertexConsumer vc, float x0, float x1, float y0, float y1, float z,
+                              int region, float r, float g, float b, float a, float nz, int light) {
+        IncineratorRenderer.quad(pose, vc, x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z, region, r, g, b, a, 0, 0, nz, light);
+    }
+
+    /** Oriented box along the unit direction (ux, uz): half length hl, half width hw. */
+    private static void obox(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float y0, float y1, float ux, float uz,
+                             float hl, float hw, int region, float t, int light) {
+        float vx = -uz, vz = ux;
+        float[][] p = {
+                {cx - ux * hl - vx * hw, cz - uz * hl - vz * hw}, {cx + ux * hl - vx * hw, cz + uz * hl - vz * hw},
+                {cx + ux * hl + vx * hw, cz + uz * hl + vz * hw}, {cx - ux * hl + vx * hw, cz - uz * hl + vz * hw}};
+        IncineratorRenderer.quad(pose, vc, p[0][0], y1, p[0][1], p[1][0], y1, p[1][1], p[2][0], y1, p[2][1], p[3][0], y1, p[3][1], region, t, t, t, 1, 0, 1, 0, light);
+        float[][] nrm = {{-vx, -vz}, {ux, uz}, {vx, vz}, {-ux, -uz}};
+        for (int i = 0; i < 4; i++) {
+            float[] a = p[i], b = p[(i + 1) % 4];
+            IncineratorRenderer.quad(pose, vc, a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y1, a[1], region, t * 0.92F, t * 0.92F, t * 0.92F, 1,
+                    nrm[i][0], 0, nrm[i][1], light);
         }
-        // perch: two posts and a round bar
-        {
-            float x = mx, z = mz + 1.6F, y = c.ys()[3]; int l = c.light()[3];
-            for (int s = -1; s <= 1; s += 2)
-                IncineratorRenderer.cylinderAt(pose, vc, x + s * 0.55F, z, y, 0.06F, 0.06F, 0.62F, W, 0.60F, 0.39F, 0.21F, l, false);
-            tbox(pose, vc, x - 0.62F, y + 0.58F, z - 0.045F, x + 0.62F, y + 0.66F, z + 0.045F, 0.70F, 0.47F, 0.27F, l);
+    }
+
+    /** SR2 coop nest: wooden stump ring, straw bed, two eggs (local, origin on the ground at the coop middle). */
+    private static void emitNest(PoseStack.Pose pose, VertexConsumer vc, int l) {
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0, 0.55F, 0.50F, 0.24F, R_WOOD, 1, 1, 1, l, false);
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0.24F, 0.50F, 0.44F, 0.09F, R_STRAW, 1, 1, 1, l, false);
+        IncineratorRenderer.disc(pose, vc, 0.30F, 0.45F, true, R_STRAW, 0.92F, l);
+        float[][] eggs = {{-0.13F, 0.05F}, {0.14F, -0.07F}};
+        for (float[] e : eggs) {
+            IncineratorRenderer.cylinderAt(pose, vc, e[0], e[1], 0.30F, 0.075F, 0.09F, 0.07F, R_WHITE, 1.0F, 0.98F, 0.92F, l, false);
+            IncineratorRenderer.domeAt(pose, vc, e[0], e[1], 0.37F, 0.09F, R_WHITE, l);
         }
-        // Vitamizer: blue foot, white column, violet bulb under a white cap
-        if (zone.has(CorralZoneSavedData.CorralZone.VITAMIZER)) {
-            float y = c.ys()[0]; int l = c.light()[0];
-            IncineratorRenderer.box(pose, vc, mx - 0.32F, y, mz - 0.32F, mx + 0.32F, y + 0.16F, mz + 0.32F, IncineratorRenderer.BLUE, 1.0F, l);
-            IncineratorRenderer.cylinderAt(pose, vc, mx, mz, y + 0.16F, 0.17F, 0.13F, 1.05F, W, 1, 1, 1, l, false);
-            IncineratorRenderer.cylinderAt(pose, vc, mx, mz, y + 0.70F, 0.18F, 0.18F, 0.08F, IncineratorRenderer.BLUE, 1, 1, 1, l, false);
-            IncineratorRenderer.cylinderAt(pose, vc, mx, mz, y + 1.21F, 0.30F, 0.30F, 0.50F, W, 0.80F, 0.55F, 1.0F, FULL_BRIGHT, false);
-            IncineratorRenderer.cylinderAt(pose, vc, mx, mz, y + 1.71F, 0.33F, 0.33F, 0.08F, W, 1, 1, 1, l, false);
-            IncineratorRenderer.domeAt(pose, vc, mx, mz, y + 1.79F, 0.24F, W, l);
-        }
-        // Elder Collector: blue bin with a white lid, a lamp per stored elder (up to 4)
-        if (zone.has(CorralZoneSavedData.CorralZone.ELDER_COLLECTOR)) {
-            float x = mx - 1.6F, z = mz, y = c.ys()[2]; int l = c.light()[2];
-            IncineratorRenderer.box(pose, vc, x - 0.42F, y, z - 0.42F, x + 0.42F, y + 0.62F, z + 0.42F, IncineratorRenderer.BLUE, 1.0F, l);
-            IncineratorRenderer.box(pose, vc, x - 0.46F, y + 0.62F, z - 0.46F, x + 0.46F, y + 0.74F, z + 0.46F, W, 1.0F, l);
-            IncineratorRenderer.cylinderAt(pose, vc, x, z, y + 0.74F, 0.20F, 0.12F, 0.18F, W, 0.92F, 0.92F, 0.95F, l, false);
-            int stored = Math.min(4, zone.elderStored());
-            for (int k = 0; k < 4; k++) {
-                float lx = x - 0.27F + k * 0.18F;
-                boolean on = k < stored;
-                tbox(pose, vc, lx - 0.05F, y + 0.40F, z + 0.425F, lx + 0.05F, y + 0.50F, z + 0.44F,
-                        on ? 1.0F : 0.25F, on ? 0.85F : 0.28F, on ? 0.30F : 0.35F, on ? FULL_BRIGHT : l);
-            }
-        }
-        // Spring Grass: bright crossed tufts that sway in the wind
-        if (zone.has(CorralZoneSavedData.CorralZone.SPRING_GRASS)) {
-            float[] g = c.grass();
-            int l = c.light()[0];
-            for (int i = 0; i < g.length; i += 4) {
-                float x = g[i], y = g[i + 1] + 0.01F, z = g[i + 2], ph = g[i + 3];
-                float sway = 0.05F * (float) Math.sin(animT * 1.6F + ph);
-                float hgt = 0.32F + (ph % 5) * 0.04F;
-                float tint = 0.85F + (ph % 3) * 0.07F;
-                for (int k = 0; k < 4; k++) {   // four thin blades leaning out from the tuft
-                    float a = (float) Math.toRadians(ph + k * 97), cx = (float) Math.cos(a), cz = (float) Math.sin(a);
-                    float bh = hgt * (0.75F + 0.25F * ((k * 7 + (int) ph) % 4) / 3.0F);
-                    float tx = -cz * 0.035F, tz = cx * 0.035F;
-                    float topX = x + cx * 0.16F + sway, topZ = z + cz * 0.16F + sway;
-                    float lt = tint * (k % 2 == 0 ? 1.0F : 0.9F);
-                    for (int w = -1; w <= 1; w += 2) {
-                        IncineratorRenderer.quad(pose, vc, x - tx, y, z - tz, x + tx, y, z + tz, topX + tx * 0.2F, y + bh, topZ + tz * 0.2F, topX - tx * 0.2F, y + bh, topZ - tz * 0.2F,
-                                W, 0.52F * lt, 0.92F * lt, 0.36F * lt, 1, cz * w, 0.4F, -cx * w, l);
-                    }
+    }
+
+    /** Spring Grass: green and golden tufts with pink flowers around the nest, swaying. */
+    private static void emitSpringGrass(PoseStack.Pose pose, VertexConsumer vc, RanchCache c, float animT) {
+        float[] g = c.grass();
+        int l = c.light()[0];
+        for (int i = 0; i < g.length; i += 5) {
+            float x = g[i], y = g[i + 1] + 0.01F, z = g[i + 2], ph = g[i + 3];
+            int kind = (int) g[i + 4];
+            float sway = 0.05F * (float) Math.sin(animT * 1.6F + ph);
+            float hgt = (kind == 2 ? 0.40F : 0.30F) + (ph % 5) * 0.03F;
+            float cr = kind == 1 ? 0.96F : 0.42F, cg = kind == 1 ? 0.80F : 0.82F, cb = kind == 1 ? 0.30F : 0.28F;
+            int blades = kind == 2 ? 2 : 4;
+            for (int k = 0; k < blades; k++) {
+                float a = (float) Math.toRadians(ph + k * 97), cx = (float) Math.cos(a), cz = (float) Math.sin(a);
+                float bh = hgt * (0.75F + 0.25F * ((k * 7 + (int) ph) % 4) / 3.0F);
+                float tx = -cz * 0.035F, tz = cx * 0.035F;
+                float lean = kind == 2 ? 0.04F : 0.16F;
+                float topX = x + cx * lean + sway, topZ = z + cz * lean + sway;
+                float sh = k % 2 == 0 ? 1.0F : 0.86F;
+                for (int w = -1; w <= 1; w += 2) {
+                    IncineratorRenderer.quad(pose, vc, x - tx, y, z - tz, x + tx, y, z + tz, topX + tx * 0.2F, y + bh, topZ + tz * 0.2F, topX - tx * 0.2F, y + bh, topZ - tz * 0.2F,
+                            R_WHITE, cr * sh, cg * sh, cb * sh, 1, cz * w, 0.4F, -cx * w, l);
                 }
             }
+            if (kind == 2) {   // flower head: four pink petals around a yellow middle
+                float fx = x + sway, fz = z + sway, fy = y + hgt;
+                rbox(pose, vc, fx - 0.10F, fy, fz - 0.04F, fx + 0.10F, fy + 0.05F, fz + 0.04F, R_WHITE, 0.96F, 0.46F, 0.70F, l);
+                rbox(pose, vc, fx - 0.04F, fy, fz - 0.10F, fx + 0.04F, fy + 0.05F, fz + 0.10F, R_WHITE, 0.96F, 0.46F, 0.70F, l);
+                rbox(pose, vc, fx - 0.035F, fy + 0.01F, fz - 0.035F, fx + 0.035F, fy + 0.065F, fz + 0.035F, R_WHITE, 1.0F, 0.90F, 0.35F, l);
+            }
         }
     }
 
+    /** SR2 Vitamizer standing on the coop fence: white twin capsules, central spine, glowing disc, dome cap. */
+    private static void emitVitamizer(PoseStack.Pose pose, VertexConsumer vc, int l) {
+        rbox(pose, vc, -0.46F, 0, -0.32F, 0.46F, 0.14F, 0.32F, R_WHITE, 0.88F, 0.90F, 0.94F, l);
+        rbox(pose, vc, -0.11F, 0.14F, -0.11F, 0.11F, 1.96F, 0.11F, R_WHITE, 0.84F, 0.86F, 0.90F, l);
+        for (int s = -1; s <= 1; s += 2) {
+            float sx = s * 0.22F;
+            IncineratorRenderer.cylinderAt(pose, vc, sx, 0, 0.14F, 0.15F, 0.15F, 0.58F, R_WHITE, 1, 1, 1, l, false);
+            IncineratorRenderer.domeAt(pose, vc, sx, 0, 0.72F, 0.15F, R_WHITE, l);
+            IncineratorRenderer.cylinderAt(pose, vc, sx, 0, 1.30F, 0.15F, 0.15F, 0.52F, R_WHITE, 1, 1, 1, l, false);
+            IncineratorRenderer.domeAt(pose, vc, sx, 0, 1.82F, 0.15F, R_WHITE, l);
+        }
+        rbox(pose, vc, -0.37F, 0.70F, -0.20F, 0.37F, 1.30F, 0.20F, R_WHITE, 0.96F, 0.97F, 1.0F, l);   // disc housing
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.96F, 0.25F, 0.25F, 0.13F, R_BLUE, 1, 1, 1, l, false);
+        IncineratorRenderer.domeAt(pose, vc, 0, 0, 2.14F, 0.25F, R_WHITE, l);
+    }
+
+    private static void emitVitamizerGlow(PoseStack.Pose pose, VertexConsumer vc, float animT) {
+        float p = 0.85F + 0.15F * (float) Math.sin(animT * 2.5F);
+        for (int s = -1; s <= 1; s += 2) {
+            float sx = s * 0.22F;
+            for (int f = -1; f <= 1; f += 2) {   // lamp strips on both faces of each capsule
+                fquad(pose, vc, sx - 0.045F, sx + 0.045F, 0.22F, 0.68F, f * 0.152F, R_LAMP, 1, 1, 1, 1, f, FULL_BRIGHT);
+                fquad(pose, vc, sx - 0.045F, sx + 0.045F, 1.36F, 1.78F, f * 0.152F, R_LAMP, 1, 1, 1, 1, f, FULL_BRIGHT);
+            }
+        }
+        for (int f = -1; f <= 1; f += 2) {   // the vita-ray disc, front and back
+            fquad(pose, vc, -0.29F, 0.29F, 0.77F, 1.23F, f * 0.205F, R_LAMP, p, p, p * 0.92F, 1, f, FULL_BRIGHT);
+            fquad(pose, vc, -0.20F, 0.20F, 0.84F, 1.16F, f * 0.207F, R_LAMP, 1, 1, 1, 1, f, FULL_BRIGHT);
+        }
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 2.09F, 0.255F, 0.255F, 0.05F, R_LAMP, 1, 1, 1, FULL_BRIGHT, false);
+    }
+
+    /** SR2 Elder Collector on the coop fence: white side panels, blue-framed screen, fan, dome cap. */
+    private static void emitElderCollector(PoseStack.Pose pose, VertexConsumer vc, int l) {
+        rbox(pose, vc, -0.40F, 0, -0.22F, 0.40F, 1.50F, 0.08F, R_WHITE, 0.82F, 0.84F, 0.88F, l);
+        for (int s = -1; s <= 1; s += 2) {
+            float x0 = s < 0 ? -0.58F : 0.38F, x1 = s < 0 ? -0.38F : 0.58F;
+            rbox(pose, vc, x0, 0, -0.24F, x1, 1.70F, 0.22F, R_WHITE, 1, 1, 1, l);
+        }
+        rbox(pose, vc, -0.50F, 0.62F, 0.08F, 0.50F, 1.38F, 0.17F, R_BLUE, 1, 1, 1, l);
+        rbox(pose, vc, -0.21F, 0.10F, 0.08F, 0.21F, 0.52F, 0.14F, R_NAVY, 1, 1, 1, l);
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.50F, 0.23F, 0.23F, 0.12F, R_BLUE, 1, 1, 1, l, false);
+        IncineratorRenderer.domeAt(pose, vc, 0, 0, 1.67F, 0.23F, R_WHITE, l);
+    }
+
+    private static void emitElderCollectorGlow(PoseStack.Pose pose, VertexConsumer vc, int stored, float animT) {
+        fquad(pose, vc, -0.45F, 0.45F, 0.67F, 1.33F, 0.175F, R_SCREEN, 1, 1, 1, 1, 1, FULL_BRIGHT);
+        float spin = 0.75F + 0.25F * (float) Math.sin(animT * 6.0F);
+        fquad(pose, vc, -0.14F, 0.14F, 0.17F, 0.45F, 0.145F, R_LAMP, 0.55F * spin, 1.0F * spin, 0.30F * spin, 1, 1, FULL_BRIGHT);
+        for (int s = -1; s <= 1; s += 2) {
+            float cx = s * 0.48F;
+            fquad(pose, vc, cx - 0.03F, cx + 0.03F, 0.20F, 1.55F, 0.225F, R_LAMP, 1, 1, 1, 1, 1, FULL_BRIGHT);
+        }
+        for (int k = 0; k < 4; k++) {   // one lamp per stored elder
+            float lx = -0.27F + k * 0.18F;
+            float t = k < stored ? 1.0F : 0.22F;
+            fquad(pose, vc, lx - 0.05F, lx + 0.05F, 1.41F, 1.48F, 0.085F, R_LAMP, t, t, t, 1, 1, FULL_BRIGHT);
+        }
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.62F, 0.235F, 0.235F, 0.05F, R_LAMP, 1, 1, 1, FULL_BRIGHT, false);
+    }
+
+    /** SR2 pond rim: chunky blue-grey stones along every edge and a boulder on every corner. */
+    private static void emitPondRim(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
+                                    List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li) {
+        int n = pts.size();
+        for (int i = 0; i < n; i++) {
+            var a = pts.get(i);
+            var b = pts.get((i + 1) % n);
+            float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+            float ex = (float) (b.x() - a.x()), ez = (float) (b.z() - a.z());
+            float len = (float) Math.max(1e-4, Math.hypot(ex, ez));
+            float ux = ex / len, uz = ez / len;
+            int segs = Math.max(1, Math.round(len / 0.62F));
+            for (int j = 0; j < segs; j++) {
+                float t = (j + 0.5F) / segs;
+                int h = Math.floorMod(i * 31 + j * 17 + zone.id().hashCode(), 97);
+                // sit a little inside the wall line so the stones cover the dry strip next to the water
+                float in = ((-uz) * (float) (zone.midX() - a.x()) + ux * (float) (zone.midZ() - a.z())) >= 0 ? 0.20F : -0.20F;
+                float off = in + ((h % 5) - 2) * 0.02F;
+                float cx = (float) a.x() + ex * t + (-uz) * off, cz = (float) a.z() + ez * t + ux * off;
+                float y = ya + (yb - ya) * t;
+                float top = y + 0.26F + (h % 4) * 0.05F;
+                obox(pose, vc, cx, cz, y - 0.15F, top, ux, uz, len / segs * 0.5F + 0.03F, 0.27F + (h % 3) * 0.03F, R_STONE, 0.92F + (h % 3) * 0.04F, li[i]);
+            }
+            float cy = ya;
+            obox(pose, vc, (float) a.x(), (float) a.z(), cy - 0.15F, cy + 0.48F, 0.7071F, 0.7071F, 0.30F, 0.30F, R_STONE, 1.0F, li[i]);
+        }
+    }
+
+    /** SR2 pond pump next to the rim (local, +Z faces the water). */
+    private static void emitPondPump(PoseStack.Pose pose, VertexConsumer vc, int l) {
+        rbox(pose, vc, -0.45F, 0, -0.26F, 0.45F, 0.46F, 0.26F, R_BLUE, 1, 1, 1, l);
+        for (int s = -1; s <= 1; s += 2) {
+            float x0 = s < 0 ? -0.48F : 0.34F, x1 = s < 0 ? -0.34F : 0.48F;
+            rbox(pose, vc, x0, 0, -0.28F, x1, 0.50F, 0.28F, R_WHITE, 1, 1, 1, l);
+        }
+        rbox(pose, vc, -0.24F, 0.08F, 0.26F, 0.24F, 0.24F, 0.30F, R_NAVY, 1, 1, 1, l);
+        rbox(pose, vc, -0.07F, 0.30F, 0.26F, 0.07F, 0.42F, 0.86F, R_WHITE, 0.92F, 0.94F, 0.98F, l);
+        IncineratorRenderer.cylinderAt(pose, vc, 0, -0.05F, 0.46F, 0.12F, 0.10F, 0.18F, R_WHITE, 1, 1, 1, l, false);
+        IncineratorRenderer.domeAt(pose, vc, 0, -0.05F, 0.64F, 0.10F, R_BLUE, l);
+    }
     private CorralZoneRenderer() {}
 }

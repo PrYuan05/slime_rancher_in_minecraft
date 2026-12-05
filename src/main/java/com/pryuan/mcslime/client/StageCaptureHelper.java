@@ -1193,7 +1193,7 @@ public final class StageCaptureHelper {
                 ServerLevel lv = server.overworld();
                 var V = (java.util.function.BiFunction<Double, Double, com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D>) com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D::new;
                 var coop = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-8.5, -10.0), V.apply(-1.5, -10.0), V.apply(-1.5, -3.0), V.apply(-8.5, -3.0)),
-                                groundY, 2, false, false, false)
+                                groundY, 1, false, false, false)
                         .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP, true)
                         .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS, true)
                         .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER, true)

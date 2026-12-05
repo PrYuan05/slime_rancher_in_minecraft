@@ -75,7 +75,7 @@ public class RanchMenuScreen extends Screen {
             o.add(new Option("trash", tr("remove"), tr("remove_desc", refund), -1, true, true, () -> { corral(4); onClose(); }));
             boolean max = lv >= CorralZoneSavedData.MAX_WALL_LEVEL;
             o.add(new Option("high_walls", max ? tr("walls_max") : tr("walls_up", lv + 1),
-                    tr("walls_desc", String.format("%.1f", z.wallHeight()), max ? "-" : String.format("%.1f", lv == 1 ? 3.5 : 5.0)),
+                    tr("walls_desc", String.format("%.1f", z.wallHeight()), max ? "-" : String.format("%.1f", z.wallHeightAt(lv + 1))),
                     max ? -1 : CorralZoneSavedData.wallUpgradeCost(lv + 1), !max, false, () -> corral(0)));
             if (lv > 1) {
                 o.add(new Option("lower_walls", tr("walls_down"), tr("walls_down_desc"), -1, true, false, () -> corral(1)));
