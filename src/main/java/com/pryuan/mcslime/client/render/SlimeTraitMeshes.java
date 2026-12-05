@@ -39,10 +39,10 @@ public final class SlimeTraitMeshes {
     private static final float[] PHOS_WING    = rgb(0xD2D0FF);
     private static final float[] PHOS_WING_HI = rgb(0xF0F1FF);
 
-    private static final float[] COTTON_MAIN   = rgb(0xE3D3B0);   // 蜜奶油黃：跟黃色身體同色系（之前的米褐色看起來像髒掉的耳朵）
-    private static final float[] COTTON_LIGHT  = rgb(0xF6ECD2);   // 鬍鬚、耳緣
+    private static final float[] COTTON_MAIN   = rgb(0xE6CAA1);   // 蜜奶油黃：跟黃色身體同色系（之前的米褐色看起來像髒掉的耳朵）
+    private static final float[] COTTON_LIGHT  = rgb(0xF7E9C3);   // 鬍鬚、耳緣
     private static final float[] COTTON_INNER  = rgb(0xF4B9A6);   // 內耳淡粉
-    private static final float[] COTTON_PUFF   = rgb(0xFFF8EA);   // 棉花球尾：偏白的奶油色
+    private static final float[] COTTON_PUFF   = rgb(0xFFF2D4);   // 棉花球尾：偏白的奶油色
 
     // Batch 2 基準色盤
     private static final float[] ANGLER_FIN    = rgb(0x204EB2);
@@ -210,7 +210,7 @@ public final class SlimeTraitMeshes {
                     if (hasCotton) {
                         float[] earMain = hasTabby ? TABBY_MAIN
                                 : (hasBatty ? BATTY_MAIN : (hasHunter ? HUNT_MAIN : (hasRingtail ? RING_MAIN : primaryMainRgb(primary, COTTON_MAIN))));
-                        float[] earInner = hasTabby ? TABBY_INNER : COTTON_INNER;
+                        float[] earInner = hasTabby ? TABBY_INNER : COTTON_LIGHT;
                         float az = Math.max(30f, earMinAz);
                         emitCottonEars(pose, vc, shellP, az, earExtraTilt, squash01, animSec, earMain, earInner, bodyLight, overlay);
                     } else if (hasBatty) {

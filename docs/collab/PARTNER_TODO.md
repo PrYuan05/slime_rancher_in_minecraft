@@ -70,3 +70,4 @@
 
 - Saber 獠牙改沿臉部輪廓（facePoint 四點彎管）並讓根部漸層融入皮膚色；Cotton 耳/尾改蜜奶油黃＋淡粉內耳＋奶白棉球尾；張嘴/開心嘴型上緣放寬至 2.2 倍（上限 4.6 寬，高度仍依原寬度）。截圖：saber_tusks_v2.png、cotton_recolor_wide_mouth.png。
 - 移除灰燼槽（方塊/物品/配方/語系全刪）；焚化爐燒出的灰一律先堆在地板 ash layer（上限 16 層），超過才掉成灰燼物品。Cotton 耳/尾改回偏白卡其（0xE3D3B0）。
+- Cotton 身體貼圖還原到 f4368e9（wiki 重新上色）之前的白卡其版本；耳/尾色回到 E6CAA1/F7E9C3/FFF2D4。
