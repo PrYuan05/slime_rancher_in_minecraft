@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:16:44 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:38:12 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3802a91` (`3802a91ca17bcea1dba1e3ff0121beba971e6085`)
+- **HEAD Commit**: `8017e6e` (`8017e6ea92147be05b94dd505cdc65a876dfbeaf`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -97,9 +97,15 @@ A	docs/collab/ranch3_silo.png
 A	docs/collab/ranch3_textures.png
 A	docs/collab/ranch3_tv1.png
 A	docs/collab/ranch3_tv2.png
+A	docs/collab/step45_feral.png
+A	docs/collab/step45_snares.png
+A	docs/collab/step45_tangle.png
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
+M	src/main/java/com/pryuan/mcslime/McSlimeMod.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
+A	src/main/java/com/pryuan/mcslime/block/GordoSnareBlock.java
+A	src/main/java/com/pryuan/mcslime/block/GordoSnareBlockEntity.java
 A	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
 A	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
 M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
@@ -122,6 +128,7 @@ M	src/main/java/com/pryuan/mcslime/economy/PlortMarketCalculator.java
 M	src/main/java/com/pryuan/mcslime/entity/chicken/SRChickenEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/LargoSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
 M	src/main/java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java
 M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
@@ -140,25 +147,38 @@ M	src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java
 M	src/main/java/com/pryuan/mcslime/slime/SlimeFoodRegistry.java
 M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+A	src/main/resources/assets/mcslime/blockstates/advanced_gordo_snare.json
 A	src/main/resources/assets/mcslime/blockstates/ash_trough.json
 A	src/main/resources/assets/mcslime/blockstates/incinerator.json
+A	src/main/resources/assets/mcslime/blockstates/master_gordo_snare.json
+A	src/main/resources/assets/mcslime/blockstates/novice_gordo_snare.json
 A	src/main/resources/assets/mcslime/blockstates/silo.json
+A	src/main/resources/assets/mcslime/items/advanced_gordo_snare.json
 A	src/main/resources/assets/mcslime/items/ash.json
 A	src/main/resources/assets/mcslime/items/ash_trough.json
 A	src/main/resources/assets/mcslime/items/gold_plort.json
 A	src/main/resources/assets/mcslime/items/gold_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/items/incinerator.json
 A	src/main/resources/assets/mcslime/items/lucky_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/items/master_gordo_snare.json
+A	src/main/resources/assets/mcslime/items/novice_gordo_snare.json
 A	src/main/resources/assets/mcslime/items/silo.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
+A	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare.json
+A	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare_baited.json
 A	src/main/resources/assets/mcslime/models/block/ash_trough.json
 A	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
 A	src/main/resources/assets/mcslime/models/block/incinerator.json
+A	src/main/resources/assets/mcslime/models/block/master_gordo_snare.json
+A	src/main/resources/assets/mcslime/models/block/master_gordo_snare_baited.json
+A	src/main/resources/assets/mcslime/models/block/novice_gordo_snare.json
+A	src/main/resources/assets/mcslime/models/block/novice_gordo_snare_baited.json
 A	src/main/resources/assets/mcslime/models/block/silo_p1.json
 A	src/main/resources/assets/mcslime/models/block/silo_p2.json
 A	src/main/resources/assets/mcslime/models/block/silo_p3.json
 A	src/main/resources/assets/mcslime/models/block/silo_p4.json
+A	src/main/resources/assets/mcslime/models/item/advanced_gordo_snare.json
 A	src/main/resources/assets/mcslime/models/item/ash.json
 A	src/main/resources/assets/mcslime/models/item/ash_trough.json
 A	src/main/resources/assets/mcslime/models/item/gold_plort.json
@@ -166,8 +186,15 @@ A	src/main/resources/assets/mcslime/models/item/gold_plort_3d.json
 A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/models/item/incinerator.json
 A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/models/item/master_gordo_snare.json
+A	src/main/resources/assets/mcslime/models/item/novice_gordo_snare.json
 A	src/main/resources/assets/mcslime/models/item/silo.json
 M	src/main/resources/assets/mcslime/sounds.json
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_advanced.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_bait.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_bowl.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_master.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_novice.png
 A	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 A	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
 A	src/main/resources/assets/mcslime/textures/block/ranch_tv.png
@@ -190,29 +217,36 @@ A	src/main/resources/assets/mcslime/textures/item/gold_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/incinerator.png
 A	src/main/resources/assets/mcslime/textures/item/lucky_slime_spawn_egg.png
 A	src/main/resources/assets/mcslime/textures/item/plort3d/gold_plort.png
+A	src/main/resources/data/mcslime/loot_table/blocks/advanced_gordo_snare.json
 A	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
 A	src/main/resources/data/mcslime/loot_table/blocks/incinerator.json
+A	src/main/resources/data/mcslime/loot_table/blocks/master_gordo_snare.json
+A	src/main/resources/data/mcslime/loot_table/blocks/novice_gordo_snare.json
 A	src/main/resources/data/mcslime/loot_table/blocks/silo.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_gold_slime.json
 A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_lucky_slime.json
+A	src/main/resources/data/mcslime/recipe/advanced_gordo_snare.json
 A	src/main/resources/data/mcslime/recipe/ash_trough.json
 A	src/main/resources/data/mcslime/recipe/incinerator.json
+A	src/main/resources/data/mcslime/recipe/master_gordo_snare.json
+A	src/main/resources/data/mcslime/recipe/novice_gordo_snare.json
 A	src/main/resources/data/mcslime/recipe/silo.json
 A	src/main/resources/data/mcslime/tags/worldgen/biome/has_gold_slime.json
 A	src/main/resources/data/mcslime/tags/worldgen/biome/has_lucky_slime.json
+M	src/main/resources/data/minecraft/tags/block/mineable/axe.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `8017e6e` (2026-12-05) docs: fix TODO checklist line — Claude
+- `d29991e` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `d0ea2bf` (2026-12-05) feat: Gordo Snares, Gold Gordo and the step 5 slime behaviours — Claude
+- `a8296c1` (2026-12-05) revert: restore the original cuberry and Tarr scarecrow textures — Claude
+- `60d707f` (2026-12-05) feat: silo works with hoppers and the Vacpack; TV scan band back; cuberry and Tarr scarecrow redrawn — Claude
 - `3802a91` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `99113fe` (2026-12-05) docs: partner TODO list for the next sessions — Claude
 - `c7df48c` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `db8c64c` (2026-12-05) fix: round caps sample only the plain part of their region (no grey spokes) — Claude
 - `aa35ecb` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `92f6faf` (2026-12-05) style: incinerator atlas redrawn as 16x16 pixel art — Claude
-- `5ac251c` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `62bc202` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `1088e04` (2026-12-05) style: elder collector TV scan lines stay still — Claude
-- `d203267` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
