@@ -498,7 +498,8 @@ public final class CorralZoneRenderer {
         for (EmberCell cell : c.cells()) {
             int cx = (int) cell.x(), cz = (int) cell.z();
             long k = cellKey(cx, cz);
-            if (!virt.contains(k)) continue;
+            boolean isVirt = virt.contains(k);
+            if (mode == 1 && !isVirt || top.get(k) <= 0F) continue;   // real Ash Layer blocks have their own sides
             float myTop = cell.y() + top.get(k);
             int n = cell.pts().length / 2;
             for (int i = 0; i < n; i++) {
@@ -528,8 +529,9 @@ public final class CorralZoneRenderer {
                                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
                     continue;
                 }
-                // fringe on the floor at the foot of the pile
+                // fringe on the floor at the foot of the pile (real ash blocks already carry their own floor fringe)
                 float y = nbTop + 0.02F;
+                if (isVirt) {
                 float[][] q = {{ax, az, 0F, w}, {bx, bz, 1F, w}, {bx + dx * w, bz + dz * w, 1F, 0F}, {ax + dx * w, az + dz * w, 0F, 0F}};
                 float area = 0;
                 for (int j = 0; j < 4; j++) { float[] p0 = q[j], p1 = q[(j + 1) % 4]; area += p0[0] * p1[1] - p1[0] * p0[1]; }
@@ -537,6 +539,7 @@ public final class CorralZoneRenderer {
                 for (float[] p : q)
                     vc.addVertex(pose, p[0], y, p[1]).setColor(1f, 1f, 1f, 1f).setUv(p[2], p[3])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+                }
                 // and the ragged edge hanging down the dirt face below the pile (only where the ground really drops away here)
                 if (cell.y() - nb.y() >= 0.5F) {
                     float ox = dx * 0.004F, oz = dz * 0.004F, top0 = cell.y(), bot = top0 - 0.25F;
