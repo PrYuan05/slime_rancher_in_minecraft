@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:29:31 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:36:29 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `c36f300` (`c36f300f963336e77adc44e34b5e0e6aeb54912e`)
+- **HEAD Commit**: `f2f083f` (`f2f083f22c3947c645e7b08a55cef9a0bb6bd3b4`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -87,6 +87,7 @@ A	docs/collab/cat_w_mouth.png
 A	docs/collab/cotton_khaki.png
 A	docs/collab/cotton_recolor_wide_mouth.png
 A	docs/collab/incinerator_ash_blocks.png
+A	docs/collab/incinerator_ash_burn_blocks.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_ash_uneven.png
 A	docs/collab/incinerator_burn_e2e.png
@@ -130,6 +131,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f2f083f` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `be0e7fd` (2026-12-05) fix: resync incinerator floor ash blocks periodically and clamp old saves — Claude
 - `c36f300` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `de2dc94` (2026-12-05) feat: dug-out incinerator ash cells stay empty and shrink the store — Claude
 - `d9b94ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -138,6 +141,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `b733b57` (2026-12-05) feat: merge Ash item and Ash Layer (placing ash piles layers) — Claude
 - `af96972` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `538513a` (2026-12-05) feat: wider incinerator burn range; only wood and food make ash, other items burn away — Claude
-- `bdbad8e` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `27c06f3` (2026-12-05) feat: incinerator floor ash piles at uneven heights per cell — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
