@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 15:55:27 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:02:54 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `92607df` (`92607df4ad57fd2b50d1e8b6f5792904993eabfe`)
+- **HEAD Commit**: `2159260` (`2159260ec7426dffbfbe780a36919888f144cddf`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -90,6 +90,7 @@ A	docs/collab/incinerator_ash_Lshape.png
 A	docs/collab/incinerator_ash_blocks.png
 A	docs/collab/incinerator_ash_burn_blocks.png
 A	docs/collab/incinerator_ash_clearance.png
+A	docs/collab/incinerator_ash_dirt_edge.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_ash_fringe_heights.png
 A	docs/collab/incinerator_ash_uneven.png
@@ -147,6 +148,8 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `2159260` (2026-12-05) fix: ash side uses side tile with inset UVs (no flicker/stretch); fringe where ash meets dirt — Claude
+- `cfcd7e2` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `92607df` (2026-12-05) feat: ash fringe edge texture at the foot of virtual-ash height changes — Claude
 - `0135f6b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1e26908` (2026-12-05) fix: virtual ash skirts inset so they no longer flicker against block faces — Claude
@@ -155,6 +158,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `3d95320` (2026-12-05) fix: walls only lift where a block really touches the wall line — Claude
 - `c86f732` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `447c7d2` (2026-12-05) tweak: wider ledge reach and longer crawl-up for liquid slimes — Claude
-- `ea91b7a` (2026-12-05) fix: vertical risers at curb steps, sloped glass top edge over stepped base — Claude
-- `e29aefe` (2026-12-05) fix: stepped right-angle corral walls, anti squeeze-out guard, fire slimes crawl up ledges — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
