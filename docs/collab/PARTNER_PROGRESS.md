@@ -73,17 +73,88 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 09:08:22 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:47:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `23e4e68` (`23e4e68a68192bffc3600f05abfc971f752edfea`)
+- **HEAD Commit**: `2ebd7fe` (`2ebd7fe430d3d2ac27b3ca67d9ccae0d5c66cccc`)
 - **Base `origin/main` Commit**: `98b88a6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
+A	docs/art_spec_v7/facilities/fix_model_uvs.py
+A	docs/art_spec_v7/facilities/paint_atlases.py
+A	docs/art_spec_v7/facilities/paint_snare_tops.py
+A	docs/art_spec_v7/facilities/src/incinerator_atlas_v1.png
+A	docs/art_spec_v7/facilities/src/ranch_atlas_v1.png
 M	docs/collab/PARTNER_PROGRESS.md
+M	docs/collab/PARTNER_TODO.md
+M	docs/collab/step45_snares.png
+A	docs/collab/texel_incinerator_floor.png
+A	docs/collab/texel_pond.png
+A	src/main/java/com/pryuan/mcslime/block/AshLayerBlock.java
+M	src/main/java/com/pryuan/mcslime/block/DynamicZoneBlock.java
+M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
+M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
+M	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
+M	src/main/java/com/pryuan/mcslime/ranch/PondSpace.java
+A	src/main/java/com/pryuan/mcslime/ranch/ReplacedBlocks.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+A	src/main/resources/assets/mcslime/blockstates/ash_block.json
+A	src/main/resources/assets/mcslime/blockstates/ash_layer.json
+A	src/main/resources/assets/mcslime/items/ash_block.json
+A	src/main/resources/assets/mcslime/items/ash_layer.json
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
+M	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare.json
+M	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare_baited.json
+A	src/main/resources/assets/mcslime/models/block/ash_block.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height10.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height12.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height14.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height16.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height2.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height4.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height6.json
+A	src/main/resources/assets/mcslime/models/block/ash_layer_height8.json
+M	src/main/resources/assets/mcslime/models/block/auto_feeder_tower.json
+M	src/main/resources/assets/mcslime/models/block/master_gordo_snare.json
+M	src/main/resources/assets/mcslime/models/block/master_gordo_snare_baited.json
+M	src/main/resources/assets/mcslime/models/block/novice_gordo_snare.json
+M	src/main/resources/assets/mcslime/models/block/novice_gordo_snare_baited.json
+M	src/main/resources/assets/mcslime/models/block/plort_collector_tower.json
+M	src/main/resources/assets/mcslime/models/block/plort_collector_tower_lv2.json
+M	src/main/resources/assets/mcslime/models/block/plort_collector_tower_lv3.json
+M	src/main/resources/assets/mcslime/models/block/refinery_formed_body.json
+M	src/main/resources/assets/mcslime/models/block/refinery_formed_chimneys.json
+M	src/main/resources/assets/mcslime/models/block/slime_music_box_tower.json
+M	src/main/resources/assets/mcslime/models/block/sprinkler.json
+A	src/main/resources/assets/mcslime/textures/block/ash_block.png
+A	src/main/resources/assets/mcslime/textures/block/ash_layer_side.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_advanced_top.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_master_top.png
+A	src/main/resources/assets/mcslime/textures/block/gordo_snare_novice_top.png
+M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
+M	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
+A	src/main/resources/data/mcslime/loot_table/blocks/ash_block.json
+A	src/main/resources/data/mcslime/loot_table/blocks/ash_layer.json
+A	src/main/resources/data/mcslime/recipe/ash_block.json
+A	src/main/resources/data/mcslime/recipe/ash_from_ash_block.json
+A	src/main/resources/data/mcslime/recipe/ash_layer.json
+A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `7042b35` (2026-12-05) feat: per-face texel UVs for facilities, replaced-block restore, ash layer — Claude
 - `23e4e68` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `98b88a6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `5670c0e` (2026-12-05) fix: market board and price sign mount flat on the clicked wall face — Claude
@@ -92,6 +163,4 @@ M	docs/collab/PARTNER_PROGRESS.md
 - `e31e9f5` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1c467de` (2026-12-05) feat: Tangle pods show the mod fruit or veggie they will drop — Claude
 - `7555b26` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `044418e` (2026-12-05) feat: Vacpack picks ripe crops, empties collectors, and shoots into feeders and gardens — Claude
-- `8017e6e` (2026-12-05) docs: fix TODO checklist line — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
