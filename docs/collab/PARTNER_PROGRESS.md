@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:36:44 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 13:49:57 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `a96ac7b` (`a96ac7bf637a149ddff65b4ce233042155eff38f`)
+- **HEAD Commit**: `0aa8be8` (`0aa8be829b77c77aa663242a4969ce4d6465550c`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -115,12 +115,15 @@ D	src/main/resources/assets/mcslime/models/block/ash_trough.json
 D	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
 D	src/main/resources/assets/mcslime/models/item/ash_trough.json
 M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
+M	src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
 D	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
 D	src/main/resources/data/mcslime/recipe/ash_trough.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `0aa8be8` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `74d2c36` (2026-12-05) art: restore original pale khaki cotton body and ear/tail colours — Claude
 - `a96ac7b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `dbc1b65` (2026-12-05) feat: remove ash trough; burned ash piles on incinerator floor; cotton back to pale khaki — Claude
 - `96943e7` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -129,6 +132,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `25f9e59` (2026-12-05) fix: cat-eared slimes get a w mouth and w smile — Claude
 - `6c981be` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ecdec9` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `c806747` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `6e7d6c8` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
