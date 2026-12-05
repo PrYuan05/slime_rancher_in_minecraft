@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:11:44 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:22:00 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `5c675e9` (`5c675e9b8ddb38d8736de0d12aa4fa3e77876bd8`)
+- **HEAD Commit**: `a4df892` (`a4df892d1f2352d9e8f7b2d025ce757b3603b35a`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -161,6 +161,8 @@ A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/models/item/silo.json
 M	src/main/resources/assets/mcslime/sounds.json
 A	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
+A	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
+A	src/main/resources/assets/mcslime/textures/block/silo_base.png
 A	src/main/resources/assets/mcslime/textures/block/silo_port.png
 A	src/main/resources/assets/mcslime/textures/block/silo_side.png
 A	src/main/resources/assets/mcslime/textures/block/silo_top.png
@@ -194,6 +196,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `a4df892` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `fe4a8be` (2026-12-05) style: SR2 look for coop, pond and silo; flat-colour icons and textures — Claude
 - `5c675e9` (2026-12-05) feat: step 3 ranch buildings - pond, coop with upgrades, silo — Claude
 - `3ab1c4f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `18b0410` (2026-12-05) feat: incinerator Plort Collector look + robust central column rendering — Claude
@@ -202,6 +206,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `d189082` (2026-12-05) test: make incinerator_space deterministic — Claude
 - `4992e57` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `ed8362c` (2026-12-05) art: smooth high-res incinerator textures (atlas 256x128, soft gradients and glow) — Claude
-- `d71f1b6` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `8413dfc` (2026-12-05) feat: Incinerator space corral upgrade with SR2-style incinerator column — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
