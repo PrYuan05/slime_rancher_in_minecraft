@@ -390,7 +390,7 @@ public final class CorralZoneRenderer {
             }
         }
         // the ash itself is real Ash Layer blocks placed by IncineratorSpace.syncAsh; where no block fits (the strip along the curb,
-        // cells cut by the edge) a low "virtual" ash layer, 2-3 sixteenths high and cut to the corral outline, joins the pile to the curb
+        // cells cut by the edge) a low "virtual" ash layer, 4-6 sixteenths high and cut to the corral outline, joins the pile to the curb
         int layers = ashBe == null ? 0 : ashBe.getAshLayers();
         if (layers > 0) emitVirtualAsh(pose, vc, level, c.cells(), ashBe, layers, u0, v0, u1, v1);
     }
@@ -413,7 +413,7 @@ public final class CorralZoneRenderer {
             if (st.is(layerBlock)) top.put(cellKey(cx, cz), st.getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) / 16F);
             else if (be.isDug(bp)) top.put(cellKey(cx, cz), 0F);
             else {
-                float vv = Math.min(layers, 2 + (com.pryuan.mcslime.ranch.IncineratorSpace.cellNoise(cx, cz, 3) > 0.5F ? 1 : 0)) / 16F;
+                float vv = Math.min(layers, 4 + (int) (com.pryuan.mcslime.ranch.IncineratorSpace.cellNoise(cx, cz, 3) * 2.999F)) / 16F;   // 4..6 sixteenths
                 top.put(cellKey(cx, cz), vv);
                 virt.add(cell);
             }
