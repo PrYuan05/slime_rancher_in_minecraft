@@ -191,13 +191,14 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
     }
 
     static void disc(PoseStack.Pose pose, VertexConsumer vc, float y, float rad, boolean up, int region, float tint, int light) {
-        float ua = u0(region) + 0.03F, va = v0(region) + 0.05F;
+        // sample only the plain upper part of the region (rows 1..6): the seam line in the middle would show as spokes
+        float ua = u0(region) + 0.03F, va = v0(region) + 0.03F;
         for (int i = 0; i < SIDES; i++) {
             double a0 = 2 * Math.PI * i / SIDES, a1 = 2 * Math.PI * (i + 1) / SIDES;
             float x0 = (float) Math.cos(a0) * rad, z0 = (float) Math.sin(a0) * rad;
             float x1 = (float) Math.cos(a1) * rad, z1 = (float) Math.sin(a1) * rad;
-            if (up) quad(pose, vc, 0, y, 0, x1, y, z1, x0, y, z0, 0, y, 0, ua, va, ua + 0.18F, va + 0.4F, tint, tint, tint, 1, 0, 1, 0, light);
-            else quad(pose, vc, 0, y, 0, x0, y, z0, x1, y, z1, 0, y, 0, ua, va, ua + 0.18F, va + 0.4F, tint, tint, tint, 1, 0, -1, 0, light);
+            if (up) quad(pose, vc, 0, y, 0, x1, y, z1, x0, y, z0, 0, y, 0, ua, va, ua + 0.18F, va + 0.17F, tint, tint, tint, 1, 0, 1, 0, light);
+            else quad(pose, vc, 0, y, 0, x0, y, z0, x1, y, z1, 0, y, 0, ua, va, ua + 0.18F, va + 0.17F, tint, tint, tint, 1, 0, -1, 0, light);
         }
     }
 
