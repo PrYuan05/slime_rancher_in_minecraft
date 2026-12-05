@@ -506,8 +506,9 @@ public final class CorralZoneRenderer {
                 float lo = Math.max(cell.y(), nb.y() + top.get(nk));
                 if (y - lo < 0.003F) continue;
                 float hgt = y - lo;
+                float ix = -dx * 0.005F, iz = -dz * 0.005F;   // nudged into this cell: never coplanar with the block face beside it (that flickered)
                 for (int pass = 0; pass < 2; pass++) {   // both windings, so it shows whichever way the buffer culls
-                    float[] A = pass == 0 ? new float[]{ax, az} : new float[]{bx, bz}, Bp = pass == 0 ? new float[]{bx, bz} : new float[]{ax, az};
+                    float[] A = pass == 0 ? new float[]{ax + ix, az + iz} : new float[]{bx + ix, bz + iz}, Bp = pass == 0 ? new float[]{bx + ix, bz + iz} : new float[]{ax + ix, az + iz};
                     float[][] q = {{A[0], lo, A[1], u0, v0 + hgt * (v1 - v0)}, {Bp[0], lo, Bp[1], u1, v0 + hgt * (v1 - v0)}, {Bp[0], y, Bp[1], u1, v0}, {A[0], y, A[1], u0, v0}};
                     for (float[] p : q)
                         vc.addVertex(pose, p[0], p[1], p[2]).setColor(0.86f, 0.86f, 0.86f, 1f).setUv(p[3], p[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
