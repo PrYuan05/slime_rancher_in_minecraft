@@ -51,8 +51,21 @@ public class PlortPriceSignBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        // like a wall sign: clicking the side of a block mounts the plaque flat on that face
+        Direction clicked = context.getClickedFace();
+        return this.defaultBlockState().setValue(FACING,
+                clicked.getAxis().isHorizontal() ? clicked : context.getHorizontalDirection().getOpposite());
     }
 
     @Override

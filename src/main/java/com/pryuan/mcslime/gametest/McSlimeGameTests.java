@@ -470,6 +470,33 @@ public final class McSlimeGameTests {
         });
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MARKET_SIGN_FACING =
+            TEST_FUNCTIONS.register("market_sign_facing", () -> McSlimeGameTests::testMarketSignFacing);
+
+    /** Market board and price sign mount flat on the clicked side of a block, whichever way the player looks. */
+    private static void testMarketSignFacing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setYRot(30.0F);   // looking roughly south-west, at an angle to the wall
+        BlockPos wall = helper.absolutePos(new BlockPos(2, 2, 2));
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(wall).relative(side, 0.5D), side, wall, false);
+            var ctx = new net.minecraft.world.item.context.BlockPlaceContext(level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new ItemStack(McSlimeItems.PLORT_PRICE_SIGN_ITEM.get()), hit);
+            var sign = McSlimeBlocks.PLORT_PRICE_SIGN.get().getStateForPlacement(ctx);
+            var board = McSlimeBlocks.PLORT_MARKET_BOARD.get().getStateForPlacement(ctx);
+            if (sign == null || sign.getValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING) != side) { helper.fail("price sign on the " + side + " side should face " + side); return; }
+            if (board == null || board.getValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING) != side) { helper.fail("market board on the " + side + " side should face " + side); return; }
+        }
+        // on the ground it still turns to face the player
+        var top = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(wall).add(0, 0.5, 0), net.minecraft.core.Direction.UP, wall, false);
+        var ctx = new net.minecraft.world.item.context.BlockPlaceContext(level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(McSlimeItems.PLORT_PRICE_SIGN_ITEM.get()), top);
+        var sign = McSlimeBlocks.PLORT_PRICE_SIGN.get().getStateForPlacement(ctx);
+        if (sign == null || sign.getValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING) != player.getDirection().getOpposite()) { helper.fail("a sign on the floor should face the player"); return; }
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOURS =
             TEST_FUNCTIONS.register("slime_behaviours", () -> McSlimeGameTests::testSlimeBehaviours);
 
@@ -637,6 +664,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "silo_transfer", FN_SILO_TRANSFER.key());
         register(event, env, emptyStructure, "slime_behaviours", FN_SLIME_BEHAVIOURS.key());
         register(event, env, emptyStructure, "vacpack_farming", FN_VACPACK_FARMING.key());
+        register(event, env, emptyStructure, "market_sign_facing", FN_MARKET_SIGN_FACING.key());
         register(event, env, emptyStructure, "gordo_snares", FN_GORDO_SNARES.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
