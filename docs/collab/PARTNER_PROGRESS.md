@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:22:00 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:26:01 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `a4df892` (`a4df892d1f2352d9e8f7b2d025ce757b3603b35a`)
+- **HEAD Commit**: `3e92ca4` (`3e92ca4a348300b60bf5e2ac953400fabc738287`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -89,6 +89,7 @@ A	docs/collab/ranch3_icons.png
 A	docs/collab/ranch3_overview.png
 A	docs/collab/ranch3_pond.png
 A	docs/collab/ranch3_silo.png
+A	docs/collab/ranch3_textures.png
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
@@ -196,6 +197,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `3e92ca4` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `918d2d3` (2026-12-05) style: finer ranch textures (128 px atlas regions, 64 px silo) — Claude
 - `a4df892` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `fe4a8be` (2026-12-05) style: SR2 look for coop, pond and silo; flat-colour icons and textures — Claude
 - `5c675e9` (2026-12-05) feat: step 3 ranch buildings - pond, coop with upgrades, silo — Claude
@@ -204,6 +207,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `ff34eec` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `ae481d5` (2026-12-05) fix: corral and incinerator walls keep true colours by day, darken only at night — Claude
 - `d189082` (2026-12-05) test: make incinerator_space deterministic — Claude
-- `4992e57` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `ed8362c` (2026-12-05) art: smooth high-res incinerator textures (atlas 256x128, soft gradients and glow) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
