@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:13:48 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:16:41 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `a89252e` (`a89252e4750a53ffa0fa5e7d8e3bef498f206877`)
+- **HEAD Commit**: `fc2225a` (`fc2225a4e3bf0381384a631bf67a53cde0217e88`)
 - **Base `origin/main` Commit**: `318564e` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -106,6 +106,7 @@ M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
 - `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
 - `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
@@ -115,5 +116,4 @@ M	src/main/resources/assets/mcslime/textures/entity/slime/saber_slime.png
 - `281ea02` (2026-12-04) art: phosphor belly as surface glow, 3D muzzle mouths for Saber/Hunter, two-U open mouth shape — Claude
 - `318564e` (2026-12-04) art: phosphor belly disc, open-mouth Gordos, taller Saber Gordo, light Rock crown — Claude
 - `df02a3c` (2026-12-04) art: boom lava cracks, angler lure glow, item outline white+dark inner — Claude
-- `ca43183` (2026-12-04) art: Honey crown brown, Sloomber shorter dome — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
