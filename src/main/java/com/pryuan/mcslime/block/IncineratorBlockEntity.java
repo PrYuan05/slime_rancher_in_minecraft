@@ -32,8 +32,8 @@ public class IncineratorBlockEntity extends BlockEntity {
     /** Ash made from one chicken (SR2 chickens burn into more ash than a single crop). */
     public static final int ASH_PER_CHICKEN = 2;
 
-    /** Most ash the incinerator floor holds: 16 layers of 32. The floor shows it as ash layers rising over the embers. */
-    public static final int MAX_ASH = 512;
+    /** Most ash the incinerator floor holds: 16 layers of 8. The floor shows it as ash layers rising over the embers. */
+    public static final int MAX_ASH = 128;
     public static final int ASH_PER_LAYER = MAX_ASH / 16;
 
     private int ashStored;

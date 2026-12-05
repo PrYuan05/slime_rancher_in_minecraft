@@ -692,6 +692,19 @@ public final class SlimeAbilities {
     /** A hungry ash-eater eats from the Ash Layer block near its feet: one layer per bite, with a puff of ash. */
     private static void eatAshLayer(BaseSlimeEntity s, ServerLevel level) {
         if (s.getSpecies().getDiet() != com.pryuan.mcslime.slime.SlimeDiet.ASH || !s.isHungry()) return;
+        // 焚化爐地板上堆的灰燼（餘燼地板上的灰燼層）：站在裡面就吃，每次吃掉一層
+        var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, s.getX(), s.getY(), s.getZ());
+        if (zone != null) {
+            BlockPos c = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(level, zone);
+            if (level.getBlockEntity(c) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib && ib.getAshStored() > 0
+                    && s.feedItem(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.ASH.get()), null)) {
+                ib.takeAsh(com.pryuan.mcslime.block.IncineratorBlockEntity.ASH_PER_LAYER);
+                level.sendParticles(ParticleTypes.ASH, s.getX(), s.getY() + 0.2, s.getZ(), 14, 0.3, 0.08, 0.3, 0.0);
+                level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + 0.4, s.getZ(), 4, 0.15, 0.1, 0.15, 0.01);
+                s.playSound(SoundEvents.SAND_BREAK, 0.6F, 1.1F);
+                return;
+            }
+        }
         var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
         BlockPos o = s.blockPosition(), best = null;
         double bd = Double.MAX_VALUE;

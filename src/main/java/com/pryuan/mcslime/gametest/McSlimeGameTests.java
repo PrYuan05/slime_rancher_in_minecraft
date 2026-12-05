@@ -294,7 +294,16 @@ public final class McSlimeGameTests {
                 || ib.getAshStored() != com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH || ib.getAshLayers() != 16) {
             helper.fail("incinerator floor should hold its maximum ash as 16 layers"); return;
         }
-        if (ib.takeAsh(64) != 64 || ib.getAshLayers() != 14) { helper.fail("taking 64 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
+        if (ib.takeAsh(16) != 16 || ib.getAshLayers() != 14) { helper.fail("taking 16 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
+        // a hungry fire slime standing in the space eats one floor layer
+        data.addZone(zone);
+        fire.setNoAi(false);
+        fire.setPos(center.getX() + 1.5, center.getY(), center.getZ() + 0.5);
+        fire.setHunger(80);
+        for (int i = 0; i < 25; i++) { fire.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(fire, level); }
+        boolean zAt = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, fire.getX(), fire.getY(), fire.getZ()) != null;
+        data.removeZone(zone.id());
+        if (ib.getAshLayers() != 13) { helper.fail("zAt=" + zAt + " noAi=" + fire.isNoAi() + " tc=" + fire.tickCount + " hung=" + fire.isHungry() + " fire slime should eat one floor ash layer, layers=" + ib.getAshLayers() + " hunger=" + fire.getHunger() + " alive=" + fire.isAlive() + " zoneAt=" + (com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, fire.getX(), fire.getY(), fire.getZ()) != null) + " pos=" + fire.position() + " c=" + center); return; }
         com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(level, zone);
         if (!level.getBlockState(center).is(net.minecraft.world.level.block.Blocks.SNOW)) { helper.fail("removing the incinerator should put the snow back, got " + level.getBlockState(center)); return; }
         // ash on the ground: layers stack like snow and count as Fire habitat
