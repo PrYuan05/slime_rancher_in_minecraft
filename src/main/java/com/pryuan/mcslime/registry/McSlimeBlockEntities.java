@@ -42,5 +42,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.GARDEN_DOME.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.CrystalSpikeBlockEntity>> CRYSTAL_SPIKE =
+            BLOCK_ENTITIES.register("crystal_spike", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.CrystalSpikeBlockEntity::new,
+                    McSlimeBlocks.CRYSTAL_SPIKE.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

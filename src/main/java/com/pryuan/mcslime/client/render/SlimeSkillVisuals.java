@@ -77,14 +77,7 @@ public final class SlimeSkillVisuals {
             poseStack.popPose();
         }
 
-        // 2. Crystal Slime: 3D glowing ground crystal spikes (raised +0.025 above floor to prevent Z-fighting)
-        if (has(st, SlimeSpecies.CRYSTAL)) {
-            float pulse = 0.92F + 0.12F * Mth.sin(animSec * 3.0F);
-            poseStack.pushPose();
-            collector.order(15).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE),
-                    (pose, vc) -> emitCrystalSpikes(pose, vc, scale, pulse, animSec, fullBright, overlay));
-            poseStack.popPose();
-        }
+        // 2. Crystal Slime：地上的晶簇改成真正的方塊（CrystalSpikeBlock），由 CrystalSpikeRenderer 繪製。
 
         // 3. Mosaic Slime: orbiting 3D octahedron prism facets in daylight (no intersecting planes)
         if (has(st, SlimeSpecies.MOSAIC) && !st.isNight) {
@@ -260,27 +253,22 @@ public final class SlimeSkillVisuals {
     }
 
     /**
-     * 維基原圖（Creating crystals on the ground）：地上長出一叢藍青色六角晶柱，底下一灘洋紅色晶液。
-     * 三叢晶簇分散在史萊姆周圍，每叢 3~4 根高低、傾角不同的晶柱（雙面半透明，面與面用深淺藍做出稜面）。
+     * 維基原圖（Creating crystals on the ground）：一叢藍青色六角晶柱，底下一灘洋紅色晶液。
+     * 以 (cx, 0, cz) 為中心；scale 1 ≈ 主晶柱高 0.40 格。Crystal 方塊與其它地方共用。
      */
-    private static void emitCrystalSpikes(PoseStack.Pose pose, VertexConsumer vc, float scale, float pulse,
-                                          float animSec, int light, int overlay) {
-        float[][] clusters = {{0.72F, 0.55F}, {2.65F, 0.62F}, {4.55F, 0.58F}};   // {方位角, 距離}
-        for (int c = 0; c < clusters.length; c++) {
-            float ang = clusters[c][0];
-            float cx = Mth.cos(ang) * clusters[c][1] * scale;
-            float cz = Mth.sin(ang) * clusters[c][1] * scale;
-            emitGoo(pose, vc, cx, cz, 0.20F * scale, c, light, overlay);
-            int n = 3 + (c % 2);
-            for (int k = 0; k < n; k++) {
-                float a = ang + k * 2.1F + c;
-                float off = k == 0 ? 0.0F : 0.075F * scale;
-                float px = cx + Mth.cos(a) * off, pz = cz + Mth.sin(a) * off;
-                float h = (k == 0 ? 0.40F : 0.22F + 0.06F * k) * scale * (0.96F + 0.04F * pulse);
-                float r = (k == 0 ? 0.050F : 0.034F) * scale;
-                float tilt = k == 0 ? 0.10F : 0.42F;
-                emitHexCrystal(pose, vc, px, 0.02F, pz, r, h, Mth.cos(a) * tilt, Mth.sin(a) * tilt, k + c, light, overlay);
-            }
+    public static void emitCrystalCluster(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float scale,
+                                          int seed, int light, int overlay) {
+        float ang = seed * 2.399F;
+        emitGoo(pose, vc, cx, cz, 0.20F * scale, seed, light, overlay);
+        int n = 3 + Math.floorMod(seed, 2);
+        for (int k = 0; k < n; k++) {
+            float a = ang + k * 2.1F + seed;
+            float off = k == 0 ? 0.0F : 0.075F * scale;
+            float px = cx + Mth.cos(a) * off, pz = cz + Mth.sin(a) * off;
+            float h = (k == 0 ? 0.40F : 0.22F + 0.06F * k) * scale;
+            float r = (k == 0 ? 0.050F : 0.034F) * scale;
+            float tilt = k == 0 ? 0.10F : 0.42F;
+            emitHexCrystal(pose, vc, px, 0.02F, pz, r, h, Mth.cos(a) * tilt, Mth.sin(a) * tilt, k + seed, light, overlay);
         }
     }
 

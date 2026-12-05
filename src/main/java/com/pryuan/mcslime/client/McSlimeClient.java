@@ -185,6 +185,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.GARDEN_DOME.get(),
                 com.pryuan.mcslime.client.render.GardenDomeRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.CRYSTAL_SPIKE.get(),
+                com.pryuan.mcslime.client.render.CrystalSpikeRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

@@ -41,6 +41,10 @@ public final class SlimeAbilities {
         if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
         if (s.hasSpecies(SlimeSpecies.RAD) && every(s, 100)) radGlow(s, level);
         if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && every(s, 10)) crystalPrick(s, level);
+        if (s.hasSpecies(SlimeSpecies.CRYSTAL) && !s.isCompanionMode() && s.onGround() && every(s, 160)
+                && s.getRandom().nextInt(s.getAgitation() >= 50 ? 1 : 2) == 0) {
+            com.pryuan.mcslime.block.CrystalSpikeBlock.tryGrowNear(level, s);   // SR2：在身邊地上長出晶簇
+        }
         if (s.hasSpecies(SlimeSpecies.TANGLE) && s.isHungry() && every(s, 8)) tanglePull(s, level);
         if (s.hasSpecies(SlimeSpecies.DERVISH) && every(s, 120)) dervishWhirl(s, level);
         if (every(s, 100) && s.getAgitation() > 0 && com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, s)) {

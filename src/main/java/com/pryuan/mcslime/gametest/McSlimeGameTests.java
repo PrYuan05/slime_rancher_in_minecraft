@@ -184,6 +184,39 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
+            TEST_FUNCTIONS.register("crystal_spikes", () -> McSlimeGameTests::testCrystalSpikes);
+
+    /** Crystal grows ground spikes nearby; they prick players and shatter under the Vacpack water spray. */
+    private static void testCrystalSpikes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++)
+            helper.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        var crystal = helper.spawn(McSlimeEntities.CRYSTAL_SLIME.get(), 4, 1, 4);
+        if (!com.pryuan.mcslime.block.CrystalSpikeBlock.tryGrowNear(level, crystal)) { helper.fail("Crystal should grow a spike"); return; }
+        net.minecraft.core.BlockPos spike = null;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(helper.absolutePos(new net.minecraft.core.BlockPos(0, 1, 0)),
+                helper.absolutePos(new net.minecraft.core.BlockPos(8, 2, 8))))
+            if (level.getBlockState(p).is(McSlimeBlocks.CRYSTAL_SPIKE.get())) { spike = p.immutable(); break; }
+        if (spike == null) { helper.fail("no crystal spike block found"); return; }
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        float hp = player.getHealth();
+        level.getBlockState(spike).entityInside(level, spike, player, net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, true);
+        if (player.getHealth() >= hp) { helper.fail("spike should prick the player"); return; }
+        var vac = player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+        vac.setHasWaterTank(true);
+        vac.setWaterAmount(10);
+        for (int i = 0; i < 8 && !vac.isWaterSlotSelected(); i++) vac.cycleSlot(1);
+        if (!vac.isWaterSlotSelected()) { helper.fail("could not select water tank"); return; }
+        var target = net.minecraft.world.phys.Vec3.atCenterOf(spike);
+        player.setPos(target.x - 2.0, spike.getY() + 0.2, target.z);
+        player.setYRot(-90.0F);
+        player.setXRot(25.0F);
+        com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(level, player);
+        if (level.getBlockState(spike).is(McSlimeBlocks.CRYSTAL_SPIKE.get())) { helper.fail("water spray should shatter the spike"); return; }
+        helper.succeed();
+    }
+
     public static void registerGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 McSlimeMod.id("default_env"),
@@ -204,6 +237,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "chicken_autobreed_and_fruit_tree", FN_CHICKEN_AUTOBREED_AND_FRUIT_TREE.key());
         register(event, env, emptyStructure, "pet_bonding_and_accessories", FN_PET_BONDING_AND_ACCESSORIES.key());
         register(event, env, emptyStructure, "biomes_registered", FN_BIOMES_REGISTERED.key());
+        register(event, env, emptyStructure, "crystal_spikes", FN_CRYSTAL_SPIKES.key());
     }
 
     private static void register(

@@ -63,6 +63,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.GiantEggBlock> GIANT_EGG =
             BLOCKS.registerBlock("giant_egg", com.pryuan.mcslime.block.GiantEggBlock::new);
 
+    /** Crystal 史萊姆長在地上的晶簇（水槍可擊碎）。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CrystalSpikeBlock> CRYSTAL_SPIKE =
+            BLOCKS.registerBlock("crystal_spike", com.pryuan.mcslime.block.CrystalSpikeBlock::new);
+
     // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =
             BLOCKS.registerBlock("hanging_pogofruit", p -> new HangingFruitBlock(McSlimeItems.POGOFRUIT, p));

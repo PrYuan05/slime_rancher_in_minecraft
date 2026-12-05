@@ -540,6 +540,14 @@ public class VacpackItem extends Item {
                     level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), p.x, p.y, p.z, 0, v.x, v.y + 0.05D, v.z, 1.0D);
                 }
             }
+            // 水柱沿途擊碎 Crystal 晶簇（含落點下方一格）
+            for (int i = 1; i <= 16; i++) {
+                Vec3 p = eye.add(look.scale(i * 0.5D));
+                BlockPos bp = BlockPos.containing(p);
+                if (com.pryuan.mcslime.block.CrystalSpikeBlock.shatter(level, bp)
+                        | com.pryuan.mcslime.block.CrystalSpikeBlock.shatter(level, bp.below())) continue;
+                if (level.getBlockState(bp).isCollisionShapeFullBlock(level, bp)) break;
+            }
             AABB hitBox = new AABB(eye, sprayEnd).inflate(1.5D);
             for (Entity entity : level.getEntities(player, hitBox, e -> e.isAlive() && !e.isSpectator())) {
                 Vec3 toEntity = entity.position().add(0, entity.getBbHeight() * 0.5, 0).subtract(eye);

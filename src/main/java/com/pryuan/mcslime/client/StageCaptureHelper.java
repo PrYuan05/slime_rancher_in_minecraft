@@ -1157,6 +1157,15 @@ public final class StageCaptureHelper {
                 : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
         final int STEP = 16, T0 = 20;
         if (t == 18) setTime(server, 6000);
+        // 單獨核對 Crystal 時，提早放幾叢地上晶簇方塊（區塊重建需要時間）
+        if (t == 4 && all.length <= 3 && java.util.Arrays.asList(all).contains(com.pryuan.mcslime.slime.SlimeSpecies.CRYSTAL)) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                for (double[] o : new double[][]{{-2.4, -0.6}, {-0.8, -0.9}, {0.8, -0.6}, {2.4, -0.9}})
+                    lv.setBlock(net.minecraft.core.BlockPos.containing(o[0], groundY, o[1]),
+                            com.pryuan.mcslime.registry.McSlimeBlocks.CRYSTAL_SPIKE.get().defaultBlockState(), 3);
+            });
+        }
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
         if (t < T0) return;
         if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }
