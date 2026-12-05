@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 15:39:04 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 15:43:28 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `447c7d2` (`447c7d2784ea44f773c1a0fd29d293d7ee8014ed`)
+- **HEAD Commit**: `3d95320` (`3d95320ac00363b83fd622153d8ff61fce2f7918`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -146,6 +146,8 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `3d95320` (2026-12-05) fix: walls only lift where a block really touches the wall line — Claude
+- `c86f732` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `447c7d2` (2026-12-05) tweak: wider ledge reach and longer crawl-up for liquid slimes — Claude
 - `ea91b7a` (2026-12-05) fix: vertical risers at curb steps, sloped glass top edge over stepped base — Claude
 - `e29aefe` (2026-12-05) fix: stepped right-angle corral walls, anti squeeze-out guard, fire slimes crawl up ledges — Claude
@@ -154,6 +156,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `b8fff32` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `6ae7112` (2026-12-05) feat: virtual low ash layer joins the real ash blocks to the curb; uneven curb height test — Claude
 - `7072c19` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `a950b76` (2026-12-05) feat: ember floor clipped to the corral outline, fringe over embers, ash max 8 layers — Claude
-- `9c69bbc` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
