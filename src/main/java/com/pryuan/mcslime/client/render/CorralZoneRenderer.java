@@ -25,6 +25,9 @@ public final class CorralZoneRenderer {
     private static final Identifier TEX_GLASS = McSlimeMod.id("textures/block/barrier_glass.png");
     /** Ranch buildings atlas (4x2 like the incinerator atlas): WHITE, BLUE, LAMP, WOOD / STRAW, STONE, SCREEN, NAVY. */
     static final Identifier RANCH_ATLAS = McSlimeMod.id("textures/block/ranch_atlas.png");
+    /** Elder Collector TV: 8 frames of 16x16 stacked vertically (hen pecks, lays an egg, ticker scrolls, scan band rolls). */
+    static final Identifier RANCH_TV = McSlimeMod.id("textures/block/ranch_tv.png");
+    static final int TV_FRAMES = 8;
     static final int R_WHITE = 0, R_BLUE = 1, R_LAMP = 2, R_WOOD = 3, R_STRAW = 4, R_STONE = 5, R_SCREEN = 6, R_NAVY = 7;
 
     private static final int FULL_BRIGHT = 0x00F000F0;
@@ -201,6 +204,8 @@ public final class CorralZoneRenderer {
                     pushDevice(poseStack, c, 2);
                     collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitElderCollector(pose, vc, le));
                     collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_ATLAS), (pose, vc) -> emitElderCollectorGlow(pose, vc, stored, animT));
+                    final int frame = Math.floorMod((int) (animT * 4.0F), TV_FRAMES);
+                    collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_TV), (pose, vc) -> emitElderTv(pose, vc, frame));
                     poseStack.popPose();
                 }
             } else {
@@ -724,14 +729,13 @@ public final class CorralZoneRenderer {
             float x0 = s < 0 ? -0.58F : 0.38F, x1 = s < 0 ? -0.38F : 0.58F;
             rbox(pose, vc, x0, 0, -0.24F, x1, 1.70F, 0.22F, R_WHITE, 1, 1, 1, l);
         }
-        rbox(pose, vc, -0.50F, 0.62F, 0.08F, 0.50F, 1.38F, 0.17F, R_BLUE, 1, 1, 1, l);
+        rbox(pose, vc, -0.42F, 0.60F, 0.08F, 0.42F, 1.40F, 0.17F, R_BLUE, 1, 1, 1, l);
         rbox(pose, vc, -0.21F, 0.10F, 0.08F, 0.21F, 0.52F, 0.14F, R_NAVY, 1, 1, 1, l);
         IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.50F, 0.23F, 0.23F, 0.12F, R_BLUE, 1, 1, 1, l, false);
         IncineratorRenderer.domeAt(pose, vc, 0, 0, 1.67F, 0.23F, R_WHITE, l);
     }
 
     private static void emitElderCollectorGlow(PoseStack.Pose pose, VertexConsumer vc, int stored, float animT) {
-        fquad(pose, vc, -0.45F, 0.45F, 0.67F, 1.33F, 0.175F, R_SCREEN, 1, 1, 1, 1, 1, FULL_BRIGHT);
         float spin = 0.75F + 0.25F * (float) Math.sin(animT * 6.0F);
         fquad(pose, vc, -0.14F, 0.14F, 0.17F, 0.45F, 0.145F, R_LAMP, 0.55F * spin, 1.0F * spin, 0.30F * spin, 1, 1, FULL_BRIGHT);
         for (int s = -1; s <= 1; s += 2) {
@@ -740,10 +744,17 @@ public final class CorralZoneRenderer {
         }
         for (int k = 0; k < 4; k++) {   // one lamp per stored elder
             float lx = -0.27F + k * 0.18F;
-            float t = k < stored ? 1.0F : 0.22F;
-            fquad(pose, vc, lx - 0.05F, lx + 0.05F, 1.41F, 1.48F, 0.085F, R_LAMP, t, t, t, 1, 1, FULL_BRIGHT);
+            boolean on = k < stored;   // an empty slot is a dim blue-grey lens, not a dark hole in the cap
+            fquad(pose, vc, lx - 0.05F, lx + 0.05F, 1.41F, 1.48F, 0.085F, R_LAMP, on ? 1 : 0.46F, on ? 1 : 0.52F, on ? 1 : 0.62F, 1, 1, FULL_BRIGHT);
         }
         IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.62F, 0.235F, 0.235F, 0.05F, R_LAMP, 1, 1, 1, FULL_BRIGHT, false);
+    }
+
+    /** The animated TV picture (one 16x16 frame of the strip), square, inside the blue frame. */
+    private static void emitElderTv(PoseStack.Pose pose, VertexConsumer vc, int frame) {
+        float vTop = (float) frame / TV_FRAMES, vBot = (float) (frame + 1) / TV_FRAMES;
+        float x0 = -0.36F, x1 = 0.36F, y0 = 0.64F, y1 = 1.36F, z = 0.175F;
+        IncineratorRenderer.quad(pose, vc, x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z, 0, vBot, 1, vTop, 1, 1, 1, 1, 0, 0, 1, FULL_BRIGHT);
     }
 
     /** SR2 pond rim: chunky blue-grey stones along every edge and a boulder on every corner. */

@@ -137,6 +137,14 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         }
     }
 
+    /** UV inset per edge (0.1 texel on the 64 px ranch atlas). */
+    private static final float UV_INSET = 0.0016F;
+
+    private static boolean onGrid(float v, float step) {
+        float r = v / step;
+        return Math.abs(r - Math.round(r)) < 1e-4F;
+    }
+
     // ------------------------------------------------------------------ primitives
     private static float u0(int region) { return (region % 4) * 0.25F; }
     private static float v0(int region) { return (region / 4) * 0.5F; }
@@ -261,6 +269,14 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
                      float x2, float y2, float z2, float x3, float y3, float z3,
                      float ua, float va, float ub, float vb,
                      float r, float g, float b, float a, float nx, float ny, float nz, int light) {
+        // pull every UV edge a hair inward: atlas regions sit edge to edge, and a UV landing exactly on a region border
+        // can pick up a texel row of the neighbouring texture (a thin broken line along the face edge)
+        // (only edges ON a region border move, so wrapped stripes and dome rings still meet exactly)
+        float iu = Math.signum(ub - ua) * UV_INSET, iv = Math.signum(vb - va) * UV_INSET;
+        if (onGrid(ua, 0.25F)) ua += iu;
+        if (onGrid(ub, 0.25F)) ub -= iu;
+        if (onGrid(va, 0.5F)) va += iv;
+        if (onGrid(vb, 0.5F)) vb -= iv;
         // normal always up: shading is baked into the colours, so white parts stay white in daylight (world light still darkens at night)
         if (CorralZoneRenderer.windsAgainst(x0, y0, z0, x1, y1, z1, x3, y3, z3, nx, ny, nz)) {   // keep faces front-facing
             vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(ua, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
