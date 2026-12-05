@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:52:46 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 07:52:58 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `62bc202` (`62bc202ef0f2d00a84c602437ae485c45af7a962`)
+- **HEAD Commit**: `5ac251c` (`5ac251ccff55623f8c358fde29709d0ce8b379df`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -199,12 +199,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `5ac251c` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `62bc202` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1088e04` (2026-12-05) style: elder collector TV scan lines stay still — Claude
 - `d203267` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -214,5 +210,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `3e92ca4` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `918d2d3` (2026-12-05) style: finer ranch textures (128 px atlas regions, 64 px silo) — Claude
 - `a4df892` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `fe4a8be` (2026-12-05) style: SR2 look for coop, pond and silo; flat-colour icons and textures — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
