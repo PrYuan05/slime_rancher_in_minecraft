@@ -22,6 +22,7 @@ import java.util.List;
 public final class CorralZoneRenderer {
     private static final Identifier TEX_POST = McSlimeMod.id("textures/block/corral_post.png");
     private static final Identifier TEX_CREAM = McSlimeMod.id("textures/block/cream_panel.png");
+    private static final Identifier TEX_ASH_FRINGE = McSlimeMod.id("textures/block/ash_fringe.png");
     private static final Identifier TEX_GLASS = McSlimeMod.id("textures/block/barrier_glass.png");
     /** Ranch buildings atlas (4x2 like the incinerator atlas): WHITE, BLUE, LAMP, WOOD / STRAW, STONE, SCREEN, NAVY. */
     static final Identifier RANCH_ATLAS = McSlimeMod.id("textures/block/ranch_atlas.png");
@@ -239,6 +240,18 @@ public final class CorralZoneRenderer {
             }
         }
 
+        // 2c. Ash fringe along the foot of every height change of the virtual ash (the same connected-edge texture the ash blocks use)
+        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::incinerator)) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_ASH_FRINGE), (pose, vc) -> {
+                for (CorralZoneSavedData.CorralZone zone : zones) {
+                    if (!zone.incinerator()) continue;
+                    net.minecraft.core.BlockPos at = incineratorCenter(level, zone);
+                    if (at != null && level.getBlockEntity(at) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib && ib.getAshLayers() > 0)
+                        emitAshFringe(pose, vc, level, zone, ib);
+                }
+            });
+        }
+
         // 3. Translucent barrier_glass walls (arbitrary angle, sloped with the terrain)
         // entityTranslucentEmissive = translucent WITHOUT depth write: the glass must not hide the slimes'
         // translucent jelly shell and faces behind it (with depth write they vanished seen from outside)
@@ -451,6 +464,60 @@ public final class CorralZoneRenderer {
     }
 
     private static long cellKey(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
+
+    /** Soft ash edge (the ash blocks' fringe texture) laid on the floor at the foot of each virtual-ash height change. */
+    private static void emitAshFringe(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
+                                      CorralZoneSavedData.CorralZone zone, com.pryuan.mcslime.block.IncineratorBlockEntity be) {
+        EmberCache c = EMBER_CACHE.get(zone.id());
+        if (c == null) return;
+        var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
+        int layers = be.getAshLayers();
+        java.util.Map<Long, EmberCell> byKey = new java.util.HashMap<>();
+        java.util.Map<Long, Float> top = new java.util.HashMap<>();
+        java.util.Set<Long> virt = new java.util.HashSet<>();
+        for (EmberCell cell : c.cells()) {
+            int cx = (int) cell.x(), cz = (int) cell.z();
+            long k = cellKey(cx, cz);
+            var bp = new net.minecraft.core.BlockPos(cx, Math.round(cell.y()), cz);
+            byKey.put(k, cell);
+            var st = level.getBlockState(bp);
+            if (st.is(layerBlock)) top.put(k, st.getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) / 16F);
+            else if (be.isDug(bp)) top.put(k, 0F);
+            else { top.put(k, Math.min(layers, 4 + (int) (com.pryuan.mcslime.ranch.IncineratorSpace.cellNoise(cx, cz, 3) * 2.999F)) / 16F); virt.add(k); }
+        }
+        float w = 0.25F;
+        for (EmberCell cell : c.cells()) {
+            int cx = (int) cell.x(), cz = (int) cell.z();
+            long k = cellKey(cx, cz);
+            if (!virt.contains(k)) continue;
+            float myTop = cell.y() + top.get(k);
+            int n = cell.pts().length / 2;
+            for (int i = 0; i < n; i++) {
+                float ax = cell.pts()[i * 2], az = cell.pts()[i * 2 + 1], bx = cell.pts()[((i + 1) % n) * 2], bz = cell.pts()[((i + 1) % n) * 2 + 1];
+                int dx = 0, dz = 0;
+                float e = 0.002F;
+                if (Math.abs(ax - cx) < e && Math.abs(bx - cx) < e) dx = -1;
+                else if (Math.abs(ax - cx - 1) < e && Math.abs(bx - cx - 1) < e) dx = 1;
+                else if (Math.abs(az - cz) < e && Math.abs(bz - cz) < e) dz = -1;
+                else if (Math.abs(az - cz - 1) < e && Math.abs(bz - cz - 1) < e) dz = 1;
+                else continue;
+                long nk = cellKey(cx + dx, cz + dz);
+                EmberCell nb = byKey.get(nk);
+                if (nb == null) continue;
+                float nbTop = nb.y() + top.get(nk);
+                if (myTop - nbTop < 0.003F) continue;   // only where the pile is higher than what is beside it
+                float y = nbTop + 0.02F;
+                // quad ax,az -> bx,bz, then pushed out into the lower cell by w
+                float[][] q = {{ax, az, 0F, w}, {bx, bz, 1F, w}, {bx + dx * w, bz + dz * w, 1F, 0F}, {ax + dx * w, az + dz * w, 0F, 0F}};
+                float area = 0;
+                for (int j = 0; j < 4; j++) { float[] p0 = q[j], p1 = q[(j + 1) % 4]; area += p0[0] * p1[1] - p1[0] * p0[1]; }
+                if (area > 0) { float[] t = q[0]; q[0] = q[3]; q[3] = t; t = q[1]; q[1] = q[2]; q[2] = t; }
+                for (float[] p : q)
+                    vc.addVertex(pose, p[0], y, p[1]).setColor(1f, 1f, 1f, 1f).setUv(p[2], p[3])
+                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            }
+        }
+    }
 
     private static void emitVirtualAsh(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level, java.util.List<EmberCell> cells,
                                        com.pryuan.mcslime.block.IncineratorBlockEntity be, int layers, float eu0, float ev0, float eu1, float ev1) {

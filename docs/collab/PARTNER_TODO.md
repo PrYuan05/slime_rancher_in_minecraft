@@ -89,3 +89,4 @@
 - 擠出圍欄：CorralZoneSavedData.enforceForMob 記錄最後一次在圍欄內的位置，被其他史萊姆擠到牆外（低於牆頂、非吸出）就送回；所有圍欄共用。
 - Fire（液態史萊姆）遇到高低差改為「爬」：持續緩升而不是跳。
 - 修 GameTest incinerator_space：挖掉整個存量時不再誤判補回。
+- 灰燼虛擬層高低差處加上與灰燼方塊相同的 ash_fringe 邊緣貼圖（CorralZoneRenderer.emitAshFringe）。
