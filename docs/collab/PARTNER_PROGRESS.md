@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 02:31:19 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 04:40:29 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d71f1b6` (`d71f1b6c100d685ef9c16e38021505424dacb62e`)
+- **HEAD Commit**: `d189082` (`d1890820eaea3100ec98e3a81218e674d71c85e1`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -163,6 +163,9 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d189082` (2026-12-05) test: make incinerator_space deterministic — Claude
+- `4992e57` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `ed8362c` (2026-12-05) art: smooth high-res incinerator textures (atlas 256x128, soft gradients and glow) — Claude
 - `d71f1b6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `8413dfc` (2026-12-05) feat: Incinerator space corral upgrade with SR2-style incinerator column — Claude
 - `5e16808` (2026-12-05) feat: Fire slime ecology — ash, incinerator, ash trough, habitat, burning touch, water douse — Claude
@@ -170,7 +173,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `b07257e` (2026-12-05) feat: add rare Gold and Lucky slimes — Claude
 - `a74d3d2` (2026-12-05) fix: wiki data — Shadow can't Largo, Yolky doesn't eat, per-species Gordo burst counts, plort price order — Claude
-- `3c3db7a` (2026-12-05) docs: full wiki gap report across all 15 categories — Claude
-- `1d03b37` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
