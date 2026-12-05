@@ -224,6 +224,39 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final Holder<Consumer<GameTestHelper>> FN_FIRE_ECOLOGY =
+            TEST_FUNCTIONS.register("fire_ecology", () -> McSlimeGameTests::testFireEcology);
+
+    /** Incinerator burns food into ash for the trough; Fire slimes eat it, live there, and water douses their flame. */
+    private static void testFireEcology(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var incPos = new net.minecraft.core.BlockPos(2, 1, 2);
+        var troughPos = new net.minecraft.core.BlockPos(3, 1, 2);
+        helper.setBlock(incPos, com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get());
+        helper.setBlock(troughPos, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get());
+        var absInc = helper.absolutePos(incPos);
+        var food = new net.minecraft.world.entity.item.ItemEntity(level, absInc.getX() + 0.5, absInc.getY() + 0.5, absInc.getZ() + 0.5,
+                new net.minecraft.world.item.ItemStack(McSlimeItems.POGOFRUIT.get(), 3));
+        level.addFreshEntity(food);
+        com.pryuan.mcslime.block.IncineratorBlockEntity.burnContents(level, absInc);
+        if (!(level.getBlockEntity(helper.absolutePos(troughPos)) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity trough)) {
+            helper.fail("ash trough block entity missing"); return;
+        }
+        if (food.isAlive() || trough.getAsh() != 3) { helper.fail("3 pogofruit should burn into 3 ash in the trough, got " + trough.getAsh()); return; }
+        if (!com.pryuan.mcslime.slime.SlimeFoodRegistry.isSlimeEdibleItem(com.pryuan.mcslime.slime.SlimeDiet.ASH, "mcslime", "ash")) {
+            helper.fail("fire slimes must eat ash"); return;
+        }
+        var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 4, 1, 3);
+        fire.setHunger(80);
+        trough.feedFireSlimes(level);
+        if (trough.getAsh() != 2 || fire.getHunger() >= 80) { helper.fail("hungry fire slime should eat ash from the trough"); return; }
+        if (!com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level)) { helper.fail("ash trough should be fire habitat"); return; }
+        if (!fire.isFireLit()) { helper.fail("fire should start lit"); return; }
+        fire.splashWithWater();
+        if (fire.isFireLit()) { helper.fail("water should douse a fire slime"); return; }
+        helper.succeed();
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
             TEST_FUNCTIONS.register("crystal_spikes", () -> McSlimeGameTests::testCrystalSpikes);
 
@@ -272,6 +305,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "shadow_and_hyper", FN_SHADOW_HYPER.key());
         register(event, env, emptyStructure, "hyper_launch", FN_HYPER_LAUNCH.key());
         register(event, env, emptyStructure, "gold_and_lucky", FN_GOLD_AND_LUCKY.key());
+        register(event, env, emptyStructure, "fire_ecology", FN_FIRE_ECOLOGY.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:56:15 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:58:05 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `b943908` (`b943908588fbee8ded8836ebb0b698d925caf3b1`)
+- **HEAD Commit**: `7edae97` (`7edae97a4cad1b076bdce2481b3fc0985d4a935f`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -99,6 +99,7 @@ M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java
 M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
 M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
 A	src/main/resources/assets/mcslime/items/gold_plort.json
@@ -110,6 +111,7 @@ A	src/main/resources/assets/mcslime/models/item/gold_plort.json
 A	src/main/resources/assets/mcslime/models/item/gold_plort_3d.json
 A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
 A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
+M	src/main/resources/assets/mcslime/sounds.json
 A	src/main/resources/assets/mcslime/textures/entity/slime/gold_slime.png
 A	src/main/resources/assets/mcslime/textures/entity/slime/lucky_slime.png
 A	src/main/resources/assets/mcslime/textures/item/gold_plort.png
@@ -124,6 +126,7 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7edae97` (2026-12-05) feat: Gold and Lucky use the mod's own sparkle, jingle, coin, alarm and poof sounds — Claude
 - `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `b07257e` (2026-12-05) feat: add rare Gold and Lucky slimes — Claude
 - `a74d3d2` (2026-12-05) fix: wiki data — Shadow can't Largo, Yolky doesn't eat, per-species Gordo burst counts, plort price order — Claude
@@ -133,5 +136,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
 - `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
-- `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->

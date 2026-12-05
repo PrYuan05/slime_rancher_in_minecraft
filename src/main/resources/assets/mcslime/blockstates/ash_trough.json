@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "mcslime:block/ash_trough"
+    },
+    "filled=true": {
+      "model": "mcslime:block/ash_trough_filled"
+    }
+  }
+}

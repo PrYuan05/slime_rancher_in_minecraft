@@ -564,6 +564,8 @@ public class VacpackItem extends Item {
                     tarr.splashWithWater();
                 } else if (entity instanceof com.pryuan.mcslime.entity.slime.GordoSlimeEntity gordo) {
                     gordo.feedWater(player, 2);
+                } else if (entity instanceof BaseSlimeEntity wet) {
+                    wet.splashWithWater();
                 }
                 if (entity.isOnFire()) {
                     entity.clearFire();

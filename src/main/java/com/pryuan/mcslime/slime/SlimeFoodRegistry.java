@@ -24,7 +24,8 @@ public final class SlimeFoodRegistry {
             Map.entry("silver_parsnip", SlimeDiet.VEGGIE),
             Map.entry("gilded_ginger", SlimeDiet.VEGGIE),
             Map.entry("turbo_tater", SlimeDiet.VEGGIE),
-            Map.entry("moondew_nectar", SlimeDiet.NECTAR)
+            Map.entry("moondew_nectar", SlimeDiet.NECTAR),
+            Map.entry("ash", SlimeDiet.ASH)
     );
 
     private SlimeFoodRegistry() {}

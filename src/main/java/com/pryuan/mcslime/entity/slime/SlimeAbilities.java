@@ -37,6 +37,7 @@ public final class SlimeAbilities {
     // ------------------------------------------------------------------ server
     public static void tick(BaseSlimeEntity s, ServerLevel level) {
         if (s.getSpecies().isRareWild()) tickRareWild(s, level);
+        if (s.getSpecies() == SlimeSpecies.FIRE) tickFireLife(s, level);
         if (s.hyperWatchTicks > 0) watchHyper(s, level);
         if (s.hasSpecies(SlimeSpecies.HYPER)) tickHyperLaunch(s, level);
         if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
@@ -423,6 +424,94 @@ public final class SlimeAbilities {
         }
     }
 
+    // ------------------------------------------------------------------ Fire: ash, habitat, burning touch, water
+
+    /** A Fire slime away from ash or heat for this long snuffs out (SR2: "if it is anywhere else for too long, it disappears"). */
+    public static final int FIRE_SNUFF_TICKS = 2400;
+    /** How long a splash of water keeps its flame out. */
+    public static final int FIRE_OUT_TICKS = 600;
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> FIRE_BIOMES =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, com.pryuan.mcslime.McSlimeMod.id("has_fire_slime"));
+
+    private static void tickFireLife(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isNoAi()) return;
+        // water and rain put its flame out
+        if (s.isInWaterOrRain() && s.isFireLit()) extinguishFire(s, level);
+
+        // burning touch: food and chicks that touch it burn up, other slimes get scorched and knocked away
+        if (s.isFireLit() && every(s, 5)) {
+            var box = s.getBoundingBox().inflate(0.15D);
+            for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, box)) {
+                var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it.getItem().getItem());
+                var cat = com.pryuan.mcslime.slime.SlimeFoodRegistry.getFoodCategory(key.getNamespace(), key.getPath());
+                if (cat == null || cat == com.pryuan.mcslime.slime.SlimeDiet.ASH) continue;
+                level.sendParticles(ParticleTypes.SMOKE, it.getX(), it.getY() + 0.2, it.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
+                level.sendParticles(McSlimeParticles.EMBER.get(), it.getX(), it.getY() + 0.2, it.getZ(), 4, 0.1, 0.1, 0.1, 0.02);
+                it.discard();
+                s.playSound(SoundEvents.FIRECHARGE_USE, 0.4F, 1.6F);
+            }
+            for (SRChickenEntity c : level.getEntitiesOfClass(SRChickenEntity.class, box, SRChickenEntity::isBabyChickadoo)) {
+                level.sendParticles(ParticleTypes.SMOKE, c.getX(), c.getY() + 0.3, c.getZ(), 8, 0.15, 0.15, 0.15, 0.02);
+                c.discard();
+                s.playSound(SoundEvents.FIRECHARGE_USE, 0.4F, 1.6F);
+            }
+            for (BaseSlimeEntity o : level.getEntitiesOfClass(BaseSlimeEntity.class, box,
+                    o -> o != s && !o.hasSpecies(SlimeSpecies.FIRE))) {
+                Vec3 d = o.position().subtract(s.position());
+                Vec3 n = new Vec3(d.x, 0, d.z).lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : new Vec3(d.x, 0, d.z).normalize();
+                o.setDeltaMovement(n.x * 0.7D, 0.45D, n.z * 0.7D);
+                o.needsSync = true;
+                o.setAgitation(o.getAgitation() + 25);
+                o.setExpression(SlimeExpression.AGITATED);
+                level.sendParticles(McSlimeParticles.EMBER.get(), o.getX(), o.getY() + 0.4, o.getZ(), 6, 0.2, 0.2, 0.2, 0.03);
+            }
+        }
+
+        // habitat: ash troughs, the incinerator, lava, magma, fire, or its home biomes; elsewhere it slowly snuffs out
+        if (!every(s, 20)) return;
+        if (fireHasHabitat(s, level)) {
+            s.fireHomelessTicks = 0;
+            return;
+        }
+        s.fireHomelessTicks += 20;
+        if (s.fireHomelessTicks > FIRE_SNUFF_TICKS / 2) {
+            // dimming: sputtering smoke warns the rancher
+            level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + 0.6, s.getZ(), 3, 0.2, 0.2, 0.2, 0.01);
+            if (s.getHunger() < 60) s.setHunger(60);
+        }
+        if (s.fireHomelessTicks >= FIRE_SNUFF_TICKS) {
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, s.getX(), s.getY() + 0.4, s.getZ(), 14, 0.3, 0.3, 0.3, 0.03);
+            s.playSound(McSlimeSounds.SLIME_FIRE_SNUFF.get(), 1.0F, 0.9F);
+            Player p = level.getNearestPlayer(s, 24.0D);
+            if (p != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.fire_snuffed"));
+            s.discard();
+        }
+    }
+
+    public static boolean fireHasHabitat(BaseSlimeEntity s, ServerLevel level) {
+        if (level.dimension() == Level.NETHER) return true;
+        BlockPos o = s.blockPosition();
+        if (level.getBiome(o).is(FIRE_BIOMES)) return true;
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, -2, -3), o.offset(3, 1, 3))) {
+            BlockState st = level.getBlockState(p);
+            if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get()) || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get())
+                    || st.is(Blocks.LAVA) || st.is(Blocks.MAGMA_BLOCK) || st.is(BlockTags.FIRE)
+                    || (st.is(BlockTags.CAMPFIRES) && st.getValue(net.minecraft.world.level.block.CampfireBlock.LIT))) return true;
+        }
+        return false;
+    }
+
+    /** Water douses its flame for {@link #FIRE_OUT_TICKS}: it stops burning things and looks like a dull red blob. */
+    public static void extinguishFire(BaseSlimeEntity s, ServerLevel level) {
+        boolean wasLit = s.isFireLit();
+        s.setFireOutTicks(FIRE_OUT_TICKS);
+        if (wasLit) {
+            s.playSound(McSlimeSounds.SLIME_FIRE_SNUFF.get(), 0.8F, 1.2F);
+            s.playSound(SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.3F);
+            level.sendParticles(ParticleTypes.CLOUD, s.getX(), s.getY() + 0.6, s.getZ(), 10, 0.3, 0.25, 0.3, 0.02);
+        }
+    }
+
     // ------------------------------------------------------------------ Gold & Lucky (rare wild slimes)
 
     /** How far a rare slime can spot a rancher (SR2: 25 units in its field of view). */
@@ -734,7 +823,10 @@ public final class SlimeAbilities {
             level.addParticle(McSlimeParticles.GLOW.get(), x + (r.nextDouble() - 0.5) * 0.9 * scale, y + r.nextDouble() * scale,
                     z + (r.nextDouble() - 0.5) * 0.9 * scale, 0, 0.015, 0);
         }
-        if (s.hasSpecies(SlimeSpecies.FIRE) && r.nextInt(3) == 0) {
+        if (s.hasSpecies(SlimeSpecies.FIRE) && !s.isFireLit() && r.nextInt(8) == 0) {
+            level.addParticle(ParticleTypes.SMOKE, x + (r.nextDouble() - 0.5) * w, top, z + (r.nextDouble() - 0.5) * w, 0, 0.02, 0);
+        }
+        if (s.hasSpecies(SlimeSpecies.FIRE) && s.isFireLit() && r.nextInt(3) == 0) {
             level.addParticle(McSlimeParticles.EMBER.get(), x + (r.nextDouble() - 0.5) * w * 2, top, z + (r.nextDouble() - 0.5) * w * 2,
                     0, 0.03 + r.nextDouble() * 0.02, 0);
         }

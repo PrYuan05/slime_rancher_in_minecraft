@@ -1,0 +1,86 @@
+package com.pryuan.mcslime.block;
+
+import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * SR2 Incinerator: an open-topped furnace bowl. Food (fruit, veggies, meat) and chickens that land in it
+ * burn to Ash, which pours into an Ash Trough next to it (or pops out on top if there is none).
+ * Plorts thrown in just burn away. Right-click with food to burn it from your hand.
+ */
+public class IncineratorBlock extends Block implements EntityBlock {
+    private static final VoxelShape SHAPE = Shapes.join(Shapes.block(),
+            Block.box(2, 5, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
+
+    public IncineratorBlock(BlockBehaviour.Properties props) {
+        super(props.strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.NETHER_BRICKS).lightLevel(s -> 13));
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return SHAPE;
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        int ash = IncineratorBlockEntity.ashFor(stack);
+        if (ash < 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (level instanceof ServerLevel sl) {
+            int n = player.isShiftKeyDown() ? stack.getCount() : 1;
+            if (!player.getAbilities().instabuild) stack.shrink(n);
+            IncineratorBlockEntity.burnEffects(sl, pos);
+            IncineratorBlockEntity.outputAsh(sl, pos, ash * n);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new IncineratorBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide() || type != McSlimeBlockEntities.INCINERATOR.get()) return null;
+        return (lvl, pos, st, be) -> IncineratorBlockEntity.serverTick((ServerLevel) lvl, pos);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource r) {
+        if (r.nextInt(3) == 0) {
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, pos.getX() + 0.3 + r.nextDouble() * 0.4,
+                    pos.getY() + 0.4, pos.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.02, 0);
+        }
+        if (r.nextInt(6) == 0) {
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0, 0.04, 0);
+        }
+        if (r.nextInt(40) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FURNACE_FIRE_CRACKLE,
+                    SoundSource.BLOCKS, 0.6F, 1.0F, false);
+        }
+    }
+}

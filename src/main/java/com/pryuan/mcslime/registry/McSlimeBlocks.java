@@ -64,6 +64,10 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("giant_egg", com.pryuan.mcslime.block.GiantEggBlock::new);
 
     /** Crystal 史萊姆長在地上的晶簇（水槍可擊碎）。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.IncineratorBlock> INCINERATOR =
+            BLOCKS.registerBlock("incinerator", com.pryuan.mcslime.block.IncineratorBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.AshTroughBlock> ASH_TROUGH =
+            BLOCKS.registerBlock("ash_trough", com.pryuan.mcslime.block.AshTroughBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.CrystalSpikeBlock> CRYSTAL_SPIKE =
             BLOCKS.registerBlock("crystal_spike", com.pryuan.mcslime.block.CrystalSpikeBlock::new);
 

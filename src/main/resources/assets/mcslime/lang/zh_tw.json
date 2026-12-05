@@ -540,5 +540,11 @@
   "item.mcslime.gold_slime_spawn_egg": "黃金史萊姆生怪蛋",
   "item.mcslime.lucky_slime_spawn_egg": "幸運史萊姆生怪蛋",
   "message.mcslime.lucky_coins": "幸運史萊姆噴出了 %s 顆綠寶石！",
-  "subtitles.mcslime.rare_slime.poof": "稀有史萊姆：噗地消失"
+  "subtitles.mcslime.rare_slime.poof": "稀有史萊姆：噗地消失",
+  "block.mcslime.incinerator": "焚化爐",
+  "block.mcslime.ash_trough": "灰燼槽",
+  "item.mcslime.ash": "灰燼",
+  "message.mcslime.ash_trough.amount": "灰燼槽：%s / %s 份灰燼",
+  "message.mcslime.fire_snuffed": "火焰史萊姆離開灰燼太久，熄滅消失了……",
+  "subtitles.mcslime.fire_slime.extinguish": "火焰史萊姆的火被澆熄"
 }

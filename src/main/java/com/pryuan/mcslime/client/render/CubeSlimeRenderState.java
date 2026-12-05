@@ -26,6 +26,8 @@ public class CubeSlimeRenderState extends LivingEntityRenderState {
     public float twinBlend = 0.0F;
     /** 0..1: Ringtail sunlight stiffening progress (render a growing stone coat). */
     public float petrifyProg = 0.0F;
+    /** Fire: flame doused by water (hide the flame mantle). */
+    public boolean fireOut = false;
     /** Eating: ticks since the gulp started (-1 = not eating) and the swallowed food. */
     public float gulpT = -1.0F;
     public final net.minecraft.client.renderer.item.ItemStackRenderState gulpItem = new net.minecraft.client.renderer.item.ItemStackRenderState();

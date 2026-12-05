@@ -1166,6 +1166,17 @@ public final class StageCaptureHelper {
                             com.pryuan.mcslime.registry.McSlimeBlocks.CRYSTAL_SPIKE.get().defaultBlockState(), 3);
             });
         }
+        // 單獨核對 Fire 時，旁邊擺焚化爐＋灰燼槽（有灰燼）
+        if (t == 4 && all.length <= 3 && java.util.Arrays.asList(all).contains(com.pryuan.mcslime.slime.SlimeSpecies.FIRE)) {
+            server.execute(() -> {
+                ServerLevel lv = server.overworld();
+                var inc = net.minecraft.core.BlockPos.containing(-2.0, groundY, -1.2);
+                lv.setBlock(inc, com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get().defaultBlockState(), 3);
+                lv.setBlock(inc.east(), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
+                lv.setBlock(inc.east(2), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
+                if (lv.getBlockEntity(inc.east(2)) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity tr) tr.addAsh(10);
+            });
+        }
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;
         if (t < T0) return;
         if (idx >= all.length) { if (idx == all.length && ph == 0) mc.stop(); return; }

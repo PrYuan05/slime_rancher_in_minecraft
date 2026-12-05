@@ -115,6 +115,9 @@ public final class SlimeTraitMeshes {
     /**
      * 依主／副種族提交所有可組合 3D 特徵飾件（自動套用 §5.2 同槽位優先序染色與 §5.3 跨槽位避讓）。
      */
+    /** Set by the renderer right before {@link #submitAll}: the Fire slime's flame is doused (render thread only). */
+    public static boolean nextFireOut = false;
+
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
                                  SlimeSpecies primary, SlimeSpecies secondary,
                                  boolean isRadiant, boolean isNight,
@@ -141,6 +144,8 @@ public final class SlimeTraitMeshes {
                                  SlimeBodyMesh.Params shellP, float squash01,
                                  float animSec, int bodyLight, int overlay, SlimeFace.FaceParams faceIn) {
         final SlimeFace.FaceParams face = faceIn != null ? faceIn : SlimeFace.Expr.NEUTRAL.params;
+        final boolean fireOut = nextFireOut;
+        nextFireOut = false;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -377,7 +382,7 @@ public final class SlimeTraitMeshes {
                         if (hasCrystal) {
                             // (moving sparkles / swirls / sleep aura are now the mod's own particles: SlimeAbilities.clientTick)
                         }
-                        if (hasFire) {
+                        if (hasFire && !fireOut) {
                             emitFireFlameCrownAndEmbers(pose, vc, shellP, animSec, isNight ? 0.92f : 0.78f);
                         }
                         if (hasQuantum) {

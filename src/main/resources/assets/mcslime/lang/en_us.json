@@ -540,5 +540,11 @@
   "item.mcslime.gold_slime_spawn_egg": "Gold Slime Spawn Egg",
   "item.mcslime.lucky_slime_spawn_egg": "Lucky Slime Spawn Egg",
   "message.mcslime.lucky_coins": "The Lucky Slime burst into %s emeralds!",
-  "subtitles.mcslime.rare_slime.poof": "Rare slime poofs away"
+  "subtitles.mcslime.rare_slime.poof": "Rare slime poofs away",
+  "block.mcslime.incinerator": "Incinerator",
+  "block.mcslime.ash_trough": "Ash Trough",
+  "item.mcslime.ash": "Ash",
+  "message.mcslime.ash_trough.amount": "Ash Trough: %s / %s ash",
+  "message.mcslime.fire_snuffed": "A Fire Slime snuffed out away from its ash...",
+  "subtitles.mcslime.fire_slime.extinguish": "Fire Slime's flame goes out"
 }

@@ -69,6 +69,9 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     /** Twin: false = pink form, true = cerulean form (it phases between the two). */
     private static final EntityDataAccessor<Boolean> DATA_TWIN_BLUE =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Fire: ticks its flame stays out after a splash of water (0 = burning). */
+    private static final EntityDataAccessor<Integer> DATA_FIRE_OUT =
+            SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DATA_SPECIES =
             SynchedEntityData.defineId(BaseSlimeEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> DATA_EXPRESSION =
@@ -370,6 +373,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         super.defineSynchedData(builder);
         builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
         builder.define(DATA_TWIN_BLUE, false);
+        builder.define(DATA_FIRE_OUT, 0);
         builder.define(DATA_EXPRESSION, (byte) SlimeExpression.NEUTRAL.ordinal());
         builder.define(DATA_RADIANT, false);
         builder.define(DATA_FRIENDSHIP, 1);
@@ -439,6 +443,18 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     public boolean isTwinBlue() { return this.entityData.get(DATA_TWIN_BLUE); }
     public void setTwinBlue(boolean blue) { this.entityData.set(DATA_TWIN_BLUE, blue); }
+
+    /** Fire: is its flame burning right now (not doused by water)? */
+    public boolean isFireLit() { return this.entityData.get(DATA_FIRE_OUT) <= 0; }
+    public int getFireOutTicks() { return this.entityData.get(DATA_FIRE_OUT); }
+    public void setFireOutTicks(int t) { this.entityData.set(DATA_FIRE_OUT, Math.max(0, t)); }
+    /** Fire: how long it has been away from ash / heat (it snuffs out at {@link SlimeAbilities#FIRE_SNUFF_TICKS}). */
+    public int fireHomelessTicks = 0;
+
+    /** Splashed by the Vacpack water tank: puts out a Fire slime's flame for a while. */
+    public void splashWithWater() {
+        if (getSpecies() == SlimeSpecies.FIRE && this.level() instanceof ServerLevel sl) SlimeAbilities.extinguishFire(this, sl);
+    }
 
     /** Gold / Lucky: ticks left before a spotted rare slime poofs away (-1 = hasn't seen a rancher). */
     public int rareSpottedTicks = -1;
@@ -931,6 +947,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
         if (shadowVanishCooldown > 0) shadowVanishCooldown--;
         if (goldStruckCooldown > 0) goldStruckCooldown--;
+        if (getFireOutTicks() > 0 && !this.level().isClientSide()) setFireOutTicks(getFireOutTicks() - 1);
         tickGulp();
         if (this.level() instanceof ServerLevel tl) SlimeAbilities.tickTornado(this, tl);
         if (eatCooldown > 0) eatCooldown--;
@@ -1551,6 +1568,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         super.addAdditionalSaveData(out);
         out.putString("Species", getSpecies().getId());
         out.putBoolean("TwinBlue", isTwinBlue());
+        if (getSpecies() == SlimeSpecies.FIRE) out.putInt("FireHomeless", fireHomelessTicks);
         out.putBoolean("IsRadiant", isRadiant());
         out.putInt("FriendshipLevel", getFriendshipLevel());
         out.putInt("FriendshipPoints", friendshipPoints);
@@ -1568,6 +1586,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         super.readAdditionalSaveData(in);
         setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
         setTwinBlue(in.getBooleanOr("TwinBlue", isTwinBlue()));
+        fireHomelessTicks = in.getIntOr("FireHomeless", 0);
         setRadiant(in.getBooleanOr("IsRadiant", false));
         setFriendshipLevel(in.getIntOr("FriendshipLevel", 1));
         this.friendshipPoints = in.getIntOr("FriendshipPoints", 0);
