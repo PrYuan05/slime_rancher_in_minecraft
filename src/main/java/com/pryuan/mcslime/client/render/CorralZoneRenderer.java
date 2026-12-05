@@ -515,6 +515,17 @@ public final class CorralZoneRenderer {
                 for (float[] p : q)
                     vc.addVertex(pose, p[0], y, p[1]).setColor(1f, 1f, 1f, 1f).setUv(p[2], p[3])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+                // and the ragged edge up the side of the pile, where the ash meets the ground / dirt below it
+                float lo = Math.max(cell.y(), nbTop), hh = 0.25F;
+                float fx = -dx * 0.0025F, fz = -dz * 0.0025F;   // just outside the skirt (which sits 0.005 inside the cell)
+                for (int pass = 0; pass < 2; pass++) {
+                    float[] A = pass == 0 ? new float[]{ax + fx, az + fz} : new float[]{bx + fx, bz + fz}, B = pass == 0 ? new float[]{bx + fx, bz + fz} : new float[]{ax + fx, az + fz};
+                    float uA = pass == 0 ? 0F : 1F, uB = pass == 0 ? 1F : 0F;
+                    float[][] v4 = {{A[0], lo - 0.06F, A[1], uA, 0F}, {B[0], lo - 0.06F, B[1], uB, 0F}, {B[0], lo - 0.06F + hh, B[1], uB, 0.25F}, {A[0], lo - 0.06F + hh, A[1], uA, 0.25F}};
+                    for (float[] p : v4)
+                        vc.addVertex(pose, p[0], p[1], p[2]).setColor(1f, 1f, 1f, 1f).setUv(p[3], p[4])
+                                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
+                }
             }
         }
     }
@@ -524,6 +535,12 @@ public final class CorralZoneRenderer {
         var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
         int ar = IncineratorRenderer.top(IncineratorRenderer.ASH);
         float u0 = IncineratorRenderer.u0(ar), u1 = u0 + IncineratorRenderer.RW, v0 = IncineratorRenderer.v0(ar), v1 = v0 + IncineratorRenderer.RH;
+        // the side of the pile uses the ash's own side tile, kept half a texel clear of the tile edge (no bleeding / hatching),
+        // and shows each texel at its true size: 16 texels to the block, never stretched
+        int sr = IncineratorRenderer.ASH;
+        float inU = IncineratorRenderer.RW / 32F, inV = IncineratorRenderer.RH / 32F;
+        float su0 = IncineratorRenderer.u0(sr) + inU, su1 = IncineratorRenderer.u0(sr) + IncineratorRenderer.RW - inU;
+        float sv0 = IncineratorRenderer.v0(sr) + inV, sv1 = IncineratorRenderer.v0(sr) + IncineratorRenderer.RH - inV;
         java.util.Map<Long, EmberCell> byKey = new java.util.HashMap<>();
         java.util.Map<Long, Float> top = new java.util.HashMap<>();   // height of the pile in each cell: real block or virtual layer
         java.util.List<EmberCell> virt = new ArrayList<>();
@@ -576,7 +593,7 @@ public final class CorralZoneRenderer {
                 float ix = -dx * 0.005F, iz = -dz * 0.005F;   // nudged into this cell: never coplanar with the block face beside it (that flickered)
                 for (int pass = 0; pass < 2; pass++) {   // both windings, so it shows whichever way the buffer culls
                     float[] A = pass == 0 ? new float[]{ax + ix, az + iz} : new float[]{bx + ix, bz + iz}, Bp = pass == 0 ? new float[]{bx + ix, bz + iz} : new float[]{ax + ix, az + iz};
-                    float[][] q = {{A[0], lo, A[1], u0, v0 + hgt * (v1 - v0)}, {Bp[0], lo, Bp[1], u1, v0 + hgt * (v1 - v0)}, {Bp[0], y, Bp[1], u1, v0}, {A[0], y, A[1], u0, v0}};
+                    float[][] q = {{A[0], lo, A[1], su0, sv0 + Math.min(1F, hgt) * (sv1 - sv0)}, {Bp[0], lo, Bp[1], su1, sv0 + Math.min(1F, hgt) * (sv1 - sv0)}, {Bp[0], y, Bp[1], su1, sv0}, {A[0], y, A[1], su0, sv0}};
                     for (float[] p : q)
                         vc.addVertex(pose, p[0], p[1], p[2]).setColor(0.86f, 0.86f, 0.86f, 1f).setUv(p[3], p[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
                 }
