@@ -26,7 +26,7 @@ import net.minecraft.world.phys.AABB;
  *   <li>Food (fruit / veggies / meat) and chickens that land anywhere on the floor burn to Ash.</li>
  *   <li>Plorts and other slime goods just burn away; the Tarr is destroyed on contact.</li>
  *   <li>Other slimes burn while they stand in it; Fire slimes are at home (it counts as their habitat).</li>
- *   <li>Ash piles up on the incinerator floor as layers (max 16), then pops out as Ash items.</li>
+ *   <li>Ash piles up on the incinerator floor as layers (max 8), then pops out as Ash items.</li>
  * </ul>
  */
 public final class IncineratorSpace {
@@ -155,7 +155,7 @@ public final class IncineratorSpace {
                 BlockPos under = pos.below();
                 if (!level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP)) continue;
                 float f = 0.55F + 0.5F * (0.6F * cellNoise(x, z, 0) + 0.4F * cellNoise(x >> 1, z >> 1, 7));
-                float want = Math.min(16F, lv * f);
+                float want = Math.min((float) IncineratorBlockEntity.MAX_ASH, lv * f);
                 int target = !fits || lv <= 0 || want < 0.5F ? 0 : Math.max(1, Math.round(want));
                 BlockState cur = level.getBlockState(pos);
                 boolean isAsh = cur.is(layer);

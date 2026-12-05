@@ -422,8 +422,8 @@ public class CorralZoneSavedData extends SavedData {
         }
         // SR2 jump-over rule: if entity's feet are above wall top (or well below base), do not block horizontally
         // walls reach 1 block under the ground, so nothing can dig / slip underneath
-        // an incinerator floor can carry up to a full block of ash that slimes hop off, so its barrier stands one block taller
-        double wallTop = localBase + zone.wallHeight() + (zone.incinerator() ? 1.0 : 0.0);
+        // an incinerator floor carries up to half a block of ash that slimes hop off, so its barrier stands 0.6 taller
+        double wallTop = localBase + zone.wallHeight() + (zone.incinerator() ? 0.6 : 0.0);
         if (y < localBase - 1.5 || y >= wallTop) {
             return new BarrierResult(false, x, z, vx, vz);
         }

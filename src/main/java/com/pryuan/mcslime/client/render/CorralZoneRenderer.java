@@ -294,44 +294,100 @@ public final class CorralZoneRenderer {
         return c.has();
     }
 
-    private record EmberCache(float[] cells, long at) {}
+    /** One ember patch: the part of a block cell that lies inside the corral, as a polygon (x, z pairs) at the cell's ground height. */
+    private record EmberCell(float x, float y, float z, float[] pts) {}
+    private record EmberCache(java.util.List<EmberCell> cells, long at) {}
     private static final java.util.Map<String, EmberCache> EMBER_CACHE = new java.util.HashMap<>();
 
-    /** Ember floor: one glowing quad on top of the ground in every block cell inside the corral (heights cached ~2 s). */
+    /** The corral outline as a polygon (a circle becomes a 64-gon). */
+    private static double[][] zoneOutline(CorralZoneSavedData.CorralZone zone) {
+        if (zone.circle()) {
+            double[][] o = new double[64][];
+            for (int i = 0; i < 64; i++) o[i] = new double[]{zone.centerX() + zone.radius() * Math.cos(i * Math.PI / 32), zone.centerZ() + zone.radius() * Math.sin(i * Math.PI / 32)};
+            return o;
+        }
+        double[][] o = new double[zone.vertices().size()][];
+        for (int i = 0; i < o.length; i++) o[i] = new double[]{zone.vertices().get(i).x(), zone.vertices().get(i).z()};
+        return o;
+    }
+
+    /** Sutherland-Hodgman: the corral outline clipped to the cell square [x, x+1] x [z, z+1]. */
+    private static java.util.List<double[]> clipToCell(double[][] poly, double x, double z) {
+        java.util.List<double[]> cur = new ArrayList<>(java.util.Arrays.asList(poly));
+        for (int edge = 0; edge < 4 && !cur.isEmpty(); edge++) {
+            java.util.List<double[]> out = new ArrayList<>();
+            for (int i = 0; i < cur.size(); i++) {
+                double[] p = cur.get(i), q = cur.get((i + 1) % cur.size());
+                double dp = edgeDist(edge, p, x, z), dq = edgeDist(edge, q, x, z);
+                if (dp >= 0) out.add(p);
+                if ((dp >= 0) != (dq >= 0)) {
+                    double t = dp / (dp - dq);
+                    out.add(new double[]{p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t});
+                }
+            }
+            cur = out;
+        }
+        return cur;
+    }
+
+    private static double edgeDist(int edge, double[] p, double x, double z) {
+        return switch (edge) { case 0 -> p[0] - x; case 1 -> x + 1 - p[0]; case 2 -> p[1] - z; default -> z + 1 - p[1]; };
+    }
+
+    /**
+     * Ember floor: every part of the floor that lies inside the corral, cut exactly along the corral outline (so it never
+     * pokes out past the curb and never leaves a bare strip beside it), at the ground height of each block (cached ~2 s).
+     */
     private static void emitEmberFloor(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level,
                                        CorralZoneSavedData.CorralZone zone, int ashLayers) {
         long now = System.currentTimeMillis();
         EmberCache c = EMBER_CACHE.get(zone.id());
         if (c == null || now - c.at() > 2000L) {
             net.minecraft.world.phys.AABB bb = com.pryuan.mcslime.ranch.IncineratorSpace.bounds(zone);
-            List<Float> cells = new ArrayList<>();
+            double[][] outline = zoneOutline(zone);
+            java.util.List<EmberCell> cells = new ArrayList<>();
             for (int x = (int) Math.floor(bb.minX); x <= (int) Math.floor(bb.maxX); x++) {
                 for (int z = (int) Math.floor(bb.minZ); z <= (int) Math.floor(bb.maxZ); z++) {
-                    if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
-                    double gy = CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY());
+                    java.util.List<double[]> poly = clipToCell(outline, x, z);
+                    if (poly.size() < 3) continue;
+                    double area = 0;
+                    for (int i = 0; i < poly.size(); i++) { double[] p = poly.get(i), q = poly.get((i + 1) % poly.size()); area += p[0] * q[1] - q[0] * p[1]; }
+                    if (Math.abs(area) < 0.02) continue;
+                    if (area > 0) java.util.Collections.reverse(poly);   // the quads below face up when the shoelace sum is negative
+                    // a cell's centre may lie outside an L/slanted corral: take the ground at the centre of the clipped patch
+                    double cx = 0, cz = 0;
+                    for (double[] p : poly) { cx += p[0]; cz += p[1]; }
+                    cx /= poly.size(); cz /= poly.size();
+                    double gy = CorralZoneSavedData.groundY(level, Math.floor(cx) + 0.5, Math.floor(cz) + 0.5, zone.baseY());
                     var below = net.minecraft.core.BlockPos.containing(x, gy - 1, z);
                     if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) continue;
-                    cells.add((float) x); cells.add((float) gy); cells.add((float) z);
+                    float[] pts = new float[poly.size() * 2];
+                    for (int i = 0; i < poly.size(); i++) { pts[i * 2] = (float) poly.get(i)[0]; pts[i * 2 + 1] = (float) poly.get(i)[1]; }
+                    cells.add(new EmberCell(x, (float) gy, z, pts));
                 }
             }
-            float[] arr = new float[cells.size()];
-            for (int i = 0; i < arr.length; i++) arr[i] = cells.get(i);
-            c = new EmberCache(arr, now);
+            c = new EmberCache(cells, now);
             EMBER_CACHE.put(zone.id(), c);
         }
-        float[] a = c.cells();
-        for (int i = 0; i < a.length; i += 3) {
-            float x = a[i], y = a[i + 1] + 0.012F, z = a[i + 2];
+        int er = IncineratorRenderer.top(IncineratorRenderer.EMBER);
+        float u0 = IncineratorRenderer.u0(er), u1 = u0 + IncineratorRenderer.RW, v0 = IncineratorRenderer.v0(er), v1 = v0 + IncineratorRenderer.RH;
+        for (EmberCell cell : c.cells()) {
+            float y = cell.y() + 0.012F;
             // vary the tile orientation by cell so the speckles don't line up
-            int rot = Math.floorMod((int) x * 31 + (int) z * 17, 4);
-            int er = IncineratorRenderer.top(IncineratorRenderer.EMBER);
-            float u0 = IncineratorRenderer.u0(er), u1 = u0 + IncineratorRenderer.RW, v0 = IncineratorRenderer.v0(er), v1 = v0 + IncineratorRenderer.RH;
-            float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
-            float[] p0 = uv[rot], p1 = uv[(rot + 1) % 4], p2 = uv[(rot + 2) % 4], p3 = uv[(rot + 3) % 4];
-            vc.addVertex(pose, x, y, z + 1).setColor(1f, 1f, 1f, 1f).setUv(p0[0], p0[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
-            vc.addVertex(pose, x + 1, y, z + 1).setColor(1f, 1f, 1f, 1f).setUv(p1[0], p1[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
-            vc.addVertex(pose, x + 1, y, z).setColor(1f, 1f, 1f, 1f).setUv(p2[0], p2[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
-            vc.addVertex(pose, x, y, z).setColor(1f, 1f, 1f, 1f).setUv(p3[0], p3[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            int rot = Math.floorMod((int) cell.x() * 31 + (int) cell.z() * 17, 4);
+            int n = cell.pts().length / 2;
+            float[][] v = new float[n][5];
+            for (int i = 0; i < n; i++) {
+                float px = cell.pts()[i * 2], pz = cell.pts()[i * 2 + 1];
+                float s = px - cell.x(), t = 1F - (pz - cell.z());
+                for (int r = 0; r < rot; r++) { float ns = 1F - t, nt = s; s = ns; t = nt; }
+                v[i] = new float[]{px, pz, u0 + s * (u1 - u0), v0 + t * (v1 - v0)};
+            }
+            for (int i = 1; i + 1 < n; i++) {   // fan of triangles written as quads with a repeated vertex
+                float[][] tri = {v[0], v[i], v[i + 1], v[i + 1]};
+                for (float[] q : tri)
+                    vc.addVertex(pose, q[0], y, q[1]).setColor(1f, 1f, 1f, 1f).setUv(q[2], q[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            }
         }
         // the ash itself is real Ash Layer blocks placed by IncineratorSpace.syncAsh
     }

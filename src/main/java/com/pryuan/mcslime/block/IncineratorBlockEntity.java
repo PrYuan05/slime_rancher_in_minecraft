@@ -33,7 +33,7 @@ public class IncineratorBlockEntity extends BlockEntity {
     public static final int ASH_PER_CHICKEN = 2;
 
     /** Most ash the incinerator floor holds: 16 layers of 1. The floor shows it as ash layers rising over the embers. */
-    public static final int MAX_ASH = 16;
+    public static final int MAX_ASH = 8;
     public static final int ASH_PER_LAYER = 1;
 
     private int ashStored;
@@ -49,8 +49,8 @@ public class IncineratorBlockEntity extends BlockEntity {
 
     public int getAshStored() { return ashStored; }
 
-    /** Whole ash layers (0..16) on the floor. */
-    public int getAshLayers() { return Math.min(16, (ashStored + ASH_PER_LAYER - 1) / ASH_PER_LAYER); }
+    /** Whole ash layers (0..8) on the floor. */
+    public int getAshLayers() { return Math.min(MAX_ASH, (ashStored + ASH_PER_LAYER - 1) / ASH_PER_LAYER); }
 
     /** Adds ash up to the maximum; returns how much was taken. */
     public int addAsh(int n) {

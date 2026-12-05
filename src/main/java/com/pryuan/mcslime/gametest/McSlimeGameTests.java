@@ -294,11 +294,11 @@ public final class McSlimeGameTests {
         }
         if (!fire.isAlive()) { helper.fail("fire slimes must not burn in the incinerator space"); return; }
         if (!habitat) { helper.fail("incinerator space should be fire habitat"); return; }
-        // the floor keeps the ash the troughs could not take, up to its maximum, shown as up to 16 layers
+        // the floor keeps the ash the troughs could not take, up to its maximum, shown as up to 8 layers
         com.pryuan.mcslime.ranch.IncineratorSpace.outputAsh(level, center, zone, 700);
         if (!(level.getBlockEntity(center) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib)
-                || ib.getAshStored() != com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH || ib.getAshLayers() != 16) {
-            helper.fail("incinerator floor should hold its maximum ash as 16 layers"); return;
+                || ib.getAshStored() != com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH || ib.getAshLayers() != 8) {
+            helper.fail("incinerator floor should hold its maximum ash as 8 layers"); return;
         }
         // the floor ash is real Ash Layer blocks, and they do not lift the corral's ground
         data.addZone(zone);
@@ -306,7 +306,7 @@ public final class McSlimeGameTests {
         var side = center.east();
         double gAfter = com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, side.getX() + 0.5, side.getZ() + 0.5, zone.baseY());
         data.removeZone(zone.id());
-        if (!level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get())) { helper.fail("16 ash should pile real ash layer blocks on the floor, got " + level.getBlockState(side)); return; }
+        if (!level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get())) { helper.fail("8 ash should pile real ash layer blocks on the floor, got " + level.getBlockState(side)); return; }
         if (gAfter != side.getY()) { helper.fail("ash layers must not raise the corral ground (" + gAfter + " vs " + side.getY() + ")"); return; }
         // digging a floor layer out empties that cell for good and the store shrinks by what it held
         {
@@ -322,7 +322,7 @@ public final class McSlimeGameTests {
             if (now != Math.min(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH, before - mined + 1)) { helper.fail("mining " + mined + " layers should shrink the store, " + before + " -> " + now); return; }
             ib.addAsh(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH);
         }
-        if (ib.takeAsh(2) != 2 || ib.getAshLayers() != 14) { helper.fail("taking 2 ash should leave 14 layers, got " + ib.getAshLayers()); return; }
+        if (ib.takeAsh(2) != 2 || ib.getAshLayers() != 6) { helper.fail("taking 2 ash should leave 6 layers, got " + ib.getAshLayers()); return; }
         // a hungry fire slime standing in the space eats one floor layer
         data.addZone(zone);
         fire.setNoAi(false);
@@ -331,7 +331,7 @@ public final class McSlimeGameTests {
         for (int i = 0; i < 25; i++) { fire.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(fire, level); }
         boolean zAt = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, fire.getX(), fire.getY(), fire.getZ()) != null;
         data.removeZone(zone.id());
-        if (ib.getAshLayers() != 13) { helper.fail("zAt=" + zAt + " noAi=" + fire.isNoAi() + " tc=" + fire.tickCount + " hung=" + fire.isHungry() + " fire slime should eat one floor ash layer, layers=" + ib.getAshLayers() + " hunger=" + fire.getHunger() + " alive=" + fire.isAlive() + " zoneAt=" + (com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, fire.getX(), fire.getY(), fire.getZ()) != null) + " pos=" + fire.position() + " c=" + center); return; }
+        if (ib.getAshLayers() != 5) { helper.fail("zAt=" + zAt + " noAi=" + fire.isNoAi() + " tc=" + fire.tickCount + " hung=" + fire.isHungry() + " fire slime should eat one floor ash layer, layers=" + ib.getAshLayers() + " hunger=" + fire.getHunger() + " alive=" + fire.isAlive() + " zoneAt=" + (com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, fire.getX(), fire.getY(), fire.getZ()) != null) + " pos=" + fire.position() + " c=" + center); return; }
         com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(level, zone);
         if (!level.getBlockState(center).is(net.minecraft.world.level.block.Blocks.SNOW)) { helper.fail("removing the incinerator should put the snow back, got " + level.getBlockState(center)); return; }
         // ash on the ground: layers stack like snow and count as Fire habitat
@@ -378,7 +378,7 @@ public final class McSlimeGameTests {
             com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(level, zl);
             var cz = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(level, zl);
             if (!(level.getBlockEntity(cz) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibz)) { data.removeZone(zl.id()); helper.fail("L-shaped zone needs its incinerator"); return; }
-            ibz.addAsh(16);
+            ibz.addAsh(8);
             int placed = 0;
             String bad = null;
             for (int x = 0; x < 9 && bad == null; x++) for (int z = 0; z < 9 && bad == null; z++) {
