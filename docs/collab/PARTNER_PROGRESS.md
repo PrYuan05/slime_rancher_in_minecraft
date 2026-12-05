@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:18:07 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:21:41 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `af96972` (`af96972386601eb8f350cdb5d60904cb731211fb`)
+- **HEAD Commit**: `f53e7ca` (`f53e7ca4be8fc43308ebf6990868b5be375b3a7a`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -110,6 +110,7 @@ M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
 M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
 D	src/main/resources/assets/mcslime/blockstates/ash_trough.json
+D	src/main/resources/assets/mcslime/items/ash_layer.json
 D	src/main/resources/assets/mcslime/items/ash_trough.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
@@ -118,12 +119,16 @@ D	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
 D	src/main/resources/assets/mcslime/models/item/ash_trough.json
 M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 M	src/main/resources/assets/mcslime/textures/entity/slime/cotton_slime.png
+M	src/main/resources/data/mcslime/loot_table/blocks/ash_layer.json
 D	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
+D	src/main/resources/data/mcslime/recipe/ash_layer.json
 D	src/main/resources/data/mcslime/recipe/ash_trough.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `f53e7ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `b733b57` (2026-12-05) feat: merge Ash item and Ash Layer (placing ash piles layers) — Claude
 - `af96972` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `538513a` (2026-12-05) feat: wider incinerator burn range; only wood and food make ash, other items burn away — Claude
 - `bdbad8e` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -132,6 +137,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `aa3b7d8` (2026-12-05) feat: incinerator floor ash stacks faster (8 per layer) and fire slimes eat floor layers — Claude
 - `2924607` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `e0ddf54` (2026-12-05) test: end-to-end incinerator burn capture (MCSLIME_INC_BURN) — Claude
-- `0aa8be8` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `74d2c36` (2026-12-05) art: restore original pale khaki cotton body and ear/tail colours — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
