@@ -73,18 +73,20 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:19:34 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:23:11 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `978372e` (`978372ea16b3042a9b1560526bea45a18b78d8bc`)
+- **HEAD Commit**: `d8d5dab` (`d8d5dab511a727b3acfcad90b578ffdf80469ce1`)
 - **Base `origin/main` Commit**: `fc2225a` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
 M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
 - `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
 - `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
@@ -94,5 +96,4 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 - `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
 - `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
 - `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
-- `281ea02` (2026-12-04) art: phosphor belly as surface glow, 3D muzzle mouths for Saber/Hunter, two-U open mouth shape — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
