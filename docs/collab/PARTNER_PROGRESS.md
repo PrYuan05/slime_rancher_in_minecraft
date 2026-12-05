@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:51:42 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:56:39 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `9c69bbc` (`9c69bbc68533cec0d2b9a3712d1f050de44f6009`)
+- **HEAD Commit**: `7072c19` (`7072c19f0ce861f3b600dfebf1d2116a15b366ae`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -93,6 +93,8 @@ A	docs/collab/incinerator_ash_clearance.png
 A	docs/collab/incinerator_ash_floor.png
 A	docs/collab/incinerator_ash_uneven.png
 A	docs/collab/incinerator_burn_e2e.png
+A	docs/collab/incinerator_ember_clipped.png
+A	docs/collab/incinerator_ember_clipped_L.png
 A	docs/collab/incinerator_legs.png
 A	docs/collab/saber_tusks_v2.png
 M	src/main/java/com/pryuan/mcslime/block/AshLayerBlock.java
@@ -120,6 +122,9 @@ D	src/main/resources/assets/mcslime/items/ash_layer.json
 D	src/main/resources/assets/mcslime/items/ash_trough.json
 M	src/main/resources/assets/mcslime/lang/en_us.json
 M	src/main/resources/assets/mcslime/lang/zh_tw.json
+M	src/main/resources/assets/mcslime/models/block/ash_fringe.json
+M	src/main/resources/assets/mcslime/models/block/ash_fringe_corner.json
+M	src/main/resources/assets/mcslime/models/block/ash_fringe_down.json
 D	src/main/resources/assets/mcslime/models/block/ash_trough.json
 D	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
 D	src/main/resources/assets/mcslime/models/item/ash_trough.json
@@ -133,6 +138,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `7072c19` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `a950b76` (2026-12-05) feat: ember floor clipped to the corral outline, fringe over embers, ash max 8 layers — Claude
 - `9c69bbc` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `6bb5e22` (2026-12-05) fix: incinerator corral barrier one block taller so slimes cannot hop out off the ash pile — Claude
 - `bfc0783` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -141,6 +148,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `be0e7fd` (2026-12-05) fix: resync incinerator floor ash blocks periodically and clamp old saves — Claude
 - `c36f300` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `de2dc94` (2026-12-05) feat: dug-out incinerator ash cells stay empty and shrink the store — Claude
-- `d9b94ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `f4b70f0` (2026-12-05) feat: incinerator floor ash as real Ash Layer blocks, 1 ash = 1 layer, corral height unaffected — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
