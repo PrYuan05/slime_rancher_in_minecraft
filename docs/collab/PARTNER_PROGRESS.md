@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:54:43 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 11:58:31 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `003018c` (`003018cc5c0af1f4517770955fd44a62d6860233`)
+- **HEAD Commit**: `04f5cc5` (`04f5cc513f58ca6b9648c0f5f5e8a3843b6787d7`)
 - **Base `origin/main` Commit**: `98b88a6` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -111,6 +111,9 @@ M	src/main/resources/assets/mcslime/lang/zh_tw.json
 M	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare.json
 M	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare_baited.json
 A	src/main/resources/assets/mcslime/models/block/ash_fringe.json
+A	src/main/resources/assets/mcslime/models/block/ash_fringe_corner.json
+A	src/main/resources/assets/mcslime/models/block/ash_fringe_down.json
+A	src/main/resources/assets/mcslime/models/block/ash_fringe_wall.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height1.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height10.json
 A	src/main/resources/assets/mcslime/models/block/ash_layer_height11.json
@@ -140,6 +143,7 @@ M	src/main/resources/assets/mcslime/models/block/refinery_formed_chimneys.json
 M	src/main/resources/assets/mcslime/models/block/slime_music_box_tower.json
 M	src/main/resources/assets/mcslime/models/block/sprinkler.json
 A	src/main/resources/assets/mcslime/textures/block/ash_fringe.png
+A	src/main/resources/assets/mcslime/textures/block/ash_fringe_corner.png
 A	src/main/resources/assets/mcslime/textures/block/ash_layer_side.png
 A	src/main/resources/assets/mcslime/textures/block/ash_layer_top.png
 A	src/main/resources/assets/mcslime/textures/block/gordo_snare_advanced_top.png
@@ -147,12 +151,14 @@ A	src/main/resources/assets/mcslime/textures/block/gordo_snare_master_top.png
 A	src/main/resources/assets/mcslime/textures/block/gordo_snare_novice_top.png
 M	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
 M	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
+M	src/main/resources/assets/mcslime/textures/item/ash.png
 A	src/main/resources/data/mcslime/loot_table/blocks/ash_layer.json
 A	src/main/resources/data/mcslime/recipe/ash_layer.json
 A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `04f5cc5` (2026-12-05) feat: ash fringe corners and terrain-following edges; framed ash item icon — Claude
 - `003018c` (2026-12-05) feat: ash layer up to 16 high with feathered edges, remove ash block — Claude
 - `0e6d24f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -162,5 +168,4 @@ A	src/main/resources/data/minecraft/tags/block/mineable/shovel.json
 - `5670c0e` (2026-12-05) fix: market board and price sign mount flat on the clicked wall face — Claude
 - `6103a8f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `7ed551a` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `e31e9f5` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
