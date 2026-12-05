@@ -141,7 +141,15 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
             float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
             float nx = (float) Math.cos((a0 + a1) / 2), nz = (float) Math.sin((a0 + a1) / 2);
             // simple baked side light so the round shape reads even when self-lit
-            float shade = 0.82F + 0.18F * (0.5F + 0.5F * (nx * 0.6F - nz * 0.8F));
+            float shade = 0.90F + 0.10F * (0.5F + 0.5F * (nx * 0.6F - nz * 0.8F));
+            if (shadeStripes) {
+                // wrap the texture once around the core (1/12 per face, half its height) so the stripes stay diagonal
+                float uA = ua + 0.25F * i / SIDES, uB = ua + 0.25F * (i + 1) / SIDES;
+                quad(pose, vc, c0 * rBottom, y0, s0 * rBottom, c1 * rBottom, y0, s1 * rBottom,
+                        c1 * rTop, y1, s1 * rTop, c0 * rTop, y1, s0 * rTop,
+                        uA, va + 0.25F, uB, va, r * shade, g * shade, b * shade, 1.0F, nx, 0, nz, light);
+                continue;
+            }
             quad(pose, vc, c0 * rBottom, y0, s0 * rBottom, c1 * rBottom, y0, s1 * rBottom,
                     c1 * rTop, y1, s1 * rTop, c0 * rTop, y1, s0 * rTop,
                     ua, va + 0.5F, ua + 0.25F, va, r * shade, g * shade, b * shade, 1.0F, nx, 0, nz, light);
@@ -207,10 +215,10 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         float ua = u0(region), va = v0(region);
         // outer face (brightest), two side faces, top
         face(pose, vc, b[3], b[2], u[2], u[3], ua, va, 1.0F, c, 0.3F, s, light);
-        face(pose, vc, b[2], b[1], u[1], u[2], ua, va, 0.80F, tx, 0, tz, light);
-        face(pose, vc, b[0], b[3], u[3], u[0], ua, va, 0.80F, -tx, 0, -tz, light);
+        face(pose, vc, b[2], b[1], u[1], u[2], ua, va, 0.92F, tx, 0, tz, light);
+        face(pose, vc, b[0], b[3], u[3], u[0], ua, va, 0.92F, -tx, 0, -tz, light);
         face(pose, vc, u[0], u[3], u[2], u[1], ua, va, 0.95F, 0, 1, 0, light);
-        face(pose, vc, b[1], b[0], u[0], u[1], ua, va, 0.65F, -c, 0, -s, light);
+        face(pose, vc, b[1], b[0], u[0], u[1], ua, va, 0.85F, -c, 0, -s, light);
     }
 
     private static void face(PoseStack.Pose pose, VertexConsumer vc, float[] p0, float[] p1, float[] p2, float[] p3,
@@ -223,7 +231,7 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
                     int region, float tint, int light) {
         float ua = u0(region), va = v0(region), ub = ua + 0.25F, vb = va + 0.5F;
         quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, ua, va, ub, vb, tint, tint, tint, 1, 0, 1, 0, light);
-        float sd = tint * 0.8F;
+        float sd = tint * 0.92F;
         quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, ua, vb, ub, va + 0.45F, sd, sd, sd, 1, 0, 0, -1, light);
         quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, ua, vb, ub, va + 0.45F, sd, sd, sd, 1, 0, 0, 1, light);
         quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, ua, vb, ub, va + 0.45F, sd, sd, sd, 1, -1, 0, 0, light);
@@ -235,10 +243,18 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
                      float x2, float y2, float z2, float x3, float y3, float z3,
                      float ua, float va, float ub, float vb,
                      float r, float g, float b, float a, float nx, float ny, float nz, int light) {
-        vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(ua, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(ub, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(ub, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(ua, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        // normal always up: shading is baked into the colours, so white parts stay white in daylight (world light still darkens at night)
+        if (CorralZoneRenderer.windsAgainst(x0, y0, z0, x1, y1, z1, x3, y3, z3, nx, ny, nz)) {   // keep faces front-facing
+            vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(ua, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(ua, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(ub, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(ub, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            return;
+        }
+        vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(ua, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(ub, va).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(ub, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(ua, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
     }
 
     /** Overload taking an atlas region instead of explicit UVs (flame tongues). */
@@ -247,6 +263,7 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
                      float x2, float y2, float z2, float x3, float y3, float z3,
                      int region, float r, float g, float b, float a, float nx, float ny, float nz, int light) {
         float ua = u0(region), va = v0(region);
-        quad(pose, vc, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, ua, va + 0.5F, ua + 0.25F, va, r, g, b, a, nx, ny, nz, light);
+        float sh = CorralZoneRenderer.shadeFor(nx, ny, nz);
+        quad(pose, vc, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, ua, va + 0.5F, ua + 0.25F, va, r * sh, g * sh, b * sh, a, nx, ny, nz, light);
     }
 }

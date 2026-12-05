@@ -25,6 +25,11 @@ public final class CorralZoneRenderer {
     private static final Identifier TEX_GLASS = McSlimeMod.id("textures/block/barrier_glass.png");
 
     private static final int FULL_BRIGHT = 0x00F000F0;
+    /**
+     * Light for the wall part being emitted: the real world light at that post, so walls show their true colours by day
+     * and only darken at night (set inside the deferred emit loops, which run one after another on the render thread).
+     */
+    private static int wallLight = FULL_BRIGHT;
     private static final int CYL_SIDES = 16;
 
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
@@ -38,17 +43,22 @@ public final class CorralZoneRenderer {
         poseStack.pushPose();
         poseStack.translate(-cam.x, -cam.y, -cam.z);
 
-        net.minecraft.world.level.BlockGetter level = net.minecraft.client.Minecraft.getInstance().level;
+        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) { poseStack.popPose(); return; }
         // every post stands on the ground where it is; walls slope between neighbouring posts.
         // If a corral device tower (Auto-Feeder / Plort Collector / Music Box) is mounted on a post,
         // snap that post vertex to the tower's exact block center (bx + 0.5, bz + 0.5) so the post & glass align dead-center!
         java.util.Map<CorralZoneSavedData.CorralZone, double[]> heights = new java.util.HashMap<>();
         java.util.Map<CorralZoneSavedData.CorralZone, List<CorralZoneSavedData.Vertex2D>> snappedPts = new java.util.HashMap<>();
+        java.util.Map<CorralZoneSavedData.CorralZone, int[]> lights = new java.util.HashMap<>();
         for (CorralZoneSavedData.CorralZone zone : zones) {
             double[] ys = CorralZoneSavedData.postBaseYs(level, zone);
             heights.put(zone, ys);
-            snappedPts.put(zone, resolveSnappedPostPoints(level, zone, ys));
+            List<CorralZoneSavedData.Vertex2D> sp = resolveSnappedPostPoints(level, zone, ys);
+            snappedPts.put(zone, sp);
+            int[] li = new int[sp.size()];
+            for (int i = 0; i < li.length; i++) li[i] = lightAt(level, sp.get(i).x(), ys[i], sp.get(i).z());
+            lights.put(zone, li);
         }
 
         // 1. Opaque 16-sided blue+lime posts
@@ -58,9 +68,10 @@ public final class CorralZoneRenderer {
                 double[] ys = heights.get(zone);
                 for (int i = 0; i < pts.size(); i++) {
                     CorralZoneSavedData.Vertex2D p = pts.get(i);
+                    wallLight = lights.get(zone)[i];
                     float y0 = (float) ys[i];
                     float postTop = y0 + (float) zone.wallHeight() + 0.35F;
-                    emitCylinder(pose, vc, (float) p.x(), y0 - 1.0F, (float) p.z(), 0.145F, postTop - (y0 - 1.0F), FULL_BRIGHT);
+                    emitCylinder(pose, vc, (float) p.x(), y0 - 1.0F, (float) p.z(), 0.145F, postTop - (y0 - 1.0F), wallLight);
                 }
             }
         });
@@ -75,14 +86,15 @@ public final class CorralZoneRenderer {
                 for (int i = 0; i < n; i++) {
                     CorralZoneSavedData.Vertex2D a = pts.get(i);
                     CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
+                    wallLight = lights.get(zone)[i];
                     float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
                     float postTop = ya + (float) zone.wallHeight() + 0.35F;
                     emitBox(pose, vc, (float) a.x() - 0.19F, ya, (float) a.z() - 0.19F,
-                            (float) a.x() + 0.19F, ya + 0.25F, (float) a.z() + 0.19F, FULL_BRIGHT);
+                            (float) a.x() + 0.19F, ya + 0.25F, (float) a.z() + 0.19F, wallLight);
                     emitBox(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
-                            (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, FULL_BRIGHT);
+                            (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, wallLight);
                     emitWallStrip(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            ya, yb, 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, FULL_BRIGHT);
+                            ya, yb, 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, wallLight);
                 }
             }
         });
@@ -98,12 +110,13 @@ public final class CorralZoneRenderer {
                     for (int i = 0; i < n; i++) {
                         CorralZoneSavedData.Vertex2D a = pts.get(i);
                         CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
+                        wallLight = lights.get(zone)[i];
                         float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
                         float postTop = ya + (float) zone.wallHeight() + 0.35F;
                         IncineratorRenderer.box(pose, vc, (float) a.x() - 0.26F, ya, (float) a.z() - 0.26F,
-                                (float) a.x() + 0.26F, ya + 0.5F, (float) a.z() + 0.26F, IncineratorRenderer.BLUE, 1.0F, FULL_BRIGHT);
+                                (float) a.x() + 0.26F, ya + 0.5F, (float) a.z() + 0.26F, IncineratorRenderer.BLUE, 1.0F, wallLight);
                         IncineratorRenderer.box(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
-                                (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, IncineratorRenderer.WHITE, 1.0F, FULL_BRIGHT);
+                                (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, IncineratorRenderer.WHITE, 1.0F, wallLight);
                         emitIncineratorCurb(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(), ya, yb, i);
                     }
                     emitEmberFloor(pose, vc, level, zone);
@@ -123,10 +136,11 @@ public final class CorralZoneRenderer {
                 for (int i = 0; i < n; i++) {
                     CorralZoneSavedData.Vertex2D a = pts.get(i);
                     CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
+                    wallLight = lights.get(zone)[i];
                     float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
                     // glass runs 1 block into the ground (visible where the ground is dug away)
                     emitGlassQuad(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.85F, FULL_BRIGHT);
+                            ya - 1.0F, yb - 1.0F, ya + h, yb + h, 0.5F, wallLight);
                 }
                 if (zone.airNet()) emitAirNet(pose, vc, zone, pts, ys, h + 0.05F);
                 if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, ys, h + 0.45F);
@@ -134,6 +148,18 @@ public final class CorralZoneRenderer {
         });
 
         poseStack.popPose();
+    }
+
+    /** World light (block + sky) just above the ground at a post. */
+    private static int lightAt(net.minecraft.client.multiplayer.ClientLevel level, double x, double y, double z) {
+        net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.containing(x, y + 0.5, z);
+        int block = 0, sky = 0;
+        for (int dy = 0; dy <= 2; dy++) {
+            net.minecraft.core.BlockPos q = p.above(dy);
+            block = Math.max(block, level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, q));
+            sky = Math.max(sky, level.getBrightness(net.minecraft.world.level.LightLayer.SKY, q));
+        }
+        return net.minecraft.util.LightCoordsUtil.pack(block, sky);
     }
 
     private record EmberCache(float[] cells, long at) {}
@@ -191,11 +217,11 @@ public final class CorralZoneRenderer {
             float yA = ya + (yb - ya) * t0, yB = ya + (yb - ya) * t1;
             int side = (index % 2 == 0 && k == segs / 2) ? IncineratorRenderer.PLATE : IncineratorRenderer.CURB;
             IncineratorRenderer.quad(pose, vc, ax + nx, yA - 0.1F, az + nz, bx + nx, yB - 0.1F, bz + nz, bx + nx, yB + h, bz + nz, ax + nx, yA + h, az + nz,
-                    side, 1, 1, 1, 1, nx, 0, nz, FULL_BRIGHT);
+                    side, 1, 1, 1, 1, nx, 0, nz, wallLight);
             IncineratorRenderer.quad(pose, vc, bx - nx, yB - 0.1F, bz - nz, ax - nx, yA - 0.1F, az - nz, ax - nx, yA + h, az - nz, bx - nx, yB + h, bz - nz,
-                    IncineratorRenderer.CURB, 1, 1, 1, 1, -nx, 0, -nz, FULL_BRIGHT);
+                    IncineratorRenderer.CURB, 1, 1, 1, 1, -nx, 0, -nz, wallLight);
             IncineratorRenderer.quad(pose, vc, ax - nx, yA + h, az - nz, bx - nx, yB + h, bz - nz, bx + nx, yB + h, bz + nz, ax + nx, yA + h, az + nz,
-                    IncineratorRenderer.WHITE, 1, 1, 1, 1, 0, 1, 0, FULL_BRIGHT);
+                    IncineratorRenderer.WHITE, 1, 1, 1, 1, 0, 1, 0, wallLight);
         }
     }
 
@@ -265,7 +291,7 @@ public final class CorralZoneRenderer {
                     float y0 = (float) CorralZoneSavedData.baseAt(zone, ys, gx, gz) + lift;
                     float y1 = (float) CorralZoneSavedData.baseAt(zone, ys, gx, gz + 0.5) + lift;
                     quad(pose, vc, (float) gx - w, y0, (float) gz, (float) gx + w, y0, (float) gz, (float) gx + w, y1, (float) gz + 0.5F,
-                            (float) gx - w, y1, (float) gz + 0.5F, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, FULL_BRIGHT);
+                            (float) gx - w, y1, (float) gz + 0.5F, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, wallLight);
                 }
             }
         }
@@ -276,7 +302,7 @@ public final class CorralZoneRenderer {
                     float y0 = (float) CorralZoneSavedData.baseAt(zone, ys, gx, gz) + lift;
                     float y1 = (float) CorralZoneSavedData.baseAt(zone, ys, gx + 0.5, gz) + lift;
                     quad(pose, vc, (float) gx, y0, (float) gz + w, (float) gx + 0.5F, y1, (float) gz + w, (float) gx + 0.5F, y1, (float) gz - w,
-                            (float) gx, y0, (float) gz - w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, FULL_BRIGHT);
+                            (float) gx, y0, (float) gz - w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, wallLight);
                 }
             }
         }
@@ -294,7 +320,7 @@ public final class CorralZoneRenderer {
             CorralZoneSavedData.Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
             float ya = (float) ys[i] + lift, yb = (float) ys[(i + 1) % n] + lift;
             quad(pose, vc, (float) a.x(), ya, (float) a.z(), (float) b.x(), yb, (float) b.z(), (float) cx, top, (float) cz,
-                    (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, 1, 0, FULL_BRIGHT);
+                    (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, 1, 0, wallLight);
         }
     }
 
@@ -354,10 +380,38 @@ public final class CorralZoneRenderer {
                              float u0, float v0, float u1, float v1,
                              float r, float g, float b, float a,
                              float nx, float ny, float nz, int light) {
-        vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        // Walls keep their true colours: no directional entity shading (it greyed the sides out in daylight).
+        // A soft baked shade keeps the round posts readable; the normal points up so the shader lights every face fully.
+        float shade = shadeFor(nx, ny, nz);
+        r *= shade; g *= shade; b *= shade;
+        if (windsAgainst(x0, y0, z0, x1, y1, z1, x3, y3, z3, nx, ny, nz)) {
+            // the shader lights both sides and flips the normal on back faces: keep every face front-facing outward
+            vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            return;
+        }
+        vc.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+    }
+
+    /** True when the quad's vertex order faces opposite to its intended (outward) normal. */
+    static boolean windsAgainst(float x0, float y0, float z0, float x1, float y1, float z1, float x3, float y3, float z3,
+                                float nx, float ny, float nz) {
+        float ax = x1 - x0, ay = y1 - y0, az = z1 - z0, bx = x3 - x0, by = y3 - y0, bz = z3 - z0;
+        float cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+        return cx * nx + cy * ny + cz * nz < 0;
+    }
+
+    /** Gentle baked shade: tops 1.0, sides 0.90..1.0 depending on facing (never the dark grey of entity lighting). */
+    static float shadeFor(float nx, float ny, float nz) {
+        if (ny > 0.5F) return 1.0F;
+        float len = (float) Math.sqrt(nx * nx + nz * nz);
+        if (len < 1e-4F) return 0.95F;
+        return 0.90F + 0.10F * (0.5F + 0.5F * ((nx * 0.6F - nz * 0.8F) / len));
     }
 
     private CorralZoneRenderer() {}

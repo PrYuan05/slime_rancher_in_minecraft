@@ -1156,7 +1156,8 @@ public final class StageCaptureHelper {
         var all = (only == null || only.isBlank()) ? allSp
                 : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
         final int STEP = 16, T0 = 20;
-        if (t == 18) setTime(server, 6000);
+        String at = System.getenv("MCSLIME_AUDIT_TIME");   // optional: e.g. 18000 for a night shot
+        if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
         // 單獨核對 Crystal 時，提早放幾叢地上晶簇方塊（區塊重建需要時間）
         if (t == 4 && all.length <= 3 && java.util.Arrays.asList(all).contains(com.pryuan.mcslime.slime.SlimeSpecies.CRYSTAL)) {
             server.execute(() -> {
