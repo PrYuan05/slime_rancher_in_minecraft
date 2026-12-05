@@ -333,16 +333,48 @@ public final class CorralZoneRenderer {
             vc.addVertex(pose, x + 1, y, z).setColor(1f, 1f, 1f, 1f).setUv(p2[0], p2[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
             vc.addVertex(pose, x, y, z).setColor(1f, 1f, 1f, 1f).setUv(p3[0], p3[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         }
-        // the ash the incinerator holds: whole 1/16-block layers rising over every ember cell (0 = bare embers, 16 = a full block)
+        // the ash the incinerator holds: piled over the ember cells in 1/16-block layers, but every cell gets its own height
+        // (about 55%..105% of the average, a few bare spots while it is still thin) so the pile looks drifted instead of one flat sheet
         if (ashLayers > 0) {
             int ash = IncineratorRenderer.ASH;
-            float h = ashLayers / 16.0F;
-            for (int i = 0; i < a.length; i += 3) {
-                float x = a[i], y = a[i + 1] + Math.max(h, 0.02F), z = a[i + 2];
+            int n = a.length / 3;
+            float[] hs = new float[n];
+            java.util.HashMap<Long, Float> hm = new java.util.HashMap<>();
+            for (int i = 0; i < n; i++) {
+                int cx = (int) a[i * 3], cz = (int) a[i * 3 + 2];
+                float r1 = cellNoise(cx, cz, 0), r2 = cellNoise(cx / 2, cz / 2, 7);      // fine + coarse so neighbours drift together a bit
+                float f = 0.55F + 0.5F * (0.6F * r1 + 0.4F * r2);
+                float layers = Math.min(16F, ashLayers * f);
+                float hh = layers < 0.7F ? 0F : Math.max(layers / 16F, 0.03F);
+                hs[i] = hh;
+                hm.put(((long) cx << 32) ^ (cz & 0xffffffffL), hh);
+            }
+            for (int i = 0; i < n; i++) {
+                float h = hs[i];
+                if (h <= 0F) continue;
+                float x = a[i * 3], g = a[i * 3 + 1] + 0.012F, z = a[i * 3 + 2], y = g + h;
                 IncineratorRenderer.dqRaw(pose, vc, new float[]{x, y, z + 1}, new float[]{x + 1, y, z + 1}, new float[]{x + 1, y, z}, new float[]{x, y, z},
                         0, 1, 0, 1, ash, 1F, 1F, 1F, 1F, 0, 1, 0, FULL_BRIGHT);
+                int cx = (int) x, cz = (int) z;
+                int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                float[][][] edge = {{{x + 1, z + 1}, {x + 1, z}}, {{x, z}, {x, z + 1}}, {{x, z + 1}, {x + 1, z + 1}}, {{x + 1, z}, {x, z}}};
+                for (int d = 0; d < 4; d++) {
+                    Float nh = hm.get(((long) (cx + dirs[d][0]) << 32) ^ ((cz + dirs[d][1]) & 0xffffffffL));
+                    float lo = g + (nh == null ? 0F : nh);
+                    if (y - lo < 0.004F) continue;
+                    float[] A = edge[d][0], B = edge[d][1];
+                    IncineratorRenderer.dqRaw(pose, vc, new float[]{A[0], lo, A[1]}, new float[]{B[0], lo, B[1]}, new float[]{B[0], y, B[1]}, new float[]{A[0], y, A[1]},
+                            0, 1, 0, h < 0.0625F ? 1F : 1F, ash, 0.86F, 0.86F, 0.86F, 1F, dirs[d][0], 0, dirs[d][1], FULL_BRIGHT);
+                }
             }
         }
+    }
+
+    private static float cellNoise(int x, int z, int salt) {
+        int h = x * 374761393 + z * 668265263 + salt * 1274126177;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        h ^= h >>> 16;
+        return (h & 0xffff) / 65535F;
     }
 
     /**
