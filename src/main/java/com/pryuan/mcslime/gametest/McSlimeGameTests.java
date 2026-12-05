@@ -318,7 +318,7 @@ public final class McSlimeGameTests {
             boolean refilled = level.getBlockState(side).is(McSlimeBlocks.ASH_LAYER.get());
             int now = ib.getAshStored();
             data.removeZone(zone.id());
-            if (refilled) { helper.fail("a dug-out ash cell must not fill up again"); return; }
+            if (refilled) { helper.fail("a dug-out ash cell must not fill up again: dug=" + ib.isDug(side) + " mined=" + mined + " before=" + before + " now=" + now + " side=" + side + " state=" + level.getBlockState(side) + " g=" + com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, side.getX() + 0.5, side.getZ() + 0.5, zone.baseY())); return; }
             if (now != Math.min(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH, before - mined + 1)) { helper.fail("mining " + mined + " layers should shrink the store, " + before + " -> " + now); return; }
             ib.addAsh(com.pryuan.mcslime.block.IncineratorBlockEntity.MAX_ASH);
         }
@@ -348,6 +348,41 @@ public final class McSlimeGameTests {
         for (int i = 0; i < 40 && level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) == 2; i++) { fire.tickCount++; com.pryuan.mcslime.entity.slime.SlimeAbilities.tick(fire, level); }
         if (!level.getBlockState(ashAt).is(layer) || level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) != 1 || fire.getHunger() >= 80) {
             helper.fail("a hungry fire slime should eat one ash layer off the ground"); return;
+        }
+        // irregular corral (L shape, edges between blocks) on uneven ground: whole-block ash must stay clear of the curb and follow the ground
+        {
+            var o = helper.absolutePos(new net.minecraft.core.BlockPos(0, 0, 0));
+            double ox = o.getX(), oz = o.getZ();
+            for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {   // clear what the earlier zone left on the floor
+                var q = new net.minecraft.core.BlockPos(o.getX() + x, o.getY() + 1, o.getZ() + z);
+                if (level.getBlockState(q).is(McSlimeBlocks.ASH_LAYER.get())) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            for (int x = 2; x <= 3; x++) for (int z = 2; z <= 3; z++) helper.setBlock(new net.minecraft.core.BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);   // a step up
+            var zl = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 1.3, oz + 1.2), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 7.6, oz + 1.2),
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 7.6, oz + 4.4), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 4.2, oz + 4.4),
+                    new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 4.2, oz + 7.7), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(ox + 1.3, oz + 7.7)),
+                    o.getY() + 1, 1, false, false, false).withIncinerator(true);
+            data.addZone(zl);
+            com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(level, zl);
+            var cz = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(level, zl);
+            if (!(level.getBlockEntity(cz) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibz)) { data.removeZone(zl.id()); helper.fail("L-shaped zone needs its incinerator"); return; }
+            ibz.addAsh(16);
+            int placed = 0;
+            String bad = null;
+            for (int x = 0; x < 9 && bad == null; x++) for (int z = 0; z < 9 && bad == null; z++) {
+                int ax = o.getX() + x, az = o.getZ() + z;
+                double g = com.pryuan.mcslime.ranch.CorralZoneSavedData.groundY(level, ax + 0.5, az + 0.5, zl.baseY());
+                var bp = new net.minecraft.core.BlockPos(ax, (int) g, az);
+                if (!level.getBlockState(bp).is(McSlimeBlocks.ASH_LAYER.get())) continue;
+                placed++;
+                if (!com.pryuan.mcslime.ranch.IncineratorSpace.ashCellFits(zl, ax, az)) bad = "ash outside the clearance at " + bp;
+            }
+            boolean zoneAtDbg = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, cz.getX() + 0.5, cz.getY(), cz.getZ() + 0.5) != null;
+            com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(level, zl);
+            data.removeZone(zl.id());
+            if (bad != null) { helper.fail(bad); return; }
+            if (placed < 4) { helper.fail("the L-shaped corral should still get ash on its inner cells, placed " + placed + " stored=" + ibz.getAshStored() + " cz=" + cz + " base=" + zl.baseY() + " zoneAt=" + zoneAtDbg + " o=" + o); return; }
         }
         helper.succeed();
     }

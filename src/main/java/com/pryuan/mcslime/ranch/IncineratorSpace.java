@@ -148,6 +148,7 @@ public final class IncineratorSpace {
             for (int z = (int) Math.floor(b.minZ); z <= (int) Math.floor(b.maxZ); z++) {
                 if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
                 if (x == center.getX() && z == center.getZ()) continue;
+                boolean fits = ashCellFits(zone, x, z);
                 if (be.isDug(new BlockPos(x, (int) Math.floor(CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY())), z))) continue;
                 int gy = (int) Math.floor(CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY()));
                 BlockPos pos = new BlockPos(x, gy, z);
@@ -155,7 +156,7 @@ public final class IncineratorSpace {
                 if (!level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP)) continue;
                 float f = 0.55F + 0.5F * (0.6F * cellNoise(x, z, 0) + 0.4F * cellNoise(x >> 1, z >> 1, 7));
                 float want = Math.min(16F, lv * f);
-                int target = lv <= 0 || want < 0.5F ? 0 : Math.max(1, Math.round(want));
+                int target = !fits || lv <= 0 || want < 0.5F ? 0 : Math.max(1, Math.round(want));
                 BlockState cur = level.getBlockState(pos);
                 boolean isAsh = cur.is(layer);
                 int have = isAsh ? cur.getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) : 0;
@@ -184,6 +185,19 @@ public final class IncineratorSpace {
         if (Math.abs(pos.getY() - zone.baseY()) > 2) return;
         be.markDug(pos);
         be.takeAsh(layers);
+    }
+
+    /** Clearance between the pile and the corral's curb (the curb is ~0.26 thick and stands on the edge). */
+    private static final double ASH_MARGIN = 0.35;
+
+    /**
+     * A whole-block ash cell is only placed when the full block, grown by a margin, lies inside the corral. Cells cut by the
+     * edge (non-integer or slanted walls, concave corners) stay bare embers instead of poking over the curb.
+     */
+    public static boolean ashCellFits(CorralZoneSavedData.CorralZone zone, int x, int z) {
+        double[] xs = {x - ASH_MARGIN, x + 0.5, x + 1 + ASH_MARGIN}, zs = {z - ASH_MARGIN, z + 0.5, z + 1 + ASH_MARGIN};
+        for (double px : xs) for (double pz : zs) if (!CorralZoneSavedData.isInsideHorizontally(zone, px, pz)) return false;
+        return true;
     }
 
     private static float cellNoise(int x, int z, int salt) {

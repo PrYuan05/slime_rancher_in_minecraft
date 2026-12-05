@@ -1184,6 +1184,14 @@ public final class StageCaptureHelper {
                         new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -9.0),
                         new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -3.0),
                         new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
+                if (System.getenv("MCSLIME_INC_SHAPE") != null) {   // irregular shape: L with a slanted wall, on a stepped floor
+                    zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
+                            new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.3), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.6, -9.3),
+                            new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.6, -5.6), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(4.3, -3.2),
+                            new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.2)), groundY, 2, false, false, false).withIncinerator(true);
+                    for (int sx = 1; sx <= 2; sx++) for (int sz = -8; sz <= -7; sz++)
+                        lv.setBlock(net.minecraft.core.BlockPos.containing(sx + 0.5, groundY, sz + 0.5), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);   // a one-block rise inside
+                }
                 com.pryuan.mcslime.ranch.CorralZoneSavedData.get(lv).addZone(zone);
                 com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(lv, zone);
                 if (System.getenv("MCSLIME_INC_ASH") != null && lv.getBlockEntity(com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(lv, zone)) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibe)

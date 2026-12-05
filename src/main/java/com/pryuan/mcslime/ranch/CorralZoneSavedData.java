@@ -548,19 +548,33 @@ public class CorralZoneSavedData extends SavedData {
     /** Where the central incinerator of an Incinerator-space corral stands (on the ground at the corral's middle). */
     public static BlockPos incineratorPos(BlockGetter level, CorralZone zone) {
         double mx = zone.midX(), mz = zone.midZ();
-        if (!isInsideHorizontally(zone, mx, mz) && !zone.vertices().isEmpty()) {   // concave polygon: nearest inside point
+        // the column stands on a whole block, so the block itself (not just the exact middle point) must lie inside the corral:
+        // for L/U shapes and slanted walls the middle can fall in a notch or leave the block half outside
+        if (!blockFitsInside(zone, Math.floor(mx), Math.floor(mz)) && !zone.vertices().isEmpty() || zone.circle() && !blockFitsInside(zone, Math.floor(mx), Math.floor(mz))) {
             double best = Double.MAX_VALUE, bx = mx, bz = mz;
-            for (Vertex2D v : zone.vertices()) {
-                for (double t = 0.1; t < 1.0; t += 0.1) {
-                    double px = v.x() + (mx - v.x()) * t, pz = v.z() + (mz - v.z()) * t;
-                    double d = Math.hypot(px - mx, pz - mz);
-                    if (d < best && isInsideHorizontally(zone, px, pz)) { best = d; bx = px; bz = pz; }
+            boolean found = false;
+            double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+            if (zone.circle()) { minX = zone.centerX() - zone.radius(); maxX = zone.centerX() + zone.radius(); minZ = zone.centerZ() - zone.radius(); maxZ = zone.centerZ() + zone.radius(); }
+            else for (Vertex2D v : zone.vertices()) { minX = Math.min(minX, v.x()); maxX = Math.max(maxX, v.x()); minZ = Math.min(minZ, v.z()); maxZ = Math.max(maxZ, v.z()); }
+            for (int x = (int) Math.floor(minX); x <= (int) Math.floor(maxX); x++)
+                for (int z = (int) Math.floor(minZ); z <= (int) Math.floor(maxZ); z++) {
+                    if (!blockFitsInside(zone, x, z)) continue;
+                    double d = Math.hypot(x + 0.5 - mx, z + 0.5 - mz);
+                    if (d < best) { best = d; bx = x + 0.5; bz = z + 0.5; found = true; }
                 }
-            }
-            mx = bx; mz = bz;
+            if (found) { mx = bx; mz = bz; }
         }
         double gy = groundY(level, mx, mz, zone.baseY());
         return BlockPos.containing(mx, gy, mz);
+    }
+
+    /** Whether the whole block at (x, z), with a little clearance for the curb, lies inside the corral. */
+    private static boolean blockFitsInside(CorralZone zone, double x, double z) {
+        double m = 0.35;
+        for (double px : new double[]{x - m, x + 0.5, x + 1 + m})
+            for (double pz : new double[]{z - m, z + 0.5, z + 1 + m})
+                if (!isInsideHorizontally(zone, px, pz)) return false;
+        return true;
     }
 
     public static boolean isInsideHorizontally(CorralZone zone, double x, double z) {

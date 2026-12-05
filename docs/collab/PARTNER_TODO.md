@@ -79,3 +79,4 @@
 - 焚化爐地板灰燼改用真正的 Ash Layer 方塊（IncineratorSpace.syncAsh）：每份灰燼 = 1 層（上限 16），各格高度不同、有毛邊；groundY 忽略 Ash Layer，圍欄高度不受影響。移除渲染器的灰燼模型。
 - 玩家挖掉焚化爐地板的灰燼層：該格不再補回（BE 記住 Dug 格子，存量歸零時清除），焚化爐存量扣掉掉落的層數；空間內火焰史萊姆只吃地板存量。
 - 修：舊存檔裡焚化爐存量很大（512/128）但沒同步成方塊→地板沒灰燼、只掉物品。載入時存量夾到 16，且焚化爐每 5 秒自動把地板方塊同步到存量。端到端燒 8×8 食物 → 存量 16/16、地板 16 層方塊（incinerator_ash_burn_blocks.png）。
+- 地板灰燼方塊只放在『整格加 0.35 邊距後仍完全在圍欄內』的格子（ashCellFits），邊緣被切到的格子留紅色餘燼，不再蓋住圍欄；incineratorPos 對 L 形/斜牆圍欄改成選整格都在內部的最近格；GameTest 驗證 L 形、非整數邊、地形落差。截圖 incinerator_ash_Lshape.png / incinerator_ash_clearance.png。
