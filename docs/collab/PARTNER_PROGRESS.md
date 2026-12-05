@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:48:20 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 14:51:42 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `bfc0783` (`bfc0783a97a0d4418b6aeb8d898ed6ee89997b25`)
+- **HEAD Commit**: `9c69bbc` (`9c69bbc68533cec0d2b9a3712d1f050de44f6009`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -133,6 +133,8 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `9c69bbc` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `6bb5e22` (2026-12-05) fix: incinerator corral barrier one block taller so slimes cannot hop out off the ash pile — Claude
 - `bfc0783` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d04ca47` (2026-12-05) fix: incinerator floor ash keeps clear of the curb; centre column picks a whole block inside irregular corrals — Claude
 - `f2f083f` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -141,6 +143,4 @@ M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 - `de2dc94` (2026-12-05) feat: dug-out incinerator ash cells stay empty and shrink the store — Claude
 - `d9b94ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `f4b70f0` (2026-12-05) feat: incinerator floor ash as real Ash Layer blocks, 1 ash = 1 layer, corral height unaffected — Claude
-- `f53e7ca` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `b733b57` (2026-12-05) feat: merge Ash item and Ash Layer (placing ash piles layers) — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
