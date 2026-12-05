@@ -106,7 +106,7 @@ public final class CorralZoneRenderer {
                         emitWallStrip(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], 0.18F, 0.06F, 1.0F, 1.0F, 1.0F, 1.0F, wallLight);
                         if (q + 1 < sgs.size() && sgs.get(q + 1)[4] != sg[4]) {   // height change: vertical riser joining the two curbs
                             float lo = Math.min(sg[4], sgs.get(q + 1)[4]), hi = Math.max(sg[4], sgs.get(q + 1)[4]);
-                            emitBox(pose, vc, sg[2] - 0.06F, lo, sg[3] - 0.06F, sg[2] + 0.06F, hi + 0.18F, sg[3] + 0.06F, wallLight);
+                            emitBox(pose, vc, sg[2] - 0.066F, lo - 0.01F, sg[3] - 0.066F, sg[2] + 0.066F, hi + 0.184F, sg[3] + 0.066F, wallLight);   // a hair bigger than the strips: no coplanar faces, no flicker
                         }
                     }
                 }
@@ -525,11 +525,11 @@ public final class CorralZoneRenderer {
     private static void emitCurbRiser(PoseStack.Pose pose, VertexConsumer vc, float x, float z, float ex, float ez, float lo, float hi) {
         float len = (float) Math.hypot(ex, ez);
         if (len < 1e-4F) return;
-        float ht = 0.13F, h = 0.42F, sink = 0.1F;
+        float ht = 0.134F, h = 0.424F, sink = 0.104F;
         float nx = (-ez / len) * ht, nz = (ex / len) * ht, ux = ex / len * 0.001F, uz = ez / len * 0.001F;
         float yb = lo - sink, yt = hi + h, v0 = Math.max(0.0F, 1.0F - (yt - yb));
         for (int side = -1; side <= 1; side += 2) {   // both faces of the riser, so it shows from either side
-            float ox = ux * side, oz = uz * side;
+            float ox = ux * side * 6, oz = uz * side * 6;   // 0.006 clear of the curb ends
             IncineratorRenderer.dq(pose, vc, new float[]{x - nx + ox, yb, z - nz + oz}, new float[]{x + nx + ox, yb, z + nz + oz},
                     new float[]{x + nx + ox, yt, z + nz + oz}, new float[]{x - nx + ox, yt, z - nz + oz},
                     0, ht * 2, v0, 1.0F, IncineratorRenderer.CURB, 1, 1, 1, 1, ex / len * side, 0, ez / len * side, wallLight);
