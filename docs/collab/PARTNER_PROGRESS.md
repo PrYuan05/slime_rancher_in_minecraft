@@ -73,19 +73,23 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:23:11 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:27:52 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d8d5dab` (`d8d5dab511a727b3acfcad90b578ffdf80469ce1`)
-- **Base `origin/main` Commit**: `fc2225a` (merge-base with `origin/main`)
+- **HEAD Commit**: `1ab7ec6` (`1ab7ec6dc543bc120abccc4b641a21aa600e0ee9`)
+- **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
 - `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
 - `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -95,5 +99,4 @@ M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 - `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
 - `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
 - `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
-- `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
