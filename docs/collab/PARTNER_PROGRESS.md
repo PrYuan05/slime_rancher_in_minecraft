@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:27:52 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:33:31 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `1ab7ec6` (`1ab7ec6dc543bc120abccc4b641a21aa600e0ee9`)
+- **HEAD Commit**: `952d62b` (`952d62bf257e0669d720a338e58b4a562a8fa9b6`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -89,6 +89,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1ab7ec6` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d8d5dab` (2026-12-05) fix: Saber closed cat mouth narrows to fit between the thicker tusks — Claude
 - `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
@@ -98,5 +99,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
 - `0174ffd` (2026-12-05) art: round Saber tusks arcing into body; Crystal ground crystal clusters with magenta goo — Claude
 - `f97ccda` (2026-12-04) fix(saber): no tearing - smooth texture, gentler pinched muzzle, subdivided face decals, mouth sorted separately, tusks in front — Claude
-- `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
