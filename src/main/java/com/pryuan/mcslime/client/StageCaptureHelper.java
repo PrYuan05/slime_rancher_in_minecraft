@@ -1224,6 +1224,17 @@ public final class StageCaptureHelper {
                 com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(lv);
             });
         }
+        if (System.getenv("MCSLIME_INCSHOT") != null) {   // close shots of the incinerator space (with MCSLIME_AUDIT_ONLY=fire)
+            double g = groundY;
+            switch (t) {
+                case 30 -> setCamera(server, 4.15, g + 0.9, -1.9, 180.0F, 4.0F);
+                case 42 -> { grab(mc, "inc_column.png"); setCamera(server, 4.15, g + 2.4, -3.2, 180.0F, 40.0F); }
+                case 54 -> grab(mc, "inc_floor.png");
+                case 56 -> mc.stop();
+                default -> { }
+            }
+            return;
+        }
         if (System.getenv("MCSLIME_RANCH3") != null) {   // own camera path for the ranch buildings
             double g = groundY;
             switch (t) {
