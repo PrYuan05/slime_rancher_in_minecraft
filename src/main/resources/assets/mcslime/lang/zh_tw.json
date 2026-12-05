@@ -546,5 +546,8 @@
   "item.mcslime.ash": "灰燼",
   "message.mcslime.ash_trough.amount": "灰燼槽：%s / %s 份灰燼",
   "message.mcslime.fire_snuffed": "火焰史萊姆離開灰燼太久，熄滅消失了……",
-  "subtitles.mcslime.fire_slime.extinguish": "火焰史萊姆的火被澆熄"
+  "subtitles.mcslime.fire_slime.extinguish": "火焰史萊姆的火被澆熄",
+  "gui.mcslime.ranch.incin_on": "焚化空間",
+  "gui.mcslime.ranch.incin_off": "拆掉焚化爐",
+  "gui.mcslime.ranch.incin_desc": "把這個圍欄改成灰燼火坑，正中央放一座焚化爐。掉在地上的食物與雞會燒成灰燼（自動倒進圍欄裡的灰燼槽），Tarr 會被燒掉，其他史萊姆待在裡面會被燙傷。Fire 史萊姆最愛這裡。"
 }

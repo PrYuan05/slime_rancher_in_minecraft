@@ -68,6 +68,7 @@ public final class CorralZoneRenderer {
         // 2. Opaque cream post bases, caps, and wall bottom curbs
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_CREAM), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
+                if (zone.incinerator()) continue;
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 int n = pts.size();
@@ -85,6 +86,30 @@ public final class CorralZoneRenderer {
                 }
             }
         });
+
+        // 2b. Incinerator space (SR2 look): glowing ember floor, chunky white/blue curbs with warning plates
+        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::incinerator)) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(IncineratorRenderer.ATLAS), (pose, vc) -> {
+                for (CorralZoneSavedData.CorralZone zone : zones) {
+                    if (!zone.incinerator()) continue;
+                    List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
+                    double[] ys = heights.get(zone);
+                    int n = pts.size();
+                    for (int i = 0; i < n; i++) {
+                        CorralZoneSavedData.Vertex2D a = pts.get(i);
+                        CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
+                        float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+                        float postTop = ya + (float) zone.wallHeight() + 0.35F;
+                        IncineratorRenderer.box(pose, vc, (float) a.x() - 0.26F, ya, (float) a.z() - 0.26F,
+                                (float) a.x() + 0.26F, ya + 0.5F, (float) a.z() + 0.26F, IncineratorRenderer.BLUE, 1.0F, FULL_BRIGHT);
+                        IncineratorRenderer.box(pose, vc, (float) a.x() - 0.17F, postTop, (float) a.z() - 0.17F,
+                                (float) a.x() + 0.17F, postTop + 0.22F, (float) a.z() + 0.17F, IncineratorRenderer.WHITE, 1.0F, FULL_BRIGHT);
+                        emitIncineratorCurb(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(), ya, yb, i);
+                    }
+                    emitEmberFloor(pose, vc, level, zone);
+                }
+            });
+        }
 
         // 3. Translucent barrier_glass walls (arbitrary angle, sloped with the terrain)
         // entityTranslucentEmissive = translucent WITHOUT depth write: the glass must not hide the slimes'
@@ -109,6 +134,69 @@ public final class CorralZoneRenderer {
         });
 
         poseStack.popPose();
+    }
+
+    private record EmberCache(float[] cells, long at) {}
+    private static final java.util.Map<String, EmberCache> EMBER_CACHE = new java.util.HashMap<>();
+
+    /** Ember floor: one glowing quad on top of the ground in every block cell inside the corral (heights cached ~2 s). */
+    private static void emitEmberFloor(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level,
+                                       CorralZoneSavedData.CorralZone zone) {
+        long now = System.currentTimeMillis();
+        EmberCache c = EMBER_CACHE.get(zone.id());
+        if (c == null || now - c.at() > 2000L) {
+            net.minecraft.world.phys.AABB bb = com.pryuan.mcslime.ranch.IncineratorSpace.bounds(zone);
+            List<Float> cells = new ArrayList<>();
+            for (int x = (int) Math.floor(bb.minX); x <= (int) Math.floor(bb.maxX); x++) {
+                for (int z = (int) Math.floor(bb.minZ); z <= (int) Math.floor(bb.maxZ); z++) {
+                    if (!CorralZoneSavedData.isInsideHorizontally(zone, x + 0.5, z + 0.5)) continue;
+                    double gy = CorralZoneSavedData.groundY(level, x + 0.5, z + 0.5, zone.baseY());
+                    var below = net.minecraft.core.BlockPos.containing(x, gy - 1, z);
+                    if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) continue;
+                    cells.add((float) x); cells.add((float) gy); cells.add((float) z);
+                }
+            }
+            float[] arr = new float[cells.size()];
+            for (int i = 0; i < arr.length; i++) arr[i] = cells.get(i);
+            c = new EmberCache(arr, now);
+            EMBER_CACHE.put(zone.id(), c);
+        }
+        float[] a = c.cells();
+        for (int i = 0; i < a.length; i += 3) {
+            float x = a[i], y = a[i + 1] + 0.012F, z = a[i + 2];
+            // vary the tile orientation by cell so the speckles don't line up
+            int rot = Math.floorMod((int) x * 31 + (int) z * 17, 4);
+            float u0 = 0.25F, u1 = 0.5F, v0 = 0.5F, v1 = 1.0F;
+            float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+            float[] p0 = uv[rot], p1 = uv[(rot + 1) % 4], p2 = uv[(rot + 2) % 4], p3 = uv[(rot + 3) % 4];
+            vc.addVertex(pose, x, y, z + 1).setColor(1f, 1f, 1f, 1f).setUv(p0[0], p0[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x + 1, y, z + 1).setColor(1f, 1f, 1f, 1f).setUv(p1[0], p1[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x + 1, y, z).setColor(1f, 1f, 1f, 1f).setUv(p2[0], p2[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, x, y, z).setColor(1f, 1f, 1f, 1f).setUv(p3[0], p3[1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        }
+    }
+
+    /** Chunky SR2 incinerator curb: white panel over a blue band and a dark vent, every other wall gets a warning plate. */
+    private static void emitIncineratorCurb(PoseStack.Pose pose, VertexConsumer vc, float x0, float z0, float x1, float z1,
+                                            float ya, float yb, int index) {
+        float dx = x1 - x0, dz = z1 - z0;
+        float len = (float) Math.hypot(dx, dz);
+        if (len < 1e-4F) return;
+        float ht = 0.13F, h = 0.42F;
+        float nx = (-dz / len) * ht, nz = (dx / len) * ht;
+        int segs = Math.max(1, Math.round(len));
+        for (int k = 0; k < segs; k++) {
+            float t0 = (float) k / segs, t1 = (float) (k + 1) / segs;
+            float ax = x0 + dx * t0, az = z0 + dz * t0, bx = x0 + dx * t1, bz = z0 + dz * t1;
+            float yA = ya + (yb - ya) * t0, yB = ya + (yb - ya) * t1;
+            int side = (index % 2 == 0 && k == segs / 2) ? IncineratorRenderer.PLATE : IncineratorRenderer.CURB;
+            IncineratorRenderer.quad(pose, vc, ax + nx, yA - 0.1F, az + nz, bx + nx, yB - 0.1F, bz + nz, bx + nx, yB + h, bz + nz, ax + nx, yA + h, az + nz,
+                    side, 1, 1, 1, 1, nx, 0, nz, FULL_BRIGHT);
+            IncineratorRenderer.quad(pose, vc, bx - nx, yB - 0.1F, bz - nz, ax - nx, yA - 0.1F, az - nz, ax - nx, yA + h, az - nz, bx - nx, yB + h, bz - nz,
+                    IncineratorRenderer.CURB, 1, 1, 1, 1, -nx, 0, -nz, FULL_BRIGHT);
+            IncineratorRenderer.quad(pose, vc, ax - nx, yA + h, az - nz, bx - nx, yB + h, bz - nz, bx + nx, yB + h, bz + nz, ax + nx, yA + h, az + nz,
+                    IncineratorRenderer.WHITE, 1, 1, 1, 1, 0, 1, 0, FULL_BRIGHT);
+        }
     }
 
     private static List<CorralZoneSavedData.Vertex2D> resolveSnappedPostPoints(

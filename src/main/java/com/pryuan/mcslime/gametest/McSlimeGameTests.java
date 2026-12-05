@@ -257,6 +257,41 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final Holder<Consumer<GameTestHelper>> FN_INCINERATOR_SPACE =
+            TEST_FUNCTIONS.register("incinerator_space", () -> McSlimeGameTests::testIncineratorSpace);
+
+    /** A corral turned into an Incinerator space: centre column placed, floor food -> ash in the trough, Tarr burns, Fire habitat. */
+    private static void testIncineratorSpace(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++)
+            helper.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        var c = helper.absolutePos(new net.minecraft.core.BlockPos(4, 1, 4));
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(c.getX() + 0.5, c.getZ() + 0.5, 3.6, c.getY(), 1, false, false, false)
+                .withIncinerator(true);
+        data.addZone(zone);
+        if (!com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(level, zone)) { helper.fail("centre incinerator should be placed"); return; }
+        var center = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(level, zone);
+        if (!level.getBlockState(center).is(McSlimeBlocks.INCINERATOR.get()) || !center.equals(c)) {
+            helper.fail("incinerator should stand in the middle at " + c + " but is at " + center); return;
+        }
+        helper.setBlock(new net.minecraft.core.BlockPos(2, 1, 4), McSlimeBlocks.ASH_TROUGH.get());
+        var food = new net.minecraft.world.entity.item.ItemEntity(level, c.getX() + 2.5, c.getY() + 0.3, c.getZ() + 0.5,
+                new net.minecraft.world.item.ItemStack(McSlimeItems.POGOFRUIT.get(), 2));
+        food.setDeltaMovement(0, 0, 0);
+        level.addFreshEntity(food);
+        var tarr = helper.spawn(McSlimeEntities.TARR_SLIME.get(), 4, 1, 6);
+        var fire = helper.spawn(McSlimeEntities.FIRE_SLIME.get(), 6, 1, 5);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!food.isAlive(), "food on the ember floor should burn");
+            helper.assertTrue(!tarr.isAlive(), "the Tarr should burn in the incinerator space");
+            helper.assertTrue(level.getBlockEntity(helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 4)))
+                    instanceof com.pryuan.mcslime.block.AshTroughBlockEntity trough && trough.getAsh() >= 1, "ash should go into the trough inside the corral");
+            helper.assertTrue(com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level), "incinerator space should be fire habitat");
+            data.removeZone(zone.id());
+        });
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CRYSTAL_SPIKES =
             TEST_FUNCTIONS.register("crystal_spikes", () -> McSlimeGameTests::testCrystalSpikes);
 
@@ -306,6 +341,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "hyper_launch", FN_HYPER_LAUNCH.key());
         register(event, env, emptyStructure, "gold_and_lucky", FN_GOLD_AND_LUCKY.key());
         register(event, env, emptyStructure, "fire_ecology", FN_FIRE_ECOLOGY.key());
+        register(event, env, emptyStructure, "incinerator_space", FN_INCINERATOR_SPACE.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

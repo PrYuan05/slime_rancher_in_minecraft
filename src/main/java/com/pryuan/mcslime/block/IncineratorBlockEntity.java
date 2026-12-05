@@ -42,12 +42,15 @@ public class IncineratorBlockEntity extends BlockEntity {
     public static void serverTick(ServerLevel level, BlockPos pos) {
         if ((level.getGameTime() + pos.asLong()) % 5 != 0) return;
         burnContents(level, pos);
+        var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        if (zone != null) com.pryuan.mcslime.ranch.IncineratorSpace.tick(level, pos, zone);
     }
 
     /** Burns everything burnable sitting in the bowl right now. */
     public static void burnContents(ServerLevel level, BlockPos pos) {
-        AABB inside = new AABB(pos.getX() + 0.05, pos.getY() + 0.25, pos.getZ() + 0.05,
-                pos.getX() + 0.95, pos.getY() + 1.4, pos.getZ() + 0.95);
+        // anything touching the column (body + flame tube, ~3 blocks tall)
+        AABB inside = new AABB(pos.getX() - 0.05, pos.getY() + 0.2, pos.getZ() - 0.05,
+                pos.getX() + 1.05, pos.getY() + 3.0, pos.getZ() + 1.05);
         int ash = 0;
         boolean burned = false;
         for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, inside)) {
@@ -70,8 +73,8 @@ public class IncineratorBlockEntity extends BlockEntity {
 
     public static void burnEffects(ServerLevel level, BlockPos pos) {
         level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.2F);
-        level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 12, 0.25, 0.2, 0.25, 0.03);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
+        level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5, 12, 0.25, 0.2, 0.25, 0.03);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 3.0, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
     }
 
     /** Pours ash into the nearest Ash Trough beside (or below) the incinerator; leftovers pop out on top. */
@@ -88,9 +91,10 @@ public class IncineratorBlockEntity extends BlockEntity {
         while (amount > 0) {
             int n = Math.min(64, amount);
             amount -= n;
-            ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
-                    new ItemStack(McSlimeItems.ASH.get(), n));
-            drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.15, 0.25, (level.getRandom().nextDouble() - 0.5) * 0.15);
+            double ang = level.getRandom().nextDouble() * Math.PI * 2;
+            ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5 + Math.cos(ang) * 0.9, pos.getY() + 0.4,
+                    pos.getZ() + 0.5 + Math.sin(ang) * 0.9, new ItemStack(McSlimeItems.ASH.get(), n));
+            drop.setDeltaMovement(Math.cos(ang) * 0.12, 0.2, Math.sin(ang) * 0.12);
             drop.setPickUpDelay(10);
             level.addFreshEntity(drop);
         }

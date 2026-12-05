@@ -84,6 +84,8 @@ public class RanchMenuScreen extends Screen {
                     z.airNet() ? -1 : CorralZoneSavedData.AIR_NET_COST, true, false, () -> corral(2)));
             o.add(new Option("solar_shield", z.solarShield() ? tr("solar_off") : tr("solar_on"), tr("solar_desc"),
                     z.solarShield() ? -1 : CorralZoneSavedData.SOLAR_SHIELD_COST, true, false, () -> corral(3)));
+            o.add(new Option("incinerator", z.incinerator() ? tr("incin_off") : tr("incin_on"), tr("incin_desc"),
+                    z.incinerator() ? -1 : CorralZoneSavedData.INCINERATOR_COST, true, z.incinerator(), () -> corral(8)));
             var lvl = Minecraft.getInstance().level;
             int feederLv = lvl == null ? 0 : com.pryuan.mcslime.ranch.CorralDevices.tierOf(lvl, z,
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER);

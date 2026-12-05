@@ -546,5 +546,8 @@
   "item.mcslime.ash": "Ash",
   "message.mcslime.ash_trough.amount": "Ash Trough: %s / %s ash",
   "message.mcslime.fire_snuffed": "A Fire Slime snuffed out away from its ash...",
-  "subtitles.mcslime.fire_slime.extinguish": "Fire Slime's flame goes out"
+  "subtitles.mcslime.fire_slime.extinguish": "Fire Slime's flame goes out",
+  "gui.mcslime.ranch.incin_on": "Incinerator Space",
+  "gui.mcslime.ranch.incin_off": "Remove Incinerator",
+  "gui.mcslime.ranch.incin_desc": "Turns this corral into an ember pit with an incinerator in the middle. Food and chickens on the floor burn to Ash (into Ash Troughs inside), the Tarr burns away, and other slimes get scorched. Fire Slimes love it."
 }

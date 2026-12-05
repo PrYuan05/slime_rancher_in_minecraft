@@ -41,8 +41,14 @@ public class CorralZoneSavedData extends SavedData {
             boolean airNet,
             boolean solarShield,
             int tierLevel,
-            int wallLevel
+            int wallLevel,
+            boolean incinerator
     ) {
+        public CorralZone(String id, boolean circle, List<Vertex2D> vertices, double centerX, double centerZ, double radius,
+                          double baseY, boolean highWalls, boolean airNet, boolean solarShield, int tierLevel, int wallLevel) {
+            this(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, wallLevel, false);
+        }
+
         public static final Codec<CorralZone> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.STRING.fieldOf("id").forGetter(CorralZone::id),
                 Codec.BOOL.fieldOf("circle").forGetter(CorralZone::circle),
@@ -55,7 +61,8 @@ public class CorralZoneSavedData extends SavedData {
                 Codec.BOOL.fieldOf("air_net").forGetter(CorralZone::airNet),
                 Codec.BOOL.fieldOf("solar_shield").forGetter(CorralZone::solarShield),
                 Codec.INT.fieldOf("tier").forGetter(CorralZone::tierLevel),
-                Codec.INT.optionalFieldOf("wall_level", 0).forGetter(CorralZone::wallLevel)
+                Codec.INT.optionalFieldOf("wall_level", 0).forGetter(CorralZone::wallLevel),
+                Codec.BOOL.optionalFieldOf("incinerator", false).forGetter(CorralZone::incinerator)
         ).apply(inst, CorralZone::new));
 
         /** Wall upgrade level 1..3 (old saves: highWalls -> 2). */
@@ -75,15 +82,19 @@ public class CorralZoneSavedData extends SavedData {
 
         public CorralZone withWallLevel(int level) {
             int lv = Math.max(1, Math.min(MAX_WALL_LEVEL, level));
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, lv >= 2, airNet, solarShield, tierLevel, lv);
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, lv >= 2, airNet, solarShield, tierLevel, lv, incinerator);
         }
 
         public CorralZone withAirNet(boolean on) {
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, on, solarShield, tierLevel, effectiveWallLevel());
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, on, solarShield, tierLevel, effectiveWallLevel(), incinerator);
         }
 
         public CorralZone withSolarShield(boolean on) {
-            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, on, tierLevel, effectiveWallLevel());
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, on, tierLevel, effectiveWallLevel(), incinerator);
+        }
+
+        public CorralZone withIncinerator(boolean on) {
+            return new CorralZone(id, circle, vertices, centerX, centerZ, radius, baseY, highWalls, airNet, solarShield, tierLevel, effectiveWallLevel(), on);
         }
 
         /** Emeralds spent on this corral's upgrades (refund base when removing). */
@@ -92,7 +103,17 @@ public class CorralZoneSavedData extends SavedData {
             for (int lv = 2; lv <= effectiveWallLevel(); lv++) v += wallUpgradeCost(lv);
             if (airNet) v += AIR_NET_COST;
             if (solarShield) v += SOLAR_SHIELD_COST;
+            if (incinerator) v += INCINERATOR_COST;
             return v;
+        }
+
+        /** Middle of the corral (circle centre, or the polygon's vertex average). */
+        public double midX() {
+            return circle ? centerX : vertices.stream().mapToDouble(Vertex2D::x).average().orElse(centerX);
+        }
+
+        public double midZ() {
+            return circle ? centerZ : vertices.stream().mapToDouble(Vertex2D::z).average().orElse(centerZ);
         }
 
         public static CorralZone polygon(List<Vertex2D> verts, double baseY, int tier, boolean highWalls, boolean airNet, boolean solarShield) {
@@ -108,6 +129,8 @@ public class CorralZoneSavedData extends SavedData {
     public static final int MAX_WALL_LEVEL = 3;
     public static final int AIR_NET_COST = 30;
     public static final int SOLAR_SHIELD_COST = 25;
+    /** Turning a corral into an Incinerator space (central incinerator + ember floor). */
+    public static final int INCINERATOR_COST = 35;
 
     public static int wallUpgradeCost(int toLevel) {
         return toLevel == 2 ? 20 : (toLevel == 3 ? 40 : 0);
@@ -267,9 +290,11 @@ public class CorralZoneSavedData extends SavedData {
             var atState = level.getBlockState(at);
             // Ignore DynamicZoneBlock towers mounted on corral posts so the post never gets lifted onto the tower!
             boolean belowSolid = (!(belowState.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock)
+                    && !(belowState.getBlock() instanceof com.pryuan.mcslime.block.IncineratorBlock)
                     && !belowState.getCollisionShape(level, below).isEmpty())
                     || !level.getFluidState(below).isEmpty();
             boolean atFree = ((atState.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock)
+                    || (atState.getBlock() instanceof com.pryuan.mcslime.block.IncineratorBlock)
                     || atState.getCollisionShape(level, at).isEmpty())
                     && level.getFluidState(at).isEmpty();
             if (belowSolid && atFree) return y;
@@ -457,6 +482,33 @@ public class CorralZoneSavedData extends SavedData {
                     && isInsideHorizontally(z, mob.getX(), mob.getZ())) return true;
         }
         return false;
+    }
+
+    /** The Incinerator-space corral whose floor (x, y, z) stands on, or null. */
+    public static @org.jetbrains.annotations.Nullable CorralZone incineratorZoneAt(ServerLevel level, double x, double y, double z) {
+        for (CorralZone zn : get(level).zones) {
+            if (!zn.incinerator() || !isInsideHorizontally(zn, x, z)) continue;
+            if (y >= zn.baseY() - 6 && y <= zn.baseY() + zn.wallHeight() + 6) return zn;
+        }
+        return null;
+    }
+
+    /** Where the central incinerator of an Incinerator-space corral stands (on the ground at the corral's middle). */
+    public static BlockPos incineratorPos(BlockGetter level, CorralZone zone) {
+        double mx = zone.midX(), mz = zone.midZ();
+        if (!isInsideHorizontally(zone, mx, mz) && !zone.vertices().isEmpty()) {   // concave polygon: nearest inside point
+            double best = Double.MAX_VALUE, bx = mx, bz = mz;
+            for (Vertex2D v : zone.vertices()) {
+                for (double t = 0.1; t < 1.0; t += 0.1) {
+                    double px = v.x() + (mx - v.x()) * t, pz = v.z() + (mz - v.z()) * t;
+                    double d = Math.hypot(px - mx, pz - mz);
+                    if (d < best && isInsideHorizontally(zone, px, pz)) { best = d; bx = px; bz = pz; }
+                }
+            }
+            mx = bx; mz = bz;
+        }
+        double gy = groundY(level, mx, mz, zone.baseY());
+        return BlockPos.containing(mx, gy, mz);
     }
 
     public static boolean isInsideHorizontally(CorralZone zone, double x, double z) {

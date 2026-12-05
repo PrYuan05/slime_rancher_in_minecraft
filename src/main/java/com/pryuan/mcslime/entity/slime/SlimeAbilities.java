@@ -492,6 +492,7 @@ public final class SlimeAbilities {
         if (level.dimension() == Level.NETHER) return true;
         BlockPos o = s.blockPosition();
         if (level.getBiome(o).is(FIRE_BIOMES)) return true;
+        if (com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorZoneAt(level, s.getX(), s.getY(), s.getZ()) != null) return true;
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, -2, -3), o.offset(3, 1, 3))) {
             BlockState st = level.getBlockState(p);
             if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get()) || st.is(com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get())

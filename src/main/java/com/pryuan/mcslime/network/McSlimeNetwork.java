@@ -186,10 +186,30 @@ public final class McSlimeNetwork {
                     net.minecraft.core.BlockPos dp = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
                     if (dp != null) com.pryuan.mcslime.ranch.CorralDevices.remove(sl, dp);
                 }
+                if (zone.incinerator()) com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
                 refund.accept(zone.upgradeValue() / 2);
                 data.removeZone(zone.id());
                 player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.removed"));
                 player.playSound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, 0.7F, 1.2F);
+            }
+            case 8 -> {   // Incinerator space: central SR2 incinerator + ember floor (toggle)
+                var cost = com.pryuan.mcslime.ranch.CorralZoneSavedData.INCINERATOR_COST;
+                if (!zone.incinerator()) {
+                    if (!pay.test(cost)) return;
+                    if (!com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(sl, zone)) {
+                        refund.accept(cost);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
+                        return;
+                    }
+                    data.replaceZone(zone.withIncinerator(true));
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                    player.playSound(net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, 0.6F, 0.9F);
+                } else {
+                    com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
+                    refund.accept(cost / 2);
+                    data.replaceZone(zone.withIncinerator(false));
+                    player.playSound(net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.0F);
+                }
             }
             default -> { return; }
         }

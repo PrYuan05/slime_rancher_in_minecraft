@@ -191,6 +191,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.CRYSTAL_SPIKE.get(),
                 com.pryuan.mcslime.client.render.CrystalSpikeRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.INCINERATOR.get(),
+                com.pryuan.mcslime.client.render.IncineratorRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

@@ -1170,11 +1170,18 @@ public final class StageCaptureHelper {
         if (t == 4 && all.length <= 3 && java.util.Arrays.asList(all).contains(com.pryuan.mcslime.slime.SlimeSpecies.FIRE)) {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
-                var inc = net.minecraft.core.BlockPos.containing(-2.0, groundY, -1.2);
-                lv.setBlock(inc, com.pryuan.mcslime.registry.McSlimeBlocks.INCINERATOR.get().defaultBlockState(), 3);
-                lv.setBlock(inc.east(), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
-                lv.setBlock(inc.east(2), com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
-                if (lv.getBlockEntity(inc.east(2)) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity tr) tr.addAsh(10);
+                // 焚化空間：方形圍欄升級成焚化爐（中央焚化爐柱＋餘燼地板＋白藍矮牆），裡面放一個灰燼槽
+                var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -9.0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -3.0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
+                com.pryuan.mcslime.ranch.CorralZoneSavedData.get(lv).addZone(zone);
+                com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(lv, zone);
+                var tro = net.minecraft.core.BlockPos.containing(6.0, groundY, -7.5);
+                lv.setBlock(tro, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_TROUGH.get().defaultBlockState(), 3);
+                if (lv.getBlockEntity(tro) instanceof com.pryuan.mcslime.block.AshTroughBlockEntity tr) tr.addAsh(10);
+                com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(lv);
             });
         }
         int idx = (t - T0) / STEP, ph = (t - T0) % STEP;

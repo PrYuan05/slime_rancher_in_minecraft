@@ -1,3 +1,6 @@
 {
-  "parent": "mcslime:block/incinerator"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mcslime:item/incinerator"
+  }
 }
