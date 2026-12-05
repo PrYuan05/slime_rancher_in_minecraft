@@ -73,174 +73,24 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:49:58 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 08:57:16 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7555b26` (`7555b264e0568841f55797e19c76e5b746c49fb7`)
-- **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
+- **HEAD Commit**: `e31e9f5` (`e31e9f53c6eaf172b1e4f16c27581961b009e0b1`)
+- **Base `origin/main` Commit**: `e31e9f5` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
-M	docs/collab/PARTNER_PROGRESS.md
-A	docs/collab/PARTNER_TODO.md
-A	docs/collab/incinerator16_column.png
-A	docs/collab/incinerator16_floor.png
-A	docs/collab/incinerator16_textures.png
-A	docs/collab/incinerator16_tiling.png
-A	docs/collab/incinerator_collector_day_night.png
-A	docs/collab/incinerator_day_night.png
-A	docs/collab/incinerator_space_compare.png
-A	docs/collab/ranch3_coop.png
-A	docs/collab/ranch3_icons.png
-A	docs/collab/ranch3_overview.png
-A	docs/collab/ranch3_pond.png
-A	docs/collab/ranch3_silo.png
-A	docs/collab/ranch3_textures.png
-A	docs/collab/ranch3_tv1.png
-A	docs/collab/ranch3_tv2.png
-A	docs/collab/step45_feral.png
-A	docs/collab/step45_snares.png
-A	docs/collab/step45_tangle.png
-A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
-M	src/main/java/com/pryuan/mcslime/McSlimeMod.java
-A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
-A	src/main/java/com/pryuan/mcslime/block/AshTroughBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/block/DynamicZoneBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/block/GardenDomeBlock.java
-A	src/main/java/com/pryuan/mcslime/block/GordoSnareBlock.java
-A	src/main/java/com/pryuan/mcslime/block/GordoSnareBlockEntity.java
-A	src/main/java/com/pryuan/mcslime/block/IncineratorBlock.java
-A	src/main/java/com/pryuan/mcslime/block/IncineratorBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
-M	src/main/java/com/pryuan/mcslime/block/PlortMarketDisplayBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
-A	src/main/java/com/pryuan/mcslime/block/SiloBlock.java
-A	src/main/java/com/pryuan/mcslime/block/SiloBlockEntity.java
-M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
-M	src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java
-M	src/main/java/com/pryuan/mcslime/client/render/CorralZoneRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/CubeSlimeRenderState.java
-A	src/main/java/com/pryuan/mcslime/client/render/IncineratorRenderer.java
-A	src/main/java/com/pryuan/mcslime/client/render/SiloRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyRenderer.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
-M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
-M	src/main/java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java
-M	src/main/java/com/pryuan/mcslime/economy/PlortMarketCalculator.java
-M	src/main/java/com/pryuan/mcslime/entity/chicken/SRChickenEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/LargoSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
-M	src/main/java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java
-M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
-M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
-M	src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java
-A	src/main/java/com/pryuan/mcslime/ranch/CoopSpace.java
-M	src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java
-A	src/main/java/com/pryuan/mcslime/ranch/IncineratorSpace.java
-A	src/main/java/com/pryuan/mcslime/ranch/PondSpace.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlockEntities.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeBlocks.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
-M	src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java
-M	src/main/java/com/pryuan/mcslime/slime/SlimeFoodRegistry.java
-M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
-M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
-A	src/main/resources/assets/mcslime/blockstates/advanced_gordo_snare.json
-A	src/main/resources/assets/mcslime/blockstates/ash_trough.json
-A	src/main/resources/assets/mcslime/blockstates/incinerator.json
-A	src/main/resources/assets/mcslime/blockstates/master_gordo_snare.json
-A	src/main/resources/assets/mcslime/blockstates/novice_gordo_snare.json
-A	src/main/resources/assets/mcslime/blockstates/silo.json
-A	src/main/resources/assets/mcslime/items/advanced_gordo_snare.json
-A	src/main/resources/assets/mcslime/items/ash.json
-A	src/main/resources/assets/mcslime/items/ash_trough.json
-A	src/main/resources/assets/mcslime/items/gold_plort.json
-A	src/main/resources/assets/mcslime/items/gold_slime_spawn_egg.json
-A	src/main/resources/assets/mcslime/items/incinerator.json
-A	src/main/resources/assets/mcslime/items/lucky_slime_spawn_egg.json
-A	src/main/resources/assets/mcslime/items/master_gordo_snare.json
-A	src/main/resources/assets/mcslime/items/novice_gordo_snare.json
-A	src/main/resources/assets/mcslime/items/silo.json
-M	src/main/resources/assets/mcslime/lang/en_us.json
-M	src/main/resources/assets/mcslime/lang/zh_tw.json
-A	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare.json
-A	src/main/resources/assets/mcslime/models/block/advanced_gordo_snare_baited.json
-A	src/main/resources/assets/mcslime/models/block/ash_trough.json
-A	src/main/resources/assets/mcslime/models/block/ash_trough_filled.json
-A	src/main/resources/assets/mcslime/models/block/incinerator.json
-A	src/main/resources/assets/mcslime/models/block/master_gordo_snare.json
-A	src/main/resources/assets/mcslime/models/block/master_gordo_snare_baited.json
-A	src/main/resources/assets/mcslime/models/block/novice_gordo_snare.json
-A	src/main/resources/assets/mcslime/models/block/novice_gordo_snare_baited.json
-A	src/main/resources/assets/mcslime/models/block/silo_p1.json
-A	src/main/resources/assets/mcslime/models/block/silo_p2.json
-A	src/main/resources/assets/mcslime/models/block/silo_p3.json
-A	src/main/resources/assets/mcslime/models/block/silo_p4.json
-A	src/main/resources/assets/mcslime/models/item/advanced_gordo_snare.json
-A	src/main/resources/assets/mcslime/models/item/ash.json
-A	src/main/resources/assets/mcslime/models/item/ash_trough.json
-A	src/main/resources/assets/mcslime/models/item/gold_plort.json
-A	src/main/resources/assets/mcslime/models/item/gold_plort_3d.json
-A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
-A	src/main/resources/assets/mcslime/models/item/incinerator.json
-A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
-A	src/main/resources/assets/mcslime/models/item/master_gordo_snare.json
-A	src/main/resources/assets/mcslime/models/item/novice_gordo_snare.json
-A	src/main/resources/assets/mcslime/models/item/silo.json
-M	src/main/resources/assets/mcslime/sounds.json
-A	src/main/resources/assets/mcslime/textures/block/gordo_snare_advanced.png
-A	src/main/resources/assets/mcslime/textures/block/gordo_snare_bait.png
-A	src/main/resources/assets/mcslime/textures/block/gordo_snare_bowl.png
-A	src/main/resources/assets/mcslime/textures/block/gordo_snare_master.png
-A	src/main/resources/assets/mcslime/textures/block/gordo_snare_novice.png
-A	src/main/resources/assets/mcslime/textures/block/incinerator_atlas.png
-A	src/main/resources/assets/mcslime/textures/block/ranch_atlas.png
-A	src/main/resources/assets/mcslime/textures/block/ranch_tv.png
-A	src/main/resources/assets/mcslime/textures/block/silo_base.png
-A	src/main/resources/assets/mcslime/textures/block/silo_port.png
-A	src/main/resources/assets/mcslime/textures/block/silo_side.png
-A	src/main/resources/assets/mcslime/textures/block/silo_top.png
-A	src/main/resources/assets/mcslime/textures/entity/slime/gold_slime.png
-A	src/main/resources/assets/mcslime/textures/entity/slime/lucky_slime.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/coop.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/elder_collector.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/elder_release.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/incinerator.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/pond.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/spring_grass.png
-A	src/main/resources/assets/mcslime/textures/gui/icons/vitamizer.png
-A	src/main/resources/assets/mcslime/textures/item/ash.png
-A	src/main/resources/assets/mcslime/textures/item/gold_plort.png
-A	src/main/resources/assets/mcslime/textures/item/gold_slime_spawn_egg.png
-A	src/main/resources/assets/mcslime/textures/item/incinerator.png
-A	src/main/resources/assets/mcslime/textures/item/lucky_slime_spawn_egg.png
-A	src/main/resources/assets/mcslime/textures/item/plort3d/gold_plort.png
-A	src/main/resources/data/mcslime/loot_table/blocks/advanced_gordo_snare.json
-A	src/main/resources/data/mcslime/loot_table/blocks/ash_trough.json
-A	src/main/resources/data/mcslime/loot_table/blocks/incinerator.json
-A	src/main/resources/data/mcslime/loot_table/blocks/master_gordo_snare.json
-A	src/main/resources/data/mcslime/loot_table/blocks/novice_gordo_snare.json
-A	src/main/resources/data/mcslime/loot_table/blocks/silo.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_gold_slime.json
-A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_lucky_slime.json
-A	src/main/resources/data/mcslime/recipe/advanced_gordo_snare.json
-A	src/main/resources/data/mcslime/recipe/ash_trough.json
-A	src/main/resources/data/mcslime/recipe/incinerator.json
-A	src/main/resources/data/mcslime/recipe/master_gordo_snare.json
-A	src/main/resources/data/mcslime/recipe/novice_gordo_snare.json
-A	src/main/resources/data/mcslime/recipe/silo.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_gold_slime.json
-A	src/main/resources/data/mcslime/tags/worldgen/biome/has_lucky_slime.json
-M	src/main/resources/data/minecraft/tags/block/mineable/axe.json
-M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
-M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
+(no committed file differences vs base)
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `e31e9f5` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `1c467de` (2026-12-05) feat: Tangle pods show the mod fruit or veggie they will drop — Claude
 - `7555b26` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `044418e` (2026-12-05) feat: Vacpack picks ripe crops, empties collectors, and shoots into feeders and gardens — Claude
 - `8017e6e` (2026-12-05) docs: fix TODO checklist line — Claude
@@ -249,6 +99,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `a8296c1` (2026-12-05) revert: restore the original cuberry and Tarr scarecrow textures — Claude
 - `60d707f` (2026-12-05) feat: silo works with hoppers and the Vacpack; TV scan band back; cuberry and Tarr scarecrow redrawn — Claude
 - `3802a91` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `99113fe` (2026-12-05) docs: partner TODO list for the next sessions — Claude
-- `c7df48c` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
