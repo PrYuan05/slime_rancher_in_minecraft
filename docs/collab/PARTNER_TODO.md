@@ -91,3 +91,4 @@
 - 修 GameTest incinerator_space：挖掉整個存量時不再誤判補回。
 - 灰燼虛擬層高低差處加上與灰燼方塊相同的 ash_fringe 邊緣貼圖（CorralZoneRenderer.emitAshFringe）。
 - 灰燼側面改用灰燼側面貼圖、內縮半個 texel（不再閃動、16 texel/格不拉伸）；灰燼與泥土交界處加垂直 ash_fringe 邊緣。
+- 灰燼側面改用獨立貼圖 ash_layer_side（不走圖集，不再閃動）、單面不重疊；泥土垂直面（非圍欄邊界）掛 ash_fringe 邊緣。

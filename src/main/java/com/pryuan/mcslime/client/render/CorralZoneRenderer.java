@@ -22,6 +22,7 @@ import java.util.List;
 public final class CorralZoneRenderer {
     private static final Identifier TEX_POST = McSlimeMod.id("textures/block/corral_post.png");
     private static final Identifier TEX_CREAM = McSlimeMod.id("textures/block/cream_panel.png");
+    private static final Identifier TEX_ASH_SIDE = McSlimeMod.id("textures/block/ash_layer_side.png");
     private static final Identifier TEX_ASH_FRINGE = McSlimeMod.id("textures/block/ash_fringe.png");
     private static final Identifier TEX_GLASS = McSlimeMod.id("textures/block/barrier_glass.png");
     /** Ranch buildings atlas (4x2 like the incinerator atlas): WHITE, BLUE, LAMP, WOOD / STRAW, STONE, SCREEN, NAVY. */
@@ -247,7 +248,15 @@ public final class CorralZoneRenderer {
                     if (!zone.incinerator()) continue;
                     net.minecraft.core.BlockPos at = incineratorCenter(level, zone);
                     if (at != null && level.getBlockEntity(at) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib && ib.getAshLayers() > 0)
-                        emitAshFringe(pose, vc, level, zone, ib);
+                        emitAshEdges(pose, vc, level, zone, ib, 0);
+                }
+            });
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_ASH_SIDE), (pose, vc) -> {
+                for (CorralZoneSavedData.CorralZone zone : zones) {
+                    if (!zone.incinerator()) continue;
+                    net.minecraft.core.BlockPos at = incineratorCenter(level, zone);
+                    if (at != null && level.getBlockEntity(at) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib && ib.getAshLayers() > 0)
+                        emitAshEdges(pose, vc, level, zone, ib, 1);
                 }
             });
         }
@@ -466,8 +475,8 @@ public final class CorralZoneRenderer {
     private static long cellKey(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
 
     /** Soft ash edge (the ash blocks' fringe texture) laid on the floor at the foot of each virtual-ash height change. */
-    private static void emitAshFringe(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
-                                      CorralZoneSavedData.CorralZone zone, com.pryuan.mcslime.block.IncineratorBlockEntity be) {
+    private static void emitAshEdges(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
+                                      CorralZoneSavedData.CorralZone zone, com.pryuan.mcslime.block.IncineratorBlockEntity be, int mode) {
         EmberCache c = EMBER_CACHE.get(zone.id());
         if (c == null) return;
         var layerBlock = com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get();
@@ -506,9 +515,21 @@ public final class CorralZoneRenderer {
                 if (nb == null) continue;
                 float nbTop = nb.y() + top.get(nk);
                 if (myTop - nbTop < 0.003F) continue;   // only where the pile is higher than what is beside it
-                if (nb.y() < cell.y() - 0.01F) continue;   // a dirt face drops away below the pile here: its border stays plain
+                float lo = Math.max(cell.y(), nbTop);
+                // outward-facing quad along the edge, wound so its front faces the neighbour (one face, no coplanar duplicates)
+                boolean fwd = (-(bz - az) * dx + (bx - ax) * dz) >= 0;
+                float[] A = fwd ? new float[]{ax, az} : new float[]{bx, bz}, B = fwd ? new float[]{bx, bz} : new float[]{ax, az};
+                float uA = fwd ? 0F : 1F, uB = fwd ? 1F : 0F;
+                if (mode == 1) {   // the side of the pile: its own side texture (a standalone file, so no atlas bleeding), 16 texels to the block
+                    float ix = -dx * 0.006F, iz = -dz * 0.006F, hgt = Math.min(1F, myTop - lo);
+                    float[][] q4 = {{A[0] + ix, lo, A[1] + iz, uA, hgt}, {B[0] + ix, lo, B[1] + iz, uB, hgt}, {B[0] + ix, myTop, B[1] + iz, uB, 0F}, {A[0] + ix, myTop, A[1] + iz, uA, 0F}};
+                    for (float[] p : q4)
+                        vc.addVertex(pose, p[0], p[1], p[2]).setColor(0.86f, 0.86f, 0.86f, 1f).setUv(p[3], p[4])
+                                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
+                    continue;
+                }
+                // fringe on the floor at the foot of the pile
                 float y = nbTop + 0.02F;
-                // quad ax,az -> bx,bz, then pushed out into the lower cell by w
                 float[][] q = {{ax, az, 0F, w}, {bx, bz, 1F, w}, {bx + dx * w, bz + dz * w, 1F, 0F}, {ax + dx * w, az + dz * w, 0F, 0F}};
                 float area = 0;
                 for (int j = 0; j < 4; j++) { float[] p0 = q[j], p1 = q[(j + 1) % 4]; area += p0[0] * p1[1] - p1[0] * p0[1]; }
@@ -516,13 +537,10 @@ public final class CorralZoneRenderer {
                 for (float[] p : q)
                     vc.addVertex(pose, p[0], y, p[1]).setColor(1f, 1f, 1f, 1f).setUv(p[2], p[3])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
-                // and the ragged edge up the side of the pile, where the ash meets the ground / dirt below it
-                float lo = Math.max(cell.y(), nbTop), hh = 0.25F;
-                float fx = -dx * 0.0025F, fz = -dz * 0.0025F;   // just outside the skirt (which sits 0.005 inside the cell)
-                for (int pass = 0; pass < 2; pass++) {
-                    float[] A = pass == 0 ? new float[]{ax + fx, az + fz} : new float[]{bx + fx, bz + fz}, B = pass == 0 ? new float[]{bx + fx, bz + fz} : new float[]{ax + fx, az + fz};
-                    float uA = pass == 0 ? 0F : 1F, uB = pass == 0 ? 1F : 0F;
-                    float[][] v4 = {{A[0], lo - 0.06F, A[1], uA, 0F}, {B[0], lo - 0.06F, B[1], uB, 0F}, {B[0], lo - 0.06F + hh, B[1], uB, 0.25F}, {A[0], lo - 0.06F + hh, A[1], uA, 0.25F}};
+                // and the ragged edge hanging down the dirt face below the pile (only where the ground really drops away here)
+                if (cell.y() - nb.y() >= 0.5F) {
+                    float ox = dx * 0.004F, oz = dz * 0.004F, top0 = cell.y(), bot = top0 - 0.25F;
+                    float[][] v4 = {{A[0] + ox, bot, A[1] + oz, uA, 0F}, {B[0] + ox, bot, B[1] + oz, uB, 0F}, {B[0] + ox, top0, B[1] + oz, uB, 0.25F}, {A[0] + ox, top0, A[1] + oz, uA, 0.25F}};
                     for (float[] p : v4)
                         vc.addVertex(pose, p[0], p[1], p[2]).setColor(1f, 1f, 1f, 1f).setUv(p[3], p[4])
                                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
@@ -574,30 +592,6 @@ public final class CorralZoneRenderer {
                 float[][] tri = {v[0], v[i], v[i + 1], v[i + 1]};
                 for (float[] q : tri)
                     vc.addVertex(pose, q[0], y, q[1]).setColor(1f, 1f, 1f, 1f).setUv(q[2], q[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
-            }
-            // a skirt down to the neighbour wherever it is lower (cell boundaries only; edges along the curb stay hidden under it)
-            for (int i = 0; i < n; i++) {
-                float ax = cell.pts()[i * 2], az = cell.pts()[i * 2 + 1], bx = cell.pts()[((i + 1) % n) * 2], bz = cell.pts()[((i + 1) % n) * 2 + 1];
-                int dx = 0, dz = 0;
-                float e = 0.002F;
-                if (Math.abs(ax - cell.x()) < e && Math.abs(bx - cell.x()) < e) dx = -1;
-                else if (Math.abs(ax - cell.x() - 1) < e && Math.abs(bx - cell.x() - 1) < e) dx = 1;
-                else if (Math.abs(az - cell.z()) < e && Math.abs(bz - cell.z()) < e) dz = -1;
-                else if (Math.abs(az - cell.z() - 1) < e && Math.abs(bz - cell.z() - 1) < e) dz = 1;
-                else continue;
-                long nk = cellKey(cx + dx, cz + dz);
-                EmberCell nb = byKey.get(nk);
-                if (nb == null) continue;   // beyond the corral: that edge is the curb
-                float lo = Math.max(cell.y(), nb.y() + top.get(nk));
-                if (y - lo < 0.003F) continue;
-                float hgt = y - lo;
-                float ix = -dx * 0.005F, iz = -dz * 0.005F;   // nudged into this cell: never coplanar with the block face beside it (that flickered)
-                for (int pass = 0; pass < 2; pass++) {   // both windings, so it shows whichever way the buffer culls
-                    float[] A = pass == 0 ? new float[]{ax + ix, az + iz} : new float[]{bx + ix, bz + iz}, Bp = pass == 0 ? new float[]{bx + ix, bz + iz} : new float[]{ax + ix, az + iz};
-                    float[][] q = {{A[0], lo, A[1], su0, sv0 + Math.min(1F, hgt) * (sv1 - sv0)}, {Bp[0], lo, Bp[1], su1, sv0 + Math.min(1F, hgt) * (sv1 - sv0)}, {Bp[0], y, Bp[1], su1, sv0}, {A[0], y, A[1], su0, sv0}};
-                    for (float[] p : q)
-                        vc.addVertex(pose, p[0], p[1], p[2]).setColor(0.86f, 0.86f, 0.86f, 1f).setUv(p[3], p[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, dx, 0, dz);
-                }
             }
         }
     }
