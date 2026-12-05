@@ -73,18 +73,64 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:42:02 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:56:05 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `3c3db7a` (`3c3db7a645b37442b03389f860ed9d8cc39d71dd`)
+- **HEAD Commit**: `b07257e` (`b07257ee7b2f91a0724e3fae3a9b14bc7161cdf3`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
+M	src/main/java/com/pryuan/mcslime/block/PlortMarketBoardBlock.java
+M	src/main/java/com/pryuan/mcslime/block/PlortMarketDisplayBlockEntity.java
+M	src/main/java/com/pryuan/mcslime/block/PlortPriceSignBlock.java
+M	src/main/java/com/pryuan/mcslime/client/McSlimeClient.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
+M	src/main/java/com/pryuan/mcslime/economy/PlortMarketCalculator.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/GordoSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/SlimeAbilities.java
+M	src/main/java/com/pryuan/mcslime/entity/slime/TarrSlimeEntity.java
+M	src/main/java/com/pryuan/mcslime/gametest/McSlimeGameTests.java
+M	src/main/java/com/pryuan/mcslime/item/VacpackItem.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeCreativeTabs.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeEntities.java
+M	src/main/java/com/pryuan/mcslime/registry/McSlimeItems.java
+M	src/main/java/com/pryuan/mcslime/slime/SlimeSpecies.java
+M	src/main/java/com/pryuan/mcslime/slimepedia/SlimepediaEntryCatalog.java
+A	src/main/resources/assets/mcslime/items/gold_plort.json
+A	src/main/resources/assets/mcslime/items/gold_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/items/lucky_slime_spawn_egg.json
+M	src/main/resources/assets/mcslime/lang/en_us.json
+M	src/main/resources/assets/mcslime/lang/zh_tw.json
+A	src/main/resources/assets/mcslime/models/item/gold_plort.json
+A	src/main/resources/assets/mcslime/models/item/gold_plort_3d.json
+A	src/main/resources/assets/mcslime/models/item/gold_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/models/item/lucky_slime_spawn_egg.json
+A	src/main/resources/assets/mcslime/textures/entity/slime/gold_slime.png
+A	src/main/resources/assets/mcslime/textures/entity/slime/lucky_slime.png
+A	src/main/resources/assets/mcslime/textures/item/gold_plort.png
+A	src/main/resources/assets/mcslime/textures/item/gold_slime_spawn_egg.png
+A	src/main/resources/assets/mcslime/textures/item/lucky_slime_spawn_egg.png
+A	src/main/resources/assets/mcslime/textures/item/plort3d/gold_plort.png
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_gold_slime.json
+A	src/main/resources/data/mcslime/neoforge/biome_modifier/add_lucky_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_gold_slime.json
+A	src/main/resources/data/mcslime/tags/worldgen/biome/has_lucky_slime.json
+M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
+```
+
+### Uncommitted Working Tree Status (`git status --short`)
+```text
+M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `b07257e` (2026-12-05) feat: add rare Gold and Lucky slimes — Claude
+- `a74d3d2` (2026-12-05) fix: wiki data — Shadow can't Largo, Yolky doesn't eat, per-species Gordo burst counts, plort price order — Claude
 - `3c3db7a` (2026-12-05) docs: full wiki gap report across all 15 categories — Claude
 - `1d03b37` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `952d62b` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -93,6 +139,4 @@ A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 - `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
 - `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
-- `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `e922e52` (2026-12-05) feat: Crystal slimes grow crystal spike blocks that prick and shatter under the water spray — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
