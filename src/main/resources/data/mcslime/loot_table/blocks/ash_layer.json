@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mcslime:ash_layer",
+          "name": "mcslime:ash",
           "functions": [
             {
               "function": "minecraft:set_count",

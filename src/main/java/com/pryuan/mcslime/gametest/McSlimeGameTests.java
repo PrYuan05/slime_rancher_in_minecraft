@@ -317,6 +317,7 @@ public final class McSlimeGameTests {
         var layer = McSlimeBlocks.ASH_LAYER.get();
         if (!com.pryuan.mcslime.block.AshLayerBlock.addLayer(level, ashAt, layer) || !com.pryuan.mcslime.block.AshLayerBlock.addLayer(level, ashAt, layer)
                 || level.getBlockState(ashAt).getValue(com.pryuan.mcslime.block.AshLayerBlock.LAYERS) != 2) { helper.fail("two ash layers should stack to height 2"); return; }
+        if (McSlimeBlocks.ASH_LAYER.get().asItem() != McSlimeItems.ASH.get()) { helper.fail("the Ash item must be the Ash Layer's item (placing ash piles layers)"); return; }
         fire.setPos(ashAt.getX() + 0.5, ashAt.getY() + 0.3, ashAt.getZ() + 0.5);
         if (!com.pryuan.mcslime.entity.slime.SlimeAbilities.fireHasHabitat(fire, level)) { helper.fail("ash on the ground should be fire habitat"); return; }
         fire.setNoAi(false);
