@@ -615,6 +615,8 @@ public final class SlimeFace {
 
         // 嘴：水窪史萊姆與蛋黃史萊姆在平常（閉嘴）時依 SR2 原作不畫嘴線；開心張嘴、野化等照常繪製。
         float w = p.mouthW(), op = clamp(p.mouthOpen());
+        // Saber：閉嘴時嘴線縮到兩根加粗獠牙之間（不然 ω 兩端被獠牙蓋住，只剩中間一個尖角像破圖）；張嘴時再放寬。
+        if ((saberLayout || pal == Palette.SABER) && p.feral() <= 0.05f) w = 1.55f + (w - 1.55f) * clamp(op / 0.3f);
         boolean hidePuddleClosedSmile = noMouth || (pal == Palette.PUDDLE && op <= 0.005f && p.feral() <= 0.05f
                 && p.mouthCurve() >= 0f && p.eyeOpen() > 0.35f)
                 || (pal == Palette.YOLKY && op <= 0.15f && p.feral() <= 0.05f);

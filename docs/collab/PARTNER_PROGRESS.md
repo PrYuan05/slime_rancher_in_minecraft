@@ -73,17 +73,19 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:17:48 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 01:19:34 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `7877367` (`787736733a9ec295eaae41b444fd21f5b4ba68a2`)
+- **HEAD Commit**: `978372e` (`978372ea16b3042a9b1560526bea45a18b78d8bc`)
 - **Base `origin/main` Commit**: `fc2225a` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+M	src/main/java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `978372e` (2026-12-05) art: thicker Saber tusks with a bulging middle — Claude
 - `7877367` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `fc2225a` (2026-12-05) art: crystal spike = tall main crystal ringed by small-to-large crystals — Claude
 - `a89252e` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -93,5 +95,4 @@ M	docs/collab/PARTNER_PROGRESS.md
 - `d806d2a` (2026-12-04) face: no outline on open mouths, angry slanted lids for all, surprised sclera for mouthless slimes, Fire/Shadow face colours, Yolky/Tangle angry exceptions — Claude
 - `9d2686b` (2026-12-04) art: Saber/Hunter muzzles pinched from body mesh, mouths as thin sheets; reference open-mouth shape, no tongue — Claude
 - `281ea02` (2026-12-04) art: phosphor belly as surface glow, 3D muzzle mouths for Saber/Hunter, two-U open mouth shape — Claude
-- `318564e` (2026-12-04) art: phosphor belly disc, open-mouth Gordos, taller Saber Gordo, light Rock crown — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
