@@ -73,14 +73,15 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 04:40:29 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 06:46:26 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `d189082` (`d1890820eaea3100ec98e3a81218e674d71c85e1`)
+- **HEAD Commit**: `ff34eec` (`ff34eecb5e499c9e601d4f4f51a565235d6d0810`)
 - **Base `origin/main` Commit**: `d8d5dab` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
 ```text
 M	docs/collab/PARTNER_PROGRESS.md
+A	docs/collab/incinerator_day_night.png
 A	docs/collab/incinerator_space_compare.png
 A	docs/wiki_audit_v2/WIKI_GAP_REPORT.md
 A	src/main/java/com/pryuan/mcslime/block/AshTroughBlock.java
@@ -163,6 +164,8 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `ff34eec` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `ae481d5` (2026-12-05) fix: corral and incinerator walls keep true colours by day, darken only at night — Claude
 - `d189082` (2026-12-05) test: make incinerator_space deterministic — Claude
 - `4992e57` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `ed8362c` (2026-12-05) art: smooth high-res incinerator textures (atlas 256x128, soft gradients and glow) — Claude
@@ -171,6 +174,4 @@ M	src/test/java/com/pryuan/mcslime/McSlimeCoreLogicTest.java
 - `5e16808` (2026-12-05) feat: Fire slime ecology — ash, incinerator, ash trough, habitat, burning touch, water douse — Claude
 - `7edae97` (2026-12-05) feat: Gold and Lucky use the mod's own sparkle, jingle, coin, alarm and poof sounds — Claude
 - `b943908` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `b07257e` (2026-12-05) feat: add rare Gold and Lucky slimes — Claude
-- `a74d3d2` (2026-12-05) fix: wiki data — Shadow can't Largo, Yolky doesn't eat, per-species Gordo burst counts, plort price order — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
