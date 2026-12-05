@@ -166,6 +166,46 @@ public final class McSlimeGameTests {
         });
     }
 
+    public static final Holder<Consumer<GameTestHelper>> FN_GOLD_AND_LUCKY =
+            TEST_FUNCTIONS.register("gold_and_lucky", () -> McSlimeGameTests::testGoldAndLucky);
+
+    /** Gold drops a Gold Plort when struck by an item; Lucky makes no plort but bursts into growing emerald rewards. */
+    private static void testGoldAndLucky(GameTestHelper helper) {
+        var gold = helper.spawn(McSlimeEntities.GOLD_SLIME.get(), 2, 1, 2);
+        var lucky = helper.spawn(McSlimeEntities.LUCKY_SLIME.get(), 6, 1, 2);
+        var G = com.pryuan.mcslime.slime.SlimeSpecies.GOLD;
+        var L = com.pryuan.mcslime.slime.SlimeSpecies.LUCKY;
+        if (gold.getSpecies() != G || lucky.getSpecies() != L) { helper.fail("gold/lucky species wrong"); return; }
+        if (com.pryuan.mcslime.slime.SlimeSpecies.canFormLargo(G, com.pryuan.mcslime.slime.SlimeSpecies.PINK)
+                || com.pryuan.mcslime.slime.SlimeSpecies.canFormLargo(L, com.pryuan.mcslime.slime.SlimeSpecies.TABBY)) {
+            helper.fail("gold and lucky must not form largos"); return;
+        }
+        if (L.hasPlort() || com.pryuan.mcslime.slime.SlimeSpecies.sellable().contains(L)) { helper.fail("lucky makes no plort"); return; }
+        if (lucky.getSpecies().getDiet() != com.pryuan.mcslime.slime.SlimeDiet.MEAT) { helper.fail("lucky eats meat"); return; }
+        // Lucky: 2-3 coins, then double, then always 6 (10 emeralds a coin)
+        var level = helper.getLevel();
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.luckyCoinBurst(lucky, level);
+        int first = lucky.lastLuckyEmeralds;
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.luckyCoinBurst(lucky, level);
+        int second = lucky.lastLuckyEmeralds;
+        com.pryuan.mcslime.entity.slime.SlimeAbilities.luckyCoinBurst(lucky, level);
+        int third = lucky.lastLuckyEmeralds;
+        if (first < 20 || first > 30 || second < 40 || second > 60 || third != 60) {
+            helper.fail("lucky coin bursts wrong: " + first + "/" + second + "/" + third); return;
+        }
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 2));
+        gold.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, gold.position());
+        if (gold.rareSpottedTicks <= 0) { helper.fail("struck gold slime should panic"); return; }
+        helper.runAfterDelay(3, () -> {
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2))).inflate(8),
+                    e -> e.getItem().is(McSlimeItems.GOLD_PLORT.get()));
+            if (drops.isEmpty()) { helper.fail("striking a Gold slime with an item should drop a Gold Plort"); return; }
+            helper.succeed();
+        });
+    }
+
     /** Hyper launch: winds up, rockets off at speed, and friends nearby stop and watch it. */
     private static void testHyperLaunch(GameTestHelper helper) {
         var flyer = helper.spawn(McSlimeEntities.HYPER_SLIME.get(), 8, 1, 8);
@@ -231,6 +271,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "giant_egg_and_sleep", FN_GIANT_EGG.key());
         register(event, env, emptyStructure, "shadow_and_hyper", FN_SHADOW_HYPER.key());
         register(event, env, emptyStructure, "hyper_launch", FN_HYPER_LAUNCH.key());
+        register(event, env, emptyStructure, "gold_and_lucky", FN_GOLD_AND_LUCKY.key());
         register(event, env, emptyStructure, "tarr_water_weakness", FN_TARR_WATER_WEAKNESS.key());
         register(event, env, emptyStructure, "gordo_pop_reward", FN_GORDO_POP_REWARD.key());
         register(event, env, emptyStructure, "ranch_devices_and_refinery", FN_RANCH_DEVICES_AND_REFINERY.key());

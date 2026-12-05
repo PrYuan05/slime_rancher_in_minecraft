@@ -277,6 +277,11 @@ public class VacpackItem extends Item {
             double dist = toEntity.length();
             if (dist > 7.5D) continue;
             if (toEntity.normalize().dot(look) < 0.45D) continue;
+            // Gold and Lucky slimes are too slippery to vacuum (SR2): the suction startles them instead
+            if (entity instanceof BaseSlimeEntity rare && rare.getSpecies().isRareWild()) {
+                com.pryuan.mcslime.entity.slime.SlimeAbilities.rareSpotted(rare, level);
+                continue;
+            }
 
             nextTracked.add(entity.getId());
             pulledAny = true;

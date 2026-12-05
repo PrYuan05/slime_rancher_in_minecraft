@@ -440,6 +440,17 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     public boolean isTwinBlue() { return this.entityData.get(DATA_TWIN_BLUE); }
     public void setTwinBlue(boolean blue) { this.entityData.set(DATA_TWIN_BLUE, blue); }
 
+    /** Gold / Lucky: ticks left before a spotted rare slime poofs away (-1 = hasn't seen a rancher). */
+    public int rareSpottedTicks = -1;
+    /** Gold: cooldown between plorts knocked loose by items. */
+    public int goldStruckCooldown = 0;
+    /** Lucky: how many times it has eaten (coin bursts grow with each feed). */
+    public int luckyFeeds = 0;
+    /** Lucky: emeralds awarded by the last burst (for tests). */
+    public int lastLuckyEmeralds = 0;
+
+    public void spitGoldPlort() { spitPlort(McSlimeItems.GOLD_PLORT.get(), 0.0D); }
+
     /** Shadow: ticks until it may vanish again (also used as the struck-by-item cooldown). */
     public int shadowVanishCooldown = 0;
 
@@ -777,6 +788,10 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     protected void producePlorts(int count) {
+        if (getSpecies() == SlimeSpecies.LUCKY) {
+            if (this.level() instanceof ServerLevel sl) SlimeAbilities.luckyCoinBurst(this, sl);
+            return;
+        }
         Item plortItem = McSlimeItems.getPlortItem(getSpecies());
         if (plortItem != null) {
             for (int i = 0; i < count; i++) {
@@ -789,6 +804,15 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        // SR2 Gold: any item that strikes it knocks loose a Gold Plort, then it panics and flees
+        if (getSpecies() == SlimeSpecies.GOLD && !stack.isEmpty()) {
+            if (this.level() instanceof ServerLevel sl && goldStruckCooldown <= 0) {
+                if (!player.getAbilities().instabuild) stack.shrink(1);
+                SlimeAbilities.goldStruck(this, sl);
+            }
+            return InteractionResult.SUCCESS;
+        }
 
         // SR2 Shadow: it eats nothing; a thrown/offered item startles it into dropping plorts, then it vanishes
         if (hasSpecies(SlimeSpecies.SHADOW) && !stack.isEmpty()) {
@@ -906,6 +930,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             return;
         }
         if (shadowVanishCooldown > 0) shadowVanishCooldown--;
+        if (goldStruckCooldown > 0) goldStruckCooldown--;
         tickGulp();
         if (this.level() instanceof ServerLevel tl) SlimeAbilities.tickTornado(this, tl);
         if (eatCooldown > 0) eatCooldown--;

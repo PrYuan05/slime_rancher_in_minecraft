@@ -107,7 +107,7 @@ public class PlortPriceSignBlock extends Block implements EntityBlock {
             market.tickDayCheck(serverLevel);
             SlimeSpecies best = SlimeSpecies.PINK;
             int bestPrice = -1;
-            for (SlimeSpecies sp : SlimeSpecies.values()) {
+            for (SlimeSpecies sp : SlimeSpecies.sellable()) {
                 int p = market.getCalculator().getPrice(sp);
                 if (p > bestPrice) {
                     bestPrice = p;

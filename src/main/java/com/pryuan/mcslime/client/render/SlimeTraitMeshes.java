@@ -166,12 +166,13 @@ public final class SlimeTraitMeshes {
         boolean hasSloomber = primary == SlimeSpecies.SLOOMBER || secondary == SlimeSpecies.SLOOMBER;
         boolean hasShadow   = primary == SlimeSpecies.SHADOW   || secondary == SlimeSpecies.SHADOW;
         boolean hasHyper    = primary == SlimeSpecies.HYPER    || secondary == SlimeSpecies.HYPER;
+        boolean hasLucky    = primary == SlimeSpecies.LUCKY;
 
         if (!hasTabby && !hasRock && !hasPhosphor && !hasCotton
                 && !hasAngler && !hasBatty && !hasFlutter && !hasRingtail
                 && !hasBoom && !hasRad && !hasCrystal && !hasHunter
                 && !hasFire && !hasQuantum && !hasDervish && !hasTangle
-                && !hasMosaic && !hasSaber && !hasYolky && !hasTwin && !hasSloomber && !hasShadow && !hasHyper) {
+                && !hasMosaic && !hasSaber && !hasYolky && !hasTwin && !hasSloomber && !hasShadow && !hasHyper && !hasLucky) {
             return;
         }
 
@@ -264,6 +265,12 @@ public final class SlimeTraitMeshes {
                     }
                     if (hasShadow) {
                         emitShadowWisps(pose, vc, shellP, animSec, bodyLight, overlay);
+                    }
+
+                    // Lucky：淡灰貓耳 ＋ 頭頂立著一枚金幣
+                    if (hasLucky) {
+                        emitTabbyEars(pose, vc, shellP, 36f, 0f, LUCKY_MAIN, LUCKY_INNER, bodyLight, overlay);
+                        emitLuckyCoin(pose, vc, shellP, animSec, bodyLight, overlay);
                     }
 
                     // AURA 衛星球：Twin 雙子星
@@ -2118,6 +2125,49 @@ public final class SlimeTraitMeshes {
         }
     }
 
+    // =========================================================================
+    //  LUCKY — 頭頂立著的錢幣（正面朝前，邊框深金、幣面亮金、凸起的 n 字紋）
+    // =========================================================================
+
+    private static final float[] LUCKY_MAIN  = rgb(0xC4C6CC);
+    private static final float[] LUCKY_INNER = rgb(0x9C9EA6);
+    private static final float[] COIN_RIM    = rgb(0xE8A21C);
+    private static final float[] COIN_FACE   = rgb(0xF6C64E);
+    private static final float[] COIN_MARK   = rgb(0xFFE97A);
+
+    private static void emitLuckyCoin(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
+                                      float animSec, int light, int overlay) {
+        float[] top = surfaceAnchor(0f, 1.0f, shellP);
+        float wob = (float) Math.sin(animSec * 2.1f) * 0.06f;
+        float R = 3.1f, rimW = 0.6f, half = 0.45f;
+        float[] c = {top[0], top[1] + R * 0.62f, top[2] - 0.6f};
+        // 局部 X＝右、Y＝朝前 (-Z) 的厚度方向、Z＝往上；輕微左右晃動
+        float cw = (float) Math.cos(wob), sw = (float) Math.sin(wob);
+        float[][] b = {{cw, sw, 0f}, {0f, 0f, -1f}, {-sw, cw, 0f}};
+        int seg = 20;
+        for (int k = 0; k < seg; k++) {
+            float a0 = (float) (2 * Math.PI * k / seg), a1 = (float) (2 * Math.PI * (k + 1) / seg);
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            emitRingSeg(pose, vc, c, b, R - rimW, R, half, c0, s0, c1, s1, COIN_RIM, light, overlay);
+            emitRingSeg(pose, vc, c, b, 0f, R - rimW, half * 0.72f, c0, s0, c1, s1, COIN_FACE, light, overlay);
+        }
+        // 凸起的 n 字（正面）：兩根直柱 ＋ 上方半圓拱
+        float y0 = half * 0.72f;
+        float legH = 1.25f, legX = 0.68f, legW = 0.22f, legBot = -1.05f;
+        float[][] lb = {b[0], b[2], new float[]{-b[1][0], -b[1][1], -b[1][2]}};
+        for (int sx : new int[]{-1, 1}) {
+            float[] o = offsetLocal(c, b, sx * legX, y0, legBot);
+            emitTaperedBox(pose, vc, o, lb, legW, 0.14f, legW, 0.14f, legH, COIN_MARK, COIN_MARK, COIN_MARK, light, overlay);
+        }
+        float[] archC = offsetLocal(c, b, 0f, y0 + 0.14f, legBot + legH);
+        for (int k = 0; k < 8; k++) {
+            float a0 = (float) (Math.PI * k / 8), a1 = (float) (Math.PI * (k + 1) / 8);
+            emitRingSeg(pose, vc, archC, b, legX - legW, legX + legW, 0.14f,
+                    (float) Math.cos(a0), (float) Math.sin(a0), (float) Math.cos(a1), (float) Math.sin(a1),
+                    COIN_MARK, light, overlay);
+        }
+    }
+
     private static void emitFourPointSparkle(PoseStack.Pose pose, VertexConsumer vc, float[] c,
                                              float r, float[] col, float alpha, int light) {
         float w = r * 0.22f;
@@ -2369,6 +2419,8 @@ public final class SlimeTraitMeshes {
             case SLOOMBER -> rgb(0xD497FF);
             case SHADOW -> rgb(0x2A2244);
             case HYPER -> rgb(0xF5801E);
+            case GOLD -> rgb(0xF0A81A);
+            case LUCKY -> rgb(0xCACBCF);
         };
     }
 

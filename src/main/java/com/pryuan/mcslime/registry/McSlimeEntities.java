@@ -202,6 +202,20 @@ public final class McSlimeEntities {
                 return s;
             }, MobCategory.CREATURE, b -> b.sized(0.8F, 0.7F).clientTrackingRange(8));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> GOLD_SLIME =
+            ENTITIES.registerEntityType("gold_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.GOLD);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseSlimeEntity>> LUCKY_SLIME =
+            ENTITIES.registerEntityType("lucky_slime", (type, level) -> {
+                BaseSlimeEntity s = new BaseSlimeEntity(type, level);
+                s.setSpecies(SlimeSpecies.LUCKY);
+                return s;
+            }, MobCategory.CREATURE, b -> b.sized(0.78F, 0.75F).clientTrackingRange(8));
+
     public static final DeferredHolder<EntityType<?>, EntityType<LargoSlimeEntity>> LARGO_SLIME =
             ENTITIES.registerEntityType("largo_slime", LargoSlimeEntity::new, MobCategory.CREATURE,
                     b -> b.sized(1.35F, 1.35F).clientTrackingRange(10));
@@ -283,6 +297,8 @@ public final class McSlimeEntities {
             case SLOOMBER -> SLOOMBER_SLIME.get();
             case SHADOW -> SHADOW_SLIME.get();
             case HYPER -> HYPER_SLIME.get();
+            case GOLD -> GOLD_SLIME.get();
+            case LUCKY -> LUCKY_SLIME.get();
             default -> PINK_SLIME.get();
         };
     }
@@ -323,6 +339,8 @@ public final class McSlimeEntities {
         event.put(SLOOMBER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(SHADOW_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(HYPER_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(GOLD_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
+        event.put(LUCKY_SLIME.get(), BaseSlimeEntity.createSlimeAttributes().build());
         event.put(LARGO_SLIME.get(), LargoSlimeEntity.createLargoAttributes().build());
         event.put(GORDO_SLIME.get(), GordoSlimeEntity.createGordoAttributes().build());
         event.put(TARR_SLIME.get(), TarrSlimeEntity.createTarrAttributes().build());

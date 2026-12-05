@@ -93,6 +93,8 @@ public final class SlimeFace {
         static final int SLOOMBER_BODY = 0xD497FF;
         static final int SHADOW_BODY   = 0x1C162C;
         static final int HYPER_BODY    = 0xF5801E;
+        static final int GOLD_BODY     = 0xF0A81A;
+        static final int LUCKY_BODY    = 0xCACBCF;
 
         static final int[] PINK_FERAL_HEX = {0x1A0610, 0xFFF3F6, 0xFFB8C8, 0xE8203C, 0xB0102A, 0x6A081C, 0x3A0418};
 
@@ -153,6 +155,12 @@ public final class SlimeFace {
                 SHADOW_BODY, rgb(0xF4F0FF), rgb(0xC8C0E8), rgb(0xF4F0FF), rgb(0x8C7EB4), rgb(0x8C7EB4));
         public static final Palette HYPER = create(
                 HYPER_BODY, rgb(0x5A5A10), rgb(0xD8283A), rgb(0x5A5A10), rgb(0xE8283A), rgb(0xFFE84A));
+        /** Gold: dark charcoal eyes and smile on liquid gold (SR2 Slimepedia art). */
+        public static final Palette GOLD = create(
+                GOLD_BODY, rgb(0x34302F), rgb(0x6A3A10), rgb(0x34302F), rgb(0xE8603A), rgb(0xFFD24A));
+        /** Lucky: navy eyes, red-brown cat mouth on pale grey fur. */
+        public static final Palette LUCKY = create(
+                LUCKY_BODY, rgb(0x2E3447), rgb(0x5A2424), rgb(0x8E3A3A), rgb(0xF08CA4), rgb(0xF4B4C0));
 
         final float[][] feralColors = new float[PINK_FERAL_HEX.length][];
         final float[] ink, mouthIn, mouthRim, tongue, blush;
@@ -205,6 +213,8 @@ public final class SlimeFace {
                 case SLOOMBER -> SLOOMBER;
                 case SHADOW -> SHADOW;
                 case HYPER -> HYPER;
+                case GOLD -> GOLD;
+                case LUCKY -> LUCKY;
                 default -> PINK;
             };
         }
@@ -630,7 +640,7 @@ public final class SlimeFace {
         float[] ts = new float[segMouth + 1];
         float[][] base = new float[segMouth + 1][];
         // Cotton（兔子）也用 w 嘴（使用者要求）
-        boolean isCatMouth = (saberLayout || pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER || pal == Palette.COTTON)
+        boolean isCatMouth = (saberLayout || pal == Palette.SABER || pal == Palette.TABBY || pal == Palette.HUNTER || pal == Palette.COTTON || pal == Palette.LUCKY)
                 && op <= 0.05f && p.feral() <= 0.05f;
         if (isCatMouth) {
             float dip = (saberLayout || pal == Palette.SABER) ? 0.52f : 0.46f;

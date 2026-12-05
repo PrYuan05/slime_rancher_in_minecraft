@@ -57,6 +57,7 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> TWIN_PLORT = ITEMS.registerSimpleItem("twin_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> SHADOW_PLORT = ITEMS.registerSimpleItem("shadow_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> HYPER_PLORT = ITEMS.registerSimpleItem("hyper_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<Item> GOLD_PLORT = ITEMS.registerSimpleItem("gold_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> SLOOMBER_PLORT = ITEMS.registerSimpleItem("sloomber_plort", p -> p.stacksTo(32));
 
     // Strict SR2 Exclusive Foods (plantable veggies use BlockItem -> SlimeCropBlock!)
@@ -225,6 +226,10 @@ public final class McSlimeItems {
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.SHADOW_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> HYPER_SLIME_SPAWN_EGG = ITEMS.registerItem("hyper_slime_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.HYPER_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> GOLD_SLIME_SPAWN_EGG = ITEMS.registerItem("gold_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.GOLD_SLIME.get())));
+    public static final DeferredItem<SpawnEggItem> LUCKY_SLIME_SPAWN_EGG = ITEMS.registerItem("lucky_slime_spawn_egg",
+            p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.LUCKY_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> SLOOMBER_SLIME_SPAWN_EGG = ITEMS.registerItem("sloomber_slime_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.SLOOMBER_SLIME.get())));
     public static final DeferredItem<SpawnEggItem> TARR_SLIME_SPAWN_EGG = ITEMS.registerItem("tarr_slime_spawn_egg",
@@ -272,6 +277,8 @@ public final class McSlimeItems {
             case SLOOMBER -> SLOOMBER_PLORT.get();
             case SHADOW -> SHADOW_PLORT.get();
             case HYPER -> HYPER_PLORT.get();
+            case GOLD -> GOLD_PLORT.get();
+            case LUCKY -> null;
         };
     }
 

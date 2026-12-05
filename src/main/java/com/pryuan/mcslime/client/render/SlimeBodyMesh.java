@@ -51,6 +51,8 @@ public final class SlimeBodyMesh {
     public static final Identifier TWIN_TEX = McSlimeMod.id("textures/entity/slime/twin_slime.png");
     public static final Identifier SHADOW_TEX = McSlimeMod.id("textures/entity/slime/shadow_slime.png");
     public static final Identifier HYPER_TEX = McSlimeMod.id("textures/entity/slime/hyper_slime.png");
+    public static final Identifier GOLD_TEX = McSlimeMod.id("textures/entity/slime/gold_slime.png");
+    public static final Identifier LUCKY_TEX = McSlimeMod.id("textures/entity/slime/lucky_slime.png");
     public static final Identifier SLOOMBER_TEX = McSlimeMod.id("textures/entity/slime/sloomber_slime.png");
     public static final Identifier TARR_TEX = McSlimeMod.id("textures/entity/slime/tarr_slime.png");
     public static final Identifier TARR_HALO = McSlimeMod.id("textures/entity/slime/tarr_slime_halo.png");
@@ -299,6 +301,22 @@ public final class SlimeBodyMesh {
                 false,
                 1.12f,
                 Shape.STANDARD);
+        public static final Style GOLD = new Style(
+                GOLD_TEX,
+                new float[]{0xFF / 255f, 0xF4 / 255f, 0xB0 / 255f},
+                new float[]{0xD4 / 255f, 0x7A / 255f, 0x12 / 255f},
+                new float[]{0xFF / 255f, 0xE0 / 255f, 0x70 / 255f},
+                false,
+                1.35f,
+                Shape.STANDARD);
+        public static final Style LUCKY = new Style(
+                LUCKY_TEX,
+                new float[]{0xFF / 255f, 0xFF / 255f, 0xFF / 255f},
+                new float[]{0xA8 / 255f, 0xAA / 255f, 0xB0 / 255f},
+                new float[]{0xFF / 255f, 0xE0 / 255f, 0x80 / 255f},
+                false,
+                1.04f,
+                Shape.STANDARD);
         public static final Style TARR = new Style(
                 TARR_TEX,
                 new float[]{0x60 / 255f, 0xEC / 255f, 0xFF / 255f},
@@ -340,6 +358,8 @@ public final class SlimeBodyMesh {
                 case SLOOMBER -> SLOOMBER;
                 case SHADOW -> SHADOW;
                 case HYPER -> HYPER;
+                case GOLD -> GOLD;
+                case LUCKY -> LUCKY;
                 default -> radiant ? PINK_RADIANT : PINK;
             };
         }

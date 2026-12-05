@@ -260,7 +260,7 @@ public class PlortMarketBoardBlock extends Block implements EntityBlock {
                     ? "相連清單看板 " + ctrl.getBoardWidth() + "×" + ctrl.getBoardHeight()
                     : "單格行情看板";
             player.sendSystemMessage(Component.literal("§6=== 村莊浮動結晶市場【" + mode + "】==="));
-            for (SlimeSpecies sp : SlimeSpecies.values()) {
+            for (SlimeSpecies sp : SlimeSpecies.sellable()) {
                 PlortMarketCalculator.MarketEntry e = market.getCalculator().getEntry(sp);
                 int bonus = PlortIntakeBlock.computeVillageBonusPercent(serverLevel, pos, sp);
                 int effective = Math.max(1, Math.round(e.currentPrice * (100 + bonus) / 100.0F));

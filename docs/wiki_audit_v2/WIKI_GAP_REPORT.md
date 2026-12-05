@@ -275,3 +275,7 @@ wiki 有 83 個 SR2 裝置條目。模組目前只有牧場內的升級塔與精
 6. **吸塵槍 SR2 升級**：Heart Module、Regenerator、Dash Boots、Extra Tank。
 7. **裝置第一批**：Slime Bait、Hydro Turret、Teleporter。
 8. **新區域與資源**：Ember Valley、Powderfall Bluffs 生態域＋各自的資源。
+
+## 進度紀錄
+- 第 1 步（資料錯誤）已修：Shadow 不可融合、Yolky 不進食、Gordo 依種類需要 15/25/30/50 份、結晶價格改成 wiki 相對值（Newbucks ÷ 5）。
+- 稀有史萊姆已新增：Gold（黃金結晶，基準 60 綠寶石）、Lucky（吃肉噴綠寶石進錢包，不產結晶）；兩者都吸不進真空槍、Tarr 吃不了、不能融合。

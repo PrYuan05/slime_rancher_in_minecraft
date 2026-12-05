@@ -533,5 +533,11 @@
   "item.mcslime.hyper_slime_spawn_egg": "Hyper Slime Spawn Egg",
   "message.mcslime.gordo_petrified": "The Ringtail Gordo has turned to stone in the sunlight... come back at night.",
   "message.mcslime.sloomber_plort_asleep": "Holding a Sloomber Plort too long puts you into a deep sleep!",
-  "block.mcslime.crystal_spike": "Crystal Spikes"
+  "block.mcslime.crystal_spike": "Crystal Spikes",
+  "entity.mcslime.gold_slime": "Gold Slime",
+  "entity.mcslime.lucky_slime": "Lucky Slime",
+  "item.mcslime.gold_plort": "Gold Plort",
+  "item.mcslime.gold_slime_spawn_egg": "Gold Slime Spawn Egg",
+  "item.mcslime.lucky_slime_spawn_egg": "Lucky Slime Spawn Egg",
+  "message.mcslime.lucky_coins": "The Lucky Slime burst into %s emeralds!"
 }

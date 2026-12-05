@@ -55,7 +55,7 @@ public class PlortMarketDisplayBlockEntity extends BlockEntity {
         if (encodedList == null || encodedList.isEmpty()) {
             // Default live fallback containing all 24 species at base prices
             List<PriceRow> fallback = new ArrayList<>();
-            for (SlimeSpecies sp : SlimeSpecies.values()) {
+            for (SlimeSpecies sp : SlimeSpecies.sellable()) {
                 fallback.add(new PriceRow(sp.getId(), Math.max(1, sp.getBaseEmeraldPrice()), 0));
             }
             return fallback;
@@ -128,7 +128,7 @@ public class PlortMarketDisplayBlockEntity extends BlockEntity {
         StringBuilder sb = new StringBuilder();
         List<SlimeSpecies> ordered = new ArrayList<>();
         ordered.add(pinned);
-        for (SlimeSpecies sp : SlimeSpecies.values()) {
+        for (SlimeSpecies sp : SlimeSpecies.sellable()) {
             if (sp != pinned) ordered.add(sp);
         }
         for (SlimeSpecies sp : ordered) {

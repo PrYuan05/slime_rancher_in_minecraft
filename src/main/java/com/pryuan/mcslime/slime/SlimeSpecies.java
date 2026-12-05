@@ -450,6 +450,42 @@ public enum SlimeSpecies {
             1000,
             12,
             "farmer"
+    ),
+    /** SR2 Gold: rare, eats nothing, flees and vanishes; any item that hits it knocks loose a Gold Plort. */
+    GOLD(
+            "gold",
+            SlimeDiet.NONE,
+            null,
+            null,
+            "gold_plort",
+            false,
+            false,
+            0xF0A81A,
+            0xD47A12,
+            0xFFE070,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.BASE),
+            1000,
+            60,
+            "armorer"
+    ),
+    /** SR2 Lucky: rare grey cat slime with a coin on its head; eats meat and bursts into emeralds, makes no plort. */
+    LUCKY(
+            "lucky",
+            SlimeDiet.MEAT,
+            null,
+            null,
+            null,
+            false,
+            false,
+            0xCACBCF,
+            0x9EA0A6,
+            0xFFD24A,
+            ModelFeature.NONE,
+            LargoTraitSlot.of(LargoTraitSlot.EARS),
+            1000,
+            0,
+            "cleric"
     );
 
     public enum ModelFeature {
@@ -523,6 +559,17 @@ public enum SlimeSpecies {
     public int getRadiantShuffleBagSize() { return radiantShuffleBagSize; }
     public int getBaseEmeraldPrice() { return baseEmeraldPrice; }
     public String getBuyerProfession() { return buyerProfession; }
+    public boolean hasPlort() { return plortId != null; }
+
+    /** Rare wild slimes (Gold, Lucky): can't be vacuumed, eaten by Tarr, or turned into Largos. */
+    public boolean isRareWild() { return this == GOLD || this == LUCKY; }
+
+    /** Species whose plorts are traded on the market (everything except Lucky, which makes none). */
+    public static java.util.List<SlimeSpecies> sellable() {
+        java.util.List<SlimeSpecies> out = new java.util.ArrayList<>();
+        for (SlimeSpecies sp : values()) if (sp.hasPlort()) out.add(sp);
+        return out;
+    }
 
     public boolean isFavoriteFood(String foodPath) {
         return favoriteFoodId != null && favoriteFoodId.equals(foodPath);
@@ -554,7 +601,7 @@ public enum SlimeSpecies {
     public static SlimeSpecies byPlortId(String plortPath) {
         if (plortPath == null) return null;
         for (SlimeSpecies species : values()) {
-            if (species.plortId.equals(plortPath)) {
+            if (plortPath.equals(species.plortId)) {
                 return species;
             }
         }

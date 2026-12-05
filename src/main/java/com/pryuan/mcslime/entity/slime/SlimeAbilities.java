@@ -36,6 +36,7 @@ public final class SlimeAbilities {
 
     // ------------------------------------------------------------------ server
     public static void tick(BaseSlimeEntity s, ServerLevel level) {
+        if (s.getSpecies().isRareWild()) tickRareWild(s, level);
         if (s.hyperWatchTicks > 0) watchHyper(s, level);
         if (s.hasSpecies(SlimeSpecies.HYPER)) tickHyperLaunch(s, level);
         if (s.hasSpecies(SlimeSpecies.BOOM) && every(s, 260)) boomShockwave(s, level);
@@ -422,6 +423,126 @@ public final class SlimeAbilities {
         }
     }
 
+    // ------------------------------------------------------------------ Gold & Lucky (rare wild slimes)
+
+    /** How far a rare slime can spot a rancher (SR2: 25 units in its field of view). */
+    private static final double RARE_SIGHT = 16.0D;
+
+    private static void tickRareWild(BaseSlimeEntity s, ServerLevel level) {
+        if (s.isNoAi()) return;
+        boolean gold = s.getSpecies() == SlimeSpecies.GOLD;
+        // ambient: Gold sparkles, Lucky's coins jingle
+        if (every(s, 70)) {
+            if (gold) s.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.5F + level.getRandom().nextFloat() * 0.3F);
+            else s.playSound(SoundEvents.CHAIN_STEP, 0.6F, 1.8F + level.getRandom().nextFloat() * 0.2F);
+        }
+        if (gold && s.goldStruckCooldown <= 0 && every(s, 2)) goldTouchItems(s, level);
+
+        if (s.rareSpottedTicks > 0) {
+            Player p = level.getNearestPlayer(s, 32.0D);
+            if (gold) {
+                // Gold: dashes away from the rancher in quick hops
+                if (p != null && s.onGround()) {
+                    Vec3 away = s.position().subtract(p.position());
+                    Vec3 n = new Vec3(away.x, 0.0D, away.z).normalize();
+                    s.setDeltaMovement(n.x * 0.55D, 0.36D, n.z * 0.55D);
+                    s.needsSync = true;
+                }
+            } else {
+                // Lucky: freezes on the spot, staring back
+                Vec3 v = s.getDeltaMovement();
+                s.setDeltaMovement(0.0D, Math.min(0.0D, v.y), 0.0D);
+                if (p != null) s.getLookControl().setLookAt(p, 40.0F, 40.0F);
+            }
+            if (--s.rareSpottedTicks == 0) rarePoof(s, level);
+            return;
+        }
+        if (!every(s, 5) || s.isAuraAsleep()) return;
+        Player p = level.getNearestPlayer(s, RARE_SIGHT);
+        if (p == null || p.isSpectator() || (p.isCreative() && p.isShiftKeyDown())) return;
+        if (!s.onGround() || !s.hasLineOfSight(p)) return;
+        Vec3 look = s.getViewVector(1.0F);
+        Vec3 to = p.getEyePosition().subtract(s.getEyePosition()).normalize();
+        if (look.dot(to) < 0.25D && s.distanceTo(p) > 4.0D) return;   // only sees what's in front of it (or right next to it)
+        rareSpotted(s, level);
+    }
+
+    /** The rare slime has noticed a rancher: Gold yelps and runs, Lucky freezes; both vanish soon after. */
+    public static void rareSpotted(BaseSlimeEntity s, ServerLevel level) {
+        if (s.rareSpottedTicks > 0) return;
+        boolean gold = s.getSpecies() == SlimeSpecies.GOLD;
+        s.rareSpottedTicks = gold ? 90 : 60;
+        s.setExpression(SlimeExpression.SURPRISED);
+        s.playSound(McSlimeSounds.SLIME_CLASSIC_SURPRISED.get(), 1.0F, gold ? 1.45F : 1.2F);
+        // they can't be vacuumed, so meeting one is what unlocks its Slimepedia page
+        Player p = level.getNearestPlayer(s, 32.0D);
+        if (p != null) com.pryuan.mcslime.item.VacpackItem.unlockSlimepedia(p, "slime_" + s.getSpecies().getId());
+    }
+
+    private static void rarePoof(BaseSlimeEntity s, ServerLevel level) {
+        boolean gold = s.getSpecies() == SlimeSpecies.GOLD;
+        level.sendParticles(ParticleTypes.POOF, s.getX(), s.getY() + 0.4D, s.getZ(), 16, 0.3, 0.3, 0.3, 0.04);
+        level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), s.getX(), s.getY() + 0.5D, s.getZ(), 10, 0.4, 0.4, 0.4, 0.02);
+        s.playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR, 0.8F, gold ? 1.4F : 1.1F);
+        s.discard();
+    }
+
+    /** Gold: an item (thrown, shot from the vacpack, or handed over) strikes it: out pops a Gold Plort. */
+    public static void goldStruck(BaseSlimeEntity s, ServerLevel level) {
+        s.goldStruckCooldown = 12;
+        s.spitGoldPlort();
+        s.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
+        level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), s.getX(), s.getY() + 0.5D, s.getZ(), 12, 0.35, 0.35, 0.35, 0.03);
+        rareSpotted(s, level);
+    }
+
+    /** Gold: food, chickens' feathers-and-all or plorts lying around bump into it and get turned into a Gold Plort. */
+    private static void goldTouchItems(BaseSlimeEntity s, ServerLevel level) {
+        for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(0.2D))) {
+            var stack = it.getItem();
+            if (stack.isEmpty() || stack.is(com.pryuan.mcslime.registry.McSlimeItems.GOLD_PLORT.get())) continue;
+            var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            boolean plort = com.pryuan.mcslime.McSlimeMod.MODID.equals(key.getNamespace()) && key.getPath().endsWith("_plort");
+            boolean food = com.pryuan.mcslime.slime.SlimeFoodRegistry.isSlimeEdibleItem(com.pryuan.mcslime.slime.SlimeDiet.OMNIVORE,
+                    key.getNamespace(), key.getPath());
+            if (!plort && !food) continue;
+            stack.shrink(1);
+            if (stack.isEmpty()) it.discard();
+            goldStruck(s, level);
+            return;
+        }
+    }
+
+    /** Lucky: each meal makes it burst into emeralds and shoot into the air (SR2: 2-3 coins, then double, then 6). */
+    public static void luckyCoinBurst(BaseSlimeEntity s, ServerLevel level) {
+        int feeds = ++s.luckyFeeds;
+        var r = level.getRandom();
+        int coins = feeds == 1 ? 2 + r.nextInt(2) : feeds == 2 ? 2 * (2 + r.nextInt(2)) : 6;
+        int emeralds = coins * LUCKY_EMERALDS_PER_COIN;
+        s.setDeltaMovement(s.getDeltaMovement().x * 0.3D, 0.95D, s.getDeltaMovement().z * 0.3D);
+        s.needsSync = true;
+        s.playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 1.6F);
+        s.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 0.9F);
+        var emeraldFx = new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM,
+                net.minecraft.world.item.Items.EMERALD);
+        level.sendParticles(emeraldFx, s.getX(), s.getY() + 0.6D, s.getZ(), 10 + coins * 3, 0.35, 0.4, 0.35, 0.22);
+        level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), s.getX(), s.getY() + 0.6D, s.getZ(), 12, 0.4, 0.5, 0.4, 0.05);
+        Player p = level.getNearestPlayer(s, 32.0D);
+        if (p instanceof net.minecraft.server.level.ServerPlayer sp && !sp.isSpectator()) {
+            // SR2 awards the newbucks straight to the rancher; here they go into the Emerald Pouch
+            sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).deposit(emeralds);
+            sp.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+            sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.lucky_coins", emeralds));
+        } else {
+            net.minecraft.world.Containers.dropItemStack(level, s.getX(), s.getY() + 0.6D, s.getZ(),
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, Math.min(64, emeralds)));
+        }
+        s.lastLuckyEmeralds = emeralds;
+    }
+
+    /** One SR2 coin is 50 newbucks; plort prices here are newbucks / 5, so a coin is 10 emeralds. */
+    public static final int LUCKY_EMERALDS_PER_COIN = 10;
+
     /** SR2 Hyper: restless dashes -- bursts of speed and bounce in random directions, bouncing off walls. */
     private static void hyperDash(BaseSlimeEntity s, ServerLevel level) {
         if (s.isAuraAsleep() || !s.onGround() || s.isInWater() || s.hyperChargeTicks > 0 || s.hyperFlightTicks > 0) return;
@@ -661,6 +782,14 @@ public final class SlimeAbilities {
                 level.addParticle(McSlimeParticles.WISP.get(), x + (r.nextDouble() - 0.5) * w * 2.2, y + r.nextDouble() * 0.7 * scale,
                         z + (r.nextDouble() - 0.5) * w * 2.2, 0, 0.012, 0);
             }
+        }
+        if (s.getSpecies() == SlimeSpecies.GOLD && r.nextInt(5) == 0) {
+            level.addParticle(McSlimeParticles.CRYSTAL_GLINT.get(), x + (r.nextDouble() - 0.5) * w * 2.4, y + r.nextDouble() * 1.0 * scale,
+                    z + (r.nextDouble() - 0.5) * w * 2.4, 0, 0.01, 0);
+        }
+        if (s.getSpecies() == SlimeSpecies.LUCKY && r.nextInt(18) == 0) {
+            level.addParticle(McSlimeParticles.CRYSTAL_GLINT.get(), x + (r.nextDouble() - 0.5) * 0.3 * scale, top + 0.25 * scale,
+                    z + (r.nextDouble() - 0.5) * 0.3 * scale, 0, 0.01, 0);
         }
         if (s.hasSpecies(SlimeSpecies.TANGLE) && r.nextInt(45) == 0) {
             level.addParticle(McSlimeParticles.PETAL.get(), x, top + 0.1, z, (r.nextDouble() - 0.5) * 0.05, 0.02, (r.nextDouble() - 0.5) * 0.05);
