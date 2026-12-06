@@ -36,9 +36,18 @@ public class RefineryLinkBlock extends Block {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
+    private static boolean isRefineryResource(Identifier key) {
+        if (!"mcslime".equals(key.getNamespace())) return false;
+        String p = key.getPath();
+        return p.endsWith("_plort")
+                || p.equals("dream_bubble") || p.equals("aqua_glass")
+                || p.equals("tin_petal") || p.equals("black_indigonium")
+                || p.equals("lightning_mote") || p.equals("storm_glass");
+    }
+
     public static boolean depositPlortStack(ServerLevel sl, BlockPos pos, Player player, ItemStack stack, boolean depositAll) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!"mcslime".equals(key.getNamespace()) || !key.getPath().endsWith("_plort")) {
+        if (!isRefineryResource(key)) {
             return false;
         }
         int count = depositAll ? stack.getCount() : 1;

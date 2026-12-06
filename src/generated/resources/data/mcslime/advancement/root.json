@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has_item_0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mcslime:slimepedia"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:block/moss_block",
+    "description": {
+      "translate": "advancement.mcslime.root.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "mcslime:slimepedia"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.mcslime.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item_0"
+    ]
+  ]
+}

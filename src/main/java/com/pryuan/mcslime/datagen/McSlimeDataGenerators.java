@@ -38,5 +38,7 @@ public final class McSlimeDataGenerators {
                 Set.of(McSlimeMod.MODID)));
 
         event.addProvider(new McSlimeGadgetData.ModelAssetsProvider(output));
+        event.addProvider(new McSlimeM4Data.ResourceAssetsProvider(output));
+        event.addProvider(new McSlimeM4Data.AdvancementProvider(output));
     }
 }

@@ -61,8 +61,12 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
-        com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = DervishCycloneSound::playFor;
-        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = GordoAuraSound::tickFor;
+        com.pryuan.mcslime.McSlimeClientBridge.install(
+                DervishCycloneSound::playFor,
+                GordoAuraSound::tickFor,
+                VacpackHandAnimator::triggerShoot);
+        com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = com.pryuan.mcslime.McSlimeClientBridge::playDervishSound;
+        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = com.pryuan.mcslime.McSlimeClientBridge::tickGordoAura;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
     }

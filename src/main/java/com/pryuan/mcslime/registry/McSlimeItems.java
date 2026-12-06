@@ -171,6 +171,14 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> TELEPORTER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TELEPORTER);
     public static final DeferredItem<BlockItem> MARKET_LINK_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MARKET_LINK);
     public static final DeferredItem<BlockItem> REFINERY_LINK_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY_LINK);
+
+    // Grey Labyrinth & SR2 Weather High-Tier Resources (M4)
+    public static final DeferredItem<Item> DREAM_BUBBLE = ITEMS.registerSimpleItem("dream_bubble", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> AQUA_GLASS = ITEMS.registerSimpleItem("aqua_glass", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> TIN_PETAL = ITEMS.registerSimpleItem("tin_petal", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> BLACK_INDIGONIUM = ITEMS.registerSimpleItem("black_indigonium", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> LIGHTNING_MOTE = ITEMS.registerSimpleItem("lightning_mote", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> STORM_GLASS = ITEMS.registerSimpleItem("storm_glass", p -> p.stacksTo(64));
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
     public static final DeferredItem<BlockItem> CUBERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_SAPLING);

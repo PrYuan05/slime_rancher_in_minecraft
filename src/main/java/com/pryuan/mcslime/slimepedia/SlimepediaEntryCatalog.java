@@ -85,7 +85,9 @@ public final class SlimepediaEntryCatalog {
             {"treasure_pod", "item:mcslime:treasure_pod"}, {"largo", "item:mcslime:honey_slime_spawn_egg"},
             {"tarr", "item:mcslime:tarr_slime_spawn_egg"}, {"radiant", "item:minecraft:nether_star"},
             {"liquid", "item:mcslime:puddle_slime_spawn_egg"}, {"rare", "item:mcslime:gold_slime_spawn_egg"},
-            {"giant_egg", "item:mcslime:giant_egg"}};
+            {"giant_egg", "item:mcslime:giant_egg"},
+            {"grey_labyrinth", "item:mcslime:dream_bubble"},
+            {"weather", "item:mcslime:lightning_mote"}};
     private static final String[][] GUIDES = {
             {"start", "item:mcslime:slimepedia"}, {"feeding", "item:mcslime:mint_mango"}, {"happiness", "gui:music_box"},
             {"bonding", "gui:companion_whistle"}, {"economy", "gui:coin"}, {"controls", "item:mcslime:vacpack"}};

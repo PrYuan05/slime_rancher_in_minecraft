@@ -79,6 +79,13 @@ public final class McSlimeEvents {
         }
     }
 
+    @SubscribeEvent
+    public void onWeatherTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel sl) {
+            com.pryuan.mcslime.world.SlimeWeatherManager.tick(sl);
+        }
+    }
+
     /** Stored slimes / chickens (marked eggs in hotbar 6-9) can't be picked up or swapped with the mouse. */
     @SubscribeEvent
     public void onItemStackedOn(net.neoforged.neoforge.event.ItemStackedOnOtherEvent event) {
@@ -274,6 +281,25 @@ public final class McSlimeEvents {
                                     }
                                     return 1;
                                 }))
+                        .then(net.minecraft.commands.Commands.literal("weather")
+                                .then(net.minecraft.commands.Commands.literal("status")
+                                        .executes(ctx -> {
+                                            ServerLevel sl = ctx.getSource().getLevel();
+                                            var data = com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "SR2 Weather: " + data.getCurrentWeather().getId()
+                                                            + " (" + (data.getRemainingTicks() / 20) + "s left)"), false);
+                                            return 1;
+                                        }))
+                                .then(net.minecraft.commands.Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            ServerLevel sl = ctx.getSource().getLevel();
+                                            String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type");
+                                            var type = com.pryuan.mcslime.world.SlimeWeatherType.byId(raw);
+                                            com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl).setWeather(type, 4800);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather to " + type.getId()), true);
+                                            return 1;
+                                        })))
         );
     }
 

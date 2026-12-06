@@ -112,6 +112,13 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.TELEPORTER_ITEM.get());
                         out.accept(McSlimeItems.MARKET_LINK_ITEM.get());
                         out.accept(McSlimeItems.REFINERY_LINK_ITEM.get());
+                        // Grey Labyrinth & Weather Resources (M4)
+                        out.accept(McSlimeItems.DREAM_BUBBLE.get());
+                        out.accept(McSlimeItems.AQUA_GLASS.get());
+                        out.accept(McSlimeItems.TIN_PETAL.get());
+                        out.accept(McSlimeItems.BLACK_INDIGONIUM.get());
+                        out.accept(McSlimeItems.LIGHTNING_MOTE.get());
+                        out.accept(McSlimeItems.STORM_GLASS.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

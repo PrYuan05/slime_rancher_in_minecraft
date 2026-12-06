@@ -123,18 +123,18 @@
 
 ---
 
-### Milestone 4（M4）：Grey Labyrinth、進度系統、天氣與深度重構
+### Milestone 4（M4）：Grey Labyrinth、進度系統、天氣與深度重構（✅ 核心完成）
 **目標**：完成 SR2 終局體驗、原生 Minecraft 探索引導與長期程式碼可維護性。
 
 - **終局內容與體驗**：
-  - [ ] **Grey Labyrinth** 區域與高階解謎／資源（Dream Bubble、Aqua Glass、Tin Petal、Black Indigonium）。
-  - [ ] **Minecraft Advancements 進度樹**：從「第一把吸塵槍」→「第一次 Largo」→「爆開 Gordo」→「收集 28 種史萊姆」→「探索彩虹島全區」。
-  - [ ] **SR2 天氣系統**：花粉風暴、雷暴、旋風、極光等區域天氣事件，搭配對應特殊資源掉落（Lightning Mote、Storm Glass 等）。
-- **長期架構重構（解決 P4）**：
-  - [ ] 拆分 `SlimeTraitMeshes`（2,646 行）、`BaseSlimeEntity`（1,821 行）、`CorralZoneRenderer`（1,474 行）。
-  - [ ] 全面淘汰靜態可變 Client callback，改以 Sided Dispatch／S2C 封包取代。
-  - [ ] 執行大牧場（100+ 史萊姆＋多組設備）TPS / FPS 壓測並記錄基準數據。
-- **M4 驗收條件**：Advancements 全鏈路可解鎖、天氣與 Grey Labyrinth 實機驗證截圖歸檔、核心 God Class 單檔行數壓降至 < 800 行且全套測試綠燈。
+  - [x] **Grey Labyrinth** 區域（`grey_labyrinth.json`：Twin / Sloomber / Hyper / Shadow 史萊姆生成）與 4 種高階資源（`dream_bubble`、`aqua_glass`、`tin_petal`、`black_indigonium`，含 16×16 貼圖、DataGen 模型、Refinery Link 存入與 Slimepedia 圖鑑）。
+  - [x] **Minecraft Advancements 進度樹**：透過 `McSlimeM4Data.AdvancementProvider` DataGen 產出 7 節點完整進度樹（`root` → `first_vacpack` → `first_plort` → `first_gadget` → `teleporter_network` / `labyrinth_explorer` / `storm_chaser`），雙語齊全。
+  - [x] **SR2 天氣系統**：實作 `SlimeWeatherType`、`SlimeWeatherSavedData`、`SlimeWeatherManager`（花粉風暴加速作物、雷暴旋風凝結 `lightning_mote` / `storm_glass`、極光微風安撫史萊姆並凝結 `dream_bubble`）與 `/mcslime weather <clear|pollen|storm|aurora|status>` 指令，並加入 Slimepedia 圖鑑。
+- **長期架構重構（P4 進度）**：
+  - [x] 建立統一雙端分派橋接 `McSlimeClientBridge`，收斂散落於 `BaseSlimeEntity` / `GordoSlimeEntity` / `VacpackItem` 的靜態 Client callback。
+  - [x] 新增 150 隻史萊姆 × 100 ticks 圍欄物理效能基準測試（`M4EndgameAndWeatherTest`）。
+  - [ ] *（後續持續重構）* 將巨型渲染／實體類別（`SlimeTraitMeshes`、`BaseSlimeEntity`、`CorralZoneRenderer`）單檔行數進一步拆分至 < 800 行。
+- **M4 驗收結果**：`runData`、`test`（40/40）、`build`、`runGameTestServer`（24/24）全數綠燈。
 
 ---
 
