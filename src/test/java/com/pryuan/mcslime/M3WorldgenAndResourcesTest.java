@@ -93,4 +93,44 @@ class M3WorldgenAndResourcesTest {
         assertTrue(worldIds.contains("world_powderfall_bluffs"));
         assertTrue(worldIds.contains("world_rainbow_island"));
     }
+
+    @Test
+    void rainbowIslandBiomesHaveNoFeatureOrderCycle() throws IOException {
+        Path biomeDir = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome");
+        String[] biomes = {"rainbow_fields", "starlight_strand", "ember_valley", "powderfall_bluffs", "grey_labyrinth"};
+        // Build directed edges per generation step across all 5 biomes and verify DAG (Kahn's algorithm)
+        for (int step = 0; step < 11; step++) {
+            java.util.Map<String, java.util.Set<String>> edges = new java.util.HashMap<>();
+            java.util.Map<String, Integer> indeg = new java.util.HashMap<>();
+            for (String b : biomes) {
+                JsonObject obj = JsonParser.parseString(
+                        Files.readString(biomeDir.resolve(b + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();
+                var features = obj.getAsJsonArray("features");
+                if (features == null || step >= features.size()) continue;
+                var list = features.get(step).getAsJsonArray();
+                String prev = null;
+                for (var el : list) {
+                    String cur = el.getAsString();
+                    edges.computeIfAbsent(cur, k -> new java.util.HashSet<>());
+                    indeg.putIfAbsent(cur, 0);
+                    if (prev != null && !prev.equals(cur) && edges.get(prev).add(cur)) {
+                        indeg.merge(cur, 1, Integer::sum);
+                    }
+                    prev = cur;
+                }
+            }
+            java.util.ArrayDeque<String> q = new java.util.ArrayDeque<>();
+            indeg.forEach((k, v) -> { if (v == 0) q.add(k); });
+            int visited = 0;
+            while (!q.isEmpty()) {
+                String u = q.poll();
+                visited++;
+                for (String v : edges.getOrDefault(u, java.util.Set.of())) {
+                    int next = indeg.merge(v, -1, Integer::sum);
+                    if (next == 0) q.add(v);
+                }
+            }
+            assertEquals(indeg.size(), visited, "Feature order cycle detected in Rainbow Island step " + step);
+        }
+    }
 }

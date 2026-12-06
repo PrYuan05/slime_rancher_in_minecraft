@@ -78,8 +78,8 @@
     [
       "minecraft:ore_coal_upper",
       "minecraft:ore_iron_upper",
-      "minecraft:ore_lapis",
       "minecraft:ore_diamond",
+      "minecraft:ore_lapis",
       "minecraft:ore_emerald"
     ],
     [],
