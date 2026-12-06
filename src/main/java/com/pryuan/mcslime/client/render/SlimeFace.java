@@ -73,7 +73,7 @@ public final class SlimeFace {
         static final int TABBY_BODY    = 0xA5ACAD;
         static final int ROCK_BODY     = 0x2F5CCD;
         static final int PHOSPHOR_BODY = 0x5D62EB;
-        static final int COTTON_BODY   = 0xE6CAA1;   // 暖米色（同身體貼圖）
+        static final int COTTON_BODY   = 0xEFC572;   // 暖奶油蜂蜜黃（對照 cotton_slime_sr2.png）
         static final int ANGLER_BODY   = 0x1D9CF3;
         static final int BATTY_BODY    = 0x5F19BF;
         static final int FLUTTER_BODY  = 0xF34A22;
@@ -113,7 +113,7 @@ public final class SlimeFace {
         public static final Palette PHOSPHOR = create(
                 PHOSPHOR_BODY, rgb(0x141547), rgb(0x3E1A49), rgb(0x141547), rgb(0xE87CB4), rgb(0xC6C8FF));
         public static final Palette COTTON = create(
-                COTTON_BODY, rgb(0x47350F), rgb(0x643120), rgb(0x47350F), rgb(0xF68E78), rgb(0xFFBA90));
+                COTTON_BODY, rgb(0x4A3410), rgb(0x7A4B2E), rgb(0x4A3410), rgb(0xF7967A), rgb(0xFFE296));
         public static final Palette ANGLER = create(
                 ANGLER_BODY, rgb(0x0A2E47), rgb(0xC3243A), rgb(0x0A2E47), rgb(0xFF6E88), rgb(0x7EE4FF));
         public static final Palette BATTY = create(

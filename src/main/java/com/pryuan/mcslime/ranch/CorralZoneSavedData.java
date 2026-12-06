@@ -46,8 +46,8 @@ public class CorralZoneSavedData extends SavedData {
             int buildFlags,
             int elderStored
     ) {
-        /** buildFlags bits: the corral turned into a Pond / Coop, and the Coop's own upgrades. */
-        public static final int POND = 1, COOP = 2, SPRING_GRASS = 4, VITAMIZER = 8, ELDER_COLLECTOR = 16;
+        /** buildFlags bits: the corral turned into a Pond / Coop, Coop's upgrades, and minimal Decor Mode. */
+        public static final int POND = 1, COOP = 2, SPRING_GRASS = 4, VITAMIZER = 8, ELDER_COLLECTOR = 16, DECOR_MODE = 32;
 
         public CorralZone(String id, boolean circle, List<Vertex2D> vertices, double centerX, double centerZ, double radius,
                           double baseY, boolean highWalls, boolean airNet, boolean solarShield, int tierLevel, int wallLevel) {
@@ -57,6 +57,7 @@ public class CorralZoneSavedData extends SavedData {
         public boolean has(int flag) { return (buildFlags & flag) != 0; }
         public boolean pond() { return has(POND); }
         public boolean coop() { return has(COOP); }
+        public boolean decorMode() { return has(DECOR_MODE); }
         /** A corral can be only one kind of building: plain, Incinerator, Pond or Coop. */
         public boolean isPlainCorral() { return !incinerator && !pond() && !coop(); }
 

@@ -356,6 +356,14 @@ flowchart LR
    - 方塊／物品／工具／礦石：`inspect_vanilla_texture.py <png> --kind <item|handheld|block|planks|bricks|chiseled|ore>`（自動驗證灰階跨度、色相偏移、零純黑白、孤兒像素、單色佔比、柔和過渡率與 $3 \times 3$／$4 \times 4$ 預覽）。
    - 生物貼圖：`inspect_mob_texture.py <png> --ref <原版生物>`（驗證色數、最大單色、柔和度與輪廓保護）。
 
+### 6.6 自訂模型 3D 斷面與跨面連續性檢查（強制把關）
+繪製任何自訂 3D 模型（設施、多面方塊、圓柱、圖集、實體）的貼圖與 UV 時，必須通過三層斷面連貫性檢核，杜絕「頂面與側面各自畫一套不連貫紋理」的硬切感：
+1. **上下左右環面無縫（Torus Wrap Check）**：量測每個平鋪區塊的 `col 0 ↔ col 15`（左右）與 `row 0 ↔ row 15`（上下）接縫跳變，其相對於貼圖內部相鄰對比度的**接縫比（`seam_err / inner_neighbor_err`）須 $\le 1.25\times$**；原石／石磚圖塊須跨邊橋接，禁止把深縫直切在邊界。
+2. **頂面 ↔ 側面、側面 ↔ 側面 90° 摺線連貫（Cross-Face Crease Continuity）**：
+   - **貼圖層**：相鄰的頂面與側面必須共享同一原版基準貼圖（如 Minecraft 26.3 Client JAR 提取的 `cobblestone.png`）或同一套 3D 連續座標／環面結構場，確保四條共邊像素差趨近於 `0`。
+   - **UV 映射層**：程式碼繪製的多面體（如 `CorralZoneRenderer.obox`、`IncineratorRenderer.box`）**嚴禁**以未錨定的世界 Y（`y0..y1`）切斷側面上緣，也**嚴禁**以負號反轉（`-s`）錯位共邊；四個側面必須依**3D 展開紙盒（Cube-Net Unfold）**規則，沿共用摺線逐像素延續頂面的 `u`/`v` 座標（`dqRaw` 支援雙向 `s`/`t`）。
+3. **展開圖視覺驗證（3D Seam Audit Sheet）**：貼圖生成腳本須自動輸出「$3\times 3$ 頂面平鋪 ＋ $3\times 3$ 側面平鋪 ＋ 十字展開 3D Cube-Net 檢核圖」（例如 `docs/art_spec_v7/facilities/seam_audit_sheet.png`），先以數值斷言與肉眼確認四條 90° 摺線零斷層，再進遊戲實機截圖驗收。
+
 ---
 
 ## 七、權威學習資源索引

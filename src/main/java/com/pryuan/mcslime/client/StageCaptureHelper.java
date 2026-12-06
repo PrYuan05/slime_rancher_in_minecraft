@@ -1315,13 +1315,13 @@ public final class StageCaptureHelper {
             double g = groundY;
             switch (t) {
                 case 30 -> setCamera(server, -0.3, g + 6.5, 3.5, 180.0F, 38.0F);
-                case 42 -> { grab(mc, "ranch3_overview.png"); setCamera(server, -5.0, g + 2.6, -0.6, 180.0F, 22.0F); }
-                case 54 -> { grab(mc, "ranch3_coop.png"); setCamera(server, -0.5, g - 0.7, -6.3, 180.0F, 14.0F); }
-                case 66 -> { grab(mc, "ranch3_silo.png"); setCamera(server, 4.2, g + 3.0, -0.8, 180.0F, 30.0F); }
-                case 78 -> { grab(mc, "ranch3_pond.png"); setCamera(server, -5.0, g - 0.5, -6.2, 0.0F, 6.0F); }
-                case 90 -> grab(mc, "ranch3_tv1.png");
-                case 97 -> grab(mc, "ranch3_tv2.png");
-                case 100 -> mc.stop();
+                case 52 -> { grab(mc, "ranch3_overview.png"); setCamera(server, -5.0, g + 2.6, -0.6, 180.0F, 22.0F); }
+                case 74 -> { grab(mc, "ranch3_coop.png"); setCamera(server, -0.5, g - 0.7, -6.3, 180.0F, 14.0F); }
+                case 96 -> { grab(mc, "ranch3_silo.png"); setCamera(server, 4.2, g + 3.0, -0.8, 180.0F, 30.0F); }
+                case 118 -> { grab(mc, "ranch3_pond.png"); setCamera(server, -5.0, g - 0.5, -6.2, 0.0F, 6.0F); }
+                case 134 -> grab(mc, "ranch3_tv1.png");
+                case 142 -> grab(mc, "ranch3_tv2.png");
+                case 146 -> mc.stop();
                 default -> { }
             }
             return;

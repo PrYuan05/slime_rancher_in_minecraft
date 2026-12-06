@@ -180,22 +180,25 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         dqRaw(pose, vc, p0, p1, p2, p3, s0, s1, t0, t1, region, r * sh, g * sh, b * sh, a, nx, ny, nz, light);
     }
 
-    /** {@link #dq} without the baked facing shade (for callers that shade the colour themselves). */
+    /** {@link #dq} without the baked facing shade (for callers that shade the colour themselves).
+     *  Supports both ascending and descending s/t spans so adjacent 3D box faces share exact pixel-aligned creases. */
     static void dqRaw(PoseStack.Pose pose, VertexConsumer vc, float[] p0, float[] p1, float[] p2, float[] p3,
                       float s0, float s1, float t0, float t1, int region, float r, float g, float b, float a,
                       float nx, float ny, float nz, int light) {
-        float sl = s1 - s0, tl = t1 - t0;
+        float sl = Math.abs(s1 - s0), tl = Math.abs(t1 - t0);
         if (sl < 1e-5F || tl < 1e-5F) return;
         float ua = u0(region), va = v0(region);
+        boolean sAsc = s1 > s0, tAsc = t1 > t0;
         float sa = s0;
-        while (sa < s1 - 1e-4F) {
-            float sBase = (float) Math.floor(sa + 1e-4F);
-            float sb = Math.min(s1, sBase + 1.0F);
+        while (sAsc ? sa < s1 - 1e-4F : sa > s1 + 1e-4F) {
+            float sBase = sAsc ? (float) Math.floor(sa + 1e-4F) : (float) Math.ceil(sa - 1e-4F) - 1.0F;
+            float sb = sAsc ? Math.min(s1, sBase + 1.0F) : Math.max(s1, sBase);
             float ta = t0;
-            while (ta < t1 - 1e-4F) {
-                float tBase = (float) Math.floor(ta + 1e-4F);
-                float tb = Math.min(t1, tBase + 1.0F);
-                float a0 = (sa - s0) / sl, a1 = (sb - s0) / sl, b0 = (ta - t0) / tl, b1 = (tb - t0) / tl;
+            while (tAsc ? ta < t1 - 1e-4F : ta > t1 + 1e-4F) {
+                float tBase = tAsc ? (float) Math.floor(ta + 1e-4F) : (float) Math.ceil(ta - 1e-4F) - 1.0F;
+                float tb = tAsc ? Math.min(t1, tBase + 1.0F) : Math.max(t1, tBase);
+                float a0 = Math.abs(sa - s0) / sl, a1 = Math.abs(sb - s0) / sl;
+                float b0 = Math.abs(ta - t0) / tl, b1 = Math.abs(tb - t0) / tl;
                 float[] q0 = bil(p0, p1, p2, p3, a0, b0), q1 = bil(p0, p1, p2, p3, a1, b0);
                 float[] q2 = bil(p0, p1, p2, p3, a1, b1), q3 = bil(p0, p1, p2, p3, a0, b1);
                 float uL = ua + (sa - sBase) * RW, uR = ua + (sb - sBase) * RW;
@@ -398,10 +401,10 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         int tr = top(region);
         dqRaw(pose, vc, v3(x0, y1, z1), v3(x1, y1, z1), v3(x1, y1, z0), v3(x0, y1, z0), x0, x1, -z1, -z0, tr, r, g, b, 1, 0, 1, 0, light);
         float sd = 0.92F;
-        dqRaw(pose, vc, v3(x1, y0, z0), v3(x0, y0, z0), v3(x0, y1, z0), v3(x1, y1, z0), -x1, -x0, y0, y1, region, r * sd, g * sd, b * sd, 1, 0, 0, -1, light);
+        dqRaw(pose, vc, v3(x1, y0, z0), v3(x0, y0, z0), v3(x0, y1, z0), v3(x1, y1, z0), x1, x0, y0, y1, region, r * sd, g * sd, b * sd, 1, 0, 0, -1, light);
         dqRaw(pose, vc, v3(x0, y0, z1), v3(x1, y0, z1), v3(x1, y1, z1), v3(x0, y1, z1), x0, x1, y0, y1, region, r * sd, g * sd, b * sd, 1, 0, 0, 1, light);
         dqRaw(pose, vc, v3(x0, y0, z0), v3(x0, y0, z1), v3(x0, y1, z1), v3(x0, y1, z0), z0, z1, y0, y1, region, r * sd, g * sd, b * sd, 1, -1, 0, 0, light);
-        dqRaw(pose, vc, v3(x1, y0, z1), v3(x1, y0, z0), v3(x1, y1, z0), v3(x1, y1, z1), -z1, -z0, y0, y1, region, r * sd, g * sd, b * sd, 1, 1, 0, 0, light);
+        dqRaw(pose, vc, v3(x1, y0, z1), v3(x1, y0, z0), v3(x1, y1, z0), v3(x1, y1, z1), z1, z0, y0, y1, region, r * sd, g * sd, b * sd, 1, 1, 0, 0, light);
     }
 
     static void quad(PoseStack.Pose pose, VertexConsumer vc,

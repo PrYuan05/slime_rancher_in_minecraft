@@ -120,6 +120,8 @@ public class RanchMenuScreen extends Screen {
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR, () -> corral(6)));
             o.add(deviceOption("music_box", "music", musicLv,
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX, () -> corral(7)));
+            o.add(new Option("poly_corral", z.decorMode() ? tr("decor_off") : tr("decor_on"), tr("decor_desc"),
+                    -1, true, z.decorMode(), () -> corral(15)));
         } else {
             o.add(new Option("poly_corral", tr("poly"), tr("poly_desc"), -1, true, false, () -> tool(0, true)));
             o.add(new Option("round_corral", tr("round"), tr("round_desc"), -1, true, false, () -> tool(1, true)));

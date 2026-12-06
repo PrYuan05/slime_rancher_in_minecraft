@@ -31,6 +31,7 @@ public final class CorralZoneRenderer {
     static final Identifier RANCH_TV = McSlimeMod.id("textures/block/ranch_tv.png");
     static final int TV_FRAMES = 8;
     static final int R_WHITE = 0, R_BLUE = 1, R_LAMP = 2, R_WOOD = 3, R_STRAW = 4, R_STONE = 5, R_SCREEN = 6, R_NAVY = 7;
+    static final int R_LILYPAD = 16, R_TURF_BED = 17, R_POND_SLIME_STONE = 18;
 
     private static final int FULL_BRIGHT = 0x00F000F0;
     /**
@@ -74,7 +75,7 @@ public final class CorralZoneRenderer {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
-                if (zone.incinerator() || zone.pond()) continue;   // incinerator spaces get SR2 capsule posts (pass 2b), ponds a stone rim
+                if (zone.incinerator() || zone.pond() || zone.decorMode()) continue;   // decorMode uses minimal corner markers
                 for (int i = 0; i < pts.size(); i++) {
                     CorralZoneSavedData.Vertex2D p = pts.get(i);
                     wallLight = lights.get(zone)[i];
@@ -88,7 +89,7 @@ public final class CorralZoneRenderer {
         // 2. Opaque cream post bases, caps, and wall bottom curbs
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX_CREAM), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
-                if (zone.incinerator() || zone.pond()) continue;
+                if (zone.incinerator() || zone.pond() || zone.decorMode()) continue;
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 int n = pts.size();
@@ -116,10 +117,10 @@ public final class CorralZoneRenderer {
         });
 
         // 2b. Incinerator space (SR2 look): glowing ember floor, chunky white/blue curbs with warning plates
-        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::incinerator)) {
+        if (zones.stream().anyMatch(z -> z.incinerator() && !z.decorMode())) {
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(IncineratorRenderer.ATLAS), (pose, vc) -> {
                 for (CorralZoneSavedData.CorralZone zone : zones) {
-                    if (!zone.incinerator()) continue;
+                    if (!zone.incinerator() || zone.decorMode()) continue;
                     List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                     double[] ys = heights.get(zone);
                     int n = pts.size();
@@ -169,10 +170,10 @@ public final class CorralZoneRenderer {
         }
 
         // 2c. Plort Collector in an incinerator space: glowing lime light rods on every post (unlit, like SR2)
-        if (zones.stream().anyMatch(z -> z.incinerator() && hasCollector(level, z))) {
+        if (zones.stream().anyMatch(z -> z.incinerator() && !z.decorMode() && hasCollector(level, z))) {
             collector.submitCustomGeometry(poseStack, RenderTypes.eyes(IncineratorRenderer.ATLAS), (pose, vc) -> {
                 for (CorralZoneSavedData.CorralZone zone : zones) {
-                    if (!zone.incinerator() || !hasCollector(level, zone)) continue;
+                    if (!zone.incinerator() || zone.decorMode() || !hasCollector(level, zone)) continue;
                     List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                     double[] ys = heights.get(zone);
                     double mx = zone.midX(), mz = zone.midZ();
@@ -209,7 +210,7 @@ public final class CorralZoneRenderer {
                 poseStack.translate(zone.midX(), c.ys()[0], zone.midZ());
                 collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitNest(pose, vc, lm));
                 poseStack.popPose();
-                if (zone.has(CorralZoneSavedData.CorralZone.SPRING_GRASS)) {
+                if (zone.has(CorralZoneSavedData.CorralZone.SPRING_GRASS) && !zone.decorMode()) {
                     collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitSpringGrass(pose, vc, c, animT));
                 }
                 if (zone.has(CorralZoneSavedData.CorralZone.VITAMIZER)) {
@@ -233,7 +234,12 @@ public final class CorralZoneRenderer {
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 int[] li = lights.get(zone);
-                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitPondRim(pose, vc, zone, pts, ys, li));
+                if (!zone.decorMode()) {
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> {
+                        emitPondRim(pose, vc, level, zone, pts, ys, li);
+                        emitPondInterior(pose, vc, level, zone, c, animT);
+                    });
+                }
                 final int lp = c.light()[1];
                 pushDevice(poseStack, c, 1);
                 collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitPondPump(pose, vc, lp));
@@ -261,11 +267,22 @@ public final class CorralZoneRenderer {
             });
         }
 
+        // 2e. Minimal Decor Mode: subtle low-profile corner pins + ground-hugging border strip for ANY corral/pond/coop/incinerator
+        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::decorMode)) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> {
+                for (CorralZoneSavedData.CorralZone zone : zones) {
+                    if (!zone.decorMode()) continue;
+                    emitMinimalBoundaryMarkers(pose, vc, snappedPts.get(zone), heights.get(zone), lights.get(zone));
+                }
+            });
+        }
+
         // 3. Translucent barrier_glass walls (arbitrary angle, sloped with the terrain)
         // entityTranslucentEmissive = translucent WITHOUT depth write: the glass must not hide the slimes'
         // translucent jelly shell and faces behind it (with depth write they vanished seen from outside)
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEX_GLASS), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
+                if (zone.pond() || zone.decorMode()) continue;   // pond uses aqua shimmer; decorMode hides tall glass walls
                 List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                 double[] ys = heights.get(zone);
                 float h = (float) zone.wallHeight();
@@ -286,8 +303,6 @@ public final class CorralZoneRenderer {
                         float top0 = Math.max(ya + (yb - ya) * t0 + h, y + 1.0F), top1 = Math.max(ya + (yb - ya) * t1 + h, y + 1.0F);
                         if (laser) {   // SR2 green laser walls with the Plort Collector
                             emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
-                        } else if (zone.pond()) {   // pond: only a faint laser above the stone rim
-                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y + 0.3F, y + 0.3F, top0, top1, 0.28F, wallLight, 0.70F, 0.88F, 1.0F);
                         } else {
                             emitGlassQuad(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.5F, wallLight);
                         }
@@ -295,6 +310,23 @@ public final class CorralZoneRenderer {
                 }
                 if (zone.airNet()) emitAirNet(pose, vc, zone, pts, ys, h + 0.05F);
                 if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, ys, h + 0.45F);
+            }
+        });
+        // 3b. Soft coastal aqua water-barrier shimmer for ponds (no lime stripe)
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(RANCH_ATLAS), (pose, vc) -> {
+            for (CorralZoneSavedData.CorralZone zone : zones) {
+                if (!zone.pond() || zone.decorMode()) continue;
+                List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
+                double[] ys = heights.get(zone);
+                float h = (float) zone.wallHeight();
+                int n = pts.size();
+                for (int i = 0; i < n; i++) {
+                    var a = pts.get(i);
+                    var b = pts.get((i + 1) % n);
+                    float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+                    emitPondShimmerWall(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
+                            ya + 0.34F, yb + 0.34F, ya + h, yb + h, lights.get(zone)[i]);
+                }
             }
         });
 
@@ -857,9 +889,24 @@ public final class CorralZoneRenderer {
 
 
     // ------------------------------------------------------------------ coop / pond (ranch atlas)
-    /** ys/light: [mid, device 1, device 2]; dev: x, z, yaw for device 1 and 2; grass: x, y, z, phase, kind. */
-    private record RanchCache(float[] ys, float[] dev, float[] grass, int[] light, long at) {}
+    /**
+     * ys/light: [mid, device 1, device 2]; dev: x, z, yaw for device 1 and 2;
+     * grass: 6 floats per tuft [x, y, z, phase, kind, onGrass(0/1)];
+     * beds: 6 floats per organic bedding patch or pond lily pad [x, y, z, radius, angleRad, phaseOrFlag].
+     */
+    private record RanchCache(float[] ys, float[] dev, float[] grass, float[] beds, int[] light, long at) {}
     private static final java.util.Map<String, RanchCache> RANCH_CACHE = new java.util.HashMap<>();
+
+    private static boolean isGrassLikeGround(net.minecraft.client.multiplayer.ClientLevel level, double x, double y, double z) {
+        var pos = net.minecraft.core.BlockPos.containing(x, y - 0.15, z);
+        var state = level.getBlockState(pos);
+        return state.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+                || state.is(net.minecraft.world.level.block.Blocks.MOSS_BLOCK)
+                || state.is(net.minecraft.world.level.block.Blocks.PODZOL)
+                || state.is(net.minecraft.world.level.block.Blocks.MYCELIUM)
+                || state.is(net.minecraft.world.level.block.Blocks.FARMLAND)
+                || state.is(net.minecraft.tags.BlockTags.DIRT);
+    }
 
     private static RanchCache ranchCache(net.minecraft.client.multiplayer.ClientLevel level, CorralZoneSavedData.CorralZone zone) {
         long now = System.currentTimeMillis();
@@ -882,29 +929,76 @@ public final class CorralZoneRenderer {
             double nx = -ez / len, nz = ex / len;
             double px = (a.x() + b.x()) * 0.5, pz = (a.z() + b.z()) * 0.5;
             if (nx * (mx - px) + nz * (mz - pz) < 0) { nx = -nx; nz = -nz; }   // point inward
-            if (zone.pond()) { px -= nx * 0.8; pz -= nz * 0.8; }               // the pond pump stands outside the rim
+            if (zone.pond()) { px -= nx * 0.56; pz -= nz * 0.56; }             // pond pump sits snug against the white curb
             dev[k * 3] = (float) px; dev[k * 3 + 1] = (float) pz; dev[k * 3 + 2] = (float) Math.atan2(nx, nz);
             ys[k + 1] = (float) CorralZoneSavedData.groundY(level, px, pz, zone.baseY());
             li[k + 1] = lightAt(level, px, ys[k + 1], pz);
         }
         List<Float> g = new ArrayList<>();
+        List<Float> b = new ArrayList<>();
         if (zone.coop()) {
-            for (double gx = mx - 2.4; gx <= mx + 2.4; gx += 0.42) {
-                for (double gz = mz - 2.4; gz <= mz + 2.4; gz += 0.42) {
-                    int h = Math.floorMod((int) Math.floor(gx * 97.0) * 7349 + (int) Math.floor(gz * 89.0) * 9151, 1000);
-                    double tx = gx + (h % 13) / 60.0 - 0.1, tz = gz + (h % 17) / 80.0 - 0.1;
-                    double r = Math.hypot(tx - mx, tz - mz);
-                    if (r < 0.62 || r > 2.4 || h % 5 == 0) continue;
+            // 1) Soft straw/turf bedding collar right around the central wooden nest (always grounds the nest naturally)
+            float nestGrass = isGrassLikeGround(level, mx, ys[0], mz) ? 1.0F : 0.0F;
+            if (nestGrass < 0.5F) {
+                b.add((float) mx); b.add(ys[0]); b.add((float) mz); b.add(0.95F); b.add(0.25F); b.add(0.0F);
+            }
+            // 2) Organic meadow clumps (12 clusters at varied angles/distances, never a stiff uniform grid!)
+            int seed = zone.id().hashCode();
+            for (int cl = 0; cl < 13; cl++) {
+                int h = Math.floorMod(seed * 31 + cl * 1973 + 419, 10000);
+                double ang = (cl / 13.0) * Math.PI * 2.0 + ((h % 29) - 14) * 0.024;
+                double dist = 1.02 + (cl % 3) * 0.48 + ((h / 29) % 17) * 0.025;
+                double cx = mx + Math.cos(ang) * dist, cz = mz + Math.sin(ang) * dist;
+                if (!CorralZoneSavedData.isInsideHorizontally(zone, cx, cz)) continue;
+                float cy = (float) CorralZoneSavedData.groundY(level, cx, cz, zone.baseY());
+                boolean onGrass = isGrassLikeGround(level, cx, cy, cz);
+                // On non-grass floors (sand, stone, wood), place an organic feathered bedding/turf pad underneath each clump
+                if (!onGrass) {
+                    float rad = 0.52F + (h % 5) * 0.085F;
+                    b.add((float) cx); b.add(cy); b.add((float) cz); b.add(rad); b.add((float) ((h % 360) * Math.PI / 180.0)); b.add(0.0F);
+                }
+                int tufts = 3 + (h % 3);
+                for (int t = 0; t < tufts; t++) {
+                    int th = Math.floorMod(h * 13 + t * 541, 1000);
+                    double ta = (t / (double) tufts) * Math.PI * 2.0 + (th % 19) * 0.14;
+                    double tr = t == 0 ? 0.05 : 0.16 + (th % 7) * 0.04;
+                    double tx = cx + Math.cos(ta) * tr, tz = cz + Math.sin(ta) * tr;
                     if (!CorralZoneSavedData.isInsideHorizontally(zone, tx, tz)) continue;
-                    float gy = (float) CorralZoneSavedData.groundY(level, tx, tz, zone.baseY());
-                    int kind = h % 7 == 0 ? 2 : (h % 3 == 0 ? 1 : 0);   // 0 green tuft, 1 golden tuft, 2 pink flower
-                    g.add((float) tx); g.add(gy); g.add((float) tz); g.add((float) (h % 360)); g.add((float) kind);
+                    float ty = (float) CorralZoneSavedData.groundY(level, tx, tz, zone.baseY());
+                    boolean tuftGrass = isGrassLikeGround(level, tx, ty, tz);
+                    // On non-grass floors, raise golden oat-straw ratio (~50%) so grass blends warmly instead of jarring pure green
+                    int kind;
+                    if (t == 0 && (cl % 3 == 0)) {
+                        kind = 2; // delicate wildflower (pink or cream-buttercup)
+                    } else if (!tuftGrass) {
+                        kind = (th % 2 == 0) ? 1 : 0; // 50% golden oat-straw, 50% muted warm sage
+                    } else {
+                        kind = (th % 3 == 0) ? 1 : 0; // 33% golden oat, 67% spring meadow green
+                    }
+                    g.add((float) tx); g.add(ty); g.add((float) tz);
+                    g.add((float) (th % 360)); g.add((float) kind); g.add(tuftGrass ? 1.0F : 0.0F);
                 }
             }
+        } else if (zone.pond()) {
+            // Deterministic floating lily pads inside the pond water surface
+            int seed = zone.id().hashCode();
+            for (int k = 0; k < 6; k++) {
+                int h = Math.floorMod(seed * 23 + k * 887 + 131, 10000);
+                double ang = (k / 6.0) * Math.PI * 2.0 + ((h % 23) - 11) * 0.04;
+                double dist = 1.25 + (k % 2) * 0.55 + ((h / 23) % 9) * 0.05;
+                double lx = mx + Math.cos(ang) * dist, lz = mz + Math.sin(ang) * dist;
+                if (!CorralZoneSavedData.isInsideHorizontally(zone, lx, lz)) continue;
+                float ly = (float) zone.baseY() - 0.088F;
+                float rad = 0.24F + (h % 4) * 0.055F;
+                b.add((float) lx); b.add(ly); b.add((float) lz);
+                b.add(rad); b.add((float) ((h % 360) * Math.PI / 180.0)); b.add((float) (h % 360));
+            }
         }
-        float[] arr = new float[g.size()];
-        for (int i = 0; i < arr.length; i++) arr[i] = g.get(i);
-        c = new RanchCache(ys, dev, arr, li, now);
+        float[] gArr = new float[g.size()];
+        for (int i = 0; i < gArr.length; i++) gArr[i] = g.get(i);
+        float[] bArr = new float[b.size()];
+        for (int i = 0; i < bArr.length; i++) bArr[i] = b.get(i);
+        c = new RanchCache(ys, dev, gArr, bArr, li, now);
         RANCH_CACHE.put(zone.id(), c);
         return c;
     }
@@ -930,26 +1024,75 @@ public final class CorralZoneRenderer {
                 s0, s0 + w, t0, t0 + h, region, r, g, b, a, 0, 0, nz, light);
     }
 
-    /** Oriented box along the unit direction (ux, uz): half length hl, half width hw, at 16 texels per block. */
+    /** Rotated horizontal square decal (e.g. lily pad, feathered turf bedding, stone medallion) sampling a full atlas region. */
+    private static void emitFlatRegionQuad(PoseStack.Pose pose, VertexConsumer vc, float cx, float y, float cz,
+                                           float rad, float angleRad, int region, float r, float g, float b, float a, int light) {
+        float c = (float) Math.cos(angleRad), s = (float) Math.sin(angleRad);
+        float rx = c * rad, rz = s * rad;
+        float tx = -s * rad, tz = c * rad;
+        float u0 = IncineratorRenderer.u0(region) + 0.0008F, u1 = u0 + IncineratorRenderer.RW - 0.0016F;
+        float v0 = IncineratorRenderer.v0(region) + 0.0008F, v1 = v0 + IncineratorRenderer.RH - 0.0016F;
+        IncineratorRenderer.quad(pose, vc,
+                cx - rx - tx, y, cz - rz - tz,
+                cx + rx - tx, y, cz + rz - tz,
+                cx + rx + tx, y, cz + rz + tz,
+                cx - rx + tx, y, cz - rz + tz,
+                u0, v1, u1, v0, r, g, b, a, 0, 1, 0, light);
+    }
+
+    /** Vertical-gradient grass blade (cool/dark root to sunlit warm tip, double-sided, zero per-frame allocations). */
+    private static void emitGradientBlade(PoseStack.Pose pose, VertexConsumer vc,
+                                          float bx0, float by, float bz0, float bx1, float bz1,
+                                          float tx0, float ty, float tz0, float tx1, float tz1,
+                                          float rBot, float gBot, float bBot, float rTop, float gTop, float bTop,
+                                          float nx, float ny, float nz, int light) {
+        float u0 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.25F;
+        float u1 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.75F;
+        float v0 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.25F;
+        float v1 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.75F;
+        for (int side = -1; side <= 1; side += 2) {
+            if (side > 0) {
+                vc.addVertex(pose, bx0, by, bz0).setColor(rBot, gBot, bBot, 1.0F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+                vc.addVertex(pose, bx1, by, bz1).setColor(rBot, gBot, bBot, 1.0F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+                vc.addVertex(pose, tx1, ty, tz1).setColor(rTop, gTop, bTop, 1.0F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+                vc.addVertex(pose, tx0, ty, tz0).setColor(rTop, gTop, bTop, 1.0F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            } else {
+                vc.addVertex(pose, bx1, by, bz1).setColor(rBot, gBot, bBot, 1.0F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
+                vc.addVertex(pose, bx0, by, bz0).setColor(rBot, gBot, bBot, 1.0F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
+                vc.addVertex(pose, tx0, ty, tz0).setColor(rTop, gTop, bTop, 1.0F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
+                vc.addVertex(pose, tx1, ty, tz1).setColor(rTop, gTop, bTop, 1.0F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
+            }
+        }
+    }
+
+    /** Oriented box along unit direction (ux, uz): half length hl, half width hw, at 16 texels per block.
+     *  All 4 side faces align pixel-for-pixel along the shared 3D creases with the top face (unfolded cube-net UV). */
     private static void obox(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float y0, float y1, float ux, float uz,
                              float hl, float hw, int region, float t, int light) {
         float vx = -uz, vz = ux;
         float[][] p = {
                 {cx - ux * hl - vx * hw, cz - uz * hl - vz * hw}, {cx + ux * hl - vx * hw, cz + uz * hl - vz * hw},
                 {cx + ux * hl + vx * hw, cz + uz * hl + vz * hw}, {cx - ux * hl + vx * hw, cz - uz * hl + vz * hw}};
-        // texture position follows the world along the box, so a row of stones reads as one continuous rim
+        // Top face: continuous world-aligned s along the rim, t centered across width
         float along = cx * ux + cz * uz;
+        float sA = along - hl, sB = along + hl;
+        float tA = 0.5F - hw, tB = 0.5F + hw;
         IncineratorRenderer.dqRaw(pose, vc, new float[]{p[0][0], y1, p[0][1]}, new float[]{p[1][0], y1, p[1][1]},
                 new float[]{p[2][0], y1, p[2][1]}, new float[]{p[3][0], y1, p[3][1]},
-                along - hl, along + hl, 0.5F - hw, 0.5F + hw, IncineratorRenderer.top(region), t, t, t, 1, 0, 1, 0, light);
+                sA, sB, tA, tB, IncineratorRenderer.top(region), t, t, t, 1, 0, 1, 0, light);
         float[][] nrm = {{-vx, -vz}, {ux, uz}, {vx, vz}, {-ux, -uz}};
-        float[] len = {2 * hl, 2 * hw, 2 * hl, 2 * hw};
-        float[] st = {along - hl, -hw, -(along + hl), hw - 2 * hw};
+        float h = y1 - y0;
+        boolean unfold = (region == R_STONE);
+        // Each side face shares the EXACT same U coordinates as the Top face edge it meets, and unfolds V smoothly over the 90-degree bevel
+        float[] s0Arr = {sA, tA, sB, tB};
+        float[] s1Arr = {sB, tB, sA, tA};
+        float[] vBot  = unfold ? new float[]{tA - h, sB + h, tB + h, sA - h} : new float[]{1.0F - h, 1.0F - h, 1.0F - h, 1.0F - h};
+        float[] vTop  = unfold ? new float[]{tA,     sB,     tB,     sA}     : new float[]{1.0F,     1.0F,     1.0F,     1.0F};
         for (int i = 0; i < 4; i++) {
             float[] a = p[i], b = p[(i + 1) % 4];
-            float s0 = i % 2 == 0 ? st[i] : IncineratorRenderer.centred(len[i]);
             IncineratorRenderer.dqRaw(pose, vc, new float[]{a[0], y0, a[1]}, new float[]{b[0], y0, b[1]}, new float[]{b[0], y1, b[1]},
-                    new float[]{a[0], y1, a[1]}, s0, s0 + len[i], y0, y1, region, t * 0.92F, t * 0.92F, t * 0.92F, 1, nrm[i][0], 0, nrm[i][1], light);
+                    new float[]{a[0], y1, a[1]}, s0Arr[i], s1Arr[i], vBot[i], vTop[i],
+                    region, t * 0.92F, t * 0.92F, t * 0.92F, 1, nrm[i][0], 0, nrm[i][1], light);
         }
     }
 
@@ -965,34 +1108,63 @@ public final class CorralZoneRenderer {
         }
     }
 
-    /** Spring Grass: green and golden tufts with pink flowers around the nest, swaying. */
+    /**
+     * Substrate-aware Spring Grass: organic feathered straw/turf bedding pads on non-grass floors + clustered swaying
+     * meadow tufts with vertical root-to-tip hue-shifted gradients + delicate wildflowers.
+     */
     private static void emitSpringGrass(PoseStack.Pose pose, VertexConsumer vc, RanchCache c, float animT) {
-        float[] g = c.grass();
         int l = c.light()[0];
-        for (int i = 0; i < g.length; i += 5) {
-            float x = g[i], y = g[i + 1] + 0.01F, z = g[i + 2], ph = g[i + 3];
+        // 1. Feathered organic straw/moss-soil bedding pads underneath clumps on non-grass floors (prevents jarring grass-on-sand look)
+        float[] beds = c.beds();
+        for (int i = 0; i < beds.length; i += 6) {
+            float bx = beds[i], by = beds[i + 1] + 0.008F + (i % 3) * 0.0012F, bz = beds[i + 2];
+            float rad = beds[i + 3], ang = beds[i + 4];
+            emitFlatRegionQuad(pose, vc, bx, by, bz, rad, ang, R_TURF_BED, 0.98F, 0.96F, 0.92F, 1.0F, l);
+        }
+        // 2. Clustered hue-shifted grass & golden oat blades + delicate wildflowers
+        float[] g = c.grass();
+        for (int i = 0; i < g.length; i += 6) {
+            float x = g[i], y = g[i + 1] + 0.012F, z = g[i + 2], ph = g[i + 3];
             int kind = (int) g[i + 4];
-            float sway = 0.05F * (float) Math.sin(animT * 1.6F + ph);
-            float hgt = (kind == 2 ? 0.40F : 0.30F) + (ph % 5) * 0.03F;
-            float cr = kind == 1 ? 0.96F : 0.42F, cg = kind == 1 ? 0.80F : 0.82F, cb = kind == 1 ? 0.30F : 0.28F;
-            int blades = kind == 2 ? 2 : 4;
-            for (int k = 0; k < blades; k++) {
-                float a = (float) Math.toRadians(ph + k * 97), cx = (float) Math.cos(a), cz = (float) Math.sin(a);
-                float bh = hgt * (0.75F + 0.25F * ((k * 7 + (int) ph) % 4) / 3.0F);
-                float tx = -cz * 0.035F, tz = cx * 0.035F;
-                float lean = kind == 2 ? 0.04F : 0.16F;
-                float topX = x + cx * lean + sway, topZ = z + cz * lean + sway;
-                float sh = k % 2 == 0 ? 1.0F : 0.86F;
-                for (int w = -1; w <= 1; w += 2) {
-                    IncineratorRenderer.quad(pose, vc, x - tx, y, z - tz, x + tx, y, z + tz, topX + tx * 0.2F, y + bh, topZ + tz * 0.2F, topX - tx * 0.2F, y + bh, topZ - tz * 0.2F,
-                            R_WHITE, cr * sh, cg * sh, cb * sh, 1, cz * w, 0.4F, -cx * w, l);
-                }
+            boolean onGrass = g[i + 5] > 0.5F;
+            float sway = 0.042F * (float) Math.sin(animT * 1.55F + ph * 0.08F);
+            float hgt = (kind == 2 ? 0.31F : 0.24F) + (ph % 5) * 0.028F;
+
+            // Substrate-aware hue-shifted root -> tip gradient (Saint11 Color Relativity)
+            float rBot, gBot, bBot, rTop, gTop, bTop;
+            if (kind == 1) { // Warm golden oat / straw tuft
+                rBot = 0.72F; gBot = 0.58F; bBot = 0.28F;
+                rTop = 0.95F; gTop = 0.85F; bTop = 0.48F;
+            } else if (!onGrass) { // Non-grass floor: desaturated warm olive-sage (blends naturally with sand/stone/wood!)
+                rBot = 0.40F; gBot = 0.48F; bBot = 0.26F;
+                rTop = 0.65F; gTop = 0.73F; bTop = 0.37F;
+            } else { // Grass/soil floor: lush natural spring meadow green (cool-olive root -> sunlit warm yellow-green tip)
+                rBot = 0.29F; gBot = 0.45F; bBot = 0.23F;
+                rTop = 0.62F; gTop = 0.78F; bTop = 0.33F;
             }
-            if (kind == 2) {   // flower head: four pink petals around a yellow middle
-                float fx = x + sway, fz = z + sway, fy = y + hgt;
-                rbox(pose, vc, fx - 0.10F, fy, fz - 0.04F, fx + 0.10F, fy + 0.05F, fz + 0.04F, R_WHITE, 0.96F, 0.46F, 0.70F, l);
-                rbox(pose, vc, fx - 0.04F, fy, fz - 0.10F, fx + 0.04F, fy + 0.05F, fz + 0.10F, R_WHITE, 0.96F, 0.46F, 0.70F, l);
-                rbox(pose, vc, fx - 0.035F, fy + 0.01F, fz - 0.035F, fx + 0.035F, fy + 0.065F, fz + 0.035F, R_WHITE, 1.0F, 0.90F, 0.35F, l);
+
+            int blades = kind == 2 ? 3 : 5;
+            for (int k = 0; k < blades; k++) {
+                float a = (float) Math.toRadians(ph + k * 73), cx = (float) Math.cos(a), cz = (float) Math.sin(a);
+                float bh = hgt * (0.68F + 0.34F * ((k * 7 + (int) ph) % 4) / 3.0F);
+                float bw = kind == 1 ? 0.032F : 0.038F;
+                float tx = -cz * bw, tz = cx * bw;
+                float lean = kind == 2 ? 0.055F : (0.14F + (k % 2) * 0.06F);
+                float topX = x + cx * lean + sway, topZ = z + cz * lean + sway;
+                float sh = k % 2 == 0 ? 1.0F : 0.88F;
+                emitGradientBlade(pose, vc,
+                        x - tx, y, z - tz, x + tx, z + tz,
+                        topX - tx * 0.16F, y + bh, topZ - tz * 0.16F, topX + tx * 0.16F, topZ + tz * 0.16F,
+                        rBot * sh, gBot * sh, bBot * sh, rTop * sh, gTop * sh, bTop * sh,
+                        cz, 0.45F, -cx, l);
+            }
+            if (kind == 2) {   // Delicate meadow wildflower (alternates warm coral-pink & cream-buttercup)
+                float fx = x + sway, fz = z + sway, fy = y + hgt * 0.96F;
+                boolean cream = ((int) ph % 2) == 0;
+                float pr = cream ? 0.98F : 0.95F, pg = cream ? 0.93F : 0.56F, pb = cream ? 0.76F : 0.72F;
+                rbox(pose, vc, fx - 0.075F, fy, fz - 0.028F, fx + 0.075F, fy + 0.032F, fz + 0.028F, R_WHITE, pr, pg, pb, l);
+                rbox(pose, vc, fx - 0.028F, fy, fz - 0.075F, fx + 0.028F, fy + 0.032F, fz + 0.075F, R_WHITE, pr, pg, pb, l);
+                rbox(pose, vc, fx - 0.026F, fy + 0.008F, fz - 0.026F, fx + 0.026F, fy + 0.044F, fz + 0.026F, R_WHITE, 0.99F, 0.86F, 0.34F, l);
             }
         }
     }
@@ -1064,9 +1236,21 @@ public final class CorralZoneRenderer {
         IncineratorRenderer.quad(pose, vc, x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z, 0, vBot, 1, vTop, 1, 1, 1, 1, 0, 0, 1, FULL_BRIGHT);
     }
 
-    /** SR2 pond rim: chunky blue-grey stones along every edge and a boulder on every corner. */
-    private static void emitPondRim(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
-                                    List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li) {
+    private static final net.minecraft.core.BlockPos.MutableBlockPos CHECK_POS = new net.minecraft.core.BlockPos.MutableBlockPos();
+
+    /** Returns true if the player has placed a non-air, non-water block at (x, y, z) so default pond decor yields cleanly. */
+    private static boolean hasPlayerBlock(net.minecraft.client.multiplayer.ClientLevel level, double x, double y, double z) {
+        CHECK_POS.set(net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(y), net.minecraft.util.Mth.floor(z));
+        var st = level.getBlockState(CHECK_POS);
+        return !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER);
+    }
+
+    /**
+     * SR2 pond rim using Vanilla Cobblestone (1:1 seamless with player-placed cobblestone/mossy cobblestone)
+     * plus sleek white outer curb & corner pads. Automatically yields any rim stone where the player places blocks!
+     */
+    private static void emitPondRim(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
+                                    CorralZoneSavedData.CorralZone zone, List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li) {
         int n = pts.size();
         for (int i = 0; i < n; i++) {
             var a = pts.get(i);
@@ -1075,34 +1259,128 @@ public final class CorralZoneRenderer {
             float ex = (float) (b.x() - a.x()), ez = (float) (b.z() - a.z());
             float len = (float) Math.max(1e-4, Math.hypot(ex, ez));
             float ux = ex / len, uz = ez / len;
-            int segs = Math.max(1, Math.round(len / 0.62F));
+            float inSign = ((-uz) * (float) (zone.midX() - a.x()) + ux * (float) (zone.midZ() - a.z())) >= 0 ? 1.0F : -1.0F;
+            float midX = (float) (a.x() + b.x()) * 0.5F, midZ = (float) (a.z() + b.z()) * 0.5F;
+            float midY = (ya + yb) * 0.5F;
+
+            // Sleek SR2 white ranch outer curb grounding the pond stones cleanly onto any floor
+            obox(pose, vc, midX - (-uz) * inSign * 0.12F, midZ - ux * inSign * 0.12F,
+                    midY - 0.14F, midY + 0.13F, ux, uz, len * 0.5F + 0.10F, 0.26F, R_WHITE, 0.96F, li[i]);
+
+            // Vanilla cobblestone river stones overlapping inward over the water edge (auto-yields to player blocks!)
+            int segs = Math.max(2, Math.round(len / 0.64F));
             for (int j = 0; j < segs; j++) {
                 float t = (j + 0.5F) / segs;
                 int h = Math.floorMod(i * 31 + j * 17 + zone.id().hashCode(), 97);
-                // sit a little inside the wall line so the stones cover the dry strip next to the water
-                float in = ((-uz) * (float) (zone.midX() - a.x()) + ux * (float) (zone.midZ() - a.z())) >= 0 ? 0.20F : -0.20F;
-                float off = in + ((h % 5) - 2) * 0.02F;
+                float off = inSign * (0.24F + ((h % 5) - 2) * 0.025F);
                 float cx = (float) a.x() + ex * t + (-uz) * off, cz = (float) a.z() + ez * t + ux * off;
                 float y = ya + (yb - ya) * t;
-                float top = y + 0.26F + (h % 4) * 0.05F;
-                obox(pose, vc, cx, cz, y - 0.15F, top, ux, uz, len / segs * 0.5F + 0.03F, 0.27F + (h % 3) * 0.03F, R_STONE, 0.92F + (h % 3) * 0.04F, li[i]);
+                if (hasPlayerBlock(level, cx, y + 0.15F, cz)) continue;
+                float top = y + 0.27F + (h % 4) * 0.055F;
+                obox(pose, vc, cx, cz, y - 0.20F, top, ux, uz, len / segs * 0.52F + 0.05F, 0.32F + (h % 3) * 0.03F,
+                        R_STONE, 0.94F + (h % 3) * 0.03F, li[i]);
             }
-            float cy = ya;
-            obox(pose, vc, (float) a.x(), (float) a.z(), cy - 0.15F, cy + 0.48F, 0.7071F, 0.7071F, 0.30F, 0.30F, R_STONE, 1.0F, li[i]);
+
+            // Corner SR2 white rounded anchor pad + two-tier cobblestone boulder (auto-yields if player decorates corner!)
+            float ax = (float) a.x(), az = (float) a.z();
+            IncineratorRenderer.cylinderAt(pose, vc, ax - (-uz) * inSign * 0.16F, az - ux * inSign * 0.16F,
+                    ya - 0.12F, 0.46F, 0.40F, 0.18F, R_WHITE, 0.96F, 0.97F, 1.0F, li[i], false);
+            if (!hasPlayerBlock(level, ax + (-uz) * inSign * 0.12F, ya + 0.15F, az + ux * inSign * 0.12F)) {
+                obox(pose, vc, ax + (-uz) * inSign * 0.12F, az + ux * inSign * 0.12F,
+                        ya - 0.20F, ya + 0.42F, 0.7071F, 0.7071F, 0.36F, 0.36F, R_STONE, 0.99F, li[i]);
+                obox(pose, vc, ax + (-uz) * inSign * 0.16F, az + ux * inSign * 0.16F,
+                        ya + 0.38F, ya + 0.54F, 0.3827F, 0.9239F, 0.22F, 0.20F, R_STONE, 0.99F, li[i]);
+            }
         }
     }
 
-    /** SR2 pond pump next to the rim (local, +Z faces the water). */
-    private static void emitPondPump(PoseStack.Pose pose, VertexConsumer vc, int l) {
-        rbox(pose, vc, -0.45F, 0, -0.26F, 0.45F, 0.46F, 0.26F, R_BLUE, 1, 1, 1, l);
-        for (int s = -1; s <= 1; s += 2) {
-            float x0 = s < 0 ? -0.48F : 0.34F, x1 = s < 0 ? -0.34F : 0.48F;
-            rbox(pose, vc, x0, 0, -0.28F, x1, 0.50F, 0.28F, R_WHITE, 1, 1, 1, l);
+    /** SR2 pond interior details: submerged smiling slime stone medallion + floating lily pads (auto-yields to player decor!). */
+    private static void emitPondInterior(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
+                                         CorralZoneSavedData.CorralZone zone, RanchCache c, float animT) {
+        int l = c.light()[0];
+        float mx = (float) zone.midX(), mz = (float) zone.midZ();
+        float floorY = (float) zone.baseY() - 0.96F;
+        // Only draw default center stone medallion if the player hasn't placed their own centerpiece block there
+        if (!hasPlayerBlock(level, mx, zone.baseY() - 0.5F, mz)) {
+            IncineratorRenderer.cylinderAt(pose, vc, mx, mz, floorY, 0.92F, 0.84F, 0.22F, R_STONE, 0.88F, 0.92F, 0.96F, l, false);
+            emitFlatRegionQuad(pose, vc, mx, floorY + 0.228F, mz, 0.82F, (float) Math.PI, R_POND_SLIME_STONE, 0.90F, 0.94F, 0.98F, 1.0F, l);
         }
-        rbox(pose, vc, -0.24F, 0.08F, 0.26F, 0.24F, 0.24F, 0.30F, R_NAVY, 1, 1, 1, l);
-        rbox(pose, vc, -0.07F, 0.30F, 0.26F, 0.07F, 0.42F, 0.86F, R_WHITE, 0.92F, 0.94F, 0.98F, l);
-        IncineratorRenderer.cylinderAt(pose, vc, 0, -0.05F, 0.46F, 0.12F, 0.10F, 0.18F, R_WHITE, 1, 1, 1, l, false);
-        IncineratorRenderer.domeAt(pose, vc, 0, -0.05F, 0.64F, 0.10F, R_BLUE, l);
+
+        // Floating lily pads bobbing gently on top of the water surface (auto-yields if player places lily pads/sea pickles/etc.)
+        float[] pads = c.beds();
+        for (int i = 0; i < pads.length; i += 6) {
+            float lx = pads[i], ly = pads[i + 1], lz = pads[i + 2];
+            if (hasPlayerBlock(level, lx, zone.baseY() - 0.5F, lz) || hasPlayerBlock(level, lx, zone.baseY() + 0.1F, lz)) continue;
+            float rad = pads[i + 3], ang = pads[i + 4], ph = pads[i + 5];
+            float bob = 0.008F * (float) Math.sin(animT * 1.8F + ph * 0.1F);
+            emitFlatRegionQuad(pose, vc, lx, ly + bob, lz, rad, ang, R_LILYPAD, 0.98F, 1.0F, 0.96F, 1.0F, l);
+        }
     }
+
+    /** Subtle translucent coastal aqua shimmer above the pond rim (replaces green-topped corral glass). */
+    private static void emitPondShimmerWall(PoseStack.Pose pose, VertexConsumer vc, float x0, float z0, float x1, float z1,
+                                            float y0a, float y0b, float y1a, float y1b, int light) {
+        float u0 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.25F;
+        float u1 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.75F;
+        float v0 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.25F;
+        float v1 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.75F;
+        for (int side = -1; side <= 1; side += 2) {
+            float ax = side > 0 ? x0 : x1, az = side > 0 ? z0 : z1, ay0 = side > 0 ? y0a : y0b, ay1 = side > 0 ? y1a : y1b;
+            float bx = side > 0 ? x1 : x0, bz = side > 0 ? z1 : z0, by0 = side > 0 ? y0b : y0a, by1 = side > 0 ? y1b : y1a;
+            vc.addVertex(pose, ax, ay0, az).setColor(0.50F, 0.88F, 0.98F, 0.22F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, bx, by0, bz).setColor(0.50F, 0.88F, 0.98F, 0.22F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, bx, by1, bz).setColor(0.72F, 0.96F, 1.00F, 0.08F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, ax, ay1, az).setColor(0.72F, 0.96F, 1.00F, 0.08F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        }
+    }
+
+    /** SR2 pond pump snug against the white curb & stone rim (local, +Z faces into the water). */
+    private static void emitPondPump(PoseStack.Pose pose, VertexConsumer vc, int l) {
+        // White mounting platform & side braces
+        rbox(pose, vc, -0.54F, 0.0F, -0.34F, 0.54F, 0.14F, 0.34F, R_WHITE, 0.95F, 0.96F, 0.99F, l);
+        for (int s = -1; s <= 1; s += 2) {
+            float x0 = s < 0 ? -0.52F : 0.36F, x1 = s < 0 ? -0.36F : 0.52F;
+            rbox(pose, vc, x0, 0.14F, -0.30F, x1, 0.56F, 0.30F, R_WHITE, 1, 1, 1, l);
+        }
+        // Main ribbed SR2 blue pump drum + dark vent slats
+        rbox(pose, vc, -0.38F, 0.14F, -0.26F, 0.38F, 0.52F, 0.26F, R_BLUE, 1, 1, 1, l);
+        rbox(pose, vc, -0.30F, 0.52F, -0.20F, 0.30F, 0.60F, 0.20F, R_BLUE, 0.94F, 0.96F, 1.0F, l);
+        for (int rib = -1; rib <= 1; rib++) {
+            float rx = rib * 0.16F;
+            rbox(pose, vc, rx - 0.03F, 0.22F, -0.275F, rx + 0.03F, 0.46F, -0.255F, R_NAVY, 1, 1, 1, l);
+        }
+        // Twin dark intake pipes bridging cleanly across the stone rim into the pond water
+        for (int s = -1; s <= 1; s += 2) {
+            float px = s * 0.16F;
+            rbox(pose, vc, px - 0.055F, 0.20F, 0.24F, px + 0.055F, 0.32F, 0.78F, R_NAVY, 1, 1, 1, l);
+            rbox(pose, vc, px - 0.055F, -0.10F, 0.68F, px + 0.055F, 0.30F, 0.78F, R_NAVY, 0.90F, 0.92F, 0.96F, l);
+        }
+        // Top pressure gauge dome + clean white spout nozzle pouring toward the pond
+        rbox(pose, vc, -0.075F, 0.38F, 0.24F, 0.075F, 0.50F, 0.90F, R_WHITE, 0.94F, 0.96F, 1.0F, l);
+        IncineratorRenderer.cylinderAt(pose, vc, 0, -0.02F, 0.58F, 0.13F, 0.11F, 0.16F, R_WHITE, 1, 1, 1, l, false);
+        IncineratorRenderer.domeAt(pose, vc, 0, -0.02F, 0.74F, 0.11F, R_BLUE, l);
+    }
+    /** Subtle low-profile corner pins + ground-hugging border strip used in Minimal Decor Mode across all corral types. */
+    private static void emitMinimalBoundaryMarkers(PoseStack.Pose pose, VertexConsumer vc,
+                                                   List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li) {
+        int n = pts.size();
+        for (int i = 0; i < n; i++) {
+            var a = pts.get(i);
+            var b = pts.get((i + 1) % n);
+            float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+            float ax = (float) a.x(), az = (float) a.z();
+            float bx = (float) b.x(), bz = (float) b.z();
+            // Sleek low-profile corner pin (only 0.14 blocks tall)
+            rbox(pose, vc, ax - 0.08F, ya, az - 0.08F, ax + 0.08F, ya + 0.08F, az + 0.08F, R_WHITE, 0.90F, 0.92F, 0.96F, li[i]);
+            rbox(pose, vc, ax - 0.05F, ya + 0.08F, az - 0.05F, ax + 0.05F, ya + 0.14F, az + 0.05F, R_BLUE, 0.85F, 0.92F, 1.0F, li[i]);
+            // Razor-thin ground-hugging perimeter border strip between corners
+            float ex = bx - ax, ez = bz - az;
+            float len = (float) Math.max(1e-4, Math.hypot(ex, ez));
+            float ux = ex / len, uz = ez / len;
+            obox(pose, vc, (ax + bx) * 0.5F, (az + bz) * 0.5F, (ya + yb) * 0.5F + 0.004F, (ya + yb) * 0.5F + 0.032F,
+                    ux, uz, len * 0.5F, 0.025F, R_WHITE, 0.88F, li[i]);
+        }
+    }
+
     private CorralZoneRenderer() {}
 }

@@ -244,13 +244,19 @@ def shade_species(sp, pos, nrm, rim, shell):
         base = mix(lo, mid, smoothstep(0.0, 0.5, u)) if u < 0.5 else mix(mid, hi, smoothstep(0.5, 1.0, u))
     elif sp == "fire":                                             # 下緣往橘漸變（火光反射）
         base = mix(base, H(20, 84, 94), 1 - smoothstep(1.5, 5.0, y))
+    elif sp == "cotton":                                           # 棉花：柔和奶油胸口柔光＋下緣暖蜜桃絨毛陰影（不偏灰泥）
+        belly = (1 - smoothstep(2.2, 6.2, y)) * (1 - smoothstep(-4.8, -1.0, z)) * (1 - smoothstep(2.2, 5.0, abs(x)))
+        base = mix(base, hexrgb("#FCE5A4"), belly * 0.42)
+        low_warm = (1 - smoothstep(0.4, 3.2, y))
+        base = mix(base, hexrgb("#D89D4C"), low_warm * 0.25)
     return base, a
 
 
 # 各種的色階（多數照 slime_specs.json；審核後要改色的在這裡覆寫）
 RAMPS = {sp: ramp_of(sp) for sp in SPECS}
 RAMPS["tabby"] = ramp_hsv(204, 14, 78)                             # 略微拉開明度跨度（>= 0.27），保留銀灰虎斑質感
-RAMPS["cotton"] = ramp_hsv(36, 30, 90)                             # 暖米色：原本的橘褐太深、純米白又太淺（使用者回饋）
+# 棉花：依 SR2 官方色 #ECC473 搭配 SLYNYRD 暖奶油蜂蜜曲線（高光柔奶黃、暗部轉暖焦糖琥珀，絕不灰暗髒泥）
+RAMPS["cotton"] = [hexrgb(c) for c in ("#FFF7D6", "#FCE09A", "#EFC572", "#D6A04E", "#B87D38", "#8C5826")]
 RAMPS["fire"] = ramp_hsv(358, 84, 90)                              # 實心紅色果凍
 RAMPS["yolky"] = ramp_hsv(46, 82, 98)                              # 亮黃蛋黃
 RAMPS["saber"] = ramp_hsv(44, 20, 90)                              # SR2 遊戲內：奶油色身體（使用者截圖），口吻才是深褐色

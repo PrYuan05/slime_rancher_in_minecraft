@@ -39,10 +39,9 @@ public final class SlimeTraitMeshes {
     private static final float[] PHOS_WING    = rgb(0xD2D0FF);
     private static final float[] PHOS_WING_HI = rgb(0xF0F1FF);
 
-    private static final float[] COTTON_MAIN   = rgb(0xE6CAA1);   // 蜜奶油黃：跟黃色身體同色系（之前的米褐色看起來像髒掉的耳朵）
-    private static final float[] COTTON_LIGHT  = rgb(0xF7E9C3);   // 鬍鬚、耳緣
-    private static final float[] COTTON_INNER  = rgb(0xF4B9A6);   // 內耳淡粉
-    private static final float[] COTTON_PUFF   = rgb(0xFFF2D4);   // 棉花球尾：偏白的奶油色
+    private static final float[] COTTON_MAIN   = rgb(0xFAD98E);   // 明亮暖奶油金（對照 cotton_slime_sr2.png 耳朵比身體亮一階）
+    private static final float[] COTTON_LIGHT  = rgb(0xFFEDC2);
+    private static final float[] COTTON_PUFF   = rgb(0xFFF7E2);
 
     // Batch 2 基準色盤
     private static final float[] ANGLER_FIN    = rgb(0x204EB2);
@@ -775,75 +774,98 @@ public final class SlimeTraitMeshes {
     }
 
     // =========================================================================
-    //  4. COTTON — 兩節高挑靠近立耳 ＋ 雙側奶油鬍鬚 ＋ 圓滾滾棉花球尾
+    //  4. COTTON — 三段柔圓弧長兔耳 ＋ 柔和奶油兔鬚 ＋ 多層蓬鬆棉花球尾
     // =========================================================================
 
     private static void emitCottonEars(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                        float azDeg, float extraTiltDeg, float squash01, float animSec,
                                        float[] colMain, float[] colInner, int light, int overlay) {
-        float[] colLight = lighten(colMain, 0.14f);
-        float[] colDark  = darken(colMain, 0.80f);
-        float bounceBend = squash01 * 10f + (float) Math.sin(animSec * 2.6) * 2.5f;
+        // Hue-shifted warm light & warm honey shadow (never muddy grey!)
+        float[] colLight = {Math.min(1f, colMain[0] * 1.04f + 0.04f), Math.min(1f, colMain[1] * 1.07f + 0.03f), Math.min(1f, colMain[2] * 1.12f + 0.04f)};
+        float[] colDark  = {colMain[0] * 0.90f, colMain[1] * 0.80f, colMain[2] * 0.68f};
+        float[] inLight  = lighten(colInner, 0.06f);
+        float[] inDark   = {colInner[0] * 0.94f, colInner[1] * 0.89f, colInner[2] * 0.80f};
+        float bounceBend = squash01 * 11f + (float) Math.sin(animSec * 2.6) * 2.8f;
 
-        // 純 Cotton 雙耳緊靠頭頂中央（±24°, h=0.94）；若與 Phosphor 觸角混種則微外移至 ±34° 留出觸角空間
         boolean hasWideReq = azDeg > 32f;
-        float earAz = hasWideReq ? 34f : 24f;
+        float earAz = hasWideReq ? 34f : 23f;
         float earH  = hasWideReq ? 0.91f : 0.94f;
 
         for (int side : new int[]{-1, 1}) {
             float[] anchor = surfaceAnchor(side * earAz, earH, shellP);
-            anchor[1] -= 0.45f;
+            anchor[1] -= 0.50f;
 
-            // 下段直立兔耳僅微外張 8°（對照 cotton_slime_sr2.png 優雅併立感！）
-            float roll1 = (float) Math.toRadians(-side * (8f + extraTiltDeg * 0.7f));
-            float pitch1 = (float) Math.toRadians(4f + bounceBend * 0.30f);
-            float[][] b1 = eulerBasis((float) Math.toRadians(-side * 5f), pitch1, roll1);
-            emitTaperedBox(pose, vc, anchor, b1, 1.18f, 0.56f, 1.12f, 0.52f, 4.30f,
+            // 第 1 段：微豐潤耳根（自然向上略外傾 9°）
+            float roll1 = (float) Math.toRadians(-side * (9f + extraTiltDeg * 0.7f));
+            float pitch1 = (float) Math.toRadians(3f + bounceBend * 0.25f);
+            float[][] b1 = eulerBasis((float) Math.toRadians(-side * 6f), pitch1, roll1);
+            emitTaperedBox(pose, vc, anchor, b1, 1.06f, 0.56f, 1.24f, 0.58f, 3.00f,
                     colMain, colLight, colDark, light, overlay);
 
-            // 內耳奶油淺色帶（貼在 -Z 正面）
-            float[] in1 = addScaled(addScaled(anchor, b1[1], 0.55f), b1[2], -0.48f);
-            emitTaperedBox(pose, vc, in1, b1, 0.66f, 0.12f, 0.58f, 0.10f, 3.45f,
-                    colInner, lighten(colInner, 0.08f), darken(colInner, 0.90f), light, overlay);
+            // 內耳柔奶色帶（貼在 -Z 正面）
+            float[] in1 = addScaled(addScaled(anchor, b1[1], 0.45f), b1[2], -0.49f);
+            emitTaperedBox(pose, vc, in1, b1, 0.58f, 0.12f, 0.68f, 0.12f, 2.55f,
+                    colInner, inLight, inDark, light, overlay);
 
-            // 上段圓潤兔耳尖（僅微外彎 13°，呈現圓滑可愛的兔耳弧度）
-            float[] joint = addScaled(anchor, b1[1], 4.18f);
+            // 第 2 段：優雅中段耳身（溫順外弧 13°，無生硬折角）
+            float[] j1 = addScaled(anchor, b1[1], 2.90f);
             float roll2 = (float) Math.toRadians(-side * (13f + extraTiltDeg * 0.7f));
-            float pitch2 = (float) Math.toRadians(12f + bounceBend * 0.60f);
-            float[][] b2 = eulerBasis((float) Math.toRadians(-side * 6f), pitch2, roll2);
-            emitTaperedBox(pose, vc, joint, b2, 1.10f, 0.50f, 0.64f, 0.34f, 2.95f,
+            float pitch2 = (float) Math.toRadians(9f + bounceBend * 0.48f);
+            float[][] b2 = eulerBasis((float) Math.toRadians(-side * 7f), pitch2, roll2);
+            emitTaperedBox(pose, vc, j1, b2, 1.22f, 0.56f, 1.04f, 0.48f, 2.85f,
                     colMain, colLight, colDark, light, overlay);
 
-            float[] in2 = addScaled(addScaled(joint, b2[1], 0.12f), b2[2], -0.42f);
-            emitTaperedBox(pose, vc, in2, b2, 0.54f, 0.10f, 0.28f, 0.08f, 2.10f,
-                    colInner, lighten(colInner, 0.08f), darken(colInner, 0.90f), light, overlay);
+            float[] in2 = addScaled(addScaled(j1, b2[1], 0.05f), b2[2], -0.46f);
+            emitTaperedBox(pose, vc, in2, b2, 0.66f, 0.11f, 0.46f, 0.09f, 2.50f,
+                    colInner, inLight, inDark, light, overlay);
 
-            // 臉頰兩側可愛的奶油兔鬚（對照 cotton_slime_sr2.png 每側 2 根微外張）
-            float[] cheekTop = surfaceAnchor(side * 68f, 0.48f, shellP);
-            float[][] w1 = eulerBasis(0f, 0f, (float) Math.toRadians(-side * 82f));
-            emitTaperedBox(pose, vc, cheekTop, w1, 0.28f, 0.22f, 0.18f, 0.16f, 2.15f,
-                    colLight, lighten(colLight, 0.10f), colMain, light, overlay);
+            // 第 3 段：圓潤兔耳尖（收圓弧頂，徹底消除平切方盒感）
+            float[] j2 = addScaled(j1, b2[1], 2.75f);
+            float roll3 = (float) Math.toRadians(-side * (16f + extraTiltDeg * 0.7f));
+            float pitch3 = (float) Math.toRadians(15f + bounceBend * 0.65f);
+            float[][] b3 = eulerBasis((float) Math.toRadians(-side * 7f), pitch3, roll3);
+            emitTaperedBox(pose, vc, j2, b3, 1.02f, 0.46f, 0.48f, 0.24f, 1.45f,
+                    colMain, colLight, colDark, light, overlay);
 
-            float[] cheekBot = surfaceAnchor(side * 72f, 0.35f, shellP);
-            float[][] w2 = eulerBasis(0f, 0f, (float) Math.toRadians(-side * 102f));
-            emitTaperedBox(pose, vc, cheekBot, w2, 0.26f, 0.20f, 0.16f, 0.14f, 1.90f,
-                    colLight, lighten(colLight, 0.10f), colMain, light, overlay);
+            // 臉頰兩側柔和飽滿的奶油兔鬚（對照 cotton_slime_sr2.png 上微揚較長、下微垂較短）
+            float[] cheekTop = surfaceAnchor(side * 66f, 0.47f, shellP);
+            cheekTop[2] -= 0.15f;
+            float[][] w1 = eulerBasis((float) Math.toRadians(-side * 8f), 0f, (float) Math.toRadians(-side * 79f));
+            emitTaperedBox(pose, vc, cheekTop, w1, 0.36f, 0.28f, 0.22f, 0.18f, 2.35f,
+                    colMain, colLight, colDark, light, overlay);
+
+            float[] cheekBot = surfaceAnchor(side * 70f, 0.33f, shellP);
+            cheekBot[2] -= 0.10f;
+            float[][] w2 = eulerBasis((float) Math.toRadians(-side * 6f), 0f, (float) Math.toRadians(-side * 104f));
+            emitTaperedBox(pose, vc, cheekBot, w2, 0.33f, 0.25f, 0.19f, 0.15f, 1.95f,
+                    colMain, colLight, colDark, light, overlay);
         }
     }
 
     private static void emitCottonPuffTail(PoseStack.Pose pose, VertexConsumer vc, SlimeBodyMesh.Params shellP,
                                            int light, int overlay) {
-        float[] anchor = surfaceAnchor(180f, 0.26f, shellP);
-        // 圓滾滾的蓬鬆小圓球棉花尾（直徑 4.0 px，突出於背後清晰可見）
-        float[] center = {anchor[0], anchor[1] + 0.35f, anchor[2] + 1.45f};
+        float[] anchor = surfaceAnchor(180f, 0.27f, shellP);
+        // 多層蓬鬆雲朵棉花尾（暖奶白高光＋暖蜂蜜陰影，非灰暗暗色）
+        float[] center = {anchor[0], anchor[1] + 0.35f, anchor[2] + 1.48f};
         float[][] b = eulerBasis(0f, 0f, 0f);
-        float[] topCol = lighten(COTTON_PUFF, 0.08f);
-        float[] botCol = darken(COTTON_PUFF, 0.88f);
+        float[] topCol = {1.0f, 0.99f, 0.94f};
+        float[] botCol = {0.92f, 0.80f, 0.56f};
 
-        emitTaperedBox(pose, vc, new float[]{center[0], center[1] - 1.95f, center[2]}, b,
-                1.35f, 1.30f, 1.98f, 1.94f, 1.95f, COTTON_PUFF, topCol, botCol, light, overlay);
+        // 主棉花球
+        emitTaperedBox(pose, vc, new float[]{center[0], center[1] - 1.90f, center[2]}, b,
+                1.35f, 1.30f, 2.05f, 1.98f, 1.90f, COTTON_PUFF, topCol, botCol, light, overlay);
         emitTaperedBox(pose, vc, center, b,
-                1.98f, 1.94f, 1.32f, 1.28f, 1.95f, COTTON_PUFF, topCol, botCol, light, overlay);
+                2.05f, 1.98f, 1.32f, 1.28f, 1.85f, COTTON_PUFF, topCol, botCol, light, overlay);
+
+        // 三顆錯落絨毛小團，打破單一八角塊輪廓，營造棉花絨球蓬鬆感
+        float[][] puffs = {{0.0f, 0.95f, 0.55f, 1.10f}, {-1.15f, -0.10f, 0.35f, 0.98f}, {1.15f, -0.10f, 0.35f, 0.98f}};
+        for (float[] pf : puffs) {
+            float r = pf[3];
+            emitTaperedBox(pose, vc, new float[]{center[0] + pf[0], center[1] + pf[1] - r * 0.85f, center[2] + pf[2]}, b,
+                    r * 0.65f, r * 0.65f, r, r, r * 0.85f, COTTON_PUFF, topCol, botCol, light, overlay);
+            emitTaperedBox(pose, vc, new float[]{center[0] + pf[0], center[1] + pf[1], center[2] + pf[2]}, b,
+                    r, r, r * 0.62f, r * 0.62f, r * 0.85f, COTTON_PUFF, topCol, botCol, light, overlay);
+        }
     }
 
     // =========================================================================
