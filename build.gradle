@@ -45,7 +45,6 @@ neoForge {
     runs {
         client {
             client()
-            sourceSet = sourceSets.devClient
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             if (System.getProperty('mcslime.captureStage')) {
                 systemProperty 'mcslime.captureStage', System.getProperty('mcslime.captureStage')
@@ -84,6 +83,8 @@ neoForge {
         enable()
         testedMod = mods."${mod_id}"
     }
+
+    addModdingDependenciesTo(sourceSets.devClient)
 }
 
 configurations {
@@ -91,6 +92,7 @@ configurations {
 }
 
 dependencies {
+    localRuntime sourceSets.devClient.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
