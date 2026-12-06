@@ -52,8 +52,8 @@ public class McSlimeMod {
         // Game-bus listeners
         NeoForge.EVENT_BUS.register(new McSlimeEvents());
 
-        // Synced/Local Config (Cozy mode Tarr toggle, Radiant bag multiplier, market volatility)
-        modContainer.registerConfig(ModConfig.Type.LOCAL, McSlimeConfig.SPEC);
+        // Synced Config (Cozy mode Tarr toggle, Radiant bag multiplier, market volatility — synced server -> client)
+        modContainer.registerConfig(ModConfig.Type.SYNCED, McSlimeConfig.SPEC);
     }
 
     public static Identifier id(String path) {

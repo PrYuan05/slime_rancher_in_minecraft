@@ -3,7 +3,7 @@ package com.pryuan.mcslime;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Synced/Local mod configuration for mcslime, including the Cozy Mode Tarr toggle!
+ * Server-synced mod configuration (ModConfig.Type.SYNCED) for mcslime, including the Cozy Mode Tarr toggle.
  */
 public class McSlimeConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();

@@ -208,15 +208,22 @@ class McSlimeCoreLogicTest {
     }
 
     @Test
-    void slimepediaCatalogContainsStage5And6Entries() {
-        var entries = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.getAll();
-        assertTrue(entries.size() >= 13, "Expected at least 13 Slimepedia entries");
-        var ids = entries.stream().map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id).toList();
-        assertTrue(ids.contains("crops_and_fruit_trees"));
-        assertTrue(ids.contains("garden_plot_dome"));
-        assertTrue(ids.contains("corral_barriers"));
-        assertTrue(ids.contains("refinery_multiblock"));
-        assertTrue(ids.contains("economy_refinery"));
+    void slimepediaCatalogContainsAllSr2TabsAndCoreEntries() {
+        var byTab = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.build();
+        assertEquals(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.values().length, byTab.size());
+        assertEquals(com.pryuan.mcslime.slime.SlimeSpecies.values().length,
+                byTab.get(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.SLIMES).size(),
+                "Slimes tab must list every registered SlimeSpecies");
+        var allIds = byTab.values().stream()
+                .flatMap(java.util.List::stream)
+                .map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id)
+                .toList();
+        assertTrue(allIds.size() >= 100, "Expected full SR2 Slimepedia catalog (>=100 entries)");
+        assertTrue(allIds.contains("slime_pink"));
+        assertTrue(allIds.contains("ranch_corral"));
+        assertTrue(allIds.contains("ranch_garden"));
+        assertTrue(allIds.contains("ranch_refinery"));
+        assertTrue(allIds.contains("tech_vacpack"));
     }
 
     @Test

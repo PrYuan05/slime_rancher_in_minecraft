@@ -2,8 +2,6 @@ package com.pryuan.mcslime.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pryuan.mcslime.McSlimeMod;
-import com.pryuan.mcslime.client.render.CubeSlimeModel;
-import com.pryuan.mcslime.client.render.CubeSlimeRenderer;
 import com.pryuan.mcslime.client.render.ExtraEntityRenderers;
 import com.pryuan.mcslime.client.screen.EmeraldPouchScreen;
 import com.pryuan.mcslime.client.screen.RefineryScreen;
@@ -130,7 +128,6 @@ public class McSlimeClient {
     }
 
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
         event.registerLayerDefinition(ExtraEntityRenderers.CHICKEN_LAYER_LOCATION, ExtraEntityRenderers.SRChickenModel::createBodyLayer);
         com.pryuan.mcslime.client.render.SRChickenRenderer.ADULT_LAYERS.forEach((variant, layer) ->
                 event.registerLayerDefinition(layer,
