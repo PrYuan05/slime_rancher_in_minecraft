@@ -47,7 +47,8 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> RAD_PLORT = ITEMS.registerSimpleItem("rad_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> CRYSTAL_PLORT = ITEMS.registerSimpleItem("crystal_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> HUNTER_PLORT = ITEMS.registerSimpleItem("hunter_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> FIRE_PLORT = ITEMS.registerSimpleItem("fire_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<com.pryuan.mcslime.item.FirePlortItem> FIRE_PLORT =
+            ITEMS.registerItem("fire_plort", com.pryuan.mcslime.item.FirePlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> QUANTUM_PLORT = ITEMS.registerSimpleItem("quantum_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> DERVISH_PLORT = ITEMS.registerSimpleItem("dervish_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> TANGLE_PLORT = ITEMS.registerSimpleItem("tangle_plort", p -> p.stacksTo(32));

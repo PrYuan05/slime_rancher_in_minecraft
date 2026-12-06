@@ -215,9 +215,34 @@ public class McSlimeClient {
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
     }
 
+    private static volatile java.lang.reflect.Method devCaptureTick;
+    private static volatile boolean devCaptureChecked;
+
+    private static void invokeDevCaptureIfEnabled(Minecraft mc) {
+        String stage = System.getProperty("mcslime.captureStage", "");
+        if (stage.isEmpty()) return;
+        if (!devCaptureChecked) {
+            devCaptureChecked = true;
+            try {
+                Class<?> helper = Class.forName("com.pryuan.mcslime.client.StageCaptureHelper");
+                devCaptureTick = helper.getMethod("onClientTick", Minecraft.class);
+            } catch (Throwable ignored) {
+                devCaptureTick = null;
+            }
+        }
+        java.lang.reflect.Method m = devCaptureTick;
+        if (m != null) {
+            try {
+                m.invoke(null, mc);
+            } catch (Throwable t) {
+                McSlimeMod.LOGGER.warn("Dev StageCaptureHelper tick failed", t);
+            }
+        }
+    }
+
     private void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        StageCaptureHelper.onClientTick(mc);
+        invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {

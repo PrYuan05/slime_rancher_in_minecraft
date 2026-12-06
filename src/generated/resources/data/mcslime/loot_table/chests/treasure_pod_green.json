@@ -1,0 +1,78 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "mcslime:pink_plort"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "mcslime:cotton_plort"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "mcslime:tabby_plort"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "mcslime:honey_plort"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:beach_ball"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:yarn_ball"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:buzzy_bee"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:bouncy_ball"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

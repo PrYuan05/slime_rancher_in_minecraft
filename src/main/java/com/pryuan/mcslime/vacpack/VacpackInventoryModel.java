@@ -71,6 +71,18 @@ public class VacpackInventoryModel {
         return slots;
     }
 
+    /** Clears all 4 normal vacuum tank slots (used on SR2 Knockout), preserving upgrades and water tank. */
+    public int clearVacSlots() {
+        int lost = 0;
+        for (VacSlot slot : slots) {
+            if (!slot.isEmpty()) {
+                lost += slot.count;
+                slot.clear();
+            }
+        }
+        return lost;
+    }
+
     public int getSelectedSlot() {
         return selectedSlot;
     }

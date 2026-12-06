@@ -229,9 +229,26 @@ public final class McSlimeEvents {
 
     @SubscribeEvent
     public void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PLAYER_KNOCKED_OUT.get(), 0.9F, 1.0F);
-        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PLAYER_KNOCKED_OUT.get(), 0.9F, 1.0F);
+        if (!com.pryuan.mcslime.McSlimeConfig.ENABLE_KNOCKOUT.get()) return;
+        if (player.isCreative() || player.isSpectator()) return;
+
+        // SR2-style Knockout: cancel vanilla death, clear Vacpack tank contents (keeping upgrades & Emerald Pouch),
+        // restore full health, and return player to their respawn point.
+        event.setCanceled(true);
+        player.setHealth(player.getMaxHealth());
+        player.clearFire();
+        player.removeAllEffects();
+        player.fallDistance = 0.0F;
+
+        int lost = player.getData(McSlimeAttachments.VACPACK_DATA).clearVacSlots();
+        player.syncData(McSlimeAttachments.VACPACK_DATA);
+
+        net.minecraft.world.level.portal.TeleportTransition respawn =
+                player.findRespawnPositionAndUseSpawnBlock(true, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING);
+        player.teleport(respawn);
+        player.sendOverlayMessage(Component.translatable("message.mcslime.knocked_out", lost));
     }
 
     @SubscribeEvent

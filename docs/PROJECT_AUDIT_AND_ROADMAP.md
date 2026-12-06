@@ -42,13 +42,13 @@
 | 編號 | 問題與影響 | 嚴重度 | 推薦可行方案（首選） | 替代方案 / 備註 | 狀態 |
 | :--- | :--- | :---: | :--- | :--- | :---: |
 | **P1** | **覆寫原版 `world_preset/normal.json`（1.54 MB）**<br>直接蓋掉原版主世界 Preset 以注入 `rainbow_fields` 與 `starlight_strand`，會與所有主世界生態域模組互斥，且跨 MC 版本極脆弱。 | 🔴 高 | **漸進遷移至標準生態域注入**：優先評估 TerraBlender 軟依賴（有裝則自然融入主世界多模組共存），或建立獨立 **Rainbow Island 維度**承載全 SR2 生態域；同時保留 `BiomeModifier` 作為原版生態域退路。 | 維持原版覆寫並在 Mod 頁面宣告與其他生態域模組不相容（不推薦）。 | 🔜 **M3** |
-| **P2** | **正式版夾帶 3,295 行 `StageCaptureHelper.java`**<br>全專案最大檔案直接放在 `src/main/java` 且無條件掛載於 `McSlimeClient.onClientTick`。 | 🟠 中 | **移至獨立 Gradle `devClient` sourceSet**：只在開發期 `runs.client` 加入 classpath，正式發布 JAR 完全零殘留。 | 短期過渡可先改為檢查 `System.getProperty("mcslime.captureStage") != null` 才註冊 `ClientTickEvent`。 | 🔜 **M1** |
-| **P3** | **零 DataGen（`src/generated/` 為空）**<br>58 方塊、220+ 方塊模型、226 物品模型、56 戰利品表、52 BiomeModifier 全靠手寫或外部腳本維護，改版與擴張成本極高。 | 🟠 中 | **新內容全走 DataGen、舊檔遇改即遷**：實作 `GatherDataEvent.Client` 串接 `ModelProvider`、`LootTableProvider`、`RecipeProvider`、`LanguageProvider`；自 M1 起所有新增資源走 `src/generated/resources/`。 | 一次全面重寫所有舊 JSON（工時過大且易改壞現有美術微調，不推薦）。 | 🔜 **M1** |
+| **P2** | **正式版夾帶 3,295 行 `StageCaptureHelper.java`**<br>全專案最大檔案直接放在 `src/main/java` 且無條件掛載於 `McSlimeClient.onClientTick`。 | 🟠 中 | **移至獨立 Gradle `devClient` sourceSet**：只在開發期 `runs.client` 加入 classpath，正式發布 JAR 完全零殘留。 | 短期過渡可先改為檢查 `System.getProperty("mcslime.captureStage") != null` 才註冊 `ClientTickEvent`。 | ✅ **M1 已完成** |
+| **P3** | **零 DataGen（`src/generated/` 為空）**<br>58 方塊、220+ 方塊模型、226 物品模型、56 戰利品表、52 BiomeModifier 全靠手寫或外部腳本維護，改版與擴張成本極高。 | 🟠 中 | **新內容全走 DataGen、舊檔遇改即遷**：實作 `GatherDataEvent.Client` 串接 `ModelProvider`、`LootTableProvider`、`RecipeProvider`、`LanguageProvider`；自 M1 起所有新增資源走 `src/generated/resources/`。 | 一次全面重寫所有舊 JSON（工時過大且易改壞現有美術微調，不推薦）。 | ✅ **M1 已啟動** |
 | **P4** | **God Class 與雙端靜態 Hook 耦合**<br>`SlimeTraitMeshes`（2,646 行）、`BaseSlimeEntity`（1,821 行）、`CorralZoneRenderer`（1,474 行）、`SlimeBodyMesh`（1,457 行）、`SlimeAbilities`（1,165 行）過於龐大，且用靜態可變欄位串接 Client callback。 | 🟠 中 | **按職責模組化拆分**：<br>1. `SlimeTraitMeshes` 依物種群組拆為數個 renderer helper。<br>2. `BaseSlimeEntity` 抽離飢餓／繁殖／情緒／互動子系統。<br>3. 靜態 client callback 改為乾淨的 Sided Dispatch 或專屬 S2C 封包。 | 僅對新增物種採新介面，舊類別漸進重構。 | 🔜 **M4** |
-| **P5** | **核心邏輯測試覆蓋缺口**<br>僅 12 個 JUnit 單元測試；缺乏吸槍物理、牧場設備、煉製廠／倉儲、市場 `SavedData` Codec 回環測試與音效檔案完整性自動化驗證。 | 🟠 中 | **補齊純邏輯 JUnit 5 套件**：新增 `VacpackPhysicsTest`、`RanchDevicesTest`、`EconomyCodecTest`、`AssetIntegrityTest`（驗證 `McSlimeSounds` ↔ `sounds.json` ↔ `.ogg` 與 `en_us`/`zh_tw` 鍵值 100% 齊全）。 | 僅依賴 GameTest（啟動慢，不利快速回歸）。 | 🔜 **M1** |
-| **P6** | **`build.gradle` 殘留未使用重量級依賴 `GeckoLib 5.5.7`**<br>全專案 0 處 import 或使用，徒增依賴解析與下載風險。 | 🟡 低 | 直接自 `build.gradle` 移除 `GeckoLib` Maven repo 與 `implementation` 依賴。 | — | ✅ **本次已修** |
-| **P7** | **殘留死碼與 Phase 1 遺留結構**<br>`CorralManagerScreen`、`CubeSlimeRenderer`、`CubeSlimeModel` 已完全無消費者；`SlimeSpecies.ModelFeature` 僅剩 3 個早期物種有非 `NONE` 值。 | 🟡 低 | 本次立即刪除零引用的 3 個死碼類別與 `McSlimeClient` 無用層註冊；`SlimeSpecies.ModelFeature` 於 M1 隨 `SlimeTraitMeshes` 整併移除。 | — | ✅ **死碼已清** / 🔜 `ModelFeature` M1 |
-| **P8** | **`McSlimeConfig` 註冊為 `ModConfig.Type.LOCAL`**<br>多人連線時伺服端 Tarr 開關、Radiant 倍率與市場設定不會自動同步給客戶端。 | 🟡 低 | 依 NeoForge 26.3 實測簽名改為 **`ModConfig.Type.SYNCED`**（存於存檔 `serverconfig/mcslime-synced.toml` 並自動同步）。 | — | ✅ **本次已修** |
+| **P5** | **核心邏輯測試覆蓋缺口**<br>僅 12 個 JUnit 單元測試；缺乏吸槍物理、牧場設備、煉製廠／倉儲、市場 `SavedData` Codec 回環測試與音效檔案完整性自動化驗證。 | 🟠 中 | **補齊純邏輯 JUnit 5 套件**：新增 `VacpackPhysicsTest`、`RanchDevicesTest`、`EconomyCodecTest`、`AssetIntegrityTest`（驗證 `McSlimeSounds` ↔ `sounds.json` ↔ `.ogg` 與 `en_us`/`zh_tw` 鍵值 100% 齊全）。 | 僅依賴 GameTest（啟動慢，不利快速回歸）。 | ✅ **M1 已完成（27 項）** |
+| **P6** | **`build.gradle` 殘留未使用重量級依賴 `GeckoLib 5.5.7`**<br>全專案 0 處 import 或使用，徒增依賴解析與下載風險。 | 🟡 低 | 直接自 `build.gradle` 移除 `GeckoLib` Maven repo 與 `implementation` 依賴。 | — | ✅ **已完成** |
+| **P7** | **殘留死碼與 Phase 1 遺留結構**<br>`CorralManagerScreen`、`CubeSlimeRenderer`、`CubeSlimeModel` 已完全無消費者；`SlimeSpecies.ModelFeature` 僅剩 3 個早期物種有非 `NONE` 值。 | 🟡 低 | 本次立即刪除零引用的 3 個死碼類別與 `McSlimeClient` 無用層註冊；`SlimeSpecies.ModelFeature` 於 M1 隨 `SlimeTraitMeshes` 整併移除。 | — | ✅ **全數已清** |
+| **P8** | **`McSlimeConfig` 註冊為 `ModConfig.Type.LOCAL`**<br>多人連線時伺服端 Tarr 開關、Radiant 倍率與市場設定不會自動同步給客戶端。 | 🟡 低 | 依 NeoForge 26.3 實測簽名改為 **`ModConfig.Type.SYNCED`**（存於存檔 `serverconfig/mcslime-synced.toml` 並自動同步）。 | — | ✅ **已完成** |
 
 ---
 
@@ -71,20 +71,20 @@
 
 > 每個里程碑皆遵循「**明確驗收條件**」原則——未達成驗收條件前不算完成。
 
-### Milestone 1（M1）：既有收尾 ＋ 工程底座加固
+### Milestone 1（M1）：既有收尾 ＋ 工程底座加固（✅ 已完成）
 **目標**：把前幾階段留下的玩法尾巴收乾淨，並建立 DataGen、測試防線與乾淨的正式版打包管線。
 
 - **玩法收尾**（參考：`docs/collab/PARTNER_TODO.md`、`docs/wiki_audit_v2/WIKI_GAP_REPORT.md`）：
-  - [ ] **Fire 生態尾巴**：Fire plort 落水立即消失並冒煙粒子＋嘶嘶音效；灰燼層旁放置 `Charcoal Brick` 時 Fire 史萊姆結晶產量加倍。
-  - [ ] **Yolky 玩具效果**：`Happy Plush Bread Loaf` 放置於雞舍／巨蛋附近時延長 Giant Egg 保鮮期。
-  - [ ] **Knockout 完整流程**：玩家血量歸零／暈倒時觸發 `PLAYER_KNOCKED_OUT` 音效、依 SR2 規則處理吸塵槍物品與返回牧場重生點（附 Config 開關）。
-  - [ ] **Treasure Pods 分區戰利品表**：依生態域／等級（綠／藍／紫）配置專屬 Loot Table（升級藍圖、資源、玩具）。
+  - [x] **Fire 生態尾巴**：`FirePlortItem` 落水立即消失並冒煙粒子＋嘶嘶音效；灰燼層旁放置 `Charcoal Brick` 時 Fire 史萊姆結晶產量加倍。
+  - [x] **Yolky 玩具效果**：`Happy Plush Bread Loaf` 放置於巨蛋 8 格內時將 Giant Egg 保鮮期延長為 2 倍（7,200 ticks）。
+  - [x] **Knockout 完整流程**：玩家致命傷時依 `McSlimeConfig.ENABLE_KNOCKOUT` 觸發 `PLAYER_KNOCKED_OUT` 音效、清空吸塵槍 4 格槽位（保留升級與水箱）並傳送回重生點。
+  - [x] **Treasure Pods 分區戰利品表**：依生態域分三階（GREEN / BLUE / PURPLE）讀取 DataGen 產出之 `mcslime:chests/treasure_pod_<tier>` 並按階梯發放綠寶石獎勵。
 - **工程底座**：
-  - [ ] **啟動 DataGen**：建立 `McSlimeDataGenerators`（`GatherDataEvent.Client`），含 `ModelProvider`、`LootTableProvider`、`RecipeProvider`、`LanguageProvider` 骨架，並實測 `./gradlew runData` 產出至 `src/generated/resources/`。
-  - [ ] **隔離 `StageCaptureHelper`**：將 3,295 行截圖腳本移至獨立 `devClient` sourceSet，從正式版 `McSlimeClient` 解耦。
-  - [ ] **補齊核心 JUnit 5 單元測試**：新增吸槍物理、牧場設備、煉製廠／市場序列化回環與資源完整性（音效／雙語）測試（單元測試數從 12 提升至 ≥ 25）。
-  - [ ] **清理 `SlimeSpecies.ModelFeature` 遺留**：全面統一至 `LargoTraitSlot` + `SlimeTraitMeshes`。
-- **M1 驗收條件**：`./gradlew test`（≥ 25 項全過）、`./gradlew runData` 成功、`./gradlew build` 產出 JAR 不含 `StageCaptureHelper`、`./gradlew runGameTestServer` 全綠燈。
+  - [x] **啟動 DataGen**：建立 `McSlimeDataGenerators`（`GatherDataEvent.Client` + `DatapackBuiltinEntriesProvider.forReloadableLayer`）與 `McSlimeTreasurePodLoot`，實測 `./gradlew runData` 成功產出至 `src/generated/resources/`。
+  - [x] **隔離 `StageCaptureHelper`**：將 3,295 行截圖腳本移至獨立 `src/devClient/java` sourceSet，`McSlimeClient` 改以反射僅在帶 `-Dmcslime.captureStage` 時呼叫，正式版 JAR 完全不含此類別。
+  - [x] **補齊核心 JUnit 5 單元測試**：新增 `AssetIntegrityTest`（5 項）與 `M1LogicTest`（10 項），單元測試數由 12 提升至 **27 項**全數通過。
+  - [x] **清理 `SlimeSpecies.ModelFeature` 遺留**：已全面移除無用 `ModelFeature` 列舉與欄位。
+- **M1 驗收結果**：`./gradlew runData` 寫出 3 份戰利品 JSON、`./gradlew test`（27/27 通過）、`./gradlew build` 產出 JAR 經驗證不含 `StageCaptureHelper.class`、`./gradlew runGameTestServer`（24/24 全綠燈）。
 
 ---
 

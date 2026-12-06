@@ -18,7 +18,6 @@ public enum SlimeSpecies {
             0xFF82B9,
             0xFF5AA0,
             0xFFB9F5,
-            ModelFeature.NONE,
             LargoTraitSlot.of(),
             2000,
             2,
@@ -35,7 +34,6 @@ public enum SlimeSpecies {
             0xF5A523,
             0xE17D0F,
             0xE6B4FF,
-            ModelFeature.HONEYCOMB_CROWN,
             LargoTraitSlot.of(LargoTraitSlot.CROWN),
             1500,
             9,
@@ -52,7 +50,6 @@ public enum SlimeSpecies {
             0x55CDFF,
             0x2DA5EB,
             0x7DFFE1,
-            ModelFeature.PUDDLE_FLAT,
             LargoTraitSlot.of(),
             75,
             9,
@@ -69,7 +66,6 @@ public enum SlimeSpecies {
             0xA5ACAD,
             0x6C7172,
             0xD6E4FF,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.PATTERN, LargoTraitSlot.FACE),
             1500,
             4,
@@ -86,7 +82,6 @@ public enum SlimeSpecies {
             0x2F5CCD,
             0x162787,
             0x8CE8FF,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.BASE, LargoTraitSlot.FACE),
             1500,
             4,
@@ -103,7 +98,6 @@ public enum SlimeSpecies {
             0x5D62EB,
             0xF3E2B8,
             0xFFF0B8,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.WINGS, LargoTraitSlot.CORE, LargoTraitSlot.AURA),
             1500,
             4,
@@ -120,7 +114,6 @@ public enum SlimeSpecies {
             0xE6CAA1,   // 暖米色（同身體貼圖）
             0xA26C2E,
             0xFFE8B8,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE),
             1500,
             3,
@@ -137,7 +130,6 @@ public enum SlimeSpecies {
             0x1D9CF3,
             0x084EA1,
             0x7EE4FF,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.CROWN, LargoTraitSlot.TAIL, LargoTraitSlot.BASE, LargoTraitSlot.FACE),
             1200,
             4,
@@ -154,7 +146,6 @@ public enum SlimeSpecies {
             0x5F19BF,
             0x2A087E,
             0xFF6B7D,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.WINGS, LargoTraitSlot.FACE),
             1200,
             4,
@@ -171,7 +162,6 @@ public enum SlimeSpecies {
             0xF34A22,
             0x9E120C,
             0xFFD06B,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.ANTENNAE, LargoTraitSlot.WINGS, LargoTraitSlot.PATTERN),
             1000,
             4,
@@ -188,7 +178,6 @@ public enum SlimeSpecies {
             0x946247,
             0x5A3426,
             0xE0B892,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE, LargoTraitSlot.PATTERN),
             1000,
             5,
@@ -205,7 +194,6 @@ public enum SlimeSpecies {
             0xF61E21,
             0xA2081F,
             0xFFDF5C,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.FACE, LargoTraitSlot.AURA),
             1100,
             9,
@@ -222,7 +210,6 @@ public enum SlimeSpecies {
             0x17BF18,
             0x067E17,
             0x5AFF9C,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.CORE, LargoTraitSlot.AURA, LargoTraitSlot.FACE),
             1100,
             9,
@@ -239,7 +226,6 @@ public enum SlimeSpecies {
             0x3828D4,
             0x12107A,
             0x5DCBC7,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.BASE, LargoTraitSlot.AURA),
             1000,
             12,
@@ -256,7 +242,6 @@ public enum SlimeSpecies {
             0x946459,
             0x5A3431,
             0xE8D45E,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS, LargoTraitSlot.TAIL, LargoTraitSlot.FACE, LargoTraitSlot.AURA),
             1000,
             12,
@@ -273,7 +258,6 @@ public enum SlimeSpecies {
             0xF61E21,
             0xF7780D,
             0xFDD059,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.AURA),
             1000,
             9,
@@ -290,7 +274,6 @@ public enum SlimeSpecies {
             0xEAC41C,
             0xAF6D1C,
             0xFFF772,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
             1000,
             12,
@@ -307,7 +290,6 @@ public enum SlimeSpecies {
             0xAB4DBF,
             0x573C5D,
             0x8B86A9,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BELT, LargoTraitSlot.PATTERN),
             1000,
             15,
@@ -324,7 +306,6 @@ public enum SlimeSpecies {
             0x1ADA83,
             0x358752,
             0xF3C635,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.CROWN, LargoTraitSlot.FACE),
             1000,
             6,
@@ -341,7 +322,6 @@ public enum SlimeSpecies {
             0x1B6BBF,
             0x2F308C,
             0x65E58A,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
             1000,
             15,
@@ -358,7 +338,6 @@ public enum SlimeSpecies {
             0xD2A26D,
             0x9C6F44,
             0xF4E6CC,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.FACE, LargoTraitSlot.PATTERN),
             1000,
             12,
@@ -375,7 +354,6 @@ public enum SlimeSpecies {
             0xFAA81E,
             0xFFE680,
             0xFFF3CB,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.CORE),
             1000,
             6,
@@ -392,7 +370,6 @@ public enum SlimeSpecies {
             0xFA7FB0,   // 遊戲內的半透明粉紅
             0x3FA8E8,
             0x78D2F7,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
             1000,
             10,
@@ -409,7 +386,6 @@ public enum SlimeSpecies {
             0xD497FF,
             0x99B5FF,
             0xEFCBFF,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.PATTERN, LargoTraitSlot.AURA),
             1000,
             10,
@@ -427,7 +403,6 @@ public enum SlimeSpecies {
             0x1C162C,
             0x08060F,
             0x8C7EB4,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE, LargoTraitSlot.AURA),
             1000,
             14,
@@ -445,7 +420,6 @@ public enum SlimeSpecies {
             0xF5801E,
             0xE8560E,
             0xFFE84A,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.TAIL, LargoTraitSlot.AURA),
             1000,
             12,
@@ -463,7 +437,6 @@ public enum SlimeSpecies {
             0xF0A81A,
             0xD47A12,
             0xFFE070,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.BASE),
             1000,
             60,
@@ -481,18 +454,12 @@ public enum SlimeSpecies {
             0xCACBCF,
             0x9EA0A6,
             0xFFD24A,
-            ModelFeature.NONE,
             LargoTraitSlot.of(LargoTraitSlot.EARS),
             1000,
             0,
             "cleric"
     );
 
-    public enum ModelFeature {
-        NONE,
-        HONEYCOMB_CROWN,
-        PUDDLE_FLAT
-    }
 
     private final String id;
     private final SlimeDiet diet;
@@ -504,7 +471,6 @@ public enum SlimeSpecies {
     private final int outerColor;
     private final int innerColor;
     private final int radiantColor;
-    private final ModelFeature modelFeature;
     private final java.util.Set<LargoTraitSlot> traitSlots;
     private final int radiantShuffleBagSize;
     private final int baseEmeraldPrice;
@@ -521,7 +487,6 @@ public enum SlimeSpecies {
             int outerColor,
             int innerColor,
             int radiantColor,
-            ModelFeature modelFeature,
             java.util.Set<LargoTraitSlot> traitSlots,
             int radiantShuffleBagSize,
             int baseEmeraldPrice,
@@ -537,7 +502,6 @@ public enum SlimeSpecies {
         this.outerColor = outerColor;
         this.innerColor = innerColor;
         this.radiantColor = radiantColor;
-        this.modelFeature = modelFeature;
         this.traitSlots = traitSlots;
         this.radiantShuffleBagSize = radiantShuffleBagSize;
         this.baseEmeraldPrice = baseEmeraldPrice;
@@ -554,7 +518,6 @@ public enum SlimeSpecies {
     public int getOuterColor() { return outerColor; }
     public int getInnerColor() { return innerColor; }
     public int getRadiantColor() { return radiantColor; }
-    public ModelFeature getModelFeature() { return modelFeature; }
     public java.util.Set<LargoTraitSlot> getTraitSlots() { return traitSlots; }
     public int getRadiantShuffleBagSize() { return radiantShuffleBagSize; }
     public int getBaseEmeraldPrice() { return baseEmeraldPrice; }

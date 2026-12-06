@@ -1250,5 +1250,6 @@
   "pedia.mcslime.e.guide_controls.1.t": "真空槍",
   "pedia.mcslime.e.guide_controls.1": "V 裝備／收起 · 滾輪 選槽 · Alt + 滾輪 翻頁 · 左鍵 發射 · 右鍵 吸取 · 蹲下 + 右鍵 吸方塊 · G 脈衝波 · 空中按住空白鍵 噴射背包。",
   "pedia.mcslime.e.guide_controls.2.t": "牧場",
-  "pedia.mcslime.e.guide_controls.2": "P 綠寶石錢包 · 手持規劃工具右鍵：牧場選單 · 空手右鍵：摸摸頭 · 蹲下 + 空手右鍵：夥伴模式。"
+  "pedia.mcslime.e.guide_controls.2": "P 綠寶石錢包 · 手持規劃工具右鍵：牧場選單 · 空手右鍵：摸摸頭 · 蹲下 + 空手右鍵：夥伴模式。",
+  "message.mcslime.knocked_out": "你暈倒了！已送回重生點（真空槍損失了 %s 個槽內物品）。"
 }

@@ -12,6 +12,13 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+sourceSets {
+    devClient {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
 sourceSets.main.resources {
     srcDir('src/generated/resources')
     exclude("**/*.bbmodel")
@@ -38,6 +45,7 @@ neoForge {
     runs {
         client {
             client()
+            sourceSet = sourceSets.devClient
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             if (System.getProperty('mcslime.captureStage')) {
                 systemProperty 'mcslime.captureStage', System.getProperty('mcslime.captureStage')

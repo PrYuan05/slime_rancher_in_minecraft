@@ -32,5 +32,9 @@ public class McSlimeConfig {
             .comment("Ticks between Puddle Slime automatic plort drops while hydrated and not shy.")
             .defineInRange("puddlePlortIntervalTicks", 2400, 200, 24000);
 
+    public static final ModConfigSpec.BooleanValue ENABLE_KNOCKOUT = BUILDER
+            .comment("Enable SR2-style Knockout on lethal damage (clears Vacpack tank contents and returns player to respawn point instead of vanilla death).")
+            .define("enableKnockout", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -898,7 +898,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         }
         Item plortItem = McSlimeItems.getPlortItem(getSpecies());
         if (plortItem != null) {
-            for (int i = 0; i < count; i++) {
+            int total = count;
+            // SR2 Charcoal Brick bonus: Fire Slimes near their favorite Charcoal Brick produce an extra plort
+            if (getSpecies() == SlimeSpecies.FIRE && this.level() instanceof ServerLevel sl && hasFavoriteToyNearby(sl)) {
+                total += 1;
+            }
+            for (int i = 0; i < total; i++) {
                 spitPlort(plortItem, i * 0.08);
             }
         }

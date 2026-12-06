@@ -1250,5 +1250,6 @@
   "pedia.mcslime.e.guide_controls.1.t": "Vacpack",
   "pedia.mcslime.e.guide_controls.1": "V equip / put away · Wheel pick tank · Alt + wheel next page · Left click shoot · Right click vacuum · Sneak + right click pull a block · G Pulse Wave · Space (in air) Jetpack.",
   "pedia.mcslime.e.guide_controls.2.t": "Ranch",
-  "pedia.mcslime.e.guide_controls.2": "P Emerald Pouch · Right click with the Zoning Wrench: ranch menu · Empty-hand right click: pet a slime · Sneak + empty-hand right click: companion mode."
+  "pedia.mcslime.e.guide_controls.2": "P Emerald Pouch · Right click with the Zoning Wrench: ranch menu · Empty-hand right click: pet a slime · Sneak + empty-hand right click: companion mode.",
+  "message.mcslime.knocked_out": "Knocked out! Returned to your respawn point (%s Vacpack items lost)."
 }
