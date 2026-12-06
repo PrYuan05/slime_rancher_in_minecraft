@@ -166,6 +166,7 @@ public final class McSlimeEvents {
     @SubscribeEvent
     public void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         com.pryuan.mcslime.vacpack.ShotDelivery.tick();
+        com.pryuan.mcslime.vacpack.ShotImpact.tick();
     }
 
     @SubscribeEvent

@@ -309,6 +309,116 @@ public final class McSlimeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_STRAIN =
             register("entity.mcslime.gordo.strain");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_HYPER_CHARGE =
+            register("entity.mcslime.hyper_slime.charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_HYPER_CHARGE_VOICE =
+            register("entity.mcslime.hyper_slime.charge_voice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_HYPER_DASH =
+            register("entity.mcslime.hyper_slime.dash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_HYPER_DASH_VOICE =
+            register("entity.mcslime.hyper_slime.dash_voice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_HYPER_IMPACT =
+            register("entity.mcslime.hyper_slime.impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_SHADOW_BOUNCE =
+            register("entity.mcslime.shadow_slime.bounce");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_SHADOW_SPLAT =
+            register("entity.mcslime.shadow_slime.splat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_SHADOW_VANISH =
+            register("entity.mcslime.shadow_slime.vanish");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_SHADOW_HAPPY =
+            register("entity.mcslime.shadow_slime.happy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_SHADOW_SURPRISED =
+            register("entity.mcslime.shadow_slime.surprised");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LARGO_TRANSFORM =
+            register("entity.mcslime.largo.transform");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LARGO_TRANSFORM_TARR =
+            register("entity.mcslime.largo.transform_tarr");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LARGO_BOUNCE =
+            register("entity.mcslime.largo.bounce");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LARGO_GULP =
+            register("entity.mcslime.largo.gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_FERAL_BASH_LEAP =
+            register("entity.mcslime.feral_slime.bash_leap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_FERAL_BASH_LAND =
+            register("entity.mcslime.feral_slime.bash_land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_TWIN_PORTAL_IN =
+            register("entity.mcslime.twin_slime.portal_in");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_TWIN_PORTAL_OUT =
+            register("entity.mcslime.twin_slime.portal_out");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_FIRE_BURN =
+            register("entity.mcslime.fire_slime.burn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_TANGLE_BUD_GROW =
+            register("entity.mcslime.tangle_slime.bud_grow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_TANGLE_BUD_POP =
+            register("entity.mcslime.tangle_slime.bud_pop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_TABBY_STEAL =
+            register("entity.mcslime.tabby_slime.steal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_GULP =
+            register("entity.mcslime.slime.gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_JUMP =
+            register("entity.mcslime.slime.jump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TARR_IDLE =
+            register("entity.mcslime.tarr.idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TARR_LUNGE =
+            register("entity.mcslime.tarr.lunge");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCINERATOR_BURN =
+            register("block.mcslime.incinerator.burn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_OPEN =
+            register("block.mcslime.refinery.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_CRAFT =
+            register("block.mcslime.refinery.craft");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PLORT_MARKET_COINS =
+            register("block.mcslime.plort_market.coins");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_DEPOSIT =
+            register("block.mcslime.silo.deposit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILO_WITHDRAW =
+            register("block.mcslime.silo.withdraw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_SNARE_BAIT =
+            register("block.mcslime.gordo_snare.bait");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_SNARE_SPRING =
+            register("block.mcslime.gordo_snare.spring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RANCH_GADGET_PLACE =
+            register("block.mcslime.ranch.gadget_place");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RANCH_GADGET_REMOVE =
+            register("block.mcslime.ranch.gadget_remove");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RANCH_GADGET_READY =
+            register("block.mcslime.ranch.gadget_ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FRUIT_TREE_RUSTLE =
+            register("block.mcslime.fruit_tree.rustle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CROP_PLUCK =
+            register("block.mcslime.crop.pluck");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POND_FILL =
+            register("block.mcslime.pond.fill");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POND_DRAIN =
+            register("block.mcslime.pond.drain");
+
+    /** Vacpack shot landing, by what was shot. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAC_HIT_PLORT =
+            register("item.mcslime.vacpack.hit_plort");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAC_HIT_FOOD =
+            register("item.mcslime.vacpack.hit_food");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAC_HIT_CHICKEN =
+            register("item.mcslime.vacpack.hit_chicken");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAC_HIT_SOFT =
+            register("item.mcslime.vacpack.hit_soft");
+
+    /** Per-toy bump sounds (SR2 hit_* sets), keyed by toy id. */
+    private static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> TOY_HITS = new java.util.HashMap<>();
+    static {
+        for (String toy : new String[]{"beach_ball", "yarn_ball", "night_light", "buzzy_bee", "rubber_ducky", "bouncy_ball",
+                "glow_worm", "full_moon", "pufferfish", "trash_can", "stego_buddy", "happy_plush_bread_loaf", "stuffed_chicken",
+                "sol_mate", "gyro_top", "spinner_toy", "stuffed_sheep", "rocket_ship", "big_rock", "bomb_ball", "crystal_ball",
+                "charcoal_brick", "power_cell", "puzzle_cube", "disco_ball"}) {
+            TOY_HITS.put(toy, register("entity.mcslime.slime_toy.hit_" + toy));
+        }
+    }
+
+    public static SoundEvent toyHit(String toyId) {
+        DeferredHolder<SoundEvent, SoundEvent> h = TOY_HITS.get(toyId);
+        return h != null ? h.get() : VAC_HIT_SOFT.get();
+    }
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(McSlimeMod.id(name)));
     }

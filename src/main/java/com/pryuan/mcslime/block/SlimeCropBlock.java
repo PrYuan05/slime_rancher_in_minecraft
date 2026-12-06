@@ -117,7 +117,7 @@ public class SlimeCropBlock extends Block implements BonemealableBlock {
                 int drops = 2 + level.getRandom().nextInt(2) + (onNutrient ? 1 : 0);
                 popResource(level, pos, new ItemStack(harvestItem.get(), drops));
                 level.setBlock(pos, state.setValue(AGE, 0), 3);
-                level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 0.9F, 1.2F);
+                level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             }
             return InteractionResult.SUCCESS;
         }

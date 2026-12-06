@@ -164,7 +164,7 @@ public class IncineratorBlockEntity extends BlockEntity {
     }
 
     public static void burnEffects(ServerLevel level, BlockPos pos) {
-        level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.2F);
+        level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.INCINERATOR_BURN.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5, 12, 0.25, 0.2, 0.25, 0.03);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 3.0, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
     }

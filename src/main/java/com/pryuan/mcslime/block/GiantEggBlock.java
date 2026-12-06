@@ -54,6 +54,18 @@ public class GiantEggBlock extends Block {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         if (!level.isClientSide() && state.getValue(FRESH)) level.scheduleTick(pos, this, STALE_AFTER_TICKS);
+        if (!level.isClientSide() && !moved && !old.is(this)) {
+            level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.YOLKY_EGG_CREATE.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+        }
+    }
+
+    /** A fresh egg wobbles and hums now and then. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource rnd) {
+        if (state.getValue(FRESH) && rnd.nextInt(160) == 0) {
+            level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, com.pryuan.mcslime.registry.McSlimeSounds.YOLKY_EGG_IDLE.get(),
+                    SoundSource.BLOCKS, 0.5F, 1.0F, false);
+        }
     }
 
     @Override
@@ -84,7 +96,7 @@ public class GiantEggBlock extends Block {
         }
         sl.removeBlock(pos, false);
         sl.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 12, 0.3, 0.3, 0.3, 0.04);
-        sl.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 1.0F, 0.8F);
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.YOLKY_EGG_BREAK.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         return InteractionResult.SUCCESS;
     }
 }

@@ -120,7 +120,7 @@ public final class McSlimeNetwork {
                 if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.wallUpgradeCost(next))) return;
                 data.replaceZone(zone.withWallLevel(next));
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
-                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_PLACE.get(), 0.6F, 1.0F);
             }
             case 1 -> {
                 int cur = zone.effectiveWallLevel();
@@ -160,7 +160,7 @@ public final class McSlimeNetwork {
                         return;
                     }
                     player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
-                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_PLACE.get(), 0.6F, 1.0F);
                 } else {
                     int curLv = com.pryuan.mcslime.ranch.CorralDevices.tierOf(sl, zone, kind);
                     if (curLv < 3) {
@@ -169,7 +169,7 @@ public final class McSlimeNetwork {
                         if (!pay.test(upCost)) return;
                         if (com.pryuan.mcslime.ranch.CorralDevices.upgrade(sl, zone, have)) {
                             player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.15F);
-                            player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 0.55F, 1.35F);
+                            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_READY.get(), 0.6F, 1.0F);
                         }
                     } else {
                         com.pryuan.mcslime.ranch.CorralDevices.remove(sl, have);
@@ -192,7 +192,7 @@ public final class McSlimeNetwork {
                 refund.accept(zone.upgradeValue() / 2);
                 data.removeZone(zone.id());
                 player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.removed"));
-                player.playSound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, 0.7F, 1.2F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_REMOVE.get(), 0.7F, 1.0F);
             }
             case 8 -> {   // Incinerator space: central SR2 incinerator + ember floor (toggle)
                 var cost = com.pryuan.mcslime.ranch.CorralZoneSavedData.INCINERATOR_COST;
@@ -206,12 +206,12 @@ public final class McSlimeNetwork {
                     }
                     data.replaceZone(zone.withIncinerator(true));
                     player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
-                    player.playSound(net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, 0.6F, 0.9F);
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.INCINERATOR_BURN.get(), 0.6F, 1.0F);
                 } else {
                     com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
                     refund.accept(cost / 2);
                     data.replaceZone(zone.withIncinerator(false));
-                    player.playSound(net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.0F);
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_REMOVE.get(), 0.6F, 1.0F);
                 }
             }
             case 9 -> {   // Pond: the floor becomes water (toggle)
@@ -249,7 +249,7 @@ public final class McSlimeNetwork {
                     if (!pay.test(cost)) return;
                     data.replaceZone(zone.withFlag(flag, true));
                     player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
-                    player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_PLACE.get(), 0.6F, 1.0F);
                 } else {
                     int back = cost / 2;
                     if (action == 10) {   // removing the coop also removes its upgrades and lets the elders out
@@ -266,6 +266,11 @@ public final class McSlimeNetwork {
             case 14 -> {   // release the elders held by the Elder Collector
                 int n = com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
                 if (n == 0) return;
+            }
+            case 15 -> {   // toggle minimal Decor Mode (hides default walls/rims/fake grass, keeps low-profile boundary markers)
+                boolean next = !zone.decorMode();
+                data.replaceZone(zone.withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.DECOR_MODE, next));
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.55F, next ? 1.18F : 0.92F);
             }
             default -> { return; }
         }

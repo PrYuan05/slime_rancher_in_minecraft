@@ -100,7 +100,7 @@ public class SiloBlock extends Block implements EntityBlock {
         int n = be.insert(stack);
         if (n > 0) {
             if (!player.getAbilities().instabuild) stack.shrink(n);
-            sl.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 0.8F);
+            sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.stored", n, be.totalStored()));
         } else {
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.full"));
@@ -113,12 +113,12 @@ public class SiloBlock extends Block implements EntityBlock {
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
             be.cycleSelected();
-            level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.4F, 1.4F);
+            level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
         } else {
             ItemStack out = be.extract(be.selected(), 64);
             if (!out.isEmpty()) {
                 if (!player.getInventory().add(out)) net.minecraft.world.Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), out);
-                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 1.2F);
+                level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
             }
         }
         report(player, be);

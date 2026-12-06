@@ -110,7 +110,7 @@ public final class SlimeAbilities {
         s.tangleContentTicks = 0;
         s.setTangleBud(1 + s.getRandom().nextInt(3));
         level.sendParticles(McSlimeParticles.PETAL.get(), s.getX(), s.getY() + s.getBbHeight() + 0.3, s.getZ(), 8, 0.25, 0.2, 0.25, 0.02);
-        s.playSound(SoundEvents.CHORUS_FLOWER_GROW, 0.7F, 1.4F);
+        s.playSound(McSlimeSounds.SLIME_TANGLE_BUD_GROW.get(), 0.7F, 1.0F);
     }
 
     /** Tabby: what each Tabby is running off with (the item entity rides on its head). */
@@ -162,7 +162,7 @@ public final class SlimeAbilities {
         TABBY_LOOT_TICKS.put(s, 0);
         s.setExpression(SlimeExpression.EXCITED);
         level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_TABBY_BOOP);
-        s.playSound(McSlimeSounds.SLIME_TABBY_WIGGLE.get(), 0.8F, 1.25F);
+        s.playSound(McSlimeSounds.SLIME_TABBY_STEAL.get(), 0.8F, 1.0F);
     }
 
     /** Keeps the loot on the Tabby's head; it scampers away from ranchers, then eats it or drops it somewhere. */
@@ -260,12 +260,14 @@ public final class SlimeAbilities {
         if (pl == null || pl.isSpectator() || pl.getAbilities().instabuild) return;
         if (s.getBoundingBox().inflate(0.25D).intersects(pl.getBoundingBox()) && every(s, 20)) {
             pl.hurtServer(level, s.damageSources().mobAttack(s), 3.0F);
+            s.playSound(McSlimeSounds.SLIME_FERAL_BASH_LAND.get(), 0.9F, 0.95F + s.getRandom().nextFloat() * 0.1F);
         }
         if (s.onGround() && every(s, 35)) {   // lunge
             Vec3 d = pl.position().subtract(s.position());
             double len = Math.max(0.5D, d.horizontalDistance());
             s.setDeltaMovement(d.x / len * 0.55D, 0.42D, d.z / len * 0.55D);
             s.needsSync = true;
+            s.playSound(McSlimeSounds.SLIME_FERAL_BASH_LEAP.get(), 0.8F, 0.95F + s.getRandom().nextFloat() * 0.1F);
             if (s.getRandom().nextInt(3) == 0) s.playSound(McSlimeSounds.SLIME_FERAL_GROWL.get(), 0.8F, 1.0F);
         }
     }
@@ -484,6 +486,7 @@ public final class SlimeAbilities {
         }
         level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.9, s.getZ(), 10, 0.5, 0.4, 0.5, 0.03);
         level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_ANGLER_FLASH);
+        s.playSound(McSlimeSounds.SLIME_ANGLER_CHARGE.get(), 0.5F, 1.0F);
         s.playSound(McSlimeSounds.SLIME_ANGLER_FLASH.get(), 0.75F, 1.0F);
     }
 
@@ -583,7 +586,7 @@ public final class SlimeAbilities {
             ItemEntity drop = new ItemEntity(level, to.x, to.y, to.z, new net.minecraft.world.item.ItemStack(hf.getFruitItem()));
             drop.setDeltaMovement(0.0D, 0.12D, 0.0D);
             level.addFreshEntity(drop);
-            s.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.5F, 1.6F);
+            s.playSound(McSlimeSounds.SLIME_TWIN_PORTAL_OUT.get(), 0.6F, 1.0F);
             return;
         }
         List<ItemEntity> loose = level.getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(8.0D, 3.0D, 8.0D));
@@ -594,7 +597,7 @@ public final class SlimeAbilities {
             it.setPos(to.x, to.y, to.z);
             it.setDeltaMovement(0.0D, 0.1D, 0.0D);
             portalFx(level, to);
-            s.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.5F, 1.2F);
+            s.playSound(McSlimeSounds.SLIME_TWIN_PORTAL_IN.get(), 0.6F, 1.0F);
         }
     }
 
@@ -644,12 +647,12 @@ public final class SlimeAbilities {
                 level.sendParticles(ParticleTypes.SMOKE, it.getX(), it.getY() + 0.2, it.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
                 level.sendParticles(McSlimeParticles.EMBER.get(), it.getX(), it.getY() + 0.2, it.getZ(), 4, 0.1, 0.1, 0.1, 0.02);
                 it.discard();
-                s.playSound(SoundEvents.FIRECHARGE_USE, 0.4F, 1.6F);
+                s.playSound(McSlimeSounds.SLIME_FIRE_BURN.get(), 0.5F, 0.95F + s.getRandom().nextFloat() * 0.1F);
             }
             for (SRChickenEntity c : level.getEntitiesOfClass(SRChickenEntity.class, box, SRChickenEntity::isBabyChickadoo)) {
                 level.sendParticles(ParticleTypes.SMOKE, c.getX(), c.getY() + 0.3, c.getZ(), 8, 0.15, 0.15, 0.15, 0.02);
                 c.discard();
-                s.playSound(SoundEvents.FIRECHARGE_USE, 0.4F, 1.6F);
+                s.playSound(McSlimeSounds.SLIME_FIRE_BURN.get(), 0.5F, 0.95F + s.getRandom().nextFloat() * 0.1F);
             }
             for (BaseSlimeEntity o : level.getEntitiesOfClass(BaseSlimeEntity.class, box,
                     o -> o != s && !o.hasSpecies(SlimeSpecies.FIRE))) {
@@ -907,7 +910,7 @@ public final class SlimeAbilities {
                 level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_LAND);
                 level.sendParticles(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.1, s.getZ(), 18, 0.6, 0.15, 0.6, 0.12);
                 level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.1, s.getZ(), 6, 0.5, 0.1, 0.5, 0.03);
-                s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.55F, 1.5F);
+                s.playSound(McSlimeSounds.SLIME_HYPER_IMPACT.get(), 0.7F, 0.95F + s.getRandom().nextFloat() * 0.1F);
             }
             return;
         }
@@ -917,7 +920,8 @@ public final class SlimeAbilities {
                 && level.getRandom().nextFloat() < (agitated ? 0.85F : 0.50F)) {
             s.hyperChargeTicks = HYPER_CHARGE;
             level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_CHARGE);
-            s.playSound(McSlimeSounds.SLIME_COTTON_HIGHJUMP.get(), 0.5F, 1.6F);
+            s.playSound(McSlimeSounds.SLIME_HYPER_CHARGE.get(), 0.6F, 1.0F);
+            s.playSound(McSlimeSounds.SLIME_HYPER_CHARGE_VOICE.get(), 0.55F, 0.95F + s.getRandom().nextFloat() * 0.1F);
         }
     }
 
@@ -942,7 +946,8 @@ public final class SlimeAbilities {
         s.hyperFlightTicks = 40;
         level.broadcastEntityEvent(s, BaseSlimeEntity.EVENT_HYPER_LAUNCH);
         level.sendParticles(McSlimeParticles.SPARK.get(), s.getX(), s.getY() + 0.2, s.getZ(), 14, 0.4, 0.1, 0.4, 0.15);
-        s.playSound(McSlimeSounds.SLIME_SPIN_ATTACK.get(), 0.75F, 1.8F);
+        s.playSound(McSlimeSounds.SLIME_HYPER_DASH.get(), 0.75F, 1.0F);
+        s.playSound(McSlimeSounds.SLIME_HYPER_DASH_VOICE.get(), 0.6F, 0.95F + s.getRandom().nextFloat() * 0.1F);
         // its friends stop and watch it fly
         for (BaseSlimeEntity o : level.getEntitiesOfClass(BaseSlimeEntity.class, s.getBoundingBox().inflate(10.0D),
                 o -> o != s && !o.isNoAi() && !o.isAuraAsleep())) {

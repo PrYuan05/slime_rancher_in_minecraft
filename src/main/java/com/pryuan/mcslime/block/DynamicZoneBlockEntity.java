@@ -318,6 +318,8 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         if (collectedAny) {
             this.lastActionTick = level.getGameTime();
             this.lastActionKind = ACTION_COLLECT;
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_COLLECTOR_SUCK.get(),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
             syncToClients();
         }
     }
@@ -465,6 +467,8 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             this.lastActionTick = level.getGameTime();
             this.lastActionKind = ACTION_COLLECT;
             level.sendParticles(McSlimeParticles.GLOW.get(), intake.x, intake.y, intake.z, 3, 0.2, 0.2, 0.2, 0.02);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.HARVESTER_COLLECT.get(),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
             syncToClients();
         }
     }

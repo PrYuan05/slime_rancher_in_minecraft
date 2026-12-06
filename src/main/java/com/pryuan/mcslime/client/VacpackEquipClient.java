@@ -23,6 +23,7 @@ public final class VacpackEquipClient {
     private static final long PULSE_COOLDOWN_MS = 2500L;
     private static boolean jetpackingNow = false;
     private static int jetpackWarnCooldown = 0;
+    private static int holdShootCooldown = 0;
     private static ContinuousLoopSound jetpackLoopSound = null;
 
     public static void markPulseUsed() { lastPulseClientMs = System.currentTimeMillis(); }
@@ -60,8 +61,21 @@ public final class VacpackEquipClient {
         var player = mc.player;
         if (jetpackWarnCooldown > 0) jetpackWarnCooldown--;
         if (player == null) {
+            holdShootCooldown = 0;
             stopJetpackAudio(mc, null);
             return;
+        }
+        // Hold left-click rapid-fire while Vacpack is equipped (every 3 ticks after initial press)
+        if (mc.gui.screen() == null && isEquipped() && mc.options.keyAttack.isDown()) {
+            if (holdShootCooldown > 0) {
+                holdShootCooldown--;
+            } else {
+                VacpackHandAnimator.triggerShoot();
+                send(2);
+                holdShootCooldown = 3;
+            }
+        } else {
+            holdShootCooldown = 0;
         }
         if (player.onGround() || player.isInWater() || Double.isNaN(jetpackTakeoffY)) {
             jetpackTakeoffY = player.getY();
@@ -159,6 +173,7 @@ public final class VacpackEquipClient {
         if (event.isAttack()) {
             VacpackHandAnimator.triggerShoot();
             send(2);
+            holdShootCooldown = 4;
             event.setSwingHand(false);
             event.setCanceled(true);
         } else if (event.isPickBlock()) {

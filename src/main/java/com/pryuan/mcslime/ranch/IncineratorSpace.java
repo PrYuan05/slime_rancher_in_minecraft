@@ -102,7 +102,7 @@ public final class IncineratorSpace {
                 e -> e.isAlive() && CorralZoneSavedData.isInsideHorizontally(zone, e.getX(), e.getZ()))) {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, t.getX(), t.getY() + 0.5, t.getZ(), 25, 0.4, 0.4, 0.4, 0.03);
             level.sendParticles(ParticleTypes.FLAME, t.getX(), t.getY() + 0.3, t.getZ(), 20, 0.4, 0.3, 0.4, 0.05);
-            level.playSound(null, t.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.9F, 0.7F);
+            level.playSound(null, t.blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.INCINERATOR_BURN.get(), SoundSource.HOSTILE, 1.0F, 0.85F);
             t.discard();
         }
         if (level.getGameTime() % 20 == 0) {
@@ -119,7 +119,7 @@ public final class IncineratorSpace {
     private static void puff(ServerLevel level, double x, double y, double z) {
         level.sendParticles(ParticleTypes.FLAME, x, y + 0.2, z, 8, 0.15, 0.15, 0.15, 0.03);
         level.sendParticles(ParticleTypes.SMOKE, x, y + 0.4, z, 5, 0.12, 0.15, 0.12, 0.02);
-        level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.3F);
+        level.playSound(null, BlockPos.containing(x, y, z), com.pryuan.mcslime.registry.McSlimeSounds.INCINERATOR_BURN.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
     }
 
     /** Ash settles on the incinerator floor (up to its maximum); whatever doesn't fit pops out as Ash items. */

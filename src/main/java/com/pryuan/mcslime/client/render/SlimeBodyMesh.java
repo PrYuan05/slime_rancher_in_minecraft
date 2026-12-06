@@ -143,11 +143,11 @@ public final class SlimeBodyMesh {
                 Shape.STANDARD);
         public static final Style COTTON = new Style(
                 COTTON_TEX,
-                new float[]{0xFF / 255f, 0xF7 / 255f, 0xE6 / 255f},
-                new float[]{0xFF / 255f, 0xE6 / 255f, 0xB3 / 255f},
-                new float[]{0xFF / 255f, 0xDC / 255f, 0x8C / 255f},
+                new float[]{0xFF / 255f, 0xF5 / 255f, 0xD2 / 255f},
+                new float[]{0xFC / 255f, 0xE0 / 255f, 0x9A / 255f},
+                new float[]{0xEF / 255f, 0xC5 / 255f, 0x72 / 255f},
                 false,
-                1.06f,
+                1.08f,
                 Shape.STANDARD);
         public static final Style ANGLER = new Style(
                 ANGLER_TEX,

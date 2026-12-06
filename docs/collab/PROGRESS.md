@@ -65,40 +65,48 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-02 14:42:10 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-06 04:49:15 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `47f4df8` (`47f4df8bffc87dc9936dc8bfd65ba055cac214dd`)
-- **Commit Timestamp**: `2026-12-02 14:42:09 +0000`
+- **Latest Commit**: `fe8d461` (`fe8d461cc6a5052e2886547c9c20e9c1d3668688`)
+- **Commit Timestamp**: `2026-12-06 04:49:14 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio
+- **Commit Subject**: feat(visuals): upgrade Pond (Vanilla cobble + 3D seam UV + auto-yield), Cotton Slime, Coop Spring Grass, and Minimal Decor Mode
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/collab/PROGRESS.md                                         |  18 +++++-----
- .../java/com/pryuan/mcslime/entity/slime/BaseSlimeEntity.java   |   6 ++--
- src/main/java/com/pryuan/mcslime/item/VacpackItem.java          |   7 ++--
- src/main/java/com/pryuan/mcslime/registry/McSlimeSounds.java    |   8 -----
- src/main/resources/assets/mcslime/lang/en_us.json               |   4 ---
- src/main/resources/assets/mcslime/lang/zh_tw.json               |   4 ---
- src/main/resources/assets/mcslime/sounds.json                   |  50 ++++++----------------------
- .../resources/assets/mcslime/sounds/slime/lucky_ambient_01.ogg  | Bin 113220 -> 0 bytes
- src/main/resources/assets/mcslime/sounds/slime/lucky_coins.ogg  | Bin 10649 -> 0 bytes
- src/main/resources/assets/mcslime/sounds/slime/lucky_jingle.ogg | Bin 79155 -> 0 bytes
- src/main/resources/assets/mcslime/sounds/slime/lucky_puff.ogg   | Bin 12000 -> 0 bytes
- 11 files changed, 27 insertions(+), 70 deletions(-)
+docs/MC_26_3_NEOFORGE_MODDING_HANDBOOK.md                       |   8 +
+ docs/art_spec_v7/facilities/paint_atlases.py                    | 257 +++++++++++++++--
+ docs/art_spec_v7/facilities/seam_audit_sheet.png                | Bin 0 -> 4913 bytes
+ docs/art_spec_v7/slime_tex/paint_slime_textures.py              |   8 +-
+ docs/collab/PROGRESS.md                                         |  42 ++-
+ src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java |  14 +-
+ .../com/pryuan/mcslime/client/render/CorralZoneRenderer.java    | 425 +++++++++++++++++++++++-----
+ .../com/pryuan/mcslime/client/render/IncineratorRenderer.java   |  25 +-
+ .../java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java    |   8 +-
+ src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java   |   4 +-
+ .../java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java | 111 +++++---
+ .../java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java  |   2 +
+ src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java    |   5 +
+ src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java |   5 +-
+ src/main/java/com/pryuan/mcslime/ranch/PondSpace.java           |  15 +-
+ src/main/resources/assets/mcslime/lang/en_us.json               |   3 +
+ src/main/resources/assets/mcslime/lang/zh_tw.json               |   3 +
+ .../resources/assets/mcslime/textures/block/ranch_atlas.png     | Bin 3090 -> 4074 bytes
+ .../assets/mcslime/textures/entity/slime/cotton_slime.png       | Bin 1634 -> 2004 bytes
+ 19 files changed, 740 insertions(+), 195 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
-- `47f4df8` (2026-12-02) chore(audio): remove lucky sounds, replace tabby/hunter/mosaic/dome/feeder/pulse audio — PrYuan05
-- `c2e6881` (2026-12-02) feat(slimepedia): add all 24 slime species entries, update outdated guides, and add category tabs — PrYuan05
-- `215d6c7` (2026-12-02) fix(ui): remove slime HUD name/fullness overlay and paginate Slimepedia starter book cleanly — PrYuan05
-- `7bcbedc` (2026-12-02) feat: add slime fullness/hunger bar with full-refusal and use 3D textures for food eating particles — PrYuan05
-- `b4e2c8d` (2026-12-02) fix(crops): stop wild crops from auto-popping into ground items and boost grassy biome wild flora — PrYuan05
-- `1cb3dba` (2026-12-02) fix(worldgen): prevent wild crops and fruit trees from spawning or surviving in water — PrYuan05
-- `a44ac59` (2026-12-02) fix(hud): enlarge all flat-textured items (including veggie BlockItems) uniformly to full 26x26 in Vacpack cards — PrYuan05
-- `f3ee687` (2026-12-02) fix(client): qualify McSlimeAttachments in McSlimeClient — PrYuan05
-- `870c580` (2026-12-02) feat(hud): show Jetpack altitude bar (24m) and Pulse Wave cooldown bar, and fix Vacpack slot fill ratio — PrYuan05
-- `0778fef` (2026-12-02) fix(vacpack): client-side Jetpack flight with 24-block climb ceiling and fix Tank Booster slot stacking cap — PrYuan05
+- `fe8d461` (2026-12-06) feat(visuals): upgrade Pond (Vanilla cobble + 3D seam UV + auto-yield), Cotton Slime, Coop Spring Grass, and Minimal Decor Mode — PrYuan05
+- `1917871` (2026-12-06) docs: add verified Minecraft 26.3 NeoForge modding, modeling & color theory handbook — PrYuan05
+- `927f392` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
+- `0840d6b` (2026-12-05) art: ash layer texture follows vanilla gravel structure — Claude
+- `04f5cc5` (2026-12-05) feat: ash fringe corners and terrain-following edges; framed ash item icon — Claude
+- `003018c` (2026-12-05) feat: ash layer up to 16 high with feathered edges, remove ash block — Claude
+- `0e6d24f` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
+- `7042b35` (2026-12-05) feat: per-face texel UVs for facilities, replaced-block restore, ash layer — Claude
 <!-- AUTO-SYNC:END -->

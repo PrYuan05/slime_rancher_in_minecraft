@@ -120,7 +120,7 @@ public class PlortIntakeBlock extends Block {
 
             serverLevel.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(),
                     SoundSource.BLOCKS, 0.85F, 0.96F + serverLevel.getRandom().nextFloat() * 0.08F);
-            serverLevel.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.65F, 1.25F);
+            serverLevel.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_MARKET_COINS.get(), SoundSource.BLOCKS, 0.65F, 1.0F);
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.02);
 

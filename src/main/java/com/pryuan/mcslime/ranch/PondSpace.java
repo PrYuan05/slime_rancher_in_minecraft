@@ -37,7 +37,14 @@ public final class PondSpace {
 
     private static boolean diggable(ServerLevel level, BlockPos p, BlockState st) {
         if (st.hasBlockEntity() || st.getDestroySpeed(level, p) < 0) return false;
+        if (st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) return false;
         return !st.isAir() && st.getFluidState().isEmpty();
+    }
+
+    private static boolean isWildReplaceablePlant(BlockState st) {
+        return st.is(Blocks.SHORT_GRASS) || st.is(Blocks.TALL_GRASS) || st.is(Blocks.FERN)
+                || st.is(Blocks.LARGE_FERN) || st.is(Blocks.SNOW)
+                || st.is(net.minecraft.tags.BlockTags.REPLACEABLE_BY_TREES);
     }
 
     /** Fills the floor with water. Returns how many blocks became water (0 = nowhere to put a pond). */
@@ -45,13 +52,11 @@ public final class PondSpace {
         int n = 0;
         for (BlockPos p : floorCells(level, zone)) {
             BlockState st = level.getBlockState(p);
-            if (st.is(Blocks.WATER)) { n++; continue; }
+            if (st.is(Blocks.WATER) || !st.getFluidState().isEmpty()) { n++; continue; }
             if (!diggable(level, p, st)) continue;
             BlockState above = level.getBlockState(p.above());
-            boolean plant = !above.isAir() && above.getFluidState().isEmpty() && !above.hasBlockEntity()
-                    && (above.canBeReplaced() || above.getCollisionShape(level, p.above()).isEmpty());
-            if (plant) {
-                ReplacedBlocks.record(level, p.above());   // grass tufts, flowers, saplings, snow: back after draining
+            if (!above.isAir() && isWildReplaceablePlant(above)) {
+                ReplacedBlocks.record(level, p.above());   // wild grass, ferns, snow: back after draining (preserves player decor)
                 level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
             ReplacedBlocks.record(level, p);
@@ -59,7 +64,7 @@ public final class PondSpace {
             n++;
         }
         if (n > 0) {
-            level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 0.9F);
+            level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), com.pryuan.mcslime.registry.McSlimeSounds.POND_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             level.sendParticles(ParticleTypes.SPLASH, zone.midX(), zone.baseY() + 0.2, zone.midZ(), 60, 1.5, 0.1, 1.5, 0.1);
         }
         return n;
@@ -81,7 +86,7 @@ public final class PondSpace {
         for (BlockPos p : floorCells(level, zone)) {   // then the plants, now that their ground is back
             for (int dy = 1; dy >= 0; dy--) ReplacedBlocks.restore(level, p.above(dy), BlockState::isAir, null);
         }
-        level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 0.9F);
+        level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), com.pryuan.mcslime.registry.McSlimeSounds.POND_DRAIN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     private PondSpace() {}

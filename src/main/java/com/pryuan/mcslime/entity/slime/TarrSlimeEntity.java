@@ -243,6 +243,7 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             dash = Math.min(0.56D, Math.max(0.36D, Math.sqrt(distSq) * 0.16D));
             if (distSq < 36.0D) {
                 triggerBite();
+                playSound(McSlimeSounds.TARR_LUNGE.get(), 0.8F, 0.95F + random.nextFloat() * 0.1F);
             }
             playSound(McSlimeSounds.TARR_JUMP.get(), 0.80F, 0.94F + random.nextFloat() * 0.14F);
             hopCooldown = 9 + random.nextInt(6);
@@ -265,7 +266,7 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return McSlimeSounds.TARR_ALARM.get();
+        return random.nextInt(3) == 0 ? McSlimeSounds.TARR_ALARM.get() : McSlimeSounds.TARR_IDLE.get();
     }
 
     @Override

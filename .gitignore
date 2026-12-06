@@ -40,3 +40,9 @@ repo/
 !**/src/**/repo/
 .texture_backups/
 __pycache__/
+
+### Local reference assets (ripped game files, too large / copyrighted) ###
+sr2_resource/
+
+### Local IDE / MCP config ###
+.mcp.json

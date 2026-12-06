@@ -108,7 +108,7 @@ public class SlimeToyEntity extends Mob {
         this.setOnGround(false);
         this.setDeltaMovement(dir.x * horizPush, upPush, dir.z * horizPush);
         this.needsSync = true;
-        playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.7F, 1.45F + this.random.nextFloat() * 0.25F);
+        playSound(com.pryuan.mcslime.registry.McSlimeSounds.toyHit(getToyId()), 0.7F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     @Override

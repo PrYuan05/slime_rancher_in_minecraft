@@ -124,7 +124,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
+            } else if ("review_vachotbar".equals(CAPTURE_STAGE) || "review_pedia".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_fly".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -221,6 +221,8 @@ public final class StageCaptureHelper {
             tickStageRefinery(mc, server, t);
         } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
             tickStageVacHotbar(mc, server, t);
+        } else if ("review_pedia".equals(CAPTURE_STAGE)) {
+            tickStagePedia(mc, server, t);
         } else if ("review_fly".equals(CAPTURE_STAGE)) {
             tickStageFly(mc, server, t);
         } else if ("review_shotfx".equals(CAPTURE_STAGE)) {
@@ -1156,7 +1158,7 @@ public final class StageCaptureHelper {
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
         var all = (only == null || only.isBlank()) ? allSp
                 : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
-        final int STEP = 16, T0 = 20;
+        final int STEP = 28, T0 = 20;
         String at = System.getenv("MCSLIME_AUDIT_TIME");   // optional: e.g. 18000 for a night shot
         if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
         // 單獨核對 Crystal 時，提早放幾叢地上晶簇方塊（區塊重建需要時間）
@@ -1179,11 +1181,15 @@ public final class StageCaptureHelper {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 // 焚化空間：方形圍欄升級成焚化爐（中央焚化爐柱＋餘燼地板＋白藍矮牆），裡面放一個灰燼槽
-                var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.0),
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -9.0),
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -3.0),
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
+                boolean incMinimal = System.getenv("MCSLIME_INC_MINIMAL") != null;
+                var zone = incMinimal
+                        ? com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(4.2, -6.0, 3.6, groundY, 2, false, false, false)
+                                .withIncinerator(true).withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.DECOR_MODE, true)
+                        : com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.0),
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -9.0),
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -3.0),
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
                 if (System.getenv("MCSLIME_INC_SHAPE") != null) {   // irregular shape: L with a slanted wall, on a stepped floor
                     zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
                             new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.3), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.6, -9.3),
@@ -1198,6 +1204,18 @@ public final class StageCaptureHelper {
                 com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(lv, zone);
                 if (System.getenv("MCSLIME_INC_ASH") != null && lv.getBlockEntity(com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(lv, zone)) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibe)
                     ibe.addAsh(Integer.parseInt(System.getenv("MCSLIME_INC_ASH")));
+                if (incMinimal) {
+                    for (int gx = 1; gx <= 7; gx++) {
+                        for (int gz = -9; gz <= -3; gz++) {
+                            double d = Math.hypot(gx + 0.5 - 4.2, gz + 0.5 + 6.0);
+                            if (d > 1.1 && d < 2.8) {
+                                int layers = 2 + ((Math.abs(gx * 7 + gz * 13)) % 4);
+                                var ap = net.minecraft.core.BlockPos.containing(gx + 0.5, groundY, gz + 0.5);
+                                for (int k = 0; k < layers; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, ap, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
+                            }
+                        }
+                    }
+                }
                 if (System.getenv("MCSLIME_INC_COLLECTOR") != null)   // SR2 variant with the Plort Collector
                     com.pryuan.mcslime.ranch.CorralDevices.place(lv, zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
                 if (System.getenv("MCSLIME_INC_BURN") != null) {   // end-to-end: food lying on the ember floor must burn into ash layers
@@ -1315,13 +1333,13 @@ public final class StageCaptureHelper {
             double g = groundY;
             switch (t) {
                 case 30 -> setCamera(server, -0.3, g + 6.5, 3.5, 180.0F, 38.0F);
-                case 42 -> { grab(mc, "ranch3_overview.png"); setCamera(server, -5.0, g + 2.6, -0.6, 180.0F, 22.0F); }
-                case 54 -> { grab(mc, "ranch3_coop.png"); setCamera(server, -0.5, g - 0.7, -6.3, 180.0F, 14.0F); }
-                case 66 -> { grab(mc, "ranch3_silo.png"); setCamera(server, 4.2, g + 3.0, -0.8, 180.0F, 30.0F); }
-                case 78 -> { grab(mc, "ranch3_pond.png"); setCamera(server, -5.0, g - 0.5, -6.2, 0.0F, 6.0F); }
-                case 90 -> grab(mc, "ranch3_tv1.png");
-                case 97 -> grab(mc, "ranch3_tv2.png");
-                case 100 -> mc.stop();
+                case 52 -> { grab(mc, "ranch3_overview.png"); setCamera(server, -5.0, g + 2.6, -0.6, 180.0F, 22.0F); }
+                case 74 -> { grab(mc, "ranch3_coop.png"); setCamera(server, -0.5, g - 0.7, -6.3, 180.0F, 14.0F); }
+                case 96 -> { grab(mc, "ranch3_silo.png"); setCamera(server, 4.2, g + 3.0, -0.8, 180.0F, 30.0F); }
+                case 118 -> { grab(mc, "ranch3_pond.png"); setCamera(server, -5.0, g - 0.5, -6.2, 0.0F, 6.0F); }
+                case 134 -> grab(mc, "ranch3_tv1.png");
+                case 142 -> grab(mc, "ranch3_tv2.png");
+                case 146 -> mc.stop();
                 default -> { }
             }
             return;
@@ -1354,11 +1372,16 @@ public final class StageCaptureHelper {
             });
             if (System.getenv("MCSLIME_AUDIT_FACES") != null) setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
             else if (System.getenv("MCSLIME_AUDIT_CLOSE") != null) setCamera(server, 0.0, gy + 0.3, 2.3, 180.0F, 14.0F);
+            else if (System.getenv("MCSLIME_TANGLE_VINE") != null) setCamera(server, 2.5, gy + 0.95, 2.9, 136.0F, 22.0F);
             else setCamera(server, 0.0, gy - 0.1, 2.6, 180.0F, 6.0F);
-        } else if (ph == 7) {
+        } else if (ph >= 6 && ph < 14 && System.getenv("MCSLIME_TANGLE_VINE") != null && mc.level != null) {
+            for (var s : mc.level.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-4, gy - 2, -4, 4, gy + 4, 4))) {
+                s.clientTangleVineTicks = 10; // hold exact peak reach across render frames before grab
+            }
+        } else if (ph == 14) {
             grab(mc, "audit_" + id + "_slime.png");
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
-        } else if (ph == 14) {
+        } else if (ph == 26) {
             grab(mc, "audit_" + id + "_gordo.png");
         }
     }
@@ -1701,6 +1724,84 @@ public final class StageCaptureHelper {
             grab(mc, "refinery_next.png");
         } else if (t == 82) {
             mc.stop();
+        }
+    }
+
+    // Partner：SR2 風格圖鑑（9 分頁 + 懸浮卡）與 HUD（目標卡、錢包／日期、真空槍分頁），英文與繁中各一輪。
+    // -Dmcslime.captureStage=review_pedia
+    private static final String[] PEDIA_TABS = {"slimes", "plorts", "food", "toys", "chickens", "ranch", "tech", "world", "guides"};
+
+    private static void tickStagePedia(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            setCamera(server, 0.5, groundY, 1.9, 180.0F, 32.0F);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.setHealth(15.0F);
+                p.getFoodData().setFoodLevel(17);
+                p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.SLIMEPEDIA.get()));
+                p.getInventory().setItem(5, com.pryuan.mcslime.vacpack.VacHotbar.toStack("item:mcslime:pink_plort", 12));
+                p.getInventory().setItem(6, com.pryuan.mcslime.vacpack.VacHotbar.toStack("slime:honey", 2));
+                p.getInventory().setItem(7, com.pryuan.mcslime.vacpack.VacHotbar.toStack("item:mcslime:pogofruit", 6));
+                p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).deposit(1250);
+                p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+                spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, 0.2, SlimeExpression.HAPPY);
+                for (Entity e : level.getAllEntities()) if (e instanceof BaseSlimeEntity b) { b.setHunger(45); b.setAgitation(20); }
+            });
+            setLanguage(mc, "en_us");
+        } else if (t == 300) {
+            setLanguage(mc, "zh_tw");
+        }
+        int base = t >= 400 ? 400 : t >= 100 ? 100 : -1;
+        if (base < 0) return;
+        String lang = base == 100 ? "en" : "zh";
+        int u = t - base;
+        if (u == 0) mc.gui.setScreen(null);
+        else if (u == 4) grab(mc, "pedia_hud_normal_" + lang + ".png");
+        else if (u == 6) server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+        else if (u == 16) grab(mc, "pedia_hud_vac_" + lang + ".png");
+        else if (u == 18) {
+            server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+            mc.gui.setScreen(new com.pryuan.mcslime.client.screen.SlimepediaScreen(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.SLIMES));
+        } else if (u >= 24 && u < 24 + PEDIA_TABS.length * 8) {
+            int k = (u - 24) / 8, step = (u - 24) % 8;
+            if (step == 0 && k > 0) pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            if (step == 2 && k % 2 == 1) pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+            if (step == 3 && mc.gui.screen() instanceof com.pryuan.mcslime.client.screen.SlimepediaScreen ps) {
+                int[] c = ps.cellCenter(k % 3 + 4);   // hover a cell on the second grid row
+                moveMouse(mc, c[0], c[1]);
+            }
+            if (step == 6) grab(mc, "pedia_" + PEDIA_TABS[k] + "_" + lang + ".png");
+        } else if (base == 400 && u == 24 + PEDIA_TABS.length * 8 + 4) {
+            mc.options.save();   // ends on zh_tw, this run folder's language
+            mc.stop();
+        }
+    }
+
+    private static void setLanguage(Minecraft mc, String code) {
+        mc.gui.setScreen(null);
+        mc.options.languageCode = code;
+        mc.getLanguageManager().setSelected(code);
+        mc.reloadResourcePacks();
+    }
+
+    /** Puts the (GUI-scaled) mouse at (x, y) for hover shots. */
+    private static void moveMouse(Minecraft mc, int x, int y) {
+        double scale = mc.getWindow().getScreenWidth() / (double) mc.getWindow().getGuiScaledWidth();
+        double sx = (x + 0.5) * scale, sy = (y + 0.5) * scale;
+        try {
+            var fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            var fy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            fx.setAccessible(true);
+            fy.setAccessible(true);
+            fx.setDouble(mc.mouseHandler, sx);
+            fy.setDouble(mc.mouseHandler, sy);
+        } catch (ReflectiveOperationException e) {
+            McSlimeMod.LOGGER.warn("[PediaCheck] could not move mouse: {}", e.toString());
         }
     }
 
