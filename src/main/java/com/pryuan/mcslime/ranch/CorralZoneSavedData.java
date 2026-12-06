@@ -350,7 +350,18 @@ public class CorralZoneSavedData extends SavedData {
                     || (atState.getBlock() instanceof com.pryuan.mcslime.block.AshLayerBlock)
                     || atState.getCollisionShape(level, at).isEmpty())
                     && level.getFluidState(at).isEmpty();
-            if (belowSolid && atFree) return y;
+            if (belowSolid && atFree) {
+                // a partial block (slab, layers, ...) tops out below the block line: stand the wall on its real surface, not on the block above it
+                double h = 1.0;
+                if (level.getFluidState(below).isEmpty()) {
+                    var shape = belowState.getCollisionShape(level, below);
+                    if (!shape.isEmpty()) {
+                        double m = shape.max(net.minecraft.core.Direction.Axis.Y);
+                        if (m > 0.0 && m < 1.0) h = m;
+                    }
+                }
+                return y - 1 + h;
+            }
         }
         return refY;
     }
