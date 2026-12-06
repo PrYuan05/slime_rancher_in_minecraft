@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-06 04:49:22 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-06 17:52:12 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `304bb30` (`304bb30e12f678402c047dd3cfe821c40d5ac75c`)
+- **HEAD Commit**: `bf77c33` (`bf77c33d248db77f357bfbbdc7853e8ec6a8bb5d`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -148,6 +148,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `bf77c33` (2026-12-06) docs: partner auto-sync telemetry — Claude
 - `304bb30` (2026-12-06) docs: partner auto-sync telemetry — Claude
 - `f6fa37b` (2026-12-06) fix: walls stand on partial blocks' real surface; liquid slimes walk over low ash instead of hopping — Claude
 - `0d82692` (2026-12-06) docs: update partner todo with wall/ash/fringe changes — Claude
@@ -157,5 +158,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `d2fae59` (2026-12-05) fix: ash side as standalone texture single face (no flicker), fringe on dirt vertical faces — Claude
 - `e96d191` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1f49f51` (2026-12-05) fix: ash fringe only on faces not bordering the dirt below — Claude
-- `bb5fd35` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
