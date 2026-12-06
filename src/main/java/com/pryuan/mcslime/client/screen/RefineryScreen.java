@@ -76,6 +76,10 @@ public class RefineryScreen extends Screen {
             case VACPACK_JETPACK -> "jetpack";
             case VACPACK_PULSE_WAVE -> "pulse_wave";
             case VACPACK_COMPANION_WHISTLE -> "companion_whistle";
+            case VACPACK_HEART_MODULE -> "heart_module";
+            case VACPACK_REGENERATOR -> "regenerator";
+            case VACPACK_DASH_BOOTS -> "dash_boots";
+            case VACPACK_EXTRA_TANK -> "extra_tank";
             default -> null;
         };
     }

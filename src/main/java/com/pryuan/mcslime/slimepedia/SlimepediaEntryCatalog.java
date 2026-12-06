@@ -73,8 +73,8 @@ public final class SlimepediaEntryCatalog {
     private static final String[][] TECH = {
             {"vacpack", "item:mcslime:vacpack"}, {"water_tank", "gui:water_tank"}, {"tank_booster", "gui:tank_booster"},
             {"jetpack", "gui:jetpack"}, {"pulse_wave", "gui:pulse_wave"},
-            {"heart_module", "item:minecraft:golden_apple"}, {"regenerator", "item:minecraft:glistering_melon_slice"},
-            {"dash_boots", "item:minecraft:leather_boots"}, {"extra_tank", "gui:tank_booster"},
+            {"heart_module", "gui:heart_module"}, {"regenerator", "gui:regenerator"},
+            {"dash_boots", "gui:dash_boots"}, {"extra_tank", "gui:extra_tank"},
             {"slime_bait", "item:mcslime:slime_bait"}, {"hydro_turret", "item:mcslime:hydro_turret"},
             {"teleporter", "item:mcslime:teleporter"}, {"market_link", "item:mcslime:market_link"},
             {"refinery_link", "item:mcslime:refinery_link"},

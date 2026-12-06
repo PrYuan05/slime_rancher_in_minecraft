@@ -17,12 +17,17 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValu
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+
+import static com.pryuan.mcslime.datagen.McSlimeGadgetData.box;
+import static com.pryuan.mcslime.datagen.McSlimeGadgetData.buildBlockModel;
+import static com.pryuan.mcslime.datagen.McSlimeGadgetData.rotBox;
 
 /**
  * MC 26.3 DataGen providers for Milestone 3:
  * - 15 SR2 resource item models & Client Items
- * - 3 harvestable Resource Node blockstates, models, Client Items, and drop-self loot tables
+ * - 3 sculpted SR2-style 3D Resource Node block models, blockstates, Client Items, and drop-self loot tables
  */
 public final class McSlimeM3Data {
     public static final String[] M3_RESOURCE_IDS = {
@@ -49,6 +54,52 @@ public final class McSlimeM3Data {
                         .setRolls(Holder.direct(new ConstantValue(1)))
                         .add(LootItem.lootTableItem(block)))
                 .build()));
+    }
+
+    private static JsonObject buildNodeModel(String id) {
+        return switch (id) {
+            case "resource_node_mineral" -> buildBlockModel("sr2_part_rock", Map.of(
+                    "rock", "sr2_part_rock",
+                    "crystal", "sr2_part_amber_crystal",
+                    "pink", "sr2_part_pink_glow"
+            ), List.of(
+                    box(1, 0, 1, 15, 3.5, 15, "rock"),
+                    box(3, 3.5, 3, 13, 6, 13, "rock"),
+                    box(6.5, 5.5, 6.5, 9.5, 15.5, 9.5, "crystal"),
+                    rotBox(3.5, 5, 6.5, 6, 12.5, 9, "crystal", "z", 22.5, 5, 5, 8),
+                    rotBox(10, 5, 6.5, 12.5, 12, 9, "pink", "z", -22.5, 11, 5, 8),
+                    rotBox(6.5, 5, 3.5, 9, 11.5, 6, "crystal", "x", -22.5, 8, 5, 5),
+                    rotBox(6.5, 5, 10, 9, 11, 12.5, "pink", "x", 22.5, 8, 5, 11)
+            ));
+            case "resource_node_geyser" -> buildBlockModel("sr2_part_rock", Map.of(
+                    "rock", "sr2_part_rock",
+                    "dark", "sr2_part_dark",
+                    "cyan", "sr2_part_cyan_glow"
+            ), List.of(
+                    box(1, 0, 1, 15, 4, 15, "rock"),
+                    box(2, 4, 2, 14, 7.5, 4.5, "dark"),
+                    box(2, 4, 11.5, 14, 7.5, 14, "dark"),
+                    box(2, 4, 4.5, 4.5, 7.5, 11.5, "dark"),
+                    box(11.5, 4, 4.5, 14, 7.5, 11.5, "dark"),
+                    box(4.5, 4, 4.5, 11.5, 6.5, 11.5, "cyan"),
+                    box(6.5, 6.5, 6.5, 9.5, 12.5, 9.5, "cyan")
+            ));
+            case "resource_node_hive" -> buildBlockModel("sr2_part_hive", Map.of(
+                    "wood", "sr2_part_wood",
+                    "hive", "sr2_part_hive",
+                    "amber", "sr2_part_amber_crystal",
+                    "dark", "sr2_part_dark"
+            ), List.of(
+                    box(2, 0, 2, 14, 2.5, 14, "wood"),
+                    box(3, 2.5, 3, 13, 6.5, 13, "hive"),
+                    box(2, 6.5, 2, 14, 11, 14, "hive"),
+                    box(4, 11, 4, 12, 14.5, 12, "hive"),
+                    box(6, 14.5, 6, 10, 16, 10, "hive"),
+                    box(6.5, 7, 1.5, 9.5, 10, 2.2, "dark"),
+                    box(10, 4, 1.7, 11.5, 7.5, 2.2, "amber")
+            ));
+            default -> throw new IllegalArgumentException("Unknown node id: " + id);
+        };
     }
 
     public static final class AssetsProvider implements DataProvider {
@@ -87,7 +138,7 @@ public final class McSlimeM3Data {
                 futures.add(DataProvider.saveStable(cache, ci, clientItems.json(res)));
             }
 
-            // 3 resource node blocks (charged=true/false)
+            // 3 sculpted resource node blocks (charged=true/false)
             for (String id : M3_NODE_IDS) {
                 Identifier res = McSlimeMod.id(id);
                 String blockModelRef = McSlimeMod.MODID + ":block/" + id;
@@ -103,12 +154,8 @@ public final class McSlimeM3Data {
                 bs.add("variants", variants);
                 futures.add(DataProvider.saveStable(cache, bs, blockstates.json(res)));
 
-                JsonObject bm = new JsonObject();
-                bm.addProperty("parent", "minecraft:block/cube_all");
-                JsonObject tex = new JsonObject();
-                tex.addProperty("all", blockModelRef);
-                bm.add("textures", tex);
-                futures.add(DataProvider.saveStable(cache, bm, blockModels.json(res)));
+                // Sculpted 3D node model
+                futures.add(DataProvider.saveStable(cache, buildNodeModel(id), blockModels.json(res)));
 
                 JsonObject im = new JsonObject();
                 im.addProperty("parent", blockModelRef);
@@ -127,7 +174,7 @@ public final class McSlimeM3Data {
 
         @Override
         public String getName() {
-            return "McSlime M3 Resource & Node Assets";
+            return "McSlime M3 Resource & 3D Node Assets";
         }
     }
 }
