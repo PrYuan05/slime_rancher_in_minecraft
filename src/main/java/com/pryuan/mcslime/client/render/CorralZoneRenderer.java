@@ -116,34 +116,52 @@ public final class CorralZoneRenderer {
             }
         });
 
-        // 2b. Incinerator space (SR2 look): glowing ember floor, chunky white/blue curbs with warning plates
-        if (zones.stream().anyMatch(z -> z.incinerator() && !z.decorMode())) {
+        // 2b. Incinerator space (SR2 look): glowing ember floor + virtual ash always preserved;
+        //     full mode draws tall posts + chunky white/blue curbs, minimal decor mode wraps the edge with a low-profile dark-slate curb.
+        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::incinerator)) {
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(IncineratorRenderer.ATLAS), (pose, vc) -> {
                 for (CorralZoneSavedData.CorralZone zone : zones) {
-                    if (!zone.incinerator() || zone.decorMode()) continue;
+                    if (!zone.incinerator()) continue;
                     List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
                     double[] ys = heights.get(zone);
                     int n = pts.size();
-                    for (int i = 0; i < n; i++) {
-                        CorralZoneSavedData.Vertex2D a = pts.get(i);
-                        CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
-                        wallLight = lights.get(zone)[i];
-                        float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
-                        float postTop = ya + (float) zone.wallHeight() + 0.35F;
-                        // SR2 incinerator post: square blue foot, blue lower capsule, white upper with a white dome
-                        float ax = (float) a.x(), az = (float) a.z();
-                        IncineratorRenderer.box(pose, vc, ax - 0.27F, ya, az - 0.27F, ax + 0.27F, ya + 0.22F, az + 0.27F, IncineratorRenderer.BLUE, 1.0F, wallLight);
-                        float split = ya + 0.22F + (postTop - ya) * 0.42F;
-                        IncineratorRenderer.cylinderAt(pose, vc, ax, az, ya - 0.3F, 0.21F, 0.21F, split - (ya - 0.3F), IncineratorRenderer.BLUE, 1, 1, 1, wallLight, false);
-                        IncineratorRenderer.cylinderAt(pose, vc, ax, az, split, 0.21F, 0.21F, postTop - split, IncineratorRenderer.WHITE, 1, 1, 1, wallLight, false);
-                        IncineratorRenderer.domeAt(pose, vc, ax, az, postTop, 0.21F, IncineratorRenderer.WHITE, wallLight);
-                        {
+                    if (!zone.decorMode()) {
+                        for (int i = 0; i < n; i++) {
+                            CorralZoneSavedData.Vertex2D a = pts.get(i);
+                            CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
+                            wallLight = lights.get(zone)[i];
+                            float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+                            float postTop = ya + (float) zone.wallHeight() + 0.35F;
+                            // SR2 incinerator post: square blue foot, blue lower capsule, white upper with a white dome
+                            float ax = (float) a.x(), az = (float) a.z();
+                            IncineratorRenderer.box(pose, vc, ax - 0.27F, ya, az - 0.27F, ax + 0.27F, ya + 0.22F, az + 0.27F, IncineratorRenderer.BLUE, 1.0F, wallLight);
+                            float split = ya + 0.22F + (postTop - ya) * 0.42F;
+                            IncineratorRenderer.cylinderAt(pose, vc, ax, az, ya - 0.3F, 0.21F, 0.21F, split - (ya - 0.3F), IncineratorRenderer.BLUE, 1, 1, 1, wallLight, false);
+                            IncineratorRenderer.cylinderAt(pose, vc, ax, az, split, 0.21F, 0.21F, postTop - split, IncineratorRenderer.WHITE, 1, 1, 1, wallLight, false);
+                            IncineratorRenderer.domeAt(pose, vc, ax, az, postTop, 0.21F, IncineratorRenderer.WHITE, wallLight);
                             java.util.List<float[]> sgs = stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb);
                             for (int q = 0; q < sgs.size(); q++) {
                                 float[] sg = sgs.get(q);
                                 emitIncineratorCurb(pose, vc, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4], i);
                                 if (q + 1 < sgs.size() && sgs.get(q + 1)[4] != sg[4])   // height change: close it with a vertical riser
                                     emitCurbRiser(pose, vc, sg[2], sg[3], sg[2] - sg[0], sg[3] - sg[1], Math.min(sg[4], sgs.get(q + 1)[4]), Math.max(sg[4], sgs.get(q + 1)[4]));
+                            }
+                        }
+                    } else {
+                        for (int i = 0; i < n; i++) {
+                            CorralZoneSavedData.Vertex2D a = pts.get(i);
+                            CorralZoneSavedData.Vertex2D b = pts.get((i + 1) % n);
+                            wallLight = lights.get(zone)[i];
+                            float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+                            float ax = (float) a.x(), az = (float) a.z();
+                            // Low-profile dark-slate corner cap joining the wrapped ash edge cleanly
+                            if (!hasPlayerDecorBlock(level, ax, ya, az)) {
+                                IncineratorRenderer.box(pose, vc, ax - 0.18F, ya - 0.10F, az - 0.18F, ax + 0.18F, ya + 0.32F, az + 0.18F,
+                                        IncineratorRenderer.DOME, 1.0F, wallLight);
+                            }
+                            java.util.List<float[]> sgs = stepWall(level, a.x(), a.z(), b.x(), b.z(), ya, yb);
+                            for (float[] sg : sgs) {
+                                emitIncineratorMinimalCurb(pose, vc, level, sg[0], sg[1], sg[2], sg[3], sg[4], sg[4]);
                             }
                         }
                     }
@@ -267,11 +285,12 @@ public final class CorralZoneRenderer {
             });
         }
 
-        // 2e. Minimal Decor Mode: subtle low-profile corner pins + ground-hugging border strip for ANY corral/pond/coop/incinerator
-        if (zones.stream().anyMatch(CorralZoneSavedData.CorralZone::decorMode)) {
+        // 2e. Minimal Decor Mode: subtle low-profile corner pins + ground-hugging border strip for corral/pond/coop
+        //     (incinerator minimal mode renders its own low-profile dark-slate ash-wrapping curb in 2b)
+        if (zones.stream().anyMatch(z -> z.decorMode() && !z.incinerator())) {
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> {
                 for (CorralZoneSavedData.CorralZone zone : zones) {
-                    if (!zone.decorMode()) continue;
+                    if (!zone.decorMode() || zone.incinerator()) continue;
                     emitMinimalBoundaryMarkers(pose, vc, snappedPts.get(zone), heights.get(zone), lights.get(zone));
                 }
             });
@@ -680,6 +699,54 @@ public final class CorralZoneRenderer {
         }
     }
 
+    /** Returns true if the player placed a solid custom block (ignoring ash layers & incinerator blocks) so minimal edging auto-yields. */
+    private static boolean hasPlayerDecorBlock(net.minecraft.client.multiplayer.ClientLevel level, double x, double y, double z) {
+        CHECK_POS.set(net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(y + 0.15), net.minecraft.util.Mth.floor(z));
+        var st = level.getBlockState(CHECK_POS);
+        if (st.isAir() || st.is(net.minecraft.world.level.block.Blocks.WATER)) return false;
+        var blk = st.getBlock();
+        if (blk instanceof com.pryuan.mcslime.block.AshLayerBlock
+                || blk instanceof com.pryuan.mcslime.block.IncineratorBlock
+                || blk instanceof com.pryuan.mcslime.block.DynamicZoneBlock) {
+            return false;
+        }
+        return st.isFaceSturdy(level, CHECK_POS, net.minecraft.core.Direction.UP);
+    }
+
+    /**
+     * Low-profile dark-slate border curb for Incinerator Minimal Decor Mode: cleanly wraps the glowing ember floor
+     * and ash layers along the perimeter without tall posts, warning plates, or glass walls, and auto-yields to player blocks.
+     */
+    private static void emitIncineratorMinimalCurb(PoseStack.Pose pose, VertexConsumer vc,
+                                                   net.minecraft.client.multiplayer.ClientLevel level,
+                                                   float x0, float z0, float x1, float z1, float ya, float yb) {
+        float dx = x1 - x0, dz = z1 - z0;
+        float len = (float) Math.hypot(dx, dz);
+        if (len < 1e-4F) return;
+        float ht = 0.16F, h = 0.30F, sink = 0.12F, th = h + sink;
+        float nx = (-dz / len) * ht, nz = (dx / len) * ht;
+        int segs = Math.max(1, Math.round(len));
+        float t0 = 1.0F - th;
+        int side = IncineratorRenderer.DOME;
+        int topTex = IncineratorRenderer.top(IncineratorRenderer.DOME);
+        for (int k = 0; k < segs; k++) {
+            float t0f = (float) k / segs, t1f = (float) (k + 1) / segs;
+            float ax = x0 + dx * t0f, az = z0 + dz * t0f, bx = x0 + dx * t1f, bz = z0 + dz * t1f;
+            float yA = ya + (yb - ya) * t0f, yB = ya + (yb - ya) * t1f;
+            if (hasPlayerDecorBlock(level, (ax + bx) * 0.5F, (yA + yB) * 0.5F, (az + bz) * 0.5F)) continue;
+            float sA = len * t0f, sB = len * t1f;
+            IncineratorRenderer.dq(pose, vc, new float[]{ax + nx, yA - sink, az + nz}, new float[]{bx + nx, yB - sink, bz + nz},
+                    new float[]{bx + nx, yB + h, bz + nz}, new float[]{ax + nx, yA + h, az + nz},
+                    sA, sB, t0, 1.0F, side, 1, 1, 1, 1, nx, 0, nz, wallLight);
+            IncineratorRenderer.dq(pose, vc, new float[]{bx - nx, yB - sink, bz - nz}, new float[]{ax - nx, yA - sink, az - nz},
+                    new float[]{ax - nx, yA + h, az - nz}, new float[]{bx - nx, yB + h, bz - nz},
+                    len - sB, len - sA, t0, 1.0F, side, 1, 1, 1, 1, -nx, 0, -nz, wallLight);
+            IncineratorRenderer.dq(pose, vc, new float[]{ax + nx, yA + h, az + nz}, new float[]{bx + nx, yB + h, bz + nz},
+                    new float[]{bx - nx, yB + h, bz - nz}, new float[]{ax - nx, yA + h, az - nz},
+                    sA, sB, 0.5F - ht, 0.5F + ht, topTex, 1, 1, 1, 1, 0, 1, 0, wallLight);
+        }
+    }
+
     private static List<CorralZoneSavedData.Vertex2D> resolveSnappedPostPoints(
             net.minecraft.world.level.BlockGetter level,
             CorralZoneSavedData.CorralZone zone,
@@ -1040,7 +1107,7 @@ public final class CorralZoneRenderer {
                 u0, v1, u1, v0, r, g, b, a, 0, 1, 0, light);
     }
 
-    /** Vertical-gradient grass blade (cool/dark root to sunlit warm tip, double-sided, zero per-frame allocations). */
+    /** Vertical-gradient grass blade (cool/dark root to sunlit warm tip, single quad under no-cull entityCutout to prevent Z-fighting). */
     private static void emitGradientBlade(PoseStack.Pose pose, VertexConsumer vc,
                                           float bx0, float by, float bz0, float bx1, float bz1,
                                           float tx0, float ty, float tz0, float tx1, float tz1,
@@ -1050,19 +1117,12 @@ public final class CorralZoneRenderer {
         float u1 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.75F;
         float v0 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.25F;
         float v1 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.75F;
-        for (int side = -1; side <= 1; side += 2) {
-            if (side > 0) {
-                vc.addVertex(pose, bx0, by, bz0).setColor(rBot, gBot, bBot, 1.0F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-                vc.addVertex(pose, bx1, by, bz1).setColor(rBot, gBot, bBot, 1.0F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-                vc.addVertex(pose, tx1, ty, tz1).setColor(rTop, gTop, bTop, 1.0F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-                vc.addVertex(pose, tx0, ty, tz0).setColor(rTop, gTop, bTop, 1.0F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-            } else {
-                vc.addVertex(pose, bx1, by, bz1).setColor(rBot, gBot, bBot, 1.0F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
-                vc.addVertex(pose, bx0, by, bz0).setColor(rBot, gBot, bBot, 1.0F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
-                vc.addVertex(pose, tx0, ty, tz0).setColor(rTop, gTop, bTop, 1.0F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
-                vc.addVertex(pose, tx1, ty, tz1).setColor(rTop, gTop, bTop, 1.0F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, -nx, ny, -nz);
-            }
-        }
+        // RenderTypes.entityCutout is already no-cull in MC 26.3; emitting 1 quad with an upward-biased normal avoids coplanar Z-fighting
+        float lnx = nx * 0.28F, lny = 0.96F, lnz = nz * 0.28F;
+        vc.addVertex(pose, bx0, by, bz0).setColor(rBot, gBot, bBot, 1.0F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, lnx, lny, lnz);
+        vc.addVertex(pose, bx1, by, bz1).setColor(rBot, gBot, bBot, 1.0F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, lnx, lny, lnz);
+        vc.addVertex(pose, tx1, ty, tz1).setColor(rTop, gTop, bTop, 1.0F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, lnx, lny, lnz);
+        vc.addVertex(pose, tx0, ty, tz0).setColor(rTop, gTop, bTop, 1.0F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, lnx, lny, lnz);
     }
 
     /** Oriented box along unit direction (ux, uz): half length hl, half width hw, at 16 texels per block.
@@ -1117,7 +1177,8 @@ public final class CorralZoneRenderer {
         // 1. Feathered organic straw/moss-soil bedding pads underneath clumps on non-grass floors (prevents jarring grass-on-sand look)
         float[] beds = c.beds();
         for (int i = 0; i < beds.length; i += 6) {
-            float bx = beds[i], by = beds[i + 1] + 0.008F + (i % 3) * 0.0012F, bz = beds[i + 2];
+            int idx = i / 6;
+            float bx = beds[i], by = beds[i + 1] + 0.012F + ((idx * 7) % 24) * 0.0018F, bz = beds[i + 2];
             float rad = beds[i + 3], ang = beds[i + 4];
             emitFlatRegionQuad(pose, vc, bx, by, bz, rad, ang, R_TURF_BED, 0.98F, 0.96F, 0.92F, 1.0F, l);
         }

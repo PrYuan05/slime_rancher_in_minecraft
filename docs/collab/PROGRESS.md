@@ -65,22 +65,41 @@
 ## 4. 自動同步遙測（Auto-Sync Telemetry）
 
 <!-- AUTO-SYNC:START -->
-- **Last Auto-Sync (UTC)**: `2026-12-06 02:55:47 UTC`
+- **Last Auto-Sync (UTC)**: `2026-12-06 04:49:15 UTC`
 - **Active Branch**: `main` (Telemetry Ref: `main`)
-- **Latest Commit**: `1917871` (`191787180bb72a174cedc779c59cae6e44262045`)
-- **Commit Timestamp**: `2026-12-06 02:55:47 +0000`
+- **Latest Commit**: `fe8d461` (`fe8d461cc6a5052e2886547c9c20e9c1d3668688`)
+- **Commit Timestamp**: `2026-12-06 04:49:14 +0000`
 - **Commit Author**: `PrYuan05`
-- **Commit Subject**: docs: add verified Minecraft 26.3 NeoForge modding, modeling & color theory handbook
+- **Commit Subject**: feat(visuals): upgrade Pond (Vanilla cobble + 3D seam UV + auto-yield), Cotton Slime, Coop Spring Grass, and Minimal Decor Mode
 - **Tracked Status**: `## main` (clean working tree)
 - **GOAL.md Check**: OK (`docs/collab/GOAL.md` present)
 
 ### Latest Commit Changed Files
 ```text
-docs/MC_26_3_NEOFORGE_MODDING_HANDBOOK.md | 366 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 366 insertions(+)
+docs/MC_26_3_NEOFORGE_MODDING_HANDBOOK.md                       |   8 +
+ docs/art_spec_v7/facilities/paint_atlases.py                    | 257 +++++++++++++++--
+ docs/art_spec_v7/facilities/seam_audit_sheet.png                | Bin 0 -> 4913 bytes
+ docs/art_spec_v7/slime_tex/paint_slime_textures.py              |   8 +-
+ docs/collab/PROGRESS.md                                         |  42 ++-
+ src/main/java/com/pryuan/mcslime/client/StageCaptureHelper.java |  14 +-
+ .../com/pryuan/mcslime/client/render/CorralZoneRenderer.java    | 425 +++++++++++++++++++++++-----
+ .../com/pryuan/mcslime/client/render/IncineratorRenderer.java   |  25 +-
+ .../java/com/pryuan/mcslime/client/render/SlimeBodyMesh.java    |   8 +-
+ src/main/java/com/pryuan/mcslime/client/render/SlimeFace.java   |   4 +-
+ .../java/com/pryuan/mcslime/client/render/SlimeTraitMeshes.java | 111 +++++---
+ .../java/com/pryuan/mcslime/client/screen/RanchMenuScreen.java  |   2 +
+ src/main/java/com/pryuan/mcslime/network/McSlimeNetwork.java    |   5 +
+ src/main/java/com/pryuan/mcslime/ranch/CorralZoneSavedData.java |   5 +-
+ src/main/java/com/pryuan/mcslime/ranch/PondSpace.java           |  15 +-
+ src/main/resources/assets/mcslime/lang/en_us.json               |   3 +
+ src/main/resources/assets/mcslime/lang/zh_tw.json               |   3 +
+ .../resources/assets/mcslime/textures/block/ranch_atlas.png     | Bin 3090 -> 4074 bytes
+ .../assets/mcslime/textures/entity/slime/cotton_slime.png       | Bin 1634 -> 2004 bytes
+ 19 files changed, 740 insertions(+), 195 deletions(-)
 ```
 
 ### Recent Commits (`git log -n 10`)
+- `fe8d461` (2026-12-06) feat(visuals): upgrade Pond (Vanilla cobble + 3D seam UV + auto-yield), Cotton Slime, Coop Spring Grass, and Minimal Decor Mode — PrYuan05
 - `1917871` (2026-12-06) docs: add verified Minecraft 26.3 NeoForge modding, modeling & color theory handbook — PrYuan05
 - `927f392` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `29c1cdc` (2026-12-05) art: ash layer keeps ember and charcoal specks, flat sides — Claude
@@ -90,5 +109,4 @@ docs/MC_26_3_NEOFORGE_MODDING_HANDBOOK.md | 366 ++++++++++++++++++++++++++++++++
 - `0e6d24f` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `2ebd7fe` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `7042b35` (2026-12-05) feat: per-face texel UVs for facilities, replaced-block restore, ash layer — Claude
-- `23e4e68` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- AUTO-SYNC:END -->

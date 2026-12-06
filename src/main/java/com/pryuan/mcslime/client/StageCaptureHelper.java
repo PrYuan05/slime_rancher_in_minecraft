@@ -1156,7 +1156,7 @@ public final class StageCaptureHelper {
         String only = System.getenv("MCSLIME_AUDIT_ONLY");
         var all = (only == null || only.isBlank()) ? allSp
                 : java.util.Arrays.stream(allSp).filter(x -> java.util.Arrays.asList(only.split(",")).contains(x.getId())).toArray(com.pryuan.mcslime.slime.SlimeSpecies[]::new);
-        final int STEP = 16, T0 = 20;
+        final int STEP = 28, T0 = 20;
         String at = System.getenv("MCSLIME_AUDIT_TIME");   // optional: e.g. 18000 for a night shot
         if (t == 18) setTime(server, at == null || at.isBlank() ? 6000 : Integer.parseInt(at.trim()));
         // 單獨核對 Crystal 時，提早放幾叢地上晶簇方塊（區塊重建需要時間）
@@ -1179,11 +1179,15 @@ public final class StageCaptureHelper {
             server.execute(() -> {
                 ServerLevel lv = server.overworld();
                 // 焚化空間：方形圍欄升級成焚化爐（中央焚化爐柱＋餘燼地板＋白藍矮牆），裡面放一個灰燼槽
-                var zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.0),
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -9.0),
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -3.0),
-                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
+                boolean incMinimal = System.getenv("MCSLIME_INC_MINIMAL") != null;
+                var zone = incMinimal
+                        ? com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(4.2, -6.0, 3.6, groundY, 2, false, false, false)
+                                .withIncinerator(true).withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.DECOR_MODE, true)
+                        : com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.0),
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -9.0),
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.5, -3.0),
+                                new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -3.0)), groundY, 2, false, false, false).withIncinerator(true);
                 if (System.getenv("MCSLIME_INC_SHAPE") != null) {   // irregular shape: L with a slanted wall, on a stepped floor
                     zone = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(
                             new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0.8, -9.3), new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7.6, -9.3),
@@ -1198,6 +1202,18 @@ public final class StageCaptureHelper {
                 com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(lv, zone);
                 if (System.getenv("MCSLIME_INC_ASH") != null && lv.getBlockEntity(com.pryuan.mcslime.ranch.CorralZoneSavedData.incineratorPos(lv, zone)) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ibe)
                     ibe.addAsh(Integer.parseInt(System.getenv("MCSLIME_INC_ASH")));
+                if (incMinimal) {
+                    for (int gx = 1; gx <= 7; gx++) {
+                        for (int gz = -9; gz <= -3; gz++) {
+                            double d = Math.hypot(gx + 0.5 - 4.2, gz + 0.5 + 6.0);
+                            if (d > 1.1 && d < 2.8) {
+                                int layers = 2 + ((Math.abs(gx * 7 + gz * 13)) % 4);
+                                var ap = net.minecraft.core.BlockPos.containing(gx + 0.5, groundY, gz + 0.5);
+                                for (int k = 0; k < layers; k++) com.pryuan.mcslime.block.AshLayerBlock.addLayer(lv, ap, com.pryuan.mcslime.registry.McSlimeBlocks.ASH_LAYER.get());
+                            }
+                        }
+                    }
+                }
                 if (System.getenv("MCSLIME_INC_COLLECTOR") != null)   // SR2 variant with the Plort Collector
                     com.pryuan.mcslime.ranch.CorralDevices.place(lv, zone, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
                 if (System.getenv("MCSLIME_INC_BURN") != null) {   // end-to-end: food lying on the ember floor must burn into ash layers
@@ -1354,11 +1370,16 @@ public final class StageCaptureHelper {
             });
             if (System.getenv("MCSLIME_AUDIT_FACES") != null) setCamera(server, 0.0, gy + 0.2, 4.2, 180.0F, 6.0F);
             else if (System.getenv("MCSLIME_AUDIT_CLOSE") != null) setCamera(server, 0.0, gy + 0.3, 2.3, 180.0F, 14.0F);
+            else if (System.getenv("MCSLIME_TANGLE_VINE") != null) setCamera(server, 2.5, gy + 0.95, 2.9, 136.0F, 22.0F);
             else setCamera(server, 0.0, gy - 0.1, 2.6, 180.0F, 6.0F);
-        } else if (ph == 7) {
+        } else if (ph >= 6 && ph < 14 && System.getenv("MCSLIME_TANGLE_VINE") != null && mc.level != null) {
+            for (var s : mc.level.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(-4, gy - 2, -4, 4, gy + 4, 4))) {
+                s.clientTangleVineTicks = 10; // hold exact peak reach across render frames before grab
+            }
+        } else if (ph == 14) {
             grab(mc, "audit_" + id + "_slime.png");
             setCamera(server, 0.0, gy + 0.9, -6.5, 180.0F, 8.0F);
-        } else if (ph == 14) {
+        } else if (ph == 26) {
             grab(mc, "audit_" + id + "_gordo.png");
         }
     }

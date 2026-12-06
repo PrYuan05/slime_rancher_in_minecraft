@@ -28,7 +28,7 @@ public final class ShotDelivery {
         e.noPhysics = true;
         e.setUnlimitedLifetime();
         level.addFreshEntity(e);
-        int total = Math.max(6, (int) Math.ceil(from.distanceTo(to) / 0.45D));
+        int total = Math.max(4, (int) Math.ceil(from.distanceTo(to) / 0.85D));
         FLIGHTS.add(new Flight(level, e, from, to, total, new int[]{0}, onArrive));
     }
 
