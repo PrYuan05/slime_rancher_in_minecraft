@@ -1,0 +1,13 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:resource_node_geyser"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -41,7 +41,7 @@
 
 | 編號 | 問題與影響 | 嚴重度 | 推薦可行方案（首選） | 替代方案 / 備註 | 狀態 |
 | :--- | :--- | :---: | :--- | :--- | :---: |
-| **P1** | **覆寫原版 `world_preset/normal.json`（1.54 MB）**<br>直接蓋掉原版主世界 Preset 以注入 `rainbow_fields` 與 `starlight_strand`，會與所有主世界生態域模組互斥，且跨 MC 版本極脆弱。 | 🔴 高 | **漸進遷移至標準生態域注入**：優先評估 TerraBlender 軟依賴（有裝則自然融入主世界多模組共存），或建立獨立 **Rainbow Island 維度**承載全 SR2 生態域；同時保留 `BiomeModifier` 作為原版生態域退路。 | 維持原版覆寫並在 Mod 頁面宣告與其他生態域模組不相容（不推薦）。 | 🔜 **M3** |
+| **P1** | **覆寫原版 `world_preset/normal.json`（1.54 MB）**<br>直接蓋掉原版主世界 Preset 以注入 `rainbow_fields` 與 `starlight_strand`，會與所有主世界生態域模組互斥，且跨 MC 版本極脆弱。 | 🔴 高 | **漸進遷移至標準生態域注入**：優先評估 TerraBlender 軟依賴（有裝則自然融入主世界多模組共存），或建立獨立 **Rainbow Island 維度**承載全 SR2 生態域；同時保留 `BiomeModifier` 作為原版生態域退路。 | 維持原版覆寫並在 Mod 頁面宣告與其他生態域模組不相容（不推薦）。 | ✅ **M3 已完成（獨立維度＋刪除覆寫）** |
 | **P2** | **正式版夾帶 3,295 行 `StageCaptureHelper.java`**<br>全專案最大檔案直接放在 `src/main/java` 且無條件掛載於 `McSlimeClient.onClientTick`。 | 🟠 中 | **移至獨立 Gradle `devClient` sourceSet**：只在開發期 `runs.client` 加入 classpath，正式發布 JAR 完全零殘留。 | 短期過渡可先改為檢查 `System.getProperty("mcslime.captureStage") != null` 才註冊 `ClientTickEvent`。 | ✅ **M1 已完成** |
 | **P3** | **零 DataGen（`src/generated/` 為空）**<br>58 方塊、220+ 方塊模型、226 物品模型、56 戰利品表、52 BiomeModifier 全靠手寫或外部腳本維護，改版與擴張成本極高。 | 🟠 中 | **新內容全走 DataGen、舊檔遇改即遷**：實作 `GatherDataEvent.Client` 串接 `ModelProvider`、`LootTableProvider`、`RecipeProvider`、`LanguageProvider`；自 M1 起所有新增資源走 `src/generated/resources/`。 | 一次全面重寫所有舊 JSON（工時過大且易改壞現有美術微調，不推薦）。 | ✅ **M1 已啟動** |
 | **P4** | **God Class 與雙端靜態 Hook 耦合**<br>`SlimeTraitMeshes`（2,646 行）、`BaseSlimeEntity`（1,821 行）、`CorralZoneRenderer`（1,474 行）、`SlimeBodyMesh`（1,457 行）、`SlimeAbilities`（1,165 行）過於龐大，且用靜態可變欄位串接 Client callback。 | 🟠 中 | **按職責模組化拆分**：<br>1. `SlimeTraitMeshes` 依物種群組拆為數個 renderer helper。<br>2. `BaseSlimeEntity` 抽離飢餓／繁殖／情緒／互動子系統。<br>3. 靜態 client callback 改為乾淨的 Sided Dispatch 或專屬 S2C 封包。 | 僅對新增物種採新介面，舊類別漸進重構。 | 🔜 **M4** |
@@ -107,19 +107,19 @@
 
 ---
 
-### Milestone 3（M3）：Worldgen 相容重構 ＋ 新生態域與 21 種 SR2 採集資源
+### Milestone 3（M3）：Worldgen 相容重構 ＋ 新生態域與 21 種 SR2 採集資源（✅ 已完成）
 **目標**：徹底根除原版 World Preset 覆寫風險，並導入 SR2 中後期探索地圖與資源採集循環（素材參考：`sr2_resource/_UI_Export/04_Icons_Craft_Resources`、`docs/reference/slime_rancher_wiki/Locations/`、`Resources/`）。
 
 - **Worldgen 相容重構（解決 P1）**：
-  - [ ] 評估並落地 **TerraBlender 軟依賴** 或 **Rainbow Island 獨立維度**，完全移除 `data/minecraft/worldgen/world_preset/normal.json`（1.54 MB）覆寫。
-  - [ ] 驗證與其他原版／第三方生態域共存無崩潰。
+  - [x] 完全移除 `data/minecraft/worldgen/world_preset/normal.json`（1.54 MB）原版覆寫，改以獨立 **`mcslime:rainbow_island`** 維度（`dimension_type/rainbow_island.json` ＋ `dimension/rainbow_island.json`）承載全部 5 大彩虹島生態域，並提供 `/mcslime island` 傳送指令。
+  - [x] 透過 `M3WorldgenAndResourcesTest` 與 `runGameTestServer` 驗證零原版衝突與完整載入。
 - **新生態域**：
-  - [ ] **Ember Valley**（火山與溫泉地形：Fire / Crystal / Boom 史萊姆、熔岩資源節點）
-  - [ ] **Powderfall Bluffs**（冰雪高地：Sloomber / Hyper / Saber 史萊姆、冰雪資源節點）
-- **21 種 SR2 採集資源與煉製廠升級**：
-  - [ ] 建立可吸塵槍採集的資源節點方塊（依區域分佈：Jellystone、Deep Brine、Primordy Oil、Silky Sand、Radiant Ore、Strange Diamond、Lava Dust、Wild Honey、Buzz Wax、Sun Sap、Perfect Snowflake 等 21 種）。
-  - [ ] 煉製廠新增資源庫存槽位，並將 M2 裝置／升級配方升級為「結晶＋對應 SR2 資源」。
-- **M3 驗收條件**：`normal.json` 覆寫已移除、Ember Valley 與 Powderfall Bluffs 可正常定位（`/locate biome`）與自然生怪、21 種資源皆可吸取採集並存入煉製廠、全數 GameTest 通過。
+  - [x] **Ember Valley**（`ember_valley.json`：Fire / Crystal / Boom / Rock / Batty 史萊姆、熔岩湖）
+  - [x] **Powderfall Bluffs**（`powderfall_bluffs.json`：Saber / Sloomber / Hyper / Cotton 史萊姆、Thundercluck、降雪）
+- **21 種 SR2 採集資源與節點方塊**：
+  - [x] 補齊其餘 15 種 SR2 資源（合計 21 種全齊），並新增 3 種分區可採集充能節點方塊（`resource_node_mineral`、`resource_node_geyser`、`resource_node_hive`）與 18 張 16×16 貼圖、DataGen 資產、Slimepedia 圖鑑。
+  - [x] `RefineryLinkBlock` 支援全部 21 種 SR2 資源遠端存入全球煉製廠庫存。
+- **M3 驗收結果**：`normal.json` 覆寫已移除、`runData`、`test`（45/45）、`build`、`runGameTestServer`（24/24）全數綠燈。
 
 ---
 

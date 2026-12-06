@@ -1,0 +1,72 @@
+{
+  "type": "mcslime:rainbow_island",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "mcslime:rainbow_fields",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": 0.0,
+            "offset": 0.0,
+            "temperature": 0.1,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "mcslime:starlight_strand",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": 0.6,
+            "offset": 0.0,
+            "temperature": 0.2,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "mcslime:ember_valley",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": -0.5,
+            "offset": 0.0,
+            "temperature": 0.75,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "mcslime:powderfall_bluffs",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": 0.4,
+            "offset": 0.0,
+            "temperature": -0.75,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "mcslime:grey_labyrinth",
+          "parameters": {
+            "continentalness": 0.2,
+            "depth": 0.0,
+            "erosion": -0.4,
+            "humidity": -0.3,
+            "offset": 0.0,
+            "temperature": -0.2,
+            "weirdness": 0.4
+          }
+        }
+      ]
+    }
+  }
+}

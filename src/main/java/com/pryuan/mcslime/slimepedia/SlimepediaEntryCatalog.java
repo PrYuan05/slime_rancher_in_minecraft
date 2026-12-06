@@ -87,6 +87,9 @@ public final class SlimepediaEntryCatalog {
             {"liquid", "item:mcslime:puddle_slime_spawn_egg"}, {"rare", "item:mcslime:gold_slime_spawn_egg"},
             {"giant_egg", "item:mcslime:giant_egg"},
             {"grey_labyrinth", "item:mcslime:dream_bubble"},
+            {"ember_valley", "item:mcslime:lava_dust"},
+            {"powderfall_bluffs", "item:mcslime:perfect_snowflake"},
+            {"rainbow_island", "item:mcslime:radiant_ore"},
             {"weather", "item:mcslime:lightning_mote"}};
     private static final String[][] GUIDES = {
             {"start", "item:mcslime:slimepedia"}, {"feeding", "item:mcslime:mint_mango"}, {"happiness", "gui:music_box"},

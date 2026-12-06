@@ -27,6 +27,7 @@ public final class McSlimeDataGenerators {
                 .add(Registries.LOOT_TABLE, ctx -> {
                     McSlimeTreasurePodLoot.bootstrap(ctx);
                     McSlimeGadgetData.bootstrapLoot(ctx);
+                    McSlimeM3Data.bootstrapLoot(ctx);
                 });
 
         event.addProvider(DatapackBuiltinEntriesProvider.forReloadableLayer(
@@ -38,6 +39,7 @@ public final class McSlimeDataGenerators {
                 Set.of(McSlimeMod.MODID)));
 
         event.addProvider(new McSlimeGadgetData.ModelAssetsProvider(output));
+        event.addProvider(new McSlimeM3Data.AssetsProvider(output));
         event.addProvider(new McSlimeM4Data.ResourceAssetsProvider(output));
         event.addProvider(new McSlimeM4Data.AdvancementProvider(output));
     }

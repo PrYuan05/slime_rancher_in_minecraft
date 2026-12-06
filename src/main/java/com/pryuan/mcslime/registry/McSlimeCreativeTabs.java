@@ -119,6 +119,25 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.BLACK_INDIGONIUM.get());
                         out.accept(McSlimeItems.LIGHTNING_MOTE.get());
                         out.accept(McSlimeItems.STORM_GLASS.get());
+                        // Remaining 15 SR2 Resources + 3 Resource Nodes (M3)
+                        out.accept(McSlimeItems.JELLYSTONE.get());
+                        out.accept(McSlimeItems.DEEP_BRINE.get());
+                        out.accept(McSlimeItems.PRIMORDY_OIL.get());
+                        out.accept(McSlimeItems.SILKY_SAND.get());
+                        out.accept(McSlimeItems.RADIANT_ORE.get());
+                        out.accept(McSlimeItems.STRANGE_DIAMOND.get());
+                        out.accept(McSlimeItems.SLIME_FOSSIL.get());
+                        out.accept(McSlimeItems.LAVA_DUST.get());
+                        out.accept(McSlimeItems.MAGMA_COMB.get());
+                        out.accept(McSlimeItems.DRIFT_CRYSTAL.get());
+                        out.accept(McSlimeItems.WILD_HONEY.get());
+                        out.accept(McSlimeItems.BUZZ_WAX.get());
+                        out.accept(McSlimeItems.SUN_SAP.get());
+                        out.accept(McSlimeItems.ROYAL_JELLY.get());
+                        out.accept(McSlimeItems.PERFECT_SNOWFLAKE.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_MINERAL_ITEM.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_GEYSER_ITEM.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_HIVE_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

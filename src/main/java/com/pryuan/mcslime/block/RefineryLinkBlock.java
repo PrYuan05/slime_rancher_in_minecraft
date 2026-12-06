@@ -36,13 +36,18 @@ public class RefineryLinkBlock extends Block {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
+    public static final java.util.Set<String> ALL_21_SR2_RESOURCES = java.util.Set.of(
+            "dream_bubble", "aqua_glass", "tin_petal", "black_indigonium",
+            "lightning_mote", "storm_glass",
+            "jellystone", "deep_brine", "primordy_oil", "silky_sand", "radiant_ore",
+            "strange_diamond", "slime_fossil", "lava_dust", "magma_comb", "drift_crystal",
+            "wild_honey", "buzz_wax", "sun_sap", "royal_jelly", "perfect_snowflake"
+    );
+
     private static boolean isRefineryResource(Identifier key) {
         if (!"mcslime".equals(key.getNamespace())) return false;
         String p = key.getPath();
-        return p.endsWith("_plort")
-                || p.equals("dream_bubble") || p.equals("aqua_glass")
-                || p.equals("tin_petal") || p.equals("black_indigonium")
-                || p.equals("lightning_mote") || p.equals("storm_glass");
+        return p.endsWith("_plort") || ALL_21_SR2_RESOURCES.contains(p);
     }
 
     public static boolean depositPlortStack(ServerLevel sl, BlockPos pos, Player player, ItemStack stack, boolean depositAll) {

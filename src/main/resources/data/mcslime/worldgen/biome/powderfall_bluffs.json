@@ -1,0 +1,98 @@
+{
+  "attributes": {
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.frozen_peaks"
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [
+            {
+              "type": "minecraft:bat",
+              "count": 4,
+              "weight": 6
+            }
+          ],
+          "creature": [
+            {
+              "type": "mcslime:saber_slime",
+              "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 },
+              "weight": 18
+            },
+            {
+              "type": "mcslime:sloomber_slime",
+              "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 },
+              "weight": 16
+            },
+            {
+              "type": "mcslime:hyper_slime",
+              "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+              "weight": 14
+            },
+            {
+              "type": "mcslime:cotton_slime",
+              "count": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 },
+              "weight": 12
+            },
+            {
+              "type": "mcslime:thundercluck",
+              "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 },
+              "weight": 8
+            }
+          ],
+          "monster": [
+            {
+              "type": "minecraft:stray",
+              "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+              "weight": 10
+            }
+          ]
+        }
+      },
+      "modifier": "override"
+    }
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon"
+  ],
+  "downfall": 0.9,
+  "effects": {
+    "foliage_color": 6333108,
+    "grass_color": 8434385,
+    "water_color": 3750089
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_lapis",
+      "minecraft:ore_diamond",
+      "minecraft:ore_emerald"
+    ],
+    [],
+    [
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:trees_snowy"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": true,
+  "temperature": -0.5
+}

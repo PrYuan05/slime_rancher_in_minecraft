@@ -94,6 +94,14 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.RefineryLinkBlock> REFINERY_LINK =
             BLOCKS.registerBlock("refinery_link", com.pryuan.mcslime.block.RefineryLinkBlock::new);
 
+    // SR2 Harvestable Resource Nodes (M3)
+    public static final DeferredBlock<com.pryuan.mcslime.block.ResourceNodeBlock> RESOURCE_NODE_MINERAL =
+            BLOCKS.registerBlock("resource_node_mineral", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.MINERAL, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.ResourceNodeBlock> RESOURCE_NODE_GEYSER =
+            BLOCKS.registerBlock("resource_node_geyser", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.GEYSER, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.ResourceNodeBlock> RESOURCE_NODE_HIVE =
+            BLOCKS.registerBlock("resource_node_hive", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.HIVE, p));
+
     // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =
             BLOCKS.registerBlock("hanging_pogofruit", p -> new HangingFruitBlock(McSlimeItems.POGOFRUIT, p));

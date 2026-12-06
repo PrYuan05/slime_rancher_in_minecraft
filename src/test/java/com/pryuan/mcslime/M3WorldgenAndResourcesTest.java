@@ -1,0 +1,96 @@
+package com.pryuan.mcslime;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.pryuan.mcslime.block.RefineryLinkBlock;
+import com.pryuan.mcslime.datagen.McSlimeM3Data;
+import com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Milestone 3 unit tests: verifies vanilla world_preset/normal.json override removal,
+ * Rainbow Island dimension & all 5 biomes, all 21 SR2 resources, DataGen assets, and Slimepedia entries.
+ */
+class M3WorldgenAndResourcesTest {
+    private static final Path PROJECT_ROOT = findProjectRoot();
+
+    private static Path findProjectRoot() {
+        Path cur = Path.of("").toAbsolutePath();
+        while (cur != null) {
+            if (Files.exists(cur.resolve("build.gradle"))) return cur;
+            cur = cur.getParent();
+        }
+        return Path.of("").toAbsolutePath();
+    }
+
+    @Test
+    void vanillaNormalWorldPresetOverrideIsRemoved() {
+        Path normalPreset = PROJECT_ROOT.resolve("src/main/resources/data/minecraft/worldgen/world_preset/normal.json");
+        assertFalse(Files.exists(normalPreset),
+                "Vanilla minecraft:normal world_preset override must not exist (breaks biome mod compatibility)");
+    }
+
+    @Test
+    void rainbowIslandDimensionAndAllFiveBiomesAreValidJson() throws IOException {
+        Path mainRes = PROJECT_ROOT.resolve("src/main/resources");
+        Path dimType = mainRes.resolve("data/mcslime/dimension_type/rainbow_island.json");
+        Path dim = mainRes.resolve("data/mcslime/dimension/rainbow_island.json");
+        assertTrue(Files.exists(dimType), "Missing rainbow_island dimension_type");
+        assertTrue(Files.exists(dim), "Missing rainbow_island dimension");
+
+        String dimRaw = Files.readString(dim, StandardCharsets.UTF_8);
+        JsonObject dimObj = JsonParser.parseString(dimRaw).getAsJsonObject();
+        assertEquals("mcslime:rainbow_island", dimObj.get("type").getAsString());
+
+        String[] biomes = {"rainbow_fields", "starlight_strand", "ember_valley", "powderfall_bluffs", "grey_labyrinth"};
+        for (String b : biomes) {
+            Path bf = mainRes.resolve("data/mcslime/worldgen/biome/" + b + ".json");
+            assertTrue(Files.exists(bf), "Missing biome JSON: " + b);
+            JsonObject bObj = JsonParser.parseString(Files.readString(bf, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertTrue(bObj.has("attributes"), "MC 26.3 biome missing attributes: " + b);
+            assertTrue(dimRaw.contains("mcslime:" + b), "Rainbow Island dimension missing biome: " + b);
+        }
+    }
+
+    @Test
+    void all21Sr2ResourcesAreTrackedInRefineryLink() {
+        assertEquals(21, RefineryLinkBlock.ALL_21_SR2_RESOURCES.size(),
+                "Expected all 21 SR2 crafting resources to be accepted by Refinery Link");
+    }
+
+    @Test
+    void m3DataGenResourceAndNodeAssetsExist() {
+        Path mainRes = PROJECT_ROOT.resolve("src/main/resources");
+        Path gen = PROJECT_ROOT.resolve("src/generated/resources");
+
+        for (String id : McSlimeM3Data.M3_RESOURCE_IDS) {
+            assertTrue(Files.exists(mainRes.resolve("assets/mcslime/textures/item/" + id + ".png")), "Missing texture: " + id);
+            assertTrue(Files.exists(gen.resolve("assets/mcslime/models/item/" + id + ".json")), "Missing model: " + id);
+            assertTrue(Files.exists(gen.resolve("assets/mcslime/items/" + id + ".json")), "Missing client item: " + id);
+        }
+        for (String id : McSlimeM3Data.M3_NODE_IDS) {
+            assertTrue(Files.exists(mainRes.resolve("assets/mcslime/textures/block/" + id + ".png")), "Missing node texture: " + id);
+            assertTrue(Files.exists(gen.resolve("assets/mcslime/blockstates/" + id + ".json")), "Missing node blockstate: " + id);
+            assertTrue(Files.exists(gen.resolve("assets/mcslime/models/block/" + id + ".json")), "Missing node block model: " + id);
+            assertTrue(Files.exists(gen.resolve("assets/mcslime/models/item/" + id + ".json")), "Missing node item model: " + id);
+            assertTrue(Files.exists(gen.resolve("assets/mcslime/items/" + id + ".json")), "Missing node client item: " + id);
+            assertTrue(Files.exists(gen.resolve("data/mcslime/loot_table/blocks/" + id + ".json")), "Missing node loot table: " + id);
+        }
+    }
+
+    @Test
+    void slimepediaWorldTabIncludesEmberPowderfallAndRainbowIsland() {
+        var worldIds = SlimepediaEntryCatalog.build().get(SlimepediaEntryCatalog.Tab.WORLD)
+                .stream().map(SlimepediaEntryCatalog.Entry::id).toList();
+        assertTrue(worldIds.contains("world_ember_valley"));
+        assertTrue(worldIds.contains("world_powderfall_bluffs"));
+        assertTrue(worldIds.contains("world_rainbow_island"));
+    }
+}

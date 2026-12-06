@@ -300,6 +300,28 @@ public final class McSlimeEvents {
                                             ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather to " + type.getId()), true);
                                             return 1;
                                         })))
+                        .then(net.minecraft.commands.Commands.literal("island")
+                                .executes(ctx -> {
+                                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                                    var islandKey = net.minecraft.resources.ResourceKey.create(
+                                            net.minecraft.core.registries.Registries.DIMENSION,
+                                            McSlimeMod.id("rainbow_island"));
+                                    boolean inIsland = sp.level().dimension().equals(islandKey);
+                                    ServerLevel dest = sp.level().getServer().getLevel(
+                                            inIsland ? net.minecraft.world.level.Level.OVERWORLD : islandKey);
+                                    if (dest == null) {
+                                        ctx.getSource().sendFailure(Component.literal("Rainbow Island dimension is not loaded."));
+                                        return 0;
+                                    }
+                                    int x = sp.getBlockX(), z = sp.getBlockZ();
+                                    dest.getChunk(x >> 4, z >> 4);
+                                    int y = dest.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                                    sp.teleportTo(dest, x + 0.5, Math.max(66, y + 1), z + 0.5,
+                                            java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            inIsland ? "Returned to Overworld!" : "Warped to Rainbow Island!"), true);
+                                    return 1;
+                                }))
         );
     }
 
