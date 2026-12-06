@@ -658,7 +658,7 @@ public final class CorralZoneRenderer {
         for (int i = 0; i < raw.size(); i++) {
             CorralZoneSavedData.Vertex2D p = raw.get(i);
             int px = (int) Math.floor(p.x());
-            int py = (int) Math.floor(ys[i]);
+            int py = (int) Math.ceil(ys[i] - 1e-4);   // a post on a slab stands at x.5: the tower block above it is the next block up
             int pz = (int) Math.floor(p.z());
             CorralZoneSavedData.Vertex2D snapped = p;
             double bestD2 = 1.44; // within 1.2 blocks horizontally

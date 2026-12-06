@@ -359,11 +359,13 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
 
     /** A solid block right in front at foot level (with room above it), so the next hop has to climb. */
     protected boolean blockAhead(Vec3 dir) {
-        if (this.horizontalCollision) return true;
         double reach = getBbWidth() * 0.5D + 0.7D;   // starts the climb a little earlier
         net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(getX() + dir.x * reach, getY() + 0.1D, getZ() + dir.z * reach);
         net.minecraft.world.level.Level lv = this.level();
-        if (lv.getBlockState(feet).getCollisionShape(lv, feet).isEmpty()) return false;
+        var ahead = lv.getBlockState(feet).getCollisionShape(lv, feet);
+        if (ahead.isEmpty()) return this.horizontalCollision;
+        // low things (ash layers, slabs, carpets...) are just walked over by the normal step-up: no climb, no hop
+        if (feet.getY() + ahead.max(net.minecraft.core.Direction.Axis.Y) - getY() <= 0.6D) return false;
         net.minecraft.core.BlockPos above = feet.above();
         return lv.getBlockState(above).getCollisionShape(lv, above).isEmpty();
     }
