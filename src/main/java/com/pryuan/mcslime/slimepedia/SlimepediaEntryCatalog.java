@@ -72,7 +72,13 @@ public final class SlimepediaEntryCatalog {
             {"refinery", "item:mcslime:refinery"}, {"market", "item:mcslime:plort_intake"}};
     private static final String[][] TECH = {
             {"vacpack", "item:mcslime:vacpack"}, {"water_tank", "gui:water_tank"}, {"tank_booster", "gui:tank_booster"},
-            {"jetpack", "gui:jetpack"}, {"pulse_wave", "gui:pulse_wave"}, {"emerald_pouch", "item:mcslime:emerald_pouch"},
+            {"jetpack", "gui:jetpack"}, {"pulse_wave", "gui:pulse_wave"},
+            {"heart_module", "item:minecraft:golden_apple"}, {"regenerator", "item:minecraft:glistering_melon_slice"},
+            {"dash_boots", "item:minecraft:leather_boots"}, {"extra_tank", "gui:tank_booster"},
+            {"slime_bait", "item:mcslime:slime_bait"}, {"hydro_turret", "item:mcslime:hydro_turret"},
+            {"teleporter", "item:mcslime:teleporter"}, {"market_link", "item:mcslime:market_link"},
+            {"refinery_link", "item:mcslime:refinery_link"},
+            {"emerald_pouch", "item:mcslime:emerald_pouch"},
             {"zoning_tool", "item:mcslime:ranch_zoning_tool"}, {"slimepedia", "item:mcslime:slimepedia"}};
     private static final String[][] WORLD = {
             {"gordo", "item:mcslime:pink_slime_spawn_egg"}, {"gordo_snare", "item:mcslime:novice_gordo_snare"},

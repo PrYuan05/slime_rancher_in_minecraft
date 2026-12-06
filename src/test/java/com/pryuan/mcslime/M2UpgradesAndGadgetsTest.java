@@ -142,4 +142,19 @@ class M2UpgradesAndGadgetsTest {
             assertTrue(Files.exists(gen.resolve("data/mcslime/loot_table/blocks/" + id + ".json")), "Missing DataGen loot table: " + id);
         }
     }
+
+    @Test
+    void slimepediaTechTabIncludesAllM2UpgradesAndGadgets() {
+        var techIds = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.build()
+                .get(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.TECH)
+                .stream()
+                .map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id)
+                .toList();
+        for (String id : new String[]{
+                "tech_heart_module", "tech_regenerator", "tech_dash_boots", "tech_extra_tank",
+                "tech_slime_bait", "tech_hydro_turret", "tech_teleporter", "tech_market_link", "tech_refinery_link"
+        }) {
+            assertTrue(techIds.contains(id), "Slimepedia TECH tab missing M2 entry: " + id);
+        }
+    }
 }
