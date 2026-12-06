@@ -54,6 +54,11 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
         builder.define(DATA_SECONDARY_SPECIES, SlimeSpecies.HONEY.getId());
     }
 
+    @Override
+    public boolean hasSpecies(SlimeSpecies species) {
+        return getSpecies() == species || getSecondarySpecies() == species;
+    }
+
     public SlimeSpecies getSecondarySpecies() {
         return SlimeSpecies.byId(this.entityData.get(DATA_SECONDARY_SPECIES));
     }
@@ -98,6 +103,20 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
     }
 
     @Override
+    protected boolean isAboutToMutateTarr(ServerLevel level) {
+        if (!McSlimeConfig.ENABLE_TARR.get()) return false;
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(6.0D))) {
+            Identifier key = BuiltInRegistries.ITEM.getKey(item.getItem().getItem());
+            if (McSlimeMod.MODID.equals(key.getNamespace()) && key.getPath().endsWith("_plort")) {
+                if (canEatPlort(SlimeSpecies.byPlortId(key.getPath()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public boolean isFavoriteFoodStack(ItemStack stack) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!McSlimeMod.MODID.equals(key.getNamespace())) return false;
@@ -127,19 +146,28 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
         return false;
     }
 
+    /** Food calms a feral Largo (Hunter Largos only stay calm for a while). */
+    @Override
+    protected void onConsumeFood(boolean favorite, @Nullable Player feeder, ItemStack food) {
+        if (isFeral()) {
+            setFeral(false);
+            setAgitation(0);
+            feralCalmTicks = SlimeAbilities.FERAL_CALM_TICKS;
+            setExpression(com.pryuan.mcslime.slime.SlimeExpression.HAPPY);
+            playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_FERAL_RECOVER.get(), 1.0F, 1.0F);
+        } else if (hasSpecies(SlimeSpecies.HUNTER)) {
+            feralCalmTicks = SlimeAbilities.FERAL_CALM_TICKS;
+        }
+        super.onConsumeFood(favorite, feeder, food);
+    }
+
     @Override
     protected void producePlorts(int countPerSpecies) {
         super.producePlorts(countPerSpecies);
         Item secondPlort = McSlimeItems.getPlortItem(getSecondarySpecies());
         if (secondPlort != null) {
             for (int i = 0; i < countPerSpecies; i++) {
-                ItemEntity drop = new ItemEntity(this.level(), getX(), getY() + 0.7, getZ(), new ItemStack(secondPlort));
-                drop.setDeltaMovement(
-                        (this.random.nextDouble() - 0.5) * 0.25,
-                        0.32,
-                        (this.random.nextDouble() - 0.5) * 0.25
-                );
-                this.level().addFreshEntity(drop);
+                spitPlort(secondPlort, 0.15 + i * 0.08);
             }
         }
     }

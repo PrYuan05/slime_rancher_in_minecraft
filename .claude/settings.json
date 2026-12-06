@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'echo \"[mcslime collab] Read docs/collab/GOAL.md, docs/collab/PROGRESS.md, and docs/collab/PROJECT_SPEC_FOR_PARTNER_AI.md before starting.\"; echo -n \"[mcslime collab] Latest origin/main: \"; git log -1 --oneline origin/main 2>/dev/null || git log -1 --oneline main 2>/dev/null || echo \"(unavailable)\"; echo \"[mcslime collab] Current branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)\"'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/collab/update_partner_progress.py"
+          }
+        ]
+      }
+    ]
+  }
+}

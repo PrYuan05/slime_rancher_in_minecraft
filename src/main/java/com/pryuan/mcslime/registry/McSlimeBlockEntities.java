@@ -16,17 +16,53 @@ public final class McSlimeBlockEntities {
             BLOCK_ENTITIES.register("dynamic_zone_device", () -> new BlockEntityType<>(
                     DynamicZoneBlockEntity::new,
                     McSlimeBlocks.SPRINKLER.get(),
-                    McSlimeBlocks.AIR_NET_PROJECTOR.get(),
                     McSlimeBlocks.PLORT_COLLECTOR.get(),
+                    McSlimeBlocks.SCARECROW.get(),
+                    McSlimeBlocks.HARVESTER.get(),
                     McSlimeBlocks.AUTO_FEEDER.get(),
-                    McSlimeBlocks.SLIME_MUSIC_BOX.get(),
-                    McSlimeBlocks.SOLAR_SHIELD.get()
+                    McSlimeBlocks.SLIME_MUSIC_BOX.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
             BLOCK_ENTITIES.register("refinery", () -> new BlockEntityType<>(
                     RefineryBlockEntity::new,
                     McSlimeBlocks.REFINERY.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity>> PLORT_MARKET_DISPLAY =
+            BLOCK_ENTITIES.register("plort_market_display", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity::new,
+                    McSlimeBlocks.PLORT_MARKET_BOARD.get(),
+                    McSlimeBlocks.PLORT_PRICE_SIGN.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GardenDomeBlockEntity>> GARDEN_DOME =
+            BLOCK_ENTITIES.register("garden_dome", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GardenDomeBlockEntity::new,
+                    McSlimeBlocks.GARDEN_DOME.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.CrystalSpikeBlockEntity>> CRYSTAL_SPIKE =
+            BLOCK_ENTITIES.register("crystal_spike", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.CrystalSpikeBlockEntity::new,
+                    McSlimeBlocks.CRYSTAL_SPIKE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.IncineratorBlockEntity>> INCINERATOR =
+            BLOCK_ENTITIES.register("incinerator", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.IncineratorBlockEntity::new,
+                    McSlimeBlocks.INCINERATOR.get()
+            ));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GordoSnareBlockEntity>> GORDO_SNARE =
+            BLOCK_ENTITIES.register("gordo_snare", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GordoSnareBlockEntity::new,
+                    McSlimeBlocks.NOVICE_GORDO_SNARE.get(), McSlimeBlocks.ADVANCED_GORDO_SNARE.get(), McSlimeBlocks.MASTER_GORDO_SNARE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.SiloBlockEntity>> SILO =
+            BLOCK_ENTITIES.register("silo", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.SiloBlockEntity::new,
+                    McSlimeBlocks.SILO.get()
             ));
 
     private McSlimeBlockEntities() {}

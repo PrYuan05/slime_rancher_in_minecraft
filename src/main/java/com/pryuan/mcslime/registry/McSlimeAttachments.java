@@ -64,9 +64,13 @@ public final class McSlimeAttachments {
             Codec.BOOL.fieldOf("has_water_tank").forGetter(VacpackInventoryModel::hasWaterTank),
             Codec.BOOL.fieldOf("has_jetpack").forGetter(VacpackInventoryModel::hasJetpack),
             Codec.BOOL.fieldOf("has_pulse_wave").forGetter(VacpackInventoryModel::hasPulseWave),
-            Codec.BOOL.fieldOf("has_whistle").forGetter(VacpackInventoryModel::hasCompanionWhistle)
-    ).apply(inst, (slotList, water, selected, tankLevel, hasWater, hasJet, hasPulse, hasWhistle) -> {
+            Codec.BOOL.fieldOf("has_whistle").forGetter(VacpackInventoryModel::hasCompanionWhistle),
+            Codec.BOOL.optionalFieldOf("equipped", false).forGetter(VacpackInventoryModel::isEquipped),
+            Codec.INT.optionalFieldOf("page", 0).forGetter(VacpackInventoryModel::getPage)
+    ).apply(inst, (slotList, water, selected, tankLevel, hasWater, hasJet, hasPulse, hasWhistle, equipped, page) -> {
         VacpackInventoryModel m = new VacpackInventoryModel();
+        m.setEquipped(equipped);
+        m.setPage(page);
         for (int i = 0; i < Math.min(slotList.size(), VacpackInventoryModel.VAC_SLOT_COUNT); i++) {
             m.getSlot(i).entryId = slotList.get(i).id();
             m.getSlot(i).count = slotList.get(i).count();
@@ -96,6 +100,8 @@ public final class McSlimeAttachments {
                         buf.writeBoolean(m.hasJetpack());
                         buf.writeBoolean(m.hasPulseWave());
                         buf.writeBoolean(m.hasCompanionWhistle());
+                        buf.writeBoolean(m.isEquipped());
+                        buf.writeVarInt(m.getPage());
                     },
                     buf -> {
                         VacpackInventoryModel m = new VacpackInventoryModel();
@@ -110,6 +116,8 @@ public final class McSlimeAttachments {
                         m.setHasJetpack(buf.readBoolean());
                         m.setHasPulseWave(buf.readBoolean());
                         m.setHasCompanionWhistle(buf.readBoolean());
+                        m.setEquipped(buf.readBoolean());
+                        m.setPage(buf.readVarInt());
                         m.setWaterAmount(water);
                         m.setSelectedSlot(selected);
                         return m;

@@ -1,7 +1,6 @@
 package com.pryuan.mcslime.client.render;
 
 import com.pryuan.mcslime.McSlimeMod;
-import com.pryuan.mcslime.slime.FashionAccessory;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -24,8 +23,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 public class CubeSlimeModel extends EntityModel<CubeSlimeRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(McSlimeMod.id("cube_slime"), "main");
-    public static final ModelLayerLocation FACE_LAYER_LOCATION =
-            new ModelLayerLocation(McSlimeMod.id("cube_slime_face"), "main");
 
     private final ModelPart outerBody;
     private final ModelPart innerCore;
@@ -99,33 +96,16 @@ public class CubeSlimeModel extends EntityModel<CubeSlimeRenderState> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public static LayerDefinition createFaceLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        // Maps the central 12x12 region (u=2..14, v=2..14) of each 16x16 face_<key>.png onto the front (-Z) cube face!
-        root.addOrReplaceChild("face_quad",
-                CubeListBuilder.create().texOffs(2, 2).addBox(-6.0F, 12.0F, -6.06F, 12.0F, 12.0F, 0.0F),
-                PartPose.ZERO);
-        return LayerDefinition.create(mesh, 16, 16);
-    }
-
-    public static class FaceModel extends EntityModel<CubeSlimeRenderState> {
-        public FaceModel(ModelPart root) {
-            super(root);
-        }
-    }
-
     @Override
     public void setupAnim(CubeSlimeRenderState state) {
         super.setupAnim(state);
         boolean hasHoneycomb = state.species == SlimeSpecies.HONEY || state.secondarySpecies == SlimeSpecies.HONEY;
         this.honeycombCrown.visible = hasHoneycomb && !state.isTarr;
 
-        FashionAccessory acc = state.accessory;
-        this.accessoryBow.visible = (acc == FashionAccessory.RIBBON_BOW || acc == FashionAccessory.FLOWER_CROWN);
-        this.accessoryCrown.visible = (acc == FashionAccessory.MINI_CROWN);
-        this.accessoryTopHat.visible = (acc == FashionAccessory.TOP_HAT);
-        this.accessoryShades.visible = (acc == FashionAccessory.SUNGLASSES);
-        this.accessoryBubble.visible = (acc == FashionAccessory.HYDRO_BUBBLE);
+        this.accessoryBow.visible = false;
+        this.accessoryCrown.visible = false;
+        this.accessoryTopHat.visible = false;
+        this.accessoryShades.visible = false;
+        this.accessoryBubble.visible = false;
     }
 }

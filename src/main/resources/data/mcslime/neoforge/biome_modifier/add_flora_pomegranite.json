@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_pomegranite",
+  "features": "mcslime:wild_pomegranite",
+  "step": "vegetal_decoration"
+}

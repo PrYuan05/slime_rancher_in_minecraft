@@ -1,0 +1,276 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "layers": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height1"
+      }
+    },
+    {
+      "when": {
+        "layers": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height2"
+      }
+    },
+    {
+      "when": {
+        "layers": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height3"
+      }
+    },
+    {
+      "when": {
+        "layers": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height4"
+      }
+    },
+    {
+      "when": {
+        "layers": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height5"
+      }
+    },
+    {
+      "when": {
+        "layers": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height6"
+      }
+    },
+    {
+      "when": {
+        "layers": "7"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height7"
+      }
+    },
+    {
+      "when": {
+        "layers": "8"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height8"
+      }
+    },
+    {
+      "when": {
+        "layers": "9"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height9"
+      }
+    },
+    {
+      "when": {
+        "layers": "10"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height10"
+      }
+    },
+    {
+      "when": {
+        "layers": "11"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height11"
+      }
+    },
+    {
+      "when": {
+        "layers": "12"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height12"
+      }
+    },
+    {
+      "when": {
+        "layers": "13"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height13"
+      }
+    },
+    {
+      "when": {
+        "layers": "14"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height14"
+      }
+    },
+    {
+      "when": {
+        "layers": "15"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height15"
+      }
+    },
+    {
+      "when": {
+        "layers": "16"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_layer_height16"
+      }
+    },
+    {
+      "when": {
+        "north": "flat"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "north": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "north": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "flat"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "flat"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "flat"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "down"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "wall"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "nw": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "ne": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "se": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "sw": "true"
+      },
+      "apply": {
+        "model": "mcslime:block/ash_fringe_corner",
+        "y": 270
+      }
+    }
+  ]
+}

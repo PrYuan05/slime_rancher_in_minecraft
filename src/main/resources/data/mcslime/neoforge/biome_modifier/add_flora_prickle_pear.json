@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_prickle_pear",
+  "features": "mcslime:wild_prickle_pear",
+  "step": "vegetal_decoration"
+}

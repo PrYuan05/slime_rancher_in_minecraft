@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcslime:phase_lemon",
+    "minecraft:oak_sapling"
+  ],
+  "result": {
+    "id": "mcslime:phase_lemon_sapling",
+    "count": 1
+  }
+}

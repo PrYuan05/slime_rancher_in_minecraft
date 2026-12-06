@@ -1,0 +1,15 @@
+SR2 食物圖示（slimerancher.wiki.gg，MediaWiki API list=allimages）
+heartbeet_sr2.png | https://slimerancher.wiki.gg/images/HeartBeetIconSR2.png?9d03d0
+ocaoca_sr2.png | https://slimerancher.wiki.gg/images/OcaOcaIconSR2.png?eaab96
+oddonion_sr2.png | https://slimerancher.wiki.gg/images/OddOnionIconSR2.png?eab11c
+silverparsnip_sr2.png | https://slimerancher.wiki.gg/images/SilverParsnipIconSR2.png?219b57
+cuberry_sr2.png | https://slimerancher.wiki.gg/images/CuberryIconSR2.png?c17702
+pomegranite_sr2.png | https://slimerancher.wiki.gg/images/PomegraniteIconSR2.png?487db2
+phaselemon_sr2.png | https://slimerancher.wiki.gg/images/PhaseLemonIconSR2.png?e5f5ac
+pricklepear_sr2.png | https://slimerancher.wiki.gg/images/PricklePearIconSR2.png?13809d
+polaricherry_sr2.png | https://slimerancher.wiki.gg/images/PolaricherryIconSR2.png?67544f
+moondewnectar_sr2.png | https://slimerancher.wiki.gg/images/MoondewNectarIconSR2.png?1d18d8
+pogofruit_sr2.png | https://slimerancher.wiki.gg/images/PogofruitIconSR2.png?999fbc
+mintmango_sr2.png | https://slimerancher.wiki.gg/images/MintMangoIconSR2.png?34d035
+waterlettuce_sr2.png | https://slimerancher.wiki.gg/images/WaterLettuceIconSR2.png?558515
+carrot_sr2.png | https://slimerancher.wiki.gg/images/CarrotIconSR2.png?cd7540

@@ -1,6 +1,35 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mcslime:item/puddle_plort"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/puddle_plort"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "mcslime:item/puddle_plort_3d"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "mcslime:item/puddle_plort_3d",
+          "model": {
+            "type": "mcslime:plort_outline",
+            "color": 5271005
+          }
+        }
+      ]
+    }
   }
 }

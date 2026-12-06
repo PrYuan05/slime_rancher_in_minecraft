@@ -6,7 +6,13 @@ import com.pryuan.mcslime.vacpack.VacpackInventoryModel;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.pryuan.mcslime.McSlimeMod;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -16,7 +22,7 @@ public final class McSlimeHudOverlay {
     public static void render(GuiGraphicsExtractor gui, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null) return;
+        if (player == null || mc.gui.hud.isHidden()) return;   // F1 hides our HUD too
 
         // 1. Emerald Coin Pouch balance pill (top-right corner)
         long balance = player.getData(McSlimeAttachments.EMERALD_POUCH).getBalance();
@@ -26,34 +32,197 @@ public final class McSlimeHudOverlay {
         if (balance > 0 || holdingVac) {
             int w = gui.guiWidth();
             String balText = "◆ " + balance + " E";
-            gui.fill(w - 86, 8, w - 8, 24, 0xAA163222);
-            gui.text(mc.font, Component.literal(balText), w - 80, 12, 0xFF66FFAA);
+            gui.fill(w - 87, 7, w - 7, 25, 0xFFD6C391);
+            gui.fill(w - 86, 8, w - 8, 24, 0xFFF6EBCB);
+            gui.text(mc.font, Component.literal(balText), w - 80, 12, 0xFF3E8A4E, false);
         }
 
-        // 2. Vacpack 4+1 independent slots HUD (bottom-left above hotbar when holding Vacpack)
-        if (!holdingVac) return;
+        // 2. Hotbar, SR2 style. Normal: the vanilla hotbar is drawn as 9 compact cream cards (works like vanilla;
+        //    slots 6-9 = the Vacpack's storage, teal frame). Vacpack equipped (V): the big video-style cards, one
+        //    page of 4 (slots 6-9, or Alt + wheel the four other slots), wheel picks a card, left click shoots it.
+        if (player.isSpectator()) return;
         VacpackInventoryModel vac = player.getData(McSlimeAttachments.VACPACK_DATA);
-        int baseX = 12;
-        int baseY = gui.guiHeight() - 48;
-        int slotCount = vac.hasWaterTank() ? VacpackInventoryModel.TOTAL_SLOTS : VacpackInventoryModel.VAC_SLOT_COUNT;
-
-        for (int i = 0; i < slotCount; i++) {
-            int x = baseX + i * 44;
-            boolean selected = (vac.getSelectedSlot() == i);
-            int borderColor = selected ? 0xFF55EEFF : 0xAA445566;
-            gui.fill(x - 1, baseY - 1, x + 41, baseY + 33, borderColor);
-            gui.fill(x, baseY, x + 40, baseY + 32, 0xCC19202B);
-
-            if (i == VacpackInventoryModel.WATER_SLOT_INDEX) {
-                gui.text(mc.font, Component.literal("H2O"), x + 4, baseY + 4, 0xFF66D9FF);
-                gui.text(mc.font, Component.literal(vac.getWaterAmount() + "/" + vac.getWaterCapacity()), x + 4, baseY + 18, 0xFFFFFFFF);
-            } else {
-                VacpackInventoryModel.VacSlot slot = vac.getSlot(i);
-                String shortName = slot.isEmpty() ? "-" : formatShortId(slot.entryId);
-                gui.text(mc.font, Component.literal(shortName), x + 3, baseY + 4, 0xFFFFB8E0);
-                gui.text(mc.font, Component.literal(slot.count + "/" + vac.getSlotCapacity()), x + 3, baseY + 18, 0xFFFFFFFF);
+        boolean equipped = vac.isEquipped() && holdingVac;
+        int cap = vac.getSlotCapacity();
+        if (!equipped) {
+            int x0 = gui.guiWidth() / 2 - 90, y0 = gui.guiHeight() - 21;
+            int sel = player.getInventory().getSelectedSlot();
+            for (int i = 0; i < 9; i++) {
+                ItemStack st = player.getInventory().getItem(i);
+                card(gui, mc, x0 + i * 20, y0 - (i == sel ? 2 : 0), false, i == sel,
+                        com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(i), st, false, String.valueOf(i + 1), cap, vac);
             }
+            ItemStack off = player.getOffhandItem();
+            if (!off.isEmpty()) card(gui, mc, x0 - 29, y0, false, false, false, off, false, "", cap, vac);
+            return;
         }
+        int cards = vac.hasWaterTank() ? 5 : 4;
+        final int CW = 32, CH = 44, GAP = 5;
+        int total = cards * CW + (cards - 1) * GAP;
+        int x0 = (gui.guiWidth() - total) / 2;
+        int y0 = gui.guiHeight() - CH - 12;      // in the hotbar's place; the stat bars move up above the cards
+        for (int i = 0; i < cards; i++) {
+            boolean water = i == 4;
+            int hb = water ? -1 : com.pryuan.mcslime.vacpack.VacHotbar.hotbarIndex(player, vac, i);
+            ItemStack st = water ? ItemStack.EMPTY : player.getInventory().getItem(hb);
+            boolean selected = vac.getSelectedSlot() == i;
+            card(gui, mc, x0 + i * (CW + GAP), y0 - (selected ? 5 : 0), true, selected,
+                    !water && com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(hb), st, water, water ? "~" : String.valueOf(hb + 1), cap, vac);
+        }
+        for (int p = 0; p < VacpackInventoryModel.PAGES; p++) {   // page dots
+            roundRect(gui, gui.guiWidth() / 2 - 9 + p * 12, y0 + CH + 12, 6, 3, p == vac.getPage() ? 0xFF2BB5C9 : 0xFFD6C391);
+        }
+    }
+
+    /**
+     * One SR2 slot card. big = the video-style Vacpack card (32x44: navy window filled with the item's colour by
+     * amount / capacity, enlarged icon, "x N", number tab, name pill when selected); small = 20x20 hotbar card.
+     */
+    private static void card(GuiGraphicsExtractor gui, Minecraft mc, int x, int y, boolean big, boolean selected, boolean vacSlot,
+                             ItemStack st, boolean water, String num, int cap, VacpackInventoryModel vac) {
+        int CW = big ? 32 : 20, CH = big ? 44 : 20;
+        String entry = water ? null : com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);
+        int amount = water ? vac.getWaterAmount() : st.getCount();
+        boolean empty = amount <= 0;
+        int col = water ? 0x4FB6F0 : (empty ? 0x8C93A8 : colorFor(entry));
+
+        int edge = selected ? (empty ? 0xFF8A7B58 : 0xFF000000 | col) : 0xFFD6C391;
+        if (vacSlot) roundRect(gui, x - 2, y - 2, CW + 4, CH + 4, 0xFF2BB5C9);
+        roundRect(gui, x - 1, y - 1, CW + 2, CH + 2, edge);
+        roundRect(gui, x, y, CW, CH, 0xFFF6EBCB);
+        if (big) {
+            roundRect(gui, x + CW / 2 - 6, y + CH - 1, 12, 9, 0xFFF6EBCB);
+            gui.text(mc.font, Component.literal(num), x + CW / 2 - mc.font.width(num) / 2, y + CH, 0xFF8A7B58, false);
+        }
+        int pad = big ? 3 : 2;
+        int wx = x + pad, wy = y + pad, ws = CW - pad * 2;
+        gui.fill(wx, wy, wx + ws, wy + ws, 0xFF2D3657);
+        int full = water ? Math.max(1, vac.getWaterCapacity()) : (vacSlot && st.getItem().getDefaultMaxStackSize() > 1 ? Math.max(1, cap) : Math.max(1, Math.min(cap, st.getMaxStackSize())));
+        if (!empty) {
+            int fillH = Math.max(1, Math.min(ws, Math.round(ws * Math.min(1.0F, amount / (float) full))));
+            gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws, 0xD0000000 | col);
+            gui.fill(wx, wy + ws - fillH, wx + ws, wy + ws - fillH + 1, 0xFF000000 | brighten(col));
+            ItemStack icon = water ? new ItemStack(Items.WATER_BUCKET) : st;
+            if (!big || !drawBigIcon(gui, icon, wx, wy, ws)) {
+                gui.fakeItem(icon, wx + (ws - 16) / 2, wy + (ws - 16) / 2);
+            }
+            if (entry != null && entry.endsWith(":radiant")) {
+                gui.text(mc.font, Component.literal("\u2605"), wx + ws - 7, wy + 1, 0xFFFFE066, true);
+            }
+        } else if (big) {
+            drawX(gui, wx + 6, wy + 6, ws - 12, 0xFF8C93A8);
+        }
+        if (big) {
+            String cnt = empty ? "" : "x " + amount;
+            gui.text(mc.font, Component.literal(cnt), x + CW / 2 - mc.font.width(cnt) / 2, y + CH - 12, 0xFF000000 | darken(col), false);
+            if (selected && !empty) {
+                Component name = water ? Component.translatable("block.minecraft.water")
+                        : (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(st) ? nameFor(entry) : st.getHoverName());
+                String txt = name.getString().toUpperCase(java.util.Locale.ROOT);
+                int tw = mc.font.width(txt) + 10;
+                int px = x + CW / 2 - tw / 2;
+                roundRect(gui, px, y - 15, tw, 12, 0xF0F6EBCB);
+                gui.text(mc.font, Component.literal(txt), px + 5, y - 13, 0xFF000000 | darken(col), false);
+            }
+        } else if (amount > 1) {
+            String cnt = String.valueOf(amount);
+            gui.text(mc.font, Component.literal(cnt), x + CW - mc.font.width(cnt), y + CH - 8, 0xFFFFFFFF, true);
+        }
+    }
+
+    private static void frame(GuiGraphicsExtractor gui, int x, int y, int w, int h, int argb) {
+        gui.fill(x, y, x + w, y + 1, argb);
+        gui.fill(x, y + h - 1, x + w, y + h, argb);
+        gui.fill(x, y, x + 1, y + h, argb);
+        gui.fill(x + w - 1, y, x + w, y + h, argb);
+    }
+
+    private static void roundRect(GuiGraphicsExtractor gui, int x, int y, int w, int h, int argb) {
+        gui.fill(x + 1, y, x + w - 1, y + h, argb);
+        gui.fill(x, y + 1, x + w, y + h - 1, argb);
+    }
+
+    private static void drawX(GuiGraphicsExtractor gui, int x, int y, int s, int argb) {
+        for (int i = 0; i < s; i++) {
+            gui.fill(x + i, y + i, x + i + 2, y + i + 2, argb);
+            gui.fill(x + s - 1 - i, y + i, x + s + 1 - i, y + i + 2, argb);
+        }
+    }
+
+    private static final java.util.Map<Identifier, Boolean> FLAT_TEX = new java.util.HashMap<>();
+
+    /** Flat items (plorts, spawn-egg faces, fruits, veggie BlockItems): blit the 16 px texture enlarged. */
+    public static boolean drawBigIcon(GuiGraphicsExtractor gui, ItemStack icon, int x, int y, int size) {
+        if (icon.isEmpty()) return false;
+        Identifier key = BuiltInRegistries.ITEM.getKey(icon.getItem());
+        Identifier tex = Identifier.fromNamespaceAndPath(key.getNamespace(), "textures/item/" + key.getPath() + ".png");
+        boolean exists = FLAT_TEX.computeIfAbsent(tex,
+                t -> Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
+        if (!exists) return false;
+        gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0F, 0.0F, size, size, 16, 16, 16, 16);
+        return true;
+    }
+
+    /** Colour of what is stored: slime / plort species colour, chicken orange, a block's map colour. */
+    private static int colorFor(String entryId) {
+        try {
+            if (entryId.startsWith("slime:")) {
+                return com.pryuan.mcslime.slime.SlimeSpecies.byId(entryId.split(":")[1]).getOuterColor() & 0xFFFFFF;
+            }
+            if (entryId.startsWith("chicken:")) return 0xE89A3A;
+            if (entryId.startsWith("item:")) {
+                Identifier id = Identifier.tryParse(entryId.substring("item:".length()));
+                if (id != null && id.getPath().endsWith("_plort")) {
+                    var sp = com.pryuan.mcslime.slime.SlimeSpecies.byId(id.getPath().substring(0, id.getPath().length() - 6));
+                    if (sp != null) return sp.getOuterColor() & 0xFFFFFF;
+                }
+                Item item = id == null ? null : BuiltInRegistries.ITEM.getValue(id);
+                if (item instanceof net.minecraft.world.item.BlockItem bi) {
+                    int c = bi.getBlock().defaultMapColor().col;
+                    if (c != 0) return c;
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return 0x5EC8E0;
+    }
+
+    private static int brighten(int c) {
+        int r = Math.min(255, (c >> 16 & 255) + 60), g = Math.min(255, (c >> 8 & 255) + 60), b = Math.min(255, (c & 255) + 60);
+        return r << 16 | g << 8 | b;
+    }
+
+    private static int darken(int c) {
+        int r = (c >> 16 & 255) * 7 / 10, g = (c >> 8 & 255) * 7 / 10, b = (c & 255) * 7 / 10;
+        return r << 16 | g << 8 | b;
+    }
+
+    private static Component nameFor(String entryId) {
+        if (entryId.startsWith("slime:")) {
+            String sp = entryId.split(":")[1];
+            return Component.translatable("entity.mcslime." + sp + "_slime");
+        }
+        if (entryId.startsWith("chicken:")) {
+            return Component.translatable("entity.mcslime." + entryId.substring("chicken:".length()));
+        }
+        ItemStack st = iconFor(entryId);
+        return st.isEmpty() ? Component.literal(entryId) : st.getHoverName();
+    }
+
+    /** Vacpack entry id -> icon: "slime:<species>[:radiant]", "chicken:<variant>", "item:<item id>". */
+    private static ItemStack iconFor(String entryId) {
+        Identifier id = null;
+        if (entryId.startsWith("slime:")) {
+            String species = entryId.split(":")[1];
+            id = McSlimeMod.id(species + "_slime_spawn_egg");
+        } else if (entryId.startsWith("chicken:")) {
+            id = McSlimeMod.id(entryId.substring("chicken:".length()) + "_spawn_egg");
+        } else if (entryId.startsWith("item:")) {
+            id = Identifier.tryParse(entryId.substring("item:".length()));
+        }
+        if (id == null) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.getValue(id);
+        return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     private static String formatShortId(String entryId) {

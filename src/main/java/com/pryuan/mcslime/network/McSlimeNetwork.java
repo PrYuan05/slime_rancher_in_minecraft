@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * and Interactive Refinery dual-cost crafting.
  */
 public final class McSlimeNetwork {
-    // 1. Vacpack Action (action: 0 = prev slot, 1 = next slot, 2 = shoot)
+    // 1. Vacpack Action (0 = prev slot, 1 = next slot, 2 = shoot, 3 = equip / put away, 10..14 = select slot n-10)
     public record VacpackActionPayload(int action) implements CustomPacketPayload {
         public static final Type<VacpackActionPayload> TYPE = new Type<>(McSlimeMod.id("vacpack_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, VacpackActionPayload> STREAM_CODEC =
@@ -60,8 +60,285 @@ public final class McSlimeNetwork {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // 4. S2C Sync Corral Zones (Polygon & Circle barrier walls)
+    public record SyncCorralZonesPayload(java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone> zones) implements CustomPacketPayload {
+        public static final Type<SyncCorralZonesPayload> TYPE = new Type<>(McSlimeMod.id("sync_corral_zones"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SyncCorralZonesPayload> STREAM_CODEC =
+                ByteBufCodecs.fromCodec(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.CODEC)
+                        .apply(ByteBufCodecs.list())
+                        .map(SyncCorralZonesPayload::new, SyncCorralZonesPayload::zones)
+                        .cast();
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    // 5. Corral management UI actions: 0 wall up, 1 wall down, 2 toggle air net, 3 toggle solar shield, 4 remove
+    public record CorralActionPayload(String zoneId, int action) implements CustomPacketPayload {
+        public static final Type<CorralActionPayload> TYPE = new Type<>(McSlimeMod.id("corral_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CorralActionPayload> STREAM_CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.STRING_UTF8, CorralActionPayload::zoneId,
+                        ByteBufCodecs.VAR_INT, CorralActionPayload::action,
+                        CorralActionPayload::new
+                );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void handleCorralAction(ServerPlayer player, String zoneId, int action) {
+        if (!(player.level() instanceof ServerLevel sl)) return;
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(sl);
+        var opt = data.find(zoneId);
+        if (opt.isEmpty()) return;
+        var zone = opt.get();
+        double cx = zone.circle() ? zone.centerX() : zone.vertices().stream().mapToDouble(v -> v.x()).average().orElse(player.getX());
+        double cz = zone.circle() ? zone.centerZ() : zone.vertices().stream().mapToDouble(v -> v.z()).average().orElse(player.getZ());
+        if (Math.hypot(player.getX() - cx, player.getZ() - cz) > 32.0) return;   // must be near the corral
+        EmeraldPouchModel pouch = player.getData(McSlimeAttachments.EMERALD_POUCH);
+        java.util.function.IntPredicate pay = cost -> {
+            if (player.getAbilities().instabuild) return true;
+            if (pouch.getBalance() < cost) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.no_money", cost));
+                return false;
+            }
+            pouch.withdraw(cost);
+            player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            return true;
+        };
+        java.util.function.IntConsumer refund = amount -> {
+            if (amount > 0 && !player.getAbilities().instabuild) {
+                pouch.deposit(amount);
+                player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            }
+        };
+        switch (action) {
+            case 0 -> {
+                int next = zone.effectiveWallLevel() + 1;
+                if (next > com.pryuan.mcslime.ranch.CorralZoneSavedData.MAX_WALL_LEVEL) return;
+                if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.wallUpgradeCost(next))) return;
+                data.replaceZone(zone.withWallLevel(next));
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+            }
+            case 1 -> {
+                int cur = zone.effectiveWallLevel();
+                if (cur <= 1) return;
+                refund.accept(com.pryuan.mcslime.ranch.CorralZoneSavedData.wallUpgradeCost(cur) / 2);
+                data.replaceZone(zone.withWallLevel(cur - 1));
+            }
+            case 2 -> {
+                if (!zone.airNet()) {
+                    if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.AIR_NET_COST)) return;
+                } else {
+                    refund.accept(com.pryuan.mcslime.ranch.CorralZoneSavedData.AIR_NET_COST / 2);
+                }
+                data.replaceZone(zone.withAirNet(!zone.airNet()));
+            }
+            case 3 -> {
+                if (!zone.solarShield()) {
+                    if (!pay.test(com.pryuan.mcslime.ranch.CorralZoneSavedData.SOLAR_SHIELD_COST)) return;
+                } else {
+                    refund.accept(com.pryuan.mcslime.ranch.CorralZoneSavedData.SOLAR_SHIELD_COST / 2);
+                }
+                data.replaceZone(zone.withSolarShield(!zone.solarShield()));
+            }
+            case 5, 6, 7 -> {   // auto feeder / plort collector / music box: install Lv.1 on post -> upgrade Lv.2 -> Lv.3 -> remove
+                var kind = switch (action) {
+                    case 5 -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER;
+                    case 6 -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
+                    default -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX;
+                };
+                net.minecraft.core.BlockPos have = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
+                if (have == null) {
+                    int cost = com.pryuan.mcslime.ranch.CorralDevices.installCost(kind);
+                    if (!pay.test(cost)) return;
+                    if (!com.pryuan.mcslime.ranch.CorralDevices.place(sl, zone, kind)) {
+                        refund.accept(cost);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
+                        return;
+                    }
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                } else {
+                    int curLv = com.pryuan.mcslime.ranch.CorralDevices.tierOf(sl, zone, kind);
+                    if (curLv < 3) {
+                        int nextLv = curLv + 1;
+                        int upCost = com.pryuan.mcslime.ranch.CorralDevices.upgradeCost(kind, nextLv);
+                        if (!pay.test(upCost)) return;
+                        if (com.pryuan.mcslime.ranch.CorralDevices.upgrade(sl, zone, have)) {
+                            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.85F, 1.15F);
+                            player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 0.55F, 1.35F);
+                        }
+                    } else {
+                        com.pryuan.mcslime.ranch.CorralDevices.remove(sl, have);
+                        refund.accept(com.pryuan.mcslime.ranch.CorralDevices.installCost(kind) / 2);
+                    }
+                }
+            }
+            case 4 -> {
+                for (var kind : new com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind[]{
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX
+                }) {
+                    net.minecraft.core.BlockPos dp = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
+                    if (dp != null) com.pryuan.mcslime.ranch.CorralDevices.remove(sl, dp);
+                }
+                if (zone.incinerator()) com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
+                if (zone.pond()) com.pryuan.mcslime.ranch.PondSpace.drain(sl, zone);
+                if (zone.coop() && zone.elderStored() > 0) com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
+                refund.accept(zone.upgradeValue() / 2);
+                data.removeZone(zone.id());
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.corral.removed"));
+                player.playSound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, 0.7F, 1.2F);
+            }
+            case 8 -> {   // Incinerator space: central SR2 incinerator + ember floor (toggle)
+                var cost = com.pryuan.mcslime.ranch.CorralZoneSavedData.INCINERATOR_COST;
+                if (!zone.incinerator()) {
+                    if (!zone.isPlainCorral()) return;
+                    if (!pay.test(cost)) return;
+                    if (!com.pryuan.mcslime.ranch.IncineratorSpace.placeCenter(sl, zone)) {
+                        refund.accept(cost);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
+                        return;
+                    }
+                    data.replaceZone(zone.withIncinerator(true));
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                    player.playSound(net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, 0.6F, 0.9F);
+                } else {
+                    com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
+                    refund.accept(cost / 2);
+                    data.replaceZone(zone.withIncinerator(false));
+                    player.playSound(net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.0F);
+                }
+            }
+            case 9 -> {   // Pond: the floor becomes water (toggle)
+                int cost = com.pryuan.mcslime.ranch.CorralZoneSavedData.POND_COST;
+                if (!zone.pond()) {
+                    if (!zone.isPlainCorral() || !pay.test(cost)) return;
+                    if (com.pryuan.mcslime.ranch.PondSpace.fill(sl, zone) == 0) {
+                        refund.accept(cost);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_room"));
+                        return;
+                    }
+                    data.replaceZone(zone.withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true));
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                } else {
+                    com.pryuan.mcslime.ranch.PondSpace.drain(sl, zone);
+                    refund.accept(cost / 2);
+                    data.replaceZone(zone.withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, false));
+                }
+            }
+            case 10, 11, 12, 13 -> {   // Coop (toggle) and its upgrades: Spring Grass / Vitamizer / Elder Collector
+                int flag = switch (action) {
+                    case 10 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP;
+                    case 11 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS;
+                    case 12 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER;
+                    default -> com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR;
+                };
+                int cost = switch (action) {
+                    case 10 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.COOP_COST;
+                    case 11 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.SPRING_GRASS_COST;
+                    case 12 -> com.pryuan.mcslime.ranch.CorralZoneSavedData.VITAMIZER_COST;
+                    default -> com.pryuan.mcslime.ranch.CorralZoneSavedData.ELDER_COLLECTOR_COST;
+                };
+                if (action == 10 ? !zone.coop() && !zone.isPlainCorral() : !zone.coop()) return;
+                if (!zone.has(flag)) {
+                    if (!pay.test(cost)) return;
+                    data.replaceZone(zone.withFlag(flag, true));
+                    player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                    player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_USE, 0.45F, 1.4F);
+                } else {
+                    int back = cost / 2;
+                    if (action == 10) {   // removing the coop also removes its upgrades and lets the elders out
+                        if (zone.elderStored() > 0) com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
+                        if (zone.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS)) back += com.pryuan.mcslime.ranch.CorralZoneSavedData.SPRING_GRASS_COST / 2;
+                        if (zone.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER)) back += com.pryuan.mcslime.ranch.CorralZoneSavedData.VITAMIZER_COST / 2;
+                        if (zone.has(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR)) back += com.pryuan.mcslime.ranch.CorralZoneSavedData.ELDER_COLLECTOR_COST / 2;
+                        zone = data.find(zone.id()).orElse(zone);
+                    }
+                    refund.accept(back);
+                    data.replaceZone(zone.withFlag(flag, false));
+                }
+            }
+            case 14 -> {   // release the elders held by the Elder Collector
+                int n = com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
+                if (n == 0) return;
+            }
+            default -> { return; }
+        }
+        syncCorralZones(sl);
+    }
+
+    // 6. Ranch tool menu actions (C2S) and the drawing draft for the client preview (S2C)
+    public record RanchToolPayload(int action) implements CustomPacketPayload {
+        public static final Type<RanchToolPayload> TYPE = new Type<>(McSlimeMod.id("ranch_tool"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RanchToolPayload> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(RanchToolPayload::new, RanchToolPayload::action).cast();
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record DraftSyncPayload(int mode, java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D> points, double baseY)
+            implements CustomPacketPayload {
+        public static final Type<DraftSyncPayload> TYPE = new Type<>(McSlimeMod.id("draft_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, DraftSyncPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, DraftSyncPayload::mode,
+                ByteBufCodecs.fromCodec(com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D.CODEC).apply(ByteBufCodecs.list()), DraftSyncPayload::points,
+                ByteBufCodecs.DOUBLE, DraftSyncPayload::baseY,
+                DraftSyncPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void sendDraft(ServerPlayer player, int mode, java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D> pts, double baseY) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new DraftSyncPayload(mode, pts, baseY));
+    }
+
+    public static void syncCorralZones(ServerLevel level) {
+        var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).getZones());
+        for (ServerPlayer sp : level.players()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, payload);
+        }
+    }
+
+    public static void syncCorralZonesToPlayer(ServerPlayer player) {
+        if (player.level() instanceof ServerLevel sl) {
+            var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(sl).getZones());
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+
+        registrar.playToClient(SyncCorralZonesPayload.TYPE, SyncCorralZonesPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.CorralZoneClientCache.setZones(payload.zones()));
+        });
+
+        registrar.playToServer(RanchToolPayload.TYPE, RanchToolPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    com.pryuan.mcslime.item.RanchZoningToolItem.handleToolAction(sp, payload.action());
+                }
+            });
+        });
+        registrar.playToClient(DraftSyncPayload.TYPE, DraftSyncPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.ZoningPreviewRenderer.setDraft(
+                    payload.mode(), payload.points(), payload.baseY()));
+        });
+
+        registrar.playToServer(CorralActionPayload.TYPE, CorralActionPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer sp) {
+                    handleCorralAction(sp, payload.zoneId(), payload.action());
+                }
+            });
+        });
 
         registrar.playToServer(VacpackActionPayload.TYPE, VacpackActionPayload.STREAM_CODEC, (payload, ctx) -> {
             ctx.enqueueWork(() -> {
@@ -71,12 +348,32 @@ public final class McSlimeNetwork {
                         case 0 -> {
                             vac.cycleSlot(-1);
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.55F, 1.0F);
                         }
                         case 1 -> {
                             vac.cycleSlot(1);
                             sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.55F, 1.10F);
                         }
                         case 2 -> VacpackItem.shootFromVacpack(sl, sp);
+                        case 3 -> {
+                            VacpackItem.toggleEquip(sp);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.65F, 0.90F);
+                        }
+                        case 6 -> VacpackItem.tickJetpack(sl, sp);
+                        case 7 -> VacpackItem.triggerPulseWave(sl, sp);
+                        case 4, 5 -> {   // Alt + wheel: next / previous 4 hotbar slots on the cards
+                            vac.setPage(vac.getPage() + (payload.action() == 5 ? 1 : -1));
+                            sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                            sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.60F, 1.22F);
+                        }
+                        default -> {
+                            if (payload.action() >= 10 && payload.action() <= 14) {
+                                vac.setSelectedSlot(payload.action() - 10);
+                                sp.syncData(McSlimeAttachments.VACPACK_DATA);
+                                sp.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_SLOT_SWITCH.get(), 0.55F, 1.05F);
+                            }
+                        }
                     }
                 }
             });

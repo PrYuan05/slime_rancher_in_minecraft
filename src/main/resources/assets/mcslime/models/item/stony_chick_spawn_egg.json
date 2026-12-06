@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mcslime:item/stony_chick_spawn_egg"
+  }
+}

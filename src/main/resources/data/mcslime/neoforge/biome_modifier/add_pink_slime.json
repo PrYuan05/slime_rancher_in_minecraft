@@ -4,26 +4,12 @@
   "spawners": [
     {
       "type": "mcslime:pink_slime",
-      "weight": 18,
+      "weight": 40,
       "count": {
         "type": "minecraft:uniform",
         "min_inclusive": 2,
         "max_inclusive": 4
       }
-    },
-    {
-      "type": "mcslime:hen_hen",
-      "weight": 10,
-      "count": {
-        "type": "minecraft:uniform",
-        "min_inclusive": 2,
-        "max_inclusive": 3
-      }
-    },
-    {
-      "type": "mcslime:roostro",
-      "weight": 5,
-      "count": 1
     }
   ]
 }

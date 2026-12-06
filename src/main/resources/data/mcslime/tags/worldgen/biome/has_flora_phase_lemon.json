@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cherry_grove",
+    "minecraft:mushroom_fields",
+    "minecraft:flower_forest",
+    "mcslime:starlight_strand",
+    "mcslime:rainbow_fields"
+  ]
+}

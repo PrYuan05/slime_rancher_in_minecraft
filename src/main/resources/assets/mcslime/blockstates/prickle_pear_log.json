@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mcslime:block/prickle_pear_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mcslime:block/prickle_pear_log"
+    },
+    "axis=z": {
+      "model": "mcslime:block/prickle_pear_log",
+      "x": 90
+    }
+  }
+}

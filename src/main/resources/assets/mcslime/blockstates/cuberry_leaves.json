@@ -1,0 +1,207 @@
+{
+ "variants": {
+  "age=0": [
+   {
+    "model": "mcslime:block/cuberry_leaves_stage0_0"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage0_0",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage0_0",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage0_0",
+    "y": 270
+   }
+  ],
+  "age=1": [
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_0"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_0",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_0",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_0",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_1"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_1",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_1",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_1",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_2"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_2",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_2",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_2",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_3"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_3",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_3",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage1_3",
+    "y": 270
+   }
+  ],
+  "age=2": [
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_0"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_0",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_0",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_0",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_1"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_1",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_1",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_1",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_2"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_2",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_2",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_2",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_3"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_3",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_3",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage2_3",
+    "y": 270
+   }
+  ],
+  "age=3": [
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_0"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_0",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_0",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_0",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_1"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_1",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_1",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_1",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_2"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_2",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_2",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_2",
+    "y": 270
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_3"
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_3",
+    "y": 90
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_3",
+    "y": 180
+   },
+   {
+    "model": "mcslime:block/cuberry_leaves_stage3_3",
+    "y": 270
+   }
+  ]
+ }
+}

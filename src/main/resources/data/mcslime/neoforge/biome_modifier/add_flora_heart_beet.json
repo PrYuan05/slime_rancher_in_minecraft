@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_heart_beet",
+  "features": "mcslime:wild_heart_beet",
+  "step": "vegetal_decoration"
+}

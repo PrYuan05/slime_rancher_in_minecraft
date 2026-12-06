@@ -35,6 +35,8 @@ public class VacpackInventoryModel {
     private boolean hasJetpack = false;
     private boolean hasPulseWave = false;
     private boolean hasCompanionWhistle = false;
+    /** Equipped (SR2 style): the Vacpack stays in hand and its slots replace the hotbar. */
+    private boolean equipped = false;
 
     public VacpackInventoryModel() {
         for (int i = 0; i < VAC_SLOT_COUNT; i++) {
@@ -44,15 +46,21 @@ public class VacpackInventoryModel {
 
     public int getSlotCapacity() {
         return switch (tankLevel) {
-            case 1 -> 40;
-            case 2 -> 60;
-            case 3 -> 100;
-            default -> 20;
+            case 1 -> 48;
+            case 2 -> 64;
+            case 3 -> 99;   // Minecraft Item.ABSOLUTE_MAX_STACK_SIZE = 99
+            default -> 32;
         };
     }
 
     public int getWaterCapacity() {
-        return hasWaterTank ? getSlotCapacity() : 0;
+        if (!hasWaterTank) return 0;
+        return switch (tankLevel) {
+            case 1 -> 48;
+            case 2 -> 64;
+            case 3 -> 128;
+            default -> 32;
+        };
     }
 
     public VacSlot getSlot(int index) {
@@ -93,6 +101,18 @@ public class VacpackInventoryModel {
      *
      * @return how many items/slimes were actually stored.
      */
+    /** True if at least one more of {@code entryId} would fit (matching slot with room, or any empty slot). */
+    public boolean canInsert(String entryId) {
+        int cap = getSlotCapacity();
+        for (VacSlot slot : slots) {
+            if (entryId.equals(slot.entryId)) return slot.count < cap;
+        }
+        for (VacSlot slot : slots) {
+            if (slot.isEmpty()) return true;
+        }
+        return false;
+    }
+
     public int tryInsert(String entryId, int amount) {
         if (entryId == null || entryId.isEmpty() || amount <= 0) return 0;
         int cap = getSlotCapacity();
@@ -169,6 +189,15 @@ public class VacpackInventoryModel {
     public void setHasPulseWave(boolean hasPulseWave) { this.hasPulseWave = hasPulseWave; }
     public boolean hasCompanionWhistle() { return hasCompanionWhistle; }
     public void setHasCompanionWhistle(boolean hasCompanionWhistle) { this.hasCompanionWhistle = hasCompanionWhistle; }
+
+    /** Which 4 hotbar slots the equipped Vacpack shows: page 0 = slots 6-9, page 1 = the other four (not the Vacpack's). */
+    private int page = 0;
+    public static final int PAGES = 2;
+    public int getPage() { return page; }
+    public void setPage(int page) { this.page = Math.floorMod(page, PAGES); }
+
+    public boolean isEquipped() { return equipped; }
+    public void setEquipped(boolean equipped) { this.equipped = equipped; }
 
     public int getTotalStoredCount() {
         return Arrays.stream(slots).mapToInt(s -> s.count).sum();

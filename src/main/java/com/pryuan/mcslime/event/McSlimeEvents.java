@@ -40,11 +40,137 @@ public final class McSlimeEvents {
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
             player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZonesToPlayer(player);
+        }
+    }
+
+    private static final java.util.Map<java.util.UUID, Integer> SLOOMBER_HOLD = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @SubscribeEvent
+    public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
+            com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
+            com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
+        }
+        // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
+        if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()) {
+            boolean holding = sp.getMainHandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get())
+                    || sp.getOffhandItem().is(com.pryuan.mcslime.registry.McSlimeItems.SLOOMBER_PLORT.get());
+            int n = holding ? SLOOMBER_HOLD.merge(sp.getUUID(), 1, Integer::sum) : 0;
+            if (!holding) SLOOMBER_HOLD.remove(sp.getUUID());
+            if (holding && n >= 4) {
+                // SR2: holding one too long -> deep sleep (cannot move, cannot see) for 8 s
+                SLOOMBER_HOLD.put(sp.getUUID(), 0);
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 160, 6, false, false));
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 160, 0, false, false));
+                sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_asleep"));
+            } else if (holding) {
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 100, 1, false, false));
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false));
+                sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_drowsy"));
+            }
+        }
+    }
+
+    /** Stored slimes / chickens (marked eggs in hotbar 6-9) can't be picked up or swapped with the mouse. */
+    @SubscribeEvent
+    public void onItemStackedOn(net.neoforged.neoforge.event.ItemStackedOnOtherEvent event) {
+        if (com.pryuan.mcslime.vacpack.VacHotbar.isLocked(event.getStackedOnItem())
+                || com.pryuan.mcslime.vacpack.VacHotbar.isLocked(event.getCarriedItem())) {
+            event.cancelWithResult(true);   // true = the click is consumed, nothing moves
+        }
+    }
+
+    /**
+     * 1) A stored slime / chicken dropped out of the hotbar (Q) hops out as the animal, not as an egg item.
+     * 2) Any vanilla minecraft:chicken spawning in the world is replaced with a biome-appropriate SR2 chicken.
+     */
+    @SubscribeEvent
+    public void onEntityJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity ie
+                && com.pryuan.mcslime.vacpack.VacHotbar.isLocked(ie.getItem())) {
+            com.pryuan.mcslime.vacpack.VacHotbar.release(sl, ie.position(), ie.getItem());
+            event.setCanceled(true);
+            return;
+        }
+        Identifier entKey = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
+        if ("minecraft".equals(entKey.getNamespace()) && "chicken".equals(entKey.getPath())) {
+            var vanilla = event.getEntity();
+            boolean isBaby = vanilla instanceof net.minecraft.world.entity.AgeableMob ageable && ageable.isBaby();
+            String biomePath = sl.getBiome(vanilla.blockPosition()).unwrapKey()
+                    .map(k -> k.identifier().getPath())
+                    .orElse("plains");
+            String variant = pickChickenVariantForBiome(biomePath, isBaby, sl.getRandom());
+            var customName = vanilla.getCustomName();
+            double x = vanilla.getX(), y = vanilla.getY(), z = vanilla.getZ();
+            float yRot = vanilla.getYRot(), xRot = vanilla.getXRot();
+            event.setCanceled(true);
+            sl.getServer().execute(() -> {
+                var sr = com.pryuan.mcslime.registry.McSlimeEntities.getChickenType(variant)
+                        .create(sl, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+                if (sr != null) {
+                    sr.setVariant(variant);
+                    sr.snapTo(x, y, z, yRot, xRot);
+                    if (customName != null) sr.setCustomName(customName);
+                    sl.addFreshEntity(sr);
+                }
+            });
+        }
+    }
+
+    /** Maps a Minecraft biome path to an authentic SR2 chicken variant (hen, rooster, elder, or chick). */
+    public static String pickChickenVariantForBiome(String biomePath, boolean baby, net.minecraft.util.RandomSource rng) {
+        String b = biomePath == null ? "plains" : biomePath.toLowerCase(java.util.Locale.ROOT);
+        com.pryuan.mcslime.entity.chicken.SRChickenBreed breed;
+        if (b.contains("beach") || b.contains("ocean") || b.contains("river") || b.contains("swamp")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.SEA;
+        } else if (b.contains("mountain") || b.contains("peak") || b.contains("stony") || b.contains("hill") || b.contains("windswept")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.STONY;
+        } else if (b.contains("jungle") || b.contains("dark_forest") || b.contains("taiga") || b.contains("starlight")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.BRIAR;
+        } else if (b.contains("desert") || b.contains("badlands") || b.contains("savanna")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.PAINTED;
+        } else if (b.contains("cherry") || b.contains("flower") || b.contains("mushroom")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.CANDIED;
+        } else if (b.contains("snow") || b.contains("frozen") || b.contains("ice") || b.contains("grove")) {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.THUNDER;
+        } else {
+            breed = com.pryuan.mcslime.entity.chicken.SRChickenBreed.HEN_HEN;
+        }
+
+        if (baby && breed.chick != null) {
+            return breed.chick;
+        }
+        float roll = rng.nextFloat();
+        if (roll < 0.04F) {
+            return rng.nextBoolean() ? "elder_hen" : "elder_roostro";
+        }
+        if (roll < 0.22F) {
+            return "roostro";
+        }
+        return breed.hen;
+    }
+
+    /** Corrals hold every mob (not just slimes): only players can walk through the walls. */
+    @SubscribeEvent
+    public void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide()
+                && !(mob instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity)
+                && !(mob instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity)
+                && !mob.isPassenger()) {
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceForMob(mob, false);
         }
     }
 
     @SubscribeEvent
+    public void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        com.pryuan.mcslime.vacpack.ShotDelivery.tick();
+    }
+
+    @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel topUp) com.pryuan.mcslime.world.SlimeTopUpSpawner.tick(topUp);
         if (event.getLevel() instanceof ServerLevel serverLevel
                 && serverLevel == serverLevel.getServer().overworld()
                 && serverLevel.getGameTime() % 200 == 0) {
@@ -95,8 +221,83 @@ public final class McSlimeEvents {
         player.syncData(McSlimeAttachments.EMERALD_POUCH);
 
         villager.playSound(SoundEvents.VILLAGER_YES, 0.9F, 1.1F);
-        player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, 1.3F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), 0.85F, 1.0F);
         player.sendOverlayMessage(Component.translatable("message.mcslime.market.sold",
                 villager.getName(), sellCount, stack.getHoverName(), earned));
+    }
+
+    @SubscribeEvent
+    public void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PLAYER_KNOCKED_OUT.get(), 0.9F, 1.0F);
+        }
+    }
+
+    @SubscribeEvent
+    public void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        event.getDispatcher().register(
+                net.minecraft.commands.Commands.literal("mcslime")
+                        .then(net.minecraft.commands.Commands.literal("stall")
+                                .executes(ctx -> {
+                                    var src = ctx.getSource();
+                                    ServerPlayer sp = src.getPlayerOrException();
+                                    if (sp.level() instanceof ServerLevel sl) {
+                                        var facing = sp.getDirection().getOpposite();
+                                        var origin = sp.blockPosition().relative(sp.getDirection(), 4);
+                                        com.pryuan.mcslime.world.VillagePlortStallBuilder.placeStall(sl, origin, facing);
+                                        src.sendSuccess(() -> Component.literal("§a已於前方生成 3×2×4 村莊結晶市場攤位！"), true);
+                                    }
+                                    return 1;
+                                }))
+        );
+    }
+
+    /** Breaking any vanilla flower has a chance to drop Moondew Nectar (50% at night, 20% during day). */
+    @SubscribeEvent
+    public void onFlowerBreakMoondewDrop(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
+        ServerLevel sl = event.getLevel();
+        if (!event.getState().is(net.minecraft.tags.BlockTags.FLOWERS)) return;
+        float chance = sl.isDarkOutside() ? 0.50F : 0.20F;
+        if (sl.getRandom().nextFloat() < chance) {
+            net.minecraft.core.BlockPos p = event.getPos();
+            var drop = new net.minecraft.world.entity.item.ItemEntity(
+                    sl, p.getX() + 0.5D, p.getY() + 0.45D, p.getZ() + 0.5D,
+                    new ItemStack(McSlimeItems.MOONDEW_NECTAR.get()));
+            drop.setDefaultPickUpDelay();
+            event.getDrops().add(drop);
+        }
+    }
+
+    /** At night, Moondew Nectar naturally condenses above nearby flowers (just like Slime Rancher 2). */
+    @SubscribeEvent
+    public void onPlayerTickMoondewBloom(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(player.level() instanceof ServerLevel sl)) return;
+        if (player.tickCount % 200 != 0 || !sl.isDarkOutside()) return;
+        if (sl.getRandom().nextFloat() > 0.40F) return;
+
+        var nearbyNectar = sl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                player.getBoundingBox().inflate(20.0D),
+                e -> e.getItem().is(McSlimeItems.MOONDEW_NECTAR.get()));
+        if (nearbyNectar.size() >= 6) return;
+
+        net.minecraft.core.BlockPos center = player.blockPosition();
+        for (int tries = 0; tries < 24; tries++) {
+            int dx = sl.getRandom().nextInt(33) - 16;
+            int dz = sl.getRandom().nextInt(33) - 16;
+            int dy = sl.getRandom().nextInt(7) - 3;
+            net.minecraft.core.BlockPos pos = center.offset(dx, dy, dz);
+            if (sl.getBlockState(pos).is(net.minecraft.tags.BlockTags.FLOWERS) && sl.getBlockState(pos.above()).isAir()) {
+                var nectar = new net.minecraft.world.entity.item.ItemEntity(
+                        sl, pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D,
+                        new ItemStack(McSlimeItems.MOONDEW_NECTAR.get()));
+                nectar.setDeltaMovement(0.0D, 0.06D, 0.0D);
+                sl.addFreshEntity(nectar);
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                        pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D,
+                        6, 0.2D, 0.2D, 0.2D, 0.02D);
+                break;
+            }
+        }
     }
 }

@@ -39,7 +39,7 @@ public class PlortMarketCalculator {
     private long lastUpdatedDay = -1L;
 
     public PlortMarketCalculator() {
-        for (SlimeSpecies species : SlimeSpecies.values()) {
+        for (SlimeSpecies species : SlimeSpecies.sellable()) {
             int base = species.getBaseEmeraldPrice();
             entries.put(species, new MarketEntry(base, base, 0));
         }
@@ -84,7 +84,7 @@ public class PlortMarketCalculator {
         lastUpdatedDay = currentDay;
         double clampedVol = Math.max(0.25, Math.min(2.5, volatility));
 
-        for (SlimeSpecies species : SlimeSpecies.values()) {
+        for (SlimeSpecies species : SlimeSpecies.sellable()) {
             MarketEntry entry = getEntry(species);
             entry.previousPrice = entry.currentPrice;
 

@@ -4,7 +4,6 @@ import com.pryuan.mcslime.economy.EmeraldPouchModel;
 import com.pryuan.mcslime.economy.PlortMarketCalculator;
 import com.pryuan.mcslime.economy.RefineryRecipeRegistry;
 import com.pryuan.mcslime.ranch.RanchZoneTier;
-import com.pryuan.mcslime.slime.FashionAccessory;
 import com.pryuan.mcslime.slime.RadiantShuffleBag;
 import com.pryuan.mcslime.slime.SlimeDiet;
 import com.pryuan.mcslime.slime.SlimeSpecies;
@@ -42,10 +41,10 @@ class McSlimeCoreLogicTest {
     }
 
     @Test
-    void hydroBubbleProtectsPuddleSlimeOnDryLand() {
-        assertTrue(FashionAccessory.HYDRO_BUBBLE.protectsPuddleOnLand());
-        assertFalse(FashionAccessory.RIBBON_BOW.protectsPuddleOnLand());
-        assertFalse(FashionAccessory.MINI_CROWN.protectsPuddleOnLand());
+    void refineryHasNoNonWikiAccessoryRecipes() {
+        assertNull(RefineryRecipeRegistry.byId("hydro_bubble"));
+        assertNull(RefineryRecipeRegistry.byId("ribbon_bow"));
+        assertNull(RefineryRecipeRegistry.byId("mini_crown"));
     }
 
     @Test
@@ -115,31 +114,136 @@ class McSlimeCoreLogicTest {
     @Test
     void vacpackSlotsCapacityAndWaterTank() {
         VacpackInventoryModel vac = new VacpackInventoryModel();
-        assertEquals(20, vac.getSlotCapacity());
+        assertEquals(32, vac.getSlotCapacity());
         assertEquals(0, vac.getWaterCapacity());
 
-        assertEquals(15, vac.tryInsert("slime:pink", 15));
-        assertEquals(5, vac.tryInsert("slime:pink", 10)); // fills slot 0 to 20, remaining 5 go to slot 1? Wait: slot 1 gets 5!
-        // Let's check exact behavior: 10 inserted -> 5 fill slot 0 (20), 5 go to slot 1 -> total inserted = 10!
+        assertEquals(20, vac.tryInsert("slime:pink", 20));
+        assertEquals(12, vac.tryInsert("slime:pink", 15));
         VacpackInventoryModel vac2 = new VacpackInventoryModel();
-        assertEquals(20, vac2.tryInsert("slime:pink", 20));
+        assertEquals(32, vac2.tryInsert("slime:pink", 32));
         assertEquals(5, vac2.tryInsert("slime:honey", 5));
         assertEquals("slime:pink", vac2.extractOneFromSelected());
-        assertEquals(19, vac2.getSlot(0).count);
+        assertEquals(31, vac2.getSlot(0).count);
 
         vac2.setHasWaterTank(true);
         vac2.setTankLevel(2);
-        assertEquals(60, vac2.getSlotCapacity());
-        assertEquals(60, vac2.fillWater(100));
+        assertEquals(64, vac2.getSlotCapacity());
+        assertEquals(64, vac2.fillWater(100));
         assertTrue(vac2.consumeWater(10));
-        assertEquals(50, vac2.getWaterAmount());
+        assertEquals(54, vac2.getWaterAmount());
     }
 
     @Test
     void ranchZoneTierClamping() {
-        assertEquals(2, RanchZoneTier.TIER_1.clampRadius(10));
-        assertEquals(4, RanchZoneTier.TIER_2.clampRadius(10));
-        assertEquals(6, RanchZoneTier.TIER_3.clampRadius(10));
+        assertEquals(3, RanchZoneTier.TIER_1.clampRadius(10));
+        assertEquals(5, RanchZoneTier.TIER_2.clampRadius(10));
+        assertEquals(7, RanchZoneTier.TIER_3.clampRadius(10));
         assertEquals(1, RanchZoneTier.TIER_1.clampRadius(0));
+    }
+
+    @Test
+    void slimeExpressionAndFaceGeometryAlignment() {
+        var exprs = com.pryuan.mcslime.slime.SlimeExpression.values();
+        var presets = com.pryuan.mcslime.client.render.SlimeFace.Expr.values();
+        assertEquals(10, exprs.length);
+        assertEquals(exprs.length, presets.length);
+        for (int i = 0; i < exprs.length; i++) {
+            assertEquals(exprs[i].name(), presets[i].name(), "Ordinal mismatch at " + i);
+            assertEquals(exprs[i], com.pryuan.mcslime.slime.SlimeExpression.byId((byte) i));
+            var quadsHi = com.pryuan.mcslime.client.render.SlimeFace.build(presets[i].params, false);
+            var quadsLo = com.pryuan.mcslime.client.render.SlimeFace.build(presets[i].params, true);
+            assertFalse(quadsHi.isEmpty());
+            assertFalse(quadsLo.isEmpty());
+            for (float[] q : quadsHi) {
+                for (float v : q) {
+                    assertTrue(Float.isFinite(v), "Non-finite vertex in " + presets[i]);
+                }
+            }
+        }
+        // Verify NEUTRAL smirk center (mouthX = +1.3) projects to negative model X (viewer's RIGHT when facing +Z)
+        float[] pt = new float[3];
+        com.pryuan.mcslime.client.render.SlimeBodyMesh.facePoint(
+                com.pryuan.mcslime.client.render.SlimeFace.Expr.NEUTRAL.params.mouthX(),
+                com.pryuan.mcslime.client.render.SlimeFace.Expr.NEUTRAL.params.mouthY(),
+                0.02f, com.pryuan.mcslime.client.render.SlimeBodyMesh.Params.REST, pt);
+        assertTrue(pt[0] < -1.0f, "Smirk must map to negative model X (viewer's RIGHT), got " + pt[0]);
+        assertTrue(pt[2] < -5.5f, "Face must project outward along -Z front normal, got " + pt[2]);
+    }
+
+    @Test
+    void corralZonePolygonAndCircleBarrierPhysics() {
+        // Pentagon with diagonal edges
+        var pentagon = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(
+                java.util.List.of(
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(0, 0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(6, 0),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(7, 4),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(3, 7),
+                        new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(-1, 4)
+                ), 64.0, 1, false, false, false);
+        assertFalse(com.pryuan.mcslime.ranch.CorralZoneSavedData.isSelfIntersecting(pentagon.vertices()));
+        assertTrue(com.pryuan.mcslime.ranch.CorralZoneSavedData.polygonArea(pentagon.vertices()) <= 49.0);
+
+        // Slime inside trying to cross bottom wall z=0 -> blocked & bounced inward
+        var res = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(pentagon, 3.0, 64.5, 0.4, 0.1, -0.5, 0.4, false);
+        assertTrue(res.blocked(), "Slime must be blocked by polygon wall");
+        assertTrue(res.newVz() > 0, "Slime must bounce back inward");
+
+        // Cotton Slime jumping above 2-block wall clears normal corral, but is blocked by 4-block High Walls
+        var jumpNormal = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(pentagon, 3.0, 66.2, 0.4, 0.0, -0.5, 0.4, false);
+        assertFalse(jumpNormal.blocked(), "High jump should clear 2-block wall");
+        var highPentagon = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(pentagon.vertices(), 64.0, 1, true, false, false);
+        var jumpHigh = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(highPentagon, 3.0, 66.2, 0.4, 0.0, -0.5, 0.4, false);
+        assertTrue(jumpHigh.blocked(), "4-block High Walls must block high jump");
+
+        // VacPack-launched slime passes through during 1s grace window
+        var vacShot = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(pentagon, 3.0, 64.5, 0.4, 0.0, -0.5, 0.4, true);
+        assertFalse(vacShot.blocked(), "VacPack-launched slime must pass through wall");
+
+        // Circle corral blocks slime crossing radius
+        var circle = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(0.0, 0.0, 4.0, 64.0, 1, false, false, false);
+        var cRes = com.pryuan.mcslime.ranch.CorralZoneSavedData.enforceZone(circle, 3.5, 64.5, 0.0, 0.5, 0.2, 0.4, false);
+        assertTrue(cRes.blocked(), "Circle corral must block slime crossing radius");
+        assertTrue(cRes.newVx() < 0, "Circle corral must bounce slime inward");
+    }
+
+    @Test
+    void slimepediaCatalogContainsStage5And6Entries() {
+        var entries = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.getAll();
+        assertTrue(entries.size() >= 13, "Expected at least 13 Slimepedia entries");
+        var ids = entries.stream().map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id).toList();
+        assertTrue(ids.contains("crops_and_fruit_trees"));
+        assertTrue(ids.contains("garden_plot_dome"));
+        assertTrue(ids.contains("corral_barriers"));
+        assertTrue(ids.contains("refinery_multiblock"));
+        assertTrue(ids.contains("economy_refinery"));
+    }
+
+    @Test
+    void allSlimeSpeciesHaveUniqueFavoriteToysAndRefineryRecipes() {
+        var toyIds = new java.util.HashSet<String>();
+        for (com.pryuan.mcslime.slime.SlimeSpecies species : com.pryuan.mcslime.slime.SlimeSpecies.values()) {
+            String toyId = species.getFavoriteToyId();
+            if (species == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW || species.isRareWild()) {
+                assertNull(toyId, "SR2 Shadow, Gold and Lucky have no favourite toy"); continue;
+            }
+            assertNotNull(toyId, "Species missing favoriteToyId: " + species);
+            assertTrue(toyIds.add(toyId), "Duplicate favoriteToyId across species: " + toyId);
+            assertNotNull(RefineryRecipeRegistry.byId(toyId), "Missing refinery recipe for toy: " + toyId);
+        }
+        assertEquals(com.pryuan.mcslime.slime.SlimeSpecies.values().length - 3, toyIds.size(), "Every species except Shadow, Gold and Lucky (no toy in SR2) must have a distinct favorite toy");
+        assertNotNull(RefineryRecipeRegistry.byId("rocket_ship"), "Hyper Rocket Ship toy recipe must exist");
+    }
+
+    @Test
+    void vanillaChickenReplacementPicksBiomeAppropriateSRChickens() {
+        var rng = net.minecraft.util.RandomSource.create(12345L);
+        assertEquals("sea_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("beach", true, rng));
+        assertEquals("stony_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("windswept_hills", true, rng));
+        assertEquals("briar_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("jungle", true, rng));
+        assertEquals("painted_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("badlands", true, rng));
+        assertEquals("candied_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("cherry_grove", true, rng));
+        assertEquals("thunder_chick", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("snowy_plains", true, rng));
+        assertEquals("chickadoo", com.pryuan.mcslime.event.McSlimeEvents.pickChickenVariantForBiome("plains", true, rng));
     }
 }

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Prevent recursive hook execution when updating collab docs.
+if [[ "${MCSLIME_SKIP_COLLAB_HOOK:-0}" == "1" ]]; then
+  exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+
+# Only auto-sync docs/collab/PROGRESS.md for commits on main.
+if [[ "$CURRENT_BRANCH" != "main" ]]; then
+  exit 0
+fi
+
+GOAL_FILE="$REPO_ROOT/docs/collab/GOAL.md"
+SYNC_SCRIPT="$REPO_ROOT/scripts/collab/update_collab_docs.py"
+
+if [[ ! -f "$GOAL_FILE" ]]; then
+  echo "[post-commit] WARNING: $GOAL_FILE is missing!" >&2
+fi
+
+if [[ -f "$SYNC_SCRIPT" ]]; then
+  MCSLIME_SKIP_COLLAB_HOOK=1 python3 "$SYNC_SCRIPT"
+  echo "[post-commit] Synced docs/collab/PROGRESS.md for main ($(git rev-parse --short HEAD))."
+else
+  echo "[post-commit] WARNING: $SYNC_SCRIPT not found; skipping collab sync." >&2
+fi

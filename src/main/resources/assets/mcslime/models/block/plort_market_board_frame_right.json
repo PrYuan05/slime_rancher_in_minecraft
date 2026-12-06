@@ -1,0 +1,30 @@
+{
+  "textures": {
+    "tile": "mcslime:block/market_chalk_tile"
+  },
+  "elements": [
+    {
+      "from": [
+        14,
+        0,
+        0.98
+      ],
+      "to": [
+        16,
+        16,
+        1.08
+      ],
+      "faces": {
+        "south": {
+          "texture": "#tile",
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

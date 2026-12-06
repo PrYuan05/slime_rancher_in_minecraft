@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_oca_oca",
+  "features": "mcslime:wild_oca_oca",
+  "step": "vegetal_decoration"
+}

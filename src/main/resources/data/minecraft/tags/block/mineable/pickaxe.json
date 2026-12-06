@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:refinery",
+    "mcslime:refinery_casing",
+    "mcslime:refinery_base",
+    "mcslime:plort_intake",
+    "mcslime:sprinkler",
+    "mcslime:plort_collector",
+    "mcslime:auto_feeder",
+    "mcslime:slime_music_box",
+    "mcslime:treasure_pod",
+    "mcslime:garden_rail",
+    "mcslime:garden_dome",
+    "mcslime:incinerator",
+    "mcslime:silo",
+    "mcslime:advanced_gordo_snare",
+    "mcslime:master_gordo_snare"
+  ]
+}

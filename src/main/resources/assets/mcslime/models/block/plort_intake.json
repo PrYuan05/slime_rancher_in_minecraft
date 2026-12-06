@@ -1,0 +1,194 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "navy_panel": "mcslime:block/navy_panel",
+    "cream_panel": "mcslime:block/cream_panel",
+    "port_ring": "mcslime:block/port_ring",
+    "navy_vent": "mcslime:block/navy_vent",
+    "particle": "mcslime:block/cream_panel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#navy_panel",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#navy_panel",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#navy_panel",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#navy_panel",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#navy_panel"
+        },
+        "down": {
+          "texture": "#navy_panel"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        3,
+        1
+      ],
+      "to": [
+        15,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cream_panel",
+          "uv": [
+            1,
+            3,
+            15,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#cream_panel",
+          "uv": [
+            1,
+            3,
+            15,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#cream_panel",
+          "uv": [
+            1,
+            3,
+            15,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#cream_panel",
+          "uv": [
+            1,
+            3,
+            15,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#cream_panel"
+        },
+        "down": {
+          "texture": "#cream_panel"
+        }
+      }
+    },
+    {
+      "from": [
+        3.065,
+        13,
+        3.065
+      ],
+      "to": [
+        12.935,
+        13.5,
+        12.935
+      ],
+      "faces": {
+        "north": {
+          "texture": "#port_ring"
+        },
+        "south": {
+          "texture": "#port_ring"
+        },
+        "east": {
+          "texture": "#port_ring"
+        },
+        "west": {
+          "texture": "#port_ring"
+        },
+        "up": {
+          "texture": "#port_ring",
+          "uv": [
+            3.065,
+            3.065,
+            12.935,
+            12.935
+          ]
+        },
+        "down": {
+          "texture": "#port_ring"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        15
+      ],
+      "to": [
+        11,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#navy_vent"
+        },
+        "south": {
+          "texture": "#navy_vent"
+        },
+        "east": {
+          "texture": "#navy_vent"
+        },
+        "west": {
+          "texture": "#navy_vent"
+        },
+        "up": {
+          "texture": "#navy_vent"
+        },
+        "down": {
+          "texture": "#navy_vent"
+        }
+      }
+    }
+  ]
+}

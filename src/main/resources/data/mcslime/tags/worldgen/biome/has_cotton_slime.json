@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:meadow",
+    "minecraft:sunflower_plains",
+    "minecraft:plains",
+    "mcslime:rainbow_fields"
+  ]
+}

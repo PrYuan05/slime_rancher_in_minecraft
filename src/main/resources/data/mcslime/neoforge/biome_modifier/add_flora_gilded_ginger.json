@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_gilded_ginger",
+  "features": "mcslime:wild_gilded_ginger",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    "LSL",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:lapis_lazuli",
+    "S": "mcslime:novice_gordo_snare"
+  },
+  "result": {
+    "id": "mcslime:advanced_gordo_snare",
+    "count": 1
+  }
+}

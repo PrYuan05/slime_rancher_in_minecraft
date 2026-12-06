@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mcslime:item/elder_hen_spawn_egg"
+  }
+}

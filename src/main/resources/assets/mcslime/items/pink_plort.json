@@ -1,6 +1,35 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mcslime:item/pink_plort"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/pink_plort"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "mcslime:item/pink_plort_3d"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "mcslime:item/pink_plort_3d",
+          "model": {
+            "type": "mcslime:plort_outline",
+            "color": 14512079
+          }
+        }
+      ]
+    }
   }
 }

@@ -32,41 +32,173 @@ public class McSlimeClient {
     public static final KeyMapping KEY_VAC_PREV = new KeyMapping("key.mcslime.vac_slot_prev", InputConstants.KEY_Z, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_NEXT = new KeyMapping("key.mcslime.vac_slot_next", InputConstants.KEY_X, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_SHOOT = new KeyMapping("key.mcslime.vac_shoot", InputConstants.KEY_R, KEY_CATEGORY);
+    public static final KeyMapping KEY_VAC_EQUIP = new KeyMapping("key.mcslime.vac_equip", InputConstants.KEY_V, KEY_CATEGORY);
+    /** Held + mouse wheel: flip the Vacpack cards to the next 4 hotbar slots (rebindable in Controls). */
+    public static final KeyMapping KEY_VAC_PAGE = new KeyMapping("key.mcslime.vac_page", InputConstants.KEY_LALT, KEY_CATEGORY);
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
+    public static final KeyMapping KEY_VAC_PULSE = new KeyMapping("key.mcslime.vac_pulse", InputConstants.KEY_G, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, McSlimeClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterLayers);
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);
         modEventBus.addListener(this::onRegisterGuiLayers);
+        modEventBus.addListener(this::onRegisterParticles);
+        modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) ->
+                e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->
+        {
+                e.register(com.pryuan.mcslime.McSlimeMod.id("vacpack"),
+                        com.pryuan.mcslime.client.render.VacpackSpecialRenderer.Unbaked.MAP_CODEC);
+                e.register(com.pryuan.mcslime.McSlimeMod.id("plort_outline"),
+                        com.pryuan.mcslime.client.render.PlortOutlineSpecialRenderer.Unbaked.MAP_CODEC);
+        });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
+        NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
+        com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = DervishCycloneSound::playFor;
+        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = GordoAuraSound::tickFor;
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
+        com.pryuan.mcslime.item.VacpackItem.clientOnShoot = VacpackHandAnimator::triggerShoot;
         ClientScreenOpener.openPouch = () -> Minecraft.getInstance().gui.setScreen(new EmeraldPouchScreen());
         ClientScreenOpener.openSlimepedia = () -> Minecraft.getInstance().gui.setScreen(new SlimepediaScreen());
         ClientScreenOpener.openRefinery = pos -> Minecraft.getInstance().gui.setScreen(new RefineryScreen(pos));
+        ClientScreenOpener.openNearestCorral = () -> {
+            var player = Minecraft.getInstance().player;
+            if (player == null) return false;
+            com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone best = null;
+            double bestD = 3.0;
+            for (var z : com.pryuan.mcslime.client.render.CorralZoneClientCache.getZones()) {
+                if (Math.abs(player.getY() - z.baseY()) > 8) continue;
+                double d = com.pryuan.mcslime.ranch.CorralZoneSavedData.isInsideHorizontally(z, player.getX(), player.getZ())
+                        ? 0.0 : com.pryuan.mcslime.ranch.CorralZoneSavedData.distanceToWall(z, player.getX(), player.getZ());
+                if (d <= bestD) { bestD = d; best = z; }
+            }
+            if (best == null) return false;
+            Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(best.id()));
+            return true;
+        };
+        ClientScreenOpener.openRanchMenu = () -> {
+            if (com.pryuan.mcslime.client.screen.RanchMenuScreen.standingGardenCenter() != null) {
+                Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(null));
+                return;
+            }
+            if (!ClientScreenOpener.openNearestCorral.getAsBoolean()) {
+                Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(null));
+            }
+        };
+    }
+
+    private void onRegisterParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.EMBER.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.EMBER);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.BOOM_SPARK.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.BOOM_SPARK);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.SHOCKWAVE.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.SHOCKWAVE);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.RAD_MOTE.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.RAD_MOTE);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.CRYSTAL_GLINT.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CRYSTAL_GLINT);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.PETAL.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.PETAL);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.WIND.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WIND);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.QUANTUM.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.QUANTUM);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.DREAM.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.DREAM);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.HONEY_DRIP.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.HONEY_DRIP);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.GLOW.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.GLOW);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.FEATHER.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.FEATHER);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.SPARK.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.SPARK);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.CLOUD.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CLOUD);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.WISP.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WISP);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.WATER_SPRAY.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WATER_SPRAY);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.VAC_SWIRL.get(),
+                com.pryuan.mcslime.client.particle.VacSwirlParticle.Provider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
+                com.pryuan.mcslime.client.particle.SlimeFxParticle.GooProvider::new);
+    }
+
+    private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
+                              net.minecraft.core.particles.SimpleParticleType type,
+                              com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind kind) {
+        event.registerSpriteSet(type, sprites -> new com.pryuan.mcslime.client.particle.SlimeFxParticle.Provider(sprites, kind));
     }
 
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
-        event.registerLayerDefinition(CubeSlimeModel.FACE_LAYER_LOCATION, CubeSlimeModel::createFaceLayer);
         event.registerLayerDefinition(ExtraEntityRenderers.CHICKEN_LAYER_LOCATION, ExtraEntityRenderers.SRChickenModel::createBodyLayer);
+        com.pryuan.mcslime.client.render.SRChickenRenderer.ADULT_LAYERS.forEach((variant, layer) ->
+                event.registerLayerDefinition(layer,
+                        () -> com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel.createLayer(variant)));
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(McSlimeEntities.PINK_SLIME.get(), CubeSlimeRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.HONEY_SLIME.get(), CubeSlimeRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.PUDDLE_SLIME.get(), CubeSlimeRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), CubeSlimeRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.PINK_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HONEY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.PUDDLE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TABBY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ROCK_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.PHOSPHOR_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.COTTON_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ANGLER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.BATTY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.FLUTTER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.RINGTAIL_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.BOOM_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.RAD_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.CRYSTAL_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HUNTER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.FIRE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.QUANTUM_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.DERVISH_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TANGLE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.MOSAIC_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.SABER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.YOLKY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.TWIN_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.SLOOMBER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.SHADOW_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HYPER_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.GOLD_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.LUCKY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.LARGO_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.GORDO_SLIME.get(), ExtraEntityRenderers.GordoRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.TARR_SLIME.get(), ExtraEntityRenderers.TarrRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.SLIME_TOY.get(), ExtraEntityRenderers.ToyRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), ExtraEntityRenderers.ChickenRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), ExtraEntityRenderers.ChickenRenderer::new);
-        event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), ExtraEntityRenderers.ChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.HEN_HEN.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.ROOSTRO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.CHICKADOO.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new);
+        McSlimeEntities.EXTRA_CHICKENS.values().forEach(holder ->
+                event.registerEntityRenderer(holder.get(), com.pryuan.mcslime.client.render.SRChickenRenderer::new));
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_MARKET_DISPLAY.get(),
+                com.pryuan.mcslime.client.render.PlortMarketDisplayRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.DYNAMIC_ZONE_DEVICE.get(),
+                com.pryuan.mcslime.client.render.DynamicZoneDeviceRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.GARDEN_DOME.get(),
+                com.pryuan.mcslime.client.render.GardenDomeRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.CRYSTAL_SPIKE.get(),
+                com.pryuan.mcslime.client.render.CrystalSpikeRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.INCINERATOR.get(),
+                com.pryuan.mcslime.client.render.IncineratorRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
+                com.pryuan.mcslime.client.render.SiloRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -75,14 +207,20 @@ public class McSlimeClient {
         event.register(KEY_VAC_NEXT);
         event.register(KEY_VAC_SHOOT);
         event.register(KEY_OPEN_POUCH);
+        event.register(KEY_VAC_EQUIP);
+        event.register(KEY_VAC_PAGE);
+        event.register(KEY_VAC_PULSE);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(McSlimeMod.id("vacpack_hud"), McSlimeHudOverlay::render);
+        event.registerAboveAll(McSlimeMod.id("stat_bars"), StatBarsHud::render);
     }
 
     private void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        StageCaptureHelper.onClientTick(mc);
+        VacpackHandAnimator.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
@@ -91,7 +229,18 @@ public class McSlimeClient {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(1));
         }
         while (KEY_VAC_SHOOT.consumeClick()) {
+            VacpackHandAnimator.triggerShoot();
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(2));
+        }
+        while (KEY_VAC_EQUIP.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(3));
+        }
+        while (KEY_VAC_PULSE.consumeClick()) {
+            if (mc.player != null && mc.player.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).hasPulseWave()
+                    && VacpackEquipClient.pulseReadyFrac() >= 1.0F) {
+                VacpackEquipClient.markPulseUsed();
+            }
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(7));
         }
         while (KEY_OPEN_POUCH.consumeClick()) {
             mc.gui.setScreen(new EmeraldPouchScreen());

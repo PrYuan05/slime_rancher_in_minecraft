@@ -1,0 +1,133 @@
+{
+ "render_type": "minecraft:cutout_mipped",
+ "ambientocclusion": true,
+ "textures": {
+  "particle": "mcslime:block/cuberry_leaves",
+  "leaves": "mcslime:block/cuberry_leaves",
+  "fruit": "mcslime:block/cuberry_fruit",
+  "blossom": "mcslime:block/cuberry_blossom",
+  "stem": "mcslime:block/cuberry_log"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#leaves",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.02,
+    5.47,
+    6.7
+   ],
+   "to": [
+    0.01,
+    11.47,
+    12.7
+   ],
+   "faces": {
+    "west": {
+     "texture": "#blossom",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.15,
+    -0.02,
+    6.39
+   ],
+   "to": [
+    13.15,
+    -0.01,
+    12.39
+   ],
+   "faces": {
+    "down": {
+     "texture": "#blossom",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   }
+  }
+ ]
+}

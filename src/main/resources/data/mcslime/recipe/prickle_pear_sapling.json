@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcslime:prickle_pear",
+    "minecraft:oak_sapling"
+  ],
+  "result": {
+    "id": "mcslime:prickle_pear_sapling",
+    "count": 1
+  }
+}

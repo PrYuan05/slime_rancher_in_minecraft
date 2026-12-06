@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_kookadoba",
+  "features": "mcslime:wild_kookadoba",
+  "step": "vegetal_decoration"
+}

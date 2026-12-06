@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_slime_carrot",
+  "features": "mcslime:wild_slime_carrot",
+  "step": "vegetal_decoration"
+}

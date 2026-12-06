@@ -39,6 +39,36 @@ public class RefineryBlockEntity extends BlockEntity {
         if (itemId == null || itemId.isEmpty() || count <= 0) return;
         storedMaterials.merge(itemId, count, Integer::sum);
         setChanged();
+        syncToClients();
+    }
+
+    /** Stored plorts are shown in the refinery screen, so clients need them. */
+    private void syncToClients() {
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /** True if this is a Vacpack upgrade the player already has (or has maxed). */
+    public static boolean alreadyOwned(RefineryRecipeRegistry.RefineryRecipe recipe, com.pryuan.mcslime.vacpack.VacpackInventoryModel vac) {
+        return switch (recipe.rewardType()) {
+            case VACPACK_WATER_TANK -> vac.hasWaterTank();
+            case VACPACK_TANK_UPGRADE -> vac.getTankLevel() >= 3;
+            case VACPACK_JETPACK -> vac.hasJetpack();
+            case VACPACK_PULSE_WAVE -> vac.hasPulseWave();
+            case VACPACK_COMPANION_WHISTLE -> vac.hasCompanionWhistle();
+            default -> false;
+        };
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
     public Map<String, Integer> getStoredMaterials() {
@@ -54,6 +84,10 @@ public class RefineryBlockEntity extends BlockEntity {
         if (recipe == null) return false;
 
         EmeraldPouchModel pouch = player.getData(McSlimeAttachments.EMERALD_POUCH);
+        if (alreadyOwned(recipe, player.getData(McSlimeAttachments.VACPACK_DATA))) {
+            player.sendOverlayMessage(Component.translatable("gui.mcslime.refinery.owned"));
+            return false;
+        }
         if (!recipe.consume(storedMaterials, pouch)) {
             player.sendOverlayMessage(Component.literal("Not enough Refinery plorts or Emerald Pouch balance!"));
             return false;
@@ -62,7 +96,10 @@ public class RefineryBlockEntity extends BlockEntity {
         var vac = player.getData(McSlimeAttachments.VACPACK_DATA);
         switch (recipe.rewardType()) {
             case VACPACK_WATER_TANK -> vac.setHasWaterTank(true);
-            case VACPACK_TANK_UPGRADE -> vac.setTankLevel(vac.getTankLevel() + 1);
+            case VACPACK_TANK_UPGRADE -> {
+                vac.setTankLevel(vac.getTankLevel() + 1);
+                com.pryuan.mcslime.vacpack.VacHotbar.refreshSlotCaps(player);
+            }
             case VACPACK_JETPACK -> vac.setHasJetpack(true);
             case VACPACK_PULSE_WAVE -> vac.setHasPulseWave(true);
             case VACPACK_COMPANION_WHISTLE -> vac.setHasCompanionWhistle(true);
@@ -77,6 +114,7 @@ public class RefineryBlockEntity extends BlockEntity {
         player.syncData(McSlimeAttachments.EMERALD_POUCH);
         player.syncData(McSlimeAttachments.VACPACK_DATA);
         setChanged();
+        syncToClients();
         if (level != null) {
             level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 1.3F);
         }

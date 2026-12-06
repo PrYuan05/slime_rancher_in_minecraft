@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "GEG",
+    " S "
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "G": "minecraft:gold_nugget",
+    "E": "minecraft:emerald",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "mcslime:plort_price_sign",
+    "count": 2
+  }
+}

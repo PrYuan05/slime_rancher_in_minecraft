@@ -1,0 +1,90 @@
+package com.pryuan.mcslime.block;
+
+import com.pryuan.mcslime.entity.chicken.SRChickenBreed;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.BlockGetter;
+
+/**
+ * SR2 Yolky "giant egg": a Yolky near a breeding hen makes her lay one of these. A fresh egg glows softly and, when
+ * cracked, hatches five chicks of the hen's breed plus Yolky plorts. After a while it goes stale (no light) and only
+ * gives a single chick.
+ */
+public class GiantEggBlock extends Block {
+    public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 6);
+    public static final BooleanProperty FRESH = BooleanProperty.create("fresh");
+    public static final int STALE_AFTER_TICKS = 3600;
+    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
+
+    public GiantEggBlock(Properties props) {
+        super(props.strength(0.6F).lightLevel(s -> s.getValue(FRESH) ? 9 : 0).noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(VARIANT, 0).setValue(FRESH, true));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(VARIANT, FRESH); }
+
+    @Override
+    protected VoxelShape getShape(BlockState s, BlockGetter g, BlockPos p, CollisionContext c) { return SHAPE; }
+
+    public static int variantOf(SRChickenBreed breed) { return Math.min(6, breed.ordinal()); }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        if (!level.isClientSide() && state.getValue(FRESH)) level.scheduleTick(pos, this, STALE_AFTER_TICKS);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource rnd) {
+        if (state.getValue(FRESH)) level.setBlock(pos, state.setValue(FRESH, false), 3);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+        SRChickenBreed[] breeds = SRChickenBreed.values();
+        SRChickenBreed breed = breeds[Math.min(breeds.length - 1, state.getValue(VARIANT))];
+        boolean fresh = state.getValue(FRESH);
+        int chicks = fresh ? 5 : 1;
+        for (int i = 0; i < chicks && breed.chick != null; i++) {
+            SRChickenEntity c = McSlimeEntities.getChickenType(breed.chick).create(sl, EntitySpawnReason.BREEDING);
+            if (c == null) continue;
+            c.setVariant(breed.chick);
+            c.setPos(pos.getX() + 0.5D + (sl.getRandom().nextDouble() - 0.5D), pos.getY() + 0.3D, pos.getZ() + 0.5D + (sl.getRandom().nextDouble() - 0.5D));
+            sl.addFreshEntity(c);
+        }
+        if (fresh) {
+            int n = 1 + sl.getRandom().nextInt(3);
+            sl.addFreshEntity(new ItemEntity(sl, pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
+                    new ItemStack(McSlimeItems.YOLKY_PLORT.get(), n)));
+        } else {
+            player.sendOverlayMessage(Component.translatable("message.mcslime.giant_egg_stale"));
+        }
+        sl.removeBlock(pos, false);
+        sl.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 12, 0.3, 0.3, 0.3, 0.04);
+        sl.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 1.0F, 0.8F);
+        return InteractionResult.SUCCESS;
+    }
+}

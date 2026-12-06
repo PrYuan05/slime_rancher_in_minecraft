@@ -1,6 +1,50 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mcslime:item/vacpack"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "mcslime:item/vacpack"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "mcslime:item/vacpack_mesh",
+      "model": {
+        "type": "mcslime:vacpack"
+      },
+      "transformation": {
+        "left_rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "right_rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.0,
+          -1.0,
+          -1.0
+        ],
+        "translation": [
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
   }
 }

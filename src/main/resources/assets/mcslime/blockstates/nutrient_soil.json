@@ -1,7 +1,52 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/nutrient_soil"
-    }
+    "soil_level=0": [
+      {
+        "model": "mcslime:block/nutrient_soil"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt",
+        "y": 180
+      }
+    ],
+    "soil_level=1": [
+      {
+        "model": "mcslime:block/nutrient_soil"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt",
+        "y": 180
+      }
+    ],
+    "soil_level=2": [
+      {
+        "model": "mcslime:block/nutrient_soil"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt"
+      },
+      {
+        "model": "mcslime:block/nutrient_soil_alt",
+        "y": 180
+      }
+    ]
   }
 }

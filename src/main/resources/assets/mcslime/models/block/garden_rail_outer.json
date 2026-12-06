@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcslime:block/garden_paver",
+    "paver": "mcslime:block/garden_paver",
+    "rail_top": "mcslime:block/garden_rail_top",
+    "rail_side": "mcslime:block/garden_rail_side"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#paver", "uv": [0, 0, 16, 16] },
+        "south": { "texture": "#paver", "uv": [0, 0, 16, 16] },
+        "east":  { "texture": "#paver", "uv": [0, 0, 16, 16] },
+        "west":  { "texture": "#paver", "uv": [0, 0, 16, 16] },
+        "up":    { "texture": "#paver", "uv": [0, 0, 16, 16] },
+        "down":  { "texture": "#paver", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "from": [0, 16, 0],
+      "to": [8, 21, 8],
+      "faces": {
+        "north": { "texture": "#rail_side", "uv": [0, 0, 8, 5] },
+        "south": { "texture": "#rail_side", "uv": [0, 0, 8, 5] },
+        "east":  { "texture": "#rail_side", "uv": [0, 0, 8, 5] },
+        "west":  { "texture": "#rail_side", "uv": [0, 0, 8, 5] },
+        "up":    { "texture": "#rail_top",  "uv": [0, 4, 8, 12] },
+        "down":  { "texture": "#rail_top",  "uv": [0, 4, 8, 12] }
+      }
+    }
+  ]
+}

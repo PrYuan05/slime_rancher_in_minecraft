@@ -3,6 +3,7 @@ package com.pryuan.mcslime.entity.slime;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,6 +44,16 @@ public class GordoSlimeEntity extends Mob {
     private static final EntityDataAccessor<Integer> DATA_GOAL =
             SynchedEntityData.defineId(GordoSlimeEntity.class, EntityDataSerializers.INT);
 
+    /** Ringtail Gordo: 0..PETRIFY_MAX, sunlight stiffening progress (it is a stone statue at PETRIFY_MAX and cannot be fed). */
+    private static final EntityDataAccessor<Integer> DATA_PETRIFY_PROG =
+            SynchedEntityData.defineId(GordoSlimeEntity.class, EntityDataSerializers.INT);
+    public static final int PETRIFY_MAX = 70;
+
+    public static final byte EVENT_GORDO_FEED = 64;
+    /** Client-only hook populated by McSlimeClient to manage non-overlapping spatial Gordo aura audio. */
+    public static java.util.function.Consumer<GordoSlimeEntity> CLIENT_AURA_TICK = g -> {};
+    public int clientFeedAnimTicks = 0;
+
     public GordoSlimeEntity(EntityType<? extends GordoSlimeEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
@@ -62,10 +73,44 @@ public class GordoSlimeEntity extends Mob {
         builder.define(DATA_SPECIES, SlimeSpecies.PINK.getId());
         builder.define(DATA_FED, 0);
         builder.define(DATA_GOAL, 30);
+        builder.define(DATA_PETRIFY_PROG, 0);
+    }
+
+    public float getPetrifyProgress01() { return entityData.get(DATA_PETRIFY_PROG) / (float) PETRIFY_MAX; }
+    public boolean isPetrified() { return entityData.get(DATA_PETRIFY_PROG) >= PETRIFY_MAX; }
+
+    private void tickPetrify(ServerLevel level) {
+        int prog = entityData.get(DATA_PETRIFY_PROG);
+        boolean sun = getSpecies() == SlimeSpecies.RINGTAIL && !level.isDarkOutside() && level.canSeeSky(this.blockPosition().above())
+                && !com.pryuan.mcslime.ranch.CorralZoneSavedData.isUnderSolarShield(level, this);
+        int np = sun ? Math.min(PETRIFY_MAX, prog + 1) : Math.max(0, prog - 2);
+        if (np == prog) return;
+        if (prog == 0 || (prog == PETRIFY_MAX && np < prog)) playSound(McSlimeSounds.SLIME_RINGTAIL_TRANSFORM.get(), 1.0F, np > prog ? 0.8F : 1.0F);
+        entityData.set(DATA_PETRIFY_PROG, np);
+        if (np > 0 && np < PETRIFY_MAX && this.tickCount % 4 == 0) {
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()),
+                    getX(), getY() + 1.4D, getZ(), 3, 0.9D, 0.9D, 0.9D, 0.03D);
+        }
     }
 
     public SlimeSpecies getSpecies() { return SlimeSpecies.byId(entityData.get(DATA_SPECIES)); }
-    public void setSpecies(SlimeSpecies species) { entityData.set(DATA_SPECIES, species.getId()); }
+    public void setSpecies(SlimeSpecies species) {
+        entityData.set(DATA_SPECIES, species.getId());
+        setFedGoal(goalFor(species));
+    }
+
+    /** SR2 wiki burst counts: how many foods a Gordo of this species eats before it bursts. */
+    public static int goalFor(SlimeSpecies species) {
+        return switch (species) {
+            case GOLD -> 6;          // SR2 Gold Gordo: 6 Gilded Ginger
+            case FLUTTER -> 15;
+            case TANGLE -> 25;
+            case HUNTER, HONEY, RINGTAIL, ANGLER, BATTY, BOOM, CRYSTAL, ROCK, TABBY, TWIN,
+                 DERVISH, RAD, QUANTUM, MOSAIC -> 50;
+            default -> 30;
+        };
+    }
     public int getFedCount() { return entityData.get(DATA_FED); }
     public void setFedCount(int fed) { entityData.set(DATA_FED, fed); }
     public int getFedGoal() { return entityData.get(DATA_GOAL); }
@@ -79,7 +124,26 @@ public class GordoSlimeEntity extends Mob {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide() || this.tickCount % 10 != 0) return;
+        if (this.level().isClientSide()) {
+            if (clientFeedAnimTicks > 0) clientFeedAnimTicks--;
+            if (this.tickCount % 10 == 0) {
+                CLIENT_AURA_TICK.accept(this);
+            }
+            if (getSpecies() == SlimeSpecies.SLOOMBER && !isPetrified()) {
+                var r = this.getRandom();
+                double sc = this.getScale();
+                for (int k = 0; k < 2; k++) {
+                    if (r.nextInt(2) != 0) continue;
+                    double a = r.nextDouble() * Math.PI * 2, rad = (0.9D + r.nextDouble() * 0.9D) * sc * 0.55D;
+                    this.level().addParticle(com.pryuan.mcslime.registry.McSlimeParticles.CLOUD.get(),
+                            getX() + Math.cos(a) * rad, getY() + (0.05D + r.nextDouble() * 0.25D) * sc, getZ() + Math.sin(a) * rad,
+                            Math.cos(a) * 0.006, 0.006 + r.nextDouble() * 0.006, Math.sin(a) * 0.006);
+                }
+            }
+            return;
+        }
+        if (this.level() instanceof ServerLevel pl) tickPetrify(pl);
+        if (this.tickCount % 10 != 0) return;
 
         // Automatically consume nearby dropped SR2 food matching diet
         List<ItemEntity> foods = this.level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(2.5D));
@@ -95,7 +159,29 @@ public class GordoSlimeEntity extends Mob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (isPetrified()) {
+            if (!this.level().isClientSide()) player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_petrified"));
+            return InteractionResult.SUCCESS;
+        }
         if (!stack.isEmpty() && !this.level().isClientSide()) {
+            // Special container feeding for Puddle Gordo (Water Bucket -> Bucket, Water Bottle -> Glass Bottle)
+            if (getSpecies() == SlimeSpecies.PUDDLE) {
+                if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
+                    feedAmount(5, player);
+                    if (!player.getAbilities().instabuild) {
+                        player.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BUCKET));
+                    }
+                    return InteractionResult.SUCCESS;
+                }
+                if (stack.is(net.minecraft.world.item.Items.POTION)) {
+                    feedAmount(3, player);
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                        player.addItem(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+                    }
+                    return InteractionResult.SUCCESS;
+                }
+            }
             if (tryFeed(stack, player)) {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
@@ -106,18 +192,60 @@ public class GordoSlimeEntity extends Mob {
         return super.mobInteract(player, hand);
     }
 
+    /** Called by Vacpack Water Tank spray when hydrating a Puddle Gordo. */
+    public boolean feedWater(Player feeder, int amount) {
+        if (getSpecies() != SlimeSpecies.PUDDLE || isPetrified() || this.level().isClientSide()) return false;
+        feedAmount(amount, feeder);
+        return true;
+    }
+
     public boolean tryFeed(ItemStack stack, Player feeder) {
+        if (isPetrified()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!SlimeFoodRegistry.isSlimeEdibleItem(getSpecies().getDiet(), key.getNamespace(), key.getPath())) {
-            return false;
+        int amount = 0;
+        if (getSpecies() == SlimeSpecies.GOLD) {   // only Gilded Ginger
+            if (!(McSlimeMod.MODID.equals(key.getNamespace()) && "gilded_ginger".equals(key.getPath()))) return false;
+            feedAmount(1, feeder);
+            return true;
         }
-        boolean fav = McSlimeMod.MODID.equals(key.getNamespace()) && getSpecies().isFavoriteFood(key.getPath());
-        int nextFed = getFedCount() + (fav ? 2 : 1);
+        if (getSpecies() == SlimeSpecies.PUDDLE) {
+            if (stack.is(net.minecraft.world.item.Items.WET_SPONGE)) amount = 4;
+            else if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) amount = 5;
+            else if (stack.is(net.minecraft.world.item.Items.POTION)) amount = 3;
+            else return false;
+        } else if (getSpecies() == SlimeSpecies.FIRE) {
+            if (stack.is(net.minecraft.world.item.Items.COAL) || stack.is(net.minecraft.world.item.Items.CHARCOAL)) amount = 2;
+            else if (stack.is(net.minecraft.world.item.Items.BLAZE_POWDER)) amount = 3;
+        }
+        if (amount == 0) {
+            if (!SlimeFoodRegistry.isSlimeEdibleItem(getSpecies().getDiet(), key.getNamespace(), key.getPath())) {
+                return false;
+            }
+            boolean fav = McSlimeMod.MODID.equals(key.getNamespace()) && getSpecies().isFavoriteFood(key.getPath());
+            amount = fav ? 2 : 1;
+        }
+        feedAmount(amount, feeder);
+        return true;
+    }
+
+    private void feedAmount(int amount, Player feeder) {
+        int nextFed = getFedCount() + Math.max(1, amount);
         setFedCount(nextFed);
-        playSound(SoundEvents.GENERIC_EAT.value(), 1.2F, 0.7F);
+        if (getSpecies() == SlimeSpecies.PUDDLE) {
+            playSound(McSlimeSounds.SLIME_PUDDLE_TOOT.get(), 1.0F, 0.80F + random.nextFloat() * 0.12F);
+        } else {
+            playSound(McSlimeSounds.SLIME_CHOMP.get(), 1.0F, 0.72F + random.nextFloat() * 0.08F);
+        }
+        playSound(McSlimeSounds.GORDO_GULP.get(), 1.1F, 1.0F);
+        if (nextFed < getFedGoal() && nextFed >= (int) (getFedGoal() * 0.70F)) {
+            playSound(McSlimeSounds.GORDO_STRAIN.get(), 0.85F, 0.95F + random.nextFloat() * 0.1F);
+        }
 
         if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.5, getZ(), 8, 0.8, 0.6, 0.8, 0.05);
+            serverLevel.broadcastEntityEvent(this, EVENT_GORDO_FEED);
+            serverLevel.sendParticles(
+                    getSpecies() == SlimeSpecies.PUDDLE ? ParticleTypes.SPLASH : ParticleTypes.HAPPY_VILLAGER,
+                    getX(), getY() + 1.5, getZ(), 8, 0.8, 0.6, 0.8, 0.05);
             if (feeder != null) {
                 feeder.sendOverlayMessage(Component.literal(
                         getSpecies().getId().toUpperCase() + " Gordo: " + Math.min(nextFed, getFedGoal()) + " / " + getFedGoal()));
@@ -126,13 +254,19 @@ public class GordoSlimeEntity extends Mob {
                 popGordo(serverLevel);
             }
         }
-        return true;
     }
 
     private void popGordo(ServerLevel level) {
-        playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.3F);
+        playSound(McSlimeSounds.GORDO_ECHO_BURST.get(), 1.15F, 1.0F);
         level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.2, getZ(), 6, 0.8, 0.8, 0.8, 0.1);
 
+        if (getSpecies() == SlimeSpecies.GOLD) {   // SR2 Gold Gordo: a shower of gold plorts and emeralds, no slimes
+            level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.0, getZ(), new ItemStack(McSlimeItems.GOLD_PLORT.get(), 8)));
+            level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.2, getZ(), new ItemStack(net.minecraft.world.item.Items.EMERALD, 12)));
+            level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 1.2, getZ(), 40, 1.0, 1.0, 1.0, 0.2);
+            this.discard();
+            return;
+        }
         // Spawn 4 pure slimes
         EntityType<BaseSlimeEntity> slimeType = McSlimeEntities.getSlimeType(getSpecies());
         for (int i = 0; i < 4; i++) {
@@ -149,10 +283,24 @@ public class GordoSlimeEntity extends Mob {
         if (plort != null) {
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.0, getZ(), new ItemStack(plort, 6)));
         }
-        Item rewardToy = getSpecies() == SlimeSpecies.HONEY ? McSlimeItems.BUZZY_BEE.get() : McSlimeItems.BEACH_BALL.get();
+        Item rewardToy = McSlimeItems.getToyItem(getSpecies().getFavoriteToyId());
         level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.2, getZ(), new ItemStack(rewardToy)));
 
         this.discard();
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_GORDO_FEED) {
+            this.clientFeedAnimTicks = 20;
+            return;
+        }
+        super.handleEntityEvent(id);
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+        return McSlimeSounds.SLIME_SPLAT_HEAVY.get();
     }
 
     @Override
@@ -161,6 +309,7 @@ public class GordoSlimeEntity extends Mob {
         out.putString("Species", getSpecies().getId());
         out.putInt("Fed", getFedCount());
         out.putInt("Goal", getFedGoal());
+        out.putBoolean("GoalV2", true);
     }
 
     @Override
@@ -168,6 +317,8 @@ public class GordoSlimeEntity extends Mob {
         super.readAdditionalSaveData(in);
         setSpecies(SlimeSpecies.byId(in.getStringOr("Species", "pink")));
         setFedCount(in.getIntOr("Fed", 0));
-        setFedGoal(in.getIntOr("Goal", 30));
+        // Saves written before per-species goals stored a flat 30: migrate those to the species value.
+        if (in.getBooleanOr("GoalV2", false)) setFedGoal(in.getIntOr("Goal", goalFor(getSpecies())));
+        else setFedGoal(goalFor(getSpecies()));
     }
 }

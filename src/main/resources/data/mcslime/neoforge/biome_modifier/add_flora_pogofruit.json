@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_pogofruit",
+  "features": "mcslime:wild_pogofruit",
+  "step": "vegetal_decoration"
+}

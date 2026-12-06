@@ -23,6 +23,13 @@ repositories {
         name = 'Google Maven Central Mirror'
         url = 'https://maven-central.storage-download.googleapis.com/maven2'
     }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup('com.geckolib')
+        }
+    }
     mavenCentral()
 }
 
@@ -39,6 +46,9 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (System.getProperty('mcslime.captureStage')) {
+                systemProperty 'mcslime.captureStage', System.getProperty('mcslime.captureStage')
+            }
         }
 
         server {
@@ -80,6 +90,7 @@ configurations {
 }
 
 dependencies {
+    implementation 'com.geckolib:geckolib-neoforge-26.3:5.5.7'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

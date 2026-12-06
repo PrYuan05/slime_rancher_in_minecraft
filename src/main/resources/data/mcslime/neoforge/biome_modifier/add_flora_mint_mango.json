@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcslime:has_flora_mint_mango",
+  "features": "mcslime:wild_mint_mango",
+  "step": "vegetal_decoration"
+}
