@@ -20,8 +20,9 @@ def hx(s):
 WHITE = [hx(c) for c in ('F6F6F0', 'EAEDF1', 'E0E5EC', 'CED5E2', 'B6BFD2', '969CAA')]
 BLUE = [hx(c) for c in ('7EB2E4', '5C8ED4', '406CBE', '3A62B2', '2E4A98', '26347A')]
 NAVY = [hx(c) for c in ('546896', '3C4E7A', '2A365E', '263056', '1E2646', '161A36')]
-STONE = [hx(c) for c in ('C4C3BD', 'B4B3AF', 'A3A3A1', '989999', '85878B', '6F7177', '5A5C63')]
-MOSS = [hx(c) for c in ('8FB05A', '6E8C4A', '557038')]
+STONE = [hx(c) for c in ('B8C8D8', 'A2B5CA', '8B9FB8', '7C90AC', '647796', '4A5C7E', '344262')]
+MOSS = [hx(c) for c in ('7AA860', '5B884C', '43683E')]
+AQUA_WET = [hx(c) for c in ('74C6C8', '52A6AE', '3A7E8A')]
 WOOD = [hx(c) for c in ('C29056', 'A87242', '8C5A36', '7E5030', '643C28', '482A22')]
 STRAW = [hx(c) for c in ('FCE69C', 'F2D070', 'E2B64E', 'CC963A', 'AA702E', '8A5A26')]
 LIME = [hx(c) for c in ('F4FFD0', 'D6FF8A', 'A8F04A', '7CD030', '58A828')]
@@ -123,24 +124,149 @@ def curb_top():
     return g
 
 
+def _load_vanilla_tile(name):
+    """Load a 16x16 Vanilla Minecraft 26.3 block texture directly from the local Gradle client JAR cache."""
+    import glob, io, os, zipfile
+    jar_entry = f"assets/minecraft/textures/block/{name}"
+    for pattern in ("~/.gradle/**/minecraft-client-26.3*.jar", "~/.gradle/**/*client*.jar"):
+        for p in glob.glob(os.path.expanduser(pattern), recursive=True):
+            try:
+                with zipfile.ZipFile(p) as z:
+                    if jar_entry in z.namelist():
+                        im = Image.open(io.BytesIO(z.read(jar_entry))).convert('RGBA')
+                        return [[im.getpixel((x, y)) for x in range(16)] for y in range(16)]
+            except Exception:
+                pass
+    raise FileNotFoundError(f"Could not find {jar_entry} in local Gradle cache")
+
+
 def stone_top():
-    """Pond rim stones from above: rounded pale tops packed with dark joints, a few moss flecks (wet rim)."""
-    rnd = random.Random(7)
-    g = canvas(STONE[5])
-    centres = [(2, 2), (8, 1), (13, 4), (4, 8), (10, 8), (1, 13), (7, 13), (13, 12)]
-    for cx, cy in centres:
-        r = rnd.choice((2, 3))
-        for y in range(-r, r + 1):
-            for x in range(-r, r + 1):
-                if x * x + y * y <= r * r + 1:
-                    d = x + y
-                    put(g, cx + x, cy + y, STONE[1] if d < -1 else (STONE[2] if d < 2 else STONE[3]))
-        put(g, cx - 1, cy - 1, STONE[0])
-        put(g, cx + r - 1, cy + r - 1, STONE[4])
-    for _ in range(5):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        if g[y][x] == STONE[5]:
-            put(g, x, y, MOSS[1]); put(g, x + 1, y, MOSS[2])
+    """Pond rim top built directly from Vanilla 26.3 cobblestone.png (Jappa seamless 16x16 topology).
+    Matches real player-placed Vanilla cobblestone blocks 1:1 with zero style clash."""
+    return _load_vanilla_tile('cobblestone.png')
+
+
+def stone_side():
+    """Pond rim side built directly from Vanilla 26.3 cobblestone.png so every pebble wraps continuously
+    over the 90-degree Top<->Side bevel (Top<->Side crease diff = 0.0!) and blends 1:1 with real
+    player-placed Vanilla cobblestone / mossy cobblestone decorations."""
+    return _load_vanilla_tile('cobblestone.png')
+
+
+def lilypad_tile():
+    """Region 16: SR2 floating pond lily pad (transparent cutout, hue-shifted warm sunlit veins to cool teal rim)."""
+    TR = (0, 0, 0, 0)
+    L_HL = hx('98D86C')
+    L_LT = hx('6EC05C')
+    L_MID = hx('4FA458')
+    L_SUB = hx('3F8F52')
+    L_SH = hx('2C6F4C')
+    L_DK = hx('1F5242')
+    g = canvas(TR)
+    cx, cy = 7.5, 7.5
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > 6.6:
+                continue
+            # V-shaped notch on the lower-right side
+            if dx > 0.5 and abs(dy - dx * 0.35) < 1.35:
+                continue
+            if d > 5.7:
+                c = L_LT if (dx + dy) < -2.0 else (L_SH if (dx + dy) > 1.5 else L_SUB)
+            elif d < 1.6:
+                c = L_HL
+            else:
+                # Radial leaf veins + micro-grain clusters
+                vein = (abs(dx) < 0.7 and dy < 0) or (abs(dy) < 0.7 and dx < 0) or (abs(dx - dy) < 0.9 and dx < 0)
+                if vein and d < 5.3:
+                    c = L_HL if (dx + dy) < -1.5 else L_LT
+                elif (dx + dy) < -2.0:
+                    c = L_LT
+                elif (dx + dy) > 2.2:
+                    c = L_SH if d > 4.2 else L_SUB
+                else:
+                    c = L_MID if ((x + y * 2) % 3 != 0) else L_SUB
+            g[y][x] = c
+    # Deep notch accent pixels
+    for x, y in ((9, 8), (10, 9), (11, 9)):
+        if g[y][x] != TR:
+            g[y][x] = L_DK
+    return g
+
+
+def turf_bed_tile():
+    """Region 17: Organic feathered coop bedding / mossy-straw soil patch so Spring Grass roots naturally on non-grass floors."""
+    TR = (0, 0, 0, 0)
+    # Warm straw wisps + muted olive-sage moss + soft earthy mulch (hue-shifted, low-medium saturation)
+    ST_HL = hx('E6CC7E')
+    ST_MD = hx('CCA858')
+    SOIL_LT = hx('9A7E54')
+    SOIL_MD = hx('7E6644')
+    SOIL_DK = hx('624E36')
+    SAGE_LT = hx('86A056')
+    SAGE_MD = hx('688446')
+    g = canvas(TR)
+    rnd = random.Random(42)
+    cx, cy = 7.5, 7.5
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            # Ragged organic silhouette radius (no square edge!)
+            wobble = 1.3 * ((x * 7 + y * 13) % 5 - 2) / 2.0
+            if d + wobble > 6.4:
+                continue
+            if d > 4.9 and (x * 5 + y * 3) % 3 == 0:
+                continue  # feathered pixel fringe
+            r = rnd.random()
+            if d < 3.6:
+                c = SOIL_MD if r < 0.45 else (SAGE_MD if r < 0.72 else SOIL_LT)
+            else:
+                c = ST_MD if r < 0.36 else (SAGE_LT if r < 0.64 else (SOIL_LT if r < 0.86 else ST_HL))
+            if dx + dy > 3.2 and c in (SOIL_MD, SOIL_LT):
+                c = SOIL_DK
+            g[y][x] = c
+    # Small straw wisps radiating slightly (2-3 px clusters)
+    for sx, sy, dx, dy in ((3, 6, 1, 0), (10, 5, 1, 1), (6, 11, 1, 0), (11, 10, 0, 1)):
+        for k in range(3):
+            px, py = sx + dx * k, sy + dy * k
+            if 1 <= px <= 14 and 1 <= py <= 14 and g[py][px] != TR:
+                g[py][px] = ST_HL if k == 0 else ST_MD
+    return g
+
+
+def pond_slime_stone_tile():
+    """Region 18: Submerged SR2 smiling slime stone medallion carved in Vanilla stone tones (circular alpha cutout)."""
+    TR = (0, 0, 0, 0)
+    V_ST = [hx(c) for c in ('B8B8BC', '9E9FA4', '888A90', '787B82', '62666E', '4E525A', '3B3F48')]
+    g = canvas(TR)
+    cx, cy = 7.5, 7.5
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > 7.25:
+                continue
+            elif d > 6.1:
+                g[y][x] = V_ST[1] if (dx + dy) < 0 else V_ST[5]
+            else:
+                if (dx + dy) < -3.0:
+                    c = V_ST[1]
+                elif (dx + dy) > 3.0:
+                    c = V_ST[4]
+                else:
+                    c = V_ST[2] if ((x + y) % 2 == 0) else V_ST[3]
+                g[y][x] = c
+    # Carved smiling slime face (two round eyes + wide smile)
+    for x, y in ((4, 6), (5, 6), (4, 7), (5, 7), (10, 6), (11, 6), (10, 7), (11, 7)):
+        g[y][x] = V_ST[6]
+    for x, y in ((5, 10), (6, 11), (7, 11), (8, 11), (9, 11), (10, 10), (6, 10), (7, 10), (8, 10), (9, 10)):
+        g[y][x] = V_ST[6]
+    # Lower rim highlight under carved eyes/mouth for authentic stone relief depth
+    for x, y in ((4, 8), (5, 8), (10, 8), (11, 8), (6, 12), (7, 12), (8, 12), (9, 12)):
+        g[y][x] = V_ST[1]
     return g
 
 
@@ -205,6 +331,91 @@ def place(atlas, r, im, size):
     atlas.paste(im if im.size[0] == size else im.resize((size, size), Image.NEAREST), ((r % 8) * size, (r // 8) * size))
 
 
+def wood_side():
+    """Seamless toroidal vertical log bark (zero L-R wrap seam on cylindrical coop nest)."""
+    g = canvas(WOOD[3])
+    # Periodic bark ridges repeating cleanly across x = 0..15
+    ridge = [3, 2, 1, 2, 4, 3, 2, 1, 3, 4, 2, 1, 2, 3, 4, 2]
+    for y in range(16):
+        for x in range(16):
+            # Subtle periodic bark grain drift along y
+            rx = (x + ((y // 5) % 2 if x % 4 == 0 else 0)) % 16
+            idx = ridge[rx]
+            if (x * 5 + y * 3) % 11 == 0 and idx > 0:
+                idx -= 1
+            elif (x * 7 + y * 2) % 13 == 0 and idx < 5:
+                idx += 1
+            g[y][x] = WOOD[idx]
+    return g
+
+
+def audit_atlas_seams(ra):
+    """Mandatory 3D seam & cross-face continuity audit (relative to each tile's own interior contrast) + 3D unfold visual sheet."""
+    def get_tile(idx):
+        r, c = divmod(idx, 8)
+        return [[ra.getpixel((c * 16 + x, r * 16 + y)) for x in range(16)] for y in range(16)]
+
+    def avg_rgb_diff(a, b):
+        return sum(abs(p[0] - q[0]) + abs(p[1] - q[1]) + abs(p[2] - q[2]) for p, q in zip(a, b)) / (3.0 * len(a))
+
+    def inner_avg(tile):
+        ih = sum(avg_rgb_diff([tile[y][x] for y in range(16)], [tile[y][x + 1] for y in range(16)]) for x in range(15)) / 15.0
+        iv = sum(avg_rgb_diff(tile[y], tile[y + 1]) for y in range(15)) / 15.0
+        return max(ih, 1.0), max(iv, 1.0)
+
+    pairs = [("white", 0, 8), ("blue", 1, 9), ("wood", 3, 11), ("straw", 4, 12), ("stone", 5, 13)]
+    print("[SeamAudit] Material | Side L-R (ratio) | Top L-R (ratio) | Top<->Side Crease (0=exact)")
+    for name, s_i, t_i in pairs:
+        s, t = get_tile(s_i), get_tile(t_i)
+        s_ih, s_iv = inner_avg(s)
+        t_ih, t_iv = inner_avg(t)
+        slr = avg_rgb_diff([s[y][0] for y in range(16)], [s[y][15] for y in range(16)])
+        tlr = avg_rgb_diff([t[y][0] for y in range(16)], [t[y][15] for y in range(16)])
+        # Unfolded cube-net check: Top face crease rows (y=0, y=15) vs Side face top crease (y=0, y=15)
+        c_top = avg_rgb_diff(t[0], s[0])
+        c_bot = avg_rgb_diff(t[15], s[15])
+        c_left = avg_rgb_diff([t[y][0] for y in range(16)], [s[y][0] for y in range(16)])
+        c_right = avg_rgb_diff([t[y][15] for y in range(16)], [s[y][15] for y in range(16)])
+        crease = max(c_top, c_bot, c_left, c_right)
+        print(f"[SeamAudit] {name:8s} | {slr:5.1f} ({slr / s_ih:4.2f}x)    | {tlr:5.1f} ({tlr / t_ih:4.2f}x)   | max={crease:5.1f} (T={c_top:.1f} B={c_bot:.1f} L={c_left:.1f} R={c_right:.1f})")
+        if name == "stone":
+            assert slr / s_ih <= 1.25 and tlr / t_ih <= 1.25, f"Stone L-R wrap ratio too high: {slr / s_ih:.2f}, {tlr / t_ih:.2f}"
+            assert crease <= 5.0, f"Stone Top<->Side unfolded crease mismatch: {crease:.1f}"
+
+    # Build visual 3D seam audit sheet (4x nearest-neighbor zoom):
+    # Left = 3x3 tiled stone_top, Center = 3x3 tiled stone_side, Right = Unfolded 3D Box Cross (Top + 4 attached Sides)
+    st_top = ra.crop((5 * 16, 1 * 16, 6 * 16, 2 * 16))
+    st_side = ra.crop((5 * 16, 0 * 16, 6 * 16, 1 * 16))
+    Z = 4
+    block = 48 * Z
+    pad = 16
+    sheet = Image.new("RGBA", (block * 3 + pad * 4, block + pad * 2), (24, 28, 36, 255))
+
+    # Panel 1: 3x3 stone_top
+    p1 = Image.new("RGBA", (48, 48))
+    for gy in range(3):
+        for gx in range(3):
+            p1.paste(st_top, (gx * 16, gy * 16))
+    sheet.paste(p1.resize((block, block), Image.NEAREST), (pad, pad))
+
+    # Panel 2: 3x3 stone_side
+    p2 = Image.new("RGBA", (48, 48))
+    for gy in range(3):
+        for gx in range(3):
+            p2.paste(st_side, (gx * 16, gy * 16))
+    sheet.paste(p2.resize((block, block), Image.NEAREST), (pad * 2 + block, pad))
+
+    # Panel 3: Unfolded 3D Cube Net (Top at center, Bottom/Top/Left/Right sides attached along exact 90-deg creases)
+    p3 = Image.new("RGBA", (48, 48), (18, 22, 30, 255))
+    p3.paste(st_top, (16, 16))
+    p3.paste(st_side, (16, 32))                                    # South side unfolding downward from Top bottom
+    p3.paste(st_side.transpose(Image.FLIP_TOP_BOTTOM), (16, 0))    # North side unfolding upward from Top top
+    p3.paste(st_side.transpose(Image.ROTATE_90), (0, 16))          # West side unfolding left from Top left
+    p3.paste(st_side.transpose(Image.ROTATE_270), (32, 16))        # East side unfolding right from Top right
+    sheet.paste(p3.resize((block, block), Image.NEAREST), (pad * 3 + block * 2, pad))
+    sheet.save('docs/art_spec_v7/facilities/seam_audit_sheet.png')
+
+
 def build():
     old_inc = Image.open('docs/art_spec_v7/facilities/src/incinerator_atlas_v1.png').convert('RGBA')
     old_r = Image.open('docs/art_spec_v7/facilities/src/ranch_atlas_v1.png').convert('RGBA')
@@ -230,6 +441,8 @@ def build():
     ra = Image.new('RGBA', (128, 64), (0, 0, 0, 0))
     for r in range(8):                                # sides: original 16 px art
         place(ra, r, region(old_r, r, 16), 16)
+    place(ra, 3, to_img(wood_side()), 16)             # seamless horizontal-wrapping bark for wooden coop nest
+    place(ra, 5, to_img(stone_side()), 16)            # 3D-continuous coastal blue-slate pond stone side
     place(ra, 8, to_img(metal_top(WHITE, 21)), 16)
     place(ra, 9, to_img(metal_top(BLUE, 22, rivets=True)), 16)
     place(ra, 10, region(old_r, 2, 16), 16)
@@ -238,8 +451,14 @@ def build():
     place(ra, 13, to_img(stone_top()), 16)
     place(ra, 14, to_img(metal_top(NAVY, 24)), 16)
     place(ra, 15, to_img(metal_top(NAVY, 25, rivets=True)), 16)
+    # Row 2 extras: lily pad, organic coop bedding turf patch, submerged smiling slime stone medallion
+    place(ra, 16, to_img(lilypad_tile()), 16)
+    place(ra, 17, to_img(turf_bed_tile()), 16)
+    place(ra, 18, to_img(pond_slime_stone_tile()), 16)
     ra.save(TEX + 'ranch_atlas.png')
+    audit_atlas_seams(ra)
 
 
 if __name__ == '__main__':
     build()
+

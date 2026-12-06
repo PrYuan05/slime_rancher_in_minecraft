@@ -267,6 +267,11 @@ public final class McSlimeNetwork {
                 int n = com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
                 if (n == 0) return;
             }
+            case 15 -> {   // toggle minimal Decor Mode (hides default walls/rims/fake grass, keeps low-profile boundary markers)
+                boolean next = !zone.decorMode();
+                data.replaceZone(zone.withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.DECOR_MODE, next));
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.55F, next ? 1.18F : 0.92F);
+            }
             default -> { return; }
         }
         syncCorralZones(sl);
