@@ -1251,5 +1251,17 @@
   "pedia.mcslime.e.guide_controls.1": "V 裝備／收起 · 滾輪 選槽 · Alt + 滾輪 翻頁 · 左鍵 發射 · 右鍵 吸取 · 蹲下 + 右鍵 吸方塊 · G 脈衝波 · 空中按住空白鍵 噴射背包。",
   "pedia.mcslime.e.guide_controls.2.t": "牧場",
   "pedia.mcslime.e.guide_controls.2": "P 綠寶石錢包 · 手持規劃工具右鍵：牧場選單 · 空手右鍵：摸摸頭 · 蹲下 + 空手右鍵：夥伴模式。",
-  "message.mcslime.knocked_out": "你暈倒了！已送回重生點（真空槍損失了 %s 個槽內物品）。"
+  "message.mcslime.knocked_out": "你暈倒了！已送回重生點（真空槍損失了 %s 個槽內物品）。",
+  "block.mcslime.slime_bait": "史萊姆誘餌",
+  "block.mcslime.hydro_turret": "自動噴水砲台",
+  "block.mcslime.teleporter": "雙向傳送門",
+  "block.mcslime.market_link": "市場連線器",
+  "block.mcslime.refinery_link": "煉製廠連線器",
+  "message.mcslime.slime_bait.set": "史萊姆誘餌已設定為吸引 %s 食性史萊姆！",
+  "message.mcslime.slime_bait.status": "史萊姆誘餌運作中（目前篩選：%s）。手持水果、蔬菜或肉類右鍵即可切換。",
+  "message.mcslime.teleporter.channel": "傳送門頻道切換為 %s（目前共 %s 座連線）。",
+  "message.mcslime.teleporter.unlinked": "頻道 %s 尚無配對的另一座傳送門，請放置第二座並切換至相同頻道！",
+  "message.mcslime.teleporter.warped": "已透過 %s 傳送門傳送！",
+  "message.mcslime.market_link.sold": "市場連線器遠端售出 %s 個 %s，入帳 +%s 綠寶石！",
+  "message.mcslime.refinery_link.deposited": "煉製廠連線器已將 %s 個 %s 送入全球煉製廠（目前總數：%s）。"
 }

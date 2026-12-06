@@ -1251,5 +1251,17 @@
   "pedia.mcslime.e.guide_controls.1": "V equip / put away · Wheel pick tank · Alt + wheel next page · Left click shoot · Right click vacuum · Sneak + right click pull a block · G Pulse Wave · Space (in air) Jetpack.",
   "pedia.mcslime.e.guide_controls.2.t": "Ranch",
   "pedia.mcslime.e.guide_controls.2": "P Emerald Pouch · Right click with the Zoning Wrench: ranch menu · Empty-hand right click: pet a slime · Sneak + empty-hand right click: companion mode.",
-  "message.mcslime.knocked_out": "Knocked out! Returned to your respawn point (%s Vacpack items lost)."
+  "message.mcslime.knocked_out": "Knocked out! Returned to your respawn point (%s Vacpack items lost).",
+  "block.mcslime.slime_bait": "Slime Bait",
+  "block.mcslime.hydro_turret": "Hydro Turret",
+  "block.mcslime.teleporter": "Linked Teleporter",
+  "block.mcslime.market_link": "Market Link",
+  "block.mcslime.refinery_link": "Refinery Link",
+  "message.mcslime.slime_bait.set": "Slime Bait set to attract %s slimes!",
+  "message.mcslime.slime_bait.status": "Slime Bait active (filter: %s). Right-click with Fruit, Veggie, or Meat to tune.",
+  "message.mcslime.teleporter.channel": "Teleporter channel set to %s (%s linked).",
+  "message.mcslime.teleporter.unlinked": "No partner Teleporter found on channel %s. Place another and match its channel!",
+  "message.mcslime.teleporter.warped": "Warped through %s Teleporter!",
+  "message.mcslime.market_link.sold": "Market Link sold %sx %s for +%s Emeralds!",
+  "message.mcslime.refinery_link.deposited": "Refinery Link sent %sx %s to global Refinery (total: %s)."
 }

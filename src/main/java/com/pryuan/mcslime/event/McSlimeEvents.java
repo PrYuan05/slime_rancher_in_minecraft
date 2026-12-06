@@ -40,6 +40,7 @@ public final class McSlimeEvents {
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
             player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(player);
             com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZonesToPlayer(player);
         }
     }
@@ -48,9 +49,15 @@ public final class McSlimeEvents {
 
     @SubscribeEvent
     public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
-            com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
-            com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.tickCount % 5 == 0) {
+                com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
+                com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
+            }
+            if (player.tickCount % 20 == 0) {
+                com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(player);
+            }
+            com.pryuan.mcslime.vacpack.VacpackUpgrades.tickRegenerator(player);
         }
         // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
         if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()) {

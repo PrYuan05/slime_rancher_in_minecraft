@@ -166,6 +166,11 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SLIME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_MUSIC_BOX);
     public static final DeferredItem<BlockItem> GIANT_EGG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GIANT_EGG);
     public static final DeferredItem<BlockItem> TREASURE_POD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TREASURE_POD);
+    public static final DeferredItem<BlockItem> SLIME_BAIT_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_BAIT);
+    public static final DeferredItem<BlockItem> HYDRO_TURRET_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.HYDRO_TURRET);
+    public static final DeferredItem<BlockItem> TELEPORTER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TELEPORTER);
+    public static final DeferredItem<BlockItem> MARKET_LINK_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MARKET_LINK);
+    public static final DeferredItem<BlockItem> REFINERY_LINK_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY_LINK);
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
     public static final DeferredItem<BlockItem> CUBERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_SAPLING);

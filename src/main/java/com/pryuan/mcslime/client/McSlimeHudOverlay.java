@@ -47,18 +47,19 @@ public final class McSlimeHudOverlay {
             if (!off.isEmpty()) card(gui, mc, x0 - 29, y0, false, false, false, off, false, "", cap, vac);
             return;
         }
-        int cards = vac.hasWaterTank() ? 5 : 4;
+        int activeSlots = vac.getActiveSlotCount();
+        int cards = vac.hasWaterTank() ? (activeSlots + 1) : activeSlots;
         final int CW = 32, CH = 44, GAP = 5;
         int total = cards * CW + (cards - 1) * GAP;
         int x0 = (gui.guiWidth() - total) / 2;
         int y0 = gui.guiHeight() - CH - 12;      // in the hotbar's place; the stat bars move up above the cards
         for (int i = 0; i < cards; i++) {
-            boolean water = i == 4;
+            boolean water = i == activeSlots;
             int hb = water ? -1 : com.pryuan.mcslime.vacpack.VacHotbar.hotbarIndex(player, vac, i);
             ItemStack st = water ? ItemStack.EMPTY : player.getInventory().getItem(hb);
             boolean selected = vac.getSelectedSlot() == i;
             card(gui, mc, x0 + i * (CW + GAP), y0 - (selected ? 5 : 0), true, selected,
-                    !water && com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(hb), st, water, water ? "~" : String.valueOf(hb + 1), cap, vac);
+                    !water && com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(hb, vac), st, water, water ? "~" : String.valueOf(hb + 1), cap, vac);
         }
         // page tabs: small numbered tabs stacked on the left of the cards (Alt + wheel flips)
         for (int p = 0; p < VacpackInventoryModel.PAGES; p++) {

@@ -8,6 +8,7 @@ import java.util.Arrays;
  */
 public class VacpackInventoryModel {
     public static final int VAC_SLOT_COUNT = 4;
+    public static final int MAX_VAC_SLOT_COUNT = 6;
     public static final int WATER_SLOT_INDEX = 4;
     public static final int TOTAL_SLOTS = 5;
 
@@ -25,23 +26,36 @@ public class VacpackInventoryModel {
         }
     }
 
-    private final VacSlot[] slots = new VacSlot[VAC_SLOT_COUNT];
+    private final VacSlot[] slots = new VacSlot[MAX_VAC_SLOT_COUNT];
     private int waterAmount = 0;
     private int selectedSlot = 0;
 
     // Upgrade progression
-    private int tankLevel = 0; // 0 -> 20, 1 -> 40, 2 -> 60, 3 -> 100
+    private int tankLevel = 0; // 0 -> 32, 1 -> 48, 2 -> 64, 3 -> 99
     private boolean hasWaterTank = false;
     private boolean hasJetpack = false;
     private boolean hasPulseWave = false;
     private boolean hasCompanionWhistle = false;
+    // SR2 M2 Upgrades
+    private int heartModuleLevel = 0; // 0..4 (+4 max HP per level)
+    private int regeneratorLevel = 0; // 0..2 (faster passive regen)
+    private int dashBootsLevel = 0;   // 0..2 (+15% movement speed per level)
+    private int extraTankLevel = 0;   // 0..2 (4 -> 5 -> 6 active vac slots)
     /** Equipped (SR2 style): the Vacpack stays in hand and its slots replace the hotbar. */
     private boolean equipped = false;
 
     public VacpackInventoryModel() {
-        for (int i = 0; i < VAC_SLOT_COUNT; i++) {
+        for (int i = 0; i < MAX_VAC_SLOT_COUNT; i++) {
             slots[i] = new VacSlot();
         }
+    }
+
+    public int getActiveSlotCount() {
+        return VAC_SLOT_COUNT + extraTankLevel;
+    }
+
+    public int getWaterSlotIndex() {
+        return getActiveSlotCount();
     }
 
     public int getSlotCapacity() {
@@ -64,14 +78,14 @@ public class VacpackInventoryModel {
     }
 
     public VacSlot getSlot(int index) {
-        return slots[Math.max(0, Math.min(VAC_SLOT_COUNT - 1, index))];
+        return slots[Math.max(0, Math.min(MAX_VAC_SLOT_COUNT - 1, index))];
     }
 
     public VacSlot[] getSlots() {
         return slots;
     }
 
-    /** Clears all 4 normal vacuum tank slots (used on SR2 Knockout), preserving upgrades and water tank. */
+    /** Clears all active vacuum tank slots (used on SR2 Knockout), preserving upgrades and water tank. */
     public int clearVacSlots() {
         int lost = 0;
         for (VacSlot slot : slots) {
@@ -88,7 +102,8 @@ public class VacpackInventoryModel {
     }
 
     public void setSelectedSlot(int slot) {
-        int maxIdx = hasWaterTank ? WATER_SLOT_INDEX : (VAC_SLOT_COUNT - 1);
+        int active = getActiveSlotCount();
+        int maxIdx = hasWaterTank ? active : (active - 1);
         if (slot < 0) {
             this.selectedSlot = maxIdx;
         } else if (slot > maxIdx) {
@@ -99,31 +114,48 @@ public class VacpackInventoryModel {
     }
 
     public void cycleSlot(int delta) {
-        int count = hasWaterTank ? TOTAL_SLOTS : VAC_SLOT_COUNT;
+        int active = getActiveSlotCount();
+        int count = hasWaterTank ? (active + 1) : active;
         this.selectedSlot = Math.floorMod(this.selectedSlot + delta, count);
     }
 
     public boolean isWaterSlotSelected() {
-        return hasWaterTank && selectedSlot == WATER_SLOT_INDEX;
+        return hasWaterTank && selectedSlot == getWaterSlotIndex();
     }
 
-    /**
-     * Tries to insert {@code amount} of {@code entryId} into matching existing slot first,
-     * then into the currently selected empty slot, then into the first empty slot.
-     *
-     * @return how many items/slimes were actually stored.
-     */
-    /** True if at least one more of {@code entryId} would fit (matching slot with room, or any empty slot). */
+    /** True if at least one more of {@code entryId} would fit (matching slot with room, or any empty active slot). */
     public boolean canInsert(String entryId) {
         int cap = getSlotCapacity();
-        for (VacSlot slot : slots) {
-            if (entryId.equals(slot.entryId)) return slot.count < cap;
+        int active = getActiveSlotCount();
+        for (int i = 0; i < active; i++) {
+            if (entryId.equals(slots[i].entryId)) return slots[i].count < cap;
         }
-        for (VacSlot slot : slots) {
-            if (slot.isEmpty()) return true;
+        for (int i = 0; i < active; i++) {
+            if (slots[i].isEmpty()) return true;
         }
         return false;
     }
+
+    public int getHeartModuleLevel() { return heartModuleLevel; }
+    public void setHeartModuleLevel(int level) { this.heartModuleLevel = Math.max(0, Math.min(4, level)); }
+    public double getMaxHealthBonus() { return heartModuleLevel * 4.0D; }
+
+    public int getRegeneratorLevel() { return regeneratorLevel; }
+    public void setRegeneratorLevel(int level) { this.regeneratorLevel = Math.max(0, Math.min(2, level)); }
+    public int getRegenIntervalTicks() {
+        return switch (regeneratorLevel) {
+            case 1 -> 60;
+            case 2 -> 30;
+            default -> 0;
+        };
+    }
+
+    public int getDashBootsLevel() { return dashBootsLevel; }
+    public void setDashBootsLevel(int level) { this.dashBootsLevel = Math.max(0, Math.min(2, level)); }
+    public double getSpeedBonusMultiplier() { return dashBootsLevel * 0.15D; }
+
+    public int getExtraTankLevel() { return extraTankLevel; }
+    public void setExtraTankLevel(int level) { this.extraTankLevel = Math.max(0, Math.min(2, level)); }
 
     public int tryInsert(String entryId, int amount) {
         if (entryId == null || entryId.isEmpty() || amount <= 0) return 0;

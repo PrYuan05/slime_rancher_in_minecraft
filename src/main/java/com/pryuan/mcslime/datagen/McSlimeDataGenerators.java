@@ -24,7 +24,10 @@ public final class McSlimeDataGenerators {
         PackOutput output = event.getGenerator().getPackOutput();
 
         RegistrySetBuilder reloadableBuilder = new RegistrySetBuilder()
-                .add(Registries.LOOT_TABLE, McSlimeTreasurePodLoot::bootstrap);
+                .add(Registries.LOOT_TABLE, ctx -> {
+                    McSlimeTreasurePodLoot.bootstrap(ctx);
+                    McSlimeGadgetData.bootstrapLoot(ctx);
+                });
 
         event.addProvider(DatapackBuiltinEntriesProvider.forReloadableLayer(
                 output,
@@ -33,5 +36,7 @@ public final class McSlimeDataGenerators {
                 event.getReloadableLookupProvider(),
                 reloadableBuilder,
                 Set.of(McSlimeMod.MODID)));
+
+        event.addProvider(new McSlimeGadgetData.ModelAssetsProvider(output));
     }
 }

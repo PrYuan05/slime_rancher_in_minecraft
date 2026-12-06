@@ -82,6 +82,18 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.CrystalSpikeBlock> CRYSTAL_SPIKE =
             BLOCKS.registerBlock("crystal_spike", com.pryuan.mcslime.block.CrystalSpikeBlock::new);
 
+    // SR2 Science Gadgets (M2)
+    public static final DeferredBlock<com.pryuan.mcslime.block.SlimeBaitBlock> SLIME_BAIT =
+            BLOCKS.registerBlock("slime_bait", com.pryuan.mcslime.block.SlimeBaitBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.HydroTurretBlock> HYDRO_TURRET =
+            BLOCKS.registerBlock("hydro_turret", com.pryuan.mcslime.block.HydroTurretBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.TeleporterBlock> TELEPORTER =
+            BLOCKS.registerBlock("teleporter", com.pryuan.mcslime.block.TeleporterBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.MarketLinkBlock> MARKET_LINK =
+            BLOCKS.registerBlock("market_link", com.pryuan.mcslime.block.MarketLinkBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RefineryLinkBlock> REFINERY_LINK =
+            BLOCKS.registerBlock("refinery_link", com.pryuan.mcslime.block.RefineryLinkBlock::new);
+
     // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =
             BLOCKS.registerBlock("hanging_pogofruit", p -> new HangingFruitBlock(McSlimeItems.POGOFRUIT, p));

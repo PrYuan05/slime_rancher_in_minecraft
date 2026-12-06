@@ -1,0 +1,13 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:refinery_link"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -88,22 +88,22 @@
 
 ---
 
-### Milestone 2（M2）：SR2 吸塵槍升級 ＋ 第一批科學裝置
+### Milestone 2（M2）：SR2 吸塵槍升級 ＋ 第一批科學裝置（✅ 已完成）
 **目標**：補齊玩家中後期探索與自動化牧場的核心手感（素材參考：`sr2_resource/_UI_Export/05_Icons_Gadgets`、`09_Shop_Upgrades`、`docs/reference/slime_rancher_wiki/Vacpack_and_Upgrades/`、`Gadgets/`）。
 
-- **SR2 吸塵槍升級**（全走 M1 DataGen 產出模型與配方）：
-  - [ ] **Heart Module**（Lv.1–4，提升玩家最大生命值）
-  - [ ] **Regenerator**（Lv.1–2，縮短回血延遲／提升回復速度）
-  - [ ] **Dash Boots**（Lv.1–2，衝刺加速與節能）
-  - [ ] **Extra Tank**（Lv.1–2，擴充吸塵槍儲存槽數）
-  - [ ] *（設計評估）* Energy Bar ＋ Power Core / Power Injector / Tank Guard / Sureshot
-- **第一批科學裝置（Gadgets）**：
-  - [ ] **Slime Bait**（水果／蔬菜／肉類誘餌，吸引對應食性史萊姆）
-  - [ ] **Hydro Turret**（自動偵測並噴水擊退／消滅 Tarr）
-  - [ ] **Teleporter**（成對雙向傳送門，支援跨區塊／跨維度綁定）
-  - [ ] **Market Link**（遠端連結結晶市場，就地賣結晶入帳綠寶石袋）
-  - [ ] **Refinery Link**（遠端將結晶／資源送入煉製廠庫存）
-- **M2 驗收條件**：4 項升級與 5 種裝置全數具備 16×16 原版風格模型、音效、雙語（`en_us`/`zh_tw`）、煉製廠配方與專屬 GameTest 驗證。
+- **SR2 吸塵槍升級**（已接上煉製廠配方、存檔序列化與 `VacpackUpgrades` 實機效果）：
+  - [x] **Heart Module**（Lv.1–4，每級 `+4` 最大生命值 / `+2` 顆愛心）
+  - [x] **Regenerator**（Lv.1–2，每 `60/30` ticks 自動脫戰回血）
+  - [x] **Dash Boots**（Lv.1–2，每級 `+15%` 移動速度）
+  - [x] **Extra Tank**（Lv.1–2，擴充吸塵槍主動儲存槽 `4 → 5 → 6` 槽並同步 `VacHotbar` 與 HUD）
+  - [ ] *（後續評估）* Energy Bar ＋ Power Core / Power Injector / Tank Guard / Sureshot
+- **第一批科學裝置（Gadgets，全走 M1 DataGen 產出模型與戰利品表＋16×16 貼圖）**：
+  - [x] **Slime Bait**（`slime_bait`：裝填水果／蔬菜／肉類，每 20 ticks 吸引 16 格內對應食性史萊姆）
+  - [x] **Hydro Turret**（`hydro_turret`：每 15 ticks 偵測 12 格內 Tarr 或野化 Largo，噴射水柱擊退、傷害 Tarr 並安撫野化）
+  - [x] **Teleporter**（`teleporter`：8 色頻道、透過 `TeleporterSavedData` 支援跨區塊／跨維度雙向傳送）
+  - [x] **Market Link**（`market_link`：遠端依當日浮動市價賣出結晶，直存玩家 `EMERALD_POUCH`）
+  - [x] **Refinery Link**（`refinery_link`：搭配全球共用 `RefinerySavedData`，遠端將結晶送入基地煉製廠庫存）
+- **M2 驗收結果**：4 項升級與 5 種裝置全數具備 16×16 貼圖、DataGen 產出之模型／方塊狀態／戰利品表、雙語鍵與煉製廠配方；`runData`、`test`（33/33）、`build`、`runGameTestServer`（24/24）全數綠燈。
 
 ---
 

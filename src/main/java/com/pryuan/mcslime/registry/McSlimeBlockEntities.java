@@ -65,5 +65,17 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.SILO.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.SlimeBaitBlockEntity>> SLIME_BAIT =
+            BLOCK_ENTITIES.register("slime_bait", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.SlimeBaitBlockEntity::new,
+                    McSlimeBlocks.SLIME_BAIT.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.HydroTurretBlockEntity>> HYDRO_TURRET =
+            BLOCK_ENTITIES.register("hydro_turret", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.HydroTurretBlockEntity::new,
+                    McSlimeBlocks.HYDRO_TURRET.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }
