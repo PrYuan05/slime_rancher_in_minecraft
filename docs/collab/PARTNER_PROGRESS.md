@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-06 04:46:43 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-06 04:49:22 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `f6fa37b` (`f6fa37b29241da7d420c957fe5566df9d8571d24`)
+- **HEAD Commit**: `304bb30` (`304bb30e12f678402c047dd3cfe821c40d5ac75c`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -148,6 +148,7 @@ M docs/collab/PARTNER_PROGRESS.md
 ```
 
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `304bb30` (2026-12-06) docs: partner auto-sync telemetry — Claude
 - `f6fa37b` (2026-12-06) fix: walls stand on partial blocks' real surface; liquid slimes walk over low ash instead of hopping — Claude
 - `0d82692` (2026-12-06) docs: update partner todo with wall/ash/fringe changes — Claude
 - `fad9066` (2026-12-05) docs: partner auto-sync telemetry — Claude
@@ -157,5 +158,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `e96d191` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `1f49f51` (2026-12-05) fix: ash fringe only on faces not bordering the dirt below — Claude
 - `bb5fd35` (2026-12-05) docs: partner auto-sync telemetry — Claude
-- `2159260` (2026-12-05) fix: ash side uses side tile with inset UVs (no flicker/stretch); fringe where ash meets dirt — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
