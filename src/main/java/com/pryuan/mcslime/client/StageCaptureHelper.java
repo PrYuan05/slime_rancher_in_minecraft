@@ -124,7 +124,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
+            } else if ("review_vachotbar".equals(CAPTURE_STAGE) || "review_pedia".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_fly".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -221,6 +221,8 @@ public final class StageCaptureHelper {
             tickStageRefinery(mc, server, t);
         } else if ("review_vachotbar".equals(CAPTURE_STAGE)) {
             tickStageVacHotbar(mc, server, t);
+        } else if ("review_pedia".equals(CAPTURE_STAGE)) {
+            tickStagePedia(mc, server, t);
         } else if ("review_fly".equals(CAPTURE_STAGE)) {
             tickStageFly(mc, server, t);
         } else if ("review_shotfx".equals(CAPTURE_STAGE)) {
@@ -1722,6 +1724,84 @@ public final class StageCaptureHelper {
             grab(mc, "refinery_next.png");
         } else if (t == 82) {
             mc.stop();
+        }
+    }
+
+    // Partner：SR2 風格圖鑑（9 分頁 + 懸浮卡）與 HUD（目標卡、錢包／日期、真空槍分頁），英文與繁中各一輪。
+    // -Dmcslime.captureStage=review_pedia
+    private static final String[] PEDIA_TABS = {"slimes", "plorts", "food", "toys", "chickens", "ranch", "tech", "world", "guides"};
+
+    private static void tickStagePedia(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            setCamera(server, 0.5, groundY, 1.9, 180.0F, 32.0F);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.setHealth(15.0F);
+                p.getFoodData().setFoodLevel(17);
+                p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.SLIMEPEDIA.get()));
+                p.getInventory().setItem(5, com.pryuan.mcslime.vacpack.VacHotbar.toStack("item:mcslime:pink_plort", 12));
+                p.getInventory().setItem(6, com.pryuan.mcslime.vacpack.VacHotbar.toStack("slime:honey", 2));
+                p.getInventory().setItem(7, com.pryuan.mcslime.vacpack.VacHotbar.toStack("item:mcslime:pogofruit", 6));
+                p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH).deposit(1250);
+                p.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
+                spawnStudioSlime(level, McSlimeEntities.PINK_SLIME.get(), 0.5, groundY, 0.2, SlimeExpression.HAPPY);
+                for (Entity e : level.getAllEntities()) if (e instanceof BaseSlimeEntity b) { b.setHunger(45); b.setAgitation(20); }
+            });
+            setLanguage(mc, "en_us");
+        } else if (t == 300) {
+            setLanguage(mc, "zh_tw");
+        }
+        int base = t >= 400 ? 400 : t >= 100 ? 100 : -1;
+        if (base < 0) return;
+        String lang = base == 100 ? "en" : "zh";
+        int u = t - base;
+        if (u == 0) mc.gui.setScreen(null);
+        else if (u == 4) grab(mc, "pedia_hud_normal_" + lang + ".png");
+        else if (u == 6) server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+        else if (u == 16) grab(mc, "pedia_hud_vac_" + lang + ".png");
+        else if (u == 18) {
+            server.execute(() -> com.pryuan.mcslime.item.VacpackItem.toggleEquip(server.getPlayerList().getPlayers().getFirst()));
+            mc.gui.setScreen(new com.pryuan.mcslime.client.screen.SlimepediaScreen(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.SLIMES));
+        } else if (u >= 24 && u < 24 + PEDIA_TABS.length * 8) {
+            int k = (u - 24) / 8, step = (u - 24) % 8;
+            if (step == 0 && k > 0) pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            if (step == 2 && k % 2 == 1) pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+            if (step == 3 && mc.gui.screen() instanceof com.pryuan.mcslime.client.screen.SlimepediaScreen ps) {
+                int[] c = ps.cellCenter(k % 3 + 4);   // hover a cell on the second grid row
+                moveMouse(mc, c[0], c[1]);
+            }
+            if (step == 6) grab(mc, "pedia_" + PEDIA_TABS[k] + "_" + lang + ".png");
+        } else if (base == 400 && u == 24 + PEDIA_TABS.length * 8 + 4) {
+            mc.options.save();   // ends on zh_tw, this run folder's language
+            mc.stop();
+        }
+    }
+
+    private static void setLanguage(Minecraft mc, String code) {
+        mc.gui.setScreen(null);
+        mc.options.languageCode = code;
+        mc.getLanguageManager().setSelected(code);
+        mc.reloadResourcePacks();
+    }
+
+    /** Puts the (GUI-scaled) mouse at (x, y) for hover shots. */
+    private static void moveMouse(Minecraft mc, int x, int y) {
+        double scale = mc.getWindow().getScreenWidth() / (double) mc.getWindow().getGuiScaledWidth();
+        double sx = (x + 0.5) * scale, sy = (y + 0.5) * scale;
+        try {
+            var fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            var fy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            fx.setAccessible(true);
+            fy.setAccessible(true);
+            fx.setDouble(mc.mouseHandler, sx);
+            fy.setDouble(mc.mouseHandler, sy);
+        } catch (ReflectiveOperationException e) {
+            McSlimeMod.LOGGER.warn("[PediaCheck] could not move mouse: {}", e.toString());
         }
     }
 

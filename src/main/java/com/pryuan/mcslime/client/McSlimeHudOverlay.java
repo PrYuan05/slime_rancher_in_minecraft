@@ -24,18 +24,9 @@ public final class McSlimeHudOverlay {
         Player player = mc.player;
         if (player == null || mc.gui.hud.isHidden()) return;   // F1 hides our HUD too
 
-        // 1. Emerald Coin Pouch balance pill (top-right corner)
-        long balance = player.getData(McSlimeAttachments.EMERALD_POUCH).getBalance();
+        // 1. Emerald pouch + day chip live in TargetInfoHud (top-right floating cards).
         boolean holdingVac = player.getMainHandItem().is(McSlimeItems.VACPACK.get())
                 || player.getOffhandItem().is(McSlimeItems.VACPACK.get());
-
-        if (balance > 0 || holdingVac) {
-            int w = gui.guiWidth();
-            String balText = "◆ " + balance + " E";
-            gui.fill(w - 87, 7, w - 7, 25, 0xFFD6C391);
-            gui.fill(w - 86, 8, w - 8, 24, 0xFFF6EBCB);
-            gui.text(mc.font, Component.literal(balText), w - 80, 12, 0xFF3E8A4E, false);
-        }
 
         // 2. Hotbar, SR2 style. Normal: the vanilla hotbar is drawn as 9 compact cream cards (works like vanilla;
         //    slots 6-9 = the Vacpack's storage, teal frame). Vacpack equipped (V): the big video-style cards, one
@@ -69,8 +60,14 @@ public final class McSlimeHudOverlay {
             card(gui, mc, x0 + i * (CW + GAP), y0 - (selected ? 5 : 0), true, selected,
                     !water && com.pryuan.mcslime.vacpack.VacHotbar.isVacSlot(hb), st, water, water ? "~" : String.valueOf(hb + 1), cap, vac);
         }
-        for (int p = 0; p < VacpackInventoryModel.PAGES; p++) {   // page dots
-            roundRect(gui, gui.guiWidth() / 2 - 9 + p * 12, y0 + CH + 12, 6, 3, p == vac.getPage() ? 0xFF2BB5C9 : 0xFFD6C391);
+        // page tabs: small numbered tabs stacked on the left of the cards (Alt + wheel flips)
+        for (int p = 0; p < VacpackInventoryModel.PAGES; p++) {
+            boolean on = p == vac.getPage();
+            int tx = x0 - 16 + (on ? -2 : 0), ty = y0 + 4 + p * 14;
+            SrDraw.roundBox(gui, tx, ty + 1, tx + 12, ty + 13, 3, on ? 0xFF1E8C9C : 0xFFB8A57A);
+            SrDraw.roundBox(gui, tx, ty, tx + 12, ty + 12, 3, on ? 0xFF2BB5C9 : 0xFFF6EBCB);
+            String n = PAGE_LABELS[Math.min(p, PAGE_LABELS.length - 1)];
+            gui.text(mc.font, n, tx + 6 - mc.font.width(n) / 2, ty + 2, on ? 0xFFFFFFFF : 0xFF8A7B58, false);
         }
     }
 
@@ -148,6 +145,8 @@ public final class McSlimeHudOverlay {
             gui.fill(x + s - 1 - i, y + i, x + s + 1 - i, y + i + 2, argb);
         }
     }
+
+    private static final String[] PAGE_LABELS = {"1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     private static final java.util.Map<Identifier, Boolean> FLAT_TEX = new java.util.HashMap<>();
 

@@ -215,6 +215,7 @@ public class McSlimeClient {
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(McSlimeMod.id("vacpack_hud"), McSlimeHudOverlay::render);
         event.registerAboveAll(McSlimeMod.id("stat_bars"), StatBarsHud::render);
+        event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
     }
 
     private void onClientTick(ClientTickEvent.Post event) {
