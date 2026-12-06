@@ -99,7 +99,12 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "mcslime:wild_node_geyser",
+      "mcslime:wild_node_hive",
+      "mcslime:wild_node_mineral",
+      "mcslime:wild_phase_lemon",
+      "mcslime:wild_turbo_tater"
     ],
     []
   ],

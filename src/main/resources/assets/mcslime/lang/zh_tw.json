@@ -1361,8 +1361,8 @@
   "pedia.mcslime.e.world_powderfall_bluffs.intro": "冰封的高山雪原，棲息著劍齒、夢眠、極速與棉花史萊姆。",
   "pedia.mcslime.e.world_powderfall_bluffs.1.t": "區域資源",
   "pedia.mcslime.e.world_powderfall_bluffs.1": "可從雪地節點採集完美雪花、史萊姆化石、陽光樹液與蜂王乳。",
-  "pedia.mcslime.e.world_rainbow_island.name": "彩虹島獨立維度",
-  "pedia.mcslime.e.world_rainbow_island.intro": "不覆寫原版主世界的獨立維度，完整匯聚五大 SR2 生態域。",
-  "pedia.mcslime.e.world_rainbow_island.1.t": "前往方式與採集",
-  "pedia.mcslime.e.world_rainbow_island.1": "輸入 /mcslime island 或透過成對雙向傳送門往返主世界與彩虹島，並從礦脈、間歇泉與野蜂巢節點採集全部 21 種 SR2 資源。"
+  "pedia.mcslime.e.world_rainbow_island.name": "彩虹島生態域（TerraBlender）",
+  "pedia.mcslime.e.world_rainbow_island.intro": "透過 TerraBlender 無縫融入主世界的五大 SR2 生態域，與 Terralith／BOP 和平共存。",
+  "pedia.mcslime.e.world_rainbow_island.1.t": "探索與採集",
+  "pedia.mcslime.e.world_rainbow_island.1": "在主世界自然探索或輸入 /mcslime island [生態域名] 立即傳送至彩虹原野、星光海岸、餘燼山谷、粉雪斷崖或灰色迷宮，採集野生果樹、作物與全部 21 種 SR2 資源節點。"
 }

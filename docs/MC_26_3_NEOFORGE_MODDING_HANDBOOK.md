@@ -418,7 +418,18 @@ flowchart TD
 
 - **優先順序**：
   1. 若只需在原版生態域生成史萊姆、野果樹、野生蔬菜與神殿結構，一律用 **`BiomeModifier`**（`neoforge:add_spawns`、`neoforge:add_features`）與標準 `worldgen/structure_set/`。
-  2. 若要新增多個專屬生態域（如 Rainbow Fields、Starlight Strand、Ember Valley、Powderfall Bluffs），優先評估 **TerraBlender 軟依賴**（有裝則注入主世界，沒裝退回原版生態域生怪）或 **獨立維度（Rainbow Island Dimension）**，徹底淘汰 `world_preset/normal.json` 覆寫。
+  2. 若要新增多個專屬生態域（如 Rainbow Fields、Starlight Strand、Ember Valley、Powderfall Bluffs、Grey Labyrinth），採用 **TerraBlender 26.3（`maven.modrinth:terrablender:Vmc9zVfq`）** 的 `Region`（`RegionType.OVERWORLD`）＋ **`MaterialRuleManager.addRules(...)`**（注意：MC 26.3 已將舊版 `SurfaceRules` / `SurfaceRuleManager` 更名為 **`net.minecraft.world.level.levelgen.material.MaterialRules`** 與 **`terrablender.api.MaterialRuleManager`**）。
+
+### 8.3 TerraBlender ＋ Terralith/BOP 聯調與 Worldgen 長期糾錯 SOP
+為避免世界生成模組最常見的三類致命隱患，專案強制執行三道長期防線：
+1. **防線 1（JUnit 靜態防呆）**：每次修改任一生態域 JSON，必須跑完 `M3WorldgenAndResourcesTest`：
+   - 嚴禁出現 `data/minecraft/worldgen/world_preset/normal.json` 覆寫。
+   - **Feature 拓撲 DAG 無循環檢核**：所有同維度生態域的 11 個生成步驟內，共用 feature（例如 `ore_diamond` 永遠在 `ore_lapis` 之前，`mcslime:wild_*` 一律按字母序排列）絕對不可出現反序循環，否則區塊生成必觸發 `FeatureSorter` 崩潰。
+   - 每個在 `biome/*.json` 引用的 `mcslime:*` placed_feature 與 feature 檔案必須 100% 存在。
+2. **防線 2（GameTest 實機防線）**：`testBiomesRegistered` 於 `runGameTestServer` 驗證全部 5 大生態域已載入 `Registries.BIOME`、TerraBlender `overworld_region` 已註冊、`MaterialRules` 可正常建構，且 `ResourceNodePatchFeature` 可實機放置充能節點。
+3. **防線 3（視覺與聯調抽樣 SOP）**：開新世界後依序測試 `/mcslime island rainbow_fields`、`starlight_strand`、`ember_valley`、`powderfall_bluffs`、`grey_labyrinth`，對照雲端 `slime_rancher_wiki`（`1mUMCrj5rkDWmY2MS2ZdHFo_Dt3-EU6po`）貼圖與本機 `Locations/` 檢查：
+   - 地表 `MaterialRules` 必須帶 `waterBlockCheck(-1, 0)` 保護水底，陡坡用 `steep()` 露出原版岩／冰層（Terralith 手法）。
+   - 與 Terralith / Biomes O' Plenty 並存時，若生態域過密可調降 `RainbowIslandRegion.DEFAULT_WEIGHT`（預設 `4` → `2`）。
 
 ---
 

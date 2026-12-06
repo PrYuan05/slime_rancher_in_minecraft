@@ -301,28 +301,43 @@ public final class McSlimeEvents {
                                             return 1;
                                         })))
                         .then(net.minecraft.commands.Commands.literal("island")
-                                .executes(ctx -> {
-                                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
-                                    var islandKey = net.minecraft.resources.ResourceKey.create(
-                                            net.minecraft.core.registries.Registries.DIMENSION,
-                                            McSlimeMod.id("rainbow_island"));
-                                    boolean inIsland = sp.level().dimension().equals(islandKey);
-                                    ServerLevel dest = sp.level().getServer().getLevel(
-                                            inIsland ? net.minecraft.world.level.Level.OVERWORLD : islandKey);
-                                    if (dest == null) {
-                                        ctx.getSource().sendFailure(Component.literal("Rainbow Island dimension is not loaded."));
-                                        return 0;
-                                    }
-                                    int x = sp.getBlockX(), z = sp.getBlockZ();
-                                    dest.getChunk(x >> 4, z >> 4);
-                                    int y = dest.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                                    sp.teleportTo(dest, x + 0.5, Math.max(66, y + 1), z + 0.5,
-                                            java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            inIsland ? "Returned to Overworld!" : "Warped to Rainbow Island!"), true);
-                                    return 1;
-                                }))
+                                .executes(ctx -> teleportToRainbowBiome(ctx.getSource(), null))
+                                .then(net.minecraft.commands.Commands.argument("biome", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .executes(ctx -> teleportToRainbowBiome(
+                                                ctx.getSource(),
+                                                com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "biome")))))
         );
+    }
+
+    private static int teleportToRainbowBiome(net.minecraft.commands.CommandSourceStack src, String biomeName)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer sp = src.getPlayerOrException();
+        ServerLevel overworld = sp.level().getServer().overworld();
+        java.util.function.Predicate<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> predicate;
+        if (biomeName == null || biomeName.isBlank()) {
+            predicate = holder -> holder.unwrapKey()
+                    .map(k -> McSlimeMod.MODID.equals(k.identifier().getNamespace()))
+                    .orElse(false);
+        } else {
+            String target = biomeName.contains(":") ? biomeName : (McSlimeMod.MODID + ":" + biomeName);
+            predicate = holder -> holder.unwrapKey()
+                    .map(k -> k.identifier().toString().equals(target))
+                    .orElse(false);
+        }
+
+        var found = overworld.findClosestBiome3d(predicate, sp.blockPosition(), 6400, 32, 64);
+        if (found == null) {
+            src.sendFailure(Component.literal("No matching Rainbow Island biome found within 6400 blocks. Try creating a new world with TerraBlender active!"));
+            return 0;
+        }
+        net.minecraft.core.BlockPos pos = found.getFirst();
+        String foundId = found.getSecond().unwrapKey().map(k -> k.identifier().toString()).orElse("mcslime:rainbow_fields");
+        overworld.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        int y = overworld.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        sp.teleportTo(overworld, pos.getX() + 0.5, Math.max(66, y + 1), pos.getZ() + 0.5,
+                java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
+        src.sendSuccess(() -> Component.literal("Warped to Overworld Rainbow Island biome: " + foundId + " (" + pos.getX() + ", " + y + ", " + pos.getZ() + ")"), true);
+        return 1;
     }
 
     /** Breaking any vanilla flower has a chance to drop Moondew Nectar (50% at night, 20% during day). */

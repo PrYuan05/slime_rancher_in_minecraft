@@ -30,6 +30,13 @@ repositories {
         name = 'Google Maven Central Mirror'
         url = 'https://maven-central.storage-download.googleapis.com/maven2'
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup('maven.modrinth')
+        }
+    }
     mavenCentral()
 }
 
@@ -92,6 +99,7 @@ configurations {
 }
 
 dependencies {
+    implementation 'maven.modrinth:terrablender:Vmc9zVfq'
     localRuntime sourceSets.devClient.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

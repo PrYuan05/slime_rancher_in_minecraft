@@ -1361,8 +1361,8 @@
   "pedia.mcslime.e.world_powderfall_bluffs.intro": "A frozen alpine wonderland inhabited by Saber, Sloomber, Hyper, and Cotton slimes.",
   "pedia.mcslime.e.world_powderfall_bluffs.1.t": "Resources",
   "pedia.mcslime.e.world_powderfall_bluffs.1": "Harvest Perfect Snowflakes, Slime Fossils, Sun Sap, and Royal Jelly from snowy nodes.",
-  "pedia.mcslime.e.world_rainbow_island.name": "Rainbow Island Dimension",
-  "pedia.mcslime.e.world_rainbow_island.intro": "A dedicated dimension uniting all five SR2 biomes without altering the vanilla Overworld.",
+  "pedia.mcslime.e.world_rainbow_island.name": "Rainbow Island Biomes",
+  "pedia.mcslime.e.world_rainbow_island.intro": "All five SR2 biomes seamlessly blended into the Overworld via TerraBlender.",
   "pedia.mcslime.e.world_rainbow_island.1.t": "Travel & Harvesting",
-  "pedia.mcslime.e.world_rainbow_island.1": "Use /mcslime island or paired Teleporters to travel between the Overworld and Rainbow Island, and harvest all 21 SR2 resources from Mineral, Geyser, and Hive nodes."
+  "pedia.mcslime.e.world_rainbow_island.1": "Explore the Overworld or use /mcslime island [biome] to locate Rainbow Fields, Starlight Strand, Ember Valley, Powderfall Bluffs, and the Grey Labyrinth—complete with wild crops, fruit trees, and 21 harvestable SR2 resources."
 }

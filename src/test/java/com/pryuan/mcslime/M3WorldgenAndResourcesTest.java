@@ -38,16 +38,14 @@ class M3WorldgenAndResourcesTest {
     }
 
     @Test
-    void rainbowIslandDimensionAndAllFiveBiomesAreValidJson() throws IOException {
+    void rainbowIslandUsesTerraBlenderOverworldWithAllFiveBiomesAndValidFeatures() throws IOException {
         Path mainRes = PROJECT_ROOT.resolve("src/main/resources");
-        Path dimType = mainRes.resolve("data/mcslime/dimension_type/rainbow_island.json");
-        Path dim = mainRes.resolve("data/mcslime/dimension/rainbow_island.json");
-        assertTrue(Files.exists(dimType), "Missing rainbow_island dimension_type");
-        assertTrue(Files.exists(dim), "Missing rainbow_island dimension");
-
-        String dimRaw = Files.readString(dim, StandardCharsets.UTF_8);
-        JsonObject dimObj = JsonParser.parseString(dimRaw).getAsJsonObject();
-        assertEquals("mcslime:rainbow_island", dimObj.get("type").getAsString());
+        assertFalse(Files.exists(mainRes.resolve("data/mcslime/dimension/rainbow_island.json")),
+                "Obsolete independent dimension JSON should be removed in favor of TerraBlender OverworldRegion");
+        assertEquals(5, com.pryuan.mcslime.world.RainbowIslandBiomes.ALL.size());
+        var region = new com.pryuan.mcslime.world.RainbowIslandRegion(
+                McSlimeMod.id("overworld_region"), com.pryuan.mcslime.world.RainbowIslandRegion.DEFAULT_WEIGHT);
+        assertEquals(4, region.getWeight());
 
         String[] biomes = {"rainbow_fields", "starlight_strand", "ember_valley", "powderfall_bluffs", "grey_labyrinth"};
         for (String b : biomes) {
@@ -55,7 +53,20 @@ class M3WorldgenAndResourcesTest {
             assertTrue(Files.exists(bf), "Missing biome JSON: " + b);
             JsonObject bObj = JsonParser.parseString(Files.readString(bf, StandardCharsets.UTF_8)).getAsJsonObject();
             assertTrue(bObj.has("attributes"), "MC 26.3 biome missing attributes: " + b);
-            assertTrue(dimRaw.contains("mcslime:" + b), "Rainbow Island dimension missing biome: " + b);
+            var step9 = bObj.getAsJsonArray("features").get(9).getAsJsonArray();
+            int modFeatures = 0;
+            for (var el : step9) {
+                String id = el.getAsString();
+                if (id.startsWith("mcslime:")) {
+                    modFeatures++;
+                    String path = id.substring("mcslime:".length());
+                    assertTrue(Files.exists(mainRes.resolve("data/mcslime/worldgen/placed_feature/" + path + ".json")),
+                            "Missing placed_feature JSON referenced by " + b + ": " + id);
+                    assertTrue(Files.exists(mainRes.resolve("data/mcslime/worldgen/feature/" + path + ".json")),
+                            "Missing feature JSON referenced by " + b + ": " + id);
+                }
+            }
+            assertTrue(modFeatures >= 5, "Biome " + b + " should declare at least 5 mcslime wild/node features, found " + modFeatures);
         }
     }
 

@@ -40,6 +40,7 @@ public class McSlimeMod {
         com.pryuan.mcslime.world.McSlimeWorldgen.FEATURE_TYPES.register(modEventBus);
 
         // Mod-bus listeners
+        modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(McSlimeEntities::registerAttributes);
         modEventBus.addListener(McSlimeEntities::registerSpawnPlacements);
         modEventBus.addListener(McSlimeNetwork::registerPayloads);
@@ -54,6 +55,18 @@ public class McSlimeMod {
 
         // Synced Config (Cozy mode Tarr toggle, Radiant bag multiplier, market volatility — synced server -> client)
         modContainer.registerConfig(ModConfig.Type.SYNCED, McSlimeConfig.SPEC);
+    }
+
+    private void onCommonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            terrablender.api.Regions.register(new com.pryuan.mcslime.world.RainbowIslandRegion(
+                    id("overworld_region"),
+                    com.pryuan.mcslime.world.RainbowIslandRegion.DEFAULT_WEIGHT));
+            terrablender.api.MaterialRuleManager.addRules(
+                    terrablender.api.MaterialRuleManager.RuleCategory.OVERWORLD,
+                    MODID,
+                    com.pryuan.mcslime.world.RainbowIslandSurfaceRules::makeRules);
+        });
     }
 
     public static Identifier id(String path) {

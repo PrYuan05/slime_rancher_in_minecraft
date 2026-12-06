@@ -32,6 +32,9 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WildFruitTreeFeature>> WILD_FRUIT_TREE =
             FEATURE_TYPES.register("wild_fruit_tree", () -> WildFruitTreeFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<ResourceNodePatchFeature>> RESOURCE_NODE_PATCH =
+            FEATURE_TYPES.register("resource_node_patch", () -> ResourceNodePatchFeature.CODEC);
+
     private static boolean isWildSoil(BlockState below) {
         return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.PODZOL)
                 || below.is(Blocks.COARSE_DIRT) || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_BLOCK)
@@ -111,6 +114,43 @@ public final class McSlimeWorldgen {
             }
             sapling.growTree(level, spot, random);
             return true;
+        }
+    }
+
+    /** Places 1-2 natural charged SR2 ResourceNodeBlocks on solid non-fluid terrain. */
+    public record ResourceNodePatchFeature(Block block) implements Feature {
+        public static final MapCodec<ResourceNodePatchFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(ResourceNodePatchFeature::block)
+        ).apply(inst, ResourceNodePatchFeature::new));
+
+        @Override
+        public MapCodec<? extends Feature> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            if (!(block instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) {
+                return false;
+            }
+            BlockState state = block.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true);
+            int target = 1 + (random.nextInt(3) == 0 ? 1 : 0);
+            int placed = 0;
+            for (int i = 0; i < 10 && placed < target; i++) {
+                BlockPos base = (i == 0) ? origin : origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+                for (int dy = 2; dy >= -2; dy--) {
+                    BlockPos pos = base.above(dy);
+                    BlockState below = level.getBlockState(pos.below());
+                    if (isReplaceableAir(level, pos)
+                            && below.getFluidState().isEmpty()
+                            && below.isSolidRender()) {
+                        level.setBlock(pos, state, 2);
+                        placed++;
+                        break;
+                    }
+                }
+            }
+            return placed > 0;
         }
     }
 

@@ -242,7 +242,12 @@
       "minecraft:patch_tall_grass_2",
       "minecraft:patch_grass_plain",
       "minecraft:flower_cherry",
-      "minecraft:trees_cherry"
+      "minecraft:trees_cherry",
+      "mcslime:wild_cuberry",
+      "mcslime:wild_heart_beet",
+      "mcslime:wild_mint_mango",
+      "mcslime:wild_node_hive",
+      "mcslime:wild_node_mineral"
     ],
     [
       "minecraft:freeze_top_layer"

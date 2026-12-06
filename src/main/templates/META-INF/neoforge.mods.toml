@@ -24,3 +24,10 @@ Slime Rancher in Minecraft (mcslime) brings Slime Rancher 2's adorable slimes, V
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="terrablender"
+    type="required"
+    versionRange="[26.3,)"
+    ordering="AFTER"
+    side="BOTH"
