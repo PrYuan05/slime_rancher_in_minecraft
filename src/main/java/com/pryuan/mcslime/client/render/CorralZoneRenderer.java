@@ -167,7 +167,7 @@ public final class CorralZoneRenderer {
                     }
                     net.minecraft.core.BlockPos ashAt = incineratorCenter(level, zone);
                     var ashBe = ashAt != null && level.getBlockEntity(ashAt) instanceof com.pryuan.mcslime.block.IncineratorBlockEntity ib ? ib : null;
-                    emitEmberFloor(pose, vc, level, zone, ashBe);
+                    emitEmberFloor(pose, vc, level, zone, pts, ashBe);
                 }
             });
         }
@@ -424,19 +424,26 @@ public final class CorralZoneRenderer {
 
     /** One ember patch: the part of a block cell that lies inside the corral, as a polygon (x, z pairs) at the cell's ground height. */
     private record EmberCell(float x, float y, float z, float[] pts) {}
-    private record EmberCache(java.util.List<EmberCell> cells, long at) {}
+    private record EmberCache(java.util.List<EmberCell> cells, int outlineHash, long at) {}
     private static final java.util.Map<String, EmberCache> EMBER_CACHE = new java.util.HashMap<>();
 
-    /** The corral outline as a polygon (a circle becomes a 64-gon). */
-    private static double[][] zoneOutline(CorralZoneSavedData.CorralZone zone) {
-        if (zone.circle()) {
-            double[][] o = new double[64][];
-            for (int i = 0; i < 64; i++) o[i] = new double[]{zone.centerX() + zone.radius() * Math.cos(i * Math.PI / 32), zone.centerZ() + zone.radius() * Math.sin(i * Math.PI / 32)};
-            return o;
+    /** The corral outline as a polygon matching the exact rendered (snapped) post vertices. */
+    private static double[][] snappedOutline(List<CorralZoneSavedData.Vertex2D> snappedPts) {
+        double[][] o = new double[snappedPts.size()][2];
+        for (int i = 0; i < o.length; i++) {
+            o[i][0] = snappedPts.get(i).x();
+            o[i][1] = snappedPts.get(i).z();
         }
-        double[][] o = new double[zone.vertices().size()][];
-        for (int i = 0; i < o.length; i++) o[i] = new double[]{zone.vertices().get(i).x(), zone.vertices().get(i).z()};
         return o;
+    }
+
+    private static int outlineHash(List<CorralZoneSavedData.Vertex2D> snappedPts) {
+        int h = snappedPts.size();
+        for (var p : snappedPts) {
+            h = h * 31 + (int) Math.round(p.x() * 100.0);
+            h = h * 31 + (int) Math.round(p.z() * 100.0);
+        }
+        return h;
     }
 
     /** Sutherland-Hodgman: the corral outline clipped to the cell square [x, x+1] x [z, z+1]. */
@@ -463,25 +470,45 @@ public final class CorralZoneRenderer {
     }
 
     /**
-     * Ember floor: every part of the floor that lies inside the corral, cut exactly along the corral outline (so it never
-     * pokes out past the curb and never leaves a bare strip beside it), at the ground height of each block (cached ~2 s).
+     * Ember floor: every part of the floor that lies inside the corral, cut exactly along the snapped corral outline
+     * (so it stays aligned with posts snapped by Plort Collectors / Auto Feeders and never pokes past the curb).
      */
     private static void emitEmberFloor(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.world.level.BlockGetter level,
-                                       CorralZoneSavedData.CorralZone zone, com.pryuan.mcslime.block.IncineratorBlockEntity ashBe) {
+                                       CorralZoneSavedData.CorralZone zone, List<CorralZoneSavedData.Vertex2D> snappedPts,
+                                       com.pryuan.mcslime.block.IncineratorBlockEntity ashBe) {
         long now = System.currentTimeMillis();
+        int oHash = outlineHash(snappedPts);
         EmberCache c = EMBER_CACHE.get(zone.id());
-        if (c == null || now - c.at() > 2000L) {
-            net.minecraft.world.phys.AABB bb = com.pryuan.mcslime.ranch.IncineratorSpace.bounds(zone);
-            double[][] outline = zoneOutline(zone);
+        if (c == null || c.outlineHash() != oHash || now - c.at() > 2000L) {
+            double[][] outline = snappedOutline(snappedPts);
+            double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+            for (double[] p : outline) {
+                if (p[0] < minX) minX = p[0];
+                if (p[0] > maxX) maxX = p[0];
+                if (p[1] < minZ) minZ = p[1];
+                if (p[1] > maxZ) maxZ = p[1];
+            }
             java.util.List<EmberCell> cells = new ArrayList<>();
-            for (int x = (int) Math.floor(bb.minX); x <= (int) Math.floor(bb.maxX); x++) {
-                for (int z = (int) Math.floor(bb.minZ); z <= (int) Math.floor(bb.maxZ); z++) {
+            for (int x = (int) Math.floor(minX); x <= (int) Math.floor(maxX); x++) {
+                for (int z = (int) Math.floor(minZ); z <= (int) Math.floor(maxZ); z++) {
                     java.util.List<double[]> poly = clipToCell(outline, x, z);
                     if (poly.size() < 3) continue;
                     double area = 0;
                     for (int i = 0; i < poly.size(); i++) { double[] p = poly.get(i), q = poly.get((i + 1) % poly.size()); area += p[0] * q[1] - q[0] * p[1]; }
                     if (Math.abs(area) < 0.02) continue;
                     if (area > 0) java.util.Collections.reverse(poly);   // the quads below face up when the shoelace sum is negative
+                    // If a snapped post created a reflex vertex inside this cell, rotate it to index 0 so the triangle fan stays strictly inside
+                    int pn = poly.size();
+                    if (pn >= 4) {
+                        for (int i = 0; i < pn; i++) {
+                            double[] prev = poly.get((i + pn - 1) % pn), cur = poly.get(i), next = poly.get((i + 1) % pn);
+                            double cross = (cur[0] - prev[0]) * (next[1] - cur[1]) - (cur[1] - prev[1]) * (next[0] - cur[0]);
+                            if (cross > 1e-6) { // reflex vertex in negative-shoelace winding
+                                java.util.Collections.rotate(poly, -i);
+                                break;
+                            }
+                        }
+                    }
                     // a cell's centre may lie outside an L/slanted corral: take the ground at the centre of the clipped patch
                     double cx = 0, cz = 0;
                     for (double[] p : poly) { cx += p[0]; cz += p[1]; }
@@ -494,7 +521,7 @@ public final class CorralZoneRenderer {
                     cells.add(new EmberCell(x, (float) gy, z, pts));
                 }
             }
-            c = new EmberCache(cells, now);
+            c = new EmberCache(cells, oHash, now);
             EMBER_CACHE.put(zone.id(), c);
         }
         int er = IncineratorRenderer.top(IncineratorRenderer.EMBER);
