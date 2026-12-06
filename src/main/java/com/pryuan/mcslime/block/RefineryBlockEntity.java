@@ -116,7 +116,7 @@ public class RefineryBlockEntity extends BlockEntity {
         setChanged();
         syncToClients();
         if (level != null) {
-            level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 1.3F);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.REFINERY_CRAFT.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         }
         player.sendOverlayMessage(Component.literal("Refinery crafted: " + recipe.displayName() + "!"));
         return true;

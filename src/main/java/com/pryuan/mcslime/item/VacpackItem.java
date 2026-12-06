@@ -268,7 +268,7 @@ public class VacpackItem extends Item {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
                         level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
-                        player.playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.4F);
+                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.8F, 1.4F);
                         return;
                     }
                 }
@@ -366,7 +366,7 @@ public class VacpackItem extends Item {
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 6);
                         changed = true;
-                        player.playSound(SoundEvents.ITEM_PICKUP, 0.7F, 1.3F);
+                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.7F, 1.3F);
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
@@ -379,7 +379,7 @@ public class VacpackItem extends Item {
                             nextTracked.remove(entity.getId());
                         }
                         changed = true;
-                        player.playSound(SoundEvents.ITEM_PICKUP, 0.7F, 1.3F);
+                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.7F, 1.3F);
                     }
                 }
             }
@@ -417,7 +417,7 @@ public class VacpackItem extends Item {
         net.minecraft.core.BlockPos p = silo.getBlockPos();
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        player.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.5F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.5F);
         return true;
     }
 
@@ -434,7 +434,7 @@ public class VacpackItem extends Item {
         net.minecraft.core.BlockPos p = dev.getBlockPos();
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        player.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.5F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.5F);
         return true;
     }
 
@@ -465,7 +465,7 @@ public class VacpackItem extends Item {
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(pos));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
         level.playSound(null, pos, SoundEvents.CROP_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.3F);
-        player.playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.4F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.8F, 1.4F);
         return true;
     }
 
@@ -708,6 +708,7 @@ public class VacpackItem extends Item {
                 chicken.setPos(spawnPos.x, spawnPos.y - 0.2, spawnPos.z);
                 chicken.setDeltaMovement(velocity);
                 level.addFreshEntity(chicken);
+                com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get);
                 player.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.2F);
             }
         } else if (entry.startsWith("item:")) {
@@ -722,7 +723,7 @@ public class VacpackItem extends Item {
                 com.pryuan.mcslime.vacpack.ShotDelivery.launch(level, spawnPos, hole, one, st -> {
                     refinery.depositMaterial(itemIdStr, st.getCount());
                     level.sendParticles(ParticleTypes.ENCHANT, hole.x, hole.y, hole.z, 10, 0.25, 0.25, 0.25, 0.05);
-                    level.playSound(null, refinery.getBlockPos(), SoundEvents.EXPERIENCE_ORB_PICKUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.5F);
+                    level.playSound(null, refinery.getBlockPos(), com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
                 });
                 player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
                 return;
@@ -756,6 +757,8 @@ public class VacpackItem extends Item {
                     toy.setDeltaMovement(velocity);
                     toy.needsSync = true;
                     level.addFreshEntity(toy);
+                    String toyId = toyItem.getToyId();
+                    com.pryuan.mcslime.vacpack.ShotImpact.track(toy, () -> com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId));
                     player.playSound(SoundEvents.SLIME_JUMP, 0.7F, 1.35F);
                     return;
                 }
@@ -771,6 +774,7 @@ public class VacpackItem extends Item {
                 dropped.setDeltaMovement(velocity);
                 dropped.setPickUpDelay(20);
                 level.addFreshEntity(dropped);
+                com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
                 player.playSound(SoundEvents.SNOWBALL_THROW, 0.7F, 1.2F);
             }
         }
@@ -873,8 +877,8 @@ public class VacpackItem extends Item {
                 center.x, center.y, center.z, 12, 0.8D, 0.25D, 0.8D, 0.15D);
         level.sendParticles(ParticleTypes.END_ROD, center.x, center.y, center.z, 18, 1.4D, 0.4D, 1.4D, 0.08D);
         level.playSound(null, center.x, center.y, center.z,
-                SoundEvents.GENERIC_EXPLODE.value(),
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, 1.35F);
+                com.pryuan.mcslime.registry.McSlimeSounds.VAC_PULSE_WAVE.get(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
         level.playSound(null, center.x, center.y, center.z,
                 SoundEvents.WIND_CHARGE_BURST.value(),
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.85F, 1.05F);

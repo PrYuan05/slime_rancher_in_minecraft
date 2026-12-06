@@ -191,7 +191,7 @@ public class SiloBlockEntity extends BlockEntity {
             st.shrink(n);
             if (st.isEmpty()) e.discard(); else e.setItem(st);
             total += n;
-            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.4F, 0.7F);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.4F, 1.0F);
         }
         return total;
     }

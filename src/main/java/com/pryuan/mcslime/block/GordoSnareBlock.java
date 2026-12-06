@@ -63,7 +63,7 @@ public class GordoSnareBlock extends Block implements EntityBlock {
             be.bait(stack.getItem(), level.getGameTime());
             level.setBlock(pos, state.setValue(BAITED, true), 3);
             if (!player.getAbilities().instabuild) stack.shrink(1);
-            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.9F, 0.8F);
+            level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.GORDO_SNARE_BAIT.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_snare.baited",
                     new ItemStack(be.baitItem()).getHoverName()));
         }

@@ -280,7 +280,7 @@ public class RanchZoningToolItem extends Item {
             player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
         }
         player.sendOverlayMessage(Component.translatable("message.mcslime.ranch.garden_removed"));
-        player.playSound(SoundEvents.GRAVEL_BREAK, 0.8F, 1.0F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_REMOVE.get(), 0.8F, 1.0F);
     }
 
     @Override
@@ -315,7 +315,7 @@ public class RanchZoningToolItem extends Item {
                             zoneBe.getBlockState().getBlock().getName(),
                             zoneBe.getTier().getLevel(), zoneBe.getTier().getMaxRadius()));
                 }
-                player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.3F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_READY.get(), 0.7F, 1.0F);
             }
             return InteractionResult.SUCCESS;
         }
@@ -329,7 +329,7 @@ public class RanchZoningToolItem extends Item {
                 player.sendOverlayMessage(Component.translatable("message.mcslime.zoning.updated",
                         zoneBe.getBlockState().getBlock().getName(),
                         zoneBe.getRadiusX() * 2 + 1, zoneBe.getZoneHeight(), zoneBe.getRadiusZ() * 2 + 1));
-                player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.2F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_READY.get(), 0.7F, 1.1F);
                 return InteractionResult.SUCCESS;
             }
         }
@@ -459,7 +459,7 @@ public class RanchZoningToolItem extends Item {
         }
         player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
         com.pryuan.mcslime.ranch.GardenDevices.applySoilLevel(level, rec, next);
-        level.playSound(null, rec.center(), SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.3F);
+        level.playSound(null, rec.center(), com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
         player.sendOverlayMessage(Component.translatable("message.mcslime.garden.soil_upgraded", next));
     }
 
@@ -489,6 +489,6 @@ public class RanchZoningToolItem extends Item {
             return;
         }
         player.syncData(com.pryuan.mcslime.registry.McSlimeAttachments.EMERALD_POUCH);
-        level.playSound(null, rec.center(), SoundEvents.ANVIL_USE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.3F);
+        level.playSound(null, rec.center(), com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_PLACE.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
     }
 }

@@ -107,7 +107,7 @@ public class GordoSnareBlockEntity extends BlockEntity {
         g.setFedCount(0);
         g.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         level.addFreshEntity(g);
-        level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.0F, 0.6F);
+        level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.GORDO_SNARE_SPRING.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.GORDO_GULP.get(), SoundSource.NEUTRAL, 1.2F, 0.8F);
         return g;
     }

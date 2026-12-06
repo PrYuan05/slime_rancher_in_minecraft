@@ -138,7 +138,7 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
                 tarr.setPos(getX(), getY(), getZ());
                 serverLevel.addFreshEntity(tarr);
                 serverLevel.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.8, getZ(), 20, 0.5, 0.5, 0.5, 0.06);
-                playSound(SoundEvents.WARDEN_ROAR, 0.6F, 1.4F);
+                playSound(com.pryuan.mcslime.registry.McSlimeSounds.LARGO_TRANSFORM_TARR.get(), 1.0F, 1.0F);
                 this.discard();
                 return true;
             }

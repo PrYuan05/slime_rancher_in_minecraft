@@ -302,7 +302,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(amt);
                     }
-                    level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.7F, 1.4F);
+                    level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), SoundSource.BLOCKS, 0.7F, 1.0F);
                     if (level instanceof ServerLevel sl) {
                         BlockPos center = pos.relative(state.getValue(FACING).getOpposite(), 1);
                         sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
@@ -325,7 +325,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                 ValidationResult check = validateStructure(level, pos, state.getValue(FACING));
                 if (check.valid()) {
                     formStructure(level, pos, state.getValue(FACING));
-                    level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.9F, 1.15F);
+                    level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.REFINERY_OPEN.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
                     if (level instanceof ServerLevel sl) {
                         BlockPos center = pos.relative(state.getValue(FACING).getOpposite(), 1);
                         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,

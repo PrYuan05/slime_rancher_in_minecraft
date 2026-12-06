@@ -59,7 +59,7 @@ public final class PondSpace {
             n++;
         }
         if (n > 0) {
-            level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 0.9F);
+            level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), com.pryuan.mcslime.registry.McSlimeSounds.POND_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             level.sendParticles(ParticleTypes.SPLASH, zone.midX(), zone.baseY() + 0.2, zone.midZ(), 60, 1.5, 0.1, 1.5, 0.1);
         }
         return n;
@@ -81,7 +81,7 @@ public final class PondSpace {
         for (BlockPos p : floorCells(level, zone)) {   // then the plants, now that their ground is back
             for (int dy = 1; dy >= 0; dy--) ReplacedBlocks.restore(level, p.above(dy), BlockState::isAir, null);
         }
-        level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 0.9F);
+        level.playSound(null, BlockPos.containing(zone.midX(), zone.baseY(), zone.midZ()), com.pryuan.mcslime.registry.McSlimeSounds.POND_DRAIN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     private PondSpace() {}

@@ -120,7 +120,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
             for (BlockPos s : soil) if (!level.isEmptyBlock(s.above())) planted++;
             be.updateDisplay(new ItemStack(item), planted, soil.size());
         }
-        level.playSound(null, target, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 1.15F);
+        level.playSound(null, target, com.pryuan.mcslime.registry.McSlimeSounds.GARDEN_DOME_PLANT.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         return true;
     }
 
@@ -132,7 +132,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
         if (!(soil.getBlock() instanceof NutrientSoilBlock) && !soil.is(net.minecraft.world.level.block.Blocks.FARMLAND)) return false;
         if (!level.isEmptyBlock(soilPos.above())) return false;
         level.setBlock(soilPos.above(), plant.defaultBlockState(), 3);
-        level.playSound(null, soilPos, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 1.15F);
+        level.playSound(null, soilPos, com.pryuan.mcslime.registry.McSlimeSounds.GARDEN_DOME_PLANT.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         return true;
     }
 

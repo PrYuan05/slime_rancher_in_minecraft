@@ -33,7 +33,7 @@ public class SlimeToyItem extends Item {
                 toy.setToyId(toyId);
                 toy.setPos(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5);
                 serverLevel.addFreshEntity(toy);
-                toy.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 1.3F);
+                toy.playSound(com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId), 0.8F, 1.0F);
                 if (context.getPlayer() != null && !context.getPlayer().getAbilities().instabuild) {
                     context.getItemInHand().shrink(1);
                 }

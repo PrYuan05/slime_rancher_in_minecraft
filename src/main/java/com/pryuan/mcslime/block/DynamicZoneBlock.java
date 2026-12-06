@@ -267,7 +267,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                     if (!player.getAbilities().instabuild) stack.shrink(1);
                     be.upgradeTier();
                     player.syncData(McSlimeAttachments.EMERALD_POUCH);
-                    level.playSound(null, basePos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.3F);
+                    level.playSound(null, basePos, com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
                     player.sendOverlayMessage(Component.literal(
                             "Upgraded to Lv." + be.getTier().getLevel() + "! Max zone radius: " + be.getTier().getMaxRadius()));
                 } else {
@@ -282,7 +282,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
             if (!level.isClientSide()) {
                 ItemStack toInsert = player.getAbilities().instabuild ? stack.copy() : stack;
                 if (be.insertFood(toInsert)) {
-                    level.playSound(null, basePos.above(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.85F, 1.25F);
+                    level.playSound(null, basePos.above(), com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
                     player.sendOverlayMessage(Component.literal("Loaded food into Auto-Feeder!"));
                     return InteractionResult.SUCCESS;
                 } else {
@@ -335,7 +335,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                 }
                 if (extracted > 0) {
                     be.syncToClients();
-                    level.playSound(null, basePos.above(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.85F, 1.3F);
+                    level.playSound(null, basePos.above(), com.pryuan.mcslime.registry.McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
                 }
                 boolean isHarvester = deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER;
                 player.sendOverlayMessage(Component.literal(

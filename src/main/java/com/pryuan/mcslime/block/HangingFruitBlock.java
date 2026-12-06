@@ -86,7 +86,7 @@ public class HangingFruitBlock extends Block implements BonemealableBlock {
                 drop.setDeltaMovement((random.nextDouble() - 0.5) * 0.08, -0.05, (random.nextDouble() - 0.5) * 0.08);
                 level.addFreshEntity(drop);
                 level.setBlock(pos, state.setValue(AGE, 0), 3);
-                level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 0.55F, 1.2F);
+                level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get(), SoundSource.BLOCKS, 0.55F, 1.2F);
             }
         }
     }
@@ -97,7 +97,7 @@ public class HangingFruitBlock extends Block implements BonemealableBlock {
             if (!level.isClientSide()) {
                 popResource(level, pos, new ItemStack(fruitItem.get()));
                 level.setBlock(pos, state.setValue(AGE, 0), 3);
-                level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 0.9F, 1.2F);
+                level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get(), SoundSource.BLOCKS, 0.9F, 1.2F);
             }
             return InteractionResult.SUCCESS;
         }
