@@ -73,9 +73,9 @@
 ## 自動同步遙測（Partner Auto-Sync Telemetry）
 
 <!-- PARTNER-AUTO-SYNC:START -->
-- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:21:35 UTC`
+- **Last Partner Auto-Sync (UTC)**: `2026-12-05 16:21:43 UTC`
 - **Partner Branch**: `partner/ai-collab`
-- **HEAD Commit**: `859148e` (`859148eeeaf744be703c75589e687d2a9c96efe3`)
+- **HEAD Commit**: `fad9066` (`fad9066abcd2802c4311ed9ad74740e801011ea8`)
 - **Base `origin/main` Commit**: `927f392` (merge-base with `origin/main`)
 
 ### Files Changed Relative to `origin/main` (`git diff --name-status`)
@@ -142,12 +142,8 @@ D	src/main/resources/data/mcslime/recipe/ash_trough.json
 M	src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json
 ```
 
-### Uncommitted Working Tree Status (`git status --short`)
-```text
-M docs/collab/PARTNER_PROGRESS.md
-```
-
 ### Recent Commits on Partner Branch (`git log -n 10`)
+- `fad9066` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `859148e` (2026-12-05) feat: real Ash Layer cells get the same dirt-face fringe as the virtual ash — Claude
 - `cba4051` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `d2fae59` (2026-12-05) fix: ash side as standalone texture single face (no flicker), fringe on dirt vertical faces — Claude
@@ -157,5 +153,4 @@ M docs/collab/PARTNER_PROGRESS.md
 - `2159260` (2026-12-05) fix: ash side uses side tile with inset UVs (no flicker/stretch); fringe where ash meets dirt — Claude
 - `cfcd7e2` (2026-12-05) docs: partner auto-sync telemetry — Claude
 - `92607df` (2026-12-05) feat: ash fringe edge texture at the foot of virtual-ash height changes — Claude
-- `0135f6b` (2026-12-05) docs: partner auto-sync telemetry — Claude
 <!-- PARTNER-AUTO-SYNC:END -->
