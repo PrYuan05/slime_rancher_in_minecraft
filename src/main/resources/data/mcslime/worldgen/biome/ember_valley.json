@@ -141,6 +141,9 @@
       "minecraft:spring_lava"
     ],
     [
+      "minecraft:trees_savanna",
+      "minecraft:patch_grass_savanna",
+      "minecraft:patch_dry_grass_badlands",
       "minecraft:patch_dead_bush",
       "mcslime:wild_node_geyser",
       "mcslime:wild_node_mineral"
