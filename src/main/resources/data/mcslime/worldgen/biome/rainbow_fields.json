@@ -227,12 +227,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
-      "mcslime:wild_cuberry",
       "mcslime:wild_node_geyser",
-      "mcslime:wild_node_mineral",
-      "mcslime:wild_pogofruit",
-      "mcslime:wild_slime_carrot",
-      "mcslime:wild_water_lettuce"
+      "mcslime:wild_node_mineral"
     ],
     [
       "minecraft:freeze_top_layer"

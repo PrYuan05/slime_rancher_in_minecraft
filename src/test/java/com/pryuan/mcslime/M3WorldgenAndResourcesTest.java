@@ -64,9 +64,11 @@ class M3WorldgenAndResourcesTest {
                             "Missing placed_feature JSON referenced by " + b + ": " + id);
                     assertTrue(Files.exists(mainRes.resolve("data/mcslime/worldgen/feature/" + path + ".json")),
                             "Missing feature JSON referenced by " + b + ": " + id);
+                    assertFalse(Files.exists(mainRes.resolve("data/mcslime/neoforge/biome_modifier/add_flora_" + path.replace("wild_", "") + ".json")),
+                            "Feature " + id + " in biome " + b + " duplicates a neoforge:add_features biome_modifier (causes FeatureSorter self-cycle!)");
                 }
             }
-            assertTrue(modFeatures >= 5, "Biome " + b + " should declare at least 5 mcslime wild/node features, found " + modFeatures);
+            assertTrue(modFeatures >= 2, "Biome " + b + " should declare at least 2 mcslime resource node features, found " + modFeatures);
         }
     }
 

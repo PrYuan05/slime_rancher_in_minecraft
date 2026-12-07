@@ -112,11 +112,8 @@
     ],
     [
       "minecraft:trees_snowy",
-      "mcslime:wild_heart_beet",
       "mcslime:wild_node_hive",
-      "mcslime:wild_node_mineral",
-      "mcslime:wild_odd_onion",
-      "mcslime:wild_polaricherry"
+      "mcslime:wild_node_mineral"
     ],
     [
       "minecraft:freeze_top_layer"
