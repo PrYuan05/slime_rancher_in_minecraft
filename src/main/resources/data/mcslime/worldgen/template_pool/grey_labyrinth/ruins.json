@@ -7,7 +7,12 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:grey_labyrinth/pillar_colonnade",
         "processors": {
-          "processors": []
+          "processors": [
+            {
+              "processor_type": "mcslime:ground_fit",
+              "max_gap": 6
+            }
+          ]
         },
         "projection": "rigid"
       }
@@ -18,7 +23,12 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:grey_labyrinth/broken_archway",
         "processors": {
-          "processors": []
+          "processors": [
+            {
+              "processor_type": "mcslime:ground_fit",
+              "max_gap": 6
+            }
+          ]
         },
         "projection": "rigid"
       }
@@ -29,7 +39,12 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:grey_labyrinth/prism_obelisk",
         "processors": {
-          "processors": []
+          "processors": [
+            {
+              "processor_type": "mcslime:ground_fit",
+              "max_gap": 6
+            }
+          ]
         },
         "projection": "rigid"
       }
@@ -40,7 +55,12 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:grey_labyrinth/sunken_courtyard",
         "processors": {
-          "processors": []
+          "processors": [
+            {
+              "processor_type": "mcslime:ground_fit",
+              "max_gap": 6
+            }
+          ]
         },
         "projection": "rigid"
       }
@@ -51,7 +71,12 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:grey_labyrinth/twin_gate_towers",
         "processors": {
-          "processors": []
+          "processors": [
+            {
+              "processor_type": "mcslime:ground_fit",
+              "max_gap": 6
+            }
+          ]
         },
         "projection": "rigid"
       }
@@ -62,7 +87,12 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:grey_labyrinth/collapsed_bridge",
         "processors": {
-          "processors": []
+          "processors": [
+            {
+              "processor_type": "mcslime:ground_fit",
+              "max_gap": 6
+            }
+          ]
         },
         "projection": "rigid"
       }

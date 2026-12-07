@@ -38,6 +38,7 @@ public class McSlimeMod {
         McSlimeCreativeTabs.TABS.register(modEventBus);
         McSlimeGameTests.TEST_FUNCTIONS.register(modEventBus);
         com.pryuan.mcslime.world.McSlimeWorldgen.FEATURE_TYPES.register(modEventBus);
+        com.pryuan.mcslime.world.GroundFitProcessor.PROCESSORS.register(modEventBus);
 
         // Mod-bus listeners
         modEventBus.addListener(this::onCommonSetup);
