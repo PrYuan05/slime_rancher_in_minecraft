@@ -21,9 +21,10 @@ import java.util.function.Consumer;
  * TerraBlender only picks which biome goes where. Each Rainbow Island biome therefore claims only the
  * climate slots whose natural relief fits its SR2 look (erosion bands, 0 = jagged peaks .. 6 = flat):
  * <ul>
- *   <li>Rainbow Fields: bands 3-6, open meadows and gentle rolling land;</li>
- *   <li>Starlight Strand / Ember Valley: bands 2-6, hills, valleys and ledges;</li>
- *   <li>Powderfall Bluffs / Grey Labyrinth: bands 1-6, real cliffs and stone ridges.</li>
+ *   <li>Rainbow Fields / Ember Valley / Powderfall Bluffs: bands 3-6, open land whose mountains are
+ *       stacked landmarks (arches, mesa massifs, glacial massifs);</li>
+ *   <li>Starlight Strand: bands 2-6, hills and valleys;</li>
+ *   <li>Grey Labyrinth: bands 1-6, stone ridges over the underground labyrinth.</li>
  * </ul>
  * Band 0 (jagged peaks), coast, river, ocean, swamp and cave slots always stay vanilla. Extra relief
  * and decoration come from the signature landmarks, which raise their own knolls (see {@link McSlimeWorldgen}).
@@ -80,8 +81,10 @@ public class RainbowIslandRegion extends Region {
 
     /** How rugged a slot each biome may take: lower erosion = steeper terrain. */
     private static long minErosion(ResourceKey<Biome> biome) {
-        if (biome == RainbowIslandBiomes.POWDERFALL_BLUFFS || biome == RainbowIslandBiomes.GREY_LABYRINTH) return EROSION_1;
-        if (biome == RainbowIslandBiomes.STARLIGHT_STRAND || biome == RainbowIslandBiomes.EMBER_VALLEY) return EROSION_2;
+        if (biome == RainbowIslandBiomes.GREY_LABYRINTH) return EROSION_1;
+        if (biome == RainbowIslandBiomes.STARLIGHT_STRAND) return EROSION_2;
+        // Rainbow Fields, Ember Valley and Powderfall Bluffs sit on open land: their mountains are
+        // built from stacked landmarks (mesa massifs, glacial massifs) instead of raw noise terrain.
         return EROSION_3;
     }
 
