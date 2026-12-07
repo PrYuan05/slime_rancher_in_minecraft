@@ -56,50 +56,135 @@ public final class McSlimeM3Data {
                 .build()));
     }
 
-    private static JsonObject buildNodeModel(String id) {
+    /** Resources each node kind can hold (must match {@code ResourceNodeBlock.pickContents}). */
+    static final Map<String, List<String>> NODE_CONTENTS = Map.of(
+            "resource_node_mineral", List.of("jellystone", "radiant_ore", "strange_diamond", "black_indigonium",
+                    "aqua_glass", "tin_petal", "lava_dust", "slime_fossil", "perfect_snowflake", "drift_crystal", "silky_sand"),
+            "resource_node_geyser", List.of("dream_bubble", "aqua_glass", "primordy_oil", "lava_dust",
+                    "perfect_snowflake", "deep_brine", "silky_sand"),
+            "resource_node_hive", List.of("tin_petal", "dream_bubble", "magma_comb", "buzz_wax", "sun_sap",
+                    "royal_jelly", "wild_honey")
+    );
+
+    /**
+     * Near-round column of outer radius {@code r}: four equal squares turned 0 / 22.5 / 45 / -22.5 degrees.
+     * (Two squares at 0 and 45 make an 8-point star; four at 22.5-degree steps read as a circle.)
+     */
+    private static List<JsonObject> oct(double r, double y0, double y1, String tex) {
+        double h = r / Math.sqrt(2);
+        double a = 8 - h, b = 8 + h;
+        return List.of(box(a, y0, a, b, y1, b, tex),
+                rotBox(a, y0, a, b, y1, b, tex, "y", 22.5, 8, 8, 8),
+                rotBox(a, y0, a, b, y1, b, tex, "y", 45, 8, 8, 8),
+                rotBox(a, y0, a, b, y1, b, tex, "y", -22.5, 8, 8, 8));
+    }
+
+    @SafeVarargs
+    private static List<JsonObject> concat(List<JsonObject>... parts) {
+        List<JsonObject> out = new ArrayList<>();
+        for (List<JsonObject> p : parts) out.addAll(p);
+        return out;
+    }
+
+    /** Empty shell of a node: what is left after harvesting. */
+    private static List<JsonObject> baseElements(String id) {
         return switch (id) {
-            case "resource_node_mineral" -> buildBlockModel("sr2_part_rock", Map.of(
-                    "rock", "sr2_part_rock",
-                    "crystal", "sr2_part_amber_crystal",
-                    "pink", "sr2_part_pink_glow"
-            ), List.of(
-                    box(1, 0, 1, 15, 3.5, 15, "rock"),
-                    box(3, 3.5, 3, 13, 6, 13, "rock"),
-                    box(6.5, 5.5, 6.5, 9.5, 15.5, 9.5, "crystal"),
-                    rotBox(3.5, 5, 6.5, 6, 12.5, 9, "crystal", "z", 22.5, 5, 5, 8),
-                    rotBox(10, 5, 6.5, 12.5, 12, 9, "pink", "z", -22.5, 11, 5, 8),
-                    rotBox(6.5, 5, 3.5, 9, 11.5, 6, "crystal", "x", -22.5, 8, 5, 5),
-                    rotBox(6.5, 5, 10, 9, 11, 12.5, "pink", "x", 22.5, 8, 5, 11)
-            ));
-            case "resource_node_geyser" -> buildBlockModel("sr2_part_rock", Map.of(
-                    "rock", "sr2_part_rock",
-                    "dark", "sr2_part_dark",
-                    "cyan", "sr2_part_cyan_glow"
-            ), List.of(
-                    box(1, 0, 1, 15, 4, 15, "rock"),
-                    box(2, 4, 2, 14, 7.5, 4.5, "dark"),
-                    box(2, 4, 11.5, 14, 7.5, 14, "dark"),
-                    box(2, 4, 4.5, 4.5, 7.5, 11.5, "dark"),
-                    box(11.5, 4, 4.5, 14, 7.5, 11.5, "dark"),
-                    box(4.5, 4, 4.5, 11.5, 6.5, 11.5, "cyan"),
-                    box(6.5, 6.5, 6.5, 9.5, 12.5, 9.5, "cyan")
-            ));
-            case "resource_node_hive" -> buildBlockModel("sr2_part_hive", Map.of(
-                    "wood", "sr2_part_wood",
-                    "hive", "sr2_part_hive",
-                    "amber", "sr2_part_amber_crystal",
-                    "dark", "sr2_part_dark"
-            ), List.of(
-                    box(2, 0, 2, 14, 2.5, 14, "wood"),
-                    box(3, 2.5, 3, 13, 6.5, 13, "hive"),
-                    box(2, 6.5, 2, 14, 11, 14, "hive"),
-                    box(4, 11, 4, 12, 14.5, 12, "hive"),
-                    box(6, 14.5, 6, 10, 16, 10, "hive"),
-                    box(6.5, 7, 1.5, 9.5, 10, 2.2, "dark"),
-                    box(10, 4, 1.7, 11.5, 7.5, 2.2, "amber")
-            ));
+            // Boulders turned off-grid so the pile reads as natural rock, not stacked slabs
+            case "resource_node_mineral" -> List.of(
+                    rotBox(2, 0, 3, 10, 4.5, 11, "rock", "y", 22.5, 6, 0, 7),
+                    rotBox(8, 0, 6, 14.5, 3, 13, "rock", "y", -45, 11, 0, 9.5),
+                    rotBox(3, 0, 9.5, 8, 2.5, 14.5, "rock", "y", 45, 5.5, 0, 12),
+                    rotBox(9.5, 0, 2, 13, 2, 5.5, "rock", "y", 22.5, 11, 0, 4)
+            );
+            // Low octagonal mound with an octagonal crater rim
+            case "resource_node_geyser" -> concat(
+                    oct(7.6, 0, 2.5, "rock"),
+                    oct(6.2, 2.5, 4.5, "dark"),
+                    List.of(rotBox(10, 4.5, 10, 12, 6, 12, "rock", "y", 22.5, 11, 4.5, 11),
+                            rotBox(3.5, 4.5, 4.5, 5, 5.5, 6, "rock", "y", -22.5, 4.25, 4.5, 5.25))
+            );
+            // Rounded hive: two octagonal sections on a stump with angled roots
+            case "resource_node_hive" -> concat(
+                    List.of(box(6, 0, 6, 10, 3, 10, "wood"),
+                            rotBox(2.5, 0, 7, 6, 1.5, 9, "wood", "y", 22.5, 6, 0, 8),
+                            rotBox(10, 0, 7, 13.5, 1.5, 9, "wood", "y", -45, 10, 0, 8)),
+                    oct(6.3, 3, 11.5, "hive"),
+                    oct(4.0, 11.5, 15, "hive"),
+                    List.of(box(6.5, 6, 1.9, 9.5, 8.5, 2.3, "dark"))
+            );
             default -> throw new IllegalArgumentException("Unknown node id: " + id);
         };
+    }
+
+    /** What a charged node holds, textured with {@code key}. */
+    private static List<JsonObject> contentElements(String id, String key) {
+        return switch (id) {
+            case "resource_node_mineral" -> List.of(
+                    rotBox(5, 4, 5, 7.5, 14, 7.5, key, "y", 45, 6.25, 4, 6.25),
+                    rotBox(9, 2.5, 8, 11, 10, 10, key, "z", -22.5, 10, 2.5, 9),
+                    rotBox(3, 3.5, 7.5, 5, 9.5, 9.5, key, "x", 22.5, 4, 3.5, 8.5),
+                    rotBox(11, 2.5, 10.5, 12.5, 7.5, 12, key, "x", -45, 11.75, 2.5, 11.25),
+                    rotBox(7.5, 4, 3.5, 9, 9, 5, key, "z", -45, 8.25, 4, 4.25)
+            );
+            case "resource_node_geyser" -> concat(
+                    oct(5.2, 3, 4.8, key),
+                    oct(1.7, 4.8, 12.5, key),
+                    List.of(rotBox(7.5, 13, 5.5, 8.5, 14, 6.5, key, "y", 45, 8, 13.5, 6),
+                            rotBox(9.5, 13.5, 8, 10.5, 14.5, 9, key, "y", 45, 10, 14, 8.5))
+            );
+            case "resource_node_hive" -> List.of(
+                    box(10, 4.5, 1.9, 11.5, 9, 2.3, key),
+                    box(13.7, 6, 6.5, 14.1, 10, 8, key),
+                    box(1.9, 5.5, 9, 2.3, 8.5, 10.5, key),
+                    box(9, 6, 13.7, 10.5, 9.5, 14.1, key),
+                    box(7, 15, 7, 9, 15.6, 9, key)
+            );
+            default -> throw new IllegalArgumentException("Unknown node id: " + id);
+        };
+    }
+
+    private static Map<String, String> baseTextures(String id) {
+        return id.equals("resource_node_hive")
+                ? Map.of("wood", "sr2_part_wood", "hive", "sr2_part_hive", "dark", "sr2_part_dark")
+                : Map.of("rock", "sr2_part_rock", "dark", "sr2_part_dark");
+    }
+
+    private static String defaultContentTexture(String id) {
+        return switch (id) {
+            case "resource_node_geyser" -> "sr2_part_cyan_glow";
+            default -> "sr2_part_amber_crystal";
+        };
+    }
+
+    private static JsonObject buildNodeBase(String id) {
+        return buildBlockModel(id.equals("resource_node_hive") ? "sr2_part_hive" : "sr2_part_rock", baseTextures(id), baseElements(id));
+    }
+
+    /**
+     * The visible contents of a charged node, drawn in the colours of the held resource
+     * ({@code textures/block/node_res_<resource>.png}). {@code res == null} keeps the default look.
+     */
+    private static JsonObject buildNodeContents(String id, String res) {
+        String t = res == null ? defaultContentTexture(id) : "node_res_" + res;
+        return buildBlockModel(t, Map.of("res", t), contentElements(id, "res"));
+    }
+
+    /** Full node (shell + default contents) for the inventory item. */
+    private static JsonObject buildNodeModel(String id) {
+        Map<String, String> tex = new java.util.HashMap<>(baseTextures(id));
+        tex.put("res", defaultContentTexture(id));
+        List<JsonObject> els = new ArrayList<>(baseElements(id));
+        els.addAll(contentElements(id, "res"));
+        return buildBlockModel(id.equals("resource_node_hive") ? "sr2_part_hive" : "sr2_part_rock", tex, els);
+    }
+
+    private static JsonObject part(String model, JsonObject when) {
+        JsonObject p = new JsonObject();
+        JsonObject apply = new JsonObject();
+        apply.addProperty("model", model);
+        p.add("apply", apply);
+        if (when != null) p.add("when", when);
+        return p;
     }
 
     public static final class AssetsProvider implements DataProvider {
@@ -144,17 +229,27 @@ public final class McSlimeM3Data {
                 String blockModelRef = McSlimeMod.MODID + ":block/" + id;
                 String itemModelRef = McSlimeMod.MODID + ":item/" + id;
 
-                JsonObject bs = new JsonObject();
-                JsonObject variants = new JsonObject();
-                for (String stateKey : new String[]{"charged=true", "charged=false"}) {
-                    JsonObject v = new JsonObject();
-                    v.addProperty("model", blockModelRef);
-                    variants.add(stateKey, v);
+                // Multipart: empty shell always, plus the held resource's contents while charged
+                com.google.gson.JsonArray multipart = new com.google.gson.JsonArray();
+                multipart.add(part(blockModelRef + "_base", null));
+                futures.add(DataProvider.saveStable(cache, buildNodeBase(id), blockModels.json(McSlimeMod.id(id + "_base"))));
+
+                List<String> contents = new ArrayList<>(NODE_CONTENTS.get(id));
+                contents.add(0, "unset");
+                for (String r : contents) {
+                    String modelPath = id + "_contents_" + r;
+                    futures.add(DataProvider.saveStable(cache, buildNodeContents(id, r.equals("unset") ? null : r),
+                            blockModels.json(McSlimeMod.id(modelPath))));
+                    JsonObject when = new JsonObject();
+                    when.addProperty("charged", "true");
+                    when.addProperty("resource", r);
+                    multipart.add(part(McSlimeMod.MODID + ":block/" + modelPath, when));
                 }
-                bs.add("variants", variants);
+                JsonObject bs = new JsonObject();
+                bs.add("multipart", multipart);
                 futures.add(DataProvider.saveStable(cache, bs, blockstates.json(res)));
 
-                // Sculpted 3D node model
+                // Full sculpted 3D node model (used by the item)
                 futures.add(DataProvider.saveStable(cache, buildNodeModel(id), blockModels.json(res)));
 
                 JsonObject im = new JsonObject();

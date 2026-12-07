@@ -128,6 +128,9 @@ public final class StageCaptureHelper {
             } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(68);
                 server.execute(() -> setupStudioBiomesSr2(server));
+            } else if ("review_angles".equals(CAPTURE_STAGE)) {
+                mc.options.fov().set(70);
+                server.execute(() -> setupStudioAngles(server));
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
@@ -148,7 +151,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_liquid".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_tangle".equals(CAPTURE_STAGE)) {
+            } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -247,6 +250,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_nodes".equals(CAPTURE_STAGE)) {
+            tickStageNodes(mc, server, t);
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -261,6 +266,8 @@ public final class StageCaptureHelper {
             tickStageShrine(mc, server, t);
         } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
             tickStageBiomesSr2(mc, server, t);
+        } else if ("review_angles".equals(CAPTURE_STAGE)) {
+            tickStageAngles(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("real_biomes".equals(CAPTURE_STAGE)) {
@@ -1438,6 +1445,61 @@ public final class StageCaptureHelper {
             if (t == 74) grab(mc, "hyperlaunch_land.png");
         } else if (t == 104) {
             System.out.println("HYPERLAUNCH maxDist=" + hyperMaxDist + " endpos=" + (hyperFlyer == null ? "null" : hyperFlyer.position().toString()));
+            mc.stop();
+        }
+    }
+
+    // Partner：資源點（各內容物＋空殼）、Giant Egg、果樹樹幹，-Dmcslime.captureStage=review_nodes
+    private static void tickStageNodes(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+                var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+                var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+                Object[][] row1 = {
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(), "JELLYSTONE", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(), "LAVA_DUST", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(), "RADIANT_ORE", false},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get(), "DEEP_BRINE", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get(), "PRIMORDY_OIL", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get(), "DEEP_BRINE", false},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "WILD_HONEY", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "ROYAL_JELLY", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "WILD_HONEY", false},
+                };
+                for (int i = 0; i < row1.length; i++) {
+                    var b = (net.minecraft.world.level.block.Block) row1[i][0];
+                    var st = b.defaultBlockState().setValue(R, Enum.valueOf(N, (String) row1[i][1])).setValue(C, (Boolean) row1[i][2]);
+                    lv.setBlock(new BlockPos(-8 + i * 2, g, -2), st, 3);
+                }
+                var egg = com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_EGG.get();
+                for (int i = 0; i <= 6; i++) {
+                    lv.setBlock(new BlockPos(-6 + i * 2, g, -5),
+                            egg.defaultBlockState().setValue(com.pryuan.mcslime.block.GiantEggBlock.VARIANT, i), 3);
+                }
+                String[] logs = {"cuberry", "mint_mango", "pogofruit", "phase_lemon", "polaricherry", "pomegranite", "prickle_pear", "kookadoba"};
+                for (int i = 0; i < logs.length; i++) {
+                    var log = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(logs[i] + "_log"));
+                    for (int y = 0; y < 3; y++) lv.setBlock(new BlockPos(-7 + i * 2, g + y, -8), log.defaultBlockState(), 3);
+                }
+            });
+            setCamera(server, 0.5, gy + 2.2, 4.5, 180.0F, 22.0F);
+        } else if (t == 60) {
+            grab(mc, "nodes_overview.png");
+            setCamera(server, -3.5, gy + 0.6, 0.6, 180.0F, 14.0F);
+        } else if (t == 84) {
+            grab(mc, "nodes_closeup_minerals.png");
+            setCamera(server, 4.5, gy + 0.6, 0.6, 180.0F, 14.0F);
+        } else if (t == 108) {
+            grab(mc, "nodes_closeup_hives.png");
+            setCamera(server, 0.5, gy + 1.5, -2.2, 180.0F, 8.0F);
+        } else if (t == 132) {
+            grab(mc, "nodes_eggs_logs.png");
+        } else if (t == 140) {
             mc.stop();
         }
     }
@@ -3520,6 +3582,46 @@ public final class StageCaptureHelper {
         }
         if (t == 600) grab(mc, "labyrinth_4_room.png");
         if (t == 610) mc.stop();
+    }
+
+    // Partner：地標任意角度（大樹、拱門、冰拱以不同種子各生成數個），-Dmcslime.captureStage=review_angles
+    private static void setupStudioAngles(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, 0, 0);
+        var gen = level.getChunkSource().getGenerator();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "forceload add -40 -40 260 120");
+        var pink = com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_PINK_GRASS.get().defaultBlockState();
+        for (int i = 0; i < 6; i++) {                       // 6 great trees, one seed each -> different headings
+            int cx = i * 44;
+            for (int dx = -21; dx <= 21; dx++)
+                for (int dz = -21; dz <= 21; dz++)
+                    level.setBlock(new BlockPos(cx + dx, groundY - 1, dz), pink, 2);
+            new com.pryuan.mcslime.world.McSlimeWorldgen.StarlightGreatTreeFeature()
+                    .place(level, gen, net.minecraft.util.RandomSource.create(1000L + i * 7919L), new BlockPos(cx, groundY, 0));
+        }
+        for (int i = 0; i < 4; i++) {                       // 4 calcite arches
+            new com.pryuan.mcslime.world.McSlimeWorldgen.RainbowCalciteArchFeature()
+                    .place(level, gen, net.minecraft.util.RandomSource.create(2000L + i * 104729L), new BlockPos(i * 44, groundY, 70));
+        }
+        for (int i = 0; i < 2; i++) {                       // 2 glacier arches (seeds picked to avoid the massif variant)
+            new com.pryuan.mcslime.world.McSlimeWorldgen.GlacialIceSpireFeature()
+                    .place(level, gen, net.minecraft.util.RandomSource.create(3000L + i * 31L), new BlockPos(176 + i * 44, groundY, 70));
+        }
+    }
+
+    private static void tickStageAngles(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY;
+        switch (t) {
+            case 20 -> setCamera(server, 55.0, g + 75.0, 0.0, 0.0F, 90.0F);
+            case 110 -> { grab(mc, "angles_1_trees_top_a.png"); setCamera(server, 175.0, g + 75.0, 0.0, 0.0F, 90.0F); }
+            case 200 -> { grab(mc, "angles_2_trees_top_b.png"); setCamera(server, 66.0, g + 22.0, -40.0, 0.0F, 18.0F); }
+            case 290 -> { grab(mc, "angles_3_trees_side.png"); setCamera(server, 66.0, g + 75.0, 70.0, 0.0F, 90.0F); }
+            case 380 -> { grab(mc, "angles_4_arches_top_a.png"); setCamera(server, 198.0, g + 75.0, 70.0, 0.0F, 90.0F); }
+            case 470 -> { grab(mc, "angles_5_arches_top_b.png"); setCamera(server, 66.0, g + 18.0, 40.0, 0.0F, 15.0F); }
+            case 560 -> grab(mc, "angles_6_arches_side.png");
+            case 570 -> mc.stop();
+            default -> { }
+        }
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {

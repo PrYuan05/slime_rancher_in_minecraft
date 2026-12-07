@@ -1,10 +1,81 @@
 {
-  "variants": {
-    "charged=false": {
-      "model": "mcslime:block/resource_node_geyser"
+  "multipart": [
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_base"
+      }
     },
-    "charged=true": {
-      "model": "mcslime:block/resource_node_geyser"
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_unset"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "unset"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_dream_bubble"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "dream_bubble"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_aqua_glass"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "aqua_glass"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_primordy_oil"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "primordy_oil"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_lava_dust"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "lava_dust"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_perfect_snowflake"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "perfect_snowflake"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_deep_brine"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "deep_brine"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_contents_silky_sand"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "silky_sand"
+      }
     }
-  }
+  ]
 }

@@ -146,7 +146,8 @@
       "minecraft:patch_dry_grass_badlands",
       "minecraft:patch_dead_bush",
       "mcslime:wild_node_geyser",
-      "mcslime:wild_node_mineral"
+      "mcslime:wild_node_mineral",
+      "mcslime:ember_cypress"
     ],
     []
   ],
