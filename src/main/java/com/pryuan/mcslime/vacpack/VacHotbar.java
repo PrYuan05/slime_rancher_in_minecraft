@@ -34,27 +34,36 @@ public final class VacHotbar {
     public static final int FIRST = 5, LAST = 8;          // hotbar indices of slots 6-9
     private static final String MARK = "mcslime_vac";
 
+    public static int firstVacSlot(VacpackInventoryModel vac) {
+        return Math.max(3, FIRST - vac.getExtraTankLevel());
+    }
+
     public static boolean isVacSlot(int hotbarIndex) {
         return hotbarIndex >= FIRST && hotbarIndex <= LAST;
     }
 
+    public static boolean isVacSlot(int hotbarIndex, VacpackInventoryModel vac) {
+        return hotbarIndex >= firstVacSlot(vac) && hotbarIndex <= LAST;
+    }
+
     /**
-     * Hotbar index shown on card {@code card} (0-3): page 0 = slots 6-9; page 1 = the four of slots 1-5 that
-     * aren't holding the Vacpack itself.
+     * Hotbar index shown on card {@code card} (0..activeSlotCount-1): page 0 = slots [firstVacSlot..8];
+     * page 1 = the remaining hotbar slots not holding the Vacpack itself.
      */
     public static int hotbarIndex(Player player, VacpackInventoryModel vac, int card) {
-        if (vac.getPage() == 0) return FIRST + card;
+        int first = firstVacSlot(vac);
+        if (vac.getPage() == 0) return Math.min(LAST, first + card);
         Inventory inv = player.getInventory();
         int n = 0;
-        for (int i = 0; i < FIRST; i++) {
+        for (int i = 0; i < first; i++) {
             if (inv.getItem(i).getItem() instanceof com.pryuan.mcslime.item.VacpackItem && i == inv.getSelectedSlot()) continue;
             if (n++ == card) return i;
         }
-        return card;
+        return Math.min(LAST, card);
     }
 
     public static int selectedHotbarIndex(Player player, VacpackInventoryModel vac) {
-        return hotbarIndex(player, vac, Math.min(3, vac.getSelectedSlot()));
+        return hotbarIndex(player, vac, Math.min(vac.getActiveSlotCount() - 1, vac.getSelectedSlot()));
     }
 
     // ------------------------------------------------------------------ entry <-> stack

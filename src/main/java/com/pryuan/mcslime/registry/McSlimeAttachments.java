@@ -51,8 +51,8 @@ public final class McSlimeAttachments {
 
     public static final MapCodec<VacpackInventoryModel> VACPACK_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             VacSlotRecord.CODEC.listOf().fieldOf("slots").forGetter(m -> {
-                List<VacSlotRecord> list = new ArrayList<>(VacpackInventoryModel.VAC_SLOT_COUNT);
-                for (int i = 0; i < VacpackInventoryModel.VAC_SLOT_COUNT; i++) {
+                List<VacSlotRecord> list = new ArrayList<>(VacpackInventoryModel.MAX_VAC_SLOT_COUNT);
+                for (int i = 0; i < VacpackInventoryModel.MAX_VAC_SLOT_COUNT; i++) {
                     var s = m.getSlot(i);
                     list.add(new VacSlotRecord(s.entryId == null ? "" : s.entryId, s.count));
                 }
@@ -66,12 +66,17 @@ public final class McSlimeAttachments {
             Codec.BOOL.fieldOf("has_pulse_wave").forGetter(VacpackInventoryModel::hasPulseWave),
             Codec.BOOL.fieldOf("has_whistle").forGetter(VacpackInventoryModel::hasCompanionWhistle),
             Codec.BOOL.optionalFieldOf("equipped", false).forGetter(VacpackInventoryModel::isEquipped),
-            Codec.INT.optionalFieldOf("page", 0).forGetter(VacpackInventoryModel::getPage)
-    ).apply(inst, (slotList, water, selected, tankLevel, hasWater, hasJet, hasPulse, hasWhistle, equipped, page) -> {
+            Codec.INT.optionalFieldOf("page", 0).forGetter(VacpackInventoryModel::getPage),
+            Codec.INT.optionalFieldOf("heart_module", 0).forGetter(VacpackInventoryModel::getHeartModuleLevel),
+            Codec.INT.optionalFieldOf("regenerator", 0).forGetter(VacpackInventoryModel::getRegeneratorLevel),
+            Codec.INT.optionalFieldOf("dash_boots", 0).forGetter(VacpackInventoryModel::getDashBootsLevel),
+            Codec.INT.optionalFieldOf("extra_tank", 0).forGetter(VacpackInventoryModel::getExtraTankLevel)
+    ).apply(inst, (slotList, water, selected, tankLevel, hasWater, hasJet, hasPulse, hasWhistle, equipped, page, heart, regen, dash, extraTank) -> {
         VacpackInventoryModel m = new VacpackInventoryModel();
         m.setEquipped(equipped);
         m.setPage(page);
-        for (int i = 0; i < Math.min(slotList.size(), VacpackInventoryModel.VAC_SLOT_COUNT); i++) {
+        m.setExtraTankLevel(extraTank);
+        for (int i = 0; i < Math.min(slotList.size(), VacpackInventoryModel.MAX_VAC_SLOT_COUNT); i++) {
             m.getSlot(i).entryId = slotList.get(i).id();
             m.getSlot(i).count = slotList.get(i).count();
         }
@@ -80,6 +85,9 @@ public final class McSlimeAttachments {
         m.setHasJetpack(hasJet);
         m.setHasPulseWave(hasPulse);
         m.setHasCompanionWhistle(hasWhistle);
+        m.setHeartModuleLevel(heart);
+        m.setRegeneratorLevel(regen);
+        m.setDashBootsLevel(dash);
         m.setWaterAmount(water);
         m.setSelectedSlot(selected);
         return m;
@@ -88,7 +96,7 @@ public final class McSlimeAttachments {
     public static final StreamCodec<RegistryFriendlyByteBuf, VacpackInventoryModel> VACPACK_STREAM_CODEC =
             StreamCodec.of(
                     (buf, m) -> {
-                        for (int i = 0; i < VacpackInventoryModel.VAC_SLOT_COUNT; i++) {
+                        for (int i = 0; i < VacpackInventoryModel.MAX_VAC_SLOT_COUNT; i++) {
                             var s = m.getSlot(i);
                             buf.writeUtf(s.entryId == null ? "" : s.entryId);
                             buf.writeVarInt(s.count);
@@ -102,10 +110,14 @@ public final class McSlimeAttachments {
                         buf.writeBoolean(m.hasCompanionWhistle());
                         buf.writeBoolean(m.isEquipped());
                         buf.writeVarInt(m.getPage());
+                        buf.writeVarInt(m.getHeartModuleLevel());
+                        buf.writeVarInt(m.getRegeneratorLevel());
+                        buf.writeVarInt(m.getDashBootsLevel());
+                        buf.writeVarInt(m.getExtraTankLevel());
                     },
                     buf -> {
                         VacpackInventoryModel m = new VacpackInventoryModel();
-                        for (int i = 0; i < VacpackInventoryModel.VAC_SLOT_COUNT; i++) {
+                        for (int i = 0; i < VacpackInventoryModel.MAX_VAC_SLOT_COUNT; i++) {
                             m.getSlot(i).entryId = buf.readUtf();
                             m.getSlot(i).count = buf.readVarInt();
                         }
@@ -118,6 +130,10 @@ public final class McSlimeAttachments {
                         m.setHasCompanionWhistle(buf.readBoolean());
                         m.setEquipped(buf.readBoolean());
                         m.setPage(buf.readVarInt());
+                        m.setHeartModuleLevel(buf.readVarInt());
+                        m.setRegeneratorLevel(buf.readVarInt());
+                        m.setDashBootsLevel(buf.readVarInt());
+                        m.setExtraTankLevel(buf.readVarInt());
                         m.setWaterAmount(water);
                         m.setSelectedSlot(selected);
                         return m;

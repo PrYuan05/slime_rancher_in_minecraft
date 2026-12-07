@@ -1,0 +1,236 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        2.0,
+        0.0,
+        2.0
+      ],
+      "to": [
+        14.0,
+        2.5,
+        14.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hive"
+        },
+        "east": {
+          "texture": "#hive"
+        },
+        "north": {
+          "texture": "#hive"
+        },
+        "south": {
+          "texture": "#hive"
+        },
+        "up": {
+          "texture": "#hive"
+        },
+        "west": {
+          "texture": "#hive"
+        }
+      },
+      "from": [
+        3.0,
+        2.5,
+        3.0
+      ],
+      "to": [
+        13.0,
+        6.5,
+        13.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hive"
+        },
+        "east": {
+          "texture": "#hive"
+        },
+        "north": {
+          "texture": "#hive"
+        },
+        "south": {
+          "texture": "#hive"
+        },
+        "up": {
+          "texture": "#hive"
+        },
+        "west": {
+          "texture": "#hive"
+        }
+      },
+      "from": [
+        2.0,
+        6.5,
+        2.0
+      ],
+      "to": [
+        14.0,
+        11.0,
+        14.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hive"
+        },
+        "east": {
+          "texture": "#hive"
+        },
+        "north": {
+          "texture": "#hive"
+        },
+        "south": {
+          "texture": "#hive"
+        },
+        "up": {
+          "texture": "#hive"
+        },
+        "west": {
+          "texture": "#hive"
+        }
+      },
+      "from": [
+        4.0,
+        11.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        14.5,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hive"
+        },
+        "east": {
+          "texture": "#hive"
+        },
+        "north": {
+          "texture": "#hive"
+        },
+        "south": {
+          "texture": "#hive"
+        },
+        "up": {
+          "texture": "#hive"
+        },
+        "west": {
+          "texture": "#hive"
+        }
+      },
+      "from": [
+        6.0,
+        14.5,
+        6.0
+      ],
+      "to": [
+        10.0,
+        16.0,
+        10.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        6.5,
+        7.0,
+        1.5
+      ],
+      "to": [
+        9.5,
+        10.0,
+        2.2
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#amber"
+        },
+        "east": {
+          "texture": "#amber"
+        },
+        "north": {
+          "texture": "#amber"
+        },
+        "south": {
+          "texture": "#amber"
+        },
+        "up": {
+          "texture": "#amber"
+        },
+        "west": {
+          "texture": "#amber"
+        }
+      },
+      "from": [
+        10.0,
+        4.0,
+        1.7
+      ],
+      "to": [
+        11.5,
+        7.5,
+        2.2
+      ]
+    }
+  ],
+  "textures": {
+    "amber": "mcslime:block/sr2_part_amber_crystal",
+    "dark": "mcslime:block/sr2_part_dark",
+    "hive": "mcslime:block/sr2_part_hive",
+    "particle": "mcslime:block/sr2_part_hive",
+    "wood": "mcslime:block/sr2_part_wood"
+  }
+}

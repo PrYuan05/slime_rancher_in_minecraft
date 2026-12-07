@@ -16,7 +16,11 @@ public final class RefineryRecipeRegistry {
         VACPACK_WATER_TANK,
         VACPACK_JETPACK,
         VACPACK_PULSE_WAVE,
-        VACPACK_COMPANION_WHISTLE
+        VACPACK_COMPANION_WHISTLE,
+        VACPACK_HEART_MODULE,
+        VACPACK_REGENERATOR,
+        VACPACK_DASH_BOOTS,
+        VACPACK_EXTRA_TANK
     }
 
     public record RefineryRecipe(
@@ -67,6 +71,35 @@ public final class RefineryRecipeRegistry {
             new RefineryRecipe("vac_pulse_wave", "Vacpack Pulse Wave", 18,
                     mapOf("mcslime:pink_plort", 8, "mcslime:puddle_plort", 4),
                     RewardType.VACPACK_PULSE_WAVE, "", 1),
+            new RefineryRecipe("vac_heart_module", "Heart Module (+2 Hearts)", 22,
+                    mapOf("mcslime:pink_plort", 8, "mcslime:rock_plort", 6, "mcslime:cotton_plort", 4),
+                    RewardType.VACPACK_HEART_MODULE, "", 1),
+            new RefineryRecipe("vac_regenerator", "Regenerator (Auto-Heal)", 28,
+                    mapOf("mcslime:honey_plort", 8, "mcslime:phosphor_plort", 6, "mcslime:flutter_plort", 4),
+                    RewardType.VACPACK_REGENERATOR, "", 1),
+            new RefineryRecipe("vac_dash_boots", "Dash Boots (+15% Speed)", 26,
+                    mapOf("mcslime:tabby_plort", 8, "mcslime:cotton_plort", 6, "mcslime:dervish_plort", 4),
+                    RewardType.VACPACK_DASH_BOOTS, "", 1),
+            new RefineryRecipe("vac_extra_tank", "Extra Tank (+1 Vac Slot)", 32,
+                    mapOf("mcslime:pink_plort", 12, "mcslime:angler_plort", 6, "mcslime:crystal_plort", 4),
+                    RewardType.VACPACK_EXTRA_TANK, "", 1),
+
+            // SR2 Science Gadgets (M2)
+            new RefineryRecipe("slime_bait", "Slime Bait", 14,
+                    mapOf("mcslime:pink_plort", 6, "mcslime:honey_plort", 4),
+                    RewardType.ITEM, "mcslime:slime_bait", 1),
+            new RefineryRecipe("hydro_turret", "Hydro Turret", 24,
+                    mapOf("mcslime:puddle_plort", 8, "mcslime:rock_plort", 6),
+                    RewardType.ITEM, "mcslime:hydro_turret", 1),
+            new RefineryRecipe("teleporter", "Linked Teleporter x2", 45,
+                    mapOf("mcslime:quantum_plort", 6, "mcslime:phosphor_plort", 8, "mcslime:crystal_plort", 4),
+                    RewardType.ITEM, "mcslime:teleporter", 2),
+            new RefineryRecipe("market_link", "Market Link", 30,
+                    mapOf("mcslime:pink_plort", 10, "mcslime:honey_plort", 8, "mcslime:tabby_plort", 6),
+                    RewardType.ITEM, "mcslime:market_link", 1),
+            new RefineryRecipe("refinery_link", "Refinery Link", 30,
+                    mapOf("mcslime:rock_plort", 10, "mcslime:phosphor_plort", 8, "mcslime:boom_plort", 4),
+                    RewardType.ITEM, "mcslime:refinery_link", 1),
 
             // Modular Dynamic-Zoning Ranch Devices
             new RefineryRecipe("ranch_zoning_tool", "Ranch Zoning Wrench", 6,

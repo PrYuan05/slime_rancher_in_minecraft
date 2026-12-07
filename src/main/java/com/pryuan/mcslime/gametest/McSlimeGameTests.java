@@ -1018,15 +1018,33 @@ public final class McSlimeGameTests {
     }
 
     private static void testBiomesRegistered(GameTestHelper helper) {
-        var biomeRegistry = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
-        ResourceKey<net.minecraft.world.level.biome.Biome> rfKey = ResourceKey.create(Registries.BIOME, McSlimeMod.id("rainbow_fields"));
-        ResourceKey<net.minecraft.world.level.biome.Biome> ssKey = ResourceKey.create(Registries.BIOME, McSlimeMod.id("starlight_strand"));
-        if (biomeRegistry.get(rfKey).isEmpty()) {
-            helper.fail("Biome mcslime:rainbow_fields was not loaded into Biome registry!");
+        var registries = helper.getLevel().registryAccess();
+        var biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
+        for (var key : com.pryuan.mcslime.world.RainbowIslandBiomes.ALL) {
+            if (biomeRegistry.get(key).isEmpty()) {
+                helper.fail("Biome " + key.identifier() + " was not loaded into Biome registry!");
+                return;
+            }
+        }
+        boolean hasRegion = terrablender.api.Regions.get(terrablender.api.RegionType.OVERWORLD).stream()
+                .anyMatch(r -> McSlimeMod.id("overworld_region").equals(r.getName()));
+        if (!hasRegion) {
+            helper.fail("TerraBlender Overworld region mcslime:overworld_region is not registered!");
             return;
         }
-        if (biomeRegistry.get(ssKey).isEmpty()) {
-            helper.fail("Biome mcslime:starlight_strand was not loaded into Biome registry!");
+        if (com.pryuan.mcslime.world.RainbowIslandSurfaceRules.makeRules(registries) == null) {
+            helper.fail("RainbowIslandSurfaceRules.makeRules returned null!");
+            return;
+        }
+        // Verify ResourceNodePatchFeature places a charged node on solid stone
+        BlockPos floor = new BlockPos(2, 1, 2);
+        helper.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(floor.above(), net.minecraft.world.level.block.Blocks.AIR);
+        var feat = new com.pryuan.mcslime.world.McSlimeWorldgen.ResourceNodePatchFeature(McSlimeBlocks.RESOURCE_NODE_MINERAL.get());
+        boolean placed = feat.place(helper.getLevel(), helper.getLevel().getChunkSource().getGenerator(),
+                helper.getLevel().getRandom(), helper.absolutePos(floor.above()));
+        if (!placed) {
+            helper.fail("ResourceNodePatchFeature failed to place a charged node on solid stone!");
             return;
         }
         helper.succeed();

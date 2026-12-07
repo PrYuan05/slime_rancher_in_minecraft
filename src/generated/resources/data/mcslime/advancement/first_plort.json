@@ -1,0 +1,35 @@
+{
+  "parent": "mcslime:first_vacpack",
+  "criteria": {
+    "has_item_0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mcslime:pink_plort"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.mcslime.first_plort.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "mcslime:pink_plort"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.mcslime.first_plort.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item_0"
+    ]
+  ]
+}

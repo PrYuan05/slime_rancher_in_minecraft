@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mcslime:block/starlight_blue_leaves"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,5 +1,9 @@
 # Slime Rancher in Minecraft — 完整模組設計規劃書（GDD）
 
+> [!WARNING]
+> **歷史歸檔文件（Phase 1 初期構想）**：本文件記錄專案初期設計（3 種史萊姆、Fashion Accessories 飾品與早期獨立設備方塊），部分項目已於後續版本演進或移除。
+> 專案最新現況、架構診斷與 M1–M4 路線圖請見 **[PROJECT_AUDIT_AND_ROADMAP.md](PROJECT_AUDIT_AND_ROADMAP.md)**；MC 26.3 技術規範請見 **[MC_26_3_NEOFORGE_MODDING_HANDBOOK.md](MC_26_3_NEOFORGE_MODDING_HANDBOOK.md)**；28 種史萊姆百科請見 **[SLIME_COMPENDIUM.md](SLIME_COMPENDIUM.md)**。
+
 > [!IMPORTANT]
 > 本規劃書依據我們的深度訪談定案整理而成，作為開發 **Minecraft 26.3 + NeoForge（Java 25）** 模組的唯一設計基準（Single Source of Truth）。
 > **核心理念**：與 Minecraft 原版美學與玩法深度融合，卻保有原汁原味 *Slime Rancher 2* 靈魂的夢幻史萊姆牧場！

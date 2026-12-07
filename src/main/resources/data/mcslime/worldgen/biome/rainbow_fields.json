@@ -151,6 +151,7 @@
       },
       "modifier": "overlay"
     },
+    "minecraft:visual/fog_color": "#C8EEFF",
     "minecraft:visual/sky_color": "#7BD8FF",
     "minecraft:visual/water_fog_color": "#1B7899"
   },
@@ -172,7 +173,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "mcslime:rainbow_calcite_arch"
     ],
     [
       "minecraft:monster_room",
@@ -218,15 +220,16 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:flower_forest_flowers",
-      "minecraft:trees_flower_forest",
-      "minecraft:flower_flower_forest",
-      "minecraft:patch_grass_badlands",
+      "minecraft:patch_grass_meadow",
+      "minecraft:flower_meadow",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_firefly_bush_near_water",
+      "mcslime:rainbow_grove",
+      "mcslime:wild_node_geyser",
+      "mcslime:wild_node_mineral"
     ],
     [
       "minecraft:freeze_top_layer"

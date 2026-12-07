@@ -26,6 +26,8 @@
 | **物品模型定義** | 只有 `models/item/*.json` + `overrides` | **Client Items**（`assets/<modid>/items/<id>.json`）＋ `ItemQuads.split(...)` ＋ `DataComponents.ITEM_MODEL` |
 | **模型 DataGen** | `BlockStateProvider` / `ItemModelProvider` | 原版整合的 `ModelProvider`（`BlockModelGenerators` + `ItemModelGenerators`）＋ `GatherDataEvent.Client` |
 | **方塊／物品屬性 ID** | `BlockBehaviour.Properties.of()` 不設 ID | 必須設定 `setId(ResourceKey)`，或優先使用 `DeferredRegister.Blocks#registerBlock` / `DeferredRegister.Items#registerItem` 自動注入 |
+| **設定檔同步類型** | `ModConfig.Type.COMMON` / `ModConfig.Type.SERVER` | **`ModConfig.Type.LOCAL`**（本地共用）、**`ModConfig.Type.SYNCED`**（伺服端自動同步至客戶端）、`CLIENT`、`STARTUP`（實測 `loader-12.0.17.jar`） |
+| **音效事件註冊** | 手動 `new SoundEvent(...)` 裸建 | `DeferredRegister.create(Registries.SOUND_EVENT, modId)` ＋ `SoundEvent.createVariableRangeEvent(Identifier)` ＋ `assets/<modid>/sounds.json` |
 
 ---
 
@@ -366,7 +368,154 @@ flowchart LR
 
 ---
 
-## 七、權威學習資源索引
+## 七、音效系統與外部音訊轉檔管線
+
+### 7.1 `SoundEvent` 註冊與 `sounds.json` 紀律
+- **統一使用 `DeferredRegister<SoundEvent>`**：
+  ```java
+  public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
+          DeferredRegister.create(Registries.SOUND_EVENT, MyMod.MODID);
+
+  public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_JUMP =
+          SOUND_EVENTS.register("slime_jump",
+                  () -> SoundEvent.createVariableRangeEvent(MyMod.id("slime_jump")));
+  ```
+- **`assets/<modid>/sounds.json` 零缺檔原則**：每一個註冊的 `SoundEvent` 都必須在 `sounds.json` 有對應條目，且每個 `sounds[]` 指向的 `.ogg` 必須真實存在於 `assets/<modid>/sounds/` 下。建議在單元測試或 CI 加入自動化檢查（比對 `McSlimeSounds` 常數 ↔ `sounds.json` ↔ `.ogg` 檔案 100% 齊全）。
+- **`SoundSource` 分流正確**：史萊姆與生物走 `SoundSource.NEUTRAL` / `HOSTILE`、玩家工具與吸塵槍走 `SoundSource.PLAYERS`、牧場機器走 `SoundSource.BLOCKS`、環境與天氣走 `SoundSource.AMBIENT` / `WEATHER`，避免玩家調小某個音量滑桿時無效。
+
+### 7.2 實體／環境循環音效防重疊模式（Anti-Overlap）
+- **嚴禁在 `Entity.tick()` 內每隔 N tick 直接 `playSound(...)` 播放長音檔或環境音**：這會造成多段音效同時疊加、突兀重啟或距離外仍爆音。
+- **正統做法**：使用客戶端專屬的 `AbstractTickableSoundInstance`（`looping = true`），並以 `Map<Integer, MyLoopSound>`（鍵為 `entity.getId()`）做單例去重：
+  - 檢查 `soundManager.isActive(existing)`：若已在播放就只更新座標與音量（依距離平滑衰減／淡入淡出），絕不重複 `play(...)`。
+  - 當實體被移除、死亡或超出聽覺半徑時呼叫 `stop()` 並清除快取條目。
+
+### 7.3 外部音訊（如 `sr2_resource/_SFX_Export`）轉譯為 Minecraft OGG 規格
+- **格式**：OGG Vorbis（`.ogg`），取樣率 `44100 Hz`（或 `48000 Hz`）。
+- **聲道規則**：
+  - 3D 空間定位音效（生物叫聲、機器、掉落物）**必須為單聲道（Mono, `-ac 1`）**——立體聲 OGG 在 Minecraft OpenAL 裡不會做 3D 空間衰減，會聽起來像貼著耳朵放。
+  - 僅純 UI 點擊音、背景音樂（`stream: true`）可使用立體聲（Stereo）。
+- **音量正規化與防爆音**：轉換時用 FFmpeg 做響度正規化（如 `-af "loudnorm=I=-16:TP=-1.5:LRA=11"`）並檢查頭尾零點淡入淡出（`afade` 10–30 ms），避免循環接縫產生「啪」聲（Pop/Click）。
+
+---
+
+## 八、現代 Worldgen 與生態域相容架構
+
+### 8.1 鐵律：嚴禁覆寫原版 `world_preset/normal.json`
+- **反模式**：把整個原版 `data/minecraft/worldgen/world_preset/normal.json`（動輒 >1.5 MB）複製出來並塞入自訂生態域。
+- **致命缺點**：
+  1. **與所有其他主世界生態域模組互斥**（Biomes O' Plenty、Terralith、Oh The Biomes We've Gone 等只要順序不同就會互相蓋掉）。
+  2. **跨版本極度脆弱**：只要 Minecraft 微調原版大陸性／氣候參數，整份 1.5 MB JSON 就會過時或破壞原版生態域分布。
+
+### 8.2 三條正統相容路徑決策樹
+
+```mermaid
+flowchart TD
+    Q1{"要加入的新內容是什麼?"} -->|"生怪 / 植物 / 礦物 / 結構\n放進既有生態域"| A["NeoForge BiomeModifier\n(data/<modid>/neoforge/biome_modifier/)\n零衝突、純資料包"]
+    Q1 -->|"全新的主世界自訂生態域"| Q2{"希望獨立世界還是融入主世界?"}
+    Q2 -->|"融入主世界\n且與其他模組共存"| B["TerraBlender 軟依賴\n(Region API 分配權重)\n多模組和平共存"]
+    Q2 -->|"完整掌控地形/天空/天氣\n零外部依賴"| C["自訂獨立維度\n(dimension + dimension_type)\n透過傳送門進出"]
+```
+
+- **優先順序**：
+  1. 若只需在原版生態域生成史萊姆、野果樹、野生蔬菜與神殿結構，一律用 **`BiomeModifier`**（`neoforge:add_spawns`、`neoforge:add_features`）與標準 `worldgen/structure_set/`。
+  2. 若要新增多個專屬生態域（如 Rainbow Fields、Starlight Strand、Ember Valley、Powderfall Bluffs、Grey Labyrinth），採用 **TerraBlender 26.3（`maven.modrinth:terrablender:Vmc9zVfq`）** 的 `Region`（`RegionType.OVERWORLD`）＋ **`MaterialRuleManager.addRules(...)`**（注意：MC 26.3 已將舊版 `SurfaceRules` / `SurfaceRuleManager` 更名為 **`net.minecraft.world.level.levelgen.material.MaterialRules`** 與 **`terrablender.api.MaterialRuleManager`**）。
+
+### 8.3 TerraBlender ＋ Terralith/BOP 聯調與 Worldgen 長期糾錯 SOP
+為避免世界生成模組最常見的三類致命隱患，專案強制執行三道長期防線：
+1. **防線 1（JUnit 靜態防呆）**：每次修改任一生態域 JSON，必須跑完 `M3WorldgenAndResourcesTest`：
+   - 嚴禁出現 `data/minecraft/worldgen/world_preset/normal.json` 覆寫。
+   - **Feature 拓撲 DAG 無循環檢核**：所有同維度生態域的 11 個生成步驟內，共用 feature（例如 `ore_diamond` 永遠在 `ore_lapis` 之前，`mcslime:wild_*` 一律按字母序排列）絕對不可出現反序循環，否則區塊生成必觸發 `FeatureSorter` 崩潰。
+   - 每個在 `biome/*.json` 引用的 `mcslime:*` placed_feature 與 feature 檔案必須 100% 存在。
+2. **防線 2（GameTest 實機防線）**：`testBiomesRegistered` 於 `runGameTestServer` 驗證全部 5 大生態域已載入 `Registries.BIOME`、TerraBlender `overworld_region` 已註冊、`MaterialRules` 可正常建構，且 `ResourceNodePatchFeature` 可實機放置充能節點。
+3. **防線 3（視覺與聯調抽樣 SOP）**：開新世界後依序測試 `/mcslime island rainbow_fields`、`starlight_strand`、`ember_valley`、`powderfall_bluffs`、`grey_labyrinth`，對照雲端 `slime_rancher_wiki`（`1mUMCrj5rkDWmY2MS2ZdHFo_Dt3-EU6po`）貼圖與本機 `Locations/` 檢查：
+   - 地表 `MaterialRules` 必須帶 `waterBlockCheck(-1, 0)` 保護水底，陡坡用 `steep()` 露出原版岩／冰層（Terralith 手法）。
+   - 與 Terralith / Biomes O' Plenty 並存時，若生態域過密可調降 `RainbowIslandRegion.DEFAULT_WEIGHT`（預設 `4` → `2`）。
+
+---
+
+## 九、DataGen 自動化管線與漸進遷移
+
+### 9.1 MC 26.3 DataGen 正統架構
+- Minecraft 26.3 / NeoForge 26.3 已將資料生成收斂至 **`GatherDataEvent.Client`**，並在 `build.gradle` 透過 `runs.data { clientData() }` 執行，輸出至 `src/generated/resources/`。
+- 核心 Provider 組合：
+  - **模型與方塊狀態**：原版整合的 `ModelProvider`（覆寫 `registerModels(BlockModelGenerators, ItemModelGenerators)`，取代已移除的舊版 `BlockStateProvider` / `ItemModelProvider`）。
+  - **戰利品表**：`LootTableProvider`（`BlockLootSubProvider`、`EntityLootSubProvider`）。
+  - **合成配方**：`RecipeProvider.Runner`（26.3 配方與解鎖條件）。
+  - **標籤與語系**：`BlockTagsProvider`、`ItemTagsProvider`、`LanguageProvider`（可輸出基準 `en_us`，或搭配雙語校驗測試保證 `zh_tw` 鍵值 100% 齊全）。
+
+### 9.2 大型既有專案的「漸進遷移」策略
+當專案已存在數百份手寫 JSON 時，**不要一次停工全部重寫**，應採用雙軌漸進規則：
+1. **新內容強制 DataGen**：自啟動 DataGen 起，所有新增的方塊、物品、戰利品表、配方與標籤一律走 `src/generated/resources/`。
+2. **舊內容遇改即遷**：只有當某個舊方塊／物品需要修改模型、配方或掉落物時，才順手遷入 DataGen 並刪除 `src/main/resources/` 對應舊檔（避免同路徑衝突）。
+3. **防衝突守則**：`build.gradle` 中 `src/generated/resources` 與 `src/main/resources` 不可同時存在同名 JSON，CI／測試可加一道重複路徑檢查。
+
+---
+
+## 十、測試工程與除錯工具隔離
+
+### 10.1 雙層自動化測試金字塔
+| 測試層級 | 執行指令 | 適用對象 | 執行速度 |
+| :--- | :--- | :--- | :--- |
+| **JUnit 5 單元測試**（`src/test/java/`） | `./gradlew test` | 純邏輯演算法（經濟波動公式、吸槍物理計算、Shuffle Bag、Codec／序列化回環、配方與語系鍵值不變量、音效檔案完整性） | 極快（數秒） |
+| **NeoForge GameTest**（`gametest/`） | `./gradlew runGameTestServer` | 真實世界互動（方塊實體、圍欄物理、史萊姆 AI／進食／Largo／Tarr、筒倉 Capability、焚化爐灰燼層、同步設定） | 中等（數十秒） |
+
+### 10.2 除錯與截圖工具隔離紀律
+- **禁止將大型開發專用截圖／審核腳本直接編譯進正式版 JAR**：例如數千行的自動化截圖腳本（`StageCaptureHelper`）若留在 `src/main/java` 並掛載於 `ClientTickEvent`，不僅膨脹 JAR 體積，還可能在玩家環境引入意外狀態。
+- **正統做法**：
+  - 在 `build.gradle` 建立獨立的 `devClient`（或 `test`）`sourceSet`，僅於 `runs.client` 開發啟動時加入 classpath，正式 `jar` 任務完全排除；或在過渡期以 `System.getProperty("modid.devHarness") != null` 條件註冊 listener，不在一般玩家執行期註冊 `ClientTickEvent`。
+
+---
+
+## 十一、外部資產參考與 SR2 資源轉譯規範
+
+當開發致敬或改編專案（如本機備有 `sr2_resource/` 拆包參考與 Wiki 壓縮庫）時，必須嚴守「**參考不重發、風格原版化、倉庫不膨脹**」三大紀律：
+
+1. **版權與合規邊界**：
+   - 原始遊戲拆包檔（`sr2_resource/`、Wiki zip）僅作為**設計規格、比例、配色、生態數據與音效結構的開發參考**。
+   - **嚴禁**將原遊戲高解析度貼圖、商業 3D Mesh 或未授權素材直接打包進公開發行的 Mod JAR；所有進入 `src/main/resources/assets/` 的貼圖皆須依 §5–§6 規範重新繪製為 16×16 原版像素風格。
+2. **Git 倉庫衛生**：
+   - `sr2_resource/`、`.texture_backups/`、大型審查拼圖與暫存檔必須列入 `.gitignore`，避免 Git 歷史膨脹數 GB。
+3. **跨來源資料對齊（SSOT）**：
+   - 數值規格（如最愛食物、Gordo 進食門檻、生態域分布、21 種資源配方）優先以本機解壓的 `docs/reference/slime_rancher_wiki/` 為準，並與程式常數（如 `SlimeSpecies`）透過單元測試交叉核對。
+
+---
+
+## 十二、防過時維護與 AI 協作單一事實來源（SSOT）規範
+
+技術文件最常見的死法是「寫完第一版後，程式碼往前跑了 50 個 commit，文件還停在 Phase 1」。要讓本指南與專案文件**永遠不過時**，強制執行以下三條機制：
+
+### 12.1 任何 MC / NeoForge 升級必跑的 `javap` 實測查核
+不要憑記憶或網路舊文猜測 API——直接對本機 Gradle 快取裡的真實 JAR 驗簽：
+```powershell
+# 1. 找到本機 Gradle Java 25 的 javap.exe
+$javap = Get-ChildItem "$env:USERPROFILE\.gradle\jdks" -Recurse -Filter "javap.exe" | Select-Object -First 1 -ExpandProperty FullName
+
+# 2. 查核 NeoForge Loader / ModConfig 等關鍵簽名
+$loaderJar = Get-ChildItem "$env:USERPROFILE\.gradle\caches" -Recurse -Filter "loader-*.jar" | Select-Object -First 1 -ExpandProperty FullName
+& $javap -cp $loaderJar 'net.neoforged.fml.config.ModConfig$Type'
+
+# 3. 查核 NeoForge Universal JAR 的事件或 API 簽名
+$nfJar = Get-ChildItem "$env:USERPROFILE\.gradle\caches" -Recurse -Filter "neoforge-26.3*-universal.jar" | Select-Object -First 1 -ExpandProperty FullName
+& $javap -cp $nfJar 'net.neoforged.neoforge.data.event.GatherDataEvent$Client'
+```
+只要確認簽名有變，立刻更新本手冊 §1 的「淘汰 API → 正統寫法」速查表與頂部版本基準標頭。
+
+### 12.2 文件分層治理（單一事實來源 SSOT）
+| 文件層級 | 定位 | 變更頻率 | 規則 |
+| :--- | :--- | :--- | :--- |
+| **通用技術手冊**（本文件） | MC 26.3 NeoForge 程式／音效／Worldgen／DataGen／建模／色彩標準 | 隨 MC/NeoForge 改版或新增規範更新 | 零過時 API、所有簽名須 `javap` 或編譯實測 |
+| **專案診斷與路線圖**（`PROJECT_AUDIT_AND_ROADMAP.md`） | 本專案唯一現況、技術債方案與 M1–M4 待辦清單 | 每完成一個里程碑同步更新 | 取代分散的多份 TODO／進度檔 |
+| **歷史設計藍圖**（如 `MOD_DESIGN_BLUEPRINT.md`） | 初期構想與歷史紀錄 | 歸檔凍結 | 頂部必須加 `> [!WARNING]` 歸檔標頭，指向最新 SSOT |
+
+### 12.3 AI / 多人協作交付檢核（Pre-Commit Gate）
+每次完成功能或重構，必須同時滿足以下條件才算「完成」：
+1. `./gradlew test` 與 `./gradlew build` 綠燈（有涉及世界互動時加跑 `./gradlew runGameTestServer`）。
+2. 若新增或變更模組功能／架構，同步更新 `PROJECT_AUDIT_AND_ROADMAP.md` 對應勾選框與 `README.md`。
+3. 絕不把未使用的依賴、零引用死碼或臨時除錯檔留在 `src/main/`。
+
+---
+
+## 十三、權威學習資源索引
 
 - **NeoForge 官方文件（26.1+ 最新架構）**：[docs.neoforged.net](https://docs.neoforged.net/)（Registries、Data Components、Value I/O、Data Attachments、Saved Data、Transactions、Networking、EntityRenderers、BER、Client Items、Model Datagen）
 - **NeoForge 版本遷移指南（Primers）**：[26.1 Neo Changes](https://docs.neoforged.net/primer/docs/26.1/neo/) ｜ [26.1→26.2](https://docs.neoforged.net/primer/docs/26.2/) ｜ [26.2→26.3](https://docs.neoforged.net/primer/docs/26.3/)

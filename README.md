@@ -1,32 +1,28 @@
 # Slime Rancher in Minecraft (`mcslime`)
 
-A **Minecraft 26.3 (NeoForge)** mod bringing the charm, ranching loop, adorable slimes, and deep pet-raising experience of *Slime Rancher 2* into Minecraft!
+A **Minecraft 26.3 (NeoForge 26.3.0.118 · Java 25)** mod bringing the ranching loop, slimes, gadgets, economy, and exploration of *Slime Rancher 1 & 2* into Minecraft!
 
-## Key Features (Phase 1 Vertical Slice)
-- **Adorable Cube-Slimes**: Pink Slime, Honey Slime, and Puddle Slime rendered in a glossy rounded-cube *Cube Slimes* aesthetic with squash-and-stretch physics, dynamic facial expressions, 3D species features, and rare **Radiant (★)** shiny variants using SR2's Shuffle Bag guarantee!
-- **Universal Largo, Gordo & Tarr Foundation**:
-  - Feed a Pink Slime a Honey Plort (or vice versa) to create a **Pink-Honey Largo** with dual features, combined diets, and 4x plort output on favorite foods!
-  - Feed giant **Gordo Slimes** until they POP for rewards.
-  - **The Tarr** (no block griefing, defeated by water, toggleable off in config for cozy play!).
-- **Deep Pet Bonding & Companion Mode**:
-  - Slimes never starve to death; pet them with an empty hand to reduce agitation and raise **Friendship (Lv.1–5)**.
-  - Equip cute **Fashion Accessories** (Ribbon Bow, Sunglasses, Mini Crown, Flower Crown, Top Hat, and **Hydro Bubble** so Puddle Slimes can adventure on dry land!).
-  - Toggle **Companion Follow Mode** at Friendship Lv.3+ for species-specific mini-buffs!
-- **Full 4+1 Vacpack**: Early craftable with Copper, Iron, Glass, and Redstone; 4 independent vacuum slots + dedicated Water Tank slot, upgradeable at the Refinery.
-- **Create-Style Dynamic Zoning Ranch Devices**: Free-form Minecraft building enhanced with a **Ranch Zoning Wrench** that resizes upgradeable device zones (Lv.1–3): Sprinkler, Nutrient Soil, Air Net Projector, Plort Collector (hopper/chest compatible), Auto-Feeder, Slime Music Box, and Solar Shield.
-- **Villager Floating Plort Market + Emerald Coin Pouch + Interactive Refinery**:
-  - Sell plorts to matching Vanilla Villager professions (Librarian/Cleric → Pink, Farmer → Honey, Fisherman → Puddle) at daily fluctuating prices.
-  - Earnings go into your **Emerald Coin Pouch UI** with 1:1 lossless withdrawal/deposit of Vanilla Emeralds.
-  - Spend both **Refinery stored plorts** and **Emerald Pouch coins** to craft upgrades, toys, and accessories!
-- **SR2 Crops, Hanging Fruit Trees & Chickens**: Pogofruit & Mint Mango hanging fruit trees (regrow after harvest/vac), Ranch Carrot & Water Lettuce multi-drop crops, and Hen Hen + Roostro automatic Chickadoo breeding.
-- **Vanilla-Block Rainbow Island Biomes**: **Rainbow Fields** (`mcslime:rainbow_fields`) and **Starlight Strand** (`mcslime:starlight_strand`) plus compatible Overworld spawning and Rainbow Treasure Pods!
+## Key Features (Current State)
+- **28 Pure Slime Species + Universal Largo, Gordo, Tarr & Radiant**:
+  - Includes all core SR2 slimes (Pink, Cotton, Tabby, Phosphor, Rock, Angler, Honey, Puddle, Batty, Flutter, Ringtail, Boom, Crystal, Hunter, Fire, Dervish, Tangle, Saber, Yolky, Twin, Sloomber, Shadow, Hyper, Gold, Lucky) plus 3 SR1 favorites (Rad, Quantum, Mosaic).
+  - Universal dynamic **Largo Slimes** (including Feral Largo & Feral Hunter Largo), giant **Gordo Slimes** (species-accurate feed goals, 7 biome shrines, Novice/Advanced/Master Gordo Snares, Gold Gordo), configurable **The Tarr** (toggleable off for Cozy Mode), and **Radiant (★)** shiny variants via Shuffle Bag.
+- **Full 4+1 Vacpack**:
+  - Vacuum & shoot slimes, plorts, crops, fruit, and chickens; extract directly from Silos, Plort Collectors, and Harvesters; plant directly into Nutrient Soil and Garden Domes; includes Tank Booster (Lv.0–3), Water Tank, Jetpack, Pulse Wave, and Companion Whistle.
+- **Free-Form Ranch Plots & Automation Devices**:
+  - Polygon/circle **Corrals** (stepped walls, Air Net, Solar Shield, Auto-Feeder, Plort Collector, Music Box), **Gardens** (Nutrient Soil, Sprinkler, Scareslime, Harvester, 9×9 Rail + Dome), **Coops** (Spring Grass, Vitamizer, Elder Collector), **Ponds**, **Incinerator Spaces** (1–16 Ash Layers), **Silos** (1–4 ports, NeoForge `Capabilities.Item.BLOCK` hopper/pipe support), and a **3×3×3 Multiblock Refinery**.
+- **Full SR2 Crops, Chickens, 25 Toys & Plort Economy**:
+  - 8 hanging fruit trees, 8 veggie crops, Moondew Nectar, full SR2 chicken breeds + Yolky Giant Eggs, 25 favorite slime toys with unique hit sounds, floating **Plort Market** (board, price signs, village stall, daily volatility), **Emerald Pouch**, and **Slimepedia**.
+- **Audio & Localization**:
+  - 201 registered sound events (100% matched `.ogg` coverage) and 1,252 `en_us` / `zh_tw` translation keys with 100% parity.
 
-## Planning & Design Docs
-- [Slime Rancher 2 Complete Slime Compendium](docs/SLIME_COMPENDIUM.md)
-- [Master Mod Design Blueprint (GDD)](docs/MOD_DESIGN_BLUEPRINT.md)
+## Documentation (Single Source of Truth)
+- **MC 26.3 Modding Handbook (Up-to-date Technical Guide)**: [docs/MC_26_3_NEOFORGE_MODDING_HANDBOOK.md](docs/MC_26_3_NEOFORGE_MODDING_HANDBOOK.md)
+- **Project Audit, Solutions & M1–M4 Roadmap**: [docs/PROJECT_AUDIT_AND_ROADMAP.md](docs/PROJECT_AUDIT_AND_ROADMAP.md)
+- **Slime Compendium (28 Species Reference)**: [docs/SLIME_COMPENDIUM.md](docs/SLIME_COMPENDIUM.md)
+- **Content Expansion SOP**: [docs/EXPANSION_HANDBOOK.md](docs/EXPANSION_HANDBOOK.md)
 
 ## Building & Verification
-Requires **Java 25** (Minecraft 26.3 / NeoForge 26.3.0.118).
+Requires **Java 25** (Minecraft `26.3` / NeoForge `26.3.0.118`).
 ```bash
 ./gradlew test
 ./gradlew build

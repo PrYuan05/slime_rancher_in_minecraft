@@ -2,8 +2,6 @@ package com.pryuan.mcslime.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pryuan.mcslime.McSlimeMod;
-import com.pryuan.mcslime.client.render.CubeSlimeModel;
-import com.pryuan.mcslime.client.render.CubeSlimeRenderer;
 import com.pryuan.mcslime.client.render.ExtraEntityRenderers;
 import com.pryuan.mcslime.client.screen.EmeraldPouchScreen;
 import com.pryuan.mcslime.client.screen.RefineryScreen;
@@ -63,8 +61,12 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
-        com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = DervishCycloneSound::playFor;
-        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = GordoAuraSound::tickFor;
+        com.pryuan.mcslime.McSlimeClientBridge.install(
+                DervishCycloneSound::playFor,
+                GordoAuraSound::tickFor,
+                VacpackHandAnimator::triggerShoot);
+        com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = com.pryuan.mcslime.McSlimeClientBridge::playDervishSound;
+        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = com.pryuan.mcslime.McSlimeClientBridge::tickGordoAura;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
     }
@@ -130,7 +132,6 @@ public class McSlimeClient {
     }
 
     private void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(CubeSlimeModel.LAYER_LOCATION, CubeSlimeModel::createBodyLayer);
         event.registerLayerDefinition(ExtraEntityRenderers.CHICKEN_LAYER_LOCATION, ExtraEntityRenderers.SRChickenModel::createBodyLayer);
         com.pryuan.mcslime.client.render.SRChickenRenderer.ADULT_LAYERS.forEach((variant, layer) ->
                 event.registerLayerDefinition(layer,
@@ -218,9 +219,43 @@ public class McSlimeClient {
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
     }
 
+    private static volatile java.lang.reflect.Method devCaptureTick;
+    private static volatile boolean devCaptureChecked;
+
+    private static void invokeDevCaptureIfEnabled(Minecraft mc) {
+        String stage = System.getProperty("mcslime.captureStage",
+                System.getenv().getOrDefault("MCSLIME_CAPTURE_STAGE", ""));
+        if (stage.isEmpty()) return;
+        if (!devCaptureChecked) {
+            devCaptureChecked = true;
+            try {
+                Class<?> helper;
+                try {
+                    helper = Class.forName("com.pryuan.mcslime.client.StageCaptureHelper");
+                } catch (ClassNotFoundException e) {
+                    java.nio.file.Path devClasses = java.nio.file.Path.of("../build/classes/java/devClient").toAbsolutePath().normalize();
+                    var ucl = new java.net.URLClassLoader(new java.net.URL[]{devClasses.toUri().toURL()}, McSlimeClient.class.getClassLoader());
+                    helper = ucl.loadClass("com.pryuan.mcslime.client.StageCaptureHelper");
+                }
+                devCaptureTick = helper.getMethod("onClientTick", Minecraft.class);
+            } catch (Throwable t) {
+                McSlimeMod.LOGGER.warn("Dev StageCaptureHelper load failed", t);
+                devCaptureTick = null;
+            }
+        }
+        java.lang.reflect.Method m = devCaptureTick;
+        if (m != null) {
+            try {
+                m.invoke(null, mc);
+            } catch (Throwable t) {
+                McSlimeMod.LOGGER.warn("Dev StageCaptureHelper tick failed", t);
+            }
+        }
+    }
+
     private void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        StageCaptureHelper.onClientTick(mc);
+        invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {

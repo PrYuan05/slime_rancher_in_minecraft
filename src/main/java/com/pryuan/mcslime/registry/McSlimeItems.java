@@ -47,7 +47,8 @@ public final class McSlimeItems {
     public static final DeferredItem<Item> RAD_PLORT = ITEMS.registerSimpleItem("rad_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> CRYSTAL_PLORT = ITEMS.registerSimpleItem("crystal_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> HUNTER_PLORT = ITEMS.registerSimpleItem("hunter_plort", p -> p.stacksTo(32));
-    public static final DeferredItem<Item> FIRE_PLORT = ITEMS.registerSimpleItem("fire_plort", p -> p.stacksTo(32));
+    public static final DeferredItem<com.pryuan.mcslime.item.FirePlortItem> FIRE_PLORT =
+            ITEMS.registerItem("fire_plort", com.pryuan.mcslime.item.FirePlortItem::new, p -> p.stacksTo(32));
     public static final DeferredItem<Item> QUANTUM_PLORT = ITEMS.registerSimpleItem("quantum_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> DERVISH_PLORT = ITEMS.registerSimpleItem("dervish_plort", p -> p.stacksTo(32));
     public static final DeferredItem<Item> TANGLE_PLORT = ITEMS.registerSimpleItem("tangle_plort", p -> p.stacksTo(32));
@@ -165,6 +166,41 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SLIME_MUSIC_BOX_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_MUSIC_BOX);
     public static final DeferredItem<BlockItem> GIANT_EGG_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.GIANT_EGG);
     public static final DeferredItem<BlockItem> TREASURE_POD_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TREASURE_POD);
+    public static final DeferredItem<BlockItem> SLIME_BAIT_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.SLIME_BAIT);
+    public static final DeferredItem<BlockItem> HYDRO_TURRET_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.HYDRO_TURRET);
+    public static final DeferredItem<BlockItem> TELEPORTER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.TELEPORTER);
+    public static final DeferredItem<BlockItem> MARKET_LINK_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MARKET_LINK);
+    public static final DeferredItem<BlockItem> REFINERY_LINK_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.REFINERY_LINK);
+
+    // Grey Labyrinth & SR2 Weather High-Tier Resources (M4)
+    public static final DeferredItem<Item> DREAM_BUBBLE = ITEMS.registerSimpleItem("dream_bubble", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> AQUA_GLASS = ITEMS.registerSimpleItem("aqua_glass", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> TIN_PETAL = ITEMS.registerSimpleItem("tin_petal", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> BLACK_INDIGONIUM = ITEMS.registerSimpleItem("black_indigonium", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> LIGHTNING_MOTE = ITEMS.registerSimpleItem("lightning_mote", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> STORM_GLASS = ITEMS.registerSimpleItem("storm_glass", p -> p.stacksTo(64));
+
+    // Remaining 15 SR2 Harvestable Resources (M3 -> completes all 21 SR2 resources)
+    public static final DeferredItem<Item> JELLYSTONE = ITEMS.registerSimpleItem("jellystone", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> DEEP_BRINE = ITEMS.registerSimpleItem("deep_brine", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> PRIMORDY_OIL = ITEMS.registerSimpleItem("primordy_oil", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> SILKY_SAND = ITEMS.registerSimpleItem("silky_sand", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> RADIANT_ORE = ITEMS.registerSimpleItem("radiant_ore", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> STRANGE_DIAMOND = ITEMS.registerSimpleItem("strange_diamond", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> SLIME_FOSSIL = ITEMS.registerSimpleItem("slime_fossil", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> LAVA_DUST = ITEMS.registerSimpleItem("lava_dust", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> MAGMA_COMB = ITEMS.registerSimpleItem("magma_comb", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> DRIFT_CRYSTAL = ITEMS.registerSimpleItem("drift_crystal", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> WILD_HONEY = ITEMS.registerSimpleItem("wild_honey", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> BUZZ_WAX = ITEMS.registerSimpleItem("buzz_wax", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> SUN_SAP = ITEMS.registerSimpleItem("sun_sap", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> ROYAL_JELLY = ITEMS.registerSimpleItem("royal_jelly", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> PERFECT_SNOWFLAKE = ITEMS.registerSimpleItem("perfect_snowflake", p -> p.stacksTo(64));
+
+    // SR2 Resource Node Block Items (M3)
+    public static final DeferredItem<BlockItem> RESOURCE_NODE_MINERAL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_MINERAL);
+    public static final DeferredItem<BlockItem> RESOURCE_NODE_GEYSER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_GEYSER);
+    public static final DeferredItem<BlockItem> RESOURCE_NODE_HIVE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_HIVE);
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
     public static final DeferredItem<BlockItem> CUBERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_SAPLING);
@@ -247,6 +283,17 @@ public final class McSlimeItems {
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.ROOSTRO.get())));
     public static final DeferredItem<SpawnEggItem> CHICKADOO_SPAWN_EGG = ITEMS.registerItem("chickadoo_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.CHICKADOO.get())));
+
+    // SR2 Rainbow Island Custom Terrain Block Items
+    public static final DeferredItem<BlockItem> STARLIGHT_PINK_GRASS_ITEM = ITEMS.registerSimpleBlockItem("starlight_pink_grass", McSlimeBlocks.STARLIGHT_PINK_GRASS);
+    public static final DeferredItem<BlockItem> STARLIGHT_BLUE_GRASS_ITEM = ITEMS.registerSimpleBlockItem("starlight_blue_grass", McSlimeBlocks.STARLIGHT_BLUE_GRASS);
+    public static final DeferredItem<BlockItem> STARLIGHT_PINK_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("starlight_pink_leaves", McSlimeBlocks.STARLIGHT_PINK_LEAVES);
+    public static final DeferredItem<BlockItem> STARLIGHT_BLUE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("starlight_blue_leaves", McSlimeBlocks.STARLIGHT_BLUE_LEAVES);
+    public static final DeferredItem<BlockItem> EMBER_GRASS_ITEM = ITEMS.registerSimpleBlockItem("ember_grass", McSlimeBlocks.EMBER_GRASS);
+    public static final DeferredItem<BlockItem> EMBER_CYPRESS_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("ember_cypress_leaves", McSlimeBlocks.EMBER_CYPRESS_LEAVES);
+    public static final DeferredItem<BlockItem> FROZEN_STONE_ITEM = ITEMS.registerSimpleBlockItem("frozen_stone", McSlimeBlocks.FROZEN_STONE);
+    public static final DeferredItem<BlockItem> ICY_GLACIER_STONE_ITEM = ITEMS.registerSimpleBlockItem("icy_glacier_stone", McSlimeBlocks.ICY_GLACIER_STONE);
+    public static final DeferredItem<BlockItem> FROZEN_STONE_BRICKS_ITEM = ITEMS.registerSimpleBlockItem("frozen_stone_bricks", McSlimeBlocks.FROZEN_STONE_BRICKS);
 
     /** Spawn eggs for the other SR2 chicken breeds, keyed by variant id (item id = variant + "_spawn_egg"). */
     public static final java.util.Map<String, DeferredItem<SpawnEggItem>> CHICKEN_SPAWN_EGGS = new java.util.LinkedHashMap<>();

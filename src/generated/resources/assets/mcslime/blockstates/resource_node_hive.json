@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "charged=false": {
+      "model": "mcslime:block/resource_node_hive"
+    },
+    "charged=true": {
+      "model": "mcslime:block/resource_node_hive"
+    }
+  }
+}

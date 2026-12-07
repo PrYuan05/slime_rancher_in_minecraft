@@ -35,9 +35,26 @@ public class RefineryBlockEntity extends BlockEntity {
         super(McSlimeBlockEntities.REFINERY.get(), pos, state);
     }
 
+    private Map<String, Integer> activeMaterials() {
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            var data = com.pryuan.mcslime.economy.RefinerySavedData.get(sl);
+            if (!storedMaterials.isEmpty()) {
+                data.mergeFrom(storedMaterials);
+                storedMaterials.clear();
+                setChanged();
+            }
+            return data.mutableMaterials();
+        }
+        return storedMaterials;
+    }
+
     public void depositMaterial(String itemId, int count) {
         if (itemId == null || itemId.isEmpty() || count <= 0) return;
-        storedMaterials.merge(itemId, count, Integer::sum);
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.pryuan.mcslime.economy.RefinerySavedData.get(sl).deposit(itemId, count);
+        } else {
+            storedMaterials.merge(itemId, count, Integer::sum);
+        }
         setChanged();
         syncToClients();
     }
@@ -57,6 +74,10 @@ public class RefineryBlockEntity extends BlockEntity {
             case VACPACK_JETPACK -> vac.hasJetpack();
             case VACPACK_PULSE_WAVE -> vac.hasPulseWave();
             case VACPACK_COMPANION_WHISTLE -> vac.hasCompanionWhistle();
+            case VACPACK_HEART_MODULE -> vac.getHeartModuleLevel() >= 4;
+            case VACPACK_REGENERATOR -> vac.getRegeneratorLevel() >= 2;
+            case VACPACK_DASH_BOOTS -> vac.getDashBootsLevel() >= 2;
+            case VACPACK_EXTRA_TANK -> vac.getExtraTankLevel() >= 2;
             default -> false;
         };
     }
@@ -72,11 +93,11 @@ public class RefineryBlockEntity extends BlockEntity {
     }
 
     public Map<String, Integer> getStoredMaterials() {
-        return Collections.unmodifiableMap(storedMaterials);
+        return Collections.unmodifiableMap(activeMaterials());
     }
 
     public int getStoredCount(String itemId) {
-        return storedMaterials.getOrDefault(itemId, 0);
+        return activeMaterials().getOrDefault(itemId, 0);
     }
 
     public boolean craftRecipe(Player player, String recipeId) {
@@ -88,9 +109,13 @@ public class RefineryBlockEntity extends BlockEntity {
             player.sendOverlayMessage(Component.translatable("gui.mcslime.refinery.owned"));
             return false;
         }
-        if (!recipe.consume(storedMaterials, pouch)) {
+        Map<String, Integer> mats = activeMaterials();
+        if (!recipe.consume(mats, pouch)) {
             player.sendOverlayMessage(Component.literal("Not enough Refinery plorts or Emerald Pouch balance!"));
             return false;
+        }
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.pryuan.mcslime.economy.RefinerySavedData.get(sl).setDirty();
         }
 
         var vac = player.getData(McSlimeAttachments.VACPACK_DATA);
@@ -103,6 +128,23 @@ public class RefineryBlockEntity extends BlockEntity {
             case VACPACK_JETPACK -> vac.setHasJetpack(true);
             case VACPACK_PULSE_WAVE -> vac.setHasPulseWave(true);
             case VACPACK_COMPANION_WHISTLE -> vac.setHasCompanionWhistle(true);
+            case VACPACK_HEART_MODULE -> {
+                vac.setHeartModuleLevel(vac.getHeartModuleLevel() + 1);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(sp);
+                }
+            }
+            case VACPACK_REGENERATOR -> vac.setRegeneratorLevel(vac.getRegeneratorLevel() + 1);
+            case VACPACK_DASH_BOOTS -> {
+                vac.setDashBootsLevel(vac.getDashBootsLevel() + 1);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(sp);
+                }
+            }
+            case VACPACK_EXTRA_TANK -> {
+                vac.setExtraTankLevel(vac.getExtraTankLevel() + 1);
+                com.pryuan.mcslime.vacpack.VacHotbar.refreshSlotCaps(player);
+            }
             case ITEM -> {
                 Item rewardItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(recipe.rewardItemId()));
                 if (rewardItem != null) {
@@ -128,7 +170,7 @@ public class RefineryBlockEntity extends BlockEntity {
         ValueOutput matOut = out.child("StoredMaterials");
         // Serialize as parallel lists for clean ValueOutput compatibility
         StringBuilder sb = new StringBuilder();
-        for (var e : storedMaterials.entrySet()) {
+        for (var e : activeMaterials().entrySet()) {
             if (!sb.isEmpty()) sb.append(";");
             sb.append(e.getKey()).append("=").append(e.getValue());
         }

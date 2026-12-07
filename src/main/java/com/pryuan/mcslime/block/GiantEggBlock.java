@@ -51,9 +51,23 @@ public class GiantEggBlock extends Block {
 
     public static int variantOf(SRChickenBreed breed) { return Math.min(6, breed.ordinal()); }
 
+    public static final String YOLKY_FAVORITE_TOY_ID = "happy_plush_bread_loaf";
+
+    public static boolean hasBreadLoafToyNearby(ServerLevel level, BlockPos pos) {
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(pos).inflate(8.0D);
+        return !level.getEntitiesOfClass(com.pryuan.mcslime.entity.toy.SlimeToyEntity.class, box,
+                t -> YOLKY_FAVORITE_TOY_ID.equals(t.getToyId())).isEmpty();
+    }
+
+    public static int freshDurationTicks(ServerLevel level, BlockPos pos) {
+        return hasBreadLoafToyNearby(level, pos) ? STALE_AFTER_TICKS * 2 : STALE_AFTER_TICKS;
+    }
+
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-        if (!level.isClientSide() && state.getValue(FRESH)) level.scheduleTick(pos, this, STALE_AFTER_TICKS);
+        if (level instanceof ServerLevel sl && state.getValue(FRESH)) {
+            sl.scheduleTick(pos, this, freshDurationTicks(sl, pos));
+        }
         if (!level.isClientSide() && !moved && !old.is(this)) {
             level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.YOLKY_EGG_CREATE.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
         }

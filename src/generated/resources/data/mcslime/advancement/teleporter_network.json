@@ -1,0 +1,35 @@
+{
+  "parent": "mcslime:first_gadget",
+  "criteria": {
+    "has_item_0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mcslime:teleporter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.mcslime.teleporter_network.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "mcslime:teleporter"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.mcslime.teleporter_network.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item_0"
+    ]
+  ]
+}

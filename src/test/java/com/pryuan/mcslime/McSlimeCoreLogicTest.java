@@ -208,12 +208,22 @@ class McSlimeCoreLogicTest {
     }
 
     @Test
-    void slimepediaCatalogContainsStage5And6Entries() {
-        var entries = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.build().values().stream().flatMap(java.util.List::stream).toList();
-        assertFalse(entries.isEmpty(), "Slimepedia catalog must not be empty");
-        var ids = entries.stream().map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id).toList();
-        // the SR2-style Slimepedia (9 tabs) renamed its entries: only the shape of the catalog is checked here
-        assertEquals(ids.size(), new java.util.HashSet<>(ids).size(), "Slimepedia entry ids must be unique");
+    void slimepediaCatalogContainsAllSr2TabsAndCoreEntries() {
+        var byTab = com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.build();
+        assertEquals(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.values().length, byTab.size());
+        assertEquals(com.pryuan.mcslime.slime.SlimeSpecies.values().length,
+                byTab.get(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab.SLIMES).size(),
+                "Slimes tab must list every registered SlimeSpecies");
+        var allIds = byTab.values().stream()
+                .flatMap(java.util.List::stream)
+                .map(com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry::id)
+                .toList();
+        assertTrue(allIds.size() >= 100, "Expected full SR2 Slimepedia catalog (>=100 entries)");
+        assertTrue(allIds.contains("slime_pink"));
+        assertTrue(allIds.contains("ranch_corral"));
+        assertTrue(allIds.contains("ranch_garden"));
+        assertTrue(allIds.contains("ranch_refinery"));
+        assertTrue(allIds.contains("tech_vacpack"));
     }
 
     @Test

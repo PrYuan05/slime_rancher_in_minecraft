@@ -12,6 +12,13 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+sourceSets {
+    devClient {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
 sourceSets.main.resources {
     srcDir('src/generated/resources')
     exclude("**/*.bbmodel")
@@ -24,10 +31,10 @@ repositories {
         url = 'https://maven-central.storage-download.googleapis.com/maven2'
     }
     maven {
-        name = 'GeckoLib'
-        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
         content {
-            includeGroup('com.geckolib')
+            includeGroup('maven.modrinth')
         }
     }
     mavenCentral()
@@ -83,6 +90,8 @@ neoForge {
         enable()
         testedMod = mods."${mod_id}"
     }
+
+    addModdingDependenciesTo(sourceSets.devClient)
 }
 
 configurations {
@@ -90,7 +99,8 @@ configurations {
 }
 
 dependencies {
-    implementation 'com.geckolib:geckolib-neoforge-26.3:5.5.7'
+    implementation 'maven.modrinth:terrablender:Vmc9zVfq'
+    localRuntime sourceSets.devClient.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

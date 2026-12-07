@@ -107,6 +107,47 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.SLIME_MUSIC_BOX_ITEM.get());
                         out.accept(McSlimeItems.TREASURE_POD_ITEM.get());
                         out.accept(McSlimeItems.GIANT_EGG_ITEM.get());
+                        out.accept(McSlimeItems.SLIME_BAIT_ITEM.get());
+                        out.accept(McSlimeItems.HYDRO_TURRET_ITEM.get());
+                        out.accept(McSlimeItems.TELEPORTER_ITEM.get());
+                        out.accept(McSlimeItems.MARKET_LINK_ITEM.get());
+                        out.accept(McSlimeItems.REFINERY_LINK_ITEM.get());
+                        // Grey Labyrinth & Weather Resources (M4)
+                        out.accept(McSlimeItems.DREAM_BUBBLE.get());
+                        out.accept(McSlimeItems.AQUA_GLASS.get());
+                        out.accept(McSlimeItems.TIN_PETAL.get());
+                        out.accept(McSlimeItems.BLACK_INDIGONIUM.get());
+                        out.accept(McSlimeItems.LIGHTNING_MOTE.get());
+                        out.accept(McSlimeItems.STORM_GLASS.get());
+                        // Remaining 15 SR2 Resources + 3 Resource Nodes (M3)
+                        out.accept(McSlimeItems.JELLYSTONE.get());
+                        out.accept(McSlimeItems.DEEP_BRINE.get());
+                        out.accept(McSlimeItems.PRIMORDY_OIL.get());
+                        out.accept(McSlimeItems.SILKY_SAND.get());
+                        out.accept(McSlimeItems.RADIANT_ORE.get());
+                        out.accept(McSlimeItems.STRANGE_DIAMOND.get());
+                        out.accept(McSlimeItems.SLIME_FOSSIL.get());
+                        out.accept(McSlimeItems.LAVA_DUST.get());
+                        out.accept(McSlimeItems.MAGMA_COMB.get());
+                        out.accept(McSlimeItems.DRIFT_CRYSTAL.get());
+                        out.accept(McSlimeItems.WILD_HONEY.get());
+                        out.accept(McSlimeItems.BUZZ_WAX.get());
+                        out.accept(McSlimeItems.SUN_SAP.get());
+                        out.accept(McSlimeItems.ROYAL_JELLY.get());
+                        out.accept(McSlimeItems.PERFECT_SNOWFLAKE.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_MINERAL_ITEM.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_GEYSER_ITEM.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_HIVE_ITEM.get());
+                        // SR2 Rainbow Island Terrain & Foliage Blocks
+                        out.accept(McSlimeItems.STARLIGHT_PINK_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_BLUE_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_PINK_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_BLUE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_CYPRESS_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.FROZEN_STONE_ITEM.get());
+                        out.accept(McSlimeItems.ICY_GLACIER_STONE_ITEM.get());
+                        out.accept(McSlimeItems.FROZEN_STONE_BRICKS_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "channel=0": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=1": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=2": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=3": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=4": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=5": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=6": {
+      "model": "mcslime:block/teleporter"
+    },
+    "channel=7": {
+      "model": "mcslime:block/teleporter"
+    }
+  }
+}

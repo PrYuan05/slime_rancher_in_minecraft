@@ -72,14 +72,25 @@ public final class SlimepediaEntryCatalog {
             {"refinery", "item:mcslime:refinery"}, {"market", "item:mcslime:plort_intake"}};
     private static final String[][] TECH = {
             {"vacpack", "item:mcslime:vacpack"}, {"water_tank", "gui:water_tank"}, {"tank_booster", "gui:tank_booster"},
-            {"jetpack", "gui:jetpack"}, {"pulse_wave", "gui:pulse_wave"}, {"emerald_pouch", "item:mcslime:emerald_pouch"},
+            {"jetpack", "gui:jetpack"}, {"pulse_wave", "gui:pulse_wave"},
+            {"heart_module", "gui:heart_module"}, {"regenerator", "gui:regenerator"},
+            {"dash_boots", "gui:dash_boots"}, {"extra_tank", "gui:extra_tank"},
+            {"slime_bait", "item:mcslime:slime_bait"}, {"hydro_turret", "item:mcslime:hydro_turret"},
+            {"teleporter", "item:mcslime:teleporter"}, {"market_link", "item:mcslime:market_link"},
+            {"refinery_link", "item:mcslime:refinery_link"},
+            {"emerald_pouch", "item:mcslime:emerald_pouch"},
             {"zoning_tool", "item:mcslime:ranch_zoning_tool"}, {"slimepedia", "item:mcslime:slimepedia"}};
     private static final String[][] WORLD = {
             {"gordo", "item:mcslime:pink_slime_spawn_egg"}, {"gordo_snare", "item:mcslime:novice_gordo_snare"},
             {"treasure_pod", "item:mcslime:treasure_pod"}, {"largo", "item:mcslime:honey_slime_spawn_egg"},
             {"tarr", "item:mcslime:tarr_slime_spawn_egg"}, {"radiant", "item:minecraft:nether_star"},
             {"liquid", "item:mcslime:puddle_slime_spawn_egg"}, {"rare", "item:mcslime:gold_slime_spawn_egg"},
-            {"giant_egg", "item:mcslime:giant_egg"}};
+            {"giant_egg", "item:mcslime:giant_egg"},
+            {"grey_labyrinth", "item:mcslime:dream_bubble"},
+            {"ember_valley", "item:mcslime:lava_dust"},
+            {"powderfall_bluffs", "item:mcslime:perfect_snowflake"},
+            {"rainbow_island", "item:mcslime:radiant_ore"},
+            {"weather", "item:mcslime:lightning_mote"}};
     private static final String[][] GUIDES = {
             {"start", "item:mcslime:slimepedia"}, {"feeding", "item:mcslime:mint_mango"}, {"happiness", "gui:music_box"},
             {"bonding", "gui:companion_whistle"}, {"economy", "gui:coin"}, {"controls", "item:mcslime:vacpack"}};

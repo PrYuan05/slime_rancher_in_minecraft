@@ -40,6 +40,7 @@ public final class McSlimeEvents {
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
             player.syncData(McSlimeAttachments.EMERALD_POUCH);
+            com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(player);
             com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZonesToPlayer(player);
         }
     }
@@ -48,9 +49,15 @@ public final class McSlimeEvents {
 
     @SubscribeEvent
     public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
-            com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
-            com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.tickCount % 5 == 0) {
+                com.pryuan.mcslime.item.VacpackItem.tickEquip(player);
+                com.pryuan.mcslime.vacpack.VacHotbar.enforce(player);
+            }
+            if (player.tickCount % 20 == 0) {
+                com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(player);
+            }
+            com.pryuan.mcslime.vacpack.VacpackUpgrades.tickRegenerator(player);
         }
         // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
         if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()) {
@@ -69,6 +76,13 @@ public final class McSlimeEvents {
                 sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false));
                 sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.sloomber_plort_drowsy"));
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onWeatherTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel sl) {
+            com.pryuan.mcslime.world.SlimeWeatherManager.tick(sl);
         }
     }
 
@@ -229,9 +243,26 @@ public final class McSlimeEvents {
 
     @SubscribeEvent
     public void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PLAYER_KNOCKED_OUT.get(), 0.9F, 1.0F);
-        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PLAYER_KNOCKED_OUT.get(), 0.9F, 1.0F);
+        if (!com.pryuan.mcslime.McSlimeConfig.ENABLE_KNOCKOUT.get()) return;
+        if (player.isCreative() || player.isSpectator()) return;
+
+        // SR2-style Knockout: cancel vanilla death, clear Vacpack tank contents (keeping upgrades & Emerald Pouch),
+        // restore full health, and return player to their respawn point.
+        event.setCanceled(true);
+        player.setHealth(player.getMaxHealth());
+        player.clearFire();
+        player.removeAllEffects();
+        player.fallDistance = 0.0F;
+
+        int lost = player.getData(McSlimeAttachments.VACPACK_DATA).clearVacSlots();
+        player.syncData(McSlimeAttachments.VACPACK_DATA);
+
+        net.minecraft.world.level.portal.TeleportTransition respawn =
+                player.findRespawnPositionAndUseSpawnBlock(true, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING);
+        player.teleport(respawn);
+        player.sendOverlayMessage(Component.translatable("message.mcslime.knocked_out", lost));
     }
 
     @SubscribeEvent
@@ -250,7 +281,63 @@ public final class McSlimeEvents {
                                     }
                                     return 1;
                                 }))
+                        .then(net.minecraft.commands.Commands.literal("weather")
+                                .then(net.minecraft.commands.Commands.literal("status")
+                                        .executes(ctx -> {
+                                            ServerLevel sl = ctx.getSource().getLevel();
+                                            var data = com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "SR2 Weather: " + data.getCurrentWeather().getId()
+                                                            + " (" + (data.getRemainingTicks() / 20) + "s left)"), false);
+                                            return 1;
+                                        }))
+                                .then(net.minecraft.commands.Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            ServerLevel sl = ctx.getSource().getLevel();
+                                            String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type");
+                                            var type = com.pryuan.mcslime.world.SlimeWeatherType.byId(raw);
+                                            com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl).setWeather(type, 4800);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather to " + type.getId()), true);
+                                            return 1;
+                                        })))
+                        .then(net.minecraft.commands.Commands.literal("island")
+                                .executes(ctx -> teleportToRainbowBiome(ctx.getSource(), null))
+                                .then(net.minecraft.commands.Commands.argument("biome", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .executes(ctx -> teleportToRainbowBiome(
+                                                ctx.getSource(),
+                                                com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "biome")))))
         );
+    }
+
+    private static int teleportToRainbowBiome(net.minecraft.commands.CommandSourceStack src, String biomeName)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer sp = src.getPlayerOrException();
+        ServerLevel overworld = sp.level().getServer().overworld();
+        java.util.function.Predicate<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> predicate;
+        if (biomeName == null || biomeName.isBlank()) {
+            predicate = holder -> holder.unwrapKey()
+                    .map(k -> McSlimeMod.MODID.equals(k.identifier().getNamespace()))
+                    .orElse(false);
+        } else {
+            String target = biomeName.contains(":") ? biomeName : (McSlimeMod.MODID + ":" + biomeName);
+            predicate = holder -> holder.unwrapKey()
+                    .map(k -> k.identifier().toString().equals(target))
+                    .orElse(false);
+        }
+
+        var found = overworld.findClosestBiome3d(predicate, sp.blockPosition(), 6400, 32, 64);
+        if (found == null) {
+            src.sendFailure(Component.literal("No matching Rainbow Island biome found within 6400 blocks. Try creating a new world with TerraBlender active!"));
+            return 0;
+        }
+        net.minecraft.core.BlockPos pos = found.getFirst();
+        String foundId = found.getSecond().unwrapKey().map(k -> k.identifier().toString()).orElse("mcslime:rainbow_fields");
+        overworld.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        int y = overworld.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        sp.teleportTo(overworld, pos.getX() + 0.5, Math.max(66, y + 1), pos.getZ() + 0.5,
+                java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
+        src.sendSuccess(() -> Component.literal("Warped to Overworld Rainbow Island biome: " + foundId + " (" + pos.getX() + ", " + y + ", " + pos.getZ() + ")"), true);
+        return 1;
     }
 
     /** Breaking any vanilla flower has a chance to drop Moondew Nectar (50% at night, 20% during day). */

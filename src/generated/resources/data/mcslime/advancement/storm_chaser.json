@@ -1,0 +1,46 @@
+{
+  "parent": "mcslime:first_vacpack",
+  "criteria": {
+    "has_item_0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mcslime:lightning_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_item_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mcslime:storm_glass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.mcslime.storm_chaser.desc"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "mcslime:lightning_mote"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.mcslime.storm_chaser.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item_0",
+      "has_item_1"
+    ]
+  ]
+}
