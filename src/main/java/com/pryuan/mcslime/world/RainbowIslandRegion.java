@@ -7,17 +7,45 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
+import terrablender.api.ModifiedVanillaOverworldBuilder;
 import terrablender.api.Region;
 import terrablender.api.RegionType;
 
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Biomes O' Plenty-style TerraBlender Overworld Region injecting all 5 Slime Rancher 2
- * Rainbow Island biomes cleanly into compatible Overworld climate bands without overriding vanilla presets.
+ * TerraBlender Overworld Region for the 5 Slime Rancher 2 Rainbow Island biomes.
+ *
+ * <p>Biomes do not change terrain shape in modern Minecraft: the noise router decides the height and
+ * TerraBlender only picks which biome goes where. Each Rainbow Island biome therefore claims only the
+ * climate slots whose natural relief fits its SR2 look (erosion bands, 0 = jagged peaks .. 6 = flat):
+ * <ul>
+ *   <li>Rainbow Fields: bands 3-6, open meadows and gentle rolling land;</li>
+ *   <li>Starlight Strand / Ember Valley: bands 2-6, hills, valleys and ledges;</li>
+ *   <li>Powderfall Bluffs / Grey Labyrinth: bands 1-6, real cliffs and stone ridges.</li>
+ * </ul>
+ * Band 0 (jagged peaks), coast, river, ocean, swamp and cave slots always stay vanilla. Extra relief
+ * and decoration come from the signature landmarks, which raise their own knolls (see {@link McSlimeWorldgen}).
  */
 public class RainbowIslandRegion extends Region {
-    public static final int DEFAULT_WEIGHT = 4;
+    public static final int DEFAULT_WEIGHT = 8;
+
+    /** Lower bounds of erosion bands 1, 2 and 3 (band 0, below -0.78, is jagged peaks). */
+    private static final long EROSION_1 = Climate.quantizeCoord(-0.78F);
+    private static final long EROSION_2 = Climate.quantizeCoord(-0.375F);
+    private static final long EROSION_3 = Climate.quantizeCoord(-0.2225F);
+    /** Inland starts above the coast band (-0.19..-0.11). */
+    private static final long INLAND_MIN = Climate.quantizeCoord(-0.11F);
+
+    /** Vanilla biomes whose slots are never taken over (water, shores, caves, swamps). */
+    private static final Set<ResourceKey<Biome>> KEEP_VANILLA = Set.of(
+            Biomes.RIVER, Biomes.FROZEN_RIVER, Biomes.BEACH, Biomes.SNOWY_BEACH, Biomes.STONY_SHORE,
+            Biomes.MUSHROOM_FIELDS, Biomes.SWAMP, Biomes.MANGROVE_SWAMP,
+            Biomes.DRIPSTONE_CAVES, Biomes.LUSH_CAVES, Biomes.DEEP_DARK,
+            Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.WARM_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN,
+            Biomes.COLD_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN
+    );
 
     public RainbowIslandRegion(Identifier name, int weight) {
         super(name, RegionType.OVERWORLD, weight);
@@ -25,30 +53,39 @@ public class RainbowIslandRegion extends Region {
 
     @Override
     public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
-        this.addModifiedVanillaOverworldBiomes(mapper, builder -> {
-            // 1. Rainbow Fields: flatter rolling meadows & gentle hills with clustered groves + grand quartz/calcite arches
-            builder.replaceBiome(Biomes.PLAINS, RainbowIslandBiomes.RAINBOW_FIELDS);
-            builder.replaceBiome(Biomes.SUNFLOWER_PLAINS, RainbowIslandBiomes.RAINBOW_FIELDS);
-            builder.replaceBiome(Biomes.MEADOW, RainbowIslandBiomes.RAINBOW_FIELDS);
+        for (Pair<Climate.ParameterPoint, ResourceKey<Biome>> entry : new ModifiedVanillaOverworldBuilder().build()) {
+            ResourceKey<Biome> flat = pickFlatBiome(entry.getFirst(), entry.getSecond());
+            this.addBiome(mapper, entry.getFirst(), flat != null ? flat : entry.getSecond());
+        }
+    }
 
-            // 2. Starlight Strand: high-relief pink/blue split hills & valleys divided by Giant Dual-Tone Trees
-            builder.replaceBiome(Biomes.CHERRY_GROVE, RainbowIslandBiomes.STARLIGHT_STRAND);
-            builder.replaceBiome(Biomes.WINDSWEPT_HILLS, RainbowIslandBiomes.STARLIGHT_STRAND);
-            builder.replaceBiome(Biomes.WINDSWEPT_FOREST, RainbowIslandBiomes.STARLIGHT_STRAND);
+    /** Returns the Rainbow Island biome for a low-relief inland slot, or null to keep the vanilla biome. */
+    static ResourceKey<Biome> pickFlatBiome(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+        if (KEEP_VANILLA.contains(vanilla)) return null;
+        if (point.continentalness().min() < INLAND_MIN) return null;
+        ResourceKey<Biome> biome = biomeForClimate(mid(point.temperature()), mid(point.humidity()));
+        return point.erosion().min() >= minErosion(biome) ? biome : null;
+    }
 
-            // 3. Ember Valley: warm earthy-orange grass ledges & massive stacked pale-rock boulder plateaus
-            builder.replaceBiome(Biomes.BADLANDS, RainbowIslandBiomes.EMBER_VALLEY);
-            builder.replaceBiome(Biomes.ERODED_BADLANDS, RainbowIslandBiomes.EMBER_VALLEY);
-            builder.replaceBiome(Biomes.SAVANNA_PLATEAU, RainbowIslandBiomes.EMBER_VALLEY);
+    private static ResourceKey<Biome> biomeForClimate(float t, float h) {
+        if (t < -0.45F) return RainbowIslandBiomes.POWDERFALL_BLUFFS;
+        if (t < -0.15F) return RainbowIslandBiomes.GREY_LABYRINTH;
+        if (t < 0.2F) return h < 0.0F ? RainbowIslandBiomes.RAINBOW_FIELDS : RainbowIslandBiomes.STARLIGHT_STRAND;
+        if (t < 0.55F) {
+            if (h < -0.1F) return RainbowIslandBiomes.EMBER_VALLEY;
+            return h < 0.3F ? RainbowIslandBiomes.RAINBOW_FIELDS : RainbowIslandBiomes.STARLIGHT_STRAND;
+        }
+        return RainbowIslandBiomes.EMBER_VALLEY;
+    }
 
-            // 4. Powderfall Bluffs: towering frozen-stone cliffs, hollow sculpted ice mountains & cube boulders
-            builder.replaceBiome(Biomes.SNOWY_SLOPES, RainbowIslandBiomes.POWDERFALL_BLUFFS);
-            builder.replaceBiome(Biomes.FROZEN_PEAKS, RainbowIslandBiomes.POWDERFALL_BLUFFS);
-            builder.replaceBiome(Biomes.JAGGED_PEAKS, RainbowIslandBiomes.POWDERFALL_BLUFFS);
+    /** How rugged a slot each biome may take: lower erosion = steeper terrain. */
+    private static long minErosion(ResourceKey<Biome> biome) {
+        if (biome == RainbowIslandBiomes.POWDERFALL_BLUFFS || biome == RainbowIslandBiomes.GREY_LABYRINTH) return EROSION_1;
+        if (biome == RainbowIslandBiomes.STARLIGHT_STRAND || biome == RainbowIslandBiomes.EMBER_VALLEY) return EROSION_2;
+        return EROSION_3;
+    }
 
-            // 5. The Grey Labyrinth: natural stone ridges dotted with editable NBT ancient masonry ruins
-            builder.replaceBiome(Biomes.STONY_PEAKS, RainbowIslandBiomes.GREY_LABYRINTH);
-            builder.replaceBiome(Biomes.WINDSWEPT_GRAVELLY_HILLS, RainbowIslandBiomes.GREY_LABYRINTH);
-        });
+    private static float mid(Climate.Parameter p) {
+        return (Climate.unquantizeCoord(p.min()) + Climate.unquantizeCoord(p.max())) * 0.5F;
     }
 }

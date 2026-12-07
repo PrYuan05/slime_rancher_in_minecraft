@@ -51,7 +51,7 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -85,6 +85,12 @@ public final class StageCaptureHelper {
 
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
             return;
+        }
+
+        // Captures run unattended: never let a focus change pause the game or cover the shot
+        mc.options.pauseOnLostFocus = false;
+        if (curScreen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            mc.gui.setScreen(null);
         }
 
         IntegratedServer server = mc.getSingleplayerServer();
@@ -122,6 +128,8 @@ public final class StageCaptureHelper {
             } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(68);
                 server.execute(() -> setupStudioBiomesSr2(server));
+            } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)) {
+                mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -255,6 +263,10 @@ public final class StageCaptureHelper {
             tickStageBiomesSr2(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
+        } else if ("real_biomes".equals(CAPTURE_STAGE)) {
+            tickStageRealBiomes(mc, server, t);
+        } else if ("review_labyrinth".equals(CAPTURE_STAGE)) {
+            tickStageLabyrinth(mc, server, t);
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) server.execute(() -> {
                 ServerLevel level = server.overworld();
@@ -3380,6 +3392,134 @@ public final class StageCaptureHelper {
             case 200 -> mc.stop();
             default -> { }
         }
+    }
+
+    // Partner：真實世界生成的 5 個生態系（平地為主＋地標隆起），-Dmcslime.captureStage=real_biomes
+    private static final String[] REAL_BIOMES = {"rainbow_fields", "starlight_strand", "ember_valley", "powderfall_bluffs", "grey_labyrinth"};
+    private static final BlockPos[] realBiomePos = new BlockPos[REAL_BIOMES.length];
+    private static final int REAL_STEP = 420;
+
+    private static net.minecraft.world.level.block.Block realLandmarkMarker(int i) {
+        return switch (i) {
+            case 0 -> Blocks.SMOOTH_QUARTZ;
+            case 1 -> Blocks.STRIPPED_BIRCH_LOG;
+            case 2 -> com.pryuan.mcslime.registry.McSlimeBlocks.EMBER_CYPRESS_LEAVES.get();
+            case 3 -> Blocks.BLUE_ICE;
+            default -> Blocks.TUFF_BRICKS;
+        };
+    }
+
+    private static void tickStageRealBiomes(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < REAL_BIOMES.length; i++) {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, McSlimeMod.id(REAL_BIOMES[i]));
+                var found = level.findClosestBiome3d(h -> h.is(key), BlockPos.ZERO.atY(64), 6400, 32, 64);
+                realBiomePos[i] = found == null ? null : found.getFirst();
+                McSlimeMod.LOGGER.info("[RealBiomes] {} -> {}", REAL_BIOMES[i], realBiomePos[i]);
+            }
+        });
+        if (t < 20) return;
+        int i = (t - 20) / REAL_STEP;
+        int local = (t - 20) % REAL_STEP;
+        if (i >= REAL_BIOMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        BlockPos at = realBiomePos[i];
+        if (at == null) return;
+        final int idx = i;
+        // 1. hover high above the biome so the surrounding chunks generate
+        if (local == 0) setCamera(server, at.getX() + 0.5, 230.0, at.getZ() + 120.5, 180.0F, 42.0F);
+        if (local == 200) grab(mc, "realfix_" + (idx + 1) + "_" + REAL_BIOMES[idx] + "_aerial.png");
+        // 2. find the nearest signature landmark and frame it from the south
+        if (local == 210) server.execute(() -> {
+            ServerLevel level = server.overworld();
+            var marker = realLandmarkMarker(idx);
+            BlockPos best = null;
+            double bestD = Double.MAX_VALUE;
+            for (int dx = -72; dx <= 72; dx++) {
+                for (int dz = -72; dz <= 72; dz++) {
+                    int x = at.getX() + dx, z = at.getZ() + dz;
+                    int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                    for (int y = top; y > top - 28; y--) {
+                        if (level.getBlockState(new BlockPos(x, y, z)).is(marker)) {
+                            double d = dx * dx + dz * dz;
+                            if (d < bestD) { bestD = d; best = new BlockPos(x, y, z); }
+                            break;
+                        }
+                    }
+                }
+            }
+            McSlimeMod.LOGGER.info("[RealBiomes] {} landmark marker {} -> {}", REAL_BIOMES[idx], marker, best);
+            int gx = best != null ? best.getX() : at.getX();
+            int gz = best != null ? best.getZ() : at.getZ();
+            int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz + 30);
+            setCamera(server, gx + 0.5, Math.max(gy, best != null ? best.getY() - 6 : gy) + 12.0, gz + 30.5, 180.0F, 14.0F);
+        });
+        if (local == 380) grab(mc, "realfix_" + (idx + 1) + "_" + REAL_BIOMES[idx] + "_landmark.png");
+    }
+
+    // Partner：地底 Grey Labyrinth jigsaw 迷宮（地表入口、地底大廳、通道），-Dmcslime.captureStage=review_labyrinth
+    private static BlockPos labyrinthAt;
+    private static final java.util.List<net.minecraft.world.level.levelgen.structure.BoundingBox> labyrinthBoxes = new java.util.ArrayList<>();
+
+    private static void tickStageLabyrinth(Minecraft mc, IntegratedServer server, int t) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                McSlimeMod.id("grey_labyrinth_complex"));
+        if (t == 5) server.execute(() -> {
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            pl.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            pl.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 200000, 0, false, false));
+            ServerLevel level = server.overworld();
+            var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(key);
+            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                    net.minecraft.core.HolderSet.direct(holder), BlockPos.ZERO, 160, false);
+            labyrinthAt = found == null ? null : found.getFirst();
+            McSlimeMod.LOGGER.info("[Labyrinth] nearest complex -> {}", labyrinthAt);
+        });
+        if (labyrinthAt == null) {
+            if (t == 30) mc.stop();
+            return;
+        }
+        if (t == 20) setCamera(server, labyrinthAt.getX() + 0.5, 140.0, labyrinthAt.getZ() + 30.5, 180.0F, 40.0F);
+        if (t == 220) server.execute(() -> {
+            ServerLevel level = server.overworld();
+            var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getValue(key);
+            var start = level.getChunk(labyrinthAt).getStartForStructure(structure);
+            if (start == null || !start.isValid()) {
+                McSlimeMod.LOGGER.info("[Labyrinth] no structure start in chunk {}", labyrinthAt);
+                return;
+            }
+            for (var piece : start.getPieces()) {
+                labyrinthBoxes.add(piece.getBoundingBox());
+                McSlimeMod.LOGGER.info("[Labyrinth] piece {} box {}", piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe
+                        ? pe.getElement().toString() : piece.getClass().getSimpleName(), piece.getBoundingBox());
+            }
+            var e = labyrinthBoxes.getFirst();
+            int cx = (e.minX() + e.maxX()) / 2, cz = (e.minZ() + e.maxZ()) / 2;
+            setCamera(server, cx + 0.5, e.maxY() + 4.0, cz + 22.5, 180.0F, 22.0F);
+        });
+        if (t == 330) grab(mc, "labyrinth_1_entrance.png");
+        if (t == 335 && labyrinthBoxes.size() > 1) {
+            var h = labyrinthBoxes.get(1);
+            int cx = (h.minX() + h.maxX()) / 2, cz = (h.minZ() + h.maxZ()) / 2;
+            setCamera(server, h.minX() + 2.5, h.minY() + 6.0, h.maxZ() - 1.5, (float) Math.toDegrees(Math.atan2(-(cx - h.minX() - 2), cz - h.maxZ() + 2)), 12.0F);
+        }
+        if (t == 420) grab(mc, "labyrinth_2_hall.png");
+        if (t == 425 && labyrinthBoxes.size() > 2) {
+            var b = labyrinthBoxes.get(labyrinthBoxes.size() / 2);
+            setCamera(server, (b.minX() + b.maxX()) / 2.0 + 0.5, b.minY() + 2.2, (b.minZ() + b.maxZ()) / 2.0 + 0.5, 0.0F, 5.0F);
+        }
+        if (t == 510) grab(mc, "labyrinth_3_tunnel.png");
+        if (t == 515 && labyrinthBoxes.size() > 2) {
+            var b = labyrinthBoxes.getLast();
+            setCamera(server, (b.minX() + b.maxX()) / 2.0 + 0.5, b.minY() + 2.2, (b.minZ() + b.maxZ()) / 2.0 + 0.5, 90.0F, 5.0F);
+        }
+        if (t == 600) grab(mc, "labyrinth_4_room.png");
+        if (t == 610) mc.stop();
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
