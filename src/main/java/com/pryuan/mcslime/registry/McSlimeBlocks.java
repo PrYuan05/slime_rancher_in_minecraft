@@ -15,6 +15,9 @@ import com.pryuan.mcslime.block.RefineryBlock;
 import com.pryuan.mcslime.block.RefineryPartBlock;
 import com.pryuan.mcslime.block.SlimeCropBlock;
 import com.pryuan.mcslime.block.TreasurePodBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -187,6 +190,26 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("gilded_ginger_crop", p -> new SlimeCropBlock(() -> McSlimeItems.GILDED_GINGER.get(), p));
     public static final DeferredBlock<SlimeCropBlock> TURBO_TATER_CROP =
             BLOCKS.registerBlock("turbo_tater_crop", p -> new SlimeCropBlock(() -> McSlimeItems.TURBO_TATER.get(), p));
+
+    // SR2 Rainbow Island Custom Terrain & Foliage Blocks
+    public static final DeferredBlock<Block> STARLIGHT_PINK_GRASS = BLOCKS.registerSimpleBlock("starlight_pink_grass",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(0.6F).sound(SoundType.GRASS));
+    public static final DeferredBlock<Block> STARLIGHT_BLUE_GRASS = BLOCKS.registerSimpleBlock("starlight_blue_grass",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.6F).sound(SoundType.GRASS));
+    public static final DeferredBlock<Block> STARLIGHT_PINK_LEAVES = BLOCKS.registerSimpleBlock("starlight_pink_leaves",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
+    public static final DeferredBlock<Block> STARLIGHT_BLUE_LEAVES = BLOCKS.registerSimpleBlock("starlight_blue_leaves",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
+    public static final DeferredBlock<Block> EMBER_GRASS = BLOCKS.registerSimpleBlock("ember_grass",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(0.6F).sound(SoundType.GRASS));
+    public static final DeferredBlock<Block> EMBER_CYPRESS_LEAVES = BLOCKS.registerSimpleBlock("ember_cypress_leaves",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(0.2F).sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredBlock<Block> FROZEN_STONE = BLOCKS.registerSimpleBlock("frozen_stone",
+            p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> ICY_GLACIER_STONE = BLOCKS.registerSimpleBlock("icy_glacier_stone",
+            p -> p.mapColor(MapColor.ICE).strength(1.2F, 4.0F).sound(SoundType.GLASS).friction(0.88F));
+    public static final DeferredBlock<Block> FROZEN_STONE_BRICKS = BLOCKS.registerSimpleBlock("frozen_stone_bricks",
+            p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 
     private McSlimeBlocks() {}
 }

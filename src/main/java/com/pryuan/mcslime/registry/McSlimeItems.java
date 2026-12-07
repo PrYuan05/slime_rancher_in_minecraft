@@ -284,6 +284,17 @@ public final class McSlimeItems {
     public static final DeferredItem<SpawnEggItem> CHICKADOO_SPAWN_EGG = ITEMS.registerItem("chickadoo_spawn_egg",
             p -> new SpawnEggItem(p.spawnEgg(McSlimeEntities.CHICKADOO.get())));
 
+    // SR2 Rainbow Island Custom Terrain Block Items
+    public static final DeferredItem<BlockItem> STARLIGHT_PINK_GRASS_ITEM = ITEMS.registerSimpleBlockItem("starlight_pink_grass", McSlimeBlocks.STARLIGHT_PINK_GRASS);
+    public static final DeferredItem<BlockItem> STARLIGHT_BLUE_GRASS_ITEM = ITEMS.registerSimpleBlockItem("starlight_blue_grass", McSlimeBlocks.STARLIGHT_BLUE_GRASS);
+    public static final DeferredItem<BlockItem> STARLIGHT_PINK_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("starlight_pink_leaves", McSlimeBlocks.STARLIGHT_PINK_LEAVES);
+    public static final DeferredItem<BlockItem> STARLIGHT_BLUE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("starlight_blue_leaves", McSlimeBlocks.STARLIGHT_BLUE_LEAVES);
+    public static final DeferredItem<BlockItem> EMBER_GRASS_ITEM = ITEMS.registerSimpleBlockItem("ember_grass", McSlimeBlocks.EMBER_GRASS);
+    public static final DeferredItem<BlockItem> EMBER_CYPRESS_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("ember_cypress_leaves", McSlimeBlocks.EMBER_CYPRESS_LEAVES);
+    public static final DeferredItem<BlockItem> FROZEN_STONE_ITEM = ITEMS.registerSimpleBlockItem("frozen_stone", McSlimeBlocks.FROZEN_STONE);
+    public static final DeferredItem<BlockItem> ICY_GLACIER_STONE_ITEM = ITEMS.registerSimpleBlockItem("icy_glacier_stone", McSlimeBlocks.ICY_GLACIER_STONE);
+    public static final DeferredItem<BlockItem> FROZEN_STONE_BRICKS_ITEM = ITEMS.registerSimpleBlockItem("frozen_stone_bricks", McSlimeBlocks.FROZEN_STONE_BRICKS);
+
     /** Spawn eggs for the other SR2 chicken breeds, keyed by variant id (item id = variant + "_spawn_egg"). */
     public static final java.util.Map<String, DeferredItem<SpawnEggItem>> CHICKEN_SPAWN_EGGS = new java.util.LinkedHashMap<>();
 

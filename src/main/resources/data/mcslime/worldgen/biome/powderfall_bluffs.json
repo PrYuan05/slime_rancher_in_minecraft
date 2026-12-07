@@ -91,9 +91,9 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#D6F0FF",
-    "minecraft:visual/sky_color": "#8ED8F8",
-    "minecraft:visual/water_fog_color": "#22587A"
+    "minecraft:visual/fog_color": "#8E6BB8",
+    "minecraft:visual/sky_color": "#4B4E8C",
+    "minecraft:visual/water_fog_color": "#2A366B"
   },
   "carvers": [
     "minecraft:cave",
@@ -110,6 +110,7 @@
     [],
     [],
     [
+      "mcslime:frozen_cube_boulder",
       "mcslime:glacial_ice_spire"
     ],
     [],
@@ -127,7 +128,6 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:trees_snowy",
       "mcslime:wild_node_hive",
       "mcslime:wild_node_mineral"
     ],

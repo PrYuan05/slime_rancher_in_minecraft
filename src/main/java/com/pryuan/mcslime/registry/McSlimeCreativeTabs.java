@@ -138,6 +138,16 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RESOURCE_NODE_MINERAL_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_GEYSER_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_HIVE_ITEM.get());
+                        // SR2 Rainbow Island Terrain & Foliage Blocks
+                        out.accept(McSlimeItems.STARLIGHT_PINK_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_BLUE_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_PINK_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.STARLIGHT_BLUE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.EMBER_CYPRESS_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.FROZEN_STONE_ITEM.get());
+                        out.accept(McSlimeItems.ICY_GLACIER_STONE_ITEM.get());
+                        out.accept(McSlimeItems.FROZEN_STONE_BRICKS_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

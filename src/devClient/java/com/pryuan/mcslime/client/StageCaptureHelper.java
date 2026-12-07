@@ -24,7 +24,8 @@ import net.minecraft.world.level.block.Blocks;
  */
 public final class StageCaptureHelper {
     static com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone BURN_ZONE;
-    private static final String CAPTURE_STAGE = System.getProperty("mcslime.captureStage", "");
+    private static final String CAPTURE_STAGE = System.getProperty("mcslime.captureStage",
+            System.getenv().getOrDefault("MCSLIME_CAPTURE_STAGE", ""));
     private static boolean worldLaunched = false;
     private static boolean sceneBuilt = false;
     private static int ticksInWorld = 0;
@@ -118,6 +119,9 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioEat(server));
             } else if ("review_hop".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioHop(server));
+            } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
+                mc.options.fov().set(68);
+                server.execute(() -> setupStudioBiomesSr2(server));
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -247,6 +251,8 @@ public final class StageCaptureHelper {
             tickStageHyperLaunch(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
             tickStageShrine(mc, server, t);
+        } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
+            tickStageBiomesSr2(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
@@ -3272,6 +3278,108 @@ public final class StageCaptureHelper {
     private static void setTime(IntegratedServer server, int time) {
         server.execute(() -> server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack(), "time set " + time));
+    }
+
+    private static void setupStudioBiomesSr2(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, 0, 0);
+        net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(20261207L);
+        var gen = level.getChunkSource().getGenerator();
+
+        // Helper: clear & pave a 36x36 showcase pad centered at (cx, 0)
+        // 1. Rainbow Fields (cx = 0): smooth quartz + calcite mountain arch + clustered birch grove
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                level.setBlock(new BlockPos(dx, groundY - 1, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+        }
+        new com.pryuan.mcslime.world.McSlimeWorldgen.RainbowCalciteArchFeature()
+                .place(level, gen, rng, new BlockPos(0, groundY, 0));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.RainbowGroveFeature()
+                .place(level, gen, rng, new BlockPos(-11, groundY, -6));
+
+        // 2. Starlight Strand (cx = 80): peach-pink left half, sky-blue right half, Giant Dual-Tone Tree on seam
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                var st = (dx < 0)
+                        ? com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_PINK_GRASS.get().defaultBlockState()
+                        : com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_BLUE_GRASS.get().defaultBlockState();
+                level.setBlock(new BlockPos(80 + dx, groundY - 1, dz), st, 2);
+            }
+        }
+        new com.pryuan.mcslime.world.McSlimeWorldgen.StarlightGreatTreeFeature()
+                .place(level, gen, rng, new BlockPos(80, groundY, 0));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.StarlightZoneTreeFeature()
+                .place(level, gen, rng, new BlockPos(69, groundY, -5));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.StarlightZoneTreeFeature()
+                .place(level, gen, rng, new BlockPos(91, groundY, -5));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.StarlightCrystalSpireFeature()
+                .place(level, gen, rng, new BlockPos(87, groundY, 7));
+
+        // 3. Ember Valley (cx = 160): earthy burnt-orange grass + stacked pale-tan boulders + flame cypress + geothermal pool
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                level.setBlock(new BlockPos(160 + dx, groundY - 1, dz),
+                        com.pryuan.mcslime.registry.McSlimeBlocks.EMBER_GRASS.get().defaultBlockState(), 2);
+            }
+        }
+        new com.pryuan.mcslime.world.McSlimeWorldgen.EmberBoulderStackFeature()
+                .place(level, gen, rng, new BlockPos(157, groundY, -2));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.EmberBoulderStackFeature()
+                .place(level, gen, rng, new BlockPos(167, groundY, -4));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.GeothermalPoolFeature()
+                .place(level, gen, rng, new BlockPos(161, groundY - 1, 8));
+
+        // 4. Powderfall Bluffs (cx = 240): frozen stone ground + hollow sculpted ice mountain + large frozen stone cubes
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                var st = ((dx + dz) % 7 == 0)
+                        ? com.pryuan.mcslime.registry.McSlimeBlocks.ICY_GLACIER_STONE.get().defaultBlockState()
+                        : com.pryuan.mcslime.registry.McSlimeBlocks.FROZEN_STONE.get().defaultBlockState();
+                level.setBlock(new BlockPos(240 + dx, groundY - 1, dz), st, 2);
+                if ((dx * dx + dz * dz) % 5 == 0) {
+                    level.setBlock(new BlockPos(240 + dx, groundY, dz), Blocks.SNOW.defaultBlockState(), 2);
+                }
+            }
+        }
+        new com.pryuan.mcslime.world.McSlimeWorldgen.GlacialIceSpireFeature()
+                .place(level, gen, rng, new BlockPos(240, groundY, -2));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.FrozenCubeBoulderFeature()
+                .place(level, gen, rng, new BlockPos(230, groundY, 7));
+        new com.pryuan.mcslime.world.McSlimeWorldgen.FrozenCubeBoulderFeature()
+                .place(level, gen, rng, new BlockPos(249, groundY, 6));
+
+        // 5. The Grey Labyrinth (cx = 320): natural tuff/andesite terrain + editable .nbt masonry structures
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                var st = ((dx * 3 + dz) % 5 == 0)
+                        ? Blocks.ANDESITE.defaultBlockState()
+                        : Blocks.TUFF.defaultBlockState();
+                level.setBlock(new BlockPos(320 + dx, groundY - 1, dz), st, 2);
+            }
+        }
+        var sm = level.getStructureTemplateManager();
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+        sm.get(McSlimeMod.id("grey_labyrinth/pillar_colonnade"))
+                .ifPresent(tpl -> tpl.placeInWorld(level, new BlockPos(310, groundY, -4), new BlockPos(310, groundY, -4), settings, rng, 2));
+        sm.get(McSlimeMod.id("grey_labyrinth/broken_archway"))
+                .ifPresent(tpl -> tpl.placeInWorld(level, new BlockPos(322, groundY, -5), new BlockPos(322, groundY, -5), settings, rng, 2));
+        sm.get(McSlimeMod.id("grey_labyrinth/prism_obelisk"))
+                .ifPresent(tpl -> tpl.placeInWorld(level, new BlockPos(317, groundY, 7), new BlockPos(317, groundY, 7), settings, rng, 2));
+    }
+
+    private static void tickStageBiomesSr2(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY;
+        switch (t) {
+            case 20 -> setCamera(server, 0.0, g + 10.5, 25.0, 180.0F, 15.0F);
+            case 48 -> { grab(mc, "biome_1_rainbow_fields.png"); setCamera(server, 80.0, g + 12.0, 26.0, 180.0F, 16.0F); }
+            case 84 -> { grab(mc, "biome_2_starlight_strand.png"); setCamera(server, 161.0, g + 10.5, 24.0, 180.0F, 16.0F); }
+            case 120 -> { grab(mc, "biome_3_ember_valley.png"); setCamera(server, 240.0, g + 11.5, 25.0, 180.0F, 14.0F); }
+            case 156 -> { grab(mc, "biome_4_powderfall_bluffs.png"); setCamera(server, 320.0, g + 10.5, 24.0, 180.0F, 17.0F); }
+            case 192 -> grab(mc, "biome_5_grey_labyrinth.png");
+            case 200 -> mc.stop();
+            default -> { }
+        }
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {

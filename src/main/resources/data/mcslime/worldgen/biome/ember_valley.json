@@ -100,9 +100,9 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#A85538",
-    "minecraft:visual/sky_color": "#D97845",
-    "minecraft:visual/water_fog_color": "#3B7A8C"
+    "minecraft:visual/fog_color": "#D8E4A8",
+    "minecraft:visual/sky_color": "#C9DF9A",
+    "minecraft:visual/water_fog_color": "#4F8A7B"
   },
   "carvers": [
     "minecraft:cave",
@@ -111,9 +111,9 @@
   ],
   "downfall": 0.0,
   "effects": {
-    "foliage_color": 12412466,
-    "grass_color": 13527354,
-    "water_color": 4172990
+    "foliage_color": "#E28824",
+    "grass_color": "#BA6830",
+    "water_color": "#49B8C4"
   },
   "features": [
     [],
@@ -122,6 +122,7 @@
       "minecraft:lake_lava_surface"
     ],
     [
+      "mcslime:ember_boulder_stack",
       "mcslime:geothermal_pool"
     ],
     [],

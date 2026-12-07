@@ -1364,5 +1364,14 @@
   "pedia.mcslime.e.world_rainbow_island.name": "Rainbow Island Biomes",
   "pedia.mcslime.e.world_rainbow_island.intro": "All five SR2 biomes seamlessly blended into the Overworld via TerraBlender.",
   "pedia.mcslime.e.world_rainbow_island.1.t": "Travel & Harvesting",
-  "pedia.mcslime.e.world_rainbow_island.1": "Explore the Overworld or use /mcslime island [biome] to locate Rainbow Fields, Starlight Strand, Ember Valley, Powderfall Bluffs, and the Grey Labyrinth—complete with wild crops, fruit trees, and 21 harvestable SR2 resources."
+  "pedia.mcslime.e.world_rainbow_island.1": "Explore the Overworld or use /mcslime island [biome] to locate Rainbow Fields, Starlight Strand, Ember Valley, Powderfall Bluffs, and the Grey Labyrinth—complete with wild crops, fruit trees, and 21 harvestable SR2 resources.",
+  "block.mcslime.starlight_pink_grass": "Starlight Pink Grass",
+  "block.mcslime.starlight_blue_grass": "Starlight Blue Grass",
+  "block.mcslime.starlight_pink_leaves": "Starlight Pink Leaves",
+  "block.mcslime.starlight_blue_leaves": "Starlight Blue Leaves",
+  "block.mcslime.ember_grass": "Ember Valley Grass",
+  "block.mcslime.ember_cypress_leaves": "Ember Cypress Leaves",
+  "block.mcslime.frozen_stone": "Frozen Stone",
+  "block.mcslime.icy_glacier_stone": "Icy Glacier Stone",
+  "block.mcslime.frozen_stone_bricks": "Frozen Stone Bricks"
 }

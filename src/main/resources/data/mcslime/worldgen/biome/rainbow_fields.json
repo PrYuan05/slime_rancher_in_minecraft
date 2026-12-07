@@ -222,12 +222,12 @@
       "minecraft:glow_lichen",
       "minecraft:patch_grass_meadow",
       "minecraft:flower_meadow",
-      "minecraft:trees_meadow",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "mcslime:rainbow_grove",
       "mcslime:wild_node_geyser",
       "mcslime:wild_node_mineral"
     ],

@@ -151,16 +151,17 @@ class M3WorldgenAndResourcesTest {
     void allFiveBiomesHaveAtmosphereAndSignatureLandmarks() throws Exception {
         java.util.Map<String, String> expectedLandmarks = java.util.Map.of(
                 "rainbow_fields", "rainbow_calcite_arch",
-                "starlight_strand", "starlight_crystal_spire",
-                "ember_valley", "geothermal_pool",
-                "powderfall_bluffs", "glacial_ice_spire",
-                "grey_labyrinth", "labyrinth_monolith"
+                "starlight_strand", "starlight_great_tree",
+                "ember_valley", "ember_boulder_stack",
+                "powderfall_bluffs", "glacial_ice_spire"
         );
         assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.RAINBOW_CALCITE_ARCH);
-        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.STARLIGHT_CRYSTAL_SPIRE);
-        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.GEOTHERMAL_POOL);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.RAINBOW_GROVE);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.STARLIGHT_GREAT_TREE);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.STARLIGHT_ZONE_TREE);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.EMBER_BOULDER_STACK);
         assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.GLACIAL_ICE_SPIRE);
-        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.LABYRINTH_MONOLITH);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.FROZEN_CUBE_BOULDER);
 
         for (var entry : expectedLandmarks.entrySet()) {
             String biome = entry.getKey();
@@ -185,6 +186,24 @@ class M3WorldgenAndResourcesTest {
                 }
             }
             assertTrue(found, biome + " features[2] must include mcslime:" + landmark);
+        }
+
+        // Grey Labyrinth uses editable Jigsaw .nbt structures instead of hardcoded natural bricks
+        for (String nbt : java.util.List.of("pillar_colonnade.nbt", "broken_archway.nbt", "prism_obelisk.nbt")) {
+            assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/structure/grey_labyrinth/" + nbt)),
+                    "Missing editable Grey Labyrinth NBT structure: " + nbt);
+        }
+        assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/structure/grey_labyrinth_ruins.json")));
+        assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/structure_set/grey_labyrinth_ruins.json")));
+
+        // Verify all 9 custom SR2 terrain blocks have blockstates & models
+        for (String b : java.util.List.of("starlight_pink_grass", "starlight_blue_grass",
+                "starlight_pink_leaves", "starlight_blue_leaves", "ember_grass", "ember_cypress_leaves",
+                "frozen_stone", "icy_glacier_stone", "frozen_stone_bricks")) {
+            assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/assets/mcslime/blockstates/" + b + ".json")),
+                    "Missing blockstate for " + b);
+            assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/assets/mcslime/models/block/" + b + ".json")),
+                    "Missing block model for " + b);
         }
     }
 }

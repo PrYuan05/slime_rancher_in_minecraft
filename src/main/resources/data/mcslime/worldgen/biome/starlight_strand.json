@@ -203,7 +203,8 @@
     ],
     [
       "minecraft:amethyst_geode",
-      "mcslime:starlight_crystal_spire"
+      "mcslime:starlight_crystal_spire",
+      "mcslime:starlight_great_tree"
     ],
     [
       "minecraft:monster_room",
@@ -255,7 +256,7 @@
       "minecraft:patch_tall_grass_2",
       "minecraft:patch_grass_plain",
       "minecraft:flower_cherry",
-      "minecraft:trees_cherry",
+      "mcslime:starlight_zone_tree",
       "mcslime:wild_node_hive",
       "mcslime:wild_node_mineral"
     ],

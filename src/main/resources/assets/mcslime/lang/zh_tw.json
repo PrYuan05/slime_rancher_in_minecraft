@@ -1364,5 +1364,14 @@
   "pedia.mcslime.e.world_rainbow_island.name": "彩虹島生態域（TerraBlender）",
   "pedia.mcslime.e.world_rainbow_island.intro": "透過 TerraBlender 無縫融入主世界的五大 SR2 生態域，與 Terralith／BOP 和平共存。",
   "pedia.mcslime.e.world_rainbow_island.1.t": "探索與採集",
-  "pedia.mcslime.e.world_rainbow_island.1": "在主世界自然探索或輸入 /mcslime island [生態域名] 立即傳送至彩虹原野、星光海岸、餘燼山谷、粉雪斷崖或灰色迷宮，採集野生果樹、作物與全部 21 種 SR2 資源節點。"
+  "pedia.mcslime.e.world_rainbow_island.1": "在主世界自然探索或輸入 /mcslime island [生態域名] 立即傳送至彩虹原野、星光海岸、餘燼山谷、粉雪斷崖或灰色迷宮，採集野生果樹、作物與全部 21 種 SR2 資源節點。",
+  "block.mcslime.starlight_pink_grass": "星光桃粉草地",
+  "block.mcslime.starlight_blue_grass": "星光天藍草地",
+  "block.mcslime.starlight_pink_leaves": "星光桃粉樹葉",
+  "block.mcslime.starlight_blue_leaves": "星光天藍樹葉",
+  "block.mcslime.ember_grass": "餘燼土橘草地",
+  "block.mcslime.ember_cypress_leaves": "餘燼火焰柏葉",
+  "block.mcslime.frozen_stone": "冰凍石頭",
+  "block.mcslime.icy_glacier_stone": "冰川冰岩",
+  "block.mcslime.frozen_stone_bricks": "冰凍石磚"
 }

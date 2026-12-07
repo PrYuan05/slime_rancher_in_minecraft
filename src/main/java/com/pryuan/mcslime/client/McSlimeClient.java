@@ -223,14 +223,23 @@ public class McSlimeClient {
     private static volatile boolean devCaptureChecked;
 
     private static void invokeDevCaptureIfEnabled(Minecraft mc) {
-        String stage = System.getProperty("mcslime.captureStage", "");
+        String stage = System.getProperty("mcslime.captureStage",
+                System.getenv().getOrDefault("MCSLIME_CAPTURE_STAGE", ""));
         if (stage.isEmpty()) return;
         if (!devCaptureChecked) {
             devCaptureChecked = true;
             try {
-                Class<?> helper = Class.forName("com.pryuan.mcslime.client.StageCaptureHelper");
+                Class<?> helper;
+                try {
+                    helper = Class.forName("com.pryuan.mcslime.client.StageCaptureHelper");
+                } catch (ClassNotFoundException e) {
+                    java.nio.file.Path devClasses = java.nio.file.Path.of("../build/classes/java/devClient").toAbsolutePath().normalize();
+                    var ucl = new java.net.URLClassLoader(new java.net.URL[]{devClasses.toUri().toURL()}, McSlimeClient.class.getClassLoader());
+                    helper = ucl.loadClass("com.pryuan.mcslime.client.StageCaptureHelper");
+                }
                 devCaptureTick = helper.getMethod("onClientTick", Minecraft.class);
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                McSlimeMod.LOGGER.warn("Dev StageCaptureHelper load failed", t);
                 devCaptureTick = null;
             }
         }

@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.FruitTreeSaplingBlock;
 import com.pryuan.mcslime.block.SlimeCropBlock;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -20,7 +21,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Natural world generation features for wild SR1/SR2 crops and slender 4-5 block fruit trees (MC 26.3 Feature API).
+ * Natural world generation features for wild SR1/SR2 crops, slender fruit trees, resource nodes,
+ * and SR2 artwork-faithful signature landmarks across Rainbow Island (MC 26.3 Feature API).
  */
 public final class McSlimeWorldgen {
     public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES =
@@ -38,14 +40,29 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<RainbowCalciteArchFeature>> RAINBOW_CALCITE_ARCH =
             FEATURE_TYPES.register("rainbow_calcite_arch", () -> RainbowCalciteArchFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<RainbowGroveFeature>> RAINBOW_GROVE =
+            FEATURE_TYPES.register("rainbow_grove", () -> RainbowGroveFeature.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<StarlightCrystalSpireFeature>> STARLIGHT_CRYSTAL_SPIRE =
             FEATURE_TYPES.register("starlight_crystal_spire", () -> StarlightCrystalSpireFeature.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<StarlightGreatTreeFeature>> STARLIGHT_GREAT_TREE =
+            FEATURE_TYPES.register("starlight_great_tree", () -> StarlightGreatTreeFeature.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<StarlightZoneTreeFeature>> STARLIGHT_ZONE_TREE =
+            FEATURE_TYPES.register("starlight_zone_tree", () -> StarlightZoneTreeFeature.CODEC);
 
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<GeothermalPoolFeature>> GEOTHERMAL_POOL =
             FEATURE_TYPES.register("geothermal_pool", () -> GeothermalPoolFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<EmberBoulderStackFeature>> EMBER_BOULDER_STACK =
+            FEATURE_TYPES.register("ember_boulder_stack", () -> EmberBoulderStackFeature.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<GlacialIceSpireFeature>> GLACIAL_ICE_SPIRE =
             FEATURE_TYPES.register("glacial_ice_spire", () -> GlacialIceSpireFeature.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FrozenCubeBoulderFeature>> FROZEN_CUBE_BOULDER =
+            FEATURE_TYPES.register("frozen_cube_boulder", () -> FrozenCubeBoulderFeature.CODEC);
 
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<LabyrinthMonolithFeature>> LABYRINTH_MONOLITH =
             FEATURE_TYPES.register("labyrinth_monolith", () -> LabyrinthMonolithFeature.CODEC);
@@ -53,12 +70,32 @@ public final class McSlimeWorldgen {
     private static boolean isWildSoil(BlockState below) {
         return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.PODZOL)
                 || below.is(Blocks.COARSE_DIRT) || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_BLOCK)
-                || below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND);
+                || below.is(BlockTags.DIRT) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND)
+                || below.is(McSlimeBlocks.STARLIGHT_PINK_GRASS.get())
+                || below.is(McSlimeBlocks.STARLIGHT_BLUE_GRASS.get())
+                || below.is(McSlimeBlocks.EMBER_GRASS.get())
+                || below.is(McSlimeBlocks.FROZEN_STONE.get());
     }
 
     private static boolean isReplaceableAir(WorldGenLevel level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
         return st.getFluidState().isEmpty() && (st.isAir() || st.canBeReplaced());
+    }
+
+    private static boolean hasSolidGround(WorldGenLevel level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        return below.getFluidState().isEmpty() && below.isSolidRender();
+    }
+
+    private static void anchorColumn(WorldGenLevel level, BlockPos base, BlockState fill, int maxDepth) {
+        for (int dy = 1; dy <= maxDepth; dy++) {
+            BlockPos p = base.below(dy);
+            BlockState st = level.getBlockState(p);
+            if (st.isSolidRender() && st.getFluidState().isEmpty()) {
+                break;
+            }
+            level.setBlock(p, fill, 2);
+        }
     }
 
     /** Places a small natural cluster (3-6 mature plants) of a SlimeCropBlock. */
@@ -68,17 +105,12 @@ public final class McSlimeWorldgen {
         ).apply(inst, WildCropPatchFeature::new));
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!(block instanceof SlimeCropBlock)) {
-                return false;
-            }
+            if (!(block instanceof SlimeCropBlock)) return false;
             BlockState mature = block.defaultBlockState().setValue(SlimeCropBlock.AGE, SlimeCropBlock.MAX_AGE);
-
             int placed = 0;
             for (int i = 0; i < 20 && placed < 8; i++) {
                 BlockPos base = origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
@@ -102,15 +134,11 @@ public final class McSlimeWorldgen {
         ).apply(inst, WildFruitTreeFeature::new));
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!(block instanceof FruitTreeSaplingBlock sapling)) {
-                return false;
-            }
+            if (!(block instanceof FruitTreeSaplingBlock sapling)) return false;
             BlockPos spot = null;
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos p = origin.above(dy);
@@ -119,13 +147,9 @@ public final class McSlimeWorldgen {
                     break;
                 }
             }
-            if (spot == null) {
-                return false;
-            }
+            if (spot == null) return false;
             for (int dy = 0; dy <= 5; dy++) {
-                if (!isReplaceableAir(level, spot.above(dy))) {
-                    return false;
-                }
+                if (!isReplaceableAir(level, spot.above(dy))) return false;
             }
             sapling.growTree(level, spot, random);
             return true;
@@ -139,15 +163,11 @@ public final class McSlimeWorldgen {
         ).apply(inst, ResourceNodePatchFeature::new));
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!(block instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) {
-                return false;
-            }
+            if (!(block instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) return false;
             BlockState state = block.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true);
             int target = 1 + (random.nextInt(3) == 0 ? 1 : 0);
             int placed = 0;
@@ -156,9 +176,7 @@ public final class McSlimeWorldgen {
                 for (int dy = 2; dy >= -2; dy--) {
                     BlockPos pos = base.above(dy);
                     BlockState below = level.getBlockState(pos.below());
-                    if (isReplaceableAir(level, pos)
-                            && below.getFluidState().isEmpty()
-                            && below.isSolidRender()) {
+                    if (isReplaceableAir(level, pos) && below.getFluidState().isEmpty() && below.isSolidRender()) {
                         level.setBlock(pos, state, 2);
                         placed++;
                         break;
@@ -169,66 +187,48 @@ public final class McSlimeWorldgen {
         }
     }
 
-    private static boolean hasSolidGround(WorldGenLevel level, BlockPos pos) {
-        BlockState below = level.getBlockState(pos.below());
-        return below.getFluidState().isEmpty() && below.isSolidRender();
-    }
-
-    private static void anchorColumn(WorldGenLevel level, BlockPos base, BlockState fill, int maxDepth) {
-        for (int dy = 1; dy <= maxDepth; dy++) {
-            BlockPos p = base.below(dy);
-            BlockState st = level.getBlockState(p);
-            if (st.isSolidRender() && st.getFluidState().isEmpty()) {
-                break;
-            }
-            level.setBlock(p, fill, 2);
-        }
-    }
-
-    /** 1. Rainbow Fields: coastal white calcite sea-arch topped with meadow grass & pastel flowers. */
+    /**
+     * 1A. Rainbow Fields: Mountain-scale Smooth Quartz + Calcite Grand Arch (17-21 wide, 12-16 tall)
+     * with thick sculpted piers, smooth quartz inner vault, calcite outer shell, and flower-meadow crest.
+     */
     public record RainbowCalciteArchFeature() implements Feature {
         public static final MapCodec<RainbowCalciteArchFeature> CODEC = MapCodec.unit(RainbowCalciteArchFeature::new);
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) {
-                return false;
-            }
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
             boolean xAxis = random.nextBoolean();
-            int halfSpan = 3 + random.nextInt(2); // 7..9 blocks wide
-            int archHeight = 4 + random.nextInt(2); // 4..5 blocks tall
+            int halfSpan = 8 + random.nextInt(3);   // 17..21 blocks wide
+            int archHeight = 12 + random.nextInt(5); // 12..16 blocks tall
+            BlockState smoothQuartz = Blocks.SMOOTH_QUARTZ.defaultBlockState();
             BlockState calcite = Blocks.CALCITE.defaultBlockState();
-            BlockState diorite = Blocks.DIORITE.defaultBlockState();
             BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
-            Block[] flowers = {Blocks.PINK_TULIP, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.DANDELION};
+            Block[] flowers = {Blocks.PINK_TULIP, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.DANDELION, Blocks.ORANGE_TULIP};
 
             for (int t = -halfSpan; t <= halfSpan; t++) {
                 double norm = (double) t / halfSpan;
-                int yArc = (int) Math.round(archHeight * (1.0 - norm * norm));
-                int thickness = Math.abs(t) >= halfSpan - 1 ? 2 : 1;
-                for (int w = -1; w <= 1; w++) {
-                    if (Math.abs(w) == 1 && Math.abs(t) < halfSpan - 1 && random.nextInt(3) != 0) {
-                        continue;
-                    }
+                int outerTop = (int) Math.round(archHeight * (1.0 - 0.85 * norm * norm));
+                int innerTop = (int) Math.round((archHeight - 3.5) * (1.0 - 1.25 * norm * norm));
+                int halfWidth = Math.abs(t) >= halfSpan - 2 ? 3 : 2;
+
+                for (int w = -halfWidth; w <= halfWidth; w++) {
+                    if (Math.abs(w) == halfWidth && Math.abs(t) < halfSpan - 1 && random.nextInt(3) == 0) continue;
                     int dx = xAxis ? t : w;
                     int dz = xAxis ? w : t;
-                    if (Math.abs(t) >= halfSpan - 1) {
-                        for (int y = 0; y <= yArc; y++) {
-                            BlockPos p = origin.offset(dx, y, dz);
-                            level.setBlock(p, (y == 0 ? diorite : calcite), 2);
-                        }
-                        anchorColumn(level, origin.offset(dx, 0, dz), diorite, 4);
-                    } else {
-                        for (int y = Math.max(1, yArc - thickness + 1); y <= yArc; y++) {
-                            level.setBlock(origin.offset(dx, y, dz), calcite, 2);
-                        }
+                    int startY = Math.max(0, innerTop);
+                    if (Math.abs(t) >= halfSpan - 2) {
+                        startY = 0;
+                        anchorColumn(level, origin.offset(dx, 0, dz), calcite, 6);
                     }
-                    BlockPos crest = origin.offset(dx, yArc + 1, dz);
+                    for (int y = startY; y <= outerTop; y++) {
+                        boolean isInnerOrEdge = (y <= startY + 1) || (Math.abs(w) == halfWidth);
+                        BlockState mat = isInnerOrEdge ? smoothQuartz : calcite;
+                        level.setBlock(origin.offset(dx, y, dz), mat, 2);
+                    }
+                    BlockPos crest = origin.offset(dx, outerTop + 1, dz);
                     if (isReplaceableAir(level, crest)) {
                         level.setBlock(crest, grass, 2);
                         if (random.nextInt(3) == 0 && isReplaceableAir(level, crest.above())) {
@@ -241,25 +241,170 @@ public final class McSlimeWorldgen {
         }
     }
 
-    /** 2. Starlight Strand: slanted amethyst crystal spires rising from a calcite/moss plinth. */
-    public record StarlightCrystalSpireFeature() implements Feature {
-        public static final MapCodec<StarlightCrystalSpireFeature> CODEC = MapCodec.unit(StarlightCrystalSpireFeature::new);
+    /** 1B. Rainbow Fields: Sparse clustered tree grove (3-4 trees together, leaving open rolling meadows around). */
+    public record RainbowGroveFeature() implements Feature {
+        public static final MapCodec<RainbowGroveFeature> CODEC = MapCodec.unit(RainbowGroveFeature::new);
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
+            int trees = 3 + random.nextInt(2);
+            int placed = 0;
+            BlockState log = Blocks.BIRCH_LOG.defaultBlockState();
+            BlockState leaves = Blocks.BIRCH_LEAVES.defaultBlockState();
+            for (int i = 0; i < trees; i++) {
+                int ox = (i == 0) ? 0 : (random.nextInt(9) - 4);
+                int oz = (i == 0) ? 0 : (random.nextInt(9) - 4);
+                BlockPos base = origin.offset(ox, 0, oz);
+                BlockPos spot = null;
+                for (int dy = 3; dy >= -3; dy--) {
+                    BlockPos p = base.above(dy);
+                    if (isReplaceableAir(level, p) && level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)) {
+                        spot = p;
+                        break;
+                    }
+                }
+                if (spot == null) continue;
+                int h = 4 + random.nextInt(3);
+                for (int y = 0; y < h; y++) level.setBlock(spot.above(y), log, 2);
+                for (int dy = -1; dy <= 2; dy++) {
+                    int r = (dy == 2) ? 1 : 2;
+                    for (int dx = -r; dx <= r; dx++) {
+                        for (int dz = -r; dz <= r; dz++) {
+                            if (Math.abs(dx) + Math.abs(dz) <= r + 1) {
+                                BlockPos lp = spot.offset(dx, h + dy - 1, dz);
+                                if (isReplaceableAir(level, lp)) level.setBlock(lp, leaves, 2);
+                            }
+                        }
+                    }
+                }
+                placed++;
+            }
+            return placed > 0;
+        }
+    }
+
+    /**
+     * 2A. Starlight Strand (SR2 Artwork 5): Giant Dual-Tone Great Tree (15-19 blocks tall)
+     * with twisting pale trunk splitting into a peach-pink left canopy and sky-blue right canopy.
+     */
+    public record StarlightGreatTreeFeature() implements Feature {
+        public static final MapCodec<StarlightGreatTreeFeature> CODEC = MapCodec.unit(StarlightGreatTreeFeature::new);
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        private static void placeCanopyLobe(WorldGenLevel level, BlockPos center, int rx, int ry, int rz, BlockState leaves, RandomSource random) {
+            for (int dx = -rx; dx <= rx; dx++) {
+                for (int dy = -ry; dy <= ry; dy++) {
+                    for (int dz = -rz; dz <= rz; dz++) {
+                        double d = (dx * dx) / (double) (rx * rx) + (dy * dy) / (double) (ry * ry) + (dz * dz) / (double) (rz * rz);
+                        if (d <= 1.0 && (d < 0.78 || random.nextInt(3) != 0)) {
+                            BlockPos p = center.offset(dx, dy, dz);
+                            if (isReplaceableAir(level, p)) level.setBlock(p, leaves, 2);
+                        }
+                    }
+                }
+            }
         }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) {
-                return false;
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
+            BlockState trunk = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState();
+            BlockState pinkLeaves = McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState();
+            BlockState blueLeaves = McSlimeBlocks.STARLIGHT_BLUE_LEAVES.get().defaultBlockState();
+            int trunkH = 11 + random.nextInt(4);
+
+            // Sculpted flared root base & twisting 2x2 trunk
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) + Math.abs(dz) <= 2) {
+                        anchorColumn(level, origin.offset(dx, 0, dz), trunk, 4);
+                        level.setBlock(origin.offset(dx, 0, dz), trunk, 2);
+                    }
+                }
             }
+            for (int y = 0; y < trunkH; y++) {
+                int twistX = (int) Math.round(Math.sin(y * 0.45) * 1.3);
+                for (int dx = 0; dx <= 1; dx++) {
+                    for (int dz = 0; dz <= 1; dz++) {
+                        level.setBlock(origin.offset(twistX + dx, y, dz), trunk, 2);
+                    }
+                }
+            }
+
+            // Fork into Peach-Pink branch (-X) and Sky-Blue branch (+X)
+            for (int step = 1; step <= 5; step++) {
+                level.setBlock(origin.offset(-step, trunkH - 1 + step, 0), trunk, 2);
+                level.setBlock(origin.offset(-step, trunkH + step, 0), trunk, 2);
+                level.setBlock(origin.offset(step + 1, trunkH - 1 + step, 0), trunk, 2);
+                level.setBlock(origin.offset(step + 1, trunkH + step, 0), trunk, 2);
+            }
+            placeCanopyLobe(level, origin.offset(-5, trunkH + 5, 0), 5, 3, 5, pinkLeaves, random);
+            placeCanopyLobe(level, origin.offset(-3, trunkH + 7, 1), 4, 2, 4, pinkLeaves, random);
+            placeCanopyLobe(level, origin.offset(6, trunkH + 5, 0), 5, 3, 5, blueLeaves, random);
+            placeCanopyLobe(level, origin.offset(4, trunkH + 7, -1), 4, 2, 4, blueLeaves, random);
+            return true;
+        }
+    }
+
+    /** 2B. Starlight Strand: Zone-matched umbrella tree (pink canopy on pink grass, sky-blue canopy on blue grass). */
+    public record StarlightZoneTreeFeature() implements Feature {
+        public static final MapCodec<StarlightZoneTreeFeature> CODEC = MapCodec.unit(StarlightZoneTreeFeature::new);
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
+            BlockState ground = level.getBlockState(origin.below());
+            boolean isPink = ground.is(McSlimeBlocks.STARLIGHT_PINK_GRASS.get());
+            boolean isBlue = ground.is(McSlimeBlocks.STARLIGHT_BLUE_GRASS.get());
+            if (!isPink && !isBlue) return false;
+
+            BlockState trunk = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState();
+            BlockState leaves = isPink
+                    ? McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState()
+                    : McSlimeBlocks.STARLIGHT_BLUE_LEAVES.get().defaultBlockState();
+            int h = 6 + random.nextInt(4);
+            for (int y = 0; y < h; y++) {
+                int ox = (y > h / 2) ? (isPink ? -1 : 1) : 0;
+                level.setBlock(origin.offset(ox, y, 0), trunk, 2);
+            }
+            int cx = isPink ? -1 : 1;
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    for (int dy = 0; dy <= 2; dy++) {
+                        double r = (dy == 2) ? 2.1 : 3.2;
+                        if (Math.hypot(dx, dz) <= r) {
+                            BlockPos lp = origin.offset(cx + dx, h + dy - 1, dz);
+                            if (isReplaceableAir(level, lp)) level.setBlock(lp, leaves, 2);
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+    }
+
+    /** 2C. Starlight Strand: slanted amethyst crystal spires rising from a calcite plinth. */
+    public record StarlightCrystalSpireFeature() implements Feature {
+        public static final MapCodec<StarlightCrystalSpireFeature> CODEC = MapCodec.unit(StarlightCrystalSpireFeature::new);
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
             BlockState calcite = Blocks.CALCITE.defaultBlockState();
             BlockState amethyst = Blocks.AMETHYST_BLOCK.defaultBlockState();
             BlockState cluster = Blocks.AMETHYST_CLUSTER.defaultBlockState();
-
-            // Small organic calcite plinth
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     if (Math.abs(dx) + Math.abs(dz) <= 2) {
@@ -269,7 +414,6 @@ public final class McSlimeWorldgen {
                     }
                 }
             }
-            // 2-3 slanted spires
             int count = 2 + random.nextInt(2);
             for (int s = 0; s < count; s++) {
                 int height = (s == 0) ? (5 + random.nextInt(3)) : (3 + random.nextInt(2));
@@ -279,40 +423,96 @@ public final class McSlimeWorldgen {
                 int sz = (s == 0) ? 0 : (random.nextInt(3) - 1);
                 BlockPos top = origin;
                 for (int y = 0; y < height; y++) {
-                    int ox = sx + (y * leanX) / 3;
-                    int oz = sz + (y * leanZ) / 3;
-                    BlockPos p = origin.offset(ox, y, oz);
+                    BlockPos p = origin.offset(sx + (y * leanX) / 3, y, sz + (y * leanZ) / 3);
                     level.setBlock(p, (y == 0 ? calcite : amethyst), 2);
                     top = p;
                 }
-                if (isReplaceableAir(level, top.above())) {
-                    level.setBlock(top.above(), cluster, 2);
+                if (isReplaceableAir(level, top.above())) level.setBlock(top.above(), cluster, 2);
+            }
+            return true;
+        }
+    }
+
+    /**
+     * 3A. Ember Valley (SR2 Artwork 1 & 2): Massive stacked pale-tan/warm-grey boulder piles
+     * capped with earthy-orange Ember Grass, crimson vine accents, and slender flame-shaped golden cypress trees.
+     */
+    public record EmberBoulderStackFeature() implements Feature {
+        public static final MapCodec<EmberBoulderStackFeature> CODEC = MapCodec.unit(EmberBoulderStackFeature::new);
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
+            BlockState sandstone = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+            BlockState dripstone = Blocks.DRIPSTONE_BLOCK.defaultBlockState();
+            BlockState andesite = Blocks.ANDESITE.defaultBlockState();
+            BlockState emberGrass = McSlimeBlocks.EMBER_GRASS.get().defaultBlockState();
+            BlockState cypressLeaves = McSlimeBlocks.EMBER_CYPRESS_LEAVES.get().defaultBlockState();
+            BlockState wood = Blocks.ACACIA_LOG.defaultBlockState();
+
+            int tiers = 2 + random.nextInt(3); // 2..4 stacked boulder tiers
+            int curY = 0;
+            int ox = 0, oz = 0;
+            for (int t = 0; t < tiers; t++) {
+                int rx = Math.max(2, 4 - t + random.nextInt(2));
+                int rz = Math.max(2, 4 - t + random.nextInt(2));
+                int h = 3 + random.nextInt(2);
+                BlockState rock = (t % 2 == 0) ? sandstone : (random.nextBoolean() ? dripstone : andesite);
+                for (int dx = -rx; dx <= rx; dx++) {
+                    for (int dz = -rz; dz <= rz; dz++) {
+                        double edge = (dx * dx) / (double) (rx * rx) + (dz * dz) / (double) (rz * rz);
+                        if (edge > 1.15) continue;
+                        if (t == 0) anchorColumn(level, origin.offset(ox + dx, 0, oz + dz), dripstone, 5);
+                        for (int dy = 0; dy < h; dy++) {
+                            if (edge > 0.85 && (dy == 0 || dy == h - 1)) continue;
+                            level.setBlock(origin.offset(ox + dx, curY + dy, oz + dz), rock, 2);
+                        }
+                        BlockPos top = origin.offset(ox + dx, curY + h, oz + dz);
+                        if (edge <= 0.78 && isReplaceableAir(level, top)) {
+                            level.setBlock(top, emberGrass, 2);
+                        }
+                    }
+                }
+                curY += h;
+                ox += random.nextInt(3) - 1;
+                oz += random.nextInt(3) - 1;
+            }
+
+            // Perched slender flame-shaped golden-orange cypress tree on top of the boulder stack
+            BlockPos treeBase = origin.offset(ox, curY + 1, oz);
+            int ch = 5 + random.nextInt(3);
+            for (int y = 0; y < ch; y++) {
+                level.setBlock(treeBase.above(y), (y < 2 ? wood : cypressLeaves), 2);
+                int r = (y >= 1 && y <= ch - 3) ? 1 : 0;
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.abs(dx) + Math.abs(dz) <= r && !(dx == 0 && dz == 0)) {
+                            BlockPos lp = treeBase.offset(dx, y, dz);
+                            if (isReplaceableAir(level, lp)) level.setBlock(lp, cypressLeaves, 2);
+                        }
+                    }
                 }
             }
             return true;
         }
     }
 
-    /** 3. Ember Valley: Terralith Yellowstone-style stepped geothermal hot-spring pool with calcite/yellow terracotta rim. */
+    /** 3B. Ember Valley: Terralith Yellowstone-style stepped geothermal hot-spring pool. */
     public record GeothermalPoolFeature() implements Feature {
         public static final MapCodec<GeothermalPoolFeature> CODEC = MapCodec.unit(GeothermalPoolFeature::new);
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!hasSolidGround(level, origin) || origin.getY() < 68) {
-                return false;
-            }
-            // Verify reasonably flat ground so pools don't float awkwardly off sheer cliffs
+            if (!hasSolidGround(level, origin) || origin.getY() < 68) return false;
             for (int dx = -2; dx <= 2; dx += 2) {
                 for (int dz = -2; dz <= 2; dz += 2) {
-                    if (!level.getBlockState(origin.offset(dx, -1, dz)).isSolidRender()) {
-                        return false;
-                    }
+                    if (!level.getBlockState(origin.offset(dx, -1, dz)).isSolidRender()) return false;
                 }
             }
             int radius = 3;
@@ -320,67 +520,75 @@ public final class McSlimeWorldgen {
             BlockState yellowTerra = Blocks.DYED_TERRACOTTA.yellow().defaultBlockState();
             BlockState water = Blocks.WATER.defaultBlockState();
             BlockState magma = Blocks.MAGMA_BLOCK.defaultBlockState();
-
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     double dist = Math.hypot(dx, dz);
-                    if (dist > radius + 0.4) {
-                        continue;
-                    }
+                    if (dist > radius + 0.4) continue;
                     BlockPos rimPos = origin.offset(dx, 0, dz);
                     if (dist >= radius - 0.85) {
-                        BlockState rim = (random.nextInt(3) == 0) ? yellowTerra : calcite;
-                        level.setBlock(rimPos, rim, 2);
+                        level.setBlock(rimPos, (random.nextInt(3) == 0 ? yellowTerra : calcite), 2);
                         anchorColumn(level, rimPos, calcite, 3);
-                        if (isReplaceableAir(level, rimPos.above())) {
-                            level.setBlock(rimPos.above(), Blocks.AIR.defaultBlockState(), 2);
-                        }
                     } else {
                         level.setBlock(rimPos, water, 2);
                         level.setBlock(rimPos.below(), (dist < 1.1 ? magma : yellowTerra), 2);
-                        if (isReplaceableAir(level, rimPos.above())) {
-                            level.setBlock(rimPos.above(), Blocks.AIR.defaultBlockState(), 2);
-                        }
                     }
+                    if (isReplaceableAir(level, rimPos.above())) level.setBlock(rimPos.above(), Blocks.AIR.defaultBlockState(), 2);
                 }
             }
             return true;
         }
     }
 
-    /** 4. Powderfall Bluffs: Terralith Frozen Cliffs-style slanted blue/packed ice glacier spike. */
+    /**
+     * 4A. Powderfall Bluffs (SR2 Artwork 3): Towering sculpted frozen-stone glacier mountain
+     * with a dramatic hollow arch carved through the lower half and hanging icicles.
+     */
     public record GlacialIceSpireFeature() implements Feature {
         public static final MapCodec<GlacialIceSpireFeature> CODEC = MapCodec.unit(GlacialIceSpireFeature::new);
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) {
-                return false;
-            }
-            int height = 6 + random.nextInt(5); // 6..10 blocks tall
-            int leanX = random.nextBoolean() ? 1 : -1;
-            int leanZ = random.nextInt(3) - 1;
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
+            boolean xAxis = random.nextBoolean();
+            int halfSpan = 6 + random.nextInt(3);    // 13..17 blocks wide
+            int height = 15 + random.nextInt(6);     // 15..20 blocks towering
+            BlockState frozenStone = McSlimeBlocks.FROZEN_STONE.get().defaultBlockState();
+            BlockState glacierStone = McSlimeBlocks.ICY_GLACIER_STONE.get().defaultBlockState();
             BlockState packedIce = Blocks.PACKED_ICE.defaultBlockState();
             BlockState blueIce = Blocks.BLUE_ICE.defaultBlockState();
 
-            for (int y = 0; y < height; y++) {
-                int ox = (y * leanX) / 3;
-                int oz = (y * leanZ) / 3;
-                int radius = (y < height / 3) ? 1 : 0;
-                BlockState ice = (y >= height * 2 / 3) ? blueIce : packedIce;
-                for (int dx = -radius; dx <= radius; dx++) {
-                    for (int dz = -radius; dz <= radius; dz++) {
-                        if (Math.abs(dx) + Math.abs(dz) <= 1) {
-                            BlockPos p = origin.offset(ox + dx, y, oz + dz);
-                            level.setBlock(p, ice, 2);
-                            if (y == 0) {
-                                anchorColumn(level, p, packedIce, 4);
-                            }
+            for (int t = -halfSpan; t <= halfSpan; t++) {
+                double norm = (double) t / halfSpan;
+                // Asymmetric sweeping wave crest like SR2 Artwork 3
+                int crestY = (int) Math.round(height * (1.0 - 0.72 * norm * norm) + (t * 0.25));
+                int hollowCeiling = (int) Math.round((height * 0.52) * (1.0 - 1.45 * norm * norm));
+                int halfW = Math.abs(t) >= halfSpan - 2 ? 3 : 2;
+
+                for (int w = -halfW; w <= halfW; w++) {
+                    if (Math.abs(w) == halfW && random.nextInt(3) == 0) continue;
+                    int dx = xAxis ? t : w;
+                    int dz = xAxis ? w : t;
+                    int startY = Math.max(0, hollowCeiling);
+                    if (Math.abs(t) >= halfSpan - 2) {
+                        startY = 0;
+                        anchorColumn(level, origin.offset(dx, 0, dz), frozenStone, 6);
+                    }
+                    for (int y = startY; y <= crestY; y++) {
+                        BlockState mat;
+                        if (y >= crestY - 2) mat = blueIce;
+                        else if (y >= crestY - 5) mat = glacierStone;
+                        else mat = (Math.abs(w) == halfW) ? packedIce : frozenStone;
+                        level.setBlock(origin.offset(dx, y, dz), mat, 2);
+                    }
+                    // Hanging icicles dripping down into the hollow lower cavern
+                    if (hollowCeiling > 4 && Math.abs(w) <= 1 && random.nextInt(4) == 0) {
+                        int icicleLen = 2 + random.nextInt(4);
+                        for (int ic = 1; ic <= icicleLen; ic++) {
+                            if (hollowCeiling - ic <= 1) break;
+                            level.setBlock(origin.offset(dx, hollowCeiling - ic, dz), packedIce, 2);
                         }
                     }
                 }
@@ -389,54 +597,54 @@ public final class McSlimeWorldgen {
         }
     }
 
-    /** 5. The Grey Labyrinth: monumental ancient tuff-brick broken colonnade / obelisk ruin. */
+    /**
+     * 4B. Powderfall Bluffs (SR2 Artwork 4): Large blocky cubic frozen-stone boulders (3x3x3 to 5x5x5)
+     * resting on the frozen stone ground with thin snow layers on top.
+     */
+    public record FrozenCubeBoulderFeature() implements Feature {
+        public static final MapCodec<FrozenCubeBoulderFeature> CODEC = MapCodec.unit(FrozenCubeBoulderFeature::new);
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) return false;
+            int size = 3 + random.nextInt(3); // 3..5 cube
+            int half = size / 2;
+            BlockState frozenStone = McSlimeBlocks.FROZEN_STONE.get().defaultBlockState();
+            BlockState glacierStone = McSlimeBlocks.ICY_GLACIER_STONE.get().defaultBlockState();
+            BlockState snow = Blocks.SNOW.defaultBlockState();
+
+            for (int dx = -half; dx <= half; dx++) {
+                for (int dz = -half; dz <= half; dz++) {
+                    anchorColumn(level, origin.offset(dx, 0, dz), frozenStone, 4);
+                    for (int dy = 0; dy < size; dy++) {
+                        boolean corner = (Math.abs(dx) == half && Math.abs(dz) == half && dy == size - 1);
+                        if (corner && random.nextBoolean()) continue;
+                        BlockState mat = (dy == size - 1 || random.nextInt(4) == 0) ? glacierStone : frozenStone;
+                        level.setBlock(origin.offset(dx, dy, dz), mat, 2);
+                    }
+                    BlockPos top = origin.offset(dx, size, dz);
+                    if (isReplaceableAir(level, top)) {
+                        level.setBlock(top, snow, 2);
+                    }
+                }
+            }
+            return true;
+        }
+    }
+
+    /** Legacy registered feature kept for backward compatibility (Grey Labyrinth now uses editable NBT Jigsaw structures). */
     public record LabyrinthMonolithFeature() implements Feature {
         public static final MapCodec<LabyrinthMonolithFeature> CODEC = MapCodec.unit(LabyrinthMonolithFeature::new);
 
         @Override
-        public MapCodec<? extends Feature> codec() {
-            return CODEC;
-        }
+        public MapCodec<? extends Feature> codec() { return CODEC; }
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-            if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin)) {
-                return false;
-            }
-            boolean xAxis = random.nextBoolean();
-            int h1 = 6 + random.nextInt(4);
-            int h2 = 4 + random.nextInt(4);
-            BlockState bricks = Blocks.TUFF_BRICKS.defaultBlockState();
-            BlockState polished = Blocks.POLISHED_TUFF.defaultBlockState();
-            BlockState chiseled = Blocks.CHISELED_TUFF.defaultBlockState();
-            BlockState prismAccent = Blocks.GILDED_BLACKSTONE.defaultBlockState();
-
-            // Two monumental pillars separated by 4 blocks
-            for (int side : new int[]{-2, 2}) {
-                int h = (side < 0) ? h1 : h2;
-                int px = xAxis ? side : 0;
-                int pz = xAxis ? 0 : side;
-                BlockPos base = origin.offset(px, 0, pz);
-                anchorColumn(level, base, bricks, 4);
-                for (int y = 0; y < h; y++) {
-                    BlockState st = (y == 0) ? polished : (y == h - 1 ? chiseled : bricks);
-                    level.setBlock(base.above(y), st, 2);
-                }
-                if (side < 0) {
-                    level.setBlock(base.above(h), prismAccent, 2);
-                }
-            }
-            // Broken lintel bridge if both pillars are tall enough
-            if (Math.min(h1, h2) >= 5 && random.nextBoolean()) {
-                int lintelY = Math.min(h1, h2) - 1;
-                for (int step = -1; step <= 1; step++) {
-                    int lx = xAxis ? step : 0;
-                    int lz = xAxis ? 0 : step;
-                    BlockState st = (step == 0) ? Blocks.SEA_LANTERN.defaultBlockState() : polished;
-                    level.setBlock(origin.offset(lx, lintelY, lz), st, 2);
-                }
-            }
-            return true;
+            return false;
         }
     }
 
