@@ -67,6 +67,9 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FrozenCubeBoulderFeature>> FROZEN_CUBE_BOULDER =
             FEATURE_TYPES.register("frozen_cube_boulder", () -> FrozenCubeBoulderFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<EmberCypressFeature>> EMBER_CYPRESS =
+            FEATURE_TYPES.register("ember_cypress", () -> EmberCypressFeature.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<LabyrinthMonolithFeature>> LABYRINTH_MONOLITH =
             FEATURE_TYPES.register("labyrinth_monolith", () -> LabyrinthMonolithFeature.CODEC);
 
@@ -209,6 +212,29 @@ public final class McSlimeWorldgen {
                 }
             }
         }
+    }
+
+    /**
+     * Rotates a landmark's local offset (dx, dz) by {@code r} quarter turns around its origin, so the
+     * same design can face north, east, south or west.
+     */
+    private static BlockPos rot(BlockPos o, int dx, int dy, int dz, int r) {
+        return switch (r & 3) {
+            case 1 -> o.offset(-dz, dy, dx);
+            case 2 -> o.offset(-dx, dy, -dz);
+            case 3 -> o.offset(dz, dy, -dx);
+            default -> o.offset(dx, dy, dz);
+        };
+    }
+
+    /** {@link #rot} for a fractional local vector; returns {x, z}. */
+    private static double[] rotVec(double dx, double dz, int r) {
+        return switch (r & 3) {
+            case 1 -> new double[]{-dz, dx};
+            case 2 -> new double[]{-dx, -dz};
+            case 3 -> new double[]{dz, -dx};
+            default -> new double[]{dx, dz};
+        };
     }
 
     private static double smoothstep(double t) {
@@ -370,6 +396,7 @@ public final class McSlimeWorldgen {
             BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
             Block[] flowers = {Blocks.PINK_TULIP, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.DANDELION, Blocks.ORANGE_TULIP};
             double phase = random.nextDouble() * Math.PI * 2.0;
+            int mirror = random.nextBoolean() ? -1 : 1;   // asymmetric spans can lean either way
 
             for (int t = -halfSpan; t <= halfSpan; t++) {
                 double norm = (double) t / halfSpan;
@@ -403,8 +430,8 @@ public final class McSlimeWorldgen {
                     double f = (w * w) / ((halfWidth + 0.6) * (halfWidth + 0.6));
                     boolean flare = Math.abs(w) == halfWidth + 1;          // pier buttress, ground level only
                     if (flare && !isPier) continue;
-                    int dx = xAxis ? t : w + sway;
-                    int dz = xAxis ? w + sway : t;
+                    int dx = xAxis ? t * mirror : w + sway;
+                    int dz = xAxis ? w + sway : t * mirror;
                     int top = flare ? 1 + random.nextInt(3)
                             : outerTop - (int) Math.round(2.6 * f) - (random.nextInt(4) == 0 ? 1 : 0);
                     int startY = (isPier || flare) ? 0 : Math.max(0, innerTop + (int) Math.round(1.8 * f));
@@ -527,21 +554,50 @@ public final class McSlimeWorldgen {
 
         /** Radius of ground each great tree recolours to match its two canopy halves. */
         private static final int PAINT_RADIUS = 20;
-        /** Buried under every great trunk so later trees can find earlier ones: a sideways (axis z) log. */
-        private static final BlockState TREE_MARKER = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.Z);
 
-        /** Trunk centres (x, z) of great trees already generated within reach of this one. */
-        private static java.util.List<int[]> findOtherTrees(WorldGenLevel level, BlockPos origin) {
-            java.util.List<int[]> found = new java.util.ArrayList<>();
+        /**
+         * Buried under every great trunk so later trees can find earlier ones and know which way they face.
+         * A sideways stripped-birch log/wood: axis X or Z = the pink/blue split axis, log = pink on the
+         * negative side, wood = pink on the positive side. Natural terrain never has sideways birch underground.
+         */
+        private static BlockState markerFor(int r) {
+            BlockState base = (r & 3) < 2 ? Blocks.STRIPPED_BIRCH_LOG.defaultBlockState() : Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState();
+            return base.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,
+                    (r & 1) == 0 ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z);
+        }
+
+        /** Rotation encoded by a marker, or -1 when the block is not a great-tree marker. */
+        private static int rotationOf(BlockState st) {
+            boolean log = st.is(Blocks.STRIPPED_BIRCH_LOG), wood = st.is(Blocks.STRIPPED_BIRCH_WOOD);
+            if (!log && !wood) return -1;
+            var axis = st.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS);
+            if (axis == net.minecraft.core.Direction.Axis.Y) return -1;
+            return (axis == net.minecraft.core.Direction.Axis.Z ? 1 : 0) + (wood ? 2 : 0);
+        }
+
+        /** A great tree's trunk centre and the unit vector pointing to its pink side. */
+        private record TreeAxis(double cx, double cz, double px, double pz) {
+            static TreeAxis of(int x, int z, int r) {
+                double[] c = rotVec(0.5, 0.5, r);       // centre of the local 2x2 trunk (blocks 0..1)
+                double[] p = rotVec(-1.0, 0.0, r);      // pink canopy is on local -X
+                return new TreeAxis(x + 0.5 + c[0], z + 0.5 + c[1], p[0], p[1]);
+            }
+            double dist(int x, int z) { return Math.hypot(x + 0.5 - cx, z + 0.5 - cz); }
+            double pinkness(int x, int z) { return (x + 0.5 - cx) * px + (z + 0.5 - cz) * pz; }
+        }
+
+        /** Great trees already generated within reach of this one. */
+        private static java.util.List<TreeAxis> findOtherTrees(WorldGenLevel level, BlockPos origin) {
+            java.util.List<TreeAxis> found = new java.util.ArrayList<>();
             int cx = (origin.getX() >> 4) << 4, cz = (origin.getZ() >> 4) << 4;
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
             for (int x = Math.max(origin.getX() - 22, cx - 16); x <= Math.min(origin.getX() + 22, cx + 31); x++) {
                 for (int z = Math.max(origin.getZ() - 22, cz - 16); z <= Math.min(origin.getZ() + 22, cz + 31); z++) {
                     if (x == origin.getX() && z == origin.getZ()) continue;
                     for (int y = origin.getY() - 16; y <= origin.getY() + 12; y++) {
-                        if (level.getBlockState(m.set(x, y, z)).equals(TREE_MARKER)) {
-                            found.add(new int[]{x, z});
+                        int r = rotationOf(level.getBlockState(m.set(x, y, z)));
+                        if (r >= 0) {
+                            found.add(TreeAxis.of(x, z, r));
                             break;
                         }
                     }
@@ -551,31 +607,32 @@ public final class McSlimeWorldgen {
         }
 
         /**
-         * Splits the Starlight ground by this tree's leaf colours: pink on the pink-canopy (-X) side,
-         * blue on the blue-canopy (+X) side. Where another great tree is close, each column belongs to the
-         * nearer trunk, and a dithered band around the midpoint blends the two; with no neighbour the
-         * colouring fades out with distance so it melts into the surrounding grass.
+         * Splits the Starlight ground by the trees' leaf colours: pink on each tree's pink-canopy side,
+         * blue on its blue side, whichever way the tree faces. Where another great tree is close, each column
+         * belongs to the nearer trunk and a dithered band around the midpoint blends the two; with no
+         * neighbour the colouring fades out with distance so it melts into the surrounding grass.
          */
-        private static void paintGround(WorldGenLevel level, BlockPos origin, RandomSource random) {
+        private static void paintGround(WorldGenLevel level, BlockPos origin, int r, RandomSource random) {
             BlockState pink = McSlimeBlocks.STARLIGHT_PINK_GRASS.get().defaultBlockState();
             BlockState blue = McSlimeBlocks.STARLIGHT_BLUE_GRASS.get().defaultBlockState();
-            java.util.List<int[]> others = findOtherTrees(level, origin);
-            double tx = origin.getX() + 1.0, tz = origin.getZ() + 0.5;     // centre of the 2x2 trunk
+            java.util.List<TreeAxis> others = findOtherTrees(level, origin);
+            TreeAxis self = TreeAxis.of(origin.getX(), origin.getZ(), r);
             for (int dx = -PAINT_RADIUS; dx <= PAINT_RADIUS; dx++) {
                 for (int dz = -PAINT_RADIUS; dz <= PAINT_RADIUS; dz++) {
                     int x = origin.getX() + dx, z = origin.getZ() + dz;
-                    double dSelf = Math.hypot(x + 0.5 - tx, z + 0.5 - tz);
+                    double dSelf = self.dist(x, z);
                     if (dSelf > PAINT_RADIUS) continue;
-                    double ownerX = tx;
-                    double dOther = Double.MAX_VALUE, otherX = 0;
-                    for (int[] o : others) {
-                        double d = Math.hypot(x + 0.5 - (o[0] + 1.0), z + 0.5 - (o[1] + 0.5));
-                        if (d < dOther) { dOther = d; otherX = o[0] + 1.0; }
+                    TreeAxis owner = self;
+                    TreeAxis nearest = null;
+                    double dOther = Double.MAX_VALUE;
+                    for (TreeAxis o : others) {
+                        double d = o.dist(x, z);
+                        if (d < dOther) { dOther = d; nearest = o; }
                     }
-                    if (dOther != Double.MAX_VALUE) {
+                    if (nearest != null) {
                         double gap = dSelf - dOther;                 // > 0: the other trunk is nearer
                         double pSelf = Mth.clamp(0.5 - gap / 5.0, 0.0, 1.0);   // ~5-block blend band at the midpoint
-                        if (random.nextDouble() >= pSelf) ownerX = otherX;
+                        if (random.nextDouble() >= pSelf) owner = nearest;
                     } else if (dSelf > 10 && random.nextDouble() > 1.0 - (dSelf - 10) / (PAINT_RADIUS - 10.0)) {
                         continue;                                    // fade out into the natural colouring
                     }
@@ -584,8 +641,9 @@ public final class McSlimeWorldgen {
                     BlockPos gp = new BlockPos(x, g, z);
                     BlockState st = level.getBlockState(gp);
                     if (!st.is(pink.getBlock()) && !st.is(blue.getBlock())) continue;
-                    double side = x + 0.5 - ownerX + (Math.abs(x + 0.5 - ownerX) < 1.5 ? random.nextDouble() - 0.5 : 0.0);
-                    level.setBlock(gp, side < 0 ? pink : blue, 2);
+                    double side = owner.pinkness(x, z);
+                    if (Math.abs(side) < 1.5) side += random.nextDouble() - 0.5;   // soft seam under the trunk
+                    level.setBlock(gp, side > 0 ? pink : blue, 2);
                 }
             }
         }
@@ -597,26 +655,29 @@ public final class McSlimeWorldgen {
             BlockPos grounded = groundLandmark(level, random, origin, 3, 3, 6, 8, 8, 0.35, 2 + random.nextInt(2));
             if (grounded == null) return false;
             origin = grounded;
-            level.setBlock(origin.below(2), TREE_MARKER, 2);
-            paintGround(level, origin, random);
+            final BlockPos o = origin;
+            int r = random.nextInt(4);                      // pink/blue halves face any of the 4 directions
+            level.setBlock(origin.below(2), markerFor(r), 2);
+            paintGround(level, origin, r, random);
             int variant = random.nextInt(3);
             BlockState trunk = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState();
             BlockState pinkLeaves = McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState();
             BlockState blueLeaves = McSlimeBlocks.STARLIGHT_BLUE_LEAVES.get().defaultBlockState();
             int trunkH = (variant == 2 ? 9 : 11) + random.nextInt(4);
+            boolean swap = (r & 1) == 1;                   // lobe x/z radii follow the rotation
 
             // Flared root base
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (Math.abs(dx) + Math.abs(dz) <= 2) {
-                        anchorColumn(level, origin.offset(dx, 0, dz), trunk, DEEP_ANCHOR);
-                        level.setBlock(origin.offset(dx, 0, dz), trunk, 2);
+                        anchorColumn(level, rot(o, dx, 0, dz, r), trunk, DEEP_ANCHOR);
+                        level.setBlock(rot(o, dx, 0, dz, r), trunk, 2);
                     }
                 }
             }
             if (variant == 1) {
-                level.setBlock(origin.offset(2, 0, 1), Blocks.AMETHYST_BLOCK.defaultBlockState(), 2);
-                level.setBlock(origin.offset(-2, 0, -1), Blocks.AMETHYST_BLOCK.defaultBlockState(), 2);
+                level.setBlock(rot(o, 2, 0, 1, r), Blocks.AMETHYST_BLOCK.defaultBlockState(), 2);
+                level.setBlock(rot(o, -2, 0, -1, r), Blocks.AMETHYST_BLOCK.defaultBlockState(), 2);
             }
 
             // Smooth twisting 2x2 trunk — track exact top X so branches connect seamlessly with zero gap!
@@ -626,33 +687,34 @@ public final class McSlimeWorldgen {
                 topX = twistX;
                 for (int dx = 0; dx <= 1; dx++) {
                     for (int dz = 0; dz <= 1; dz++) {
-                        level.setBlock(origin.offset(twistX + dx, y, dz), trunk, 2);
+                        level.setBlock(rot(o, twistX + dx, y, dz, r), trunk, 2);
                     }
                 }
             }
 
-            // Seamless forks from (topX, trunkH-1) outward to pink (-X) and blue (+X)
+            // Seamless forks from (topX, trunkH-1) outward to pink (local -X) and blue (local +X)
             int branchLen = (variant == 2) ? 6 : 5;
             for (int step = 0; step <= branchLen; step++) {
                 int by = trunkH - 1 + (variant == 2 ? (step / 2) : step);
-                level.setBlock(origin.offset(topX - step, by, 0), trunk, 2);
-                level.setBlock(origin.offset(topX - step, by + 1, 0), trunk, 2);
-                level.setBlock(origin.offset(topX + 1 + step, by, 0), trunk, 2);
-                level.setBlock(origin.offset(topX + 1 + step, by + 1, 0), trunk, 2);
+                level.setBlock(rot(o, topX - step, by, 0, r), trunk, 2);
+                level.setBlock(rot(o, topX - step, by + 1, 0, r), trunk, 2);
+                level.setBlock(rot(o, topX + 1 + step, by, 0, r), trunk, 2);
+                level.setBlock(rot(o, topX + 1 + step, by + 1, 0, r), trunk, 2);
             }
 
             boolean weeping = (variant == 2);
             int endY = trunkH + (variant == 2 ? (branchLen / 2) : branchLen);
-            placeCanopyLobe(level, origin.offset(topX - branchLen, endY, 0), variant == 2 ? 6 : 5, 3, 5, pinkLeaves, random, weeping);
-            placeCanopyLobe(level, origin.offset(topX + 1 + branchLen, endY, 0), variant == 2 ? 6 : 5, 3, 5, blueLeaves, random, weeping);
+            int big = variant == 2 ? 6 : 5;
+            placeCanopyLobe(level, rot(o, topX - branchLen, endY, 0, r), swap ? 5 : big, 3, swap ? big : 5, pinkLeaves, random, weeping);
+            placeCanopyLobe(level, rot(o, topX + 1 + branchLen, endY, 0, r), swap ? 5 : big, 3, swap ? big : 5, blueLeaves, random, weeping);
 
             if (variant == 1) {
                 // Extra elevated spiral crown tier
-                placeCanopyLobe(level, origin.offset(topX - 2, endY + 3, 2), 4, 2, 4, pinkLeaves, random, false);
-                placeCanopyLobe(level, origin.offset(topX + 3, endY + 3, -2), 4, 2, 4, blueLeaves, random, false);
+                placeCanopyLobe(level, rot(o, topX - 2, endY + 3, 2, r), 4, 2, 4, pinkLeaves, random, false);
+                placeCanopyLobe(level, rot(o, topX + 3, endY + 3, -2, r), 4, 2, 4, blueLeaves, random, false);
             } else {
-                placeCanopyLobe(level, origin.offset(topX - 3, endY + 2, 1), 4, 2, 4, pinkLeaves, random, false);
-                placeCanopyLobe(level, origin.offset(topX + 4, endY + 2, -1), 4, 2, 4, blueLeaves, random, false);
+                placeCanopyLobe(level, rot(o, topX - 3, endY + 2, 1, r), 4, 2, 4, pinkLeaves, random, false);
+                placeCanopyLobe(level, rot(o, topX + 4, endY + 2, -1, r), 4, 2, 4, blueLeaves, random, false);
             }
             return true;
         }
@@ -674,6 +736,7 @@ public final class McSlimeWorldgen {
             if (!isPink && !isBlue) return false;
 
             int style = random.nextInt(3);
+            int rr = random.nextInt(4);                // trunks lean any way
             BlockState trunk = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState();
             BlockState leaves = isPink
                     ? McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState()
@@ -684,7 +747,7 @@ public final class McSlimeWorldgen {
             for (int y = 0; y < h; y++) {
                 int ox = (style == 2 && y >= 2) ? dir * (y / 2) : (y > h / 2 ? dir : 0);
                 topX = ox;
-                level.setBlock(origin.offset(ox, y, 0), trunk, 2);
+                level.setBlock(rot(origin, ox, y, 0, rr), trunk, 2);
             }
             // Top canopy
             int rad = (style == 2) ? 2 : 3;
@@ -693,7 +756,7 @@ public final class McSlimeWorldgen {
                     for (int dy = 0; dy <= 2; dy++) {
                         double r = (dy == 2) ? (rad - 0.9) : (rad + 0.2);
                         if (Math.hypot(dx, dz) <= r) {
-                            BlockPos lp = origin.offset(topX + dx, h + dy - 1, dz);
+                            BlockPos lp = rot(origin, topX + dx, h + dy - 1, dz, rr);
                             if (isReplaceableAir(level, lp)) level.setBlock(lp, leaves, 2);
                         }
                     }
@@ -704,7 +767,7 @@ public final class McSlimeWorldgen {
                 for (int dx = -2; dx <= 2; dx++) {
                     for (int dz = -2; dz <= 2; dz++) {
                         if (Math.hypot(dx, dz) <= 2.2) {
-                            BlockPos lp = origin.offset(dx, h - 3, dz);
+                            BlockPos lp = rot(origin, dx, h - 3, dz, rr);
                             if (isReplaceableAir(level, lp)) level.setBlock(lp, leaves, 2);
                         }
                     }
@@ -845,6 +908,7 @@ public final class McSlimeWorldgen {
             // 0-2: tower / gate / mesa terraces; 3-4: mountain-building massif (SR2 Ember Valley ridges)
             int variant = random.nextInt(5);
             boolean massif = variant >= 3;
+            int r = random.nextInt(4);                 // formations face any direction
             BlockPos grounded = massif
                     ? groundLandmark(level, random, origin, 10, 10, 9, 15, 15, 0.55, 2 + random.nextInt(3))
                     : groundLandmark(level, random, origin, 7, 7, 6, 11, 11, 0.45, 2 + random.nextInt(2));
@@ -869,11 +933,11 @@ public final class McSlimeWorldgen {
                 for (int t = 0; t < tiers && rx >= 2 && rz >= 2; t++) {
                     int h = 3 + random.nextInt(3) + (t == 0 ? 1 : 0);
                     BlockState rock = strata[t % strata.length];
-                    placeBoulderTier(level, origin.offset(ox, curY, oz), rx, rz, h, rock, emberGrass, t == 0, random);
+                    placeBoulderTier(level, rot(origin, ox, curY, oz, r), rx, rz, h, rock, emberGrass, t == 0, random);
                     // a side lobe breaks up the ellipse so each ridge reads as eroded rock, not a cake layer
                     int lx = (random.nextBoolean() ? 1 : -1) * Math.max(1, rx - 2);
                     int lz = random.nextInt(3) - 1;
-                    placeBoulderTier(level, origin.offset(ox + lx, curY, oz + lz), Math.max(2, rx / 2), Math.max(2, rz / 2),
+                    placeBoulderTier(level, rot(origin, ox + lx, curY, oz + lz, r), Math.max(2, rx / 2), Math.max(2, rz / 2),
                             h - random.nextInt(2), rock, emberGrass, t == 0, random);
                     curY += h;
                     rx -= 1 + random.nextInt(2);
@@ -884,20 +948,20 @@ public final class McSlimeWorldgen {
                 dressLedges(level, origin, 11, curY + 2, 4 + random.nextInt(3), random);
             } else if (variant == 1) {
                 // Twin Leaning Boulder Gate
-                placeBoulderTier(level, origin.offset(-4, 0, 0), 4, 4, 5, sandstone, emberGrass, true, random);
-                placeBoulderTier(level, origin.offset(-3, 5, 0), 3, 3, 4, dripstone, emberGrass, false, random);
-                placeBoulderTier(level, origin.offset(-3, 9, 0), 2, 2, 3, terracotta, emberGrass, false, random);
-                placeFlameCypress(level, origin.offset(-3, 13, 0), random);
+                placeBoulderTier(level, rot(origin, -4, 0, 0, r), 4, 4, 5, sandstone, emberGrass, true, random);
+                placeBoulderTier(level, rot(origin, -3, 5, 0, r), 3, 3, 4, dripstone, emberGrass, false, random);
+                placeBoulderTier(level, rot(origin, -3, 9, 0, r), 2, 2, 3, terracotta, emberGrass, false, random);
+                placeFlameCypress(level, rot(origin, -3, 13, 0, r), random);
 
-                placeBoulderTier(level, origin.offset(4, 0, 1), 4, 4, 6, andesite, emberGrass, true, random);
-                placeBoulderTier(level, origin.offset(3, 6, 1), 3, 3, 5, sandstone, emberGrass, false, random);
-                placeFlameCypress(level, origin.offset(3, 12, 1), random);
+                placeBoulderTier(level, rot(origin, 4, 0, 1, r), 4, 4, 6, andesite, emberGrass, true, random);
+                placeBoulderTier(level, rot(origin, 3, 6, 1, r), 3, 3, 5, sandstone, emberGrass, false, random);
+                placeFlameCypress(level, rot(origin, 3, 12, 1, r), random);
             } else if (variant == 2) {
                 // Broad Stepped Mesa Terraces (4 wide offset ledges)
                 placeBoulderTier(level, origin, 7, 5, 4, sandstone, emberGrass, true, random);
-                placeBoulderTier(level, origin.offset(2, 4, -1), 5, 4, 4, terracotta, emberGrass, false, random);
-                placeBoulderTier(level, origin.offset(-1, 8, 1), 4, 3, 3, dripstone, emberGrass, false, random);
-                placeBoulderTier(level, origin.offset(-2, 11, 1), 2, 2, 3, andesite, emberGrass, false, random);
+                placeBoulderTier(level, rot(origin, 2, 4, -1, r), 5, 4, 4, terracotta, emberGrass, false, random);
+                placeBoulderTier(level, rot(origin, -1, 8, 1, r), 4, 3, 3, dripstone, emberGrass, false, random);
+                placeBoulderTier(level, rot(origin, -2, 11, 1, r), 2, 2, 3, andesite, emberGrass, false, random);
                 dressLedges(level, origin, 7, 16, 3 + random.nextInt(2), random);
             } else {
                 // Tall Stacked Stone Tower (3-5 tiers)
@@ -908,14 +972,42 @@ public final class McSlimeWorldgen {
                     int rz = Math.max(2, 5 - t + random.nextInt(2));
                     int h = 3 + random.nextInt(3);
                     BlockState rock = (t % 2 == 0) ? sandstone : (random.nextBoolean() ? dripstone : terracotta);
-                    placeBoulderTier(level, origin.offset(ox, curY, oz), rx, rz, h, rock, emberGrass, t == 0, random);
+                    placeBoulderTier(level, rot(origin, ox, curY, oz, r), rx, rz, h, rock, emberGrass, t == 0, random);
                     curY += h;
                     ox += random.nextInt(3) - 1;
                     oz += random.nextInt(3) - 1;
                 }
-                placeFlameCypress(level, origin.offset(ox, curY + 1, oz), random);
+                placeFlameCypress(level, rot(origin, ox, curY + 1, oz, r), random);
             }
             return true;
+        }
+    }
+
+    /** 3C. Ember Valley: small clumps of 1-3 flame cypresses growing on the open ember grass. */
+    public record EmberCypressFeature() implements Feature {
+        public static final MapCodec<EmberCypressFeature> CODEC = MapCodec.unit(EmberCypressFeature::new);
+
+        @Override
+        public MapCodec<? extends Feature> codec() { return CODEC; }
+
+        @Override
+        public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            Block emberGrass = McSlimeBlocks.EMBER_GRASS.get();
+            int target = 1 + random.nextInt(3);
+            int placed = 0;
+            for (int i = 0; i < 8 && placed < target; i++) {
+                BlockPos base = (i == 0) ? origin : origin.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
+                for (int dy = 2; dy >= -2; dy--) {
+                    BlockPos p = base.above(dy);
+                    if (isReplaceableAir(level, p) && level.getBlockState(p.below()).is(emberGrass)
+                            && !isOnLandmark(level, p) && isReplaceableAir(level, p.above(3))) {
+                        EmberBoulderStackFeature.placeFlameCypress(level, p, random);
+                        placed++;
+                        break;
+                    }
+                }
+            }
+            return placed > 0;
         }
     }
 
@@ -1040,6 +1132,7 @@ public final class McSlimeWorldgen {
                 return true;
             }
             int halfSpan = (variant == 1) ? (8 + random.nextInt(2)) : (6 + random.nextInt(3));
+            int mirror = random.nextBoolean() ? -1 : 1;   // the wave hook can curl either way
             int height = 15 + random.nextInt(6);
             // Glacier mountains rise out of a broad snowy shoulder of raised land
             int along = halfSpan + 5;
@@ -1079,8 +1172,8 @@ public final class McSlimeWorldgen {
                 int halfW = isGroundedPier ? 3 : 2;
                 for (int w = -halfW; w <= halfW; w++) {
                     if (Math.abs(w) == halfW && random.nextInt(3) == 0) continue;
-                    int dx = xAxis ? t : w;
-                    int dz = xAxis ? w : t;
+                    int dx = xAxis ? t * mirror : w;
+                    int dz = xAxis ? w : t * mirror;
                     int startY = isGroundedPier ? 0 : Math.max(0, hollowCeiling);
                     if (isGroundedPier || startY == 0) anchorColumn(level, origin.offset(dx, 0, dz), frozenStone, DEEP_ANCHOR);
                     for (int y = startY; y <= crestY; y++) {
@@ -1141,18 +1234,20 @@ public final class McSlimeWorldgen {
             if (grounded == null) return false;
             origin = grounded;
             int variant = random.nextInt(4);
+            int r = random.nextInt(4);                 // cube groups face any direction
+
             if (variant == 1) {
                 placeCube(level, origin, 4, true, random);
-                placeCube(level, origin.offset(3, 0, random.nextInt(3) - 1), 3, true, random);
+                placeCube(level, rot(origin, 3, 0, random.nextInt(3) - 1, r), 3, true, random);
             } else if (variant == 2) {
                 placeCube(level, origin, 4, true, random);
-                placeCube(level, origin.offset(1, 4, -1), 3, false, random);
+                placeCube(level, rot(origin, 1, 4, -1, r), 3, false, random);
             } else if (variant == 3) {
                 // Stacked cube cairn: 3-4 shrinking blocks piled into a small bluff
                 placeCube(level, origin, 6, true, random);
-                placeCube(level, origin.offset(1, 6, 0), 5, false, random);
-                placeCube(level, origin.offset(0, 11, 1), 3, false, random);
-                if (random.nextBoolean()) placeCube(level, origin.offset(-3, 0, 2), 4, true, random);
+                placeCube(level, rot(origin, 1, 6, 0, r), 5, false, random);
+                placeCube(level, rot(origin, 0, 11, 1, r), 3, false, random);
+                if (random.nextBoolean()) placeCube(level, rot(origin, -3, 0, 2, r), 4, true, random);
             } else {
                 placeCube(level, origin, 4 + random.nextInt(2), true, random);
             }
