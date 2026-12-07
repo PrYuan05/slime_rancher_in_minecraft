@@ -169,6 +169,18 @@
       },
       "modifier": "overlay"
     },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:spore_blossom_air"
+          },
+          "probability": 0.008
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#D6C2FF",
     "minecraft:visual/sky_color": "#B89BFF",
     "minecraft:visual/water_fog_color": "#246B8F"
   },
@@ -190,7 +202,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "mcslime:starlight_crystal_spire"
     ],
     [
       "minecraft:monster_room",

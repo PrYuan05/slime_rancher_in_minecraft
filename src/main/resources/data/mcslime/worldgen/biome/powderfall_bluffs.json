@@ -79,7 +79,21 @@
         }
       },
       "modifier": "override"
-    }
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:snowflake"
+          },
+          "probability": 0.015
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#D6F0FF",
+    "minecraft:visual/sky_color": "#8ED8F8",
+    "minecraft:visual/water_fog_color": "#22587A"
   },
   "carvers": [
     "minecraft:cave",
@@ -95,7 +109,9 @@
   "features": [
     [],
     [],
-    [],
+    [
+      "mcslime:glacial_ice_spire"
+    ],
     [],
     [],
     [],

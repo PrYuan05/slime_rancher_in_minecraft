@@ -88,7 +88,21 @@
         }
       },
       "modifier": "override"
-    }
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:white_ash"
+          },
+          "probability": 0.025
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#A85538",
+    "minecraft:visual/sky_color": "#D97845",
+    "minecraft:visual/water_fog_color": "#3B7A8C"
   },
   "carvers": [
     "minecraft:cave",
@@ -107,7 +121,9 @@
       "minecraft:lake_lava_underground",
       "minecraft:lake_lava_surface"
     ],
-    [],
+    [
+      "mcslime:geothermal_pool"
+    ],
     [],
     [],
     [],

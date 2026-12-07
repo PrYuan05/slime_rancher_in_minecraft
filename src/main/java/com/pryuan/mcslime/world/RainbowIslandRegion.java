@@ -26,29 +26,27 @@ public class RainbowIslandRegion extends Region {
     @Override
     public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
         this.addModifiedVanillaOverworldBiomes(mapper, builder -> {
-            // 1. Rainbow Fields: sunny temperate rolling hills & flower meadows
+            // 1. Rainbow Fields (Terralith Blooming Plateau): open sunny rolling hills & meadows
             builder.replaceBiome(Biomes.PLAINS, RainbowIslandBiomes.RAINBOW_FIELDS);
             builder.replaceBiome(Biomes.MEADOW, RainbowIslandBiomes.RAINBOW_FIELDS);
-            builder.replaceBiome(Biomes.FLOWER_FOREST, RainbowIslandBiomes.RAINBOW_FIELDS);
+            builder.replaceBiome(Biomes.SUNFLOWER_PLAINS, RainbowIslandBiomes.RAINBOW_FIELDS);
 
-            // 2. Starlight Strand: lush dual-toned dusk/dawn groves & marshes
+            // 2. Starlight Strand (Terralith Lavender Valley / Moonlight Grove): lush dawn/dusk valleys
             builder.replaceBiome(Biomes.CHERRY_GROVE, RainbowIslandBiomes.STARLIGHT_STRAND);
-            builder.replaceBiome(Biomes.BIRCH_FOREST, RainbowIslandBiomes.STARLIGHT_STRAND);
-            builder.replaceBiome(Biomes.SWAMP, RainbowIslandBiomes.STARLIGHT_STRAND);
+            builder.replaceBiome(Biomes.FLOWER_FOREST, RainbowIslandBiomes.STARLIGHT_STRAND);
 
-            // 3. Ember Valley: volcanic geothermal canyons & hot badlands
+            // 3. Ember Valley (Terralith Yellowstone / Volcanic Peaks): geothermal canyons & volcanic mesas
             builder.replaceBiome(Biomes.BADLANDS, RainbowIslandBiomes.EMBER_VALLEY);
             builder.replaceBiome(Biomes.ERODED_BADLANDS, RainbowIslandBiomes.EMBER_VALLEY);
-            builder.replaceBiome(Biomes.SAVANNA_PLATEAU, RainbowIslandBiomes.EMBER_VALLEY);
 
-            // 4. Powderfall Bluffs: prehistoric snowy slopes & glacier peaks
+            // 4. Powderfall Bluffs (Terralith Frozen Cliffs / Glacial Chasm): sheer glacial peaks & snowy slopes
             builder.replaceBiome(Biomes.SNOWY_SLOPES, RainbowIslandBiomes.POWDERFALL_BLUFFS);
             builder.replaceBiome(Biomes.FROZEN_PEAKS, RainbowIslandBiomes.POWDERFALL_BLUFFS);
-            builder.replaceBiome(Biomes.GROVE, RainbowIslandBiomes.POWDERFALL_BLUFFS);
+            builder.replaceBiome(Biomes.JAGGED_PEAKS, RainbowIslandBiomes.POWDERFALL_BLUFFS);
 
-            // 5. The Grey Labyrinth: ancient stone megastructure peaks & windswept highlands
-            builder.replaceBiome(Biomes.WINDSWEPT_GRAVELLY_HILLS, RainbowIslandBiomes.GREY_LABYRINTH);
+            // 5. The Grey Labyrinth (Terralith Stony Spires): monumental stone ridges & windswept highlands
             builder.replaceBiome(Biomes.STONY_PEAKS, RainbowIslandBiomes.GREY_LABYRINTH);
+            builder.replaceBiome(Biomes.WINDSWEPT_GRAVELLY_HILLS, RainbowIslandBiomes.GREY_LABYRINTH);
         });
     }
 }

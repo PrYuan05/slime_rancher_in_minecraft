@@ -66,7 +66,21 @@
         }
       },
       "modifier": "override"
-    }
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:ash"
+          },
+          "probability": 0.012
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#6B6E7D",
+    "minecraft:visual/sky_color": "#8C92A4",
+    "minecraft:visual/water_fog_color": "#394052"
   },
   "carvers": [
     "minecraft:cave",
@@ -83,7 +97,8 @@
     [],
     [],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "mcslime:labyrinth_monolith"
     ],
     [],
     [],

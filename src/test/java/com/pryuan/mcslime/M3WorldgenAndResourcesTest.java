@@ -146,4 +146,45 @@ class M3WorldgenAndResourcesTest {
             assertEquals(indeg.size(), visited, "Feature order cycle detected in Rainbow Island step " + step);
         }
     }
+
+    @Test
+    void allFiveBiomesHaveAtmosphereAndSignatureLandmarks() throws Exception {
+        java.util.Map<String, String> expectedLandmarks = java.util.Map.of(
+                "rainbow_fields", "rainbow_calcite_arch",
+                "starlight_strand", "starlight_crystal_spire",
+                "ember_valley", "geothermal_pool",
+                "powderfall_bluffs", "glacial_ice_spire",
+                "grey_labyrinth", "labyrinth_monolith"
+        );
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.RAINBOW_CALCITE_ARCH);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.STARLIGHT_CRYSTAL_SPIRE);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.GEOTHERMAL_POOL);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.GLACIAL_ICE_SPIRE);
+        assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.LABYRINTH_MONOLITH);
+
+        for (var entry : expectedLandmarks.entrySet()) {
+            String biome = entry.getKey();
+            String landmark = entry.getValue();
+            Path featPath = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/feature/" + landmark + ".json");
+            Path placedPath = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/placed_feature/" + landmark + ".json");
+            assertTrue(Files.exists(featPath), "Missing landmark feature JSON: " + featPath);
+            assertTrue(Files.exists(placedPath), "Missing landmark placed_feature JSON: " + placedPath);
+
+            JsonObject root = JsonParser.parseString(Files.readString(
+                    PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome/" + biome + ".json"))).getAsJsonObject();
+            JsonObject attrs = root.getAsJsonObject("attributes");
+            assertTrue(attrs.has("minecraft:visual/sky_color"), biome + " missing sky_color");
+            assertTrue(attrs.has("minecraft:visual/fog_color"), biome + " missing fog_color");
+
+            var localMods = root.getAsJsonArray("features").get(2).getAsJsonArray();
+            boolean found = false;
+            for (var el : localMods) {
+                if (("mcslime:" + landmark).equals(el.getAsString())) {
+                    found = true;
+                    break;
+                }
+            }
+            assertTrue(found, biome + " features[2] must include mcslime:" + landmark);
+        }
+    }
 }
