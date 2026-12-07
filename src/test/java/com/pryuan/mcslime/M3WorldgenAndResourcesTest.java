@@ -188,8 +188,10 @@ class M3WorldgenAndResourcesTest {
             assertTrue(found, biome + " features[2] must include mcslime:" + landmark);
         }
 
-        // Grey Labyrinth uses editable Jigsaw .nbt structures instead of hardcoded natural bricks
-        for (String nbt : java.util.List.of("pillar_colonnade.nbt", "broken_archway.nbt", "prism_obelisk.nbt")) {
+        // Grey Labyrinth uses 6 editable Jigsaw .nbt structures instead of hardcoded natural bricks
+        for (String nbt : java.util.List.of(
+                "pillar_colonnade.nbt", "broken_archway.nbt", "prism_obelisk.nbt",
+                "sunken_courtyard.nbt", "twin_gate_towers.nbt", "collapsed_bridge.nbt")) {
             assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/structure/grey_labyrinth/" + nbt)),
                     "Missing editable Grey Labyrinth NBT structure: " + nbt);
         }
