@@ -6,10 +6,10 @@
   "size": 1,
   "spawn_overrides": {},
   "start_height": {
-    "absolute": -3
+    "absolute": -1
   },
   "start_pool": "mcslime:grey_labyrinth/ruins",
   "step": "surface_structures",
-  "terrain_adaptation": "bury",
+  "terrain_adaptation": "beard_box",
   "use_expansion_hack": false
 }
