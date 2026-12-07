@@ -148,7 +148,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_liquid".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_tangle".equals(CAPTURE_STAGE)) {
+            } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -247,6 +247,8 @@ public final class StageCaptureHelper {
             tickStageLiquid(mc, server, t);
         } else if ("review_tangle".equals(CAPTURE_STAGE)) {
             tickStageTangle(mc, server, t);
+        } else if ("review_nodes".equals(CAPTURE_STAGE)) {
+            tickStageNodes(mc, server, t);
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -1438,6 +1440,61 @@ public final class StageCaptureHelper {
             if (t == 74) grab(mc, "hyperlaunch_land.png");
         } else if (t == 104) {
             System.out.println("HYPERLAUNCH maxDist=" + hyperMaxDist + " endpos=" + (hyperFlyer == null ? "null" : hyperFlyer.position().toString()));
+            mc.stop();
+        }
+    }
+
+    // Partner：資源點（各內容物＋空殼）、Giant Egg、果樹樹幹，-Dmcslime.captureStage=review_nodes
+    private static void tickStageNodes(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+                var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+                var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+                Object[][] row1 = {
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(), "JELLYSTONE", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(), "LAVA_DUST", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(), "RADIANT_ORE", false},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get(), "DEEP_BRINE", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get(), "PRIMORDY_OIL", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get(), "DEEP_BRINE", false},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "WILD_HONEY", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "ROYAL_JELLY", true},
+                        {com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get(), "WILD_HONEY", false},
+                };
+                for (int i = 0; i < row1.length; i++) {
+                    var b = (net.minecraft.world.level.block.Block) row1[i][0];
+                    var st = b.defaultBlockState().setValue(R, Enum.valueOf(N, (String) row1[i][1])).setValue(C, (Boolean) row1[i][2]);
+                    lv.setBlock(new BlockPos(-8 + i * 2, g, -2), st, 3);
+                }
+                var egg = com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_EGG.get();
+                for (int i = 0; i <= 6; i++) {
+                    lv.setBlock(new BlockPos(-6 + i * 2, g, -5),
+                            egg.defaultBlockState().setValue(com.pryuan.mcslime.block.GiantEggBlock.VARIANT, i), 3);
+                }
+                String[] logs = {"cuberry", "mint_mango", "pogofruit", "phase_lemon", "polaricherry", "pomegranite", "prickle_pear", "kookadoba"};
+                for (int i = 0; i < logs.length; i++) {
+                    var log = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(logs[i] + "_log"));
+                    for (int y = 0; y < 3; y++) lv.setBlock(new BlockPos(-7 + i * 2, g + y, -8), log.defaultBlockState(), 3);
+                }
+            });
+            setCamera(server, 0.5, gy + 2.2, 4.5, 180.0F, 22.0F);
+        } else if (t == 60) {
+            grab(mc, "nodes_overview.png");
+            setCamera(server, -3.5, gy + 0.6, 0.6, 180.0F, 14.0F);
+        } else if (t == 84) {
+            grab(mc, "nodes_closeup_minerals.png");
+            setCamera(server, 4.5, gy + 0.6, 0.6, 180.0F, 14.0F);
+        } else if (t == 108) {
+            grab(mc, "nodes_closeup_hives.png");
+            setCamera(server, 0.5, gy + 1.5, -2.2, 180.0F, 8.0F);
+        } else if (t == 132) {
+            grab(mc, "nodes_eggs_logs.png");
+        } else if (t == 140) {
             mc.stop();
         }
     }

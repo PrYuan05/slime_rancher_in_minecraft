@@ -1,10 +1,117 @@
 {
-  "variants": {
-    "charged=false": {
-      "model": "mcslime:block/resource_node_mineral"
+  "multipart": [
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_base"
+      }
     },
-    "charged=true": {
-      "model": "mcslime:block/resource_node_mineral"
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_unset"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "unset"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_jellystone"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "jellystone"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_radiant_ore"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "radiant_ore"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_strange_diamond"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "strange_diamond"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_black_indigonium"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "black_indigonium"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_aqua_glass"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "aqua_glass"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_tin_petal"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "tin_petal"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_lava_dust"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "lava_dust"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_slime_fossil"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "slime_fossil"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_perfect_snowflake"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "perfect_snowflake"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_drift_crystal"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "drift_crystal"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_mineral_contents_silky_sand"
+      },
+      "when": {
+        "charged": "true",
+        "resource": "silky_sand"
+      }
     }
-  }
+  ]
 }
