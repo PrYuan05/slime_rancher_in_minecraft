@@ -128,6 +128,9 @@ public final class StageCaptureHelper {
             } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(68);
                 server.execute(() -> setupStudioBiomesSr2(server));
+            } else if ("review_angles".equals(CAPTURE_STAGE)) {
+                mc.options.fov().set(70);
+                server.execute(() -> setupStudioAngles(server));
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
@@ -263,6 +266,8 @@ public final class StageCaptureHelper {
             tickStageShrine(mc, server, t);
         } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
             tickStageBiomesSr2(mc, server, t);
+        } else if ("review_angles".equals(CAPTURE_STAGE)) {
+            tickStageAngles(mc, server, t);
         } else if ("dump_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) { dumpOverworldPreset(); mc.stop(); }
         } else if ("real_biomes".equals(CAPTURE_STAGE)) {
@@ -3577,6 +3582,46 @@ public final class StageCaptureHelper {
         }
         if (t == 600) grab(mc, "labyrinth_4_room.png");
         if (t == 610) mc.stop();
+    }
+
+    // Partner：地標任意角度（大樹、拱門、冰拱以不同種子各生成數個），-Dmcslime.captureStage=review_angles
+    private static void setupStudioAngles(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, 0, 0);
+        var gen = level.getChunkSource().getGenerator();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "forceload add -40 -40 260 120");
+        var pink = com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_PINK_GRASS.get().defaultBlockState();
+        for (int i = 0; i < 6; i++) {                       // 6 great trees, one seed each -> different headings
+            int cx = i * 44;
+            for (int dx = -21; dx <= 21; dx++)
+                for (int dz = -21; dz <= 21; dz++)
+                    level.setBlock(new BlockPos(cx + dx, groundY - 1, dz), pink, 2);
+            new com.pryuan.mcslime.world.McSlimeWorldgen.StarlightGreatTreeFeature()
+                    .place(level, gen, net.minecraft.util.RandomSource.create(1000L + i * 7919L), new BlockPos(cx, groundY, 0));
+        }
+        for (int i = 0; i < 4; i++) {                       // 4 calcite arches
+            new com.pryuan.mcslime.world.McSlimeWorldgen.RainbowCalciteArchFeature()
+                    .place(level, gen, net.minecraft.util.RandomSource.create(2000L + i * 104729L), new BlockPos(i * 44, groundY, 70));
+        }
+        for (int i = 0; i < 2; i++) {                       // 2 glacier arches (seeds picked to avoid the massif variant)
+            new com.pryuan.mcslime.world.McSlimeWorldgen.GlacialIceSpireFeature()
+                    .place(level, gen, net.minecraft.util.RandomSource.create(3000L + i * 31L), new BlockPos(176 + i * 44, groundY, 70));
+        }
+    }
+
+    private static void tickStageAngles(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY;
+        switch (t) {
+            case 20 -> setCamera(server, 55.0, g + 75.0, 0.0, 0.0F, 90.0F);
+            case 110 -> { grab(mc, "angles_1_trees_top_a.png"); setCamera(server, 175.0, g + 75.0, 0.0, 0.0F, 90.0F); }
+            case 200 -> { grab(mc, "angles_2_trees_top_b.png"); setCamera(server, 66.0, g + 22.0, -40.0, 0.0F, 18.0F); }
+            case 290 -> { grab(mc, "angles_3_trees_side.png"); setCamera(server, 66.0, g + 75.0, 70.0, 0.0F, 90.0F); }
+            case 380 -> { grab(mc, "angles_4_arches_top_a.png"); setCamera(server, 198.0, g + 75.0, 70.0, 0.0F, 90.0F); }
+            case 470 -> { grab(mc, "angles_5_arches_top_b.png"); setCamera(server, 66.0, g + 18.0, 40.0, 0.0F, 15.0F); }
+            case 560 -> grab(mc, "angles_6_arches_side.png");
+            case 570 -> mc.stop();
+            default -> { }
+        }
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
