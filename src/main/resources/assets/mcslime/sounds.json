@@ -1984,5 +1984,53 @@
       "mcslime:toy/hit_gem_07",
       "mcslime:toy/hit_gem_08"
     ]
+  },
+  "ambient.mcslime.zone.rainbow_fields": {
+    "sounds": [
+      {
+        "name": "mcslime:ambient/zone_rainbow_fields",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.mcslime.zone.ember_valley": {
+    "sounds": [
+      {
+        "name": "mcslime:ambient/zone_ember_valley",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.mcslime.zone.starlight_strand": {
+    "sounds": [
+      {
+        "name": "mcslime:ambient/zone_starlight_strand",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.mcslime.zone.powderfall_bluffs": {
+    "sounds": [
+      {
+        "name": "mcslime:ambient/zone_powderfall_bluffs",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.mcslime.zone.grey_labyrinth": {
+    "sounds": [
+      {
+        "name": "mcslime:ambient/zone_grey_labyrinth",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.mcslime.underground": {
+    "sounds": [
+      {
+        "name": "mcslime:ambient/underground",
+        "stream": true
+      }
+    ]
   }
 }

@@ -425,6 +425,20 @@ public final class McSlimeSounds {
         return h != null ? h.get() : VAC_HIT_SOFT.get();
     }
 
+    // --- Zone ambience beds (SR2 non-spatial wind / cave loops, seamless & level-matched) ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_ZONE_RAINBOW_FIELDS =
+            register("ambient.mcslime.zone.rainbow_fields");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_ZONE_EMBER_VALLEY =
+            register("ambient.mcslime.zone.ember_valley");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_ZONE_STARLIGHT_STRAND =
+            register("ambient.mcslime.zone.starlight_strand");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_ZONE_POWDERFALL_BLUFFS =
+            register("ambient.mcslime.zone.powderfall_bluffs");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_ZONE_GREY_LABYRINTH =
+            register("ambient.mcslime.zone.grey_labyrinth");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_UNDERGROUND =
+            register("ambient.mcslime.underground");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(McSlimeMod.id(name)));
     }

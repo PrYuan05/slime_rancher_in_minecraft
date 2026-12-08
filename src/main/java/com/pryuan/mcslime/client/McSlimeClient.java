@@ -331,6 +331,7 @@ public class McSlimeClient {
         invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
+        ZoneAmbienceClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
