@@ -300,6 +300,24 @@ public final class McSlimeEvents {
                                             ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather to " + type.getId()), true);
                                             return 1;
                                         })))
+                        .then(net.minecraft.commands.Commands.literal("terrainkit")
+                                .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                                .then(net.minecraft.commands.Commands.argument("zone", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((ctx, b) -> {
+                                            for (var z : com.pryuan.mcslime.world.terrain.TerrainKits.Zone.values()) b.suggest(z.id());
+                                            return b.buildFuture();
+                                        })
+                                        .executes(ctx -> buildTerrainKit(ctx.getSource(),
+                                                com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "zone"), 64, null))
+                                        .then(net.minecraft.commands.Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 128))
+                                                .executes(ctx -> buildTerrainKit(ctx.getSource(),
+                                                        com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "zone"),
+                                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius"), null))
+                                                .then(net.minecraft.commands.Commands.argument("seed", com.mojang.brigadier.arguments.LongArgumentType.longArg())
+                                                        .executes(ctx -> buildTerrainKit(ctx.getSource(),
+                                                                com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "zone"),
+                                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius"),
+                                                                com.mojang.brigadier.arguments.LongArgumentType.getLong(ctx, "seed")))))))
                         .then(net.minecraft.commands.Commands.literal("island")
                                 .executes(ctx -> teleportToRainbowBiome(ctx.getSource(), null))
                                 .then(net.minecraft.commands.Commands.argument("biome", com.mojang.brigadier.arguments.StringArgumentType.word())
@@ -307,6 +325,26 @@ public final class McSlimeEvents {
                                                 ctx.getSource(),
                                                 com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "biome")))))
         );
+    }
+
+    /** Phase 0 terrain kit preview: sculpts one zone's sample patch around the player (test worlds only). */
+    private static int buildTerrainKit(net.minecraft.commands.CommandSourceStack src, String zoneId, int radius, Long seed)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer sp = src.getPlayerOrException();
+        var zone = com.pryuan.mcslime.world.terrain.TerrainKits.Zone.byId(zoneId);
+        if (zone == null) {
+            src.sendFailure(Component.literal("Unknown zone: " + zoneId));
+            return 0;
+        }
+        ServerLevel sl = (ServerLevel) sp.level();
+        // default seed = world seed, so repeated builds anywhere continue the same landscape
+        long s = seed != null ? seed : sl.getSeed() ^ zone.ordinal();
+        var res = com.pryuan.mcslime.world.terrain.TerrainKitBuilder.build(sl, zone, s,
+                sp.blockPosition().getX(), sp.blockPosition().getZ(), radius, 0, 0);
+        sp.teleportTo(res.standOn().getX() + 0.5, res.standOn().getY(), res.standOn().getZ() + 0.5);
+        src.sendSuccess(() -> Component.literal("terrainkit " + zone.id() + " r=" + radius + " seed=" + s
+                + " (" + res.changed() + " blocks, " + res.millis() + " ms)"), true);
+        return 1;
     }
 
     private static int teleportToRainbowBiome(net.minecraft.commands.CommandSourceStack src, String biomeName)

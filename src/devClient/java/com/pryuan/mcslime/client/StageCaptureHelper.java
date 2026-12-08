@@ -51,7 +51,7 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -131,6 +131,8 @@ public final class StageCaptureHelper {
             } else if ("review_angles".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);
                 server.execute(() -> setupStudioAngles(server));
+            } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
+                mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
@@ -262,6 +264,8 @@ public final class StageCaptureHelper {
             tickStageAuditAll(mc, server, t);
         } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
             tickStageHyperLaunch(mc, server, t);
+        } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
+            tickStageTerrainKit(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
             tickStageShrine(mc, server, t);
         } else if ("review_biomes_sr2".equals(CAPTURE_STAGE)) {
@@ -1042,6 +1046,65 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[BiomeDump] wrote {} entries ({} rainbow_fields, {} starlight_strand) to {}", biomes.size(), rainbow, strand, out.toAbsolutePath());
         } catch (Exception ex) {
             McSlimeMod.LOGGER.error("[BiomeDump] failed", ex);
+        }
+    }
+
+    // Phase 0 地形工具包：五區樣品並排，每區一張空拍＋一張平視，MCSLIME_CAPTURE_STAGE=review_terrainkit
+    private static final long KIT_SEED = Long.getLong("mcslime.kitSeed", 20261208L);
+    private static final int KIT_R = 96, KIT_SPACING = 700;
+    private static volatile boolean kitsBuilt = false;
+    private static volatile int[] kitEyeY;
+    private static int kitStart = -1, kitSea = 63;
+
+    private static void tickStageTerrainKit(Minecraft mc, IntegratedServer server, int t) {
+        var zones = com.pryuan.mcslime.world.terrain.TerrainKits.Zone.values();
+        if (t == 10) {
+            setTime(server, 6000);
+            // a fresh normal world starts in survival: the camera would fall while chunks load
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode creative @a"));
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                kitSea = level.getSeaLevel();
+                int[] eye = new int[zones.length * 3];
+                for (int k = 0; k < zones.length; k++) {
+                    int cx = k * KIT_SPACING, cz = 0;
+                    int[] focus = zones[k].focus(KIT_SEED);
+                    var res = com.pryuan.mcslime.world.terrain.TerrainKitBuilder.build(level, zones[k], KIT_SEED,
+                            cx, cz, KIT_R, cx - focus[0], cz - focus[1]);
+                    // eye-level spot: first dry land along the diagonal toward the centre
+                    int ex = cx - 36, ez = cz - 36, ey = kitSea + 4;
+                    for (int d = 36; d >= -36; d -= 2) {
+                        int x = cx - d, z = cz - d;
+                        int h = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                        if (level.getFluidState(new net.minecraft.core.BlockPos(x, h - 1, z)).isEmpty()) { ex = x; ez = z; ey = h; break; }
+                    }
+                    eye[3 * k] = ex; eye[3 * k + 1] = ey; eye[3 * k + 2] = ez;
+                    McSlimeMod.LOGGER.info("[StageCapture] terrainkit {} built at focus {},{}: {} blocks in {} ms",
+                            zones[k].id(), focus[0], focus[1], res.changed(), res.millis());
+                }
+                kitEyeY = eye;
+                kitsBuilt = true;
+            });
+            return;
+        }
+        if (!kitsBuilt) return;
+        if (kitStart < 0) kitStart = t;
+        int rel = t - kitStart;
+        int k = rel / 280, phase = rel % 280;
+        if (k >= zones.length) {
+            if (phase == 10) mc.stop();
+            return;
+        }
+        double cx = k * KIT_SPACING, cz = 0;
+        String id = zones[k].id();
+        if (phase == 0) {
+            setCamera(server, cx - 110, kitSea + 78, cz - 110, -45.0F, 32.0F);
+        } else if (phase == 200) {
+            grab(mc, "terrainkit_" + id + "_aerial.png");
+        } else if (phase == 205) {
+            setCamera(server, kitEyeY[3 * k] + 0.5, kitEyeY[3 * k + 1] + 2.5, kitEyeY[3 * k + 2] + 0.5, -45.0F, 4.0F);
+        } else if (phase == 265) {
+            grab(mc, "terrainkit_" + id + "_eye.png");
         }
     }
 
