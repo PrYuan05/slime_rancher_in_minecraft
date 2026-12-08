@@ -420,6 +420,15 @@
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
   - McSlimeGadgetData 的這兩個模型改成只有 parent，指到手做的 `<id>_shell`。
   - 水砲台新增 `facing`，放下時鏡頭朝向玩家。
+  - 誘餌分成三種（使用者：「誘餌 三種可以都做嗎?」）。
+    - 原本的誘餌就能放水果、蔬菜或肉，決定吸引哪種史萊姆（`SlimeBaitBlockEntity.dietFilter`），所以沒有新增方塊，而是讓同一個方塊多一個 `food` 狀態來換外觀：
+      - `fruit`：波果果（照 `iconGadgetBaitPogo`）。
+      - `veggie`：斜插的胡蘿蔔（照 `iconGadgetBaitCarrot`）。
+      - `meat`：母雞（照 `iconGadgetBaitChicken`）。
+      - `none`：還沒放食物，彈簧上一個空托盤。
+    - 放食物時外觀跟著換。舊存檔的誘餌會在下一次 tick 對齊。用指令放出來、已經帶食物的誘餌，會反過來把 `dietFilter` 設成那種食物。
+    - 誘餌也加了 `facing`。物品圖示是水果版，貼圖沿用 `slime_bait.png`（`M2UpgradesAndGadgetsTest` 會檢查這個檔案存在）。
+    - 截圖：[`models_review/ssbrush_round/c_list/bait_variants/`](models_review/ssbrush_round/c_list/bait_variants/)。
 - 清單 C 裡已經在這支分支做過的：和諧鐘、投射器、主控台、獎盃、資源點、日晷門、導管、光源。寶藏艙之前已經做過，這次沒動。
 - 清單 C 列的貼圖裡，已經沒有模型在用的（留著沒刪）：`harmonizer_{色}_{on,off}`、`radiant_projector_{side,top}`、`shadow_sundial_door_{on,off}`、`window_frame`、`resource_node_{geyser,hive,mineral}`。
   - `plort_collector`、`auto_feeder`、`slime_music_box` 這三張只剩 `part=single` 在用，而這個狀態只能用指令放出來。

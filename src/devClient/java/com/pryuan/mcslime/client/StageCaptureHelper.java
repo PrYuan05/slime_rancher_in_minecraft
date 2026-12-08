@@ -4456,8 +4456,9 @@ public final class StageCaptureHelper {
                     "block:harmonizer_violet[active=true]", "block:harmonizer_emerald"},
             // 吊在樹上的蜂巢（2026-12-09；hang: 先搭一小段原木＋樹葉，再把蜂巢吊在樹葉下）；最後一個是木架版對照
             // 第三類（地形 session 清單 C，2026-12-09）：水砲台、誘餌、音樂盒單格、寶藏艙
-            {"gadgets_c", "block:hydro_turret[facing=south]", "block:hydro_turret[facing=east]", "block:slime_bait",
-                    "block:treasure_pod[facing=south]"},
+            {"gadgets_c", "block:hydro_turret[facing=south]", "block:hydro_turret[facing=east]",
+                    "block:slime_bait[facing=south,food=fruit]", "block:slime_bait[facing=south,food=veggie]",
+                    "block:slime_bait[facing=south,food=meat]", "block:slime_bait[facing=south,food=none]"},
             {"nodes_tall_hanging", "hang:resource_node_hive[charged=true,resource=wild_honey]",
                     "hang:resource_node_hive[charged=true,resource=royal_jelly]",
                     "hang:resource_node_hive[charged=false,resource=wild_honey]",

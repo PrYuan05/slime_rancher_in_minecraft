@@ -1,7 +1,64 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/slime_bait"
+    "facing=east,food=fruit": {
+      "model": "mcslime:block/slime_bait_fruit_shell",
+      "y": 90
+    },
+    "facing=east,food=meat": {
+      "model": "mcslime:block/slime_bait_meat_shell",
+      "y": 90
+    },
+    "facing=east,food=none": {
+      "model": "mcslime:block/slime_bait_none_shell",
+      "y": 90
+    },
+    "facing=east,food=veggie": {
+      "model": "mcslime:block/slime_bait_veggie_shell",
+      "y": 90
+    },
+    "facing=north,food=fruit": {
+      "model": "mcslime:block/slime_bait_fruit_shell"
+    },
+    "facing=north,food=meat": {
+      "model": "mcslime:block/slime_bait_meat_shell"
+    },
+    "facing=north,food=none": {
+      "model": "mcslime:block/slime_bait_none_shell"
+    },
+    "facing=north,food=veggie": {
+      "model": "mcslime:block/slime_bait_veggie_shell"
+    },
+    "facing=south,food=fruit": {
+      "model": "mcslime:block/slime_bait_fruit_shell",
+      "y": 180
+    },
+    "facing=south,food=meat": {
+      "model": "mcslime:block/slime_bait_meat_shell",
+      "y": 180
+    },
+    "facing=south,food=none": {
+      "model": "mcslime:block/slime_bait_none_shell",
+      "y": 180
+    },
+    "facing=south,food=veggie": {
+      "model": "mcslime:block/slime_bait_veggie_shell",
+      "y": 180
+    },
+    "facing=west,food=fruit": {
+      "model": "mcslime:block/slime_bait_fruit_shell",
+      "y": 270
+    },
+    "facing=west,food=meat": {
+      "model": "mcslime:block/slime_bait_meat_shell",
+      "y": 270
+    },
+    "facing=west,food=none": {
+      "model": "mcslime:block/slime_bait_none_shell",
+      "y": 270
+    },
+    "facing=west,food=veggie": {
+      "model": "mcslime:block/slime_bait_veggie_shell",
+      "y": 270
     }
   }
 }

@@ -106,7 +106,8 @@ public final class McSlimeGadgetData {
     private static JsonObject buildModelFor(String id) {
         return switch (id) {
             // 誘餌、水砲台：手做模型（docs/art_spec_v7/models/build_gadgets_c.py，工法 H，2026-12-09），這裡只指過去
-            case "slime_bait", "hydro_turret" -> parentOnly(id + "_shell");
+            case "slime_bait" -> parentOnly("slime_bait_fruit_shell");   // 物品圖示用水果版
+            case "hydro_turret" -> parentOnly("hydro_turret_shell");
             case "teleporter" -> buildBlockModel("sr2_part_pink_glow", Map.of(
                     "dark", "sr2_part_dark",
                     "metal", "sr2_part_metal",
@@ -186,6 +187,16 @@ public final class McSlimeGadgetData {
                         JsonObject v = new JsonObject();
                         v.addProperty("model", blockModelRef);
                         variants.add("channel=" + ch, v);
+                    }
+                } else if ("slime_bait".equals(id)) {   // 食物 × 朝向；每種食物一個手做模型（build_gadgets_c.py）
+                    String[] dirs = {"north", "east", "south", "west"};
+                    for (String food : new String[]{"none", "fruit", "veggie", "meat"}) {
+                        for (int i = 0; i < 4; i++) {
+                            JsonObject v = new JsonObject();
+                            v.addProperty("model", McSlimeMod.MODID + ":block/slime_bait_" + food + "_shell");
+                            if (i > 0) v.addProperty("y", 90 * i);
+                            variants.add("facing=" + dirs[i] + ",food=" + food, v);
+                        }
                     }
                 } else if ("hydro_turret".equals(id)) {   // 鏡頭朝放下的玩家（模型預設朝北）
                     String[] dirs = {"north", "east", "south", "west"};
