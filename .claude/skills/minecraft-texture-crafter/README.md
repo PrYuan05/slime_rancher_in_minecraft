@@ -21,6 +21,7 @@
    1. 環境變數 `MC_CLIENT_JAR`（直接指到 jar）。
    2. 專案內的 Fabric Loom 快取：`.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-*/26.3/*.jar`。在 Fabric 專案跑過一次 `gradlew build` 就會有。
    3. `~/.gradle/caches/fabric-loom/26.3/minecraft-client*.jar`。
+   4. NeoForge（本專案 mcslime）：`build/moddev/artifacts/minecraft-patched-26.3*.jar`（git worktree 會往上找主專案的 `build/`），或 `~/.gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar`。跑過一次 `gradlew build` 就會有。
 
    如果都沒有：
    - 從 Mojang 的版本清單（`https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`）找到 26.3 的版本 JSON，下載裡面 `downloads.client.url` 的 jar。
@@ -34,9 +35,13 @@ python -I scripts/inspect_mob_texture.py --search wolf
 python -I scripts/inspect_mob_texture.py --vanilla cow/cow_temperate pig/pig_warm
 python -I scripts/inspect_mob_texture.py path/to/my_mob.png --ref wolf/wolf
 python -I scripts/inspect_vanilla_texture.py item/mace.png --kind handheld
+python -I scripts/inspect_model_uv.py                       # 自訂形狀模型的 texel 密度、UV、拉伸（工法 G）
+python -I scripts/inspect_model_uv.py treasure_pod --faces  # 單一模型逐面 + 1:1 建議 UV
 ```
 
 ## 注意
 
-- `SKILL.md` 裡寫到 `tools/...`、`pysift`、`.texture_backups/` 的段落是 The Sift（pysift）模組專案自己的工具與規則。在別的專案裡把它們當作範例，換成那個專案的對應做法。
+- 本副本已在地化給 mcslime（Slime Rancher 2 模組，NeoForge 26.3）：命名空間、jar 路徑、繪圖腳本位置都改成本專案的；新增工法 G 與 `inspect_model_uv.py`。
+- `SKILL.md` 正文的數學式不要寫 `$` 後面緊接數字（例如 `$3 \times 3$`）：Claude Code 會把 `$1`、`$3` 當成技能參數替換掉。要寫成 `$\,3 \times 3$` 或直接寫 `3×3`。
+- `SKILL.md` 裡寫到 `tools/...`、`pysift` 的段落是 The Sift（pysift）模組專案自己的工具與規則。在別的專案裡把它們當作範例，換成那個專案的對應做法。
 - 對使用者的回覆語言依各專案的規定（The Sift 專案用繁體中文）。

@@ -72,6 +72,15 @@ def find_vanilla_client_jar(root: Path) -> Path | None:
     if home_loom.exists():
         candidates.extend(sorted(home_loom.glob("minecraft-client*.jar")))
 
+    # NeoForge ModDevGradle (this project, mcslime): patched client jar in build/moddev, or the NeoForm runtime cache.
+    # A git worktree has no build/ of its own, so also look in the main checkout above .claude/worktrees/.
+    roots = [root] + [p for p in root.parents if (p / "build" / "moddev").exists()][:1]
+    for r in roots:
+        moddev = r / "build" / "moddev" / "artifacts"
+        if moddev.exists():
+            candidates.extend(p for p in sorted(moddev.glob("minecraft-patched-26.3*.jar")) if not p.name.endswith("-sources.jar"))
+    candidates.append(Path.home() / ".gradle" / "caches" / "neoformruntime" / "artifacts" / "minecraft_26.3_client.jar")
+
     for cand in candidates:
         if cand.is_file():
             return cand

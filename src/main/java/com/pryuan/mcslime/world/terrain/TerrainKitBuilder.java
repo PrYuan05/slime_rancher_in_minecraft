@@ -1,0 +1,263 @@
+package com.pryuan.mcslime.world.terrain;
+
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.world.RainbowIslandBiomes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Writes a window of a terrain kit field into a live level (used by {@code /mcslime terrainkit}).
+ *
+ * <p>The zone's sea level is put on the world's sea level, the window border blends into the ground
+ * that was already there, and the area gets the zone's own biome (grass colour, sky, fog). Field
+ * coordinates are world coordinates minus {@code (offX, offZ)}: with the same seed and offset, windows
+ * built next to each other join up into one continuous landscape.
+ */
+public final class TerrainKitBuilder {
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+
+    private TerrainKitBuilder() {}
+
+    /** Result summary for the command feedback. */
+    public record Result(int changed, BlockPos standOn, int baseY, long millis) {}
+
+    private static BlockState leaves(Block b) {
+        BlockState st = b.defaultBlockState();
+        return st.hasProperty(LeavesBlock.PERSISTENT) ? st.setValue(LeavesBlock.PERSISTENT, true) : st;
+    }
+
+    private static BlockState dyed(DyeColor c) {
+        return Blocks.DYED_TERRACOTTA.pick(c).defaultBlockState();
+    }
+
+    static Map<Mat, BlockState> palette() {
+        Map<Mat, BlockState> m = new EnumMap<>(Mat.class);
+        m.put(Mat.AIR, Blocks.AIR.defaultBlockState());
+        m.put(Mat.WATER, Blocks.WATER.defaultBlockState());
+        m.put(Mat.LAVA, Blocks.LAVA.defaultBlockState());
+
+        m.put(Mat.GRASS, Blocks.GRASS_BLOCK.defaultBlockState());
+        m.put(Mat.DIRT, Blocks.DIRT.defaultBlockState());
+        m.put(Mat.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
+        m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
+        m.put(Mat.RED_SAND, Blocks.RED_SAND.defaultBlockState());
+        m.put(Mat.CLAY, Blocks.CLAY.defaultBlockState());
+        m.put(Mat.CALCITE, Blocks.CALCITE.defaultBlockState());
+        m.put(Mat.SMOOTH_QUARTZ, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+
+        // SR2 fruit trees from the mod (thin trunks, fruiting leaves)
+        m.put(Mat.CUBERRY_LOG, McSlimeBlocks.CUBERRY_LOG.get().defaultBlockState());
+        m.put(Mat.CUBERRY_LEAVES, McSlimeBlocks.CUBERRY_LEAVES.get().defaultBlockState());
+        m.put(Mat.POGO_LOG, McSlimeBlocks.POGOFRUIT_LOG.get().defaultBlockState());
+        m.put(Mat.POGO_LEAVES, McSlimeBlocks.POGOFRUIT_LEAVES.get().defaultBlockState());
+        m.put(Mat.PRICKLE_LOG, McSlimeBlocks.PRICKLE_PEAR_LOG.get().defaultBlockState());
+        m.put(Mat.PRICKLE_LEAVES, McSlimeBlocks.PRICKLE_PEAR_LEAVES.get().defaultBlockState());
+        m.put(Mat.MANGO_LOG, McSlimeBlocks.MINT_MANGO_LOG.get().defaultBlockState());
+        m.put(Mat.MANGO_LEAVES, McSlimeBlocks.MINT_MANGO_LEAVES.get().defaultBlockState());
+        m.put(Mat.POLARI_LOG, McSlimeBlocks.POLARICHERRY_LOG.get().defaultBlockState());
+        m.put(Mat.POLARI_LEAVES, McSlimeBlocks.POLARICHERRY_LEAVES.get().defaultBlockState());
+
+        // Rainbow Fields: lavender-blue rock with pale bands and deep blue-violet shade
+        m.put(Mat.RF_ROCK, dyed(DyeColor.LIGHT_BLUE));
+        m.put(Mat.RF_ROCK_DEEP, dyed(DyeColor.BLUE));
+        m.put(Mat.RF_ROCK_BAND, Blocks.CALCITE.defaultBlockState());
+
+        // Ember Valley
+        m.put(Mat.EMBER_GRASS, McSlimeBlocks.EMBER_GRASS.get().defaultBlockState());
+        m.put(Mat.EV_TERRACOTTA, Blocks.TERRACOTTA.defaultBlockState());
+        m.put(Mat.EV_ORANGE, dyed(DyeColor.ORANGE));
+        m.put(Mat.EV_RED, dyed(DyeColor.RED));
+        m.put(Mat.EV_YELLOW, dyed(DyeColor.YELLOW));
+        m.put(Mat.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        m.put(Mat.EV_BOULDER, dyed(DyeColor.PURPLE));
+        m.put(Mat.EV_BOULDER_DARK, dyed(DyeColor.BLUE));
+        m.put(Mat.BLACKSTONE, Blocks.BLACKSTONE.defaultBlockState());
+        m.put(Mat.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+        m.put(Mat.MAGMA, Blocks.MAGMA_BLOCK.defaultBlockState());
+        m.put(Mat.EMBER_CYPRESS_LEAVES, McSlimeBlocks.EMBER_CYPRESS_LEAVES.get().defaultBlockState());
+        m.put(Mat.ACACIA_LOG, Blocks.ACACIA_LOG.defaultBlockState());
+        m.put(Mat.RED_SHRUB, Blocks.NETHER_WART_BLOCK.defaultBlockState());
+
+        // Starlight Strand
+        m.put(Mat.SS_PINK_GRASS, McSlimeBlocks.STARLIGHT_PINK_GRASS.get().defaultBlockState());
+        m.put(Mat.SS_BLUE_GRASS, McSlimeBlocks.STARLIGHT_BLUE_GRASS.get().defaultBlockState());
+        m.put(Mat.SS_PINK_ROCK, dyed(DyeColor.PINK));
+        m.put(Mat.SS_MAGENTA_ROCK, dyed(DyeColor.MAGENTA));
+        m.put(Mat.SS_BLUE_ROCK, dyed(DyeColor.LIGHT_BLUE));
+        m.put(Mat.SS_CYAN_ROCK, dyed(DyeColor.BLUE));
+        m.put(Mat.SS_WHITE_ROCK, dyed(DyeColor.WHITE));
+        m.put(Mat.SS_PINK_LEAVES, McSlimeBlocks.STARLIGHT_PINK_LEAVES.get().defaultBlockState());
+        m.put(Mat.SS_BLUE_LEAVES, McSlimeBlocks.STARLIGHT_BLUE_LEAVES.get().defaultBlockState());
+        m.put(Mat.CHERRY_LOG, Blocks.CHERRY_LOG.defaultBlockState());
+        m.put(Mat.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_WOOD.defaultBlockState());
+
+        // Powderfall Bluffs
+        m.put(Mat.SNOW_BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
+        m.put(Mat.PACKED_ICE, Blocks.PACKED_ICE.defaultBlockState());
+        m.put(Mat.BLUE_ICE, Blocks.BLUE_ICE.defaultBlockState());
+        m.put(Mat.FROZEN_STONE, McSlimeBlocks.FROZEN_STONE.get().defaultBlockState());
+        m.put(Mat.GLACIER_STONE, McSlimeBlocks.ICY_GLACIER_STONE.get().defaultBlockState());
+        m.put(Mat.SPRUCE_LOG, Blocks.SPRUCE_LOG.defaultBlockState());
+        m.put(Mat.FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
+
+        // Grey Labyrinth
+        m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());
+        m.put(Mat.GL_TRIM, Blocks.POLISHED_DIORITE.defaultBlockState());
+        m.put(Mat.GL_ACCENT, Blocks.PURPUR_BLOCK.defaultBlockState());
+        m.put(Mat.GL_GOLD, Blocks.GOLD_BLOCK.defaultBlockState());
+        m.put(Mat.CLOUD_WHITE, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
+        m.put(Mat.CLOUD_PINK, Blocks.WOOL.pick(DyeColor.PINK).defaultBlockState());
+        m.put(Mat.FLOWERING_AZALEA_LEAVES, leaves(Blocks.FLOWERING_AZALEA_LEAVES));
+
+        // plants and covers
+        m.put(Mat.SHORT_GRASS, Blocks.SHORT_GRASS.defaultBlockState());
+        m.put(Mat.DRY_GRASS, Blocks.SHORT_DRY_GRASS.defaultBlockState());
+        m.put(Mat.DEAD_BUSH, Blocks.DEAD_BUSH.defaultBlockState());
+        m.put(Mat.CORNFLOWER, Blocks.CORNFLOWER.defaultBlockState());
+        m.put(Mat.ALLIUM, Blocks.ALLIUM.defaultBlockState());
+        m.put(Mat.PINK_TULIP, Blocks.PINK_TULIP.defaultBlockState());
+        m.put(Mat.BLUE_ORCHID, Blocks.BLUE_ORCHID.defaultBlockState());
+        m.put(Mat.OXEYE_DAISY, Blocks.OXEYE_DAISY.defaultBlockState());
+        m.put(Mat.LILY_PAD, Blocks.LILY_PAD.defaultBlockState());
+        m.put(Mat.SNOW_LAYER, Blocks.SNOW.defaultBlockState());
+        m.put(Mat.ASH_LAYER, McSlimeBlocks.ASH_LAYER.get().defaultBlockState());
+        return m;
+    }
+
+    static ResourceKey<Biome> biomeOf(TerrainKits.Zone zone) {
+        return switch (zone) {
+            case RAINBOW_FIELDS -> RainbowIslandBiomes.RAINBOW_FIELDS;
+            case EMBER_VALLEY -> RainbowIslandBiomes.EMBER_VALLEY;
+            case STARLIGHT_STRAND -> RainbowIslandBiomes.STARLIGHT_STRAND;
+            case POWDERFALL_BLUFFS -> RainbowIslandBiomes.POWDERFALL_BLUFFS;
+            case GREY_LABYRINTH -> RainbowIslandBiomes.GREY_LABYRINTH;
+        };
+    }
+
+    /**
+     * Builds the window of radius {@code radius} around world column (cx, cz).
+     *
+     * @param offX field-to-world offset: world x = field x + offX (0 keeps field and world aligned)
+     */
+    public static Result build(ServerLevel level, TerrainKits.Zone zone, long seed, int cx, int cz, int radius,
+                               int offX, int offZ) {
+        long t0 = System.currentTimeMillis();
+        int baseY = level.getSeaLevel() - 1 - TerrainKits.BASE;
+        baseY = Math.max(level.getMinY(), Math.min(baseY, level.getMaxY() - TerrainKits.HEIGHT));
+        final int by = baseY;
+        int x0 = cx - radius - offX, x1 = cx + radius - offX, z0 = cz - radius - offZ, z1 = cz + radius - offZ;
+        int border = Math.max(8, Math.min(28, radius / 4));
+
+        // ground that is already there, so the window edge can meet it
+        int w = x1 - x0 + 1;
+        int[] existing = new int[w * w];
+        int[] water = new int[w * w];
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                existing[(x - x0) * w + (z - z0)] = heightAt(level, Heightmap.Types.OCEAN_FLOOR, x + offX, z + offZ);
+                water[(x - x0) * w + (z - z0)] = waterSurface(level, x + offX, z + offZ);
+            }
+        }
+        Sculpt.Feather feather = new Sculpt.Feather() {
+            @Override
+            public double weight(int x, int z) {
+                int d = Math.min(Math.min(x - x0, x1 - x), Math.min(z - z0, z1 - z));
+                return TerrainKits.smoothstep(0, border, d);
+            }
+
+            @Override
+            public double worldHeight(int x, int z) {
+                int wy = (x >= x0 && x <= x1 && z >= z0 && z <= z1) ? existing[(x - x0) * w + (z - z0)]
+                        : heightAt(level, Heightmap.Types.OCEAN_FLOOR, x + offX, z + offZ);
+                return wy - by + 0.5;
+            }
+
+            @Override
+            public double worldWater(int x, int z) {
+                int wy = (x >= x0 && x <= x1 && z >= z0 && z <= z1) ? water[(x - x0) * w + (z - z0)]
+                        : waterSurface(level, x + offX, z + offZ);
+                return wy == Integer.MIN_VALUE ? -1 : wy - by;
+            }
+        };
+
+        Sculpt s = zone.generate(seed, x0, z0, x1, z1, feather);
+        Map<Mat, BlockState> pal = palette();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int changed = 0;
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                for (int y = 0; y < s.height; y++) {
+                    BlockState want = pal.get(s.get(x, y, z));
+                    p.set(x + offX, baseY + y, z + offZ);
+                    if (level.getBlockState(p) == want) continue;
+                    level.setBlock(p, want, FLAGS);
+                    changed++;
+                }
+            }
+        }
+        fillBiome(level, biomeOf(zone), cx - radius + border / 2, cz - radius + border / 2,
+                cx + radius - border / 2, cz + radius - border / 2, baseY, baseY + s.height);
+
+        int top = s.top(cx - offX, cz - offZ);
+        BlockPos stand = new BlockPos(cx, baseY + Math.max(top, TerrainKits.BASE) + 1, cz);
+        return new Result(changed, stand, baseY, System.currentTimeMillis() - t0);
+    }
+
+    /**
+     * World y of the top block of a heightmap. Loads (and if needed generates) the chunk first:
+     * {@code Level#getHeight} answers the world's minimum y for unloaded chunks, which would drag the
+     * blended border down to the bottom of the box.
+     */
+    private static int heightAt(ServerLevel level, Heightmap.Types type, int x, int z) {
+        level.getChunk(x >> 4, z >> 4);
+        return level.getHeight(type, x, z) - 1;
+    }
+
+    /** World y of the top water block in a column, or {@link Integer#MIN_VALUE} when the column is dry. */
+    private static int waterSurface(ServerLevel level, int x, int z) {
+        int top = heightAt(level, Heightmap.Types.MOTION_BLOCKING, x, z);
+        int floor = heightAt(level, Heightmap.Types.OCEAN_FLOOR, x, z);
+        if (top <= floor) return Integer.MIN_VALUE;
+        return level.getFluidState(new BlockPos(x, top, z)).isEmpty() ? Integer.MIN_VALUE : top;
+    }
+
+    /** Like /fillbiome but without its volume limit: sets the biome in a box and resends the chunks. */
+    static void fillBiome(ServerLevel level, ResourceKey<Biome> key, int ax, int az, int bx, int bz, int ay, int byTop) {
+        var lookup = level.registryAccess().lookupOrThrow(Registries.BIOME).get(key);
+        if (lookup.isEmpty()) return;
+        Holder<Biome> biome = lookup.get();
+        List<ChunkAccess> chunks = new ArrayList<>();
+        for (int chx = ax >> 4; chx <= bx >> 4; chx++) {
+            for (int chz = az >> 4; chz <= bz >> 4; chz++) {
+                ChunkAccess chunk = level.getChunk(chx, chz, ChunkStatus.FULL, true);
+                if (chunk == null) continue;
+                chunk.fillBiomesFromNoise((qx, qy, qz) -> {
+                    int x = QuartPos.toBlock(qx), y = QuartPos.toBlock(qy), z = QuartPos.toBlock(qz);
+                    boolean in = x >= ax && x <= bx && z >= az && z <= bz && y >= ay && y <= byTop;
+                    return in ? biome : chunk.getNoiseBiome(qx, qy, qz);
+                });
+                chunk.markUnsaved();
+                chunks.add(chunk);
+            }
+        }
+        level.getChunkSource().chunkMap.resendBiomesForChunks(chunks);
+    }
+}

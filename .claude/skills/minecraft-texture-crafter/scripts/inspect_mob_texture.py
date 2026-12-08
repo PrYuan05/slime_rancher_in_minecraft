@@ -43,6 +43,11 @@ def find_jar() -> Path | None:
         maven = parent / ".gradle/loom-cache/minecraftMaven/net/minecraft"
         if maven.exists():
             cands += sorted(maven.glob("minecraft-clientOnly-*/26.3/*.jar")) + sorted(maven.glob("minecraft-merged-*/26.3/*.jar"))
+        # NeoForge ModDevGradle (this project, mcslime)
+        moddev = parent / "build/moddev/artifacts"
+        if moddev.exists():
+            cands += [p for p in sorted(moddev.glob("minecraft-patched-26.3*.jar")) if not p.name.endswith("-sources.jar")]
+    cands.append(Path.home() / ".gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar")
     home = Path.home() / ".gradle/caches/fabric-loom/26.3"
     if home.exists():
         cands += sorted(home.glob("minecraft-client*.jar"))
