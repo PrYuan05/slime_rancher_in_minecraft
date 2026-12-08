@@ -257,13 +257,35 @@ def cell_hash(pos, cell, seed, axes=(0, 1, 2)):
     return (h & 0xFFFF) / 65535.0
 
 
+MOSS = 0.38   # 頂面長苔的比例（2 px 一格）
+
+
 def paint_parts(cv, keymap, seed):
     """原版式著色（vanilla_paint）：石頭頂上長苔、側面幾道裂縫；木頭直紋；蜂巢橫條紋。"""
     ys = cv.pos[..., 1]
     keymap = keymap.copy()
     rock = cv.mask & (keymap == 'rock')
-    moss = rock & (cv.nrm[..., 1] > 0.5) & (cell_hash(cv.pos, 2.0, seed + 3) < 0.5)
+    moss = rock & (cv.nrm[..., 1] > 0.5) & (cell_hash(cv.pos, 2.0, seed + 3) < MOSS)
     keymap[moss] = 'moss'
+    # 使用者 2026-12-09：「資源點的苔癬也要過渡到側面」→ 頂面的苔從邊緣往側面垂下 1~3 px（每一行長度不同），
+    # 垂下的最尾端和頂面苔塊的邊緣用「苔石」過渡色，不會一刀切。
+    top_y = np.zeros(cv.mask.shape)
+    for rid, r in enumerate(cv.rects):
+        top_y[cv.face_id == rid] = r.cube.to[1]
+    side = rock & (np.abs(cv.nrm[..., 1]) < 0.5)
+    depth = top_y - cv.pos[..., 1]                                   # 離元素頂邊幾 px（texel 中心 0.5、1.5…）
+    edge = cv.pos.copy()
+    edge[..., 1] = top_y                                             # 頂邊正上方那一格頂面的苔（同一個雜湊）
+    edge -= cv.nrm * 0.5
+    above_moss = cell_hash(edge, 2.0, seed + 3) < MOSS
+    drip = np.floor(cell_hash(cv.pos, 1.0, seed + 13, axes=(0, 2)) * 5) - 1   # −1~3 px（−1＝這一行不垂）
+    keymap[side & above_moss & (depth < drip)] = 'moss'
+    keymap[side & above_moss & (depth >= drip) & (depth < drip + 1)] = 'mossrock'
+    up = rock & (cv.nrm[..., 1] > 0.5) & (keymap == 'rock')
+    near_moss = np.zeros(cv.mask.shape, bool)
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        near_moss |= cell_hash(cv.pos + np.array([dx, 0, dz]), 2.0, seed + 3) < MOSS
+    keymap[up & near_moss & (cell_hash(cv.pos, 1.0, seed + 17) < 0.25)] = 'mossrock'
     wood = cv.mask & (keymap == 'wood')
     grain = np.where(wood & (cell_hash(cv.pos, 1.0, seed + 5, axes=(0, 2)) < 0.3) & (np.abs(cv.nrm[..., 1]) < 0.5), -1, 0)
     hive = cv.mask & (keymap == 'hive')

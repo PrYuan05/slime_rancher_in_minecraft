@@ -3,6 +3,7 @@
 - 幾何：全部 7 顆都用使用者的 briar 結構（42 個三軸旋轉元素），繞底部中心 (8, 0, 8) 縮成 0.88 倍。
   SR2 `GiantEggBriar` 1.09×1.30 m → 0.98×1.17 格；縮完約 1.0×1.12 格。
 - briar：使用者畫的貼圖與 UV 不動，只縮幾何。
+- sea、candied：使用者 2026-12-09「這兩顆蛋用舊的版本」→ 用第三批的模型與 80×80 貼圖（備份裡的原檔），一樣只縮幾何。
 - 其他 6 顆：用 tools/ssbrush_baker.py 重新打包零重疊 UV（16 texel／格），花紋全部用世界座標畫，
   所以跨過旋轉元素的接縫仍然連續；不再是 80×80（非 2 的次方）的 2D 重上色。
 
@@ -135,8 +136,8 @@ def paint_thunder(cv):
     return mats, paint_regions(cv, regions, mats, 12)
 
 
-PAINTERS = {'stony': paint_stony, 'sea': paint_sea, 'painted': paint_painted,
-            'candied': paint_candied, 'hen_hen': paint_hen_hen, 'thunder': paint_thunder}
+PAINTERS = {'stony': paint_stony, 'painted': paint_painted, 'hen_hen': paint_hen_hen, 'thunder': paint_thunder}
+KEEP_OLD = ('sea', 'candied')   # 使用者：「這兩顆蛋用舊的版本」（paint_sea／paint_candied 留著備查）
 
 
 def write(path: Path, data):
@@ -161,6 +162,12 @@ def main():
     briar = json.loads((src if src.exists() else MODELS / 'giant_egg_briar.json').read_text(encoding='utf-8'))
     scaled = scale_model(briar)
     write(MODELS / 'giant_egg_briar.json', scaled)          # 使用者的 UV 與貼圖不動
+    for name in KEEP_OLD:                                     # 舊版：備份裡的模型縮小，貼圖換回備份
+        old = json.loads((BACKUP / f'models/block/giant_egg_{name}.json').read_text(encoding='utf-8'))
+        write(MODELS / f'giant_egg_{name}.json', scale_model(old))
+        if not DRY:
+            shutil.copy2(BACKUP / f'textures/block/giant_egg_{name}.png', TEX / f'giant_egg_{name}.png')
+            print('換回舊貼圖', TEX / f'giant_egg_{name}.png')
 
     white = copy.deepcopy(scaled)
     white.pop('texture_size', None)

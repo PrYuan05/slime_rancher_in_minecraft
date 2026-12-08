@@ -145,7 +145,7 @@ def white_model(specs):
 
 
 # ------------------------------------------------------------------ 著色
-def paint(cv: sb.ScreenSpaceCanvas, specs, seed: int):
+def paint(cv: sb.ScreenSpaceCanvas, specs, seed: int, pre=None, steps_fn=None):
     key_of = {}
     for i, s in enumerate(specs):
         over = s[7] if len(s) > 7 else {}
@@ -155,7 +155,9 @@ def paint(cv: sb.ScreenSpaceCanvas, specs, seed: int):
         base, over = key_of[r.cube.idx]
         fid_key[rid] = over.get(r.face, base)
     keymap = np.where(cv.face_id >= 0, fid_key[np.maximum(cv.face_id, 0)], '')
-    vp.paint(cv, keymap, seed)
+    if pre:
+        keymap = pre(cv, keymap)
+    vp.paint(cv, keymap, seed, extra_steps=steps_fn(cv, keymap) if steps_fn else None)
     return keymap
 
 
@@ -173,18 +175,57 @@ def finish(cv, path_png, model, rects, W, H, name, removed, skipped_tex: dict):
     return out
 
 
-def bake(name, specs, seed, extra=None, skip=frozenset()):
+def bake(name, specs, seed, extra=None, skip=frozenset(), pre=None, steps_fn=None):
     model = white_model(specs)
     cubes = sb.parse_mc_model(model, skip_textures={'#' + s for s in skip})
     removed = sb.cull_hidden_faces(cubes)
     rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
     cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
-    keymap = paint(cv, specs, seed)
+    keymap = paint(cv, specs, seed, pre, steps_fn)
     brass_sheen(cv, keymap)
     if extra:
         extra(cv, keymap)
     vp.finish(cv, keymap, seed)
     return model, cubes, removed, rects, W, H, cv
+
+
+def _in_disc(x, y):
+    out = np.zeros(np.shape(x), bool)
+    for x1, y1, x2, y2 in _DISC:
+        out |= (x >= x1) & (x < x2) & (y >= y1) & (y < y2)
+    return out
+
+
+def _mirror_rings(cv, keymap):
+    """鏡面最外一圈、往內第二圈（照鏡盤的形狀算）。"""
+    m = cv.mask & (keymap == 'mirror')
+    tx, ty = np.floor(cv.pos[..., 0]), np.floor(cv.pos[..., 1])
+    near = lambda d: np.any([~_in_disc(tx + dx, ty + dy) for dx, dy in d], axis=0)
+    ring1 = m & near([(1, 0), (-1, 0), (0, 1), (0, -1)])
+    ring2 = m & ~ring1 & near([(2, 0), (-2, 0), (0, 2), (0, -2), (1, 1), (1, -1), (-1, 1), (-1, -1)])
+    return ring1, ring2
+
+
+def mirror_bezel(cv, keymap):
+    """使用者 2026-12-09：「鏡面與後面的金色的連接過於僵硬，應該要有過渡」。
+    鏡面最外一圈改成金框（鏡框包住鏡面），第二圈是框投在鏡面上的陰影（見 projector_steps）。"""
+    ring1, _ = _mirror_rings(cv, keymap)
+    keymap = keymap.copy()
+    keymap[ring1] = 'bezel'
+    return keymap
+
+
+def projector_steps(cv, keymap):
+    _, ring2 = _mirror_rings(cv, keymap)
+    # 鏡面：像微凸的鏡片，左上亮、右下暗；貼著金框的一圈暗一階
+    dome = cv.pos - np.array([8.0, 24.0, 5.0])
+    dome[..., 2] = -6.0
+    mirror = vp.form_steps(cv, dome, levels=1, face_weight=0.0) - ring2.astype(np.int32)
+    # 鏡盤的金色：當成圓盤的邊（徑向）＋框面 +1
+    disc = cv.pos - np.array([8.0, 24.0, 6.0])
+    disc[..., 2] *= 0.5
+    brass = vp.form_steps(cv, disc, levels=2, face_weight=0.5)
+    return {'mirror': mirror, 'brass': brass, 'bezel': vp.form_steps(cv, disc, levels=1, face_weight=0.5) + 1}
 
 
 def mirror_streaks(cv, keymap):
@@ -223,19 +264,23 @@ def bake_spin(color: str, state: str):
     rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
     cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
     keymap = paint(cv, specs, 51)
-    brass_sheen(cv, keymap)
     orb = cv.mask & (keymap == 'orb')
     h, s, v = colorsys.rgb_to_hsv(*rgb(HARMONIZER_COLORS[color]))
     base = colorsys.hsv_to_rgb(h, s * (0.85 if on else 0.6), 0.9 if on else 0.5)
     sym_rgb = colorsys.hsv_to_rgb((h + 0.04) % 1, 0.25, 0.98 if on else 0.78)
     shine = (0.97, 0.98, 1.0) if on else (0.78, 0.8, 0.84)
-    orb_mat = vp.Mat('#%02x%02x%02x' % tuple(round(c * 255) for c in base), 0.1, rim=False, ground=False,
-                     up=0.15, down=0.15, extra=['#%02x%02x%02x' % tuple(round(c * 255) for c in sym_rgb),
-                                                 '#%02x%02x%02x' % tuple(round(c * 255) for c in shine)])
-    mats = {'orb': orb_mat}
-    # 球感：離球心越遠暗一階（階數，不是漸層）
-    d = np.linalg.norm(cv.pos - np.array([8.0, 21.0, 8.0]), axis=-1)
-    vp.paint(cv, keymap, 53, mats=mats, extra_steps={'orb': np.where(d > 4.6, -1, 0) + np.where(d < 3.2, 1, 0)})
+    orb_mat = vp.Mat('#%02x%02x%02x' % tuple(round(c * 255) for c in base), 0.07, rim=False, ground=False,
+                     up=0.06, down=0.06, n=7, extra=['#%02x%02x%02x' % tuple(round(c * 255) for c in sym_rgb),
+                                                      '#%02x%02x%02x' % tuple(round(c * 255) for c in shine)])
+    mats = {'orb': orb_mat, 'brass': vp.MATS['brass']}
+    # 使用者 2026-12-09：「太平坦」→ 球用球面假法線、環用圓管假法線做立體明暗（7 階色階裡的階數）
+    orb_steps = vp.form_steps(cv, vp.sphere_normals(cv, (8.0, 21.0, 8.0)), levels=3, face_weight=0.15)
+    rxy = cv.pos[..., :2] - np.array([8.0, 22.0])
+    centerline = np.concatenate([np.array([8.0, 22.0]) + 6.0 * rxy / np.maximum(np.linalg.norm(rxy, axis=-1, keepdims=True), 1e-6),
+                                 np.full(rxy.shape[:-1] + (1,), 8.0)], axis=-1)
+    ring_steps = vp.form_steps(cv, cv.pos - centerline, levels=2, face_weight=0.3)
+    vp.paint(cv, keymap, 53, mats=mats, extra_steps={'orb': orb_steps, 'brass': ring_steps})
+    brass_sheen(cv, keymap)
     sym = symbol_image(color, on)
     for eye in ((0, 0, -1), (0, 0, 1)):           # 正面、背面各投一次符號
         cv.project_image(sym, eye, (8, 21, 8), sym.width / 2, sym.height / 2, where=orb)
@@ -292,7 +337,8 @@ def main():
 
     # 投射器
     model, cubes, removed, rects, W, H, cv = bake('radiant_projector', PROJECTOR, 11,
-                                                  extra=lambda c, k: (mirror_streaks(c, k), glow_ring(c, k)))
+                                                  extra=lambda c, k: (mirror_streaks(c, k), glow_ring(c, k)),
+                                                  pre=mirror_bezel, steps_fn=projector_steps)
     m = finish(cv, None, model, rects, W, H, 'radiant_projector', removed, {})
     m['display'] = DISPLAY_TALL
     out['models/block/radiant_projector.json'] = m

@@ -111,7 +111,18 @@ def rebake(group, names, skip_extra, seed):
     rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
     cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
     keymap = vp.keymap_from_faces(cv, lambda r: kept[(r.cube.idx, r.face)])
-    vp.paint(cv, keymap, seed)
+    steps = None
+    if group.startswith('energy_conduit'):
+        # 使用者 2026-12-09：導管「太平坦」→ 管子當圓柱（中心球＋往外的管），黃銅環當圓盤邊，用假法線做立體明暗
+        pseudo = cv.pos - 8.0
+        for rid, r in enumerate(cv.rects):
+            out_axes = [a for a in range(3) if r.cube.frm[a] < 5 or r.cube.to[a] > 11]
+            if out_axes and r.cube.to[out_axes[0]] - r.cube.frm[out_axes[0]] < 7:   # 往外伸的管：去掉沿管方向的分量
+                m = cv.face_id == rid
+                pseudo[m, out_axes[0]] = 0.0
+        form = vp.form_steps(cv, pseudo, levels=2, face_weight=0.3)
+        steps = {'pipe': form, 'brass': form}
+    vp.paint(cv, keymap, seed, extra_steps=steps)
     # 黃銅沿長軸的亮帶（從 45° 兩側各刷一道，吸回色階後變成亮一兩階）
     for eye, x in (((1, 0.35, -1), 2.5), ((-1, 0.35, -1), -2.5)):
         cv.screen_space_brush(eye, (8, 8, 8), (x, -16), (x, 16), 1.0, (1.0, 0.92, 0.62), opacity=0.5, hardness=0.6,
