@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mcslime:block/sea_fog_lamp_top",
+    "side": "mcslime:block/sea_fog_lamp_side"
+  }
+}

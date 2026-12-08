@@ -11,8 +11,9 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
  * Route A spawn plateau: the empty 48 x 48 build ground that replaced the Conservatory. The terrain itself (flat
- * floor, boulder rim, gaps, portal niches) comes from Rainbow Fields' kit; this only puts the progression guide
- * beacon on its 5 x 5 round stone base north of the spawn point, once, when the server starts.
+ * floor, boulder rim, gaps, portal niches) comes from Rainbow Fields' kit; this puts the progression guide beacon on
+ * its 5 x 5 round stone base north of the spawn point and the five portal pads (rim gaps and niches, route A M2) on
+ * the plateau, once, when the server starts.
  */
 public final class SpawnPlateau {
     /** Guide beacon column (x, z): 24 blocks north of the spawn point, inside the rim. */
@@ -24,6 +25,95 @@ public final class SpawnPlateau {
         ServerLevel level = event.getServer().overworld();
         if (!ArchipelagoTerrain.isBound()) return;
         placeGuideBeacon(level);
+        placePortalPads(level);
+        // Gordo shortcuts: a far pad appears outside the cave when its Gordo bursts (and on start for ones already open)
+        com.pryuan.mcslime.progression.LinkNodeManager.addUnlockListener((lvl, flag) -> placeShortcuts(lvl.getServer().overworld(), flag));
+        for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) {
+            if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, site.pad().unlockFlag())) placeShortcuts(level, site.pad().unlockFlag());
+        }
+    }
+
+    // ------------------------------------------------------------------ portal pads (route A M2, blueprint 3.3)
+
+    /** Pad centres on the plateau: rim-gap pads stand just outside the boulder rim, niche pads on the niche floors. */
+    static final double GAP_PAD_R = 48;
+
+    /** Where a player stands on a plateau pad (the block above its centre), or null for any other link id. */
+    public static BlockPos padSpot(String linkId) {
+        double[] gaps = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.GAP_ANGLES;
+        double[] niches = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.NICHES;
+        double a, r;
+        int i = PortalNetwork.PLATEAU_PADS.stream().map(PortalNetwork.Pad::linkId).toList().indexOf(linkId);
+        if (i < 0) return null;
+        if (i < 2) {
+            a = gaps[i];
+            r = GAP_PAD_R;
+        } else {
+            a = niches[i - 2];
+            r = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.NICHE_R;
+        }
+        return new BlockPos((int) Math.round(Math.cos(a) * r), ArchipelagoTopology.CONSERVATORY_PLATEAU_Y + 1, (int) Math.round(Math.sin(a) * r));
+    }
+
+    /** Builds the five plateau pads (two rim gaps, three niches) unless they are already there. */
+    public static void placePortalPads(ServerLevel level) {
+        for (PortalNetwork.Pad pad : PortalNetwork.PLATEAU_PADS) {
+            BlockPos spot = padSpot(pad.linkId());
+            buildPad(level, spot.getX(), spot.getZ(), pad, pad.fallback());
+        }
+    }
+
+    /** Builds the far pad of every Gordo shortcut opened by {@code flag}. */
+    static void placeShortcuts(ServerLevel level, String flag) {
+        for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) {
+            if (!site.pad().unlockFlag().equals(flag) && !com.pryuan.mcslime.progression.ProgressionSavedData.normalizeId(site.pad().unlockFlag())
+                    .equals(com.pryuan.mcslime.progression.ProgressionSavedData.normalizeId(flag))) continue;
+            BlockPos back = padSpot(site.pad().targetLinkId());
+            buildPad(level, site.x(), site.z(), site.pad(), back == null ? BlockPos.ZERO : back);
+        }
+    }
+
+    /**
+     * A 5 x 5 round stone base (corners off) on the ground at (x, z) with a 3 x 3 story portal in its middle, all
+     * configured as {@code pad}; the space above is cleared. Does nothing when the pad is already built.
+     * Returns the spot a player stands on, or null.
+     */
+    public static BlockPos buildPad(ServerLevel level, int x, int z, PortalNetwork.Pad pad, BlockPos fallback) {
+        level.getChunk(x >> 4, z >> 4);
+        int top = groundTop(level, x, z);
+        BlockPos c = new BlockPos(x, top, z);
+        if (level.getBlockState(c).is(McSlimeBlocks.STORY_PORTAL.get())) return c.above();
+        BlockState stone = McSlimeBlocks.SR2_SOFT_ROCK_LIGHT.get().defaultBlockState();
+        BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (dx * dx + dz * dz > 6) continue;
+                BlockPos p = c.offset(dx, 0, dz);
+                boolean centre = Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
+                level.setBlock(p, centre ? McSlimeBlocks.STORY_PORTAL.get().defaultBlockState() : stone, Block.UPDATE_ALL);
+                level.setBlock(p.below(), stone, Block.UPDATE_CLIENTS);
+                for (int dy = 1; dy <= 4; dy++) {
+                    if (!level.getBlockState(p.above(dy)).isAir()) level.setBlock(p.above(dy), air, Block.UPDATE_CLIENTS);
+                }
+                if (centre && level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                    be.configure(pad.linkId(), pad.unlockFlag(), pad.targetLinkId(), "minecraft:overworld", fallback);
+                }
+            }
+        }
+        com.pryuan.mcslime.progression.LinkNodeManager.registerAnchor(level, pad.linkId(),
+                net.minecraft.core.GlobalPos.of(level.dimension(), c.above()));
+        McSlimeMod.LOGGER.info("[SpawnPlateau] portal pad {} at {}", pad.linkId(), c.toShortString());
+        return c.above();
+    }
+
+    /** Top solid (or liquid) block of a column, scanning the blocks themselves (the kit can leave heightmaps low). */
+    static int groundTop(ServerLevel level, int x, int z) {
+        int y = Math.min(level.getMaxY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 24);
+        for (; y > level.getMinY(); y--) {
+            var st = level.getBlockState(new BlockPos(x, y, z));
+            if (st.isSolidRender() || !st.getFluidState().isEmpty() || st.is(McSlimeBlocks.STORY_PORTAL.get())) return y;
+        }
+        return ArchipelagoTopology.SEA_LEVEL;
     }
 
     /** Places the beacon on a round stone base unless it is already there. Returns the beacon position or null. */
@@ -31,7 +121,7 @@ public final class SpawnPlateau {
         level.getChunk(BEACON_X >> 4, BEACON_Z >> 4);
         // scan the column itself: the archipelago kit sculpts after the chunk's heightmaps are built, so they can
         // sit a few blocks under the real ground; start well above the plateau and stop at the first solid block
-        int top = Math.min(level.getMaxY(), Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BEACON_X, BEACON_Z),
+        int top = Math.min(level.getMaxY(), Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BEACON_X, BEACON_Z) + 24,
                 ArchipelagoTopology.CONSERVATORY_PLATEAU_Y + 24));
         BlockPos ground = new BlockPos(BEACON_X, top, BEACON_Z);
         while (top > level.getMinY()) {

@@ -19,6 +19,15 @@
     "mcslime:sr2_soft_rock_light",
     "mcslime:sr2_soft_rock",
     "mcslime:sr2_soft_rock_dark",
-    "mcslime:sr2_sandstone"
+    "mcslime:sr2_sandstone",
+    "mcslime:ember_clay_orange",
+    "mcslime:ember_clay_red",
+    "mcslime:ember_clay_yellow",
+    "mcslime:ember_boulder_rock",
+    "mcslime:ember_boulder_rock_dark",
+    "mcslime:ember_ash_rock",
+    "mcslime:sr2_glacier_ice",
+    "mcslime:sea_fog_lamp",
+    "mcslime:home_portal"
   ]
 }

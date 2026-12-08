@@ -202,7 +202,18 @@ public final class RefineryRecipeRegistry {
                     RewardType.ITEM, "mcslime:radiant_projector", 1),
             new RefineryRecipe("nullifier", "The Nullifier", 30,
                     mapOf("mcslime:prisma_plort", 3, "mcslime:nullifier_matrix", 1, "mcslime:radiant_ore", 4),
-                    RewardType.ITEM, "mcslime:nullifier", 1)
+                    RewardType.ITEM, "mcslime:nullifier", 1),
+
+            // Route A M2 (terrain session, append-only): exploration-resource recipes
+            new RefineryRecipe("home_portal", "Home Portal Pair", 40,
+                    mapOf("mcslime:jellystone", 8, "mcslime:radiant_ore", 6, "mcslime:drift_crystal", 4),
+                    RewardType.ITEM, "mcslime:home_portal", 2),
+            new RefineryRecipe("sea_fog_lamp", "Sea Fog Lamp", 20,
+                    mapOf("mcslime:deep_brine", 6, "mcslime:aqua_glass", 4, "mcslime:perfect_snowflake", 2),
+                    RewardType.ITEM, "mcslime:sea_fog_lamp", 1),
+            new RefineryRecipe("jetpack_booster", "Jetpack Booster (24-block climb)", 45,
+                    mapOf("mcslime:lava_dust", 8, "mcslime:primordy_oil", 4, "mcslime:sun_sap", 4, "mcslime:boom_plort", 6),
+                    RewardType.ITEM, "mcslime:jetpack_booster", 1)
     );
 
     private static Map<String, Integer> mapOf(Object... kv) {

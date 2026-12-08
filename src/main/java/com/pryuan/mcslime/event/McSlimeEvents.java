@@ -45,6 +45,8 @@ public final class McSlimeEvents {
             com.pryuan.mcslime.world.SlimeWeatherManager.syncToPlayer(player);
             com.pryuan.mcslime.network.SyncProgressionPayload.syncToPlayer(player);
             com.pryuan.mcslime.network.SyncDisruptionPayload.syncToPlayer(player);
+            com.pryuan.mcslime.world.archipelago.SeaFog.syncTo(player);   // route A M2 sea-fog barrier switch
+            player.syncData(McSlimeAttachments.JETPACK_BOOSTED);
 
             // First-spawn Conservatory Hub arrival (Overworld non-flat, non-GameTest, real players only)
             if (!Boolean.TRUE.equals(player.getData(McSlimeAttachments.FIRST_SPAWN_TELEPORTED))
@@ -387,6 +389,24 @@ public final class McSlimeEvents {
                                                                 com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "zone"),
                                                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius"),
                                                                 com.mojang.brigadier.arguments.LongArgumentType.getLong(ctx, "seed")))))))
+                        // route A M2 (terrain session): the sea-fog barrier switch (the sea fog lamp does the same)
+                        .then(net.minecraft.commands.Commands.literal("seafog")
+                                .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                                .executes(ctx -> {
+                                    boolean on = com.pryuan.mcslime.world.archipelago.SeaFog.isEnabled(ctx.getSource().getServer());
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(on ? "message.mcslime.sea_fog.on" : "message.mcslime.sea_fog.off"), false);
+                                    return on ? 1 : 0;
+                                })
+                                .then(net.minecraft.commands.Commands.literal("on").executes(ctx -> {
+                                    com.pryuan.mcslime.world.archipelago.SeaFog.set(ctx.getSource().getServer(), true);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.mcslime.sea_fog.on"), true);
+                                    return 1;
+                                }))
+                                .then(net.minecraft.commands.Commands.literal("off").executes(ctx -> {
+                                    com.pryuan.mcslime.world.archipelago.SeaFog.set(ctx.getSource().getServer(), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.mcslime.sea_fog.off"), true);
+                                    return 1;
+                                })))
                         .then(net.minecraft.commands.Commands.literal("island")
                                 .executes(ctx -> teleportToRainbowBiome(ctx.getSource(), null))
                                 .then(net.minecraft.commands.Commands.argument("biome", com.mojang.brigadier.arguments.StringArgumentType.word())

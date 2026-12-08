@@ -263,6 +263,8 @@ public final class TerrainKits {
         /** Spawn plateau: flat radius, boulder rim radius, blend radius; rim gaps and portal niches (angle = atan2(dz, dx)). */
         public static final double PLATEAU_FLAT = 50, RIM_R = 41, PLATEAU_BLEND = 92;
         static final double[] GAPS = {Math.atan2(-20, -34), Math.PI / 2};
+        /** The rim gaps' angles (NW route gap, south gap): the plateau's two travel portal pads stand just outside them. */
+        public static final double[] GAP_ANGLES = GAPS.clone();
         public static final double[] NICHES = {-Math.PI / 4, Math.toRadians(20), Math.toRadians(150)};
         /** Niche floor centres sit this far from the plateau centre (the rim's inner face is at about RIM_R - 6). */
         public static final double NICHE_R = RIM_R - 4;
@@ -858,11 +860,99 @@ public final class TerrainKits {
         double ground(double x, double z) {
             double t = wallT(x, z);
             double floor = base - 2 + n.fbm(x, z, 20, 1);
-            double h = lerp(floor, plateau(x, z), t);
-            double tw = smoothstep(0, 0.1, t) * (1 - smoothstep(0.9, 1, t));
-            h = lerp(h, terrace(h, 5, 0.3), tw);
+            double h = lerp(floor, plateau(x, z), t);   // route A: smooth canyon walls, no cake-layer terraces
             h = lerp(h, plateau(x, z) - 1.5 + 0.6 * n2.fbm(x, z, 12, 1), plain(x, z));
-            return Math.max(h, cone(x, z));
+            return vaultSite(x, z, Math.max(h, cone(x, z)));
+        }
+
+        // ---- the waterfall vault cliff (route A M2, blueprint 1.1-4)
+
+        /** Mesa half-sizes around the vault pivot; its north face is where the cave mouth opens. */
+        static final int VAULT_FACE = 24, MOUTH_W = 6, MOUTH_H = 7, CURTAIN_W = 7, SPRING_BACK = 3;
+        /** Jump platform: its centre this far north of the face, its top this far below the mouth floor. */
+        static final int PLATFORM_OUT = 16, PLATFORM_DROP = 16;
+
+        private double vaultX = Double.NaN, vaultZ;
+        private int vaultFloor;
+
+        /**
+         * Raises the cliff of the three-statue vault ({@code ev_waterfall_vault}), whose 18x18 room the world places
+         * at a fixed height with its corner on the pivot ({@code pivotX}, {@code pivotZ}) and its floor block at local
+         * {@code floor}, turned any of four ways. The kit builds a mesa over every turn, a 6 wide, 7 tall cave mouth
+         * in its north face with a tunnel to a hub on the pivot (which opens into the room's corner whichever way it
+         * turned), a 7 wide spring three blocks back from the lip whose water falls as a curtain in front of the
+         * mouth into a plunge pool, and a jump platform 16 out from the face, 16 below the mouth: too high for the
+         * plain jetpack (12), easy with the Refinery booster (24).
+         */
+        public EmberValley withVault(double pivotX, double pivotZ, int floor) {
+            this.vaultX = pivotX;
+            this.vaultZ = pivotZ;
+            this.vaultFloor = floor;
+            return this;
+        }
+
+        /** True within the vault cliff's footprint (mesa, bowl, pool and platform), where the kit's own canyons, caves, boulders, trees and springs stay out. */
+        boolean nearVault(double x, double z) {
+            if (Double.isNaN(vaultX)) return false;
+            double dx = x - vaultX, dz = z - vaultZ;
+            return Math.abs(dx) < 52 && dz > -84 && dz < 44;
+        }
+
+        /** Mesa norm: at most 1 on the mesa top; its north face runs straight for 14 either side of the mouth. */
+        private double mesaNorm(double dx, double dz) {
+            return Math.pow(Math.pow(Math.abs(dx) / 28.0, 4) + Math.pow(Math.abs(dz - 2) / 26.5, 4), 0.25);
+        }
+
+        /** 1 on the sheer stretch of the north face around the mouth, 0 elsewhere. */
+        private double sheer(double dx, double dz) {
+            return smoothstep(14, 8, Math.abs(dx)) * smoothstep(-10, -18, dz);
+        }
+
+        /** Mesa top block: two layers of rock over the room's roof (floor + 11). */
+        int vaultMesaTop() {
+            return vaultFloor + 14;
+        }
+
+        /** Bowl / plunge-pool top block in front of the face. */
+        int vaultBowlTop() {
+            return vaultFloor - PLATFORM_DROP - 2;
+        }
+
+        /** Jump platform's top block. */
+        int vaultPlatformTop() {
+            return vaultFloor - PLATFORM_DROP;
+        }
+
+        double vaultSite(double x, double z, double kit) {
+            if (!nearVault(x, z)) return kit;
+            double dx = x - vaultX, dz = z - vaultZ;
+            double bd = Math.hypot(dx, (dz + 36) * 0.9);
+            double bowl = lerp(vaultBowlTop() + 1, kit, smoothstep(18, 44, bd));
+            double sh = sheer(dx, dz);
+            double m = mesaNorm(dx, dz) + 0.07 * n2.fbm(x + 5, z - 9, 18, 2) * (1 - sh);
+            if (m <= 1) return vaultMesaTop() + 1;
+            double w = 0.2 * (1 - sh);
+            if (w < 1e-3) return bowl;
+            return lerp(vaultMesaTop() + 1, bowl, smoothstep(1, 1 + w, m));
+        }
+
+        private boolean inPool(int dx, int dz) {
+            double ex = dx / 10.0, ez = (dz + 31) / 6.5;
+            return dz <= -VAULT_FACE - 1 && ex * ex + ez * ez <= 1;
+        }
+
+        /** What the vault cliff hollows out of solid rock: the mouth, tunnel and hub, the spring and the pool. */
+        Mat vaultVolume(int x, int y, int z) {
+            int dx = (int) Math.round(x - vaultX), dz = (int) Math.round(z - vaultZ), f = vaultFloor;
+            boolean mouthY = y >= f + 1 && y <= f + MOUTH_H;
+            if (mouthY && dx >= -MOUTH_W / 2 && dx < MOUTH_W / 2 && dz >= -VAULT_FACE - 3 && dz <= 0) return Mat.AIR;   // mouth + tunnel
+            if (mouthY && Math.abs(dx) <= 4 && Math.abs(dz) <= 4) return Mat.AIR;                                  // hub on the pivot
+            if (y == vaultMesaTop() && Math.abs(dx) <= CURTAIN_W / 2) {
+                if (dz >= -VAULT_FACE && dz < -VAULT_FACE + SPRING_BACK) return Mat.AIR;   // the channel to the lip
+                if (dz == -VAULT_FACE + SPRING_BACK) return Mat.WATER;                    // the spring
+            }
+            if (y > vaultBowlTop() - 4 && y <= vaultBowlTop() && inPool(dx, dz)) return Mat.WATER;
+            return null;
         }
 
         @Override
@@ -884,6 +974,11 @@ public final class TerrainKits {
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             s.ground(this::ground, c -> {
+                if (nearVault(c.x, c.z)) {
+                    boolean inMesa = mesaNorm(c.x - vaultX, c.z - vaultZ) <= 1.02;
+                    if (c.y < vaultMesaTop() - 2 && c.y > vaultBowlTop() && (inMesa || c.depth > 0)) return strata(c);   // cliff rock, tunnel and hub
+                    if (c.y <= vaultBowlTop() && inPool((int) Math.round(c.x - vaultX), (int) Math.round(c.z - vaultZ))) return Mat.SMOOTH_SANDSTONE;
+                }
                 if (plain(c.x, c.z) > 0.5 && c.depth <= 1) {
                     if (Noise.voronoiEdge(seed, c.x, c.z, 7) < 0.85) return Mat.MAGMA;
                     return c.depth == 0 ? (c.hash() < 0.3 ? Mat.BLACKSTONE : Mat.POLISHED_BLACKSTONE) : Mat.BLACKSTONE;
@@ -907,6 +1002,7 @@ public final class TerrainKits {
             });
             // canyon rivers: lava on the volcanic side, creeks and pools elsewhere; caverns inside the plateaus
             s.volume((x, y, z, g) -> {
+                if (nearVault(x, z)) return vaultVolume(x, y, z);
                 double rdg = ridge(x, z);
                 boolean hot = volcanoFn == null || volcano(x, z) > 0.5;
                 double width = hot ? 0.022 : north(x, z) > 0.5 ? 0.04 : 0.026;
@@ -921,10 +1017,13 @@ public final class TerrainKits {
             });
             // rounded purple boulder stacks on the plateaus
             Sculpt.Painter boulder = c -> c.hash() < 0.12 ? Mat.EV_BOULDER_DARK : Mat.EV_BOULDER;
+            if (!Double.isNaN(vaultX)) {   // the vault cliff's jump platform: a flat-topped 5x5 boulder pillar
+                s.add(Shape.superquadric(vaultX, vaultPlatformTop() - 2.5, vaultZ - VAULT_FACE - PLATFORM_OUT, 2.5, 3.2, 2.5, 8, 9, 0, 0), boulder, 0);
+            }
             forCells(s, 56, 20, 31, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10) return;
+                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10 || nearVault(x, z)) return;
                 double rad = range(r, 5, 7), y = ground(x, z) + rad * 0.3;
                 int count = 2 + r.nextInt(3);
                 for (int k = 0; k < count; k++) {
@@ -943,6 +1042,7 @@ public final class TerrainKits {
         void decorate(Sculpt s) {
 
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
+                if (nearVault(x, z)) return;
                 boolean tall = north(x, z) > 0.5;   // the north's tall amber cypress
                 trunk(sc, x, y, z, tall ? 3 : 2, Mat.ACACIA_LOG);
                 double ry = tall ? range(r, 8, 11) : range(r, 5.5, 8);
@@ -950,7 +1050,7 @@ public final class TerrainKits {
                         Mat.EMBER_CYPRESS_LEAVES, false);
             });
             trees(s, 17, 42, 0.5, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                if (north(x, z) > 0.5) return;
+                if (north(x, z) > 0.5 || nearVault(x, z)) return;
                 int th = 3 + r.nextInt(2);
                 trunk(sc, x, y, z, th, Mat.PRICKLE_LOG);
                 double rad = range(r, 2.3, 3.0);
@@ -960,6 +1060,7 @@ public final class TerrainKits {
             if (volcanoFn != null) {
                 // palms leaning over the north's pools and creeks, tall amber cypress on its teal grass
                 trees(s, 11, 44, 0.55, Mat.TEAL_GRASS, (sc, r, x, y, z) -> {
+                    if (nearVault(x, z)) return;
                     if (ridge(x, z) < 0.09 && r.nextDouble() < 0.7) {
                         double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 2.5, 4), 0.55, Mat.JUNGLE_LOG);
                         sc.stamp(Shape.superquadric(tip[0], tip[1] + 0.5, tip[2], range(r, 3.2, 4.2), 0.9, range(r, 3.2, 4.2), 2.6, 2, 0, 0), Mat.MANGO_LEAVES, false);
@@ -990,6 +1091,7 @@ public final class TerrainKits {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int y = s.top(x, z);
                     if (y < 0 || s.get(x, y + 1, z) != Mat.AIR) continue;
+                    if (nearVault(x, z) && Math.abs(x - vaultX) <= 5 && Math.abs(z - vaultZ + VAULT_FACE) <= 4) continue;   // spring channel and curtain
                     Mat t = s.get(x, y, z);
                     double roll = hash(43, x, z);
                     if (t == Mat.EMBER_GRASS) {
@@ -1022,7 +1124,7 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.7) return;
                 for (int k = 0; k < 10; k++) {
                     double px = ox + r.nextDouble() * sz, pz = oz + r.nextDouble() * sz;
-                    if (north(px, pz) < 0.6 || wallT(px, pz) < 0.97 || coneDist(px, pz) < coneR) continue;
+                    if (north(px, pz) < 0.6 || wallT(px, pz) < 0.97 || coneDist(px, pz) < coneR || nearVault(px, pz)) continue;
                     double gp = ground(px, pz);
                     double a = r.nextDouble() * Math.PI * 2;
                     for (int d = 0; d < 8; d++, a += Math.PI / 4) {
@@ -1518,9 +1620,16 @@ public final class TerrainKits {
             });
         }
 
+        /**
+         * Route A (blueprint 7-f): no ice curtain walls, towers or stepped plateaus any more. The glaciers, their
+         * ramps and icy cliff steps, the oasis ring and the summit are the land. {@code forms} stays built so a test
+         * or an old world can still ask it, but nothing draws it.
+         */
+        static final boolean ROUTE_A = true;
+
         @Override
         public Landforms.Kind landform(int x, int z) {
-            return forms.kind(x, z, plain(x, z));
+            return ROUTE_A ? Landforms.Kind.GROUND : forms.kind(x, z, plain(x, z));
         }
 
         // ---- island layout (SR2 map): snow slope in the south, sunken hot-spring oasis, high glaciers in the north
@@ -1642,11 +1751,38 @@ public final class TerrainKits {
             }
             double sd = summitDist(x, z) + 5 * n2.fbm(x + 19, z - 23, 30, 2);
             if (sd < summitR + 10) h = lerp(h, summitTop + 0.8 * n.fbm(x, z, 25, 1), smoothstep(summitR + 10, summitR, sd));
+            return auroraCorridor(x, z, h);
+        }
+
+        /** Height the aurora bridges climb from their foot to the summit's landing (blueprint 3.1 asks 26-32). */
+        static final int AURORA_GAIN = 28;
+
+        /**
+         * The ground under and before each aurora bridge: a flat ice floor {@link #AURORA_GAIN} below the bridge's
+         * head from the summit cliff out past the bridge's foot, then a 1-in-3.5 snow ramp down to the land around.
+         * Glaciers in the way are cut into a gully, snowfields raised into a causeway, so on every seed the bridge
+         * climbs the same height and its foot can be walked to.
+         */
+        private double auroraCorridor(double x, double z, double h) {
+            if (Double.isNaN(summitX)) return h;
+            double rx = x - summitX, rz = z - summitZ, sd = Math.hypot(rx, rz);
+            double flat = summitR + 70;
+            if (sd < summitR + 4 || sd > flat + 95) return h;
+            double floor = Math.floor(summitTop) + 4 - AURORA_GAIN - 1;
+            double ramp = Math.max(base + 3, floor - Math.max(0, sd - flat) / 3.5);
+            double radial = smoothstep(summitR + 4, summitR + 10, sd) * (1 - smoothstep(flat + 60, flat + 90, sd));
+            for (double a : AURORA_ANGLES) {
+                double ax = Math.cos(a), az = Math.sin(a);
+                double along = rx * ax + rz * az;
+                if (along <= 0) continue;
+                double w = radial * (1 - smoothstep(9, 22, Math.abs(rx * az - rz * ax)));
+                if (w > 0) h = lerp(h, ramp, w);
+            }
             return h;
         }
 
         double ground(double x, double z) {
-            return forms.over(x, z, plain(x, z));
+            return ROUTE_A ? plain(x, z) : forms.over(x, z, plain(x, z));
         }
 
         @Override
@@ -1664,7 +1800,7 @@ public final class TerrainKits {
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
-                    steps[0] = forms.kind(c.x, c.z, plain(c.x, c.z)) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
+                    steps[0] = landform(c.x, c.z) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
                     oasis[0] = oasisE(c.x, c.z) < 1.0;
                 }
                 if (steps[0] && c.depth <= 1) return Mat.GLACIER_STONE;
@@ -1712,7 +1848,7 @@ public final class TerrainKits {
         @Override
         void decorate(Sculpt s) {
 
-            if (!Double.isNaN(summitX)) for (int k = 0; k < 3; k++) auroraBridge(s, Math.PI / 2 + (k - 1) * 2.0);
+            if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
 
             // the oasis: tall redwoods, red-crowned trees, grass and fiery flowers on the ruby grass
             trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
@@ -1731,7 +1867,7 @@ public final class TerrainKits {
             plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.EMBER_SPIKE, Mat.OXEYE_DAISY);
 
             trees(s, 12, 62, 0.5, Mat.SNOW_BLOCK, (sc, r, x, y, z) -> {
-                if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || forms.keepClear(x, z, plain(x, z))) return;
+                if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
                 double kind = r.nextDouble();
                 if (kind < 0.4) {   // red-crowned tree
                     int th = 3 + r.nextInt(3);
@@ -1774,7 +1910,15 @@ public final class TerrainKits {
          * A night-only aurora light bridge (solid at night, passable by day) from the snowfield up to the summit's
          * rim, heading out at {@code angle}: 3 wide, rising one block every 2.2 so it is walkable.
          */
-        private void auroraBridge(Sculpt s, double angle) {
+        /** The three bridges' headings: south, and 115 degrees either side of it. */
+        static final double[] AURORA_ANGLES = {Math.PI / 2 - 2.0, Math.PI / 2, Math.PI / 2 + 2.0};
+
+        /**
+         * One aurora bridge's ends, {ax, az, ya, bx, bz, yb}: the foot (a, its first block's local y) on the
+         * snowfield or glacier and the head (b) over the summit's rim. Its height gain {@code yb - ya} is what
+         * the jetpack-free climb asks of the player (blueprint 3.1: 26-32).
+         */
+        public double[] auroraBridgeEnds(double angle) {
             double dx = Math.cos(angle), dz = Math.sin(angle);
             // ends 3 above the summit's top (the story shelf may sit a little higher than the kit's), then a flat landing
             double bx = summitX + dx * (summitR - 4), bz = summitZ + dz * (summitR - 4), yb = Math.floor(summitTop) + 4;
@@ -1783,7 +1927,14 @@ public final class TerrainKits {
                 ya = Math.floor(plain(bx + dx * len, bz + dz * len)) + 1;
                 len = Math.max(20, (yb - ya) * 2.2);
             }
-            double ax = bx + dx * len, az = bz + dz * len;
+            return new double[]{bx + dx * len, bz + dz * len, ya, bx, bz, yb};
+        }
+
+        private void auroraBridge(Sculpt s, double angle) {
+            double dx = Math.cos(angle), dz = Math.sin(angle);
+            double[] e = auroraBridgeEnds(angle);
+            double ax = e[0], az = e[1], ya = e[2], bx = e[3], bz = e[4], yb = e[5];
+            double len = Math.hypot(ax - bx, az - bz);
             double ex = bx - dx * 16, ez = bz - dz * 16;
             if (Math.max(ax, ex) + 2 < s.x0 || Math.min(ax, ex) - 2 > s.x1 || Math.max(az, ez) + 2 < s.z0 || Math.min(az, ez) - 2 > s.z1) return;
             double land = 16;

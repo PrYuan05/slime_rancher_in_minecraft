@@ -39,8 +39,15 @@ public final class ArchipelagoTerrain {
 
     /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
     private static final int[][] ANCHORS = {
-            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}
+            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}
+            // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault)
     };
+
+    /**
+     * ev_waterfall_vault: its corner (the jigsaw pivot, chunk -64, -76's minimum) and its floor block's world y. The
+     * structure's start_height is one higher (97): jigsaw places a single-element piece one below its start y.
+     */
+    public static final int VAULT_PIVOT_X = -64 * 16, VAULT_PIVOT_Z = -76 * 16, VAULT_FLOOR_Y = 96;
 
     private static volatile Bound bound;
 
@@ -62,7 +69,9 @@ public final class ArchipelagoTerrain {
         // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
         // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])
-                .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150);
+                .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150)
+                // route A: the waterfall cliff of the three-statue vault (story_ev_waterfall_vault sits at a fixed y)
+                .withVault(VAULT_PIVOT_X, VAULT_PIVOT_Z, VAULT_FLOOR_Y - BASE_Y);
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
         ((TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()])
                 .withSide(ArchipelagoTopology::starlightSide, 1, 0)
@@ -96,6 +105,17 @@ public final class ArchipelagoTerrain {
         if (!isBound()) return false;
         Zone zone = ownerZone(x, z);
         return zone == Zone.RAINBOW_FIELDS && owns(x, z, zone);
+    }
+
+    /**
+     * True where Ember Valley's or Powderfall's terrain kit paints the column (route A M2): their kits draw the
+     * boulders, ice cubes and glaciers themselves, so the older tower / gate / terrace / ice-spire landmark features
+     * (blueprint 7-f) step aside there.
+     */
+    public static boolean m2KitPaints(int x, int z) {
+        if (!isBound()) return false;
+        Zone zone = ownerZone(x, z);
+        return (zone == Zone.EMBER_VALLEY || zone == Zone.POWDERFALL_BLUFFS) && owns(x, z, zone);
     }
 
     /** The zone whose field shapes this biome's land, or null for sea / unknown. */

@@ -8,6 +8,8 @@
     "mcslime:ember_grass",
     "mcslime:ember_teal_grass",
     "mcslime:sr2_soil",
-    "mcslime:sr2_sand"
+    "mcslime:sr2_sand",
+    "mcslime:sr2_snow",
+    "mcslime:ruby_grass_block"
   ]
 }
