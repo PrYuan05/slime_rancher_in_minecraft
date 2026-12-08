@@ -466,7 +466,7 @@ def teal_tuft(seed, base='#42998C'):
     """短草叢（交叉植物，short_grass 式）：5 片各自分開的葉片，手排位置。
     第一版（「每根草都黏在一起，讓他一根一根」）改成 1 px 寬，使用者再回：「現在的草有點太細了」。
     這一版：每片下面 6~11 列是 2 px 寬（左欄受光亮一階、右欄暗），上面 3~4 列收成 1 px 尖；
-    葉片之間至少隔 1 px（斜角相接也不行），中間最高、兩側矮，內側兩片往外彎。
+    葉片之間至少隔 1 px（斜角相接也不行），中間最高、兩側矮，內側兩片往外彎；最底下 2~3 列連成一片根部。
     尖端不能被風吹動畫（paint_grass_sway.py）推出 0..15：最高處往右最多 2 px、往左 1 px，越低移得越少。
     seed 不用（保留參數，和其他函式一樣）。"""
     pal = ramp(base, 6, 0.40, 14, 18)
@@ -489,6 +489,14 @@ def teal_tuft(seed, base='#42998C'):
                     if 0 <= yy < N and 0 <= xx < N and owner[yy, xx] not in (-1, j):
                         raise ValueError(f'tuft blade {j} touches blade {owner[yy, xx]} at {(x, y)}')
             idx[y, x], owner[y, x] = lv, j
+    # 根部連成一片（使用者：「底部再加一點這種連著的，但材質要換色」，參考 rainbow_short_grass 底下 3 列）：
+    # 葉片之間的空隙由下往上填 2~3 列，頂緣高低不齊；顏色比葉片暗，兩種暗色交錯，葉片本身的顏色不動。
+    base_h = [2, 3, 2, 2, 3, 3, 2, 3, 2, 2, 3, 2, 3, 3, 2, 1]
+    for x in range(N):
+        for k in range(base_h[x]):
+            y = N - 1 - k
+            if idx[y, x] < 0:
+                idx[y, x] = (0 if (x + k) % 2 == 0 else 1) if k == 0 else (1 if (x + k) % 3 else 2)
     alpha = np.where(idx >= 0, 255, 0).astype(np.uint8)
     return to_img(np.maximum(idx, 0), pal, alpha)
 
