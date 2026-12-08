@@ -1,0 +1,392 @@
+{
+ "archReef01": {
+  "w_x": 16.86,
+  "h_y": 17.71,
+  "d_z": 5.28
+ },
+ "areaCragGorge01": {
+  "w_x": 29.45,
+  "h_y": 37.35,
+  "d_z": 17.6
+ },
+ "areaCragGorge02": {
+  "w_x": 27.45,
+  "h_y": 37.36,
+  "d_z": 19.87
+ },
+ "areaCragGorge03": {
+  "w_x": 18.21,
+  "h_y": 43.55,
+  "d_z": 15.84
+ },
+ "bushesReef": {
+  "w_x": 15.08,
+  "h_y": 2.33,
+  "d_z": 11.97
+ },
+ "cliffArch01": {
+  "w_x": 39.19,
+  "h_y": 12.96,
+  "d_z": 17.84
+ },
+ "cliffArch02": {
+  "w_x": 25.23,
+  "h_y": 23.42,
+  "d_z": 14.45
+ },
+ "cliffArch03": {
+  "w_x": 23.74,
+  "h_y": 21.02,
+  "d_z": 13.15
+ },
+ "cliffArch04": {
+  "w_x": 39.03,
+  "h_y": 16.18,
+  "d_z": 19.46
+ },
+ "cliffBase04": {
+  "w_x": 20.49,
+  "h_y": 9.73,
+  "d_z": 15.01
+ },
+ "cliffCurved01": {
+  "w_x": 21.41,
+  "h_y": 20.0,
+  "d_z": 18.49
+ },
+ "PinkBushA": {
+  "w_x": 1.03,
+  "h_y": 1.92,
+  "d_z": 1.03
+ },
+ "YellowBush": {
+  "w_x": 2.92,
+  "h_y": 2.33,
+  "d_z": 2.97
+ },
+ "cavePillar01": {
+  "w_x": 8.6,
+  "h_y": 14.89,
+  "d_z": 8.16
+ },
+ "decoCaveMushroom01": {
+  "w_x": 0.29,
+  "h_y": 0.7,
+  "d_z": 0.29
+ },
+ "decoCaveMushroom03": {
+  "w_x": 0.36,
+  "h_y": 0.4,
+  "d_z": 0.35
+ },
+ "areaFieldsHill01": {
+  "w_x": 4.98,
+  "h_y": 3.74,
+  "d_z": 4.98
+ },
+ "areaFieldsHill02": {
+  "w_x": 11.37,
+  "h_y": 18.25,
+  "d_z": 11.37
+ },
+ "areaFieldsHill03": {
+  "w_x": 11.47,
+  "h_y": 17.44,
+  "d_z": 11.58
+ },
+ "areaFieldsHill04": {
+  "w_x": 10.95,
+  "h_y": 13.41,
+  "d_z": 12.43
+ },
+ "areaFieldsHill05": {
+  "w_x": 7.85,
+  "h_y": 9.35,
+  "d_z": 6.17
+ },
+ "areaFieldsHillFlat01": {
+  "w_x": 14.61,
+  "h_y": 9.05,
+  "d_z": 14.61
+ },
+ "areaFieldsHillFlat04": {
+  "w_x": 13.95,
+  "h_y": 1.37,
+  "d_z": 13.95
+ },
+ "decoFieldsRock01": {
+  "w_x": 2.31,
+  "h_y": 0.78,
+  "d_z": 1.67
+ },
+ "decoFieldsRock02": {
+  "w_x": 1.73,
+  "h_y": 0.55,
+  "d_z": 0.96
+ },
+ "decoFieldsRock03": {
+  "w_x": 1.32,
+  "h_y": 0.44,
+  "d_z": 0.95
+ },
+ "decoFieldsRock04": {
+  "w_x": 1.63,
+  "h_y": 0.76,
+  "d_z": 0.92
+ },
+ "decoFieldsRock05": {
+  "w_x": 1.86,
+  "h_y": 0.61,
+  "d_z": 1.29
+ },
+ "decoFieldsRock06": {
+  "w_x": 2.22,
+  "h_y": 0.49,
+  "d_z": 1.42
+ },
+ "decoFieldsRock07": {
+  "w_x": 2.34,
+  "h_y": 0.52,
+  "d_z": 2.76
+ },
+ "FieldsBush01": {
+  "w_x": 6.48,
+  "h_y": 4.01,
+  "d_z": 5.19
+ },
+ "FieldsBush02": {
+  "w_x": 3.74,
+  "h_y": 3.47,
+  "d_z": 3.41
+ },
+ "fieldsHeroTree01": {
+  "w_x": 22.57,
+  "h_y": 28.4,
+  "d_z": 25.92
+ },
+ "FieldsTree01": {
+  "w_x": 3.13,
+  "h_y": 10.15,
+  "d_z": 2.86
+ },
+ "FieldsTree02": {
+  "w_x": 3.83,
+  "h_y": 8.4,
+  "d_z": 3.86
+ },
+ "FieldsTree03": {
+  "w_x": 6.73,
+  "h_y": 19.74,
+  "d_z": 6.65
+ },
+ "fieldsTreeBonsai01": {
+  "w_x": 6.38,
+  "h_y": 5.56,
+  "d_z": 4.84
+ },
+ "fieldsTreeBonsai02": {
+  "w_x": 8.34,
+  "h_y": 5.08,
+  "d_z": 5.59
+ },
+ "fieldsTreeBonsai03": {
+  "w_x": 3.5,
+  "h_y": 5.15,
+  "d_z": 3.69
+ },
+ "fieldsTreeBonsai04": {
+  "w_x": 1.58,
+  "h_y": 1.62,
+  "d_z": 1.36
+ },
+ "iceCliff01": {
+  "w_x": 29.34,
+  "h_y": 41.37,
+  "d_z": 42.66
+ },
+ "iceCliff02": {
+  "w_x": 25.79,
+  "h_y": 41.34,
+  "d_z": 44.25
+ },
+ "iceCliff03": {
+  "w_x": 21.13,
+  "h_y": 42.32,
+  "d_z": 34.91
+ },
+ "icetree01": {
+  "w_x": 7.69,
+  "h_y": 14.39,
+  "d_z": 7.5
+ },
+ "icetree02": {
+  "w_x": 7.7,
+  "h_y": 14.36,
+  "d_z": 7.49
+ },
+ "icetree03": {
+  "w_x": 2.68,
+  "h_y": 13.89,
+  "d_z": 3.28
+ },
+ "icetree04": {
+  "w_x": 3.34,
+  "h_y": 13.47,
+  "d_z": 3.22
+ },
+ "icetree05": {
+  "w_x": 1.48,
+  "h_y": 13.47,
+  "d_z": 1.71
+ },
+ "labyBlock_Arch_A_01": {
+  "w_x": 24.0,
+  "h_y": 6.0,
+  "d_z": 24.0
+ },
+ "labyBlock_Arch_B_01": {
+  "w_x": 18.0,
+  "h_y": 6.0,
+  "d_z": 18.0
+ },
+ "labyBlock_Pillar01": {
+  "w_x": 10.0,
+  "h_y": 12.0,
+  "d_z": 4.0
+ },
+ "decoGorgeGrass01": {
+  "w_x": 1.43,
+  "h_y": 1.12,
+  "d_z": 1.4
+ },
+ "decoMagmaFlower01A": {
+  "w_x": 0.95,
+  "h_y": 0.14,
+  "d_z": 0.76
+ },
+ "gorgeShell01": {
+  "w_x": 10.69,
+  "h_y": 5.36,
+  "d_z": 7.28
+ },
+ "gorgeVolcano01": {
+  "w_x": 222.93,
+  "h_y": 282.41,
+  "d_z": 227.07
+ },
+ "magmaClump01": {
+  "w_x": 3.58,
+  "h_y": 5.1,
+  "d_z": 2.92
+ },
+ "magmaHill01": {
+  "w_x": 12.04,
+  "h_y": 18.14,
+  "d_z": 12.04
+ },
+ "magmaHill02": {
+  "w_x": 12.78,
+  "h_y": 17.5,
+  "d_z": 12.88
+ },
+ "magmaPoolRock01": {
+  "w_x": 5.82,
+  "h_y": 6.65,
+  "d_z": 5.81
+ },
+ "Arch16m": {
+  "w_x": 16.0,
+  "h_y": 16.0,
+  "d_z": 2.0
+ },
+ "iceBush01": {
+  "w_x": 3.85,
+  "h_y": 3.72,
+  "d_z": 3.39
+ },
+ "labyPillar01": {
+  "w_x": 2.59,
+  "h_y": 11.35,
+  "d_z": 2.59
+ },
+ "labyPillar02": {
+  "w_x": 3.3,
+  "h_y": 10.75,
+  "d_z": 3.3
+ },
+ "labyPillar03": {
+  "w_x": 2.12,
+  "h_y": 10.31,
+  "d_z": 2.12
+ },
+ "decorAmberCypress": {
+  "w_x": 2.72,
+  "h_y": 8.93,
+  "d_z": 2.49
+ },
+ "decorAuroraPine": {
+  "w_x": 13.6,
+  "h_y": 20.4,
+  "d_z": 13.6
+ },
+ "decorAzureMangrove": {
+  "w_x": 5.91,
+  "h_y": 9.25,
+  "d_z": 6.26
+ },
+ "decorGreenPineTree1": {
+  "w_x": 7.69,
+  "h_y": 18.5,
+  "d_z": 9.6
+ },
+ "decorPinkMangrove": {
+  "w_x": 6.28,
+  "h_y": 10.57,
+  "d_z": 6.62
+ },
+ "decorTallAmberCypress": {
+  "w_x": 5.39,
+  "h_y": 15.79,
+  "d_z": 5.32
+ },
+ "decorTallEmeraldCypress": {
+  "w_x": 5.39,
+  "h_y": 15.79,
+  "d_z": 5.32
+ },
+ "decorTallPalm": {
+  "w_x": 9.57,
+  "h_y": 18.97,
+  "d_z": 11.99
+ },
+ "environmentBluffs": {
+  "w_x": 9812.02,
+  "h_y": 2075.53,
+  "d_z": 9955.88
+ },
+ "environmentGorge": {
+  "w_x": 9812.02,
+  "h_y": 2075.53,
+  "d_z": 9955.88
+ },
+ "environmentStrand": {
+  "w_x": 9812.02,
+  "h_y": 2798.22,
+  "d_z": 9955.88
+ },
+ "ProxyZone_Bluffs": {
+  "w_x": 1040.95,
+  "h_y": 381.11,
+  "d_z": 1844.08
+ },
+ "ProxyZone_Gorge": {
+  "w_x": 107767.16,
+  "h_y": 24020.56,
+  "d_z": 75997.05
+ },
+ "ProxyZone_Strand": {
+  "w_x": 715.49,
+  "h_y": 231.5,
+  "d_z": 851.28
+ }
+}
