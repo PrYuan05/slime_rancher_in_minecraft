@@ -14,9 +14,12 @@ import java.util.Map;
 final class PrismaShapes {
     private PrismaShapes() {}
 
-    /** 光源：貼牆的背板＋往前凸的鏡座（鏡片朝 FACING）。 */
+    /** 光源下格：八角底座、石柱、鏡箱下緣（立式發射器，鏡片朝 FACING）。 */
     static final Map<Direction, VoxelShape> LIGHT_SOURCE = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(1, 1, 13, 15, 15, 16), Block.box(4, 4, 7, 12, 12, 13)));
+            Block.box(1, 0, 1, 15, 4, 15), Block.box(4, 4, 4, 12, 14, 12), Block.box(3, 14, 4, 13, 16, 14)));
+    /** 光源上格：鏡箱、前方的鏡片框（中心在上格 y=8，對準光束）、頂蓋。 */
+    static final Map<Direction, VoxelShape> LIGHT_SOURCE_UPPER = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(3, 0, 3, 13, 13, 14), Block.box(5, 13, 5, 11, 16, 12)));
 
     // 兩格高的機關（docs/art_spec_v7/models/build_tall_prisma.py）：*_UPPER 是上半格自己的座標（模型 y−16）
 

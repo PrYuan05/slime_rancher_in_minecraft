@@ -1,11 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "brass": "mcslime:block/prisma_brass",
-    "dark": "mcslime:block/prisma_stone_dark",
-    "particle": "mcslime:block/prisma_conduit_on",
     "pipe": "mcslime:block/prisma_conduit_on",
-    "stone": "mcslime:block/prisma_stone"
+    "0": "mcslime:block/energy_conduit_on",
+    "particle": "mcslime:block/energy_conduit_on"
   },
   "elements": [
     {

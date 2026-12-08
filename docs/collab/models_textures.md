@@ -379,3 +379,20 @@
 - 對照圖：[`models_review/tall_prisma/`](models_review/tall_prisma/)（左邊是第三批，右邊是兩格高）。
 - 測試：單元測試 84/85、GameTest 只掛 `biomes_registered`，兩個都是原本就壞的。
 - 還沒做：市場連線、精煉廠連線（要先移出 datagen）；光源還是貼牆（等第 2 題）。
+
+### 工法 H 重畫第三批＋原版畫法（同一分支，2026-12-09）
+
+使用者：「你的材質請用新工具 tools/ssbrush_baker.py」「原版的立體模型都是怎麼畫的你也可以歸結一下重點」。
+
+- **原版畫法的量測與重點**：[`vanilla_3d_painting.md`](../art_spec_v7/audit/vanilla_3d_painting.md)。
+  - 每種材質一條 5 階色階，不畫漸層，箱形零件畫 1 px 邊框，橫向色段多。
+  - 上色程式在 [`vanilla_paint.py`](../art_spec_v7/models/vanilla_paint.py)，ssbrush 新增 `share_horizontal`（左右共用顏色）、`rim_steps`、`cluster_steps`、`paint_ramp`、`snap_to_palette`、`hue_ramp`。
+- **重畫範圍**（全部零重疊 UV、16 texel／格）：
+  - 巨蛋 ×6，縮小 12%：[`build_eggs_ssbrush.py`](../art_spec_v7/models/build_eggs_ssbrush.py)。棘刺蛋保留使用者的 UV，只縮小。
+  - 資源節點三種，底座凸出到鄰格：[`rebuild_resource_nodes.py`](../art_spec_v7/models/rebuild_resource_nodes.py)。蜂巢本體改成零件模型 `models/part/resource_node_hive_body.json`，由 `PartModel` 讀。
+  - 其餘 Prisma 機關：主控台、獎盃、閘門、不穩定牆、日晷門、導管。腳本是 [`rebake_prisma_devices.py`](../art_spec_v7/models/rebake_prisma_devices.py)，動畫貼圖的面不動。
+  - 光源改成兩格高的立式發射器，和諧鐘的環和球也重畫：[`build_tall_prisma.py`](../art_spec_v7/models/build_tall_prisma.py)。
+  - Gordo 陷阱 ×3，外觀寬 28／30／32 px，照 SR2 圖示：[`build_gordo_snares.py`](../art_spec_v7/models/build_gordo_snares.py)。
+- 對照圖：[`models_review/ssbrush_round/`](models_review/ssbrush_round/)（左邊是上一輪，右邊是這一輪）。
+- 測試：單元測試 84/85、GameTest 35/36。失敗的 `allElevenStoryStructureNbts…` 和 `biomes_registered` 都是地形那邊原本就壞的。
+- 已經沒有人用的舊貼圖（留著沒刪）：`prisma_brass`、`prisma_stone_dark`、`prisma_door`、`prisma_wall_core`、`prisma_conduit_off`、`prisma_copper`、`prisma_mirror`、`sr2_part_hive`、`gordo_snare_bowl`、`gordo_snare_{novice,advanced,master}_top`。

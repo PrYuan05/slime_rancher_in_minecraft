@@ -2,30 +2,66 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "core": "mcslime:block/prisma_wall_core",
-    "particle": "mcslime:block/prisma_wall_core",
-    "rainbow": "mcslime:block/prisma_rainbow"
+    "rainbow": "mcslime:block/prisma_rainbow",
+    "0": "mcslime:block/unstable_wall",
+    "particle": "mcslime:block/unstable_wall"
   },
   "elements": [
     {
       "faces": {
         "down": {
-          "texture": "#core"
+          "uv": [
+            0.25,
+            0.25,
+            3.75,
+            3.75
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#core"
+          "uv": [
+            4.0,
+            0.25,
+            7.5,
+            3.75
+          ],
+          "texture": "#0"
         },
         "north": {
-          "texture": "#core"
+          "uv": [
+            7.75,
+            0.25,
+            11.25,
+            3.75
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#core"
+          "uv": [
+            11.5,
+            0.25,
+            15.0,
+            3.75
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#core"
+          "uv": [
+            0.25,
+            4.0,
+            3.75,
+            7.5
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#core"
+          "uv": [
+            4.0,
+            4.0,
+            7.5,
+            7.5
+          ],
+          "texture": "#0"
         }
       },
       "from": [

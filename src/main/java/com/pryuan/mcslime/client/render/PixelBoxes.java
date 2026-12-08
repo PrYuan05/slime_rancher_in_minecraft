@@ -89,6 +89,36 @@ public final class PixelBoxes {
         }
     }
 
+    /**
+     * 軸對齊方塊，每面用指定的 UV（0..1，順序 south、north、east、west、up、down；null 的面不畫）。
+     * 給工法 H 打包好的零件貼圖用（見 {@link PartModel}）；UV 方向和原版方塊模型的預設 UV 一致。
+     */
+    public static void uvBox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
+                             float[][] uv, int light, int argb) {
+        uvFace(pose, vc, light, argb, uv[0], 0, 0, 1, x0, x1, -y1, -y0, 'x', 'y', z1);    // south
+        uvFace(pose, vc, light, argb, uv[1], 0, 0, -1, -x1, -x0, -y1, -y0, 'X', 'y', z0); // north
+        uvFace(pose, vc, light, argb, uv[2], 1, 0, 0, -z1, -z0, -y1, -y0, 'Z', 'y', x1);  // east
+        uvFace(pose, vc, light, argb, uv[3], -1, 0, 0, z0, z1, -y1, -y0, 'z', 'y', x0);   // west
+        uvFace(pose, vc, light, argb, uv[4], 0, 1, 0, x0, x1, z0, z1, 'x', 'z', y1);      // up
+        uvFace(pose, vc, light, argb, uv[5], 0, -1, 0, x0, x1, -z1, -z0, 'x', 'Z', y0);   // down
+    }
+
+    private static void uvFace(PoseStack.Pose pose, VertexConsumer vc, int light, int argb, float[] uv,
+                               int nx, int ny, int nz, float s0, float s1, float b0, float b1, char ua, char va, float fixed) {
+        if (uv == null) return;
+        float[][] c = {corner(ua, va, s0, b0, fixed), corner(ua, va, s0, b1, fixed),
+                corner(ua, va, s1, b1, fixed), corner(ua, va, s1, b0, fixed)};
+        float[][] t = {{uv[0], uv[1]}, {uv[0], uv[3]}, {uv[2], uv[3]}, {uv[2], uv[1]}};
+        for (int k = 0; k < 4; k++) {
+            vc.addVertex(pose, c[k][0] / 16f, c[k][1] / 16f, c[k][2] / 16f)
+                    .setColor(argb)
+                    .setUv(t[k][0], t[k][1])
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light)
+                    .setNormal(pose, nx, ny, nz);
+        }
+    }
+
     private static float mod16(float v) {
         float m = v % 16f;
         return m < 0 ? m + 16f : m;

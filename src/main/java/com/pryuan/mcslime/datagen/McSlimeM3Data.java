@@ -66,66 +66,10 @@ public final class McSlimeM3Data {
                     "royal_jelly", "wild_honey")
     );
 
-    // ---- 兩格高節點的幾何（第三批，照 SR2 遊戲模型；唯一來源是 docs/art_spec_v7/models/rebuild_resource_nodes.py，
-    //      用 --java 印出貼上）。間歇泉液柱與吊著的蜂巢由 ResourceNodeRenderer 畫，這裡只放物品模型用的靜態版本。----
-    private static final List<JsonObject> MINERAL_BASE = List.of(
-            box(1, 0, 2, 15, 6, 14, "rock"),
-            box(2, 0, 1, 14, 6, 2, "rock"),
-            box(2, 0, 14, 14, 6, 15, "rock"),
-            box(2, 6, 2, 14, 10, 14, "rock"),
-            box(3, 10, 3, 13, 13, 13, "rock"),
-            box(5, 13, 4, 11, 14, 12, "rock"),
-            box(13, 0, 13, 16, 2, 16, "rock"),
-            box(0, 0, 4, 1, 2, 8, "rock")
-    );
-    private static final List<JsonObject> GEYSER_BASE = List.of(
-            box(1, 0, 3, 15, 3, 13, "rock"),
-            box(3, 0, 1, 13, 3, 3, "rock"),
-            box(3, 0, 13, 13, 3, 15, "rock"),
-            box(2, 3, 3, 4, 6, 13, "rock"),
-            box(12, 3, 3, 14, 6, 13, "rock"),
-            box(4, 3, 2, 12, 6, 4, "rock"),
-            box(4, 3, 12, 12, 6, 14, "rock"),
-            box(2, 6, 5, 3, 7, 8, "rock"),
-            box(13, 6, 9, 14, 7, 11, "rock"),
-            box(6, 6, 2, 9, 7, 3, "rock"),
-            box(8, 6, 13, 11, 7, 14, "rock"),
-            box(4, 3, 4, 12, 4, 12, "dark")
-    );
-    private static final List<JsonObject> HIVE_BASE = List.of(
-            box(11, 0, 5, 16, 2, 12, "wood"),
-            box(12, 0, 3, 14, 1, 5, "wood"),
-            box(13, 0, 12, 15, 1, 14, "wood"),
-            box(13, 0, 7, 16, 28, 10, "wood"),
-            box(5, 25, 7, 13, 28, 10, "wood"),
-            box(7, 22, 7, 9, 25, 9, "wood")
-    );
+    // ---- 兩格高節點的內容物幾何（第三批，照 SR2 遊戲模型；唯一來源是 docs/art_spec_v7/models/rebuild_resource_nodes.py，
+    //      用 --java 印出貼上）。外殼與物品模型是手寫資源（見 buildNodeBase）。----
     private static final List<JsonObject> GEYSER_POOL = List.of(
             box(4, 4, 4, 12, 5, 12, "res")
-    );
-    private static final List<JsonObject> GEYSER_COLUMN_STATIC = List.of(
-            box(6, 5, 6, 10, 26, 10, "res"),
-            box(4, 26, 4, 12, 28, 12, "res"),
-            box(3, 22, 3, 4, 26, 13, "res"),
-            box(12, 22, 3, 13, 26, 13, "res"),
-            box(4, 22, 3, 12, 26, 4, "res"),
-            box(4, 22, 12, 12, 26, 13, "res")
-    );
-    private static final List<JsonObject> HIVE_BODY = List.of(
-            box(6, 20, 6, 10, 22, 10, "hive"),
-            box(4, 17, 4, 12, 20, 12, "hive"),
-            box(3, 12, 3, 13, 17, 13, "hive"),
-            box(4, 9, 4, 12, 12, 12, "hive"),
-            box(5, 7, 5, 11, 9, 11, "hive"),
-            box(7, 6, 7, 9, 7, 9, "hive"),
-            box(7, 13, 13, 9, 15, 14, "dark")
-    );
-    private static final List<JsonObject> HIVE_HONEY = List.of(
-            box(3, 8, 3, 13, 11, 13, "res"),
-            box(4, 6, 6, 5, 8, 7, "res"),
-            box(11, 5, 9, 12, 8, 10, "res"),
-            box(7, 3, 7, 9, 6, 9, "res"),
-            box(2, 9, 8, 3, 14, 10, "res")
     );
     private static final List<JsonObject> MINERAL_CRYSTAL = List.of(
             box(6, 13, 6, 10, 27, 10, "res"),
@@ -188,16 +132,6 @@ public final class McSlimeM3Data {
         };
     }
 
-    /** Empty shell of a node: what is left after harvesting (lower half; drawn up to y=32). */
-    private static List<JsonObject> baseElements(String id) {
-        return switch (id) {
-            case "resource_node_mineral" -> MINERAL_BASE;
-            case "resource_node_geyser" -> GEYSER_BASE;
-            case "resource_node_hive" -> HIVE_BASE;
-            default -> throw new IllegalArgumentException("Unknown node id: " + id);
-        };
-    }
-
     /** The baked (non-animated) contents of a charged node; the hive's honey is drawn by the renderer. */
     private static List<JsonObject> contentElements(String id, String res) {
         return switch (id) {
@@ -205,12 +139,6 @@ public final class McSlimeM3Data {
             case "resource_node_geyser" -> GEYSER_POOL;
             default -> List.of();
         };
-    }
-
-    private static Map<String, String> baseTextures(String id) {
-        return id.equals("resource_node_hive")
-                ? Map.of("wood", "sr2_part_wood", "hive", "sr2_part_hive", "dark", "sr2_part_dark")
-                : Map.of("rock", "sr2_part_rock", "dark", "sr2_part_dark");
     }
 
     private static String defaultContentTexture(String id) {
@@ -225,8 +153,18 @@ public final class McSlimeM3Data {
         return id.equals("resource_node_hive") ? "sr2_part_wood" : "sr2_part_rock";
     }
 
+    /**
+     * 外殼與物品用的完整模型是手寫資源（工法 H 打包的零重疊 UV，src/main/resources 的 {@code <id>_shell}、{@code <id>_full}，
+     * 由 docs/art_spec_v7/models/rebuild_resource_nodes.py 產生）；這裡只寫指過去的 parent。
+     */
+    private static JsonObject parentOnly(String model) {
+        JsonObject m = new JsonObject();
+        m.addProperty("parent", McSlimeMod.MODID + ":block/" + model);
+        return m;
+    }
+
     private static JsonObject buildNodeBase(String id) {
-        return buildBlockModel(particleTexture(id), baseTextures(id), baseElements(id));
+        return parentOnly(id + "_shell");
     }
 
     /** Upper half: no geometry (the lower half's model reaches y=32), only a particle texture. */
@@ -245,15 +183,7 @@ public final class McSlimeM3Data {
 
     /** Full node (shell + default contents + static copies of the animated parts) for the inventory item. */
     private static JsonObject buildNodeModel(String id) {
-        Map<String, String> tex = new java.util.HashMap<>(baseTextures(id));
-        tex.put("res", defaultContentTexture(id));
-        List<JsonObject> els = new ArrayList<>(baseElements(id));
-        switch (id) {
-            case "resource_node_mineral" -> els.addAll(MINERAL_CRYSTAL);
-            case "resource_node_geyser" -> { els.addAll(GEYSER_POOL); els.addAll(GEYSER_COLUMN_STATIC); }
-            default -> { els.addAll(HIVE_BODY); els.addAll(HIVE_HONEY); }
-        }
-        return buildBlockModel(particleTexture(id), tex, els);
+        return parentOnly(id + "_full");
     }
 
     private static JsonObject part(String model, JsonObject when) {

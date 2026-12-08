@@ -1,32 +1,47 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "brass": "mcslime:block/prisma_brass",
-    "dark": "mcslime:block/prisma_stone_dark",
-    "particle": "mcslime:block/prisma_conduit_off",
-    "pipe": "mcslime:block/prisma_conduit_off",
-    "stone": "mcslime:block/prisma_stone"
+    "0": "mcslime:block/energy_conduit_off",
+    "particle": "mcslime:block/energy_conduit_off"
   },
   "elements": [
     {
       "faces": {
-        "down": {
-          "texture": "#pipe"
-        },
         "east": {
-          "texture": "#pipe"
+          "uv": [
+            9.25,
+            0.25,
+            10.75,
+            1.75
+          ],
+          "texture": "#0"
         },
         "north": {
-          "texture": "#pipe"
+          "uv": [
+            11.0,
+            0.25,
+            12.5,
+            1.75
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#pipe"
-        },
-        "up": {
-          "texture": "#pipe"
+          "uv": [
+            12.75,
+            0.25,
+            14.25,
+            1.75
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#pipe"
+          "uv": [
+            0.25,
+            2.5,
+            1.75,
+            4.0
+          ],
+          "texture": "#0"
         }
       },
       "from": [
@@ -43,22 +58,58 @@
     {
       "faces": {
         "down": {
-          "texture": "#brass"
+          "uv": [
+            0.25,
+            0.25,
+            2.25,
+            2.25
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#brass"
+          "uv": [
+            2.0,
+            5.75,
+            4.0,
+            6.0
+          ],
+          "texture": "#0"
         },
         "north": {
-          "texture": "#brass"
+          "uv": [
+            4.25,
+            5.75,
+            6.25,
+            6.0
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#brass"
+          "uv": [
+            6.5,
+            5.75,
+            8.5,
+            6.0
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#brass"
+          "uv": [
+            2.5,
+            0.25,
+            4.5,
+            2.25
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#brass"
+          "uv": [
+            8.75,
+            5.75,
+            10.75,
+            6.0
+          ],
+          "texture": "#0"
         }
       },
       "from": [
@@ -75,22 +126,58 @@
     {
       "faces": {
         "down": {
-          "texture": "#brass"
+          "uv": [
+            4.75,
+            0.25,
+            6.75,
+            2.25
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#brass"
+          "uv": [
+            11.0,
+            5.75,
+            13.0,
+            6.0
+          ],
+          "texture": "#0"
         },
         "north": {
-          "texture": "#brass"
+          "uv": [
+            13.25,
+            5.75,
+            15.25,
+            6.0
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#brass"
+          "uv": [
+            0.25,
+            7.0,
+            2.25,
+            7.25
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#brass"
+          "uv": [
+            7.0,
+            0.25,
+            9.0,
+            2.25
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#brass"
+          "uv": [
+            2.5,
+            7.0,
+            4.5,
+            7.25
+          ],
+          "texture": "#0"
         }
       },
       "from": [

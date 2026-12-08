@@ -8,7 +8,13 @@
 
 方塊本身是上下兩格（HALF=lower/upper），模型都掛在下格、畫到 y=32；上格只有碰撞與外框。
 
-幾何的唯一來源是本檔；`McSlimeM3Data.java` 的對應方法要和這裡一致（`--java` 印出可貼上的 Java）。
+2026-12-09（使用者：「礦物節點、間歇泉…的外觀可以凸出到旁邊的格子」「你的材質請用新工具 tools/ssbrush_baker.py」）：
+- 礦物的圓石、間歇泉的石盆加寬到 24 px（往四周各凸 4 px，只有外觀；碰撞仍是 1×2 格）。
+- 外殼（_shell）、物品用的完整模型（_full）、蜂巢本體（renderer 畫的零件 models/part/resource_node_hive_body）
+  都用工法 H：零重疊 UV＋世界座標著色。內容物仍用動畫貼圖 node_res_*（不打包）。
+- 外殼與完整模型是手寫資源（src/main/resources），datagen 的 _base 與物品模型只寫 {"parent": ...} 指過去。
+
+內容物幾何的唯一來源是本檔；`McSlimeM3Data.java` 的對應方法要和這裡一致（`--java` 印出可貼上的 Java）。
 本機不跑 runData（會重產整個 src/generated，可能蓋到其他 session 的產出），所以直接寫
 src/generated 底下的 resource_node_* 模型與 blockstate。
 
@@ -22,35 +28,49 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
+
+sys.path.insert(0, 'tools')
+import ssbrush_baker as sb  # noqa: E402
+
 GEN = Path('src/generated/resources/assets/mcslime')
+RES = Path('src/main/resources/assets/mcslime')
 BACKUP = Path('.texture_backups/2026-12-08_batch3_nodes_prisma_eggs')
+BACKUP_H = Path('.texture_backups/2026-12-09_nodes_ssbrush')
+PREVIEW = Path('build/previews/nodes_ssbrush')
 
 # (x1, y1, z1, x2, y2, z2, 貼圖鍵[, 軸, 角度, ox, oy, oz])
 BASE = {
-    # 圓石：寬底、往上收，頂上一塊小蓋，左側一顆小石
+    # 圓石：寬 24 px（往四周凸 4 px）的八角大石，往上收，頂上一塊小蓋，兩側小石
     'resource_node_mineral': [
-        (1, 0, 2, 15, 6, 14, 'rock'),
-        (2, 0, 1, 14, 6, 2, 'rock'),
-        (2, 0, 14, 14, 6, 15, 'rock'),
-        (2, 6, 2, 14, 10, 14, 'rock'),
-        (3, 10, 3, 13, 13, 13, 'rock'),
-        (5, 13, 4, 11, 14, 12, 'rock'),
-        (13, 0, 13, 16, 2, 16, 'rock'),
-        (0, 0, 4, 1, 2, 8, 'rock'),
+        (-4, 0, 0, 20, 5, 16, 'rock'),
+        (-2, 0, -3, 18, 5, 0, 'rock'),
+        (-2, 0, 16, 18, 5, 19, 'rock'),
+        (-2, 5, 1, 18, 10, 15, 'rock'),
+        (0, 5, -1, 16, 10, 1, 'rock'),
+        (0, 5, 15, 16, 10, 17, 'rock'),
+        (1, 10, 2, 15, 13, 14, 'rock'),
+        (2, 10, 1, 14, 13, 2, 'rock'),
+        (2, 10, 14, 14, 13, 15, 'rock'),
+        (4, 13, 4, 12, 14, 12, 'rock'),
+        (19, 0, -4, 23, 3, 0, 'rock'),
+        (-7, 0, 12, -4, 2, 16, 'rock'),
     ],
-    # 十字土丘＋四面口壁＋口緣小凸起，口底暗色
+    # 十字土丘（24 px）＋四面口壁＋口緣小凸起，口底暗色
     'resource_node_geyser': [
-        (1, 0, 3, 15, 3, 13, 'rock'),
-        (3, 0, 1, 13, 3, 3, 'rock'),
-        (3, 0, 13, 13, 3, 15, 'rock'),
-        (2, 3, 3, 4, 6, 13, 'rock'),
-        (12, 3, 3, 14, 6, 13, 'rock'),
-        (4, 3, 2, 12, 6, 4, 'rock'),
-        (4, 3, 12, 12, 6, 14, 'rock'),
-        (2, 6, 5, 3, 7, 8, 'rock'),
-        (13, 6, 9, 14, 7, 11, 'rock'),
-        (6, 6, 2, 9, 7, 3, 'rock'),
-        (8, 6, 13, 11, 7, 14, 'rock'),
+        (-4, 0, 2, 20, 3, 14, 'rock'),
+        (-2, 0, -2, 18, 3, 2, 'rock'),
+        (-2, 0, 14, 18, 3, 18, 'rock'),
+        (2, 0, -4, 14, 3, -2, 'rock'),
+        (2, 0, 18, 14, 3, 20, 'rock'),
+        (0, 3, 1, 4, 7, 15, 'rock'),
+        (12, 3, 1, 16, 7, 15, 'rock'),
+        (4, 3, 0, 12, 7, 4, 'rock'),
+        (4, 3, 12, 12, 7, 16, 'rock'),
+        (0, 7, 4, 2, 8, 8, 'rock'),
+        (14, 7, 9, 16, 8, 12, 'rock'),
+        (5, 7, 0, 9, 8, 2, 'rock'),
+        (8, 7, 14, 12, 8, 16, 'rock'),
         (4, 3, 4, 12, 4, 12, 'dark'),
     ],
     # 彎鉤木架（立在東側，蜂巢在旁邊吊著）：根、立柱、往西伸的橫臂、吊柄
@@ -58,9 +78,9 @@ BASE = {
         (11, 0, 5, 16, 2, 12, 'wood'),
         (12, 0, 3, 14, 1, 5, 'wood'),
         (13, 0, 12, 15, 1, 14, 'wood'),
-        (13, 0, 7, 16, 28, 10, 'wood'),
-        (5, 25, 7, 13, 28, 10, 'wood'),
-        (7, 22, 7, 9, 25, 9, 'wood'),
+        (13, 0, 7, 16, 30, 10, 'wood'),
+        (5, 27, 7, 13, 30, 10, 'wood'),
+        (7, 22, 7, 9, 27, 9, 'wood'),
     ],
 }
 
@@ -218,18 +238,142 @@ def blockstate(nid):
     return {'multipart': parts}
 
 
+# ------------------------------------------------------------------ 工法 H：外殼與蜂巢本體
+def rgb(hx):
+    hx = hx.lstrip('#')
+    return np.array([int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+
+
+sys.path.insert(0, 'docs/art_spec_v7/models')
+import vanilla_paint as vp  # noqa: E402
+
+
+def cell_hash(pos, cell, seed, axes=(0, 1, 2)):
+    q = np.floor(pos / cell).astype(np.int64)
+    k = (73856093, 19349663, 83492791)
+    h = np.full(pos.shape[:-1], seed * 2654435761, dtype=np.int64)
+    for a in axes:
+        h ^= q[..., a] * k[a]
+    return (h & 0xFFFF) / 65535.0
+
+
+def paint_parts(cv, keymap, seed):
+    """原版式著色（vanilla_paint）：石頭頂上長苔、側面幾道裂縫；木頭直紋；蜂巢橫條紋。"""
+    ys = cv.pos[..., 1]
+    keymap = keymap.copy()
+    rock = cv.mask & (keymap == 'rock')
+    moss = rock & (cv.nrm[..., 1] > 0.5) & (cell_hash(cv.pos, 2.0, seed + 3) < 0.5)
+    keymap[moss] = 'moss'
+    wood = cv.mask & (keymap == 'wood')
+    grain = np.where(wood & (cell_hash(cv.pos, 1.0, seed + 5, axes=(0, 2)) < 0.3) & (np.abs(cv.nrm[..., 1]) < 0.5), -1, 0)
+    hive = cv.mask & (keymap == 'hive')
+    stripes = np.where(hive & ((np.floor(ys / 2) % 2) == 0), -2, 0)
+    vp.paint(cv, keymap, seed, extra_steps={'wood': grain, 'hive': stripes})
+    if rock.any():
+        for eye in ((1, 0.4, 1), (-1, 0.4, -1), (1, 0.4, -1), (-1, 0.4, 1)):
+            for (a, b) in (((-6, 1), (-2, 4)), ((3, -1), (6, 3))):
+                cv.screen_space_brush(eye, (8, 5, 8), a, b, 0.55, vp.rgb('#463b33'), opacity=0.9, hardness=0.8,
+                                      where=keymap == 'rock')
+    vp.finish(cv, keymap, seed)
+
+
+def keymap_of(cv, specs):
+    keys = np.array([s[6] for s in specs], dtype=object)
+    return np.where(cv.owner >= 0, keys[np.maximum(cv.owner, 0)], '')
+
+
+def bake(specs, seed, name, tex_ref):
+    white = {'parent': 'minecraft:block/block', 'elements': [element(s) for s in specs]}
+    cubes = sb.parse_mc_model(white)
+    removed = sb.cull_hidden_faces(cubes)
+    rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
+    cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
+    paint_parts(cv, keymap_of(cv, specs), seed)
+    m = sb.write_uvs_back_to_model(white, rects, W, H, tex_ref, removed)
+    sb.render_preview(cv, PREVIEW / f'{name}.png', f'{name} {W}x{H} faces={len(rects)} culled={len(removed)}',
+                      center=(8, 12, 8), span=40, px_per_unit=6)
+    return m, cv.to_image()
+
+
+def mod16_uv(frm, to, face):
+    x1, y1, z1 = frm
+    x2, y2, z2 = to
+    if face in ('east', 'west'):
+        u0, w = z1 % 16, z2 - z1
+    else:
+        u0, w = x1 % 16, x2 - x1
+    if face in ('up', 'down'):
+        v0, h = z1 % 16, z2 - z1
+    else:
+        v0, h = (-y2) % 16, min(16, y2 - y1)
+    u0, v0 = min(u0, 16 - w), min(v0, 16 - h)
+    return [u0, v0, u0 + w, v0 + h]
+
+
+def hand_outputs():
+    """src/main/resources 底下的手寫資源：外殼、蜂巢本體零件、物品用的完整模型。"""
+    out = {}
+    B = 'mcslime:block/'
+    shells = {}
+    for i, nid in enumerate(BASE):
+        m, img = bake(BASE[nid], 41 + i, f'{nid}_shell', B + f'{nid}_shell')
+        out[f'models/block/{nid}_shell.json'] = m
+        out[f'textures/block/{nid}_shell.png'] = img
+        shells[nid] = m
+    body, body_img = bake(HIVE_BODY, 57, 'resource_node_hive_body', B + 'resource_node_hive_body')
+    body.pop('parent', None)
+    out['models/part/resource_node_hive_body.json'] = body
+    out['textures/block/resource_node_hive_body.png'] = body_img
+    for nid in BASE:
+        full = json.loads(json.dumps(shells[nid]))
+        full['textures']['res'] = B + DEFAULT_RES[nid]
+        extra = {'resource_node_mineral': MINERAL_SHAPES['crystal'],
+                 'resource_node_geyser': GEYSER_POOL + GEYSER_COLUMN_STATIC,
+                 'resource_node_hive': HIVE_HONEY}[nid]
+        for s in extra:
+            el = element(s)
+            if True:                        # 高過 16 px 的內容物：UV 取 mod 16，並收在 0..16 裡（物品模型的一面不能跨過貼圖邊界）
+                for f, d in el['faces'].items():
+                    d['uv'] = mod16_uv(el['from'], el['to'], f)
+            full['elements'].append(el)
+        if nid == 'resource_node_hive':
+            full['textures']['body'] = B + 'resource_node_hive_body'
+            for el in body['elements']:
+                el = json.loads(json.dumps(el))
+                for f in el['faces'].values():
+                    f['texture'] = '#body'
+                full['elements'].append(el)
+        out[f'models/block/{nid}_full.json'] = full
+    return out
+
+
+def write_hand(files, dry):
+    for rel, d in files.items():
+        f = RES / rel
+        if dry:
+            continue
+        if f.exists():
+            b = BACKUP_H / rel
+            if not b.exists():
+                b.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, b)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if hasattr(d, 'save'):
+            d.save(f)
+        else:
+            f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+
 def outputs():
     out = {}
     for nid in BASE:
-        out[f'models/block/{nid}_base.json'] = model(PARTICLE[nid], BASE_TEX[nid], BASE[nid])
+        out[f'models/block/{nid}_base.json'] = {'parent': f'mcslime:block/{nid}_shell'}
         out[f'models/block/{nid}_upper.json'] = model(PARTICLE[nid], {}, [])
         if nid != 'resource_node_hive':
             for r in ['unset'] + NODE_CONTENTS[nid]:
                 t = DEFAULT_RES[nid] if r == 'unset' else 'node_res_' + r
                 out[f'models/block/{nid}_contents_{r}.json'] = model(t, {'res': t}, contents(nid, r))
-        tex = dict(BASE_TEX[nid])
-        tex['res'] = DEFAULT_RES[nid]
-        out[f'models/block/{nid}.json'] = model(PARTICLE[nid], tex, item_elements(nid))
+        out[f'models/block/{nid}.json'] = {'parent': f'mcslime:block/{nid}_full'}
         out[f'blockstates/{nid}.json'] = blockstate(nid)
     return out
 
@@ -249,10 +393,11 @@ def check():
     groups = list(BASE.values()) + list(MINERAL_SHAPES.values()) + [GEYSER_POOL, GEYSER_COLUMN_STATIC,
                                                                     HIVE_BODY, HIVE_HONEY]
     for specs in groups:
+        over = any(specs is v for v in BASE.values())   # 外殼可以凸出到鄰格（外觀）
         for s in specs:
             for i, v in enumerate(s[:6]):
-                lim = 32 if i in (1, 4) else 16
-                assert float(v).is_integer() and 0 <= v <= lim, s
+                lo, lim = (0, 32) if i in (1, 4) else ((-8, 24) if over else (0, 16))
+                assert float(v).is_integer() and lo <= v <= lim, s
             assert s[3] > s[0] and s[4] > s[1] and s[5] > s[2], s
             if len(s) > 7:
                 assert s[8] in (-45, -22.5, 22.5, 45), s
@@ -261,9 +406,7 @@ def check():
 def main():
     check()
     if '--java' in sys.argv:
-        named = {'MINERAL_BASE': BASE['resource_node_mineral'], 'GEYSER_BASE': BASE['resource_node_geyser'],
-                 'HIVE_BASE': BASE['resource_node_hive'], 'GEYSER_POOL': GEYSER_POOL,
-                 'GEYSER_COLUMN_STATIC': GEYSER_COLUMN_STATIC, 'HIVE_BODY': HIVE_BODY, 'HIVE_HONEY': HIVE_HONEY}
+        named = {'GEYSER_POOL': GEYSER_POOL}   # 外殼、蜂巢、物品模型是手寫資源，Java 只留內容物
         named.update({f'MINERAL_{k.upper()}': v for k, v in MINERAL_SHAPES.items()})
         for name, specs in named.items():
             print(f'    private static final List<JsonObject> {name} = List.of(')
@@ -271,6 +414,8 @@ def main():
             print('    );')
         return
     dry = '--dry-run' in sys.argv
+    PREVIEW.mkdir(parents=True, exist_ok=True)
+    write_hand(hand_outputs(), dry)
     stale = [p for p in (GEN / 'models/block').glob('resource_node_hive_contents_*.json')]
     files = outputs()
     for rel, d in files.items():

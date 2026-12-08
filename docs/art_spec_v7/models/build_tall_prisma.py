@@ -26,6 +26,8 @@ from PIL import Image
 ROOT = Path('.')
 sys.path.insert(0, str(ROOT / 'tools'))
 import ssbrush_baker as sb  # noqa: E402
+sys.path.insert(0, str(ROOT / 'docs/art_spec_v7/models'))
+import vanilla_paint as vp  # noqa: E402
 
 RES = ROOT / 'src/main/resources/assets/mcslime'
 TEX = RES / 'textures/block'
@@ -49,15 +51,7 @@ def rgb(hx):
     return tuple(int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
-# 材質固有色（低／高兩端，依世界 y 漸層；亮部往暖、暗部往冷）
-MAT = {
-    'dark': (rgb('#3b3550'), rgb('#5a5274')),      # 暗紫石底座
-    'stone': (rgb('#6f6a88'), rgb('#a29dbb')),     # Labyrinth 淺灰紫石
-    'brass': (rgb('#8a5a1c'), rgb('#e2b54a')),     # 黃銅
-    'glow': (rgb('#3fc9e6'), rgb('#9ff4ff')),      # 底座發光環
-    'mirror': (rgb('#8fd8e6'), rgb('#d9fbff')),    # 鏡面（淡青玻璃）
-    'ball': (rgb('#b08423'), rgb('#e9c254')),      # 靶心球的金色上下蓋
-}
+# 材質色階在 vanilla_paint.MATS（同一種材質在每個模型上用同一條色階）
 
 
 def octagon_xz(x1, x2, z1, z2, y1, y2, key, cut=2):
@@ -93,6 +87,24 @@ ORB = [
 ]
 # 靶心貼圖的中心在 (7.5, 5.5)：各尺寸的側面用整數 UV 對準
 EYE_UV = {(8, 10): [4, 1, 12, 11], (10, 10): [3, 1, 13, 11], (10, 8): [3, 2, 13, 10], (8, 8): [4, 2, 12, 10]}
+
+# 光源（立式發射器，SR2 energyBeamEmitter；使用者 2026-12-09：「光源改站立」）：
+# 八角底座＋發光環、石柱、上半格的鏡箱；鏡片朝北（=FACING），中心 y=24 對準光束。鏡片用動畫貼圖 prisma_lens（不打包）。
+LIGHT_SOURCE = [
+    *octagon_xz(1, 15, 1, 15, 0, 3, 'dark'),
+    *octagon_xz(2, 14, 2, 14, 3, 4, 'glow'),
+    (4, 4, 4, 12, 14, 12, 'stone'),
+    (3, 8, 3, 13, 10, 13, 'brass'),
+    (3, 14, 4, 13, 16, 14, 'brass'),
+    (3, 16, 5, 13, 28, 14, 'stone'),          # 鏡箱
+    (3, 19, 3, 5, 29, 5, 'brass'), (11, 19, 3, 13, 29, 5, 'brass'),   # 鏡框
+    (5, 19, 3, 11, 21, 5, 'brass'), (5, 27, 3, 11, 29, 5, 'brass'),
+    (5, 21, 4, 11, 27, 5, 'dark', {'north': 'lens'}),                  # 鏡片
+    (2, 17, 7, 3, 27, 12, 'brass'), (13, 17, 7, 14, 27, 12, 'brass'),  # 兩側散熱鰭
+    (5, 18, 14, 11, 26, 15, 'dark'),          # 背後的通風口
+    (5, 28, 5, 11, 30, 12, 'dark'),
+    (7, 30, 7, 9, 32, 10, 'glow'),            # 頂上的小晶體
+]
 
 HARMONIZER_BASE = [
     *octagon_xz(3, 13, 3, 13, 1, 3, 'dark'),
@@ -143,15 +155,7 @@ def paint(cv: sb.ScreenSpaceCanvas, specs, seed: int):
         base, over = key_of[r.cube.idx]
         fid_key[rid] = over.get(r.face, base)
     keymap = np.where(cv.face_id >= 0, fid_key[np.maximum(cv.face_id, 0)], '')
-    ys = cv.pos[..., 1]
-    for k, (lo, hi) in MAT.items():
-        m = cv.mask & (keymap == k)
-        if not m.any():
-            continue
-        y0, y1 = ys[m].min(), ys[m].max()
-        cv.fill_vertical_gradient(y0 - 2, y1 + 2, lo, hi, where=m)
-        amt = {'dark': 0.07, 'stone': 0.06, 'brass': 0.05, 'glow': 0.03, 'mirror': 0.03, 'ball': 0.05}[k]
-        cv.world_noise(cell=2.0, amount=amt, seed=seed + len(k), where=m)
+    vp.paint(cv, keymap, seed)
     return keymap
 
 
@@ -163,7 +167,6 @@ def brass_sheen(cv, keymap):
 
 
 def finish(cv, path_png, model, rects, W, H, name, removed, skipped_tex: dict):
-    cv.quantize(28)
     out = sb.write_uvs_back_to_model(model, rects, W, H, B + name, removed)
     out['textures'].update(skipped_tex)
     out['textures']['particle'] = B + name
@@ -180,6 +183,7 @@ def bake(name, specs, seed, extra=None, skip=frozenset()):
     brass_sheen(cv, keymap)
     if extra:
         extra(cv, keymap)
+    vp.finish(cv, keymap, seed)
     return model, cubes, removed, rects, W, H, cv
 
 
@@ -196,29 +200,49 @@ def glow_ring(cv, keymap):
     cv.fill((0.62, 0.95, 1.0), where=m & ((np.floor(cv.pos[..., 0]) + np.floor(cv.pos[..., 2])) % 3 == 0))
 
 
-# ------------------------------------------------------------------ 16×16 球貼圖（和諧鐘）
-def orb_texture(color: str, state: str) -> Image.Image:
+# ------------------------------------------------------------------ 和諧鐘會轉的環＋球（BER 零件，工法 H）
+def symbol_image(color: str, on: bool) -> Image.Image:
     h, s, v = colorsys.rgb_to_hsv(*rgb(HARMONIZER_COLORS[color]))
-    on = state == 'on'
-    im = Image.new('RGBA', (16, 16))
-    px = im.load()
-    rng = np.random.default_rng(7)
-    for y in range(16):
-        for x in range(16):
-            # 球心在 (8, 11)：PixelBoxes 的 u=x mod 16、v=(−y) mod 16，正面中心正好落在這裡
-            d = np.hypot(x + 0.5 - 8, y + 0.5 - 11) / 7
-            lv = (0.95 if on else 0.62) - 0.28 * min(d, 1.2) + rng.uniform(-0.03, 0.03)
-            hh = (h + (0.03 if d < 0.4 else -0.04 * d)) % 1
-            r, g, b = colorsys.hsv_to_rgb(hh, min(0.9, s * (0.75 + 0.3 * d) * (1 if on else 0.7)), max(0.08, min(0.97, lv)))
-            px[x, y] = (round(r * 255), round(g * 255), round(b * 255), 255)
     hi = colorsys.hsv_to_rgb((h + 0.04) % 1, 0.25, 0.98 if on else 0.8)
-    for j, row in enumerate(SYMBOLS[color]):
+    rows = SYMBOLS[color]
+    im = Image.new('RGBA', (len(rows[0]), len(rows)))
+    for j, row in enumerate(rows):
         for i, ch in enumerate(row):
             if ch == '#':
-                px[4 + i, 9 + j] = tuple(round(c * 255) for c in hi) + (255,)
-    for (x, y) in ((6, 8), (5, 9)):   # 左上反光點
-        px[x, y] = (250, 252, 255, 255) if on else (205, 210, 220, 255)
+                im.putpixel((i, j), tuple(round(c * 255) for c in hi) + (255,))
     return im
+
+
+def bake_spin(color: str, state: str):
+    """環（黃銅）＋球（該色）打包成一張貼圖；5 色 × on／off 的幾何相同，UV 排法也相同。"""
+    on = state == 'on'
+    specs = [(*b, 'brass') for b in HARMONIZER_RING] + [(*b, 'orb') for b in HARMONIZER_SPHERE]
+    model = white_model(specs)
+    cubes = sb.parse_mc_model(model)
+    removed = sb.cull_hidden_faces(cubes)
+    rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
+    cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
+    keymap = paint(cv, specs, 51)
+    brass_sheen(cv, keymap)
+    orb = cv.mask & (keymap == 'orb')
+    h, s, v = colorsys.rgb_to_hsv(*rgb(HARMONIZER_COLORS[color]))
+    base = colorsys.hsv_to_rgb(h, s * (0.85 if on else 0.6), 0.9 if on else 0.5)
+    sym_rgb = colorsys.hsv_to_rgb((h + 0.04) % 1, 0.25, 0.98 if on else 0.78)
+    shine = (0.97, 0.98, 1.0) if on else (0.78, 0.8, 0.84)
+    orb_mat = vp.Mat('#%02x%02x%02x' % tuple(round(c * 255) for c in base), 0.1, rim=False, ground=False,
+                     up=0.15, down=0.15, extra=['#%02x%02x%02x' % tuple(round(c * 255) for c in sym_rgb),
+                                                 '#%02x%02x%02x' % tuple(round(c * 255) for c in shine)])
+    mats = {'orb': orb_mat}
+    # 球感：離球心越遠暗一階（階數，不是漸層）
+    d = np.linalg.norm(cv.pos - np.array([8.0, 21.0, 8.0]), axis=-1)
+    vp.paint(cv, keymap, 53, mats=mats, extra_steps={'orb': np.where(d > 4.6, -1, 0) + np.where(d < 3.2, 1, 0)})
+    sym = symbol_image(color, on)
+    for eye in ((0, 0, -1), (0, 0, 1)):           # 正面、背面各投一次符號
+        cv.project_image(sym, eye, (8, 21, 8), sym.width / 2, sym.height / 2, where=orb)
+    cv.screen_space_brush((-1, 1, -1), (8, 21, 8), (-1.5, 1.5), (-1.5, 1.5), 1.2, shine, opacity=0.9, hardness=0.8, where=orb)
+    vp.finish(cv, keymap, len(color), mats={**vp.MATS, **mats})
+    m = sb.write_uvs_back_to_model(model, rects, W, H, f'{B}harmonizer_spin_{color}_{state}', removed)
+    return m, cv
 
 
 # ------------------------------------------------------------------ 輸出
@@ -231,7 +255,7 @@ def write(path: Path, data):
         dst.parent.mkdir(parents=True, exist_ok=True)
         if not dst.exists():
             shutil.copy2(path, dst)
-    if isinstance(data, Image.Image):
+    if hasattr(data, 'save'):
         data.save(path)
     else:
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
@@ -287,6 +311,18 @@ def main():
     out['textures/block/light_orb.png'] = cv.to_image()
     sb.render_preview(cv, PREVIEW / 'light_orb.png', f'light_orb {W}x{H} faces={len(rects)} culled={len(removed)}', center=(8, 16, 8), span=40, px_per_unit=6)
 
+    # 光源
+    model, cubes, removed, rects, W, H, cv = bake('light_source', LIGHT_SOURCE, 29, extra=glow_ring, skip={'lens'})
+    ls = finish(cv, None, model, rects, W, H, 'light_source', removed, {'lens': f'{B}prisma_lens'})
+    for el in ls['elements']:
+        for f, d in el['faces'].items():
+            if d.get('texture') == '#lens':
+                d['uv'] = [5, 5, 11, 11]
+    ls['display'] = DISPLAY_TALL
+    out['models/block/light_source.json'] = ls
+    out['textures/block/light_source.png'] = cv.to_image()
+    sb.render_preview(cv, PREVIEW / 'light_source.png', f'light_source {W}x{H} faces={len(rects)} culled={len(removed)}', center=(8, 16, 8), span=40, px_per_unit=6)
+
     # 和諧鐘：方塊模型只有底座（打包），環＋球給 BER
     model, cubes, removed, rects, W, H, cv = bake('harmonizer_base', HARMONIZER_BASE, 37)
     hb = finish(cv, None, model, rects, W, H, 'harmonizer_base', removed, {})
@@ -296,15 +332,24 @@ def main():
     for c in HARMONIZER_COLORS:
         out[f'blockstates/harmonizer_{c}.json'] = {'variants': {
             'active=false': {'model': f'{B}harmonizer_base'}, 'active=true': {'model': f'{B}harmonizer_base'}}}
+        spin = None
         for st in ('off', 'on'):
-            out[f'textures/block/prisma_orb_{c}_{st}.png'] = orb_texture(c, st)
+            spin, scv = bake_spin(c, st)
+            out[f'textures/block/harmonizer_spin_{c}_{st}.png'] = scv.to_image()
+            out[f'textures/block/prisma_orb_{c}_{st}.png'] = None      # 舊的 16×16 球貼圖不再使用
+            if c == 'gold' and st == 'on':
+                sb.render_preview(scv, PREVIEW / 'harmonizer_spin.png', 'harmonizer_spin (gold on)',
+                                  center=(8, 22, 8), span=24, px_per_unit=10)
+        n_ring = len(HARMONIZER_RING)
+        for part, els in (('harmonizer_ring', spin['elements'][:n_ring]), ('harmonizer_sphere', spin['elements'][n_ring:])):
+            out[f'models/part/{part}.json'] = {'textures': {'0': f'{B}harmonizer_spin_gold_on', 'particle': f'{B}harmonizer_spin_gold_on'},
+                                               'elements': els}
         item = copy.deepcopy(hb)
-        item['textures'].update({'brass': f'{B}prisma_brass', 'orb': f'{B}prisma_orb_{c}_on'})
-        for key, boxes in (('brass', HARMONIZER_RING), ('orb', HARMONIZER_SPHERE)):
-            for bx in boxes:
-                frm, to = list(bx[:3]), list(bx[3:])
-                item['elements'].append({'from': frm, 'to': to, 'faces': {
-                    f: {'texture': '#' + key, 'uv': mod16_uv(frm, to, f)} for f in sb.FACES}})
+        item['textures']['spin'] = f'{B}harmonizer_spin_{c}_on'
+        for el in copy.deepcopy(spin['elements']):
+            for f in el['faces'].values():
+                f['texture'] = '#spin'
+            item['elements'].append(el)
         item['display'] = DISPLAY_TALL
         out[f'models/block/harmonizer_{c}_item.json'] = item
     for c in HARMONIZER_COLORS:            # 舊的 off／on 模型不再使用

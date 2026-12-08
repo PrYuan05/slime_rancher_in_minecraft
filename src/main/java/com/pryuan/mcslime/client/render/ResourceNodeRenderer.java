@@ -27,20 +27,17 @@ import org.jetbrains.annotations.Nullable;
  *   <li>間歇泉：液柱從口內噴到第二格，高度起伏，頂端散成傘狀水花；夢泡泡改成一顆顆泡泡往上飄。</li>
  *   <li>蜂巢：吊在木架上的條紋蜂巢輕輕擺動；充能時外面裹著蜜，底下有蜜滴落下。</li>
  * </ul>
- * 幾何和烘焙模型同一套像素格（16 texel／格），座標與 docs/art_spec_v7/models/rebuild_resource_nodes.py 一致。
+ * 幾何和烘焙模型同一套像素格（16 texel／格），座標與 docs/art_spec_v7/models/rebuild_resource_nodes.py 一致；
+ * 蜂巢本體讀那支腳本輸出的零件模型（{@link PartModel}）。
  * 礦物節點不需要畫東西（晶體閃爍靠 .mcmeta，閃光靠方塊的 animateTick 粒子）。
  */
 public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlockEntity, ResourceNodeRenderer.RenderState> {
-    private static final Identifier HIVE = PixelBoxes.blockTexture("sr2_part_hive");
-    private static final Identifier DARK = PixelBoxes.blockTexture("sr2_part_dark");
+    /** 蜂巢本體：工法 H 打包的零件（models/part/resource_node_hive_body.json，rebuild_resource_nodes.py 產生）。 */
+    private static final Identifier HIVE_BODY_TEX = PixelBoxes.blockTexture("resource_node_hive_body");
     private static final int OPAQUE = 0xFFFFFFFF;
     private static final int LIQUID = 0xE6FFFFFF;
 
-    // 蜂巢本體（吊點在 (8, 22, 8)）與蜜，像素座標
-    private static final int[][] HIVE_BODY = {
-            {6, 20, 6, 10, 22, 10}, {4, 17, 4, 12, 20, 12}, {3, 12, 3, 13, 17, 13},
-            {4, 9, 4, 12, 12, 12}, {5, 7, 5, 11, 9, 11}, {7, 6, 7, 9, 7, 9}};
-    private static final int[] HIVE_DOOR = {7, 13, 13, 9, 15, 14};
+    // 蜂巢的蜜（吊點在 (8, 22, 8)），像素座標
     private static final int[][] HIVE_HONEY = {
             {3, 8, 3, 13, 11, 13}, {4, 6, 6, 5, 8, 7}, {11, 5, 9, 12, 8, 10}, {7, 3, 7, 9, 6, 9}, {2, 9, 8, 3, 14, 10}};
 
@@ -142,11 +139,8 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         poseStack.rotateDegrees(Axis.XP, Mth.sin(t * 0.9F + s.phase) * 3.0F);
         poseStack.rotateDegrees(Axis.ZP, Mth.sin(t * 0.7F + s.phase * 1.3F) * 3.0F);
         poseStack.translate(-0.5, -22.0 / 16.0, -0.5);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(HIVE), (pose, vc) -> {
-            for (int[] b : HIVE_BODY) PixelBoxes.box(pose, vc, b[0], b[1], b[2], b[3], b[4], b[5], light, 0, 1, OPAQUE);
-        });
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(DARK), (pose, vc) ->
-                PixelBoxes.box(pose, vc, HIVE_DOOR[0], HIVE_DOOR[1], HIVE_DOOR[2], HIVE_DOOR[3], HIVE_DOOR[4], HIVE_DOOR[5], light, 0, 1, OPAQUE));
+        PartModel body = PartModel.get("resource_node_hive_body");
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(HIVE_BODY_TEX), (pose, vc) -> body.render(pose, vc, light, OPAQUE));
         if (s.charged) {
             Identifier tex = resTexture(s.resource, "node_res_wild_honey");
             int frames = PixelBoxes.frames(tex);
