@@ -116,6 +116,9 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUTE_A_PORTAL_DWELL =
             TEST_FUNCTIONS.register("route_a_portal_dwell", () -> McSlimeGameTests::testRouteAPortalDwell);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUTE_A_MOONDEW_FLOWER =
+            TEST_FUNCTIONS.register("route_a_moondew_flower", () -> McSlimeGameTests::testRouteAMoondewFlower);
+
     /** Every Gordo shrine template loads, holds exactly one Gordo of its species and a treasure pod facing the same way. */
     private static void testGordoShrines(GameTestHelper helper) {
         String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
@@ -842,6 +845,61 @@ public final class McSlimeGameTests {
         // route A M2: the dwell / cooldown portal link runs ~210 ticks
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
+    }
+
+    /**
+     * Route A M3 moondew flower: a closed bud by day; night opens it with one drop of nectar; using it drops one Moondew
+     * Nectar and leaves it picked (a second use gives nothing) until day closes it and the next night fills it again;
+     * breaking it drops nothing.
+     */
+    private static void testRouteAMoondewFlower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos base = new BlockPos(2, 1, 2), rel = base.above();
+        helper.setBlock(base, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var flower = com.pryuan.mcslime.block.MoondewFlowerBlock.class;
+        net.minecraft.world.level.block.state.BlockState closed = McSlimeBlocks.MOONDEW_FLOWER.get().defaultBlockState();
+        if (closed.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.OPEN) || closed.getLightEmission() != 0) {
+            helper.fail("the moondew flower starts open or glowing");
+            return;
+        }
+        net.minecraft.world.level.block.state.BlockState open = com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(closed, true);
+        helper.setBlock(rel, open);
+        BlockPos abs = helper.absolutePos(rel);
+        if (!flower.isInstance(level.getBlockState(abs).getBlock()) || level.getBlockState(abs).getLightEmission() != 10) {
+            helper.fail("an open moondew flower with nectar should stand on stone and glow 10");
+            return;
+        }
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestMoondew"));
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                net.minecraft.core.Direction.UP, abs, false);
+        var first = level.getBlockState(abs).useWithoutItem(level, sp, hit);
+        var second = level.getBlockState(abs).useWithoutItem(level, sp, hit);
+        net.minecraft.world.level.block.state.BlockState picked = level.getBlockState(abs);
+        var box = new net.minecraft.world.phys.AABB(abs).inflate(2);
+        long nectar = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).stream()
+                .filter(e -> e.getItem().is(com.pryuan.mcslime.registry.McSlimeItems.MOONDEW_NECTAR.get()))
+                .mapToLong(e -> e.getItem().getCount()).sum();
+        if (!first.consumesAction() || second.consumesAction() || nectar != 1) {
+            helper.fail("picking an open flower should drop exactly one Moondew Nectar (got " + nectar + ", first " + first + ", second " + second + ")");
+            return;
+        }
+        if (!picked.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.OPEN) || picked.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.NECTAR)) {
+            helper.fail("a picked flower should stay open without nectar until day");
+            return;
+        }
+        net.minecraft.world.level.block.state.BlockState day = com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(picked, false);
+        net.minecraft.world.level.block.state.BlockState nextNight = com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(day, true);
+        if (day.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.OPEN) || !nextNight.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.NECTAR)) {
+            helper.fail("day should close the flower and the next night fill it again");
+            return;
+        }
+        if (!net.minecraft.world.level.block.Block.getDrops(open, level, abs, null).isEmpty()) {
+            helper.fail("breaking a moondew flower should drop nothing (it cannot be farmed)");
+            return;
+        }
+        helper.succeed();
     }
 
     /**

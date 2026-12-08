@@ -152,6 +152,7 @@ public final class TerrainKitBuilder {
         m.put(Mat.SPRUCE_LOG, Blocks.SPRUCE_LOG.defaultBlockState());
         m.put(Mat.FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
         m.put(Mat.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
+        m.put(Mat.MOONDEW, McSlimeBlocks.MOONDEW_FLOWER.get().defaultBlockState());
 
         // route A M2 (blueprint 1.2): no bare vanilla / dyed-terracotta ground on Ember Valley and Powderfall any more;
         // these override the entries above (later puts win). Starlight's own rocks wait for M3.
