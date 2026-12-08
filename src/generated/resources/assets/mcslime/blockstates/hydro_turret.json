@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "mcslime:block/hydro_turret",
+      "y": 90
+    },
+    "facing=north": {
       "model": "mcslime:block/hydro_turret"
+    },
+    "facing=south": {
+      "model": "mcslime:block/hydro_turret",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mcslime:block/hydro_turret",
+      "y": 270
     }
   }
 }

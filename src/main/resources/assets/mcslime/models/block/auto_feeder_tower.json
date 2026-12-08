@@ -8,8 +8,8 @@
     "lime_light": "mcslime:block/lime_light",
     "navy_vent": "mcslime:block/navy_vent",
     "port_ring": "mcslime:block/port_ring",
-    "feeder_panel": "mcslime:block/feeder_panel",
-    "particle": "mcslime:block/cream_stave"
+    "particle": "mcslime:block/cream_stave",
+    "panels": "mcslime:block/auto_feeder_tower_panels"
   },
   "elements": [
     {
@@ -3510,113 +3510,54 @@
       ],
       "to": [
         13,
-        16,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cream_panel",
-          "uv": [
-            3.0,
-            0.0,
-            13.0,
-            10.0
-          ]
-        },
-        "south": {
-          "texture": "#feeder_panel",
-          "uv": [
-            3.0,
-            0.0,
-            13.0,
-            10.0
-          ]
-        },
-        "east": {
-          "texture": "#cream_panel",
-          "uv": [
-            0.0,
-            0.0,
-            4.0,
-            10.0
-          ]
-        },
-        "west": {
-          "texture": "#cream_panel",
-          "uv": [
-            12.0,
-            0.0,
-            16.0,
-            10.0
-          ]
-        },
-        "down": {
-          "texture": "#cream_panel",
-          "uv": [
-            3.0,
-            0.0,
-            13.0,
-            4.0
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        16,
-        12.0
-      ],
-      "to": [
-        13,
         21.0,
         16.0
       ],
       "faces": {
-        "north": {
-          "texture": "#cream_panel",
-          "uv": [
-            3.0,
-            11.0,
-            13.0,
-            16.0
-          ]
-        },
         "south": {
-          "texture": "#feeder_panel",
           "uv": [
-            3.0,
-            11.0,
-            13.0,
-            16.0
-          ]
+            0.5,
+            0.5,
+            5.5,
+            8.0
+          ],
+          "texture": "#panels"
         },
         "east": {
-          "texture": "#cream_panel",
           "uv": [
-            0.0,
-            11.0,
-            4.0,
-            16.0
-          ]
+            6.0,
+            0.5,
+            8.0,
+            8.0
+          ],
+          "texture": "#panels"
         },
         "west": {
-          "texture": "#cream_panel",
           "uv": [
-            12.0,
-            11.0,
-            16.0,
-            16.0
-          ]
+            8.5,
+            0.5,
+            10.5,
+            8.0
+          ],
+          "texture": "#panels"
         },
         "up": {
-          "texture": "#cream_panel",
           "uv": [
-            3.0,
-            12.0,
+            0.5,
             13.0,
-            16.0
-          ]
+            5.5,
+            15.0
+          ],
+          "texture": "#panels"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            8.5,
+            10.5,
+            10.5
+          ],
+          "texture": "#panels"
         }
       }
     },
@@ -3628,113 +3569,54 @@
       ],
       "to": [
         12,
-        0,
-        16.0
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cream_panel",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            3.0
-          ]
-        },
-        "south": {
-          "texture": "#port_ring",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            3.0
-          ]
-        },
-        "east": {
-          "texture": "#cream_panel",
-          "uv": [
-            0.0,
-            0.0,
-            4.0,
-            3.0
-          ]
-        },
-        "west": {
-          "texture": "#cream_panel",
-          "uv": [
-            12.0,
-            0.0,
-            16.0,
-            3.0
-          ]
-        },
-        "down": {
-          "texture": "#cream_panel",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            4.0
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        0,
-        12.0
-      ],
-      "to": [
-        12,
         5.0,
         16.0
       ],
       "faces": {
-        "north": {
-          "texture": "#cream_panel",
-          "uv": [
-            4.0,
-            11.0,
-            12.0,
-            16.0
-          ]
-        },
         "south": {
-          "texture": "#port_ring",
           "uv": [
-            4.0,
             11.0,
-            12.0,
-            16.0
-          ]
+            0.5,
+            15.0,
+            4.5
+          ],
+          "texture": "#panels"
         },
         "east": {
-          "texture": "#cream_panel",
           "uv": [
-            0.0,
-            11.0,
-            4.0,
-            16.0
-          ]
+            0.5,
+            8.5,
+            2.5,
+            12.5
+          ],
+          "texture": "#panels"
         },
         "west": {
-          "texture": "#cream_panel",
           "uv": [
-            12.0,
-            11.0,
-            16.0,
-            16.0
-          ]
+            3.0,
+            8.5,
+            5.0,
+            12.5
+          ],
+          "texture": "#panels"
         },
         "up": {
-          "texture": "#cream_panel",
           "uv": [
-            4.0,
-            12.0,
-            12.0,
-            16.0
-          ]
+            10.5,
+            13.0,
+            14.5,
+            15.0
+          ],
+          "texture": "#panels"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            13.0,
+            10.0,
+            15.0
+          ],
+          "texture": "#panels"
         }
       }
     }

@@ -97,42 +97,16 @@ public final class McSlimeGadgetData {
         return root;
     }
 
+    private static JsonObject parentOnly(String model) {
+        JsonObject root = new JsonObject();
+        root.addProperty("parent", McSlimeMod.MODID + ":block/" + model);
+        return root;
+    }
+
     private static JsonObject buildModelFor(String id) {
         return switch (id) {
-            case "slime_bait" -> buildBlockModel("sr2_part_fruit_red", Map.of(
-                    "base", "sr2_part_cream",
-                    "metal", "sr2_part_metal",
-                    "fruit", "sr2_part_fruit_red",
-                    "wood", "sr2_part_wood",
-                    "leaf", "sr2_part_leaf_teal"
-            ), List.of(
-                    box(2, 0, 2, 14, 2, 14, "base"),
-                    box(4, 2, 4, 12, 3, 12, "base"),
-                    box(6, 3, 6, 10, 5, 10, "metal"),
-                    rotBox(5.5, 5, 5.5, 10.5, 7, 10.5, "metal", "y", 22.5, 8, 6, 8),
-                    box(6, 7, 6, 10, 9, 10, "metal"),
-                    box(4.5, 9, 4.5, 11.5, 14.5, 11.5, "fruit"),
-                    box(7.5, 14.5, 7.5, 8.5, 16, 8.5, "wood"),
-                    rotBox(8.2, 14.2, 7.2, 12, 15.2, 8.8, "leaf", "z", -22.5, 8.2, 14.7, 8)
-            ));
-            case "hydro_turret" -> buildBlockModel("sr2_part_blue", Map.of(
-                    "base", "sr2_part_cream",
-                    "metal", "sr2_part_metal",
-                    "dark", "sr2_part_dark",
-                    "blue", "sr2_part_blue",
-                    "cyan", "sr2_part_cyan_glow",
-                    "lime", "sr2_part_lime_glow"
-            ), List.of(
-                    box(1.5, 0, 1.5, 14.5, 2.5, 14.5, "base"),
-                    box(5, 2.5, 5, 11, 6, 11, "metal"),
-                    box(3.5, 6, 4, 12.5, 13.5, 12, "blue"),
-                    box(5, 13.5, 5.5, 11, 15, 10.5, "blue"),
-                    box(2.5, 7.5, 6, 3.5, 12, 10, "dark"),
-                    box(12.5, 7.5, 6, 13.5, 12, 10, "dark"),
-                    box(2.2, 9, 7, 2.6, 10.5, 9, "lime"),
-                    box(6.5, 8.5, 0.5, 9.5, 11.5, 4, "metal"),
-                    box(7, 9, 0, 9, 11, 0.6, "cyan")
-            ));
+            // 誘餌、水砲台：手做模型（docs/art_spec_v7/models/build_gadgets_c.py，工法 H，2026-12-09），這裡只指過去
+            case "slime_bait", "hydro_turret" -> parentOnly(id + "_shell");
             case "teleporter" -> buildBlockModel("sr2_part_pink_glow", Map.of(
                     "dark", "sr2_part_dark",
                     "metal", "sr2_part_metal",
@@ -212,6 +186,14 @@ public final class McSlimeGadgetData {
                         JsonObject v = new JsonObject();
                         v.addProperty("model", blockModelRef);
                         variants.add("channel=" + ch, v);
+                    }
+                } else if ("hydro_turret".equals(id)) {   // 鏡頭朝放下的玩家（模型預設朝北）
+                    String[] dirs = {"north", "east", "south", "west"};
+                    for (int i = 0; i < 4; i++) {
+                        JsonObject v = new JsonObject();
+                        v.addProperty("model", blockModelRef);
+                        if (i > 0) v.addProperty("y", 90 * i);
+                        variants.add("facing=" + dirs[i], v);
                     }
                 } else {
                     JsonObject v = new JsonObject();
