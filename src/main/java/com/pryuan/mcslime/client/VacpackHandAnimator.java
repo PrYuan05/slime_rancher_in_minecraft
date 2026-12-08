@@ -35,7 +35,18 @@ public final class VacpackHandAnimator {
     private static float prevRecoilTicks = 0.0F;
     private static float recoilTicks = 0.0F;
     private static int animTick = 0;
+    /** Ticks the suction hum takes to ramp down on release instead of hard-cutting. */
+    private static final int VAC_LOOP_FADE_TICKS = 4;
+
     private static ContinuousLoopSound vacLoopSound = null;
+    private static boolean vacSoundActive = false;
+
+    private static boolean isVacuuming() {
+        Minecraft m = Minecraft.getInstance();
+        return m.player != null
+                && m.player.isUsingItem()
+                && m.player.getUseItem().getItem() instanceof VacpackItem;
+    }
 
     public static void triggerShoot() {
         recoilTicks = RECOIL_DURATION;
@@ -48,37 +59,34 @@ public final class VacpackHandAnimator {
         prevSuctionBlend = suctionBlend;
         prevRecoilTicks = recoilTicks;
 
-        boolean vacuuming = mc.player != null
-                && mc.player.isUsingItem()
-                && mc.player.getUseItem().getItem() instanceof VacpackItem;
+        boolean vacuuming = isVacuuming();
 
         if (vacuuming) {
             suctionBlend = Math.min(1.0F, suctionBlend + 0.25F);
-            if (vacLoopSound == null || vacLoopSound.isStopped()) {
+            if (!vacSoundActive) {
+                vacSoundActive = true;
                 mc.player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_INITIATE.get(), 0.45F, 1.0F);
+                // Always a fresh instance: a previous loop may still be fading out and must not be revived.
                 vacLoopSound = new ContinuousLoopSound(
                         com.pryuan.mcslime.registry.McSlimeSounds.VAC_SUSTAINED.get(),
                         net.minecraft.sounds.SoundSource.PLAYERS,
                         mc.player,
                         0.42F,
                         1.0F,
-                        () -> {
-                            Minecraft m = Minecraft.getInstance();
-                            return m.player != null
-                                    && m.player.isUsingItem()
-                                    && m.player.getUseItem().getItem() instanceof VacpackItem;
-                        }
+                        VAC_LOOP_FADE_TICKS,
+                        VacpackHandAnimator::isVacuuming
                 );
                 mc.getSoundManager().play(vacLoopSound);
             }
         } else {
             suctionBlend = Math.max(0.0F, suctionBlend - 0.20F);
-            if (vacLoopSound != null && !vacLoopSound.isStopped()) {
-                mc.getSoundManager().stop(vacLoopSound);
-                vacLoopSound = null;
-                if (mc.player != null) {
-                    mc.player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_END.get(), 0.45F, 1.0F);
-                }
+            // Track the on/off edge ourselves: by the time this Post tick runs, the SoundManager has already
+            // ticked the loop, which notices the release on its own. Checking vacLoopSound.isStopped() here
+            // raced the SoundManager tick and hard-cut the hum.
+            // No wind-down whoosh (vac_end_01) on release: the hum just fades out quietly.
+            if (vacSoundActive) {
+                vacSoundActive = false;
+                vacLoopSound = null; // releases itself and fades out over VAC_LOOP_FADE_TICKS
             }
         }
 
