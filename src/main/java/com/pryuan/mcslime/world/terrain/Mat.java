@@ -45,7 +45,9 @@ public enum Mat {
     SHORT_GRASS(false), BIOME_SHORT_GRASS(false), DRY_GRASS(false), DEAD_BUSH(false), CORNFLOWER(false), ALLIUM(false), PINK_TULIP(false),
     BLUE_ORCHID(false), DANDELION(false), ORANGE_TULIP(false), WARPED_ROOTS(false), OXEYE_DAISY(false), LILY_PAD(false), SNOW_LAYER(false), ASH_LAYER(false),
     AURORA_BRIDGE(false), EMBER_SPIKE(false), STAR_BLOOM(false), GLOW_SHROOM_PINK(false), GLOW_SHROOM_BLUE(false), AURORA_FLOWER(false),
-    RF_TALL_GRASS_LOWER(false), RF_TALL_GRASS_UPPER(false);
+    RF_TALL_GRASS_LOWER(false), RF_TALL_GRASS_UPPER(false),
+    // Starlight route A: the moondew flower (opens at night, one Moondew Nectar each)
+    MOONDEW(false);
 
     private final boolean solid;
 

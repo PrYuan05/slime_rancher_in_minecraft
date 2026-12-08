@@ -321,6 +321,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> EMBER_ASH_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ember_ash_rock", McSlimeBlocks.EMBER_ASH_ROCK);
     public static final DeferredItem<BlockItem> EMBER_RED_SHRUB_ITEM = ITEMS.registerSimpleBlockItem("ember_red_shrub", McSlimeBlocks.EMBER_RED_SHRUB);
     public static final DeferredItem<BlockItem> EMBER_TEAL_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ember_teal_tuft", McSlimeBlocks.EMBER_TEAL_TUFT);
+    public static final DeferredItem<BlockItem> MOONDEW_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("moondew_flower", McSlimeBlocks.MOONDEW_FLOWER);
     public static final DeferredItem<BlockItem> RUBY_GRASS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("ruby_grass_block", McSlimeBlocks.RUBY_GRASS_BLOCK);
     public static final DeferredItem<BlockItem> SR2_SNOW_ITEM = ITEMS.registerSimpleBlockItem("sr2_snow", McSlimeBlocks.SR2_SNOW);
     public static final DeferredItem<BlockItem> SR2_GLACIER_ICE_ITEM = ITEMS.registerSimpleBlockItem("sr2_glacier_ice", McSlimeBlocks.SR2_GLACIER_ICE);

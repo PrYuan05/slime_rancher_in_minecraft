@@ -39,8 +39,10 @@ public final class ArchipelagoTerrain {
 
     /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
     private static final int[][] ANCHORS = {
-            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}
-            // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault)
+            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-112, -44}, {0, -108}
+            // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
+            // so is (96, 98) ss_labyrinth_rift: the Starlight kit opens the giant wall around it (withRift)
+            // and (58, 54) ss_gordo_caves: the Starlight kit raises a knoll over it with a natural cave inside (withGordoCaves)
     };
 
     /**
@@ -48,6 +50,21 @@ public final class ArchipelagoTerrain {
      * structure's start_height is one higher (97): jigsaw places a single-element piece one below its start y.
      */
     public static final int VAULT_PIVOT_X = -64 * 16, VAULT_PIVOT_Z = -76 * 16, VAULT_FLOOR_Y = 96;
+
+    /**
+     * ss_labyrinth_rift (route A M3): its corner (chunk 96, 98's minimum) and floor block's world y, the height of the
+     * south platform's top step. Its start_height is 87 for the same jigsaw reason as the vault's.
+     */
+    public static final int RIFT_PIVOT_X = 96 * 16, RIFT_PIVOT_Z = 98 * 16, RIFT_FLOOR_Y = 86;
+
+    /**
+     * ss_gordo_caves (route A M3): its corner (chunk 58, 54's minimum) and floor block's world y, one over the marsh's
+     * water, level with the causeway the routes leave on. Its start_height is one higher (64), as for the vault.
+     */
+    public static final int GORDO_CAVES_PIVOT_X = 58 * 16, GORDO_CAVES_PIVOT_Z = 54 * 16, GORDO_CAVES_FLOOR_Y = 63;
+
+    /** The giant wall's centre line (world radius): it runs through the rift room, 2208 from the world centre. */
+    public static final int STARLIGHT_WALL_R = 2200;
 
     private static volatile Bound bound;
 
@@ -77,8 +94,13 @@ public final class ArchipelagoTerrain {
                 .withSide(ArchipelagoTopology::starlightSide, 1, 0)
                 .withHeart(ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z)
                 // golden heights along the north shore (z ~ 220); the Labyrinth's giant wall on the outer rim, broken
-                // open at the ss_labyrinth_rift story anchor (chunk 96, 98)
-                .withLayout(220, 2150, 96 * 16 + 8, 98 * 16 + 8);
+                // open by a cleft around the ss_labyrinth_rift gate room (chunk 96, 98), whose turn is predicted
+                .withLayout(220, STARLIGHT_WALL_R, RIFT_PIVOT_X + 9, RIFT_PIVOT_Z + 9)
+                .withRift(RIFT_PIVOT_X, RIFT_PIVOT_Z, RIFT_FLOOR_Y - BASE_Y,
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, RIFT_PIVOT_X >> 4, RIFT_PIVOT_Z >> 4))
+                // the Gordo caves: a rounded knoll in the blue marsh, hollowed into a cave with a skylight (Ringtail)
+                .withGordoCaves(GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z, GORDO_CAVES_FLOOR_Y - BASE_Y,
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4));
         // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
         // toward the pb_saber_return anchor (8, -1720) and beyond
         ((TerrainKits.PowderfallBluffs) fields[Zone.POWDERFALL_BLUFFS.ordinal()])
@@ -87,6 +109,12 @@ public final class ArchipelagoTerrain {
                 // reached at night by aurora bridges
                 .withSummit(8, -1720, 108 - BASE_Y, 92);
         bound = new Bound(seed, fields);
+    }
+
+    /** The bound Starlight Strand kit (route A M3 capture and checks), or null before the world binds. */
+    public static TerrainKits.StarlightStrand starlight() {
+        Bound b = bound;
+        return b == null ? null : (TerrainKits.StarlightStrand) b.fields[Zone.STARLIGHT_STRAND.ordinal()];
     }
 
     public static void clear() {
@@ -173,7 +201,9 @@ public final class ArchipelagoTerrain {
         if (w <= 0) return 0;
         double r = Math.hypot(x, z);
         // (no Conservatory fade any more: Rainbow Fields' kit lays the spawn plateau itself)
-        w *= 1 - smoothstep(ArchipelagoTopology.CORE_BLEND_START - 150, ArchipelagoTopology.CORE_BLEND_START, r);
+        // Starlight's giant wall stands right at the rim (route A M3): its kit keeps full weight until the last 20 blocks
+        double fade = zone == Zone.STARLIGHT_STRAND ? 20 : 150;
+        w *= 1 - smoothstep(ArchipelagoTopology.CORE_BLEND_START - fade, ArchipelagoTopology.CORE_BLEND_START, r);
         for (int[] a : ANCHORS) {
             double d = Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8));
             if (d < 100) w *= smoothstep(44, 100, d);

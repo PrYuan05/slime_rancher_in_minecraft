@@ -174,6 +174,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.EMBER_ASH_ROCK_ITEM.get());
                         out.accept(McSlimeItems.EMBER_RED_SHRUB_ITEM.get());
                         out.accept(McSlimeItems.EMBER_TEAL_TUFT_ITEM.get());
+                        out.accept(McSlimeItems.MOONDEW_FLOWER_ITEM.get());
                         out.accept(McSlimeItems.RUBY_GRASS_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.SR2_SNOW_ITEM.get());
                         out.accept(McSlimeItems.SR2_GLACIER_ICE_ITEM.get());

@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -136,7 +136,7 @@ public final class StageCaptureHelper {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE)) {
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -297,6 +297,8 @@ public final class StageCaptureHelper {
             tickStageRouteARainbow(mc, server, t);   // terrain session: route A M1 (MCSLIME_CAPTURE_STAGE=route_a_rf)
         } else if ("route_a_m2".equals(CAPTURE_STAGE)) {
             tickStageRouteAM2(mc, server, t);        // terrain session: route A M2 (MCSLIME_CAPTURE_STAGE=route_a_m2)
+        } else if ("route_a_m3".equals(CAPTURE_STAGE)) {
+            tickStageRouteAM3(mc, server, t);        // terrain session: route A M3 (MCSLIME_CAPTURE_STAGE=route_a_m3)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -4119,6 +4121,269 @@ public final class StageCaptureHelper {
                     }
                 });
                 if (local == M2_STEP - 20) grab(mc, "route_a_m2_11_plateau_pads.png");
+            }
+            default -> {
+                if (local == 0) mc.stop();
+            }
+        }
+    }
+
+    // ---- terrain session: route A M3 Starlight check, MCSLIME_CAPTURE_STAGE=route_a_m3
+    // the golden north cliffs, the blue / pink split from the air, a mangrove, the giant wall's rift by day and at
+    // night (moondew open), an exploration cave, the Ringtail Gordo by day and at night, a Gordo geyser launch.
+    // Logs: real golden step heights, the rift room's floor and turn, moondew counts, the Ringtail's sky and stone,
+    // the geyser apex, and hitches.
+    private static final int M3_STEP = 420;
+    private static BlockPos m3Mangrove, m3Cave;
+    private static net.minecraft.world.entity.decoration.ArmorStand m3Stand;
+    private static double m3StandBase, m3StandTop;
+
+    private static double[] m3Rift(double tx, double tz, long seed) {
+        int px = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_PIVOT_X;
+        int pz = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_PIVOT_Z;
+        int rot = com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.jigsawRotation(seed, px >> 4, pz >> 4);
+        return ((com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand) com.pryuan.mcslime.world.terrain.TerrainKits.Zone.STARLIGHT_STRAND.field(0L))
+                .withRift(px, pz, 0, rot).riftWorld(tx, tz);
+    }
+
+    /** World y of the Gordo caves' floor block. */
+    private static final int M3_GC_FLOOR = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.GORDO_CAVES_FLOOR_Y;
+
+    /** World (x, z) of a template point of the Gordo caves room, as the bound Starlight kit places it. */
+    private static double[] m3GordoCaves(double tx, double tz) {
+        var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+        return ss == null ? new double[]{58 * 16 + tx, 54 * 16 + tz} : ss.gordoCavesWorld(tx, tz);
+    }
+
+    private static float m3Yaw(double fx, double fz, double tx, double tz) {
+        return (float) Math.toDegrees(Math.atan2(-(tx - fx), tz - fz));
+    }
+
+    private static com.pryuan.mcslime.entity.slime.GordoSlimeEntity m3Gordo(ServerLevel level, double x, double z, com.pryuan.mcslime.slime.SlimeSpecies sp) {
+        var box = new net.minecraft.world.phys.AABB(x - 40, 40, z - 40, x + 40, 160, z + 40);
+        for (var g : level.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box)) {
+            if (g.getSpecies() == sp) return g;
+        }
+        return null;
+    }
+
+    /** Opens (night) or closes every moondew flower within r of (x, z), as their random ticks would; returns the count. */
+    private static int m3Moondew(ServerLevel level, double x, double z, int r, boolean night) {
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed((int) x - r, 60, (int) z - r, (int) x + r, 150, (int) z + r)) {
+            if (!level.hasChunkAt(q)) continue;
+            net.minecraft.world.level.block.state.BlockState st = level.getBlockState(q);
+            if (st.getBlock() instanceof com.pryuan.mcslime.block.MoondewFlowerBlock) {
+                n++;
+                level.setBlock(q, com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(st, night), 2);
+            }
+        }
+        return n;
+    }
+
+    private static void tickStageRouteAM3(Minecraft mc, IntegratedServer server, int t) {
+        logHitches(mc, server, t);
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode creative @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            McSlimeMod.LOGGER.info("[RouteA3] bound={} seed={}", com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.isBound(), server.overworld().getSeed());
+        });
+        if (t == 15) server.execute(() -> server.getPlayerList().getPlayers().getFirst()
+                .setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
+        if (t < 20) return;
+        int n = (t - 20) / M3_STEP, local = (t - 20) % M3_STEP;
+        // MCSLIME_M3_SHOTS=6,7,9,10 takes only those shots, in that order
+        String only = System.getenv("MCSLIME_M3_SHOTS");
+        String[] list = only == null ? null : only.split(",");
+        final int i = list == null ? n : n < list.length ? Integer.parseInt(list[n].trim()) : 99;
+        long seed = server.overworld().getSeed();
+        int floorY = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_FLOOR_Y;
+        double[] rc = m3Rift(9, 9, seed);
+        double rr = Math.hypot(rc[0], rc[1]), ux = rc[0] / rr, uz = rc[1] / rr;
+        var cmd = (java.util.function.Consumer<String>) c -> server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(), c));
+        switch (i) {
+            case 0 -> {   // the golden north from the forest edge: two rounded cliff steps
+                if (local == 0) setCamera(server, 1300.5, 122, 500.5, 180, 20);
+                if (local == 340) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    for (int x : new int[]{1250, 1300, 1350}) {
+                        StringBuilder sb = new StringBuilder();
+                        int prev = Integer.MIN_VALUE, steep = 0;
+                        for (int z = 520; z >= 240; z -= 1) {
+                            BlockPos q = new BlockPos(x, 0, z);
+                            if (!level.hasChunkAt(q)) continue;
+                            int h = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+                            if (prev != Integer.MIN_VALUE && Math.abs(h - prev) >= 2) steep++;
+                            if (z % 10 == 0) sb.append(z).append(':').append(h).append(' ');
+                            prev = h;
+                        }
+                        McSlimeMod.LOGGER.info("[RouteA3] golden profile x={} (z:top) {} / columns rising >=2: {}", x, sb, steep);
+                    }
+                });
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_01_golden_cliffs.png");
+            }
+            case 1 -> {   // the strand from the air: blue west, pink east, the great tree on the seam
+                if (local == 0) setCamera(server, 1240.5, 175, 1230.5, 180, 34);
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_02_blue_pink_split.png");
+            }
+            case 2 -> {   // a mangrove in the marsh
+                if (local == 0) setCamera(server, 1150.5, 110, 900.5, 180, 30);
+                if (local == 220) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    BlockPos best = null;
+                    double bd = Double.MAX_VALUE;
+                    int count = 0;
+                    for (BlockPos q : BlockPos.betweenClosed(1000, 63, 760, 1300, 74, 1060)) {
+                        if (!level.hasChunkAt(q) || !level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.STRIPPED_CHERRY_WOOD)) continue;
+                        if (level.getBlockState(q.below()).isAir() && level.getBlockState(q.below(2)).isAir() && level.getBlockState(q.below(3)).isAir()) {
+                            count++;
+                            double d = q.distSqr(new BlockPos(1150, 66, 900));
+                            if (d < bd) { bd = d; best = q.immutable(); }
+                        }
+                    }
+                    m3Mangrove = best;
+                    McSlimeMod.LOGGER.info("[RouteA3] mangrove trunk {} ({} lifted trunk blocks in 300 x 300)", best == null ? "none" : best.toShortString(), count);
+                    if (best != null) setCamera(server, best.getX() + 13.5, best.getY() + 6, best.getZ() + 13.5,
+                            m3Yaw(best.getX() + 13.5, best.getZ() + 13.5, best.getX() + 0.5, best.getZ() + 0.5), 10);
+                });
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_03_mangrove.png");
+            }
+            case 3 -> {   // the rift from the platform: the cleft through the giant wall
+                if (local == 0) setCamera(server, rc[0] - ux * 78, floorY + 34, rc[1] - uz * 78, m3Yaw(rc[0] - ux * 78, rc[1] - uz * 78, rc[0], rc[1]), 14);
+                if (local == 360) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    BlockPos portal = null;
+                    for (BlockPos q : BlockPos.betweenClosed((int) rc[0] - 14, floorY - 4, (int) rc[1] - 14, (int) rc[0] + 14, floorY + 6, (int) rc[1] + 14)) {
+                        if (level.getBlockState(q).is(com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get())) { portal = q.immutable(); break; }
+                    }
+                    double[] pp = m3Rift(9.5, 13.5, seed), gp = m3Rift(9.5, 6.5, seed);
+                    var flutter = m3Gordo(level, rc[0], rc[1], com.pryuan.mcslime.slime.SlimeSpecies.FLUTTER);
+                    int lowFloor = 999, highFloor = -999;
+                    for (int tx = 0; tx < 18; tx++) for (int tz = 0; tz < 18; tz++) {
+                        double[] w = m3Rift(tx + 0.5, tz + 0.5, seed);
+                        int h = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(w[0]), (int) Math.floor(w[1])) - 1;
+                        lowFloor = Math.min(lowFloor, h);
+                        highFloor = Math.max(highFloor, h);
+                    }
+                    StringBuilder cleft = new StringBuilder();
+                    for (int a = -40; a <= 40; a += 8) {
+                        int x = (int) Math.floor(rc[0] + ux * a), z = (int) Math.floor(rc[1] + uz * a);
+                        cleft.append(a).append(':').append(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1).append(' ');
+                    }
+                    StringBuilder wall = new StringBuilder();
+                    for (int s2 = -32; s2 <= 32; s2 += 8) {
+                        int x = (int) Math.floor(rc[0] - uz * s2), z = (int) Math.floor(rc[1] + ux * s2);
+                        wall.append(s2).append(':').append(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1).append(' ');
+                    }
+                    McSlimeMod.LOGGER.info("[RouteA3] rift turn {} portal {} (predicted {},{}) flutter {} (predicted {},{}) room tops {}..{} (floor {})",
+                            com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.jigsawRotation(seed, 96, 98),
+                            portal == null ? "none" : portal.toShortString(), (int) Math.floor(pp[0]), (int) Math.floor(pp[1]),
+                            flutter == null ? "none" : flutter.blockPosition().toShortString(), (int) Math.floor(gp[0]), (int) Math.floor(gp[1]),
+                            lowFloor, highFloor, floorY);
+                    McSlimeMod.LOGGER.info("[RouteA3] cleft tops along (radial a:top) {} / across (side:top) {}", cleft, wall);
+                });
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_04_rift_day.png");
+            }
+            case 4 -> {   // in the cleft at night: the gate room, the Flutter Gordo, moondew open around it
+                if (local == 0) cmd.accept("time set 18000");
+                if (local == 1) setCamera(server, rc[0] - ux * 24, floorY + 8, rc[1] - uz * 24, m3Yaw(rc[0] - ux * 24, rc[1] - uz * 24, rc[0], rc[1]), 14);
+                if (local == 200) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    int near = m3Moondew(level, rc[0], rc[1], 48, true);
+                    McSlimeMod.LOGGER.info("[RouteA3] moondew within 48 of the rift: {} (opened for the night)", near);
+                });
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_05_rift_night_moondew.png");
+            }
+            case 5 -> {   // an exploration cave under the golden north: inside the cavern, looking down its longest view
+                if (local == 0) server.execute(() -> {
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
+                    var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+                    var caves = ss == null ? java.util.List.<com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.Cave>of() : ss.caves(900, 150, 1900, 620);
+                    McSlimeMod.LOGGER.info("[RouteA3] exploration caves under the golden north: {}", caves.size());
+                    if (caves.isEmpty()) return;
+                    double cx = caves.getFirst().centre()[0], cz = caves.getFirst().centre()[2];
+                    double cy = caves.getFirst().centre()[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y;
+                    m3Cave = BlockPos.containing(cx, cy, cz);
+                    McSlimeMod.LOGGER.info("[RouteA3] cave heart {}", m3Cave.toShortString());
+                    setCamera(server, cx, cy + 0.5, cz, 0, 4);
+                });
+                if (local == 260 && m3Cave != null) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    int bestK = 0, bestLen = -1;
+                    for (int k = 0; k < 16; k++) {
+                        double a = k * Math.PI / 8;
+                        int len = 0;
+                        while (len < 30 && !level.getBlockState(BlockPos.containing(m3Cave.getX() + 0.5 + Math.cos(a) * len, m3Cave.getY() + 0.5, m3Cave.getZ() + 0.5 + Math.sin(a) * len)).isSolidRender()) len++;
+                        if (len > bestLen) { bestLen = len; bestK = k; }
+                    }
+                    double a = bestK * Math.PI / 8;
+                    McSlimeMod.LOGGER.info("[RouteA3] cave view {} blocks open, sky over the heart {}", bestLen, level.canSeeSky(m3Cave));
+                    // step back against the far wall so the shot shows the cavern ahead
+                    double bx = m3Cave.getX() + 0.5 - Math.cos(a) * Math.min(5, bestLen), bz = m3Cave.getZ() + 0.5 - Math.sin(a) * Math.min(5, bestLen);
+                    setCamera(server, bx, m3Cave.getY() + 0.6, bz, m3Yaw(0, 0, Math.cos(a), Math.sin(a)), 6);
+                });
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_06_exploration_cave.png");
+            }
+            case 6, 7 -> {   // inside the Gordo caves: the Ringtail Gordo under its skylight, stone by day, awake at night
+                double[] gc = m3GordoCaves(10, 10), rt = m3GordoCaves(14, 11);
+                if (local == 0) cmd.accept(i == 6 ? "time set 6000" : "time set 18000");
+                if (local == 1) setCamera(server, gc[0], 110, gc[1], 0, 89);
+                if (local == 60) {   // stand across the cavern from the Ringtail, looking at it and up its shaft's light
+                    double dx = gc[0] - rt[0], dz = gc[1] - rt[1], d = Math.hypot(dx, dz);
+                    double cx = gc[0] + dx / d * 6, cz = gc[1] + dz / d * 6;
+                    setCamera(server, cx, M3_GC_FLOOR + 1.2, cz, m3Yaw(cx, cz, rt[0], rt[1]), -12);
+                }
+                if (local == M3_STEP - 40) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    var g = m3Gordo(level, gc[0], gc[1], com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
+                    McSlimeMod.LOGGER.info("[RouteA3] ringtail ({}) at {} sees sky {} stone {} petrified {}", i == 6 ? "day" : "night",
+                            g == null ? "none" : g.blockPosition().toShortString(),
+                            g != null && level.canSeeSky(g.blockPosition().above()), g == null ? -1 : g.getPetrifyProgress01(), g != null && g.isPetrified());
+                });
+                if (local == M3_STEP - 20) grab(mc, i == 6 ? "route_a_m3_07_ringtail_day.png" : "route_a_m3_08_ringtail_night.png");
+            }
+            case 8 -> {   // a Gordo geyser in a Rainbow grotto: launch an armor stand, log its apex
+                int[] g = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.GROTTOS[0];
+                if (local == 0) { cmd.accept("time set 6000"); setCamera(server, g[0] + 0.5, 110, g[1] + 20.5, 180, 40); }
+                if (local == 150) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    BlockPos vent = null;
+                    for (BlockPos q : BlockPos.betweenClosed(g[0] - 3, 50, g[1] - 3, g[0] + 3, 140, g[1] + 3)) {
+                        if (level.getBlockState(q).is(com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_GEYSER.get())) { vent = q.immutable(); break; }
+                    }
+                    McSlimeMod.LOGGER.info("[RouteA3] grotto geyser {}", vent == null ? "none" : vent.toShortString());
+                    if (vent == null) return;
+                    var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, vent.getX() + 0.5, vent.getY() + 1.0, vent.getZ() + 0.5);
+                    level.addFreshEntity(stand);
+                    m3Stand = stand;
+                    m3StandBase = vent.getY() + 1.0;
+                    m3StandTop = m3StandBase;
+                    setCamera(server, vent.getX() + 14.5, vent.getY() + 14, vent.getZ() + 0.5, 90, 10);
+                });
+                if (local > 150 && local < 330 && m3Stand != null) server.execute(() -> m3StandTop = Math.max(m3StandTop, m3Stand.getY()));
+                if (local == 330 && m3Stand != null) server.execute(() -> McSlimeMod.LOGGER.info("[RouteA3] geyser apex {} blocks (stand from y {} to {})",
+                        String.format("%.1f", m3StandTop - m3StandBase), m3StandBase, String.format("%.1f", m3StandTop)));
+                if (local == 172) grab(mc, "route_a_m3_09_geyser_launch.png");
+            }
+            case 9 -> {   // the Gordo caves' knoll from outside: a rounded, lumpy hill in the marsh, the tunnel's mouth
+                double[] gc = m3GordoCaves(10, 10);
+                double[] m = com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.GORDO_CAVES_MOUTH;
+                double a = Math.atan2(m[1] - gc[1], m[0] - gc[0]) + 0.45;
+                double cx = gc[0] + Math.cos(a) * 58, cz = gc[1] + Math.sin(a) * 58;
+                if (local == 0) cmd.accept("time set 6000");
+                if (local == 1) setCamera(server, cx, M3_GC_FLOOR + 24, cz, m3Yaw(cx, cz, gc[0], gc[1]), 14);
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_10_gordo_knoll.png");
+            }
+            case 10 -> {   // from inside the tunnel, looking back into the cavern at the room's statues and Gordos
+                double[] gc = m3GordoCaves(10, 10);
+                double[] m = com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.GORDO_CAVES_MOUTH;
+                double d = Math.hypot(m[0] - gc[0], m[1] - gc[1]);
+                double cx = gc[0] + (m[0] - gc[0]) / d * 19, cz = gc[1] + (m[1] - gc[1]) / d * 19;
+                if (local == 1) setCamera(server, cx, M3_GC_FLOOR + 1.3, cz, m3Yaw(cx, cz, gc[0], gc[1]), 4);
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_11_gordo_cave_from_tunnel.png");
             }
             default -> {
                 if (local == 0) mc.stop();

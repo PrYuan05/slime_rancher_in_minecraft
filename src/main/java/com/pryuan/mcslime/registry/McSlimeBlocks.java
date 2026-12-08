@@ -288,6 +288,11 @@ public final class McSlimeBlocks {
                     .sound(SoundType.GRASS)
                     .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.MoondewFlowerBlock> MOONDEW_FLOWER = BLOCKS.registerBlock("moondew_flower",
+            p -> new com.pryuan.mcslime.block.MoondewFlowerBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().instabreak()
+                    .sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
     public static final DeferredBlock<Block> RUBY_GRASS_BLOCK = BLOCKS.registerSimpleBlock("ruby_grass_block",
             p -> p.mapColor(MapColor.COLOR_RED).strength(0.6F).sound(SoundType.GRASS));
     public static final DeferredBlock<Block> SR2_SNOW = BLOCKS.registerSimpleBlock("sr2_snow",
