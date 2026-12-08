@@ -313,6 +313,22 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SR2_SAND_ITEM = ITEMS.registerSimpleBlockItem("sr2_sand", McSlimeBlocks.SR2_SAND);
     public static final DeferredItem<BlockItem> GORDO_GEYSER_ITEM = ITEMS.registerSimpleBlockItem("gordo_geyser", McSlimeBlocks.GORDO_GEYSER);
     public static final DeferredItem<BlockItem> GUIDE_BEACON_ITEM = ITEMS.registerSimpleBlockItem("guide_beacon", McSlimeBlocks.GUIDE_BEACON);
+    public static final DeferredItem<BlockItem> EMBER_CLAY_ORANGE_ITEM = ITEMS.registerSimpleBlockItem("ember_clay_orange", McSlimeBlocks.EMBER_CLAY_ORANGE);
+    public static final DeferredItem<BlockItem> EMBER_CLAY_RED_ITEM = ITEMS.registerSimpleBlockItem("ember_clay_red", McSlimeBlocks.EMBER_CLAY_RED);
+    public static final DeferredItem<BlockItem> EMBER_CLAY_YELLOW_ITEM = ITEMS.registerSimpleBlockItem("ember_clay_yellow", McSlimeBlocks.EMBER_CLAY_YELLOW);
+    public static final DeferredItem<BlockItem> EMBER_BOULDER_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ember_boulder_rock", McSlimeBlocks.EMBER_BOULDER_ROCK);
+    public static final DeferredItem<BlockItem> EMBER_BOULDER_ROCK_DARK_ITEM = ITEMS.registerSimpleBlockItem("ember_boulder_rock_dark", McSlimeBlocks.EMBER_BOULDER_ROCK_DARK);
+    public static final DeferredItem<BlockItem> EMBER_ASH_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ember_ash_rock", McSlimeBlocks.EMBER_ASH_ROCK);
+    public static final DeferredItem<BlockItem> EMBER_RED_SHRUB_ITEM = ITEMS.registerSimpleBlockItem("ember_red_shrub", McSlimeBlocks.EMBER_RED_SHRUB);
+    public static final DeferredItem<BlockItem> EMBER_TEAL_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ember_teal_tuft", McSlimeBlocks.EMBER_TEAL_TUFT);
+    public static final DeferredItem<BlockItem> MOONDEW_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("moondew_flower", McSlimeBlocks.MOONDEW_FLOWER);
+    public static final DeferredItem<BlockItem> RUBY_GRASS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("ruby_grass_block", McSlimeBlocks.RUBY_GRASS_BLOCK);
+    public static final DeferredItem<BlockItem> SR2_SNOW_ITEM = ITEMS.registerSimpleBlockItem("sr2_snow", McSlimeBlocks.SR2_SNOW);
+    public static final DeferredItem<BlockItem> SR2_GLACIER_ICE_ITEM = ITEMS.registerSimpleBlockItem("sr2_glacier_ice", McSlimeBlocks.SR2_GLACIER_ICE);
+    public static final DeferredItem<BlockItem> SEA_FOG_LAMP_ITEM = ITEMS.registerSimpleBlockItem("sea_fog_lamp", McSlimeBlocks.SEA_FOG_LAMP);
+    public static final DeferredItem<BlockItem> HOME_PORTAL_ITEM = ITEMS.registerSimpleBlockItem("home_portal", McSlimeBlocks.HOME_PORTAL);
+    public static final DeferredItem<com.pryuan.mcslime.item.JetpackBoosterItem> JETPACK_BOOSTER =
+            ITEMS.registerItem("jetpack_booster", com.pryuan.mcslime.item.JetpackBoosterItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<BlockItem> MAP_DATA_NODE_ITEM = ITEMS.registerSimpleBlockItem("map_data_node", McSlimeBlocks.MAP_DATA_NODE);
     public static final DeferredItem<BlockItem> REDWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem("redwood_log", McSlimeBlocks.REDWOOD_LOG);
     public static final DeferredItem<BlockItem> REDWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("redwood_leaves", McSlimeBlocks.REDWOOD_LEAVES);

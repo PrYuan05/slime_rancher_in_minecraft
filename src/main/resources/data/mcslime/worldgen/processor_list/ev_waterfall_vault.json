@@ -1,0 +1,8 @@
+{
+  "processors": [
+    {
+      "processor_type": "minecraft:block_ignore",
+      "blocks": ["minecraft:air", "minecraft:smooth_sandstone", "minecraft:water"]
+    }
+  ]
+}

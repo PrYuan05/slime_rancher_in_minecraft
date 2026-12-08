@@ -1035,6 +1035,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: EmberBoulderStackFeature");
+            // route A M2: towers, gates, terraces and ice spires are gone; the zone kit draws this land itself
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.m2KitPaints(origin.getX(), origin.getZ())) return false;
             // the charred volcanic highland is mostly bare: only one in four placements there builds a tower
             if (level.getBiome(origin).is(RainbowIslandBiomes.EMBER_VALLEY_VOLCANO) && random.nextInt(4) != 0) return false;
             // 0-2: tower / gate / mesa terraces; 3-4: mountain-building massif (SR2 Ember Valley ridges)
@@ -1256,6 +1258,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: GlacialIceSpireFeature");
+            // route A M2: towers, gates, terraces and ice spires are gone; the zone kit draws this land itself
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.m2KitPaints(origin.getX(), origin.getZ())) return false;
             double heading = randomHeading(random);   // glacier arches face any of 24 directions
             int variant = random.nextInt(5);
             if (variant >= 3) {
@@ -1367,6 +1371,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: FrozenCubeBoulderFeature");
+            // route A M2: towers, gates, terraces and ice spires are gone; the zone kit draws this land itself
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.m2KitPaints(origin.getX(), origin.getZ())) return false;
             BlockPos grounded = groundLandmark(level, random, origin, 5, 5, 5, 8, 8, 0.5, 1 + random.nextInt(2));
             if (grounded == null) return false;
             origin = grounded;

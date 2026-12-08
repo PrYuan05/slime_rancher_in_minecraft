@@ -151,6 +151,35 @@ public final class TerrainKitBuilder {
         m.put(Mat.GLACIER_STONE, McSlimeBlocks.ICY_GLACIER_STONE.get().defaultBlockState());
         m.put(Mat.SPRUCE_LOG, Blocks.SPRUCE_LOG.defaultBlockState());
         m.put(Mat.FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
+        m.put(Mat.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
+        m.put(Mat.MOONDEW, McSlimeBlocks.MOONDEW_FLOWER.get().defaultBlockState());
+
+        // route A M2 (blueprint 1.2): no bare vanilla / dyed-terracotta ground on Ember Valley and Powderfall any more;
+        // these override the entries above (later puts win). Starlight's own rocks wait for M3.
+        BlockState sandstone = McSlimeBlocks.SR2_SANDSTONE.get().defaultBlockState();
+        BlockState ash = McSlimeBlocks.EMBER_ASH_ROCK.get().defaultBlockState();
+        BlockState soil = McSlimeBlocks.SR2_SOIL.get().defaultBlockState();
+        BlockState ice = McSlimeBlocks.SR2_GLACIER_ICE.get().defaultBlockState();
+        m.put(Mat.DIRT, soil);
+        m.put(Mat.COARSE_DIRT, soil);
+        m.put(Mat.SMOOTH_SANDSTONE, sandstone);
+        m.put(Mat.CALCITE, sandstone);
+        m.put(Mat.TUFF, McSlimeBlocks.SR2_SOFT_ROCK_DARK.get().defaultBlockState());
+        m.put(Mat.EV_TERRACOTTA, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());
+        m.put(Mat.EV_ORANGE, McSlimeBlocks.EMBER_CLAY_ORANGE.get().defaultBlockState());
+        m.put(Mat.EV_RED, McSlimeBlocks.EMBER_CLAY_RED.get().defaultBlockState());
+        m.put(Mat.EV_YELLOW, McSlimeBlocks.EMBER_CLAY_YELLOW.get().defaultBlockState());
+        m.put(Mat.EV_BOULDER, McSlimeBlocks.EMBER_BOULDER_ROCK.get().defaultBlockState());
+        m.put(Mat.EV_BOULDER_DARK, McSlimeBlocks.EMBER_BOULDER_ROCK_DARK.get().defaultBlockState());
+        m.put(Mat.BLACKSTONE, ash);
+        m.put(Mat.POLISHED_BLACKSTONE, ash);
+        m.put(Mat.BASALT, ash);
+        m.put(Mat.RED_SHRUB, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
+        m.put(Mat.WARPED_ROOTS, McSlimeBlocks.EMBER_TEAL_TUFT.get().defaultBlockState());
+        m.put(Mat.BIOME_GRASS, McSlimeBlocks.RUBY_GRASS_BLOCK.get().defaultBlockState());
+        m.put(Mat.SNOW_BLOCK, McSlimeBlocks.SR2_SNOW.get().defaultBlockState());
+        m.put(Mat.PACKED_ICE, ice);
+        m.put(Mat.BLUE_ICE, ice);
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());

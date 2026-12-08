@@ -130,6 +130,11 @@ public final class Sculpt {
         return b + (a - b) * h - k * h * (1 - h);
     }
 
+    /** The ground value at any column (inside the window or not) after the feather's blend into the world. */
+    public double blendedGround(int x, int z) {
+        return groundAt(x, z, weight(x, z));
+    }
+
     private double groundAt(int x, int z, double w) {
         double g = ground == null ? Double.NaN : ground.at(x, z);
         if (feather != null && w < 1) {

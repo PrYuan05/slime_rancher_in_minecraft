@@ -205,7 +205,39 @@ public final class StoryStructureBuilder implements DataProvider {
                 "portal:powderfall_to_ember", "minecraft:overworld", 8, 110, -1720));
         g.addGordo(4.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
         g.addGordo(13.5, 1.0, 3.5, "tabby", "link:ev_tabby_outer");
+        decorateEvWaterfallVault(g);
         return g.toNbt();
+    }
+
+    /**
+     * Floor decor of the vault room (route A M2). The cave around it is the Ember kit's (its walls, air and water are
+     * ignored by {@code mcslime:ev_waterfall_vault}), so everything here sits on the floor layer (y 0) or just above it
+     * (y 1) and turns with the room. Each Gordo gets a lit ring: froglights set flush into the floor at its four
+     * sides, amethyst clusters (Crystal) or lanterns (Tabby) on the diagonals. The statues stand on a red sandstone
+     * plaza between two lanterns, and a paved way leads to the door and the portal. Mirrored in
+     * {@code docs/art_spec_v7/terrain/patch_vault_template.py}, which patches the generated .nbt.
+     */
+    static void decorateEvWaterfallVault(TemplateGrid g) {
+        g.fill(4, 0, 6, 14, 0, 8, "minecraft:cut_red_sandstone");                     // the statues' plaza
+        for (int x : new int[]{5, 9, 13}) g.set(x, 0, 7, "minecraft:chiseled_red_sandstone");
+        for (int x : new int[]{7, 11}) g.set(x, 1, 7, "minecraft:lantern");
+        g.fill(8, 0, 9, 10, 0, 14, "minecraft:smooth_red_sandstone");                 // the way to the door and portal
+        for (int x : new int[]{7, 11}) {
+            g.set(x, 0, 13, "minecraft:chiseled_red_sandstone");
+            g.set(x, 1, 13, "minecraft:lantern");
+        }
+        // the Gordos' light rings (laid last, so the plaza does not cover the rings' inner froglights)
+        int[][] sides = {{-3, 0}, {3, 0}, {0, -3}, {0, 3}}, corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
+        for (int[] d : sides) g.set(4 + d[0], 0, 3 + d[1], "minecraft:pearlescent_froglight");
+        for (int[] d : corners) {
+            g.set(4 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
+            g.set(4 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
+        }
+        for (int[] d : sides) g.set(13 + d[0], 0, 3 + d[1], "minecraft:ochre_froglight");
+        for (int[] d : corners) {
+            g.set(13 + d[0], 0, 3 + d[1], "minecraft:chiseled_red_sandstone");
+            g.set(13 + d[0], 1, 3 + d[1], "minecraft:lantern");
+        }
     }
 
     // --- 8. EV Labyrinth Gate (-112, -44) ---
@@ -238,6 +270,11 @@ public final class StoryStructureBuilder implements DataProvider {
         g.addGordo(10.0, 1.0, 6.0, "angler", "link:ss_angler_cave");
         g.addGordo(5.0, 1.0, 11.0, "hunter", "link:ss_hunter_cave");
         g.addGordo(14.0, 1.0, 11.0, "ringtail", "link:ss_ringtail_return");
+        // route A M3: a skylight over the Ringtail Gordo, so it turns to stone by day and wakes at dusk as in SR2
+        // (docs/art_spec_v7/terrain/patch_gordo_caves_skylight.py patches the generated .nbt the same way).
+        // In the world the calcite and air are skipped (processor list mcslime:ss_gordo_caves): the Starlight kit
+        // raises a knoll there and carves the cave, tunnel and skylight itself (TerrainKits.StarlightStrand.withGordoCaves)
+        g.fill(12, 8, 9, 16, 10, 13, "minecraft:air");
         return g.toNbt();
     }
 

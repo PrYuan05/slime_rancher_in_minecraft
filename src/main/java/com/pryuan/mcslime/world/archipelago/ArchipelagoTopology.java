@@ -11,8 +11,8 @@ import java.util.OptionalInt;
  * Deterministic polar + noise archipelago topology centered at Overworld spawn (0, 0) within
  * radius 2,400 blocks:
  * <ul>
- *   <li>Center {@code rainbow_fields} (r &lt;= ~420) with flattened Y=72 Conservatory plateau (r &lt;= 48)</li>
- *   <li>Iridescent {@code slime_sea} straits (r ~ 420..580 and cross-island corridors)</li>
+ *   <li>Center {@code rainbow_fields} (r &lt;= ~{@value #RAINBOW_COAST_R}) with flattened Y=72 Conservatory plateau (r &lt;= 48)</li>
+ *   <li>Iridescent {@code slime_sea} straits (r ~ 450..580 and cross-island corridors)</li>
  *   <li>Northwest {@code ember_valley_basin} + {@code ember_valley_volcano}</li>
  *   <li>Far-North isolated {@code powderfall_bluffs} glacier highland</li>
  *   <li>Southeast {@code starlight_strand_blue} + {@code starlight_strand_pink} twin woodlands</li>
@@ -23,6 +23,8 @@ public final class ArchipelagoTopology {
     public static final int CORE_RADIUS = 2400;
     public static final int SEA_LEVEL = 62;
     public static final int CONSERVATORY_PLATEAU_Y = 72;
+    /** Rainbow Fields' coast radius: route A pushed it out 30 (was 420) so the straits are 140-180 wide (blueprint 7-e). */
+    public static final double RAINBOW_COAST_R = 450.0;
     public static final int CONSERVATORY_FLAT_RADIUS = 48;
     public static final int CONSERVATORY_BLEND_RADIUS = 84;
     /** The Starlight Strand's great tree: fixed at the strand's centre; the pink / blue split radiates from it. */
@@ -41,7 +43,7 @@ public final class ArchipelagoTopology {
         }
 
         double coastWarp = fbm2D(blockX * 0.0045 + 17.3, blockZ * 0.0045 - 29.1, 3) * 28.0;
-        if (r + coastWarp <= 420.0) {
+        if (r + coastWarp <= RAINBOW_COAST_R) {
             return Optional.of(RainbowIslandBiomes.RAINBOW_FIELDS);
         }
 
@@ -145,7 +147,7 @@ public final class ArchipelagoTopology {
         double height = seaFloor;
 
         // --- Rainbow Fields (centre island) ---
-        double dRainbow = 420.0 - (r + coastWarp);
+        double dRainbow = RAINBOW_COAST_R - (r + coastWarp);
         if (dRainbow > -SHELF) {
             double inland = 71 + mediumNoise * 5.0 + detailNoise * 2.0;
             if (r <= CONSERVATORY_FLAT_RADIUS) {

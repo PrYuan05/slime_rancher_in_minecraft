@@ -267,6 +267,42 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("gordo_geyser", com.pryuan.mcslime.block.GordoGeyserBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.GuideBeaconBlock> GUIDE_BEACON =
             BLOCKS.registerBlock("guide_beacon", com.pryuan.mcslime.block.GuideBeaconBlock::new);
+
+    // --- route A M2 (terrain session): Ember Valley and Powderfall surface blocks, sea fog lamp, home portal pair
+    public static final DeferredBlock<Block> EMBER_CLAY_ORANGE = BLOCKS.registerSimpleBlock("ember_clay_orange",
+            p -> p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.25F, 4.2F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_CLAY_RED = BLOCKS.registerSimpleBlock("ember_clay_red",
+            p -> p.mapColor(MapColor.TERRACOTTA_RED).strength(1.25F, 4.2F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_CLAY_YELLOW = BLOCKS.registerSimpleBlock("ember_clay_yellow",
+            p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).strength(1.25F, 4.2F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_BOULDER_ROCK = BLOCKS.registerSimpleBlock("ember_boulder_rock",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_BOULDER_ROCK_DARK = BLOCKS.registerSimpleBlock("ember_boulder_rock_dark",
+            p -> p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_ASH_ROCK = BLOCKS.registerSimpleBlock("ember_ash_rock",
+            p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5F, 6.0F).sound(SoundType.TUFF).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EMBER_RED_SHRUB = BLOCKS.registerSimpleBlock("ember_red_shrub",
+            p -> p.mapColor(MapColor.COLOR_RED).strength(0.2F).sound(SoundType.AZALEA_LEAVES));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> EMBER_TEAL_TUFT = BLOCKS.registerBlock("ember_teal_tuft",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_CYAN).replaceable().noCollision().instabreak()
+                    .sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.MoondewFlowerBlock> MOONDEW_FLOWER = BLOCKS.registerBlock("moondew_flower",
+            p -> new com.pryuan.mcslime.block.MoondewFlowerBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().instabreak()
+                    .sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<Block> RUBY_GRASS_BLOCK = BLOCKS.registerSimpleBlock("ruby_grass_block",
+            p -> p.mapColor(MapColor.COLOR_RED).strength(0.6F).sound(SoundType.GRASS));
+    public static final DeferredBlock<Block> SR2_SNOW = BLOCKS.registerSimpleBlock("sr2_snow",
+            p -> p.mapColor(MapColor.SNOW).strength(0.2F).sound(SoundType.SNOW));
+    public static final DeferredBlock<Block> SR2_GLACIER_ICE = BLOCKS.registerSimpleBlock("sr2_glacier_ice",
+            p -> p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).friction(0.98F));
+    public static final DeferredBlock<com.pryuan.mcslime.block.SeaFogLampBlock> SEA_FOG_LAMP =
+            BLOCKS.registerBlock("sea_fog_lamp", com.pryuan.mcslime.block.SeaFogLampBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.HomePortalBlock> HOME_PORTAL =
+            BLOCKS.registerBlock("home_portal", com.pryuan.mcslime.block.HomePortalBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.MapDataNodeBlock> MAP_DATA_NODE =
             BLOCKS.registerBlock("map_data_node", com.pryuan.mcslime.block.MapDataNodeBlock::new);
 

@@ -25,6 +25,8 @@ public enum Mat {
     // Ember Valley
     EMBER_GRASS, EV_TERRACOTTA, EV_ORANGE, EV_RED, EV_YELLOW, SMOOTH_SANDSTONE, EV_BOULDER, EV_BOULDER_DARK,
     BLACKSTONE, POLISHED_BLACKSTONE, MAGMA, EMBER_CYPRESS_LEAVES, ACACIA_LOG, RED_SHRUB,
+    // glowing amber veins in the waterfall vault cave's roof and walls
+    SHROOMLIGHT,
 
     // Starlight Strand
     SS_PINK_GRASS, SS_BLUE_GRASS, SS_PINK_ROCK, SS_MAGENTA_ROCK, SS_BLUE_ROCK, SS_CYAN_ROCK, SS_WHITE_ROCK,
@@ -43,7 +45,9 @@ public enum Mat {
     SHORT_GRASS(false), BIOME_SHORT_GRASS(false), DRY_GRASS(false), DEAD_BUSH(false), CORNFLOWER(false), ALLIUM(false), PINK_TULIP(false),
     BLUE_ORCHID(false), DANDELION(false), ORANGE_TULIP(false), WARPED_ROOTS(false), OXEYE_DAISY(false), LILY_PAD(false), SNOW_LAYER(false), ASH_LAYER(false),
     AURORA_BRIDGE(false), EMBER_SPIKE(false), STAR_BLOOM(false), GLOW_SHROOM_PINK(false), GLOW_SHROOM_BLUE(false), AURORA_FLOWER(false),
-    RF_TALL_GRASS_LOWER(false), RF_TALL_GRASS_UPPER(false);
+    RF_TALL_GRASS_LOWER(false), RF_TALL_GRASS_UPPER(false),
+    // Starlight route A: the moondew flower (opens at night, one Moondew Nectar each)
+    MOONDEW(false);
 
     private final boolean solid;
 

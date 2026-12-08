@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/ss_labyrinth_rift",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:ss_labyrinth_rift"
       }
     }
   ]

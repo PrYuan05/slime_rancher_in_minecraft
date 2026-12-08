@@ -225,8 +225,7 @@
   "features": [
     [],
     [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "minecraft:lake_lava_underground"
     ],
     [
       "mcslime:ember_boulder_stack",
@@ -248,10 +247,6 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:trees_savanna",
-      "minecraft:patch_grass_savanna",
-      "minecraft:patch_dry_grass_badlands",
-      "minecraft:patch_dead_bush",
       "mcslime:wild_node_geyser",
       "mcslime:wild_node_mineral"
     ],

@@ -80,6 +80,13 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.PRISMA_CORE_TROPHY.get()
             ));
 
+    // route A M2 (terrain session): the Refinery's home portal pair
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.HomePortalBlockEntity>> HOME_PORTAL =
+            BLOCK_ENTITIES.register("home_portal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.HomePortalBlockEntity::new,
+                    McSlimeBlocks.HOME_PORTAL.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.IncineratorBlockEntity>> INCINERATOR =
             BLOCK_ENTITIES.register("incinerator", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.IncineratorBlockEntity::new,

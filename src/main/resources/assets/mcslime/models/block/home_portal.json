@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mcslime:block/home_portal_top",
+    "side": "mcslime:block/home_portal_side"
+  }
+}

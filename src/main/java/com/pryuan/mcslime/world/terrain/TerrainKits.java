@@ -126,11 +126,16 @@ public final class TerrainKits {
 
     /** Runs {@code fn} once for every cell of a grid that can reach the window (plus {@code margin}). */
     static void forCells(Sculpt s, int size, int margin, long salt, CellFn fn) {
-        int cx0 = Math.floorDiv(s.x0 - margin, size), cx1 = Math.floorDiv(s.x1 + margin, size);
-        int cz0 = Math.floorDiv(s.z0 - margin, size), cz1 = Math.floorDiv(s.z1 + margin, size);
+        forCells(s.seed, s.x0, s.z0, s.x1, s.z1, size, margin, salt, fn);
+    }
+
+    /** {@link #forCells(Sculpt, int, int, long, CellFn)} over a bare area, without sculpting it. */
+    static void forCells(long seed, int x0, int z0, int x1, int z1, int size, int margin, long salt, CellFn fn) {
+        int cx0 = Math.floorDiv(x0 - margin, size), cx1 = Math.floorDiv(x1 + margin, size);
+        int cz0 = Math.floorDiv(z0 - margin, size), cz1 = Math.floorDiv(z1 + margin, size);
         for (int cx = cx0; cx <= cx1; cx++) {
             for (int cz = cz0; cz <= cz1; cz++) {
-                long h = s.seed * 0x9E3779B97F4A7C15L ^ salt * 0xC2B2AE3D27D4EB4FL ^ cx * 0x165667B19E3779F9L ^ cz * 0x27D4EB2F165667C5L;
+                long h = seed * 0x9E3779B97F4A7C15L ^ salt * 0xC2B2AE3D27D4EB4FL ^ cx * 0x165667B19E3779F9L ^ cz * 0x27D4EB2F165667C5L;
                 fn.at(new SplittableRandom(h), (double) cx * size, (double) cz * size, size);
             }
         }
@@ -176,6 +181,10 @@ public final class TerrainKits {
     static double smoothstep(double a, double b, double x) {
         double t = Math.max(0, Math.min(1, (x - a) / (b - a)));
         return t * t * (3 - 2 * t);
+    }
+
+    static double sq(double v) {
+        return v * v;
     }
 
     static double lerp(double a, double b, double t) {
@@ -263,6 +272,8 @@ public final class TerrainKits {
         /** Spawn plateau: flat radius, boulder rim radius, blend radius; rim gaps and portal niches (angle = atan2(dz, dx)). */
         public static final double PLATEAU_FLAT = 50, RIM_R = 41, PLATEAU_BLEND = 92;
         static final double[] GAPS = {Math.atan2(-20, -34), Math.PI / 2};
+        /** The rim gaps' angles (NW route gap, south gap): the plateau's two travel portal pads stand just outside them. */
+        public static final double[] GAP_ANGLES = GAPS.clone();
         public static final double[] NICHES = {-Math.PI / 4, Math.toRadians(20), Math.toRadians(150)};
         /** Niche floor centres sit this far from the plateau centre (the rim's inner face is at about RIM_R - 6). */
         public static final double NICHE_R = RIM_R - 4;
@@ -858,11 +869,147 @@ public final class TerrainKits {
         double ground(double x, double z) {
             double t = wallT(x, z);
             double floor = base - 2 + n.fbm(x, z, 20, 1);
-            double h = lerp(floor, plateau(x, z), t);
-            double tw = smoothstep(0, 0.1, t) * (1 - smoothstep(0.9, 1, t));
-            h = lerp(h, terrace(h, 5, 0.3), tw);
+            double h = lerp(floor, plateau(x, z), t);   // route A: smooth canyon walls, no cake-layer terraces
             h = lerp(h, plateau(x, z) - 1.5 + 0.6 * n2.fbm(x, z, 12, 1), plain(x, z));
-            return Math.max(h, cone(x, z));
+            return vaultSite(x, z, Math.max(h, cone(x, z)));
+        }
+
+        // ---- the waterfall vault cliff (route A M2, blueprint 1.1-4)
+
+        /** Mesa half-sizes around the vault pivot; its north face is where the cave mouth opens. */
+        static final int VAULT_FACE = 28, CURTAIN_W = 7, SPRING_BACK = 3;
+        /** Jump platform: its centre this far north of the face, its top this far below the mouth floor. */
+        static final int PLATFORM_OUT = 16, PLATFORM_DROP = 16;
+
+        private double vaultX = Double.NaN, vaultZ;
+        private int vaultFloor;
+
+        /**
+         * Raises the cliff of the three-statue vault ({@code ev_waterfall_vault}), whose 18x18 room the world places
+         * at a fixed height with its corner on the pivot ({@code pivotX}, {@code pivotZ}) and its floor block at local
+         * {@code floor}, turned any of four ways. The room's own box walls are ignored (processor list
+         * {@code mcslime:ev_waterfall_vault}): the kit carves a natural cavern around the pivot that holds the room's
+         * statues, door and portal whichever way it turned, reached by a winding tunnel from a 7 wide, 7 tall arch in
+         * the mesa's north face; a 7 wide spring three blocks back from the lip whose water falls as a curtain in front of the
+         * mouth into a plunge pool, and a jump platform 16 out from the face, 16 below the mouth: too high for the
+         * plain jetpack (12), easy with the Refinery booster (24).
+         */
+        public EmberValley withVault(double pivotX, double pivotZ, int floor) {
+            this.vaultX = pivotX;
+            this.vaultZ = pivotZ;
+            this.vaultFloor = floor;
+            return this;
+        }
+
+        /** True within the vault cliff's footprint (mesa, bowl, pool and platform), where the kit's own canyons, caves, boulders, trees and springs stay out. */
+        boolean nearVault(double x, double z) {
+            if (Double.isNaN(vaultX)) return false;
+            double dx = x - vaultX, dz = z - vaultZ;
+            return Math.abs(dx) < 56 && dz > -100 && dz < 48;
+        }
+
+        /** Mesa norm: at most 1 on the mesa top; its north face runs straight for 14 either side of the mouth. */
+        private double mesaNorm(double dx, double dz) {
+            return Math.pow(Math.pow(Math.abs(dx) / 31.0, 4) + Math.pow(Math.abs(dz - 1) / 29.5, 4), 0.25);
+        }
+
+        /** 1 on the sheer stretch of the north face around the mouth, 0 elsewhere. */
+        private double sheer(double dx, double dz) {
+            return smoothstep(14, 8, Math.abs(dx)) * smoothstep(-VAULT_FACE + 14, -VAULT_FACE + 6, dz);
+        }
+
+        /** Mesa top block: two layers of rock over the room's roof (floor + 11). */
+        int vaultMesaTop() {
+            return vaultFloor + 14;
+        }
+
+        /** Bowl / plunge-pool top block in front of the face. */
+        int vaultBowlTop() {
+            return vaultFloor - PLATFORM_DROP - 2;
+        }
+
+        /** Jump platform's top block. */
+        int vaultPlatformTop() {
+            return vaultFloor - PLATFORM_DROP;
+        }
+
+        double vaultSite(double x, double z, double kit) {
+            if (!nearVault(x, z)) return kit;
+            double dx = x - vaultX, dz = z - vaultZ;
+            double bd = Math.hypot(dx, (dz + VAULT_FACE + 12) * 0.9);
+            double bowl = lerp(vaultBowlTop() + 1, kit, smoothstep(18, 44, bd));
+            double sh = sheer(dx, dz);
+            double m = mesaNorm(dx, dz) + 0.07 * n2.fbm(x + 5, z - 9, 18, 2) * (1 - sh);
+            if (m <= 1) return vaultMesaTop() + 1;
+            double w = 0.2 * (1 - sh);
+            if (w < 1e-3) return bowl;
+            return lerp(vaultMesaTop() + 1, bowl, smoothstep(1, 1 + w, m));
+        }
+
+        private boolean inPool(int dx, int dz) {
+            double ex = dx / 10.0, ez = (dz + VAULT_FACE + 7) / 6.5;
+            return dz <= -VAULT_FACE - 1 && ex * ex + ez * ez <= 1;
+        }
+
+        /** Cavern radius around the pivot: wide enough for the room's statues, door, portal and Gordos in all four turns. */
+        static final double CAVERN_R = 22;
+        /** Radius of the flat, open floor around the pivot: the room's furthest piece (its portal) is 16.6 out. */
+        static final double STAGE_R = 17.5;
+
+        /**
+         * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
+         * The room's floor block stays flat rock (statues and portal stand on it) and two layers of roof stay under
+         * the mesa top.
+         */
+        Mat vaultVolume(int x, int y, int z) {
+            int dx = (int) Math.round(x - vaultX), dz = (int) Math.round(z - vaultZ), f = vaultFloor;
+            if (y == vaultMesaTop() && Math.abs(dx) <= CURTAIN_W / 2) {
+                if (dz >= -VAULT_FACE && dz < -VAULT_FACE + SPRING_BACK) return Mat.AIR;   // the channel to the lip
+                if (dz == -VAULT_FACE + SPRING_BACK) return Mat.WATER;                    // the spring
+            }
+            if (y > vaultBowlTop() - 4 && y <= vaultBowlTop() && inPool(dx, dz)) return Mat.WATER;
+            if (y <= f || y > f + 11) return null;
+            return vaultTunnel(dx, y - f, dz) || vaultCavern(dx, y - f, dz) ? Mat.AIR : null;
+        }
+
+        /**
+         * The way in, carved like vanilla's old worm carver: an arch-section tube whose centre line and radius wander
+         * along its length. At the face it is a clean natural arch (7 wide at the floor, 3 at the top, 7 tall) behind the curtain;
+         * the deeper it runs the more its walls are roughened by 3D noise. {@code ly} is the height above the floor block.
+         */
+        boolean vaultTunnel(int dx, int ly, int dz) {
+            int face = -VAULT_FACE;
+            if (dz < face - 3 || dz > face + 14) return false;
+            double t = smoothstep(face + 1, face + 7, dz);               // 0 at the mouth, 1 inside
+            double cx = t * 3.0 * n2.noise(dz / 6.0, 4.1);               // the centre line wanders sideways ...
+            double cy = 2.5 + t * 1.0 * n.noise(dz / 6.0, 7.3);          // ... and up and down
+            double rh = 3.6 + t * 2.4 * (0.5 + 0.5 * n2.noise(dz / 4.0, 1.7));   // and swells and pinches
+            double rv = 5.5 + t * 1.0 * n.noise(dz / 5.0, 9.9);
+            double u = (dx - cx) / rh, v = (ly + 0.5 - cy) / rv;          // an ellipse whose lower part the floor cuts off: an arch
+            double d = u * u + v * v + t * 0.5 * n.noise((vaultX + dx) / 4.0, ly / 3.0, (vaultZ + dz) / 4.0);
+            return d < 1;
+        }
+
+        /**
+         * The vault itself, carved like vanilla's "cheese" noise caves: a domed cavern around the pivot whose outline
+         * is a warped ellipse bent by 3D noise, a floor that is flat where the room's pieces stand and rises in rubble
+         * slopes toward the walls, a lumpy roof and stalactites hanging from it.
+         */
+        boolean vaultCavern(int dx, int ly, int dz) {
+            if (dz < -VAULT_FACE + 4) return false;                      // keep the north face whole around the mouth
+            double wx = vaultX + dx, wz = vaultZ + dz;
+            double warpX = 3.0 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.0 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
+            double r = dz < 0 ? CAVERN_R - 2 : CAVERN_R;                  // a little shallower toward the face
+            double e = Math.hypot(dx + warpX, dz + warpZ) / r + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0);
+            boolean stage = Math.hypot(dx, dz) <= STAGE_R;               // where the room's pieces may stand: always open
+            if (e >= 1 && !stage) return false;
+            double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
+            if (ly < Math.floor(1 + rubble)) return false;
+            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0);
+            double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
+            if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
+            if (stage) roof = Math.max(roof, 5);                          // headroom over the statues, door, portal and Gordos
+            return ly + 0.5 < Math.min(roof, 10.5);
         }
 
         @Override
@@ -884,6 +1031,11 @@ public final class TerrainKits {
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             s.ground(this::ground, c -> {
+                if (nearVault(c.x, c.z)) {
+                    boolean inMesa = mesaNorm(c.x - vaultX, c.z - vaultZ) <= 1.02;
+                    if (c.y < vaultMesaTop() - 2 && c.y > vaultBowlTop() && (inMesa || c.depth > 0)) return strata(c);   // cliff rock, tunnel and hub
+                    if (c.y <= vaultBowlTop() && inPool((int) Math.round(c.x - vaultX), (int) Math.round(c.z - vaultZ))) return Mat.SMOOTH_SANDSTONE;
+                }
                 if (plain(c.x, c.z) > 0.5 && c.depth <= 1) {
                     if (Noise.voronoiEdge(seed, c.x, c.z, 7) < 0.85) return Mat.MAGMA;
                     return c.depth == 0 ? (c.hash() < 0.3 ? Mat.BLACKSTONE : Mat.POLISHED_BLACKSTONE) : Mat.BLACKSTONE;
@@ -907,6 +1059,7 @@ public final class TerrainKits {
             });
             // canyon rivers: lava on the volcanic side, creeks and pools elsewhere; caverns inside the plateaus
             s.volume((x, y, z, g) -> {
+                if (nearVault(x, z)) return vaultVolume(x, y, z);
                 double rdg = ridge(x, z);
                 boolean hot = volcanoFn == null || volcano(x, z) > 0.5;
                 double width = hot ? 0.022 : north(x, z) > 0.5 ? 0.04 : 0.026;
@@ -921,10 +1074,13 @@ public final class TerrainKits {
             });
             // rounded purple boulder stacks on the plateaus
             Sculpt.Painter boulder = c -> c.hash() < 0.12 ? Mat.EV_BOULDER_DARK : Mat.EV_BOULDER;
+            if (!Double.isNaN(vaultX)) {   // the vault cliff's jump platform: a flat-topped 5x5 boulder pillar
+                s.add(Shape.superquadric(vaultX, vaultPlatformTop() - 2.5, vaultZ - VAULT_FACE - PLATFORM_OUT, 2.5, 3.2, 2.5, 8, 9, 0, 0), boulder, 0);
+            }
             forCells(s, 56, 20, 31, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10) return;
+                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10 || nearVault(x, z)) return;
                 double rad = range(r, 5, 7), y = ground(x, z) + rad * 0.3;
                 int count = 2 + r.nextInt(3);
                 for (int k = 0; k < count; k++) {
@@ -939,10 +1095,53 @@ public final class TerrainKits {
             return s;
         }
 
+        /** True for open air of the vault cave (mouth, tunnel or cavern); {@code ly} is the height above the floor block. */
+        boolean vaultCave(int dx, int ly, int dz) {
+            return ly >= 1 && ly <= 11 && (vaultTunnel(dx, ly, dz) || vaultCavern(dx, ly, dz));
+        }
+
+        /**
+         * Lights and plants of the vault cave, the way vanilla dresses its caves with glow lichen and moss: clusters of
+         * amber shroomlight grow in the roof and, more sparsely, in the walls and tunnel, so the cavern is lit from
+         * above; teal tufts root on the rubble slopes. The flat stage where the room's pieces stand stays bare.
+         */
+        void vaultDecor(Sculpt s) {
+            int f = vaultFloor, vx = (int) vaultX, vz = (int) vaultZ;
+            int xa = Math.max(s.x0, vx - 30), xb = Math.min(s.x1, vx + 30);
+            int za = Math.max(s.z0, vz - VAULT_FACE - 4), zb = Math.min(s.z1, vz + 30);
+            for (int x = xa; x <= xb; x++) {
+                for (int z = za; z <= zb; z++) {
+                    int dx = x - vx, dz = z - vz;
+                    if (dz < -VAULT_FACE + 2) continue;                    // keep the arch behind the curtain clean
+                    for (int ly = 1; ly <= 11; ly++) {
+                        int y = f + ly;
+                        boolean air = vaultCave(dx, ly, dz);
+                        if (air) {
+                            if (ly <= 4 && Math.hypot(dx, dz) > STAGE_R + 0.5 && !vaultCave(dx, ly - 1, dz)
+                                    && s.get(x, y, z) == Mat.AIR && s.get(x, y - 1, z).solid() && hash(61, x, z) < 0.2) s.set(x, y, z, Mat.WARPED_ROOTS);
+                            continue;
+                        }
+                        if (!s.get(x, y, z).solid()) continue;
+                        double v = n.noise(x / 2.6, y / 2.6, z / 2.6);
+                        boolean roof = vaultCave(dx, ly - 1, dz);
+                        boolean wall = ly >= 2 && (vaultCave(dx + 1, ly, dz) || vaultCave(dx - 1, ly, dz)
+                                || vaultCave(dx, ly, dz + 1) || vaultCave(dx, ly, dz - 1));
+                        // one small cluster on a jittered 6x6 grid keeps the light even; the noise adds the patches
+                        int gx = Math.floorDiv(x, 6), gz = Math.floorDiv(z, 6);
+                        int jx = gx * 6 + (int) (hash(62, gx, gz) * 6), jz = gz * 6 + (int) (hash(63, gx, gz) * 6);
+                        boolean seedCol = Math.abs(x - jx) + Math.abs(z - jz) <= 1;
+                        if (roof && (v > 0.3 || seedCol) || wall && !roof && v > 0.5) s.set(x, y, z, Mat.SHROOMLIGHT);
+                    }
+                }
+            }
+        }
+
         @Override
         void decorate(Sculpt s) {
+            if (!Double.isNaN(vaultX)) vaultDecor(s);
 
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
+                if (nearVault(x, z)) return;
                 boolean tall = north(x, z) > 0.5;   // the north's tall amber cypress
                 trunk(sc, x, y, z, tall ? 3 : 2, Mat.ACACIA_LOG);
                 double ry = tall ? range(r, 8, 11) : range(r, 5.5, 8);
@@ -950,7 +1149,7 @@ public final class TerrainKits {
                         Mat.EMBER_CYPRESS_LEAVES, false);
             });
             trees(s, 17, 42, 0.5, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                if (north(x, z) > 0.5) return;
+                if (north(x, z) > 0.5 || nearVault(x, z)) return;
                 int th = 3 + r.nextInt(2);
                 trunk(sc, x, y, z, th, Mat.PRICKLE_LOG);
                 double rad = range(r, 2.3, 3.0);
@@ -960,6 +1159,7 @@ public final class TerrainKits {
             if (volcanoFn != null) {
                 // palms leaning over the north's pools and creeks, tall amber cypress on its teal grass
                 trees(s, 11, 44, 0.55, Mat.TEAL_GRASS, (sc, r, x, y, z) -> {
+                    if (nearVault(x, z)) return;
                     if (ridge(x, z) < 0.09 && r.nextDouble() < 0.7) {
                         double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 2.5, 4), 0.55, Mat.JUNGLE_LOG);
                         sc.stamp(Shape.superquadric(tip[0], tip[1] + 0.5, tip[2], range(r, 3.2, 4.2), 0.9, range(r, 3.2, 4.2), 2.6, 2, 0, 0), Mat.MANGO_LEAVES, false);
@@ -990,6 +1190,7 @@ public final class TerrainKits {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int y = s.top(x, z);
                     if (y < 0 || s.get(x, y + 1, z) != Mat.AIR) continue;
+                    if (nearVault(x, z) && Math.abs(x - vaultX) <= 5 && Math.abs(z - vaultZ + VAULT_FACE) <= 4) continue;   // spring channel and curtain
                     Mat t = s.get(x, y, z);
                     double roll = hash(43, x, z);
                     if (t == Mat.EMBER_GRASS) {
@@ -1022,7 +1223,7 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.7) return;
                 for (int k = 0; k < 10; k++) {
                     double px = ox + r.nextDouble() * sz, pz = oz + r.nextDouble() * sz;
-                    if (north(px, pz) < 0.6 || wallT(px, pz) < 0.97 || coneDist(px, pz) < coneR) continue;
+                    if (north(px, pz) < 0.6 || wallT(px, pz) < 0.97 || coneDist(px, pz) < coneR || nearVault(px, pz)) continue;
                     double gp = ground(px, pz);
                     double a = r.nextDouble() * Math.PI * 2;
                     for (int d = 0; d < 8; d++, a += Math.PI / 4) {
@@ -1130,6 +1331,285 @@ public final class TerrainKits {
             return this;
         }
 
+        /**
+         * Route A (blueprint 1.1): no curtain walls, towers, stair runs or cake-tier mesas. The golden north climbs in
+         * two rounded cliff steps, the south platform the same, the giant wall is weathered round, and chalk boulder
+         * clusters replace the flat-topped cliff islands.
+         */
+        static final boolean ROUTE_A = true;
+
+        /** Height of one golden cliff step: an early jetpack (12) climbs it, but not two at once. */
+        static final double CLIFF_STEP = 11;
+
+        /**
+         * Walkable routes (world x, z polylines; ground steps of at most one block, ramps up the cliff steps): the
+         * Rainbow portal at the Gordo caves to the great tree and on to the labyrinth rift, and up the golden north.
+         * Both leave from {@link #GORDO_CAVES_MOUTH}, east of the caves' knoll; the cave's own tunnel leads there.
+         */
+        public static final double[][][] ROUTES = {
+                {{972, 880}, {1090, 950}, {1240, 1020}},
+                {{1240, 1020}, {1330, 1250}, {1450, 1440}, {1520, 1540}, {1545, 1577}},
+                {{972, 880}, {975, 660}, {1050, 470}, {1130, 330}}
+        };
+        static final double ROUTE_HALF_WIDTH = 3.0;
+
+        /** Where the Gordo caves' tunnel comes out onto the causeway, and both routes start (world x, z). */
+        public static final double[] GORDO_CAVES_MOUTH = {972, 880};
+
+        /** Distance from the nearest route's centre line (infinite without the layout). */
+        public double routeDist(double x, double z) {
+            if (!laid) return Double.POSITIVE_INFINITY;
+            double best = Double.POSITIVE_INFINITY;
+            for (double[][] route : ROUTES) {
+                for (int i = 0; i + 1 < route.length; i++) {
+                    double ax = route[i][0], az = route[i][1], vx = route[i + 1][0] - ax, vz = route[i + 1][1] - az;
+                    double t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
+                    best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t));
+                }
+            }
+            return Math.min(best, caveLegDist(x, z));
+        }
+
+        /** 1 on a route corridor, easing to 0 over the next 14 blocks: cliff steps turn into ramps there. */
+        double ramp(double x, double z) {
+            return 1 - smoothstep(ROUTE_HALF_WIDTH + 2, ROUTE_HALF_WIDTH + 16, routeDist(x, z));
+        }
+
+        // ---- the labyrinth rift (story_ss_labyrinth_rift): a cleft through the giant wall around the gate room
+
+        /** Half-width of the cleft's floor: half the room's 18-block square turned 45 degrees to the wall, plus room. */
+        static final double RIFT_HALF_FLOOR = 13;
+        private double riftPX = Double.NaN, riftPZ;
+        private int riftFloor, riftRot;
+
+        /**
+         * Opens the giant wall around the gate room whose template corner (jigsaw pivot) is (pivotX, pivotZ), floor
+         * block at local y {@code floor}, turned {@code rotation} quarter turns clockwise (see {@link #jigsawRotation}).
+         * The room's 18 x 18 footprint gets flat floor; a cleft 26 wide at the floor (the room fits whichever way it
+         * turns), widening upward, runs straight out from the world centre through the wall.
+         */
+        public StarlightStrand withRift(double pivotX, double pivotZ, int floor, int rotation) {
+            this.riftPX = pivotX;
+            this.riftPZ = pivotZ;
+            this.riftFloor = floor;
+            this.riftRot = rotation & 3;
+            return this;
+        }
+
+        /** World (x, z) to the rift room's template coordinates (continuous: block (x, z) spans x..x+1, z..z+1). */
+        double[] riftLocal(double x, double z) {
+            double dx = x - riftPX, dz = z - riftPZ;
+            return switch (riftRot) {
+                case 1 -> new double[]{dz, 1 - dx};          // clockwise 90: template (tx, tz) -> (1 - tz, tx)
+                case 2 -> new double[]{1 - dx, 1 - dz};
+                case 3 -> new double[]{1 - dz, dx};          // counter-clockwise 90: (tx, tz) -> (tz, 1 - tx)
+                default -> new double[]{dx, dz};
+            };
+        }
+
+        /** World (x, z) of a template point of the rift room. */
+        public double[] riftWorld(double tx, double tz) {
+            return switch (riftRot) {
+                case 1 -> new double[]{riftPX + 1 - tz, riftPZ + tx};
+                case 2 -> new double[]{riftPX + 1 - tx, riftPZ + 1 - tz};
+                case 3 -> new double[]{riftPX + tz, riftPZ + 1 - tx};
+                default -> new double[]{riftPX + tx, riftPZ + tz};
+            };
+        }
+
+        boolean hasRift() {
+            return !Double.isNaN(riftPX);
+        }
+
+        /** Distance outside the rift room's footprint (template 0..18, plus 2), 0 inside; infinite without a rift. */
+        double riftRoomDist(double x, double z) {
+            if (!hasRift()) return Double.POSITIVE_INFINITY;
+            double[] t = riftLocal(x, z);
+            double ox = Math.max(0, Math.max(-2 - t[0], t[0] - 20)), oz = Math.max(0, Math.max(-2 - t[1], t[1] - 20));
+            return Math.hypot(ox, oz);
+        }
+
+        /** The highest the ground may stand here because of the cleft (infinite away from it). */
+        double riftCap(double x, double z) {
+            if (!hasRift()) return Double.POSITIVE_INFINITY;
+            double[] c = riftWorld(9, 9);
+            double cr = Math.hypot(c[0], c[1]), ux = c[0] / cr, uz = c[1] / cr;               // radial: through the wall
+            double px = x - c[0], pz = z - c[1];
+            double along = Math.abs(px * ux + pz * uz) - 40;                                  // the cleft ends past the wall
+            if (along > 30) return Double.POSITIVE_INFINITY;
+            double side = Math.abs(px * uz - pz * ux) - RIFT_HALF_FLOOR + 1.2 * n2.noise(x / 5.0, 7.7, z / 5.0);
+            return riftFloor + 1 + Math.max(0, side) * 3.2 + Math.max(0, along) * 4;
+        }
+
+        // ---- the Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside
+
+        /** Knoll footprint radius and height over the cave floor at its top (outline and top are noise-warped). */
+        static final double KNOLL_R = 30, KNOLL_PEAK = 18;
+        /** Cavern radius around the room's centre, and the always-open flat floor where its statues, door and Gordos stand. */
+        static final double GC_CAVERN_R = 14, GC_STAGE_R = 10;
+        private double gcPX = Double.NaN, gcPZ;
+        private int gcFloor, gcRot;
+
+        /**
+         * Raises a knoll over the Gordo caves room whose template corner (jigsaw pivot) is (pivotX, pivotZ), floor block
+         * at local y {@code floor}, turned {@code rotation} quarter turns clockwise, and hollows it into a cave: a domed
+         * cavern around the room, a wandering tunnel out to {@link #GORDO_CAVES_MOUTH}, and a ragged skylight shaft
+         * over the Ringtail Gordo so it sees the sky. The room's template keeps only its statues, door, node, portal
+         * and Gordos (processor list mcslime:ss_gordo_caves skips its rock and air).
+         */
+        public StarlightStrand withGordoCaves(double pivotX, double pivotZ, int floor, int rotation) {
+            this.gcPX = pivotX;
+            this.gcPZ = pivotZ;
+            this.gcFloor = floor;
+            this.gcRot = rotation & 3;
+            return this;
+        }
+
+        boolean hasGordoCaves() {
+            return !Double.isNaN(gcPX);
+        }
+
+        /** World (x, z) of a template point of the Gordo caves room (continuous, like {@link #riftWorld}). */
+        public double[] gordoCavesWorld(double tx, double tz) {
+            return switch (gcRot) {
+                case 1 -> new double[]{gcPX + 1 - tz, gcPZ + tx};
+                case 2 -> new double[]{gcPX + 1 - tx, gcPZ + 1 - tz};
+                case 3 -> new double[]{gcPX + tz, gcPZ + 1 - tx};
+                default -> new double[]{gcPX + tx, gcPZ + tz};
+            };
+        }
+
+        /** The cave floor block's local y. */
+        public int gordoCavesFloor() {
+            return gcFloor;
+        }
+
+        /** Distance from the room's centre (infinite without the caves). */
+        double gcDist(double x, double z) {
+            if (!hasGordoCaves()) return Double.POSITIVE_INFINITY;
+            double[] c = gordoCavesWorld(10, 10);
+            return Math.hypot(x - c[0], z - c[1]);
+        }
+
+        /** Distance from the cave leg: the tunnel's line from the room's centre out to the mouth on the causeway. */
+        double caveLegDist(double x, double z) {
+            if (!hasGordoCaves() || !laid) return Double.POSITIVE_INFINITY;
+            double[] c = gordoCavesWorld(10, 10);
+            double vx = GORDO_CAVES_MOUTH[0] - c[0], vz = GORDO_CAVES_MOUTH[1] - c[1];
+            double t = Math.max(0, Math.min(1, ((x - c[0]) * vx + (z - c[1]) * vz) / (vx * vx + vz * vz)));
+            return Math.hypot(x - c[0] - vx * t, z - c[1] - vz * t);
+        }
+
+        /** The knoll's ground over the caves (negative infinity off it): a lumpy dome, not a flat-topped box. */
+        double knoll(double x, double z) {
+            if (!hasGordoCaves()) return Double.NEGATIVE_INFINITY;
+            double[] c = gordoCavesWorld(10, 10);
+            double e = Math.max(0, Math.hypot(x - c[0], z - c[1]) + 3.5 * n2.noise(x / 19.0, z / 19.0 + 5.1)) / KNOLL_R;
+            if (e >= 1) return Double.NEGATIVE_INFINITY;
+            double p = Math.pow(1 - Math.pow(e, 1.6), 1.5);   // a rounded summit, no broad flat top
+            // a lumpy, lopsided top: rolling noise, and a summit shoulder off to one side
+            double lump = 3.0 * n.fbm(x + 77, z - 31, 11, 2) + 3.0 * Math.exp(-sq(Math.hypot(x - c[0] + 9, z - c[1] - 6) / 6.0));
+            return gcFloor + 1 + p * (KNOLL_PEAK + lump);
+        }
+
+        /**
+         * The Gordo caves' air, carved like the vault's (vanilla's "cheese" cavern and worm tunnel): a domed cavern of
+         * warped outline with rubble slopes toward its walls, a lumpy roof and stalactites, flat open floor under the
+         * room's pieces, the tunnel out and the skylight. {@code y} is local; the floor block (gcFloor) stays rock.
+         */
+        public boolean gcAir(int x, int y, int z) {
+            if (!hasGordoCaves()) return false;
+            int ly = y - gcFloor;
+            if (ly < 1) return false;
+            double wx = x + 0.5, wz = z + 0.5;
+            double[] c = gordoCavesWorld(10, 10);
+            double dx = wx - c[0], dz = wz - c[1];
+            if (dx * dx + dz * dz > 70 * 70) return false;
+            return gcCavern(wx, wz, dx, dz, ly) || gcTunnel(wx, wz, dx, dz, ly) || gcShaft(wx, wz, ly);
+        }
+
+        private boolean gcCavern(double wx, double wz, double dx, double dz, int ly) {
+            double warpX = 3.0 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.0 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
+            double e = Math.hypot(dx + warpX, dz + warpZ) / GC_CAVERN_R + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0);
+            boolean stage = Math.hypot(dx, dz) <= GC_STAGE_R;
+            if (e >= 1 && !stage) return false;
+            double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
+            if (ly < Math.floor(1 + rubble)) return false;
+            double ee = Math.min(1, e);
+            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.4 * n2.noise(wx / 6.0, wz / 6.0);
+            double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
+            if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
+            if (stage) roof = Math.max(roof, 6);                          // headroom over the statues, door, portal and Gordos
+            return ly + 0.5 < Math.min(roof, 11.5);
+        }
+
+        /** The way out: an arch-section tube whose centre line wanders and whose radius swells and pinches. */
+        private boolean gcTunnel(double wx, double wz, double dx, double dz, int ly) {
+            double[] c = gordoCavesWorld(10, 10);
+            double vx = GORDO_CAVES_MOUTH[0] - c[0], vz = GORDO_CAVES_MOUTH[1] - c[1], len = Math.hypot(vx, vz);
+            double ux = vx / len, uz = vz / len;
+            double a = dx * ux + dz * uz, side = dz * ux - dx * uz;
+            if (a < GC_STAGE_R - 3 || a > len + 2) return false;
+            double cx = 2.5 * n2.noise(a / 7.0, 4.1) * smoothstep(GC_STAGE_R, GC_STAGE_R + 6, a);
+            double cy = 2.6 + 0.8 * n.noise(a / 6.0, 7.3);
+            double rh = 3.0 + 1.2 * (0.5 + 0.5 * n2.noise(a / 4.0, 1.7));
+            double rv = 4.6 + 0.8 * n.noise(a / 5.0, 9.9);
+            double u = (side - cx) / rh, v = (ly + 0.5 - cy) / rv;
+            return u * u + v * v + 0.35 * n.noise(wx / 4.0, ly / 3.0, wz / 4.0) < 1;
+        }
+
+        /** The skylight: a ragged shaft over the Ringtail Gordo (template 14, 11), flaring toward the knoll's top. */
+        private boolean gcShaft(double wx, double wz, int ly) {
+            if (ly < 4) return false;
+            double[] r = gordoCavesWorld(14, 11);
+            double ox = 0.8 * n2.noise(ly / 5.0, 3.3), oz = 0.8 * n2.noise(ly / 5.0, 8.8);
+            double rad = 2.4 + 0.6 * n.noise(wx / 3.0, ly / 3.0, wz / 3.0) + 0.15 * Math.max(0, ly - 9);
+            return Math.hypot(wx - r[0] - ox, wz - r[1] - oz) < rad;
+        }
+
+        /** Rounded rock crags breaking through the knoll's top (clear of the skylight and the way out). */
+        void knollCrags(Sculpt s) {
+            double[] c = gordoCavesWorld(10, 10), r = gordoCavesWorld(14, 11);
+            SplittableRandom rnd = new SplittableRandom(seed ^ 0x6C0DL);
+            for (int k = 0, placed = 0; k < 16 && placed < 5; k++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = range(rnd, 3, 15);
+                double x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d;
+                double rx = range(rnd, 3.2, 5.5), rz = range(rnd, 2.8, 4.8), ry = range(rnd, 3.0, 5.0);
+                if (Math.hypot(x - r[0], z - r[1]) < Math.max(rx, rz) + 5 || caveLegDist(x, z) < Math.max(rx, rz) + 5) continue;
+                double g = knoll(x, z);
+                if (g == Double.NEGATIVE_INFINITY) continue;
+                Shape b = Shape.wobble(Shape.superquadric(x, Math.floor(g) - ry * 0.3, z, rx, ry, rz, 2.0, 2.2, rnd.nextDouble() * Math.PI, 0), n2, 9, 1.0);
+                s.add(b, capped(b, this::grass, Mat.DIRT, 0.7, this::rock), 2);
+                placed++;
+            }
+        }
+
+        /** Dresses the Gordo caves like the exploration caves (rock walls, rubble floor, shrooms and froglights). */
+        void gordoCavesDress(Sculpt s) {
+            if (!hasGordoCaves()) return;
+            double[] c = gordoCavesWorld(10, 10);
+            int xa = Math.max(s.x0, (int) Math.floor(c[0]) - 72), xb = Math.min(s.x1, (int) Math.ceil(c[0]) + 72);
+            int za = Math.max(s.z0, (int) Math.floor(c[1]) - 72), zb = Math.min(s.z1, (int) Math.ceil(c[1]) + 72);
+            if (xa > xb || za > zb) return;
+            java.util.Map<Long, Double> tops = new java.util.HashMap<>();   // ground per column: the dressing asks often
+            dressCave(s, xa, xb, za, zb, gcFloor - 1, (int) Math.min(s.height - 2, gcFloor + KNOLL_PEAK + 6), (x, y, z) -> {
+                int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
+                return gcAir(ix, iy, iz) && iy + 0.5 < tops.computeIfAbsent(((long) ix << 32) ^ (iz & 0xFFFFFFFFL), k -> ground(ix + 0.5, iz + 0.5));
+            });
+        }
+
+        /**
+         * Rotation (quarter turns clockwise, 0-3) that the world gives a single-piece jigsaw structure started in chunk
+         * (chunkX, chunkZ): its first draw from the structure's chunk random (WorldgenRandom.setLargeFeatureSeed, the
+         * same LCG as java.util.Random). Checked in game against the waterfall vault's statues.
+         */
+        public static int jigsawRotation(long worldSeed, int chunkX, int chunkZ) {
+            java.util.Random r = new java.util.Random(worldSeed);
+            long a = r.nextLong(), b = r.nextLong();
+            r.setSeed((long) chunkX * a ^ (long) chunkZ * b ^ worldSeed);
+            return r.nextInt(4);
+        }
+
         /** 1 on the golden north heights, 0 in the twin forests. */
         double northT(double x, double z) {
             if (!laid) return 0;
@@ -1155,6 +1635,17 @@ public final class TerrainKits {
             double arc = rimArc(x, z);
             if (arc < 0.05) return Double.NEGATIVE_INFINITY;
             double d = Math.abs(Math.hypot(x, z) - wallR - 16 * n2.fbm(x + 50, z - 50, 260, 1));
+            if (ROUTE_A) {
+                // weathered: a thick core with a rounded, eroded crown and flanks that bulge in and out
+                double half = 6 + 2.5 * n.fbm(x - 20, z + 90, 40, 2);
+                if (d > half + 18) return Double.NEGATIVE_INFINITY;
+                double top = Math.min(HEIGHT - 4, sea + 72) - 4 * Math.max(0, n2.fbm(x + 311, z - 27, 55, 2));
+                double h = d <= half ? top - 7 * Math.pow(d / half, 2.2)
+                        : top - 7 - (d - half) * (4.5 + 1.5 * n.noise(x / 13.0, 1.9, z / 13.0));
+                h += 1.0 * n.noise(x / 6.0, 3.3, z / 6.0);   // pitted faces
+                h = lerp(plain(x, z), h, smoothstep(0.05, 0.6, arc));
+                return Math.min(h, riftCap(x, z));
+            }
             double half = 5, top = Math.min(HEIGHT - 4, sea + 70);
             if (d > half + 14) return Double.NEGATIVE_INFINITY;
             double h = d <= half ? top + (d > half - 1.2 && (((int) Math.floor(x / 2) + (int) Math.floor(z / 2)) & 1) == 0 ? 1 : 0)
@@ -1164,12 +1655,12 @@ public final class TerrainKits {
         }
 
         boolean onGiantWall(double x, double z) {
-            return giantWall(x, z) > forms.over(x, z, plain(x, z)) + 0.5;
+            return giantWall(x, z) > (ROUTE_A ? plain(x, z) : forms.over(x, z, plain(x, z))) + 0.5;
         }
 
         @Override
         public Landforms.Kind landform(int x, int z) {
-            return forms.kind(x, z, plain(x, z));
+            return ROUTE_A ? Landforms.Kind.GROUND : forms.kind(x, z, plain(x, z));
         }
 
         /** Positive on the pink (Sunset) side, negative on the blue (Sunrise) side. */
@@ -1186,8 +1677,35 @@ public final class TerrainKits {
             return sd + 3 * (2 * hash(0x5EA3L, (int) Math.floor(x), (int) Math.floor(z)) - 1) >= 0;
         }
 
+        /** Domain warp (route A): contours bent by two noise octaves so shores and cliff edges never run straight. */
+        double wx(double x, double z) {
+            return x + 32 * n.fbm(x + 911, z - 433, 200, 2) + 8 * n2.fbm(x - 57, z + 12, 50, 1);
+        }
+
+        double wz(double x, double z) {
+            return z + 32 * n.fbm(x - 271, z + 655, 200, 2) + 8 * n2.fbm(x + 13, z - 7, 50, 1);
+        }
+
+        /** Two rounded cliff steps of {@link #CLIFF_STEP} at 0.3 and 0.68 of {@code u} (0..1); ramps where {@code ramp} is 1. */
+        static double steps(double u, double ramp) {
+            double w = lerp(0.015, 0.22, ramp);   // off route: an 11-block rise over ~5 blocks; on route: a long ramp
+            return CLIFF_STEP * (smoothstep(0.3 - w, 0.3 + w, u) + smoothstep(0.68 - w, 0.68 + w, u));
+        }
+
+        /** 0..1 across the golden north's rise (0 at the forest edge, 1 on the top), after the warp. */
+        double northU(double x, double z) {
+            return (northZ + 300 - (z + 45 * n2.fbm(x + 900, z, 120, 2) + 10 * n.fbm(x - 77, z + 31, 30, 1))) / 180;
+        }
+
+        /** 0..1 across the south platform's rise toward the giant wall, after the warp. */
+        double southU(double x, double z) {
+            double r = Math.hypot(x, z) + 30 * n2.fbm(x - 400, z + 700, 140, 2) + 8 * n.fbm(x + 5, z - 9, 30, 1);
+            return (r - (wallR - 200)) / 100;
+        }
+
         /** The marsh itself, before walls and plateaus. */
         double plain(double x, double z) {
+            if (ROUTE_A) return plainA(x, z);
             double h = sea + 1.4 + 1.8 * n.fbm(x, z, 24, 2) + 1.4 * n.fbm(x, z, 70, 1);
             double d = heartDist(x, z);
             if (d < 90) h += 7 * (1 - smoothstep(18, 90, d));   // the great tree's knoll
@@ -1206,7 +1724,43 @@ public final class TerrainKits {
             return h;
         }
 
+        /**
+         * Route A ground: the twin marsh on warped contours; the golden north and the south platform climb in two
+         * steps of {@link #CLIFF_STEP} (steep rounded cliffs off the routes, ramps on them); the route corridors never
+         * wade (a low causeway over the water); the rift room's footprint is flat at its floor.
+         */
+        double plainA(double x, double z) {
+            double ax = wx(x, z), az = wz(x, z);
+            double h = sea + 1.4 + 1.8 * n.fbm(ax, az, 24, 2) + 1.4 * n.fbm(ax, az, 70, 1);
+            double d = heartDist(x, z);
+            if (d < 90) h += 7 * (1 - smoothstep(18, 90, d));   // the great tree's knoll
+            if (!laid) return h;
+            double rp = ramp(x, z);
+            if (northT(x, z) > 0) {
+                double u = northU(x, z);
+                double top = sea + 2 + steps(u, rp) + 2.5 * n.fbm(x + 300, z, 60, 2) * smoothstep(0.7, 1, u);
+                h = Math.max(h, lerp(h, top, smoothstep(0, 0.25, u)));   // the marsh keeps its pools below the rise
+            }
+            double arc = rimArc(x, z);
+            if (arc > 0) {
+                double u = southU(x, z);
+                double top = sea + 2 + steps(u, rp) * smoothstep(0.05, 0.5, arc) + 1.5 * n.fbm(x, z - 300, 50, 2) * smoothstep(0.7, 1, u);
+                h = Math.max(h, lerp(h, top, smoothstep(0, 0.25, u)));
+            }
+            double cw = 1 - smoothstep(ROUTE_HALF_WIDTH, ROUTE_HALF_WIDTH + 8, routeDist(x, z));
+            if (cw > 0) h = Math.max(h, lerp(h, sea + 2.2, cw));   // causeway over the marsh pools
+            double rd = riftRoomDist(x, z);
+            if (rd < 14) h = lerp(riftFloor + 1, h, smoothstep(0, 14, rd));
+            if (hasGordoCaves()) {
+                double cl = caveLegDist(x, z);
+                if (cl < 10) h = lerp(gcFloor + 1, h, smoothstep(3, 10, cl));   // the walk out of the cave, level with its floor
+                h = Math.max(h, knoll(x, z));
+            }
+            return h;
+        }
+
         double ground(double x, double z) {
+            if (ROUTE_A) return Math.max(Math.min(plain(x, z), riftCap(x, z)), giantWall(x, z));
             return Math.max(forms.over(x, z, plain(x, z)), giantWall(x, z));
         }
 
@@ -1244,6 +1798,265 @@ public final class TerrainKits {
             return pink(x, z) ? Mat.SS_PINK_LEAVES : Mat.SS_BLUE_LEAVES;
         }
 
+        /** SR2's chalk-white Strand rock, banded with its side's pink or blue. */
+        Mat chalk(Sculpt.Cell c) {
+            return pink(c.x, c.z) ? band(n, c, 3, Mat.SS_WHITE_ROCK, Mat.SS_WHITE_ROCK, Mat.SS_PINK_ROCK, Mat.SS_WHITE_ROCK, Mat.SS_MAGENTA_ROCK)
+                    : band(n, c, 3, Mat.SS_WHITE_ROCK, Mat.SS_WHITE_ROCK, Mat.SS_BLUE_ROCK, Mat.SS_WHITE_ROCK, Mat.SS_CYAN_ROCK);
+        }
+
+        /** True where a boulder cluster or tree of footprint {@code rad} may stand: the open marsh, off routes and landmarks. */
+        boolean openGround(double x, double z, double rad) {
+            if (heartDist(x, z) < rad + 34) return false;
+            if (!laid) return true;
+            return northT(x, z) < 0.15 && southT(x, z) < 0.15 && giantWall(x, z) == Double.NEGATIVE_INFINITY
+                    && routeDist(x, z) > rad + ROUTE_HALF_WIDTH + 3 && riftRoomDist(x, z) > rad + 20 && gcDist(x, z) > rad + KNOLL_R + 4;
+        }
+
+        /** Trees and plants stay off route corridors and the rift room (route A), or off walls and stairs (before). */
+        boolean keepClear(double x, double z) {
+            if (!ROUTE_A) return forms.keepClear(x, z, plain(x, z));
+            return routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || riftRoomDist(x, z) < 3 || riftCap(x, z) < riftFloor + 10   // and the cleft
+                    || gcDist(x, z) < GC_CAVERN_R + 6;   // and the cave's roof and skylight
+        }
+
+        /** Clusters of 2-5 overlapping rounded chalk boulders (superellipsoids, smooth-blended) across the marsh. */
+        void chalkBoulders(Sculpt s) {
+            forCells(s, 64, 44, 51, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.62) return;
+                double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
+                int count = 2 + r.nextInt(4);
+                double scale = range(r, 0.8, 1.25), a = r.nextDouble() * Math.PI * 2;
+                if (!openGround(x, z, 14 * scale)) return;
+                double baseY = Math.floor(ground(x, z));
+                for (int k = 0; k < count; k++) {
+                    double rx = range(r, 7, 13) * scale, rz = range(r, 5, 10) * scale, ry = range(r, 5, 11) * scale;
+                    double off = k == 0 ? 0 : range(r, 0.5, 0.95) * Math.max(rx, rz), ang = a + k * range(r, 1.6, 2.6);
+                    double lift = range(r, -0.1, 0.3), yaw = r.nextDouble() * Math.PI;
+                    double bx = x + Math.cos(ang) * off, bz = z + Math.sin(ang) * off;
+                    if (!openGround(bx, bz, Math.max(rx, rz))) continue;
+                    double by = Math.min(baseY, Math.floor(ground(bx, bz))) + ry * lift;
+                    Shape b = Shape.wobble(Shape.superquadric(bx, by, bz, rx, ry, rz, 2.4, 2.8, yaw, 0), n2, 14, 1.2);
+                    s.add(b, capped(b, this::grass, Mat.DIRT, 0.6, this::chalk), 3);
+                }
+            });
+        }
+
+        /** One exploration cave: its open air (cavern lobes, then tunnel pieces) and the rock formations in it. */
+        public record Cave(Shape[] air, Shape[] rock) {
+            /** The cavern's heart (the central lobe's centre, kit-local y). */
+            public double[] centre() {
+                Shape lobe = air[0];
+                return new double[]{lobe.cx, lobe.cy, lobe.cz};
+            }
+        }
+
+        static boolean inside(java.util.List<Shape> shapes, double x, double y, double z) {
+            for (Shape p : shapes) if (p.dist(x, y, z) < 0) return true;
+            return false;
+        }
+
+        /**
+         * Exploration caves in the golden north, carved the way vanilla carves its caves: a "cheese" cavern of 3-5
+         * noise-warped lobes under the top step (an uneven roof that keeps at least 2 blocks of rock under the top),
+         * stalactites hanging from that roof and stalagmites rising from the floor, and a "worm" tunnel that wanders
+         * down the rise, swelling and pinching, until it breaks out of the upper cliff onto the lower step's ledge.
+         * The same caves are found again by {@link #decorate}.
+         */
+        java.util.List<Cave> caves(Sculpt s) {
+            return caves(s.x0, s.z0, s.x1, s.z1);
+        }
+
+        /** The caves near an area (world x, z); each cave's first air shape is its cavern's central lobe. */
+        public java.util.List<Cave> caves(int x0, int z0, int x1, int z1) {
+            java.util.List<Cave> out = new java.util.ArrayList<>();
+            if (!laid) return out;
+            forCells(seed, x0, z0, x1, z1, 90, 70, 0xCA7EL, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.8) return;
+                // one cave per cell column at most: pick x, then find the band under the top step (u 0.77-0.87)
+                double x = ox + range(r, 15, sz - 15), want = range(r, 0.77, 0.87), z = Double.NaN;
+                for (double zz = oz; zz < oz + sz; zz += 1) {
+                    if (Math.abs(northU(x, zz) - want) < 0.006) { z = zz; break; }
+                }
+                if (Double.isNaN(z) || northT(x, z) < 0.9 || routeDist(x, z) < 30) return;
+                double floor = sea + 2 + CLIFF_STEP;            // the lower step's ledge (ground value)
+                double roof = sea + 2 + 2 * CLIFF_STEP - 3.2;   // highest the cavern may reach
+                java.util.List<Shape> air = new java.util.ArrayList<>(), rock = new java.util.ArrayList<>();
+                int lobes = 3 + r.nextInt(3);
+                double[][] lobe = new double[lobes][];
+                for (int k = 0; k < lobes; k++) {
+                    double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 5, 10);
+                    double lx = x + Math.cos(a) * d, lz = z + Math.sin(a) * d;
+                    double rx = range(r, 5, 8.5), rz = range(r, 4.5, 7.5), ry = range(r, 3.2, 4.4);
+                    double cy = Math.min(floor - 0.8 + ry * range(r, 0.75, 1.0), roof - ry - 1.6);
+                    lobe[k] = new double[]{lx, cy, lz, rx, ry, rz};
+                    air.add(Shape.wobble(Shape.superquadric(lx, cy, lz, rx, ry, rz, 2, 2, r.nextDouble() * Math.PI, 0), n2, 4.5, 1.6));
+                }
+                // the worm tunnel: heads down the rise with a wandering heading, radius 2.4-3.6, floor rising and dipping
+                double px = x, pz = z, rad = 3.0, py = floor + rad - 0.4, wander = 0;
+                for (int k = 0; k < 20; k++) {
+                    double gx = northU(px + 2, pz) - northU(px - 2, pz), gz = northU(px, pz + 2) - northU(px, pz - 2);
+                    wander = Math.max(-0.8, Math.min(0.8, wander + range(r, -0.35, 0.35)));
+                    double h = Math.atan2(-gz, -gx) + wander, step = range(r, 4, 6);
+                    double nr = Math.max(2.4, Math.min(3.6, rad + range(r, -0.5, 0.5)));
+                    double ny = floor + nr - 0.4 + range(r, -0.6, 0.6);
+                    double nx = px + Math.cos(h) * step, nz = pz + Math.sin(h) * step;
+                    air.add(Shape.wobble(Shape.capsule(px, py, pz, nx, ny, nz, rad, nr), n2, 3.5, 0.9));
+                    px = nx;
+                    pz = nz;
+                    py = ny;
+                    rad = nr;
+                    if (northU(px, pz) < 0.6) break;
+                }
+                // stalactites from the cavern roof (and every third one a stalagmite from its floor)
+                int drips = 7 + r.nextInt(6);
+                for (int k = 0; k < drips; k++) {
+                    double[] l = lobe[r.nextInt(lobes)];
+                    double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * 0.7;
+                    double qx = l[0] + Math.cos(a) * l[3] * d, qz = l[2] + Math.sin(a) * l[5] * d;
+                    double top = Double.NaN, bottom = Double.NaN;
+                    for (double y = roof + 2; y >= floor - 4; y -= 0.5) {
+                        if (inside(air, qx, y, qz)) {
+                            if (Double.isNaN(top)) top = y;
+                            bottom = y;
+                        } else if (!Double.isNaN(top)) break;
+                    }
+                    if (Double.isNaN(top) || top - bottom < 4.5) continue;
+                    double len = Math.min(range(r, 1.5, 3.8), (top - bottom) * 0.4);
+                    if (k % 3 == 2) rock.add(Shape.capsule(qx, bottom - 1, qz, qx, bottom + len, qz, range(r, 0.9, 1.3), 0.25));
+                    else rock.add(Shape.capsule(qx, top + 1, qz, qx, top + 0.5 - len, qz, range(r, 0.8, 1.2), 0.2));
+                }
+                out.add(new Cave(air.toArray(new Shape[0]), rock.toArray(new Shape[0])));
+            });
+            return out;
+        }
+
+        /** Dripstone-coloured cave rock: pale calcite with warm sandstone bands. */
+        Mat caveRock(int x, int y, int z) {
+            double v = n.noise(x / 3.0, y / 7.0, z / 3.0);
+            return v > 0.45 ? Mat.CALCITE : v < -0.35 ? Mat.EV_YELLOW : Mat.SMOOTH_SANDSTONE;
+        }
+
+        /**
+         * Dresses the caves like vanilla's: no grass or soil inside (walls turn to sandstone and calcite flowstone),
+         * tuff and coarse-dirt rubble on the floors, a few glow shrooms on the floor and pearl froglights in the roof.
+         */
+        void caveDress(Sculpt s) {
+            for (Cave cave : caves(s)) {
+                java.util.List<Shape> air = java.util.Arrays.asList(cave.air());
+                double ax0 = Double.MAX_VALUE, ax1 = -Double.MAX_VALUE, az0 = Double.MAX_VALUE, az1 = -Double.MAX_VALUE, ay0 = Double.MAX_VALUE, ay1 = -Double.MAX_VALUE;
+                for (Shape p : air) {
+                    ax0 = Math.min(ax0, p.cx - p.bx); ax1 = Math.max(ax1, p.cx + p.bx);
+                    az0 = Math.min(az0, p.cz - p.bz); az1 = Math.max(az1, p.cz + p.bz);
+                    ay0 = Math.min(ay0, p.cy - p.by); ay1 = Math.max(ay1, p.cy + p.by);
+                }
+                int xa = Math.max(s.x0, (int) Math.floor(ax0) - 1), xb = Math.min(s.x1, (int) Math.ceil(ax1) + 1);
+                int za = Math.max(s.z0, (int) Math.floor(az0) - 1), zb = Math.min(s.z1, (int) Math.ceil(az1) + 1);
+                int ya = Math.max(1, (int) Math.floor(ay0) - 1), yb = Math.min(s.height - 2, (int) Math.ceil(ay1) + 1);
+                dressCave(s, xa, xb, za, zb, ya, yb, (x, y, z) -> inside(air, x, y, z));
+            }
+        }
+
+        interface AirTest {
+            /** True where (continuous x, y, z) is in the cave's air. */
+            boolean at(double x, double y, double z);
+        }
+
+        /** Dresses the cave walls, floors and roofs in a box (see {@link #caveDress}). */
+        void dressCave(Sculpt s, int xa, int xb, int za, int zb, int ya, int yb, AirTest air) {
+            {
+                for (int x = xa; x <= xb; x++) {
+                    for (int z = za; z <= zb; z++) {
+                        for (int y = ya; y <= yb; y++) {
+                            Mat m = s.get(x, y, z);
+                            if (m == Mat.AIR) {
+                                if (air.at(x + 0.5, y + 0.5, z + 0.5) && s.get(x, y - 1, z).solid() && s.get(x, y + 1, z) == Mat.AIR
+                                        && hash(0xC1, x, z) < 0.07) s.set(x, y, z, pink(x, z) ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE);
+                                continue;
+                            }
+                            if (!m.solid()) continue;
+                            boolean below = s.get(x, y - 1, z) == Mat.AIR && air.at(x + 0.5, y - 0.5, z + 0.5);
+                            boolean above = s.get(x, y + 1, z) == Mat.AIR && air.at(x + 0.5, y + 1.5, z + 0.5);
+                            boolean side = !below && !above && (
+                                    s.get(x + 1, y, z) == Mat.AIR && air.at(x + 1.5, y + 0.5, z + 0.5)
+                                    || s.get(x - 1, y, z) == Mat.AIR && air.at(x - 0.5, y + 0.5, z + 0.5)
+                                    || s.get(x, y, z + 1) == Mat.AIR && air.at(x + 0.5, y + 0.5, z + 1.5)
+                                    || s.get(x, y, z - 1) == Mat.AIR && air.at(x + 0.5, y + 0.5, z - 0.5));
+                            if (!below && !above && !side) continue;
+                            if (below && hash(0xC2, x, z) < 0.035) {
+                                s.set(x, y, z, Mat.FROGLIGHT);
+                            } else if (above) {
+                                double v = n2.noise(x / 4.0, y / 4.0, z / 4.0);
+                                s.set(x, y, z, v > 0.25 ? Mat.TUFF : v < -0.3 ? Mat.COARSE_DIRT : caveRock(x, y, z));
+                            } else {
+                                s.set(x, y, z, caveRock(x, y, z));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /**
+         * Starlight mangroves (blueprint 2.2: 14-16 tall): a trunk lifted 4-5 blocks on 5-6 arching aerial roots you
+         * can walk between and under, and a broad flat crown in its side's colour. They stand in the low marsh.
+         */
+        void mangroves(Sculpt s) {
+            forCells(s, 30, 22, 0x3A9L, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.5) return;
+                double x = Math.floor(ox + range(r, 4, sz - 4)) + 0.5, z = Math.floor(oz + range(r, 4, sz - 4)) + 0.5;
+                // the real ground (the kit blends into the topology toward the coast, where the marsh is lowest)
+                int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
+                if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7)) return;
+                double g = s.blendedGround(ix, iz);
+                if (g > sea + 3.2 || g < sea - 2) return;
+                double y = Math.max(Math.floor(g), sea + 1);
+                double lift = range(r, 4, 5), h = range(r, 14, 16);
+                int roots = 5 + r.nextInt(2);
+                double a0 = r.nextDouble() * Math.PI * 2;
+                for (int i = 0; i < roots; i++) {
+                    double a = a0 + i * Math.PI * 2 / roots + range(r, -0.25, 0.25), reach = range(r, 4.5, 6);
+                    double mx = x + Math.cos(a) * reach * 0.55, my = y + lift + 0.8, mz = z + Math.sin(a) * reach * 0.55;
+                    s.stamp(Shape.capsule(x, y + lift, z, mx, my, mz, 0.9, 0.75), Mat.CHERRY_WOOD, true);
+                    s.stamp(Shape.capsule(mx, my, mz, x + Math.cos(a) * reach, y - 2, z + Math.sin(a) * reach, 0.75, 0.6), Mat.CHERRY_WOOD, true);
+                }
+                double la = r.nextDouble() * Math.PI * 2, lean = range(r, 0.5, 2);
+                double tx = x + Math.cos(la) * lean, tz = z + Math.sin(la) * lean, ty = y + h - 3;
+                s.stamp(Shape.capsule(x, y + lift, z, tx, ty, tz, 1.15, 0.8), Mat.CHERRY_WOOD, true);
+                Mat leaf = leaves(tx, tz);
+                s.stamp(Shape.wobble(Shape.superquadric(tx, ty + 1.2, tz, range(r, 5, 6.5), 2.2, range(r, 5, 6.5), 2.2, 2.6, 0, 0), n2, 5, 0.8), leaf, false);
+                for (int k = 0; k < 3; k++) {   // lower side crowns on short limbs
+                    double a = la + k * 2.1 + range(r, -0.4, 0.4), bx = tx + Math.cos(a) * 4, bz = tz + Math.sin(a) * 4, byy = ty - range(r, 2.5, 4);
+                    s.stamp(Shape.capsule(tx, ty - 1.5, tz, bx, byy, bz, 0.6, 0.45), Mat.CHERRY_WOOD, true);
+                    s.stamp(Shape.wobble(Shape.superquadric(bx, byy + 0.8, bz, range(r, 2.6, 3.4), 1.5, range(r, 2.6, 3.4), 2.2, 2.4, 0, 0), n2, 4, 0.5), leaf, false);
+                }
+            });
+        }
+
+        /**
+         * Moondew flowers on the pink side (SR2: they open only at night and give one Moondew Nectar each): sparse on
+         * pink tree crowns and rock tops, thick around the Flutter Gordo at the labyrinth rift, which only eats nectar.
+         */
+        void moondew(Sculpt s) {
+            double[] gordo = hasRift() ? riftWorld(9, 6) : null;
+            for (int x = s.x0; x <= s.x1; x++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    if (!pink(x, z)) continue;
+                    int y = s.top(x, z);
+                    if (y < 0 || y + 1 >= s.height) continue;
+                    Mat above = s.get(x, y + 1, z);
+                    if (above != Mat.AIR && (above.solid() || above.fluid())) continue;
+                    Mat t = s.get(x, y, z);
+                    double p = t == Mat.SS_PINK_LEAVES ? 0.02
+                            : t == Mat.SS_PINK_GRASS || t == Mat.SS_PINK_ROCK || t == Mat.SS_WHITE_ROCK || t == Mat.SS_MAGENTA_ROCK ? 0.002 : 0;
+                    if (gordo != null && p > 0) {
+                        double d = Math.hypot(x + 0.5 - gordo[0], z + 0.5 - gordo[1]);
+                        if (d < 48) p += 0.05 * (1 - d / 48);
+                    }
+                    if (p > 0 && riftRoomDist(x, z) > 0 && hash(0x300DL, x, z) < p) s.set(x, y + 1, z, Mat.MOONDEW);
+                }
+            }
+        }
+
         @Override
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, sea, seed).feather(feather);
@@ -1254,7 +2067,7 @@ public final class TerrainKits {
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
-                    kind[0] = forms.kind(c.x, c.z, plain(c.x, c.z));
+                    kind[0] = landform(c.x, c.z);
                     region[0] = onGiantWall(c.x, c.z) ? 3 : 0;
                     if (region[0] == 0) {
                         double nt = northT(c.x, c.z), st = southT(c.x, c.z);
@@ -1286,8 +2099,19 @@ public final class TerrainKits {
                 return rock(c);
             });
 
+            if (ROUTE_A) {
+                if (hasGordoCaves()) {
+                    s.volume((x, y, z, g) -> gcAir(x, y, z) ? Mat.AIR : null);
+                    knollCrags(s);
+                }
+                chalkBoulders(s);
+                if (laid) for (Cave cave : caves(s)) {
+                    for (Shape part : cave.air()) s.carve(part);
+                    for (Shape drip : cave.rock()) s.add(drip, c -> caveRock(c.x, c.y, c.z), 0);
+                }
+            }
             // flat-topped cliff islands in cake tiers
-            forCells(s, 60, 24, 51, (r, ox, oz, sz) -> {
+            if (!ROUTE_A) forCells(s, 60, 24, 51, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.7) return;
                 double x = ox + range(r, 12, sz - 12), z = oz + range(r, 12, sz - 12);
                 if (northT(x, z) > 0.2 || southT(x, z) > 0.2 || giantWall(x, z) > Double.NEGATIVE_INFINITY) return;
@@ -1336,12 +2160,17 @@ public final class TerrainKits {
                 }
             }
             lineMiddayTrees(s);
+            if (ROUTE_A) {
+                mangroves(s);
+                if (laid) caveDress(s);
+                gordoCavesDress(s);
+            }
             // puffball trees and mint mango trees
             puffballs(s, Mat.SS_PINK_GRASS);
             puffballs(s, Mat.SS_BLUE_GRASS);
             for (Mat g : new Mat[]{Mat.SS_PINK_GRASS, Mat.SS_BLUE_GRASS}) {
                 trees(s, 19, 54, 0.45, g, (sc, r, x, y, z) -> {
-                    if (forms.keepClear(x, z, plain(x, z)) || heartDist(x, z) < 34) return;
+                    if (keepClear(x, z) || heartDist(x, z) < 34) return;
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.MANGO_LOG);
                     sc.stamp(Shape.superquadric(x, y + th + 1.2, z, range(r, 2.8, 3.5), range(r, 2.0, 2.6), range(r, 2.8, 3.5), 2, 2.2, 0, 0),
@@ -1359,6 +2188,7 @@ public final class TerrainKits {
             }
             plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.PINK_TULIP, Mat.ALLIUM, Mat.STAR_BLOOM, Mat.GLOW_SHROOM_PINK);
             plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.BLUE_ORCHID, Mat.CORNFLOWER, Mat.GLOW_SHROOM_BLUE);
+            if (ROUTE_A) moondew(s);
         }
 
         /**
@@ -1432,7 +2262,7 @@ public final class TerrainKits {
                 if (Math.abs(side(mx, mz)) > 4) continue;   // the line does not pass near this spot
                 if (mx < s.x0 - 45 || mx > s.x1 + 45 || mz < s.z0 - 45 || mz > s.z1 + 45) continue;
                 if (s.weight(mx, mz) < 0.95) continue;
-                if (forms.keepClear(mx, mz, plain(mx, mz))) continue;
+                if (keepClear(mx, mz)) continue;
                 Sculpt.Surface su = s.surface(mx, mz);
                 middayTree(s, new SplittableRandom(seed ^ k * 31), mx, Math.max(su.y(), sea) + 1, mz);
             }
@@ -1440,7 +2270,7 @@ public final class TerrainKits {
 
         private void puffballs(Sculpt s, Mat ground) {
             trees(s, 13, ground == Mat.SS_PINK_GRASS ? 58 : 59, 0.5, ground, (sc, r, x, y, z) -> {
-                if (forms.keepClear(x, z, plain(x, z)) || heartDist(x, z) < 34) return;
+                if (keepClear(x, z) || heartDist(x, z) < 34) return;
                 double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 1, 3), 0.75, Mat.CHERRY_LOG);
                 double rad = range(r, 2.6, 3.6);
                 sc.stamp(Shape.wobble(Shape.sphere(tip[0], tip[1] + rad * 0.7, tip[2], rad), n2, 4, 0.5), leaves(tip[0], tip[2]), false);
@@ -1518,9 +2348,16 @@ public final class TerrainKits {
             });
         }
 
+        /**
+         * Route A (blueprint 7-f): no ice curtain walls, towers or stepped plateaus any more. The glaciers, their
+         * ramps and icy cliff steps, the oasis ring and the summit are the land. {@code forms} stays built so a test
+         * or an old world can still ask it, but nothing draws it.
+         */
+        static final boolean ROUTE_A = true;
+
         @Override
         public Landforms.Kind landform(int x, int z) {
-            return forms.kind(x, z, plain(x, z));
+            return ROUTE_A ? Landforms.Kind.GROUND : forms.kind(x, z, plain(x, z));
         }
 
         // ---- island layout (SR2 map): snow slope in the south, sunken hot-spring oasis, high glaciers in the north
@@ -1642,11 +2479,38 @@ public final class TerrainKits {
             }
             double sd = summitDist(x, z) + 5 * n2.fbm(x + 19, z - 23, 30, 2);
             if (sd < summitR + 10) h = lerp(h, summitTop + 0.8 * n.fbm(x, z, 25, 1), smoothstep(summitR + 10, summitR, sd));
+            return auroraCorridor(x, z, h);
+        }
+
+        /** Height the aurora bridges climb from their foot to the summit's landing (blueprint 3.1 asks 26-32). */
+        static final int AURORA_GAIN = 28;
+
+        /**
+         * The ground under and before each aurora bridge: a flat ice floor {@link #AURORA_GAIN} below the bridge's
+         * head from the summit cliff out past the bridge's foot, then a 1-in-3.5 snow ramp down to the land around.
+         * Glaciers in the way are cut into a gully, snowfields raised into a causeway, so on every seed the bridge
+         * climbs the same height and its foot can be walked to.
+         */
+        private double auroraCorridor(double x, double z, double h) {
+            if (Double.isNaN(summitX)) return h;
+            double rx = x - summitX, rz = z - summitZ, sd = Math.hypot(rx, rz);
+            double flat = summitR + 70;
+            if (sd < summitR + 4 || sd > flat + 95) return h;
+            double floor = Math.floor(summitTop) + 4 - AURORA_GAIN - 1;
+            double ramp = Math.max(base + 3, floor - Math.max(0, sd - flat) / 3.5);
+            double radial = smoothstep(summitR + 4, summitR + 10, sd) * (1 - smoothstep(flat + 60, flat + 90, sd));
+            for (double a : AURORA_ANGLES) {
+                double ax = Math.cos(a), az = Math.sin(a);
+                double along = rx * ax + rz * az;
+                if (along <= 0) continue;
+                double w = radial * (1 - smoothstep(9, 22, Math.abs(rx * az - rz * ax)));
+                if (w > 0) h = lerp(h, ramp, w);
+            }
             return h;
         }
 
         double ground(double x, double z) {
-            return forms.over(x, z, plain(x, z));
+            return ROUTE_A ? plain(x, z) : forms.over(x, z, plain(x, z));
         }
 
         @Override
@@ -1664,7 +2528,7 @@ public final class TerrainKits {
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
-                    steps[0] = forms.kind(c.x, c.z, plain(c.x, c.z)) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
+                    steps[0] = landform(c.x, c.z) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
                     oasis[0] = oasisE(c.x, c.z) < 1.0;
                 }
                 if (steps[0] && c.depth <= 1) return Mat.GLACIER_STONE;
@@ -1712,7 +2576,7 @@ public final class TerrainKits {
         @Override
         void decorate(Sculpt s) {
 
-            if (!Double.isNaN(summitX)) for (int k = 0; k < 3; k++) auroraBridge(s, Math.PI / 2 + (k - 1) * 2.0);
+            if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
 
             // the oasis: tall redwoods, red-crowned trees, grass and fiery flowers on the ruby grass
             trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
@@ -1731,7 +2595,7 @@ public final class TerrainKits {
             plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.EMBER_SPIKE, Mat.OXEYE_DAISY);
 
             trees(s, 12, 62, 0.5, Mat.SNOW_BLOCK, (sc, r, x, y, z) -> {
-                if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || forms.keepClear(x, z, plain(x, z))) return;
+                if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
                 double kind = r.nextDouble();
                 if (kind < 0.4) {   // red-crowned tree
                     int th = 3 + r.nextInt(3);
@@ -1774,7 +2638,15 @@ public final class TerrainKits {
          * A night-only aurora light bridge (solid at night, passable by day) from the snowfield up to the summit's
          * rim, heading out at {@code angle}: 3 wide, rising one block every 2.2 so it is walkable.
          */
-        private void auroraBridge(Sculpt s, double angle) {
+        /** The three bridges' headings: south, and 115 degrees either side of it. */
+        static final double[] AURORA_ANGLES = {Math.PI / 2 - 2.0, Math.PI / 2, Math.PI / 2 + 2.0};
+
+        /**
+         * One aurora bridge's ends, {ax, az, ya, bx, bz, yb}: the foot (a, its first block's local y) on the
+         * snowfield or glacier and the head (b) over the summit's rim. Its height gain {@code yb - ya} is what
+         * the jetpack-free climb asks of the player (blueprint 3.1: 26-32).
+         */
+        public double[] auroraBridgeEnds(double angle) {
             double dx = Math.cos(angle), dz = Math.sin(angle);
             // ends 3 above the summit's top (the story shelf may sit a little higher than the kit's), then a flat landing
             double bx = summitX + dx * (summitR - 4), bz = summitZ + dz * (summitR - 4), yb = Math.floor(summitTop) + 4;
@@ -1783,7 +2655,14 @@ public final class TerrainKits {
                 ya = Math.floor(plain(bx + dx * len, bz + dz * len)) + 1;
                 len = Math.max(20, (yb - ya) * 2.2);
             }
-            double ax = bx + dx * len, az = bz + dz * len;
+            return new double[]{bx + dx * len, bz + dz * len, ya, bx, bz, yb};
+        }
+
+        private void auroraBridge(Sculpt s, double angle) {
+            double dx = Math.cos(angle), dz = Math.sin(angle);
+            double[] e = auroraBridgeEnds(angle);
+            double ax = e[0], az = e[1], ya = e[2], bx = e[3], bz = e[4], yb = e[5];
+            double len = Math.hypot(ax - bx, az - bz);
             double ex = bx - dx * 16, ez = bz - dz * 16;
             if (Math.max(ax, ex) + 2 < s.x0 || Math.min(ax, ex) - 2 > s.x1 || Math.max(az, ez) + 2 < s.z0 || Math.min(az, ez) - 2 > s.z1) return;
             double land = 16;

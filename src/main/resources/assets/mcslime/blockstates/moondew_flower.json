@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "nectar=false,open=false": {
+      "model": "mcslime:block/moondew_flower"
+    },
+    "nectar=true,open=false": {
+      "model": "mcslime:block/moondew_flower"
+    },
+    "nectar=false,open=true": {
+      "model": "mcslime:block/moondew_flower_spent"
+    },
+    "nectar=true,open=true": {
+      "model": "mcslime:block/moondew_flower_open"
+    }
+  }
+}

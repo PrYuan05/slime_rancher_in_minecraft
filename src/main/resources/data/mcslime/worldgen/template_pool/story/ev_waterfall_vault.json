@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/ev_waterfall_vault",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:ev_waterfall_vault"
       }
     }
   ]

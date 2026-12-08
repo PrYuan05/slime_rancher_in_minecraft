@@ -113,6 +113,12 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_SHRINES =
             TEST_FUNCTIONS.register("gordo_shrines", () -> McSlimeGameTests::testGordoShrines);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUTE_A_PORTAL_DWELL =
+            TEST_FUNCTIONS.register("route_a_portal_dwell", () -> McSlimeGameTests::testRouteAPortalDwell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUTE_A_MOONDEW_FLOWER =
+            TEST_FUNCTIONS.register("route_a_moondew_flower", () -> McSlimeGameTests::testRouteAMoondewFlower);
+
     /** Every Gordo shrine template loads, holds exactly one Gordo of its species and a treasure pod facing the same way. */
     private static void testGordoShrines(GameTestHelper helper) {
         String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
@@ -836,6 +842,125 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "five_harmonizers_purification_battle", FN_FIVE_HARMONIZERS_PURIFICATION.key());
         register(event, env, emptyStructure, "shadow_projectile_and_sundial_door", FN_SHADOW_PROJECTILE_SUNDIAL.key());
         register(event, env, emptyStructure, "tarr_cap_and_90s_despawn", FN_TARR_CAP_AND_DESPAWN.key());
+        // route A M2: the dwell / cooldown portal link runs ~210 ticks
+        event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
+    }
+
+    /**
+     * Route A M3 moondew flower: a closed bud by day; night opens it with one drop of nectar; using it drops one Moondew
+     * Nectar and leaves it picked (a second use gives nothing) until day closes it and the next night fills it again;
+     * breaking it drops nothing.
+     */
+    private static void testRouteAMoondewFlower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos base = new BlockPos(2, 1, 2), rel = base.above();
+        helper.setBlock(base, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var flower = com.pryuan.mcslime.block.MoondewFlowerBlock.class;
+        net.minecraft.world.level.block.state.BlockState closed = McSlimeBlocks.MOONDEW_FLOWER.get().defaultBlockState();
+        if (closed.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.OPEN) || closed.getLightEmission() != 0) {
+            helper.fail("the moondew flower starts open or glowing");
+            return;
+        }
+        net.minecraft.world.level.block.state.BlockState open = com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(closed, true);
+        helper.setBlock(rel, open);
+        BlockPos abs = helper.absolutePos(rel);
+        if (!flower.isInstance(level.getBlockState(abs).getBlock()) || level.getBlockState(abs).getLightEmission() != 10) {
+            helper.fail("an open moondew flower with nectar should stand on stone and glow 10");
+            return;
+        }
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestMoondew"));
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                net.minecraft.core.Direction.UP, abs, false);
+        var first = level.getBlockState(abs).useWithoutItem(level, sp, hit);
+        var second = level.getBlockState(abs).useWithoutItem(level, sp, hit);
+        net.minecraft.world.level.block.state.BlockState picked = level.getBlockState(abs);
+        var box = new net.minecraft.world.phys.AABB(abs).inflate(2);
+        long nectar = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).stream()
+                .filter(e -> e.getItem().is(com.pryuan.mcslime.registry.McSlimeItems.MOONDEW_NECTAR.get()))
+                .mapToLong(e -> e.getItem().getCount()).sum();
+        if (!first.consumesAction() || second.consumesAction() || nectar != 1) {
+            helper.fail("picking an open flower should drop exactly one Moondew Nectar (got " + nectar + ", first " + first + ", second " + second + ")");
+            return;
+        }
+        if (!picked.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.OPEN) || picked.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.NECTAR)) {
+            helper.fail("a picked flower should stay open without nectar until day");
+            return;
+        }
+        net.minecraft.world.level.block.state.BlockState day = com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(picked, false);
+        net.minecraft.world.level.block.state.BlockState nextNight = com.pryuan.mcslime.block.MoondewFlowerBlock.forTime(day, true);
+        if (day.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.OPEN) || !nextNight.getValue(com.pryuan.mcslime.block.MoondewFlowerBlock.NECTAR)) {
+            helper.fail("day should close the flower and the next night fill it again");
+            return;
+        }
+        if (!net.minecraft.world.level.block.Block.getDrops(open, level, abs, null).isEmpty()) {
+            helper.fail("breaking a moondew flower should drop nothing (it cannot be farmed)");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Route A portal pads (blueprint 3.3): a pad gated on the player's jetpack ignores a player without one; standing
+     * on an open pad for 30 ticks sends you to its partner; the arrival pad stays quiet while you stand on it and for
+     * 60 ticks after; stepping off and back on sends you home again.
+     */
+    private static void testRouteAPortalDwell(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(9, 1, 9), c = new BlockPos(2, 1, 9);
+        String ida = "portal:gametest_dwell_a", idb = "portal:gametest_dwell_b";
+        Object[][] pads = {
+                {a, ida, "", idb, b},
+                {b, idb, "", ida, a},
+                {c, "portal:gametest_dwell_c", com.pryuan.mcslime.world.archipelago.PortalNetwork.PLAYER_JETPACK, ida, a}};
+        for (Object[] p : pads) {
+            BlockPos rel = (BlockPos) p[0];
+            helper.setBlock(rel, McSlimeBlocks.STORY_PORTAL.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE, true));
+            if (level.getBlockEntity(helper.absolutePos(rel)) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                be.configure((String) p[1], (String) p[2], (String) p[3], "minecraft:overworld", helper.absolutePos((BlockPos) p[4]).above());
+            } else {
+                helper.fail("story portal has no block entity");
+                return;
+            }
+        }
+        // a fake player put into the level's player list (a mock login would push mod sync packets at an unconfigured channel)
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestPortalDwell"));
+        level.addNewPlayer(sp);
+        com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
+        java.util.function.Consumer<BlockPos> standOn = rel -> {
+            BlockPos abs = helper.absolutePos(rel);
+            sp.setPos(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 0.5);
+        };
+        java.util.function.Predicate<BlockPos> isOn = rel -> {
+            BlockPos abs = helper.absolutePos(rel);
+            return sp.getBlockX() == abs.getX() && sp.getBlockZ() == abs.getZ();
+        };
+        Runnable done = () -> level.removePlayerImmediately(sp, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        standOn.accept(c);
+        helper.runAtTickTime(45, () -> {
+            if (!isOn.test(c)) { done.run(); helper.fail("the jetpack-gated pad sent a player without a jetpack"); return; }
+            standOn.accept(a);
+        });
+        helper.runAtTickTime(62, () -> {
+            if (!isOn.test(a)) { done.run(); helper.fail("the pad sent the player before 30 ticks of dwell"); }
+        });
+        helper.runAtTickTime(95, () -> {
+            if (!isOn.test(b)) { done.run(); helper.fail("30 ticks on pad A did not send the player to pad B"); }
+        });
+        helper.runAtTickTime(170, () -> {
+            if (!isOn.test(b)) { done.run(); helper.fail("the arrival pad sent the player straight back"); return; }
+            standOn.accept(new BlockPos(5, 1, 5));   // step off
+        });
+        helper.runAtTickTime(176, () -> standOn.accept(b));
+        helper.runAtTickTime(225, () -> {
+            done.run();
+            if (!isOn.test(a)) helper.fail("stepping back onto pad B did not send the player home to pad A");
+            else helper.succeed();
+        });
     }
 
     private static void register(
