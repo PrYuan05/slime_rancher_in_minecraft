@@ -389,6 +389,81 @@ class ScreenSpaceCanvas:
             self.rgba[ys[sel], xs[sel], 3] = np.maximum(dst[:, 3], a[:, 0])
         return len(sel)
 
+    # ---- 原版式色階著色（docs/art_spec_v7/audit/vanilla_3d_painting.md：每種材質 5 階、不畫漸層、箱形零件畫邊框）
+    def face_rc(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """每個 texel 在自己那一面裡的 (列, 行, 面高, 面寬)；列 0 是面的上緣（側面就是世界的上方）。"""
+        row = np.full((self.h, self.w), -1, np.int32)
+        col = np.full((self.h, self.w), -1, np.int32)
+        fh = np.zeros((self.h, self.w), np.int32)
+        fw = np.zeros((self.h, self.w), np.int32)
+        for r in self.rects:
+            jj, ii = np.mgrid[0:r.ph, 0:r.pw]
+            sl = (slice(r.py, r.py + r.ph), slice(r.px, r.px + r.pw))
+            row[sl], col[sl], fh[sl], fw[sl] = jj, ii, r.ph, r.pw
+        return row, col, fh, fw
+
+    def rim_steps(self, where=None, min_side: int = 3) -> np.ndarray:
+        """邊框（原版箱形零件的做法）：側面頂列 +1、底列 −1；頂面外圈 +1。任一邊 < min_side 的細零件不畫。"""
+        m = self.mask if where is None else (self.mask & where)
+        row, col, fh, fw = self.face_rc()
+        face_name = np.full((self.h, self.w), '', dtype=object)
+        for rid, r in enumerate(self.rects):
+            face_name[r.py:r.py + r.ph, r.px:r.px + r.pw] = r.face
+        big = (fh >= min_side) & (fw >= min_side)
+        side = np.isin(face_name, ['north', 'south', 'east', 'west'])
+        top = face_name == 'up'
+        out = np.zeros((self.h, self.w), np.int32)
+        out[m & big & side & (row == 0)] += 1
+        out[m & big & side & (row == fh - 1)] -= 1
+        ring = (row == 0) | (col == 0) | (row == fh - 1) | (col == fw - 1)
+        out[m & big & top & (fh >= 4) & (fw >= 4) & ring] += 1
+        return out
+
+    def cluster_steps(self, cell: float = 2.0, up: float = 0.22, down: float = 0.22, seed: int = 0) -> np.ndarray:
+        """±1 階的像素簇：世界座標的格子（2 px）隨機挑亮一階或暗一階，跨面接得上。"""
+        def h(s):
+            q = np.floor((self.pos + (s % 7) * 0.37) / cell).astype(np.int64)
+            v = (q[..., 0] * 73856093) ^ (q[..., 1] * 19349663) ^ (q[..., 2] * 83492791) ^ (s * 2654435761)
+            return (v & 0xFFFF) / 65535.0
+        a, b = h(seed), h(seed + 101)
+        return np.where(a < up, 1, 0) - np.where((b < down) & ~(a < up), 1, 0)
+
+    def paint_ramp(self, ramp, where=None, base: int = 2, steps=None) -> None:
+        """依整數階數上色：顏色一定是 ramp 裡的某一階（沒有中間色）。steps 是額外的階數陣列（簇、邊框、花紋）。"""
+        m = self.mask if where is None else (self.mask & where)
+        idx = np.full((self.h, self.w), base, np.int32)
+        if steps is not None:
+            idx = idx + steps
+        idx = np.clip(idx, 0, len(ramp) - 1)
+        pal = np.asarray(ramp, dtype=np.float32)
+        self.rgba[m, :3] = pal[idx[m]]
+        self.rgba[m, 3] = 1.0
+
+    def snap_to_palette(self, colors, where=None) -> None:
+        """筆刷之後把顏色吸回指定色盤（最近色），不留中間色。"""
+        m = self.mask if where is None else (self.mask & where)
+        pal = np.asarray(colors, dtype=np.float32)
+        px = self.rgba[m, :3]
+        d = ((px[:, None, :] - pal[None, :, :]) ** 2).sum(-1)
+        self.rgba[m, :3] = pal[d.argmin(1)]
+
+    def share_horizontal(self, prob: float = 0.45, max_delta: float = 0.12, seed: int = 0, where=None) -> None:
+        """左右共用顏色（使用者 2026-12-09：「顏色可以時不時左右共享同個顏色」）：每一面的每一列，
+        相鄰 texel 明度差小於 max_delta 時，有 prob 的機率直接沿用左邊的顏色，連起來成 2~4 px 的橫向色段。
+        機率用世界座標雜湊，同一個模型每次結果相同。在 quantize 之後呼叫。"""
+        m = self.mask if where is None else (self.mask & where)
+        q = np.floor(self.pos * 4).astype(np.int64)
+        hsh = (q[..., 0] * 2654435761) ^ (q[..., 1] * 40503) ^ (q[..., 2] * 2246822519) ^ (seed * 97)
+        rnd = ((hsh >> 7) & 0xFFFF) / 65535.0
+        lum = self.rgba[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        for r in self.rects:
+            for i in range(r.px + 1, r.px + r.pw):
+                ys = np.arange(r.py, r.py + r.ph)
+                ok = m[ys, i] & m[ys, i - 1] & (rnd[ys, i] < prob) & (np.abs(lum[ys, i] - lum[ys, i - 1]) < max_delta)
+                if ok.any():
+                    self.rgba[ys[ok], i] = self.rgba[ys[ok], i - 1]
+                    lum[ys[ok], i] = lum[ys[ok], i - 1]
+
     # ---- 輸出
     def quantize(self, levels: int = 32) -> None:
         """把顏色量化到有限色階，避免噴槍式平滑漸層（像素藝術需要明確色階）。"""
@@ -420,6 +495,32 @@ class ScreenSpaceCanvas:
         self.to_image().save(path)
 
 
+def hue_ramp(base_rgb, steps: int = 5, value_step: float = 0.11, warm: float = 12.0, cool: float = 18.0):
+    """skill 第二步的色相偏移色階：base 放在中間；亮部往黃（60°）偏 warm 度、飽和略降，暗部往藍（235°）偏 cool 度、飽和略升。
+    回傳由暗到亮的 steps 個 RGB（0..1）。灰系材質（S < 0.1）色相幾乎不動，只做冷暖灰。"""
+    import colorsys
+    h, s, v = colorsys.rgb_to_hsv(*[float(c) for c in base_rgb])
+    mid = (steps - 1) / 2
+
+    def toward(hh, target, deg):
+        d = ((target - hh * 360 + 180) % 360) - 180
+        return (hh * 360 + max(-deg, min(deg, d))) % 360 / 360
+
+    out = []
+    for i in range(steps):
+        t = (i - mid) / max(1, mid)          # −1（最暗）…＋1（最亮）
+        k = abs(t)
+        if t > 0:
+            hh = toward(h, 60, warm * k) if s >= 0.1 else h
+            ss = s * (1 - 0.25 * k) if s >= 0.1 else min(0.08, s + 0.03 * k)
+        else:
+            hh = toward(h, 235, cool * k) if s >= 0.1 else 0.66
+            ss = min(0.9, s * (1 + 0.2 * k)) if s >= 0.1 else min(0.12, s + 0.05 * k)
+        vv = max(0.06, min(0.95, v + t * value_step * mid))
+        out.append(colorsys.hsv_to_rgb(hh, ss, vv))
+    return out
+
+
 def write_uvs_back_to_model(model_json: dict, rects: list[FaceRect], tex_w: int, tex_h: int,
                             tex_ref: str, removed: list[tuple[int, str]] = ()) -> dict:
     """UV 換回 0..16 寫入模型；保留每面原有的 cullface、tintindex、rotation 以外的欄位，刪掉被剔除的面。"""
@@ -449,8 +550,9 @@ def _face_shade(n: np.ndarray) -> np.ndarray:
 
 
 def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: int = 4,
-                size: int = 0, bg=(46, 46, 52)) -> Image.Image:
-    """正交投影＋z-buffer 的預覽（點雲 splat，每 texel 取 sub×sub 個樣本）。"""
+                size: int = 0, bg=(46, 46, 52), center=(8.0, 8.0, 8.0), span: float = 24.0) -> Image.Image:
+    """正交投影＋z-buffer 的預覽（點雲 splat，每 texel 取 sub×sub 個樣本）。
+    center／span：取景中心與寬度（模型單位）；兩格高的模型用 center=(8, 16, 8)、span=40。"""
     fwd, right, up = camera_basis(to_eye)
     pts, cols = [], []
     img_rgba = canvas.rgba
@@ -478,10 +580,10 @@ def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: in
     P = np.concatenate(pts)
     C = np.concatenate(cols)
     sx, sy, depth = P @ right, P @ up, P @ fwd
-    span = 24.0  # 模型座標 -4..20 + 留白
+    ctr = np.asarray(center, dtype=np.float64)
     S = size or int(span * px_per_unit)
-    cx = (sx - (8 * right).sum() + span / 2) * px_per_unit
-    cy = (-(sy - (8 * up).sum()) + span / 2) * px_per_unit
+    cx = (sx - ctr @ right + span / 2) * px_per_unit
+    cy = (-(sy - ctr @ up) + span / 2) * px_per_unit
     xi, yi = cx.astype(int), cy.astype(int)
     ok = (xi >= 0) & (xi < S) & (yi >= 0) & (yi < S)
     xi, yi, depth, C = xi[ok], yi[ok], depth[ok], C[ok]
@@ -491,11 +593,12 @@ def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: in
     return Image.fromarray((out * 255).astype(np.uint8), "RGB")
 
 
-def render_preview(canvas: ScreenSpaceCanvas, path: Path, title: str = "") -> None:
-    """6 視角＋UV 展開（每塊標元素編號與面名）。"""
+def render_preview(canvas: ScreenSpaceCanvas, path: Path, title: str = "",
+                   center=(8.0, 8.0, 8.0), span: float = 24.0, px_per_unit: int = 8) -> None:
+    """6 視角＋UV 展開（每塊標元素編號與面名）。兩格高的模型傳 center=(8, 16, 8)、span=40、px_per_unit=6。"""
     views = [("north", (0, 0, -1)), ("south", (0, 0, 1)), ("west", (-1, 0, 0)),
              ("east", (1, 0, 0)), ("top", (0, 1, 0.0001)), ("iso", (1, 0.8, 1))]
-    tiles = [(name, render_view(canvas, d)) for name, d in views]
+    tiles = [(name, render_view(canvas, d, px_per_unit=px_per_unit, center=center, span=span)) for name, d in views]
     tw = tiles[0][1].width
     tex = canvas.to_image(bleed=False)
     k = max(1, (tw * 2) // tex.width)

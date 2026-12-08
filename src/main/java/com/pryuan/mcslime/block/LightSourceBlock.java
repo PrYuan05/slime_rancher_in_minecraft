@@ -1,5 +1,8 @@
 package com.pryuan.mcslime.block;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -23,8 +26,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Unmineable ancient radiant beam emitter powering Labyrinth gate & reflection puzzles.
+ * 兩格高的立式發射器（使用者 2026-12-09：「光源改站立」；SR2 energyBeamEmitter）：鏡片在上半格，
+ * 光束從上半格射出，和投射器的鏡盤、光球的靶心同高。
  */
-public class LightSourceBlock extends Block implements EntityBlock {
+public class LightSourceBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public LightSourceBlock(BlockBehaviour.Properties properties) {
@@ -32,6 +37,7 @@ public class LightSourceBlock extends Block implements EntityBlock {
                 .mapColor(MapColor.GOLD)
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
+                .noOcclusion()
                 .lightLevel(s -> 14));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
@@ -43,7 +49,18 @@ public class LightSourceBlock extends Block implements EntityBlock {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState().setValue(FACING, ctx.getHorizontalDirection()) : null;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) TallPrismaDevice.ensureUpper(level, pos);
+    }
+
+    @Override
+    public VoxelShape upperShape(BlockState lower) {
+        return PrismaShapes.LIGHT_SOURCE_UPPER.get(lower.getValue(FACING));
     }
 
     @Override
@@ -68,7 +85,11 @@ public class LightSourceBlock extends Block implements EntityBlock {
             if (!(level instanceof ServerLevel sl)) return;
             if ((sl.getGameTime() + pos.asLong()) % 5L != 0L) return;
             Direction dir = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.NORTH;
-            RadiantBeamNetwork.traceAndCharge(sl, pos, dir, 5);
+            // 結構生成時不會呼叫 onPlace：上方空著就補上半格。鏡片在上半格，光束從那裡射出；
+            // 上方被別的方塊佔住（舊存檔、結構）時退回下格，謎題照常運作。
+            TallPrismaDevice.ensureUpper(sl, pos);
+            BlockPos emitter = sl.getBlockState(pos.above()).getBlock() instanceof PrismaUpperBlock ? pos.above() : pos;
+            RadiantBeamNetwork.traceAndCharge(sl, emitter, dir, 5);
         }
 
         @Override
@@ -76,5 +97,10 @@ public class LightSourceBlock extends Block implements EntityBlock {
             super.setRemoved();
             RadiantBeamNetwork.clearSource(worldPosition);
         }
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return PrismaShapes.LIGHT_SOURCE.get(state.getValue(FACING));
     }
 }

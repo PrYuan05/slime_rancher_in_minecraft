@@ -1,10 +1,10 @@
 {
   "variants": {
     "active=false": {
-      "model": "mcslime:block/harmonizer_emerald_off"
+      "model": "mcslime:block/harmonizer_base"
     },
     "active=true": {
-      "model": "mcslime:block/harmonizer_emerald_on"
+      "model": "mcslime:block/harmonizer_base"
     }
   }
 }

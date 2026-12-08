@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
-    private static final VoxelShape OPEN_FRAME = Block.box(0, 14, 0, 16, 16, 16);
+    private static final VoxelShape OPEN_FRAME = Block.box(0, 13, 0, 16, 16, 16);   // 打開後只剩上方拱楣
 
     public ShadowSundialDoorBlock(BlockBehaviour.Properties properties) {
         super(properties

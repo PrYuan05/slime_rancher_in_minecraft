@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcslime:block/node_res_tin_petal",
+    "res": "mcslime:block/node_res_tin_petal"
+  },
   "elements": [
     {
       "faces": {
@@ -23,23 +27,14 @@
         }
       },
       "from": [
-        5.0,
-        4.0,
-        5.0
-      ],
-      "rotation": {
-        "angle": 45.0,
-        "axis": "y",
-        "origin": [
-          6.0,
-          4.0,
-          6.0
-        ]
-      },
-      "to": [
         7.0,
         13.0,
         7.0
+      ],
+      "to": [
+        9.0,
+        21.0,
+        9.0
       ]
     },
     {
@@ -64,23 +59,119 @@
         }
       },
       "from": [
-        10.0,
         3.0,
-        8.0
+        12.0,
+        10.0
+      ],
+      "to": [
+        4.0,
+        17.0,
+        11.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#res"
+        },
+        "east": {
+          "texture": "#res"
+        },
+        "north": {
+          "texture": "#res"
+        },
+        "south": {
+          "texture": "#res"
+        },
+        "up": {
+          "texture": "#res"
+        },
+        "west": {
+          "texture": "#res"
+        }
+      },
+      "from": [
+        12.0,
+        12.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        4.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#res"
+        },
+        "east": {
+          "texture": "#res"
+        },
+        "north": {
+          "texture": "#res"
+        },
+        "south": {
+          "texture": "#res"
+        },
+        "up": {
+          "texture": "#res"
+        },
+        "west": {
+          "texture": "#res"
+        }
+      },
+      "from": [
+        6.0,
+        21.0,
+        6.0
+      ],
+      "to": [
+        10.0,
+        23.0,
+        10.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#res"
+        },
+        "east": {
+          "texture": "#res"
+        },
+        "north": {
+          "texture": "#res"
+        },
+        "south": {
+          "texture": "#res"
+        },
+        "up": {
+          "texture": "#res"
+        },
+        "west": {
+          "texture": "#res"
+        }
+      },
+      "from": [
+        1.0,
+        21.0,
+        7.0
       ],
       "rotation": {
         "angle": -22.5,
         "axis": "z",
         "origin": [
-          11.0,
-          3.0,
-          9.0
+          6.0,
+          21.5,
+          8.0
         ]
       },
       "to": [
-        12.0,
-        10.0,
-        10.0
+        6.0,
+        22.0,
+        9.0
       ]
     },
     {
@@ -105,23 +196,137 @@
         }
       },
       "from": [
-        3.0,
-        4.0,
-        8.0
+        10.0,
+        21.0,
+        7.0
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          10.0,
+          21.5,
+          8.0
+        ]
+      },
+      "to": [
+        15.0,
+        22.0,
+        9.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#res"
+        },
+        "east": {
+          "texture": "#res"
+        },
+        "north": {
+          "texture": "#res"
+        },
+        "south": {
+          "texture": "#res"
+        },
+        "up": {
+          "texture": "#res"
+        },
+        "west": {
+          "texture": "#res"
+        }
+      },
+      "from": [
+        7.0,
+        21.0,
+        1.0
       ],
       "rotation": {
         "angle": 22.5,
         "axis": "x",
         "origin": [
-          4.0,
-          4.0,
-          9.0
+          8.0,
+          21.5,
+          6.0
         ]
       },
       "to": [
-        5.0,
         9.0,
+        22.0,
+        6.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#res"
+        },
+        "east": {
+          "texture": "#res"
+        },
+        "north": {
+          "texture": "#res"
+        },
+        "south": {
+          "texture": "#res"
+        },
+        "up": {
+          "texture": "#res"
+        },
+        "west": {
+          "texture": "#res"
+        }
+      },
+      "from": [
+        7.0,
+        21.0,
         10.0
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          21.5,
+          10.0
+        ]
+      },
+      "to": [
+        9.0,
+        22.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#res"
+        },
+        "east": {
+          "texture": "#res"
+        },
+        "north": {
+          "texture": "#res"
+        },
+        "south": {
+          "texture": "#res"
+        },
+        "up": {
+          "texture": "#res"
+        },
+        "west": {
+          "texture": "#res"
+        }
+      },
+      "from": [
+        2.0,
+        17.0,
+        9.0
+      ],
+      "to": [
+        5.0,
+        19.0,
+        12.0
       ]
     },
     {
@@ -147,68 +352,14 @@
       },
       "from": [
         11.0,
-        3.0,
-        11.0
+        16.0,
+        2.0
       ],
-      "rotation": {
-        "angle": -22.5,
-        "axis": "x",
-        "origin": [
-          12.0,
-          3.0,
-          12.0
-        ]
-      },
       "to": [
-        13.0,
-        8.0,
-        13.0
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#res"
-        },
-        "east": {
-          "texture": "#res"
-        },
-        "north": {
-          "texture": "#res"
-        },
-        "south": {
-          "texture": "#res"
-        },
-        "up": {
-          "texture": "#res"
-        },
-        "west": {
-          "texture": "#res"
-        }
-      },
-      "from": [
-        7.0,
-        4.0,
-        3.0
-      ],
-      "rotation": {
-        "angle": -45.0,
-        "axis": "z",
-        "origin": [
-          8.0,
-          4.0,
-          4.0
-        ]
-      },
-      "to": [
-        9.0,
-        8.0,
+        14.0,
+        18.0,
         5.0
       ]
     }
-  ],
-  "textures": {
-    "particle": "mcslime:block/node_res_tin_petal",
-    "res": "mcslime:block/node_res_tin_petal"
-  }
+  ]
 }

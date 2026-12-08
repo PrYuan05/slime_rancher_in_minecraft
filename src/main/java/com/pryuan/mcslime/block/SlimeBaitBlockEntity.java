@@ -38,6 +38,15 @@ public class SlimeBaitBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, SlimeBaitBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
         if ((sl.getGameTime() + pos.asLong()) % 20L != 0L) return;
+        if (state.hasProperty(SlimeBaitBlock.FOOD)) {   // 外觀（food 狀態）和 dietFilter 對齊
+            SlimeBaitBlock.BaitFood shown = state.getValue(SlimeBaitBlock.FOOD);
+            if ("ANY".equals(be.dietFilter) && shown != SlimeBaitBlock.BaitFood.NONE) {
+                be.setDietFilter(shown.name());   // 用指令或結構放的、已經有食物的誘餌
+            } else if (!"ANY".equals(be.dietFilter) && shown != SlimeBaitBlock.BaitFood.fromFilter(be.dietFilter)) {
+                sl.setBlock(pos, state.setValue(SlimeBaitBlock.FOOD, SlimeBaitBlock.BaitFood.fromFilter(be.dietFilter)),
+                        net.minecraft.world.level.block.Block.UPDATE_ALL);   // 舊存檔：外觀跟上已放的食物
+            }
+        }
 
         Vec3 target = Vec3.atCenterOf(pos).add(0, 0.4, 0);
         AABB box = new AABB(pos).inflate(16.0D, 6.0D, 16.0D);

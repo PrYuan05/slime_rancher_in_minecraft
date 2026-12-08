@@ -1,5 +1,8 @@
 package com.pryuan.mcslime.block;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -23,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * Craftable SR2 Radiant Projector gadget: intercepts a radiant light beam and reflects it
  * along its {@link #FACING} direction. Right-clicking rotates clockwise by 90 degrees.
  */
-public class RadiantProjectorBlock extends Block {
+public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public RadiantProjectorBlock(BlockBehaviour.Properties properties) {
@@ -43,7 +46,18 @@ public class RadiantProjectorBlock extends Block {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState().setValue(FACING, ctx.getHorizontalDirection()) : null;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) TallPrismaDevice.ensureUpper(level, pos);
+    }
+
+    @Override
+    public VoxelShape upperShape(BlockState lower) {
+        return PrismaShapes.RADIANT_PROJECTOR_UPPER.get(lower.getValue(FACING));
     }
 
     @Override
@@ -54,5 +68,10 @@ public class RadiantProjectorBlock extends Block {
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 1.3F);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return PrismaShapes.RADIANT_PROJECTOR.get(state.getValue(FACING));
     }
 }

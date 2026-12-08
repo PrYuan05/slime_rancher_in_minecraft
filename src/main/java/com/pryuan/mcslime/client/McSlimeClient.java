@@ -266,6 +266,20 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
                 com.pryuan.mcslime.client.render.SiloRenderer::new
         );
+        // 資源節點會動的部分（模型材質 session）
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.RESOURCE_NODE.get(),
+                com.pryuan.mcslime.client.render.ResourceNodeRenderer::new
+        );
+        // 和諧鐘擺動、Prisma 核心獎盃鑽石（模型材質 session 第三批）
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.HARMONIZER.get(),
+                com.pryuan.mcslime.client.render.HarmonizerRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
+                com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
+        );
         // route A spawn plateau guide beacon (terrain session)
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.GUIDE_BEACON.get(),
