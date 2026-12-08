@@ -179,7 +179,7 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#D8F3FA",
+    "minecraft:visual/fog_color": "#CFE9F7",
     "minecraft:visual/sky_color": "#9ED9F0",
     "minecraft:visual/water_fog_color": "#0E6E8C"
   },
@@ -216,8 +216,6 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:trees_snowy",
-      "minecraft:patch_grass_taiga",
       "mcslime:wild_node_hive",
       "mcslime:wild_node_mineral"
     ],

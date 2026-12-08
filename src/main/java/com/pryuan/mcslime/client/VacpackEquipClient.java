@@ -18,7 +18,11 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  */
 public final class VacpackEquipClient {
     private static double jetpackTakeoffY = Double.NaN;
-    private static final double JETPACK_MAX_HEIGHT = 24.0D;
+    /** Climb cap: 12 blocks, 24 with the Refinery's jetpack booster (route A tiers, blueprint 7-a). */
+    private static double jetpackMaxHeight() {
+        var p = Minecraft.getInstance().player;
+        return p == null ? com.pryuan.mcslime.item.JetpackBoosterItem.BASE_CLIMB : com.pryuan.mcslime.item.JetpackBoosterItem.climbCap(p);
+    }
     private static long lastPulseClientMs = 0L;
     private static final long PULSE_COOLDOWN_MS = 2500L;
     private static boolean jetpackingNow = false;
@@ -28,16 +32,16 @@ public final class VacpackEquipClient {
 
     public static void markPulseUsed() { lastPulseClientMs = System.currentTimeMillis(); }
 
-    /** 1.0 = full 24-block climb remaining, 0.0 = reached 24-block ceiling. */
+    /** 1.0 = full climb remaining, 0.0 = reached the climb ceiling (12 blocks, 24 boosted). */
     public static float jetpackRemainingFrac() {
         var p = Minecraft.getInstance().player;
         if (p == null || p.onGround() || p.isInWater() || Double.isNaN(jetpackTakeoffY)) return 1.0F;
         double climbed = Math.max(0.0D, p.getY() - jetpackTakeoffY);
-        return (float) Math.max(0.0D, Math.min(1.0D, 1.0D - climbed / JETPACK_MAX_HEIGHT));
+        return (float) Math.max(0.0D, Math.min(1.0D, 1.0D - climbed / jetpackMaxHeight()));
     }
 
     public static int jetpackRemainingBlocks() {
-        return Math.round(jetpackRemainingFrac() * (float) JETPACK_MAX_HEIGHT);
+        return Math.round(jetpackRemainingFrac() * (float) jetpackMaxHeight());
     }
 
     /** 1.0 = Pulse Wave ready, 0..1 = recharging. */
@@ -109,7 +113,7 @@ public final class VacpackEquipClient {
 
         double climbed = player.getY() - jetpackTakeoffY;
         var dm = player.getDeltaMovement();
-        if (climbed < JETPACK_MAX_HEIGHT) {
+        if (climbed < jetpackMaxHeight()) {
             double newY = Math.min(0.42D, Math.max(0.16D, dm.y + 0.12D));
             player.setDeltaMovement(dm.x, newY, dm.z);
             player.resetFallDistance();
@@ -132,7 +136,7 @@ public final class VacpackEquipClient {
         } else {
             stopJetpackAudio(mc, player);
             if (dm.y > 0.0D) {
-                // Reached 24-block ceiling: stop upward climb
+                // Reached the climb ceiling (12, or 24 boosted): stop upward climb
                 player.setDeltaMovement(dm.x, 0.0D, dm.z);
             }
             if (jetpackWarnCooldown == 0) {

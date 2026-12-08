@@ -46,6 +46,11 @@
 - [x] **Stage 6（Wave 2）**：晶粉看板／價格牌即時 BER 牌面寫字與圖示、3 座 1×1×3 圍欄升級塔、多邊形／圓形圍欄物理阻擋系統（`CorralZoneSavedData`）、Partner 3D 真空槍模型與新圖示
 - [x] **Stage 6（Wave 3）**：9×9 菜園外圈欄杆（`GardenRailBlock`）＋三層倒角投放圓頂（`GardenDomeBlock`）、規劃工具多邊形／圓形拉點（`RanchZoningToolItem`）＋S2C 同步＋無鋸齒 16 邊形柱＆任意斜角玻璃牆渲染（`CorralZoneRenderer`）、Partner 真空槍握把修正
 - [x] **Stage 7**：W×H 無縫連體全晶粉看板（自動／手動翻頁涵蓋全 24 種晶粉）、3×2×4 村莊晶粉市場攤位（`VillagePlortStallBuilder` + `village_plort_stall.nbt` + `/mcslime stall`）與史萊姆圖鑑（`SlimepediaEntryCatalog`）完整 13 篇條目更新
+- [ ] **路線 A：瀑布三雕像密室美化（使用者 2026-12-09 回饋，排入未來）**
+  - **沒有居中**：密室模板繞區塊角落（樞紐）旋轉，所以雕像、門、傳送門和 Gordo 都偏在圓形洞穴的一側，洞穴中央反而是空地。要讓密室對準洞穴中心，例如固定旋轉方向，或讓地形工具依實際旋轉把洞穴移到密室中央。
+  - **缺少隆重的儀式感**：三座雕像目前只是一排擺在地上。方向：洞穴中央放一座抬高的圓形祭壇，三座雕像圍著它對稱排列；從洞口到祭壇有一條正對的參道；門和傳送門放在祭壇正後方當終點；用光柱、垂掛燈、水道或旗幟加強層次。
+  - 相關檔案：`StoryStructureBuilder.decorateEvWaterfallVault`、`docs/art_spec_v7/terrain/patch_vault_template.py`、`TerrainKits.EmberValley.vaultCavern / vaultDecor`。
+  - 其他故事洞穴（`rf_cotton_cave`、`ev_rock_cavern`、`ev_batty_lava_cave`、`ss_gordo_caves` 等）仍是 `StoryStructureBuilder` 的方盒子，大多沒有照明，可以一起改。
 
 ---
 

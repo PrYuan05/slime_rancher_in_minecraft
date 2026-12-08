@@ -213,5 +213,13 @@ public final class McSlimeAttachments {
                     .copyOnDeath()
                     .build());
 
+    // --- route A M2 (terrain session): Refinery jetpack booster bought, the climb cap goes from 12 back to 24 blocks
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> JETPACK_BOOSTED =
+            ATTACHMENTS.register("jetpack_boosted", () -> AttachmentType.builder(() -> Boolean.FALSE)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("boosted"))
+                    .sync(ByteBufCodecs.BOOL.cast())
+                    .copyOnDeath()
+                    .build());
+
     private McSlimeAttachments() {}
 }

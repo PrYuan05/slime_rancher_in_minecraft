@@ -435,6 +435,7 @@ public final class McSlimeNetwork {
             ctx.enqueueWork(() -> com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.applySync(
                     payload.active(), payload.zoneId(), payload.remainingTicks()));
         });
+        com.pryuan.mcslime.world.archipelago.SeaFog.registerPayload(registrar);   // route A M2 sea-fog barrier
         com.pryuan.mcslime.block.MapDataNodeBlock.ON_PROGRESSION_CHANGED = SyncProgressionPayload::syncToAll;
     }
 

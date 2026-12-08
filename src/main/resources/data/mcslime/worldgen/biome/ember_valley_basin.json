@@ -196,7 +196,7 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/fog_color": "#F8C99E",
+    "minecraft:visual/fog_color": "#F6C9A0",
     "minecraft:visual/sky_color": "#F4A261",
     "minecraft:visual/water_fog_color": "#145E5A"
   },
@@ -214,8 +214,7 @@
   "features": [
     [],
     [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "minecraft:lake_lava_underground"
     ],
     [
       "mcslime:ember_boulder_stack",
@@ -237,10 +236,6 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:trees_savanna",
-      "minecraft:patch_grass_savanna",
-      "minecraft:patch_dry_grass_badlands",
-      "minecraft:patch_dead_bush",
       "mcslime:wild_node_geyser",
       "mcslime:wild_node_mineral",
       "mcslime:ember_cypress"

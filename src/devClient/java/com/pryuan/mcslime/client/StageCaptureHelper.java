@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -136,7 +136,7 @@ public final class StageCaptureHelper {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE)) {
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -295,6 +295,8 @@ public final class StageCaptureHelper {
             tickStageArchipelagoTerrain(mc, server, t);
         } else if ("route_a_rf".equals(CAPTURE_STAGE)) {
             tickStageRouteARainbow(mc, server, t);   // terrain session: route A M1 (MCSLIME_CAPTURE_STAGE=route_a_rf)
+        } else if ("route_a_m2".equals(CAPTURE_STAGE)) {
+            tickStageRouteAM2(mc, server, t);        // terrain session: route A M2 (MCSLIME_CAPTURE_STAGE=route_a_m2)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -3988,6 +3990,135 @@ public final class StageCaptureHelper {
                         server.createCommandSourceStack().withSuppressedOutput(), "time set 13200"));
                 if (local == 1) raLook(server, 14.5, 3.0, 20.5, bx + 0.5, bz + 0.5, -8);
                 if (local == RA_STEP - 20) grab(mc, "route_a_10_beacon_dusk.png");
+            }
+            default -> {
+                if (local == 0) mc.stop();
+            }
+        }
+    }
+
+    // ---- terrain session: route A M2 Ember / Powderfall check, MCSLIME_CAPTURE_STAGE=route_a_m2
+    // the waterfall cliff (front, from the jump platform, through the curtain), the three-statue vault, Ember from the
+    // air, the aurora bridge at night, Powderfall from the air, the sea fog on and off, the plateau portal pads; hitches
+    // are logged throughout ([Hitch] lines).
+    private static final int M2_STEP = 420;
+    private static int[] m2Fog;
+
+    private static void tickStageRouteAM2(Minecraft mc, IntegratedServer server, int t) {
+        logHitches(mc, server, t);
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode creative @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            McSlimeMod.LOGGER.info("[RouteA2] bound={} seafog={}", com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.isBound(),
+                    com.pryuan.mcslime.world.archipelago.SeaFog.isEnabled(server));
+        });
+        if (t == 15) server.execute(() -> server.getPlayerList().getPlayers().getFirst()
+                .setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
+        if (t < 20) return;
+        int i = (t - 20) / M2_STEP, local = (t - 20) % M2_STEP;
+        int px = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.VAULT_PIVOT_X;
+        int pz = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.VAULT_PIVOT_Z;
+        int fy = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.VAULT_FLOOR_Y;
+        int face = pz - 28;
+        var cmd = (java.util.function.Consumer<String>) c -> server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(), c));
+        switch (i) {
+            case 0 -> {   // the cliff from the bowl: curtain, mouth behind it, lip and spring above
+                if (local == 0) setCamera(server, px + 0.5, fy - 6, face - 34.5, 0, -16);
+                if (local == 300) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    StringBuilder sb = new StringBuilder();
+                    for (int y = fy - 20; y <= fy + 16; y++) {
+                        sb.append(y).append(':').append(level.getBlockState(new BlockPos(px, y, face - 1)).getBlock().getDescriptionId().replace("block.minecraft.", "").replace("block.mcslime.", ""))
+                                .append('/').append(level.getBlockState(new BlockPos(px, y, face)).getBlock().getDescriptionId().replace("block.minecraft.", "").replace("block.mcslime.", "")).append(' ');
+                    }
+                    McSlimeMod.LOGGER.info("[RouteA2] curtain column / face column at x={}: {}", px, sb);
+                });
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_01_waterfall_front.png");
+            }
+            case 1 -> {   // standing on the jump platform: the mouth 16 up, 16 out
+                if (local == 0) setCamera(server, px + 0.5, fy - 15, face - 15.5, 0, -32);
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_02_from_platform.png");
+            }
+            case 2 -> {   // from inside the mouth, looking out through the curtain
+                if (local == 0) setCamera(server, px + 0.5, fy + 1, face + 7.5, 180, 2);
+                if (local == M2_STEP - 30) server.execute(() -> {
+                    ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+                    McSlimeMod.LOGGER.info("[RouteA2] curtain shot camera {} look {}", pl.position(), pl.getLookAngle());
+                });
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_03_curtain_inside.png");
+            }
+            case 3 -> {   // the hub and the three-statue room behind it
+                if (local == 0) server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    BlockPos st = null;
+                    for (BlockPos q : BlockPos.betweenClosed(px - 18, fy, pz - 18, px + 18, fy + 3, pz + 18)) {
+                        if (level.getBlockState(q).is(com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_STATUE.get())) { st = q.immutable(); break; }
+                    }
+                    McSlimeMod.LOGGER.info("[RouteA2] vault statue {}", st == null ? "none" : st.toShortString());
+                    double tx = st == null ? px + 9 : st.getX() + 0.5, tz = st == null ? pz + 9 : st.getZ() + 0.5;
+                    // stand across the cavern from the statues, so the shot shows the cave around them
+                    double ux = tx - (px + 0.5), uz = tz - (pz + 0.5), ul = Math.max(1e-3, Math.hypot(ux, uz));
+                    double cx = px + 0.5 - ux / ul * 9, cz = pz + 0.5 - uz / ul * 9;
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+                    setCamera(server, cx, fy + 3, cz, yaw, 8);
+                });
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_04_vault_statues.png");
+            }
+            case 4 -> {   // Ember Valley from the air: the vault cliff and the northern canyon country
+                if (local == 0) setCamera(server, px + 90.5, 170, face - 110.5, 220, 32);
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_05_ember_aerial.png");
+            }
+            case 5 -> {   // the volcanic side
+                if (local == 0) setCamera(server, -1560.5, 175, -880.5, 180, 24);
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_06_ember_volcano.png");
+            }
+            case 6 -> {   // Powderfall at night: the southern aurora bridge climbing to the summit
+                if (local == 0) cmd.accept("time set 18000");
+                if (local == 1) setCamera(server, 52.5, 104, -1596.5, 90, 4);   // beside the southern bridge, facing west
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_07_aurora_bridge_night.png");
+            }
+            case 7 -> {   // Powderfall by day from the air: snow slope, oasis, glaciers, summit
+                if (local == 0) cmd.accept("time set 6000");
+                if (local == 1) setCamera(server, 0.5, 175, -1300.5, 180, 28);   // over the snow slope (not the fogged sea)
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_08_powderfall_aerial.png");
+            }
+            case 8, 9 -> {   // sea fog barrier over the straits, on then off
+                if (local == 0) server.execute(() -> {
+                    if (m2Fog == null) {
+                        outer:
+                        for (int r = 500; r <= 2380; r += 20) {
+                            for (int k = 0; k < 24; k++) {
+                                double a = k * Math.PI / 12;
+                                int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
+                                if (com.pryuan.mcslime.world.archipelago.SeaFog.farOffshore(x, z)) { m2Fog = new int[]{x, z}; break outer; }
+                            }
+                        }
+                        McSlimeMod.LOGGER.info("[RouteA2] sea fog spot {}", m2Fog == null ? "none" : java.util.Arrays.toString(m2Fog));
+                    }
+                    var src = server.createCommandSourceStack().withSuppressedOutput();
+                    server.getCommands().performPrefixedCommand(src, i == 8 ? "mcslime seafog on" : "mcslime seafog off");
+                    if (m2Fog != null) {
+                        float yaw = (float) Math.toDegrees(Math.atan2(m2Fog[0], -m2Fog[1]));   // face the world centre
+                        setCamera(server, m2Fog[0] + 0.5, 72, m2Fog[1] + 0.5, yaw, 2);
+                    }
+                });
+                if (local == M2_STEP - 20) grab(mc, i == 8 ? "route_a_m2_09_sea_fog_on.png" : "route_a_m2_10_sea_fog_off.png");
+            }
+            case 10 -> {   // the spawn plateau's portal pads (NW gap pad in front, the rim niches beyond)
+                if (local == 0) cmd.accept("mcslime seafog on");
+                if (local == 1) server.execute(() -> {
+                    BlockPos pad = com.pryuan.mcslime.world.archipelago.SpawnPlateau.padSpot("portal:plateau_ember");
+                    McSlimeMod.LOGGER.info("[RouteA2] plateau_ember pad {}", pad == null ? "none" : pad.toShortString());
+                    if (pad != null) {
+                        double cx = pad.getX() + 7.5, cz = pad.getZ() + 7.5;
+                        float yaw = (float) Math.toDegrees(Math.atan2(-(pad.getX() + 0.5 - cx), pad.getZ() + 0.5 - cz));
+                        setCamera(server, cx, pad.getY() + 6, cz, yaw, 32);
+                    }
+                });
+                if (local == M2_STEP - 20) grab(mc, "route_a_m2_11_plateau_pads.png");
             }
             default -> {
                 if (local == 0) mc.stop();
