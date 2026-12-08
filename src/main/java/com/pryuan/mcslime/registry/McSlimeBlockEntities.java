@@ -54,6 +54,32 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.GUIDE_BEACON.get()
             ));
 
+    // 資源節點（兩格高；模型材質 session）：間歇泉液柱、蜂巢擺動與滴蜜由 ResourceNodeRenderer 畫
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.ResourceNodeBlockEntity>> RESOURCE_NODE =
+            BLOCK_ENTITIES.register("resource_node", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.ResourceNodeBlockEntity::new,
+                    McSlimeBlocks.RESOURCE_NODE_MINERAL.get(),
+                    McSlimeBlocks.RESOURCE_NODE_GEYSER.get(),
+                    McSlimeBlocks.RESOURCE_NODE_HIVE.get()
+            ));
+
+    // 和諧鐘（敲擊時鐘身擺動）與 Prisma 核心獎盃（鑽石旋轉）：模型材質 session 第三批
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.HarmonizerBlockEntity>> HARMONIZER =
+            BLOCK_ENTITIES.register("harmonizer", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.HarmonizerBlockEntity::new,
+                    McSlimeBlocks.HARMONIZER_GOLD.get(),
+                    McSlimeBlocks.HARMONIZER_BLUE.get(),
+                    McSlimeBlocks.HARMONIZER_RED.get(),
+                    McSlimeBlocks.HARMONIZER_VIOLET.get(),
+                    McSlimeBlocks.HARMONIZER_EMERALD.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PrismaCoreTrophyBlockEntity>> PRISMA_CORE_TROPHY =
+            BLOCK_ENTITIES.register("prisma_core_trophy", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.PrismaCoreTrophyBlockEntity::new,
+                    McSlimeBlocks.PRISMA_CORE_TROPHY.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.IncineratorBlockEntity>> INCINERATOR =
             BLOCK_ENTITIES.register("incinerator", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.IncineratorBlockEntity::new,

@@ -1,8 +1,236 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "front": "mcslime:block/light_source",
-    "side": "mcslime:block/light_source_side",
-    "top": "mcslime:block/light_source_top"
-  }
+    "brass": "mcslime:block/prisma_brass",
+    "dark": "mcslime:block/prisma_stone_dark",
+    "lens": "mcslime:block/prisma_lens",
+    "particle": "mcslime:block/prisma_stone_dark",
+    "stone": "mcslime:block/prisma_stone"
+  },
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        1.0,
+        1.0,
+        13.0
+      ],
+      "to": [
+        15.0,
+        15.0,
+        16.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        }
+      },
+      "from": [
+        2.0,
+        2.0,
+        12.0
+      ],
+      "to": [
+        14.0,
+        14.0,
+        13.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        }
+      },
+      "from": [
+        6.0,
+        4.0,
+        8.0
+      ],
+      "to": [
+        10.0,
+        12.0,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        }
+      },
+      "from": [
+        4.0,
+        6.0,
+        8.0
+      ],
+      "to": [
+        12.0,
+        10.0,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        }
+      },
+      "from": [
+        5.0,
+        5.0,
+        8.0
+      ],
+      "to": [
+        11.0,
+        11.0,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lens"
+        },
+        "east": {
+          "texture": "#lens"
+        },
+        "north": {
+          "texture": "#lens"
+        },
+        "south": {
+          "texture": "#lens"
+        },
+        "up": {
+          "texture": "#lens"
+        },
+        "west": {
+          "texture": "#lens"
+        }
+      },
+      "from": [
+        6.0,
+        5.0,
+        7.0
+      ],
+      "to": [
+        10.0,
+        11.0,
+        8.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lens"
+        },
+        "east": {
+          "texture": "#lens"
+        },
+        "north": {
+          "texture": "#lens"
+        },
+        "south": {
+          "texture": "#lens"
+        },
+        "up": {
+          "texture": "#lens"
+        },
+        "west": {
+          "texture": "#lens"
+        }
+      },
+      "from": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "to": [
+        11.0,
+        10.0,
+        8.0
+      ]
+    }
+  ]
 }

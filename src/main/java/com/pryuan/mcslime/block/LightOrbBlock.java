@@ -1,5 +1,8 @@
 package com.pryuan.mcslime.block;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -23,6 +26,7 @@ public class LightOrbBlock extends Block implements EntityBlock {
                 .mapColor(MapColor.GOLD)
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
+                .noOcclusion()
                 .lightLevel(s -> s.getValue(ACTIVATED) ? 14 : 3));
         registerDefaultState(stateDefinition.any().setValue(ACTIVATED, false));
     }
@@ -35,5 +39,10 @@ public class LightOrbBlock extends Block implements EntityBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LightOrbBlockEntity(pos, state);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return PrismaShapes.LIGHT_ORB;
     }
 }

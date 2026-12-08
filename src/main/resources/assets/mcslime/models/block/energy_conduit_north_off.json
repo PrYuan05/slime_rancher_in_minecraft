@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "brass": "mcslime:block/prisma_brass",
+    "dark": "mcslime:block/prisma_stone_dark",
+    "particle": "mcslime:block/prisma_conduit_off",
+    "pipe": "mcslime:block/prisma_conduit_off",
+    "stone": "mcslime:block/prisma_stone"
+  },
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#pipe"
+        },
+        "east": {
+          "texture": "#pipe"
+        },
+        "north": {
+          "texture": "#pipe"
+        },
+        "south": {
+          "texture": "#pipe"
+        },
+        "up": {
+          "texture": "#pipe"
+        },
+        "west": {
+          "texture": "#pipe"
+        }
+      },
+      "from": [
+        5.0,
+        5.0,
+        0.0
+      ],
+      "to": [
+        11.0,
+        11.0,
+        5.0
+      ]
+    }
+  ]
+}

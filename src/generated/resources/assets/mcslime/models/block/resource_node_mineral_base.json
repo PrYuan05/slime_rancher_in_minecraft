@@ -1,5 +1,10 @@
 {
   "parent": "minecraft:block/block",
+  "textures": {
+    "dark": "mcslime:block/sr2_part_dark",
+    "particle": "mcslime:block/sr2_part_rock",
+    "rock": "mcslime:block/sr2_part_rock"
+  },
   "elements": [
     {
       "faces": {
@@ -23,14 +28,14 @@
         }
       },
       "from": [
-        2.0,
+        1.0,
         0.0,
-        3.0
+        2.0
       ],
       "to": [
-        10.0,
-        4.0,
-        11.0
+        15.0,
+        6.0,
+        14.0
       ]
     },
     {
@@ -55,14 +60,14 @@
         }
       },
       "from": [
-        8.0,
+        2.0,
         0.0,
-        7.0
+        1.0
       ],
       "to": [
         14.0,
-        3.0,
-        13.0
+        6.0,
+        2.0
       ]
     },
     {
@@ -87,13 +92,13 @@
         }
       },
       "from": [
-        3.0,
+        2.0,
         0.0,
-        10.0
+        14.0
       ],
       "to": [
-        8.0,
-        2.0,
+        14.0,
+        6.0,
         15.0
       ]
     },
@@ -119,14 +124,14 @@
         }
       },
       "from": [
-        9.0,
-        0.0,
+        2.0,
+        6.0,
         2.0
       ],
       "to": [
-        13.0,
-        2.0,
-        6.0
+        14.0,
+        10.0,
+        14.0
       ]
     },
     {
@@ -151,20 +156,111 @@
         }
       },
       "from": [
-        4.0,
-        4.0,
-        5.0
+        3.0,
+        10.0,
+        3.0
       ],
       "to": [
-        8.0,
+        13.0,
+        13.0,
+        13.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#rock"
+        },
+        "east": {
+          "texture": "#rock"
+        },
+        "north": {
+          "texture": "#rock"
+        },
+        "south": {
+          "texture": "#rock"
+        },
+        "up": {
+          "texture": "#rock"
+        },
+        "west": {
+          "texture": "#rock"
+        }
+      },
+      "from": [
         5.0,
-        9.0
+        13.0,
+        4.0
+      ],
+      "to": [
+        11.0,
+        14.0,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#rock"
+        },
+        "east": {
+          "texture": "#rock"
+        },
+        "north": {
+          "texture": "#rock"
+        },
+        "south": {
+          "texture": "#rock"
+        },
+        "up": {
+          "texture": "#rock"
+        },
+        "west": {
+          "texture": "#rock"
+        }
+      },
+      "from": [
+        13.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        16.0,
+        2.0,
+        16.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#rock"
+        },
+        "east": {
+          "texture": "#rock"
+        },
+        "north": {
+          "texture": "#rock"
+        },
+        "south": {
+          "texture": "#rock"
+        },
+        "up": {
+          "texture": "#rock"
+        },
+        "west": {
+          "texture": "#rock"
+        }
+      },
+      "from": [
+        0.0,
+        0.0,
+        4.0
+      ],
+      "to": [
+        1.0,
+        2.0,
+        8.0
       ]
     }
-  ],
-  "textures": {
-    "dark": "mcslime:block/sr2_part_dark",
-    "particle": "mcslime:block/sr2_part_rock",
-    "rock": "mcslime:block/sr2_part_rock"
-  }
+  ]
 }

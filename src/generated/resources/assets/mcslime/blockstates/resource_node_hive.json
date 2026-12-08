@@ -3,78 +3,17 @@
     {
       "apply": {
         "model": "mcslime:block/resource_node_hive_base"
+      },
+      "when": {
+        "half": "lower"
       }
     },
     {
       "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_unset"
+        "model": "mcslime:block/resource_node_hive_upper"
       },
       "when": {
-        "charged": "true",
-        "resource": "unset"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_tin_petal"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "tin_petal"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_dream_bubble"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "dream_bubble"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_magma_comb"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "magma_comb"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_buzz_wax"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "buzz_wax"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_sun_sap"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "sun_sap"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_royal_jelly"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "royal_jelly"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/resource_node_hive_contents_wild_honey"
-      },
-      "when": {
-        "charged": "true",
-        "resource": "wild_honey"
+        "half": "upper"
       }
     }
   ]

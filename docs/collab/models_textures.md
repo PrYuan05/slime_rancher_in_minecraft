@@ -1,6 +1,6 @@
 # 模型與材質盤點（工法 G：texel 密度統一）
 
-更新：2026-12-08。量測工具：`python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_model_uv.py`（物品加 `--target 32`）。修正腳本：[`docs/art_spec_v7/models/fix_texel_density.py`](../art_spec_v7/models/fix_texel_density.py)。覆寫前的原檔在 `.texture_backups/2026-12-08_texel_density/`（保留原路徑，只在使用者的 main 資料夾，不在 repo 裡）。
+更新：2026-12-08。量測工具：`python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_model_uv.py`（物品加 `--target 32`）。修正腳本：[`docs/art_spec_v7/models/fix_texel_density.py`](../art_spec_v7/models/fix_texel_density.py)。覆寫前的原檔在 `.texture_backups/2026-12-08_texel_density/`（保留原路徑）。
 
 ## 規則
 
@@ -13,11 +13,9 @@
 ## 結果
 
 - 修正前：521 個模型中 175 個有問題（超出0~16 166 面、半像素 3125 面、非2次方 252 面、旋轉縮放 20 面）。
-- **這個 PR 不含**：五種花菇（aurora_flower、ember_spike_flower、star_bloom_flower、starlight_glow_shroom_blue／pink）的 rescale 修正。這些方塊在 origin/main 上還不存在（是 main 資料夾裡其他 session 尚未 commit 的新方塊），而且依分工屬於地形 session。
-- `giant_egg_briar`：origin/main 上是舊的 16×16 版本，會報半像素 ×32；使用者手工定稿的 80×80 新版還在 main 資料夾未 commit，依指示不動。
 - 修正後：範圍內 **0** 面超出 0~16、**0** 面半像素、**0** 張非 2 次方、**0** 面旋轉縮放；方塊模型全部 16 texel/格，`item/*_3d` 除 plort 外全部 32 texel/格，沒有同模型混合解析度。
 - 仍會被量測工具列出、按規定不改的：`giant_egg_briar`（使用者定稿，80×80）與 `*_crop_stage*`（作物不動）。
-- 遊戲內前後對照：[`docs/collab/models_review/`](models_review/)（`compare_*.png` 左舊右新）。截圖場景：`$env:MCSLIME_CAPTURE_STAGE='review_models'; ./gradlew.bat runClient`。
+- 遊戲內前後對照：[`docs/collab/models_review/`](models_review/)（`compare_*.png` 左舊右新；`before/`、`after/` 原圖）。截圖場景：`$env:MCSLIME_CAPTURE_STAGE='review_models'; ./gradlew.bat runClient`。
 - `./gradlew.bat test --offline`：78/79 通過，`AssetIntegrityTest` 全過；唯一失敗是地形 session 尚未 commit 的 `M5ProgressionAndArchipelagoTest`（story 結構 NBT 缺 air），與模型材質無關。
 
 ## 盤點表（第一批：UV／密度）
@@ -26,7 +24,7 @@
 |---|---|---|---|
 | `block/advanced_gordo_snare` | 非立方體 | 半像素×40（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 40 面 UV |
 | `block/advanced_gordo_snare_baited` | 非立方體 | 半像素×44（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 44 面 UV |
-| `block/aurora_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/aurora_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形**（之後由地形 session 負責） |
 | `block/auto_feeder_tower` | 非立方體 | 半像素×210（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 53 個元素、重設 210 面 UV |
 | `block/cuberry_leaves_stage2_0` | 非立方體 | 擠壓×24（29.09~34.46 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
 | `block/cuberry_leaves_stage2_1` | 非立方體 | 擠壓×24（29.09~34.46 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
@@ -36,7 +34,7 @@
 | `block/cuberry_leaves_stage3_1` | 非立方體 | 擠壓×36（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 54 面 UV；圖集重新烘焙 |
 | `block/cuberry_leaves_stage3_2` | 非立方體 | 擠壓×24（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
 | `block/cuberry_leaves_stage3_3` | 非立方體 | 擠壓×36（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 54 面 UV；圖集重新烘焙 |
-| `block/ember_spike_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/ember_spike_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形**（之後由地形 session 負責） |
 | `block/garden_dome` | 非立方體 | 半像素×61（15.97~16 texel/格） | 已修：16 texel/格；對齊 11 個元素、重設 59 面 UV |
 | `block/giant_egg_briar` | 非立方體 | 非2次方×252、拉伸×16、不等比×16（13.33~17.78 texel/格） | 不改：使用者手工定稿（80×80 非 2 次方，只記錄） |
 | `block/giant_egg_candied` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
@@ -142,9 +140,9 @@
 | `block/slime_carrot_crop_stage3` | 非立方體 | 擠壓×36、不等比×8（24.59~61.54 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
 | `block/slime_music_box_tower` | 非立方體 | 半像素×204（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 52 個元素、重設 204 面 UV |
 | `block/sprinkler` | 非立方體 | 半像素×16（16~16 texel/格） | 已修：16 texel/格；對齊 11 個元素、重設 60 面 UV |
-| `block/star_bloom_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
-| `block/starlight_glow_shroom_blue` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
-| `block/starlight_glow_shroom_pink` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/star_bloom_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形**（之後由地形 session 負責） |
+| `block/starlight_glow_shroom_blue` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形**（之後由地形 session 負責） |
+| `block/starlight_glow_shroom_pink` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形**（之後由地形 session 負責） |
 | `block/treasure_pod` | 非立方體 | 半像素×100、超出0~16×71（16~16 texel/格） | 已修：16 texel/格；對齊 20 個元素、重設 135 面 UV、超過 16 的元素切開 8 次 |
 | `block/turbo_tater_crop_stage0` | 非立方體 | 擠壓×18（39.46~47.54 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
 | `block/turbo_tater_crop_stage1` | 非立方體 | 擠壓×18（29.3~35.16 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
@@ -206,4 +204,128 @@
 | `item/disco_ball_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙） |
 | `item/cuberry_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙）；改用自己的貼圖 item/fruit3d/cuberry_3d（原本借 block/cuberry） |
 
-另外：`item/vacpack_held.json` 已刪除（見上表），`VacpackSpecialRenderer` 的註解仍以它的座標為參考，原檔可從 git 歷史取回。
+另外：`item/vacpack_held.json` 已刪除（見上表），`VacpackSpecialRenderer` 的註解仍以它的座標為參考，原檔在備份資料夾。
+
+## 盤點表（第二批：使用者 2026-12-08 追加，創造分頁第 109~167 格）
+
+> 分工（[COORDINATION.md](COORDINATION.md)）：地表與植被方塊（草、短草高草、花菇、redwood_*、aurora_pine_*、giant_lilypad、地表岩石）移交地形 session。這批裡模型材質 session 已重畫的 27 張維持現狀，標「已移交地形」；做法與鄰居對照見 [handover_terrain_textures.md](handover_terrain_textures.md)。
+
+下表是貼圖檢核 `inspect_vanilla_texture.py`（方塊 `--kind auto`、磚 `bricks`、物品 `item`）的警告項目，`review_models` 截圖場景第 15~22 段是重畫前基準。
+
+**資源節點與 Prisma 機關已重畫（2026-12-08）**：設定卡見 [`docs/art_spec_v7/batch2/MATERIAL_BRIEF.md`](../art_spec_v7/batch2/MATERIAL_BRIEF.md)，前後對照圖是 `models_review/compare_batch2_*.png`（第 14、19~21、23、24 段；原始截圖留在本機，不進 repo）。
+
+**節點模型（工法 G）**：第一次量測時漏了 `src/generated` 底下的 `resource_node_*`（34 個，datagen 產生）。它們用 22.5° 旋轉方塊拼八角柱，尺寸是 10.748、4.5、0.4 這類非整數，屬於「半像素」。已用 [`rebuild_resource_nodes.py`](../art_spec_v7/models/rebuild_resource_nodes.py) 改成整數格線、軸對齊階梯狀（礦物晶體保留傾斜，不開 rescale），`McSlimeM3Data.java` 同步。`light_source`、`radiant_projector` 改成 `orientable`，鏡片朝光束方向。量測後問題 0。
+
+**第三批（2026-12-08）：兩格高資源節點、Prisma 機關模型、巨蛋**：設定卡與腳本見 [`docs/art_spec_v7/models/BATCH3_BRIEF.md`](../art_spec_v7/models/BATCH3_BRIEF.md)，前後對照圖在 `models_review/batch3/compare_*.png`。
+- 資源節點兩格高（上半格是只有碰撞的隱形方塊，worldgen 仍只放一格，第一次 random tick 補上半格）；間歇泉液柱與吊掛蜂巢由 `ResourceNodeRenderer` 畫，內容物材質是 `.mcmeta` 動畫，粒子在 `animateTick`。
+- Prisma 機關改成非立方體模型，碰撞／外框跟著新形狀（`PrismaShapes`）；`energy_conduit` 像柵欄一樣連接（六個方向的 blockstate 屬性）；`prisma_core_console` 加了 FACING；和諧鐘被敲時鐘身像原版鐘一樣擺（方塊事件＋`HarmonizerRenderer`）；獎盃的鑽石旋轉上下浮（`PrismaCoreTrophyRenderer`）。
+- 光束（`RadiantBeamNetwork`）遇到 `isSolidRender` 的方塊才停；和諧鐘、導管、Tarr、主控台、光源改成不遮光後，光束會穿過它們（地圖上沒有放置這些方塊的結構檔，只影響手放的情況）。
+- 六顆巨蛋改用 `giant_egg_briar` 的結構；briar 本身不動。
+
+還沒重畫的：Labyrinth 磚、`aurora_bridge_*`、`geyser`、`map_data_node_*`、`plort_door_*`、`plort_statue_*`、`sr2_part_cyan_glow`（和 hydro_turret 共用），以及下表的物品。
+
+| 貼圖 | 類型 | 尺寸 | 警告（檢核編號） | 處理結果 |
+|---|---|---|---|---|
+| `block/aurora_bridge_faint` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 待重畫 |
+| `block/aurora_bridge_solid` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 待重畫 |
+| `block/aurora_pine_leaves` | 立方體 | 16x16 | [1] 明度跨度、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/aurora_pine_log` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/aurora_pine_log_top` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/ember_cypress_leaves` | 立方體 | 16x16 | [11] 相鄰明度差、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/ember_grass_side` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/ember_grass_top` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/ember_soil` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/ember_teal_grass_side` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/ember_teal_grass_top` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/energy_conduit_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 3（剩 [12], [15], [16]） |
+| `block/energy_conduit_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 2（剩 [15], [16]） |
+| `block/frozen_stone` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/frozen_stone_bricks` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/geyser` | 立方體 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `block/giant_lilypad` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `block/gilded_labyrinth_brick` | 立方體 | 16x16 | [15] 環面直線／置中留白 | 待重畫 |
+| `block/harmonizer_blue_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 1（剩 [17]） |
+| `block/harmonizer_blue_on` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 1（剩 [12]） |
+| `block/harmonizer_emerald_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 1（剩 [17]） |
+| `block/harmonizer_emerald_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 0 |
+| `block/harmonizer_gold_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 2（剩 [10], [17]） |
+| `block/harmonizer_gold_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 1（剩 [10]） |
+| `block/harmonizer_red_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 2（剩 [10], [17]） |
+| `block/harmonizer_red_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 2（剩 [10], [17]） |
+| `block/harmonizer_violet_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 1（剩 [17]） |
+| `block/harmonizer_violet_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 0 |
+| `block/icy_glacier_stone` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/labyrinth_dark_brick` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `block/labyrinth_pale_brick` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `block/labyrinth_stone_brick` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `block/labyrinth_void_crack` | 立方體 | 16x16 | [15] 環面直線／置中留白 | 待重畫 |
+| `block/light_orb_off` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 4 → 1（剩 [12]） |
+| `block/light_orb_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 4（剩 [10], [12], [16], [17]） |
+| `block/light_source` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 3（剩 [10], [12], [17]） |
+| `block/map_data_node_locked` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 待重畫 |
+| `block/map_data_node_unlocked` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 待重畫 |
+| `block/node_res_aqua_glass` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 2 → 1（剩 [12]） |
+| `block/node_res_black_indigonium` | 立方體 | 16x16 | 無 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 0 → 0 |
+| `block/node_res_buzz_wax` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honeycomb_block`，--kind block）：警告 2 → 0 |
+| `block/node_res_deep_brine` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honey_block_side`，--kind block）：警告 2 → 0 |
+| `block/node_res_dream_bubble` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honey_block_top`，--kind block）：警告 2 → 1（剩 [12]） |
+| `block/node_res_drift_crystal` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 2 → 2（剩 [11], [12]） |
+| `block/node_res_jellystone` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 1 → 1（剩 [12]） |
+| `block/node_res_lava_dust` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `magma`，--kind block）：警告 2 → 1（剩 [12]） |
+| `block/node_res_magma_comb` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honeycomb_block`，--kind block）：警告 2 → 0 |
+| `block/node_res_perfect_snowflake` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `packed_ice`，--kind block）：警告 2 → 2（剩 [11], [18]） |
+| `block/node_res_primordy_oil` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honey_block_side`，--kind block）：警告 1 → 1（剩 [12]） |
+| `block/node_res_radiant_ore` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 2 → 2（剩 [12], [18]） |
+| `block/node_res_royal_jelly` | 立方體 | 16x16 | 無 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honey_block_top`，--kind block）：警告 0 → 0 |
+| `block/node_res_silky_sand` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `sand`，--kind block）：警告 2 → 2（剩 [14], [18]） |
+| `block/node_res_slime_fossil` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `calcite`，--kind block）：警告 1 → 1（剩 [12]） |
+| `block/node_res_strange_diamond` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 2 → 1（剩 [12]） |
+| `block/node_res_sun_sap` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honey_block_top`，--kind block）：警告 2 → 0 |
+| `block/node_res_tin_petal` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 1 → 1（剩 [12]） |
+| `block/node_res_wild_honey` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `honey_block_side`，--kind block）：警告 2 → 1（剩 [18]） |
+| `block/plort_door_closed` | 立方體 | 16x16 | [12] 相對色相偏移 | 待重畫 |
+| `block/plort_door_open` | 立方體 | 16x16 | [12] 相對色相偏移 | 待重畫 |
+| `block/plort_statue_active` | 立方體 | 16x16 | 無 | 不需改 |
+| `block/plort_statue_idle` | 立方體 | 16x16 | [2] 色相偏移 | 待重畫 |
+| `block/prisma_core_console` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 3（剩 [10], [12], [15]） |
+| `block/prisma_core_trophy` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `gold_block`，--kind chiseled）：警告 6 → 1（剩 [18]） |
+| `block/radiant_projector` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 3 → 3（剩 [10], [12], [17]） |
+| `block/light_source_side` | 立方體（orientable 的側面／頂面） | 16x16 | 新增 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 0 → 0 |
+| `block/light_source_top` | 立方體（orientable 的側面／頂面） | 16x16 | 新增 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `lodestone_top`，--kind chiseled）：警告 1 → 1（剩 [12]） |
+| `block/radiant_projector_side` | 立方體（orientable 的側面／頂面） | 16x16 | 新增 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 0 → 0 |
+| `block/radiant_projector_top` | 立方體（orientable 的側面／頂面） | 16x16 | 新增 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 1 → 1（剩 [17]） |
+| `block/rainbow_grass_side_overlay` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/rainbow_grass_top` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/rainbow_short_grass` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/rainbow_tall_grass_bottom` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/rainbow_tall_grass_top` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[15] 環面直線／置中留白 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/redwood_leaves` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/redwood_log` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/redwood_log_top` | 立方體 | 16x16 | [12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/shadow_sundial_door_off` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_blackstone`，--kind chiseled）：警告 3 → 0 |
+| `block/shadow_sundial_door_on` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_blackstone`，--kind chiseled）：警告 3 → 3（剩 [10], [12], [16]） |
+| `block/sr2_part_amber_crystal` | 立方體 | 16x16 | [18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block`，--kind block）：警告 1 → 1（剩 [12]） |
+| `block/sr2_part_cyan_glow` | 立方體 | 16x16 | [12] 相對色相偏移、[18] 反平塗 | 待重畫 |
+| `block/sr2_part_dark` | 立方體 | 16x16 | 無 | 不需改 |
+| `block/sr2_part_hive` | 立方體 | 16x16 | 無 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `bee_nest_side`，--kind block）：警告 0 → 1（剩 [15]） |
+| `block/sr2_part_rock` | 立方體 | 16x16 | 無 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `tuff`，--kind block）：警告 0 → 0 |
+| `block/sr2_part_wood` | 立方體 | 16x16 | 無 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `oak_log`，--kind block）：警告 0 → 0 |
+| `block/stabilizing_gate` | 立方體 | 16x16 | [2] 色相偏移、[12] 相對色相偏移、[15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `polished_deepslate＋斜面框`，--kind chiseled）：警告 5 → 2（剩 [15], [18]） |
+| `block/starlight_blue_grass_side` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/starlight_blue_grass_top` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/starlight_blue_leaves` | 立方體 | 16x16 | [2] 色相偏移、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/starlight_dirt` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/starlight_pink_grass_side` | 立方體 | 16x16 | [12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/starlight_pink_grass_top` | 立方體 | 16x16 | [1] 明度跨度、[2] 色相偏移、[12] 相對色相偏移 | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/starlight_pink_leaves` | 立方體 | 16x16 | [2] 色相偏移、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白、[16] 拓撲（木板／磚／L 形雙角） | 已重畫（`paint_terrain.py`），**已移交地形**，見 [handover_terrain_textures.md](handover_terrain_textures.md) |
+| `block/story_portal_active` | 立方體 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
+| `block/story_portal_inactive` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
+| `block/tarr_growth` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `sculk`，--kind block）：警告 2 → 0 |
+| `block/unstable_wall` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block 明度`，--kind block）：警告 2 → 1（剩 [12]） |
+| `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 待重畫 |
+| `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
+| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `item/prisma_plort` | 物品 | 16x16 | [12] 相對色相偏移 | 待重畫 |
+| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `item/unstable_prisma_matter` | 物品 | 16x16 | 無 | 不需改 |

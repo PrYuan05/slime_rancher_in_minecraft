@@ -4411,7 +4411,7 @@ public final class StageCaptureHelper {
             {"prisma_a", "block:light_source[facing=south]", "block:radiant_projector[facing=south]", "block:light_orb",
                     "block:stabilizing_gate", "block:unstable_wall", "block:energy_conduit"},
             {"prisma_b", "block:harmonizer_gold", "block:harmonizer_blue", "block:harmonizer_red", "block:harmonizer_violet",
-                    "block:harmonizer_emerald", "block:prisma_core_console", "block:prisma_core_trophy"},
+                    "block:harmonizer_emerald", "block:prisma_core_console[facing=south]", "block:prisma_core_trophy"},
             {"items_misc", "item:sun_sap", "item:royal_jelly", "item:perfect_snowflake", "item:unstable_prisma_matter",
                     "item:prisma_plort", "item:nullifier_matrix", "item:nullifier", "block:shadow_sundial_door"},
             // 地形方塊疊在生成時實際的下層方塊上（下|上），檢查草邊泥土帶和下面那格接不接得上
@@ -4430,6 +4430,25 @@ public final class StageCaptureHelper {
                     "block:harmonizer_violet[active=true]", "block:energy_conduit[powered=true]",
                     "block:shadow_sundial_door[open=true]", "block:light_source[facing=east]",
                     "block:radiant_projector[facing=west]"},
+            // 第三批：兩格高資源節點（排名以 nodes 開頭的用高鏡位）。礦物的五種造型＋空殼
+            {"nodes_tall_mineral", "block:resource_node_mineral[charged=true,resource=jellystone]",
+                    "block:resource_node_mineral[charged=true,resource=tin_petal]",
+                    "block:resource_node_mineral[charged=true,resource=slime_fossil]",
+                    "block:resource_node_mineral[charged=true,resource=silky_sand]",
+                    "block:resource_node_mineral[charged=true,resource=perfect_snowflake]",
+                    "block:resource_node_mineral[charged=false,resource=jellystone]"},
+            // 間歇泉（液柱、泡泡、空）與吊掛蜂巢（兩種蜜、空）
+            {"nodes_tall_geyser_hive", "block:resource_node_geyser[charged=true,resource=deep_brine]",
+                    "block:resource_node_geyser[charged=true,resource=dream_bubble]",
+                    "block:resource_node_geyser[charged=false,resource=deep_brine]",
+                    "block:resource_node_hive[charged=true,resource=wild_honey]",
+                    "block:resource_node_hive[charged=true,resource=royal_jelly]",
+                    "block:resource_node_hive[charged=false,resource=wild_honey]"},
+            // 第三批 Prisma：導管連接、Tarr、日晷門開關、主控台朝向
+            {"prisma_c", "block:energy_conduit[east=true,west=true,powered=true]",
+                    "block:energy_conduit[north=true,up=true,east=true]", "block:tarr_growth",
+                    "block:shadow_sundial_door", "block:shadow_sundial_door[open=true]",
+                    "block:prisma_core_console[facing=east]"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -4509,7 +4528,7 @@ public final class StageCaptureHelper {
         }
         int r = wanted[shot / 2];
         String[] row = MODEL_REVIEW_ROWS[r];
-        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:");
+        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall");
         double cx = modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
         double z = modelRowZ(r);
         double ty = groundY + (tall ? 1.5 : 0.6);

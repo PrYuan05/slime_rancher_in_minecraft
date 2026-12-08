@@ -1,5 +1,8 @@
 package com.pryuan.mcslime.block;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -32,6 +35,7 @@ public class LightSourceBlock extends Block implements EntityBlock {
                 .mapColor(MapColor.GOLD)
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
+                .noOcclusion()
                 .lightLevel(s -> 14));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
@@ -76,5 +80,10 @@ public class LightSourceBlock extends Block implements EntityBlock {
             super.setRemoved();
             RadiantBeamNetwork.clearSource(worldPosition);
         }
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return PrismaShapes.LIGHT_SOURCE.get(state.getValue(FACING));
     }
 }

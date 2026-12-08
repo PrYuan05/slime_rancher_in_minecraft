@@ -1,5 +1,11 @@
 package com.pryuan.mcslime.block;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
 import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import net.minecraft.core.BlockPos;
@@ -25,7 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * Unmineable Grey Labyrinth Harmonizer chime (gold, blue, red, violet, emerald).
  * Ringing all 5 Harmonizers triggers the Prisma Core Purification Battle.
  */
-public class HarmonizerBlock extends Block {
+public class HarmonizerBlock extends Block implements EntityBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     private final String colorId;
 
@@ -34,6 +40,7 @@ public class HarmonizerBlock extends Block {
                 .mapColor(mapColor)
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
+                .noOcclusion()
                 .lightLevel(s -> s.getValue(ACTIVE) ? 14 : 5));
         this.colorId = colorId;
         registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
@@ -53,11 +60,29 @@ public class HarmonizerBlock extends Block {
         return InteractionResult.SUCCESS;
     }
 
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return PrismaShapes.HARMONIZER;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new HarmonizerBlockEntity(pos, state);
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int b0, int b1) {
+        super.triggerEvent(state, level, pos, b0, b1);
+        BlockEntity be = level.getBlockEntity(pos);
+        return be != null && be.triggerEvent(b0, b1);
+    }
+
     public void ring(ServerLevel sl, BlockPos pos, BlockState state, ServerPlayer actor) {
         if (!state.getValue(ACTIVE)) {
             sl.setBlock(pos, state.setValue(ACTIVE, true), 3);
         }
         LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
+        sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：鐘身像原版鐘一樣擺（HarmonizerRenderer）
         sl.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1.0F, 1.15F);
         sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 18, 0.3, 0.4, 0.3, 0.05);
         if (actor != null && actor.connection != null && !actor.isFakePlayer()) {

@@ -27,7 +27,7 @@ import static com.pryuan.mcslime.datagen.McSlimeGadgetData.rotBox;
 /**
  * MC 26.3 DataGen providers for Milestone 3:
  * - 15 SR2 resource item models & Client Items
- * - 3 sculpted SR2-style 3D Resource Node block models, blockstates, Client Items, and drop-self loot tables
+ * - 3 two-block-tall SR2-style 3D Resource Node block models, blockstates, Client Items, and drop-self loot tables
  */
 public final class McSlimeM3Data {
     public static final String[] M3_RESOURCE_IDS = {
@@ -66,79 +66,144 @@ public final class McSlimeM3Data {
                     "royal_jelly", "wild_honey")
     );
 
-    /** Empty shell of a node: what is left after harvesting. */
+    // ---- 兩格高節點的幾何（第三批，照 SR2 遊戲模型；唯一來源是 docs/art_spec_v7/models/rebuild_resource_nodes.py，
+    //      用 --java 印出貼上）。間歇泉液柱與吊著的蜂巢由 ResourceNodeRenderer 畫，這裡只放物品模型用的靜態版本。----
+    private static final List<JsonObject> MINERAL_BASE = List.of(
+            box(1, 0, 2, 15, 6, 14, "rock"),
+            box(2, 0, 1, 14, 6, 2, "rock"),
+            box(2, 0, 14, 14, 6, 15, "rock"),
+            box(2, 6, 2, 14, 10, 14, "rock"),
+            box(3, 10, 3, 13, 13, 13, "rock"),
+            box(5, 13, 4, 11, 14, 12, "rock"),
+            box(13, 0, 13, 16, 2, 16, "rock"),
+            box(0, 0, 4, 1, 2, 8, "rock")
+    );
+    private static final List<JsonObject> GEYSER_BASE = List.of(
+            box(1, 0, 3, 15, 3, 13, "rock"),
+            box(3, 0, 1, 13, 3, 3, "rock"),
+            box(3, 0, 13, 13, 3, 15, "rock"),
+            box(2, 3, 3, 4, 6, 13, "rock"),
+            box(12, 3, 3, 14, 6, 13, "rock"),
+            box(4, 3, 2, 12, 6, 4, "rock"),
+            box(4, 3, 12, 12, 6, 14, "rock"),
+            box(2, 6, 5, 3, 7, 8, "rock"),
+            box(13, 6, 9, 14, 7, 11, "rock"),
+            box(6, 6, 2, 9, 7, 3, "rock"),
+            box(8, 6, 13, 11, 7, 14, "rock"),
+            box(4, 3, 4, 12, 4, 12, "dark")
+    );
+    private static final List<JsonObject> HIVE_BASE = List.of(
+            box(11, 0, 5, 16, 2, 12, "wood"),
+            box(12, 0, 3, 14, 1, 5, "wood"),
+            box(13, 0, 12, 15, 1, 14, "wood"),
+            box(13, 0, 7, 16, 28, 10, "wood"),
+            box(5, 25, 7, 13, 28, 10, "wood"),
+            box(7, 22, 7, 9, 25, 9, "wood")
+    );
+    private static final List<JsonObject> GEYSER_POOL = List.of(
+            box(4, 4, 4, 12, 5, 12, "res")
+    );
+    private static final List<JsonObject> GEYSER_COLUMN_STATIC = List.of(
+            box(6, 5, 6, 10, 26, 10, "res"),
+            box(4, 26, 4, 12, 28, 12, "res"),
+            box(3, 22, 3, 4, 26, 13, "res"),
+            box(12, 22, 3, 13, 26, 13, "res"),
+            box(4, 22, 3, 12, 26, 4, "res"),
+            box(4, 22, 12, 12, 26, 13, "res")
+    );
+    private static final List<JsonObject> HIVE_BODY = List.of(
+            box(6, 20, 6, 10, 22, 10, "hive"),
+            box(4, 17, 4, 12, 20, 12, "hive"),
+            box(3, 12, 3, 13, 17, 13, "hive"),
+            box(4, 9, 4, 12, 12, 12, "hive"),
+            box(5, 7, 5, 11, 9, 11, "hive"),
+            box(7, 6, 7, 9, 7, 9, "hive"),
+            box(7, 13, 13, 9, 15, 14, "dark")
+    );
+    private static final List<JsonObject> HIVE_HONEY = List.of(
+            box(3, 8, 3, 13, 11, 13, "res"),
+            box(4, 6, 6, 5, 8, 7, "res"),
+            box(11, 5, 9, 12, 8, 10, "res"),
+            box(7, 3, 7, 9, 6, 9, "res"),
+            box(2, 9, 8, 3, 14, 10, "res")
+    );
+    private static final List<JsonObject> MINERAL_CRYSTAL = List.of(
+            box(6, 13, 6, 10, 27, 10, "res"),
+            box(7, 27, 7, 9, 30, 9, "res"),
+            rotBox(2, 12, 7, 5, 22, 10, "res", "z", 22.5, 3.5, 12, 8.5),
+            rotBox(11, 12, 5, 14, 21, 8, "res", "z", -22.5, 12.5, 12, 6.5),
+            rotBox(6, 12, 10, 9, 20, 13, "res", "x", 22.5, 7.5, 12, 11.5),
+            rotBox(8, 12, 2, 10, 18, 4, "res", "x", -22.5, 9, 12, 3),
+            rotBox(0, 5, 6, 2, 9, 8, "res", "z", 22.5, 1, 5, 7),
+            box(13, 7, 11, 15, 11, 13, "res")
+    );
+    private static final List<JsonObject> MINERAL_PETAL = List.of(
+            box(7, 13, 7, 9, 21, 9, "res"),
+            box(3, 12, 10, 4, 17, 11, "res"),
+            box(12, 12, 3, 13, 16, 4, "res"),
+            box(6, 21, 6, 10, 23, 10, "res"),
+            rotBox(1, 21, 7, 6, 22, 9, "res", "z", -22.5, 6, 21.5, 8),
+            rotBox(10, 21, 7, 15, 22, 9, "res", "z", 22.5, 10, 21.5, 8),
+            rotBox(7, 21, 1, 9, 22, 6, "res", "x", 22.5, 8, 21.5, 6),
+            rotBox(7, 21, 10, 9, 22, 15, "res", "x", -22.5, 8, 21.5, 10),
+            box(2, 17, 9, 5, 19, 12, "res"),
+            box(11, 16, 2, 14, 18, 5, "res")
+    );
+    private static final List<JsonObject> MINERAL_FOSSIL = List.of(
+            box(4, 13, 5, 11, 18, 11, "res"),
+            box(5, 18, 6, 10, 19, 10, "res"),
+            box(12, 13, 4, 13, 19, 5, "res"),
+            box(12, 13, 6, 13, 19, 7, "res"),
+            box(12, 13, 8, 13, 19, 9, "res"),
+            box(12, 13, 10, 13, 19, 11, "res"),
+            box(11, 19, 3, 14, 20, 12, "res"),
+            rotBox(2, 13, 3, 9, 15, 5, "res", "y", -22.5, 5.5, 14, 4)
+    );
+    private static final List<JsonObject> MINERAL_POWDER = List.of(
+            box(3, 13, 3, 13, 16, 13, "res"),
+            box(4, 16, 4, 12, 19, 12, "res"),
+            box(6, 19, 6, 10, 21, 10, "res"),
+            box(7, 21, 7, 9, 22, 9, "res")
+    );
+    private static final List<JsonObject> MINERAL_FLAKE = List.of(
+            box(7, 13, 7, 9, 15, 9, "res"),
+            box(7, 15, 7, 9, 25, 9, "res"),
+            box(3, 19, 7, 7, 21, 9, "res"),
+            box(9, 19, 7, 13, 21, 9, "res"),
+            rotBox(3, 19, 7, 7, 21, 9, "res", "z", 45, 8, 20, 8),
+            rotBox(9, 19, 7, 13, 21, 9, "res", "z", 45, 8, 20, 8),
+            rotBox(3, 19, 7, 7, 21, 9, "res", "z", -45, 8, 20, 8),
+            rotBox(9, 19, 7, 13, 21, 9, "res", "z", -45, 8, 20, 8)
+    );
+
+    /** 礦物節點依資源換造型：花瓣、化石、粉堆、雪花，其餘是晶叢。 */
+    private static List<JsonObject> mineralShape(String res) {
+        if (res == null) return MINERAL_CRYSTAL;
+        return switch (res) {
+            case "tin_petal" -> MINERAL_PETAL;
+            case "slime_fossil" -> MINERAL_FOSSIL;
+            case "silky_sand", "lava_dust" -> MINERAL_POWDER;
+            case "perfect_snowflake" -> MINERAL_FLAKE;
+            default -> MINERAL_CRYSTAL;
+        };
+    }
+
+    /** Empty shell of a node: what is left after harvesting (lower half; drawn up to y=32). */
     private static List<JsonObject> baseElements(String id) {
         return switch (id) {
-            // 岩塊堆，頂上一階讓輪廓變圓（整數格線，16 texel／格；幾何來源 docs/art_spec_v7/models/rebuild_resource_nodes.py）
-            case "resource_node_mineral" -> List.of(
-                    box(2, 0, 3, 10, 4, 11, "rock"),
-                    box(8, 0, 7, 14, 3, 13, "rock"),
-                    box(3, 0, 10, 8, 2, 15, "rock"),
-                    box(9, 0, 2, 13, 2, 6, "rock"),
-                    box(4, 4, 5, 8, 5, 9, "rock")
-            );
-            // 十字疊出的圓丘，上面一圈火山口壁，口底暗色
-            case "resource_node_geyser" -> List.of(
-                    box(2, 0, 4, 14, 2, 12, "rock"),
-                    box(4, 0, 2, 12, 2, 4, "rock"),
-                    box(4, 0, 12, 12, 2, 14, "rock"),
-                    box(4, 2, 4, 12, 4, 6, "rock"),
-                    box(4, 2, 10, 12, 4, 12, "rock"),
-                    box(4, 2, 6, 6, 4, 10, "rock"),
-                    box(10, 2, 6, 12, 4, 10, "rock"),
-                    box(6, 2, 6, 10, 3, 10, "dark"),
-                    box(10, 4, 10, 12, 5, 12, "rock"),
-                    box(4, 4, 4, 6, 5, 6, "rock")
-            );
-            // 樹樁＋三條根，階梯狀圓蜂巢，正面暗色出入口
-            case "resource_node_hive" -> List.of(
-                    box(6, 0, 6, 10, 3, 10, "wood"),
-                    box(3, 0, 7, 6, 1, 9, "wood"),
-                    box(10, 0, 7, 13, 1, 9, "wood"),
-                    box(7, 0, 10, 9, 1, 13, "wood"),
-                    box(4, 3, 4, 12, 4, 12, "hive"),
-                    box(3, 4, 4, 13, 11, 12, "hive"),
-                    box(4, 4, 3, 12, 11, 4, "hive"),
-                    box(4, 4, 12, 12, 11, 13, "hive"),
-                    box(4, 11, 4, 12, 12, 12, "hive"),
-                    box(5, 12, 5, 11, 14, 11, "hive"),
-                    box(6, 14, 6, 10, 15, 10, "hive"),
-                    box(7, 6, 2, 9, 8, 3, "dark")
-            );
+            case "resource_node_mineral" -> MINERAL_BASE;
+            case "resource_node_geyser" -> GEYSER_BASE;
+            case "resource_node_hive" -> HIVE_BASE;
             default -> throw new IllegalArgumentException("Unknown node id: " + id);
         };
     }
 
-    /** What a charged node holds, textured with {@code key}. */
-    private static List<JsonObject> contentElements(String id, String key) {
+    /** The baked (non-animated) contents of a charged node; the hive's honey is drawn by the renderer. */
+    private static List<JsonObject> contentElements(String id, String res) {
         return switch (id) {
-            // 5 根傾斜晶體（只有晶體保留 22.5°／45° 傾斜，不開 rescale）
-            case "resource_node_mineral" -> List.of(
-                    rotBox(5, 4, 5, 7, 13, 7, key, "y", 45, 6, 4, 6),
-                    rotBox(10, 3, 8, 12, 10, 10, key, "z", -22.5, 11, 3, 9),
-                    rotBox(3, 4, 8, 5, 9, 10, key, "x", 22.5, 4, 4, 9),
-                    rotBox(11, 3, 11, 13, 8, 13, key, "x", -22.5, 12, 3, 12),
-                    rotBox(7, 4, 3, 9, 8, 5, key, "z", -45, 8, 4, 4)
-            );
-            // 口內液面、噴柱、頂端水花與兩顆水滴
-            case "resource_node_geyser" -> List.of(
-                    box(6, 3, 6, 10, 4, 10, key),
-                    box(7, 4, 7, 9, 12, 9, key),
-                    box(6, 12, 7, 10, 13, 9, key),
-                    box(7, 12, 6, 9, 13, 7, key),
-                    box(7, 12, 9, 9, 13, 10, key),
-                    box(8, 14, 5, 9, 15, 6, key),
-                    box(10, 15, 8, 11, 16, 9, key)
-            );
-            // 從蜂巢四面滲出的蜜塊＋頂上一滴
-            case "resource_node_hive" -> List.of(
-                    box(9, 5, 2, 11, 9, 3, key),
-                    box(13, 6, 6, 14, 10, 8, key),
-                    box(2, 5, 9, 3, 8, 11, key),
-                    box(9, 6, 13, 11, 9, 14, key),
-                    box(7, 15, 7, 9, 16, 9, key)
-            );
-            default -> throw new IllegalArgumentException("Unknown node id: " + id);
+            case "resource_node_mineral" -> mineralShape(res);
+            case "resource_node_geyser" -> GEYSER_POOL;
+            default -> List.of();
         };
     }
 
@@ -151,12 +216,22 @@ public final class McSlimeM3Data {
     private static String defaultContentTexture(String id) {
         return switch (id) {
             case "resource_node_geyser" -> "sr2_part_cyan_glow";
+            case "resource_node_hive" -> "node_res_wild_honey";
             default -> "sr2_part_amber_crystal";
         };
     }
 
+    private static String particleTexture(String id) {
+        return id.equals("resource_node_hive") ? "sr2_part_wood" : "sr2_part_rock";
+    }
+
     private static JsonObject buildNodeBase(String id) {
-        return buildBlockModel(id.equals("resource_node_hive") ? "sr2_part_hive" : "sr2_part_rock", baseTextures(id), baseElements(id));
+        return buildBlockModel(particleTexture(id), baseTextures(id), baseElements(id));
+    }
+
+    /** Upper half: no geometry (the lower half's model reaches y=32), only a particle texture. */
+    private static JsonObject buildNodeUpper(String id) {
+        return buildBlockModel(particleTexture(id), Map.of(), List.of());
     }
 
     /**
@@ -165,16 +240,20 @@ public final class McSlimeM3Data {
      */
     private static JsonObject buildNodeContents(String id, String res) {
         String t = res == null ? defaultContentTexture(id) : "node_res_" + res;
-        return buildBlockModel(t, Map.of("res", t), contentElements(id, "res"));
+        return buildBlockModel(t, Map.of("res", t), contentElements(id, res));
     }
 
-    /** Full node (shell + default contents) for the inventory item. */
+    /** Full node (shell + default contents + static copies of the animated parts) for the inventory item. */
     private static JsonObject buildNodeModel(String id) {
         Map<String, String> tex = new java.util.HashMap<>(baseTextures(id));
         tex.put("res", defaultContentTexture(id));
         List<JsonObject> els = new ArrayList<>(baseElements(id));
-        els.addAll(contentElements(id, "res"));
-        return buildBlockModel(id.equals("resource_node_hive") ? "sr2_part_hive" : "sr2_part_rock", tex, els);
+        switch (id) {
+            case "resource_node_mineral" -> els.addAll(MINERAL_CRYSTAL);
+            case "resource_node_geyser" -> { els.addAll(GEYSER_POOL); els.addAll(GEYSER_COLUMN_STATIC); }
+            default -> { els.addAll(HIVE_BODY); els.addAll(HIVE_HONEY); }
+        }
+        return buildBlockModel(particleTexture(id), tex, els);
     }
 
     private static JsonObject part(String model, JsonObject when) {
@@ -228,21 +307,31 @@ public final class McSlimeM3Data {
                 String blockModelRef = McSlimeMod.MODID + ":block/" + id;
                 String itemModelRef = McSlimeMod.MODID + ":item/" + id;
 
-                // Multipart: empty shell always, plus the held resource's contents while charged
+                // Multipart: lower half = empty shell always, plus the held resource's contents while charged;
+                // upper half = empty model (collision/outline only). The hive's contents are drawn by ResourceNodeRenderer.
                 com.google.gson.JsonArray multipart = new com.google.gson.JsonArray();
-                multipart.add(part(blockModelRef + "_base", null));
+                JsonObject lowerOnly = new JsonObject();
+                lowerOnly.addProperty("half", "lower");
+                multipart.add(part(blockModelRef + "_base", lowerOnly));
                 futures.add(DataProvider.saveStable(cache, buildNodeBase(id), blockModels.json(McSlimeMod.id(id + "_base"))));
+                JsonObject upperOnly = new JsonObject();
+                upperOnly.addProperty("half", "upper");
+                multipart.add(part(blockModelRef + "_upper", upperOnly));
+                futures.add(DataProvider.saveStable(cache, buildNodeUpper(id), blockModels.json(McSlimeMod.id(id + "_upper"))));
 
-                List<String> contents = new ArrayList<>(NODE_CONTENTS.get(id));
-                contents.add(0, "unset");
-                for (String r : contents) {
-                    String modelPath = id + "_contents_" + r;
-                    futures.add(DataProvider.saveStable(cache, buildNodeContents(id, r.equals("unset") ? null : r),
-                            blockModels.json(McSlimeMod.id(modelPath))));
-                    JsonObject when = new JsonObject();
-                    when.addProperty("charged", "true");
-                    when.addProperty("resource", r);
-                    multipart.add(part(McSlimeMod.MODID + ":block/" + modelPath, when));
+                if (!id.equals("resource_node_hive")) {
+                    List<String> contents = new ArrayList<>(NODE_CONTENTS.get(id));
+                    contents.add(0, "unset");
+                    for (String r : contents) {
+                        String modelPath = id + "_contents_" + r;
+                        futures.add(DataProvider.saveStable(cache, buildNodeContents(id, r.equals("unset") ? null : r),
+                                blockModels.json(McSlimeMod.id(modelPath))));
+                        JsonObject when = new JsonObject();
+                        when.addProperty("charged", "true");
+                        when.addProperty("half", "lower");
+                        when.addProperty("resource", r);
+                        multipart.add(part(McSlimeMod.MODID + ":block/" + modelPath, when));
+                    }
                 }
                 JsonObject bs = new JsonObject();
                 bs.add("multipart", multipart);
