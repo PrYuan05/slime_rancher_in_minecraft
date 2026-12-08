@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/rainbow_short_grass"
-    }
+    "": [
+      {
+        "model": "mcslime:block/rainbow_short_grass"
+      },
+      {
+        "model": "mcslime:block/rainbow_short_grass_sway1"
+      },
+      {
+        "model": "mcslime:block/rainbow_short_grass_sway2"
+      },
+      {
+        "model": "mcslime:block/rainbow_short_grass_sway3"
+      }
+    ]
   }
 }

@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[3]
 TEX = ROOT / 'src/main/resources/assets/mcslime/textures'
 BACKUP = ROOT / '.texture_backups/2026-12-09_terrain_repaint'
 PREVIEW = ROOT / 'build/previews/terrain_repaint_30.png'
+SWAY_OWNED = {'block/ember_teal_tuft'}   # 靜態圖由 paint_grass_sway.py 取用、做成動畫後才寫入
 N = 16
 YY, XX = np.mgrid[0:N, 0:N]
 
@@ -451,50 +452,43 @@ def shrub(seed, base='#93313A'):
     return to_img(idx, ramp(base, 6, 0.42, 9, 26, 1.05, 0.85))
 
 
+# 短草叢的 5 片葉片：(寬段左欄 x, 寬段最高列, 窄段 [(x, y), ...] 由下往上；最後一格是尖)
+TUFT_BLADES = [
+    (1, 9, [(1, 8), (1, 7), (1, 6)]),                      # 左：矮，直
+    (4, 7, [(4, 6), (4, 5), (4, 4), (3, 3)]),              # 往左彎
+    (7, 5, [(7, 4), (7, 3), (8, 2), (8, 1)]),              # 中：最高，尖端微往右
+    (10, 8, [(11, 7), (11, 6), (12, 5), (12, 4)]),         # 往右彎，比左邊那片矮一點
+    (13, 10, [(14, 9), (14, 8), (14, 7)]),                 # 右：矮，貼外側
+]
+
+
 def teal_tuft(seed, base='#42998C'):
-    """短草叢（交叉植物，short_grass 式）：8 片各自分開的 1 px 寬葉片（使用者 2026-12-09：「每根草都黏在一起，讓他一根一根」）。
-    根部間隔至少 2 px；往上每 2~4 px 往左或右斜 1 px，但斜過去會碰到別片（同列或左右相鄰有像素）就不斜，
-    直走也會碰到就在那裡收尖。顏色依葉片高度：根暗、尖亮，最頂 1 px 最亮。"""
-    rng = np.random.default_rng(seed)
-    pal = ramp(base, 5, 0.36, 14, 18)
+    """短草叢（交叉植物，short_grass 式）：5 片各自分開的葉片，手排位置。
+    第一版（「每根草都黏在一起，讓他一根一根」）改成 1 px 寬，使用者再回：「現在的草有點太細了」。
+    這一版：每片下面 6~11 列是 2 px 寬（左欄受光亮一階、右欄暗），上面 3~4 列收成 1 px 尖；
+    葉片之間至少隔 1 px（斜角相接也不行），中間最高、兩側矮，內側兩片往外彎。
+    尖端不能被風吹動畫（paint_grass_sway.py）推出 0..15：最高處往右最多 2 px、往左 1 px，越低移得越少。
+    seed 不用（保留參數，和其他函式一樣）。"""
+    pal = ramp(base, 6, 0.40, 14, 18)
     idx = np.full((N, N), -1)
     owner = np.full((N, N), -1)
-    xs = [0, 2, 4, 6, 9, 11, 13, 15]
-    xs = [x + int(rng.integers(0, 2)) if x < 15 and x + 1 not in xs else x for x in xs]
-    xs = sorted(set(min(15, x) for x in xs))
-    keep = [xs[0]]
-    for x in xs[1:]:
-        if x - keep[-1] >= 2:
-            keep.append(x)
-    for j in rng.permutation(len(keep)):
-        x = keep[j]
-        hgt = int(rng.integers(7, 15))
-        lean = int(rng.choice([-1, 1]))
-        step = int(rng.integers(3, 6))
-
-        def free(y, xx):
-            if not 0 <= xx < N:
-                return False
-            for dy in (0, 1):                     # 同一列和下一列（斜角相接也算黏在一起）
-                yy = y + dy
-                if yy >= N:
-                    continue
-                for d in (-1, 0, 1):
-                    q = xx + d
-                    if 0 <= q < N and owner[yy, q] not in (-1, j):
-                        return False
-            return True
-
-        for k in range(hgt):
-            y = N - 1 - k
-            if k >= 3 and (k - 3) % step == step - 1 and free(y, x + lean):
-                x += lean
-            if not free(y, x):
-                break
+    for j, (bx, top, thin) in enumerate(TUFT_BLADES):
+        wide_rows = list(range(N - 1, top - 1, -1))
+        hgt = len(wide_rows) + len(thin)
+        cells = []
+        for k, y in enumerate(wide_rows):
             t = k / max(1, hgt - 1)
-            lv = 0 if k < 1 else 1 if t < 0.45 else 2 if t < 0.75 else 3 if t < 0.95 else 4
-            idx[y, x] = lv
-            owner[y, x] = j
+            dark = 0 if k == 0 else 1 if t < 0.3 else 2 if t < 0.6 else 3
+            cells += [(bx, y, dark + 1), (bx + 1, y, dark)]
+        for i, (x, y) in enumerate(thin):
+            cells.append((x, y, 5 if i == len(thin) - 1 else 4))
+        for x, y, lv in cells:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < N and 0 <= xx < N and owner[yy, xx] not in (-1, j):
+                        raise ValueError(f'tuft blade {j} touches blade {owner[yy, xx]} at {(x, y)}')
+            idx[y, x], owner[y, x] = lv, j
     alpha = np.where(idx >= 0, 255, 0).astype(np.uint8)
     return to_img(np.maximum(idx, 0), pal, alpha)
 
@@ -880,6 +874,9 @@ def main():
     if dry:
         return
     for name, im in imgs.items():
+        if name in SWAY_OWNED:
+            print('skip', name, '→ paint_grass_sway.py 會把它做成風吹動畫')
+            continue
         dst = TEX / f'{name}.png'
         if dst.exists():
             bk = BACKUP / f'{name}.png'

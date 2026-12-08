@@ -4872,6 +4872,8 @@ public final class StageCaptureHelper {
             // 島際傳送門（story_portal）：3×3 大型傳送台啟動／未啟動，單格啟動／未啟動（"pad3:<NBT>" 鋪 3×3）
             {"story_portal", "pad3:", "pad3:{UnlockFlag:\"gate:capture_locked\"}", "block:story_portal",
                     "block:story_portal{UnlockFlag:\"gate:capture_locked\"}"},
+            // 短草風吹動畫（"patch:<草>" 在草方塊上鋪 3×3，看 4 個相位交錯；兩張截圖隔 24 tick，幀不同）
+            {"grass_sway", "patch:ember_teal_tuft", "patch:rainbow_short_grass", "patch:rainbow_tall_grass"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -4883,7 +4885,7 @@ public final class StageCaptureHelper {
     }
 
     private static double modelRowStep(String[] row) {
-        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : 2.0;
+        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("patch:") ? 4.0 : 2.0;
     }
     private static double modelRowZ(int r) { return -6.0 - (r % 11) * 9.0; }   // 兩欄，每欄 11 排，都在出生點附近的已載入區塊
     private static int modelRowX(int r) { return (r / 11) * 24; }
@@ -4931,6 +4933,15 @@ public final class StageCaptureHelper {
                     case "block" -> modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
                     case "pad3" -> modelCmd(server, "fill " + (bx - 1) + " " + (g - 1) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 1)
                             + " " + (z + 1) + " mcslime:story_portal" + spec[1]);
+                    case "patch" -> {
+                        modelCmd(server, "fill " + (bx - 1) + " " + (g - 1) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 1)
+                                + " " + (z + 1) + " minecraft:grass_block");
+                        boolean dbl = spec[1].endsWith("tall_grass");
+                        modelCmd(server, "fill " + (bx - 1) + " " + g + " " + (z - 1) + " " + (bx + 1) + " " + g + " " + (z + 1)
+                                + " mcslime:" + spec[1] + (dbl ? "[half=lower]" : ""));
+                        if (dbl) modelCmd(server, "fill " + (bx - 1) + " " + (g + 1) + " " + (z - 1) + " " + (bx + 1) + " " + (g + 1)
+                                + " " + (z + 1) + " mcslime:" + spec[1] + "[half=upper]");
+                    }
                     case "wall" -> modelCmd(server, "fill " + bx + " " + g + " " + z + " " + (bx + 1) + " " + (g + 1) + " " + z
                             + " mcslime:" + spec[1]);
                     case "item" -> modelCmd(server, String.format(java.util.Locale.ROOT,
@@ -4965,7 +4976,7 @@ public final class StageCaptureHelper {
         int r = wanted[shot / 2];
         String[] row = MODEL_REVIEW_ROWS[r];
         boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall") || row[0].startsWith("tall_")
-                || row[1].startsWith("wall:");
+                || row[1].startsWith("wall:") || row[1].startsWith("patch:");
         double cx = row[1].startsWith("pad3:") ? modelRowX(r) + 2.0   // 傳送台：對準兩個 3×3 中間
                 : modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
         double z = modelRowZ(r);

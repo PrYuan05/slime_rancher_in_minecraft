@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/ember_teal_tuft"
-    }
+    "": [
+      {
+        "model": "mcslime:block/ember_teal_tuft"
+      },
+      {
+        "model": "mcslime:block/ember_teal_tuft_sway1"
+      },
+      {
+        "model": "mcslime:block/ember_teal_tuft_sway2"
+      },
+      {
+        "model": "mcslime:block/ember_teal_tuft_sway3"
+      }
+    ]
   }
 }

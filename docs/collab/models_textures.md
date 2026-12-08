@@ -502,6 +502,22 @@
 - 短草 `ember_teal_tuft` 第二版（使用者：「短草每根草都黏在一起，讓它一根一根化」）。
   - 每根草 1 px 寬，根部至少隔 2 px。
   - 長的時候檢查上下兩列、左右各一格有沒有別根草，連斜角都不碰，所以每一根都分得開。
+- 短草第三版（使用者：「現在的草有點太細了」）：5 片手排的葉片，下半 2 px 寬（左欄亮、右欄暗），上面 3~4 列收成 1 px 尖，葉片之間仍隔 1 px。
+
+### 短草風吹擺動（2026-12-09，使用者想讓短草加入 Grassier Grass 的風格）
+
+- Grassier Grass 是閉源的 client shader 模組，沒有讓其他模組加入的 tag、設定或 API，所以沒辦法直接接上。使用者選了「我們自己做」。
+- 做法是動畫貼圖（`.png.mcmeta`），不動 shader，所以和 Sodium、Iris、Grassier Grass 都不衝突。
+  - 每幀把整列像素往左右平移：根部不動，越往上移越多，短草最多往右 2 px、往左 1 px；高草兩半合起來 32 px 高，左右各最多 2 px。
+  - 20 幀，每幀 3 tick，一個週期 3 秒，不插值。
+  - 每種草有 4 個相位，blockstate 隨機挑，相鄰的草不會整齊一起擺。
+  - 高草的上下兩半共用下半的隨機種子（原版 `DoublePlantBlock.getSeed`），兩邊一定挑到同一個相位，上下接得起來。
+- 套用的草：`ember_teal_tuft`、`rainbow_short_grass`、`rainbow_tall_grass`（上下兩半）。
+- 腳本：[`docs/art_spec_v7/terrain/paint_grass_sway.py`](../art_spec_v7/terrain/paint_grass_sway.py)。
+  - 靜態原圖：彩虹草的在 `docs/art_spec_v7/terrain/grass_static/`；短草叢的由 `repaint_terrain_30.teal_tuft()` 產生（那支腳本不再直接寫這張圖）。
+  - 要改草的樣子，改原圖後重跑這支腳本。
+- 物品圖示用同一張貼圖，所以物品欄裡的草也會輕輕擺。
+- 截圖排：`grass_sway`（`patch:<草>` 在草方塊上鋪 3×3）。
 - 截圖排：`story_portal`（`pad3:<NBT>` 鋪一個 3×3）。
 - 給地形 session：
   - 生成和傳送邏輯都沒改。
