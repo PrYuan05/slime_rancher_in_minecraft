@@ -388,5 +388,32 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.ShadowSundialDoorBlock> SHADOW_SUNDIAL_DOOR =
             BLOCKS.registerBlock("shadow_sundial_door", com.pryuan.mcslime.block.ShadowSundialDoorBlock::new);
 
+    // M4 terrain: Grey Labyrinth building set (stairs/slabs share the brick textures) plus bronze, steel and cloud
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_STONE_BRICK_STAIRS =
+            BLOCKS.registerBlock("labyrinth_stone_brick_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    LABYRINTH_STONE_BRICK.get().defaultBlockState(),
+                    p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_STONE_BRICK_SLAB =
+            BLOCKS.registerBlock("labyrinth_stone_brick_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_PALE_BRICK_STAIRS =
+            BLOCKS.registerBlock("labyrinth_pale_brick_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    LABYRINTH_PALE_BRICK.get().defaultBlockState(),
+                    p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_PALE_BRICK_SLAB =
+            BLOCKS.registerBlock("labyrinth_pale_brick_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<Block> LABYRINTH_BRONZE =
+            BLOCKS.registerSimpleBlock("labyrinth_bronze",
+                    p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
+    public static final DeferredBlock<Block> LABYRINTH_STEEL =
+            BLOCKS.registerSimpleBlock("labyrinth_steel",
+                    p -> p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.METAL));
+    /** Pink cloud-sea puff: no collision, so a fall still drops through to the Y<=24 rescue. */
+    public static final DeferredBlock<Block> LABYRINTH_CLOUD =
+            BLOCKS.registerSimpleBlock("labyrinth_cloud",
+                    p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
+                            .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false));
+
     private McSlimeBlocks() {}
 }

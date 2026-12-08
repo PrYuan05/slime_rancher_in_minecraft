@@ -119,6 +119,12 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUTE_A_MOONDEW_FLOWER =
             TEST_FUNCTIONS.register("route_a_moondew_flower", () -> McSlimeGameTests::testRouteAMoondewFlower);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_M4_BEAM_ROOM =
+            TEST_FUNCTIONS.register("labyrinth_m4_beam_room", () -> McSlimeGameTests::testLabyrinthM4BeamRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_M4_PALETTE_AND_VAULTS =
+            TEST_FUNCTIONS.register("labyrinth_m4_palette_and_vaults", () -> McSlimeGameTests::testLabyrinthM4PaletteAndVaults);
+
     /** Every Gordo shrine template loads, holds exactly one Gordo of its species and a treasure pod facing the same way. */
     private static void testGordoShrines(GameTestHelper helper) {
         String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
@@ -846,6 +852,8 @@ public final class McSlimeGameTests {
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
+        register(event, env, emptyStructure, "labyrinth_m4_beam_room", FN_LABYRINTH_M4_BEAM_ROOM.key());
+        register(event, env, emptyStructure, "labyrinth_m4_palette_and_vaults", FN_LABYRINTH_M4_PALETTE_AND_VAULTS.key());
     }
 
     /**
@@ -1670,6 +1678,99 @@ public final class McSlimeGameTests {
             return;
         }
         for (var t : spawned) if (t.isAlive()) t.discard();
+        helper.succeed();
+    }
+
+    /** Route A M4: the generated Terrarium beam room stays shut until its two projectors are turned, then its plort doors open. */
+    private static void testLabyrinthM4BeamRoom(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var layout = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        String gate = "labyrinth:gametest_beam_" + helper.absolutePos(BlockPos.ZERO).asLong();
+        var ms = layout.mechs().stream()
+                .filter(m -> m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.TERRARIUM_BEAM_GATE)).toList();
+        int minX = ms.stream().mapToInt(m -> m.x()).min().orElseThrow();
+        int minY = ms.stream().mapToInt(m -> m.y()).min().orElseThrow();
+        int minZ = ms.stream().mapToInt(m -> m.z()).min().orElseThrow();
+        java.util.List<BlockPos> doors = new java.util.ArrayList<>();
+        BlockPos src = null;
+        net.minecraft.core.Direction srcDir = null;
+        java.util.Map<BlockPos, net.minecraft.core.Direction> projectors = new java.util.HashMap<>();
+        for (var m : ms) {
+            BlockPos abs = helper.absolutePos(new BlockPos(m.x() - minX + 1, m.y() - minY + 2, m.z() - minZ + 1));
+            var copy = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech(m.x(), m.y(), m.z(), m.kind(), m.facing(), gate, m.count(), m.solution());
+            com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, abs, copy, false);
+            switch (m.kind()) {
+                case PLORT_DOOR -> doors.add(abs);
+                case LIGHT_SOURCE -> { src = abs; srcDir = level.getBlockState(abs).getValue(com.pryuan.mcslime.block.LightSourceBlock.FACING); }
+                case PROJECTOR -> projectors.put(abs, switch (m.solution()) {
+                    case NORTH -> net.minecraft.core.Direction.NORTH;
+                    case EAST -> net.minecraft.core.Direction.EAST;
+                    case SOUTH -> net.minecraft.core.Direction.SOUTH;
+                    case WEST -> net.minecraft.core.Direction.WEST;
+                });
+                default -> { }
+            }
+        }
+        if (src == null || projectors.size() != 2 || doors.size() != 18) { helper.fail("beam room is incomplete: " + doors.size() + " doors, " + projectors.size() + " projectors"); return; }
+        for (int i = 0; i < 6; i++) com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, src, srcDir, 5);
+        if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate)) { helper.fail("the beam room must not open before the projectors are turned"); return; }
+        // the player right-clicks each projector, which turns it clockwise, until it points the right way
+        for (var e : projectors.entrySet()) {
+            var st = level.getBlockState(e.getKey());
+            int turns = 0;
+            while (st.getValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING) != e.getValue() && turns++ < 4)
+                st = st.setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, st.getValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING).getClockWise());
+            level.setBlock(e.getKey(), st, 3);
+        }
+        // from here the light source's own ticker charges the orb and the door block entities open
+        helper.succeedWhen(() -> {
+            helper.assertTrue(com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate), "the orb should unlock the gate");
+            for (BlockPos d : doors)
+                helper.assertTrue(level.getBlockState(d).getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), "every plort door of the alcove should open");
+        });
+    }
+
+    /** Route A M4: every labyrinth palette entry maps to a block, and the vault doorways are configured as generated. */
+    private static void testLabyrinthM4PaletteAndVaults(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.values()) {
+            if (com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.state(m) == null) { helper.fail("no block for " + m); return; }
+        }
+        if (!com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.state(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.CLOUD)
+                .getCollisionShape(level, BlockPos.ZERO).isEmpty()) { helper.fail("labyrinth cloud must have no collision (fall rescue)"); return; }
+        if (!new BlockPos(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.LAVA_ENTRY[0], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.LAVA_ENTRY[1], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.LAVA_ENTRY[2])
+                .equals(com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS)
+                || !new BlockPos(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY[0], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY[1], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY[2])
+                .equals(com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS)
+                || !new BlockPos(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PRISMACORE[0], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PRISMACORE[1], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PRISMACORE[2])
+                .equals(com.pryuan.mcslime.dimension.LabyrinthDimension.PRISMACORE_POS)) {
+            helper.fail("LabyrinthLayout entry/core positions drifted from LabyrinthDimension"); return;
+        }
+        var all = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs();
+        // sundial vault: place its doorway, each block must carry the generated id and count
+        BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
+        var sundial = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR).toList();
+        var first = sundial.getFirst();
+        for (var m : sundial) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, base.offset(m.x() - first.x(), m.y() - first.y(), m.z() - first.z()), m, false);
+        if (!(level.getBlockEntity(base) instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity sd)
+                || !sd.getDoorId().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.DREAM_SUNDIAL)
+                || sd.getRequiredCount() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.DREAM_SUNDIAL_COUNT) {
+            helper.fail("generated sundial door is not configured"); return;
+        }
+        // unstable vault: the Nullifier BFS dissolves the whole generated doorway in one go
+        BlockPos wallBase = helper.absolutePos(new BlockPos(9, 2, 2));
+        var wall = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.UNSTABLE_WALL).toList();
+        var w0 = wall.getFirst();
+        for (var m : wall) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, wallBase.offset(m.x() - w0.x(), m.y() - w0.y(), m.z() - w0.z()), m, false);
+        int dissolved = com.pryuan.mcslime.block.UnstableWallBlock.dissolveConnectedWall(level, wallBase);
+        if (dissolved != wall.size()) { helper.fail("Nullifier should dissolve all " + wall.size() + " unstable wall blocks, got " + dissolved); return; }
+        // the five Harmonizers are the five colours the purification battle listens for
+        var colors = new java.util.HashSet<String>();
+        for (var m : all) if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.HARMONIZER) colors.add(
+                ((com.pryuan.mcslime.block.HarmonizerBlock) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.harmonizer(m.id())).getColorId());
+        if (!colors.equals(new java.util.HashSet<>(com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.HARMONIZER_COLORS))) {
+            helper.fail("generated Harmonizers " + colors + " do not match the battle's colours"); return;
+        }
         helper.succeed();
     }
 

@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -136,7 +136,8 @@ public final class StageCaptureHelper {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)) {
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
+                    || "route_a_m4".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -299,6 +300,8 @@ public final class StageCaptureHelper {
             tickStageRouteAM2(mc, server, t);        // terrain session: route A M2 (MCSLIME_CAPTURE_STAGE=route_a_m2)
         } else if ("route_a_m3".equals(CAPTURE_STAGE)) {
             tickStageRouteAM3(mc, server, t);        // terrain session: route A M3 (MCSLIME_CAPTURE_STAGE=route_a_m3)
+        } else if ("route_a_m4".equals(CAPTURE_STAGE)) {
+            tickStageRouteAM4(mc, server, t);        // terrain session: route A M4 Grey Labyrinth (MCSLIME_CAPTURE_STAGE=route_a_m4)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -3871,6 +3874,67 @@ public final class StageCaptureHelper {
         if (local == 480) grab(mc, name + "_high.png");
         if (local == 490 && labEye != null) setCamera(server, labEye[0], labEye[1], labEye[2], 180.0F, 2.0F);
         if (local == 700) grab(mc, name + "_eye.png");
+    }
+
+    // ---- terrain session: route A M4 Grey Labyrinth rebuild, MCSLIME_CAPTURE_STAGE=route_a_m4
+    // {x, y, z, yaw, pitch} inside mcslime:grey_labyrinth; MCSLIME_M4_SHOTS=1,5,... picks a subset.
+    private static final double[][] M4_SHOTS = {
+            {8.5, 72, 29.5, 180, 18}, {20.5, 63.6, 8.5, -90, 6}, {62.5, 92, 62.5, 135, 20},
+            {16.5, 84, 170.5, 175, 4}, {-80.5, 90, 10.5, 136, 18}, {-115.5, 73.6, -20.5, 180, 8},
+            {-269.5, 78, 8.5, 90, 8}, {-215.5, 73.6, 8.5, 90, 0}, {8.5, 86, 263.5, 0, 12},
+            {270.5, 95, 8.5, -90, 5}, {8.5, 88, -257.5, 180, 0}, {50.5, 120, -229.5, 135, 22},
+            {-14.5, 81.6, 280.5, 90, 5}, {296.5, 89.6, 30.5, 0, 5}};
+    private static final String[] M4_NAMES = {"core_hall", "core_niche_violet", "core_exterior", "sky_bridge", "sky_island",
+            "sky_beam_room", "lava_hub", "lava_gallery", "waterworks_hub", "dream_hub", "terrarium_inside", "terrarium_outside",
+            "waterworks_gate_vault", "dream_sundial_vault"};
+    private static final int M4_STEP = 380;
+
+    private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+        });
+        if (t < 20) return;
+        String sel = System.getenv("MCSLIME_M4_SHOTS");
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        if (sel == null || sel.isBlank()) for (int k = 0; k < M4_SHOTS.length; k++) order.add(k);
+        else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
+        int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
+        if (n >= order.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        final int i = order.get(n);
+        double[] c = M4_SHOTS[i];
+        String name = "route_a_m4_" + String.format("%02d", i + 1) + "_" + M4_NAMES[i];
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
+        if (local == 260) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) { McSlimeMod.LOGGER.info("[M4] {} labyrinth NOT loaded", name); return; }
+            int present = 0, expected = 0;
+            java.util.Map<String, Integer> missing = new java.util.TreeMap<>();
+            for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs()) {
+                if (Math.abs(m.x() - c[0]) > 40 || Math.abs(m.z() - c[2]) > 40) continue;
+                BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                if (!lv.hasChunkAt(p)) continue;
+                expected++;
+                var st = lv.getBlockState(p);
+                boolean ok = st.getBlock() != net.minecraft.world.level.block.Blocks.AIR;
+                if (ok) present++; else missing.merge(m.kind().name(), 1, Integer::sum);
+                if (m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.ORB
+                        && lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.LightOrbBlockEntity orb)
+                    McSlimeMod.LOGGER.info("[M4] {} orb gate={}", name, orb.getGateId());
+            }
+            int hx = (int) Math.floor(c[0]), hz = (int) Math.floor(c[2]);
+            int mb = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, hx, hz);
+            int ws = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, hx, hz);
+            var biome = lv.getBiome(BlockPos.containing(c[0], c[1], c[2])).unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
+            McSlimeMod.LOGGER.info("[M4] {} biome={} mechs {}/{} missing={} MOTION_BLOCKING={} WORLD_SURFACE={} light@eye={}", name, biome,
+                    present, expected, missing, mb, ws, lv.getMaxLocalRawBrightness(BlockPos.containing(c[0], c[1], c[2])));
+        });
+        if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        if (local == 360) grab(mc, name + ".png");
     }
 
     // ---- terrain session: route A M1 Rainbow Fields check, MCSLIME_CAPTURE_STAGE=route_a_rf
