@@ -2,21 +2,44 @@ package com.pryuan.mcslime.world.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.pryuan.mcslime.block.LightOrbBlockEntity;
+import com.pryuan.mcslime.block.LightSourceBlock;
+import com.pryuan.mcslime.block.PlortDoorBlock;
+import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.block.RadiantProjectorBlock;
+import com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity;
+import com.pryuan.mcslime.block.TreasurePodBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
-import com.pryuan.mcslime.world.RainbowIslandBiomes;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -24,14 +47,17 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Custom {@link ChunkGenerator} for the standalone {@code mcslime:grey_labyrinth} dimension.
- * Generates bottomless cloud-sea void below (no bedrock floor) and 16x16x16-aligned monolithic
- * subzone halls, connecting sky-bridges, and sunken Prisma Core sanctum chambers.
+ * {@link ChunkGenerator} for the {@code mcslime:grey_labyrinth} dimension. All geometry comes from the pure
+ * {@link LabyrinthLayout}; this class maps its palette to block states, keeps the worldgen heightmaps primed,
+ * and places the configured mechanism blocks (beam devices, doors, Harmonizers, pods) during decoration.
  */
 public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public static final MapCodec<LabyrinthChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
@@ -39,8 +65,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     ).apply(inst, LabyrinthChunkGenerator::new));
 
     private static final int MIN_Y = 0;
-    private static final int GEN_DEPTH = 256;
-    private static final int CLOUD_SEA_Y = 28;
+    private static final int GEN_DEPTH = LabyrinthLayout.HEIGHT;
+    private static final int CLOUD_SEA_Y = LabyrinthLayout.CLOUD_Y;
+
+    private static volatile Map<Mat, BlockState> palette;
 
     public LabyrinthChunkGenerator(BiomeSource biomeSource) {
         super(biomeSource);
@@ -60,33 +88,105 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     @Override
     public int getMinY() { return MIN_Y; }
 
-    /** Deterministic deck floor Y for any chunk inside the 6 subzones, or -1 for open cloud void. */
+    /** Walking floor block height of the zone owning chunk (cx, cz), or -1 for open Impossible Sky. */
     public static int deckYForChunk(int cx, int cz) {
-        if (Math.abs(cx) > 32 || Math.abs(cz) > 32) return -1;
-        // Core sanctum (cx in -2..2, cz in -2..2)
-        if (Math.abs(cx) <= 2 && Math.abs(cz) <= 2) return 59;
-        // Primary cardinal bridges along cx==0 or cz==0
-        if (cx == 0 && cz >= -30 && cz <= 30) {
-            if (cz >= 13) return 79; // Waterworks corridor
-            if (cz <= -13) return 83; // Terrarium corridor
-            return 104; // Impossible Sky central span
-        }
-        if (cz == 0 && cx >= -30 && cx <= 30) {
-            if (cx <= -13) return 71; // Lava Depths corridor
-            if (cx >= 13) return 87;  // Dream Land corridor
-            return 104; // Impossible Sky central span
-        }
-        // Periodic 16x16x16 aligned monolithic subzone chambers every 3 chunks
-        if (Math.floorMod(cx, 3) == 0 && Math.floorMod(cz, 3) == 0) {
-            ResourceKey<Biome> zone = LabyrinthBiomeSource.subzoneAtChunk(cx, cz, 80);
-            if (zone.equals(RainbowIslandBiomes.LABYRINTH_WATERWORKS)) return 79;
-            if (zone.equals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS)) return 71;
-            if (zone.equals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND)) return 87;
-            if (zone.equals(RainbowIslandBiomes.LABYRINTH_TERRARIUM)) return 83;
-            return 104;
-        }
-        return -1;
+        return LabyrinthLayout.zoneFloorY(cx, cz);
     }
+
+    // ------------------------------------------------------------------ palette
+
+    public static BlockState state(Mat m) {
+        Map<Mat, BlockState> p = palette;
+        if (p == null) {
+            synchronized (LabyrinthChunkGenerator.class) {
+                if (palette == null) palette = buildPalette();
+                p = palette;
+            }
+        }
+        return p.get(m);
+    }
+
+    private static BlockState persistent(Block leaves) {
+        return leaves.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+    }
+
+    private static Map<Mat, BlockState> buildPalette() {
+        Map<Mat, BlockState> m = new EnumMap<>(Mat.class);
+        m.put(Mat.AIR, Blocks.AIR.defaultBlockState());
+        m.put(Mat.BRICK, McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
+        m.put(Mat.DARK, McSlimeBlocks.LABYRINTH_DARK_BRICK.get().defaultBlockState());
+        m.put(Mat.PALE, McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState());
+        m.put(Mat.GILDED, McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState());
+        m.put(Mat.CRACK, McSlimeBlocks.LABYRINTH_VOID_CRACK.get().defaultBlockState());
+        m.put(Mat.BRONZE, McSlimeBlocks.LABYRINTH_BRONZE.get().defaultBlockState());
+        m.put(Mat.STEEL, McSlimeBlocks.LABYRINTH_STEEL.get().defaultBlockState());
+        m.put(Mat.CLOUD, McSlimeBlocks.LABYRINTH_CLOUD.get().defaultBlockState());
+        m.put(Mat.GLASS, Blocks.GLASS.defaultBlockState());
+        m.put(Mat.GLASS_YELLOW, Blocks.STAINED_GLASS.yellow().defaultBlockState());
+        m.put(Mat.GLASS_BLUE, Blocks.STAINED_GLASS.blue().defaultBlockState());
+        m.put(Mat.GLASS_RED, Blocks.STAINED_GLASS.red().defaultBlockState());
+        m.put(Mat.GLASS_PURPLE, Blocks.STAINED_GLASS.purple().defaultBlockState());
+        m.put(Mat.GLASS_LIME, Blocks.STAINED_GLASS.lime().defaultBlockState());
+        m.put(Mat.LIGHT, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
+        m.put(Mat.LIGHT_WARM, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+        m.put(Mat.LIGHT_GREEN, Blocks.VERDANT_FROGLIGHT.defaultBlockState());
+        m.put(Mat.WATER, Blocks.WATER.defaultBlockState());
+        m.put(Mat.FALL_WATER, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8));
+        m.put(Mat.LAVA, Blocks.LAVA.defaultBlockState());
+        m.put(Mat.FALL_LAVA, Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 8));
+        m.put(Mat.MOSS, Blocks.MOSS_BLOCK.defaultBlockState());
+        m.put(Mat.MOSS_CARPET, Blocks.MOSS_CARPET.defaultBlockState());
+        m.put(Mat.RAINBOW_GRASS, McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState());
+        m.put(Mat.SHORT_GRASS, Blocks.SHORT_GRASS.defaultBlockState());
+        m.put(Mat.FERN, Blocks.FERN.defaultBlockState());
+        m.put(Mat.LEAVES, persistent(Blocks.AZALEA_LEAVES));
+        m.put(Mat.FLOWER_LEAVES, persistent(Blocks.FLOWERING_AZALEA_LEAVES));
+        m.put(Mat.CHERRY, persistent(Blocks.CHERRY_LEAVES));
+        m.put(Mat.PETALS, Blocks.PINK_PETALS.defaultBlockState().setValue(FlowerBedBlock.AMOUNT, 4));
+        m.put(Mat.AMETHYST, Blocks.AMETHYST_BLOCK.defaultBlockState());
+        m.put(Mat.AMETHYST_CLUSTER, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
+        m.put(Mat.EMBER_ROCK, McSlimeBlocks.EMBER_BOULDER_ROCK.get().defaultBlockState());
+        m.put(Mat.EMBER_DARK, McSlimeBlocks.EMBER_BOULDER_ROCK_DARK.get().defaultBlockState());
+        m.put(Mat.BASALT, Blocks.SMOOTH_BASALT.defaultBlockState());
+        m.put(Mat.LOG, Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        m.put(Mat.CHAIN, Blocks.IRON_CHAIN.defaultBlockState());
+        m.put(Mat.LANTERN, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+        m.put(Mat.LANTERN_HANG, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        m.put(Mat.BARS_X, Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true));
+        m.put(Mat.BARS_Z, Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true));
+        Direction[] dirs = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int pale = 0; pale < 2; pale++) {
+            Block stairs = pale == 0 ? McSlimeBlocks.LABYRINTH_STONE_BRICK_STAIRS.get() : McSlimeBlocks.LABYRINTH_PALE_BRICK_STAIRS.get();
+            for (int top = 0; top < 2; top++) {
+                for (int d = 0; d < 4; d++) {
+                    Mat mat = LabyrinthLayout.stair(pale == 1, LabyrinthLayout.Dir.values()[d], top == 1);
+                    m.put(mat, stairs.defaultBlockState().setValue(StairBlock.FACING, dirs[d])
+                            .setValue(StairBlock.HALF, top == 1 ? Half.TOP : Half.BOTTOM));
+                }
+            }
+        }
+        BlockState slab = McSlimeBlocks.LABYRINTH_STONE_BRICK_SLAB.get().defaultBlockState();
+        BlockState pslab = McSlimeBlocks.LABYRINTH_PALE_BRICK_SLAB.get().defaultBlockState();
+        m.put(Mat.SLAB, slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        m.put(Mat.SLAB_TOP, slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+        m.put(Mat.PSLAB, pslab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        m.put(Mat.PSLAB_TOP, pslab.setValue(SlabBlock.TYPE, SlabType.TOP));
+        for (Mat mat : Mat.values()) {
+            if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
+        }
+        return m;
+    }
+
+    static Direction dir(LabyrinthLayout.Dir d) {
+        return switch (d) {
+            case NORTH -> Direction.NORTH;
+            case EAST -> Direction.EAST;
+            case SOUTH -> Direction.SOUTH;
+            case WEST -> Direction.WEST;
+        };
+    }
+
+    // ------------------------------------------------------------------ terrain
 
     @Override
     public CompletableFuture<ChunkAccess> buildTerrain(
@@ -95,61 +195,71 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             WorldGenRegion region, Set<Holder<Biome>> biomes
     ) {
         ChunkPos cp = chunk.getPos();
-        int deckY = deckYForChunk(cp.x(), cp.z());
-        if (deckY < 0) {
-            return CompletableFuture.completedFuture(chunk);
-        }
-
-        BlockState darkBrick = McSlimeBlocks.LABYRINTH_DARK_BRICK.get().defaultBlockState();
-        BlockState stoneBrick = McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
-        BlockState paleBrick = McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState();
-        BlockState gildedBrick = McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState();
-        BlockState voidCrack = McSlimeBlocks.LABYRINTH_VOID_CRACK.get().defaultBlockState();
-
-        ResourceKey<Biome> zone = LabyrinthBiomeSource.subzoneAtChunk(cp.x(), cp.z(), deckY);
-        BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
-
-        boolean isCore = Math.abs(cp.x()) <= 2 && Math.abs(cp.z()) <= 2;
-        int minLocal = (cp.x() == 0 || cp.z() == 0) && !isCore ? 4 : 1;
-        int maxLocal = (cp.x() == 0 || cp.z() == 0) && !isCore ? 11 : 14;
-
-        for (int lx = minLocal; lx <= maxLocal; lx++) {
-            for (int lz = minLocal; lz <= maxLocal; lz++) {
-                boolean rim = (lx == minLocal || lx == maxLocal || lz == minLocal || lz == maxLocal);
-                // Thick underside foundation (dark -> stone -> pale/gilded top)
-                chunk.setBlockState(mpos.set(lx, deckY - 3, lz), darkBrick);
-                chunk.setBlockState(mpos.set(lx, deckY - 2, lz), darkBrick);
-                chunk.setBlockState(mpos.set(lx, deckY - 1, lz), stoneBrick);
-
-                BlockState top = rim ? gildedBrick : ((lx + lz) % 5 == 0 ? paleBrick : stoneBrick);
-                if (zone.equals(RainbowIslandBiomes.LABYRINTH_WATERWORKS) && !rim && lx >= 6 && lx <= 9 && lz >= 6 && lz <= 9) {
-                    chunk.setBlockState(mpos.set(lx, deckY, lz), Blocks.WATER.defaultBlockState());
-                    if ((lx == 7 || lx == 8) && (lz == 7 || lz == 8)) {
-                        chunk.setBlockState(mpos.set(lx, deckY, lz), McSlimeBlocks.GIANT_LILYPAD.get().defaultBlockState());
-                    }
-                } else if (zone.equals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS) && !rim && (lx == 5 || lx == 10) && lz >= 4 && lz <= 11) {
-                    chunk.setBlockState(mpos.set(lx, deckY, lz), Blocks.LAVA.defaultBlockState());
-                } else if (zone.equals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND) && !rim && (lx + lz) % 4 == 0) {
-                    chunk.setBlockState(mpos.set(lx, deckY, lz), Blocks.AMETHYST_BLOCK.defaultBlockState());
-                } else if (zone.equals(RainbowIslandBiomes.LABYRINTH_TERRARIUM) && !rim) {
-                    chunk.setBlockState(mpos.set(lx, deckY, lz), McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState());
-                } else {
-                    chunk.setBlockState(mpos.set(lx, deckY, lz), top);
-                }
-
-                // Corner pillars & gilded arches
-                if ((lx == minLocal || lx == maxLocal) && (lz == minLocal || lz == maxLocal)) {
-                    for (int h = 1; h <= 7; h++) {
-                        chunk.setBlockState(mpos.set(lx, deckY + h, lz), (h == 4 || h == 7) ? gildedBrick : stoneBrick);
-                    }
-                }
-                // Occasional void cracks along deep edges
-                if (rim && (lx + lz) % 7 == 0 && !isCore) {
-                    chunk.setBlockState(mpos.set(lx, deckY - 1, lz), voidCrack);
+        Mat[] mats = LabyrinthLayout.get().fillChunk(cp.x(), cp.z());
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int bx = cp.x() << 4, bz = cp.z() << 4;
+        for (int y = 0; y < GEN_DEPTH; y++) {
+            for (int lz = 0; lz < 16; lz++) {
+                for (int lx = 0; lx < 16; lx++) {
+                    Mat m = mats[lx + 16 * (lz + 16 * y)];
+                    if (m == null) continue;
+                    chunk.setBlockState(pos.set(bx + lx, y, bz + lz), state(m));
                 }
             }
         }
+        Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    @Override
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
+        super.applyBiomeDecoration(level, chunk, structureManager);
+        ChunkPos cp = chunk.getPos();
+        int x0 = cp.x() << 4, z0 = cp.z() << 4;
+        for (Mech m : LabyrinthLayout.get().mechs()) {
+            if (m.x() < x0 || m.x() > x0 + 15 || m.z() < z0 || m.z() > z0 + 15) continue;
+            placeMech(level, new BlockPos(m.x(), m.y(), m.z()), m, false);
+        }
+    }
+
+    /**
+     * Places one mechanism block and configures its block entity. {@code solved}: put projectors at their
+     * solution facing (used by tests); worldgen leaves them turned the wrong way for the player.
+     */
+    public static void placeMech(LevelAccessor level, BlockPos pos, Mech m, boolean solved) {
+        BlockState st = switch (m.kind()) {
+            case LIGHT_SOURCE -> McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, dir(m.facing()));
+            case PROJECTOR -> McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
+                    .setValue(RadiantProjectorBlock.FACING, dir(solved && m.solution() != null ? m.solution() : m.facing()));
+            case ORB -> McSlimeBlocks.LIGHT_ORB.get().defaultBlockState();
+            case PLORT_DOOR -> McSlimeBlocks.PLORT_DOOR.get().defaultBlockState().setValue(PlortDoorBlock.AXIS, dir(m.facing()).getAxis());
+            case SUNDIAL_DOOR -> McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState();
+            case UNSTABLE_WALL -> McSlimeBlocks.UNSTABLE_WALL.get().defaultBlockState();
+            case STABILIZING_GATE -> McSlimeBlocks.STABILIZING_GATE.get().defaultBlockState();
+            case TREASURE_POD -> McSlimeBlocks.TREASURE_POD.get().defaultBlockState().setValue(TreasurePodBlock.FACING, dir(m.facing()));
+            case HARMONIZER -> harmonizer(m.id()).defaultBlockState();
+            case CONDUIT -> McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState();
+            case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
+        };
+        level.setBlock(pos, st, 2);
+        // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
+        if (st.getBlock() instanceof com.pryuan.mcslime.block.TallPrismaDevice && level.getBlockState(pos.above()).isAir())
+            level.setBlock(pos.above(), McSlimeBlocks.PRISMA_UPPER.get().defaultBlockState(), 2);
+        var be = level.getBlockEntity(pos);
+        if (be instanceof LightOrbBlockEntity orb) orb.setGateId(m.id());
+        else if (be instanceof PlortDoorBlockEntity door) door.setGateId(m.id());
+        else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
+        if (be != null) be.setChanged();
+    }
+
+    public static Block harmonizer(String color) {
+        return switch (color) {
+            case "gold" -> McSlimeBlocks.HARMONIZER_GOLD.get();
+            case "blue" -> McSlimeBlocks.HARMONIZER_BLUE.get();
+            case "red" -> McSlimeBlocks.HARMONIZER_RED.get();
+            case "violet" -> McSlimeBlocks.HARMONIZER_VIOLET.get();
+            default -> McSlimeBlocks.HARMONIZER_EMERALD.get();
+        };
     }
 
     @Override
@@ -159,22 +269,19 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
-        int deckY = deckYForChunk(x >> 4, z >> 4);
-        return deckY >= 0 ? deckY + 1 : CLOUD_SEA_Y;
+        Mat[] col = LabyrinthLayout.get().column(x, z);
+        for (int y = GEN_DEPTH - 1; y >= 0; y--) {
+            if (col[y] != null && type.isOpaque().test(state(col[y]))) return y + 1;
+        }
+        return MIN_Y;
     }
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-        BlockState[] col = new BlockState[GEN_DEPTH];
-        java.util.Arrays.fill(col, Blocks.AIR.defaultBlockState());
-        int deckY = deckYForChunk(x >> 4, z >> 4);
-        if (deckY >= 3 && deckY < GEN_DEPTH) {
-            BlockState stone = McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
-            col[deckY - 2] = stone;
-            col[deckY - 1] = stone;
-            col[deckY] = stone;
-        }
-        return new NoiseColumn(MIN_Y, col);
+        Mat[] col = LabyrinthLayout.get().column(x, z);
+        BlockState[] states = new BlockState[GEN_DEPTH];
+        for (int y = 0; y < GEN_DEPTH; y++) states[y] = col[y] == null ? Blocks.AIR.defaultBlockState() : state(col[y]);
+        return new NoiseColumn(MIN_Y, states);
     }
 
     @Override

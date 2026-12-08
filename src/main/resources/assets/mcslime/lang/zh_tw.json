@@ -1537,5 +1537,12 @@
   "message.mcslime.console_replay_off": "稜鏡干擾手動重播：已關閉",
   "message.mcslime.sundial_progress": "暗影日晷門進度：%s / %s 暗影結晶",
   "advancement.mcslime.prisma_purification.title": "稜鏡核心之和鳴",
-  "advancement.mcslime.prisma_purification.desc": "敲響全部五座共鳴器並完成灰色迷宮稜鏡核心淨化戰。"
+  "advancement.mcslime.prisma_purification.desc": "敲響全部五座共鳴器並完成灰色迷宮稜鏡核心淨化戰。",
+  "block.mcslime.labyrinth_stone_brick_stairs": "迷宮石磚階梯",
+  "block.mcslime.labyrinth_stone_brick_slab": "迷宮石磚半磚",
+  "block.mcslime.labyrinth_pale_brick_stairs": "迷宮淺色磚階梯",
+  "block.mcslime.labyrinth_pale_brick_slab": "迷宮淺色磚半磚",
+  "block.mcslime.labyrinth_bronze": "迷宮青銅",
+  "block.mcslime.labyrinth_steel": "迷宮鋼",
+  "block.mcslime.labyrinth_cloud": "迷宮雲"
 }

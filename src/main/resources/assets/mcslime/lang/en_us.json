@@ -1537,5 +1537,12 @@
   "message.mcslime.console_replay_off": "Prisma Disruption Replay: DISABLED",
   "message.mcslime.sundial_progress": "Shadow Sundial Door: %s / %s Shadow Plorts",
   "advancement.mcslime.prisma_purification.title": "Heart of the Prisma Core",
-  "advancement.mcslime.prisma_purification.desc": "Ring all 5 Harmonizers and purify the Grey Labyrinth Prisma Core."
+  "advancement.mcslime.prisma_purification.desc": "Ring all 5 Harmonizers and purify the Grey Labyrinth Prisma Core.",
+  "block.mcslime.labyrinth_stone_brick_stairs": "Labyrinth Stone Brick Stairs",
+  "block.mcslime.labyrinth_stone_brick_slab": "Labyrinth Stone Brick Slab",
+  "block.mcslime.labyrinth_pale_brick_stairs": "Labyrinth Pale Brick Stairs",
+  "block.mcslime.labyrinth_pale_brick_slab": "Labyrinth Pale Brick Slab",
+  "block.mcslime.labyrinth_bronze": "Labyrinth Bronze",
+  "block.mcslime.labyrinth_steel": "Labyrinth Steel",
+  "block.mcslime.labyrinth_cloud": "Labyrinth Cloud"
 }

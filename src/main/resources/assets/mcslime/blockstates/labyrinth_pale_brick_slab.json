@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/labyrinth_pale_brick_slab"
+    },
+    "type=top": {
+      "model": "mcslime:block/labyrinth_pale_brick_slab_top"
+    },
+    "type=double": {
+      "model": "mcslime:block/labyrinth_pale_brick"
+    }
+  }
+}
