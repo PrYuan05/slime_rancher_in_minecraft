@@ -1,0 +1,722 @@
+[0812月2026 19:14:36.945] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 173ms
+[0812月2026 19:14:36.971] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 12.0.17 (CLIENT in DEV)
+[0812月2026 19:14:36.971] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: C:\Users\hoeyl\Documents\Minecraft Modding\slime_rancher_in_minecraft\run
+[0812月2026 19:14:37.055] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 107) in 40ms
+[0812月2026 19:14:37.057] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[0812月2026 19:14:37.058] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/12.0.17/acee53efe1ca73e298f81588531767142d210370/earlydisplay-12.0.17.jar
+[0812月2026 19:14:37.059] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/12.0.17/839a0248253c0799f3816070abf5e2949383b45a/loader-12.0.17.jar
+[0812月2026 19:14:37.064] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[0812月2026 19:14:37.683] [main/INFO] [net.neoforged.fml.earlydisplay.render.backend.opengl.GlRenderer/]: GL info: Intel(R) Iris(R) Xe Graphics GL version 3.3.0 - Build 30.0.101.1029, Intel
+[0812月2026 19:14:37.752] [ForkJoinPool.commonPool-worker-7/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[0812月2026 19:14:37.847] [ForkJoinPool.commonPool-worker-7/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates mcslime%%C:\Users\hoeyl\Documents\Minecraft Modding\slime_rancher_in_minecraft\build\classes\java\main;mcslime%%C:\Users\hoeyl\Documents\Minecraft Modding\slime_rancher_in_minecraft\build\resources\main from env
+[0812月2026 19:14:38.048] [ForkJoinPool.commonPool-worker-7/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[0812月2026 19:14:38.051] [ForkJoinPool.commonPool-worker-7/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Minecraft 26.3 (minecraft)
+		NeoForge 26.3.0.118 (neoforge)
+		Slime Rancher in Minecraft 0.1.0 (mcslime)
+		TerraBlender 26.3.0.0.9 (terrablender)
+[0812月2026 19:14:38.753] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=CLIENT
+[0812月2026 19:14:38.804] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[0812月2026 19:14:38.805] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.118/de6971430db15b9f7a62702dfb2418b8e4794185/neoforge-26.3.0.118-universal.jar > net.neoforged.neoforge-coremods-26.3.0.118.jar
+[0812月2026 19:14:38.927] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
+ - mcslime (composite(folder(C:/Users/hoeyl/Documents/Minecraft Modding/slime_rancher_in_minecraft/build/classes/java/main), folder(C:/Users/hoeyl/Documents/Minecraft Modding/slime_rancher_in_minecraft/build/resources/main)))
+ - minecraft (composite(filtered(jar(C:/Users/hoeyl/Documents/Minecraft Modding/slime_rancher_in_minecraft/build/moddev/artifacts/minecraft-patched-26.3.0.118.jar)), filtered(jar(C:/Users/hoeyl/Documents/Minecraft Modding/slime_rancher_in_minecraft/build/moddev/artifacts/minecraft-patched-26.3.0.118.jar))))
+ - mixinextras.neoforge (jar(C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.118/de6971430db15b9f7a62702dfb2418b8e4794185/neoforge-26.3.0.118-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.118/de6971430db15b9f7a62702dfb2418b8e4794185/neoforge-26.3.0.118-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+ - terrablender (jar(C:/Users/hoeyl/.gradle/caches/modules-2/files-2.1/maven.modrinth/terrablender/Vmc9zVfq/cd2e15cd00fba694cee290037f293368c530f67c/terrablender-Vmc9zVfq.jar))
+[0812月2026 19:14:38.943] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 31ms
+[0812月2026 19:14:39.023] [main/WARN] [mixin/]: Reference map 'terrablender.refmap.json' for terrablender.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[0812月2026 19:14:41.600] [main/ERROR] [oshi.driver.windows.registry.HkeyPerformanceDataUtil/]: Unable to locate English counter names in registry Perflib 009. Counters may need to be rebuilt: 
+com.sun.jna.platform.win32.Win32Exception: 參數錯誤。
+	at com.sun.jna.platform.win32.Advapi32Util.registryGetStringArray(Advapi32Util.java:921) ~[jna-platform-5.17.0.jar:5.17.0 (b0)]
+	at com.sun.jna.platform.win32.Advapi32Util.registryGetStringArray(Advapi32Util.java:898) ~[jna-platform-5.17.0.jar:5.17.0 (b0)]
+	at oshi.driver.windows.registry.HkeyPerformanceDataUtil.mapCounterIndicesFromRegistry(HkeyPerformanceDataUtil.java:274) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.driver.windows.registry.HkeyPerformanceDataUtil.<clinit>(HkeyPerformanceDataUtil.java:51) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.driver.windows.registry.ProcessPerformanceData.buildProcessMapFromRegistry(ProcessPerformanceData.java:45) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.windows.WindowsOperatingSystem.queryProcessMapFromRegistry(WindowsOperatingSystem.java:328) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.util.Memoizer$1.get(Memoizer.java:65) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.windows.WindowsOperatingSystem.processMapToList(WindowsOperatingSystem.java:298) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.windows.WindowsOperatingSystem.getProcess(WindowsOperatingSystem.java:292) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.OperatingSystem.getCurrentProcess(OperatingSystem.java:246) ~[oshi-core-6.9.0.jar:6.9.0]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putSoftware$0(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putSoftware(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$new$7(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.<init>(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.<init>(CrashReport.java:32) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.preload(CrashReport.java:226) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.main.Main.main(Main.java:161) [minecraft-patched-26.3.0.118.jar:?]
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-12.0.17.jar:12.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[0812月2026 19:14:41.618] [main/WARN] [oshi.util.platform.windows.PerfCounterQuery/]: Unable to locate English counter names in registry Perflib 009. Assuming English counters. Error 0x80070057. See https://support.microsoft.com/en-us/help/300956/how-to-manually-rebuild-performance-counter-library-values
+[0812月2026 19:14:41.630] [Datafixer Bootstrap #0/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 310 Datafixer optimizations took 785 milliseconds
+[0812月2026 19:14:41.960] [main/WARN] [net.minecraft.SystemReport/]: Failed to get system info for Process Loads
+java.lang.NullPointerException: Cannot invoke "oshi.software.os.OSProcess.getUserTime()" because "process" is null
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putProcessDetails$0(SystemReport.java:191) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.setDetail(SystemReport.java:96) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putProcessDetails(SystemReport.java:188) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putSoftware$0(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putSoftware(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$new$7(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.<init>(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.<init>(CrashReport.java:32) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.preload(CrashReport.java:226) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.main.Main.main(Main.java:161) [minecraft-patched-26.3.0.118.jar:?]
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-12.0.17.jar:12.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[0812月2026 19:14:41.962] [main/WARN] [net.minecraft.SystemReport/]: Failed to get system info for Process Virtual Size (MiB)
+java.lang.NullPointerException: Cannot invoke "oshi.software.os.OSProcess.getVirtualSize()" because "process" is null
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putProcessDetails$1(SystemReport.java:208) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.setDetail(SystemReport.java:96) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putProcessDetails(SystemReport.java:208) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putSoftware$0(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putSoftware(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$new$7(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.<init>(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.<init>(CrashReport.java:32) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.preload(CrashReport.java:226) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.main.Main.main(Main.java:161) [minecraft-patched-26.3.0.118.jar:?]
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-12.0.17.jar:12.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[0812月2026 19:14:41.965] [main/WARN] [net.minecraft.SystemReport/]: Failed to get system info for Process Resident Size (MiB)
+java.lang.NullPointerException: Cannot invoke "oshi.software.os.OSProcess.getResidentSetSize()" because "process" is null
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putProcessDetails$2(SystemReport.java:209) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.setDetail(SystemReport.java:96) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putProcessDetails(SystemReport.java:209) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putSoftware$0(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.putSoftware(SystemReport.java:115) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$new$7(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.<init>(SystemReport.java:68) ~[minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.<init>(CrashReport.java:32) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.CrashReport.preload(CrashReport.java:226) [minecraft-patched-26.3.0.118.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.main.Main.main(Main.java:161) [minecraft-patched-26.3.0.118.jar:?]
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-12.0.17.jar:12.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[0812月2026 19:14:41.994] [pool-9-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[0812月2026 19:14:50.573] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[0812月2026 19:14:50.576] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[0812月2026 19:14:50.583] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[0812月2026 19:14:50.586] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[0812月2026 19:14:50.589] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[0812月2026 19:14:50.594] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[0812月2026 19:14:50.598] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[0812月2026 19:14:50.603] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[0812月2026 19:14:50.606] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[0812月2026 19:14:50.729] [modloading-worker-1/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.3.0.118, for MC 26.3
+[0812月2026 19:14:50.730] [modloading-worker-0/INFO] [com.pryuan.mcslime.McSlimeMod/]: Initializing Slime Rancher in Minecraft (mcslime)
+[0812月2026 19:14:54.429] [Render thread/INFO] [com.mojang.authlib.services.MinecraftServicesDiscoveryService/]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[0812月2026 19:14:54.485] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[0812月2026 19:14:54.649] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.4.3+4
+[0812月2026 19:14:54.889] [Minecraft Services Discovery/WARN] [com.mojang.authlib.services.RetryableFetch/]: Failed to connect
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://discovery.minecraftservices.com/minecraft/client due to (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:151) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.MinecraftServicesDiscoveryService.lambda$createDiscoverySupplier$1(MinecraftServicesDiscoveryService.java:76) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.RetryableFetch$1.run(RetryableFetch.java:42) [authlib-10.0.77.jar:?]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) [?:?]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) [?:?]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+Caused by: javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:376) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:319) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:314) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1295) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.onConsumeCertificate(CertificateMessage.java:1172) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.consume(CertificateMessage.java:1115) ~[?:?]
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:421) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:199) ~[?:?]
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1506) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1421) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:426) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.afterConnect(HttpsClient.java:490) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:190) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1379) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[?:?]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:130) ~[authlib-10.0.77.jar:?]
+	... 10 more
+Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:387) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.engineValidate(PKIXValidator.java:270) ~[?:?]
+	at java.base/sun.security.validator.Validator.validate(Validator.java:256) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:230) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkServerTrusted(X509TrustManagerImpl.java:132) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1279) ~[?:?]
+	... 28 more
+Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.build(SunCertPathBuilder.java:148) ~[?:?]
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.engineBuild(SunCertPathBuilder.java:129) ~[?:?]
+	at java.base/java.security.cert.CertPathBuilder.build(CertPathBuilder.java:299) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:382) ~[?:?]
+	... 33 more
+[0812月2026 19:14:55.446] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Using graphics backend OpenGL, using drivers: 3.3.0 - Build 30.0.101.1029
+[0812月2026 19:14:55.447] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Using graphics device: Intel(R) Iris(R) Xe Graphics (Intel)
+[0812月2026 19:14:55.448] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[0812月2026 19:14:55.494] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: Created window using SDL video driver: windows
+[0812月2026 19:14:57.082] [modloading-worker-1/INFO] [net.neoforged.neoforge.common.VersionChecker/]: No mods enabled for version check
+[0812月2026 19:14:57.201] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, vanilla, mod_resources, mod/terrablender, mod/mcslime, mod/neoforge
+[0812月2026 19:14:58.314] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_pua-17.0.01.hex, loading
+[0812月2026 19:14:58.315] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-17.0.01.hex, loading
+[0812月2026 19:14:58.412] [resourceLoad/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-17.0.01.hex, loading
+[0812月2026 19:15:02.375] [resourceLoad/WARN] [net.minecraft.client.resources.model.sprite.MaterialBaker/]: Missing texture references in model mcslime:block/plort_market_board_frame_bottom:
+    particle
+[0812月2026 19:15:02.380] [resourceLoad/WARN] [net.minecraft.client.resources.model.sprite.MaterialBaker/]: Missing texture references in model mcslime:block/giant_egg_briar:
+    particle
+[0812月2026 19:15:02.381] [resourceLoad/WARN] [net.minecraft.client.resources.model.sprite.MaterialBaker/]: Missing texture references in model mcslime:block/plort_market_board_frame_right:
+    particle
+[0812月2026 19:15:02.381] [resourceLoad/WARN] [net.minecraft.client.resources.model.sprite.MaterialBaker/]: Missing texture references in model mcslime:block/plort_market_board_frame_left:
+    particle
+[0812月2026 19:15:02.381] [resourceLoad/WARN] [net.minecraft.client.resources.model.sprite.MaterialBaker/]: Missing texture references in model mcslime:block/plort_market_board_frame_top:
+    particle
+[0812月2026 19:15:08.085] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitles.mcslime.ui.slimepedia.slider', args=[]} for sound event: mcslime:ui.mcslime.slimepedia.slider
+[0812月2026 19:15:08.129] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device OpenAL Soft on ULT FIELD (ULT FIELD 1)
+[0812月2026 19:15:08.132] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
+[0812月2026 19:15:08.132] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[0812月2026 19:15:08.177] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[0812月2026 19:15:08.180] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[0812月2026 19:15:08.184] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[0812月2026 19:15:08.190] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[0812月2026 19:15:08.199] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[0812月2026 19:15:08.208] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 4096x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[0812月2026 19:15:09.860] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[0812月2026 19:15:10.687] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[0812月2026 19:15:10.804] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[0812月2026 19:15:10.808] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[0812月2026 19:15:10.812] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[0812月2026 19:15:10.913] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[0812月2026 19:15:10.990] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Screen changed -> net.minecraft.client.gui.screens.TitleScreen
+[0812月2026 19:15:10.990] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Launching flat test world for stage 'archipelago_terrain'
+[0812月2026 19:15:11.020] [Render thread/WARN] [net.minecraft.server.MinecraftServer/]: Missing data pack tests
+[0812月2026 19:15:12.007] [Worker-Main-1/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1874 advancements
+[0812月2026 19:15:12.225] [Render thread/INFO] [net.neoforged.neoforge.common.crafting.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[0812月2026 19:15:12.314] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Screen changed -> net.minecraft.client.gui.screens.worldselection.CreateWorldScreen
+[0812月2026 19:15:12.315] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Triggering CreateWorldScreen.onCreate()
+[0812月2026 19:15:12.701] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 26.3
+[0812月2026 19:15:12.701] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[0812月2026 19:15:12.907] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] biome cache bound 7 of 7 biomes
+[0812月2026 19:15:12.915] [Server thread/INFO] [terrablender/]: Registered region minecraft:overworld to index 0 for type OVERWORLD
+[0812月2026 19:15:12.915] [Server thread/INFO] [terrablender/]: Registered region minecraft:nether to index 0 for type NETHER
+[0812月2026 19:15:13.010] [Server thread/INFO] [terrablender/]: Initialized TerraBlender biomes for level stem minecraft:overworld
+[0812月2026 19:15:13.011] [Server thread/INFO] [terrablender/]: Initialized TerraBlender biomes for level stem minecraft:the_nether
+[0812月2026 19:15:13.403] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 0 persistent chunks...
+[0812月2026 19:15:13.406] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:13.418] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/minecraft:overworld
+[0812月2026 19:15:13.498] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/mcslime:grey_labyrinth
+[0812月2026 19:15:13.513] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/minecraft:the_nether
+[0812月2026 19:15:13.525] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/minecraft:the_end
+[0812月2026 19:15:13.613] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[0812月2026 19:15:13.618] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] spawn (0, 18): resolver=mcslime:rainbow_fields generatedChunk=mcslime:rainbow_fields
+[0812月2026 19:15:13.618] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] rf_pink_geyser_ledge (-224, -192): resolver=mcslime:rainbow_fields generatedChunk=-
+[0812月2026 19:15:13.619] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] ev_rock_cavern (-736, -384): resolver=mcslime:ember_valley_basin generatedChunk=-
+[0812月2026 19:15:13.619] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] ev_batty_lava_cave (-1312, -832): resolver=mcslime:ember_valley_volcano generatedChunk=-
+[0812月2026 19:15:13.620] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] ss_gordo_caves (928, 864): resolver=mcslime:starlight_strand_blue generatedChunk=-
+[0812月2026 19:15:13.620] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] ss_labyrinth_rift (1536, 1568): resolver=mcslime:starlight_strand_pink generatedChunk=-
+[0812月2026 19:15:13.621] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] pb_saber_return (0, -1728): resolver=mcslime:powderfall_bluffs generatedChunk=-
+[0812月2026 19:15:13.621] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] slime_sea (500, 0): resolver=mcslime:slime_sea generatedChunk=-
+[0812月2026 19:15:13.631] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] spawn = RespawnData[globalPos=ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x=0, y=73, z=30}, yaw=-180.0, pitch=0.0]
+[0812月2026 19:15:17.786] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] chunk(0,0) structure starts: [mcslime:story_conservatory_hub]
+[0812月2026 19:15:17.787] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] top block at (0, 30) y=-65 -> Block{minecraft:void_air}
+[0812月2026 19:15:17.787] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] top block at (8, 8) y=73 -> Block{minecraft:short_grass}
+[0812月2026 19:15:17.787] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] top block at (20, 20) y=-65 -> Block{minecraft:void_air}
+[0812月2026 19:15:17.788] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] top block at (30, -30) y=-65 -> Block{minecraft:void_air}
+[0812月2026 19:15:17.788] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] top block at (40, 0) y=-65 -> Block{minecraft:void_air}
+[0812月2026 19:15:18.581] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] hub area (0..23, 68..85, 0..23) blocks: {mcslime:heart_beet_crop=8, mcslime:phase_lemon_leaves=18, mcslime:phase_lemon_log=3, mcslime:pogofruit_leaves=28, mcslime:pogofruit_log=6, mcslime:rainbow_grass_block=576, mcslime:resource_node_geyser=1, mcslime:resource_node_mineral=3, mcslime:slime_carrot_crop=24, mcslime:turbo_tater_crop=7, minecraft:dandelion=52, minecraft:dirt=2288, minecraft:short_grass=85, minecraft:stone=8, minecraft:tall_grass=10, minecraft:wildflowers=37}
+[0812月2026 19:15:18.582] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] hub template loaded=true size=Vec3i{x=24, y=12, z=24}
+[0812月2026 19:15:18.582] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] hub start box=BoundingBox{minX=-35, minY=59, minZ=-35, maxX=12, maxY=94, maxZ=12} pieces=1
+[0812月2026 19:15:18.839] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Archipelago] hub centre column (-11, -11): 58=stone 59=stone 60=stone 61=stone 62=stone 63=stone 64=stone 65=stone 66=stone 67=iron_ore 68=stone 69=dirt 70=dirt 71=smooth_quartz 72=air 73=air 74=air 75=air 76=air 77=air 78=light_blue_stained_glass 79=air 80=air 81=air 82=air 83=air 84=air 85=air 86=air 87=air 88=air 89=air 90=air 91=air 92=air 93=air 94=air 
+[0812月2026 19:15:19.091] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Screen changed -> net.minecraft.client.gui.screens.LevelLoadingScreen
+[0812月2026 19:15:19.373] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 44 chunks for player spawn...
+[0812月2026 19:15:19.374] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:19.391] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:19.442] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:19.491] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:19.541] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:19.590] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：16%
+[0812月2026 19:15:19.641] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：18%
+[0812月2026 19:15:19.691] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：18%
+[0812月2026 19:15:19.740] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：18%
+[0812月2026 19:15:19.790] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：18%
+[0812月2026 19:15:19.842] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：20%
+[0812月2026 19:15:19.891] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：24%
+[0812月2026 19:15:19.942] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：26%
+[0812月2026 19:15:20.440] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：54%
+[0812月2026 19:15:20.941] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: 正在準備重生點區域：54%
+[0812月2026 19:15:21.242] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Time elapsed: 7839 ms
+[0812月2026 19:15:21.721] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:55b90cf1] logged in with entity id 17 at (0.5, 73.0, 30.5)
+[0812月2026 19:15:21.751] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Dev 加入了遊戲
+[0812月2026 19:15:21.841] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Ignoring chat session from Dev due to missing Services public key
+[0812月2026 19:15:21.905] [Render thread/WARN] [net.minecraft.client.renderer.ShaderManager/]: Requested post effect does not exist: minecraft:end_of_frame
+[0812月2026 19:15:21.937] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 16, from 10
+[0812月2026 19:15:21.942] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
+[0812月2026 19:15:21.962] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[0812月2026 19:15:21.975] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 7 advancements
+[0812月2026 19:15:22.109] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[0812月2026 19:15:22.194] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[0812月2026 19:15:22.623] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[0812月2026 19:15:22.862] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[0812月2026 19:15:23.512] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[0812月2026 19:15:23.651] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Screen changed -> null
+[0812月2026 19:15:23.996] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[0812月2026 19:15:24.049] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] terrain fields bound: true
+[0812月2026 19:15:24.060] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] 你的遊戲模式已被更新為 創造模式
+[0812月2026 19:15:28.742] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=100 mspt avg=18.534678 worst=779 pos=0, 175, -1250 time=6094
+[0812月2026 19:15:32.328] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[0812月2026 19:15:33.728] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[0812月2026 19:15:33.740] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=200 mspt avg=3.259679 worst=23 pos=0, 175, -1250 time=6194
+[0812月2026 19:15:35.620] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[0812月2026 19:15:38.768] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=300 mspt avg=4.29968 worst=19 pos=0, 175, -1250 time=6295
+[0812月2026 19:15:39.537] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[0812月2026 19:15:43.755] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=400 mspt avg=5.858458 worst=21 pos=0, 175, -1250 time=6395
+[0812月2026 19:15:44.759] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_9_powderfall_oasis_aerial.png
+[0812月2026 19:15:44.970] [IO-Worker-2/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_9_powderfall_oasis_aerial.png: 已儲存螢幕擷取畫面為 arch_9_powderfall_oasis_aerial.png
+[0812月2026 19:15:48.736] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=500 mspt avg=8.04842 worst=19 pos=0, 125, -1380 time=6494
+[0812月2026 19:15:53.354] [Render thread/INFO] [net.minecraft.client.renderer.DynamicGpuDataStorageMapped/]: Resizing Chunk Sections UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[0812月2026 19:15:53.745] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=600 mspt avg=7.358406 worst=22 pos=0, 125, -1380 time=6594
+[0812月2026 19:15:54.752] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_9_powderfall_oasis_oblique.png
+[0812月2026 19:15:54.977] [Minecraft Services Discovery/WARN] [com.mojang.authlib.services.RetryableFetch/]: Failed to connect
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://discovery.minecraftservices.com/minecraft/client due to (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:151) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.MinecraftServicesDiscoveryService.lambda$createDiscoverySupplier$1(MinecraftServicesDiscoveryService.java:76) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.RetryableFetch$1.run(RetryableFetch.java:42) [authlib-10.0.77.jar:?]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) [?:?]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) [?:?]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+Caused by: javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:376) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:319) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:314) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1295) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.onConsumeCertificate(CertificateMessage.java:1172) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.consume(CertificateMessage.java:1115) ~[?:?]
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:421) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:199) ~[?:?]
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1506) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1421) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:426) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.afterConnect(HttpsClient.java:490) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:190) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1379) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[?:?]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:130) ~[authlib-10.0.77.jar:?]
+	... 10 more
+Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:387) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.engineValidate(PKIXValidator.java:270) ~[?:?]
+	at java.base/sun.security.validator.Validator.validate(Validator.java:256) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:230) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkServerTrusted(X509TrustManagerImpl.java:132) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1279) ~[?:?]
+	... 28 more
+Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.build(SunCertPathBuilder.java:148) ~[?:?]
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.engineBuild(SunCertPathBuilder.java:129) ~[?:?]
+	at java.base/java.security.cert.CertPathBuilder.build(CertPathBuilder.java:299) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:382) ~[?:?]
+	... 33 more
+[0812月2026 19:15:55.030] [IO-Worker-7/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_9_powderfall_oasis_oblique.png: 已儲存螢幕擷取畫面為 arch_9_powderfall_oasis_oblique.png
+[0812月2026 19:15:55.079] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis surface mix {air=5, blue_ice=68, calcite=109, dirt=111, grass_block=7675, icy_glacier_stone=40, nether_wart_block=573, packed_ice=4, polaricherry_leaves=82, redwood_leaves=724, resource_node_hive=8, resource_node_mineral=10} ; ground changes per step 0.10
+[0812月2026 19:15:55.080] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis vegetation not on ground: {GROUND polaricherry_leaves on fern=5, GROUND polaricherry_leaves on oxeye_daisy=1, GROUND polaricherry_leaves on polaricherry_log=10, GROUND polaricherry_leaves on short_grass=11, slime_sea on slime_sea=549, water on slime_sea=312} samples [GROUND polaricherry_leaves on polaricherry_log @-48, 65, -1411, GROUND polaricherry_leaves on polaricherry_log @-43, 65, -1404, GROUND polaricherry_leaves on polaricherry_log @-33, 65, -1463, GROUND polaricherry_leaves on polaricherry_log @-20, 65, -1458, GROUND polaricherry_leaves on short_grass @-20, 64, -1457, GROUND polaricherry_leaves on short_grass @-19, 64, -1458, GROUND polaricherry_leaves on short_grass @-14, 64, -1419, GROUND polaricherry_leaves on short_grass @-13, 64, -1420, GROUND polaricherry_leaves on polaricherry_log @-13, 65, -1419, GROUND polaricherry_leaves on short_grass @-13, 64, -1418]
+[0812月2026 19:15:55.084] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 11,-1420 kitTop=62 : 64=fern 63=grass_block 62=dirt 61=dirt 
+[0812月2026 19:15:55.084] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 12,-1420 kitTop=62 : 64=oxeye_daisy 63=grass_block 62=grass_block 61=dirt 
+[0812月2026 19:15:55.084] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 13,-1420 kitTop=62 : 65=air 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.085] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 14,-1420 kitTop=62 : 65=fern 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.085] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 15,-1420 kitTop=62 : 65=frozen_stone 64=dirt 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.085] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 16,-1420 kitTop=62 : 65=frozen_stone 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.086] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 17,-1420 kitTop=62 : 65=frozen_stone 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.086] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 18,-1420 kitTop=62 : 65=frozen_stone 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.086] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 19,-1420 kitTop=62 : 65=frozen_stone 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.086] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 20,-1420 kitTop=62 : 65=air 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.087] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 21,-1420 kitTop=62 : 65=air 64=grass_block 63=dirt 62=dirt 61=dirt 
+[0812月2026 19:15:55.087] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] diff at 22,-1420 kitTop=62 : 64=fern 63=grass_block 62=dirt 61=dirt 
+[0812月2026 19:15:55.087] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis row z=-1420 world: 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 63 63 64 64 64 64 64 64 64 64 64 63 63 62 
+[0812月2026 19:15:55.087] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis row z=-1420 kit  : 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 
+[0812月2026 19:15:55.091] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis row z=-1413 world: 62 62 62 70 71 72 72 72 72 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 63 63 63 64 64 64 63 63 62 62 62 62 
+[0812月2026 19:15:55.091] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis row z=-1413 kit  : 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 
+[0812月2026 19:15:55.252] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis biome=mcslime:powderfall_bluffs eye ground=63 heights z-60..z+60: 63 63 63 63 63 63 63 63 63 63 63 63 63 
+[0812月2026 19:15:58.767] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=700 mspt avg=7.600306 worst=21 pos=0, 66, -1410 time=6695
+[0812月2026 19:15:59.832] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis leaves {mcslime:polaricherry_leaves=168, minecraft:spruce_leaves=41} biomes {powderfall_bluffs=9409}
+[0812月2026 19:16:03.747] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=800 mspt avg=7.329382 worst=17 pos=0, 66, -1410 time=6794
+[0812月2026 19:16:04.766] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_9_powderfall_oasis_eye.png
+[0812月2026 19:16:05.038] [IO-Worker-7/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_9_powderfall_oasis_eye.png: 已儲存螢幕擷取畫面為 arch_9_powderfall_oasis_eye.png
+[0812月2026 19:16:05.381] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis marker snow_block@wall -> BlockPos{x=-130, y=90, z=-1610}
+[0812月2026 19:16:08.757] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=900 mspt avg=7.218528 worst=42 pos=-130, 92, -1562 time=6895
+[0812月2026 19:16:13.744] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1000 mspt avg=6.408323 worst=15 pos=-130, 92, -1562 time=6994
+[0812月2026 19:16:18.761] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1100 mspt avg=8.497541 worst=18 pos=-130, 92, -1562 time=7095
+[0812月2026 19:16:19.261] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_9_powderfall_oasis_wall.png
+[0812月2026 19:16:19.476] [IO-Worker-10/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_9_powderfall_oasis_wall.png: 已儲存螢幕擷取畫面為 arch_9_powderfall_oasis_wall.png
+[0812月2026 19:16:19.922] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_9_powderfall_oasis marker icy_glacier_stone -> null
+[0812月2026 19:16:22.103] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Screen changed -> net.minecraft.client.gui.screens.PauseScreen
+[0812月2026 19:16:22.123] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Screen changed -> null
+[0812月2026 19:16:23.715] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1200 mspt avg=8.272584 worst=14 pos=-130, 92, -1562 time=7194
+[0812月2026 19:16:28.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1300 mspt avg=6.439183 worst=18 pos=-130, 92, -1562 time=7294
+[0812月2026 19:16:33.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1400 mspt avg=4.827619 worst=10 pos=-130, 92, -1562 time=7394
+[0812月2026 19:16:33.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_9_powderfall_oasis_steps.png
+[0812月2026 19:16:33.841] [IO-Worker-9/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_9_powderfall_oasis_steps.png: 已儲存螢幕擷取畫面為 arch_9_powderfall_oasis_steps.png
+[0812月2026 19:16:34.218] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] oasis warm columns 19078 : snow layers 0 ice 0 open water 370
+[0812月2026 19:16:38.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1500 mspt avg=4.425992 worst=8 pos=-130, 92, -1562 time=7494
+[0812月2026 19:16:43.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1600 mspt avg=4.608837 worst=9 pos=-130, 92, -1562 time=7594
+[0812月2026 19:16:48.710] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1700 mspt avg=4.524334 worst=8 pos=-130, 92, -1562 time=7694
+[0812月2026 19:16:53.712] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1800 mspt avg=4.302825 worst=10 pos=-130, 92, -1562 time=7794
+[0812月2026 19:16:58.707] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=1900 mspt avg=4.235254 worst=7 pos=-130, 92, -1562 time=7894
+[0812月2026 19:17:03.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2000 mspt avg=7.477988 worst=61 pos=8, 175, -1440 time=7994
+[0812月2026 19:17:08.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2100 mspt avg=4.266005 worst=18 pos=8, 175, -1440 time=8094
+[0812月2026 19:17:13.709] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2200 mspt avg=4.675335 worst=13 pos=8, 175, -1440 time=8194
+[0812月2026 19:17:18.708] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2300 mspt avg=4.367702 worst=9 pos=8, 175, -1440 time=8294
+[0812月2026 19:17:19.711] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_aerial.png
+[0812月2026 19:17:19.838] [IO-Worker-1/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_aerial.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_aerial.png
+[0812月2026 19:17:23.733] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2400 mspt avg=6.863524 worst=39 pos=8, 125, -1570 time=8394
+[0812月2026 19:17:28.710] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2500 mspt avg=4.314216 worst=9 pos=8, 125, -1570 time=8494
+[0812月2026 19:17:29.714] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_oblique.png
+[0812月2026 19:17:29.872] [IO-Worker-7/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_oblique.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_oblique.png
+[0812月2026 19:17:29.995] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit surface mix {air=131, aurora_pine_leaves=21, blue_ice=215, frozen_stone=1, icy_glacier_stone=65, nether_wart_block=133, packed_ice=91, redwood_leaves=72, resource_node_hive=13, resource_node_mineral=11, snow_block=8656} ; ground changes per step 0.03
+[0812月2026 19:17:29.995] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit vegetation not on ground: {aurora_bridge on aurora_bridge=34, aurora_bridge on snow=20, snow on snow=1} samples [aurora_bridge on aurora_bridge @7, 113, -1640, aurora_bridge on snow @7, 112, -1639, aurora_bridge on snow @7, 112, -1638, aurora_bridge on aurora_bridge @7, 112, -1632, aurora_bridge on aurora_bridge @7, 111, -1630, aurora_bridge on snow @7, 110, -1629, aurora_bridge on snow @7, 110, -1628, aurora_bridge on snow @7, 109, -1627, aurora_bridge on snow @7, 109, -1626, aurora_bridge on aurora_bridge @7, 108, -1623]
+[0812月2026 19:17:29.999] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit row z=-1610 world: 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 66 66 66 66 67 66 
+[0812月2026 19:17:30.000] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit row z=-1610 kit  : 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 66 66 66 66 67 66 
+[0812月2026 19:17:30.004] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit row z=-1603 world: 65 65 65 65 65 65 65 65 65 65 65 65 65 64 64 64 64 64 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 66 66 66 66 66 66 67 67 67 67 67 
+[0812月2026 19:17:30.004] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit row z=-1603 kit  : 65 65 65 65 65 65 65 65 65 65 65 65 65 64 64 64 64 64 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 65 66 66 66 66 66 66 67 67 67 67 67 
+[0812月2026 19:17:30.230] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit biome=mcslime:powderfall_bluffs eye ground=66 heights z-60..z+60: 115 115 118 121 119 133 111 109 76 66 66 66 66 
+[0812月2026 19:17:33.739] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2600 mspt avg=5.127576 worst=16 pos=8, 69, -1600 time=8594
+[0812月2026 19:17:34.758] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit leaves {mcslime:polaricherry_leaves=14, minecraft:spruce_leaves=12} biomes {powderfall_bluffs=9409}
+[0812月2026 19:17:38.718] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2700 mspt avg=4.823695 worst=16 pos=8, 69, -1600 time=8694
+[0812月2026 19:17:39.720] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_eye.png
+[0812月2026 19:17:39.869] [IO-Worker-1/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_eye.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_eye.png
+[0812月2026 19:17:40.305] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit marker snow_block@wall -> BlockPos{x=-68, y=81, z=-1626}
+[0812月2026 19:17:43.709] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2800 mspt avg=4.972371 worst=23 pos=-68, 83, -1578 time=8794
+[0812月2026 19:17:48.722] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=2900 mspt avg=5.33037 worst=17 pos=-68, 83, -1578 time=8894
+[0812月2026 19:17:53.736] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3000 mspt avg=4.706034 worst=13 pos=-68, 83, -1578 time=8994
+[0812月2026 19:17:54.237] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_wall.png
+[0812月2026 19:17:54.374] [IO-Worker-1/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_wall.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_wall.png
+[0812月2026 19:17:54.774] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_10_powderfall_summit marker icy_glacier_stone -> BlockPos{x=-118, y=69, z=-1672}
+[0812月2026 19:17:55.343] [Minecraft Services Discovery/WARN] [com.mojang.authlib.services.RetryableFetch/]: Failed to connect
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://discovery.minecraftservices.com/minecraft/client due to (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:151) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.MinecraftServicesDiscoveryService.lambda$createDiscoverySupplier$1(MinecraftServicesDiscoveryService.java:76) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.RetryableFetch$1.run(RetryableFetch.java:42) [authlib-10.0.77.jar:?]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) [?:?]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) [?:?]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+Caused by: javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:376) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:319) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:314) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1295) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.onConsumeCertificate(CertificateMessage.java:1172) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.consume(CertificateMessage.java:1115) ~[?:?]
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:421) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:199) ~[?:?]
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1506) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1421) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:426) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.afterConnect(HttpsClient.java:490) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:190) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1379) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[?:?]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:130) ~[authlib-10.0.77.jar:?]
+	... 10 more
+Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:387) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.engineValidate(PKIXValidator.java:270) ~[?:?]
+	at java.base/sun.security.validator.Validator.validate(Validator.java:256) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:230) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkServerTrusted(X509TrustManagerImpl.java:132) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1279) ~[?:?]
+	... 28 more
+Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.build(SunCertPathBuilder.java:148) ~[?:?]
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.engineBuild(SunCertPathBuilder.java:129) ~[?:?]
+	at java.base/java.security.cert.CertPathBuilder.build(CertPathBuilder.java:299) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:382) ~[?:?]
+	... 33 more
+[0812月2026 19:17:58.729] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3100 mspt avg=5.457571 worst=29 pos=-118, 82, -1642 time=9094
+[0812月2026 19:18:03.712] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3200 mspt avg=3.995801 worst=10 pos=-118, 82, -1642 time=9194
+[0812月2026 19:18:08.727] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3300 mspt avg=3.755462 worst=12 pos=-118, 82, -1642 time=9294
+[0812月2026 19:18:08.727] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_steps.png
+[0812月2026 19:18:08.876] [IO-Worker-10/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_steps.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_steps.png
+[0812月2026 19:18:09.743] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] aurora bridge blocks 1041 ; south foot BlockPos{x=7, y=64, z=-1524} ; summit top 108
+[0812月2026 19:18:09.743] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] south bridge deck/ground -1660:-1/118 -1656:-1/117 -1652:-1/117 -1648:-1/134 -1644:-1/118 -1640:112/110 -1636:112/109 -1632:112/108 -1628:110/108 -1624:108/100 -1620:106/75 -1616:104/65 -1612:103/65 -1608:101/65 -1604:99/65 -1600:97/65 
+[0812月2026 19:18:13.707] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3400 mspt avg=5.609659 worst=47 pos=44, 120, -1597 time=9394
+[0812月2026 19:18:17.718] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_bridge_day.png
+[0812月2026 19:18:17.852] [IO-Worker-1/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_bridge_day.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_bridge_day.png
+[0812月2026 19:18:18.725] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3500 mspt avg=4.297376 worst=12 pos=44, 120, -1597 time=18010
+[0812月2026 19:18:23.735] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3600 mspt avg=4.794432 worst=13 pos=44, 120, -1597 time=18110
+[0812月2026 19:18:27.710] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_10_powderfall_summit_bridge_night.png
+[0812月2026 19:18:27.867] [IO-Worker-1/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_10_powderfall_summit_bridge_night.png: 已儲存螢幕擷取畫面為 arch_10_powderfall_summit_bridge_night.png
+[0812月2026 19:18:28.721] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3700 mspt avg=4.545396 worst=16 pos=44, 120, -1597 time=6010
+[0812月2026 19:18:33.705] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3800 mspt avg=4.841851 worst=21 pos=44, 120, -1597 time=6110
+[0812月2026 19:18:38.767] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=3900 mspt avg=4.433423 worst=118 pos=-300, 175, -100 time=6211
+[0812月2026 19:18:43.784] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4000 mspt avg=4.4602 worst=11 pos=-300, 175, -100 time=6311
+[0812月2026 19:18:48.770] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4100 mspt avg=6.992904 worst=25 pos=-300, 175, -100 time=6411
+[0812月2026 19:18:53.760] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4200 mspt avg=7.380118 worst=13 pos=-300, 175, -100 time=6511
+[0812月2026 19:18:54.764] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_11_rainbow_highland_aerial.png
+[0812月2026 19:18:54.996] [IO-Worker-11/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_11_rainbow_highland_aerial.png: 已儲存螢幕擷取畫面為 arch_11_rainbow_highland_aerial.png
+[0812月2026 19:18:58.772] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4300 mspt avg=7.594116 worst=28 pos=-300, 125, -230 time=6611
+[0812月2026 19:19:03.765] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4400 mspt avg=6.450385 worst=18 pos=-300, 125, -230 time=6711
+[0812月2026 19:19:04.765] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_11_rainbow_highland_oblique.png
+[0812月2026 19:19:04.890] [IO-Worker-4/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_11_rainbow_highland_oblique.png: 已儲存螢幕擷取畫面為 arch_11_rainbow_highland_oblique.png
+[0812月2026 19:19:05.037] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland surface mix {andesite=148, coal_ore=29, cuberry_leaves=27, diorite=6, granite=106, grass_block=1069, iron_ore=1, phase_lemon_leaves=31, pogofruit_leaves=57, rainbow_grass_block=387, resource_node_mineral=2, sand=1494, slime_sea=4610, stone=1442} ; ground changes per step 0.04
+[0812月2026 19:19:05.037] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland vegetation not on ground: {GROUND cuberry_leaves on cornflower=1, GROUND cuberry_leaves on cuberry_log=3, GROUND cuberry_leaves on slime_carrot_crop=1, GROUND phase_lemon_leaves on phase_lemon_log=4, GROUND pogofruit_leaves on pogofruit_log=6, GROUND pogofruit_leaves on short_grass=1, slime_sea on slime_sea=7301, tall_grass on tall_grass=4} samples [GROUND cuberry_leaves on slime_carrot_crop @-297, 64, -265, GROUND cuberry_leaves on cuberry_log @-297, 65, -264, GROUND cuberry_leaves on cuberry_log @-291, 80, -256, GROUND cuberry_leaves on cornflower @-290, 79, -256, GROUND pogofruit_leaves on short_grass @-290, 84, -252, GROUND cuberry_leaves on cuberry_log @-289, 65, -275, GROUND phase_lemon_leaves on phase_lemon_log @-288, 87, -255, tall_grass on tall_grass @-284, 88, -254, tall_grass on tall_grass @-276, 88, -260, tall_grass on tall_grass @-275, 84, -265]
+[0812月2026 19:19:05.038] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland row z=-270 world: 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 63 63 63 63 66 66 66 66 71 71 71 71 71 77 77 77 77 
+[0812月2026 19:19:05.038] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland row z=-270 kit  : - - - - - - - - - - - - - - - - 56 56 57 57 58 58 59 59 60 60 61 61 61 62 62 62 63 63 63 63 66 66 66 66 71 71 71 71 71 77 77 77 77 
+[0812月2026 19:19:05.040] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland row z=-263 world: 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 63 63 66 66 66 66 71 71 71 71 77 77 77 77 77 84 84 83 83 83 82 
+[0812月2026 19:19:05.040] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland row z=-263 kit  : - - - - - - - - - - - 56 56 56 57 57 58 58 59 59 60 60 60 61 61 62 62 62 63 63 66 66 66 66 71 71 71 71 77 77 77 77 77 84 84 83 83 83 82 
+[0812月2026 19:19:05.272] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland biome=mcslime:slime_sea eye ground=63 heights z-60..z+60: 63 63 63 63 63 63 63 63 63 63 63 67 85 
+[0812月2026 19:19:08.780] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4500 mspt avg=4.983177 worst=16 pos=-300, 66, -260 time=6811
+[0812月2026 19:19:09.803] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland leaves {mcslime:cuberry_leaves=78, mcslime:phase_lemon_leaves=61, mcslime:pogofruit_leaves=131, minecraft:azalea_leaves=34, minecraft:birch_leaves=111, minecraft:flowering_azalea_leaves=11, minecraft:oak_leaves=44} biomes {rainbow_fields=3931, slime_sea=5478}
+[0812月2026 19:19:13.759] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4600 mspt avg=4.486417 worst=11 pos=-300, 66, -260 time=6911
+[0812月2026 19:19:14.763] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_11_rainbow_highland_eye.png
+[0812月2026 19:19:14.886] [IO-Worker-11/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_11_rainbow_highland_eye.png: 已儲存螢幕擷取畫面為 arch_11_rainbow_highland_eye.png
+[0812月2026 19:19:15.282] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland marker snow_block@wall -> null
+[0812月2026 19:19:18.777] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4700 mspt avg=4.976568 worst=14 pos=-300, 66, -260 time=7011
+[0812月2026 19:19:23.758] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4800 mspt avg=4.232094 worst=9 pos=-300, 66, -260 time=7111
+[0812月2026 19:19:28.770] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=4900 mspt avg=4.074859 worst=13 pos=-300, 66, -260 time=7211
+[0812月2026 19:19:29.273] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_11_rainbow_highland_wall.png
+[0812月2026 19:19:29.397] [IO-Worker-11/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_11_rainbow_highland_wall.png: 已儲存螢幕擷取畫面為 arch_11_rainbow_highland_wall.png
+[0812月2026 19:19:29.785] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_11_rainbow_highland marker icy_glacier_stone -> null
+[0812月2026 19:19:33.789] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5000 mspt avg=4.36849 worst=14 pos=-300, 66, -260 time=7311
+[0812月2026 19:19:38.769] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5100 mspt avg=4.578982 worst=15 pos=-300, 66, -260 time=7411
+[0812月2026 19:19:43.781] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5200 mspt avg=4.786008 worst=20 pos=-300, 66, -260 time=7511
+[0812月2026 19:19:43.781] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_11_rainbow_highland_steps.png
+[0812月2026 19:19:43.915] [IO-Worker-7/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_11_rainbow_highland_steps.png: 已儲存螢幕擷取畫面為 arch_11_rainbow_highland_steps.png
+[0812月2026 19:19:48.773] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5300 mspt avg=4.309831 worst=11 pos=-300, 66, -260 time=7611
+[0812月2026 19:19:53.787] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5400 mspt avg=5.007828 worst=27 pos=-300, 66, -260 time=7711
+[0812月2026 19:19:58.771] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5500 mspt avg=5.883222 worst=16 pos=-300, 66, -260 time=7811
+[0812月2026 19:20:03.782] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5600 mspt avg=5.23719 worst=15 pos=-300, 66, -260 time=7911
+[0812月2026 19:20:08.760] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5700 mspt avg=4.890084 worst=10 pos=-300, 66, -260 time=8011
+[0812月2026 19:20:13.789] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5800 mspt avg=8.260795 worst=59 pos=-150, 175, 50 time=8111
+[0812月2026 19:20:18.770] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=5900 mspt avg=8.483279 worst=23 pos=-150, 175, 50 time=8211
+[0812月2026 19:20:23.781] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6000 mspt avg=7.282124 worst=109 pos=-150, 175, 50 time=8311
+[0812月2026 19:20:28.761] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6100 mspt avg=6.23731 worst=18 pos=-150, 175, 50 time=8411
+[0812月2026 19:20:29.763] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_12_rainbow_ravine_bridge_aerial.png
+[0812月2026 19:20:29.897] [IO-Worker-12/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_12_rainbow_ravine_bridge_aerial.png: 已儲存螢幕擷取畫面為 arch_12_rainbow_ravine_bridge_aerial.png
+[0812月2026 19:20:33.781] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6200 mspt avg=8.069325 worst=31 pos=-150, 125, -80 time=8511
+[0812月2026 19:20:38.759] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6300 mspt avg=7.777385 worst=19 pos=-150, 125, -80 time=8611
+[0812月2026 19:20:39.761] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_12_rainbow_ravine_bridge_oblique.png
+[0812月2026 19:20:39.904] [IO-Worker-11/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_12_rainbow_ravine_bridge_oblique.png: 已儲存螢幕擷取畫面為 arch_12_rainbow_ravine_bridge_oblique.png
+[0812月2026 19:20:40.073] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge surface mix {azalea_leaves=21, blue_terracotta=8, calcite=80, cuberry_leaves=230, grass_block=102, light_blue_terracotta=46, phase_lemon_leaves=93, pogofruit_leaves=370, rainbow_grass_block=7296, resource_node_geyser=8, resource_node_mineral=11, sand=1026, sandstone=75, smooth_quartz=15, smooth_sandstone=28} ; ground changes per step 0.08
+[0812月2026 19:20:40.073] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge vegetation not on ground: {GROUND cuberry_leaves on cornflower=2, GROUND cuberry_leaves on cuberry_log=15, GROUND cuberry_leaves on dandelion=4, GROUND cuberry_leaves on oxeye_daisy=1, GROUND cuberry_leaves on rainbow_short_grass=19, GROUND cuberry_leaves on short_grass=3, GROUND cuberry_leaves on slime_carrot_crop=5, GROUND cuberry_leaves on turbo_tater_crop=2, GROUND cuberry_leaves on wildflowers=2, GROUND phase_lemon_leaves on phase_lemon_log=10, GROUND phase_lemon_leaves on rainbow_short_grass=1, GROUND phase_lemon_leaves on tall_grass=1, GROUND pogofruit_leaves on pogofruit_log=34, GROUND pogofruit_leaves on rainbow_short_grass=2, GROUND pogofruit_leaves on tall_grass=4, orange_tulip on dandelion=1, oxeye_daisy on dandelion=1, pink_tulip on dandelion=1, slime_sea on slime_sea=859, tall_grass on heart_beet_crop=2, tall_grass on slime_carrot_crop=1, tall_grass on tall_grass=88, tall_grass on turbo_tater_crop=3} samples [tall_grass on tall_grass @-198, 75, -180, GROUND pogofruit_leaves on pogofruit_log @-198, 76, -136, GROUND pogofruit_leaves on pogofruit_log @-197, 76, -162, tall_grass on tall_grass @-197, 70, -108, tall_grass on tall_grass @-197, 69, -104, tall_grass on tall_grass @-196, 74, -158, tall_grass on tall_grass @-196, 71, -111, tall_grass on tall_grass @-196, 70, -109, tall_grass on tall_grass @-194, 74, -155, tall_grass on tall_grass @-194, 74, -148]
+[0812月2026 19:20:40.075] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge row z=-120 world: 69 68 68 68 68 68 68 68 68 67 67 67 67 67 67 67 66 66 66 66 66 66 66 66 66 65 65 65 65 64 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 64 65 66 
+[0812月2026 19:20:40.075] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge row z=-120 kit  : 69 68 68 68 68 68 68 68 68 67 67 67 67 67 67 67 66 66 66 66 66 66 66 66 66 65 65 65 65 64 62 60 59 57 57 57 57 57 57 57 57 57 57 58 59 61 64 65 66 
+[0812月2026 19:20:40.076] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge row z=-113 world: 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 66 66 66 66 66 66 66 66 66 66 65 63 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 62 63 65 66 66 66 66 
+[0812月2026 19:20:40.076] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge row z=-113 kit  : 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 66 66 66 66 66 66 66 66 66 66 65 63 61 59 58 57 57 57 57 57 57 57 57 57 57 57 59 61 63 65 66 66 66 66 
+[0812月2026 19:20:40.272] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge biome=mcslime:rainbow_fields eye ground=67 heights z-60..z+60: 70 70 70 70 70 69 69 68 67 67 65 63 72 
+[0812月2026 19:20:43.782] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6400 mspt avg=8.337793 worst=22 pos=-150, 70, -110 time=8711
+[0812月2026 19:20:44.813] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge leaves {mcslime:cuberry_leaves=1481, mcslime:phase_lemon_leaves=135, mcslime:pogofruit_leaves=824, minecraft:azalea_leaves=111, minecraft:flowering_azalea_leaves=3, minecraft:oak_leaves=32} biomes {rainbow_fields=9409}
+[0812月2026 19:20:48.762] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6500 mspt avg=7.79929 worst=16 pos=-150, 70, -110 time=8811
+[0812月2026 19:20:49.766] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_12_rainbow_ravine_bridge_eye.png
+[0812月2026 19:20:49.923] [IO-Worker-11/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_12_rainbow_ravine_bridge_eye.png: 已儲存螢幕擷取畫面為 arch_12_rainbow_ravine_bridge_eye.png
+[0812月2026 19:20:50.289] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge marker snow_block@wall -> null
+[0812月2026 19:20:53.788] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6600 mspt avg=8.479356 worst=15 pos=-150, 70, -110 time=8911
+[0812月2026 19:20:58.771] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6700 mspt avg=8.439944 worst=14 pos=-150, 70, -110 time=9011
+[0812月2026 19:21:03.782] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6800 mspt avg=9.104268 worst=17 pos=-150, 70, -110 time=9111
+[0812月2026 19:21:04.282] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_12_rainbow_ravine_bridge_wall.png
+[0812月2026 19:21:04.428] [IO-Worker-21/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_12_rainbow_ravine_bridge_wall.png: 已儲存螢幕擷取畫面為 arch_12_rainbow_ravine_bridge_wall.png
+[0812月2026 19:21:04.769] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_12_rainbow_ravine_bridge marker icy_glacier_stone -> null
+[0812月2026 19:21:08.768] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=6900 mspt avg=8.484099 worst=15 pos=-150, 70, -110 time=9211
+[0812月2026 19:21:13.783] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7000 mspt avg=9.677375 worst=27 pos=-150, 70, -110 time=9311
+[0812月2026 19:21:18.763] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7100 mspt avg=9.653725 worst=28 pos=-150, 70, -110 time=9411
+[0812月2026 19:21:18.763] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_12_rainbow_ravine_bridge_steps.png
+[0812月2026 19:21:18.911] [IO-Worker-21/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_12_rainbow_ravine_bridge_steps.png: 已儲存螢幕擷取畫面為 arch_12_rainbow_ravine_bridge_steps.png
+[0812月2026 19:21:23.789] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7200 mspt avg=9.150062 worst=19 pos=-150, 70, -110 time=9511
+[0812月2026 19:21:28.764] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7300 mspt avg=9.474195 worst=20 pos=-150, 70, -110 time=9611
+[0812月2026 19:21:33.780] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7400 mspt avg=9.92631 worst=20 pos=-150, 70, -110 time=9711
+[0812月2026 19:21:38.759] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7500 mspt avg=9.734635 worst=18 pos=-150, 70, -110 time=9811
+[0812月2026 19:21:43.769] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7600 mspt avg=9.535689 worst=15 pos=-150, 70, -110 time=9911
+[0812月2026 19:21:48.773] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7700 mspt avg=4.350027 worst=87 pos=-900, 175, -1150 time=10011
+[0812月2026 19:21:53.762] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7800 mspt avg=2.291813 worst=4 pos=-900, 175, -1150 time=10111
+[0812月2026 19:21:55.395] [Minecraft Services Discovery/WARN] [com.mojang.authlib.services.RetryableFetch/]: Failed to connect
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://discovery.minecraftservices.com/minecraft/client due to (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:151) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.MinecraftServicesDiscoveryService.lambda$createDiscoverySupplier$1(MinecraftServicesDiscoveryService.java:76) ~[authlib-10.0.77.jar:?]
+	at com.mojang.authlib.services.RetryableFetch$1.run(RetryableFetch.java:42) [authlib-10.0.77.jar:?]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) [?:?]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) [?:?]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+Caused by: javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:376) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:319) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:314) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1295) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.onConsumeCertificate(CertificateMessage.java:1172) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.consume(CertificateMessage.java:1115) ~[?:?]
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:421) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477) ~[?:?]
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448) ~[?:?]
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:199) ~[?:?]
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1506) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1421) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:426) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.afterConnect(HttpsClient.java:490) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:190) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1379) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[?:?]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:130) ~[authlib-10.0.77.jar:?]
+	... 10 more
+Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:387) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.engineValidate(PKIXValidator.java:270) ~[?:?]
+	at java.base/sun.security.validator.Validator.validate(Validator.java:256) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:230) ~[?:?]
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkServerTrusted(X509TrustManagerImpl.java:132) ~[?:?]
+	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1279) ~[?:?]
+	... 28 more
+Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.build(SunCertPathBuilder.java:148) ~[?:?]
+	at java.base/sun.security.provider.certpath.SunCertPathBuilder.engineBuild(SunCertPathBuilder.java:129) ~[?:?]
+	at java.base/java.security.cert.CertPathBuilder.build(CertPathBuilder.java:299) ~[?:?]
+	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:382) ~[?:?]
+	... 33 more
+[0812月2026 19:21:58.765] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=7900 mspt avg=4.301435 worst=21 pos=-900, 175, -1150 time=10211
+[0812月2026 19:22:03.787] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8000 mspt avg=7.126361 worst=27 pos=-900, 175, -1150 time=10311
+[0812月2026 19:22:04.789] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_13_ember_north_aerial.png
+[0812月2026 19:22:05.047] [IO-Worker-24/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_13_ember_north_aerial.png: 已儲存螢幕擷取畫面為 arch_13_ember_north_aerial.png
+[0812月2026 19:22:08.760] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8100 mspt avg=6.945143 worst=20 pos=-900, 125, -1280 time=10411
+[0812月2026 19:22:13.775] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8200 mspt avg=8.350024 worst=23 pos=-900, 125, -1280 time=10511
+[0812月2026 19:22:14.775] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_13_ember_north_oblique.png
+[0812月2026 19:22:15.020] [IO-Worker-24/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_13_ember_north_oblique.png: 已儲存螢幕擷取畫面為 arch_13_ember_north_oblique.png
+[0812月2026 19:22:15.104] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north surface mix {acacia_leaves=700, andesite=4, blue_terracotta=34, calcite=28, dripstone_block=14, ember_cypress_leaves=1080, ember_grass=4511, ember_teal_grass=2138, magma_block=5, nether_wart_block=55, oak_leaves=66, orange_terracotta=13, pomegranite_leaves=40, prickle_pear_leaves=121, purple_terracotta=304, resource_node_geyser=10, resource_node_mineral=8, smooth_sandstone=119, tuff=61, yellow_terracotta=98} ; ground changes per step 0.17
+[0812月2026 19:22:15.105] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north vegetation not on ground: {GROUND ember_cypress_leaves on acacia_leaves=2, GROUND ember_cypress_leaves on acacia_log=131, GROUND ember_cypress_leaves on dandelion=5, GROUND ember_cypress_leaves on dead_bush=5, GROUND ember_cypress_leaves on ember_spike_flower=5, GROUND ember_cypress_leaves on odd_onion_crop=2, GROUND ember_cypress_leaves on orange_tulip=5, GROUND ember_cypress_leaves on short_dry_grass=57, GROUND ember_cypress_leaves on short_grass=96, GROUND ember_cypress_leaves on warped_roots=2, GROUND pomegranite_leaves on pomegranite_log=5, GROUND prickle_pear_leaves on acacia_leaves=2, GROUND prickle_pear_leaves on dandelion=1, GROUND prickle_pear_leaves on prickle_pear_log=16, GROUND purple_terracotta on short_grass=6, GROUND resource_node_mineral on acacia_log=1, GROUND smooth_sandstone on acacia_log=4, slime_sea on slime_sea=59, water on slime_sea=2} samples [GROUND ember_cypress_leaves on short_grass @-948, 91, -1322, GROUND ember_cypress_leaves on acacia_log @-948, 92, -1321, GROUND ember_cypress_leaves on short_grass @-948, 91, -1320, GROUND ember_cypress_leaves on ember_spike_flower @-947, 91, -1321, GROUND ember_cypress_leaves on acacia_log @-946, 95, -1371, GROUND ember_cypress_leaves on acacia_log @-946, 95, -1368, GROUND ember_cypress_leaves on short_grass @-946, 94, -1367, GROUND ember_cypress_leaves on short_grass @-946, 93, -1359, GROUND ember_cypress_leaves on short_grass @-946, 91, -1319, GROUND ember_cypress_leaves on dandelion @-945, 94, -1371]
+[0812月2026 19:22:15.109] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north row z=-1320 world: 88 88 88 88 88 88 88 88 88 88 88 88 88 88 87 87 90 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 
+[0812月2026 19:22:15.109] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north row z=-1320 kit  : 88 88 88 88 88 88 88 88 88 88 88 88 88 88 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 
+[0812月2026 19:22:15.113] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north row z=-1313 world: 88 88 88 88 88 88 88 88 88 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 86 86 86 86 86 86 86 86 86 86 86 86 86 86 86 86 87 87 
+[0812月2026 19:22:15.113] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north row z=-1313 kit  : 88 88 88 88 88 88 88 88 88 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 87 86 86 86 86 86 86 86 86 86 86 86 86 86 86 86 86 87 87 
+[0812月2026 19:22:15.269] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north biome=mcslime:ember_valley_basin eye ground=93 heights z-60..z+60: 90 91 92 92 92 95 105 90 103 88 88 88 89 
+[0812月2026 19:22:18.779] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8300 mspt avg=8.068709 worst=16 pos=-900, 96, -1310 time=10611
+[0812月2026 19:22:19.834] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north leaves {mcslime:mint_mango_leaves=13, mcslime:pomegranite_leaves=100, mcslime:prickle_pear_leaves=204, minecraft:acacia_leaves=727, minecraft:oak_leaves=199} biomes {ember_valley_basin=9409}
+[0812月2026 19:22:23.769] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8400 mspt avg=10.053018 worst=16 pos=-900, 96, -1310 time=10711
+[0812月2026 19:22:24.773] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_13_ember_north_eye.png
+[0812月2026 19:22:24.926] [IO-Worker-23/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_13_ember_north_eye.png: 已儲存螢幕擷取畫面為 arch_13_ember_north_eye.png
+[0812月2026 19:22:25.305] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north marker snow_block@wall -> null
+[0812月2026 19:22:28.763] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8500 mspt avg=6.40113 worst=16 pos=-900, 96, -1310 time=10811
+[0812月2026 19:22:33.777] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8600 mspt avg=5.931327 worst=13 pos=-900, 96, -1310 time=10911
+[0812月2026 19:22:38.787] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8700 mspt avg=5.811998 worst=14 pos=-900, 96, -1310 time=11011
+[0812月2026 19:22:39.256] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_13_ember_north_wall.png
+[0812月2026 19:22:39.406] [IO-Worker-21/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_13_ember_north_wall.png: 已儲存螢幕擷取畫面為 arch_13_ember_north_wall.png
+[0812月2026 19:22:39.784] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_13_ember_north marker icy_glacier_stone -> null
+[0812月2026 19:22:43.779] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8800 mspt avg=6.271855 worst=19 pos=-900, 96, -1310 time=11111
+[0812月2026 19:22:48.789] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=8900 mspt avg=5.945265 worst=18 pos=-900, 96, -1310 time=11211
+[0812月2026 19:22:53.770] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9000 mspt avg=6.828354 worst=18 pos=-900, 96, -1310 time=11311
+[0812月2026 19:22:53.770] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_13_ember_north_steps.png
+[0812月2026 19:22:53.914] [IO-Worker-14/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_13_ember_north_steps.png: 已儲存螢幕擷取畫面為 arch_13_ember_north_steps.png
+[0812月2026 19:22:54.324] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] ember north flowing water blocks 1128 ; tallest fall 10 at BlockPos{x=-830, y=98, z=-1384}
+[0812月2026 19:22:58.787] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9100 mspt avg=7.39574 worst=22 pos=-841, 96, -1358 time=11411
+[0812月2026 19:23:02.761] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_13_ember_north_waterfall.png
+[0812月2026 19:23:02.914] [IO-Worker-23/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_13_ember_north_waterfall.png: 已儲存螢幕擷取畫面為 arch_13_ember_north_waterfall.png
+[0812月2026 19:23:03.769] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9200 mspt avg=6.049729 worst=16 pos=-841, 96, -1358 time=11511
+[0812月2026 19:23:08.784] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9300 mspt avg=5.999174 worst=13 pos=-841, 96, -1358 time=11611
+[0812月2026 19:23:13.763] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9400 mspt avg=6.244085 worst=13 pos=-841, 96, -1358 time=11711
+[0812月2026 19:23:18.779] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9500 mspt avg=5.988435 worst=14 pos=-841, 96, -1358 time=11811
+[0812月2026 19:23:23.783] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9600 mspt avg=3.39016 worst=47 pos=-1560, 175, -780 time=11911
+[0812月2026 19:23:28.762] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9700 mspt avg=1.574312 worst=4 pos=-1560, 175, -780 time=12011
+[0812月2026 19:23:33.780] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9800 mspt avg=2.905701 worst=18 pos=-1560, 175, -780 time=12111
+[0812月2026 19:23:38.759] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=9900 mspt avg=4.072417 worst=19 pos=-1560, 175, -780 time=12211
+[0812月2026 19:23:39.770] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_14_ember_volcano_aerial.png
+[0812月2026 19:23:39.988] [IO-Worker-11/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_14_ember_volcano_aerial.png: 已儲存螢幕擷取畫面為 arch_14_ember_volcano_aerial.png
+[0812月2026 19:23:43.772] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10000 mspt avg=4.046404 worst=15 pos=-1560, 125, -910 time=12311
+[0812月2026 19:23:48.780] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10100 mspt avg=4.003495 worst=14 pos=-1560, 125, -910 time=12411
+[0812月2026 19:23:49.786] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_14_ember_volcano_oblique.png
+[0812月2026 19:23:50.040] [IO-Worker-26/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_14_ember_volcano_oblique.png: 已儲存螢幕擷取畫面為 arch_14_ember_volcano_oblique.png
+[0812月2026 19:23:50.094] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano surface mix {andesite=17, basalt=4, blackstone=2274, dark_oak_log=6, dripstone_block=101, ember_cypress_leaves=55, ember_grass=294, iron_ore=9, magma_block=1014, nether_wart_block=111, oak_leaves=23, orange_terracotta=123, polished_blackstone=800, resource_node_geyser=7, resource_node_mineral=14, smooth_sandstone=213, tuff=4344} ; ground changes per step 0.18
+[0812月2026 19:23:50.094] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano vegetation not on ground: {GROUND ember_cypress_leaves on acacia_log=11, GROUND nether_wart_block on dark_oak_log=10} samples [GROUND nether_wart_block on dark_oak_log @-1608, 92, -992, GROUND nether_wart_block on dark_oak_log @-1607, 102, -1016, GROUND ember_cypress_leaves on acacia_log @-1601, 127, -1026, GROUND nether_wart_block on dark_oak_log @-1599, 99, -1005, GROUND nether_wart_block on dark_oak_log @-1597, 90, -979, GROUND ember_cypress_leaves on acacia_log @-1562, 111, -968, GROUND nether_wart_block on dark_oak_log @-1561, 107, -1018, GROUND ember_cypress_leaves on acacia_log @-1561, 107, -965, GROUND ember_cypress_leaves on acacia_log @-1554, 111, -967, GROUND nether_wart_block on dark_oak_log @-1551, 106, -1012]
+[0812月2026 19:23:50.097] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano row z=-950 world: 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 78 78 84 85 86 86 
+[0812月2026 19:23:50.098] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano row z=-950 kit  : 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 77 
+[0812月2026 19:23:50.099] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano row z=-943 world: 77 77 77 77 77 77 77 77 77 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 77 78 78 79 80 88 88 
+[0812月2026 19:23:50.100] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano row z=-943 kit  : 77 77 77 77 77 77 77 77 77 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 77 77 
+[0812月2026 19:23:50.274] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano biome=mcslime:ember_valley_volcano eye ground=83 heights z-60..z+60: 111 107 103 98 95 92 88 109 90 78 77 77 76 
+[0812月2026 19:23:53.775] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10200 mspt avg=5.271774 worst=11 pos=-1560, 86, -940 time=12511
+[0812月2026 19:23:54.832] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano leaves {minecraft:oak_leaves=10} biomes {ember_valley_volcano=9409}
+[0812月2026 19:23:58.789] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10300 mspt avg=4.861932 worst=7 pos=-1560, 86, -940 time=12611
+[0812月2026 19:23:59.758] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_14_ember_volcano_eye.png
+[0812月2026 19:23:59.968] [IO-Worker-26/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_14_ember_volcano_eye.png: 已儲存螢幕擷取畫面為 arch_14_ember_volcano_eye.png
+[0812月2026 19:24:00.297] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano marker snow_block@wall -> null
+[0812月2026 19:24:03.782] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10400 mspt avg=4.744364 worst=16 pos=-1560, 86, -940 time=12711
+[0812月2026 19:24:08.760] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10500 mspt avg=3.751897 worst=10 pos=-1560, 86, -940 time=12811
+[0812月2026 19:24:13.774] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10600 mspt avg=3.05716 worst=6 pos=-1560, 86, -940 time=12911
+[0812月2026 19:24:14.277] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_14_ember_volcano_wall.png
+[0812月2026 19:24:14.435] [IO-Worker-25/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_14_ember_volcano_wall.png: 已儲存螢幕擷取畫面為 arch_14_ember_volcano_wall.png
+[0812月2026 19:24:14.782] [Server thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [ArchTerrain] arch_14_ember_volcano marker icy_glacier_stone -> null
+[0812月2026 19:24:18.775] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10700 mspt avg=3.102903 worst=7 pos=-1560, 86, -940 time=13011
+[0812月2026 19:24:23.757] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10800 mspt avg=2.800558 worst=7 pos=-1560, 86, -940 time=13111
+[0812月2026 19:24:28.768] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=10900 mspt avg=3.366194 worst=10 pos=-1560, 86, -940 time=13211
+[0812月2026 19:24:28.769] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Grabbing screenshot arch_14_ember_volcano_steps.png
+[0812月2026 19:24:28.913] [IO-Worker-14/INFO] [com.pryuan.mcslime.McSlimeMod/]: [StageCapture] Saved arch_14_ember_volcano_steps.png: 已儲存螢幕擷取畫面為 arch_14_ember_volcano_steps.png
+[0812月2026 19:24:33.785] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=11000 mspt avg=2.825071 worst=6 pos=-1560, 86, -940 time=13311
+[0812月2026 19:24:38.774] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=11100 mspt avg=3.109675 worst=10 pos=-1560, 86, -940 time=13411
+[0812月2026 19:24:43.785] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=11200 mspt avg=2.854531 worst=8 pos=-1560, 86, -940 time=13511
+[0812月2026 19:24:48.762] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=11300 mspt avg=3.043211 worst=9 pos=-1560, 86, -940 time=13611
+[0812月2026 19:24:53.774] [Render thread/INFO] [com.pryuan.mcslime.McSlimeMod/]: [Hitch] t=11400 mspt avg=2.786733 worst=7 pos=-1560, 86, -940 time=13711
+[0812月2026 19:24:54.810] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
+[0812月2026 19:24:54.841] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[0812月2026 19:24:54.841] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[0812月2026 19:24:54.855] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: 連線中斷
+[0812月2026 19:24:54.855] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: System chat: Dev 離開了遊戲
+[0812月2026 19:24:54.867] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
+[0812月2026 19:24:54.867] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[0812月2026 19:24:55.024] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/minecraft:overworld
+[0812月2026 19:24:55.917] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/mcslime:grey_labyrinth
+[0812月2026 19:24:55.925] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/minecraft:the_nether
+[0812月2026 19:24:55.935] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[新的世界]'/minecraft:the_end
+[0812月2026 19:24:56.311] [Render thread/INFO] [net.neoforged.fml.loading.FMLLoader/]: Closing FML Loader 4407cd63
+[0812月2026 19:24:56.312] [Render thread/INFO] [net.neoforged.fml.ModLoader/]: Clearing ModLoader
