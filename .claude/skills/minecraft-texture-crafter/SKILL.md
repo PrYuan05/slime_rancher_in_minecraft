@@ -263,7 +263,8 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
    - `render_preview(canvas, path)`：前／後／左／右／頂／45° 等角 6 視角（含遊戲的面向打光）＋ 每塊標「元素編號＋面」的 UV 展開圖。**交付前一定要親自看過**：無接縫斷裂、無上下顛倒或左右鏡像、沒有被塗穿的背面、沒有原版髒噪點。
    - 方向自我檢查：把顏色設成世界座標（`canvas.rgba[..., :3] = pos / 16`）出一張預覽，所有轉角都應該是連續的 RGB 漸層。
    - 最後照工法 G 第 8 點跑 `inspect_model_uv.py` 並進遊戲截圖。
-6. **使用者給 Blockbench 白模時**：完整保留他的幾何與旋轉，只做 UV 重排與著色。目前 `ssbrush_baker.py` 只讀寫 Minecraft JSON：`.bbmodel` 請先在 Blockbench 用「匯出 → Java Block/Item」轉成 JSON 再處理（`.bbmodel` 是三軸旋轉、ZYX 順序，Java 方塊模型只允許單軸旋轉，轉檔前先確認沒有多軸旋轉）。
+6. **使用者給 Blockbench 白模時**：完整保留他的幾何與旋轉，只做 UV 重排與著色。`ssbrush_baker.py` 讀寫 Minecraft JSON：`.bbmodel` 先在 Blockbench 用「匯出 → Java Block/Item」轉成 JSON 再處理。26.3 的方塊模型**支援三軸旋轉**（`"rotation": {"x": .., "y": .., "z": .., "origin": [..]}`，例：`giant_egg_briar`），引擎照遊戲的順序處理（先 X、再 Y、最後 Z，和 Blockbench 一致）。
+   - **動畫貼圖與共用零件貼圖**：用 `.mcmeta` 做動畫的面、或和 BER 共用 16×16 零件貼圖的面，不能併進單張圖集。給這些面一個獨立的貼圖變數（例 `"#anim"`），呼叫 `parse_mc_model(model, skip_textures={"#anim"})`：這些面保留原 UV 與貼圖、不打包也不重畫（仍會參與遮蔽計算），其餘的面照常打包。
 7. **六面 UV 軸向表**（u 左→右、v 上→下，和原版預設 UV 一致；自己寫反投影時照這張，最常錯的是 `north` 左右鏡像和 `down` 上下顛倒）：
 
    | 面 | 局部座標 | 法向量 | 貼圖寬 × 高 |
@@ -275,7 +276,7 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
    | `up` (+Y) | `(x0+u·dx, y1, z0+v·dz)` | `(0,+1,0)` | `dx × dz` |
    | `down` (-Y) | `(x0+u·dx, y0, z1-v·dz)` | `(0,-1,0)` | `dx × dz` |
 
-   旋轉：`P_world = R(θ)·(P_local − origin) + origin`，Java 方塊模型只有單軸、右手法則逆時針；`rescale: true` 時垂直於旋轉軸的分量再乘 1/cos θ。
+   旋轉（照 26.3 `CuboidRotation`）：`P_world = R·S·(P_local − origin) + origin`。單軸 `{axis, angle}` 是右手法則逆時針；三軸 `{x, y, z}` 是 `R = Rz·Ry·Rx`（先 X、再 Y、最後 Z）。`rescale: true` 時 `S` 是**逐軸**縮放：每個局部軸乘 1 ÷（R·該軸的最大分量絕對值），單軸 22.5° 就是垂直旋轉軸的兩軸 × 1/cos θ、旋轉軸本身不變。
 8. **快速試用**：`python -I tools/ssbrush_baker.py demo <白模.json> --out <資料夾> --ppm 1` 會打包 UV、上灰階漸層底色，並寫出模型、貼圖和預覽圖，方便先看 UV 排得好不好。
 
 ### 工法 F：生物（實體）貼圖 ——「原版生物量測校準法」

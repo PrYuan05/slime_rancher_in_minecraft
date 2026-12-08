@@ -67,18 +67,27 @@ class Cube:
     frm: np.ndarray
     to: np.ndarray
     origin: np.ndarray
-    rot: np.ndarray                 # 局部 -> 世界（含 rescale 的等比放大）
-    inv_rot: np.ndarray             # 世界 -> 局部（不含 rescale，僅供方向用）
-    scale: float                    # rescale 的 1/cos（沒開 rescale 時 1）
+    rot: np.ndarray                 # 3x3 旋轉（局部 -> 世界，不含縮放）
+    inv_rot: np.ndarray             # rot 的轉置
+    scale: np.ndarray               # rescale 的逐軸縮放（局部座標、旋轉前套用；沒開 rescale 時 1,1,1）
     rotated: bool
     faces: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)   # 保留原 UV／貼圖、不打包的面（例：動畫貼圖）
 
+    # Minecraft 26.3 CuboidRotation：transform = R · S，頂點 = transform · (p − origin) + origin
     def to_world(self, p_local: np.ndarray) -> np.ndarray:
         """p_local: (..., 3)。"""
-        return (p_local - self.origin) @ self.rot.T * self.scale + self.origin
+        return ((p_local - self.origin) * self.scale) @ self.rot.T + self.origin
 
     def to_local(self, p_world: np.ndarray) -> np.ndarray:
-        return (p_world - self.origin) / self.scale @ self.inv_rot.T + self.origin
+        return ((p_world - self.origin) @ self.rot) / self.scale + self.origin
+
+    def dir_to_local(self, d_world: np.ndarray) -> np.ndarray:
+        return (d_world @ self.rot) / self.scale
+
+    def normal_to_world(self, n_local) -> np.ndarray:
+        n = (np.asarray(n_local, dtype=np.float64) / self.scale) @ self.rot.T
+        return n / np.linalg.norm(n)
 
 
 @dataclass
@@ -121,25 +130,38 @@ def uv_to_local_3d(cube: Cube, face: str, u: np.ndarray, v: np.ndarray) -> np.nd
     raise ValueError(f"unknown face {face!r}")
 
 
-def parse_mc_model(model_json: dict) -> list[Cube]:
+def rotation_of(rc: dict | None) -> np.ndarray:
+    """Minecraft 26.3 兩種寫法：{"axis","angle"} 單軸，或 {"x","y","z"} 三軸（rotationZYX：先 X、再 Y、最後 Z）。"""
+    if not rc:
+        return np.eye(3)
+    if "axis" in rc or "angle" in rc:
+        return rot_matrix(rc["axis"], float(rc.get("angle", 0)))
+    x, y, z = (float(rc.get(k, 0)) for k in ("x", "y", "z"))
+    return rot_matrix("z", z) @ rot_matrix("y", y) @ rot_matrix("x", x)
+
+
+def rescale_of(rm: np.ndarray) -> np.ndarray:
+    """26.3 的 rescale：每個局部軸乘 1 / max(|R·軸| 的分量)。單軸 22.5° 時就是垂直兩軸 × 1/cos。"""
+    return 1.0 / np.abs(rm).max(axis=0)
+
+
+def parse_mc_model(model_json: dict, skip_textures: set[str] = frozenset()) -> list[Cube]:
+    """skip_textures：face 的 "texture"（例 "#anim"）在這個集合裡的面保留原樣、不打包。
+    動畫貼圖（.mcmeta）、BER 共用零件貼圖這類不能換成單張圖集的面用它排除。"""
     cubes: list[Cube] = []
     for i, el in enumerate(model_json.get("elements", [])):
         frm = np.array(el["from"], dtype=np.float64)
         to = np.array(el["to"], dtype=np.float64)
         rc = el.get("rotation")
-        if rc and float(rc.get("angle", 0)) != 0.0:
-            origin = np.array(rc.get("origin", [8, 8, 8]), dtype=np.float64)
-            ang = float(rc["angle"])
-            rm = rot_matrix(rc["axis"], ang)
-            scale = 1.0 / math.cos(math.radians(ang)) if rc.get("rescale") else 1.0
-            rotated = True
-        else:
-            origin = np.array([8.0, 8.0, 8.0])
-            rm = np.eye(3)
-            scale = 1.0
-            rotated = False
-        faces = [f for f in FACES if f in el.get("faces", {})] or list(FACES)
-        cubes.append(Cube(i, frm, to, origin, rm, rm.T, scale, rotated, faces))
+        rm = rotation_of(rc)
+        rotated = not np.allclose(rm, np.eye(3))
+        origin = np.array(rc.get("origin", [8, 8, 8]), dtype=np.float64) if rc else np.array([8.0, 8.0, 8.0])
+        scale = rescale_of(rm) if (rc and rc.get("rescale") and rotated) else np.ones(3)
+        el_faces = el.get("faces", {})
+        faces = [f for f in FACES if f in el_faces] or list(FACES)
+        skipped = [f for f in faces if el_faces.get(f, {}).get("texture") in skip_textures]
+        faces = [f for f in faces if f not in skipped]
+        cubes.append(Cube(i, frm, to, origin, rm, rm.T, scale, rotated, faces, skipped))
     return cubes
 
 
@@ -235,7 +257,7 @@ def occluded(points: np.ndarray, owners: np.ndarray, to_eye: np.ndarray, cubes: 
         if not mask.any():
             continue
         ro = c.to_local(points[mask])
-        rd = (to_eye @ c.inv_rot.T) / c.scale
+        rd = c.dir_to_local(to_eye)
         hit[np.flatnonzero(mask)] |= _rays_hit_box(ro, rd, c.frm, c.to)
     return hit
 
@@ -268,8 +290,7 @@ class ScreenSpaceCanvas:
             u = (ii + 0.5) / r.pw
             v = (jj + 0.5) / r.ph
             p = c.to_world(uv_to_local_3d(c, r.face, u, v))
-            n = np.array(FACE_NORMALS[r.face]) @ c.rot.T
-            n = n / np.linalg.norm(n)
+            n = c.normal_to_world(FACE_NORMALS[r.face])
             sl = (slice(r.py, r.py + r.ph), slice(r.px, r.px + r.pw))
             self.pos[sl] = p
             self.nrm[sl] = n
@@ -435,15 +456,19 @@ def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: in
     img_rgba = canvas.rgba
     for r in canvas.rects:
         c = r.cube
-        n_s = r.pw * sub, r.ph * sub
-        jj, ii = np.mgrid[0:n_s[1], 0:n_s[0]]
-        u = (ii + 0.5) / n_s[0]
-        v = (jj + 0.5) / n_s[1]
-        p = c.to_world(uv_to_local_3d(c, r.face, u, v)).reshape(-1, 3)
-        n = np.array(FACE_NORMALS[r.face]) @ c.rot.T
+        n = c.normal_to_world(FACE_NORMALS[r.face])
         if n @ fwd <= 0:
             continue
-        tex = img_rgba[r.py + jj // sub, r.px + ii // sub].reshape(-1, 4)
+        fw, fh = face_size(c, r.face)
+        smax = float(c.scale.max())
+        # 每個螢幕像素至少 2 個樣本，避免點雲之間露出空洞
+        nu = int(math.ceil(max(r.pw * sub, fw * smax * px_per_unit * 2)))
+        nv = int(math.ceil(max(r.ph * sub, fh * smax * px_per_unit * 2)))
+        jj, ii = np.mgrid[0:nv, 0:nu]
+        u = (ii + 0.5) / nu
+        v = (jj + 0.5) / nv
+        p = c.to_world(uv_to_local_3d(c, r.face, u, v)).reshape(-1, 3)
+        tex = img_rgba[r.py + (v * r.ph).astype(int), r.px + (u * r.pw).astype(int)].reshape(-1, 4)
         shade = float(_face_shade(n[None])[0])
         keep = tex[:, 3] > 0.01
         pts.append(p[keep])
