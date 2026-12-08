@@ -26,25 +26,7 @@
                 "min_inclusive": 1,
                 "max_inclusive": 3
               },
-              "weight": 18
-            },
-            {
-              "type": "mcslime:sloomber_slime",
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 3
-              },
-              "weight": 16
-            },
-            {
-              "type": "mcslime:hyper_slime",
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 2
-              },
-              "weight": 14
+              "weight": 20
             },
             {
               "type": "mcslime:cotton_slime",
@@ -53,7 +35,102 @@
                 "min_inclusive": 2,
                 "max_inclusive": 4
               },
+              "weight": 14
+            },
+            {
+              "type": "mcslime:rock_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
               "weight": 12
+            },
+            {
+              "type": "mcslime:crystal_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 12
+            },
+            {
+              "type": "mcslime:boom_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            },
+            {
+              "type": "mcslime:hunter_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 8
+            },
+            {
+              "type": "mcslime:pink_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            },
+            {
+              "type": "mcslime:phosphor_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 10
+            },
+            {
+              "type": "mcslime:hen_hen",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 6
+            },
+            {
+              "type": "mcslime:roostro",
+              "count": 1,
+              "weight": 3
+            },
+            {
+              "type": "mcslime:twin_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 8
+            },
+            {
+              "type": "mcslime:sloomber_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 8
+            },
+            {
+              "type": "mcslime:hyper_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 6
             },
             {
               "type": "mcslime:thundercluck",
@@ -63,6 +140,17 @@
                 "max_inclusive": 3
               },
               "weight": 8
+            }
+          ],
+          "water_creature": [
+            {
+              "type": "mcslime:puddle_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 12
             }
           ],
           "monster": [
@@ -78,7 +166,7 @@
           ]
         }
       },
-      "modifier": "override"
+      "modifier": "overlay"
     },
     "minecraft:visual/ambient_particles": {
       "argument": [
@@ -86,14 +174,14 @@
           "particle": {
             "type": "minecraft:snowflake"
           },
-          "probability": 0.015
+          "probability": 0.006
         }
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#8E6BB8",
-    "minecraft:visual/sky_color": "#4B4E8C",
-    "minecraft:visual/water_fog_color": "#2A366B"
+    "minecraft:visual/fog_color": "#D8F3FA",
+    "minecraft:visual/sky_color": "#9ED9F0",
+    "minecraft:visual/water_fog_color": "#0E6E8C"
   },
   "carvers": [
     "minecraft:cave",
@@ -102,9 +190,9 @@
   ],
   "downfall": 0.9,
   "effects": {
-    "foliage_color": 6333108,
-    "grass_color": 8434385,
-    "water_color": 3750089
+    "water_color": "#3BC9DB",
+    "grass_color": "#C82348",
+    "foliage_color": "#1E6B7B"
   },
   "features": [
     [],

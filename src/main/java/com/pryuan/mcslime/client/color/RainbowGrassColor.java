@@ -1,0 +1,170 @@
+package com.pryuan.mcslime.client.color;
+
+import java.util.Set;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Property;
+
+/**
+ * Route A Rainbow Fields grass tint (SR2 look): the meadow is teal first -- a soft teal-to-mint drift from two
+ * octaves of quintic value noise -- and the rainbow only shows as broad, wavy washes of gold, pink and lavender
+ * over about a quarter of the ground (25 % in a 400 x 400 sample). The washes follow a gently warped diagonal
+ * wave (period about 96 blocks), fade in over 10+ blocks (neighbouring blocks differ by at most 13 per channel) and a 150-block mask leaves whole stretches plain teal. Samples world (x, z) only, so
+ * neighbouring blocks, short grass and both halves of tall grass always match.
+ */
+public final class RainbowGrassColor {
+    public static final int DEFAULT_RGB = 0x3AA898;
+    public static final int DEFAULT_ARGB = 0xFF000000 | DEFAULT_RGB;
+
+    /** Teal base drift, dark to light. */
+    private static final int TEAL_DARK = 0x2E9A8E, TEAL_LIGHT = 0x4DB8A4;
+    /** Wash colours, one per wave band in turn. */
+    private static final int[] WASHES = {
+            0xF2C46B, // sunlit gold
+            0xF29BC4, // blossom pink
+            0xB9A3F0  // soft lavender
+    };
+    /** At full strength a wash still keeps 20 % of the teal underneath. */
+    private static final double WASH_STRENGTH = 0.8;
+
+    private static final double PRIMARY_SCALE = 1.0 / 44.0;
+    private static final double SECONDARY_SCALE = 1.0 / 24.0;
+
+    private RainbowGrassColor() {}
+
+    /**
+     * Samples a smooth, deterministic, fully opaque ARGB color at world block (x, z).
+     */
+    public static int sampleColor(int x, int z) {
+        double n1 = valueNoise2D(x * PRIMARY_SCALE, z * PRIMARY_SCALE, 1013904223L);
+        double n2 = valueNoise2D(x * SECONDARY_SCALE + 17.3, z * SECONDARY_SCALE - 9.7, 1664525L);
+        int teal = mix(TEAL_DARK, TEAL_LIGHT, Mth.clamp(n1 * 0.72 + n2 * 0.28, 0.0, 1.0));
+        return 0xFF000000 | mix(teal, washColor(x, z), washWeight(x, z) * WASH_STRENGTH);
+    }
+
+    /** 0 = plain teal, 1 = the middle of a rainbow wash. Above 0.5 on about 25 % of the ground. */
+    public static double washWeight(int x, int z) {
+        double s = Math.sin(2.0 * Math.PI * wavePhase(x, z));
+        double mask = smoothstep(0.18, 0.48, valueNoise2D(x / 150.0 + 5.1, z / 150.0 - 3.3, 40692L));
+        return smoothstep(-0.6, 0.9, s) * mask;
+    }
+
+    private static int washColor(int x, int z) {
+        return WASHES[Math.floorMod((int) Math.floor(wavePhase(x, z) + 0.25), WASHES.length)];
+    }
+
+    private static double wavePhase(int x, int z) {
+        double warp = valueNoise2D(x / 110.0, z / 110.0, 22695477L) * 0.8 + valueNoise2D(x / 28.0, z / 28.0, 69069L) * 0.2;
+        return (x * 0.6 + z * 0.8) / 96.0 + 0.6 * warp;
+    }
+
+    private static double smoothstep(double a, double b, double t) {
+        double k = Mth.clamp((t - a) / (b - a), 0.0, 1.0);
+        return k * k * (3.0 - 2.0 * k);
+    }
+
+    private static int mix(int c0, int c1, double t) {
+        int r = (int) Math.round(Mth.lerp(t, (c0 >> 16) & 0xFF, (c1 >> 16) & 0xFF));
+        int g = (int) Math.round(Mth.lerp(t, (c0 >> 8) & 0xFF, (c1 >> 8) & 0xFF));
+        int b = (int) Math.round(Mth.lerp(t, c0 & 0xFF, c1 & 0xFF));
+        return ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF);
+    }
+
+    public static BlockTintSource grassBlockTintSource() {
+        return new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return DEFAULT_ARGB;
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return sampleColor(pos.getX(), pos.getZ());
+            }
+
+            @Override
+            public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return -1;
+            }
+        };
+    }
+
+    public static BlockTintSource shortGrassTintSource() {
+        return new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return DEFAULT_ARGB;
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return sampleColor(pos.getX(), pos.getZ());
+            }
+
+            @Override
+            public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return sampleColor(pos.getX(), pos.getZ());
+            }
+        };
+    }
+
+    public static BlockTintSource tallGrassTintSource() {
+        return new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return DEFAULT_ARGB;
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                BlockPos samplePos = state.hasProperty(DoublePlantBlock.HALF)
+                        && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER
+                        ? pos.below() : pos;
+                return sampleColor(samplePos.getX(), samplePos.getZ());
+            }
+
+            @Override
+            public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return colorInWorld(state, level, pos);
+            }
+
+            @Override
+            public Set<Property<?>> relevantProperties() {
+                return Set.of(DoublePlantBlock.HALF);
+            }
+        };
+    }
+
+    private static double valueNoise2D(double x, double z, long seed) {
+        int xi = (int) Math.floor(x);
+        int zi = (int) Math.floor(z);
+        double xf = quintic(x - xi);
+        double zf = quintic(z - zi);
+
+        double v00 = hash01(xi, zi, seed);
+        double v10 = hash01(xi + 1, zi, seed);
+        double v01 = hash01(xi, zi + 1, seed);
+        double v11 = hash01(xi + 1, zi + 1, seed);
+
+        double x0 = Mth.lerp(xf, v00, v10);
+        double x1 = Mth.lerp(xf, v01, v11);
+        return Mth.lerp(zf, x0, x1);
+    }
+
+    private static double quintic(double t) {
+        return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+    }
+
+    private static double hash01(int x, int z, long seed) {
+        long h = seed ^ (x * 0x9E3779B97F4A7C15L) ^ (z * 0xBF58476D1CE4E5B9L);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h = h ^ (h >>> 31);
+        return ((h >>> 11) & 0x1FFFFFL) / (double) 0x200000L;
+    }
+}

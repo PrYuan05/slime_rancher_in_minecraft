@@ -1,10 +1,13 @@
 {
-    "replace":  false,
-    "values":  [
-                   "minecraft:beach",
-                   "minecraft:river",
-                   "minecraft:swamp",
-                   "minecraft:mangrove_swamp",
-                   "mcslime:starlight_strand"
-               ]
+  "replace": false,
+  "values": [
+    "minecraft:beach",
+    "minecraft:river",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink",
+    "mcslime:ember_valley_basin",
+    "mcslime:ember_valley_volcano"
+  ]
 }

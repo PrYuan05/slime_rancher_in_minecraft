@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:cave",
+  "config": {
+    "probability": 0.14,
+    "y": {
+      "type": "minecraft:uniform",
+      "min_inclusive": {
+        "absolute": 16
+      },
+      "max_inclusive": {
+        "absolute": 72
+      }
+    },
+    "yScale": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 0.4,
+      "max_inclusive": 0.9
+    },
+    "lava_level": {
+      "above_bottom": 8
+    },
+    "replaceable": "#minecraft:overworld_carver_replaceables",
+    "horizontal_radius_multiplier": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 0.9,
+      "max_inclusive": 1.35
+    },
+    "vertical_radius_multiplier": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 0.85,
+      "max_inclusive": 1.15
+    },
+    "floor_level": {
+      "type": "minecraft:uniform",
+      "min_inclusive": -0.7,
+      "max_inclusive": -0.3
+    }
+  }
+}

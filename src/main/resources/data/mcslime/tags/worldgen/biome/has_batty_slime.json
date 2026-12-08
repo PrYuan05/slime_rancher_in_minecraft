@@ -4,6 +4,7 @@
     "minecraft:dark_forest",
     "minecraft:swamp",
     "minecraft:mangrove_swamp",
-    "mcslime:starlight_strand"
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mcslime:block/radiant_projector",
+    "side": "mcslime:block/radiant_projector_side",
+    "top": "mcslime:block/radiant_projector_top"
+  }
+}

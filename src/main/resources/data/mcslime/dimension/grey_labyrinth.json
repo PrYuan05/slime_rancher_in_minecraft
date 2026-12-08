@@ -1,0 +1,15 @@
+{
+  "type": "mcslime:grey_labyrinth",
+  "generator": {
+    "type": "mcslime:labyrinth",
+    "biome_source": {
+      "type": "mcslime:labyrinth",
+      "impossible_sky": "mcslime:labyrinth_impossible_sky",
+      "waterworks": "mcslime:labyrinth_waterworks",
+      "lava_depths": "mcslime:labyrinth_lava_depths",
+      "dream_land": "mcslime:labyrinth_dream_land",
+      "terrarium": "mcslime:labyrinth_terrarium",
+      "prismacore": "mcslime:labyrinth_prismacore"
+    }
+  }
+}

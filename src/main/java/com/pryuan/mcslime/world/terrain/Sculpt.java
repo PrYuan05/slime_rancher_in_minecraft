@@ -237,7 +237,7 @@ public final class Sculpt {
     }
 
     public Mat get(int x, int y, int z) {
-        return inside(x, y, z) ? MATS[grid[index(x, y, z)]] : Mat.AIR;
+        return inside(x, y, z) ? MATS[grid[index(x, y, z)] & 0xFF] : Mat.AIR;
     }
 
     public void set(int x, int y, int z, Mat m) {
@@ -286,10 +286,34 @@ public final class Sculpt {
         }
     }
 
+    /** A material chosen per column, e.g. leaves coloured by which side of a line they grow on. */
+    @FunctionalInterface
+    public interface ColumnMat {
+        Mat at(int x, int z);
+    }
+
+    /** Like {@link #stamp(Shape, Mat, boolean)}, with the material picked per column. */
+    public void stamp(Shape s, ColumnMat m, boolean hard) {
+        int ax = (int) Math.floor(s.cx - s.bx), bx = (int) Math.ceil(s.cx + s.bx);
+        int ay = Math.max(0, (int) Math.floor(s.cy - s.by)), by = Math.min(height - 1, (int) Math.ceil(s.cy + s.by));
+        int az = (int) Math.floor(s.cz - s.bz), bz = (int) Math.ceil(s.cz + s.bz);
+        for (int x = Math.max(ax, x0); x <= Math.min(bx, x1); x++) {
+            for (int z = Math.max(az, z0); z <= Math.min(bz, z1); z++) {
+                Mat cm = null;
+                for (int y = ay; y <= by; y++) {
+                    if (s.dist(x, y + 0.5, z) >= 0) continue;
+                    if (cm == null) cm = m.at(x, z);
+                    Mat cur = get(x, y, z);
+                    if (hard || cur == Mat.AIR || !cur.solid() && !cur.fluid()) set(x, y, z, cm);
+                }
+            }
+        }
+    }
+
     /** Number of voxels of each material, for tests and debug output. */
     public int[] histogram() {
         int[] h = new int[MATS.length];
-        for (byte b : grid) h[b]++;
+        for (byte b : grid) h[b & 0xFF]++;
         return h;
     }
 }

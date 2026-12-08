@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:rainbow_grass_block",
+    "mcslime:starlight_pink_grass",
+    "mcslime:starlight_blue_grass",
+    "mcslime:ember_grass",
+    "mcslime:ember_teal_grass",
+    "mcslime:sr2_soil"
+  ]
+}

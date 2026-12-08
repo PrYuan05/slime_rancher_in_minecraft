@@ -1,0 +1,102 @@
+package com.pryuan.mcslime.entity.npc;
+
+import com.pryuan.mcslime.progression.LinkNodeManager;
+import com.pryuan.mcslime.progression.ProgressionSavedData;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/**
+ * Gigi, the translucent holographic guardian NPC inside the Grey Labyrinth Prisma Core.
+ * Accepts 3x {@code mcslime:prisma_plort} to unlock {@code flag:nullifier_unlocked} and award
+ * the {@code mcslime:nullifier_matrix} blueprint core.
+ */
+public class GigiEntity extends PathfinderMob {
+    public static final String FLAG_NULLIFIER_UNLOCKED = "flag:nullifier_unlocked";
+    public static final int REQUIRED_PRISMA_PLORTS = 3;
+
+    public GigiEntity(EntityType<? extends PathfinderMob> type, Level level) {
+        super(type, level);
+        this.setNoGravity(true);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return false;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.0D);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level() instanceof ServerLevel sl && this.tickCount % 15 == 0) {
+            sl.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.1, getZ(), 2, 0.25, 0.35, 0.25, 0.01);
+        }
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!(this.level() instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
+            return InteractionResult.SUCCESS;
+        }
+        return interactWithPlayer(sl, sp, player.getItemInHand(hand));
+    }
+
+    public InteractionResult interactWithPlayer(ServerLevel sl, ServerPlayer sp, ItemStack held) {
+        ProgressionSavedData data = ProgressionSavedData.get(sl);
+        if (data.isLabyrinthStabilized()) {
+            sendChat(sp, Component.translatable("dialogue.mcslime.gigi.stabilized"));
+            return InteractionResult.SUCCESS;
+        }
+        if (data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED)) {
+            sendChat(sp, Component.translatable("dialogue.mcslime.gigi.harmonizers_hint"));
+            return InteractionResult.SUCCESS;
+        }
+
+        if (held.is(McSlimeItems.PRISMA_PLORT.get()) && held.getCount() >= REQUIRED_PRISMA_PLORTS) {
+            if (!sp.isCreative()) held.shrink(REQUIRED_PRISMA_PLORTS);
+            LinkNodeManager.unlock(sl, FLAG_NULLIFIER_UNLOCKED);
+            ItemStack matrix = new ItemStack(McSlimeItems.NULLIFIER_MATRIX.get(), 1);
+            if (!sp.addItem(matrix)) {
+                sl.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(sl, sp.getX(), sp.getY() + 0.5, sp.getZ(), matrix));
+            }
+            sl.playSound(null, blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 1.0F, 1.35F);
+            sl.sendParticles(ParticleTypes.GLOW, getX(), getY() + 1.2, getZ(), 28, 0.45, 0.5, 0.45, 0.05);
+            sendChat(sp, Component.translatable("dialogue.mcslime.gigi.nullifier_unlocked"));
+            com.pryuan.mcslime.network.SyncProgressionPayload.syncToAll(sl);
+            return InteractionResult.SUCCESS;
+        }
+
+        sendChat(sp, Component.translatable("dialogue.mcslime.gigi.need_prisma", REQUIRED_PRISMA_PLORTS));
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void sendChat(ServerPlayer sp, Component msg) {
+        if (sp.connection != null && !sp.isFakePlayer()) {
+            sp.sendSystemMessage(msg);
+        }
+    }
+}

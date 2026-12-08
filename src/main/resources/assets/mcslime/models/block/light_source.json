@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mcslime:block/light_source",
+    "side": "mcslime:block/light_source_side",
+    "top": "mcslime:block/light_source_top"
+  }
+}

@@ -3,7 +3,6 @@
   "values": [
     "minecraft:jungle",
     "minecraft:bamboo_jungle",
-    "minecraft:sparse_jungle",
-    "mcslime:starlight_strand"
+    "minecraft:sparse_jungle"
   ]
 }

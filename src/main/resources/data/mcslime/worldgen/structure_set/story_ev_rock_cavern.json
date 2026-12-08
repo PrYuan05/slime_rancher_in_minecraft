@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -46,
+    "chunk_z": -24,
+    "locate_y": 82
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_rock_cavern",
+      "weight": 1
+    }
+  ]
+}

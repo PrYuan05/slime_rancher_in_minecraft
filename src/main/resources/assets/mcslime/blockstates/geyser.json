@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "erupting=false": {
+      "model": "mcslime:block/geyser"
+    },
+    "erupting=true": {
+      "model": "mcslime:block/geyser"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+package com.pryuan.mcslime.block;
+
+import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
+import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.MapColor;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Unmineable ancient radiant beam emitter powering Labyrinth gate & reflection puzzles.
+ */
+public class LightSourceBlock extends Block implements EntityBlock {
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    public LightSourceBlock(BlockBehaviour.Properties properties) {
+        super(properties
+                .mapColor(MapColor.GOLD)
+                .strength(-1.0F, 3600000.0F)
+                .sound(SoundType.AMETHYST)
+                .lightLevel(s -> 14));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new LightSourceBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide()) return null;
+        return type == McSlimeBlockEntities.LIGHT_SOURCE.get()
+                ? (l, p, s, be) -> LightSourceBlockEntity.serverTick(l, p, s, (LightSourceBlockEntity) be)
+                : null;
+    }
+
+    public static class LightSourceBlockEntity extends BlockEntity {
+        public LightSourceBlockEntity(BlockPos pos, BlockState state) {
+            super(McSlimeBlockEntities.LIGHT_SOURCE.get(), pos, state);
+        }
+
+        public static void serverTick(Level level, BlockPos pos, BlockState state, LightSourceBlockEntity be) {
+            if (!(level instanceof ServerLevel sl)) return;
+            if ((sl.getGameTime() + pos.asLong()) % 5L != 0L) return;
+            Direction dir = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.NORTH;
+            RadiantBeamNetwork.traceAndCharge(sl, pos, dir, 5);
+        }
+
+        @Override
+        public void setRemoved() {
+            super.setRemoved();
+            RadiantBeamNetwork.clearSource(worldPosition);
+        }
+    }
+}

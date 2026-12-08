@@ -5,6 +5,7 @@
     "minecraft:swamp",
     "minecraft:mangrove_swamp",
     "minecraft:beach",
-    "mcslime:starlight_strand"
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink"
   ]
 }

@@ -50,19 +50,38 @@ class M4EndgameAndWeatherTest {
         SlimeWeatherType next = SlimeWeatherManager.pickNextWeather(SlimeWeatherType.CLEAR, rng);
         assertNotEquals(SlimeWeatherType.CLEAR, next);
         assertEquals(SlimeWeatherType.AURORA_BREEZE, SlimeWeatherType.byId("aurora"));
+        assertEquals(SlimeWeatherType.SLIMEFALL, SlimeWeatherType.byId("slimefall"));
+
+        assertEquals(com.pryuan.mcslime.slime.SlimeSpecies.PINK,
+                SlimeWeatherManager.pickSlimefallSpecies(com.pryuan.mcslime.world.RainbowIslandBiomes.RAINBOW_FIELDS, rng));
+        var emberPick = SlimeWeatherManager.pickSlimefallSpecies(com.pryuan.mcslime.world.RainbowIslandBiomes.EMBER_VALLEY_BASIN, rng);
+        assertTrue(emberPick == com.pryuan.mcslime.slime.SlimeSpecies.TABBY || emberPick == com.pryuan.mcslime.slime.SlimeSpecies.ROCK);
+        var strandPick = SlimeWeatherManager.pickSlimefallSpecies(com.pryuan.mcslime.world.RainbowIslandBiomes.STARLIGHT_STRAND_BLUE, rng);
+        assertTrue(strandPick == com.pryuan.mcslime.slime.SlimeSpecies.ANGLER || strandPick == com.pryuan.mcslime.slime.SlimeSpecies.HONEY);
+        var bluffsPick = SlimeWeatherManager.pickSlimefallSpecies(com.pryuan.mcslime.world.RainbowIslandBiomes.POWDERFALL_BLUFFS, rng);
+        assertTrue(bluffsPick == com.pryuan.mcslime.slime.SlimeSpecies.COTTON || bluffsPick == com.pryuan.mcslime.slime.SlimeSpecies.SABER);
     }
 
     @Test
-    void greyLabyrinthBiomeJsonIsValidAndSpawnsEndgameSlimes() throws IOException {
-        Path biomeFile = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome/grey_labyrinth.json");
-        assertTrue(Files.exists(biomeFile), "Missing grey_labyrinth.json");
-        String raw = Files.readString(biomeFile, StandardCharsets.UTF_8);
-        JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
-        assertTrue(obj.has("attributes"));
-        assertTrue(raw.contains("mcslime:twin_slime"));
-        assertTrue(raw.contains("mcslime:sloomber_slime"));
-        assertTrue(raw.contains("mcslime:hyper_slime"));
-        assertTrue(raw.contains("mcslime:shadow_slime"));
+    void relocatedEndgameSlimesAndCandiedHenSpawnInActiveBiomes() throws IOException {
+        Path biomeDir = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome");
+        String bluffs = Files.readString(biomeDir.resolve("powderfall_bluffs.json"), StandardCharsets.UTF_8);
+        String strand = Files.readString(biomeDir.resolve("starlight_strand_blue.json"), StandardCharsets.UTF_8);
+        String ember = Files.readString(biomeDir.resolve("ember_valley_basin.json"), StandardCharsets.UTF_8);
+        String fields = Files.readString(biomeDir.resolve("rainbow_fields.json"), StandardCharsets.UTF_8);
+
+        assertTrue(bluffs.contains("mcslime:saber_slime"));
+        assertTrue(bluffs.contains("mcslime:cotton_slime"));
+        assertTrue(bluffs.contains("mcslime:puddle_slime"));
+        assertTrue(bluffs.contains("mcslime:twin_slime"));
+        assertTrue(bluffs.contains("mcslime:sloomber_slime"));
+        assertTrue(bluffs.contains("mcslime:hyper_slime"));
+        assertTrue(ember.contains("mcslime:hyper_slime"));
+        assertTrue(ember.contains("mcslime:shadow_slime"));
+        assertTrue(strand.contains("mcslime:sloomber_slime"));
+        assertTrue(strand.contains("mcslime:candied_hen"));
+        assertTrue(fields.contains("mcslime:twin_slime"));
+        assertTrue(fields.contains("mcslime:candied_hen"));
     }
 
     @Test
@@ -87,10 +106,11 @@ class M4EndgameAndWeatherTest {
     }
 
     @Test
-    void slimepediaWorldTabIncludesGreyLabyrinthAndWeather() {
+    void slimepediaWorldTabIncludesRainbowIslandAndWeather() {
         var worldIds = SlimepediaEntryCatalog.build().get(SlimepediaEntryCatalog.Tab.WORLD)
                 .stream().map(SlimepediaEntryCatalog.Entry::id).toList();
-        assertTrue(worldIds.contains("world_grey_labyrinth"));
+        assertTrue(worldIds.contains("world_rainbow_fields"));
+        assertTrue(worldIds.contains("world_starlight_strand"));
         assertTrue(worldIds.contains("world_weather"));
     }
 

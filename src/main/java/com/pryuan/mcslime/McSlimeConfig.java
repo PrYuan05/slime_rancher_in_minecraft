@@ -36,5 +36,26 @@ public class McSlimeConfig {
             .comment("Enable SR2-style Knockout on lethal damage (clears Vacpack tank contents and returns player to respawn point instead of vanilla death).")
             .define("enableKnockout", true);
 
+    public enum OutsideArchipelagoMode {
+        VANILLA_OVERWORLD,
+        INFINITE_SLIME_SEA
+    }
+
+    public static final ModConfigSpec.EnumValue<OutsideArchipelagoMode> OUTSIDE_ARCHIPELAGO_MODE = BUILDER
+            .comment("Behavior beyond the 2,400-block Rainbow Archipelago radius: VANILLA_OVERWORLD delegates cleanly to vanilla/TerraBlender; INFINITE_SLIME_SEA extends mcslime:slime_sea.")
+            .defineEnum("outsideArchipelagoMode", OutsideArchipelagoMode.VANILLA_OVERWORLD);
+
+    public static final ModConfigSpec.BooleanValue SLIME_SEA_PENALTY_ENABLED = BUILDER
+            .comment("Clear unlocked Vacpack cargo slots when rescued from Slime Sea fall (tools/upgrades/hotbar 1-5 preserved).")
+            .define("slimeSeaPenaltyEnabled", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
+
+    public static boolean isInfiniteSlimeSeaOutside() {
+        return SPEC.isLoaded() && OUTSIDE_ARCHIPELAGO_MODE.get() == OutsideArchipelagoMode.INFINITE_SLIME_SEA;
+    }
+
+    public static boolean isSlimeSeaPenaltyEnabled() {
+        return !SPEC.isLoaded() || SLIME_SEA_PENALTY_ENABLED.get();
+    }
 }

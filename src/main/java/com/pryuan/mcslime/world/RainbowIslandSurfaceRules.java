@@ -37,56 +37,89 @@ public final class RainbowIslandSurfaceRules {
     public static MaterialRule makeRules(HolderGetter<Biome> biomes) {
         MaterialCondition onFloor = MaterialRules.stoneDepthCheck(0, false, CaveSurface.FLOOR);
         MaterialCondition underFloor = MaterialRules.stoneDepthCheck(0, true, 3, CaveSurface.FLOOR);
+        MaterialCondition onCeiling = MaterialRules.stoneDepthCheck(0, false, CaveSurface.CEILING);
         MaterialCondition aboveWater = MaterialRules.waterBlockCheck(-1, 0);
         MaterialCondition steep = MaterialRules.steep();
 
-        MaterialCondition aboveY95 = MaterialRules.yBlockCheck(VerticalAnchor.absolute(95), 0);
         MaterialCondition aboveY72 = MaterialRules.yBlockCheck(VerticalAnchor.absolute(72), 0);
-        MaterialCondition aboveY65 = MaterialRules.yBlockCheck(VerticalAnchor.absolute(65), 0);
+        MaterialCondition belowY95Grad = MaterialRules.verticalGradient("mcslime:high_cliff", VerticalAnchor.absolute(89), VerticalAnchor.absolute(101));
+        MaterialCondition belowY74Grad = MaterialRules.verticalGradient("mcslime:mid_cliff", VerticalAnchor.absolute(68), VerticalAnchor.absolute(78));
+        MaterialCondition belowY66Grad = MaterialRules.verticalGradient("mcslime:shore_grad", VerticalAnchor.absolute(63), VerticalAnchor.absolute(68));
 
-        // 1. Rainbow Fields: clean open grass meadows, smooth quartz + calcite cliffs, sandy shores
+        // 1. Rainbow Fields: clean open grass meadows, dirt/rooted_dirt soil transitions, undulating quartz + calcite cliffs
         MaterialRule rainbowFields = MaterialRules.ifTrue(
                 MaterialRules.isBiome(biomes, RainbowIslandBiomes.RAINBOW_FIELDS),
                 MaterialRules.sequence(
                         MaterialRules.ifTrue(steep, MaterialRules.sequence(
-                                MaterialRules.ifTrue(aboveY72, block(Blocks.CALCITE)),
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.ANDESITE)),
+                                MaterialRules.ifTrue(MaterialRules.not(belowY74Grad), block(Blocks.CALCITE)),
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.25, 1.0), block(Blocks.CALCITE)),
                                 block(Blocks.SMOOTH_QUARTZ)
                         )),
                         MaterialRules.ifTrue(onFloor, MaterialRules.ifTrue(aboveWater, MaterialRules.sequence(
-                                MaterialRules.ifTrue(MaterialRules.not(aboveY65), block(Blocks.SAND)),
-                                block(Blocks.GRASS_BLOCK)
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.SAND)),
+                                block(McSlimeBlocks.RAINBOW_GRASS_BLOCK.get())
                         ))),
                         MaterialRules.ifTrue(underFloor, MaterialRules.sequence(
-                                MaterialRules.ifTrue(MaterialRules.not(aboveY65), block(Blocks.SANDSTONE)),
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.SANDSTONE)),
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.05, 1.0), block(Blocks.ROOTED_DIRT)),
                                 block(Blocks.DIRT)
                         ))
                 )
         );
 
-        // 2. Starlight Strand: bold macro split between peach-pink half and sky-blue half + white calcite/quartz cliffs
-        MaterialRule starlightStrand = MaterialRules.ifTrue(
-                MaterialRules.isBiome(biomes, RainbowIslandBiomes.STARLIGHT_STRAND),
+        // 1b. Slime Sea seabed: smooth sunlit sand & clay floor
+        MaterialRule slimeSea = MaterialRules.ifTrue(
+                MaterialRules.isBiome(biomes, RainbowIslandBiomes.SLIME_SEA),
+                MaterialRules.sequence(
+                        MaterialRules.ifTrue(onFloor, MaterialRules.sequence(
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.35, 1.0), block(Blocks.CLAY)),
+                                block(Blocks.SAND)
+                        )),
+                        MaterialRules.ifTrue(underFloor, block(Blocks.SANDSTONE))
+                )
+        );
+
+        // 2a. Starlight Strand Blue: sky-blue woodland turf + feathered white calcite/quartz cliffs
+        MaterialRule starlightBlue = MaterialRules.ifTrue(
+                MaterialRules.isBiome(biomes, RainbowIslandBiomes.STARLIGHT_STRAND_BLUE),
                 MaterialRules.sequence(
                         MaterialRules.ifTrue(steep, MaterialRules.sequence(
-                                MaterialRules.ifTrue(aboveY95, block(Blocks.SMOOTH_QUARTZ)),
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.ANDESITE)),
+                                MaterialRules.ifTrue(MaterialRules.not(belowY95Grad), block(Blocks.SMOOTH_QUARTZ)),
                                 block(Blocks.CALCITE)
                         )),
                         MaterialRules.ifTrue(onFloor, MaterialRules.ifTrue(aboveWater, MaterialRules.sequence(
-                                MaterialRules.ifTrue(MaterialRules.not(aboveY65), block(Blocks.SAND)),
-                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.0, 1.0),
-                                        block(McSlimeBlocks.STARLIGHT_PINK_GRASS.get())),
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.SAND)),
                                 block(McSlimeBlocks.STARLIGHT_BLUE_GRASS.get())
                         ))),
                         MaterialRules.ifTrue(underFloor, block(Blocks.DIRT))
                 )
         );
 
-        // 3. Ember Valley (SR2 Artwork 1 & 2): earthy burnt-orange grass over stacked pale-tan/warm-grey rock
-        MaterialRule emberValley = MaterialRules.ifTrue(
-                MaterialRules.isBiome(biomes, RainbowIslandBiomes.EMBER_VALLEY),
+        // 2b. Starlight Strand Pink: coral-pink woodland turf + feathered white calcite/quartz cliffs
+        MaterialRule starlightPink = MaterialRules.ifTrue(
+                MaterialRules.isBiome(biomes, RainbowIslandBiomes.STARLIGHT_STRAND_PINK),
                 MaterialRules.sequence(
                         MaterialRules.ifTrue(steep, MaterialRules.sequence(
-                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.15, 1.0), block(Blocks.SMOOTH_SANDSTONE)),
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.ANDESITE)),
+                                MaterialRules.ifTrue(MaterialRules.not(belowY95Grad), block(Blocks.SMOOTH_QUARTZ)),
+                                block(Blocks.CALCITE)
+                        )),
+                        MaterialRules.ifTrue(onFloor, MaterialRules.ifTrue(aboveWater, MaterialRules.sequence(
+                                MaterialRules.ifTrue(belowY66Grad, block(Blocks.SAND)),
+                                block(McSlimeBlocks.STARLIGHT_PINK_GRASS.get())
+                        ))),
+                        MaterialRules.ifTrue(underFloor, block(Blocks.DIRT))
+                )
+        );
+
+        // 3a. Ember Valley Basin: burnt-orange grass over stacked pale-tan sandstone/dripstone/andesite rock
+        MaterialRule emberBasin = MaterialRules.ifTrue(
+                MaterialRules.isBiome(biomes, RainbowIslandBiomes.EMBER_VALLEY_BASIN),
+                MaterialRules.sequence(
+                        MaterialRules.ifTrue(steep, MaterialRules.sequence(
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.15, 1.0), block(Blocks.SMOOTH_SANDSTONE)),
                                 MaterialRules.ifTrue(aboveY72, block(Blocks.DRIPSTONE_BLOCK)),
                                 block(Blocks.ANDESITE)
                         )),
@@ -98,43 +131,77 @@ public final class RainbowIslandSurfaceRules {
                 )
         );
 
-        // 4. Powderfall Bluffs (SR2 Artwork 3 & 4): frozen-stone dominant ground + icy glacier stone steep faces
+        // 3b. Ember Valley Volcano: dark volcanic basalt & blackstone slopes with ember grass terraces
+        MaterialRule emberVolcano = MaterialRules.ifTrue(
+                MaterialRules.isBiome(biomes, RainbowIslandBiomes.EMBER_VALLEY_VOLCANO),
+                MaterialRules.sequence(
+                        MaterialRules.ifTrue(steep, MaterialRules.sequence(
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.25, 1.0), block(Blocks.BLACKSTONE)),
+                                block(Blocks.SMOOTH_BASALT)
+                        )),
+                        MaterialRules.ifTrue(onFloor, MaterialRules.ifTrue(aboveWater, MaterialRules.sequence(
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.15, 1.0), block(Blocks.SMOOTH_BASALT)),
+                                block(McSlimeBlocks.EMBER_GRASS.get())
+                        ))),
+                        MaterialRules.ifTrue(underFloor, block(Blocks.SMOOTH_BASALT))
+                )
+        );
+
+        // 4. Powderfall Bluffs (SR2 Artwork 3 & 4): broad macro regions of frozen stone vs glacier stone + feathered cliffs
         MaterialRule powderfallBluffs = MaterialRules.ifTrue(
                 MaterialRules.isBiome(biomes, RainbowIslandBiomes.POWDERFALL_BLUFFS),
                 MaterialRules.sequence(
                         MaterialRules.ifTrue(steep, MaterialRules.sequence(
-                                MaterialRules.ifTrue(aboveY95, block(McSlimeBlocks.ICY_GLACIER_STONE.get())),
+                                MaterialRules.ifTrue(MaterialRules.not(belowY95Grad), block(McSlimeBlocks.ICY_GLACIER_STONE.get())),
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.18, 1.0), block(McSlimeBlocks.ICY_GLACIER_STONE.get())),
                                 block(McSlimeBlocks.FROZEN_STONE.get())
                         )),
                         MaterialRules.ifTrue(onFloor, MaterialRules.ifTrue(aboveWater, MaterialRules.sequence(
-                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.30, 1.0), block(McSlimeBlocks.ICY_GLACIER_STONE.get())),
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.18, 1.0), block(McSlimeBlocks.ICY_GLACIER_STONE.get())),
                                 block(McSlimeBlocks.FROZEN_STONE.get())
                         ))),
                         MaterialRules.ifTrue(underFloor, block(McSlimeBlocks.FROZEN_STONE.get()))
                 )
         );
 
-        // 5. The Grey Labyrinth: 100% natural stone (tuff, andesite, deepslate, gravel) — NO bricks or polished blocks!
-        //    All ancient masonry ruins are generated cleanly via editable Jigsaw .nbt structures.
-        MaterialRule greyLabyrinth = MaterialRules.ifTrue(
-                MaterialRules.isBiome(biomes, RainbowIslandBiomes.GREY_LABYRINTH),
-                MaterialRules.sequence(
-                        MaterialRules.ifTrue(steep, MaterialRules.sequence(
-                                MaterialRules.ifTrue(aboveY95, block(Blocks.DEEPSLATE)),
-                                block(Blocks.ANDESITE)
-                        )),
-                        MaterialRules.ifTrue(onFloor, MaterialRules.ifTrue(aboveWater, MaterialRules.sequence(
-                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.GRAVEL, 0.35, 1.0), block(Blocks.GRAVEL)),
-                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CLAY_BANDS_OFFSET, 0.10, 1.0), block(Blocks.ANDESITE)),
-                                block(Blocks.TUFF)
-                        ))),
-                        MaterialRules.ifTrue(underFloor, block(Blocks.TUFF))
+        // Subterranean cave contrast: distinct underground cavern palettes beneath each biome
+        MaterialRule subterraneanCaves = MaterialRules.sequence(
+                MaterialRules.ifTrue(
+                        MaterialRules.isBiome(biomes, RainbowIslandBiomes.STARLIGHT_STRAND_BLUE, RainbowIslandBiomes.STARLIGHT_STRAND_PINK),
+                        MaterialRules.sequence(
+                                MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.45, 1.0), block(Blocks.AMETHYST_BLOCK)),
+                                MaterialRules.ifTrue(onFloor, block(Blocks.CALCITE)),
+                                MaterialRules.ifTrue(onCeiling, block(Blocks.CALCITE))
+                        )
+                ),
+                MaterialRules.ifTrue(
+                        MaterialRules.isBiome(biomes, RainbowIslandBiomes.EMBER_VALLEY_BASIN, RainbowIslandBiomes.EMBER_VALLEY_VOLCANO),
+                        MaterialRules.sequence(
+                                MaterialRules.ifTrue(onFloor, MaterialRules.sequence(
+                                        MaterialRules.ifTrue(MaterialRules.noiseCondition2d(Noises.CALCITE, 0.20, 1.0), block(Blocks.DRIPSTONE_BLOCK)),
+                                        block(Blocks.SMOOTH_BASALT)
+                                )),
+                                MaterialRules.ifTrue(onCeiling, block(Blocks.DRIPSTONE_BLOCK))
+                        )
+                ),
+                MaterialRules.ifTrue(
+                        MaterialRules.isBiome(biomes, RainbowIslandBiomes.POWDERFALL_BLUFFS),
+                        MaterialRules.sequence(
+                                MaterialRules.ifTrue(onFloor, block(McSlimeBlocks.FROZEN_STONE.get())),
+                                MaterialRules.ifTrue(onCeiling, block(McSlimeBlocks.ICY_GLACIER_STONE.get()))
+                        )
                 )
         );
 
-        return MaterialRules.ifTrue(
-                MaterialRules.abovePreliminarySurface(),
-                MaterialRules.sequence(rainbowFields, starlightStrand, emberValley, powderfallBluffs, greyLabyrinth)
+        return MaterialRules.sequence(
+                MaterialRules.ifTrue(
+                        MaterialRules.abovePreliminarySurface(),
+                        MaterialRules.sequence(rainbowFields, slimeSea, starlightBlue, starlightPink, emberBasin, emberVolcano, powderfallBluffs)
+                ),
+                MaterialRules.ifTrue(
+                        MaterialRules.not(MaterialRules.abovePreliminarySurface()),
+                        subterraneanCaves
+                )
         );
     }
 }

@@ -1,11 +1,13 @@
 {
-    "replace":  false,
-    "values":  [
-                   "minecraft:desert",
-                   "minecraft:badlands",
-                   "minecraft:eroded_badlands",
-                   "minecraft:wooded_badlands",
-                   "minecraft:savanna",
-                   "minecraft:windswept_savanna"
-               ]
+  "replace": false,
+  "values": [
+    "minecraft:desert",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:savanna",
+    "minecraft:windswept_savanna",
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink"
+  ]
 }

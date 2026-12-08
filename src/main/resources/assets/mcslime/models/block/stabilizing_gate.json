@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mcslime:block/stabilizing_gate"
+  },
+  "render_type": "minecraft:translucent"
+}

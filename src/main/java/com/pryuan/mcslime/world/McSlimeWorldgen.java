@@ -73,6 +73,12 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<LabyrinthMonolithFeature>> LABYRINTH_MONOLITH =
             FEATURE_TYPES.register("labyrinth_monolith", () -> LabyrinthMonolithFeature.CODEC);
 
+    /** Diagnostic counters (landmark census, run/mcslime_census.flag): why landmarks do or do not place. */
+    public static final java.util.Map<String, java.util.concurrent.atomic.AtomicInteger> DIAG = new java.util.concurrent.ConcurrentHashMap<>();
+    static void diag(String key) {
+        DIAG.computeIfAbsent(key, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
+    }
+
     private static boolean isWildSoil(BlockState below) {
         return below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT) || below.is(Blocks.PODZOL)
                 || below.is(Blocks.COARSE_DIRT) || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_BLOCK)
@@ -80,6 +86,8 @@ public final class McSlimeWorldgen {
                 || below.is(McSlimeBlocks.STARLIGHT_PINK_GRASS.get())
                 || below.is(McSlimeBlocks.STARLIGHT_BLUE_GRASS.get())
                 || below.is(McSlimeBlocks.EMBER_GRASS.get())
+                || below.is(McSlimeBlocks.EMBER_TEAL_GRASS.get())
+                || below.is(McSlimeBlocks.RAINBOW_GRASS_BLOCK.get())
                 || below.is(McSlimeBlocks.FROZEN_STONE.get());
     }
 
@@ -173,12 +181,13 @@ public final class McSlimeWorldgen {
                 double lx = (rx * i) / 2.0, lz = (rz * j) / 2.0;   // local footprint point, rotated into the world
                 int g = groundY(level, c.getX() + (int) Math.round(lx * cos - lz * sin),
                         c.getZ() + (int) Math.round(lx * sin + lz * cos), c.getY());
-                if (g == WATER) return null;
+                if (g == WATER) { diag("survey: water"); return null; }
                 min = Math.min(min, g);
                 max = Math.max(max, g);
             }
         }
-        return (max - min) > maxSpread ? null : new Site(min, max);
+        if ((max - min) > maxSpread) { diag("survey: too steep"); return null; }
+        return new Site(min, max);
     }
 
     /**
@@ -364,9 +373,11 @@ public final class McSlimeWorldgen {
         int reach = Math.max(Math.max(footX, footZ), Math.max(knollX, knollZ)) + 1;
         BlockPos c = turned ? clampToWritable(origin, reach, reach)
                 : clampToWritable(origin, Math.max(footX, knollX) + 1, Math.max(footZ, knollZ) + 1);
-        if (!roomyBiome(level, c, knollX, knollZ, angle)) return null;
+        diag("ground: attempts");
+        if (!roomyBiome(level, c, knollX, knollZ, angle)) { diag("ground: biome too small/mixed"); return null; }
         Site site = survey(level, c, footX, footZ, maxSpread, angle);
         if (site == null) return null;
+        diag("ground: placed");
         int topY = site.maxY() + knollHeight;
         raiseKnoll(level, random, c, knollX, knollZ, plateau, topY, angle);
         return new BlockPos(c.getX(), topY + 1, c.getZ());
@@ -478,6 +489,9 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: RainbowCalciteArchFeature");
+            // route A: on the archipelago's Rainbow island the terrain kit draws the soft rock arches itself
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.rainbowKitPaints(origin.getX(), origin.getZ())) return false;
             double heading = randomHeading(random);   // span runs along any of 24 directions
             int variant = random.nextInt(3);
             int halfSpan = (variant == 1) ? (10 + random.nextInt(2)) : (8 + random.nextInt(3));
@@ -562,6 +576,9 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: RainbowGroveFeature");
+            // route A: the terrain kit plants Rainbow's fruit groves itself, away from the spawn plateau and the routes
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.rainbowKitPaints(origin.getX(), origin.getZ())) return false;
             if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin) || isOnLandmark(level, origin)) return false;
             int style = random.nextInt(3);
             int trees = 3 + random.nextInt(3);
@@ -764,6 +781,7 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: StarlightGreatTreeFeature");
             // Great trees crown a gentle knoll; the canopy (~13) and ground paint (20) must stay writable
             origin = clampToWritable(origin, PAINT_RADIUS + 1, PAINT_RADIUS + 1);
             BlockPos grounded = groundLandmark(level, random, origin, 3, 3, 6, 8, 8, 0.35, 2 + random.nextInt(2));
@@ -838,6 +856,7 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: StarlightZoneTreeFeature");
             if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin) || isOnLandmark(level, origin)) return false;
             BlockState ground = level.getBlockState(origin.below());
             boolean isPink = ground.is(McSlimeBlocks.STARLIGHT_PINK_GRASS.get());
@@ -895,6 +914,7 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: StarlightCrystalSpireFeature");
             BlockPos grounded = groundLandmark(level, random, origin, 2, 2, 4, 5, 5, 0.4, 1 + random.nextInt(2));
             if (grounded == null) return false;
             origin = grounded;
@@ -1014,6 +1034,9 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: EmberBoulderStackFeature");
+            // the charred volcanic highland is mostly bare: only one in four placements there builds a tower
+            if (level.getBiome(origin).is(RainbowIslandBiomes.EMBER_VALLEY_VOLCANO) && random.nextInt(4) != 0) return false;
             // 0-2: tower / gate / mesa terraces; 3-4: mountain-building massif (SR2 Ember Valley ridges)
             int variant = random.nextInt(5);
             boolean massif = variant >= 3;
@@ -1101,6 +1124,7 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: EmberCypressFeature");
             Block emberGrass = McSlimeBlocks.EMBER_GRASS.get();
             int target = 1 + random.nextInt(3);
             int placed = 0;
@@ -1185,7 +1209,7 @@ public final class McSlimeWorldgen {
                     double edge = ((dx * dx) / (double) (rx * rx) + (dz * dz) / (double) (rz * rz)) / (r * r);
                     if (edge > 1.0) continue;
                     BlockPos base = center.offset(dx, 0, dz);
-                    anchorColumn(level, base, frozenStone, 40);   // overhangs become ice cliffs, never float
+                    anchorColumn(level, base, frozenStone, DEEP_ANCHOR);   // overhangs become ice cliffs; 16 deep (was 40) keeps chunk gen light
                     int top = h - (edge > 0.8 ? random.nextInt(2) : 0);
                     for (int dy = 0; dy < top; dy++) {
                         BlockState mat = (dy % 4 == 2) ? glacierStone : (edge > 0.85 && random.nextInt(5) == 0 ? packedIce : frozenStone);
@@ -1231,6 +1255,7 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: GlacialIceSpireFeature");
             double heading = randomHeading(random);   // glacier arches face any of 24 directions
             int variant = random.nextInt(5);
             if (variant >= 3) {
@@ -1341,6 +1366,7 @@ public final class McSlimeWorldgen {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+            diag("called: FrozenCubeBoulderFeature");
             BlockPos grounded = groundLandmark(level, random, origin, 5, 5, 5, 8, 8, 0.5, 1 + random.nextInt(2));
             if (grounded == null) return false;
             origin = grounded;

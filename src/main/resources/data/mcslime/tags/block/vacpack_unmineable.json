@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:story_portal",
+    "mcslime:plort_statue",
+    "mcslime:plort_door",
+    "mcslime:geyser",
+    "mcslime:aurora_bridge",
+    "mcslime:map_data_node",
+    "mcslime:labyrinth_dark_brick",
+    "mcslime:labyrinth_stone_brick",
+    "mcslime:labyrinth_pale_brick",
+    "mcslime:gilded_labyrinth_brick",
+    "mcslime:labyrinth_void_crack",
+    "mcslime:light_source",
+    "mcslime:light_orb",
+    "mcslime:stabilizing_gate",
+    "mcslime:unstable_wall",
+    "mcslime:harmonizer_gold",
+    "mcslime:harmonizer_blue",
+    "mcslime:harmonizer_red",
+    "mcslime:harmonizer_violet",
+    "mcslime:harmonizer_emerald",
+    "mcslime:energy_conduit",
+    "mcslime:tarr_growth",
+    "mcslime:prisma_core_console",
+    "mcslime:shadow_sundial_door"
+  ]
+}

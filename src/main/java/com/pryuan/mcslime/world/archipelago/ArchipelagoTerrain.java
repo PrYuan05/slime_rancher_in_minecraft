@@ -1,0 +1,307 @@
+package com.pryuan.mcslime.world.archipelago;
+
+import com.pryuan.mcslime.McSlimeConfig;
+import com.pryuan.mcslime.world.RainbowIslandBiomes;
+import com.pryuan.mcslime.world.terrain.Mat;
+import com.pryuan.mcslime.world.terrain.Sculpt;
+import com.pryuan.mcslime.world.terrain.TerrainKitBuilder;
+import com.pryuan.mcslime.world.terrain.TerrainKits;
+import com.pryuan.mcslime.world.terrain.TerrainKits.Zone;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/**
+ * Puts the SR2 zone terrain fields ({@link TerrainKits}) inside the 2,400-block archipelago.
+ *
+ * <p>{@link ArchipelagoTopology} still decides where every island, strait, coast and story anchor is.
+ * Inside each island the zone's own field takes over: Rainbow Fields' domes, slabs and terraced coves,
+ * Ember Valley's canyons and lava-crack plains, Starlight Strand's marsh and cliff islands split
+ * pink / blue along the archipelago's biome line, Powderfall's glacier walls and ice caves. Near
+ * coasts, the Conservatory plaza, the story-structure anchors and the core edge the field is blended
+ * back into the topology's own height, so straits, structures and the vanilla rim stay as they were.
+ *
+ * <p>Fields are continuous and evaluated per chunk window, so terrain lines up across chunk borders.
+ */
+public final class ArchipelagoTerrain {
+    /** World y of the kits' local y 0: puts the kits' sea level (local {@link TerrainKits#BASE}) on world sea level. */
+    public static final int BASE_Y = ArchipelagoTopology.SEA_LEVEL - TerrainKits.BASE;
+
+    /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
+    private static final int[][] ANCHORS = {
+            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}
+    };
+
+    private static volatile Bound bound;
+
+    private record Bound(long seed, TerrainKits.Field[] fields) {}
+
+    private ArchipelagoTerrain() {}
+
+    /** Binds the fields to the world seed; call when the overworld loads, before chunks generate. */
+    public static void bind(long seed) {
+        Bound b = bound;
+        if (b != null && b.seed == seed) return;
+        TerrainKits.Field[] fields = new TerrainKits.Field[Zone.values().length];
+        for (Zone z : Zone.values()) fields[z.ordinal()] = z.field(seed ^ (0x5DEECE66DL * (z.ordinal() + 1)));
+        // Rainbow Fields: limestone highland north-west past the geyser ledge, ravine + arch bridge west, hills south-east
+        // the Conservatory is gone: the kit owns the centre too and lays the empty spawn plateau (top block at
+        // CONSERVATORY_PLATEAU_Y) with its boulder rim, two gaps and three portal niches
+        ((TerrainKits.RainbowFields) fields[Zone.RAINBOW_FIELDS.ordinal()]).withLayout()
+                .withSpawnPlateau(0, 0, ArchipelagoTopology.CONSERVATORY_PLATEAU_Y - BASE_Y + 1.0);
+        // Ember Valley: amber creek valley east, teal waterfall country north (around ev_waterfall_vault), volcanic
+        // highland west of the biome split with a volcano cone between the lava cave and the labyrinth gate
+        ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])
+                .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150);
+        // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
+        ((TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()])
+                .withSide(ArchipelagoTopology::starlightSide, 1, 0)
+                .withHeart(ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z)
+                // golden heights along the north shore (z ~ 220); the Labyrinth's giant wall on the outer rim, broken
+                // open at the ss_labyrinth_rift story anchor (chunk 96, 98)
+                .withLayout(220, 2150, 96 * 16 + 8, 98 * 16 + 8);
+        // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
+        // toward the pb_saber_return anchor (8, -1720) and beyond
+        ((TerrainKits.PowderfallBluffs) fields[Zone.POWDERFALL_BLUFFS.ordinal()])
+                .withLayout(-1220, -2180, 0, -1450, 230, 120)
+                // the pb_saber_return shelf: a cliff-walled glacier summit, flush with the topology's y=108 shelf,
+                // reached at night by aurora bridges
+                .withSummit(8, -1720, 108 - BASE_Y, 92);
+        bound = new Bound(seed, fields);
+    }
+
+    public static void clear() {
+        bound = null;
+    }
+
+    public static boolean isBound() {
+        return bound != null;
+    }
+
+    /**
+     * True where Rainbow Fields' terrain kit paints the column (route A): the kit draws that land's arches, fruit
+     * groves, grass sea and flowers itself, so the older Rainbow biome landmark features step aside there.
+     */
+    public static boolean rainbowKitPaints(int x, int z) {
+        if (!isBound()) return false;
+        Zone zone = ownerZone(x, z);
+        return zone == Zone.RAINBOW_FIELDS && owns(x, z, zone);
+    }
+
+    /** The zone whose field shapes this biome's land, or null for sea / unknown. */
+    static Zone zoneOf(ResourceKey<Biome> biome) {
+        if (biome == RainbowIslandBiomes.RAINBOW_FIELDS) return Zone.RAINBOW_FIELDS;
+        if (biome == RainbowIslandBiomes.EMBER_VALLEY_BASIN || biome == RainbowIslandBiomes.EMBER_VALLEY_VOLCANO) return Zone.EMBER_VALLEY;
+        if (biome == RainbowIslandBiomes.STARLIGHT_STRAND_BLUE || biome == RainbowIslandBiomes.STARLIGHT_STRAND_PINK) return Zone.STARLIGHT_STRAND;
+        if (biome == RainbowIslandBiomes.POWDERFALL_BLUFFS) return Zone.POWDERFALL_BLUFFS;
+        return null;
+    }
+
+    static Zone zoneAt(int x, int z) {
+        Optional<ResourceKey<Biome>> b = ArchipelagoTopology.biomeAt(x, z, McSlimeConfig.isInfiniteSlimeSeaOutside());
+        return b.map(ArchipelagoTerrain::zoneOf).orElse(null);
+    }
+
+    /**
+     * The zone that paints a column: its own zone, or for island fringe land past the biome line (beaches and
+     * coast slopes in the slime-sea biome) the zone of the nearest island biome within 48 blocks. Without this
+     * those fringe columns kept the topology's vanilla stone, andesite and ore surface.
+     */
+    static Zone ownerZone(int x, int z) {
+        Zone zone = zoneAt(x, z);
+        if (zone != null) return zone;
+        if (topologyY(x, z) < ArchipelagoTopology.SEA_LEVEL - 6) return null;
+        for (int d = 12; d <= 48; d += 12) {
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4;
+                Zone near = zoneAt(x + (int) Math.round(Math.cos(a) * d), z + (int) Math.round(Math.sin(a) * d));
+                if (near != null) return near;
+            }
+        }
+        return null;
+    }
+
+    private static double smoothstep(double a, double b, double x) {
+        double t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Topology surface y (top solid block) at a column. */
+    private static int topologyY(int x, int z) {
+        OptionalInt y = ArchipelagoTopology.targetSurfaceY(x, z, McSlimeConfig.isInfiniteSlimeSeaOutside());
+        return y.isPresent() ? y.getAsInt() : ArchipelagoTopology.SEA_LEVEL - 10;
+    }
+
+    /**
+     * How much of a column belongs to the zone field (1) rather than the topology height (0): fades out
+     * at coasts, around the Conservatory and story anchors, and toward the core edge.
+     */
+    static double weight(int x, int z, Zone zone) {
+        if (zone == null || zoneAt(x, z) != zone) return 0;
+        int ty = topologyY(x, z);
+        double w = smoothstep(ArchipelagoTopology.SEA_LEVEL + 1, ArchipelagoTopology.SEA_LEVEL + 8, ty);
+        if (w <= 0) return 0;
+        double r = Math.hypot(x, z);
+        // (no Conservatory fade any more: Rainbow Fields' kit lays the spawn plateau itself)
+        w *= 1 - smoothstep(ArchipelagoTopology.CORE_BLEND_START - 150, ArchipelagoTopology.CORE_BLEND_START, r);
+        for (int[] a : ANCHORS) {
+            double d = Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8));
+            if (d < 100) w *= smoothstep(44, 100, d);
+        }
+        return w;
+    }
+
+    /**
+     * True when the zone kit paints this column. That is every island column down into the shallows, not
+     * only where the field shapes the height ({@link #weight} > 0): where the weight is 0 the kit just
+     * follows the topology height with its own materials. Otherwise the topology's stone and surface rules
+     * show through at beaches and around anchors, and alternate with kit columns block by block.
+     */
+    static boolean owns(int x, int z, Zone zone) {
+        if (zone == null) return false;
+        double r = Math.hypot(x, z);
+        if (r >= ArchipelagoTopology.CORE_BLEND_START) return false;
+        return topologyY(x, z) >= ArchipelagoTopology.SEA_LEVEL - 6;
+    }
+
+    private static Sculpt.Feather feather(Zone zone) {
+        return new Sculpt.Feather() {
+            @Override
+            public double weight(int x, int z) {
+                return ArchipelagoTerrain.weight(x, z, zone);
+            }
+
+            @Override
+            public double worldHeight(int x, int z) {
+                return topologyY(x, z) - BASE_Y + 1.0;
+            }
+
+            @Override
+            public double worldWater(int x, int z) {
+                return topologyY(x, z) < ArchipelagoTopology.SEA_LEVEL ? ArchipelagoTopology.SEA_LEVEL - BASE_Y : -1;
+            }
+        };
+    }
+
+    // ------------------------------------------------------------------ chunk generation
+
+    /**
+     * Replaces the topology fill with zone terrain in every column of the chunk that a zone field owns.
+     * Runs after the surface and carver steps: in 26.3 the surface material system repaints every
+     * non-air block, plants included, so running before it turned kit grass tufts into grass blocks one
+     * block up (random 1-block steps) and capped tree crowns with grass.
+     */
+    public static void sculptChunk(ChunkAccess chunk) {
+        Bound b = bound;
+        if (b == null) return;
+        int cx0 = chunk.getPos().getMinBlockX(), cz0 = chunk.getPos().getMinBlockZ();
+        Zone[] owner = new Zone[256];
+        boolean any = false;
+        for (int i = 0; i < 256; i++) {
+            int x = cx0 + (i & 15), z = cz0 + (i >> 4);
+            Zone zone = ownerZone(x, z);
+            if (owns(x, z, zone)) {
+                owner[i] = zone;
+                any = true;
+            }
+        }
+        if (!any) return;
+        sculptOwned(chunk, b, owner, cx0, cz0);
+    }
+
+    private static void sculptOwned(ChunkAccess chunk, Bound b, Zone[] owner, int cx0, int cz0) {
+        Map<Mat, BlockState> pal = TerrainKitBuilder.palette();
+        BlockState sea = ArchipelagoHeightShaper.getSeaBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
+        Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap worldSurface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+        BlockPos.MutableBlockPos pp = new BlockPos.MutableBlockPos();
+        int top = Math.min(chunk.getMaxY(), BASE_Y + TerrainKits.HEIGHT - 1);
+        for (Zone zone : Zone.values()) {
+            boolean present = false;
+            for (Zone z : owner) {
+                if (z == zone) {
+                    present = true;
+                    break;
+                }
+            }
+            if (!present) continue;
+            Sculpt s = b.fields[zone.ordinal()].sculpt(cx0, cz0, cx0 + 15, cz0 + 15, feather(zone));
+            for (int i = 0; i < 256; i++) {
+                if (owner[i] != zone) continue;
+                int lx = i & 15, lz = i >> 4, x = cx0 + lx, z = cz0 + lz;
+                // clear anything the topology fill left above the kit box
+                for (int y = worldSurface.getFirstAvailable(lx, lz); y > top; y--) set(chunk, lx, y, lz, air, oceanFloor, worldSurface);
+                for (int y = top; y >= BASE_Y; y--) {
+                    Mat m = s.get(x, y - BASE_Y, z);
+                    BlockState st = m == Mat.WATER && y <= ArchipelagoTopology.SEA_LEVEL ? sea : pal.get(m);
+                    set(chunk, lx, y, lz, st, oceanFloor, worldSurface);
+                    if (!st.getFluidState().isEmpty()) {
+                        pp.set(x, y, z);
+                        chunk.markPosForPostProcessing(pp);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void set(ChunkAccess chunk, int lx, int y, int lz, BlockState st, Heightmap a, Heightmap b) {
+        if (y < chunk.getMinY() || y > chunk.getMaxY()) return;
+        LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+        int sy = SectionPos.sectionRelative(y);
+        if (section.getBlockState(lx, sy, lz) != st) section.setBlockState(lx, sy, lz, st, false);
+        a.update(lx, y, lz, st);
+        b.update(lx, y, lz, st);
+    }
+
+    // ------------------------------------------------------------------ height queries
+
+    /** True inside Powderfall's thawed hot-spring oasis (used to keep snow and ice out of it). */
+    public static boolean isWarmOasis(int x, int z) {
+        Bound b = bound;
+        if (b == null) return false;
+        return ((TerrainKits.PowderfallBluffs) b.fields[Zone.POWDERFALL_BLUFFS.ordinal()]).inWarmOasis(x, z);
+    }
+
+    /** Curtain wall / plateau landform on a column the zone terrain owns, or null (used by the dev capture). */
+    public static com.pryuan.mcslime.world.terrain.Landforms.Kind landformAt(int x, int z) {
+        Bound b = bound;
+        if (b == null) return null;
+        Zone zone = ownerZone(x, z);
+        if (!owns(x, z, zone)) return null;
+        return b.fields[zone.ordinal()].landform(x, z);
+    }
+
+    /**
+     * Fills {@code out} (indexed from {@code minY}) with the zone terrain of one column and returns true,
+     * or returns false when the topology alone shapes this column.
+     */
+    public static boolean column(int x, int z, int minY, BlockState defaultSolid, BlockState[] out) {
+        Bound b = bound;
+        if (b == null) return false;
+        Zone zone = ownerZone(x, z);
+        if (!owns(x, z, zone)) return false;
+        Mat[] col = new Mat[TerrainKits.HEIGHT];
+        b.fields[zone.ordinal()].column(x, z, feather(zone), col);
+        Map<Mat, BlockState> pal = TerrainKitBuilder.palette();
+        BlockState sea = ArchipelagoHeightShaper.getSeaBlockState();
+        for (int i = 0; i < out.length; i++) {
+            int y = minY + i;
+            int ly = y - BASE_Y;
+            if (ly < 0) out[i] = defaultSolid;
+            else if (ly >= TerrainKits.HEIGHT) out[i] = Blocks.AIR.defaultBlockState();
+            else out[i] = col[ly] == Mat.WATER && y <= ArchipelagoTopology.SEA_LEVEL ? sea : pal.get(col[ly]);
+        }
+        return true;
+    }
+}

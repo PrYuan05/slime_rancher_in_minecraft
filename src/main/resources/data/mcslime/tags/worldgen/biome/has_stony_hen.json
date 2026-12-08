@@ -1,12 +1,16 @@
 {
-    "replace":  false,
-    "values":  [
-                   "minecraft:windswept_hills",
-                   "minecraft:windswept_gravelly_hills",
-                   "minecraft:stony_peaks",
-                   "minecraft:jagged_peaks",
-                   "minecraft:stony_shore",
-                   "minecraft:savanna_plateau",
-                   "mcslime:rainbow_fields"
-               ]
+  "replace": false,
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:stony_shore",
+    "minecraft:savanna_plateau",
+    "mcslime:rainbow_fields",
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink",
+    "mcslime:ember_valley_basin",
+    "mcslime:ember_valley_volcano"
+  ]
 }

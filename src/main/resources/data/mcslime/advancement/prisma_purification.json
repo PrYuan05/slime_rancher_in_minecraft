@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "mcslime:prisma_core_trophy"
+    },
+    "title": {
+      "translate": "advancement.mcslime.prisma_purification.title"
+    },
+    "description": {
+      "translate": "advancement.mcslime.prisma_purification.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "mcslime:root",
+  "criteria": {
+    "get_trophy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mcslime:prisma_core_trophy"
+          }
+        ]
+      }
+    }
+  }
+}

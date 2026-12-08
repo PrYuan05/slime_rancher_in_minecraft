@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,activated=false": {
+      "model": "mcslime:block/plort_statue_idle"
+    },
+    "facing=east,activated=false": {
+      "model": "mcslime:block/plort_statue_idle",
+      "y": 90
+    },
+    "facing=south,activated=false": {
+      "model": "mcslime:block/plort_statue_idle",
+      "y": 180
+    },
+    "facing=west,activated=false": {
+      "model": "mcslime:block/plort_statue_idle",
+      "y": 270
+    },
+    "facing=north,activated=true": {
+      "model": "mcslime:block/plort_statue_active"
+    },
+    "facing=east,activated=true": {
+      "model": "mcslime:block/plort_statue_active",
+      "y": 90
+    },
+    "facing=south,activated=true": {
+      "model": "mcslime:block/plort_statue_active",
+      "y": 180
+    },
+    "facing=west,activated=true": {
+      "model": "mcslime:block/plort_statue_active",
+      "y": 270
+    }
+  }
+}

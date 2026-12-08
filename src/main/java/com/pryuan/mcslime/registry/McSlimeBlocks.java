@@ -202,6 +202,9 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
     public static final DeferredBlock<Block> EMBER_GRASS = BLOCKS.registerSimpleBlock("ember_grass",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(0.6F).sound(SoundType.GRASS));
+    /** Ember Valley's northern waterfall country: teal grass (#2AA198) on ember soil. */
+    public static final DeferredBlock<Block> EMBER_TEAL_GRASS = BLOCKS.registerSimpleBlock("ember_teal_grass",
+            p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.6F).sound(SoundType.GRASS));
     public static final DeferredBlock<Block> EMBER_CYPRESS_LEAVES = BLOCKS.registerSimpleBlock("ember_cypress_leaves",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(0.2F).sound(SoundType.GRASS).noOcclusion());
     public static final DeferredBlock<Block> FROZEN_STONE = BLOCKS.registerSimpleBlock("frozen_stone",
@@ -210,6 +213,144 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.ICE).strength(1.2F, 4.0F).sound(SoundType.GLASS).friction(0.88F));
     public static final DeferredBlock<Block> FROZEN_STONE_BRICKS = BLOCKS.registerSimpleBlock("frozen_stone_bricks",
             p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<com.pryuan.mcslime.block.SlimeSeaFluid.SlimeSeaLiquidBlock> SLIME_SEA =
+            BLOCKS.registerBlock("slime_sea", com.pryuan.mcslime.block.SlimeSeaFluid.SlimeSeaLiquidBlock::new);
+
+    // Rainbow Fields 2D-tinted grass blocks & foliage
+    public static final DeferredBlock<com.pryuan.mcslime.block.RainbowGrassBlock> RAINBOW_GRASS_BLOCK =
+            BLOCKS.registerBlock("rainbow_grass_block",
+                    p -> new com.pryuan.mcslime.block.RainbowGrassBlock(
+                            p.mapColor(MapColor.GRASS).randomTicks().strength(0.6F).sound(SoundType.GRASS)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.RainbowShortGrassBlock> RAINBOW_SHORT_GRASS =
+            BLOCKS.registerBlock("rainbow_short_grass",
+                    p -> new com.pryuan.mcslime.block.RainbowShortGrassBlock(
+                            p.mapColor(MapColor.PLANT).replaceable().noCollision().instabreak()
+                                    .sound(SoundType.GRASS)
+                                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XYZ)
+                                    .ignitedByLava()
+                                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.RainbowTallGrassBlock> RAINBOW_TALL_GRASS =
+            BLOCKS.registerBlock("rainbow_tall_grass",
+                    p -> new com.pryuan.mcslime.block.RainbowTallGrassBlock(
+                            p.mapColor(MapColor.PLANT).replaceable().noCollision().instabreak()
+                                    .sound(SoundType.GRASS)
+                                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                                    .ignitedByLava()
+                                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+
+    // M2 Story Exploration & Puzzle Blocks (Unmineable)
+    public static final DeferredBlock<com.pryuan.mcslime.block.StoryPortalBlock> STORY_PORTAL =
+            BLOCKS.registerBlock("story_portal", com.pryuan.mcslime.block.StoryPortalBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatueBlock> PLORT_STATUE =
+            BLOCKS.registerBlock("plort_statue", com.pryuan.mcslime.block.PlortStatueBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.PlortDoorBlock> PLORT_DOOR =
+            BLOCKS.registerBlock("plort_door", com.pryuan.mcslime.block.PlortDoorBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.GeyserBlock> GEYSER =
+            BLOCKS.registerBlock("geyser", com.pryuan.mcslime.block.GeyserBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.AuroraBridgeBlock> AURORA_BRIDGE =
+            BLOCKS.registerBlock("aurora_bridge", com.pryuan.mcslime.block.AuroraBridgeBlock::new);
+    // --- route A terrain (terrain session): Rainbow Fields surface blocks, Gordo geyser, spawn plateau guide beacon
+    public static final DeferredBlock<Block> SR2_SOIL = BLOCKS.registerSimpleBlock("sr2_soil",
+            p -> p.mapColor(MapColor.DIRT).strength(0.5F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK_LIGHT = BLOCKS.registerSimpleBlock("sr2_soft_rock_light",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK = BLOCKS.registerSimpleBlock("sr2_soft_rock",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK_DARK = BLOCKS.registerSimpleBlock("sr2_soft_rock_dark",
+            p -> p.mapColor(MapColor.COLOR_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_SANDSTONE = BLOCKS.registerSimpleBlock("sr2_sandstone",
+            p -> p.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_SAND = BLOCKS.registerSimpleBlock("sr2_sand",
+            p -> p.mapColor(MapColor.SAND).strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<com.pryuan.mcslime.block.GordoGeyserBlock> GORDO_GEYSER =
+            BLOCKS.registerBlock("gordo_geyser", com.pryuan.mcslime.block.GordoGeyserBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.GuideBeaconBlock> GUIDE_BEACON =
+            BLOCKS.registerBlock("guide_beacon", com.pryuan.mcslime.block.GuideBeaconBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.MapDataNodeBlock> MAP_DATA_NODE =
+            BLOCKS.registerBlock("map_data_node", com.pryuan.mcslime.block.MapDataNodeBlock::new);
+
+    // M2 Non-Tinted Signature SR2 Flora & Trees
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> REDWOOD_LOG =
+            BLOCKS.registerBlock("redwood_log",
+                    p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                            p.mapColor(MapColor.TERRACOTTA_RED).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<Block> REDWOOD_LEAVES =
+            BLOCKS.registerSimpleBlock("redwood_leaves",
+                    p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> AURORA_PINE_LOG =
+            BLOCKS.registerBlock("aurora_pine_log",
+                    p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                            p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0F).sound(SoundType.WOOD).lightLevel(s -> 4)));
+    public static final DeferredBlock<Block> AURORA_PINE_LEAVES =
+            BLOCKS.registerSimpleBlock("aurora_pine_leaves",
+                    p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s -> 9));
+    public static final DeferredBlock<Block> AURORA_FLOWER =
+            BLOCKS.registerSimpleBlock("aurora_flower",
+                    p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 9));
+    public static final DeferredBlock<Block> STARLIGHT_GLOW_SHROOM_BLUE =
+            BLOCKS.registerSimpleBlock("starlight_glow_shroom_blue",
+                    p -> p.mapColor(MapColor.COLOR_BLUE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 10));
+    public static final DeferredBlock<Block> STARLIGHT_GLOW_SHROOM_PINK =
+            BLOCKS.registerSimpleBlock("starlight_glow_shroom_pink",
+                    p -> p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 10));
+    public static final DeferredBlock<Block> STAR_BLOOM_FLOWER =
+            BLOCKS.registerSimpleBlock("star_bloom_flower",
+                    p -> p.mapColor(MapColor.COLOR_MAGENTA).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 6));
+    public static final DeferredBlock<Block> EMBER_SPIKE_FLOWER =
+            BLOCKS.registerSimpleBlock("ember_spike_flower",
+                    p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 5));
+    public static final DeferredBlock<Block> GIANT_LILYPAD =
+            BLOCKS.registerSimpleBlock("giant_lilypad",
+                    p -> p.mapColor(MapColor.PLANT).strength(0.4F).sound(SoundType.LILY_PAD));
+
+    // M3 Grey Labyrinth Gray-to-Gilded Stone Bricks & Void Crack (Unmineable)
+    public static final DeferredBlock<Block> LABYRINTH_DARK_BRICK =
+            BLOCKS.registerSimpleBlock("labyrinth_dark_brick",
+                    p -> p.mapColor(MapColor.DEEPSLATE).strength(-1.0F, 3600000.0F).sound(SoundType.DEEPSLATE_BRICKS));
+    public static final DeferredBlock<Block> LABYRINTH_STONE_BRICK =
+            BLOCKS.registerSimpleBlock("labyrinth_stone_brick",
+                    p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> LABYRINTH_PALE_BRICK =
+            BLOCKS.registerSimpleBlock("labyrinth_pale_brick",
+                    p -> p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> GILDED_LABYRINTH_BRICK =
+            BLOCKS.registerSimpleBlock("gilded_labyrinth_brick",
+                    p -> p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.GILDED_BLACKSTONE).lightLevel(s -> 7));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthVoidCrackBlock> LABYRINTH_VOID_CRACK =
+            BLOCKS.registerBlock("labyrinth_void_crack", com.pryuan.mcslime.block.LabyrinthVoidCrackBlock::new);
+
+    // M4 Radiant Beams, Stabilizing Gate, Unstable Wall, 5 Harmonizers, Purification & Shadow Sundial Doors
+    public static final DeferredBlock<com.pryuan.mcslime.block.LightSourceBlock> LIGHT_SOURCE =
+            BLOCKS.registerBlock("light_source", com.pryuan.mcslime.block.LightSourceBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.RadiantProjectorBlock> RADIANT_PROJECTOR =
+            BLOCKS.registerBlock("radiant_projector", com.pryuan.mcslime.block.RadiantProjectorBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LightOrbBlock> LIGHT_ORB =
+            BLOCKS.registerBlock("light_orb", com.pryuan.mcslime.block.LightOrbBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.StabilizingGateBlock> STABILIZING_GATE =
+            BLOCKS.registerBlock("stabilizing_gate", com.pryuan.mcslime.block.StabilizingGateBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.UnstableWallBlock> UNSTABLE_WALL =
+            BLOCKS.registerBlock("unstable_wall", com.pryuan.mcslime.block.UnstableWallBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_GOLD =
+            BLOCKS.registerBlock("harmonizer_gold", p -> new com.pryuan.mcslime.block.HarmonizerBlock("gold", MapColor.GOLD, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_BLUE =
+            BLOCKS.registerBlock("harmonizer_blue", p -> new com.pryuan.mcslime.block.HarmonizerBlock("blue", MapColor.COLOR_BLUE, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_RED =
+            BLOCKS.registerBlock("harmonizer_red", p -> new com.pryuan.mcslime.block.HarmonizerBlock("red", MapColor.COLOR_RED, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_VIOLET =
+            BLOCKS.registerBlock("harmonizer_violet", p -> new com.pryuan.mcslime.block.HarmonizerBlock("violet", MapColor.COLOR_PURPLE, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_EMERALD =
+            BLOCKS.registerBlock("harmonizer_emerald", p -> new com.pryuan.mcslime.block.HarmonizerBlock("emerald", MapColor.EMERALD, p));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EnergyConduitBlock> ENERGY_CONDUIT =
+            BLOCKS.registerBlock("energy_conduit", com.pryuan.mcslime.block.EnergyConduitBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.TarrGrowthBlock> TARR_GROWTH =
+            BLOCKS.registerBlock("tarr_growth", com.pryuan.mcslime.block.TarrGrowthBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.PrismaCoreConsoleBlock> PRISMA_CORE_CONSOLE =
+            BLOCKS.registerBlock("prisma_core_console", com.pryuan.mcslime.block.PrismaCoreConsoleBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.PrismaCoreTrophyBlock> PRISMA_CORE_TROPHY =
+            BLOCKS.registerBlock("prisma_core_trophy", com.pryuan.mcslime.block.PrismaCoreTrophyBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.ShadowSundialDoorBlock> SHADOW_SUNDIAL_DOOR =
+            BLOCKS.registerBlock("shadow_sundial_door", com.pryuan.mcslime.block.ShadowSundialDoorBlock::new);
 
     private McSlimeBlocks() {}
 }

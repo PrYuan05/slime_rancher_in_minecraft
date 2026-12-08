@@ -1,0 +1,182 @@
+package com.pryuan.mcslime.mechanic.disruption;
+
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.network.SyncDisruptionPayload;
+import com.pryuan.mcslime.progression.ProgressionSavedData;
+import com.pryuan.mcslime.registry.McSlimeDataComponents;
+import com.pryuan.mcslime.world.RainbowIslandBiomes;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Manages the Grey Labyrinth Prisma Disruption cycle (IDLE 9600..14400 <-> ACTIVE 4800 ticks),
+ * 100-tick bucketed unstable item expiration, 20-tick decay sweep, and damage-induced item ejection.
+ */
+public final class PrismaDisruptionManager {
+    public static final int IDLE_MIN_TICKS = 9600;
+    public static final int IDLE_MAX_TICKS = 14400;
+    public static final int ACTIVE_DURATION_TICKS = 4800;
+    public static final long UNSTABLE_LIFETIME_TICKS = 1200L;
+    public static final long BUCKET_TICKS = 100L;
+
+    public static final List<Identifier> ELIGIBLE_ZONES = List.of(
+            RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY.identifier(),
+            RainbowIslandBiomes.LABYRINTH_WATERWORKS.identifier(),
+            RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS.identifier(),
+            RainbowIslandBiomes.LABYRINTH_DREAM_LAND.identifier(),
+            RainbowIslandBiomes.LABYRINTH_TERRARIUM.identifier()
+    );
+
+    private PrismaDisruptionManager() {}
+
+    /**
+     * Rounds {@code gameTime + 1200} up to the next 100-tick boundary so unstable items
+     * collected within the same 5-second window stack seamlessly.
+     */
+    public static long bucketedExpireTick(long gameTime) {
+        return ((gameTime + UNSTABLE_LIFETIME_TICKS + (BUCKET_TICKS - 1L)) / BUCKET_TICKS) * BUCKET_TICKS;
+    }
+
+    public static Identifier pickNextZone(Identifier lastZone, RandomSource rng) {
+        List<Identifier> candidates = new ArrayList<>();
+        for (Identifier id : ELIGIBLE_ZONES) {
+            if (!id.equals(lastZone)) candidates.add(id);
+        }
+        return candidates.get(rng.nextInt(candidates.size()));
+    }
+
+    public static void markUnstable(ItemStack stack, long gameTime) {
+        if (stack.isEmpty()) return;
+        stack.set(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get(), bucketedExpireTick(gameTime));
+    }
+
+    public static boolean isUnstable(ItemStack stack) {
+        return !stack.isEmpty() && stack.has(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get());
+    }
+
+    public static boolean isExpired(ItemStack stack, long gameTime) {
+        if (stack.isEmpty()) return false;
+        Long expire = stack.get(McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get());
+        return expire != null && gameTime >= expire;
+    }
+
+    public static void tickServer(ServerLevel level) {
+        // Advance disruption state machine once per tick on Overworld
+        if (level == level.getServer().overworld()) {
+            advanceDisruptionCycle(level);
+        }
+        // Sweep expired unstable items every 20 ticks in any level with players
+        long now = level.getGameTime();
+        if (now % 20L == 0L) {
+            sweepExpiredItems(level, now);
+        }
+    }
+
+    private static void advanceDisruptionCycle(ServerLevel overworld) {
+        ProgressionSavedData data = ProgressionSavedData.get(overworld);
+        if (data.isLabyrinthStabilized() && !data.isManualReplayDisruption()) {
+            if (data.isDisruptionActive()) {
+                data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, IDLE_MIN_TICKS);
+                SyncDisruptionPayload.broadcastToLabyrinth(overworld);
+            }
+            return;
+        }
+        if (!data.advanceDisruptionTimer(1)) {
+            return;
+        }
+        RandomSource rng = overworld.getRandom();
+        if (data.isDisruptionActive()) {
+            int nextIdle = IDLE_MIN_TICKS + rng.nextInt(IDLE_MAX_TICKS - IDLE_MIN_TICKS + 1);
+            data.setLastZoneId(data.getActiveZoneId());
+            data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, nextIdle);
+        } else {
+            Identifier nextZone = pickNextZone(data.getLastZoneId(), rng);
+            data.setLastZoneId(nextZone);
+            data.setDisruptionState(true, nextZone, ACTIVE_DURATION_TICKS);
+        }
+        SyncDisruptionPayload.broadcastToLabyrinth(overworld);
+    }
+
+    public static int sweepExpiredItems(ServerLevel level, long now) {
+        int removed = 0;
+        for (ServerPlayer sp : level.players()) {
+            for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+                ItemStack st = sp.getInventory().getItem(i);
+                if (isExpired(st, now)) {
+                    removed += st.getCount();
+                    sp.getInventory().setItem(i, ItemStack.EMPTY);
+                    level.sendParticles(ParticleTypes.WITCH, sp.getX(), sp.getY() + 1.0, sp.getZ(), 10, 0.4, 0.4, 0.4, 0.04);
+                }
+            }
+            // Also sweep dropped unstable ItemEntities around each player
+            AABB box = sp.getBoundingBox().inflate(48.0D);
+            for (ItemEntity ie : level.getEntitiesOfClass(ItemEntity.class, box)) {
+                if (isExpired(ie.getItem(), now)) {
+                    removed += ie.getItem().getCount();
+                    level.sendParticles(ParticleTypes.WITCH, ie.getX(), ie.getY() + 0.25, ie.getZ(), 8, 0.2, 0.2, 0.2, 0.03);
+                    ie.discard();
+                }
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * Ejects 1 to 3 unstable items horizontally with {@code pickupDelay=30} when a player takes damage.
+     */
+    public static int ejectUnstableOnDamage(ServerLevel level, ServerPlayer player) {
+        List<Integer> unstableSlots = new ArrayList<>();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (isUnstable(player.getInventory().getItem(i))) {
+                unstableSlots.add(i);
+            }
+        }
+        if (unstableSlots.isEmpty()) return 0;
+
+        RandomSource rng = level.getRandom();
+        int toEject = 1 + rng.nextInt(3); // 1..3 items
+        int ejected = 0;
+        while (ejected < toEject && !unstableSlots.isEmpty()) {
+            int listIdx = rng.nextInt(unstableSlots.size());
+            int slot = unstableSlots.get(listIdx);
+            ItemStack st = player.getInventory().getItem(slot);
+            if (st.isEmpty()) {
+                unstableSlots.remove(listIdx);
+                continue;
+            }
+            ItemStack single = st.split(1);
+            if (st.isEmpty()) {
+                player.getInventory().setItem(slot, ItemStack.EMPTY);
+                unstableSlots.remove(listIdx);
+            }
+            double angle = rng.nextDouble() * Math.PI * 2.0;
+            ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.9, player.getZ(), single);
+            drop.setDeltaMovement(Math.cos(angle) * 0.38, 0.26, Math.sin(angle) * 0.38);
+            drop.setPickUpDelay(30);
+            level.addFreshEntity(drop);
+            ejected++;
+        }
+        if (ejected > 0) {
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.85F, 1.3F);
+            level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 0.9, player.getZ(), 12, 0.35, 0.35, 0.35, 0.05);
+        }
+        return ejected;
+    }
+
+    public static boolean isDisruptedLabyrinthBiome(ServerLevel level, Identifier biomeId) {
+        if (!LabyrinthDimension.isLabyrinth(level)) return false;
+        ProgressionSavedData data = ProgressionSavedData.get(level);
+        return data.isDisruptionActive() && data.getActiveZoneId().equals(biomeId);
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mcslime:block/rainbow_tall_grass_top"
+  }
+}

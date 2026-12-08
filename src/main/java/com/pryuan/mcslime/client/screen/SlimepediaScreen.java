@@ -2,15 +2,19 @@ package com.pryuan.mcslime.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pryuan.mcslime.client.SrDraw;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog;
 import com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Entry;
 import com.pryuan.mcslime.slimepedia.SlimepediaEntryCatalog.Tab;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -37,6 +41,8 @@ public class SlimepediaScreen extends Screen {
     private Tab tab = lastTab;
     private int page;
     private double scroll;
+    private boolean draggingScroll;
+    private long lastSliderSoundMs;
 
     // layout
     private int L, T, W, H, tabY, gx, gy, gridW, rows, perPage, dx, dy, dw, bottom;
@@ -73,11 +79,31 @@ public class SlimepediaScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        if (data == null) data = SlimepediaEntryCatalog.build();
+        boolean firstOpen = (data == null);
+        if (firstOpen) data = SlimepediaEntryCatalog.build();
         layout();
         page = sel() / perPage;
         cached = null;
         hoverCached = null;
+        if (firstOpen) playUiSound(McSlimeSounds.SLIMEPEDIA_OPEN.get(), 1.0F);
+    }
+
+    @Override
+    public void onClose() {
+        playUiSound(McSlimeSounds.SLIMEPEDIA_CLOSE.get(), 1.0F);
+        super.onClose();
+    }
+
+    private static void playUiSound(SoundEvent sound, float pitch) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
+    }
+
+    private void playSliderTick() {
+        long now = System.currentTimeMillis();
+        if (now - lastSliderSoundMs >= 65L) {
+            lastSliderSoundMs = now;
+            playUiSound(McSlimeSounds.SLIMEPEDIA_SLIDER.get(), 1.05F);
+        }
     }
 
     private List<Entry> entries() { return data.get(tab); }
@@ -121,6 +147,7 @@ public class SlimepediaScreen extends Screen {
         page = sel() / perPage;
         scroll = 0;
         cached = null;
+        playUiSound(McSlimeSounds.UI_CLICK.get(), 1.08F);
     }
 
     private void select(int index) {
@@ -131,10 +158,15 @@ public class SlimepediaScreen extends Screen {
         page = index / perPage;
         scroll = 0;
         cached = null;
+        playUiSound(McSlimeSounds.UI_CLICK.get(), 1.0F);
     }
 
     private void setPage(int p) {
-        page = Math.floorMod(p, pages());
+        int next = Math.floorMod(p, pages());
+        if (next != page) {
+            page = next;
+            playUiSound(McSlimeSounds.UI_CLICK.get(), 0.95F);
+        }
     }
 
     // ------------------------------------------------------------------ detail layout cache
@@ -206,8 +238,20 @@ public class SlimepediaScreen extends Screen {
         int k = e.key();
         if (k == InputConstants.KEY_LEFT || k == InputConstants.KEY_A) { select(sel() - 1); return true; }
         if (k == InputConstants.KEY_RIGHT || k == InputConstants.KEY_D) { select(sel() + 1); return true; }
-        if (k == InputConstants.KEY_UP || k == InputConstants.KEY_W) { scroll -= 12; clampScroll(); return true; }
-        if (k == InputConstants.KEY_DOWN || k == InputConstants.KEY_S) { scroll += 12; clampScroll(); return true; }
+        if (k == InputConstants.KEY_UP || k == InputConstants.KEY_W) {
+            double before = scroll;
+            scroll -= 12;
+            clampScroll();
+            if (scroll != before) playSliderTick();
+            return true;
+        }
+        if (k == InputConstants.KEY_DOWN || k == InputConstants.KEY_S) {
+            double before = scroll;
+            scroll += 12;
+            clampScroll();
+            if (scroll != before) playSliderTick();
+            return true;
+        }
         if (k == InputConstants.KEY_PAGEUP) { setPage(page - 1); return true; }
         if (k == InputConstants.KEY_PAGEDOWN) { setPage(page + 1); return true; }
         if (k == InputConstants.KEY_TAB) {
@@ -235,14 +279,50 @@ public class SlimepediaScreen extends Screen {
                 if (mx >= px0 + p * 9 - 1 && mx < px0 + p * 9 + 8) { setPage(p); return true; }
             }
         }
+        int viewH = viewH();
+        if (contentH > viewH && mx >= dx + dw - 10 && mx <= dx + dw && my >= viewY0 && my <= bottom - 4) {
+            draggingScroll = true;
+            updateScrollFromMouse(my);
+            playSliderTick();
+            return true;
+        }
         return super.mouseClicked(e, dbl);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent e, double dxMouse, double dyMouse) {
+        if (draggingScroll && contentH > viewH()) {
+            double before = scroll;
+            updateScrollFromMouse(e.y());
+            if (Math.abs(scroll - before) >= 1.5) playSliderTick();
+            return true;
+        }
+        return super.mouseDragged(e, dxMouse, dyMouse);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent e) {
+        draggingScroll = false;
+        return super.mouseReleased(e);
+    }
+
+    private void updateScrollFromMouse(double my) {
+        int vy0 = viewY0;
+        int vy1 = bottom - 4;
+        int viewH = vy1 - vy0;
+        if (contentH <= viewH || viewH <= 0) return;
+        double ratio = Mth.clamp((my - vy0) / (double) viewH, 0.0, 1.0);
+        scroll = ratio * (contentH - viewH);
+        clampScroll();
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         if (mx >= dx && mx <= dx + dw && my >= dy && my <= bottom) {
+            double before = scroll;
             scroll -= sy * 14;
             clampScroll();
+            if (scroll != before) playSliderTick();
             return true;
         }
         if (mx >= gx && mx <= gx + gridW && my >= gy && my <= pagerY() + 6) {

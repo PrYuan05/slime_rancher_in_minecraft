@@ -53,6 +53,7 @@ public class GordoSlimeEntity extends Mob {
     /** Client-only hook populated by McSlimeClient to manage non-overlapping spatial Gordo aura audio. */
     public static java.util.function.Consumer<GordoSlimeEntity> CLIENT_AURA_TICK = g -> {};
     public int clientFeedAnimTicks = 0;
+    private String linkId = "";
 
     public GordoSlimeEntity(EntityType<? extends GordoSlimeEntity> type, Level level) {
         super(type, level);
@@ -107,10 +108,13 @@ public class GordoSlimeEntity extends Mob {
             case FLUTTER -> 15;
             case TANGLE -> 25;
             case HUNTER, HONEY, RINGTAIL, ANGLER, BATTY, BOOM, CRYSTAL, ROCK, TABBY, TWIN,
-                 DERVISH, RAD, QUANTUM, MOSAIC -> 50;
+                 DERVISH, RAD, QUANTUM, MOSAIC, SABER -> 50;
             default -> 30;
         };
     }
+
+    public String getLinkId() { return linkId; }
+    public void setLinkId(String linkId) { this.linkId = linkId == null ? "" : linkId.trim(); }
     public int getFedCount() { return entityData.get(DATA_FED); }
     public void setFedCount(int fed) { entityData.set(DATA_FED, fed); }
     public int getFedGoal() { return entityData.get(DATA_GOAL); }
@@ -264,6 +268,7 @@ public class GordoSlimeEntity extends Mob {
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.0, getZ(), new ItemStack(McSlimeItems.GOLD_PLORT.get(), 8)));
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.2, getZ(), new ItemStack(net.minecraft.world.item.Items.EMERALD, 12)));
             level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 1.2, getZ(), 40, 1.0, 1.0, 1.0, 0.2);
+            unlockLinkIfPresent(level);
             this.discard();
             return;
         }
@@ -286,7 +291,14 @@ public class GordoSlimeEntity extends Mob {
         Item rewardToy = McSlimeItems.getToyItem(getSpecies().getFavoriteToyId());
         level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.2, getZ(), new ItemStack(rewardToy)));
 
+        unlockLinkIfPresent(level);
         this.discard();
+    }
+
+    private void unlockLinkIfPresent(ServerLevel level) {
+        if (!linkId.isBlank()) {
+            com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, linkId);
+        }
     }
 
     @Override
@@ -310,6 +322,9 @@ public class GordoSlimeEntity extends Mob {
         out.putInt("Fed", getFedCount());
         out.putInt("Goal", getFedGoal());
         out.putBoolean("GoalV2", true);
+        if (!linkId.isBlank()) {
+            out.putString("LinkId", linkId);
+        }
     }
 
     @Override
@@ -320,5 +335,6 @@ public class GordoSlimeEntity extends Mob {
         // Saves written before per-species goals stored a flat 30: migrate those to the species value.
         if (in.getBooleanOr("GoalV2", false)) setFedGoal(in.getIntOr("Goal", goalFor(getSpecies())));
         else setFedGoal(goalFor(getSpecies()));
+        setLinkId(in.getStringOr("LinkId", ""));
     }
 }

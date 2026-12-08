@@ -48,14 +48,39 @@ public final class TerrainKitBuilder {
         return Blocks.DYED_TERRACOTTA.pick(c).defaultBlockState();
     }
 
-    static Map<Mat, BlockState> palette() {
+    /** Block state for every {@link Mat}; one shared, read-only map. */
+    public static Map<Mat, BlockState> palette() {
+        Map<Mat, BlockState> p = PALETTE;
+        if (p == null) PALETTE = p = buildPalette();
+        return p;
+    }
+
+    private static volatile Map<Mat, BlockState> PALETTE;
+
+    private static Map<Mat, BlockState> buildPalette() {
         Map<Mat, BlockState> m = new EnumMap<>(Mat.class);
         m.put(Mat.AIR, Blocks.AIR.defaultBlockState());
         m.put(Mat.WATER, Blocks.WATER.defaultBlockState());
         m.put(Mat.LAVA, Blocks.LAVA.defaultBlockState());
 
-        m.put(Mat.GRASS, Blocks.GRASS_BLOCK.defaultBlockState());
+        m.put(Mat.GRASS, McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState());
         m.put(Mat.DIRT, Blocks.DIRT.defaultBlockState());
+        m.put(Mat.BIOME_GRASS, Blocks.GRASS_BLOCK.defaultBlockState());
+        m.put(Mat.SANDSTONE, Blocks.SANDSTONE.defaultBlockState());
+        m.put(Mat.SMOOTH_STONE, Blocks.SMOOTH_STONE.defaultBlockState());
+        m.put(Mat.STONE_BRICKS, Blocks.STONE_BRICKS.defaultBlockState());
+        m.put(Mat.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        m.put(Mat.CRACKED_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+        m.put(Mat.AZALEA_LEAVES, Blocks.AZALEA_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+        m.put(Mat.TEAL_GRASS, McSlimeBlocks.EMBER_TEAL_GRASS.get().defaultBlockState());
+        m.put(Mat.TUFF, Blocks.TUFF.defaultBlockState());
+        m.put(Mat.BASALT, Blocks.BASALT.defaultBlockState());
+        m.put(Mat.JUNGLE_LOG, Blocks.JUNGLE_LOG.defaultBlockState());
+        m.put(Mat.DARK_OAK_LOG, Blocks.DARK_OAK_LOG.defaultBlockState());
+        m.put(Mat.DANDELION, Blocks.DANDELION.defaultBlockState());
+        m.put(Mat.ORANGE_TULIP, Blocks.ORANGE_TULIP.defaultBlockState());
+        m.put(Mat.WARPED_ROOTS, Blocks.WARPED_ROOTS.defaultBlockState());
+        m.put(Mat.AURORA_BRIDGE, McSlimeBlocks.AURORA_BRIDGE.get().defaultBlockState());
         m.put(Mat.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
         m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
         m.put(Mat.RED_SAND, Blocks.RED_SAND.defaultBlockState());
@@ -76,9 +101,18 @@ public final class TerrainKitBuilder {
         m.put(Mat.POLARI_LEAVES, McSlimeBlocks.POLARICHERRY_LEAVES.get().defaultBlockState());
 
         // Rainbow Fields: lavender-blue rock with pale bands and deep blue-violet shade
-        m.put(Mat.RF_ROCK, dyed(DyeColor.LIGHT_BLUE));
-        m.put(Mat.RF_ROCK_DEEP, dyed(DyeColor.BLUE));
-        m.put(Mat.RF_ROCK_BAND, Blocks.CALCITE.defaultBlockState());
+        // route A: Rainbow Fields' soft grey-violet rock, soil, sandstone and sand are mod blocks (no vanilla on show)
+        m.put(Mat.RF_ROCK, McSlimeBlocks.SR2_SOFT_ROCK.get().defaultBlockState());
+        m.put(Mat.RF_ROCK_DEEP, McSlimeBlocks.SR2_SOFT_ROCK_DARK.get().defaultBlockState());
+        m.put(Mat.RF_ROCK_BAND, McSlimeBlocks.SR2_SOFT_ROCK_LIGHT.get().defaultBlockState());
+        m.put(Mat.RF_SOIL, McSlimeBlocks.SR2_SOIL.get().defaultBlockState());
+        m.put(Mat.RF_SAND, McSlimeBlocks.SR2_SAND.get().defaultBlockState());
+        m.put(Mat.RF_SANDSTONE, McSlimeBlocks.SR2_SANDSTONE.get().defaultBlockState());
+        m.put(Mat.GORDO_GEYSER, McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState());
+        m.put(Mat.RF_TALL_GRASS_LOWER, McSlimeBlocks.RAINBOW_TALL_GRASS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+        m.put(Mat.RF_TALL_GRASS_UPPER, McSlimeBlocks.RAINBOW_TALL_GRASS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
 
         // Ember Valley
         m.put(Mat.EMBER_GRASS, McSlimeBlocks.EMBER_GRASS.get().defaultBlockState());
@@ -123,12 +157,17 @@ public final class TerrainKitBuilder {
         m.put(Mat.GL_TRIM, Blocks.POLISHED_DIORITE.defaultBlockState());
         m.put(Mat.GL_ACCENT, Blocks.PURPUR_BLOCK.defaultBlockState());
         m.put(Mat.GL_GOLD, Blocks.GOLD_BLOCK.defaultBlockState());
+        m.put(Mat.LAB_DARK_BRICK, McSlimeBlocks.LABYRINTH_DARK_BRICK.get().defaultBlockState());
+        m.put(Mat.LAB_STONE_BRICK, McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
+        m.put(Mat.LAB_PALE_BRICK, McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState());
+        m.put(Mat.LAB_GILDED_BRICK, McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState());
         m.put(Mat.CLOUD_WHITE, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
         m.put(Mat.CLOUD_PINK, Blocks.WOOL.pick(DyeColor.PINK).defaultBlockState());
         m.put(Mat.FLOWERING_AZALEA_LEAVES, leaves(Blocks.FLOWERING_AZALEA_LEAVES));
 
         // plants and covers
-        m.put(Mat.SHORT_GRASS, Blocks.SHORT_GRASS.defaultBlockState());
+        m.put(Mat.SHORT_GRASS, McSlimeBlocks.RAINBOW_SHORT_GRASS.get().defaultBlockState());
+        m.put(Mat.BIOME_SHORT_GRASS, Blocks.SHORT_GRASS.defaultBlockState());
         m.put(Mat.DRY_GRASS, Blocks.SHORT_DRY_GRASS.defaultBlockState());
         m.put(Mat.DEAD_BUSH, Blocks.DEAD_BUSH.defaultBlockState());
         m.put(Mat.CORNFLOWER, Blocks.CORNFLOWER.defaultBlockState());
@@ -136,19 +175,31 @@ public final class TerrainKitBuilder {
         m.put(Mat.PINK_TULIP, Blocks.PINK_TULIP.defaultBlockState());
         m.put(Mat.BLUE_ORCHID, Blocks.BLUE_ORCHID.defaultBlockState());
         m.put(Mat.OXEYE_DAISY, Blocks.OXEYE_DAISY.defaultBlockState());
-        m.put(Mat.LILY_PAD, Blocks.LILY_PAD.defaultBlockState());
+        m.put(Mat.LILY_PAD, McSlimeBlocks.GIANT_LILYPAD.get().defaultBlockState());
         m.put(Mat.SNOW_LAYER, Blocks.SNOW.defaultBlockState());
         m.put(Mat.ASH_LAYER, McSlimeBlocks.ASH_LAYER.get().defaultBlockState());
+        m.put(Mat.EMBER_SPIKE, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
+        m.put(Mat.STAR_BLOOM, McSlimeBlocks.STAR_BLOOM_FLOWER.get().defaultBlockState());
+        m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
+        m.put(Mat.GLOW_SHROOM_BLUE, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get().defaultBlockState());
+        m.put(Mat.AURORA_FLOWER, McSlimeBlocks.AURORA_FLOWER.get().defaultBlockState());
+        m.put(Mat.REDWOOD_LOG, McSlimeBlocks.REDWOOD_LOG.get().defaultBlockState());
+        m.put(Mat.REDWOOD_LEAVES, McSlimeBlocks.REDWOOD_LEAVES.get().defaultBlockState());
+        m.put(Mat.AURORA_PINE_LOG, McSlimeBlocks.AURORA_PINE_LOG.get().defaultBlockState());
+        m.put(Mat.AURORA_PINE_LEAVES, McSlimeBlocks.AURORA_PINE_LEAVES.get().defaultBlockState());
+        for (Mat mat : Mat.values()) {
+            if (!m.containsKey(mat)) throw new IllegalStateException("terrain palette has no block for " + mat);
+        }
         return m;
     }
 
     static ResourceKey<Biome> biomeOf(TerrainKits.Zone zone) {
         return switch (zone) {
             case RAINBOW_FIELDS -> RainbowIslandBiomes.RAINBOW_FIELDS;
-            case EMBER_VALLEY -> RainbowIslandBiomes.EMBER_VALLEY;
-            case STARLIGHT_STRAND -> RainbowIslandBiomes.STARLIGHT_STRAND;
+            case EMBER_VALLEY -> RainbowIslandBiomes.EMBER_VALLEY_BASIN;
+            case STARLIGHT_STRAND -> RainbowIslandBiomes.STARLIGHT_STRAND_PINK;
             case POWDERFALL_BLUFFS -> RainbowIslandBiomes.POWDERFALL_BLUFFS;
-            case GREY_LABYRINTH -> RainbowIslandBiomes.GREY_LABYRINTH;
+            case GREY_LABYRINTH -> RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY;
         };
     }
 

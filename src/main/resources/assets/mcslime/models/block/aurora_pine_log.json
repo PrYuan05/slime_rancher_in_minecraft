@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mcslime:block/aurora_pine_log_top",
+    "side": "mcslime:block/aurora_pine_log"
+  }
+}

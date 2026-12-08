@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "open=false,axis=x": {
+      "model": "mcslime:block/plort_door_closed"
+    },
+    "open=false,axis=z": {
+      "model": "mcslime:block/plort_door_closed",
+      "y": 90
+    },
+    "open=true,axis=x": {
+      "model": "mcslime:block/plort_door_open"
+    },
+    "open=true,axis=z": {
+      "model": "mcslime:block/plort_door_open",
+      "y": 90
+    }
+  }
+}

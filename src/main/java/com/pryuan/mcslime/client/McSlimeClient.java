@@ -35,6 +35,7 @@ public class McSlimeClient {
     public static final KeyMapping KEY_VAC_PAGE = new KeyMapping("key.mcslime.vac_page", InputConstants.KEY_LALT, KEY_CATEGORY);
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_PULSE = new KeyMapping("key.mcslime.vac_pulse", InputConstants.KEY_G, KEY_CATEGORY);
+    public static final KeyMapping KEY_EXPLORATION_JOURNAL = new KeyMapping("key.mcslime.exploration_journal", InputConstants.KEY_M, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, McSlimeClientConfig.SPEC);
@@ -45,8 +46,52 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterKeys);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onRegisterParticles);
-        modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) ->
-                e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+        modEventBus.addListener(this::onRegisterBlockTintSources);
+        modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+                e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
+                e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+                    private static final net.minecraft.resources.Identifier OVERLAY =
+                            net.minecraft.resources.Identifier.withDefaultNamespace("textures/misc/underwater.png");
+
+                    @Override
+                    public net.minecraft.resources.Identifier getRenderOverlayTexture(Minecraft mc) {
+                        return OVERLAY;
+                    }
+
+                    @Override
+                    public void modifyFogColor(
+                            net.minecraft.client.Camera camera,
+                            float partialTick,
+                            net.minecraft.client.multiplayer.ClientLevel level,
+                            int renderDistance,
+                            float darkenWorldAmount,
+                            org.joml.Vector4f fluidFogColor
+                    ) {
+                        fluidFogColor.set(0.12F, 0.78F, 0.90F, 1.0F);
+                    }
+
+                    @Override
+                    public void modifyFogRender(
+                            net.minecraft.client.Camera camera,
+                            net.minecraft.client.renderer.fog.environment.FogEnvironment environment,
+                            float renderDistance,
+                            float partialTick,
+                            net.minecraft.client.renderer.fog.FogData fogData
+                    ) {
+                        fogData.environmentalStart = 1.0F;
+                        fogData.environmentalEnd = 16.0F;
+                    }
+                }, com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_TYPE.get());
+        });
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterFluidModelsEvent e) ->
+                e.register(
+                        new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+                                new net.minecraft.client.resources.model.sprite.Material(McSlimeMod.id("block/slime_sea_still")),
+                                new net.minecraft.client.resources.model.sprite.Material(McSlimeMod.id("block/slime_sea_flow")),
+                                null,
+                                (net.neoforged.neoforge.client.fluid.FluidTintSource) null),
+                        com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_STILL,
+                        com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_FLOW));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->
         {
                 e.register(com.pryuan.mcslime.McSlimeMod.id("vacpack"),
@@ -69,6 +114,11 @@ public class McSlimeClient {
         com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = com.pryuan.mcslime.McSlimeClientBridge::tickGordoAura;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onRenderFog);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.ArchipelagoFog::onRenderFog);   // route A island haze (terrain session)
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -100,6 +150,21 @@ public class McSlimeClient {
                 Minecraft.getInstance().gui.setScreen(new com.pryuan.mcslime.client.screen.RanchMenuScreen(null));
             }
         };
+    }
+
+    private void onRegisterBlockTintSources(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(
+                java.util.List.of(com.pryuan.mcslime.client.color.RainbowGrassColor.grassBlockTintSource()),
+                com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get()
+        );
+        event.register(
+                java.util.List.of(com.pryuan.mcslime.client.color.RainbowGrassColor.shortGrassTintSource()),
+                com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_SHORT_GRASS.get()
+        );
+        event.register(
+                java.util.List.of(com.pryuan.mcslime.client.color.RainbowGrassColor.tallGrassTintSource()),
+                com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_TALL_GRASS.get()
+        );
     }
 
     private void onRegisterParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -140,6 +205,7 @@ public class McSlimeClient {
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(McSlimeEntities.PINK_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
+        event.registerEntityRenderer(McSlimeEntities.GIGI.get(), com.pryuan.mcslime.client.render.GigiRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.HONEY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.PUDDLE_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
         event.registerEntityRenderer(McSlimeEntities.TABBY_SLIME.get(), com.pryuan.mcslime.client.render.SlimeBodyRenderer::new);
@@ -200,6 +266,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
                 com.pryuan.mcslime.client.render.SiloRenderer::new
         );
+        // route A spawn plateau guide beacon (terrain session)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.GUIDE_BEACON.get(),
+                com.pryuan.mcslime.client.render.GuideBeaconRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -211,12 +282,14 @@ public class McSlimeClient {
         event.register(KEY_VAC_EQUIP);
         event.register(KEY_VAC_PAGE);
         event.register(KEY_VAC_PULSE);
+        event.register(KEY_EXPLORATION_JOURNAL);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(McSlimeMod.id("vacpack_hud"), McSlimeHudOverlay::render);
         event.registerAboveAll(McSlimeMod.id("stat_bars"), StatBarsHud::render);
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
+        event.registerAboveAll(McSlimeMod.id("exploration_hud"), com.pryuan.mcslime.client.exploration.ExplorationHudOverlay::render);
     }
 
     private static volatile java.lang.reflect.Method devCaptureTick;
@@ -257,6 +330,7 @@ public class McSlimeClient {
         Minecraft mc = Minecraft.getInstance();
         invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
+        com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
@@ -280,6 +354,9 @@ public class McSlimeClient {
         }
         while (KEY_OPEN_POUCH.consumeClick()) {
             mc.gui.setScreen(new EmeraldPouchScreen());
+        }
+        while (KEY_EXPLORATION_JOURNAL.consumeClick()) {
+            mc.gui.setScreen(new com.pryuan.mcslime.client.exploration.ExplorationJournalScreen());
         }
     }
 }

@@ -7,6 +7,7 @@
                    "minecraft:frozen_peaks",
                    "minecraft:ice_spikes",
                    "minecraft:windswept_forest",
-                   "minecraft:snowy_slopes"
+                   "minecraft:snowy_slopes",
+                   "mcslime:powderfall_bluffs"
                ]
 }

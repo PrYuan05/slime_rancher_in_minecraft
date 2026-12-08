@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "activated=false": {
+      "model": "mcslime:block/light_orb_off"
+    },
+    "activated=true": {
+      "model": "mcslime:block/light_orb_on"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "mcslime:block/energy_conduit_off"
+    },
+    "powered=true": {
+      "model": "mcslime:block/energy_conduit_on"
+    }
+  }
+}

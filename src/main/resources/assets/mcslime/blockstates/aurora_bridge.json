@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "solid=true": {
+      "model": "mcslime:block/aurora_bridge_solid"
+    },
+    "solid=false": {
+      "model": "mcslime:block/aurora_bridge_faint"
+    }
+  }
+}

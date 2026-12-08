@@ -31,7 +31,20 @@ public final class VillagePlortStallBuilder {
                 frontCenter.relative(right, 1)
         };
 
-        // 1. Back spruce planks wall (2 blocks behind front counter)
+        // 0. Foundation (y=-1) & clear air (y=0..4) across the 3x3 stall + 1-block front apron so it never sinks into dirt
+        for (BlockPos col : cols) {
+            for (int depth = -1; depth <= 2; depth++) {
+                BlockPos cell = depth < 0 ? col.relative(facing, -depth) : col.relative(back, depth);
+                if (depth >= 0) {
+                    level.setBlock(cell.below(), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+                }
+                for (int y = 0; y <= 4; y++) {
+                    level.setBlock(cell.above(y), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        // 1. Back spruce planks wall (2 blocks behind front counter, y=0..2)
         for (BlockPos col : cols) {
             BlockPos wallCol = col.relative(back, 2);
             for (int y = 0; y <= 2; y++) {
@@ -39,15 +52,17 @@ public final class VillagePlortStallBuilder {
             }
         }
 
-        // 2. Middle row (1 block behind front): 3 connected live BER Plort Market Boards at y=1 + support spruce planks at y=0
+        // 2. Middle row (1 block behind front): 3×2 connected live BER Plort Market Boards at y=1..2 + spruce planks at y=0
         for (int i = 0; i < 3; i++) {
             BlockPos midCol = cols[i].relative(back, 1);
             level.setBlock(midCol, Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
-            BlockPos boardPos = midCol.above(1);
-            level.setBlock(boardPos, McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
-                    .setValue(PlortMarketBoardBlock.FACING, facing), 3);
+            for (int y = 1; y <= 2; y++) {
+                BlockPos boardPos = midCol.above(y);
+                level.setBlock(boardPos, McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+                        .setValue(PlortMarketBoardBlock.FACING, facing), 3);
+            }
         }
-        PlortMarketBoardBlock.refreshConnectedGroup(level, cols[0].relative(back, 1).above(1));
+        PlortMarketBoardBlock.refreshConnectedGroup(level, cols[0].relative(back, 1).above(2));
 
         // 3. Front counter: stripped spruce | plort_intake | stripped spruce
         level.setBlock(cols[0], Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 3);

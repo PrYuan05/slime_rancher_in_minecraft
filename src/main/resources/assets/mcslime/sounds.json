@@ -974,6 +974,28 @@
       "mcslime:ui/ui_click_04"
     ]
   },
+  "ui.mcslime.slimepedia.open": {
+    "subtitle": "subtitles.mcslime.ui.slimepedia.open",
+    "sounds": [
+      { "name": "mcslime:ui/ui_sidebar_open_01", "volume": 0.75 },
+      { "name": "mcslime:ui/ui_sidebar_open_02", "volume": 0.75 }
+    ]
+  },
+  "ui.mcslime.slimepedia.close": {
+    "subtitle": "subtitles.mcslime.ui.slimepedia.close",
+    "sounds": [
+      { "name": "mcslime:ui/ui_sidebar_collapse_01", "volume": 0.75 },
+      { "name": "mcslime:ui/ui_sidebar_collapse_02", "volume": 0.75 }
+    ]
+  },
+  "ui.mcslime.slimepedia.slider": {
+    "subtitle": "subtitles.mcslime.ui.slimepedia.slider",
+    "sounds": [
+      { "name": "mcslime:ui/ui_click_rollover_01", "volume": 0.45 },
+      { "name": "mcslime:ui/ui_click_rollover_02", "volume": 0.45 },
+      { "name": "mcslime:ui/ui_click_rollover_03", "volume": 0.45 }
+    ]
+  },
   "item.mcslime.vacpack.initiate": {
     "subtitle": "subtitles.mcslime.vacpack.initiate",
     "sounds": [
@@ -1611,11 +1633,7 @@
     "sounds": [
       "mcslime:slime/vinebud_pluck_01",
       "mcslime:slime/vinebud_pluck_02",
-      "mcslime:slime/vinebud_pluck_03",
-      {
-        "name": "mcslime:ranch/harvest_pop_01",
-        "volume": 0.6
-      }
+      "mcslime:slime/vinebud_pluck_03"
     ]
   },
   "block.mcslime.pond.fill": {

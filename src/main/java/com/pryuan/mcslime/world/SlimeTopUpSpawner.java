@@ -27,30 +27,38 @@ import java.util.List;
  * looked for in nearby water.
  */
 public final class SlimeTopUpSpawner {
-    private static final int INTERVAL = 300, WANTED = 6;
+    private static final int INTERVAL = 300, WANTED = 6;   // every 15 s, up to 6 slimes near a player
 
+    @SuppressWarnings("unchecked")
     public static void tick(ServerLevel level) {
         if (level.getGameTime() % INTERVAL != 0 || !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)) return;
+        if ("grey_labyrinth".equals(level.dimension().identifier().getPath())) return;
         RandomSource r = level.getRandom();
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator()) continue;
             int near = level.getEntitiesOfClass(BaseSlimeEntity.class, p.getBoundingBox().inflate(64)).size();
             if (near >= WANTED) continue;
-            for (int attempt = 0; attempt < 6; attempt++) {
-                double a = r.nextDouble() * Math.PI * 2, d = 24 + r.nextDouble() * 24;
+            for (int attempt = 0; attempt < 10; attempt++) {
+                double a = r.nextDouble() * Math.PI * 2, d = 16 + r.nextDouble() * 24;
                 int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
                 if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockPos pos = new BlockPos(x, y, z);
                 if (level.dimensionType().hasCeiling()) pos = findNetherFloor(level, x, z, (int) p.getY());
                 if (pos == null) continue;
+                if (com.pryuan.mcslime.block.SlimeSeaFluid.SlimeSeaLiquidBlock.isSlimeSea(level.getBlockState(pos.below()))) continue;
                 boolean water = level.getFluidState(pos.below()).is(FluidTags.WATER);
                 MobCategory cat = water ? MobCategory.WATER_CREATURE : MobCategory.CREATURE;
                 BlockPos at = water ? pos.below() : pos;
                 List<Weighted<MobSpawnSettings.SpawnerData>> ours = new ArrayList<>();
                 for (var w : level.getChunkSource().getGenerator().getMobsAt(level, level.structureManager(), cat, at).unwrap()) {
-                    if (McSlimeMod.MODID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()).getNamespace())
-                            && BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()).getPath().endsWith("_slime")) ours.add(w);
+                    var key = BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type());
+                    if (McSlimeMod.MODID.equals(key.getNamespace()) && key.getPath().endsWith("_slime")) {
+                        EntityType<? extends Mob> type = (EntityType<? extends Mob>) w.value().type();
+                        if (SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, at, r)) {
+                            ours.add(w);
+                        }
+                    }
                 }
                 if (ours.isEmpty()) continue;
                 int total = 0;

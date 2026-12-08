@@ -74,6 +74,42 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIOMES_REGISTERED =
             TEST_FUNCTIONS.register("biomes_registered", () -> McSlimeGameTests::testBiomesRegistered);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PROGRESSION_GORDO_LINK =
+            TEST_FUNCTIONS.register("progression_gordo_link", () -> McSlimeGameTests::testProgressionGordoLink);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_SEA_RESCUE =
+            TEST_FUNCTIONS.register("slime_sea_fluid_and_rescue", () -> McSlimeGameTests::testSlimeSeaFluidAndRescue);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERFALL_STATUE_GATE =
+            TEST_FUNCTIONS.register("waterfall_statue_gate", () -> McSlimeGameTests::testWaterfallStatueGate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AURORA_BRIDGE_DAY_NIGHT =
+            TEST_FUNCTIONS.register("aurora_bridge_day_night", () -> McSlimeGameTests::testAuroraBridgeDayNight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_DUAL_PORTAL_PRELOAD =
+            TEST_FUNCTIONS.register("labyrinth_dual_portal_preload", () -> McSlimeGameTests::testLabyrinthDualPortalPreload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CLOUD_SEA_RESCUE_FALLBACK =
+            TEST_FUNCTIONS.register("cloud_sea_rescue_and_fallback", () -> McSlimeGameTests::testCloudSeaRescueAndFallback);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_REFLECTION =
+            TEST_FUNCTIONS.register("radiant_beam_reflection_unlock", () -> McSlimeGameTests::testRadiantBeamReflectionUnlock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_DISRUPTION_BUCKET_AND_GATE =
+            TEST_FUNCTIONS.register("disruption_unstable_bucket_and_gate", () -> McSlimeGameTests::testDisruptionUnstableBucketAndGate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_NULLIFIER_BFS =
+            TEST_FUNCTIONS.register("gigi_nullifier_bfs_wall", () -> McSlimeGameTests::testGigiNullifierBfsWall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FIVE_HARMONIZERS_PURIFICATION =
+            TEST_FUNCTIONS.register("five_harmonizers_purification_battle", () -> McSlimeGameTests::testFiveHarmonizersPurificationBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PROJECTILE_SUNDIAL =
+            TEST_FUNCTIONS.register("shadow_projectile_and_sundial_door", () -> McSlimeGameTests::testShadowProjectileAndSundialDoor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TARR_CAP_AND_DESPAWN =
+            TEST_FUNCTIONS.register("tarr_cap_and_90s_despawn", () -> McSlimeGameTests::testTarrCapAnd90sDespawn);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_SHRINES =
             TEST_FUNCTIONS.register("gordo_shrines", () -> McSlimeGameTests::testGordoShrines);
 
@@ -788,6 +824,18 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "pet_bonding_and_accessories", FN_PET_BONDING_AND_ACCESSORIES.key());
         register(event, env, emptyStructure, "biomes_registered", FN_BIOMES_REGISTERED.key());
         register(event, env, emptyStructure, "crystal_spikes", FN_CRYSTAL_SPIKES.key());
+        register(event, env, emptyStructure, "progression_gordo_link", FN_PROGRESSION_GORDO_LINK.key());
+        register(event, env, emptyStructure, "slime_sea_fluid_and_rescue", FN_SLIME_SEA_RESCUE.key());
+        register(event, env, emptyStructure, "waterfall_statue_gate", FN_WATERFALL_STATUE_GATE.key());
+        register(event, env, emptyStructure, "aurora_bridge_day_night", FN_AURORA_BRIDGE_DAY_NIGHT.key());
+        register(event, env, emptyStructure, "labyrinth_dual_portal_preload", FN_LABYRINTH_DUAL_PORTAL_PRELOAD.key());
+        register(event, env, emptyStructure, "cloud_sea_rescue_and_fallback", FN_CLOUD_SEA_RESCUE_FALLBACK.key());
+        register(event, env, emptyStructure, "radiant_beam_reflection_unlock", FN_RADIANT_BEAM_REFLECTION.key());
+        register(event, env, emptyStructure, "disruption_unstable_bucket_and_gate", FN_DISRUPTION_BUCKET_AND_GATE.key());
+        register(event, env, emptyStructure, "gigi_nullifier_bfs_wall", FN_GIGI_NULLIFIER_BFS.key());
+        register(event, env, emptyStructure, "five_harmonizers_purification_battle", FN_FIVE_HARMONIZERS_PURIFICATION.key());
+        register(event, env, emptyStructure, "shadow_projectile_and_sundial_door", FN_SHADOW_PROJECTILE_SUNDIAL.key());
+        register(event, env, emptyStructure, "tarr_cap_and_90s_despawn", FN_TARR_CAP_AND_DESPAWN.key());
     }
 
     private static void register(
@@ -1047,6 +1095,456 @@ public final class McSlimeGameTests {
             helper.fail("ResourceNodePatchFeature failed to place a charged node on solid stone!");
             return;
         }
+        helper.succeed();
+    }
+
+    private static void testProgressionGordoLink(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String linkId = "link:gametest_rf_pink_geyser";
+        GordoSlimeEntity saber = helper.spawn(McSlimeEntities.GORDO_SLIME.get(), 2, 1, 2);
+        saber.setSpecies(SlimeSpecies.SABER);
+        if (saber.getFedGoal() != 50) {
+            helper.fail("Expected Saber Gordo goal 50, got " + saber.getFedGoal());
+            return;
+        }
+        saber.discard();
+
+        GordoSlimeEntity pink = helper.spawn(McSlimeEntities.GORDO_SLIME.get(), 2, 1, 2);
+        pink.setSpecies(SlimeSpecies.PINK);
+        pink.setLinkId(linkId);
+        pink.setFedCount(29);
+        boolean fed = pink.tryFeed(new ItemStack(McSlimeItems.POGOFRUIT.get()), null);
+        if (!fed || pink.isAlive()) {
+            helper.fail("Expected linked Pink Gordo to burst after reaching 30 foods");
+            return;
+        }
+        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, linkId)) {
+            helper.fail("Popping linked Gordo must unlock " + linkId + " in ProgressionSavedData");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testSlimeSeaFluidAndRescue(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shoreFloor = new BlockPos(2, 1, 2);
+        helper.setBlock(shoreFloor, Blocks.STONE);
+        var seaPos = new BlockPos(5, 2, 2);
+        helper.setBlock(seaPos, McSlimeBlocks.SLIME_SEA.get());
+        var absSea = helper.absolutePos(seaPos);
+        if (!com.pryuan.mcslime.block.SlimeSeaFluid.SlimeSeaLiquidBlock.isSlimeSea(level.getBlockState(absSea))) {
+            helper.fail("Expected Slime Sea liquid block at test pool");
+            return;
+        }
+
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestSlimeSea"));
+        var absShore = helper.absolutePos(shoreFloor.above());
+        var anchor = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.SAFE_ANCHOR);
+        anchor.setOverworldAnchor(new net.minecraft.world.phys.Vec3(absShore.getX() + 0.5, absShore.getY(), absShore.getZ() + 0.5));
+        sp.getInventory().setItem(0, new ItemStack(McSlimeItems.VACPACK.get()));
+        sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA).setExtraTankLevel(2);
+        sp.getInventory().setItem(3, new ItemStack(McSlimeItems.EMERALD_POUCH.get()));
+        sp.getInventory().setItem(4, new ItemStack(McSlimeItems.POGOFRUIT.get(), 3));
+        sp.getInventory().setItem(5, new ItemStack(McSlimeItems.PINK_PLORT.get(), 4));
+
+        sp.setPos(absSea.getX() + 0.5, absSea.getY(), absSea.getZ() + 0.5);
+        com.pryuan.mcslime.mechanic.safety.SlimeSeaHandler.onPlayerTick(sp);
+        if (!sp.getInventory().getItem(5).isEmpty() || !sp.getInventory().getItem(4).isEmpty()
+                || !sp.getInventory().getItem(3).is(McSlimeItems.EMERALD_POUCH.get())
+                || !sp.getInventory().getItem(0).is(McSlimeItems.VACPACK.get())) {
+            helper.fail("Expected Slime Sea rescue to clear dynamic slots 4-5 while preserving slot 0 Vacpack and slot 3 Emerald Pouch");
+            return;
+        }
+        if (sp.distanceToSqr(absShore.getX() + 0.5, absShore.getY(), absShore.getZ() + 0.5) > 2.0D) {
+            helper.fail("Expected player rescued back to safe shore anchor");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testWaterfallStatueGate(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gateId = "gate:gametest_ev_waterfall_vault";
+        var required = java.util.Set.of("boom", "tabby", "batty");
+
+        BlockPos doorRel = new BlockPos(3, 1, 3);
+        helper.setBlock(doorRel, McSlimeBlocks.PLORT_DOOR.get());
+        BlockPos doorAbs = helper.absolutePos(doorRel);
+        if (level.getBlockEntity(doorAbs) instanceof com.pryuan.mcslime.block.PlortDoorBlockEntity doorBe) {
+            doorBe.setGateId(gateId);
+        }
+
+        BlockPos[] statueRels = {new BlockPos(1, 1, 1), new BlockPos(3, 1, 1), new BlockPos(5, 1, 1)};
+        String[] species = {"boom", "tabby", "batty"};
+        for (int i = 0; i < 3; i++) {
+            helper.setBlock(statueRels[i], McSlimeBlocks.PLORT_STATUE.get());
+            BlockPos abs = helper.absolutePos(statueRels[i]);
+            if (level.getBlockEntity(abs) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity stBe) {
+                stBe.configure(species[i], gateId, species[i], required);
+            }
+        }
+
+        // Activate first two statues -> gate must still be locked and door closed
+        ((com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(helper.absolutePos(statueRels[0]))).activate(level);
+        ((com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(helper.absolutePos(statueRels[1]))).activate(level);
+        if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) {
+            helper.fail("Waterfall vault gate must stay locked with only 2 of 3 statues activated");
+            return;
+        }
+        // Activate third statue -> gate unlocks!
+        ((com.pryuan.mcslime.block.PlortStatueBlockEntity) level.getBlockEntity(helper.absolutePos(statueRels[2]))).activate(level);
+        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) {
+            helper.fail("Waterfall vault gate must unlock once Boom + Tabby + Batty statues are all activated");
+            return;
+        }
+        // Wait for door ticker (runs every 5 ticks) to open
+        helper.runAfterDelay(10, () -> {
+            var doorState = level.getBlockState(doorAbs);
+            if (!doorState.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN)) {
+                helper.fail("Expected PlortDoorBlock to open once gate unlocked");
+                return;
+            }
+            if (!doorState.getCollisionShape(level, doorAbs).isEmpty()) {
+                helper.fail("Opened PlortDoorBlock must have empty collision shape");
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void testAuroraBridgeDayNight(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos rel = new BlockPos(3, 2, 3);
+        helper.setBlock(rel, McSlimeBlocks.AURORA_BRIDGE.get());
+        BlockPos abs = helper.absolutePos(rel);
+        var overworldClock = level.registryAccess()
+                .lookupOrThrow(Registries.WORLD_CLOCK)
+                .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+        long prevTime = level.getOverworldClockTime();
+        try {
+            level.getServer().clockManager().setTotalTicks(overworldClock, 18000L);
+            com.pryuan.mcslime.block.AuroraBridgeBlock.syncSolidState(level, abs);
+            var nightState = level.getBlockState(abs);
+            if (!nightState.getValue(com.pryuan.mcslime.block.AuroraBridgeBlock.SOLID)
+                    || nightState.getCollisionShape(level, abs).isEmpty()) {
+                helper.fail("AuroraBridgeBlock must be solid at midnight (18000 ticks)");
+                return;
+            }
+            level.getServer().clockManager().setTotalTicks(overworldClock, 6000L);
+            com.pryuan.mcslime.block.AuroraBridgeBlock.syncSolidState(level, abs);
+            var dayState = level.getBlockState(abs);
+            if (dayState.getValue(com.pryuan.mcslime.block.AuroraBridgeBlock.SOLID)
+                    || !dayState.getCollisionShape(level, abs).isEmpty()) {
+                helper.fail("AuroraBridgeBlock must be intangible at noon (6000 ticks)");
+                return;
+            }
+        } finally {
+            level.getServer().clockManager().setTotalTicks(overworldClock, prevTime);
+        }
+        helper.succeed();
+    }
+
+    private static void testLabyrinthDualPortalPreload(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var registries = level.registryAccess();
+        // 1. Verify dimension_type/grey_labyrinth.json and dimension/grey_labyrinth.json parsed into live server registries
+        if (registries.lookupOrThrow(Registries.DIMENSION_TYPE).get(com.pryuan.mcslime.dimension.LabyrinthDimension.DIMENSION_TYPE).isEmpty()) {
+            helper.fail("DimensionType mcslime:grey_labyrinth was not loaded into server registry!");
+            return;
+        }
+        var stemKey = ResourceKey.create(Registries.LEVEL_STEM, McSlimeMod.id("grey_labyrinth"));
+        var stemOpt = registries.lookupOrThrow(Registries.LEVEL_STEM).get(stemKey);
+        if (stemOpt.isPresent()) {
+            if (!(stemOpt.get().value().generator() instanceof com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator)) {
+                helper.fail("LevelStem mcslime:grey_labyrinth did not load with LabyrinthChunkGenerator!");
+                return;
+            }
+        } else {
+            // GameTestServer uses Flat WorldDimensions (skipping datapack LevelStems); verify live codec decode!
+            try (var is = McSlimeMod.class.getResourceAsStream("/data/mcslime/dimension/grey_labyrinth.json")) {
+                if (is == null) {
+                    helper.fail("Missing resource /data/mcslime/dimension/grey_labyrinth.json");
+                    return;
+                }
+                var json = com.google.gson.JsonParser.parseString(
+                        new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                var ops = registries.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+                var decoded = net.minecraft.world.level.dimension.LevelStem.CODEC.parse(ops, json).getOrThrow();
+                if (!(decoded.generator() instanceof com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator)
+                        || !(decoded.generator().getBiomeSource() instanceof com.pryuan.mcslime.world.labyrinth.LabyrinthBiomeSource)) {
+                    helper.fail("Decoded grey_labyrinth.json did not instantiate LabyrinthChunkGenerator + LabyrinthBiomeSource!");
+                    return;
+                }
+            } catch (Exception e) {
+                helper.fail("Failed decoding grey_labyrinth.json with live LevelStem.CODEC: " + e.getMessage());
+                return;
+            }
+        }
+
+        // 2. Verify ensureHubLoaded preloads chunks and guarantees a solid gilded landing deck over air
+        var targetLevel = level.getServer().getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+        if (targetLevel != null) {
+            var sp = new net.neoforged.neoforge.common.util.FakePlayer(
+                    targetLevel, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestLabyrinthEntry"));
+            boolean okLava = com.pryuan.mcslime.dimension.LabyrinthDimension.teleportToLabyrinth(sp, "portal:labyrinth_lava_dim");
+            boolean okWater = com.pryuan.mcslime.dimension.LabyrinthDimension.teleportToLabyrinth(sp, "portal:labyrinth_water_dim");
+            if (!okLava || !okWater
+                    || !targetLevel.getBlockState(com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS.below()).isSolidRender()
+                    || !targetLevel.getBlockState(com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS.below()).isSolidRender()) {
+                helper.fail("Dual portal entry failed to preload solid landing decks in Grey Labyrinth!");
+                return;
+            }
+        } else {
+            // GameTestServer runs a Flat world preset without extra LevelStems; verify hub deck builder directly over air
+            BlockPos airHub = helper.absolutePos(new BlockPos(3, 5, 3));
+            level.removeBlock(airHub.below(), false);
+            com.pryuan.mcslime.dimension.LabyrinthDimension.ensureHubLoaded(level, airHub);
+            if (!level.getBlockState(airHub.below()).isSolidRender()) {
+                helper.fail("ensureHubLoaded failed to construct solid landing platform over air!");
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void testCloudSeaRescueAndFallback(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestCloudSea"));
+        // Place unsafe void crack at saved anchor -> rescue must reject it and fall back to safe entry hub
+        BlockPos unsafeRel = new BlockPos(3, 2, 3);
+        helper.setBlock(unsafeRel, McSlimeBlocks.LABYRINTH_VOID_CRACK.get());
+        BlockPos unsafeAbs = helper.absolutePos(unsafeRel);
+        if (com.pryuan.mcslime.mechanic.safety.CloudSeaSafetyHandler.isSafeFloorBlock(level, unsafeAbs)) {
+            helper.fail("LabyrinthVoidCrackBlock must never qualify as a safe cloud-sea floor!");
+            return;
+        }
+        var anchor = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.SAFE_ANCHOR);
+        anchor.setLabyrinthAnchor(new net.minecraft.world.phys.Vec3(unsafeAbs.getX() + 0.5, unsafeAbs.getY() + 1.0, unsafeAbs.getZ() + 0.5));
+        sp.setPos(unsafeAbs.getX() + 0.5, 23.5, unsafeAbs.getZ() + 0.5);
+
+        com.pryuan.mcslime.mechanic.safety.CloudSeaSafetyHandler.rescueFromCloudSea(level, sp, anchor);
+        BlockPos fallback = com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS;
+        if (sp.distanceToSqr(fallback.getX() + 0.5, fallback.getY(), fallback.getZ() + 0.5) > 4.0D) {
+            helper.fail("Expected CloudSeaSafetyHandler fallback to LAVA_ENTRY_POS when anchor is unsafe, got " + sp.position());
+            return;
+        }
+        if (!sp.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) {
+            helper.fail("Expected 30-tick Slow Falling after Cloud Sea rescue");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testRadiantBeamReflectionUnlock(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gateId = "gate:gametest_radiant_2bounce";
+        BlockPos srcRel = new BlockPos(1, 2, 1);
+        BlockPos p1Rel = new BlockPos(4, 2, 1);
+        BlockPos p2Rel = new BlockPos(4, 2, 4);
+        BlockPos orbRel = new BlockPos(1, 2, 4);
+
+        helper.setBlock(srcRel, McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.LightSourceBlock.FACING, net.minecraft.core.Direction.EAST));
+        helper.setBlock(p1Rel, McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        helper.setBlock(p2Rel, McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.RadiantProjectorBlock.FACING, net.minecraft.core.Direction.WEST));
+        helper.setBlock(orbRel, McSlimeBlocks.LIGHT_ORB.get());
+
+        BlockPos srcAbs = helper.absolutePos(srcRel);
+        BlockPos orbAbs = helper.absolutePos(orbRel);
+        ((com.pryuan.mcslime.block.LightOrbBlockEntity) level.getBlockEntity(orbAbs)).setGateId(gateId);
+
+        // Trace 4 pulses of 5 ticks (= 20 ticks) across 2 reflections
+        for (int i = 0; i < 4; i++) {
+            com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, srcAbs, net.minecraft.core.Direction.EAST, 5);
+        }
+        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)) {
+            helper.fail("Expected LightOrbBlock to unlock gate after 20 ticks of 2-bounce beam!");
+            return;
+        }
+        // Remove projectors -> gate must remain permanently unlocked
+        helper.setBlock(p1Rel, Blocks.AIR);
+        helper.setBlock(p2Rel, Blocks.AIR);
+        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gateId)
+                || !level.getBlockState(orbAbs).getValue(com.pryuan.mcslime.block.LightOrbBlock.ACTIVATED)) {
+            helper.fail("Expected gate and orb to stay permanently unlocked after removing projectors!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testDisruptionUnstableBucketAndGate(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ItemStack s1 = new ItemStack(McSlimeItems.UNSTABLE_PRISMA_MATTER.get(), 2);
+        ItemStack s2 = new ItemStack(McSlimeItems.UNSTABLE_PRISMA_MATTER.get(), 3);
+        com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.markUnstable(s1, 10L);
+        com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.markUnstable(s2, 95L);
+        if (!ItemStack.isSameItemSameComponents(s1, s2)) {
+            helper.fail("Unstable items within same 100-tick bucket must share identical components for stacking!");
+            return;
+        }
+
+        // Stabilizing gate converts UNSTABLE_PRISMA_MATTER -> PRISMA_PLORT
+        BlockPos gatePos = helper.absolutePos(new BlockPos(3, 2, 3));
+        ItemEntity drop = new ItemEntity(level, gatePos.getX() + 0.5, gatePos.getY() + 0.5, gatePos.getZ() + 0.5, s1.copy());
+        level.addFreshEntity(drop);
+        com.pryuan.mcslime.block.StabilizingGateBlock.stabilizeItemEntity(level, drop);
+        if (!drop.getItem().is(McSlimeItems.PRISMA_PLORT.get()) || drop.getItem().getCount() != 2
+                || com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isUnstable(drop.getItem())) {
+            helper.fail("StabilizingGateBlock must convert 2x UNSTABLE_PRISMA_MATTER to 2x permanent PRISMA_PLORT!");
+            return;
+        }
+        drop.discard();
+
+        // Damage ejects 1..3 unstable items with pickupDelay=30, and expired items sweep cleanly
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestDisruption"));
+        sp.setPos(gatePos.getX() + 0.5, gatePos.getY(), gatePos.getZ() + 0.5);
+        ItemStack carried = new ItemStack(McSlimeItems.UNSTABLE_PRISMA_MATTER.get(), 5);
+        com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.markUnstable(carried, level.getGameTime());
+        sp.getInventory().setItem(4, carried);
+        int ejected = com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.ejectUnstableOnDamage(level, sp);
+        if (ejected < 1 || ejected > 3) {
+            helper.fail("Expected 1..3 unstable items ejected on damage, got " + ejected);
+            return;
+        }
+        ItemStack expired = new ItemStack(McSlimeItems.UNSTABLE_PRISMA_MATTER.get(), 1);
+        expired.set(com.pryuan.mcslime.registry.McSlimeDataComponents.UNSTABLE_EXPIRE_TICK.get(), 1L);
+        if (!com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.isExpired(expired, level.getGameTime() + 10L)) {
+            helper.fail("Expected past-due unstable stack to report expired!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testGigiNullifierBfsWall(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var gigi = helper.spawn(McSlimeEntities.GIGI.get(), 2, 1, 2);
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestGigi"));
+        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3);
+        gigi.interactWithPlayer(level, sp, plorts);
+        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED)) {
+            helper.fail("Gigi must unlock flag:nullifier_unlocked after receiving 3 Prisma Plorts!");
+            return;
+        }
+
+        // Place a 3x3 UnstableWallBlock cluster and dissolve via BFS
+        for (int dx = 0; dx < 3; dx++) {
+            for (int dy = 0; dy < 3; dy++) {
+                helper.setBlock(new BlockPos(4 + dx, 1 + dy, 4), McSlimeBlocks.UNSTABLE_WALL.get());
+            }
+        }
+        int dissolved = com.pryuan.mcslime.block.UnstableWallBlock.dissolveConnectedWall(level, helper.absolutePos(new BlockPos(4, 1, 4)));
+        if (dissolved != 9) {
+            helper.fail("Expected Nullifier BFS to dissolve all 9 connected UnstableWallBlocks, got " + dissolved);
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testFiveHarmonizersPurificationBattle(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var data = com.pryuan.mcslime.progression.ProgressionSavedData.get(level);
+        data.setLabyrinthStabilized(false);
+        data.setPurificationState(false, 0);
+
+        var harmonizers = new com.pryuan.mcslime.block.HarmonizerBlock[]{
+                McSlimeBlocks.HARMONIZER_GOLD.get(),
+                McSlimeBlocks.HARMONIZER_BLUE.get(),
+                McSlimeBlocks.HARMONIZER_RED.get(),
+                McSlimeBlocks.HARMONIZER_VIOLET.get(),
+                McSlimeBlocks.HARMONIZER_EMERALD.get()
+        };
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestPurify"));
+        for (int i = 0; i < harmonizers.length; i++) {
+            BlockPos rel = new BlockPos(1 + i, 1, 1);
+            helper.setBlock(rel, harmonizers[i]);
+            BlockPos abs = helper.absolutePos(rel);
+            harmonizers[i].ring(level, abs, level.getBlockState(abs), sp);
+        }
+        if (!data.isPurificationActive()) {
+            helper.fail("Ringing all 5 Harmonizers must start the Prisma Core Purification Battle!");
+            return;
+        }
+
+        BlockPos tarrPos = helper.absolutePos(new BlockPos(3, 1, 3));
+        for (int i = 0; i < com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.TARGET_CLEARS; i++) {
+            level.setBlock(tarrPos, McSlimeBlocks.TARR_GROWTH.get().defaultBlockState(), 3);
+            com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tryWashTarrGrowth(level, tarrPos, sp);
+        }
+        if (!data.isLabyrinthStabilized() || data.isPurificationActive()) {
+            helper.fail("Washing 18 Tarr Growths must complete purification and set labyrinthStabilized=true!");
+            return;
+        }
+        // Test PrismaCoreConsoleBlock replay toggle
+        com.pryuan.mcslime.block.PrismaCoreConsoleBlock.toggleOrRestart(level, tarrPos, sp, false);
+        if (!data.isManualReplayDisruption()) {
+            helper.fail("PrismaCoreConsoleBlock must toggle manualReplayDisruption=true after stabilization!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testShadowProjectileAndSundialDoor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shadow = helper.spawn(McSlimeEntities.SHADOW_SLIME.get(), 2, 1, 2);
+        boolean hit = com.pryuan.mcslime.mechanic.ShadowProjectileHandler.onHitShadowSlime(level, shadow, null);
+        if (!hit || !com.pryuan.mcslime.mechanic.ShadowProjectileHandler.isFleeing(shadow.getUUID())) {
+            helper.fail("Projectile hit on Shadow Slime must pop plort and start 60-tick flee burrow!");
+            return;
+        }
+        // Advance 60 ticks -> Shadow Slime burrows away
+        boolean burrowed = com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickFleeingShadow(level, shadow, 60);
+        if (!burrowed || shadow.isAlive()) {
+            helper.fail("Fleeing Shadow Slime must burrow away after 60 ticks!");
+            return;
+        }
+
+        // Shadow Sundial Door unlocks after receiving required Shadow Plorts
+        BlockPos doorRel = new BlockPos(4, 1, 4);
+        helper.setBlock(doorRel, McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get());
+        BlockPos doorAbs = helper.absolutePos(doorRel);
+        var be = (com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity) level.getBlockEntity(doorAbs);
+        be.configure("sundial:gametest_door_1", 3);
+        be.depositShadowPlorts(level, 3);
+        if (!level.getBlockState(doorAbs).getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN)
+                || !com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, "sundial:gametest_door_1")) {
+            helper.fail("ShadowSundialDoorBlock must open permanently after receiving required Shadow Plorts!");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static void testTarrCapAnd90sDespawn(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Clear any existing Tarr near this test box
+        var box = new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(3, 1, 3))).inflate(64.0D);
+        for (var old : level.getEntitiesOfClass(TarrSlimeEntity.class, box)) old.discard();
+
+        java.util.List<TarrSlimeEntity> spawned = new java.util.ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            spawned.add(helper.spawn(McSlimeEntities.TARR_SLIME.get(), 1 + (i % 5), 1, 1 + (i / 5)));
+        }
+        var seventh = McSlimeEntities.TARR_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        BlockPos cpos = helper.absolutePos(new BlockPos(3, 1, 3));
+        seventh.setPos(cpos.getX() + 0.5, cpos.getY(), cpos.getZ() + 0.5);
+        if (!com.pryuan.mcslime.mechanic.safety.TarrCapManager.shouldCancelJoin(level, seventh)) {
+            helper.fail("7th Tarr within 64 blocks must be blocked by TarrCapManager!");
+            return;
+        }
+        // Verify 1800-tick (90s) auto-despawn
+        TarrSlimeEntity first = spawned.get(0);
+        boolean despawned = com.pryuan.mcslime.mechanic.safety.TarrCapManager.tickTarrLifetime(level, first, 1800);
+        if (!despawned || first.isAlive()) {
+            helper.fail("Normal Tarr must auto-despawn after 1800 ticks (90 seconds)!");
+            return;
+        }
+        for (var t : spawned) if (t.isAlive()) t.discard();
         helper.succeed();
     }
 

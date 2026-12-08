@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "unlocked=false": {
+      "model": "mcslime:block/map_data_node_locked"
+    },
+    "unlocked=true": {
+      "model": "mcslime:block/map_data_node_unlocked"
+    }
+  }
+}
