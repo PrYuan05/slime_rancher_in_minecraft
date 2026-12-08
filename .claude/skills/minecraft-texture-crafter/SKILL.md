@@ -127,7 +127,7 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 
 ---
 
-## 第三步（Step 3）：依材質類型選擇四大實戰工法
+## 第三步（Step 3）：依材質類型選擇實戰工法
 
 ### 工法 A：物品與特殊武器 ——「重錘 (`sculk_hammer`) 式原版骨架剖析 ＋ 現實特徵重塑法」
 適用於：所有自訂武器、工具、法杖、護符、核心道具（如參考 `item/mace.png` 製作 `sculk_hammer.png`）。
@@ -238,6 +238,46 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 7. **程式畫的幾何（BER、`SlimeBodyMesh` 等）**：在程式裡用同一個公式算 UV：`u = 世界座標（格） × 16 ÷ 貼圖寬度`，不要把整張貼圖硬套在任意大小的面上（`IncineratorRenderer` 的寫法是範例：每一面 16 texel／格，側面貼圖跨整格平鋪）。史萊姆身體是刻意的平滑果凍材質，不在此限。
 8. **驗收**：`inspect_model_uv.py` 對修過的模型零 `拉伸／擠壓／不等比／超出0~16`，且沒有 ⚠ 混合解析度；再進遊戲和原版方塊並排截圖（`MCSLIME_CAPTURE_STAGE=<stage> ./gradlew.bat runClient`，用環境變數，不要寫進 IntelliJ 的 vm args），確認像素大小和旁邊的草方塊一樣。
 
+### 工法 H：新做的 3D 模型 ——「零重疊 UV ＋ 程式版 Screen Space Brush」
+適用於：**從頭做或整個重畫**的自訂 3D 方塊、植被、機關、資源點、巨蛋（工法 G 是修既有模型的 UV；新做的模型直接走這一套）。工具：[`tools/ssbrush_baker.py`](../../../tools/ssbrush_baker.py)（numpy＋pillow，`python -I`）。
+
+**為什麼**：在 2D 畫布上替 3D 模型盲畫，轉角會斷、背面會被一起塗到、兩個面共用 UV 時改一面毀另一面。Blockbench 的 Screen Space Brush 之所以好用，是它同時做了三件事：**只塗面向螢幕的面（背向剔除）**、**只塗沒被擋住的像素（深度遮蔽）**、**筆刷平貼在螢幕平面上**（跨過斜面、垂直面、頂面仍是一道連續的筆觸）。`ssbrush_baker.py` 用虛擬相機＋射線遮蔽在程式裡重現這三件事。
+
+**嚴禁**：在 2D 畫布上盲畫新 3D 模型的貼圖、手動讓兩個面共用同一塊 UV（刻意的單色取樣除外）。
+
+1. **白模幾何優先**：模型 JSON 先只寫 `elements` 的 `from`／`to`／`rotation`，不寫 `uv`。元素尺寸照工法 G 取整數；旋轉元素盡量不開 `rescale`（引擎有支援，但會讓該元素密度變成 1/cos 倍）。
+2. **剔除＋零重疊打包**：
+   - `cull_hidden_faces(cubes)`：移除零面積面，以及被另一個**未旋轉**元素整面貼住的面（不佔 UV、也少渲染）。
+   - `pack_unique_uvs(cubes, ppm, pad=1)`：每個可見面一塊獨立 UV，四周留 1 px 間距，貼圖自動取最小的 2 的次方正方形；內建 `owner` 佔用陣列斷言，有任何 1 px 重疊就直接報錯。
+   - **`ppm` = 每個模型單位幾個 texel**：`1` = 原版 16 texel／格（方塊、設施、樹、地形裝飾的預設），`2` = 32 texel／格（刻意高解析度的小物件）。同一個模型、相鄰的東西用同一個 `ppm`（工法 G 第 2 點）。
+3. **用世界座標著色（轉角天然無縫）**：`ScreenSpaceCanvas` 先把每個 texel 中心 `(i+0.5)/pw, (j+0.5)/ph` 反算成旋轉後的世界座標與法向量，之後：
+   - `fill_elements({元素: 顏色})` 逐元素固有色；`fill_vertical_gradient(...)` 依世界 y 漸層；`world_noise(cell, amount)` 依世界座標格子擾動明度，得到跨面接得上的 2~6 px 像素簇。
+   - **不要**再畫物品式的左上光源和深色外框（遊戲會依面向打光，見工法 G 第 6 點）；漸層只做很淡的上亮下暗。
+4. **局部花紋一律用虛擬相機筆刷**：
+   - `screen_space_brush(to_eye, center, p0, p1, radius, rgb, opacity, hardness)`：從 `to_eye` 方向的相機，在螢幕平面上沿 `p0→p1`（模型單位）刷一筆。內建**背向剔除（法向量·視線 > 0.05）**與**Ray-OBB 遮蔽**，不會穿透到背面或被擋住的元素。例：`(0,1,0)` 從正上方刷菌傘亮斑，`(1,0.3,1)` 從 45° 刷傘緣高光。
+   - `project_image(img, to_eye, center, half_w, half_h)`：把 SR2 參考截圖的裁切從某個視角正投影到可見面上，當作底稿或花紋。
+   - 刷完用 `quantize(levels)` 收斂成有限色階（避免噴槍式平滑漸層，第二步 2.1），再照第二步檢查色相偏移。
+5. **輸出與驗收**：
+   - `save_png(path)`：輸出前自動做 1 px edge bleed（把每面外圈往間距複製），mipmap 不會從鄰面或透明處滲色。
+   - `write_uvs_back_to_model(model, rects, W, H, "mcslime:block/<名稱>", removed)`：UV 依 `px / 貼圖寬 × 16` 換回 0..16，**保留每面原有的 `cullface`、`tintindex`**，刪掉被剔除的面。
+   - `render_preview(canvas, path)`：前／後／左／右／頂／45° 等角 6 視角（含遊戲的面向打光）＋ 每塊標「元素編號＋面」的 UV 展開圖。**交付前一定要親自看過**：無接縫斷裂、無上下顛倒或左右鏡像、沒有被塗穿的背面、沒有原版髒噪點。
+   - 方向自我檢查：把顏色設成世界座標（`canvas.rgba[..., :3] = pos / 16`）出一張預覽，所有轉角都應該是連續的 RGB 漸層。
+   - 最後照工法 G 第 8 點跑 `inspect_model_uv.py` 並進遊戲截圖。
+6. **使用者給 Blockbench 白模時**：完整保留他的幾何與旋轉，只做 UV 重排與著色。目前 `ssbrush_baker.py` 只讀寫 Minecraft JSON：`.bbmodel` 請先在 Blockbench 用「匯出 → Java Block/Item」轉成 JSON 再處理（`.bbmodel` 是三軸旋轉、ZYX 順序，Java 方塊模型只允許單軸旋轉，轉檔前先確認沒有多軸旋轉）。
+7. **六面 UV 軸向表**（u 左→右、v 上→下，和原版預設 UV 一致；自己寫反投影時照這張，最常錯的是 `north` 左右鏡像和 `down` 上下顛倒）：
+
+   | 面 | 局部座標 | 法向量 | 貼圖寬 × 高 |
+   | :-- | :-- | :-- | :-- |
+   | `north` (-Z) | `(x1-u·dx, y1-v·dy, z0)` | `(0,0,-1)` | `dx × dy` |
+   | `south` (+Z) | `(x0+u·dx, y1-v·dy, z1)` | `(0,0,+1)` | `dx × dy` |
+   | `east` (+X) | `(x1, y1-v·dy, z1-u·dz)` | `(+1,0,0)` | `dz × dy` |
+   | `west` (-X) | `(x0, y1-v·dy, z0+u·dz)` | `(-1,0,0)` | `dz × dy` |
+   | `up` (+Y) | `(x0+u·dx, y1, z0+v·dz)` | `(0,+1,0)` | `dx × dz` |
+   | `down` (-Y) | `(x0+u·dx, y0, z1-v·dz)` | `(0,-1,0)` | `dx × dz` |
+
+   旋轉：`P_world = R(θ)·(P_local − origin) + origin`，Java 方塊模型只有單軸、右手法則逆時針；`rescale: true` 時垂直於旋轉軸的分量再乘 1/cos θ。
+8. **快速試用**：`python -I tools/ssbrush_baker.py demo <白模.json> --out <資料夾> --ppm 1` 會打包 UV、上灰階漸層底色，並寫出模型、貼圖和預覽圖，方便先看 UV 排得好不好。
+
 ### 工法 F：生物（實體）貼圖 ——「原版生物量測校準法」
 適用於：生物、Boss、生物變體（熱帶／寒帶、幼體）、外層覆蓋與發光層。**完整內容在 [`references/mob_texture_guide.md`](references/mob_texture_guide.md)，動筆前必讀。** 重點：
 1. **先看懂 box UV**：一個 `w×h×d` 的盒子從 `(u,v)` 展開成「上／下」一列、「右／正／左／背」一列；1 px = 1/16 格，全身同一密度。臉畫在頭部正面。
@@ -251,7 +291,7 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_vanilla_textu
 
 ---
 
-## 第四步（Step 4）：檔案防護與 19 項檢核（Mandatory Verification）
+## 第四步（Step 4）：檔案防護與 20 項檢核（Mandatory Verification）
 
 ### 4.1 備份與防護規範（Art Guard）
 1. **寫入前備份**：覆寫任何 `src/main/resources/assets/mcslime/textures/` 下的現有貼圖前，先備份至 `.texture_backups/<timestamp>_<task>/`。
@@ -296,6 +336,7 @@ python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_mob_texture.p
 - [ ] **16.**（物品）**沒有 L 形雙角**／（方塊）**木板 4 列、磚塊錯縫、雕紋斜面外框、礦石外圍保留原石**（依 `--kind`）。
 - [ ] **17.**（手持）**像素沿 $y = 15 - x$ 主軸**／（雕紋）**中央鏡像對稱，圖騰是該生態域生物的頭像**／（礦石）**礦簇下方有 1 px 陰影**。
 - [ ] **19.**（自訂形狀模型）**texel 密度統一**：`inspect_model_uv.py` 無 `拉伸／擠壓／不等比／超出0~16`，同一模型只有一種密度（見工法 G）。
+- [ ] **20.**（新做的 3D 模型）**零重疊 UV 與 6 視角預覽**：用 `tools/ssbrush_baker.py` 打包（owner 斷言通過、1 px 間距與 edge bleed），局部花紋用虛擬相機筆刷畫，並親自看過 `render_preview` 的 6 視角＋UV 展開圖（見工法 H）。
 - [ ] **18.**（方塊）**反平塗與色階過渡檢核（Anti-Flatness & Soft Transitions）**：最大單一顏色佔比 $\le 55\%$、相鄰像素紋理變化率 $\ge 45\%$，且至少 $\,20\%$ 的異色邊界為 $\Delta\text{Lum} < 0.10$ 的柔和緩衝過渡（徹底杜絕 AI 平塗塑膠感與跨階硬切斷層）。
 
 > 門檻是用原版 26.3 貼圖校準過的；第 12 項（色相偏移）、第 15 項（物品留白）、第 16 項（礦石外圍）**比原版更嚴**，原版本身也常跳警告，新畫的貼圖要符合，改舊圖時以「不比原版差」為底線。
