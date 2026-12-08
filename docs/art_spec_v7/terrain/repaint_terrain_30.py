@@ -452,28 +452,49 @@ def shrub(seed, base='#93313A'):
 
 
 def teal_tuft(seed, base='#42998C'):
-    """短草叢（交叉植物，short_grass 式）：12 片葉，根部位置隨機（不等距），高 4~13，
-    上段每 2~4 px 往左或右斜 1 px；根部 2~3 列加寬成 2 px。顏色依葉片高度：根暗、尖亮。"""
+    """短草叢（交叉植物，short_grass 式）：8 片各自分開的 1 px 寬葉片（使用者 2026-12-09：「每根草都黏在一起，讓他一根一根」）。
+    根部間隔至少 2 px；往上每 2~4 px 往左或右斜 1 px，但斜過去會碰到別片（同列或左右相鄰有像素）就不斜，
+    直走也會碰到就在那裡收尖。顏色依葉片高度：根暗、尖亮，最頂 1 px 最亮。"""
     rng = np.random.default_rng(seed)
     pal = ramp(base, 5, 0.36, 14, 18)
     idx = np.full((N, N), -1)
-    xs = np.sort(rng.choice(np.arange(0, 15), 10, replace=False))
-    order = rng.permutation(len(xs))
-    for j in order:
-        x = int(xs[j])
-        hgt = int(rng.integers(5, 14))
+    owner = np.full((N, N), -1)
+    xs = [0, 2, 4, 6, 9, 11, 13, 15]
+    xs = [x + int(rng.integers(0, 2)) if x < 15 and x + 1 not in xs else x for x in xs]
+    xs = sorted(set(min(15, x) for x in xs))
+    keep = [xs[0]]
+    for x in xs[1:]:
+        if x - keep[-1] >= 2:
+            keep.append(x)
+    for j in rng.permutation(len(keep)):
+        x = keep[j]
+        hgt = int(rng.integers(7, 15))
         lean = int(rng.choice([-1, 1]))
-        step = int(rng.integers(2, 5))
-        wide = int(rng.integers(1, 3))
+        step = int(rng.integers(3, 6))
+
+        def free(y, xx):
+            if not 0 <= xx < N:
+                return False
+            for dy in (0, 1):                     # 同一列和下一列（斜角相接也算黏在一起）
+                yy = y + dy
+                if yy >= N:
+                    continue
+                for d in (-1, 0, 1):
+                    q = xx + d
+                    if 0 <= q < N and owner[yy, q] not in (-1, j):
+                        return False
+            return True
+
         for k in range(hgt):
             y = N - 1 - k
-            if k >= 3 and (k - 3) % step == step - 1:
-                x = int(np.clip(x + lean, 0, N - 1))
+            if k >= 3 and (k - 3) % step == step - 1 and free(y, x + lean):
+                x += lean
+            if not free(y, x):
+                break
             t = k / max(1, hgt - 1)
             lv = 0 if k < 1 else 1 if t < 0.45 else 2 if t < 0.75 else 3 if t < 0.95 else 4
-            idx[y, x] = max(idx[y, x], lv)
-            if k < wide and x + 1 < N:
-                idx[y, x + 1] = max(idx[y, x + 1], max(0, lv - 1))
+            idx[y, x] = lv
+            owner[y, x] = j
     alpha = np.where(idx >= 0, 255, 0).astype(np.uint8)
     return to_img(np.maximum(idx, 0), pal, alpha)
 
@@ -809,7 +830,7 @@ def build() -> dict[str, Image.Image]:
         out[f'block/ember_clay_{k}'] = clay_side(71 + i, k)
         out[f'block/ember_clay_{k}_top'] = clay_top(81 + i, k)
     out['block/ember_red_shrub'] = shrub(91)
-    out['block/ember_teal_tuft'] = teal_tuft(101)
+    out['block/ember_teal_tuft'] = teal_tuft(103)
     out['block/ruby_grass_block_top'] = ruby_top(111)
     out['block/ruby_grass_block_side'] = ruby_side(112, out['block/sr2_soil'])
     out['block/sr2_snow'] = snow(121)

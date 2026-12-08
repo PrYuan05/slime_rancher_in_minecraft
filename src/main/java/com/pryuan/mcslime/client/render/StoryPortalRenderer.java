@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 島際傳送門（story_portal）的光柱：SR2 傳送器連線後從中央射出的光。只在啟動（active）時畫，而且只畫在 3×3 傳送台的
  * 中央那格或單獨一格上（{@link StoryPortalBlock.Part#beam()}），九格不會各冒一根。
- * 外層柔光柱＋內層亮芯（往上漸淡），加兩圈從台面往上飄的光環。顏色是傳送台光點的青色。
+ * 3×3 的是又寬又亮的彩虹光柱（見 bigBeam）；單格的是細的青色光柱＋亮芯，加兩圈往上飄的光環。
  */
 public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlockEntity, StoryPortalRenderer.RenderState> {
     private static final float BEAM_HEIGHT = 18.0F;
@@ -43,7 +43,7 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
     @Override
     public AABB getRenderBoundingBox(StoryPortalBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX() - 2, p.getY(), p.getZ() - 2, p.getX() + 3, p.getY() + BEAM_HEIGHT + 2, p.getZ() + 3);
+        return new AABB(p.getX() - 3, p.getY(), p.getZ() - 3, p.getX() + 4, p.getY() + BEAM_HEIGHT + 2, p.getZ() + 4);
     }
 
     @Override
@@ -69,20 +69,108 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         int light = LightCoordsUtil.lightCoordsWithEmission(s.lightCoords, 15);
         int overlay = OverlayTexture.NO_OVERLAY;
         float t = s.time;
-        float k = s.big ? 1.0F : 0.5F;
         float pulse = 0.85F + 0.15F * (float) Math.sin(t * 0.08);
         poseStack.pushPose();
         poseStack.translate(0.5, 1.0, 0.5);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
-            beam(pose, vc, 0.02F, BEAM_HEIGHT * (s.big ? 1.0F : 0.6F), 0.42F * k, R, G, B, 0.26F * pulse, light, overlay);
-            beam(pose, vc, 0.02F, BEAM_HEIGHT * (s.big ? 0.8F : 0.5F), 0.16F * k, 0.8F, 1.0F, 1.0F, 0.62F * pulse, light, overlay);
-            for (int i = 0; i < 2; i++) {
-                float ph = (t * 0.015F + i * 0.5F) % 1.0F;
-                float y = 0.05F + ph * 3.0F * k;
-                ring(pose, vc, y, (1.15F - 0.5F * ph) * k, 0.07F * k, R, G, B, 0.55F * (1.0F - ph), light, overlay);
+            if (s.big) {
+                bigBeam(pose, vc, t, pulse, light, overlay);
+            } else {
+                beam(pose, vc, 0.02F, BEAM_HEIGHT * 0.6F, 0.21F, R, G, B, 0.26F * pulse, light, overlay);
+                beam(pose, vc, 0.02F, BEAM_HEIGHT * 0.5F, 0.08F, 0.8F, 1.0F, 1.0F, 0.62F * pulse, light, overlay);
+                for (int i = 0; i < 2; i++) {
+                    float ph = (t * 0.015F + i * 0.5F) % 1.0F;
+                    ring(pose, vc, 0.05F + ph * 1.5F, (1.15F - 0.5F * ph) * 0.5F, 0.035F, R, G, B, 0.55F * (1.0F - ph), light, overlay);
+                }
             }
         });
         poseStack.popPose();
+    }
+
+    /**
+     * 3×3 傳送台的大光柱（使用者 2026-12-09：「大傳送台的光柱再大一點，像是圖片」，SR2 的傳送門光柱）：
+     * 幾乎和主機一樣寬的圓柱光幕，沿圓周流動的彩虹色（青→綠→黃→粉→紫），中間白青色亮芯，
+     * 十幾條往上竄、會閃的細亮紋，台面一圈彩虹光暈，再加兩圈往上飄的彩色光環。
+     */
+    private static void bigBeam(PoseStack.Pose pose, VertexConsumer vc, float t, float pulse, int light, int overlay) {
+        float flow = t * 0.004F;
+        cylinder(pose, vc, 0.0F, 9.5F, 1.30F, flow, 0.30F * pulse, light, overlay);
+        cylinder(pose, vc, 0.0F, 12.0F, 0.95F, flow + 0.35F, 0.22F * pulse, light, overlay);
+        cylinder(pose, vc, 0.0F, 14.0F, 0.50F, -1.0F, 0.50F * pulse, light, overlay);   // 白青色亮芯
+        beam(pose, vc, 0.0F, BEAM_HEIGHT, 0.20F, 0.9F, 1.0F, 1.0F, 0.55F * pulse, light, overlay);
+        // 往上竄的細亮紋：每條自己的角度、半徑、高度，繞軸慢轉，亮度閃爍
+        for (int i = 0; i < 14; i++) {
+            float seed = i * 2.399F;                                   // 黃金角
+            float ang = seed + t * 0.012F * (i % 2 == 0 ? 1 : -1);
+            float rad = 0.35F + 0.85F * ((i * 0.618F) % 1.0F);
+            float h = 5.0F + 6.0F * ((i * 0.377F) % 1.0F);
+            float a = 0.45F + 0.4F * (float) Math.sin(t * 0.21F + i * 1.7F);
+            float[] c = rainbow(flow + i * 0.07F);
+            streak(pose, vc, ang, rad, 0.0F, h, 0.06F, lerp(c[0], 1, 0.5F), lerp(c[1], 1, 0.5F), lerp(c[2], 1, 0.5F),
+                    Math.max(0.0F, a) * pulse, light, overlay);
+        }
+        // 台面彩虹光暈
+        for (int k = 0; k < 6; k++) {
+            float[] c = rainbow(k / 6.0F + flow);
+            ring(pose, vc, 0.03F + k * 0.002F, 1.30F + k * 0.09F, 0.09F, c[0], c[1], c[2], 0.32F * pulse, light, overlay);
+        }
+        // 往上飄的彩色光環
+        for (int i = 0; i < 2; i++) {
+            float ph = (t * 0.012F + i * 0.5F) % 1.0F;
+            float[] c = rainbow(ph + flow);
+            ring(pose, vc, 0.05F + ph * 4.0F, 1.45F - 0.4F * ph, 0.08F, c[0], c[1], c[2], 0.6F * (1.0F - ph), light, overlay);
+        }
+    }
+
+    /** 青→綠→黃→粉→紫→青 循環。 */
+    private static float[] rainbow(float u) {
+        float[][] stops = {{0.37F, 0.89F, 0.88F}, {0.45F, 0.95F, 0.55F}, {0.98F, 0.93F, 0.55F}, {0.98F, 0.55F, 0.80F},
+                {0.68F, 0.55F, 0.98F}};
+        u = u - (float) Math.floor(u);
+        float x = u * stops.length;
+        int i = (int) x % stops.length, j = (i + 1) % stops.length;
+        float f = x - (int) x;
+        return new float[]{lerp(stops[i][0], stops[j][0], f), lerp(stops[i][1], stops[j][1], f), lerp(stops[i][2], stops[j][2], f)};
+    }
+
+    private static float lerp(float a, float b, float f) {
+        return a + (b - a) * f;
+    }
+
+    /** 圓柱光幕（24 段，雙面），每段顏色取彩虹的一點（hue < 0 時是白青色），由下往上淡出。 */
+    private static void cylinder(PoseStack.Pose pose, VertexConsumer vc, float y0, float h, float rad, float hue, float a, int light, int overlay) {
+        int seg = 24;
+        float y1 = y0 + h;
+        for (int k = 0; k < seg; k++) {
+            double a0 = k * Math.PI * 2 / seg, a1 = (k + 1) * Math.PI * 2 / seg;
+            float x0 = (float) Math.cos(a0) * rad, z0 = (float) Math.sin(a0) * rad;
+            float x1 = (float) Math.cos(a1) * rad, z1 = (float) Math.sin(a1) * rad;
+            float[] c = hue < 0 ? new float[]{0.85F, 1.0F, 1.0F} : rainbow(hue + k / (float) seg);
+            vertex(pose, vc, x0, y0, z0, c[0], c[1], c[2], a, light, overlay);
+            vertex(pose, vc, x1, y0, z1, c[0], c[1], c[2], a, light, overlay);
+            vertex(pose, vc, x1, y1, z1, c[0], c[1], c[2], 0, light, overlay);
+            vertex(pose, vc, x0, y1, z0, c[0], c[1], c[2], 0, light, overlay);
+            vertex(pose, vc, x0, y1, z0, c[0], c[1], c[2], 0, light, overlay);
+            vertex(pose, vc, x1, y1, z1, c[0], c[1], c[2], 0, light, overlay);
+            vertex(pose, vc, x1, y0, z1, c[0], c[1], c[2], a, light, overlay);
+            vertex(pose, vc, x0, y0, z0, c[0], c[1], c[2], a, light, overlay);
+        }
+    }
+
+    /** 一條細亮紋：在 (ang, rad) 的位置立一片朝外的細長面，由下往上淡出。 */
+    private static void streak(PoseStack.Pose pose, VertexConsumer vc, float ang, float rad, float y0, float h, float w,
+                               float r, float g, float b, float a, int light, int overlay) {
+        float cx = (float) Math.cos(ang) * rad, cz = (float) Math.sin(ang) * rad;
+        float tx = -(float) Math.sin(ang) * w, tz = (float) Math.cos(ang) * w;   // 切線方向
+        float y1 = y0 + h;
+        vertex(pose, vc, cx - tx, y0, cz - tz, r, g, b, a, light, overlay);
+        vertex(pose, vc, cx + tx, y0, cz + tz, r, g, b, a, light, overlay);
+        vertex(pose, vc, cx + tx, y1, cz + tz, r, g, b, 0, light, overlay);
+        vertex(pose, vc, cx - tx, y1, cz - tz, r, g, b, 0, light, overlay);
+        vertex(pose, vc, cx - tx, y1, cz - tz, r, g, b, 0, light, overlay);
+        vertex(pose, vc, cx + tx, y1, cz + tz, r, g, b, 0, light, overlay);
+        vertex(pose, vc, cx + tx, y0, cz + tz, r, g, b, a, light, overlay);
+        vertex(pose, vc, cx - tx, y0, cz - tz, r, g, b, a, light, overlay);
     }
 
     private static void ring(PoseStack.Pose pose, VertexConsumer vc, float y, float rad, float thick, float r, float g, float b, float a, int light, int overlay) {

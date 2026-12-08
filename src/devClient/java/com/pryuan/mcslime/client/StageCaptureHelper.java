@@ -4966,15 +4966,16 @@ public final class StageCaptureHelper {
         String[] row = MODEL_REVIEW_ROWS[r];
         boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall") || row[0].startsWith("tall_")
                 || row[1].startsWith("wall:");
-        double cx = modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
+        double cx = row[1].startsWith("pad3:") ? modelRowX(r) + 2.0   // 傳送台：對準兩個 3×3 中間
+                : modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
         double z = modelRowZ(r);
         double ty = groundY + (tall ? 1.5 : 0.6);
         boolean close = shot % 2 == 1;
-        double dist = (tall ? 9.0 : 6.5) * (close ? 0.75 : 1.0);
+        double dist = (row[1].startsWith("pad3:") ? 8.0 : tall ? 9.0 : 6.5) * (close ? 0.75 : 1.0);
         double dx = close ? 0.0 : dist * 0.45;
         double dz = close ? dist : dist * 0.9;
         boolean pad = row[1].startsWith("pad3:");
-        double dy = pad ? (close ? 6.0 : 7.0) : close ? 1.2 : 2.6;
+        double dy = pad ? (close ? 1.5 : 6.5) : close ? 1.2 : 2.6;   // 傳送台：平視看光柱、斜上看台面
         float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));   // 朝向 (-dx, -dz)
         float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
         setCamera(server, cx + 0.5 + dx, ty + dy - 1.62, z + 0.5 + dz, yaw, pitch);
