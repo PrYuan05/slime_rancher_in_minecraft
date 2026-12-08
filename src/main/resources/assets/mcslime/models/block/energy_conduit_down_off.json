@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "mcslime:block/energy_conduit_off",
+    "particle": "mcslime:block/energy_conduit_off"
+  },
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "uv": [
+            9.0,
+            2.5,
+            10.5,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.75,
+            4.25,
+            12.25,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            4.25,
+            14.0,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.25,
+            4.25,
+            15.75,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            2.5,
+            12.25,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            5.75,
+            1.75,
+            6.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "from": [
+        5.0,
+        0.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        4.0,
+        11.0
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.mechanic.beam;
 
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
+import com.pryuan.mcslime.block.PrismaUpperBlock;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,16 +48,23 @@ public final class RadiantBeamNetwork {
                     break;
                 }
                 BlockState state = level.getBlockState(cur);
-                if (state.getBlock() instanceof RadiantProjectorBlock) {
+                // 兩格高機關的鏡盤／靶心球在上半格（光束高度）：打到上半格等於打到下面的機關
+                BlockPos devicePos = cur;
+                BlockState device = state;
+                if (state.getBlock() instanceof PrismaUpperBlock) {
+                    devicePos = cur.below();
+                    device = level.getBlockState(devicePos);
+                }
+                if (device.getBlock() instanceof RadiantProjectorBlock) {
                     endPos = cur;
-                    if (visitedProjectors.add(cur)) {
+                    if (visitedProjectors.add(devicePos.immutable())) {
                         origin = cur;
-                        dir = state.getValue(RadiantProjectorBlock.FACING);
+                        dir = device.getValue(RadiantProjectorBlock.FACING);
                         reflected = true;
                     }
                     break;
                 }
-                if (level.getBlockEntity(cur) instanceof LightOrbBlockEntity orb) {
+                if (level.getBlockEntity(devicePos) instanceof LightOrbBlockEntity orb) {
                     endPos = cur;
                     orb.addCharge(level, chargeStepTicks);
                     break;

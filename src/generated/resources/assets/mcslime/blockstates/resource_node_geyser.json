@@ -3,6 +3,17 @@
     {
       "apply": {
         "model": "mcslime:block/resource_node_geyser_base"
+      },
+      "when": {
+        "half": "lower"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_upper"
+      },
+      "when": {
+        "half": "upper"
       }
     },
     {
@@ -11,6 +22,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "unset"
       }
     },
@@ -20,6 +32,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "dream_bubble"
       }
     },
@@ -29,6 +42,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "aqua_glass"
       }
     },
@@ -38,6 +52,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "primordy_oil"
       }
     },
@@ -47,6 +62,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "lava_dust"
       }
     },
@@ -56,6 +72,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "perfect_snowflake"
       }
     },
@@ -65,6 +82,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "deep_brine"
       }
     },
@@ -74,6 +92,7 @@
       },
       "when": {
         "charged": "true",
+        "half": "lower",
         "resource": "silky_sand"
       }
     }
