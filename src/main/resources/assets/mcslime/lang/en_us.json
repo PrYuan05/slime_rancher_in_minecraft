@@ -1544,5 +1544,10 @@
   "block.mcslime.labyrinth_pale_brick_slab": "Labyrinth Pale Brick Slab",
   "block.mcslime.labyrinth_bronze": "Labyrinth Bronze",
   "block.mcslime.labyrinth_steel": "Labyrinth Steel",
-  "block.mcslime.labyrinth_cloud": "Labyrinth Cloud"
+  "block.mcslime.labyrinth_cloud": "Labyrinth Cloud",
+  "block.mcslime.labyrinth_dark_brick_stairs": "Labyrinth Dark Brick Stairs",
+  "block.mcslime.labyrinth_dark_brick_slab": "Labyrinth Dark Brick Slab",
+  "block.mcslime.labyrinth_dark_brick_wall": "Labyrinth Dark Brick Wall",
+  "block.mcslime.labyrinth_stone_brick_wall": "Labyrinth Stone Brick Wall",
+  "block.mcslime.labyrinth_pale_brick_wall": "Labyrinth Pale Brick Wall"
 }

@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -137,7 +137,7 @@ public final class StageCaptureHelper {
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
-                    || "route_a_m4".equals(CAPTURE_STAGE)) {
+                    || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -302,6 +302,10 @@ public final class StageCaptureHelper {
             tickStageRouteAM3(mc, server, t);        // terrain session: route A M3 (MCSLIME_CAPTURE_STAGE=route_a_m3)
         } else if ("route_a_m4".equals(CAPTURE_STAGE)) {
             tickStageRouteAM4(mc, server, t);        // terrain session: route A M4 Grey Labyrinth (MCSLIME_CAPTURE_STAGE=route_a_m4)
+        } else if ("archkit_samples".equals(CAPTURE_STAGE)) {
+            tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
+        } else if ("archkit_world".equals(CAPTURE_STAGE)) {
+            tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -3874,6 +3878,187 @@ public final class StageCaptureHelper {
         if (local == 480) grab(mc, name + "_high.png");
         if (local == 490 && labEye != null) setCamera(server, labEye[0], labEye[1], labEye[2], 180.0F, 2.0F);
         if (local == 700) grab(mc, name + "_eye.png");
+    }
+
+    // ---- terrain session: SR2 architecture kit samples, MCSLIME_CAPTURE_STAGE=archkit_samples
+    // {x, yAboveGround, z, yaw, pitch}; MCSLIME_ARCH_SHOTS=1,5,... picks a subset.
+    private static final double[][] AKIT_SHOTS = {
+            {2048.5, 12, 2062.5, 145, 16}, {2030.5, 3, 2059.5, 180, -2}, {2033.5, 7, 2032.5, 163, -4}, {2030.5, 30, 2053.5, 180, 60},
+            {2090.5, -3, 2068.5, 180, -4}, {2112.5, 10, 2060.5, 132, 18}, {2074.5, 4.6, 2040.5, -90, 5}, {2084.5, -7, 2053.5, 180, -22},
+            {2145.5, 4, 2011.5, 0, -8}, {2145.5, 3, 2030.5, 0, -35}, {2141.5, 5, 2027.5, -90, 5}, {2172.5, 15, 2003.5, 45, 12},
+            {2222.5, 10, 2066.5, 140, 9}, {2200.5, 3, 2064.5, 180, 3}, {2203.5, 3, 2048.5, 152, -12}, {2200.5, 2, 2046.5, 180, -55},
+            {2030.5, 8, 2035.5, 180, 0}};
+    private static final String[] AKIT_NAMES = {"portal_overview", "portal_front", "portal_gate_close", "portal_top",
+            "bridge_side", "bridge_oblique", "bridge_deck", "bridge_under_arch",
+            "arcade_entrance", "arcade_ribs", "arcade_wall_layers", "arcade_exterior",
+            "ecodome_outside", "ecodome_entrance", "ecodome_inside", "ecodome_ribs", "portal_gate_straight"};
+    private static volatile int archReadyTick = -1;
+
+    private static void tickStageArchkit(Minecraft mc, IntegratedServer server, int t) {
+        int G = com.pryuan.mcslime.world.archkit.ArchSamples.G;
+        // the test ground sits far offshore: keep the route A sea-fog barrier off so the samples read clearly
+        com.pryuan.mcslime.world.archipelago.SeaFog.clientEnabled = false;
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+        });
+        if (t == 10) setCamera(server, 2110.5, G + 40, 2040.5, 0, 60);
+        if (t == 80) server.execute(() -> {
+            long t0 = System.currentTimeMillis();
+            com.pryuan.mcslime.world.archkit.ArchSamples.build(server.overworld());
+            McSlimeMod.LOGGER.info("[Arch] samples built in {} ms", System.currentTimeMillis() - t0);
+            archReadyTick = -2;
+        });
+        if (archReadyTick == -2) archReadyTick = t;
+        if (archReadyTick < 0 || t < archReadyTick + 100) return;
+        String sel = System.getenv("MCSLIME_ARCH_SHOTS");
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        if (sel == null || sel.isBlank()) for (int k = 0; k < AKIT_SHOTS.length; k++) order.add(k);
+        else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
+        final int step = 200;
+        int n = (t - archReadyTick - 100) / step, local = (t - archReadyTick - 100) % step;
+        if (n >= order.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        int i = order.get(n);
+        double[] c = AKIT_SHOTS[i];
+        if (local == 0) setCamera(server, c[0], G + c[1], c[2], (float) c[3], (float) c[4]);
+        if (local == 150) setCamera(server, c[0], G + c[1], c[2], (float) c[3], (float) c[4]);
+        if (local == 190) grab(mc, "archkit_" + String.format("%02d", i + 1) + "_" + AKIT_NAMES[i] + ".png");
+    }
+
+    // ---- terrain session: arch kit in real worldgen, MCSLIME_CAPTURE_STAGE=archkit_world
+    // Plans the overworld ruin sites around each zone, picks one of each kind, then tours the labyrinth's kit parts.
+    // Each shot: {labyrinth 0/1, x, y, z, yaw, pitch}; MCSLIME_ARCH_SHOTS=1,5,... picks a subset.
+    private static final java.util.List<double[]> AW_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<String> AW_NAMES = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static volatile int awReadyTick = -1;
+    private static final int AW_STEP = 420;
+
+    private static void awShot(String name, int lab, double fx, double fy, double fz, double tx, double ty, double tz) {
+        if (lab == 0) {
+            // keep overworld cameras out of the hills: at least 4 above the terrain under them
+            int g = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround((int) Math.floor(fx), (int) Math.floor(fz));
+            if (g != Integer.MIN_VALUE && fy < g + 4) fy = g + 4;
+        }
+        double dx = tx - fx, dy = ty - fy, dz = tz - fz;
+        double yaw = Math.toDegrees(Math.atan2(-dx, dz)), pitch = -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        AW_SHOTS.add(new double[]{lab, fx, fy, fz, yaw, pitch});
+        AW_NAMES.add(name);
+    }
+
+    private static void planArchkitWorld(IntegratedServer server) {
+        long seed = server.overworld().getSeed(), t0 = System.currentTimeMillis();
+        // ---- overworld ruins: search each zone for the kinds we want to see
+        int[][] centres = {{-280, -280}, {0, 0}, {-700, -500}, {-1100, -800}, {900, 900}, {0, -1500}};
+        String[] zoneNames = {"rf_highland", "rf", "ember", "ember2", "starlight", "powderfall"};
+        var rfKit = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.rainbow();
+        double[] rb = rfKit == null ? null : rfKit.ruinBridgeSite();
+        if (rb != null) {
+            StringBuilder sb = new StringBuilder();
+            for (int u = -20; u <= 20; u += 4)
+                sb.append(u).append(':').append(com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround(
+                        (int) Math.floor(rb[0] + rb[2] * u), (int) Math.floor(rb[1] + rb[3] * u))).append(' ');
+            McSlimeMod.LOGGER.info("[AW] ravine bridge site {} {} across {} {} grounds {}", (int) rb[0], (int) rb[1], rb[2], rb[3], sb);
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int zi = 0; zi < centres.length; zi++) {
+            var sites = com.pryuan.mcslime.world.archkit.ArchRuins.sitesAround(seed, centres[zi][0], centres[zi][1], 3);
+            McSlimeMod.LOGGER.info("[AW] zone {} planned {} sites ({} ms so far)", zoneNames[zi], sites.size(), System.currentTimeMillis() - t0);
+            for (var site : sites) {
+                McSlimeMod.LOGGER.info("[AW]   {} {} at {} {} {} facing {}", site.kind(), site.palette().name(), site.x(), site.y(), site.z(), site.front());
+                String key = zoneNames[zi] + ":" + site.kind();
+                if (site.kind() == com.pryuan.mcslime.world.archkit.ArchRuins.Kind.BRIDGE) key = "bridge";
+                if (!seen.add(key)) continue;
+                var fr = site.front();
+                var side = fr.getClockWise();
+                double cx = site.x() + 0.5, cy = site.y(), cz = site.z() + 0.5;
+                String nm = "ow_" + zoneNames[zi] + "_" + site.kind().name().toLowerCase(java.util.Locale.ROOT);
+                switch (site.kind()) {
+                    case BRIDGE -> {
+                        awShot("ow_bridge_side", 0, cx + fr.getStepX() * 34, cy - 3, cz + fr.getStepZ() * 34, cx, cy - 3, cz);
+                        awShot("ow_bridge_oblique", 0, cx + fr.getStepX() * 26 + side.getStepX() * 22, cy + 10, cz + fr.getStepZ() * 26 + side.getStepZ() * 22, cx, cy, cz);
+                    }
+                    case SEAT -> {
+                        awShot(nm, 0, cx + fr.getStepX() * 32 + side.getStepX() * 12, cy + 14, cz + fr.getStepZ() * 32 + side.getStepZ() * 12, cx, cy + 2, cz);
+                        awShot(nm + "_gate", 0, cx + fr.getStepX() * 6, cy + 4, cz + fr.getStepZ() * 6, cx - fr.getStepX() * 18, cy + 7, cz - fr.getStepZ() * 18);
+                    }
+                    default -> awShot(nm, 0, cx + fr.getStepX() * 22 + side.getStepX() * 10, cy + 9, cz + fr.getStepZ() * 22 + side.getStepZ() * 10, cx, cy + 5, cz);
+                }
+            }
+        }
+        // ---- labyrinth parts (MCSLIME_AW_OVERWORLD_ONLY=1 skips them)
+        if ("1".equals(System.getenv("MCSLIME_AW_OVERWORLD_ONLY"))) {
+            McSlimeMod.LOGGER.info("[AW] planned {} shots in {} ms", AW_SHOTS.size(), System.currentTimeMillis() - t0);
+            return;
+        }
+        for (var zn : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.values()) {
+            var f = zn.frame();
+            int F = zn.floor;
+            String z = zn.name().toLowerCase(java.util.Locale.ROOT);
+            awShot("lab_" + z + "_corridor", 1, f.x(206, 0) + 0.5, F + 3.6, f.z(206, 0) + 0.5, f.x(240, 0) + 0.5, F + 7, f.z(240, 0) + 0.5);
+            if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.WATER)
+                awShot("lab_water_corridor_wall", 1, f.x(222, -2) + 0.5, F + 5, f.z(222, -2) + 0.5, f.x(224, 9) + 0.5, F + 6, f.z(224, 9) + 0.5);
+            if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.DREAM)
+                awShot("lab_dream_corridor_outside", 1, f.x(212, 26) + 0.5, F + 15, f.z(212, 26) + 0.5, f.x(228, 0) + 0.5, F + 6, f.z(228, 0) + 0.5);
+            if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.TERRARIUM || zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.DREAM) {
+                int sv = zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.TERRARIUM ? -1 : 1;
+                awShot("lab_" + z + "_ecodome", 1, f.x(198, sv * 58) + 0.5, F + 15, f.z(198, sv * 58) + 0.5, f.x(226, sv * 34) + 0.5, F + 5, f.z(226, sv * 34) + 0.5);
+            }
+            for (int u = 35; u < 200; u++) {
+                if (!com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.bridgeGateAt(zn, u)) continue;
+                int H = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.bridgeSurface(zn, u);
+                if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.LAVA) {
+                    awShot("lab_sky_gate_front", 1, f.x(u - 15, 2) + 0.5, H + 4.6, f.z(u - 15, 2) + 0.5, f.x(u + 2, 0) + 0.5, H + 7, f.z(u + 2, 0) + 0.5);
+                    awShot("lab_sky_gate_side", 1, f.x(u + 2, 26) + 0.5, H + 6, f.z(u + 2, 26) + 0.5, f.x(u + 2, 0) + 0.5, H + 4, f.z(u + 2, 0) + 0.5);
+                }
+                break;
+            }
+        }
+        for (int[] fr : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().fragments()) {
+            if (fr.length > 4 && fr[4] == 1) continue;
+            awShot("lab_fragment_pillar", 1, fr[0] + 14.5, fr[1] + 8, fr[2] + 14.5, fr[0] + 0.5, fr[1] + 5, fr[2] + 0.5);
+            break;
+        }
+        McSlimeMod.LOGGER.info("[AW] planned {} shots in {} ms", AW_SHOTS.size(), System.currentTimeMillis() - t0);
+    }
+
+    private static void tickStageArchkitWorld(Minecraft mc, IntegratedServer server, int t) {
+        com.pryuan.mcslime.world.archipelago.SeaFog.clientEnabled = false;
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+        });
+        if (t == 30) server.execute(() -> {
+            planArchkitWorld(server);
+            awReadyTick = -2;
+        });
+        if (awReadyTick == -2) awReadyTick = t;
+        if (awReadyTick < 0 || t < awReadyTick + 20) return;
+        String sel = System.getenv("MCSLIME_ARCH_SHOTS");
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        if (sel == null || sel.isBlank()) for (int k = 0; k < AW_SHOTS.size(); k++) order.add(k);
+        else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
+        int n = (t - awReadyTick - 20) / AW_STEP, local = (t - awReadyTick - 20) % AW_STEP;
+        if (n >= order.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        final int i = order.get(n);
+        if (i < 0 || i >= AW_SHOTS.size()) return;
+        double[] c = AW_SHOTS.get(i);
+        String dim = c[0] == 1 ? "mcslime:grey_labyrinth" : "minecraft:overworld";
+        String name = "archkit_world_" + String.format("%02d", i + 1) + "_" + AW_NAMES.get(i);
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                String.format(java.util.Locale.ROOT, "execute in %s run tp @a %.1f %.1f %.1f %.1f %.1f", dim, c[1], c[2], c[3], c[4], c[5])));
+        if (local == 340) setCamera(server, c[1], c[2], c[3], (float) c[4], (float) c[5]);
+        if (local == 400) grab(mc, name + ".png");
     }
 
     // ---- terrain session: route A M4 Grey Labyrinth rebuild, MCSLIME_CAPTURE_STAGE=route_a_m4

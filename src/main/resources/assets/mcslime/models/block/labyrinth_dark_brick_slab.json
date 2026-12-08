@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mcslime:block/labyrinth_dark_brick",
+    "top": "mcslime:block/labyrinth_dark_brick",
+    "side": "mcslime:block/labyrinth_dark_brick"
+  }
+}

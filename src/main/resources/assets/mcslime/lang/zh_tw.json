@@ -1544,5 +1544,10 @@
   "block.mcslime.labyrinth_pale_brick_slab": "迷宮淺色磚半磚",
   "block.mcslime.labyrinth_bronze": "迷宮青銅",
   "block.mcslime.labyrinth_steel": "迷宮鋼",
-  "block.mcslime.labyrinth_cloud": "迷宮雲"
+  "block.mcslime.labyrinth_cloud": "迷宮雲",
+  "block.mcslime.labyrinth_dark_brick_stairs": "迷宮深色磚階梯",
+  "block.mcslime.labyrinth_dark_brick_slab": "迷宮深色磚半磚",
+  "block.mcslime.labyrinth_dark_brick_wall": "迷宮深色磚牆",
+  "block.mcslime.labyrinth_stone_brick_wall": "迷宮石磚牆",
+  "block.mcslime.labyrinth_pale_brick_wall": "迷宮淺色磚牆"
 }

@@ -11,6 +11,11 @@
     "mcslime:labyrinth_stone_brick_stairs",
     "mcslime:labyrinth_stone_brick_slab",
     "mcslime:labyrinth_pale_brick_stairs",
-    "mcslime:labyrinth_pale_brick_slab"
+    "mcslime:labyrinth_pale_brick_slab",
+    "mcslime:labyrinth_dark_brick_stairs",
+    "mcslime:labyrinth_dark_brick_slab",
+    "mcslime:labyrinth_dark_brick_wall",
+    "mcslime:labyrinth_stone_brick_wall",
+    "mcslime:labyrinth_pale_brick_wall"
   ]
 }

@@ -412,6 +412,23 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> LABYRINTH_STEEL =
             BLOCKS.registerSimpleBlock("labyrinth_steel",
                     p -> p.mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.METAL));
+    // Arch kit: dark-tier stairs/slab and walls for all three brick tiers
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_DARK_BRICK_STAIRS =
+            BLOCKS.registerBlock("labyrinth_dark_brick_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    LABYRINTH_DARK_BRICK.get().defaultBlockState(),
+                    p.mapColor(MapColor.DEEPSLATE).strength(-1.0F, 3600000.0F).sound(SoundType.DEEPSLATE_BRICKS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_DARK_BRICK_SLAB =
+            BLOCKS.registerBlock("labyrinth_dark_brick_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.DEEPSLATE).strength(-1.0F, 3600000.0F).sound(SoundType.DEEPSLATE_BRICKS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_DARK_BRICK_WALL =
+            BLOCKS.registerBlock("labyrinth_dark_brick_wall", p -> new net.minecraft.world.level.block.WallBlock(
+                    p.mapColor(MapColor.DEEPSLATE).strength(-1.0F, 3600000.0F).sound(SoundType.DEEPSLATE_BRICKS).forceSolidOn()));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_STONE_BRICK_WALL =
+            BLOCKS.registerBlock("labyrinth_stone_brick_wall", p -> new net.minecraft.world.level.block.WallBlock(
+                    p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_PALE_BRICK_WALL =
+            BLOCKS.registerBlock("labyrinth_pale_brick_wall", p -> new net.minecraft.world.level.block.WallBlock(
+                    p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).forceSolidOn()));
     /** Pink cloud-sea puff: no collision, so a fall still drops through to the Y<=24 rescue. */
     public static final DeferredBlock<Block> LABYRINTH_CLOUD =
             BLOCKS.registerSimpleBlock("labyrinth_cloud",

@@ -202,7 +202,9 @@
       "mcslime:glacial_ice_spire"
     ],
     [],
-    [],
+    [
+      "mcslime:arch_ruins"
+    ],
     [],
     [
       "minecraft:ore_coal_upper",

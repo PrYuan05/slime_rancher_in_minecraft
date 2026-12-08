@@ -216,6 +216,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         super.applyBiomeDecoration(level, chunk, structureManager);
         ChunkPos cp = chunk.getPos();
         int x0 = cp.x() << 4, z0 = cp.z() << 4;
+        // the arch kit dresses the layout's galleries, bridges and fragments first; mechanisms go in after it
+        LabyrinthArch.decorate(level, cp.x(), cp.z());
         for (Mech m : LabyrinthLayout.get().mechs()) {
             if (m.x() < x0 || m.x() > x0 + 15 || m.z() < z0 || m.z() > z0 + 15) continue;
             placeMech(level, new BlockPos(m.x(), m.y(), m.z()), m, false);

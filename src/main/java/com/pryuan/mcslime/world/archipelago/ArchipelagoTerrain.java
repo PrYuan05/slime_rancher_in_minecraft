@@ -111,6 +111,54 @@ public final class ArchipelagoTerrain {
         bound = new Bound(seed, fields);
     }
 
+    /** The bound Rainbow Fields kit (arch-kit ruin sites), or null before the world binds. */
+    public static TerrainKits.RainbowFields rainbow() {
+        Bound b = bound;
+        return b == null ? null : (TerrainKits.RainbowFields) b.fields[Zone.RAINBOW_FIELDS.ordinal()];
+    }
+
+    /** The zone kit that paints a column, or null (sea, core edge, unbound). */
+    public static Zone kitZone(int x, int z) {
+        if (bound == null) return null;
+        Zone zone = ownerZone(x, z);
+        return owns(x, z, zone) ? zone : null;
+    }
+
+    /**
+     * World y of the top solid block of a kit column's raw terrain (no trees or plants), or {@link Integer#MIN_VALUE}
+     * when no kit paints the column or water / lava lies on top. Deterministic per seed, so every chunk agrees on it.
+     */
+    public static int kitGround(int x, int z) {
+        Bound b = bound;
+        if (b == null) return Integer.MIN_VALUE;
+        Zone zone = ownerZone(x, z);
+        if (!owns(x, z, zone)) return Integer.MIN_VALUE;
+        Mat[] col = new Mat[TerrainKits.HEIGHT];
+        b.fields[zone.ordinal()].column(x, z, feather(zone), col);
+        for (int ly = col.length - 1; ly >= 0; ly--) {
+            Mat m = col[ly];
+            if (m == null || m == Mat.AIR) continue;
+            if (m.fluid()) return Integer.MIN_VALUE;
+            if (!m.solid()) continue;
+            return BASE_Y + ly;
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /**
+     * True within {@code dist} of a story structure, a route A set piece (vault, rift, Gordo caves, the Starlight
+     * tree, the Saber summit) or the spawn plateau: arch-kit ruins keep away from them.
+     */
+    public static boolean nearSetPiece(int x, int z, double dist) {
+        for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
+        int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
+                {GORDO_CAVES_PIVOT_X + 8, GORDO_CAVES_PIVOT_Z + 8},
+                {ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z}, {8, -1720}};
+        for (int[] a : more) if (Math.hypot(x - a[0], z - a[1]) < dist + 20) return true;
+        for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) if (Math.hypot(x - site.x(), z - site.z()) < dist) return true;
+        return Math.hypot(x, z) < 150 + dist;
+    }
+
     /** The bound Starlight Strand kit (route A M3 capture and checks), or null before the world binds. */
     public static TerrainKits.StarlightStrand starlight() {
         Bound b = bound;

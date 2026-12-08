@@ -223,6 +223,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_BRONZE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_STEEL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CLOUD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_STONE_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PALE_BRICK_WALL_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

@@ -568,6 +568,58 @@ public final class TerrainKits {
             return new double[]{bx, bz, -gz / gl, gx / gl};
         }
 
+        /** One arch-kit ruin site on the highland: world (x, z), a gate (else a pillar colonnade) and a 0..1 turn. */
+        public interface RuinSite {
+            void at(double x, double z, boolean gate, double turn);
+        }
+
+        /**
+         * The north-west highland's ancient ruin sites reaching [x0, x1] x [z0, z1]: one in about half of the 64-block
+         * cells, deep on the highland and clear of the routes, ravine, plateau and grottos. Deterministic per seed.
+         */
+        public void ruinSites(int x0, int z0, int x1, int z1, RuinSite fn) {
+            if (!laid) return;
+            forCells(seed, x0, z0, x1, z1, 64, 0, 77, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.5) return;
+                double x = ox + range(r, 16, sz - 16), z = oz + range(r, 16, sz - 16);
+                boolean gate = r.nextDouble() < 0.5;
+                double turn = r.nextDouble();
+                if (x < x0 || x > x1 + 1 || z < z0 || z > z1 + 1) return;
+                if (highT(wx(x, z), wz(x, z)) < 0.85 || landAt(x, z) < 0.85 || !clear(x, z, 12)) return;
+                fn.at(x, z, gate, turn);
+            });
+        }
+
+        /** True on or near the north-west highland (where {@link #ruinSites} places the ruins). */
+        public boolean nearHighland(double x, double z) {
+            return laid && highT(wx(x, z), wz(x, z)) > 0.3;
+        }
+
+        /** True when a footprint of radius {@code rad} keeps off the routes, plateau, ravine and grottos. */
+        public boolean clearOfLayout(double x, double z, double rad) {
+            return clear(x, z, rad);
+        }
+
+        /**
+         * Where an ancient arch bridge crosses the western ravine, away from the route's natural land bridge:
+         * {x, z, across x, across z} (across: unit vector from bank to bank), or null without the layout.
+         */
+        public double[] ruinBridgeSite() {
+            if (!laid) return null;
+            double tx = RAVINE[0][0] + (RAVINE[1][0] - RAVINE[0][0]) * 0.45, tz = RAVINE[0][1] + (RAVINE[1][1] - RAVINE[0][1]) * 0.45;
+            double best = Double.POSITIVE_INFINITY, bx = tx, bz = tz;
+            for (int i = -14; i <= 14; i++)
+                for (int j = -14; j <= 14; j++) {
+                    double x = tx + i * 2, z = tz + j * 2, d = ravineDist(x, z, null) + 0.02 * Math.hypot(i, j);
+                    if (d < best) { best = d; bx = x; bz = z; }
+                }
+            double gx = ravineDist(bx + 3, bz, null) - ravineDist(bx - 3, bz, null);
+            double gz = ravineDist(bx, bz + 3, null) - ravineDist(bx, bz - 3, null);
+            double gl = Math.hypot(gx, gz);
+            if (gl < 1e-6) return new double[]{bx, bz, 1, 0};
+            return new double[]{bx, bz, gx / gl, gz / gl};
+        }
+
         /** The SR2 pieces that are shapes: the ravine's arch bridge, the west gate arch, highland ruins, shore pillars, grottos. */
         private void layout(Sculpt s) {
             Sculpt.Painter grass = c -> Mat.GRASS;
@@ -584,19 +636,8 @@ public final class TerrainKits {
             // a free-standing stone gate arch on the western lawn, walked through east-west
             Shape gate = Shape.wobble(Shape.arch(-230, Math.floor(ground(-230, -30)) - 2, -30, 8, 2.2, Math.PI / 2, -2), n2, 7, 0.5);
             s.add(gate, capped(gate, grass, Mat.RF_SOIL, 0.8, this::rock), 0);
-            // ancient ruins on the highland: broken, rounded-off wall runs and lone pillars of old labyrinth brick
-            forCells(s, 46, 14, 15, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.45) return;
-                double x = ox + range(r, 8, sz - 8), z = oz + range(r, 8, sz - 8);
-                boolean wall = r.nextDouble() < 0.6;
-                double len = range(r, 5, 10), hgt = wall ? range(r, 2.5, 4.5) : range(r, 4, 8), ang = r.nextDouble() * Math.PI;
-                if (highT(wx(x, z), wz(x, z)) < 0.95 || landAt(x, z) < 0.9 || !clear(x, z, wall ? len : 2)) return;
-                double g = Math.floor(ground(x, z));
-                Sculpt.Painter brick = c -> c.hash() < 0.4 ? Mat.LAB_PALE_BRICK : Mat.LAB_STONE_BRICK;
-                Shape ruin = wall ? Shape.superquadric(x, g + hgt / 2, z, len, hgt / 2, 0.9, 6, 2.6, ang, 0)
-                        : Shape.superquadric(x, g + hgt / 2, z, 1.2, hgt / 2, 1.2, 4, 6, 0, 0);
-                s.add(Shape.wobble(ruin, n2, 5, 0.5), brick, 0);
-            });
+            // the highland's ancient ruins are no longer blobs of brick here: the arch kit builds them as real
+            // architecture (gates, colonnades) at ruinSites() during decoration (world/archkit/ArchRuins)
             // rounded sandstone pillars along the shore and in the shallows
             forCells(s, 40, 10, 16, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.5) return;
