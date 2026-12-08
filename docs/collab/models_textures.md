@@ -523,3 +523,36 @@
 - 給地形 session：
   - 生成和傳送邏輯都沒改。
   - 想讓故事結構裡的單格傳送墊也變成 3×3，只要在 `StoryStructureBuilder` 把那格擴成 3×3 個同設定的 story_portal。
+
+## 第 D 批：迷宮磚與劇情方塊（2026-12-09，使用者：「繼續做下一批貼圖」）
+
+範圍：地形 session 清單的 A 類（佔位圖）與 B 類（太單調）裡還沒畫的，加上第二批表裡剩下的方塊，共 15 張，另新增 7 張頂面或側面。物品（`nullifier`、`royal_jelly` 等 6 張）留到下一批。
+
+- 腳本：[`docs/art_spec_v7/batch_d/paint_batch_d.py`](../art_spec_v7/batch_d/paint_batch_d.py)，設定卡寫在檔頭；共用 `repaint_terrain_30.py` 的管線。
+- 備份：`.texture_backups/2026-12-09_batch_d/`。
+- 對照圖：[`models_review/batch_d/`](models_review/batch_d/)。
+- 迷宮磚：
+  - `labyrinth_stone_brick`、`labyrinth_pale_brick`：淡紫灰大方石，原版 `stone_bricks` 骨架（兩層 8 px、16 px 寬、錯開 8 px）。
+  - 五種迷宮磚**共用同一個骨架**（使用者：四張放在一起「有點突兀」，要上下左右和轉角都接得起來），灰縫在同一位置，互相疊、並排、轉角都對得上。
+  - `labyrinth_dark_brick`：同骨架的深色版，跨度較窄。原本是四層 4 px 小磚，和其他磚的灰縫對不上。
+  - `gilded_labyrinth_brick`：大方石下半層（y 8..14）換成一條青銅飾帶（SR2 `envLabyBrickTrim01_bronze`）：上緣亮邊、兩道刻線、每 8 px 一對鉚釘。整排鋪起來是一條連續的腰線。
+  - `labyrinth_void_crack`：深色磚，紫光沿灰縫走成階梯（下層右半 → 立縫 → 上層左半），左右、上下平鋪時接成一條斜向連續的光縫。另加一小段裂口。
+- `geyser`：矽華噴口。側面是水平層狀殼（色調和迷宮磚同一灰紫），橘、青礦物漬是貼著層緣的短橫條，散在四處。新增頂面 `geyser_top`（台地圍著發光噴口）。
+  - 模型照 SR2 `mesh_labyGeyser01`（低圓台、邊上一圈凸唇）：整格方塊（地形裡不能留洞）＋頂上一圈 2 px 高的石唇（3..13）。原本六面都是噴口。
+- `map_data_node_*`：磨光石柱，中央一條資料燈條；新增頂面（圓形全息地圖，解鎖後亮青色、有小島輪廓）和底面。模型改成 `cube_bottom_top`。
+- `plort_door_*`：照 SR2 `pb_labyPlortDoor_frame`（方形石框中間圓洞）改成非立方體模型：
+  - 3 px 寬的石框（新貼圖 `plort_door_frame`，框條靠洞那 1 px 有倒角）。
+  - 關著：門洞裡一塊往內縮 1 px 的門板，畫圓門（琥珀金圓槽、中心 plort 形嵌槽，四角是門洞的暗角）。
+  - 打開：門板和下框都消失（碰撞箱本來就只剩頂上 2 px），框的內側面有一道青色符文槽。左右框條沒有碰撞，玩家會穿過 3 px 的框邊。
+- `plort_statue_*`：
+  - 史萊姆臉的石像，臉的比例參考使用者給的 SR2 Powderfall 石頭雪人。
+  - 照 SR2 `pb_ruinSlimeStatue02`（圓頂史萊姆石像）改成非立方體模型：3 px 台座，上面四層往上收的圓頂身體，頭頂是放 plort 的碗。
+  - 依 `facing` 轉向：臉只在正面（各層正面用 auto UV，接成一張臉），其他面用新的 `plort_statue_side`。碰撞箱仍是整格。
+- `aurora_bridge_*`：
+  - 照使用者給的 SR2 截圖：半透明的彩色光幕條紋（青 → 淡藍 → 紫 → 粉），細光條順著同一方向，沒有格線。
+  - 16 幀插值動畫，亮度沿光條流動。
+  - faint 是白天的淡白紫，幾乎透明；solid 是夜裡的彩色。
+  - SR2 `AuroraStrip` 是很薄的光帶，模型從 6 px 改成 3 px（13..16，頂面和碰撞箱頂面一致）。
+- `map_data_node_*`：sr2_resource 找不到對應的 mesh，維持方塊。
+- `sr2_part_cyan_glow`：發光青色零件（間歇泉資源點用），飽和青底加亮青白流動簇。
+- 截圖排：`batch_d_labyrinth`（2×2 牆）、`batch_d_story`、`batch_d_bridge`（間歇泉、極光橋、打開的門；打開的門在截圖裡接一個已解鎖的進度旗標，否則方塊實體會把它關回去）。
