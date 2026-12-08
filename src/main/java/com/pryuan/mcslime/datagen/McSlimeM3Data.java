@@ -242,6 +242,16 @@ public final class McSlimeM3Data {
                 com.google.gson.JsonArray multipart = new com.google.gson.JsonArray();
                 JsonObject lowerOnly = new JsonObject();
                 lowerOnly.addProperty("half", "lower");
+                if (id.equals("resource_node_hive")) {
+                    // 蜂巢吊在樹上（hanging=true）時沒有木架，只有樹枝下的柄（手寫 resource_node_hive_hanging_shell）
+                    lowerOnly.addProperty("hanging", "false");
+                    JsonObject hanging = new JsonObject();
+                    hanging.addProperty("half", "lower");
+                    hanging.addProperty("hanging", "true");
+                    multipart.add(part(blockModelRef + "_hanging", hanging));
+                    futures.add(DataProvider.saveStable(cache, parentOnly(id + "_hanging_shell"),
+                            blockModels.json(McSlimeMod.id(id + "_hanging"))));
+                }
                 multipart.add(part(blockModelRef + "_base", lowerOnly));
                 futures.add(DataProvider.saveStable(cache, buildNodeBase(id), blockModels.json(McSlimeMod.id(id + "_base"))));
                 JsonObject upperOnly = new JsonObject();

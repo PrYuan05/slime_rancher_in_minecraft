@@ -161,6 +161,13 @@ HIVE_BODY = [
     (7, 6, 7, 9, 7, 9, 'hive'),
     (7, 13, 13, 9, 15, 14, 'dark'),
 ]
+# 吊在樹上的蜂巢（使用者 2026-12-09：「他主要要是 hanging from trees」；SR2 resourceNodeHexacomb 頂上的 hiveNub）：
+# 沒有木架，只有樹枝下的結＋短柄。座標是主格（緊貼樹枝下方那格）的；蜂巢本體由 renderer 往下移 HANG_DROP px 畫。
+HANG_DROP = 10                     # 和 ResourceNodeRenderer.HANG_DROP 一致：吊點 y=22 → 12
+HIVE_HANGING = [
+    (6, 15, 6, 10, 16, 10, 'wood'),     # 貼在樹枝底下的結
+    (7, 12, 7, 9, 15, 9, 'wood'),       # 柄（蜂巢吊點在 y=12）
+]
 HIVE_HONEY = [
     (3, 8, 3, 13, 11, 13, 'res'),
     (4, 6, 6, 5, 8, 7, 'res'),
@@ -231,6 +238,10 @@ def model(particle, textures, specs):
 def blockstate(nid):
     parts = [{'apply': {'model': f'mcslime:block/{nid}_base'}, 'when': {'half': 'lower'}},
              {'apply': {'model': f'mcslime:block/{nid}_upper'}, 'when': {'half': 'upper'}}]
+    if nid == 'resource_node_hive':   # 和 McSlimeM3Data 一樣的順序：吊掛、木架、副格
+        parts = [{'apply': {'model': f'mcslime:block/{nid}_hanging'}, 'when': {'half': 'lower', 'hanging': 'true'}},
+                 {'apply': {'model': f'mcslime:block/{nid}_base'}, 'when': {'half': 'lower', 'hanging': 'false'}},
+                 parts[1]]
     if nid != 'resource_node_hive':
         for r in ['unset'] + NODE_CONTENTS[nid]:
             parts.append({'apply': {'model': f'mcslime:block/{nid}_contents_{r}'},
@@ -342,12 +353,21 @@ def hand_outputs():
         out[f'models/block/{nid}_shell.json'] = m
         out[f'textures/block/{nid}_shell.png'] = img
         shells[nid] = m
+    hang, hang_img = bake(HIVE_HANGING, 59, 'resource_node_hive_hanging_shell', B + 'resource_node_hive_hanging_shell')
+    out['models/block/resource_node_hive_hanging_shell.json'] = hang
+    out['textures/block/resource_node_hive_hanging_shell.png'] = hang_img
     body, body_img = bake(HIVE_BODY, 57, 'resource_node_hive_body', B + 'resource_node_hive_body')
     body.pop('parent', None)
     out['models/part/resource_node_hive_body.json'] = body
     out['textures/block/resource_node_hive_body.png'] = body_img
     for nid in BASE:
         full = json.loads(json.dumps(shells[nid]))
+        if nid == 'resource_node_hive':
+            # 物品是吊掛的樣子（主要的樣子）：結＋柄放回木架座標（往上 HANG_DROP），蜂巢和蜜照原本的位置
+            full = json.loads(json.dumps(hang))
+            for el in full['elements']:
+                el['from'][1] += HANG_DROP
+                el['to'][1] += HANG_DROP
         full['textures']['res'] = B + DEFAULT_RES[nid]
         extra = {'resource_node_mineral': MINERAL_SHAPES['crystal'],
                  'resource_node_geyser': GEYSER_POOL + GEYSER_COLUMN_STATIC,
@@ -390,6 +410,8 @@ def outputs():
     out = {}
     for nid in BASE:
         out[f'models/block/{nid}_base.json'] = {'parent': f'mcslime:block/{nid}_shell'}
+        if nid == 'resource_node_hive':
+            out[f'models/block/{nid}_hanging.json'] = {'parent': f'mcslime:block/{nid}_hanging_shell'}
         out[f'models/block/{nid}_upper.json'] = model(PARTICLE[nid], {}, [])
         if nid != 'resource_node_hive':
             for r in ['unset'] + NODE_CONTENTS[nid]:
@@ -413,7 +435,7 @@ def java(specs):
 
 def check():
     groups = list(BASE.values()) + list(MINERAL_SHAPES.values()) + [GEYSER_POOL, GEYSER_COLUMN_STATIC,
-                                                                    HIVE_BODY, HIVE_HONEY]
+                                                                    HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
     for specs in groups:
         over = any(specs is v for v in BASE.values())   # 外殼可以凸出到鄰格（外觀）
         for s in specs:

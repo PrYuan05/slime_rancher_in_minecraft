@@ -2,10 +2,20 @@
   "multipart": [
     {
       "apply": {
+        "model": "mcslime:block/resource_node_hive_hanging"
+      },
+      "when": {
+        "half": "lower",
+        "hanging": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "mcslime:block/resource_node_hive_base"
       },
       "when": {
-        "half": "lower"
+        "half": "lower",
+        "hanging": "false"
       }
     },
     {

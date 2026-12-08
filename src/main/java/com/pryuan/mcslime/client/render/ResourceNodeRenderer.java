@@ -25,7 +25,8 @@ import org.jetbrains.annotations.Nullable;
  * 資源節點會動的部分（照 SR2 遊戲模型，參考圖 docs/collab/models_review/sr2_nodes_reference.png）：
  * <ul>
  *   <li>間歇泉：液柱從口內噴到第二格，高度起伏，頂端散成傘狀水花；夢泡泡改成一顆顆泡泡往上飄。</li>
- *   <li>蜂巢：吊在木架上的條紋蜂巢輕輕擺動；充能時外面裹著蜜，底下有蜜滴落下。</li>
+ *   <li>蜂巢：吊在樹枝下（{@code hanging=true}，主要的樣子）或木架上的條紋蜂巢輕輕擺動；充能時外面裹著蜜，底下有蜜滴落下。
+ *       吊掛時整個蜂巢往下移 {@value #HANG_DROP} px：吊點從木架的 y=22 變成主格 y=12（柄的下端，柄在烘焙模型裡）。</li>
  * </ul>
  * 幾何和烘焙模型同一套像素格（16 texel／格），座標與 docs/art_spec_v7/models/rebuild_resource_nodes.py 一致；
  * 蜂巢本體讀那支腳本輸出的零件模型（{@link PartModel}）。
@@ -36,6 +37,8 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
     private static final Identifier HIVE_BODY_TEX = PixelBoxes.blockTexture("resource_node_hive_body");
     private static final int OPAQUE = 0xFFFFFFFF;
     private static final int LIQUID = 0xE6FFFFFF;
+    /** 吊掛時蜂巢往下移的像素（吊點 22 → 12）。 */
+    public static final int HANG_DROP = 10;
 
     // 蜂巢的蜜（吊點在 (8, 22, 8)），像素座標
     private static final int[][] HIVE_HONEY = {
@@ -49,6 +52,7 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         public NodeResource resource = NodeResource.UNSET;
         public float time;
         public float phase;
+        public boolean hanging;
     }
 
     @Override
@@ -57,7 +61,9 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
     @Override
     public AABB getRenderBoundingBox(ResourceNodeBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 2, p.getZ() + 1);
+        boolean hanging = be.getBlockState().hasProperty(ResourceNodeBlock.HANGING) && be.getBlockState().getValue(ResourceNodeBlock.HANGING);
+        return hanging ? new AABB(p.getX(), p.getY() - 1, p.getZ(), p.getX() + 1, p.getY() + 1, p.getZ() + 1)
+                : new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 2, p.getZ() + 1);
     }
 
     @Override
@@ -71,6 +77,7 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         state.kind = bs.getBlock() instanceof ResourceNodeBlock n ? n.getKind() : NodeKind.MINERAL;
         state.charged = bs.hasProperty(ResourceNodeBlock.CHARGED) && bs.getValue(ResourceNodeBlock.CHARGED);
         state.resource = bs.hasProperty(ResourceNodeBlock.RESOURCE) ? bs.getValue(ResourceNodeBlock.RESOURCE) : NodeResource.UNSET;
+        state.hanging = bs.hasProperty(ResourceNodeBlock.HANGING) && bs.getValue(ResourceNodeBlock.HANGING);
         long gt = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         state.time = (gt % 72000L + partialTick) / 20.0F;
         state.phase = (float) ((be.getBlockPos().asLong() * 0x9E3779B97F4A7C15L >>> 40) & 0xFF) / 255.0F * Mth.TWO_PI;
@@ -134,6 +141,7 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         int light = s.lightCoords;
         float t = s.time;
         poseStack.pushPose();
+        if (s.hanging) poseStack.translate(0.0, -HANG_DROP / 16.0, 0.0);
         // 以吊點為軸輕輕擺動（±3°）
         poseStack.translate(0.5, 22.0 / 16.0, 0.5);
         poseStack.rotateDegrees(Axis.XP, Mth.sin(t * 0.9F + s.phase) * 3.0F);

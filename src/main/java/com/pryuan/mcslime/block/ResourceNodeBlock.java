@@ -98,6 +98,12 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     public static final EnumProperty<NodeResource> RESOURCE = EnumProperty.create("resource", NodeResource.class);
     /** 節點是上下兩格（SR2 的節點約 2 m 高）：模型與方塊實體都在下格，上格只負責碰撞與外框。 */
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    /**
+     * 只有蜂巢用：吊在樹上（使用者 2026-12-09：「他主要要是 hanging from trees」，SR2 的蜂巢靠頂上的短柄吊在樹枝下）。
+     * 吊掛時 HALF=LOWER 的「主格」（方塊實體、模型、掉落）是緊貼樹枝下方的那格，HALF=UPPER 的「副格」在它<b>下面</b>；
+     * 站立時照舊，副格在主格上面（地上沒有東西可以吊時，用木架立著）。
+     */
+    public static final BooleanProperty HANGING = BooleanProperty.create("hanging");
     public static final int RECHARGE_TICKS = 1200;
 
     // 形狀（像素座標，和 docs/art_spec_v7/models/rebuild_resource_nodes.py 的幾何對應）
@@ -109,6 +115,9 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     private static final VoxelShape HIVE_LOWER = Shapes.or(Block.box(11, 0, 5, 16, 2, 12),
             Block.box(13, 0, 7, 16, 16, 10), Block.box(3, 6, 3, 13, 16, 13));
     private static final VoxelShape HIVE_UPPER = Shapes.or(Block.box(5, 0, 7, 16, 12, 10), Block.box(3, 0, 3, 13, 7, 13));
+    // 吊掛：主格是柄＋蜂巢上半（蜂巢的吊點在主格 y=12），副格是蜂巢下半
+    private static final VoxelShape HIVE_HANGING_MAIN = Shapes.or(Block.box(6, 12, 6, 10, 16, 10), Block.box(3, 0, 3, 13, 12, 13));
+    private static final VoxelShape HIVE_HANGING_AUX = Block.box(4, 10, 4, 12, 16, 12);
 
     private final NodeKind kind;
 
@@ -118,7 +127,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
                 .noOcclusion().randomTicks());
         this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(CHARGED, true).setValue(RESOURCE, NodeResource.UNSET)
-                .setValue(HALF, DoubleBlockHalf.LOWER));
+                .setValue(HALF, DoubleBlockHalf.LOWER).setValue(HANGING, false));
     }
 
     public NodeKind getKind() {
@@ -127,15 +136,20 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CHARGED, RESOURCE, HALF);
+        builder.add(CHARGED, RESOURCE, HALF, HANGING);
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockPos pos = ctx.getClickedPos();
         Level level = ctx.getLevel();
+        BlockState base = defaultBlockState().setValue(RESOURCE, rollFor(level, pos, level.getRandom()));
+        // 蜂巢優先吊在上方的方塊（樹葉、原木或任何實心方塊）下面；上方是空的才用木架立著
+        if (kind == NodeKind.HIVE && canHangAt(level, pos) && level.getBlockState(pos.below()).canBeReplaced(ctx)) {
+            return base.setValue(HANGING, true);
+        }
         if (pos.getY() >= level.getMaxY() || !level.getBlockState(pos.above()).canBeReplaced(ctx)) return null;
-        return defaultBlockState().setValue(RESOURCE, rollFor(level, pos, level.getRandom()));
+        return base;
     }
 
     @Override
@@ -145,16 +159,38 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
 
     // ---- 兩格 ----
 
+    /** 蜂巢能不能吊在 pos：正上方是不能取代的方塊（樹葉、原木、石頭…），而且 pos 本身是空的。世界生成也可以用這個判斷。 */
+    public static boolean canHangAt(LevelReader level, BlockPos pos) {
+        BlockState above = level.getBlockState(pos.above());
+        return pos.getY() < level.getMaxY() && !above.isAir() && !above.canBeReplaced()
+                && !(above.getBlock() instanceof ResourceNodeBlock);
+    }
+
+    /** 副格在主格的哪個方向：站立在上面，吊掛在下面。 */
+    private static Direction auxDir(BlockState state) {
+        return state.getValue(HANGING) ? Direction.DOWN : Direction.UP;
+    }
+
+    /** 副格（HALF=UPPER）往哪個方向是主格。 */
+    private static Direction toMain(BlockState aux) {
+        return auxDir(aux).getOpposite();
+    }
+
     private static BlockState upperOf(BlockState lower) {
         return lower.setValue(HALF, DoubleBlockHalf.UPPER).setValue(CHARGED, true).setValue(RESOURCE, NodeResource.UNSET);
     }
 
-    /** 補上上格（世界生成只放一格；玩家放置、指令放置、第一次 random tick 都會補）。 */
+    /** 補上副格（世界生成只放一格；玩家放置、指令放置、第一次 random tick 都會補）。 */
     private static void ensureUpper(Level level, BlockPos pos, BlockState lower) {
-        BlockPos up = pos.above();
-        if (up.getY() <= level.getMaxY() && level.getBlockState(up).canBeReplaced() && !level.getBlockState(up).is(lower.getBlock())) {
-            level.setBlock(up, upperOf(lower), 3);
+        BlockPos aux = pos.relative(auxDir(lower));
+        if (aux.getY() <= level.getMaxY() && aux.getY() >= level.getMinY() && level.getBlockState(aux).canBeReplaced()
+                && !level.getBlockState(aux).is(lower.getBlock())) {
+            level.setBlock(aux, upperOf(lower), 3);
         }
+    }
+
+    private boolean isMainOf(BlockState aux, BlockState other) {
+        return other.is(this) && other.getValue(HALF) == DoubleBlockHalf.LOWER && other.getValue(HANGING) == aux.getValue(HANGING);
     }
 
     @Override
@@ -167,9 +203,8 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
                                      Direction dir, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
-        // 上格離開下格就消失；下格少了上格仍然留著（世界生成放的節點一開始只有下格）
-        if (state.getValue(HALF) == DoubleBlockHalf.UPPER && dir == Direction.DOWN
-                && !(neighbourState.is(this) && neighbourState.getValue(HALF) == DoubleBlockHalf.LOWER)) {
+        // 副格離開主格就消失；主格少了副格仍然留著（世界生成放的節點一開始只有主格）
+        if (state.getValue(HALF) == DoubleBlockHalf.UPPER && dir == toMain(state) && !isMainOf(state, neighbourState)) {
             return Blocks.AIR.defaultBlockState();
         }
         return super.updateShape(state, level, ticks, pos, dir, neighbourPos, neighbourState, random);
@@ -179,9 +214,9 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         // 打上格等於打整個節點：把下格一起拆掉（照原本的掉落規則掉落）
         if (!level.isClientSide() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            BlockPos below = pos.below();
+            BlockPos below = pos.relative(toMain(state));
             BlockState lower = level.getBlockState(below);
-            if (lower.is(this) && lower.getValue(HALF) == DoubleBlockHalf.LOWER) {
+            if (isMainOf(state, lower)) {
                 if (player.preventsBlockDrops()) {
                     level.setBlock(below, Blocks.AIR.defaultBlockState(), 35);
                 } else {
@@ -203,8 +238,8 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     /** 下格的狀態（上格會去讀它）；找不到時回傳 null。 */
     private @Nullable BlockState lowerState(BlockState state, BlockGetter level, BlockPos pos) {
         if (state.getValue(HALF) == DoubleBlockHalf.LOWER) return state;
-        BlockState below = level.getBlockState(pos.below());
-        return below.is(this) && below.getValue(HALF) == DoubleBlockHalf.LOWER ? below : null;
+        BlockState main = level.getBlockState(pos.relative(toMain(state)));
+        return isMainOf(state, main) ? main : null;
     }
 
     @Override
@@ -215,7 +250,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
         return switch (kind) {
             case MINERAL -> upper ? (charged ? MINERAL_UPPER : Shapes.empty()) : MINERAL_LOWER;
             case GEYSER -> upper ? (charged ? GEYSER_COLUMN_UPPER : Shapes.empty()) : (charged ? GEYSER_COLUMN_LOWER : GEYSER_LOWER);
-            case HIVE -> upper ? HIVE_UPPER : HIVE_LOWER;
+            case HIVE -> state.getValue(HANGING) ? (upper ? HIVE_HANGING_AUX : HIVE_HANGING_MAIN) : (upper ? HIVE_UPPER : HIVE_LOWER);
         };
     }
 
@@ -257,8 +292,9 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            BlockState lower = level.getBlockState(pos.below());
-            return lower.is(this) ? useWithoutItem(lower, level, pos.below(), player, hit) : InteractionResult.PASS;
+            BlockPos mainPos = pos.relative(toMain(state));
+            BlockState lower = level.getBlockState(mainPos);
+            return isMainOf(state, lower) ? useWithoutItem(lower, level, mainPos, player, hit) : InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
         ensureUpper(sl, pos, state);
@@ -317,7 +353,8 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
             }
             case HIVE -> {
                 if (rng.nextInt(3) != 0) return;
-                level.addParticle(ParticleTypes.DRIPPING_HONEY, x + (rng.nextDouble() - 0.5) * 0.4, y + 0.3, z + (rng.nextDouble() - 0.5) * 0.4, 0, 0, 0);
+                double dripY = state.getValue(HANGING) ? y - 0.55 : y + 0.3;   // 吊掛時蜂巢底在主格下方約 10 px
+                level.addParticle(ParticleTypes.DRIPPING_HONEY, x + (rng.nextDouble() - 0.5) * 0.4, dripY, z + (rng.nextDouble() - 0.5) * 0.4, 0, 0, 0);
             }
         }
     }

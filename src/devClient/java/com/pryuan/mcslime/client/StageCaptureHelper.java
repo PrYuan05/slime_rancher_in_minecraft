@@ -4454,6 +4454,11 @@ public final class StageCaptureHelper {
                     "block:light_orb", "block:light_orb[activated=true]", "block:light_source[facing=south]"},
             {"tall_prisma_b", "block:harmonizer_gold", "block:harmonizer_blue[active=true]", "block:harmonizer_red",
                     "block:harmonizer_violet[active=true]", "block:harmonizer_emerald"},
+            // 吊在樹上的蜂巢（2026-12-09；hang: 先搭一小段原木＋樹葉，再把蜂巢吊在樹葉下）；最後一個是木架版對照
+            {"nodes_tall_hanging", "hang:resource_node_hive[charged=true,resource=wild_honey]",
+                    "hang:resource_node_hive[charged=true,resource=royal_jelly]",
+                    "hang:resource_node_hive[charged=false,resource=wild_honey]",
+                    "block:resource_node_hive[charged=true,resource=buzz_wax]"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -4501,6 +4506,13 @@ public final class StageCaptureHelper {
                         modelCmd(server, "setblock " + bx + " " + (g + 1) + " " + z + " " + st[1]);
                     }
                     case "leaf" -> modelCmd(server, "setblock " + bx + " " + (g + 1) + " " + z + " mcslime:" + spec[1]);
+                    case "hang" -> {   // 後面一根原木撐著一片樹葉，蜂巢（hanging=true）吊在樹葉正下方
+                        for (int dy = 0; dy <= 3; dy++) modelCmd(server, "setblock " + bx + " " + (g + dy) + " " + (z - 1) + " minecraft:oak_log");
+                        modelCmd(server, "fill " + (bx - 1) + " " + (g + 3) + " " + (z - 1) + " " + (bx + 1) + " " + (g + 3) + " " + z
+                                + " minecraft:oak_leaves[persistent=true]");
+                        String st = spec[1].replace("]", ",hanging=true]");
+                        modelCmd(server, "setblock " + bx + " " + (g + 2) + " " + z + " mcslime:" + st);
+                    }
                     case "block" -> modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
                     case "item" -> modelCmd(server, String.format(java.util.Locale.ROOT,
                             "summon minecraft:item_display %.3f %.3f %.3f {item:{id:\"mcslime:%s\",count:1},item_display:\"none\","

@@ -396,3 +396,15 @@
 - 對照圖：[`models_review/ssbrush_round/`](models_review/ssbrush_round/)（左邊是上一輪，右邊是這一輪）。
 - 測試：單元測試 84/85、GameTest 35/36。失敗的 `allElevenStoryStructureNbts…` 和 `biomes_registered` 都是地形那邊原本就壞的。
 - 已經沒有人用的舊貼圖（留著沒刪）：`prisma_brass`、`prisma_stone_dark`、`prisma_door`、`prisma_wall_core`、`prisma_conduit_off`、`prisma_copper`、`prisma_mirror`、`sr2_part_hive`、`gordo_snare_bowl`、`gordo_snare_{novice,advanced,master}_top`。
+
+### 蜂巢吊在樹上（同一分支，2026-12-09）
+
+使用者：「會怎麼懸在樹上」→「Add hanging version」→「他主要要是hanging from trees」。
+
+- `ResourceNodeBlock` 新增 `hanging` 屬性。蜂巢放下時，如果正上方是原木、樹葉或實心方塊，而且下面有空位，就自動變成吊掛版：主方塊（`half=lower`）在上，副方塊往**下**長。上方沒東西可吊時，才退回原本的木架版。
+  - 判斷用 `ResourceNodeBlock.canHangAt(level, pos)`。
+  - 吊掛版的外觀是樹枝下的木結加一小段吊柄，蜂巢本體往下移 10 px（`ResourceNodeRenderer.HANG_DROP`），仍然會擺動。
+  - 模型：`resource_node_hive_hanging_shell`（手做，由 `rebuild_resource_nodes.py` 產生）。物品圖示也改成吊掛版。
+- 野外蜂巢（`wild_node_hive`）目前還是放在地面，會變成木架版。要放到樹下要由地形 session 處理，放置規則已經轉告。
+- 截圖：[`models_review/ssbrush_round/hanging/`](models_review/ssbrush_round/hanging/)。
+- 測試：單元測試 84/85、GameTest 35/36，失敗的是同樣兩個地形測試。
