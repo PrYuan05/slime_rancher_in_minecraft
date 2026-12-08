@@ -285,6 +285,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.GUIDE_BEACON.get(),
                 com.pryuan.mcslime.client.render.GuideBeaconRenderer::new
         );
+        // 島際傳送門（story_portal）啟動時的光柱（模型材質 session，2026-12-09）
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL.get(),
+                com.pryuan.mcslime.client.render.StoryPortalRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "mcslime:block/ember_clay_yellow"
+    "end": "mcslime:block/ember_clay_yellow_top",
+    "side": "mcslime:block/ember_clay_yellow",
+    "particle": "mcslime:block/ember_clay_yellow"
   }
 }

@@ -4859,6 +4859,19 @@ public final class StageCaptureHelper {
                     "hang:resource_node_hive[charged=true,resource=royal_jelly]",
                     "hang:resource_node_hive[charged=false,resource=wild_honey]",
                     "block:resource_node_hive[charged=true,resource=buzz_wax]"},
+            // 地形 30 張重繪（2026-12-09）："wall:<方塊>" 疊成 2 寬 × 2 高的牆，看側面平鋪；斜拍看頂面
+            {"terrain_rock", "wall:sr2_soft_rock", "wall:sr2_soft_rock_light", "wall:sr2_soft_rock_dark",
+                    "wall:ember_boulder_rock", "wall:ember_boulder_rock_dark", "wall:ember_ash_rock", "wall:sr2_soil"},
+            {"terrain_sand", "wall:sr2_sand", "wall:sr2_sandstone", "wall:ember_clay_orange", "wall:ember_clay_red",
+                    "wall:ember_clay_yellow", "wall:ember_red_shrub", "wall:ruby_grass_block"},
+            {"terrain_misc", "wall:sr2_snow", "wall:sr2_glacier_ice", "block:gordo_geyser", "block:guide_beacon",
+                    "block:home_portal", "block:sea_fog_lamp", "block:ember_teal_tuft",
+                    "block:moondew_flower", "block:moondew_flower[open=true,nectar=true]", "block:moondew_flower[open=true,nectar=false]"},
+            {"terrain_items", "item:jetpack_booster", "item:moondew_flower", "item:ember_teal_tuft", "item:sr2_sandstone",
+                    "item:ember_clay_orange", "item:ember_clay_red", "item:ember_clay_yellow"},
+            // 島際傳送門（story_portal）：3×3 大型傳送台啟動／未啟動，單格啟動／未啟動（"pad3:<NBT>" 鋪 3×3）
+            {"story_portal", "pad3:", "pad3:{UnlockFlag:\"gate:capture_locked\"}", "block:story_portal",
+                    "block:story_portal{UnlockFlag:\"gate:capture_locked\"}"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -4869,7 +4882,9 @@ public final class StageCaptureHelper {
                 .filter(i -> names == null || names.contains(MODEL_REVIEW_ROWS[i][0])).toArray();
     }
 
-    private static double modelRowStep(String[] row) { return row[1].startsWith("item:") ? 1.25 : 2.0; }
+    private static double modelRowStep(String[] row) {
+        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : 2.0;
+    }
     private static double modelRowZ(int r) { return -6.0 - (r % 11) * 9.0; }   // 兩欄，每欄 11 排，都在出生點附近的已載入區塊
     private static int modelRowX(int r) { return (r / 11) * 24; }
 
@@ -4914,6 +4929,10 @@ public final class StageCaptureHelper {
                         modelCmd(server, "setblock " + bx + " " + (g + 2) + " " + z + " mcslime:" + st);
                     }
                     case "block" -> modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
+                    case "pad3" -> modelCmd(server, "fill " + (bx - 1) + " " + (g - 1) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 1)
+                            + " " + (z + 1) + " mcslime:story_portal" + spec[1]);
+                    case "wall" -> modelCmd(server, "fill " + bx + " " + g + " " + z + " " + (bx + 1) + " " + (g + 1) + " " + z
+                            + " mcslime:" + spec[1]);
                     case "item" -> modelCmd(server, String.format(java.util.Locale.ROOT,
                             "summon minecraft:item_display %.3f %.3f %.3f {item:{id:\"mcslime:%s\",count:1},item_display:\"none\","
                                     + "transformation:{left_rotation:[0f,0.2588f,0f,0.9659f],right_rotation:[0f,0f,0f,1f],"
@@ -4945,7 +4964,8 @@ public final class StageCaptureHelper {
         }
         int r = wanted[shot / 2];
         String[] row = MODEL_REVIEW_ROWS[r];
-        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall") || row[0].startsWith("tall_");
+        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall") || row[0].startsWith("tall_")
+                || row[1].startsWith("wall:");
         double cx = modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
         double z = modelRowZ(r);
         double ty = groundY + (tall ? 1.5 : 0.6);
@@ -4953,7 +4973,8 @@ public final class StageCaptureHelper {
         double dist = (tall ? 9.0 : 6.5) * (close ? 0.75 : 1.0);
         double dx = close ? 0.0 : dist * 0.45;
         double dz = close ? dist : dist * 0.9;
-        double dy = close ? 1.2 : 2.6;
+        boolean pad = row[1].startsWith("pad3:");
+        double dy = pad ? (close ? 6.0 : 7.0) : close ? 1.2 : 2.6;
         float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));   // 朝向 (-dx, -dz)
         float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
         setCamera(server, cx + 0.5 + dx, ty + dy - 1.62, z + 0.5 + dz, yaw, pitch);
