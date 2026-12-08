@@ -125,6 +125,46 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_M4_PALETTE_AND_VAULTS =
             TEST_FUNCTIONS.register("labyrinth_m4_palette_and_vaults", () -> McSlimeGameTests::testLabyrinthM4PaletteAndVaults);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FULL_BLOCKS_BLOCK_MOTION =
+            TEST_FUNCTIONS.register("full_blocks_block_motion", () -> McSlimeGameTests::testFullBlocksBlockMotion);
+
+    /**
+     * 26.3 reads the MOTION_BLOCKING heightmap, fluid flow and lava fire spread from {@code #minecraft:blocks_motion}
+     * instead of the collision shape, so an untagged mod block counts as air there. Every mcslime block whose default
+     * state has a full-cube collision shape must be in that tag (via blocks_motion_no_leaves or leaves); a sample block
+     * must also raise MOTION_BLOCKING above it.
+     */
+    private static void testFullBlocksBlockMotion(GameTestHelper helper) {
+        List<String> missing = new java.util.ArrayList<>();
+        for (var entry : McSlimeBlocks.BLOCKS.getEntries()) {
+            var state = entry.get().defaultBlockState();
+            net.minecraft.world.phys.shapes.VoxelShape shape;
+            try {
+                shape = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+            } catch (RuntimeException e) {
+                helper.fail("collision shape of " + entry.getId() + " threw " + e);
+                return;
+            }
+            if (net.minecraft.world.level.block.Block.isShapeFullBlock(shape)
+                    && !state.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION)) {
+                missing.add(entry.getId().toString());
+            }
+        }
+        if (!missing.isEmpty()) {
+            helper.fail("full-collision blocks missing from #minecraft:blocks_motion: " + missing);
+            return;
+        }
+        BlockPos col = new BlockPos(1, 1, 1);
+        helper.setBlock(col, McSlimeBlocks.SR2_SOIL.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(col);
+        int top = helper.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, abs.getX(), abs.getZ());
+        if (top <= abs.getY()) {
+            helper.fail("MOTION_BLOCKING should stand above sr2_soil at y=" + abs.getY() + ", got " + top);
+            return;
+        }
+        helper.succeed();
+    }
+
     /** Every Gordo shrine template loads, holds exactly one Gordo of its species and a treasure pod facing the same way. */
     private static void testGordoShrines(GameTestHelper helper) {
         String[] species = {"pink", "cotton", "honey", "tabby", "flutter", "rock", "crystal", "dervish", "boom", "quantum",
@@ -854,6 +894,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
         register(event, env, emptyStructure, "labyrinth_m4_beam_room", FN_LABYRINTH_M4_BEAM_ROOM.key());
         register(event, env, emptyStructure, "labyrinth_m4_palette_and_vaults", FN_LABYRINTH_M4_PALETTE_AND_VAULTS.key());
+        register(event, env, emptyStructure, "full_blocks_block_motion", FN_FULL_BLOCKS_BLOCK_MOTION.key());
     }
 
     /**
