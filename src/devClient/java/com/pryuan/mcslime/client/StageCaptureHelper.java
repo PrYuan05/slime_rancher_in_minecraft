@@ -3883,10 +3883,11 @@ public final class StageCaptureHelper {
             {16.5, 84, 170.5, 175, 4}, {-80.5, 90, 10.5, 136, 18}, {-115.5, 73.6, -20.5, 180, 8},
             {-269.5, 78, 8.5, 90, 8}, {-215.5, 73.6, 8.5, 90, 0}, {8.5, 86, 263.5, 0, 12},
             {270.5, 95, 8.5, -90, 5}, {8.5, 88, -257.5, 180, 0}, {50.5, 120, -229.5, 135, 22},
-            {-14.5, 81.6, 280.5, 90, 5}, {296.5, 89.6, 30.5, 0, 5}};
+            {-30.5, 81.6, 288.5, -90, 5}, {296.5, 89.6, 30.5, 0, 5},
+            {-250.5, 100, 60.5, 144, 17}};
     private static final String[] M4_NAMES = {"core_hall", "core_niche_violet", "core_exterior", "sky_bridge", "sky_island",
             "sky_beam_room", "lava_hub", "lava_gallery", "waterworks_hub", "dream_hub", "terrarium_inside", "terrarium_outside",
-            "waterworks_gate_vault", "dream_sundial_vault"};
+            "waterworks_gate_vault", "dream_sundial_vault", "lava_hub_exterior"};
     private static final int M4_STEP = 380;
 
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {

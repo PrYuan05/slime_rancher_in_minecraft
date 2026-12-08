@@ -573,7 +573,11 @@ public final class LabyrinthLayout {
                 if (zn == Zone.LAVA && hash(u, 3, v) < 0.18) return Mat.BASALT;
                 return Mat.BRICK;
             }
-            if (av > 6) return null;
+            if (av > 6) {
+                if (av == 7 && h >= 1 && h <= 10 && Math.floorMod(u, 6) == 0) return h == 10 ? Mat.BRONZE : Mat.PALE;
+                if (av == 7 && h == 11) return stair(true, f.alongV(-sv), true);
+                return null;
+            }
             boolean pilaster = Math.floorMod(u, 6) == 0;
             if (h <= 10) {
                 if (av >= 5) {
@@ -631,6 +635,19 @@ public final class LabyrinthLayout {
                 if (h < -6 || m > reach) return null;
                 return m == reach && h == -2 ? Mat.BRONZE : Mat.DARK;
             }
+            boolean uWall = adu >= av;
+            int w = uWall ? v : du;
+            if (m == 24) {
+                // outer facade: plinth, pilasters between the round windows, upside-down stair cornice
+                if (du < 0 && uWall && av <= 9) return null;   // keep the gallery mouth clear
+                Dir out = uWall ? f.alongU(du > 0 ? 1 : -1) : f.alongV(v > 0 ? 1 : -1);
+                if (h == 0) return Mat.PALE;
+                if (h == HUB_WALL + 1) return stair(true, out.opposite(), true);
+                boolean pil = Math.floorMod(w, 8) == 0 || (adu == 24 && av == 24);
+                if (pil && h >= 1 && h <= HUB_WALL) return h == HUB_WALL ? Mat.BRONZE : h == 1 ? Mat.DARK : Mat.PALE;
+                if (h == 1) return stair(false, out.opposite(), false);
+                return null;
+            }
             if (h == 0) {
                 if (m > 23) return null;
                 if (m >= 21) return Mat.PALE;
@@ -645,8 +662,6 @@ public final class LabyrinthLayout {
                 }
                 return Mat.BRICK;
             }
-            boolean uWall = adu >= av;
-            int w = uWall ? v : du;
             if (h <= HUB_WALL) {
                 if (m >= 22) {
                     if (m > 23) return null;
@@ -657,6 +672,7 @@ public final class LabyrinthLayout {
                         if (d < 3.1 && m == 22) return Mat.STEEL;
                     }
                     if (m == 22) return h == 1 ? Mat.PALE : (h == 7 || h == 14) ? Mat.BRONZE : Mat.BRICK;
+                    if (h == 7 || h == 14) return Mat.BRONZE;
                     return h == HUB_WALL ? Mat.STEEL : Mat.DARK;
                 }
                 if (m == 21) {
@@ -913,7 +929,21 @@ public final class LabyrinthLayout {
                 if (h <= 7) return ap == 3 || q == 12 ? Mat.DARK : Mat.BRICK;
                 return null;
             }
+            if ((ap == 9 && aq <= 9) || (aq == 9 && ap <= 9)) {
+                if (q == -9 && ap <= 3) return null;           // passage
+                if (alcove) return null;
+                if (h < 0 || h > 11) return null;
+                Dir in = ap == 9 && aq != 9 ? f.alongU(p > 0 ? -1 : 1) : f.alongV(-side * (q > 0 ? 1 : -1));
+                if (h == 11) return ap == 9 && aq == 9 ? Mat.BRONZE : stair(true, in, true);
+                int along = ap == 9 ? q : p;
+                boolean pil = (ap == 9 && aq == 9) || Math.floorMod(along, 4) == 0;
+                if (pil) return h == 0 ? Mat.DARK : h == 10 ? Mat.BRONZE : Mat.PALE;
+                if (h == 0) return Mat.PALE;
+                if (h == 1) return stair(false, in, false);
+                return null;
+            }
             if (ap > 8 || q < -8 || q > 8) return null;
+            if (h == 12) return (ap == 8 || aq == 8) ? Mat.PSLAB : null;
             if (h < 0) return h >= -3 && ap <= 8 + h && aq <= 8 + h ? Mat.DARK : null;
             boolean wall = ap >= 7 || aq >= 7;
             if (h == 0) {
@@ -925,7 +955,7 @@ public final class LabyrinthLayout {
                 if (zn == Zone.WATER && kind == RoomKind.TREASURE && Math.max(ap, Math.abs(q - 1)) == 5 && ap > 1) floor = Mat.WATER;
                 return floor;
             }
-            if (h == 11) return ap <= 8 && aq <= 8 ? Mat.DARK : null;
+            if (h == 11) return (ap == 8 || aq == 8) ? Mat.STEEL : Mat.DARK;
             if (h == 10) {
                 if (wall) return Mat.DARK;
                 if (Math.floorMod(p, 4) == 0 && Math.floorMod(q, 4) == 0 && ap <= 4 && aq <= 4) return Mat.LIGHT;

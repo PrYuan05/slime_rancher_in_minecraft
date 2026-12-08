@@ -242,6 +242,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
         };
         level.setBlock(pos, st, 2);
+        // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
+        if (st.getBlock() instanceof com.pryuan.mcslime.block.TallPrismaDevice && level.getBlockState(pos.above()).isAir())
+            level.setBlock(pos.above(), McSlimeBlocks.PRISMA_UPPER.get().defaultBlockState(), 2);
         var be = level.getBlockEntity(pos);
         if (be instanceof LightOrbBlockEntity orb) orb.setGateId(m.id());
         else if (be instanceof PlortDoorBlockEntity door) door.setGateId(m.id());

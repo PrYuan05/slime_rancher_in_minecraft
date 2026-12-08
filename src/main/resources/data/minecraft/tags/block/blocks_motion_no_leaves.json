@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:labyrinth_stone_brick",
+    "mcslime:labyrinth_pale_brick",
+    "mcslime:labyrinth_dark_brick",
+    "mcslime:gilded_labyrinth_brick",
+    "mcslime:labyrinth_void_crack",
+    "mcslime:labyrinth_bronze",
+    "mcslime:labyrinth_steel",
+    "mcslime:labyrinth_stone_brick_stairs",
+    "mcslime:labyrinth_stone_brick_slab",
+    "mcslime:labyrinth_pale_brick_stairs",
+    "mcslime:labyrinth_pale_brick_slab"
+  ]
+}
