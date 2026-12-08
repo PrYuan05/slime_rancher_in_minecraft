@@ -42,5 +42,6 @@ public final class McSlimeDataGenerators {
         event.addProvider(new McSlimeM3Data.AssetsProvider(output));
         event.addProvider(new McSlimeM4Data.ResourceAssetsProvider(output));
         event.addProvider(new McSlimeM4Data.AdvancementProvider(output));
+        event.addProvider(new StoryStructureBuilder(output));
     }
 }

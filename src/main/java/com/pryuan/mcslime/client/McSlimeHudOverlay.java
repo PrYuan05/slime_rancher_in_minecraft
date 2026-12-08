@@ -19,10 +19,20 @@ import net.minecraft.world.entity.player.Player;
  * Renders the sleek Vacpack 4+1 Slot HUD (when holding Vacpack) and Emerald Coin Pouch badge.
  */
 public final class McSlimeHudOverlay {
+    private static volatile String activeWeatherId = "clear";
+    private static volatile int weatherRemainingTicks = 0;
+
+    public static void setWeatherHud(String weatherId, int remainingTicks) {
+        activeWeatherId = (weatherId == null || weatherId.isBlank()) ? "clear" : weatherId;
+        weatherRemainingTicks = Math.max(0, remainingTicks);
+    }
+
     public static void render(GuiGraphicsExtractor gui, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || mc.gui.hud.isHidden()) return;   // F1 hides our HUD too
+
+        renderWeatherBadge(gui, mc);
 
         // 1. Emerald pouch + day chip live in TargetInfoHud (top-right floating cards).
         boolean holdingVac = player.getMainHandItem().is(McSlimeItems.VACPACK.get())
@@ -230,6 +240,38 @@ public final class McSlimeHudOverlay {
         String raw = lastColon >= 0 ? entryId.substring(lastColon + 1) : entryId;
         if (raw.length() > 6) return raw.substring(0, 6);
         return raw;
+    }
+
+    private static void renderWeatherBadge(GuiGraphicsExtractor gui, Minecraft mc) {
+        String id = activeWeatherId;
+        if (id == null || id.isEmpty() || "clear".equals(id)) return;
+        int accent = switch (id) {
+            case "pollen" -> 0xFFF4B430;
+            case "storm" -> 0xFF9B72FF;
+            case "aurora" -> 0xFF4CE6D6;
+            case "slimefall" -> 0xFFFF7AA8;
+            default -> 0xFFD6C391;
+        };
+        int bx = 8, by = 8, size = 24;
+        SrDraw.roundBox(gui, bx - 1, by, bx + size + 1, by + size + 2, 5, 0x77121622);
+        SrDraw.roundBox(gui, bx - 1, by - 1, bx + size + 1, by + size + 1, 5, accent);
+        SrDraw.roundBox(gui, bx, by, bx + size, by + size, 4, 0xEE1B2233);
+        Identifier tex = McSlimeMod.id("textures/gui/weather/" + id + ".png");
+        if (mc.getResourceManager().getResource(tex).isPresent()) {
+            gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, bx + 4, by + 4, 0.0F, 0.0F, 16, 16, 16, 16);
+        }
+        // Only show countdown when weather is almost ending (<= 15 seconds = 300 ticks)
+        int rem = weatherRemainingTicks;
+        if (rem > 0 && rem <= 300) {
+            int secs = Math.max(1, (rem + 19) / 20);
+            String cd = secs + "s";
+            int tw = mc.font.width(cd);
+            int px = bx + (size - tw) / 2;
+            int py = by + size + 3;
+            SrDraw.roundBox(gui, px - 3, py - 1, px + tw + 3, py + 9, 3, 0xCC1B2233);
+            int txtCol = rem <= 100 ? 0xFFFF6E6E : 0xFFFFD86B;
+            gui.text(mc.font, cd, px, py, txtCol, false);
+        }
     }
 
     private McSlimeHudOverlay() {}

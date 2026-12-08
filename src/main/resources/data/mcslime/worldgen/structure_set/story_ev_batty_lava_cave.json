@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -82,
+    "chunk_z": -52,
+    "locate_y": 86
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_batty_lava_cave",
+      "weight": 1
+    }
+  ]
+}

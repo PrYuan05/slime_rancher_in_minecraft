@@ -22,7 +22,7 @@ class TerrainKitsTest {
     private static final long SEED = 20261208L;
 
     private static final Map<Zone, Set<Mat>> SIGNATURE = new EnumMap<>(Map.of(
-            Zone.RAINBOW_FIELDS, Set.of(Mat.GRASS, Mat.RF_ROCK, Mat.RF_ROCK_BAND, Mat.WATER, Mat.SAND, Mat.CUBERRY_LEAVES),
+            Zone.RAINBOW_FIELDS, Set.of(Mat.GRASS, Mat.RF_ROCK, Mat.RF_ROCK_BAND, Mat.WATER, Mat.RF_SAND, Mat.CUBERRY_LEAVES),
             Zone.EMBER_VALLEY, Set.of(Mat.EMBER_GRASS, Mat.MAGMA, Mat.LAVA, Mat.EMBER_CYPRESS_LEAVES, Mat.PRICKLE_LEAVES),
             Zone.STARLIGHT_STRAND, Set.of(Mat.SS_PINK_GRASS, Mat.SS_BLUE_GRASS, Mat.WATER, Mat.CHERRY_WOOD,
                     Mat.SS_PINK_LEAVES, Mat.SS_BLUE_LEAVES, Mat.SS_PINK_ROCK, Mat.SS_BLUE_ROCK),

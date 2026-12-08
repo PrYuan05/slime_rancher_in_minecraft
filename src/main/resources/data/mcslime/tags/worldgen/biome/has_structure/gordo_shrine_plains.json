@@ -2,10 +2,6 @@
   "values": [
     "minecraft:plains",
     "minecraft:sunflower_plains",
-    "minecraft:meadow",
-    {
-      "id": "mcslime:rainbow_fields",
-      "required": false
-    }
+    "minecraft:meadow"
   ]
 }

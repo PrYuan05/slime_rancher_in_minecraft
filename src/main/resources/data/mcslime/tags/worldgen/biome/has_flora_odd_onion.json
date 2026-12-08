@@ -6,7 +6,8 @@
     "minecraft:old_growth_spruce_taiga",
     "minecraft:windswept_hills",
     "minecraft:stony_peaks",
-    "mcslime:ember_valley",
+    "mcslime:ember_valley_basin",
+    "mcslime:ember_valley_volcano",
     "mcslime:powderfall_bluffs"
   ]
 }

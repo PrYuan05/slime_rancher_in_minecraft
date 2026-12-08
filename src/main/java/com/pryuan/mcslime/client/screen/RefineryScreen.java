@@ -105,6 +105,11 @@ public class RefineryScreen extends Screen {
 
     private void buy() {
         RefineryRecipe r = recipes().get(index);
+        if ("nullifier".equals(r.id()) && !com.pryuan.mcslime.client.exploration.ExplorationClientState.isUnlocked(
+                com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED)) {
+            flash(Component.translatable("gui.mcslime.refinery.locked_nullifier"), RED);
+            return;
+        }
         if (owned(r)) { flash(Component.translatable("gui.mcslime.refinery.owned"), RED); return; }
         Map<String, Integer> st = stored();
         for (var e : r.requiredMaterials().entrySet()) {

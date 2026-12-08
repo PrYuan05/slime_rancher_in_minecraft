@@ -32,15 +32,20 @@ public final class TerrainKits {
             return null;
         }
 
+        /** This zone's field for a seed. Fields are immutable and safe to share between worldgen threads. */
+        public Field field(long seed) {
+            return switch (this) {
+                case RAINBOW_FIELDS -> new RainbowFields(seed);
+                case EMBER_VALLEY -> new EmberValley(seed);
+                case STARLIGHT_STRAND -> new StarlightStrand(seed);
+                case POWDERFALL_BLUFFS -> new PowderfallBluffs(seed);
+                case GREY_LABYRINTH -> new GreyLabyrinth(seed);
+            };
+        }
+
         /** Builds the window [x0, x1] x [z0, z1] of this zone's field (field coordinates). */
         public Sculpt generate(long seed, int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
-            return switch (this) {
-                case RAINBOW_FIELDS -> new RainbowFields(seed).sculpt(x0, z0, x1, z1, feather);
-                case EMBER_VALLEY -> new EmberValley(seed).sculpt(x0, z0, x1, z1, feather);
-                case STARLIGHT_STRAND -> new StarlightStrand(seed).sculpt(x0, z0, x1, z1, feather);
-                case POWDERFALL_BLUFFS -> new PowderfallBluffs(seed).sculpt(x0, z0, x1, z1, feather);
-                case GREY_LABYRINTH -> new GreyLabyrinth(seed).sculpt(x0, z0, x1, z1, feather);
-            };
+            return field(seed).sculpt(x0, z0, x1, z1, feather);
         }
 
         /** Window of radius {@code r} around the field origin, no feathering. */
@@ -53,13 +58,7 @@ public final class TerrainKits {
          * the dividing line, a glacier wall), for previews and screenshots.
          */
         public int[] focus(long seed) {
-            Field f = switch (this) {
-                case RAINBOW_FIELDS -> new RainbowFields(seed);
-                case EMBER_VALLEY -> new EmberValley(seed);
-                case STARLIGHT_STRAND -> new StarlightStrand(seed);
-                case POWDERFALL_BLUFFS -> new PowderfallBluffs(seed);
-                case GREY_LABYRINTH -> new GreyLabyrinth(seed);
-            };
+            Field f = field(seed);
             for (int ring = 0; ring <= 900; ring += 8) {
                 for (int i = 0; i < Math.max(1, ring / 4); i++) {
                     double a = i * Math.PI * 2 / Math.max(1, ring / 4);
@@ -75,8 +74,8 @@ public final class TerrainKits {
 
     // ================================================================== shared machinery
 
-    /** One zone's field. */
-    abstract static class Field {
+    /** One zone's field: unbounded, seeded, evaluable over any window or single column. */
+    public abstract static class Field {
         final long seed;
         final Noise n, n2;
 
@@ -86,10 +85,32 @@ public final class TerrainKits {
             this.n2 = new Noise(seed + 1);
         }
 
-        abstract Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather);
+        /** Window with ground, volumes and every shape that can reach it, not yet voxelised. */
+        abstract Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather);
+
+        /** Trees, plants and covers on a built window. */
+        abstract void decorate(Sculpt s);
+
+        /** Builds and decorates the window [x0, x1] x [z0, z1]. */
+        public final Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
+            Sculpt s = prepare(x0, z0, x1, z1, feather);
+            s.build();
+            decorate(s);
+            return s;
+        }
+
+        /** Raw terrain of one column (no decorations): cheap height queries for structures and /locate. */
+        public final void column(int x, int z, Sculpt.Feather feather, Mat[] out) {
+            prepare(x, z, x, z, feather).evalColumn(x, z, out);
+        }
 
         boolean isFocus(int x, int z) {
             return x == 0 && z == 0;
+        }
+
+        /** What curtain wall / plateau landform stands on this column, or null where the zone has none. */
+        public Landforms.Kind landform(int x, int z) {
+            return null;
         }
 
         double hash(long salt, int x, int z) {
@@ -215,107 +236,415 @@ public final class TerrainKits {
     // ================================================================== Rainbow Fields
 
     /**
-     * Rolling meadows on a winding coastline that steps down to the sea in cake-layer terraces, soft
-     * dome mountains inland, lens-shaped rock slabs, natural arches standing in the shallows. Pale
-     * lavender-blue rock with white bands, thin grass lips, cuberry and pogofruit trees.
+     * Route A Rainbow Fields: soft meadows on domain-warped contours, clusters of rounded "bread loaf" boulders
+     * (2-5 overlapping superellipsoids smooth-blended into each other and the ground) instead of terraces and
+     * straight cliff cuts, a dense rainbow grass sea (60-75 % cover), flowers and shrubs clustered at boulder feet
+     * and water edges, cypress crowns on boulder tops. Soft grey-violet rock, warm soil, beige sandstone shore.
+     * <p>
+     * {@link #withLayout()} adds the SR2 layout around the world centre: the north-west boulder highland, the
+     * western ravine with its arch bridge, south-east hills, walkable routes (ground steps of at most one block,
+     * no boulders on them) from the spawn plateau to the island's story structures, and three Gordo geyser
+     * grottos. {@link #withSpawnPlateau} adds the empty spawn plateau ringed by a low boulder wall with two gaps
+     * and three portal niches.
      */
-    static final class RainbowFields extends Field {
+    public static final class RainbowFields extends Field {
         final int sea = BASE;
+        private boolean laid;
+        private double plateauX, plateauZ, plateauTop = Double.NaN;
+        /** The western ravine's centre line (world x, z pairs), crossed by the arch bridge at its middle point. */
+        private static final double[][] RAVINE = {{-170, 120}, {-150, -90}, {-40, -260}};
+        /** Walkable routes (world x, z polylines) from the spawn plateau's two gaps to the Rainbow story structures. */
+        public static final double[][][] ROUTES = {
+                {{-34, -20}, {-62, -38}, {-150, -90}, {-190, -150}, {-216, -184}},   // NW gap -> arch bridge -> pink geyser ledge
+                {{0, 38}, {0, 64}, {110, 140}, {232, 232}},                             // S gap -> cotton cave
+                {{0, 64}, {-110, 150}, {-248, 264}}                                      // S gap -> phosphor rift
+        };
+        static final double ROUTE_HALF_WIDTH = 3.0;
+        /** Spawn plateau: flat radius, boulder rim radius, blend radius; rim gaps and portal niches (angle = atan2(dz, dx)). */
+        public static final double PLATEAU_FLAT = 50, RIM_R = 41, PLATEAU_BLEND = 92;
+        static final double[] GAPS = {Math.atan2(-20, -34), Math.PI / 2};
+        public static final double[] NICHES = {-Math.PI / 4, Math.toRadians(20), Math.toRadians(150)};
+        /** Niche floor centres sit this far from the plateau centre (the rim's inner face is at about RIM_R - 6). */
+        public static final double NICHE_R = RIM_R - 4;
+        /** Gordo geyser grottos (world x, z): a boulder mound with a chamber, a 6 x 7 entrance and a skylight shaft. */
+        public static final int[][] GROTTOS = {{130, -120}, {-60, -130}, {230, 30}};
 
         RainbowFields(long seed) {
             super(seed);
+        }
+
+        /** Turns on the SR2 sub-regions (north-west highland, western ravine and bridge, south-east hills, routes, grottos). */
+        public RainbowFields withLayout() {
+            this.laid = true;
+            return this;
+        }
+
+        /** The empty spawn plateau at (x, z) whose ground surface is local height {@code top} (top block + 1). */
+        public RainbowFields withSpawnPlateau(double x, double z, double top) {
+            this.plateauX = x;
+            this.plateauZ = z;
+            this.plateauTop = top;
+            return this;
+        }
+
+        /** Domain warp: contours bent by two noise octaves so coasts, hills and the highland edge never run straight. */
+        double wx(double x, double z) {
+            return x + 30 * n.fbm(x + 911, z - 433, 210, 2) + 7 * n2.fbm(x - 57, z + 12, 48, 1);
+        }
+
+        double wz(double x, double z) {
+            return z + 30 * n.fbm(x - 271, z + 655, 210, 2) + 7 * n2.fbm(x + 13, z - 7, 48, 1);
         }
 
         double land(double x, double z) {
             return smoothstep(-0.30, -0.04, n.fbm(x + 517, z - 311, 320, 2) + 0.35 * n2.fbm(x, z, 90, 2));
         }
 
+        /** Land mask at a world column, after the domain warp. */
+        double landAt(double x, double z) {
+            return land(wx(x, z), wz(x, z));
+        }
+
         double meadow(double x, double z) {
-            return sea + 6 + 3.5 * n.fbm(x, z, 70, 2) + 1.2 * n.fbm(x, z, 22, 1);
+            return sea + 6 + 3.5 * n.fbm(x, z, 70, 2) + 1.2 * n.fbm(x, z, 22, 1) + (laid ? hills(x, z) : 0);
+        }
+
+        /** 1 on the north-west highland, 0 elsewhere; a 40-block ramp between them keeps it walkable. */
+        double highT(double x, double z) {
+            if (!laid) return 0;
+            double d = -(x + z) * 0.7071 + 26 * n2.fbm(x + 77, z - 19, 70, 2);
+            return smoothstep(248, 290, d);
+        }
+
+        /** The highland's smooth height, climbing toward the north-west coast (boulder clusters give it its relief). */
+        double highland(double x, double z) {
+            double d = -(x + z) * 0.7071;
+            return sea + 18 + 0.11 * Math.max(0, d - 265) + 4 * n.fbm(x - 41, z + 7, 60, 2);
+        }
+
+        /** Gentle south-east hills (about +9 at their crest), rising from the lawn and easing off before the coast. */
+        double hills(double x, double z) {
+            double d = (x + z) * 0.7071;
+            return 9 * smoothstep(110, 210, d) * (1 - smoothstep(300, 370, d)) * (0.65 + 0.35 * n2.fbm(x, z, 50, 2));
+        }
+
+        /** Distance to the western ravine's centre line, and (in {@code at[0]}) the 0..1 position along it. */
+        double ravineDist(double x, double z, double[] at) {
+            if (!laid) return Double.POSITIVE_INFINITY;
+            // meander: the centre line wanders up to ~16 blocks sideways
+            x += 16 * n.fbm(x + 300, z - 40, 70, 2);
+            z += 16 * n.fbm(x - 120, z + 300, 70, 2);
+            double best = Double.POSITIVE_INFINITY, total = 0, along = 0, run = 0;
+            for (int i = 0; i + 1 < RAVINE.length; i++) total += Math.hypot(RAVINE[i + 1][0] - RAVINE[i][0], RAVINE[i + 1][1] - RAVINE[i][1]);
+            for (int i = 0; i + 1 < RAVINE.length; i++) {
+                double ax = RAVINE[i][0], az = RAVINE[i][1], vx = RAVINE[i + 1][0] - ax, vz = RAVINE[i + 1][1] - az;
+                double len = Math.hypot(vx, vz), t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (len * len)));
+                double d = Math.hypot(x - ax - vx * t, z - az - vz * t);
+                if (d < best) {
+                    best = d;
+                    along = (run + t * len) / total;
+                }
+                run += len;
+            }
+            if (at != null) at[0] = along;
+            return best;
+        }
+
+        /** Distance from the nearest walkable route's centre line (infinite without the layout). */
+        public double routeDist(double x, double z) {
+            if (!laid) return Double.POSITIVE_INFINITY;
+            double best = Double.POSITIVE_INFINITY;
+            for (double[][] route : ROUTES) {
+                for (int i = 0; i + 1 < route.length; i++) {
+                    double ax = route[i][0], az = route[i][1], vx = route[i + 1][0] - ax, vz = route[i + 1][1] - az;
+                    double t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
+                    best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t));
+                }
+            }
+            return best;
+        }
+
+        /** Distance from the spawn plateau centre (infinite when there is no plateau). */
+        public double plateauDist(double x, double z) {
+            return Double.isNaN(plateauTop) ? Double.POSITIVE_INFINITY : Math.hypot(x - plateauX, z - plateauZ);
+        }
+
+        double grottoDist(double x, double z) {
+            if (!laid) return Double.POSITIVE_INFINITY;
+            double best = Double.POSITIVE_INFINITY;
+            for (int[] g : GROTTOS) best = Math.min(best, Math.hypot(x - g[0], z - g[1]));
+            return best;
+        }
+
+        /** True when a shape of footprint radius {@code rad} at (x, z) keeps off the routes, plateau, ravine and grottos. */
+        boolean clear(double x, double z, double rad) {
+            return routeDist(x, z) > rad + ROUTE_HALF_WIDTH + 2
+                    && plateauDist(x, z) > rad + PLATEAU_FLAT + 4
+                    && ravineDist(x, z, null) > rad + 8
+                    && grottoDist(x, z) > rad + 20;
         }
 
         double ground(double x, double z) {
-            double l = land(x, z);
-            double h = lerp(sea - 6, meadow(x, z), l);
-            double tw = smoothstep(0.1, 0.6, 4 * l * (1 - l));
-            return lerp(h, terrace(h, 6, 0.3), tw);
+            double ax = wx(x, z), az = wz(x, z);
+            double l = land(ax, az);
+            double h = lerp(sea - 6, meadow(ax, az), l);
+            if (!laid) return h;
+            double ht = highT(ax, az);
+            if (ht > 0) h = lerp(h, highland(ax, az), ht * smoothstep(0.35, 0.7, l));
+            // routes never wade: across an inlet they run on a low sand causeway (2-3 blocks above the water) that
+            // slopes down into the sea over 10 blocks on each side; on dry land they follow the ground as it is
+            double cw = 1 - smoothstep(ROUTE_HALF_WIDTH, ROUTE_HALF_WIDTH + 10, routeDist(x, z));
+            if (cw > 0) h = Math.max(h, lerp(h, sea + 2.5, cw));
+            double[] at = new double[1];
+            double rd = ravineDist(x, z, at);
+            if (rd < 12) {
+                double taper = smoothstep(0, 0.12, at[0]) * smoothstep(1, 0.88, at[0]);
+                // the route corridor stays solid across the ravine: layout() hollows a tunnel under it, which turns
+                // the crossing into a natural stone-arch land bridge wherever the meandering ravine meets the route
+                double keep = smoothstep(ROUTE_HALF_WIDTH + 1, ROUTE_HALF_WIDTH + 5, routeDist(x, z));
+                h = lerp(h, sea - 4, (1 - smoothstep(4, 10, rd)) * taper * smoothstep(0.8, 0.95, l) * keep);
+            }
+            double pd = plateauDist(x, z);
+            if (pd < PLATEAU_BLEND) h = lerp(plateauTop, h, smoothstep(PLATEAU_FLAT, PLATEAU_BLEND, pd));
+            return h;
         }
 
         @Override
         boolean isFocus(int x, int z) {
-            double l = land(x, z);
+            double l = landAt(x, z);
             return l > 0.45 && l < 0.55;
         }
 
         Mat rock(Sculpt.Cell c) {
-            return c.y < sea - 6 ? Mat.RF_ROCK_DEEP
-                    : band(n, c, 5, Mat.RF_ROCK, Mat.RF_ROCK, Mat.RF_ROCK_BAND, Mat.RF_ROCK, Mat.RF_ROCK_DEEP);
+            if (c.y < sea - 6) return Mat.RF_ROCK_DEEP;
+            if (c.y <= sea + 4) return Mat.RF_SANDSTONE;   // warm beige shore rock
+            return band(n, c, 6, Mat.RF_ROCK, Mat.RF_ROCK_BAND, Mat.RF_ROCK, Mat.RF_ROCK, Mat.RF_ROCK_DEEP);
+        }
+
+        /** True on the 5 x 5 round stone base in front of each plateau portal niche. */
+        boolean nicheBase(int x, int z) {
+            if (Double.isNaN(plateauTop)) return false;
+            for (double a : NICHES) {
+                if (Math.hypot(x - (plateauX + Math.cos(a) * NICHE_R), z - (plateauZ + Math.sin(a) * NICHE_R)) < 2.7) return true;
+            }
+            return false;
+        }
+
+        @FunctionalInterface
+        interface LoafFn {
+            /** One loaf boulder of a cluster; {@code main} for the cluster's first (largest) loaf. */
+            void at(SplittableRandom r, double x, double y, double z, double rx, double ry, double rz, double yaw, boolean main);
+        }
+
+        /** A rounded bread-loaf boulder: flat-ish top, soft sides, gently lumpy surface. */
+        Shape loaf(double x, double y, double z, double rx, double ry, double rz, double yaw) {
+            return Shape.wobble(Shape.superquadric(x, y, z, rx, ry, rz, 2.4, 2.8, yaw, 0), n2, 16, 1.2);
+        }
+
+        /**
+         * Clusters of 2-5 overlapping bread-loaf boulders, denser on the highland and along the coast. The same
+         * clusters are walked in {@link #prepare} (shapes) and {@link #decorate} (foot flowers, crown cypress).
+         */
+        void loafs(Sculpt s, LoafFn fn) {
+            forCells(s, 72, 72, 31, (r, ox, oz, sz) -> {
+                double x = ox + range(r, 8, sz - 8), z = oz + range(r, 8, sz - 8);
+                double roll = r.nextDouble();
+                int count = 2 + r.nextInt(4);
+                double scale = range(r, 0.75, 1.2), a = r.nextDouble() * Math.PI * 2;
+                double l = landAt(x, z), high = highT(wx(x, z), wz(x, z));
+                double chance = 0.4 + 0.45 * high + (l > 0.25 && l < 0.6 ? 0.25 : 0);
+                if (roll > chance || l < 0.3) return;
+                scale *= 1 + 0.35 * high;
+                double baseY = Math.floor(ground(x, z));
+                for (int k = 0; k < count; k++) {
+                    double rx = range(r, 8, 15) * scale, rz = range(r, 6, 11) * scale, ry = range(r, 4.5, 9) * scale;
+                    double off = k == 0 ? 0 : range(r, 0.5, 0.95) * Math.max(rx, rz);
+                    double ang = a + k * range(r, 1.6, 2.6);
+                    double stack = r.nextDouble(), lift = range(r, -0.15, 0.25), yaw = r.nextDouble() * Math.PI;
+                    SplittableRandom rr = r.split();
+                    double bx = x + Math.cos(ang) * off, bz = z + Math.sin(ang) * off;
+                    if (!clear(bx, bz, Math.max(rx, rz)) || landAt(bx, bz) < 0.3) continue;
+                    double gy = Math.min(baseY, Math.floor(ground(bx, bz)));
+                    double by = gy + ry * lift + (k > 0 && stack < 0.3 ? ry * 0.8 : 0);   // some loaves sit on the others
+                    fn.at(rr, bx, by, bz, rx, ry, rz, yaw, k == 0);
+                }
+            });
         }
 
         @Override
-        Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
+        Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, sea, seed).feather(feather);
             s.ground(this::ground, c -> {
                 boolean shore = c.y <= sea + 1;
-                if (c.depth == 0) return shore ? Mat.SAND : (c.slope > 1.6 ? rock(c) : Mat.GRASS);
-                if (c.depth == 1) return shore ? Mat.SAND : Mat.DIRT;
+                if (c.depth <= 1 && nicheBase(c.x, c.z)) return Mat.RF_ROCK_BAND;
+                if (c.depth == 0) {
+                    if (shore) return Mat.RF_SAND;
+                    return c.slope > 1.7 ? rock(c) : Mat.GRASS;
+                }
+                if (c.depth <= 2) return shore ? Mat.RF_SAND : c.slope > 1.7 ? rock(c) : Mat.RF_SOIL;
                 return rock(c);
             });
             Sculpt.Painter grass = c -> Mat.GRASS;
 
-            // dome mountains inland
+            // rounded bread-loaf boulder clusters: the island's main relief
+            loafs(s, (r, x, y, z, rx, ry, rz, yaw, main) -> {
+                Shape b = loaf(x, y, z, rx, ry, rz, yaw);
+                s.add(b, capped(b, grass, Mat.RF_SOIL, 0.6, this::rock), 3);
+            });
+            // soft dome hills inland
             forCells(s, 84, 60, 11, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.75) return;
-                double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
-                if (land(x, z) < 0.9) return;
-                double rx = range(r, 14, 22), ry = rx * range(r, 1.5, 2.0);
-                Shape dome = Shape.wobble(Shape.superquadric(x, ground(x, z) - ry * 0.25, z, rx, ry, rx * range(r, 0.8, 1.1),
-                        2.0, range(r, 2.2, 2.8), r.nextDouble() * Math.PI, 0), n2, 14, 1.6);
-                s.add(dome, capped(dome, grass, Mat.DIRT, 0.82, this::rock), 4);
-            });
-            // lens-shaped slabs, sometimes stacked
-            forCells(s, 30, 20, 12, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.55) return;
-                double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (land(x, z) < 0.8) return;
-                double rx = range(r, 7, 13), rz = range(r, 5, 9), ry = range(r, 2.2, 3.4), yaw = r.nextDouble() * Math.PI;
-                double y = ground(x, z) + range(r, 1.5, 6);
-                Shape slab = Shape.superquadric(x, y, z, rx, ry, rz, 2.5, 5, yaw, range(r, -0.08, 0.08));
-                s.add(slab, capped(slab, grass, Mat.DIRT, 0.55, this::rock), 1.5);
-                if (r.nextDouble() < 0.45) {
-                    Shape upper = Shape.superquadric(x + range(r, -3, 3), y + ry * 1.7, z + range(r, -3, 3),
-                            rx * 0.65, ry * 0.9, rz * 0.65, 2.5, 5, yaw + range(r, -0.6, 0.6), 0);
-                    s.add(upper, capped(upper, grass, Mat.DIRT, 0.55, this::rock), 1.0);
-                }
-            });
-            // smooth boulders
-            forCells(s, 22, 8, 13, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.5) return;
+                double x = ox + range(r, 10, sz - 10), z = oz + range(r, 10, sz - 10);
+                double rx = range(r, 14, 22), ry = rx * range(r, 1.2, 1.6), rz = rx * range(r, 0.8, 1.1), yaw = r.nextDouble() * Math.PI;
+                if (landAt(x, z) < 0.9 || highT(wx(x, z), wz(x, z)) > 0 || !clear(x, z, Math.max(rx, rz))) return;
+                Shape dome = Shape.wobble(Shape.superquadric(x, ground(x, z) - ry * 0.35, z, rx, ry, rz, 2.0, 2.4, yaw, 0), n2, 14, 1.6);
+                s.add(dome, capped(dome, grass, Mat.RF_SOIL, 0.8, this::rock), 4);
+            });
+            // small smooth boulders scattered through the meadows
+            forCells(s, 22, 8, 13, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.4) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (land(x, z) < 0.6) return;
                 double rad = range(r, 2, 4.5);
+                if (landAt(x, z) < 0.6 || !clear(x, z, rad)) return;
                 Shape b = Shape.wobble(Shape.ellipsoid(x, ground(x, z) + rad * 0.3, z, rad, rad * 0.8, rad * 1.1), n2, 6, 0.6);
-                s.add(b, capped(b, grass, Mat.DIRT, 0.9, this::rock), 0.8);
+                s.add(b, capped(b, grass, Mat.RF_SOIL, 0.9, this::rock), 0.8);
             });
             // natural arches standing in the shallows, spanning along the coast
             forCells(s, 110, 20, 14, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.7) return;
                 for (int k = 0; k < 16; k++) {
                     double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                    double l = land(x, z);
-                    if (l < 0.2 || l > 0.4) continue;
-                    double gx = land(x + 2, z) - land(x - 2, z), gz = land(x, z + 2) - land(x, z - 2);
+                    double l = landAt(x, z), gy = ground(x, z);
+                    // in real shallows (the final ground, after plateau / causeway / highland), clear of the routes and plateau
+                    if (l < 0.2 || l > 0.4 || gy < sea - 5 || gy > sea + 0.5 || !clear(x, z, 12)) continue;
+                    double gx = landAt(x + 2, z) - landAt(x - 2, z), gz = landAt(x, z + 2) - landAt(x, z - 2);
                     double yaw = Math.atan2(gx, -gz);   // ring plane follows the coastline
                     Shape arch = Shape.wobble(Shape.arch(x, sea - 1, z, range(r, 9, 12), range(r, 2.6, 3.2), yaw, -6), n2, 9, 0.8);
-                    s.add(arch, capped(arch, grass, Mat.DIRT, 0.75, this::rock), 1.5);
+                    s.add(arch, capped(arch, grass, Mat.RF_SOIL, 0.75, this::rock), 1.5);
                     return;
                 }
             });
+            if (laid) layout(s);
+            if (!Double.isNaN(plateauTop)) plateau(s);
+            return s;
+        }
 
-            s.build();
+        /**
+         * Where the first route crosses the western ravine: {x, z, ravine direction x, z} (unit), or null when it
+         * does not. Deterministic per seed (the ravine's meander is seeded), so every window finds the same point.
+         */
+        public double[] ravineCrossing() {
+            double[][] route = ROUTES[0];
+            double best = Double.POSITIVE_INFINITY, bx = 0, bz = 0;
+            for (int i = 0; i + 1 < route.length; i++) {
+                double ax = route[i][0], az = route[i][1], vx = route[i + 1][0] - ax, vz = route[i + 1][1] - az;
+                int steps = (int) Math.ceil(Math.hypot(vx, vz));
+                for (int k = 0; k <= steps; k++) {
+                    double x = ax + vx * k / steps, z = az + vz * k / steps, d = ravineDist(x, z, null);
+                    if (d < best) {
+                        best = d;
+                        bx = x;
+                        bz = z;
+                    }
+                }
+            }
+            if (best > 6) return null;
+            // the ravine's local direction: along the iso-line of ravineDist, i.e. perpendicular to its gradient
+            double gx = ravineDist(bx + 3, bz, null) - ravineDist(bx - 3, bz, null);
+            double gz = ravineDist(bx, bz + 3, null) - ravineDist(bx, bz - 3, null);
+            double gl = Math.hypot(gx, gz);
+            if (gl < 1e-6) return new double[]{bx, bz, 0, 1};
+            return new double[]{bx, bz, -gz / gl, gx / gl};
+        }
 
-            // cuberry (teardrop crown) and pogofruit (round crown) trees
-            trees(s, 12, 21, 0.55, Mat.GRASS, (sc, r, x, y, z) -> {
+        /** The SR2 pieces that are shapes: the ravine's arch bridge, the west gate arch, highland ruins, shore pillars, grottos. */
+        private void layout(Sculpt s) {
+            Sculpt.Painter grass = c -> Mat.GRASS;
+            // the natural stone-arch land bridge where the north-west route crosses the western ravine: ground()
+            // leaves the route corridor standing across the ravine, and a tunnel along the ravine hollows it out
+            double[] cross = ravineCrossing();
+            if (cross != null) {
+                double cx = cross[0], cz = cross[1], dx = cross[2], dz = cross[3];
+                double deck = ground(cx, cz) - 2.5;   // keep at least 2.5 blocks of rock over the tunnel
+                double r = Math.max(2.5, (deck - (sea - 4)) / 2);
+                double cy = deck - r;
+                s.carve(Shape.capsule(cx - dx * 15, cy, cz - dz * 15, cx + dx * 15, cy, cz + dz * 15, r, r));
+            }
+            // a free-standing stone gate arch on the western lawn, walked through east-west
+            Shape gate = Shape.wobble(Shape.arch(-230, Math.floor(ground(-230, -30)) - 2, -30, 8, 2.2, Math.PI / 2, -2), n2, 7, 0.5);
+            s.add(gate, capped(gate, grass, Mat.RF_SOIL, 0.8, this::rock), 0);
+            // ancient ruins on the highland: broken, rounded-off wall runs and lone pillars of old labyrinth brick
+            forCells(s, 46, 14, 15, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.45) return;
+                double x = ox + range(r, 8, sz - 8), z = oz + range(r, 8, sz - 8);
+                boolean wall = r.nextDouble() < 0.6;
+                double len = range(r, 5, 10), hgt = wall ? range(r, 2.5, 4.5) : range(r, 4, 8), ang = r.nextDouble() * Math.PI;
+                if (highT(wx(x, z), wz(x, z)) < 0.95 || landAt(x, z) < 0.9 || !clear(x, z, wall ? len : 2)) return;
+                double g = Math.floor(ground(x, z));
+                Sculpt.Painter brick = c -> c.hash() < 0.4 ? Mat.LAB_PALE_BRICK : Mat.LAB_STONE_BRICK;
+                Shape ruin = wall ? Shape.superquadric(x, g + hgt / 2, z, len, hgt / 2, 0.9, 6, 2.6, ang, 0)
+                        : Shape.superquadric(x, g + hgt / 2, z, 1.2, hgt / 2, 1.2, 4, 6, 0, 0);
+                s.add(Shape.wobble(ruin, n2, 5, 0.5), brick, 0);
+            });
+            // rounded sandstone pillars along the shore and in the shallows
+            forCells(s, 40, 10, 16, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.5) return;
+                for (int k = 0; k < 6; k++) {
+                    double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz, l = landAt(x, z);
+                    if (l < 0.12 || l > 0.4) continue;
+                    double top = sea + range(r, 3, 9), rad = range(r, 1.6, 2.6), bottom = sea - 5;
+                    Shape pillar = Shape.wobble(Shape.superquadric(x, (top + bottom) / 2, z, rad, (top - bottom) / 2, rad, 2, 4, 0, 0), n2, 4, 0.6);
+                    s.add(pillar, c -> band(n, c, 2, Mat.RF_SANDSTONE, Mat.RF_ROCK_BAND, Mat.RF_SANDSTONE), 0.5);
+                    return;
+                }
+            });
+            // Gordo geyser grottos: a boulder mound with a chamber, a 6 wide / 7 high entrance from the south and a
+            // skylight shaft; the geyser in the chamber floor throws players ~22 blocks up, out onto the mound top
+            for (int[] gr : GROTTOS) {
+                double x = gr[0], z = gr[1], gy = Math.floor(ground(x, z));
+                Shape mound = loaf(x, gy + 3, z, 15, 15, 13, 0.4);
+                s.add(mound, capped(mound, grass, Mat.RF_SOIL, 0.55, this::rock), 3);
+                s.carve(Shape.ellipsoid(x, gy + 5, z, 7, 5, 7));
+                s.carve(Shape.superquadric(x, gy + 3.5, z + 11, 3.0, 3.5, 7, 6, 3, 0, 0));
+                s.carve(Shape.capsule(x, gy + 8, z, x, gy + 40, z, 2.4, 2.4));
+            }
+        }
+
+        /** The spawn plateau's rim: a ring of low loaf boulders with two gaps and three portal niches facing the centre. */
+        private void plateau(Sculpt s) {
+            Sculpt.Painter grass = c -> Mat.GRASS;
+            SplittableRandom r = new SplittableRandom(seed ^ 0x5EEDA11L);
+            int count = 18;
+            for (int i = 0; i < count; i++) {
+                double a = i * Math.PI * 2 / count + range(r, -0.06, 0.06);
+                double rx = range(r, 7, 9.5), ry = range(r, 4, 6.5), rz = range(r, 5, 6.5), rad = RIM_R + range(r, -1.5, 1.5);
+                if (nearAngle(a, GAPS, 0.27)) continue;
+                double x = plateauX + Math.cos(a) * rad, z = plateauZ + Math.sin(a) * rad;
+                Shape b = loaf(x, plateauTop + ry * 0.2, z, rx, ry, rz, a + Math.PI / 2);
+                s.add(b, capped(b, grass, Mat.RF_SOIL, 0.6, this::rock), 2.5);
+            }
+            for (double a : NICHES) {
+                double x = plateauX + Math.cos(a) * NICHE_R, z = plateauZ + Math.sin(a) * NICHE_R;
+                // a solid boulder behind the niche, then a 5 wide, 6 high, 5 deep alcove opening toward the centre
+                Shape back = loaf(x + Math.cos(a) * 4, plateauTop + 2.5, z + Math.sin(a) * 4, 7, 8, 6, a + Math.PI / 2);
+                s.add(back, capped(back, grass, Mat.RF_SOIL, 0.6, this::rock), 2);
+                s.carve(Shape.superquadric(x + Math.cos(a) * 0.5, plateauTop + 3, z + Math.sin(a) * 0.5, 2.6, 3, 3.0, 6, 4, a + Math.PI / 2, 0));
+            }
+        }
+
+        static boolean nearAngle(double a, double[] angles, double tol) {
+            for (double b : angles) {
+                double d = Math.abs(Math.IEEEremainder(a - b, Math.PI * 2));
+                if (d < tol) return true;
+            }
+            return false;
+        }
+
+        @Override
+        void decorate(Sculpt s) {
+            // fruit trees in groves (not evenly scattered), never on the routes or the plateau
+            trees(s, 12, 21, 0.6, Mat.GRASS, (sc, r, x, y, z) -> {
+                if (n2.fbm(x + 404, z - 77, 110, 2) < 0.12 || routeDist(x, z) < ROUTE_HALF_WIDTH + 3 || plateauDist(x, z) < PLATEAU_BLEND) return;
                 if (r.nextDouble() < 0.6) {
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.CUBERRY_LOG);
@@ -329,8 +658,116 @@ public final class TerrainKits {
                     sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.POGO_LEAVES, false);
                 }
             });
-            plants(s, this, 22, Mat.GRASS, 0.32, Mat.SHORT_GRASS, 0.05, Mat.CORNFLOWER, Mat.ALLIUM, Mat.OXEYE_DAISY);
-            return s;
+            // boulders: a cypress (or a pink bonsai on the highland) on the crown, flower and shrub clusters at the foot
+            loafs(s, (r, x, y, z, rx, ry, rz, yaw, main) -> {
+                int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
+                double crown = r.nextDouble(), kind = r.nextDouble();
+                int h = 8 + r.nextInt(4);
+                if ((main || crown < 0.4) && s.inside(ix, 0, iz)) {
+                    int top = s.top(ix, iz);
+                    if (top > 0 && s.get(ix, top, iz) == Mat.GRASS && s.get(ix, top + 1, iz) == Mat.AIR) {
+                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35) bonsai(s, r, ix, top + 1, iz);
+                        else cypress(s, ix, top + 1, iz, main ? h : h - 2);
+                    }
+                }
+                int clusters = 2 + r.nextInt(3);
+                for (int k = 0; k < clusters; k++) {
+                    double a = r.nextDouble() * Math.PI * 2, d = Math.max(rx, rz) * range(r, 0.95, 1.2) + range(r, 1, 3);
+                    footCluster(s, r, x + Math.cos(a) * d, z + Math.sin(a) * d, r.nextDouble() < 0.5);
+                }
+            });
+            grassSea(s);
+            // Gordo geyser vents in the grotto floors
+            if (laid) {
+                for (int[] g : GROTTOS) {
+                    if (!s.inside(g[0], 0, g[1])) continue;
+                    int gy = (int) Math.floor(ground(g[0], g[1]));
+                    for (int y = gy + 4; y > 0; y--) {
+                        if (s.get(g[0], y, g[1]).solid()) {
+                            s.set(g[0], y, g[1], Mat.GORDO_GEYSER);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        /** 4-12 flowers (and maybe one round shrub) within ~2.5 blocks of (cx, cz), on exposed grass. */
+        private void footCluster(Sculpt s, SplittableRandom r, double cx, double cz, boolean shrub) {
+            Mat[] flowers = {Mat.DANDELION, Mat.OXEYE_DAISY, Mat.CORNFLOWER, Mat.ALLIUM, Mat.PINK_TULIP};
+            Mat pick = flowers[r.nextInt(flowers.length)], pick2 = flowers[r.nextInt(flowers.length)];
+            int count = 4 + r.nextInt(9);
+            for (int k = 0; k < count; k++) {
+                int x = (int) Math.floor(cx + range(r, -2.5, 2.5)), z = (int) Math.floor(cz + range(r, -2.5, 2.5));
+                Mat m = r.nextDouble() < 0.7 ? pick : pick2;
+                if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH) continue;
+                int y = s.top(x, z);
+                if (y > 0 && s.get(x, y, z) == Mat.GRASS && s.get(x, y + 1, z) == Mat.AIR) s.set(x, y + 1, z, m);
+            }
+            if (shrub) {
+                int x = (int) Math.floor(cx), z = (int) Math.floor(cz);
+                double rx = range(r, 1.3, 2.0), ry = range(r, 1.0, 1.5), rz = range(r, 1.3, 2.0);
+                if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2) return;
+                int y = s.top(x, z);
+                if (y > 0 && s.get(x, y, z) == Mat.GRASS) {
+                    s.stamp(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), Mat.AZALEA_LEAVES, false);
+                }
+            }
+        }
+
+        /** Water within 3 blocks (judged from the raw ground, so every window agrees). */
+        private boolean nearWater(int x, int z) {
+            return ground(x + 3, z) < sea - 0.5 || ground(x - 3, z) < sea - 0.5 || ground(x, z + 3) < sea - 0.5 || ground(x, z - 3) < sea - 0.5;
+        }
+
+        /**
+         * The grass sea: 60-75 % of exposed grass carries short or tall rainbow grass, in soft patches; water edges get
+         * orchids and tulips. The spawn plateau keeps a thin cover so it reads as open, buildable ground.
+         */
+        private void grassSea(Sculpt s) {
+            for (int x = s.x0; x <= s.x1; x++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    int y = s.top(x, z);
+                    if (y < 0 || y + 2 >= s.height || s.get(x, y, z) != Mat.GRASS || s.get(x, y + 1, z) != Mat.AIR) continue;
+                    double roll = hash(22, x, z);
+                    if (plateauDist(x, z) < RIM_R - 6) {
+                        if (roll < 0.2) s.set(x, y + 1, z, Mat.SHORT_GRASS);
+                        continue;
+                    }
+                    if (y <= sea + 3 && nearWater(x, z)) {
+                        if (roll < 0.18) {
+                            s.set(x, y + 1, z, hash(23, x, z) < 0.6 ? Mat.BLUE_ORCHID : Mat.PINK_TULIP);
+                            continue;
+                        }
+                    }
+                    double cover = 0.68 + 0.26 * n.fbm(x - 300, z + 120, 36, 2);
+                    if (roll < cover * 0.16 && s.get(x, y + 2, z) == Mat.AIR) {
+                        s.set(x, y + 1, z, Mat.RF_TALL_GRASS_LOWER);
+                        s.set(x, y + 2, z, Mat.RF_TALL_GRASS_UPPER);
+                    } else if (roll < cover) {
+                        s.set(x, y + 1, z, Mat.SHORT_GRASS);
+                    } else if (roll < cover + 0.006) {
+                        s.set(x, y + 1, z, Mat.DANDELION);
+                    }
+                }
+            }
+        }
+
+        /** A teardrop emerald cypress, {@code h} tall (spec: 7-11), crown 3-5 wide. */
+        private static void cypress(Sculpt s, int x, int y, int z, int h) {
+            trunk(s, x, y, z, 2, Mat.SPRUCE_LOG);
+            double w = 1.5 + 0.1 * (h - 7);
+            s.stamp(Shape.superquadric(x, y + 1 + h * 0.5, z, w, h * 0.5, w, 2, 1.6, 0, 0), Mat.AZALEA_LEAVES, false);
+        }
+
+        /** A pink bonsai: S-curved trunk 5-7 tall, flat cloud crowns 5-7 wide. */
+        private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
+            double[] tip = curvedTrunk(s, r, x, y, z, range(r, 5, 7), range(r, 2, 3.5), 0.6, Mat.CHERRY_LOG);
+            for (int k = 0; k < 3; k++) {
+                double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 1.5, 3);
+                s.stamp(Shape.wobble(Shape.ellipsoid(tip[0] + Math.cos(a) * d, tip[1] - k * 0.8, tip[2] + Math.sin(a) * d,
+                        range(r, 2.4, 3.4), range(r, 1.1, 1.6), range(r, 2.4, 3.4)), n2, 3, 0.4), Mat.SS_PINK_LEAVES, false);
+            }
         }
     }
 
@@ -341,12 +778,47 @@ public final class TerrainKits {
      * of the canyon walls with lava pools, plains of dark plates split by glowing lava cracks, and
      * stacks of rounded purple boulders. Amber grass, sandstone and terracotta strata, ember cypresses
      * and prickle pear trees.
+     * <p>
+     * {@link #withLayout} splits it the SR2 way: an amber creek valley in the east (water in the canyons, poppies
+     * and sun daisies), a higher teal waterfall-canyon country in the north (pale weathered rock, teal grass,
+     * pools, palms and tall amber cypress) and a charred volcanic highland in the west (basalt and ash ground,
+     * lava rivers and magma-cracked plates, a volcano cone with a lava crater, twisted ashwood with red
+     * spiky crowns).
      */
-    static final class EmberValley extends Field {
+    public static final class EmberValley extends Field {
         final int base = BASE;
+        private java.util.function.DoubleBinaryOperator volcanoFn;
+        private double northZ0, northZ1, coneX = Double.NaN, coneZ, coneR;
 
         EmberValley(long seed) {
             super(seed);
+        }
+
+        /**
+         * @param volcano 0 on the basin, 1 on the volcanic highland (the biome split)
+         * @param northZ0 z where the northern waterfall country starts, {@code northZ1} where it is complete
+         * @param coneX the volcano cone's centre; {@code coneR} its footprint radius
+         */
+        public EmberValley withLayout(java.util.function.DoubleBinaryOperator volcano, double northZ0, double northZ1,
+                                      double coneX, double coneZ, double coneR) {
+            this.volcanoFn = volcano;
+            this.northZ0 = northZ0;
+            this.northZ1 = northZ1;
+            this.coneX = coneX;
+            this.coneZ = coneZ;
+            this.coneR = coneR;
+            return this;
+        }
+
+        /** 1 on the western volcanic highland. */
+        double volcano(double x, double z) {
+            return volcanoFn == null ? 0 : volcanoFn.applyAsDouble(x, z);
+        }
+
+        /** 1 in the northern waterfall-canyon country (basin side only). */
+        double north(double x, double z) {
+            if (volcanoFn == null) return 0;
+            return smoothstep(northZ0, northZ1, z + 150 * n2.fbm(x - 9, z + 31, 160, 2)) * (1 - volcano(x, z));
         }
 
         double ridge(double x, double z) {
@@ -358,11 +830,29 @@ public final class TerrainKits {
         }
 
         double plateau(double x, double z) {
-            return base + 12 + 3 * n.fbm(x + 101, z, 80, 2);
+            double p = base + 12 + 3 * n.fbm(x + 101, z, 80, 2);
+            if (volcanoFn == null) return p;
+            // the north climbs to high cliffs (world ~y90-106); the volcanic side sits a little higher too
+            return p + north(x, z) * (18 + 8 * n2.fbm(x + 3, z - 5, 90, 2)) + volcano(x, z) * 5;
         }
 
         double plain(double x, double z) {
-            return smoothstep(0.15, 0.25, n2.fbm(x - 707, z + 211, 170, 1)) * smoothstep(0.9, 1.0, wallT(x, z));
+            double p = smoothstep(0.15, 0.25, n2.fbm(x - 707, z + 211, 170, 1)) * smoothstep(0.9, 1.0, wallT(x, z));
+            return volcanoFn == null ? p : p * volcano(x, z);   // magma-cracked plates only on the volcanic side
+        }
+
+        double coneDist(double x, double z) {
+            return Double.isNaN(coneX) ? Double.POSITIVE_INFINITY : Math.hypot(x - coneX, z - coneZ) + 6 * n.fbm(x, z + 50, 40, 2);
+        }
+
+        /** The volcano cone's height (rim around a sunken crater), or -inf off its footprint. */
+        double cone(double x, double z) {
+            double d = coneDist(x, z);
+            if (d >= coneR) return Double.NEGATIVE_INFINITY;
+            double t = 1 - d / coneR, rim = coneR * 0.14;
+            double h = base + 8 + 50 * Math.pow(t, 1.35);
+            if (d < rim) h -= 12 * (1 - (d / rim) * (d / rim));
+            return h;
         }
 
         double ground(double x, double z) {
@@ -371,7 +861,8 @@ public final class TerrainKits {
             double h = lerp(floor, plateau(x, z), t);
             double tw = smoothstep(0, 0.1, t) * (1 - smoothstep(0.9, 1, t));
             h = lerp(h, terrace(h, 5, 0.3), tw);
-            return lerp(h, plateau(x, z) - 1.5 + 0.6 * n2.fbm(x, z, 12, 1), plain(x, z));
+            h = lerp(h, plateau(x, z) - 1.5 + 0.6 * n2.fbm(x, z, 12, 1), plain(x, z));
+            return Math.max(h, cone(x, z));
         }
 
         @Override
@@ -380,29 +871,52 @@ public final class TerrainKits {
         }
 
         Mat strata(Sculpt.Cell c) {
+            if (volcanoFn != null) {
+                double v = volcano(c.x, c.z);
+                if (v > 0.5) return band(n, c, 3, Mat.BASALT, Mat.BLACKSTONE, Mat.TUFF, Mat.BASALT, Mat.BLACKSTONE);
+                if (north(c.x, c.z) > 0.5) return band(n, c, 4, Mat.SMOOTH_SANDSTONE, Mat.CALCITE, Mat.TUFF, Mat.SMOOTH_SANDSTONE, Mat.EV_YELLOW);
+            }
             return band(n, c, 3.5, Mat.EV_ORANGE, Mat.SMOOTH_SANDSTONE, Mat.EV_TERRACOTTA,
                     Mat.EV_ORANGE, Mat.EV_RED, Mat.EV_YELLOW, Mat.SMOOTH_SANDSTONE);
         }
 
         @Override
-        Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
+        Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             s.ground(this::ground, c -> {
                 if (plain(c.x, c.z) > 0.5 && c.depth <= 1) {
                     if (Noise.voronoiEdge(seed, c.x, c.z, 7) < 0.85) return Mat.MAGMA;
                     return c.depth == 0 ? (c.hash() < 0.3 ? Mat.BLACKSTONE : Mat.POLISHED_BLACKSTONE) : Mat.BLACKSTONE;
                 }
-                if (c.depth == 0) return c.slope > 1.4 ? strata(c) : Mat.EMBER_GRASS;
+                if (volcanoFn != null && volcano(c.x, c.z) > 0.5) {
+                    // charred basalt and dark ash ground
+                    if (c.depth == 0) {
+                        if (c.slope > 1.4) return strata(c);
+                        double a = n2.fbm(c.x + 13, c.z, 48, 2);
+                        return a > 0.3 ? Mat.BASALT : a > -0.25 ? Mat.TUFF : Mat.BLACKSTONE;
+                    }
+                    return c.depth <= 2 ? Mat.TUFF : strata(c);
+                }
+                if (c.depth == 0) {
+                    if (c.slope > 1.4) return strata(c);
+                    if (volcanoFn != null && north(c.x, c.z) > 0.5 && (n2.fbm(c.x, c.z, 60, 2) > -0.05 || ridge(c.x, c.z) < 0.07)) return Mat.TEAL_GRASS;
+                    return Mat.EMBER_GRASS;
+                }
                 if (c.depth <= 2) return Mat.COARSE_DIRT;
                 return strata(c);
             });
-            // lava rivers along canyon floors, caverns with lava pools inside the plateaus
+            // canyon rivers: lava on the volcanic side, creeks and pools elsewhere; caverns inside the plateaus
             s.volume((x, y, z, g) -> {
-                if (ridge(x, z) < 0.022 && y >= Math.floor(g) - 2) return Mat.LAVA;
+                double rdg = ridge(x, z);
+                boolean hot = volcanoFn == null || volcano(x, z) > 0.5;
+                double width = hot ? 0.022 : north(x, z) > 0.5 ? 0.04 : 0.026;
+                if (rdg < width && y >= Math.floor(g) - 2 && coneDist(x, z) > coneR) return hot ? Mat.LAVA : Mat.WATER;
                 if (wallT(x, z) > 0.55 && y >= base + 1 && y <= base + 9 && y < g - 3) {
                     double c = n.noise(x / 22.0, y / 9.0, z / 22.0) + 0.3 * n2.noise(x / 9.0, y / 6.0, z / 9.0);
-                    if (c > 0.42) return y <= base + 1 ? Mat.LAVA : Mat.AIR;
+                    if (c > 0.42) return y <= base + 1 ? (hot ? Mat.LAVA : Mat.WATER) : Mat.AIR;
                 }
+                // the volcano's crater lake
+                if (!Double.isNaN(coneX) && y >= Math.floor(g) - 2 && coneDist(x, z) < coneR * 0.1) return Mat.LAVA;
                 return null;
             });
             // rounded purple boulder stacks on the plateaus
@@ -410,7 +924,7 @@ public final class TerrainKits {
             forCells(s, 56, 20, 31, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3) return;
+                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10) return;
                 double rad = range(r, 5, 7), y = ground(x, z) + rad * 0.3;
                 int count = 2 + r.nextInt(3);
                 for (int k = 0; k < count; k++) {
@@ -422,19 +936,56 @@ public final class TerrainKits {
                 }
             });
 
-            s.build();
+            return s;
+        }
+
+        @Override
+        void decorate(Sculpt s) {
 
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                trunk(sc, x, y, z, 2, Mat.ACACIA_LOG);
-                double ry = range(r, 5.5, 8);
-                sc.stamp(Shape.superquadric(x, y + 2 + ry * 0.85, z, 1.9, ry, 1.9, 2, 1.6, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+                boolean tall = north(x, z) > 0.5;   // the north's tall amber cypress
+                trunk(sc, x, y, z, tall ? 3 : 2, Mat.ACACIA_LOG);
+                double ry = tall ? range(r, 8, 11) : range(r, 5.5, 8);
+                sc.stamp(Shape.superquadric(x, y + (tall ? 3 : 2) + ry * 0.85, z, tall ? 2.3 : 1.9, ry, tall ? 2.3 : 1.9, 2, 1.6, 0, 0),
+                        Mat.EMBER_CYPRESS_LEAVES, false);
             });
             trees(s, 17, 42, 0.5, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
+                if (north(x, z) > 0.5) return;
                 int th = 3 + r.nextInt(2);
                 trunk(sc, x, y, z, th, Mat.PRICKLE_LOG);
                 double rad = range(r, 2.3, 3.0);
                 sc.stamp(Shape.superquadric(x, y + th + rad * 0.5, z, rad * 1.2, rad * 0.8, rad * 1.2, 2, 2, 0, 0), Mat.PRICKLE_LEAVES, false);
             });
+            if (volcanoFn != null) waterfalls(s);
+            if (volcanoFn != null) {
+                // palms leaning over the north's pools and creeks, tall amber cypress on its teal grass
+                trees(s, 11, 44, 0.55, Mat.TEAL_GRASS, (sc, r, x, y, z) -> {
+                    if (ridge(x, z) < 0.09 && r.nextDouble() < 0.7) {
+                        double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 2.5, 4), 0.55, Mat.JUNGLE_LOG);
+                        sc.stamp(Shape.superquadric(tip[0], tip[1] + 0.5, tip[2], range(r, 3.2, 4.2), 0.9, range(r, 3.2, 4.2), 2.6, 2, 0, 0), Mat.MANGO_LEAVES, false);
+                        for (int k = 0; k < 5; k++) {   // drooping fronds
+                            double a = k * Math.PI * 2 / 5 + r.nextDouble() * 0.5;
+                            sc.stamp(Shape.capsule(tip[0], tip[1], tip[2], tip[0] + Math.cos(a) * 4.5, tip[1] - 2, tip[2] + Math.sin(a) * 4.5, 0.6, 0.5), Mat.MANGO_LEAVES, false);
+                        }
+                    } else {
+                        trunk(sc, x, y, z, 3, Mat.ACACIA_LOG);
+                        double ry = range(r, 8, 11);
+                        sc.stamp(Shape.superquadric(x, y + 3 + ry * 0.85, z, 2.3, ry, 2.3, 2, 1.6, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+                    }
+                });
+                // twisted ashwood on the volcanic ash: charred trunks, red spiky crowns
+                for (Mat ground : new Mat[]{Mat.TUFF, Mat.BASALT}) {
+                    trees(s, 14, ground == Mat.TUFF ? 45 : 46, 0.45, ground, (sc, r, x, y, z) -> {
+                        double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 4, 7), range(r, 1.5, 3), 0.5, Mat.DARK_OAK_LOG);
+                        int clumps = 2 + r.nextInt(2);
+                        for (int k = 0; k < clumps; k++) {
+                            double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 1.2, 2.5);
+                            sc.stamp(Shape.superquadric(tip[0] + Math.cos(a) * d, tip[1] - k * 0.7, tip[2] + Math.sin(a) * d,
+                                    range(r, 1.8, 2.6), range(r, 1.4, 2.0), range(r, 1.8, 2.6), 0.9, 1.2, r.nextDouble() * Math.PI, 0), Mat.RED_SHRUB, false);
+                        }
+                    });
+                }
+            }
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int y = s.top(x, z);
@@ -443,14 +994,57 @@ public final class TerrainKits {
                     double roll = hash(43, x, z);
                     if (t == Mat.EMBER_GRASS) {
                         if (roll < 0.012) s.set(x, y + 1, z, Mat.RED_SHRUB);
-                        else if (roll < 0.035) s.set(x, y + 1, z, Mat.DEAD_BUSH);
+                        else if (roll < 0.03) s.set(x, y + 1, z, Mat.EMBER_SPIKE);
+                        else if (roll < 0.045) s.set(x, y + 1, z, Mat.DEAD_BUSH);
+                        else if (volcanoFn != null && roll < 0.075) s.set(x, y + 1, z, hash(47, x, z) < 0.55 ? Mat.ORANGE_TULIP : Mat.DANDELION);
                         else if (roll < 0.26) s.set(x, y + 1, z, Mat.DRY_GRASS);
+                    } else if (t == Mat.TEAL_GRASS) {
+                        if (roll < 0.03) s.set(x, y + 1, z, Mat.BLUE_ORCHID);
+                        else if (roll < 0.2) s.set(x, y + 1, z, Mat.WARPED_ROOTS);
+                    } else if (t == Mat.TUFF || t == Mat.BASALT) {
+                        if (roll < 0.025) s.set(x, y + 1, z, Mat.EMBER_SPIKE);
+                        else if (roll < 0.045) s.set(x, y + 1, z, Mat.DEAD_BUSH);
+                        else if (roll < 0.2) s.set(x, y + 1, z, Mat.ASH_LAYER);
                     } else if ((t == Mat.BLACKSTONE || t == Mat.POLISHED_BLACKSTONE) && roll < 0.25) {
                         s.set(x, y + 1, z, Mat.ASH_LAYER);
                     }
                 }
             }
-            return s;
+        }
+
+        /**
+         * Waterfalls in the northern canyon country: a spring set into the plateau top a couple of blocks back from
+         * a cliff edge, with a short notch to the lip. Kit water is marked for post-processing, so it flows over the
+         * edge and falls into the canyon once the chunk is finished.
+         */
+        private void waterfalls(Sculpt s) {
+            forCells(s, 48, 6, 48, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.7) return;
+                for (int k = 0; k < 10; k++) {
+                    double px = ox + r.nextDouble() * sz, pz = oz + r.nextDouble() * sz;
+                    if (north(px, pz) < 0.6 || wallT(px, pz) < 0.97 || coneDist(px, pz) < coneR) continue;
+                    double gp = ground(px, pz);
+                    double a = r.nextDouble() * Math.PI * 2;
+                    for (int d = 0; d < 8; d++, a += Math.PI / 4) {
+                        double dx = Math.cos(a), dz = Math.sin(a);
+                        int edge = -1;
+                        for (int t = 1; t <= 24; t++) {
+                            if (ground(px + dx * t, pz + dz * t) < gp - 3) { edge = t; break; }
+                        }
+                        if (edge < 3 || ground(px + dx * (edge + 6), pz + dz * (edge + 6)) > gp - 14) continue;   // want a tall drop
+                        for (int t = edge - 3; t < edge; t++) {
+                            int x = (int) Math.round(px + dx * t), z = (int) Math.round(pz + dz * t);
+                            if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
+                            int y = s.top(x, z);
+                            if (y < 1) continue;
+                            if (t == edge - 3) s.set(x, y, z, Mat.WATER);   // the spring, set into the plateau top
+                            else s.set(x, y, z, Mat.AIR);                  // the notch it runs out through
+                            if (s.get(x, y + 1, z) != Mat.AIR && !s.get(x, y + 1, z).solid()) s.set(x, y + 1, z, Mat.AIR);
+                        }
+                        return;
+                    }
+                }
+            });
         }
     }
 
@@ -462,28 +1056,173 @@ public final class TerrainKits {
      * strata, tree crowns and flowers all change colour across it. Midday Trees stand on the line;
      * puffball and mint mango trees, lily pads and shores fill the rest.
      */
-    static final class StarlightStrand extends Field {
+    public static final class StarlightStrand extends Field {
         final int sea = BASE;
-        final double nx, nz;
+        double nx, nz;
+        /** Optional dividing line from a world layout (positive = pink); null uses the field's own line. */
+        private Sculpt.Height sideOverride;
+
+        /**
+         * Makes the pink / blue split follow a layout's own line, e.g. the archipelago's biome split.
+         * (lineNx, lineNz) is that line's normal, pointing to the pink side; Midday Trees are spaced along it.
+         */
+        public StarlightStrand withSide(Sculpt.Height side, double lineNx, double lineNz) {
+            double len = Math.hypot(lineNx, lineNz);
+            this.sideOverride = side;
+            this.nx = lineNx / len;
+            this.nz = lineNz / len;
+            return this;
+        }
+
+        /** Curtain walls across the strand, tiered round plateaus and the ramps, stairs and bridges up them. */
+        final Landforms forms;
 
         StarlightStrand(long seed) {
             super(seed);
             double phi = new SplittableRandom(seed).nextDouble() * Math.PI * 2;
             nx = Math.cos(phi);
             nz = Math.sin(phi);
+            Landforms.Spec sp = new Landforms.Spec();
+            sp.wallHeight = 26;
+            sp.mesaChance = 0.65;
+            sp.tierHMin = 6;
+            sp.tierHMax = 9;
+            forms = new Landforms(seed ^ 0x57A1L, sp, this::plain, (x, z) -> heartDist(x, z) > 140);
+        }
+
+        /** The great tree's trunk; NaN when the strand has none (the pink / blue line then runs straight). */
+        private double heartX = Double.NaN, heartZ = Double.NaN;
+
+        /**
+         * Plants the great tree at (x, z): it stands on a low knoll with open ground around it (no walls or
+         * plateaus within ~140 blocks), and the Midday Trees line up with it along the pink / blue seam.
+         * Call with a {@link #withSide} line that passes through the same point.
+         */
+        public StarlightStrand withHeart(double x, double z) {
+            this.heartX = x;
+            this.heartZ = z;
+            forms.maskWalls((wx, wz) -> smoothstep(110, 170, heartDist(wx, wz)));
+            return this;
+        }
+
+        double heartDist(double x, double z) {
+            return Double.isNaN(heartX) ? Double.POSITIVE_INFINITY : Math.hypot(x - heartX, z - heartZ);
+        }
+
+        // ---- island layout (SR2 map): golden sandstone heights in the north, the Labyrinth's giant wall in the south
+
+        private boolean laid;
+        /** World z of the strand's north shore; world radius of the giant wall's centre line; the wall's breach. */
+        private double northZ, wallR, breachX, breachZ;
+
+        /**
+         * Lays the strand out like the SR2 map: the north end ({@code northZ}, facing Rainbow Fields) climbs into
+         * warm golden sandstone terraces with natural stone arches; the far rim, around radius {@code wallR} from the
+         * world centre, rises into a high platform of old pale paving and pink coral pillars before the Grey
+         * Labyrinth's sky-high wall, broken open at the breach ({@code breachX, breachZ}).
+         */
+        public StarlightStrand withLayout(double northZ, double wallR, double breachX, double breachZ) {
+            this.laid = true;
+            this.northZ = northZ;
+            this.wallR = wallR;
+            this.breachX = breachX;
+            this.breachZ = breachZ;
+            return this;
+        }
+
+        /** 1 on the golden north heights, 0 in the twin forests. */
+        double northT(double x, double z) {
+            if (!laid) return 0;
+            return smoothstep(northZ + 300, northZ + 120, z + 45 * n2.fbm(x + 900, z, 120, 2));
+        }
+
+        /** 0..1 along the outer rim's south-facing arc; the wall and its platform fade out at the arc's ends. */
+        double rimArc(double x, double z) {
+            double a = Math.atan2(z, x);
+            return smoothstep(0.16, 0.34, a) * smoothstep(1.42, 1.24, a);
+        }
+
+        /** 1 on the high platform before the giant wall. */
+        double southT(double x, double z) {
+            if (!laid) return 0;
+            double r = Math.hypot(x, z) + 30 * n2.fbm(x - 400, z + 700, 140, 2);
+            return smoothstep(wallR - 190, wallR - 105, r) * rimArc(x, z);
+        }
+
+        /** Top of the giant wall at this column, or -infinity off it. */
+        double giantWall(double x, double z) {
+            if (!laid) return Double.NEGATIVE_INFINITY;
+            double arc = rimArc(x, z);
+            if (arc < 0.05) return Double.NEGATIVE_INFINITY;
+            double d = Math.abs(Math.hypot(x, z) - wallR - 16 * n2.fbm(x + 50, z - 50, 260, 1));
+            double half = 5, top = Math.min(HEIGHT - 4, sea + 70);
+            if (d > half + 14) return Double.NEGATIVE_INFINITY;
+            double h = d <= half ? top + (d > half - 1.2 && (((int) Math.floor(x / 2) + (int) Math.floor(z / 2)) & 1) == 0 ? 1 : 0)
+                    : top - (d - half) * 6;
+            double low = plain(x, z);
+            return lerp(low, h, smoothstep(0.05, 0.6, arc));   // the wall's ends sink into the rim
+        }
+
+        boolean onGiantWall(double x, double z) {
+            return giantWall(x, z) > forms.over(x, z, plain(x, z)) + 0.5;
+        }
+
+        @Override
+        public Landforms.Kind landform(int x, int z) {
+            return forms.kind(x, z, plain(x, z));
         }
 
         /** Positive on the pink (Sunset) side, negative on the blue (Sunrise) side. */
         double side(double x, double z) {
+            Sculpt.Height o = sideOverride;
+            if (o != null) return o.at(x, z);
             return x * nx + z * nz + 18 * n2.fbm(x, z, 70, 2);
         }
 
+        /** Within 3 blocks of the seam the two colours interleave block by block instead of meeting on a hard line. */
         boolean pink(double x, double z) {
-            return side(x, z) >= 0;
+            double sd = side(x, z);
+            if (Math.abs(sd) >= 3) return sd >= 0;
+            return sd + 3 * (2 * hash(0x5EA3L, (int) Math.floor(x), (int) Math.floor(z)) - 1) >= 0;
+        }
+
+        /** The marsh itself, before walls and plateaus. */
+        double plain(double x, double z) {
+            double h = sea + 1.4 + 1.8 * n.fbm(x, z, 24, 2) + 1.4 * n.fbm(x, z, 70, 1);
+            double d = heartDist(x, z);
+            if (d < 90) h += 7 * (1 - smoothstep(18, 90, d));   // the great tree's knoll
+            double nt = northT(x, z);
+            if (nt > 0) {   // golden heights: broad sandstone terraces stepping gently down to the south
+                double cliff = sea + 22 + 3 * n.fbm(x + 300, z, 60, 2);
+                double b = lerp(h, cliff, nt);
+                h = lerp(b, terrace(b, 5, 0.3), smoothstep(0.02, 0.3, nt));
+            }
+            double st = southT(x, z);
+            if (st > 0) {   // the high platform before the giant wall
+                double plat = sea + 24 + 2 * n.fbm(x, z - 300, 50, 2);
+                double b = lerp(h, plat, st);
+                h = lerp(b, terrace(b, 6, 0.3), smoothstep(0.02, 0.3, st));
+            }
+            return h;
         }
 
         double ground(double x, double z) {
-            return sea + 1.4 + 1.8 * n.fbm(x, z, 24, 2) + 1.4 * n.fbm(x, z, 70, 1);
+            return Math.max(forms.over(x, z, plain(x, z)), giantWall(x, z));
+        }
+
+        /** Warm golden sandstone of the north heights, in weathered bands. */
+        Mat sandstone(Sculpt.Cell c) {
+            return band(n, c, 3, Mat.SMOOTH_SANDSTONE, Mat.EV_YELLOW, Mat.SMOOTH_SANDSTONE, Mat.EV_TERRACOTTA);
+        }
+
+        /** The giant wall: dark courses low, pale high, gilded bands; gold and glow thicken around the breach. */
+        Mat wallBrick(Sculpt.Cell c) {
+            double nearBreach = 1 - smoothstep(60, 150, Math.hypot(c.x - breachX, c.z - breachZ));
+            if (nearBreach > 0 && c.hash() < 0.06 * nearBreach) return Mat.FROGLIGHT;
+            if (c.hash() < 0.02 + 0.3 * nearBreach) return Mat.LAB_GILDED_BRICK;
+            if (Math.floorMod(c.y, 12) == 0) return Mat.LAB_GILDED_BRICK;
+            double y = c.y + 3 * n2.noise(c.x / 9.0, c.y / 7.0, c.z / 9.0);
+            return y < sea + 18 ? Mat.LAB_DARK_BRICK : y < sea + 46 ? Mat.LAB_STONE_BRICK : Mat.LAB_PALE_BRICK;
         }
 
         @Override
@@ -506,9 +1245,39 @@ public final class TerrainKits {
         }
 
         @Override
-        Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
+        Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, sea, seed).feather(feather);
+            int[] at = {Integer.MIN_VALUE, Integer.MIN_VALUE};
+            Landforms.Kind[] kind = {Landforms.Kind.GROUND};
+            int[] region = {0};   // 0 forest, 1 golden heights, 2 old paving, 3 giant wall
             s.ground(this::ground, c -> {
+                if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
+                    at[0] = c.x;
+                    at[1] = c.z;
+                    kind[0] = forms.kind(c.x, c.z, plain(c.x, c.z));
+                    region[0] = onGiantWall(c.x, c.z) ? 3 : 0;
+                    if (region[0] == 0) {
+                        double nt = northT(c.x, c.z), st = southT(c.x, c.z);
+                        if (nt > 0.2 && hash(0x60D, c.x, c.z) < (nt - 0.2) / 0.3) region[0] = 1;
+                        else if (st > 0.35 && n2.noise(c.x / 11.0, 0.5, c.z / 11.0) > 0.05 + 0.25 * (1 - st)) region[0] = 2;
+                    }
+                }
+                if (region[0] == 3) return wallBrick(c);
+                if (region[0] == 1 && kind[0] != Landforms.Kind.STAIRS) {
+                    return c.depth == 0 && c.y > sea ? (hash(0x5A7, c.x, c.z) < 0.7 ? Mat.SAND : Mat.SMOOTH_SANDSTONE) : sandstone(c);
+                }
+                if (region[0] == 2 && c.depth == 0 && c.y > sea) {   // old paving breaking through the grass
+                    return hash(0x9A7, c.x, c.z) < 0.6 ? Mat.LAB_PALE_BRICK : Mat.LAB_STONE_BRICK;
+                }
+                switch (kind[0]) {
+                    case WALL, TOWER -> {   // banded rock curtain with a pale stone walkway
+                        return c.depth == 0 ? Mat.SS_WHITE_ROCK : rock(c);
+                    }
+                    case STAIRS -> {
+                        return c.depth <= 1 ? Mat.CALCITE : rock(c);
+                    }
+                    default -> { }
+                }
                 boolean p = pink(c.x, c.z);
                 boolean shore = c.y <= sea;   // only the waterline, so the marsh shows its pink / blue grass
                 Mat shoreMat = p ? Mat.RED_SAND : Mat.CLAY;
@@ -521,6 +1290,7 @@ public final class TerrainKits {
             forCells(s, 60, 24, 51, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.7) return;
                 double x = ox + range(r, 12, sz - 12), z = oz + range(r, 12, sz - 12);
+                if (northT(x, z) > 0.2 || southT(x, z) > 0.2 || giantWall(x, z) > Double.NEGATIVE_INFINITY) return;
                 double rx = range(r, 9, 14), rz = rx * range(r, 0.7, 1.0), ry = range(r, 12, 18), yaw = r.nextDouble() * Math.PI;
                 double cy = sea + ry * 0.9 - 6;
                 Shape lower = Shape.wobble(Shape.superquadric(x, cy, z, rx, ry, rz, 2.3, 9, yaw, 0), n2, 12, 1.5);
@@ -532,31 +1302,46 @@ public final class TerrainKits {
                     s.add(upper, capped(upper, this::grass, Mat.DIRT, 0.6, this::rock), 1);
                 }
             });
-
-            s.build();
-
-            // Midday Trees: one every 260 blocks along the dividing line
-            double tx = -nz, tz = nx;
-            double along0 = s.x0 * tx + s.z0 * tz, along1 = s.x1 * tx + s.z1 * tz;
-            double lo = Math.min(along0, along1) - 200, hi = Math.max(along0, along1) + 200;
-            for (long k = (long) Math.floor(lo / 260); k * 260 <= hi; k++) {
-                double px = tx * k * 260, pz = tz * k * 260;
-                double a = -60, b = 60;   // walk across the line to where side() changes sign
-                for (int i = 0; i < 30; i++) {
-                    double m = (a + b) / 2;
-                    if (side(px + nx * m, pz + nz * m) >= 0) b = m; else a = m;
-                }
-                int mx = (int) Math.round(px + nx * a), mz = (int) Math.round(pz + nz * a);
-                if (mx < s.x0 - 45 || mx > s.x1 + 45 || mz < s.z0 - 45 || mz > s.z1 + 45) continue;
-                if (s.weight(mx, mz) < 0.95) continue;
-                Sculpt.Surface su = s.surface(mx, mz);
-                middayTree(s, new SplittableRandom(seed ^ k * 31), mx, Math.max(su.y(), sea) + 1, mz);
+            if (laid) {
+                // natural sandstone arches over the terraces of the golden north
+                forCells(s, 150, 30, 0xA7C, (r, ox, oz, sz) -> {
+                    if (r.nextDouble() > 0.55) return;
+                    double x = ox + range(r, 25, sz - 25), z = oz + range(r, 25, sz - 25);
+                    double nt = northT(x, z);
+                    if (nt < 0.35 || nt > 0.9) return;
+                    double major = range(r, 10, 16), minor = range(r, 2.2, 3.2);
+                    Shape arch = Shape.wobble(Shape.arch(x, Math.floor(plain(x, z)) - 1, z, major, minor, r.nextDouble() * Math.PI, -1), n2, 7, 0.6);
+                    s.add(arch, capped(arch, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0);
+                });
+                // tall pink coral pillars along the platform before the giant wall
+                forCells(s, 44, 12, 0xC07, (r, ox, oz, sz) -> {
+                    if (r.nextDouble() > 0.6) return;
+                    double x = ox + range(r, 6, sz - 6), z = oz + range(r, 6, sz - 6);
+                    if (southT(x, z) < 0.6 || onGiantWall(x, z) || giantWall(x + 12, z) > Double.NEGATIVE_INFINITY) return;
+                    double g = Math.floor(plain(x, z)), h = range(r, 14, 24), rad = range(r, 2.2, 3.4);
+                    Shape pillar = Shape.wobble(Shape.superquadric(x, g + h / 2 - 1, z, rad, h / 2, rad, 2, 10, 0, 0), n2, 5, 0.7);
+                    s.add(pillar, c -> band(n, c, 2, Mat.SS_PINK_ROCK, Mat.SS_MAGENTA_ROCK, Mat.SS_PINK_ROCK, Mat.SS_WHITE_ROCK), 0);
+                });
             }
+
+            return s;
+        }
+
+        @Override
+        void decorate(Sculpt s) {
+
+            if (!Double.isNaN(heartX)) {
+                if (Math.abs(heartX - (s.x0 + s.x1) * 0.5) < 60 && Math.abs(heartZ - (s.z0 + s.z1) * 0.5) < 60) {
+                    greatTree(s, new SplittableRandom(seed ^ 0x7EA7L), heartX, Math.floor(plain(heartX, heartZ)) + 1, heartZ);
+                }
+            }
+            lineMiddayTrees(s);
             // puffball trees and mint mango trees
             puffballs(s, Mat.SS_PINK_GRASS);
             puffballs(s, Mat.SS_BLUE_GRASS);
             for (Mat g : new Mat[]{Mat.SS_PINK_GRASS, Mat.SS_BLUE_GRASS}) {
                 trees(s, 19, 54, 0.45, g, (sc, r, x, y, z) -> {
+                    if (forms.keepClear(x, z, plain(x, z)) || heartDist(x, z) < 34) return;
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.MANGO_LOG);
                     sc.stamp(Shape.superquadric(x, y + th + 1.2, z, range(r, 2.8, 3.5), range(r, 2.0, 2.6), range(r, 2.8, 3.5), 2, 2.2, 0, 0),
@@ -572,13 +1357,90 @@ public final class TerrainKits {
                     }
                 }
             }
-            plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SHORT_GRASS, 0.07, Mat.PINK_TULIP, Mat.ALLIUM);
-            plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SHORT_GRASS, 0.07, Mat.BLUE_ORCHID, Mat.CORNFLOWER);
-            return s;
+            plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.PINK_TULIP, Mat.ALLIUM, Mat.STAR_BLOOM, Mat.GLOW_SHROOM_PINK);
+            plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.BLUE_ORCHID, Mat.CORNFLOWER, Mat.GLOW_SHROOM_BLUE);
+        }
+
+        /**
+         * The great tree: a ~60-block trunk on flared roots, four tiers of long rising limbs and a crown of broad
+         * fan canopies. Every leaf takes the colour of its side, so the seam that splits the strand runs on
+         * through the crown: half pink, half blue.
+         */
+        private void greatTree(Sculpt s, SplittableRandom r, double x, double y, double z) {
+            double h = Math.min(58, HEIGHT - 12 - y);
+            Sculpt.ColumnMat leafMat = (lx, lz) -> leaves(lx, lz);
+            // flared buttress roots
+            for (int i = 0; i < 9; i++) {
+                double a = i * Math.PI * 2 / 9 + range(r, -0.2, 0.2), len = range(r, 15, 22);
+                double mx = x + Math.cos(a) * len * 0.5, mz = z + Math.sin(a) * len * 0.5;
+                s.stamp(Shape.capsule(x + Math.cos(a) * 3, y + 7, z + Math.sin(a) * 3, mx, y + 1, mz, 3.4, 2.2), Mat.CHERRY_WOOD, true);
+                s.stamp(Shape.capsule(mx, y + 1, mz, x + Math.cos(a) * len, y - 2, z + Math.sin(a) * len, 2.2, 1.2), Mat.CHERRY_WOOD, true);
+            }
+            // trunk: a slow twist, thick to thin
+            int segs = 10;
+            double[][] pts = new double[segs + 1][];
+            double tw = r.nextDouble() * Math.PI * 2;
+            for (int i = 0; i <= segs; i++) {
+                double t = i / (double) segs, wob = 2.5 * Math.sin(t * Math.PI);
+                pts[i] = new double[]{x + Math.cos(tw + t * 2.2) * wob, y + h * t, z + Math.sin(tw + t * 2.2) * wob};
+            }
+            for (int i = 0; i < segs; i++) {
+                double ra = lerp(7.5, 2.8, i / (double) segs), rb = lerp(7.5, 2.8, (i + 1) / (double) segs);
+                s.stamp(Shape.capsule(pts[i][0], pts[i][1], pts[i][2], pts[i + 1][0], pts[i + 1][1], pts[i + 1][2], ra, rb), Mat.CHERRY_WOOD, true);
+            }
+            // limbs in tiers, each ending in a fan canopy
+            double[] tierT = {0.45, 0.6, 0.75, 0.88};
+            for (int tier = 0; tier < tierT.length; tier++) {
+                double t = tierT[tier];
+                double[] from = pts[(int) Math.round(t * segs)];
+                int limbs = 7 - tier;
+                double off = r.nextDouble() * Math.PI * 2;
+                double reach = lerp(22, 11, tier / 3.0);
+                for (int i = 0; i < limbs; i++) {
+                    double a = off + i * Math.PI * 2 / limbs + range(r, -0.25, 0.25);
+                    double out = reach * range(r, 0.85, 1.1), up = range(r, 5, 9);
+                    double mx = from[0] + Math.cos(a) * out * 0.55, my = from[1] + up * 0.65, mz = from[2] + Math.sin(a) * out * 0.55;
+                    double ex = from[0] + Math.cos(a) * out, ey = from[1] + up, ez = from[2] + Math.sin(a) * out;
+                    double rl = lerp(2.4, 1.4, tier / 3.0);
+                    s.stamp(Shape.capsule(from[0], from[1], from[2], mx, my, mz, rl, rl * 0.75), Mat.CHERRY_WOOD, true);
+                    s.stamp(Shape.capsule(mx, my, mz, ex, ey, ez, rl * 0.75, rl * 0.5), Mat.CHERRY_WOOD, true);
+                    double cr = lerp(11, 7, tier / 3.0);
+                    s.stamp(Shape.wobble(Shape.superquadric(ex, ey + 1.6, ez, cr * range(r, 0.9, 1.1), 2.6, cr * range(r, 0.8, 1.0),
+                            2.2, 3, a, 0), n2, 6, 0.8), leafMat, false);
+                }
+            }
+            // crown
+            double[] top = pts[segs];
+            s.stamp(Shape.wobble(Shape.superquadric(top[0], top[1] + 2.5, top[2], 12, 4.5, 12, 2.2, 2.6, 0, 0), n2, 7, 1.0), leafMat, false);
+        }
+
+        private void lineMiddayTrees(Sculpt s) {
+            // Midday Trees: one every 260 blocks along the dividing line (counted from the great tree, if any)
+            double tx = -nz, tz = nx;
+            double ox = Double.isNaN(heartX) ? 0 : heartX, oz = Double.isNaN(heartX) ? 0 : heartZ;
+            double along0 = (s.x0 - ox) * tx + (s.z0 - oz) * tz, along1 = (s.x1 - ox) * tx + (s.z1 - oz) * tz;
+            double lo = Math.min(along0, along1) - 200, hi = Math.max(along0, along1) + 200;
+            for (long k = (long) Math.floor(lo / 260); k * 260 <= hi; k++) {
+                if (k == 0 && !Double.isNaN(heartX)) continue;   // the great tree stands there
+                double px = ox + tx * k * 260, pz = oz + tz * k * 260;
+                double a = -150, b = 150;   // walk across the line to where side() changes sign
+                for (int i = 0; i < 30; i++) {
+                    double m = (a + b) / 2;
+                    if (side(px + nx * m, pz + nz * m) >= 0) b = m; else a = m;
+                }
+                int mx = (int) Math.round(px + nx * a), mz = (int) Math.round(pz + nz * a);
+                if (Math.abs(side(mx, mz)) > 4) continue;   // the line does not pass near this spot
+                if (mx < s.x0 - 45 || mx > s.x1 + 45 || mz < s.z0 - 45 || mz > s.z1 + 45) continue;
+                if (s.weight(mx, mz) < 0.95) continue;
+                if (forms.keepClear(mx, mz, plain(mx, mz))) continue;
+                Sculpt.Surface su = s.surface(mx, mz);
+                middayTree(s, new SplittableRandom(seed ^ k * 31), mx, Math.max(su.y(), sea) + 1, mz);
+            }
         }
 
         private void puffballs(Sculpt s, Mat ground) {
             trees(s, 13, ground == Mat.SS_PINK_GRASS ? 58 : 59, 0.5, ground, (sc, r, x, y, z) -> {
+                if (forms.keepClear(x, z, plain(x, z)) || heartDist(x, z) < 34) return;
                 double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 1, 3), 0.75, Mat.CHERRY_LOG);
                 double rad = range(r, 2.6, 3.6);
                 sc.stamp(Shape.wobble(Shape.sphere(tip[0], tip[1] + rad * 0.7, tip[2], rad), n2, 4, 0.5), leaves(tip[0], tip[2]), false);
@@ -624,23 +1486,167 @@ public final class TerrainKits {
      * Rolling snowfields between tall glacier plateaus whose cliff faces open into ice caves, scattered
      * with big rounded ice cubes, red-crowned trees and red pines. Glowing lights hang in cave ceilings.
      */
-    static final class PowderfallBluffs extends Field {
+    public static final class PowderfallBluffs extends Field {
         final int base = BASE;
+
+        /** Ice curtain walls, tiered ice plateaus on the snowfields and the ways up them. */
+        final Landforms forms;
 
         PowderfallBluffs(long seed) {
             super(seed);
+            Landforms.Spec sp = new Landforms.Spec();
+            sp.wallHeight = 28;
+            sp.mesaCell = 95;
+            sp.mesaChance = 0.8;
+            sp.tiersMin = 2;
+            sp.tiersMax = 3;
+            sp.tierHMin = 7;
+            sp.tierHMax = 10;
+            forms = new Landforms(seed ^ 0x9F0DL, sp, this::plain, (x, z) -> {
+                if (wallT(x, z) > 0.02 || oasisE(x, z) < 1.45 || summitDist(x, z) < summitR + 50) return false;
+                double c = plateauT(x, z);
+                boolean low = c < 0.05;
+                if (!low && c < 0.95) return false;
+                // a snowfield plateau may lean on a bench cliff (it reads as a butte stepping out of it), but a
+                // bench plateau must not hang over the bench edge
+                if (low) return true;
+                for (int k = 0; k < 8; k++) {
+                    double a = k * Math.PI / 4, rr = sp.r1Max + sp.rampWidth + 6;
+                    if (plateauT(x + Math.cos(a) * rr, z + Math.sin(a) * rr) < 0.95) return false;
+                }
+                return true;
+            });
+        }
+
+        @Override
+        public Landforms.Kind landform(int x, int z) {
+            return forms.kind(x, z, plain(x, z));
+        }
+
+        // ---- island layout (SR2 map): snow slope in the south, sunken hot-spring oasis, high glaciers in the north
+
+        private boolean laid;
+        private double southZ, northZ, oasisX, oasisZ, oasisRx, oasisRz;
+
+        /**
+         * Lays the bluffs out like the SR2 map, south ({@code southZ}) to north ({@code northZ}): an open snow slope
+         * at the southern landing; a sunken red-grass oasis with hot springs, ringed by ice walls with a pass to the
+         * south and one to the north; and glaciers that grow taller and denser toward the north end.
+         */
+        public PowderfallBluffs withLayout(double southZ, double northZ, double oasisX, double oasisZ, double oasisRx, double oasisRz) {
+            this.laid = true;
+            this.southZ = southZ;
+            this.northZ = northZ;
+            this.oasisX = oasisX;
+            this.oasisZ = oasisZ;
+            this.oasisRx = oasisRx;
+            this.oasisRz = oasisRz;
+            forms.maskWalls((x, z) -> smoothstep(1.25, 1.55, oasisE(x, z)) * smoothstep(summitR + 10, summitR + 40, summitDist(x, z)));
+            return this;
+        }
+
+        /** True inside the thawed oasis basin and its inner rim (cheap box test first). */
+        public boolean inWarmOasis(int x, int z) {
+            if (!laid || Math.abs(x - oasisX) > oasisRx * 1.3 || Math.abs(z - oasisZ) > oasisRz * 1.3) return false;
+            return oasisE(x, z) < 1.0;   // the ruby-grass floor; the snow-block rim stays cold
+        }
+
+        private double summitX = Double.NaN, summitZ, summitTop, summitR;
+
+        /**
+         * A cliff-walled glacier summit of radius {@code r} with a flat top at local {@code top}, e.g. a story shelf
+         * the world raises; aurora bridges climb to it from the snowfields at night.
+         */
+        public PowderfallBluffs withSummit(double x, double z, double top, double r) {
+            this.summitX = x;
+            this.summitZ = z;
+            this.summitTop = top;
+            this.summitR = r;
+            return this;
+        }
+
+        double summitDist(double x, double z) {
+            return Double.isNaN(summitX) ? Double.POSITIVE_INFINITY : Math.hypot(x - summitX, z - summitZ);
+        }
+
+        /** 0 at the southern shore, 1 at the northern one. */
+        double northness(double x, double z) {
+            if (!laid) return 0.5;
+            double t = (southZ - z + 40 * n2.fbm(x + 123, z, 160, 2)) / (southZ - northZ);
+            return Math.max(0, Math.min(1, t));
+        }
+
+        /** Oasis distance: below 1 is the basin, about 1.12 the ring of ice walls; infinity without a layout. */
+        double oasisE(double x, double z) {
+            if (!laid) return Double.POSITIVE_INFINITY;
+            return Math.hypot((x - oasisX) / oasisRx, (z - oasisZ) / oasisRz) + 0.12 * n2.fbm(x - 77, z + 31, 80, 2);
+        }
+
+        /** Shift of the glacier noise: none in the south and the oasis, more and more toward the north. */
+        double glacierShift(double x, double z) {
+            if (!laid) return 0;
+            double f = northness(x, z);
+            return 0.22 * smoothstep(0.5, 0.85, f) - 0.6 * (1 - smoothstep(0.12, 0.3, f)) - 0.7 * (1 - smoothstep(1.1, 1.5, oasisE(x, z)));
         }
 
         double wallT(double x, double z) {
-            return smoothstep(0.10, 0.22, n.fbm(x + 311, z + 907, 190, 2) + 0.05 * n2.fbm(x, z, 30, 1));
+            return smoothstep(0.10, 0.22, n.fbm(x + 311, z + 907, 190, 2) + 0.05 * n2.fbm(x, z, 30, 1) + glacierShift(x, z));
+        }
+
+        /** Floor of the oasis basin, a few blocks below the snowfield. */
+        double oasisFloor(double x, double z) {
+            return base + 1 + 1.2 * n.fbm(x, z, 40, 2);
+        }
+
+        /** Height of the ice walls ringing the oasis (0 off the ring and in its two passes). */
+        double oasisRing(double x, double z) {
+            if (!laid) return 0;
+            double e = oasisE(x, z), q = (e - 1.12) / 0.11;
+            if (Math.abs(q) > 3) return 0;
+            double a = Math.atan2(z - oasisZ, x - oasisX);   // +pi/2 = south (+z), -pi/2 = north
+            double pass = Math.max(Math.exp(-Math.pow((a - Math.PI / 2) / 0.2, 2)), Math.exp(-Math.pow((a + Math.PI / 2) / 0.2, 2)));
+            return (17 + 4 * n.fbm(x, z, 40, 1)) * Math.exp(-q * q) * (1 - pass);
         }
 
         double snow(double x, double z) {
             return base + 4 + 2.5 * n.fbm(x, z, 55, 2) + 0.8 * n.fbm(x, z, 15, 1);
         }
 
+        /** -1..1: high values ease a glacier cliff into a long walkable ramp, low values into an icy staircase. */
+        double access(double x, double z) {
+            return n2.fbm(x - 640, z + 280, 150, 1);
+        }
+
+        /** Glacier height fraction, with the cliffs widened into ramps and staircases where {@link #access} says so. */
+        double plateauT(double x, double z) {
+            double a = access(x, z);
+            double widen = 0.30 * smoothstep(0.22, 0.36, a) + 0.22 * smoothstep(-0.22, -0.36, a);
+            return smoothstep(0.10 - widen, 0.22, n.fbm(x + 311, z + 907, 190, 2) + 0.05 * n2.fbm(x, z, 30, 1) + glacierShift(x, z));
+        }
+
+        /** True on the stepped parts of a glacier cliff. */
+        boolean glacierSteps(double x, double z) {
+            double t = plateauT(x, z);
+            return t > 0.02 && t < 0.98 && access(x, z) < -0.30;
+        }
+
+        /** Snowfields and glaciers, before walls and plateaus. */
+        double plain(double x, double z) {
+            double top = base + 30 + 5 * n.fbm(x - 77, z, 30, 2);
+            if (laid) top += 22 * smoothstep(0.55, 0.95, northness(x, z));   // the northern glaciers stand 22-30 higher
+            double h = lerp(snow(x, z), top, plateauT(x, z));
+            if (laid) {
+                double e = oasisE(x, z);
+                if (e < 1.05) h = lerp(h, oasisFloor(x, z), 1 - smoothstep(0.8, 1.05, e));
+                h += oasisRing(x, z);
+            }
+            double sd = summitDist(x, z) + 5 * n2.fbm(x + 19, z - 23, 30, 2);
+            if (sd < summitR + 10) h = lerp(h, summitTop + 0.8 * n.fbm(x, z, 25, 1), smoothstep(summitR + 10, summitR, sd));
+            return h;
+        }
+
         double ground(double x, double z) {
-            return lerp(snow(x, z), base + 30 + 5 * n.fbm(x - 77, z, 30, 2), wallT(x, z));
+            return forms.over(x, z, plain(x, z));
         }
 
         @Override
@@ -650,9 +1656,22 @@ public final class TerrainKits {
         }
 
         @Override
-        Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
+        Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
+            int[] at = {Integer.MIN_VALUE, Integer.MIN_VALUE};
+            boolean[] steps = {false}, oasis = {false};
             s.ground(this::ground, c -> {
+                if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
+                    at[0] = c.x;
+                    at[1] = c.z;
+                    steps[0] = forms.kind(c.x, c.z, plain(c.x, c.z)) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
+                    oasis[0] = oasisE(c.x, c.z) < 1.0;
+                }
+                if (steps[0] && c.depth <= 1) return Mat.GLACIER_STONE;
+                if (oasis[0]) {   // thawed ground: ruby grass (the biome tints it red) over warm brown earth
+                    if (c.depth == 0) return Mat.BIOME_GRASS;
+                    if (c.depth <= 3) return Mat.DIRT;
+                }
                 boolean wall = c.y > snow(c.x, c.z) + 5;
                 if (c.depth == 0) return Mat.SNOW_BLOCK;
                 if (wall) return c.depth == 1 ? Mat.SNOW_BLOCK : band(n, c, 4, Mat.PACKED_ICE, Mat.BLUE_ICE, Mat.PACKED_ICE, Mat.GLACIER_STONE);
@@ -667,36 +1686,77 @@ public final class TerrainKits {
                 double c = n.noise(x / 20.0, y / 8.0, z / 20.0) + 0.3 * n2.noise(x / 8.0, y / 5.0, z / 8.0);
                 return c > 0.30 ? Mat.AIR : null;
             });
+            // steaming hot springs in the oasis, rimmed with pale travertine
+            forCells(s, 30, 10, 0x5B1, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.55) return;
+                double x = ox + range(r, 6, sz - 6), z = oz + range(r, 6, sz - 6);
+                if (oasisE(x, z) > 0.78) return;
+                double fl = Math.floor(oasisFloor(x, z)), rx = range(r, 4, 8), rz = rx * range(r, 0.6, 1.0), yaw = r.nextDouble() * Math.PI;
+                s.add(Shape.superquadric(x, fl - 0.5, z, rx + 1.6, 1.6, rz + 1.6, 2.2, 3, yaw, 0), c -> Mat.CALCITE, 0);
+                s.carve(Shape.superquadric(x, fl + 0.5, z, rx, 2.6, rz, 2.2, 3, yaw, 0), Mat.WATER, fl);
+            });
             // big rounded ice cubes
             forCells(s, 34, 12, 61, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (wallT(x, z) > 0.05) return;
+                if (wallT(x, z) > 0.05 || oasisE(x, z) < 1.3) return;
                 double a = range(r, 5, 9);
                 Shape cube = Shape.superquadric(x, snow(x, z) + a * 0.3, z, a, a * range(r, 0.8, 1.0), a, 4.5, 4.5,
                         r.nextDouble() * Math.PI, range(r, -0.3, 0.3));
                 s.add(cube, c -> c.depth == 0 && normalY(cube, c) > 0.75 ? Mat.PACKED_ICE : Mat.BLUE_ICE, 0);
             });
 
-            s.build();
+            return s;
+        }
+
+        @Override
+        void decorate(Sculpt s) {
+
+            if (!Double.isNaN(summitX)) for (int k = 0; k < 3; k++) auroraBridge(s, Math.PI / 2 + (k - 1) * 2.0);
+
+            // the oasis: tall redwoods, red-crowned trees, grass and fiery flowers on the ruby grass
+            trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
+                if (r.nextDouble() < 0.55) {
+                    int th = 8 + r.nextInt(5);
+                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
+                    double ry = range(r, 4.5, 6.5);
+                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.4, z, 3.2, ry, 3.2, 2, 1.8, 0, 0), Mat.REDWOOD_LEAVES, false);
+                } else {
+                    int th = 3 + r.nextInt(3);
+                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
+                    double rad = range(r, 2.6, 3.6);
+                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.RED_SHRUB, false);
+                }
+            });
+            plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.EMBER_SPIKE, Mat.OXEYE_DAISY);
 
             trees(s, 12, 62, 0.5, Mat.SNOW_BLOCK, (sc, r, x, y, z) -> {
-                if (wallT(x, z) > 0.05) return;
-                int th = 3 + r.nextInt(3);
-                trunk(sc, x, y, z, th, Mat.SPRUCE_LOG);
-                if (r.nextDouble() < 0.6) {
+                if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || forms.keepClear(x, z, plain(x, z))) return;
+                double kind = r.nextDouble();
+                if (kind < 0.4) {   // red-crowned tree
+                    int th = 3 + r.nextInt(3);
+                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
                     double rad = range(r, 2.4, 3.4);
                     sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.RED_SHRUB, false);
-                } else {
+                } else if (kind < 0.7) {   // tall redwood with a teal crown
+                    int th = 6 + r.nextInt(4);
+                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
+                    double ry = range(r, 4, 5.5);
+                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.4, z, 2.8, ry, 2.8, 2, 1.8, 0, 0), Mat.REDWOOD_LEAVES, false);
+                } else {   // glowing aurora pine
+                    int th = 2 + r.nextInt(2);
+                    trunk(sc, x, y, z, th + 4, Mat.AURORA_PINE_LOG);
                     double ry = range(r, 4.5, 6);
-                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.55, z, 2.6, ry, 2.6, 2, 1.4, 0, 0), Mat.RED_SHRUB, false);
+                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.55, z, 2.6, ry, 2.6, 2, 1.4, 0, 0), Mat.AURORA_PINE_LEAVES, false);
                 }
             });
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     int top = s.top(x, z);
-                    if (top >= 0 && s.get(x, top, z) == Mat.SNOW_BLOCK && s.get(x, top + 1, z) == Mat.AIR && hash(63, x, z) < 0.45) {
-                        s.set(x, top + 1, z, Mat.SNOW_LAYER);
+                    if (top >= 0 && s.get(x, top, z) == Mat.SNOW_BLOCK && s.get(x, top + 1, z) == Mat.AIR) {
+                        double roll = hash(63, x, z);
+                        if (roll < 0.03) s.set(x, top + 1, z, Mat.AURORA_FLOWER);
+                        else if (roll < 0.45) s.set(x, top + 1, z, Mat.SNOW_LAYER);
                     }
                     for (int y = 1; y < top; y++) {
                         Mat above = s.get(x, y + 1, z);
@@ -708,7 +1768,37 @@ public final class TerrainKits {
                     }
                 }
             }
-            return s;
+        }
+
+        /**
+         * A night-only aurora light bridge (solid at night, passable by day) from the snowfield up to the summit's
+         * rim, heading out at {@code angle}: 3 wide, rising one block every 2.2 so it is walkable.
+         */
+        private void auroraBridge(Sculpt s, double angle) {
+            double dx = Math.cos(angle), dz = Math.sin(angle);
+            // ends 3 above the summit's top (the story shelf may sit a little higher than the kit's), then a flat landing
+            double bx = summitX + dx * (summitR - 4), bz = summitZ + dz * (summitR - 4), yb = Math.floor(summitTop) + 4;
+            double len = 60, ya = yb;
+            for (int it = 0; it < 4; it++) {   // settle the foot where the slope meets the ground
+                ya = Math.floor(plain(bx + dx * len, bz + dz * len)) + 1;
+                len = Math.max(20, (yb - ya) * 2.2);
+            }
+            double ax = bx + dx * len, az = bz + dz * len;
+            double ex = bx - dx * 16, ez = bz - dz * 16;
+            if (Math.max(ax, ex) + 2 < s.x0 || Math.min(ax, ex) - 2 > s.x1 || Math.max(az, ez) + 2 < s.z0 || Math.min(az, ez) - 2 > s.z1) return;
+            double land = 16;
+            int steps = (int) Math.ceil(len + land) * 2;
+            for (int k = 0; k <= steps; k++) {
+                double d = k * 0.5, t = Math.min(1, d / len);
+                double px = ax - dx * d, pz = az - dz * d;
+                int y = (int) Math.floor(lerp(ya, yb, t));
+                if (y < 0 || y >= HEIGHT) continue;
+                for (int w = -1; w <= 1; w++) {
+                    int x = (int) Math.round(px - dz * w), z = (int) Math.round(pz + dx * w);
+                    if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
+                    if (s.get(x, y, z) == Mat.AIR || !s.get(x, y, z).solid()) s.set(x, y, z, Mat.AURORA_BRIDGE);
+                }
+            }
         }
     }
 
@@ -732,7 +1822,7 @@ public final class TerrainKits {
         }
 
         @Override
-        Sculpt sculpt(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
+        Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             s.ground((x, z) -> CLOUD + 3 * n.fbm(x, z, 20, 2) + 1.5 * n.fbm(x, z, 7, 1),
                     c -> n2.noise(c.x / 14.0, c.y / 6.0, c.z / 14.0) > 0.12 ? Mat.CLOUD_PINK : Mat.CLOUD_WHITE);
@@ -762,7 +1852,11 @@ public final class TerrainKits {
                 s.add(Shape.wobble(Shape.superquadric(x, y - 3, z, rx * 0.85, 6, rz * 0.85, 2.2, 1.6, yaw, 0), n2, 6, 1.0), this::stone, 2.0);
             });
 
-            s.build();
+            return s;
+        }
+
+        @Override
+        void decorate(Sculpt s) {
 
             trees(s, 9, 73, 0.3, Mat.GRASS, (sc, r, x, y, z) -> {
                 int th = 2 + r.nextInt(2);
@@ -777,7 +1871,6 @@ public final class TerrainKits {
                 }
             }
             plants(s, this, 75, Mat.GRASS, 0.25, Mat.SHORT_GRASS, 0.08, Mat.ALLIUM, Mat.PINK_TULIP);
-            return s;
         }
     }
 }

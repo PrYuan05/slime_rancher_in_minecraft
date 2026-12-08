@@ -1,0 +1,131 @@
+package com.pryuan.mcslime.client.dimension;
+
+import com.pryuan.mcslime.progression.ProgressionSavedData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+
+/**
+ * Client-side 3-layer Grey Labyrinth atmosphere state machine:
+ * Layer 1 (Base Labyrinth fog), Layer 2 (+65% pastel Prisma Disruption rainbow cycle),
+ * Layer 3 (+0..92% pure white cloud-sea fog between Y=50 and Y=28).
+ */
+public final class LabyrinthAtmosphereState {
+    public static final float[] BASE_FOG_RGB = {0.68F, 0.71F, 0.77F};
+    public static final float[] CLOUD_WHITE_RGB = {0.91F, 0.94F, 0.98F};
+
+    public static final float[][] DISRUPTION_PALETTE = {
+            {0.28F, 0.86F, 0.94F}, // #47DBF0
+            {0.96F, 0.48F, 0.78F}, // #F57AC7
+            {0.99F, 0.82F, 0.36F}, // #FCD15C
+            {0.69F, 0.49F, 0.98F}  // #B07DFA
+    };
+
+    private static volatile boolean disruptionActive = false;
+    private static volatile Identifier activeZoneId = ProgressionSavedData.NO_ZONE;
+    private static volatile int remainingTicks = 0;
+
+    private static float rawBlend = 0.0F;
+    private static long animTicks = 0L;
+
+    private LabyrinthAtmosphereState() {}
+
+    public static void applySync(boolean active, Identifier zoneId, int ticks) {
+        disruptionActive = active;
+        activeZoneId = zoneId == null ? ProgressionSavedData.NO_ZONE : zoneId;
+        remainingTicks = Math.max(0, ticks);
+    }
+
+    public static void reset() {
+        disruptionActive = false;
+        activeZoneId = ProgressionSavedData.NO_ZONE;
+        remainingTicks = 0;
+        rawBlend = 0.0F;
+    }
+
+    public static void clientTick() {
+        animTicks++;
+        float step = 1.0F / 60.0F;
+        if (disruptionActive) {
+            rawBlend = Math.min(1.0F, rawBlend + step);
+        } else {
+            rawBlend = Math.max(0.0F, rawBlend - step);
+        }
+    }
+
+    public static boolean isDisruptionActive() { return disruptionActive; }
+    public static Identifier getActiveZoneId() { return activeZoneId; }
+    public static int getRemainingTicks() { return remainingTicks; }
+    public static long getAnimTicks() { return animTicks; }
+
+    /** Smoothstepped 0..1 transition weight over 60 ticks (3 seconds). */
+    public static float smoothBlend() {
+        float t = Mth.clamp(rawBlend, 0.0F, 1.0F);
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    /** Samples the 4-color pastel Prisma rainbow cycle at phase {@code phase01} in [0..1). */
+    public static float[] sampleDisruptionRainbow(float phase01) {
+        float wrapped = phase01 - (float) Math.floor(phase01);
+        float scaled = wrapped * DISRUPTION_PALETTE.length;
+        int i0 = ((int) Math.floor(scaled)) % DISRUPTION_PALETTE.length;
+        int i1 = (i0 + 1) % DISRUPTION_PALETTE.length;
+        float frac = scaled - (float) Math.floor(scaled);
+        float[] c0 = DISRUPTION_PALETTE[i0];
+        float[] c1 = DISRUPTION_PALETTE[i1];
+        return new float[]{
+                Mth.lerp(frac, c0[0], c1[0]),
+                Mth.lerp(frac, c0[1], c1[1]),
+                Mth.lerp(frac, c0[2], c1[2])
+        };
+    }
+
+    /** Cloud-sea altitude cover weight: 0 above Y=50, rising smoothly to 0.92 at Y<=28. */
+    public static float cloudCoverWeight(double camY) {
+        if (camY >= 50.0D) return 0.0F;
+        float t = (float) Mth.clamp((50.0D - camY) / 22.0D, 0.0D, 1.0D);
+        return t * t * (3.0F - 2.0F * t) * 0.92F;
+    }
+
+    /**
+     * Exact 3-layer fog color composition:
+     * Biome/Base fog -> +65% Prisma Disruption rainbow -> +0..92% pure white cloud fog.
+     */
+    public static float[] computeFogRgb(float baseR, float baseG, float baseB, double camY, float blendWeight, float phase01) {
+        float r = baseR;
+        float g = baseG;
+        float b = baseB;
+
+        float disW = Mth.clamp(blendWeight, 0.0F, 1.0F) * 0.65F;
+        if (disW > 0.001F) {
+            float[] rainbow = sampleDisruptionRainbow(phase01);
+            r = Mth.lerp(disW, r, rainbow[0]);
+            g = Mth.lerp(disW, g, rainbow[1]);
+            b = Mth.lerp(disW, b, rainbow[2]);
+        }
+
+        float cloudW = cloudCoverWeight(camY);
+        if (cloudW > 0.001F) {
+            r = Mth.lerp(cloudW, r, CLOUD_WHITE_RGB[0]);
+            g = Mth.lerp(cloudW, g, CLOUD_WHITE_RGB[1]);
+            b = Mth.lerp(cloudW, b, CLOUD_WHITE_RGB[2]);
+        }
+        return new float[]{r, g, b};
+    }
+
+    /**
+     * Computes fog {@code [near, far]} planes for render distance {@code renderDist} and {@code camY}.
+     * Normal: 0.25 / 0.95; Disruption: 0.12 / 0.72; Cloud dive (Y<=50 -> Y=28): smoothly compresses to 2.0 / 22.0.
+     */
+    public static float[] computeFogDistances(float renderDist, double camY, float blendWeight) {
+        float w = Mth.clamp(blendWeight, 0.0F, 1.0F);
+        float near = renderDist * Mth.lerp(w, 0.25F, 0.12F);
+        float far = renderDist * Mth.lerp(w, 0.95F, 0.72F);
+        if (camY < 50.0D) {
+            float t = (float) Mth.clamp((50.0D - camY) / 22.0D, 0.0D, 1.0D);
+            float s = t * t * (3.0F - 2.0F * t);
+            near = Mth.lerp(s, near, 2.0F);
+            far = Mth.lerp(s, far, 22.0F);
+        }
+        return new float[]{near, far};
+    }
+}

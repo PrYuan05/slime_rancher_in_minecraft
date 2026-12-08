@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -64,
+    "chunk_z": -76,
+    "locate_y": 84
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_waterfall_vault",
+      "weight": 1
+    }
+  ]
+}

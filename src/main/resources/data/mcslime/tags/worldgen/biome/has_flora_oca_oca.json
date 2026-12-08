@@ -5,6 +5,7 @@
     "minecraft:flower_forest",
     "minecraft:jungle",
     "minecraft:sparse_jungle",
-    "mcslime:starlight_strand"
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink"
   ]
 }

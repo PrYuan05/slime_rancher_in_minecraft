@@ -1,0 +1,174 @@
+package com.pryuan.mcslime.client.dimension;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+
+/**
+ * Renders the Grey Labyrinth's 3-layer fog, 24-segment animated 360-degree Prisma sky band,
+ * and dual-layer seamless parallax cloud sea (MC 26.3 OIT-compatible via {@link SubmitCustomGeometryEvent}).
+ */
+public final class LabyrinthSkyAndFogRenderer {
+    private static final Identifier TEX_CLOUD_SEA = McSlimeMod.id("textures/environment/labyrinth_cloud_sea.png");
+    private static final Identifier TEX_SKY_BAND = McSlimeMod.id("textures/environment/prisma_sky_band.png");
+    private static final int FULL_BRIGHT = 0x00F000F0;
+
+    private LabyrinthSkyAndFogRenderer() {}
+
+    public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !LabyrinthDimension.isLabyrinth(mc.level)) return;
+
+        double camY = event.getCamera().position().y;
+        float blend = LabyrinthAtmosphereState.smoothBlend();
+        float phase = (LabyrinthAtmosphereState.getAnimTicks() % 240L) / 240.0F;
+        float[] rgb = LabyrinthAtmosphereState.computeFogRgb(
+                Mth.lerp(0.5F, event.getRed(), LabyrinthAtmosphereState.BASE_FOG_RGB[0]),
+                Mth.lerp(0.5F, event.getGreen(), LabyrinthAtmosphereState.BASE_FOG_RGB[1]),
+                Mth.lerp(0.5F, event.getBlue(), LabyrinthAtmosphereState.BASE_FOG_RGB[2]),
+                camY, blend, phase
+        );
+        event.setRed(rgb[0]);
+        event.setGreen(rgb[1]);
+        event.setBlue(rgb[2]);
+    }
+
+    public static void onRenderFog(ViewportEvent.RenderFog event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !LabyrinthDimension.isLabyrinth(mc.level)) return;
+
+        double camY = event.getCamera().position().y;
+        float renderDist = Math.max(32.0F, event.getFarPlaneDistance());
+        float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend());
+        event.setNearPlaneDistance(dists[0]);
+        event.setFarPlaneDistance(dists[1]);
+    }
+
+    public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !LabyrinthDimension.isLabyrinth(mc.level)) return;
+
+        Vec3 cam = event.getLevelRenderState().cameraRenderState.pos;
+        PoseStack poseStack = event.getPoseStack();
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        float blend = LabyrinthAtmosphereState.smoothBlend();
+        float timeSec = LabyrinthAtmosphereState.getAnimTicks() / 20.0F;
+
+        poseStack.pushPose();
+        poseStack.translate(-cam.x, -cam.y, -cam.z);
+
+        // 1. Dual-layer parallax cloud sea (8x8 grid with quadratic radial fade from 55% to 100%)
+        renderCloudLayer(collector, poseStack, cam.x, cam.z, 28.0F, 240.0F, 96.0F, 0.90F, timeSec * 0.012F, timeSec * 0.008F, blend);
+        renderCloudLayer(collector, poseStack, cam.x, cam.z, 31.5F, 220.0F, 64.0F, 0.48F, -timeSec * 0.018F, timeSec * 0.011F, blend);
+
+        // 2. 24-segment 360-degree Prisma sky ribbon (visible when disruption blends in)
+        if (blend > 0.02F) {
+            renderSkyRainbowBand(collector, poseStack, (float) cam.x, (float) cam.y + 42.0F, (float) cam.z, 200.0F, blend, timeSec);
+        }
+
+        poseStack.popPose();
+    }
+
+    private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
+                                         double cx, double cz, float y, float radius, float tileSize,
+                                         float maxAlpha, float uScroll, float vScroll, float blend) {
+        float[] tint = {1.0F, 1.0F, 1.0F};
+        if (blend > 0.01F) {
+            float[] rainbow = LabyrinthAtmosphereState.sampleDisruptionRainbow((uScroll * 2.0F) % 1.0F);
+            float w = blend * 0.35F;
+            tint[0] = Mth.lerp(w, 1.0F, rainbow[0]);
+            tint[1] = Mth.lerp(w, 1.0F, rainbow[1]);
+            tint[2] = Mth.lerp(w, 1.0F, rainbow[2]);
+        }
+
+        int grid = 8;
+        float step = (radius * 2.0F) / grid;
+        float x0 = (float) cx - radius;
+        float z0 = (float) cz - radius;
+
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
+            for (int gx = 0; gx < grid; gx++) {
+                for (int gz = 0; gz < grid; gz++) {
+                    float xa = x0 + gx * step;
+                    float xb = xa + step;
+                    float za = z0 + gz * step;
+                    float zb = za + step;
+
+                    float a00 = cloudVertexAlpha(xa - (float) cx, za - (float) cz, radius, maxAlpha);
+                    float a10 = cloudVertexAlpha(xb - (float) cx, za - (float) cz, radius, maxAlpha);
+                    float a11 = cloudVertexAlpha(xb - (float) cx, zb - (float) cz, radius, maxAlpha);
+                    float a01 = cloudVertexAlpha(xa - (float) cx, zb - (float) cz, radius, maxAlpha);
+                    if (a00 <= 0.005F && a10 <= 0.005F && a11 <= 0.005F && a01 <= 0.005F) continue;
+
+                    float ua = xa / tileSize + uScroll;
+                    float ub = xb / tileSize + uScroll;
+                    float va = za / tileSize + vScroll;
+                    float vb = zb / tileSize + vScroll;
+
+                    emitQuad(vc, pose,
+                            xa, y, za, ua, va, tint[0], tint[1], tint[2], a00,
+                            xa, y, zb, ua, vb, tint[0], tint[1], tint[2], a01,
+                            xb, y, zb, ub, vb, tint[0], tint[1], tint[2], a11,
+                            xb, y, za, ub, va, tint[0], tint[1], tint[2], a10);
+                }
+            }
+        });
+    }
+
+    private static float cloudVertexAlpha(float dx, float dz, float radius, float maxAlpha) {
+        float frac = Mth.sqrt(dx * dx + dz * dz) / radius;
+        if (frac >= 1.0F) return 0.0F;
+        if (frac <= 0.55F) return maxAlpha;
+        float t = 1.0F - (frac - 0.55F) / 0.45F;
+        return maxAlpha * t * t;
+    }
+
+    private static void renderSkyRainbowBand(SubmitNodeCollector collector, PoseStack poseStack,
+                                             float cx, float y, float cz, float radius, float blend, float timeSec) {
+        int segs = 24;
+        float bandHeight = 22.0F;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_SKY_BAND), (pose, vc) -> {
+            for (int i = 0; i < segs; i++) {
+                float a0 = (float) (i * Math.PI * 2.0 / segs);
+                float a1 = (float) ((i + 1) * Math.PI * 2.0 / segs);
+                float x0 = cx + Mth.cos(a0) * radius;
+                float z0 = cz + Mth.sin(a0) * radius;
+                float x1 = cx + Mth.cos(a1) * radius;
+                float z1 = cz + Mth.sin(a1) * radius;
+
+                float phase0 = (i / (float) segs + timeSec * 0.05F) % 1.0F;
+                float phase1 = ((i + 1) / (float) segs + timeSec * 0.05F) % 1.0F;
+                float[] c0 = LabyrinthAtmosphereState.sampleDisruptionRainbow(phase0);
+                float[] c1 = LabyrinthAtmosphereState.sampleDisruptionRainbow(phase1);
+                float alpha = blend * 0.72F;
+
+                emitQuad(vc, pose,
+                        x0, y, z0, 0.0F, 0.0F, c0[0], c0[1], c0[2], alpha,
+                        x0, y + bandHeight, z0, 0.0F, 1.0F, c0[0], c0[1], c0[2], 0.05F * blend,
+                        x1, y + bandHeight, z1, 1.0F, 1.0F, c1[0], c1[1], c1[2], 0.05F * blend,
+                        x1, y, z1, 1.0F, 0.0F, c1[0], c1[1], c1[2], alpha);
+            }
+        });
+    }
+
+    private static void emitQuad(VertexConsumer vc, PoseStack.Pose pose,
+                                 float x0, float y0, float z0, float u0, float v0, float r0, float g0, float b0, float a0,
+                                 float x1, float y1, float z1, float u1, float v1, float r1, float g1, float b1, float a1,
+                                 float x2, float y2, float z2, float u2, float v2, float r2, float g2, float b2, float a2,
+                                 float x3, float y3, float z3, float u3, float v3, float r3, float g3, float b3, float a3) {
+        vc.addVertex(pose, x0, y0, z0).setColor(r0, g0, b0, a0).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x1, y1, z1).setColor(r1, g1, b1, a1).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x2, y2, z2).setColor(r2, g2, b2, a2).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x3, y3, z3).setColor(r3, g3, b3, a3).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+    }
+}

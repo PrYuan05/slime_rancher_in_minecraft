@@ -196,7 +196,13 @@ public final class RefineryRecipeRegistry {
                     RewardType.ITEM, "mcslime:stuffed_sheep", 1),
             new RefineryRecipe("rocket_ship", "Rocket Ship (Hyper Fav)", 30,
                     mapOf("mcslime:quantum_plort", 4, "mcslime:twin_plort", 4),
-                    RewardType.ITEM, "mcslime:rocket_ship", 1)
+                    RewardType.ITEM, "mcslime:rocket_ship", 1),
+            new RefineryRecipe("radiant_projector", "Radiant Projector", 18,
+                    mapOf("mcslime:pink_plort", 6, "mcslime:crystal_plort", 6, "mcslime:radiant_ore", 4),
+                    RewardType.ITEM, "mcslime:radiant_projector", 1),
+            new RefineryRecipe("nullifier", "The Nullifier", 30,
+                    mapOf("mcslime:prisma_plort", 3, "mcslime:nullifier_matrix", 1, "mcslime:radiant_ore", 4),
+                    RewardType.ITEM, "mcslime:nullifier", 1)
     );
 
     private static Map<String, Integer> mapOf(Object... kv) {

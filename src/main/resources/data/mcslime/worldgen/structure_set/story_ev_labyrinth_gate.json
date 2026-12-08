@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -112,
+    "chunk_z": -44,
+    "locate_y": 94
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_labyrinth_gate",
+      "weight": 1
+    }
+  ]
+}

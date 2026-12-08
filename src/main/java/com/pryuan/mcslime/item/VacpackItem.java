@@ -268,7 +268,7 @@ public class VacpackItem extends Item {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
                         level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
-                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.8F, 1.4F);
+                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.65F, 1.0F);
                         return;
                     }
                 }
@@ -366,7 +366,7 @@ public class VacpackItem extends Item {
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 6);
                         changed = true;
-                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.7F, 1.3F);
+                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.0F);
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
@@ -379,7 +379,7 @@ public class VacpackItem extends Item {
                             nextTracked.remove(entity.getId());
                         }
                         changed = true;
-                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.7F, 1.3F);
+                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.0F);
                     }
                 }
             }
@@ -417,7 +417,7 @@ public class VacpackItem extends Item {
         net.minecraft.core.BlockPos p = silo.getBlockPos();
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.5F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F, 1.0F);
         return true;
     }
 
@@ -434,7 +434,7 @@ public class VacpackItem extends Item {
         net.minecraft.core.BlockPos p = dev.getBlockPos();
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.5F);
+        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F, 1.0F);
         return true;
     }
 
@@ -464,8 +464,13 @@ public class VacpackItem extends Item {
         level.setBlock(pos, after, 3);
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(pos));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        level.playSound(null, pos, SoundEvents.CROP_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.3F);
-        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.8F, 1.4F);
+        net.minecraft.sounds.SoundEvent harvestSfx = (state.getBlock() instanceof com.pryuan.mcslime.block.FruitingLeavesBlock)
+                ? com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get()
+                : com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get();
+        level.playSound(null, pos, harvestSfx, net.minecraft.sounds.SoundSource.BLOCKS, 0.65F, 1.0F);
+        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
+                com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, 1.0F);
         return true;
     }
 
@@ -487,6 +492,8 @@ public class VacpackItem extends Item {
         float hardness = state.getDestroySpeed(level, pos);
         Item item = state.getBlock().asItem();
         if (state.isAir() || hardness < 0 || level.getBlockEntity(pos) != null || item == net.minecraft.world.item.Items.AIR
+                || state.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                        com.pryuan.mcslime.McSlimeMod.id("vacpack_unmineable")))
                 || !player.mayBuild() || !level.mayInteract(player, pos)) {
             MINING.remove(player.getUUID());
             return false;
@@ -637,6 +644,8 @@ public class VacpackItem extends Item {
                 BlockPos bp = BlockPos.containing(p);
                 if (com.pryuan.mcslime.block.CrystalSpikeBlock.shatter(level, bp)
                         | com.pryuan.mcslime.block.CrystalSpikeBlock.shatter(level, bp.below())) continue;
+                if (com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tryWashTarrGrowth(
+                        level, bp, player instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null)) continue;
                 if (level.getBlockState(bp).isCollisionShapeFullBlock(level, bp)) break;
             }
             AABB hitBox = new AABB(eye, sprayEnd).inflate(1.5D);

@@ -20,42 +20,40 @@
           ],
           "creature": [
             {
-              "type": "minecraft:sheep",
-              "count": 4,
-              "weight": 12
-            },
-            {
-              "type": "minecraft:pig",
-              "count": 4,
-              "weight": 10
-            },
-            {
-              "type": "minecraft:chicken",
-              "count": 4,
-              "weight": 10
-            },
-            {
-              "type": "minecraft:cow",
-              "count": 4,
-              "weight": 8
-            },
-            {
-              "type": "minecraft:rabbit",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 3,
-                "min_inclusive": 2
-              },
-              "weight": 4
-            },
-            {
               "type": "mcslime:pink_slime",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 2,
                 "max_inclusive": 5
               },
-              "weight": 22
+              "weight": 26
+            },
+            {
+              "type": "mcslime:cotton_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 20
+            },
+            {
+              "type": "mcslime:tabby_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 16
+            },
+            {
+              "type": "mcslime:phosphor_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 12
             },
             {
               "type": "mcslime:hen_hen",
@@ -72,20 +70,29 @@
               "weight": 6
             },
             {
+              "type": "mcslime:twin_slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 6
+            },
+            {
               "type": "mcslime:stony_hen",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
                 "max_inclusive": 3
               },
-              "weight": 4
+              "weight": 5
             },
             {
-              "type": "mcslime:briar_hen",
+              "type": "mcslime:candied_hen",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
-                "max_inclusive": 3
+                "max_inclusive": 2
               },
               "weight": 4
             }
@@ -151,9 +158,9 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/fog_color": "#C8EEFF",
-    "minecraft:visual/sky_color": "#7BD8FF",
-    "minecraft:visual/water_fog_color": "#1B7899"
+    "minecraft:visual/fog_color": "#CFE7F5",
+    "minecraft:visual/sky_color": "#7AD7F0",
+    "minecraft:visual/water_fog_color": "#0E6E8C"
   },
   "carvers": [
     "minecraft:cave",
@@ -162,15 +169,14 @@
   ],
   "downfall": 0.8,
   "effects": {
-    "foliage_color": "#8CE86B",
-    "grass_color": "#94F075",
-    "water_color": "#45D4FF"
+    "water_color": "#24B8D8",
+    "grass_color": "#2ECC9B",
+    "foliage_color": "#1FA88A"
   },
   "features": [
     [],
     [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "minecraft:lake_lava_underground"
     ],
     [
       "minecraft:amethyst_geode",
@@ -220,15 +226,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_tall_grass_2",
-      "minecraft:patch_grass_meadow",
-      "minecraft:flower_meadow",
-      "minecraft:wildflowers_meadow",
-      "minecraft:trees_plains",
-      "minecraft:flower_plains",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
       "mcslime:rainbow_grove",

@@ -42,12 +42,15 @@ class M3WorldgenAndResourcesTest {
         Path mainRes = PROJECT_ROOT.resolve("src/main/resources");
         assertFalse(Files.exists(mainRes.resolve("data/mcslime/dimension/rainbow_island.json")),
                 "Obsolete independent dimension JSON should be removed in favor of TerraBlender OverworldRegion");
-        assertEquals(5, com.pryuan.mcslime.world.RainbowIslandBiomes.ALL.size());
+        assertEquals(13, com.pryuan.mcslime.world.RainbowIslandBiomes.ALL.size());
         var region = new com.pryuan.mcslime.world.RainbowIslandRegion(
                 McSlimeMod.id("overworld_region"), com.pryuan.mcslime.world.RainbowIslandRegion.DEFAULT_WEIGHT);
-        assertEquals(4, region.getWeight());
+        assertEquals(8, region.getWeight());
 
-        String[] biomes = {"rainbow_fields", "starlight_strand", "ember_valley", "powderfall_bluffs", "grey_labyrinth"};
+        String[] biomes = {
+                "rainbow_fields", "starlight_strand_blue", "starlight_strand_pink",
+                "ember_valley_basin", "ember_valley_volcano", "powderfall_bluffs"
+        };
         for (String b : biomes) {
             Path bf = mainRes.resolve("data/mcslime/worldgen/biome/" + b + ".json");
             assertTrue(Files.exists(bf), "Missing biome JSON: " + b);
@@ -110,7 +113,8 @@ class M3WorldgenAndResourcesTest {
     @Test
     void rainbowIslandBiomesHaveNoFeatureOrderCycle() throws IOException {
         Path biomeDir = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome");
-        String[] biomes = {"rainbow_fields", "starlight_strand", "ember_valley", "powderfall_bluffs", "grey_labyrinth"};
+        String[] biomes = com.pryuan.mcslime.world.RainbowIslandBiomes.ALL_13.stream()
+                .map(k -> k.identifier().getPath()).toArray(String[]::new);
         // Build directed edges per generation step across all 5 biomes and verify DAG (Kahn's algorithm)
         for (int step = 0; step < 11; step++) {
             java.util.Map<String, java.util.Set<String>> edges = new java.util.HashMap<>();
@@ -151,8 +155,10 @@ class M3WorldgenAndResourcesTest {
     void allFiveBiomesHaveAtmosphereAndSignatureLandmarks() throws Exception {
         java.util.Map<String, String> expectedLandmarks = java.util.Map.of(
                 "rainbow_fields", "rainbow_calcite_arch",
-                "starlight_strand", "starlight_great_tree",
-                "ember_valley", "ember_boulder_stack",
+                "starlight_strand_blue", "starlight_great_tree",
+                "starlight_strand_pink", "starlight_great_tree",
+                "ember_valley_basin", "ember_boulder_stack",
+                "ember_valley_volcano", "ember_boulder_stack",
                 "powderfall_bluffs", "glacial_ice_spire"
         );
         assertNotNull(com.pryuan.mcslime.world.McSlimeWorldgen.RAINBOW_CALCITE_ARCH);
@@ -188,15 +194,10 @@ class M3WorldgenAndResourcesTest {
             assertTrue(found, biome + " features[2] must include mcslime:" + landmark);
         }
 
-        // Grey Labyrinth uses 6 editable Jigsaw .nbt structures instead of hardcoded natural bricks
-        for (String nbt : java.util.List.of(
-                "pillar_colonnade.nbt", "broken_archway.nbt", "prism_obelisk.nbt",
-                "sunken_courtyard.nbt", "twin_gate_towers.nbt", "collapsed_bridge.nbt")) {
-            assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/structure/grey_labyrinth/" + nbt)),
-                    "Missing editable Grey Labyrinth NBT structure: " + nbt);
-        }
-        assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/structure/grey_labyrinth_ruins.json")));
-        assertTrue(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/structure_set/grey_labyrinth_ruins.json")));
+        // Grey Labyrinth is intentionally removed pending redesign; confirm no dangling structure/biome files remain
+        assertFalse(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome/grey_labyrinth.json")));
+        assertFalse(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/structure/grey_labyrinth_ruins.json")));
+        assertFalse(Files.exists(PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/structure/grey_labyrinth_complex.json")));
 
         // Verify all 9 custom SR2 terrain blocks have blockstates & models
         for (String b : java.util.List.of("starlight_pink_grass", "starlight_blue_grass",

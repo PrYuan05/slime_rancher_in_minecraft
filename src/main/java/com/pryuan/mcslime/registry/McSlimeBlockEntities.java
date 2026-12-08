@@ -47,6 +47,12 @@ public final class McSlimeBlockEntities {
                     com.pryuan.mcslime.block.CrystalSpikeBlockEntity::new,
                     McSlimeBlocks.CRYSTAL_SPIKE.get()
             ));
+    // route A spawn plateau progression guide (terrain session)
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GuideBeaconBlockEntity>> GUIDE_BEACON =
+            BLOCK_ENTITIES.register("guide_beacon", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GuideBeaconBlockEntity::new,
+                    McSlimeBlocks.GUIDE_BEACON.get()
+            ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.IncineratorBlockEntity>> INCINERATOR =
             BLOCK_ENTITIES.register("incinerator", () -> new BlockEntityType<>(
@@ -75,6 +81,48 @@ public final class McSlimeBlockEntities {
             BLOCK_ENTITIES.register("hydro_turret", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.HydroTurretBlockEntity::new,
                     McSlimeBlocks.HYDRO_TURRET.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.StoryPortalBlockEntity>> STORY_PORTAL =
+            BLOCK_ENTITIES.register("story_portal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.StoryPortalBlockEntity::new,
+                    McSlimeBlocks.STORY_PORTAL.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PlortStatueBlockEntity>> PLORT_STATUE =
+            BLOCK_ENTITIES.register("plort_statue", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.PlortStatueBlockEntity::new,
+                    McSlimeBlocks.PLORT_STATUE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PlortDoorBlockEntity>> PLORT_DOOR =
+            BLOCK_ENTITIES.register("plort_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.PlortDoorBlockEntity::new,
+                    McSlimeBlocks.PLORT_DOOR.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.MapDataNodeBlockEntity>> MAP_DATA_NODE =
+            BLOCK_ENTITIES.register("map_data_node", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.MapDataNodeBlockEntity::new,
+                    McSlimeBlocks.MAP_DATA_NODE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LightSourceBlock.LightSourceBlockEntity>> LIGHT_SOURCE =
+            BLOCK_ENTITIES.register("light_source", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LightSourceBlock.LightSourceBlockEntity::new,
+                    McSlimeBlocks.LIGHT_SOURCE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LightOrbBlockEntity>> LIGHT_ORB =
+            BLOCK_ENTITIES.register("light_orb", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.LightOrbBlockEntity::new,
+                    McSlimeBlocks.LIGHT_ORB.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity>> SHADOW_SUNDIAL_DOOR =
+            BLOCK_ENTITIES.register("shadow_sundial_door", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity::new,
+                    McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get()
             ));
 
     private McSlimeBlockEntities() {}

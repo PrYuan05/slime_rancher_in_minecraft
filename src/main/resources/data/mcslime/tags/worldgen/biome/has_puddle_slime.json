@@ -5,6 +5,8 @@
     "minecraft:swamp",
     "minecraft:mangrove_swamp",
     "minecraft:lush_caves",
-    "mcslime:starlight_strand"
+    "mcslime:rainbow_fields",
+    "mcslime:starlight_strand_blue",
+    "mcslime:starlight_strand_pink"
   ]
 }

@@ -27,6 +27,7 @@ public final class DervishCycloneSound extends AbstractTickableSoundInstance {
     private static final Map<BaseSlimeEntity, DervishCycloneSound> ACTIVE = new WeakHashMap<>();
 
     private final BaseSlimeEntity slime;
+    private final AudioEnvelope envelope = new AudioEnvelope(8, 8);
     private int age = 0;
 
     private DervishCycloneSound(BaseSlimeEntity slime) {
@@ -36,20 +37,37 @@ public final class DervishCycloneSound extends AbstractTickableSoundInstance {
         this.delay = 0;
         this.relative = false;
         this.attenuation = Attenuation.LINEAR;
-        this.volume = 0.04F;
-        this.pitch = 0.82F;
+        this.volume = 0.005F;
+        this.pitch = 0.88F;
         updatePosition();
     }
 
+    private static final double MAX_HEAR_DIST = 18.0D;
+    private static final double STOP_DIST_SQ = 22.0D * 22.0D;
+
     public static void playFor(BaseSlimeEntity slime) {
         Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null || slime.distanceToSqr(player) > MAX_HEAR_DIST * MAX_HEAR_DIST) {
+            return;
+        }
         DervishCycloneSound existing = ACTIVE.get(slime);
         if (existing != null && !existing.isStopped()) {
-            mc.getSoundManager().stop(existing);
+            // Smoothly extend existing cyclone instead of hard-cutting or stacking a second instance
+            existing.age = Math.min(existing.age, FADE_IN_TICKS);
+            return;
         }
         DervishCycloneSound sound = new DervishCycloneSound(slime);
         ACTIVE.put(slime, sound);
         mc.getSoundManager().play(sound);
+    }
+
+    private static int countActiveSources() {
+        int count = 0;
+        for (DervishCycloneSound s : ACTIVE.values()) {
+            if (s != null && !s.isStopped()) count++;
+        }
+        return Math.max(1, count);
     }
 
     private void updatePosition() {
@@ -60,26 +78,33 @@ public final class DervishCycloneSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (!slime.isAlive() || slime.isRemoved() || age >= TOTAL_TICKS) {
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null) {
             this.stop();
             return;
         }
-        updatePosition();
+        if (slime.isAlive() && !slime.isRemoved()) {
+            updatePosition();
+        }
+        double distSq = player.distanceToSqr(this.x, this.y, this.z);
+        boolean shouldSustain = slime.isAlive() && !slime.isRemoved()
+                && age < PEAK_END_TICK && distSq <= STOP_DIST_SQ;
         age++;
 
-        if (age <= FADE_IN_TICKS) {
-            float t = age / (float) FADE_IN_TICKS;
-            float smooth = t * t * (3.0F - 2.0F * t);
-            this.volume = Math.max(0.02F, PEAK_VOLUME * smooth);
-            this.pitch = Mth.lerp(smooth, 0.94F, 1.02F);
-        } else if (age <= PEAK_END_TICK) {
-            this.volume = PEAK_VOLUME;
-            this.pitch = 1.00F + Mth.sin(age * 0.30F) * 0.025F;
-        } else {
-            float t = (age - PEAK_END_TICK) / (float) (TOTAL_TICKS - PEAK_END_TICK);
-            float inv = Math.max(0.0F, 1.0F - t);
-            this.volume = Math.max(0.01F, PEAK_VOLUME * inv * inv);
-            this.pitch = Mth.lerp(t, 1.00F, 0.92F);
+        float envGain = envelope.tick(shouldSustain);
+        float dist = (float) Math.sqrt(distSq);
+        float distAtten = Mth.clamp(1.0F - dist / (float) MAX_HEAR_DIST, 0.0F, 1.0F);
+        float spatialScale = distAtten * distAtten;
+        float overlapScale = AudioEnvelope.overlapGain(countActiveSources());
+
+        this.pitch = shouldSustain
+                ? (1.00F + Mth.sin(age * 0.30F) * 0.025F)
+                : Mth.lerp(1.0F - envGain, 1.00F, 0.90F);
+        this.volume = Math.max(0.005F, PEAK_VOLUME * envGain * spatialScale * overlapScale);
+
+        if (envelope.isFinished()) {
+            this.stop();
         }
     }
 }

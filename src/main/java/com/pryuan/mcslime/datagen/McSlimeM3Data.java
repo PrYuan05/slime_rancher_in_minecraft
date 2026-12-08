@@ -66,51 +66,44 @@ public final class McSlimeM3Data {
                     "royal_jelly", "wild_honey")
     );
 
-    /**
-     * Near-round column of outer radius {@code r}: four equal squares turned 0 / 22.5 / 45 / -22.5 degrees.
-     * (Two squares at 0 and 45 make an 8-point star; four at 22.5-degree steps read as a circle.)
-     */
-    private static List<JsonObject> oct(double r, double y0, double y1, String tex) {
-        double h = r / Math.sqrt(2);
-        double a = 8 - h, b = 8 + h;
-        return List.of(box(a, y0, a, b, y1, b, tex),
-                rotBox(a, y0, a, b, y1, b, tex, "y", 22.5, 8, 8, 8),
-                rotBox(a, y0, a, b, y1, b, tex, "y", 45, 8, 8, 8),
-                rotBox(a, y0, a, b, y1, b, tex, "y", -22.5, 8, 8, 8));
-    }
-
-    @SafeVarargs
-    private static List<JsonObject> concat(List<JsonObject>... parts) {
-        List<JsonObject> out = new ArrayList<>();
-        for (List<JsonObject> p : parts) out.addAll(p);
-        return out;
-    }
-
     /** Empty shell of a node: what is left after harvesting. */
     private static List<JsonObject> baseElements(String id) {
         return switch (id) {
-            // Boulders turned off-grid so the pile reads as natural rock, not stacked slabs
+            // 岩塊堆，頂上一階讓輪廓變圓（整數格線，16 texel／格；幾何來源 docs/art_spec_v7/models/rebuild_resource_nodes.py）
             case "resource_node_mineral" -> List.of(
-                    rotBox(2, 0, 3, 10, 4.5, 11, "rock", "y", 22.5, 6, 0, 7),
-                    rotBox(8, 0, 6, 14.5, 3, 13, "rock", "y", -45, 11, 0, 9.5),
-                    rotBox(3, 0, 9.5, 8, 2.5, 14.5, "rock", "y", 45, 5.5, 0, 12),
-                    rotBox(9.5, 0, 2, 13, 2, 5.5, "rock", "y", 22.5, 11, 0, 4)
+                    box(2, 0, 3, 10, 4, 11, "rock"),
+                    box(8, 0, 7, 14, 3, 13, "rock"),
+                    box(3, 0, 10, 8, 2, 15, "rock"),
+                    box(9, 0, 2, 13, 2, 6, "rock"),
+                    box(4, 4, 5, 8, 5, 9, "rock")
             );
-            // Low octagonal mound with an octagonal crater rim
-            case "resource_node_geyser" -> concat(
-                    oct(7.6, 0, 2.5, "rock"),
-                    oct(6.2, 2.5, 4.5, "dark"),
-                    List.of(rotBox(10, 4.5, 10, 12, 6, 12, "rock", "y", 22.5, 11, 4.5, 11),
-                            rotBox(3.5, 4.5, 4.5, 5, 5.5, 6, "rock", "y", -22.5, 4.25, 4.5, 5.25))
+            // 十字疊出的圓丘，上面一圈火山口壁，口底暗色
+            case "resource_node_geyser" -> List.of(
+                    box(2, 0, 4, 14, 2, 12, "rock"),
+                    box(4, 0, 2, 12, 2, 4, "rock"),
+                    box(4, 0, 12, 12, 2, 14, "rock"),
+                    box(4, 2, 4, 12, 4, 6, "rock"),
+                    box(4, 2, 10, 12, 4, 12, "rock"),
+                    box(4, 2, 6, 6, 4, 10, "rock"),
+                    box(10, 2, 6, 12, 4, 10, "rock"),
+                    box(6, 2, 6, 10, 3, 10, "dark"),
+                    box(10, 4, 10, 12, 5, 12, "rock"),
+                    box(4, 4, 4, 6, 5, 6, "rock")
             );
-            // Rounded hive: two octagonal sections on a stump with angled roots
-            case "resource_node_hive" -> concat(
-                    List.of(box(6, 0, 6, 10, 3, 10, "wood"),
-                            rotBox(2.5, 0, 7, 6, 1.5, 9, "wood", "y", 22.5, 6, 0, 8),
-                            rotBox(10, 0, 7, 13.5, 1.5, 9, "wood", "y", -45, 10, 0, 8)),
-                    oct(6.3, 3, 11.5, "hive"),
-                    oct(4.0, 11.5, 15, "hive"),
-                    List.of(box(6.5, 6, 1.9, 9.5, 8.5, 2.3, "dark"))
+            // 樹樁＋三條根，階梯狀圓蜂巢，正面暗色出入口
+            case "resource_node_hive" -> List.of(
+                    box(6, 0, 6, 10, 3, 10, "wood"),
+                    box(3, 0, 7, 6, 1, 9, "wood"),
+                    box(10, 0, 7, 13, 1, 9, "wood"),
+                    box(7, 0, 10, 9, 1, 13, "wood"),
+                    box(4, 3, 4, 12, 4, 12, "hive"),
+                    box(3, 4, 4, 13, 11, 12, "hive"),
+                    box(4, 4, 3, 12, 11, 4, "hive"),
+                    box(4, 4, 12, 12, 11, 13, "hive"),
+                    box(4, 11, 4, 12, 12, 12, "hive"),
+                    box(5, 12, 5, 11, 14, 11, "hive"),
+                    box(6, 14, 6, 10, 15, 10, "hive"),
+                    box(7, 6, 2, 9, 8, 3, "dark")
             );
             default -> throw new IllegalArgumentException("Unknown node id: " + id);
         };
@@ -119,25 +112,31 @@ public final class McSlimeM3Data {
     /** What a charged node holds, textured with {@code key}. */
     private static List<JsonObject> contentElements(String id, String key) {
         return switch (id) {
+            // 5 根傾斜晶體（只有晶體保留 22.5°／45° 傾斜，不開 rescale）
             case "resource_node_mineral" -> List.of(
-                    rotBox(5, 4, 5, 7.5, 14, 7.5, key, "y", 45, 6.25, 4, 6.25),
-                    rotBox(9, 2.5, 8, 11, 10, 10, key, "z", -22.5, 10, 2.5, 9),
-                    rotBox(3, 3.5, 7.5, 5, 9.5, 9.5, key, "x", 22.5, 4, 3.5, 8.5),
-                    rotBox(11, 2.5, 10.5, 12.5, 7.5, 12, key, "x", -45, 11.75, 2.5, 11.25),
-                    rotBox(7.5, 4, 3.5, 9, 9, 5, key, "z", -45, 8.25, 4, 4.25)
+                    rotBox(5, 4, 5, 7, 13, 7, key, "y", 45, 6, 4, 6),
+                    rotBox(10, 3, 8, 12, 10, 10, key, "z", -22.5, 11, 3, 9),
+                    rotBox(3, 4, 8, 5, 9, 10, key, "x", 22.5, 4, 4, 9),
+                    rotBox(11, 3, 11, 13, 8, 13, key, "x", -22.5, 12, 3, 12),
+                    rotBox(7, 4, 3, 9, 8, 5, key, "z", -45, 8, 4, 4)
             );
-            case "resource_node_geyser" -> concat(
-                    oct(5.2, 3, 4.8, key),
-                    oct(1.7, 4.8, 12.5, key),
-                    List.of(rotBox(7.5, 13, 5.5, 8.5, 14, 6.5, key, "y", 45, 8, 13.5, 6),
-                            rotBox(9.5, 13.5, 8, 10.5, 14.5, 9, key, "y", 45, 10, 14, 8.5))
+            // 口內液面、噴柱、頂端水花與兩顆水滴
+            case "resource_node_geyser" -> List.of(
+                    box(6, 3, 6, 10, 4, 10, key),
+                    box(7, 4, 7, 9, 12, 9, key),
+                    box(6, 12, 7, 10, 13, 9, key),
+                    box(7, 12, 6, 9, 13, 7, key),
+                    box(7, 12, 9, 9, 13, 10, key),
+                    box(8, 14, 5, 9, 15, 6, key),
+                    box(10, 15, 8, 11, 16, 9, key)
             );
+            // 從蜂巢四面滲出的蜜塊＋頂上一滴
             case "resource_node_hive" -> List.of(
-                    box(10, 4.5, 1.9, 11.5, 9, 2.3, key),
-                    box(13.7, 6, 6.5, 14.1, 10, 8, key),
-                    box(1.9, 5.5, 9, 2.3, 8.5, 10.5, key),
-                    box(9, 6, 13.7, 10.5, 9.5, 14.1, key),
-                    box(7, 15, 7, 9, 15.6, 9, key)
+                    box(9, 5, 2, 11, 9, 3, key),
+                    box(13, 6, 6, 14, 10, 8, key),
+                    box(2, 5, 9, 3, 8, 11, key),
+                    box(9, 6, 13, 11, 9, 14, key),
+                    box(7, 15, 7, 9, 16, 9, key)
             );
             default -> throw new IllegalArgumentException("Unknown node id: " + id);
         };

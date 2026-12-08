@@ -311,6 +311,28 @@ public final class McSlimeNetwork {
         }
     }
 
+    public record SyncWeatherPayload(String weatherId, int remainingTicks) implements CustomPacketPayload {
+        public static final Type<SyncWeatherPayload> TYPE = new Type<>(McSlimeMod.id("sync_weather"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SyncWeatherPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, SyncWeatherPayload::weatherId,
+                ByteBufCodecs.VAR_INT, SyncWeatherPayload::remainingTicks,
+                SyncWeatherPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void syncWeather(ServerLevel level, String weatherId, int remainingTicks) {
+        var payload = new SyncWeatherPayload(weatherId, remainingTicks);
+        for (ServerPlayer sp : level.players()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, payload);
+        }
+    }
+
+    public static void syncWeatherToPlayer(ServerPlayer player, String weatherId, int remainingTicks) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new SyncWeatherPayload(weatherId, remainingTicks));
+    }
+
     public static void syncCorralZonesToPlayer(ServerPlayer player) {
         if (player.level() instanceof ServerLevel sl) {
             var payload = new SyncCorralZonesPayload(com.pryuan.mcslime.ranch.CorralZoneSavedData.get(sl).getZones());
@@ -323,6 +345,10 @@ public final class McSlimeNetwork {
 
         registrar.playToClient(SyncCorralZonesPayload.TYPE, SyncCorralZonesPayload.STREAM_CODEC, (payload, ctx) -> {
             ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.CorralZoneClientCache.setZones(payload.zones()));
+        });
+
+        registrar.playToClient(SyncWeatherPayload.TYPE, SyncWeatherPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.McSlimeHudOverlay.setWeatherHud(payload.weatherId(), payload.remainingTicks()));
         });
 
         registrar.playToServer(RanchToolPayload.TYPE, RanchToolPayload.STREAM_CODEC, (payload, ctx) -> {
@@ -400,6 +426,16 @@ public final class McSlimeNetwork {
                 }
             });
         });
+
+        registrar.playToClient(SyncProgressionPayload.TYPE, SyncProgressionPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.exploration.ExplorationClientState.update(
+                    payload.unlockedFlags(), payload.labyrinthStabilized()));
+        });
+        registrar.playToClient(SyncDisruptionPayload.TYPE, SyncDisruptionPayload.STREAM_CODEC, (payload, ctx) -> {
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.applySync(
+                    payload.active(), payload.zoneId(), payload.remainingTicks()));
+        });
+        com.pryuan.mcslime.block.MapDataNodeBlock.ON_PROGRESSION_CHANGED = SyncProgressionPayload::syncToAll;
     }
 
     public static void handlePouchTransaction(ServerPlayer player, boolean withdraw, int amount) {

@@ -29,6 +29,7 @@ public class SlimeWeatherSavedData extends SavedData {
 
     private SlimeWeatherType currentWeather = SlimeWeatherType.CLEAR;
     private int remainingTicks = 6000;
+    private int totalDurationTicks = 6000;
 
     public static SlimeWeatherSavedData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
@@ -42,9 +43,14 @@ public class SlimeWeatherSavedData extends SavedData {
         return remainingTicks;
     }
 
+    public int getTotalDurationTicks() {
+        return Math.max(1, totalDurationTicks);
+    }
+
     public void setWeather(SlimeWeatherType type, int durationTicks) {
         this.currentWeather = type == null ? SlimeWeatherType.CLEAR : type;
         this.remainingTicks = Math.max(200, durationTicks);
+        this.totalDurationTicks = this.remainingTicks;
         setDirty();
     }
 

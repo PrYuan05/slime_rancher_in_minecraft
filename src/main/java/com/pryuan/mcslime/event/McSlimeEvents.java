@@ -42,6 +42,23 @@ public final class McSlimeEvents {
             player.syncData(McSlimeAttachments.EMERALD_POUCH);
             com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(player);
             com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZonesToPlayer(player);
+            com.pryuan.mcslime.world.SlimeWeatherManager.syncToPlayer(player);
+            com.pryuan.mcslime.network.SyncProgressionPayload.syncToPlayer(player);
+            com.pryuan.mcslime.network.SyncDisruptionPayload.syncToPlayer(player);
+
+            // First-spawn Conservatory Hub arrival (Overworld non-flat, non-GameTest, real players only)
+            if (!Boolean.TRUE.equals(player.getData(McSlimeAttachments.FIRST_SPAWN_TELEPORTED))
+                    && player.connection != null && !player.isFakePlayer()
+                    && player.level() instanceof ServerLevel sl
+                    && sl == sl.getServer().overworld()
+                    && !(sl.getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource)
+                    && !(sl.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
+                player.setData(McSlimeAttachments.FIRST_SPAWN_TELEPORTED, Boolean.TRUE);
+                sl.getChunk(0, 0);
+                sl.getChunk(0, 1);
+                int y = Math.max(72, sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 18));
+                player.teleportTo(sl, 0.5, y + 0.5, 18.5, java.util.Set.of(), 180.0F, 0.0F, false);
+            }
         }
     }
 
@@ -58,6 +75,8 @@ public final class McSlimeEvents {
                 com.pryuan.mcslime.vacpack.VacpackUpgrades.applyAttributes(player);
             }
             com.pryuan.mcslime.vacpack.VacpackUpgrades.tickRegenerator(player);
+            com.pryuan.mcslime.mechanic.safety.SlimeSeaHandler.onPlayerTick(player);
+            com.pryuan.mcslime.mechanic.safety.CloudSeaSafetyHandler.onPlayerTick(player);
         }
         // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
         if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()) {
@@ -80,9 +99,40 @@ public final class McSlimeEvents {
     }
 
     @SubscribeEvent
+    public void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL.equals(event.getTo())) {
+                com.pryuan.mcslime.network.SyncDisruptionPayload.syncToPlayer(player);
+            } else if (com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL.equals(event.getFrom())) {
+                com.pryuan.mcslime.network.SyncDisruptionPayload.syncClearToPlayer(player);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public void onWeatherTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel sl) {
             com.pryuan.mcslime.world.SlimeWeatherManager.tick(sl);
+            com.pryuan.mcslime.world.SlimeDensityManager.tick(sl);
+            com.pryuan.mcslime.world.SunSapHandler.tick(sl);
+            com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.tickServer(sl);
+            com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tick(sl);
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingDamaged(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer sp && sp.level() instanceof ServerLevel sl) {
+            com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.ejectUnstableOnDamage(sl, sp);
+        }
+    }
+
+    @SubscribeEvent
+    public void onProjectileImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
+        if (event.getProjectile().level() instanceof ServerLevel sl
+                && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult ehr
+                && ehr.getEntity() instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime) {
+            com.pryuan.mcslime.mechanic.ShadowProjectileHandler.onHitShadowSlime(sl, slime, event.getProjectile());
         }
     }
 
@@ -105,6 +155,11 @@ public final class McSlimeEvents {
         if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity ie
                 && com.pryuan.mcslime.vacpack.VacHotbar.isLocked(ie.getItem())) {
             com.pryuan.mcslime.vacpack.VacHotbar.release(sl, ie.position(), ie.getItem());
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr
+                && com.pryuan.mcslime.mechanic.safety.TarrCapManager.shouldCancelJoin(sl, tarr)) {
             event.setCanceled(true);
             return;
         }
@@ -169,6 +224,14 @@ public final class McSlimeEvents {
     /** Corrals hold every mob (not just slimes): only players can walk through the walls. */
     @SubscribeEvent
     public void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (event.getEntity().level() instanceof ServerLevel sl) {
+            if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr) {
+                com.pryuan.mcslime.mechanic.safety.TarrCapManager.tickTarrLifetime(sl, tarr, 1);
+            } else if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime
+                    && slime.getSpecies() == SlimeSpecies.SHADOW) {
+                com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickFleeingShadow(sl, slime, 1);
+            }
+        }
         if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide()
                 && !(mob instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity)
                 && !(mob instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity)
@@ -275,9 +338,11 @@ public final class McSlimeEvents {
                                     ServerPlayer sp = src.getPlayerOrException();
                                     if (sp.level() instanceof ServerLevel sl) {
                                         var facing = sp.getDirection().getOpposite();
-                                        var origin = sp.blockPosition().relative(sp.getDirection(), 4);
+                                        var ahead = sp.blockPosition().relative(sp.getDirection(), 4);
+                                        int groundY = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ahead.getX(), ahead.getZ());
+                                        var origin = ahead.atY(groundY);
                                         com.pryuan.mcslime.world.VillagePlortStallBuilder.placeStall(sl, origin, facing);
-                                        src.sendSuccess(() -> Component.literal("§a已於前方生成 3×2×4 村莊結晶市場攤位！"), true);
+                                        src.sendSuccess(() -> Component.literal("§a已於前方生成 3×2 看板村莊結晶市場攤位！"), true);
                                     }
                                     return 1;
                                 }))
@@ -292,11 +357,15 @@ public final class McSlimeEvents {
                                             return 1;
                                         }))
                                 .then(net.minecraft.commands.Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.Arrays.stream(com.pryuan.mcslime.world.SlimeWeatherType.values())
+                                                        .map(com.pryuan.mcslime.world.SlimeWeatherType::getId),
+                                                builder))
                                         .executes(ctx -> {
-                                            ServerLevel sl = ctx.getSource().getLevel();
+                                            ServerLevel sl = ctx.getSource().getLevel().getServer().overworld();
                                             String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type");
                                             var type = com.pryuan.mcslime.world.SlimeWeatherType.byId(raw);
-                                            com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl).setWeather(type, 4800);
+                                            com.pryuan.mcslime.world.SlimeWeatherManager.applyWeather(sl, type, 4800);
                                             ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather to " + type.getId()), true);
                                             return 1;
                                         })))
@@ -321,9 +390,23 @@ public final class McSlimeEvents {
                         .then(net.minecraft.commands.Commands.literal("island")
                                 .executes(ctx -> teleportToRainbowBiome(ctx.getSource(), null))
                                 .then(net.minecraft.commands.Commands.argument("biome", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.List.of(
+                                                        "rainbow_fields", "slime_sea",
+                                                        "ember_valley_basin", "ember_valley_volcano",
+                                                        "starlight_strand_blue", "starlight_strand_pink",
+                                                        "powderfall_bluffs"),
+                                                builder))
                                         .executes(ctx -> teleportToRainbowBiome(
                                                 ctx.getSource(),
                                                 com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "biome")))))
+                        .then(net.minecraft.commands.Commands.literal("checkslimes")
+                                .executes(ctx -> checkSlimesCommand(ctx.getSource(), false))
+                                .then(net.minecraft.commands.Commands.argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.List.of("check", "clean"), builder))
+                                        .executes(ctx -> checkSlimesCommand(ctx.getSource(),
+                                                "clean".equalsIgnoreCase(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "mode"))))))
         );
     }
 
@@ -344,6 +427,34 @@ public final class McSlimeEvents {
         sp.teleportTo(res.standOn().getX() + 0.5, res.standOn().getY(), res.standOn().getZ() + 0.5);
         src.sendSuccess(() -> Component.literal("terrainkit " + zone.id() + " r=" + radius + " seed=" + s
                 + " (" + res.changed() + " blocks, " + res.millis() + " ms)"), true);
+        return 1;
+    }
+
+    private static int checkSlimesCommand(net.minecraft.commands.CommandSourceStack src, boolean clean)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer sp = src.getPlayerOrException();
+        if (sp.level() instanceof ServerLevel sl) {
+            var report = com.pryuan.mcslime.world.SlimeDensityManager.inspectAndOptionalTrim(sl, sp.blockPosition(), 64.0D, clean);
+            StringBuilder sb = new StringBuilder();
+            sb.append("§e[史萊姆密度檢測 r=64] §f總計: ").append(report.totalSlimes())
+              .append("（野生: ").append(report.wildSlimes())
+              .append("，牧場/命名: ").append(report.corralSlimes()).append("）");
+            if (!report.byBiome().isEmpty()) {
+                sb.append("\n§7生態域分布: ");
+                int idx = 0;
+                for (var e : report.byBiome().entrySet()) {
+                    if (idx++ > 0) sb.append(", ");
+                    sb.append(com.pryuan.mcslime.world.SlimeDensityManager.shortBiome(e.getKey()))
+                      .append("=").append(e.getValue());
+                }
+            }
+            if (clean) {
+                sb.append("\n§a已清理過多野生史萊姆: ").append(report.trimmed()).append(" 隻");
+            } else if (report.wildSlimes() >= com.pryuan.mcslime.world.SlimeDensityManager.AUTO_TRIM_THRESHOLD_64) {
+                sb.append("\n§c野生史萊姆過多！可執行 /mcslime checkslimes clean 清理");
+            }
+            src.sendSuccess(() -> Component.literal(sb.toString()), true);
+        }
         return 1;
     }
 

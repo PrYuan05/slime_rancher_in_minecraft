@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "mcslime:block/story_portal_inactive"
+    },
+    "active=true": {
+      "model": "mcslime:block/story_portal_active"
+    }
+  }
+}

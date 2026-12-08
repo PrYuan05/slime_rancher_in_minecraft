@@ -1,0 +1,99 @@
+package com.pryuan.mcslime.block;
+
+import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import com.pryuan.mcslime.registry.McSlimeItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Unmineable Shadow Sundial treasure vault door opened by feeding Shadow Plorts.
+ */
+public class ShadowSundialDoorBlock extends Block implements EntityBlock {
+    public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    private static final VoxelShape OPEN_FRAME = Block.box(0, 14, 0, 16, 16, 16);
+
+    public ShadowSundialDoorBlock(BlockBehaviour.Properties properties) {
+        super(properties
+                .mapColor(MapColor.COLOR_BLACK)
+                .strength(-1.0F, 3600000.0F)
+                .sound(SoundType.DEEPSLATE_BRICKS)
+                .noOcclusion()
+                .lightLevel(s -> s.getValue(OPEN) ? 10 : 4));
+        registerDefaultState(stateDefinition.any().setValue(OPEN, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(OPEN);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return state.getValue(OPEN) ? OPEN_FRAME : Shapes.block();
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ShadowSundialDoorBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide()) return null;
+        return type == McSlimeBlockEntities.SHADOW_SUNDIAL_DOOR.get()
+                ? (l, p, s, be) -> ShadowSundialDoorBlockEntity.serverTick(l, p, s, (ShadowSundialDoorBlockEntity) be)
+                : null;
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+        if (!(sl.getBlockEntity(pos) instanceof ShadowSundialDoorBlockEntity be)) return InteractionResult.PASS;
+        if (state.getValue(OPEN)) return InteractionResult.SUCCESS;
+
+        if (stack.is(McSlimeItems.SHADOW_PLORT.get())) {
+            int need = be.getRequiredCount() - be.getDepositedCount();
+            int take = Math.min(need, stack.getCount());
+            if (take > 0) {
+                if (!player.isCreative()) stack.shrink(take);
+                be.depositShadowPlorts(sl, take);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayer sp && sp.connection != null && !sp.isFakePlayer()) {
+            sp.sendOverlayMessage(Component.translatable("message.mcslime.sundial_progress",
+                    be.getDepositedCount(), be.getRequiredCount()));
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

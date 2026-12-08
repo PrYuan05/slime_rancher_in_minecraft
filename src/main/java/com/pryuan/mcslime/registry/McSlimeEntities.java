@@ -351,7 +351,12 @@ public final class McSlimeEntities {
         for (var holder : EXTRA_CHICKENS.values()) {
             event.put(holder.get(), SRChickenEntity.createChickenAttributes().build());
         }
+        event.put(GIGI.get(), com.pryuan.mcslime.entity.npc.GigiEntity.createAttributes().build());
     }
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.pryuan.mcslime.entity.npc.GigiEntity>> GIGI =
+            ENTITIES.registerEntityType("gigi", com.pryuan.mcslime.entity.npc.GigiEntity::new,
+                    MobCategory.MISC, b -> b.sized(0.6F, 1.8F).clientTrackingRange(10));
 
     private McSlimeEntities() {}
 
@@ -400,15 +405,20 @@ public final class McSlimeEntities {
         if (below.isAir() || !below.getFluidState().isEmpty()) return false;
         if (reason != net.minecraft.world.entity.EntitySpawnReason.NATURAL && reason != net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION) return true;
         var dim = level.getLevel().dimension();
-        if (dim == net.minecraft.world.level.Level.NETHER || dim == net.minecraft.world.level.Level.END) return true;   // always dark there
-        if (night && !level.getLevel().isDarkOutside()) return false;
-        return night || level.getRawBrightness(pos, 0) > 8;
+        if (dim == net.minecraft.world.level.Level.NETHER || dim == net.minecraft.world.level.Level.END) return true;
+        if (com.pryuan.mcslime.world.SlimeDensityManager.isAreaOverpopulated(level, pos, reason)) return false;
+        if (night) {
+            // Nocturnal / cave slimes (Phosphor, Batty, Sloomber, Shadow) spawn at night OR in dark caves/vaults
+            return level.getLevel().isDarkOutside() || (!level.canSeeSky(pos) && level.getRawBrightness(pos, 0) <= 6);
+        }
+        return true;
     }
 
     private static boolean shallowWater(EntityType<BaseSlimeEntity> t, net.minecraft.world.level.ServerLevelAccessor level,
                                         net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.core.BlockPos pos,
                                         net.minecraft.util.RandomSource random) {
         if (!level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) return false;
+        if (com.pryuan.mcslime.world.SlimeDensityManager.isAreaOverpopulated(level, pos, reason)) return false;
         int depth = 0;
         net.minecraft.core.BlockPos p = pos;
         while (depth < 6 && level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) { depth++; p = p.below(); }

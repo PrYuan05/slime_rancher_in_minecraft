@@ -68,8 +68,7 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
     }
 
     @Override
-    public Component getName() {
-        if (hasCustomName()) return super.getName();
+    protected Component getTypeName() {
         Component combined = Component.translatable("species.mcslime." + getSpecies().getId())
                 .append("-")
                 .append(Component.translatable("species.mcslime." + getSecondarySpecies().getId()))
@@ -79,6 +78,12 @@ public class LargoSlimeEntity extends BaseSlimeEntity {
             return Component.translatable("species.mcslime.radiant_prefix").append(" ").append(combined);
         }
         return combined;
+    }
+
+    @Override
+    public Component getName() {
+        if (hasCustomName()) return super.getName();
+        return getTypeName();
     }
 
     @Override

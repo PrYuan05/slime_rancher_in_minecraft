@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -16,
+    "chunk_z": 16,
+    "locate_y": 72
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_rf_phosphor_rift",
+      "weight": 1
+    }
+  ]
+}

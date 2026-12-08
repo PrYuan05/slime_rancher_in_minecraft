@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 14,
+    "chunk_z": 14,
+    "locate_y": 72
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_rf_cotton_cave",
+      "weight": 1
+    }
+  ]
+}

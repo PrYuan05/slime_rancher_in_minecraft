@@ -149,8 +149,10 @@ public final class VacpackEquipClient {
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.JETPACK_END.get(), 0.42F, 1.0F);
             }
         }
-        if (jetpackLoopSound != null && !jetpackLoopSound.isStopped()) {
-            mc.getSoundManager().stop(jetpackLoopSound);
+        if (jetpackLoopSound != null && (jetpackLoopSound.isStopped() || player == null || mc.level == null)) {
+            if (!jetpackLoopSound.isStopped()) {
+                mc.getSoundManager().stop(jetpackLoopSound);
+            }
             jetpackLoopSound = null;
         }
     }

@@ -95,6 +95,12 @@ public final class McSlimeSounds {
             register("ui.mcslime.upgrade_chime");
     public static final DeferredHolder<SoundEvent, SoundEvent> UI_SELL_CHIME =
             register("ui.mcslime.sell_chime");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIMEPEDIA_OPEN =
+            register("ui.mcslime.slimepedia.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIMEPEDIA_CLOSE =
+            register("ui.mcslime.slimepedia.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLIMEPEDIA_SLIDER =
+            register("ui.mcslime.slimepedia.slider");
     public static final DeferredHolder<SoundEvent, SoundEvent> PLAYER_KNOCKED_OUT =
             register("entity.mcslime.player.knocked_out");
 

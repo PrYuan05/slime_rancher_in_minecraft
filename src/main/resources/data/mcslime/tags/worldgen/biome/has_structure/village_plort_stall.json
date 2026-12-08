@@ -6,10 +6,6 @@
     "#minecraft:is_savanna",
     "minecraft:desert",
     "minecraft:taiga",
-    "minecraft:snowy_plains",
-    {
-      "id": "mcslime:rainbow_fields",
-      "required": false
-    }
+    "minecraft:snowy_plains"
   ]
 }

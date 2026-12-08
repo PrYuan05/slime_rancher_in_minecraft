@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "mcslime:block/shadow_sundial_door_off"
+    },
+    "open=true": {
+      "model": "mcslime:block/shadow_sundial_door_on"
+    }
+  }
+}

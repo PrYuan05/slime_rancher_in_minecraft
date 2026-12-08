@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mcslime:block/map_data_node_unlocked"
+  }
+}

@@ -199,5 +199,19 @@ public final class McSlimeAttachments {
                     .copyOnDeath()
                     .build());
 
+    // --- 4. Safe Anchor Attachment (Overworld Slime Sea + Grey Labyrinth Cloud Sea) ---
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<com.pryuan.mcslime.mechanic.safety.SafeAnchorAttachment>> SAFE_ANCHOR =
+            ATTACHMENTS.register("safe_anchor", () -> AttachmentType.builder(com.pryuan.mcslime.mechanic.safety.SafeAnchorAttachment::new)
+                    .serialize(com.pryuan.mcslime.mechanic.safety.SafeAnchorAttachment.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    // --- 5. First-Spawn Conservatory Teleport Flag ---
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> FIRST_SPAWN_TELEPORTED =
+            ATTACHMENTS.register("first_spawn_teleported", () -> AttachmentType.builder(() -> Boolean.FALSE)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("teleported"))
+                    .copyOnDeath()
+                    .build());
+
     private McSlimeAttachments() {}
 }

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mcslime:item/rainbow_short_grass",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 3067035
+      }
+    ]
+  }
+}

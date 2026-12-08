@@ -9,7 +9,8 @@ public enum SlimeWeatherType {
     CLEAR("clear"),
     POLLEN_STORM("pollen"),
     THUNDER_CYCLONE("storm"),
-    AURORA_BREEZE("aurora");
+    AURORA_BREEZE("aurora"),
+    SLIMEFALL("slimefall");
 
     private final String id;
 

@@ -8,14 +8,19 @@ public enum Mat {
     AIR(false), WATER(false), LAVA(false),
 
     // shared ground
-    GRASS, DIRT, COARSE_DIRT, SAND, RED_SAND, CLAY, CALCITE, SMOOTH_QUARTZ,
+    GRASS, DIRT, COARSE_DIRT,
+    // vanilla grass block, coloured by the biome (Powderfall's ruby red) instead of the rainbow noise
+    BIOME_GRASS, SAND, SANDSTONE, SMOOTH_STONE, STONE_BRICKS, MOSSY_STONE_BRICKS, CRACKED_STONE_BRICKS, AZALEA_LEAVES,
+    TEAL_GRASS, TUFF, BASALT, JUNGLE_LOG, DARK_OAK_LOG, RED_SAND, CLAY, CALCITE, SMOOTH_QUARTZ,
 
     // SR2 fruit trees (mod blocks: thin 6 px trunks and fruiting leaves)
     CUBERRY_LOG, CUBERRY_LEAVES, POGO_LOG, POGO_LEAVES, PRICKLE_LOG, PRICKLE_LEAVES,
     MANGO_LOG, MANGO_LEAVES, POLARI_LOG, POLARI_LEAVES,
 
-    // Rainbow Fields
-    RF_ROCK, RF_ROCK_DEEP, RF_ROCK_BAND,
+    // Rainbow Fields (route A: soft grey-violet rock in three tones, warm soil, beige sandstone and sand)
+    RF_ROCK, RF_ROCK_DEEP, RF_ROCK_BAND, RF_SOIL, RF_SAND, RF_SANDSTONE,
+    // Gordo geyser vent: launches players ~22 blocks up (route A level-design gate)
+    GORDO_GEYSER,
 
     // Ember Valley
     EMBER_GRASS, EV_TERRACOTTA, EV_ORANGE, EV_RED, EV_YELLOW, SMOOTH_SANDSTONE, EV_BOULDER, EV_BOULDER_DARK,
@@ -27,13 +32,18 @@ public enum Mat {
 
     // Powderfall Bluffs
     SNOW_BLOCK, PACKED_ICE, BLUE_ICE, FROZEN_STONE, GLACIER_STONE, SPRUCE_LOG, FROGLIGHT,
+    REDWOOD_LOG, REDWOOD_LEAVES, AURORA_PINE_LOG, AURORA_PINE_LEAVES,
 
     // Grey Labyrinth
     GL_STONE, GL_TRIM, GL_ACCENT, GL_GOLD, CLOUD_WHITE, CLOUD_PINK, FLOWERING_AZALEA_LEAVES,
+    // the Labyrinth's ancient wall where it rises in the outside world (mod bricks, dark -> pale -> gilded)
+    LAB_DARK_BRICK, LAB_STONE_BRICK, LAB_PALE_BRICK, LAB_GILDED_BRICK,
 
     // plants and thin covers: only ever placed into air, never count as ground
-    SHORT_GRASS(false), DRY_GRASS(false), DEAD_BUSH(false), CORNFLOWER(false), ALLIUM(false), PINK_TULIP(false),
-    BLUE_ORCHID(false), OXEYE_DAISY(false), LILY_PAD(false), SNOW_LAYER(false), ASH_LAYER(false);
+    SHORT_GRASS(false), BIOME_SHORT_GRASS(false), DRY_GRASS(false), DEAD_BUSH(false), CORNFLOWER(false), ALLIUM(false), PINK_TULIP(false),
+    BLUE_ORCHID(false), DANDELION(false), ORANGE_TULIP(false), WARPED_ROOTS(false), OXEYE_DAISY(false), LILY_PAD(false), SNOW_LAYER(false), ASH_LAYER(false),
+    AURORA_BRIDGE(false), EMBER_SPIKE(false), STAR_BLOOM(false), GLOW_SHROOM_PINK(false), GLOW_SHROOM_BLUE(false), AURORA_FLOWER(false),
+    RF_TALL_GRASS_LOWER(false), RF_TALL_GRASS_UPPER(false);
 
     private final boolean solid;
 

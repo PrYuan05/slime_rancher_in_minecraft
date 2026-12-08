@@ -6,6 +6,9 @@
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "mcslime:ember_valley_basin",
+    "mcslime:ember_valley_volcano",
+    "mcslime:powderfall_bluffs"
   ]
 }

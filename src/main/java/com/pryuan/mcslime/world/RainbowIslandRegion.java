@@ -69,22 +69,26 @@ public class RainbowIslandRegion extends Region {
     }
 
     private static ResourceKey<Biome> biomeForClimate(float t, float h) {
-        if (t < -0.45F) return RainbowIslandBiomes.POWDERFALL_BLUFFS;
-        if (t < -0.15F) return RainbowIslandBiomes.GREY_LABYRINTH;
-        if (t < 0.2F) return h < 0.0F ? RainbowIslandBiomes.RAINBOW_FIELDS : RainbowIslandBiomes.STARLIGHT_STRAND;
-        if (t < 0.55F) {
-            if (h < -0.1F) return RainbowIslandBiomes.EMBER_VALLEY;
-            return h < 0.3F ? RainbowIslandBiomes.RAINBOW_FIELDS : RainbowIslandBiomes.STARLIGHT_STRAND;
+        if (t < -0.30F) return RainbowIslandBiomes.POWDERFALL_BLUFFS;
+        if (t < 0.2F) {
+            if (h < 0.0F) return RainbowIslandBiomes.RAINBOW_FIELDS;
+            return h < 0.35F ? RainbowIslandBiomes.STARLIGHT_STRAND_BLUE : RainbowIslandBiomes.STARLIGHT_STRAND_PINK;
         }
-        return RainbowIslandBiomes.EMBER_VALLEY;
+        if (t < 0.55F) {
+            if (h < -0.1F) return RainbowIslandBiomes.EMBER_VALLEY_BASIN;
+            if (h < 0.3F) return RainbowIslandBiomes.RAINBOW_FIELDS;
+            return h < 0.55F ? RainbowIslandBiomes.STARLIGHT_STRAND_BLUE : RainbowIslandBiomes.STARLIGHT_STRAND_PINK;
+        }
+        return t > 0.72F ? RainbowIslandBiomes.EMBER_VALLEY_VOLCANO : RainbowIslandBiomes.EMBER_VALLEY_BASIN;
     }
 
     /** How rugged a slot each biome may take: lower erosion = steeper terrain. */
     private static long minErosion(ResourceKey<Biome> biome) {
-        if (biome == RainbowIslandBiomes.GREY_LABYRINTH) return EROSION_1;
-        if (biome == RainbowIslandBiomes.STARLIGHT_STRAND) return EROSION_2;
-        // Rainbow Fields, Ember Valley and Powderfall Bluffs sit on open land: their mountains are
-        // built from stacked landmarks (mesa massifs, glacial massifs) instead of raw noise terrain.
+        if (biome == RainbowIslandBiomes.STARLIGHT_STRAND_BLUE
+                || biome == RainbowIslandBiomes.STARLIGHT_STRAND_PINK
+                || biome == RainbowIslandBiomes.EMBER_VALLEY_VOLCANO) {
+            return EROSION_2;
+        }
         return EROSION_3;
     }
 
