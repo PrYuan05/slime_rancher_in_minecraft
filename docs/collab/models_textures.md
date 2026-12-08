@@ -1,0 +1,209 @@
+# 模型與材質盤點（工法 G：texel 密度統一）
+
+更新：2026-12-08。量測工具：`python -I .claude/skills/minecraft-texture-crafter/scripts/inspect_model_uv.py`（物品加 `--target 32`）。修正腳本：[`docs/art_spec_v7/models/fix_texel_density.py`](../art_spec_v7/models/fix_texel_density.py)。覆寫前的原檔在 `.texture_backups/2026-12-08_texel_density/`（保留原路徑，只在使用者的 main 資料夾，不在 repo 裡）。
+
+## 規則
+
+- 方塊、設施、樹葉、花菇：**16 texel/格**；`item/*_3d`（水果、蔬菜、玩具）：**32 texel/格**；plort 的 3D 方塊（`item/*_plort_3d`）每面就是整張 16×16，維持 16。
+- 幾何對齊格線（16 → 1 單位、32 → 0.5 單位）；端點四捨五入會改變尺寸時保中心、尺寸取整（16 角塔板條 2.586 → 3）；防 z-fighting 的 epsilon（24.004）保留，只把 UV 取整。
+- 平鋪貼圖（cream_stave、metal_band、giant_egg_* 等）不動，UV 大小 = 面大小、起點對齊像素並移回 0~16；超過 16 的元素先切開（treasure_pod）。
+- 圖集（block/fruit3d、item/fruit3d、item/toy3d、item/veggie3d）：同一張貼圖的所有模型一起重新烘焙，最近鄰取樣、相同面共用、零件間留 1 px、尺寸取 2 的次方。
+- 十字花／菇：拿掉 `rescale`，平面拉長到 16 寬。
+
+## 結果
+
+- 修正前：521 個模型中 175 個有問題（超出0~16 166 面、半像素 3125 面、非2次方 252 面、旋轉縮放 20 面）。
+- **這個 PR 不含**：五種花菇（aurora_flower、ember_spike_flower、star_bloom_flower、starlight_glow_shroom_blue／pink）的 rescale 修正。這些方塊在 origin/main 上還不存在（是 main 資料夾裡其他 session 尚未 commit 的新方塊），而且依分工屬於地形 session。
+- `giant_egg_briar`：origin/main 上是舊的 16×16 版本，會報半像素 ×32；使用者手工定稿的 80×80 新版還在 main 資料夾未 commit，依指示不動。
+- 修正後：範圍內 **0** 面超出 0~16、**0** 面半像素、**0** 張非 2 次方、**0** 面旋轉縮放；方塊模型全部 16 texel/格，`item/*_3d` 除 plort 外全部 32 texel/格，沒有同模型混合解析度。
+- 仍會被量測工具列出、按規定不改的：`giant_egg_briar`（使用者定稿，80×80）與 `*_crop_stage*`（作物不動）。
+- 遊戲內前後對照：[`docs/collab/models_review/`](models_review/)（`compare_*.png` 左舊右新）。截圖場景：`$env:MCSLIME_CAPTURE_STAGE='review_models'; ./gradlew.bat runClient`。
+- `./gradlew.bat test --offline`：78/79 通過，`AssetIntegrityTest` 全過；唯一失敗是地形 session 尚未 commit 的 `M5ProgressionAndArchipelagoTest`（story 結構 NBT 缺 air），與模型材質無關。
+
+## 盤點表（第一批：UV／密度）
+
+| 名稱 | 類型 | 問題（修正前） | 處理結果 |
+|---|---|---|---|
+| `block/advanced_gordo_snare` | 非立方體 | 半像素×40（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 40 面 UV |
+| `block/advanced_gordo_snare_baited` | 非立方體 | 半像素×44（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 44 面 UV |
+| `block/aurora_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/auto_feeder_tower` | 非立方體 | 半像素×210（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 53 個元素、重設 210 面 UV |
+| `block/cuberry_leaves_stage2_0` | 非立方體 | 擠壓×24（29.09~34.46 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage2_1` | 非立方體 | 擠壓×24（29.09~34.46 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage2_2` | 非立方體 | 擠壓×24（29.09~34.46 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage2_3` | 非立方體 | 擠壓×24（29.09~34.46 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage3_0` | 非立方體 | 擠壓×24（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage3_1` | 非立方體 | 擠壓×36（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage3_2` | 非立方體 | 擠壓×24（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/cuberry_leaves_stage3_3` | 非立方體 | 擠壓×36（18.82~22.3 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `block/ember_spike_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/garden_dome` | 非立方體 | 半像素×61（15.97~16 texel/格） | 已修：16 texel/格；對齊 11 個元素、重設 59 面 UV |
+| `block/giant_egg_briar` | 非立方體 | 非2次方×252、拉伸×16、不等比×16（13.33~17.78 texel/格） | 不改：使用者手工定稿（80×80 非 2 次方，只記錄） |
+| `block/giant_egg_candied` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
+| `block/giant_egg_hen_hen` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
+| `block/giant_egg_painted` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
+| `block/giant_egg_sea` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
+| `block/giant_egg_stony` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
+| `block/giant_egg_thunder` | 非立方體 | 半像素×32（16~16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 56 面 UV |
+| `block/gilded_ginger_crop_stage0` | 非立方體 | 擠壓×14、不等比×8（32.54~268.16 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/gilded_ginger_crop_stage1` | 非立方體 | 擠壓×20、不等比×12（24.17~467.84 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/gilded_ginger_crop_stage2` | 非立方體 | 擠壓×32、不等比×12（19.67~108.11 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/gilded_ginger_crop_stage3` | 非立方體 | 擠壓×32、不等比×8（16.91~93.02 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/harvester` | 非立方體 | 半像素×20（16~16 texel/格） | 已修：16 texel/格；對齊 2 個元素、重設 12 面 UV |
+| `block/heart_beet_crop_stage0` | 非立方體 | 擠壓×30、不等比×12（44.57~75.92 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/heart_beet_crop_stage1` | 非立方體 | 擠壓×30、不等比×8（33.13~41.41 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/heart_beet_crop_stage2` | 非立方體 | 擠壓×36、不等比×12（26.98~120.75 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/heart_beet_crop_stage3` | 非立方體 | 擠壓×36、不等比×12（23.19~50.39 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/kookadoba_leaves_stage0` | 非立方體 | 擠壓×16、不等比×8（18.96~24.38 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 16 面 UV；圖集重新烘焙 |
+| `block/kookadoba_leaves_stage1` | 非立方體 | 擠壓×39、不等比×4（21.33~56.94 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 39 面 UV；圖集重新烘焙 |
+| `block/kookadoba_leaves_stage2` | 非立方體 | 擠壓×39、不等比×4（21.33~35.16 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 39 面 UV；圖集重新烘焙 |
+| `block/kookadoba_leaves_stage3` | 非立方體 | 擠壓×39、不等比×4（17.99~25.48 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 39 面 UV；圖集重新烘焙 |
+| `block/kookadoba_sapling` | 非立方體 | 擠壓×4（32~32 texel/格） | 已修：16 texel/格；對齊 2 個元素、重設 4 面 UV；圖集重新烘焙 |
+| `block/master_gordo_snare` | 非立方體 | 半像素×40（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 40 面 UV |
+| `block/master_gordo_snare_baited` | 非立方體 | 半像素×44（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 44 面 UV |
+| `block/mint_mango_leaves_stage2_0` | 非立方體 | 擠壓×36、不等比×16（35.44~56.74 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage2_1` | 非立方體 | 擠壓×36、不等比×16（35.44~56.74 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage2_2` | 非立方體 | 擠壓×36、不等比×16（35.44~56.74 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage2_3` | 非立方體 | 擠壓×36、不等比×16（35.44~56.74 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage3_0` | 非立方體 | 擠壓×36、不等比×16（22.94~36.7 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage3_1` | 非立方體 | 擠壓×54、不等比×24（22.94~36.7 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage3_2` | 非立方體 | 擠壓×36、不等比×16（22.94~36.7 texel/格） | 已修：16 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `block/mint_mango_leaves_stage3_3` | 非立方體 | 擠壓×54、不等比×24（22.94~36.7 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `block/novice_gordo_snare` | 非立方體 | 半像素×40（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 40 面 UV |
+| `block/novice_gordo_snare_baited` | 非立方體 | 半像素×44（16~16 texel/格） | 已修：16 texel/格；對齊 9 個元素、重設 44 面 UV |
+| `block/nutrient_soil` | 非立方體 | 半像素×26（16~16 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 26 面 UV |
+| `block/nutrient_soil_alt` | 非立方體 | 半像素×24（16~16 texel/格） | 已修：16 texel/格；對齊 7 個元素、重設 24 面 UV |
+| `block/oca_oca_crop_stage0` | 非立方體 | 擠壓×46、不等比×18（38.34~984.62 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/oca_oca_crop_stage1` | 非立方體 | 擠壓×70、不等比×22（28.48~234.43 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/oca_oca_crop_stage2` | 非立方體 | 擠壓×70、不等比×2（23.18~28.02 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/oca_oca_crop_stage3` | 非立方體 | 擠壓×70、不等比×2（19.93~23.81 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/odd_onion_crop_stage0` | 非立方體 | 擠壓×28、不等比×24（32.85~75.29 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/odd_onion_crop_stage1` | 非立方體 | 擠壓×28、不等比×20（24.43~43.96 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/odd_onion_crop_stage2` | 非立方體 | 擠壓×34、不等比×24（19.88~35.79 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/odd_onion_crop_stage3` | 非立方體 | 擠壓×38、不等比×28（17.09~49.38 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/phase_lemon_leaves_stage2_0` | 非立方體 | 擠壓×60、不等比×12（30.71~49.16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage2_1` | 非立方體 | 擠壓×60、不等比×12（30.71~49.16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage2_2` | 非立方體 | 擠壓×60、不等比×12（30.71~49.16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage2_3` | 非立方體 | 擠壓×60、不等比×12（30.71~49.16 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage3_0` | 非立方體 | 擠壓×60、不等比×12（19.88~31.84 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage3_1` | 非立方體 | 擠壓×90、不等比×18（19.88~31.84 texel/格） | 已修：16 texel/格；對齊 15 個元素、重設 90 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage3_2` | 非立方體 | 擠壓×60、不等比×12（19.88~31.84 texel/格） | 已修：16 texel/格；對齊 10 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `block/phase_lemon_leaves_stage3_3` | 非立方體 | 擠壓×90、不等比×18（19.88~31.84 texel/格） | 已修：16 texel/格；對齊 15 個元素、重設 90 面 UV；圖集重新烘焙 |
+| `block/plort_collector_tower` | 非立方體 | 半像素×204（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 52 個元素、重設 204 面 UV |
+| `block/plort_collector_tower_lv2` | 非立方體 | 半像素×216（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 56 個元素、重設 216 面 UV |
+| `block/plort_collector_tower_lv3` | 非立方體 | 半像素×240（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 64 個元素、重設 240 面 UV |
+| `block/plort_intake` | 非立方體 | 半像素×6（16~16 texel/格） | 已修：16 texel/格；對齊 1 個元素、重設 1 面 UV |
+| `block/pogofruit_leaves_stage2_0` | 非立方體 | 擠壓×48、不等比×8（45.71~64 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage2_1` | 非立方體 | 擠壓×48、不等比×8（45.71~64 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage2_2` | 非立方體 | 擠壓×48、不等比×8（45.71~64 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage2_3` | 非立方體 | 擠壓×48、不等比×8（45.71~64 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage3_0` | 非立方體 | 擠壓×48、不等比×8（29.57~41.45 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage3_1` | 非立方體 | 擠壓×72、不等比×12（29.57~41.45 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage3_2` | 非立方體 | 擠壓×48、不等比×8（29.57~41.45 texel/格） | 已修：16 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `block/pogofruit_leaves_stage3_3` | 非立方體 | 擠壓×72、不等比×12（29.57~41.45 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage2_0` | 非立方體 | 擠壓×64、不等比×28（33.1~307.69 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage2_1` | 非立方體 | 擠壓×64、不等比×28（33.1~307.69 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage2_2` | 非立方體 | 擠壓×64、不等比×28（33.1~307.69 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage2_3` | 非立方體 | 擠壓×64、不等比×28（33.1~307.69 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage3_0` | 非立方體 | 擠壓×64、不等比×28（21.43~200 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage3_1` | 非立方體 | 擠壓×96、不等比×42（21.43~200 texel/格） | 已修：16 texel/格；對齊 18 個元素、重設 108 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage3_2` | 非立方體 | 擠壓×64、不等比×28（21.43~200 texel/格） | 已修：16 texel/格；對齊 12 個元素、重設 72 面 UV；圖集重新烘焙 |
+| `block/polaricherry_leaves_stage3_3` | 非立方體 | 擠壓×96、不等比×42（21.43~200 texel/格） | 已修：16 texel/格；對齊 18 個元素、重設 108 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage2_0` | 非立方體 | 擠壓×204、不等比×20（42.67~68.38 texel/格） | 已修：16 texel/格；對齊 34 個元素、重設 204 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage2_1` | 非立方體 | 擠壓×204、不等比×20（42.67~68.38 texel/格） | 已修：16 texel/格；對齊 34 個元素、重設 204 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage2_2` | 非立方體 | 擠壓×204、不等比×20（42.67~68.38 texel/格） | 已修：16 texel/格；對齊 34 個元素、重設 204 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage2_3` | 非立方體 | 擠壓×204、不等比×20（42.67~68.38 texel/格） | 已修：16 texel/格；對齊 34 個元素、重設 204 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage3_0` | 非立方體 | 擠壓×204、不等比×20（27.63~44.26 texel/格） | 已修：16 texel/格；對齊 34 個元素、重設 204 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage3_1` | 非立方體 | 擠壓×306、不等比×30（27.63~44.26 texel/格） | 已修：16 texel/格；對齊 51 個元素、重設 306 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage3_2` | 非立方體 | 擠壓×204、不等比×20（27.63~44.26 texel/格） | 已修：16 texel/格；對齊 34 個元素、重設 204 面 UV；圖集重新烘焙 |
+| `block/pomegranite_leaves_stage3_3` | 非立方體 | 擠壓×306、不等比×30（27.63~44.26 texel/格） | 已修：16 texel/格；對齊 51 個元素、重設 306 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage2_0` | 非立方體 | 擠壓×100、不等比×72（29.41~49.77 texel/格） | 已修：16 texel/格；對齊 30 個元素、重設 180 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage2_1` | 非立方體 | 擠壓×100、不等比×72（29.41~49.77 texel/格） | 已修：16 texel/格；對齊 30 個元素、重設 180 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage2_2` | 非立方體 | 擠壓×100、不等比×72（29.41~49.77 texel/格） | 已修：16 texel/格；對齊 30 個元素、重設 180 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage2_3` | 非立方體 | 擠壓×100、不等比×72（29.41~49.77 texel/格） | 已修：16 texel/格；對齊 30 個元素、重設 180 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage3_0` | 非立方體 | 擠壓×100、不等比×72（19.05~32.19 texel/格） | 已修：16 texel/格；對齊 30 個元素、重設 180 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage3_1` | 非立方體 | 擠壓×150、不等比×108（19.05~32.19 texel/格） | 已修：16 texel/格；對齊 45 個元素、重設 270 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage3_2` | 非立方體 | 擠壓×100、不等比×72（19.05~32.19 texel/格） | 已修：16 texel/格；對齊 30 個元素、重設 180 面 UV；圖集重新烘焙 |
+| `block/prickle_pear_leaves_stage3_3` | 非立方體 | 擠壓×150、不等比×108（19.05~32.19 texel/格） | 已修：16 texel/格；對齊 45 個元素、重設 270 面 UV；圖集重新烘焙 |
+| `block/refinery_formed_body` | 非立方體 | 半像素×684（14.9~16.01 texel/格） | 已修：16 texel/格；對齊 337 個元素、重設 976 面 UV |
+| `block/refinery_formed_chimneys` | 非立方體 | 半像素×268（15.75~16.01 texel/格） | 已修：16 texel/格；對齊 102 個元素、重設 268 面 UV |
+| `block/scarecrow` | 非立方體 | 半像素×10（16~16 texel/格） | 已修：16 texel/格；對齊 1 個元素、重設 14 面 UV |
+| `block/silo_p1` | 非立方體 | 半像素×5（16~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 5 面 UV |
+| `block/silo_p2` | 非立方體 | 半像素×5（16~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 5 面 UV |
+| `block/silo_p3` | 非立方體 | 半像素×5（16~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 5 面 UV |
+| `block/silo_p4` | 非立方體 | 半像素×5（16~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 5 面 UV |
+| `block/silver_parsnip_crop_stage0` | 非立方體 | 擠壓×30、不等比×16（41.34~116.08 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/silver_parsnip_crop_stage1` | 非立方體 | 擠壓×30、不等比×16（30.71~46.42 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/silver_parsnip_crop_stage2` | 非立方體 | 擠壓×36、不等比×16（25~189.35 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/silver_parsnip_crop_stage3` | 非立方體 | 擠壓×36、不等比×16（21.51~59.26 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/slime_carrot_crop_stage0` | 非立方體 | 擠壓×30、不等比×8（47.24~128.86 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/slime_carrot_crop_stage1` | 非立方體 | 擠壓×30、不等比×8（35.14~49.05 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/slime_carrot_crop_stage2` | 非立方體 | 擠壓×36、不等比×8（28.61~214.05 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/slime_carrot_crop_stage3` | 非立方體 | 擠壓×36、不等比×8（24.59~61.54 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/slime_music_box_tower` | 非立方體 | 半像素×204（15.56~16.01 texel/格） | 已修：16 texel/格；對齊 52 個元素、重設 204 面 UV |
+| `block/sprinkler` | 非立方體 | 半像素×16（16~16 texel/格） | 已修：16 texel/格；對齊 11 個元素、重設 60 面 UV |
+| `block/star_bloom_flower` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/starlight_glow_shroom_blue` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/starlight_glow_shroom_pink` | 非立方體 | 拉伸×4、不等比×4、旋轉縮放×4（12.57~16 texel/格） | 已修：16 texel/格；對齊 0 個元素、重設 2 面 UV；拿掉 rescale，平面拉長到 16 寬。**已移交地形，不在這個 PR** |
+| `block/treasure_pod` | 非立方體 | 半像素×100、超出0~16×71（16~16 texel/格） | 已修：16 texel/格；對齊 20 個元素、重設 135 面 UV、超過 16 的元素切開 8 次 |
+| `block/turbo_tater_crop_stage0` | 非立方體 | 擠壓×18（39.46~47.54 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/turbo_tater_crop_stage1` | 非立方體 | 擠壓×18（29.3~35.16 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/turbo_tater_crop_stage2` | 非立方體 | 擠壓×18（23.85~28.62 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/turbo_tater_crop_stage3` | 非立方體 | 擠壓×18（20.51~24.62 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/water_lettuce_crop_stage0` | 非立方體 | 擠壓×22（30.94~33.76 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/water_lettuce_crop_stage1` | 非立方體 | 擠壓×22（22.99~25.08 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `block/water_lettuce_crop_stage2` | 非立方體 | 擠壓×22（18.71~20.41 texel/格） | 不改：使用者決定作物不動（block/veggie3d 與 crop 模型） |
+| `item/advanced_gordo_snare` | 物品（方塊模型） | 半像素×44（16~16 texel/格） | 已修（繼承父模型 `block/advanced_gordo_snare_baited`，隨它一起修） |
+| `item/beach_ball_3d` | 物品 | 擠壓×12（24~26.67 texel/格） | 已修：32 texel/格；對齊 1 個元素、重設 12 面 UV；圖集重新烘焙 |
+| `item/bomb_ball_3d` | 物品 | 擠壓×24、不等比×4（21.33~32 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 24 面 UV；圖集重新烘焙 |
+| `item/bouncy_ball_3d` | 物品 | 擠壓×6（24~24 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 6 面 UV；圖集重新烘焙 |
+| `item/charcoal_brick_3d` | 物品 | 擠壓×6（24~25.6 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 6 面 UV；圖集重新烘焙 |
+| `item/crystal_ball_3d` | 物品 | 擠壓×18、不等比×4（22.86~32 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 18 面 UV；圖集重新烘焙 |
+| `item/full_moon_3d` | 物品 | 擠壓×6（24~24 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 6 面 UV；圖集重新烘焙 |
+| `item/garden_dome` | 物品（方塊模型） | 半像素×61（15.97~16 texel/格） | 已修（繼承父模型 `block/garden_dome`，隨它一起修） |
+| `item/gilded_ginger_3d` | 物品 | 擠壓×8、不等比×8（16~80 texel/格） | 已修：32 texel/格；對齊 3 個元素、重設 34 面 UV；圖集重新烘焙 |
+| `item/gyro_top_3d` | 物品 | 擠壓×30（21.33~24 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 30 面 UV；圖集重新烘焙 |
+| `item/happy_plush_bread_loaf_3d` | 物品 | 擠壓×4、不等比×4（16~21.33 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 12 面 UV；圖集重新烘焙 |
+| `item/heart_beet_3d` | 物品 | 擠壓×36、不等比×8（26.67~35.56 texel/格） | 已修：32 texel/格；對齊 6 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `item/kookadoba_3d` | 物品 | 擠壓×6、不等比×4（16~20 texel/格） | 已修：32 texel/格；對齊 6 個元素、重設 31 面 UV；圖集重新烘焙 |
+| `item/master_gordo_snare` | 物品（方塊模型） | 半像素×44（16~16 texel/格） | 已修（繼承父模型 `block/master_gordo_snare_baited`，隨它一起修） |
+| `item/mint_mango_3d` | 物品 | 擠壓×18、不等比×8（20~32 texel/格） | 已修：32 texel/格；對齊 3 個元素、重設 18 面 UV；圖集重新烘焙 |
+| `item/moondew_nectar_3d` | 物品 | 擠壓×8、不等比×8（15.38~40 texel/格） | 已修：32 texel/格；對齊 4 個元素、重設 24 面 UV；圖集重新烘焙 |
+| `item/night_light_3d` | 物品 | 擠壓×54、不等比×10（20~26.67 texel/格） | 已修：32 texel/格；對齊 6 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `item/novice_gordo_snare` | 物品（方塊模型） | 半像素×44（16~16 texel/格） | 已修（繼承父模型 `block/novice_gordo_snare_baited`，隨它一起修） |
+| `item/nutrient_soil` | 物品（方塊模型） | 半像素×26（16~16 texel/格） | 已修（繼承父模型 `block/nutrient_soil`，隨它一起修） |
+| `item/oca_oca_3d` | 物品 | 擠壓×70、不等比×2（22.33~26.67 texel/格） | 已修：32 texel/格；對齊 15 個元素、重設 70 面 UV；圖集重新烘焙 |
+| `item/odd_onion_3d` | 物品 | 擠壓×40、不等比×24（17.78~32 texel/格） | 已修：32 texel/格；對齊 8 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `item/phase_lemon_3d` | 物品 | 拉伸×4、擠壓×10、不等比×6（13.33~21.33 texel/格） | 已修：32 texel/格；對齊 2 個元素、重設 30 面 UV；圖集重新烘焙 |
+| `item/plort_intake` | 物品（方塊模型） | 半像素×6（16~16 texel/格） | 已修（繼承父模型 `block/plort_intake`，隨它一起修） |
+| `item/pogofruit_3d` | 物品 | 擠壓×24、不等比×4（22.86~32 texel/格） | 已修：32 texel/格；對齊 3 個元素、重設 24 面 UV；圖集重新烘焙 |
+| `item/polaricherry_3d` | 物品 | 擠壓×32、不等比×14（17.14~160 texel/格） | 已修：32 texel/格；對齊 4 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `item/pomegranite_3d` | 物品 | 擠壓×102、不等比×10（20~32 texel/格） | 已修：32 texel/格；對齊 17 個元素、重設 102 面 UV；圖集重新烘焙 |
+| `item/power_cell_3d` | 物品 | 擠壓×24、不等比×4（24~32 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 24 面 UV；圖集重新烘焙 |
+| `item/prickle_pear_3d` | 物品 | 擠壓×50、不等比×36（14.55~24.62 texel/格） | 已修：32 texel/格；對齊 14 個元素、重設 90 面 UV；圖集重新烘焙 |
+| `item/puzzle_cube_3d` | 物品 | 擠壓×6（24~24 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 6 面 UV；圖集重新烘焙 |
+| `item/rocket_ship_3d` | 物品 | 擠壓×48、不等比×4（21.33~25.6 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 48 面 UV；圖集重新烘焙 |
+| `item/rubber_ducky_3d` | 物品 | 拉伸×8、不等比×12、擠壓×4（12.8~21.33 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `item/silo` | 物品（方塊模型） | 半像素×5（16~16 texel/格） | 已修（繼承父模型 `block/silo_p1`，隨它一起修） |
+| `item/silver_parsnip_3d` | 物品 | 擠壓×36、不等比×12（26.67~36.92 texel/格） | 已修：32 texel/格；對齊 3 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `item/slime_carrot_3d` | 物品 | 擠壓×36、不等比×4（30~36.92 texel/格） | 已修：32 texel/格；對齊 4 個元素、重設 36 面 UV；圖集重新烘焙 |
+| `item/sol_mate_3d` | 物品 | 拉伸×48、不等比×16（12.8~16 texel/格） | 已修：32 texel/格；對齊 8 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `item/spinner_toy_3d` | 物品 | 擠壓×24（21.33~24 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 24 面 UV；圖集重新烘焙 |
+| `item/sprinkler` | 物品（方塊模型） | 半像素×16（16~16 texel/格） | 已修（繼承父模型 `block/sprinkler`，隨它一起修） |
+| `item/stego_buddy_3d` | 物品 | 擠壓×22、不等比×18、拉伸×8（12.8~20 texel/格） | 已修：32 texel/格；對齊 4 個元素、重設 66 面 UV；圖集重新烘焙 |
+| `item/stuffed_chicken_3d` | 物品 | 擠壓×10、不等比×8、拉伸×2（13.33~21.33 texel/格） | 已修：32 texel/格；對齊 1 個元素、重設 60 面 UV；圖集重新烘焙 |
+| `item/stuffed_sheep_3d` | 物品 | 擠壓×12（21.33~21.33 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 54 面 UV；圖集重新烘焙 |
+| `item/trash_can_3d` | 物品 | 擠壓×18、不等比×6（21.33~32 texel/格） | 已修：32 texel/格；對齊 1 個元素、重設 18 面 UV；圖集重新烘焙 |
+| `item/treasure_pod` | 物品（方塊模型） | 半像素×100、超出0~16×71（16~16 texel/格） | 已修（繼承父模型 `block/treasure_pod`，隨它一起修） |
+| `item/turbo_tater_3d` | 物品 | 擠壓×18（21.33~25.6 texel/格） | 已修：32 texel/格；對齊 5 個元素、重設 18 面 UV；圖集重新烘焙 |
+| `item/vacpack_held` | 物品（方塊模型） | 超出0~16×24、半像素×26、拉伸×4、擠壓×4、不等比×4（11.43~22.4 texel/格） | 刪除：沒有物品定義使用；手持吸塵槍由 VacpackSpecialRenderer 程式繪製 |
+| `item/water_lettuce_3d` | 物品 | 擠壓×22（23.33~25.45 texel/格） | 已修：32 texel/格；對齊 5 個元素、重設 22 面 UV；圖集重新烘焙 |
+| `item/yarn_ball_3d` | 物品 | 擠壓×12、不等比×4（21.33~32 texel/格） | 已修：32 texel/格；對齊 0 個元素、重設 12 面 UV；圖集重新烘焙 |
+| `item/pufferfish_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙） |
+| `item/buzzy_bee_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙） |
+| `item/glow_worm_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙） |
+| `item/big_rock_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙） |
+| `item/disco_ball_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙） |
+| `item/cuberry_3d` | 物品 | 16 texel/格，和其他 3D 玩具（32）不一致 | 已修（隨共用圖集重新烘焙）；改用自己的貼圖 item/fruit3d/cuberry_3d（原本借 block/cuberry） |
+
+另外：`item/vacpack_held.json` 已刪除（見上表），`VacpackSpecialRenderer` 的註解仍以它的座標為參考，原檔可從 git 歷史取回。

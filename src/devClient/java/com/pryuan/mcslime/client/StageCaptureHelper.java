@@ -157,6 +157,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_models".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
@@ -268,6 +270,8 @@ public final class StageCaptureHelper {
             tickStageAuditAll(mc, server, t);
         } else if ("review_hyperlaunch".equals(CAPTURE_STAGE)) {
             tickStageHyperLaunch(mc, server, t);
+        } else if ("review_models".equals(CAPTURE_STAGE)) {
+            tickStageModels(mc, server, t);
         } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
             tickStageTerrainKit(mc, server, t);
         } else if ("review_shrine".equals(CAPTURE_STAGE)) {
@@ -3724,6 +3728,123 @@ public final class StageCaptureHelper {
             case 570 -> mc.stop();
             default -> { }
         }
+    }
+
+    // Partner：模型 UV／texel 密度審核（工法 G）。每段一排模型，排頭放一塊草方塊當原版像素大小的對照，
+    // 先拍斜 45° 再拍正面近照。方塊用 setblock（含 blockstate 變體），3D 物品用 item_display（"none"，放大 2 倍）。
+    // MCSLIME_CAPTURE_STAGE=review_models
+    // 排的格式：第一格是段名，其餘是 "tower:<方塊>:<等級>"、"block:<方塊[狀態]>"、"leaf:<樹葉[狀態]>"（懸空一格）、
+    // "item:<物品>"、"stack:<下方方塊>|<上方方塊>"（完整 id，檢查疊放接縫）。
+    private static final String[][] MODEL_REVIEW_ROWS = {
+            {"towers", "tower:plort_collector:1", "tower:plort_collector:2", "tower:plort_collector:3",
+                    "tower:auto_feeder:1", "tower:auto_feeder:3", "tower:slime_music_box:1"},
+            {"refinery", "block:refinery_base[facing=south,visual=core]", "block:refinery_base[facing=south,visual=chimney]",
+                    "block:harvester", "block:scarecrow"},
+            {"facilities", "block:garden_dome[facing=south]", "block:sprinkler", "block:plort_intake",
+                    "block:treasure_pod[facing=south]", "block:silo[facing=south,ports=1]", "block:silo[facing=south,ports=4]"},
+            {"soil_snares", "block:nutrient_soil[soil_level=0]", "block:nutrient_soil[soil_level=2]",
+                    "block:novice_gordo_snare", "block:novice_gordo_snare[baited=true]",
+                    "block:advanced_gordo_snare[baited=true]", "block:master_gordo_snare[baited=true]"},
+            {"eggs", "block:giant_egg[variant=0]", "block:giant_egg[variant=1]", "block:giant_egg[variant=2]",
+                    "block:giant_egg[variant=3]", "block:giant_egg[variant=4]", "block:giant_egg[variant=5]", "block:giant_egg[variant=6]"},
+            {"leaves_a", "leaf:cuberry_leaves[age=2]", "leaf:cuberry_leaves[age=3]", "leaf:mint_mango_leaves[age=2]",
+                    "leaf:mint_mango_leaves[age=3]", "leaf:pogofruit_leaves[age=2]", "leaf:pogofruit_leaves[age=3]"},
+            {"leaves_b", "leaf:phase_lemon_leaves[age=2]", "leaf:phase_lemon_leaves[age=3]", "leaf:polaricherry_leaves[age=2]",
+                    "leaf:polaricherry_leaves[age=3]", "leaf:pomegranite_leaves[age=2]", "leaf:pomegranite_leaves[age=3]"},
+            {"leaves_c", "leaf:prickle_pear_leaves[age=2]", "leaf:prickle_pear_leaves[age=3]", "leaf:kookadoba_leaves[age=1]",
+                    "leaf:kookadoba_leaves[age=3]", "block:kookadoba_sapling"},
+            {"items_fruit", "item:pogofruit", "item:mint_mango", "item:phase_lemon", "item:polaricherry", "item:pomegranite",
+                    "item:prickle_pear", "item:kookadoba", "item:moondew_nectar", "item:cuberry"},
+            {"items_veggie", "item:heart_beet", "item:oca_oca", "item:odd_onion", "item:silver_parsnip", "item:slime_carrot",
+                    "item:turbo_tater", "item:water_lettuce", "item:gilded_ginger"},
+            {"items_toy_a", "item:beach_ball", "item:bomb_ball", "item:bouncy_ball", "item:charcoal_brick", "item:crystal_ball",
+                    "item:full_moon", "item:gyro_top", "item:happy_plush_bread_loaf", "item:night_light"},
+            {"items_toy_b", "item:power_cell", "item:puzzle_cube", "item:rocket_ship", "item:rubber_ducky", "item:sol_mate",
+                    "item:spinner_toy", "item:stego_buddy", "item:stuffed_chicken", "item:stuffed_sheep"},
+            {"items_toy_c", "item:trash_can", "item:yarn_ball", "item:pufferfish", "item:buzzy_bee", "item:glow_worm",
+                    "item:big_rock", "item:disco_ball"},
+    };
+
+    private static double modelRowStep(String[] row) { return row[1].startsWith("item:") ? 1.25 : 2.0; }
+    private static double modelRowZ(int r) { return -6.0 - (r % 11) * 9.0; }   // 兩欄，每欄 11 排，都在出生點附近的已載入區塊
+    private static int modelRowX(int r) { return (r / 11) * 24; }
+
+    private static void modelCmd(IntegratedServer server, String cmd) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
+    }
+
+    private static void buildModelReviewScene(IntegratedServer server) {
+        ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+        p.getInventory().setItem(0, net.minecraft.world.item.ItemStack.EMPTY);
+        for (String rule : new String[]{"randomTickSpeed", "random_tick_speed"}) modelCmd(server, "gamerule " + rule + " 0");
+        int g = groundY;
+        for (int r = 0; r < MODEL_REVIEW_ROWS.length; r++) {
+            String[] row = MODEL_REVIEW_ROWS[r];
+            int z = (int) modelRowZ(r);
+            double step = modelRowStep(row);
+            int x0 = modelRowX(r);
+            modelCmd(server, "setblock " + (x0 - 2) + " " + g + " " + z + " minecraft:grass_block");   // 原版像素大小對照
+            for (int i = 1; i < row.length; i++) {
+                String[] spec = row[i].split(":", 2);
+                double x = x0 + (i - 1) * step;
+                int bx = (int) Math.floor(x);
+                switch (spec[0]) {
+                    case "tower" -> {
+                        String[] t = spec[1].split(":");
+                        String base = "mcslime:" + t[0] + "[facing=south,tier=" + t[1] + ",part=";
+                        modelCmd(server, "setblock " + bx + " " + g + " " + z + " " + base + "lower]");
+                        modelCmd(server, "setblock " + bx + " " + (g + 1) + " " + z + " " + base + "middle]");
+                        modelCmd(server, "setblock " + bx + " " + (g + 2) + " " + z + " " + base + "upper]");
+                    }
+                    case "stack" -> {
+                        String[] st = spec[1].split("\\|");
+                        modelCmd(server, "setblock " + bx + " " + g + " " + z + " " + st[0]);
+                        modelCmd(server, "setblock " + bx + " " + (g + 1) + " " + z + " " + st[1]);
+                    }
+                    case "leaf" -> modelCmd(server, "setblock " + bx + " " + (g + 1) + " " + z + " mcslime:" + spec[1]);
+                    case "block" -> modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
+                    case "item" -> modelCmd(server, String.format(java.util.Locale.ROOT,
+                            "summon minecraft:item_display %.3f %.3f %.3f {item:{id:\"mcslime:%s\",count:1},item_display:\"none\","
+                                    + "transformation:{left_rotation:[0f,0.2588f,0f,0.9659f],right_rotation:[0f,0f,0f,1f],"
+                                    + "translation:[0f,0f,0f],scale:[2f,2f,2f]}}", x + 0.5, g + 1.0, z + 0.5, spec[1]));
+                    default -> { }
+                }
+            }
+        }
+    }
+
+    /** Two shots per row (3/4 view, then a straight close-up), 24 ticks apart so chunks and models settle. */
+    private static void tickStageModels(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> buildModelReviewScene(server));
+        }
+        int k = t - 40;
+        if (k < 0 || k % 24 != 0) return;
+        int shot = k / 24;
+        if (shot > 0) {   // 上一個鏡位已經穩定 24 tick，先拍它
+            int pr = (shot - 1) / 2;
+            grab(mc, "models_" + String.format(java.util.Locale.ROOT, "%02d_", pr) + MODEL_REVIEW_ROWS[pr][0]
+                    + ((shot - 1) % 2 == 0 ? "_angle.png" : "_close.png"));
+        }
+        int r = shot / 2;
+        if (r >= MODEL_REVIEW_ROWS.length) {
+            mc.stop();
+            return;
+        }
+        String[] row = MODEL_REVIEW_ROWS[r];
+        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:");
+        double cx = modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
+        double z = modelRowZ(r);
+        double ty = groundY + (tall ? 1.5 : 0.6);
+        boolean close = shot % 2 == 1;
+        double dist = (tall ? 9.0 : 6.5) * (close ? 0.75 : 1.0);
+        double dx = close ? 0.0 : dist * 0.45;
+        double dz = close ? dist : dist * 0.9;
+        double dy = close ? 1.2 : 2.6;
+        float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));   // 朝向 (-dx, -dz)
+        float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        setCamera(server, cx + 0.5 + dx, ty + dy - 1.62, z + 0.5 + dz, yaw, pitch);
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {
