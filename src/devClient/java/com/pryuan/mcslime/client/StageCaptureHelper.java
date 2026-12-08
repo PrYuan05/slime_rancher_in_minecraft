@@ -51,7 +51,7 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -134,7 +134,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioAngles(server));
             } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
-            } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
+            } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
@@ -239,6 +239,8 @@ public final class StageCaptureHelper {
             tickStageHop(mc, server, t);
         } else if ("review_slope".equals(CAPTURE_STAGE)) {
             tickStageSlope(mc, server, t);
+        } else if ("review_ambience".equals(CAPTURE_STAGE)) {
+            tickStageAmbience(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -1972,6 +1974,61 @@ public final class StageCaptureHelper {
     }
 
     // Partner：真空槍吸物品進槍（不進背包）、吸方塊、HUD 卡片在原版快捷欄上方，-Dmcslime.captureStage=review_vacblock
+    /**
+     * Zone ambience check (real worldgen): visits each zone's surface, then goes 20 blocks underground, logging
+     * {@link ZoneAmbienceClient#debugState()} so the cross-fades between zone beds and the underground bed show up.
+     */
+    private static void tickStageAmbience(Minecraft mc, IntegratedServer server, int t) {
+        final int step = 100;
+        if (t == 5) server.execute(() -> {
+            server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < REAL_BIOMES.length; i++) {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, McSlimeMod.id(REAL_BIOMES[i]));
+                var found = level.findClosestBiome3d(h -> h.is(key), BlockPos.ZERO.atY(64), 6400, 32, 64);
+                realBiomePos[i] = found == null ? null : found.getFirst();
+                McSlimeMod.LOGGER.info("[Ambience] {} -> {}", REAL_BIOMES[i], realBiomePos[i]);
+            }
+        });
+        if (t < 20) return;
+        int i = (t - 20) / step;
+        int local = (t - 20) % step;
+        if (i > REAL_BIOMES.length) {
+            mc.stop();
+            return;
+        }
+        if (local == 0) {
+            // 0..4: surface of each zone; 5: back in the first zone, 20 blocks under its surface
+            int idx = i < REAL_BIOMES.length ? i : 0;
+            BlockPos at = realBiomePos[idx];
+            if (at == null) return;
+            boolean under = i == REAL_BIOMES.length;
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                level.getChunk(at.getX() >> 4, at.getZ() >> 4);   // generate it first
+                // Scan for the real top block: the archipelago kit writes terrain after the heightmap is built.
+                int top = level.getMaxY();
+                while (top > level.getMinY() && level.getBlockState(new BlockPos(at.getX(), top, at.getZ())).isAir()) top--;
+                double y = under ? top - 20 : top + 2;
+                setCamera(server, at.getX() + 0.5, y, at.getZ() + 0.5, 0.0F, 10.0F);
+                McSlimeMod.LOGGER.info("[Ambience] t={} go {} {} at y={}", t, REAL_BIOMES[idx], under ? "UNDERGROUND" : "surface", y);
+            });
+        }
+        if (local % 10 == 5) McSlimeMod.LOGGER.info("[Ambience] t={} {}", t, ZoneAmbienceClient.debugState());
+        if (local == 60) server.execute(() -> {
+            ServerLevel level = server.overworld();
+            BlockPos eye = BlockPos.containing(server.getPlayerList().getPlayers().getFirst().getEyePosition());
+            StringBuilder col = new StringBuilder();
+            for (int dy = 0; dy <= 40; dy++) {
+                var st = level.getBlockState(eye.above(dy));
+                if (!st.isAir()) col.append(" +").append(dy).append('=').append(st.getBlock().getDescriptionId());
+            }
+            McSlimeMod.LOGGER.info("[Ambience] t={} eye={} sky={} biome={} above:{}", t, eye,
+                    level.getBrightness(net.minecraft.world.level.LightLayer.SKY, eye),
+                    level.getBiome(eye).unwrapKey().map(k -> k.identifier().toString()).orElse("?"), col);
+        });
+    }
+
     /** Live suction-hum instance (captured from the sound listener) and its last logged state. */
     private static net.minecraft.client.resources.sounds.SoundInstance vacSoundLoop = null;
     private static int vacSoundEndCount = 0;
