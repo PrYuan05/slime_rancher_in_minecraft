@@ -151,6 +151,7 @@ public final class TerrainKitBuilder {
         m.put(Mat.GLACIER_STONE, McSlimeBlocks.ICY_GLACIER_STONE.get().defaultBlockState());
         m.put(Mat.SPRUCE_LOG, Blocks.SPRUCE_LOG.defaultBlockState());
         m.put(Mat.FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
+        m.put(Mat.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
 
         // route A M2 (blueprint 1.2): no bare vanilla / dyed-terracotta ground on Ember Valley and Powderfall any more;
         // these override the entries above (later puts win). Starlight's own rocks wait for M3.

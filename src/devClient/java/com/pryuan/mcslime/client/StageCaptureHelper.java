@@ -4021,7 +4021,7 @@ public final class StageCaptureHelper {
         int px = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.VAULT_PIVOT_X;
         int pz = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.VAULT_PIVOT_Z;
         int fy = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.VAULT_FLOOR_Y;
-        int face = pz - 24;
+        int face = pz - 28;
         var cmd = (java.util.function.Consumer<String>) c -> server.execute(() -> server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack().withSuppressedOutput(), c));
         switch (i) {
@@ -4043,7 +4043,11 @@ public final class StageCaptureHelper {
                 if (local == M2_STEP - 20) grab(mc, "route_a_m2_02_from_platform.png");
             }
             case 2 -> {   // from inside the mouth, looking out through the curtain
-                if (local == 0) setCamera(server, px - 0.5, fy + 1, face + 6.5, 180, 4);
+                if (local == 0) setCamera(server, px + 0.5, fy + 1, face + 7.5, 180, 2);
+                if (local == M2_STEP - 30) server.execute(() -> {
+                    ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+                    McSlimeMod.LOGGER.info("[RouteA2] curtain shot camera {} look {}", pl.position(), pl.getLookAngle());
+                });
                 if (local == M2_STEP - 20) grab(mc, "route_a_m2_03_curtain_inside.png");
             }
             case 3 -> {   // the hub and the three-statue room behind it
@@ -4055,8 +4059,11 @@ public final class StageCaptureHelper {
                     }
                     McSlimeMod.LOGGER.info("[RouteA2] vault statue {}", st == null ? "none" : st.toShortString());
                     double tx = st == null ? px + 9 : st.getX() + 0.5, tz = st == null ? pz + 9 : st.getZ() + 0.5;
-                    float yaw = (float) Math.toDegrees(Math.atan2(-(tx - (px + 0.5)), tz - (pz + 0.5)));
-                    setCamera(server, px + 0.5, fy + 2.5, pz + 0.5, yaw, 12);
+                    // stand across the cavern from the statues, so the shot shows the cave around them
+                    double ux = tx - (px + 0.5), uz = tz - (pz + 0.5), ul = Math.max(1e-3, Math.hypot(ux, uz));
+                    double cx = px + 0.5 - ux / ul * 9, cz = pz + 0.5 - uz / ul * 9;
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+                    setCamera(server, cx, fy + 3, cz, yaw, 8);
                 });
                 if (local == M2_STEP - 20) grab(mc, "route_a_m2_04_vault_statues.png");
             }

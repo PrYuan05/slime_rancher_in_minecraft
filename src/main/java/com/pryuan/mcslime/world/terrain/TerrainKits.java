@@ -868,7 +868,7 @@ public final class TerrainKits {
         // ---- the waterfall vault cliff (route A M2, blueprint 1.1-4)
 
         /** Mesa half-sizes around the vault pivot; its north face is where the cave mouth opens. */
-        static final int VAULT_FACE = 24, MOUTH_W = 6, MOUTH_H = 7, CURTAIN_W = 7, SPRING_BACK = 3;
+        static final int VAULT_FACE = 28, CURTAIN_W = 7, SPRING_BACK = 3;
         /** Jump platform: its centre this far north of the face, its top this far below the mouth floor. */
         static final int PLATFORM_OUT = 16, PLATFORM_DROP = 16;
 
@@ -878,9 +878,10 @@ public final class TerrainKits {
         /**
          * Raises the cliff of the three-statue vault ({@code ev_waterfall_vault}), whose 18x18 room the world places
          * at a fixed height with its corner on the pivot ({@code pivotX}, {@code pivotZ}) and its floor block at local
-         * {@code floor}, turned any of four ways. The kit builds a mesa over every turn, a 6 wide, 7 tall cave mouth
-         * in its north face with a tunnel to a hub on the pivot (which opens into the room's corner whichever way it
-         * turned), a 7 wide spring three blocks back from the lip whose water falls as a curtain in front of the
+         * {@code floor}, turned any of four ways. The room's own box walls are ignored (processor list
+         * {@code mcslime:ev_waterfall_vault}): the kit carves a natural cavern around the pivot that holds the room's
+         * statues, door and portal whichever way it turned, reached by a winding tunnel from a 7 wide, 7 tall arch in
+         * the mesa's north face; a 7 wide spring three blocks back from the lip whose water falls as a curtain in front of the
          * mouth into a plunge pool, and a jump platform 16 out from the face, 16 below the mouth: too high for the
          * plain jetpack (12), easy with the Refinery booster (24).
          */
@@ -895,17 +896,17 @@ public final class TerrainKits {
         boolean nearVault(double x, double z) {
             if (Double.isNaN(vaultX)) return false;
             double dx = x - vaultX, dz = z - vaultZ;
-            return Math.abs(dx) < 52 && dz > -84 && dz < 44;
+            return Math.abs(dx) < 56 && dz > -100 && dz < 48;
         }
 
         /** Mesa norm: at most 1 on the mesa top; its north face runs straight for 14 either side of the mouth. */
         private double mesaNorm(double dx, double dz) {
-            return Math.pow(Math.pow(Math.abs(dx) / 28.0, 4) + Math.pow(Math.abs(dz - 2) / 26.5, 4), 0.25);
+            return Math.pow(Math.pow(Math.abs(dx) / 31.0, 4) + Math.pow(Math.abs(dz - 1) / 29.5, 4), 0.25);
         }
 
         /** 1 on the sheer stretch of the north face around the mouth, 0 elsewhere. */
         private double sheer(double dx, double dz) {
-            return smoothstep(14, 8, Math.abs(dx)) * smoothstep(-10, -18, dz);
+            return smoothstep(14, 8, Math.abs(dx)) * smoothstep(-VAULT_FACE + 14, -VAULT_FACE + 6, dz);
         }
 
         /** Mesa top block: two layers of rock over the room's roof (floor + 11). */
@@ -926,7 +927,7 @@ public final class TerrainKits {
         double vaultSite(double x, double z, double kit) {
             if (!nearVault(x, z)) return kit;
             double dx = x - vaultX, dz = z - vaultZ;
-            double bd = Math.hypot(dx, (dz + 36) * 0.9);
+            double bd = Math.hypot(dx, (dz + VAULT_FACE + 12) * 0.9);
             double bowl = lerp(vaultBowlTop() + 1, kit, smoothstep(18, 44, bd));
             double sh = sheer(dx, dz);
             double m = mesaNorm(dx, dz) + 0.07 * n2.fbm(x + 5, z - 9, 18, 2) * (1 - sh);
@@ -937,22 +938,69 @@ public final class TerrainKits {
         }
 
         private boolean inPool(int dx, int dz) {
-            double ex = dx / 10.0, ez = (dz + 31) / 6.5;
+            double ex = dx / 10.0, ez = (dz + VAULT_FACE + 7) / 6.5;
             return dz <= -VAULT_FACE - 1 && ex * ex + ez * ez <= 1;
         }
 
-        /** What the vault cliff hollows out of solid rock: the mouth, tunnel and hub, the spring and the pool. */
+        /** Cavern radius around the pivot: wide enough for the room's statues, door, portal and Gordos in all four turns. */
+        static final double CAVERN_R = 22;
+        /** Radius of the flat, open floor around the pivot: the room's furthest piece (its portal) is 16.6 out. */
+        static final double STAGE_R = 17.5;
+
+        /**
+         * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
+         * The room's floor block stays flat rock (statues and portal stand on it) and two layers of roof stay under
+         * the mesa top.
+         */
         Mat vaultVolume(int x, int y, int z) {
             int dx = (int) Math.round(x - vaultX), dz = (int) Math.round(z - vaultZ), f = vaultFloor;
-            boolean mouthY = y >= f + 1 && y <= f + MOUTH_H;
-            if (mouthY && dx >= -MOUTH_W / 2 && dx < MOUTH_W / 2 && dz >= -VAULT_FACE - 3 && dz <= 0) return Mat.AIR;   // mouth + tunnel
-            if (mouthY && Math.abs(dx) <= 4 && Math.abs(dz) <= 4) return Mat.AIR;                                  // hub on the pivot
             if (y == vaultMesaTop() && Math.abs(dx) <= CURTAIN_W / 2) {
                 if (dz >= -VAULT_FACE && dz < -VAULT_FACE + SPRING_BACK) return Mat.AIR;   // the channel to the lip
                 if (dz == -VAULT_FACE + SPRING_BACK) return Mat.WATER;                    // the spring
             }
             if (y > vaultBowlTop() - 4 && y <= vaultBowlTop() && inPool(dx, dz)) return Mat.WATER;
-            return null;
+            if (y <= f || y > f + 11) return null;
+            return vaultTunnel(dx, y - f, dz) || vaultCavern(dx, y - f, dz) ? Mat.AIR : null;
+        }
+
+        /**
+         * The way in, carved like vanilla's old worm carver: an arch-section tube whose centre line and radius wander
+         * along its length. At the face it is a clean natural arch (7 wide at the floor, 3 at the top, 7 tall) behind the curtain;
+         * the deeper it runs the more its walls are roughened by 3D noise. {@code ly} is the height above the floor block.
+         */
+        boolean vaultTunnel(int dx, int ly, int dz) {
+            int face = -VAULT_FACE;
+            if (dz < face - 3 || dz > face + 14) return false;
+            double t = smoothstep(face + 1, face + 7, dz);               // 0 at the mouth, 1 inside
+            double cx = t * 3.0 * n2.noise(dz / 6.0, 4.1);               // the centre line wanders sideways ...
+            double cy = 2.5 + t * 1.0 * n.noise(dz / 6.0, 7.3);          // ... and up and down
+            double rh = 3.6 + t * 2.4 * (0.5 + 0.5 * n2.noise(dz / 4.0, 1.7));   // and swells and pinches
+            double rv = 5.5 + t * 1.0 * n.noise(dz / 5.0, 9.9);
+            double u = (dx - cx) / rh, v = (ly + 0.5 - cy) / rv;          // an ellipse whose lower part the floor cuts off: an arch
+            double d = u * u + v * v + t * 0.5 * n.noise((vaultX + dx) / 4.0, ly / 3.0, (vaultZ + dz) / 4.0);
+            return d < 1;
+        }
+
+        /**
+         * The vault itself, carved like vanilla's "cheese" noise caves: a domed cavern around the pivot whose outline
+         * is a warped ellipse bent by 3D noise, a floor that is flat where the room's pieces stand and rises in rubble
+         * slopes toward the walls, a lumpy roof and stalactites hanging from it.
+         */
+        boolean vaultCavern(int dx, int ly, int dz) {
+            if (dz < -VAULT_FACE + 4) return false;                      // keep the north face whole around the mouth
+            double wx = vaultX + dx, wz = vaultZ + dz;
+            double warpX = 3.0 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.0 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
+            double r = dz < 0 ? CAVERN_R - 2 : CAVERN_R;                  // a little shallower toward the face
+            double e = Math.hypot(dx + warpX, dz + warpZ) / r + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0);
+            boolean stage = Math.hypot(dx, dz) <= STAGE_R;               // where the room's pieces may stand: always open
+            if (e >= 1 && !stage) return false;
+            double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
+            if (ly < Math.floor(1 + rubble)) return false;
+            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0);
+            double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
+            if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
+            if (stage) roof = Math.max(roof, 5);                          // headroom over the statues, door, portal and Gordos
+            return ly + 0.5 < Math.min(roof, 10.5);
         }
 
         @Override
@@ -1038,8 +1086,50 @@ public final class TerrainKits {
             return s;
         }
 
+        /** True for open air of the vault cave (mouth, tunnel or cavern); {@code ly} is the height above the floor block. */
+        boolean vaultCave(int dx, int ly, int dz) {
+            return ly >= 1 && ly <= 11 && (vaultTunnel(dx, ly, dz) || vaultCavern(dx, ly, dz));
+        }
+
+        /**
+         * Lights and plants of the vault cave, the way vanilla dresses its caves with glow lichen and moss: clusters of
+         * amber shroomlight grow in the roof and, more sparsely, in the walls and tunnel, so the cavern is lit from
+         * above; teal tufts root on the rubble slopes. The flat stage where the room's pieces stand stays bare.
+         */
+        void vaultDecor(Sculpt s) {
+            int f = vaultFloor, vx = (int) vaultX, vz = (int) vaultZ;
+            int xa = Math.max(s.x0, vx - 30), xb = Math.min(s.x1, vx + 30);
+            int za = Math.max(s.z0, vz - VAULT_FACE - 4), zb = Math.min(s.z1, vz + 30);
+            for (int x = xa; x <= xb; x++) {
+                for (int z = za; z <= zb; z++) {
+                    int dx = x - vx, dz = z - vz;
+                    if (dz < -VAULT_FACE + 2) continue;                    // keep the arch behind the curtain clean
+                    for (int ly = 1; ly <= 11; ly++) {
+                        int y = f + ly;
+                        boolean air = vaultCave(dx, ly, dz);
+                        if (air) {
+                            if (ly <= 4 && Math.hypot(dx, dz) > STAGE_R + 0.5 && !vaultCave(dx, ly - 1, dz)
+                                    && s.get(x, y, z) == Mat.AIR && s.get(x, y - 1, z).solid() && hash(61, x, z) < 0.2) s.set(x, y, z, Mat.WARPED_ROOTS);
+                            continue;
+                        }
+                        if (!s.get(x, y, z).solid()) continue;
+                        double v = n.noise(x / 2.6, y / 2.6, z / 2.6);
+                        boolean roof = vaultCave(dx, ly - 1, dz);
+                        boolean wall = ly >= 2 && (vaultCave(dx + 1, ly, dz) || vaultCave(dx - 1, ly, dz)
+                                || vaultCave(dx, ly, dz + 1) || vaultCave(dx, ly, dz - 1));
+                        // one small cluster on a jittered 6x6 grid keeps the light even; the noise adds the patches
+                        int gx = Math.floorDiv(x, 6), gz = Math.floorDiv(z, 6);
+                        int jx = gx * 6 + (int) (hash(62, gx, gz) * 6), jz = gz * 6 + (int) (hash(63, gx, gz) * 6);
+                        boolean seedCol = Math.abs(x - jx) + Math.abs(z - jz) <= 1;
+                        if (roof && (v > 0.3 || seedCol) || wall && !roof && v > 0.5) s.set(x, y, z, Mat.SHROOMLIGHT);
+                    }
+                }
+            }
+        }
+
         @Override
         void decorate(Sculpt s) {
+            if (!Double.isNaN(vaultX)) vaultDecor(s);
 
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
                 if (nearVault(x, z)) return;

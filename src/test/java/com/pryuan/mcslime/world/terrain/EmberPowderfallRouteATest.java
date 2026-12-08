@@ -25,7 +25,7 @@ class EmberPowderfallRouteATest {
         ember = ((EmberValley) TerrainKits.Zone.EMBER_VALLEY.field(SEED))
                 .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150)
                 .withVault(PX, PZ, F);
-        world = ember.sculpt(PX - 40, PZ - 70, PX + 40, PZ + 40, null);
+        world = ember.sculpt(PX - 44, PZ - 80, PX + 44, PZ + 44, null);
     }
 
     private static Mat at(int dx, int y, int dz) {
@@ -33,46 +33,162 @@ class EmberPowderfallRouteATest {
     }
 
     @Test
-    void caveMouthIsSixWideSevenTallInTheSheerNorthFace() {
+    void caveMouthIsANaturalArchAtLeastSixWideAndSevenTallInTheSheerNorthFace() {
         int face = -EmberValley.VAULT_FACE;
-        for (int dx = -3; dx <= 2; dx++) {
-            for (int y = F + 1; y <= F + 7; y++) assertEquals(Mat.AIR, at(dx, y, face), "mouth not open at dx " + dx + " y " + y);
-            assertTrue(at(dx, F, face).solid(), "mouth has no floor at dx " + dx);
-            assertTrue(at(dx, F + 8, face).solid(), "mouth taller than 7 at dx " + dx);
-        }
-        assertTrue(at(-4, F + 3, face).solid() && at(3, F + 3, face).solid(), "mouth wider than 6");
-        // the face is sheer: rock from the bowl to the lip on both sides of the mouth
+        int floorW = 0, mid = 0;
+        for (int dx = -6; dx <= 6; dx++) if (at(dx, F + 1, face) == Mat.AIR) floorW++;
+        for (int y = F + 1; y <= F + 12; y++) if (at(0, y, face) == Mat.AIR) mid++;
+        assertTrue(floorW >= 6 && floorW <= 8, "mouth " + floorW + " wide at the floor");
+        assertEquals(7, mid, "mouth height at its centre");
+        int topW = 0;
+        for (int dx = -6; dx <= 6; dx++) if (at(dx, F + 7, face) == Mat.AIR) topW++;
+        assertTrue(topW < floorW, "mouth is a box, not an arch (" + topW + " wide at the top)");
+        for (int dx = -3; dx <= 3; dx++) assertTrue(at(dx, F, face).solid(), "mouth has no floor at dx " + dx);
+        // the face is sheer and whole: rock from the bowl to the lip except the arch
         for (int y = ember.vaultBowlTop() + 1; y <= ember.vaultMesaTop(); y++) {
-            assertTrue(at(-6, y, face).solid() && at(5, y, face).solid(), "face not sheer at y " + y);
-            assertFalse(at(-6, y, face - 1).solid(), "face overhung at y " + y);
+            for (int dx : new int[]{-12, -6, 6, 12}) {
+                assertTrue(at(dx, y, face).solid(), "face broken at dx " + dx + " y " + y);
+                if (Math.abs(dx) <= 6) assertFalse(at(dx, y, face - 1).solid(), "face not sheer at dx " + dx + " y " + y);
+            }
+        }
+    }
+
+    /** Positions of the room's statues, door, portal and Gordos (template x, z), turned all four ways around the pivot. */
+    private static int[][] roomPieces() {
+        int[][] base = {{5, 7}, {9, 7}, {13, 7}, {9, 11}, {9, 14}, {4, 3}, {13, 3}};
+        int[][] out = new int[base.length * 4][];
+        for (int i = 0; i < base.length; i++) {
+            int x = base[i][0], z = base[i][1];
+            out[i * 4] = new int[]{x, z};
+            out[i * 4 + 1] = new int[]{-z, x};
+            out[i * 4 + 2] = new int[]{-x, -z};
+            out[i * 4 + 3] = new int[]{z, -x};
+        }
+        return out;
+    }
+
+    @Test
+    void everyPieceOfTheRoomStandsOnFlatRockWithHeadroomWhicheverWayItTurns() {
+        for (int[] p : roomPieces()) {
+            assertTrue(at(p[0], F, p[1]).solid(), "no floor under a room piece at " + p[0] + "," + p[1]);
+            for (int y = F + 1; y <= F + 4; y++) assertEquals(Mat.AIR, at(p[0], y, p[1]), "room piece at " + p[0] + "," + p[1] + " buried at y " + y);
+        }
+    }
+
+    /** The room's floor decor (Gordo light rings, lanterns, amethyst), template x, z: each needs rock under it and air over it. */
+    private static final int[][] ROOM_DECOR = {{1, 3}, {7, 3}, {4, 0}, {4, 6}, {2, 1}, {6, 1}, {2, 5}, {6, 5},
+            {10, 3}, {16, 3}, {13, 0}, {13, 6}, {11, 1}, {15, 1}, {11, 5}, {15, 5}, {7, 13}, {11, 13}, {7, 7}, {11, 7}};
+
+    @Test
+    void theRoomsDecorAndLightsLandOnTheBareStageWhicheverWayItTurns() {
+        for (int[] p : ROOM_DECOR) {
+            int x = p[0], z = p[1];
+            for (int[] q : new int[][]{{x, z}, {-z, x}, {-x, -z}, {z, -x}}) {
+                assertTrue(at(q[0], F, q[1]).solid(), "no floor under room decor at " + q[0] + "," + q[1]);
+                assertEquals(Mat.AIR, at(q[0], F + 1, q[1]), "room decor at " + q[0] + "," + q[1] + " lands in " + at(q[0], F + 1, q[1]));
+            }
         }
     }
 
     @Test
-    void tunnelRunsFromTheMouthToTheHubOnTheVaultCorner() {
-        for (int dz = -EmberValley.VAULT_FACE; dz <= 0; dz++) {
-            assertEquals(Mat.AIR, at(0, F + 1, dz), "tunnel blocked at dz " + dz);
-            assertEquals(Mat.AIR, at(-3, F + 7, dz), "tunnel blocked at dz " + dz);
-        }
-        // the hub opens into the room's corner (template offset 2,2 inward) whichever way the room turns
-        for (int sx = -1; sx <= 1; sx += 2) {
-            for (int sz = -1; sz <= 1; sz += 2) assertEquals(Mat.AIR, at(3 * sx, F + 2, 3 * sz), "hub misses the corner " + sx + "," + sz);
-        }
-    }
-
-    @Test
-    void theRoomSitsInSolidRockUnderTheMesaWhicheverWayItTurns() {
-        int stray = 0;
-        for (int dx = -17; dx <= 17; dx++) {
-            for (int dz = -17; dz <= 17; dz++) {
-                boolean carved = (dx >= -3 && dx <= 2 && dz <= 0) || (Math.abs(dx) <= 4 && Math.abs(dz) <= 4);
-                for (int y = F; y <= F + 13; y++) {
-                    boolean hollow = carved && y >= F + 1 && y <= F + 7;
-                    if (!hollow && !at(dx, y, dz).solid()) stray++;
+    void theCaveIsLitByShroomlightInItsRoofAndWalls() {
+        java.util.List<int[]> lights = new java.util.ArrayList<>();
+        for (int dx = -40; dx <= 40; dx++)
+            for (int dz = -EmberValley.VAULT_FACE - 2; dz <= 40; dz++)
+                for (int y = F; y <= F + 12; y++)
+                    if (at(dx, y, dz) == Mat.SHROOMLIGHT) lights.add(new int[]{dx, y, dz});
+        int floor = 0, lit = 0, worst = 0;
+        for (int dx = -30; dx <= 30; dx++) {
+            for (int dz = -EmberValley.VAULT_FACE; dz <= 30; dz++) {
+                for (int y = F + 1; y <= F + 6; y++) {
+                    if (at(dx, y, dz) == Mat.AIR && at(dx, y - 1, dz).solid() && ember.vaultCave(dx, y - F, dz)) {
+                        int best = 99;
+                        for (int[] l : lights) best = Math.min(best, Math.abs(l[0] - dx) + Math.abs(l[1] - y) + Math.abs(l[2] - dz));
+                        floor++;
+                        if (best <= 10) lit++;
+                        worst = Math.max(worst, best);
+                        break;
+                    }
                 }
             }
         }
-        assertEquals(0, stray, "open voxels where the room's walls and roof must meet rock");
+        System.out.println("vault cave: " + lights.size() + " shroomlights, " + lit + "/" + floor + " floor cells within 10, worst " + worst);
+        assertTrue(lights.size() >= 40, "only " + lights.size() + " lights in the cave");
+        assertTrue(lit >= floor * 0.9, "only " + lit + " of " + floor + " cave floor cells within 10 of a light");
+        assertTrue(worst <= 13, "a cave floor cell is " + worst + " from the nearest light");
+    }
+
+    @Test
+    void theTunnelLeadsFromTheMouthIntoTheCavern() {
+        // walkable flood fill: air with headroom 2 over rock, stepping at most 1 up or down
+        int face = -EmberValley.VAULT_FACE;
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        q.add(new int[]{0, F + 1, face});
+        boolean reached = false;
+        while (!q.isEmpty() && !reached) {
+            int[] c = q.poll();
+            if (!seen.add(((long) (c[0] + 64) << 32) | ((long) (c[1]) << 16) | (c[2] + 64))) continue;
+            if (Math.abs(c[0]) <= 2 && Math.abs(c[2]) <= 2) reached = true;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nx = c[0] + d[0], nz = c[2] + d[1];
+                if (Math.abs(nx) > 40 || nz < face || nz > 30) continue;
+                for (int dy = -1; dy <= 1; dy++) {
+                    int ny = c[1] + dy;
+                    if (at(nx, ny - 1, nz).solid() && !at(nx, ny, nz).solid() && !at(nx, ny + 1, nz).solid()) {
+                        q.add(new int[]{nx, ny, nz});
+                        break;
+                    }
+                }
+            }
+        }
+        assertTrue(reached, "no walkable way from the mouth to the cavern's centre");
+    }
+
+    @Test
+    void theCaveIsCarvedNotBoxed() {
+        // the roof over the cavern takes many heights (dome, lumps, stalactites) ...
+        java.util.Set<Integer> roofs = new java.util.HashSet<>();
+        for (int dx = -16; dx <= 16; dx += 2) {
+            for (int dz = -14; dz <= 16; dz += 2) {
+                int y = F + 1;
+                while (y <= F + 12 && !at(dx, y, dz).solid()) y++;
+                roofs.add(y);
+            }
+        }
+        assertTrue(roofs.size() >= 6, "flat roof: only " + roofs.size() + " heights");
+        // ... and its wall stands at different distances in different directions
+        double min = 99, max = 0;
+        for (int k = 0; k < 24; k++) {
+            double a = k * Math.PI / 12;
+            int d = 0;
+            while (d < 30 && at((int) Math.round(Math.cos(a) * d), F + 3, (int) Math.round(Math.sin(a) * d)) == Mat.AIR) d++;
+            if (Math.sin(a) < -0.5) continue;   // toward the mouth the tunnel runs on
+            min = Math.min(min, d);
+            max = Math.max(max, d);
+        }
+        assertTrue(max - min >= 3, "the cavern wall is a perfect circle (" + min + ".." + max + ")");
+        // the tunnel's width changes along its length
+        java.util.Set<Integer> widths = new java.util.HashSet<>();
+        for (int dz = -EmberValley.VAULT_FACE; dz <= -EmberValley.VAULT_FACE + 10; dz++) {
+            int w = 0;
+            for (int dx = -8; dx <= 8; dx++) if (at(dx, F + 3, dz) == Mat.AIR) w++;
+            widths.add(w);
+        }
+        assertTrue(widths.size() >= 3, "the tunnel is a straight box: widths " + widths);
+    }
+
+    @Test
+    void theCaveNeverBreaksThroughTheMesaTop() {
+        for (int dx = -30; dx <= 30; dx++) {
+            for (int dz = -EmberValley.VAULT_FACE + 1; dz <= 28; dz++) {
+                for (int y = F + 11; y < ember.vaultMesaTop(); y++) {
+                    if (Math.abs(dx) <= 3 && dz <= -EmberValley.VAULT_FACE + 3) continue;   // spring channel
+                    if (Math.abs(dx) <= 25 && Math.abs(dz) <= 25)
+                        assertTrue(at(dx, y, dz).solid(), "roof hole at " + dx + "," + y + "," + dz);
+                }
+            }
+        }
     }
 
     @Test
