@@ -39,9 +39,10 @@ public final class ArchipelagoTerrain {
 
     /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
     private static final int[][] ANCHORS = {
-            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-112, -44}, {58, 54}, {0, -108}
+            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-112, -44}, {0, -108}
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
             // so is (96, 98) ss_labyrinth_rift: the Starlight kit opens the giant wall around it (withRift)
+            // and (58, 54) ss_gordo_caves: the Starlight kit raises a knoll over it with a natural cave inside (withGordoCaves)
     };
 
     /**
@@ -55,6 +56,12 @@ public final class ArchipelagoTerrain {
      * south platform's top step. Its start_height is 87 for the same jigsaw reason as the vault's.
      */
     public static final int RIFT_PIVOT_X = 96 * 16, RIFT_PIVOT_Z = 98 * 16, RIFT_FLOOR_Y = 86;
+
+    /**
+     * ss_gordo_caves (route A M3): its corner (chunk 58, 54's minimum) and floor block's world y, one over the marsh's
+     * water, level with the causeway the routes leave on. Its start_height is one higher (64), as for the vault.
+     */
+    public static final int GORDO_CAVES_PIVOT_X = 58 * 16, GORDO_CAVES_PIVOT_Z = 54 * 16, GORDO_CAVES_FLOOR_Y = 63;
 
     /** The giant wall's centre line (world radius): it runs through the rift room, 2208 from the world centre. */
     public static final int STARLIGHT_WALL_R = 2200;
@@ -90,7 +97,10 @@ public final class ArchipelagoTerrain {
                 // open by a cleft around the ss_labyrinth_rift gate room (chunk 96, 98), whose turn is predicted
                 .withLayout(220, STARLIGHT_WALL_R, RIFT_PIVOT_X + 9, RIFT_PIVOT_Z + 9)
                 .withRift(RIFT_PIVOT_X, RIFT_PIVOT_Z, RIFT_FLOOR_Y - BASE_Y,
-                        TerrainKits.StarlightStrand.jigsawRotation(seed, RIFT_PIVOT_X >> 4, RIFT_PIVOT_Z >> 4));
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, RIFT_PIVOT_X >> 4, RIFT_PIVOT_Z >> 4))
+                // the Gordo caves: a rounded knoll in the blue marsh, hollowed into a cave with a skylight (Ringtail)
+                .withGordoCaves(GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z, GORDO_CAVES_FLOOR_Y - BASE_Y,
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4));
         // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
         // toward the pb_saber_return anchor (8, -1720) and beyond
         ((TerrainKits.PowderfallBluffs) fields[Zone.POWDERFALL_BLUFFS.ordinal()])

@@ -183,6 +183,10 @@ public final class TerrainKits {
         return t * t * (3 - 2 * t);
     }
 
+    static double sq(double v) {
+        return v * v;
+    }
+
     static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
     }
@@ -1340,13 +1344,17 @@ public final class TerrainKits {
         /**
          * Walkable routes (world x, z polylines; ground steps of at most one block, ramps up the cliff steps): the
          * Rainbow portal at the Gordo caves to the great tree and on to the labyrinth rift, and up the golden north.
+         * Both leave from {@link #GORDO_CAVES_MOUTH}, east of the caves' knoll; the cave's own tunnel leads there.
          */
         public static final double[][][] ROUTES = {
-                {{936, 872}, {1090, 950}, {1240, 1020}},
+                {{972, 880}, {1090, 950}, {1240, 1020}},
                 {{1240, 1020}, {1330, 1250}, {1450, 1440}, {1520, 1540}, {1545, 1577}},
-                {{936, 872}, {975, 660}, {1050, 470}, {1130, 330}}
+                {{972, 880}, {975, 660}, {1050, 470}, {1130, 330}}
         };
         static final double ROUTE_HALF_WIDTH = 3.0;
+
+        /** Where the Gordo caves' tunnel comes out onto the causeway, and both routes start (world x, z). */
+        public static final double[] GORDO_CAVES_MOUTH = {972, 880};
 
         /** Distance from the nearest route's centre line (infinite without the layout). */
         public double routeDist(double x, double z) {
@@ -1359,7 +1367,7 @@ public final class TerrainKits {
                     best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t));
                 }
             }
-            return best;
+            return Math.min(best, caveLegDist(x, z));
         }
 
         /** 1 on a route corridor, easing to 0 over the next 14 blocks: cliff steps turn into ramps there. */
@@ -1431,6 +1439,163 @@ public final class TerrainKits {
             if (along > 30) return Double.POSITIVE_INFINITY;
             double side = Math.abs(px * uz - pz * ux) - RIFT_HALF_FLOOR + 1.2 * n2.noise(x / 5.0, 7.7, z / 5.0);
             return riftFloor + 1 + Math.max(0, side) * 3.2 + Math.max(0, along) * 4;
+        }
+
+        // ---- the Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside
+
+        /** Knoll footprint radius and height over the cave floor at its top (outline and top are noise-warped). */
+        static final double KNOLL_R = 30, KNOLL_PEAK = 18;
+        /** Cavern radius around the room's centre, and the always-open flat floor where its statues, door and Gordos stand. */
+        static final double GC_CAVERN_R = 14, GC_STAGE_R = 10;
+        private double gcPX = Double.NaN, gcPZ;
+        private int gcFloor, gcRot;
+
+        /**
+         * Raises a knoll over the Gordo caves room whose template corner (jigsaw pivot) is (pivotX, pivotZ), floor block
+         * at local y {@code floor}, turned {@code rotation} quarter turns clockwise, and hollows it into a cave: a domed
+         * cavern around the room, a wandering tunnel out to {@link #GORDO_CAVES_MOUTH}, and a ragged skylight shaft
+         * over the Ringtail Gordo so it sees the sky. The room's template keeps only its statues, door, node, portal
+         * and Gordos (processor list mcslime:ss_gordo_caves skips its rock and air).
+         */
+        public StarlightStrand withGordoCaves(double pivotX, double pivotZ, int floor, int rotation) {
+            this.gcPX = pivotX;
+            this.gcPZ = pivotZ;
+            this.gcFloor = floor;
+            this.gcRot = rotation & 3;
+            return this;
+        }
+
+        boolean hasGordoCaves() {
+            return !Double.isNaN(gcPX);
+        }
+
+        /** World (x, z) of a template point of the Gordo caves room (continuous, like {@link #riftWorld}). */
+        public double[] gordoCavesWorld(double tx, double tz) {
+            return switch (gcRot) {
+                case 1 -> new double[]{gcPX + 1 - tz, gcPZ + tx};
+                case 2 -> new double[]{gcPX + 1 - tx, gcPZ + 1 - tz};
+                case 3 -> new double[]{gcPX + tz, gcPZ + 1 - tx};
+                default -> new double[]{gcPX + tx, gcPZ + tz};
+            };
+        }
+
+        /** The cave floor block's local y. */
+        public int gordoCavesFloor() {
+            return gcFloor;
+        }
+
+        /** Distance from the room's centre (infinite without the caves). */
+        double gcDist(double x, double z) {
+            if (!hasGordoCaves()) return Double.POSITIVE_INFINITY;
+            double[] c = gordoCavesWorld(10, 10);
+            return Math.hypot(x - c[0], z - c[1]);
+        }
+
+        /** Distance from the cave leg: the tunnel's line from the room's centre out to the mouth on the causeway. */
+        double caveLegDist(double x, double z) {
+            if (!hasGordoCaves() || !laid) return Double.POSITIVE_INFINITY;
+            double[] c = gordoCavesWorld(10, 10);
+            double vx = GORDO_CAVES_MOUTH[0] - c[0], vz = GORDO_CAVES_MOUTH[1] - c[1];
+            double t = Math.max(0, Math.min(1, ((x - c[0]) * vx + (z - c[1]) * vz) / (vx * vx + vz * vz)));
+            return Math.hypot(x - c[0] - vx * t, z - c[1] - vz * t);
+        }
+
+        /** The knoll's ground over the caves (negative infinity off it): a lumpy dome, not a flat-topped box. */
+        double knoll(double x, double z) {
+            if (!hasGordoCaves()) return Double.NEGATIVE_INFINITY;
+            double[] c = gordoCavesWorld(10, 10);
+            double e = Math.max(0, Math.hypot(x - c[0], z - c[1]) + 3.5 * n2.noise(x / 19.0, z / 19.0 + 5.1)) / KNOLL_R;
+            if (e >= 1) return Double.NEGATIVE_INFINITY;
+            double p = Math.pow(1 - Math.pow(e, 1.6), 1.5);   // a rounded summit, no broad flat top
+            // a lumpy, lopsided top: rolling noise, and a summit shoulder off to one side
+            double lump = 3.0 * n.fbm(x + 77, z - 31, 11, 2) + 3.0 * Math.exp(-sq(Math.hypot(x - c[0] + 9, z - c[1] - 6) / 6.0));
+            return gcFloor + 1 + p * (KNOLL_PEAK + lump);
+        }
+
+        /**
+         * The Gordo caves' air, carved like the vault's (vanilla's "cheese" cavern and worm tunnel): a domed cavern of
+         * warped outline with rubble slopes toward its walls, a lumpy roof and stalactites, flat open floor under the
+         * room's pieces, the tunnel out and the skylight. {@code y} is local; the floor block (gcFloor) stays rock.
+         */
+        public boolean gcAir(int x, int y, int z) {
+            if (!hasGordoCaves()) return false;
+            int ly = y - gcFloor;
+            if (ly < 1) return false;
+            double wx = x + 0.5, wz = z + 0.5;
+            double[] c = gordoCavesWorld(10, 10);
+            double dx = wx - c[0], dz = wz - c[1];
+            if (dx * dx + dz * dz > 70 * 70) return false;
+            return gcCavern(wx, wz, dx, dz, ly) || gcTunnel(wx, wz, dx, dz, ly) || gcShaft(wx, wz, ly);
+        }
+
+        private boolean gcCavern(double wx, double wz, double dx, double dz, int ly) {
+            double warpX = 3.0 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.0 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
+            double e = Math.hypot(dx + warpX, dz + warpZ) / GC_CAVERN_R + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0);
+            boolean stage = Math.hypot(dx, dz) <= GC_STAGE_R;
+            if (e >= 1 && !stage) return false;
+            double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
+            if (ly < Math.floor(1 + rubble)) return false;
+            double ee = Math.min(1, e);
+            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.4 * n2.noise(wx / 6.0, wz / 6.0);
+            double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
+            if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
+            if (stage) roof = Math.max(roof, 6);                          // headroom over the statues, door, portal and Gordos
+            return ly + 0.5 < Math.min(roof, 11.5);
+        }
+
+        /** The way out: an arch-section tube whose centre line wanders and whose radius swells and pinches. */
+        private boolean gcTunnel(double wx, double wz, double dx, double dz, int ly) {
+            double[] c = gordoCavesWorld(10, 10);
+            double vx = GORDO_CAVES_MOUTH[0] - c[0], vz = GORDO_CAVES_MOUTH[1] - c[1], len = Math.hypot(vx, vz);
+            double ux = vx / len, uz = vz / len;
+            double a = dx * ux + dz * uz, side = dz * ux - dx * uz;
+            if (a < GC_STAGE_R - 3 || a > len + 2) return false;
+            double cx = 2.5 * n2.noise(a / 7.0, 4.1) * smoothstep(GC_STAGE_R, GC_STAGE_R + 6, a);
+            double cy = 2.6 + 0.8 * n.noise(a / 6.0, 7.3);
+            double rh = 3.0 + 1.2 * (0.5 + 0.5 * n2.noise(a / 4.0, 1.7));
+            double rv = 4.6 + 0.8 * n.noise(a / 5.0, 9.9);
+            double u = (side - cx) / rh, v = (ly + 0.5 - cy) / rv;
+            return u * u + v * v + 0.35 * n.noise(wx / 4.0, ly / 3.0, wz / 4.0) < 1;
+        }
+
+        /** The skylight: a ragged shaft over the Ringtail Gordo (template 14, 11), flaring toward the knoll's top. */
+        private boolean gcShaft(double wx, double wz, int ly) {
+            if (ly < 4) return false;
+            double[] r = gordoCavesWorld(14, 11);
+            double ox = 0.8 * n2.noise(ly / 5.0, 3.3), oz = 0.8 * n2.noise(ly / 5.0, 8.8);
+            double rad = 2.4 + 0.6 * n.noise(wx / 3.0, ly / 3.0, wz / 3.0) + 0.15 * Math.max(0, ly - 9);
+            return Math.hypot(wx - r[0] - ox, wz - r[1] - oz) < rad;
+        }
+
+        /** Rounded rock crags breaking through the knoll's top (clear of the skylight and the way out). */
+        void knollCrags(Sculpt s) {
+            double[] c = gordoCavesWorld(10, 10), r = gordoCavesWorld(14, 11);
+            SplittableRandom rnd = new SplittableRandom(seed ^ 0x6C0DL);
+            for (int k = 0, placed = 0; k < 16 && placed < 5; k++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = range(rnd, 3, 15);
+                double x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d;
+                double rx = range(rnd, 3.2, 5.5), rz = range(rnd, 2.8, 4.8), ry = range(rnd, 3.0, 5.0);
+                if (Math.hypot(x - r[0], z - r[1]) < Math.max(rx, rz) + 5 || caveLegDist(x, z) < Math.max(rx, rz) + 5) continue;
+                double g = knoll(x, z);
+                if (g == Double.NEGATIVE_INFINITY) continue;
+                Shape b = Shape.wobble(Shape.superquadric(x, Math.floor(g) - ry * 0.3, z, rx, ry, rz, 2.0, 2.2, rnd.nextDouble() * Math.PI, 0), n2, 9, 1.0);
+                s.add(b, capped(b, this::grass, Mat.DIRT, 0.7, this::rock), 2);
+                placed++;
+            }
+        }
+
+        /** Dresses the Gordo caves like the exploration caves (rock walls, rubble floor, shrooms and froglights). */
+        void gordoCavesDress(Sculpt s) {
+            if (!hasGordoCaves()) return;
+            double[] c = gordoCavesWorld(10, 10);
+            int xa = Math.max(s.x0, (int) Math.floor(c[0]) - 72), xb = Math.min(s.x1, (int) Math.ceil(c[0]) + 72);
+            int za = Math.max(s.z0, (int) Math.floor(c[1]) - 72), zb = Math.min(s.z1, (int) Math.ceil(c[1]) + 72);
+            if (xa > xb || za > zb) return;
+            java.util.Map<Long, Double> tops = new java.util.HashMap<>();   // ground per column: the dressing asks often
+            dressCave(s, xa, xb, za, zb, gcFloor - 1, (int) Math.min(s.height - 2, gcFloor + KNOLL_PEAK + 6), (x, y, z) -> {
+                int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
+                return gcAir(ix, iy, iz) && iy + 0.5 < tops.computeIfAbsent(((long) ix << 32) ^ (iz & 0xFFFFFFFFL), k -> ground(ix + 0.5, iz + 0.5));
+            });
         }
 
         /**
@@ -1586,6 +1751,11 @@ public final class TerrainKits {
             if (cw > 0) h = Math.max(h, lerp(h, sea + 2.2, cw));   // causeway over the marsh pools
             double rd = riftRoomDist(x, z);
             if (rd < 14) h = lerp(riftFloor + 1, h, smoothstep(0, 14, rd));
+            if (hasGordoCaves()) {
+                double cl = caveLegDist(x, z);
+                if (cl < 10) h = lerp(gcFloor + 1, h, smoothstep(3, 10, cl));   // the walk out of the cave, level with its floor
+                h = Math.max(h, knoll(x, z));
+            }
             return h;
         }
 
@@ -1639,13 +1809,14 @@ public final class TerrainKits {
             if (heartDist(x, z) < rad + 34) return false;
             if (!laid) return true;
             return northT(x, z) < 0.15 && southT(x, z) < 0.15 && giantWall(x, z) == Double.NEGATIVE_INFINITY
-                    && routeDist(x, z) > rad + ROUTE_HALF_WIDTH + 3 && riftRoomDist(x, z) > rad + 20;
+                    && routeDist(x, z) > rad + ROUTE_HALF_WIDTH + 3 && riftRoomDist(x, z) > rad + 20 && gcDist(x, z) > rad + KNOLL_R + 4;
         }
 
         /** Trees and plants stay off route corridors and the rift room (route A), or off walls and stairs (before). */
         boolean keepClear(double x, double z) {
             if (!ROUTE_A) return forms.keepClear(x, z, plain(x, z));
-            return routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || riftRoomDist(x, z) < 3 || riftCap(x, z) < riftFloor + 10;   // and the cleft
+            return routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || riftRoomDist(x, z) < 3 || riftCap(x, z) < riftFloor + 10   // and the cleft
+                    || gcDist(x, z) < GC_CAVERN_R + 6;   // and the cave's roof and skylight
         }
 
         /** Clusters of 2-5 overlapping rounded chalk boulders (superellipsoids, smooth-blended) across the marsh. */
@@ -1781,23 +1952,35 @@ public final class TerrainKits {
                 int xa = Math.max(s.x0, (int) Math.floor(ax0) - 1), xb = Math.min(s.x1, (int) Math.ceil(ax1) + 1);
                 int za = Math.max(s.z0, (int) Math.floor(az0) - 1), zb = Math.min(s.z1, (int) Math.ceil(az1) + 1);
                 int ya = Math.max(1, (int) Math.floor(ay0) - 1), yb = Math.min(s.height - 2, (int) Math.ceil(ay1) + 1);
+                dressCave(s, xa, xb, za, zb, ya, yb, (x, y, z) -> inside(air, x, y, z));
+            }
+        }
+
+        interface AirTest {
+            /** True where (continuous x, y, z) is in the cave's air. */
+            boolean at(double x, double y, double z);
+        }
+
+        /** Dresses the cave walls, floors and roofs in a box (see {@link #caveDress}). */
+        void dressCave(Sculpt s, int xa, int xb, int za, int zb, int ya, int yb, AirTest air) {
+            {
                 for (int x = xa; x <= xb; x++) {
                     for (int z = za; z <= zb; z++) {
                         for (int y = ya; y <= yb; y++) {
                             Mat m = s.get(x, y, z);
                             if (m == Mat.AIR) {
-                                if (inside(air, x + 0.5, y + 0.5, z + 0.5) && s.get(x, y - 1, z).solid() && s.get(x, y + 1, z) == Mat.AIR
+                                if (air.at(x + 0.5, y + 0.5, z + 0.5) && s.get(x, y - 1, z).solid() && s.get(x, y + 1, z) == Mat.AIR
                                         && hash(0xC1, x, z) < 0.07) s.set(x, y, z, pink(x, z) ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE);
                                 continue;
                             }
                             if (!m.solid()) continue;
-                            boolean below = s.get(x, y - 1, z) == Mat.AIR && inside(air, x + 0.5, y - 0.5, z + 0.5);
-                            boolean above = s.get(x, y + 1, z) == Mat.AIR && inside(air, x + 0.5, y + 1.5, z + 0.5);
+                            boolean below = s.get(x, y - 1, z) == Mat.AIR && air.at(x + 0.5, y - 0.5, z + 0.5);
+                            boolean above = s.get(x, y + 1, z) == Mat.AIR && air.at(x + 0.5, y + 1.5, z + 0.5);
                             boolean side = !below && !above && (
-                                    s.get(x + 1, y, z) == Mat.AIR && inside(air, x + 1.5, y + 0.5, z + 0.5)
-                                    || s.get(x - 1, y, z) == Mat.AIR && inside(air, x - 0.5, y + 0.5, z + 0.5)
-                                    || s.get(x, y, z + 1) == Mat.AIR && inside(air, x + 0.5, y + 0.5, z + 1.5)
-                                    || s.get(x, y, z - 1) == Mat.AIR && inside(air, x + 0.5, y + 0.5, z - 0.5));
+                                    s.get(x + 1, y, z) == Mat.AIR && air.at(x + 1.5, y + 0.5, z + 0.5)
+                                    || s.get(x - 1, y, z) == Mat.AIR && air.at(x - 0.5, y + 0.5, z + 0.5)
+                                    || s.get(x, y, z + 1) == Mat.AIR && air.at(x + 0.5, y + 0.5, z + 1.5)
+                                    || s.get(x, y, z - 1) == Mat.AIR && air.at(x + 0.5, y + 0.5, z - 0.5));
                             if (!below && !above && !side) continue;
                             if (below && hash(0xC2, x, z) < 0.035) {
                                 s.set(x, y, z, Mat.FROGLIGHT);
@@ -1917,6 +2100,10 @@ public final class TerrainKits {
             });
 
             if (ROUTE_A) {
+                if (hasGordoCaves()) {
+                    s.volume((x, y, z, g) -> gcAir(x, y, z) ? Mat.AIR : null);
+                    knollCrags(s);
+                }
                 chalkBoulders(s);
                 if (laid) for (Cave cave : caves(s)) {
                     for (Shape part : cave.air()) s.carve(part);
@@ -1976,6 +2163,7 @@ public final class TerrainKits {
             if (ROUTE_A) {
                 mangroves(s);
                 if (laid) caveDress(s);
+                gordoCavesDress(s);
             }
             // puffball trees and mint mango trees
             puffballs(s, Mat.SS_PINK_GRASS);

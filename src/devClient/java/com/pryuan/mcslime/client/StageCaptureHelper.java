@@ -4146,6 +4146,15 @@ public final class StageCaptureHelper {
                 .withRift(px, pz, 0, rot).riftWorld(tx, tz);
     }
 
+    /** World y of the Gordo caves' floor block. */
+    private static final int M3_GC_FLOOR = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.GORDO_CAVES_FLOOR_Y;
+
+    /** World (x, z) of a template point of the Gordo caves room, as the bound Starlight kit places it. */
+    private static double[] m3GordoCaves(double tx, double tz) {
+        var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+        return ss == null ? new double[]{58 * 16 + tx, 54 * 16 + tz} : ss.gordoCavesWorld(tx, tz);
+    }
+
     private static float m3Yaw(double fx, double fz, double tx, double tz) {
         return (float) Math.toDegrees(Math.atan2(-(tx - fx), tz - fz));
     }
@@ -4184,7 +4193,11 @@ public final class StageCaptureHelper {
         if (t == 15) server.execute(() -> server.getPlayerList().getPlayers().getFirst()
                 .setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
         if (t < 20) return;
-        int i = (t - 20) / M3_STEP, local = (t - 20) % M3_STEP;
+        int n = (t - 20) / M3_STEP, local = (t - 20) % M3_STEP;
+        // MCSLIME_M3_SHOTS=6,7,9,10 takes only those shots, in that order
+        String only = System.getenv("MCSLIME_M3_SHOTS");
+        String[] list = only == null ? null : only.split(",");
+        final int i = list == null ? n : n < list.length ? Integer.parseInt(list[n].trim()) : 99;
         long seed = server.overworld().getSeed();
         int floorY = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_FLOOR_Y;
         double[] rc = m3Rift(9, 9, seed);
@@ -4314,19 +4327,18 @@ public final class StageCaptureHelper {
                 });
                 if (local == M3_STEP - 20) grab(mc, "route_a_m3_06_exploration_cave.png");
             }
-            case 6, 7 -> {   // the Ringtail Gordo under its skylight: stone by day, awake at night
+            case 6, 7 -> {   // inside the Gordo caves: the Ringtail Gordo under its skylight, stone by day, awake at night
+                double[] gc = m3GordoCaves(10, 10), rt = m3GordoCaves(14, 11);
                 if (local == 0) cmd.accept(i == 6 ? "time set 6000" : "time set 18000");
-                if (local == 1) setCamera(server, 58 * 16 + 14.5, 110, 54 * 16 + 14.5, 0, 89);
-                if (local == 60) server.execute(() -> {
-                    var g = m3Gordo(server.overworld(), 58 * 16 + 10, 54 * 16 + 10, com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
-                    if (g != null) {
-                        BlockPos p = g.blockPosition();
-                        setCamera(server, p.getX() + 0.5, p.getY() + 13, p.getZ() + 3.5, 180, 72);
-                    }
-                });
+                if (local == 1) setCamera(server, gc[0], 110, gc[1], 0, 89);
+                if (local == 60) {   // stand across the cavern from the Ringtail, looking at it and up its shaft's light
+                    double dx = gc[0] - rt[0], dz = gc[1] - rt[1], d = Math.hypot(dx, dz);
+                    double cx = gc[0] + dx / d * 6, cz = gc[1] + dz / d * 6;
+                    setCamera(server, cx, M3_GC_FLOOR + 1.2, cz, m3Yaw(cx, cz, rt[0], rt[1]), -12);
+                }
                 if (local == M3_STEP - 40) server.execute(() -> {
                     ServerLevel level = server.overworld();
-                    var g = m3Gordo(level, 58 * 16 + 10, 54 * 16 + 10, com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
+                    var g = m3Gordo(level, gc[0], gc[1], com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL);
                     McSlimeMod.LOGGER.info("[RouteA3] ringtail ({}) at {} sees sky {} stone {} petrified {}", i == 6 ? "day" : "night",
                             g == null ? "none" : g.blockPosition().toShortString(),
                             g != null && level.canSeeSky(g.blockPosition().above()), g == null ? -1 : g.getPetrifyProgress01(), g != null && g.isPetrified());
@@ -4355,6 +4367,23 @@ public final class StageCaptureHelper {
                 if (local == 330 && m3Stand != null) server.execute(() -> McSlimeMod.LOGGER.info("[RouteA3] geyser apex {} blocks (stand from y {} to {})",
                         String.format("%.1f", m3StandTop - m3StandBase), m3StandBase, String.format("%.1f", m3StandTop)));
                 if (local == 172) grab(mc, "route_a_m3_09_geyser_launch.png");
+            }
+            case 9 -> {   // the Gordo caves' knoll from outside: a rounded, lumpy hill in the marsh, the tunnel's mouth
+                double[] gc = m3GordoCaves(10, 10);
+                double[] m = com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.GORDO_CAVES_MOUTH;
+                double a = Math.atan2(m[1] - gc[1], m[0] - gc[0]) + 0.45;
+                double cx = gc[0] + Math.cos(a) * 58, cz = gc[1] + Math.sin(a) * 58;
+                if (local == 0) cmd.accept("time set 6000");
+                if (local == 1) setCamera(server, cx, M3_GC_FLOOR + 24, cz, m3Yaw(cx, cz, gc[0], gc[1]), 14);
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_10_gordo_knoll.png");
+            }
+            case 10 -> {   // from inside the tunnel, looking back into the cavern at the room's statues and Gordos
+                double[] gc = m3GordoCaves(10, 10);
+                double[] m = com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.GORDO_CAVES_MOUTH;
+                double d = Math.hypot(m[0] - gc[0], m[1] - gc[1]);
+                double cx = gc[0] + (m[0] - gc[0]) / d * 19, cz = gc[1] + (m[1] - gc[1]) / d * 19;
+                if (local == 1) setCamera(server, cx, M3_GC_FLOOR + 1.3, cz, m3Yaw(cx, cz, gc[0], gc[1]), 4);
+                if (local == M3_STEP - 20) grab(mc, "route_a_m3_11_gordo_cave_from_tunnel.png");
             }
             default -> {
                 if (local == 0) mc.stop();

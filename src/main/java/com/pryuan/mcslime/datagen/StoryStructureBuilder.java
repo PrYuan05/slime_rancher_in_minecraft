@@ -271,7 +271,9 @@ public final class StoryStructureBuilder implements DataProvider {
         g.addGordo(5.0, 1.0, 11.0, "hunter", "link:ss_hunter_cave");
         g.addGordo(14.0, 1.0, 11.0, "ringtail", "link:ss_ringtail_return");
         // route A M3: a skylight over the Ringtail Gordo, so it turns to stone by day and wakes at dusk as in SR2
-        // (docs/art_spec_v7/terrain/patch_gordo_caves_skylight.py patches the generated .nbt the same way)
+        // (docs/art_spec_v7/terrain/patch_gordo_caves_skylight.py patches the generated .nbt the same way).
+        // In the world the calcite and air are skipped (processor list mcslime:ss_gordo_caves): the Starlight kit
+        // raises a knoll there and carves the cave, tunnel and skylight itself (TerrainKits.StarlightStrand.withGordoCaves)
         g.fill(12, 8, 9, 16, 10, 13, "minecraft:air");
         return g.toNbt();
     }
