@@ -137,6 +137,8 @@ public final class StageCaptureHelper {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
+            } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -232,6 +234,8 @@ public final class StageCaptureHelper {
             tickStageHop(mc, server, t);
         } else if ("review_slope".equals(CAPTURE_STAGE)) {
             tickStageSlope(mc, server, t);
+        } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
+            tickStageVacSound(mc, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -1953,6 +1957,41 @@ public final class StageCaptureHelper {
     }
 
     // Partner：真空槍吸物品進槍（不進背包）、吸方塊、HUD 卡片在原版快捷欄上方，-Dmcslime.captureStage=review_vacblock
+    /** Live suction-hum instance (captured from the sound listener) and its last logged state. */
+    private static net.minecraft.client.resources.sounds.SoundInstance vacSoundLoop = null;
+    private static int vacSoundEndCount = 0;
+
+    /**
+     * Audio check for Vacpack suction start / stop: drives the real use key (hold, quick tap, hold) and logs
+     * every mcslime vacpack sound the client plays plus the hum's fade-out volume, tagged with the stage tick.
+     */
+    private static void tickStageVacSound(Minecraft mc, int t) {
+        if (t == 18) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.player.getInventory().setSelectedSlot(0);
+            mc.getSoundManager().addListener((sound, weighed, range) -> {
+                String id = sound.getIdentifier().toString();
+                if (!id.contains("vacpack")) return;
+                if (id.endsWith(".sustained")) vacSoundLoop = sound;
+                if (id.endsWith(".end")) vacSoundEndCount++;
+                McSlimeMod.LOGGER.info("[VacSound] t={} play {} vol={} pitch={}", ticksInWorld, id,
+                        String.format("%.2f", sound.getVolume()), String.format("%.2f", sound.getPitch()));
+            });
+        }
+        boolean hold = (t >= 30 && t < 70) || (t >= 80 && t < 83) || (t >= 100 && t < 140);
+        if (t >= 30 && t <= 150) mc.options.keyUse.setDown(hold);
+        if (vacSoundLoop != null && t >= 30 && t <= 150
+                && ((t >= 68 && t <= 76) || (t >= 81 && t <= 88) || (t >= 138 && t <= 146))) {
+            McSlimeMod.LOGGER.info("[VacSound] t={} using={} hum vol={} stopped={}", ticksInWorld,
+                    mc.player.isUsingItem(), String.format("%.3f", vacSoundLoop.getVolume()),
+                    ((net.minecraft.client.resources.sounds.TickableSoundInstance) vacSoundLoop).isStopped());
+        }
+        if (t == 160) {
+            McSlimeMod.LOGGER.info("[VacSound] done: end sound played {} time(s) for 3 releases (expected 0)", vacSoundEndCount);
+            mc.stop();
+        }
+    }
+
     private static void tickStageVacBlock(Minecraft mc, IntegratedServer server, int t) {
         if (t == 18) {
             setTime(server, 6000);
