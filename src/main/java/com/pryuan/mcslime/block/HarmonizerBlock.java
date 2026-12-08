@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.EntityBlock;
 import com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * Unmineable Grey Labyrinth Harmonizer chime (gold, blue, red, violet, emerald).
  * Ringing all 5 Harmonizers triggers the Prisma Core Purification Battle.
  */
-public class HarmonizerBlock extends Block implements EntityBlock {
+public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     private final String colorId;
 
@@ -61,6 +62,22 @@ public class HarmonizerBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState() : null;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) TallPrismaDevice.ensureUpper(level, pos);
+    }
+
+    @Override
+    public VoxelShape upperShape(BlockState lower) {
+        return PrismaShapes.HARMONIZER_UPPER;
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return PrismaShapes.HARMONIZER;
     }
@@ -82,9 +99,9 @@ public class HarmonizerBlock extends Block implements EntityBlock {
             sl.setBlock(pos, state.setValue(ACTIVE, true), 3);
         }
         LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
-        sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：鐘身像原版鐘一樣擺（HarmonizerRenderer）
+        sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：C 形環多轉一圈半（HarmonizerRenderer）
         sl.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1.0F, 1.15F);
-        sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 18, 0.3, 0.4, 0.3, 0.05);
+        sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 18, 0.35, 0.45, 0.35, 0.05);
         if (actor != null && actor.connection != null && !actor.isFakePlayer()) {
             actor.sendOverlayMessage(Component.translatable("message.mcslime.harmonizer_rung", colorId));
         }

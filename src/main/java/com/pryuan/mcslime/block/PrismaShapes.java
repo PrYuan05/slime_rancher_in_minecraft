@@ -18,19 +18,25 @@ final class PrismaShapes {
     static final Map<Direction, VoxelShape> LIGHT_SOURCE = Shapes.rotateHorizontal(Shapes.or(
             Block.box(1, 1, 13, 15, 15, 16), Block.box(4, 4, 7, 12, 12, 13)));
 
-    /** 輻射投射器：底座、短柱、托架＋鏡盤。 */
+    // 兩格高的機關（docs/art_spec_v7/models/build_tall_prisma.py）：*_UPPER 是上半格自己的座標（模型 y−16）
+
+    /** 輻射投射器下格：底座、石柱、鏡筒下緣。 */
     static final Map<Direction, VoxelShape> RADIANT_PROJECTOR = Shapes.rotateHorizontal(Shapes.or(
-            Block.box(2, 0, 2, 14, 3, 14), Block.box(6, 3, 6, 10, 5, 10), Block.box(2, 5, 5, 14, 16, 11)));
+            Block.box(2, 0, 2, 14, 3, 14), Block.box(5, 3, 5, 11, 14, 11), Block.box(4, 14, 5, 12, 16, 15)));
+    /** 輻射投射器上格：鏡筒＋直徑 14 的鏡盤（中心在上格 y=8，對準光束）。 */
+    static final Map<Direction, VoxelShape> RADIANT_PROJECTOR_UPPER = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(4, 0, 5, 12, 4, 15), Block.box(1, 1, 5, 15, 15, 7)));
 
-    /** 光球：底座、柱、球。 */
-    static final VoxelShape LIGHT_ORB = Shapes.or(
-            Block.box(3, 0, 3, 13, 2, 13), Block.box(7, 2, 7, 9, 5, 9), Block.box(3, 5, 3, 13, 15, 13));
+    /** 光球下格：底座、細柱。 */
+    static final VoxelShape LIGHT_ORB = Shapes.or(Block.box(3, 0, 3, 13, 3, 13), Block.box(6, 3, 6, 10, 16, 10));
+    /** 光球上格：柱頂＋靶心球。 */
+    static final VoxelShape LIGHT_ORB_UPPER = Shapes.or(Block.box(6, 0, 6, 10, 4, 10), Block.box(3, 3, 3, 13, 15, 13));
 
-    /** 和諧鐘：鐘架＋鐘身＋頂環。 */
+    /** 和諧鐘下格：三腳底座、短柱、C 形環的底部（環會轉，所以用整圈的範圍）。 */
     static final VoxelShape HARMONIZER = Shapes.or(
-            Block.box(0, 0, 4, 3, 1, 12), Block.box(13, 0, 4, 16, 1, 12),
-            Block.box(0, 1, 6, 2, 14, 10), Block.box(14, 1, 6, 16, 14, 10), Block.box(0, 14, 5, 16, 16, 11),
-            Block.box(2, 1, 2, 14, 9, 14), Block.box(4, 9, 7, 12, 14, 9));
+            Block.box(3, 0, 3, 13, 5, 13), Block.box(6, 5, 6, 10, 13, 10), Block.box(2, 13, 2, 14, 16, 14));
+    /** 和諧鐘上格：轉動的 C 形環＋發光球。 */
+    static final VoxelShape HARMONIZER_UPPER = Block.box(2, 0, 2, 14, 16, 14);
 
     /** Tarr 增生：一團團黑色肉瘤，最高 12 px。 */
     static final VoxelShape TARR_GROWTH = Shapes.or(

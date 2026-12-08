@@ -341,6 +341,9 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("harmonizer_violet", p -> new com.pryuan.mcslime.block.HarmonizerBlock("violet", MapColor.COLOR_PURPLE, p));
     public static final DeferredBlock<com.pryuan.mcslime.block.HarmonizerBlock> HARMONIZER_EMERALD =
             BLOCKS.registerBlock("harmonizer_emerald", p -> new com.pryuan.mcslime.block.HarmonizerBlock("emerald", MapColor.EMERALD, p));
+    /** 兩格高 Prisma 機關（投射器、光球、和諧鐘）的隱形上半格。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PrismaUpperBlock> PRISMA_UPPER =
+            BLOCKS.registerBlock("prisma_upper", com.pryuan.mcslime.block.PrismaUpperBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.EnergyConduitBlock> ENERGY_CONDUIT =
             BLOCKS.registerBlock("energy_conduit", com.pryuan.mcslime.block.EnergyConduitBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.TarrGrowthBlock> TARR_GROWTH =

@@ -4449,6 +4449,11 @@ public final class StageCaptureHelper {
                     "block:energy_conduit[north=true,up=true,east=true]", "block:tarr_growth",
                     "block:shadow_sundial_door", "block:shadow_sundial_door[open=true]",
                     "block:prisma_core_console[facing=east]"},
+            // 兩格高 Prisma 機關（2026-12-09；排名以 tall_ 開頭的用高鏡位）
+            {"tall_prisma_a", "block:radiant_projector[facing=south]", "block:radiant_projector[facing=east]",
+                    "block:light_orb", "block:light_orb[activated=true]", "block:light_source[facing=south]"},
+            {"tall_prisma_b", "block:harmonizer_gold", "block:harmonizer_blue[active=true]", "block:harmonizer_red",
+                    "block:harmonizer_violet[active=true]", "block:harmonizer_emerald"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -4528,7 +4533,7 @@ public final class StageCaptureHelper {
         }
         int r = wanted[shot / 2];
         String[] row = MODEL_REVIEW_ROWS[r];
-        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall");
+        boolean tall = row[1].startsWith("tower:") || row[1].startsWith("stack:") || row[0].startsWith("nodes_tall") || row[0].startsWith("tall_");
         double cx = modelRowX(r) + ((row.length - 2) * modelRowStep(row)) / 2.0 - 0.5;
         double z = modelRowZ(r);
         double ty = groundY + (tall ? 1.5 : 0.6);

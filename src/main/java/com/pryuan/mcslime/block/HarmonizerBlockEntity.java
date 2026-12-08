@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 和諧鐘的方塊實體：只記住最後一次被敲的時間，讓 {@code HarmonizerRenderer} 像原版鐘一樣擺動。
+ * 和諧鐘的方塊實體：只記住最後一次被敲的時間，讓 {@code HarmonizerRenderer} 的 C 形環多轉一圈半。
  * 伺服器在 {@link HarmonizerBlock#ring} 送方塊事件，用戶端在這裡收到。
  */
 public class HarmonizerBlockEntity extends BlockEntity {

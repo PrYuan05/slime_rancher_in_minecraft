@@ -15,18 +15,26 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 和諧鐘的銅鐘＋頂上的符號環：吊在鐘架橫樑下（樞軸 y=15 px），被敲時照原版鐘的公式擺動 50 tick。
- * 鐘架是方塊模型；幾何和 docs/art_spec_v7/models/build_prisma_models.py 的 HARMONIZER_BELL 一致。
+ * 和諧鐘會轉的部分（照 SR2 gadgetHarmonizer 的 Spinning Pivot）：黃銅 C 形環＋兩根尖角，環中間是該色的發光球。
+ * 底座是方塊模型 harmonizer_base；幾何和 docs/art_spec_v7/models/build_tall_prisma.py 的 HARMONIZER_RING／SPHERE 一致。
+ * 啟動後環慢慢轉（每秒 40°）；被敲時多轉一圈半、越轉越慢（60 tick）。
  */
 public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEntity, HarmonizerRenderer.RenderState> {
-    private static final Identifier COPPER = PixelBoxes.blockTexture("prisma_copper");
-    private static final int[][] BELL = {{2, 1, 2, 14, 3, 14}, {3, 3, 3, 13, 6, 13}, {4, 6, 4, 12, 8, 12}, {5, 8, 5, 11, 9, 11}};
-    private static final int[] RING = {4, 9, 7, 12, 14, 9};
-    private static final int SWING_TICKS = 50;
+    private static final Identifier BRASS = PixelBoxes.blockTexture("prisma_brass");
+    private static final int[][] RING = {
+            {3, 13, 7, 13, 15, 9}, {2, 14, 7, 3, 16, 9}, {13, 14, 7, 14, 16, 9},
+            {1, 15, 7, 3, 27, 9}, {13, 15, 7, 15, 27, 9},
+            {2, 27, 7, 4, 29, 9}, {12, 27, 7, 14, 29, 9},
+            {3, 29, 7, 5, 32, 9}, {11, 29, 7, 13, 32, 9}};
+    private static final int[][] SPHERE = {{4, 17, 5, 12, 25, 11}, {3, 18, 6, 13, 24, 10}, {5, 18, 4, 11, 24, 12}, {5, 16, 6, 11, 26, 10}};
+    private static final int SPIN_TICKS = 60;
+    private static final float SPIN_DEGREES = 540.0F;
+    private static final float IDLE_DEGREES_PER_TICK = 2.0F;
 
     public HarmonizerRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -34,10 +42,17 @@ public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEn
         public String color = "gold";
         public boolean active;
         public float ticks = -1.0F;
+        public float time;
     }
 
     @Override
     public RenderState createRenderState() { return new RenderState(); }
+
+    @Override
+    public AABB getRenderBoundingBox(HarmonizerBlockEntity be) {
+        var p = be.getBlockPos();
+        return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 2, p.getZ() + 1);
+    }
 
     @Override
     public void extractRenderState(HarmonizerBlockEntity be, RenderState state, float partialTick, Vec3 cameraPos,
@@ -47,27 +62,30 @@ public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEn
         state.color = bs.getBlock() instanceof HarmonizerBlock h ? h.getColorId() : "gold";
         state.active = bs.hasProperty(HarmonizerBlock.ACTIVE) && bs.getValue(HarmonizerBlock.ACTIVE);
         long now = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
+        state.time = (now % 3600L) + partialTick;
         state.ticks = be.ringTime < 0L ? -1.0F : (now - be.ringTime) + partialTick;
     }
 
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        poseStack.pushPose();
-        if (s.ticks >= 0.0F && s.ticks < SWING_TICKS) {
-            // 原版鐘（BellModel）的擺動：振幅隨時間衰減
-            float angle = Mth.sin(s.ticks / Mth.PI) / (4.0F + s.ticks / 3.0F);
-            poseStack.translate(0.5, 15.0 / 16.0, 0.5);
-            poseStack.rotateDegrees(Axis.XP, angle * Mth.RAD_TO_DEG);
-            poseStack.translate(-0.5, -15.0 / 16.0, -0.5);
+        float angle = s.active ? s.time * IDLE_DEGREES_PER_TICK : 0.0F;
+        if (s.ticks >= 0.0F && s.ticks < SPIN_TICKS) {
+            float t = s.ticks / SPIN_TICKS;
+            angle += SPIN_DEGREES * (1.0F - (1.0F - t) * (1.0F - t));   // 先快後慢
         }
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
+        poseStack.rotateDegrees(Axis.YP, Mth.wrapDegrees(angle));
+        poseStack.translate(-0.5, 0.0, -0.5);
         int light = s.lightCoords;
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(COPPER), (pose, vc) -> {
-            for (int[] b : BELL) PixelBoxes.box(pose, vc, b[0], b[1], b[2], b[3], b[4], b[5], light, 0, 1, 0xFFFFFFFF);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(BRASS), (pose, vc) -> {
+            for (int[] b : RING) PixelBoxes.box(pose, vc, b[0], b[1], b[2], b[3], b[4], b[5], light, 0, 1, 0xFFFFFFFF);
         });
-        Identifier symbol = PixelBoxes.blockTexture("prisma_symbol_" + s.color + (s.active ? "_on" : "_off"));
-        int glow = s.active ? LightCoordsUtil.lightCoordsWithEmission(light, 12) : light;
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(symbol), (pose, vc) ->
-                PixelBoxes.box(pose, vc, RING[0], RING[1], RING[2], RING[3], RING[4], RING[5], glow, 0, 1, 0xFFFFFFFF));
+        Identifier orb = PixelBoxes.blockTexture("prisma_orb_" + s.color + (s.active ? "_on" : "_off"));
+        int glow = s.active ? LightCoordsUtil.lightCoordsWithEmission(light, 14) : LightCoordsUtil.lightCoordsWithEmission(light, 5);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(orb), (pose, vc) -> {
+            for (int[] b : SPHERE) PixelBoxes.box(pose, vc, b[0], b[1], b[2], b[3], b[4], b[5], glow, 0, 1, 0xFFFFFFFF);
+        });
         poseStack.popPose();
     }
 }

@@ -329,3 +329,53 @@
 | `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
 | `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
 | `item/unstable_prisma_matter` | 物品 | 16x16 | 無 | 不需改 |
+
+## 全部貼圖重掃與修正順序（2026-12-08，使用者：「繼續好好去修現在的所有材質」）
+
+完整清單：[`texture_scan.md`](../art_spec_v7/audit/texture_scan.md)，由 [`scan_all_textures.py`](../art_spec_v7/audit/scan_all_textures.py) 產生。
+
+- 共 485 張，442 張有 ⚠。
+- 最常見的警告：[15] 環面直線／置中留白 ×352、[12] 色相偏移 ×265、[11] 相鄰明度差 ×197、[10] 色數 ×120。
+- 模型 UV：541 個模型中 80 個有問題，結果在 `build/audit/model_uv.json`。generated 模型的「找不到貼圖」大多是誤報：貼圖在 `src/main`，掃描卻用了 generated 的資料夾。
+
+依「玩家最常看到的」排的修正順序：
+
+1. **世界生成的方塊**：33 張。先修牧場與市場的共用面板：
+   - `navy_panel`（11 個模型引用）
+   - `cream_panel`（10）
+   - `lime_light`（9）
+   - `metal_band`（6）
+   - `market_chalk_tile`、`port_ring`（各 5）
+   - `sr2_part_*`
+   - `labyrinth_dark_brick`
+2. **玩家放置的設施與機關**：122 張還有模型在用。
+   - Prisma 零件：`prisma_brass`、`prisma_stone`、`prisma_stone_dark`（各 34）、`prisma_copper`（15）。
+   - 果樹的 `*_blossom`、`*_fruit`（各 13）。
+   - 另有 88 張已經**沒有任何模型引用**，多半是第二批換模型後留下的舊立方體貼圖。只列出，要刪再問使用者。
+3. **物品**：145 張。玩具、plort、資源物品普遍有 [10]、[11]、[12]、[15]。
+4. **地表與植被**：48 張，已移交地形 session，這裡不修：
+   - `*_leaves`、`*_log`
+   - `ember_soil`、`starlight_dirt`、`nutrient_soil*`
+   - `rainbow_tall_grass_top` 等
+
+## 模型大小對照（2026-12-08；2026-12-09 開始改）
+
+見 [`size_table.md`](../art_spec_v7/audit/size_table.md)。
+
+- SR2 尺寸是從 `sr2_resource` 的預製物與場景網格量出來的，1 m ≈ 0.9 格（Beatrix 1.99 m 對 Steve 1.8 格）。
+- 差最多的：
+  - Prisma 機關：SR2 的投射器、光球、和諧鐘都是 2~3 格高，我們的只有 1 格。
+  - Gordo 陷阱：SR2 約 2 格寬，我們的不到 1 格。
+  - Gordo 的碰撞箱：約 7.7 格，SR2 約 4 格。
+- 使用者 2026-12-09 確認第 1 題：投射器、光球、和諧鐘改成兩格高（照資源點的做法）。其餘項目還沒改。
+
+### 兩格高 Prisma 機關（分支 `claude/models-prisma-2tall`，疊在 PR #13 上）
+
+- 改了：輻射投射器、光球、和諧鐘 ×5。模型和貼圖用工法 H 重畫，腳本是 [`build_tall_prisma.py`](../art_spec_v7/models/build_tall_prisma.py)。
+- 上半格是共用的隱形方塊 `mcslime:prisma_upper`。點擊、挖掘、拆除、中鍵選取都轉給下格；下格不見時，上半格自己消失。
+- 上方沒有空間時放不下去。
+- 光束改在上半格的高度走，也就是鏡盤和靶心球的高度。舊的擺法（光束打在下格）一樣能用。
+- 和諧鐘改成 SR2 的樣子：三腳架、黃銅 C 形環、發光球。環和球由 `HarmonizerRenderer` 畫，啟動時會轉。
+- 對照圖：[`models_review/tall_prisma/`](models_review/tall_prisma/)（左邊是第三批，右邊是兩格高）。
+- 測試：單元測試 84/85、GameTest 只掛 `biomes_registered`，兩個都是原本就壞的。
+- 還沒做：市場連線、精煉廠連線（要先移出 datagen）；光源還是貼牆（等第 2 題）。

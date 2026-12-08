@@ -4,6 +4,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -18,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Unmineable ancient receiver orb unlocked when charged by a radiant beam for 20 ticks.
  */
-public class LightOrbBlock extends Block implements EntityBlock {
+public class LightOrbBlock extends Block implements EntityBlock, TallPrismaDevice {
     public static final BooleanProperty ACTIVATED = BooleanProperty.create("activated");
 
     public LightOrbBlock(BlockBehaviour.Properties properties) {
@@ -39,6 +41,22 @@ public class LightOrbBlock extends Block implements EntityBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LightOrbBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return TallPrismaDevice.hasRoomAbove(ctx) ? defaultBlockState() : null;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) TallPrismaDevice.ensureUpper(level, pos);
+    }
+
+    @Override
+    public VoxelShape upperShape(BlockState lower) {
+        return PrismaShapes.LIGHT_ORB_UPPER;
     }
 
     @Override

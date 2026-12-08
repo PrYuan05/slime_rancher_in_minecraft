@@ -449,8 +449,9 @@ def _face_shade(n: np.ndarray) -> np.ndarray:
 
 
 def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: int = 4,
-                size: int = 0, bg=(46, 46, 52)) -> Image.Image:
-    """正交投影＋z-buffer 的預覽（點雲 splat，每 texel 取 sub×sub 個樣本）。"""
+                size: int = 0, bg=(46, 46, 52), center=(8.0, 8.0, 8.0), span: float = 24.0) -> Image.Image:
+    """正交投影＋z-buffer 的預覽（點雲 splat，每 texel 取 sub×sub 個樣本）。
+    center／span：取景中心與寬度（模型單位）；兩格高的模型用 center=(8, 16, 8)、span=40。"""
     fwd, right, up = camera_basis(to_eye)
     pts, cols = [], []
     img_rgba = canvas.rgba
@@ -478,10 +479,10 @@ def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: in
     P = np.concatenate(pts)
     C = np.concatenate(cols)
     sx, sy, depth = P @ right, P @ up, P @ fwd
-    span = 24.0  # 模型座標 -4..20 + 留白
+    ctr = np.asarray(center, dtype=np.float64)
     S = size or int(span * px_per_unit)
-    cx = (sx - (8 * right).sum() + span / 2) * px_per_unit
-    cy = (-(sy - (8 * up).sum()) + span / 2) * px_per_unit
+    cx = (sx - ctr @ right + span / 2) * px_per_unit
+    cy = (-(sy - ctr @ up) + span / 2) * px_per_unit
     xi, yi = cx.astype(int), cy.astype(int)
     ok = (xi >= 0) & (xi < S) & (yi >= 0) & (yi < S)
     xi, yi, depth, C = xi[ok], yi[ok], depth[ok], C[ok]
@@ -491,11 +492,12 @@ def render_view(canvas: ScreenSpaceCanvas, to_eye, px_per_unit: int = 8, sub: in
     return Image.fromarray((out * 255).astype(np.uint8), "RGB")
 
 
-def render_preview(canvas: ScreenSpaceCanvas, path: Path, title: str = "") -> None:
-    """6 視角＋UV 展開（每塊標元素編號與面名）。"""
+def render_preview(canvas: ScreenSpaceCanvas, path: Path, title: str = "",
+                   center=(8.0, 8.0, 8.0), span: float = 24.0, px_per_unit: int = 8) -> None:
+    """6 視角＋UV 展開（每塊標元素編號與面名）。兩格高的模型傳 center=(8, 16, 8)、span=40、px_per_unit=6。"""
     views = [("north", (0, 0, -1)), ("south", (0, 0, 1)), ("west", (-1, 0, 0)),
              ("east", (1, 0, 0)), ("top", (0, 1, 0.0001)), ("iso", (1, 0.8, 1))]
-    tiles = [(name, render_view(canvas, d)) for name, d in views]
+    tiles = [(name, render_view(canvas, d, px_per_unit=px_per_unit, center=center, span=span)) for name, d in views]
     tw = tiles[0][1].width
     tex = canvas.to_image(bleed=False)
     k = max(1, (tw * 2) // tex.width)
