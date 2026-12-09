@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mcslime:block/map_data_node_locked"
+    "top": "mcslime:block/map_data_node_locked_top",
+    "bottom": "mcslime:block/map_data_node_bottom",
+    "side": "mcslime:block/map_data_node_locked"
   }
 }
