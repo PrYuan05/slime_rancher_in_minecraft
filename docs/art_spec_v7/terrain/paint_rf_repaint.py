@@ -56,6 +56,31 @@ def hx(h: str):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+def hs(ramp, cold_to: float, warm=13.0, cold=20.0):
+    """Hue-shift a dark->light ramp (skill step 2.2): lights turn toward yellow (60 deg) with a little less
+    saturation, darks turn toward `cold_to` (blue / purple / deep red-purple) with a little more."""
+    import colorsys
+    out = []
+    n = len(ramp)
+    for i, c in enumerate(ramp):
+        r, g, b = [v / 255 for v in hx(c)]
+        h, l, sat = colorsys.rgb_to_hls(r, g, b)
+        h *= 360
+        t = i / (n - 1)
+        def toward(target, amount):
+            d = (target - h + 540) % 360 - 180
+            return h + max(-amount, min(amount, d))
+        if t > 0.5:
+            k = (t - 0.5) * 2
+            h = toward(60, warm * k); sat *= 1 - 0.12 * k
+        elif t < 0.5:
+            k = (0.5 - t) * 2
+            h = toward(cold_to, cold * k); sat = min(0.9, sat * (1 + 0.10 * k))
+        r, g, b = colorsys.hls_to_rgb((h % 360) / 360, l, sat)
+        out.append('#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255)))
+    return out
+
+
 def render(idx: np.ndarray, ramp, alpha: np.ndarray | None = None) -> Image.Image:
     cols = [hx(c) if isinstance(c, str) else c for c in ramp]
     h, w = idx.shape
@@ -94,8 +119,8 @@ def deorphan(idx: np.ndarray, mask: np.ndarray | None = None, wrap=True, keep=()
     return out
 
 
-def hshare(idx: np.ndarray, rng: random.Random, p=0.45, mask=None, keep=()) -> np.ndarray:
-    """Left/right neighbours one step apart sometimes take the same value (short horizontal runs)."""
+def hshare(idx: np.ndarray, rng: random.Random, p=0.45, mask=None, keep=(), max_run=4) -> np.ndarray:
+    """Left/right neighbours one step apart sometimes take the same value (short horizontal runs, at most max_run)."""
     out = idx.copy()
     h, w = idx.shape
     for y in range(h):
@@ -106,7 +131,11 @@ def hshare(idx: np.ndarray, rng: random.Random, p=0.45, mask=None, keep=()) -> n
             if out[y, x] in keep or out[y, x2] in keep:
                 continue
             if abs(int(out[y, x]) - int(out[y, x2])) == 1 and rng.random() < p:
-                out[y, x2] = out[y, x]
+                run = 1
+                while run <= max_run and out[y, (x - run) % w] == out[y, x]:
+                    run += 1
+                if run < max_run:
+                    out[y, x2] = out[y, x]
     return out
 
 
@@ -116,12 +145,12 @@ def wrapd(a: float, b: float, n=N) -> float:
 
 
 # ---------------------------------------------------------------- rocks
-ROCK = ['#6b6589', '#7d7799', '#8d88a9', '#9893b4', '#a39ebe', '#b2accb']          # SR2 envRockWall01 #a3a1bd
-ROCK_LIGHT = ['#8e89aa', '#9f9aba', '#aea9c7', '#b8b3cf', '#c3bed8', '#cfc9e1']    # envRockWall02 #acaac5
-ROCK_DARK = ['#3f4165', '#4b4e72', '#55597d', '#5e6287', '#686c91', '#777ba0']     # envRocky08 / envQuarGround01
+ROCK = hs(['#6b6589', '#7d7799', '#8d88a9', '#9893b4', '#a39ebe', '#b2accb'], 225, warm=20.0, cold=28.0)          # SR2 envRockWall01 #a3a1bd
+ROCK_LIGHT = hs(['#8e89aa', '#9f9aba', '#aea9c7', '#b8b3cf', '#c3bed8', '#cfc9e1'], 225, warm=20.0, cold=28.0)    # envRockWall02 #acaac5
+ROCK_DARK = hs(['#3f4165', '#4b4e72', '#55597d', '#5e6287', '#686c91', '#777ba0'], 225, warm=20.0, cold=28.0)     # envRocky08 / envQuarGround01
 
 
-def strata(seed: int, bounds=(1, 5, 10, 13), amp=1.2) -> np.ndarray:
+def strata(seed: int, bounds=(1, 5, 10, 13), amp=1.2, extra_runs=0) -> np.ndarray:
     rng = random.Random(seed)
     idx = np.zeros((N, N), int)
     ph = [rng.uniform(0, 6.28) for _ in bounds]
@@ -135,7 +164,7 @@ def strata(seed: int, bounds=(1, 5, 10, 13), amp=1.2) -> np.ndarray:
             band = sum(1 for ln in lines if ln[x] <= y) % len(lines)
             idx[y, x] = band_tone[band % len(band_tone)]
     # in-band horizontal runs one step lighter / darker
-    for _ in range(8):
+    for _ in range(8 + extra_runs):
         y = rng.randrange(N); x0 = rng.randrange(N); ln = rng.randint(3, 6); d = rng.choice((1, -1, 1))
         for i in range(ln):
             x = (x0 + i) % N
@@ -221,17 +250,17 @@ def blobs(seed: int, base: int, spots, size=(2, 5), rows=(1, 2)) -> np.ndarray:
     return idx
 
 
-SAND = ['#a8927a', '#bba58c', '#c9b49b', '#d3c0a7', '#ddcbb3', '#e7d8c2']   # current hue, a touch greyer-pink (envSand01B)
+SAND = hs(['#a8927a', '#bba58c', '#c9b49b', '#d3c0a7', '#ddcbb3', '#e7d8c2'], 15, warm=12.0, cold=10.0)   # current hue, a touch greyer-pink (envSand01B)
 
 
 def sand() -> Image.Image:
-    idx = blobs(31, 3, [(2, 10), (4, 9), (1, 4), (5, 3)], size=(2, 4))
+    idx = blobs(31, 3, [(2, 14), (4, 13), (1, 4), (5, 3)], size=(2, 4))
     # each dark grain sits under a lit one (ripple)
     return render(deorphan(idx), SAND)
 
 
 def sandstone_top() -> Image.Image:
-    idx = blobs(32, 3, [(2, 7), (4, 8), (5, 2)], size=(3, 5))
+    idx = blobs(32, 3, [(2, 13), (4, 13), (5, 3), (1, 2)], size=(2, 4))
     return render(deorphan(idx), SAND)
 
 
@@ -252,13 +281,13 @@ def sandstone_side() -> Image.Image:
 
 
 def sandstone_bottom() -> Image.Image:
-    idx = blobs(35, 2, [(1, 12), (3, 12), (0, 3)], size=(2, 4), rows=(1, 2))
+    idx = blobs(35, 2, [(1, 14), (3, 16), (4, 3)], size=(2, 4), rows=(1, 2))
     return render(deorphan(idx), SAND)
 
 
 # ---------------------------------------------------------------- coral
-CORAL = ['#7c2c48', '#9f3f58', '#bb5568', '#c96474', '#d77882', '#e79a99']        # envCoralTiling01 #c26071
-CORAL_LIGHT = ['#a14a64', '#c36478', '#d47a88', '#de8b96', '#e9a1a7', '#f4c0bc']
+CORAL = hs(['#7c2c48', '#9f3f58', '#bb5568', '#c96474', '#d77882', '#e79a99'], 320)        # envCoralTiling01 #c26071
+CORAL_LIGHT = hs(['#a14a64', '#c36478', '#d47a88', '#de8b96', '#e9a1a7', '#f4c0bc'], 320)
 
 
 def coral(seed: int, pores) -> np.ndarray:
@@ -322,7 +351,7 @@ def blade_mask(spine, width, sub=8, size=(N, N), wrap=True):
 
 def grass_top() -> Image.Image:
     rng = random.Random(41)
-    idx = blobs(42, 2, [(3, 10), (1, 4)], size=(2, 4))
+    idx = blobs(42, 2, [(3, 14), (1, 8), (4, 4)], size=(2, 4))
     for _ in range(11):
         x, y = rng.uniform(0, N), rng.uniform(0, N)
         ang = rng.uniform(-2.4, -0.7)
@@ -341,7 +370,7 @@ def grass_top() -> Image.Image:
 
 
 # ---------------------------------------------------------------- feather grass (grey, cross model)
-GRASS_GREY = [96, 128, 160, 190, 214, 232]
+GRASS_GREY = [112, 136, 158, 180, 200, 218]
 
 
 def bezier(p0, p1, p2, n=7):
@@ -395,8 +424,8 @@ TALL_BLADES = [
 
 
 # ---------------------------------------------------------------- leaves
-CYPRESS = ['#123a46', '#1c5560', '#276e72', '#368a82', '#4fa592', '#7cc3a7']    # objFieldsTree01 teal #28686d
-PINK = ['#842e6e', '#b0507c', '#d3708e', '#e48ea0', '#f0a9b2', '#f8c8c2']
+CYPRESS = hs(['#123a46', '#1c5560', '#276e72', '#368a82', '#4fa592', '#7cc3a7'], 215)    # objFieldsTree01 teal #28686d
+PINK = hs(['#842e6e', '#b0507c', '#d3708e', '#e48ea0', '#f0a9b2', '#f8c8c2'], 300)
 CREAM = '#fff0d6'
 
 
@@ -465,8 +494,8 @@ def bonsai_leaves() -> Image.Image:
 
 
 # ---------------------------------------------------------------- glow vine
-VINE = ['#3d2738', '#563447', '#6e4560', '#8a5876']          # objdecoFieldsFlowers03 #5f4551 / #6e4161
-VLEAF = ['#6a3a66', '#8c4f84', '#ad6aa0', '#c98bb8']
+VINE = hs(['#3d2738', '#563447', '#6e4560', '#8a5876'], 290)          # objdecoFieldsFlowers03 #5f4551 / #6e4161
+VLEAF = hs(['#6a3a66', '#8c4f84', '#ad6aa0', '#c98bb8'], 280)
 BULB = ['#b8662c', '#e59a3e', '#fbcf74', '#fff2c4']
 
 
@@ -599,19 +628,19 @@ def rings(bark_ramp, wood, centre=7.5, radius=7.5, border=True) -> Image.Image:
     return im
 
 
-CYP_BARK = ['#38200f', '#4e301b', '#614026', '#73502f', '#88623a']   # objFieldsTree01 bark #5f422a
-CYP_WOOD = ['#b0814f', '#9b6e42', '#7d5532']
-BON_BARK = ['#2c1f1c', '#412f2a', '#564037', '#6a5144', '#816552']   # objTreeBark03 #513b28, a touch rosier
-BON_WOOD = ['#d0a593', '#b98a7a', '#97695f']
-CUB_BARK = ['#432812', '#603c20', '#7a4f2b', '#916236', '#aa7944']   # objCuberryTree01 #7e512d
-CUB_WOOD = ['#d2a868', '#b88d54', '#91683b']
-POG_BARK = ['#5f4130', '#7d5945', '#987058', '#b08868', '#c6a27c']   # objPogoTree01 #a1775c
-POG_WOOD = ['#e2c697', '#cdac7c', '#a9845d']
+CYP_BARK = hs(['#38200f', '#4e301b', '#614026', '#73502f', '#88623a'], 5, warm=5.0, cold=10.0)   # objFieldsTree01 bark #5f422a
+CYP_WOOD = hs(['#b0814f', '#9b6e42', '#7d5532'], 5, warm=5.0, cold=10.0)
+BON_BARK = hs(['#2c1f1c', '#412f2a', '#564037', '#6a5144', '#816552'], 345, warm=5.0, cold=10.0)   # objTreeBark03 #513b28, a touch rosier
+BON_WOOD = hs(['#d0a593', '#b98a7a', '#97695f'], 345, warm=5.0, cold=10.0)
+CUB_BARK = hs(['#432812', '#603c20', '#7a4f2b', '#916236', '#aa7944'], 5, warm=5.0, cold=10.0)   # objCuberryTree01 #7e512d
+CUB_WOOD = hs(['#d2a868', '#b88d54', '#91683b'], 5, warm=5.0, cold=10.0)
+POG_BARK = hs(['#5f4130', '#7d5945', '#987058', '#b08868', '#c6a27c'], 5, warm=5.0, cold=10.0)   # objPogoTree01 #a1775c
+POG_WOOD = hs(['#e2c697', '#cdac7c', '#a9845d'], 5, warm=5.0, cold=10.0)
 
 
 def thin_top(bark_ramp, wood) -> Image.Image:
-    """Fruit trunk ends: only the centre 6x6 (UV 5..11) is used."""
-    im = Image.new('RGBA', (N, N), hx(bark_ramp[1]) + (255,))
+    """Fruit trunk ends: only the centre 6x6 (UV 5..11) is used; the rest still carries rings."""
+    im = rings(bark_ramp, wood)
     for y in range(5, 11):
         for x in range(5, 11):
             edge = x in (5, 10) or y in (5, 10)
@@ -625,7 +654,7 @@ def build() -> dict[str, Image.Image]:
     out: dict[str, Image.Image] = {}
     rock = render(strata(11), ROCK)
     out['sr2_soft_rock'] = rock
-    out['sr2_soft_rock_light'] = render(strata(12, bounds=(2, 7, 12), amp=1.0), ROCK_LIGHT)
+    out['sr2_soft_rock_light'] = render(strata(12, bounds=(2, 7, 12), amp=1.0, extra_runs=12), ROCK_LIGHT)
     out['sr2_soft_rock_dark'] = render(plates(13), ROCK_DARK)
     out['sr2_soil'] = smooth_existing('sr2_soil', 14)
     out['sr2_sand'] = sand()
