@@ -5244,6 +5244,22 @@ public final class StageCaptureHelper {
                     "block:story_portal{UnlockFlag:\"gate:capture_locked\"}"},
             // 短草風吹動畫（"patch:<草>" 在草方塊上鋪 3×3，看 4 個相位交錯；兩張截圖隔 24 tick，幀不同）
             {"grass_sway", "patch:ember_teal_tuft", "patch:rainbow_short_grass", "patch:rainbow_tall_grass"},
+            // 第 D 批：迷宮磚（2×2 牆）與劇情方塊（地圖節點、Plort 門、雕像朝南、間歇泉、極光橋）
+            {"batch_d_labyrinth", "wall:labyrinth_stone_brick", "wall:labyrinth_pale_brick", "wall:labyrinth_dark_brick",
+                    "wall:gilded_labyrinth_brick", "wall:labyrinth_void_crack"},
+            {"batch_d_story", "block:map_data_node", "block:map_data_node[unlocked=true]", "block:plort_door",
+                    "block:plort_door[open=true]", "block:plort_statue[facing=south]",
+                    "block:plort_statue[facing=south,activated=true]"},
+            {"batch_d_bridge", "block:geyser", "block:aurora_bridge[solid=false]", "block:aurora_bridge[solid=true]",
+                    "block:plort_door[open=true,axis=z]"},
+            {"batch_e_items", "item:sun_sap", "item:royal_jelly", "item:perfect_snowflake", "item:prisma_plort",
+                    "item:pink_plort", "item:nullifier_matrix", "item:nullifier"},
+            {"sr2_res_1", "item:aqua_glass", "item:black_indigonium", "item:buzz_wax", "item:deep_brine", "item:dream_bubble",
+                    "item:drift_crystal", "item:jellystone"},
+            {"sr2_res_2", "item:lava_dust", "item:lightning_mote", "item:magma_comb", "item:perfect_snowflake",
+                    "item:primordy_oil", "item:radiant_ore", "item:royal_jelly"},
+            {"sr2_res_3", "item:silky_sand", "item:slime_fossil", "item:storm_glass", "item:strange_diamond", "item:sun_sap",
+                    "item:tin_petal", "item:wild_honey"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -5300,7 +5316,13 @@ public final class StageCaptureHelper {
                         String st = spec[1].replace("]", ",hanging=true]");
                         modelCmd(server, "setblock " + bx + " " + (g + 2) + " " + z + " mcslime:" + st);
                     }
-                    case "block" -> modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
+                    case "block" -> {
+                        // 打開的 Plort 門：方塊實體每 5 tick 依進度旗標重設 open，所以接到一個已解鎖的旗標上
+                        boolean openDoor = spec[1].startsWith("plort_door[") && spec[1].contains("open=true");
+                        if (openDoor) com.pryuan.mcslime.progression.ProgressionSavedData.get(server.overworld()).unlockFlag("mcslime:capture_open");
+                        modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]
+                                + (openDoor ? "{GateId:\"mcslime:capture_open\"}" : ""));
+                    }
                     case "pad3" -> modelCmd(server, "fill " + (bx - 1) + " " + (g - 1) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 1)
                             + " " + (z + 1) + " mcslime:story_portal" + spec[1]);
                     case "patch" -> {

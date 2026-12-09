@@ -322,12 +322,12 @@
 | `block/story_portal_inactive` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
 | `block/tarr_growth` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `sculk`，--kind block）：警告 2 → 0 |
 | `block/unstable_wall` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block 明度`，--kind block）：警告 2 → 1（剩 [12]） |
-| `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 待重畫 |
-| `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
-| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
-| `item/prisma_plort` | 物品 | 16x16 | [12] 相對色相偏移 | 待重畫 |
-| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
-| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，`paint_batch_e.py`，骨架 `spyglass`，--kind handheld；模型改 `item/handheld`） |
+| `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 已重畫（第 E 批，骨架 `recovery_compass`） |
+| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |
+| `item/prisma_plort` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，晶粉樣板，新增 3D 手持模型） |
+| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |
+| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |
 | `item/unstable_prisma_matter` | 物品 | 16x16 | 無 | 不需改 |
 
 ## 全部貼圖重掃與修正順序（2026-12-08，使用者：「繼續好好去修現在的所有材質」）
@@ -523,3 +523,94 @@
 - 給地形 session：
   - 生成和傳送邏輯都沒改。
   - 想讓故事結構裡的單格傳送墊也變成 3×3，只要在 `StoryStructureBuilder` 把那格擴成 3×3 個同設定的 story_portal。
+
+## 第 D 批：迷宮磚與劇情方塊（2026-12-09，使用者：「繼續做下一批貼圖」）
+
+範圍：地形 session 清單的 A 類（佔位圖）與 B 類（太單調）裡還沒畫的，加上第二批表裡剩下的方塊，共 15 張，另新增 7 張頂面或側面。物品（`nullifier`、`royal_jelly` 等 6 張）留到下一批。
+
+- 腳本：[`docs/art_spec_v7/batch_d/paint_batch_d.py`](../art_spec_v7/batch_d/paint_batch_d.py)，設定卡寫在檔頭；共用 `repaint_terrain_30.py` 的管線。
+- 備份：`.texture_backups/2026-12-09_batch_d/`。
+- 對照圖：[`models_review/batch_d/`](models_review/batch_d/)。
+- 迷宮磚：
+  - `labyrinth_stone_brick`、`labyrinth_pale_brick`：淡紫灰大方石，原版 `stone_bricks` 骨架（兩層 8 px、16 px 寬、錯開 8 px）。
+  - 五種迷宮磚**共用同一個骨架**（使用者：四張放在一起「有點突兀」，要上下左右和轉角都接得起來），灰縫在同一位置，互相疊、並排、轉角都對得上。
+  - `labyrinth_dark_brick`：同骨架的深色版，跨度較窄。原本是四層 4 px 小磚，和其他磚的灰縫對不上。
+  - `gilded_labyrinth_brick`：大方石下半層（y 8..14）換成一條青銅飾帶（SR2 `envLabyBrickTrim01_bronze`）：上緣亮邊、兩道刻線、每 8 px 一對鉚釘。整排鋪起來是一條連續的腰線。
+  - `labyrinth_void_crack`：深色磚，紫光沿灰縫走成階梯（下層右半 → 立縫 → 上層左半），左右、上下平鋪時接成一條斜向連續的光縫。另加一小段裂口。
+- `geyser`：矽華噴口。側面是水平層狀殼（色調和迷宮磚同一灰紫），橘、青礦物漬是貼著層緣的短橫條，散在四處。新增頂面 `geyser_top`（台地圍著發光噴口）。
+  - 模型照 SR2 `mesh_labyGeyser01`（低圓台、邊上一圈凸唇）：整格方塊（地形裡不能留洞）＋頂上一圈 2 px 高的石唇（3..13）。原本六面都是噴口。
+- `map_data_node_*`：磨光石柱，中央一條資料燈條；新增頂面（圓形全息地圖，解鎖後亮青色、有小島輪廓）和底面。模型改成 `cube_bottom_top`。
+- `plort_door_*`：照 SR2 `pb_labyPlortDoor_frame`（方形石框中間圓洞）改成非立方體模型：
+  - 3 px 寬的石框（新貼圖 `plort_door_frame`，框條靠洞那 1 px 有倒角）。
+  - 關著：門洞裡一塊往內縮 1 px 的門板，畫圓門（琥珀金圓槽、中心 plort 形嵌槽，四角是門洞的暗角）。
+  - 打開：門板和下框都消失（碰撞箱本來就只剩頂上 2 px），框的內側面有一道青色符文槽。左右框條沒有碰撞，玩家會穿過 3 px 的框邊。
+- `plort_statue_*`：
+  - 史萊姆臉的石像，臉的比例參考使用者給的 SR2 Powderfall 石頭雪人。
+  - 照 SR2 `pb_ruinSlimeStatue02`（圓頂史萊姆石像）改成非立方體模型：3 px 台座，上面四層往上收的圓頂身體，頭頂是放 plort 的碗。
+  - 依 `facing` 轉向：臉只在正面（各層正面用 auto UV，接成一張臉），其他面用新的 `plort_statue_side`。碰撞箱仍是整格。
+- `aurora_bridge_*`：
+  - 照使用者給的 SR2 截圖：半透明的彩色光幕條紋（青 → 淡藍 → 紫 → 粉），細光條順著同一方向，沒有格線。
+  - 16 幀插值動畫，亮度沿光條流動。
+  - faint 是白天的淡白紫，幾乎透明；solid 是夜裡的彩色。
+  - SR2 `AuroraStrip` 是很薄的光帶，模型從 6 px 改成 3 px（13..16，頂面和碰撞箱頂面一致）。
+- `map_data_node_*`：sr2_resource 找不到對應的 mesh，維持方塊。
+- `sr2_part_cyan_glow`：發光青色零件（間歇泉資源點用），飽和青底加亮青白流動簇。
+- 截圖排：`batch_d_labyrinth`（2×2 牆）、`batch_d_story`、`batch_d_bridge`（間歇泉、極光橋、打開的門；打開的門在截圖裡接一個已解鎖的進度旗標，否則方塊實體會把它關回去）。
+
+## 第 E 批：六個物品圖示（2026-12-09，使用者：「繼續做下一批貼圖」）
+
+第 D 批留下來的 6 個物品。腳本 [`docs/art_spec_v7/batch_e/paint_batch_e.py`](../art_spec_v7/batch_e/paint_batch_e.py)，設定卡在檔頭；色階沿用晶粉腳本的 `ramp()`，外框是選擇性外框（左上亮一階）。備份在 `.texture_backups/2026-12-09_batch_e/`，對照圖在 [`models_review/batch_e/`](models_review/batch_e/)。
+
+- **SR2 資源圖示（21 張）**：使用者：「這三個（太陽樹液、蜂王漿、完美雪花）幫我參考原圖，同理對其他資源也做一樣的事；顏色位置與形狀一樣，並且皆有內深色框與外白框」。
+  - 腳本 [`sr2_icons.py`](../art_spec_v7/batch_e/sr2_icons.py) 把 `sr2_resource/_UI_Export/04_Icons_Craft_Resources` 的 21 張 iconCraft 轉成 16×16：
+    剪影照原圖、本體顏色收成 7 色左右、每格取**最多的那個色**（不取平均，邊界不糊、位置照原圖），最外 1 px 白框、往內 1 px 深框（跟著旁邊的材質換色）。
+  - 範圍：aqua_glass、black_indigonium、buzz_wax、deep_brine、dream_bubble、drift_crystal、jellystone、lava_dust、lightning_mote、magma_comb、
+    perfect_snowflake、primordy_oil、radiant_ore、royal_jelly、silky_sand、slime_fossil、storm_glass、strange_diamond、sun_sap、tin_petal、wild_honey。
+    原本是 SR2 圖直接縮小（白邊、糊成一片）。
+  - 16 px 縮不出來的細節手補（`TOUCH`，只畫在深框以內）：
+    - `royal_jelly`：罐身中間一頂金色三尖皇冠（中間一顆粉色寶石）。SR2 是金圓章上的深紫皇冠，縮小後像一張臉，所以改成金冠直接放在罐身上。
+    - `perfect_snowflake`：球體重新分三段藍，右上一朵 7×7 六臂雪花、左下一朵 5×5 小雪花。
+    - `lightning_mote`：整張手畫同心圓（白框、深藍、青、黃、近白核心）加兩段青色閃電。原圖上下有閃電，自動縮下來圓會變菱形。
+    - `magma_comb`：六角格用 Voronoi（每格歸最近的格心，兩格之間留灰紫縫）。
+    - `wild_honey`：罐上的笑臉（眼睛、張開的嘴、舌頭）。
+    - `sun_sap`：右上角的白色反光點。
+  - 對照圖：[`models_review/batch_e/sr2_icons_before_after.png`](models_review/batch_e/sr2_icons_before_after.png)（SR2｜舊｜新）。
+  - `tin_petal`：SR2 是四片圓瓣從中心長出來，用 Voronoi 分四瓣、瓣間深色縫、每瓣左上一點反光。
+- **圖鑑圖示（85 張，2026-12-09）**：使用者：「你可以幫我畫看看史萊姆嗎？然後幫我檢查一下，應該有一些圖鑑中的圖示不是用我們自己的圖示，也一併幫我畫一下」。
+  - 檢查方法：圖鑑每個條目的圖示，看顏色數（SR2 圖直接縮小的有 30～150 色，手畫的 20 色以內）和來源。
+    不是自己畫的：radiant 條目用原版 `minecraft:nether_star`；26 種史萊姆生怪蛋、17 種雞、11 種食物、22 個玩具是 SR2 圖直接縮小。
+    21 個 `gui:` 圖示（畜欄、餵食器……）和胡蘿蔔、防風草、灰燼、能量電池、拼圖方塊、迪斯可球本來就是手畫的，不動。
+  - 同一支 `sr2_icons.py`，加 `--set slimes|birds|food|toys|pedia`，畫法和資源圖示一樣（白框＋跟著材質換色的深框）：
+    - `slimes`：`iconSlime*` → `<種類>_slime_spawn_egg.png`（圖鑑史萊姆分頁用的圖示），**256×256**。SR2 沒有的 mosaic、quantum、rad 不動（仍是 16 px）。
+      使用者看過第一版（五官畫成 1～2 px）：「只有 lucky、gold、tarr、yolky 過關，其餘都很飄……先畫完 16×16 的外觀但不要加上五官，
+      然後等比例放大成 256×256 加上他的眼睛在對的位置」，五官選「平滑畫風」。所以現在是：
+      1. 16 px 身體：先把原圖的五官遮掉（`face_mask`：身體裡又暗又小的連通塊＋包在裡面的反光、舌頭），五官那幾格取周圍身體的色。
+         自動抓不到或會誤抓的 10 種（蝙蝠、水坑、影子、焦油、劍齒、獵人、燐光、鮟鱇、浣熊、岩石）用 `FACEBOX` 框：框裡和框內主色差很多的像素就是五官。
+      2. 每格放大 16 倍成 256 px（實心方塊，像素感不變）。
+      3. 用同一個對位把原圖的五官縮到 256 px 貼上（`compose256`），可以蓋深框、不蓋白框，邊緣硬切。位置、形狀照原圖。
+      棉花兔的身體整張手畫（`FULL`，兩隻耳朵自動轉會黏在一起），五官一樣從原圖貼。
+      **2026-12-09 改照規格書 v3**（之前的規格作廢）：身體改成 **32×32**，五官一樣從原圖貼在 256。每隻給使用者看過、說「過」才寫入。
+      所有史萊姆用同一種框：2 px 白＋1 px 深，框用上下左右算距離（斜角不變粗）。不要 1 px 尖刺、不要空心白框，五官不壓框。
+      - 前 16 隻（pink、gold、lucky、tarr、puddle、angler、saber、shadow、tangle、boom、fire、hyper、honey、tabby、ringtail、hunter）：
+        自動轉（`convert` → `PRE32`／`TOUCH32` → `compose256`），個別用 `FACEBOX32`、`FACEADJ32`、`PASTE_CORE_ONLY`、`FACE_ERODE` 調五官。
+      - 後 10 隻（cotton、dervish、rock、batty、flutter、phosphor、crystal、sloomber、twin、yolky）：`HIRES` 表，32 格**手畫形狀與顏色**（`shape` 字母表），
+        框照同一套規則自動加。用到的設定：`ring_skip`（觸角、翅膀自己的深色當框）、`face_box`／`face_local`（五官只從這裡取）、
+        `face_adj`（五官整組移位）、`hole_only`／`hole_clear`／`no_white`／`holes_fixed`（反光留哪些、留在原位）、
+        `whiskers`（棉花兔鬍鬚，256 細線＋只在身體外的白邊）、`sparkle_layer`（眠雲的白星星，額外一層照原圖疊在 256）。
+        形狀產生器在 scratchpad，結果直接寫在 `HIRES[...]['shape']`，重跑腳本不需要產生器。
+      - 寫入方式：`python -I docs/art_spec_v7/batch_e/sr2_icons.py --set slimes slime_<名稱>`（一次一隻），寫入前備份到 `.texture_backups`。
+    - `birds`：`iconBird*` → 17 種雞的生怪蛋。把原圖的小黑點（眼睛）找回來畫 1 px。
+    - `food`：11 種 SR2 有的蔬果；`toys`：22 個玩具（SR2 的 `iconToyResourceDetector` 沒有對應物品）。
+    - `pedia`：World 分頁原本借用別的東西的 9 個條目改用 SR2 的圖鑑圖示：radiant（原版下界之星）、gordo、largo（借生怪蛋），
+      五個區域、天氣（借資源）→ `textures/gui/icons/pedia_<名稱>.png`。gui 圖示一律當 32×32 讀，所以 16 px 轉完放大 2 倍。
+      Gordo、Largo、Radiant 照原圖補臉。`SlimepediaEntryCatalog.WORLD` 改指向 `gui:pedia_*`。
+  - 對照圖（SR2｜舊｜新）：`models_review/batch_e/pedia_{slimes,birds,food,toys,pedia}_before_after.png`，腳本 [`pedia_before_after.py`](../art_spec_v7/batch_e/pedia_before_after.py)。
+    遊戲內截圖：`models_review/batch_e/pedia_*.png`（`MCSLIME_CAPTURE_STAGE=review_pedia`）。
+  - 注意：雞、食物、玩具如果物品模型是 3D，手上看不到這次的圖，只有物品欄與圖鑑會用到。
+- `prisma_plort`：沿用全部晶粉的等角圓角方塊樣板，頂面淡紫白，兩個側面下半部是斜向彩虹光帶（粉 → 金 → 薄荷 → 青 → 紫）。
+  - 原本只有 2D 圖示；現在和其他晶粉一樣，物品欄與展示架用 2D，手上、地上、物品框用 3D 小方塊加外框（`prisma_plort_3d`、`plort3d/prisma_plort.png`）。
+  - 注意：`plorts/make_plort_3d.py` 會重寫**全部** 28 種晶粉的 3D 檔，其他 27 種已經手調過。這次跑完只留 prisma 的三個檔，其餘還原。
+- `nullifier_matrix`：青銅環（和 `gilded_labyrinth_brick` 同一種青銅）裡扣著一顆青色八面晶體，四個尖端扣在環上。
+- `nullifier`：45° 手持裝置（照原版 `spyglass`）：淡紫灰迷宮石握柄、青銅柄頭和箍、青銅托住頂端的抵消晶體。模型從 `item/generated` 改成 `item/handheld`，拿在手上和工具同一個角度。
+- 檢核（`inspect_vanilla_texture.py --kind item`／`handheld`）：留白 [15] 都修掉了；剩下的 [11]、[12] 是多材質混算的色相讀數，雪花的 [14] 是雪花本身的格狀花紋。
+- 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）、`sr2_res_1`～`sr2_res_3`（21 個資源）。
