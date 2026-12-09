@@ -224,6 +224,11 @@ public final class TerrainKitBuilder {
         m.put(Mat.CHERRY_WOOD, McSlimeBlocks.SS_MANGROVE_WOOD.get().defaultBlockState());
         m.put(Mat.SS_STAR_GLOW, McSlimeBlocks.SS_STAR_GLOW.get().defaultBlockState());
         m.put(Mat.SS_SPIRAL_SHROOM, McSlimeBlocks.SS_SPIRAL_SHROOM.get().defaultBlockState());
+        m.put(Mat.SS_RUIN, McSlimeBlocks.SS_RUIN_STONE.get().defaultBlockState());
+        m.put(Mat.SS_RUIN_PALE, McSlimeBlocks.SS_RUIN_STONE_PALE.get().defaultBlockState());
+        m.put(Mat.SS_RUIN_ROSE, McSlimeBlocks.SS_RUIN_STONE_ROSE.get().defaultBlockState());
+        m.put(Mat.SS_RUIN_SEAM, McSlimeBlocks.SS_RUIN_SEAM.get().defaultBlockState());
+        m.put(Mat.SS_RUIN_CARVING, McSlimeBlocks.SS_RUIN_CARVING.get().defaultBlockState());
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());

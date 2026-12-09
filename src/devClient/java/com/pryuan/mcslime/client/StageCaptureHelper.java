@@ -5798,8 +5798,12 @@ public final class StageCaptureHelper {
                         rfrAim(server, best.getX() + 0.5, ey, best.getZ() + 0.5, best.getX() + 12.5, ey + 1.5, best.getZ() + 4.5);
                     });
                 }
-                case 9 -> ssrAt(server, rx - uz * 80 - ux * 42, rz + ux * 80 - uz * 42, 4, rx - uz * 80 + ux * 6, rz + ux * 80 + uz * 6, 14);
-                case 10 -> ssrAt(server, rx - ux * 45, rz - uz * 45, 2.2, rx, rz, 18);
+                case 9 -> {   // the second ring gate east of the Breach (gates every 96 blocks along the wall), from 34 blocks in front
+                    double wr = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.STARLIGHT_WALL_R;
+                    double ga = ((Math.floor(Math.atan2(rz, rx) * wr / 96) + 2.5) * 96) / wr, gx = Math.cos(ga), gz = Math.sin(ga);
+                    evrAt(server, (wr - 75) * gx, (wr - 75) * gz, 7, (wr - 30) * gx, (wr - 30) * gz, 10);   // aim over the platform at the gate
+                }
+                case 10 -> evrAt(server, rx - ux * 55, rz - uz * 55, 10, rx, rz, 16);
                 case 11 -> {
                     server.execute(() -> server.getCommands().performPrefixedCommand(
                             server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));

@@ -1587,5 +1587,10 @@
   "block.mcslime.ss_mangrove_wood": "Strand Mangrove Wood",
   "block.mcslime.ss_puffball_log": "Puffball Log",
   "block.mcslime.ss_star_glow": "Star Glow Stone",
-  "block.mcslime.ss_spiral_shroom": "Violet Spiral Shroom"
+  "block.mcslime.ss_spiral_shroom": "Violet Spiral Shroom",
+  "block.mcslime.ss_ruin_stone": "Labyrinth Ruin Stone",
+  "block.mcslime.ss_ruin_stone_pale": "Pale Labyrinth Ruin Stone",
+  "block.mcslime.ss_ruin_stone_rose": "Rose Labyrinth Ruin Stone",
+  "block.mcslime.ss_ruin_seam": "Labyrinth Ruin Seam",
+  "block.mcslime.ss_ruin_carving": "Labyrinth Ruin Carving"
 }

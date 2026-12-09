@@ -58,7 +58,9 @@ public enum Mat {
     // the north canyon's emerald palm fronds
     EV_PALM_LEAVES,
     // Starlight Strand reshape: the giant wall's glow stones and the violet spiral shrooms
-    SS_STAR_GLOW, SS_SPIRAL_SHROOM(false);
+    SS_STAR_GLOW, SS_SPIRAL_SHROOM(false),
+    // Starlight Strand: the Grey Labyrinth wall's huge smooth stones (three tones and the seam between stones)
+    SS_RUIN, SS_RUIN_PALE, SS_RUIN_ROSE, SS_RUIN_SEAM, SS_RUIN_CARVING;
 
     private final boolean solid;
 

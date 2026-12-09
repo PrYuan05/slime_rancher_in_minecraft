@@ -1587,5 +1587,10 @@
   "block.mcslime.ss_mangrove_wood": "星光紅樹林木",
   "block.mcslime.ss_puffball_log": "泡芙樹原木",
   "block.mcslime.ss_star_glow": "星輝石",
-  "block.mcslime.ss_spiral_shroom": "紫羅蘭螺旋菇"
+  "block.mcslime.ss_spiral_shroom": "紫羅蘭螺旋菇",
+  "block.mcslime.ss_ruin_stone": "迷宮遺跡石",
+  "block.mcslime.ss_ruin_stone_pale": "淡色迷宮遺跡石",
+  "block.mcslime.ss_ruin_stone_rose": "玫瑰色迷宮遺跡石",
+  "block.mcslime.ss_ruin_seam": "迷宮遺跡石縫",
+  "block.mcslime.ss_ruin_carving": "迷宮遺跡刻紋"
 }
