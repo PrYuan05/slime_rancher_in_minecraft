@@ -1,10 +1,64 @@
 {
   "variants": {
-    "erupting=false": {
-      "model": "mcslime:block/geyser"
+    "erupting=false,ground=stone": {
+      "model": "mcslime:block/geyser_stone_dormant"
     },
-    "erupting=true": {
-      "model": "mcslime:block/geyser"
+    "erupting=false,ground=soft_rock": {
+      "model": "mcslime:block/geyser_soft_rock_dormant"
+    },
+    "erupting=false,ground=soft_rock_dark": {
+      "model": "mcslime:block/geyser_soft_rock_dark_dormant"
+    },
+    "erupting=false,ground=soft_rock_light": {
+      "model": "mcslime:block/geyser_soft_rock_light_dormant"
+    },
+    "erupting=false,ground=soil": {
+      "model": "mcslime:block/geyser_soil_dormant"
+    },
+    "erupting=false,ground=dirt": {
+      "model": "mcslime:block/geyser_dirt_dormant"
+    },
+    "erupting=false,ground=calcite": {
+      "model": "mcslime:block/geyser_calcite_dormant"
+    },
+    "erupting=false,ground=dripstone": {
+      "model": "mcslime:block/geyser_dripstone_dormant"
+    },
+    "erupting=false,ground=sandstone": {
+      "model": "mcslime:block/geyser_sandstone_dormant"
+    },
+    "erupting=false,ground=ember_rock": {
+      "model": "mcslime:block/geyser_ember_rock_dormant"
+    },
+    "erupting=true,ground=stone": {
+      "model": "mcslime:block/geyser_stone"
+    },
+    "erupting=true,ground=soft_rock": {
+      "model": "mcslime:block/geyser_soft_rock"
+    },
+    "erupting=true,ground=soft_rock_dark": {
+      "model": "mcslime:block/geyser_soft_rock_dark"
+    },
+    "erupting=true,ground=soft_rock_light": {
+      "model": "mcslime:block/geyser_soft_rock_light"
+    },
+    "erupting=true,ground=soil": {
+      "model": "mcslime:block/geyser_soil"
+    },
+    "erupting=true,ground=dirt": {
+      "model": "mcslime:block/geyser_dirt"
+    },
+    "erupting=true,ground=calcite": {
+      "model": "mcslime:block/geyser_calcite"
+    },
+    "erupting=true,ground=dripstone": {
+      "model": "mcslime:block/geyser_dripstone"
+    },
+    "erupting=true,ground=sandstone": {
+      "model": "mcslime:block/geyser_sandstone"
+    },
+    "erupting=true,ground=ember_rock": {
+      "model": "mcslime:block/geyser_ember_rock"
     }
   }
 }

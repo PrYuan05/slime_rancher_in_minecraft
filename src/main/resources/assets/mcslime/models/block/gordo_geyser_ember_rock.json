@@ -1,0 +1,9 @@
+{
+  "parent": "mcslime:block/gordo_geyser_base",
+  "textures": {
+    "side": "mcslime:block/ember_boulder_rock",
+    "rim": "mcslime:block/ember_boulder_rock",
+    "throat": "mcslime:block/geyser_throat",
+    "vent": "mcslime:block/geyser_vent"
+  }
+}

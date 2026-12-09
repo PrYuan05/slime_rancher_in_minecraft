@@ -1,0 +1,9 @@
+{
+  "parent": "mcslime:block/geyser_base",
+  "textures": {
+    "side": "minecraft:block/sandstone",
+    "rim": "minecraft:block/sandstone_top",
+    "throat": "mcslime:block/geyser_throat",
+    "vent": "mcslime:block/geyser_vent_dormant"
+  }
+}

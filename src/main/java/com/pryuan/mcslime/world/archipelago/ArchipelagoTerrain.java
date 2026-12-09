@@ -421,7 +421,7 @@ public final class ArchipelagoTerrain {
                 for (int y = worldSurface.getFirstAvailable(lx, lz); y > top; y--) set(chunk, lx, y, lz, air, oceanFloor, worldSurface);
                 for (int y = top; y >= BASE_Y; y--) {
                     Mat m = s.get(x, y - BASE_Y, z);
-                    BlockState st = m == Mat.WATER && y <= ArchipelagoTopology.SEA_LEVEL ? sea : pal.get(m);
+                    BlockState st = m == Mat.WATER && y <= ArchipelagoTopology.SEA_LEVEL ? sea : TerrainKitBuilder.stateAt(s, pal, x, y - BASE_Y, z);
                     set(chunk, lx, y, lz, st, oceanFloor, worldSurface);
                     if (!st.getFluidState().isEmpty()) {
                         pp.set(x, y, z);
