@@ -18,6 +18,16 @@
 本機不跑 runData（會重產整個 src/generated，可能蓋到其他 session 的產出），所以直接寫
 src/generated 底下的 resource_node_* 模型與 blockstate。
 
+2026-12-10（使用者：「間歇泉資源點要再大一點 看一下遊戲內的資源點大小與參考」「資源點也是要注意不同面的斷面問題
+並且礦脈底座 或是間歇泉本人可以根據礦種與連接地面方塊顏色去改顏色」）：尺寸照 SR2 原始模型量測
+（docs/art_spec_v7/terrain/island_block_references.md 第四節，1 m ≈ 0.88 格）：
+- 礦脈底座 28 × 12 × 36 px（1.75 × 0.75 × 2.25 格），每種礦各自的大小（光輝礦寬 26、果凍石寬 13…），整體約 1.65 格高。
+- 間歇泉外殼 32 px 寬（2 格），液柱與傘狀水花由 renderer 畫到約 2.2 格高；蜂巢 20 px 寬、吊掛的結 9 px 寬。
+- 斷面：內容物在每個 16 px 格線切開，每一段的 UV 用「世界座標 mod 16」，所以跨格、跨元素的紋理是接續的，
+  也不會再有超出 0..16 的 UV（以前取到圖集旁邊的貼圖）或被壓扁的面。
+- 礦脈底座與間歇泉外殼的面帶 tintindex 0：顏色由 NodeGroundTint 依「腳下方塊頂面的平均色＋礦種顏色」決定，
+  所以外殼貼圖存成偏中性的明暗（平均亮度 SHELL_LUM）。
+
 用法：
   python -I docs/art_spec_v7/models/rebuild_resource_nodes.py [--dry-run] [--java]
 """
@@ -43,18 +53,20 @@ PREVIEW = Path('build/previews/nodes_ssbrush')
 BASE = {
     # 圓石：寬 24 px（往四周凸 4 px）的八角大石，往上收，頂上一塊小蓋，兩側小石
     'resource_node_mineral': [
-        (-4, 0, 0, 20, 5, 16, 'rock'),
-        (-2, 0, -3, 18, 5, 0, 'rock'),
-        (-2, 0, 16, 18, 5, 19, 'rock'),
-        (-2, 5, 1, 18, 10, 15, 'rock'),
-        (0, 5, -1, 16, 10, 1, 'rock'),
-        (0, 5, 15, 16, 10, 17, 'rock'),
-        (1, 10, 2, 15, 13, 14, 'rock'),
-        (2, 10, 1, 14, 13, 2, 'rock'),
-        (2, 10, 14, 14, 13, 15, 'rock'),
-        (4, 13, 4, 12, 14, 12, 'rock'),
-        (19, 0, -4, 23, 3, 0, 'rock'),
-        (-7, 0, 12, -4, 2, 16, 'rock'),
+        (-6, 0, -6, 22, 4, 22, 'rock'),
+        (-4, 0, -9, 20, 4, -6, 'rock'),
+        (-4, 0, 22, 20, 4, 25, 'rock'),
+        (-2, 0, -10, 18, 3, -9, 'rock'),
+        (-2, 0, 25, 18, 3, 26, 'rock'),
+        (-4, 4, -5, 20, 8, 21, 'rock'),
+        (-2, 4, -8, 18, 8, -5, 'rock'),
+        (-2, 4, 21, 18, 8, 24, 'rock'),
+        (-2, 8, -3, 18, 11, 19, 'rock'),
+        (0, 8, -6, 16, 11, -3, 'rock'),
+        (0, 8, 19, 16, 11, 22, 'rock'),
+        (2, 11, 0, 14, 12, 16, 'rock'),
+        (22, 0, -4, 26, 3, 0, 'rock'),
+        (-9, 0, 14, -6, 2, 18, 'rock'),
     ],
     # 十字土丘（24 px）＋四面口壁＋口緣小凸起，口底暗色
     'resource_node_geyser': [
@@ -73,16 +85,32 @@ BASE = {
         (8, 7, 14, 12, 8, 16, 'rock'),
         (4, 3, 4, 12, 4, 12, 'dark'),
     ],
-    # 彎鉤木架（立在東側，蜂巢在旁邊吊著）：根、立柱、往西伸的橫臂、吊柄
+    # 彎鉤木架（立在東側，蜂巢在旁邊吊著）：根、立柱、往西伸的橫臂、吊柄。蜂巢 20 px 寬（-2..18），立柱移到 19..22
     'resource_node_hive': [
-        (11, 0, 5, 16, 2, 12, 'wood'),
-        (12, 0, 3, 14, 1, 5, 'wood'),
-        (13, 0, 12, 15, 1, 14, 'wood'),
-        (13, 0, 7, 16, 30, 10, 'wood'),
-        (5, 27, 7, 13, 30, 10, 'wood'),
+        (18, 0, 5, 23, 2, 12, 'wood'),
+        (19, 0, 3, 21, 1, 5, 'wood'),
+        (20, 0, 12, 22, 1, 14, 'wood'),
+        (19, 0, 7, 22, 30, 10, 'wood'),
+        (6, 27, 7, 19, 30, 10, 'wood'),
         (7, 22, 7, 9, 27, 9, 'wood'),
     ],
 }
+
+def scale_xz(specs, k):
+    """x、z 以 8 為中心放大 k 倍（取整數、左右對稱）；旋轉元素的軸心一起放大。"""
+    f = lambda c: 8 + int(np.sign(c - 8) * np.floor(abs(c - 8) * k + 0.5))
+    out = []
+    for sp in specs:
+        x1, y1, z1, x2, y2, z2 = sp[:6]
+        n = (f(x1), y1, f(z1), max(f(x2), f(x1) + 1), y2, max(f(z2), f(z1) + 1)) + tuple(sp[6:7])
+        if len(sp) > 7:
+            ax, ang, ox, oy, oz = sp[7:]
+            n += (ax, ang, 8 + (ox - 8) * k, oy, 8 + (oz - 8) * k)
+        out.append(n)
+    return out
+
+
+BASE['resource_node_geyser'] = scale_xz(BASE['resource_node_geyser'], 4 / 3)   # 24 -> 32 px（SR2 外殼 2.0 格）
 
 # 礦物節點的內容物造型
 MINERAL_SHAPES = {
@@ -139,41 +167,128 @@ MINERAL_SHAPE_OF = {
     'tin_petal': 'petal', 'slime_fossil': 'fossil', 'silky_sand': 'powder', 'lava_dust': 'powder',
     'perfect_snowflake': 'flake',
 }
+# 每種礦自己的大小（寬 × 高 × 深，px；SR2 *_top 模型 × 0.88 格/m × 16）。底座頂在 y=12，內容物從 y=10 長出來（嵌進石頭 2 px）
+ORE_SIZE = {
+    'unset': (18, 18, 18), 'radiant_ore': (26, 18, 24), 'tin_petal': (25, 16, 26), 'jellystone': (13, 14, 17),
+    'strange_diamond': (15, 16, 18), 'black_indigonium': (16, 21, 18), 'slime_fossil': (26, 16, 20),
+    'aqua_glass': (16, 19, 16), 'drift_crystal': (16, 19, 16), 'lava_dust': (18, 10, 18), 'silky_sand': (18, 10, 18),
+    'perfect_snowflake': (16, 19, 2),
+}
+ORE_Y0 = 10
+
+
+def crystal(W, H, D):
+    """晶簇：中間一根主晶（頂端收窄），四周四根往外斜 22.5° 的副晶，兩顆貼地小晶，全部落在 W × H × D 裡。"""
+    w = max(4, int(round(W * .3 / 2)) * 2)
+    ws = max(2, int(round(W * .16 / 2)) * 2)
+    y0, h = ORE_Y0, H
+    c0, c1 = 8 - w // 2, 8 + w // 2
+    out = [(c0, y0, c0, c1, y0 + h - 3, c1, 'res'), (c0 + 1, y0 + h - 3, c0 + 1, c1 - 1, y0 + h, c1 - 1, 'res')]
+    ox = max(c1 - 8, W // 2 - ws // 2 - 1)
+    oz = max(c1 - 8, D // 2 - ws // 2 - 1)
+    for (dx, dz, k, ax, ang) in ((-1, 0, .62, 'z', 22.5), (1, 0, .55, 'z', -22.5), (0, 1, .5, 'x', 22.5), (0, -1, .45, 'x', -22.5)):
+        cx, cz = 8 + dx * ox, 8 + dz * oz * .8 + dx * 1.5
+        cx, cz = int(round(cx)), int(round(cz))
+        hh = max(3, int(round(h * k)))
+        x1, z1 = cx - ws // 2, cz - ws // 2
+        out.append((x1, y0, z1, x1 + ws, y0 + hh, z1 + ws, 'res', ax, ang, x1 + ws / 2, y0, z1 + ws / 2))
+    for (dx, dz, k) in ((1, 1, .3), (-1, -1, .25)):
+        cx, cz = int(round(8 + dx * ox * .7)), int(round(8 + dz * oz * .75))
+        hh = max(2, int(round(h * k)))
+        out.append((cx - 1, y0, cz - 1, cx + 1, y0 + hh, cz + 1, 'res'))
+    return out
+
+
+def fit(specs, W, H, D):
+    """把舊的 16 px 造型（花瓣、化石、粉堆、雪花）縮放到 W × H × D，底部對齊 ORE_Y0。"""
+    xs = [v for sp in specs for v in (sp[0], sp[3])]
+    ys = [v for sp in specs for v in (sp[1], sp[4])]
+    zs = [v for sp in specs for v in (sp[2], sp[5])]
+    kx, ky, kz = W / (max(xs) - min(xs)), H / (max(ys) - min(ys)), D / (max(zs) - min(zs))
+    cx, cz, by = (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2, min(ys)
+    fx = lambda v: int(np.floor(8 + (v - cx) * kx + .5))
+    fy = lambda v: int(np.floor(ORE_Y0 + (v - by) * ky + .5))
+    fz = lambda v: int(np.floor(8 + (v - cz) * kz + .5))
+    out = []
+    for sp in specs:
+        x1, y1, z1, x2, y2, z2 = sp[:6]
+        n = (fx(x1), fy(y1), fz(z1), max(fx(x2), fx(x1) + 1), max(fy(y2), fy(y1) + 1), max(fz(z2), fz(z1) + 1), sp[6])
+        if len(sp) > 7:
+            ax, ang, ox, oy, oz = sp[7:]
+            n += (ax, ang, 8 + (ox - cx) * kx, ORE_Y0 + (oy - by) * ky, 8 + (oz - cz) * kz)
+        out.append(n)
+    return out
+
+
+def ore_shape(res):
+    W, H, D = ORE_SIZE.get(res, ORE_SIZE['unset'])
+    kind = MINERAL_SHAPE_OF.get(res, 'crystal')
+    return crystal(W, H, D) if kind == 'crystal' else fit(MINERAL_SHAPES[kind], W, H, D)
+
+
+# ------------------------------------------------------------------ 斷面：切在 16 px 格線上，UV 用世界座標 mod 16
+def split16(spec):
+    """把一個元素在 x、y、z 的 16 px 格線上切開（旋轉元素在自己的座標裡切，軸心不變），
+    每一段的每一面用「座標 mod 16」的 UV（和原版自動 UV 同方向），跨段、跨元素的紋理是接續的；段與段之間的內面拿掉。"""
+    x1, y1, z1, x2, y2, z2, key = spec[:7]
+    cuts = []
+    for a, b in ((x1, x2), (y1, y2), (z1, z2)):
+        pts = [a] + [16 * k for k in range(int(np.floor(a / 16)) + 1, int(np.ceil(b / 16)))] + [b]
+        cuts.append(list(zip(pts[:-1], pts[1:])))
+    els = []
+    for (ax1, ax2) in cuts[0]:
+        for (ay1, ay2) in cuts[1]:
+            for (az1, az2) in cuts[2]:
+                bx, by, bz = 16 * np.floor(ax1 / 16), 16 * np.floor(ay1 / 16), 16 * np.floor(az1 / 16)
+                lx1, lx2, ly1, ly2, lz1, lz2 = ax1 - bx, ax2 - bx, ay1 - by, ay2 - by, az1 - bz, az2 - bz
+                uv = {'south': [lx1, 16 - ly2, lx2, 16 - ly1], 'north': [16 - lx2, 16 - ly2, 16 - lx1, 16 - ly1],
+                      'east': [16 - lz2, 16 - ly2, 16 - lz1, 16 - ly1], 'west': [lz1, 16 - ly2, lz2, 16 - ly1],
+                      'up': [lx1, lz1, lx2, lz2], 'down': [lx1, 16 - lz2, lx2, 16 - lz1]}
+                inner = {'west': ax1 != x1, 'east': ax2 != x2, 'down': ay1 != y1, 'up': ay2 != y2,
+                         'north': az1 != z1, 'south': az2 != z2}
+                el = {'faces': {f: {'texture': '#' + key, 'uv': [float(v) for v in uv[f]]} for f in FACES if not inner[f]},
+                      'from': [float(ax1), float(ay1), float(az1)], 'to': [float(ax2), float(ay2), float(az2)]}
+                if len(spec) > 7:
+                    axis, angle, ox, oy, oz = spec[7:]
+                    el['rotation'] = {'angle': float(angle), 'axis': axis, 'origin': [float(ox), float(oy), float(oz)]}
+                els.append(el)
+    return els
 
 # 間歇泉烘焙在方塊模型裡的部分：口內水灘
-GEYSER_POOL = [(4, 4, 4, 12, 5, 12, 'res')]
+GEYSER_POOL = scale_xz([(4, 4, 4, 12, 5, 12, 'res')], 4 / 3)
 
 # 以下由 ResourceNodeRenderer 畫（會動）；物品模型用它們的靜態版本
-GEYSER_COLUMN_STATIC = [
-    (6, 5, 6, 10, 26, 10, 'res'),
-    (4, 26, 4, 12, 28, 12, 'res'),
-    (3, 22, 3, 4, 26, 13, 'res'),
-    (12, 22, 3, 13, 26, 13, 'res'),
-    (4, 22, 3, 12, 26, 4, 'res'),
-    (4, 22, 12, 12, 26, 13, 'res'),
+GEYSER_COLUMN_STATIC = [          # 和 ResourceNodeRenderer.submitGeyser 的靜態樣子一致（top = 33）：液柱＋水冠＋落下的水滴
+    (5, 5, 5, 11, 33, 11, 'res'),
+    (4, 33, 4, 12, 35, 12, 'res'),
+    (6, 35, 6, 10, 37, 10, 'res'),
+    (0, 26, 3, 2, 28, 5, 'res'),
+    (14, 22, 9, 16, 24, 11, 'res'),
+    (9, 29, 0, 11, 31, 2, 'res'),
+    (4, 18, 14, 6, 20, 16, 'res'),
 ]
-HIVE_BODY = [
-    (6, 20, 6, 10, 22, 10, 'hive'),
-    (4, 17, 4, 12, 20, 12, 'hive'),
-    (3, 12, 3, 13, 17, 13, 'hive'),
-    (4, 9, 4, 12, 12, 12, 'hive'),
-    (5, 7, 5, 11, 9, 11, 'hive'),
-    (7, 6, 7, 9, 7, 9, 'hive'),
-    (7, 13, 13, 9, 15, 14, 'dark'),
+HIVE_BODY = [                       # SR2 resourceNode_hive 1.2 × 1.3 格：20 px 寬，吊點 y=22
+    (4, 19, 4, 12, 22, 12, 'hive'),
+    (0, 16, 0, 16, 19, 16, 'hive'),
+    (-2, 9, -2, 18, 16, 18, 'hive'),
+    (0, 6, 0, 16, 9, 16, 'hive'),
+    (2, 3, 2, 14, 6, 14, 'hive'),
+    (6, 2, 6, 10, 3, 10, 'hive'),
+    (6, 10, 18, 10, 13, 19, 'dark'),
 ]
 # 吊在樹上的蜂巢（使用者 2026-12-09：「他主要要是 hanging from trees」；SR2 resourceNodeHexacomb 頂上的 hiveNub）：
 # 沒有木架，只有樹枝下的結＋短柄。座標是主格（緊貼樹枝下方那格）的；蜂巢本體由 renderer 往下移 HANG_DROP px 畫。
 HANG_DROP = 10                     # 和 ResourceNodeRenderer.HANG_DROP 一致：吊點 y=22 → 12
-HIVE_HANGING = [
-    (6, 15, 6, 10, 16, 10, 'wood'),     # 貼在樹枝底下的結
-    (7, 12, 7, 9, 15, 9, 'wood'),       # 柄（蜂巢吊點在 y=12）
+HIVE_HANGING = [                    # SR2 hiveHoneyEmpty 0.55 × 0.2 × 0.4 格
+    (4, 13, 5, 13, 16, 11, 'wood'),     # 貼在樹枝底下的結（9 × 3 × 6 px）
+    (7, 12, 7, 9, 13, 9, 'wood'),       # 柄（蜂巢吊點在 y=12）
 ]
-HIVE_HONEY = [
-    (3, 8, 3, 13, 11, 13, 'res'),
-    (4, 6, 6, 5, 8, 7, 'res'),
-    (11, 5, 9, 12, 8, 10, 'res'),
-    (7, 3, 7, 9, 6, 9, 'res'),
-    (2, 9, 8, 3, 14, 10, 'res'),
+HIVE_HONEY = [                      # 和 ResourceNodeRenderer.HIVE_HONEY 一致
+    (-2, 5, -2, 18, 8, 18, 'res'),
+    (0, 2, 4, 2, 5, 6, 'res'),
+    (14, 1, 10, 16, 5, 12, 'res'),
+    (6, -2, 6, 10, 2, 10, 'res'),
+    (-3, 7, 8, -2, 12, 12, 'res'),
 ]
 
 NODE_CONTENTS = {
@@ -201,7 +316,7 @@ FACES = ('down', 'east', 'north', 'south', 'up', 'west')
 def contents(nid, res):
     """方塊模型裡的內容物（烘焙、不會動的部分）。"""
     if nid == 'resource_node_mineral':
-        return MINERAL_SHAPES[MINERAL_SHAPE_OF.get(res, 'crystal')]
+        return ore_shape(res)
     if nid == 'resource_node_geyser':
         return GEYSER_POOL
     return []  # 蜂巢的蜜全部由 renderer 畫
@@ -231,7 +346,7 @@ def model(particle, textures, specs):
     for k, v in textures.items():
         tex[k] = 'mcslime:block/' + v
     d = {'parent': 'minecraft:block/block', 'textures': dict(sorted(tex.items()))}
-    d['elements'] = [element(s) for s in specs]
+    d['elements'] = [el for s in specs for el in split16(s)]
     return d
 
 
@@ -328,6 +443,23 @@ def bake(specs, seed, name, tex_ref):
     return m, cv.to_image()
 
 
+TINTED = ('resource_node_mineral', 'resource_node_geyser')
+SHELL_LUM = 0.74          # 和 NodeGroundTint.SHELL_LUM 一致
+
+
+def neutral(img):
+    """外殼貼圖改成偏中性的明暗（保留 15% 原本的色相，苔在雪地上才不會偏綠），平均亮度調到 SHELL_LUM；顏色交給 tint（腳下方塊＋礦種）。"""
+    a = np.asarray(img.convert('RGBA')).astype(float) / 255
+    rgb, al = a[..., :3], a[..., 3]
+    lum = rgb @ np.array([.299, .587, .114])
+    g = lum[..., None] + (rgb - lum[..., None]) * .15
+    m = al > .5
+    g *= SHELL_LUM / max(1e-3, lum[m].mean())
+    out = np.concatenate([np.clip(g, 0, 1), al[..., None]], -1)
+    from PIL import Image
+    return Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA')
+
+
 def mod16_uv(frm, to, face):
     x1, y1, z1 = frm
     x2, y2, z2 = to
@@ -350,6 +482,11 @@ def hand_outputs():
     shells = {}
     for i, nid in enumerate(BASE):
         m, img = bake(BASE[nid], 41 + i, f'{nid}_shell', B + f'{nid}_shell')
+        if nid in TINTED:
+            img = neutral(img)
+            for el in m['elements']:
+                for f in el['faces'].values():
+                    f['tintindex'] = 0
         out[f'models/block/{nid}_shell.json'] = m
         out[f'textures/block/{nid}_shell.png'] = img
         shells[nid] = m
@@ -360,6 +497,10 @@ def hand_outputs():
     body.pop('parent', None)
     out['models/part/resource_node_hive_body.json'] = body
     out['textures/block/resource_node_hive_body.png'] = body_img
+    for nid in ('resource_node_mineral', 'resource_node_geyser'):
+        for r in ['unset'] + NODE_CONTENTS[nid]:
+            t = DEFAULT_RES[nid] if r == 'unset' else 'node_res_' + r
+            out[f'models/block/{nid}_cnt_{r}.json'] = model(t, {'res': t}, contents(nid, r))
     for nid in BASE:
         full = json.loads(json.dumps(shells[nid]))
         if nid == 'resource_node_hive':
@@ -369,15 +510,11 @@ def hand_outputs():
                 el['from'][1] += HANG_DROP
                 el['to'][1] += HANG_DROP
         full['textures']['res'] = B + DEFAULT_RES[nid]
-        extra = {'resource_node_mineral': MINERAL_SHAPES['crystal'],
+        extra = {'resource_node_mineral': ore_shape('unset'),
                  'resource_node_geyser': GEYSER_POOL + GEYSER_COLUMN_STATIC,
                  'resource_node_hive': HIVE_HONEY}[nid]
         for s in extra:
-            el = element(s)
-            if True:                        # 高過 16 px 的內容物：UV 取 mod 16，並收在 0..16 裡（物品模型的一面不能跨過貼圖邊界）
-                for f, d in el['faces'].items():
-                    d['uv'] = mod16_uv(el['from'], el['to'], f)
-            full['elements'].append(el)
+            full['elements'].extend(split16(s))
         if nid == 'resource_node_hive':
             full['textures']['body'] = B + 'resource_node_hive_body'
             for el in body['elements']:
@@ -415,8 +552,7 @@ def outputs():
         out[f'models/block/{nid}_upper.json'] = model(PARTICLE[nid], {}, [])
         if nid != 'resource_node_hive':
             for r in ['unset'] + NODE_CONTENTS[nid]:
-                t = DEFAULT_RES[nid] if r == 'unset' else 'node_res_' + r
-                out[f'models/block/{nid}_contents_{r}.json'] = model(t, {'res': t}, contents(nid, r))
+                out[f'models/block/{nid}_contents_{r}.json'] = {'parent': f'mcslime:block/{nid}_cnt_{r}'}
         out[f'models/block/{nid}.json'] = {'parent': f'mcslime:block/{nid}_full'}
         out[f'blockstates/{nid}.json'] = blockstate(nid)
     return out
@@ -434,13 +570,12 @@ def java(specs):
 
 
 def check():
-    groups = list(BASE.values()) + list(MINERAL_SHAPES.values()) + [GEYSER_POOL, GEYSER_COLUMN_STATIC,
-                                                                    HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
+    groups = list(BASE.values()) + [ore_shape(r) for r in ORE_SIZE] + [GEYSER_POOL, GEYSER_COLUMN_STATIC,
+                                                                      HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
     for specs in groups:
-        over = any(specs is v for v in BASE.values())   # 外殼可以凸出到鄰格（外觀）
-        for s in specs:
+        for s in specs:                                     # 外觀可以凸出到鄰格（碰撞仍是 1 × 2 格）
             for i, v in enumerate(s[:6]):
-                lo, lim = (0, 32) if i in (1, 4) else ((-8, 24) if over else (0, 16))
+                lo, lim = (-4, 40) if i in (1, 4) else (-10, 26)
                 assert float(v).is_integer() and lo <= v <= lim, s
             assert s[3] > s[0] and s[4] > s[1] and s[5] > s[2], s
             if len(s) > 7:

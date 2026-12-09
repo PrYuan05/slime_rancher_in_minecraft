@@ -66,89 +66,6 @@ public final class McSlimeM3Data {
                     "royal_jelly", "wild_honey")
     );
 
-    // ---- 兩格高節點的內容物幾何（第三批，照 SR2 遊戲模型；唯一來源是 docs/art_spec_v7/models/rebuild_resource_nodes.py，
-    //      用 --java 印出貼上）。外殼與物品模型是手寫資源（見 buildNodeBase）。----
-    private static final List<JsonObject> GEYSER_POOL = List.of(
-            box(4, 4, 4, 12, 5, 12, "res")
-    );
-    private static final List<JsonObject> MINERAL_CRYSTAL = List.of(
-            box(6, 13, 6, 10, 27, 10, "res"),
-            box(7, 27, 7, 9, 30, 9, "res"),
-            rotBox(2, 12, 7, 5, 22, 10, "res", "z", 22.5, 3.5, 12, 8.5),
-            rotBox(11, 12, 5, 14, 21, 8, "res", "z", -22.5, 12.5, 12, 6.5),
-            rotBox(6, 12, 10, 9, 20, 13, "res", "x", 22.5, 7.5, 12, 11.5),
-            rotBox(8, 12, 2, 10, 18, 4, "res", "x", -22.5, 9, 12, 3),
-            rotBox(0, 5, 6, 2, 9, 8, "res", "z", 22.5, 1, 5, 7),
-            box(13, 7, 11, 15, 11, 13, "res")
-    );
-    private static final List<JsonObject> MINERAL_PETAL = List.of(
-            box(7, 13, 7, 9, 21, 9, "res"),
-            box(3, 12, 10, 4, 17, 11, "res"),
-            box(12, 12, 3, 13, 16, 4, "res"),
-            box(6, 21, 6, 10, 23, 10, "res"),
-            rotBox(1, 21, 7, 6, 22, 9, "res", "z", -22.5, 6, 21.5, 8),
-            rotBox(10, 21, 7, 15, 22, 9, "res", "z", 22.5, 10, 21.5, 8),
-            rotBox(7, 21, 1, 9, 22, 6, "res", "x", 22.5, 8, 21.5, 6),
-            rotBox(7, 21, 10, 9, 22, 15, "res", "x", -22.5, 8, 21.5, 10),
-            box(2, 17, 9, 5, 19, 12, "res"),
-            box(11, 16, 2, 14, 18, 5, "res")
-    );
-    private static final List<JsonObject> MINERAL_FOSSIL = List.of(
-            box(4, 13, 5, 11, 18, 11, "res"),
-            box(5, 18, 6, 10, 19, 10, "res"),
-            box(12, 13, 4, 13, 19, 5, "res"),
-            box(12, 13, 6, 13, 19, 7, "res"),
-            box(12, 13, 8, 13, 19, 9, "res"),
-            box(12, 13, 10, 13, 19, 11, "res"),
-            box(11, 19, 3, 14, 20, 12, "res"),
-            rotBox(2, 13, 3, 9, 15, 5, "res", "y", -22.5, 5.5, 14, 4)
-    );
-    private static final List<JsonObject> MINERAL_POWDER = List.of(
-            box(3, 13, 3, 13, 16, 13, "res"),
-            box(4, 16, 4, 12, 19, 12, "res"),
-            box(6, 19, 6, 10, 21, 10, "res"),
-            box(7, 21, 7, 9, 22, 9, "res")
-    );
-    private static final List<JsonObject> MINERAL_FLAKE = List.of(
-            box(7, 13, 7, 9, 15, 9, "res"),
-            box(7, 15, 7, 9, 25, 9, "res"),
-            box(3, 19, 7, 7, 21, 9, "res"),
-            box(9, 19, 7, 13, 21, 9, "res"),
-            rotBox(3, 19, 7, 7, 21, 9, "res", "z", 45, 8, 20, 8),
-            rotBox(9, 19, 7, 13, 21, 9, "res", "z", 45, 8, 20, 8),
-            rotBox(3, 19, 7, 7, 21, 9, "res", "z", -45, 8, 20, 8),
-            rotBox(9, 19, 7, 13, 21, 9, "res", "z", -45, 8, 20, 8)
-    );
-
-    /** 礦物節點依資源換造型：花瓣、化石、粉堆、雪花，其餘是晶叢。 */
-    private static List<JsonObject> mineralShape(String res) {
-        if (res == null) return MINERAL_CRYSTAL;
-        return switch (res) {
-            case "tin_petal" -> MINERAL_PETAL;
-            case "slime_fossil" -> MINERAL_FOSSIL;
-            case "silky_sand", "lava_dust" -> MINERAL_POWDER;
-            case "perfect_snowflake" -> MINERAL_FLAKE;
-            default -> MINERAL_CRYSTAL;
-        };
-    }
-
-    /** The baked (non-animated) contents of a charged node; the hive's honey is drawn by the renderer. */
-    private static List<JsonObject> contentElements(String id, String res) {
-        return switch (id) {
-            case "resource_node_mineral" -> mineralShape(res);
-            case "resource_node_geyser" -> GEYSER_POOL;
-            default -> List.of();
-        };
-    }
-
-    private static String defaultContentTexture(String id) {
-        return switch (id) {
-            case "resource_node_geyser" -> "sr2_part_cyan_glow";
-            case "resource_node_hive" -> "node_res_wild_honey";
-            default -> "sr2_part_amber_crystal";
-        };
-    }
-
     private static String particleTexture(String id) {
         return id.equals("resource_node_hive") ? "sr2_part_wood" : "sr2_part_rock";
     }
@@ -177,8 +94,9 @@ public final class McSlimeM3Data {
      * ({@code textures/block/node_res_<resource>.png}). {@code res == null} keeps the default look.
      */
     private static JsonObject buildNodeContents(String id, String res) {
-        String t = res == null ? defaultContentTexture(id) : "node_res_" + res;
-        return buildBlockModel(t, Map.of("res", t), contentElements(id, res));
+        // 2026-12-10：內容物也改成手寫資源 {@code <id>_cnt_<resource>}（每種礦自己的大小，切在 16 px 格線上、UV 用世界座標 mod 16，
+        // 沒有斷面也不會取到圖集外），由 docs/art_spec_v7/models/rebuild_resource_nodes.py 產生；這裡只寫指過去的 parent。
+        return parentOnly(id + "_cnt_" + (res == null ? "unset" : res));
     }
 
     /** Full node (shell + default contents + static copies of the animated parts) for the inventory item. */

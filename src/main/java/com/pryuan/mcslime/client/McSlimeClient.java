@@ -188,6 +188,12 @@ public class McSlimeClient {
                 java.util.List.of(com.pryuan.mcslime.client.color.RainbowGrassColor.tallGrassTintSource()),
                 com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_TALL_GRASS.get()
         );
+        // 礦脈底座與間歇泉外殼：腳下方塊的顏色＋礦種顏色（2026-12-10）
+        event.register(
+                java.util.List.of(com.pryuan.mcslime.client.color.NodeGroundTint.source()),
+                com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get(),
+                com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get()
+        );
     }
 
     private void onRegisterParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
