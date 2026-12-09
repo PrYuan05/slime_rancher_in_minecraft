@@ -253,6 +253,8 @@ public final class StageCaptureHelper {
             tickStageSlope(mc, server, t);
         } else if ("review_ambience".equals(CAPTURE_STAGE)) {
             tickStageAmbience(mc, server, t);
+        } else if ("review_gordo".equals(CAPTURE_STAGE)) {
+            tickStageGordoSound(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -2065,6 +2067,51 @@ public final class StageCaptureHelper {
      * Audio check for Vacpack suction start / stop: drives the real use key (hold, quick tap, hold) and logs
      * every mcslime vacpack sound the client plays plus the hum's fade-out volume, tagged with the stage tick.
      */
+    private static com.pryuan.mcslime.entity.slime.GordoSlimeEntity stageGordo = null;
+
+    /**
+     * Gordo feeding audio check (flat world): spawns a Pink Gordo needing 12 foods, feeds one Pogofruit every 5 ticks,
+     * and logs every slime / gordo sound the client plays with its tick, so the gulp-only bites, spaced strain groans
+     * and the ~2 s hold before the burst show up. -> MCSLIME_CAPTURE_STAGE=review_gordo
+     */
+    private static void tickStageGordoSound(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            mc.getSoundManager().addListener((sound, weighed, range) -> {
+                String id = sound.getIdentifier().toString();
+                if (!id.contains("gordo") && !id.contains("slime")) return;
+                McSlimeMod.LOGGER.info("[GordoSound] t={} play {}", ticksInWorld, id);
+            });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> {
+                if (e.getEntity() instanceof BaseSlimeEntity) McSlimeMod.LOGGER.info("[GordoSound] t={} slime hurt by {}", ticksInWorld, e.getSource().getMsgId());
+            });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition e) -> {
+                if (e.getSound() == null) return;
+                String id = e.getSound().value().location().toString();
+                if (id.contains("gordo") || id.contains("slime")) McSlimeMod.LOGGER.info("[GordoSound] t={} server {} client={}", ticksInWorld, id, e.getLevel().isClientSide());
+            });
+        }
+        if (t == 100) {   // the player spawns mid-air and needs a few seconds to land; Gordos don't fall
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel level = (ServerLevel) player.level();
+                var g = McSlimeEntities.GORDO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+                if (g == null) return;
+                g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+                g.setFedGoal(12);
+                g.setPos(player.getX() + 4, player.getY(), player.getZ());
+                level.addFreshEntity(g);
+                stageGordo = g;
+            });
+        }
+        if (t >= 110 && t < 180 && (t - 110) % 5 == 0) server.execute(() -> {
+            if (stageGordo == null) return;
+            boolean ate = stageGordo.tryFeed(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.POGOFRUIT.get()), null);
+            McSlimeMod.LOGGER.info("[GordoSound] t={} feed ate={} fed={}/{}", ticksInWorld, ate, stageGordo.getFedCount(), stageGordo.getFedGoal());
+        });
+        if (t > 175 && t % 5 == 0 && stageGordo != null) McSlimeMod.LOGGER.info("[GordoSound] t={} alive={}", ticksInWorld, stageGordo.isAlive());
+        if (t == 280) mc.stop();
+    }
+
     private static void tickStageVacSound(Minecraft mc, int t) {
         if (t == 18) {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
