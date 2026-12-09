@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -138,7 +138,7 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
-                    || "rf_reshape".equals(CAPTURE_STAGE)) {
+                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -309,6 +309,8 @@ public final class StageCaptureHelper {
             tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
         } else if ("rf_reshape".equals(CAPTURE_STAGE)) {
             tickStageRfReshape(mc, server, t);       // terrain session: Rainbow Fields reshape (MCSLIME_CAPTURE_STAGE=rf_reshape)
+        } else if ("ev_reshape".equals(CAPTURE_STAGE)) {
+            tickStageEvReshape(mc, server, t);       // terrain session: Ember Valley reshape (MCSLIME_CAPTURE_STAGE=ev_reshape)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -5467,6 +5469,140 @@ public final class StageCaptureHelper {
             }
         }
         if (local == RFR_STEP - 20) grab(mc, "rf_reshape_" + String.format("%02d", i + 1) + "_" + RFR_NAMES[i] + ".png");
+    }
+
+    // ---- terrain session: Ember Valley reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=ev_reshape
+    // the amber creek valley (east), the rock cavern and its geyser, the teal waterfall canyon and the vault's curtain
+    // (north), the volcano and the charred highland (west), the Batty lava cave, and the volcano at night. Cameras sit
+    // a fixed height over the generated ground at their column, so they work on any seed.
+    private static final int EVR_STEP = 240;
+    private static final String[] EVR_NAMES = {"east_valley_aerial", "east_valley_eye", "east_cliffs", "rock_cavern_mouth",
+            "rock_cavern_inside", "north_waterfall_vault", "north_canyon_aerial", "volcano_aerial", "volcanic_highland_eye",
+            "lava_cave_mouth", "lava_cave_inside", "volcano_night", "vault_cavern_inside", "rf_grotto_inside",
+            "ss_gordo_cave_from_tunnel", "ss_exploration_cave", "charwood_close", "palm_close"};
+    private static BlockPos evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm;
+
+    private static int evrGround(ServerLevel level, double x, double z) {
+        level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
+        // over the tree tops (a camera inside a crown sees only leaves), and never under the sea's surface
+        return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)));
+    }
+
+    /** Camera dy over the ground at (x, z), looking at a point tdy over the ground at (tx, tz). */
+    private static void evrAt(IntegratedServer server, double x, double z, double dy, double tx, double tz, double tdy) {
+        server.execute(() -> {
+            ServerLevel level = server.overworld();
+            double y = evrGround(level, x, z) + dy, ty = evrGround(level, tx, tz) + tdy;
+            rfrAim(server, x, y, z, tx, ty, tz);
+        });
+    }
+
+    private static BlockPos evrFindDeep(ServerLevel level, net.minecraft.world.level.block.Block target, int cx, int cz, int r) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (int x = cx - r; x <= cx + r; x++) {
+            for (int z = cz - r; z <= cz + r; z++) {
+                level.getChunk(x >> 4, z >> 4);
+                for (int y = 140; y > 40; y--) {
+                    if (level.getBlockState(new BlockPos(x, y, z)).is(target)) {
+                        double d = (x - cx) * (double) (x - cx) + (z - cz) * (double) (z - cz);
+                        if (d < bd) { bd = d; best = new BlockPos(x, y, z); }
+                        break;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Inside cave {@code kind}: from the tunnel, 13 south of the centre, looking north across the stage. */
+    private static void evrCave(IntegratedServer server, int kind) {
+        var ev = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ember();
+        if (ev == null || ev.grottoCentres().size() <= kind) return;
+        double[] g = ev.grottoCentres().get(kind);
+        double fy = g[2] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y + 1;
+        rfrAim(server, g[0], fy + 3.2, g[1] + 13, g[0], fy + 4, g[1] - 8);
+    }
+
+    /** Cave {@code kind}'s massif from outside: south-east of it, looking at the tunnel's mouth. */
+    private static void evrMassif(IntegratedServer server, int kind) {
+        var ev = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ember();
+        if (ev == null || ev.grottoCentres().size() <= kind) return;
+        double[] g = ev.grottoCentres().get(kind);
+        evrAt(server, g[0] + 40, g[1] + 62, 14, g[0], g[1] + 10, 8);
+    }
+
+    private static void tickStageEvReshape(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            evrGeyser = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.GEYSER.get(), -728, -376, 40);
+            evrBattyDoor = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_DOOR.get(), -1304, -824, 40);
+            int[] g = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.GROTTOS[0];
+            evrRfGeyser = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_GEYSER.get(), g[0], g[1], 6);
+            var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+            var caves = ss == null ? java.util.List.<com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.Cave>of() : ss.caves(900, 150, 1900, 620);
+            if (!caves.isEmpty()) {
+                double[] c = caves.getFirst().centre();
+                evrSsCave = BlockPos.containing(c[0], c[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y, c[2]);
+            }
+            evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_LOG.get(), -1350, -600, 50);
+            evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_LOG.get(), -900, -1080, 60);
+            McSlimeMod.LOGGER.info("[EvReshape] geyser={} battyDoor={} rfGeyser={} ssCave={} charwood={} palm={}", evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm);
+        });
+        if (t == 40) evrAt(server, -640, -150, 70, -820, -330, 0);   // let the first view's chunks render
+        if (t < 400) return;
+        int i = (t - 400) / EVR_STEP, local = (t - 400) % EVR_STEP;
+        if (i >= EVR_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            switch (i) {
+                case 0 -> rfrAim(server, -560.5, 150, -480.5, -820.5, 72, -720.5);
+                case 1 -> evrAt(server, -770, -610, 2.2, -850, -690, 4);
+                case 2 -> evrAt(server, -700, -560, 30, -850, -700, 0);
+                case 3 -> evrMassif(server, 0);
+                case 4 -> evrCave(server, 0);
+                case 5 -> rfrAim(server, -1023.5, 100, -1300.5, -1023.5, 98, -1244.5);
+                case 6 -> evrAt(server, -850, -1050, 60, -1000, -1200, 0);
+                case 7 -> rfrAim(server, -1380.5, 175, -880.5, -1560.5, 115, -1060.5);
+                case 8 -> evrAt(server, -1350, -600, 2.2, -1450, -700, 6);
+                case 9 -> evrMassif(server, 1);
+                case 10 -> evrCave(server, 1);
+                case 11 -> {
+                    server.execute(() -> server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
+                    rfrAim(server, -1380.5, 175, -880.5, -1560.5, 115, -1060.5);
+                }
+                case 12 -> {   // behind the waterfall: the vault's cavern, looking back out toward its face
+                    server.execute(() -> server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+                    rfrAim(server, -1023.5, 100.5, -1210.5, -1023.5, 99, -1240.5);
+                }
+                case 13 -> { if (evrRfGeyser != null) rfrAim(server, evrRfGeyser.getX() + 0.5, evrRfGeyser.getY() + 3.5, evrRfGeyser.getZ() + 6.5,
+                        evrRfGeyser.getX() + 0.5, evrRfGeyser.getY() + 2, evrRfGeyser.getZ() - 4.5); }
+                case 14 -> {
+                    double[] gc = m3GordoCaves(10, 10);
+                    double[] m = com.pryuan.mcslime.world.terrain.TerrainKits.StarlightStrand.GORDO_CAVES_MOUTH;
+                    double d = Math.hypot(m[0] - gc[0], m[1] - gc[1]);
+                    double cx = gc[0] + (m[0] - gc[0]) / d * 19, cz = gc[1] + (m[1] - gc[1]) / d * 19;
+                    rfrAim(server, cx, M3_GC_FLOOR + 1.3, cz, gc[0], M3_GC_FLOOR + 3, gc[1]);
+                }
+                case 16 -> { if (evrCharwood != null) rfrAim(server, evrCharwood.getX() + 9.5, evrCharwood.getY() - 1, evrCharwood.getZ() + 7.5,
+                        evrCharwood.getX() + 0.5, evrCharwood.getY() - 2, evrCharwood.getZ() + 0.5); }
+                case 17 -> { if (evrPalm != null) rfrAim(server, evrPalm.getX() + 11.5, evrPalm.getY() - 2, evrPalm.getZ() + 9.5,
+                        evrPalm.getX() + 0.5, evrPalm.getY() - 3, evrPalm.getZ() + 0.5); }
+                case 15 -> { if (evrSsCave != null) rfrAim(server, evrSsCave.getX() + 0.5, evrSsCave.getY() + 0.6, evrSsCave.getZ() + 0.5,
+                        evrSsCave.getX() + 8.5, evrSsCave.getY() + 0.5, evrSsCave.getZ() + 0.5); }
+                default -> { }
+            }
+        }
+        if (local == EVR_STEP - 20) grab(mc, "ev_reshape_" + String.format("%02d", i + 1) + "_" + EVR_NAMES[i] + ".png");
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {

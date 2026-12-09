@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/ev_rock_cavern",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:ev_rock_cavern"
       }
     }
   ]

@@ -39,7 +39,9 @@ public final class ArchipelagoTerrain {
 
     /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
     private static final int[][] ANCHORS = {
-            {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-112, -44}, {0, -108}
+            {-14, -12}, {14, 14}, {-16, 16}, {-112, -44}, {0, -108}
+            // (-46, -24) ev_rock_cavern and (-82, -52) ev_batty_lava_cave are gone too: the Ember kit raises a massif
+            // over each and hollows it into a big natural cavern (withGrotto), their rooms at a fixed height
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
             // so is (96, 98) ss_labyrinth_rift: the Starlight kit opens the giant wall around it (withRift)
             // and (58, 54) ss_gordo_caves: the Starlight kit raises a knoll over it with a natural cave inside (withGordoCaves)
@@ -50,6 +52,13 @@ public final class ArchipelagoTerrain {
      * structure's start_height is one higher (97): jigsaw places a single-element piece one below its start y.
      */
     public static final int VAULT_PIVOT_X = -64 * 16, VAULT_PIVOT_Z = -76 * 16, VAULT_FLOOR_Y = 96;
+
+    /**
+     * ev_rock_cavern and ev_batty_lava_cave (Ember reshape): their corners (chunk minimums) and floor blocks' world y.
+     * Their start_height is one higher (73, 79), for the same jigsaw reason as the vault's.
+     */
+    public static final int ROCK_CAVERN_PIVOT_X = -46 * 16, ROCK_CAVERN_PIVOT_Z = -24 * 16, ROCK_CAVERN_FLOOR_Y = 72;
+    public static final int LAVA_CAVE_PIVOT_X = -82 * 16, LAVA_CAVE_PIVOT_Z = -52 * 16, LAVA_CAVE_FLOOR_Y = 78;
 
     /**
      * ss_labyrinth_rift (route A M3): its corner (chunk 96, 98's minimum) and floor block's world y, the height of the
@@ -88,7 +97,14 @@ public final class ArchipelagoTerrain {
         ((TerrainKits.EmberValley) fields[Zone.EMBER_VALLEY.ordinal()])
                 .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150)
                 // route A: the waterfall cliff of the three-statue vault (story_ev_waterfall_vault sits at a fixed y)
-                .withVault(VAULT_PIVOT_X, VAULT_PIVOT_Z, VAULT_FLOOR_Y - BASE_Y);
+                .withVault(VAULT_PIVOT_X, VAULT_PIVOT_Z, VAULT_FLOOR_Y - BASE_Y)
+                // the big caves: a geyser cavern under a boulder massif (Rock Gordo) and a lava cave in the highland
+                .withGrotto(ROCK_CAVERN_PIVOT_X, ROCK_CAVERN_PIVOT_Z, ROCK_CAVERN_FLOOR_Y - BASE_Y,
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, ROCK_CAVERN_PIVOT_X >> 4, ROCK_CAVERN_PIVOT_Z >> 4), 0)
+                .withGrotto(LAVA_CAVE_PIVOT_X, LAVA_CAVE_PIVOT_Z, LAVA_CAVE_FLOOR_Y - BASE_Y,
+                        TerrainKits.StarlightStrand.jigsawRotation(seed, LAVA_CAVE_PIVOT_X >> 4, LAVA_CAVE_PIVOT_Z >> 4), 1)
+                // The Donut, the amber valley's hollow stone ring
+                .withDonut(-860, -180, 0.6);
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
         ((TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()])
                 .withSide(ArchipelagoTopology::starlightSide, 1, 0)
@@ -154,6 +170,7 @@ public final class ArchipelagoTerrain {
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
+                {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
                 {GORDO_CAVES_PIVOT_X + 8, GORDO_CAVES_PIVOT_Z + 8},
                 {ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z}, {8, -1720}};
         for (int[] a : more) if (Math.hypot(x - a[0], z - a[1]) < dist + 20) return true;
@@ -185,6 +202,12 @@ public final class ArchipelagoTerrain {
     public static TerrainKits.StarlightStrand starlight() {
         Bound b = bound;
         return b == null ? null : (TerrainKits.StarlightStrand) b.fields[Zone.STARLIGHT_STRAND.ordinal()];
+    }
+
+    /** The bound Ember Valley kit (reshape capture), or null before the world binds. */
+    public static TerrainKits.EmberValley ember() {
+        Bound b = bound;
+        return b == null ? null : (TerrainKits.EmberValley) b.fields[Zone.EMBER_VALLEY.ordinal()];
     }
 
     public static void clear() {

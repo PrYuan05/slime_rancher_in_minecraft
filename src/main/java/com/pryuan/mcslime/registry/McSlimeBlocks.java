@@ -493,6 +493,40 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> RF_BONSAI_LEAVES = BLOCKS.registerSimpleBlock("rf_bonsai_leaves",
             p -> p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()
                     .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+
+    // Ember Valley reshape (SR2 art language): mod blocks in place of the last vanilla blocks on the island
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> EV_CHARWOOD_LOG =
+            BLOCKS.registerBlock("ev_charwood_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_GRAY).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> EV_AMBER_LOG =
+            BLOCKS.registerBlock("ev_amber_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> EV_PALM_LOG =
+            BLOCKS.registerBlock("ev_palm_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_BROWN).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<Block> EV_MAGMA_CRACK = BLOCKS.registerSimpleBlock("ev_magma_crack",
+            p -> p.mapColor(MapColor.NETHER).strength(1.5F).sound(SoundType.BASALT).lightLevel(st -> 6));
+    public static final DeferredBlock<Block> EV_AMBER_GLOW = BLOCKS.registerSimpleBlock("ev_amber_glow",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(st -> 15));
+    public static final DeferredBlock<Block> EV_PALM_LEAVES = BLOCKS.registerSimpleBlock("ev_palm_leaves",
+            p -> p.mapColor(MapColor.COLOR_GREEN).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<Block> EV_OCHRE_POPPY = BLOCKS.registerSimpleBlock("ev_ochre_poppy",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    public static final DeferredBlock<Block> EV_SUN_DAISY = BLOCKS.registerSimpleBlock("ev_sun_daisy",
+            p -> p.mapColor(MapColor.COLOR_YELLOW).noCollision().instabreak().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    public static final DeferredBlock<Block> EV_TEAL_BELL = BLOCKS.registerSimpleBlock("ev_teal_bell",
+            p -> p.mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    public static final DeferredBlock<Block> EV_AMBER_TUFT = BLOCKS.registerSimpleBlock("ev_amber_tuft",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().replaceable().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

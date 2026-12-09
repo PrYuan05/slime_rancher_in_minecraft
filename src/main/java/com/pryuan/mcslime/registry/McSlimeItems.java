@@ -469,6 +469,18 @@ public final class McSlimeItems {
 
     public static final DeferredItem<BlockItem> RF_BONSAI_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("rf_bonsai_leaves", McSlimeBlocks.RF_BONSAI_LEAVES);
 
+    // Ember Valley reshape
+    public static final DeferredItem<BlockItem> EV_CHARWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem("ev_charwood_log", McSlimeBlocks.EV_CHARWOOD_LOG);
+    public static final DeferredItem<BlockItem> EV_AMBER_LOG_ITEM = ITEMS.registerSimpleBlockItem("ev_amber_log", McSlimeBlocks.EV_AMBER_LOG);
+    public static final DeferredItem<BlockItem> EV_PALM_LOG_ITEM = ITEMS.registerSimpleBlockItem("ev_palm_log", McSlimeBlocks.EV_PALM_LOG);
+    public static final DeferredItem<BlockItem> EV_MAGMA_CRACK_ITEM = ITEMS.registerSimpleBlockItem("ev_magma_crack", McSlimeBlocks.EV_MAGMA_CRACK);
+    public static final DeferredItem<BlockItem> EV_AMBER_GLOW_ITEM = ITEMS.registerSimpleBlockItem("ev_amber_glow", McSlimeBlocks.EV_AMBER_GLOW);
+    public static final DeferredItem<BlockItem> EV_PALM_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("ev_palm_leaves", McSlimeBlocks.EV_PALM_LEAVES);
+    public static final DeferredItem<BlockItem> EV_OCHRE_POPPY_ITEM = ITEMS.registerSimpleBlockItem("ev_ochre_poppy", McSlimeBlocks.EV_OCHRE_POPPY);
+    public static final DeferredItem<BlockItem> EV_SUN_DAISY_ITEM = ITEMS.registerSimpleBlockItem("ev_sun_daisy", McSlimeBlocks.EV_SUN_DAISY);
+    public static final DeferredItem<BlockItem> EV_TEAL_BELL_ITEM = ITEMS.registerSimpleBlockItem("ev_teal_bell", McSlimeBlocks.EV_TEAL_BELL);
+    public static final DeferredItem<BlockItem> EV_AMBER_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ev_amber_tuft", McSlimeBlocks.EV_AMBER_TUFT);
+
     public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
 
     private McSlimeItems() {}
