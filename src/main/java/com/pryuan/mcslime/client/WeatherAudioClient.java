@@ -16,17 +16,18 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * SR2 weather audio on the client, driven by the weather the server syncs for the HUD badge:
+ * SR2 weather audio on the client, driven by the zone weather (pattern + intensity) the server syncs for the HUD badge:
  * <ul>
  *   <li>looping wind / rain / slime-rain beds per weather, faded in and out over {@link #FADE_TICKS} and muffled
  *       indoors the same way the zone beds are (they duck while weather is loud),</li>
  *   <li>distant SR2 thunder rolls during a Thunder Cyclone, and SR2 thunder / lightning cracks in place of the vanilla
  *       ones when one of the storm's bolts lands,</li>
- *   <li>the SR2 weather theme for {@link ZoneMusicClient} while weather is active on the island.</li>
+ *   <li>the SR2 weather theme for {@link ZoneMusicClient} once the zone's weather turns severe (intensity 2+).</li>
  * </ul>
  * Weather only exists on the Overworld; everywhere else this stays silent.
  */
@@ -40,36 +41,66 @@ public final class WeatherAudioClient {
 
     private record Layer(String key, Supplier<SoundEvent> sound, float volume) {}
 
-    private static final Map<String, Layer[]> LAYERS = new HashMap<>();
-    /** How far each weather pulls the zone wind bed down, so the two don't pile up. */
-    private static final Map<String, Float> ZONE_DUCK = new HashMap<>();
-    private static final Map<String, String> MUSIC = new HashMap<>();
-    static {
-        Layer windLight = new Layer("wind_light", McSlimeSounds.WEATHER_WIND_LIGHT::get, 0.30F);
-        LAYERS.put("pollen", new Layer[]{windLight});
-        LAYERS.put("storm", new Layer[]{
-                new Layer("wind_heavy", McSlimeSounds.WEATHER_WIND_HEAVY::get, 0.35F),
-                new Layer("rain_heavy", McSlimeSounds.WEATHER_RAIN_HEAVY::get, 0.35F)});
-        LAYERS.put("aurora", new Layer[]{new Layer("wind_light", McSlimeSounds.WEATHER_WIND_LIGHT::get, 0.22F)});
-        LAYERS.put("slimefall", new Layer[]{
-                new Layer("rain_medium", McSlimeSounds.WEATHER_RAIN_MEDIUM::get, 0.30F),
-                new Layer("slimerain", McSlimeSounds.WEATHER_SLIMERAIN::get, 0.55F)});
-        ZONE_DUCK.put("pollen", 0.6F);
-        ZONE_DUCK.put("storm", 0.25F);
-        ZONE_DUCK.put("aurora", 0.7F);
-        ZONE_DUCK.put("slimefall", 0.5F);
-        MUSIC.put("pollen", "weather_pollen");
-        MUSIC.put("storm", "weather_thunder");
-        MUSIC.put("aurora", "weather_wind");
-        MUSIC.put("slimefall", "weather_rain");
+    private static Layer windLight(float v) { return new Layer("wind_light", McSlimeSounds.WEATHER_WIND_LIGHT::get, v); }
+    private static Layer windHeavy(float v) { return new Layer("wind_heavy", McSlimeSounds.WEATHER_WIND_HEAVY::get, v); }
+    private static Layer rainMedium(float v) { return new Layer("rain_medium", McSlimeSounds.WEATHER_RAIN_MEDIUM::get, v); }
+    private static Layer rainHeavy(float v) { return new Layer("rain_heavy", McSlimeSounds.WEATHER_RAIN_HEAVY::get, v); }
+
+    /** The beds a pattern plays at an intensity (1-3); stronger weather swaps light beds for heavy ones. */
+    static List<Layer> layers(String weather, int lvl) {
+        if (lvl <= 0) return List.of();
+        return switch (weather) {
+            case "rain" -> lvl >= 3 ? List.of(rainHeavy(0.35F), rainMedium(0.12F)) : List.of(rainMedium(0.18F + 0.08F * lvl));
+            case "storm" -> List.of(rainHeavy(0.22F + 0.05F * lvl),
+                    lvl >= 2 ? windHeavy(0.12F + 0.08F * lvl) : windLight(0.22F));
+            case "wind" -> switch (lvl) {
+                case 1 -> List.of(windLight(0.25F));
+                case 2 -> List.of(windLight(0.28F), windHeavy(0.16F));
+                default -> List.of(windHeavy(0.40F));
+            };
+            case "pollen" -> List.of(windLight(0.18F + 0.05F * lvl));
+            case "aurora" -> List.of(windLight(0.22F));
+            case "slimefall" -> List.of(rainMedium(0.18F + 0.05F * lvl),
+                    new Layer("slimerain", McSlimeSounds.WEATHER_SLIMERAIN::get, 0.35F + 0.1F * lvl));
+            case "snow" -> lvl >= 3 ? List.of(windLight(0.22F), windHeavy(0.18F)) : List.of(windLight(0.16F + 0.06F * lvl));
+            default -> List.of();
+        };
+    }
+
+    /** How far a pattern pulls the zone wind bed down, so the two don't pile up. */
+    static float zoneDuck(String weather, int lvl) {
+        if (lvl <= 0) return 1.0F;
+        return switch (weather) {
+            case "storm" -> 0.25F;
+            case "wind", "snow" -> 1.0F - 0.22F * lvl;
+            case "rain", "slimefall" -> 1.0F - 0.17F * lvl;
+            case "pollen" -> 0.6F;
+            case "aurora" -> 0.7F;
+            default -> 1.0F;
+        };
+    }
+
+    /** SR2 gives severe weather its own melody: the theme takes over from intensity 2. */
+    static String musicFor(String weather, int lvl) {
+        if (lvl < 2) return null;
+        return switch (weather) {
+            case "rain", "slimefall" -> "weather_rain";
+            case "storm" -> "weather_thunder";
+            case "wind", "snow", "aurora" -> "weather_wind";
+            case "pollen" -> "weather_pollen";
+            default -> null;
+        };
     }
 
     private static final Identifier VANILLA_THUNDER = Identifier.withDefaultNamespace("entity.lightning_bolt.thunder");
     private static final Identifier VANILLA_IMPACT = Identifier.withDefaultNamespace("entity.lightning_bolt.impact");
+    private static final Identifier VANILLA_RAIN = Identifier.withDefaultNamespace("weather.rain");
+    private static final Identifier VANILLA_RAIN_ABOVE = Identifier.withDefaultNamespace("weather.rain.above");
 
     private static final Map<String, Bed> BEDS = new LinkedHashMap<>();
     private static final RandomSource RANDOM = RandomSource.create();
     private static String weather = "clear";
+    private static int intensity = 0;
     private static float zoneFactor = 1.0F;
     private static int thunderTicks = THUNDER_MIN_GAP;
 
@@ -84,18 +115,19 @@ public final class WeatherAudioClient {
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         weather = activeWeather(mc);
+        intensity = "clear".equals(weather) ? 0 : McSlimeHudOverlay.weatherIntensity();
         Map<String, Float> targets = new HashMap<>();
         Map<String, Supplier<SoundEvent>> sounds = new HashMap<>();
         float outdoor = ZoneAmbienceClient.outdoor();
         if (mc.player != null && mc.level != null) {
             float water = mc.player.isEyeInFluid(FluidTags.WATER) ? UNDERWATER_FACTOR : 1.0F;
-            for (Layer l : LAYERS.getOrDefault(weather, new Layer[0])) {
+            for (Layer l : layers(weather, intensity)) {
                 targets.put(l.key(), l.volume() * outdoor * water);
                 sounds.put(l.key(), l.sound());
             }
         }
 
-        float duck = ZONE_DUCK.getOrDefault(weather, 1.0F);
+        float duck = zoneDuck(weather, intensity);
         zoneFactor += Math.clamp(duck - zoneFactor, -1.0F / FADE_TICKS, 1.0F / FADE_TICKS);
 
         for (Map.Entry<String, Float> t : targets.entrySet()) {
@@ -117,7 +149,7 @@ public final class WeatherAudioClient {
 
         if ("storm".equals(weather) && !mc.isPaused()) {
             if (--thunderTicks <= 0) {
-                thunderTicks = THUNDER_MIN_GAP + RANDOM.nextInt(THUNDER_GAP_SPREAD);
+                thunderTicks = (THUNDER_MIN_GAP + RANDOM.nextInt(THUNDER_GAP_SPREAD)) * 4 / (2 + Math.max(1, intensity));
                 float vol = 0.35F + 0.35F * outdoor;
                 mc.getSoundManager().play(nonPositional(McSlimeSounds.WEATHER_THUNDER_FAR.get(), vol, 0.9F + RANDOM.nextFloat() * 0.2F));
             }
@@ -126,10 +158,18 @@ public final class WeatherAudioClient {
         }
     }
 
-    /** Swaps the vanilla bolt sounds for SR2's while our storm is running. */
+    /**
+     * Swaps the vanilla bolt sounds for SR2's while our storm is running, and mutes vanilla's rain patter while the
+     * rain on screen is ours (the SR2 rain beds carry it).
+     */
     public static void onPlaySound(PlaySoundEvent event) {
         SoundInstance s = event.getSound();
-        if (s == null || !"storm".equals(weather)) return;
+        if (s == null) return;
+        if (WeatherSkyClient.ownsRain() && (VANILLA_RAIN.equals(s.getIdentifier()) || VANILLA_RAIN_ABOVE.equals(s.getIdentifier()))) {
+            event.setSound(null);
+            return;
+        }
+        if (!"storm".equals(weather)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (VANILLA_THUNDER.equals(s.getIdentifier())) {
@@ -150,11 +190,11 @@ public final class WeatherAudioClient {
 
     /** The weather theme key that should replace the zone theme, or null. */
     public static String musicKey() {
-        return MUSIC.get(weather);
+        return musicFor(weather, intensity);
     }
 
     public static String debugState() {
-        StringBuilder sb = new StringBuilder("weather=").append(weather)
+        StringBuilder sb = new StringBuilder("weather=").append(weather).append(" lv").append(intensity)
                 .append(" zoneFactor=").append(String.format("%.2f", zoneFactor));
         for (Map.Entry<String, Bed> e : BEDS.entrySet()) {
             sb.append(' ').append(e.getKey()).append('=').append(String.format("%.3f", e.getValue().vol()))

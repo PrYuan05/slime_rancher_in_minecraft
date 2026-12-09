@@ -67,7 +67,7 @@ class ZoneMusicMappingTest {
         }
         for (SlimeWeatherType w : SlimeWeatherType.values()) {
             if (w == SlimeWeatherType.CLEAR) continue;
-            assertTrue(w.getId().matches("pollen|storm|aurora|slimefall"), "new weather " + w.getId() + " needs audio in WeatherAudioClient");
+            assertTrue(w.getId().matches("rain|storm|wind|pollen|aurora|slimefall|snow"), "new weather " + w.getId() + " needs audio in WeatherAudioClient");
         }
         for (String theme : new String[]{"pollen", "rain", "thunder", "wind"}) {
             assertTrue(sounds.contains("\"music.mcslime.weather." + theme + "\""), "sounds.json misses weather theme " + theme);

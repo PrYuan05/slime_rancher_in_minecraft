@@ -2070,10 +2070,13 @@ public final class StageCaptureHelper {
         if (local % 10 == 5) McSlimeMod.LOGGER.info("[Ambience] t={} {} | {}", t, ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
     }
 
-    /** Weather plan: {tick, command}; each weather gets about 10 s, with a forced bolt during the storm. */
-    private static final Object[][] WX_PLAN = {{60, "mcslime weather storm"}, {200, "summon minecraft:lightning_bolt ~6 ~-1 ~4"},
-            {300, "summon minecraft:lightning_bolt ~40 ~-1 ~30"}, {420, "mcslime weather slimefall"}, {620, "mcslime weather pollen"},
-            {800, "mcslime weather aurora"}, {980, "mcslime weather clear"}};
+    /** Weather plan: {tick, command}; each pattern gets ~7 s (rain eases in over 10 s), with a forced bolt in the storm. */
+    private static final Object[][] WX_PLAN = {{60, "mcslime weather rain 1"}, {200, "mcslime weather rain 3"},
+            {340, "mcslime weather storm 3"}, {440, "summon minecraft:lightning_bolt ~6 ~-1 ~4"},
+            {540, "mcslime weather wind 3"}, {680, "mcslime weather pollen 3"}, {820, "mcslime weather slimefall 2"},
+            {960, "mcslime weather clear"}};
+    /** Screenshot ticks for the weather stage (each just before the next change). */
+    private static final int[] WX_SHOTS = {190, 330, 442, 530, 670, 810, 950, 1150};
 
     /**
      * Weather audio check (real worldgen): stands on the Rainbow Fields surface and runs through every SR2 weather,
@@ -2107,8 +2110,11 @@ public final class StageCaptureHelper {
                             .withPosition(server.getPlayerList().getPlayers().getFirst().position()), cmd));
             McSlimeMod.LOGGER.info("[Weather] t={} run {}", t, cmd);
         }
-        if (t >= 40 && t % 20 == 0) McSlimeMod.LOGGER.info("[Weather] t={} {} | {} | {}", t, WeatherAudioClient.debugState(),
-                ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
+        if (t >= 40 && t % 20 == 0) McSlimeMod.LOGGER.info("[Weather] t={} {} | {} | {} | {}", t, WeatherAudioClient.debugState(),
+                WeatherSkyClient.debugState(), ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
+        for (int k = 0; k < WX_SHOTS.length; k++) {
+            if (t == WX_SHOTS[k]) grab(mc, "review_weather_" + k + "_t" + t + ".png");
+        }
         if (t >= 1160) mc.stop();
     }
 
