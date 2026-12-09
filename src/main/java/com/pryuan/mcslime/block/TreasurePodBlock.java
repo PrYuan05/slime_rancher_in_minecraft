@@ -68,7 +68,7 @@ public class TreasurePodBlock extends Block implements net.minecraft.world.level
     private static final int[] TIER_COLORS = {0x7CE85A, 0x5CC8FF, 0xC07CFF};
 
     public TreasurePodBlock(Properties properties) {
-        super(properties.strength(2.5F).noOcclusion());
+        super(properties.strength(2.5F).noOcclusion().sound(net.minecraft.world.level.block.SoundType.METAL));   // hit / break / step: metal shell
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.SOUTH).setValue(OPENING, false));
     }
 
