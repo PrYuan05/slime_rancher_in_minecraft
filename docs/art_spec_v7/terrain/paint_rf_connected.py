@@ -230,9 +230,10 @@ def variants(base_tex: dict[str, Image.Image]) -> dict[str, list[Image.Image]]:
     v['sr2_sandstone_top'] = [P.sandstone_top(s) for s in (311, 312, 313)]
     v['sr2_sandstone'] = [P.sandstone_side(s) for s in (321, 323, 325)]
     v['rainbow_grass_top'] = [P.grass_top(s) for s in (331, 333, 335)]   # interiors differ; border = base
-    soil = base_tex['sr2_soil']
-    v['sr2_soil'] = [rolled(soil, 5, 3), rolled(soil, 10, 9), rolled(soil, 3, 11)]
-    return {k: [share_border(base_tex[k], im) for im in ims] for k, ims in v.items()}
+    v['sr2_soil'] = [P.soil(s) for s in (341, 342, 343)]
+    out = {k: [share_border(base_tex[k], im) for im in ims] for k, ims in v.items()}
+    out['rainbow_grass_side_overlay'] = [P.grass_overlay(t) for t in out['rainbow_grass_top']]
+    return out
 
 
 # ---------------------------------------------------------------- models and blockstates
@@ -272,6 +273,7 @@ def model_files(conn: dict, var: dict) -> dict[Path, dict]:
     for k in range(1, 4):
         g = json.loads(json.dumps(grass))
         g['textures'].update({'top': f'mcslime:block/rainbow_grass_top_v{k}', 'side': f'mcslime:block/sr2_soil_v{k}',
+                              'overlay': f'mcslime:block/rainbow_grass_side_overlay_v{k}',
                               'bottom': f'mcslime:block/sr2_soil_v{k}'})
         files[MODELS / f'rainbow_grass_block_v{k}.json'] = g
     st = json.loads((STATES / 'rainbow_grass_block.json').read_text(encoding='utf-8'))
@@ -319,7 +321,17 @@ def continuity(tex16: dict[str, Image.Image], conn: dict, var: dict) -> list[str
         flag = '⚠' if max(h, v) > LIMIT else 'ok'
         bad += flag != 'ok'
         lines.append(f'{flag:2} 64 連接   {name:24} 左右 {h:.2f}  上下 {v:.2f}')
+    for k, top in enumerate([tex16['rainbow_grass_top']] + var['rainbow_grass_top']):
+        ov = np.array(([tex16['rainbow_grass_side_overlay']] + var['rainbow_grass_side_overlay'])[k])[0]
+        t = np.array(top)
+        faces = {'南': t[15], '北': t[0][::-1], '西': t[:, 0], '東': t[:, 15][::-1]}
+        diff = {f: int(np.abs(e.astype(int) - ov.astype(int))[:, :3].max()) for f, e in faces.items()}
+        flag = 'ok' if max(diff.values()) == 0 else '⚠'
+        bad += flag != 'ok'
+        lines.append(f'{flag:2} 草頂↔側面草皮 第 {k} 款  ' + '  '.join(f'{f}{d}' for f, d in diff.items()) + '（0＝完全接上）')
     for name, ims in var.items():
+        if name == 'rainbow_grass_side_overlay':
+            continue
         allv = [tex16[name]] + ims
         worst = max(max(seam(a, b, True), seam(a, b, False)) for a in allv for b in allv)
         flag = '⚠' if worst > LIMIT else 'ok'
@@ -344,9 +356,9 @@ def neighbour_sheet(tex16, conn, var, cont_lines):
     soil_side = Image.open(OUT / 'rainbow_grass_side_overlay.png').convert('RGBA')
     tint = (120, 200, 170)
 
-    def grass_side(soil):
+    def grass_side(soil, k=0):
         o = soil.copy()
-        ov = np.array(soil_side).astype(float)
+        ov = np.array(([soil_side] + var['rainbow_grass_side_overlay'])[k]).astype(float)
         ov[..., :3] *= np.array(tint) / 255
         o.alpha_composite(Image.fromarray(ov.astype(np.uint8), 'RGBA'))
         return o
@@ -366,10 +378,19 @@ def neighbour_sheet(tex16, conn, var, cont_lines):
     p = Image.new('RGBA', (96, 64))
     rng = random.Random(1)
     for x in range(6):
-        p.alpha_composite(grass_side(rng.choice(soils)), (x * 16, 0))
+        p.alpha_composite(grass_side(rng.choice(soils), rng.randrange(4)), (x * 16, 0))
         for y in range(1, 4):
             p.alpha_composite(rng.choice(soils), (x * 16, y * 16))
     panels.append(('草方塊側面＋土（隨機）', p))
+    tops = [tex16['rainbow_grass_top']] + var['rainbow_grass_top']
+    p = Image.new('RGBA', (96, 64))
+    for x in range(6):
+        k = rng.randrange(4)
+        for y in range(2):
+            p.alpha_composite(tinted(tops[rng.randrange(4)] if y == 0 else tops[k]), (x * 16, y * 16))
+        p.alpha_composite(grass_side(rng.choice(soils), k), (x * 16, 32))
+        p.alpha_composite(rng.choice(soils), (x * 16, 48))
+    panels.append(('草頂（上兩排）接側面草皮（南面展開）', p))
     panels.append(('草頂（隨機、已染色）', tile_grid([tinted(t) for t in [tex16['rainbow_grass_top']] + var['rainbow_grass_top']], 6, 4)))
     # 3. sand beach meeting sandstone
     p = Image.new('RGBA', (96, 64))
@@ -463,7 +484,7 @@ def save(path: Path, im: Image.Image | None = None, data: dict | None = None):
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
-    names16 = ['sr2_soil', 'sr2_sand', 'sr2_sandstone', 'sr2_sandstone_top', 'sr2_sandstone_bottom', 'rainbow_grass_top',
+    names16 = ['rainbow_grass_side_overlay', 'sr2_soil', 'sr2_sand', 'sr2_sandstone', 'sr2_sandstone_top', 'sr2_sandstone_bottom', 'rainbow_grass_top',
                'sr2_soft_rock', 'sr2_soft_rock_light', 'sr2_soft_rock_dark', 'rf_coral_rock', 'rf_coral_rock_light',
                'rf_cypress_log', 'rf_cypress_log_top', 'rf_bonsai_log', 'rf_bonsai_log_top', 'cuberry_log', 'cuberry_log_top',
                'pogofruit_log', 'pogofruit_log_top']

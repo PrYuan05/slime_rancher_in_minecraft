@@ -7,7 +7,9 @@
   被雨水磨圓的砂頁岩露頭。原版基準：tuff（密度）、calcite（柔和亮面）。
 - sr2_soft_rock_dark：巨岩深處（SR2 envRocky08、envQuarGround01）。偏藍紫的多邊形岩板加細裂縫，板的左上緣亮、
   右下緣暗。現實參照：板狀節理的玄武岩。原版基準：smooth_basalt、tuff。熔岩谷也借這張（Mat.TUFF）。
-- sr2_soil：各島共用的土。**顏色不變**，只把單點雜點併成 2~4 px 的橫向色塊。原版基準：dirt。
+- sr2_soil：各島共用的土（彩虹原野草方塊底下、熔岩谷的 ruby 草方塊與 Mat.DIRT 也用）。改成 SR2 花園／原野土（envSoil01、
+  envDirt01、dptDirtRocks；花園土實機 ~#a8704c）：曬乾的暖橘褐黏土，大片柔和色塊、兩道時有時無的乾裂隆起（上緣亮、線上暗），
+  土面上散著 2~3 顆分散的灰褐小石子（左上亮、右下暗、右下方 1 px 土影）。現實參照：曬乾的花園壤土混碎礫。原版基準：coarse_dirt（土裡的小石）、dirt（密度）。
 - sr2_sand：海岸沙（SR2 envSand01B）。色相不變（熔岩谷、其他島也用），稍往灰粉，跨度收窄；細小的橫向沙紋簇。原版基準：sand。
 - sr2_sandstone 頂／側／底：同一組沙色。頂面柔和；側面上 3 列壓實頂蓋、下面兩道波浪岩層（SR2 strat_banding）；
   底面滿版粗顆粒、不加亮點。原版基準：sandstone 三面。
@@ -15,6 +17,8 @@
   孔內左上背光、右下受光，孔的右下緣 1 px 亮唇。現實參照：腦珊瑚死後的多孔骨骼、海蝕石灰岩。原版基準：tube_coral_block（孔洞）。
 - rainbow_grass_top：灰階（遊戲依位置染色）。SR2 envFieldsGrass01 是柔和重疊的草葉筆觸：小葉片形狀、左上亮、右下暗，
   低對比、平均亮度不變（染色才鮮豔）。原版基準：grass_block_top。
+- rainbow_grass_side_overlay：側面草皮＝草頂翻過邊緣（第 r 列＝草頂第 15−r 列），草頂四邊共用同一條邊線，所以四個側面的第一列
+  都和草頂邊緣一模一樣；草皮下緣深度沿用舊圖，最下一格暗一階（壓在土上）。
 - rainbow_short_grass／rainbow_tall_grass（改 grass_static/ 再跑 paint_grass_sway.py）：SR2 objFieldsGrass01 是寬葉、
   圓葉尖、羽毛或扇形彎曲的草片。用葉脈曲線＋寬度輪廓畫成 5~7 片寬葉，前片蓋後片、後片暗一階。原版基準：short_grass、tall_grass。
 - rf_cypress_leaves：柏樹（SR2 objFieldsTree01 樹冠是青藍綠）。細密重疊的鱗片葉瓣，每片左上亮、下緣暗邊，下面的瓣蓋住
@@ -232,28 +236,64 @@ def plates(seed: int) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- soil / sand / sandstone (palettes of the current art)
-def palette_of(name: str, k: int):
-    src = Path(__file__).resolve().parent / 'sources' / f'{name}_original.png'   # the pre-repaint art: reruns give the same result
-    im = Image.open(src if src.exists() else OUT / f'{name}.png').convert('RGB').crop((0, 0, 16, 16))
-    q = im.quantize(k, method=Image.Quantize.MEDIANCUT)
-    pal = q.getpalette()[:k * 3]
-    cols = sorted({tuple(pal[i * 3:i * 3 + 3]) for i in range(k)}, key=lambda c: .2126 * c[0] + .7152 * c[1] + .0722 * c[2])
-    return cols, q
+# SR2 garden / field soil (envSoil01, envDirt01, dptDirtRocks; in-game garden plots ~#a8704c): warm clay-tan,
+# hue-shifted lights toward yellow, shadows toward red-purple; grey-tan pebbles lie on it.
+SOIL = ['#5f3a30', '#7b4a37', '#8f5a40', '#a06a49', '#ae7a53', '#bf8e64']
+PEBBLE = ['#6c625f', '#8c8079', '#a99d90', '#c6baa8']      # indices 6..9 in the soil render
 
 
-def smooth_existing(name: str, seed: int) -> Image.Image:
-    """Same colours, fewer lone pixels: merge into 2-4 px horizontal blocks."""
-    cols, q = palette_of(name, 5)
-    pal = q.getpalette()
-    order = {i: cols.index(tuple(pal[i * 3:i * 3 + 3])) for i in range(len(pal) // 3) if tuple(pal[i * 3:i * 3 + 3]) in cols}
-    idx = np.vectorize(lambda v: order.get(int(v), 2))(np.array(q))
+def soil(seed=14) -> Image.Image:
+    """Sun-dried clay loam: broad soft patches, two soft dried ridges (lit lip above a shadow line), a few pebbles."""
     rng = random.Random(seed)
-    for _ in range(4):
-        idx = deorphan(idx)
-        idx = hshare(idx, rng, 0.8)
-        idx = hshare(idx.T.copy(), rng, 0.35).T.copy()
-    idx = deorphan(idx)
-    return render(idx, cols)
+    idx = np.full((N, N), 3, int)
+    # broad soft patches one step lighter / darker (6-10 px), periodic sines so the tile wraps
+    ph = [rng.uniform(0, 6.28) for _ in range(4)]
+    for y in range(N):
+        for x in range(N):
+            f = (math.sin(2 * math.pi * x / N + ph[0]) * math.cos(2 * math.pi * y / N + ph[1])
+                 + .6 * math.sin(2 * math.pi * (x + 2 * y) / N + ph[2]))
+            if f > .75:
+                idx[y, x] = 4
+            elif f < -.8:
+                idx[y, x] = 2
+    for d, count in ((1, 10), (-1, 10)):                        # fine grain
+        for _ in range(count):
+            x0, y0, ln = rng.randrange(N), rng.randrange(N), rng.randint(2, 3)
+            for i in range(ln):
+                idx[y0, (x0 + i) % N] = max(2, min(4, idx[y0, (x0 + i) % N] + d))
+    # dried ridges: a wavy line that fades in and out, shadow on the line, lit lip just above it
+    for b, k, amp in ((rng.uniform(3, 6), 1, 1.4), (rng.uniform(10, 13), 2, 1.0)):
+        p0, p1 = rng.uniform(0, 6.28), rng.uniform(0, 6.28)
+        for x in range(N):
+            if math.sin(2 * math.pi * x / N + p1) < -.35:
+                continue
+            y = int(b + amp * math.sin(2 * math.pi * k * x / N + p0)) % N
+            idx[y, x] = 1 if rng.random() < .8 else 0
+            idx[(y - 1) % N, x] = 5 if rng.random() < .6 else 4
+            if idx[(y + 1) % N, x] == 3 and rng.random() < .5:
+                idx[(y + 1) % N, x] = 2
+    # pebbles: lit top-left, dark bottom-right, a soil shadow under the right side
+    shapes = [[(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)], [(0, 0), (1, 0)],
+              [(1, 0), (0, 1), (1, 1), (2, 1)]]
+    placed = []
+    want = rng.choice((2, 3))
+    while len(placed) < want:
+        x0, y0 = rng.randrange(N), rng.randrange(N)
+        if any(math.hypot(wrapd(x0, a), wrapd(y0, b)) < 7.5 for a, b in placed):
+            continue
+        placed.append((x0, y0))
+        sh = shapes[len(placed) % len(shapes)] if len(placed) > 1 else shapes[1]
+        w = max(dx for dx, _ in sh); h = max(dy for _, dy in sh)
+        for dx, dy in sh:
+            t = 9 if (dx, dy) == min(sh) else 6 if (dx == w and dy == h) else 7 if dy == h else 8
+            idx[(y0 + dy) % N, (x0 + dx) % N] = t
+        yy, xx = (y0 + h + 1) % N, (x0 + w) % N          # one px of shadow under the right end
+        if idx[yy, xx] < 6:
+            idx[yy, xx] = 2
+    stones = (6, 7, 8, 9)
+    idx = hshare(idx, rng, 0.5, keep=stones + (0,))
+    idx = deorphan(idx, keep=stones + (0,))
+    return render(idx, SOIL + PEBBLE)
 
 
 def blobs(seed: int, base: int, spots, size=(2, 5), rows=(1, 2)) -> np.ndarray:
@@ -369,23 +409,83 @@ def blade_mask(spine, width, sub=8, size=(N, N), wrap=True):
 
 
 def grass_top(seed=41) -> Image.Image:
+    """SR2 envFieldsGrass01 seen from above (user request 2026-12-09): overlapping round-ended leaves lying every
+    way. Each leaf: body one step above the ground, a lit rim along its top edge, one darker step along its
+    bottom edge and a 1 px cast shadow on whatever lies just below-right. Grey; the game tints it."""
     rng = random.Random(seed)
-    idx = blobs(seed + 1, 2, [(3, 14), (1, 8), (4, 4)], size=(2, 4))
-    for _ in range(11):
+    idx = blobs(seed + 1, 2, [(3, 12), (1, 6)], size=(2, 3))
+    for _ in range(9):
         x, y = rng.uniform(0, N), rng.uniform(0, N)
-        ang = rng.uniform(-2.4, -0.7)
-        ln = rng.uniform(2.6, 3.6)
+        ang = rng.uniform(0, 2 * math.pi)
+        ln = rng.uniform(3.4, 4.8)
         sp = [(x, y), (x + ln * math.cos(ang) * .5, y + ln * math.sin(ang) * .5), (x + ln * math.cos(ang), y + ln * math.sin(ang))]
-        cov, side = blade_mask(sp, [0.9, 0.8, 0.35], sub=4)
+        cov, _ = blade_mask(sp, [1.0, 1.55, 1.15], sub=4)
+        leaf = cov > 0.45
         for yy in range(N):
             for xx in range(N):
-                if cov[yy, xx] > 0.45:
-                    idx[yy, xx] = 5 if side[yy, xx] > 0 else 4
-                    xr, yr = (xx + 1) % N, (yy + 1) % N
-                    if cov[yr, xr] < 0.2 and idx[yr, xr] >= 2:
-                        idx[yr, xr] = 1
-    idx = hshare(idx, rng, 0.35)
+                if not leaf[yy, xx]:
+                    continue
+                up = leaf[(yy - 1) % N, xx]
+                dn = leaf[(yy + 1) % N, xx]
+                idx[yy, xx] = 5 if not up else 3 if not dn else 4
+                xr, yr = (xx + 1) % N, (yy + 1) % N
+                if not leaf[yr, xr] and idx[yr, xr] >= 2:
+                    idx[yr, xr] = 1
+    idx = hshare(idx, rng, 0.3)
     return render(deorphan(idx), [(v, v, v) for v in GRASS_TOP])
+
+
+# The side overlay continues the top: one edge line L is shared by all four top edges (north / east read it
+# reversed, as the side faces see it), and the side overlay is the top folded over the edge (side row r = top row
+# 15 - r), so the grass runs over every block edge without a break. Depth per column = the old overlay's fringe.
+OVERLAY_DEPTH = [11, 11, 11, 9, 14, 12, 12, 12, 10, 10, 13, 14, 10, 10, 11, 11]
+
+
+def _force_edges(a: np.ndarray, L: np.ndarray) -> np.ndarray:
+    a = a.copy()
+    L = L.copy()
+    L[N - 1] = L[0]
+    a[N - 1] = L; a[0] = L[::-1]; a[:, 0] = L; a[:, N - 1] = L[::-1]
+    for _ in range(2):                       # heal the ring just inside the forced edge
+        cur = a.copy()
+        for y in range(1, N - 1):
+            for x in range(1, N - 1):
+                if not (x in (1, N - 2) or y in (1, N - 2)):
+                    continue
+                nb = [tuple(cur[y + dy, x + dx]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                if tuple(cur[y, x]) not in nb:
+                    a[y, x] = max(set(nb), key=nb.count)
+    return a
+
+
+def _edge_score(a: np.ndarray) -> float:
+    L = a[..., 0].astype(float)
+    sh = np.abs(L[:, -1] - L[:, 0]).mean() / (np.percentile(np.abs(np.diff(L, axis=1)).mean(axis=0), 90) + 1e-6)
+    sv = np.abs(L[-1, :] - L[0, :]).mean() / (np.percentile(np.abs(np.diff(L, axis=0)).mean(axis=1), 90) + 1e-6)
+    return max(sh, sv)
+
+
+def sync_grass_edges(top: Image.Image) -> Image.Image:
+    """Force one edge line onto all four edges; try every row / column (both ways) as that line, keep the softest seam."""
+    a = np.array(top.convert('RGBA'))
+    cands = [a[i] for i in range(N)] + [a[:, i] for i in range(N)]
+    cands += [c[::-1] for c in cands]
+    best = min((_force_edges(a, c) for c in cands), key=_edge_score)
+    return Image.fromarray(best, 'RGBA')
+
+
+def grass_overlay(top: Image.Image) -> Image.Image:
+    t = np.array(top.convert('RGBA'))
+    out = np.zeros_like(t)
+    greys = sorted(GRASS_TOP)
+    for x in range(N):
+        d = OVERLAY_DEPTH[x]
+        for r in range(d):
+            out[r, x] = t[N - 1 - r, x]
+        v = int(out[d - 1, x, 0])                        # the turf's lower lip sits one step darker over the soil
+        k = max(0, min(range(len(greys)), key=lambda i: abs(greys[i] - v)) - 1)
+        out[d - 1, x, :3] = greys[k]
+    return Image.fromarray(out, 'RGBA')
 
 
 # ---------------------------------------------------------------- feather grass (grey, cross model)
@@ -424,6 +524,71 @@ def feather(blades, H: int) -> Image.Image:
         for y in range(H):
             for x in range(N):
                 if alpha[y, x] and cov[y, x] < 0.4:
+                    for dx in (-1, 1):
+                        xx = x + dx
+                        if 0 <= xx < N and cov[y, xx] >= 0.6:
+                            idx[y, x] = max(0, idx[y, x] - 1)
+                            break
+    alpha[:, 0] = False; alpha[:, N - 1] = False
+    return render(idx, [(v, v, v) for v in GRASS_GREY], alpha)
+
+
+def tapered(blades, H: int) -> Image.Image:
+    """Tapered blades (user request 2026-12-09, after the "Tapered" grass style): each blade is a wedge, full width at the
+    root narrowing to a sharp tip, shaded by height only: dark at the root, brightening smoothly to a pale tip
+    (base about 0.75 of the tip), no side shading. Back blades one step darker; a pixel of an earlier blade right beside
+    a front blade's edge goes one darker so the blades read apart."""
+    idx = np.zeros((H, N), int)
+    alpha = np.zeros((H, N), bool)
+    for bx, tx, ty, bend, wmax, depth in blades:
+        sp = bezier((bx, H - 0.2), (bx + bend, (H + ty) / 2), (tx, ty), n=9)
+        n = len(sp)
+        wid = [wmax * 1.55 * (1 - i / (n - 1)) ** 0.85 + 0.12 for i in range(n)]   # straight-sided wedge, sharp tip
+        cov, side = blade_mask(sp, wid, sub=6, size=(N, H), wrap=False)
+        length = (H - ty)
+        for y in range(H):
+            for x in range(N):
+                if cov[y, x] >= 0.42:
+                    t = max(0.0, min(1.0, (H - 0.5 - y) / max(1.0, length)))   # 0 root .. 1 tip of this blade
+                    v = 1 + t ** 0.8 * 4.2 - depth
+                    idx[y, x] = max(0, min(5, int(v + 0.5)))
+                    alpha[y, x] = True
+        for y in range(H):
+            for x in range(N):
+                if alpha[y, x] and cov[y, x] < 0.42:
+                    for dx in (-1, 1):
+                        xx = x + dx
+                        if 0 <= xx < N and cov[y, xx] >= 0.6:
+                            idx[y, x] = max(0, idx[y, x] - 1)
+                            break
+    alpha[:, 0] = False; alpha[:, N - 1] = False
+    return render(idx, [(v, v, v) for v in GRASS_GREY], alpha)
+
+
+def rounded(blades, H: int) -> Image.Image:
+    """SR2-style round grass (objFieldsGrass01, user request 2026-12-09): every blade is a long leaf, narrow at the root,
+    widest a little above the middle, ending in a round tip; shaded by height like the tapered style (dark root
+    brightening to a pale tip) plus a one-step lighter rim on the lit side. Back blades one step darker; earlier blades
+    go one darker right beside a front blade's edge."""
+    idx = np.zeros((H, N), int)
+    alpha = np.zeros((H, N), bool)
+    for bx, tx, ty, bend, wmax, depth in blades:
+        sp = bezier((bx, H - 0.2), (bx + bend, (H + ty) / 2), (tx, ty), n=9)
+        n = len(sp)
+        wid = [wmax * (0.38 + 0.5 * math.sin(math.pi * (0.12 + 0.62 * i / (n - 1)))) for i in range(n)]
+        wid[-1] = wmax * 0.62                                        # round tip (capsule end)
+        cov, side = blade_mask(sp, wid, sub=6, size=(N, H), wrap=False)
+        length = (H - ty)
+        for y in range(H):
+            for x in range(N):
+                if cov[y, x] >= 0.42:
+                    t = max(0.0, min(1.0, (H - 0.5 - y) / max(1.0, length)))
+                    v = 1 + t ** 0.8 * 3.8 - depth + (0.6 if side[y, x] > 0 and t > 0.25 else 0)
+                    idx[y, x] = max(0, min(5, int(v + 0.5)))
+                    alpha[y, x] = True
+        for y in range(H):
+            for x in range(N):
+                if alpha[y, x] and cov[y, x] < 0.42:
                     for dx in (-1, 1):
                         xx = x + dx
                         if 0 <= xx < N and cov[y, xx] >= 0.6:
@@ -675,7 +840,7 @@ def build() -> dict[str, Image.Image]:
     out['sr2_soft_rock'] = rock
     out['sr2_soft_rock_light'] = render(strata(12, bounds=(2, 7, 12), amp=1.0, extra_runs=12), ROCK_LIGHT)
     out['sr2_soft_rock_dark'] = render(plates(13), ROCK_DARK)
-    out['sr2_soil'] = smooth_existing('sr2_soil', 14)
+    out['sr2_soil'] = soil()
     out['sr2_sand'] = sand()
     out['sr2_sandstone_top'] = sandstone_top()
     out['sr2_sandstone'] = sandstone_side()
@@ -689,8 +854,10 @@ def build() -> dict[str, Image.Image]:
     out['rf_glow_vine_top'] = vine(top=True)
     out['gordo_geyser_top'] = geyser_top(rock)
     for k in ('sr2_soft_rock', 'sr2_soft_rock_light', 'sr2_soft_rock_dark', 'sr2_sand', 'sr2_sandstone_top',
-              'sr2_sandstone_bottom', 'rf_coral_rock', 'rf_coral_rock_light', 'rainbow_grass_top'):
+              'sr2_sandstone_bottom', 'rf_coral_rock', 'rf_coral_rock_light', 'rainbow_grass_top', 'sr2_soil'):
         out[k] = edge_roll(out[k])
+    out['rainbow_grass_top'] = sync_grass_edges(out['rainbow_grass_top'])
+    out['rainbow_grass_side_overlay'] = grass_overlay(out['rainbow_grass_top'])
     out['rf_cypress_log'] = bark(71, CYP_BARK, accent='#b8743c', twist=1.2)
     out['rf_cypress_log_top'] = rings(CYP_BARK, CYP_WOOD)
     out['rf_bonsai_log'] = bark(72, BON_BARK, twist=2.2)   # no slant: a slant does not repeat when logs stack
@@ -703,8 +870,8 @@ def build() -> dict[str, Image.Image]:
 
 
 def build_static() -> dict[str, Image.Image]:
-    tall = feather(TALL_BLADES, 32)
-    return {'rainbow_short_grass': feather(SHORT_BLADES, 16),
+    tall = rounded(TALL_BLADES, 32)
+    return {'rainbow_short_grass': rounded(SHORT_BLADES, 16),
             'rainbow_tall_grass_bottom': tall.crop((0, 16, 16, 32)),
             'rainbow_tall_grass_top': tall.crop((0, 0, 16, 16))}
 

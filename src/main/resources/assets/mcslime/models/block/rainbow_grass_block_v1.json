@@ -6,7 +6,7 @@
     "bottom": "mcslime:block/sr2_soil_v1",
     "top": "mcslime:block/rainbow_grass_top_v1",
     "side": "mcslime:block/sr2_soil_v1",
-    "overlay": "mcslime:block/rainbow_grass_side_overlay"
+    "overlay": "mcslime:block/rainbow_grass_side_overlay_v1"
   },
   "elements": [
     {
