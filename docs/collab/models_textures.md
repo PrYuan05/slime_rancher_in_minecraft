@@ -324,10 +324,10 @@
 | `block/unstable_wall` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block 明度`，--kind block）：警告 2 → 1（剩 [12]） |
 | `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，`paint_batch_e.py`，骨架 `spyglass`，--kind handheld；模型改 `item/handheld`） |
 | `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 已重畫（第 E 批，骨架 `recovery_compass`） |
-| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，骨架 `heart_of_the_sea`／`snowball`） |
+| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |
 | `item/prisma_plort` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，晶粉樣板，新增 3D 手持模型） |
-| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，骨架 `honey_bottle`） |
-| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，骨架 `resin_clump`） |
+| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |
+| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，SR2 圖示轉像素，`sr2_icons.py`） |
 | `item/unstable_prisma_matter` | 物品 | 16x16 | 無 | 不需改 |
 
 ## 全部貼圖重掃與修正順序（2026-12-08，使用者：「繼續好好去修現在的所有材質」）
@@ -561,13 +561,24 @@
 
 第 D 批留下來的 6 個物品。腳本 [`docs/art_spec_v7/batch_e/paint_batch_e.py`](../art_spec_v7/batch_e/paint_batch_e.py)，設定卡在檔頭；色階沿用晶粉腳本的 `ramp()`，外框是選擇性外框（左上亮一階）。備份在 `.texture_backups/2026-12-09_batch_e/`，對照圖在 [`models_review/batch_e/`](models_review/batch_e/)。
 
-- `sun_sap`：照 SR2 圖示畫成往右上收尖的琥珀樹脂團，左上一道濕亮高光、右下一顆淡黃氣泡。原本是縮小的 SR2 圖示（白邊、糊）。
-- `royal_jelly`：矮胖玻璃罐、灰色蓋、紫色罐身、金色皇冠標，左側一道玻璃直條反光（照原版 `honey_bottle`）。
-- `perfect_snowflake`：11 px 冰藍球，左上弧形高光，中間一朵 9×9 的白色雪花（直臂＋四條斜臂，帶 V 形小枝）。
+- **SR2 資源圖示（21 張）**：使用者：「這三個（太陽樹液、蜂王漿、完美雪花）幫我參考原圖，同理對其他資源也做一樣的事；顏色位置與形狀一樣，並且皆有內深色框與外白框」。
+  - 腳本 [`sr2_icons.py`](../art_spec_v7/batch_e/sr2_icons.py) 把 `sr2_resource/_UI_Export/04_Icons_Craft_Resources` 的 21 張 iconCraft 轉成 16×16：
+    剪影照原圖、本體顏色收成 7 色左右、每格取**最多的那個色**（不取平均，邊界不糊、位置照原圖），最外 1 px 白框、往內 1 px 深框（跟著旁邊的材質換色）。
+  - 範圍：aqua_glass、black_indigonium、buzz_wax、deep_brine、dream_bubble、drift_crystal、jellystone、lava_dust、lightning_mote、magma_comb、
+    perfect_snowflake、primordy_oil、radiant_ore、royal_jelly、silky_sand、slime_fossil、storm_glass、strange_diamond、sun_sap、tin_petal、wild_honey。
+    原本是 SR2 圖直接縮小（白邊、糊成一片）。
+  - 16 px 縮不出來的細節手補（`TOUCH`，只畫在深框以內）：
+    - `royal_jelly`：罐身中間一頂金色三尖皇冠（中間一顆粉色寶石）。SR2 是金圓章上的深紫皇冠，縮小後像一張臉，所以改成金冠直接放在罐身上。
+    - `perfect_snowflake`：球體重新分三段藍，右上一朵 7×7 六臂雪花、左下一朵 5×5 小雪花。
+    - `lightning_mote`：整張手畫同心圓（白框、深藍、青、黃、近白核心）加兩段青色閃電。原圖上下有閃電，自動縮下來圓會變菱形。
+    - `magma_comb`：六角格用 Voronoi（每格歸最近的格心，兩格之間留灰紫縫）。
+    - `wild_honey`：罐上的笑臉（眼睛、張開的嘴、舌頭）。
+    - `sun_sap`：右上角的白色反光點。
+  - 對照圖：[`models_review/batch_e/sr2_icons_before_after.png`](models_review/batch_e/sr2_icons_before_after.png)（SR2｜舊｜新）。
 - `prisma_plort`：沿用全部晶粉的等角圓角方塊樣板，頂面淡紫白，兩個側面下半部是斜向彩虹光帶（粉 → 金 → 薄荷 → 青 → 紫）。
   - 原本只有 2D 圖示；現在和其他晶粉一樣，物品欄與展示架用 2D，手上、地上、物品框用 3D 小方塊加外框（`prisma_plort_3d`、`plort3d/prisma_plort.png`）。
   - 注意：`plorts/make_plort_3d.py` 會重寫**全部** 28 種晶粉的 3D 檔，其他 27 種已經手調過。這次跑完只留 prisma 的三個檔，其餘還原。
 - `nullifier_matrix`：青銅環（和 `gilded_labyrinth_brick` 同一種青銅）裡扣著一顆青色八面晶體，四個尖端扣在環上。
 - `nullifier`：45° 手持裝置（照原版 `spyglass`）：淡紫灰迷宮石握柄、青銅柄頭和箍、青銅托住頂端的抵消晶體。模型從 `item/generated` 改成 `item/handheld`，拿在手上和工具同一個角度。
 - 檢核（`inspect_vanilla_texture.py --kind item`／`handheld`）：留白 [15] 都修掉了；剩下的 [11]、[12] 是多材質混算的色相讀數，雪花的 [14] 是雪花本身的格狀花紋。
-- 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）。
+- 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）、`sr2_res_1`～`sr2_res_3`（21 個資源）。

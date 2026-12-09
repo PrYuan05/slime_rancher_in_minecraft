@@ -4884,6 +4884,12 @@ public final class StageCaptureHelper {
                     "block:plort_door[open=true,axis=z]"},
             {"batch_e_items", "item:sun_sap", "item:royal_jelly", "item:perfect_snowflake", "item:prisma_plort",
                     "item:pink_plort", "item:nullifier_matrix", "item:nullifier"},
+            {"sr2_res_1", "item:aqua_glass", "item:black_indigonium", "item:buzz_wax", "item:deep_brine", "item:dream_bubble",
+                    "item:drift_crystal", "item:jellystone"},
+            {"sr2_res_2", "item:lava_dust", "item:lightning_mote", "item:magma_comb", "item:perfect_snowflake",
+                    "item:primordy_oil", "item:radiant_ore", "item:royal_jelly"},
+            {"sr2_res_3", "item:silky_sand", "item:slime_fossil", "item:storm_glass", "item:strange_diamond", "item:sun_sap",
+                    "item:tin_petal", "item:wild_honey"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */

@@ -287,8 +287,8 @@ def nullifier():
     return outline(im, mat, {'st': STONE, 'br': BRONZE, 'cry': CRYSTAL})
 
 
-ITEMS = {'sun_sap': sun_sap, 'royal_jelly': royal_jelly, 'perfect_snowflake': perfect_snowflake,
-         'prisma_plort': prisma_plort, 'nullifier_matrix': nullifier_matrix, 'nullifier': nullifier}
+# sun_sap、royal_jelly、perfect_snowflake 改由 sr2_icons.py 從 SR2 圖示轉（使用者要求顏色位置與形狀照原圖），這裡的手畫版不再寫入。
+ITEMS = {'prisma_plort': prisma_plort, 'nullifier_matrix': nullifier_matrix, 'nullifier': nullifier}
 SR2_ICON = {'sun_sap': '04_Icons_Craft_Resources/Textures/iconCraft/iconCraftSunSap.png',
             'royal_jelly': '04_Icons_Craft_Resources/Textures/iconCraft/iconCraftRoyalJelly.png',
             'perfect_snowflake': '04_Icons_Craft_Resources/Textures/iconCraft/iconCraftPerfectSnowflake.png'}
