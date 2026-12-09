@@ -90,12 +90,6 @@
       "mcslime:slime/goldslime_sparkle"
     ]
   },
-  "entity.mcslime.gordo.aura": {
-    "subtitle": "subtitles.mcslime.gordo.aura",
-    "sounds": [
-      "mcslime:slime/gordo_echo_aura_01"
-    ]
-  },
   "entity.mcslime.gordo.burst": {
     "subtitle": "subtitles.mcslime.gordo.burst",
     "sounds": [

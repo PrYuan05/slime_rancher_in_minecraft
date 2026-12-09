@@ -40,8 +40,6 @@ public final class McSlimeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_GOLD_SPARKLE =
             register("entity.mcslime.gold_slime.sparkle");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_ECHO_AURA =
-            register("entity.mcslime.gordo.aura");
     public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_ECHO_BURST =
             register("entity.mcslime.gordo.burst");
 
