@@ -314,6 +314,7 @@ public class GordoSlimeEntity extends Mob {
     private void popGordo(ServerLevel level) {
         playSound(McSlimeSounds.GORDO_ECHO_BURST.get(), 1.15F, 1.0F);
         level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.2, getZ(), 6, 0.8, 0.8, 0.8, 0.1);
+        com.pryuan.mcslime.world.RiftWallBurst.burst(level, this);   // Flutter: the wall behind it blows open on the portal room
 
         if (getSpecies() == SlimeSpecies.GOLD) {   // SR2 Gold Gordo: a shower of gold plorts and emeralds, no slimes
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 1.0, getZ(), new ItemStack(McSlimeItems.GOLD_PLORT.get(), 8)));

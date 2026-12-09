@@ -105,38 +105,47 @@ class StarlightRouteATest {
     }
 
     @Test
-    void theRiftRoomIsFlatAtItsFloorWhicheverWayItTurns() {
+    void theFlutterGardenIsFlatAtItsFloorWhicheverWayItTurns() {
         for (int rot = 0; rot < 4; rot++) {
             StarlightStrand f = strand(rot);
-            for (int tx = 0; tx < 18; tx++) {
-                for (int tz = 0; tz < 18; tz++) {
+            for (int tx = 0; tx < 32; tx++) {
+                for (int tz = 0; tz < 22; tz++) {
                     double[] w = f.riftWorld(tx + 0.5, tz + 0.5);
                     int x = (int) Math.floor(w[0]), z = (int) Math.floor(w[1]);
-                    assertEquals(F, top(f.ground(x, z)), "rift room floor at template " + tx + "," + tz + " turn " + rot);
+                    assertEquals(F, top(f.ground(x, z)), "Flutter garden floor at template " + tx + "," + tz + " turn " + rot);
                 }
             }
         }
     }
 
     @Test
-    void theGiantWallTowersOverTheCleftOnBothSidesAndTheCleftRunsRightThrough() {
-        StarlightStrand f = strand(0);
-        double[] c = f.riftWorld(9, 9);
-        double r = Math.hypot(c[0], c[1]), ux = c[0] / r, uz = c[1] / r;
-        // straight out from the world centre: open at the floor from the platform side to the far side
-        for (int a = -36; a <= 36; a++) {
-            int x = (int) Math.floor(c[0] + ux * a), z = (int) Math.floor(c[1] + uz * a);
-            assertTrue(top(f.ground(x, z)) <= F + 1, "cleft closed " + a + " blocks out: top " + top(f.ground(x, z)));
+    void theRoomAlwaysFacesTheGiantWallAndCoversTheTurnedPiecesSquare() {
+        for (int rot = 0; rot < 4; rot++) {
+            double[] a = strand(rot).riftWorld(0, 0), b = strand(rot).riftWorld(32, 32);
+            assertTrue(b[0] > a[0] && b[1] > a[1], "template z+ must run to world z+ (turn " + rot + ")");
+            // the square the jigsaw's turned piece covers (pivot at the chunk corner)
+            double minX = rot == 1 || rot == 2 ? PX - 31 : PX, minZ = rot == 2 || rot == 3 ? PZ - 31 : PZ;
+            assertEquals(minX, a[0], 1e-9);
+            assertEquals(minZ, a[1], 1e-9);
         }
-        // either side: the wall stands at least 30 over the cleft floor
-        for (int side : new int[]{-1, 1}) {
-            double best = 0;
-            for (int a = -30; a <= 30; a++) {
-                for (int s = 22; s <= 34; s++) {
-                    best = Math.max(best, f.ground(c[0] + ux * a - uz * s * side, c[1] + uz * a + ux * s * side));
-                }
+    }
+
+    @Test
+    void theCleftLeadsUpToTheGordosWallAndTheWallStandsWholeBehindIt() {
+        StarlightStrand f = strand(0);
+        double[] c = f.riftWorld(16, 16);
+        double r = Math.hypot(c[0], c[1]), ux = c[0] / r, uz = c[1] / r;
+        // in from the platform side: open at the floor up to the garden
+        for (int a = -36; a <= -8; a++) {
+            int x = (int) Math.floor(c[0] + ux * a), z = (int) Math.floor(c[1] + uz * a);
+            assertTrue(top(f.ground(x, z)) <= F + 1, "cleft closed " + a + " blocks in: top " + top(f.ground(x, z)));
+        }
+        // behind the Gordo's wall the giant wall is not cut: no cleft anywhere past its face
+        for (int a = 0; a <= 40; a += 2) {
+            for (int side = -20; side <= 20; side += 4) {
+                double[] w = f.riftWorld(16 + side, 23 + a);
+                assertEquals(Double.POSITIVE_INFINITY, f.riftEdge(w[0], w[1]), "cleft behind the wall at " + side + "," + a);
             }
-            assertTrue(best >= F + 30, "wall beside the cleft only " + (best - F) + " over its floor (side " + side + ")");
         }
     }
 

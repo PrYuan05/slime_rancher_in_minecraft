@@ -278,18 +278,192 @@ public final class StoryStructureBuilder implements DataProvider {
         return g.toNbt();
     }
 
-    // --- 10. SS Labyrinth Rift (96, 98) ---
+    // --- 10. SS Labyrinth Rift (96, 98): the Flutter Gordo's garden ruin ---
+    /** Side of the rift room's square footprint (template x and z). */
+    public static final int RIFT_SIZE = 32;
+    /** The Flutter Gordo's spot (template, continuous) on top of its round platform, against the wall. */
+    public static final double RIFT_GORDO_X = 16.0, RIFT_GORDO_Y = 6.0, RIFT_GORDO_Z = 20.6;
+    /** The wall's front face (template z): everything from here back is the wall and its hidden room. */
+    public static final int RIFT_WALL_Z = 22;
+
+    /**
+     * SR2's Flutter Gordo in its garden ruin: the Gordo sits on a round stone platform of three tiers, each narrower
+     * than the one below with a pale bevelled lip, right against a tall wall of the labyrinth's lavender stones. A
+     * carved, glowing seal in the wall behind it hides a small room with the portal to the Grey Labyrinth; when the
+     * Gordo bursts the seal is blown out ({@code com.pryuan.mcslime.world.RiftWallBurst}). Around the platform lie
+     * fallen blocks and broken columns, four antler-branched white trees with round pink, violet and blue crowns,
+     * pink and blue grass with tufts, glow shrooms and moondew. The processor list mcslime:ss_labyrinth_rift keeps
+     * the room facing its own z+ toward the giant wall however the jigsaw turns it (FixedFacingProcessor); cave air
+     * carves the hidden room out of the terrain's wall.
+     */
     private static CompoundTag buildSsLabyrinthRift() {
-        TemplateGrid g = new TemplateGrid(18, 12, 18);
-        g.fill(0, 1, 0, 17, 11, 17, "minecraft:air");
-        g.fill(0, 0, 0, 17, 0, 17, "mcslime:starlight_pink_grass");
-        g.fill(3, 1, 12, 14, 9, 15, "minecraft:deepslate_bricks");
-        g.fill(7, 1, 12, 10, 6, 15, "minecraft:air");
-        g.set(9, 1, 13, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
+        final int n = RIFT_SIZE, h = 44, wz = RIFT_WALL_Z;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        java.util.SplittableRandom r = new java.util.SplittableRandom(0xF1077E2L);
+        final double pcx = 16.0, pcz = 20.0;   // platform centre
+
+        // the ground: pink and blue grass in soft patches
+        for (int x = 0; x < n; x++) for (int z = 0; z < wz; z++) {
+            double v = Math.sin(x * 0.37 + z * 0.11) + Math.cos(z * 0.29 - x * 0.07) + 0.6 * Math.sin((x + z) * 0.71);
+            g.set(x, 0, z, v > 0.15 ? "mcslime:starlight_pink_grass" : "mcslime:starlight_blue_grass");
+        }
+
+        // the wall: courses of big stones (6 high, 12 long, running bond), a seam under and left of each stone, a
+        // pale top edge, one tone per stone; the crown rounds off in uneven slabs
+        String[] tones = {"mcslime:ss_ruin_stone", "mcslime:ss_ruin_stone", "mcslime:ss_ruin_stone_pale", "mcslime:ss_ruin_stone_rose"};
+        for (int x = 0; x < n; x++) {
+            int crown = 36 + (int) Math.round(2.5 * Math.sin(x * 0.45) + 1.5 * Math.cos(x * 0.9 + 1.0));
+            for (int z = wz; z < n; z++) {
+                int top = z == wz ? crown - 1 : crown;   // the front edge of the crown bevelled
+                for (int y = 0; y <= top; y++) {
+                    int row = (y - 1) / 6, fy = Math.floorMod(y - 1, 6);
+                    int shift = (row & 1) * 6, col = Math.floorDiv(x + shift, 12), fa = Math.floorMod(x + shift, 12);
+                    String b;
+                    if (y == 0) b = "mcslime:ss_ruin_stone";
+                    else if (fy == 0 || fa == 0) b = "mcslime:ss_ruin_seam";
+                    else if (fy == 5 || y == top) b = "mcslime:ss_ruin_stone_pale";
+                    else b = tones[Math.floorMod(col * 7 + row * 3, tones.length)];
+                    g.set(x, y, z, b);
+                }
+            }
+        }
+        // stones standing proud of the face, here and there
+        for (int i = 0; i < 6; i++) {
+            int row = 2 + r.nextInt(4), x0 = r.nextInt(n - 10);
+            if (x0 > 5 && x0 < 22) continue;   // not over the seal
+            for (int x = x0 + 1; x < x0 + 11; x++) for (int y = row * 6 + 2; y <= row * 6 + 5; y++)
+                g.set(x, y, wz - 1, y == row * 6 + 5 ? "mcslime:ss_ruin_stone_pale" : "mcslime:ss_ruin_stone");
+        }
+
+        // the hidden room: cave air (carves the terrain's wall too), a pale floor, glowing corners, the portal
+        int rx0 = 12, rx1 = 19, rz0 = 24, rz1 = 29, ry0 = 6, ry1 = 13;
+        for (int x = rx0 - 1; x <= rx1 + 1; x++) for (int z = rz0 - 1; z <= rz1 + 1; z++) {
+            g.set(x, ry0 - 1, z, "mcslime:ss_ruin_stone_pale");
+            g.set(x, ry1 + 1, z, "mcslime:ss_ruin_stone_pale");
+        }
+        for (int x = rx0; x <= rx1; x++) for (int z = rz0 - 2; z <= rz1; z++) for (int y = ry0; y <= ry1; y++) {
+            double ax = (x + 0.5 - 16) / 4.0, ay = (y - ry0) / (double) (ry1 - ry0 + 1);
+            if (z < rz0 && ax * ax + Math.max(0, ay - 0.45) * Math.max(0, ay - 0.45) * 3.5 > 1.0) continue;   // arched doorway
+            g.set(x, y, z, "minecraft:cave_air");
+        }
+        for (int[] c : new int[][]{{rx0, rz1}, {rx1, rz1}, {rx0, rz0}, {rx1, rz0}})
+            for (int y = ry0; y <= ry1; y++) g.set(c[0], y, c[1], y % 3 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
+        for (int x = rx0 + 1; x < rx1; x++) for (int y = ry0 + 1; y < ry1; y++)
+            if ((x + y) % 4 == 0) g.set(x, y, rz1 + 1, "mcslime:ss_ruin_carving");
+        g.set(16, ry0, 27, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288));
-        g.set(4, 1, 8, "mcslime:map_data_node", mapNodeNbt("node:starlight_south"));
-        g.addGordo(9.0, 1.0, 6.0, "flutter", "link:ss_flutter_rift");
+
+        // the seal: the arched doorway's two front layers, carved and glowing; a carved ring frames it on the face
+        for (int x = rx0; x <= rx1; x++) for (int z = wz; z < rz0; z++) for (int y = ry0; y <= ry1 + 1; y++) {
+            double ax = (x + 0.5 - 16) / 4.0, ay = (y - ry0) / (double) (ry1 - ry0 + 1);
+            if (ax * ax + Math.max(0, ay - 0.45) * Math.max(0, ay - 0.45) * 3.5 > 1.0) continue;
+            g.set(x, y, z, "mcslime:ss_rift_seal");
+        }
+        for (int x = 8; x <= 23; x++) for (int y = ry0 - 1; y <= ry1 + 6; y++) {
+            double d = Math.hypot(x + 0.5 - 16, (y - (ry0 + 4.5)) * 0.95);
+            if (d > 6.0 && d < 7.3 && y >= ry0) g.set(x, y, wz, (x + y) % 5 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
+        }
+
+        // the platform: three round tiers (2, 2 and 1 high), each with a pale bevelled lip, butting onto the wall
+        double[][] tiers = {{1, 2, 8.6}, {3, 4, 6.3}, {5, 5, 4.2}};   // y0, y1, radius
+        for (double[] t : tiers) {
+            for (int x = 0; x < n; x++) for (int z = 0; z < wz; z++) {
+                double d = Math.hypot(x + 0.5 - pcx, z + 0.5 - pcz);
+                for (int y = (int) t[0]; y <= (int) t[1]; y++) {
+                    boolean topLayer = y == (int) t[1];
+                    double rad = topLayer ? t[2] - 0.6 : t[2];   // the bevel: the top layer a little in
+                    if (d > rad) continue;
+                    String b = topLayer && d > rad - 1.1 ? "mcslime:ss_ruin_stone_pale"
+                            : y == (int) t[0] && d > rad - 1.1 ? "mcslime:ss_ruin_seam" : "mcslime:ss_ruin_stone";
+                    if (y == 5 && d < 1.6) b = "mcslime:ss_ruin_carving";   // the boss under the Gordo
+                    g.set(x, y, z, b);
+                }
+            }
+        }
+
+        // fallen blocks and broken columns around the platform
+        List<double[]> taken = new ArrayList<>();
+        taken.add(new double[]{pcx, pcz, 10});
+        int placed = 0;
+        for (int tries = 0; tries < 200 && placed < 11; tries++) {
+            double x = 1.5 + r.nextDouble() * (n - 3), z = 1.5 + r.nextDouble() * (wz - 3);
+            if (blocked(taken, x, z, 2.2)) continue;
+            taken.add(new double[]{x, z, 2.2});
+            placed++;
+            int bx = (int) x, bz = (int) z, kind = r.nextInt(4);
+            if (kind == 0) {   // a broken column: pale shaft on a seam base, a ragged top
+                int hh = 2 + r.nextInt(4);
+                for (int y = 1; y <= hh; y++) {
+                    String b = y == 1 ? "mcslime:ss_ruin_seam" : y == hh ? "mcslime:ss_ruin_stone_pale" : "mcslime:ss_ruin_stone";
+                    g.set(bx, y, bz, b);
+                    if (y <= 2) { g.set(bx + 1, y, bz, b); g.set(bx, y, bz + 1, b); g.set(bx + 1, y, bz + 1, b); }
+                    else if (y < hh) g.set(bx + 1, y, bz, b);
+                }
+            } else if (kind == 1) {   // a fallen column lying on the grass, its drum ends pale
+                boolean alongX = r.nextBoolean();
+                int len = 3 + r.nextInt(3);
+                for (int i = 0; i < len; i++) {
+                    int px = alongX ? bx + i : bx, pz = alongX ? bz : bz + i;
+                    String b = i == 0 || i == len - 1 ? "mcslime:ss_ruin_stone_pale" : "mcslime:ss_ruin_stone";
+                    if (pz < wz - 1) g.set(px, 1, pz, b);
+                }
+            } else {   // a tumbled block of the wall, some tipped onto a smaller one
+                int sx = 2 + r.nextInt(2), sy = 1 + r.nextInt(2), sz = 2;
+                String b = r.nextBoolean() ? "mcslime:ss_ruin_stone" : "mcslime:ss_ruin_stone_rose";
+                for (int x2 = 0; x2 < sx; x2++) for (int y2 = 1; y2 <= sy; y2++) for (int z2 = 0; z2 < sz; z2++)
+                    if (bz + z2 < wz - 1) g.set(bx + x2, y2, bz + z2, y2 == sy ? "mcslime:ss_ruin_stone_pale" : b);
+                if (kind == 3) g.set(bx + sx, 1, bz, "mcslime:ss_ruin_seam");
+            }
+        }
+
+        // four antler trees: a white trunk forking into curved branches, each ending in a round crown
+        String[] crowns = {"mcslime:starlight_pink_leaves", "mcslime:starlight_violet_leaves", "mcslime:starlight_blue_leaves",
+                "mcslime:starlight_pink_leaves"};
+        double[][] spots = {{4.5, 6.5}, {27.5, 5.5}, {3.5, 17.5}, {28.5, 16.5}};
+        for (int i = 0; i < spots.length; i++) {
+            double tx = spots[i][0], tz = spots[i][1];
+            taken.add(new double[]{tx, tz, 3});
+            int trunk = 4 + r.nextInt(2);
+            for (int y = 1; y <= trunk; y++) g.set((int) tx, y, (int) tz, "mcslime:ss_mangrove_wood");
+            int branches = 3;
+            double phase = r.nextDouble() * Math.PI * 2;
+            for (int b = 0; b < branches; b++) {
+                double ang = phase + b * Math.PI * 2 / branches + r.nextDouble() * 0.6;
+                double reach = 2.8 + r.nextDouble() * 1.4, rise = 3.5 + r.nextDouble() * 2.5;
+                double ex = tx + Math.cos(ang) * reach, ez = tz + Math.sin(ang) * reach, ey = trunk + rise;
+                for (double s = 0; s <= 1.0001; s += 0.08) {   // the branch curves up: out first, then up
+                    double px = tx + (ex - tx) * Math.sqrt(s), pz = tz + (ez - tz) * Math.sqrt(s), py = trunk + (ey - trunk) * s * s;
+                    g.set((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz), "mcslime:ss_mangrove_wood");
+                }
+                double cr = 2.3 + r.nextDouble() * 0.7;
+                for (int x = (int) (ex - 4); x <= ex + 4; x++) for (int z = (int) (ez - 4); z <= ez + 4; z++)
+                    for (int y = (int) (ey - 2); y <= ey + 4; y++) {
+                        double d = Math.hypot(Math.hypot(x + 0.5 - ex, z + 0.5 - ez), (y + 0.5 - ey - 1.2) * 1.25);
+                        if (d <= cr && z < wz && z >= 0 && x >= 0 && x < n) {
+                            if (!g.has(x, y, z)) g.set(x, y, z, crowns[i]);
+                        }
+                    }
+            }
+        }
+
+        // tufts, glow shrooms and moondew on the open grass (the Flutter Gordo eats only moondew nectar)
+        for (int x = 0; x < n; x++) for (int z = 0; z < wz - 1; z++) {
+            if (g.has(x, 1, z)) continue;
+            double v = r.nextDouble();
+            boolean pink = "mcslime:starlight_pink_grass".equals(g.idAt(x, 0, z));
+            if (v < 0.07) g.set(x, 1, z, "mcslime:moondew_flower");
+            else if (v < 0.30) g.set(x, 1, z, pink ? "mcslime:ss_pink_tuft" : "mcslime:ss_blue_tuft");
+            else if (v < 0.33) g.set(x, 1, z, pink ? "mcslime:starlight_glow_shroom_pink" : "mcslime:starlight_glow_shroom_blue");
+        }
+
+        g.set(4, 1, 11, "mcslime:map_data_node", mapNodeNbt("node:starlight_south"));
+        g.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift");
         return g.toNbt();
+    }
+
+    private static boolean blocked(List<double[]> taken, double x, double z, double rad) {
+        for (double[] t : taken) if (Math.hypot(x - t[0], z - t[1]) < rad + t[2]) return true;
+        return false;
     }
 
     // --- 11. PB Saber Return (0, -108) ---
@@ -382,6 +556,15 @@ public final class StoryStructureBuilder implements DataProvider {
             if (x < 0 || x >= sx || y < 0 || y >= sy || z < 0 || z >= sz) return;
             long key = (((long) x) << 32) | (((long) y) << 16) | (z & 0xFFFFL);
             cells.put(key, new BlockCell(x, y, z, stateOf(blockId), nbt));
+        }
+
+        public boolean has(int x, int y, int z) {
+            return cells.containsKey((((long) x) << 32) | (((long) y) << 16) | (z & 0xFFFFL));
+        }
+
+        public String idAt(int x, int y, int z) {
+            BlockCell c = cells.get((((long) x) << 32) | (((long) y) << 16) | (z & 0xFFFFL));
+            return c == null ? null : paletteList.get(c.state());
         }
 
         public void fill(int x0, int y0, int z0, int x1, int y1, int z1, String blockId) {

@@ -1955,11 +1955,29 @@ public final class TerrainKits {
          * turns), widening upward, runs straight out from the world centre through the wall.
          */
         public StarlightStrand withRift(double pivotX, double pivotZ, int floor, int rotation) {
-            this.riftPX = pivotX;
-            this.riftPZ = pivotZ;
+            // the room's processor (FixedFacingProcessor) undoes the jigsaw's turn inside the square the turned piece
+            // covers: the room always faces template z+ toward world z+, from that square's minimum corner
+            int rot = rotation & 3, n = RIFT_N;
+            this.riftPX = rot == 1 || rot == 2 ? pivotX + 1 - n : pivotX;
+            this.riftPZ = rot == 2 || rot == 3 ? pivotZ + 1 - n : pivotZ;
             this.riftFloor = floor;
-            this.riftRot = rotation & 3;
+            this.riftRot = 0;
             return this;
+        }
+
+        /** The rift room's square side (template x and z), and its wall's front face (template z): see StoryStructureBuilder. */
+        static final int RIFT_N = 32, RIFT_WALL_Z = 22;
+
+        /** True behind the room's wall face (and on past it): the cleft stays shut there, the wall stands whole. */
+        boolean behindRiftWall(double x, double z) {
+            return hasRift() && riftLocal(x, z)[1] > RIFT_WALL_Z;
+        }
+
+        /** True in front of the room's wall, inside its footprint: the garden's open ground. */
+        boolean inRiftGarden(double x, double z) {
+            if (!hasRift()) return false;
+            double[] t = riftLocal(x, z);
+            return t[0] >= -1 && t[0] <= RIFT_N + 1 && t[1] >= -1 && t[1] <= RIFT_WALL_Z;
         }
 
         /** World (x, z) to the rift room's template coordinates (continuous: block (x, z) spans x..x+1, z..z+1). */
@@ -1991,15 +2009,16 @@ public final class TerrainKits {
         double riftRoomDist(double x, double z) {
             if (!hasRift()) return Double.POSITIVE_INFINITY;
             double[] t = riftLocal(x, z);
-            double ox = Math.max(0, Math.max(-2 - t[0], t[0] - 20)), oz = Math.max(0, Math.max(-2 - t[1], t[1] - 20));
+            double ox = Math.max(0, Math.max(-2 - t[0], t[0] - RIFT_N - 2)), oz = Math.max(0, Math.max(-2 - t[1], t[1] - RIFT_N - 2));
             return Math.hypot(ox, oz);
         }
 
         /** The highest the ground may stand here because of the cleft (infinite away from it). */
         double riftCap(double x, double z) {
+            if (inRiftGarden(x, z)) return riftFloor + 1;   // the Flutter Gordo's garden, open to the sky before its wall
             double e = riftEdge(x, z);
             if (e == Double.POSITIVE_INFINITY || e > 0) return Double.POSITIVE_INFINITY;
-            double[] c = riftWorld(9, 9);
+            double[] c = riftWorld(RIFT_N / 2.0, RIFT_N / 2.0);
             double cr = Math.hypot(c[0], c[1]);
             double along = Math.abs((x - c[0]) * c[0] / cr + (z - c[1]) * c[1] / cr) - 40;
             return riftFloor + 1 + Math.max(0, along) * 4;   // past the wall the floor climbs out of the crack
@@ -2011,8 +2030,8 @@ public final class TerrainKits {
          * infinite away from it.
          */
         double riftEdge(double x, double z) {
-            if (!hasRift()) return Double.POSITIVE_INFINITY;
-            double[] c = riftWorld(9, 9);
+            if (!hasRift() || behindRiftWall(x, z)) return Double.POSITIVE_INFINITY;   // shut behind the Gordo's wall
+            double[] c = riftWorld(RIFT_N / 2.0, RIFT_N / 2.0);
             double cr = Math.hypot(c[0], c[1]), ux = c[0] / cr, uz = c[1] / cr;   // radial: through the wall
             double px = x - c[0], pz = z - c[1];
             double rad = px * ux + pz * uz, perp = px * uz - pz * ux;
@@ -2256,7 +2275,7 @@ public final class TerrainKits {
         /** 0..1: how worn the wall's crown is here, in long stretches along the wall (never per block); 0 beside the Breach. */
         double crownDecay(double x, double z) {
             if (hasRift()) {
-                double[] g = riftWorld(9, 9);
+                double[] g = riftWorld(RIFT_N / 2.0, RIFT_N / 2.0);
                 if (Math.hypot(x - g[0], z - g[1]) < 90) return 0;
             }
             return smoothstep(0.15, 0.55, n.noise(wallAlong(x, z) / 110.0, 4.4, 0.7));
@@ -2648,7 +2667,7 @@ public final class TerrainKits {
         /** Trees and plants stay off route corridors and the rift room (route A), or off walls and stairs (before). */
         boolean keepClear(double x, double z) {
             if (!ROUTE_A) return forms.keepClear(x, z, plain(x, z));
-            return routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || riftRoomDist(x, z) < 3 || riftCap(x, z) < riftFloor + 10   // and the cleft
+            return routeDist(x, z) < ROUTE_HALF_WIDTH + 2 || riftRoomDist(x, z) < 22 || riftCap(x, z) < riftFloor + 10   // and the cleft
                     || gcDist(x, z) < GC_CAVERN_R + 6;   // and the cave's roof and skylight
         }
 
@@ -2902,7 +2921,7 @@ public final class TerrainKits {
          * pink tree crowns and rock tops, thick around the Flutter Gordo at the labyrinth rift, which only eats nectar.
          */
         void moondew(Sculpt s) {
-            double[] gordo = hasRift() ? riftWorld(9, 6) : null;
+            double[] gordo = hasRift() ? riftWorld(16, 20.6) : null;   // the Flutter Gordo on its platform
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     if (!pink(x, z)) continue;

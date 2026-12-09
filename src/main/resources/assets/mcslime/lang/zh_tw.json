@@ -1614,5 +1614,7 @@
   "mcslime.configuration.grassBladeRadius.tooltip": "只在離你這麼多格以內畫草葉。",
   "subtitles.mcslime.weather.thunder": "雷聲隆隆",
   "subtitles.mcslime.weather.lightning": "閃電劈下",
-  "subtitles.mcslime.weather.pollen_grow": "花粉催生藤蔓"
+  "subtitles.mcslime.weather.pollen_grow": "花粉催生藤蔓",
+  "block.mcslime.ss_rift_seal": "裂隙封印石",
+  "block.mcslime.starlight_violet_leaves": "星光紫羅蘭樹葉"
 }

@@ -498,6 +498,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SS_RUIN_STONE_ROSE_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_stone_rose", McSlimeBlocks.SS_RUIN_STONE_ROSE);
     public static final DeferredItem<BlockItem> SS_RUIN_SEAM_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_seam", McSlimeBlocks.SS_RUIN_SEAM);
     public static final DeferredItem<BlockItem> SS_RUIN_CARVING_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_carving", McSlimeBlocks.SS_RUIN_CARVING);
+    public static final DeferredItem<BlockItem> SS_RIFT_SEAL_ITEM = ITEMS.registerSimpleBlockItem("ss_rift_seal", McSlimeBlocks.SS_RIFT_SEAL);
+    public static final DeferredItem<BlockItem> STARLIGHT_VIOLET_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("starlight_violet_leaves", McSlimeBlocks.STARLIGHT_VIOLET_LEAVES);
     public static final DeferredItem<BlockItem> SS_PINK_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ss_pink_tuft", McSlimeBlocks.SS_PINK_TUFT);
     public static final DeferredItem<BlockItem> SS_BLUE_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ss_blue_tuft", McSlimeBlocks.SS_BLUE_TUFT);
     public static final DeferredItem<BlockItem> SS_DUNE_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ss_dune_tuft", McSlimeBlocks.SS_DUNE_TUFT);
