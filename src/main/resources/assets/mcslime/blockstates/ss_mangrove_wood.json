@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mcslime:block/ss_mangrove_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mcslime:block/ss_mangrove_wood"
+    },
+    "axis=z": {
+      "model": "mcslime:block/ss_mangrove_wood",
+      "x": 90
+    }
+  }
+}

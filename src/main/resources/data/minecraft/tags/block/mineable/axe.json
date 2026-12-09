@@ -14,6 +14,8 @@
     "mcslime:ev_charwood_log",
     "mcslime:ev_amber_log",
     "mcslime:ev_palm_log",
-    "mcslime:ev_amber_glow"
+    "mcslime:ev_amber_glow",
+    "mcslime:ss_mangrove_wood",
+    "mcslime:ss_puffball_log"
   ]
 }

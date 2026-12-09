@@ -527,6 +527,34 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().replaceable().sound(SoundType.GRASS)
                     .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+
+    // Starlight Strand reshape (SR2 art language): mod blocks in place of the last vanilla blocks on the strand
+    public static final DeferredBlock<Block> SS_PINK_ROCK = BLOCKS.registerSimpleBlock("ss_pink_rock",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(1.5F, 6.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_MAGENTA_ROCK = BLOCKS.registerSimpleBlock("ss_magenta_rock",
+            p -> p.mapColor(MapColor.COLOR_MAGENTA).strength(1.5F, 6.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_BLUE_ROCK = BLOCKS.registerSimpleBlock("ss_blue_rock",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5F, 6.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_CYAN_ROCK = BLOCKS.registerSimpleBlock("ss_cyan_rock",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(1.5F, 6.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_WHITE_ROCK = BLOCKS.registerSimpleBlock("ss_white_rock",
+            p -> p.mapColor(MapColor.SNOW).strength(1.5F, 6.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_PINK_SAND = BLOCKS.registerSimpleBlock("ss_pink_sand",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> SS_BLUE_SAND = BLOCKS.registerSimpleBlock("ss_blue_sand",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SS_MANGROVE_WOOD =
+            BLOCKS.registerBlock("ss_mangrove_wood", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_WHITE).strength(2.0F).sound(SoundType.CHERRY_WOOD)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> SS_PUFFBALL_LOG =
+            BLOCKS.registerBlock("ss_puffball_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(2.0F).sound(SoundType.CHERRY_WOOD)));
+    public static final DeferredBlock<Block> SS_STAR_GLOW = BLOCKS.registerSimpleBlock("ss_star_glow",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(1.0F).sound(SoundType.AMETHYST).lightLevel(st -> 15));
+    public static final DeferredBlock<Block> SS_SPIRAL_SHROOM = BLOCKS.registerSimpleBlock("ss_spiral_shroom",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak().sound(SoundType.FUNGUS).lightLevel(st -> 4)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

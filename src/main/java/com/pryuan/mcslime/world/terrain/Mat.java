@@ -56,7 +56,9 @@ public enum Mat {
     // Ember Valley reshape: its own flowers (the vanilla dandelion and blue orchid stay on the other islands)
     EV_SUN_DAISY(false), EV_TEAL_BELL(false),
     // the north canyon's emerald palm fronds
-    EV_PALM_LEAVES;
+    EV_PALM_LEAVES,
+    // Starlight Strand reshape: the giant wall's glow stones and the violet spiral shrooms
+    SS_STAR_GLOW, SS_SPIRAL_SHROOM(false);
 
     private final boolean solid;
 

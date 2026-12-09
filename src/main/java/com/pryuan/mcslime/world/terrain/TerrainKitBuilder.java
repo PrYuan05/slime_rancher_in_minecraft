@@ -210,6 +210,21 @@ public final class TerrainKitBuilder {
         m.put(Mat.EV_TEAL_BELL, McSlimeBlocks.EV_TEAL_BELL.get().defaultBlockState());
         m.put(Mat.EV_PALM_LEAVES, McSlimeBlocks.EV_PALM_LEAVES.get().defaultBlockState());
 
+        // Starlight Strand reshape: no vanilla blocks left on the strand. These Mats are only used by the Starlight
+        // kit (the dyed-terracotta rocks, sands, cherry wood), so they are re-pointed at its own blocks here.
+        m.put(Mat.SS_PINK_ROCK, McSlimeBlocks.SS_PINK_ROCK.get().defaultBlockState());
+        m.put(Mat.SS_MAGENTA_ROCK, McSlimeBlocks.SS_MAGENTA_ROCK.get().defaultBlockState());
+        m.put(Mat.SS_BLUE_ROCK, McSlimeBlocks.SS_BLUE_ROCK.get().defaultBlockState());
+        m.put(Mat.SS_CYAN_ROCK, McSlimeBlocks.SS_CYAN_ROCK.get().defaultBlockState());
+        m.put(Mat.SS_WHITE_ROCK, McSlimeBlocks.SS_WHITE_ROCK.get().defaultBlockState());
+        m.put(Mat.SAND, McSlimeBlocks.SR2_SAND.get().defaultBlockState());
+        m.put(Mat.RED_SAND, McSlimeBlocks.SS_PINK_SAND.get().defaultBlockState());
+        m.put(Mat.CLAY, McSlimeBlocks.SS_BLUE_SAND.get().defaultBlockState());
+        m.put(Mat.CHERRY_LOG, McSlimeBlocks.SS_PUFFBALL_LOG.get().defaultBlockState());
+        m.put(Mat.CHERRY_WOOD, McSlimeBlocks.SS_MANGROVE_WOOD.get().defaultBlockState());
+        m.put(Mat.SS_STAR_GLOW, McSlimeBlocks.SS_STAR_GLOW.get().defaultBlockState());
+        m.put(Mat.SS_SPIRAL_SHROOM, McSlimeBlocks.SS_SPIRAL_SHROOM.get().defaultBlockState());
+
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());
         m.put(Mat.GL_TRIM, Blocks.POLISHED_DIORITE.defaultBlockState());

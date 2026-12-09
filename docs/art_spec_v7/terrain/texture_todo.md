@@ -1,4 +1,4 @@
-# 主島地形：待畫材質清單（彩虹原野、熔岩谷、粉雪崖）
+# 主島地形：待畫材質清單（彩虹原野、熔岩谷、粉雪崖、星光海濱）
 
 各島分開列；「腳本暫畫」是用 `docs/art_spec_v7/terrain/paint_*.py` 程式畫的，已經放進遊戲，也過了 skill 檢核，但還不是手繪定稿；「原版」是島上還在用的原版方塊，需要新畫一張並新增方塊。
 
@@ -102,3 +102,26 @@
 - `ember_spike_flower`：綠洲花。
 
 在雪地裡會帶熔岩谷的暖橘色調，可以考慮各畫一張粉雪崖的冷色版。
+
+# 四、星光海濱（Starlight Strand）
+
+腳本：`docs/art_spec_v7/terrain/paint_starlight_reshape.py`（材質設定卡在檔頭）。備份在 `.texture_backups/2026-12-09_starlight_reshape/`。
+
+### A. 新方塊，腳本暫畫、待手繪定稿
+
+| 方塊 | 取代 | 用在哪 | 手繪重點 |
+|---|---|---|---|
+| `ss_pink_rock`／`ss_magenta_rock` | 粉紅／洋紅染色陶土 | 東半部（粉紅側）岩石、岩柱 | 水蝕石灰華的圓坑，粉紅帶白 |
+| `ss_blue_rock`／`ss_cyan_rock` | 淡藍／藍染色陶土 | 西半部（藍側）岩石 | 同上，鈷藍與天藍 |
+| `ss_white_rock` | 白染色陶土 | 兩側的粉筆白岩帶、大圓石 | 粉筆白、極淡紫灰陰影 |
+| `ss_pink_sand`／`ss_blue_sand` | 紅沙／黏土 | 水底與水邊 | 極細珊瑚沙，跨度要很窄 |
+| `ss_mangrove_wood` | 去皮櫻花木 | 紅樹林樹幹、氣根、根步道、巨樹 | 淡紫灰紅樹皮，縱向細纖維 |
+| `ss_puffball_log`（＋`_top`） | 櫻花原木 | 泡芙樹樹幹 | 深莓紫縱裂樹皮 |
+| `ss_star_glow` | 珠光蛙明燈 | 巨牆裂口、海蝕洞頂的發光石 | 淡粉藍螢石團塊 |
+| `ss_spiral_shroom` | 原版花 | 岩腳、海蝕洞的紫羅蘭螺旋菇 | 3 層螺旋菌傘、淡粉褶緣（十字模型） |
+
+### B. 還在用、建議之後換掉
+
+- `sand`（北端金沙地面）目前指到彩虹原野的 `sr2_sand`；可另畫偏金橘的 `ss_golden_sand`。
+- 北端砂岩用熔岩谷的 `ember_clay_yellow`／`ember_clay_red` 做色帶；可畫星光海濱專屬的金黃砂岩兩色。
+- `dry_grass` 在北端金沙上指到熔岩谷的 `ev_amber_tuft`；可畫偏金的 `ss_dune_tuft`。

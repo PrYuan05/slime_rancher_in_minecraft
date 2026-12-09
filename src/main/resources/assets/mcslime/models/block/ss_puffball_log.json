@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/ss_puffball_log",
+    "end": "mcslime:block/ss_puffball_log_top"
+  }
+}
