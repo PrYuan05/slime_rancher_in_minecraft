@@ -484,6 +484,7 @@
   "subtitles.mcslime.ui.click": "UI clicks",
   "subtitles.mcslime.vacpack.initiate": "Vacpack starts vacuuming",
   "subtitles.mcslime.vacpack.end": "Vacpack stops vacuuming",
+  "subtitles.mcslime.vacpack.water_splash": "Water splashes",
   "subtitles.mcslime.vacpack.item_acquire": "Vacpack collects item",
   "subtitles.mcslime.slime.plort_pop": "Slime pops plort",
   "subtitles.mcslime.slime.damage": "Slime hurt",

@@ -804,6 +804,19 @@
       "mcslime:vac/vac_sustained_01"
     ]
   },
+  "item.mcslime.vacpack.water_splash": {
+    "subtitle": "subtitles.mcslime.vacpack.water_splash",
+    "sounds": [
+      "mcslime:vac/splash_02a",
+      "mcslime:vac/splash_02b",
+      "mcslime:vac/splash_02c",
+      "mcslime:vac/splash_02d",
+      "mcslime:vac/splash_02e",
+      "mcslime:vac/splash_02f",
+      "mcslime:vac/splash_02g",
+      "mcslime:vac/splash_02h"
+    ]
+  },
   "item.mcslime.vacpack.gadget_open": {
     "subtitle": "subtitles.mcslime.vacpack.gadget_open",
     "sounds": [
