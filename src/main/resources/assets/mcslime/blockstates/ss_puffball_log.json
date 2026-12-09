@@ -1,16 +1,58 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "mcslime:block/ss_puffball_log",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "mcslime:block/ss_puffball_log"
-    },
-    "axis=z": {
-      "model": "mcslime:block/ss_puffball_log",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "mcslime:block/ss_puffball_log",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v3",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "mcslime:block/ss_puffball_log"
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v1"
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v2"
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v3"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "mcslime:block/ss_puffball_log",
+        "x": 90
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v1",
+        "x": 90
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v2",
+        "x": 90
+      },
+      {
+        "model": "mcslime:block/ss_puffball_log_v3",
+        "x": 90
+      }
+    ]
   }
 }
