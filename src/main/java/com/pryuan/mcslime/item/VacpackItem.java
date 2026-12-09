@@ -234,7 +234,8 @@ public class VacpackItem extends Item {
                     int added = vac.fillWater(5);
                     if (added > 0) {
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
-                        player.playSound(SoundEvents.BUCKET_FILL, 0.7F, 1.3F);
+                        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_WATER_SPLASH.get(),
+                                net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.75F);
                         return;
                     }
                 }
@@ -348,7 +349,6 @@ public class VacpackItem extends Item {
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, net.minecraft.core.particles.ColorParticleOption.create(McSlimeParticles.GOO.get(), slime.getSpecies().getOuterColor()), 6);
                         changed = true;
-                        player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 1.5F);
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
@@ -357,7 +357,8 @@ public class VacpackItem extends Item {
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
                         changed = true;
-                        player.playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.4F);
+                        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.CHICKEN_FLAP.get(),
+                                net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.1F);
                         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SlimeToyEntity toy) {
@@ -530,7 +531,8 @@ public class VacpackItem extends Item {
             vac.setEquipped(false);
             player.syncData(McSlimeAttachments.VACPACK_DATA);
             player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.put_away"));
-            player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 0.9F);
+            player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_GADGET_CLOSE.get(),
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.0F);
             return;
         }
         var inv = player.getInventory();
@@ -567,7 +569,8 @@ public class VacpackItem extends Item {
         vac.setSelectedSlot(0);
         player.syncData(McSlimeAttachments.VACPACK_DATA);
         player.sendOverlayMessage(Component.translatable("message.mcslime.vacpack.equipped"));
-        player.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.7F, 1.2F);
+        player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_GADGET_OPEN.get(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.75F, 1.0F);
     }
 
     /** Server tick: an equipped Vacpack must stay in the main hand, otherwise it is unequipped. */
@@ -607,8 +610,6 @@ public class VacpackItem extends Item {
     private static void storePoof(ServerLevel level, Player player, net.minecraft.core.particles.ParticleOptions particle, int count) {
         Vec3 n = player.getEyePosition().add(player.getLookAngle().scale(1.3D)).add(0.0D, -0.35D, 0.0D);
         level.sendParticles(particle, n.x, n.y, n.z, Math.max(2, count / 2), 0.06D, 0.06D, 0.06D, 0.03D);
-        level.playSound(null, n.x, n.y, n.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, net.minecraft.sounds.SoundSource.PLAYERS,
-                0.7F, 1.2F + level.getRandom().nextFloat() * 0.3F);   // "thwup" as it goes into the tank
     }
 
     public static void shootFromVacpack(ServerLevel level, Player player) {
@@ -623,10 +624,8 @@ public class VacpackItem extends Item {
                 return;
             }
             player.syncData(McSlimeAttachments.VACPACK_DATA);
-            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BUCKET_EMPTY,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.3F);
-            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_SPLASH,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.5F);
+            level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_WATER_SPLASH.get(),
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.85F, 1.05F + level.getRandom().nextFloat() * 0.1F);
 
             Vec3 sprayEnd = eye.add(look.scale(8.0D));
             for (int i = 1; i <= 16; i++) {          // dense spray cone of our own droplet clumps
@@ -720,7 +719,8 @@ public class VacpackItem extends Item {
                 chicken.needsSync = true;
                 level.addFreshEntity(chicken);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get);
-                player.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.2F);
+                level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.CHICKEN_FLAP.get(),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.2F);
             }
         } else if (entry.startsWith("item:")) {
             String itemIdStr = entry.substring("item:".length());
@@ -736,7 +736,6 @@ public class VacpackItem extends Item {
                     level.sendParticles(ParticleTypes.ENCHANT, hole.x, hole.y, hole.z, 10, 0.25, 0.25, 0.25, 0.05);
                     level.playSound(null, refinery.getBlockPos(), com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
                 });
-                player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
                 return;
             }
             if (blockHit.getType() == HitResult.Type.BLOCK
@@ -750,14 +749,12 @@ public class VacpackItem extends Item {
                 com.pryuan.mcslime.vacpack.ShotDelivery.launch(level, spawnPos, hole, one, st -> {
                     if (sp != null) com.pryuan.mcslime.block.PlortIntakeBlock.sell(level, ip, player, sp, st.getCount(), nm);
                 });
-                player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
                 return;
             }
 
             Identifier itemId = Identifier.parse(itemIdStr);
             Item item = BuiltInRegistries.ITEM.getValue(itemId);
             if (blockHit.getType() == HitResult.Type.BLOCK && item != null && shootIntoTarget(level, player, blockHit, spawnPos, one, item)) {
-                player.playSound(SoundEvents.SNOWBALL_THROW, 0.6F, 1.4F);
                 return;
             }
             if (item instanceof SlimeToyItem toyItem) {
@@ -770,13 +767,11 @@ public class VacpackItem extends Item {
                     level.addFreshEntity(toy);
                     String toyId = toyItem.getToyId();
                     com.pryuan.mcslime.vacpack.ShotImpact.track(toy, () -> com.pryuan.mcslime.registry.McSlimeSounds.toyHit(toyId));
-                    player.playSound(SoundEvents.SLIME_JUMP, 0.7F, 1.35F);
                     return;
                 }
             }
             if (item instanceof net.minecraft.world.item.BlockItem blockItem && !(item instanceof net.minecraft.world.item.SpawnEggItem)) {
                 if (placeShotBlock(level, player, blockItem)) {
-                    player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.6F, 1.6F);
                     return;
                 }
             }
@@ -786,7 +781,6 @@ public class VacpackItem extends Item {
                 dropped.setPickUpDelay(20);
                 level.addFreshEntity(dropped);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item));
-                player.playSound(SoundEvents.SNOWBALL_THROW, 0.7F, 1.2F);
             }
         }
     }

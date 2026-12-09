@@ -203,6 +203,9 @@ public final class McSlimeSounds {
             register("item.mcslime.vacpack.gadget_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> VAC_GADGET_CLOSE =
             register("item.mcslime.vacpack.gadget_close");
+    /** SR2 water splash: the water tank spraying, and refilling at a lower pitch. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAC_WATER_SPLASH =
+            register("item.mcslime.vacpack.water_splash");
 
     // --- Future-ready / Reserved SR2 SFX ---
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_LUCKY_AMBIENT =

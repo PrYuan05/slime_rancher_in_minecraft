@@ -268,6 +268,8 @@ public final class StageCaptureHelper {
             tickStageVacPitch(mc, server, t);
         } else if ("review_facility".equals(CAPTURE_STAGE)) {
             tickStageFacilitySounds(mc, server, t);
+        } else if ("review_vacextra".equals(CAPTURE_STAGE)) {
+            tickStageVacExtra(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -2342,6 +2344,60 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[Facility] t={} turret + tarr placed", ticksInWorld);
         });
         if (t >= 380) mc.stop();
+    }
+
+    /**
+     * Vacpack side sounds: equip / put away, water tank refill and spray, shooting a chicken and an item; logs every
+     * sound the client plays. -> MCSLIME_CAPTURE_STAGE=review_vacextra
+     */
+    private static void tickStageVacExtra(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> McSlimeMod.LOGGER.info("[VacExtra] t={} play {} vol={} pitch={}",
+                ticksInWorld, sound.getIdentifier(), String.format("%.2f", sound.getVolume()), String.format("%.2f", sound.getPitch())));
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        if (t == 100) run.accept((sp, sl) -> {
+            sp.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+            sp.getInventory().setSelectedSlot(0);
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- equip", ticksInWorld);
+            com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
+        });
+        if (t == 130) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- refill", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            vac.setHasWaterTank(true);
+            BlockPos w = BlockPos.containing(sp.getEyePosition().add(sp.getLookAngle().scale(2.5)));
+            sl.setBlock(w, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+            com.pryuan.mcslime.item.VacpackItem.vacuumPulse(sl, sp, false);
+            McSlimeMod.LOGGER.info("[VacExtra] water now {}", vac.getWaterAmount());
+        });
+        if (t == 160) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- spray", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            vac.fillWater(20);
+            vac.setSelectedSlot(vac.getWaterSlotIndex());
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(sl, sp);
+            vac.setSelectedSlot(0);
+        });
+        if (t == 190) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- shoot chicken", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(sp, vac);
+            McSlimeMod.LOGGER.info("[VacExtra] tryInsert chicken -> {}", com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(sp, "chicken:hen", 1));
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(sl, sp);
+        });
+        if (t == 220) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- shoot bread", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            sp.getInventory().setItem(com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(sp, vac), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 4));
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(sl, sp);
+        });
+        if (t == 250) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- put away", ticksInWorld);
+            com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
+        });
+        if (t >= 290) mc.stop();
     }
 
     private static final net.minecraft.world.item.Item[] TRAIL = {   // all different, so the items do not merge
