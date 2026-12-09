@@ -6,14 +6,22 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.TriState;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,18 +41,27 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The mapping follows vanilla's default cube UVs, so neighbouring blocks continue each other:
  * south u = x, north u = -x, east u = -z, west u = z, sides v = -y; up (u, v) = (x, z); down (u, v) = (x, -z).
+ *
+ * <p>Connected + random form: {@code {"type": "mcslime:position_tiled", "size": 4, "template": "mcslime:block/ctm/cube4",
+ * "maps": [{"side": ..., "top": ..., "bottom": ...}, ...]}}. Each entry of {@code maps} is one large texture set; the
+ * tile models {@code <template>_0 .. _15} are baked once per set with those textures. Every face picks a set from a hash
+ * of its block position and direction. All sets share the tile-border pixels (written by
+ * {@code docs/art_spec_v7/terrain/paint_island_connected.py}), so any mix of sets stays seamless while the inside of
+ * every block varies.
  */
 public final class PositionTiledBlockModel implements DynamicBlockStateModel {
     private static final Direction[] DIRS = Direction.values();
 
     private final int size;
+    private final int sets;
     private final List<BlockStateModel> tiles;
     private final Material.Baked particle;
     @BakedQuad.MaterialFlags
     private final int materialFlags;
 
-    PositionTiledBlockModel(int size, List<BlockStateModel> tiles) {
+    PositionTiledBlockModel(int size, int sets, List<BlockStateModel> tiles) {
         this.size = size;
+        this.sets = sets;
         this.tiles = tiles;
         this.particle = tiles.getFirst().particleMaterial();
         int flags = 0;
@@ -65,7 +82,17 @@ public final class PositionTiledBlockModel implements DynamicBlockStateModel {
             case UP -> { u = pos.getX(); v = pos.getZ(); }
             default -> { u = pos.getX(); v = -pos.getZ(); }
         }
-        return Math.floorMod(v, size) * size + Math.floorMod(u, size);
+        int tile = Math.floorMod(v, size) * size + Math.floorMod(u, size);
+        return sets <= 1 ? tile : pickSet(face, pos) * size * size + tile;
+    }
+
+    /** Which texture set a face uses: a fixed hash of the block position and face, so it never changes between rebuilds. */
+    int pickSet(Direction face, BlockPos pos) {
+        long h = pos.getX() * 0x2F0F3A1BL ^ pos.getY() * 0x6C8E9CF5L ^ pos.getZ() * 0x5BD1E995L ^ (face.ordinal() + 1) * 0x9E3779B9L;
+        h ^= h >>> 29;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 32;
+        return (int) Math.floorMod(h, (long) sets);
     }
 
     @Override
@@ -102,7 +129,7 @@ public final class PositionTiledBlockModel implements DynamicBlockStateModel {
     public @Nullable Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
         long key = 0;
         for (Direction d : DIRS) {
-            key = key * 64 + tileIndex(d, pos);
+            key = key * 1024 + tileIndex(d, pos);
         }
         return new GeometryKey(this, key);
     }
@@ -166,27 +193,69 @@ public final class PositionTiledBlockModel implements DynamicBlockStateModel {
         }
     }
 
-    public record Unbaked(int size, List<BlockStateModel.Unbaked> tiles) implements CustomUnbakedBlockStateModel {
+    public record Unbaked(int size, Optional<List<BlockStateModel.Unbaked>> tiles, Optional<Identifier> template,
+                          Optional<List<Map<String, Identifier>>> maps) implements CustomUnbakedBlockStateModel {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.intRange(1, 8).fieldOf("size").forGetter(Unbaked::size),
-                BlockStateModel.Unbaked.CODEC.listOf(1, 64).fieldOf("tiles").forGetter(Unbaked::tiles))
+                BlockStateModel.Unbaked.CODEC.listOf(1, 64).optionalFieldOf("tiles").forGetter(Unbaked::tiles),
+                Identifier.CODEC.optionalFieldOf("template").forGetter(Unbaked::template),
+                Codec.unboundedMap(Codec.STRING, Identifier.CODEC).listOf(1, 16).optionalFieldOf("maps").forGetter(Unbaked::maps))
                 .apply(i, Unbaked::new));
 
         public Unbaked {
-            if (tiles.size() != size * size) {
-                throw new IllegalArgumentException("position_tiled needs size*size = " + size * size + " tiles, got " + tiles.size());
+            if (tiles.isPresent()) {
+                if (tiles.get().size() != size * size) {
+                    throw new IllegalArgumentException("position_tiled needs size*size = " + size * size + " tiles, got " + tiles.get().size());
+                }
+            } else if (template.isEmpty() || maps.isEmpty()) {
+                throw new IllegalArgumentException("position_tiled needs either \"tiles\" or \"template\" + \"maps\"");
             }
+        }
+
+        private Identifier tileModel(int i) {
+            return template.orElseThrow().withSuffix("_" + i);
         }
 
         @Override
         public BlockStateModel bake(ModelBaker baker) {
-            return new PositionTiledBlockModel(size, tiles.stream().map(t -> t.bake(baker)).toList());
+            if (tiles.isPresent()) {
+                return new PositionTiledBlockModel(size, 1, tiles.get().stream().map(t -> t.bake(baker)).toList());
+            }
+            List<BlockStateModel> baked = new ArrayList<>();
+            for (Map<String, Identifier> set : maps.get()) {
+                TextureSlots.Data.Builder data = new TextureSlots.Data.Builder();
+                set.forEach((slot, texture) -> data.addTexture(slot, new Material(texture)));
+                TextureSlots.Data overrides = data.build();
+                for (int i = 0; i < size * size; i++) {
+                    ResolvedModel model = baker.getModel(tileModel(i));
+                    TextureSlots.Resolver resolver = new TextureSlots.Resolver().addLast(overrides);
+                    for (ResolvedModel m = model; m != null; m = m.parent()) {
+                        resolver.addLast(m.wrapped().textureSlots());
+                    }
+                    TextureSlots slots = resolver.resolve(model);
+                    // Bake the geometry and particle directly: ResolvedModel.bakeTopGeometry / resolveParticleMaterial cache one
+                    // result per template model whatever texture slots are passed, so every block sharing a template
+                    // would show the first block's textures.
+                    BlockStateModelPart part = new SimpleModelWrapper(
+                            model.getTopGeometry().bake(slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), model,
+                                    model.getTopAdditionalProperties()),
+                            model.getTopAmbientOcclusion(), ResolvedModel.resolveParticleMaterial(slots, baker, model));
+                    baked.add(new SingleVariant(part));
+                }
+            }
+            return new PositionTiledBlockModel(size, maps.get().size(), baked);
         }
 
         @Override
         public void resolveDependencies(Resolver resolver) {
-            for (BlockStateModel.Unbaked tile : tiles) {
-                tile.resolveDependencies(resolver);
+            if (tiles.isPresent()) {
+                for (BlockStateModel.Unbaked tile : tiles.get()) {
+                    tile.resolveDependencies(resolver);
+                }
+            } else {
+                for (int i = 0; i < size * size; i++) {
+                    resolver.markDependency(tileModel(i));
+                }
             }
         }
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/ev_amber_log",
+    "end": "mcslime:block/ev_amber_log_top_v1",
+    "particle": "mcslime:block/ev_amber_log"
+  }
+}
