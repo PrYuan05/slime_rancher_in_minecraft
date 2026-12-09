@@ -575,6 +575,23 @@
     - `wild_honey`：罐上的笑臉（眼睛、張開的嘴、舌頭）。
     - `sun_sap`：右上角的白色反光點。
   - 對照圖：[`models_review/batch_e/sr2_icons_before_after.png`](models_review/batch_e/sr2_icons_before_after.png)（SR2｜舊｜新）。
+  - `tin_petal`：SR2 是四片圓瓣從中心長出來，用 Voronoi 分四瓣、瓣間深色縫、每瓣左上一點反光。
+- **圖鑑圖示（85 張，2026-12-09）**：使用者：「你可以幫我畫看看史萊姆嗎？然後幫我檢查一下，應該有一些圖鑑中的圖示不是用我們自己的圖示，也一併幫我畫一下」。
+  - 檢查方法：圖鑑每個條目的圖示，看顏色數（SR2 圖直接縮小的有 30～150 色，手畫的 20 色以內）和來源。
+    不是自己畫的：radiant 條目用原版 `minecraft:nether_star`；26 種史萊姆生怪蛋、17 種雞、11 種食物、22 個玩具是 SR2 圖直接縮小。
+    21 個 `gui:` 圖示（畜欄、餵食器……）和胡蘿蔔、防風草、灰燼、能量電池、拼圖方塊、迪斯可球本來就是手畫的，不動。
+  - 同一支 `sr2_icons.py`，加 `--set slimes|birds|food|toys|pedia`，畫法和資源圖示一樣（白框＋跟著材質換色的深框）：
+    - `slimes`：`iconSlime*` → `<種類>_slime_spawn_egg.png`（圖鑑史萊姆分頁用的圖示）。SR2 沒有的 mosaic、quantum、rad 不動。
+      臉在 16 px 會糊掉，所以 `FACE` 先把框裡的臉清掉，再照原圖位置用固定像素形狀重畫：睜眼 1×2、笑眼 ^、微笑、貓嘴 ω、張嘴（下排中間粉色舌頭）。
+      棉花兔整張手畫（`FULL`，兩隻耳朵自動轉會黏在一起）；蜂蜜史萊姆補頭上的蜂巢帽；Hyper 補白眼。
+    - `birds`：`iconBird*` → 17 種雞的生怪蛋。把原圖的小黑點（眼睛）找回來畫 1 px。
+    - `food`：11 種 SR2 有的蔬果；`toys`：22 個玩具（SR2 的 `iconToyResourceDetector` 沒有對應物品）。
+    - `pedia`：World 分頁原本借用別的東西的 9 個條目改用 SR2 的圖鑑圖示：radiant（原版下界之星）、gordo、largo（借生怪蛋），
+      五個區域、天氣（借資源）→ `textures/gui/icons/pedia_<名稱>.png`。gui 圖示一律當 32×32 讀，所以 16 px 轉完放大 2 倍。
+      Gordo、Largo、Radiant 照原圖補臉。`SlimepediaEntryCatalog.WORLD` 改指向 `gui:pedia_*`。
+  - 對照圖（SR2｜舊｜新）：`models_review/batch_e/pedia_{slimes,birds,food,toys,pedia}_before_after.png`，腳本 [`pedia_before_after.py`](../art_spec_v7/batch_e/pedia_before_after.py)。
+    遊戲內截圖：`models_review/batch_e/pedia_*.png`（`MCSLIME_CAPTURE_STAGE=review_pedia`）。
+  - 注意：雞、食物、玩具如果物品模型是 3D，手上看不到這次的圖，只有物品欄與圖鑑會用到。
 - `prisma_plort`：沿用全部晶粉的等角圓角方塊樣板，頂面淡紫白，兩個側面下半部是斜向彩虹光帶（粉 → 金 → 薄荷 → 青 → 紫）。
   - 原本只有 2D 圖示；現在和其他晶粉一樣，物品欄與展示架用 2D，手上、地上、物品框用 3D 小方塊加外框（`prisma_plort_3d`、`plort3d/prisma_plort.png`）。
   - 注意：`plorts/make_plort_3d.py` 會重寫**全部** 28 種晶粉的 3D 檔，其他 27 種已經手調過。這次跑完只留 prisma 的三個檔，其餘還原。

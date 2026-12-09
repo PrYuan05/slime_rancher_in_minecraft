@@ -81,17 +81,17 @@ public final class SlimepediaEntryCatalog {
             {"emerald_pouch", "item:mcslime:emerald_pouch"},
             {"zoning_tool", "item:mcslime:ranch_zoning_tool"}, {"slimepedia", "item:mcslime:slimepedia"}};
     private static final String[][] WORLD = {
-            {"gordo", "item:mcslime:pink_slime_spawn_egg"}, {"gordo_snare", "item:mcslime:novice_gordo_snare"},
-            {"treasure_pod", "item:mcslime:treasure_pod"}, {"largo", "item:mcslime:honey_slime_spawn_egg"},
-            {"tarr", "item:mcslime:tarr_slime_spawn_egg"}, {"radiant", "item:minecraft:nether_star"},
+            {"gordo", "gui:pedia_gordo"}, {"gordo_snare", "item:mcslime:novice_gordo_snare"},
+            {"treasure_pod", "item:mcslime:treasure_pod"}, {"largo", "gui:pedia_largo"},
+            {"tarr", "item:mcslime:tarr_slime_spawn_egg"}, {"radiant", "gui:pedia_radiant"},
             {"liquid", "item:mcslime:puddle_slime_spawn_egg"}, {"rare", "item:mcslime:gold_slime_spawn_egg"},
             {"giant_egg", "item:mcslime:giant_egg"},
-            {"rainbow_fields", "item:mcslime:pogofruit"},
-            {"starlight_strand", "item:mcslime:honey_plort"},
-            {"ember_valley", "item:mcslime:lava_dust"},
-            {"powderfall_bluffs", "item:mcslime:perfect_snowflake"},
-            {"rainbow_island", "item:mcslime:radiant_ore"},
-            {"weather", "item:mcslime:lightning_mote"}};
+            {"rainbow_fields", "gui:pedia_rainbow_fields"},
+            {"starlight_strand", "gui:pedia_starlight_strand"},
+            {"ember_valley", "gui:pedia_ember_valley"},
+            {"powderfall_bluffs", "gui:pedia_powderfall_bluffs"},
+            {"rainbow_island", "gui:pedia_rainbow_island"},
+            {"weather", "gui:pedia_weather"}};
     private static final String[][] GUIDES = {
             {"start", "item:mcslime:slimepedia"}, {"feeding", "item:mcslime:mint_mango"}, {"happiness", "gui:music_box"},
             {"bonding", "gui:companion_whistle"}, {"economy", "gui:coin"}, {"controls", "item:mcslime:vacpack"}};

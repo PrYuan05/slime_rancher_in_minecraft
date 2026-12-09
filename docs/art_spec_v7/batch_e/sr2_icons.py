@@ -10,7 +10,14 @@
    所以每一段深框跟著旁邊的材質換色（像 SR2 圖示的內描邊）。
 5. 孤兒像素：內部一格的顏色和四鄰都不同、而且不是最亮的反光色時，改成四鄰最多的顏色。
 
-用法：python -I docs/art_spec_v7/batch_e/sr2_icons.py [名稱 ...] [--dry-run]
+三組（--set，預設 craft）：
+- craft：21 張資源（iconCraft*）→ textures/item/<名稱>.png
+- slimes：26 種史萊姆（iconSlime*）→ textures/item/<種類>_slime_spawn_egg.png（圖鑑的史萊姆分頁用生怪蛋圖示）。
+  SR2 沒有的 mosaic、quantum、rad 不動。
+- pedia：圖鑑裡原本借別的東西當圖示的條目（radiant 用原版下界之星、gordo／largo 借生怪蛋、區域與天氣借資源）
+  → textures/gui/icons/pedia_<名稱>.png。gui 圖示一律當 32×32 讀，所以 16 px 轉完再放大 2 倍（像素大小和物品一樣）。
+
+用法：python -I docs/art_spec_v7/batch_e/sr2_icons.py [--set craft|slimes|pedia] [名稱 ...] [--dry-run]
 寫入前備份到 .texture_backups/2026-12-09_batch_e/，預覽 build/previews/sr2_icons.png（SR2 原圖｜本作放大｜1×）。
 """
 from __future__ import annotations
@@ -30,11 +37,12 @@ ROOT = HERE.parents[2]
 ASSETS = ROOT / 'src/main/resources/assets/mcslime'
 OUT = ASSETS / 'textures/item'
 BACKUP = ROOT / '.texture_backups/2026-12-09_batch_e'
-PREVIEW = ROOT / 'build/previews/sr2_icons.png'
-SR2 = next(p for p in (ROOT, *ROOT.parents) if (p / 'sr2_resource').exists()) / \
-    'sr2_resource/_UI_Export/04_Icons_Craft_Resources/Textures/iconCraft'
+PREVIEW = ROOT / 'build/previews/sr2_icons_{}.png'
+UI = next(p for p in (ROOT, *ROOT.parents) if (p / 'sr2_resource').exists()) / 'sr2_resource/_UI_Export'
+SR2 = UI / '04_Icons_Craft_Resources/Textures/iconCraft'
 N = 16
 WHITE = (244, 242, 248, 255)
+EYES = {'birds'}   # 這幾組把原圖的小黑點（眼睛）找回來
 K = {'default': 7, 'radiant_ore': 9, 'dream_bubble': 6, 'lightning_mote': 6}
 
 
@@ -42,8 +50,56 @@ def snake(s):
     return re.sub(r'(?<!^)(?=[A-Z])', '_', s).lower().replace('jelly_stone', 'jellystone')
 
 
-def icons():
-    return {snake(p.stem[9:]): p for p in sorted(SR2.glob('iconCraft*.png')) if 'Chick' not in p.stem}
+PEDIA = {   # 圖鑑條目 → SR2 圖示
+    'radiant': '01_Icons_Slimes_Gordos/Textures/IconSlimes/iconRadiantPedia.png',
+    'gordo': '01_Icons_Slimes_Gordos/Textures/IconGordos/iconGordoPedia.png',
+    'largo': '11_Icons_Misc/Textures/IconMisc/iconLargoPedia.png',
+    'rainbow_fields': '10_World_Map_Weather/Textures/iconsWorld/iconZoneFields.png',
+    'starlight_strand': '10_World_Map_Weather/Textures/iconsWorld/iconZoneStrand.png',
+    'ember_valley': '10_World_Map_Weather/Textures/iconsWorld/iconZoneGorge.png',
+    'powderfall_bluffs': '10_World_Map_Weather/Texture2D_sprites/iconZonePowderfall.png',
+    'rainbow_island': '10_World_Map_Weather/Textures/iconsWorld/iconZoneConservatory.png',
+    'weather': '10_World_Map_Weather/Texture2D_sprites/iconPediaHomeWeather.png',
+}
+
+
+# 圖鑑裡原本是 SR2 圖直接縮小（顏色 30～150 種）的物品圖示 → 改成同一套像素畫法。
+# 本來就是手畫的（胡蘿蔔、防風草、灰燼、能量電池、拼圖方塊、迪斯可球）和 SR2 沒有的 SR1 食物不動。
+FOOD_MAP = {'iconFruitCuberry': 'cuberry', 'iconFruitMango': 'mint_mango', 'iconFruitPear': 'prickle_pear',
+            'iconFruitPogo': 'pogofruit', 'iconFruitPolaricherry': 'polaricherry',
+            'iconFruitPommegranite': 'pomegranite', 'iconVeggieBeet': 'heart_beet', 'iconVeggieGinger': 'gilded_ginger',
+            'iconVeggieLettuce': 'water_lettuce', 'iconVeggieOnion': 'odd_onion', 'iconVeggieTater': 'turbo_tater'}
+TOY_MAP = {f'iconToy{k}': v for k, v in {
+    'BeachBall': 'beach_ball', 'BigRock': 'big_rock', 'Bomb': 'bomb_ball', 'BouncyBall': 'bouncy_ball',
+    'BuzzyBee': 'buzzy_bee', 'CharcoalBrick': 'charcoal_brick', 'CrystalBall': 'crystal_ball', 'GlowWorm': 'glow_worm',
+    'GyroTop': 'gyro_top', 'HappyPlushBreadLoaf': 'happy_plush_bread_loaf', 'Moon': 'full_moon',
+    'NightLight': 'night_light', 'PufferFish': 'pufferfish', 'RocketShip': 'rocket_ship', 'RubberDucky': 'rubber_ducky',
+    'SolMate': 'sol_mate', 'Spinner': 'spinner_toy', 'StegoBuddy': 'stego_buddy', 'StuffedChicken': 'stuffed_chicken',
+    'StuffedSheep': 'stuffed_sheep', 'TrashCan': 'trash_can', 'YarnBall': 'yarn_ball'}.items()}
+BIRD_MAP = {f'iconBird{k}': f'{v}_spawn_egg' for k, v in {
+    'Chick': 'chickadoo', 'Hen': 'hen_hen', 'Rooster': 'roostro', 'HenElder': 'elder_hen',
+    'RoosterElder': 'elder_roostro', 'ChickBriar': 'briar_chick', 'HenBriar': 'briar_hen',
+    'ChickCandied': 'candied_chick', 'HenCandied': 'candied_hen', 'ChickPainted': 'painted_chick',
+    'HenPainted': 'painted_hen', 'ChickSea': 'sea_chick', 'HenSea': 'sea_hen', 'ChickStony': 'stony_chick',
+    'HenStony': 'stony_hen', 'ChickThunder': 'thunder_chick', 'HenThunder': 'thundercluck'}.items()}
+
+
+def icons(which='craft'):
+    """名稱 → (SR2 圖, 輸出檔, 放大倍數)。"""
+    if which == 'slimes':
+        d = UI / '01_Icons_Slimes_Gordos/Textures/IconSlimes'
+        return {f'slime_{p.stem[9:].lower()}': (p, OUT / f'{p.stem[9:].lower()}_slime_spawn_egg.png', 1)
+                for p in sorted(d.glob('iconSlime*.png'))}
+    if which in ('food', 'toys', 'birds'):
+        sub = {'food': '03_Icons_Food', 'toys': '08_Icons_Toys', 'birds': '03_Icons_Food'}[which]
+        m = {'food': FOOD_MAP, 'toys': TOY_MAP, 'birds': BIRD_MAP}[which]
+        files = {p.stem: p for p in (UI / sub).rglob('icon*.png')}
+        files.update({p.stem: p for p in SR2.glob('iconBird*.png') if p.stem not in files})   # 糖果雞仔在 iconCraft
+        return {f'{which}_{ours}': (files[sr2], OUT / f'{ours}.png', 1) for sr2, ours in m.items()}
+    if which == 'pedia':
+        return {f'pedia_{k}': (UI / v, ASSETS / f'textures/gui/icons/pedia_{k}.png', 2) for k, v in PEDIA.items()}
+    return {snake(p.stem[9:]): (p, OUT / f'{snake(p.stem[9:])}.png', 1)
+            for p in sorted(SR2.glob('iconCraft*.png')) if 'Chick' not in p.stem}
 
 
 def darken(c):
@@ -58,7 +114,8 @@ def darken(c):
     return (round(r * 255), round(g * 255), round(b * 255), 255)
 
 
-def convert(path, k):
+def convert(path, k, eyes=False):
+    """eyes：把原圖裡又暗又小的圓點（眼睛）畫回 1 px。"""
     src = np.asarray(Image.open(path).convert('RGBA')).astype(np.int32)
     A = src[..., 3] > 127
     rgb = src[..., :3]
@@ -120,6 +177,18 @@ def convert(path, k):
             if nbs and cell[j, i] not in nbs:
                 c2[j, i] = np.bincount(nbs).argmax()
     cell = c2
+    dots = []
+    if eyes:
+        # 眼睛：本體裡又暗又小的圓點（雞的眼睛在 16 px 會被多數決吃掉）。每個點畫回 1 px，用原圖那塊的平均色。
+        lumv = rgb @ np.array([0.299, 0.587, 0.114])
+        flab, nf = ndimage.label(body & (lumv < 70))
+        for f in range(1, nf + 1):
+            m = flab == f
+            area = int(m.sum())
+            if 0.0004 * side * side <= area <= 0.015 * side * side:
+                fy, fx = np.nonzero(m)
+                col = tuple(int(v) for v in rgb[m].mean(axis=0)) + (255,)
+                dots.append((int((fx.mean() - ox) / s), int((fy.mean() - oy) / s), col))
     # 深框的顏色：取附近（5×5）本體格子裡最多、而且不是近白色的那個色，壓暗。白色的雪花、反光貼到邊上時，深框才不會變灰。
     light = set(np.nonzero(pal.min(axis=1) > 215)[0])
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
@@ -135,6 +204,9 @@ def convert(path, k):
                     c = tuple(int(v) for v in pal[np.bincount(near).argmax()]) + (255,)
                 c = darken(c)
             im.putpixel((i, j), WHITE if outer[j, i] else c)
+    for i, j, col in dots:   # 眼睛常貼在頭的邊上，落在深框也畫（白框不畫）
+        if 0 <= i < N and 0 <= j < N and sil[j, i] and not outer[j, i]:
+            im.putpixel((i, j), col)
     return im, core
 
 
@@ -244,7 +316,173 @@ def t_sun_sap(im, core):
     return im
 
 
-TOUCH = {'sun_sap': t_sun_sap, 'royal_jelly': t_royal_jelly, 'perfect_snowflake': t_perfect_snowflake, 'lightning_mote': t_lightning_mote,
+def voronoi(im, core, centers, gap, shade, gap_w=0.9):
+    """每格歸最近的中心，兩個中心差不多近的地方畫 gap 色（縫），格內依相對中心的位置取 shade(t)，t = dx + dy。"""
+    for y in range(N):
+        for x in range(N):
+            if not core[y, x]:
+                continue
+            d = sorted((((x - cx) ** 2 + (y - cy) ** 2) ** 0.5, k) for k, (cx, cy) in enumerate(centers))
+            if len(d) > 1 and d[1][0] - d[0][0] < gap_w:
+                im.putpixel((x, y), gap)
+                continue
+            cx, cy = centers[d[0][1]]
+            im.putpixel((x, y), shade((x - cx) + (y - cy)))
+
+
+def t_tin_petal(im, core):
+    """SR2 錫花瓣是四片圓瓣（上中、右上、左、右下）從中心長出來，瓣與瓣之間是深色縫（花莖）。"""
+    L, M, D = hx('#AEBAD2'), hx('#8C9AB6'), hx('#6C7A98')
+    voronoi(im, core, [(7, 5), (11.5, 5), (3.5, 8.5), (10, 10)], hx('#3C4462'),
+            lambda t: L if t < -1.5 else D if t > 1.5 else M, gap_w=0.8)
+    paint(im, core, [(6, 4), (11, 4), (3, 8), (9, 9)], hx('#F2F4FA'))   # 每片左上的反光點
+    return im
+
+
+TONGUE = hx('#E8687E')
+
+# 整張手畫（自動轉不好的：棉花兔高高的兩隻耳朵在 16 px 會黏成一塊）。W 白框、D 深框，其餘照各自的色表。
+FULL = {
+    'slime_cotton': ([
+        '....WWW..WWW....',
+        '...WDDDWWDDDW...',
+        '...WDPDWWDPDW...',
+        '...WDPDWWDPDW...',
+        '...WDPDWWDPDW...',
+        '..WWDMDWWDMDWW..',
+        '..WDDMMDDMMDDW..',
+        '.WDLLMMMMMMMMDW.',
+        'WDLLMMMMMMMMMMDW',
+        'WDLMMEMMMMEMMMDW',
+        'WDMMMEMDDMEMMSDW',
+        'WDMMMMDTTDMMMSDW',
+        'WDSMMMMDDMMMMSDW',
+        '.WDSSMMMMMMSSDW.',
+        '..WDDDDDDDDDDW..',
+        '...WWWWWWWWWW...'],
+        {'L': '#FBE3A8', 'M': '#F0C878', 'S': '#D9A85E', 'P': '#F4B0A0', 'E': '#3A2026', 'D': '#6A4426'}),
+}
+
+
+def full(name):
+    rows, pal = FULL[name]
+    im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        assert len(row) == N, (name, y)
+        for x, ch in enumerate(row):
+            if ch != '.':
+                im.putpixel((x, y), WHITE if ch == 'W' else TONGUE if ch == 'T' else hx(pal[ch]))
+    return im
+
+
+def face(im, core, spec):
+    """史萊姆的臉：自動轉出來的臉在 16 px 會糊成一團，所以先清掉（wipe：框裡比本體暗很多的格子改回本體色），
+    再用固定的像素形狀照 SR2 原圖的位置畫：
+      eye x y          睜眼 1×2
+      arc x y          閉眼的笑弧 ^（3 寬）
+      line x y w       瞇眼／睡眼一橫
+      smile x y w      微笑（兩端高、中間低）
+      w x y            貓嘴 ω（5 寬）
+      open x y w h     張嘴（圓角，倒數第二排中間是舌頭）
+      px 色 [(x, y)…]  單點
+    墨色（眼睛嘴巴）= 本體色壓暗（和內框同一套 darken），s 是取本體色的格子。"""
+    sx, sy = spec['s']
+    body = im.getpixel((sx, sy))
+    ink = hx(spec['ink']) if 'ink' in spec else darken(body)
+    lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+    def put(x, y, c=None):
+        if 0 <= x < N and 0 <= y < N and core[y, x]:
+            im.putpixel((x, y), c or ink)
+
+    for op in spec['ops']:
+        k, a = op[0], op[1:]
+        if k == 'wipe':
+            x0, y0, x1, y1 = a[:4]
+            th = a[4] if len(a) > 4 else 40          # 比本體暗多少才清（虎斑的碎條紋用小一點）
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    if core[y, x] and lum(im.getpixel((x, y))) < lum(body) - th:
+                        im.putpixel((x, y), body)
+        elif k == 'eye':
+            put(a[0], a[1]); put(a[0], a[1] + 1)
+        elif k == 'arc':
+            put(a[0], a[1] + 1); put(a[0] + 1, a[1]); put(a[0] + 2, a[1] + 1)
+        elif k == 'line':
+            for i in range(a[2]):
+                put(a[0] + i, a[1])
+        elif k == 'smile':
+            x, y, w = a
+            put(x, y); put(x + w - 1, y)
+            for i in range(1, w - 1):
+                put(x + i, y + 1)
+        elif k == 'w':
+            x, y = a
+            for i, dy in enumerate((0, 1, 0, 1, 0)):
+                put(x + i, y + dy)
+        elif k == 'open':
+            x, y, w, h = a
+            for r in range(h):
+                for i in range(w):
+                    edge = i in (0, w - 1)
+                    if (r == 0 or r == h - 1) and edge and w > 2 and h > 2:
+                        continue
+                    tongue = h >= 3 and r == h - 2 and not edge
+                    put(x + i, y + r, TONGUE if tongue else None)
+        elif k == 'px':
+            for x, y in a[1]:
+                put(x, y, hx(a[0]))
+    return im
+
+
+FACE = {   # 座標照 build/previews/sr2_icons_slimes.png 的 16×16 格（x 往右、y 往下）
+    'slime_pink': dict(s=(4, 9), ops=[('wipe', 3, 4, 12, 11), ('eye', 5, 4), ('eye', 11, 4), ('open', 6, 6, 5, 4)]),
+    'slime_gold': dict(s=(8, 10), ops=[('wipe', 3, 4, 12, 10), ('eye', 5, 6), ('eye', 11, 6), ('smile', 7, 8, 3)]),
+    'slime_tabby': dict(s=(6, 9), ops=[('wipe', 4, 4, 13, 12, 10), ('arc', 6, 6), ('arc', 10, 6), ('w', 7, 9),
+                                       ('px', '#E8687E', [(9, 10)]),
+                                       ('px', '#6E7078', [(8, 4), (10, 4), (9, 5), (4, 9), (4, 10), (13, 8), (13, 9)])]),
+    'slime_boom': dict(s=(8, 6), ops=[('wipe', 3, 5, 12, 12), ('px', '#F6F2EE', [(4, 6), (5, 6), (4, 7), (5, 7),
+                                                                                  (10, 6), (11, 6), (10, 7), (11, 7)]),
+                                      ('px', '#2A1420', [(5, 7), (10, 7)]), ('open', 6, 9, 4, 3)]),
+    'slime_honey': dict(s=(5, 9), ops=[('wipe', 4, 5, 12, 11), ('eye', 7, 6), ('eye', 11, 6), ('open', 9, 9, 2, 2),
+                                       # 頭上的蜂巢帽：深棕一塊、兩個蜂巢孔、左上一點亮
+                                       ('px', '#8A4420', [(5, 3), (6, 3), (7, 3), (8, 3), (9, 3), (10, 3),
+                                                          (4, 4), (5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 4), (11, 4)]),
+                                       ('px', '#5A2612', [(6, 4), (9, 4)]), ('px', '#B8743A', [(5, 3), (6, 3)])]),
+    'slime_puddle': dict(s=(5, 9), ops=[('wipe', 3, 5, 12, 10), ('eye', 6, 6), ('eye', 9, 6), ('smile', 7, 8, 2)]),
+    'slime_cotton': dict(s=(4, 11), ops=[('wipe', 4, 8, 11, 12), ('eye', 5, 9), ('eye', 10, 9), ('open', 7, 10, 2, 2)]),
+    'slime_angler': dict(s=(7, 10), ops=[('wipe', 4, 8, 13, 12), ('arc', 5, 8), ('arc', 10, 8), ('smile', 8, 10, 2)]),
+    'slime_batty': dict(s=(6, 10), ops=[('wipe', 5, 5, 11, 10), ('eye', 6, 5), ('eye', 10, 5),
+                                        ('open', 7, 7, 3, 3)]),
+    'slime_crystal': dict(s=(6, 11), ops=[('wipe', 4, 6, 12, 10), ('eye', 6, 6), ('eye', 10, 6), ('open', 7, 8, 3, 3)]),
+    'slime_dervish': dict(s=(6, 6), ops=[('wipe', 5, 3, 11, 7), ('eye', 6, 4), ('eye', 10, 4), ('open', 7, 5, 3, 3)]),
+    'slime_fire': dict(s=(6, 11), ops=[('wipe', 5, 7, 12, 12), ('eye', 7, 8), ('eye', 10, 8), ('open', 8, 10, 2, 2)]),
+    'slime_flutter': dict(s=(8, 11), ops=[('wipe', 6, 7, 13, 12), ('eye', 8, 8), ('eye', 12, 8), ('smile', 9, 10, 3)]),
+    'slime_hunter': dict(s=(5, 7), ops=[('px', '#3A3448', [(6, 9), (7, 9), (8, 9), (9, 9), (10, 9), (11, 9), (12, 9),
+                                                           (7, 10), (8, 10), (9, 10), (10, 10), (11, 10)]),
+                                        ('px', '#F2DC48', [(7, 9), (11, 9)]), ('px', '#1C1626', [(8, 9), (12, 9), (9, 11)])]),
+    'slime_lucky': dict(s=(4, 10), ops=[('wipe', 3, 7, 12, 11), ('arc', 3, 8), ('arc', 10, 8), ('w', 6, 9),
+                                        ('px', '#E8687E', [(8, 10)])]),
+    'slime_ringtail': dict(s=(4, 11), ops=[('eye', 3, 9), ('eye', 7, 9), ('smile', 4, 11, 3)]),
+    'slime_shadow': dict(s=(6, 9), ops=[('px', '#22344E', [(5, 5)]), ('px', '#D6E2F2', [(5, 7), (6, 6), (7, 7),
+                                                                                        (9, 7), (10, 6), (11, 7)]),
+                                        ('px', '#8AA0C0', [(7, 9), (8, 9), (9, 9)])]),
+    'slime_sloomber': dict(s=(6, 5), ops=[('wipe', 5, 4, 11, 8), ('line', 5, 6, 2), ('line', 9, 6, 2),
+                                          ('px', '#8E4A8E', [(8, 8)])], ink='#8E4A8E'),
+    'slime_tangle': dict(s=(6, 11), ops=[('wipe', 3, 6, 12, 12), ('eye', 5, 8), ('arc', 8, 8), ('smile', 6, 10, 3)]),
+    'slime_twin': dict(s=(9, 10), ops=[('wipe', 5, 5, 11, 9), ('px', '#1C2050', [(5, 5), (5, 6)]),
+                                       ('eye', 10, 6), ('open', 6, 7, 3, 3)]),
+    'slime_hyper': dict(s=(8, 5), ops=[('px', '#F4F0EA', [(5, 8), (6, 8)])]),
+    'slime_yolky': dict(s=(9, 7), ops=[('wipe', 4, 5, 11, 8), ('arc', 4, 6), ('arc', 9, 6)]),
+    # 圖鑑條目（--set pedia）
+    'pedia_gordo': dict(s=(5, 10), ops=[('wipe', 4, 5, 12, 9), ('arc', 4, 6), ('arc', 10, 6), ('open', 7, 6, 3, 3)]),
+    'pedia_largo': dict(s=(6, 10), ops=[('wipe', 4, 5, 10, 10), ('eye', 5, 7), ('eye', 9, 7), ('open', 7, 9, 2, 2)]),
+    'pedia_radiant': dict(s=(5, 9), ops=[('px', '#3A1A4A', [(4, 8), (6, 8), (5, 10)]),
+                                         ('px', '#0E3A26', [(9, 8), (11, 8), (10, 10)])]),
+}
+
+
+TOUCH = {'tin_petal': t_tin_petal, 'sun_sap': t_sun_sap, 'royal_jelly': t_royal_jelly, 'perfect_snowflake': t_perfect_snowflake, 'lightning_mote': t_lightning_mote,
          'magma_comb': t_magma_comb, 'wild_honey': t_wild_honey}
 
 
@@ -257,33 +495,42 @@ def backup(p: Path):
 
 
 def main():
-    want = [a for a in sys.argv[1:] if not a.startswith('--')]
-    src = icons()
+    args = sys.argv[1:]
+    which = args[args.index('--set') + 1] if '--set' in args else 'craft'
+    want = [a for a in args if not a.startswith('--') and a != which]
+    src = icons(which)
     names = want or list(src)
     res = {}
     for n in names:
-        im, core = convert(src[n], K.get(n, K['default']))
+        im, core = convert(src[n][0], K.get(n, K['default']), which in EYES)
         res[n] = TOUCH[n](im, core) if n in TOUCH else im
+        if n in FACE:
+            res[n] = face(res[n], core, FACE[n])
+        if n in FULL:
+            res[n] = full(n)
     cols = 4
     sheet = Image.new('RGBA', (cols * 360, ((len(res) + cols - 1) // cols) * 150), (52, 54, 64, 255))
     d = ImageDraw.Draw(sheet)
     for i, (n, im) in enumerate(res.items()):
         x, y = (i % cols) * 360, (i // cols) * 150
-        r = Image.open(src[n]).convert('RGBA')
+        r = Image.open(src[n][0]).convert('RGBA')
         r.thumbnail((128, 128))
         sheet.alpha_composite(r, (x, y + 16))
         sheet.alpha_composite(im.resize((128, 128), Image.NEAREST), (x + 134, y + 16))
         sheet.alpha_composite(im, (x + 270, y + 16))
         sheet.alpha_composite(im.resize((32, 32), Image.NEAREST), (x + 270, y + 40))
         d.text((x + 2, y + 2), n, fill=(230, 230, 230, 255))
-    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(PREVIEW)
-    print('preview', PREVIEW.relative_to(ROOT))
+    pv = Path(str(PREVIEW).format(which))
+    pv.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(pv)
+    print('preview', pv.relative_to(ROOT))
     if '--dry-run' in sys.argv:
         return
     for n, im in res.items():
-        p = OUT / f'{n}.png'
+        p, scale = src[n][1], src[n][2]
         backup(p)
+        if scale != 1:
+            im = im.resize((N * scale, N * scale), Image.NEAREST)
         im.save(p)
     print('wrote', len(res))
 
