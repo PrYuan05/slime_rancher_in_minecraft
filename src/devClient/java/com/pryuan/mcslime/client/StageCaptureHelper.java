@@ -6064,8 +6064,8 @@ public final class StageCaptureHelper {
         if (local == 0) {
             switch (i) {
                 case 0 -> {
-                    double[] cam = ssfWorld(16, -10, seed);
-                    rfrAim(server, cam[0], fy + 30, cam[1], gordo[0], fy + 9, gordo[1]);
+                    double[] cam = ssfWorld(16, -45, seed);   // wide: the Gordo's wall and the giant wall either side
+                    rfrAim(server, cam[0], fy + 34, cam[1], gordo[0], fy + 14, gordo[1]);
                 }
                 case 1 -> {
                     double[] cam = ssfWorld(15, 4, seed);

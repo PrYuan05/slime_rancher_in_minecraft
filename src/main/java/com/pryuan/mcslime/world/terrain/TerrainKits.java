@@ -2301,7 +2301,24 @@ public final class TerrainKits {
             double cu = (cell + 0.5) * STONE_LEN, perp = wallPerp(runX, cu);
             double[] g = nearGate(runX, cu);
             if (g != null && Math.abs(cu - g[0]) < 26) perp = g[1];
+            Double rp = riftStraight(runX, cu);
+            if (rp != null) perp = rp;
             return new WallCell(runX, cell, perp, (runX ? z : x) - perp);
+        }
+
+        /** Half-length of the straight stretch of giant wall around the Flutter Gordo's wall (blocks along the run). */
+        static final double RIFT_STRAIGHT_HALF = 60;
+
+        /**
+         * Around the Flutter Gordo's room the giant wall runs straight along x, its inner face flush with the room's
+         * wall face (template z {@link #RIFT_WALL_Z}), so the room's square wall meets it without diagonal jogs.
+         * Returns that section's centre line (z), or null away from the room.
+         */
+        Double riftStraight(boolean runX, double cu) {
+            if (!hasRift() || !runX) return null;
+            double[] c = riftWorld(RIFT_N / 2.0, RIFT_WALL_Z);
+            if (Math.abs(cu - c[0]) > RIFT_STRAIGHT_HALF) return null;
+            return c[1] + WALL_HALF;
         }
 
         /** Where the (wobbling) centre line of the wall crosses the line at run coordinate cu: the other coordinate. */
