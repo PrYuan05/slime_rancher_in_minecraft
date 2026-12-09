@@ -41,6 +41,13 @@ PREVIEW = ROOT / 'build/previews/sr2_icons_{}.png'
 UI = next(p for p in (ROOT, *ROOT.parents) if (p / 'sr2_resource').exists()) / 'sr2_resource/_UI_Export'
 SR2 = UI / '04_Icons_Craft_Resources/Textures/iconCraft'
 N = 16
+RING = (1, 1)   # (白框寬, 深框寬)，格數
+
+
+def use_grid(n, outer_w=1, inner_w=1):
+    """切換格數與框寬（史萊姆 v3 規格：32 格，全套 26 隻同一組框寬）。"""
+    global N, RING
+    N, RING = n, (outer_w, inner_w)
 WHITE = (244, 242, 248, 255)
 EYES = {'birds'}   # 這幾組把原圖的小黑點（眼睛）找回來
 K = {'default': 7, 'radiant_ore': 9, 'dream_bubble': 6, 'lightning_mote': 6}
@@ -114,16 +121,24 @@ def darken(c):
     return (round(r * 255), round(g * 255), round(b * 255), 255)
 
 
+# 貼五官時不要的原圖顏色（例如水窪的青色外緣，靠近眼睛、反光就會被一起貼上）
+FACE_DROP = {'slime_puddle': ['#36D8F4']}
 LAST = {}   # 上一次 convert 的對位（原圖 → 16 格）與五官遮罩，給 256 px 疊五官用
 
 
 # 自動找不到（五官和身體顏色太近、亮五官在暗身體上）或會誤抓（鰭、鬍子）的，改用框：原圖座標比例 (x0, y0, x1, y1)，
 # 框裡和框內主色差很多的像素就是五官（連同反光、舌頭）。
+# 史萊姆 v3：五官框用 32 格座標（x0, y0, x1, y1[, 門檻[, 身體色]]），比照片比例好對
+FACEBOX32 = {
+    # 蜂蜜：兩眼、嘴（自動遮罩把嘴下半的圓漏掉）；蜂巢在 32 格用畫的
+    'slime_honey': [(11.0, 7.8, 13.6, 12.0), (24.8, 9.0, 27.4, 13.2), (19.2, 11.6, 22.8, 17.4)],
+}
 FACEBOX = {
+    'slime_fire': [(0.28, 0.50, 0.38, 0.66), (0.63, 0.50, 0.73, 0.66)],   # 兩眼（自動遮罩漏掉右眼的反光點）
     'slime_batty': [(0.36, 0.36, 0.66, 0.62, 38)],        # 第 5 個數是色差門檻（預設 70）
-    'slime_puddle': [(0.26, 0.28, 0.74, 0.55)],
+    'slime_puddle': [(0.29, 0.36, 0.38, 0.50), (0.67, 0.36, 0.76, 0.50), (0.55, 0.265, 0.67, 0.36)],   # 兩眼＋反光（大框會把頂上的青色邊一起貼上）
     'slime_shadow': [(0.26, 0.26, 0.80, 0.50)],
-    'slime_tarr': [(0.16, 0.22, 0.86, 0.78)],
+    'slime_tarr': [(0.12, 0.05, 0.92, 0.80)],   # 往上到頭頂：頂上的青綠觸手和左上反光也要貼
     'slime_saber': [(0.26, 0.36, 0.85, 0.87, 45, (200, 154, 104))],   # 第 6 個：身體色（嘴套整塊比它深，整塊貼上，左眉才不會落在淺色身體上）
     'slime_hunter': [(0.40, 0.40, 0.98, 0.88)],
     'slime_phosphor': [(0.28, 0.28, 0.76, 0.82)],
@@ -183,7 +198,15 @@ def convert(path, k, eyes=False, noface=False, name=None):
     fm = None
     if noface:
         ys_, xs_ = np.nonzero(A)
-        fm = box_mask(rgb, body, FACEBOX[name]) if name in FACEBOX else face_mask(rgb, body, max(np.ptp(ys_), np.ptp(xs_)))
+        boxes = FACEBOX.get(name)
+        if N == 32 and name in FACEBOX32:   # 32 格座標的框 → 原圖比例
+            hh, ww = A.shape
+            sd = max(np.ptp(ys_), np.ptp(xs_)) + 1
+            oy_ = ys_.min() - (sd - np.ptp(ys_) - 1) / 2
+            ox_ = xs_.min() - (sd - np.ptp(xs_) - 1) / 2
+            boxes = [((ox_ + b[0] * sd / 32) / ww, (oy_ + b[1] * sd / 32) / hh,
+                      (ox_ + b[2] * sd / 32) / ww, (oy_ + b[3] * sd / 32) / hh) + tuple(b[4:]) for b in FACEBOX32[name]]
+        fm = box_mask(rgb, body, boxes) if boxes else face_mask(rgb, body, max(np.ptp(ys_), np.ptp(xs_)))
         body = body & ~fm
     # k-means 色盤（只用本體像素）
     pix = rgb[body].astype(np.uint8)
@@ -200,7 +223,7 @@ def convert(path, k, eyes=False, noface=False, name=None):
     side = max(y1 - y0, x1 - x0)
     s = side / N
     oy, ox = y0 - (side - (y1 - y0)) / 2, x0 - (side - (x1 - x0)) / 2
-    LAST.update(src=src, ox=ox, oy=oy, side=side, face=fm)
+    LAST.update(src=src, ox=ox, oy=oy, side=side, face=fm, name=name)
     sil = np.zeros((N, N), bool)
     cell = np.full((N, N), -1)
     for j in range(N):
@@ -219,11 +242,53 @@ def convert(path, k, eyes=False, noface=False, name=None):
             else:
                 cy, cx = min((ya + yb) // 2, A.shape[0] - 1), min((xa + xb) // 2, A.shape[1] - 1)
                 cell[j, i] = idx[iy[cy, cx], ix[cy, cx]]
+    noring = np.zeros((N, N), bool)
+    halo = np.zeros((N, N), bool)       # 配件外面長出來的那圈：一律是白框
+    drawn = np.zeros((N, N), bool)
+    base = None                         # 清掉之後、加配件之前的身體：配件預設畫在身體後面
+    for shp in PRE32.get(name, []) if N == 32 else []:
+        if shp['k'] == 'clear':         # 先拿掉自動轉出來、形狀不對的配件（顏色接近者）
+            near = np.zeros(len(pal), bool) | (not shp.get('cols'))
+            for h in shp.get('cols') or []:
+                near |= np.sqrt(((pal - hx(h)[:3]) ** 2).sum(axis=1)) < 60
+            x0, y0, x1, y1 = shp.get('box', (0, 0, N, N))
+            inbox = np.zeros((N, N), bool)
+            inbox[y0:y1, x0:x1] = True
+            sil &= ~(near[np.clip(cell, 0, None)] & (cell >= 0) & inbox)
+            continue
+        # 先把配件（燈桿、燈籠…）畫進剪影，再算白框／深框，框才會包住整個配件
+        if base is None:
+            base = sil.copy()
+        on = shape_cells(shp)
+        if 'ymax' in shp:               # 只畫上半（例如頭頂的圓頂）
+            on[shp['ymax']:] = False
+        drawn |= on
+        pal = np.vstack([pal, hx(shp['col'])[:3]])
+        grown = ndimage.binary_dilation(on, iterations=RING[0])   # 白框畫在配件外面，配件本身不被框吃掉
+        new = grown & ~sil
+        halo |= new & ~on
+        sil |= grown
+        cell[new] = len(pal) - 1
+        cell[on & (new | ~base | bool(shp.get('over')))] = len(pal) - 1
+        if shp.get('noring'):
+            noring |= on
+    halo &= ~drawn
     pad = np.pad(sil, 1)
     nb_out = ~pad[:-2, 1:-1] | ~pad[2:, 1:-1] | ~pad[1:-1, :-2] | ~pad[1:-1, 2:]
     outer = sil & nb_out
-    po = np.pad(outer, 1)
-    inner = sil & ~outer & (po[:-2, 1:-1] | po[2:, 1:-1] | po[1:-1, :-2] | po[1:-1, 2:])
+
+    def grow(ring, inside):
+        pr = np.pad(ring, 1)
+        return inside & (pr[:-2, 1:-1] | pr[2:, 1:-1] | pr[1:-1, :-2] | pr[1:-1, 2:])
+
+    for _ in range(RING[0] - 1):
+        outer = outer | grow(outer, sil & ~outer)
+    outer |= halo & ~noring
+    inner = grow(outer, sil & ~outer)
+    for _ in range(RING[1] - 1):
+        inner = inner | grow(inner, sil & ~outer & ~inner)
+    inner &= ~noring                    # 發光的配件只加白框、不加深框
+    outer &= ~noring
     core = sil & ~outer & ~inner
     # 孤兒像素（保留最亮的反光色）
     lum = pal @ np.array([0.299, 0.587, 0.114])
@@ -260,7 +325,7 @@ def convert(path, k, eyes=False, noface=False, name=None):
             c = tuple(int(v) for v in pal[cell[j, i]]) + (255,)
             if inner[j, i]:
                 near = [cell[b, a] for b in range(max(0, j - 2), min(N, j + 3)) for a in range(max(0, i - 2), min(N, i + 3))
-                        if sil[b, a] and not outer[b, a] and cell[b, a] not in light]
+                        if sil[b, a] and not outer[b, a] and not noring[b, a] and cell[b, a] not in light]
                 if near:
                     c = tuple(int(v) for v in pal[np.bincount(near).argmax()]) + (255,)
                 c = darken(c)
@@ -268,6 +333,12 @@ def convert(path, k, eyes=False, noface=False, name=None):
     for i, j, col in dots:   # 眼睛常貼在頭的邊上，落在深框也畫（白框不畫）
         if 0 <= i < N and 0 <= j < N and sil[j, i] and not outer[j, i]:
             im.putpixel((i, j), col)
+    if N == 32:                         # 白框上的 1 格缺口（三面以上是白框）補白
+        for j in range(1, N - 1):
+            for i in range(1, N - 1):
+                if im.getpixel((i, j))[3] == 0 and sum(im.getpixel(q) == WHITE for q in
+                                                       ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1))) >= 3:
+                    im.putpixel((i, j), WHITE)
     return im, core
 
 
@@ -426,10 +497,225 @@ FULL = {
 }
 
 
-def compose256(im16, core, Z=16):
+def disc(im, cx, cy, r, rings):
+    """在已有的身體上畫圓（白框不動）：rings = [(半徑, 色)…] 由內往外，例如發光的燈籠。"""
+    w = im.size[0]
+    for y in range(w):
+        for x in range(w):
+            c = im.getpixel((x, y))
+            if c[3] == 0 or c == WHITE:
+                continue
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if d <= r:
+                im.putpixel((x, y), hx(next(col for rr, col in rings if d <= rr)))
+    return im
+
+
+def angler_stalk(im):
+    """鮟鱇燈桿：自動轉出的淺藍一大片改回身體色，只留一條 1 格寬的淺藍斜線（從燈往右下）。"""
+    for y in range(8, 19):
+        for x in range(0, 15):
+            if im.getpixel((x, y))[:3] == (0x73, 0xB6, 0xE8):
+                im.putpixel((x, y), hx('#319EE9'))
+    # 逐格手修（32 格座標）：燈右邊接背鰭的深框，燈旁一小塊淺藍（燈桿）
+    rows = {12: (8, 'aa'), 13: (8, 'iia'), 14: (8, 'iic'), 15: (9, 'i'), 24: (6, 'h')}
+    col = {'W': WHITE, 'a': hx('#060946'), 'h': hx('#082262'), 'b': hx('#1E4FA7'), 'c': hx('#319EE9'), 'i': hx('#73B6E8')}
+    for y, (x0, cs) in rows.items():
+        for i, ch in enumerate(cs):
+            im.putpixel((x0 + i, y), col[ch])
+    return im
+
+
+def recolor(im, mapping):
+    """把某些顏色整個換掉：mapping = {'#舊': '#新'}。"""
+    m = [(np.array(hx(a)[:3]), hx(b)) for a, b in mapping.items()]
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            c = im.getpixel((x, y))
+            if c[3] and c != WHITE:
+                for a, b in m:          # 色盤每次分群會差幾個數值，用距離比
+                    if np.abs(np.array(c[:3]) - a).sum() < 30:
+                        im.putpixel((x, y), b)
+                        break
+    return im
+
+
+def lucky_coin(im, cx=16.3, cy=7.1, r=6.2):
+    """招財貓頭上的金幣：圓形、1 格外緣（右下較深，和身體分開），左上半亮、右下半橘，中間一個淺色的 n。"""
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            c = im.getpixel((x, y))
+            if c[3] == 0 or c == WHITE:
+                continue
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > r:
+                continue
+            if d > r - 1.0:
+                col = '#B86E10' if dx + dy > 1.5 else '#E2961E'
+            elif 13 <= x <= 19 and 4 <= y <= 10 and (x in (13, 14, 18, 19) and y >= 5 or y in (4, 5) and 14 <= x <= 18):
+                col = '#FFE584'
+            else:
+                col = '#FFC84A' if dx + dy < 0 else '#F5A82A'
+            im.putpixel((x, y), hx(col))
+    return im
+
+
+def flat_core(im, col):
+    """深框以內整片塗成同一個身體色（花紋全部由原圖在 256 貼上時，用來清掉 32 格裡的雜點）。"""
+    w, h = im.size
+    out = im.copy()
+    for y in range(h):
+        for x in range(w):
+            c = im.getpixel((x, y))
+            if c[3] == 0 or c == WHITE:
+                continue
+            nb = [im.getpixel((x + dx, y + dy)) if 0 <= x + dx < w and 0 <= y + dy < h else (0, 0, 0, 0)
+                  for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if not any(q[3] == 0 or q == WHITE for q in nb):
+                out.putpixel((x, y), hx(col))
+    return out
+
+
+def ring_color(im, col):
+    """深框（緊貼白框的那圈）整圈改成同一個顏色，例如暗影的灰色煙邊。"""
+    w, h = im.size
+    out = im.copy()
+    for y in range(h):
+        for x in range(w):
+            c = im.getpixel((x, y))
+            if c[3] == 0 or c == WHITE:
+                continue
+            nb = [im.getpixel((x + dx, y + dy)) if 0 <= x + dx < w and 0 <= y + dy < h else (0, 0, 0, 0)
+                  for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if any(q[3] == 0 or q == WHITE for q in nb):
+                out.putpixel((x, y), hx(col))
+    return out
+
+
+# 史萊姆 v3（32 格）逐隻確認時的手修：名稱 → 函式(im) 。座標是 32 格。
+TOUCH32 = {
+    # 爆炸：框上的棕色雜點（黃色裂紋碰到框時壓暗出來的）改回深框色，輪廓維持圓
+    'slime_boom': lambda im: recolor(im, {'#6B3D10': '#510629'}),
+    # 招財貓：金幣自動轉出來是一塊方方的黃 → 照原圖畫成圓幣（外緣、亮暗兩半、中間的 n）
+    'slime_lucky': lambda im: lucky_coin(im),
+    # 焦油：身體裡的雜點（觸手、紋路的碎片）統一成身體色；觸手和五官由原圖在 256 貼上
+    'slime_tarr': lambda im: flat_core(im, '#262C39'),
+    # 暗影：原圖白框裡是一圈灰色煙邊 → 深框整圈用灰；身體裡零散的灰格改回身體暗色
+    'slime_shadow': lambda im: ring_color(recolor(im, {'#6D7483': '#152036'}), '#5C6273'),
+    # 水窪：邊上零散的青色格（原圖青色外緣被框吃剩的碎點）改回身體色；兩種深框色統一
+    'slime_puddle': lambda im: recolor(im, {'#36D8F4': '#0580BD', '#083C66': '#06214F'}),
+    # 鮟鱇：燈籠自動轉成帶棕框的黃楔形 → 圓的發光球（外圈金黃、中間淺黃、正中央近白）
+    'slime_angler': lambda im: angler_stalk(disc(im, 5.0, 14.0, 3.4, [(1.1, '#FFFBE0'), (2.0, '#FFF0A0'), (3.4, '#F6CF3A')])),
+}
+
+
+def shape_cells(shp, ss=8):
+    """配件形狀在 N 格上（覆蓋 ≥ 50% 的格子）：line [(x, y)…] 寬 w，或 disc (cx, cy, r)。座標是格。"""
+    if shp['k'] == 'mask':              # 已經算好的格子
+        return shp['on'].copy()
+    if shp['k'] == 'rows':              # 逐列指定：{y: (x0, x1)}，含兩端
+        on = np.zeros((N, N), bool)
+        for y, (x0, x1) in shp['rows'].items():
+            on[y, x0:x1 + 1] = True
+        return on
+    m = Image.new('L', (N * ss, N * ss), 0)
+    d = ImageDraw.Draw(m)
+    if shp['k'] == 'line':
+        d.line([(x * ss, y * ss) for x, y in shp['p']], fill=255, width=int(shp['w'] * ss), joint='curve')
+    elif shp['k'] == 'poly':
+        d.polygon([(x * ss, y * ss) for x, y in shp['p']], fill=255)
+    elif shp['k'] == 'ell':             # (cx, cy, rx, ry[, 角度°，順時針])
+        cx, cy, rx, ry = shp['c'][:4]
+        t = np.radians(shp['c'][4] if len(shp['c']) > 4 else 0)
+        pts = [(cx + rx * np.cos(u) * np.cos(t) - ry * np.sin(u) * np.sin(t),
+                cy + rx * np.cos(u) * np.sin(t) + ry * np.sin(u) * np.cos(t)) for u in np.linspace(0, 2 * np.pi, 48)]
+        d.polygon([(x * ss, y * ss) for x, y in pts], fill=255)
+    else:
+        cx, cy, r = shp['c']
+        d.ellipse([(cx - r) * ss, (cy - r) * ss, (cx + r) * ss, (cy + r) * ss], fill=255)
+    return np.asarray(m.resize((N, N), Image.BOX)) >= 128
+
+
+def pix(at, rows, cols, **kw):
+    """逐格手畫的配件：rows 是字串（'.' 不畫），cols = {字元: 色}；每個顏色變成一個 mask 配件。"""
+    x0, y0 = at
+    out = []
+    for ch, col in cols.items():
+        on = np.zeros((32, 32), bool)
+        for j, r in enumerate(rows):
+            for i, c in enumerate(r):
+                if c == ch:
+                    on[y0 + j, x0 + i] = True
+        out.append(dict(k='mask', on=on, col=col, over=True, **kw))
+    return out
+
+
+# 史萊姆 v3（32 格）：算框之前先加進剪影的配件
+PRE32 = {
+    # 蜂蜜：左下那顆圓的蜜滴（黃外圈、橘心），先畫進輪廓，白框包在外面
+    # 頭頂蜂巢：逐格畫三塊蠟塊（L 頂面、H 頂面亮處、D 側面、S 塊與塊之間的深接縫）；兩眼上方讓開，不和眼睛重疊，凸出頭頂，白框包在外面
+    'slime_honey': pix((11, 2), [
+        '.LLLLLL.........',
+        'LHHLLLLSLLLL....',
+        'LHLLLLLSHHLLLL..',
+        'LLLLLLLSHLLLLLL.',
+        'DDDDDDSSSSSSSLLL',
+        '...DDSHHLLLLLSDD',
+        '.....SHLLLLLLS..',
+        '......LLLLLLLS..',
+        '.......DDDDDDDD.',
+        '........DDDDD...',
+    ], {'L': '#905838', 'H': '#A76C48', 'D': '#683820', 'S': '#42200F'}, noring=True) + [
+                    dict(k='rows', rows={25: (4, 6), 26: (3, 7), 27: (3, 7), 28: (3, 7), 29: (4, 6)}, col='#F6A91C', noring=True, over=True),
+                    dict(k='rows', rows={26: (4, 6), 27: (4, 6), 28: (4, 6)}, col='#C9681E', noring=True, over=True)],
+    # 超能：左邊那圈黃色光暈和左上的淡黃火焰（自動轉換時左側凹進去）→ 光暈畫成包住身體的橢圓，火焰用兩道粗線
+    'slime_hyper': [dict(k='ell', c=(16.2, 17.0, 13.8, 12.4), col='#FFE52B'),
+                    dict(k='line', p=[(2.4, 2.6), (4.8, 5.2), (7.8, 7.6)], w=2.8, col='#FAEB95'),
+                    dict(k='line', p=[(2.6, 7.4), (3.6, 9.6), (4.6, 11.4)], w=2.4, col='#FFE52B'),
+                    # 淡黃火舌疊在光暈上面，看得出一道道往左上飄
+                    dict(k='line', p=[(3.4, 3.6), (5.4, 5.6), (8.4, 6.8)], w=1.4, col='#FFF6C0', over=True),
+                    dict(k='line', p=[(3.6, 7.6), (4.4, 10.4)], w=1.2, col='#FFF6C0', over=True)],
+    # 火焰：右上的小火花自動轉出來是空心白圈 → 清掉，畫成實心橘色小球，白框包在外面
+    'slime_fire': [dict(k='clear', box=(17, 0, 25, 6)),
+                   dict(k='rows', rows={2: (20, 21), 3: (19, 22), 4: (19, 22), 5: (20, 21)}, col='#F7780D', noring=True, over=True),
+                   dict(k='ell', c=(20.6, 15.2, 1.6, 0.8, -10), col='#FFD9DC', over=True)],   # 身體右上的反光
+    # 劍齒：兩根獠牙尖凸出身體底邊（原圖白框也跟著鼓出來），先畫進輪廓，256 再貼原圖獠牙
+    'slime_saber': [dict(k='ell', c=c, col='#E3B58E', noring=True, over=True)
+                    for c in ((15.1, 26.3, 1.0, 1.9, -8), (23.2, 25.4, 1.0, 1.7, -4))] + [
+        dict(k='ell', c=(19.6, 7.3, 1.6, 0.9, -12), col='#FBF1E4', over=True)],   # 頭頂反光（原圖是一顆橢圓）
+    # 焦油：左下的小泡泡（原圖有，自動轉換時被框吃掉）
+    'slime_tarr': [dict(k='ell', c=(3.6, 26.4, 2.3, 1.7), col='#262C39', noring=True, over=True)],
+    # 纏藤：自動轉出的花瓣是一整塊黃帽子 → 清掉，照原圖一片片畫（淺黃／橘黃交錯，疊在一起，外圈照常有深框）
+    'slime_tangle': [dict(k='clear', cols=['#FFC22E', '#FFE45A', '#F5B82E', '#FFD84A', '#7A4A14', '#8A5A1A'], box=(0, 0, 32, 19))] + [
+        dict(k='ell', c=c, col=col, over=True) for c, col in (
+            ((6.0, 11.2, 3.8, 1.6, 10), '#FFE45A'),
+            ((5.8, 9.0, 4.8, 1.8, 5), '#FFC22E'),
+            ((6.8, 7.0, 4.8, 2.1, 8), '#FFE45A'),
+            ((24.4, 15.0, 3.0, 1.8, 20), '#FFE45A'),
+            ((26.0, 12.6, 5.2, 2.0, 15), '#FFC22E'),
+            ((25.4, 9.6, 4.4, 2.2, 8), '#FFE45A'),
+            ((15.6, 5.8, 6.6, 4.2, 0), '#FFC22E'))] + [
+        # 頭頂圓頂：深綠一圈（原圖頭頂那條深綠）＋身體綠，蓋在花瓣前面
+        dict(k='ell', c=(14.8, 17.8, 10.0, 10.2), col='#15A863', over=True, ymax=14),
+        dict(k='ell', c=(14.8, 18.8, 10.0, 10.2), col='#26D083', over=True, ymax=14),
+        dict(k='ell', c=(19.0, 11.3, 1.2, 1.0), col='#FCF7D9', over=True)],   # 反光
+    # 暗影：灰色煙球（左上兩顆、頭頂兩顆、右邊兩顆），框算之前先加，白框包在外面
+    'slime_shadow': [dict(k='disc', c=c, col='#5C6273', noring=True, over=True)
+                     for c in ((6.6, 4.8, 2.1), (3.9, 8.0, 1.8), (11.2, 3.8, 1.8), (16.0, 3.3, 1.8),
+                               (27.6, 10.6, 2.0), (29.4, 14.4, 1.6))],
+    'slime_angler': [dict(k='clear', cols=['#6B5639', '#6B5030', '#FEF6B1'], box=(0, 0, 10, 20)),
+                     dict(k='rows', rows={11: (3, 6), 12: (2, 7), 13: (2, 7), 14: (2, 7), 15: (2, 7), 16: (3, 6)}, col='#FFF0A0', noring=True, over=True),
+                     # 燈下面的右鰭（深藍、只有白框）：原本 3 格寬，被兩圈框吃光
+                     dict(k='rows', rows={20: (4, 5), 21: (3, 6), 22: (3, 6), 23: (3, 6), 24: (4, 5)}, col='#1E4FA7', noring=True, over=True)],
+}
+
+
+def compose256(im16, core, Z=None):
     """16 px 身體放大 16 倍（每格 16×16 實心），再把原圖的五官照同一個對位縮到 256 px 疊上去，位置和形狀照原圖。
     五官貼在白框以內（可以蓋到深框），邊緣用遮罩硬切（不留半透明），看起來是貼紙上的五官。"""
-    big = im16.resize((N * Z, N * Z), Image.NEAREST)
+    Z = Z or 256 // im16.size[0]
+    big = im16.resize((im16.size[0] * Z, im16.size[1] * Z), Image.NEAREST)
     fm = LAST.get('face')
     if fm is None or not fm.any():
         return big
@@ -440,7 +726,11 @@ def compose256(im16, core, Z=16):
     a16 = np.asarray(im16)   # 深框也可以蓋（眼睛常貼著輪廓），白框不蓋
     keep = (a16[..., 3] > 0) & ~np.all(a16 == np.array(WHITE), axis=2)
     inside = Image.fromarray((keep * 255).astype(np.uint8), 'L').resize(big.size, Image.NEAREST)
-    mask = Image.fromarray(((np.asarray(mask) > 127) & (np.asarray(inside) > 0)).astype(np.uint8) * 255, 'L')
+    ok = (np.asarray(mask) > 127) & (np.asarray(inside) > 0)
+    fa = np.asarray(face.convert('RGBA'))[..., :3].astype(int)
+    for h in FACE_DROP.get(LAST.get('name'), []):
+        ok &= np.abs(fa - hx(h)[:3]).sum(axis=2) > 90
+    mask = Image.fromarray(ok.astype(np.uint8) * 255, 'L')
     big.paste(face.convert('RGBA'), (0, 0), mask)
     return big
 
@@ -541,6 +831,8 @@ def main():
     args = sys.argv[1:]
     which = args[args.index('--set') + 1] if '--set' in args else 'craft'
     want = [a for a in args if not a.startswith('--') and a != which]
+    if which == 'slimes':               # 史萊姆 v3 規格：32 格身體，白框 2、深框 1（使用者選定，全套一致）
+        use_grid(32, 2, 1)
     src = icons(which)
     names = want or list(src)
     res = {}
@@ -552,6 +844,8 @@ def main():
             res[n] = face(res[n], core, FACE[n])
         if n in FULL:
             res[n] = full(n)
+        if smooth and n in TOUCH32:
+            res[n] = TOUCH32[n](res[n])
         if smooth:
             res[n] = compose256(res[n], core)
     cols = 4
