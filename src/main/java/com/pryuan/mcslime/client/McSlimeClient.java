@@ -201,6 +201,8 @@ public class McSlimeClient {
         com.pryuan.mcslime.client.render.SRChickenRenderer.ADULT_LAYERS.forEach((variant, layer) ->
                 event.registerLayerDefinition(layer,
                         () -> com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel.createLayer(variant)));
+        event.registerLayerDefinition(com.pryuan.mcslime.client.render.SRChickenRenderer.CHICKADOO_LAYER,
+                com.pryuan.mcslime.client.render.SRChickenRenderer::createChickadooLayer);
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

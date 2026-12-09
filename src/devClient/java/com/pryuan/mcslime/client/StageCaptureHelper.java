@@ -110,7 +110,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacpack(server));
             } else if ("review_chickens".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioAllChickens(server));
-            } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)) {
+            } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)
+                    || "review_chickadoo".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioHen(server));
             } else if ("review_toys".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioToys(server));
@@ -225,7 +226,8 @@ public final class StageCaptureHelper {
             tickStageVacpack(mc, server, t);
         } else if ("review_chickens".equals(CAPTURE_STAGE)) {
             tickStageAllChickens(mc, server, t);
-        } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)) {
+        } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)
+                || "review_chickadoo".equals(CAPTURE_STAGE)) {
             tickStageHen(mc, server, t);
         } else if ("review_toys".equals(CAPTURE_STAGE)) {
             tickStageToys(mc, server, t);
@@ -2465,7 +2467,8 @@ public final class StageCaptureHelper {
         }
     }
 
-    // SR2 圓胖雞的審核：review_hen＝雞雞在中間、後面放公雞；review_roostro＝公雞在中間、後面放雞雞；粉紅史萊姆比大小
+    // SR2 圓胖雞的審核：review_hen＝雞雞在中間、後面放公雞；review_roostro＝公雞在中間、後面放雞雞；
+    // review_chickadoo＝小雞在中間、後面放雞雞；粉紅史萊姆比大小
     private static void setupStudioHen(IntegratedServer server) {
         ServerLevel level = server.overworld();
         for (Entity e : level.getAllEntities()) {
@@ -2473,9 +2476,11 @@ public final class StageCaptureHelper {
         }
         groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
         boolean rooster = "review_roostro".equals(CAPTURE_STAGE);
+        boolean chick = "review_chickadoo".equals(CAPTURE_STAGE);
         spawnReviewChicken(level, rooster ? com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO
+                : chick ? com.pryuan.mcslime.entity.chicken.SRChickenEntity.CHICKADOO
                 : com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, 0.0, 0.0);
-        spawnReviewChicken(level, rooster ? com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN
+        spawnReviewChicken(level, rooster || chick ? com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN
                 : com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO, 1.4, -2.5);
         BaseSlimeEntity pink = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
         if (pink != null) {
@@ -2489,8 +2494,9 @@ public final class StageCaptureHelper {
     }
 
     private static void tickStageHen(Minecraft mc, IntegratedServer server, int t) {
-        String pre = "review_roostro".equals(CAPTURE_STAGE) ? "roostro_" : "hen_";
-        double k = "review_roostro".equals(CAPTURE_STAGE) ? 1.3 : 1.0;   // the rooster is taller: step back
+        boolean chick = "review_chickadoo".equals(CAPTURE_STAGE);
+        String pre = "review_roostro".equals(CAPTURE_STAGE) ? "roostro_" : chick ? "chickadoo_" : "hen_";
+        double k = "review_roostro".equals(CAPTURE_STAGE) ? 1.3 : chick ? 0.7 : 1.0;   // rooster taller, chick smaller
         if (t == 18) {
             setTime(server, 6000);
             setCamera(server, 0.5, groundY - 1.15, 0.5 + (3.0 - 0.5) * k, 180.0F, 5.0F);

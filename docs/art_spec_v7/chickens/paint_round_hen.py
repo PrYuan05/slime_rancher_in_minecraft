@@ -323,6 +323,84 @@ def paint_roostro():
     return t.im
 
 
+# ---------------------------------------------------------------- Chickadoo (32x32)
+CHICK = [hx('#C97E36'), hx('#DE9645'), hx('#EDA758'), hx('#F5BC72')]      # dark .. light
+CHICK_LO = [hx('#B96F2C'), hx('#CF863B'), hx('#E0974A'), hx('#EAA95E')]
+WATTLE_DROP = hx('#B66F27')
+EYE_RING = hx('#FAF2E4')
+C_TUFT = ['.O.O',
+          'OOOO',
+          'OOOo']
+C_TAIL = ['..O',
+          '.OO',
+          'OOo']
+C_WING = ['OOO.',
+          'OOOO',
+          '.OoO']
+C_WATTLE = ['B',
+            'B']
+# body boxes: (u, v, w, h, d, model y0)
+CHICK_BOXES = [(0, 0, 6, 4, 6, 18), (0, 10, 4, 1, 4, 17), (16, 10, 4, 1, 4, 22)]
+
+
+def chick_tone(ch):
+    return {'O': CHICK[2], 'o': CHICK[1], 'B': WATTLE_DROP}[ch]
+
+
+def put_chick_shape(t, x0, y0, shape, mirror):
+    for y, row in enumerate(shape):
+        for x, ch in enumerate(row[::-1] if mirror else row):
+            if ch != '.':
+                t.px(x0 + x, y0 + y, chick_tone(ch))
+
+
+def chick_color(y, k):
+    tones = CHICK_LO if y >= 21 else CHICK
+    return tones[3] if k < 0.14 else tones[1] if k > 0.90 else tones[2]
+
+
+def chick_eye(t, x0, y0, col, front=False):
+    """Big eye with a thin pale ring (SR2 chicks have no red ring): 2x2 dark at the front corner.
+    The front face only gets the lid row above, so the two eyes don't read as goggles."""
+    ring = [(0, 0), (1, 0)] if front else [(0, 0), (1, 0), (2, 1), (2, 2)]
+    for c, rr in ring:
+        t.px(col(c), y0 + rr, EYE_RING)
+    for c, rr in [(0, 1), (1, 1), (0, 2), (1, 2)]:
+        t.px(col(c), y0 + rr, EYE)
+
+
+def paint_chickadoo():
+    t = Tex(32, 32)
+    for k, (u, v, w, h, d, y0) in enumerate(CHICK_BOXES):
+        f = faces(u, v, w, h, d)
+        for name, (x0, yy0, fw, fh) in f.items():
+            for j in range(fh):
+                for i in range(fw):
+                    y = y0 if name == 'top' else y0 + h if name == 'bottom' else y0 + j + 0.5
+                    t.px(x0 + i, yy0 + j, chick_color(y, hsh(800 + k, x0 + i, yy0 + j) % 1000 / 1000))
+    hd = faces(0, 15, 7, 4, 3)
+    for name, r in hd.items():
+        down(t, r, CHICK, 830 + len(name), light=0.14, dark=0.08)
+    x0, y0, w, h = hd['right']
+    chick_eye(t, x0, y0, lambda c: x0 + w - 1 - c)
+    x0, y0, w, h = hd['left']
+    chick_eye(t, x0, y0, lambda c: x0 + c)
+    x0, y0, w, h = hd['front']
+    chick_eye(t, x0, y0, lambda c: x0 + c, front=True)
+    chick_eye(t, x0, y0, lambda c: x0 + w - 1 - c, front=True)
+    t.px(x0 + 1, y0 + 1, GLINT)
+    t.px(x0 + w - 2, y0 + 1, GLINT)
+    for (u, v, d, h, shape) in [(30, 0, 1, 2, C_WATTLE), (24, 2, 3, 3, C_TAIL), (20, 15, 4, 3, C_TUFT), (0, 22, 4, 3, C_WING)]:
+        put_chick_shape(t, u, v + d, shape, mirror=True)
+        put_chick_shape(t, u + d, v + d, shape, mirror=False)
+    for name, r in faces(24, 0, 2, 1, 1).items():                 # beak 2x1x1
+        t.rect(r, ORANGE[3] if name == 'top' else ORANGE[1] if name == 'bottom' else ORANGE[2])
+    for name, r in faces(8, 22, 1, 1, 1).items():                 # legs
+        t.rect(r, ORANGE[1])
+    t.rect((14, 22, 2, 2), ORANGE[2])                               # feet (flat planes, both sides)
+    return t.im
+
+
 def write(name, im, preview_scale):
     dst = os.path.join(OUT, name + '.png')
     os.makedirs(BACKUP, exist_ok=True)
@@ -337,11 +415,13 @@ def write(name, im, preview_scale):
 
 
 def main():
-    which = sys.argv[1:] or ['hen_hen', 'roostro']
+    which = sys.argv[1:] or ['hen_hen', 'roostro', 'chickadoo']
     if 'hen_hen' in which:
         write('hen_hen', paint(), 8)
     if 'roostro' in which:
         write('roostro', paint_roostro(), 6)
+    if 'chickadoo' in which:
+        write('chickadoo', paint_chickadoo(), 16)
 
 
 if __name__ == '__main__':
