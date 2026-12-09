@@ -4,7 +4,6 @@ import com.pryuan.mcslime.world.archipelago.SeaFog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -35,7 +34,7 @@ public class SeaFogLampBlock extends Block {
         if (level instanceof ServerLevel sl) {
             boolean on = SeaFog.toggle(sl);
             player.sendOverlayMessage(Component.translatable(on ? "message.mcslime.sea_fog.on" : "message.mcslime.sea_fog.off"));
-            sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, on ? 0.8F : 1.3F);
+            sl.playSound(null, pos, (on ? com.pryuan.mcslime.registry.McSlimeSounds.SEA_FOG_LAMP_ON : com.pryuan.mcslime.registry.McSlimeSounds.SEA_FOG_LAMP_OFF).get(), SoundSource.BLOCKS, 0.9F, 1.0F);
         }
         return InteractionResult.SUCCESS;
     }

@@ -5,7 +5,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -65,7 +64,7 @@ public class RadiantProjectorBlock extends Block implements TallPrismaDevice {
         if (!level.isClientSide()) {
             Direction next = state.getValue(FACING).getClockWise();
             level.setBlock(pos, state.setValue(FACING, next), 3);
-            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 1.3F);
+            level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.RADIANT_PROJECTOR_ROTATE.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         }
         return InteractionResult.SUCCESS;
     }

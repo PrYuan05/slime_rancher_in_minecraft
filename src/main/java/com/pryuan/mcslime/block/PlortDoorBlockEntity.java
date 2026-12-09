@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -44,7 +43,7 @@ public class PlortDoorBlockEntity extends BlockEntity {
         if (state.getValue(PlortDoorBlock.OPEN) != unlocked) {
             sl.setBlock(pos, state.setValue(PlortDoorBlock.OPEN, unlocked), 3);
             if (unlocked) {
-                sl.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.75F);
+                sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_DOOR_OPEN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
     }

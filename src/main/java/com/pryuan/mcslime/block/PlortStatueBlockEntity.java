@@ -12,7 +12,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -89,7 +88,7 @@ public class PlortStatueBlockEntity extends BlockEntity {
         if (state.hasProperty(PlortStatueBlock.ACTIVATED)) {
             sl.setBlock(worldPosition, state.setValue(PlortStatueBlock.ACTIVATED, true), 3);
         }
-        sl.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.25F);
+        sl.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.PLORT_STATUE_ACTIVATE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD,
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
                 16, 0.3, 0.35, 0.3, 0.05);
