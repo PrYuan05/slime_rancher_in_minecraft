@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/sr2_sand"
-    }
+    "": [
+      {
+        "model": "mcslime:block/sr2_sand"
+      },
+      {
+        "model": "mcslime:block/sr2_sand_v1"
+      },
+      {
+        "model": "mcslime:block/sr2_sand_v2"
+      },
+      {
+        "model": "mcslime:block/sr2_sand_v3"
+      }
+    ]
   }
 }

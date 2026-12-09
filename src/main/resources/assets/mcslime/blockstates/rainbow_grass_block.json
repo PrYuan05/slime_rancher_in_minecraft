@@ -5,16 +5,13 @@
         "model": "mcslime:block/rainbow_grass_block"
       },
       {
-        "model": "mcslime:block/rainbow_grass_block",
-        "y": 90
+        "model": "mcslime:block/rainbow_grass_block_v1"
       },
       {
-        "model": "mcslime:block/rainbow_grass_block",
-        "y": 180
+        "model": "mcslime:block/rainbow_grass_block_v2"
       },
       {
-        "model": "mcslime:block/rainbow_grass_block",
-        "y": 270
+        "model": "mcslime:block/rainbow_grass_block_v3"
       }
     ],
     "snowy=true": {

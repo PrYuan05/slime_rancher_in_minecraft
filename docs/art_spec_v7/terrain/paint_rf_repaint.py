@@ -139,9 +139,27 @@ def hshare(idx: np.ndarray, rng: random.Random, p=0.45, mask=None, keep=(), max_
     return out
 
 
-def wrapd(a: float, b: float, n=N) -> float:
+def wrapd(a: float, b: float, n=None) -> float:
+    n = n or N
     d = (a - b) % n
     return d - n if d > n / 2 else d
+
+
+def edge_roll(im: Image.Image) -> Image.Image:
+    """Shift a torus-painted texture so no strong feature sits on the tile edge (the edge must not be the strongest
+    line in the picture, or the block grid shows). Shifting a seamless texture changes nothing else."""
+    a = np.array(im.convert('RGBA'))
+    best = None
+    for dy in range(a.shape[0]):
+        for dx in range(a.shape[1]):
+            r = np.roll(a, (dy, dx), (0, 1))
+            L = r[..., :3].astype(float) @ [.2126, .7152, .0722]
+            sh = np.abs(L[:, -1] - L[:, 0]).mean() / (np.percentile(np.abs(np.diff(L, axis=1)).mean(axis=0), 90) + 1e-6)
+            sv = np.abs(L[-1, :] - L[0, :]).mean() / (np.percentile(np.abs(np.diff(L, axis=0)).mean(axis=1), 90) + 1e-6)
+            sc = max(sh, sv) + 0.001 * (abs(dx) + abs(dy))
+            if best is None or sc < best[0]:
+                best = (sc, r)
+    return Image.fromarray(best[1], 'RGBA')
 
 
 # ---------------------------------------------------------------- rocks
@@ -215,7 +233,8 @@ def plates(seed: int) -> np.ndarray:
 
 # ---------------------------------------------------------------- soil / sand / sandstone (palettes of the current art)
 def palette_of(name: str, k: int):
-    im = Image.open(OUT / f'{name}.png').convert('RGB').crop((0, 0, 16, 16))
+    src = Path(__file__).resolve().parent / 'sources' / f'{name}_original.png'   # the pre-repaint art: reruns give the same result
+    im = Image.open(src if src.exists() else OUT / f'{name}.png').convert('RGB').crop((0, 0, 16, 16))
     q = im.quantize(k, method=Image.Quantize.MEDIANCUT)
     pal = q.getpalette()[:k * 3]
     cols = sorted({tuple(pal[i * 3:i * 3 + 3]) for i in range(k)}, key=lambda c: .2126 * c[0] + .7152 * c[1] + .0722 * c[2])
@@ -253,20 +272,20 @@ def blobs(seed: int, base: int, spots, size=(2, 5), rows=(1, 2)) -> np.ndarray:
 SAND = hs(['#a8927a', '#bba58c', '#c9b49b', '#d3c0a7', '#ddcbb3', '#e7d8c2'], 15, warm=12.0, cold=10.0)   # current hue, a touch greyer-pink (envSand01B)
 
 
-def sand() -> Image.Image:
-    idx = blobs(31, 3, [(2, 14), (4, 13), (1, 4), (5, 3)], size=(2, 4))
+def sand(seed=31) -> Image.Image:
+    idx = blobs(seed, 3, [(2, 14), (4, 13), (1, 4), (5, 3)], size=(2, 4))
     # each dark grain sits under a lit one (ripple)
     return render(deorphan(idx), SAND)
 
 
-def sandstone_top() -> Image.Image:
-    idx = blobs(32, 3, [(2, 13), (4, 13), (5, 3), (1, 2)], size=(2, 4))
+def sandstone_top(seed=32) -> Image.Image:
+    idx = blobs(seed, 3, [(2, 13), (4, 13), (5, 3), (1, 2)], size=(2, 4))
     return render(deorphan(idx), SAND)
 
 
-def sandstone_side() -> Image.Image:
-    rng = random.Random(33)
-    idx = blobs(34, 3, [(2, 8), (4, 8)], size=(3, 6), rows=(1, 1))
+def sandstone_side(seed=33) -> Image.Image:
+    rng = random.Random(seed)
+    idx = blobs(seed + 1, 3, [(2, 8), (4, 8)], size=(3, 6), rows=(1, 1))
     for x in range(N):                        # compacted cap: rows 0-2 light, seam at 3
         idx[0, x] = 5 if rng.random() < .6 else 4
         idx[1, x] = 4; idx[2, x] = 4 if rng.random() < .7 else 3
@@ -309,7 +328,7 @@ def coral(seed: int, pores) -> np.ndarray:
     return deorphan(idx, keep=(0, 5))
 
 
-PORES = [(3.5, 3.5, 1.7), (11.5, 2.5, 1.0), (8.5, 9.0, 2.3), (1.5, 11.5, 1.0), (13.5, 12.5, 1.5), (5.0, 14.5, 0.8), (14.0, 6.5, 0.8)]
+PORES = [(3.5, 3.5, 1.5), (10.0, 10.0, 2.1), (13.5, 2.5, 0.9)]   # fewer pores (2026-12-09 feedback: too many holes)
 
 
 # ---------------------------------------------------------------- tinted grass top (grey)
@@ -349,9 +368,9 @@ def blade_mask(spine, width, sub=8, size=(N, N), wrap=True):
     return cov, side
 
 
-def grass_top() -> Image.Image:
-    rng = random.Random(41)
-    idx = blobs(42, 2, [(3, 14), (1, 8), (4, 4)], size=(2, 4))
+def grass_top(seed=41) -> Image.Image:
+    rng = random.Random(seed)
+    idx = blobs(seed + 1, 2, [(3, 14), (1, 8), (4, 4)], size=(2, 4))
     for _ in range(11):
         x, y = rng.uniform(0, N), rng.uniform(0, N)
         ang = rng.uniform(-2.4, -0.7)
@@ -470,7 +489,7 @@ def cypress_leaves() -> Image.Image:
     cs = [((c * 4 + (2 if r % 2 else 0) + .5) % N, r * 4 + 1.5) for r in range(4) for c in range(4)]
     rng = random.Random(51)
     cs = [(x + rng.uniform(-1.2, 1.2), y + rng.uniform(-.9, .9)) for x, y in cs]
-    idx, alpha = lobes(52, cs, 2.5, 2.3, holes=0.05)
+    idx, alpha = lobes(52, cs, 2.5, 2.3, holes=0.012)
     return render(idx, CYPRESS, alpha)
 
 
@@ -484,7 +503,7 @@ def bonsai_leaves() -> Image.Image:
     for y in range(N):
         for x in range(N):
             if not alpha[y, x]:
-                alpha[y, x] = rng.random() < 0.35
+                alpha[y, x] = rng.random() < 0.78
                 idx[y, x] = 0
     im = render(idx, PINK, alpha)
     for x, y in ((3, 4), (11, 10), (7, 15)):
@@ -662,16 +681,19 @@ def build() -> dict[str, Image.Image]:
     out['sr2_sandstone'] = sandstone_side()
     out['sr2_sandstone_bottom'] = sandstone_bottom()
     out['rf_coral_rock'] = render(coral(21, PORES), CORAL)
-    out['rf_coral_rock_light'] = render(coral(22, [(x + 4 % N, (y + 7) % N, r * .8) for x, y, r in PORES[:5]]), CORAL_LIGHT)
+    out['rf_coral_rock_light'] = render(coral(22, [((x + 4) % N, (y + 7) % N, r * .8) for x, y, r in PORES]), CORAL_LIGHT)
     out['rainbow_grass_top'] = grass_top()
     out['rf_cypress_leaves'] = cypress_leaves()
     out['rf_bonsai_leaves'] = bonsai_leaves()
     out['rf_glow_vine'] = vine()
     out['rf_glow_vine_top'] = vine(top=True)
     out['gordo_geyser_top'] = geyser_top(rock)
-    out['rf_cypress_log'] = bark(71, CYP_BARK, accent='#b8743c')
+    for k in ('sr2_soft_rock', 'sr2_soft_rock_light', 'sr2_soft_rock_dark', 'sr2_sand', 'sr2_sandstone_top',
+              'sr2_sandstone_bottom', 'rf_coral_rock', 'rf_coral_rock_light', 'rainbow_grass_top'):
+        out[k] = edge_roll(out[k])
+    out['rf_cypress_log'] = bark(71, CYP_BARK, accent='#b8743c', twist=1.2)
     out['rf_cypress_log_top'] = rings(CYP_BARK, CYP_WOOD)
-    out['rf_bonsai_log'] = bark(72, BON_BARK, slant=0.25)
+    out['rf_bonsai_log'] = bark(72, BON_BARK, twist=2.2)   # no slant: a slant does not repeat when logs stack
     out['rf_bonsai_log_top'] = rings(BON_BARK, BON_WOOD)
     out['cuberry_log'] = bark(73, CUB_BARK, twist=1.5, cols=range(5, 11))
     out['cuberry_log_top'] = thin_top(CUB_BARK, CUB_WOOD)
