@@ -1,7 +1,31 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/ss_pink_sand"
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "template": "mcslime:block/ctm/cube4",
+      "maps": [
+        {
+          "side": "mcslime:block/ss_pink_sand_ctm",
+          "top": "mcslime:block/ss_pink_sand_ctm",
+          "bottom": "mcslime:block/ss_pink_sand_ctm"
+        },
+        {
+          "side": "mcslime:block/ss_pink_sand_ctm_v1",
+          "top": "mcslime:block/ss_pink_sand_ctm_v1",
+          "bottom": "mcslime:block/ss_pink_sand_ctm_v1"
+        },
+        {
+          "side": "mcslime:block/ss_pink_sand_ctm_v2",
+          "top": "mcslime:block/ss_pink_sand_ctm_v2",
+          "bottom": "mcslime:block/ss_pink_sand_ctm_v2"
+        },
+        {
+          "side": "mcslime:block/ss_pink_sand_ctm_v3",
+          "top": "mcslime:block/ss_pink_sand_ctm_v3",
+          "bottom": "mcslime:block/ss_pink_sand_ctm_v3"
+        }
+      ]
     }
   }
 }
