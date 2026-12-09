@@ -567,6 +567,11 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
     public static final DeferredBlock<Block> SS_RUIN_CARVING = BLOCKS.registerSimpleBlock("ss_ruin_carving",
             p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    /** The glowing carved seal in the Flutter Gordo's wall: blown out when the Gordo bursts (RiftWallBurst). */
+    public static final DeferredBlock<Block> SS_RIFT_SEAL = BLOCKS.registerSimpleBlock("ss_rift_seal",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).lightLevel(st -> 7));
+    public static final DeferredBlock<Block> STARLIGHT_VIOLET_LEAVES = BLOCKS.registerSimpleBlock("starlight_violet_leaves",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion());
 
     // island-own blocks for spots that borrowed another island's block (docs/art_spec_v7/terrain/worldgen_block_audit.md)
     public static final DeferredBlock<Block> SS_PINK_TUFT = BLOCKS.registerSimpleBlock("ss_pink_tuft",

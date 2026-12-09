@@ -6266,6 +6266,10 @@ public final class StageCaptureHelper {
     private static BlockPos ssrMangrove;
 
     private static void tickStageSsReshape(Minecraft mc, IntegratedServer server, int t) {
+        if (System.getenv("MCSLIME_SS_RIFT") != null) {   // MCSLIME_SS_RIFT=1: only the Flutter Gordo's garden and its wall
+            tickSsFlutterRift(mc, server, t);
+            return;
+        }
         double tx = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_X;
         double tz = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_Z;
         double rx = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_PIVOT_X + 8.5;
@@ -6337,6 +6341,74 @@ public final class StageCaptureHelper {
             }
         }
         if (local == SSR_STEP - 20) grab(mc, "ss_reshape_" + String.format("%02d", i + 1) + "_" + SSR_NAMES[i] + ".png");
+    }
+
+    // ---- the Flutter Gordo's garden ruin at the labyrinth rift (MCSLIME_CAPTURE_STAGE=ss_reshape, MCSLIME_SS_RIFT=1):
+    // the platform, the wall, the fallen stones and trees, then the wall blown open on the portal room
+    private static final String[] SSF_NAMES = {"garden_aerial", "garden_front", "garden_side", "wall_burst", "portal_room"};
+
+    private static double[] ssfWorld(double tx, double tz, long seed) {
+        var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
+        if (ss != null) return ss.riftWorld(tx, tz);
+        return m3Rift(tx, tz, seed);
+    }
+
+    private static void tickSsFlutterRift(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 5000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        long seed = server.overworld().getSeed();
+        double fy = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_FLOOR_Y;
+        double[] gordo = ssfWorld(16, 20.6, seed);
+        if (t == 40) {
+            double[] cam = ssfWorld(16, -20, seed);
+            rfrAim(server, cam[0], fy + 26, cam[1], gordo[0], fy + 8, gordo[1]);
+        }
+        if (t < 400) return;
+        int i = (t - 400) / SSR_STEP, local = (t - 400) % SSR_STEP;
+        if (i >= SSF_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            switch (i) {
+                case 0 -> {
+                    double[] cam = ssfWorld(16, -45, seed);   // wide: the Gordo's wall and the giant wall either side
+                    rfrAim(server, cam[0], fy + 34, cam[1], gordo[0], fy + 14, gordo[1]);
+                }
+                case 1 -> {
+                    double[] cam = ssfWorld(15, 4, seed);
+                    rfrAim(server, cam[0], fy + 4.5, cam[1], gordo[0], fy + 10, gordo[1]);
+                }
+                case 2 -> {
+                    double[] cam = ssfWorld(-70, -90, seed);   // far: the straight wall easing into the ring's slant
+                    rfrAim(server, cam[0], fy + 60, cam[1], gordo[0], fy + 10, gordo[1]);
+                }
+                case 3 -> server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    var g = m3Gordo(level, gordo[0], gordo[1], com.pryuan.mcslime.slime.SlimeSpecies.FLUTTER);
+                    int n = g == null ? -1 : com.pryuan.mcslime.world.RiftWallBurst.burst(level, g);
+                    McSlimeMod.LOGGER.info("[SsFlutter] gordo={} sealBlocks={}", g == null ? null : g.blockPosition(), n);
+                    if (g != null) {
+                        com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, g.getLinkId());
+                        g.discard();
+                    }
+                    double[] cam = ssfWorld(16, 6, seed);
+                    rfrAim(server, cam[0], fy + 8, cam[1], gordo[0], fy + 9, gordo[1] + 4);
+                });
+                case 4 -> {
+                    double[] cam = ssfWorld(16, 19, seed), p = ssfWorld(16.5, 27.5, seed);
+                    rfrAim(server, cam[0], fy + 8.5, cam[1], p[0], fy + 6.5, p[1]);
+                }
+                default -> { }
+            }
+        }
+        if (i == 3 && local == 30) grab(mc, "ss_flutter_04a_wall_burst_flash.png");
+        if (local == SSR_STEP - 20) grab(mc, "ss_flutter_" + String.format("%02d", i + 1) + "_" + SSF_NAMES[i] + ".png");
     }
 
     /** Like {@link #evrAt}, but standing on the ground under the trees (eye level in the forest). */
