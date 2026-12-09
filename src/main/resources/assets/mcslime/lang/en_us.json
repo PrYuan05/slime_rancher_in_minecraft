@@ -1611,5 +1611,8 @@
   "mcslime.configuration.grassBladeDensity": "Grass blade density",
   "mcslime.configuration.grassBladeDensity.tooltip": "Blades per grass block near you; fewer further out.",
   "mcslime.configuration.grassBladeRadius": "Grass blade radius",
-  "mcslime.configuration.grassBladeRadius.tooltip": "Blades are drawn up to this many blocks from you."
+  "mcslime.configuration.grassBladeRadius.tooltip": "Blades are drawn up to this many blocks from you.",
+  "subtitles.mcslime.weather.thunder": "Thunder rumbles",
+  "subtitles.mcslime.weather.lightning": "Lightning strikes",
+  "subtitles.mcslime.weather.pollen_grow": "Pollen sprouts vines"
 }

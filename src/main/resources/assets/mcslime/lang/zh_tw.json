@@ -1611,5 +1611,8 @@
   "mcslime.configuration.grassBladeDensity": "草葉密度",
   "mcslime.configuration.grassBladeDensity.tooltip": "你附近每格草方塊的草葉數；越遠越少。",
   "mcslime.configuration.grassBladeRadius": "草葉繪製半徑",
-  "mcslime.configuration.grassBladeRadius.tooltip": "只在離你這麼多格以內畫草葉。"
+  "mcslime.configuration.grassBladeRadius.tooltip": "只在離你這麼多格以內畫草葉。",
+  "subtitles.mcslime.weather.thunder": "雷聲隆隆",
+  "subtitles.mcslime.weather.lightning": "閃電劈下",
+  "subtitles.mcslime.weather.pollen_grow": "花粉催生藤蔓"
 }

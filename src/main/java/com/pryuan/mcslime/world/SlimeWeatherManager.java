@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * Ticks SR2 dynamic weather events on the Overworld:
  * - Natural triggers: cycles automatically when remainingTicks reaches 0 (CLEAR -> active weather -> CLEAR).
  * - Manual triggers: /mcslime weather <clear|pollen|storm|aurora|slimefall> (with Tab completion).
- * - Visual/gameplay effects: dense 4-tick particles, ambient SFX, wind push, visual lightning strikes,
+ * - Visual/gameplay effects: dense 4-tick particles, wind push (weather beds/thunder/music play client-side in WeatherAudioClient), visual lightning strikes,
  *   client HUD weather thumbnail + end-only countdown, crop acceleration, and weather-matched slime spawning.
  */
 public final class SlimeWeatherManager {
@@ -202,16 +202,15 @@ public final class SlimeWeatherManager {
 
         if (!everySecond) return;
 
-        if (rng.nextInt(8) == 0) {
-            level.playSound(null, sp.blockPosition(), McSlimeSounds.SLIME_TANGLE_AURA.get(), SoundSource.AMBIENT, 0.35F, 1.05F);
-        }
-
         if (rng.nextInt(3) == 0) {
             BlockPos p = sp.blockPosition().offset(rng.nextInt(13) - 6, rng.nextInt(5) - 2, rng.nextInt(13) - 6);
             BlockState st = level.getBlockState(p);
             if (st.getBlock() instanceof BonemealableBlock growable
                     && growable.isValidBonemealTarget(level, p, st, net.minecraft.world.level.block.BonemealSource.MOB)) {
                 growable.performBonemeal(level, rng, p, st, net.minecraft.world.level.block.BonemealSource.MOB);
+                if (rng.nextInt(4) == 0) {
+                    level.playSound(null, p, McSlimeSounds.WEATHER_POLLEN_GROW.get(), SoundSource.BLOCKS, 0.5F, 0.9F + rng.nextFloat() * 0.2F);
+                }
                 level.sendParticles(McSlimeParticles.GLOW.get(), p.getX() + 0.5, p.getY() + 0.7, p.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.02);
             }
         }
@@ -237,10 +236,6 @@ public final class SlimeWeatherManager {
                 2, 2.0, 1.0, 2.0, 0.08);
 
         if (!everySecond) return;
-
-        if (rng.nextInt(6) == 0) {
-            level.playSound(null, sp.blockPosition(), McSlimeSounds.SLIME_DERVISH_CYCLONE.get(), SoundSource.AMBIENT, 0.4F, 0.9F + rng.nextFloat() * 0.2F);
-        }
 
         // Wind gusts gently push nearby slimes & dropped items
         double windAngle = (level.getGameTime() * 0.01) % (Math.PI * 2.0);
@@ -295,9 +290,6 @@ public final class SlimeWeatherManager {
 
         if (!everySecond) return;
 
-        if (rng.nextInt(8) == 0) {
-            level.playSound(null, sp.blockPosition(), McSlimeSounds.SLIME_AURA_SHIMMER.get(), SoundSource.AMBIENT, 0.35F, 1.0F);
-        }
 
         AABB box = sp.getBoundingBox().inflate(24.0D, 8.0D, 24.0D);
         for (BaseSlimeEntity slime : level.getEntitiesOfClass(BaseSlimeEntity.class, box)) {

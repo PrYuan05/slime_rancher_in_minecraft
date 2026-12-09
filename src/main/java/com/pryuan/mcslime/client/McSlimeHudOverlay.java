@@ -22,6 +22,11 @@ public final class McSlimeHudOverlay {
     private static volatile String activeWeatherId = "clear";
     private static volatile int weatherRemainingTicks = 0;
 
+    /** The weather id last synced from the server ("clear" when none). */
+    public static String weatherId() {
+        return activeWeatherId;
+    }
+
     public static void setWeatherHud(String weatherId, int remainingTicks) {
         activeWeatherId = (weatherId == null || weatherId.isBlank()) ? "clear" : weatherId;
         weatherRemainingTicks = Math.max(0, remainingTicks);

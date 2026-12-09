@@ -439,6 +439,17 @@ public final class McSlimeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_UNDERGROUND =
             register("ambient.mcslime.underground");
 
+    // --- SR2 weather: looping beds, thunder / lightning, pollen vine growth ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_WIND_LIGHT = register("weather.mcslime.wind_light");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_WIND_HEAVY = register("weather.mcslime.wind_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_RAIN_MEDIUM = register("weather.mcslime.rain_medium");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_RAIN_HEAVY = register("weather.mcslime.rain_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_SLIMERAIN = register("weather.mcslime.slimerain");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_THUNDER_FAR = register("weather.mcslime.thunder_far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_THUNDER_NEAR = register("weather.mcslime.thunder_near");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_LIGHTNING = register("weather.mcslime.lightning");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_POLLEN_GROW = register("weather.mcslime.pollen_grow");
+
     /** SR2 zone themes keyed by {@link com.pryuan.mcslime.client.IslandZones#musicTrack}. */
     private static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> ZONE_MUSIC = new java.util.HashMap<>();
     static {
@@ -455,6 +466,10 @@ public final class McSlimeSounds {
         ZONE_MUSIC.put("labyrinth_lava_depths", register("music.mcslime.zone.labyrinth_lava_depths"));
         ZONE_MUSIC.put("labyrinth_terrarium", register("music.mcslime.zone.labyrinth_terrarium"));
         ZONE_MUSIC.put("labyrinth_waterworks", register("music.mcslime.zone.labyrinth_waterworks"));
+        ZONE_MUSIC.put("weather_pollen", register("music.mcslime.weather.pollen"));
+        ZONE_MUSIC.put("weather_rain", register("music.mcslime.weather.rain"));
+        ZONE_MUSIC.put("weather_thunder", register("music.mcslime.weather.thunder"));
+        ZONE_MUSIC.put("weather_wind", register("music.mcslime.weather.wind"));
     }
 
     /** The zone theme for a track key, or null if unknown. */

@@ -66,7 +66,7 @@ public final class ZoneAmbienceClient {
             float water = mc.player.isEyeInFluid(FluidTags.WATER) ? UNDERWATER_FACTOR : 1.0F;
 
             if (currentZone != null) {
-                targets.put(currentZone, ZONE_VOLUME * outdoor * water);
+                targets.put(currentZone, ZONE_VOLUME * outdoor * water * WeatherAudioClient.zoneBedFactor());
                 targets.put(UNDERGROUND_KEY, UNDERGROUND_VOLUME * (1.0F - outdoor) * water);
             }
         } else {
@@ -93,6 +93,11 @@ public final class ZoneAmbienceClient {
             }
             bed.target = targets.getOrDefault(e.getKey(), 0.0F);
         }
+    }
+
+    /** 0 = fully indoors / underground, 1 = under open sky (at the player's eyes, last tick). */
+    public static float outdoor() {
+        return outdoor;
     }
 
     /** One-line state for dev capture logs. */

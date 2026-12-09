@@ -51,7 +51,7 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -139,7 +139,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioAngles(server));
             } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
-            } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
+            } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -254,6 +254,8 @@ public final class StageCaptureHelper {
             tickStageSlope(mc, server, t);
         } else if ("review_ambience".equals(CAPTURE_STAGE)) {
             tickStageAmbience(mc, server, t);
+        } else if ("review_weather".equals(CAPTURE_STAGE)) {
+            tickStageWeather(mc, server, t);
         } else if ("review_gordo".equals(CAPTURE_STAGE)) {
             tickStageGordoSound(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
@@ -2064,6 +2066,48 @@ public final class StageCaptureHelper {
             }
         }
         if (local % 10 == 5) McSlimeMod.LOGGER.info("[Ambience] t={} {} | {}", t, ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
+    }
+
+    /** Weather plan: {tick, command}; each weather gets about 10 s, with a forced bolt during the storm. */
+    private static final Object[][] WX_PLAN = {{60, "mcslime weather storm"}, {200, "summon minecraft:lightning_bolt ~6 ~-1 ~4"},
+            {300, "summon minecraft:lightning_bolt ~40 ~-1 ~30"}, {420, "mcslime weather slimefall"}, {620, "mcslime weather pollen"},
+            {800, "mcslime weather aurora"}, {980, "mcslime weather clear"}};
+
+    /**
+     * Weather audio check (real worldgen): stands on the Rainbow Fields surface and runs through every SR2 weather,
+     * logging the weather beds, the ducked zone bed, the music key and every weather / lightning sound played.
+     */
+    private static void tickStageWeather(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "mcslime weather clear");
+            ServerLevel level = server.overworld();
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, McSlimeMod.id("rainbow_fields"));
+            var found = level.findClosestBiome3d(h -> h.is(key), BlockPos.ZERO.atY(64), 6400, 32, 64);
+            if (found == null) return;
+            BlockPos at = found.getFirst();
+            level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+            int top = level.getMaxY();
+            while (top > level.getMinY() && level.getBlockState(new BlockPos(at.getX(), top, at.getZ())).isAir()) top--;
+            setCamera(server, at.getX() + 0.5, top + 2, at.getZ() + 0.5, 0.0F, 10.0F);
+            McSlimeMod.LOGGER.info("[Weather] at {} y={}", at, top + 2);
+        });
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.contains("weather") || id.contains("lightning")) McSlimeMod.LOGGER.info("[Weather] t={} play {}", ticksInWorld, id);
+        });
+        for (Object[] step : WX_PLAN) {
+            if ((int) step[0] != t) continue;
+            String cmd = (String) step[1];
+            server.execute(() -> server.getCommands().performPrefixedCommand(
+                    server.createCommandSourceStack().withSuppressedOutput().withEntity(server.getPlayerList().getPlayers().getFirst())
+                            .withPosition(server.getPlayerList().getPlayers().getFirst().position()), cmd));
+            McSlimeMod.LOGGER.info("[Weather] t={} run {}", t, cmd);
+        }
+        if (t >= 40 && t % 20 == 0) McSlimeMod.LOGGER.info("[Weather] t={} {} | {} | {}", t, WeatherAudioClient.debugState(),
+                ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
+        if (t >= 1160) mc.stop();
     }
 
     /** Live suction-hum instance (captured from the sound listener) and its last logged state. */
