@@ -2003,8 +2003,10 @@ public final class TerrainKits {
             double px = x - c[0], pz = z - c[1];
             double along = Math.abs(px * ux + pz * uz) - 40;                                  // the cleft ends past the wall
             if (along > 30) return Double.POSITIVE_INFINITY;
-            double side = Math.abs(px * uz - pz * ux) - RIFT_HALF_FLOOR + 1.2 * n2.noise(x / 5.0, 7.7, z / 5.0);
-            return riftFloor + 1 + Math.max(0, side) * 3.2 + Math.max(0, along) * 4;
+            double side = Math.abs(px * uz - pz * ux) - RIFT_HALF_FLOOR;
+            // the cleft is cut through the masonry: upright sides that step back a storey every 3 blocks
+            double out = Math.max(Math.max(0, side), Math.max(0, along));
+            return riftFloor + 1 + WALL_STOREY * Math.ceil(out / 3);
         }
 
         // ---- the Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside
@@ -2203,14 +2205,22 @@ public final class TerrainKits {
             if (arc < 0.05) return Double.NEGATIVE_INFINITY;
             double d = Math.abs(Math.hypot(x, z) - wallR - 16 * n2.fbm(x + 50, z - 50, 260, 1));
             if (ROUTE_A) {
-                // weathered: a thick core with a rounded, eroded crown and flanks that bulge in and out
-                double half = 6 + 2.5 * n.fbm(x - 20, z + 90, 40, 2);
-                if (d > half + 18) return Double.NEGATIVE_INFINITY;
-                double top = Math.min(HEIGHT - 4, sea + 72) - 4 * Math.max(0, n2.fbm(x + 311, z - 27, 55, 2));
-                double h = d <= half ? top - 7 * Math.pow(d / half, 2.2)
-                        : top - 7 - (d - half) * (4.5 + 1.5 * n.noise(x / 13.0, 1.9, z / 13.0));
-                h += 1.0 * n.noise(x / 6.0, 3.3, z / 6.0);   // pitted faces
-                h = lerp(plain(x, z), h, smoothstep(0.05, 0.6, arc));
+                // built masonry, not rock: storeys of WALL_STOREY blocks with flat upright faces, each storey stepping
+                // back 3 blocks on both sides, a 2-block plinth, a crenellated parapet; where the wall has decayed (and
+                // toward the arc's ends) whole storeys are gone, so every break is still a level course
+                if (d > WALL_HALF + 8) return Double.NEGATIVE_INFINITY;
+                int storeys = wallStoreys(x, z, arc);
+                if (storeys == 0) return Double.NEGATIVE_INFINITY;
+                double base = wallBase(), h;
+                if (d <= WALL_HALF) {
+                    h = base + WALL_STOREY * storeys;
+                    if (d > WALL_HALF - 1.2) {   // parapet on both edges: merlons two blocks wide, one block apart
+                        double along = Math.atan2(z, x) * wallR;
+                        h += Math.floorMod((long) Math.floor(along / 2), 3L) == 2 ? 1 : 2;
+                    }
+                } else if (d <= WALL_HALF + 3) h = base + WALL_STOREY * Math.min(storeys, 2);
+                else if (d <= WALL_HALF + 6) h = base + WALL_STOREY * Math.min(storeys, 1);
+                else h = base + 2;
                 return Math.min(h, riftCap(x, z));
             }
             double half = 5, top = Math.min(HEIGHT - 4, sea + 70);
@@ -2219,6 +2229,31 @@ public final class TerrainKits {
                     : top - (d - half) * 6;
             double low = plain(x, z);
             return lerp(low, h, smoothstep(0.05, 0.6, arc));   // the wall's ends sink into the rim
+        }
+
+        /** Half-thickness of the giant wall's top storey; each storey below is 3 blocks wider on each side. */
+        static final double WALL_HALF = 5;
+        /** Height of one storey of the giant wall (from a terrace or the platform to the next cornice). */
+        static final int WALL_STOREY = 16;
+
+        /** Top of the platform the giant wall stands on (kit-local y): its lowest storey starts here. */
+        double wallBase() {
+            return sea + 24;
+        }
+
+        /**
+         * How many of the giant wall's 3 storeys still stand here: decay comes in long stretches along the wall
+         * (never per block), and the storeys fall away one by one toward the arc's ends.
+         */
+        int wallStoreys(double x, double z, double arc) {
+            double along = Math.atan2(z, x) * wallR;
+            double decay = n.noise(along / 110.0, 4.4, 0.7) + 0.12 * n.noise(along / 9.0, 1.3, 5.1);
+            int k = 3 - (decay > 0.32 ? 1 : 0) - (decay > 0.58 ? 1 : 0);
+            if (hasRift()) {   // the gate stands whole: full height for 90 blocks either side of the rift
+                double[] g = riftWorld(9, 9);
+                if (Math.hypot(x - g[0], z - g[1]) < 90) k = 3;
+            }
+            return Math.max(0, Math.min(k, (int) Math.floor(4 * smoothstep(0.05, 0.6, arc))));
         }
 
         /**
@@ -2230,50 +2265,35 @@ public final class TerrainKits {
         void wallArcade(Sculpt s) {
             double cxw = (s.x0 + s.x1) * 0.5, czw = (s.z0 + s.z1) * 0.5;
             double halfDiag = Math.hypot(s.x1 - s.x0, s.z1 - s.z0) * 0.5;
-            if (Math.abs(Math.hypot(cxw, czw) - wallR) > halfDiag + 90) return;
+            if (Math.abs(Math.hypot(cxw, czw) - wallR) > halfDiag + 60) return;
             double step = 24.0 / wallR, ac = Math.atan2(czw, cxw), span = (halfDiag + 40) / wallR;
             double[] rift = hasRift() ? riftWorld(9, 9) : null;
+            double base = wallBase();
             for (long k = (long) Math.floor((ac - span) / step); k * step <= ac + span; k++) {
-                for (int half = 0; half < 2; half++) {   // half 0: a bay; half 1: the pier between this bay and the next
+                for (int half = 0; half < 2; half++) {   // half 0: a bay; half 1: the pilasters between this bay and the next
                     double a = (k + 0.5 * half) * step, ux = Math.cos(a), uz = Math.sin(a);
                     double wx0 = wallR * ux, wz0 = wallR * uz;
-                    if (rimArc(wx0, wz0) < 0.6) continue;
+                    double arc = rimArc(wx0, wz0);
+                    if (arc < 0.05) continue;
                     if (rift != null && Math.hypot(wx0 - rift[0], wz0 - rift[1]) < 58) continue;
                     double rc = wallR + 16 * n2.fbm(wx0 + 50, wz0 - 50, 260, 1);
-                    double foot = faceRadius(rc, ux, uz, 1.5);
-                    if (Double.isNaN(foot)) continue;
-                    double fx = foot * ux, fz = foot * uz, y0 = Math.floor(plain(fx, fz)) + 1;
-                    double yaw = a;   // local x: outward (into the wall), local z: along the wall
-                    if (half == 1) {
-                        double ph = range(new SplittableRandom(k * 0x9E37L), 26, 36);
-                        Shape pier = Shape.wobble(Shape.superquadric(fx - 1.5 * ux, y0 + ph / 2 - 2, fz - 1.5 * uz, 4, ph / 2, 3.4, 4, 7, yaw, 0), n2, 6, 0.6);
-                        s.add(pier, this::wallBrick, 1);
-                        continue;
-                    }
-                    double[] storeyY = {0, 16, 30}, storeyW = {6.5, 5, 3.6}, storeySpring = {8, 6, 4.5};
-                    for (int t = 0; t < 3; t++) {
-                        // the portal is cut where the face already stands taller than the arch, and everything in front
-                        // of that down to the storey's floor goes too: a clean upright frame over a flat sill or gallery
-                        double sill = t == 0 ? foot : faceRadius(rc, ux, uz, storeyY[t] + 1.5);
-                        double face = faceRadius(rc, ux, uz, storeyY[t] + storeySpring[t] + storeyW[t] + 2);
-                        if (Double.isNaN(sill) || Double.isNaN(face)) break;
-                        double ex = face * ux, ez = face * uz, ey = y0 + storeyY[t], front = Math.max(2, face - sill + 1);
-                        for (int j = 0; j < 3; j++) {   // the stepped portal: three nested arches
-                            double w = storeyW[t] * (1 - 0.22 * j), spring = storeySpring[t] * (1 - 0.12 * j), depth = (2.2 + 3.2 * j) * (t == 2 ? 0.75 : 1);
-                            s.carve(niche(ex, ey, ez, yaw, w, spring, j == 0 ? front : 0.5, depth));
+                    int storeys = wallStoreys(wx0, wz0, arc);
+                    for (int t = 0; t < storeys; t++) {
+                        double face = rc - (WALL_HALF + 6 - 3 * t), fx = face * ux, fz = face * uz;   // this storey's inner face
+                        double y0 = Math.floor(base + WALL_STOREY * t) + 1;                          // its floor (first air)
+                        if (half == 1) {   // a flat pilaster 4 wide, standing 2 out of the face, floor to cornice
+                            s.add(Shape.superquadric(fx - ux, y0 + WALL_STOREY / 2.0 - 1, fz - uz, 1.5, WALL_STOREY / 2.0 - 0.5, 2,
+                                    12, 12, a, 0), this::wallBrick, 0);
+                            continue;
+                        }
+                        // three orders of round arches stepping in 2 blocks each: wide and high outside, narrow inside
+                        double w = t == 2 ? 4 : 5, spring = t == 2 ? 5 : 7;
+                        for (int j = 0; j < 3; j++) {
+                            s.carve(niche(fx, y0, fz, a, w - j, spring - 0.5 * j, j == 0 ? 1 : 0.5, 2 + 2 * j));
                         }
                     }
                 }
             }
-        }
-
-        /** Radius (along the unit direction ux, uz) where the giant wall's inner face drops below {@code above} blocks over the platform. */
-        double faceRadius(double rc, double ux, double uz, double above) {
-            for (double r = rc; r > rc - 60; r -= 0.5) {
-                double x = r * ux, z = r * uz, gw = giantWall(x, z);
-                if (gw == Double.NEGATIVE_INFINITY || gw < plain(x, z) + above) return r == rc ? Double.NaN : r;
-            }
-            return Double.NaN;
         }
 
         /**
@@ -2432,6 +2452,18 @@ public final class TerrainKits {
 
         /** The giant wall: dark courses low, pale high, gilded bands; gold and glow thicken around the breach. */
         Mat wallBrick(Sculpt.Cell c) {
+            if (ROUTE_A) {
+                // coursed by storey (dark below, grey, pale above) on a dark plinth, a gilded cornice course at each
+                // storey line; weathering only as broad patches of the neighbouring storey's brick, never per block
+                int rel = (int) Math.floor(c.y - wallBase());
+                if (rel < 3) return Mat.LAB_DARK_BRICK;
+                if (rel > 0 && rel % WALL_STOREY == 0 && rel <= 3 * WALL_STOREY) return Mat.LAB_GILDED_BRICK;
+                int storey = Math.min(2, rel / WALL_STOREY);
+                double v = n2.noise(c.x / 7.0, c.y / 5.0, c.z / 7.0);
+                if (v > 0.42) storey = Math.max(0, storey - 1);
+                else if (v < -0.5) storey = Math.min(2, storey + 1);
+                return storey == 0 ? Mat.LAB_DARK_BRICK : storey == 1 ? Mat.LAB_STONE_BRICK : Mat.LAB_PALE_BRICK;
+            }
             double nearBreach = 1 - smoothstep(60, 150, Math.hypot(c.x - breachX, c.z - breachZ));
             if (nearBreach > 0 && c.hash() < 0.06 * nearBreach) return Mat.SS_STAR_GLOW;
             if (c.hash() < 0.02 + 0.3 * nearBreach) return Mat.LAB_GILDED_BRICK;
@@ -2773,7 +2805,7 @@ public final class TerrainKits {
                     return c.depth == 0 && c.y > sea ? (hash(0x5A7, c.x, c.z) < 0.7 ? Mat.SAND : Mat.SMOOTH_SANDSTONE) : sandstone(c);
                 }
                 if (region[0] == 2 && c.depth == 0 && c.y > sea) {   // old paving breaking through the grass
-                    return hash(0x9A7, c.x, c.z) < 0.6 ? Mat.LAB_PALE_BRICK : Mat.LAB_STONE_BRICK;
+                    return n2.noise(c.x / 6.0, 2.2, c.z / 6.0) > -0.15 ? Mat.LAB_PALE_BRICK : Mat.LAB_STONE_BRICK;   // in patches
                 }
                 switch (kind[0]) {
                     case WALL, TOWER -> {   // banded rock curtain with a pale stone walkway
