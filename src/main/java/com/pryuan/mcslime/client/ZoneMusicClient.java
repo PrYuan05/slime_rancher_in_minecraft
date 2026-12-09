@@ -17,6 +17,7 @@ import java.util.List;
  * SR2-style zone music: entering a zone starts that zone's theme from the top and keeps it playing back to back
  * (with a short breath between repeats), cross-fading when the zone or day/night changes. Vanilla situational music
  * is suppressed while a zone theme is active. Crossing the Slime Sea keeps the last zone's theme going.
+ * While SR2 weather is active on the island its weather theme takes over from the zone theme.
  * Plays on the Music volume slider; purely client-side.
  */
 public final class ZoneMusicClient {
@@ -62,6 +63,8 @@ public final class ZoneMusicClient {
                 stickyBiome = null;
             }
             desired = IslandZones.musicTrack(stickyBiome, night);
+            String weatherTheme = WeatherAudioClient.musicKey();   // null off the Overworld
+            if (desired != null && weatherTheme != null) desired = weatherTheme;
         } else {
             stickyBiome = null;
         }

@@ -1,11 +1,14 @@
 package com.pryuan.mcslime;
 
 import com.pryuan.mcslime.client.IslandZones;
+import com.pryuan.mcslime.world.SlimeWeatherType;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,5 +57,32 @@ class ZoneMusicMappingTest {
         }
         assertEquals("labyrinth_waterworks", IslandZones.musicTrack("labyrinth_waterworks", true));
         assertEquals("ember_valley_night", IslandZones.musicTrack("ember_valley_volcano", true));
+    }
+
+    @Test
+    void everyWeatherHasAShippedThemeAndBeds() throws Exception {
+        String sounds = Files.readString(ASSETS.resolve("sounds.json"));
+        for (String bed : new String[]{"wind_light", "wind_heavy", "rain_medium", "rain_heavy", "slimerain", "thunder_far", "thunder_near", "lightning", "pollen_grow"}) {
+            assertTrue(sounds.contains("\"weather.mcslime." + bed + "\""), "sounds.json misses weather " + bed);
+        }
+        for (SlimeWeatherType w : SlimeWeatherType.values()) {
+            if (w == SlimeWeatherType.CLEAR) continue;
+            assertTrue(w.getId().matches("pollen|storm|aurora|slimefall"), "new weather " + w.getId() + " needs audio in WeatherAudioClient");
+        }
+        for (String theme : new String[]{"pollen", "rain", "thunder", "wind"}) {
+            assertTrue(sounds.contains("\"music.mcslime.weather." + theme + "\""), "sounds.json misses weather theme " + theme);
+        }
+    }
+
+    @Test
+    void everySoundFileReferencedIsShipped() throws Exception {
+        String sounds = Files.readString(ASSETS.resolve("sounds.json"));
+        Matcher m = Pattern.compile("\"name\"\\s*:\\s*\"mcslime:([a-z0-9_/.]+)\"").matcher(sounds);
+        int count = 0;
+        while (m.find()) {
+            count++;
+            assertTrue(Files.isRegularFile(ASSETS.resolve("sounds/" + m.group(1) + ".ogg")), "missing ogg mcslime:" + m.group(1));
+        }
+        assertTrue(count > 100, "parsed only " + count + " sound files");
     }
 }

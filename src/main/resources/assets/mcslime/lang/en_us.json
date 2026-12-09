@@ -1592,5 +1592,8 @@
   "block.mcslime.ss_ruin_stone_pale": "Pale Labyrinth Ruin Stone",
   "block.mcslime.ss_ruin_stone_rose": "Rose Labyrinth Ruin Stone",
   "block.mcslime.ss_ruin_seam": "Labyrinth Ruin Seam",
-  "block.mcslime.ss_ruin_carving": "Labyrinth Ruin Carving"
+  "block.mcslime.ss_ruin_carving": "Labyrinth Ruin Carving",
+  "subtitles.mcslime.weather.thunder": "Thunder rumbles",
+  "subtitles.mcslime.weather.lightning": "Lightning strikes",
+  "subtitles.mcslime.weather.pollen_grow": "Pollen sprouts vines"
 }

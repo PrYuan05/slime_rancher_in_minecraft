@@ -1592,5 +1592,8 @@
   "block.mcslime.ss_ruin_stone_pale": "淡色迷宮遺跡石",
   "block.mcslime.ss_ruin_stone_rose": "玫瑰色迷宮遺跡石",
   "block.mcslime.ss_ruin_seam": "迷宮遺跡石縫",
-  "block.mcslime.ss_ruin_carving": "迷宮遺跡刻紋"
+  "block.mcslime.ss_ruin_carving": "迷宮遺跡刻紋",
+  "subtitles.mcslime.weather.thunder": "雷聲隆隆",
+  "subtitles.mcslime.weather.lightning": "閃電劈下",
+  "subtitles.mcslime.weather.pollen_grow": "花粉催生藤蔓"
 }
