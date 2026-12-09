@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -168,7 +167,7 @@ public final class PrismaDisruptionManager {
             ejected++;
         }
         if (ejected > 0) {
-            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.85F, 1.3F);
+            level.playSound(null, player.blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.PRISMA_POP.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
             level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 0.9, player.getZ(), 12, 0.35, 0.35, 0.35, 0.05);
         }
         return ejected;

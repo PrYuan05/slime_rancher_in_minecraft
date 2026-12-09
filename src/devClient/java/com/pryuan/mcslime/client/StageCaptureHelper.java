@@ -270,6 +270,8 @@ public final class StageCaptureHelper {
             tickStageFacilitySounds(mc, server, t);
         } else if ("review_vacextra".equals(CAPTURE_STAGE)) {
             tickStageVacExtra(mc, server, t);
+        } else if ("review_puzzlesounds".equals(CAPTURE_STAGE)) {
+            tickStagePuzzleSounds(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -2398,6 +2400,48 @@ public final class StageCaptureHelper {
             com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
         });
         if (t >= 290) mc.stop();
+    }
+
+    private static final String[] PUZZLE_SOUNDS = {"block.mcslime.plort_door.open", "block.mcslime.shadow_door.open",
+            "block.mcslime.shadow_door.deposit", "block.mcslime.stabilizing_gate.stabilize", "block.mcslime.unstable_wall.crumble",
+            "block.mcslime.map_node.uncover", "block.mcslime.energy_link.connect", "block.mcslime.prisma_barrier.start",
+            "entity.mcslime.gigi.award", "block.mcslime.harmonizer.activate", "block.mcslime.plort_statue.activate",
+            "block.mcslime.radiant_projector.rotate", "block.mcslime.sea_fog_lamp.on", "block.mcslime.sea_fog_lamp.off",
+            "entity.mcslime.prisma.pop"};
+
+    /**
+     * SR2 door / gate / puzzle sounds: plays each new event once (every clip must load), then really uses a
+     * Radiant Projector and a Sea Fog Lamp. -> MCSLIME_CAPTURE_STAGE=review_puzzlesounds
+     */
+    private static void tickStagePuzzleSounds(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.startsWith("mcslime:")) McSlimeMod.LOGGER.info("[Puzzle] t={} play {} file={}", ticksInWorld, id,
+                    sound.getSound() == null ? "?" : sound.getSound().getLocation());
+        });
+        for (int i = 0; i < PUZZLE_SOUNDS.length; i++) {
+            if (t == 100 + i * 12) {
+                String id = PUZZLE_SOUNDS[i];
+                server.execute(() -> {
+                    ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                    var ev = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("mcslime", id));
+                    if (ev == null) McSlimeMod.LOGGER.warn("[Puzzle] not registered: {}", id);
+                    else sp.level().playSound(null, sp.blockPosition(), ev, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.0F);
+                });
+            }
+        }
+        java.util.function.BiConsumer<net.minecraft.world.level.block.Block, Integer> use = (block, dx) -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel sl = (ServerLevel) sp.level();
+            BlockPos p = sp.blockPosition().east(dx);
+            sl.setBlock(p, block.defaultBlockState(), 3);
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(p), net.minecraft.core.Direction.UP, p, false);
+            McSlimeMod.LOGGER.info("[Puzzle] t={} use {} -> {}", ticksInWorld, block, sl.getBlockState(p).useWithoutItem(sl, sp, hit));
+        });
+        if (t == 300) use.accept(com.pryuan.mcslime.registry.McSlimeBlocks.RADIANT_PROJECTOR.get(), 2);
+        if (t == 320) use.accept(com.pryuan.mcslime.registry.McSlimeBlocks.SEA_FOG_LAMP.get(), 3);
+        if (t == 360) use.accept(com.pryuan.mcslime.registry.McSlimeBlocks.SEA_FOG_LAMP.get(), 3);
+        if (t >= 400) mc.stop();
     }
 
     private static final net.minecraft.world.item.Item[] TRAIL = {   // all different, so the items do not merge

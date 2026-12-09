@@ -371,6 +371,37 @@ public final class McSlimeSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> INCINERATOR_BURN =
             register("block.mcslime.incinerator.burn");
+    // SR2 doors, gates, puzzles and lab devices
+    public static final DeferredHolder<SoundEvent, SoundEvent> PLORT_DOOR_OPEN =
+            register("block.mcslime.plort_door.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_DOOR_OPEN =
+            register("block.mcslime.shadow_door.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_DOOR_DEPOSIT =
+            register("block.mcslime.shadow_door.deposit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STABILIZING_GATE_STABILIZE =
+            register("block.mcslime.stabilizing_gate.stabilize");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNSTABLE_WALL_CRUMBLE =
+            register("block.mcslime.unstable_wall.crumble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAP_NODE_UNCOVER =
+            register("block.mcslime.map_node.uncover");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENERGY_LINK_CONNECT =
+            register("block.mcslime.energy_link.connect");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISMA_BARRIER_START =
+            register("block.mcslime.prisma_barrier.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGI_AWARD =
+            register("entity.mcslime.gigi.award");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARMONIZER_ACTIVATE =
+            register("block.mcslime.harmonizer.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PLORT_STATUE_ACTIVATE =
+            register("block.mcslime.plort_statue.activate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIANT_PROJECTOR_ROTATE =
+            register("block.mcslime.radiant_projector.rotate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEA_FOG_LAMP_ON =
+            register("block.mcslime.sea_fog_lamp.on");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEA_FOG_LAMP_OFF =
+            register("block.mcslime.sea_fog_lamp.off");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISMA_POP =
+            register("entity.mcslime.prisma.pop");
     /** SR2 resource node: the node opening, and the resources popping out. */
     public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_NODE_HARVEST =
             register("block.mcslime.resource_node.harvest");

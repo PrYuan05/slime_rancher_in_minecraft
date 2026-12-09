@@ -12,7 +12,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +54,7 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
             return false;
         }
         depositedCount = Math.min(requiredCount, depositedCount + amount);
-        level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 0.85F + 0.1F * depositedCount);
+        level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.SHADOW_DOOR_DEPOSIT.get(), SoundSource.BLOCKS, 0.9F, Math.min(2.0F, 0.9F + 0.08F * depositedCount));
         level.sendParticles(ParticleTypes.PORTAL,
                 worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5,
                 10, 0.3, 0.35, 0.3, 0.04);
@@ -71,7 +70,7 @@ public class ShadowSundialDoorBlockEntity extends BlockEntity {
         BlockState st = getBlockState();
         if (st.hasProperty(ShadowSundialDoorBlock.OPEN) && !st.getValue(ShadowSundialDoorBlock.OPEN)) {
             level.setBlock(worldPosition, st.setValue(ShadowSundialDoorBlock.OPEN, true), 3);
-            level.playSound(null, worldPosition, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.7F);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.SHADOW_DOOR_OPEN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 

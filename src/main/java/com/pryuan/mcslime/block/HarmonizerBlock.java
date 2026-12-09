@@ -14,7 +14,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -100,7 +99,7 @@ public class HarmonizerBlock extends Block implements EntityBlock, TallPrismaDev
         }
         LinkNodeManager.unlock(sl, PurificationBattleManager.harmonizerFlag(colorId));
         sl.blockEvent(pos, this, HarmonizerBlockEntity.EVENT_RING, 0);   // 用戶端：C 形環多轉一圈半（HarmonizerRenderer）
-        sl.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1.0F, 1.15F);
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.HARMONIZER_ACTIVATE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 18, 0.35, 0.45, 0.35, 0.05);
         if (actor != null && actor.connection != null && !actor.isFakePlayer()) {
             actor.sendOverlayMessage(Component.translatable("message.mcslime.harmonizer_rung", colorId));

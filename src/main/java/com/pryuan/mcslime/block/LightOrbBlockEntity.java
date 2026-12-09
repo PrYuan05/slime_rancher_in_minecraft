@@ -11,7 +11,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,7 +52,7 @@ public class LightOrbBlockEntity extends BlockEntity {
         if (chargeTicks >= REQUIRED_CHARGE_TICKS) {
             LinkNodeManager.unlock(level, gateId);
             ensureActivatedState(level);
-            level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 1.3F);
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.ENERGY_LINK_CONNECT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             level.sendParticles(ParticleTypes.GLOW,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 0.7, worldPosition.getZ() + 0.5,
                     20, 0.35, 0.35, 0.35, 0.05);
