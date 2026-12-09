@@ -435,5 +435,52 @@ public final class McSlimeBlocks {
                     p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
                             .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false));
 
+    // Powderfall glacier rework: the skyline's ice (low-noise SR2 look, see docs/art_spec_v7/terrain/paint_glacier_blocks.py)
+    public static final DeferredBlock<Block> GLACIER_SNOW_CAP = BLOCKS.registerSimpleBlock("glacier_snow_cap",
+            p -> p.mapColor(MapColor.SNOW).strength(0.3F).sound(SoundType.SNOW));
+    /** Translucent flowing ice; its faces are self-lit in the model, so it glows faintly without casting light. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> GLACIER_ICE_CORE =
+            BLOCKS.registerBlock("glacier_ice_core", p -> new net.minecraft.world.level.block.TransparentBlock(
+                    p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).friction(0.98F).noOcclusion()
+                            .isRedstoneConductor((st, lv, ps) -> false)
+                            .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
+    public static final DeferredBlock<Block> CHISELED_MONOLITH_ICE = BLOCKS.registerSimpleBlock("chiseled_monolith_ice",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> CRACKED_GROUND_ICE = BLOCKS.registerSimpleBlock("cracked_ground_ice",
+            p -> p.mapColor(MapColor.ICE).strength(0.6F).sound(SoundType.GLASS));
+    // their chamfers: stairs and slabs the glacier skyline sets along exposed top edges
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> CHISELED_MONOLITH_ICE_STAIRS =
+            BLOCKS.registerBlock("chiseled_monolith_ice_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    CHISELED_MONOLITH_ICE.get().defaultBlockState(), p.mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.GLASS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> CHISELED_MONOLITH_ICE_SLAB =
+            BLOCKS.registerBlock("chiseled_monolith_ice_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.GLASS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> GLACIER_SNOW_CAP_STAIRS =
+            BLOCKS.registerBlock("glacier_snow_cap_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    GLACIER_SNOW_CAP.get().defaultBlockState(), p.mapColor(MapColor.SNOW).strength(0.3F).sound(SoundType.SNOW)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> GLACIER_SNOW_CAP_SLAB =
+            BLOCKS.registerBlock("glacier_snow_cap_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.SNOW).strength(0.3F).sound(SoundType.SNOW)));
+    /** Glowing aurora seams in the gaps between the monoliths (light fixed at worldgen; mist at night, client side). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.AuroraCrackBlock> AURORA_CRACK =
+            BLOCKS.registerBlock("aurora_crack", p -> new com.pryuan.mcslime.block.AuroraCrackBlock(
+                    p.mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().noOcclusion().sound(SoundType.AMETHYST)
+                            .lightLevel(s -> 6).replaceable()));
+    /** The pointed end the glacier skyline hangs under its sharp icicles. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.IcicleTipBlock> GLACIER_ICICLE_TIP =
+            BLOCKS.registerBlock("glacier_icicle_tip", p -> new com.pryuan.mcslime.block.IcicleTipBlock(
+                    p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
+                            .isRedstoneConductor((st, lv, ps) -> false).isSuffocating((st, lv, ps) -> false)
+                            .isViewBlocking((st, lv, ps, box) -> false)));
+    /** Pale, see-through, self-lit icicle ice: the hanging icicles of the glacier skyline. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> GLACIER_ICICLE =
+            BLOCKS.registerBlock("glacier_icicle", p -> new net.minecraft.world.level.block.TransparentBlock(
+                    p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
+                            .isRedstoneConductor((st, lv, ps) -> false)
+                            .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
+    /** Opaque deep-blue glacier ice: the core the skyline's translucent ice shell is laid over. */
+    public static final DeferredBlock<Block> GLACIER_DEEP_ICE = BLOCKS.registerSimpleBlock("glacier_deep_ice",
+            p -> p.mapColor(MapColor.ICE).strength(0.8F).sound(SoundType.GLASS));
+
     private McSlimeBlocks() {}
 }

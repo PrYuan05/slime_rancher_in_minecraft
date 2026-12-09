@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/aurora_crack",
+        "y": 0
+      },
+      {
+        "model": "mcslime:block/aurora_crack",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/aurora_crack",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/aurora_crack",
+        "y": 270
+      }
+    ]
+  }
+}

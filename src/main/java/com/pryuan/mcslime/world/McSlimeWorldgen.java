@@ -77,6 +77,10 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<com.pryuan.mcslime.world.archkit.ArchRuins.RuinFeature>> ARCH_RUINS =
             FEATURE_TYPES.register("arch_ruins", () -> com.pryuan.mcslime.world.archkit.ArchRuins.RuinFeature.CODEC);
 
+    /** Powderfall's ice-spike isle: its three giant towers of flowing ice, far taller than the terrain kit, clipped per chunk. */
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<com.pryuan.mcslime.world.archipelago.GlacierSkyline>> GLACIER_SKYLINE =
+            FEATURE_TYPES.register("glacier_skyline", () -> com.pryuan.mcslime.world.archipelago.GlacierSkyline.CODEC);
+
     /** Diagnostic counters (landmark census, run/mcslime_census.flag): why landmarks do or do not place. */
     public static final java.util.Map<String, java.util.concurrent.atomic.AtomicInteger> DIAG = new java.util.concurrent.ConcurrentHashMap<>();
     static void diag(String key) {

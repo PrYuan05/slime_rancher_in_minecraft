@@ -443,5 +443,23 @@ public final class McSlimeItems {
         return TOY_ITEMS.values();
     }
 
+    public static final DeferredItem<BlockItem> GLACIER_SNOW_CAP_ITEM = ITEMS.registerSimpleBlockItem("glacier_snow_cap", McSlimeBlocks.GLACIER_SNOW_CAP);
+    public static final DeferredItem<BlockItem> GLACIER_ICE_CORE_ITEM = ITEMS.registerSimpleBlockItem("glacier_ice_core", McSlimeBlocks.GLACIER_ICE_CORE);
+    public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice", McSlimeBlocks.CHISELED_MONOLITH_ICE);
+    public static final DeferredItem<BlockItem> CRACKED_GROUND_ICE_ITEM = ITEMS.registerSimpleBlockItem("cracked_ground_ice", McSlimeBlocks.CRACKED_GROUND_ICE);
+
+    public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice_stairs", McSlimeBlocks.CHISELED_MONOLITH_ICE_STAIRS);
+    public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_SLAB_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice_slab", McSlimeBlocks.CHISELED_MONOLITH_ICE_SLAB);
+    public static final DeferredItem<BlockItem> GLACIER_SNOW_CAP_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("glacier_snow_cap_stairs", McSlimeBlocks.GLACIER_SNOW_CAP_STAIRS);
+    public static final DeferredItem<BlockItem> GLACIER_SNOW_CAP_SLAB_ITEM = ITEMS.registerSimpleBlockItem("glacier_snow_cap_slab", McSlimeBlocks.GLACIER_SNOW_CAP_SLAB);
+
+    public static final DeferredItem<BlockItem> AURORA_CRACK_ITEM = ITEMS.registerSimpleBlockItem("aurora_crack", McSlimeBlocks.AURORA_CRACK);
+
+    public static final DeferredItem<BlockItem> GLACIER_ICICLE_TIP_ITEM = ITEMS.registerSimpleBlockItem("glacier_icicle_tip", McSlimeBlocks.GLACIER_ICICLE_TIP);
+
+    public static final DeferredItem<BlockItem> GLACIER_ICICLE_ITEM = ITEMS.registerSimpleBlockItem("glacier_icicle", McSlimeBlocks.GLACIER_ICICLE);
+
+    public static final DeferredItem<BlockItem> GLACIER_DEEP_ICE_ITEM = ITEMS.registerSimpleBlockItem("glacier_deep_ice", McSlimeBlocks.GLACIER_DEEP_ICE);
+
     private McSlimeItems() {}
 }

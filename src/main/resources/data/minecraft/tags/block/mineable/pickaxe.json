@@ -27,6 +27,17 @@
     "mcslime:ember_boulder_rock_dark",
     "mcslime:ember_ash_rock",
     "mcslime:sr2_glacier_ice",
+    "mcslime:glacier_snow_cap",
+    "mcslime:glacier_ice_core",
+    "mcslime:glacier_icicle",
+    "mcslime:glacier_deep_ice",
+    "mcslime:chiseled_monolith_ice",
+    "mcslime:cracked_ground_ice",
+    "mcslime:glacier_icicle_tip",
+    "mcslime:chiseled_monolith_ice_stairs",
+    "mcslime:chiseled_monolith_ice_slab",
+    "mcslime:glacier_snow_cap_stairs",
+    "mcslime:glacier_snow_cap_slab",
     "mcslime:sea_fog_lamp",
     "mcslime:home_portal"
   ]

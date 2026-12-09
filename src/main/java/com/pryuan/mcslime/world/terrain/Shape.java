@@ -115,6 +115,187 @@ public abstract class Shape {
         };
     }
 
+    /**
+     * A melting ice spike from its base centre {@code a} to its tip {@code b}: radius {@code r0} at the base, thinning
+     * as {@code (1 - t)^power} (above 1 the flanks curve in like a dripping icicle turned upright), with
+     * {@code flutes} rounded ridges around it that wind {@code twist} radians from base to tip.
+     */
+    public static Spike spike(double ax, double ay, double az, double bxp, double byp, double bzp,
+                              double r0, double power, int flutes, double fluteAmp, double twist) {
+        return new Spike(ax, ay, az, bxp, byp, bzp, r0, power, flutes, fluteAmp, twist);
+    }
+
+    /** See {@link #spike}. */
+    public static final class Spike extends Shape {
+        private final double ax, ay, az, len, dx, dy, dz, ux, uy, uz, wx, wy, wz, r0, power, amp, twist;
+        private final int flutes;
+
+        Spike(double ax, double ay, double az, double bxp, double byp, double bzp,
+              double r0, double power, int flutes, double amp, double twist) {
+            super((ax + bxp) / 2, (ay + byp) / 2, (az + bzp) / 2, 0, 0,
+                    Math.abs(bxp - ax) / 2 + r0 * (1 + amp) + 1, Math.abs(byp - ay) / 2 + r0 * (1 + amp) + 1,
+                    Math.abs(bzp - az) / 2 + r0 * (1 + amp) + 1);
+            this.ax = ax;
+            this.ay = ay;
+            this.az = az;
+            double vx = bxp - ax, vy = byp - ay, vz = bzp - az;
+            this.len = Math.max(1e-6, Math.sqrt(vx * vx + vy * vy + vz * vz));
+            this.dx = vx / len;
+            this.dy = vy / len;
+            this.dz = vz / len;
+            // a frame around the axis for the flutes' angle: u = axis x (0, 0, 1) (or x (1, 0, 0) when the axis is along z)
+            double px = Math.abs(dz) < 0.9 ? 0 : 1, pz = Math.abs(dz) < 0.9 ? 1 : 0;
+            double cx1 = dy * pz, cy1 = dz * px - dx * pz, cz1 = -dy * px;
+            double cl = Math.sqrt(cx1 * cx1 + cy1 * cy1 + cz1 * cz1);
+            this.ux = cx1 / cl;
+            this.uy = cy1 / cl;
+            this.uz = cz1 / cl;
+            this.wx = dy * uz - dz * uy;
+            this.wy = dz * ux - dx * uz;
+            this.wz = dx * uy - dy * ux;
+            this.r0 = r0;
+            this.power = power;
+            this.flutes = flutes;
+            this.amp = amp;
+            this.twist = twist;
+        }
+
+        /** -1..1 around the spike at a world point: 1 on a flute's ridge, -1 in the groove between two. */
+        public double ridge(double x, double y, double z) {
+            double px = x - ax, py = y - ay, pz = z - az;
+            double t = Math.max(0, Math.min(1, (px * dx + py * dy + pz * dz) / len));
+            double qu = px * ux + py * uy + pz * uz, qw = px * wx + py * wy + pz * wz;
+            return Math.cos(flutes * Math.atan2(qw, qu) + twist * t);
+        }
+
+        /** 0 at the base, 1 at the tip, for a world point. */
+        public double along(double x, double y, double z) {
+            return Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / len));
+        }
+
+        @Override
+        protected double local(double lx, double ly, double lz) {
+            double px = lx + cx - ax, py = ly + cy - ay, pz = lz + cz - az;
+            double s = px * dx + py * dy + pz * dz, t = s / len;
+            double tc = Math.max(0, Math.min(1, t));
+            double qx = px - dx * s, qy = py - dy * s, qz = pz - dz * s;
+            double rad = Math.sqrt(qx * qx + qy * qy + qz * qz);
+            double qu = qx * ux + qy * uy + qz * uz, qw = qx * wx + qy * wy + qz * wz;
+            double r = r0 * Math.pow(1 - tc, power) * (1 + amp * Math.cos(flutes * Math.atan2(qw, qu) + twist * tc));
+            r = Math.max(r, 0.75 * Math.min(1, (1 - tc) * len / 2));   // keep the last few blocks a solid one-wide tip
+            double d = rad - r;
+            if (t < 0) d = Math.max(d, -s);
+            if (t > 1) d = Math.max(d, s - len);
+            return d;
+        }
+    }
+
+    /**
+     * A tube swept along a Catmull-Rom spline through {@code pts} ({x, y, z, radius} each), its radius eased between
+     * the control points: flowing ice waves, hooked horns and ribs. The curve passes through every point; the first
+     * and last are its ends.
+     */
+    public static Sweep sweep(double[]... pts) {
+        return new Sweep(pts);
+    }
+
+    /** See {@link #sweep}. */
+    public static final class Sweep extends Shape {
+        /** Segment ends and radii: ax, ay, az, bx, by, bz, ra, rb per segment. */
+        private final double[] seg;
+        private final int count;
+
+        private Sweep(double[][] pts) {
+            this(sample(pts));
+        }
+
+        private Sweep(double[] seg) {
+            super(centre(seg, 0), centre(seg, 1), centre(seg, 2), 0, 0, half(seg, 0), half(seg, 1), half(seg, 2));
+            this.seg = seg;
+            this.count = seg.length / 8;
+        }
+
+        private static double[] sample(double[][] p) {
+            int n = p.length;
+            java.util.List<double[]> out = new java.util.ArrayList<>();
+            for (int i = 0; i < n - 1; i++) {
+                double[] p0 = p[Math.max(0, i - 1)], p1 = p[i], p2 = p[i + 1], p3 = p[Math.min(n - 1, i + 2)];
+                double len = Math.sqrt(sq(p2[0] - p1[0]) + sq(p2[1] - p1[1]) + sq(p2[2] - p1[2]));
+                int steps = Math.max(1, (int) Math.ceil(len / 1.5));
+                for (int k = 0; k <= steps; k++) {
+                    if (i > 0 && k == 0) continue;
+                    double t = (double) k / steps, t2 = t * t, t3 = t2 * t;
+                    double[] q = new double[4];
+                    for (int c = 0; c < 3; c++)
+                        q[c] = 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2
+                                + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3);
+                    double e = t * t * (3 - 2 * t);
+                    q[3] = p1[3] + (p2[3] - p1[3]) * e;
+                    out.add(q);
+                }
+            }
+            double[] seg = new double[(out.size() - 1) * 8];
+            for (int i = 0; i + 1 < out.size(); i++) {
+                double[] a = out.get(i), b = out.get(i + 1);
+                System.arraycopy(new double[]{a[0], a[1], a[2], b[0], b[1], b[2], a[3], b[3]}, 0, seg, i * 8, 8);
+            }
+            return seg;
+        }
+
+        private static double sq(double v) {
+            return v * v;
+        }
+
+        private static double lo(double[] s, int c) {
+            double m = Double.MAX_VALUE;
+            for (int i = 0; i < s.length; i += 8) m = Math.min(m, Math.min(s[i + c], s[i + 3 + c]) - Math.max(s[i + 6], s[i + 7]));
+            return m;
+        }
+
+        private static double hi(double[] s, int c) {
+            double m = -Double.MAX_VALUE;
+            for (int i = 0; i < s.length; i += 8) m = Math.max(m, Math.max(s[i + c], s[i + 3 + c]) + Math.max(s[i + 6], s[i + 7]));
+            return m;
+        }
+
+        private static double centre(double[] s, int c) {
+            return (lo(s, c) + hi(s, c)) / 2;
+        }
+
+        private static double half(double[] s, int c) {
+            return (hi(s, c) - lo(s, c)) / 2 + 1;
+        }
+
+        /** The part of the tube that can reach column ({@code x}, {@code z}), or null: a cheap per-column filter. */
+        public Sweep near(double x, double z) {
+            double[] keep = new double[seg.length];
+            int k = 0;
+            for (int i = 0; i < seg.length; i += 8) {
+                double r = Math.max(seg[i + 6], seg[i + 7]) + 1;
+                if (x < Math.min(seg[i], seg[i + 3]) - r || x > Math.max(seg[i], seg[i + 3]) + r) continue;
+                if (z < Math.min(seg[i + 2], seg[i + 5]) - r || z > Math.max(seg[i + 2], seg[i + 5]) + r) continue;
+                System.arraycopy(seg, i, keep, k, 8);
+                k += 8;
+            }
+            return k == 0 ? null : new Sweep(java.util.Arrays.copyOf(keep, k));
+        }
+
+        @Override
+        protected double local(double lx, double ly, double lz) {
+            double x = lx + cx, y = ly + cy, z = lz + cz, best = Double.MAX_VALUE;
+            for (int i = 0; i < count * 8; i += 8) {
+                double vx = seg[i + 3] - seg[i], vy = seg[i + 4] - seg[i + 1], vz = seg[i + 5] - seg[i + 2];
+                double px = x - seg[i], py = y - seg[i + 1], pz = z - seg[i + 2];
+                double len2 = Math.max(1e-9, vx * vx + vy * vy + vz * vz);
+                double t = Math.max(0, Math.min(1, (px * vx + py * vy + pz * vz) / len2));
+                double qx = px - vx * t, qy = py - vy * t, qz = pz - vz * t;
+                double d = Math.sqrt(qx * qx + qy * qy + qz * qz) - (seg[i + 6] + (seg[i + 7] - seg[i + 6]) * t);
+                if (d < best) best = d;
+            }
+            return best;
+        }
+    }
+
     /** Adds low-frequency noise to the surface so outlines are organic instead of perfectly geometric. */
     public static Shape wobble(Shape base, Noise noise, double scale, double amp) {
         return new Shape(base.cx, base.cy, base.cz, 0, 0, base.bx + amp, base.by + amp, base.bz + amp) {

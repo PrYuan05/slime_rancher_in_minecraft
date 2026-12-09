@@ -3938,6 +3938,44 @@ public final class StageCaptureHelper {
     private static volatile int awReadyTick = -1;
     private static final int AW_STEP = 420;
 
+    private static volatile boolean awSkylineLog;
+
+    /** An overworld shot at a set time of day (the tour sets it as it moves there). */
+    /**
+     * An eye-level viewpoint {x, y, z, lookX, lookY, lookZ} on one of 16 directions around a skyline piece, 12-20
+     * blocks clear of its box: level ground (within 4 of the piece's foot) and no terrain over the sight line.
+     */
+    private static double[] awFindView(com.pryuan.mcslime.world.terrain.IceSculpture w) {
+        int B = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y;
+        double cx = (w.minX + w.maxX) / 2.0, cz = (w.minZ + w.maxZ) / 2.0;
+        double r0 = Math.max(w.maxX - w.minX, w.maxZ - w.minZ) / 2.0;
+        int foot = B + w.minY;
+        for (double extra : new double[]{12, 16, 20}) {
+            for (int k = 0; k < 16; k++) {
+                double a = k * Math.PI / 8 + 0.3;
+                double x = cx + Math.cos(a) * (r0 + extra), z = cz + Math.sin(a) * (r0 + extra);
+                int g = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround((int) Math.floor(x), (int) Math.floor(z));
+                if (g == Integer.MIN_VALUE || Math.abs(g - foot) > 4) continue;
+                double eye = g + 1.62, ty = foot + 4;
+                boolean clear = true;
+                for (int t = 1; t < 20 && clear; t++) {
+                    double f = t / 20.0, sx = x + (cx - x) * f, sz = z + (cz - z) * f;
+                    if (sx > w.minX - 1 && sx < w.maxX + 1 && sz > w.minZ - 1 && sz < w.maxZ + 1) break;   // reached the piece
+                    int sg = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround((int) Math.floor(sx), (int) Math.floor(sz));
+                    if (sg != Integer.MIN_VALUE && sg + 1 > eye + (ty - eye) * f) clear = false;
+                }
+                if (clear) return new double[]{Math.floor(x) + 0.5, eye, Math.floor(z) + 0.5, cx, ty, cz};
+            }
+        }
+        return null;
+    }
+
+    private static void awShotAt(String name, int time, double fx, double fy, double fz, double tx, double ty, double tz) {
+        awShot(name, 0, fx, fy, fz, tx, ty, tz);
+        double[] c = AW_SHOTS.remove(AW_SHOTS.size() - 1);
+        AW_SHOTS.add(new double[]{c[0], c[1], c[2], c[3], c[4], c[5], time});
+    }
+
     private static void awShot(String name, int lab, double fx, double fy, double fz, double tx, double ty, double tz) {
         if (lab == 0) {
             // keep overworld cameras out of the hills: at least 4 above the terrain under them
@@ -3952,6 +3990,78 @@ public final class StageCaptureHelper {
 
     private static void planArchkitWorld(IntegratedServer server) {
         long seed = server.overworld().getSeed(), t0 = System.currentTimeMillis();
+        // ---- Powderfall's glacier skyline only (MCSLIME_AW_SKYLINE=1): A night from the basin, B wide from a mid
+        // terrace, C first person on the ice path, D the aurora bridge day -> night -> day (FPS / MSPT logged)
+        if ("1".equals(System.getenv("MCSLIME_AW_SKYLINE"))) {
+            var sky = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.glacierSkyline();
+            java.util.function.Function<String, com.pryuan.mcslime.world.terrain.IceSculpture> find = nm ->
+                    sky.stream().filter(q -> q.name().equals(nm)).findFirst().orElse(null);
+            final int B = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y;
+            var wave = find.apply("wave_arch");
+            var fang = find.apply("fang");
+            if (wave != null) {
+                double wx = (wave.minX + wave.maxX) / 2.0, wz = (wave.minZ + wave.maxZ) / 2.0;
+                // above the basin's treetops: ground there + 28
+                int ag = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround((int) wx + 120, (int) wz + 30);
+                double ay = Math.max(72, ag == Integer.MIN_VALUE ? 72 : ag + 28);
+                awShotAt("A_wave_arch_night", 18000, wx + 120, ay, wz + 30, wx, B + 95, wz);
+                awShotAt("A_wave_arch_day", 6000, wx + 120, ay, wz + 30, wx, B + 95, wz);
+                awShotAt("A_wave_arch_under", 18000, wx + 70, 92, wz + 22, wx + 30, B + 90, wz);
+            }
+            if (fang != null) {
+                double fx = (fang.minX + fang.maxX) / 2.0, fz = (fang.minZ + fang.maxZ) / 2.0;
+                int fg = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround((int) fx - 150, (int) fz - 10);
+                double fy = Math.max(100, fg == Integer.MIN_VALUE ? 100 : fg + 28);
+                awShotAt("A_fang_rib_night", 18000, fx - 150, fy, fz - 10, fx, B + 80, fz);
+                awShotAt("A_fang_rib_day", 6000, fx - 150, fy, fz - 10, fx, B + 80, fz);
+            }
+            if (wave != null) {   // the wave over the basin at dusk, from above the basin's middle (the fang is ~550
+                // blocks east, beyond a 16-chunk render distance from any spot that also sees the wave)
+                double wx = (wave.minX + wave.maxX) / 2.0, wz = (wave.minZ + wave.maxZ) / 2.0;
+                awShotAt("A_basin_wave_dusk", 13200, wx + 170, 130, wz + 60, wx, B + 70, wz);
+            }
+            java.util.List<com.pryuan.mcslime.world.terrain.IceSculpture> peaks = sky.stream().filter(q -> q.name().startsWith("peak_")).toList();
+            java.util.List<com.pryuan.mcslime.world.terrain.IceSculpture> walls = sky.stream().filter(q -> q.name().startsWith("wall_")).toList();
+            if (!peaks.isEmpty()) {
+                double px = 0, pz = 0;
+                for (var q : peaks) { px += (q.minX + q.maxX) / 2.0 / peaks.size(); pz += (q.minZ + q.maxZ) / 2.0 / peaks.size(); }
+                double span = 0;
+                for (var q : peaks) span = Math.max(span, Math.abs((q.minX + q.maxX) / 2.0 - px) + (q.maxX - q.minX) / 2.0);
+                double back = Math.min(170, Math.max(120, span * 1.1));   // both peaks inside 16 chunks
+                awShotAt("B_terrace_twin_peaks_night", 18000, px, 160, pz + back, px, B + 75, pz);
+                awShotAt("B_terrace_twin_peaks_day", 6000, px, 160, pz + back, px, B + 75, pz);
+            }
+            // C: first person beside a retaining wall, then two of the stepped path blocks, each from a spot found
+            // around it with level ground and a clear line of sight
+            java.util.List<com.pryuan.mcslime.world.terrain.IceSculpture> cTargets = new java.util.ArrayList<>();
+            walls.stream().findFirst().ifPresent(cTargets::add);
+            sky.stream().filter(q -> q.name().startsWith("block_") && q.maxX - q.minX >= 10)
+                    .sorted(java.util.Comparator.comparingDouble(q -> Math.hypot((q.minX + q.maxX) / 2.0, (q.minZ + q.maxZ) / 2.0 + 1450)))
+                    .limit(4).forEach(cTargets::add);
+            int c = 0;
+            for (var w : cTargets) {
+                if (c >= 3) break;
+                double[] v = awFindView(w);
+                if (v == null) continue;
+                awShotAt("C_path_blocks_" + (++c), 6000, v[0], v[1], v[2], v[3], v[4], v[5]);
+                if (c == 1) {
+                    awShotAt("C_path_blocks_1_night", 18000, v[0], v[1], v[2], v[3], v[4] - 2, v[5]);
+                    if (w.glows().size() > 3) {   // straight at the seam along the wall's foot, close up
+                        int[] gl = w.glows().get(w.glows().size() - 3);
+                        int gy = B + gl[1];
+                        awShotAt("C_aurora_seam_night", 18000, gl[0] + 6.5, gy + 4, gl[2] + 6.5, gl[0] + 0.5, gy, gl[2] + 0.5);
+                    }
+                }
+            }
+            // D: beside the southern aurora bridge (same spot as route_a_m2 07), facing west
+            awShotAt("D1_bridge_day", 6000, 22.5, 101, -1592.5, 8.5, 96, -1606.5);
+            awShotAt("D2_bridge_night", 18000, 22.5, 101, -1592.5, 8.5, 96, -1606.5);
+            awShotAt("D3_bridge_day_again", 6000, 22.5, 101, -1592.5, 8.5, 96, -1606.5);
+            awShotAt("D4_bridge_night_along", 18000, 20.5, 92, -1545.5, 8.5, 104, -1610.5);
+            awSkylineLog = true;
+            McSlimeMod.LOGGER.info("[AW] planned {} skyline shots: {}", AW_SHOTS.size(), sky.stream().map(q -> q.name() + "@" + q.minX + "," + q.minZ).toList());
+            return;
+        }
         // ---- overworld ruins: search each zone for the kinds we want to see
         int[][] centres = {{-280, -280}, {0, 0}, {-700, -500}, {-1100, -800}, {900, 900}, {0, -1500}};
         String[] zoneNames = {"rf_highland", "rf", "ember", "ember2", "starlight", "powderfall"};
@@ -4057,6 +4167,13 @@ public final class StageCaptureHelper {
         String name = "archkit_world_" + String.format("%02d", i + 1) + "_" + AW_NAMES.get(i);
         if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in %s run tp @a %.1f %.1f %.1f %.1f %.1f", dim, c[1], c[2], c[3], c[4], c[5])));
+        if (c.length > 6 && local == 300) server.execute(() -> server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(), "time set " + (int) c[6]));
+        if (awSkylineLog) {
+            logHitches(mc, server, t);
+            if (local >= 300 && local <= 400 && local % 10 == 0)
+                McSlimeMod.LOGGER.info("[AuroraD] {} local={} fps={} mspt={}", AW_NAMES.get(i), local, mc.getFps(), server.getAverageTickTimeNanos() / 1_000_000.0);
+        }
         if (local == 340) setCamera(server, c[1], c[2], c[3], (float) c[4], (float) c[5]);
         if (local == 400) grab(mc, name + ".png");
     }

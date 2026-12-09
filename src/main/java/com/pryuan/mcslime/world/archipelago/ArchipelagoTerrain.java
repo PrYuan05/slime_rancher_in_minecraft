@@ -107,7 +107,9 @@ public final class ArchipelagoTerrain {
                 .withLayout(-1220, -2180, 0, -1450, 230, 120)
                 // the pb_saber_return shelf: a cliff-walled glacier summit, flush with the topology's y=108 shelf,
                 // reached at night by aurora bridges
-                .withSummit(8, -1720, 108 - BASE_Y, 92);
+                .withSummit(8, -1720, 108 - BASE_Y, 92)
+                // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
+                .withSkyline();
         bound = new Bound(seed, fields);
     }
 
@@ -147,7 +149,7 @@ public final class ArchipelagoTerrain {
 
     /**
      * True within {@code dist} of a story structure, a route A set piece (vault, rift, Gordo caves, the Starlight
-     * tree, the Saber summit) or the spawn plateau: arch-kit ruins keep away from them.
+     * tree, the Saber summit, Powderfall's skyline landmarks) or the spawn plateau: arch-kit ruins keep away from them.
      */
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
@@ -155,8 +157,28 @@ public final class ArchipelagoTerrain {
                 {GORDO_CAVES_PIVOT_X + 8, GORDO_CAVES_PIVOT_Z + 8},
                 {ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z}, {8, -1720}};
         for (int[] a : more) if (Math.hypot(x - a[0], z - a[1]) < dist + 20) return true;
+        for (com.pryuan.mcslime.world.terrain.IceSculpture s : glacierSkyline()) {
+            if (s.name().startsWith("block_")) continue;   // the small snowfield blocks do not push ruins away
+            if (x > s.minX - dist && x < s.maxX + dist && z > s.minZ - dist && z < s.maxZ + dist) return true;
+        }
         for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) if (Math.hypot(x - site.x(), z - site.z()) < dist) return true;
         return Math.hypot(x, z) < 150 + dist;
+    }
+
+    /** World positions of every aurora bridge cell (Powderfall), or none before the world binds. */
+    public static java.util.List<net.minecraft.core.BlockPos> auroraBridgeCells() {
+        Bound b = bound;
+        if (b == null) return java.util.List.of();
+        java.util.List<net.minecraft.core.BlockPos> out = new java.util.ArrayList<>();
+        for (int[] c : ((TerrainKits.PowderfallBluffs) b.fields[Zone.POWDERFALL_BLUFFS.ordinal()]).auroraBridgeCells())
+            out.add(new net.minecraft.core.BlockPos(c[0], BASE_Y + c[1], c[2]));
+        return out;
+    }
+
+    /** Powderfall's skyline landmarks (placed by {@link GlacierSkyline}), or none before the world binds. */
+    public static java.util.List<com.pryuan.mcslime.world.terrain.IceSculpture> glacierSkyline() {
+        Bound b = bound;
+        return b == null ? java.util.List.of() : ((TerrainKits.PowderfallBluffs) b.fields[Zone.POWDERFALL_BLUFFS.ordinal()]).skyline();
     }
 
     /** The bound Starlight Strand kit (route A M3 capture and checks), or null before the world binds. */

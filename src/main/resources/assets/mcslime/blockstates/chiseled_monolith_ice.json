@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/chiseled_monolith_ice",
+        "weight": 3
+      },
+      {
+        "model": "mcslime:block/chiseled_monolith_ice",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "mcslime:block/chiseled_monolith_ice_cracked"
+      },
+      {
+        "model": "mcslime:block/chiseled_monolith_ice_cracked",
+        "y": 90
+      }
+    ]
+  }
+}

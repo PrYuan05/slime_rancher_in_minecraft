@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mcslime:block/glacier_snow_cap",
+    "top": "mcslime:block/glacier_snow_cap",
+    "side": "mcslime:block/glacier_snow_cap"
+  }
+}

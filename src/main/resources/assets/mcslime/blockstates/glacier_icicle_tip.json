@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/glacier_icicle_tip",
+        "y": 0
+      },
+      {
+        "model": "mcslime:block/glacier_icicle_tip",
+        "y": 90
+      }
+    ]
+  }
+}

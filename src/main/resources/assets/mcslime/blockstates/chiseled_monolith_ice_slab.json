@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/chiseled_monolith_ice_slab"
+    },
+    "type=top": {
+      "model": "mcslime:block/chiseled_monolith_ice_slab_top"
+    },
+    "type=double": {
+      "model": "mcslime:block/chiseled_monolith_ice"
+    }
+  }
+}
