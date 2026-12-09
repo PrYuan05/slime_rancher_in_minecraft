@@ -28,8 +28,8 @@ public final class ZoneAmbienceClient {
     /** Cross-fade length (2 s). */
     private static final int FADE_TICKS = 40;
     /** Base bed volumes; the source files are all level-matched to about -23 dB mean. */
-    private static final float ZONE_VOLUME = 0.55F;
-    private static final float UNDERGROUND_VOLUME = 0.50F;
+    private static final float ZONE_VOLUME = 0.20F;
+    private static final float UNDERGROUND_VOLUME = 0.25F;
     /** Sky light at the eyes at or below this is fully "inside", at or above OUTSIDE_SKY fully outside. */
     private static final int INSIDE_SKY = 4;
     private static final int OUTSIDE_SKY = 12;
@@ -59,12 +59,8 @@ public final class ZoneAmbienceClient {
 
         if (mc.player != null && mc.level != null) {
             BlockPos eye = BlockPos.containing(mc.player.getEyePosition());
-            currentZone = mc.level.getBiome(eye).unwrapKey()
-                    .map(k -> k.identifier())
-                    .filter(id -> McSlimeMod.MODID.equals(id.getNamespace()))
-                    .map(Identifier::getPath)
-                    .filter(ZONE_BEDS::containsKey)
-                    .orElse(null);
+            currentZone = IslandZones.zoneOf(IslandZones.biomePath(mc, eye));
+            if (!ZONE_BEDS.containsKey(currentZone)) currentZone = null;
             int sky = mc.level.getBrightness(LightLayer.SKY, eye);
             outdoor = Math.clamp((sky - INSIDE_SKY) / (float) (OUTSIDE_SKY - INSIDE_SKY), 0.0F, 1.0F);
             float water = mc.player.isEyeInFluid(FluidTags.WATER) ? UNDERWATER_FACTOR : 1.0F;
@@ -91,7 +87,7 @@ public final class ZoneAmbienceClient {
         while (it.hasNext()) {
             Map.Entry<String, Bed> e = it.next();
             Bed bed = e.getValue();
-            if (bed.isStopped()) {
+            if (bed.isStopped() || (!mc.isPaused() && !mc.getSoundManager().isActive(bed))) {   // also dropped by the engine, e.g. on dimension change
                 it.remove();
                 continue;
             }

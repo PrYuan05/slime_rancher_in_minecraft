@@ -2032,5 +2032,109 @@
         "stream": true
       }
     ]
+  },
+  "music.mcslime.zone.rainbow_fields_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_rainbow_fields_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.rainbow_fields_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_rainbow_fields_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.ember_valley_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_ember_valley_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.ember_valley_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_ember_valley_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.starlight_strand_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_starlight_strand_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.starlight_strand_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_starlight_strand_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.powderfall_bluffs_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_powderfall_bluffs_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.powderfall_bluffs_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_powderfall_bluffs_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_hub": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_hub",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_dream_land": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_dream_land",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_lava_depths": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_lava_depths",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_terrarium": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_terrarium",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_waterworks": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_waterworks",
+        "stream": true
+      }
+    ]
   }
 }

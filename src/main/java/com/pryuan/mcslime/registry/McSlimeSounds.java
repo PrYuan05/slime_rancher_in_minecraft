@@ -439,6 +439,30 @@ public final class McSlimeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_UNDERGROUND =
             register("ambient.mcslime.underground");
 
+    /** SR2 zone themes keyed by {@link com.pryuan.mcslime.client.IslandZones#musicTrack}. */
+    private static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> ZONE_MUSIC = new java.util.HashMap<>();
+    static {
+        ZONE_MUSIC.put("rainbow_fields_day", register("music.mcslime.zone.rainbow_fields_day"));
+        ZONE_MUSIC.put("rainbow_fields_night", register("music.mcslime.zone.rainbow_fields_night"));
+        ZONE_MUSIC.put("ember_valley_day", register("music.mcslime.zone.ember_valley_day"));
+        ZONE_MUSIC.put("ember_valley_night", register("music.mcslime.zone.ember_valley_night"));
+        ZONE_MUSIC.put("starlight_strand_day", register("music.mcslime.zone.starlight_strand_day"));
+        ZONE_MUSIC.put("starlight_strand_night", register("music.mcslime.zone.starlight_strand_night"));
+        ZONE_MUSIC.put("powderfall_bluffs_day", register("music.mcslime.zone.powderfall_bluffs_day"));
+        ZONE_MUSIC.put("powderfall_bluffs_night", register("music.mcslime.zone.powderfall_bluffs_night"));
+        ZONE_MUSIC.put("labyrinth_hub", register("music.mcslime.zone.labyrinth_hub"));
+        ZONE_MUSIC.put("labyrinth_dream_land", register("music.mcslime.zone.labyrinth_dream_land"));
+        ZONE_MUSIC.put("labyrinth_lava_depths", register("music.mcslime.zone.labyrinth_lava_depths"));
+        ZONE_MUSIC.put("labyrinth_terrarium", register("music.mcslime.zone.labyrinth_terrarium"));
+        ZONE_MUSIC.put("labyrinth_waterworks", register("music.mcslime.zone.labyrinth_waterworks"));
+    }
+
+    /** The zone theme for a track key, or null if unknown. */
+    public static SoundEvent zoneMusic(String key) {
+        DeferredHolder<SoundEvent, SoundEvent> h = key == null ? null : ZONE_MUSIC.get(key);
+        return h == null ? null : h.get();
+    }
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(McSlimeMod.id(name)));
     }
