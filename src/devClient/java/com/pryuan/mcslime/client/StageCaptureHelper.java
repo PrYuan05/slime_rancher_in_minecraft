@@ -4882,6 +4882,8 @@ public final class StageCaptureHelper {
                     "block:plort_statue[facing=south,activated=true]"},
             {"batch_d_bridge", "block:geyser", "block:aurora_bridge[solid=false]", "block:aurora_bridge[solid=true]",
                     "block:plort_door[open=true,axis=z]"},
+            {"batch_e_items", "item:sun_sap", "item:royal_jelly", "item:perfect_snowflake", "item:prisma_plort",
+                    "item:pink_plort", "item:nullifier_matrix", "item:nullifier"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */

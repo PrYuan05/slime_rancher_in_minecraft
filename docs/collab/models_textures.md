@@ -322,12 +322,12 @@
 | `block/story_portal_inactive` | 立方體 | 16x16 | [2] 色相偏移、[10] 色數、[11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
 | `block/tarr_growth` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `sculk`，--kind block）：警告 2 → 0 |
 | `block/unstable_wall` | 立方體 | 16x16 | [15] 環面直線／置中留白、[18] 反平塗 | 已重畫（第二批，`paint_nodes_prisma.py`，骨架 `amethyst_block 明度`，--kind block）：警告 2 → 1（剩 [12]） |
-| `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 待重畫 |
-| `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 待重畫 |
-| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
-| `item/prisma_plort` | 物品 | 16x16 | [12] 相對色相偏移 | 待重畫 |
-| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
-| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 待重畫 |
+| `item/nullifier` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，`paint_batch_e.py`，骨架 `spyglass`，--kind handheld；模型改 `item/handheld`） |
+| `item/nullifier_matrix` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移 | 已重畫（第 E 批，骨架 `recovery_compass`） |
+| `item/perfect_snowflake` | 物品 | 16x16 | [11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，骨架 `heart_of_the_sea`／`snowball`） |
+| `item/prisma_plort` | 物品 | 16x16 | [12] 相對色相偏移 | 已重畫（第 E 批，晶粉樣板，新增 3D 手持模型） |
+| `item/royal_jelly` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，骨架 `honey_bottle`） |
+| `item/sun_sap` | 物品 | 16x16 | [10] 色數、[11] 相鄰明度差、[12] 相對色相偏移、[15] 環面直線／置中留白 | 已重畫（第 E 批，骨架 `resin_clump`） |
 | `item/unstable_prisma_matter` | 物品 | 16x16 | 無 | 不需改 |
 
 ## 全部貼圖重掃與修正順序（2026-12-08，使用者：「繼續好好去修現在的所有材質」）
@@ -556,3 +556,18 @@
 - `map_data_node_*`：sr2_resource 找不到對應的 mesh，維持方塊。
 - `sr2_part_cyan_glow`：發光青色零件（間歇泉資源點用），飽和青底加亮青白流動簇。
 - 截圖排：`batch_d_labyrinth`（2×2 牆）、`batch_d_story`、`batch_d_bridge`（間歇泉、極光橋、打開的門；打開的門在截圖裡接一個已解鎖的進度旗標，否則方塊實體會把它關回去）。
+
+## 第 E 批：六個物品圖示（2026-12-09，使用者：「繼續做下一批貼圖」）
+
+第 D 批留下來的 6 個物品。腳本 [`docs/art_spec_v7/batch_e/paint_batch_e.py`](../art_spec_v7/batch_e/paint_batch_e.py)，設定卡在檔頭；色階沿用晶粉腳本的 `ramp()`，外框是選擇性外框（左上亮一階）。備份在 `.texture_backups/2026-12-09_batch_e/`，對照圖在 [`models_review/batch_e/`](models_review/batch_e/)。
+
+- `sun_sap`：照 SR2 圖示畫成往右上收尖的琥珀樹脂團，左上一道濕亮高光、右下一顆淡黃氣泡。原本是縮小的 SR2 圖示（白邊、糊）。
+- `royal_jelly`：矮胖玻璃罐、灰色蓋、紫色罐身、金色皇冠標，左側一道玻璃直條反光（照原版 `honey_bottle`）。
+- `perfect_snowflake`：11 px 冰藍球，左上弧形高光，中間一朵 9×9 的白色雪花（直臂＋四條斜臂，帶 V 形小枝）。
+- `prisma_plort`：沿用全部晶粉的等角圓角方塊樣板，頂面淡紫白，兩個側面下半部是斜向彩虹光帶（粉 → 金 → 薄荷 → 青 → 紫）。
+  - 原本只有 2D 圖示；現在和其他晶粉一樣，物品欄與展示架用 2D，手上、地上、物品框用 3D 小方塊加外框（`prisma_plort_3d`、`plort3d/prisma_plort.png`）。
+  - 注意：`plorts/make_plort_3d.py` 會重寫**全部** 28 種晶粉的 3D 檔，其他 27 種已經手調過。這次跑完只留 prisma 的三個檔，其餘還原。
+- `nullifier_matrix`：青銅環（和 `gilded_labyrinth_brick` 同一種青銅）裡扣著一顆青色八面晶體，四個尖端扣在環上。
+- `nullifier`：45° 手持裝置（照原版 `spyglass`）：淡紫灰迷宮石握柄、青銅柄頭和箍、青銅托住頂端的抵消晶體。模型從 `item/generated` 改成 `item/handheld`，拿在手上和工具同一個角度。
+- 檢核（`inspect_vanilla_texture.py --kind item`／`handheld`）：留白 [15] 都修掉了；剩下的 [11]、[12] 是多材質混算的色相讀數，雪花的 [14] 是雪花本身的格狀花紋。
+- 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）。
