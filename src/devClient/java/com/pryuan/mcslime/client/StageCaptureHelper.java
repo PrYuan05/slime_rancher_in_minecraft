@@ -6072,8 +6072,8 @@ public final class StageCaptureHelper {
                     rfrAim(server, cam[0], fy + 4.5, cam[1], gordo[0], fy + 10, gordo[1]);
                 }
                 case 2 -> {
-                    double[] cam = ssfWorld(2, 6, seed);
-                    rfrAim(server, cam[0], fy + 12, cam[1], gordo[0] + 2, fy + 6, gordo[1]);
+                    double[] cam = ssfWorld(-70, -90, seed);   // far: the straight wall easing into the ring's slant
+                    rfrAim(server, cam[0], fy + 60, cam[1], gordo[0], fy + 10, gordo[1]);
                 }
                 case 3 -> server.execute(() -> {
                     ServerLevel level = server.overworld();

@@ -457,7 +457,7 @@ public final class StoryStructureBuilder implements DataProvider {
         }
 
         g.set(4, 1, 11, "mcslime:map_data_node", mapNodeNbt("node:starlight_south"));
-        g.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift");
+        g.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
         return g.toNbt();
     }
 
@@ -575,6 +575,15 @@ public final class StoryStructureBuilder implements DataProvider {
                     }
                 }
             }
+        }
+
+        public void addGordo(double x, double y, double z, String species, String linkId, float yaw) {
+            addGordo(x, y, z, species, linkId);
+            CompoundTag nbt = entities.get(entities.size() - 1).getCompoundOrEmpty("nbt");
+            ListTag rot = new ListTag();
+            rot.add(net.minecraft.nbt.FloatTag.valueOf(yaw));
+            rot.add(net.minecraft.nbt.FloatTag.valueOf(0F));
+            nbt.put("Rotation", rot);
         }
 
         public void addGordo(double x, double y, double z, String species, String linkId) {

@@ -2302,12 +2302,15 @@ public final class TerrainKits {
             double[] g = nearGate(runX, cu);
             if (g != null && Math.abs(cu - g[0]) < 26) perp = g[1];
             Double rp = riftStraight(runX, cu);
-            if (rp != null) perp = rp;
+            if (rp != null) {   // straight by the Gordo's wall, then easing back to the ring in a gentle slant
+                double[] c = riftWorld(RIFT_N / 2.0, RIFT_WALL_Z);
+                perp = lerp(rp, perp, smoothstep(RIFT_STRAIGHT_HALF - 60, RIFT_STRAIGHT_HALF, Math.abs(cu - c[0])));
+            }
             return new WallCell(runX, cell, perp, (runX ? z : x) - perp);
         }
 
         /** Half-length of the straight stretch of giant wall around the Flutter Gordo's wall (blocks along the run). */
-        static final double RIFT_STRAIGHT_HALF = 60;
+        static final double RIFT_STRAIGHT_HALF = 110;
 
         /**
          * Around the Flutter Gordo's room the giant wall runs straight along x, its inner face flush with the room's

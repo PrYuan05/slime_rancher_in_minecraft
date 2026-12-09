@@ -75,6 +75,19 @@ public final class FixedFacingProcessor implements StructureProcessor {
         int[] m = squareMin(seedPos, settings, template);
         Vec3 p = new Vec3(m[0] + original.pos.x, processed.pos.y, m[1] + original.pos.z);
         BlockPos bp = new BlockPos(m[0] + original.blockPos.getX(), processed.blockPos.getY(), m[1] + original.blockPos.getZ());
-        return new StructureTemplate.StructureEntityInfo(p, bp, processed.nbt);
+        // placement turns the entity's yaw by the piece's rotation: pre-turn it back so it faces as built
+        net.minecraft.nbt.CompoundTag nbt = processed.nbt.copy();
+        float back = switch (settings.getRotation()) {
+            case CLOCKWISE_90 -> -90F;
+            case CLOCKWISE_180 -> -180F;
+            case COUNTERCLOCKWISE_90 -> 90F;
+            default -> 0F;
+        };
+        float yaw = nbt.getListOrEmpty("Rotation").getFloatOr(0, 0F);
+        net.minecraft.nbt.ListTag rot = new net.minecraft.nbt.ListTag();
+        rot.add(net.minecraft.nbt.FloatTag.valueOf(yaw + back));
+        rot.add(net.minecraft.nbt.FloatTag.valueOf(0F));
+        nbt.put("Rotation", rot);
+        return new StructureTemplate.StructureEntityInfo(p, bp, nbt);
     }
 }
