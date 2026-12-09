@@ -122,7 +122,14 @@ def darken(c):
 
 
 # 貼五官時不要的原圖顏色（例如水窪的青色外緣，靠近眼睛、反光就會被一起貼上）
+PASTE_CORE_ONLY = {'slime_ringtail'}
+FACE_ERODE = {'slime_ringtail': 1.0}   # 格
 FACE_DROP = {'slime_puddle': ['#36D8F4']}
+# 史萊姆 v3：五官整組縮放／平移（縮放, dx 格, dy 格），給太貼近框的五官留空間
+FACEADJ32 = {
+    'slime_hunter': (1.0, -1.2, 0.0),       # 右眼原圖貼在輪廓上 → 整組往左 1 格多，右眼才完整
+    'slime_ringtail': (0.9, 0.8, -1.4),     # 臉往右上、略縮，嘴巴離開底邊深框
+}
 LAST = {}   # 上一次 convert 的對位（原圖 → 16 格）與五官遮罩，給 256 px 疊五官用
 
 
@@ -130,6 +137,9 @@ LAST = {}   # 上一次 convert 的對位（原圖 → 16 格）與五官遮罩�
 # 框裡和框內主色差很多的像素就是五官（連同反光、舌頭）。
 # 史萊姆 v3：五官框用 32 格座標（x0, y0, x1, y1[, 門檻[, 身體色]]），比照片比例好對
 FACEBOX32 = {
+    # 獵手：只貼兩眼、嘴（含鬍鬚）、頭頂反光；面罩、耳朵、尾巴都在 32 格
+    'slime_hunter': [(12.6, 17.0, 20.6, 22.4, 28, (60, 57, 90)), (26.8, 14.0, 30.8, 19.0, 28, (60, 57, 90)),
+                     (19.4, 20.6, 28.2, 27.8, 50, (132, 89, 79)), (23.0, 10.2, 25.2, 12.2, 60, (132, 89, 79))],
     # 蜂蜜：兩眼、嘴（自動遮罩把嘴下半的圓漏掉）；蜂巢在 32 格用畫的
     'slime_honey': [(11.0, 7.8, 13.6, 12.0), (24.8, 9.0, 27.4, 13.2), (19.2, 11.6, 22.8, 17.4)],
 }
@@ -143,7 +153,7 @@ FACEBOX = {
     'slime_hunter': [(0.40, 0.40, 0.98, 0.88)],
     'slime_phosphor': [(0.28, 0.28, 0.76, 0.82)],
     'slime_angler': [(0.24, 0.50, 0.78, 0.82)],
-    'slime_ringtail': [(0.08, 0.52, 0.52, 0.88)],
+    'slime_ringtail': [(0.05, 0.50, 0.66, 1.0)],   # 整個口鼻到底（框邊不能切在口鼻上）
     'slime_rock': [(0.28, 0.52, 0.82, 0.78)],
 }
 
@@ -163,6 +173,8 @@ def box_mask(rgb, body, boxes, thr=70.0):
         else:                           # 框裡最多的色
             dom = reg[b][key == np.bincount(key - key.min()).argmax() + key.min()].mean(axis=0)
         sub = b & (np.sqrt(((reg - dom) ** 2).sum(axis=2)) > t)
+        if len(bx) > 6:                 # 第 7 個數：只要比這個亮度暗的（例如只摳眼睛、嘴，不摳淺色的臉頰）
+            sub &= (reg @ np.array([0.299, 0.587, 0.114])) < bx[6]
         m[ya:yb, xa:xb] |= sub
     m = ndimage.binary_opening(m, iterations=2)
     return ndimage.binary_fill_holes(m) & body
@@ -206,7 +218,10 @@ def convert(path, k, eyes=False, noface=False, name=None):
             ox_ = xs_.min() - (sd - np.ptp(xs_) - 1) / 2
             boxes = [((ox_ + b[0] * sd / 32) / ww, (oy_ + b[1] * sd / 32) / hh,
                       (ox_ + b[2] * sd / 32) / ww, (oy_ + b[3] * sd / 32) / hh) + tuple(b[4:]) for b in FACEBOX32[name]]
-        fm = box_mask(rgb, body, boxes) if boxes else face_mask(rgb, body, max(np.ptp(ys_), np.ptp(xs_)))
+        bm = body
+        if name in FACE_ERODE:          # 五官框貼到輪廓時，先把原圖輪廓往內縮，免得把白邊的混色一起貼上
+            bm = ndimage.binary_erosion(body, iterations=max(1, int(FACE_ERODE[name] * (max(np.ptp(ys_), np.ptp(xs_)) + 1) / 32)))
+        fm = box_mask(rgb, bm, boxes) if boxes else face_mask(rgb, body, max(np.ptp(ys_), np.ptp(xs_)))
         body = body & ~fm
     # k-means 色盤（只用本體像素）
     pix = rgb[body].astype(np.uint8)
@@ -561,6 +576,48 @@ def lucky_coin(im, cx=16.3, cy=7.1, r=6.2):
     return im
 
 
+def ringtail_muzzle(im):
+    """環尾：口鼻和兩頰用原圖的（256 貼上，跟著臉往右上移）。臉移上去後，下面露出來的格子要是口鼻的淺色：
+    比貼上的口鼻弧線低一格以下整片塗淺色，弧線以上塗身體色（清掉原本的淺色碎格）。"""
+    body, tan = hx('#734C37'), hx('#BD8F6B')    # 淺色＝原圖口鼻的顏色，和貼上的接得起來
+    w, h = im.size
+    edge = lambda x, y: any(not (0 <= x + dx < w and 0 <= y + dy < h) or im.getpixel((x + dx, y + dy))[3] == 0
+                            or im.getpixel((x + dx, y + dy)) == WHITE for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    inner = [(x, y) for y in range(18, h) for x in range(0, 23)
+             if im.getpixel((x, y))[3] and im.getpixel((x, y)) != WHITE and not edge(x, y)]
+    ring = {(x, y) for y in range(18, h) for x in range(0, 23)
+            if im.getpixel((x, y))[3] and im.getpixel((x, y)) != WHITE and edge(x, y)}
+    for x, y in inner:
+        if (x + 1, y) in ring or (x - 1, y) in ring or (x, y + 1) in ring or (x, y - 1) in ring:
+            pass
+        cx = x + 0.5
+        arc = 23.0 + (9.3 - cx) ** 2 * (0.08 if cx <= 9.3 else 0.05)
+        im.putpixel((x, y), tan if y + 0.5 > arc or (y >= 25 and x <= 20) else body)
+    return im
+
+
+def hunter_fix(im):
+    """獵手：五官左移後，32 格裡留下的黃色眼睛碎格改回面罩色；嘴巴右下那塊面罩藍改成身體褐色（嘴的底色）。"""
+    w, h = im.size
+    for y in range(h):                  # 黃色眼睛碎格（k-means 每次顏色略不同，用色相判斷）→ 面罩色
+        for x in range(w):
+            r, g, b_, al = im.getpixel((x, y))
+            if al and (r, g, b_, al) != WHITE and r > 150 and g > 150 and b_ < r - 30:
+                im.putpixel((x, y), hx('#3C395A'))
+    navy = [np.array(hx(h)[:3]) for h in ('#3C395A', '#2F3143', '#191629', '#161329')]
+    for y in range(21, 28):
+        for x in range(21, 29):
+            c = im.getpixel((x, y))
+            if c[3] == 0 or c == WHITE:
+                continue
+            nb = [im.getpixel((x + dx, y + dy)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if any(q[3] == 0 or q == WHITE for q in nb):
+                continue                # 深框不動
+            if any(np.abs(np.array(c[:3]) - n).sum() < 30 for n in navy):
+                im.putpixel((x, y), hx('#67413B'))
+    return im
+
+
 def flat_core(im, col):
     """深框以內整片塗成同一個身體色（花紋全部由原圖在 256 貼上時，用來清掉 32 格裡的雜點）。"""
     w, h = im.size
@@ -595,6 +652,8 @@ def ring_color(im, col):
 
 # 史萊姆 v3（32 格）逐隻確認時的手修：名稱 → 函式(im) 。座標是 32 格。
 TOUCH32 = {
+    'slime_hunter': hunter_fix,
+    'slime_ringtail': ringtail_muzzle,
     # 爆炸：框上的棕色雜點（黃色裂紋碰到框時壓暗出來的）改回深框色，輪廓維持圓
     'slime_boom': lambda im: recolor(im, {'#6B3D10': '#510629'}),
     # 招財貓：金幣自動轉出來是一塊方方的黃 → 照原圖畫成圓幣（外緣、亮暗兩半、中間的 n）
@@ -653,6 +712,16 @@ def pix(at, rows, cols, **kw):
 
 # 史萊姆 v3（32 格）：算框之前先加進剪影的配件
 PRE32 = {
+    'slime_ringtail': [dict(k='rows', rows={12: (7, 8)}, col='#F5EDE6', over=True)],   # 頭頂反光
+    # 虎斑貓：頭頂反光（2 格橢圓）、右臉頰兩道斜紋（原圖有，自動轉換只剩身體灰）
+    'slime_tabby': [dict(k='rows', rows={10: (20, 21)}, col='#EFF0F1', over=True),
+                    dict(k='rows', rows={9: (21, 21)}, col='#2D3943', over=True)] + pix((25, 17), [
+        '..SS',
+        '.SS.',
+        '....',
+        '.SSS',
+        'SS..',
+    ], {'S': '#767D7F'}),
     # 蜂蜜：左下那顆圓的蜜滴（黃外圈、橘心），先畫進輪廓，白框包在外面
     # 頭頂蜂巢：逐格畫三塊蠟塊（L 頂面、H 頂面亮處、D 側面、S 塊與塊之間的深接縫）；兩眼上方讓開，不和眼睛重疊，凸出頭頂，白框包在外面
     'slime_honey': pix((11, 2), [
@@ -723,8 +792,20 @@ def compose256(im16, core, Z=None):
     box = (int(round(ox)), int(round(oy)), int(round(ox + side)), int(round(oy + side)))
     face = Image.fromarray(src.astype(np.uint8), 'RGBA').crop(box).resize(big.size, Image.LANCZOS)
     mask = Image.fromarray((fm * 255).astype(np.uint8), 'L').crop(box).resize(big.size, Image.BILINEAR)
+    adj = FACEADJ32.get(LAST.get('name')) if im16.size[0] == 32 else None
+    if adj:                             # (縮放, dx 格, dy 格)：以五官中心縮放後平移，讓五官離開框
+        sc, dx, dy = adj
+        ys_, xs_ = np.nonzero(np.asarray(mask) > 127)
+        cx, cy = xs_.mean(), ys_.mean()
+        zf = big.size[0] / im16.size[0]
+        # 仿射：輸出點 → 原點 = (p - c - d) / sc + c
+        a_ = (1 / sc, 0, cx - (cx + dx * zf) / sc, 0, 1 / sc, cy - (cy + dy * zf) / sc)
+        face = face.transform(big.size, Image.AFFINE, a_, Image.BICUBIC)
+        mask = mask.transform(big.size, Image.AFFINE, a_, Image.BILINEAR)
     a16 = np.asarray(im16)   # 深框也可以蓋（眼睛常貼著輪廓），白框不蓋
     keep = (a16[..., 3] > 0) & ~np.all(a16 == np.array(WHITE), axis=2)
+    if LAST.get('name') in PASTE_CORE_ONLY:   # 只貼在深框以內（貼到底的口鼻不要蓋過底邊深框）
+        keep &= core
     inside = Image.fromarray((keep * 255).astype(np.uint8), 'L').resize(big.size, Image.NEAREST)
     ok = (np.asarray(mask) > 127) & (np.asarray(inside) > 0)
     fa = np.asarray(face.convert('RGBA'))[..., :3].astype(int)
