@@ -110,7 +110,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacpack(server));
             } else if ("review_chickens".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioAllChickens(server));
-            } else if ("review_hen".equals(CAPTURE_STAGE)) {
+            } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioHen(server));
             } else if ("review_toys".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioToys(server));
@@ -225,7 +225,7 @@ public final class StageCaptureHelper {
             tickStageVacpack(mc, server, t);
         } else if ("review_chickens".equals(CAPTURE_STAGE)) {
             tickStageAllChickens(mc, server, t);
-        } else if ("review_hen".equals(CAPTURE_STAGE)) {
+        } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)) {
             tickStageHen(mc, server, t);
         } else if ("review_toys".equals(CAPTURE_STAGE)) {
             tickStageToys(mc, server, t);
@@ -2465,15 +2465,18 @@ public final class StageCaptureHelper {
         }
     }
 
-    // 雞雞的 SR2 圓胖模型審核：雞雞在中間，後面放舊模型的公雞和粉紅史萊姆比大小（MCSLIME_CAPTURE_STAGE=review_hen）
+    // SR2 圓胖雞的審核：review_hen＝雞雞在中間、後面放公雞；review_roostro＝公雞在中間、後面放雞雞；粉紅史萊姆比大小
     private static void setupStudioHen(IntegratedServer server) {
         ServerLevel level = server.overworld();
         for (Entity e : level.getAllEntities()) {
             if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
         }
         groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-        spawnReviewChicken(level, com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, 0.0, 0.0);
-        spawnReviewChicken(level, com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO, 1.4, -2.5);
+        boolean rooster = "review_roostro".equals(CAPTURE_STAGE);
+        spawnReviewChicken(level, rooster ? com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO
+                : com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, 0.0, 0.0);
+        spawnReviewChicken(level, rooster ? com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN
+                : com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO, 1.4, -2.5);
         BaseSlimeEntity pink = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
         if (pink != null) {
             pink.setExpression(SlimeExpression.HAPPY);
@@ -2486,27 +2489,29 @@ public final class StageCaptureHelper {
     }
 
     private static void tickStageHen(Minecraft mc, IntegratedServer server, int t) {
+        String pre = "review_roostro".equals(CAPTURE_STAGE) ? "roostro_" : "hen_";
+        double k = "review_roostro".equals(CAPTURE_STAGE) ? 1.3 : 1.0;   // the rooster is taller: step back
         if (t == 18) {
             setTime(server, 6000);
-            setCamera(server, 0.5, groundY - 1.15, 3.0, 180.0F, 5.0F);
+            setCamera(server, 0.5, groundY - 1.15, 0.5 + (3.0 - 0.5) * k, 180.0F, 5.0F);
         } else if (t == 42) {
-            grab(mc, "hen_front.png");
+            grab(mc, pre + "front.png");
         } else if (t == 48) {
-            setCamera(server, 2.3, groundY - 1.1, 2.3, 135.0F, 8.0F);
+            setCamera(server, 0.5 + (2.3 - 0.5) * k, groundY - 1.1, 0.5 + (2.3 - 0.5) * k, 135.0F, 8.0F);
         } else if (t == 72) {
-            grab(mc, "hen_3q.png");
+            grab(mc, pre + "3q.png");
         } else if (t == 78) {
-            setCamera(server, 2.6, groundY - 1.1, 0.5, 90.0F, 8.0F);
+            setCamera(server, 0.5 + (2.6 - 0.5) * k, groundY - 1.1, 0.5, 90.0F, 8.0F);
         } else if (t == 102) {
-            grab(mc, "hen_side.png");
+            grab(mc, pre + "side.png");
         } else if (t == 108) {
-            setCamera(server, -1.05, groundY - 0.95, -1.05, -45.0F, 16.0F);
+            setCamera(server, 0.5 + (-1.05 - 0.5) * k, groundY - 0.95, 0.5 + (-1.05 - 0.5) * k, -45.0F, 16.0F);
         } else if (t == 132) {
-            grab(mc, "hen_back.png");
+            grab(mc, pre + "back.png");
         } else if (t == 138) {
             setCamera(server, 0.5, groundY - 0.6, 4.6, 180.0F, 12.0F);
         } else if (t == 162) {
-            grab(mc, "hen_with_others.png");
+            grab(mc, pre + "with_others.png");
         } else if (t == 170) {
             mc.stop();
         }

@@ -30,11 +30,16 @@ RED = [hx('#9E2235'), hx('#BE2D3B'), hx('#D63A41'), hx('#EB5B56')]
 ORANGE = [hx('#C98440'), hx('#E29E52'), hx('#F4B868'), hx('#FBD08C')]
 EYE = hx('#2E3548')
 GLINT = hx('#F6F3F8')
+# Roostro (SR2 RoostroIconSR2): brown head and chest, dark green wings and tail, green spots on the head
+BROWN = [hx('#6C432F'), hx('#7F523A'), hx('#94613F'), hx('#A8744F')]
+BROWN_LO = [hx('#5C392A'), hx('#6C4533'), hx('#7D523A'), hx('#8C5E43')]
+GREEN = [hx('#3A5A4A'), hx('#46695A'), hx('#517A6B'), hx('#628D7D')]
+GREEN_LO = [hx('#324C3F'), hx('#3C5849'), hx('#466556'), hx('#527363')]
 
 
 class Tex:
-    def __init__(self):
-        self.im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    def __init__(self, w=64, h=64):
+        self.im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
 
     def px(self, x, y, c):
         self.im.putpixel((x, y), tuple(c) + (255,))
@@ -145,7 +150,8 @@ WING_SHAPE = ['.FFFFF.',
 
 def tone(ch):
     return {'R': RED[2], 'r': RED[1], 'H': RED[3], 'D': RED[0], 'W': GLINT,
-            'C': CREAM[2], 'c': CREAM[1], 'L': CREAM[3], 'F': WING[2], 'f': WING[1]}[ch]
+            'C': CREAM[2], 'c': CREAM[1], 'L': CREAM[3], 'F': WING[2], 'f': WING[1],
+            'G': GREEN[2], 'g': GREEN_LO[1], 'E': GREEN[3], 'e': GREEN_LO[2]}[ch]
 
 
 def put_shape(t, x0, y0, shape, mirror):
@@ -206,17 +212,136 @@ def paint():
     return t.im
 
 
-def main():
-    dst = os.path.join(OUT, 'hen_hen.png')
+# ---------------------------------------------------------------- Roostro (128x64)
+R_COMB = ['.R..R..',
+          'RR.RR.R',
+          'HRRRRRr',
+          'WRRRRr.',
+          '.RRRRr.',
+          '..RRr..',
+          '..RRr..',
+          '..rr...']
+R_WATTLE = ['RRr',
+            'RRr',
+            'RRr',
+            'RR.',
+            'Rr.',
+            '.r.']
+R_TAIL_SIDE = ['.....E...',
+               '....GE.E.',
+               '...GGgGE.',
+               '..GGgGG.E',
+               '.GGgGGgGG',
+               '.GgGGgGG.',
+               'GGGGgGGG.',
+               'GGGgGGG..',
+               'GGGGGG...',
+               'GGGGG....']
+R_TAIL_BACK = ['.E..E..E.',
+               '.GE.G.EG.',
+               'GGgGGGgGG',
+               'GgGGgGGgG',
+               '.GGgGgGG.',
+               '.GGGGGGG.',
+               '..GGgGG..',
+               '...GGG...']
+R_WING = ['.GGGGG.',
+          'GEGGGGG',
+          'GGgGGGg',
+          '.GGgGg.',
+          '..gG.g.']
+# body boxes: (u, v, w, h, d, model y0, model z0)
+BODY_BOXES = [(0, 0, 8, 7, 10, 13, -5), (0, 17, 10, 5, 8, 14, -4), (0, 30, 6, 5, 12, 14, -6),
+              (0, 47, 6, 1, 8, 12, -4), (28, 47, 6, 1, 8, 20, -4)]
+
+
+def roostro_color(y, z, k):
+    """Brown at the front (head side), dark green behind; the line between them slants forward toward the
+    bottom like the SR2 wing edge; darker below y 17; a darker green edge along the line."""
+    edge = 1.0 - 0.45 * (y - 12)
+    lo = y >= 17
+    if z < edge:
+        tones = BROWN_LO if lo else BROWN
+    else:
+        tones = GREEN_LO if lo else GREEN
+        if z - edge < 1.0:
+            return tones[1]
+    return tones[3] if k < 0.13 else tones[1] if k > 0.90 else tones[2]
+
+
+def roostro_box(t, u, v, w, h, d, y0, z0, seed):
+    f = faces(u, v, w, h, d)
+    def put(r, yz):
+        x0, yy0, fw, fh = r
+        for j in range(fh):
+            for i in range(fw):
+                y, z = yz(i, j)
+                t.px(x0 + i, yy0 + j, roostro_color(y, z, hsh(seed, x0 + i, yy0 + j) % 1000 / 1000))
+    put(f['top'], lambda i, j: (y0, z0 + (d - 1 - j) + 0.5))
+    put(f['bottom'], lambda i, j: (y0 + h, z0 + j + 0.5))
+    put(f['right'], lambda i, j: (y0 + j + 0.5, z0 + (d - 1 - i) + 0.5))
+    put(f['front'], lambda i, j: (y0 + j + 0.5, z0))
+    put(f['left'], lambda i, j: (y0 + j + 0.5, z0 + i + 0.5))
+    put(f['back'], lambda i, j: (y0 + j + 0.5, z0 + d))
+
+
+def paint_roostro():
+    t = Tex(128, 64)
+    for k, (u, v, w, h, d, y0, z0) in enumerate(BODY_BOXES):
+        roostro_box(t, u, v, w, h, d, y0, z0, 700 + 13 * k)
+    hd = faces(36, 0, 9, 5, 5)
+    for name in ('top', 'bottom', 'right', 'front', 'left', 'back'):
+        down(t, hd[name], BROWN, 720 + len(name), light=0.14, dark=0.10)
+    x0, y0, w, d = hd['top']                         # SR2: three green spots on the crown
+    for (c, r) in [(2, 1), (3, 1), (5, 2), (6, 2), (3, 3), (4, 3)]:
+        t.px(x0 + c, y0 + r, GREEN[2])
+    for name, flip in (('right', True), ('left', False)):
+        x0, y0, w, h = hd[name]
+        cc = (lambda c: x0 + w - 1 - c) if flip else (lambda c: x0 + c)
+        t.px(cc(3), y0 + 0, GREEN[2])
+        t.px(cc(4), y0 + 0, GREEN[2])
+    eye(t, hd['right'], front_right=True)
+    eye(t, hd['left'], front_right=False)
+    face_front(t, hd['front'])
+    plane_yz(t, 64, 0, 7, 8, R_COMB)
+    plane_yz(t, 78, 0, 3, 6, R_WATTLE)
+    plane_yz(t, 84, 0, 9, 10, R_TAIL_SIDE)
+    plane_xy(t, 102, 0, 9, 8, R_TAIL_BACK)
+    plane_yz(t, 50, 24, 7, 5, R_WING)
+    bk = faces(54, 11, 2, 2, 2)
+    for name, r in bk.items():
+        t.rect(r, ORANGE[2])
+        if name in ('right', 'front', 'left'):
+            x0, y0, w, h = r
+            for x in range(x0, x0 + w):
+                t.px(x, y0 + h - 1, ORANGE[1])
+    t.rect(bk['top'], ORANGE[3])
+    t.rect(bk['bottom'], ORANGE[0])
+    for (u, v, w, h, d) in [(48, 19, 1, 3, 1), (54, 15, 2, 1, 3)]:
+        for name, r in faces(u, v, w, h, d).items():
+            t.rect(r, ORANGE[1] if name in ('left', 'back') else ORANGE[2])
+    return t.im
+
+
+def write(name, im, preview_scale):
+    dst = os.path.join(OUT, name + '.png')
     os.makedirs(BACKUP, exist_ok=True)
-    bk = os.path.join(BACKUP, 'hen_hen.png')
+    bk = os.path.join(BACKUP, name + '.png')
     if os.path.exists(dst) and not os.path.exists(bk):
         shutil.copy2(dst, bk)
-    im = paint()
     im.save(dst)
     os.makedirs(PREVIEW, exist_ok=True)
-    im.resize((512, 512), Image.NEAREST).save(os.path.join(PREVIEW, 'round_hen_texture.png'))
+    im.resize((im.size[0] * preview_scale, im.size[1] * preview_scale), Image.NEAREST).save(
+        os.path.join(PREVIEW, 'round_' + name.split('_')[0] + '_texture.png'))
     print('wrote', dst)
+
+
+def main():
+    which = sys.argv[1:] or ['hen_hen', 'roostro']
+    if 'hen_hen' in which:
+        write('hen_hen', paint(), 8)
+    if 'roostro' in which:
+        write('roostro', paint_roostro(), 6)
 
 
 if __name__ == '__main__':

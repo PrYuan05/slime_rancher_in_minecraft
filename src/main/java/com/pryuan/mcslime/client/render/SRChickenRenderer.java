@@ -164,10 +164,11 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
      * little because it is part of the body.
      * UV map (64x64): body core 0,0 / body wide 0,17 / body long 0,30 / top 0,47 / bottom 28,47 / head 36,0 /
      * comb plane 36,11 / wattle plane 48,11 / beak 54,11 / tail side plane 36,24 / tail back plane 50,36 /
-     * wing plane 50,24 / leg 48,19 / foot 54,15. Texture: docs/art_spec_v7/chickens/paint_round_hen.py.
+     * wing plane 50,24 / leg 48,19 / foot 54,15. Roostro (128x64) adds comb 64,0 / wattle 78,0 / tail side 84,0 /
+     * tail back 102,0. Textures: docs/art_spec_v7/chickens/paint_round_hen.py.
      */
     public static class SRRoundHenModel extends AdultChickenModel {
-        public static final java.util.Set<String> ROUND = java.util.Set.of(SRChickenEntity.HEN_HEN);
+        public static final java.util.Set<String> ROUND = java.util.Set.of(SRChickenEntity.HEN_HEN, SRChickenEntity.ROOSTRO);
         private static final float HEAD_TURN = 0.35F;
         private final ModelPart headPart;
 
@@ -184,6 +185,9 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         }
 
         public static LayerDefinition createLayer(String variant) {
+            // Roosters (Roostro): same ball, a tall spiky comb, a long wattle and a big tail fan; those larger
+            // planes live in a second 64x64 block of a 128x64 texture (x 64..120, y 0..19).
+            boolean rooster = variant.equals(SRChickenEntity.ROOSTRO);
             MeshDefinition mesh = new MeshDefinition();
             PartDefinition root = mesh.getRoot();
             // Body: a core box plus a wider, a longer, a top and a bottom slab = a rounded ball (y 12..21)
@@ -203,14 +207,20 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
                     .texOffs(54, 11).addBox(-1.0F, -1.0F, -5.0F, 2.0F, 2.0F, 2.0F), PartPose.ZERO);
             // Thin parts are single planes (zero thickness, shape cut out in the texture), as vanilla does
             // for thin things: comb and wattle stand in the middle (x = 0), wings lie just off the body sides.
-            head.addOrReplaceChild("red_thing", CubeListBuilder.create()
-                    .texOffs(48, 11).addBox(0.0F, 1.0F, -5.0F, 0.0F, 4.0F, 3.0F), PartPose.ZERO);
-            head.addOrReplaceChild("sr_comb", CubeListBuilder.create()
-                    .texOffs(36, 11).addBox(0.0F, -8.0F, -4.0F, 0.0F, 6.0F, 6.0F), PartPose.ZERO);
+            head.addOrReplaceChild("red_thing", rooster
+                    ? CubeListBuilder.create().texOffs(78, 0).addBox(0.0F, 1.0F, -5.0F, 0.0F, 6.0F, 3.0F)
+                    : CubeListBuilder.create().texOffs(48, 11).addBox(0.0F, 1.0F, -5.0F, 0.0F, 4.0F, 3.0F), PartPose.ZERO);
+            head.addOrReplaceChild("sr_comb", rooster
+                    ? CubeListBuilder.create().texOffs(64, 0).addBox(0.0F, -10.0F, -4.0F, 0.0F, 8.0F, 7.0F)
+                    : CubeListBuilder.create().texOffs(36, 11).addBox(0.0F, -8.0F, -4.0F, 0.0F, 6.0F, 6.0F), PartPose.ZERO);
             // Tail: a feather fan seen from the side, crossed with a fan seen from behind
-            root.addOrReplaceChild("sr_tail", CubeListBuilder.create()
-                            .texOffs(36, 24).addBox(0.0F, -8.0F, 0.0F, 0.0F, 8.0F, 7.0F)
-                            .texOffs(50, 36).addBox(-3.5F, -8.0F, 3.0F, 7.0F, 6.0F, 0.0F),
+            root.addOrReplaceChild("sr_tail", rooster
+                            ? CubeListBuilder.create()
+                                    .texOffs(84, 0).addBox(0.0F, -10.0F, 0.0F, 0.0F, 10.0F, 9.0F)
+                                    .texOffs(102, 0).addBox(-4.5F, -10.0F, 3.5F, 9.0F, 8.0F, 0.0F)
+                            : CubeListBuilder.create()
+                                    .texOffs(36, 24).addBox(0.0F, -8.0F, 0.0F, 0.0F, 8.0F, 7.0F)
+                                    .texOffs(50, 36).addBox(-3.5F, -8.0F, 3.0F, 7.0F, 6.0F, 0.0F),
                     PartPose.offset(0.0F, 14.0F, 3.5F));
             // Wings: feather planes half a pixel off the body sides (flap around their top edge)
             root.addOrReplaceChild("right_wing", CubeListBuilder.create()
@@ -224,7 +234,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
             root.addOrReplaceChild("left_leg", CubeListBuilder.create()
                     .texOffs(48, 19).addBox(0.0F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
                     .texOffs(54, 15).addBox(-0.5F, 2.0F, -2.0F, 2.0F, 1.0F, 3.0F), PartPose.offset(1.5F, 21.0F, 0.5F));
-            return LayerDefinition.create(mesh, 64, 64);
+            return LayerDefinition.create(mesh, rooster ? 128 : 64, 64);
         }
     }
 
