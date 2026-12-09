@@ -124,7 +124,7 @@ FACEBOX = {
     'slime_puddle': [(0.26, 0.28, 0.74, 0.55)],
     'slime_shadow': [(0.26, 0.26, 0.80, 0.50)],
     'slime_tarr': [(0.16, 0.22, 0.86, 0.78)],
-    'slime_saber': [(0.30, 0.40, 0.82, 0.88)],
+    'slime_saber': [(0.26, 0.36, 0.85, 0.87, 45, (200, 154, 104))],   # 第 6 個：身體色（嘴套整塊比它深，整塊貼上，左眉才不會落在淺色身體上）
     'slime_hunter': [(0.40, 0.40, 0.98, 0.88)],
     'slime_phosphor': [(0.28, 0.28, 0.76, 0.82)],
     'slime_angler': [(0.24, 0.50, 0.78, 0.82)],
@@ -143,7 +143,10 @@ def box_mask(rgb, body, boxes, thr=70.0):
         reg, b = rgb[ya:yb, xa:xb].astype(float), body[ya:yb, xa:xb]
         q = (reg[b] // 24).astype(int)
         key = q[:, 0] * 10000 + q[:, 1] * 100 + q[:, 2]
-        dom = reg[b][key == np.bincount(key - key.min()).argmax() + key.min()].mean(axis=0)
+        if len(bx) > 5:                 # 指定身體色：和它差很多的都算五官
+            dom = np.array(bx[5], float)
+        else:                           # 框裡最多的色
+            dom = reg[b][key == np.bincount(key - key.min()).argmax() + key.min()].mean(axis=0)
         sub = b & (np.sqrt(((reg - dom) ** 2).sum(axis=2)) > t)
         m[ya:yb, xa:xb] |= sub
     m = ndimage.binary_opening(m, iterations=2)
