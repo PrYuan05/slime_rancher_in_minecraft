@@ -555,6 +555,16 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak().sound(SoundType.FUNGUS).lightLevel(st -> 4)
                     .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+
+    // Starlight Strand: the Grey Labyrinth wall as SR2 builds it (huge smooth stones), unbreakable like the labyrinth bricks
+    public static final DeferredBlock<Block> SS_RUIN_STONE = BLOCKS.registerSimpleBlock("ss_ruin_stone",
+            p -> p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> SS_RUIN_STONE_PALE = BLOCKS.registerSimpleBlock("ss_ruin_stone_pale",
+            p -> p.mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> SS_RUIN_STONE_ROSE = BLOCKS.registerSimpleBlock("ss_ruin_stone_rose",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> SS_RUIN_SEAM = BLOCKS.registerSimpleBlock("ss_ruin_seam",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

@@ -78,6 +78,10 @@
     "mcslime:ss_white_rock",
     "mcslime:ss_pink_sand",
     "mcslime:ss_blue_sand",
-    "mcslime:ss_star_glow"
+    "mcslime:ss_star_glow",
+    "mcslime:ss_ruin_stone",
+    "mcslime:ss_ruin_stone_pale",
+    "mcslime:ss_ruin_stone_rose",
+    "mcslime:ss_ruin_seam"
   ]
 }
