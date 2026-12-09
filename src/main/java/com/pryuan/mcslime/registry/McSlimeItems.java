@@ -498,6 +498,19 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SS_RUIN_STONE_ROSE_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_stone_rose", McSlimeBlocks.SS_RUIN_STONE_ROSE);
     public static final DeferredItem<BlockItem> SS_RUIN_SEAM_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_seam", McSlimeBlocks.SS_RUIN_SEAM);
     public static final DeferredItem<BlockItem> SS_RUIN_CARVING_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_carving", McSlimeBlocks.SS_RUIN_CARVING);
+    public static final DeferredItem<BlockItem> SS_PINK_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ss_pink_tuft", McSlimeBlocks.SS_PINK_TUFT);
+    public static final DeferredItem<BlockItem> SS_BLUE_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ss_blue_tuft", McSlimeBlocks.SS_BLUE_TUFT);
+    public static final DeferredItem<BlockItem> SS_DUNE_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ss_dune_tuft", McSlimeBlocks.SS_DUNE_TUFT);
+    public static final DeferredItem<BlockItem> PB_SPIRE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("pb_spire_leaves", McSlimeBlocks.PB_SPIRE_LEAVES);
+    public static final DeferredItem<BlockItem> PB_FROST_SHRUB_ITEM = ITEMS.registerSimpleBlockItem("pb_frost_shrub", McSlimeBlocks.PB_FROST_SHRUB);
+    public static final DeferredItem<BlockItem> PB_FROST_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("pb_frost_flower", McSlimeBlocks.PB_FROST_FLOWER);
+    public static final DeferredItem<BlockItem> RF_BONSAI_LOG_ITEM = ITEMS.registerSimpleBlockItem("rf_bonsai_log", McSlimeBlocks.RF_BONSAI_LOG);
+    public static final DeferredItem<BlockItem> RF_CYPRESS_LOG_ITEM = ITEMS.registerSimpleBlockItem("rf_cypress_log", McSlimeBlocks.RF_CYPRESS_LOG);
+    public static final DeferredItem<BlockItem> SS_GOLDEN_SAND_ITEM = ITEMS.registerSimpleBlockItem("ss_golden_sand", McSlimeBlocks.SS_GOLDEN_SAND);
+    public static final DeferredItem<BlockItem> SS_SANDSTONE_ITEM = ITEMS.registerSimpleBlockItem("ss_sandstone", McSlimeBlocks.SS_SANDSTONE);
+    public static final DeferredItem<BlockItem> SS_SANDSTONE_AMBER_ITEM = ITEMS.registerSimpleBlockItem("ss_sandstone_amber", McSlimeBlocks.SS_SANDSTONE_AMBER);
+    public static final DeferredItem<BlockItem> SS_SANDSTONE_ROSE_ITEM = ITEMS.registerSimpleBlockItem("ss_sandstone_rose", McSlimeBlocks.SS_SANDSTONE_ROSE);
+    public static final DeferredItem<BlockItem> SS_CAVE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ss_cave_rock", McSlimeBlocks.SS_CAVE_ROCK);
 
     public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
 

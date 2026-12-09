@@ -229,6 +229,19 @@ public final class TerrainKitBuilder {
         m.put(Mat.SS_RUIN_ROSE, McSlimeBlocks.SS_RUIN_STONE_ROSE.get().defaultBlockState());
         m.put(Mat.SS_RUIN_SEAM, McSlimeBlocks.SS_RUIN_SEAM.get().defaultBlockState());
         m.put(Mat.SS_RUIN_CARVING, McSlimeBlocks.SS_RUIN_CARVING.get().defaultBlockState());
+        m.put(Mat.SS_PINK_TUFT, McSlimeBlocks.SS_PINK_TUFT.get().defaultBlockState());
+        m.put(Mat.SS_BLUE_TUFT, McSlimeBlocks.SS_BLUE_TUFT.get().defaultBlockState());
+        m.put(Mat.SS_DUNE_TUFT, McSlimeBlocks.SS_DUNE_TUFT.get().defaultBlockState());
+        m.put(Mat.SS_GOLD_SAND, McSlimeBlocks.SS_GOLDEN_SAND.get().defaultBlockState());
+        m.put(Mat.SS_SANDSTONE, McSlimeBlocks.SS_SANDSTONE.get().defaultBlockState());
+        m.put(Mat.SS_SANDSTONE_AMBER, McSlimeBlocks.SS_SANDSTONE_AMBER.get().defaultBlockState());
+        m.put(Mat.SS_SANDSTONE_ROSE, McSlimeBlocks.SS_SANDSTONE_ROSE.get().defaultBlockState());
+        m.put(Mat.SS_CAVE_ROCK, McSlimeBlocks.SS_CAVE_ROCK.get().defaultBlockState());
+        m.put(Mat.PB_SPIRE_LEAVES, McSlimeBlocks.PB_SPIRE_LEAVES.get().defaultBlockState());
+        m.put(Mat.PB_FROST_SHRUB, McSlimeBlocks.PB_FROST_SHRUB.get().defaultBlockState());
+        m.put(Mat.PB_FROST_FLOWER, McSlimeBlocks.PB_FROST_FLOWER.get().defaultBlockState());
+        m.put(Mat.RF_BONSAI_LOG, McSlimeBlocks.RF_BONSAI_LOG.get().defaultBlockState());
+        m.put(Mat.RF_CYPRESS_LOG, McSlimeBlocks.RF_CYPRESS_LOG.get().defaultBlockState());
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());
@@ -246,8 +259,6 @@ public final class TerrainKitBuilder {
         // plants and covers
         m.put(Mat.SHORT_GRASS, McSlimeBlocks.RAINBOW_SHORT_GRASS.get().defaultBlockState());
         m.put(Mat.BIOME_SHORT_GRASS, Blocks.SHORT_GRASS.defaultBlockState());
-        m.put(Mat.DRY_GRASS, Blocks.SHORT_DRY_GRASS.defaultBlockState());
-        m.put(Mat.DEAD_BUSH, Blocks.DEAD_BUSH.defaultBlockState());
         m.put(Mat.CORNFLOWER, Blocks.CORNFLOWER.defaultBlockState());
         m.put(Mat.ALLIUM, Blocks.ALLIUM.defaultBlockState());
         m.put(Mat.PINK_TULIP, Blocks.PINK_TULIP.defaultBlockState());

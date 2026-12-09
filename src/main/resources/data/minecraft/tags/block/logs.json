@@ -12,6 +12,8 @@
     "mcslime:ev_amber_log",
     "mcslime:ev_palm_log",
     "mcslime:ss_mangrove_wood",
-    "mcslime:ss_puffball_log"
+    "mcslime:ss_puffball_log",
+    "mcslime:rf_bonsai_log",
+    "mcslime:rf_cypress_log"
   ]
 }

@@ -893,7 +893,7 @@ public final class TerrainKits {
          * point (SR2's skyline cypress on the dome boulders), on a short mod trunk; emerald cypress leaves, no vanilla.
          */
         private void cypress(Sculpt s, int x, int y, int z, int h) {
-            trunk(s, x, y, z, 2, Mat.CUBERRY_LOG);
+            trunk(s, x, y, z, 2, Mat.RF_CYPRESS_LOG);
             double w = 2.1 + 0.15 * (h - 10), cx = x + 0.5, cz = z + 0.5;
             Shape belly = Shape.ellipsoid(cx, y + 1 + h * 0.3, cz, w, h * 0.28, w);
             Shape cone = Shape.spike(cx, y + 1 + h * 0.32, cz, cx, y + 1 + h, cz, w * 0.9, 1.3, 4, 0.05, 0);
@@ -909,7 +909,7 @@ public final class TerrainKits {
          * blossom with a ragged underside rather than one smooth slab.
          */
         private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
-            double[] tip = curvedTrunk(s, r, x, y, z, range(r, 9, 13), range(r, 3, 5), 0.9, Mat.POLARI_LOG);
+            double[] tip = curvedTrunk(s, r, x, y, z, range(r, 9, 13), range(r, 3, 5), 0.9, Mat.RF_BONSAI_LOG);
             int pads = 4 + r.nextInt(2);
             double reach = 0;
             for (int k = 0; k < pads; k++) {
@@ -2461,11 +2461,11 @@ public final class TerrainKits {
             double yaw = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;   // the ring stands across the route
             double major = 15, minor = 3.4, y = Math.floor(plain(gx, gz)) - 1;
             Shape arch = Shape.ragged(Shape.wobble(Shape.arch(gx, y, gz, major, minor, yaw, -1), n2, 6, 0.7), 0xA7DL, 0.35);
-            s.add(arch, capped(arch, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0);
+            s.add(arch, capped(arch, c -> Mat.SS_GOLD_SAND, Mat.SS_SANDSTONE, 0.7, this::sandstone), 0);
             for (int side = -1; side <= 1; side += 2) {   // footing boulders where the legs meet the rise
                 double fx = gx + Math.cos(yaw) * major * side, fz = gz + Math.sin(yaw) * major * side;
                 Shape foot = Shape.wobble(Shape.superquadric(fx, Math.floor(plain(fx, fz)), fz, 5.5, 4, 5, 2.4, 2.6, yaw, 0), n2, 5, 0.8);
-                s.add(foot, capped(foot, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 1.5);
+                s.add(foot, capped(foot, c -> Mat.SS_GOLD_SAND, Mat.SS_SANDSTONE, 0.7, this::sandstone), 1.5);
             }
         }
 
@@ -2581,7 +2581,7 @@ public final class TerrainKits {
 
         /** Warm golden sandstone of the north heights, in weathered bands. */
         Mat sandstone(Sculpt.Cell c) {
-            return band(n, c, 3, Mat.SMOOTH_SANDSTONE, Mat.EV_YELLOW, Mat.SMOOTH_SANDSTONE, Mat.EV_TERRACOTTA);
+            return band(n, c, 3, Mat.SS_SANDSTONE, Mat.SS_SANDSTONE_AMBER, Mat.SS_SANDSTONE, Mat.SS_SANDSTONE_ROSE);
         }
 
         /** The giant wall: dark courses low, pale high, gilded bands; gold and glow thicken around the breach. */
@@ -2768,7 +2768,7 @@ public final class TerrainKits {
         /** Dripstone-coloured cave rock: pale calcite with warm sandstone bands. */
         Mat caveRock(int x, int y, int z) {
             double v = n.noise(x / 3.0, y / 7.0, z / 3.0);
-            return v > 0.45 ? Mat.CALCITE : v < -0.35 ? Mat.EV_YELLOW : Mat.SMOOTH_SANDSTONE;
+            return v > 0.45 ? Mat.SS_WHITE_ROCK : v < -0.35 ? Mat.SS_SANDSTONE_AMBER : Mat.SS_SANDSTONE;
         }
 
         /**
@@ -2824,7 +2824,7 @@ public final class TerrainKits {
                                 s.set(x, y, z, Mat.SS_STAR_GLOW);
                             } else if (above) {
                                 double v = n2.noise(x / 4.0, y / 4.0, z / 4.0);
-                                s.set(x, y, z, v > 0.25 ? Mat.TUFF : v < -0.3 ? Mat.COARSE_DIRT : caveRock(x, y, z));
+                                s.set(x, y, z, v > 0.25 ? Mat.SS_CAVE_ROCK : v < -0.3 ? Mat.SS_GOLD_SAND : caveRock(x, y, z));
                             } else {
                                 s.set(x, y, z, caveRock(x, y, z));
                             }
@@ -2942,7 +2942,7 @@ public final class TerrainKits {
                 }
                 if (region[0] == 3) return wallBrick(c);
                 if (region[0] == 1 && kind[0] != Landforms.Kind.STAIRS) {
-                    return c.depth == 0 && c.y > sea ? (hash(0x5A7, c.x, c.z) < 0.7 ? Mat.SAND : Mat.SMOOTH_SANDSTONE) : sandstone(c);
+                    return c.depth == 0 && c.y > sea ? (hash(0x5A7, c.x, c.z) < 0.7 ? Mat.SS_GOLD_SAND : Mat.SS_SANDSTONE) : sandstone(c);
                 }
                 if (region[0] == 2 && c.depth == 0 && c.y > sea) {   // old paving breaking through the grass
                     return n2.noise(c.x / 6.0, 2.2, c.z / 6.0) > -0.15 ? Mat.SS_RUIN_PALE : Mat.SS_RUIN;   // flagstones, in patches
@@ -2952,7 +2952,7 @@ public final class TerrainKits {
                         return c.depth == 0 ? Mat.SS_WHITE_ROCK : rock(c);
                     }
                     case STAIRS -> {
-                        return c.depth <= 1 ? Mat.CALCITE : rock(c);
+                        return c.depth <= 1 ? Mat.SS_WHITE_ROCK : rock(c);
                     }
                     default -> { }
                 }
@@ -3001,7 +3001,7 @@ public final class TerrainKits {
                     if (nt < 0.35 || nt > 0.9) return;
                     double major = range(r, 10, 16), minor = range(r, 2.2, 3.2);
                     Shape arch = Shape.wobble(Shape.arch(x, Math.floor(plain(x, z)) - 1, z, major, minor, r.nextDouble() * Math.PI, -1), n2, 7, 0.6);
-                    s.add(arch, capped(arch, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0);
+                    s.add(arch, capped(arch, c -> Mat.SS_GOLD_SAND, Mat.SS_SANDSTONE, 0.7, this::sandstone), 0);
                 });
                 if (ROUTE_A) {
                     wallRuins(s);
@@ -3018,7 +3018,7 @@ public final class TerrainKits {
                             double ry = range(r, 2.2, 3.6) * (k == 0 ? 1.3 : 1);
                             Shape part = Shape.ragged(Shape.wobble(Shape.superquadric(x + range(r, -1, 1), y + ry, z + range(r, -1, 1),
                                     rad, ry, rad * range(r, 0.75, 1.0), 2.6, 3.4, r.nextDouble() * Math.PI, 0), n2, 5, 0.6), 0xB0EL, 0.35);
-                            s.add(part, capped(part, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0.5);
+                            s.add(part, capped(part, c -> Mat.SS_GOLD_SAND, Mat.SS_SANDSTONE, 0.7, this::sandstone), 0.5);
                             y += ry * 1.7;
                             rad *= range(r, 0.6, 0.85);
                         }
@@ -3074,10 +3074,10 @@ public final class TerrainKits {
                 }
             }
             rockFootShrooms(s);
-            plants(s, this, 61, Mat.SAND, 0.05, Mat.DRY_GRASS, 0.025, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM);
+            plants(s, this, 61, Mat.SS_GOLD_SAND, 0.05, Mat.SS_DUNE_TUFT, 0.025, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM);
             lushGrass(s);
-            plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.STAR_BLOOM, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_PINK);
-            plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_BLUE);
+            plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SS_PINK_TUFT, 0.08, Mat.STAR_BLOOM, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_PINK);
+            plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SS_BLUE_TUFT, 0.08, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_BLUE);
             if (ROUTE_A) moondew(s);
         }
 
@@ -3091,7 +3091,7 @@ public final class TerrainKits {
                     int y = s.top(x, z);
                     if (y < 0 || y + 2 >= s.height || s.get(x, y + 1, z) != Mat.AIR) continue;
                     Mat t = s.get(x, y, z);
-                    if (t != Mat.SS_PINK_GRASS && t != Mat.SS_BLUE_GRASS && t != Mat.SAND && t != Mat.RED_SAND && t != Mat.CLAY) continue;
+                    if (t != Mat.SS_PINK_GRASS && t != Mat.SS_BLUE_GRASS && t != Mat.SS_GOLD_SAND && t != Mat.RED_SAND && t != Mat.CLAY) continue;
                     boolean foot = false;
                     for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                         Mat m1 = s.get(x + d[0], y + 1, z + d[1]), m2 = s.get(x + d[0], y + 2, z + d[1]);
@@ -3117,14 +3117,14 @@ public final class TerrainKits {
                     if (t != Mat.SS_PINK_GRASS && t != Mat.SS_BLUE_GRASS) continue;
                     double drift = n2.noise(x / 9.0, 6.6, z / 9.0);
                     if (hash(0x6A55L, x, z) > 0.55 + 0.25 * drift) continue;
-                    s.set(x, y + 1, z, drift > 0.35 ? Mat.DRY_GRASS : Mat.SHORT_GRASS);
+                    s.set(x, y + 1, z, drift > 0.35 ? Mat.SS_DUNE_TUFT : t == Mat.SS_PINK_GRASS ? Mat.SS_PINK_TUFT : Mat.SS_BLUE_TUFT);
                 }
             }
         }
 
         static boolean isRock(Mat m) {
             return m == Mat.SS_PINK_ROCK || m == Mat.SS_MAGENTA_ROCK || m == Mat.SS_BLUE_ROCK || m == Mat.SS_CYAN_ROCK || m == Mat.SS_WHITE_ROCK
-                    || m == Mat.SMOOTH_SANDSTONE || m == Mat.EV_YELLOW || m == Mat.EV_TERRACOTTA || m == Mat.TUFF || m == Mat.CALCITE;
+                    || m == Mat.SS_SANDSTONE || m == Mat.SS_SANDSTONE_AMBER || m == Mat.SS_SANDSTONE_ROSE || m == Mat.SS_CAVE_ROCK || m == Mat.SS_WHITE_ROCK;
         }
 
         /**
@@ -3691,12 +3691,12 @@ public final class TerrainKits {
             trunk(s, x, y, z, th, Mat.REDWOOD_LOG);
             int y0 = y + 3, yTop = y + th + 2;
             double half = (yTop - y0) / 2.0;
-            s.stamp(Shape.superquadric(x, y0 + half, z, 2.2, half, 2.2, 2, 6, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+            s.stamp(Shape.superquadric(x, y0 + half, z, 2.2, half, 2.2, 2, 6, 0, 0), Mat.PB_SPIRE_LEAVES, false);
             for (int ty = y0 + 1; ty < yTop - 2; ty += 3) {
                 double rr = 3.3 - 1.3 * (ty - y0) / (double) (yTop - y0);
-                s.stamp(Shape.superquadric(x, ty, z, rr, 0.9, rr, 2, 2, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+                s.stamp(Shape.superquadric(x, ty, z, rr, 0.9, rr, 2, 2, 0, 0), Mat.PB_SPIRE_LEAVES, false);
             }
-            s.stamp(Shape.capsule(x, yTop, z, x, yTop + 3, z, 1.3, 0.3), Mat.EMBER_CYPRESS_LEAVES, false);
+            s.stamp(Shape.capsule(x, yTop, z, x, yTop + 3, z, 1.3, 0.3), Mat.PB_SPIRE_LEAVES, false);
         }
 
         /** 0 at the southern shore, 1 at the northern one. */
@@ -3879,10 +3879,10 @@ public final class TerrainKits {
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
                     double rad = range(r, 2.6, 3.6);
-                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.RED_SHRUB, false);
+                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.PB_FROST_SHRUB, false);
                 }
             });
-            plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.EMBER_SPIKE, Mat.OXEYE_DAISY);
+            plants(s, this, 0x0A6, Mat.BIOME_GRASS, 0.3, Mat.BIOME_SHORT_GRASS, 0.05, Mat.PB_FROST_FLOWER, Mat.OXEYE_DAISY);
 
             trees(s, 12, 62, 0.5, Mat.SNOW_BLOCK, (sc, r, x, y, z) -> {
                 if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
@@ -3892,7 +3892,7 @@ public final class TerrainKits {
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
                     double rad = range(r, 2.4, 3.4);
-                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.RED_SHRUB, false);
+                    sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.PB_FROST_SHRUB, false);
                 } else if (kind < 0.7) {   // tall redwood with a teal crown
                     int th = 6 + r.nextInt(4);
                     trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
