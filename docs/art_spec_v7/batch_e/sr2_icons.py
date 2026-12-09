@@ -114,8 +114,60 @@ def darken(c):
     return (round(r * 255), round(g * 255), round(b * 255), 255)
 
 
-def convert(path, k, eyes=False):
-    """eyes：把原圖裡又暗又小的圓點（眼睛）畫回 1 px。"""
+LAST = {}   # 上一次 convert 的對位（原圖 → 16 格）與五官遮罩，給 256 px 疊五官用
+
+
+# 自動找不到（五官和身體顏色太近、亮五官在暗身體上）或會誤抓（鰭、鬍子）的，改用框：原圖座標比例 (x0, y0, x1, y1)，
+# 框裡和框內主色差很多的像素就是五官（連同反光、舌頭）。
+FACEBOX = {
+    'slime_batty': [(0.36, 0.36, 0.66, 0.62, 38)],        # 第 5 個數是色差門檻（預設 70）
+    'slime_puddle': [(0.26, 0.28, 0.74, 0.55)],
+    'slime_shadow': [(0.26, 0.26, 0.80, 0.50)],
+    'slime_tarr': [(0.16, 0.22, 0.86, 0.78)],
+    'slime_saber': [(0.30, 0.40, 0.82, 0.88)],
+    'slime_hunter': [(0.40, 0.40, 0.98, 0.88)],
+    'slime_phosphor': [(0.28, 0.28, 0.76, 0.82)],
+    'slime_angler': [(0.24, 0.50, 0.78, 0.82)],
+    'slime_ringtail': [(0.08, 0.52, 0.52, 0.88)],
+    'slime_rock': [(0.28, 0.52, 0.82, 0.78)],
+}
+
+
+def box_mask(rgb, body, boxes, thr=70.0):
+    h, w = body.shape
+    m = np.zeros_like(body)
+    for bx in boxes:
+        bx0, by0, bx1, by1 = bx[:4]
+        t = bx[4] if len(bx) > 4 else thr
+        ya, yb, xa, xb = int(by0 * h), int(by1 * h), int(bx0 * w), int(bx1 * w)
+        reg, b = rgb[ya:yb, xa:xb].astype(float), body[ya:yb, xa:xb]
+        q = (reg[b] // 24).astype(int)
+        key = q[:, 0] * 10000 + q[:, 1] * 100 + q[:, 2]
+        dom = reg[b][key == np.bincount(key - key.min()).argmax() + key.min()].mean(axis=0)
+        sub = b & (np.sqrt(((reg - dom) ** 2).sum(axis=2)) > t)
+        m[ya:yb, xa:xb] |= sub
+    m = ndimage.binary_opening(m, iterations=2)
+    return ndimage.binary_fill_holes(m) & body
+
+
+def face_mask(rgb, body, side):
+    """原圖裡的五官：本體內部又暗又小的連通塊（眼睛、嘴巴、眉毛），連同包在裡面的反光和舌頭（補洞）。"""
+    lumv = rgb @ np.array([0.299, 0.587, 0.114])
+    ref = float(np.median(lumv[body]))
+    inside = ndimage.binary_erosion(body, iterations=max(2, int(0.035 * side)))
+    lab, nf = ndimage.label(inside & (lumv < min(95.0, 0.6 * ref)))
+    m = np.zeros_like(body)
+    for f in range(1, nf + 1):
+        c = lab == f
+        if 0.0003 * side * side <= c.sum() <= 0.13 * side * side:
+            m |= c
+    m = ndimage.binary_fill_holes(m)
+    return ndimage.binary_dilation(m, iterations=max(1, int(0.006 * side))) & body
+
+
+def convert(path, k, eyes=False, noface=False, name=None):
+    """eyes：把原圖裡又暗又小的圓點（眼睛）畫回 1 px。
+    noface：五官不算進身體（五官的格子改取周圍身體的顏色），五官另外在 256 px 疊回去（compose256）。"""
     src = np.asarray(Image.open(path).convert('RGBA')).astype(np.int32)
     A = src[..., 3] > 127
     rgb = src[..., :3]
@@ -125,6 +177,11 @@ def convert(path, k, eyes=False):
     border_ids = set(np.unique(lab[edge & white])) - {0}
     border = np.isin(lab, list(border_ids))
     body = A & ~border
+    fm = None
+    if noface:
+        ys_, xs_ = np.nonzero(A)
+        fm = box_mask(rgb, body, FACEBOX[name]) if name in FACEBOX else face_mask(rgb, body, max(np.ptp(ys_), np.ptp(xs_)))
+        body = body & ~fm
     # k-means 色盤（只用本體像素）
     pix = rgb[body].astype(np.uint8)
     sample = pix[:: max(1, len(pix) // 40000)]
@@ -140,6 +197,7 @@ def convert(path, k, eyes=False):
     side = max(y1 - y0, x1 - x0)
     s = side / N
     oy, ox = y0 - (side - (y1 - y0)) / 2, x0 - (side - (x1 - x0)) / 2
+    LAST.update(src=src, ox=ox, oy=oy, side=side, face=fm)
     sil = np.zeros((N, N), bool)
     cell = np.full((N, N), -1)
     for j in range(N):
@@ -341,7 +399,8 @@ def t_tin_petal(im, core):
 
 TONGUE = hx('#E8687E')
 
-# 整張手畫（自動轉不好的：棉花兔高高的兩隻耳朵在 16 px 會黏成一塊）。W 白框、D 深框，其餘照各自的色表。
+# 整張手畫的 16 px 身體（自動轉不好的：棉花兔高高的兩隻耳朵在 16 px 會黏成一塊）。W 白框、D 深框，其餘照各自的色表。
+# 不畫五官，五官由 compose256 從原圖貼。
 FULL = {
     'slime_cotton': ([
         '....WWW..WWW....',
@@ -353,15 +412,34 @@ FULL = {
         '..WDDMMDDMMDDW..',
         '.WDLLMMMMMMMMDW.',
         'WDLLMMMMMMMMMMDW',
-        'WDLMMEMMMMEMMMDW',
-        'WDMMMEMDDMEMMSDW',
-        'WDMMMMDTTDMMMSDW',
-        'WDSMMMMDDMMMMSDW',
+        'WDLMMMMMMMMMMMDW',
+        'WDMMMMMMMMMMMSDW',
+        'WDMMMMMMMMMMMSDW',
+        'WDSMMMMMMMMMMSDW',
         '.WDSSMMMMMMSSDW.',
         '..WDDDDDDDDDDW..',
         '...WWWWWWWWWW...'],
-        {'L': '#FBE3A8', 'M': '#F0C878', 'S': '#D9A85E', 'P': '#F4B0A0', 'E': '#3A2026', 'D': '#6A4426'}),
+        {'L': '#FBE3A8', 'M': '#F0C878', 'S': '#D9A85E', 'P': '#F4B0A0', 'D': '#6A4426'}),
 }
+
+
+def compose256(im16, core, Z=16):
+    """16 px 身體放大 16 倍（每格 16×16 實心），再把原圖的五官照同一個對位縮到 256 px 疊上去，位置和形狀照原圖。
+    五官貼在白框以內（可以蓋到深框），邊緣用遮罩硬切（不留半透明），看起來是貼紙上的五官。"""
+    big = im16.resize((N * Z, N * Z), Image.NEAREST)
+    fm = LAST.get('face')
+    if fm is None or not fm.any():
+        return big
+    src, ox, oy, side = LAST['src'], LAST['ox'], LAST['oy'], LAST['side']
+    box = (int(round(ox)), int(round(oy)), int(round(ox + side)), int(round(oy + side)))
+    face = Image.fromarray(src.astype(np.uint8), 'RGBA').crop(box).resize(big.size, Image.LANCZOS)
+    mask = Image.fromarray((fm * 255).astype(np.uint8), 'L').crop(box).resize(big.size, Image.BILINEAR)
+    a16 = np.asarray(im16)   # 深框也可以蓋（眼睛常貼著輪廓），白框不蓋
+    keep = (a16[..., 3] > 0) & ~np.all(a16 == np.array(WHITE), axis=2)
+    inside = Image.fromarray((keep * 255).astype(np.uint8), 'L').resize(big.size, Image.NEAREST)
+    mask = Image.fromarray(((np.asarray(mask) > 127) & (np.asarray(inside) > 0)).astype(np.uint8) * 255, 'L')
+    big.paste(face.convert('RGBA'), (0, 0), mask)
+    return big
 
 
 def full(name):
@@ -435,45 +513,7 @@ def face(im, core, spec):
     return im
 
 
-FACE = {   # 座標照 build/previews/sr2_icons_slimes.png 的 16×16 格（x 往右、y 往下）
-    'slime_pink': dict(s=(4, 9), ops=[('wipe', 3, 4, 12, 11), ('eye', 5, 4), ('eye', 11, 4), ('open', 6, 6, 5, 4)]),
-    'slime_gold': dict(s=(8, 10), ops=[('wipe', 3, 4, 12, 10), ('eye', 5, 6), ('eye', 11, 6), ('smile', 7, 8, 3)]),
-    'slime_tabby': dict(s=(6, 9), ops=[('wipe', 4, 4, 13, 12, 10), ('arc', 6, 6), ('arc', 10, 6), ('w', 7, 9),
-                                       ('px', '#E8687E', [(9, 10)]),
-                                       ('px', '#6E7078', [(8, 4), (10, 4), (9, 5), (4, 9), (4, 10), (13, 8), (13, 9)])]),
-    'slime_boom': dict(s=(8, 6), ops=[('wipe', 3, 5, 12, 12), ('px', '#F6F2EE', [(4, 6), (5, 6), (4, 7), (5, 7),
-                                                                                  (10, 6), (11, 6), (10, 7), (11, 7)]),
-                                      ('px', '#2A1420', [(5, 7), (10, 7)]), ('open', 6, 9, 4, 3)]),
-    'slime_honey': dict(s=(5, 9), ops=[('wipe', 4, 5, 12, 11), ('eye', 7, 6), ('eye', 11, 6), ('open', 9, 9, 2, 2),
-                                       # 頭上的蜂巢帽：深棕一塊、兩個蜂巢孔、左上一點亮
-                                       ('px', '#8A4420', [(5, 3), (6, 3), (7, 3), (8, 3), (9, 3), (10, 3),
-                                                          (4, 4), (5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 4), (11, 4)]),
-                                       ('px', '#5A2612', [(6, 4), (9, 4)]), ('px', '#B8743A', [(5, 3), (6, 3)])]),
-    'slime_puddle': dict(s=(5, 9), ops=[('wipe', 3, 5, 12, 10), ('eye', 6, 6), ('eye', 9, 6), ('smile', 7, 8, 2)]),
-    'slime_cotton': dict(s=(4, 11), ops=[('wipe', 4, 8, 11, 12), ('eye', 5, 9), ('eye', 10, 9), ('open', 7, 10, 2, 2)]),
-    'slime_angler': dict(s=(7, 10), ops=[('wipe', 4, 8, 13, 12), ('arc', 5, 8), ('arc', 10, 8), ('smile', 8, 10, 2)]),
-    'slime_batty': dict(s=(6, 10), ops=[('wipe', 5, 5, 11, 10), ('eye', 6, 5), ('eye', 10, 5),
-                                        ('open', 7, 7, 3, 3)]),
-    'slime_crystal': dict(s=(6, 11), ops=[('wipe', 4, 6, 12, 10), ('eye', 6, 6), ('eye', 10, 6), ('open', 7, 8, 3, 3)]),
-    'slime_dervish': dict(s=(6, 6), ops=[('wipe', 5, 3, 11, 7), ('eye', 6, 4), ('eye', 10, 4), ('open', 7, 5, 3, 3)]),
-    'slime_fire': dict(s=(6, 11), ops=[('wipe', 5, 7, 12, 12), ('eye', 7, 8), ('eye', 10, 8), ('open', 8, 10, 2, 2)]),
-    'slime_flutter': dict(s=(8, 11), ops=[('wipe', 6, 7, 13, 12), ('eye', 8, 8), ('eye', 12, 8), ('smile', 9, 10, 3)]),
-    'slime_hunter': dict(s=(5, 7), ops=[('px', '#3A3448', [(6, 9), (7, 9), (8, 9), (9, 9), (10, 9), (11, 9), (12, 9),
-                                                           (7, 10), (8, 10), (9, 10), (10, 10), (11, 10)]),
-                                        ('px', '#F2DC48', [(7, 9), (11, 9)]), ('px', '#1C1626', [(8, 9), (12, 9), (9, 11)])]),
-    'slime_lucky': dict(s=(4, 10), ops=[('wipe', 3, 7, 12, 11), ('arc', 3, 8), ('arc', 10, 8), ('w', 6, 9),
-                                        ('px', '#E8687E', [(8, 10)])]),
-    'slime_ringtail': dict(s=(4, 11), ops=[('eye', 3, 9), ('eye', 7, 9), ('smile', 4, 11, 3)]),
-    'slime_shadow': dict(s=(6, 9), ops=[('px', '#22344E', [(5, 5)]), ('px', '#D6E2F2', [(5, 7), (6, 6), (7, 7),
-                                                                                        (9, 7), (10, 6), (11, 7)]),
-                                        ('px', '#8AA0C0', [(7, 9), (8, 9), (9, 9)])]),
-    'slime_sloomber': dict(s=(6, 5), ops=[('wipe', 5, 4, 11, 8), ('line', 5, 6, 2), ('line', 9, 6, 2),
-                                          ('px', '#8E4A8E', [(8, 8)])], ink='#8E4A8E'),
-    'slime_tangle': dict(s=(6, 11), ops=[('wipe', 3, 6, 12, 12), ('eye', 5, 8), ('arc', 8, 8), ('smile', 6, 10, 3)]),
-    'slime_twin': dict(s=(9, 10), ops=[('wipe', 5, 5, 11, 9), ('px', '#1C2050', [(5, 5), (5, 6)]),
-                                       ('eye', 10, 6), ('open', 6, 7, 3, 3)]),
-    'slime_hyper': dict(s=(8, 5), ops=[('px', '#F4F0EA', [(5, 8), (6, 8)])]),
-    'slime_yolky': dict(s=(9, 7), ops=[('wipe', 4, 5, 11, 8), ('arc', 4, 6), ('arc', 9, 6)]),
+FACE = {   # 圖鑑條目的臉，座標是 16×16 格（x 往右、y 往下）。史萊姆改用 compose256，不在這裡。
     # 圖鑑條目（--set pedia）
     'pedia_gordo': dict(s=(5, 10), ops=[('wipe', 4, 5, 12, 9), ('arc', 4, 6), ('arc', 10, 6), ('open', 7, 6, 3, 3)]),
     'pedia_largo': dict(s=(6, 10), ops=[('wipe', 4, 5, 10, 10), ('eye', 5, 7), ('eye', 9, 7), ('open', 7, 9, 2, 2)]),
@@ -502,12 +542,15 @@ def main():
     names = want or list(src)
     res = {}
     for n in names:
-        im, core = convert(src[n][0], K.get(n, K['default']), which in EYES)
+        smooth = which == 'slimes'          # 史萊姆：16 px 無五官身體 → 256 px，五官照原圖平滑貼上
+        im, core = convert(src[n][0], K.get(n, K['default']), which in EYES, noface=smooth, name=n)
         res[n] = TOUCH[n](im, core) if n in TOUCH else im
         if n in FACE:
             res[n] = face(res[n], core, FACE[n])
         if n in FULL:
             res[n] = full(n)
+        if smooth:
+            res[n] = compose256(res[n], core)
     cols = 4
     sheet = Image.new('RGBA', (cols * 360, ((len(res) + cols - 1) // cols) * 150), (52, 54, 64, 255))
     d = ImageDraw.Draw(sheet)
@@ -516,8 +559,9 @@ def main():
         r = Image.open(src[n][0]).convert('RGBA')
         r.thumbnail((128, 128))
         sheet.alpha_composite(r, (x, y + 16))
-        sheet.alpha_composite(im.resize((128, 128), Image.NEAREST), (x + 134, y + 16))
-        sheet.alpha_composite(im, (x + 270, y + 16))
+        big = im.size[0] > N                    # 256 px 的史萊姆：放大圖用平滑縮小，小圖照遊戲的最近點取樣
+        sheet.alpha_composite(im.resize((128, 128), Image.LANCZOS if big else Image.NEAREST), (x + 134, y + 16))
+        sheet.alpha_composite(im.resize((N, N), Image.NEAREST), (x + 270, y + 16))
         sheet.alpha_composite(im.resize((32, 32), Image.NEAREST), (x + 270, y + 40))
         d.text((x + 2, y + 2), n, fill=(230, 230, 230, 255))
     pv = Path(str(PREVIEW).format(which))

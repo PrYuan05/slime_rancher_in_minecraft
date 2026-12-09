@@ -45,7 +45,9 @@ def sheet(which):
             im.alpha_composite(Image.open(o).convert('RGBA').resize((z, z), Image.NEAREST), (x + 104, y + 14))
         else:
             d.text((x + 110, y + 50), 'vanilla', fill=(200, 120, 120, 255))
-        im.alpha_composite(Image.open(new).convert('RGBA').resize((z, z), Image.NEAREST), (x + 206, y + 14))
+        nw = Image.open(new).convert('RGBA')
+        nw = nw.resize((z, z), Image.LANCZOS if nw.size[0] > 32 else Image.NEAREST)   # 256 px 的史萊姆平滑縮
+        im.alpha_composite(nw, (x + 206, y + 14))
         d.text((x + 2, y + 1), n, fill=(230, 230, 230, 255))
     p = OUT / f'pedia_{which}_before_after.png'
     im.save(p)
