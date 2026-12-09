@@ -2076,7 +2076,7 @@ public final class StageCaptureHelper {
             {540, "mcslime weather wind 3"}, {680, "mcslime weather pollen 3"}, {820, "mcslime weather slimefall 2"},
             {960, "mcslime weather clear"}};
     /** Screenshot ticks for the weather stage (each just before the next change). */
-    private static final int[] WX_SHOTS = {190, 330, 442, 530, 670, 810, 950, 1150};
+    private static final int[] WX_SHOTS = {90, 190, 230, 330, 370, 442, 530, 570, 670, 710, 810, 850, 950, 1150};
 
     /**
      * Weather audio check (real worldgen): stands on the Rainbow Fields surface and runs through every SR2 weather,
@@ -2098,6 +2098,7 @@ public final class StageCaptureHelper {
             setCamera(server, at.getX() + 0.5, top + 2, at.getZ() + 0.5, 0.0F, 10.0F);
             McSlimeMod.LOGGER.info("[Weather] at {} y={}", at, top + 2);
         });
+        if (t == 20 && mc.gui.hud.isHidden()) mc.gui.hud.toggle();   // show the weather badge in the shots
         if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
             String id = sound.getIdentifier().toString();
             if (id.contains("weather") || id.contains("lightning")) McSlimeMod.LOGGER.info("[Weather] t={} play {}", ticksInWorld, id);

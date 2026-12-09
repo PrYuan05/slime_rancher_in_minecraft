@@ -46,6 +46,7 @@ public final class McSlimeHudOverlay {
         if (player == null || mc.gui.hud.isHidden()) return;   // F1 hides our HUD too
 
         renderWeatherBadge(gui, mc);
+        WeatherAlertClient.render(gui, mc);
 
         // 1. Emerald pouch + day chip live in TargetInfoHud (top-right floating cards).
         boolean holdingVac = player.getMainHandItem().is(McSlimeItems.VACPACK.get())
@@ -255,6 +256,16 @@ public final class McSlimeHudOverlay {
         return raw;
     }
 
+    /** SR2 strength arrows (blue / yellow / orange), stacked upward from (ax, bottomY). */
+    /** One SR2 strength arrow (5 x 5) with its top-left at (ax, ay), coloured by the level (blue / yellow / orange). */
+    static void strengthArrow(GuiGraphicsExtractor gui, int ax, int ay, int lvl) {
+        int arrowCol = lvl >= 3 ? 0xFFFF8A2A : lvl == 2 ? 0xFFFFD23C : 0xFF4FA8FF;
+        for (int row = 0; row < 3; row++) {
+            gui.fill(ax + 2 - row, ay + row, ax + 3 + row, ay + row + 1, arrowCol);
+        }
+        gui.fill(ax + 1, ay + 3, ax + 4, ay + 5, arrowCol);
+    }
+
     private static void renderWeatherBadge(GuiGraphicsExtractor gui, Minecraft mc) {
         String id = activeWeatherId;
         if (id == null || id.isEmpty() || "clear".equals(id)) return;
@@ -268,24 +279,23 @@ public final class McSlimeHudOverlay {
             case "snow" -> 0xFFE8F4FF;
             default -> 0xFFD6C391;
         };
-        int bx = 8, by = 8, size = 24;
-        SrDraw.roundBox(gui, bx - 1, by, bx + size + 1, by + size + 2, 5, 0x77121622);
-        SrDraw.roundBox(gui, bx - 1, by - 1, bx + size + 1, by + size + 1, 5, accent);
-        SrDraw.roundBox(gui, bx, by, bx + size, by + size, 4, 0xEE1B2233);
+        // SR2 weather icon: a 32 px pixel diamond (white rim, its own fill), drawn 1:1 with no box behind it
+        int bx = 6, by = 6, size = 32;
         Identifier tex = McSlimeMod.id("textures/gui/weather/" + id + ".png");
         if (mc.getResourceManager().getResource(tex).isPresent()) {
-            gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, bx + 4, by + 4, 0.0F, 0.0F, 16, 16, 16, 16);
+            gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, bx, by, 0.0F, 0.0F, size, size, 32, 32, 32, 32);
         } else {
+            SrDraw.roundBox(gui, bx + 4, by + 4, bx + size - 4, by + size - 4, 5, accent);
             String glyph = id.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
-            gui.text(mc.font, glyph, bx + (size - mc.font.width(glyph)) / 2, by + 8, accent, false);
+            gui.text(mc.font, glyph, bx + (size - mc.font.width(glyph)) / 2, by + 12, 0xFF1B2233, false);
         }
         // SR2 strength arrows: one per level, blue / yellow / orange
         int lvl = weatherIntensity;
         if (lvl > 0) {
             int arrowCol = lvl >= 3 ? 0xFFFF8A2A : lvl == 2 ? 0xFFFFD23C : 0xFF4FA8FF;
-            int ax = bx + size + 4;
+            int ax = bx + size + 1;
             for (int i = 0; i < lvl; i++) {
-                int ay = by + size - 6 - i * 7;
+                int ay = by + 21 - i * 7;
                 for (int row = 0; row < 3; row++) {
                     gui.fill(ax + 2 - row, ay + row, ax + 3 + row, ay + row + 1, arrowCol);
                 }
