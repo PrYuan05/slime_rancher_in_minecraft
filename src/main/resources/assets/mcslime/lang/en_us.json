@@ -1592,5 +1592,18 @@
   "block.mcslime.ss_ruin_stone_pale": "Pale Labyrinth Ruin Stone",
   "block.mcslime.ss_ruin_stone_rose": "Rose Labyrinth Ruin Stone",
   "block.mcslime.ss_ruin_seam": "Labyrinth Ruin Seam",
-  "block.mcslime.ss_ruin_carving": "Labyrinth Ruin Carving"
+  "block.mcslime.ss_ruin_carving": "Labyrinth Ruin Carving",
+  "block.mcslime.ss_pink_tuft": "Starlight Pink Tuft",
+  "block.mcslime.ss_blue_tuft": "Starlight Blue Tuft",
+  "block.mcslime.ss_dune_tuft": "Starlight Dune Tuft",
+  "block.mcslime.pb_spire_leaves": "Frosted Spire Leaves",
+  "block.mcslime.pb_frost_shrub": "Frost Shrub",
+  "block.mcslime.pb_frost_flower": "Frost Spike Flower",
+  "block.mcslime.rf_bonsai_log": "Bonsai Log",
+  "block.mcslime.rf_cypress_log": "Cypress Log",
+  "block.mcslime.ss_golden_sand": "Starlight Golden Sand",
+  "block.mcslime.ss_sandstone": "Starlight Sandstone",
+  "block.mcslime.ss_sandstone_amber": "Amber Starlight Sandstone",
+  "block.mcslime.ss_sandstone_rose": "Rose Starlight Sandstone",
+  "block.mcslime.ss_cave_rock": "Starlight Cave Rock"
 }

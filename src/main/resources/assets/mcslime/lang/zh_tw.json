@@ -1592,5 +1592,18 @@
   "block.mcslime.ss_ruin_stone_pale": "淡色迷宮遺跡石",
   "block.mcslime.ss_ruin_stone_rose": "玫瑰色迷宮遺跡石",
   "block.mcslime.ss_ruin_seam": "迷宮遺跡石縫",
-  "block.mcslime.ss_ruin_carving": "迷宮遺跡刻紋"
+  "block.mcslime.ss_ruin_carving": "迷宮遺跡刻紋",
+  "block.mcslime.ss_pink_tuft": "星光粉草叢",
+  "block.mcslime.ss_blue_tuft": "星光藍草叢",
+  "block.mcslime.ss_dune_tuft": "星光沙丘草叢",
+  "block.mcslime.pb_spire_leaves": "霜青尖塔樹葉",
+  "block.mcslime.pb_frost_shrub": "霜藍灌木",
+  "block.mcslime.pb_frost_flower": "冰晶尖刺花",
+  "block.mcslime.rf_bonsai_log": "盆景樹原木",
+  "block.mcslime.rf_cypress_log": "柏樹原木",
+  "block.mcslime.ss_golden_sand": "星光金沙",
+  "block.mcslime.ss_sandstone": "星光金砂岩",
+  "block.mcslime.ss_sandstone_amber": "琥珀星光砂岩",
+  "block.mcslime.ss_sandstone_rose": "玫瑰星光砂岩",
+  "block.mcslime.ss_cave_rock": "星光海蝕洞岩"
 }
