@@ -32,9 +32,9 @@ public final class PortalNetwork {
     public record Pad(String linkId, String unlockFlag, String targetLinkId, BlockPos fallback) {}
 
     // ---- the spawn plateau's pads (placed by SpawnPlateau): rim gaps (#1, #2) and rim niches A, B, C (#4, #5, #6)
-    public static final Pad PLATEAU_EMBER = new Pad("portal:plateau_ember", "", "portal:ember_from_overworld", new BlockPos(-728, 82, -376));
+    public static final Pad PLATEAU_EMBER = new Pad("portal:plateau_ember", "", "portal:ember_from_overworld", new BlockPos(-728, 73, -376));
     public static final Pad PLATEAU_STARLIGHT = new Pad("portal:plateau_starlight", PLAYER_JETPACK, "portal:starlight_from_overworld", new BlockPos(936, 78, 872));
-    public static final Pad NICHE_EMBER_ROCK = new Pad("portal:niche_ember_rock", "link:ev_rock_geyser", "portal:shortcut_ember_rock", new BlockPos(-728, 84, -350));
+    public static final Pad NICHE_EMBER_ROCK = new Pad("portal:niche_ember_rock", "link:ev_rock_geyser", "portal:shortcut_ember_rock", new BlockPos(-728, 74, -350));
     public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_honey_cave", "portal:shortcut_starlight", new BlockPos(936, 80, 898));
     public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1694));
     /** Plateau pads in rim order: NW gap, S gap, niche A, niche B, niche C. */

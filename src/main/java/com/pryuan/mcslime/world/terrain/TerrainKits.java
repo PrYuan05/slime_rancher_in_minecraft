@@ -118,6 +118,21 @@ public final class TerrainKits {
         double hash(long salt, int x, int z) {
             return Noise.hash01(seed ^ salt, x, 0, z);
         }
+
+        /**
+         * Rock roughness for every carved cave wall and roof (about -1..1; positive means more rock): small knobs (~3
+         * blocks), broader bulges (~7), shelves that follow the rock strata (every 3 blocks of height, warped), and a
+         * per-voxel jitter that chips the edge. Added to a cave's smooth field so its walls read as broken rock, not
+         * as the smooth inside of an ellipsoid. Window-independent: a pure function of the cell.
+         */
+        double caveRough(double x, double y, double z) {
+            double knob = n2.noise(x / 3.1, y / 2.4, z / 3.1);
+            double bulge = n.noise(x / 7.5 + 13.7, y / 4.5, z / 7.5);
+            double w = y / 3.0 + 0.5 * n.noise(x / 11.0, 2.9, z / 11.0);
+            double ledge = (w - Math.floor(w)) - 0.5;
+            double jit = Noise.hash01(seed ^ 0xCA5EL, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z)) - 0.5;
+            return 0.5 * knob + 0.3 * bulge + 0.35 * ledge + 0.45 * jit;
+        }
     }
 
     @FunctionalInterface
@@ -681,9 +696,10 @@ public final class TerrainKits {
                 double x = gr[0], z = gr[1], gy = Math.floor(ground(x, z));
                 Shape mound = loaf(x, gy + 3, z, 15, 15, 13, 0.4);
                 s.add(mound, capped(mound, grass, Mat.RF_SOIL, 0.55, this::rock), 3);
-                s.carve(Shape.ellipsoid(x, gy + 5, z, 7, 5, 7));
-                s.carve(Shape.superquadric(x, gy + 3.5, z + 11, 3.0, 3.5, 7, 6, 3, 0, 0));
-                s.carve(Shape.capsule(x, gy + 8, z, x, gy + 40, z, 2.4, 2.4));
+                // broken rock walls (small knobs and a chipped edge), the entrance kept a little smoother so it stays 6 x 7
+                s.carve(Shape.ragged(Shape.wobble(Shape.ellipsoid(x, gy + 5, z, 7, 5, 7), n2, 2.3, 0.9), 0x6E71L, 0.45));
+                s.carve(Shape.ragged(Shape.wobble(Shape.superquadric(x, gy + 3.5, z + 11, 3.0, 3.5, 7, 6, 3, 0, 0), n2, 2.3, 0.4), 0x6E72L, 0.25));
+                s.carve(Shape.ragged(Shape.wobble(Shape.capsule(x, gy + 8, z, x, gy + 40, z, 2.4, 2.4), n2, 2.3, 0.5), 0x6E73L, 0.35));
             }
         }
 
@@ -981,17 +997,291 @@ public final class TerrainKits {
             double d = coneDist(x, z);
             if (d >= coneR) return Double.NEGATIVE_INFINITY;
             double t = 1 - d / coneR, rim = coneR * 0.14;
-            double h = base + 8 + 50 * Math.pow(t, 1.35);
+            double h = base + 8 + 50 * tiers(Math.pow(t, 1.15) / Math.pow(1 - 0.14, 1.15));   // stacked rounded lava tiers
             if (d < rim) h -= 12 * (1 - (d / rim) * (d / rim));
             return h;
+        }
+
+        /** Three lava channels from the main volcano's crater rim down its flanks. */
+        boolean mainLavaFall(double x, double z) {
+            double dx = x - coneX, dz = z - coneZ, d = Math.hypot(dx, dz);
+            if (d < coneR * 0.12 || d > coneR * 0.9) return false;
+            double a = Math.atan2(dz, dx);
+            for (int k = 0; k < 3; k++) {
+                double ak = k * 2.1 + 0.4 + 0.25 * n2.noise(d / 18.0, k * 3.7);
+                double da = Math.abs(Math.IEEEremainder(a - ak, Math.PI * 2)) * d;
+                if (da < 1.3 + 0.6 * (d / coneR)) return true;
+            }
+            return false;
         }
 
         double ground(double x, double z) {
             double t = wallT(x, z);
             double floor = base - 2 + n.fbm(x, z, 20, 1);
             double h = lerp(floor, plateau(x, z), t);   // route A: smooth canyon walls, no cake-layer terraces
-            h = lerp(h, plateau(x, z) - 1.5 + 0.6 * n2.fbm(x, z, 12, 1), plain(x, z));
-            return vaultSite(x, z, Math.max(h, cone(x, z)));
+            // rolling hummocks (~2 blocks, 18-block wavelength) break long even slopes into soft swells instead of
+            // rings of 1-block contour steps; strongest on the plateau tops, faint on the canyon floors
+            h += (0.5 + 1.3 * t) * n2.fbm(x + 600, z - 900, 18, 2);
+            // the volcanic plates roll too (they were flat slabs at the plateau height)
+            h = lerp(h, plateau(x, z) - 1.5 + 2.2 * n2.fbm(x, z, 26, 2), plain(x, z));
+            h = Math.max(h, Math.max(cone(x, z), sideCones(x, z)));
+            return vaultSite(x, z, grottoSite(x, z, h));
+        }
+
+        // ---- the volcanic highland's side cones (reshape): rounded, stacked blackstone cones with lava channels
+
+        /** One side cone: centre, footprint radius, height over the plateau, and the angle of its lava channel. */
+        record Cone(double x, double z, double r, double h, double lavaA) {}
+
+        private static final int CONE_CELL = 150;
+
+        /** The side cone in grid cell (cx, cz), or null: about half the volcanic cells hold one. */
+        Cone sideCone(int cx, int cz) {
+            if (volcanoFn == null) return null;
+            SplittableRandom r = new SplittableRandom(seed * 0x9E3779B97F4A7C15L ^ cx * 0x7F4A7C15L ^ cz * 0x2545F491L ^ 0xC0E5L);
+            if (r.nextDouble() > 0.55) return null;
+            double x = (cx + range(r, 0.25, 0.75)) * CONE_CELL, z = (cz + range(r, 0.25, 0.75)) * CONE_CELL;
+            double rad = range(r, 28, 42), h = range(r, 16, 26), a = r.nextDouble() * Math.PI * 2;
+            if (volcano(x, z) < 0.85 || coneDist(x, z) < coneR + rad + 20 || nearGrotto(x, z, rad + 30)) return null;
+            if (Math.hypot(x + 1784, z + 696) < rad + 50) return null;   // the labyrinth gate keeps its own ground
+            return new Cone(x, z, rad, h, a);
+        }
+
+        /**
+         * Rounded layered profile of a volcanic cone, 0 at the foot (t = 0) to 1 at the rim (t = 1): three tiers, each
+         * rising steeply and rounding over into a convex shoulder (pow 0.55), so the cone reads as stacked rounded
+         * lava flows rather than a smooth spike or cut steps.
+         */
+        static double tiers(double t) {
+            double v = Math.max(0, Math.min(1, t)) * 3;
+            int k = (int) Math.min(2, Math.floor(v));
+            return (k + Math.pow(v - k, 0.55)) / 3;
+        }
+
+        /** Height of the side cones at (x, z), or -inf off all of them. */
+        double sideCones(double x, double z) {
+            if (volcanoFn == null || volcano(x, z) < 0.5) return Double.NEGATIVE_INFINITY;
+            int gx = Math.floorDiv((int) Math.floor(x), CONE_CELL), gz = Math.floorDiv((int) Math.floor(z), CONE_CELL);
+            double best = Double.NEGATIVE_INFINITY;
+            for (int cx = gx - 1; cx <= gx + 1; cx++) {
+                for (int cz = gz - 1; cz <= gz + 1; cz++) {
+                    Cone c = sideCone(cx, cz);
+                    if (c == null) continue;
+                    double d = Math.hypot(x - c.x, z - c.z) + 4 * n.fbm(x - 31, z + 17, 30, 2);
+                    if (d >= c.r) continue;
+                    double t = 1 - d / c.r, rimT = 0.16;
+                    double h = plateau(c.x, c.z) - 2 + c.h * tiers(t / (1 - rimT));
+                    if (t > 1 - rimT) h = plateau(c.x, c.z) - 2 + c.h - 5 * smoothstep(1 - rimT, 1, t);   // the crater
+                    best = Math.max(best, h);
+                }
+            }
+            return best;
+        }
+
+        /** Distance from (x, z) to the nearest side cone's lava channel (a radial line from its crater). */
+        double lavaChannel(double x, double z) {
+            if (volcanoFn == null || volcano(x, z) < 0.5) return Double.POSITIVE_INFINITY;
+            int gx = Math.floorDiv((int) Math.floor(x), CONE_CELL), gz = Math.floorDiv((int) Math.floor(z), CONE_CELL);
+            double best = Double.POSITIVE_INFINITY;
+            for (int cx = gx - 1; cx <= gx + 1; cx++) {
+                for (int cz = gz - 1; cz <= gz + 1; cz++) {
+                    Cone c = sideCone(cx, cz);
+                    if (c == null) continue;
+                    double ux = Math.cos(c.lavaA), uz = Math.sin(c.lavaA);
+                    double px = x - c.x, pz = z - c.z, along = px * ux + pz * uz;
+                    if (along < c.r * 0.1 || along > c.r * 0.95) continue;
+                    double side = Math.abs(px * uz - pz * ux) - 1.6 * n2.noise(along / 6.0, 3.3 + c.lavaA);
+                    best = Math.min(best, side);
+                }
+            }
+            return best;
+        }
+
+        // ---- the two big caves (reshape): the Rock Gordo's geyser cavern (basin) and the Batty lava cave (volcanic)
+
+        /** Massif footprint radius and peak over the cave floor; cavern radius, flat stage radius, roof height; apron width. */
+        static final double GROTTO_R = 36, GROTTO_PEAK = 31, GROTTO_CAVE_R = 16.5, GROTTO_STAGE_R = 10, GROTTO_ROOF = 21, GROTTO_APRON = 20;
+
+        /**
+         * A story cave room (16 x 16 template, corner on the jigsaw pivot, floor block at local {@code floor}, turned
+         * {@code rot} quarter turns) that the kit raises into a rounded rock massif and hollows into a natural cavern
+         * 33 wide and up to 21 tall. Kind 0 (rock cavern): purple boulder rock, a skylight shaft over the geyser.
+         * Kind 1 (lava cave): ash and basalt, lava pools around the floor. A wide arch tunnel runs south to an apron at
+         * floor level (where the Gordo shortcut pad is built, 26 south of the chunk centre).
+         */
+        final class Grotto {
+            final double px, pz, cx, cz;
+            final int floor, rot, kind;
+
+            Grotto(double px, double pz, int floor, int rot, int kind) {
+                this.px = px;
+                this.pz = pz;
+                this.floor = floor;
+                this.rot = rot & 3;
+                this.kind = kind;
+                double[] c = world(8, 8);
+                cx = c[0];
+                cz = c[1];
+            }
+
+            /** World (x, z) of a template point (as {@link StarlightStrand#gordoCavesWorld}). */
+            double[] world(double tx, double tz) {
+                return switch (rot) {
+                    case 1 -> new double[]{px + 1 - tz, pz + tx};
+                    case 2 -> new double[]{px + 1 - tx, pz + 1 - tz};
+                    case 3 -> new double[]{px + tz, pz + 1 - tx};
+                    default -> new double[]{px + tx, pz + tz};
+                };
+            }
+        }
+
+        private final java.util.List<Grotto> grottos = new java.util.ArrayList<>();
+
+        /** Adds a story cave room the kit raises into a massif and hollows (see {@link Grotto}). */
+        public EmberValley withGrotto(double pivotX, double pivotZ, int floor, int rotation, int kind) {
+            grottos.add(new Grotto(pivotX, pivotZ, floor, rotation, kind));
+            return this;
+        }
+
+        /** World (x, z) of the cave room centres and their floor block's local y, kind order (capture stages). */
+        public java.util.List<double[]> grottoCentres() {
+            java.util.List<double[]> out = new java.util.ArrayList<>();
+            for (Grotto g : grottos) out.add(new double[]{g.cx, g.cz, g.floor, g.kind});
+            return out;
+        }
+
+        boolean nearGrotto(double x, double z, double dist) {
+            for (Grotto g : grottos) if (Math.hypot(x - g.cx, z - g.cz) < dist) return true;
+            return false;
+        }
+
+        /** The massif over a cave room and its apron, blended into the kit ground {@code kit}. */
+        double grottoSite(double x, double z, double kit) {
+            for (Grotto g : grottos) {
+                double d = Math.hypot(x - g.cx, z - g.cz);
+                if (d > GROTTO_R + GROTTO_APRON + 8) continue;
+                double apron = g.floor + 1 + 1.3 * n2.fbm(x + 11, z - 7, 14, 2);
+                double h = lerp(apron, kit, smoothstep(GROTTO_R * 0.75, GROTTO_R + GROTTO_APRON, d + 5 * n2.noise(x / 23.0, z / 23.0 + 1.7)));
+                double e = Math.max(0, d + 4 * n.noise(x / 19.0, z / 19.0 + 5.1)) / GROTTO_R;
+                if (e < 1) {
+                    double prof = Math.pow(1 - Math.pow(e, 1.7), 1.25);   // a rounded dome, no flat top
+                    double lump = 3.5 * n.fbm(x + 77, z - 31, 12, 2) + 4 * Math.exp(-sq(Math.hypot(x - g.cx + 11, z - g.cz - 8) / 7.0));
+                    h = Math.max(h, g.floor + 1 + prof * (GROTTO_PEAK + lump));
+                }
+                return h;
+            }
+            return kit;
+        }
+
+        /** The air (or lava) a cave room's massif is hollowed into, or null; {@code y} is local. */
+        Mat grottoVolume(int x, int y, int z) {
+            for (Grotto g : grottos) {
+                double wx = x + 0.5, wz = z + 0.5, dx = wx - g.cx, dz = wz - g.cz;
+                if (dx * dx + dz * dz > sq(GROTTO_R + GROTTO_APRON + 8)) continue;
+                int ly = y - g.floor;
+                if (g.kind == 1 && ly == 0 && grottoLavaPool(g, wx, wz, dx, dz)) return Mat.LAVA;
+                if (ly < 1) return null;
+                return grottoCavern(g, wx, wz, dx, dz, ly) || grottoTunnel(g, wx, wz, dx, dz, ly) || grottoShaft(g, wx, wz, ly) ? Mat.AIR : null;
+            }
+            return null;
+        }
+
+        private double grottoE(double wx, double wz, double dx, double dz, int ly) {
+            double warpX = 3.2 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.2 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
+            return Math.hypot(dx + warpX, dz + warpZ) / GROTTO_CAVE_R + 0.10 * n.noise(wx / 9.0, ly / 6.0, wz / 9.0)
+                    + 2.0 * caveRough(wx, ly, wz) / GROTTO_CAVE_R;   // broken rock, not a smooth bowl
+        }
+
+        /** A domed cavern (vanilla "cheese" style): flat stage under the room's pieces, rubble slopes to the walls, stalactites. */
+        private boolean grottoCavern(Grotto g, double wx, double wz, double dx, double dz, int ly) {
+            double e = grottoE(wx, wz, dx, dz, ly);
+            boolean stage = Math.hypot(dx, dz) <= GROTTO_STAGE_R;
+            if (e >= 1 && !stage) return false;
+            double rubble = stage ? 0 : Math.max(0, e - 0.78) * 26 + 1.3 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.78, 0.92, e);
+            if (ly < Math.floor(1 + rubble)) return false;
+            double ee = Math.min(1, e);
+            double roof = 1 + (GROTTO_ROOF - 1) * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.8 * n2.noise(wx / 6.0, wz / 6.0)
+                    - 1.7 * caveRough(wx, ly + 40, wz);
+            double drip = n.noise(wx / 2.4, 1.7 + g.kind, wz / 2.4);       // stalactites (rock) / lava drips (lava)
+            if (drip > 0.45) roof -= Math.min(5, (drip - 0.45) * 15);
+            if (stage) roof = Math.max(roof, 8);                          // headroom over the room's pieces and Gordo
+            return ly + 0.5 < Math.min(roof, GROTTO_ROOF + 1.5);
+        }
+
+        /** The way in: a wide arch tunnel south from the stage out to the apron (9 wide, 7 tall at the mouth). */
+        private boolean grottoTunnel(Grotto g, double wx, double wz, double dx, double dz, int ly) {
+            double a = dz, side = dx;   // south (+z)
+            if (a < GROTTO_STAGE_R - 3 || a > GROTTO_R + 8) return false;
+            double cxo = 2.5 * n2.noise(a / 7.0, 4.1 + g.kind) * smoothstep(GROTTO_STAGE_R, GROTTO_STAGE_R + 6, a) * smoothstep(GROTTO_R + 4, GROTTO_R - 6, a);
+            double cy = 2.8 + 0.8 * n.noise(a / 6.0, 7.3);
+            double rh = 4.4 + 1.4 * (0.5 + 0.5 * n2.noise(a / 4.0, 1.7));
+            double rv = 6.6 + 0.8 * n.noise(a / 5.0, 9.9);
+            double u = (side - cxo) / rh, v = (ly + 0.5 - cy) / rv;
+            return u * u + v * v + 0.3 * n.noise(wx / 4.0, ly / 3.0, wz / 4.0) + 0.32 * caveRough(wx, ly, wz) < 1;
+        }
+
+        /** Rock cavern only: a ragged skylight shaft over the geyser (the template's centre), flaring toward the top. */
+        private boolean grottoShaft(Grotto g, double wx, double wz, int ly) {
+            if (g.kind != 0 || ly < 6) return false;
+            double ox = 0.9 * n2.noise(ly / 5.0, 3.3), oz = 0.9 * n2.noise(ly / 5.0, 8.8);
+            double rad = 2.7 + 0.6 * n.noise(wx / 3.0, ly / 3.0, wz / 3.0) + 0.14 * Math.max(0, ly - 16) - 0.7 * caveRough(wx, ly, wz);
+            return Math.hypot(wx - g.cx - ox, wz - g.cz - oz) < rad;
+        }
+
+        /** Lava cave only: pools in the cavern floor outside the stage, kept clear of the tunnel. */
+        private boolean grottoLavaPool(Grotto g, double wx, double wz, double dx, double dz) {
+            double r = Math.hypot(dx, dz);
+            if (r < GROTTO_STAGE_R + 1.5 || (dz > 0 && Math.abs(dx) < 7)) return false;
+            double e = grottoE(wx, wz, dx, dz, 1);
+            return e < 0.8 && n.noise(wx / 6.0, 2.2, wz / 6.0) > -0.15;
+        }
+
+        /** Rock of a cave room's massif: banded purple boulder rock (rock cavern) or ash and basalt (lava cave). */
+        Mat grottoRock(Grotto g, Sculpt.Cell c) {
+            return g.kind == 0 ? band(n, c, 3, Mat.EV_BOULDER, Mat.EV_BOULDER_DARK, Mat.EV_BOULDER, Mat.EV_ORANGE, Mat.EV_BOULDER)
+                    : band(n, c, 3, Mat.BASALT, Mat.BLACKSTONE, Mat.TUFF, Mat.BASALT);
+        }
+
+        Grotto grottoAt(double x, double z, double dist) {
+            for (Grotto g : grottos) if (Math.hypot(x - g.cx, z - g.cz) < dist) return g;
+            return null;
+        }
+
+        /** Lights of a cave room: amber shroomlight clusters in the roof (a jittered 6x6 grid plus noise patches). */
+        void grottoDecor(Sculpt s) {
+            for (Grotto g : grottos) {
+                int xa = Math.max(s.x0, (int) g.cx - 24), xb = Math.min(s.x1, (int) g.cx + 24);
+                int za = Math.max(s.z0, (int) g.cz - 24), zb = Math.min(s.z1, (int) g.cz + 24);
+                for (int x = xa; x <= xb; x++) {
+                    for (int z = za; z <= zb; z++) {
+                        for (int ly = 2; ly <= (int) GROTTO_ROOF + 2; ly++) {
+                            int y = g.floor + ly;
+                            if (!s.get(x, y, z).solid() || s.get(x, y - 1, z) != Mat.AIR) continue;
+                            if (grottoVolume(x, y - 1, z) != Mat.AIR || grottoShaft(g, x + 0.5, z + 0.5, ly - 1)) continue;   // not in the skylight
+                            int gx = Math.floorDiv(x, 6), gz = Math.floorDiv(z, 6);
+                            int jx = gx * 6 + (int) (hash(62, gx, gz) * 6), jz = gz * 6 + (int) (hash(63, gx, gz) * 6);
+                            boolean seedCol = Math.abs(x - jx) + Math.abs(z - jz) <= 1;
+                            if (seedCol || n.noise(x / 2.6, y / 2.6, z / 2.6) > 0.35) s.set(x, y, z, Mat.SHROOMLIGHT);
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- The Donut (reshape): a giant hollow stone ring standing in the amber valley
+
+        private double donutX = Double.NaN, donutZ, donutYaw;
+
+        /** Stands the Donut, a vertical stone ring (major radius 15, tube 5) half sunk in the ground at (x, z). */
+        public EmberValley withDonut(double x, double z, double yaw) {
+            donutX = x;
+            donutZ = z;
+            donutYaw = yaw;
+            return this;
+        }
+
+        boolean nearDonut(double x, double z, double dist) {
+            return !Double.isNaN(donutX) && Math.hypot(x - donutX, z - donutZ) < dist;
         }
 
         // ---- the waterfall vault cliff (route A M2, blueprint 1.1-4)
@@ -1106,7 +1396,8 @@ public final class TerrainKits {
             double rh = 3.6 + t * 2.4 * (0.5 + 0.5 * n2.noise(dz / 4.0, 1.7));   // and swells and pinches
             double rv = 5.5 + t * 1.0 * n.noise(dz / 5.0, 9.9);
             double u = (dx - cx) / rh, v = (ly + 0.5 - cy) / rv;          // an ellipse whose lower part the floor cuts off: an arch
-            double d = u * u + v * v + t * 0.5 * n.noise((vaultX + dx) / 4.0, ly / 3.0, (vaultZ + dz) / 4.0);
+            double d = u * u + v * v + t * 0.5 * n.noise((vaultX + dx) / 4.0, ly / 3.0, (vaultZ + dz) / 4.0)
+                    + t * 0.32 * caveRough(vaultX + dx, ly, vaultZ + dz);   // the arch at the face stays clean
             return d < 1;
         }
 
@@ -1120,12 +1411,13 @@ public final class TerrainKits {
             double wx = vaultX + dx, wz = vaultZ + dz;
             double warpX = 3.0 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.0 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
             double r = dz < 0 ? CAVERN_R - 2 : CAVERN_R;                  // a little shallower toward the face
-            double e = Math.hypot(dx + warpX, dz + warpZ) / r + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0);
+            double e = Math.hypot(dx + warpX, dz + warpZ) / r + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0) + 1.8 * caveRough(wx, ly, wz) / r;
             boolean stage = Math.hypot(dx, dz) <= STAGE_R;               // where the room's pieces may stand: always open
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
-            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0);
+            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
+                    - 1.4 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
             if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
             if (stage) roof = Math.max(roof, 5);                          // headroom over the statues, door, portal and Gordos
@@ -1151,6 +1443,12 @@ public final class TerrainKits {
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             s.ground(this::ground, c -> {
+                Grotto gr = grottoAt(c.x, c.z, GROTTO_R + 2);
+                if (gr != null) {
+                    if (c.depth > 0 || c.y < Math.floor(ground(c.x, c.z)) - 1) return grottoRock(gr, c);   // walls and cave floor
+                    if (gr.kind == 1) return c.slope > 1.3 ? grottoRock(gr, c) : Mat.BASALT;
+                    return c.slope > 1.5 ? grottoRock(gr, c) : Mat.EMBER_GRASS;
+                }
                 if (nearVault(c.x, c.z)) {
                     boolean inMesa = mesaNorm(c.x - vaultX, c.z - vaultZ) <= 1.02;
                     if (c.y < vaultMesaTop() - 2 && c.y > vaultBowlTop() && (inMesa || c.depth > 0)) return strata(c);   // cliff rock, tunnel and hub
@@ -1180,18 +1478,89 @@ public final class TerrainKits {
             // canyon rivers: lava on the volcanic side, creeks and pools elsewhere; caverns inside the plateaus
             s.volume((x, y, z, g) -> {
                 if (nearVault(x, z)) return vaultVolume(x, y, z);
+                if (nearGrotto(x, z, GROTTO_R + GROTTO_APRON + 8)) return grottoVolume(x, y, z);
+                // lava channels down the side cones (lava sources the whole way, so the fall reaches the foot)
+                if (y >= Math.floor(g) - 1 && lavaChannel(x + 0.5, z + 0.5) < 1.1) return Mat.LAVA;
                 double rdg = ridge(x, z);
                 boolean hot = volcanoFn == null || volcano(x, z) > 0.5;
                 double width = hot ? 0.022 : north(x, z) > 0.5 ? 0.04 : 0.026;
-                if (rdg < width && y >= Math.floor(g) - 2 && coneDist(x, z) > coneR) return hot ? Mat.LAVA : Mat.WATER;
+                if (rdg < width && y >= Math.floor(g) - 2 && coneDist(x, z) > coneR && !nearDonut(x, z, 26)) return hot ? Mat.LAVA : Mat.WATER;
                 if (wallT(x, z) > 0.55 && y >= base + 1 && y <= base + 9 && y < g - 3) {
-                    double c = n.noise(x / 22.0, y / 9.0, z / 22.0) + 0.3 * n2.noise(x / 9.0, y / 6.0, z / 9.0);
+                    double c = n.noise(x / 22.0, y / 9.0, z / 22.0) + 0.3 * n2.noise(x / 9.0, y / 6.0, z / 9.0) - 0.14 * caveRough(x, y, z);
                     if (c > 0.42) return y <= base + 1 ? (hot ? Mat.LAVA : Mat.WATER) : Mat.AIR;
                 }
-                // the volcano's crater lake
+                // the volcano's crater lake, and three lava channels spilling from its rim down the flanks
                 if (!Double.isNaN(coneX) && y >= Math.floor(g) - 2 && coneDist(x, z) < coneR * 0.1) return Mat.LAVA;
+                if (!Double.isNaN(coneX) && y >= Math.floor(g) - 1 && mainLavaFall(x + 0.5, z + 0.5)) return Mat.LAVA;
+                // side cones' craters
+                if (volcanoFn != null && y >= Math.floor(g) - 1 && volcano(x, z) > 0.5) {
+                    int gx = Math.floorDiv(x, CONE_CELL), gz = Math.floorDiv(z, CONE_CELL);
+                    for (int cx = gx - 1; cx <= gx + 1; cx++) for (int cz = gz - 1; cz <= gz + 1; cz++) {
+                        Cone c = sideCone(cx, cz);
+                        if (c != null && Math.hypot(x + 0.5 - c.x, z + 0.5 - c.z) < c.r * 0.1) return Mat.LAVA;
+                    }
+                }
                 return null;
             });
+            // The Donut: a stone ring (strata of amber clay and boulder rock), half sunk, its hole open to walk through
+            if (!Double.isNaN(donutX)) {
+                double gy = ground(donutX, donutZ);
+                Shape ring = Shape.wobble(Shape.arch(donutX, gy + 10, donutZ, 15, 5.2, donutYaw, -15), n2, 9, 0.9);
+                s.add(ring, c -> c.depth == 0 && normalY(ring, c) > 0.75 ? Mat.EMBER_GRASS
+                        : band(n, c, 2.5, Mat.EV_ORANGE, Mat.EV_BOULDER, Mat.EV_YELLOW, Mat.EV_ORANGE, Mat.EV_RED), 3);
+                // two rounded boulders leaning on its feet
+                for (int side = -1; side <= 1; side += 2) {
+                    double fx = donutX + Math.cos(donutYaw) * 15 * side, fz = donutZ + Math.sin(donutYaw) * 15 * side;
+                    Shape b = Shape.wobble(Shape.superquadric(fx + Math.sin(donutYaw) * 5 * side, ground(fx, fz) + 1, fz - Math.cos(donutYaw) * 5 * side,
+                            6, 5, 5.5, 2.1, 2.2, donutYaw, 0), n2, 7, 0.8);
+                    s.add(b, c -> c.hash() < 0.12 ? Mat.EV_BOULDER_DARK : Mat.EV_BOULDER, 2.5);
+                }
+            }
+            // the cave massifs: big rounded boulders piled over the dome, so it reads as a heap of rock (SR2) and not as a
+            // stepped mound; the tunnel's mouth (south) and the skylight stay open
+            for (int gi = 0; gi < grottos.size(); gi++) {
+                Grotto g = grottos.get(gi);
+                if (g.cx + GROTTO_R + 12 < x0 || g.cx - GROTTO_R - 12 > x1 || g.cz + GROTTO_R + 12 < z0 || g.cz - GROTTO_R - 12 > z1) continue;
+                SplittableRandom r = new SplittableRandom(seed ^ 0xB0A1DL ^ gi * 0x9E3779B9L);
+                for (int k = 0; k < 22; k++) {
+                    double a = r.nextDouble() * Math.PI * 2, d = range(r, 6, GROTTO_R * 0.95);
+                    double bx = g.cx + Math.cos(a) * d, bz = g.cz + Math.sin(a) * d;
+                    double rad = range(r, 5, 9) * (1.15 - 0.35 * d / GROTTO_R);
+                    if (bz - g.cz > 0 && Math.abs(bx - g.cx) < 9 + rad) continue;          // the tunnel's mouth
+                    if (g.kind == 0 && d < 5 + rad) continue;                               // the skylight
+                    double by = ground(bx, bz) - rad * range(r, 0.25, 0.45);
+                    Shape b = Shape.ragged(Shape.wobble(Shape.superquadric(bx, by, bz, rad, rad * range(r, 0.6, 0.8), rad * range(r, 0.8, 1.1),
+                            2.2, 2.4, r.nextDouble() * Math.PI, range(r, -0.25, 0.25)), n2, 6, 0.9), 0xB0A1EL + k, 0.5);
+                    Sculpt.Painter rock = c -> grottoRock(g, c);
+                    s.add(b, g.kind == 0 ? capped(b, c -> Mat.EMBER_GRASS, Mat.EV_BOULDER, 0.8, rock) : rock, 1.5);
+                }
+            }
+            // the volcanic cones: rounded lava-flow lobes stacked on their tiers' shoulders (圓弧層疊), not a smooth stepped pyramid
+            if (volcanoFn != null) {
+                Sculpt.Painter flow = c -> c.depth == 0 ? (c.hash() < 0.2 ? Mat.BLACKSTONE : Mat.BASALT) : band(n, c, 2, Mat.BASALT, Mat.BLACKSTONE, Mat.TUFF);
+                java.util.List<double[]> cones = new java.util.ArrayList<>();   // x, z, radius, salt
+                if (!Double.isNaN(coneX)) cones.add(new double[]{coneX, coneZ, coneR, 0});
+                for (int cx = Math.floorDiv(x0 - 60, CONE_CELL); cx <= Math.floorDiv(x1 + 60, CONE_CELL); cx++)
+                    for (int cz = Math.floorDiv(z0 - 60, CONE_CELL); cz <= Math.floorDiv(z1 + 60, CONE_CELL); cz++) {
+                        Cone c = sideCone(cx, cz);
+                        if (c != null) cones.add(new double[]{c.x(), c.z(), c.r(), cx * 31 + cz + 7});
+                    }
+                for (double[] c : cones) {
+                    if (c[0] + c[2] + 12 < x0 || c[0] - c[2] - 12 > x1 || c[1] + c[2] + 12 < z0 || c[1] - c[2] - 12 > z1) continue;
+                    SplittableRandom r = new SplittableRandom(seed ^ 0x10BEL ^ (long) c[3] * 0x2545F491L);
+                    int lobes = (int) Math.round(c[2] * 0.55);
+                    for (int k = 0; k < lobes; k++) {
+                        double tier = r.nextInt(3), a = r.nextDouble() * Math.PI * 2;
+                        double d = c[2] * (1 - (tier + range(r, 0.55, 0.95)) / 3 * 0.86);   // on a tier's shoulder
+                        double lx = c[0] + Math.cos(a) * d, lz = c[1] + Math.sin(a) * d;
+                        if (lavaChannel(lx, lz) < 6 || mainLavaFall(lx, lz) || nearGrotto(lx, lz, GROTTO_R + 6)) continue;
+                        double rr = c[2] * range(r, 0.13, 0.2);
+                        Shape lobe = Shape.ragged(Shape.wobble(Shape.superquadric(lx, ground(lx, lz) - rr * 0.35, lz, rr * 0.75, rr * 0.42, rr * 1.25,
+                                2.3, 2.4, a + Math.PI / 2, 0), n2, 7, 0.8), 0x10BFL + k, 0.45);
+                        s.add(lobe, flow, 2);
+                    }
+                }
+            }
             // rounded purple boulder stacks on the plateaus
             Sculpt.Painter boulder = c -> c.hash() < 0.12 ? Mat.EV_BOULDER_DARK : Mat.EV_BOULDER;
             if (!Double.isNaN(vaultX)) {   // the vault cliff's jump platform: a flat-topped 5x5 boulder pillar
@@ -1200,7 +1569,8 @@ public final class TerrainKits {
             forCells(s, 56, 20, 31, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10 || nearVault(x, z)) return;
+                if (wallT(x, z) < 0.97 || plain(x, z) > 0.3 || volcano(x, z) > 0.5 || coneDist(x, z) < coneR + 10 || nearVault(x, z)
+                        || nearGrotto(x, z, GROTTO_R + 12) || nearDonut(x, z, 30)) return;
                 double rad = range(r, 5, 7), y = ground(x, z) + rad * 0.3;
                 int count = 2 + r.nextInt(3);
                 for (int k = 0; k < count; k++) {
@@ -1259,9 +1629,10 @@ public final class TerrainKits {
         @Override
         void decorate(Sculpt s) {
             if (!Double.isNaN(vaultX)) vaultDecor(s);
+            grottoDecor(s);
 
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                if (nearVault(x, z)) return;
+                if (nearVault(x, z) || nearGrotto(x, z, GROTTO_CAVE_R + 6) || nearDonut(x, z, 22)) return;
                 boolean tall = north(x, z) > 0.5;   // the north's tall amber cypress
                 trunk(sc, x, y, z, tall ? 3 : 2, Mat.ACACIA_LOG);
                 double ry = tall ? range(r, 8, 11) : range(r, 5.5, 8);
@@ -1269,7 +1640,7 @@ public final class TerrainKits {
                         Mat.EMBER_CYPRESS_LEAVES, false);
             });
             trees(s, 17, 42, 0.5, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
-                if (north(x, z) > 0.5 || nearVault(x, z)) return;
+                if (north(x, z) > 0.5 || nearVault(x, z) || nearGrotto(x, z, GROTTO_CAVE_R + 6) || nearDonut(x, z, 22)) return;
                 int th = 3 + r.nextInt(2);
                 trunk(sc, x, y, z, th, Mat.PRICKLE_LOG);
                 double rad = range(r, 2.3, 3.0);
@@ -1296,6 +1667,7 @@ public final class TerrainKits {
                 // twisted ashwood on the volcanic ash: charred trunks, red spiky crowns
                 for (Mat ground : new Mat[]{Mat.TUFF, Mat.BASALT}) {
                     trees(s, 14, ground == Mat.TUFF ? 45 : 46, 0.45, ground, (sc, r, x, y, z) -> {
+                        if (lavaChannel(x, z) < 6 || nearGrotto(x, z, GROTTO_R)) return;   // no wood beside the lava
                         double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 4, 7), range(r, 1.5, 3), 0.5, Mat.DARK_OAK_LOG);
                         int clumps = 2 + r.nextInt(2);
                         for (int k = 0; k < clumps; k++) {
@@ -1650,13 +2022,14 @@ public final class TerrainKits {
 
         private boolean gcCavern(double wx, double wz, double dx, double dz, int ly) {
             double warpX = 3.0 * n2.noise(wx / 17.0, wz / 17.0 + 3.3), warpZ = 3.0 * n2.noise(wx / 17.0 + 8.1, wz / 17.0);
-            double e = Math.hypot(dx + warpX, dz + warpZ) / GC_CAVERN_R + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0);
+            double e = Math.hypot(dx + warpX, dz + warpZ) / GC_CAVERN_R + 0.10 * n.noise(wx / 9.0, ly / 5.0, wz / 9.0)
+                    + 1.8 * caveRough(wx, ly, wz) / GC_CAVERN_R;
             boolean stage = Math.hypot(dx, dz) <= GC_STAGE_R;
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
             double ee = Math.min(1, e);
-            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.4 * n2.noise(wx / 6.0, wz / 6.0);
+            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.4 * n2.noise(wx / 6.0, wz / 6.0) - 1.4 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
             if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
             if (stage) roof = Math.max(roof, 6);                          // headroom over the statues, door, portal and Gordos
@@ -1675,7 +2048,7 @@ public final class TerrainKits {
             double rh = 3.0 + 1.2 * (0.5 + 0.5 * n2.noise(a / 4.0, 1.7));
             double rv = 4.6 + 0.8 * n.noise(a / 5.0, 9.9);
             double u = (side - cx) / rh, v = (ly + 0.5 - cy) / rv;
-            return u * u + v * v + 0.35 * n.noise(wx / 4.0, ly / 3.0, wz / 4.0) < 1;
+            return u * u + v * v + 0.35 * n.noise(wx / 4.0, ly / 3.0, wz / 4.0) + 0.32 * caveRough(wx, ly, wz) < 1;
         }
 
         /** The skylight: a ragged shaft over the Ringtail Gordo (template 14, 11), flaring toward the knoll's top. */
@@ -1683,7 +2056,7 @@ public final class TerrainKits {
             if (ly < 4) return false;
             double[] r = gordoCavesWorld(14, 11);
             double ox = 0.8 * n2.noise(ly / 5.0, 3.3), oz = 0.8 * n2.noise(ly / 5.0, 8.8);
-            double rad = 2.4 + 0.6 * n.noise(wx / 3.0, ly / 3.0, wz / 3.0) + 0.15 * Math.max(0, ly - 9);
+            double rad = 2.4 + 0.6 * n.noise(wx / 3.0, ly / 3.0, wz / 3.0) + 0.15 * Math.max(0, ly - 9) - 0.6 * caveRough(wx, ly, wz);
             return Math.hypot(wx - r[0] - ox, wz - r[1] - oz) < rad;
         }
 
@@ -2009,7 +2382,8 @@ public final class TerrainKits {
                     double rx = range(r, 5, 8.5), rz = range(r, 4.5, 7.5), ry = range(r, 3.2, 4.4);
                     double cy = Math.min(floor - 0.8 + ry * range(r, 0.75, 1.0), roof - ry - 1.6);
                     lobe[k] = new double[]{lx, cy, lz, rx, ry, rz};
-                    air.add(Shape.wobble(Shape.superquadric(lx, cy, lz, rx, ry, rz, 2, 2, r.nextDouble() * Math.PI, 0), n2, 4.5, 1.6));
+                    air.add(Shape.ragged(Shape.wobble(Shape.wobble(Shape.superquadric(lx, cy, lz, rx, ry, rz, 2, 2, r.nextDouble() * Math.PI, 0),
+                            n2, 4.5, 1.6), n, 2.2, 0.8), 0xCA7E1L, 0.45));   // broken rock walls
                 }
                 // the worm tunnel: heads down the rise with a wandering heading, radius 2.4-3.6, floor rising and dipping
                 double px = x, pz = z, rad = 3.0, py = floor + rad - 0.4, wander = 0;
@@ -2020,7 +2394,8 @@ public final class TerrainKits {
                     double nr = Math.max(2.4, Math.min(3.6, rad + range(r, -0.5, 0.5)));
                     double ny = floor + nr - 0.4 + range(r, -0.6, 0.6);
                     double nx = px + Math.cos(h) * step, nz = pz + Math.sin(h) * step;
-                    air.add(Shape.wobble(Shape.capsule(px, py, pz, nx, ny, nz, rad, nr), n2, 3.5, 0.9));
+                    air.add(Shape.ragged(Shape.wobble(Shape.wobble(Shape.capsule(px, py, pz, nx, ny, nz, rad, nr), n2, 3.5, 0.9), n, 2.0, 0.55),
+                            0xCA7E2L, 0.35));
                     px = nx;
                     pz = nz;
                     py = ny;
@@ -3024,7 +3399,7 @@ public final class TerrainKits {
                 if (wallT(x, z) < 0.45) return null;
                 double sl = snow(x, z);
                 if (y < Math.floor(sl) + 1 || y > sl + 12 || y >= g - 2) return null;
-                double c = n.noise(x / 20.0, y / 8.0, z / 20.0) + 0.3 * n2.noise(x / 8.0, y / 5.0, z / 8.0);
+                double c = n.noise(x / 20.0, y / 8.0, z / 20.0) + 0.3 * n2.noise(x / 8.0, y / 5.0, z / 8.0) - 0.14 * caveRough(x, y, z);
                 return c > 0.30 ? Mat.AIR : null;
             });
             // steaming hot springs in the oasis, rimmed with pale travertine
