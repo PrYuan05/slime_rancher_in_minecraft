@@ -2619,7 +2619,7 @@ public final class TerrainKits {
                 for (double w = -26; w <= 26; w += range(rnd, 3.5, 6)) {
                     if (rnd.nextDouble() < 0.2 || Math.abs(w) > 30 - Math.abs(u - 50) * 0.3) continue;
                     double len = rnd.nextDouble() < 0.25 ? range(rnd, 18, 30) : range(rnd, 7, 16);
-                    s.icicle(x0 + u + range(rnd, -1, 1), floor + v + 1, z0 + w, len, range(rnd, 2.0, 3.2));
+                    s.sharpIcicle(x0 + u + range(rnd, -1, 1), floor + v + 1, z0 + w, len * 1.15, range(rnd, 2.4, 3.4));
                 }
             }
             double tx = x0 + 61, tz = z0 + 1, ty = floor + 66;
@@ -2627,7 +2627,7 @@ public final class TerrainKits {
             s.icicle(tx, ty, tz, Math.max(12, ty - ground + 2), 4.6);
             for (int k = 0; k < 5; k++) {   // shorter fangs around the support pillar
                 double a = k * Math.PI * 2 / 5 + range(rnd, -0.4, 0.4);
-                s.icicle(tx + Math.cos(a) * 6, ty + 1, tz + Math.sin(a) * 7, range(rnd, 8, 18), range(rnd, 1.8, 2.6));
+                s.sharpIcicle(tx + Math.cos(a) * 6, ty + 1, tz + Math.sin(a) * 7, range(rnd, 9, 20), range(rnd, 2.2, 3.0));
             }
             skyline.add(s.finish());
             pinesAround(rnd, x0 + 30, z0, 70, 8);

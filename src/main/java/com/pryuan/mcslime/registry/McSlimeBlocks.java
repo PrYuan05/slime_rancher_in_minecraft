@@ -466,6 +466,12 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("aurora_crack", p -> new com.pryuan.mcslime.block.AuroraCrackBlock(
                     p.mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().noOcclusion().sound(SoundType.AMETHYST)
                             .lightLevel(s -> 6).replaceable()));
+    /** The pointed end the glacier skyline hangs under its sharp icicles. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.IcicleTipBlock> GLACIER_ICICLE_TIP =
+            BLOCKS.registerBlock("glacier_icicle_tip", p -> new com.pryuan.mcslime.block.IcicleTipBlock(
+                    p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
+                            .isRedstoneConductor((st, lv, ps) -> false).isSuffocating((st, lv, ps) -> false)
+                            .isViewBlocking((st, lv, ps, box) -> false)));
 
     private McSlimeBlocks() {}
 }

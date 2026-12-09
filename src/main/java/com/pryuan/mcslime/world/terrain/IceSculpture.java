@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class IceSculpture {
     /** How a part is painted. */
-    public enum Role { ICE, ICICLE, MONOLITH, SNOW }
+    public enum Role { ICE, ICICLE, MONOLITH, SNOW, NEEDLE }
 
     private record Part(Shape shape, Role role, double blend) {}
 
@@ -52,6 +52,15 @@ public final class IceSculpture {
     public IceSculpture icicle(double x, double top, double z, double len, double r) {
         double px = Math.floor(x), pz = Math.floor(z);
         return add(Shape.spike(px, top, pz, px, top - len, pz, r, 1.15, 4, 0.1, 0), Role.ICICLE, 1.5);
+    }
+
+    /**
+     * A sharp icicle: a straight cone down a block-centred axis, so it steps 5 -> 3 -> 1 blocks wide, with a pointed
+     * {@link Mat#ICICLE_TIP} hung under its end.
+     */
+    public IceSculpture sharpIcicle(double x, double top, double z, double len, double r) {
+        double px = Math.floor(x) + 0.5, pz = Math.floor(z) + 0.5;
+        return add(Shape.spike(px, top, pz, px, top - len, pz, r, 1.0, 4, 0.08, 0), Role.NEEDLE, 1.5);
     }
 
     /**
@@ -221,7 +230,7 @@ public final class IceSculpture {
             double py = minY + i + 0.5;
             Mat m;
             switch (p.role) {
-                case ICICLE -> m = ((Shape.Spike) p.shape).along(x, py, z) > 0.6 ? Mat.GLACIER_STONE : Mat.GLACIER_ICE_CORE;
+                case ICICLE, NEEDLE -> m = ((Shape.Spike) p.shape).along(x, py, z) > 0.6 ? Mat.GLACIER_STONE : Mat.GLACIER_ICE_CORE;
                 case SNOW -> m = Mat.GLACIER_SNOW_CAP;
                 default -> {
                     int capDepth = p.role == Role.ICE ? 2 : 1;
@@ -244,6 +253,12 @@ public final class IceSculpture {
                 }
                 shape[i] = edge(nb, nh, parts, hs, x, py, z);
             }
+        }
+        // a pointed end under each sharp icicle's last block
+        for (int i = 1; i < h; i++) {
+            Part p = owner[i];
+            if (p != null && p.role == Role.NEEDLE && owner[i - 1] == null && out[i - 1] == null
+                    && ((Shape.Spike) p.shape).along(x, minY + i + 0.5, z) > 0.8) out[i - 1] = Mat.ICICLE_TIP;
         }
     }
 

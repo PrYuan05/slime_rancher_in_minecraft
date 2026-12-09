@@ -455,5 +455,7 @@ public final class McSlimeItems {
 
     public static final DeferredItem<BlockItem> AURORA_CRACK_ITEM = ITEMS.registerSimpleBlockItem("aurora_crack", McSlimeBlocks.AURORA_CRACK);
 
+    public static final DeferredItem<BlockItem> GLACIER_ICICLE_TIP_ITEM = ITEMS.registerSimpleBlockItem("glacier_icicle_tip", McSlimeBlocks.GLACIER_ICICLE_TIP);
+
     private McSlimeItems() {}
 }
