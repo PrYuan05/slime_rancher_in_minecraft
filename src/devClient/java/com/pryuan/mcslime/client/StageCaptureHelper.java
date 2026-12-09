@@ -168,6 +168,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
@@ -294,6 +296,8 @@ public final class StageCaptureHelper {
             tickStageTangle(mc, server, t);
         } else if ("review_nodes".equals(CAPTURE_STAGE)) {
             tickStageNodes(mc, server, t);
+        } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
+            tickStageNodesGround(mc, server, t);     // terrain session: SR2-sized nodes tinted by the ground under them
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -6524,5 +6528,104 @@ public final class StageCaptureHelper {
             }
         }
         if (local == EVR_STEP - 20) grab(mc, "pb_ctm_" + String.format("%02d", i + 1) + "_" + PBC_NAMES[i] + ".png");
+    }
+
+    // 地形 session：資源點照 SR2 的大小＋腳下方塊染色（MCSLIME_CAPTURE_STAGE=review_nodes_ground）。
+    // 每個節點下面鋪一片 5×5 的島嶼地面（熔岩谷草／黏土／灰岩、粉雪崖雪／冰凍岩、星光白岩／粉草／金沙），
+    // 三排：礦脈（各種礦）、間歇泉（各種內容）、蜂巢與其他礦；多機位：整排俯瞰、兩兩近拍、側面平視、正上方、斜角。
+    private static final String[] NG_GROUND = {"ember_grass", "ember_clay_orange", "ember_ash_rock", "sr2_snow",
+            "frozen_stone", "ss_white_rock", "starlight_pink_grass", "ss_golden_sand"};
+    private static final String[] NG_MINERAL = {"RADIANT_ORE", "JELLYSTONE", "LAVA_DUST", "PERFECT_SNOWFLAKE",
+            "BLACK_INDIGONIUM", "STRANGE_DIAMOND", "TIN_PETAL", "SILKY_SAND"};
+    private static final String[] NG_GEYSER = {"LAVA_DUST", "PRIMORDY_OIL", "SILKY_SAND", "PERFECT_SNOWFLAKE",
+            "DEEP_BRINE", "DREAM_BUBBLE", "AQUA_GLASS", "DEEP_BRINE"};
+    private static final String[] NG_ROW3 = {"SLIME_FOSSIL", "DRIFT_CRYSTAL", "AQUA_GLASS", "UNSET", "WILD_HONEY", "ROYAL_JELLY", "WILD_HONEY", "WILD_HONEY"};
+
+    private static void ngPlace(net.minecraft.server.level.ServerLevel lv, BlockPos p, net.minecraft.world.level.block.state.BlockState st) {
+        var H = com.pryuan.mcslime.block.ResourceNodeBlock.HALF;
+        lv.setBlock(p, st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
+        lv.setBlock(p.above(), st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+    }
+
+    private static void tickStageNodesGround(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+                var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+                var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+                var mineral = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get().defaultBlockState();
+                var geyser = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get().defaultBlockState();
+                var hive = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get().defaultBlockState();
+                for (int i = 0; i < NG_GROUND.length; i++) {
+                    var ground = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(NG_GROUND[i])).defaultBlockState();
+                    int x0 = -14 + i * 4;
+                    for (int row = 0; row < 3; row++) {
+                        for (int dx = -2; dx <= 1; dx++) for (int dz = -2; dz <= 2; dz++) {
+                            lv.setBlock(new BlockPos(x0 + dx, g - 1, row * 6 + dz), ground, 3);
+                        }
+                    }
+                    ngPlace(lv, new BlockPos(x0, g, 0), mineral.setValue(R, Enum.valueOf(N, NG_MINERAL[i])).setValue(C, true));
+                    ngPlace(lv, new BlockPos(x0, g, 6), geyser.setValue(R, Enum.valueOf(N, NG_GEYSER[i])).setValue(C, i != 7));
+                    var r3 = Enum.valueOf(N, NG_ROW3[i]);
+                    if (i < 4) {
+                        ngPlace(lv, new BlockPos(x0, g, 12), mineral.setValue(R, r3).setValue(C, i != 3));
+                    } else if (i < 6) {
+                        ngPlace(lv, new BlockPos(x0, g, 12), hive.setValue(R, r3).setValue(C, true));
+                    } else {   // 吊在樹葉下的蜂巢：主格緊貼樹葉下方，副格在它下面
+                        lv.setBlock(new BlockPos(x0, g + 3, 12), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                                .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+                        var hs = hive.setValue(R, r3).setValue(C, i == 6).setValue(com.pryuan.mcslime.block.ResourceNodeBlock.HANGING, true);
+                        var H = com.pryuan.mcslime.block.ResourceNodeBlock.HALF;
+                        lv.setBlock(new BlockPos(x0, g + 2, 12), hs.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
+                        lv.setBlock(new BlockPos(x0, g + 1, 12), hs.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+                    }
+                }
+            });
+            setCamera(server, -0.5, gy + 5.0, 10.0, 180.0F, 24.0F);
+        } else if (t == 70) {
+            grab(mc, "nodes_ground_01_minerals_row.png");
+            setCamera(server, -12.0, gy + 1.9, 4.6, 180.0F, 14.0F);
+        } else if (t == 94) {
+            grab(mc, "nodes_ground_02_minerals_ember.png");
+            setCamera(server, -4.0, gy + 1.9, 4.6, 180.0F, 14.0F);
+        } else if (t == 118) {
+            grab(mc, "nodes_ground_03_minerals_ember_snow.png");
+            setCamera(server, 4.0, gy + 1.9, 4.6, 180.0F, 14.0F);
+        } else if (t == 142) {
+            grab(mc, "nodes_ground_04_minerals_ice_white.png");
+            setCamera(server, 12.0, gy + 1.9, 4.6, 180.0F, 14.0F);
+        } else if (t == 166) {
+            grab(mc, "nodes_ground_05_minerals_pink_gold.png");
+            setCamera(server, -0.5, gy + 6.0, 15.5, 180.0F, 24.0F);
+        } else if (t == 190) {
+            grab(mc, "nodes_ground_06_geysers_row.png");
+            setCamera(server, -10.0, gy + 2.6, 11.0, 180.0F, 12.0F);
+        } else if (t == 214) {
+            grab(mc, "nodes_ground_07_geysers_ember.png");
+            setCamera(server, 6.0, gy + 2.6, 11.0, 180.0F, 12.0F);
+        } else if (t == 238) {
+            grab(mc, "nodes_ground_08_geysers_starlight.png");
+            setCamera(server, -0.5, gy + 3.0, 19.0, 180.0F, 14.0F);
+        } else if (t == 262) {
+            grab(mc, "nodes_ground_09_row3_hives.png");
+            setCamera(server, 19.0, gy + 1.2, 0.5, 90.0F, 4.0F);
+        } else if (t == 286) {
+            grab(mc, "nodes_ground_10_minerals_side_eye.png");
+            setCamera(server, -0.5, gy + 16.0, 6.5, 180.0F, 89.0F);
+        } else if (t == 310) {
+            grab(mc, "nodes_ground_11_top_down.png");
+            setCamera(server, 9.0, gy + 5.0, 13.0, 135.0F, 26.0F);
+        } else if (t == 334) {
+            grab(mc, "nodes_ground_12_iso.png");
+            setCamera(server, -12.0, gy + 2.2, 0.5, 270.0F, 8.0F);
+        } else if (t == 358) {
+            grab(mc, "nodes_ground_13_mineral_west_side.png");
+        } else if (t == 366) {
+            mc.stop();
+        }
     }
 }
