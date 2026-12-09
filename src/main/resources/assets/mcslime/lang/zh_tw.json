@@ -1605,5 +1605,11 @@
   "block.mcslime.ss_sandstone": "星光金砂岩",
   "block.mcslime.ss_sandstone_amber": "琥珀星光砂岩",
   "block.mcslime.ss_sandstone_rose": "玫瑰星光砂岩",
-  "block.mcslime.ss_cave_rock": "星光海蝕洞岩"
+  "block.mcslime.ss_cave_rock": "星光海蝕洞岩",
+  "mcslime.configuration.grassBlades": "彩虹原野草葉",
+  "mcslime.configuration.grassBlades.tooltip": "在彩虹草方塊上用 GPU 畫出隨風擺動的細草葉。",
+  "mcslime.configuration.grassBladeDensity": "草葉密度",
+  "mcslime.configuration.grassBladeDensity.tooltip": "你附近每格草方塊的草葉數；越遠越少。",
+  "mcslime.configuration.grassBladeRadius": "草葉繪製半徑",
+  "mcslime.configuration.grassBladeRadius.tooltip": "只在離你這麼多格以內畫草葉。"
 }

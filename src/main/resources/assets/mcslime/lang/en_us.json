@@ -1605,5 +1605,11 @@
   "block.mcslime.ss_sandstone": "Starlight Sandstone",
   "block.mcslime.ss_sandstone_amber": "Amber Starlight Sandstone",
   "block.mcslime.ss_sandstone_rose": "Rose Starlight Sandstone",
-  "block.mcslime.ss_cave_rock": "Starlight Cave Rock"
+  "block.mcslime.ss_cave_rock": "Starlight Cave Rock",
+  "mcslime.configuration.grassBlades": "Rainbow Fields grass blades",
+  "mcslime.configuration.grassBlades.tooltip": "Draws thin, wind-swayed grass blades on the rainbow grass block, on the GPU.",
+  "mcslime.configuration.grassBladeDensity": "Grass blade density",
+  "mcslime.configuration.grassBladeDensity.tooltip": "Blades per grass block near you; fewer further out.",
+  "mcslime.configuration.grassBladeRadius": "Grass blade radius",
+  "mcslime.configuration.grassBladeRadius.tooltip": "Blades are drawn up to this many blocks from you."
 }
