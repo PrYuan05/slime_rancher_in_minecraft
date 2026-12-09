@@ -497,6 +497,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SS_RUIN_STONE_PALE_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_stone_pale", McSlimeBlocks.SS_RUIN_STONE_PALE);
     public static final DeferredItem<BlockItem> SS_RUIN_STONE_ROSE_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_stone_rose", McSlimeBlocks.SS_RUIN_STONE_ROSE);
     public static final DeferredItem<BlockItem> SS_RUIN_SEAM_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_seam", McSlimeBlocks.SS_RUIN_SEAM);
+    public static final DeferredItem<BlockItem> SS_RUIN_CARVING_ITEM = ITEMS.registerSimpleBlockItem("ss_ruin_carving", McSlimeBlocks.SS_RUIN_CARVING);
 
     public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
 

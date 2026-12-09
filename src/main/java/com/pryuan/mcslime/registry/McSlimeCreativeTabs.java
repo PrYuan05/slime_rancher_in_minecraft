@@ -219,6 +219,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.SS_RUIN_STONE_PALE_ITEM.get());
                         out.accept(McSlimeItems.SS_RUIN_STONE_ROSE_ITEM.get());
                         out.accept(McSlimeItems.SS_RUIN_SEAM_ITEM.get());
+                        out.accept(McSlimeItems.SS_RUIN_CARVING_ITEM.get());
                         out.accept(McSlimeItems.RF_GLOW_VINE_ITEM.get());
                         out.accept(McSlimeItems.SEA_FOG_LAMP_ITEM.get());
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());

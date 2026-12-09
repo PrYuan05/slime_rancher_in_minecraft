@@ -565,6 +565,8 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
     public static final DeferredBlock<Block> SS_RUIN_SEAM = BLOCKS.registerSimpleBlock("ss_ruin_seam",
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> SS_RUIN_CARVING = BLOCKS.registerSimpleBlock("ss_ruin_carving",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

@@ -2235,9 +2235,9 @@ public final class TerrainKits {
         }
 
         /** Half-thickness of the giant wall's core. */
-        static final double WALL_HALF = 6;
+        static final double WALL_HALF = 8;
         /** One course of the wall's stones: each stone is STONE_LEN along the wall and STONE_H high, in running bond. */
-        static final double STONE_LEN = 8, STONE_H = 5;
+        static final double STONE_LEN = 12, STONE_H = 6;
 
         /** Top of the platform the giant wall stands on (kit-local y): its first course starts here. */
         double wallBase() {
@@ -2248,9 +2248,9 @@ public final class TerrainKits {
             return Math.atan2(z, x) * wallR;
         }
 
-        /** How many courses of the giant wall stand here: 9 (45 blocks), falling away course by course toward the arc's ends. */
+        /** How many courses of the giant wall stand here: 7 (42 blocks), falling away course by course toward the arc's ends. */
         int wallRows(double x, double z, double arc) {
-            return Math.max(0, Math.min(9, (int) Math.floor(10 * smoothstep(0.05, 0.6, arc))));
+            return Math.max(0, Math.min(7, (int) Math.floor(8 * smoothstep(0.05, 0.6, arc))));
         }
 
         /** 0..1: how worn the wall's crown is here, in long stretches along the wall (never per block); 0 beside the Breach. */
@@ -2308,6 +2308,30 @@ public final class TerrainKits {
             double ag = (k + 0.5) * 96 / wallR, gx = wallR * Math.cos(ag), gz = wallR * Math.sin(ag);
             if (rimArc(gx, gz) < 0.6) return false;
             return !hasRift() || riftEdge(gx, gz) > 40;
+        }
+
+        /**
+         * The motifs carved into the wall's stones (SR2: the labyrinth's stones carry incised curves, rings and the
+         * gate's triangle). Each is 11 x 5 blocks, the face of one stone inside its seams; '#' is carved. Rows top first.
+         */
+        static final String[][] STONE_MOTIFS = {
+                {"....###....", "..##...##..", "..#..#..#..", "..##...##..", "....###...."},   // ring around a boss
+                {".....#.....", "....#.#....", "...#...#...", "..#.....#..", ".#########."},   // the labyrinth's triangle
+                {"..##....##.", ".#..#..#..#", "#....##....", "...........", "..........."},   // a wave
+                {"...........", "#####.#####", "....#.#....", "#####.#####", "..........."},   // a band with a gap
+                {"..#######..", "..#.....#..", "..#.###.#..", "..#...#....", "..#####...."},   // a squared spiral
+                {"#.........#", ".#.......#.", "..#.....#..", "...#...#...", "....###...."},   // a chevron
+        };
+
+        /** The carved motif cell of one stone's face (fa, fy: blocks from the stone's lower-left corner, inside the seams). */
+        boolean carvedCell(long id, int row, double fa, double fy) {
+            double h = hash(0x5703L, (int) id, row);
+            if (h > 0.55) return false;   // about half the stones are left plain
+            String[] m = STONE_MOTIFS[(int) Math.floor(h / 0.55 * STONE_MOTIFS.length)];
+            int mx = (int) Math.floor(fa) - 1, my = 4 - ((int) Math.floor(fy) - 1);
+            if (mx < 0 || mx > 10 || my < 0 || my > 4) return false;
+            if (hash(0x5704L, (int) id, row) < 0.5) mx = 10 - mx;   // some mirrored
+            return m[my].charAt(mx) == '#';
         }
 
         int stoneRow(double y) {
@@ -2575,7 +2599,10 @@ public final class TerrainKits {
                     double bx = c.x + 0.5 - (w.runX() ? 1 : 0), bz = c.z + 0.5 - (w.runX() ? 0 : 1);
                     if (Math.abs(wallCell(bx, bz).d()) <= WALL_HALF) return Mat.SS_RUIN_SEAM;
                 }
-                return stoneTone(w.cell() * 2 + (w.runX() ? 0 : 1), row);
+                long id = w.cell() * 2 + (w.runX() ? 0 : 1);
+                if (Math.abs(w.d()) > WALL_HALF - 1.2 && carvedCell(id, row, fa, fy)) return Mat.SS_RUIN_CARVING;   // on the faces only
+                Mat tone = stoneTone(id, row);
+                return fy >= STONE_H - 1 ? Mat.SS_RUIN_PALE : tone;   // the lit, bevelled top edge of every stone
             }
             double nearBreach = 1 - smoothstep(60, 150, Math.hypot(c.x - breachX, c.z - breachZ));
             if (nearBreach > 0 && c.hash() < 0.06 * nearBreach) return Mat.SS_STAR_GLOW;

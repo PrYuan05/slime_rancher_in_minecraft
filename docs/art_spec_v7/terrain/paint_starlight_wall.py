@@ -5,6 +5,8 @@
   表面光滑、邊角圓潤，淡灰紫色，受光處偏粉）。在方塊世界裡一塊石頭由 8×5 個方塊組成，所以單一方塊的貼圖必須
   幾乎是平的：極窄明度跨度、只有很淡的柔和斑駁，平鋪後看不出格子。三種色調讓每塊大石頭彼此分得開。
   借 clay 的柔和細斑骨架。現實參照：打磨過的石灰岩砌石（埃及神廟的石灰岩塊）。
+- ss_ruin_carving：石面上的刻紋（SR2 實機：大石頭表面有流動的曲線刻痕）。刻痕是凹進去的陰影，比石面暗、比石縫亮，
+  同樣柔和。刻紋的線條在世界生成時以整塊石頭為單位畫出，貼圖本身不帶線條。
 - ss_ruin_seam：大石頭之間的接縫（陰影中的石縫），偏藍紫、較暗、細顆粒。借 white_concrete_powder 的細顆粒。
 - starlight_pink_grass_side／starlight_blue_grass_side：SR2 的星光海濱沒有棕色泥土，草毯直接蓋在淡色岩石上。
   保留原本的草穗邊（上緣），下面的棕土換成淡粉白／淡藍白的岩石。
@@ -46,9 +48,10 @@ def grass_side(name: str, rock_base: str, cold_target: float) -> Image.Image:
 
 def build() -> dict[str, Image.Image]:
     out = {}
-    out['ss_ruin_stone'], _ = rf.surface('clay', '#c4bbd8', 0.76, 0.86, (3, 5), n=5, warm=8.0, cold=14.0, cold_target=250.0)
+    out['ss_ruin_stone'], _ = rf.surface('clay', '#c4bbd8', 0.72, 0.87, (3, 5), n=5, warm=8.0, cold=14.0, cold_target=250.0)
     out['ss_ruin_stone_pale'], _ = rf.surface('clay', '#dcd5ea', 0.84, 0.93, (6, 1), n=5, warm=8.0, cold=12.0, cold_target=255.0)
     out['ss_ruin_stone_rose'], _ = rf.surface('clay', '#d9bfd6', 0.8, 0.9, (2, 9), n=5, warm=10.0, cold=12.0, cold_target=300.0)
+    out['ss_ruin_carving'], _ = rf.surface('clay', '#a39abf', 0.6, 0.72, (7, 3), n=5, warm=6.0, cold=16.0, cold_target=250.0)
     out['ss_ruin_seam'], _ = rf.surface('white_concrete_powder', '#7d7499', 0.42, 0.56, (4, 4), n=5, warm=6.0, cold=16.0, cold_target=245.0)
     out['starlight_pink_grass_side'] = grass_side('starlight_pink_grass_side', '#ecd3e4', 320.0)
     out['starlight_blue_grass_side'] = grass_side('starlight_blue_grass_side', '#d3dcef', 225.0)
