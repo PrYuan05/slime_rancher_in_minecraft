@@ -794,6 +794,65 @@ def bark(seed: int, ramp, accent=None, slant=0.0, cols=range(N), twist=0.0) -> I
     return img
 
 
+def fiber_bark(seed: int, ramp, period=N, groove_every=(3, 4), twist=0.0, accent=None, lenticels=0) -> Image.Image:
+    """Vanilla-style log side (oak / spruce / jungle / cherry_log): every column is a run of 1 px wide vertical
+    dashes 2-6 px long in tones 1-4, so neighbouring columns break at different heights (fibres); every 3-4 columns
+    a fissure column runs mostly tone 0-1 with a lit dash on its left lip. `period` < 16 builds a strip that repeats
+    every `period` columns (the fruit trunks show only x 5..10 on all four faces, so that window must wrap on
+    itself). twist = sideways wobble (periodic, so the log still stacks); accent = inner-bark colour showing in a few
+    fissures; lenticels = number of short light horizontal dashes (cherry-like)."""
+    rng = random.Random(seed)
+    strip = np.zeros((N, period), int)
+    grooves, x = [], rng.randrange(groove_every[1])
+    while x < period:
+        grooves.append(x)
+        x += rng.randint(*groove_every)
+    if period < N and grooves and (period - grooves[-1]) + grooves[0] < groove_every[0]:
+        grooves.pop()
+    for x in range(period):
+        y = rng.randrange(N)
+        filled = 0
+        while filled < N:
+            ln = rng.randint(2, 6)
+            if x in grooves:
+                t = rng.choice((0, 0, 1, 1, 2))
+            else:
+                t = rng.choice((1, 2, 2, 3, 3, 3, 4))
+            for i in range(ln):
+                strip[(y + i) % N, x] = t
+            y += ln; filled += ln
+    for g in grooves:                                    # lit lip left of each fissure, broken
+        xl = (g - 1) % period
+        for y in range(N):
+            if rng.random() < 0.55 and strip[y, xl] >= 2:
+                strip[y, xl] = 4
+    for y in range(N):                                   # rare brightest flecks on the lip
+        for x in range(period):
+            if strip[y, x] == 4 and rng.random() < 0.18:
+                strip[y, x] = 5 if len(ramp) > 5 else 4
+    if period < N:                                       # the trunk corner (col 10 meets col 5) must not land on a fissure
+        best = min(range(period), key=lambda r: np.abs(np.roll(strip, r, 1)[:, -1] - np.roll(strip, r, 1)[:, 0]).mean())
+        strip = np.roll(strip, best, 1)
+    idx = np.zeros((N, N), int)
+    for y in range(N):
+        sx = round(twist * math.sin(2 * math.pi * y / N))
+        for x in range(N):
+            idx[y, x] = strip[y, (x - 5 - sx) % period] if period < N else strip[y, (x - sx) % N]
+    for _ in range(lenticels):                           # cherry-like light horizontal pores
+        y, x0 = rng.randrange(N), rng.randrange(N)
+        for i in range(2):
+            idx[y, (x0 + i) % N] = 3
+    idx = deorphan(idx, keep=(0,))
+    img = render(idx, ramp)
+    if accent:
+        for g in grooves[: max(1, len(grooves) // 2)]:
+            y0 = rng.randrange(N)
+            for i in range(rng.randint(2, 4)):
+                xx = (g + 5) % N if period < N else g
+                img.putpixel((xx, (y0 + i) % N), hx(accent) + (255,))
+    return img
+
+
 def rings(bark_ramp, wood, centre=7.5, radius=7.5, border=True) -> Image.Image:
     im = Image.new('RGBA', (N, N))
     for y in range(N):
@@ -809,6 +868,104 @@ def rings(bark_ramp, wood, centre=7.5, radius=7.5, border=True) -> Image.Image:
                 if r < 0.9:
                     c = wood[2]
             im.putpixel((x, y), hx(c) + (255,))
+    return im
+
+
+VANILLA_JAR = Path(__file__).resolve().parents[3] / '../../../build/moddev/artifacts/minecraft-patched-26.3.0.118.jar'
+
+
+def vanilla(name: str) -> Image.Image:
+    """A vanilla block texture from the patched client jar (main checkout's build/, or $MC_CLIENT_JAR)."""
+    import io, os, zipfile
+    jar = Path(os.environ.get('MC_CLIENT_JAR') or VANILLA_JAR)
+    if not jar.exists():
+        jar = Path(__file__).resolve().parents[3] / 'build/moddev/artifacts/minecraft-patched-26.3.0.118.jar'
+    with zipfile.ZipFile(jar) as z:
+        return Image.open(io.BytesIO(z.read(f'assets/minecraft/textures/block/{name}.png'))).convert('RGBA')
+
+
+def _ramp_at(ramp, t: float):
+    cols = [hx(c) if isinstance(c, str) else c for c in ramp]
+    f = t * (len(cols) - 1); i = min(int(f), len(cols) - 2); u = f - i
+    return tuple(round(cols[i][k] + (cols[i + 1][k] - cols[i][k]) * u) for k in range(3))
+
+
+def rank_recolour(src: Image.Image, ramp, mask=None) -> Image.Image:
+    """Skill method C: keep the vanilla pixel structure; each distinct colour (by luminance rank) takes the colour at
+    the same rank of our ramp (interpolated when vanilla has more steps). mask limits it to some pixels (log tops: the
+    bark rim and the wood take different ramps)."""
+    a = np.array(src.convert('RGBA'))
+    sel = np.ones(a.shape[:2], bool) if mask is None else mask
+    cols = sorted({tuple(a[y, x, :3]) for y, x in zip(*np.nonzero(sel))}, key=lambda c: .2126 * c[0] + .7152 * c[1] + .0722 * c[2])
+    lut = {c: _ramp_at(ramp, i / max(1, len(cols) - 1)) for i, c in enumerate(cols)}
+    out = a.copy()
+    for y, x in zip(*np.nonzero(sel)):
+        out[y, x, :3] = lut[tuple(a[y, x, :3])]
+    return Image.fromarray(out, 'RGBA')
+
+
+def vanilla_top(name: str, bark_ramp, wood) -> Image.Image:
+    """Log end: the vanilla rim (outer ring + the bark-coloured pixels next to it) takes the bark ramp, the rest the wood."""
+    src = vanilla(name)
+    a = np.array(src)
+    L = a[..., :3].astype(float) @ [.2126, .7152, .0722]
+    rim = np.zeros((N, N), bool)
+    rim[0, :] = rim[-1, :] = rim[:, 0] = rim[:, -1] = True
+    rim_cols = {tuple(a[y, x, :3]) for y, x in zip(*np.nonzero(rim))}
+    inner_bark = np.array([[tuple(a[y, x, :3]) in rim_cols and min(x, y, 15 - x, 15 - y) <= 1 for x in range(N)] for y in range(N)])
+    rim |= inner_bark
+    out = rank_recolour(src, bark_ramp[1:4], rim)
+    return rank_recolour(out, list(reversed(wood)), ~rim)
+
+
+def trunk_window(img: Image.Image) -> Image.Image:
+    """Thin fruit trunks show x 5..10 on all four faces: shift the texture so the 6 px window whose right column best
+    matches its left column (the trunk corner) lands on x 5..10."""
+    a = np.array(img)
+    L = a[..., :3].astype(float) @ [.2126, .7152, .0722]
+    best = min(range(N), key=lambda c: np.abs(L[:, (c + 5) % N] - L[:, c]).mean())
+    return Image.fromarray(np.roll(a, 5 - best, 1), 'RGBA')
+
+
+def thin_vanilla_top(name: str, bark_ramp, wood) -> Image.Image:
+    """Fruit trunk end (only x/y 5..10 is used): the recoloured vanilla top, with its bark rim pulled in onto the
+    window's edge (window edge pixel = the vanilla rim pixel straight out from it), so the 6 px end has bark around it."""
+    full = np.array(vanilla_top(name, bark_ramp, wood))
+    out = full.copy()
+    m = {5: 0, 10: 15}
+    for y in range(5, 11):
+        for x in range(5, 11):
+            if x in m or y in m:
+                out[y, x] = full[m.get(y, y), m.get(x, x)]
+    return Image.fromarray(out, 'RGBA')
+
+
+def vrings(bark_ramp, wood, seed: int, lo=0, hi=N) -> Image.Image:
+    """Vanilla-style log end (oak_log_top): a 1 px bark rim with a few dents, then 2 px rings alternating light /
+    mid wood out to a dark centre, square-ish like the vanilla rings, with a few breaks where a ring takes the next
+    ring's tone. lo..hi limits it to a window (the fruit trunks use 5..11); outside it stays bark."""
+    rng = random.Random(seed)
+    im = Image.new('RGBA', (N, N), hx(bark_ramp[1]) + (255,))
+    n = hi - lo
+    c = (lo + hi - 1) / 2
+    for y in range(N):
+        for x in range(N):
+            if not (lo <= x < hi and lo <= y < hi):
+                continue
+            edge = min(x - lo, y - lo, hi - 1 - x, hi - 1 - y)
+            if edge == 0:
+                col = bark_ramp[3 if rng.random() < 0.2 else 2]
+            elif n <= 6:                                          # thin trunk end: rim, one light ring, centre
+                col = wood[0] if edge == 1 else (wood[2] if (x + y) % 2 == 0 and rng.random() < 0.5 else wood[1])
+            elif edge == 1 and rng.random() < 0.25:
+                col = bark_ramp[2]                               # rim dent
+            else:
+                r = max(abs(x - c), abs(y - c)) * .7 + math.hypot(x - c, y - c) * .3
+                ring = int(r / (1.0 if n <= 6 else 1.6))
+                if rng.random() < 0.12:
+                    ring += 1
+                col = wood[2] if r < 0.9 else wood[ring % 2]
+            im.putpixel((x, y), hx(col) + (255,))
     return im
 
 
@@ -858,14 +1015,15 @@ def build() -> dict[str, Image.Image]:
         out[k] = edge_roll(out[k])
     out['rainbow_grass_top'] = sync_grass_edges(out['rainbow_grass_top'])
     out['rainbow_grass_side_overlay'] = grass_overlay(out['rainbow_grass_top'])
-    out['rf_cypress_log'] = bark(71, CYP_BARK, accent='#b8743c', twist=1.2)
-    out['rf_cypress_log_top'] = rings(CYP_BARK, CYP_WOOD)
-    out['rf_bonsai_log'] = bark(72, BON_BARK, twist=2.2)   # no slant: a slant does not repeat when logs stack
-    out['rf_bonsai_log_top'] = rings(BON_BARK, BON_WOOD)
-    out['cuberry_log'] = bark(73, CUB_BARK, twist=1.5, cols=range(5, 11))
-    out['cuberry_log_top'] = thin_top(CUB_BARK, CUB_WOOD)
-    out['pogofruit_log'] = bark(74, POG_BARK, cols=range(5, 11))
-    out['pogofruit_log_top'] = thin_top(POG_BARK, POG_WOOD)
+    # logs: vanilla bark structure, recoloured by rank to the SR2 ramps (user request 2026-12-09; skill method C)
+    out['rf_cypress_log'] = edge_roll(rank_recolour(vanilla('spruce_log'), CYP_BARK))
+    out['rf_cypress_log_top'] = vanilla_top('spruce_log_top', CYP_BARK, CYP_WOOD)
+    out['rf_bonsai_log'] = rank_recolour(vanilla('cherry_log'), BON_BARK)
+    out['rf_bonsai_log_top'] = vanilla_top('cherry_log_top', BON_BARK, BON_WOOD)
+    out['cuberry_log'] = trunk_window(rank_recolour(vanilla('acacia_log'), CUB_BARK))    # twisted plates; jungle bark runs sideways               # 6 px strip: x 5..10 wraps round the trunk
+    out['cuberry_log_top'] = thin_vanilla_top('acacia_log_top', CUB_BARK, CUB_WOOD)
+    out['pogofruit_log'] = trunk_window(rank_recolour(vanilla('oak_log'), POG_BARK))
+    out['pogofruit_log_top'] = thin_vanilla_top('oak_log_top', POG_BARK, POG_WOOD)
     return out
 
 

@@ -310,12 +310,18 @@ LIMIT = 1.15
 def continuity(tex16: dict[str, Image.Image], conn: dict, var: dict) -> list[str]:
     lines, bad = [], 0
     for name, im in sorted(tex16.items()):
-        if im.size != (16, 16) or np.array(im)[..., 3].min() < 128:
-            continue
+        if im.size != (16, 16) or np.array(im)[..., 3].min() < 128 or name in ('cuberry_log', 'pogofruit_log'):
+            continue                       # thin trunks show only x 5..10: checked as 細樹幹 below
         h, v = seam(im, im, True), seam(im, im, False)
         flag = '⚠' if max(h, v) > LIMIT else 'ok'
         bad += flag != 'ok'
         lines.append(f'{flag:2} 自身平鋪  {name:24} 左右 {h:.2f}  上下 {v:.2f}')
+    for name in ('cuberry_log', 'pogofruit_log'):      # thin 6 px trunks: all four faces show x 5..10 of the side
+        w = tex16[name].crop((5, 0, 11, 16))
+        h, v = seam(w, w, True), seam(w, w, False)
+        flag = '⚠' if max(h, v) > LIMIT else 'ok'
+        bad += flag != 'ok'
+        lines.append(f'{flag:2} 細樹幹    {name:24} 轉角 {h:.2f}  上下疊 {v:.2f}')
     for name, im in conn.items():
         h, v = seam(im, im, True), seam(im, im, False)
         flag = '⚠' if max(h, v) > LIMIT else 'ok'
