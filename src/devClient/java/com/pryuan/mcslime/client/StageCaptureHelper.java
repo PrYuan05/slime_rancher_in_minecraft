@@ -5539,8 +5539,8 @@ public final class StageCaptureHelper {
         }
         if (local == 0) {
             switch (i) {
-                case 0 -> rfrAim(server, -600.5, 150, -150.5, -820.5, 75, -360.5);
-                case 1 -> evrAt(server, -780, -250, 2.2, -860, -330, 6);
+                case 0 -> rfrAim(server, -560.5, 150, -480.5, -820.5, 72, -720.5);
+                case 1 -> evrAt(server, -770, -610, 2.2, -850, -690, 4);
                 case 2 -> evrAt(server, -700, -560, 30, -850, -700, 0);
                 case 3 -> evrMassif(server, 0);
                 case 4 -> evrCave(server, 0);

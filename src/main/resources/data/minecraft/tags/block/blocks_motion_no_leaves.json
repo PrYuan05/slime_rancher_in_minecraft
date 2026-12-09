@@ -68,6 +68,8 @@
     "mcslime:labyrinth_stone_brick_wall",
     "mcslime:labyrinth_pale_brick_wall",
     "mcslime:rf_coral_rock",
-    "mcslime:rf_coral_rock_light"
+    "mcslime:rf_coral_rock_light",
+    "mcslime:ev_magma_crack",
+    "mcslime:ev_amber_glow"
   ]
 }

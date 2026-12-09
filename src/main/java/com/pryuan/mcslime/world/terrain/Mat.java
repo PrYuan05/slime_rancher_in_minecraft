@@ -52,7 +52,9 @@ public enum Mat {
     // Rainbow Fields reshape: pink coral pillars (two tones), emerald cypress leaves, glowing blossom vines (hang in air)
     RF_CORAL, RF_CORAL_LIGHT, RF_CYPRESS_LEAVES, RF_GLOW_VINE(false),
     // the giant bonsai's clumpy pink crown, and the vine's first segment that droops out of it
-    RF_BONSAI_LEAVES, RF_GLOW_VINE_TOP(false);
+    RF_BONSAI_LEAVES, RF_GLOW_VINE_TOP(false),
+    // Ember Valley reshape: its own flowers (the vanilla dandelion and blue orchid stay on the other islands)
+    EV_SUN_DAISY(false), EV_TEAL_BELL(false);
 
     private final boolean solid;
 

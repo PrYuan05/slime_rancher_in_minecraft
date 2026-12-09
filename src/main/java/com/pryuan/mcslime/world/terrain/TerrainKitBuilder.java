@@ -196,6 +196,19 @@ public final class TerrainKitBuilder {
         m.put(Mat.RF_GLOW_VINE_TOP, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.GlowVineBlock.TOP, true));
 
+        // Ember Valley reshape: no vanilla blocks left on the island. These Mats are only used by the Ember kit, so
+        // they are re-pointed at its own blocks here (later puts win).
+        m.put(Mat.MAGMA, McSlimeBlocks.EV_MAGMA_CRACK.get().defaultBlockState());
+        m.put(Mat.ACACIA_LOG, McSlimeBlocks.EV_AMBER_LOG.get().defaultBlockState());
+        m.put(Mat.JUNGLE_LOG, McSlimeBlocks.EV_PALM_LOG.get().defaultBlockState());
+        m.put(Mat.DARK_OAK_LOG, McSlimeBlocks.EV_CHARWOOD_LOG.get().defaultBlockState());
+        m.put(Mat.SHROOMLIGHT, McSlimeBlocks.EV_AMBER_GLOW.get().defaultBlockState());
+        m.put(Mat.ORANGE_TULIP, McSlimeBlocks.EV_OCHRE_POPPY.get().defaultBlockState());
+        m.put(Mat.DRY_GRASS, McSlimeBlocks.EV_AMBER_TUFT.get().defaultBlockState());
+        m.put(Mat.DEAD_BUSH, McSlimeBlocks.EV_AMBER_TUFT.get().defaultBlockState());
+        m.put(Mat.EV_SUN_DAISY, McSlimeBlocks.EV_SUN_DAISY.get().defaultBlockState());
+        m.put(Mat.EV_TEAL_BELL, McSlimeBlocks.EV_TEAL_BELL.get().defaultBlockState());
+
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());
         m.put(Mat.GL_TRIM, Blocks.POLISHED_DIORITE.defaultBlockState());

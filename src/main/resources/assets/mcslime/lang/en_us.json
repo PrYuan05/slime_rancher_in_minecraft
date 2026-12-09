@@ -1566,5 +1566,14 @@
   "block.mcslime.rf_coral_rock_light": "Pale Pink Coral Rock",
   "block.mcslime.rf_cypress_leaves": "Emerald Cypress Leaves",
   "block.mcslime.rf_glow_vine": "Glowing Blossom Vine",
-  "block.mcslime.rf_bonsai_leaves": "Bonsai Blossom Leaves"
+  "block.mcslime.rf_bonsai_leaves": "Bonsai Blossom Leaves",
+  "block.mcslime.ev_charwood_log": "Charred Ashwood Log",
+  "block.mcslime.ev_amber_log": "Amber Cypress Log",
+  "block.mcslime.ev_palm_log": "Ember Palm Log",
+  "block.mcslime.ev_magma_crack": "Cracked Magma Rock",
+  "block.mcslime.ev_amber_glow": "Amber Glow Rock",
+  "block.mcslime.ev_ochre_poppy": "Ochre Poppy",
+  "block.mcslime.ev_sun_daisy": "Sun Daisy",
+  "block.mcslime.ev_teal_bell": "Teal Bellflower",
+  "block.mcslime.ev_amber_tuft": "Amber Grass Tuft"
 }

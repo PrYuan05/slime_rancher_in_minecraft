@@ -1689,10 +1689,10 @@ public final class TerrainKits {
                         if (roll < 0.012) s.set(x, y + 1, z, Mat.RED_SHRUB);
                         else if (roll < 0.03) s.set(x, y + 1, z, Mat.EMBER_SPIKE);
                         else if (roll < 0.045) s.set(x, y + 1, z, Mat.DEAD_BUSH);
-                        else if (volcanoFn != null && roll < 0.075) s.set(x, y + 1, z, hash(47, x, z) < 0.55 ? Mat.ORANGE_TULIP : Mat.DANDELION);
+                        else if (volcanoFn != null && roll < 0.1) s.set(x, y + 1, z, hash(47, x, z) < 0.55 ? Mat.ORANGE_TULIP : Mat.EV_SUN_DAISY);   // ochre poppies, sun daisies
                         else if (roll < 0.26) s.set(x, y + 1, z, Mat.DRY_GRASS);
                     } else if (t == Mat.TEAL_GRASS) {
-                        if (roll < 0.03) s.set(x, y + 1, z, Mat.BLUE_ORCHID);
+                        if (roll < 0.03) s.set(x, y + 1, z, Mat.EV_TEAL_BELL);
                         else if (roll < 0.2) s.set(x, y + 1, z, Mat.WARPED_ROOTS);
                     } else if (t == Mat.TUFF || t == Mat.BASALT) {
                         if (roll < 0.025) s.set(x, y + 1, z, Mat.EMBER_SPIKE);

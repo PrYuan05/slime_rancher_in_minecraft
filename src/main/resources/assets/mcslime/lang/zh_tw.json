@@ -1566,5 +1566,14 @@
   "block.mcslime.rf_coral_rock_light": "淺粉珊瑚岩",
   "block.mcslime.rf_cypress_leaves": "祖母綠柏樹葉",
   "block.mcslime.rf_glow_vine": "發光花藤",
-  "block.mcslime.rf_bonsai_leaves": "盆景櫻葉"
+  "block.mcslime.rf_bonsai_leaves": "盆景櫻葉",
+  "block.mcslime.ev_charwood_log": "焦紅灰木原木",
+  "block.mcslime.ev_amber_log": "琥珀柏原木",
+  "block.mcslime.ev_palm_log": "熔岩谷棕櫚原木",
+  "block.mcslime.ev_magma_crack": "裂紋熔岩岩",
+  "block.mcslime.ev_amber_glow": "琥珀發光岩",
+  "block.mcslime.ev_ochre_poppy": "赭黃罌粟",
+  "block.mcslime.ev_sun_daisy": "烈陽雛菊",
+  "block.mcslime.ev_teal_bell": "青綠垂鈴花",
+  "block.mcslime.ev_amber_tuft": "琥珀乾草叢"
 }

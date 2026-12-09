@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mcslime:block/ev_amber_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mcslime:block/ev_amber_log"
+    },
+    "axis=z": {
+      "model": "mcslime:block/ev_amber_log",
+      "x": 90
+    }
+  }
+}
