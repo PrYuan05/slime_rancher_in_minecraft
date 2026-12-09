@@ -91,12 +91,19 @@ BIRD_MAP = {f'iconBird{k}': f'{v}_spawn_egg' for k, v in {
     'HenStony': 'stony_hen', 'ChickThunder': 'thunder_chick', 'HenThunder': 'thundercluck'}.items()}
 
 
+WIKI_SLIMES = {'quantum': 'IconSlimeQuantumSR2.png', 'rad': 'IconSlimeRadSR2.png', 'mosaic': 'Mosaic_Slime_SP.png'}
+
+
 def icons(which='craft'):
     """名稱 → (SR2 圖, 輸出檔, 放大倍數)。"""
     if which == 'slimes':
         d = UI / '01_Icons_Slimes_Gordos/Textures/IconSlimes'
-        return {f'slime_{p.stem[9:].lower()}': (p, OUT / f'{p.stem[9:].lower()}_slime_spawn_egg.png', 1)
-                for p in sorted(d.glob('iconSlime*.png'))}
+        res = {f'slime_{p.stem[9:].lower()}': (p, OUT / f'{p.stem[9:].lower()}_slime_spawn_egg.png', 1)
+               for p in sorted(d.glob('iconSlime*.png'))}
+        for n, f in WIKI_SLIMES.items():          # SR2 匯出沒有的一代史萊姆：用 Slime Rancher 維基的圖（sr2_resource/_wiki_extra）
+            if (UI.parent / '_wiki_extra' / f).exists():
+                res[f'slime_{n}'] = (UI.parent / '_wiki_extra' / f, OUT / f'{n}_slime_spawn_egg.png', 1)
+        return dict(sorted(res.items()))
     if which in ('food', 'toys', 'birds'):
         sub = {'food': '03_Icons_Food', 'toys': '08_Icons_Toys', 'birds': '03_Icons_Food'}[which]
         m = {'food': FOOD_MAP, 'toys': TOY_MAP, 'birds': BIRD_MAP}[which]
@@ -942,6 +949,8 @@ def hires(name, path):
         lb = np.zeros_like(far)
         lb[int(y0 * Z):int(y1 * Z), int(x0 * Z):int(x1 * Z)] = True
         far |= lb & (np.abs(q[..., :3] - own).sum(axis=2) > 90) & ~(q[..., :3].min(axis=2) > 235)
+    if 'face_dark' in cfg:                       # 原圖是立體算圖、身體顏色太雜：五官只取很暗的像素（深藍黑的眼、嘴）
+        far = (q[..., :3].max(axis=2) < cfg['face_dark']) & op
     if 'face_box' in cfg:                        # 五官只從這個範圍取（n 格座標 x0, y0, x1, y1），身體上的觸角不要重貼
         x0, y0, x1, y1 = cfg['face_box']
         fb = np.zeros_like(far)
@@ -977,7 +986,17 @@ def hires(name, path):
             if not ndimage.binary_fill_holes(far | m)[m].all() or not (ndimage.binary_dilation(m, iterations=2) & far).any():
                 fixed |= m                      # 沒被五官包住的反光（頭頂反光），眼睛裡的白點還是跟著五官
         holes = holes & ~fixed
-    face = ndimage.binary_fill_holes(ndimage.binary_closing(far & fcore & op, iterations=1) | holes) & fcore
+    face = ndimage.binary_fill_holes(ndimage.binary_closing(far & fcore & op, iterations=cfg.get('face_close', 1)) | holes) & fcore
+    if cfg.get('face_glint'):                   # 眼睛反光沒被眼睛整個包住（缺口朝外）：貼著五官、在這些字母格子裡的淺色小塊也算五官
+        okc = np.kron(np.array([[ch in cfg['face_glint'] for ch in r] for r in cfg['shape']]), np.ones((Z, Z), bool))
+        lt = (q[..., :3].min(axis=2) > 170) & op & okc
+        gl, gn = ndimage.label(lt)
+        gedge = np.zeros_like(face)
+        for i in range(1, gn + 1):
+            m = gl == i
+            if m.sum() <= 150 and (ndimage.binary_dilation(m, iterations=2) & face).any():
+                gedge |= ndimage.binary_dilation(m, iterations=2) & ~m & ~face   # 反光和眼睛中間的縫補成眼睛的顏色
+                face |= m
     fimg, fm = ref, Image.fromarray(face.astype(np.uint8) * 255, 'L')
     if 'face_adj' in cfg:                        # (縮放, dx, dy)，256 px：五官整組離開框
         fs, fdx, fdy = cfg['face_adj']
@@ -990,6 +1009,9 @@ def hires(name, path):
     big.paste(fimg, (0, 0), fm)
     if fixed.any():
         big.paste(ref, (0, 0), Image.fromarray((fixed & core).astype(np.uint8) * 255, 'L'))
+    if cfg.get('face_glint') and gedge.any():
+        dk = q[face & ~ndimage.binary_dilation(gedge | (q[..., :3].min(axis=2) > 170), iterations=1)][..., :3]
+        big.paste(tuple(int(v) for v in np.median(dk, axis=0)) + (255,), (0, 0), Image.fromarray((gedge & core).astype(np.uint8) * 255, 'L'))
     if cfg.get('sparkle_layer'):                # 額外貼圖層：原圖身體上的白星星，照 256 原樣疊上去（不畫進 32 格）
         wpx = q[..., :3].min(axis=2) > 225
         st = ndimage.binary_fill_holes(nb) & ~nb & ~holes
@@ -1030,6 +1052,122 @@ def hires(name, path):
 
 # 史萊姆 v3：用較細格子專門畫的（使用者指定）。ow / iw＝白框／深框格數（和 32 格的 2／1 同寬）
 HIRES = {
+    'slime_mosaic': dict(n=32, ow=2, iw=1, out=0, ring='#1C2470', pal=['#2E62D6'],
+                         # 一代史萊姆（SR2 沒有圖示；圖：Slime Rancher 維基的一代圖鑑算圖）。手畫：玻璃身體，上面藍色碎片
+                         # （d 深藍、b 藍、s 淺藍、i 靛、c 淡青光），下面綠塊 g/G 包著橘塊 o/O，藍色那幾段框內一圈玻璃邊 w；
+                         # 眼睛、「3」嘴照原圖貼在 256（只取很暗的像素）
+                         shape=[
+                             '................................',
+                             '................................',
+                             '................................',
+                             '............dddiiiii............',
+                             '.........dddwwwwwwwwddd.........',
+                             '.......ddwwwbbddddddwwwdd.......',
+                             '......dwwbbbbbddddbsssswwd......',
+                             '.....dwbbbbbbbccccbssssbbwd.....',
+                             '....dwbbbbbbbbcccddsssbbbbwd....',
+                             '....dwbbbbbbbccccdsssbbbbbwd....',
+                             '...dwbbbbbbbbcccdddbbbbbbbiwd...',
+                             '...dwsssbbbbccccdgggggggbbiwd...',
+                             '..dwsssssbbccgggggggggggggiiwd..',
+                             '..dwsssssbbgggggggggggggggiiwd..',
+                             '..dwssssbbggggggggggggggggiiwd..',
+                             '..dwsssdGgggggggggggggggggdiwd..',
+                             '..dwssddGgggggggggggggggggdiwd..',
+                             '..dwddddGggggggggoooooogggddwd..',
+                             '..dwdddGGggggoooooooooooggddwd..',
+                             '..dwdddGGggoooooooooooooogddwd..',
+                             '...dwddGGoooooooooooooooogdwd...',
+                             '...dwddGGoooooooooooooooogdwd...',
+                             '...dwddGGooooooooooooooooddwd...',
+                             '....dwdGGooooooooooooooogdwd....',
+                             '.....dwGGooooooooooooooggwd.....',
+                             '.....dwGgoooooooooooogggwwd.....',
+                             '......ddggoooooooOOOOOgwdd......',
+                             '........dggOOOOOOggggwdd........',
+                             '...........ddddddddddd..........',
+                             '................................',
+                             '................................',
+                             '................................'],
+                         letters={'d': '#2E62D6', 'b': '#3D8CEB', 's': '#8EC6F7', 'i': '#3A2E9E', 'c': '#A8EEF5',
+                                  'g': '#5BD47A', 'G': '#3DAE52', 'o': '#FFB231', 'O': '#F08A2C', 'w': '#D2F0FF', 'D': '#1C2470'},
+                         face_dark=90, face_glint='o', face_open=1, hole_only='cbdio', hole_max=700, hole_clear=4),
+    'slime_rad': dict(n=32, ow=2, iw=1, out=0, ring='#0F4325', pal=['#449F4F', '#70E77B'],
+                      # 一代史萊姆（圖：Slime Rancher 維基的 SR2 風格圖示）。手畫：圓梯形的綠身體 a，框內一圈淡綠 l，
+                      # 左下、右下、左上照原圖鼓起；黃綠眼睛、嘴照原圖貼在 256
+                      shape=[
+                             '................................',
+                             '................................',
+                             '................................',
+                             '.........aaaaaaaaaaaaaa.........',
+                             '........alllllllllllllla........',
+                             '......aalllaaaaaaaaaaaalaa......',
+                             '.....alllllaalaaaaaaaaaalla.....',
+                             '....alaaaaaaaaaaaaaaaaaaaala....',
+                             '....alaaaaaaaaaaaaaaaaaaaala....',
+                             '...alaaaaaaaaaaaaaaaaaaaaaala...',
+                             '...alaaaaaaaaaaaaaaaaaaaaaala...',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaalala..',
+                             '..alaaaaaaaaaaaaaaaaaaaaaaaala..',
+                             '..llllaaaaaaaaaaaaaaaaaaallala..',
+                             '..lllllalaaaaaaaaaaaaaaaallala..',
+                             '...llllaaaaaaaaaaaaaaaaaaaala...',
+                             '...llllaaaaaaaaaaaaaaaallllll...',
+                             '....llllaaaaaaaaaaaaaaalllll....',
+                             '......aallllllllllllllllll......',
+                             '........aaaaaaaaaaaaaaaa........',
+                             '................................',
+                             '................................',
+                             '................................'],
+                      letters={'a': '#449F4F', 'l': '#70E77B', 'D': '#0F4325'},
+                      face_open=1),
+    'slime_quantum': dict(n=32, ow=2, iw=1, out=0, ring='#6B3209', pal=['#FFC531', '#FFD163'],
+                          # 一代史萊姆（圖：Slime Rancher 維基的 SR2 風格圖示）。手畫：黃色圓頂 a＋淡黃螺旋 b，
+                          # 下面脖子、寬殘影帶、細脖子、底部殘影帶連成一塊（沒有浮空的部件）；白眼睛、白點照原圖貼在 256
+                          shape=[
+                             '................................',
+                             '................................',
+                             '.........aaaaaaaaaaaaaa.........',
+                             '.......aaaaaaaaaaaaaaaabb.......',
+                             '.....aaaaaaaaaaaaaaaaaaabba.....',
+                             '....aaaaaaaaaaaaaaaaaaaaabba....',
+                             '...aaaaaaaaaabbbbbbbaaaaaabaa...',
+                             '...aaaaaaaabbbaaaaabbaaaaabba...',
+                             '..aaaaaaaaabaaaaaaaabaaaaabbaa..',
+                             '..aaaaaaaabbaaaaaaaabbaaaabbaa..',
+                             '..aaaaaaaabbaaaaaaabbaaaaabbaa..',
+                             '..aaaaaaaabbaaaaabbbaaaaaabbaa..',
+                             '..aaaaaaaabbaaaaaaaaaaaaabbaaa..',
+                             '..aaaaaaaaabbaaaaaaaaaaabbaaaa..',
+                             '..aaaaaaaaaabbaaaaaaaaabbaaaaa..',
+                             '..aaaaaaaaaaabbbbaaabbbbaaaaaa..',
+                             '..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..',
+                             '..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..',
+                             '..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..',
+                             '..............aaaaaaaaa.........',
+                             '...............aaaaaaa..........',
+                             '......aaaaaaaaaaaaaaaaaaaaaa....',
+                             '.....aaaaaaaaaaaaaaaaaaaaaaaa...',
+                             '.....aaaaaaaaaaaaaaaaaaaaaaaa...',
+                             '......aaaaaaaaaaaaaaaaaaaaaa....',
+                             '................aaa.............',
+                             '................aaa.............',
+                             '...........aaaaaaaaaaaa.........',
+                             '...........aaaaaaaaaaaa.........',
+                             '...........aaaaaaaaaaaa.........',
+                             '................................',
+                             '................................'],
+                          letters={'a': '#FFC531', 'b': '#FFD163', 'D': '#6B3209'},
+                          face_open=1, hole_max=900, holes_low=True),
     'slime_yolky': dict(n=32, ow=2, iw=1, out=0, ring='#6B5746', pal=['#ECC434', '#FFF3CB', '#F4DB81'],
                         # 手畫：底部的蛋白 w 加寬成扁的橢圓（深框和外面的白框分開），上面是蛋黃 a、下緣淡黃 c；五官往上移一點
                         shape=[
