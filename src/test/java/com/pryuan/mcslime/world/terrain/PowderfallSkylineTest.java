@@ -119,6 +119,37 @@ class PowderfallSkylineTest {
     }
 
     @Test
+    void chiseledBlocksGetStairAndSlabChamfersAndAuroraSeamsGlowInTheGaps() {
+        for (long seed : SEEDS) {
+            PowderfallBluffs f = kit(seed);
+            int stairs = 0, slabs = 0, corners = 0, seams = 0, blocks = 0;
+            for (IceSculpture s : f.skyline()) {
+                if (s.name().startsWith("block_")) blocks++;
+                if (s.name().startsWith("wall_") || s.name().startsWith("peak_")) seams += s.glows().size();
+                if (!s.name().startsWith("wall_")) continue;
+                Mat[] col = new Mat[s.maxY - s.minY + 1];
+                byte[] shape = new byte[col.length];
+                for (int x = s.minX; x <= s.maxX; x++)
+                    for (int z = s.minZ; z <= s.maxZ; z++) {
+                        s.column(x, z, col, shape);
+                        for (int i = 0; i < col.length; i++) {
+                            if (shape[i] == IceSculpture.FULL) continue;
+                            assertTrue(col[i] == Mat.MONOLITH_ICE || col[i] == Mat.GLACIER_SNOW_CAP, "chamfer on " + col[i]);
+                            assertTrue(i == col.length - 1 || col[i + 1] == null, "chamfer under a block");
+                            if (shape[i] == IceSculpture.SLAB) slabs++;
+                            else if ((shape[i] - 2) % 3 == 0) stairs++;
+                            else corners++;
+                        }
+                    }
+            }
+            assertTrue(stairs > 200 && slabs > 20 && corners > 20,
+                    "seed " + seed + ": stairs " + stairs + ", slabs " + slabs + ", corners " + corners);
+            assertTrue(seams > 100, "seed " + seed + ": only " + seams + " aurora seam cells");
+            assertTrue(blocks > 60, "seed " + seed + ": only " + blocks + " snowfield blocks");
+        }
+    }
+
+    @Test
     void theBridgeCellListCoversEveryBridgeFromFootToHead() {
         PowderfallBluffs f = kit(1L);
         List<int[]> cells = f.auroraBridgeCells();

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/glacier_snow_cap_slab"
+    },
+    "type=top": {
+      "model": "mcslime:block/glacier_snow_cap_slab_top"
+    },
+    "type=double": {
+      "model": "mcslime:block/glacier_snow_cap"
+    }
+  }
+}

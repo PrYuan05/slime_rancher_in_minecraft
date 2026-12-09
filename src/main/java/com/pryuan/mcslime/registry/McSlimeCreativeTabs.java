@@ -182,6 +182,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.GLACIER_ICE_CORE_ITEM.get());
                         out.accept(McSlimeItems.CHISELED_MONOLITH_ICE_ITEM.get());
                         out.accept(McSlimeItems.CRACKED_GROUND_ICE_ITEM.get());
+                        out.accept(McSlimeItems.CHISELED_MONOLITH_ICE_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.CHISELED_MONOLITH_ICE_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.GLACIER_SNOW_CAP_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.GLACIER_SNOW_CAP_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.AURORA_CRACK_ITEM.get());
                         out.accept(McSlimeItems.SEA_FOG_LAMP_ITEM.get());
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.JETPACK_BOOSTER.get());

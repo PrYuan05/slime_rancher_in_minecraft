@@ -448,5 +448,12 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice", McSlimeBlocks.CHISELED_MONOLITH_ICE);
     public static final DeferredItem<BlockItem> CRACKED_GROUND_ICE_ITEM = ITEMS.registerSimpleBlockItem("cracked_ground_ice", McSlimeBlocks.CRACKED_GROUND_ICE);
 
+    public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice_stairs", McSlimeBlocks.CHISELED_MONOLITH_ICE_STAIRS);
+    public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_SLAB_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice_slab", McSlimeBlocks.CHISELED_MONOLITH_ICE_SLAB);
+    public static final DeferredItem<BlockItem> GLACIER_SNOW_CAP_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("glacier_snow_cap_stairs", McSlimeBlocks.GLACIER_SNOW_CAP_STAIRS);
+    public static final DeferredItem<BlockItem> GLACIER_SNOW_CAP_SLAB_ITEM = ITEMS.registerSimpleBlockItem("glacier_snow_cap_slab", McSlimeBlocks.GLACIER_SNOW_CAP_SLAB);
+
+    public static final DeferredItem<BlockItem> AURORA_CRACK_ITEM = ITEMS.registerSimpleBlockItem("aurora_crack", McSlimeBlocks.AURORA_CRACK);
+
     private McSlimeItems() {}
 }

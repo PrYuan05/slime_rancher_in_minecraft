@@ -448,6 +448,24 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.GLASS));
     public static final DeferredBlock<Block> CRACKED_GROUND_ICE = BLOCKS.registerSimpleBlock("cracked_ground_ice",
             p -> p.mapColor(MapColor.ICE).strength(0.6F).sound(SoundType.GLASS));
+    // their chamfers: stairs and slabs the glacier skyline sets along exposed top edges
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> CHISELED_MONOLITH_ICE_STAIRS =
+            BLOCKS.registerBlock("chiseled_monolith_ice_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    CHISELED_MONOLITH_ICE.get().defaultBlockState(), p.mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.GLASS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> CHISELED_MONOLITH_ICE_SLAB =
+            BLOCKS.registerBlock("chiseled_monolith_ice_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.GLASS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> GLACIER_SNOW_CAP_STAIRS =
+            BLOCKS.registerBlock("glacier_snow_cap_stairs", p -> new net.minecraft.world.level.block.StairBlock(
+                    GLACIER_SNOW_CAP.get().defaultBlockState(), p.mapColor(MapColor.SNOW).strength(0.3F).sound(SoundType.SNOW)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> GLACIER_SNOW_CAP_SLAB =
+            BLOCKS.registerBlock("glacier_snow_cap_slab", p -> new net.minecraft.world.level.block.SlabBlock(
+                    p.mapColor(MapColor.SNOW).strength(0.3F).sound(SoundType.SNOW)));
+    /** Glowing aurora seams in the gaps between the monoliths (light fixed at worldgen; mist at night, client side). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.AuroraCrackBlock> AURORA_CRACK =
+            BLOCKS.registerBlock("aurora_crack", p -> new com.pryuan.mcslime.block.AuroraCrackBlock(
+                    p.mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().noOcclusion().sound(SoundType.AMETHYST)
+                            .lightLevel(s -> 6).replaceable()));
 
     private McSlimeBlocks() {}
 }

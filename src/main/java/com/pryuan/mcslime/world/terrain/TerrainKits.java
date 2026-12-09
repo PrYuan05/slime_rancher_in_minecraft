@@ -2479,7 +2479,57 @@ public final class TerrainKits {
             ribArch(rnd, fx - 58, fz - 14);
             peaks(rnd);
             terraces(rnd);
+            snowfieldBlocks();
+            near.clear();
+            for (IceSculpture q : skyline) {
+                for (int cx = Math.floorDiv(q.minX, 16); cx <= Math.floorDiv(q.maxX, 16); cx++)
+                    for (int cz = Math.floorDiv(q.minZ, 16); cz <= Math.floorDiv(q.maxZ, 16); cz++)
+                        near.computeIfAbsent(((long) cx << 32) ^ (cz & 0xffffffffL), k -> new ArrayList<>()).add(q);
+            }
             return this;
+        }
+
+        /** Skyline pieces by the 16x16 cells their boxes touch: a quick "is something built here" lookup. */
+        private final java.util.Map<Long, List<IceSculpture>> near = new java.util.HashMap<>();
+
+        /** True when a skyline piece's box comes within {@code margin} of column ({@code x}, {@code z}). */
+        boolean underSkyline(double x, double z, double margin) {
+            for (int cx = Math.floorDiv((int) Math.floor(x - margin), 16); cx <= Math.floorDiv((int) Math.floor(x + margin), 16); cx++)
+                for (int cz = Math.floorDiv((int) Math.floor(z - margin), 16); cz <= Math.floorDiv((int) Math.floor(z + margin), 16); cz++) {
+                    List<IceSculpture> l = near.get(((long) cx << 32) ^ (cz & 0xffffffffL));
+                    if (l == null) continue;
+                    for (IceSculpture q : l)
+                        if (x > q.minX - margin && x < q.maxX + margin && z > q.minZ - margin && z < q.maxZ + margin) return true;
+                }
+            return false;
+        }
+
+        /**
+         * The lowest tier of the inner ice: chiseled blocks beside the snow paths on the open snowfields, 8-12 wide
+         * and 7-10 tall or 4-7 wide and 3-6 tall, the big ones sometimes carrying a smaller block off-centre.
+         */
+        private void snowfieldBlocks() {
+            if (!laid) return;
+            int k = 0;
+            for (int cx = Math.floorDiv(-520, 34); cx <= Math.floorDiv(520, 34); cx++) {
+                for (int cz = Math.floorDiv((int) northZ, 34); cz <= Math.floorDiv((int) southZ, 34); cz++) {
+                    SplittableRandom r = new SplittableRandom(seed * 0x9E3779B97F4A7C15L ^ 61 * 0xC2B2AE3D27D4EB4FL
+                            ^ cx * 0x165667B19E3779F9L ^ cz * 0x27D4EB2F165667C5L);
+                    if (r.nextDouble() > 0.6) continue;
+                    double x = cx * 34 + r.nextDouble() * 34, z = cz * 34 + r.nextDouble() * 34;
+                    if (wallT(x, z) > 0.05 || oasisE(x, z) < 1.3 || summitDist(x, z) < summitR + 34 || auroraLane(x, z) < 16) continue;
+                    if (plain(x, z) < base + 1) continue;   // the shore
+                    boolean big = r.nextDouble() < 0.4;
+                    double a = big ? range(r, 4, 6) : range(r, 2, 3.5), hy = big ? range(r, 3.5, 5) : range(r, 1.5, 3);
+                    double yaw = r.nextDouble() * Math.PI, g = Math.floor(plain(x, z)) - 1;
+                    IceSculpture q = new IceSculpture("block_" + (++k)).block(x, g, z, a, hy, a * range(r, 0.8, 1.0), yaw, 0);
+                    if (big && r.nextDouble() < 0.5) {
+                        double b = a * range(r, 0.45, 0.6);
+                        q.block(x + range(r, -1.5, 1.5), g + hy * 2 - 0.5, z + range(r, -1.5, 1.5), b, range(r, 1.5, 2.5), b, yaw + range(r, -0.4, 0.4), 0);
+                    }
+                    skyline.add(q.finish());
+                }
+            }
         }
 
         /**
@@ -2516,7 +2566,15 @@ public final class TerrainKits {
                         double bx = px + Math.cos(yaw) * off * side, bz = pz + Math.sin(yaw) * off * side;
                         double bh = i == 0 ? range(rnd, 3.5, 5) : range(rnd, 1.5, 3), bw = i == 0 ? range(rnd, 4, 6) : range(rnd, 2, 3.5);
                         s.block(bx, Math.floor(plain(bx, bz)) - 2, bz, bw, bh, bw * range(rnd, 0.8, 1.0), yaw + range(rnd, -0.3, 0.3), 0);
+                        // the gap between this block and the one before it glows with aurora light
+                        double gap = hx + range(rnd, 0.8, 1.6) + i * 7, ux = Math.cos(yaw), uz = Math.sin(yaw), w = hz * 0.8;
+                        double sx = px + ux * gap * side, sz = pz + uz * gap * side;
+                        s.seam(sx + uz * w, sz - ux * w, sx - uz * w, sz + ux * w, this::plain);
                     }
+                    // and a seam along the wall's foot, where it meets the snow
+                    double fx = px - Math.sin(yaw) * (hz + 1.2), fz = pz + Math.cos(yaw) * (hz + 1.2);
+                    s.seam(fx - Math.cos(yaw) * hx * 0.7, fz - Math.sin(yaw) * hx * 0.7, fx + Math.cos(yaw) * hx * 0.7,
+                            fz + Math.sin(yaw) * hx * 0.7, this::plain);
                     skyline.add(s.finish());
                 }
             }
@@ -2658,6 +2716,11 @@ public final class TerrainKits {
                         half *= range(rnd, 0.82, 0.95);
                     }
                 }
+                // aurora seams running out between the core pillars
+                for (int i = 0; i < 5; i++) {
+                    double a = i * Math.PI * 2 / 5 + range(rnd, -0.3, 0.3);
+                    s.seam(c[0] + Math.cos(a) * 9, c[1] + Math.sin(a) * 9, c[0] + Math.cos(a) * 17, c[1] + Math.sin(a) * 17, this::plain);
+                }
                 // sharp prisms leaning out 20-35 degrees all around
                 int prisms = 6 + rnd.nextInt(3);
                 for (int i = 0; i < prisms; i++) {
@@ -2693,13 +2756,6 @@ public final class TerrainKits {
                 skylinePines.add(new int[]{px, pz, 14 + rnd.nextInt(8)});
                 count--;
             }
-        }
-
-        /** A chiseled ice block on {@code bottom} under a rounded snow cushion (the kit-window twin of {@link IceSculpture#block}). */
-        private static void cube(Sculpt s, double x, double bottom, double z, double hx, double hy, double hz, double yaw) {
-            Shape body = Shape.superquadric(x, bottom + hy, z, hx, hy, hz, 7, 7, yaw, 0);
-            s.add(body, c -> Mat.MONOLITH_ICE, 0);
-            s.add(Shape.superquadric(x, bottom + 2 * hy + 0.6, z, hx + 0.9, 1.7, hz + 0.9, 5, 2.2, yaw, 0), c -> Mat.GLACIER_SNOW_CAP, 0);
         }
 
         /**
@@ -2871,22 +2927,6 @@ public final class TerrainKits {
                 s.add(Shape.superquadric(x, fl - 0.5, z, rx + 1.6, 1.6, rz + 1.6, 2.2, 3, yaw, 0), c -> Mat.CALCITE, 0);
                 s.carve(Shape.superquadric(x, fl + 0.5, z, rx, 2.6, rz, 2.2, 3, yaw, 0), Mat.WATER, fl);
             });
-            // big rounded ice cubes
-            forCells(s, 34, 12, 61, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.6) return;
-                double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
-                if (wallT(x, z) > 0.05 || oasisE(x, z) < 1.3) return;
-                // the stepped blocks beside the snow paths: 8-12 wide and 7-10 tall, or 4-7 wide and 3-6 tall
-                boolean big = r.nextDouble() < 0.4;
-                double a = big ? range(r, 4, 6) : range(r, 2, 3.5), hy = big ? range(r, 3.5, 5) : range(r, 1.5, 3);
-                double yaw = r.nextDouble() * Math.PI, g = Math.floor(snow(x, z)) - 1;
-                cube(s, x, g, z, a, hy, a * range(r, 0.8, 1.0), yaw);
-                if (big && r.nextDouble() < 0.5) {   // a smaller block stacked off-centre on top
-                    double b = a * range(r, 0.45, 0.6);
-                    cube(s, x + range(r, -1.5, 1.5), g + hy * 2 - 0.5, z + range(r, -1.5, 1.5), b, range(r, 1.5, 2.5), b, yaw + range(r, -0.4, 0.4));
-                }
-            });
-
             return s;
         }
 
@@ -2921,6 +2961,7 @@ public final class TerrainKits {
 
             trees(s, 12, 62, 0.5, Mat.SNOW_BLOCK, (sc, r, x, y, z) -> {
                 if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
+                if (underSkyline(x, z, 3)) return;   // the chiseled ice blocks stand here
                 double kind = r.nextDouble();
                 if (kind < 0.4) {   // red-crowned tree
                     int th = 3 + r.nextInt(3);

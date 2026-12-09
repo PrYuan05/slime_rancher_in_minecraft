@@ -179,7 +179,7 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#CFE9F7",
+    "minecraft:visual/fog_color": "#C3CBF2",
     "minecraft:visual/sky_color": "#9ED9F0",
     "minecraft:visual/water_fog_color": "#0E6E8C"
   },

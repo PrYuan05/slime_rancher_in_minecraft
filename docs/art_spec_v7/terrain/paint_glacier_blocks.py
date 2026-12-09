@@ -16,6 +16,10 @@
   裂縫亮白（乳白冰晶）＋右下 1 px 深青（裂縫深度），每片冰左上提亮 1 階。現實參照：貝加爾湖的龜裂冰面。
   原版基準：block/packed_ice（明度與色相），結構換成龜裂多邊形。
 
+- aurora_crack：冰巨石縫隙裡的極光冰縫（平貼地面、可穿過、模型自發光）。物理：冰裂縫中透出的極光，80/20：
+  縫心 1 px 高飽和亮色、兩側 1 px 低透明暈光，其餘透明。動畫 4 幀（青綠 → 青 → 紫 → 洋紅，來回、插值），
+  frametime 40。現實參照：冰川裂隙（crevasse）透出的藍光。原版基準：無（自訂發光層，照工法 E 只畫發光像素）。
+
 寫入前若檔案已存在先備份到 .texture_backups/2026-12-09_glacier_blocks/。預覽：build/previews/glacier_blocks.png。
 用法（專案根目錄或 worktree，設 MC_CLIENT_JAR 指向 26.3 client jar）：
   python -I docs/art_spec_v7/terrain/paint_glacier_blocks.py [--dry-run]
@@ -23,6 +27,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 import shutil
 import sys
@@ -186,6 +191,29 @@ def cracked_ground():
     return im
 
 
+AURORA = [(70, 226, 206), (92, 200, 236), (168, 130, 236), (226, 96, 204)]
+
+
+def aurora_crack():
+    """16x64 animation strip: a jagged seam across the tile (wrapping), core + halo, recoloured per frame."""
+    core = crack_path([(-1, 9), (3, 7), (6, 8), (9, 5), (12, 6), (16, 9)]) | crack_path([(6, 8), (8, 12), (7, 15)])
+    core = core | {(x, (y + 1) % 16) for (x, y) in core}   # 2 px wide so it reads from a distance
+    halo = set()
+    for (x, y) in core:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 2), (0, -2)):
+            q = ((x + dx) % 16, (y + dy) % 16)
+            if q not in core:
+                halo.add(q)
+    strip = Image.new('RGBA', (16, 16 * len(AURORA)))
+    for f, c in enumerate(AURORA):
+        light = tuple(min(255, v + 40) for v in c)
+        for (x, y) in halo:
+            strip.putpixel((x, y + 16 * f), c + (150,))
+        for (x, y) in core:
+            strip.putpixel((x, y + 16 * f), light + (236,))
+    return strip
+
+
 def build():
     return {
         'glacier_snow_cap': snow_top(),
@@ -195,6 +223,7 @@ def build():
         'chiseled_monolith_ice_cracked': monolith(),
         'chiseled_monolith_ice_top': monolith(top=True, cracked=False),
         'cracked_ground_ice': cracked_ground(),
+        'aurora_crack': aurora_crack(),
     }
 
 
@@ -206,7 +235,7 @@ def main():
         tile = Image.new('RGBA', (48, 48))
         for ty in range(3):
             for tx in range(3):
-                tile.paste(imgs[n], (tx * 16, ty * 16))
+                tile.paste(imgs[n].crop((0, 0, 16, 16)), (tx * 16, ty * 16))
         bg = Image.new('RGBA', (48, 48), (40, 40, 48, 255))
         sheet.paste(Image.alpha_composite(bg, tile), (i * 52 + 2, 2))
         if DRY:
@@ -216,6 +245,9 @@ def main():
             BACKUP.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dst, BACKUP / dst.name)
         imgs[n].save(dst)
+        if imgs[n].height > 16:   # animation strip
+            meta = {'animation': {'interpolate': True, 'frametime': 40, 'frames': [0, 1, 2, 3, 2, 1]}}
+            dst.with_name(dst.name + '.mcmeta').write_text(json.dumps(meta, indent=2) + chr(10), encoding='utf-8')
         print('wrote', dst)
     Path('build/previews').mkdir(parents=True, exist_ok=True)
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save('build/previews/glacier_blocks.png')

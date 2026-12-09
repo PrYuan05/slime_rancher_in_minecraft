@@ -3997,6 +3997,12 @@ public final class StageCaptureHelper {
                 int g = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround((int) wx + 16, (int) wz + 12);
                 if (g == Integer.MIN_VALUE) continue;
                 awShotAt("C_path_blocks_" + (++c), 6000, wx + 16.5, g + 1.62, wz + 12.5, wx, g + 6, wz);
+                if (c == 1) awShotAt("C_path_blocks_1_night", 18000, wx + 16.5, g + 1.62, wz + 12.5, wx, g + 3, wz);
+                if (c == 1 && !w.glows().isEmpty()) {   // straight at an aurora seam, close up
+                    int[] gl = w.glows().get(w.glows().size() / 2);
+                    int gy = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y + gl[1];
+                    awShotAt("C_aurora_seam_night", 18000, gl[0] + 6.5, gy + 4, gl[2] + 6.5, gl[0] + 0.5, gy, gl[2] + 0.5);
+                }
             }
             // D: beside the southern aurora bridge (same spot as route_a_m2 07), facing west
             awShotAt("D1_bridge_day", 6000, 22.5, 101, -1592.5, 8.5, 96, -1606.5);

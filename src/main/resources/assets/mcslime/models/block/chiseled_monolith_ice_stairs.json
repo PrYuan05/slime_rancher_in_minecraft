@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mcslime:block/chiseled_monolith_ice_top",
+    "top": "mcslime:block/chiseled_monolith_ice_top",
+    "side": "mcslime:block/chiseled_monolith_ice"
+  }
+}

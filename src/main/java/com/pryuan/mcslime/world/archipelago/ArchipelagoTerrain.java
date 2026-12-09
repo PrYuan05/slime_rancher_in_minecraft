@@ -158,6 +158,7 @@ public final class ArchipelagoTerrain {
                 {ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z}, {8, -1720}};
         for (int[] a : more) if (Math.hypot(x - a[0], z - a[1]) < dist + 20) return true;
         for (com.pryuan.mcslime.world.terrain.IceSculpture s : glacierSkyline()) {
+            if (s.name().startsWith("block_")) continue;   // the small snowfield blocks do not push ruins away
             if (x > s.minX - dist && x < s.maxX + dist && z > s.minZ - dist && z < s.maxZ + dist) return true;
         }
         for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) if (Math.hypot(x - site.x(), z - site.z()) < dist) return true;

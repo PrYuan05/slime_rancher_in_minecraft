@@ -31,6 +31,10 @@
     "mcslime:glacier_ice_core",
     "mcslime:chiseled_monolith_ice",
     "mcslime:cracked_ground_ice",
+    "mcslime:chiseled_monolith_ice_stairs",
+    "mcslime:chiseled_monolith_ice_slab",
+    "mcslime:glacier_snow_cap_stairs",
+    "mcslime:glacier_snow_cap_slab",
     "mcslime:sea_fog_lamp",
     "mcslime:home_portal"
   ]

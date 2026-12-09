@@ -20,6 +20,8 @@ public final class IceSculpture {
     private final String name;
     private final List<Part> solids = new ArrayList<>();
     private final List<Shape> holes = new ArrayList<>();
+    /** Aurora seams on the ground in the gaps: {x, local ground y, z}. */
+    private final List<int[]> glows = new ArrayList<>();
     /** Inclusive box of everything the sculpture can fill (after {@link #finish}). */
     public int minX, minZ, maxX, maxZ, minY, maxY;
 
@@ -65,6 +67,27 @@ public final class IceSculpture {
         return this;
     }
 
+    /**
+     * A seam of aurora light on the ground from ({@code x0}, {@code z0}) to ({@code x1}, {@code z1}); {@code ground}
+     * gives the local ground height to look near (the placer settles each cell onto the real surface).
+     */
+    public IceSculpture seam(double x0, double z0, double x1, double z1, java.util.function.DoubleBinaryOperator ground) {
+        int n = (int) Math.ceil(Math.hypot(x1 - x0, z1 - z0));
+        int[] last = null;
+        for (int k = 0; k <= n; k++) {
+            double t = n == 0 ? 0 : (double) k / n;
+            int x = (int) Math.floor(x0 + (x1 - x0) * t), z = (int) Math.floor(z0 + (z1 - z0) * t);
+            if (last != null && last[0] == x && last[2] == z) continue;
+            last = new int[]{x, (int) Math.floor(ground.applyAsDouble(x + 0.5, z + 0.5)), z};
+            glows.add(last);
+        }
+        return this;
+    }
+
+    public List<int[]> glows() {
+        return glows;
+    }
+
     /** Fixes the bounding box; call once after the last part. */
     public IceSculpture finish() {
         int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE;
@@ -77,6 +100,12 @@ public final class IceSculpture {
             z1 = Math.max(z1, (int) Math.ceil(s.cz + s.bz));
             y0 = Math.min(y0, (int) Math.floor(s.cy - s.by));
             y1 = Math.max(y1, (int) Math.ceil(s.cy + s.by));
+        }
+        for (int[] g : glows) {
+            x0 = Math.min(x0, g[0]);
+            x1 = Math.max(x1, g[0]);
+            z0 = Math.min(z0, g[2]);
+            z1 = Math.max(z1, g[2]);
         }
         minX = x0;
         maxX = x1;
@@ -144,8 +173,31 @@ public final class IceSculpture {
      * null where it is not.
      */
     public void column(int x, int z, Mat[] out) {
+        column(x, z, out, null);
+    }
+
+    /** {@link #shape} code: a full block. */
+    public static final byte FULL = 0;
+    /** {@link #shape} code: a bottom slab (only the lower half of the voxel is inside). */
+    public static final byte SLAB = 1;
+
+    /**
+     * Stair code for a bottom-half stair whose tall side faces {@code facing} (0 north, 1 east, 2 south, 3 west), with
+     * {@code corner} 0 straight, 1 outer-left, 2 outer-right (as vanilla stairs name their outer corners).
+     */
+    public static byte stair(int facing, int corner) {
+        return (byte) (2 + facing * 3 + corner);
+    }
+
+    /**
+     * As {@link #column(int, int, Mat[])}, also filling {@code shape[y - minY]} (when not null): exposed top edges of
+     * snow caps and monolith ice become stairs and slabs, so the chiseled blocks get chamfers and the snow cushions
+     * round off. {@link #FULL} everywhere else.
+     */
+    public void column(int x, int z, Mat[] out, byte[] shape) {
         int h = maxY - minY + 1;
         java.util.Arrays.fill(out, 0, h, null);
+        if (shape != null) java.util.Arrays.fill(shape, 0, h, FULL);
         List<Part> parts = partsAt(x, z);
         if (parts.isEmpty()) return;
         List<Shape> hs = holesAt(x, z);
@@ -185,7 +237,44 @@ public final class IceSculpture {
                 }
             }
             out[i] = m;
+            if (shape != null && (m == Mat.MONOLITH_ICE || m == Mat.GLACIER_SNOW_CAP) && (i == h - 1 || owner[i + 1] == null)) {
+                if (nb == null) {
+                    nb = neighbourParts(x, z);
+                    nh = neighbourHoles(x, z);
+                }
+                shape[i] = edge(nb, nh, parts, hs, x, py, z);
+            }
         }
+    }
+
+    /** dx, dz of north, east, south, west. */
+    private static final int[][] DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    /** Index into the neighbour lists (east, west, south, north) for each of {@link #DIRS}. */
+    private static final int[] NB = {3, 0, 2, 1};
+
+    /** Shape of an exposed top voxel: a slab if its upper half is outside, a stair on an edge, full otherwise. */
+    private static byte edge(List<Part>[] nb, List<Shape>[] nh, List<Part> here, List<Shape> hh, double x, double py, double z) {
+        if (field(here, hh, x, py + 0.3, z, null) >= 0) return SLAB;
+        boolean[] air = new boolean[4];
+        int n = 0;
+        for (int d = 0; d < 4; d++) {
+            air[d] = field(nb[NB[d]], nh[NB[d]], x + DIRS[d][0], py, z + DIRS[d][1], null) >= 0;
+            if (air[d]) n++;
+        }
+        if (n == 1) {
+            for (int d = 0; d < 4; d++) if (air[d]) return stair((d + 2) % 4, 0);
+        }
+        if (n == 2) {
+            for (int a = 0; a < 4; a++) {
+                int b = (a + 1) % 4;
+                if (!air[a] || !air[b]) continue;
+                // tall quarter in the corner away from both open sides: face away from a; the other solid side
+                // (away from b) is counter-clockwise of that facing -> outer-left, else outer-right
+                int facing = (a + 2) % 4, other = (b + 2) % 4;
+                return stair(facing, other == (facing + 3) % 4 ? 1 : 2);
+            }
+        }
+        return FULL;
     }
 
     @SuppressWarnings("unchecked")
