@@ -6,6 +6,9 @@
   （V 0.86~0.97），只有大而淡的風吹圓簇。現實參照：冰川頂的雪簷（cornice）、被風磨圓的雪丘。原版基準：block/calcite
   （柔和大圓簇）；側面上 4~7 px 是雪冠、下緣做成圓弧下垂的雪簷（1 px 次暗接觸陰影），下面露出冰芯色，接在冰芯上。
   比 sr2_snow（#9CD4DE）更白，讓雪冠在冰浪上讀得出來。
+- glacier_deep_ice：冰浪、冰牙、肋拱的不透光冰心（外面包 2 格半透明冰殼）。物理：深處受壓的冰川冰，氣泡少、顏色更深藍。
+  深冰藍 6 色、柔和的斜向壓力帶、2~3 px 淺色氣泡簇；不透光，不自發光，靠冰殼透出層次。現實參照：冰川藍冰、冰洞深處。
+  原版基準：block/blue_ice.png（借密度，紋理改成壓力帶＋氣泡）。
 - glacier_icicle：冰浪拱門與冰牙下垂的冰柱。物理：近白、半透明的冰柱（冰柱由融水逐層凍結，表面帶縱向滴流紋）。
   淺冰藍白 5 色、縱向 1 px 亮紋＋兩側緩衝，alpha 168~224；模型 light_emission 15 自發光，不放真光源。
   現實參照：屋簷冰柱、冰川冰瀑。原版基準：block/ice.png（只借半透明，紋理改成縱向）。
@@ -86,7 +89,22 @@ def ice_field():
 
 def ice_core():
     pal = ice_pal()
-    return quant(ice_field(), pal, alpha=lambda x, y, i: (204, 210, 216, 222, 232)[i])
+    return quant(ice_field(), pal, alpha=lambda x, y, i: (150, 158, 168, 182, 204)[i])
+
+
+def deep_ice():
+    """Opaque deep glacier ice seen through the shell: darker blue, soft vertical pressure bands, a few
+    pale air-bubble clusters."""
+    pal = rf.ramp('#3d7fc2', 6, 0.42, 0.74, warm=8, cold=16, cold_target=235, s_light=0.6, s_cap=0.75)
+    f = [[0.0] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            f[y][x] = (0.45 + 0.13 * math.sin(TAU * (x + 0.3 * y) / 16 * 2 + 0.8) + 0.07 * math.sin(TAU * (2 * x - 3 * y) / 16)
+                       + 0.05 * math.sin(TAU * (5 * x + y) / 16 + 1.7))
+    for cx, cy in ((3, 4), (11, 10), (8, 1), (14, 6)):   # bubble clusters, 2-3 px
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            f[(cy + dy) % 16][(cx + dx) % 16] = 0.86 if (dx, dy) == (0, 0) else 0.72
+    return quant(f, pal)
 
 
 def icicle():
@@ -242,6 +260,7 @@ def build():
         'glacier_snow_cap_side': snow_side(),
         'glacier_ice_core': ice_core(),
         'glacier_icicle': icicle(),
+        'glacier_deep_ice': deep_ice(),
         'chiseled_monolith_ice': monolith(cracked=False),
         'chiseled_monolith_ice_cracked': monolith(),
         'chiseled_monolith_ice_top': monolith(top=True, cracked=False),

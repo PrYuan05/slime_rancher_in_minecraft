@@ -185,6 +185,9 @@ public final class IceSculpture {
         column(x, z, out, null);
     }
 
+    /** Thickness of the translucent ice shell over the opaque deep-ice core, in blocks. */
+    static final double SHELL = 2.0;
+
     /** {@link #shape} code: a full block. */
     public static final byte FULL = 0;
     /** {@link #shape} code: a bottom slab (only the lower half of the voxel is inside). */
@@ -211,10 +214,12 @@ public final class IceSculpture {
         if (parts.isEmpty()) return;
         List<Shape> hs = holesAt(x, z);
         Part[] owner = new Part[h];
+        double[] fv = new double[h];
         Part[] who = new Part[1];
         for (int i = 0; i < h; i++) {
             who[0] = null;
-            if (field(parts, hs, x, minY + i + 0.5, z, who) < 0) owner[i] = who[0];
+            fv[i] = field(parts, hs, x, minY + i + 0.5, z, who);
+            if (fv[i] < 0) owner[i] = who[0];
         }
         // neighbour columns, only built when a surface voxel needs its slope
         List<Part>[] nb = null;
@@ -242,7 +247,9 @@ public final class IceSculpture {
                         }
                         cap = normalY(nb, nh, parts, hs, x, py, z) > (p.role == Role.ICE ? 0.4 : 0.6);
                     }
-                    m = cap ? Mat.GLACIER_SNOW_CAP : p.role == Role.ICE ? Mat.GLACIER_ICE_CORE : Mat.MONOLITH_ICE;
+                    // ice: a translucent shell about SHELL blocks thick over an opaque deep-ice core
+                    m = cap ? Mat.GLACIER_SNOW_CAP : p.role != Role.ICE ? Mat.MONOLITH_ICE
+                            : fv[i] > -SHELL ? Mat.GLACIER_ICE_CORE : Mat.GLACIER_DEEP_ICE;
                 }
             }
             out[i] = m;

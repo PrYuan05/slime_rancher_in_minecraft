@@ -478,6 +478,9 @@ public final class McSlimeBlocks {
                     p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
                             .isRedstoneConductor((st, lv, ps) -> false)
                             .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
+    /** Opaque deep-blue glacier ice: the core the skyline's translucent ice shell is laid over. */
+    public static final DeferredBlock<Block> GLACIER_DEEP_ICE = BLOCKS.registerSimpleBlock("glacier_deep_ice",
+            p -> p.mapColor(MapColor.ICE).strength(0.8F).sound(SoundType.GLASS));
 
     private McSlimeBlocks() {}
 }

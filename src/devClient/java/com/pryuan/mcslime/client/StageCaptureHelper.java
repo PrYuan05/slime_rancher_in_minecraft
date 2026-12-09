@@ -3978,8 +3978,8 @@ public final class StageCaptureHelper {
             }
             if (fang != null) {
                 double fx = (fang.minX + fang.maxX) / 2.0, fz = (fang.minZ + fang.maxZ) / 2.0;
-                awShotAt("A_fang_rib_night", 18000, fx - 150, 74, fz - 10, fx, B + 80, fz);
-                awShotAt("A_fang_rib_day", 6000, fx - 150, 74, fz - 10, fx, B + 80, fz);
+                awShotAt("A_fang_rib_night", 18000, fx - 150, 100, fz - 10, fx, B + 80, fz);
+                awShotAt("A_fang_rib_day", 6000, fx - 150, 100, fz - 10, fx, B + 80, fz);
             }
             if (wave != null && fang != null) awShotAt("A_basin_both_dusk", 13200, 0.5, 150, -1300.5, 0, B + 70, -1460);
             java.util.List<com.pryuan.mcslime.world.terrain.IceSculpture> peaks = sky.stream().filter(q -> q.name().startsWith("peak_")).toList();

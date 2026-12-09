@@ -65,13 +65,18 @@ class PowderfallSkylineTest {
             int rise = top(w, v) - (int) floor;
             assertTrue(rise >= 85 && rise <= 115, "seed " + seed + ": wave crest " + rise + " over the basin floor");
             assertTrue(top(w, v) + 30 + 10 < 320, "crest near the build limit");
-            int snow = 0, ice = 0, pale = 0, gaps = 0, tips = 0;
+            int snow = 0, ice = 0, pale = 0, gaps = 0, tips = 0, deep = 0;
             for (Mat[] col : v.values()) {
                 boolean inside = false;
                 for (int i = col.length - 1; i >= 0; i--) {
                     Mat m = col[i];
                     if (m == Mat.GLACIER_SNOW_CAP) snow++;
-                    if (m == Mat.GLACIER_ICE_CORE) ice++;
+                    if (m == Mat.GLACIER_ICE_CORE || m == Mat.GLACIER_DEEP_ICE) ice++;
+                    if (m == Mat.GLACIER_DEEP_ICE) {
+                        deep++;
+                        // the opaque core sits under the translucent shell, never open to the sky above
+                        assertTrue(i + 2 < col.length && col[i + 1] != null && col[i + 2] != null, "deep ice exposed");
+                    }
                     if (m == Mat.GLACIER_ICICLE) pale++;
                     if (m == Mat.ICICLE_TIP) {
                         tips++;
@@ -83,6 +88,7 @@ class PowderfallSkylineTest {
             }
             assertTrue(ice > snow * 3, "seed " + seed + ": the wave is ice under a snow crown, not snow (" + ice + " / " + snow + ")");
             assertTrue(snow > 400, "seed " + seed + ": thin snow crown " + snow);
+            assertTrue(deep > ice / 3, "seed " + seed + ": little opaque core under the shell (" + deep + " / " + ice + ")");
             assertTrue(pale > 20, "seed " + seed + ": icicles have no pale points");
             assertTrue(tips >= 15, "seed " + seed + ": only " + tips + " icicles end in a pointed tip");
             assertTrue(gaps > 60, "seed " + seed + ": no arch or windows open through the wave (" + gaps + ")");
