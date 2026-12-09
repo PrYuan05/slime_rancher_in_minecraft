@@ -809,6 +809,8 @@ public final class McSlimeGameTests {
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         if (gordo.tryFeed(new ItemStack(pogo), player)) { helper.fail("the Gold Gordo eats only Gilded Ginger"); return; }
         for (int i = 0; i < 6; i++) gordo.tryFeed(new ItemStack(ginger), player);
+        // a full Gordo strains for POP_DELAY_TICKS before it bursts; drive its ticks so the check doesn't depend on chunk ticking
+        GordoSlimeEntity.tickUntilBurst(gordo);
         if (gordo.isAlive()) { helper.fail("6 ginger should burst the Gold Gordo"); return; }
         helper.succeed();
     }
@@ -1138,6 +1140,8 @@ public final class McSlimeGameTests {
         gordo.tryFeed(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
         gordo.tryFeed(new ItemStack(McSlimeItems.MINT_MANGO.get()), null);
 
+        // a full Gordo strains for POP_DELAY_TICKS before it bursts; drive its ticks so the check doesn't depend on chunk ticking
+        GordoSlimeEntity.tickUntilBurst(gordo);
         if (gordo.isAlive()) {
             helper.fail("Gordo should have POPped after reaching feed goal!");
             return;
@@ -1312,7 +1316,13 @@ public final class McSlimeGameTests {
         pink.setLinkId(linkId);
         pink.setFedCount(29);
         boolean fed = pink.tryFeed(new ItemStack(McSlimeItems.POGOFRUIT.get()), null);
-        if (!fed || pink.isAlive()) {
+        if (!fed) {
+            helper.fail("Expected linked Pink Gordo to accept its 30th food");
+            return;
+        }
+        // a full Gordo strains for POP_DELAY_TICKS before it bursts; drive its ticks so the check doesn't depend on chunk ticking
+        GordoSlimeEntity.tickUntilBurst(pink);
+        if (pink.isAlive()) {
             helper.fail("Expected linked Pink Gordo to burst after reaching 30 foods");
             return;
         }

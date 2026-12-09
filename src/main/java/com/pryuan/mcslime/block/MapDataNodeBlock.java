@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -80,7 +79,7 @@ public class MapDataNodeBlock extends Block implements EntityBlock {
         if (!state.getValue(UNLOCKED)) {
             sl.setBlock(pos, state.setValue(UNLOCKED, true), 3);
         }
-        sl.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.9F, newlyUnlocked ? 1.25F : 1.0F);
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.MAP_NODE_UNCOVER.get(), SoundSource.BLOCKS, 0.9F, newlyUnlocked ? 1.0F : 0.9F);
 
         ProgressionSavedData data = ProgressionSavedData.get(sl);
         var flagStrings = data.getUnlockedFlags().stream()

@@ -54,6 +54,10 @@ public class McSlimeClient {
             e.register(com.pryuan.mcslime.client.render.IncineratorRenderer.UPPER,
                     net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/incinerator_upper")));
         });
+        // connected (position-tiled) rock textures: blockstate "type": "mcslime:position_tiled"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
+                com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
         modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
                 e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
                 e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
@@ -107,6 +111,10 @@ public class McSlimeClient {
                         com.pryuan.mcslime.client.render.PlortOutlineSpecialRenderer.Unbaked.MAP_CODEC);
         });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
+        NeoForge.EVENT_BUS.addListener(WeatherAudioClient::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
@@ -115,10 +123,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
         com.pryuan.mcslime.McSlimeClientBridge.install(
                 DervishCycloneSound::playFor,
-                GordoAuraSound::tickFor,
                 VacpackHandAnimator::triggerShoot);
         com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = com.pryuan.mcslime.McSlimeClientBridge::playDervishSound;
-        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = com.pryuan.mcslime.McSlimeClientBridge::tickGordoAura;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onComputeFogColor);
@@ -126,6 +132,23 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.ArchipelagoFog::onRenderFog);   // route A island haze (terrain session)
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
+        // Rainbow Fields GPU grass blades (scan on chunk build, upload before the frame, draw in the solid pass)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassBladePipeline::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onLevelUnload);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -209,6 +232,9 @@ public class McSlimeClient {
         com.pryuan.mcslime.client.render.SRChickenRenderer.ADULT_LAYERS.forEach((variant, layer) ->
                 event.registerLayerDefinition(layer,
                         () -> com.pryuan.mcslime.client.render.SRChickenRenderer.SRAdultChickenModel.createLayer(variant)));
+        com.pryuan.mcslime.client.render.SRChickenRenderer.CHICK_LAYERS.forEach((variant, layer) ->
+                event.registerLayerDefinition(layer,
+                        () -> com.pryuan.mcslime.client.render.SRChickenRenderer.createChickLayer(variant)));
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -269,6 +295,10 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.INCINERATOR.get(),
                 com.pryuan.mcslime.client.render.IncineratorRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.TREASURE_POD.get(),
+                com.pryuan.mcslime.client.render.TreasurePodRenderer::new
         );
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
@@ -358,7 +388,10 @@ public class McSlimeClient {
         invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
+        WeatherSkyClient.onClientTick();
+        WeatherAudioClient.onClientTick();
         ZoneAmbienceClient.onClientTick();
+        ZoneMusicClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));

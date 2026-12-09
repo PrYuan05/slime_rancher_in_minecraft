@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/ember_teal_grass"
-    }
+    "": [
+      {
+        "model": "mcslime:block/ember_teal_grass"
+      },
+      {
+        "model": "mcslime:block/ember_teal_grass_v1"
+      },
+      {
+        "model": "mcslime:block/ember_teal_grass_v2"
+      },
+      {
+        "model": "mcslime:block/ember_teal_grass_v3"
+      }
+    ]
   }
 }

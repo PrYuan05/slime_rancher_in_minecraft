@@ -11,7 +11,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -111,7 +110,7 @@ public final class LabyrinthDimension {
         } else {
             player.setPos(destVec.x, destVec.y, destVec.z);
         }
-        labLevel.playSound(null, safePos, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.7F, 1.1F);
+        labLevel.playSound(null, safePos, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 0.95F);
         labLevel.sendParticles(ParticleTypes.END_ROD, destVec.x, destVec.y + 1.0, destVec.z, 24, 0.5, 0.7, 0.5, 0.06);
         return true;
     }

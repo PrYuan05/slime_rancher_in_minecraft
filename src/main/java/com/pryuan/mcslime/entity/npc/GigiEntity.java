@@ -7,7 +7,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -83,7 +82,7 @@ public class GigiEntity extends PathfinderMob {
             if (!sp.addItem(matrix)) {
                 sl.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(sl, sp.getX(), sp.getY() + 0.5, sp.getZ(), matrix));
             }
-            sl.playSound(null, blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 1.0F, 1.35F);
+            sl.playSound(null, blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.GIGI_AWARD.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
             sl.sendParticles(ParticleTypes.GLOW, getX(), getY() + 1.2, getZ(), 28, 0.45, 0.5, 0.45, 0.05);
             sendChat(sp, Component.translatable("dialogue.mcslime.gigi.nullifier_unlocked"));
             com.pryuan.mcslime.network.SyncProgressionPayload.syncToAll(sl);

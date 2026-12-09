@@ -48,6 +48,15 @@
     "mcslime:ss_blue_rock",
     "mcslime:ss_cyan_rock",
     "mcslime:ss_white_rock",
-    "mcslime:ss_star_glow"
+    "mcslime:ss_star_glow",
+    "mcslime:ss_ruin_stone",
+    "mcslime:ss_ruin_stone_pale",
+    "mcslime:ss_ruin_stone_rose",
+    "mcslime:ss_ruin_seam",
+    "mcslime:ss_ruin_carving",
+    "mcslime:ss_sandstone",
+    "mcslime:ss_sandstone_amber",
+    "mcslime:ss_sandstone_rose",
+    "mcslime:ss_cave_rock"
   ]
 }

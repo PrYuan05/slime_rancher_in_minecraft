@@ -6,7 +6,6 @@ import com.pryuan.mcslime.registry.McSlimeParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -79,13 +78,13 @@ public class CrystalSpikeBlock extends Block implements EntityBlock {
         }
     }
 
-    /** 碎掉：晶光粒子＋紫水晶碎裂聲，直接移除（不掉落）。 */
+    /** 碎掉：晶光粒子＋SR2 晶體碎裂聲，直接移除（不掉落）。 */
     public static boolean shatter(ServerLevel level, BlockPos pos) {
         if (!level.getBlockState(pos).is(McSlimeBlocks.CRYSTAL_SPIKE.get())) return false;
         level.removeBlock(pos, false);
         level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5,
                 10, 0.25, 0.2, 0.25, 0.02);
-        level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 0.9F, 1.1F + level.getRandom().nextFloat() * 0.2F);
+        level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.CRYSTAL_SPIKE_SHATTER.get(), SoundSource.BLOCKS, 0.9F, 0.95F + level.getRandom().nextFloat() * 0.15F);
         return true;
     }
 
@@ -108,7 +107,7 @@ public class CrystalSpikeBlock extends Block implements EntityBlock {
                 if (!spike.canSurvive(level, q)) continue;
                 level.setBlock(q, spike, 3);
                 level.sendParticles(McSlimeParticles.CRYSTAL_GLINT.get(), q.getX() + 0.5, q.getY() + 0.2, q.getZ() + 0.5, 6, 0.2, 0.15, 0.2, 0);
-                level.playSound(null, q, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
+                level.playSound(null, q, com.pryuan.mcslime.registry.McSlimeSounds.SLIME_CRYSTAL_FORM.get(), SoundSource.BLOCKS, 0.7F, 1.1F);
                 return true;
             }
         }

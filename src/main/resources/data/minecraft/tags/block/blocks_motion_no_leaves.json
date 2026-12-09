@@ -81,6 +81,18 @@
     "mcslime:ss_star_glow",
     "mcslime:plort_collector",
     "mcslime:auto_feeder",
-    "mcslime:slime_music_box"
+    "mcslime:slime_music_box",
+    "mcslime:ss_ruin_stone",
+    "mcslime:ss_ruin_stone_pale",
+    "mcslime:ss_ruin_stone_rose",
+    "mcslime:ss_ruin_seam",
+    "mcslime:ss_ruin_carving",
+    "mcslime:pb_frost_shrub",
+    "mcslime:ss_golden_sand",
+    "mcslime:ss_sandstone",
+    "mcslime:ss_sandstone_amber",
+    "mcslime:ss_sandstone_rose",
+    "mcslime:ss_cave_rock",
+    "mcslime:ss_rift_seal"
   ]
 }

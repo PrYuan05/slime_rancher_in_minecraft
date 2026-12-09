@@ -11,7 +11,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,6 +59,7 @@ public class HomePortalBlockEntity extends BlockEntity {
             if (dest == null) dest = sl.getServer().overworld();
             BlockPos target = to == null ? PLATEAU_SPOT : to.pos().above();
             dest.getChunk(target.getX() >> 4, target.getZ() >> 4);
+            sl.playSound(null, pos.above(), McSlimeSounds.TELEPORTER_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             if (sp.connection != null && !sp.isFakePlayer()) {
                 sp.teleportTo(dest, target.getX() + 0.5, target.getY() + 0.1, target.getZ() + 0.5, Set.of(), sp.getYRot(), sp.getXRot(), false);
             } else {
@@ -66,7 +67,7 @@ public class HomePortalBlockEntity extends BlockEntity {
             }
             sp.fallDistance = 0.0F;
             PortalNetwork.arrived(sp, now);
-            dest.playSound(null, target, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.25F);
+            dest.playSound(null, target, McSlimeSounds.TELEPORTER_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         }
     }
 

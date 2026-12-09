@@ -324,10 +324,12 @@ public final class McSlimeNetwork {
         }
     }
 
-    public record SyncWeatherPayload(String weatherId, int remainingTicks) implements CustomPacketPayload {
+    /** The weather of the zone the player stands in: pattern id, current intensity (0-3) and ticks left. */
+    public record SyncWeatherPayload(String weatherId, int intensity, int remainingTicks) implements CustomPacketPayload {
         public static final Type<SyncWeatherPayload> TYPE = new Type<>(McSlimeMod.id("sync_weather"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncWeatherPayload> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, SyncWeatherPayload::weatherId,
+                ByteBufCodecs.VAR_INT, SyncWeatherPayload::intensity,
                 ByteBufCodecs.VAR_INT, SyncWeatherPayload::remainingTicks,
                 SyncWeatherPayload::new);
 
@@ -335,15 +337,25 @@ public final class McSlimeNetwork {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public static void syncWeather(ServerLevel level, String weatherId, int remainingTicks) {
-        var payload = new SyncWeatherPayload(weatherId, remainingTicks);
-        for (ServerPlayer sp : level.players()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, payload);
-        }
+    /** A weather change worth a popup: the message key, the pattern and its intensity (for the icon and arrows). */
+    public record WeatherAlertPayload(String messageKey, String weatherId, int intensity) implements CustomPacketPayload {
+        public static final Type<WeatherAlertPayload> TYPE = new Type<>(McSlimeMod.id("weather_alert"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, WeatherAlertPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, WeatherAlertPayload::messageKey,
+                ByteBufCodecs.STRING_UTF8, WeatherAlertPayload::weatherId,
+                ByteBufCodecs.VAR_INT, WeatherAlertPayload::intensity,
+                WeatherAlertPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public static void syncWeatherToPlayer(ServerPlayer player, String weatherId, int remainingTicks) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new SyncWeatherPayload(weatherId, remainingTicks));
+    public static void sendWeatherAlert(ServerPlayer player, String messageKey, String weatherId, int intensity) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new WeatherAlertPayload(messageKey, weatherId, intensity));
+    }
+
+    public static void syncWeatherToPlayer(ServerPlayer player, String weatherId, int intensity, int remainingTicks) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new SyncWeatherPayload(weatherId, intensity, remainingTicks));
     }
 
     public static void syncCorralZonesToPlayer(ServerPlayer player) {
@@ -360,8 +372,11 @@ public final class McSlimeNetwork {
             ctx.enqueueWork(() -> com.pryuan.mcslime.client.render.CorralZoneClientCache.setZones(payload.zones()));
         });
 
+        registrar.playToClient(WeatherAlertPayload.TYPE, WeatherAlertPayload.STREAM_CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> com.pryuan.mcslime.client.WeatherAlertClient.show(payload.messageKey(), payload.weatherId(), payload.intensity())));
+
         registrar.playToClient(SyncWeatherPayload.TYPE, SyncWeatherPayload.STREAM_CODEC, (payload, ctx) -> {
-            ctx.enqueueWork(() -> com.pryuan.mcslime.client.McSlimeHudOverlay.setWeatherHud(payload.weatherId(), payload.remainingTicks()));
+            ctx.enqueueWork(() -> com.pryuan.mcslime.client.McSlimeHudOverlay.setWeatherHud(payload.weatherId(), payload.intensity(), payload.remainingTicks()));
         });
 
         registrar.playToServer(RanchToolPayload.TYPE, RanchToolPayload.STREAM_CODEC, (payload, ctx) -> {

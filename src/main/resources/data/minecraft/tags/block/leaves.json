@@ -9,12 +9,14 @@
     "mcslime:pomegranite_leaves",
     "mcslime:prickle_pear_leaves",
     "mcslime:starlight_pink_leaves",
+    "mcslime:starlight_violet_leaves",
     "mcslime:starlight_blue_leaves",
     "mcslime:ember_cypress_leaves",
     "mcslime:redwood_leaves",
     "mcslime:aurora_pine_leaves",
     "mcslime:rf_cypress_leaves",
     "mcslime:rf_bonsai_leaves",
-    "mcslime:ev_palm_leaves"
+    "mcslime:ev_palm_leaves",
+    "mcslime:pb_spire_leaves"
   ]
 }

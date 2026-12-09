@@ -58,7 +58,14 @@ public enum Mat {
     // the north canyon's emerald palm fronds
     EV_PALM_LEAVES,
     // Starlight Strand reshape: the giant wall's glow stones and the violet spiral shrooms
-    SS_STAR_GLOW, SS_SPIRAL_SHROOM(false);
+    SS_STAR_GLOW, SS_SPIRAL_SHROOM(false),
+    // Starlight Strand: the Grey Labyrinth wall's huge smooth stones (three tones and the seam between stones)
+    SS_RUIN, SS_RUIN_PALE, SS_RUIN_ROSE, SS_RUIN_SEAM, SS_RUIN_CARVING,
+    // each island's own blocks where it used to borrow another island's (worldgen_block_audit.md): Starlight's tufts,
+    // golden north sand and sandstone bands and sea-cave rock; Powderfall's spire leaves, oasis shrub and flower;
+    // Rainbow Fields' bonsai and cypress trunks
+    SS_PINK_TUFT(false), SS_BLUE_TUFT(false), SS_DUNE_TUFT(false), SS_GOLD_SAND, SS_SANDSTONE, SS_SANDSTONE_AMBER,
+    SS_SANDSTONE_ROSE, SS_CAVE_ROCK, PB_SPIRE_LEAVES, PB_FROST_SHRUB, PB_FROST_FLOWER(false), RF_BONSAI_LOG, RF_CYPRESS_LOG;
 
     private final boolean solid;
 

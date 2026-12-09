@@ -3,6 +3,7 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeItems;
+import com.pryuan.mcslime.registry.McSlimeParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -34,7 +36,7 @@ import java.util.Locale;
  * Looks up {@code mcslime:chests/treasure_pod_<tier>} first (datapack-customizable via DataGen)
  * and falls back cleanly to tier-scaled toys, plorts, and Emerald Pouch coins.
  */
-public class TreasurePodBlock extends Block {
+public class TreasurePodBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public enum PodTier {
         GREEN(8, 12),
         BLUE(16, 16),
@@ -58,9 +60,34 @@ public class TreasurePodBlock extends Block {
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.core.Direction> FACING =
             net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
 
+    /** True while the pod plays its opening; the block model is hidden and {@code TreasurePodRenderer} animates it. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty OPENING =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("opening");
+
+    /** Burst confetti colour per tier (green / blue / purple pods). */
+    private static final int[] TIER_COLORS = {0x7CE85A, 0x5CC8FF, 0xC07CFF};
+
     public TreasurePodBlock(Properties properties) {
-        super(properties.strength(2.5F).noOcclusion());
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.SOUTH));
+        super(properties.strength(2.5F).noOcclusion().sound(net.minecraft.world.level.block.SoundType.METAL));   // hit / break / step: metal shell
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.SOUTH).setValue(OPENING, false));
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TreasurePodBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (!state.getValue(OPENING) || type != com.pryuan.mcslime.registry.McSlimeBlockEntities.TREASURE_POD.get()) return null;
+        if (level.isClientSide()) return (lvl, pos, st, be) -> { if (be instanceof TreasurePodBlockEntity pod) pod.clientTick(); };
+        return (lvl, pos, st, be) -> { if (be instanceof TreasurePodBlockEntity pod) pod.serverTick((ServerLevel) lvl); };
+    }
+
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return state.getValue(OPENING) ? net.minecraft.world.level.block.RenderShape.INVISIBLE : net.minecraft.world.level.block.RenderShape.MODEL;
     }
 
     public static PodTier tierForBiome(String biomePath) {
@@ -84,7 +111,7 @@ public class TreasurePodBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, OPENING);
     }
 
     @Override
@@ -113,50 +140,74 @@ public class TreasurePodBlock extends Block {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
+    /** Starts the opening: the latch clicks with SR2's open sound and the loot comes out at the burst, 3.1 s later. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (state.getValue(OPENING)) return InteractionResult.CONSUME;
         if (level instanceof ServerLevel serverLevel) {
-            RandomSource rng = serverLevel.getRandom();
-            String biomePath = serverLevel.getBiome(pos).unwrapKey()
-                    .map(k -> k.identifier().getPath()).orElse("plains");
-            PodTier tier = tierForBiome(biomePath);
+            serverLevel.setBlock(pos, state.setValue(OPENING, true), Block.UPDATE_ALL);
+            if (serverLevel.getBlockEntity(pos) instanceof TreasurePodBlockEntity pod) pod.openTicks = 0;
+            openers.put(pos.immutable(), player.getUUID());
+            serverLevel.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.TREASURE_POD_OPEN.get(),
+                    SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        return InteractionResult.SUCCESS;
+    }
 
-            LootTable table = serverLevel.getServer().reloadableRegistries().getLootTable(tier.lootTableKey());
-            LootParams params = new LootParams.Builder(serverLevel)
-                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-                    .withOptionalParameter(LootContextParams.THIS_ENTITY, player)
-                    .create(LootContextParamSets.CHEST);
-            List<ItemStack> drops = table.getRandomItems(params);
+    /** Who opened each pod still mid-animation (the burst pays them the emeralds). */
+    private static final java.util.Map<BlockPos, java.util.UUID> openers = new java.util.concurrent.ConcurrentHashMap<>();
 
-            if (!drops.isEmpty()) {
-                for (ItemStack drop : drops) {
-                    popResource(serverLevel, pos, drop);
-                }
-            } else {
-                List<Item> lootPool = new ArrayList<>();
-                McSlimeItems.getAllToyItems().forEach(t -> lootPool.add(t.get()));
-                Item reward = lootPool.get(rng.nextInt(lootPool.size()));
-                popResource(serverLevel, pos, new ItemStack(reward));
-                Item plort = switch (tier) {
-                    case GREEN -> McSlimeItems.HONEY_PLORT.get();
-                    case BLUE -> McSlimeItems.ANGLER_PLORT.get();
-                    case PURPLE -> McSlimeItems.CRYSTAL_PLORT.get();
-                };
-                popResource(serverLevel, pos, new ItemStack(plort, 2 + tier.ordinal() + rng.nextInt(3)));
-            }
+    /** The burst: loot flies out in an arc, confetti in the tier colour, and the pod is gone. */
+    void burst(ServerLevel serverLevel, BlockPos pos, BlockState state) {
+        RandomSource rng = serverLevel.getRandom();
+        java.util.UUID who = openers.remove(pos);
+        Player player = who == null ? null : serverLevel.getPlayerByUUID(who);
+        if (player == null) player = serverLevel.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8.0D, false);
+        String biomePath = serverLevel.getBiome(pos).unwrapKey()
+                .map(k -> k.identifier().getPath()).orElse("plains");
+        PodTier tier = tierForBiome(biomePath);
 
+        serverLevel.removeBlock(pos, false);
+
+        LootTable table = serverLevel.getServer().reloadableRegistries().getLootTable(tier.lootTableKey());
+        LootParams.Builder pb = new LootParams.Builder(serverLevel).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos));
+        if (player != null) pb.withOptionalParameter(LootContextParams.THIS_ENTITY, player);
+        List<ItemStack> drops = table.getRandomItems(pb.create(LootContextParamSets.CHEST));
+        if (drops.isEmpty()) {
+            List<Item> lootPool = new ArrayList<>();
+            McSlimeItems.getAllToyItems().forEach(t -> lootPool.add(t.get()));
+            drops = new ArrayList<>();
+            drops.add(new ItemStack(lootPool.get(rng.nextInt(lootPool.size()))));
+            Item plort = switch (tier) {
+                case GREEN -> McSlimeItems.HONEY_PLORT.get();
+                case BLUE -> McSlimeItems.ANGLER_PLORT.get();
+                case PURPLE -> McSlimeItems.CRYSTAL_PLORT.get();
+            };
+            drops.add(new ItemStack(plort, 2 + tier.ordinal() + rng.nextInt(3)));
+        }
+        for (ItemStack drop : drops) {
+            net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(serverLevel,
+                    pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, drop);
+            double a = rng.nextDouble() * Math.PI * 2.0;
+            item.setDeltaMovement(Math.cos(a) * 0.12, 0.38 + rng.nextDouble() * 0.12, Math.sin(a) * 0.12);
+            item.setDefaultPickUpDelay();
+            serverLevel.addFreshEntity(item);
+        }
+
+        double x = pos.getX() + 0.5, y = pos.getY() + 0.8, z = pos.getZ() + 0.5;
+        serverLevel.sendParticles(McSlimeParticles.SHOCKWAVE.get(), x, pos.getY() + 0.1, z, 1, 0, 0, 0, 0);
+        serverLevel.sendParticles(new net.minecraft.core.particles.DustParticleOptions(TIER_COLORS[tier.ordinal()], 1.6F),
+                x, y, z, 40, 0.5, 0.6, 0.5, 0.0);
+        serverLevel.sendParticles(McSlimeParticles.GLOW.get(), x, y, z, 24, 0.3, 0.4, 0.3, 0.12);
+        serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y, z, 14, 0.5, 0.5, 0.5, 0.06);
+        serverLevel.sendParticles(ParticleTypes.POOF, x, pos.getY() + 0.3, z, 3, 0.3, 0.1, 0.3, 0.02);
+
+        if (player != null) {
             int bonusEmeralds = tier.minEmeralds + rng.nextInt(tier.emeraldSpread);
             player.getData(McSlimeAttachments.EMERALD_POUCH).deposit(bonusEmeralds);
             player.syncData(McSlimeAttachments.EMERALD_POUCH);
-
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
-                    18, 0.4, 0.4, 0.4, 0.06);
-            serverLevel.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.TREASURE_POD_OPEN.get(),
-                    SoundSource.BLOCKS, 0.90F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.pod.opened")
                     .append(" [" + tier.name() + "] (+" + bonusEmeralds + " Emeralds)"));
-            serverLevel.removeBlock(pos, false);
         }
-        return InteractionResult.SUCCESS;
     }
 }

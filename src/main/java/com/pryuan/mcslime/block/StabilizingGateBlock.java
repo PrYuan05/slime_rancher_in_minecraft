@@ -5,7 +5,6 @@ import com.pryuan.mcslime.registry.McSlimeItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -59,7 +58,7 @@ public class StabilizingGateBlock extends Block {
         }
 
         if (changed) {
-            sl.playSound(null, itemEntity.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.4F);
+            sl.playSound(null, itemEntity.blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.STABILIZING_GATE_STABILIZE.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             sl.sendParticles(ParticleTypes.END_ROD,
                     itemEntity.getX(), itemEntity.getY() + 0.3, itemEntity.getZ(),
                     14, 0.25, 0.25, 0.25, 0.05);

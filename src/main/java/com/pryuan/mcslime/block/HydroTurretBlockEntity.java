@@ -6,7 +6,6 @@ import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -64,7 +63,7 @@ public class HydroTurretBlockEntity extends BlockEntity {
                     muzzle.x + diff.x * f, muzzle.y + diff.y * f, muzzle.z + diff.z * f,
                     2, 0.08, 0.08, 0.08, 0.02);
         }
-        sl.playSound(null, pos, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS, 0.65F, 1.25F);
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.HYDRO_TURRET_FIRE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
 
         Vec3 push = diff.normalize();
         target.setDeltaMovement(target.getDeltaMovement().add(push.x * 0.45, 0.25, push.z * 0.45));

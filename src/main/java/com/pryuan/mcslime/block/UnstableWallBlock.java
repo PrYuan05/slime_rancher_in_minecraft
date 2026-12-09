@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -63,7 +62,7 @@ public class UnstableWallBlock extends Block {
                     p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
                     6, 0.3, 0.3, 0.3, 0.04);
         }
-        level.playSound(null, start, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0F, 0.85F);
+        level.playSound(null, start, com.pryuan.mcslime.registry.McSlimeSounds.UNSTABLE_WALL_CRUMBLE.get(), SoundSource.BLOCKS, 1.0F, 0.95F);
         return visited.size();
     }
 }

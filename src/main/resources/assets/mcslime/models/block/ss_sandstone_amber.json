@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mcslime:block/ss_sandstone_amber_top",
+    "side": "mcslime:block/ss_sandstone_amber",
+    "particle": "mcslime:block/ss_sandstone_amber"
+  }
+}

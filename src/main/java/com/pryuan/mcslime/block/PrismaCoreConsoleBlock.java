@@ -16,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -81,7 +80,7 @@ public class PrismaCoreConsoleBlock extends Block {
         }
         if (restartBattle) {
             PurificationBattleManager.restartChallenge(sl);
-            sl.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.9F, 0.9F);
+            sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.PRISMA_BARRIER_START.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
             return;
         }
         boolean next = !data.isManualReplayDisruption();
@@ -90,7 +89,7 @@ public class PrismaCoreConsoleBlock extends Block {
             data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, 12000);
             SyncDisruptionPayload.broadcastToLabyrinth(sl);
         }
-        sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, next ? 1.3F : 0.85F);
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.ENERGY_LINK_CONNECT.get(), SoundSource.BLOCKS, 0.9F, next ? 1.1F : 0.8F);
         if (sp.connection != null && !sp.isFakePlayer()) {
             sp.sendOverlayMessage(Component.translatable(next
                     ? "message.mcslime.console_replay_on"
