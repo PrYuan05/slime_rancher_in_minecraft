@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -144,7 +144,7 @@ public final class StageCaptureHelper {
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
-                    || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE)) {
+                    || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -343,7 +343,9 @@ public final class StageCaptureHelper {
         } else if ("ev_reshape".equals(CAPTURE_STAGE)) {
             tickStageEvReshape(mc, server, t);       // terrain session: Ember Valley reshape (MCSLIME_CAPTURE_STAGE=ev_reshape)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
-            tickStageSsReshape(mc, server, t);       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
+            tickStageSsReshape(mc, server, t);
+        } else if ("pb_ctm".equals(CAPTURE_STAGE)) {
+            tickStagePbCtm(mc, server, t);           // terrain session: Powderfall connected textures (MCSLIME_CAPTURE_STAGE=pb_ctm)       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -6486,5 +6488,41 @@ public final class StageCaptureHelper {
         McSlimeMod.LOGGER.info("[StageCapture] Grabbing screenshot {}", filename);
         Screenshot.grab(mc.gameDirectory, filename, mc.gameRenderer.mainRenderTarget(), 1,
                 msg -> McSlimeMod.LOGGER.info("[StageCapture] Saved {}: {}", filename, msg.getString()));
+    }
+
+    // 地形 session：粉雪崖方塊連接＋隨機材質的多機位（MCSLIME_CAPTURE_STAGE=pb_ctm）。
+    // 降落坡、溫泉綠洲、往北的冰川與山頂（ArchipelagoTerrain：降落 z≈-1220、綠洲 (0,-1450)、山頂 (8,-1720)）。
+    private static final String[] PBC_NAMES = {"slope_aerial", "landing_eye", "oasis_rim", "toward_glaciers", "summit_cliff",
+            "summit_north", "east_aerial", "far_glaciers"};
+
+    private static void tickStagePbCtm(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 40) rfrAim(server, 0.5, 175, -1150.5, 0.5, 90, -1450.5);   // let the first view's chunks render
+        if (t < 400) return;
+        int i = (t - 400) / EVR_STEP, local = (t - 400) % EVR_STEP;
+        if (i >= PBC_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            switch (i) {
+                case 0 -> rfrAim(server, 0.5, 175, -1150.5, 0.5, 90, -1450.5);
+                case 1 -> evrAt(server, 0, -1240, 2.2, 0, -1320, 6);
+                case 2 -> evrAt(server, -40, -1380, 3, 0, -1450, 0);
+                case 3 -> evrAt(server, 60, -1500, 3, 8, -1600, 10);
+                case 4 -> evrAt(server, -60, -1640, 3, 8, -1720, 20);
+                case 5 -> evrAt(server, 8, -1700, 4, 8, -1800, 0);
+                case 6 -> rfrAim(server, 150.5, 190, -1450.5, 8.5, 110, -1720.5);
+                case 7 -> evrAt(server, 30, -1900, 3, 0, -2000, 10);
+                default -> { }
+            }
+        }
+        if (local == EVR_STEP - 20) grab(mc, "pb_ctm_" + String.format("%02d", i + 1) + "_" + PBC_NAMES[i] + ".png");
     }
 }
