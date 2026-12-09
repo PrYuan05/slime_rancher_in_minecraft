@@ -502,6 +502,60 @@ public final class McSlimeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_LIGHTNING = register("weather.mcslime.lightning");
     public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_POLLEN_GROW = register("weather.mcslime.pollen_grow");
 
+    /** SR2 footsteps, jumps and landings by ground material, keyed "step.grass", "jump.stone", "land_heavy.snow"... */
+    private static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> FOOTSTEPS = new java.util.HashMap<>();
+    static {
+        FOOTSTEPS.put("step.grass", register("player.mcslime.step.grass"));
+        FOOTSTEPS.put("step.foliage", register("player.mcslime.step.foliage"));
+        FOOTSTEPS.put("step.dirt", register("player.mcslime.step.dirt"));
+        FOOTSTEPS.put("step.stone", register("player.mcslime.step.stone"));
+        FOOTSTEPS.put("step.glass", register("player.mcslime.step.glass"));
+        FOOTSTEPS.put("step.metal", register("player.mcslime.step.metal"));
+        FOOTSTEPS.put("step.snow", register("player.mcslime.step.snow"));
+        FOOTSTEPS.put("step.quilt", register("player.mcslime.step.quilt"));
+        FOOTSTEPS.put("step.moss", register("player.mcslime.step.moss"));
+        FOOTSTEPS.put("step.honey", register("player.mcslime.step.honey"));
+        FOOTSTEPS.put("jump.foliage", register("player.mcslime.jump.foliage"));
+        FOOTSTEPS.put("jump.dirt", register("player.mcslime.jump.dirt"));
+        FOOTSTEPS.put("jump.stone", register("player.mcslime.jump.stone"));
+        FOOTSTEPS.put("jump.glass", register("player.mcslime.jump.glass"));
+        FOOTSTEPS.put("jump.metal", register("player.mcslime.jump.metal"));
+        FOOTSTEPS.put("jump.snow", register("player.mcslime.jump.snow"));
+        FOOTSTEPS.put("jump.quilt", register("player.mcslime.jump.quilt"));
+        FOOTSTEPS.put("jump.moss", register("player.mcslime.jump.moss"));
+        FOOTSTEPS.put("jump.honey", register("player.mcslime.jump.honey"));
+        FOOTSTEPS.put("land.foliage", register("player.mcslime.land.foliage"));
+        FOOTSTEPS.put("land.dirt", register("player.mcslime.land.dirt"));
+        FOOTSTEPS.put("land.honey", register("player.mcslime.land.honey"));
+        FOOTSTEPS.put("land.stone", register("player.mcslime.land.stone"));
+        FOOTSTEPS.put("land.glass", register("player.mcslime.land.glass"));
+        FOOTSTEPS.put("land.metal", register("player.mcslime.land.metal"));
+        FOOTSTEPS.put("land.snow", register("player.mcslime.land.snow"));
+        FOOTSTEPS.put("land.quilt", register("player.mcslime.land.quilt"));
+        FOOTSTEPS.put("land.moss", register("player.mcslime.land.moss"));
+        FOOTSTEPS.put("land_heavy.foliage", register("player.mcslime.land_heavy.foliage"));
+        FOOTSTEPS.put("land_heavy.dirt", register("player.mcslime.land_heavy.dirt"));
+        FOOTSTEPS.put("land_heavy.stone", register("player.mcslime.land_heavy.stone"));
+        FOOTSTEPS.put("land_heavy.glass", register("player.mcslime.land_heavy.glass"));
+        FOOTSTEPS.put("land_heavy.metal", register("player.mcslime.land_heavy.metal"));
+        FOOTSTEPS.put("land_heavy.snow", register("player.mcslime.land_heavy.snow"));
+        FOOTSTEPS.put("land_heavy.quilt", register("player.mcslime.land_heavy.quilt"));
+        FOOTSTEPS.put("land_heavy.moss", register("player.mcslime.land_heavy.moss"));
+        FOOTSTEPS.put("land_heavy.honey", register("player.mcslime.land_heavy.honey"));
+    }
+
+    /** The SR2 player sound for a kind ("step", "jump", "land", "land_heavy") and material, or null if SR2 has none. */
+    public static SoundEvent footstep(String kind, String material) {
+        DeferredHolder<SoundEvent, SoundEvent> h = FOOTSTEPS.get(kind + "." + material);
+        return h == null ? null : h.get();
+    }
+
+    /** SR2 environment emitters: waterfall / lava fall loops, cave drips, lava bursts. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_WATERFALL = register("ambient.mcslime.waterfall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_LAVA_FALL = register("ambient.mcslime.lava_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_CAVE_DRIP = register("ambient.mcslime.cave_drip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_LAVA_BURST = register("ambient.mcslime.lava_burst");
+
     /** SR2 zone themes keyed by {@link com.pryuan.mcslime.client.IslandZones#musicTrack}. */
     private static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> ZONE_MUSIC = new java.util.HashMap<>();
     static {
