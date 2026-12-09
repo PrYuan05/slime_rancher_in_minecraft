@@ -1,7 +1,58 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/sr2_soft_rock"
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "tiles": [
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_0"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_1"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_2"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_3"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_4"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_5"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_6"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_7"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_8"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_9"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_10"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_11"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_12"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_13"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_14"
+        },
+        {
+          "model": "mcslime:block/ctm/sr2_soft_rock_15"
+        }
+      ]
     }
   }
 }

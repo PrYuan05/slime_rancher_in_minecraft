@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/sr2_soil"
-    }
+    "": [
+      {
+        "model": "mcslime:block/sr2_soil"
+      },
+      {
+        "model": "mcslime:block/sr2_soil_v1"
+      },
+      {
+        "model": "mcslime:block/sr2_soil_v2"
+      },
+      {
+        "model": "mcslime:block/sr2_soil_v3"
+      }
+    ]
   }
 }
