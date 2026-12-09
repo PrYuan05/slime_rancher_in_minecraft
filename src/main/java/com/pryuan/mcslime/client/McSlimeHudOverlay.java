@@ -27,7 +27,15 @@ public final class McSlimeHudOverlay {
         return activeWeatherId;
     }
 
-    public static void setWeatherHud(String weatherId, int remainingTicks) {
+    /** Intensity 0-3 of the synced weather (SR2's blue / yellow / orange arrows). */
+    public static int weatherIntensity() {
+        return weatherIntensity;
+    }
+
+    private static volatile int weatherIntensity = 0;
+
+    public static void setWeatherHud(String weatherId, int intensity, int remainingTicks) {
+        weatherIntensity = Math.clamp(intensity, 0, 3);
         activeWeatherId = (weatherId == null || weatherId.isBlank()) ? "clear" : weatherId;
         weatherRemainingTicks = Math.max(0, remainingTicks);
     }
@@ -255,6 +263,9 @@ public final class McSlimeHudOverlay {
             case "storm" -> 0xFF9B72FF;
             case "aurora" -> 0xFF4CE6D6;
             case "slimefall" -> 0xFFFF7AA8;
+            case "rain" -> 0xFF5C9DFF;
+            case "wind" -> 0xFFB8E6D0;
+            case "snow" -> 0xFFE8F4FF;
             default -> 0xFFD6C391;
         };
         int bx = 8, by = 8, size = 24;
@@ -264,6 +275,22 @@ public final class McSlimeHudOverlay {
         Identifier tex = McSlimeMod.id("textures/gui/weather/" + id + ".png");
         if (mc.getResourceManager().getResource(tex).isPresent()) {
             gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, bx + 4, by + 4, 0.0F, 0.0F, 16, 16, 16, 16);
+        } else {
+            String glyph = id.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+            gui.text(mc.font, glyph, bx + (size - mc.font.width(glyph)) / 2, by + 8, accent, false);
+        }
+        // SR2 strength arrows: one per level, blue / yellow / orange
+        int lvl = weatherIntensity;
+        if (lvl > 0) {
+            int arrowCol = lvl >= 3 ? 0xFFFF8A2A : lvl == 2 ? 0xFFFFD23C : 0xFF4FA8FF;
+            int ax = bx + size + 4;
+            for (int i = 0; i < lvl; i++) {
+                int ay = by + size - 6 - i * 7;
+                for (int row = 0; row < 3; row++) {
+                    gui.fill(ax + 2 - row, ay + row, ax + 3 + row, ay + row + 1, arrowCol);
+                }
+                gui.fill(ax + 1, ay + 3, ax + 4, ay + 5, arrowCol);
+            }
         }
         // Only show countdown when weather is almost ending (<= 15 seconds = 300 ticks)
         int rem = weatherRemainingTicks;

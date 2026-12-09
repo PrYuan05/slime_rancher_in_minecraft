@@ -352,10 +352,16 @@ public final class McSlimeEvents {
                                 .then(net.minecraft.commands.Commands.literal("status")
                                         .executes(ctx -> {
                                             ServerLevel sl = ctx.getSource().getLevel();
-                                            var data = com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl);
-                                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                                    "SR2 Weather: " + data.getCurrentWeather().getId()
-                                                            + " (" + (data.getRemainingTicks() / 20) + "s left)"), false);
+                                            var data = com.pryuan.mcslime.world.SlimeWeatherSavedData.get(sl.getServer().overworld());
+                                            StringBuilder sb = new StringBuilder("SR2 Weather:");
+                                            for (String z : com.pryuan.mcslime.world.IslandZone.WEATHER_ZONES) {
+                                                var w = data.zone(z);
+                                                sb.append("\n ").append(z).append(": ").append(w.type.getId())
+                                                        .append(" lv").append(com.pryuan.mcslime.world.SlimeWeatherManager.currentIntensity(w))
+                                                        .append("/").append(w.intensity)
+                                                        .append(" (").append(w.remainingTicks / 20).append("s left)");
+                                            }
+                                            ctx.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
                                             return 1;
                                         }))
                                 .then(net.minecraft.commands.Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
@@ -363,14 +369,10 @@ public final class McSlimeEvents {
                                                 java.util.Arrays.stream(com.pryuan.mcslime.world.SlimeWeatherType.values())
                                                         .map(com.pryuan.mcslime.world.SlimeWeatherType::getId),
                                                 builder))
-                                        .executes(ctx -> {
-                                            ServerLevel sl = ctx.getSource().getLevel().getServer().overworld();
-                                            String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type");
-                                            var type = com.pryuan.mcslime.world.SlimeWeatherType.byId(raw);
-                                            com.pryuan.mcslime.world.SlimeWeatherManager.applyWeather(sl, type, 4800);
-                                            ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather to " + type.getId()), true);
-                                            return 1;
-                                        })))
+                                        .executes(ctx -> setZoneWeatherCommand(ctx, 3))
+                                        .then(net.minecraft.commands.Commands.argument("intensity", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                                                .executes(ctx -> setZoneWeatherCommand(ctx,
+                                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "intensity"))))))
                         .then(net.minecraft.commands.Commands.literal("terrainkit")
                                 .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                                 .then(net.minecraft.commands.Commands.argument("zone", com.mojang.brigadier.arguments.StringArgumentType.word())
@@ -556,5 +558,19 @@ public final class McSlimeEvents {
                 break;
             }
         }
+    }
+
+    /** /mcslime weather &lt;type&gt; [intensity]: sets the caller's zone (Rainbow Fields from the console). */
+    private static int setZoneWeatherCommand(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx, int intensity) {
+        ServerLevel sl = ctx.getSource().getLevel().getServer().overworld();
+        String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type");
+        var type = com.pryuan.mcslime.world.SlimeWeatherType.byId(raw);
+        String zone = ctx.getSource().getEntity() instanceof ServerPlayer sp && sp.level() == sl
+                ? com.pryuan.mcslime.world.SlimeWeatherManager.weatherZoneOf(sp) : null;
+        if (zone == null) zone = com.pryuan.mcslime.world.IslandZone.RAINBOW_FIELDS;
+        com.pryuan.mcslime.world.SlimeWeatherManager.applyZoneWeather(sl, zone, type, intensity, 4800);
+        String z = zone;
+        ctx.getSource().sendSuccess(() -> Component.literal("Set SR2 Weather in " + z + " to " + type.getId() + " lv" + intensity), true);
+        return 1;
     }
 }

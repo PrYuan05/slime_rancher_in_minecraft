@@ -31,14 +31,7 @@ public final class IslandZones {
 
     /** Zone of an mcslime biome path: one of the zone constants, {@link #SLIME_SEA}, or null. */
     public static String zoneOf(String biomePath) {
-        if (biomePath == null) return null;
-        if (biomePath.startsWith(RAINBOW_FIELDS)) return RAINBOW_FIELDS;
-        if (biomePath.startsWith(EMBER_VALLEY)) return EMBER_VALLEY;
-        if (biomePath.startsWith(STARLIGHT_STRAND)) return STARLIGHT_STRAND;
-        if (biomePath.startsWith(POWDERFALL_BLUFFS)) return POWDERFALL_BLUFFS;
-        if (biomePath.startsWith("labyrinth") || biomePath.startsWith(GREY_LABYRINTH)) return GREY_LABYRINTH;
-        if (biomePath.startsWith(SLIME_SEA)) return SLIME_SEA;
-        return null;
+        return com.pryuan.mcslime.world.IslandZone.zoneOf(biomePath);
     }
 
     /**
