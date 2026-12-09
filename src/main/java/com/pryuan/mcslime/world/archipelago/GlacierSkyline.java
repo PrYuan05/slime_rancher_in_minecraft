@@ -52,6 +52,22 @@ public record GlacierSkyline() implements Feature {
                         level.setBlock(p.set(x, y, z), state(pal.get(col[i]), col[i], shape[i]), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         any = true;
                     }
+                    // chiseled ice stands on the ground: where a monolith column ends above a terrace step or a dip,
+                    // carry the ice down to the first solid block (up to FOOTING deep; deeper gaps are intended
+                    // overhangs, such as the twin peaks' leaning prisms)
+                    int low = 0;
+                    while (low < col.length && col[low] == null) low++;
+                    if (low < col.length && col[low] == Mat.MONOLITH_ICE) {
+                        BlockState fill = pal.get(Mat.MONOLITH_ICE);
+                        int top = ArchipelagoTerrain.BASE_Y + t.minY + low - 1, y = top;
+                        while (y > minY && top - y < FOOTING && openBelow(level.getBlockState(p.set(x, y, z)))) y--;
+                        if (top - y < FOOTING) {
+                            for (int fy = top; fy > y; fy--) {
+                                level.setBlock(p.set(x, fy, z), fill, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                                any = true;
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -74,6 +90,14 @@ public record GlacierSkyline() implements Feature {
             }
         }
         return any;
+    }
+
+    /** How far a monolith column is carried down to meet the ground. */
+    private static final int FOOTING = 16;
+
+    /** Air, a fluid or something soft (snow layer, grass, flowers) the footing may replace. */
+    private static boolean openBelow(BlockState st) {
+        return st.isAir() || !st.getFluidState().isEmpty() || st.canBeReplaced();
     }
 
     private static final net.minecraft.core.Direction[] FACING = {net.minecraft.core.Direction.NORTH,
