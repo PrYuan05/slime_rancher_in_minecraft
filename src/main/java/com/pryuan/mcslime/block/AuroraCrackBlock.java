@@ -30,8 +30,14 @@ public class AuroraCrackBlock extends Block {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         long t = Math.floorMod(level.getOverworldClockTime(), 24000L);
-        if (t < 12500L || t > 23500L || random.nextInt(4) != 0) return;
-        level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 0.15,
-                pos.getZ() + random.nextDouble(), 0.0, 0.015 + random.nextDouble() * 0.02, 0.0);
+        if (t < 12500L || t > 23500L) return;
+        for (int k = 0; k < 2; k++) {
+            level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 0.15,
+                    pos.getZ() + random.nextDouble(), 0.0, 0.02 + random.nextDouble() * 0.03, 0.0);
+        }
+        if (random.nextInt(3) == 0) {   // now and then a slow, larger puff
+            level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5,
+                    (random.nextDouble() - 0.5) * 0.01, 0.025, (random.nextDouble() - 0.5) * 0.01);
+        }
     }
 }

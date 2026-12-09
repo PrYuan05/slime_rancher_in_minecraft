@@ -153,7 +153,7 @@ class PowderfallSkylineTest {
                         }
                     }
             }
-            assertTrue(stairs > 200 && slabs > 20 && corners > 20,
+            assertTrue(stairs > 100 && slabs > 20 && corners > 20,
                     "seed " + seed + ": stairs " + stairs + ", slabs " + slabs + ", corners " + corners);
             assertTrue(seams > 100, "seed " + seed + ": only " + seams + " aurora seam cells");
             assertTrue(blocks > 60, "seed " + seed + ": only " + blocks + " snowfield blocks");

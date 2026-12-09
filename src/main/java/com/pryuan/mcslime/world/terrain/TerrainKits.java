@@ -2471,14 +2471,14 @@ public final class TerrainKits {
         public PowderfallBluffs withSkyline() {
             skyline.clear();
             skylinePines.clear();
-            SplittableRandom rnd = new SplittableRandom(seed ^ 0x5C1A11EL);
+            // each piece draws from its own stream, so reshaping one never moves the others
             double floor = Math.floor(oasisFloor(oasisX, oasisZ));
-            waveArch(rnd, oasisX - oasisRx * 1.12 - 32, oasisZ - 18, floor);
+            waveArch(pieceRandom(1), oasisX - oasisRx * 1.12 - 32, oasisZ - 18, floor);
             double fx = oasisX + oasisRx * 1.12 + 12, fz = oasisZ + 28;
-            fang(rnd, fx, fz, Math.floor(plain(fx, fz)));
-            ribArch(rnd, fx - 58, fz - 14);
-            peaks(rnd);
-            terraces(rnd);
+            fang(pieceRandom(2), fx, fz, Math.floor(plain(fx, fz)));
+            ribArch(pieceRandom(3), fx - 58, fz - 14);
+            peaks(pieceRandom(4));
+            terraces(pieceRandom(5));
             snowfieldBlocks();
             near.clear();
             for (IceSculpture q : skyline) {
@@ -2487,6 +2487,10 @@ public final class TerrainKits {
                         near.computeIfAbsent(((long) cx << 32) ^ (cz & 0xffffffffL), k -> new ArrayList<>()).add(q);
             }
             return this;
+        }
+
+        private SplittableRandom pieceRandom(int piece) {
+            return new SplittableRandom(seed ^ 0x5C1A11EL ^ piece * 0x9E3779B97F4A7C15L);
         }
 
         /** Skyline pieces by the 16x16 cells their boxes touch: a quick "is something built here" lookup. */
