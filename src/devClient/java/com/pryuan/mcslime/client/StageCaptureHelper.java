@@ -2002,59 +2002,63 @@ public final class StageCaptureHelper {
     }
 
     // Partner：真空槍吸物品進槍（不進背包）、吸方塊、HUD 卡片在原版快捷欄上方，-Dmcslime.captureStage=review_vacblock
+    /** Overworld zone biomes the ambience / music stage visits (current sub-biome names). */
+    private static final String[] AMB_BIOMES = {"rainbow_fields", "starlight_strand_blue", "ember_valley_basin", "powderfall_bluffs"};
+    private static final BlockPos[] ambBiomePos = new BlockPos[AMB_BIOMES.length];
+    /** Stage plan: {kind, arg, ticks}. kind 0 = zone surface (arg = AMB_BIOMES index), 1 = zone 0 underground,
+     *  2 = zone 0 surface at night, 3 = Grey Labyrinth spot (arg = LAB_SPOTS index), 4 = back to the overworld zone surface. */
+    private static final int[][] AMB_PLAN = {{0, 0, 120}, {0, 1, 120}, {0, 2, 120}, {0, 3, 120}, {1, 0, 120}, {2, 0, 340}, {3, 2, 160}, {3, 4, 160}, {4, 0, 160}};
+
     /**
-     * Zone ambience check (real worldgen): visits each zone's surface, then goes 20 blocks underground, logging
-     * {@link ZoneAmbienceClient#debugState()} so the cross-fades between zone beds and the underground bed show up.
+     * Zone ambience + zone music check (real worldgen): visits each zone's surface, goes underground, waits out a
+     * night switch, then visits two Grey Labyrinth sub-zones, logging {@link ZoneAmbienceClient#debugState()} and
+     * {@link ZoneMusicClient#debugState()} so the cross-fades show up.
      */
     private static void tickStageAmbience(Minecraft mc, IntegratedServer server, int t) {
-        final int step = 100;
         if (t == 5) server.execute(() -> {
             server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
             ServerLevel level = server.overworld();
-            for (int i = 0; i < REAL_BIOMES.length; i++) {
-                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, McSlimeMod.id(REAL_BIOMES[i]));
+            for (int i = 0; i < AMB_BIOMES.length; i++) {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, McSlimeMod.id(AMB_BIOMES[i]));
                 var found = level.findClosestBiome3d(h -> h.is(key), BlockPos.ZERO.atY(64), 6400, 32, 64);
-                realBiomePos[i] = found == null ? null : found.getFirst();
-                McSlimeMod.LOGGER.info("[Ambience] {} -> {}", REAL_BIOMES[i], realBiomePos[i]);
+                ambBiomePos[i] = found == null ? null : found.getFirst();
+                McSlimeMod.LOGGER.info("[Ambience] {} -> {}", AMB_BIOMES[i], ambBiomePos[i]);
             }
         });
         if (t < 20) return;
-        int i = (t - 20) / step;
-        int local = (t - 20) % step;
-        if (i > REAL_BIOMES.length) {
+        int i = 0, local = t - 20;
+        while (i < AMB_PLAN.length && local >= AMB_PLAN[i][2]) local -= AMB_PLAN[i++][2];
+        if (i >= AMB_PLAN.length) {
             mc.stop();
             return;
         }
+        final int kind = AMB_PLAN[i][0], arg = AMB_PLAN[i][1];
         if (local == 0) {
-            // 0..4: surface of each zone; 5: back in the first zone, 20 blocks under its surface
-            int idx = i < REAL_BIOMES.length ? i : 0;
-            BlockPos at = realBiomePos[idx];
-            if (at == null) return;
-            boolean under = i == REAL_BIOMES.length;
-            server.execute(() -> {
-                ServerLevel level = server.overworld();
-                level.getChunk(at.getX() >> 4, at.getZ() >> 4);   // generate it first
-                // Scan for the real top block: the archipelago kit writes terrain after the heightmap is built.
-                int top = level.getMaxY();
-                while (top > level.getMinY() && level.getBlockState(new BlockPos(at.getX(), top, at.getZ())).isAir()) top--;
-                double y = under ? top - 20 : top + 2;
-                setCamera(server, at.getX() + 0.5, y, at.getZ() + 0.5, 0.0F, 10.0F);
-                McSlimeMod.LOGGER.info("[Ambience] t={} go {} {} at y={}", t, REAL_BIOMES[idx], under ? "UNDERGROUND" : "surface", y);
-            });
-        }
-        if (local % 10 == 5) McSlimeMod.LOGGER.info("[Ambience] t={} {}", t, ZoneAmbienceClient.debugState());
-        if (local == 60) server.execute(() -> {
-            ServerLevel level = server.overworld();
-            BlockPos eye = BlockPos.containing(server.getPlayerList().getPlayers().getFirst().getEyePosition());
-            StringBuilder col = new StringBuilder();
-            for (int dy = 0; dy <= 40; dy++) {
-                var st = level.getBlockState(eye.above(dy));
-                if (!st.isAir()) col.append(" +").append(dy).append('=').append(st.getBlock().getDescriptionId());
+            if (kind == 3) {
+                int x = LAB_SPOTS[arg][0], z = LAB_SPOTS[arg][1];
+                server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "execute in mcslime:grey_labyrinth run tp @a " + x + " 170 " + (z + 50) + " 180 30"));
+                McSlimeMod.LOGGER.info("[Ambience] t={} go labyrinth {}", t, LAB_NAMES[arg]);
+            } else {
+                BlockPos at = ambBiomePos[arg];
+                if (at == null) return;
+                server.execute(() -> {
+                    if (kind == 2) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 18000");
+                    if (kind == 4) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                            "execute in minecraft:overworld run tp @a " + at.getX() + " 200 " + at.getZ());
+                    ServerLevel level = server.overworld();
+                    level.getChunk(at.getX() >> 4, at.getZ() >> 4);   // generate it first
+                    // Scan for the real top block: the archipelago kit writes terrain after the heightmap is built.
+                    int top = level.getMaxY();
+                    while (top > level.getMinY() && level.getBlockState(new BlockPos(at.getX(), top, at.getZ())).isAir()) top--;
+                    double y = kind == 1 ? top - 20 : top + 2;
+                    setCamera(server, at.getX() + 0.5, y, at.getZ() + 0.5, 0.0F, 10.0F);
+                    McSlimeMod.LOGGER.info("[Ambience] t={} go {} {} at y={}", t, AMB_BIOMES[arg], kind == 1 ? "UNDERGROUND" : kind == 2 ? "NIGHT" : kind == 4 ? "RETURN" : "surface", y);
+                });
             }
-            McSlimeMod.LOGGER.info("[Ambience] t={} eye={} sky={} biome={} above:{}", t, eye,
-                    level.getBrightness(net.minecraft.world.level.LightLayer.SKY, eye),
-                    level.getBiome(eye).unwrapKey().map(k -> k.identifier().toString()).orElse("?"), col);
-        });
+        }
+        if (local % 10 == 5) McSlimeMod.LOGGER.info("[Ambience] t={} {} | {}", t, ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
     }
 
     /** Live suction-hum instance (captured from the sound listener) and its last logged state. */

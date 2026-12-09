@@ -100,6 +100,7 @@ public class McSlimeClient {
                         com.pryuan.mcslime.client.render.PlortOutlineSpecialRenderer.Unbaked.MAP_CODEC);
         });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
@@ -354,6 +355,7 @@ public class McSlimeClient {
         VacpackHandAnimator.onClientTick();
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
         ZoneAmbienceClient.onClientTick();
+        ZoneMusicClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
