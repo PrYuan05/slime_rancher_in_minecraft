@@ -110,6 +110,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacpack(server));
             } else if ("review_chickens".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioAllChickens(server));
+            } else if ("review_hen".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioHen(server));
             } else if ("review_toys".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioToys(server));
             } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
@@ -223,6 +225,8 @@ public final class StageCaptureHelper {
             tickStageVacpack(mc, server, t);
         } else if ("review_chickens".equals(CAPTURE_STAGE)) {
             tickStageAllChickens(mc, server, t);
+        } else if ("review_hen".equals(CAPTURE_STAGE)) {
+            tickStageHen(mc, server, t);
         } else if ("review_toys".equals(CAPTURE_STAGE)) {
             tickStageToys(mc, server, t);
         } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
@@ -2457,6 +2461,53 @@ public final class StageCaptureHelper {
         } else if (t == 192) {
             grab(mc, "chickens_thundercluck_close.png");
         } else if (t == 200) {
+            mc.stop();
+        }
+    }
+
+    // 雞雞的 SR2 圓胖模型審核：雞雞在中間，後面放舊模型的公雞和粉紅史萊姆比大小（MCSLIME_CAPTURE_STAGE=review_hen）
+    private static void setupStudioHen(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        spawnReviewChicken(level, com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, 0.0, 0.0);
+        spawnReviewChicken(level, com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO, 1.4, -2.5);
+        BaseSlimeEntity pink = McSlimeEntities.PINK_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        if (pink != null) {
+            pink.setExpression(SlimeExpression.HAPPY);
+            pink.setPos(-0.9, groundY, -2.0);
+            pink.setNoAi(true);
+            pink.setYRot(0.0F); pink.setYBodyRot(0.0F); pink.setYHeadRot(0.0F);
+            level.addFreshEntity(pink);
+        }
+        sceneBuilt = true;
+    }
+
+    private static void tickStageHen(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY - 1.15, 3.0, 180.0F, 5.0F);
+        } else if (t == 42) {
+            grab(mc, "hen_front.png");
+        } else if (t == 48) {
+            setCamera(server, 2.3, groundY - 1.1, 2.3, 135.0F, 8.0F);
+        } else if (t == 72) {
+            grab(mc, "hen_3q.png");
+        } else if (t == 78) {
+            setCamera(server, 2.6, groundY - 1.1, 0.5, 90.0F, 8.0F);
+        } else if (t == 102) {
+            grab(mc, "hen_side.png");
+        } else if (t == 108) {
+            setCamera(server, -1.05, groundY - 0.95, -1.05, -45.0F, 16.0F);
+        } else if (t == 132) {
+            grab(mc, "hen_back.png");
+        } else if (t == 138) {
+            setCamera(server, 0.5, groundY - 0.6, 4.6, 180.0F, 12.0F);
+        } else if (t == 162) {
+            grab(mc, "hen_with_others.png");
+        } else if (t == 170) {
             mc.stop();
         }
     }

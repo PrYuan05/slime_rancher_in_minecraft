@@ -64,6 +64,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         public static LayerDefinition createRoostroLayer() { return createLayer(SRChickenEntity.ROOSTRO); }
 
         public static LayerDefinition createLayer(String variant) {
+            if (SRRoundHenModel.ROUND.contains(variant)) return SRRoundHenModel.createLayer(variant);
             MeshDefinition mesh = AdultChickenModel.createBaseChickenModel();
             PartDefinition root = mesh.getRoot();
             PartDefinition head = root.getChild("head");
@@ -155,14 +156,87 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         }
     }
 
+    /**
+     * SR2-shaped round hen: one plump feather ball (head merged into the body, no neck), short legs,
+     * a big comb leaning forward, a fan tail and wing patches on the sides. Built from stacked boxes so the
+     * silhouette reads round from every side; every box is 16 texels per block on a 64x64 texture.
+     * Keeps the vanilla part names so ChickenModel walks the legs and flaps the wings; the head only turns a
+     * little because it is part of the body.
+     * UV map (64x64): body core 0,0 / body wide 0,17 / body long 0,30 / top 0,47 / bottom 28,47 / head 36,0 /
+     * comb plane 36,11 / wattle plane 48,11 / beak 54,11 / tail side plane 36,24 / tail back plane 50,36 /
+     * wing plane 50,24 / leg 48,19 / foot 54,15. Texture: docs/art_spec_v7/chickens/paint_round_hen.py.
+     */
+    public static class SRRoundHenModel extends AdultChickenModel {
+        public static final java.util.Set<String> ROUND = java.util.Set.of(SRChickenEntity.HEN_HEN);
+        private static final float HEAD_TURN = 0.35F;
+        private final ModelPart headPart;
+
+        public SRRoundHenModel(ModelPart root) {
+            super(root);
+            this.headPart = root.getChild("head");
+        }
+
+        @Override
+        public void setupAnim(ChickenRenderState state) {
+            super.setupAnim(state);
+            this.headPart.xRot *= HEAD_TURN;
+            this.headPart.yRot *= HEAD_TURN;
+        }
+
+        public static LayerDefinition createLayer(String variant) {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            // Body: a core box plus a wider, a longer, a top and a bottom slab = a rounded ball (y 12..21)
+            root.addOrReplaceChild("body", CubeListBuilder.create()
+                            .texOffs(0, 0).addBox(-4.0F, 13.0F, -5.0F, 8.0F, 7.0F, 10.0F)
+                            .texOffs(0, 17).addBox(-5.0F, 14.0F, -4.0F, 10.0F, 5.0F, 8.0F)
+                            .texOffs(0, 30).addBox(-3.0F, 14.0F, -6.0F, 6.0F, 5.0F, 12.0F)
+                            .texOffs(0, 47).addBox(-3.0F, 12.0F, -4.0F, 6.0F, 1.0F, 8.0F)
+                            .texOffs(28, 47).addBox(-3.0F, 20.0F, -4.0F, 6.0F, 1.0F, 8.0F),
+                    PartPose.ZERO);
+            // Head: the front-top of the ball (y 10..15, z -7..-2; its top runs on into the back), a little wider
+            // than the body core so the eyes wrap round its front corners, comb on top, beak and wattle in front
+            PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                            .texOffs(36, 0).addBox(-4.5F, -3.0F, -3.0F, 9.0F, 5.0F, 5.0F),
+                    PartPose.offset(0.0F, 13.0F, -4.0F));
+            head.addOrReplaceChild("beak", CubeListBuilder.create()
+                    .texOffs(54, 11).addBox(-1.0F, -1.0F, -5.0F, 2.0F, 2.0F, 2.0F), PartPose.ZERO);
+            // Thin parts are single planes (zero thickness, shape cut out in the texture), as vanilla does
+            // for thin things: comb and wattle stand in the middle (x = 0), wings lie just off the body sides.
+            head.addOrReplaceChild("red_thing", CubeListBuilder.create()
+                    .texOffs(48, 11).addBox(0.0F, 1.0F, -5.0F, 0.0F, 4.0F, 3.0F), PartPose.ZERO);
+            head.addOrReplaceChild("sr_comb", CubeListBuilder.create()
+                    .texOffs(36, 11).addBox(0.0F, -8.0F, -4.0F, 0.0F, 6.0F, 6.0F), PartPose.ZERO);
+            // Tail: a feather fan seen from the side, crossed with a fan seen from behind
+            root.addOrReplaceChild("sr_tail", CubeListBuilder.create()
+                            .texOffs(36, 24).addBox(0.0F, -8.0F, 0.0F, 0.0F, 8.0F, 7.0F)
+                            .texOffs(50, 36).addBox(-3.5F, -8.0F, 3.0F, 7.0F, 6.0F, 0.0F),
+                    PartPose.offset(0.0F, 14.0F, 3.5F));
+            // Wings: feather planes half a pixel off the body sides (flap around their top edge)
+            root.addOrReplaceChild("right_wing", CubeListBuilder.create()
+                    .texOffs(50, 24).addBox(0.0F, 0.0F, -3.5F, 0.0F, 5.0F, 7.0F), PartPose.offset(-5.5F, 14.0F, 0.5F));
+            root.addOrReplaceChild("left_wing", CubeListBuilder.create()
+                    .texOffs(50, 24).addBox(0.0F, 0.0F, -3.5F, 0.0F, 5.0F, 7.0F), PartPose.offset(5.5F, 14.0F, 0.5F));
+            // Legs: short orange legs with a foot (ground is y 24)
+            root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                    .texOffs(48, 19).addBox(-1.0F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                    .texOffs(54, 15).addBox(-1.5F, 2.0F, -2.0F, 2.0F, 1.0F, 3.0F), PartPose.offset(-1.5F, 21.0F, 0.5F));
+            root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                    .texOffs(48, 19).addBox(0.0F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                    .texOffs(54, 15).addBox(-0.5F, 2.0F, -2.0F, 2.0F, 1.0F, 3.0F), PartPose.offset(1.5F, 21.0F, 0.5F));
+            return LayerDefinition.create(mesh, 64, 64);
+        }
+    }
+
     private static final Identifier BABY_FALLBACK = McSlimeMod.id("textures/entity/chicken/chickadoo.png");
 
     private final Map<String, ChickenModel> adultModels = new LinkedHashMap<>();
     private final ChickenModel babyModel;
 
     public SRChickenRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new SRAdultChickenModel(ctx.bakeLayer(HEN_LAYER)), 0.30F);
-        ADULT_LAYERS.forEach((v, layer) -> adultModels.put(v, new SRAdultChickenModel(ctx.bakeLayer(layer))));
+        super(ctx, new SRRoundHenModel(ctx.bakeLayer(HEN_LAYER)), 0.30F);
+        ADULT_LAYERS.forEach((v, layer) -> adultModels.put(v, SRRoundHenModel.ROUND.contains(v)
+                ? new SRRoundHenModel(ctx.bakeLayer(layer)) : new SRAdultChickenModel(ctx.bakeLayer(layer))));
         this.babyModel = new BabyChickenModel(ctx.bakeLayer(ModelLayers.CHICKEN_BABY));
     }
 
