@@ -50,7 +50,9 @@ public enum Mat {
     // Starlight route A: the moondew flower (opens at night, one Moondew Nectar each)
     MOONDEW(false),
     // Rainbow Fields reshape: pink coral pillars (two tones), emerald cypress leaves, glowing blossom vines (hang in air)
-    RF_CORAL, RF_CORAL_LIGHT, RF_CYPRESS_LEAVES, RF_GLOW_VINE(false);
+    RF_CORAL, RF_CORAL_LIGHT, RF_CYPRESS_LEAVES, RF_GLOW_VINE(false),
+    // the giant bonsai's clumpy pink crown, and the vine's first segment that droops out of it
+    RF_BONSAI_LEAVES, RF_GLOW_VINE_TOP(false);
 
     private final boolean solid;
 

@@ -14,6 +14,14 @@
   80/20：80% 低飽和青綠細藤＋小葉，20% 奶油白／櫻花粉 2x2 小花（中心 1 px 最亮）。其餘透明。
   現實參照：紫藤花串、垂枝的鐵線蓮。原版基準：block/cave_vines（細藤寬度與花的比例），重畫成柔和繪本色。
 
+- rf_bonsai_leaves：高崖粉紅盆景巨樹的樹冠（取代共用的星光粉葉，那張是規則的菱格，平鋪後太平滑、太整齊）。
+  物理：一叢叢的櫻花葉簇，簇與簇之間有縫隙透光。10 個 2~3 px 半徑的不規則葉簇（環面無縫），每簇左上亮一階、右下暗一階，
+  簇間 1 px 深紫紅陰影縫，約 18% 鏤空；3 個 1~2 px 奶油白小花。色盤直接沿用星光粉葉的 7 階（深紫紅 → 淺粉），
+  與花藤同一家族。現實參照：日本垂枝櫻的花葉團。原版基準：block/cherry_leaves（簇的大小與鏤空比例）。
+- rf_glow_vine／rf_glow_vine_top：花藤改成和樹冠同一家族（玫瑰褐細藤、粉葉、奶油白發光小花），不再是青綠藤，
+  接到粉色樹冠時顏色不跳。最上面一節用 _top：上 7 列是和 rf_bonsai_leaves 同色盤、同畫法的下垂葉簇，往下收成 2 條藤，
+  讓花藤像是從樹冠裡垂出來，而不是貼在平平的樹冠底面。
+
 - rainbow_grass_side_overlay（重畫）：彩虹草方塊側面的草皮覆蓋層（灰階，遊戲依位置染彩虹色）。原本只蓋側面上 3 列，
   每個 1 格台階都露出一條棕土帶，整片緩坡就變成一圈圈直切等高線。改成草皮沿側面垂下 9~13 列（SR2 草坡的圓潤草簷），
   下緣做成參差的滴垂邊（相鄰 2~3 欄共用長度，照「左右像素短段共色」），越往下暗一階，最下一列是 1 px 次暗緩衝；
@@ -69,25 +77,88 @@ def hx(h: str):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+# the pink crown's palette (shared with starlight_pink_leaves): deep plum -> pale pink
+# bright like vanilla cherry_leaves (mostly light pinks): the deep plum only lines the gaps between clusters
+PINK = [(132, 56, 122), (190, 88, 142), (218, 118, 156), (234, 140, 166), (245, 165, 174), (250, 196, 190)]
+CREAM, CREAM_HI = (250, 226, 200), (255, 243, 226)
+STEM_D, STEM = (122, 58, 84), (160, 86, 112)   # rose-brown vine stems
+
+
+def clusters(im: Image.Image, spots, ymax=16, wrap=True):
+    """Irregular leaf clusters: each a blob of radius r, lit top-left (one step up), shaded bottom-right (one down)."""
+    for (cx, cy, r, base) in spots:
+        for dy in range(-r - 1, r + 2):
+            for dx in range(-r - 1, r + 2):
+                d = (dx * dx + dy * dy) ** 0.5
+                if d > r + 0.35 - 0.3 * ((dx * 7 + dy * 3) % 3 == 0):
+                    continue
+                x, y = cx + dx, cy + dy
+                if wrap:
+                    x, y = x % 16, y % 16
+                elif not (0 <= x < 16 and 0 <= y < ymax):
+                    continue
+                i = base + (1 if dx + dy <= -r + 1 else -1 if dx + dy >= r - 0.5 else 0)
+                im.putpixel((x, y), PINK[max(0, min(len(PINK) - 1, i))] + (255,))
+    return im
+
+
+def bonsai_leaves() -> Image.Image:
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    # shadow bed: most of the tile is deep leaf shade; clusters sit on it, ~18 % stays open
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), PINK[1] + (255,))
+    spots = [(2, 2, 2, 3), (9, 1, 2, 4), (13, 5, 2, 3), (5, 7, 3, 4), (11, 10, 2, 4),
+             (1, 11, 2, 3), (7, 13, 2, 3), (14, 14, 2, 4), (3, 4, 1, 4), (10, 6, 1, 3)]
+    clusters(im, spots)
+    # see-through gaps (~16 %, like cherry_leaves) in 1-3 px pockets where the clusters leave the dark bed showing
+    holes = [(5, 0), (6, 0), (15, 1), (0, 6), (1, 6), (8, 4), (8, 5), (15, 8), (14, 9), (4, 11), (5, 11),
+             (10, 13), (12, 15), (0, 15), (9, 8), (2, 14), (13, 12), (6, 15), (12, 3), (3, 9),
+             (7, 10), (15, 4), (11, 0), (4, 2), (14, 1), (1, 3), (8, 15), (13, 7), (6, 3), (10, 11),
+             (0, 9), (5, 13), (11, 6), (2, 8), (9, 12), (15, 11), (7, 1), (3, 15), (12, 9), (4, 6)]
+    for (x, y) in holes:
+        im.putpixel((x, y), (0, 0, 0, 0))
+    for (x, y) in ((6, 7), (12, 10), (2, 12)):
+        im.putpixel((x, y), CREAM_HI + (255,))
+        im.putpixel((x + 1, y), CREAM + (255,))
+    return im
+
+
+def strand(im, xs, y0, y1, leaves, blossoms):
+    for y in range(y0, y1):
+        im.putpixel((xs[y], y), (STEM_D if y % 3 == 0 else STEM) + (255,))
+    for y in leaves:
+        if y0 <= y < y1:
+            im.putpixel((xs[y] + (1 if y % 2 else -1), y), PINK[4] + (255,))
+    for y in blossoms:
+        if y0 <= y < y1 - 1:
+            x = xs[y] + (1 if y % 2 == 0 else -2)
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    im.putpixel((x + dx, y + dy), (CREAM if (dx + dy) else CREAM_HI) + (255,))
+
+
+XS_A = [6, 6, 6, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 6, 6, 6]
+XS_B = [10, 10, 10, 10, 9, 9, 9, 9, 10, 10, 10, 11, 11, 11, 10, 10]
+
+
 def vine() -> Image.Image:
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    stem_d, stem, leaf = hx('#2f7f72'), hx('#46a08a'), hx('#6cc3a2')
-    petal, petal_pink, heart = hx('#f6d9b4'), hx('#f4a9c8'), hx('#fff1dc')
-    # two strands wander down; each pixel row has one stem pixel, side leaves every few rows
-    for strand, xs in ((0, [6, 6, 6, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 6, 6, 6]), (1, [10, 10, 10, 10, 9, 9, 9, 9, 10, 10, 10, 11, 11, 11, 10, 10])):
-        for y, x in enumerate(xs):
-            if strand == 1 and y > 12:
-                break
-            im.putpixel((x, y), (stem if y % 3 else stem_d) + (255,))
-        for y in (2, 7, 11) if strand == 0 else (4, 9):
-            x = xs[y] + (1 if (y + strand) % 2 else -1)
-            im.putpixel((x, y), leaf + (255,))
-    # blossoms (2 x 2, one bright heart pixel), cream and cherry pink in turn
-    for (x, y, col) in ((4, 4, petal), (7, 12, petal_pink), (11, 6, petal_pink), (9, 14, petal)):
-        for dx in (0, 1):
-            for dy in (0, 1):
-                im.putpixel((x + dx, y + dy), col + (255,))
-        im.putpixel((x, y), heart + (255,))
+    strand(im, XS_A, 0, 16, (2, 7, 11), (4, 12))
+    strand(im, XS_B, 0, 13, (4, 9), (6,))
+    return im
+
+
+def vine_top() -> Image.Image:
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    # drooping leaf clusters from the crown: wide at the top row, narrowing by row 7
+    for y in range(0, 3):
+        for x in range(2 + y, 14 - y):
+            if (x * 3 + y * 7) % 11 != 0:
+                im.putpixel((x, y), PINK[1] + (255,))
+    clusters(im, [(4, 1, 2, 3), (9, 1, 2, 4), (13, 2, 1, 3), (6, 4, 2, 4), (10, 5, 1, 3)], ymax=8, wrap=False)
+    strand(im, XS_A, 6, 16, (8, 11), (12,))
+    strand(im, XS_B, 6, 13, (9,), (9,))
     return im
 
 
@@ -121,6 +192,8 @@ def build() -> dict[str, Image.Image]:
     out['rf_coral_rock_light'], _ = rf.surface('calcite', '#f8bfd6', 0.78, 0.96, (11, 3), n=6, warm=8.0, cold=12.0, cold_target=320.0)
     out['rf_cypress_leaves'] = leaves()
     out['rf_glow_vine'] = vine()
+    out['rf_glow_vine_top'] = vine_top()
+    out['rf_bonsai_leaves'] = bonsai_leaves()
     out['rainbow_grass_side_overlay'] = grass_side_overlay()
     return out
 

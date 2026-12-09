@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "mcslime:block/rf_glow_vine_top"
+  },
+  "render_type": "minecraft:cutout"
+}

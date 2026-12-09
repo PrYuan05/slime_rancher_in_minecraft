@@ -798,7 +798,8 @@ public final class TerrainKits {
                 if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2) return;
                 int y = s.top(x, z);
                 if (y > 0 && s.get(x, y, z) == Mat.GRASS) {
-                    s.stamp(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), Mat.RF_CYPRESS_LEAVES, false);
+                    s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), 41, 0.55),
+                            Mat.RF_CYPRESS_LEAVES, false);
                 }
             }
         }
@@ -850,24 +851,34 @@ public final class TerrainKits {
             double w = 2.1 + 0.15 * (h - 10), cx = x + 0.5, cz = z + 0.5;
             Shape belly = Shape.ellipsoid(cx, y + 1 + h * 0.3, cz, w, h * 0.28, w);
             Shape cone = Shape.spike(cx, y + 1 + h * 0.32, cz, cx, y + 1 + h, cz, w * 0.9, 1.3, 4, 0.05, 0);
-            s.stamp(Shape.wobble(belly, n2, 3, 0.25), Mat.RF_CYPRESS_LEAVES, false);
-            s.stamp(cone, Mat.RF_CYPRESS_LEAVES, false);
+            // ragged edges: sprigs and notches so the voxel teardrop has no flat faces or square shoulders
+            s.stamp(Shape.ragged(Shape.wobble(belly, n2, 3, 0.25), 42, 0.6), Mat.RF_CYPRESS_LEAVES, false);
+            s.stamp(Shape.ragged(cone, 43, 0.4), Mat.RF_CYPRESS_LEAVES, false);
         }
 
         /**
-         * A giant pink bonsai for the high cliffs: an S-curved trunk 9-13 tall, four or five flat cloud crowns 7-11
-         * wide, and strands of glowing blossom vines (2-6 long) hanging from the crowns' undersides.
+         * A giant pink bonsai for the high cliffs: an S-curved trunk 9-13 tall, four or five cloud pads 7-11 wide, and
+         * strands of glowing blossom vines (2-6 long) hanging from them. Pads fan out 4.5-7 blocks around the tip, each a little lower (an umbrella, not a pillar); each is a cluster of 6-9 small leaf puffs
+         * (radius 1.3-2.3) on an uneven footprint, some dropping a lobe below the rest, so the crown reads as clumps of
+         * blossom with a ragged underside rather than one smooth slab.
          */
         private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
             double[] tip = curvedTrunk(s, r, x, y, z, range(r, 9, 13), range(r, 3, 5), 0.9, Mat.POLARI_LOG);
-            int crowns = 4 + r.nextInt(2);
+            int pads = 4 + r.nextInt(2);
             double reach = 0;
-            for (int k = 0; k < crowns; k++) {
-                double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 2.5, 4.5);
-                double rx = range(r, 3.5, 5.5), rz = range(r, 3.5, 5.5);
-                reach = Math.max(reach, d + Math.max(rx, rz));
-                s.stamp(Shape.wobble(Shape.ellipsoid(tip[0] + Math.cos(a) * d, tip[1] - k * 0.9, tip[2] + Math.sin(a) * d,
-                        rx, range(r, 1.4, 2.0), rz), n2, 3, 0.4), Mat.SS_PINK_LEAVES, false);
+            for (int k = 0; k < pads; k++) {
+                double a = k * 2.399 + r.nextDouble() * 0.8, d = k == 0 ? 0 : range(r, 4.5, 7);
+                double px = tip[0] + Math.cos(a) * d, py = tip[1] - k * 0.8 + range(r, -0.6, 0.6), pz = tip[2] + Math.sin(a) * d;
+                double spread = range(r, 3, 4.6);
+                int puffs = 6 + r.nextInt(4);
+                for (int j = 0; j < puffs; j++) {
+                    double pa = j * 2.399 + r.nextDouble(), pd = j == 0 ? 0 : spread * Math.sqrt(r.nextDouble());
+                    double rad = range(r, 1.3, 2.3), drop = r.nextDouble() < 0.3 ? range(r, 0.8, 1.8) : range(r, -0.4, 0.6);
+                    double qx = px + Math.cos(pa) * pd, qz = pz + Math.sin(pa) * pd;
+                    reach = Math.max(reach, Math.hypot(qx - tip[0], qz - tip[2]) + rad);
+                    s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(qx, py - drop, qz, rad, rad * range(r, 0.65, 0.85), rad),
+                            n2, 2.5, 0.45), 44, 0.85), Mat.RF_BONSAI_LEAVES, false);   // ragged: leafy sprigs, no flat faces
+                }
             }
             // glowing blossom vines under the crowns: one strand in four columns, from the lowest leaf down into the air
             int ix = (int) Math.floor(tip[0]), iz = (int) Math.floor(tip[2]), iy = (int) Math.floor(tip[1]), rr = (int) Math.ceil(reach);
@@ -878,13 +889,13 @@ public final class TerrainKits {
                     int low = Integer.MIN_VALUE;
                     for (int vy = iy + 3; vy >= iy - 6; vy--) {
                         if (!s.inside(vx, vy, vz)) continue;
-                        if (s.get(vx, vy, vz) == Mat.SS_PINK_LEAVES) low = vy;
+                        if (s.get(vx, vy, vz) == Mat.RF_BONSAI_LEAVES) low = vy;
                         else if (low != Integer.MIN_VALUE) break;
                     }
                     if (low == Integer.MIN_VALUE) continue;
                     int len = 2 + (int) (hash(32, vx, vz) * 5);
                     for (int k = 1; k <= len && s.inside(vx, low - k, vz) && s.get(vx, low - k, vz) == Mat.AIR; k++) {
-                        s.set(vx, low - k, vz, Mat.RF_GLOW_VINE);
+                        s.set(vx, low - k, vz, k == 1 ? Mat.RF_GLOW_VINE_TOP : Mat.RF_GLOW_VINE);   // droops out of the leaves
                     }
                 }
             }

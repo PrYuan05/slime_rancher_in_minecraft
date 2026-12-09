@@ -490,6 +490,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> RF_CYPRESS_LEAVES = BLOCKS.registerSimpleBlock("rf_cypress_leaves",
             p -> p.mapColor(MapColor.EMERALD).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
                     .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<Block> RF_BONSAI_LEAVES = BLOCKS.registerSimpleBlock("rf_bonsai_leaves",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

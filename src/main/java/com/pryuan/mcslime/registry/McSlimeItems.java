@@ -467,6 +467,8 @@ public final class McSlimeItems {
 
     public static final DeferredItem<BlockItem> RF_CYPRESS_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("rf_cypress_leaves", McSlimeBlocks.RF_CYPRESS_LEAVES);
 
+    public static final DeferredItem<BlockItem> RF_BONSAI_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("rf_bonsai_leaves", McSlimeBlocks.RF_BONSAI_LEAVES);
+
     public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
 
     private McSlimeItems() {}

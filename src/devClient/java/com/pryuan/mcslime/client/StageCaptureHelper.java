@@ -5409,7 +5409,7 @@ public final class StageCaptureHelper {
             com.pryuan.mcslime.world.archipelago.SpawnPlateau.placeGuideBeacon(level);
             rfrCoral = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_CORAL_ROCK.get(), 0, 0, 210, 3);
             rfrCypress = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_CYPRESS_LEAVES.get(), 70, 70, 90, 2);
-            rfrVine = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_GLOW_VINE.get(), -230, -230, 110, 2);
+            rfrVine = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_GLOW_VINE.get(), -230, -230, 170, 3);
             McSlimeMod.LOGGER.info("[RfReshape] coral={} cypress={} vine={}", rfrCoral, rfrCypress, rfrVine);
         });
         if (t == 40) raLook(server, 0.5, 1.62, 22.5, 0.5, -40, 4);   // let the plateau's chunks render first
@@ -5431,8 +5431,8 @@ public final class StageCaptureHelper {
                 case 5, 6 -> {
                     if (i == 6) server.execute(() -> server.getCommands().performPrefixedCommand(
                             server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
-                    if (rfrVine != null) rfrAim(server, rfrVine.getX() + 12.5, rfrVine.getY() - 2, rfrVine.getZ() + 10.5,
-                            rfrVine.getX() + 0.5, rfrVine.getY() - 1, rfrVine.getZ() + 0.5);
+                    if (rfrVine != null) rfrAim(server, rfrVine.getX() + 13.5, rfrVine.getY() - 4, rfrVine.getZ() + 11.5,
+                            rfrVine.getX() + 0.5, rfrVine.getY() + 1, rfrVine.getZ() + 0.5);   // the crown's underside and the strands
                 }
                 case 7 -> {
                     server.execute(() -> server.getCommands().performPrefixedCommand(

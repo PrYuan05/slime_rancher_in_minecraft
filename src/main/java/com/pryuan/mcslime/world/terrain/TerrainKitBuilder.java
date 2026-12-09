@@ -192,6 +192,9 @@ public final class TerrainKitBuilder {
         m.put(Mat.RF_CORAL_LIGHT, McSlimeBlocks.RF_CORAL_ROCK_LIGHT.get().defaultBlockState());
         m.put(Mat.RF_CYPRESS_LEAVES, McSlimeBlocks.RF_CYPRESS_LEAVES.get().defaultBlockState());
         m.put(Mat.RF_GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());
+        m.put(Mat.RF_BONSAI_LEAVES, McSlimeBlocks.RF_BONSAI_LEAVES.get().defaultBlockState());
+        m.put(Mat.RF_GLOW_VINE_TOP, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.GlowVineBlock.TOP, true));
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());

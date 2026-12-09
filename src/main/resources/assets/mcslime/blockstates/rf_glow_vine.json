@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "top=false": {
       "model": "mcslime:block/rf_glow_vine"
+    },
+    "top=true": {
+      "model": "mcslime:block/rf_glow_vine_top"
     }
   }
 }
