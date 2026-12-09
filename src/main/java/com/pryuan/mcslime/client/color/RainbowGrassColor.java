@@ -11,11 +11,11 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * Route A Rainbow Fields grass tint (SR2 look): the meadow is teal first -- a soft teal-to-mint drift from two
- * octaves of quintic value noise -- and the rainbow only shows as broad, wavy washes of gold, pink and lavender
- * over about a quarter of the ground (25 % in a 400 x 400 sample). The washes follow a gently warped diagonal
- * wave (period about 96 blocks), fade in over 10+ blocks (neighbouring blocks differ by at most 13 per channel) and a 150-block mask leaves whole stretches plain teal. Samples world (x, z) only, so
- * neighbouring blocks, short grass and both halves of tall grass always match.
+ * Rainbow Fields grass tint (SR2 look, aligned with the official environment art): a smooth, wavy rainbow grass sea.
+ * Broad bands cycle mint -> cream gold -> cherry pink and back, one full cycle every ~50 blocks along a gently warped
+ * diagonal (each colour band 15-20 blocks across), and cover 65-75 % of the ground; the rest stays the meadow's
+ * teal so the colour washes read as waves rather than paint. Every channel changes by at most ~10 per block.
+ * Samples world (x, z) only, so neighbouring blocks, short grass and both halves of tall grass always match.
  */
 public final class RainbowGrassColor {
     public static final int DEFAULT_RGB = 0x3AA898;
@@ -23,14 +23,16 @@ public final class RainbowGrassColor {
 
     /** Teal base drift, dark to light. */
     private static final int TEAL_DARK = 0x2E9A8E, TEAL_LIGHT = 0x4DB8A4;
-    /** Wash colours, one per wave band in turn. */
+    /** The rainbow cycle, in order: mint, cream gold, cherry pink (then back to mint). */
     private static final int[] WASHES = {
-            0xF2C46B, // sunlit gold
-            0xF29BC4, // blossom pink
-            0xB9A3F0  // soft lavender
+            0x86DDB8, // mint
+            0xF1D48C, // cream gold
+            0xF2A2C4  // cherry pink
     };
-    /** At full strength a wash still keeps 20 % of the teal underneath. */
-    private static final double WASH_STRENGTH = 0.8;
+    /** At full strength a wash still keeps 15 % of the teal underneath. */
+    private static final double WASH_STRENGTH = 0.85;
+    /** Blocks per full mint -> gold -> pink cycle. */
+    private static final double PERIOD = 50.0;
 
     private static final double PRIMARY_SCALE = 1.0 / 44.0;
     private static final double SECONDARY_SCALE = 1.0 / 24.0;
@@ -47,20 +49,22 @@ public final class RainbowGrassColor {
         return 0xFF000000 | mix(teal, washColor(x, z), washWeight(x, z) * WASH_STRENGTH);
     }
 
-    /** 0 = plain teal, 1 = the middle of a rainbow wash. Above 0.5 on about 25 % of the ground. */
+    /** 0 = plain teal, 1 = full rainbow wash. Above 0.5 on 65-75 % of the ground. */
     public static double washWeight(int x, int z) {
-        double s = Math.sin(2.0 * Math.PI * wavePhase(x, z));
-        double mask = smoothstep(0.18, 0.48, valueNoise2D(x / 150.0 + 5.1, z / 150.0 - 3.3, 40692L));
-        return smoothstep(-0.6, 0.9, s) * mask;
+        return smoothstep(0.17, 0.49, valueNoise2D(x / 150.0 + 5.1, z / 150.0 - 3.3, 40692L));
     }
 
+    /** The rainbow colour at (x, z): mint -> cream gold -> cherry pink, blended smoothly across each band edge. */
     private static int washColor(int x, int z) {
-        return WASHES[Math.floorMod((int) Math.floor(wavePhase(x, z) + 0.25), WASHES.length)];
+        double p = wavePhase(x, z) * WASHES.length;
+        int i = (int) Math.floor(p);
+        double f = p - i;   // linear: the softest edge between two bands
+        return mix(WASHES[Math.floorMod(i, WASHES.length)], WASHES[Math.floorMod(i + 1, WASHES.length)], f);
     }
 
     private static double wavePhase(int x, int z) {
         double warp = valueNoise2D(x / 110.0, z / 110.0, 22695477L) * 0.8 + valueNoise2D(x / 28.0, z / 28.0, 69069L) * 0.2;
-        return (x * 0.6 + z * 0.8) / 96.0 + 0.6 * warp;
+        return (x * 0.6 + z * 0.8) / PERIOD + 0.6 * warp;
     }
 
     private static double smoothstep(double a, double b, double t) {

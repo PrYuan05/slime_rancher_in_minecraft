@@ -319,7 +319,15 @@ public final class TerrainKits {
         }
 
         double meadow(double x, double z) {
-            return sea + 6 + 3.5 * n.fbm(x, z, 70, 2) + 1.2 * n.fbm(x, z, 22, 1) + (laid ? hills(x, z) : 0);
+            return sea + 6 + 3.5 * n.fbm(x, z, 70, 2) + 1.2 * n.fbm(x, z, 22, 1) + hummocks(x, z) + (laid ? hills(x, z) : 0);
+        }
+
+        /**
+         * Rolling meadow hummocks (about 2 blocks, 18-block wavelength): long, even slopes voxelise into parallel
+         * one-block terraces that read as cut contour lines; hummocks curl them into short closed loops instead.
+         */
+        double hummocks(double x, double z) {
+            return 1.7 * n2.fbm(x + 600, z - 900, 18, 2);
         }
 
         /** 1 on the north-west highland, 0 elsewhere; a 40-block ramp between them keeps it walkable. */
@@ -418,7 +426,11 @@ public final class TerrainKits {
                 h = lerp(h, sea - 4, (1 - smoothstep(4, 10, rd)) * taper * smoothstep(0.8, 0.95, l) * keep);
             }
             double pd = plateauDist(x, z);
-            if (pd < PLATEAU_BLEND) h = lerp(plateauTop, h, smoothstep(PLATEAU_FLAT, PLATEAU_BLEND, pd));
+            if (pd < PLATEAU_BLEND + 12) {
+                // the blend ring wanders by up to 12 blocks (the flat floor inside PLATEAU_FLAT never moves)
+                double pw = pd + Math.max(0, pd - PLATEAU_FLAT) / (PLATEAU_BLEND - PLATEAU_FLAT) * 12 * n2.fbm(x + 41, z - 87, 34, 2);
+                h = lerp(plateauTop, h, smoothstep(PLATEAU_FLAT, PLATEAU_BLEND, pw));
+            }
             return h;
         }
 
@@ -449,9 +461,12 @@ public final class TerrainKits {
             void at(SplittableRandom r, double x, double y, double z, double rx, double ry, double rz, double yaw, boolean main);
         }
 
-        /** A rounded bread-loaf boulder: flat-ish top, soft sides, gently lumpy surface. */
+        /**
+         * A rounded bread-loaf boulder: a soft dome with a gently lumpy surface. Callers sink its centre below the
+         * ground so only the domed upper part shows; standing on its widest girth it would read as a straight wall.
+         */
         Shape loaf(double x, double y, double z, double rx, double ry, double rz, double yaw) {
-            return Shape.wobble(Shape.superquadric(x, y, z, rx, ry, rz, 2.4, 2.8, yaw, 0), n2, 16, 1.2);
+            return Shape.wobble(Shape.superquadric(x, y, z, rx, ry, rz, 2.1, 2.2, yaw, 0), n2, 16, 1.4);
         }
 
         /**
@@ -470,15 +485,15 @@ public final class TerrainKits {
                 scale *= 1 + 0.35 * high;
                 double baseY = Math.floor(ground(x, z));
                 for (int k = 0; k < count; k++) {
-                    double rx = range(r, 8, 15) * scale, rz = range(r, 6, 11) * scale, ry = range(r, 4.5, 9) * scale;
+                    double rx = range(r, 8, 15) * scale, rz = range(r, 6, 11) * scale, ry = range(r, 9, 15) * scale;
                     double off = k == 0 ? 0 : range(r, 0.5, 0.95) * Math.max(rx, rz);
                     double ang = a + k * range(r, 1.6, 2.6);
-                    double stack = r.nextDouble(), lift = range(r, -0.15, 0.25), yaw = r.nextDouble() * Math.PI;
+                    double stack = r.nextDouble(), lift = range(r, -0.56, -0.36), yaw = r.nextDouble() * Math.PI;
                     SplittableRandom rr = r.split();
                     double bx = x + Math.cos(ang) * off, bz = z + Math.sin(ang) * off;
                     if (!clear(bx, bz, Math.max(rx, rz)) || landAt(bx, bz) < 0.3) continue;
                     double gy = Math.min(baseY, Math.floor(ground(bx, bz)));
-                    double by = gy + ry * lift + (k > 0 && stack < 0.3 ? ry * 0.8 : 0);   // some loaves sit on the others
+                    double by = gy + ry * lift + (k > 0 && stack < 0.3 ? ry * 0.75 : 0);   // some loaves sit on the others
                     fn.at(rr, bx, by, bz, rx, ry, rz, yaw, k == 0);
                 }
             });
@@ -640,15 +655,23 @@ public final class TerrainKits {
             s.add(gate, capped(gate, grass, Mat.RF_SOIL, 0.8, this::rock), 0);
             // the highland's ancient ruins are no longer blobs of brick here: the arch kit builds them as real
             // architecture (gates, colonnades) at ruinSites() during decoration (world/archkit/ArchRuins)
-            // rounded sandstone pillars along the shore and in the shallows
-            forCells(s, 40, 10, 16, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.5) return;
-                for (int k = 0; k < 6; k++) {
-                    double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz, l = landAt(x, z);
-                    if (l < 0.12 || l > 0.4) continue;
-                    double top = sea + range(r, 3, 9), rad = range(r, 1.6, 2.6), bottom = sea - 5;
-                    Shape pillar = Shape.wobble(Shape.superquadric(x, (top + bottom) / 2, z, rad, (top - bottom) / 2, rad, 2, 4, 0, 0), n2, 4, 0.6);
-                    s.add(pillar, c -> band(n, c, 2, Mat.RF_SANDSTONE, Mat.RF_ROCK_BAND, Mat.RF_SANDSTONE), 0.5);
+            // pink coral pillars in clusters of 3-7 along the shore and in the shallows (SR2: the coast's pink coral
+            // stands), each a rounded column with pale bands; the tallest stands mid-cluster, the rest step down
+            forCells(s, 44, 10, 16, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.6) return;
+                for (int k = 0; k < 8; k++) {
+                    double x = ox + range(r, 8, sz - 8), z = oz + range(r, 8, sz - 8), l = landAt(x, z);
+                    if (l < 0.12 || l > 0.42 || !clear(x, z, 6)) continue;
+                    int count = 3 + r.nextInt(5);
+                    double tall = range(r, 9, 15);
+                    for (int j = 0; j < count; j++) {
+                        double a = j * 2.399 + r.nextDouble() * 0.6, d = j == 0 ? 0 : range(r, 4.5, 9);   // golden-angle spread: no two merge
+                        double px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+                        double top = sea + tall * (j == 0 ? 1 : range(r, 0.35, 0.8)), rad = range(r, 1.3, 2.2) * (j == 0 ? 1.3 : 1);
+                        double bottom = Math.min(sea - 4, Math.floor(ground(px, pz)) - 2);
+                        Shape pillar = Shape.wobble(Shape.superquadric(px, (top + bottom) / 2, pz, rad, (top - bottom) / 2, rad, 2, 5, 0, 0), n2, 4, 0.5);
+                        s.add(pillar, c -> band(n, c, 2, Mat.RF_CORAL, Mat.RF_CORAL, Mat.RF_CORAL_LIGHT), 0.6);
+                    }
                     return;
                 }
             });
@@ -668,19 +691,30 @@ public final class TerrainKits {
         private void plateau(Sculpt s) {
             Sculpt.Painter grass = c -> Mat.GRASS;
             SplittableRandom r = new SplittableRandom(seed ^ 0x5EEDA11L);
-            int count = 18;
+            // overlapping domes of uneven size (radial depth rz stays under 7 so the flat floor inside 32 stays open);
+            // each sits sunk to a third of its height, and one in three carries a smaller loaf on its shoulder
+            int count = 15;
             for (int i = 0; i < count; i++) {
-                double a = i * Math.PI * 2 / count + range(r, -0.06, 0.06);
-                double rx = range(r, 7, 9.5), ry = range(r, 4, 6.5), rz = range(r, 5, 6.5), rad = RIM_R + range(r, -1.5, 1.5);
-                if (nearAngle(a, GAPS, 0.27)) continue;
+                double a = i * Math.PI * 2 / count + range(r, -0.08, 0.08);
+                double big = r.nextDouble();
+                double rx = range(r, 7, 12) * (0.8 + 0.4 * big), ry = range(r, 9, 14) * (0.8 + 0.4 * big), rz = range(r, 5, 6.8);
+                double rad = RIM_R + range(r, -1, 3.5), top = r.nextDouble();
+                if (nearAngle(a, GAPS, 0.3)) continue;
                 double x = plateauX + Math.cos(a) * rad, z = plateauZ + Math.sin(a) * rad;
-                Shape b = loaf(x, plateauTop + ry * 0.2, z, rx, ry, rz, a + Math.PI / 2);
+                double cy = plateauTop - ry * range(r, 0.42, 0.56);
+                Shape b = loaf(x, cy, z, rx, ry, rz, a + Math.PI / 2);
                 s.add(b, capped(b, grass, Mat.RF_SOIL, 0.6, this::rock), 2.5);
+                if (top < 0.35) {
+                    double sa = a + range(r, -0.1, 0.1), sr = rad + range(r, 1.5, 3.5);
+                    Shape t = loaf(plateauX + Math.cos(sa) * sr, cy + ry * 0.75, plateauZ + Math.sin(sa) * sr,
+                            rx * 0.55, ry * 0.55, rz * 0.7, a + Math.PI / 2 + range(r, -0.5, 0.5));
+                    s.add(t, capped(t, grass, Mat.RF_SOIL, 0.6, this::rock), 1.5);
+                }
             }
             for (double a : NICHES) {
                 double x = plateauX + Math.cos(a) * NICHE_R, z = plateauZ + Math.sin(a) * NICHE_R;
                 // a solid boulder behind the niche, then a 5 wide, 6 high, 5 deep alcove opening toward the centre
-                Shape back = loaf(x + Math.cos(a) * 4, plateauTop + 2.5, z + Math.sin(a) * 4, 7, 8, 6, a + Math.PI / 2);
+                Shape back = loaf(x + Math.cos(a) * 5, plateauTop - 5.5, z + Math.sin(a) * 5, 9, 14, 7, a + Math.PI / 2);   // sunk: a dome, not a wall
                 s.add(back, capped(back, grass, Mat.RF_SOIL, 0.6, this::rock), 2);
                 s.carve(Shape.superquadric(x + Math.cos(a) * 0.5, plateauTop + 3, z + Math.sin(a) * 0.5, 2.6, 3, 3.0, 6, 4, a + Math.PI / 2, 0));
             }
@@ -716,7 +750,7 @@ public final class TerrainKits {
             loafs(s, (r, x, y, z, rx, ry, rz, yaw, main) -> {
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
                 double crown = r.nextDouble(), kind = r.nextDouble();
-                int h = 8 + r.nextInt(4);
+                int h = 10 + r.nextInt(5);   // slender skyline cypress, 10-14 tall
                 if ((main || crown < 0.4) && s.inside(ix, 0, iz)) {
                     int top = s.top(ix, iz);
                     if (top > 0 && s.get(ix, top, iz) == Mat.GRASS && s.get(ix, top + 1, iz) == Mat.AIR) {
@@ -764,7 +798,8 @@ public final class TerrainKits {
                 if (!s.inside(x, 0, z) || routeDist(x, z) < ROUTE_HALF_WIDTH + 2) return;
                 int y = s.top(x, z);
                 if (y > 0 && s.get(x, y, z) == Mat.GRASS) {
-                    s.stamp(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), Mat.AZALEA_LEAVES, false);
+                    s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(x, y + 1.6, z, rx, ry, rz), n2, 3, 0.3), 41, 0.55),
+                            Mat.RF_CYPRESS_LEAVES, false);
                 }
             }
         }
@@ -794,7 +829,7 @@ public final class TerrainKits {
                             continue;
                         }
                     }
-                    double cover = 0.68 + 0.26 * n.fbm(x - 300, z + 120, 36, 2);
+                    double cover = 0.70 + 0.06 * n.fbm(x - 300, z + 120, 36, 2);   // 65-75 % over any stretch
                     if (roll < cover * 0.16 && s.get(x, y + 2, z) == Mat.AIR) {
                         s.set(x, y + 1, z, Mat.RF_TALL_GRASS_LOWER);
                         s.set(x, y + 2, z, Mat.RF_TALL_GRASS_UPPER);
@@ -807,20 +842,62 @@ public final class TerrainKits {
             }
         }
 
-        /** A teardrop emerald cypress, {@code h} tall (spec: 7-11), crown 3-5 wide. */
-        private static void cypress(Sculpt s, int x, int y, int z, int h) {
-            trunk(s, x, y, z, 2, Mat.SPRUCE_LOG);
-            double w = 1.5 + 0.1 * (h - 7);
-            s.stamp(Shape.superquadric(x, y + 1 + h * 0.5, z, w, h * 0.5, w, 2, 1.6, 0, 0), Mat.AZALEA_LEAVES, false);
+        /**
+         * A slender teardrop emerald cypress {@code h} tall: a full rounded belly low down that tapers to a sharp
+         * point (SR2's skyline cypress on the dome boulders), on a short mod trunk; emerald cypress leaves, no vanilla.
+         */
+        private void cypress(Sculpt s, int x, int y, int z, int h) {
+            trunk(s, x, y, z, 2, Mat.CUBERRY_LOG);
+            double w = 2.1 + 0.15 * (h - 10), cx = x + 0.5, cz = z + 0.5;
+            Shape belly = Shape.ellipsoid(cx, y + 1 + h * 0.3, cz, w, h * 0.28, w);
+            Shape cone = Shape.spike(cx, y + 1 + h * 0.32, cz, cx, y + 1 + h, cz, w * 0.9, 1.3, 4, 0.05, 0);
+            // ragged edges: sprigs and notches so the voxel teardrop has no flat faces or square shoulders
+            s.stamp(Shape.ragged(Shape.wobble(belly, n2, 3, 0.25), 42, 0.6), Mat.RF_CYPRESS_LEAVES, false);
+            s.stamp(Shape.ragged(cone, 43, 0.4), Mat.RF_CYPRESS_LEAVES, false);
         }
 
-        /** A pink bonsai: S-curved trunk 5-7 tall, flat cloud crowns 5-7 wide. */
+        /**
+         * A giant pink bonsai for the high cliffs: an S-curved trunk 9-13 tall, four or five cloud pads 7-11 wide, and
+         * strands of glowing blossom vines (2-6 long) hanging from them. Pads fan out 4.5-7 blocks around the tip, each a little lower (an umbrella, not a pillar); each is a cluster of 6-9 small leaf puffs
+         * (radius 1.3-2.3) on an uneven footprint, some dropping a lobe below the rest, so the crown reads as clumps of
+         * blossom with a ragged underside rather than one smooth slab.
+         */
         private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
-            double[] tip = curvedTrunk(s, r, x, y, z, range(r, 5, 7), range(r, 2, 3.5), 0.6, Mat.CHERRY_LOG);
-            for (int k = 0; k < 3; k++) {
-                double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 1.5, 3);
-                s.stamp(Shape.wobble(Shape.ellipsoid(tip[0] + Math.cos(a) * d, tip[1] - k * 0.8, tip[2] + Math.sin(a) * d,
-                        range(r, 2.4, 3.4), range(r, 1.1, 1.6), range(r, 2.4, 3.4)), n2, 3, 0.4), Mat.SS_PINK_LEAVES, false);
+            double[] tip = curvedTrunk(s, r, x, y, z, range(r, 9, 13), range(r, 3, 5), 0.9, Mat.POLARI_LOG);
+            int pads = 4 + r.nextInt(2);
+            double reach = 0;
+            for (int k = 0; k < pads; k++) {
+                double a = k * 2.399 + r.nextDouble() * 0.8, d = k == 0 ? 0 : range(r, 4.5, 7);
+                double px = tip[0] + Math.cos(a) * d, py = tip[1] - k * 0.8 + range(r, -0.6, 0.6), pz = tip[2] + Math.sin(a) * d;
+                double spread = range(r, 3, 4.6);
+                int puffs = 6 + r.nextInt(4);
+                for (int j = 0; j < puffs; j++) {
+                    double pa = j * 2.399 + r.nextDouble(), pd = j == 0 ? 0 : spread * Math.sqrt(r.nextDouble());
+                    double rad = range(r, 1.3, 2.3), drop = r.nextDouble() < 0.3 ? range(r, 0.8, 1.8) : range(r, -0.4, 0.6);
+                    double qx = px + Math.cos(pa) * pd, qz = pz + Math.sin(pa) * pd;
+                    reach = Math.max(reach, Math.hypot(qx - tip[0], qz - tip[2]) + rad);
+                    s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(qx, py - drop, qz, rad, rad * range(r, 0.65, 0.85), rad),
+                            n2, 2.5, 0.45), 44, 0.85), Mat.RF_BONSAI_LEAVES, false);   // ragged: leafy sprigs, no flat faces
+                }
+            }
+            // glowing blossom vines under the crowns: one strand in four columns, from the lowest leaf down into the air
+            int ix = (int) Math.floor(tip[0]), iz = (int) Math.floor(tip[2]), iy = (int) Math.floor(tip[1]), rr = (int) Math.ceil(reach);
+            for (int dx = -rr; dx <= rr; dx++) {
+                for (int dz = -rr; dz <= rr; dz++) {
+                    int vx = ix + dx, vz = iz + dz;
+                    if (hash(31, vx, vz) > 0.25 || !s.inside(vx, 0, vz)) continue;
+                    int low = Integer.MIN_VALUE;
+                    for (int vy = iy + 3; vy >= iy - 6; vy--) {
+                        if (!s.inside(vx, vy, vz)) continue;
+                        if (s.get(vx, vy, vz) == Mat.RF_BONSAI_LEAVES) low = vy;
+                        else if (low != Integer.MIN_VALUE) break;
+                    }
+                    if (low == Integer.MIN_VALUE) continue;
+                    int len = 2 + (int) (hash(32, vx, vz) * 5);
+                    for (int k = 1; k <= len && s.inside(vx, low - k, vz) && s.get(vx, low - k, vz) == Mat.AIR; k++) {
+                        s.set(vx, low - k, vz, k == 1 ? Mat.RF_GLOW_VINE_TOP : Mat.RF_GLOW_VINE);   // droops out of the leaves
+                    }
+                }
             }
         }
     }

@@ -204,6 +204,24 @@ class M5ProgressionAndArchipelagoTest {
     }
 
     @Test
+    void rainbowGrassSeaCoversSixtyFiveToSeventyFivePercentInSoftWaves() {
+        int washed = 0, n = 0, maxStep = 0;
+        for (int z = -400; z <= 400; z += 2) {
+            for (int x = -400; x <= 400; x += 2) {
+                n++;
+                if (RainbowGrassColor.washWeight(x, z) > 0.5) washed++;
+                int a = RainbowGrassColor.sampleColor(x, z), b = RainbowGrassColor.sampleColor(x + 1, z), c = RainbowGrassColor.sampleColor(x, z + 1);
+                for (int o : new int[]{b, c}) {
+                    for (int sh = 0; sh <= 16; sh += 8) maxStep = Math.max(maxStep, Math.abs(((a >> sh) & 0xFF) - ((o >> sh) & 0xFF)));
+                }
+            }
+        }
+        double cover = washed / (double) n;
+        assertTrue(cover >= 0.65 && cover <= 0.75, "rainbow grass covers " + cover + " of the ground, outside 65-75 %");
+        assertTrue(maxStep <= 13, "neighbouring grass differs by " + maxStep + " in a channel: the waves should be soft");
+    }
+
+    @Test
     void allThirteenBiomeJsonsExistUseHexColorsAndCleanLegacyFiles() throws java.io.IOException {
         java.nio.file.Path root = java.nio.file.Path.of("").toAbsolutePath();
         while (root != null && !java.nio.file.Files.exists(root.resolve("src/main/resources"))) {

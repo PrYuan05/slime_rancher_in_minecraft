@@ -190,6 +190,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.GLACIER_ICICLE_ITEM.get());
                         out.accept(McSlimeItems.GLACIER_DEEP_ICE_ITEM.get());
                         out.accept(McSlimeItems.GLACIER_ICICLE_TIP_ITEM.get());
+                        out.accept(McSlimeItems.RF_CORAL_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.RF_CORAL_ROCK_LIGHT_ITEM.get());
+                        out.accept(McSlimeItems.RF_CYPRESS_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.RF_BONSAI_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.RF_GLOW_VINE_ITEM.get());
                         out.accept(McSlimeItems.SEA_FOG_LAMP_ITEM.get());
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.JETPACK_BOOSTER.get());

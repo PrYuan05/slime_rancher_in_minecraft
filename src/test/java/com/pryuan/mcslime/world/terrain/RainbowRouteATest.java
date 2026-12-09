@@ -86,7 +86,7 @@ class RainbowRouteATest {
         }
         double cover = covered / (double) grass;
         assertTrue(grass > 20_000, "too little open grass: " + grass);
-        assertTrue(cover >= 0.60 && cover <= 0.80, "grass cover " + cover + " is outside 60-80 %");
+        assertTrue(cover >= 0.65 && cover <= 0.75, "grass cover " + cover + " is outside 65-75 %");
     }
 
     @Test

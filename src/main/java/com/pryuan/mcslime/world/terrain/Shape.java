@@ -306,4 +306,23 @@ public abstract class Shape {
             }
         };
     }
+
+    /**
+     * Per-voxel jitter of the surface: each block cell gets its own offset in [-amp, amp] from a coordinate hash, so a
+     * voxelised blob loses its flat faces and square corners and gets a ragged, leafy edge (sprigs out, notches in).
+     * Window-independent (pure function of the cell), so neighbouring chunks agree.
+     */
+    public static Shape ragged(Shape base, long salt, double amp) {
+        return new Shape(base.cx, base.cy, base.cz, 0, 0, base.bx + amp, base.by + amp, base.bz + amp) {
+            @Override
+            protected double local(double lx, double ly, double lz) {
+                double wx = lx + base.cx, wy = ly + base.cy, wz = lz + base.cz;
+                long h = salt * 0x9E3779B97F4A7C15L ^ (long) Math.floor(wx) * 0x85EBCA77C2B2AE63L
+                        ^ (long) Math.floor(wy) * 0xC2B2AE3D27D4EB4FL ^ (long) Math.floor(wz) * 0x165667B19E3779F9L;
+                h ^= h >>> 31; h *= 0xBF58476D1CE4E5B9L; h ^= h >>> 29;
+                double u = (h >>> 11) * 0x1.0p-53;
+                return base.dist(wx, wy, wz) + amp * (2 * u - 1);
+            }
+        };
+    }
 }
