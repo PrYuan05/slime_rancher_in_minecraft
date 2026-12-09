@@ -368,6 +368,20 @@ public final class McSlimeSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> INCINERATOR_BURN =
             register("block.mcslime.incinerator.burn");
+    /** SR2 resource node: the node opening, and the resources popping out. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_NODE_HARVEST =
+            register("block.mcslime.resource_node.harvest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_NODE_REWARD =
+            register("block.mcslime.resource_node.reward");
+    /** SR2 crystal shard shatter (Crystal slime spikes). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRYSTAL_SPIKE_SHATTER =
+            register("block.mcslime.crystal_spike.shatter");
+    /** SR2 geyser launch, when a geyser throws someone up. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEYSER_BOOST =
+            register("block.mcslime.geyser.boost");
+    /** SR2 hydro turret firing its water jet. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYDRO_TURRET_FIRE =
+            register("block.mcslime.hydro_turret.fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_OPEN =
             register("block.mcslime.refinery.open");
     public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_CRAFT =

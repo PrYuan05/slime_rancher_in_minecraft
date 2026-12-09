@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -312,7 +311,8 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
         sl.scheduleTick(pos, this, RECHARGE_TICKS);
         sl.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 12, 0.3, 0.5, 0.3, 0.06);
-        sl.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 0.85F, 1.15F);
+        sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.RESOURCE_NODE_HARVEST.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+        sl.playSound(null, pos.above(), com.pryuan.mcslime.registry.McSlimeSounds.RESOURCE_NODE_REWARD.get(), SoundSource.BLOCKS, 0.75F, 0.95F + rng.nextFloat() * 0.1F);
         return InteractionResult.SUCCESS;
     }
 
