@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -137,7 +137,8 @@ public final class StageCaptureHelper {
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
-                    || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)) {
+                    || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
+                    || "rf_reshape".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -306,6 +307,8 @@ public final class StageCaptureHelper {
             tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
         } else if ("archkit_world".equals(CAPTURE_STAGE)) {
             tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
+        } else if ("rf_reshape".equals(CAPTURE_STAGE)) {
+            tickStageRfReshape(mc, server, t);       // terrain session: Rainbow Fields reshape (MCSLIME_CAPTURE_STAGE=rf_reshape)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -5357,6 +5360,91 @@ public final class StageCaptureHelper {
         float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));   // 朝向 (-dx, -dz)
         float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
         setCamera(server, cx + 0.5 + dx, ty + dy - 1.62, z + 0.5 + dz, yaw, pitch);
+    }
+
+    // ---- terrain session: Rainbow Fields reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=rf_reshape
+    // spawn plateau and its rim domes, a cypress on a dome boulder, a pink coral cluster, a highland bonsai with its
+    // glowing vines (day and night), the rainbow grass sea and aerials. Targets are found by scanning the generated
+    // world for the reshape's own blocks around the spawn (coral, cypress) and on the north-west highland (vines).
+    private static final int RFR_STEP = 220;
+    private static final String[] RFR_NAMES = {"plateau_eye", "plateau_rim_domes", "plateau_aerial", "cypress_dome",
+            "coral_cluster", "bonsai_vines_day", "bonsai_vines_night", "grass_sea", "grass_sea_aerial", "island_aerial"};
+    private static BlockPos rfrCoral, rfrCypress, rfrVine;
+
+    /** The block of {@code target} nearest (cx, cz) within the square of half-size {@code r}, scanning every {@code step}. */
+    private static BlockPos rfrFind(ServerLevel level, net.minecraft.world.level.block.Block target, int cx, int cz, int r, int step) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (int x = cx - r; x <= cx + r; x += step) {
+            for (int z = cz - r; z <= cz + r; z += step) {
+                level.getChunk(x >> 4, z >> 4);
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                for (int y = top; y > top - 30; y--) {
+                    if (level.getBlockState(new BlockPos(x, y, z)).is(target)) {
+                        double d = (x - cx) * (double) (x - cx) + (z - cz) * (double) (z - cz);
+                        if (d < bd) { bd = d; best = new BlockPos(x, y, z); }
+                        break;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Camera at (x, y, z) looking at (tx, ty, tz). */
+    private static void rfrAim(IntegratedServer server, double x, double y, double z, double tx, double ty, double tz) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(ty - y, Math.hypot(tx - x, tz - z)));
+        setCamera(server, x, y, z, yaw, pitch);
+    }
+
+    private static void tickStageRfReshape(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            ServerLevel level = server.overworld();
+            com.pryuan.mcslime.world.archipelago.SpawnPlateau.placeGuideBeacon(level);
+            rfrCoral = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_CORAL_ROCK.get(), 0, 0, 210, 3);
+            rfrCypress = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_CYPRESS_LEAVES.get(), 70, 70, 90, 2);
+            rfrVine = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RF_GLOW_VINE.get(), -230, -230, 110, 2);
+            McSlimeMod.LOGGER.info("[RfReshape] coral={} cypress={} vine={}", rfrCoral, rfrCypress, rfrVine);
+        });
+        if (t == 40) raLook(server, 0.5, 1.62, 22.5, 0.5, -40, 4);   // let the plateau's chunks render first
+        if (t < 400) return;
+        int i = (t - 400) / RFR_STEP, local = (t - 400) % RFR_STEP;
+        if (i >= RFR_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            switch (i) {
+                case 0 -> raLook(server, 0.5, 1.62, 22.5, 0.5, -40, 4);
+                case 1 -> raLook(server, 14.5, 1.62, 6.5, 45, -20, 2);
+                case 2 -> setCamera(server, 0.5, 150, 120.5, 180, 38);
+                case 3 -> { if (rfrCypress != null) rfrAim(server, rfrCypress.getX() + 26.5, rfrCypress.getY() + 6, rfrCypress.getZ() + 22.5,
+                        rfrCypress.getX() + 0.5, rfrCypress.getY() - 6, rfrCypress.getZ() + 0.5); }   // from above the boulder's shoulder
+                case 4 -> { if (rfrCoral != null) rfrAim(server, rfrCoral.getX() + 16.5, rfrCoral.getY() + 3, rfrCoral.getZ() + 14.5,
+                        rfrCoral.getX() + 0.5, rfrCoral.getY() - 4, rfrCoral.getZ() + 0.5); }
+                case 5, 6 -> {
+                    if (i == 6) server.execute(() -> server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
+                    if (rfrVine != null) rfrAim(server, rfrVine.getX() + 12.5, rfrVine.getY() - 2, rfrVine.getZ() + 10.5,
+                            rfrVine.getX() + 0.5, rfrVine.getY() - 1, rfrVine.getZ() + 0.5);
+                }
+                case 7 -> {
+                    server.execute(() -> server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+                    raLook(server, 0.5, 2.2, 72.5, 0.5, 200, 6);
+                }
+                case 8 -> setCamera(server, 0.5, 115, 140.5, 0, 32);
+                case 9 -> setCamera(server, 0.5, 260, 300.5, 180, 50);
+                default -> { }
+            }
+        }
+        if (local == RFR_STEP - 20) grab(mc, "rf_reshape_" + String.format("%02d", i + 1) + "_" + RFR_NAMES[i] + ".png");
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {

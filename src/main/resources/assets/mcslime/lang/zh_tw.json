@@ -1561,5 +1561,9 @@
   "block.mcslime.labyrinth_dark_brick_slab": "迷宮深色磚半磚",
   "block.mcslime.labyrinth_dark_brick_wall": "迷宮深色磚牆",
   "block.mcslime.labyrinth_stone_brick_wall": "迷宮石磚牆",
-  "block.mcslime.labyrinth_pale_brick_wall": "迷宮淺色磚牆"
+  "block.mcslime.labyrinth_pale_brick_wall": "迷宮淺色磚牆",
+  "block.mcslime.rf_coral_rock": "粉紅珊瑚岩",
+  "block.mcslime.rf_coral_rock_light": "淺粉珊瑚岩",
+  "block.mcslime.rf_cypress_leaves": "祖母綠柏樹葉",
+  "block.mcslime.rf_glow_vine": "發光花藤"
 }

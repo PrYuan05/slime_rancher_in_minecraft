@@ -482,5 +482,18 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> GLACIER_DEEP_ICE = BLOCKS.registerSimpleBlock("glacier_deep_ice",
             p -> p.mapColor(MapColor.ICE).strength(0.8F).sound(SoundType.GLASS));
 
+    // ---- Rainbow Fields reshape (SR2 art language): pink coral shore pillars, emerald cypress, glowing blossom vines
+    public static final DeferredBlock<Block> RF_CORAL_ROCK = BLOCKS.registerSimpleBlock("rf_coral_rock",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(1.2F, 4.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> RF_CORAL_ROCK_LIGHT = BLOCKS.registerSimpleBlock("rf_coral_rock_light",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(1.2F, 4.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> RF_CYPRESS_LEAVES = BLOCKS.registerSimpleBlock("rf_cypress_leaves",
+            p -> p.mapColor(MapColor.EMERALD).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
+            BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
+                    p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)
+                            .lightLevel(st -> 9).noOcclusion().replaceable()));
+
     private McSlimeBlocks() {}
 }

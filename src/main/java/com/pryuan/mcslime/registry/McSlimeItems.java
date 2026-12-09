@@ -461,5 +461,13 @@ public final class McSlimeItems {
 
     public static final DeferredItem<BlockItem> GLACIER_DEEP_ICE_ITEM = ITEMS.registerSimpleBlockItem("glacier_deep_ice", McSlimeBlocks.GLACIER_DEEP_ICE);
 
+    public static final DeferredItem<BlockItem> RF_CORAL_ROCK_ITEM = ITEMS.registerSimpleBlockItem("rf_coral_rock", McSlimeBlocks.RF_CORAL_ROCK);
+
+    public static final DeferredItem<BlockItem> RF_CORAL_ROCK_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("rf_coral_rock_light", McSlimeBlocks.RF_CORAL_ROCK_LIGHT);
+
+    public static final DeferredItem<BlockItem> RF_CYPRESS_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("rf_cypress_leaves", McSlimeBlocks.RF_CYPRESS_LEAVES);
+
+    public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
+
     private McSlimeItems() {}
 }

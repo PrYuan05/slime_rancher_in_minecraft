@@ -1561,5 +1561,9 @@
   "block.mcslime.labyrinth_dark_brick_slab": "Labyrinth Dark Brick Slab",
   "block.mcslime.labyrinth_dark_brick_wall": "Labyrinth Dark Brick Wall",
   "block.mcslime.labyrinth_stone_brick_wall": "Labyrinth Stone Brick Wall",
-  "block.mcslime.labyrinth_pale_brick_wall": "Labyrinth Pale Brick Wall"
+  "block.mcslime.labyrinth_pale_brick_wall": "Labyrinth Pale Brick Wall",
+  "block.mcslime.rf_coral_rock": "Pink Coral Rock",
+  "block.mcslime.rf_coral_rock_light": "Pale Pink Coral Rock",
+  "block.mcslime.rf_cypress_leaves": "Emerald Cypress Leaves",
+  "block.mcslime.rf_glow_vine": "Glowing Blossom Vine"
 }
