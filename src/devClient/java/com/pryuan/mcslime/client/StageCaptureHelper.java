@@ -5612,7 +5612,7 @@ public final class StageCaptureHelper {
     // mangroves and the walk under their roots, glowing mushrooms, and the Grey Labyrinth's giant wall and rift
     private static final int SSR_STEP = 240;
     private static final String[] SSR_NAMES = {"north_aerial", "north_eye", "midday_aerial", "midday_eye", "blue_side_eye",
-            "pink_side_eye", "seam_aerial", "mangrove_close", "mangrove_under", "wall_arcade", "wall_eye", "seam_night"};
+            "pink_side_eye", "seam_aerial", "wall_aerial", "mangrove_under", "wall_arcade", "wall_eye", "seam_night"};
     private static BlockPos ssrMangrove;
 
     private static void tickStageSsReshape(Minecraft mc, IntegratedServer server, int t) {
@@ -5651,7 +5651,7 @@ public final class StageCaptureHelper {
                         if (ssrMangrove == null) ssrMangrove = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.SS_MANGROVE_WOOD.get(), (int) tx + 150, (int) tz + 150, 70);
                         McSlimeMod.LOGGER.info("[SsReshape] mangrove={}", ssrMangrove);
                     });
-                    if (i == 7 && ssrMangrove != null) ssrAt(server, ssrMangrove.getX() + 22, ssrMangrove.getZ() + 18, 6, ssrMangrove.getX(), ssrMangrove.getZ(), 8);
+                    if (i == 7) evrAt(server, rx - uz * 140 - ux * 90, rz + ux * 140 - uz * 90, 40, rx - uz * 50, rz + ux * 50, 25);   // the wall from above the platform
                     if (i == 8 && ssrMangrove != null) server.execute(() -> {
                         // under the trunk: the lowest mangrove wood near the root with 3 clear blocks below it
                         ServerLevel level = server.overworld();
