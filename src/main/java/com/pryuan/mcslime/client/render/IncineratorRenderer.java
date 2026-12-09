@@ -19,14 +19,20 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The SR2 incinerator column (after the in-game look): a dark core with glowing orange diagonal stripes held by
- * four white-and-blue legs, a white collar, a ~1.4-block tube of white-hot fire with a flickering orange halo,
- * a white cap ring with a blue band and a dark dome on top. All parts sample incinerator_atlas.png (8 x 4 regions of
- * 64 px = 16 art pixels per block): row 0 = side textures (white metal, blue metal, striped core, dome, flame, embers,
- * curb, warning plate), row 1 = the matching top textures, row 2 = lime lamp, ash.
+ * The SR2 incinerator column, about 3.1 blocks tall: a dark core with glowing orange diagonal stripes held by four
+ * slanted white-and-blue legs, a white collar, a white-hot tube, a white cap ring with a blue band and a dark dome.
+ * The solid column is two baked standalone models (incinerator_lower: blocks 0-2, incinerator_upper: drawn 2 blocks up;
+ * a block model can only reach 2 blocks), built by docs/art_spec_v7/models/build_ranch_towers.py; this renderer stacks
+ * them and adds the flickering orange halo and flame tongues. The incinerator space's posts and curbs (CorralZoneRenderer)
+ * still sample incinerator_atlas.png (8 x 4 regions of 64 px = 16 art pixels per block).
  */
 public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlockEntity, IncineratorRenderer.RenderState> {
     public static final Identifier ATLAS = McSlimeMod.id("textures/block/incinerator_atlas.png");
+    public static final net.neoforged.neoforge.client.model.standalone.StandaloneModelKey<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> LOWER =
+            new net.neoforged.neoforge.client.model.standalone.StandaloneModelKey<>(() -> "mcslime:incinerator_lower");
+    public static final net.neoforged.neoforge.client.model.standalone.StandaloneModelKey<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> UPPER =
+            new net.neoforged.neoforge.client.model.standalone.StandaloneModelKey<>(() -> "mcslime:incinerator_upper");
+    private static final int[] NO_TINTS = new int[0];
     public static final int WHITE = 0, BLUE = 1, CORE = 2, DOME = 3, FLAME = 4, EMBER = 5, CURB = 6, PLATE = 7;
     public static final int LIME = 16, ASH = 17;
     private static final int FULL_BRIGHT = LightCoordsUtil.FULL_BRIGHT;
@@ -46,7 +52,7 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
     @Override
     public AABB getRenderBoundingBox(IncineratorBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX() - 0.5, p.getY(), p.getZ() - 0.5, p.getX() + 1.5, p.getY() + 3.2, p.getZ() + 1.5);
+        return new AABB(p.getX() - 0.5, p.getY(), p.getZ() - 0.5, p.getX() + 1.5, p.getY() + 3.6, p.getZ() + 1.5);
     }
 
     @Override
@@ -73,56 +79,42 @@ public class IncineratorRenderer implements BlockEntityRenderer<IncineratorBlock
         float t = state.time;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(ATLAS), (pose, vc) -> emitBody(pose, vc, light));
+        submitColumn(poseStack, collector, light);
         collector.submitCustomGeometry(poseStack, RenderTypes.eyes(ATLAS), (pose, vc) -> emitHalo(pose, vc, t));   // unlit glow layer
         poseStack.popPose();
     }
 
     // ------------------------------------------------------------------ geometry
-    static final float TUBE_Y0 = 1.14F, TUBE_Y1 = 2.56F;
+    static final float TUBE_Y0 = 21.0F / 16.0F, TUBE_Y1 = 2.0F + 12.0F / 16.0F;   // the baked tube (radius 6 px)
 
-    static void emitBody(PoseStack.Pose pose, VertexConsumer vc, int light) {
-        // base plate
-        box(pose, vc, -0.74F, 0.0F, -0.74F, 0.74F, 0.08F, 0.74F, BLUE, 0.85F, light);
-        // dark core with glowing stripes (self-lit)
-        cylinder(pose, vc, 0, 0.06F, 0.27F, 0.27F, 1.0F, CORE, 1, 1, 1, FULL_BRIGHT, true);
-        // four legs: blue boots, white fins curving in to the collar
-        for (int i = 0; i < 4; i++) {
-            double a = Math.PI / 4 + i * Math.PI / 2;
-            float c = (float) Math.cos(a), s = (float) Math.sin(a);
-            // the boot's top is covered by the fin (no top face: it would sit coplanar with the fin's underside),
-            // and the fin's inner and outer faces no longer cross each other (they used to, which flickered)
-            leg(pose, vc, c, s, 0.27F, 0.40F, 0.74F, 0.62F, 0.17F, 0.16F, 0.08F, 0.38F, BLUE, false, light);
-            leg(pose, vc, c, s, 0.40F, 0.27F, 0.62F, 0.36F, 0.16F, 0.12F, 0.38F, 1.02F, WHITE, true, light);
-        }
-        // collar under the tube
-        cylinder(pose, vc, 0, 0.98F, 0.44F, 0.44F, 0.16F, WHITE, 1, 1, 1, light, false);
-        disc(pose, vc, 1.14F, 0.44F, true, WHITE, 0.92F, light);
-        cylinder(pose, vc, 0, 1.0F, 0.445F, 0.445F, 0.04F, BLUE, 1, 1, 1, light, false);
-        // white-hot flame tube
-        cylinder(pose, vc, 0, TUBE_Y0, 0.33F, 0.33F, TUBE_Y1 - TUBE_Y0, FLAME, 1, 1, 1, FULL_BRIGHT, false);
-        // cap: flared underside, white ring with a blue band, dark dome
-        cylinder(pose, vc, 0, TUBE_Y1 - 0.02F, 0.38F, 0.46F, 0.08F, WHITE, 0.86F, 0.88F, 0.9F, light, false);
-        disc(pose, vc, TUBE_Y1 + 0.06F, 0.46F, false, WHITE, 0.8F, light);
-        cylinder(pose, vc, 0, TUBE_Y1 + 0.06F, 0.47F, 0.47F, 0.18F, WHITE, 1, 1, 1, light, false);
-        cylinder(pose, vc, 0, TUBE_Y1 + 0.10F, 0.475F, 0.475F, 0.05F, BLUE, 1, 1, 1, light, false);
-        disc(pose, vc, TUBE_Y1 + 0.24F, 0.47F, true, WHITE, 1.0F, light);
-        dome(pose, vc, TUBE_Y1 + 0.24F, 0.27F, light);
+    /** The baked column, the pose centred on the block's bottom face (x/z 0.5). */
+    public static void submitColumn(PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        var models = net.minecraft.client.Minecraft.getInstance().getModelManager();
+        var lower = models.getStandaloneModel(LOWER);
+        var upper = models.getStandaloneModel(UPPER);
+        if (lower == null || upper == null) return;
+        poseStack.pushPose();
+        poseStack.translate(-0.5, 0.0, -0.5);
+        collector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), new java.util.ArrayList<>(java.util.List.of(lower)), NO_TINTS,
+                light, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.translate(0.0, 2.0, 0.0);
+        collector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), new java.util.ArrayList<>(java.util.List.of(upper)), NO_TINTS,
+                light, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
     }
 
     /** Orange glow around the tube plus two flame tongues licking up its sides (like the SR2 incinerator). */
     static void emitHalo(PoseStack.Pose pose, VertexConsumer vc, float t) {
-        // white-hot core: drawn unlit (eyes pass) over the tube so it reads glowing even in daylight
-        cylinder4(pose, vc, TUBE_Y0, 0.335F, TUBE_Y1 - TUBE_Y0, 1.0F, 1.0F, 1.0F, 1.0F);
-        float pulse = 0.30F + 0.06F * (float) Math.sin(t * 7.0F) + 0.03F * (float) Math.sin(t * 13.0F);
-        cylinder4(pose, vc, TUBE_Y0 - 0.02F, 0.40F, TUBE_Y1 - TUBE_Y0 + 0.04F, 1.0F, 0.78F, 0.38F, pulse);
-        cylinder4(pose, vc, TUBE_Y0, 0.50F, TUBE_Y1 - TUBE_Y0 - 0.1F, 1.0F, 0.55F, 0.15F, pulse * 0.55F);
+        // thin, yellow-orange shells so the white-hot baked tube still shows through
+        float pulse = 0.16F + 0.05F * (float) Math.sin(t * 7.0F) + 0.02F * (float) Math.sin(t * 13.0F);
+        cylinder4(pose, vc, TUBE_Y0 - 0.02F, 0.44F, TUBE_Y1 - TUBE_Y0 + 0.04F, 1.0F, 0.88F, 0.50F, pulse);
+        cylinder4(pose, vc, TUBE_Y0, 0.53F, TUBE_Y1 - TUBE_Y0 - 0.1F, 1.0F, 0.62F, 0.20F, pulse * 0.45F);
         for (int k = 0; k < 2; k++) {
             double a = k * Math.PI + 0.6 + Math.sin(t * 0.9 + k) * 0.5;
             float c = (float) Math.cos(a), s = (float) Math.sin(a);
             float sway = 0.05F * (float) Math.sin(t * 5.0F + k * 2.0F);
             float h = 0.85F + 0.15F * (float) Math.sin(t * 6.0F + k);
-            float r0 = 0.30F, r1 = 0.52F;
+            float r0 = 0.36F, r1 = 0.58F;
             float y0 = TUBE_Y0 + 0.05F, y1 = y0 + h;
             float tx = -s, tz = c;   // tangent
             // tongue: wide at the bottom, pointed and leaning out at the top

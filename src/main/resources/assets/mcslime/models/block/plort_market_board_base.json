@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "mcslime:block/market_chalk",
-    "chalk": "mcslime:block/market_chalk",
-    "frame": "minecraft:block/spruce_planks"
+    "particle": "mcslime:block/market_back",
+    "screen": "mcslime:block/market_chalk",
+    "back": "mcslime:block/market_back"
   },
   "elements": [
     {
@@ -19,7 +19,7 @@
       ],
       "faces": {
         "south": {
-          "texture": "#chalk",
+          "texture": "#screen",
           "uv": [
             0,
             0,
@@ -28,7 +28,7 @@
           ]
         },
         "north": {
-          "texture": "#frame",
+          "texture": "#back",
           "uv": [
             0,
             0,
@@ -37,7 +37,7 @@
           ]
         },
         "east": {
-          "texture": "#frame",
+          "texture": "#back",
           "uv": [
             0,
             0,
@@ -46,7 +46,7 @@
           ]
         },
         "west": {
-          "texture": "#frame",
+          "texture": "#back",
           "uv": [
             0,
             0,
@@ -55,7 +55,7 @@
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#back",
           "uv": [
             0,
             0,
@@ -64,7 +64,7 @@
           ]
         },
         "down": {
-          "texture": "#frame",
+          "texture": "#back",
           "uv": [
             0,
             0,

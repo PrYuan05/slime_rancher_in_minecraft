@@ -133,6 +133,11 @@ public final class GardenDevices {
             Direction facing = Math.abs(dx) >= Math.abs(dz)
                     ? (dx >= 0 ? Direction.EAST : Direction.WEST)
                     : (dz >= 0 ? Direction.SOUTH : Direction.NORTH);
+            if (kind == DynamicZoneBlockEntity.DeviceKind.SPRINKLER) {
+                // the sprinkler's pipes run along both rails of its corner: turn it so the garden is behind it and to
+                // its right (model -z and -x), i.e. both FACING and FACING.getCounterClockWise() point out of the garden
+                facing = dx > 0 ? (dz < 0 ? Direction.EAST : Direction.SOUTH) : (dz < 0 ? Direction.NORTH : Direction.WEST);
+            }
 
             BlockState state = block.defaultBlockState();
             if (state.hasProperty(DynamicZoneBlock.FACING)) state = state.setValue(DynamicZoneBlock.FACING, facing);

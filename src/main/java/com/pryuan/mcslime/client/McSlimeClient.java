@@ -47,6 +47,13 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onRegisterParticles);
         modEventBus.addListener(this::onRegisterBlockTintSources);
+        // the incinerator column is two baked models stacked by IncineratorRenderer (a block model only reaches 2 blocks)
+        modEventBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone e) -> {
+            e.register(com.pryuan.mcslime.client.render.IncineratorRenderer.LOWER,
+                    net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/incinerator_lower")));
+            e.register(com.pryuan.mcslime.client.render.IncineratorRenderer.UPPER,
+                    net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/incinerator_upper")));
+        });
         modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
                 e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
                 e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
@@ -179,6 +186,7 @@ public class McSlimeClient {
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.DREAM.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.DREAM);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.HONEY_DRIP.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.HONEY_DRIP);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.GLOW.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.GLOW);
+        using(event, com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.LED_GLINT);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.FEATHER.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.FEATHER);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.SPARK.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.SPARK);
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.CLOUD.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.CLOUD);

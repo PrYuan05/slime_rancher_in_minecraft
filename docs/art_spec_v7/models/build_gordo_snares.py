@@ -33,7 +33,7 @@ import vanilla_paint as vp  # noqa: E402
 
 RES = ROOT / 'src/main/resources/assets/mcslime'
 PREVIEW = ROOT / 'build/previews/gordo_snares'
-BACKUP = ROOT / '.texture_backups/2026-12-09_gordo_snares_ssbrush'
+BACKUP = ROOT / '.texture_backups/2026-12-10_snares_sr2'
 DRY = '--dry-run' in sys.argv
 B = 'mcslime:block/'
 
@@ -76,7 +76,9 @@ def geometry(tier):
     el = []   # (box, key, rotation)
     # 米色圓座（三塊不重疊，近似圓形）
     el += [((3, 0, 1, 13, 3, 15), 'shell', None), ((1, 0, 3, 3, 3, 13), 'shell', None), ((13, 0, 3, 15, 3, 13), 'shell', None)]
-    el += [((3, 3, 3, 13, 4, 13), 'navy', None), ((6, 4, 6, 10, 5, 10), 'lime', None)]
+    # 深藍盤做成八角（SR2 圖示是圓的；2026-12-10 G3）：中間一塊加左右兩條，切掉四角
+    el += [((4, 3, 3, 12, 4, 13), 'navy', None), ((3, 3, 4, 4, 4, 12), 'navy', None), ((12, 3, 4, 13, 4, 12), 'navy', None),
+           ((6, 4, 6, 10, 5, 10), 'lime', None)]
     # 四條斜臂：圓座外到柱子（繞中心轉 45°）
     r45 = {'angle': 45, 'axis': 'y', 'origin': [8, 1.5, 8]}
     for k in range(4):
@@ -123,7 +125,8 @@ def bake(tier, seed):
     # 深藍盤頂面：外圈深藍、一圈萊姆綠細環（切掉四角，看起來是圓的）、再深藍，中間是凸起的餌盤
     ax, az = np.abs(p[..., 0] + 0.5 - 8), np.abs(p[..., 2] + 0.5 - 8)
     up = cv.nrm[..., 1] > 0.5
-    ring = (np.maximum(ax, az) == 3.5) & (np.minimum(ax, az) < 3.5)
+    rr = np.sqrt(ax * ax + az * az)
+    ring = (rr >= 3.0) & (rr < 4.0)                     # 圓環（以 texel 中心到盤心的距離），不是方框
     keymap = np.where((keymap == 'navy') & up & ring, 'lime', keymap)
     mats = {**MATS, 'hz': vp.Mat(hz, 0.09, rim=False, up=0.12, down=0.08)}
     vp.paint(cv, keymap, seed, mats=mats)

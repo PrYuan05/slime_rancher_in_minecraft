@@ -140,17 +140,68 @@ def _load_vanilla_tile(name):
     raise FileNotFoundError(f"Could not find {jar_entry} in local Gradle cache")
 
 
-def stone_top():
-    """Pond rim top built directly from Vanilla 26.3 cobblestone.png (Jappa seamless 16x16 topology).
-    Matches real player-placed Vanilla cobblestone blocks 1:1 with zero style clash."""
-    return _load_vanilla_tile('cobblestone.png')
+# Three slate variants (使用者 2026-12-10：「不要每塊石頭都一樣，現在材質很重複」)：CorralZoneRenderer 每塊石頭依 hash
+# 選一款並位移 UV。(seed, 亮斑數, 暗斑數, 裂紋)
+STONE_VARIANTS = (
+    (61, 9, 7, ((2, 4, ((1, 0), (1, 0), (1, 1), (1, 0))), (10, 11, ((1, 0), (0, 1), (1, 0), (1, 0), (1, 1))))),
+    (63, 12, 5, ((5, 8, ((1, 0), (1, 1), (1, 0), (1, 0), (0, 1), (1, 0))),)),          # 較平整、亮面多
+    (91, 6, 10, ((1, 13, ((1, 0), (1, -1), (1, 0))), (8, 2, ((1, 0), (1, 1), (1, 0), (1, 1))), (12, 7, ((0, 1), (1, 0), (1, 1))))),  # 風化、暗斑多
+)
+
+
+# Slate ramp (texture-crafter audit 2026-12-10): base 218°; light end warmer (208°), cracks cooler (238°);
+# two near-base sub-tones (ΔLum ≈ 0.03) break up the base so no colour covers more than half the tile.
+SLATE = [hx(c) for c in ('98AABA', '7C90AC', '6C7F9C', '647796', '5C6E8E', '485680', '36386A')]
+#                         lip       light     sub-lt    base      sub-dk    dark      crack
+
+
+def stone_top(variant=0):
+    """Pond rim top: SR2 slate-blue flagstone (使用者 2026-12-10 選「SR2 藍灰大石板」，取代 12/6 的原版鵝卵石).
+    Flat matte slab: narrow value span, 2..5 px clusters, a few hairline cracks; wraps on both axes."""
+    seed, n_lt, n_dk, cracks = STONE_VARIANTS[variant]
+    rnd = random.Random(seed)
+    g = canvas(SLATE[3])
+    for _ in range(11):                                # micro sub-tones first (grain), then structure on top
+        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), rnd.randint(3, 6), SLATE[2])
+    for _ in range(11):
+        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), rnd.randint(3, 6), SLATE[4])
+    for _ in range(n_lt):
+        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), rnd.randint(3, 5), SLATE[1])
+    for _ in range(n_dk):
+        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), rnd.randint(2, 4), SLATE[5])
+    for _ in range(4):
+        blob(g, rnd, rnd.randrange(16), rnd.randrange(16), 2, SLATE[0])
+    for sx, sy, steps in cracks:
+        x, y = sx, sy                                  # hairline cracks (darkest step) with a lit lip above
+        for dx, dy in steps:
+            put(g, x, y, SLATE[6]); put(g, x, y - 1, SLATE[1])
+            x, y = x + dx, y + dy
+    return g
 
 
 def stone_side():
-    """Pond rim side built directly from Vanilla 26.3 cobblestone.png so every pebble wraps continuously
-    over the 90-degree Top<->Side bevel (Top<->Side crease diff = 0.0!) and blends 1:1 with real
-    player-placed Vanilla cobblestone / mossy cobblestone decorations."""
-    return _load_vanilla_tile('cobblestone.png')
+    """Pond rim side: the same slate tile as the top. CorralZoneRenderer.obox unfolds the top's UV over each stone's
+    bevel (R_STONE), so the edges must match exactly (seam audit: crease 0); game shading darkens the sides."""
+    return stone_top()
+
+
+def pump_drum():
+    """Region 21: the pond pump's horizontal blue drum. CorralZoneRenderer.xCylinder maps u along the drum's axis and
+    v around it (continuous, seam underneath), so the metal sheen runs as long 1 px lines parallel to the axis
+    (anisotropic sheen) and the tile wraps top-to-bottom."""
+    g = canvas(BLUE[2])
+    rows = {0: BLUE[3], 1: BLUE[2], 2: BLUE[1], 3: BLUE[0], 4: BLUE[1], 5: BLUE[2], 6: BLUE[2], 7: BLUE[3],
+            8: BLUE[2], 9: BLUE[2], 10: BLUE[3], 11: BLUE[4], 12: BLUE[5], 13: BLUE[4], 14: BLUE[3], 15: BLUE[2]}
+    for y, c in rows.items():
+        for x in range(16):
+            g[y][x] = c
+    for x0, y, ln, c in ((2, 3, 4, BLUE[1]), (10, 3, 3, BLUE[1]), (5, 6, 5, BLUE[1]), (12, 8, 3, BLUE[3]),
+                         (1, 9, 4, BLUE[3]), (7, 13, 5, BLUE[4]), (13, 1, 3, BLUE[1]), (3, 11, 3, BLUE[2]),
+                         (11, 11, 4, BLUE[4]), (9, 5, 3, BLUE[1]), (0, 14, 4, BLUE[2]), (6, 0, 4, BLUE[2]),
+                         (14, 7, 3, BLUE[3])):
+        for k in range(ln):
+            put(g, x0 + k, y, c)                       # broken sheen / shadow streaks (3..5 px, along the axis)
+    return g
 
 
 def lilypad_tile():
@@ -240,7 +291,7 @@ def turf_bed_tile():
 def pond_slime_stone_tile():
     """Region 18: Submerged SR2 smiling slime stone medallion carved in Vanilla stone tones (circular alpha cutout)."""
     TR = (0, 0, 0, 0)
-    V_ST = [hx(c) for c in ('B8B8BC', '9E9FA4', '888A90', '787B82', '62666E', '4E525A', '3B3F48')]
+    V_ST = STONE                                       # same slate as the SR2 rim (was vanilla stone grey)
     g = canvas(TR)
     cx, cy = 7.5, 7.5
     for y in range(16):
@@ -280,6 +331,28 @@ def wood_top():
             c = WOOD[0] if ring == 0 else (WOOD[1] if ring == 1 else WOOD[2])
             if d > 6.8: c = WOOD[4] if (x + y) % 3 else WOOD[5]
             put(g, x, y, c)
+    return g
+
+
+LEAF = [hx(c) for c in ('E0904C', 'C8643C', 'A84A34', '86362E', '642A2C')]   # dry red-brown leaves (warm lit -> cool dark)
+
+
+def leaf_litter():
+    """Region 22: SR2 coop nest's ring of fallen red-brown leaves (fandom_SR2CoopDefault.jpg), transparent between
+    the leaves. Each leaf is a 3..5 px cluster: lit tip (top-left), mid body, darker stem side (bottom-right)."""
+    TR = (0, 0, 0, 0)
+    g = canvas(TR)
+    rnd = random.Random(22)
+    leaves = ((2, 2), (9, 1), (13, 5), (5, 6), (1, 10), (10, 9), (6, 13), (13, 13), (3, 15), (15, 1))
+    for cx, cy in leaves:
+        shade = rnd.choice((0, 1, 1, 2))
+        dx, dy = rnd.choice(((1, 0), (0, 1), (1, 1), (1, -1)))
+        pts = [(cx, cy), (cx + dx, cy + dy), (cx + 2 * dx, cy + 2 * dy), (cx + dx - dy, cy + dy + dx)]
+        if rnd.random() < 0.5:
+            pts.append((cx + 3 * dx, cy + 3 * dy))
+        for k, (x, y) in enumerate(pts):
+            col = LEAF[shade] if k == 0 else LEAF[min(4, shade + 1 + (k >= 3))]
+            put(g, x, y, col)
     return g
 
 
@@ -375,6 +448,13 @@ def audit_atlas_seams(ra):
         if name == "stone":
             assert slr / s_ih <= 1.25 and tlr / t_ih <= 1.25, f"Stone L-R wrap ratio too high: {slr / s_ih:.2f}, {tlr / t_ih:.2f}"
             assert crease <= 5.0, f"Stone Top<->Side unfolded crease mismatch: {crease:.1f}"
+    for r in (19, 20):                                 # slate variants B / C: one region for top and sides, so only the wrap matters
+        t = get_tile(r)
+        ih, iv = inner_avg(t)
+        lr = avg_rgb_diff([t[y][0] for y in range(16)], [t[y][15] for y in range(16)]) / ih
+        tb = avg_rgb_diff(t[0], t[15]) / iv
+        print(f"[SeamAudit] slate r{r} | wrap L-R {lr:4.2f}x | T-B {tb:4.2f}x")
+        assert lr <= 1.25 and tb <= 1.25, f"Slate variant {r} wrap seam too high: {lr:.2f}, {tb:.2f}"
 
     # Build visual 3D seam audit sheet (4x nearest-neighbor zoom):
     # Left = 3x3 tiled stone_top, Center = 3x3 tiled stone_side, Right = Unfolded 3D Box Cross (Top + 4 attached Sides)
@@ -436,7 +516,7 @@ def build():
     for r in range(8):                                # sides: original 16 px art
         place(ra, r, region(old_r, r, 16), 16)
     place(ra, 3, to_img(wood_side()), 16)             # seamless horizontal-wrapping bark for wooden coop nest
-    place(ra, 5, to_img(stone_side()), 16)            # 3D-continuous coastal blue-slate pond stone side
+    place(ra, 5, to_img(stone_side()), 16)            # SR2 slate pond stone side
     place(ra, 8, to_img(metal_top(WHITE, 21)), 16)
     place(ra, 9, to_img(metal_top(BLUE, 22, rivets=True)), 16)
     place(ra, 10, region(old_r, 2, 16), 16)
@@ -449,6 +529,10 @@ def build():
     place(ra, 16, to_img(lilypad_tile()), 16)
     place(ra, 17, to_img(turf_bed_tile()), 16)
     place(ra, 18, to_img(pond_slime_stone_tile()), 16)
+    place(ra, 19, to_img(stone_top(1)), 16)           # slate variant B (side = top, same region)
+    place(ra, 20, to_img(stone_top(2)), 16)           # slate variant C
+    place(ra, 21, to_img(pump_drum()), 16)            # pond pump drum (wraps around the axis)
+    place(ra, 22, to_img(leaf_litter()), 16)          # coop nest leaf litter (cutout)
     ra.save(TEX + 'ranch_atlas.png')
     audit_atlas_seams(ra)
 

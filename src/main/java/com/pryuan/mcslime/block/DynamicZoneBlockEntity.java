@@ -70,12 +70,20 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
 
     private RanchZoneTier tier = RanchZoneTier.TIER_1;
     private int radiusX = 2;
+    /** Auto-Feeder hanging outside a corral post: where its food should land (inside the corral), in 1/16 blocks. */
+    private boolean hasFeedTarget = false;
+    private int feedTargetX16, feedTargetZ16;
     private int radiusZ = 2;
     private int zoneHeight = 5;
     private final NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private int tickCounter = 0;
     private long lastActionTick = 0L;
     private int lastActionKind = ACTION_NONE;
+    /** Music Box: game time the current play of musicbox_full.ogg started (synced so the speakers pump on its beats). */
+    private long musicStartTick = NO_MUSIC;
+    public static final long NO_MUSIC = Long.MIN_VALUE;
+    /** Length of sounds/ranch/musicbox_full.ogg (138.06 s) in ticks, rounded up: the next play starts only after this. */
+    public static final int MUSIC_LENGTH_TICKS = 2762;
 
     public DynamicZoneBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.DYNAMIC_ZONE_DEVICE.get(), pos, state);
@@ -94,18 +102,18 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
     public int getZoneHeight() { return zoneHeight; }
     public long getLastActionTick() { return lastActionTick; }
     public int getLastActionKind() { return lastActionKind; }
+    public long getMusicStartTick() { return musicStartTick; }
 
-    /** Plort Collector supports 1 plort type at Lv.1, 2 at Lv.2, and up to 4 distinct types (one per side) at Lv.3. */
+    /**
+     * A Plort Collector holds 2 plort types at every tier, one per capsule (user 2026-12-09: 「一處只能蒐集兩種」);
+     * more types take another collector on another corner. The tier raises its storage (9 / 18 / 27 stacks).
+     */
     public int getMaxPlortTypes() {
         return maxPlortTypesForTier(tier);
     }
 
     public static int maxPlortTypesForTier(RanchZoneTier tier) {
-        return switch (tier) {
-            case TIER_1 -> 1;
-            case TIER_2 -> 2;
-            case TIER_3 -> 4;
-        };
+        return 2;
     }
 
     /** Aggregated distinct (item, totalCount) list for live 3D rendering on Auto-Feeder & Plort Collector faces. */
@@ -267,12 +275,37 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
                 }
             }
         }
-        level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
-                10, 0.35, 0.15, 0.35, 0.08);
+        sprayFromNozzles(level);
         level.sendParticles(ParticleTypes.SPLASH, box.getCenter().x, box.minY + 1.15, box.getCenter().z,
                 8, 2.2, 0.2, 2.2, 0.04);
         level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.RANCH_SPRINKLER.get(),
                 SoundSource.BLOCKS, 0.45F, 0.95F + level.getRandom().nextFloat() * 0.1F);
+    }
+
+    /**
+     * Water out of the garden sprinkler's nozzles (model sprinkler*.json, facing south: the spray head at (5, 11, 5) px
+     * sprays inward over both rails, Lv.2 adds the nozzle on pipe A at (-2, 2.5, -8) spraying -x, Lv.3 the one on pipe B
+     * at (-8, 2.5, -2) spraying -z). Model x maps to FACING.getCounterClockWise(), model z to FACING.
+     */
+    private void sprayFromNozzles(ServerLevel level) {
+        net.minecraft.core.Direction f = getBlockState().hasProperty(DynamicZoneBlock.FACING) ? getBlockState().getValue(DynamicZoneBlock.FACING) : net.minecraft.core.Direction.SOUTH;
+        net.minecraft.core.Direction r = f.getCounterClockWise();
+        double[][] nozzles = {{5, 11, 5, -1, -1}, {-2, 2.5, -8, -1, 0}, {-8, 2.5, -2, 0, -1}};   // x, y, z, dir x, dir z
+        for (int i = 0; i < Math.min(tier.getLevel(), nozzles.length); i++) {
+            double[] n = nozzles[i];
+            double lx = (n[0] - 8) / 16.0, lz = (n[2] - 8) / 16.0;
+            double wx = worldPosition.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
+            double wz = worldPosition.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
+            double dx = n[3] * r.getStepX() + n[4] * f.getStepX(), dz = n[3] * r.getStepZ() + n[4] * f.getStepZ();
+            double len = Math.max(1e-6, Math.hypot(dx, dz));
+            dx /= len; dz /= len;
+            for (int k = 0; k < 14; k++) {   // count 0: the offsets are the particle's velocity
+                double spread = (level.getRandom().nextDouble() - 0.5) * 0.5;
+                double sp = 0.22 + level.getRandom().nextDouble() * 0.18;
+                level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), wx, worldPosition.getY() + n[1] / 16.0, wz, 0,
+                        (dx - dz * spread) * sp, 0.18 + level.getRandom().nextDouble() * 0.1, (dz + dx * spread) * sp, 1.0);
+            }
+        }
     }
 
     private void tickAirNet(ServerLevel level) {
@@ -324,6 +357,27 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         }
     }
 
+    public void setFeedTarget(double x, double z) {
+        this.hasFeedTarget = true;
+        this.feedTargetX16 = (int) Math.round(x * 16);
+        this.feedTargetZ16 = (int) Math.round(z * 16);
+        setChanged();
+    }
+
+    /** Horizontal distance an item thrown at speed 1 covers before falling {@code drop} blocks (vy0 up; item physics). */
+    private static double throwReach(double vy0, double drop) {
+        double y = 0, vy = vy0, reach = 0, f = 1;
+        for (int t = 0; t < 200; t++) {
+            vy -= 0.04;
+            y += vy;
+            reach += f;
+            vy *= 0.98;
+            f *= 0.98;
+            if (y <= -drop) break;
+        }
+        return reach;
+    }
+
     private void tickAutoFeeder(ServerLevel level) {
         int interval = switch (tier) {
             case TIER_1 -> 200;
@@ -347,10 +401,27 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             Identifier key = BuiltInRegistries.ITEM.getKey(st.getItem());
             if (SlimeFoodRegistry.getFoodCategory(key.getNamespace(), key.getPath()) != null) {
                 ItemStack dispensed = st.split(1);
-                double vx = (level.getRandom().nextDouble() - 0.5) * 0.32;
-                double vz = (level.getRandom().nextDouble() - 0.5) * 0.32;
-                ItemEntity drop = new ItemEntity(level, worldPosition.getX() + 0.5, worldPosition.getY() + 2.25, worldPosition.getZ() + 0.5, dispensed);
-                drop.setDeltaMovement(vx, 0.32, vz);
+                // The SR2-style feeder hangs OUTSIDE a corral post facing away from the corral: launch the food out of
+                // the top of its back, over the fence, into the corral (lands about 2.5 to 4.5 blocks in).
+                double[] out = com.pryuan.mcslime.block.DynamicZoneBlock.outward(getBlockState());   // diagonal on a corner
+                double bkx = -out[0], bkz = -out[1];
+                double sx = worldPosition.getX() + 0.5 + bkx * 0.6, sz = worldPosition.getZ() + 0.5 + bkz * 0.6;
+                double vx, vz;
+                if (hasFeedTarget) {
+                    // aim at the landing spot picked at install time (CorralMount.feedTarget), ±0.4 blocks of scatter
+                    double tx = feedTargetX16 / 16.0 + (level.getRandom().nextDouble() - 0.5) * 0.8;
+                    double tz = feedTargetZ16 / 16.0 + (level.getRandom().nextDouble() - 0.5) * 0.8;
+                    double reach = throwReach(0.42, 2.5);
+                    vx = (tx - sx) / reach;
+                    vz = (tz - sz) / reach;
+                } else {
+                    double spread = (level.getRandom().nextDouble() - 0.5) * 0.16;
+                    double fwd = 0.20 + level.getRandom().nextDouble() * 0.10;
+                    vx = bkx * fwd - bkz * spread;
+                    vz = bkz * fwd + bkx * spread;
+                }
+                ItemEntity drop = new ItemEntity(level, sx, worldPosition.getY() + 2.5, sz, dispensed);
+                drop.setDeltaMovement(vx, 0.42, vz);
                 level.addFreshEntity(drop);
 
                 this.lastActionTick = level.getGameTime();
@@ -369,6 +440,15 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
     }
 
     private void tickMusicBox(ServerLevel level) {
+        // one copy of the song at a time: start it on the first tick (sounds don't survive a reload or chunk unload),
+        // then again each time it has finished. The old fixed 720-tick timer layered up to four copies of the 138 s track.
+        long now = level.getGameTime();
+        if (tickCounter == 1 || musicStartTick == NO_MUSIC || now < musicStartTick || now - musicStartTick >= MUSIC_LENGTH_TICKS) {
+            musicStartTick = now;
+            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.RANCH_MUSIC_BOX.get(),
+                    net.minecraft.sounds.SoundSource.RECORDS, 0.35F, 1.0F);
+            syncToClients();
+        }
         if (tickCounter % 40 != 0) return;
         AABB zone = getActiveZoneBox();
         int calmAmount = 8 * tier.getLevel();
@@ -380,10 +460,6 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         }
         level.sendParticles(ParticleTypes.NOTE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
                 2, 0.3, 0.2, 0.3, 0.05);
-        if (tickCounter % 720 == 0) {
-            level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.RANCH_MUSIC_BOX.get(),
-                    net.minecraft.sounds.SoundSource.RECORDS, 0.35F, 1.0F);
-        }
     }
 
     private void tickScarecrow(ServerLevel level) {
@@ -511,10 +587,45 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
             ItemStack existing = items.get(i);
             if (!existing.isEmpty()) presentTypes.add(existing.getItem());
         }
-        if (!presentTypes.contains(stack.getItem()) && presentTypes.size() >= getMaxPlortTypes()) {
+        if (!presentTypes.contains(stack.getItem())
+                && (presentTypes.size() >= getMaxPlortTypes() || anotherCollectorHolds(stack.getItem()))) {
             return false;
         }
         return insertIntoInventory(stack);
+    }
+
+    /**
+     * Another Plort Collector of the same corral (zone boxes overlap) already holds this plort type: leave the plort
+     * to it, so with two collectors on a corral each type goes to one collector and up to 4 types are kept apart.
+     */
+    private boolean anotherCollectorHolds(Item item) {
+        if (level == null) return false;
+        AABB mine = getActiveZoneBox();
+        int cx0 = ((int) Math.floor(mine.minX) - 3) >> 4, cx1 = ((int) Math.floor(mine.maxX) + 3) >> 4;
+        int cz0 = ((int) Math.floor(mine.minZ) - 3) >> 4, cz1 = ((int) Math.floor(mine.maxZ) + 3) >> 4;
+        for (int cx = cx0; cx <= cx1; cx++) {
+            for (int cz = cz0; cz <= cz1; cz++) {
+                if (!level.hasChunk(cx, cz)) continue;
+                for (BlockEntity other : level.getChunk(cx, cz).getBlockEntities().values()) {
+                    if (other == this || !(other instanceof DynamicZoneBlockEntity d) || d.getDeviceKind() != DeviceKind.PLORT_COLLECTOR) continue;
+                    if (!d.getActiveZoneBox().intersects(mine)) continue;
+                    for (ItemStack st : d.items) if (!st.isEmpty() && st.getItem() == item) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** First slot holding the {@code typeIndex}-th distinct item (in display order), or any filled slot, or -1. */
+    public int firstSlotOfType(int typeIndex) {
+        List<Item> seen = new ArrayList<>();
+        for (int i = 0; i < getContainerSize(); i++) {
+            ItemStack st = items.get(i);
+            if (st.isEmpty() || seen.contains(st.getItem())) continue;
+            if (seen.size() == typeIndex) return i;
+            seen.add(st.getItem());
+        }
+        return firstFilledSlot();
     }
 
     /** Plort Collector and Harvester store what they gather; a Vacpack aimed at them can pull it back out. */
@@ -617,6 +728,10 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         out.putInt("ZoneHeight", zoneHeight);
         out.putLong("LastActionTick", lastActionTick);
         out.putInt("LastActionKind", lastActionKind);
+        out.putLong("MusicStartTick", musicStartTick);
+        out.putInt("HasFeedTarget", hasFeedTarget ? 1 : 0);
+        out.putInt("FeedTargetX16", feedTargetX16);
+        out.putInt("FeedTargetZ16", feedTargetZ16);
         ContainerHelper.saveAllItems(out, items);
     }
 
@@ -629,6 +744,10 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         this.zoneHeight = Math.max(2, in.getIntOr("ZoneHeight", 5));
         this.lastActionTick = in.getLongOr("LastActionTick", 0L);
         this.lastActionKind = in.getIntOr("LastActionKind", ACTION_NONE);
+        this.musicStartTick = in.getLongOr("MusicStartTick", NO_MUSIC);
+        this.hasFeedTarget = in.getIntOr("HasFeedTarget", 0) == 1;
+        this.feedTargetX16 = in.getIntOr("FeedTargetX16", 0);
+        this.feedTargetZ16 = in.getIntOr("FeedTargetZ16", 0);
         items.clear();
         ContainerHelper.loadAllItems(in, items);
     }

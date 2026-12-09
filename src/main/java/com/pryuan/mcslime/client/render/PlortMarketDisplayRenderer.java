@@ -168,24 +168,27 @@ public class PlortMarketDisplayRenderer implements BlockEntityRenderer<PlortMark
 
         if (state.isSign) {
             String priceStr = state.price > 99 ? "99+" : String.valueOf(state.price);
+            // 使用者：「plort 太接近邊框且沒寫多少錢」→ 粉晶置中、縮小離開白框；下面一行「綠寶石＋價格」並排，讀成「3 顆綠寶石」
             poseStack.pushPose();
-            poseStack.translate(-0.22, 0.14, 0.008);
-            poseStack.scale(0.32F, 0.32F, 0.02F);
+            poseStack.translate(0.0, 0.13, 0.008);
+            poseStack.scale(0.28F, 0.28F, 0.02F);
             state.plortIcon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
 
+            float scale = 1.0F / 36.0F;
+            FormattedCharSequence text = Component.literal(priceStr).getVisualOrderText();
+            float coin = 0.22F, gap = 0.01F, textW = (font.width(text) - 1) * scale;
+            float startX = -(coin + gap + textW) / 2.0F;
             poseStack.pushPose();
-            poseStack.translate(0.22, 0.14, 0.008);
-            poseStack.scale(0.30F, 0.30F, 0.02F);
+            poseStack.translate(startX + coin / 2.0F, -0.185, 0.008);
+            poseStack.scale(coin, coin, 0.02F);
             state.emeraldIcon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
 
             poseStack.pushPose();
-            poseStack.translate(0.0, -0.14, 0.01);
-            float scale = 1.0F / 32.0F;
+            poseStack.translate(startX + coin + gap, -0.09, 0.01);
             poseStack.scale(scale, -scale, scale);
-            FormattedCharSequence text = Component.literal(priceStr).getVisualOrderText();
-            collector.submitText(poseStack, -font.width(text) / 2.0F, 0.0F, text, false, Font.DisplayMode.POLYGON_OFFSET, light, 0xFF2B1E14, 0, 0);
+            collector.submitText(poseStack, 0.0F, 0.0F, text, false, Font.DisplayMode.POLYGON_OFFSET, light, 0xFFF6E8CC, 0, 0);   // 奶油色字：價格牌改成深藍螢幕（牧場白藍配色）
             poseStack.popPose();
         } else if (state.boardW * state.boardH == 1) {
             String priceStr = state.price > 99 ? "99+" : String.valueOf(state.price);

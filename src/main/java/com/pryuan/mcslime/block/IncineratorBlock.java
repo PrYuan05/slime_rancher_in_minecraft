@@ -88,15 +88,15 @@ public class IncineratorBlock extends Block implements EntityBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource r) {
         if (r.nextInt(3) == 0) {   // sparks licking out of the flame tube
             double a = r.nextDouble() * Math.PI * 2;
-            level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, pos.getX() + 0.5 + Math.cos(a) * 0.4,
-                    pos.getY() + 1.2 + r.nextDouble() * 1.4, pos.getZ() + 0.5 + Math.sin(a) * 0.4, Math.cos(a) * 0.01, 0.02, Math.sin(a) * 0.01);
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, pos.getX() + 0.5 + Math.cos(a) * 0.45,
+                    pos.getY() + 1.35 + r.nextDouble() * 1.35, pos.getZ() + 0.5 + Math.sin(a) * 0.45, Math.cos(a) * 0.01, 0.02, Math.sin(a) * 0.01);
         }
         if (r.nextInt(5) == 0) {   // glowing embers drifting off the base
             level.addParticle(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, pos.getX() + 0.5 + (r.nextDouble() - 0.5) * 1.4,
                     pos.getY() + 0.15, pos.getZ() + 0.5 + (r.nextDouble() - 0.5) * 1.4, 0, 0.03, 0);
         }
         if (r.nextInt(6) == 0) {
-            level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 3.0, pos.getZ() + 0.5, 0, 0.04, 0);
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 3.5, pos.getZ() + 0.5, 0, 0.04, 0);   // above the dome (top at 3.375)
         }
         if (r.nextInt(40) == 0) {
             level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FURNACE_FIRE_CRACKLE,

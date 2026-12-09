@@ -30,6 +30,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,10 +43,13 @@ import java.util.List;
 public class GardenDomeBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
+    /** The SR2-style dome (model garden_dome.json): rounded-square body, tapering top, intake ring on the front. */
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0.5, 0.0, 0.5, 15.5, 12.5, 15.5),
-            Block.box(2.0, 12.5, 2.0, 14.0, 15.0, 14.0),
-            Block.box(3.5, 15.0, 3.5, 12.5, 17.5, 12.5)
+            Block.box(2.0, 0.0, 2.0, 14.0, 5.0, 14.0),     // plinth up onto the rail's raised edge
+            Block.box(1.0, 5.0, 2.0, 15.0, 21.0, 14.0),
+            Block.box(2.0, 5.0, 1.0, 14.0, 21.0, 15.0),    // not turned with FACING: kept symmetric
+            Block.box(2.0, 21.0, 2.0, 14.0, 24.0, 14.0),
+            Block.box(3.0, 24.0, 3.0, 13.0, 28.0, 13.0)
     );
 
     public GardenDomeBlock(Properties properties) {
@@ -335,5 +339,22 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                     "§b農地圓頂：已種植 " + plantedSoil + "/" + totalSoil + " 格（持作物右鍵播種｜潛行＋右鍵清空或更換作物）"));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * The two slime-eye LEDs (model garden_dome.json: x 2..4 and 12..14, y 19..21, front z 16; their texture
+     * ranch_led_eye.png blinks) now and then give off a little green sparkle that drifts up.
+     */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        Direction f = state.getValue(FACING), r = f.getCounterClockWise();
+        for (int side = -1; side <= 1; side += 2) {
+            if (random.nextFloat() < 0.6F) continue;
+            double lx = side * 5.0 / 16.0, lz = 0.5 + 0.04;
+            double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
+            double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 20.0 / 16.0, z,
+                    f.getStepX() * 0.006, 0.01 + random.nextFloat() * 0.01, f.getStepZ() * 0.006);
+        }
     }
 }

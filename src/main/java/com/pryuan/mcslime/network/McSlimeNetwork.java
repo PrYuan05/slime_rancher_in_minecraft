@@ -150,7 +150,8 @@ public final class McSlimeNetwork {
                     case 6 -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
                     default -> com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX;
                 };
-                net.minecraft.core.BlockPos have = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
+                // with several Plort Collectors the menu row upgrades the lowest-tier one (and removes one once all are max)
+                net.minecraft.core.BlockPos have = com.pryuan.mcslime.ranch.CorralDevices.lowestTier(sl, zone, kind);
                 if (have == null) {
                     int cost = com.pryuan.mcslime.ranch.CorralDevices.installCost(kind);
                     if (!pay.test(cost)) return;
@@ -183,8 +184,7 @@ public final class McSlimeNetwork {
                         com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR,
                         com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX
                 }) {
-                    net.minecraft.core.BlockPos dp = com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind);
-                    if (dp != null) com.pryuan.mcslime.ranch.CorralDevices.remove(sl, dp);
+                    for (var dp : com.pryuan.mcslime.ranch.CorralDevices.findAll(sl, zone, kind)) com.pryuan.mcslime.ranch.CorralDevices.remove(sl, dp);
                 }
                 if (zone.incinerator()) com.pryuan.mcslime.ranch.IncineratorSpace.removeCenter(sl, zone);
                 if (zone.pond()) com.pryuan.mcslime.ranch.PondSpace.drain(sl, zone);
@@ -266,6 +266,19 @@ public final class McSlimeNetwork {
             case 14 -> {   // release the elders held by the Elder Collector
                 int n = com.pryuan.mcslime.ranch.CoopSpace.releaseElders(sl, player, zone);
                 if (n == 0) return;
+            }
+            case 16 -> {   // another Plort Collector on another free corner (each one keeps 2 plort types)
+                var kind = com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
+                if (com.pryuan.mcslime.ranch.CorralDevices.find(sl, zone, kind) == null) return;
+                int cost = com.pryuan.mcslime.ranch.CorralDevices.installCost(kind);
+                if (!pay.test(cost)) return;
+                if (!com.pryuan.mcslime.ranch.CorralDevices.place(sl, zone, kind)) {
+                    refund.accept(cost);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mcslime.ranch.no_corner"));
+                    return;
+                }
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), 0.75F, 1.08F);
+                player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.RANCH_GADGET_PLACE.get(), 0.6F, 1.0F);
             }
             case 15 -> {   // toggle minimal Decor Mode (hides default walls/rims/fake grass, keeps low-profile boundary markers)
                 boolean next = !zone.decorMode();

@@ -32,35 +32,150 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * SR2 Silo. Shoot or hand items in; empty hand takes the selected slot out, sneak + empty hand picks the next slot,
- * sneak + right-click holding an Emerald buys the next port from the ranch pouch (up to 4 ports, 3 slots each).
+ * SR2 Silo, built like the SR2 one (user 2026-12-10: "SR2 tower + side panels"): a 2-block navy domed tank on a white base
+ * with legs. LOWER hosts the block entity and draws the whole silo (models silo_p1..p4.json, baked by
+ * build_ranch_towers.py); UPPER is only a collision/click box. Each port is a white panel on a side of the tank
+ * (port 0 faces FACING, then clockwise) whose dark screen holds 3 slot buttons: clicking a button picks that slot
+ * (holding an item puts it in there, an empty hand takes a stack out). Clicking the tank itself: items go in anywhere,
+ * an empty hand takes the selected slot out, sneak + empty hand picks the next slot. Sneak + right-click holding an
+ * Emerald buys the next port from the ranch pouch (up to 4 ports, 3 slots each); every port also makes the tank taller.
  */
 public class SiloBlock extends Block implements EntityBlock {
     public static final IntegerProperty PORTS = IntegerProperty.create("ports", 1, SiloBlockEntity.MAX_PORTS);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 21, 14);
+    public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+
+    /** Model px of the dome's first row per port count (dome 5 rows + white cap; top = T + 6). Same as SILO_TOP in the baker. */
+    public static final int[] TANK_TOP = {0, 16, 19, 22, 25};
+    /** Port panel on the north side in model px (x0, y0, z0, x1, y1, z1); other ports are this turned clockwise. */
+    public static final double[] PANEL = {3, 2, 0, 13, 18, 3};
+    /** Slot button rows (bottom y in model px, 3 px tall) from slot 1 (top) to slot 3; the button spans x 5..11. */
+    public static final int[] BUTTON_Y = {14, 10, 6};
+
+    private static final VoxelShape[][][] SHAPES = new VoxelShape[2][4][SiloBlockEntity.MAX_PORTS + 1];
 
     public SiloBlock(BlockBehaviour.Properties props) {
         super(props.strength(2.5F).sound(SoundType.METAL).noOcclusion());
-        registerDefaultState(defaultBlockState().setValue(PORTS, 1).setValue(FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(PORTS, 1).setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(PORTS, FACING);
+        b.add(PORTS, FACING, HALF);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockPos pos = ctx.getClickedPos();
+        if (pos.getY() >= ctx.getLevel().getMaxY() || !ctx.getLevel().getBlockState(pos.above()).canBeReplaced(ctx)) return null;
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+    }
+
+    /** Places a whole silo (both halves) without a player, e.g. tests and capture scenes. */
+    public static void placeWhole(Level level, BlockPos pos, Direction facing, int ports) {
+        BlockState lo = com.pryuan.mcslime.registry.McSlimeBlocks.SILO.get().defaultBlockState().setValue(FACING, facing).setValue(PORTS, ports);
+        level.setBlock(pos, lo, 3);
+        level.setBlock(pos.above(), lo.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+    }
+
+    /** The lower block (block entity host) of the silo this half belongs to. */
+    public static BlockPos lowerPos(BlockState state, BlockPos pos) {
+        return state.hasProperty(HALF) && state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+    }
+
+    /** The silo's block entity, looked up from either half (the Vacpack and clicks on the upper half use it). */
+    public static @Nullable SiloBlockEntity entityAt(BlockGetter level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        if (!(st.getBlock() instanceof SiloBlock)) return null;
+        return level.getBlockEntity(lowerPos(st, pos)) instanceof SiloBlockEntity be ? be : null;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
+                                     BlockPos pos, Direction dir, BlockPos neighborPos, BlockState neighbor, net.minecraft.util.RandomSource random) {
+        DoubleBlockHalf half = state.getValue(HALF);
+        if (dir == (half == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN)
+                && !(neighbor.is(this) && neighbor.getValue(HALF) != half)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, ticks, pos, dir, neighborPos, neighbor, random);
+    }
+
+    @Override
+    public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
+        super.destroy(level, pos, state);
+        if (level.isClientSide()) return;
+        BlockPos other = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
+        if (level.getBlockState(other).is(this)) level.setBlock(other, Blocks.AIR.defaultBlockState(), 35);
+    }
+
+    /** Turns a north-side model box (x0, y0, z0, x1, y1, z1 in px) clockwise k times about the block centre. */
+    private static double[] turn(double[] b, int k) {
+        double x0 = b[0], z0 = b[2], x1 = b[3], z1 = b[5];
+        for (int i = 0; i < k; i++) {
+            double nx0 = 16 - z1, nz0 = x0, nx1 = 16 - z0, nz1 = x1;
+            x0 = nx0; z0 = nz0; x1 = nx1; z1 = nz1;
+        }
+        return new double[]{x0, b[1], z0, x1, b[4], z1};
+    }
+
+    private static int quarter(Direction d) {
+        return switch (d) { case EAST -> 1; case SOUTH -> 2; case WEST -> 3; default -> 0; };
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE;
+        int h = state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1, f = quarter(state.getValue(FACING)), n = state.getValue(PORTS);
+        VoxelShape shape = SHAPES[h][f][n];
+        if (shape != null) return shape;
+        double top = TANK_TOP[n] + 6 - 16.0 * h;
+        shape = h == 0 ? Shapes.or(Block.box(1, 0, 1, 15, 2, 15), Block.box(2, 2, 2, 14, 16, 14))
+                : Block.box(3, 0, 3, 13, Math.min(16, Math.max(1, top)), 13);
+        for (int k = 0; k < n; k++) {
+            double[] b = turn(PANEL, f + k);
+            double y0 = Math.max(0, b[1] - 16 * h), y1 = Math.min(16, b[4] - 16 * h);
+            if (y1 > y0) shape = Shapes.or(shape, Block.box(b[0], y0, b[2], b[3], y1, b[5]));
+        }
+        return SHAPES[h][f][n] = shape;
+    }
+
+    /** Which slot button a click hit: port * 3 + button, or -1 for the tank or a panel's frame. */
+    public static int clickedSlot(BlockState state, BlockPos pos, BlockHitResult hit) {
+        Direction face = hit.getDirection();
+        if (face.getAxis() == Direction.Axis.Y) return -1;
+        BlockPos low = lowerPos(state, pos);
+        Direction f = state.getValue(FACING);
+        int ports = state.getValue(PORTS);
+        for (int k = 0; k < ports; k++) {
+            Direction d = f;
+            for (int i = 0; i < k; i++) d = d.getClockWise();
+            if (d != face) continue;
+            double lx = hit.getLocation().x - low.getX(), ly = (hit.getLocation().y - low.getY()) * 16.0, lz = hit.getLocation().z - low.getZ();
+            // distance out along the face and the across-face coordinate (model px, 8 = centre)
+            double out = lx * face.getStepX() + lz * face.getStepZ() - (face.getStepX() + face.getStepZ() > 0 ? 1 : 0);
+            if (out < -0.03) return -1;   // not on the panel's front
+            double across = (face.getAxis() == Direction.Axis.X ? lz : lx) * 16.0;
+            if (across < 4 || across > 12) return -1;
+            for (int s = 0; s < BUTTON_Y.length; s++) {
+                if (ly >= BUTTON_Y[s] - 0.5 && ly < BUTTON_Y[s] + 3.5) return k * SiloBlockEntity.SLOTS_PER_PORT + s;
+            }
+            return -1;
+        }
+        return -1;
     }
 
     private static void report(Player player, SiloBlockEntity be) {
@@ -75,7 +190,8 @@ public class SiloBlock extends Block implements EntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
-        if (!(level instanceof ServerLevel sl) || !(level.getBlockEntity(pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
+        if (!(level instanceof ServerLevel sl) || !(entityAt(level, pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
+        BlockPos low = lowerPos(state, pos);
         if (player.isShiftKeyDown() && stack.is(Items.EMERALD)) {
             int ports = state.getValue(PORTS);
             if (ports >= SiloBlockEntity.MAX_PORTS) {
@@ -92,15 +208,18 @@ public class SiloBlock extends Block implements EntityBlock {
                 pouch.withdraw(cost);
                 player.syncData(McSlimeAttachments.EMERALD_POUCH);
             }
-            level.setBlock(pos, state.setValue(PORTS, ports + 1), 3);
-            sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), SoundSource.BLOCKS, 0.8F, 1.1F);
+            setPorts(level, low, ports + 1);
+            sl.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), SoundSource.BLOCKS, 0.8F, 1.1F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.port_added", ports + 1, SiloBlockEntity.MAX_PORTS));
             return InteractionResult.SUCCESS;
         }
-        int n = be.insert(stack);
+        int slot = clickedSlot(state, pos, hit);
+        int n = slot >= 0 ? be.insertInto(slot, stack) : 0;
+        if (n == 0) n = be.insert(stack);
         if (n > 0) {
+            if (slot >= 0) be.select(slot);
             if (!player.getAbilities().instabuild) stack.shrink(n);
-            sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            sl.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.stored", n, be.totalStored()));
         } else {
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.full"));
@@ -108,18 +227,31 @@ public class SiloBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** Both halves get the new port count (the tank grows; the upper half's box follows it). */
+    private void setPorts(Level level, BlockPos low, int ports) {
+        BlockState lo = level.getBlockState(low), up = level.getBlockState(low.above());
+        level.setBlock(low, lo.setValue(PORTS, ports), 3);
+        if (up.is(this)) level.setBlock(low.above(), up.setValue(PORTS, ports), 3);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
-        if (player.isShiftKeyDown()) {
+        if (level.isClientSide() || !(entityAt(level, pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
+        BlockPos low = lowerPos(state, pos);
+        int slot = clickedSlot(state, pos, hit);
+        if (slot >= 0) {
+            be.select(slot);
+            level.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
+        } else if (player.isShiftKeyDown()) {
             be.cycleSelected();
-            level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
-        } else {
-            ItemStack out = be.extract(be.selected(), 64);
-            if (!out.isEmpty()) {
-                if (!player.getInventory().add(out)) net.minecraft.world.Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), out);
-                level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
-            }
+            level.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
+            report(player, be);
+            return InteractionResult.SUCCESS;
+        }
+        ItemStack out = be.extract(be.selected(), 64);
+        if (!out.isEmpty()) {
+            if (!player.getInventory().add(out)) net.minecraft.world.Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), out);
+            level.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
         }
         report(player, be);
         return InteractionResult.SUCCESS;
@@ -127,13 +259,31 @@ public class SiloBlock extends Block implements EntityBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof SiloBlockEntity be) be.dropAll(sl);
+        if (level instanceof ServerLevel sl && entityAt(level, pos) instanceof SiloBlockEntity be) be.dropAll(sl);
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** Green LED of every port's intake (north panel: x 9..11, y 2..4, out at z -1) and the antenna light sparkle now and then. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (state.getValue(HALF) != DoubleBlockHalf.LOWER) return;
+        int f = quarter(state.getValue(FACING)), ports = state.getValue(PORTS);
+        for (int k = 0; k < ports; k++) {
+            if (random.nextFloat() < 0.65F) continue;
+            double[] e = turn(new double[]{9, 2, -1.6, 11, 4, -1.4}, f + k);
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
+                    pos.getX() + (e[0] + e[3]) / 32.0, pos.getY() + 3.0 / 16.0, pos.getZ() + (e[2] + e[5]) / 32.0, 0, 0.004, 0);
+        }
+        if (random.nextFloat() < 0.35F) {
+            double[] a = turn(new double[]{11, 0, 11, 13, 0, 13}, f);
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
+                    pos.getX() + (a[0] + a[3]) / 32.0, pos.getY() + (TANK_TOP[ports] + 7.3) / 16.0, pos.getZ() + (a[2] + a[5]) / 32.0, 0, 0.004, 0);
+        }
     }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SiloBlockEntity(pos, state);
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new SiloBlockEntity(pos, state) : null;
     }
 
     @Override

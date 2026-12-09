@@ -244,11 +244,19 @@ public class VacpackItem extends Item {
 
             // 2. Harvest ripe hanging fruits right off fruit trees!
             BlockHitResult blockHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+            // 2-. SR2 corner Plort Collector: its capsules reach past its own block, so aiming at either capsule (its
+            //     front porthole is the "mouth") pulls out that capsule's plort type
+            CollectorHit twin = twinCollectorOnRay(level, eye,
+                    blockHit.getType() == HitResult.Type.BLOCK ? blockHit.getLocation() : coneEnd);
+            if (twin != null && twin.device().firstFilledSlot() >= 0) {
+                if (pullFromDevice(level, player, twin.device(), twin.capsule())) player.syncData(McSlimeAttachments.VACPACK_DATA);
+                return;
+            }
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
                 BlockState state = level.getBlockState(pos);
                 // 2a. SR2 silo: vacuuming at it pulls the selected slot's items straight into the Vacpack
-                if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
+                if (com.pryuan.mcslime.block.SiloBlock.entityAt(level, pos) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
                     if (fullPulse && pullFromSilo(level, player, silo)) player.syncData(McSlimeAttachments.VACPACK_DATA);
                     return;
                 }
@@ -421,9 +429,61 @@ public class VacpackItem extends Item {
         return true;
     }
 
+    /**
+     * The corner Plort Collector capsule the ray from {@code from} to {@code to} passes through, or null.
+     * In the device's frame (r = its right-hand side, w = its facing, from its block centre; 2.4 tall):
+     * capsule A u -0.4..0.4, w -0.65..0.22; capsule B u 0.35..1.22, w -1.4..-0.6 (see CorralMount.Shape.CORNER).
+     */
+    public record CollectorHit(com.pryuan.mcslime.block.DynamicZoneBlockEntity device, int capsule) {}
+
+    @org.jetbrains.annotations.Nullable
+    public static CollectorHit twinCollectorOnRay(Level level, Vec3 from, Vec3 to) {
+        Vec3 d = to.subtract(from);
+        double len = d.length();
+        if (len < 1e-4) return null;
+        Vec3 step = d.scale(0.2 / len);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        Vec3 pt = from;
+        for (double t = 0; t <= len; t += 0.2, pt = pt.add(step)) {
+            int px = net.minecraft.util.Mth.floor(pt.x), py = net.minecraft.util.Mth.floor(pt.y), pz = net.minecraft.util.Mth.floor(pt.z);
+            for (int by = py - 2; by <= py; by++) {
+                for (int bx = px - 1; bx <= px + 1; bx++) {
+                    for (int bz = pz - 1; bz <= pz + 1; bz++) {
+                        BlockState st = level.getBlockState(m.set(bx, by, bz));
+                        if (!(st.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock dzb) || !dzb.mountsOutsidePost()
+                                || st.getValue(com.pryuan.mcslime.block.DynamicZoneBlock.PART) != com.pryuan.mcslime.block.DynamicZoneBlock.TowerPart.LOWER) {
+                            continue;
+                        }
+                        net.minecraft.core.Direction f = st.getValue(com.pryuan.mcslime.block.DynamicZoneBlock.FACING);
+                        double dx = pt.x - (bx + 0.5), dz = pt.z - (bz + 0.5), h = pt.y - by;
+                        double w = dx * f.getStepX() + dz * f.getStepZ();
+                        double u = dx * f.getStepZ() - dz * f.getStepX();   // along the right-hand side (dirZ, -dirX)
+                        if (h < 0 || h > 2.4) continue;
+                        int capsule;
+                        if (st.getValue(com.pryuan.mcslime.block.DynamicZoneBlock.TWIN)) {   // side by side: left = 0, right = 1
+                            capsule = Math.abs(u) <= 0.95 && w >= -0.7 && w <= 0.2 ? (u < 0 ? 0 : 1) : -1;
+                        } else {
+                            capsule = u >= -0.4 && u <= 0.4 && w >= -0.65 && w <= 0.22 ? 0
+                                    : u >= 0.35 && u <= 1.22 && w >= -1.4 && w <= -0.6 ? 1 : -1;
+                        }
+                        if (capsule >= 0 && level.getBlockEntity(m) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity be && be.isVacPullable()) {
+                            return new CollectorHit(be, capsule);
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Moves up to SILO_PULL_PER_PULSE items from a Plort Collector or Harvester into the Vacpack. */
     public static boolean pullFromDevice(ServerLevel level, Player player, com.pryuan.mcslime.block.DynamicZoneBlockEntity dev) {
-        int slot = dev.firstFilledSlot();
+        return pullFromDevice(level, player, dev, -1);
+    }
+
+    /** {@code typeIndex}: the collector capsule aimed at (its plort type), or -1 for any. */
+    public static boolean pullFromDevice(ServerLevel level, Player player, com.pryuan.mcslime.block.DynamicZoneBlockEntity dev, int typeIndex) {
+        int slot = typeIndex >= 0 ? dev.firstSlotOfType(typeIndex) : dev.firstFilledSlot();
         if (slot < 0) return false;
         ItemStack st = dev.getItem(slot);
         String key = com.pryuan.mcslime.vacpack.VacHotbar.entryOf(st);

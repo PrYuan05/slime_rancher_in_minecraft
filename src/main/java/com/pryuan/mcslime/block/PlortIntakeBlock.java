@@ -40,9 +40,10 @@ import java.util.List;
  */
 public class PlortIntakeBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    /** SR2-style pink intake capsule (model plort_intake.json, baked by build_ranch_towers.py): 1.5 blocks tall. */
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0.0, 0.0, 0.0, 16.0, 3.0, 16.0),
-            Block.box(1.0, 3.0, 1.0, 15.0, 13.0, 15.0)
+            Block.box(2.0, 0.0, 2.0, 14.0, 20.0, 14.0),
+            Block.box(3.0, 20.0, 3.0, 13.0, 24.0, 13.0)
     );
 
     public PlortIntakeBlock(Properties properties) {
@@ -63,6 +64,23 @@ public class PlortIntakeBlock extends Block {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /**
+     * The two slime-eye LEDs (model x 3..5 and 11..13, y 16..18, front z 15; their texture ranch_led_eye.png blinks)
+     * now and then give off a little green sparkle, like the garden dome's and the Plort Collector's.
+     */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        Direction f = state.getValue(FACING), r = f.getCounterClockWise();
+        for (int side = -1; side <= 1; side += 2) {
+            if (random.nextFloat() < 0.6F) continue;
+            double lx = side * 4.0 / 16.0, lz = 7.0 / 16.0 + 0.04;
+            double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
+            double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 17.0 / 16.0, z,
+                    f.getStepX() * 0.006, 0.01 + random.nextFloat() * 0.01, f.getStepZ() * 0.006);
+        }
     }
 
     public static int computeVillageBonusPercent(ServerLevel level, BlockPos pos, SlimeSpecies species) {
