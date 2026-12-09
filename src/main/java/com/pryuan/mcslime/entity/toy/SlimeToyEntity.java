@@ -125,7 +125,7 @@ public class SlimeToyEntity extends Mob {
                 if (toyItem != null) {
                     player.addItem(new ItemStack(toyItem));
                 }
-                playSound(SoundEvents.ITEM_PICKUP, 0.8F, 1.3F);
+                playSound(com.pryuan.mcslime.registry.McSlimeSounds.toyHit(getToyId()), 0.7F, 1.1F);
                 this.discard();
             } else {
                 // Playful boop bounce!

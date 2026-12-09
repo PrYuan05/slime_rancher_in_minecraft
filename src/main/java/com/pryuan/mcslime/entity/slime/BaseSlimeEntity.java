@@ -1505,7 +1505,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
                         if (cState.getBlock() instanceof com.pryuan.mcslime.block.SlimeCropBlock crop && crop.isRipe(cState)) {
                             if (feedItem(new ItemStack(crop.getHarvestItem()), null)) {
                                 level.setBlock(bestCrop, cState.setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 0), 3);
-                                level.playSound(null, bestCrop, SoundEvents.CROP_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.2F);
+                                level.playSound(null, bestCrop, com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.0F);
                             }
                         }
                     }

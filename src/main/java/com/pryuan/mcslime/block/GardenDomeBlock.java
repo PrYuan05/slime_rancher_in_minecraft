@@ -276,7 +276,6 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                     SoundSource.BLOCKS, 0.85F, 0.96F + level.getRandom().nextFloat() * 0.10F);
             level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.SLIME_AURA_SHIMMER.get(),
                     SoundSource.BLOCKS, 0.45F, 1.15F);
-            level.playSound(null, pos, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.70F, 1.15F);
             if (level instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 16, 0.5, 0.3, 0.5, 0.04);

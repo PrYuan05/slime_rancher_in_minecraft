@@ -209,12 +209,12 @@ public final class SlimeAbilities {
         if (s.sunTicks >= PHOSPHOR_SUN_LIMIT / 3) {
             s.setExpression(SlimeExpression.SURPRISED);
             level.sendParticles(ParticleTypes.SMOKE, s.getX(), s.getY() + s.getBbHeight() * 0.8, s.getZ(), 3 + s.sunTicks / 60, 0.3, 0.2, 0.3, 0.01);
-            s.playSound(SoundEvents.FIRE_EXTINGUISH, 0.25F, 1.6F);
+            s.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PHOSPHOR_SIZZLE.get(), 0.35F, 1.2F);
         }
         if (s.sunTicks >= PHOSPHOR_SUN_LIMIT) {
             level.sendParticles(McSlimeParticles.GLOW.get(), s.getX(), s.getY() + 0.5, s.getZ(), 24, 0.4, 0.4, 0.4, 0.04);
             level.sendParticles(ParticleTypes.CLOUD, s.getX(), s.getY() + 0.5, s.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
-            s.playSound(SoundEvents.FIRE_EXTINGUISH, 0.8F, 1.2F);
+            s.playSound(com.pryuan.mcslime.registry.McSlimeSounds.PHOSPHOR_SIZZLE.get(), 0.9F, 0.9F);
             s.discard();
         }
     }

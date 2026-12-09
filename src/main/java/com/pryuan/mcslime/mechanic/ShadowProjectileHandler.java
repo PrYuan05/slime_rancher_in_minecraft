@@ -43,7 +43,7 @@ public final class ShadowProjectileHandler {
         horiz = horiz.normalize().scale(0.65D);
         slime.setDeltaMovement(horiz.x, 0.42D, horiz.z);
 
-        level.playSound(null, slime.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.65F, 1.5F);
+        level.playSound(null, slime.blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.SLIME_SHADOW_VANISH.get(), SoundSource.NEUTRAL, 0.8F, 1.0F);
         level.sendParticles(ParticleTypes.SMOKE, slime.getX(), slime.getY() + 0.4, slime.getZ(), 10, 0.25, 0.25, 0.25, 0.04);
 
         FLEE_COUNTDOWN.putIfAbsent(slime.getUUID(), BURROW_TICKS);

@@ -346,6 +346,8 @@
   "message.mcslime.ranch.no_room": "No 3-block-high free spot inside the corral",
   "mcslime.configuration.vacHudSide": "Vacpack HUD side",
   "mcslime.configuration.vacHudSide.tooltip": "Which side the stat and XP bars move to while the Vacpack is equipped (V). Right sits mid-height to stay clear of subtitles.",
+  "subtitles.mcslime.block.tarr_growth.wash": "Tarr growth washes away",
+  "subtitles.mcslime.entity.phosphor_slime.sizzle": "Phosphor slime sizzles",
   "subtitles.mcslime.fire_slime.happy": "Fire Slime chirps happily",
   "subtitles.mcslime.fire_slime.surprised": "Fire Slime yelps",
   "subtitles.mcslime.ringtail_slime.wiggle": "Ringtail Slime wiggles",

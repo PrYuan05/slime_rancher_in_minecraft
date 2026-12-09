@@ -147,7 +147,7 @@ public class SRChickenEntity extends PathfinderMob {
                 SRChickenBreed breed = getBreed();
                 setVariant(breed.rooster != null && random.nextFloat() < 0.25F ? breed.rooster : breed.hen);
                 growTimer = 0;
-                playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.2F);
+                playSound(com.pryuan.mcslime.registry.McSlimeSounds.HEN_IDLE.get(), 0.8F, 1.0F);
             }
         } else if (isHen()) {
             breedTimer++;
@@ -175,7 +175,7 @@ public class SRChickenEntity extends PathfinderMob {
             chick.setPos(getX() + (random.nextDouble() - 0.5), getY(), getZ() + (random.nextDouble() - 0.5));
             level.addFreshEntity(chick);
             level.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.5, getZ(), 5, 0.25, 0.25, 0.25, 0.02);
-            playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.4F);
+            playSound(com.pryuan.mcslime.registry.McSlimeSounds.CHICK_IDLE.get(), 0.8F, 1.0F);
             return true;
         }
         return false;

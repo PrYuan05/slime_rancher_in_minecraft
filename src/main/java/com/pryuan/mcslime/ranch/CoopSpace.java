@@ -61,7 +61,7 @@ public final class CoopSpace {
         }
         level.sendParticles(ParticleTypes.HEART, hen.getX(), hen.getY() + 0.5, hen.getZ(), 5 * eggs, 0.25, 0.25, 0.25, 0.02);
         if (eggs > 1) level.sendParticles(ParticleTypes.WITCH, hen.getX(), hen.getY() + 0.6, hen.getZ(), 8, 0.2, 0.2, 0.2, 0.02);
-        hen.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.4F);
+        hen.playSound(com.pryuan.mcslime.registry.McSlimeSounds.HEN_IDLE.get(), 0.8F, 1.05F);
         return true;
     }
 
