@@ -1576,5 +1576,16 @@
   "block.mcslime.ev_sun_daisy": "Sun Daisy",
   "block.mcslime.ev_teal_bell": "Teal Bellflower",
   "block.mcslime.ev_amber_tuft": "Amber Grass Tuft",
-  "block.mcslime.ev_palm_leaves": "Ember Palm Fronds"
+  "block.mcslime.ev_palm_leaves": "Ember Palm Fronds",
+  "block.mcslime.ss_pink_rock": "Strand Pink Rock",
+  "block.mcslime.ss_magenta_rock": "Strand Magenta Rock",
+  "block.mcslime.ss_blue_rock": "Strand Blue Rock",
+  "block.mcslime.ss_cyan_rock": "Strand Cobalt Rock",
+  "block.mcslime.ss_white_rock": "Strand Chalk Rock",
+  "block.mcslime.ss_pink_sand": "Pink Coral Sand",
+  "block.mcslime.ss_blue_sand": "Blue Coral Sand",
+  "block.mcslime.ss_mangrove_wood": "Strand Mangrove Wood",
+  "block.mcslime.ss_puffball_log": "Puffball Log",
+  "block.mcslime.ss_star_glow": "Star Glow Stone",
+  "block.mcslime.ss_spiral_shroom": "Violet Spiral Shroom"
 }

@@ -1576,5 +1576,16 @@
   "block.mcslime.ev_sun_daisy": "烈陽雛菊",
   "block.mcslime.ev_teal_bell": "青綠垂鈴花",
   "block.mcslime.ev_amber_tuft": "琥珀乾草叢",
-  "block.mcslime.ev_palm_leaves": "熔岩谷棕櫚葉"
+  "block.mcslime.ev_palm_leaves": "熔岩谷棕櫚葉",
+  "block.mcslime.ss_pink_rock": "星光粉岩",
+  "block.mcslime.ss_magenta_rock": "星光洋紅岩",
+  "block.mcslime.ss_blue_rock": "星光藍岩",
+  "block.mcslime.ss_cyan_rock": "星光鈷藍岩",
+  "block.mcslime.ss_white_rock": "星光粉筆岩",
+  "block.mcslime.ss_pink_sand": "粉紅珊瑚沙",
+  "block.mcslime.ss_blue_sand": "藍色珊瑚沙",
+  "block.mcslime.ss_mangrove_wood": "星光紅樹林木",
+  "block.mcslime.ss_puffball_log": "泡芙樹原木",
+  "block.mcslime.ss_star_glow": "星輝石",
+  "block.mcslime.ss_spiral_shroom": "紫羅蘭螺旋菇"
 }

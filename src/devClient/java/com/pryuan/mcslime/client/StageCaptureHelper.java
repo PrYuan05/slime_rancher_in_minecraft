@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -138,7 +138,7 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
-                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE)) {
+                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -311,6 +311,8 @@ public final class StageCaptureHelper {
             tickStageRfReshape(mc, server, t);       // terrain session: Rainbow Fields reshape (MCSLIME_CAPTURE_STAGE=rf_reshape)
         } else if ("ev_reshape".equals(CAPTURE_STAGE)) {
             tickStageEvReshape(mc, server, t);       // terrain session: Ember Valley reshape (MCSLIME_CAPTURE_STAGE=ev_reshape)
+        } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
+            tickStageSsReshape(mc, server, t);       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -5603,6 +5605,98 @@ public final class StageCaptureHelper {
             }
         }
         if (local == EVR_STEP - 20) grab(mc, "ev_reshape_" + String.format("%02d", i + 1) + "_" + EVR_NAMES[i] + ".png");
+    }
+
+    // ---- terrain session: Starlight Strand reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=ss_reshape
+    // the golden north heights and stone arches, the great Midday Tree on the seam, the blue (west) and pink (east)
+    // mangroves and the walk under their roots, glowing mushrooms, and the Grey Labyrinth's giant wall and rift
+    private static final int SSR_STEP = 240;
+    private static final String[] SSR_NAMES = {"north_aerial", "north_eye", "midday_aerial", "midday_eye", "blue_side_eye",
+            "pink_side_eye", "seam_aerial", "mangrove_close", "mangrove_under", "wall_arcade", "wall_eye", "seam_night"};
+    private static BlockPos ssrMangrove;
+
+    private static void tickStageSsReshape(Minecraft mc, IntegratedServer server, int t) {
+        double tx = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_X;
+        double tz = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.STARLIGHT_TREE_Z;
+        double rx = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_PIVOT_X + 8.5;
+        double rz = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.RIFT_PIVOT_Z + 8.5;
+        double rl = Math.hypot(rx, rz), ux = rx / rl, uz = rz / rl;   // outward, toward the giant wall
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 40) evrAt(server, 1240, 560, 70, 1200, 300, 0);
+        if (t < 400) return;
+        int i = (t - 400) / SSR_STEP, local = (t - 400) % SSR_STEP;
+        if (i >= SSR_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            switch (i) {
+                case 0 -> rfrAim(server, 1240.5, 150, 560.5, 1200.5, 82, 330.5);
+                case 1 -> ssrAt(server, 1190, 430, 2.2, 1170, 330, 8);
+                case 2 -> evrAt(server, tx + 95, tz + 95, 55, tx, tz, 25);
+                case 3 -> ssrAt(server, tx + 4, tz + 62, 2.2, tx, tz, 16);
+                case 4 -> ssrAt(server, tx - 120, tz + 60, 2.2, tx - 190, tz + 110, 5);
+                case 5 -> ssrAt(server, tx + 120, tz + 60, 2.2, tx + 190, tz + 110, 5);
+                case 6 -> rfrAim(server, tx + 0.5, 160, tz + 260.5, tx + 0.5, 70, tz + 20.5);
+                case 7, 8 -> {
+                    if (i == 7) server.execute(() -> {
+                        ServerLevel level = server.overworld();
+                        ssrMangrove = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.SS_MANGROVE_WOOD.get(), (int) tx - 150, (int) tz + 150, 70);
+                        if (ssrMangrove == null) ssrMangrove = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.SS_MANGROVE_WOOD.get(), (int) tx + 150, (int) tz + 150, 70);
+                        McSlimeMod.LOGGER.info("[SsReshape] mangrove={}", ssrMangrove);
+                    });
+                    if (i == 7 && ssrMangrove != null) ssrAt(server, ssrMangrove.getX() + 22, ssrMangrove.getZ() + 18, 6, ssrMangrove.getX(), ssrMangrove.getZ(), 8);
+                    if (i == 8 && ssrMangrove != null) server.execute(() -> {
+                        // under the trunk: the lowest mangrove wood near the root with 3 clear blocks below it
+                        ServerLevel level = server.overworld();
+                        var mw = com.pryuan.mcslime.registry.McSlimeBlocks.SS_MANGROVE_WOOD.get();
+                        BlockPos best = null;
+                        for (int dx = -9; dx <= 9 && best == null; dx++) for (int dz = -9; dz <= 9 && best == null; dz++) {
+                            for (int y = 64; y <= 72; y++) {
+                                BlockPos p = ssrMangrove.offset(dx, 0, dz).atY(y);
+                                if (level.getBlockState(p).is(mw) && level.getBlockState(p.below()).isAir() && level.getBlockState(p.below(2)).isAir()
+                                        && level.getBlockState(p.below(3)).isAir()) { best = p; break; }
+                            }
+                        }
+                        McSlimeMod.LOGGER.info("[SsReshape] trunk={}", best);
+                        if (best == null) return;
+                        int g = best.getY() - 1;
+                        while (g > 55 && level.getBlockState(best.atY(g)).isAir()) g--;   // down to the mud (or the water)
+                        double ey = Math.max(g, 62) + 2.6;
+                        rfrAim(server, best.getX() + 0.5, ey, best.getZ() + 0.5, best.getX() + 12.5, ey + 1.5, best.getZ() + 4.5);
+                    });
+                }
+                case 9 -> ssrAt(server, rx - uz * 80 - ux * 42, rz + ux * 80 - uz * 42, 4, rx - uz * 80 + ux * 6, rz + ux * 80 + uz * 6, 14);
+                case 10 -> ssrAt(server, rx - ux * 45, rz - uz * 45, 2.2, rx, rz, 18);
+                case 11 -> {
+                    server.execute(() -> server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), "time set 18000"));
+                    evrAt(server, tx + 95, tz + 95, 55, tx, tz, 25);
+                }
+                default -> { }
+            }
+        }
+        if (local == SSR_STEP - 20) grab(mc, "ss_reshape_" + String.format("%02d", i + 1) + "_" + SSR_NAMES[i] + ".png");
+    }
+
+    /** Like {@link #evrAt}, but standing on the ground under the trees (eye level in the forest). */
+    private static void ssrAt(IntegratedServer server, double x, double z, double dy, double tx, double tz, double tdy) {
+        server.execute(() -> {
+            ServerLevel level = server.overworld();
+            double y = ssrGround(level, x, z) + dy, ty = ssrGround(level, tx, tz) + tdy;
+            rfrAim(server, x, y, z, tx, ty, tz);
+        });
+    }
+
+    private static int ssrGround(ServerLevel level, double x, double z) {
+        level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
+        return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {

@@ -204,6 +204,17 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.EV_SUN_DAISY_ITEM.get());
                         out.accept(McSlimeItems.EV_TEAL_BELL_ITEM.get());
                         out.accept(McSlimeItems.EV_AMBER_TUFT_ITEM.get());
+                        out.accept(McSlimeItems.SS_PINK_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.SS_MAGENTA_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.SS_BLUE_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.SS_CYAN_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.SS_WHITE_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.SS_PINK_SAND_ITEM.get());
+                        out.accept(McSlimeItems.SS_BLUE_SAND_ITEM.get());
+                        out.accept(McSlimeItems.SS_MANGROVE_WOOD_ITEM.get());
+                        out.accept(McSlimeItems.SS_PUFFBALL_LOG_ITEM.get());
+                        out.accept(McSlimeItems.SS_STAR_GLOW_ITEM.get());
+                        out.accept(McSlimeItems.SS_SPIRAL_SHROOM_ITEM.get());
                         out.accept(McSlimeItems.RF_GLOW_VINE_ITEM.get());
                         out.accept(McSlimeItems.SEA_FOG_LAMP_ITEM.get());
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());

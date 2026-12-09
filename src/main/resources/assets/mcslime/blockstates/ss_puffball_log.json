@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mcslime:block/ss_puffball_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mcslime:block/ss_puffball_log"
+    },
+    "axis=z": {
+      "model": "mcslime:block/ss_puffball_log",
+      "x": 90
+    }
+  }
+}

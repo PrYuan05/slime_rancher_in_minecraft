@@ -2221,6 +2221,100 @@ public final class TerrainKits {
             return lerp(low, h, smoothstep(0.05, 0.6, arc));   // the wall's ends sink into the rim
         }
 
+        /**
+         * The giant wall's inner face as a heavy arcade (spec 三.3: three layers deep, never a flat slab): a bay every
+         * 24 blocks along the arc, in three storeys up the wall, each bay a stepped portal of three nested round arches
+         * (the outer one wide and shallow, the inner ones narrower and deeper), with a thick pier between bays.
+         * Bays keep clear of the rift's cleft.
+         */
+        void wallArcade(Sculpt s) {
+            double cxw = (s.x0 + s.x1) * 0.5, czw = (s.z0 + s.z1) * 0.5;
+            double halfDiag = Math.hypot(s.x1 - s.x0, s.z1 - s.z0) * 0.5;
+            if (Math.abs(Math.hypot(cxw, czw) - wallR) > halfDiag + 90) return;
+            double step = 24.0 / wallR, ac = Math.atan2(czw, cxw), span = (halfDiag + 40) / wallR;
+            double[] rift = hasRift() ? riftWorld(9, 9) : null;
+            for (long k = (long) Math.floor((ac - span) / step); k * step <= ac + span; k++) {
+                for (int half = 0; half < 2; half++) {   // half 0: a bay; half 1: the pier between this bay and the next
+                    double a = (k + 0.5 * half) * step, ux = Math.cos(a), uz = Math.sin(a);
+                    double wx0 = wallR * ux, wz0 = wallR * uz;
+                    if (rimArc(wx0, wz0) < 0.6) continue;
+                    if (rift != null && Math.hypot(wx0 - rift[0], wz0 - rift[1]) < 58) continue;
+                    double rc = wallR + 16 * n2.fbm(wx0 + 50, wz0 - 50, 260, 1);
+                    double foot = faceRadius(rc, ux, uz, 1.5);
+                    if (Double.isNaN(foot)) continue;
+                    double fx = foot * ux, fz = foot * uz, y0 = Math.floor(plain(fx, fz)) + 1;
+                    double yaw = a;   // local x: outward (into the wall), local z: along the wall
+                    if (half == 1) {
+                        double ph = range(new SplittableRandom(k * 0x9E37L), 26, 36);
+                        Shape pier = Shape.wobble(Shape.superquadric(fx - 1.5 * ux, y0 + ph / 2 - 2, fz - 1.5 * uz, 4, ph / 2, 3.4, 4, 7, yaw, 0), n2, 6, 0.6);
+                        s.add(pier, this::wallBrick, 1);
+                        continue;
+                    }
+                    double[] storeyY = {0, 16, 30}, storeyW = {6.5, 5, 3.6}, storeySpring = {8, 6, 4.5};
+                    for (int t = 0; t < 3; t++) {
+                        // the portal is cut where the face already stands taller than the arch, and everything in front
+                        // of that down to the storey's floor goes too: a clean upright frame over a flat sill or gallery
+                        double sill = t == 0 ? foot : faceRadius(rc, ux, uz, storeyY[t] + 1.5);
+                        double face = faceRadius(rc, ux, uz, storeyY[t] + storeySpring[t] + storeyW[t] + 2);
+                        if (Double.isNaN(sill) || Double.isNaN(face)) break;
+                        double ex = face * ux, ez = face * uz, ey = y0 + storeyY[t], front = Math.max(2, face - sill + 1);
+                        for (int j = 0; j < 3; j++) {   // the stepped portal: three nested arches
+                            double w = storeyW[t] * (1 - 0.22 * j), spring = storeySpring[t] * (1 - 0.12 * j), depth = (2.2 + 3.2 * j) * (t == 2 ? 0.75 : 1);
+                            s.carve(niche(ex, ey, ez, yaw, w, spring, j == 0 ? front : 0.5, depth));
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Radius (along the unit direction ux, uz) where the giant wall's inner face drops below {@code above} blocks over the platform. */
+        double faceRadius(double rc, double ux, double uz, double above) {
+            for (double r = rc; r > rc - 60; r -= 0.5) {
+                double x = r * ux, z = r * uz, gw = giantWall(x, z);
+                if (gw == Double.NEGATIVE_INFINITY || gw < plain(x, z) + above) return r == rc ? Double.NaN : r;
+            }
+            return Double.NaN;
+        }
+
+        /**
+         * An arched recess with a flat floor at {@code y}: {@code w} half-wide, upright sides to {@code spring}, a round head
+         * above; it reaches {@code front} blocks in front of the face at (x, z) and {@code depth} into it (local x is
+         * outward, by yaw).
+         */
+        static Shape niche(double x, double y, double z, double yaw, double w, double spring, double front, double depth) {
+            double b = Math.max(w, Math.max(depth, front)) + 2;
+            return new Shape(x, y, z, yaw, 0, b, spring + w + 1, b) {
+                @Override
+                protected double local(double lx, double ly, double lz) {
+                    double q = ly > spring ? Math.hypot(lz, ly - spring) - w : Math.abs(lz) - w;
+                    return Math.max(Math.max(q, Math.max(-lx - front, lx - depth)), -ly);
+                }
+            };
+        }
+
+        /**
+         * The weathered ancient stone arch over the north route where it starts down the golden rise into the forest:
+         * a half ring of banded sandstone 30 blocks across, its legs well off the path.
+         */
+        void northGate(Sculpt s) {
+            double[] a = ROUTES[2][2], b = ROUTES[2][3];
+            double gx = Double.NaN, gz = 0;
+            for (int i = 0; i <= 60; i++) {   // the first point down from the top where the rise is half way
+                double t = i / 60.0, x = lerp(b[0], a[0], t), z = lerp(b[1], a[1], t);
+                if (northU(x, z) < 0.5) { gx = x; gz = z; break; }
+            }
+            if (Double.isNaN(gx) || Math.abs(gx - (s.x0 + s.x1) * 0.5) > 120 || Math.abs(gz - (s.z0 + s.z1) * 0.5) > 120) return;
+            double yaw = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;   // the ring stands across the route
+            double major = 15, minor = 3.4, y = Math.floor(plain(gx, gz)) - 1;
+            Shape arch = Shape.ragged(Shape.wobble(Shape.arch(gx, y, gz, major, minor, yaw, -1), n2, 6, 0.7), 0xA7DL, 0.35);
+            s.add(arch, capped(arch, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0);
+            for (int side = -1; side <= 1; side += 2) {   // footing boulders where the legs meet the rise
+                double fx = gx + Math.cos(yaw) * major * side, fz = gz + Math.sin(yaw) * major * side;
+                Shape foot = Shape.wobble(Shape.superquadric(fx, Math.floor(plain(fx, fz)), fz, 5.5, 4, 5, 2.4, 2.6, yaw, 0), n2, 5, 0.8);
+                s.add(foot, capped(foot, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 1.5);
+            }
+        }
+
         boolean onGiantWall(double x, double z) {
             return giantWall(x, z) > (ROUTE_A ? plain(x, z) : forms.over(x, z, plain(x, z))) + 0.5;
         }
@@ -2339,7 +2433,7 @@ public final class TerrainKits {
         /** The giant wall: dark courses low, pale high, gilded bands; gold and glow thicken around the breach. */
         Mat wallBrick(Sculpt.Cell c) {
             double nearBreach = 1 - smoothstep(60, 150, Math.hypot(c.x - breachX, c.z - breachZ));
-            if (nearBreach > 0 && c.hash() < 0.06 * nearBreach) return Mat.FROGLIGHT;
+            if (nearBreach > 0 && c.hash() < 0.06 * nearBreach) return Mat.SS_STAR_GLOW;
             if (c.hash() < 0.02 + 0.3 * nearBreach) return Mat.LAB_GILDED_BRICK;
             if (Math.floorMod(c.y, 12) == 0) return Mat.LAB_GILDED_BRICK;
             double y = c.y + 3 * n2.noise(c.x / 9.0, c.y / 7.0, c.z / 9.0);
@@ -2539,7 +2633,10 @@ public final class TerrainKits {
                             Mat m = s.get(x, y, z);
                             if (m == Mat.AIR) {
                                 if (air.at(x + 0.5, y + 0.5, z + 0.5) && s.get(x, y - 1, z).solid() && s.get(x, y + 1, z) == Mat.AIR
-                                        && hash(0xC1, x, z) < 0.07) s.set(x, y, z, pink(x, z) ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE);
+                                        && hash(0xC1, x, z) < (gcDist(x, z) > KNOLL_R + 4 ? 0.11 : 0.07)) {   // the Gordo cave keeps its room clear
+                                    double k = hash(0xC3, x, z);
+                                    s.set(x, y, z, k < 0.6 ? (pink(x, z) ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE) : k < 0.88 ? Mat.SS_SPIRAL_SHROOM : Mat.STAR_BLOOM);
+                                }
                                 continue;
                             }
                             if (!m.solid()) continue;
@@ -2552,7 +2649,7 @@ public final class TerrainKits {
                                     || s.get(x, y, z - 1) == Mat.AIR && air.at(x + 0.5, y + 0.5, z - 0.5));
                             if (!below && !above && !side) continue;
                             if (below && hash(0xC2, x, z) < 0.035) {
-                                s.set(x, y, z, Mat.FROGLIGHT);
+                                s.set(x, y, z, Mat.SS_STAR_GLOW);
                             } else if (above) {
                                 double v = n2.noise(x / 4.0, y / 4.0, z / 4.0);
                                 s.set(x, y, z, v > 0.25 ? Mat.TUFF : v < -0.3 ? Mat.COARSE_DIRT : caveRock(x, y, z));
@@ -2566,39 +2663,66 @@ public final class TerrainKits {
         }
 
         /**
-         * Starlight mangroves (blueprint 2.2: 14-16 tall): a trunk lifted 4-5 blocks on 5-6 arching aerial roots you
-         * can walk between and under, and a broad flat crown in its side's colour. They stand in the low marsh.
+         * Starlight mangroves (spec 三.3: 12-18 tall): the trunk stands 4.5-5.5 blocks up on 6-7 arching aerial roots, so
+         * a player walks upright under it (3-4 clear blocks between the roots); a wide umbrella crown in its side's
+         * colour (blue in the west, pink in the east) with lower side crowns, and thick root walkways slung between
+         * neighbouring trees at crown-base height. They stand in the low marsh.
          */
         void mangroves(Sculpt s) {
-            forCells(s, 30, 22, 0x3A9L, (r, ox, oz, sz) -> {
-                if (r.nextDouble() > 0.5) return;
-                double x = Math.floor(ox + range(r, 4, sz - 4)) + 0.5, z = Math.floor(oz + range(r, 4, sz - 4)) + 0.5;
+            java.util.List<double[]> stand = new java.util.ArrayList<>();   // x, z, ground y, lift, trunk top
+            forCells(s, 22, 44, 0x3A9L, (r, ox, oz, sz) -> {
+                if (r.nextDouble() > 0.66) return;
+                double x = Math.floor(ox + range(r, 3, sz - 3)) + 0.5, z = Math.floor(oz + range(r, 3, sz - 3)) + 0.5;
                 // the real ground (the kit blends into the topology toward the coast, where the marsh is lowest)
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
                 if (s.weight(ix, iz) < 0.3 || !openGround(x, z, 7)) return;
                 double g = s.blendedGround(ix, iz);
                 if (g > sea + 3.2 || g < sea - 2) return;
                 double y = Math.max(Math.floor(g), sea + 1);
-                double lift = range(r, 4, 5), h = range(r, 14, 16);
-                int roots = 5 + r.nextInt(2);
+                double lift = range(r, 4.5, 5.5), h = range(r, 12, 18);
+                int roots = 6 + r.nextInt(2);
                 double a0 = r.nextDouble() * Math.PI * 2;
-                for (int i = 0; i < roots; i++) {
-                    double a = a0 + i * Math.PI * 2 / roots + range(r, -0.25, 0.25), reach = range(r, 4.5, 6);
-                    double mx = x + Math.cos(a) * reach * 0.55, my = y + lift + 0.8, mz = z + Math.sin(a) * reach * 0.55;
-                    s.stamp(Shape.capsule(x, y + lift, z, mx, my, mz, 0.9, 0.75), Mat.CHERRY_WOOD, true);
-                    s.stamp(Shape.capsule(mx, my, mz, x + Math.cos(a) * reach, y - 2, z + Math.sin(a) * reach, 0.75, 0.6), Mat.CHERRY_WOOD, true);
+                for (int i = 0; i < roots; i++) {   // each root: out and up a little, then a rounded fall to the mud
+                    double a = a0 + i * Math.PI * 2 / roots + range(r, -0.2, 0.2), reach = range(r, 5.5, 7.5);
+                    double ca = Math.cos(a), sa = Math.sin(a);
+                    double[][] pt = {{x + ca * 0.6, y + lift + 0.6, z + sa * 0.6}, {x + ca * reach * 0.38, y + lift + 1.6, z + sa * reach * 0.38},
+                            {x + ca * reach * 0.72, y + lift * 0.7, z + sa * reach * 0.72}, {x + ca * reach, y - 2, z + sa * reach}};
+                    double[] rr = {0.95, 0.85, 0.78, 0.72};
+                    for (int k = 0; k < 3; k++) {
+                        s.stamp(Shape.capsule(pt[k][0], pt[k][1], pt[k][2], pt[k + 1][0], pt[k + 1][1], pt[k + 1][2], rr[k], rr[k + 1]), Mat.CHERRY_WOOD, true);
+                    }
                 }
                 double la = r.nextDouble() * Math.PI * 2, lean = range(r, 0.5, 2);
-                double tx = x + Math.cos(la) * lean, tz = z + Math.sin(la) * lean, ty = y + h - 3;
-                s.stamp(Shape.capsule(x, y + lift, z, tx, ty, tz, 1.15, 0.8), Mat.CHERRY_WOOD, true);
+                double tx = x + Math.cos(la) * lean, tz = z + Math.sin(la) * lean, ty = y + h - 2.5;
+                s.stamp(Shape.capsule(x, y + lift + 0.5, z, tx, ty, tz, 1.15, 0.8), Mat.CHERRY_WOOD, true);
                 Mat leaf = leaves(tx, tz);
-                s.stamp(Shape.wobble(Shape.superquadric(tx, ty + 1.2, tz, range(r, 5, 6.5), 2.2, range(r, 5, 6.5), 2.2, 2.6, 0, 0), n2, 5, 0.8), leaf, false);
-                for (int k = 0; k < 3; k++) {   // lower side crowns on short limbs
-                    double a = la + k * 2.1 + range(r, -0.4, 0.4), bx = tx + Math.cos(a) * 4, bz = tz + Math.sin(a) * 4, byy = ty - range(r, 2.5, 4);
-                    s.stamp(Shape.capsule(tx, ty - 1.5, tz, bx, byy, bz, 0.6, 0.45), Mat.CHERRY_WOOD, true);
-                    s.stamp(Shape.wobble(Shape.superquadric(bx, byy + 0.8, bz, range(r, 2.6, 3.4), 1.5, range(r, 2.6, 3.4), 2.2, 2.4, 0, 0), n2, 4, 0.5), leaf, false);
+                double cr = range(r, 6.5, 8.5);   // the wide umbrella: flat below, domed a little above
+                s.stamp(Shape.ragged(Shape.wobble(Shape.superquadric(tx, ty + 1.4, tz, cr, 2.3, cr * range(r, 0.85, 1.0), 2.2, 2.4,
+                        r.nextDouble() * Math.PI, 0), n2, 5, 0.9), 0x3AAL, 0.45), leaf, false);
+                for (int k = 0; k < 4; k++) {   // spokes under the umbrella, and lower side crowns on short limbs
+                    double a = la + k * Math.PI / 2 + range(r, -0.4, 0.4), bx = tx + Math.cos(a) * cr * 0.6, bz = tz + Math.sin(a) * cr * 0.6;
+                    s.stamp(Shape.capsule(tx, ty - 1, tz, bx, ty + 0.4, bz, 0.7, 0.5), Mat.CHERRY_WOOD, true);
+                    if (k == 3) continue;
+                    double a2 = a + 0.8, cx2 = tx + Math.cos(a2) * 4.5, cz2 = tz + Math.sin(a2) * 4.5, cy2 = ty - range(r, 3, 4.5);
+                    s.stamp(Shape.capsule(tx, ty - 2, tz, cx2, cy2, cz2, 0.7, 0.55), Mat.CHERRY_WOOD, true);
+                    s.stamp(Shape.ragged(Shape.wobble(Shape.superquadric(cx2, cy2 + 0.8, cz2, range(r, 2.8, 3.6), 1.6, range(r, 2.8, 3.6), 2.2, 2.4, 0, 0),
+                            n2, 4, 0.5), 0x3ABL, 0.4), leaf, false);
                 }
+                stand.add(new double[]{x, z, y, lift, ty});
             });
+            // root walkways: a thick root slung between two neighbouring trees, sagging in the middle, wide enough to walk
+            for (int i = 0; i < stand.size(); i++) {
+                for (int j = i + 1; j < stand.size(); j++) {
+                    double[] p = stand.get(i), q = stand.get(j);
+                    double d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+                    if (d < 9 || d > 21) continue;
+                    if (hash(0x3ACL, (int) Math.floor(p[0] + q[0]), (int) Math.floor(p[1] + q[1])) > 0.55) continue;   // symmetric in the pair
+                    double ya = p[2] + p[3] + 2.5, yb = q[2] + q[3] + 2.5;
+                    double mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, my = (ya + yb) / 2 - Math.min(1.8, d * 0.09);
+                    s.stamp(Shape.capsule(p[0], ya, p[1], mx, my, mz, 1.05, 0.95), Mat.CHERRY_WOOD, true);
+                    s.stamp(Shape.capsule(mx, my, mz, q[0], yb, q[1], 0.95, 1.05), Mat.CHERRY_WOOD, true);
+                }
+            }
         }
 
         /**
@@ -2661,7 +2785,8 @@ public final class TerrainKits {
                     default -> { }
                 }
                 boolean p = pink(c.x, c.z);
-                boolean shore = c.y <= sea;   // only the waterline, so the marsh shows its pink / blue grass
+                // only under the water (and a ragged fringe at the waterline): the marsh flats at sea level show their grass
+                boolean shore = c.y < sea || c.y == sea && hash(0x5A0, c.x, c.z) < 0.3;
                 Mat shoreMat = p ? Mat.RED_SAND : Mat.CLAY;
                 if (c.depth == 0) return shore ? shoreMat : grass(c);
                 if (c.depth <= 2) return shore ? shoreMat : Mat.DIRT;
@@ -2698,7 +2823,7 @@ public final class TerrainKits {
             if (laid) {
                 // natural sandstone arches over the terraces of the golden north
                 forCells(s, 150, 30, 0xA7C, (r, ox, oz, sz) -> {
-                    if (r.nextDouble() > 0.55) return;
+                    if (r.nextDouble() > 0.75) return;
                     double x = ox + range(r, 25, sz - 25), z = oz + range(r, 25, sz - 25);
                     double nt = northT(x, z);
                     if (nt < 0.35 || nt > 0.9) return;
@@ -2706,6 +2831,27 @@ public final class TerrainKits {
                     Shape arch = Shape.wobble(Shape.arch(x, Math.floor(plain(x, z)) - 1, z, major, minor, r.nextDouble() * Math.PI, -1), n2, 7, 0.6);
                     s.add(arch, capped(arch, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0);
                 });
+                if (ROUTE_A) {
+                    wallArcade(s);
+                    northGate(s);
+                    // weathered sandstone hoodoos and boulder stacks on the golden tops: no bare flat sand
+                    forCells(s, 34, 14, 0xB0DL, (r, ox, oz, sz) -> {
+                        if (r.nextDouble() > 0.6) return;
+                        double x = ox + range(r, 5, sz - 5), z = oz + range(r, 5, sz - 5);
+                        if (northT(x, z) < 0.55 || routeDist(x, z) < ROUTE_HALF_WIDTH + 9) return;
+                        double g = Math.floor(plain(x, z)), y = g - 1;
+                        int tiers = 1 + r.nextInt(3);
+                        double rad = range(r, 2.4, 4.2);
+                        for (int k = 0; k < tiers; k++) {
+                            double ry = range(r, 2.2, 3.6) * (k == 0 ? 1.3 : 1);
+                            Shape part = Shape.ragged(Shape.wobble(Shape.superquadric(x + range(r, -1, 1), y + ry, z + range(r, -1, 1),
+                                    rad, ry, rad * range(r, 0.75, 1.0), 2.6, 3.4, r.nextDouble() * Math.PI, 0), n2, 5, 0.6), 0xB0EL, 0.35);
+                            s.add(part, capped(part, c -> Mat.SAND, Mat.SMOOTH_SANDSTONE, 0.7, this::sandstone), 0.5);
+                            y += ry * 1.7;
+                            rad *= range(r, 0.6, 0.85);
+                        }
+                    });
+                }
                 // tall pink coral pillars along the platform before the giant wall
                 forCells(s, 44, 12, 0xC07, (r, ox, oz, sz) -> {
                     if (r.nextDouble() > 0.6) return;
@@ -2755,9 +2901,39 @@ public final class TerrainKits {
                     }
                 }
             }
-            plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.PINK_TULIP, Mat.ALLIUM, Mat.STAR_BLOOM, Mat.GLOW_SHROOM_PINK);
-            plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.BLUE_ORCHID, Mat.CORNFLOWER, Mat.GLOW_SHROOM_BLUE);
+            rockFootShrooms(s);
+            plants(s, this, 61, Mat.SAND, 0.05, Mat.DRY_GRASS, 0.025, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM);
+            plants(s, this, 56, Mat.SS_PINK_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.STAR_BLOOM, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_PINK);
+            plants(s, this, 57, Mat.SS_BLUE_GRASS, 0.15, Mat.SHORT_GRASS, 0.08, Mat.STAR_BLOOM, Mat.SS_SPIRAL_SHROOM, Mat.GLOW_SHROOM_BLUE);
             if (ROUTE_A) moondew(s);
+        }
+
+        /**
+         * Glowing blue / pink mushrooms, violet spiral shrooms and star blooms crowding the foot of every rock: on open
+         * ground right beside a rock face that rises at least two blocks.
+         */
+        void rockFootShrooms(Sculpt s) {
+            for (int x = s.x0; x <= s.x1; x++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    int y = s.top(x, z);
+                    if (y < 0 || y + 2 >= s.height || s.get(x, y + 1, z) != Mat.AIR) continue;
+                    Mat t = s.get(x, y, z);
+                    if (t != Mat.SS_PINK_GRASS && t != Mat.SS_BLUE_GRASS && t != Mat.SAND && t != Mat.RED_SAND && t != Mat.CLAY) continue;
+                    boolean foot = false;
+                    for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                        Mat m1 = s.get(x + d[0], y + 1, z + d[1]), m2 = s.get(x + d[0], y + 2, z + d[1]);
+                        if (isRock(m1) && isRock(m2)) { foot = true; break; }
+                    }
+                    if (!foot || hash(0xF007L, x, z) > 0.42) continue;
+                    double k = hash(0xF008L, x, z);
+                    s.set(x, y + 1, z, k < 0.55 ? (pink(x, z) ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE) : k < 0.85 ? Mat.SS_SPIRAL_SHROOM : Mat.STAR_BLOOM);
+                }
+            }
+        }
+
+        static boolean isRock(Mat m) {
+            return m == Mat.SS_PINK_ROCK || m == Mat.SS_MAGENTA_ROCK || m == Mat.SS_BLUE_ROCK || m == Mat.SS_CYAN_ROCK || m == Mat.SS_WHITE_ROCK
+                    || m == Mat.SMOOTH_SANDSTONE || m == Mat.EV_YELLOW || m == Mat.EV_TERRACOTTA || m == Mat.TUFF || m == Mat.CALCITE;
         }
 
         /**

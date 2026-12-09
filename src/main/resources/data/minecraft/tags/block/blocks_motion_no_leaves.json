@@ -70,6 +70,14 @@
     "mcslime:rf_coral_rock",
     "mcslime:rf_coral_rock_light",
     "mcslime:ev_magma_crack",
-    "mcslime:ev_amber_glow"
+    "mcslime:ev_amber_glow",
+    "mcslime:ss_pink_rock",
+    "mcslime:ss_magenta_rock",
+    "mcslime:ss_blue_rock",
+    "mcslime:ss_cyan_rock",
+    "mcslime:ss_white_rock",
+    "mcslime:ss_pink_sand",
+    "mcslime:ss_blue_sand",
+    "mcslime:ss_star_glow"
   ]
 }

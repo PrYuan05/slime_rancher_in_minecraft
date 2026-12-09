@@ -42,6 +42,12 @@
     "mcslime:home_portal",
     "mcslime:rf_coral_rock",
     "mcslime:rf_coral_rock_light",
-    "mcslime:ev_magma_crack"
+    "mcslime:ev_magma_crack",
+    "mcslime:ss_pink_rock",
+    "mcslime:ss_magenta_rock",
+    "mcslime:ss_blue_rock",
+    "mcslime:ss_cyan_rock",
+    "mcslime:ss_white_rock",
+    "mcslime:ss_star_glow"
   ]
 }

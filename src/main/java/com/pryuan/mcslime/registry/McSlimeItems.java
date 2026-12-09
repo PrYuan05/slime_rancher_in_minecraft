@@ -481,6 +481,19 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> EV_TEAL_BELL_ITEM = ITEMS.registerSimpleBlockItem("ev_teal_bell", McSlimeBlocks.EV_TEAL_BELL);
     public static final DeferredItem<BlockItem> EV_AMBER_TUFT_ITEM = ITEMS.registerSimpleBlockItem("ev_amber_tuft", McSlimeBlocks.EV_AMBER_TUFT);
 
+    // Starlight Strand reshape
+    public static final DeferredItem<BlockItem> SS_PINK_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ss_pink_rock", McSlimeBlocks.SS_PINK_ROCK);
+    public static final DeferredItem<BlockItem> SS_MAGENTA_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ss_magenta_rock", McSlimeBlocks.SS_MAGENTA_ROCK);
+    public static final DeferredItem<BlockItem> SS_BLUE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ss_blue_rock", McSlimeBlocks.SS_BLUE_ROCK);
+    public static final DeferredItem<BlockItem> SS_CYAN_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ss_cyan_rock", McSlimeBlocks.SS_CYAN_ROCK);
+    public static final DeferredItem<BlockItem> SS_WHITE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ss_white_rock", McSlimeBlocks.SS_WHITE_ROCK);
+    public static final DeferredItem<BlockItem> SS_PINK_SAND_ITEM = ITEMS.registerSimpleBlockItem("ss_pink_sand", McSlimeBlocks.SS_PINK_SAND);
+    public static final DeferredItem<BlockItem> SS_BLUE_SAND_ITEM = ITEMS.registerSimpleBlockItem("ss_blue_sand", McSlimeBlocks.SS_BLUE_SAND);
+    public static final DeferredItem<BlockItem> SS_MANGROVE_WOOD_ITEM = ITEMS.registerSimpleBlockItem("ss_mangrove_wood", McSlimeBlocks.SS_MANGROVE_WOOD);
+    public static final DeferredItem<BlockItem> SS_PUFFBALL_LOG_ITEM = ITEMS.registerSimpleBlockItem("ss_puffball_log", McSlimeBlocks.SS_PUFFBALL_LOG);
+    public static final DeferredItem<BlockItem> SS_STAR_GLOW_ITEM = ITEMS.registerSimpleBlockItem("ss_star_glow", McSlimeBlocks.SS_STAR_GLOW);
+    public static final DeferredItem<BlockItem> SS_SPIRAL_SHROOM_ITEM = ITEMS.registerSimpleBlockItem("ss_spiral_shroom", McSlimeBlocks.SS_SPIRAL_SHROOM);
+
     public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
 
     private McSlimeItems() {}

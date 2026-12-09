@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/ss_mangrove_wood",
+    "end": "mcslime:block/ss_mangrove_wood"
+  }
+}
