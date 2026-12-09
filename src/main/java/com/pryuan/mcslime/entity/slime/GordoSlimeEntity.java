@@ -50,6 +50,13 @@ public class GordoSlimeEntity extends Mob {
     public static final int PETRIFY_MAX = 70;
 
     public static final byte EVENT_GORDO_FEED = 64;
+    /** SR2: once full the Gordo holds (straining) for about 2 s before it bursts. */
+    public static final int POP_DELAY_TICKS = 42;
+    private static final int POP_STRAIN_AT = 22;
+    /** Near-full strain groans are spaced out instead of playing on every bite. */
+    private static final int STRAIN_GAP_TICKS = 50;
+    private int popCountdown = -1;
+    private int lastStrainTick = -STRAIN_GAP_TICKS;
     /** Client-only hook populated by McSlimeClient to manage non-overlapping spatial Gordo aura audio. */
     public static java.util.function.Consumer<GordoSlimeEntity> CLIENT_AURA_TICK = g -> {};
     public int clientFeedAnimTicks = 0;
@@ -146,7 +153,10 @@ public class GordoSlimeEntity extends Mob {
             }
             return;
         }
-        if (this.level() instanceof ServerLevel pl) tickPetrify(pl);
+        if (this.level() instanceof ServerLevel pl) {
+            tickPetrify(pl);
+            if (tickPop(pl)) return;
+        }
         if (this.tickCount % 10 != 0) return;
 
         // Automatically consume nearby dropped SR2 food matching diet
@@ -167,7 +177,7 @@ public class GordoSlimeEntity extends Mob {
             if (!this.level().isClientSide()) player.sendOverlayMessage(Component.translatable("message.mcslime.gordo_petrified"));
             return InteractionResult.SUCCESS;
         }
-        if (!stack.isEmpty() && !this.level().isClientSide()) {
+        if (!stack.isEmpty() && !this.level().isClientSide() && !isFull()) {
             // Special container feeding for Puddle Gordo (Water Bucket -> Bucket, Water Bottle -> Glass Bottle)
             if (getSpecies() == SlimeSpecies.PUDDLE) {
                 if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
@@ -198,13 +208,13 @@ public class GordoSlimeEntity extends Mob {
 
     /** Called by Vacpack Water Tank spray when hydrating a Puddle Gordo. */
     public boolean feedWater(Player feeder, int amount) {
-        if (getSpecies() != SlimeSpecies.PUDDLE || isPetrified() || this.level().isClientSide()) return false;
+        if (getSpecies() != SlimeSpecies.PUDDLE || isPetrified() || isFull() || this.level().isClientSide()) return false;
         feedAmount(amount, feeder);
         return true;
     }
 
     public boolean tryFeed(ItemStack stack, Player feeder) {
-        if (isPetrified()) return false;
+        if (isPetrified() || isFull()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         int amount = 0;
         if (getSpecies() == SlimeSpecies.GOLD) {   // only Gilded Ginger
@@ -235,13 +245,13 @@ public class GordoSlimeEntity extends Mob {
     private void feedAmount(int amount, Player feeder) {
         int nextFed = getFedCount() + Math.max(1, amount);
         setFedCount(nextFed);
+        // SR2 feeding is just the Gordo's gulp (no slime chomp layered on top); Puddle keeps its toot.
         if (getSpecies() == SlimeSpecies.PUDDLE) {
             playSound(McSlimeSounds.SLIME_PUDDLE_TOOT.get(), 1.0F, 0.80F + random.nextFloat() * 0.12F);
-        } else {
-            playSound(McSlimeSounds.SLIME_CHOMP.get(), 1.0F, 0.72F + random.nextFloat() * 0.08F);
         }
-        playSound(McSlimeSounds.GORDO_GULP.get(), 1.1F, 1.0F);
-        if (nextFed < getFedGoal() && nextFed >= (int) (getFedGoal() * 0.70F)) {
+        playSound(McSlimeSounds.GORDO_GULP.get(), 1.1F, 0.95F + random.nextFloat() * 0.1F);
+        if (nextFed < getFedGoal() && nextFed >= (int) (getFedGoal() * 0.70F) && this.tickCount - lastStrainTick >= STRAIN_GAP_TICKS) {
+            lastStrainTick = this.tickCount;
             playSound(McSlimeSounds.GORDO_STRAIN.get(), 0.85F, 0.95F + random.nextFloat() * 0.1F);
         }
 
@@ -254,10 +264,51 @@ public class GordoSlimeEntity extends Mob {
                 feeder.sendOverlayMessage(Component.literal(
                         getSpecies().getId().toUpperCase() + " Gordo: " + Math.min(nextFed, getFedGoal()) + " / " + getFedGoal()));
             }
-            if (nextFed >= getFedGoal()) {
-                popGordo(serverLevel);
+            if (nextFed >= getFedGoal() && popCountdown < 0) {
+                popCountdown = POP_DELAY_TICKS;   // hold, strain, then burst in tickPop
             }
         }
+    }
+
+    /** Test hook: runs a full Gordo's strain-then-burst countdown right away (game tests can't rely on chunk entity ticking). */
+    public static void tickUntilBurst(GordoSlimeEntity gordo) {
+        if (!(gordo.level() instanceof ServerLevel level)) return;
+        for (int i = 0; i <= POP_DELAY_TICKS + 1 && gordo.isAlive(); i++) gordo.tickPop(level);
+    }
+
+    private boolean isFull() {
+        return getFedCount() >= getFedGoal();
+    }
+
+    /** Full-Gordo countdown: strain groan midway, burst at zero. Also resumes a full Gordo after a reload. Returns true once popped. */
+    private boolean tickPop(ServerLevel level) {
+        if (!isFull() || isPetrified()) {
+            popCountdown = -1;
+            return false;
+        }
+        if (popCountdown < 0) popCountdown = POP_DELAY_TICKS;
+        popCountdown--;
+        if (popCountdown == POP_STRAIN_AT) {
+            playSound(McSlimeSounds.GORDO_STRAIN.get(), 1.0F, 0.95F + random.nextFloat() * 0.1F);
+            level.broadcastEntityEvent(this, EVENT_GORDO_FEED);
+        }
+        if (popCountdown > 0) return false;
+        popGordo(level);
+        return true;
+    }
+
+    /**
+     * Puts a burst slime around the Gordo's centre without embedding it in the hillside the Gordo sits against
+     * (an embedded slime suffocates on its first tick and stacks hurt yelps over the burst sound).
+     */
+    private void placeBurstSlime(ServerLevel level, BaseSlimeEntity slime) {
+        for (int attempt = 0; attempt < 6; attempt++) {
+            double spread = attempt < 4 ? 2.0 : 0.0;
+            double lift = attempt < 4 ? 0.5 : 0.5 + (attempt - 3) * getBbHeight() * 0.4;
+            slime.setPos(getX() + (random.nextDouble() - 0.5) * spread, getY() + lift, getZ() + (random.nextDouble() - 0.5) * spread);
+            if (level.noCollision(slime, slime.getBoundingBox())) return;
+        }
+        slime.setPos(getX(), getY() + getBbHeight() * 0.8, getZ());
     }
 
     private void popGordo(ServerLevel level) {
@@ -278,7 +329,7 @@ public class GordoSlimeEntity extends Mob {
             BaseSlimeEntity slime = slimeType.create(level, EntitySpawnReason.EVENT);
             if (slime != null) {
                 slime.setSpecies(getSpecies());
-                slime.setPos(getX() + (random.nextDouble() - 0.5) * 2.0, getY() + 0.5, getZ() + (random.nextDouble() - 0.5) * 2.0);
+                placeBurstSlime(level, slime);
                 slime.setDeltaMovement((random.nextDouble() - 0.5) * 0.4, 0.45, (random.nextDouble() - 0.5) * 0.4);
                 level.addFreshEntity(slime);
             }
