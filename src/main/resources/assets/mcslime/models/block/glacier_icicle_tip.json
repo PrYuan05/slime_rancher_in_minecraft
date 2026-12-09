@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "mcslime:block/icy_glacier_stone",
-    "tex": "mcslime:block/icy_glacier_stone"
+    "particle": "mcslime:block/glacier_icicle",
+    "tex": "mcslime:block/glacier_icicle"
   },
   "elements": [
     {
@@ -72,7 +72,8 @@
           ],
           "texture": "#tex"
         }
-      }
+      },
+      "light_emission": 15
     },
     {
       "from": [
@@ -140,7 +141,8 @@
           ],
           "texture": "#tex"
         }
-      }
+      },
+      "light_emission": 15
     },
     {
       "from": [
@@ -208,7 +210,9 @@
           ],
           "texture": "#tex"
         }
-      }
+      },
+      "light_emission": 15
     }
-  ]
+  ],
+  "render_type": "minecraft:translucent"
 }

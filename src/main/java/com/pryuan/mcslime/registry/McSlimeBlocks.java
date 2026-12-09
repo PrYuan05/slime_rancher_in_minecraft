@@ -472,6 +472,12 @@ public final class McSlimeBlocks {
                     p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
                             .isRedstoneConductor((st, lv, ps) -> false).isSuffocating((st, lv, ps) -> false)
                             .isViewBlocking((st, lv, ps, box) -> false)));
+    /** Pale, see-through, self-lit icicle ice: the hanging icicles of the glacier skyline. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> GLACIER_ICICLE =
+            BLOCKS.registerBlock("glacier_icicle", p -> new net.minecraft.world.level.block.TransparentBlock(
+                    p.mapColor(MapColor.ICE).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
+                            .isRedstoneConductor((st, lv, ps) -> false)
+                            .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
 
     private McSlimeBlocks() {}
 }

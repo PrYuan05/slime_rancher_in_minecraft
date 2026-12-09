@@ -2613,24 +2613,52 @@ public final class TerrainKits {
             s.hole(Shape.capsule(x0 - 30, floor + 56, z0 - 17, x0 + 34, floor + 60, z0 - 15, 8, 8));
             s.hole(Shape.capsule(x0 - 30, floor + 44, z0 + 20, x0 + 30, floor + 47, z0 + 19, 6.5, 6.5));
             s.hole(Shape.capsule(x0 + 41, floor + 78, z0 - 2, x0 + 43, floor + 115, z0 - 2, 6, 6));
-            // long sharp icicles under the curling crest; the longest drops from the crest's tip to the rim below
-            for (double u = 38; u <= 60; u += 3) {
-                double v = profileAt(prof, u) - radiusAt(prof, u) * 0.8;
-                for (double w = -26; w <= 26; w += range(rnd, 3.5, 6)) {
-                    if (rnd.nextDouble() < 0.2 || Math.abs(w) > 30 - Math.abs(u - 50) * 0.3) continue;
-                    double len = rnd.nextDouble() < 0.25 ? range(rnd, 18, 30) : range(rnd, 7, 16);
-                    s.sharpIcicle(x0 + u + range(rnd, -1, 1), floor + v + 1, z0 + w, len * 1.15, range(rnd, 2.4, 3.4));
+            // long sharp icicles under every lane's curling crest, following that lane's own (scaled) underside
+            for (double[] lane : lanes) {
+                for (double u = 36; u <= 60; u += 2.5) {
+                    double cx = x0 + u * lane[3], cy = floor + profileAt(prof, u) * lane[2], cz = z0 + lane[0] + laneDrift(prof, u, lane[0]);
+                    double under = cy - radiusAt(prof, u) * lane[1] * 0.8;
+                    for (int k = 0; k < 2; k++) {
+                        if (rnd.nextDouble() < 0.3) continue;
+                        double ix = cx + range(rnd, -1, 1), iz = cz + range(rnd, -5, 5);
+                        double len = rnd.nextDouble() < 0.3 ? range(rnd, 26, 40) : range(rnd, 12, 22);
+                        hang(s, ix, under + 1, iz, len, range(rnd, 2.4, 3.4));
+                    }
                 }
+                if (lane[0] == 0) continue;   // the middle lane's tip carries the support pillar
+                // a cluster under the curl's very end: one long, two shorter
+                double ex = x0 + 62 * lane[3], ey = floor + 65 * lane[2] - 5 * lane[1] + 1, ez = z0 + lane[0] + laneDrift(prof, 62, lane[0]);
+                hang(s, ex, ey, ez, range(rnd, 24, 34), 3.0);
+                hang(s, ex - 3, ey + 2, ez + range(rnd, -3, 3), range(rnd, 12, 18), 2.4);
+                hang(s, ex - 1, ey + 1, ez + range(rnd, 3, 5) * (rnd.nextBoolean() ? 1 : -1), range(rnd, 10, 16), 2.2);
             }
             double tx = x0 + 61, tz = z0 + 1, ty = floor + 66;
             double ground = Math.floor(plain(tx, tz));
             s.icicle(tx, ty, tz, Math.max(12, ty - ground + 2), 4.6);
             for (int k = 0; k < 5; k++) {   // shorter fangs around the support pillar
                 double a = k * Math.PI * 2 / 5 + range(rnd, -0.4, 0.4);
-                s.sharpIcicle(tx + Math.cos(a) * 6, ty + 1, tz + Math.sin(a) * 7, range(rnd, 9, 20), range(rnd, 2.2, 3.0));
+                hang(s, tx + Math.cos(a) * 6, ty + 1, tz + Math.sin(a) * 7, range(rnd, 12, 24), range(rnd, 2.2, 3.0));
             }
             skyline.add(s.finish());
             pinesAround(rnd, x0 + 30, z0, 70, 8);
+        }
+
+        /** A sharp icicle from ({@code x}, {@code top}, {@code z}) that stops a few blocks above the ground. */
+        private void hang(IceSculpture s, double x, double top, double z, double len, double r) {
+            double room = top - Math.floor(plain(x, z)) - 4;
+            if (room < 6) return;
+            s.sharpIcicle(x, top, z, Math.min(len, room), r);
+        }
+
+        /** A lane's sideways drift at {@code u}: the sweep's control points wander 3 sin(i 0.9 + w), eased between them. */
+        private static double laneDrift(double[][] prof, double u, double w) {
+            for (int i = 0; i + 1 < prof.length; i++) {
+                if (u <= prof[i + 1][0]) {
+                    double t = (u - prof[i][0]) / (prof[i + 1][0] - prof[i][0]);
+                    return lerp(3 * Math.sin(i * 0.9 + w), 3 * Math.sin((i + 1) * 0.9 + w), t);
+                }
+            }
+            return 3 * Math.sin((prof.length - 1) * 0.9 + w);
         }
 
         /** Height of a profile {u, v, r} at {@code u}, linear between its points. */

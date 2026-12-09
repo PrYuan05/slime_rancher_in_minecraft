@@ -72,10 +72,10 @@ class PowderfallSkylineTest {
                     Mat m = col[i];
                     if (m == Mat.GLACIER_SNOW_CAP) snow++;
                     if (m == Mat.GLACIER_ICE_CORE) ice++;
-                    if (m == Mat.GLACIER_STONE) pale++;
+                    if (m == Mat.GLACIER_ICICLE) pale++;
                     if (m == Mat.ICICLE_TIP) {
                         tips++;
-                        assertTrue(i < col.length - 1 && col[i + 1] == Mat.GLACIER_STONE, "a tip not hanging from an icicle");
+                        assertTrue(i < col.length - 1 && col[i + 1] == Mat.GLACIER_ICICLE, "a tip not hanging from an icicle");
                     }
                     if (m != null) inside = true;
                     else if (inside && i > 0 && col[i - 1] != null) gaps++;   // air between ice above and below

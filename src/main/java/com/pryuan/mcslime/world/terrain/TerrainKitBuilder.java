@@ -186,6 +186,7 @@ public final class TerrainKitBuilder {
         m.put(Mat.CRACKED_GROUND_ICE, McSlimeBlocks.CRACKED_GROUND_ICE.get().defaultBlockState());
         m.put(Mat.AURORA_CRACK, McSlimeBlocks.AURORA_CRACK.get().defaultBlockState());
         m.put(Mat.ICICLE_TIP, McSlimeBlocks.GLACIER_ICICLE_TIP.get().defaultBlockState());
+        m.put(Mat.GLACIER_ICICLE, McSlimeBlocks.GLACIER_ICICLE.get().defaultBlockState());
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());

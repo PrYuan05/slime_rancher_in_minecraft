@@ -230,7 +230,7 @@ public final class IceSculpture {
             double py = minY + i + 0.5;
             Mat m;
             switch (p.role) {
-                case ICICLE, NEEDLE -> m = ((Shape.Spike) p.shape).along(x, py, z) > 0.6 ? Mat.GLACIER_STONE : Mat.GLACIER_ICE_CORE;
+                case ICICLE, NEEDLE -> m = Mat.GLACIER_ICICLE;
                 case SNOW -> m = Mat.GLACIER_SNOW_CAP;
                 default -> {
                     int capDepth = p.role == Role.ICE ? 2 : 1;

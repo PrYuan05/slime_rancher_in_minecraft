@@ -6,6 +6,9 @@
   （V 0.86~0.97），只有大而淡的風吹圓簇。現實參照：冰川頂的雪簷（cornice）、被風磨圓的雪丘。原版基準：block/calcite
   （柔和大圓簇）；側面上 4~7 px 是雪冠、下緣做成圓弧下垂的雪簷（1 px 次暗接觸陰影），下面露出冰芯色，接在冰芯上。
   比 sr2_snow（#9CD4DE）更白，讓雪冠在冰浪上讀得出來。
+- glacier_icicle：冰浪拱門與冰牙下垂的冰柱。物理：近白、半透明的冰柱（冰柱由融水逐層凍結，表面帶縱向滴流紋）。
+  淺冰藍白 5 色、縱向 1 px 亮紋＋兩側緩衝，alpha 168~224；模型 light_emission 15 自發光，不放真光源。
+  現實參照：屋簷冰柱、冰川冰瀑。原版基準：block/ice.png（只借半透明，紋理改成縱向）。
 - glacier_ice_core：冰浪、冰牙與冰柱的本體。物理：半透明、微發光的冰藍冰（模型 light_emission 15：低光度會被原版光照圖染成暖黃，15 才是中性白；不放真光源）。
   高反光但 SR2 是光滑手繪 → 低噪：斜向大色帶＋2 條斜向高光條，透明度 204~232。現實參照：冰川藍冰、冰洞的透光冰壁。
   原版基準：block/ice（斜向高光條的比例），結構重畫成平滑色帶。
@@ -84,6 +87,25 @@ def ice_field():
 def ice_core():
     pal = ice_pal()
     return quant(ice_field(), pal, alpha=lambda x, y, i: (204, 210, 216, 222, 232)[i])
+
+
+def icicle():
+    """Pale, see-through icicle ice: vertical drip streaks, more opaque where the streaks are bright."""
+    pal = rf.ramp('#cdeefa', 5, 0.80, 0.99, warm=6, cold=10, cold_target=215, s_light=0.35, s_cap=0.30)
+    f = [[0.0] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            f[y][x] = (0.40 + 0.20 * math.sin(TAU * 2 * x / 16 + 0.4) + 0.09 * math.sin(TAU * (x + y) / 16)
+                       + 0.07 * math.sin(TAU * (3 * x - 2 * y) / 16 + 2.1))
+    # drip streaks: 1 px wide, 4-9 px long, a softer px each side (torus-wrapped)
+    for sx, sy, ln in ((2, 1, 8), (6, 9, 5), (11, 4, 9), (14, 12, 4)):
+        for k in range(ln):
+            y = (sy + k) % 16
+            f[y][sx] = 0.99
+            for dx in (-1, 1):
+                q = (sx + dx) % 16
+                f[y][q] = max(f[y][q], 0.70)
+    return quant(f, pal, alpha=lambda x, y, i: (168, 180, 192, 206, 224)[i])
 
 
 def snow_side():
@@ -219,6 +241,7 @@ def build():
         'glacier_snow_cap': snow_top(),
         'glacier_snow_cap_side': snow_side(),
         'glacier_ice_core': ice_core(),
+        'glacier_icicle': icicle(),
         'chiseled_monolith_ice': monolith(cracked=False),
         'chiseled_monolith_ice_cracked': monolith(),
         'chiseled_monolith_ice_top': monolith(top=True, cracked=False),
