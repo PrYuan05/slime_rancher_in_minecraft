@@ -264,6 +264,8 @@ public final class StageCaptureHelper {
             tickStageTeleport(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
+        } else if ("review_vacpitch".equals(CAPTURE_STAGE)) {
+            tickStageVacPitch(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -2267,6 +2269,59 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[PodSound] t={} +{} state={} clientTicks={} items={}", ticksInWorld, t - POD_OPEN_AT, st, ticks, items);
         }
         if (t == POD_OPEN_AT + 100) mc.stop();
+    }
+
+    /**
+     * Vacpack rising pitch: sucks up a trail of items one after another, then fires a volley, logging the pitch of
+     * every pickup / shot sound. -> MCSLIME_CAPTURE_STAGE=review_vacpitch
+     */
+    private static final net.minecraft.world.item.Item[] TRAIL = {   // all different, so the items do not merge
+            net.minecraft.world.item.Items.BREAD, net.minecraft.world.item.Items.APPLE, net.minecraft.world.item.Items.CARROT,
+            net.minecraft.world.item.Items.POTATO, net.minecraft.world.item.Items.BEETROOT, net.minecraft.world.item.Items.COOKIE,
+            net.minecraft.world.item.Items.MELON_SLICE, net.minecraft.world.item.Items.SWEET_BERRIES, net.minecraft.world.item.Items.GLOW_BERRIES,
+            net.minecraft.world.item.Items.PUMPKIN_PIE, net.minecraft.world.item.Items.BAKED_POTATO, net.minecraft.world.item.Items.DRIED_KELP,
+            net.minecraft.world.item.Items.HONEY_BOTTLE, net.minecraft.world.item.Items.GOLDEN_CARROT};
+
+    private static void tickStageVacPitch(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server.execute(() -> server.getPlayerList().getPlayers().getFirst().getInventory()
+                    .setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get())));
+            mc.player.getInventory().setSelectedSlot(0);
+            mc.getSoundManager().addListener((sound, weighed, range) -> {
+                String id = sound.getIdentifier().toString();
+                if (id.contains("item_acquire") || id.contains("shoot_pop")) {
+                    McSlimeMod.LOGGER.info("[VacPitch] t={} play {} pitch={}", ticksInWorld, id, String.format("%.3f", sound.getPitch()));
+                }
+            });
+            setCamera(server, 0.5, groundY, 1.5, 180.0F, 10.0F);
+        }
+        if (t == 30) server.execute(() -> {   // a trail of single items straight ahead, so they arrive one by one
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < 14; i++) {
+                var it = new net.minecraft.world.entity.item.ItemEntity(level, 0.5, groundY + 0.2, -1.5 - i * 0.55,
+                        new net.minecraft.world.item.ItemStack(TRAIL[i % TRAIL.length]));
+                it.setDeltaMovement(0, 0, 0);
+                level.addFreshEntity(it);
+            }
+        });
+        if (t >= 40 && t <= 130) mc.options.keyUse.setDown(t < 130);
+        if (t == 140) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(p, vac);
+            p.getInventory().setItem(hb, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 16));
+            McSlimeMod.LOGGER.info("[VacPitch] volley from hotbar slot {}", hb);
+        });
+        if (t >= 150 && t < 150 + 14 * 5 && (t - 150) % 5 == 0) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack((ServerLevel) p.level(), p);
+        });
+        if (t == 260) server.execute(() -> {   // after a pause the chain starts over
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack((ServerLevel) p.level(), p);
+        });
+        if (t >= 280) mc.stop();
     }
 
     private static void tickStageVacSound(Minecraft mc, int t) {
