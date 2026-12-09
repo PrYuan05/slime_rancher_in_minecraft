@@ -1,5 +1,7 @@
 package com.pryuan.mcslime.world.terrain;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.SplittableRandom;
 
@@ -2447,6 +2449,275 @@ public final class TerrainKits {
             return Double.isNaN(summitX) ? Double.POSITIVE_INFINITY : Math.hypot(x - summitX, z - summitZ);
         }
 
+        // ---- the skyline (SR2 art: Norma Martinez's melted ice encasement, Kate Probeck's ice monoliths): around the
+        // hot-spring basin a giant wave of melted ice curls in from the west rim with round windows and icicles, a
+        // hooked fang answers it from the east rim with a rib arch before it, and monolith peaks crown the north
+
+        private final List<IceSculpture> skyline = new ArrayList<>();
+        /** Columnar orange pines at the skyline's feet: {x, z, trunk height}. */
+        private final List<int[]> skylinePines = new ArrayList<>();
+
+        /** The skyline's landmarks, far taller than the kit: worldgen places them as a decoration after the terrain. */
+        public List<IceSculpture> skyline() {
+            return List.copyOf(skyline);
+        }
+
+        /**
+         * Raises the skyline around the oasis basin laid out by {@link #withLayout} (call after it and after
+         * {@link #withSummit}): the wave arch on the west rim (crest 95-110 over the basin floor), the hooked fang on
+         * the east rim (40-60 over its foot), the rib arch before it (about 30), and the two monolith peaks on the
+         * highest northern glaciers (45-65 over them).
+         */
+        public PowderfallBluffs withSkyline() {
+            skyline.clear();
+            skylinePines.clear();
+            SplittableRandom rnd = new SplittableRandom(seed ^ 0x5C1A11EL);
+            double floor = Math.floor(oasisFloor(oasisX, oasisZ));
+            waveArch(rnd, oasisX - oasisRx * 1.12 - 32, oasisZ - 18, floor);
+            double fx = oasisX + oasisRx * 1.12 + 12, fz = oasisZ + 28;
+            fang(rnd, fx, fz, Math.floor(plain(fx, fz)));
+            ribArch(rnd, fx - 58, fz - 14);
+            peaks(rnd);
+            terraces(rnd);
+            return this;
+        }
+
+        /**
+         * The middle tier of the inner ice: retaining walls of chiseled ice blocks (10-18 wide, the odd one 20-25, 8-14
+         * thick, 10-18 tall, some tipped 10-25 degrees) set into the glacier cliffs along the climb north, each with a
+         * lower block or two stepping down beside it.
+         */
+        private void terraces(SplittableRandom rnd) {
+            if (!laid) return;
+            int k = 0;
+            for (double z = oasisZ - oasisRz * 1.25; z >= northZ + 40; z -= 34) {
+                for (double x = -440; x <= 440; x += 34) {
+                    double px = x + range(rnd, -12, 12), pz = z + range(rnd, -12, 12);
+                    if (rnd.nextDouble() > 0.35 + 0.35 * northness(px, pz)) continue;
+                    double t = plateauT(px, pz);
+                    if (t < 0.25 || t > 0.8 || glacierSteps(px, pz)) continue;
+                    if (summitDist(px, pz) < summitR + 40 || auroraLane(px, pz) < 30 || oasisE(px, pz) < 1.35) continue;
+                    boolean near = false;
+                    for (IceSculpture o : skyline) if (px > o.minX - 12 && px < o.maxX + 12 && pz > o.minZ - 12 && pz < o.maxZ + 12) near = true;
+                    if (near) continue;
+                    // along the cliff: the long side runs across the glacier's slope
+                    double gx = plateauT(px + 3, pz) - plateauT(px - 3, pz), gz = plateauT(px, pz + 3) - plateauT(px, pz - 3);
+                    double yaw = Math.atan2(gz, gx) + Math.PI / 2;
+                    double hx = rnd.nextDouble() < 0.15 ? range(rnd, 10, 12.5) : range(rnd, 5, 9), hz = range(rnd, 4, 7), hy = range(rnd, 5, 9);
+                    double low = Double.MAX_VALUE;
+                    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+                        low = Math.min(low, plain(px + Math.cos(yaw) * hx * i - Math.sin(yaw) * hz * j, pz + Math.sin(yaw) * hx * i + Math.cos(yaw) * hz * j));
+                    IceSculpture s = new IceSculpture("wall_" + (++k));
+                    double tilt = rnd.nextDouble() < 0.45 ? Math.toRadians(range(rnd, 10, 25)) * (rnd.nextBoolean() ? 1 : -1) : 0;
+                    s.block(px, Math.floor(low) - 3, pz, hx, hy, hz, yaw, tilt);
+                    int steps = 1 + rnd.nextInt(2);
+                    for (int i = 0; i < steps; i++) {   // lower blocks stepping down beside it, 8-12 then 4-7 wide
+                        double side = rnd.nextBoolean() ? 1 : -1, off = hx + range(rnd, 2, 5) + i * 7;
+                        double bx = px + Math.cos(yaw) * off * side, bz = pz + Math.sin(yaw) * off * side;
+                        double bh = i == 0 ? range(rnd, 3.5, 5) : range(rnd, 1.5, 3), bw = i == 0 ? range(rnd, 4, 6) : range(rnd, 2, 3.5);
+                        s.block(bx, Math.floor(plain(bx, bz)) - 2, bz, bw, bh, bw * range(rnd, 0.8, 1.0), yaw + range(rnd, -0.3, 0.3), 0);
+                    }
+                    skyline.add(s.finish());
+                }
+            }
+        }
+
+        /** A point of a wave profile: u inward (east), v up from the basin floor, w along the rim, r the radius. */
+        private static double[] wp(double x0, double y0, double z0, double u, double v, double w, double r) {
+            return new double[]{x0 + u, y0 + v, z0 + w, r};
+        }
+
+        private void waveArch(SplittableRandom rnd, double x0, double z0, double floor) {
+            IceSculpture s = new IceSculpture("wave_arch");
+            // the wave's profile: a wide foot outside the rim, rising steeply, curling over the basin and hanging its
+            // crest down toward the rim's cliff
+            double[][] prof = {{-4, -8, 21}, {2, 26, 19}, {10, 58, 17}, {22, 84, 15}, {36, 97, 13.5}, {50, 93, 11},
+                    {59, 79, 8}, {62, 65, 5}};
+            // w along the rim, radius, height and reach scales: a wall about 70 wide whose middle crests highest
+            double[][] lanes = {{-26, 0.75, 0.78, 0.82}, {-13, 0.92, 0.92, 0.95}, {0, 1, 1, 1}, {13, 0.95, 0.95, 0.97},
+                    {25, 0.78, 0.82, 0.85}};
+            for (double[] lane : lanes) {
+                double[][] pts = new double[prof.length][];
+                for (int i = 0; i < prof.length; i++) {
+                    double drift = 3 * Math.sin(i * 0.9 + lane[0]);
+                    pts[i] = wp(x0, floor, z0, prof[i][0] * lane[3], prof[i][1] * lane[2], lane[0] + drift, prof[i][2] * lane[1]);
+                }
+                s.add(Shape.sweep(pts), IceSculpture.Role.ICE, 7);
+            }
+            // melted lumps along the back and flanks so the mass reads as one poured flow
+            for (int k = 0; k < 7; k++) {
+                double u = range(rnd, -2, 26), v = range(rnd, 8, 78), w = range(rnd, -30, 30);
+                s.add(Shape.sphere(x0 + u - 6, floor + v, z0 + w, range(rnd, 8, 12)), IceSculpture.Role.ICE, 7);
+            }
+            // the main arch: a tunnel through the wall's foot, framing the dark rim cliff behind it from the basin
+            s.hole(Shape.capsule(x0 - 40, floor + 16, z0 + 2, x0 + 40, floor + 20, z0 + 2, 15, 15));
+            // round windows through the rising wall, and one down through the crest's turn
+            s.hole(Shape.capsule(x0 - 30, floor + 56, z0 - 17, x0 + 34, floor + 60, z0 - 15, 8, 8));
+            s.hole(Shape.capsule(x0 - 30, floor + 44, z0 + 20, x0 + 30, floor + 47, z0 + 19, 6.5, 6.5));
+            s.hole(Shape.capsule(x0 + 41, floor + 78, z0 - 2, x0 + 43, floor + 115, z0 - 2, 6, 6));
+            // long sharp icicles under the curling crest; the longest drops from the crest's tip to the rim below
+            for (double u = 38; u <= 60; u += 3) {
+                double v = profileAt(prof, u) - radiusAt(prof, u) * 0.8;
+                for (double w = -26; w <= 26; w += range(rnd, 3.5, 6)) {
+                    if (rnd.nextDouble() < 0.2 || Math.abs(w) > 30 - Math.abs(u - 50) * 0.3) continue;
+                    double len = rnd.nextDouble() < 0.25 ? range(rnd, 18, 30) : range(rnd, 7, 16);
+                    s.icicle(x0 + u + range(rnd, -1, 1), floor + v + 1, z0 + w, len, range(rnd, 2.0, 3.2));
+                }
+            }
+            double tx = x0 + 61, tz = z0 + 1, ty = floor + 66;
+            double ground = Math.floor(plain(tx, tz));
+            s.icicle(tx, ty, tz, Math.max(12, ty - ground + 2), 4.6);
+            for (int k = 0; k < 5; k++) {   // shorter fangs around the support pillar
+                double a = k * Math.PI * 2 / 5 + range(rnd, -0.4, 0.4);
+                s.icicle(tx + Math.cos(a) * 6, ty + 1, tz + Math.sin(a) * 7, range(rnd, 8, 18), range(rnd, 1.8, 2.6));
+            }
+            skyline.add(s.finish());
+            pinesAround(rnd, x0 + 30, z0, 70, 8);
+        }
+
+        /** Height of a profile {u, v, r} at {@code u}, linear between its points. */
+        private static double profileAt(double[][] prof, double u) {
+            for (int i = 0; i + 1 < prof.length; i++) {
+                if (u <= prof[i + 1][0]) return lerp(prof[i][1], prof[i + 1][1], (u - prof[i][0]) / (prof[i + 1][0] - prof[i][0]));
+            }
+            return prof[prof.length - 1][1];
+        }
+
+        private static double radiusAt(double[][] prof, double u) {
+            for (int i = 0; i + 1 < prof.length; i++) {
+                if (u <= prof[i + 1][0]) return lerp(prof[i][2], prof[i + 1][2], (u - prof[i][0]) / (prof[i + 1][0] - prof[i][0]));
+            }
+            return prof[prof.length - 1][2];
+        }
+
+        private void fang(SplittableRandom rnd, double x0, double z0, double foot) {
+            IceSculpture s = new IceSculpture("fang");
+            // rises from the east rim and hooks over toward the island's centre (west), its tip pointing down
+            double[][] prof = {{0, -8, 13}, {-2, 20, 12}, {-4, 40, 10}, {-10, 53, 7.5}, {-20, 59, 5.5}, {-30, 57, 4},
+                    {-36, 50, 2.6}, {-37, 45, 1.7}};
+            double[][] pts = new double[prof.length][], back = new double[prof.length - 2][];
+            for (int i = 0; i < prof.length; i++) pts[i] = new double[]{x0 + prof[i][0], foot + prof[i][1], z0, prof[i][2]};
+            for (int i = 0; i < back.length; i++)   // a thick smooth back behind the curve
+                back[i] = new double[]{x0 + prof[i][0] + 3, foot + prof[i][1] - 2, z0 + 2, prof[i][2] * 0.8};
+            s.add(Shape.sweep(pts), IceSculpture.Role.ICE, 0).add(Shape.sweep(back), IceSculpture.Role.ICE, 4);
+            // two sharp icicles hang from the hook's tip, one long, one short
+            s.icicle(x0 - 36, foot + 47, z0, range(rnd, 18, 22), 2.2);
+            s.icicle(x0 - 31, foot + 52, z0 + 2, range(rnd, 9, 12), 1.8);
+            skyline.add(s.finish());
+            pinesAround(rnd, x0 - 20, z0, 45, 5);
+        }
+
+        private void ribArch(SplittableRandom rnd, double x0, double z0) {
+            IceSculpture s = new IceSculpture("rib_arch");
+            double g = Math.min(Math.floor(plain(x0, z0 - 15)), Math.floor(plain(x0, z0 + 15)));
+            // a smooth horseshoe rib spanning north-south, so it frames the fang seen from the basin
+            double[][] pts = {{x0, g - 4, z0 - 15, 5}, {x0 + 1, g + 14, z0 - 15, 4.6}, {x0 + 1, g + 27, z0 - 9, 4.2},
+                    {x0, g + 31, z0, 4}, {x0 - 1, g + 27, z0 + 9, 4.2}, {x0 - 1, g + 14, z0 + 15, 4.6}, {x0, g - 4, z0 + 15, 5}};
+            s.add(Shape.sweep(pts), IceSculpture.Role.ICE, 0);
+            skyline.add(s.finish());
+        }
+
+        /** The two monolith peaks: clusters of huge upright ice blocks ringed by tilted prisms on the highest glaciers. */
+        private void peaks(SplittableRandom rnd) {
+            if (!laid) return;
+            List<double[]> best = new ArrayList<>();
+            for (double z = northZ + 60; z <= northZ + 300; z += 20) {
+                for (double x = -420; x <= 420; x += 20) {
+                    if (summitDist(x, z) < summitR + 60 || auroraLane(x, z) < 40) continue;
+                    double h = plain(x, z);
+                    if (plateauT(x, z) < 0.98) continue;
+                    best.add(new double[]{x, z, h});
+                }
+            }
+            best.sort((a, b) -> Double.compare(b[2], a[2]));
+            List<double[]> chosen = new ArrayList<>();
+            for (double[] c : best) {
+                boolean far = true;
+                for (double[] o : chosen) if (Math.hypot(c[0] - o[0], c[1] - o[1]) < 220) far = false;
+                if (far) chosen.add(c);
+                if (chosen.size() == 2) break;
+            }
+            for (int k = 0; k < chosen.size(); k++) {
+                double[] c = chosen.get(k);
+                IceSculpture s = new IceSculpture("peak_" + (k + 1));
+                double base = Math.floor(c[2]) - 4;
+                // core pillars: each a stack of 2-4 chiseled blocks, staggered and turned, the tallest 45-65 high
+                int cores = 3 + rnd.nextInt(2);
+                for (int i = 0; i < cores; i++) {
+                    double a = rnd.nextDouble() * Math.PI * 2, d = i == 0 ? 0 : range(rnd, 10, 16);
+                    double px = c[0] + Math.cos(a) * d, pz = c[1] + Math.sin(a) * d;
+                    double tall = i == 0 ? range(rnd, 50, 64) : range(rnd, 26, 44), y = base, yaw = rnd.nextDouble() * Math.PI;
+                    double half = i == 0 ? range(rnd, 7, 9) : range(rnd, 6, 8);
+                    while (y < base + tall - 4) {
+                        double hy = Math.min(range(rnd, 5, 9), (base + tall - y) / 2);
+                        s.block(px, y, pz, half, hy, half * range(rnd, 0.8, 1.0), yaw, range(rnd, -0.06, 0.06));
+                        y += hy * 2 - 0.5;
+                        px += range(rnd, -2.5, 2.5);
+                        pz += range(rnd, -2.5, 2.5);
+                        yaw += range(rnd, -0.35, 0.35);
+                        half *= range(rnd, 0.82, 0.95);
+                    }
+                }
+                // sharp prisms leaning out 20-35 degrees all around
+                int prisms = 6 + rnd.nextInt(3);
+                for (int i = 0; i < prisms; i++) {
+                    double a = i * Math.PI * 2 / prisms + range(rnd, -0.3, 0.3), d = range(rnd, 17, 24);
+                    double len = range(rnd, 20, 32), tilt = Math.toRadians(range(rnd, 20, 35)), r0 = range(rnd, 2.6, 3.8);
+                    // pitched about the axis across its heading so the tip leans away from the cluster
+                    s.add(Shape.superquadric(c[0] + Math.cos(a) * d, base + len * 0.42, c[1] + Math.sin(a) * d,
+                            r0, len / 2, r0, 4, 1.3, a, -tilt), IceSculpture.Role.MONOLITH, 0);
+                }
+                skyline.add(s.finish());
+            }
+        }
+
+        /** Distance to the nearest aurora bridge corridor's centre line (only past the summit's rim). */
+        double auroraLane(double x, double z) {
+            if (Double.isNaN(summitX)) return Double.POSITIVE_INFINITY;
+            double rx = x - summitX, rz = z - summitZ, best = Double.POSITIVE_INFINITY;
+            for (double a : AURORA_ANGLES) {
+                double ax = Math.cos(a), az = Math.sin(a);
+                if (rx * ax + rz * az <= 0) continue;
+                best = Math.min(best, Math.abs(rx * az - rz * ax));
+            }
+            return best;
+        }
+
+        private void pinesAround(SplittableRandom rnd, double x, double z, double reach, int count) {
+            for (int tries = 0; tries < count * 6 && count > 0; tries++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = range(rnd, reach * 0.35, reach);
+                int px = (int) Math.round(x + Math.cos(a) * d), pz = (int) Math.round(z + Math.sin(a) * d);
+                boolean ok = oasisE(px, pz) > 1.35;
+                for (int[] p : skylinePines) if (Math.hypot(px - p[0], pz - p[1]) < 8) ok = false;
+                if (!ok) continue;
+                skylinePines.add(new int[]{px, pz, 14 + rnd.nextInt(8)});
+                count--;
+            }
+        }
+
+        /** A chiseled ice block on {@code bottom} under a rounded snow cushion (the kit-window twin of {@link IceSculpture#block}). */
+        private static void cube(Sculpt s, double x, double bottom, double z, double hx, double hy, double hz, double yaw) {
+            Shape body = Shape.superquadric(x, bottom + hy, z, hx, hy, hz, 7, 7, yaw, 0);
+            s.add(body, c -> Mat.MONOLITH_ICE, 0);
+            s.add(Shape.superquadric(x, bottom + 2 * hy + 0.6, z, hx + 0.9, 1.7, hz + 0.9, 5, 2.2, yaw, 0), c -> Mat.GLACIER_SNOW_CAP, 0);
+        }
+
+        /**
+         * A tall columnar pine: a straight redwood trunk wrapped from 3 up in a narrow column of orange needles with
+         * a slightly wider skirt every three blocks, narrowing to a spire.
+         */
+        private static void columnPine(Sculpt s, int x, int y, int z, int th) {
+            trunk(s, x, y, z, th, Mat.REDWOOD_LOG);
+            int y0 = y + 3, yTop = y + th + 2;
+            double half = (yTop - y0) / 2.0;
+            s.stamp(Shape.superquadric(x, y0 + half, z, 2.2, half, 2.2, 2, 6, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+            for (int ty = y0 + 1; ty < yTop - 2; ty += 3) {
+                double rr = 3.3 - 1.3 * (ty - y0) / (double) (yTop - y0);
+                s.stamp(Shape.superquadric(x, ty, z, rr, 0.9, rr, 2, 2, 0, 0), Mat.EMBER_CYPRESS_LEAVES, false);
+            }
+            s.stamp(Shape.capsule(x, yTop, z, x, yTop + 3, z, 1.3, 0.3), Mat.EMBER_CYPRESS_LEAVES, false);
+        }
+
         /** 0 at the southern shore, 1 at the northern one. */
         double northness(double x, double z) {
             if (!laid) return 0.5;
@@ -2572,7 +2843,7 @@ public final class TerrainKits {
                     steps[0] = landform(c.x, c.z) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
                     oasis[0] = oasisE(c.x, c.z) < 1.0;
                 }
-                if (steps[0] && c.depth <= 1) return Mat.GLACIER_STONE;
+                if (steps[0] && c.depth <= 1) return c.depth == 0 ? Mat.CRACKED_GROUND_ICE : Mat.GLACIER_STONE;
                 if (oasis[0]) {   // thawed ground: ruby grass (the biome tints it red) over warm brown earth
                     if (c.depth == 0) return Mat.BIOME_GRASS;
                     if (c.depth <= 3) return Mat.DIRT;
@@ -2605,10 +2876,15 @@ public final class TerrainKits {
                 if (r.nextDouble() > 0.6) return;
                 double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
                 if (wallT(x, z) > 0.05 || oasisE(x, z) < 1.3) return;
-                double a = range(r, 5, 9);
-                Shape cube = Shape.superquadric(x, snow(x, z) + a * 0.3, z, a, a * range(r, 0.8, 1.0), a, 4.5, 4.5,
-                        r.nextDouble() * Math.PI, range(r, -0.3, 0.3));
-                s.add(cube, c -> c.depth == 0 && normalY(cube, c) > 0.75 ? Mat.PACKED_ICE : Mat.BLUE_ICE, 0);
+                // the stepped blocks beside the snow paths: 8-12 wide and 7-10 tall, or 4-7 wide and 3-6 tall
+                boolean big = r.nextDouble() < 0.4;
+                double a = big ? range(r, 4, 6) : range(r, 2, 3.5), hy = big ? range(r, 3.5, 5) : range(r, 1.5, 3);
+                double yaw = r.nextDouble() * Math.PI, g = Math.floor(snow(x, z)) - 1;
+                cube(s, x, g, z, a, hy, a * range(r, 0.8, 1.0), yaw);
+                if (big && r.nextDouble() < 0.5) {   // a smaller block stacked off-centre on top
+                    double b = a * range(r, 0.45, 0.6);
+                    cube(s, x + range(r, -1.5, 1.5), g + hy * 2 - 0.5, z + range(r, -1.5, 1.5), b, range(r, 1.5, 2.5), b, yaw + range(r, -0.4, 0.4));
+                }
             });
 
             return s;
@@ -2618,6 +2894,14 @@ public final class TerrainKits {
         void decorate(Sculpt s) {
 
             if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
+
+            // columnar orange pines at the skyline's feet
+            for (int[] p : skylinePines) {
+                if (p[0] < s.x0 - 5 || p[0] > s.x1 + 5 || p[1] < s.z0 - 5 || p[1] > s.z1 + 5) continue;
+                Sculpt.Surface su = s.surface(p[0], p[1]);
+                if (su.y() < 0 || su.mat() != Mat.SNOW_BLOCK || su.wet() || su.y() + p[2] + 6 >= HEIGHT) continue;
+                columnPine(s, p[0], su.y() + 1, p[1], p[2]);
+            }
 
             // the oasis: tall redwoods, red-crowned trees, grass and fiery flowers on the ruby grass
             trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
@@ -2697,6 +2981,32 @@ public final class TerrainKits {
                 len = Math.max(20, (yb - ya) * 2.2);
             }
             return new double[]{bx + dx * len, bz + dz * len, ya, bx, bz, yb};
+        }
+
+        /**
+         * Every column cell an aurora bridge can occupy, {x, local y, z} with duplicates removed: the same walk
+         * {@link #auroraBridge} paints, so the server can resync the bridges' look in small batches at dusk and dawn.
+         */
+        public List<int[]> auroraBridgeCells() {
+            List<int[]> out = new ArrayList<>();
+            if (Double.isNaN(summitX)) return out;
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            for (double angle : AURORA_ANGLES) {
+                double dx = Math.cos(angle), dz = Math.sin(angle);
+                double[] e = auroraBridgeEnds(angle);
+                double len = Math.hypot(e[0] - e[3], e[1] - e[4]);
+                int steps = (int) Math.ceil(len + 16) * 2;
+                for (int k = 0; k <= steps; k++) {
+                    double d = k * 0.5, t = Math.min(1, d / len);
+                    double px = e[0] - dx * d, pz = e[1] - dz * d;
+                    int y = (int) Math.floor(lerp(e[2], e[5], t));
+                    for (int w = -1; w <= 1; w++) {
+                        int x = (int) Math.round(px - dz * w), z = (int) Math.round(pz + dx * w);
+                        if (seen.add(((long) x << 40) ^ ((long) (z & 0xFFFFF) << 12) ^ (y & 0xFFF))) out.add(new int[]{x, y, z});
+                    }
+                }
+            }
+            return out;
         }
 
         private void auroraBridge(Sculpt s, double angle) {

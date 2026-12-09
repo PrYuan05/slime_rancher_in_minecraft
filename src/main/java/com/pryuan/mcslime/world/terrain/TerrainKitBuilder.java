@@ -180,6 +180,10 @@ public final class TerrainKitBuilder {
         m.put(Mat.SNOW_BLOCK, McSlimeBlocks.SR2_SNOW.get().defaultBlockState());
         m.put(Mat.PACKED_ICE, ice);
         m.put(Mat.BLUE_ICE, ice);
+        m.put(Mat.GLACIER_SNOW_CAP, McSlimeBlocks.GLACIER_SNOW_CAP.get().defaultBlockState());
+        m.put(Mat.GLACIER_ICE_CORE, McSlimeBlocks.GLACIER_ICE_CORE.get().defaultBlockState());
+        m.put(Mat.MONOLITH_ICE, McSlimeBlocks.CHISELED_MONOLITH_ICE.get().defaultBlockState());
+        m.put(Mat.CRACKED_GROUND_ICE, McSlimeBlocks.CRACKED_GROUND_ICE.get().defaultBlockState());
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());

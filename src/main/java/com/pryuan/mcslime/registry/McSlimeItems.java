@@ -443,5 +443,10 @@ public final class McSlimeItems {
         return TOY_ITEMS.values();
     }
 
+    public static final DeferredItem<BlockItem> GLACIER_SNOW_CAP_ITEM = ITEMS.registerSimpleBlockItem("glacier_snow_cap", McSlimeBlocks.GLACIER_SNOW_CAP);
+    public static final DeferredItem<BlockItem> GLACIER_ICE_CORE_ITEM = ITEMS.registerSimpleBlockItem("glacier_ice_core", McSlimeBlocks.GLACIER_ICE_CORE);
+    public static final DeferredItem<BlockItem> CHISELED_MONOLITH_ICE_ITEM = ITEMS.registerSimpleBlockItem("chiseled_monolith_ice", McSlimeBlocks.CHISELED_MONOLITH_ICE);
+    public static final DeferredItem<BlockItem> CRACKED_GROUND_ICE_ITEM = ITEMS.registerSimpleBlockItem("cracked_ground_ice", McSlimeBlocks.CRACKED_GROUND_ICE);
+
     private McSlimeItems() {}
 }

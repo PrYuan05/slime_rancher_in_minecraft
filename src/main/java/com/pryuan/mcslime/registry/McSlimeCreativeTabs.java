@@ -178,6 +178,10 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RUBY_GRASS_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.SR2_SNOW_ITEM.get());
                         out.accept(McSlimeItems.SR2_GLACIER_ICE_ITEM.get());
+                        out.accept(McSlimeItems.GLACIER_SNOW_CAP_ITEM.get());
+                        out.accept(McSlimeItems.GLACIER_ICE_CORE_ITEM.get());
+                        out.accept(McSlimeItems.CHISELED_MONOLITH_ICE_ITEM.get());
+                        out.accept(McSlimeItems.CRACKED_GROUND_ICE_ITEM.get());
                         out.accept(McSlimeItems.SEA_FOG_LAMP_ITEM.get());
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.JETPACK_BOOSTER.get());
