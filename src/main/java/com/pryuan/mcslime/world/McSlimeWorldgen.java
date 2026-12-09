@@ -73,6 +73,10 @@ public final class McSlimeWorldgen {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<LabyrinthMonolithFeature>> LABYRINTH_MONOLITH =
             FEATURE_TYPES.register("labyrinth_monolith", () -> LabyrinthMonolithFeature.CODEC);
 
+    /** Arch-kit ancient ruins (docs/sr2_archkit): gates, colonnades, portal seats and the ravine bridge, clipped per chunk. */
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<com.pryuan.mcslime.world.archkit.ArchRuins.RuinFeature>> ARCH_RUINS =
+            FEATURE_TYPES.register("arch_ruins", () -> com.pryuan.mcslime.world.archkit.ArchRuins.RuinFeature.CODEC);
+
     /** Diagnostic counters (landmark census, run/mcslime_census.flag): why landmarks do or do not place. */
     public static final java.util.Map<String, java.util.concurrent.atomic.AtomicInteger> DIAG = new java.util.concurrent.ConcurrentHashMap<>();
     static void diag(String key) {

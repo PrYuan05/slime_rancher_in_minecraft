@@ -51,6 +51,11 @@
     "mcslime:aurora_pine_log",
     "mcslime:giant_lilypad",
     "mcslime:unstable_wall",
-    "mcslime:shadow_sundial_door"
+    "mcslime:shadow_sundial_door",
+    "mcslime:labyrinth_dark_brick_stairs",
+    "mcslime:labyrinth_dark_brick_slab",
+    "mcslime:labyrinth_dark_brick_wall",
+    "mcslime:labyrinth_stone_brick_wall",
+    "mcslime:labyrinth_pale_brick_wall"
   ]
 }

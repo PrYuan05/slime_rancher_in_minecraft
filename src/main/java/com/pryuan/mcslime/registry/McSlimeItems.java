@@ -375,6 +375,11 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_BRONZE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bronze", McSlimeBlocks.LABYRINTH_BRONZE);
     public static final DeferredItem<BlockItem> LABYRINTH_STEEL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_steel", McSlimeBlocks.LABYRINTH_STEEL);
     public static final DeferredItem<BlockItem> LABYRINTH_CLOUD_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cloud", McSlimeBlocks.LABYRINTH_CLOUD);
+    public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick_stairs", McSlimeBlocks.LABYRINTH_DARK_BRICK_STAIRS);
+    public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick_slab", McSlimeBlocks.LABYRINTH_DARK_BRICK_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick_wall", McSlimeBlocks.LABYRINTH_DARK_BRICK_WALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_STONE_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_stone_brick_wall", McSlimeBlocks.LABYRINTH_STONE_BRICK_WALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_PALE_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pale_brick_wall", McSlimeBlocks.LABYRINTH_PALE_BRICK_WALL);
 
     /** Spawn eggs for the other SR2 chicken breeds, keyed by variant id (item id = variant + "_spawn_egg"). */
     public static final java.util.Map<String, DeferredItem<SpawnEggItem>> CHICKEN_SPAWN_EGGS = new java.util.LinkedHashMap<>();

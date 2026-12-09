@@ -472,12 +472,23 @@ public final class LabyrinthLayout {
     // ------------------------------------------------------------------ Impossible Sky bridges
 
     /** Surface block height of a bridge at distance u from the core; stairs are placed at that height. */
-    static int bridgeSurface(Zone zn, int u) {
+    public static int bridgeSurface(Zone zn, int u) {
         int flights = (zn.floor - CORE_FLOOR) / 4;
         if (u < 45) return CORE_FLOOR;
         int i = (u - 45) / 10, j = (u - 45) % 10;
         if (i >= flights) return zn.floor;
         return j < 4 ? CORE_FLOOR + 4 * i + j + 1 : CORE_FLOOR + 4 * (i + 1);
+    }
+
+    /**
+     * True where an arch-kit gate stands over a bridge: every 32 blocks from u = 64, on a level stretch (no stair
+     * flight from one block before it to its far plinth) short of the gallery, and clear of the observatory branch.
+     */
+    public static boolean bridgeGateAt(Zone zn, int u) {
+        if (Math.floorMod(u, 32) != 0 || u < 64 || u + 6 >= GALLERY_START) return false;
+        if (zn == Zone.LAVA && Math.abs(u - ISLAND_U) <= 14) return false;
+        for (int k = -2; k <= 6; k++) if (bridgeStair(zn, u + k)) return false;
+        return true;
     }
 
     static boolean bridgeStair(Zone zn, int u) {
@@ -494,14 +505,7 @@ public final class LabyrinthLayout {
             int av = Math.abs(v), H = bridgeSurface(zn, u);
             boolean st = bridgeStair(zn, u);
             boolean nearStair = st || bridgeStair(zn, u - 1) || bridgeStair(zn, u + 1) || bridgeStair(zn, u + 2);
-            // portal arches every 32 blocks (16 high, 13 wide, 2 thick)
-            int am = Math.floorMod(u, 32);
-            if ((am == 0 || am == 1) && !nearStair && u > 40) {
-                double cy = H + 9.5, d = Math.sqrt(v * v + (y - cy) * (y - cy));
-                if (av >= 5 && av <= 6 && y >= H - 4 && y <= cy) return y == H + 4 ? Mat.BRONZE : y < H - 1 ? Mat.STEEL : Mat.PALE;
-                if (y > cy && d >= 5.5 && d < 7.0) return v == 0 && d >= 6.2 ? Mat.BRONZE : Mat.PALE;
-                if (y > cy && v == 0 && d >= 4.5 && d < 5.5 && am == 0) return Mat.LANTERN_HANG;
-            }
+            // (the portal arches over the bridges are arch-kit gates now: LabyrinthArch, see bridgeGateAt)
             if (av <= 3) {
                 if (y == H) {
                     if (st) return stair(false, up, false);
@@ -1110,7 +1114,7 @@ public final class LabyrinthLayout {
     }
 
     private void fragment(int cx, int cy, int cz, int size, boolean archOnTop) {
-        fragments.add(new int[]{cx, cy, cz, size});
+        fragments.add(new int[]{cx, cy, cz, size, archOnTop ? 1 : 0});
         int R = size;
         boolean alongX = hash(cx, cy, cz) < 0.5;
         add(cx - R - 2, cy - (int) (R * 1.8) - 2, cz - R - 2, cx + R + 2, cy + 2 * R + 3, cz + R + 2, (x, y, z) -> {

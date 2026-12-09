@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:labyrinth_dark_brick_wall",
+    "mcslime:labyrinth_stone_brick_wall",
+    "mcslime:labyrinth_pale_brick_wall"
+  ]
+}

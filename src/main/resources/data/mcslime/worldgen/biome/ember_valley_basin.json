@@ -221,7 +221,9 @@
       "mcslime:geothermal_pool"
     ],
     [],
-    [],
+    [
+      "mcslime:arch_ruins"
+    ],
     [],
     [
       "minecraft:ore_tuff",
