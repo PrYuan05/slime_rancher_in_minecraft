@@ -256,6 +256,8 @@ public final class StageCaptureHelper {
             tickStageAmbience(mc, server, t);
         } else if ("review_gordo".equals(CAPTURE_STAGE)) {
             tickStageGordoSound(mc, server, t);
+        } else if ("review_pod".equals(CAPTURE_STAGE)) {
+            tickStageTreasurePod(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -2113,6 +2115,50 @@ public final class StageCaptureHelper {
         });
         if (t > 175 && t % 5 == 0 && stageGordo != null) McSlimeMod.LOGGER.info("[GordoSound] t={} alive={}", ticksInWorld, stageGordo.isAlive());
         if (t == 280) mc.stop();
+    }
+
+    private static BlockPos stagePod = null;
+    private static final int POD_OPEN_AT = 120;
+    private static final int[] POD_SHOTS = {-5, 4, 20, 40, 52, 58, 61, 64, 72};
+
+    /**
+     * Treasure pod opening: places a pod in front of the camera, opens it and screenshots the latch, the wobble,
+     * the swell and the burst; logs the sounds and the loot that comes out. -> MCSLIME_CAPTURE_STAGE=review_pod
+     */
+    private static void tickStageTreasurePod(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            mc.getSoundManager().addListener((sound, weighed, range) -> {
+                String id = sound.getIdentifier().toString();
+                if (id.contains("treasure") || id.contains("item.pickup")) McSlimeMod.LOGGER.info("[PodSound] t={} play {}", ticksInWorld, id);
+            });
+        }
+        if (t == 100) server.execute(() -> {   // the player spawns mid-air; place once landed
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel level = (ServerLevel) player.level();
+            BlockPos at = player.blockPosition().south(3);
+            level.setBlock(at, com.pryuan.mcslime.registry.McSlimeBlocks.TREASURE_POD.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.TreasurePodBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+            stagePod = at;
+            setCamera(server, at.getX() + 0.5, at.getY() + 0.4, at.getZ() - 4.2, 0.0F, 12.0F);
+            McSlimeMod.LOGGER.info("[PodSound] pod at {}", at);
+        });
+        if (t == POD_OPEN_AT && stagePod != null) server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel level = (ServerLevel) player.level();
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(stagePod), net.minecraft.core.Direction.NORTH, stagePod, false);
+            var r = level.getBlockState(stagePod).useWithoutItem(level, player, hit);
+            McSlimeMod.LOGGER.info("[PodSound] t={} open -> {}", ticksInWorld, r);
+        });
+        for (int k = 0; k < POD_SHOTS.length; k++) {
+            if (t == POD_OPEN_AT + POD_SHOTS[k]) grab(mc, "review_pod_" + k + "_t" + POD_SHOTS[k] + ".png");
+        }
+        if (stagePod != null && t >= POD_OPEN_AT && t <= POD_OPEN_AT + 80 && (t - POD_OPEN_AT) % 10 == 0) {
+            var st = mc.level.getBlockState(stagePod);
+            int items = mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(stagePod).inflate(4)).size();
+            int ticks = mc.level.getBlockEntity(stagePod) instanceof com.pryuan.mcslime.block.TreasurePodBlockEntity be ? be.openTicks : -99;
+            McSlimeMod.LOGGER.info("[PodSound] t={} +{} state={} clientTicks={} items={}", ticksInWorld, t - POD_OPEN_AT, st, ticks, items);
+        }
+        if (t == POD_OPEN_AT + 100) mc.stop();
     }
 
     private static void tickStageVacSound(Minecraft mc, int t) {

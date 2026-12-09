@@ -279,6 +279,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.render.IncineratorRenderer::new
         );
         event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.TREASURE_POD.get(),
+                com.pryuan.mcslime.client.render.TreasurePodRenderer::new
+        );
+        event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
                 com.pryuan.mcslime.client.render.SiloRenderer::new
         );

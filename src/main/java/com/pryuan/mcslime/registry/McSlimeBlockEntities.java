@@ -158,5 +158,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.TreasurePodBlockEntity>> TREASURE_POD =
+            BLOCK_ENTITIES.register("treasure_pod", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.TreasurePodBlockEntity::new,
+                    McSlimeBlocks.TREASURE_POD.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }
