@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mcslime:block/starlight_blue_grass_top_v2",
+    "side": "mcslime:block/starlight_blue_grass_side_v2",
+    "bottom": "mcslime:block/ss_white_rock"
+  }
+}

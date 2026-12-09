@@ -49,7 +49,8 @@ import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 
 /**
- * GPU grass blades on the Rainbow Fields: rounded, wind-swayed leaves in patches over the rainbow grass block, and
+ * GPU grass blades on the Rainbow Fields (and on Ember Valley's and Starlight Strand's grass blocks, in their own
+ * colours): rounded, wind-swayed leaves in patches over the grass blocks, and
  * the rainbow short / tall grass plants drawn as tufts of the same leaves (short tufts are plump, tall tufts long
  * and bowing; see {@link GrassTuftModels} for the sprite fallback when the blades are off).
  *
@@ -105,7 +106,31 @@ public final class GrassBladeRenderer {
      * Grass of one section: local index {@code x | z << 4 | y << 8 | kind << 12} (y is the grass block for ground
      * entries, the plant's own block for tufts) and the packed light the blades stand in.
      */
-    private record SectionGrass(long version, int originX, int originY, int originZ, short[] local, int[] light) {}
+    private record SectionGrass(long version, int originX, int originY, int originZ, short[] local, int[] light, byte[] mat) {}
+
+    /**
+     * Ground-blade materials: index into {@link #groundBlocks()}. Rainbow grass (0) takes its colour from
+     * {@link RainbowGrassColor}; the other islands' grass blocks pick one of three tones of their own grass top per
+     * blade (Ember Valley amber / teal, Starlight Strand pink / blue).
+     */
+    private static final int[][] MAT_TONES = {
+            null,
+            {0x933618, 0xA35224, 0xB37138},   // ember_grass
+            {0x1D8A93, 0x29A39F, 0x3DB3A3},   // ember_teal_grass
+            {0xC04A92, 0xCD5892, 0xDA6C98},   // starlight_pink_grass
+            {0x337AC0, 0x4097CD, 0x56B4DA},   // starlight_blue_grass
+    };
+
+    private static Block[] groundBlocks() {
+        return new Block[]{McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), McSlimeBlocks.EMBER_GRASS.get(),
+                McSlimeBlocks.EMBER_TEAL_GRASS.get(), McSlimeBlocks.STARLIGHT_PINK_GRASS.get(),
+                McSlimeBlocks.STARLIGHT_BLUE_GRASS.get()};
+    }
+
+    private static int groundMaterial(BlockState state, Block[] grounds) {
+        for (int m = 0; m < grounds.length; m++) if (state.is(grounds[m])) return m;
+        return -1;
+    }
 
     private static final class SectionMesh {
         final GpuBuffer buffer;
@@ -184,22 +209,23 @@ public final class GrassBladeRenderer {
         if (index < 0 || index >= level.getSectionsCount()) return;
         LevelChunk chunk = level.getChunk(sx, sz);
         LevelChunkSection section = chunk.getSection(index);
-        Block grass = McSlimeBlocks.RAINBOW_GRASS_BLOCK.get();
+        Block[] grounds = groundBlocks();
         Block shortGrass = McSlimeBlocks.RAINBOW_SHORT_GRASS.get();
         Block tallGrass = McSlimeBlocks.RAINBOW_TALL_GRASS.get();
-        // palette check: no rainbow grass or plant in this section, nothing to scan
-        if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(grass) || state.is(shortGrass) || state.is(tallGrass))) {
+        // palette check: no grass block or rainbow plant in this section, nothing to scan
+        if (section.hasOnlyAir() || !section.maybeHas(state -> groundMaterial(state, grounds) >= 0 || state.is(shortGrass) || state.is(tallGrass))) {
             SCANS.remove(key);
             return;
         }
         int ox = origin.getX(), oy = origin.getY(), oz = origin.getZ();
-        event.addRenderer(context -> scan(key, ox, oy, oz, context.getRegion(), grass, shortGrass, tallGrass));
+        event.addRenderer(context -> scan(key, ox, oy, oz, context.getRegion(), grounds, shortGrass, tallGrass));
     }
 
-    /** Build thread: rainbow grass tops with open air above, rainbow grass plants, and the light they stand in. */
-    private static void scan(long key, int ox, int oy, int oz, BlockAndTintGetter region, Block grass, Block shortGrass, Block tallGrass) {
+    /** Build thread: grass tops with open air above, rainbow grass plants, and the light they stand in. */
+    private static void scan(long key, int ox, int oy, int oz, BlockAndTintGetter region, Block[] grounds, Block shortGrass, Block tallGrass) {
         short[] local = new short[64];
         int[] light = new int[64];
+        byte[] mats = new byte[64];
         int n = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
@@ -210,16 +236,19 @@ public final class GrassBladeRenderer {
                     BlockState state = region.getBlockState(pos);
                     int kind;
                     int packedLight;
-                    if (state.is(grass)) {
+                    int mat = groundMaterial(state, grounds);
+                    if (mat >= 0) {
                         above.set(ox + x, oy + y + 1, oz + z);
                         BlockState up = region.getBlockState(above);
                         if (up.is(shortGrass) || up.is(tallGrass) || !canGrowUnder(up)) continue;   // a tuft stands there
                         kind = KIND_GROUND;
                         packedLight = LightCoordsUtil.getLightCoords(region, above);
                     } else if (state.is(shortGrass)) {
+                        mat = 0;
                         kind = KIND_SHORT_TUFT;
                         packedLight = LightCoordsUtil.getLightCoords(region, pos);
                     } else if (state.is(tallGrass) && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER) {
+                        mat = 0;
                         kind = KIND_TALL_TUFT;
                         packedLight = LightCoordsUtil.getLightCoords(region, pos);
                     } else {
@@ -228,9 +257,11 @@ public final class GrassBladeRenderer {
                     if (n == local.length) {
                         local = Arrays.copyOf(local, n * 2);
                         light = Arrays.copyOf(light, n * 2);
+                        mats = Arrays.copyOf(mats, n * 2);
                     }
                     local[n] = (short) (x | z << 4 | y << 8 | kind << 12);
                     light[n] = packedLight;
+                    mats[n] = (byte) mat;
                     n++;
                 }
             }
@@ -239,7 +270,7 @@ public final class GrassBladeRenderer {
             SCANS.remove(key);
         } else {
             SCANS.put(key, new SectionGrass(SCAN_VERSION.incrementAndGet(), ox, oy, oz,
-                    Arrays.copyOf(local, n), Arrays.copyOf(light, n)));
+                    Arrays.copyOf(local, n), Arrays.copyOf(light, n), Arrays.copyOf(mats, n)));
         }
     }
 
@@ -372,7 +403,8 @@ public final class GrassBladeRenderer {
                     if ((kind == KIND_GROUND) != (pass == 0) || perEntry[i] == 0) continue;
                     int lx = g.local[i] & 15, lz = (g.local[i] >> 4) & 15, ly = (g.local[i] >> 8) & 15;
                     int wx = g.originX + lx, wy = g.originY + ly, wz = g.originZ + lz;
-                    int tint = RainbowGrassColor.sampleColor(wx, wz);
+                    int mat = g.mat[i];
+                    int tint = mat == 0 ? RainbowGrassColor.sampleColor(wx, wz) : 0;
                     int light = g.light[i];
                     short lu = (short) (light & 0xFFFF), lv = (short) ((light >>> 16) & 0xFFFF);
                     for (int b = 0; b < perEntry[i]; b++) {
@@ -398,6 +430,10 @@ public final class GrassBladeRenderer {
                             yaw = (float) Math.atan2(fz - 0.5F, fx - 0.5F) + (unit(h, 3) - 0.5F) * 1.6F;
                             float r = unit(h, 4);
                             len = kind == KIND_SHORT_TUFT ? 0.42F + 0.36F * r : 0.95F + 0.65F * r;
+                        }
+                        if (mat != 0) {   // other islands: one of the grass top's three tones per blade
+                            int[] tones = MAT_TONES[mat];
+                            tint = tones[Math.min(2, (int) (unit(mix(wx, wy, wz, b + 7919), 0) * 3.0F))];
                         }
                         // per-blade colour: brightness and a slight warm/cool drift, so the sea is not one flat sheet
                         float k = 0.90F + 0.16F * unit(h, 5);
