@@ -895,6 +895,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_m4_beam_room", FN_LABYRINTH_M4_BEAM_ROOM.key());
         register(event, env, emptyStructure, "labyrinth_m4_palette_and_vaults", FN_LABYRINTH_M4_PALETTE_AND_VAULTS.key());
         register(event, env, emptyStructure, "full_blocks_block_motion", FN_FULL_BLOCKS_BLOCK_MOTION.key());
+        register(event, env, emptyStructure, "landmark_footings", FN_LANDMARK_FOOTINGS.key());
     }
 
     /**
@@ -1248,10 +1249,33 @@ public final class McSlimeGameTests {
                 return;
             }
         }
+        // The archipelago fixes the biome layout (ArchipelagoTopology) and the world outside it stays vanilla, so the
+        // old TerraBlender overworld region must stay unregistered: registered, it scattered stray Rainbow Island
+        // biomes across the vanilla overworld (removed in ca1581a9).
         boolean hasRegion = terrablender.api.Regions.get(terrablender.api.RegionType.OVERWORLD).stream()
                 .anyMatch(r -> McSlimeMod.id("overworld_region").equals(r.getName()));
-        if (!hasRegion) {
-            helper.fail("TerraBlender Overworld region mcslime:overworld_region is not registered!");
+        if (hasRegion) {
+            helper.fail("TerraBlender region mcslime:overworld_region is registered again: it leaks Rainbow Island biomes outside the archipelago");
+            return;
+        }
+        // ... and the archipelago itself places the biomes: spawn in Rainbow Fields, Powderfall's glacier island in the
+        // far north, the Slime Sea beyond the core (or vanilla when the infinite sea is off)
+        java.util.Map<int[], ResourceKey<net.minecraft.world.level.biome.Biome>> anchors = java.util.Map.of(
+                new int[]{0, 18}, com.pryuan.mcslime.world.RainbowIslandBiomes.RAINBOW_FIELDS,
+                new int[]{0, -1728}, com.pryuan.mcslime.world.RainbowIslandBiomes.POWDERFALL_BLUFFS,
+                new int[]{com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.CORE_RADIUS + 200, 0},
+                com.pryuan.mcslime.world.RainbowIslandBiomes.SLIME_SEA);
+        for (var e : anchors.entrySet()) {
+            var got = com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.biomeAt(e.getKey()[0], e.getKey()[1], true);
+            if (got.isEmpty() || !got.get().equals(e.getValue())) {
+                helper.fail("Archipelago biome at (" + e.getKey()[0] + ", " + e.getKey()[1] + ") is "
+                        + got.map(k -> k.identifier().toString()).orElse("none") + ", expected " + e.getValue().identifier());
+                return;
+            }
+        }
+        if (com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.biomeAt(
+                com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.CORE_RADIUS + 200, 0, false).isPresent()) {
+            helper.fail("Without the infinite Slime Sea, the world beyond the archipelago must stay vanilla");
             return;
         }
         if (com.pryuan.mcslime.world.RainbowIslandSurfaceRules.makeRules(registries) == null) {
@@ -1811,6 +1835,40 @@ public final class McSlimeGameTests {
                 ((com.pryuan.mcslime.block.HarmonizerBlock) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.harmonizer(m.id())).getColorId());
         if (!colors.equals(new java.util.HashSet<>(com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.HARMONIZER_COLORS))) {
             helper.fail("generated Harmonizers " + colors + " do not match the battle's colours"); return;
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LANDMARK_FOOTINGS =
+            TEST_FUNCTIONS.register("landmark_footings", () -> McSlimeGameTests::testLandmarkFootings);
+
+    /**
+     * Landmarks never float and stand rooted in the land: a column ending above the ground is filled down to it,
+     * then sunk one or two blocks into it; a column already standing on the ground is sunk too.
+     */
+    private static void testLandmarkFootings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var stone = net.minecraft.world.level.block.Blocks.STONE;
+        var gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
+        int[][] cols = {{1, 7}, {3, 4}};   // {x = z, base y}: a 3-block gap over the ground, and none
+        for (int[] c : cols) {
+            for (int y = 1; y <= 3; y++) helper.setBlock(new BlockPos(c[0], y, c[0]), stone);
+            for (int y = 4; y <= 8; y++) helper.setBlock(new BlockPos(c[0], y, c[0]), net.minecraft.world.level.block.Blocks.AIR);
+            com.pryuan.mcslime.world.McSlimeWorldgen.anchorColumn(level, helper.absolutePos(new BlockPos(c[0], c[1], c[0])), gold, 16);
+            for (int y = c[1] - 1; y >= 4; y--) {
+                if (!helper.getBlockState(new BlockPos(c[0], y, c[0])).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK)) {
+                    helper.fail("landmark column left a gap at y=" + y + " above the ground");
+                    return;
+                }
+            }
+            if (!helper.getBlockState(new BlockPos(c[0], 3, c[0])).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK)) {
+                helper.fail("landmark column is not sunk into the ground");
+                return;
+            }
+            if (!helper.getBlockState(new BlockPos(c[0], 1, c[0])).is(stone)) {
+                helper.fail("landmark footing went deeper than two blocks");
+                return;
+            }
         }
         helper.succeed();
     }
