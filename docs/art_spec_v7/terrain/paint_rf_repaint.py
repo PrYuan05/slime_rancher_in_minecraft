@@ -565,46 +565,61 @@ def tapered(blades, H: int) -> Image.Image:
     return render(idx, [(v, v, v) for v in GRASS_GREY], alpha)
 
 
+LEAF_PROFILE = [(0.0, 0.80), (0.28, 1.0), (0.55, 0.96), (0.76, 0.78), (0.90, 0.48), (1.0, 0.34)]
+
+
+def leaf_width(u: float) -> float:
+    for (u0, w0), (u1, w1) in zip(LEAF_PROFILE, LEAF_PROFILE[1:]):
+        if u <= u1:
+            return w0 + (w1 - w0) * (u - u0) / (u1 - u0)
+    return LEAF_PROFILE[-1][1]
+
+
 def rounded(blades, H: int) -> Image.Image:
-    """SR2-style round grass (objFieldsGrass01, user request 2026-12-09): every blade is a long leaf, narrow at the root,
-    widest a little above the middle, ending in a round tip; shaded by height like the tapered style (dark root
-    brightening to a pale tip) plus a one-step lighter rim on the lit side. Back blades one step darker; earlier blades
-    go one darker right beside a front blade's edge."""
+    """Round-headed tapered leaves, the same leaf as the GPU grass blades (user request 2026-12-10): widest a little
+    above the root, narrowing to a round tip (the width profile follows the blade shader's levels). The look changes
+    with length like the GPU blades: short leaves are plump and stand up, long ones are slim and bow over.
+    Shaded by height only, dark root (about 0.72 of the tip) brightening to a pale tip; back leaves one step darker,
+    and an earlier leaf goes one darker right beside a front leaf's edge so the leaves read apart.
+    blades: back to front [(root_x, tip_x, tip_y, ctrl_x, ctrl_y, depth)], a quadratic curve root -> ctrl -> tip."""
     idx = np.zeros((H, N), int)
     alpha = np.zeros((H, N), bool)
-    for bx, tx, ty, bend, wmax, depth in blades:
-        sp = bezier((bx, H - 0.2), (bx + bend, (H + ty) / 2), (tx, ty), n=9)
+    for bx, tx, ty, cx, cy, depth in blades:
+        sp = bezier((bx, H - 0.2), (cx, cy), (tx, ty), n=11)
         n = len(sp)
-        wid = [wmax * (0.38 + 0.5 * math.sin(math.pi * (0.12 + 0.62 * i / (n - 1)))) for i in range(n)]
-        wid[-1] = wmax * 0.62                                        # round tip (capsule end)
+        length = sum(math.dist(sp[i], sp[i + 1]) for i in range(n - 1))
+        longness = max(0.0, min(1.0, (length - 6.0) / 18.0))
+        wmax = max(0.75, min(1.45, length * (0.15 + (0.045 - 0.15) * longness)))
+        wid = [wmax * leaf_width(i / (n - 1)) for i in range(n)]
         cov, side = blade_mask(sp, wid, sub=6, size=(N, H), wrap=False)
-        length = (H - ty)
         for y in range(H):
             for x in range(N):
                 if cov[y, x] >= 0.42:
-                    t = max(0.0, min(1.0, (H - 0.5 - y) / max(1.0, length)))
-                    v = 1 + t ** 0.8 * 3.8 - depth + (0.6 if side[y, x] > 0 and t > 0.25 else 0)
+                    k = min(range(n), key=lambda i: (sp[i][0] - x - .5) ** 2 + (sp[i][1] - y - .5) ** 2)
+                    v = 2 + (k / (n - 1)) ** 0.9 * 3.2 - depth           # height along this leaf: dark root, pale tip
                     idx[y, x] = max(0, min(5, int(v + 0.5)))
                     alpha[y, x] = True
         for y in range(H):
             for x in range(N):
-                if alpha[y, x] and cov[y, x] < 0.42:
-                    for dx in (-1, 1):
-                        xx = x + dx
-                        if 0 <= xx < N and cov[y, xx] >= 0.6:
+                if alpha[y, x] and cov[y, x] < 0.42:                     # earlier leaf right beside or above this one
+                    for dx, dy in ((-1, 0), (1, 0), (0, 1)):
+                        xx, yy = x + dx, y + dy
+                        if 0 <= xx < N and yy < H and cov[yy, xx] >= 0.6:
                             idx[y, x] = max(0, idx[y, x] - 1)
                             break
     alpha[:, 0] = False; alpha[:, N - 1] = False
     return render(idx, [(v, v, v) for v in GRASS_GREY], alpha)
 
 
-SHORT_BLADES = [  # back to front
-    (5.0, 2.2, 5.0, -1.0, 1.3, 1), (10.5, 13.4, 4.6, 1.2, 1.3, 1), (8.0, 9.2, 1.6, 0.4, 1.4, 1),
-    (6.5, 3.4, 8.0, -1.8, 1.6, 0), (9.5, 12.6, 7.4, 1.8, 1.6, 0), (7.8, 7.0, 4.2, -0.3, 1.7, 0)]
-TALL_BLADES = [
-    (5.5, 2.0, 7.0, -1.4, 1.5, 1), (10.5, 13.6, 5.0, 1.6, 1.5, 1), (8.0, 9.4, 1.0, 0.6, 1.6, 1),
-    (6.0, 3.0, 14.0, -2.0, 1.8, 0), (10.0, 12.8, 12.0, 2.0, 1.8, 0), (8.2, 6.8, 6.0, -0.6, 1.9, 0),
-    (7.0, 4.6, 21.0, -1.2, 1.6, 0), (9.2, 11.4, 19.0, 1.2, 1.6, 0)]
+SHORT_BLADES = [  # back to front: (root x, tip x, tip y, curve x, curve y, depth) -- short, plump, upright
+    (6.0, 4.0, 3.5, 5.4, 9.0, 1), (10.0, 12.2, 4.0, 10.6, 9.0, 1), (8.0, 8.6, 2.0, 8.0, 8.0, 1),
+    (4.6, 1.8, 8.5, 2.8, 12.0, 0), (11.4, 14.0, 8.0, 13.2, 12.0, 0),
+    (6.8, 5.6, 5.0, 6.4, 10.0, 0), (9.2, 10.6, 6.0, 9.6, 10.5, 0)]
+TALL_BLADES = [  # long, slim; the longest bow over at the top
+    (5.4, 2.2, 13.0, 3.6, 19.0, 1), (10.6, 13.8, 12.0, 12.4, 18.0, 1), (8.2, 9.4, 2.4, 8.6, 12.0, 1),
+    (7.0, 2.0, 5.0, 5.4, 2.5, 1),
+    (4.4, 1.6, 23.0, 2.4, 26.0, 0), (11.8, 14.0, 22.0, 13.4, 26.0, 0), (7.0, 5.0, 15.0, 6.2, 20.0, 0),
+    (9.2, 11.6, 14.0, 10.0, 20.0, 0), (8.6, 13.2, 4.0, 10.6, 0.5, 0), (7.8, 7.0, 8.0, 7.6, 16.0, 0)]
 
 
 # ---------------------------------------------------------------- leaves
@@ -1066,6 +1081,11 @@ def preview(new: dict[str, Image.Image], static: dict[str, Image.Image]):
 
 
 def main():
+    if '--grass-only' in sys.argv:                          # only the short/tall grass statics (grass_static/)
+        for name, im in build_static().items():
+            im.save(STATIC / f'{name}.png')
+            print('wrote', STATIC / f'{name}.png')
+        return
     new, static = build(), build_static()
     preview(new, static)
     if DRY:
