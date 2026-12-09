@@ -589,6 +589,16 @@
       2. 每格放大 16 倍成 256 px（實心方塊，像素感不變）。
       3. 用同一個對位把原圖的五官縮到 256 px 貼上（`compose256`），可以蓋深框、不蓋白框，邊緣硬切。位置、形狀照原圖。
       棉花兔的身體整張手畫（`FULL`，兩隻耳朵自動轉會黏在一起），五官一樣從原圖貼。
+      **2026-12-09 改照規格書 v3**（之前的規格作廢）：身體改成 **32×32**，五官一樣從原圖貼在 256。每隻給使用者看過、說「過」才寫入。
+      所有史萊姆用同一種框：2 px 白＋1 px 深，框用上下左右算距離（斜角不變粗）。不要 1 px 尖刺、不要空心白框，五官不壓框。
+      - 前 16 隻（pink、gold、lucky、tarr、puddle、angler、saber、shadow、tangle、boom、fire、hyper、honey、tabby、ringtail、hunter）：
+        自動轉（`convert` → `PRE32`／`TOUCH32` → `compose256`），個別用 `FACEBOX32`、`FACEADJ32`、`PASTE_CORE_ONLY`、`FACE_ERODE` 調五官。
+      - 後 10 隻（cotton、dervish、rock、batty、flutter、phosphor、crystal、sloomber、twin、yolky）：`HIRES` 表，32 格**手畫形狀與顏色**（`shape` 字母表），
+        框照同一套規則自動加。用到的設定：`ring_skip`（觸角、翅膀自己的深色當框）、`face_box`／`face_local`（五官只從這裡取）、
+        `face_adj`（五官整組移位）、`hole_only`／`hole_clear`／`no_white`／`holes_fixed`（反光留哪些、留在原位）、
+        `whiskers`（棉花兔鬍鬚，256 細線＋只在身體外的白邊）、`sparkle_layer`（眠雲的白星星，額外一層照原圖疊在 256）。
+        形狀產生器在 scratchpad，結果直接寫在 `HIRES[...]['shape']`，重跑腳本不需要產生器。
+      - 寫入方式：`python -I docs/art_spec_v7/batch_e/sr2_icons.py --set slimes slime_<名稱>`（一次一隻），寫入前備份到 `.texture_backups`。
     - `birds`：`iconBird*` → 17 種雞的生怪蛋。把原圖的小黑點（眼睛）找回來畫 1 px。
     - `food`：11 種 SR2 有的蔬果；`toys`：22 個玩具（SR2 的 `iconToyResourceDetector` 沒有對應物品）。
     - `pedia`：World 分頁原本借用別的東西的 9 個條目改用 SR2 的圖鑑圖示：radiant（原版下界之星）、gordo、largo（借生怪蛋），

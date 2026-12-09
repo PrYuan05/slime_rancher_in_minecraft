@@ -137,6 +137,9 @@ LAST = {}   # 上一次 convert 的對位（原圖 → 16 格）與五官遮罩�
 # 框裡和框內主色差很多的像素就是五官（連同反光、舌頭）。
 # 史萊姆 v3：五官框用 32 格座標（x0, y0, x1, y1[, 門檻[, 身體色]]），比照片比例好對
 FACEBOX32 = {
+    # 棉花兔：兩眼、嘴（自動摳圖左眼只摳到一半）
+    'slime_cotton': [(9.4, 15.4, 12.4, 18.9, 60, (236, 196, 115)), (19.4, 15.8, 22.2, 19.2, 60, (236, 196, 115)),
+                     (10.4, 17.2, 19.8, 23.8, 60, (236, 196, 115))],
     # 獵手：只貼兩眼、嘴（含鬍鬚）、頭頂反光；面罩、耳朵、尾巴都在 32 格
     'slime_hunter': [(12.6, 17.0, 20.6, 22.4, 28, (60, 57, 90)), (26.8, 14.0, 30.8, 19.0, 28, (60, 57, 90)),
                      (19.4, 20.6, 28.2, 27.8, 50, (132, 89, 79)), (23.0, 10.2, 25.2, 12.2, 60, (132, 89, 79))],
@@ -491,24 +494,40 @@ TONGUE = hx('#E8687E')
 # 整張手畫的 16 px 身體（自動轉不好的：棉花兔高高的兩隻耳朵在 16 px 會黏成一塊）。W 白框、D 深框，其餘照各自的色表。
 # 不畫五官，五官由 compose256 從原圖貼。
 FULL = {
-    'slime_cotton': ([
-        '....WWW..WWW....',
-        '...WDDDWWDDDW...',
-        '...WDPDWWDPDW...',
-        '...WDPDWWDPDW...',
-        '...WDPDWWDPDW...',
-        '..WWDMDWWDMDWW..',
-        '..WDDMMDDMMDDW..',
-        '.WDLLMMMMMMMMDW.',
-        'WDLLMMMMMMMMMMDW',
-        'WDLMMMMMMMMMMMDW',
-        'WDMMMMMMMMMMMSDW',
-        'WDMMMMMMMMMMMSDW',
-        'WDSMMMMMMMMMMSDW',
-        '.WDSSMMMMMMSSDW.',
-        '..WDDDDDDDDDDW..',
-        '...WWWWWWWWWW...'],
-        {'L': '#FBE3A8', 'M': '#F0C878', 'S': '#D9A85E', 'P': '#F4B0A0', 'D': '#6A4426'}),
+    'slime_cotton': ([   # 32 格手畫（v3）：兩隻分開、頂端圓弧的耳朵（右耳往右斜、底部藏在左耳後）、圓身體；鬍鬚在 256 用細線畫（POST256）
+        '...............WWW......WWW.....',
+        '..............WWWWW....WWWWW....',
+        '.............WWDDDWW..WWDDDWW...',
+        '............WWDLLMDWWWWDLLMDWW..',
+        '............WWDLLMDWWWWDLLMDWW..',
+        '............WWDLLMDWWWDLLMDWW...',
+        '............WWDLLMDWWWDLLMDWW...',
+        '............WWDLLMDWWWDLLMDWW...',
+        '............WWDLLMDWWDLLMDWW....',
+        '............WWDLLMDWWDLLMDWW....',
+        '............WWDLLMDWDLLMDWW.....',
+        '............WWDLLMDWDLLMDWW.....',
+        '............WWDLLMDDLLMDWW......',
+        '..........WWDMMLLMMLLMMDWW......',
+        '........WWDMMMHHMMMMMMMMDWW.....',
+        '......WWDMMMMMMMMMMMMMMMMDWW....',
+        '.....WWDMMMMMMMMMMMMMMMMMMDWW...',
+        '....WWDMMMMMMMMMMMMMMMMMMMDWW...',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '...WWDMMMMMMMMMMMMMMMMMMMMMDWW..',
+        '....WWDMMMMMMMMMMMMMMMMMMMDWW...',
+        '.....WWDMMMMMMMMMMMMMMMMMDWW....',
+        '......WWDDMMMMMMMMMMMMMDDWW.....',
+        '.......WWWDDDDDDDDDDDDDWWW......',
+        '........WWWWWWWWWWWWWWWWW.......',
+        '..........WWWWWWWWWWWWW.........'],
+        {'L': '#FFDB94', 'M': '#ECC473', 'S': '#DFBA71', 'H': '#FEF4E2', 'D': '#63371D'}),
 }
 
 
@@ -816,6 +835,582 @@ def compose256(im16, core, Z=None):
     return big
 
 
+def whiskers(big, lines, col, w=0.4):
+    """256 上畫細線鬍鬚：lines = [((x0, y0), (x1, y1))…]，32 格座標；w 是線寬（格）。先 4 倍大畫再縮小，邊緣平滑。"""
+    Z = big.size[0] / 32
+    k = 4
+    lay = Image.new('RGBA', (big.size[0] * k, big.size[1] * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for (x0, y0), (x1, y1) in lines:
+        d.line([(x0 * Z * k, y0 * Z * k), (x1 * Z * k, y1 * Z * k)], fill=hx(col), width=max(1, round(w * Z * k)))
+        for (x, y) in ((x0, y0), (x1, y1)):      # 圓頭
+            r = w * Z * k / 2
+            d.ellipse([x * Z * k - r, y * Z * k - r, x * Z * k + r, y * Z * k + r], fill=hx(col))
+    big.alpha_composite(lay.resize(big.size, Image.LANCZOS))
+    return big
+
+
+# 史萊姆 v3：貼完五官後在 256 上加的東西
+POST256 = {
+    # 棉花兔：兩側各兩根細線鬍鬚，從臉頰往外伸到白框裡（不碰眼睛）
+    'slime_cotton': lambda big: whiskers(big, [((8.2, 18.0), (4.5, 17.3)), ((8.2, 19.8), (3.9, 20.6)),
+                                               ((23.6, 19.6), (28.8, 18.9)), ((23.6, 21.2), (28.6, 22.0))], '#63371D'),
+}
+
+
+def disk(r):
+    y, x = np.mgrid[-r:r + 1, -r:r + 1]
+    return x * x + y * y <= r * r + r
+
+
+def hires(name, path):
+    """專門用較細的格子畫的史萊姆（使用者指定，例如棉花兔 128 格）：
+    形狀＝原圖的彩色身體（不含原圖白邊，所以耳朵中間的白縫留著），深框往內 iw 格、白框往外 ow 格（和 32 格的 2 白 1 深同寬）；
+    身體色取原圖、對到 pal 裡最近的顏色；五官照原圖貼在 256；鬍鬚用細線畫，只畫在身體和白框裡。"""
+    cfg = HIRES[name]
+    n, ow, iw = cfg['n'], cfg['ow'], cfg['iw']
+    Z = 256 // n
+    src = Image.open(path).convert('RGBA')
+    sq = np.asarray(src).astype(int)
+    sb = ndimage.binary_fill_holes((sq[..., 3] > 128) & ~(sq[..., :3].min(axis=2) > 235))
+    sb = ndimage.binary_opening(sb, structure=disk(max(2, src.size[0] // 36)))    # 身體（去掉鬍鬚、原圖白邊）定大小
+    ys, xs = np.nonzero(sb)
+    src = src.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    side = max(src.size)
+    co = cfg.get('out', iw // 2)                 # 深框有幾格畫在原圖身體外（其餘在裡面）
+    m = ow + co + cfg.get('pad', 0)              # 四邊留給白框
+    inner = (n - 2 * m) * Z
+    sc = inner / side
+    ref = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    rs = src.resize((round(src.size[0] * sc), round(src.size[1] * sc)), Image.LANCZOS)
+    ref.alpha_composite(rs, ((256 - rs.size[0]) // 2, (256 - rs.size[1]) // 2))
+    q = np.asarray(ref).astype(int)
+    op = q[..., 3] > 128
+    body = op & ~(q[..., :3].min(axis=2) > 235)
+    body = ndimage.binary_fill_holes(body)       # 先補反光的洞，免得頭頂被下一步削掉
+    body = ndimage.binary_opening(body, structure=disk(cfg.get('open', 8)))       # 去掉原圖的鬍鬚
+    bn = body.reshape(n, Z, n, Z).mean(axis=(1, 3)) > 0.5
+    if n >= 64:
+        bn = ndimage.binary_opening(bn, structure=disk(1))
+    if 'shape' in cfg:                           # 手畫的身體形狀與顏色
+        bn = np.array([[ch != '.' for ch in r] for r in cfg['shape']])
+    cross = ndimage.generate_binary_structure(2, 1)   # 和 convert() 一樣：上下左右算距離，框在斜角不會變粗
+    grown = ndimage.binary_dilation(bn, structure=cross, iterations=co) if co else bn
+    ring = grown & ~ndimage.binary_erosion(bn, structure=cross, iterations=iw - co, border_value=0)
+    white = ndimage.binary_dilation(grown, structure=cross, iterations=ow) & ~grown
+    if 'ring_skip' in cfg:                       # 這些字母自己就是深色外框（觸角、翅膀的深色邊），不改成身體的框色
+        ring &= ~np.array([[ch in cfg['ring_skip'] for ch in r] for r in cfg['shape']])
+    for (wx, wy) in cfg.get('white_add', []):
+        white[wy, wx] = True
+    bn = grown
+    pal = [np.array(hx(h)[:3]) for h in cfg['pal']]
+    cm = q[..., :3].reshape(n, Z, n, Z, 3).mean(axis=(1, 3))
+    out = np.zeros((n, n, 4), np.uint8)
+    for y in range(n):
+        for x in range(n):
+            if white[y, x]:
+                out[y, x] = WHITE
+            elif ring[y, x]:
+                out[y, x] = hx(cfg['ring'])
+            elif bn[y, x] and 'shape' in cfg:
+                out[y, x] = hx(cfg['letters'][cfg['shape'][y][x]])
+            elif bn[y, x]:
+                c = min(pal, key=lambda pc: np.abs(cm[y, x] - pc).sum())
+                out[y, x] = (*c, 255)
+    small = Image.fromarray(out, 'RGBA')
+    for k in cfg.get('fix', []):                 # 補畫（例如頭頂反光）：(x0, y0, x1, y1, 色)，n 格座標
+        x0, y0, x1, y1, col = k
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1):
+                if bn[yy, xx] and not ring[yy, xx]:
+                    small.putpixel((xx, yy), hx(col))
+    big = small.resize((256, 256), Image.NEAREST)
+    # 五官：身體裡、離身體色盤很遠的像素（眼、嘴、舌、眼睛反光）
+    core = np.kron(bn & ~ring, np.ones((Z, Z), bool))
+    far = np.min([np.abs(q[..., :3] - pc).sum(axis=2) for pc in pal], axis=0) > 90
+    nb = op & ~(q[..., :3].min(axis=2) > 235)
+    holes = ndimage.binary_fill_holes(nb) & ~nb               # 身體裡的白（眼睛反光、頭頂反光）
+    hl, hn = ndimage.label(holes)                              # 只留身體上半、小塊的（反光）；其他是原圖白邊圍起來的縫
+    cy_body = np.nonzero(body)[0].mean()
+    for i in range(1, hn + 1):
+        hy = np.nonzero(hl == i)[0]
+        if len(hy) > cfg.get('hole_max', 300) or (hy.mean() > cy_body and not cfg.get('holes_low')):
+            holes[hl == i] = False
+    far &= ~(q[..., :3].min(axis=2) > 235)                    # 白色只從上面的反光來，不從「離身體色很遠」來
+    for (x0, y0, x1, y1) in cfg.get('face_local', []):     # 和身體同色系的五官（例如藍底上的紅眼）：這個範圍裡跟「這格畫的顏色」比
+        own = np.asarray(big)[..., :3].astype(int)
+        lb = np.zeros_like(far)
+        lb[int(y0 * Z):int(y1 * Z), int(x0 * Z):int(x1 * Z)] = True
+        far |= lb & (np.abs(q[..., :3] - own).sum(axis=2) > 90) & ~(q[..., :3].min(axis=2) > 235)
+    if 'face_box' in cfg:                        # 五官只從這個範圍取（n 格座標 x0, y0, x1, y1），身體上的觸角不要重貼
+        x0, y0, x1, y1 = cfg['face_box']
+        fb = np.zeros_like(far)
+        fb[int(y0 * Z):int(y1 * Z), int(x0 * Z):int(x1 * Z)] = True
+        far &= fb
+    if cfg.get('face_open'):                    # 原圖白邊混色留下的細碎點不要（只刪小塊，嘴巴外圈不能斷）
+        fl, fn = ndimage.label(far)
+        for i in range(1, fn + 1):
+            if (fl == i).sum() < 40:
+                far[fl == i] = False
+    fcore = core
+    if 'face_adj' in cfg:                        # 要移動的五官：先在原圖身體裡整個摳出來，移好之後才切掉框（不然移之前被框切掉的缺口會跟著移）
+        fcore = np.kron(body.reshape(n, Z, n, Z).mean(axis=(1, 3)) > 0.2, np.ones((Z, Z), bool)) & body
+    if cfg.get('hole_clear'):                   # 離框太近的反光不要（貼著框看起來像框破一個白洞）
+        near = ndimage.binary_dilation(np.kron(ring | ~bn, np.ones((Z, Z), bool)), iterations=cfg['hole_clear'])
+        hl, hn = ndimage.label(holes)
+        for i in range(1, hn + 1):
+            if (near & (hl == i)).any():
+                holes[hl == i] = False
+    if cfg.get('hole_only'):                    # 反光只留在這些字母的格子裡（例如身體），落在水晶上的不要
+        okc = np.kron(np.array([[ch in cfg['hole_only'] for ch in r] for r in cfg['shape']]), np.ones((Z, Z), bool))
+        hl, hn = ndimage.label(holes)
+        for i in range(1, hn + 1):
+            if not okc[hl == i].all():
+                holes[hl == i] = False
+    if cfg.get('no_white'):
+        holes[:] = False
+    fixed = np.zeros_like(holes)
+    if cfg.get('holes_fixed'):                   # 反光留在原位，不跟著五官移動
+        hl, hn = ndimage.label(holes)
+        for i in range(1, hn + 1):
+            m = hl == i
+            if not ndimage.binary_fill_holes(far | m)[m].all() or not (ndimage.binary_dilation(m, iterations=2) & far).any():
+                fixed |= m                      # 沒被五官包住的反光（頭頂反光），眼睛裡的白點還是跟著五官
+        holes = holes & ~fixed
+    face = ndimage.binary_fill_holes(ndimage.binary_closing(far & fcore & op, iterations=1) | holes) & fcore
+    fimg, fm = ref, Image.fromarray(face.astype(np.uint8) * 255, 'L')
+    if 'face_adj' in cfg:                        # (縮放, dx, dy)，256 px：五官整組離開框
+        fs, fdx, fdy = cfg['face_adj']
+        ys_, xs_ = np.nonzero(face)
+        cx, cy = xs_.mean(), ys_.mean()
+        af = (1 / fs, 0, cx - (cx + fdx) / fs, 0, 1 / fs, cy - (cy + fdy) / fs)
+        fimg = ref.transform((256, 256), Image.AFFINE, af, Image.BICUBIC)
+        fm = fm.transform((256, 256), Image.AFFINE, af, Image.BILINEAR)
+        fm = Image.fromarray(((np.asarray(fm) > 127) & core).astype(np.uint8) * 255, 'L')
+    big.paste(fimg, (0, 0), fm)
+    if fixed.any():
+        big.paste(ref, (0, 0), Image.fromarray((fixed & core).astype(np.uint8) * 255, 'L'))
+    if cfg.get('sparkle_layer'):                # 額外貼圖層：原圖身體上的白星星，照 256 原樣疊上去（不畫進 32 格）
+        wpx = q[..., :3].min(axis=2) > 225
+        st = ndimage.binary_fill_holes(nb) & ~nb & ~holes
+        sl, sn = ndimage.label(st)
+        keep = np.zeros_like(st)
+        for i in range(1, sn + 1):
+            if 20 <= (sl == i).sum() <= 900 and core[sl == i].all():
+                keep |= sl == i
+        keep = ndimage.binary_dilation(keep, iterations=1) & wpx & core
+        ba = np.asarray(big).copy()
+        ba[keep] = WHITE
+        big = Image.fromarray(ba, 'RGBA')
+    # 鬍鬚：原圖座標（0~1）→ 256，只留在身體＋白框裡
+    if 'whiskers' in cfg:
+        k = 4
+
+        def stroke(width, col):
+            lay = Image.new('RGBA', (256 * k, 256 * k), (0, 0, 0, 0))
+            d = ImageDraw.Draw(lay)
+            for (u0, v0), (u1, v1) in cfg['whiskers']:
+                a_, b_ = (u0 * k, v0 * k), (u1 * k, v1 * k)
+                d.line([a_, b_], fill=col, width=round(width))
+                for (px, py) in (a_, b_):
+                    d.ellipse([px - width / 2, py - width / 2, px + width / 2, py + width / 2], fill=col)
+            return lay.resize((256, 256), Image.LANCZOS)
+        w = cfg.get('whisker_w', 3) * k
+        halo = cfg.get('whisker_halo', 0) * k
+        if halo:                                 # 鬍鬚的白框：只畫在身體（含深框）外面
+            hl = np.asarray(stroke(w + 2 * halo, WHITE)).copy()
+            outside = ~np.kron(bn, np.ones((Z, Z), bool))
+            hl[..., 3] = np.where(outside, hl[..., 3], 0)
+            hl[..., 3] = np.where(hl[..., 3] > 90, 255, 0).astype(np.uint8)   # 白框邊緣不要半透明
+            hl[..., :3] = WHITE[:3]                                          # 縮小時邊緣混到的暗色清掉
+            big.alpha_composite(Image.fromarray(hl, 'RGBA'))
+        big.alpha_composite(stroke(w, hx(cfg['ring'])))
+    return big
+
+
+# 史萊姆 v3：用較細格子專門畫的（使用者指定）。ow / iw＝白框／深框格數（和 32 格的 2／1 同寬）
+HIRES = {
+    'slime_yolky': dict(n=32, ow=2, iw=1, out=0, ring='#6B5746', pal=['#ECC434', '#FFF3CB', '#F4DB81'],
+                        # 手畫：底部的蛋白 w 加寬成扁的橢圓（深框和外面的白框分開），上面是蛋黃 a、下緣淡黃 c；五官往上移一點
+                        shape=[
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '............aaaaaaaa............',
+                             '..........aaaaaaaaaaaa..........',
+                             '.........aaaaaaaaaaaaaa.........',
+                             '........aaaaaaaaaaaaaaaa........',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '......aaaaaaaaaaaaaaaaaaaa......',
+                             '......aaaaaaaaaaaaaaaaaaaa......',
+                             '......aaaaaaaaaaaaaaaaaaaa......',
+                             '....wwcaaaaaaaaaaaaaaaaaacww....',
+                             '...wwwwcaaaaaaaaaaaaaaaacwwww...',
+                             '...wwwwccaaaaaaaaaaaaaaccwwww...',
+                             '..wwwwwwccaaaaaaaaaaaaccwwwwww..',
+                             '..wwwwwwwcccaaaaaaaacccwwwwwww..',
+                             '..wwwwwwwwwccccccccccwwwwwwwww..',
+                             '...wwwwwwwwwwccccccwwwwwwwwww...',
+                             '...wwwwwwwwwwwwwwwwwwwwwwwwww...',
+                             '....wwwwwwwwwwwwwwwwwwwwwwww....',
+                             '......wwwwwwwwwwwwwwwwwwww......',
+                             '........wwwwwwwwwwwwwwww........',
+                             '...........wwwwwwwwww...........',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................'],
+                        letters={'a': '#ECC434', 'w': '#FFF3CB', 'c': '#F4DB81', 'D': '#6B5746'},
+                        face_open=1, face_adj=(0.95, -5, -12), hole_max=900, holes_fixed=True),
+    'slime_twin': dict(n=32, ow=2, iw=1, out=0, ring='#08156A', pal=['#398CFC', '#02AAF7', '#EF4355', '#FF5B5A'],
+                       # 手畫：圓身體，左藍（外 b、淡藍一圈 c）右紅（a、臉下面淡紅 d），色塊都是平的、分界線平滑；
+                       # 左上紅球、右邊藍球各自有框，左上那顆和身體之間留白，右邊那顆疊在身體前面用深框圍住
+                       shape=[
+                             '................................',
+                             '................................',
+                             '..aaaaa.........................',
+                             '..aaaaaa........................',
+                             '..aaaaaa........................',
+                             '..aaaaaa........................',
+                             '..aaaaa...bbbbbbbbbaa...........',
+                             '....aa..bbbbcccccccaaaa.........',
+                             '.......bbccccccccccaaaaa........',
+                             '......bbccccbbbbbbbaaaaaa.......',
+                             '.....bbcccbbbbbbbbaaaaaaaa......',
+                             '....bbccbbbbbbbbbaaaaaaaaaa.....',
+                             '...bbccbbbbbbbbaaaaaaaaaaaaa....',
+                             '...bbcbbbbbbaaaaaaaaaaaaaDDD....',
+                             '...bccbbbbbaaaaaaaaaaaaaDbbb....',
+                             '..bbcbbbbbaaaaaaaaaaaaaDbbcbb...',
+                             '..bbcbbbbbaaaaaaaaaaaaaDbcccb...',
+                             '..bbcbbbbbaaaaaaaaaaaaaDbcccb...',
+                             '..bbcbbbbbaaaaaaaaaaaaaDbbbbb...',
+                             '..bbcbbbbbaaaaaaaaaaaaaaDDDDD...',
+                             '..bbcbbbbbaaaaaaaaaaaaaaaaaaa...',
+                             '...bccbbbbaaaaaaaaaaaaaaaaaa....',
+                             '...bbcbbbbaaaaaaaaaaaaaaaaaa....',
+                             '...bbccbbbaaaaaaaaaaaaaaaaaa....',
+                             '....bbccbbaaaaaaaaaaaaaaaaa.....',
+                             '....bbbccbaaaaaaaaaaaaaaaaa.....',
+                             '.....bbbccaaaaaaaaaaaaaaaa......',
+                             '......bbbbaaaaaaaaaaaaaaa.......',
+                             '........bbbaaaaaaaaaaaa.........',
+                             '............aaaaaaa.............',
+                             '................................',
+                             '................................'],
+                       letters={'a': '#EF4355', 'b': '#398CFC', 'c': '#02AAF7', 'd': '#FF5B5A', 'D': '#08156A'},
+                       face_open=1, face_local=[(6.2, 10.2, 9.6, 14.2)]),
+    'slime_sloomber': dict(n=32, ow=2, iw=1, out=0, ring='#46386B',
+                           pal=['#DEAFFF', '#F4A3FC', '#F1CCFF', '#B29FFF', '#76B3FF', '#D6B6FF', '#AFB3FF'],
+                           # 手畫：圓頂（藍邊 e、淡紫 d、粉紅臉 b）在後面，前面是圓潤蓬鬆的雲 a（每朵一塊淡色 c）；
+                           # 臉後面的粉紫雜點（泡泡）拿掉；白星星不畫進 32 格，改用額外貼圖層照原圖疊在 256
+                           shape=[
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '..............eeeee.............',
+                             '............eeeeeeeeee..........',
+                             '...........eeeddddddeee.........',
+                             '..........eeddddbbbdddee........',
+                             '.........eeddbbbbbbbbddee.......',
+                             '........eeddbbbbbbbbbbdde.......',
+                             '........edddbbbbbbbbbbbdde......',
+                             '.......eeddbbbbbbbbbbbbbde......',
+                             '.......eeddbbbbbbbbbbbbbde......',
+                             '.......edddbbbbbbbbbbbbbdde.....',
+                             '...aaaaedddbbbbbbbbbbbbbdffa....',
+                             '..aaaaafdddbbbbbbbbbbbbbfaaaa...',
+                             '..aaaaaafdddbbbbbbbbbbbfaaaaa...',
+                             '..aaaaaaffdddbbaabbbbbffaaaaa...',
+                             '..aaaaffaaffdaaaaaabffaaffaaa...',
+                             '...aafcccaaafaaffaafcccaaafa....',
+                             '....accccaaaaffaaffccccaaaaa....',
+                             '....aacccaaaafaaaaafccaaaaaa....',
+                             '....aaaaaaaafaaaaaafaaaaaaaa....',
+                             '....aaaaaaaafaaaaaafaaaaaaaa....',
+                             '.....aaaaaaaafaaaaafaaaaaaaa....',
+                             '.....aaaaaaaaaaaaaaaaaaaaaa.....',
+                             '......aaaaaa..aaaa..aaaaaa......',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................'],
+                           letters={'a': '#DEAFFF', 'b': '#F4A3FC', 'c': '#F1CCFF', 'd': '#B29FFF', 'e': '#76B3FF', 'f': '#C49AEE', 'D': '#46386B'},
+                           face_open=1, hole_only='ebd', sparkle_layer=True),   # 星星用額外貼圖層（256）
+    'slime_crystal': dict(n=32, ow=2, iw=1, out=0, ring='#180C51', pal=['#5247C2', '#3E3499', '#056DCE', '#08B4EC', '#5DD9FF', '#FFE000', '#FF4221'],
+                          # 手畫：厚的水晶（左面亮 e、右面 d、根部 b），互相稍微重疊，外緣一圈黃 g／紅 i；水晶根部在身體上有陰影 s；底部下垂的尖格拿掉
+                          shape=[
+                             '................................',
+                             '................................',
+                             '....eeeee......dde...dee........',
+                             '....dgggge....dddee.diie........',
+                             '....ddeeege...dddeedidie........',
+                             '....ddeeeege.ddddeebddie........',
+                             '....dddeeeegeddddeeebdie........',
+                             '....ddddeeeebddddeeebdie........',
+                             '.....ddddeeeebdddeeebbbb..dd....',
+                             '......ddddeebbddsbbsbbb..die....',
+                             '......ddddebbssssssssssa.die....',
+                             '.......ddbbsssaaaaaaaaaaaiie....',
+                             '...eeeegbbssaaaaaaaaaaaaasbe....',
+                             '..eggggebssaaaaaaaaaaaaaaaa.....',
+                             '..dgeeeebsaaaaaaaaaaaaaaaaaa....',
+                             '..ddddddssaaaaaaaaaaaaaaaaaa....',
+                             '...dbbbdsaaaaaaaaaaaaaaaaaaaa...',
+                             '..eeeeessaaaaaaaaaaaaaaaaaaaa...',
+                             '..eeeeesaaaaaaaaaaaaaaaaaaaaa...',
+                             '..eeeeesaaaaaaaaaaaaaaaaaaaaa...',
+                             '..didddsaaaaaaaaaaaaaaaaaaaaa...',
+                             '..ddiiiisaaaaaaaaaaaaaaaaaaaa...',
+                             '....dddbaaeeesaaaaaaaaaaaaaa....',
+                             '.........adeesaaaaaaaaaaaaaa....',
+                             '.........dddbsaaaaaaaaaaaaa.....',
+                             '..........dassaaaaaaaaaaaa......',
+                             '............aaaaaaaaaaaaa.......',
+                             '..............aaaaaaaaa.........',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................'],
+                          letters={'a': '#5247C2', 's': '#3E3499', 'b': '#056DCE', 'd': '#08B4EC', 'e': '#5DD9FF', 'g': '#FFE000', 'i': '#FF4221', 'D': '#180C51'},
+                          face_open=1, hole_clear=6, hole_only='as'),
+    'slime_phosphor': dict(n=32, ow=2, iw=1, out=0, ring='#2B205E', pal=['#787CE1', '#A79FE1', '#F1D399', '#DEDFF4', '#AAACE4'],
+                           # 手畫：左右兩片淡色翅膀 p（在身體後面）、兩根捲的淡紫觸角 e；
+                           # 五官背後的發光改成平的兩層圓（淡紫 g 一圈、黃 y），不再有漸層雜點
+                           shape=[
+                             '................................',
+                             '..............eee...............',
+                             '.............eeee...............',
+                             '....eeee.....eeeee........ppp...',
+                             '..pDeeee.....eeeeee......ppppp..',
+                             '.ppDeeeee......eeee.....pppppp..',
+                             '.pppDeeeee......eee....ppppppp..',
+                             '.ppppDDeeee.aaaaeee...ppppppp...',
+                             '.ppppppDeeeeaaaaeeeaaappppppp...',
+                             '..ppppppDeeeeaaaeeeaaaappppp....',
+                             '...pppppaaeeaaaaaaaaaaaappp.....',
+                             '....pppaaaaaaaaaaaaaaaaapp......',
+                             '.....paaaaaaaaaaaaaaaaaaa.......',
+                             '......aaaaaaaaaaaaaaaaaaaa......',
+                             '.....aaaaaaaaggggggaaaaaaa......',
+                             '.....aaaaaaggyyyyyggaaaaaa......',
+                             '.....aaaaaagyyyyyyyygaaaaaa.....',
+                             '.....aaaaaggyyyyyyyyggaaaaa.....',
+                             '.....aaaaagyyyyyyyyyygaaaaa.....',
+                             '.....aaaaagyyyyyyyyyygaaaaa.....',
+                             '.....aaaaagyyyyyyyyyggaaaaa.....',
+                             '.....aaaaaggyyyyyyyyggaaaaa.....',
+                             '.....aaaaaggyyyyyyygggaaaa......',
+                             '.....aaaaaagggyyyygggaaaaa......',
+                             '......aaaaagggggggggaaaaaa......',
+                             '......aaaaaaaggggggaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaa........',
+                             '........aaaaaaaaaaaaaaa.........',
+                             '...........aaaaaaaaaa...........',
+                             '................................',
+                             '................................',
+                             '................................'],
+                           letters={'a': '#787CE1', 'g': '#A79FE1', 'y': '#F1D399', 'p': '#DEDFF4', 'e': '#AAACE4', 'D': '#2B205E'},
+                           face_open=1, hole_clear=6),
+    'slime_flutter': dict(n=32, ow=2, iw=1, out=0, ring='#68081D', pal=['#E95239', '#FFAA63', '#F75142'],
+                          # 手畫：左邊大翅膀＋下方小翅膀＋右邊細翅膀（深藍框 n、紅格 w），兩根觸角 k 2 格寬；
+                          # 觸角和翅膀自己的深色當外框；身體 a 加一圈橘邊 e；五官只取臉的範圍，右眼離框 2 格
+                          shape=[
+                             '................................',
+                             '................................',
+                             '.......................kk.......',
+                             '...............kk......kk.......',
+                             '...............kk......kk.nn....',
+                             '...............kk.....kk..nn....',
+                             '...nnn.........kk.....kk..nwn...',
+                             '..nnnnn.........kk....kk..nwn...',
+                             '..nwwnnn........kk....kk..nwn...',
+                             '..nwnwwwnn.......kk....kk.nnn...',
+                             '..nwnnwwwwn......kk....kk.nwn...',
+                             '..nwnnwwwwwn......kk...kk.nwn...',
+                             '..nnnnnwwwwwn...aakkaaakk.nwn...',
+                             '...nwwnnwwwwnnaaeeakkeekkanwn...',
+                             '...nwwwnnwwwneeeaaakkaakkeenn...',
+                             '...nwwnnnnwneaaaaaakkaaaaaea....',
+                             '....nnnwwnnneaaaaaaaaaaaaaaea...',
+                             '....nnnwwwneaaaaaaaaaaaaaaaea...',
+                             '.....nnnwwneaaaaaaaaaaaaaaaea...',
+                             '......nnnnneaaaaaaaaaaaaaaaaea..',
+                             '........nnneaaaaaaaaaaaaaaaaea..',
+                             '.......nnwneaaaaaaaaaaaaaaaaea..',
+                             '.......nwwneaaaaaaaaaaaaaaaea...',
+                             '.......nwwneaaaaaaaaaaaaaaaea...',
+                             '........nwnneaaaaaaaaaaaaaaea...',
+                             '.........nn.aeaaaaaaaaaaaaea....',
+                             '.............aeeaaaaaaaaaea.....',
+                             '..............aaeeeeeeeeea......',
+                             '................aaaaaaaaa.......',
+                             '................................',
+                             '................................',
+                             '................................'],
+                          letters={'a': '#E95239', 'e': '#FFAA63', 'w': '#F75142', 'n': '#3C2C63', 'k': '#2E2B3F', 'D': '#68081D'},
+                          ring_skip='nk', face_box=(12, 15.5, 29, 22), face_open=1),
+    'slime_batty': dict(n=32, ow=2, iw=1, out=0, ring='#120845', pal=['#6537A5', '#522B86', '#42226E'],
+                        # 手畫：實心的耳朵（外紫 a、內深 c）和翅膀（b），不中空；兩耳之間留白縫
+                        shape=[
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '..bb.........aaaa.aaa...........',
+                             '..bbb.......aaaaaDacca..........',
+                             '..bbbb.....aacccaDacca..........',
+                             '...bbbb...aaccccaDaccca.........',
+                             '...bbbbb..aaccccaDaccca.........',
+                             '...bbbbbbaacccccaaaccca......b..',
+                             '....bbbbaaaccccaaaacccaa....bb..',
+                             '.....bbbbaaaaaaaaaaaaaaa..bbbb..',
+                             '......bbbaaaaaaaaaaaaaaa.bbbbb..',
+                             '.......bbaaaaaaaaaaaaaaaabbbbb..',
+                             '.......aaaaaaaaaaaaaaaaabbbbb...',
+                             '.......aaaaaaaaaaaaaaaaabbbb....',
+                             '.......aaaaaaaaaaaaaaaaaaa......',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '........aaaaaaaaaaaaaaaa........',
+                             '........aaaaaaaaaaaaaaaa........',
+                             '.........aaaaaaaaaaaaaa.........',
+                             '...........aaaaaaaaaa...........',
+                             '.............aaaaaa.............',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................'],
+                        letters={'a': '#6537A5', 'b': '#522B86', 'c': '#42226E', 'D': '#120845'}, face_open=1, no_white=True),   # 不要白點
+    'slime_rock': dict(n=32, ow=2, iw=1, out=0, ring='#111052', pal=['#4F70C3', '#556170', '#627289', '#7889A2'],
+                       # 手畫：五根粗的石刺＋根部兩顆小石（每顆左面亮 d、右面 c、根部陰影 b），不是 1 格細針；底部左右兩顆小石頭
+                       shape=[
+                             '................................',
+                             '................................',
+                             '..............cc................',
+                             '.............dcc.........dcc....',
+                             '............dddcc.......ddcc....',
+                             '....dcc.....dddcc.......ddcc....',
+                             '....ddcc....dddccc.....dddccc...',
+                             '....ddccc..ddddccc....ddddccc...',
+                             '...dddcccc.ddddcccc...dddcccc...',
+                             '...dddcccccddddcccc..ddddcccc...',
+                             '...ddddcccdccddcccddcddddcccc...',
+                             '...ddddccddccddcccddccdddcccc...',
+                             '...cccdcdddcccbbbdddcccddcccc...',
+                             '..cccccbdddccccbbdddcccbbbbdd...',
+                             '..dcccbbdddcccbbbdddccbbbbdddc..',
+                             '..ddcbbbbbbbbbbbbbbbbbbbbbbddc..',
+                             '...dabaaaaaaaaaaaaaaaaaaaabbbc..',
+                             '...aaaaaaaaaaaaaaaaaaaaaaaaaa...',
+                             '....aaaaaaaaaaaaaaaaaaaaaaaa....',
+                             '...aaaaaaaaaaaaaaaaaaaaaaaaa....',
+                             '...aaaaaaaaaaaaaaaaaaaaaaaaaa...',
+                             '...aaaaaaaaaaaaaaaaaaaaaaaaaa...',
+                             '....aaaaaaaaaaaaaaaaaaaaaaaa....',
+                             '....aaaaaaaaaaaaaaaaaaacaaaa....',
+                             '....aacccaaaaaaaaaaaacccbbaa....',
+                             '.....accbbaaaaaaaaaaaccbbbb.....',
+                             '......cbbbaaaaaaaaaaacbbbb......',
+                             '......bbbaaaaaaaaaaaaabbba......',
+                             '...........aaaaaaaaaa...........',
+                             '................................',
+                             '................................',
+                             '................................'],
+                       letters={'a': '#4F70C3', 'b': '#556170', 'c': '#627289', 'd': '#7889A2', 'D': '#111052'}, face_open=1, holes_low=True),
+    'slime_dervish': dict(n=32, ow=2, iw=1, out=0, ring='#28143A', pal=['#7E4A89', '#817CA1', '#91599F', '#9C98B8', '#683F73'],
+                          # 手畫：圓頂＋波浪帶、斜的土星環（左高右低）、底部淺弧（不是柱子）；框照上下左右距離加
+                          shape=[
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '.............aaaaaaa............',
+                             '...........aaaaaaaaaaa..........',
+                             '..........aaaaaaaaaaaaa.........',
+                             '.........aaaaaaaaaaaaaaa........',
+                             '........aaaaaaaaaaaaaaaa........',
+                             '........aaaaaaaaaaaaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaaa.......',
+                             '.......aaaaaaaaaaaaaaaaaaa......',
+                             '.......aaaaaaabbbbbbbbaaaa......',
+                             '.......bbbbbbbbbaaaabbbbbb......',
+                             '......cabbbbbaaaaaaaaaabbb......',
+                             '...cccdaabbbbbbbbbbaaaaaaa......',
+                             '..cccddbbbbbbbbbbbbbbbbbadcc....',
+                             '..cccddbbbbbbbbbbbbbbbbbbbdccc..',
+                             '..fccccdddbbbbbbbbbbbbbbbddccc..',
+                             '...fccccccdddddddbbbbdddddccccc.',
+                             '.....ffccccccccccccccccccccccf..',
+                             '.......ffffcccccccccccccccfff...',
+                             '.........bbbfffffffffffff.......',
+                             '..........bbbbbbbbb.............',
+                             '...........bbbbbbb..............',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................',
+                             '................................'],
+                          letters={'a': '#7E4A89', 'b': '#817CA1', 'c': '#91599F', 'd': '#9C98B8', 'f': '#683F73', 'D': '#28143A'},
+                          face_open=1),
+    'slime_cotton': dict(n=32, ow=2, iw=1, out=0, ring='#63371D',    # 32 格（白 2 深 1），五官照樣貼 256
+                         # 手畫身體（照原圖彩色身體逐列描，去掉原圖白邊、鬍鬚）；深框、白框由程式照上下左右距離加
+                         shape=[
+                             '................................',
+                             '................................',
+                             '.................LL.....LL......',
+                             '...............LLLLL...LLLLL....',
+                             '...............LLLLL..LLLLLL....',
+                             '..............LLLLLL..LLLLLL....',
+                             '..............LLLLLL.LLLLLLL....',
+                             '..............LLLLLL.LLLLLLL....',
+                             '..............LLLLL.LLLLLLL.....',
+                             '..............LLLLL.LLLLLLL.....',
+                             '..............LLLLL.LLLLLL......',
+                             '..............LLLL.LLLLLLL......',
+                             '..............LLLL.LLLLLL.......',
+                             '..............LLLL.LLLLL........',
+                             '............MMLMMMDMMM..........',
+                             '..........MMMMMMMMMMMM..........',
+                             '.........MMMMMMMMMMMMMM.........',
+                             '.........MMMMMMMMMMMMMMM........',
+                             '........MMMMMMMMMMMMMMMM........',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '.......MMMMMMMMMMMMMMMMMM.......',
+                             '........MMMMMMMMMMMMMMMMM.......',
+                             '.........MMMMMMMMMMMMMMM........',
+                             '..........MMMMMMMMMMMMM.........',
+                             '............MMMMMMMMM...........',
+                             '................................',
+                             '................................'],
+                         letters={'L': '#FFDB94', 'M': '#ECC473', 'H': '#FEF4E2', 'D': '#63371D'},
+                         face_adj=(0.95, 11, 2),    # 五官往右 11 px、略縮（照使用者修過的圖）
+                         pal=['#ECC473', '#FFDB94', '#FEF4E2'],
+                         # 鬍鬚：256 成品座標，從臉頰往外，尾端只留在白框裡
+                         # 鬍鬚：32 格的白框不管鬍鬚，鬍鬚在 256 畫，伸出白框的部分自己帶一圈白框
+                         whiskers=[((86, 161), (22, 155)), ((86, 173), (26, 189)),
+                                   ((185, 156), (236, 150)), ((185, 168), (234, 183))], whisker_w=4, whisker_halo=5),
+}
+
+
 def full(name):
     rows, pal = FULL[name]
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
@@ -918,6 +1513,9 @@ def main():
     names = want or list(src)
     res = {}
     for n in names:
+        if which == 'slimes' and n in HIRES:
+            res[n] = hires(n, src[n][0])
+            continue
         smooth = which == 'slimes'          # 史萊姆：16 px 無五官身體 → 256 px，五官照原圖平滑貼上
         im, core = convert(src[n][0], K.get(n, K['default']), which in EYES, noface=smooth, name=n)
         res[n] = TOUCH[n](im, core) if n in TOUCH else im
@@ -929,6 +1527,8 @@ def main():
             res[n] = TOUCH32[n](res[n])
         if smooth:
             res[n] = compose256(res[n], core)
+            if n in POST256:
+                res[n] = POST256[n](res[n])
     cols = 4
     sheet = Image.new('RGBA', (cols * 360, ((len(res) + cols - 1) // cols) * 150), (52, 54, 64, 255))
     d = ImageDraw.Draw(sheet)
