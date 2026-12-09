@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -144,7 +144,7 @@ public final class StageCaptureHelper {
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
-                    || "grass_blades".equals(CAPTURE_STAGE)) {
+                    || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -320,6 +320,8 @@ public final class StageCaptureHelper {
             tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
         } else if ("archkit_world".equals(CAPTURE_STAGE)) {
             tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
+        } else if ("plant_sway".equals(CAPTURE_STAGE)) {
+            tickStagePlantSway(mc, server, t);       // terrain session: swaying garden crops (MCSLIME_CAPTURE_STAGE=plant_sway)
         } else if ("grass_blades".equals(CAPTURE_STAGE)) {
             tickStageGrassBlades(mc, server, t);     // grass blades session: GPU grass blades (MCSLIME_CAPTURE_STAGE=grass_blades)
         } else if ("rf_reshape".equals(CAPTURE_STAGE)) {
@@ -5714,6 +5716,79 @@ public final class StageCaptureHelper {
             gbFpsN = 0;
         }
         if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
+    }
+
+    // ---- terrain session: swaying garden crops, MCSLIME_CAPTURE_STAGE=plant_sway
+    // A row of the 8 crops, ripe, on farmland in the Rainbow Fields; two frames 0.4 s apart show the sway, the last
+    // shot has the GPU grass off (crops back in the chunk mesh) to check the model is drawn the same.
+    private static final int PS_STEP = 200;
+    private static final String[] PS_NAMES = {"crops_eye", "crops_eye_later", "flowers_close", "crops_off"};
+    private static BlockPos psSpot;
+
+    private static void tickStagePlantSway(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "gamerule random_tick_speed 0");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            psSpot = g;
+            net.minecraft.world.level.block.Block[] crops = {
+                    com.pryuan.mcslime.registry.McSlimeBlocks.SLIME_CARROT_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.WATER_LETTUCE_CROP.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.OCA_OCA_CROP.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.SILVER_PARSNIP_CROP.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.GILDED_GINGER_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.TURBO_TATER_CROP.get()};
+            for (int i = 0; i < 8; i++) {
+                for (int row = 0; row < 2; row++) {   // two rows: ripe in front, one stage younger behind
+                    BlockPos soil = g.offset(i - 4, 0, row);
+                    for (int dy = 1; dy <= 9; dy++) level.setBlock(soil.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    level.setBlock(soil, net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+                    level.setBlock(soil.above(), crops[i].defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 3 - row), 2);
+                }
+            }
+            // a row of the islands' flowers and mushrooms (3D models) behind the crops, on grass
+            net.minecraft.world.level.block.Block[] plants = {
+                    com.pryuan.mcslime.registry.McSlimeBlocks.EV_OCHRE_POPPY.get(), com.pryuan.mcslime.registry.McSlimeBlocks.EV_SUN_DAISY.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.EV_TEAL_BELL.get(), com.pryuan.mcslime.registry.McSlimeBlocks.EMBER_SPIKE_FLOWER.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.STAR_BLOOM_FLOWER.get(), com.pryuan.mcslime.registry.McSlimeBlocks.AURORA_FLOWER.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.PB_FROST_FLOWER.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MOONDEW_FLOWER.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.SS_SPIRAL_SHROOM.get(), com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get()};
+            for (int dx = -6; dx <= 6; dx++) {   // clear the meadow's plants round the plot so the camera sees it
+                for (int dz = -5; dz <= 5; dz++) {
+                    if (dz >= 0 && dz <= 1 && dx >= -4 && dx <= 3) continue;
+                    BlockPos q = g.offset(dx, 0, dz);
+                    level.setBlock(q, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState(), 2);
+                    for (int dy = 1; dy <= 9; dy++) level.setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);   // and any tree over it
+                }
+            }
+            for (int i = 0; i < plants.length; i++) level.setBlock(g.offset(i - 5, 1, 3), plants[i].defaultBlockState(), 2);
+            McSlimeMod.LOGGER.info("[PlantSwayStage] crops at {}", g);
+        });
+        if (t < 300) return;
+        int i = (t - 300) / PS_STEP, local = (t - 300) % PS_STEP;
+        if (i >= PS_NAMES.length) {
+            if (local == 0) {
+                System.clearProperty("mcslime.grassBlades");
+                mc.stop();
+            }
+            return;
+        }
+        BlockPos s = psSpot != null ? psSpot : new BlockPos(0, 70, 72);
+        if (local == 0 || local == 40) {   // aim twice: the first teleport can land before the stage's chunks settle
+            switch (i) {
+                case 0, 1, 3 -> rfrAim(server, s.getX() - 0.5, s.getY() + 2.3, s.getZ() - 1.9, s.getX() - 0.5, s.getY() + 1.0, s.getZ() + 0.8);   // the crops, close
+                case 2 -> rfrAim(server, s.getX() - 0.5, s.getY() + 1.7, s.getZ() + 0.4, s.getX() - 0.5, s.getY() + 1.3, s.getZ() + 3.5);   // the flower row, close and low
+                default -> { }
+            }
+            if (i == 3) System.setProperty("mcslime.grassBlades", "0");
+        }
+        int at = i == 1 ? PS_STEP - 12 : PS_STEP - 20;   // shot 2: 8 ticks (0.4 s) later in its own step than shot 1
+        if (local == at) grab(mc, "plant_sway_" + String.format("%02d", i + 1) + "_" + PS_NAMES[i] + ".png");
     }
 
     // ---- terrain session: Ember Valley reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=ev_reshape
