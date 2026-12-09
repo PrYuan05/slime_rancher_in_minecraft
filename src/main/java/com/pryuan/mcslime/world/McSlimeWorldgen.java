@@ -109,13 +109,29 @@ public final class McSlimeWorldgen {
         return below.getFluidState().isEmpty() && below.isSolidRender();
     }
 
-    private static void anchorColumn(WorldGenLevel level, BlockPos base, BlockState fill, int maxDepth) {
+    /** Fills the gap under a landmark column down to the ground and roots it there (public for the GameTests). */
+    public static void anchorColumn(WorldGenLevel level, BlockPos base, BlockState fill, int maxDepth) {
         for (int dy = 1; dy <= maxDepth; dy++) {
             BlockPos p = base.below(dy);
             BlockState st = level.getBlockState(p);
             if (st.isSolidRender() && st.getFluidState().isEmpty()) {
+                sinkFooting(level, p, fill);
                 break;
             }
+            level.setBlock(p, fill, 2);
+        }
+    }
+
+    /**
+     * Roots a landmark column one or two blocks into the ground it met at {@code ground}, so its foot reads as
+     * set into the land rather than placed on top of it. Stops at fluids and anything that is not solid ground.
+     */
+    private static void sinkFooting(WorldGenLevel level, BlockPos ground, BlockState fill) {
+        int sink = 1 + (int) ((ground.getX() * 0x9E3779B1L ^ ground.getZ() * 0x85EBCA77L) >>> 7 & 1);   // 1 or 2 deep
+        for (int dy = 0; dy < sink; dy++) {
+            BlockPos p = ground.below(dy);
+            BlockState st = level.getBlockState(p);
+            if (!st.isSolidRender() || !st.getFluidState().isEmpty() || p.getY() <= level.getMinY()) return;
             level.setBlock(p, fill, 2);
         }
     }

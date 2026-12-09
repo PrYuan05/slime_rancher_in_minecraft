@@ -52,17 +52,21 @@ public record GlacierSkyline() implements Feature {
                         level.setBlock(p.set(x, y, z), state(pal.get(col[i]), col[i], shape[i]), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         any = true;
                     }
-                    // chiseled ice stands on the ground: where a monolith column ends above a terrace step or a dip,
-                    // carry the ice down to the first solid block (up to FOOTING deep; deeper gaps are intended
-                    // overhangs, such as the twin peaks' leaning prisms)
+                    // every landmark stands in the ground: a column that ends just above the terrain (a monolith up to
+                    // FOOTING above a terrace step or dip, any other ice up to 3 above a slope) is carried down to the
+                    // first solid block, then sunk one or two blocks into it. Deeper gaps are intended overhangs (the
+                    // wave's tunnel and curl, the peaks' leaning prisms) and hanging icicles never reach down.
                     int low = 0;
                     while (low < col.length && col[low] == null) low++;
-                    if (low < col.length && col[low] == Mat.MONOLITH_ICE) {
-                        BlockState fill = pal.get(Mat.MONOLITH_ICE);
+                    if (low < col.length && GROUNDED.contains(col[low])) {
+                        BlockState fill = pal.get(col[low]);
+                        int reach = col[low] == Mat.MONOLITH_ICE ? FOOTING : 3;
                         int top = ArchipelagoTerrain.BASE_Y + t.minY + low - 1, y = top;
-                        while (y > minY && top - y < FOOTING && openBelow(level.getBlockState(p.set(x, y, z)))) y--;
-                        if (top - y < FOOTING) {
-                            for (int fy = top; fy > y; fy--) {
+                        while (y > minY && top - y < reach && openBelow(level.getBlockState(p.set(x, y, z)))) y--;
+                        BlockState ground = level.getBlockState(p.set(x, y, z));
+                        if (top - y < reach && ground.isSolid() && ground.getFluidState().isEmpty()) {
+                            int sink = 1 + (int) ((x * 0x9E3779B1L ^ z * 0x85EBCA77L) >>> 7 & 1);   // 1 or 2 deep
+                            for (int fy = top; fy > y - sink && fy > minY; fy--) {
                                 level.setBlock(p.set(x, fy, z), fill, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                                 any = true;
                             }
@@ -91,6 +95,10 @@ public record GlacierSkyline() implements Feature {
         }
         return any;
     }
+
+    /** Landmark materials whose lowest block is grounded (icicle tips and seams hang or lie loose). */
+    private static final java.util.Set<Mat> GROUNDED = java.util.EnumSet.of(Mat.MONOLITH_ICE, Mat.GLACIER_ICE_CORE,
+            Mat.GLACIER_DEEP_ICE, Mat.GLACIER_SNOW_CAP);
 
     /** How far a monolith column is carried down to meet the ground. */
     private static final int FOOTING = 16;
