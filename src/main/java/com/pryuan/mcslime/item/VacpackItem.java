@@ -54,8 +54,6 @@ public class VacpackItem extends Item {
     /** Client-only hook registered in McSlimeClient to trigger first-person shoot recoil. */
     public static Runnable clientOnShoot = () -> {};
     private static final java.util.Map<java.util.UUID, Integer> JETPACK_FUEL = new java.util.HashMap<>();
-    private static final java.util.Map<java.util.UUID, Long> LAST_SHOOT_TICK = new java.util.HashMap<>();
-    private static final java.util.Map<java.util.UUID, Integer> SHOOT_COMBO = new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID, Long> PULSE_COOLDOWN = new java.util.HashMap<>();
 
     public VacpackItem(Properties properties) {
@@ -268,7 +266,7 @@ public class VacpackItem extends Item {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryId, 1) > 0) {
                         level.setBlock(pos, state.setValue(HangingFruitBlock.AGE, 0), 3);
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
-                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.65F, 1.0F);
+                        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.65F);
                         return;
                     }
                 }
@@ -351,6 +349,7 @@ public class VacpackItem extends Item {
                         storePoof(level, player, net.minecraft.core.particles.ColorParticleOption.create(McSlimeParticles.GOO.get(), slime.getSpecies().getOuterColor()), 6);
                         changed = true;
                         player.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 1.5F);
+                        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SRChickenEntity chicken) {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
@@ -359,6 +358,7 @@ public class VacpackItem extends Item {
                         storePoof(level, player, McSlimeParticles.FEATHER.get(), 6);
                         changed = true;
                         player.playSound(SoundEvents.CHICKEN_EGG, 0.7F, 1.4F);
+                        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof SlimeToyEntity toy) {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
@@ -366,7 +366,7 @@ public class VacpackItem extends Item {
                         nextTracked.remove(entity.getId());
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 6);
                         changed = true;
-                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.0F);
+                        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 } else if (entity instanceof ItemEntity itemEntity) {
                     ItemStack stack = itemEntity.getItem();
@@ -379,7 +379,7 @@ public class VacpackItem extends Item {
                             nextTracked.remove(entity.getId());
                         }
                         changed = true;
-                        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F, 1.0F);
+                        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.6F);
                     }
                 }
             }
@@ -417,7 +417,7 @@ public class VacpackItem extends Item {
         net.minecraft.core.BlockPos p = silo.getBlockPos();
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F, 1.0F);
+        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F);
         return true;
     }
 
@@ -434,7 +434,7 @@ public class VacpackItem extends Item {
         net.minecraft.core.BlockPos p = dev.getBlockPos();
         Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
         level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
-        player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F, 1.0F);
+        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F);
         return true;
     }
 
@@ -468,9 +468,7 @@ public class VacpackItem extends Item {
                 ? com.pryuan.mcslime.registry.McSlimeSounds.FRUIT_TREE_RUSTLE.get()
                 : com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get();
         level.playSound(null, pos, harvestSfx, net.minecraft.sounds.SoundSource.BLOCKS, 0.65F, 1.0F);
-        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
-                com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(),
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, 1.0F);
+        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F);
         return true;
     }
 
@@ -516,6 +514,8 @@ public class VacpackItem extends Item {
         level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));   // break particles + sound
         level.removeBlock(pos, false);
         storePoof(level, player, McSlimeParticles.GLOW.get(), 4);
+        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE,
+                com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F);
         return true;
     }
 
@@ -833,18 +833,9 @@ public class VacpackItem extends Item {
         return com.pryuan.mcslime.slime.SlimeFoodRegistry.getFoodCategory(k.getNamespace(), k.getPath()) != null;
     }
 
-    /** Shooting: a corkscrew of air streaks wound around the shot's path, with escalating rapid-fire combo pitch. */
+    /** Shooting: a corkscrew of air streaks wound around the shot's path; rapid shots climb in pitch. */
     private static void shootSpiral(ServerLevel level, Player player, Vec3 eye, Vec3 look) {
-        long now = level.getGameTime();
-        long prev = LAST_SHOOT_TICK.getOrDefault(player.getUUID(), -100L);
-        int combo = (now - prev <= 14L)
-                ? Math.min(8, SHOOT_COMBO.getOrDefault(player.getUUID(), 0) + 1)
-                : 0;
-        LAST_SHOOT_TICK.put(player.getUUID(), now);
-        SHOOT_COMBO.put(player.getUUID(), combo);
-        float pitch = 0.96F + combo * 0.065F + level.getRandom().nextFloat() * 0.03F;
-        level.playSound(null, eye.x, eye.y, eye.z, com.pryuan.mcslime.registry.McSlimeSounds.VAC_SHOOT_POP.get(),
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.95F, pitch);
+        com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.SHOOT, com.pryuan.mcslime.registry.McSlimeSounds.VAC_SHOOT_POP.get(), 0.95F);
         Vec3 side = look.cross(new Vec3(0, 1, 0));
         if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
         side = side.normalize();
