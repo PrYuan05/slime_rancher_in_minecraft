@@ -256,7 +256,37 @@ public final class TerrainKits {
         double tx = x + Math.cos(a) * lean, tz = z + Math.sin(a) * lean;
         s.stamp(Shape.capsule(x, y, z, mx, y + h * 0.55, mz, radius, radius), log, true);
         s.stamp(Shape.capsule(mx, y + h * 0.55, mz, tx, y + h, tz, radius, radius * 0.9), log, true);
+        if (radius < 0.8) {   // a thin leaning capsule voxelises into loose blocks: trace a face-connected spine
+            voxelLine(s, x, y, z, mx, y + h * 0.55, mz, log, true);
+            voxelLine(s, mx, y + h * 0.55, mz, tx, y + h, tz, log, true);
+        }
         return new double[]{tx, y + h, tz};
+    }
+
+    /**
+     * A face-connected line of blocks from one point to another (every block shares a face with the one before), for
+     * thin trunks, branches and palm fronds that would otherwise break into blocks touching only at their edges.
+     * {@code hard} overwrites solids (trunks); otherwise only air and plants are filled.
+     */
+    static void voxelLine(Sculpt s, double ax, double ay, double az, double bx, double by, double bz, Mat m, boolean hard) {
+        int steps = (int) Math.ceil(Math.max(Math.abs(bx - ax), Math.max(Math.abs(by - ay), Math.abs(bz - az))) * 2) + 1;
+        int px = (int) Math.floor(ax), py = (int) Math.floor(ay), pz = (int) Math.floor(az);
+        put(s, px, py, pz, m, hard);
+        for (int i = 1; i <= steps; i++) {
+            double t = i / (double) steps;
+            int qx = (int) Math.floor(ax + (bx - ax) * t), qy = (int) Math.floor(ay + (by - ay) * t), qz = (int) Math.floor(az + (bz - az) * t);
+            while (px != qx || py != qy || pz != qz) {   // one axis at a time: horizontal first, then up or down
+                if (px != qx) px += Integer.signum(qx - px);
+                else if (pz != qz) pz += Integer.signum(qz - pz);
+                else py += Integer.signum(qy - py);
+                put(s, px, py, pz, m, hard);
+            }
+        }
+    }
+
+    private static void put(Sculpt s, int x, int y, int z, Mat m, boolean hard) {
+        Mat cur = s.get(x, y, z);
+        if (hard || cur == Mat.AIR || !cur.solid() && !cur.fluid()) s.set(x, y, z, m);
     }
 
     // ================================================================== Rainbow Fields
@@ -1433,7 +1463,8 @@ public final class TerrainKits {
             if (volcanoFn != null) {
                 double v = volcano(c.x, c.z);
                 if (v > 0.5) return band(n, c, 3, Mat.BASALT, Mat.BLACKSTONE, Mat.TUFF, Mat.BASALT, Mat.BLACKSTONE);
-                if (north(c.x, c.z) > 0.5) return band(n, c, 4, Mat.SMOOTH_SANDSTONE, Mat.CALCITE, Mat.TUFF, Mat.SMOOTH_SANDSTONE, Mat.EV_YELLOW);
+                // warm sandstone with amber seams (the purple tuff stripes made the vault mesa read as a striped can)
+                if (north(c.x, c.z) > 0.5) return band(n, c, 6, Mat.SMOOTH_SANDSTONE, Mat.EV_YELLOW, Mat.SMOOTH_SANDSTONE, Mat.CALCITE, Mat.EV_ORANGE);
             }
             return band(n, c, 3.5, Mat.EV_ORANGE, Mat.SMOOTH_SANDSTONE, Mat.EV_TERRACOTTA,
                     Mat.EV_ORANGE, Mat.EV_RED, Mat.EV_YELLOW, Mat.SMOOTH_SANDSTONE);
@@ -1561,6 +1592,22 @@ public final class TerrainKits {
                     }
                 }
             }
+            // the vault mesa: big rounded rock shoulders piled around its sides and over its rim, so it reads as a
+            // rocky massif rather than a striped cylinder; the face around the waterfall's mouth stays sheer
+            if (!Double.isNaN(vaultX) && vaultX + 60 > x0 && vaultX - 60 < x1 && vaultZ + 60 > z0 && vaultZ - 60 < z1) {
+                SplittableRandom r = new SplittableRandom(seed ^ 0x3E5AL);
+                for (int k = 0; k < 26; k++) {
+                    double a = r.nextDouble() * Math.PI * 2;
+                    double ex = Math.cos(a), ez = Math.sin(a);
+                    double scale = 1 / Math.pow(Math.pow(Math.abs(ex) / 31.0, 4) + Math.pow(Math.abs(ez) / 29.5, 4), 0.25);   // to the mesa's edge
+                    double bx = vaultX + ex * scale * range(r, 0.95, 1.1), bz = vaultZ + 1 + ez * scale * range(r, 0.95, 1.1);
+                    if (bz - vaultZ < -8 && Math.abs(bx - vaultX) < 24) continue;   // the sheer face, the pool, the platform
+                    double rad = range(r, 7, 12), by = range(r, vaultBowlTop() + 2, vaultMesaTop() - 1);
+                    Shape b = Shape.ragged(Shape.wobble(Shape.superquadric(bx, by, bz, rad, rad * range(r, 0.7, 0.9), rad * range(r, 0.8, 1.1),
+                            2.2, 2.3, r.nextDouble() * Math.PI, range(r, -0.2, 0.2)), n2, 7, 0.9), 0x3E5BL + k, 0.5);
+                    s.add(b, capped(b, c -> Mat.TEAL_GRASS, Mat.COARSE_DIRT, 0.75, this::strata), 2);
+                }
+            }
             // rounded purple boulder stacks on the plateaus
             Sculpt.Painter boulder = c -> c.hash() < 0.12 ? Mat.EV_BOULDER_DARK : Mat.EV_BOULDER;
             if (!Double.isNaN(vaultX)) {   // the vault cliff's jump platform: a flat-topped 5x5 boulder pillar
@@ -1626,6 +1673,34 @@ public final class TerrainKits {
             }
         }
 
+        /**
+         * An emerald palm crown: a small knot of leaves over the trunk tip and 7-8 pinnate fronds that arch up and out,
+         * then droop (each a face-connected spine with leaflets on both sides every other block, fronds 4-6 long).
+         */
+        void palmCrown(Sculpt s, SplittableRandom r, double tx, double ty, double tz) {
+            s.stamp(Shape.ellipsoid(tx, ty + 0.3, tz, 1.3, 0.9, 1.3), Mat.EV_PALM_LEAVES, false);
+            int fronds = 7 + r.nextInt(2);
+            for (int k = 0; k < fronds; k++) {
+                double a = k * Math.PI * 2 / fronds + range(r, -0.25, 0.25), len = range(r, 4, 6), rise = range(r, 0.7, 1.1);
+                double ux = Math.cos(a), uz = Math.sin(a);
+                double px = tx, py = ty + 0.5, pz = tz;
+                for (int j = 1; j <= Math.round(len); j++) {
+                    double t = j / len;
+                    double nx = tx + ux * j, nz = tz + uz * j, ny = ty + 0.5 + rise * j - 0.42 * j * j * (0.6 + 0.4 * t);
+                    voxelLine(s, px, py, pz, nx, ny, nz, Mat.EV_PALM_LEAVES, false);
+                    if (j >= 2 && j % 2 == 0) {   // leaflets on both sides, a little lower than the spine
+                        for (int side = -1; side <= 1; side += 2) {
+                            int lx = (int) Math.floor(nx - uz * side + 0.5 * ux), lz = (int) Math.floor(nz + ux * side + 0.5 * uz);
+                            put(s, lx, (int) Math.floor(ny) - (j >= 4 ? 1 : 0), lz, Mat.EV_PALM_LEAVES, false);
+                        }
+                    }
+                    px = nx;
+                    py = ny;
+                    pz = nz;
+                }
+            }
+        }
+
         @Override
         void decorate(Sculpt s) {
             if (!Double.isNaN(vaultX)) vaultDecor(s);
@@ -1651,13 +1726,9 @@ public final class TerrainKits {
                 // palms leaning over the north's pools and creeks, tall amber cypress on its teal grass
                 trees(s, 11, 44, 0.55, Mat.TEAL_GRASS, (sc, r, x, y, z) -> {
                     if (nearVault(x, z)) return;
-                    if (ridge(x, z) < 0.09 && r.nextDouble() < 0.7) {
-                        double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 6, 9), range(r, 2.5, 4), 0.55, Mat.JUNGLE_LOG);
-                        sc.stamp(Shape.superquadric(tip[0], tip[1] + 0.5, tip[2], range(r, 3.2, 4.2), 0.9, range(r, 3.2, 4.2), 2.6, 2, 0, 0), Mat.MANGO_LEAVES, false);
-                        for (int k = 0; k < 5; k++) {   // drooping fronds
-                            double a = k * Math.PI * 2 / 5 + r.nextDouble() * 0.5;
-                            sc.stamp(Shape.capsule(tip[0], tip[1], tip[2], tip[0] + Math.cos(a) * 4.5, tip[1] - 2, tip[2] + Math.sin(a) * 4.5, 0.6, 0.5), Mat.MANGO_LEAVES, false);
-                        }
+                    if (ridge(x, z) < 0.09 ? r.nextDouble() < 0.9 : r.nextDouble() < 0.7) {   // the north is palm country
+                        double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 7, 11), range(r, 2, 4), 0.55, Mat.JUNGLE_LOG);
+                        palmCrown(sc, r, tip[0], tip[1], tip[2]);
                     } else {
                         trunk(sc, x, y, z, 3, Mat.ACACIA_LOG);
                         double ry = range(r, 8, 11);
@@ -1669,11 +1740,14 @@ public final class TerrainKits {
                     trees(s, 14, ground == Mat.TUFF ? 45 : 46, 0.45, ground, (sc, r, x, y, z) -> {
                         if (lavaChannel(x, z) < 6 || nearGrotto(x, z, GROTTO_R)) return;   // no wood beside the lava
                         double[] tip = curvedTrunk(sc, r, x, y, z, range(r, 4, 7), range(r, 1.5, 3), 0.5, Mat.DARK_OAK_LOG);
-                        int clumps = 2 + r.nextInt(2);
+                        // a lopsided crown of 3-4 ragged clumps hugging the tip (no box shoulders, nothing floating)
+                        int clumps = 3 + r.nextInt(2);
                         for (int k = 0; k < clumps; k++) {
-                            double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 1.2, 2.5);
-                            sc.stamp(Shape.superquadric(tip[0] + Math.cos(a) * d, tip[1] - k * 0.7, tip[2] + Math.sin(a) * d,
-                                    range(r, 1.8, 2.6), range(r, 1.4, 2.0), range(r, 1.8, 2.6), 0.9, 1.2, r.nextDouble() * Math.PI, 0), Mat.RED_SHRUB, false);
+                            double a = r.nextDouble() * Math.PI * 2, d = k == 0 ? 0 : range(r, 1.0, 2.2);
+                            double rr = k == 0 ? range(r, 2.0, 2.6) : range(r, 1.3, 2.0);
+                            Shape clump = Shape.ellipsoid(tip[0] + Math.cos(a) * d, tip[1] + (k == 0 ? 0.6 : range(r, -0.8, 0.6)), tip[2] + Math.sin(a) * d,
+                                    rr * range(r, 1.0, 1.3), rr * range(r, 0.65, 0.85), rr * range(r, 1.0, 1.3));
+                            sc.stamp(Shape.ragged(Shape.wobble(clump, n2, 3, 0.6), 0xC4A2L + k, 0.6), Mat.RED_SHRUB, false);
                         }
                     });
                 }

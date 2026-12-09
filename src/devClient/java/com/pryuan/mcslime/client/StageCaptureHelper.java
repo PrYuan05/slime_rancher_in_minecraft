@@ -5457,8 +5457,8 @@ public final class StageCaptureHelper {
     private static final String[] EVR_NAMES = {"east_valley_aerial", "east_valley_eye", "east_cliffs", "rock_cavern_mouth",
             "rock_cavern_inside", "north_waterfall_vault", "north_canyon_aerial", "volcano_aerial", "volcanic_highland_eye",
             "lava_cave_mouth", "lava_cave_inside", "volcano_night", "vault_cavern_inside", "rf_grotto_inside",
-            "ss_gordo_cave_from_tunnel", "ss_exploration_cave"};
-    private static BlockPos evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave;
+            "ss_gordo_cave_from_tunnel", "ss_exploration_cave", "charwood_close", "palm_close"};
+    private static BlockPos evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm;
 
     private static int evrGround(ServerLevel level, double x, double z) {
         level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
@@ -5528,7 +5528,9 @@ public final class StageCaptureHelper {
                 double[] c = caves.getFirst().centre();
                 evrSsCave = BlockPos.containing(c[0], c[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y, c[2]);
             }
-            McSlimeMod.LOGGER.info("[EvReshape] geyser={} battyDoor={} rfGeyser={} ssCave={}", evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave);
+            evrCharwood = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_CHARWOOD_LOG.get(), -1350, -600, 50);
+            evrPalm = evrFindDeep(level, com.pryuan.mcslime.registry.McSlimeBlocks.EV_PALM_LOG.get(), -900, -1080, 60);
+            McSlimeMod.LOGGER.info("[EvReshape] geyser={} battyDoor={} rfGeyser={} ssCave={} charwood={} palm={}", evrGeyser, evrBattyDoor, evrRfGeyser, evrSsCave, evrCharwood, evrPalm);
         });
         if (t == 40) evrAt(server, -640, -150, 70, -820, -330, 0);   // let the first view's chunks render
         if (t < 400) return;
@@ -5569,6 +5571,10 @@ public final class StageCaptureHelper {
                     double cx = gc[0] + (m[0] - gc[0]) / d * 19, cz = gc[1] + (m[1] - gc[1]) / d * 19;
                     rfrAim(server, cx, M3_GC_FLOOR + 1.3, cz, gc[0], M3_GC_FLOOR + 3, gc[1]);
                 }
+                case 16 -> { if (evrCharwood != null) rfrAim(server, evrCharwood.getX() + 9.5, evrCharwood.getY() - 1, evrCharwood.getZ() + 7.5,
+                        evrCharwood.getX() + 0.5, evrCharwood.getY() - 2, evrCharwood.getZ() + 0.5); }
+                case 17 -> { if (evrPalm != null) rfrAim(server, evrPalm.getX() + 11.5, evrPalm.getY() - 2, evrPalm.getZ() + 9.5,
+                        evrPalm.getX() + 0.5, evrPalm.getY() - 3, evrPalm.getZ() + 0.5); }
                 case 15 -> { if (evrSsCave != null) rfrAim(server, evrSsCave.getX() + 0.5, evrSsCave.getY() + 0.6, evrSsCave.getZ() + 0.5,
                         evrSsCave.getX() + 8.5, evrSsCave.getY() + 0.5, evrSsCave.getZ() + 0.5); }
                 default -> { }

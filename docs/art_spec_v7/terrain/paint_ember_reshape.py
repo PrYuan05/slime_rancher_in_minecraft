@@ -25,6 +25,9 @@ the island, and the Ember grass sides.
   原版基準：block/oxeye_daisy。
 - ev_amber_tuft：琥珀乾草叢（取代 short_dry_grass 與 dead_bush）。6 片從中心扇開、彎向兩側的琥珀草葉。
   現實參照：秋天的芒草叢。原版基準：block/short_dry_grass。
+- ev_palm_leaves：北側瀑布峽谷的翠綠棕櫚葉（新方塊，取代借用的水果樹葉）。物理：羽狀複葉，細長小葉排成斜向條紋，
+  葉間透空。借 jungle_leaves 的透空骨架（只取不透明像素重排色階），色階翠綠、亮部往黃綠、暗部往青。
+  現實參照：椰子樹的羽狀葉。原版基準：block/jungle_leaves。
 - ev_teal_bell：北側青綠草上的垂鈴花（取代 blue_orchid）。兩朵下垂青綠鈴鐺花。現實參照：風鈴草。
 
 寫入前若檔案已存在先備份到 .texture_backups/2026-12-09_ember_reshape/。預覽：build/previews/ember_reshape.png。
@@ -263,6 +266,11 @@ def teal_bell() -> Image.Image:
     return im
 
 
+def palm_leaves() -> Image.Image:
+    pal = rf.ramp('#3f9a4a', 6, 0.3, 0.82, warm=9.0, cold=26.0, cold_target=200.0)
+    return rf.remap(rf.transform(rf.vanilla('jungle_leaves'), True, 3, 5), pal)
+
+
 def build() -> dict[str, Image.Image]:
     out = {}
     out['ember_grass_side'] = grass_side(mod('ember_grass_top'), mod('ember_soil'))
@@ -278,6 +286,7 @@ def build() -> dict[str, Image.Image]:
     out['ev_sun_daisy'] = sun_daisy()
     out['ev_amber_tuft'] = amber_tuft()
     out['ev_teal_bell'] = teal_bell()
+    out['ev_palm_leaves'] = palm_leaves()
     return out
 
 

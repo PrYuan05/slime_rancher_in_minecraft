@@ -199,6 +199,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.EV_PALM_LOG_ITEM.get());
                         out.accept(McSlimeItems.EV_MAGMA_CRACK_ITEM.get());
                         out.accept(McSlimeItems.EV_AMBER_GLOW_ITEM.get());
+                        out.accept(McSlimeItems.EV_PALM_LEAVES_ITEM.get());
                         out.accept(McSlimeItems.EV_OCHRE_POPPY_ITEM.get());
                         out.accept(McSlimeItems.EV_SUN_DAISY_ITEM.get());
                         out.accept(McSlimeItems.EV_TEAL_BELL_ITEM.get());

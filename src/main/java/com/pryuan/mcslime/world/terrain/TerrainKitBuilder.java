@@ -208,6 +208,7 @@ public final class TerrainKitBuilder {
         m.put(Mat.DEAD_BUSH, McSlimeBlocks.EV_AMBER_TUFT.get().defaultBlockState());
         m.put(Mat.EV_SUN_DAISY, McSlimeBlocks.EV_SUN_DAISY.get().defaultBlockState());
         m.put(Mat.EV_TEAL_BELL, McSlimeBlocks.EV_TEAL_BELL.get().defaultBlockState());
+        m.put(Mat.EV_PALM_LEAVES, McSlimeBlocks.EV_PALM_LEAVES.get().defaultBlockState());
 
         // Grey Labyrinth
         m.put(Mat.GL_STONE, Blocks.CALCITE.defaultBlockState());

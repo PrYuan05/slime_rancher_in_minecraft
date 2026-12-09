@@ -508,6 +508,9 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.NETHER).strength(1.5F).sound(SoundType.BASALT).lightLevel(st -> 6));
     public static final DeferredBlock<Block> EV_AMBER_GLOW = BLOCKS.registerSimpleBlock("ev_amber_glow",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(st -> 15));
+    public static final DeferredBlock<Block> EV_PALM_LEAVES = BLOCKS.registerSimpleBlock("ev_palm_leaves",
+            p -> p.mapColor(MapColor.COLOR_GREEN).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
     public static final DeferredBlock<Block> EV_OCHRE_POPPY = BLOCKS.registerSimpleBlock("ev_ochre_poppy",
             p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS)
                     .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
