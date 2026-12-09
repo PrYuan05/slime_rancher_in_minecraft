@@ -47,6 +47,10 @@ public class McSlimeClient {
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onRegisterParticles);
         modEventBus.addListener(this::onRegisterBlockTintSources);
+        // connected (position-tiled) rock textures: blockstate "type": "mcslime:position_tiled"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
+                com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
         modEventBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
                 e.registerItem(VacpackHandAnimator.ITEM_EXTENSIONS, com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get());
                 e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
@@ -121,6 +125,15 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.ArchipelagoFog::onRenderFog);   // route A island haze (terrain session)
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
+        // Rainbow Fields GPU grass blades (scan on chunk build, upload before the frame, draw in the solid pass)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassBladePipeline::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {

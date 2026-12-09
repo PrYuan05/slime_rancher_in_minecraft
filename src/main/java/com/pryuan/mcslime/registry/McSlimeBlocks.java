@@ -567,6 +567,40 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
     public static final DeferredBlock<Block> SS_RUIN_CARVING = BLOCKS.registerSimpleBlock("ss_ruin_carving",
             p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+
+    // island-own blocks for spots that borrowed another island's block (docs/art_spec_v7/terrain/worldgen_block_audit.md)
+    public static final DeferredBlock<Block> SS_PINK_TUFT = BLOCKS.registerSimpleBlock("ss_pink_tuft",
+            p -> p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().replaceable().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    public static final DeferredBlock<Block> SS_BLUE_TUFT = BLOCKS.registerSimpleBlock("ss_blue_tuft",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().instabreak().replaceable().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    public static final DeferredBlock<Block> SS_DUNE_TUFT = BLOCKS.registerSimpleBlock("ss_dune_tuft",
+            p -> p.mapColor(MapColor.SAND).noCollision().instabreak().replaceable().sound(SoundType.GRASS)
+                    .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    public static final DeferredBlock<Block> PB_SPIRE_LEAVES = BLOCKS.registerSimpleBlock("pb_spire_leaves",
+            p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.2F).sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredBlock<Block> PB_FROST_SHRUB = BLOCKS.registerSimpleBlock("pb_frost_shrub",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(0.2F).sound(SoundType.AZALEA_LEAVES));
+    public static final DeferredBlock<Block> PB_FROST_FLOWER = BLOCKS.registerSimpleBlock("pb_frost_flower",
+            p -> p.mapColor(MapColor.ICE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 5));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> RF_BONSAI_LOG = BLOCKS.registerBlock("rf_bonsai_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+            p.mapColor(MapColor.TERRACOTTA_PINK).strength(2.0F).sound(SoundType.CHERRY_WOOD)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> RF_CYPRESS_LOG = BLOCKS.registerBlock("rf_cypress_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+            p.mapColor(MapColor.TERRACOTTA_BROWN).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<Block> SS_GOLDEN_SAND = BLOCKS.registerSimpleBlock("ss_golden_sand",
+            p -> p.mapColor(MapColor.GOLD).strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> SS_SANDSTONE = BLOCKS.registerSimpleBlock("ss_sandstone",
+            p -> p.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_SANDSTONE_AMBER = BLOCKS.registerSimpleBlock("ss_sandstone_amber",
+            p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).strength(1.25F, 4.2F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_SANDSTONE_ROSE = BLOCKS.registerSimpleBlock("ss_sandstone_rose",
+            p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(1.25F, 4.2F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SS_CAVE_ROCK = BLOCKS.registerSimpleBlock("ss_cave_rock",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

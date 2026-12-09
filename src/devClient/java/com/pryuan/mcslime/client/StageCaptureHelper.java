@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -143,7 +143,8 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
-                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)) {
+                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
+                    || "grass_blades".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -255,6 +256,8 @@ public final class StageCaptureHelper {
             tickStageAmbience(mc, server, t);
         } else if ("review_weather".equals(CAPTURE_STAGE)) {
             tickStageWeather(mc, server, t);
+        } else if ("review_gordo".equals(CAPTURE_STAGE)) {
+            tickStageGordoSound(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -319,6 +322,8 @@ public final class StageCaptureHelper {
             tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
         } else if ("archkit_world".equals(CAPTURE_STAGE)) {
             tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
+        } else if ("grass_blades".equals(CAPTURE_STAGE)) {
+            tickStageGrassBlades(mc, server, t);     // grass blades session: GPU grass blades (MCSLIME_CAPTURE_STAGE=grass_blades)
         } else if ("rf_reshape".equals(CAPTURE_STAGE)) {
             tickStageRfReshape(mc, server, t);       // terrain session: Rainbow Fields reshape (MCSLIME_CAPTURE_STAGE=rf_reshape)
         } else if ("ev_reshape".equals(CAPTURE_STAGE)) {
@@ -2113,6 +2118,51 @@ public final class StageCaptureHelper {
      * Audio check for Vacpack suction start / stop: drives the real use key (hold, quick tap, hold) and logs
      * every mcslime vacpack sound the client plays plus the hum's fade-out volume, tagged with the stage tick.
      */
+    private static com.pryuan.mcslime.entity.slime.GordoSlimeEntity stageGordo = null;
+
+    /**
+     * Gordo feeding audio check (flat world): spawns a Pink Gordo needing 12 foods, feeds one Pogofruit every 5 ticks,
+     * and logs every slime / gordo sound the client plays with its tick, so the gulp-only bites, spaced strain groans
+     * and the ~2 s hold before the burst show up. -> MCSLIME_CAPTURE_STAGE=review_gordo
+     */
+    private static void tickStageGordoSound(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            mc.getSoundManager().addListener((sound, weighed, range) -> {
+                String id = sound.getIdentifier().toString();
+                if (!id.contains("gordo") && !id.contains("slime")) return;
+                McSlimeMod.LOGGER.info("[GordoSound] t={} play {}", ticksInWorld, id);
+            });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> {
+                if (e.getEntity() instanceof BaseSlimeEntity) McSlimeMod.LOGGER.info("[GordoSound] t={} slime hurt by {}", ticksInWorld, e.getSource().getMsgId());
+            });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition e) -> {
+                if (e.getSound() == null) return;
+                String id = e.getSound().value().location().toString();
+                if (id.contains("gordo") || id.contains("slime")) McSlimeMod.LOGGER.info("[GordoSound] t={} server {} client={}", ticksInWorld, id, e.getLevel().isClientSide());
+            });
+        }
+        if (t == 100) {   // the player spawns mid-air and needs a few seconds to land; Gordos don't fall
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel level = (ServerLevel) player.level();
+                var g = McSlimeEntities.GORDO_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+                if (g == null) return;
+                g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.PINK);
+                g.setFedGoal(12);
+                g.setPos(player.getX() + 4, player.getY(), player.getZ());
+                level.addFreshEntity(g);
+                stageGordo = g;
+            });
+        }
+        if (t >= 110 && t < 180 && (t - 110) % 5 == 0) server.execute(() -> {
+            if (stageGordo == null) return;
+            boolean ate = stageGordo.tryFeed(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.POGOFRUIT.get()), null);
+            McSlimeMod.LOGGER.info("[GordoSound] t={} feed ate={} fed={}/{}", ticksInWorld, ate, stageGordo.getFedCount(), stageGordo.getFedGoal());
+        });
+        if (t > 175 && t % 5 == 0 && stageGordo != null) McSlimeMod.LOGGER.info("[GordoSound] t={} alive={}", ticksInWorld, stageGordo.isAlive());
+        if (t == 280) mc.stop();
+    }
+
     private static void tickStageVacSound(Minecraft mc, int t) {
         if (t == 18) {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -5645,6 +5695,73 @@ public final class StageCaptureHelper {
             }
         }
         if (local == RFR_STEP - 20) grab(mc, "rf_reshape_" + String.format("%02d", i + 1) + "_" + RFR_NAMES[i] + ".png");
+    }
+
+    // ---- grass blades session: GPU grass blades on the Rainbow Fields, MCSLIME_CAPTURE_STAGE=grass_blades
+    // a meadow with a tall grass tuft: eye level, low close-up, tufts from above, night with a torch, then the same
+    // wide view with the blades on and off, logging the average FPS of each.
+    private static final int GB_STEP = 240;
+    private static final String[] GB_NAMES = {"meadow_eye", "meadow_low", "tufts_close", "night_torch", "wide_blades_on", "wide_blades_off"};
+    private static BlockPos gbSpot;
+    private static int gbFpsSum, gbFpsN;
+
+    private static void tickStageGrassBlades(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            gbSpot = rfrFind(server.overworld(), com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_TALL_GRASS.get(), 0, 72, 48, 2);
+            McSlimeMod.LOGGER.info("[GrassBladesStage] tall grass at {}", gbSpot);
+        });
+        if (t == 6) {   // FPS is measured below: no AFK frame cap, no frame limit
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            mc.options.framerateLimit().set(260);
+        }
+        if (t == 40) raLook(server, 0.5, 1.62, 72.5, 0.5, 90, 10);   // let the meadow's chunks render first
+        if (t < 400) return;
+        int i = (t - 400) / GB_STEP, local = (t - 400) % GB_STEP;
+        if (i >= GB_NAMES.length) {
+            if (local == 0) {
+                System.clearProperty("mcslime.grassBlades");
+                mc.stop();
+            }
+            return;
+        }
+        BlockPos s = gbSpot != null ? gbSpot : new BlockPos(0, 70, 72);
+        if (local == 0) {
+            switch (i) {
+                case 0 -> rfrAim(server, s.getX() + 6.5, s.getY() + 1.62, s.getZ() + 5.5, s.getX() + 0.5, s.getY() + 0.5, s.getZ() + 0.5);
+                case 1 -> rfrAim(server, s.getX() + 3.2, s.getY() + 0.55, s.getZ() + 2.4, s.getX() + 0.5, s.getY() + 0.5, s.getZ() + 0.5);
+                case 2 -> rfrAim(server, s.getX() + 2.0, s.getY() + 2.6, s.getZ() + 1.6, s.getX() + 0.5, s.getY(), s.getZ() + 0.5);
+                case 3 -> server.execute(() -> {
+                    var src = server.createCommandSourceStack().withSuppressedOutput();
+                    server.getCommands().performPrefixedCommand(src, "time set 18000");
+                    ServerLevel level = server.overworld();
+                    BlockPos torch = s.offset(2, 0, 1);
+                    if (level.getBlockState(torch).canBeReplaced()) level.setBlock(torch, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState(), 3);
+                    rfrAim(server, s.getX() + 6.5, s.getY() + 1.62, s.getZ() + 5.5, s.getX() + 1.5, s.getY() + 0.3, s.getZ() + 1.0);
+                });
+                case 4 -> {
+                    server.execute(() -> server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(), "time set 6000"));
+                    rfrAim(server, s.getX() + 0.5, s.getY() + 1.62, s.getZ() + 18.5, s.getX() + 0.5, s.getY(), s.getZ() - 10.5);
+                }
+                case 5 -> System.setProperty("mcslime.grassBlades", "0");   // same camera, blades off
+                default -> { }
+            }
+        }
+        if (i >= 4 && local >= 100 && local < 200) {
+            gbFpsSum += mc.getFps();
+            gbFpsN++;
+        }
+        if (i >= 4 && local == 200) {
+            McSlimeMod.LOGGER.info("[GrassBladesStage] {} avgFps={}", GB_NAMES[i], gbFpsN == 0 ? 0 : gbFpsSum / gbFpsN);
+            gbFpsSum = 0;
+            gbFpsN = 0;
+        }
+        if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
     }
 
     // ---- terrain session: Ember Valley reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=ev_reshape

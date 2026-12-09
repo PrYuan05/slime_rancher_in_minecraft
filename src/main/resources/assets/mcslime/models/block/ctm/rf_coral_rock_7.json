@@ -1,0 +1,6 @@
+{
+  "parent": "mcslime:block/ctm/tile4_7",
+  "textures": {
+    "all": "mcslime:block/rf_coral_rock_ctm"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mcslime:block/ss_sandstone_top",
+    "side": "mcslime:block/ss_sandstone",
+    "bottom": "mcslime:block/ss_sandstone_bottom",
+    "particle": "mcslime:block/ss_sandstone"
+  }
+}

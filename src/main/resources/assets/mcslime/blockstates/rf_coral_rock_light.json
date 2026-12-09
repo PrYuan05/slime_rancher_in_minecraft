@@ -1,7 +1,58 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/rf_coral_rock_light"
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "tiles": [
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_0"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_1"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_2"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_3"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_4"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_5"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_6"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_7"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_8"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_9"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_10"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_11"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_12"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_13"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_14"
+        },
+        {
+          "model": "mcslime:block/ctm/rf_coral_rock_light_15"
+        }
+      ]
     }
   }
 }
