@@ -2430,6 +2430,8 @@ public final class StageCaptureHelper {
             });
         }
         if (t >= 60 + events.length * 25 + 40) mc.stop();
+    }
+
     private static final net.minecraft.world.level.block.Block[] STEP_ROWS = {
             net.minecraft.world.level.block.Blocks.GRASS_BLOCK, net.minecraft.world.level.block.Blocks.STONE,
             net.minecraft.world.level.block.Blocks.GLASS, net.minecraft.world.level.block.Blocks.SNOW_BLOCK,
