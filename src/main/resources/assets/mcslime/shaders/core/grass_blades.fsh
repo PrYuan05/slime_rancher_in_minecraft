@@ -12,6 +12,10 @@ layout(location = 2) in vec4 vertexColor;
 layout(location = 0) out vec4 fragColor;
 
 void main() {
-    fragColor = apply_fog(vertexColor, sphericalVertexDistance, cylindricalVertexDistance,
+    vec4 col = vertexColor;
+    if (col.a < 0.75) {   // a mushroom cap or hanging bell: the underside (back face) is the darker gills
+        col = vec4(col.rgb * (gl_FrontFacing ? 1.0 : 0.62), 1.0);
+    }
+    fragColor = apply_fog(col, sphericalVertexDistance, cylindricalVertexDistance,
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
 }

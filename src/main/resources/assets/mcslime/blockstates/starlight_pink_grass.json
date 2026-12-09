@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/starlight_pink_grass"
-    }
+    "": [
+      {
+        "model": "mcslime:block/starlight_pink_grass"
+      },
+      {
+        "model": "mcslime:block/starlight_pink_grass_v1"
+      },
+      {
+        "model": "mcslime:block/starlight_pink_grass_v2"
+      },
+      {
+        "model": "mcslime:block/starlight_pink_grass_v3"
+      }
+    ]
   }
 }

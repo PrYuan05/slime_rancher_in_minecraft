@@ -106,6 +106,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
         NeoForge.EVENT_BUS.addListener(WeatherAudioClient::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
@@ -114,10 +116,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
         com.pryuan.mcslime.McSlimeClientBridge.install(
                 DervishCycloneSound::playFor,
-                GordoAuraSound::tickFor,
                 VacpackHandAnimator::triggerShoot);
         com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = com.pryuan.mcslime.McSlimeClientBridge::playDervishSound;
-        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = com.pryuan.mcslime.McSlimeClientBridge::tickGordoAura;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onComputeFogColor);
@@ -134,6 +134,14 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onLevelUnload);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -372,6 +380,7 @@ public class McSlimeClient {
         invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
+        WeatherSkyClient.onClientTick();
         WeatherAudioClient.onClientTick();
         ZoneAmbienceClient.onClientTick();
         ZoneMusicClient.onClientTick();

@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -144,7 +144,7 @@ public final class StageCaptureHelper {
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
-                    || "grass_blades".equals(CAPTURE_STAGE)) {
+                    || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -260,8 +260,16 @@ public final class StageCaptureHelper {
             tickStageGordoSound(mc, server, t);
         } else if ("review_pod".equals(CAPTURE_STAGE)) {
             tickStageTreasurePod(mc, server, t);
+        } else if ("review_teleport".equals(CAPTURE_STAGE)) {
+            tickStageTeleport(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
+        } else if ("review_vacpitch".equals(CAPTURE_STAGE)) {
+            tickStageVacPitch(mc, server, t);
+        } else if ("review_facility".equals(CAPTURE_STAGE)) {
+            tickStageFacilitySounds(mc, server, t);
+        } else if ("review_vacextra".equals(CAPTURE_STAGE)) {
+            tickStageVacExtra(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -324,6 +332,8 @@ public final class StageCaptureHelper {
             tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
         } else if ("archkit_world".equals(CAPTURE_STAGE)) {
             tickStageArchkitWorld(mc, server, t);    // terrain session: arch kit in real worldgen (MCSLIME_CAPTURE_STAGE=archkit_world)
+        } else if ("plant_sway".equals(CAPTURE_STAGE)) {
+            tickStagePlantSway(mc, server, t);       // terrain session: swaying garden crops (MCSLIME_CAPTURE_STAGE=plant_sway)
         } else if ("grass_blades".equals(CAPTURE_STAGE)) {
             tickStageGrassBlades(mc, server, t);     // grass blades session: GPU grass blades (MCSLIME_CAPTURE_STAGE=grass_blades)
         } else if ("rf_reshape".equals(CAPTURE_STAGE)) {
@@ -2070,10 +2080,13 @@ public final class StageCaptureHelper {
         if (local % 10 == 5) McSlimeMod.LOGGER.info("[Ambience] t={} {} | {}", t, ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
     }
 
-    /** Weather plan: {tick, command}; each weather gets about 10 s, with a forced bolt during the storm. */
-    private static final Object[][] WX_PLAN = {{60, "mcslime weather storm"}, {200, "summon minecraft:lightning_bolt ~6 ~-1 ~4"},
-            {300, "summon minecraft:lightning_bolt ~40 ~-1 ~30"}, {420, "mcslime weather slimefall"}, {620, "mcslime weather pollen"},
-            {800, "mcslime weather aurora"}, {980, "mcslime weather clear"}};
+    /** Weather plan: {tick, command}; each pattern gets ~7 s (rain eases in over 10 s), with a forced bolt in the storm. */
+    private static final Object[][] WX_PLAN = {{60, "mcslime weather rain 1"}, {200, "mcslime weather rain 3"},
+            {340, "mcslime weather storm 3"}, {440, "summon minecraft:lightning_bolt ~6 ~-1 ~4"},
+            {540, "mcslime weather wind 3"}, {680, "mcslime weather pollen 3"}, {820, "mcslime weather slimefall 2"},
+            {960, "mcslime weather clear"}};
+    /** Screenshot ticks for the weather stage (each just before the next change). */
+    private static final int[] WX_SHOTS = {90, 190, 230, 330, 370, 442, 530, 570, 670, 710, 810, 850, 950, 1150};
 
     /**
      * Weather audio check (real worldgen): stands on the Rainbow Fields surface and runs through every SR2 weather,
@@ -2095,6 +2108,7 @@ public final class StageCaptureHelper {
             setCamera(server, at.getX() + 0.5, top + 2, at.getZ() + 0.5, 0.0F, 10.0F);
             McSlimeMod.LOGGER.info("[Weather] at {} y={}", at, top + 2);
         });
+        if (t == 20 && mc.gui.hud.isHidden()) mc.gui.hud.toggle();   // show the weather badge in the shots
         if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
             String id = sound.getIdentifier().toString();
             if (id.contains("weather") || id.contains("lightning")) McSlimeMod.LOGGER.info("[Weather] t={} play {}", ticksInWorld, id);
@@ -2107,8 +2121,11 @@ public final class StageCaptureHelper {
                             .withPosition(server.getPlayerList().getPlayers().getFirst().position()), cmd));
             McSlimeMod.LOGGER.info("[Weather] t={} run {}", t, cmd);
         }
-        if (t >= 40 && t % 20 == 0) McSlimeMod.LOGGER.info("[Weather] t={} {} | {} | {}", t, WeatherAudioClient.debugState(),
-                ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
+        if (t >= 40 && t % 20 == 0) McSlimeMod.LOGGER.info("[Weather] t={} {} | {} | {} | {}", t, WeatherAudioClient.debugState(),
+                WeatherSkyClient.debugState(), ZoneAmbienceClient.debugState(), ZoneMusicClient.debugState());
+        for (int k = 0; k < WX_SHOTS.length; k++) {
+            if (t == WX_SHOTS[k]) grab(mc, "review_weather_" + k + "_t" + t + ".png");
+        }
         if (t >= 1160) mc.stop();
     }
 
@@ -2166,6 +2183,57 @@ public final class StageCaptureHelper {
     }
 
     private static BlockPos stagePod = null;
+    private static BlockPos stageHome = null;
+
+    /**
+     * Portal travel sounds: a linked teleporter pair, a story portal into the Grey Labyrinth and one back out; logs
+     * every portal / teleporter sound the client plays with the stage tick. -> MCSLIME_CAPTURE_STAGE=review_teleport
+     */
+    private static void tickStageTeleport(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.contains("portal") || id.contains("teleport")) {
+                McSlimeMod.LOGGER.info("[Teleport] t={} play {} vol={} at {} {} {}", ticksInWorld, id, sound.getVolume(),
+                        (int) sound.getX(), (int) sound.getY(), (int) sound.getZ());
+            }
+        });
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        if (t == 100) run.accept((sp, sl) -> {   // teleporter pair, 30 blocks apart, same channel
+            stageHome = sp.blockPosition();
+            BlockPos a = sp.blockPosition().south(2), b = a.east(30);
+            var data = com.pryuan.mcslime.ranch.TeleporterSavedData.get(sl);
+            for (BlockPos p : new BlockPos[]{a, b}) {
+                sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+                data.register(0, sl.dimension().identifier().toString(), p);
+            }
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(a), net.minecraft.core.Direction.UP, a, false);
+            var r = sl.getBlockState(a).useWithoutItem(sl, sp, hit);
+            McSlimeMod.LOGGER.info("[Teleport] t={} teleporter use -> {} now at {}", ticksInWorld, r, sp.blockPosition());
+        });
+        if (t == 220) run.accept((sp, sl) -> {   // story portal into the Grey Labyrinth
+            BlockPos p = sp.blockPosition().north(2);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get().defaultBlockState(), 3);
+            if (sl.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                be.configure("stage_out", "", "", "mcslime:grey_labyrinth", BlockPos.ZERO);
+                com.pryuan.mcslime.block.StoryPortalBlock.send(sl, p, be, sp);
+            }
+            McSlimeMod.LOGGER.info("[Teleport] t={} story portal -> {} {}", ticksInWorld, sp.level().dimension().identifier(), sp.blockPosition());
+        });
+        if (t == 400) run.accept((sp, sl) -> {   // and a story portal back to the overworld
+            BlockPos p = sp.blockPosition().north(2);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get().defaultBlockState(), 3);
+            if (sl.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                be.configure("stage_back", "", "", "minecraft:overworld", stageHome == null ? BlockPos.ZERO.atY(80) : stageHome);
+                com.pryuan.mcslime.block.StoryPortalBlock.send(sl, p, be, sp);
+            }
+            McSlimeMod.LOGGER.info("[Teleport] t={} story portal -> {} {}", ticksInWorld, sp.level().dimension().identifier(), sp.blockPosition());
+        });
+        if (t >= 560) mc.stop();
+    }
+
     private static final int POD_OPEN_AT = 120;
     private static final int[] POD_SHOTS = {-5, 4, 20, 40, 52, 58, 61, 64, 72};
 
@@ -2207,6 +2275,178 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[PodSound] t={} +{} state={} clientTicks={} items={}", ticksInWorld, t - POD_OPEN_AT, st, ticks, items);
         }
         if (t == POD_OPEN_AT + 100) mc.stop();
+    }
+
+    /**
+     * Vacpack rising pitch: sucks up a trail of items one after another, then fires a volley, logging the pitch of
+     * every pickup / shot sound. -> MCSLIME_CAPTURE_STAGE=review_vacpitch
+     */
+    /**
+     * SR2 facility sounds: opens a resource node, shatters and grows a crystal spike, launches off both geysers and
+     * lets a hydro turret fire at a tarr; logs every sound the client plays. -> MCSLIME_CAPTURE_STAGE=review_facility
+     */
+    private static void tickStageFacilitySounds(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.startsWith("mcslime:block.") || id.contains("crystal") || id.contains("amethyst") || id.contains("bubble") || id.contains("splash")) {
+                McSlimeMod.LOGGER.info("[Facility] t={} play {} vol={} pitch={}", ticksInWorld, id,
+                        String.format("%.2f", sound.getVolume()), String.format("%.2f", sound.getPitch()));
+            }
+        });
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        if (t == 100) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().south(2);
+            var node = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get();
+            sl.setBlock(p, node.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true), 3);
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(p), net.minecraft.core.Direction.NORTH, p, false);
+            McSlimeMod.LOGGER.info("[Facility] t={} resource node use -> {}", ticksInWorld, sl.getBlockState(p).useWithoutItem(sl, sp, hit));
+        });
+        if (t == 140) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().east(3);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.CRYSTAL_SPIKE.get().defaultBlockState(), 3);
+            McSlimeMod.LOGGER.info("[Facility] t={} crystal shatter -> {}", ticksInWorld, com.pryuan.mcslime.block.CrystalSpikeBlock.shatter(sl, p));
+            var crystal = com.pryuan.mcslime.registry.McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.CRYSTAL)
+                    .create(sl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (crystal != null) {
+                crystal.setPos(sp.getX() + 3, sp.getY(), sp.getZ() - 3);
+                sl.addFreshEntity(crystal);
+                McSlimeMod.LOGGER.info("[Facility] t={} crystal grow -> {}", ticksInWorld, com.pryuan.mcslime.block.CrystalSpikeBlock.tryGrowNear(sl, crystal));
+                crystal.discard();
+            }
+        });
+        if (t == 180) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().below();
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.GEYSER.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.GeyserBlock.ERUPTING, true), 3);
+            sp.setDeltaMovement(0, 0, 0);
+            sl.getBlockState(p).getBlock().stepOn(sl, p, sl.getBlockState(p), sp);
+            McSlimeMod.LOGGER.info("[Facility] t={} geyser stepOn vy={}", ticksInWorld, sp.getDeltaMovement().y);
+        });
+        if (t == 260) run.accept((sp, sl) -> {
+            BlockPos p = BlockPos.containing(sp.getX() + 6, sp.getY() - 1, sp.getZ());
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
+            var pig = net.minecraft.world.entity.EntityTypes.PIG.create(sl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            pig.setPos(p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5);
+            sl.addFreshEntity(pig);
+            sl.getBlockState(p).getBlock().stepOn(sl, p, sl.getBlockState(p), pig);
+            McSlimeMod.LOGGER.info("[Facility] t={} gordo geyser stepOn vy={}", ticksInWorld, pig.getDeltaMovement().y);
+        });
+        if (t == 300) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().west(4);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.HYDRO_TURRET.get().defaultBlockState(), 3);
+            var tarr = com.pryuan.mcslime.registry.McSlimeEntities.TARR_SLIME.get().create(sl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            tarr.setPos(p.getX() - 4, p.getY(), p.getZ());
+            tarr.setNoAi(true);
+            sl.addFreshEntity(tarr);
+            McSlimeMod.LOGGER.info("[Facility] t={} turret + tarr placed", ticksInWorld);
+        });
+        if (t >= 380) mc.stop();
+    }
+
+    /**
+     * Vacpack side sounds: equip / put away, water tank refill and spray, shooting a chicken and an item; logs every
+     * sound the client plays. -> MCSLIME_CAPTURE_STAGE=review_vacextra
+     */
+    private static void tickStageVacExtra(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> McSlimeMod.LOGGER.info("[VacExtra] t={} play {} vol={} pitch={}",
+                ticksInWorld, sound.getIdentifier(), String.format("%.2f", sound.getVolume()), String.format("%.2f", sound.getPitch())));
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        if (t == 100) run.accept((sp, sl) -> {
+            sp.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get()));
+            sp.getInventory().setSelectedSlot(0);
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- equip", ticksInWorld);
+            com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
+        });
+        if (t == 130) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- refill", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            vac.setHasWaterTank(true);
+            BlockPos w = BlockPos.containing(sp.getEyePosition().add(sp.getLookAngle().scale(2.5)));
+            sl.setBlock(w, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+            com.pryuan.mcslime.item.VacpackItem.vacuumPulse(sl, sp, false);
+            McSlimeMod.LOGGER.info("[VacExtra] water now {}", vac.getWaterAmount());
+        });
+        if (t == 160) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- spray", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            vac.fillWater(20);
+            vac.setSelectedSlot(vac.getWaterSlotIndex());
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(sl, sp);
+            vac.setSelectedSlot(0);
+        });
+        if (t == 190) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- shoot chicken", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(sp, vac);
+            McSlimeMod.LOGGER.info("[VacExtra] tryInsert chicken -> {}", com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(sp, "chicken:hen", 1));
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(sl, sp);
+        });
+        if (t == 220) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- shoot bread", ticksInWorld);
+            var vac = sp.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            sp.getInventory().setItem(com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(sp, vac), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 4));
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack(sl, sp);
+        });
+        if (t == 250) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[VacExtra] t={} -- put away", ticksInWorld);
+            com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
+        });
+        if (t >= 290) mc.stop();
+    }
+
+    private static final net.minecraft.world.item.Item[] TRAIL = {   // all different, so the items do not merge
+            net.minecraft.world.item.Items.BREAD, net.minecraft.world.item.Items.APPLE, net.minecraft.world.item.Items.CARROT,
+            net.minecraft.world.item.Items.POTATO, net.minecraft.world.item.Items.BEETROOT, net.minecraft.world.item.Items.COOKIE,
+            net.minecraft.world.item.Items.MELON_SLICE, net.minecraft.world.item.Items.SWEET_BERRIES, net.minecraft.world.item.Items.GLOW_BERRIES,
+            net.minecraft.world.item.Items.PUMPKIN_PIE, net.minecraft.world.item.Items.BAKED_POTATO, net.minecraft.world.item.Items.DRIED_KELP,
+            net.minecraft.world.item.Items.HONEY_BOTTLE, net.minecraft.world.item.Items.GOLDEN_CARROT};
+
+    private static void tickStageVacPitch(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server.execute(() -> server.getPlayerList().getPlayers().getFirst().getInventory()
+                    .setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.VACPACK.get())));
+            mc.player.getInventory().setSelectedSlot(0);
+            mc.getSoundManager().addListener((sound, weighed, range) -> {
+                String id = sound.getIdentifier().toString();
+                if (id.contains("item_acquire") || id.contains("shoot_pop")) {
+                    McSlimeMod.LOGGER.info("[VacPitch] t={} play {} pitch={}", ticksInWorld, id, String.format("%.3f", sound.getPitch()));
+                }
+            });
+            setCamera(server, 0.5, groundY, 1.5, 180.0F, 10.0F);
+        }
+        if (t == 30) server.execute(() -> {   // a trail of single items straight ahead, so they arrive one by one
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < 14; i++) {
+                var it = new net.minecraft.world.entity.item.ItemEntity(level, 0.5, groundY + 0.2, -1.5 - i * 0.55,
+                        new net.minecraft.world.item.ItemStack(TRAIL[i % TRAIL.length]));
+                it.setDeltaMovement(0, 0, 0);
+                level.addFreshEntity(it);
+            }
+        });
+        if (t >= 40 && t <= 130) mc.options.keyUse.setDown(t < 130);
+        if (t == 140) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            var vac = p.getData(com.pryuan.mcslime.registry.McSlimeAttachments.VACPACK_DATA);
+            int hb = com.pryuan.mcslime.vacpack.VacHotbar.selectedHotbarIndex(p, vac);
+            p.getInventory().setItem(hb, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 16));
+            McSlimeMod.LOGGER.info("[VacPitch] volley from hotbar slot {}", hb);
+        });
+        if (t >= 150 && t < 150 + 14 * 5 && (t - 150) % 5 == 0) server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack((ServerLevel) p.level(), p);
+        });
+        if (t == 260) server.execute(() -> {   // after a pause the chain starts over
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            com.pryuan.mcslime.item.VacpackItem.shootFromVacpack((ServerLevel) p.level(), p);
+        });
+        if (t >= 280) mc.stop();
     }
 
     private static void tickStageVacSound(Minecraft mc, int t) {
@@ -5808,6 +6048,79 @@ public final class StageCaptureHelper {
             gbFpsN = 0;
         }
         if (local == GB_STEP - 20) grab(mc, "grass_blades_" + String.format("%02d", i + 1) + "_" + GB_NAMES[i] + ".png");
+    }
+
+    // ---- terrain session: swaying garden crops, MCSLIME_CAPTURE_STAGE=plant_sway
+    // A row of the 8 crops, ripe, on farmland in the Rainbow Fields; two frames 0.4 s apart show the sway, the last
+    // shot has the GPU grass off (crops back in the chunk mesh) to check the model is drawn the same.
+    private static final int PS_STEP = 200;
+    private static final String[] PS_NAMES = {"crops_eye", "crops_eye_later", "flowers_close", "crops_off"};
+    private static BlockPos psSpot;
+
+    private static void tickStagePlantSway(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "gamerule random_tick_speed 0");
+            ServerLevel level = server.overworld();
+            BlockPos g = rfrFind(level, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), 0, 72, 48, 2);
+            if (g == null) g = new BlockPos(0, 70, 72);
+            psSpot = g;
+            net.minecraft.world.level.block.Block[] crops = {
+                    com.pryuan.mcslime.registry.McSlimeBlocks.SLIME_CARROT_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.WATER_LETTUCE_CROP.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.HEART_BEET_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.OCA_OCA_CROP.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.ODD_ONION_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.SILVER_PARSNIP_CROP.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.GILDED_GINGER_CROP.get(), com.pryuan.mcslime.registry.McSlimeBlocks.TURBO_TATER_CROP.get()};
+            for (int i = 0; i < 8; i++) {
+                for (int row = 0; row < 2; row++) {   // two rows: ripe in front, one stage younger behind
+                    BlockPos soil = g.offset(i - 4, 0, row);
+                    for (int dy = 1; dy <= 9; dy++) level.setBlock(soil.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    level.setBlock(soil, net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+                    level.setBlock(soil.above(), crops[i].defaultBlockState().setValue(com.pryuan.mcslime.block.SlimeCropBlock.AGE, 3 - row), 2);
+                }
+            }
+            // a row of the islands' flowers and mushrooms (3D models) behind the crops, on grass
+            net.minecraft.world.level.block.Block[] plants = {
+                    com.pryuan.mcslime.registry.McSlimeBlocks.EV_OCHRE_POPPY.get(), com.pryuan.mcslime.registry.McSlimeBlocks.EV_SUN_DAISY.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.EV_TEAL_BELL.get(), com.pryuan.mcslime.registry.McSlimeBlocks.EMBER_SPIKE_FLOWER.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.STAR_BLOOM_FLOWER.get(), com.pryuan.mcslime.registry.McSlimeBlocks.AURORA_FLOWER.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.PB_FROST_FLOWER.get(), com.pryuan.mcslime.registry.McSlimeBlocks.MOONDEW_FLOWER.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.SS_SPIRAL_SHROOM.get(), com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get(),
+                    com.pryuan.mcslime.registry.McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get()};
+            for (int dx = -6; dx <= 6; dx++) {   // clear the meadow's plants round the plot so the camera sees it
+                for (int dz = -5; dz <= 5; dz++) {
+                    if (dz >= 0 && dz <= 1 && dx >= -4 && dx <= 3) continue;
+                    BlockPos q = g.offset(dx, 0, dz);
+                    level.setBlock(q, com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_GRASS_BLOCK.get().defaultBlockState(), 2);
+                    for (int dy = 1; dy <= 9; dy++) level.setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);   // and any tree over it
+                }
+            }
+            for (int i = 0; i < plants.length; i++) level.setBlock(g.offset(i - 5, 1, 3), plants[i].defaultBlockState(), 2);
+            McSlimeMod.LOGGER.info("[PlantSwayStage] crops at {}", g);
+        });
+        if (t < 300) return;
+        int i = (t - 300) / PS_STEP, local = (t - 300) % PS_STEP;
+        if (i >= PS_NAMES.length) {
+            if (local == 0) {
+                System.clearProperty("mcslime.grassBlades");
+                mc.stop();
+            }
+            return;
+        }
+        BlockPos s = psSpot != null ? psSpot : new BlockPos(0, 70, 72);
+        if (local == 0 || local == 40) {   // aim twice: the first teleport can land before the stage's chunks settle
+            switch (i) {
+                case 0, 1, 3 -> rfrAim(server, s.getX() - 0.5, s.getY() + 2.3, s.getZ() - 1.9, s.getX() - 0.5, s.getY() + 1.0, s.getZ() + 0.8);   // the crops, close
+                case 2 -> rfrAim(server, s.getX() - 0.5, s.getY() + 1.7, s.getZ() + 0.4, s.getX() - 0.5, s.getY() + 1.3, s.getZ() + 3.5);   // the flower row, close and low
+                default -> { }
+            }
+            if (i == 3) System.setProperty("mcslime.grassBlades", "0");
+        }
+        int at = i == 1 ? PS_STEP - 12 : PS_STEP - 20;   // shot 2: 8 ticks (0.4 s) later in its own step than shot 1
+        if (local == at) grab(mc, "plant_sway_" + String.format("%02d", i + 1) + "_" + PS_NAMES[i] + ".png");
     }
 
     // ---- terrain session: Ember Valley reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=ev_reshape

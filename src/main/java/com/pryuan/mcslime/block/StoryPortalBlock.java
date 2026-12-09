@@ -11,7 +11,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -153,6 +152,9 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         String targetDim = be.getTargetDimension();
         String targetLink = PortalNetwork.retarget(be.getLinkId(), be.getTargetLinkId());
 
+        // SR2 portal whoosh where the player leaves (heard by anyone nearby); the arrival plays where they land
+        sl.playSound(null, pos.above(), com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+
         if ("mcslime:grey_labyrinth".equals(targetDim) && LABYRINTH_TELEPORT_HOOK != null) {
             LABYRINTH_TELEPORT_HOOK.accept(sp, targetLink);
             PortalNetwork.arrived(sp, now);
@@ -190,7 +192,7 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         }
         sp.fallDistance = 0.0F;
         PortalNetwork.arrived(sp, now);
-        dest.playSound(null, destPos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.85F, 1.15F);
+        dest.playSound(null, destPos, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         dest.sendParticles(ParticleTypes.PORTAL, tx, ty + 0.8, tz, 20, 0.4, 0.6, 0.4, 0.08);
     }
 }

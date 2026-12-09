@@ -90,12 +90,6 @@
       "mcslime:slime/goldslime_sparkle"
     ]
   },
-  "entity.mcslime.gordo.aura": {
-    "subtitle": "subtitles.mcslime.gordo.aura",
-    "sounds": [
-      "mcslime:slime/gordo_echo_aura_01"
-    ]
-  },
   "entity.mcslime.gordo.burst": {
     "subtitle": "subtitles.mcslime.gordo.burst",
     "sounds": [
@@ -810,6 +804,19 @@
       "mcslime:vac/vac_sustained_01"
     ]
   },
+  "item.mcslime.vacpack.water_splash": {
+    "subtitle": "subtitles.mcslime.vacpack.water_splash",
+    "sounds": [
+      "mcslime:vac/splash_02a",
+      "mcslime:vac/splash_02b",
+      "mcslime:vac/splash_02c",
+      "mcslime:vac/splash_02d",
+      "mcslime:vac/splash_02e",
+      "mcslime:vac/splash_02f",
+      "mcslime:vac/splash_02g",
+      "mcslime:vac/splash_02h"
+    ]
+  },
   "item.mcslime.vacpack.gadget_open": {
     "subtitle": "subtitles.mcslime.vacpack.gadget_open",
     "sounds": [
@@ -1509,6 +1516,49 @@
       "mcslime:tarr/tarr_tentacle_shoot_01",
       "mcslime:tarr/tarr_tentacle_shoot_02",
       "mcslime:tarr/tarr_tentacle_shoot_03"
+    ]
+  },
+  "block.mcslime.resource_node.harvest": {
+    "subtitle": "subtitles.mcslime.resource_node.harvest",
+    "sounds": [
+      "mcslime:world/resource_ore_harvest"
+    ]
+  },
+  "block.mcslime.resource_node.reward": {
+    "subtitle": "subtitles.mcslime.resource_node.reward",
+    "sounds": [
+      "mcslime:world/resource_node_reward"
+    ]
+  },
+  "block.mcslime.crystal_spike.shatter": {
+    "subtitle": "subtitles.mcslime.crystal_spike.shatter",
+    "sounds": [
+      "mcslime:toy/hit_crystal_01",
+      "mcslime:toy/hit_crystal_02",
+      "mcslime:toy/hit_crystal_03",
+      "mcslime:toy/hit_crystal_04",
+      "mcslime:toy/hit_crystal_05",
+      "mcslime:toy/hit_crystal_06",
+      "mcslime:toy/hit_crystal_07",
+      "mcslime:toy/hit_crystal_08"
+    ]
+  },
+  "block.mcslime.geyser.boost": {
+    "subtitle": "subtitles.mcslime.geyser.boost",
+    "sounds": [
+      "mcslime:world/player_geyser_boost_01",
+      "mcslime:world/player_geyser_boost_02",
+      "mcslime:world/player_geyser_boost_03",
+      "mcslime:world/player_geyser_boost_04"
+    ]
+  },
+  "block.mcslime.hydro_turret.fire": {
+    "subtitle": "subtitles.mcslime.hydro_turret.fire",
+    "sounds": [
+      "mcslime:ranch/hydro_turret_fire_01",
+      "mcslime:ranch/hydro_turret_fire_02",
+      "mcslime:ranch/hydro_turret_fire_03",
+      "mcslime:ranch/hydro_turret_fire_04"
     ]
   },
   "block.mcslime.incinerator.burn": {

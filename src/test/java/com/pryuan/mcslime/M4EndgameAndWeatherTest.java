@@ -118,7 +118,6 @@ class M4EndgameAndWeatherTest {
     void clientBridgeNoOpsSafelyWithoutClientInit() {
         assertDoesNotThrow(() -> {
             McSlimeClientBridge.playDervishSound(null);
-            McSlimeClientBridge.tickGordoAura(null);
             McSlimeClientBridge.triggerVacpackShoot();
         });
     }
