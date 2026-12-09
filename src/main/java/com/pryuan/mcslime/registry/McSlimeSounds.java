@@ -40,8 +40,6 @@ public final class McSlimeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_GOLD_SPARKLE =
             register("entity.mcslime.gold_slime.sparkle");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_ECHO_AURA =
-            register("entity.mcslime.gordo.aura");
     public static final DeferredHolder<SoundEvent, SoundEvent> GORDO_ECHO_BURST =
             register("entity.mcslime.gordo.burst");
 
@@ -370,6 +368,20 @@ public final class McSlimeSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> INCINERATOR_BURN =
             register("block.mcslime.incinerator.burn");
+    /** SR2 resource node: the node opening, and the resources popping out. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_NODE_HARVEST =
+            register("block.mcslime.resource_node.harvest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RESOURCE_NODE_REWARD =
+            register("block.mcslime.resource_node.reward");
+    /** SR2 crystal shard shatter (Crystal slime spikes). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRYSTAL_SPIKE_SHATTER =
+            register("block.mcslime.crystal_spike.shatter");
+    /** SR2 geyser launch, when a geyser throws someone up. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEYSER_BOOST =
+            register("block.mcslime.geyser.boost");
+    /** SR2 hydro turret firing its water jet. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYDRO_TURRET_FIRE =
+            register("block.mcslime.hydro_turret.fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_OPEN =
             register("block.mcslime.refinery.open");
     public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_CRAFT =
@@ -438,6 +450,45 @@ public final class McSlimeSounds {
             register("ambient.mcslime.zone.grey_labyrinth");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_UNDERGROUND =
             register("ambient.mcslime.underground");
+
+    // --- SR2 weather: looping beds, thunder / lightning, pollen vine growth ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_WIND_LIGHT = register("weather.mcslime.wind_light");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_WIND_HEAVY = register("weather.mcslime.wind_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_RAIN_MEDIUM = register("weather.mcslime.rain_medium");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_RAIN_HEAVY = register("weather.mcslime.rain_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_SLIMERAIN = register("weather.mcslime.slimerain");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_THUNDER_FAR = register("weather.mcslime.thunder_far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_THUNDER_NEAR = register("weather.mcslime.thunder_near");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_LIGHTNING = register("weather.mcslime.lightning");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEATHER_POLLEN_GROW = register("weather.mcslime.pollen_grow");
+
+    /** SR2 zone themes keyed by {@link com.pryuan.mcslime.client.IslandZones#musicTrack}. */
+    private static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> ZONE_MUSIC = new java.util.HashMap<>();
+    static {
+        ZONE_MUSIC.put("rainbow_fields_day", register("music.mcslime.zone.rainbow_fields_day"));
+        ZONE_MUSIC.put("rainbow_fields_night", register("music.mcslime.zone.rainbow_fields_night"));
+        ZONE_MUSIC.put("ember_valley_day", register("music.mcslime.zone.ember_valley_day"));
+        ZONE_MUSIC.put("ember_valley_night", register("music.mcslime.zone.ember_valley_night"));
+        ZONE_MUSIC.put("starlight_strand_day", register("music.mcslime.zone.starlight_strand_day"));
+        ZONE_MUSIC.put("starlight_strand_night", register("music.mcslime.zone.starlight_strand_night"));
+        ZONE_MUSIC.put("powderfall_bluffs_day", register("music.mcslime.zone.powderfall_bluffs_day"));
+        ZONE_MUSIC.put("powderfall_bluffs_night", register("music.mcslime.zone.powderfall_bluffs_night"));
+        ZONE_MUSIC.put("labyrinth_hub", register("music.mcslime.zone.labyrinth_hub"));
+        ZONE_MUSIC.put("labyrinth_dream_land", register("music.mcslime.zone.labyrinth_dream_land"));
+        ZONE_MUSIC.put("labyrinth_lava_depths", register("music.mcslime.zone.labyrinth_lava_depths"));
+        ZONE_MUSIC.put("labyrinth_terrarium", register("music.mcslime.zone.labyrinth_terrarium"));
+        ZONE_MUSIC.put("labyrinth_waterworks", register("music.mcslime.zone.labyrinth_waterworks"));
+        ZONE_MUSIC.put("weather_pollen", register("music.mcslime.weather.pollen"));
+        ZONE_MUSIC.put("weather_rain", register("music.mcslime.weather.rain"));
+        ZONE_MUSIC.put("weather_thunder", register("music.mcslime.weather.thunder"));
+        ZONE_MUSIC.put("weather_wind", register("music.mcslime.weather.wind"));
+    }
+
+    /** The zone theme for a track key, or null if unknown. */
+    public static SoundEvent zoneMusic(String key) {
+        DeferredHolder<SoundEvent, SoundEvent> h = key == null ? null : ZONE_MUSIC.get(key);
+        return h == null ? null : h.get();
+    }
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(McSlimeMod.id(name)));

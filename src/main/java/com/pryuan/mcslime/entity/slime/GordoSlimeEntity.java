@@ -57,8 +57,6 @@ public class GordoSlimeEntity extends Mob {
     private static final int STRAIN_GAP_TICKS = 50;
     private int popCountdown = -1;
     private int lastStrainTick = -STRAIN_GAP_TICKS;
-    /** Client-only hook populated by McSlimeClient to manage non-overlapping spatial Gordo aura audio. */
-    public static java.util.function.Consumer<GordoSlimeEntity> CLIENT_AURA_TICK = g -> {};
     public int clientFeedAnimTicks = 0;
     private String linkId = "";
 
@@ -137,9 +135,6 @@ public class GordoSlimeEntity extends Mob {
         super.tick();
         if (this.level().isClientSide()) {
             if (clientFeedAnimTicks > 0) clientFeedAnimTicks--;
-            if (this.tickCount % 10 == 0) {
-                CLIENT_AURA_TICK.accept(this);
-            }
             if (getSpecies() == SlimeSpecies.SLOOMBER && !isPetrified()) {
                 var r = this.getRandom();
                 double sc = this.getScale();

@@ -99,13 +99,13 @@ public class TeleporterBlock extends Block {
 
         COOLDOWN_UNTIL.put(sp.getUUID(), now + 40L);
         sl.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 24, 0.4, 0.6, 0.4, 0.1);
-        sl.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.9F, 1.05F);
+        sl.playSound(null, pos.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
 
         BlockPos dest = target.pos();
         sp.teleportTo(targetLevel, dest.getX() + 0.5, dest.getY() + 1.05, dest.getZ() + 0.5,
                 Set.of(), sp.getYRot(), sp.getXRot(), false);
         targetLevel.sendParticles(ParticleTypes.PORTAL, dest.getX() + 0.5, dest.getY() + 1.0, dest.getZ() + 0.5, 24, 0.4, 0.6, 0.4, 0.1);
-        targetLevel.playSound(null, dest, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.9F, 1.15F);
+        targetLevel.playSound(null, dest.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         sp.sendOverlayMessage(Component.translatable("message.mcslime.teleporter.warped", CHANNEL_NAMES[channel]));
         return InteractionResult.SUCCESS;
     }

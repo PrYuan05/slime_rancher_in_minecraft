@@ -90,12 +90,6 @@
       "mcslime:slime/goldslime_sparkle"
     ]
   },
-  "entity.mcslime.gordo.aura": {
-    "subtitle": "subtitles.mcslime.gordo.aura",
-    "sounds": [
-      "mcslime:slime/gordo_echo_aura_01"
-    ]
-  },
   "entity.mcslime.gordo.burst": {
     "subtitle": "subtitles.mcslime.gordo.burst",
     "sounds": [
@@ -1511,6 +1505,49 @@
       "mcslime:tarr/tarr_tentacle_shoot_03"
     ]
   },
+  "block.mcslime.resource_node.harvest": {
+    "subtitle": "subtitles.mcslime.resource_node.harvest",
+    "sounds": [
+      "mcslime:world/resource_ore_harvest"
+    ]
+  },
+  "block.mcslime.resource_node.reward": {
+    "subtitle": "subtitles.mcslime.resource_node.reward",
+    "sounds": [
+      "mcslime:world/resource_node_reward"
+    ]
+  },
+  "block.mcslime.crystal_spike.shatter": {
+    "subtitle": "subtitles.mcslime.crystal_spike.shatter",
+    "sounds": [
+      "mcslime:toy/hit_crystal_01",
+      "mcslime:toy/hit_crystal_02",
+      "mcslime:toy/hit_crystal_03",
+      "mcslime:toy/hit_crystal_04",
+      "mcslime:toy/hit_crystal_05",
+      "mcslime:toy/hit_crystal_06",
+      "mcslime:toy/hit_crystal_07",
+      "mcslime:toy/hit_crystal_08"
+    ]
+  },
+  "block.mcslime.geyser.boost": {
+    "subtitle": "subtitles.mcslime.geyser.boost",
+    "sounds": [
+      "mcslime:world/player_geyser_boost_01",
+      "mcslime:world/player_geyser_boost_02",
+      "mcslime:world/player_geyser_boost_03",
+      "mcslime:world/player_geyser_boost_04"
+    ]
+  },
+  "block.mcslime.hydro_turret.fire": {
+    "subtitle": "subtitles.mcslime.hydro_turret.fire",
+    "sounds": [
+      "mcslime:ranch/hydro_turret_fire_01",
+      "mcslime:ranch/hydro_turret_fire_02",
+      "mcslime:ranch/hydro_turret_fire_03",
+      "mcslime:ranch/hydro_turret_fire_04"
+    ]
+  },
   "block.mcslime.incinerator.burn": {
     "subtitle": "subtitles.mcslime.incinerator.burn",
     "sounds": [
@@ -2029,6 +2066,256 @@
     "sounds": [
       {
         "name": "mcslime:ambient/underground",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.rainbow_fields_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_rainbow_fields_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.rainbow_fields_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_rainbow_fields_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.ember_valley_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_ember_valley_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.ember_valley_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_ember_valley_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.starlight_strand_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_starlight_strand_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.starlight_strand_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_starlight_strand_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.powderfall_bluffs_day": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_powderfall_bluffs_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.powderfall_bluffs_night": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_powderfall_bluffs_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_hub": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_hub",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_dream_land": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_dream_land",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_lava_depths": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_lava_depths",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_terrarium": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_terrarium",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.zone.labyrinth_waterworks": {
+    "sounds": [
+      {
+        "name": "mcslime:music/zone_labyrinth_waterworks",
+        "stream": true
+      }
+    ]
+  },
+  "weather.mcslime.wind_light": {
+    "sounds": [
+      {
+        "name": "mcslime:weather/wind_light",
+        "stream": true
+      }
+    ]
+  },
+  "weather.mcslime.wind_heavy": {
+    "sounds": [
+      {
+        "name": "mcslime:weather/wind_heavy",
+        "stream": true
+      }
+    ]
+  },
+  "weather.mcslime.rain_medium": {
+    "sounds": [
+      {
+        "name": "mcslime:weather/rain_medium",
+        "stream": true
+      }
+    ]
+  },
+  "weather.mcslime.rain_heavy": {
+    "sounds": [
+      {
+        "name": "mcslime:weather/rain_heavy",
+        "stream": true
+      }
+    ]
+  },
+  "weather.mcslime.slimerain": {
+    "sounds": [
+      {
+        "name": "mcslime:weather/slimerain",
+        "stream": true
+      }
+    ]
+  },
+  "weather.mcslime.thunder_far": {
+    "subtitle": "subtitles.mcslime.weather.thunder",
+    "sounds": [
+      {
+        "name": "mcslime:weather/thunder_light_1"
+      },
+      {
+        "name": "mcslime:weather/thunder_light_2"
+      },
+      {
+        "name": "mcslime:weather/thunder_light_3"
+      },
+      {
+        "name": "mcslime:weather/thunder_light_4"
+      },
+      {
+        "name": "mcslime:weather/thunder_light_5"
+      },
+      {
+        "name": "mcslime:weather/thunder_light_6"
+      }
+    ]
+  },
+  "weather.mcslime.thunder_near": {
+    "subtitle": "subtitles.mcslime.weather.thunder",
+    "sounds": [
+      {
+        "name": "mcslime:weather/thunder_heavy_1"
+      },
+      {
+        "name": "mcslime:weather/thunder_heavy_2"
+      },
+      {
+        "name": "mcslime:weather/thunder_heavy_3"
+      },
+      {
+        "name": "mcslime:weather/thunder_heavy_4"
+      },
+      {
+        "name": "mcslime:weather/thunder_heavy_5"
+      },
+      {
+        "name": "mcslime:weather/thunder_heavy_6"
+      }
+    ]
+  },
+  "weather.mcslime.lightning": {
+    "subtitle": "subtitles.mcslime.weather.lightning",
+    "sounds": [
+      {
+        "name": "mcslime:weather/lightning_1"
+      },
+      {
+        "name": "mcslime:weather/lightning_2"
+      },
+      {
+        "name": "mcslime:weather/lightning_3"
+      },
+      {
+        "name": "mcslime:weather/lightning_4"
+      },
+      {
+        "name": "mcslime:weather/lightning_5"
+      }
+    ]
+  },
+  "weather.mcslime.pollen_grow": {
+    "subtitle": "subtitles.mcslime.weather.pollen_grow",
+    "sounds": [
+      {
+        "name": "mcslime:weather/pollen_grow"
+      }
+    ]
+  },
+  "music.mcslime.weather.pollen": {
+    "sounds": [
+      {
+        "name": "mcslime:music/weather_pollen",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.weather.rain": {
+    "sounds": [
+      {
+        "name": "mcslime:music/weather_rain",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.weather.thunder": {
+    "sounds": [
+      {
+        "name": "mcslime:music/weather_thunder",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.weather.wind": {
+    "sounds": [
+      {
+        "name": "mcslime:music/weather_wind",
         "stream": true
       }
     ]

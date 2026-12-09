@@ -104,6 +104,10 @@ public class McSlimeClient {
                         com.pryuan.mcslime.client.render.PlortOutlineSpecialRenderer.Unbaked.MAP_CODEC);
         });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
+        NeoForge.EVENT_BUS.addListener(WeatherAudioClient::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
@@ -112,10 +116,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
         com.pryuan.mcslime.McSlimeClientBridge.install(
                 DervishCycloneSound::playFor,
-                GordoAuraSound::tickFor,
                 VacpackHandAnimator::triggerShoot);
         com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = com.pryuan.mcslime.McSlimeClientBridge::playDervishSound;
-        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.CLIENT_AURA_TICK = com.pryuan.mcslime.McSlimeClientBridge::tickGordoAura;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onComputeFogColor);
@@ -287,6 +289,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.render.IncineratorRenderer::new
         );
         event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.TREASURE_POD.get(),
+                com.pryuan.mcslime.client.render.TreasurePodRenderer::new
+        );
+        event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.SILO.get(),
                 com.pryuan.mcslime.client.render.SiloRenderer::new
         );
@@ -374,7 +380,10 @@ public class McSlimeClient {
         invokeDevCaptureIfEnabled(mc);
         VacpackHandAnimator.onClientTick();
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
+        WeatherSkyClient.onClientTick();
+        WeatherAudioClient.onClientTick();
         ZoneAmbienceClient.onClientTick();
+        ZoneMusicClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
