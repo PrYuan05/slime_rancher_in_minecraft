@@ -260,6 +260,8 @@ public final class StageCaptureHelper {
             tickStageGordoSound(mc, server, t);
         } else if ("review_pod".equals(CAPTURE_STAGE)) {
             tickStageTreasurePod(mc, server, t);
+        } else if ("review_teleport".equals(CAPTURE_STAGE)) {
+            tickStageTeleport(mc, server, t);
         } else if ("review_vacsound".equals(CAPTURE_STAGE)) {
             tickStageVacSound(mc, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -2173,6 +2175,57 @@ public final class StageCaptureHelper {
     }
 
     private static BlockPos stagePod = null;
+    private static BlockPos stageHome = null;
+
+    /**
+     * Portal travel sounds: a linked teleporter pair, a story portal into the Grey Labyrinth and one back out; logs
+     * every portal / teleporter sound the client plays with the stage tick. -> MCSLIME_CAPTURE_STAGE=review_teleport
+     */
+    private static void tickStageTeleport(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.contains("portal") || id.contains("teleport")) {
+                McSlimeMod.LOGGER.info("[Teleport] t={} play {} vol={} at {} {} {}", ticksInWorld, id, sound.getVolume(),
+                        (int) sound.getX(), (int) sound.getY(), (int) sound.getZ());
+            }
+        });
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        if (t == 100) run.accept((sp, sl) -> {   // teleporter pair, 30 blocks apart, same channel
+            stageHome = sp.blockPosition();
+            BlockPos a = sp.blockPosition().south(2), b = a.east(30);
+            var data = com.pryuan.mcslime.ranch.TeleporterSavedData.get(sl);
+            for (BlockPos p : new BlockPos[]{a, b}) {
+                sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+                data.register(0, sl.dimension().identifier().toString(), p);
+            }
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(a), net.minecraft.core.Direction.UP, a, false);
+            var r = sl.getBlockState(a).useWithoutItem(sl, sp, hit);
+            McSlimeMod.LOGGER.info("[Teleport] t={} teleporter use -> {} now at {}", ticksInWorld, r, sp.blockPosition());
+        });
+        if (t == 220) run.accept((sp, sl) -> {   // story portal into the Grey Labyrinth
+            BlockPos p = sp.blockPosition().north(2);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get().defaultBlockState(), 3);
+            if (sl.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                be.configure("stage_out", "", "", "mcslime:grey_labyrinth", BlockPos.ZERO);
+                com.pryuan.mcslime.block.StoryPortalBlock.send(sl, p, be, sp);
+            }
+            McSlimeMod.LOGGER.info("[Teleport] t={} story portal -> {} {}", ticksInWorld, sp.level().dimension().identifier(), sp.blockPosition());
+        });
+        if (t == 400) run.accept((sp, sl) -> {   // and a story portal back to the overworld
+            BlockPos p = sp.blockPosition().north(2);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get().defaultBlockState(), 3);
+            if (sl.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                be.configure("stage_back", "", "", "minecraft:overworld", stageHome == null ? BlockPos.ZERO.atY(80) : stageHome);
+                com.pryuan.mcslime.block.StoryPortalBlock.send(sl, p, be, sp);
+            }
+            McSlimeMod.LOGGER.info("[Teleport] t={} story portal -> {} {}", ticksInWorld, sp.level().dimension().identifier(), sp.blockPosition());
+        });
+        if (t >= 560) mc.stop();
+    }
+
     private static final int POD_OPEN_AT = 120;
     private static final int[] POD_SHOTS = {-5, 4, 20, 40, 52, 58, 61, 64, 72};
 
