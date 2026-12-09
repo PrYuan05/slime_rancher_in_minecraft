@@ -60,6 +60,55 @@ void main() {
     float grow = clamp((keep - Color.a) * 14.0, 0.0, 1.0) * (1.0 - smoothstep(RADIUS - 3.0, RADIUS, dist));
 
     vec2 wp = Position.xz + SECTION_PHASE.xz;
+
+    if (UV0.x < 0.0) {
+        // GPU plant part (FlowerPatches.java). Stem: UV0.x = -(10 + height); petal: UV0.x = -(offset + length).
+        // UV0.y packs yaw + 8 * (height * 100) + 1024 * third, third = stem width (1/100 block) or petal tilt in
+        // degrees (+200: darken the underside). All parts of one plant share the root, so they sway together; the
+        // stalk leans straight, so a petal at height y rides the stalk at y.
+        float third = floor(UV0.y / 1024.0);
+        float rest = UV0.y - third * 1024.0;
+        float hq = floor(rest / 8.0);
+        float fyaw = rest - hq * 8.0;
+        float baseH = hq / 100.0 * grow;
+        vec2 fdir = vec2(cos(fyaw), sin(fyaw));
+        vec2 fside = vec2(-fdir.y, fdir.x);
+        vec2 wdir = vec2(0.83, 0.557);
+        float fband = sin(dot(wp, wdir) * 0.31 - TIME * 1.3) * 0.5 + 0.5;
+        vec2 fsway = (wdir * (0.03 + 0.10 * fband * fband)
+                + vec2(-wdir.y, wdir.x) * sin(TIME * 2.6 + hash12(wp * 7.7) * 6.2832) * 0.04) * WIND;
+        vec3 fpos;
+        float fg;
+        float flag = 1.0;
+        if (UV0.x <= -10.0) {   // stem: a tapering ribbon, leaning with the wind
+            float h = (-UV0.x - 10.0) * grow;
+            float y = t * h;
+            float w = (third > 0.0 ? third / 100.0 : 0.05) * (1.0 - 0.35 * t) * grow;
+            vec2 off = fsway * y;
+            fpos = root + vec3(off.x + fside.x * side * w * 0.5, y, off.y + fside.y * side * w * 0.5);
+            fg = mix(0.78, 1.0, t);
+        } else {                 // petal: a rounded leaf from a point on (or beside) the stalk, tilted, tip curling up
+            float offI = floor(-UV0.x);
+            float L = (-UV0.x - offI) * grow;
+            float tiltDeg = third;
+            if (tiltDeg > 100.0) { tiltDeg -= 200.0; flag = 0.5; }
+            float tilt = radians(tiltDeg);
+            vec2 centre = offI > 0.5 ? vec2(cos(offI * 0.785398), sin(offI * 0.785398)) * 0.1 * grow : vec2(0.0);
+            vec2 off = centre + fsway * baseH;
+            float along = cos(tilt) * t * L;
+            float up = baseH + sin(tilt) * t * L + 0.3 * t * t * L;
+            float w = L * 0.66 * LEVEL_W[lv];
+            fpos = root + vec3(off.x + fdir.x * along + fside.x * side * w * 0.5, up,
+                    off.y + fdir.y * along + fside.y * side * w * 0.5);
+            fg = mix(0.8, 1.06, t);
+        }
+        gl_Position = ProjMat * ModelViewMat * vec4(fpos, 1.0);
+        sphericalVertexDistance = fog_spherical_distance(fpos);
+        cylindricalVertexDistance = fog_cylindrical_distance(fpos);
+        vertexColor = vec4(min(Color.rgb * fg, vec3(1.0)), flag) * sample_lightmap(Sampler2, UV2);
+        return;
+    }
+
     float r1 = hash12(wp * 13.7 + Color.a * 7.1);
     float r2 = hash12(wp.yx * 9.3 + 3.7);
 

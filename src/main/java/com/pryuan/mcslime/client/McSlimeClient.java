@@ -134,6 +134,14 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // garden crops sway a little in the wind (same scan / upload / draw stages as the grass blades)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onModifyBakingResult);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onAddSectionGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onLevelUnload);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {

@@ -1,0 +1,333 @@
+package com.pryuan.mcslime.client.render.grass;
+
+import com.pryuan.mcslime.block.MoondewFlowerBlock;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import java.nio.ByteBuffer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * GPU flowers and mushrooms, drawn by the grass-blade pipeline (grass_blades.vsh, the {@code UV0.x < 0} branch).
+ * Each plant block becomes a small patch (user: GPU版可以不用單株) shaped after the plant board
+ * (build/previews/plant_reference_board.png, user 2026-12-10: 照參考板做): an SR2 card for the look, a vanilla flower
+ * for the build, and a fixed size in blocks. Plant heights below are whole heights, ground to the top of the head.
+ *
+ * <p>Instance kinds (one instance = one tapered ribbon):
+ * <ul>
+ *   <li>stem: {@code UV0.x = -(10 + height)}, {@code UV0.y = pack(yaw, height, width in 1/100 block)};</li>
+ *   <li>petal: {@code UV0.x = -(offset + length)}, {@code UV0.y = pack(yaw, base height, tilt)}: a rounded leaf from a
+ *       point {@code offset} (0 = on the stem, 1..8 = 0.1 block towards 45° * offset) out along yaw, tilted up by tilt
+ *       degrees (negative droops); tilt + 200 also darkens its underside (mushroom gills);</li>
+ *   <li>leaf: an ordinary grass blade (UV0.x > 0).</li>
+ * </ul>
+ * Every part of one plant has the same root, so the wind moves them together.
+ */
+final class FlowerPatches {
+    private FlowerPatches() {}
+
+    /** Blocks drawn as GPU plants; the order is {@link #BASE_MAT}. */
+    static Block[] blocks() {
+        return new Block[]{McSlimeBlocks.EV_OCHRE_POPPY.get(), McSlimeBlocks.EV_SUN_DAISY.get(), McSlimeBlocks.EMBER_SPIKE_FLOWER.get(),
+                McSlimeBlocks.STAR_BLOOM_FLOWER.get(), McSlimeBlocks.AURORA_FLOWER.get(), McSlimeBlocks.PB_FROST_FLOWER.get(),
+                McSlimeBlocks.EV_TEAL_BELL.get(), McSlimeBlocks.MOONDEW_FLOWER.get(), McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get(),
+                McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get(), McSlimeBlocks.SS_SPIRAL_SHROOM.get()};
+    }
+
+    static final int MAT0 = 16;
+    private static final int POPPY = 16, DAISY = 17, EMBER = 18, STAR = 19, AURORA = 20, FROST = 21, BELL = 22,
+            MOONDEW_BUD = 23, MOONDEW_OPEN = 24, MOONDEW_SPENT = 25, GLOW_BLUE = 26, GLOW_PINK = 27, SPIRAL = 28;
+    private static final int[] BASE_MAT = {POPPY, DAISY, EMBER, STAR, AURORA, FROST, BELL, MOONDEW_BUD, GLOW_BLUE, GLOW_PINK, SPIRAL};
+
+    /** The material for block index {@code index} of {@link #blocks()} in this state (the moondew has three looks). */
+    static int material(int index, BlockState state) {
+        int mat = BASE_MAT[index];
+        if (mat == MOONDEW_BUD && state.getValue(MoondewFlowerBlock.OPEN)) {
+            return state.getValue(MoondewFlowerBlock.NECTAR) ? MOONDEW_OPEN : MOONDEW_SPENT;
+        }
+        return mat;
+    }
+
+    /** How many instances {@link #write} puts down for this block. */
+    static int count(int mat, int wx, int wy, int wz) {
+        Sink s = new Sink(null, 0, 0, 0, (short) 0, (short) 0);
+        emit(s, mat, wx, wy, wz);
+        return s.n;
+    }
+
+    static void write(ByteBuffer data, int mat, int lx, int ly, int lz, int wx, int wy, int wz, short lu, short lv) {
+        emit(new Sink(data, lx, ly, lz, lu, lv), mat, wx, wy, wz);
+    }
+
+    // ------------------------------------------------------------------------------------------------ writing
+
+    private static final class Sink {
+        final ByteBuffer data;
+        final int lx, ly, lz;
+        final short lu, lv;
+        int n;
+        // the plant being written
+        float x, z, k, rank, spin;
+
+        Sink(ByteBuffer data, int lx, int ly, int lz, short lu, short lv) {
+            this.data = data;
+            this.lx = lx;
+            this.ly = ly;
+            this.lz = lz;
+            this.lu = lu;
+            this.lv = lv;
+        }
+
+        void plant(float fx, float fz, float k, float rank, float spin) {
+            this.x = lx + fx;
+            this.z = lz + fz;
+            this.k = k;
+            this.rank = rank;
+            this.spin = spin;
+        }
+
+        void put(int rgb, float shade, float u, float v) {
+            n++;
+            if (data == null) return;
+            float kk = k * shade;
+            data.putFloat(x).putFloat(ly).putFloat(z);
+            data.put((byte) c255(((rgb >> 16) & 0xFF) * kk)).put((byte) c255(((rgb >> 8) & 0xFF) * kk))
+                    .put((byte) c255((rgb & 0xFF) * kk)).put((byte) Math.min(255, (int) (rank * 255.0F)));
+            data.putFloat(u).putFloat(v);
+            data.putShort(lu).putShort(lv);
+        }
+
+        void stem(int rgb, float h, int widthCm, float yaw) {
+            put(rgb, 1.0F, -(10.0F + h), pack(yaw, h, widthCm));
+        }
+
+        /** Two crossed stems, so a thick stalk never vanishes edge-on. */
+        void stalk(int rgb, float h, int widthCm) {
+            stem(rgb, h, widthCm, spin);
+            stem(rgb, h, widthCm, spin + (float) (Math.PI / 2.0));
+        }
+
+        void petal(int rgb, float shade, float len, float yaw, float baseH, int tilt, int offset, boolean darkUnder) {
+            put(rgb, shade, -(offset + Math.min(len, 0.99F)), pack(yaw, baseH, tilt + (darkUnder ? 200 : 0)));
+        }
+
+        /** n petals evenly round, colours alternating a / b. */
+        void ring(int a, int b, int n, float len, float baseH, int tilt, float turn, int offset, boolean darkUnder) {
+            for (int p = 0; p < n; p++) {
+                float yaw = spin + (p + turn) * (float) (Math.PI * 2.0) / n;
+                petal((p & 1) == 0 ? a : b, 1.0F, len, yaw, baseH, tilt, offset, darkUnder);
+            }
+        }
+
+        void leaves(int rgb, int n, float len) {
+            for (int l = 0; l < n; l++) {
+                put(rgb, 1.05F, len * (0.85F + 0.3F * ((l * 37 % 10) / 10.0F)), spin + l * (float) (Math.PI * 2.0) / n + 0.6F);
+            }
+        }
+    }
+
+    private static float pack(float yaw, float h, int third) {
+        float y = (float) ((yaw % (Math.PI * 2.0) + Math.PI * 2.0) % (Math.PI * 2.0));
+        return y + 8.0F * Math.round(h * 100.0F) + 1024.0F * third;
+    }
+
+    /** Offset index (1..8) nearest to this direction. */
+    private static int dirIndex(float yaw) {
+        int i = Math.round(yaw / (float) (Math.PI / 4.0)) % 8;
+        if (i < 0) i += 8;
+        return i == 0 ? 8 : i;
+    }
+
+    private static float dirYaw(int index) {
+        return index * (float) (Math.PI / 4.0);
+    }
+
+    /** Positions of n plants in a patch: one near the middle, the rest round it. */
+    private static float[] spot(int f, int n, long h) {
+        if (f == 0) return new float[]{0.5F + (unit(h, 0) - 0.5F) * 0.12F, 0.5F + (unit(h, 1) - 0.5F) * 0.12F};
+        float ang = (f - 1) * (float) (Math.PI * 2.0) / (n - 1) + (unit(h, 0) - 0.5F) * 0.9F;
+        float r = 0.22F + 0.10F * unit(h, 1);
+        return new float[]{0.5F + (float) Math.cos(ang) * r, 0.5F + (float) Math.sin(ang) * r};
+    }
+
+    private static void emit(Sink s, int mat, int wx, int wy, int wz) {
+        int n = switch (mat) {
+            case STAR -> 5;
+            case POPPY, AURORA, GLOW_BLUE, GLOW_PINK -> 4;
+            case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT -> 1;
+            case SPIRAL -> 2;
+            default -> 3;
+        };
+        for (int f = 0; f < n; f++) {
+            long h = mix(wx, wy, wz, 50_000 + f * 97);
+            float[] p = n == 1 ? new float[]{0.5F, 0.5F} : spot(f, n, h);
+            float r = f == 0 ? 0.7F + 0.3F * unit(h, 2) : unit(h, 2);   // the middle plant is among the tallest
+            s.plant(p[0], p[1], 0.92F + 0.13F * unit(h, 3), unit(h, 4), unit(h, 5) * (float) (Math.PI * 2.0));
+            switch (mat) {
+                case POPPY -> poppy(s, r);
+                case DAISY -> daisy(s, r);
+                case EMBER -> ember(s, r);
+                case STAR -> star(s, r);
+                case AURORA -> aurora(s, r);
+                case FROST -> frost(s, r);
+                case BELL -> bell(s, r, h);
+                case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT -> moondew(s, mat, r);
+                case GLOW_BLUE -> glow(s, r, f, 0x3890F8, 0x50A8FF, 0xB8FCFF, 0x17407A);
+                case GLOW_PINK -> glow(s, r, f, 0xF468B2, 0xFF80CA, 0xFFE6FE, 0x7A2A58);
+                default -> spiral(s, r, h);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the plants
+
+    /** Ochre poppy (vanilla poppy, SR2 overgrown poppy): 0.45–0.65 tall, a deep 0.32 cup round a dark eye. */
+    private static void poppy(Sink s, float r) {
+        float h = 0.24F + 0.20F * r;
+        s.stem(0x6F7A32, h, 0, s.spin);
+        s.leaves(0x6F7A32, 2, 0.15F);
+        s.ring(0xDBA543, 0xE8B850, 5, 0.20F, h, 48, 0.0F, 0, false);
+        s.ring(0xF5D66B, 0xF5D66B, 5, 0.15F, h, 68, 0.5F, 0, false);
+        s.ring(0x5A2A1A, 0x6E3420, 3, 0.05F, h, 60, 0.0F, 0, false);
+    }
+
+    /** Sun daisy (vanilla oxeye daisy, SR2 orange daisy): 0.55–0.80 tall, a flat 0.40 ring of 12 thin petals. */
+    private static void daisy(Sink s, float r) {
+        float h = 0.45F + 0.25F * r;
+        s.stem(0x6F7A32, h, 0, s.spin);
+        s.leaves(0x6F7A32, 3, 0.16F);
+        s.ring(0xE5C946, 0xCFA227, 12, 0.20F, h, 12, 0.0F, 0, false);
+        s.ring(0xC8701E, 0xB0601A, 6, 0.06F, h, 35, 0.0F, 0, false);
+    }
+
+    /** Ember spike (vanilla torchflower, SR2 magma flame plant): 0.55–0.75 tall, upright flame petals, 0.30 wide. */
+    private static void ember(Sink s, float r) {
+        float h = 0.36F + 0.18F * r;
+        s.stem(0x74361A, h, 0, s.spin);
+        s.leaves(0x8A4A22, 2, 0.14F);
+        s.ring(0xFF7030, 0xFF8A40, 6, 0.18F, h, 62, 0.0F, 0, false);
+        s.ring(0xFFA050, 0xFFB860, 5, 0.17F, h, 80, 0.5F, 0, false);
+        s.ring(0xFFEC64, 0xFFF090, 3, 0.07F, h, 75, 0.0F, 0, false);
+    }
+
+    /** Star bloom (vanilla azure bluet, SR2 star flower): 0.35–0.50 tall, five flat pointed petals 0.35 across. */
+    private static void star(Sink s, float r) {
+        float h = 0.29F + 0.14F * r;
+        s.stem(0x28906E, h, 0, s.spin);
+        s.leaves(0x28906E, 2, 0.12F);
+        s.ring(0xF686FF, 0xF9A8FF, 5, 0.18F, h, 10, 0.0F, 0, false);
+        s.ring(0xFFF888, 0xFFF888, 3, 0.045F, h, 60, 0.0F, 0, false);
+    }
+
+    /** Aurora (vanilla cornflower, SR2 round flower with a star eye): 0.40–0.55 tall, 0.32 across, two rings. */
+    private static void aurora(Sink s, float r) {
+        float h = 0.32F + 0.14F * r;
+        s.stem(0x2CA0A4, h, 0, s.spin);
+        s.leaves(0x2CA0A4, 2, 0.13F);
+        s.ring(0x6EF2FF, 0x9AF6FF, 5, 0.17F, h, 20, 0.0F, 0, false);
+        s.ring(0xE6B4FF, 0xF0CCFF, 5, 0.08F, h + 0.01F, 30, 0.5F, 0, false);
+    }
+
+    /** Frost flower (vanilla allium, SR2 snow-puff stalk): 0.60–0.85 tall, three 0.15 snowballs up the stalk. */
+    private static void frost(Sink s, float r) {
+        float h = 0.53F + 0.22F * r;
+        s.stem(0x4D7987, h, 0, s.spin);
+        s.leaves(0x4D7987, 2, 0.14F);
+        puff(s, h, 0);
+        int d = dirIndex(s.spin);
+        int[] sides = {d, (d + 3) % 8 + 1};
+        float[] at = {h - 0.17F, h - 0.30F};
+        for (int i = 0; i < 2; i++) {   // a short branch up to each side puff
+            s.petal(0x4D7987, 1.0F, 0.12F, dirYaw(sides[i]), at[i] - 0.10F, 40, 0, false);
+            puff(s, at[i], sides[i]);
+        }
+    }
+
+    private static void puff(Sink s, float h, int offset) {
+        s.ring(0xC9F2FF, 0xE8FBFF, 5, 0.075F, h, 35, 0.0F, offset, false);
+        s.ring(0xE8FBFF, 0xF4FDFF, 3, 0.06F, h, 80, 0.3F, offset, false);
+        s.ring(0x8FE4FF, 0xA9EAFF, 4, 0.06F, h, -40, 0.6F, offset, false);
+    }
+
+    /** Teal bell (vanilla lily of the valley, SR2 bud sprig): 0.50–0.70 tall, bells 0.10 wide hanging off arching sprigs. */
+    private static void bell(Sink s, float r, long hash) {
+        float h = 0.50F + 0.20F * r;
+        s.stem(0x6F7A32, h, 0, s.spin);
+        s.leaves(0x8F9A44, 3, 0.17F);
+        int d = dirIndex(s.spin);
+        int bells = 2 + (unit(hash, 6) > 0.5F ? 1 : 0);
+        for (int i = 0; i < bells; i++) {
+            int side = (d + i * 3 - 1) % 8 + 1;
+            float at = h - 0.05F - i * 0.13F;
+            s.petal(0x6F7A32, 1.0F, 0.12F, dirYaw(side), at - 0.06F, 25, 0, false);   // the sprig arching out
+            s.ring(0x36AEA1, 0x54CDB6, 5, 0.075F, at, -72, 0.0F, side, true);       // the bell, hanging
+            s.ring(0x7AEBCD, 0x7AEBCD, 2, 0.03F, at, 60, 0.0F, side, false);        // its cap
+        }
+    }
+
+    /** Moondew (vanilla torchflower crop, SR2 five-lobed moondew): one plant 0.70–0.90 tall; bud, open 0.45, spent. */
+    private static void moondew(Sink s, int mat, float r) {
+        float h = 0.58F + 0.12F * r;
+        s.stem(0x3F8A57, h, 4, s.spin);
+        s.stem(0x2E6E4A, h, 4, s.spin + (float) (Math.PI / 2.0));
+        s.leaves(0x7CC27A, 3, 0.22F);
+        s.leaves(0x5BA866, 2, 0.15F);
+        switch (mat) {
+            case MOONDEW_OPEN -> {
+                s.ring(0xF2F1FA, 0xB9C6EC, 5, 0.24F, h, 25, 0.0F, 0, true);
+                s.ring(0x6E7FCC, 0x8A98D8, 5, 0.12F, h, 55, 0.5F, 0, false);
+                s.ring(0xC8F7EE, 0xC8F7EE, 3, 0.05F, h, 70, 0.0F, 0, false);
+            }
+            case MOONDEW_SPENT -> {
+                s.ring(0xA0A3BE, 0x6E6E94, 5, 0.17F, h, -55, 0.0F, 0, true);
+                s.ring(0xCCCBD6, 0xA0A3BE, 3, 0.07F, h, 70, 0.0F, 0, false);
+            }
+            default -> {   // the closed bud
+                s.ring(0x6A62B8, 0x433C8C, 5, 0.16F, h, 80, 0.0F, 0, false);
+                s.ring(0xA8A0DE, 0x7F76C8, 3, 0.13F, h, 86, 0.5F, 0, false);
+            }
+        }
+    }
+
+    /** Glow mushroom (vanilla red mushroom, SR2 ringed caps): 3–4 caps of different sizes, 0.25–0.45 wide. */
+    private static void glow(Sink s, float r, int f, int cap, int cap2, int top, int gills) {
+        float size = f == 0 ? 1.0F : 0.55F + 0.35F * r;
+        float h = (0.18F + 0.22F * size) * (0.9F + 0.2F * r);
+        float rad = 0.125F + 0.10F * size;
+        s.stalk(0xE4E8F0, h, 6 + Math.round(3 * size));
+        s.ring(cap, cap2, 12, rad, h, -26, 0.0F, 0, true);   // 12 petals close into a round cap
+        s.ring(cap2, top, 4, rad * 0.55F, h + 0.015F, 6, 0.5F, 0, true);
+        s.ring(top, top, 3, 0.035F, h + 0.03F, 0, 0.25F, 0, false);   // pale spots on the crown
+    }
+
+    /** Spiral shroom (vanilla warped fungus, SR2 overgrown caps): 0.60–0.90 tall, three tiers 0.45 -> 0.20 winding up. */
+    private static void spiral(Sink s, float r, long hash) {
+        float h = 0.58F + 0.28F * r;
+        s.stalk(0xEFE6F6, h, 7);
+        int d = dirIndex(s.spin);
+        float[] at = {h * 0.40F, h * 0.70F, h};
+        float[] rad = {0.225F, 0.15F, 0.10F};
+        int[] off = {d, (d + 2) % 8 + 1, 0};
+        for (int t = 0; t < 3; t++) {
+            s.ring(0x7242A7, 0x9B60C7, 11, rad[t], at[t], -14, t * 0.3F, off[t], true);
+            s.ring(0xC686E6, 0x9B60C7, 4, rad[t] * 0.5F, at[t] + 0.012F, 8, 0.5F, off[t], true);
+        }
+        s.ring(0xF2B6DC, 0xEFE6F6, 3, 0.05F, h + 0.02F, 75, 0.0F, 0, false);   // the curled tip
+    }
+
+    // ------------------------------------------------------------------------------------------------ helpers
+
+    private static long mix(int x, int y, int z, int b) {
+        long h = x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ z * 0x165667B19E3779F9L ^ b * 0xD6E8FEB86659FD93L;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return h ^ (h >>> 31);
+    }
+
+    private static float unit(long h, int slot) {
+        return (int) ((h >>> (slot * 9)) & 511) / 512.0F;
+    }
+
+    private static int c255(float v) {
+        return Math.max(0, Math.min(255, Math.round(v)));
+    }
+}

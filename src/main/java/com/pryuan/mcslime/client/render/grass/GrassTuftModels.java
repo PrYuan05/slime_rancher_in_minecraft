@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 
 /**
- * Rainbow short and tall grass become tufts of GPU grass blades ({@link GrassBladeRenderer}). While the blades are on,
+ * Rainbow short and tall grass, and the other islands' grass tufts, become tufts of GPU grass blades ({@link GrassBladeRenderer}). While the blades are on,
  * these wrappers leave the plants' crossed sprites out of the chunk mesh; with the blades off (config or
  * {@code MCSLIME_GRASS_BLADES=0}) they draw the original sprites, so the plants never go missing. Toggling rebuilds
  * the chunk meshes ({@link GrassBladeRenderer}).
@@ -30,7 +30,12 @@ public final class GrassTuftModels {
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
         int wrapped = 0;
-        for (Block block : new Block[]{McSlimeBlocks.RAINBOW_SHORT_GRASS.get(), McSlimeBlocks.RAINBOW_TALL_GRASS.get()}) {
+        java.util.List<Block> plants = new java.util.ArrayList<>(List.of(McSlimeBlocks.RAINBOW_SHORT_GRASS.get(), McSlimeBlocks.RAINBOW_TALL_GRASS.get()));
+        plants.addAll(List.of(GrassBladeRenderer.isleTuftBlocks()));   // Ember Valley / Starlight tufts too
+        plants.addAll(List.of(GrassBladeRenderer.vanillaShortPlants()));   // vanilla grass and ferns (Labyrinth, Powderfall)
+        plants.addAll(List.of(GrassBladeRenderer.vanillaTallPlants()));
+        plants.addAll(List.of(GrassBladeRenderer.flowerBlocks()));   // GPU flower patches
+        for (Block block : plants) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 BlockStateModel original = models.get(state);
                 if (original == null || original instanceof HiddenWhileTufted) continue;
