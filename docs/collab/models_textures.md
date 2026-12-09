@@ -434,3 +434,92 @@
   - `plort_collector`、`auto_feeder`、`slime_music_box` 這三張只剩 `part=single` 在用，而這個狀態只能用指令放出來。
 - 對照圖：[`models_review/ssbrush_round/c_list/`](models_review/ssbrush_round/c_list/)。
 - 測試：單元測試 84/85、GameTest 35/36，失敗的是同樣兩個地形測試。
+
+## 地形 30 張貼圖重繪（2026-12-09，使用者：「開始做地形那 30 張貼圖」「如果該方塊有可能有頂面也要注意」）
+
+- 腳本：[`docs/art_spec_v7/terrain/repaint_terrain_30.py`](../art_spec_v7/terrain/repaint_terrain_30.py)。
+  - 全部用程式重畫，取代 `paint_route_a_rf.py`、`paint_route_a_m2.py`、`paint_moondew_flower.py` 的輸出。這三支舊腳本不要再跑，會蓋掉新圖。
+  - 原檔備份在 `.texture_backups/2026-12-09_terrain_repaint/`（含改之前的 4 個模型）。
+- 舊版的問題：
+  - 沙、土、砂岩、紅寶石草、雪是單點雜訊，沒有像素簇。
+  - 軟岩、巨岩、火山灰岩、雪、冰是把原版 calcite／packed_ice 轉一個角度後重新上色，平鋪後是規律的斜紋。
+  - 信標、傳送門、海霧燈、間歇泉頂是 3×3 重複的圓環圖示。
+- 新的做法（工法 B）：
+  - 高度場：四邊接得上的雜訊，或環面 Worley 岩塊（座標先扭曲，邊界才不會是直線）。
+  - 打光：左上光源，只照模糊後的大形體，細顆粒不打光（否則會放大成斜紋）。
+  - 依比例量化成色階，最大單色 ≤ 41%。
+  - 清掉孤點，裂縫旁留一階緩衝。
+  - 色階：亮部往黃、暗部往藍紫。
+- 每種方塊的依據：
+  - 軟岩 ×3：calcite 式圓鈍岩塊。
+  - 巨岩 ×2：大圓塊加洋蔥皮剝落環。
+  - 火山灰岩：tuff 式，加水平的深色火焰石鏡片。
+  - 土：dirt 式小團粒加灰色石子。
+  - 沙：sand 式細顆粒。
+  - 砂岩：sandstone 三件套。
+  - 黏土 ×3：丹霞寬帶層理，一條 8 階主色階，每層取 3 階。
+  - 紅灌木：oak_leaves 式的一片片葉子。
+  - 青綠草叢：short_grass 式葉片。
+  - 紅寶石草：頂面是小簇；側面是新的土加上垂草邊。
+  - 雪：大而淡的風吹面。
+  - 冰：packed_ice 式的錯開短斜紋。
+  - 間歇泉頂：軟岩加中央噴口。
+  - 信標、傳送門、海霧燈：磨光軟岩加 1 px 斜面框，嵌青綠水晶、紫色漩渦傳送面、淡藍燈窗。
+  - 月露花 ×3、噴射背包推進器：沿用原本的造型，只調色相偏移。
+- 頂面（使用者追加的要求）：
+  - `sr2_sandstone` → `cube_bottom_top`，新增 `sr2_sandstone_top`（柔和砂粒）和 `sr2_sandstone_bottom`（滿版碎屑）。
+  - `ember_clay_{orange,red,yellow}` → `cube_column`，新增 `ember_clay_*_top`。層理只畫在側面，頂面是近平的陶土。
+  - 其他維持 `cube_all`，照原版的先例（dirt、sand、calcite、tuff、snow、packed_ice、樹葉都是六面同圖）。
+  - 紅寶石草、間歇泉、信標、傳送門、海霧燈本來就有頂面。
+- 截圖排（`MCSLIME_MODEL_ROWS`）：`terrain_rock`、`terrain_sand`、`terrain_misc`、`terrain_items`。
+  - 新的 `wall:<方塊>` 會疊成 2 寬 × 2 高的牆，用來看平鋪。
+- 對照圖：[`models_review/terrain_30/`](models_review/terrain_30/)（貼圖 3×3 平鋪前後對照，加上遊戲內前後對照）。
+
+### 島際傳送門：3×3 大型傳送台＋光柱（2026-12-09，使用者：「傳送門的貼圖請參考遊戲做出光柱與 3*3 的大型傳送門」「我說的傳送門是連接島與島的傳送門」）
+
+- SR2 依據：`references/machines/fandom_BlueTeleporterUnlinked.jpg`。平放的寬平台，中央圓形主機，外面一圈米色圓環，四片往外變寬的藍色翼板，連線後中央射出光柱。
+- 方塊：`StoryPortalBlock` 加了 `part` 狀態（`single`、`center`、`north`…`south_west`）。
+  - 依四個方向有沒有同類鄰居算出來，在 `getStateForPlacement` 和 `updateShape` 裡算。
+  - 方塊實體每 10 tick 也會校正一次（和 `active` 一起），結構模板放的、沒有觸發鄰居更新的傳送墊也會對。
+  - 出生台本來就是用 9 個 story_portal 鋪 3×3（`SpawnPlateau.buildPad`），現在 9 格的頂面會合成一整個傳送台。
+  - 故事結構裡單獨放的一格是 `single`，顯示縮小版。
+- 貼圖：`story_portal_{active,inactive}.png` 改成 64×64 圖集，每格仍是 16 texel／格。
+  - 3×3 頂面。
+  - single 頂面。
+  - 側面（米色護邊＋藍色飾帶，active 有青色燈線）。
+  - 底面。
+  - inactive：光點熄滅、燈條和金燈不亮。
+  - 腳本：[`docs/art_spec_v7/terrain/paint_story_portal.py`](../art_spec_v7/terrain/paint_story_portal.py)，同時產生 20 個模型和 blockstate。舊模型名 `story_portal_{active,inactive}` 留給物品用，改成 single 版。
+- 光柱：`client/render/StoryPortalRenderer`。
+  - 只在 `active` 且 `part` 是 `center` 或 `single` 時畫，九格不會各冒一根。
+  - 青色柔光柱加白色亮芯，往上漸淡，再加兩圈從台面往上飄的光環。
+  - 3×3 的光柱高 18 格，單格的比較細、比較矮。
+  - 第二版（使用者：「大傳送台的光柱再大一點像是圖片」，附 SR2 截圖）：3×3 的光柱改成虹彩。
+    - 三層圓柱：外層半徑 1.3 格（虹彩），中層 0.95，白青亮芯 0.5，高度依序 9.5、12、14 格。
+    - 14 條會閃爍、緩慢旋轉的虹彩細光條（黃金角分布）。
+    - 台面 6 圈虹彩光環，加 2 圈往上飄的光環。
+    - 虹彩順序：青 → 綠 → 黃 → 粉 → 紫（`rainbow(u)`）。單格的光柱沒有改。
+- 短草 `ember_teal_tuft` 第二版（使用者：「短草每根草都黏在一起，讓它一根一根化」）。
+  - 每根草 1 px 寬，根部至少隔 2 px。
+  - 長的時候檢查上下兩列、左右各一格有沒有別根草，連斜角都不碰，所以每一根都分得開。
+- 短草第三版（使用者：「現在的草有點太細了」）：5 片手排的葉片，下半 2 px 寬（左欄亮、右欄暗），上面 3~4 列收成 1 px 尖，葉片之間仍隔 1 px。
+  - 根部（使用者：「底部再加一點這種連著的，但材質要換色」）：最底下 2~3 列把葉片之間填滿，頂緣高低不齊，用短草自己的兩種青綠暗色交錯（參考 rainbow_short_grass 的底部）。
+
+### 短草風吹擺動（2026-12-09，使用者想讓短草加入 Grassier Grass 的風格）
+
+- Grassier Grass 是閉源的 client shader 模組，沒有讓其他模組加入的 tag、設定或 API，所以沒辦法直接接上。使用者選了「我們自己做」。
+- 做法是動畫貼圖（`.png.mcmeta`），不動 shader，所以和 Sodium、Iris、Grassier Grass 都不衝突。
+  - 每幀把整列像素往左右平移：根部不動，越往上移越多，短草最多往右 2 px、往左 1 px；高草兩半合起來 32 px 高，左右各最多 2 px。
+  - 20 幀，每幀 3 tick，一個週期 3 秒，不插值。
+  - 每種草有 4 個相位，blockstate 隨機挑，相鄰的草不會整齊一起擺。
+  - 高草的上下兩半共用下半的隨機種子（原版 `DoublePlantBlock.getSeed`），兩邊一定挑到同一個相位，上下接得起來。
+- 套用的草：`ember_teal_tuft`、`rainbow_short_grass`、`rainbow_tall_grass`（上下兩半）。
+- 腳本：[`docs/art_spec_v7/terrain/paint_grass_sway.py`](../art_spec_v7/terrain/paint_grass_sway.py)。
+  - 靜態原圖：彩虹草的在 `docs/art_spec_v7/terrain/grass_static/`；短草叢的由 `repaint_terrain_30.teal_tuft()` 產生（那支腳本不再直接寫這張圖）。
+  - 要改草的樣子，改原圖後重跑這支腳本。
+- 物品圖示用同一張貼圖，所以物品欄裡的草也會輕輕擺。
+- 截圖排：`grass_sway`（`patch:<草>` 在草方塊上鋪 3×3）。
+- 截圖排：`story_portal`（`pad3:<NBT>` 鋪一個 3×3）。
+- 給地形 session：
+  - 生成和傳送邏輯都沒改。
+  - 想讓故事結構裡的單格傳送墊也變成 3×3，只要在 `StoryStructureBuilder` 把那格擴成 3×3 個同設定的 story_portal。

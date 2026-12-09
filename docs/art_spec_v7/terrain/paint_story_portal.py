@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""島際傳送門（story_portal）：3×3 大型傳送台＋光柱（2026-12-09，使用者：「傳送門的貼圖請參考遊戲做出光柱與 3*3 的大型傳送門」
+「我說的傳送門是連接島與島的傳送門」）。
+
+SR2 依據：docs/art_spec_v7/references/machines/fandom_BlueTeleporterUnlinked.jpg：
+  - 平放的寬平台，中央圓形主機；
+  - 一圈米色圓環；
+  - 四片往外變寬的藍色翼板；
+  - 中央的光點，連線後往上射出光柱（光柱由 StoryPortalRenderer 畫，不在貼圖裡）。
+
+方塊做法：
+  - 出生台的傳送墊本來就是 3×3 個 story_portal（SpawnPlateau.buildPad）。每格依四個方向有沒有同類鄰居，算出自己在 3×3 的位置
+    （StoryPortalBlock.PART）：center、四個邊（north、south、east、west，缺哪一邊就是哪一邊）、四個角、
+    或 single（故事結構裡單獨放的一格）。
+  - 9 格的頂面合起來是一整張 48×48 的傳送台；single 用一張 16×16 的縮小版。
+
+貼圖：每個狀態一張 64×64 圖集（story_portal_active.png、story_portal_inactive.png），每格方塊仍是 16 texel／格。
+  - (0..47, 0..47)：3×3 頂面。
+  - (48..63, 0..15)：single 頂面。
+  - (48..63, 16..31)：側面。
+  - (48..63, 32..47)：底面。
+inactive：主機光點熄滅、翼板燈條和金色燈不亮，光柱也不畫。
+
+輸出：
+  - textures/block/story_portal_{active,inactive}.png。
+  - models/block/story_portal_<part>_{active,inactive}.json（20 個）。
+  - blockstates/story_portal.json。
+  - 舊的 story_portal_{active,inactive}.json 留給物品用（改成 single）。
+寫入前備份到 .texture_backups/2026-12-09_story_portal/。預覽：build/previews/story_portal.png。
+用法（專案根目錄）：python -I docs/art_spec_v7/terrain/paint_story_portal.py [--dry-run]
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+_spec = importlib.util.spec_from_file_location('rt', Path(__file__).with_name('repaint_terrain_30.py'))
+rt = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rt)
+
+ROOT = rt.ROOT
+RES = ROOT / 'src/main/resources/assets/mcslime'
+BACKUP = ROOT / '.texture_backups/2026-12-09_story_portal'
+PREVIEW = ROOT / 'build/previews/story_portal.png'
+
+PARTS = ['single', 'center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west']
+# 每個部位在 3×3 裡的 (gx, gz)：西 −1、東 +1；北 −1、南 +1
+GRID = {'center': (0, 0), 'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0),
+        'north_east': (1, -1), 'north_west': (-1, -1), 'south_east': (1, 1), 'south_west': (-1, 1)}
+
+# 材質色階（暗→亮）
+STONE = rt.ramp('#BCB3C5', 6, 0.30, 12, 20)          # 磨光淡色軟岩（和出生台周圍的 sr2_soft_rock_light 同色系）
+CREAM = rt.ramp('#E3D39C', 5, 0.30, 12, 20)          # 米色圓環、主機外圈
+NAVY = rt.ramp('#2F62B8', 6, 0.36, 14, 20, 1.05, 0.8)  # 藍色翼板、主機
+GOLD = rt.ramp('#E8B23A', 4, 0.34, 14, 18)            # 金色燈
+GLOW = rt.ramp('#5FE3E0', 6, 0.50, 16, 22, 1.1, 0.45)  # 青色傳送光
+DEAD = rt.ramp('#3E4A66', 4, 0.20, 8, 14)             # 熄滅的光點
+
+
+def rgb8(c):
+    return np.clip(np.round(np.asarray(c) * 255), 0, 255).astype(np.uint8)
+
+
+def design(size: int, scale: float, active: bool, seed: int) -> np.ndarray:
+    """畫一張 size×size 的傳送台頂面（scale=1 是 48 px 的 3×3 版；single 用 scale≈1/3）。回傳 RGBA uint8。"""
+    rng = np.random.default_rng(seed)
+    Y, X = np.mgrid[0:size, 0:size]
+    c = size / 2
+    dx, dy = X + 0.5 - c, Y + 0.5 - c
+    r = np.hypot(dx, dy)
+
+    # --- 底：磨光石，細砂粒 2~4 階
+    f = 0.6 * _tile_noise(rng, size, 3) + 0.4 * _tile_noise(rng, size, 7)
+    lv = np.digitize(f, np.quantile(f, [0.2, 0.65])) + 2
+    mat = np.zeros((size, size), int)          # 0 石、1 翼、2 米、3 主機、4 光、5 金、6 燈條
+    h = np.zeros((size, size))                 # 高度，用來打左上光
+
+    # --- 翼板：四條對角線方向，從主機往外變寬（梯形），尖端切平
+    for sx, sy in ([(1, 1), (1, -1), (-1, 1), (-1, -1)] if scale > 0.5 else []):   # single 太小，不畫翼板
+        u = (dx * sx + dy * sy) / np.sqrt(2)                 # 沿翼長
+        v = np.abs(dx * sx - dy * sy) / np.sqrt(2)           # 離中線
+        r0, r1 = 8.5 * scale, 31.0 * scale
+        half = 2.6 * scale + (u - r0) / (r1 - r0) * 4.6 * scale
+        wing = (u > r0) & (u < r1) & (v < half)
+        mat[wing] = 1; h[wing] = 1
+        strip = wing & (v < max(0.7, 0.9 * scale)) & (u > r0 + 4 * scale) & (u < r1 - 3 * scale)
+        mat[strip] = 6
+
+    # --- 米色圓環
+    ring = (r >= 16.5 * scale) & (r < 19.5 * scale) if scale > 0.5 else (r >= 5.6) & (r < 6.9)
+    mat[ring] = 2; h[ring] = 2
+    # 圓環上四顆金燈（東西南北）
+    for ax, ay in [(0, -1), (0, 1), (1, 0), (-1, 0)]:
+        rr = 18.0 * scale if scale > 0.5 else 6.25
+        lamp = np.hypot(dx - ax * rr, dy - ay * rr) < (1.3 if scale > 0.5 else 0.8)
+        mat[lamp] = 5; h[lamp] = 2.2
+
+    # --- 主機：藍色圓盤＋米色外圈＋中央光點
+    hub_r = 9.5 * scale if scale > 0.5 else 4.6
+    hub = r < hub_r
+    mat[hub] = 3; h[hub] = 2.5
+    rim = hub & (r >= hub_r - (1.2 if scale > 0.5 else 0.9))
+    mat[rim] = 2
+    core_r = 6.0 * scale if scale > 0.5 else 2.6
+    core = r < core_r
+    mat[core] = 4; h[core] = 2.3
+
+    # --- 上色
+    out = np.zeros((size, size, 4), np.uint8); out[..., 3] = 255
+    up = np.roll(h, 1, 0); left = np.roll(h, 1, 1); down = np.roll(h, -1, 0); right = np.roll(h, -1, 1)
+    lit_edge = (up < h) | (left < h)
+    dark_edge = (down < h) | (right < h)
+    cast = (up > h) | (left > h)                       # 被左上方高起的零件擋住光：投影
+    ang = np.arctan2(dy, dx)
+    for y in range(size):
+        for x in range(size):
+            m = mat[y, x]
+            if m == 0:
+                k = lv[y, x] - (1 if cast[y, x] else 0)
+                col = STONE[k]
+            elif m == 1:
+                k = 3 + (1 if lit_edge[y, x] else 0) - (2 if dark_edge[y, x] else 0)
+                if not (lit_edge[y, x] or dark_edge[y, x]) and abs(abs(dx[y, x]) - abs(dy[y, x])) < 0.2                         and abs(r[y, x] - 25) < 0.8:
+                    k = 2                                 # 翼板上一道面板縫
+                col = NAVY[k]
+            elif m == 6:
+                col = GLOW[3] if active else NAVY[1]
+            elif m == 2:
+                k = 3 + (1 if lit_edge[y, x] else 0) - (2 if dark_edge[y, x] else 0)
+                col = CREAM[min(4, k)]
+            elif m == 5:
+                col = (GOLD[3] if lit_edge[y, x] else GOLD[2]) if active else GOLD[0]
+            elif m == 3:
+                k = 3 + (1 if lit_edge[y, x] else 0) - (2 if dark_edge[y, x] else 0)
+                col = NAVY[k]
+            else:   # 光點：中央最亮，兩條螺旋亮紋
+                rr = r[y, x] / core_r
+                sw = np.cos(2 * ang[y, x] + rr * 4.0)
+                if active:
+                    k = 5 if rr < 0.3 else 4 if (sw > 0.3 or rr < 0.5) else 3 if rr < 0.85 else 2
+                    col = GLOW[k]
+                else:
+                    k = 2 if (sw > 0.5 and rr < 0.8) else 1 if rr < 0.85 else 0
+                    col = DEAD[k]
+            out[y, x, :3] = rgb8(col)
+    # 整個傳送台外緣 1 px 斜面（左上亮、右下暗）
+    for k, (sl, col) in enumerate([((0, slice(None)), STONE[5]), ((slice(None), 0), STONE[5]),
+                                   ((size - 1, slice(None)), STONE[1]), ((slice(None), size - 1), STONE[1])]):
+        sel = np.zeros((size, size), bool); sel[sl] = True
+        sel &= mat == 0
+        out[sel, :3] = rgb8(col)
+    return out
+
+
+def _tile_noise(rng, size, k):
+    Y, X = np.mgrid[0:size, 0:size]
+    f = np.zeros((size, size))
+    for a in range(-k, k + 1):
+        for b in range(0, k + 1):
+            if b == 0 and a <= 0:
+                continue
+            f += rng.normal() / np.hypot(a, b) * np.cos(2 * np.pi * (a * X + b * Y) / size + rng.uniform(0, 6.3))
+    return f
+
+
+def side(active: bool, seed: int) -> np.ndarray:
+    """側面：上緣 2 px 米色護邊（亮）＋ 1 px 暗縫，中段藍色飾帶夾一條青色燈線，下面磨光石。"""
+    idx, pal = rt.polished(seed, frame=(0, 0, 15, 15))
+    a = np.array(rt.to_img(idx, pal))
+    for x in range(16):
+        a[0, x, :3] = rgb8(CREAM[4]); a[1, x, :3] = rgb8(CREAM[3]); a[2, x, :3] = rgb8(STONE[1])
+        a[6, x, :3] = rgb8(NAVY[4]); a[7, x, :3] = rgb8(NAVY[3])
+        a[8, x, :3] = rgb8(GLOW[3] if active and x % 4 != 3 else NAVY[2])
+        a[9, x, :3] = rgb8(NAVY[1])
+    return a
+
+
+def bottom(seed: int) -> np.ndarray:
+    idx, pal = rt.polished(seed, frame=(0, 0, 15, 15))
+    return np.array(rt.to_img(idx, pal))
+
+
+def atlas(active: bool) -> Image.Image:
+    a = np.zeros((64, 64, 4), np.uint8)
+    a[0:48, 0:48] = design(48, 1.0, active, 7)
+    a[0:16, 48:64] = design(16, 1 / 3, active, 8)
+    a[16:32, 48:64] = side(active, 9)
+    a[32:48, 48:64] = bottom(10)
+    a[48:64, 0:64] = np.tile(bottom(11), (1, 4, 1))   # 沒用到的區域也填同材質，mipmap 不滲色
+    a[32:48, 0:48] = np.where(a[32:48, 0:48, 3:4] > 0, a[32:48, 0:48], a[32:48, 0:48])
+    return Image.fromarray(a, 'RGBA')
+
+
+def model(part: str, state: str) -> dict:
+    """完整方塊，頂面取 3×3 的那一格（UV 單位 = 64 px 貼圖的 1/4 px）。"""
+    if part == 'single':
+        top = [12, 0, 16, 4]
+    else:
+        gx, gz = GRID[part]
+        top = [(gx + 1) * 4, (gz + 1) * 4, (gx + 1) * 4 + 4, (gz + 1) * 4 + 4]
+    tex = f'mcslime:block/story_portal_{state}'
+    side_uv = [12, 4, 16, 8]
+    faces = {'up': {'uv': top, 'texture': '#portal', 'cullface': 'up'},
+             'down': {'uv': [12, 8, 16, 12], 'texture': '#portal', 'cullface': 'down'}}
+    for f in ('north', 'south', 'east', 'west'):
+        faces[f] = {'uv': side_uv, 'texture': '#portal', 'cullface': f}
+    return {'parent': 'minecraft:block/block',
+            'textures': {'portal': tex, 'particle': tex},
+            'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': faces}]}
+
+
+def blockstate() -> dict:
+    v = {}
+    for state, on in (('active', 'true'), ('inactive', 'false')):
+        for p in PARTS:
+            v[f'active={on},part={p}'] = {'model': f'mcslime:block/story_portal_{p}_{state}'}
+    return {'variants': v}
+
+
+def write(path: Path, data, dry: bool):
+    if dry:
+        print('dry', path.relative_to(ROOT))
+        return
+    if path.exists():
+        bk = BACKUP / path.relative_to(RES)
+        if not bk.exists():
+            bk.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, bk)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(data, Image.Image):
+        data.save(path)
+    else:
+        path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+    print('wrote', path.relative_to(ROOT))
+
+
+def preview(imgs: dict[str, Image.Image]):
+    sheet = Image.new('RGBA', (len(imgs) * (64 * 6 + 12), 64 * 6), (34, 34, 40, 255))
+    for i, im in enumerate(imgs.values()):
+        sheet.alpha_composite(im.resize((384, 384), Image.NEAREST), (i * (384 + 12), 0))
+    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(PREVIEW)
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    imgs = {s: atlas(s == 'active') for s in ('active', 'inactive')}
+    preview(imgs)
+    print('preview', PREVIEW)
+    for s, im in imgs.items():
+        write(RES / f'textures/block/story_portal_{s}.png', im, dry)
+        for p in PARTS:
+            write(RES / f'models/block/story_portal_{p}_{s}.json', model(p, s), dry)
+        # 舊模型名稱留給物品（items/story_portal.json 指到 story_portal_active）：改成 single
+        write(RES / f'models/block/story_portal_{s}.json', model('single', s), dry)
+    write(RES / 'blockstates/story_portal.json', blockstate(), dry)
+
+
+if __name__ == '__main__':
+    main()

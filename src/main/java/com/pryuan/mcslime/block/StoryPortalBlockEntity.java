@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -71,8 +72,12 @@ public class StoryPortalBlockEntity extends BlockEntity {
         if ((sl.getGameTime() + pos.asLong()) % 10L != 0L) return;
 
         boolean shouldBeActive = be.isPortalUnlocked(sl);
-        if (state.hasProperty(StoryPortalBlock.ACTIVE) && state.getValue(StoryPortalBlock.ACTIVE) != shouldBeActive) {
-            sl.setBlock(pos, state.setValue(StoryPortalBlock.ACTIVE, shouldBeActive), 3);
+        BlockState want = state;
+        if (state.hasProperty(StoryPortalBlock.ACTIVE)) want = want.setValue(StoryPortalBlock.ACTIVE, shouldBeActive);
+        // the 3 x 3 part: also right for pads that were placed without neighbour updates (structure templates)
+        if (state.hasProperty(StoryPortalBlock.PART)) want = want.setValue(StoryPortalBlock.PART, StoryPortalBlock.partAt(sl, pos));
+        if (want != state) {
+            sl.setBlock(pos, want, Block.UPDATE_ALL);
         }
         if (shouldBeActive) {
             sl.sendParticles(ParticleTypes.PORTAL,

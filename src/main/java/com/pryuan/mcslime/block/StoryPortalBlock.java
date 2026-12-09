@@ -40,6 +40,43 @@ import java.util.function.BiConsumer;
 public class StoryPortalBlock extends Block implements EntityBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
+    /**
+     * Where this pad sits in a 3 x 3 portal (the spawn plateau builds its pads as 3 x 3 story portals): the nine blocks'
+     * tops form one big SR2 teleporter, and the centre one sends up the light beam. Worked out from which of the four
+     * horizontal neighbours are story portals too; a pad with none (the story structures place single pads) is SINGLE.
+     */
+    public enum Part implements net.minecraft.util.StringRepresentable {
+        SINGLE("single"), CENTER("center"), NORTH("north"), SOUTH("south"), EAST("east"), WEST("west"),
+        NORTH_EAST("north_east"), NORTH_WEST("north_west"), SOUTH_EAST("south_east"), SOUTH_WEST("south_west");
+
+        private final String id;
+
+        Part(String id) { this.id = id; }
+
+        @Override
+        public String getSerializedName() { return id; }
+
+        /** n/s/e/w: is there a story portal on that side. The missing sides name the edge or corner. */
+        public static Part of(boolean n, boolean s, boolean e, boolean w) {
+            int count = (n ? 1 : 0) + (s ? 1 : 0) + (e ? 1 : 0) + (w ? 1 : 0);
+            if (count == 4) return CENTER;
+            if (count == 3) return !n ? NORTH : !s ? SOUTH : !e ? EAST : WEST;
+            if (count == 2) {
+                if (!n && !e && s && w) return NORTH_EAST;
+                if (!n && !w && s && e) return NORTH_WEST;
+                if (!s && !e && n && w) return SOUTH_EAST;
+                if (!s && !w && n && e) return SOUTH_WEST;
+            }
+            return SINGLE;
+        }
+
+        /** The block that shows the beam: the middle of a 3 x 3 pad, or a lone pad. */
+        public boolean beam() { return this == CENTER || this == SINGLE; }
+    }
+
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Part> PART =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("part", Part.class);
+
     /** Optional hook installed by LabyrinthDimension (M3) for cross-dimension chunk preloading. */
     public static volatile @Nullable BiConsumer<ServerPlayer, String> LABYRINTH_TELEPORT_HOOK = null;
 
@@ -49,12 +86,33 @@ public class StoryPortalBlock extends Block implements EntityBlock {
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
                 .lightLevel(s -> s.getValue(ACTIVE) ? 12 : 2));
-        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
+        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(PART, Part.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ACTIVE);
+        builder.add(ACTIVE, PART);
+    }
+
+    /** This pad's part given its neighbours now. */
+    public static Part partAt(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        Block self = com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get();
+        return Part.of(level.getBlockState(pos.north()).is(self), level.getBlockState(pos.south()).is(self),
+                level.getBlockState(pos.east()).is(self), level.getBlockState(pos.west()).is(self));
+    }
+
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(PART, partAt(ctx.getLevel(), ctx.getClickedPos()));
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
+                                     net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos,
+                                     net.minecraft.core.Direction dir, BlockPos neighbourPos, BlockState neighbour,
+                                     net.minecraft.util.RandomSource random) {
+        if (dir.getAxis().isHorizontal()) return state.setValue(PART, partAt(level, pos));
+        return super.updateShape(state, level, ticks, pos, dir, neighbourPos, neighbour, random);
     }
 
     @Override

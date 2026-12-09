@@ -1,10 +1,64 @@
 {
   "variants": {
-    "active=false": {
-      "model": "mcslime:block/story_portal_inactive"
+    "active=true,part=single": {
+      "model": "mcslime:block/story_portal_single_active"
     },
-    "active=true": {
-      "model": "mcslime:block/story_portal_active"
+    "active=true,part=center": {
+      "model": "mcslime:block/story_portal_center_active"
+    },
+    "active=true,part=north": {
+      "model": "mcslime:block/story_portal_north_active"
+    },
+    "active=true,part=south": {
+      "model": "mcslime:block/story_portal_south_active"
+    },
+    "active=true,part=east": {
+      "model": "mcslime:block/story_portal_east_active"
+    },
+    "active=true,part=west": {
+      "model": "mcslime:block/story_portal_west_active"
+    },
+    "active=true,part=north_east": {
+      "model": "mcslime:block/story_portal_north_east_active"
+    },
+    "active=true,part=north_west": {
+      "model": "mcslime:block/story_portal_north_west_active"
+    },
+    "active=true,part=south_east": {
+      "model": "mcslime:block/story_portal_south_east_active"
+    },
+    "active=true,part=south_west": {
+      "model": "mcslime:block/story_portal_south_west_active"
+    },
+    "active=false,part=single": {
+      "model": "mcslime:block/story_portal_single_inactive"
+    },
+    "active=false,part=center": {
+      "model": "mcslime:block/story_portal_center_inactive"
+    },
+    "active=false,part=north": {
+      "model": "mcslime:block/story_portal_north_inactive"
+    },
+    "active=false,part=south": {
+      "model": "mcslime:block/story_portal_south_inactive"
+    },
+    "active=false,part=east": {
+      "model": "mcslime:block/story_portal_east_inactive"
+    },
+    "active=false,part=west": {
+      "model": "mcslime:block/story_portal_west_inactive"
+    },
+    "active=false,part=north_east": {
+      "model": "mcslime:block/story_portal_north_east_inactive"
+    },
+    "active=false,part=north_west": {
+      "model": "mcslime:block/story_portal_north_west_inactive"
+    },
+    "active=false,part=south_east": {
+      "model": "mcslime:block/story_portal_south_east_inactive"
+    },
+    "active=false,part=south_west": {
+      "model": "mcslime:block/story_portal_south_west_inactive"
     }
   }
 }

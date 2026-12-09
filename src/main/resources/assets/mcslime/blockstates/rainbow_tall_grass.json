@@ -1,10 +1,32 @@
 {
   "variants": {
-    "half=lower": {
-      "model": "mcslime:block/rainbow_tall_grass_bottom"
-    },
-    "half=upper": {
-      "model": "mcslime:block/rainbow_tall_grass_top"
-    }
+    "half=lower": [
+      {
+        "model": "mcslime:block/rainbow_tall_grass_bottom"
+      },
+      {
+        "model": "mcslime:block/rainbow_tall_grass_bottom_sway1"
+      },
+      {
+        "model": "mcslime:block/rainbow_tall_grass_bottom_sway2"
+      },
+      {
+        "model": "mcslime:block/rainbow_tall_grass_bottom_sway3"
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "mcslime:block/rainbow_tall_grass_top"
+      },
+      {
+        "model": "mcslime:block/rainbow_tall_grass_top_sway1"
+      },
+      {
+        "model": "mcslime:block/rainbow_tall_grass_top_sway2"
+      },
+      {
+        "model": "mcslime:block/rainbow_tall_grass_top_sway3"
+      }
+    ]
   }
 }
