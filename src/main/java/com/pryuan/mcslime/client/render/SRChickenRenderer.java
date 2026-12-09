@@ -5,10 +5,8 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.entity.chicken.SRChickenBreed;
 import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import net.minecraft.client.model.animal.chicken.AdultChickenModel;
-import net.minecraft.client.model.animal.chicken.BabyChickenModel;
 import net.minecraft.client.model.animal.chicken.ChickenModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -28,7 +26,7 @@ import java.util.Map;
  * Vanilla-native Minecraft 26.3 Chicken renderer for all SR2 chicken breeds ({@link SRChickenBreed}):
  * - Hen Hen &amp; Roostro extend Mojang's official Temperate AdultChickenModel.createBaseChickenModel()
  *   and add crisp 3D scalloped combs + prominent arching rooster tail plumes (64x32 Jappa feather textures);
- * - Chickadoo uses Mojang's official BabyChickenModel (native 16x16 baby chick) with warm apricot feather texture.
+ * - Chicks (Chickadoo and every breed's chick) use the SR2-shaped round chick model (createChickLayer).
  */
 public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRenderer.SRChickenState, ChickenModel> {
     /** One model layer per adult variant (hens and roosters of every breed). */
@@ -42,8 +40,14 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
 
     public static final ModelLayerLocation HEN_LAYER = ADULT_LAYERS.get(SRChickenEntity.HEN_HEN);
     public static final ModelLayerLocation ROOSTRO_LAYER = ADULT_LAYERS.get(SRChickenEntity.ROOSTRO);
-    /** SR2-shaped round Chickadoo (the other chicks keep Mojang's BabyChickenModel). */
-    public static final ModelLayerLocation CHICKADOO_LAYER = new ModelLayerLocation(McSlimeMod.id("sr_chickadoo"), "main");
+    /** One SR2-shaped round chick layer per chick variant (Chickadoo and every breed's chick). */
+    public static final Map<String, ModelLayerLocation> CHICK_LAYERS = new LinkedHashMap<>();
+
+    static {
+        for (SRChickenBreed b : SRChickenBreed.values()) {
+            if (b.chick != null) CHICK_LAYERS.put(b.chick, new ModelLayerLocation(McSlimeMod.id("sr_" + b.chick), "main"));
+        }
+    }
 
     public static class SRChickenState extends ChickenRenderState {
         public String srVariant = SRChickenEntity.HEN_HEN;
@@ -241,14 +245,15 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     }
 
     /**
-     * SR2-shaped round Chickadoo: a small orange ball with a feather tuft on top, big eyes wrapping round the
+     * SR2-shaped round chick (Chickadoo and the breed chicks): a small ball with a feather tuft on top, big eyes wrapping round the
      * head's front corners, a tiny beak and drop wattle, and wing / tail tufts. Thin parts are cut-out planes
      * like the round hens. Baked into {@link SRRoundHenModel} (same part names, damped head turn).
      * UV map (32x32): body core 0,0 / top 0,10 / bottom 16,10 / head 0,15 / beak 24,0 / wattle plane 30,0 /
-     * tail plane 24,2 / tuft plane 20,15 / wing plane 0,22 / leg 8,22 / foot plane 12,22.
+     * tail plane 24,2 / tuft plane 20,15 / wing plane 0,22 / leg 8,22 / foot plane 12,22;
+     * Sea Chick's long beak 18,24. Breeds differ only in texture, except that long beak.
      * Texture: docs/art_spec_v7/chickens/paint_round_hen.py.
      */
-    public static LayerDefinition createChickadooLayer() {
+    public static LayerDefinition createChickLayer(String variant) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("body", CubeListBuilder.create()
@@ -260,8 +265,9 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
                         .texOffs(0, 15).addBox(-3.5F, -3.0F, -2.0F, 7.0F, 4.0F, 3.0F),
                 PartPose.offset(0.0F, 19.0F, -2.0F));
-        head.addOrReplaceChild("beak", CubeListBuilder.create()
-                .texOffs(24, 0).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 1.0F, 1.0F), PartPose.ZERO);
+        head.addOrReplaceChild("beak", "sea_chick".equals(variant)
+                ? CubeListBuilder.create().texOffs(18, 24).addBox(-1.0F, -1.0F, -4.0F, 2.0F, 1.0F, 2.0F)
+                : CubeListBuilder.create().texOffs(24, 0).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 1.0F, 1.0F), PartPose.ZERO);
         head.addOrReplaceChild("red_thing", CubeListBuilder.create()
                 .texOffs(30, 0).addBox(0.0F, 0.0F, -3.0F, 0.0F, 2.0F, 1.0F), PartPose.ZERO);
         head.addOrReplaceChild("sr_comb", CubeListBuilder.create()
@@ -284,15 +290,13 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     private static final Identifier BABY_FALLBACK = McSlimeMod.id("textures/entity/chicken/chickadoo.png");
 
     private final Map<String, ChickenModel> adultModels = new LinkedHashMap<>();
-    private final ChickenModel babyModel;
-    private final ChickenModel chickadooModel;
+    private final Map<String, ChickenModel> chickModels = new LinkedHashMap<>();
 
     public SRChickenRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new SRRoundHenModel(ctx.bakeLayer(HEN_LAYER)), 0.30F);
         ADULT_LAYERS.forEach((v, layer) -> adultModels.put(v, SRRoundHenModel.ROUND.contains(v)
                 ? new SRRoundHenModel(ctx.bakeLayer(layer)) : new SRAdultChickenModel(ctx.bakeLayer(layer))));
-        this.babyModel = new BabyChickenModel(ctx.bakeLayer(ModelLayers.CHICKEN_BABY));
-        this.chickadooModel = new SRRoundHenModel(ctx.bakeLayer(CHICKADOO_LAYER));
+        CHICK_LAYERS.forEach((v, layer) -> chickModels.put(v, new SRRoundHenModel(ctx.bakeLayer(layer))));
     }
 
     @Override
@@ -317,7 +321,7 @@ public class SRChickenRenderer extends MobRenderer<SRChickenEntity, SRChickenRen
     @Override
     public void submit(SRChickenState state, PoseStack poseStack, SubmitNodeCollector collector,
                        net.minecraft.client.renderer.state.level.CameraRenderState camera) {
-        this.model = state.isBaby ? (SRChickenEntity.CHICKADOO.equals(state.srVariant) ? this.chickadooModel : this.babyModel)
+        this.model = state.isBaby ? chickModels.getOrDefault(state.srVariant, chickModels.get(SRChickenEntity.CHICKADOO))
                 : adultModels.getOrDefault(state.srVariant, adultModels.get(SRChickenEntity.HEN_HEN));
         super.submit(state, poseStack, collector, camera);
     }

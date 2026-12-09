@@ -343,62 +343,181 @@ C_WATTLE = ['B',
 CHICK_BOXES = [(0, 0, 6, 4, 6, 18), (0, 10, 4, 1, 4, 17), (16, 10, 4, 1, 4, 22)]
 
 
-def chick_tone(ch):
-    return {'O': CHICK[2], 'o': CHICK[1], 'B': WATTLE_DROP}[ch]
+def ramp(*hexes):
+    return [hx(h) for h in hexes]
 
 
-def put_chick_shape(t, x0, y0, shape, mirror):
+# Per-chick look (SR2 *ChickIconSR2): body / lower-body ramps, wattle, an optional second plumage
+# (front mask, wings, rear) and small marks. The model is shared; only Sea Chick has a longer beak.
+CHICK_SPECS = {
+    'chickadoo': dict(),
+    'briar_chick': dict(lo=ramp('#9E5C27', '#AE692F', '#BC7637', '#C98541'), lo_from=20.5,
+                        wattle=hx('#7E4219'), streak=hx('#B46A2E')),
+    'candied_chick': dict(base=ramp('#E7A2DD', '#F4B7EB', '#FCCBF6', '#FFDEFB'),
+                          lo=ramp('#E393DA', '#EFA6E8', '#F6B8F0', '#FBC9F6'),
+                          wattle=hx('#F45EE6'), sparkle=True),
+    'painted_chick': dict(wattle=hx('#2C4268'), mask=ramp('#2F4A73', '#3A5886', '#456698', '#5576A9')),
+    'sea_chick': dict(wattle=None, wing=ramp('#5B7AA2', '#6A8AB4', '#7A9AC2', '#8FADD1'),
+                      rear=lambda y, z: z > 3.2 - 0.9 * (y - 18), beak_tip=hx('#C75A55')),
+    'stony_chick': dict(wattle=hx('#8C6143'), patch=hx('#A9805C')),
+    'thunder_chick': dict(wattle=None, wing=ramp('#5E6232', '#6C7039', '#7C7F4B', '#8D905B'),
+                          rear=lambda y, z: z > 1.6 - 0.45 * (y - 17), sleepy=True, tooth=hx('#F3ECDA')),
+}
+CHICK_TAIL_SPARKLE = ['..O',
+                      '.WO',
+                      'OOo']
+
+
+def chick_tone(ch, sp):
+    base, wing = sp.get('base', CHICK), sp.get('wing') or sp.get('base', CHICK)
+    return {'O': base[2], 'o': base[1], 'B': sp.get('wattle', WATTLE_DROP), 'W': GLINT,
+            'G': wing[2], 'g': wing[1]}[ch]
+
+
+def put_chick_shape(t, x0, y0, shape, mirror, sp):
     for y, row in enumerate(shape):
         for x, ch in enumerate(row[::-1] if mirror else row):
             if ch != '.':
-                t.px(x0 + x, y0 + y, chick_tone(ch))
+                t.px(x0 + x, y0 + y, chick_tone(ch, sp))
 
 
-def chick_color(y, k):
-    tones = CHICK_LO if y >= 21 else CHICK
+def chick_color(y, k, sp, z=0.0):
+    if sp.get('rear') and sp['rear'](y, z):
+        tones = sp['wing']
+    else:
+        tones = sp.get('lo', CHICK_LO) if y >= sp.get('lo_from', 21) else sp.get('base', CHICK)
     return tones[3] if k < 0.14 else tones[1] if k > 0.90 else tones[2]
 
 
-def chick_eye(t, x0, y0, col, front=False):
+def chick_eye(t, x0, y0, col, front=False, ring=EYE_RING, sleepy=False, lid=None):
     """Big eye with a thin pale ring (SR2 chicks have no red ring): 2x2 dark at the front corner.
-    The front face only gets the lid row above, so the two eyes don't read as goggles."""
-    ring = [(0, 0), (1, 0)] if front else [(0, 0), (1, 0), (2, 1), (2, 2)]
-    for c, rr in ring:
-        t.px(col(c), y0 + rr, EYE_RING)
+    The front face only gets the lid row above, so the two eyes don't read as goggles.
+    Sleepy (Thunder Chick): a heavy lid covers the top half."""
+    if sleepy:
+        for c in (0, 1):
+            t.px(col(c), y0 + 1, lid)
+            t.px(col(c), y0 + 2, EYE)
+        if not front:
+            t.px(col(2), y0 + 2, ring)
+        return
+    rr_ = [(0, 0), (1, 0)] if front else [(0, 0), (1, 0), (2, 1), (2, 2)]
+    for c, rr in rr_:
+        t.px(col(c), y0 + rr, ring)
     for c, rr in [(0, 1), (1, 1), (0, 2), (1, 2)]:
         t.px(col(c), y0 + rr, EYE)
 
 
-def paint_chickadoo():
+# body boxes with model z0: (u, v, w, h, d, y0, z0)
+CHICK_BOXES_Z = [(0, 0, 6, 4, 6, 18, -3), (0, 10, 4, 1, 4, 17, -2), (16, 10, 4, 1, 4, 22, -2)]
+HEAD_Z0, HEAD_Y0 = -4, 16          # head box in model space: y 16..20, z -4..-1
+
+
+def face_yz(name, i, j, y0, z0, h, d):
+    """Model (y, z) of texel (i, j) on a box face (z0 = front)."""
+    return {'top': (y0, z0 + (d - 1 - j) + 0.5), 'bottom': (y0 + h, z0 + j + 0.5),
+            'right': (y0 + j + 0.5, z0 + (d - 1 - i) + 0.5), 'front': (y0 + j + 0.5, z0),
+            'left': (y0 + j + 0.5, z0 + i + 0.5), 'back': (y0 + j + 0.5, z0 + d)}[name]
+
+
+def paint_chick(variant):
+    sp = CHICK_SPECS[variant]
+    base = sp.get('base', CHICK)
     t = Tex(32, 32)
-    for k, (u, v, w, h, d, y0) in enumerate(CHICK_BOXES):
+    for k, (u, v, w, h, d, y0, z0) in enumerate(CHICK_BOXES_Z):
         f = faces(u, v, w, h, d)
         for name, (x0, yy0, fw, fh) in f.items():
             for j in range(fh):
                 for i in range(fw):
-                    y = y0 if name == 'top' else y0 + h if name == 'bottom' else y0 + j + 0.5
-                    t.px(x0 + i, yy0 + j, chick_color(y, hsh(800 + k, x0 + i, yy0 + j) % 1000 / 1000))
+                    y, z = face_yz(name, i, j, y0, z0, h, d)
+                    t.px(x0 + i, yy0 + j, chick_color(y, hsh(800 + k, x0 + i, yy0 + j) % 1000 / 1000, sp, z))
     hd = faces(0, 15, 7, 4, 3)
     for name, r in hd.items():
-        down(t, r, CHICK, 830 + len(name), light=0.14, dark=0.08)
+        down(t, r, base, 830 + len(name), light=0.14, dark=0.08)
+    if sp.get('mask'):                         # Painted: blue mask over the face and the front of the chest
+        m = sp['mask']
+        for name, (x0, yy0, fw, fh) in hd.items():
+            for j in range(fh):
+                for i in range(fw):
+                    y, z = face_yz(name, i, j, HEAD_Y0, HEAD_Z0, 4, 3)
+                    if name in ('front', 'right', 'left') and y > 17 and z < -2.0 or name == 'bottom':
+                        t.px(x0 + i, yy0 + j, m[3] if hsh(850, x0 + i, yy0 + j) % 9 == 0 else m[2])
+        cf = faces(0, 0, 6, 4, 6)
+        for name in ('front', 'right', 'left'):
+            x0, yy0, fw, fh = cf[name]
+            for j in range(fh):
+                for i in range(fw):
+                    y, z = face_yz(name, i, j, 18, -3, 4, 6)
+                    if z < -1.6 + 0.5 * (y - 18) * (name != 'front') or name == 'front' and j < 3:
+                        t.px(x0 + i, yy0 + j, m[1] if y > 21 else m[2])
+    if sp.get('streak'):                       # Briar: curling vine streaks on the sides and crown
+        st = sp['streak']
+        cf = faces(0, 0, 6, 4, 6)
+        for name, mirror in (('right', True), ('left', False)):
+            x0, yy0, fw, fh = cf[name]
+            for (c, r) in [(1, 0), (2, 1), (2, 2), (3, 2), (4, 1), (4, 0)]:
+                t.px(x0 + (fw - 1 - c if mirror else c), yy0 + r, st)
+        x0, yy0, fw, fh = hd['top']
+        for (c, r) in [(1, 1), (2, 2), (3, 2), (4, 1), (5, 2)]:
+            t.px(x0 + c, yy0 + r, st)
+    ring = EYE_RING
+    if sp.get('patch'):                        # Stony: brown patch round the eye, a spot behind it
+        pt = sp['patch']
+        for name, flip in (('right', True), ('left', False)):
+            x0, yy0, fw, fh = hd[name]
+            cc = (lambda c: x0 + fw - 1 - c) if flip else (lambda c: x0 + c)
+            for (c, r) in [(2, 0), (2, 3), (1, 3), (0, 3), (2, 1), (2, 2)]:
+                t.px(cc(c), yy0 + r, pt)
+        cf = faces(0, 0, 6, 4, 6)
+        for name, flip in (('right', True), ('left', False)):
+            x0, yy0, fw, fh = cf[name]
+            t.px(x0 + (fw - 1 - 1 if flip else 1), yy0 + 0, pt)
+    sleepy, lid = sp.get('sleepy', False), base[0]
     x0, y0, w, h = hd['right']
-    chick_eye(t, x0, y0, lambda c: x0 + w - 1 - c)
+    chick_eye(t, x0, y0, lambda c: x0 + w - 1 - c, ring=ring, sleepy=sleepy, lid=lid)
     x0, y0, w, h = hd['left']
-    chick_eye(t, x0, y0, lambda c: x0 + c)
+    chick_eye(t, x0, y0, lambda c: x0 + c, ring=ring, sleepy=sleepy, lid=lid)
     x0, y0, w, h = hd['front']
-    chick_eye(t, x0, y0, lambda c: x0 + c, front=True)
-    chick_eye(t, x0, y0, lambda c: x0 + w - 1 - c, front=True)
-    t.px(x0 + 1, y0 + 1, GLINT)
-    t.px(x0 + w - 2, y0 + 1, GLINT)
-    for (u, v, d, h, shape) in [(30, 0, 1, 2, C_WATTLE), (24, 2, 3, 3, C_TAIL), (20, 15, 4, 3, C_TUFT), (0, 22, 4, 3, C_WING)]:
-        put_chick_shape(t, u, v + d, shape, mirror=True)
-        put_chick_shape(t, u + d, v + d, shape, mirror=False)
-    for name, r in faces(24, 0, 2, 1, 1).items():                 # beak 2x1x1
-        t.rect(r, ORANGE[3] if name == 'top' else ORANGE[1] if name == 'bottom' else ORANGE[2])
+    chick_eye(t, x0, y0, lambda c: x0 + c, front=True, ring=ring, sleepy=sleepy, lid=lid)
+    chick_eye(t, x0, y0, lambda c: x0 + w - 1 - c, front=True, ring=ring, sleepy=sleepy, lid=lid)
+    if not sleepy:
+        t.px(x0 + 1, y0 + 1, GLINT)
+        t.px(x0 + w - 2, y0 + 1, GLINT)
+    wing_shape = [row.replace('O', 'G').replace('o', 'g') for row in C_WING] if sp.get('wing') else C_WING
+    tail = CHICK_TAIL_SPARKLE if sp.get('sparkle') else C_TAIL
+    if sp.get('wing') and sp.get('rear'):
+        tail = [row.replace('O', 'G').replace('o', 'g') for row in tail]
+    if variant == 'sea_chick':
+        tail = C_TAIL                                                 # Sea Chick: the tail tuft stays orange
+    planes = [(24, 2, 3, 3, tail), (20, 15, 4, 3, C_TUFT), (0, 22, 4, 3, wing_shape)]
+    if sp.get('wattle', WATTLE_DROP) is not None:
+        planes.insert(0, (30, 0, 1, 2, C_WATTLE))
+    for (u, v, d, h, shape) in planes:
+        put_chick_shape(t, u, v + d, shape, True, sp)
+        put_chick_shape(t, u + d, v + d, shape, False, sp)
+    if variant == 'sea_chick':                                         # long beak 2x1x2 with a red tip
+        bk = faces(18, 24, 2, 1, 2)
+        for name, r in bk.items():
+            t.rect(r, ORANGE[3] if name == 'top' else ORANGE[1] if name == 'bottom' else ORANGE[2])
+        tip = sp['beak_tip']
+        t.rect(bk['front'], tip)
+        t.px(bk['right'][0] + 1, bk['right'][1], tip)
+        t.px(bk['left'][0], bk['left'][1], tip)
+        t.px(bk['top'][0], bk['top'][1] + 1, tip)
+        t.px(bk['top'][0] + 1, bk['top'][1] + 1, tip)
+    else:
+        for name, r in faces(24, 0, 2, 1, 1).items():                 # beak 2x1x1
+            t.rect(r, ORANGE[3] if name == 'top' else ORANGE[1] if name == 'bottom' else ORANGE[2])
+        if sp.get('tooth'):                                            # Thunder Chick: a little fang
+            x0, y0, w, h = faces(24, 0, 2, 1, 1)['front']
+            t.px(x0, y0, sp['tooth'])
     for name, r in faces(8, 22, 1, 1, 1).items():                 # legs
         t.rect(r, ORANGE[1])
     t.rect((14, 22, 2, 2), ORANGE[2])                               # feet (flat planes, both sides)
     return t.im
+
+
+def paint_chickadoo():
+    return paint_chick('chickadoo')
 
 
 def write(name, im, preview_scale):
@@ -410,18 +529,19 @@ def write(name, im, preview_scale):
     im.save(dst)
     os.makedirs(PREVIEW, exist_ok=True)
     im.resize((im.size[0] * preview_scale, im.size[1] * preview_scale), Image.NEAREST).save(
-        os.path.join(PREVIEW, 'round_' + name.split('_')[0] + '_texture.png'))
+        os.path.join(PREVIEW, 'round_' + (name if name.endswith('_chick') else name.split('_')[0]) + '_texture.png'))
     print('wrote', dst)
 
 
 def main():
-    which = sys.argv[1:] or ['hen_hen', 'roostro', 'chickadoo']
+    which = sys.argv[1:] or ['hen_hen', 'roostro', *CHICK_SPECS]
     if 'hen_hen' in which:
         write('hen_hen', paint(), 8)
     if 'roostro' in which:
         write('roostro', paint_roostro(), 6)
-    if 'chickadoo' in which:
-        write('chickadoo', paint_chickadoo(), 16)
+    for v in CHICK_SPECS:
+        if v in which:
+            write(v, paint_chick(v), 16)
 
 
 if __name__ == '__main__':

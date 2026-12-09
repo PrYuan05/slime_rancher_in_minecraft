@@ -113,6 +113,8 @@ public final class StageCaptureHelper {
             } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)
                     || "review_chickadoo".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioHen(server));
+            } else if ("review_chicks".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioChicks(server));
             } else if ("review_toys".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioToys(server));
             } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
@@ -229,6 +231,8 @@ public final class StageCaptureHelper {
         } else if ("review_hen".equals(CAPTURE_STAGE) || "review_roostro".equals(CAPTURE_STAGE)
                 || "review_chickadoo".equals(CAPTURE_STAGE)) {
             tickStageHen(mc, server, t);
+        } else if ("review_chicks".equals(CAPTURE_STAGE)) {
+            tickStageChicks(mc, server, t);
         } else if ("review_toys".equals(CAPTURE_STAGE)) {
             tickStageToys(mc, server, t);
         } else if ("review_whiskers".equals(CAPTURE_STAGE)) {
@@ -2519,6 +2523,44 @@ public final class StageCaptureHelper {
         } else if (t == 162) {
             grab(mc, pre + "with_others.png");
         } else if (t == 170) {
+            mc.stop();
+        }
+    }
+
+    // 七隻小雞排一排（review_chicks）：Chickadoo、荊棘、糖果、彩繪、海、石頭、雷電，旁邊放雞雞比大小
+    private static void setupStudioChicks(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof com.pryuan.mcslime.entity.chicken.SRChickenEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        String[] chicks = {"chickadoo", "briar_chick", "candied_chick", "painted_chick", "sea_chick", "stony_chick", "thunder_chick"};
+        for (int i = 0; i < chicks.length; i++) {
+            spawnReviewChicken(level, chicks[i], (i - 3) * 0.6, 0.0);
+        }
+        spawnReviewChicken(level, com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, 2.6, -0.6);
+        sceneBuilt = true;
+    }
+
+    private static void tickStageChicks(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 0.5, groundY - 1.2, 3.0, 180.0F, 10.0F);
+        } else if (t == 42) {
+            grab(mc, "chicks_front.png");
+        } else if (t == 48) {
+            setCamera(server, 2.9, groundY - 1.15, 2.6, 135.0F, 12.0F);
+        } else if (t == 72) {
+            grab(mc, "chicks_3q_right.png");
+        } else if (t == 78) {
+            setCamera(server, -1.9, groundY - 1.15, 2.6, -135.0F, 12.0F);
+        } else if (t == 102) {
+            grab(mc, "chicks_3q_left.png");
+        } else if (t == 108) {
+            setCamera(server, 2.9, groundY - 1.0, -1.6, 45.0F, 16.0F);
+        } else if (t == 132) {
+            grab(mc, "chicks_back.png");
+        } else if (t == 140) {
             mc.stop();
         }
     }
