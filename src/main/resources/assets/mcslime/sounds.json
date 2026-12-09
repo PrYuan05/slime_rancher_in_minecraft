@@ -1677,6 +1677,383 @@
       "mcslime:world/prisma_pop_08"
     ]
   },
+  "player.mcslime.step.grass": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_grass_01",
+      "mcslime:player/steps/step_grass_02",
+      "mcslime:player/steps/step_grass_03",
+      "mcslime:player/steps/step_grass_04",
+      "mcslime:player/steps/step_grass_05"
+    ]
+  },
+  "player.mcslime.step.foliage": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_foliage_01",
+      "mcslime:player/steps/step_foliage_02",
+      "mcslime:player/steps/step_foliage_03",
+      "mcslime:player/steps/step_foliage_04",
+      "mcslime:player/steps/step_foliage_05",
+      "mcslime:player/steps/step_foliage_06",
+      "mcslime:player/steps/step_foliage_07",
+      "mcslime:player/steps/step_foliage_08"
+    ]
+  },
+  "player.mcslime.step.dirt": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_dirt_01",
+      "mcslime:player/steps/step_dirt_02",
+      "mcslime:player/steps/step_dirt_03",
+      "mcslime:player/steps/step_dirt_04",
+      "mcslime:player/steps/step_dirt_05",
+      "mcslime:player/steps/step_dirt_06",
+      "mcslime:player/steps/step_dirt_07",
+      "mcslime:player/steps/step_dirt_08",
+      "mcslime:player/steps/step_dirt_09",
+      "mcslime:player/steps/step_dirt_10"
+    ]
+  },
+  "player.mcslime.step.stone": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_stone_01",
+      "mcslime:player/steps/step_stone_02",
+      "mcslime:player/steps/step_stone_03",
+      "mcslime:player/steps/step_stone_04",
+      "mcslime:player/steps/step_stone_05"
+    ]
+  },
+  "player.mcslime.step.glass": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_glass_01",
+      "mcslime:player/steps/step_glass_02",
+      "mcslime:player/steps/step_glass_03",
+      "mcslime:player/steps/step_glass_04",
+      "mcslime:player/steps/step_glass_05",
+      "mcslime:player/steps/step_glass_06",
+      "mcslime:player/steps/step_glass_07",
+      "mcslime:player/steps/step_glass_08",
+      "mcslime:player/steps/step_glass_09",
+      "mcslime:player/steps/step_glass_10"
+    ]
+  },
+  "player.mcslime.step.metal": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_metal_01",
+      "mcslime:player/steps/step_metal_02",
+      "mcslime:player/steps/step_metal_03",
+      "mcslime:player/steps/step_metal_04",
+      "mcslime:player/steps/step_metal_05",
+      "mcslime:player/steps/step_metal_06",
+      "mcslime:player/steps/step_metal_07",
+      "mcslime:player/steps/step_metal_08",
+      "mcslime:player/steps/step_metal_09",
+      "mcslime:player/steps/step_metal_10"
+    ]
+  },
+  "player.mcslime.step.snow": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_snow_01",
+      "mcslime:player/steps/step_snow_02",
+      "mcslime:player/steps/step_snow_03",
+      "mcslime:player/steps/step_snow_04",
+      "mcslime:player/steps/step_snow_05",
+      "mcslime:player/steps/step_snow_06",
+      "mcslime:player/steps/step_snow_07",
+      "mcslime:player/steps/step_snow_08",
+      "mcslime:player/steps/step_snow_09",
+      "mcslime:player/steps/step_snow_10",
+      "mcslime:player/steps/step_snow_11"
+    ]
+  },
+  "player.mcslime.step.quilt": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_quilt_01",
+      "mcslime:player/steps/step_quilt_02",
+      "mcslime:player/steps/step_quilt_03",
+      "mcslime:player/steps/step_quilt_04",
+      "mcslime:player/steps/step_quilt_05",
+      "mcslime:player/steps/step_quilt_06"
+    ]
+  },
+  "player.mcslime.step.moss": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/step_moss_01",
+      "mcslime:player/steps/step_moss_02",
+      "mcslime:player/steps/step_moss_03",
+      "mcslime:player/steps/step_moss_04",
+      "mcslime:player/steps/step_moss_05"
+    ]
+  },
+  "player.mcslime.step.honey": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "mcslime:player/steps/player_step_honey_01",
+      "mcslime:player/steps/player_step_honey_02",
+      "mcslime:player/steps/player_step_honey_03",
+      "mcslime:player/steps/player_step_honey_04",
+      "mcslime:player/steps/player_step_honey_05"
+    ]
+  },
+  "player.mcslime.jump.foliage": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_foliage_01",
+      "mcslime:player/steps/player_jump_foliage_02",
+      "mcslime:player/steps/player_jump_foliage_03"
+    ]
+  },
+  "player.mcslime.jump.dirt": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/player_jump_01",
+      "mcslime:player/player_jump_02",
+      "mcslime:player/player_jump_03"
+    ]
+  },
+  "player.mcslime.jump.stone": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_stone_01",
+      "mcslime:player/steps/player_jump_stone_02",
+      "mcslime:player/steps/player_jump_stone_03",
+      "mcslime:player/steps/player_jump_stone_04"
+    ]
+  },
+  "player.mcslime.jump.glass": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_glass_01",
+      "mcslime:player/steps/player_jump_glass_02",
+      "mcslime:player/steps/player_jump_glass_03"
+    ]
+  },
+  "player.mcslime.jump.metal": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_metal_01",
+      "mcslime:player/steps/player_jump_metal_02",
+      "mcslime:player/steps/player_jump_metal_03"
+    ]
+  },
+  "player.mcslime.jump.snow": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_snow_01",
+      "mcslime:player/steps/player_jump_snow_02",
+      "mcslime:player/steps/player_jump_snow_03"
+    ]
+  },
+  "player.mcslime.jump.quilt": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_quilt_01",
+      "mcslime:player/steps/player_jump_quilt_02",
+      "mcslime:player/steps/player_jump_quilt_03"
+    ]
+  },
+  "player.mcslime.jump.moss": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_moss_01",
+      "mcslime:player/steps/player_jump_moss_02",
+      "mcslime:player/steps/player_jump_moss_03",
+      "mcslime:player/steps/player_jump_moss_04"
+    ]
+  },
+  "player.mcslime.jump.honey": {
+    "subtitle": "subtitles.mcslime.player.jump",
+    "sounds": [
+      "mcslime:player/steps/player_jump_honey_01",
+      "mcslime:player/steps/player_jump_honey_02",
+      "mcslime:player/steps/player_jump_honey_03"
+    ]
+  },
+  "player.mcslime.land.foliage": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_foliage_01",
+      "mcslime:player/steps/player_jump_land_foliage_02",
+      "mcslime:player/steps/player_jump_land_foliage_03"
+    ]
+  },
+  "player.mcslime.land.dirt": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_01",
+      "mcslime:player/steps/player_jump_land_02",
+      "mcslime:player/steps/player_jump_land_03"
+    ]
+  },
+  "player.mcslime.land.honey": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_land_honey_01",
+      "mcslime:player/steps/player_land_honey_02"
+    ]
+  },
+  "player.mcslime.land.stone": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_stone_01",
+      "mcslime:player/steps/player_jump_land_stone_02",
+      "mcslime:player/steps/player_jump_land_stone_03"
+    ]
+  },
+  "player.mcslime.land.glass": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_glass_01",
+      "mcslime:player/steps/player_jump_land_glass_02",
+      "mcslime:player/steps/player_jump_land_glass_03"
+    ]
+  },
+  "player.mcslime.land.metal": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_metal_01",
+      "mcslime:player/steps/player_jump_land_metal_02",
+      "mcslime:player/steps/player_jump_land_metal_03"
+    ]
+  },
+  "player.mcslime.land.snow": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_snow_01",
+      "mcslime:player/steps/player_jump_land_snow_02",
+      "mcslime:player/steps/player_jump_land_snow_03"
+    ]
+  },
+  "player.mcslime.land.quilt": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_quilt_01"
+    ]
+  },
+  "player.mcslime.land.moss": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_moss_01",
+      "mcslime:player/steps/player_jump_land_moss_02",
+      "mcslime:player/steps/player_jump_land_moss_03"
+    ]
+  },
+  "player.mcslime.land_heavy.foliage": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_foliage_01",
+      "mcslime:player/steps/player_jump_land_heavy_foliage_02",
+      "mcslime:player/steps/player_jump_land_heavy_foliage_03"
+    ]
+  },
+  "player.mcslime.land_heavy.dirt": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_01",
+      "mcslime:player/steps/player_jump_land_heavy_02",
+      "mcslime:player/steps/player_jump_land_heavy_03"
+    ]
+  },
+  "player.mcslime.land_heavy.stone": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_stone_01",
+      "mcslime:player/steps/player_jump_land_heavy_stone_02",
+      "mcslime:player/steps/player_jump_land_heavy_stone_03"
+    ]
+  },
+  "player.mcslime.land_heavy.glass": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_glass_01",
+      "mcslime:player/steps/player_jump_land_heavy_glass_02",
+      "mcslime:player/steps/player_jump_land_heavy_glass_03"
+    ]
+  },
+  "player.mcslime.land_heavy.metal": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_metal_01",
+      "mcslime:player/steps/player_jump_land_heavy_metal_02",
+      "mcslime:player/steps/player_jump_land_heavy_metal_03"
+    ]
+  },
+  "player.mcslime.land_heavy.snow": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_snow_01",
+      "mcslime:player/steps/player_jump_land_heavy_snow_02",
+      "mcslime:player/steps/player_jump_land_heavy_snow_03"
+    ]
+  },
+  "player.mcslime.land_heavy.quilt": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_quilt_01",
+      "mcslime:player/steps/player_jump_land_heavy_quilt_02",
+      "mcslime:player/steps/player_jump_land_heavy_quilt_03"
+    ]
+  },
+  "player.mcslime.land_heavy.moss": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_moss_01",
+      "mcslime:player/steps/player_jump_land_heavy_moss_02",
+      "mcslime:player/steps/player_jump_land_heavy_moss_03"
+    ]
+  },
+  "player.mcslime.land_heavy.honey": {
+    "subtitle": "subtitles.mcslime.player.land",
+    "sounds": [
+      "mcslime:player/steps/player_jump_land_heavy_honey_01",
+      "mcslime:player/steps/player_jump_land_heavy_honey_02",
+      "mcslime:player/steps/player_jump_land_heavy_honey_03"
+    ]
+  },
+  "ambient.mcslime.waterfall": {
+    "subtitle": "subtitles.mcslime.ambient.waterfall",
+    "sounds": [
+      { "name": "mcslime:ambient/waterfall_loop", "stream": true }
+    ]
+  },
+  "ambient.mcslime.lava_fall": {
+    "subtitle": "subtitles.mcslime.ambient.lava_fall",
+    "sounds": [
+      { "name": "mcslime:ambient/lava_fall_loop", "stream": true }
+    ]
+  },
+  "ambient.mcslime.cave_drip": {
+    "subtitle": "subtitles.mcslime.ambient.cave_drip",
+    "sounds": [
+      "mcslime:ambient/env_waterdrip_01",
+      "mcslime:ambient/env_waterdrip_02",
+      "mcslime:ambient/env_waterdrip_03",
+      "mcslime:ambient/env_waterdrip_04",
+      "mcslime:ambient/env_waterdrip_05",
+      "mcslime:ambient/env_waterdrip_06",
+      "mcslime:ambient/env_waterdrip_07",
+      "mcslime:ambient/env_waterdrip_08",
+      "mcslime:ambient/env_waterdrip_09",
+      "mcslime:ambient/env_waterdrip_10",
+      "mcslime:ambient/env_waterdrip_11"
+    ]
+  },
+  "ambient.mcslime.lava_burst": {
+    "subtitle": "subtitles.mcslime.ambient.lava_burst",
+    "sounds": [
+      "mcslime:ambient/gorge_lava_burst_01",
+      "mcslime:ambient/gorge_lava_burst_02",
+      "mcslime:ambient/gorge_lava_burst_03",
+      "mcslime:ambient/gorge_lava_burst_04"
+    ]
+  },
   "block.mcslime.incinerator.burn": {
     "subtitle": "subtitles.mcslime.incinerator.burn",
     "sounds": [

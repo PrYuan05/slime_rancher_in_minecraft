@@ -106,6 +106,9 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
         NeoForge.EVENT_BUS.addListener(WeatherAudioClient::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(FootstepAudioClient::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(FootstepAudioClient::onJump);
+        NeoForge.EVENT_BUS.addListener(EnvironmentAudioClient::onPlaySound);
         NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(WeatherSkyClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onClientTickPre);
@@ -384,6 +387,8 @@ public class McSlimeClient {
         WeatherAudioClient.onClientTick();
         ZoneAmbienceClient.onClientTick();
         ZoneMusicClient.onClientTick();
+        FootstepAudioClient.onClientTick();
+        EnvironmentAudioClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));
