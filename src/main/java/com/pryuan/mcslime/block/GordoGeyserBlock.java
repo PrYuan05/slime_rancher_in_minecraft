@@ -3,7 +3,6 @@ package com.pryuan.mcslime.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -53,7 +52,7 @@ public class GordoGeyserBlock extends Block {
         living.setDeltaMovement(cur.x, LAUNCH_VELOCITY_Y, cur.z);
         living.fallDistance = 0.0F;
         if (level instanceof ServerLevel sl) {
-            sl.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.1F);
+            if (GeyserBlock.boostSoundReady(sl, pos)) sl.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.GEYSER_BOOST.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
             sl.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 24, 0.3, 0.8, 0.3, 0.2);
             sl.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 10, 0.25, 0.9, 0.25, 0.12);
         }

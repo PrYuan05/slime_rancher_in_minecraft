@@ -266,6 +266,8 @@ public final class StageCaptureHelper {
             tickStageVacSound(mc, t);
         } else if ("review_vacpitch".equals(CAPTURE_STAGE)) {
             tickStageVacPitch(mc, server, t);
+        } else if ("review_facility".equals(CAPTURE_STAGE)) {
+            tickStageFacilitySounds(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -2275,6 +2277,71 @@ public final class StageCaptureHelper {
      * Vacpack rising pitch: sucks up a trail of items one after another, then fires a volley, logging the pitch of
      * every pickup / shot sound. -> MCSLIME_CAPTURE_STAGE=review_vacpitch
      */
+    /**
+     * SR2 facility sounds: opens a resource node, shatters and grows a crystal spike, launches off both geysers and
+     * lets a hydro turret fire at a tarr; logs every sound the client plays. -> MCSLIME_CAPTURE_STAGE=review_facility
+     */
+    private static void tickStageFacilitySounds(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.startsWith("mcslime:block.") || id.contains("crystal") || id.contains("amethyst") || id.contains("bubble") || id.contains("splash")) {
+                McSlimeMod.LOGGER.info("[Facility] t={} play {} vol={} pitch={}", ticksInWorld, id,
+                        String.format("%.2f", sound.getVolume()), String.format("%.2f", sound.getPitch()));
+            }
+        });
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        if (t == 100) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().south(2);
+            var node = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get();
+            sl.setBlock(p, node.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true), 3);
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(p), net.minecraft.core.Direction.NORTH, p, false);
+            McSlimeMod.LOGGER.info("[Facility] t={} resource node use -> {}", ticksInWorld, sl.getBlockState(p).useWithoutItem(sl, sp, hit));
+        });
+        if (t == 140) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().east(3);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.CRYSTAL_SPIKE.get().defaultBlockState(), 3);
+            McSlimeMod.LOGGER.info("[Facility] t={} crystal shatter -> {}", ticksInWorld, com.pryuan.mcslime.block.CrystalSpikeBlock.shatter(sl, p));
+            var crystal = com.pryuan.mcslime.registry.McSlimeEntities.getSlimeType(com.pryuan.mcslime.slime.SlimeSpecies.CRYSTAL)
+                    .create(sl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (crystal != null) {
+                crystal.setPos(sp.getX() + 3, sp.getY(), sp.getZ() - 3);
+                sl.addFreshEntity(crystal);
+                McSlimeMod.LOGGER.info("[Facility] t={} crystal grow -> {}", ticksInWorld, com.pryuan.mcslime.block.CrystalSpikeBlock.tryGrowNear(sl, crystal));
+                crystal.discard();
+            }
+        });
+        if (t == 180) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().below();
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.GEYSER.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.GeyserBlock.ERUPTING, true), 3);
+            sp.setDeltaMovement(0, 0, 0);
+            sl.getBlockState(p).getBlock().stepOn(sl, p, sl.getBlockState(p), sp);
+            McSlimeMod.LOGGER.info("[Facility] t={} geyser stepOn vy={}", ticksInWorld, sp.getDeltaMovement().y);
+        });
+        if (t == 260) run.accept((sp, sl) -> {
+            BlockPos p = BlockPos.containing(sp.getX() + 6, sp.getY() - 1, sp.getZ());
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_GEYSER.get().defaultBlockState(), 3);
+            var pig = net.minecraft.world.entity.EntityTypes.PIG.create(sl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            pig.setPos(p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5);
+            sl.addFreshEntity(pig);
+            sl.getBlockState(p).getBlock().stepOn(sl, p, sl.getBlockState(p), pig);
+            McSlimeMod.LOGGER.info("[Facility] t={} gordo geyser stepOn vy={}", ticksInWorld, pig.getDeltaMovement().y);
+        });
+        if (t == 300) run.accept((sp, sl) -> {
+            BlockPos p = sp.blockPosition().west(4);
+            sl.setBlock(p, com.pryuan.mcslime.registry.McSlimeBlocks.HYDRO_TURRET.get().defaultBlockState(), 3);
+            var tarr = com.pryuan.mcslime.registry.McSlimeEntities.TARR_SLIME.get().create(sl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            tarr.setPos(p.getX() - 4, p.getY(), p.getZ());
+            tarr.setNoAi(true);
+            sl.addFreshEntity(tarr);
+            McSlimeMod.LOGGER.info("[Facility] t={} turret + tarr placed", ticksInWorld);
+        });
+        if (t >= 380) mc.stop();
+    }
+
     private static final net.minecraft.world.item.Item[] TRAIL = {   // all different, so the items do not merge
             net.minecraft.world.item.Items.BREAD, net.minecraft.world.item.Items.APPLE, net.minecraft.world.item.Items.CARROT,
             net.minecraft.world.item.Items.POTATO, net.minecraft.world.item.Items.BEETROOT, net.minecraft.world.item.Items.COOKIE,
