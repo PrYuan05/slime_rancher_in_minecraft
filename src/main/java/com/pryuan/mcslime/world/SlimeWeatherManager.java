@@ -158,9 +158,8 @@ public final class SlimeWeatherManager {
         String msgKey = "message.mcslime.weather." + w.type.getId();
         if (intensity >= 3 && hasPeakForm(w.type)) msgKey += ".peak";
         else if (last != null && last / 4 == w.type.ordinal()) return;   // eased down from the peak: no message
-        Component msg = Component.translatable(msgKey);
         for (ServerPlayer sp : level.players()) {
-            if (zone.equals(weatherZoneOf(sp))) sp.sendOverlayMessage(msg);
+            if (zone.equals(weatherZoneOf(sp))) McSlimeNetwork.sendWeatherAlert(sp, msgKey, w.type.getId(), intensity);
         }
     }
 
