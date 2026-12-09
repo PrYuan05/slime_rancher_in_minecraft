@@ -1,18 +1,31 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "mcslime:block/ember_teal_grass"
-      },
-      {
-        "model": "mcslime:block/ember_teal_grass_v1"
-      },
-      {
-        "model": "mcslime:block/ember_teal_grass_v2"
-      },
-      {
-        "model": "mcslime:block/ember_teal_grass_v3"
-      }
-    ]
+    "": {
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "template": "mcslime:block/ctm/grass4",
+      "maps": [
+        {
+          "top": "mcslime:block/ember_teal_grass_top_ctm",
+          "side": "mcslime:block/ember_teal_grass_side",
+          "bottom": "mcslime:block/ember_soil_ctm"
+        },
+        {
+          "top": "mcslime:block/ember_teal_grass_top_ctm_v1",
+          "side": "mcslime:block/ember_teal_grass_side_v1",
+          "bottom": "mcslime:block/ember_soil_ctm_v1"
+        },
+        {
+          "top": "mcslime:block/ember_teal_grass_top_ctm_v2",
+          "side": "mcslime:block/ember_teal_grass_side_v2",
+          "bottom": "mcslime:block/ember_soil_ctm_v2"
+        },
+        {
+          "top": "mcslime:block/ember_teal_grass_top_ctm_v3",
+          "side": "mcslime:block/ember_teal_grass_side_v3",
+          "bottom": "mcslime:block/ember_soil_ctm_v3"
+        }
+      ]
+    }
   }
 }

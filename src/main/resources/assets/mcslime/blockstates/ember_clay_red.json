@@ -1,7 +1,31 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/ember_clay_red"
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "template": "mcslime:block/ctm/cube4",
+      "maps": [
+        {
+          "side": "mcslime:block/ember_clay_red_ctm",
+          "top": "mcslime:block/ember_clay_red_top_ctm",
+          "bottom": "mcslime:block/ember_clay_red_top_ctm"
+        },
+        {
+          "side": "mcslime:block/ember_clay_red_ctm_v1",
+          "top": "mcslime:block/ember_clay_red_top_ctm_v1",
+          "bottom": "mcslime:block/ember_clay_red_top_ctm_v1"
+        },
+        {
+          "side": "mcslime:block/ember_clay_red_ctm_v2",
+          "top": "mcslime:block/ember_clay_red_top_ctm_v2",
+          "bottom": "mcslime:block/ember_clay_red_top_ctm_v2"
+        },
+        {
+          "side": "mcslime:block/ember_clay_red_ctm_v3",
+          "top": "mcslime:block/ember_clay_red_top_ctm_v3",
+          "bottom": "mcslime:block/ember_clay_red_top_ctm_v3"
+        }
+      ]
     }
   }
 }
