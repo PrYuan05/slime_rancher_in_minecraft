@@ -64,7 +64,8 @@ public class StoryPortalBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, StoryPortalBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
-        if (!be.registeredAnchor && !be.linkId.isEmpty()) {
+        // a 3 x 3 portal's nine blocks share one link: only the middle one is where travellers arrive
+        if (!be.registeredAnchor && !be.linkId.isEmpty() && StoryPortalBlock.partAt(sl, pos).beam()) {
             ProgressionSavedData.get(sl).recordAnchor(be.linkId, net.minecraft.core.GlobalPos.of(sl.dimension(), pos.above()));
             be.registeredAnchor = true;
         }
@@ -103,7 +104,14 @@ public class StoryPortalBlockEntity extends BlockEntity {
             if (t <= 0) continue;
             if (t >= com.pryuan.mcslime.world.archipelago.PortalNetwork.DWELL_TICKS) {
                 StoryPortalBlock.send(sl, pos, this, sp);
-            } else if (now % 2L == 0L) {
+                continue;
+            }
+            if (t == com.pryuan.mcslime.world.archipelago.PortalNetwork.DWELL_TICKS - com.pryuan.mcslime.world.archipelago.PortalNetwork.FADE_TICKS
+                    && sp.connection != null && !sp.isFakePlayer()) {   // the last half second: the screen fades to white
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp,
+                        new com.pryuan.mcslime.network.PortalFadePayload(StoryPortalBlock.destZone(sl, this)));
+            }
+            if (now % 2L == 0L) {
                 sl.sendParticles(ParticleTypes.PORTAL, sp.getX(), sp.getY() + 0.9, sp.getZ(), 2 + t / 2, 0.45, 0.8, 0.45, 0.25);
             }
         }

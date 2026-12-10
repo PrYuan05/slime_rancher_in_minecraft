@@ -171,5 +171,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.TREASURE_POD.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GordoBarrierBlockEntity>> GORDO_BARRIER =
+            BLOCK_ENTITIES.register("gordo_barrier", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GordoBarrierBlockEntity::new,
+                    McSlimeBlocks.GORDO_BARRIER.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

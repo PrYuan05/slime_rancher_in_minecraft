@@ -10,73 +10,57 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Route A's eight two-way portal links (blueprint 3.3) and the dwell rule every story / home portal pad follows.
+ * Route A's portal links (blueprint 3.3, reworked to SR2's flow: docs/collab/portal_flow.md) and the dwell rule every
+ * story / home portal pad follows.
  *
- * <p>Links that the story structures already carry keep their pads (Ember vault - Powderfall, the two labyrinth
- * gates). The spawn plateau's pads are new (the Conservatory that held them is gone): two in the rim gaps, three in
- * the rim niches for the Gordo shortcuts. A shortcut's far pad appears outside its Gordo cave once that Gordo
- * bursts ({@link #SHORTCUT_SITES}). Arrival pads in the structures were aimed at the old Conservatory portals; they
- * are pointed back at the plateau pads here ({@link #retarget}) so every link really goes both ways.
+ * <p>The spawn plateau starts with no working portal: the way to Ember and Starlight is on foot to a Gordo, then past
+ * it to a portal switch that wakes that zone's portal ({@link com.pryuan.mcslime.block.PortalSwitchBlock}). Each
+ * link's two pads send you to each other, so you come back to where you left. The plateau keeps its three rim
+ * niches, the home ends of the Gordo shortcuts: each one's far pad stands in its Gordo's cave, behind the Gordo,
+ * and both ends open when that Gordo bursts.
  *
- * <p>Dwell: standing on a pad for {@link #DWELL_TICKS} ticks sends you (particles thicken meanwhile); after arriving,
- * a pad will not send you anywhere until you have stepped off it and {@link #ARRIVAL_COOLDOWN} ticks have passed.
+ * <p>Dwell: standing on a pad for {@link #DWELL_TICKS} ticks sends you (particles thicken, the screen fades to white
+ * over the last {@link #FADE_TICKS}); after arriving, a pad will not send you anywhere until you have stepped off it
+ * and {@link #ARRIVAL_COOLDOWN} ticks have passed.
  */
 public final class PortalNetwork {
     public static final int DWELL_TICKS = 30;
+    /** The last half second of the dwell fades the screen to white (client overlay, {@code PortalFadePayload}). */
+    public static final int FADE_TICKS = 19;   // the swirl is whitest 0.95 s in (TeleportTransition.PEAK): the player goes then
     public static final int ARRIVAL_COOLDOWN = 60;
 
     /** Unlock flag meaning "this player owns the jetpack" (checked per player, not world-wide). */
     public static final String PLAYER_JETPACK = "player:jetpack";
 
+    // ---- portal switch flags: the switch's flag is its portal's unlock flag (Gordos no longer open portals)
+    public static final String SWITCH_EMBER = "switch:rf_ember_portal";
+    public static final String SWITCH_STARLIGHT = "switch:rf_starlight_portal";
+    /** Beam doors (two Radiant Projectors bounce the lamp's beam onto the receiver): the door and the portal behind. */
+    public static final String BEAM_EMBER_LABYRINTH = "gate:ev_labyrinth_beam";
+    public static final String BEAM_STARLIGHT_LABYRINTH = "gate:ss_labyrinth_beam";
+
     /** One pad of a link: its own anchor id, unlock flag, the anchor it sends you to and a fallback spot. */
     public record Pad(String linkId, String unlockFlag, String targetLinkId, BlockPos fallback) {}
 
-    // ---- the spawn plateau's pads (placed by SpawnPlateau): rim gaps (#1, #2) and rim niches A, B, C (#4, #5, #6)
-    public static final Pad PLATEAU_EMBER = new Pad("portal:plateau_ember", "", "portal:ember_from_overworld", new BlockPos(-728, 73, -376));
-    public static final Pad PLATEAU_STARLIGHT = new Pad("portal:plateau_starlight", PLAYER_JETPACK, "portal:starlight_from_overworld", new BlockPos(936, 78, 872));
-    public static final Pad NICHE_EMBER_ROCK = new Pad("portal:niche_ember_rock", "link:ev_rock_geyser", "portal:shortcut_ember_rock", new BlockPos(-728, 74, -350));
-    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(936, 80, 898));
-    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1694));
-    /** Plateau pads in rim order: NW gap, S gap, niche A, niche B, niche C. */
-    public static final List<Pad> PLATEAU_PADS = List.of(PLATEAU_EMBER, PLATEAU_STARLIGHT, NICHE_EMBER_ROCK, NICHE_STARLIGHT, NICHE_SABER);
+    // ---- the spawn plateau's pads (placed by SpawnPlateau): rim niches A, B, C, the Gordo shortcuts' home ends
+    public static final Pad NICHE_EMBER_ROCK = new Pad("portal:niche_ember_rock", "link:ev_rock_geyser", "portal:shortcut_ember_rock", new BlockPos(-728, 74, -376));
+    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(936, 66, 872));
+    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1706));
+    /** Plateau pads in rim order: niche A, niche B, niche C. */
+    public static final List<Pad> PLATEAU_PADS = List.of(NICHE_EMBER_ROCK, NICHE_STARLIGHT, NICHE_SABER);
 
-    /**
-     * Gordo shortcut far pads: built on open ground 26 blocks south of the Gordo cave once its Gordo bursts. Starlight's
-     * opens with the Ringtail Gordo, the one Gordo left in the Gordo caves (Honey has a cave of its own now).
-     */
-    public record ShortcutSite(Pad pad, int x, int z) {}
-    public static final List<ShortcutSite> SHORTCUT_SITES = List.of(
-            new ShortcutSite(new Pad("portal:shortcut_ember_rock", "link:ev_rock_geyser", "portal:niche_ember_rock", BlockPos.ZERO), -46 * 16 + 8, -24 * 16 + 8 + 26),
-            new ShortcutSite(new Pad("portal:shortcut_starlight", "link:ss_ringtail_return", "portal:niche_starlight", BlockPos.ZERO), 58 * 16 + 8, 54 * 16 + 8 + 26),
-            new ShortcutSite(new Pad("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber", BlockPos.ZERO), 8, -1720 + 26));
-
-    /** The eight links (both ends' anchor ids), for the GameTest and the dev capture. */
+    /** The links (both ends' anchor ids), for the GameTest, portal_flow.md and the dev capture. */
     public static final List<String[]> LINKS = List.of(
-            new String[]{"portal:plateau_ember", "portal:ember_from_overworld"},            // 1 plateau <-> Ember (open)
-            new String[]{"portal:plateau_starlight", "portal:starlight_from_overworld"},    // 2 plateau <-> Starlight (jetpack)
-            new String[]{"portal:ember_to_powderfall", "portal:powderfall_to_ember"},       // 3 Ember vault <-> Powderfall
+            new String[]{"portal:overworld_to_ember", "portal:ember_from_overworld"},       // 1 Pink Gordo's switch: Rainbow <-> Ember
+            new String[]{"portal:overworld_to_starlight", "portal:starlight_from_overworld"}, // 2 Cotton Gordo's switch: Rainbow <-> Starlight
+            new String[]{"portal:ember_to_powderfall", "portal:powderfall_to_ember"},       // 3 vault statues: Ember <-> Powderfall
             new String[]{"portal:shortcut_ember_rock", "portal:niche_ember_rock"},          // 4 Rock Gordo shortcut <-> niche A
-            new String[]{"portal:shortcut_starlight", "portal:niche_starlight"},            // 5 Starlight Gordo shortcut <-> niche B
-            new String[]{"portal:shortcut_saber", "portal:niche_saber"},                    // 6 Saber return <-> niche C
-            new String[]{"portal:labyrinth_water_overworld", "portal:labyrinth_water_dim"}, // 7 Starlight rift <-> labyrinth
-            new String[]{"portal:labyrinth_lava_overworld", "portal:labyrinth_lava_dim"});  // 8 Ember lava gate <-> labyrinth
-
-    /** Structure arrival pads that used to point at the Conservatory: they now return to the plateau pads. */
-    private static final Map<String, String> RETARGET = Map.of(
-            "portal:ember_from_overworld", "portal:plateau_ember",
-            "portal:starlight_from_overworld", "portal:plateau_starlight");
+            new String[]{"portal:shortcut_starlight", "portal:niche_starlight"},            // 5 Ringtail Gordo shortcut <-> niche B
+            new String[]{"portal:shortcut_saber", "portal:niche_saber"},                    // 6 Saber Gordo shortcut <-> niche C
+            new String[]{"portal:labyrinth_water_overworld", "portal:labyrinth_water_dim"}, // 7 Starlight beam door <-> labyrinth
+            new String[]{"portal:labyrinth_lava_overworld", "portal:labyrinth_lava_dim"});  // 8 Ember beam door <-> labyrinth
 
     private PortalNetwork() {}
-
-    /** The anchor a pad with this link id really sends you to (its own target unless re-pointed above). */
-    public static String retarget(String linkId, String targetLinkId) {
-        return RETARGET.getOrDefault(linkId, targetLinkId);
-    }
-
-    /** True for a structure pad whose target was re-pointed at the plateau. */
-    public static boolean retargeted(String linkId) {
-        return RETARGET.containsKey(linkId);
-    }
 
     /** {@link #PLAYER_JETPACK} is per player; every other flag is the world-wide progression flag. */
     public static boolean unlockedFor(ServerPlayer player, String flag, boolean worldUnlocked) {

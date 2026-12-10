@@ -182,7 +182,6 @@ public final class ArchipelagoTerrain {
             if (s.name().startsWith("block_")) continue;   // the small snowfield blocks do not push ruins away
             if (x > s.minX - dist && x < s.maxX + dist && z > s.minZ - dist && z < s.maxZ + dist) return true;
         }
-        for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) if (Math.hypot(x - site.x(), z - site.z()) < dist) return true;
         return Math.hypot(x, z) < 150 + dist;
     }
 

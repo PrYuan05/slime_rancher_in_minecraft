@@ -24,22 +24,31 @@ public class GuideBeaconBlockEntity extends BlockEntity {
     /** One step of the guide: lang id suffix, beam colour (RGB) and the overworld x / z it points at. */
     public record Goal(String id, int rgb, int x, int z, boolean hasTarget) {}
 
-    /** In order; the first goal whose flag is not unlocked yet is the current one. */
+    /**
+     * In order; the first goal whose flag is not unlocked yet is the current one. SR2's flow (docs/collab/portal_flow.md):
+     * build the ranch, burst the Pink Gordo and press the switch on its geyser ledge (the Ember portal wakes), the same
+     * with the Cotton Gordo for Starlight, feed the vault's three statues (Powderfall), the Saber summit, and last the
+     * beam door into the Grey Labyrinth.
+     */
     public static final Goal[] GOALS = {
             // there is no ready-made Conservatory: the first step is building the ranch on the empty spawn plateau
             new Goal("build_facility", 0x8FD694, 0, 0, false),
-            new Goal("pink_gordo", 0x47C9B4, -216, -184, true),        // Rainbow: pink Gordo at the geyser ledge opens Ember
-            new Goal("ember_vault", 0xF29A54, -1016, -1208, true),     // Ember: waterfall vault gate opens Powderfall
-            new Goal("cotton_gordo", 0xF2A7D0, 232, 232, true),        // Rainbow: cotton Gordo opens Starlight
+            new Goal("pink_gordo", 0x47C9B4, -216, -184, true),        // Rainbow: the Pink Gordo blocks the way up to the geyser ledge
+            new Goal("ember_switch", 0x47C9B4, -216, -184, true),      // ... and the switch up there wakes the Ember portal
+            new Goal("cotton_gordo", 0xF2A7D0, 232, 232, true),        // Rainbow: the Cotton Gordo blocks the cave mouth
+            new Goal("starlight_switch", 0xF2A7D0, 232, 232, true),    // ... and the switch inside wakes the Starlight portal
+            new Goal("ember_vault", 0xF29A54, -1016, -1208, true),     // Ember: the vault's three statues sink the floor to Powderfall
             new Goal("saber_summit", 0x9ED8F5, 8, -1720, true),        // Powderfall: aurora bridges at night, Saber summit
-            new Goal("labyrinth", 0xA78BFA, 1544, 1576, true),         // Starlight rift into the Grey Labyrinth
+            new Goal("labyrinth", 0xA78BFA, 1544, 1576, true),         // Starlight: the beam door into the Grey Labyrinth
             new Goal("done", 0xF6E7A8, 0, 0, false)
     };
     /** Set by {@link FirstFacilityTracker} when a player puts down the first ranch facility. */
     public static final String FIRST_FACILITY_FLAG = "progress:first_facility";
 
     private static final String[] FLAGS = {
-            FIRST_FACILITY_FLAG, "link:rf_pink_geyser", "gate:ev_waterfall_vault", "link:rf_cotton_portal", "link:pb_saber_return", "link:ss_flutter_rift"
+            FIRST_FACILITY_FLAG, "link:rf_pink_geyser", com.pryuan.mcslime.world.archipelago.PortalNetwork.SWITCH_EMBER,
+            "link:rf_cotton_portal", com.pryuan.mcslime.world.archipelago.PortalNetwork.SWITCH_STARLIGHT, "gate:ev_waterfall_vault",
+            "link:pb_saber_return", com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH
     };
 
     private int goalIndex = 0;

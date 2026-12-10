@@ -663,5 +663,9 @@ public final class McSlimeBlocks {
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)
                             .lightLevel(st -> 9).noOcclusion().replaceable()));
 
+    // --- portal flow (terrain-fixes4): a Gordo's solid bulk (the switch is the texture session's PORTAL_SWITCH)
+    public static final DeferredBlock<com.pryuan.mcslime.block.GordoBarrierBlock> GORDO_BARRIER =
+            BLOCKS.registerBlock("gordo_barrier", com.pryuan.mcslime.block.GordoBarrierBlock::new);
+
     private McSlimeBlocks() {}
 }

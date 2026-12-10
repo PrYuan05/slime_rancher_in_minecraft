@@ -25,6 +25,8 @@
     "mcslime:energy_conduit",
     "mcslime:tarr_growth",
     "mcslime:prisma_core_console",
-    "mcslime:shadow_sundial_door"
+    "mcslime:shadow_sundial_door",
+    "mcslime:portal_switch",
+    "mcslime:gordo_barrier"
   ]
 }
