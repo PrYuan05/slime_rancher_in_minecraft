@@ -190,7 +190,8 @@ public final class TerrainKits {
                         boolean up = caveOpen(s, air, raw, x, y + 1, z), down = caveOpen(s, air, raw, x, y - 1, z);
                         int sides = (caveOpen(s, air, raw, x + 1, y, z) ? 1 : 0) + (caveOpen(s, air, raw, x - 1, y, z) ? 1 : 0)
                                 + (caveOpen(s, air, raw, x, y, z + 1) ? 1 : 0) + (caveOpen(s, air, raw, x, y, z - 1) ? 1 : 0);
-                        if (up && down && sides == 4) {   // a single rock the carving left hanging in the cave
+                        if (up && down && sides == 4 || hangingPair(s, air, raw, x, y, z)) {
+                            // a single rock (or a pair of them) the carving left hanging in the cave
                             lone.add(new int[]{x, y, z});
                             continue;
                         }
@@ -201,6 +202,39 @@ public final class TerrainKits {
             }
             // cleared after the pass, so every voxel above was judged against the same rock (window-independent)
             for (int[] p : lone) s.set(p[0], p[1], p[2], Mat.AIR);
+        }
+
+        private static final int[][] FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+        /** The one face of (x, y, z) that is not open cave air (its index in FACES), or -1 when not exactly one. */
+        private int onlyClosedFace(Sculpt s, CaveAir air, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            int closed = -1;
+            for (int i = 0; i < 6; i++) {
+                if (caveOpen(s, air, raw, x + FACES[i][0], y + FACES[i][1], z + FACES[i][2])) continue;
+                if (closed >= 0) return -1;
+                closed = i;
+            }
+            return closed;
+        }
+
+        /** Two rocks touching only each other in the cave's open air: decided the same way from either one. */
+        private boolean hangingPair(Sculpt s, CaveAir air, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            int f = onlyClosedFace(s, air, raw, x, y, z);
+            if (f < 0) return false;
+            int nx = x + FACES[f][0], ny = y + FACES[f][1], nz = z + FACES[f][2];
+            if (ny < 1 || ny >= s.height) return false;
+            Mat m = matAt(s, raw, nx, ny, nz);
+            if (m == null || !m.solid()) return false;
+            return onlyClosedFace(s, air, raw, nx, ny, nz) == (f ^ 1);
+        }
+
+        private Mat matAt(Sculpt s, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            if (s.inside(x, y, z)) return s.get(x, y, z);
+            return raw.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> {
+                Mat[] col = new Mat[s.height];
+                s.evalColumn(x, z, col);
+                return col;
+            })[y];
         }
 
         /** True where (x, y, z) is the cave's open air: in its air and neither rock nor water / lava. */

@@ -23,7 +23,7 @@ class KitPropsGroundedTest {
 
     /** Sample centres (world x, z) on land in each zone, picked from the kit layouts (groves, cliffs, ruins, trees). */
     private static final int[][] RAINBOW = {{160, 160}, {-200, -150}, {-386, -165}, {250, -200}, {-150, 250}};
-    private static final int[][] EMBER = {{-1000, -900}, {-860, -180}, {-1250, -1100}, {-800, -600}};
+    private static final int[][] EMBER = {{-1000, -900}, {-860, -180}, {-1250, -1100}, {-800, -600}, {-745, -690}, {-680, 20}};
     private static final int[][] STARLIGHT = {{1240, 1020}, {1100, 1200}, {1400, 900}, {900, 700}};
     private static final int[][] POWDERFALL = {{0, -1450}, {150, -1800}, {-150, -1300}, {8, -1720}};
 
