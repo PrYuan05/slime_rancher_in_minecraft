@@ -8193,7 +8193,25 @@ public final class StageCaptureHelper {
                     if (plort != null) p.getInventory().setItem(1 + i, new net.minecraft.world.item.ItemStack(plort, 8));
                 }
                 p.getInventory().setSelectedSlot(0);
+                // the statue item where screenshots can see it (they leave out the HUD): framed beside the door, as in
+                // an inventory slot (fixed view), and one dropped on the sand
+                for (int x : new int[]{-1, 1}) {
+                    var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, new BlockPos(x, groundY + 1, -2), net.minecraft.core.Direction.SOUTH);
+                    frame.setItem(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_STATUE.get().asItem()));
+                    level.addFreshEntity(frame);
+                }
+                var drop = new net.minecraft.world.entity.item.ItemEntity(level, -1.5, groundY, 2.5,
+                        new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_STATUE.get().asItem()));
+                drop.setNeverPickUp();
+                drop.setDeltaMovement(0, 0, 0);
+                level.addFreshEntity(drop);
             });
+            if (!statueHintLogged) {
+                statueHintLogged = true;   // the action-bar hint is logged, since screenshots leave out the HUD
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System e) -> {
+                    if (e.isOverlay()) McSlimeMod.LOGGER.info("[StatueHint] action bar: {}", e.getMessage().getString());
+                });
+            }
             setCamera(server, 0.5, gy, 4.5, 180.0F, 16.0F);
         } else if (t == 56) {
             grab(mc, "statue_feedback_01_hint.png");
@@ -8223,8 +8241,13 @@ public final class StageCaptureHelper {
             setCamera(server, 0.5, gy, 4.5, 180.0F, 16.0F);
         } else if (t == 156) {
             grab(mc, "statue_feedback_08_all_fed.png");
-        } else if (t == 162) {
+            setCamera(server, 0.0, gy, -0.4, 180.0F, -6.0F);
+        } else if (t == 172) {
+            grab(mc, "statue_feedback_09_item_icon.png");
+        } else if (t == 178) {
             mc.stop();
         }
     }
+
+    private static boolean statueHintLogged;
 }
