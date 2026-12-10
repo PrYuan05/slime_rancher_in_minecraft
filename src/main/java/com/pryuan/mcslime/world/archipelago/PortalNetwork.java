@@ -35,16 +35,19 @@ public final class PortalNetwork {
     public static final Pad PLATEAU_EMBER = new Pad("portal:plateau_ember", "", "portal:ember_from_overworld", new BlockPos(-728, 73, -376));
     public static final Pad PLATEAU_STARLIGHT = new Pad("portal:plateau_starlight", PLAYER_JETPACK, "portal:starlight_from_overworld", new BlockPos(936, 78, 872));
     public static final Pad NICHE_EMBER_ROCK = new Pad("portal:niche_ember_rock", "link:ev_rock_geyser", "portal:shortcut_ember_rock", new BlockPos(-728, 74, -350));
-    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_honey_cave", "portal:shortcut_starlight", new BlockPos(936, 80, 898));
+    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(936, 80, 898));
     public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1694));
     /** Plateau pads in rim order: NW gap, S gap, niche A, niche B, niche C. */
     public static final List<Pad> PLATEAU_PADS = List.of(PLATEAU_EMBER, PLATEAU_STARLIGHT, NICHE_EMBER_ROCK, NICHE_STARLIGHT, NICHE_SABER);
 
-    /** Gordo shortcut far pads: built on open ground 26 blocks south of the Gordo cave once its Gordo bursts. */
+    /**
+     * Gordo shortcut far pads: built on open ground 26 blocks south of the Gordo cave once its Gordo bursts. Starlight's
+     * opens with the Ringtail Gordo, the one Gordo left in the Gordo caves (Honey has a cave of its own now).
+     */
     public record ShortcutSite(Pad pad, int x, int z) {}
     public static final List<ShortcutSite> SHORTCUT_SITES = List.of(
             new ShortcutSite(new Pad("portal:shortcut_ember_rock", "link:ev_rock_geyser", "portal:niche_ember_rock", BlockPos.ZERO), -46 * 16 + 8, -24 * 16 + 8 + 26),
-            new ShortcutSite(new Pad("portal:shortcut_starlight", "link:ss_honey_cave", "portal:niche_starlight", BlockPos.ZERO), 58 * 16 + 8, 54 * 16 + 8 + 26),
+            new ShortcutSite(new Pad("portal:shortcut_starlight", "link:ss_ringtail_return", "portal:niche_starlight", BlockPos.ZERO), 58 * 16 + 8, 54 * 16 + 8 + 26),
             new ShortcutSite(new Pad("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber", BlockPos.ZERO), 8, -1720 + 26));
 
     /** The eight links (both ends' anchor ids), for the GameTest and the dev capture. */

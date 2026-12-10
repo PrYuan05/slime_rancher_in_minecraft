@@ -1215,7 +1215,8 @@ public final class TerrainKits {
         // ---- the two big caves (reshape): the Rock Gordo's geyser cavern (basin) and the Batty lava cave (volcanic)
 
         /** Massif footprint radius and peak over the cave floor; cavern radius, flat stage radius, roof height; apron width. */
-        static final double GROTTO_R = 36, GROTTO_PEAK = 31, GROTTO_CAVE_R = 16.5, GROTTO_STAGE_R = 10, GROTTO_ROOF = 21, GROTTO_APRON = 20;
+        // snug rooms (SR2's Gordo caves are barely bigger than their Gordo and pieces), not halls
+        static final double GROTTO_R = 36, GROTTO_PEAK = 31, GROTTO_CAVE_R = 10.5, GROTTO_STAGE_R = 6.5, GROTTO_ROOF = 11, GROTTO_APRON = 20;
 
         /**
          * A story cave room (16 x 16 template, corner on the jigsaw pivot, floor block at local {@code floor}, turned
@@ -1319,7 +1320,7 @@ public final class TerrainKits {
                     - 1.7 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.4, 1.7 + g.kind, wz / 2.4);       // stalactites (rock) / lava drips (lava)
             if (drip > 0.45) roof -= Math.min(5, (drip - 0.45) * 15);
-            if (stage) roof = Math.max(roof, 8);                          // headroom over the room's pieces and Gordo
+            if (stage) roof = Math.max(roof, 6);                          // headroom over the room's pieces and Gordo
             return ly + 0.5 < Math.min(roof, GROTTO_ROOF + 1.5);
         }
 
@@ -1329,8 +1330,8 @@ public final class TerrainKits {
             if (a < GROTTO_STAGE_R - 3 || a > GROTTO_R + 8) return false;
             double cxo = 2.5 * n2.noise(a / 7.0, 4.1 + g.kind) * smoothstep(GROTTO_STAGE_R, GROTTO_STAGE_R + 6, a) * smoothstep(GROTTO_R + 4, GROTTO_R - 6, a);
             double cy = 2.8 + 0.8 * n.noise(a / 6.0, 7.3);
-            double rh = 4.4 + 1.4 * (0.5 + 0.5 * n2.noise(a / 4.0, 1.7));
-            double rv = 6.6 + 0.8 * n.noise(a / 5.0, 9.9);
+            double rh = 3.0 + 1.2 * (0.5 + 0.5 * n2.noise(a / 4.0, 1.7));
+            double rv = 4.8 + 0.8 * n.noise(a / 5.0, 9.9);
             double u = (side - cxo) / rh, v = (ly + 0.5 - cy) / rv;
             return u * u + v * v + 0.3 * n.noise(wx / 4.0, ly / 3.0, wz / 4.0) + 0.32 * caveRough(wx, ly, wz) < 1;
         }
@@ -1346,9 +1347,9 @@ public final class TerrainKits {
         /** Lava cave only: pools in the cavern floor outside the stage, kept clear of the tunnel. */
         private boolean grottoLavaPool(Grotto g, double wx, double wz, double dx, double dz) {
             double r = Math.hypot(dx, dz);
-            if (r < GROTTO_STAGE_R + 1.5 || (dz > 0 && Math.abs(dx) < 7)) return false;
+            if (r < GROTTO_STAGE_R + 0.5 || (dz > 0 && Math.abs(dx) < 4)) return false;
             double e = grottoE(wx, wz, dx, dz, 1);
-            return e < 0.8 && n.noise(wx / 6.0, 2.2, wz / 6.0) > -0.15;
+            return e < 0.88 && n.noise(wx / 6.0, 2.2, wz / 6.0) > -0.25;
         }
 
         /** Rock of a cave room's massif: banded purple boulder rock (rock cavern) or ash and basalt (lava cave). */
@@ -1476,10 +1477,10 @@ public final class TerrainKits {
             return dz <= -VAULT_FACE - 1 && ex * ex + ez * ez <= 1;
         }
 
-        /** Cavern radius around the pivot: wide enough for the room's statues, door, portal and Gordos in all four turns. */
-        static final double CAVERN_R = 22;
-        /** Radius of the flat, open floor around the pivot: the room's furthest piece (its portal) is 16.6 out. */
-        static final double STAGE_R = 17.5;
+        /** Cavern radius around the pivot: snug around the room's statues, door, portal and Crystal Gordo. */
+        static final double CAVERN_R = 9;
+        /** Radius of the flat, open floor around the pivot: the room turns about its middle (its centre jigsaw sits on the pivot), so its pieces stay within 6.3. */
+        static final double STAGE_R = 7;
 
         /**
          * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
@@ -1504,7 +1505,7 @@ public final class TerrainKits {
          */
         boolean vaultTunnel(int dx, int ly, int dz) {
             int face = -VAULT_FACE;
-            if (dz < face - 3 || dz > face + 14) return false;
+            if (dz < face - 3 || dz > face + 23) return false;   // runs on until it opens into the cavern
             double t = smoothstep(face + 1, face + 7, dz);               // 0 at the mouth, 1 inside
             double cx = t * 3.0 * n2.noise(dz / 6.0, 4.1);               // the centre line wanders sideways ...
             double cy = 2.5 + t * 1.0 * n.noise(dz / 6.0, 7.3);          // ... and up and down
@@ -1531,12 +1532,12 @@ public final class TerrainKits {
             if (e >= 1 && !stage) return false;
             double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
-            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
+            double roof = 1 + 7.0 * Math.sqrt(Math.max(0, 1 - Math.min(1, e) * Math.min(1, e))) + 1.4 * n2.noise(wx / 6.0, wz / 6.0)
                     - 1.4 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
             if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
             if (stage) roof = Math.max(roof, 5);                          // headroom over the statues, door, portal and Gordos
-            return ly + 0.5 < Math.min(roof, 10.5);
+            return ly + 0.5 < Math.min(roof, 8.5);
         }
 
         @Override
@@ -2131,7 +2132,7 @@ public final class TerrainKits {
         /** Knoll footprint radius and height over the cave floor at its top (outline and top are noise-warped). */
         static final double KNOLL_R = 30, KNOLL_PEAK = 18;
         /** Cavern radius around the room's centre, and the always-open flat floor where its statues, door and Gordos stand. */
-        static final double GC_CAVERN_R = 14, GC_STAGE_R = 10;
+        static final double GC_CAVERN_R = 11, GC_STAGE_R = 8.5;
         private double gcPX = Double.NaN, gcPZ;
         private int gcFloor, gcRot;
 
@@ -2222,7 +2223,7 @@ public final class TerrainKits {
             double rubble = stage ? 0 : Math.max(0, e - 0.80) * 24 + 1.2 * Math.max(0, n.noise(wx / 3.0, 5.5, wz / 3.0)) * smoothstep(0.8, 0.92, e);
             if (ly < Math.floor(1 + rubble)) return false;
             double ee = Math.min(1, e);
-            double roof = 1 + 9.6 * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.4 * n2.noise(wx / 6.0, wz / 6.0) - 1.4 * caveRough(wx, ly + 40, wz);
+            double roof = 1 + 7.5 * Math.sqrt(Math.max(0, 1 - ee * ee)) + 1.4 * n2.noise(wx / 6.0, wz / 6.0) - 1.4 * caveRough(wx, ly + 40, wz);
             double drip = n.noise(wx / 2.2, 1.7, wz / 2.2);              // stalactites: thin bumps hanging from the roof
             if (drip > 0.45) roof -= Math.min(4.5, (drip - 0.45) * 14);
             if (stage) roof = Math.max(roof, 6);                          // headroom over the statues, door, portal and Gordos

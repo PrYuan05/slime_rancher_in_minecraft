@@ -299,7 +299,8 @@ class StarlightRouteATest {
                     hi = Math.max(hi, y);
                 }
             }
-            assertTrue(roofed > 300, "cavern too small: " + roofed + " roofed columns (turn " + rot + ")");
+            // the user asked for snug SR2-sized Gordo caves (GC_CAVERN_R 14 -> 11): about 290 roofed columns now
+            assertTrue(roofed > 230, "cavern too small: " + roofed + " roofed columns (turn " + rot + ")");
             assertTrue(hi - lo >= 4, "cavern roof flat like a box: " + lo + ".." + hi + " (turn " + rot + ")");
             for (int x = cx - 20; x <= cx + 20; x++) {
                 for (int z = cz - 20; z <= cz + 20; z++) {

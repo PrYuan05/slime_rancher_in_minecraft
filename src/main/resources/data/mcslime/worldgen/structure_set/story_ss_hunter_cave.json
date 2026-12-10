@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 69,
+    "chunk_z": 91,
+    "locate_y": 74
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_hunter_cave",
+      "weight": 1
+    }
+  ]
+}

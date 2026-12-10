@@ -47,6 +47,7 @@ public class McSlimeMod {
         McSlimeGameTests.TEST_FUNCTIONS.register(modEventBus);
         com.pryuan.mcslime.world.McSlimeWorldgen.FEATURE_TYPES.register(modEventBus);
         com.pryuan.mcslime.world.FixedFacingProcessor.FIXED_FACING.getId();   // load the Flutter rift's fixed-facing processor before the register binds
+        com.pryuan.mcslime.world.GordoFacingProcessor.GORDO_FACING.getId();   // load the Gordo facing processor (kit-carved Gordo caves) before the register binds
         com.pryuan.mcslime.world.GroundFitProcessor.PROCESSORS.register(modEventBus);
 
         // Mod-bus listeners
