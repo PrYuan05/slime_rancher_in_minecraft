@@ -51,7 +51,7 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -140,7 +140,7 @@ public final class StageCaptureHelper {
             } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
-                    || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+                    || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
@@ -178,6 +178,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
             } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
@@ -324,6 +326,8 @@ public final class StageCaptureHelper {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
             tickStageRingtail(mc, server, t);
+        } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
+            tickStagePlortStatues(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -376,6 +380,8 @@ public final class StageCaptureHelper {
             tickStagePbTrees(mc, server, t);         // 材質 session: Powderfall SR2 trees + sun sap on them
         } else if ("pb_ctm".equals(CAPTURE_STAGE)) {
             tickStagePbCtm(mc, server, t);           // terrain session: Powderfall connected textures (MCSLIME_CAPTURE_STAGE=pb_ctm)       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
+        } else if ("review_gordo_homes".equals(CAPTURE_STAGE)) {
+            tickStageGordoHomes(mc, server, t);      // terrain session: every Gordo's own home (MCSLIME_CAPTURE_STAGE=review_gordo_homes)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
@@ -5307,6 +5313,99 @@ public final class StageCaptureHelper {
         }
     }
 
+    // 地形 session：13 隻 Gordo 各自的家（MCSLIME_CAPTURE_STAGE=review_gordo_homes）。每隻先找到 Gordo 本體，
+    // 再朝最空曠的方向拍一張外觀（遠、高）與一張近景（洞內或平台上），並記錄腳下方塊。
+    private static final String[] GH_NAMES = {"pink", "cotton", "phosphor", "tabby", "rock", "batty", "crystal", "boom",
+            "ringtail", "flutter", "honey", "angler", "hunter"};
+    private static final int[][] GH_CHUNKS = {{-14, -12}, {14, 14}, {-16, 16}, {31, 1}, {-46, -24}, {-82, -52}, {-64, -76},
+            {-112, -44}, {58, 54}, {96, 98}, {94, 56}, {50, 78}, {69, 91}};
+    private static final int GH_STEP = 700;
+    private static volatile double[] ghGordo = null, ghDir = null;
+    private static volatile double ghFree = 0;
+
+    private static void tickStageGordoHomes(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t < 40) return;
+        int k = (t - 40) / GH_STEP, local = (t - 40) % GH_STEP;
+        // MCSLIME_GH_ONLY=tabby,honey re-shoots only those homes
+        String only = System.getenv("MCSLIME_GH_ONLY");
+        int[] order = only == null || only.isBlank() ? java.util.stream.IntStream.range(0, GH_NAMES.length).toArray()
+                : java.util.Arrays.stream(only.split(",")).mapToInt(n -> java.util.Arrays.asList(GH_NAMES).indexOf(n.trim())).filter(n -> n >= 0).toArray();
+        if (k >= order.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        int i = order[k];
+        double sx = GH_CHUNKS[i][0] * 16 + 8, sz = GH_CHUNKS[i][1] * 16 + 8;
+        String name = String.format("gordo_home_%02d_%s", i + 1, GH_NAMES[i]);
+        if (local == 0) {
+            ghGordo = null;
+            ghDir = null;
+            rfrAim(server, sx, 150, sz + 45, sx, 80, sz);
+        }
+        if (local == 260) server.execute(() -> ghFind(server.overworld(), GH_NAMES[i], sx, sz));
+        if (local == 280) {
+            if (ghGordo == null) rfrAim(server, sx + 20, 120, sz + 40, sx, 75, sz);
+            else if (i == 3) rfrAim(server, ghGordo[0] + ghDir[0] * 14, ghGordo[1] - 4, ghGordo[2] + ghDir[1] * 14, ghGordo[0], ghGordo[1] - 9, ghGordo[2]);   // Tabby: the stack's side down to the sea (sea fog is thick)
+            else rfrAim(server, ghGordo[0] + ghDir[0] * 24, ghGordo[1] + 11, ghGordo[2] + ghDir[1] * 24, ghGordo[0], ghGordo[1] - 2, ghGordo[2]);   // (sea fog hides the stack from farther out)
+        }
+        if (local == 460) grab(mc, name + "_outside.png");
+        if (local == 470 && ghGordo != null) {
+            double d = Math.max(2.5, Math.min(8, ghFree - 0.5));   // stay inside the cave (a spectator in rock sees through it)
+            rfrAim(server, ghGordo[0] + ghDir[0] * d, ghGordo[1] + 1.7, ghGordo[2] + ghDir[1] * d, ghGordo[0], ghGordo[1] + 1.2, ghGordo[2]);
+        }
+        if (local == 690 && ghGordo != null) grab(mc, name + "_close.png");
+    }
+
+    /** Finds the Gordo near a home, logs where it stands, and picks the most open of 16 directions round it. */
+    private static void ghFind(ServerLevel lv, String name, double sx, double sz) {
+        var box = new net.minecraft.world.phys.AABB(sx - 56, 30, sz - 56, sx + 56, 160, sz + 56);
+        var found = lv.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box, e -> true);
+        McSlimeMod.LOGGER.info("[GordoHomes] {} near ({}, {}): {} Gordo(s) {}", name, (int) sx, (int) sz, found.size(),
+                found.stream().map(e -> e.blockPosition().toShortString()).toList());
+        if (found.isEmpty()) return;
+        var g = found.getFirst();
+        BlockPos at = g.blockPosition();
+        McSlimeMod.LOGGER.info("[GordoHomes] {} stands on {} (at {}), in {}", name, lv.getBlockState(at.below()), at.toShortString(), lv.getBlockState(at));
+        // what is over the Gordo (a cave roof or open sky?) and which structures claim the spot
+        StringBuilder col = new StringBuilder();
+        for (int dy = 1; dy <= 18; dy++) {
+            var st = lv.getBlockState(at.above(dy));
+            col.append(st.isAir() ? "." : st.getBlock().builtInRegistryHolder().key().identifier().getPath().substring(0, Math.min(6, st.getBlock().builtInRegistryHolder().key().identifier().getPath().length()))).append(' ');
+        }
+        McSlimeMod.LOGGER.info("[GordoHomes] {} column over it: {} | surface y {}", name, col,
+                lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        lv.structureManager().getAllStructuresAt(at).forEach((st, refs) -> McSlimeMod.LOGGER.info("[GordoHomes] {} inside structure {}",
+                name, lv.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(st)));
+        var start = lv.structureManager().getStructureWithPieceAt(at, s -> true);
+        if (start.isValid()) McSlimeMod.LOGGER.info("[GordoHomes] {} piece box {}", name, start.getBoundingBox());
+        double best = -1, bx = 0, bz = 1;
+        for (int k = 0; k < 16; k++) {
+            double a = k * Math.PI / 8, dx = Math.cos(a), dz = Math.sin(a);
+            int run = 0;
+            for (int r = 2; r <= 26; r++) {
+                BlockPos p = BlockPos.containing(g.getX() + dx * r, g.getY() + 1, g.getZ() + dz * r);
+                if (!lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir()) break;
+                run = r;
+            }
+            if (run > best) {
+                best = run;
+                bx = dx;
+                bz = dz;
+            }
+        }
+        ghFree = best;
+        ghDir = new double[]{bx, bz};
+        ghGordo = new double[]{g.getX(), g.getY(), g.getZ()};
+        McSlimeMod.LOGGER.info("[GordoHomes] {} most open way ({}, {}) free {}", name, String.format("%.2f", bx), String.format("%.2f", bz), (int) best);
+    }
+
     // Recon: are the 11 story structures buried by the zone terrain? -> MCSLIME_CAPTURE_STAGE=story_anchors
     private static final int[][] STORY_CHUNKS = {{-1, 1}, {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}};
     private static final int STORY_STEP = 700;
@@ -8017,6 +8116,44 @@ public final class StageCaptureHelper {
             grab(mc, "nodes_ground_13_mineral_west_side.png");
         } else if (t == 366) {
             mc.stop();
+        }
+    }
+
+    // terrain session: plort statues shaped like the slime whose plort opens them; front row waits (stone), the
+    // vault's three in the back row are fed (awake), -Dmcslime.captureStage=review_plort_statues
+    private static void tickStagePlortStatues(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                String[] idle = {"boom", "tabby", "batty", "pink", "rock", "honey", "crystal", "phosphor"};
+                String[] fed = {"boom", "tabby", "batty"};
+                for (int i = 0; i < idle.length; i++) plortStatue(level, new BlockPos(-7 + 2 * i, groundY, 0), idle[i], false);
+                for (int i = 0; i < fed.length; i++) plortStatue(level, new BlockPos(-2 + 2 * i, groundY, -3), fed[i], true);
+            });
+            setCamera(server, 0.5, gy + 2.2, 7.5, 180.0F, 14.0F);
+        } else if (t == 40) {
+            grab(mc, "plort_statues_row.png");
+            setCamera(server, -4.0, gy + 1.5, 2.8, 180.0F, 24.0F);
+        } else if (t == 56) {
+            grab(mc, "plort_statues_close.png");
+            setCamera(server, 0.5, gy + 1.6, 0.2, 180.0F, 32.0F);
+        } else if (t == 72) {
+            grab(mc, "plort_statues_fed.png");
+        } else if (t == 80) {
+            mc.stop();
+        }
+    }
+
+    private static void plortStatue(net.minecraft.server.level.ServerLevel level, BlockPos pos, String species, boolean fed) {
+        var block = com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_STATUE.get();
+        level.setBlock(pos, block.defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                .setValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED, fed), 3);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+            be.configure(species, "gate:capture_" + species, species, java.util.Set.of(species));
+            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
     }
 }

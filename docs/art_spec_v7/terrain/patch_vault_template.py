@@ -106,10 +106,7 @@ def decor():
     for dx, dz in corners:
         put(4 + dx, 0, 3 + dz, 'minecraft:amethyst_block')
         put(4 + dx, 1, 3 + dz, 'minecraft:amethyst_cluster')
-    for dx, dz in sides: put(13 + dx, 0, 3 + dz, 'minecraft:ochre_froglight')
-    for dx, dz in corners:
-        put(13 + dx, 0, 3 + dz, 'minecraft:chiseled_red_sandstone')
-        put(13 + dx, 1, 3 + dz, 'minecraft:lantern')
+    # (no Tabby ring: the Tabby Gordo lives on its own sea stack, rf_tabby_sea_stack)
     return out
 
 

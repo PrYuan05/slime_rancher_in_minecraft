@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 50,
+    "chunk_z": 78,
+    "locate_y": 78
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_angler_cave",
+      "weight": 1
+    }
+  ]
+}

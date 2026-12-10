@@ -7,6 +7,10 @@
         "minecraft:smooth_basalt",
         "minecraft:blackstone"
       ]
+    },
+    {
+      "processor_type": "mcslime:gordo_facing",
+      "yaw": 0.0
     }
   ]
 }

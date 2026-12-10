@@ -39,7 +39,9 @@ public final class ArchipelagoTerrain {
 
     /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
     private static final int[][] ANCHORS = {
-            {-14, -12}, {14, 14}, {-16, 16}, {-112, -44}, {0, -108}
+            {-14, -12}, {14, 14}, {-16, 16}, {-112, -44}, {0, -108},
+            // the Starlight Gordos' own caves (Honey, Angler, Hunter): each template raises its own knoll on the ground
+            {94, 56}, {50, 78}, {69, 91}
             // (-46, -24) ev_rock_cavern and (-82, -52) ev_batty_lava_cave are gone too: the Ember kit raises a massif
             // over each and hollows it into a big natural cavern (withGrotto), their rooms at a fixed height
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
@@ -303,6 +305,10 @@ public final class ArchipelagoTerrain {
         return y.isPresent() ? y.getAsInt() : ArchipelagoTopology.SEA_LEVEL - 10;
     }
 
+    /** Pivots (block x, z) of the story rooms whose caves the zone kits carve: Ringtail, Rock, Batty, the vault. */
+    private static final int[][] KIT_CAVES = {{GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z}, {ROCK_CAVERN_PIVOT_X, ROCK_CAVERN_PIVOT_Z},
+            {LAVA_CAVE_PIVOT_X, LAVA_CAVE_PIVOT_Z}, {VAULT_PIVOT_X, VAULT_PIVOT_Z}};
+
     /**
      * How much of a column belongs to the zone field (1) rather than the topology height (0): fades out
      * at coasts, around the Conservatory and story anchors, and toward the core edge.
@@ -311,6 +317,13 @@ public final class ArchipelagoTerrain {
         if (zone == null || zoneAt(x, z) != zone) return 0;
         int ty = topologyY(x, z);
         double w = smoothstep(ArchipelagoTopology.SEA_LEVEL + 1, ArchipelagoTopology.SEA_LEVEL + 8, ty);
+        // the kit-carved Gordo caves keep full weight over their whole cave even where the topology dips toward a
+        // coast: the kit carves only at full weight, so a column left at the topology height stood as a rock pillar
+        // in the cave (in some worlds right on the Ringtail Gordo, under its skylight)
+        for (int[] p : KIT_CAVES) {
+            double d = Math.hypot(x - (p[0] + 8), z - (p[1] + 8));
+            if (d < 56) w = Math.max(w, 1 - smoothstep(38, 56, d));
+        }
         if (w <= 0) return 0;
         double r = Math.hypot(x, z);
         // (no Conservatory fade any more: Rainbow Fields' kit lays the spawn plateau itself)
@@ -334,6 +347,7 @@ public final class ArchipelagoTerrain {
         if (zone == null) return false;
         double r = Math.hypot(x, z);
         if (r >= ArchipelagoTopology.CORE_BLEND_START) return false;
+        for (int[] p : KIT_CAVES) if (Math.hypot(x - (p[0] + 8), z - (p[1] + 8)) < 50) return true;   // (see weight)
         return topologyY(x, z) >= ArchipelagoTopology.SEA_LEVEL - 6;
     }
 

@@ -10,6 +10,6 @@
   },
   "start_pool": "mcslime:story/rf_phosphor_rift",
   "step": "surface_structures",
-  "terrain_adaptation": "bury",
+  "terrain_adaptation": "none",
   "use_expansion_hack": false
 }

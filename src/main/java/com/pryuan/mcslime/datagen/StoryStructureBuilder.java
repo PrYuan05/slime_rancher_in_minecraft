@@ -38,7 +38,12 @@ public final class StoryStructureBuilder implements DataProvider {
             "ev_labyrinth_gate",
             "ss_gordo_caves",
             "ss_labyrinth_rift",
-            "pb_saber_return"
+            "pb_saber_return",
+            // every Gordo its own home (SR2 "All Gordo Locations"): the ones that shared a cave or the vault moved out
+            "rf_tabby_sea_stack",
+            "ss_honey_cave",
+            "ss_angler_cave",
+            "ss_hunter_cave"
     };
 
     private final PackOutput output;
@@ -66,6 +71,10 @@ public final class StoryStructureBuilder implements DataProvider {
         futures.add(saveTemplate(cache, base.resolve("ss_gordo_caves.nbt"), buildSsGordoCaves()));
         futures.add(saveTemplate(cache, base.resolve("ss_labyrinth_rift.nbt"), buildSsLabyrinthRift()));
         futures.add(saveTemplate(cache, base.resolve("pb_saber_return.nbt"), buildPbSaberReturn()));
+        futures.add(saveTemplate(cache, base.resolve("rf_tabby_sea_stack.nbt"), buildRfTabbySeaStack()));
+        futures.add(saveTemplate(cache, base.resolve("ss_honey_cave.nbt"), buildSsHoneyCave()));
+        futures.add(saveTemplate(cache, base.resolve("ss_angler_cave.nbt"), buildSsAnglerCave()));
+        futures.add(saveTemplate(cache, base.resolve("ss_hunter_cave.nbt"), buildSsHunterCave()));
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
@@ -121,42 +130,88 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     // --- 2. RF Pink Geyser Ledge (-14, -12) ---
+    /**
+     * SR2's Pink Gordo: on a round stone base in a sunny grass hollow tucked between big rounded boulders, open on
+     * one side. The floor block is template y 4 (the structure starts 4 below the ground, so the hollow's footing
+     * reaches down into it); the geyser and the portal to Ember stand on the grass in front of the Gordo.
+     */
     private static CompoundTag buildRfPinkGeyserLedge() {
-        TemplateGrid g = new TemplateGrid(15, 10, 15);
-        g.fill(0, 1, 0, 14, 9, 14, "minecraft:air");
-        g.fill(0, 0, 0, 14, 0, 14, "minecraft:calcite");
-        g.fill(2, 0, 2, 12, 0, 12, "mcslime:rainbow_grass_block");
-        g.set(7, 1, 4, "mcslime:geyser");
-        g.set(7, 1, 10, "mcslime:story_portal", portalNbt("portal:overworld_to_ember", "link:rf_pink_geyser",
+        int n = 43, h = 20, base = 4;   // room round the nook for its ground to slope down into the land
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.nook(g, 0x9171AL, c, c, base, 11.5, n, h, n, GordoHomes.RAINBOW);
+        GordoHomes.disc(g, c, c - 2, base + 1, 2.6, "mcslime:sr2_soft_rock_light");   // the Gordo's stone base
+        GordoHomes.disc(g, c, c - 2, base, 3.6, "mcslime:sr2_soft_rock");
+        g.set((int) (c - 6.5), base + 1, (int) (c + 3.5), "mcslime:geyser");
+        g.set((int) (c - 0.5), base + 1, (int) (c + 6.5), "mcslime:story_portal", portalNbt("portal:overworld_to_ember", "link:rf_pink_geyser",
                 "portal:ember_from_overworld", "minecraft:overworld", -728, 82, -376));
-        g.addGordo(7.5, 1.0, 7.5, "pink", "link:rf_pink_geyser");
+        g.addGordo(c, base + 2.0, c - 2, "pink", "link:rf_pink_geyser");
         return g.toNbt();
     }
 
     // --- 3. RF Cotton Cave (14, 14) ---
+    /**
+     * SR2's Cotton Gordo: deep under a grassy rock hill, in a wide, low hollow reached through a broad overhanging
+     * mouth. Dim inside, a few pale froglights set into the roof. The portal to Starlight and a map node stand inside.
+     */
     private static CompoundTag buildRfCottonCave() {
-        TemplateGrid g = new TemplateGrid(16, 10, 16);
-        g.fill(0, 0, 0, 15, 9, 15, "minecraft:andesite");
-        g.fill(2, 1, 2, 13, 7, 13, "minecraft:air"); // Carved cave chamber
-        g.fill(6, 1, 0, 9, 5, 2, "minecraft:air");   // Entrance tunnel
-        g.fill(2, 0, 2, 13, 0, 13, "minecraft:smooth_stone");
-        g.set(8, 1, 11, "mcslime:story_portal", portalNbt("portal:overworld_to_starlight", "link:rf_cotton_portal",
+        int n = 45, h = 24, base = 4;   // the hill and the skirt its foot slopes down on
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.Hill hill = new GordoHomes.Hill(0xC0770L, c, c, base).size(15.5, 11.5, 14.5)
+                .chamber(c, c - 1.5, 7.5, 6, 7, 3.2).mouth(2.8, 4.2, 1.4);
+        GordoHomes.build(g, hill, GordoHomes.RAINBOW, n, h, n, 0.05);
+        double[][] cottonKeep = {{c, c - 4, 2.6}, {c, c + 4, 1.6}, {c - 3, c + 1.5, 1.2}};
+        GordoHomes.furnish(g, hill, GordoHomes.RAINBOW, n, h, n, 61, cottonKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "mcslime:rainbow_short_grass", 0.30, 3, cottonKeep);
+        g.set((int) c, base + 1, (int) (c + 4), "mcslime:story_portal", portalNbt("portal:overworld_to_starlight", "link:rf_cotton_portal",
                 "portal:starlight_from_overworld", "minecraft:overworld", 936, 78, 872));
-        g.set(4, 1, 10, "mcslime:map_data_node", mapNodeNbt("node:rainbow_east"));
-        g.addGordo(8.0, 1.0, 6.0, "cotton", "link:rf_cotton_portal");
+        g.set((int) (c - 3), base + 1, (int) (c + 1), "mcslime:map_data_node", mapNodeNbt("node:rainbow_east"));
+        g.addGordo(c, base + 1.0, c - 4, "cotton", "link:rf_cotton_portal");
         return g.toNbt();
     }
 
     // --- 4. RF Phosphor Rift (-16, 16) ---
+    /**
+     * SR2's Phosphor Gordo: at the back of a tall, narrow crevice in a rock crag, dark but for pale blue glow shrooms
+     * and a few sea lanterns in its walls (Phosphors glow by themselves). The Tabby statue, its door and the treasure
+     * pod it guards stand in the crevice.
+     */
     private static CompoundTag buildRfPhosphorRift() {
-        TemplateGrid g = new TemplateGrid(15, 10, 15);
-        g.fill(0, 0, 0, 14, 9, 14, "minecraft:calcite");
-        g.fill(2, 1, 2, 12, 7, 12, "minecraft:air");
-        g.fill(6, 1, 0, 8, 4, 2, "minecraft:air");
-        g.set(5, 1, 8, "mcslime:plort_statue", statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby"));
-        g.set(7, 1, 10, "mcslime:plort_door", doorNbt("statue:rf_tabby"));
-        g.set(7, 1, 12, "mcslime:treasure_pod");
-        g.addGordo(7.5, 1.0, 5.5, "phosphor", "link:rf_phosphor_stash");
+        int n = 41, h = 30, base = 4;
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:rainbow_grass_block", "mcslime:sr2_soil", "mcslime:sr2_soft_rock_dark",
+                "mcslime:sr2_soft_rock", "mcslime:sr2_soft_rock_dark", "minecraft:sea_lantern");
+        GordoHomes.Hill hill = new GordoHomes.Hill(0xF05F0L, c, c, base).size(13.5, 18, 12)
+                .chamber(c, c - 1, 5, 10, 6, 2.2).mouth(1.8, 7, 1.0);
+        GordoHomes.build(g, hill, skin, n, h, n, 0.03);
+        double[][] phosphorKeep = {{c, c - 4, 2.4}, {c, c + 3, 1.8}, {c - 3, c + 1.5, 1.2}};
+        GordoHomes.furnish(g, hill, skin, n, h, n, 63, phosphorKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.40, 5, phosphorKeep);
+        g.set((int) (c - 2), base + 1, (int) (c + 1), "mcslime:plort_statue", statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby"));
+        g.set((int) c, base + 1, (int) (c + 2), "mcslime:plort_door", doorNbt("statue:rf_tabby"));
+        g.set((int) c, base + 1, (int) (c + 4), "mcslime:treasure_pod");
+        g.addGordo(c, base + 1.0, c - 4, "phosphor", "link:rf_phosphor_stash");
+        return g.toNbt();
+    }
+
+    // --- 4b. RF Tabby Sea Stack (31, 1): off the east coast ---
+    /**
+     * SR2's Tabby Gordo: on a carved stone ring platform on top of a sea stack standing out in the sea off the island,
+     * reached by swimming out and climbing the ledge that winds up the stack. Template y 0 is world y 46 (under the
+     * sea floor at 49), the water line is y 16 (world 62) and the top y 32 (world 78).
+     */
+    private static CompoundTag buildRfTabbySeaStack() {
+        int n = 21, h = 38, water = 16, top = 32;
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.seaStack(g, 0x7ABB1L, c, c, water, top, n, n, GordoHomes.RAINBOW);
+        // the ring platform: a pale stone disc in a polished ring with four froglights set flush at its quarters
+        GordoHomes.disc(g, c, c, top, 4.6, "minecraft:polished_diorite");
+        GordoHomes.disc(g, c, c, top, 3.4, "mcslime:sr2_soft_rock_light");
+        for (int[] d : new int[][]{{4, 0}, {-4, 0}, {0, 4}, {0, -4}}) g.set((int) c + d[0] - (d[0] < 0 ? 1 : 0), top, (int) c + d[1] - (d[1] < 0 ? 1 : 0), "minecraft:pearlescent_froglight");
+        g.addGordo(c, top + 1.0, c, "tabby", "link:rf_tabby_stack");
         return g.toNbt();
     }
 
@@ -196,61 +251,96 @@ public final class StoryStructureBuilder implements DataProvider {
         g.fill(7, 1, 0, 10, 6, 2, "minecraft:air");
         // Waterfall curtain at entrance
         g.fill(7, 7, 1, 10, 7, 1, "minecraft:water");
-        // Boom + Tabby + Batty statues controlling gate:ev_waterfall_vault
+        // Boom + Tabby + Batty statues controlling gate:ev_waterfall_vault (laid out close around the room's centre, so
+        // the cave around them can be snug)
         g.set(5, 1, 7, "mcslime:plort_statue", statueNbt("boom", "gate:ev_waterfall_vault", "boom", "boom,tabby,batty"));
-        g.set(9, 1, 7, "mcslime:plort_statue", statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"));
-        g.set(13, 1, 7, "mcslime:plort_statue", statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
-        g.set(9, 1, 11, "mcslime:plort_door", doorNbt("gate:ev_waterfall_vault"));
-        g.set(9, 1, 14, "mcslime:story_portal", portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
+        g.set(8, 1, 7, "mcslime:plort_statue", statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"));
+        g.set(11, 1, 7, "mcslime:plort_statue", statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
+        g.set(8, 1, 10, "mcslime:plort_door", doorNbt("gate:ev_waterfall_vault"));
+        g.set(8, 1, 12, "mcslime:story_portal", portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
                 "portal:powderfall_to_ember", "minecraft:overworld", 8, 110, -1720));
-        g.addGordo(4.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
-        g.addGordo(13.5, 1.0, 3.5, "tabby", "link:ev_tabby_outer");
+        g.addGordo(8.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
+        // (the Tabby Gordo moved out to its own sea stack off Rainbow Fields: rf_tabby_sea_stack)
         decorateEvWaterfallVault(g);
+        // the room turns about this block (story_ev_waterfall_vault's start_jigsaw_name), the middle of its pieces,
+        // so they all stay within 6.3 blocks of the pivot however it turns and the cave around them can stay snug;
+        // it becomes the froglight between the Gordo and the statues
+        CompoundTag centre = new CompoundTag();
+        centre.putString("name", "mcslime:vault_centre");
+        centre.putString("target", "minecraft:empty");
+        centre.putString("pool", "minecraft:empty");
+        centre.putString("final_state", "minecraft:pearlescent_froglight");
+        centre.putString("joint", "rollable");
+        g.set(VAULT_CENTRE_X, 0, VAULT_CENTRE_Z, "minecraft:jigsaw", centre);
         return g.toNbt();
     }
+
+    /** The vault room's turning point (template x, z): a jigsaw block in the Gordo's light ring. */
+    static final int VAULT_CENTRE_X = 8, VAULT_CENTRE_Z = 6;
 
     /**
      * Floor decor of the vault room (route A M2). The cave around it is the Ember kit's (its walls, air and water are
      * ignored by {@code mcslime:ev_waterfall_vault}), so everything here sits on the floor layer (y 0) or just above it
-     * (y 1) and turns with the room. Each Gordo gets a lit ring: froglights set flush into the floor at its four
-     * sides, amethyst clusters (Crystal) or lanterns (Tabby) on the diagonals. The statues stand on a red sandstone
-     * plaza between two lanterns, and a paved way leads to the door and the portal. Mirrored in
-     * {@code docs/art_spec_v7/terrain/patch_vault_template.py}, which patches the generated .nbt.
+     * (y 1) and turns with the room. The Crystal Gordo gets a lit ring: froglights set flush into the floor at its four
+     * sides, amethyst clusters on the diagonals. The statues stand on a red sandstone plaza between two lanterns, and
+     * a short paved way leads to the door and the portal.
      */
     static void decorateEvWaterfallVault(TemplateGrid g) {
-        g.fill(4, 0, 6, 14, 0, 8, "minecraft:cut_red_sandstone");                     // the statues' plaza
-        for (int x : new int[]{5, 9, 13}) g.set(x, 0, 7, "minecraft:chiseled_red_sandstone");
-        for (int x : new int[]{7, 11}) g.set(x, 1, 7, "minecraft:lantern");
-        g.fill(8, 0, 9, 10, 0, 14, "minecraft:smooth_red_sandstone");                 // the way to the door and portal
-        for (int x : new int[]{7, 11}) {
-            g.set(x, 0, 13, "minecraft:chiseled_red_sandstone");
-            g.set(x, 1, 13, "minecraft:lantern");
+        g.fill(3, 0, 6, 13, 0, 8, "minecraft:cut_red_sandstone");                     // the statues' plaza
+        for (int x : new int[]{5, 8, 11}) g.set(x, 0, 7, "minecraft:chiseled_red_sandstone");
+        for (int x : new int[]{3, 13}) g.set(x, 1, 7, "minecraft:lantern");
+        g.fill(7, 0, 9, 9, 0, 12, "minecraft:smooth_red_sandstone");                  // the way to the door and portal
+        for (int x : new int[]{6, 10}) {
+            g.set(x, 0, 12, "minecraft:chiseled_red_sandstone");
+            g.set(x, 1, 12, "minecraft:lantern");
         }
-        // the Gordos' light rings (laid last, so the plaza does not cover the rings' inner froglights)
+        // the Gordo's light ring (laid last, so the plaza does not cover the ring's inner froglight)
         int[][] sides = {{-3, 0}, {3, 0}, {0, -3}, {0, 3}}, corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
-        for (int[] d : sides) g.set(4 + d[0], 0, 3 + d[1], "minecraft:pearlescent_froglight");
+        for (int[] d : sides) g.set(8 + d[0], 0, 3 + d[1], "minecraft:pearlescent_froglight");
         for (int[] d : corners) {
-            g.set(4 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
-            g.set(4 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
-        }
-        for (int[] d : sides) g.set(13 + d[0], 0, 3 + d[1], "minecraft:ochre_froglight");
-        for (int[] d : corners) {
-            g.set(13 + d[0], 0, 3 + d[1], "minecraft:chiseled_red_sandstone");
-            g.set(13 + d[0], 1, 3 + d[1], "minecraft:lantern");
+            g.set(8 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
+            g.set(8 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
         }
     }
 
     // --- 8. EV Labyrinth Gate (-112, -44) ---
+    /**
+     * SR2's Boom Gordo: wedged in a round stone archway cut into a grassy rock hill, plugging the tunnel behind it.
+     * The tunnel leads to a small chamber with the portal to the Grey Labyrinth's lava depths and a map node.
+     */
     private static CompoundTag buildEvLabyrinthGate() {
-        TemplateGrid g = new TemplateGrid(18, 12, 18);
-        g.fill(0, 1, 0, 17, 11, 17, "minecraft:air");
-        g.fill(0, 0, 0, 17, 0, 17, "minecraft:blackstone");
-        g.fill(3, 1, 12, 14, 8, 15, "minecraft:deepslate_bricks");
-        g.fill(7, 1, 12, 10, 6, 15, "minecraft:air");
-        g.set(9, 1, 13, "mcslime:story_portal", portalNbt("portal:labyrinth_lava_overworld", "link:ev_boom_gate",
+        int n = 45, h = 22, base = 4;
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        // dressed like the volcanic field it stands in (ash ground with magma cracks), so its foot runs into the land
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:ember_ash_rock", "mcslime:ember_ash_rock", "mcslime:ember_boulder_rock",
+                "mcslime:ember_boulder_rock_dark", "minecraft:blackstone", "mcslime:ev_amber_glow");
+        GordoHomes.Hill hill = new GordoHomes.Hill(0xB0042L, c, c, base).size(15, 12, 14.5)
+                .chamber(c, c - 5, 5.5, 5.5, 5, 2.5).mouth(2.6, 6.2, 0);
+        GordoHomes.build(g, hill, skin, n, h, n, 0.05);
+        GordoHomes.furnish(g, hill, skin, n, h, n, 71, new double[]{c, c - 5, 1.6}, new double[]{c - 3, c - 3, 1.2});
+        GordoHomes.topSpeckle(g, n, h, n, "mcslime:ember_ash_rock", "mcslime:ev_magma_crack", 0.13, 73);
+        // the hill's face on the tunnel line, where the carved archway stands
+        int face = (int) c;
+        for (int z = n - 1; z > (int) c; z--) {
+            if (hill.rock((int) c, base + 7, z)) {
+                face = z;
+                break;
+            }
+        }
+        // a clean round arch through the face (no ragged rock in the doorway), framed by two rings of dark stone
+        for (int z = face - 5; z <= face + 1; z++) for (int x = 0; x < n; x++) for (int y = base + 1; y < h; y++) {
+            double u = (x + 0.5 - c) / 2.6, v = (y + 0.5 - base) / 6.2, e = u * u + v * v;
+            if (e < 1) g.set(x, y, z, GordoHomes.AIR);
+            else if (z >= face - 1 && z <= face && e < 1.75 && hill.rock(x, y, z)) {
+                boolean key = Math.abs(x + 0.5 - c) < 1 && y + 0.5 - base > 6;
+                g.set(x, y, z, key ? "minecraft:chiseled_polished_blackstone" : e < 1.35 ? "minecraft:polished_blackstone_bricks" : "minecraft:deepslate_bricks");
+            }
+        }
+        g.set((int) c, base + 1, (int) (c - 5), "mcslime:story_portal", portalNbt("portal:labyrinth_lava_overworld", "link:ev_boom_gate",
                 "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8));
-        g.set(4, 1, 8, "mcslime:map_data_node", mapNodeNbt("node:ember_volcano"));
-        g.addGordo(9.0, 1.0, 6.0, "boom", "link:ev_boom_gate");
+        g.set((int) (c - 3), base + 1, (int) (c - 3), "mcslime:map_data_node", mapNodeNbt("node:ember_volcano"));
+        g.addGordo(c, base + 1.0, face - 2.0, "boom", "link:ev_boom_gate");
         return g.toNbt();
     }
 
@@ -266,15 +356,84 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(14, 1, 15, "mcslime:map_data_node", mapNodeNbt("node:starlight_coast"));
         g.set(15, 1, 5, "mcslime:story_portal", portalNbt("portal:starlight_from_overworld", "",
                 "portal:overworld_to_starlight", "minecraft:overworld", 232, 74, 232));
-        g.addGordo(5.0, 1.0, 6.0, "honey", "link:ss_honey_cave");
-        g.addGordo(10.0, 1.0, 6.0, "angler", "link:ss_angler_cave");
-        g.addGordo(5.0, 1.0, 11.0, "hunter", "link:ss_hunter_cave");
+        // the Ringtail Gordo's cave alone: Honey, Angler and Hunter have caves of their own (ss_honey_cave, ss_angler_cave,
+        // ss_hunter_cave), as in SR2
         g.addGordo(14.0, 1.0, 11.0, "ringtail", "link:ss_ringtail_return");
         // route A M3: a skylight over the Ringtail Gordo, so it turns to stone by day and wakes at dusk as in SR2
         // (docs/art_spec_v7/terrain/patch_gordo_caves_skylight.py patches the generated .nbt the same way).
         // In the world the calcite and air are skipped (processor list mcslime:ss_gordo_caves): the Starlight kit
         // raises a knoll there and carves the cave, tunnel and skylight itself (TerrainKits.StarlightStrand.withGordoCaves)
         g.fill(12, 8, 9, 16, 10, 13, "minecraft:air");
+        return g.toNbt();
+    }
+
+    // --- 9b. SS Honey Cave (94, 56): the pink side ---
+    /**
+     * SR2's Honey Gordo: in a cave under a pink-grass knoll among pale crystal rock, sitting up on a mound of earth.
+     * Pink glow shrooms on the floor, amethyst growing from the walls, star glow set into the roof.
+     */
+    private static CompoundTag buildSsHoneyCave() {
+        int n = 45, h = 24, base = 4;
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_pink_grass", "mcslime:ss_pink_sand", "mcslime:ss_pink_rock",
+                "mcslime:ss_white_rock", "mcslime:ss_pink_sand", "mcslime:ss_star_glow");
+        GordoHomes.Hill hill = new GordoHomes.Hill(0x40E1L, c, c, base).size(15.5, 12, 14.5)
+                .chamber(c, c - 2, 7, 7.8, 7, 3.6).mouth(2.6, 4.5, 2.0);
+        GordoHomes.build(g, hill, skin, n, h, n, 0.05);
+        GordoHomes.wallSpeckle(g, hill, n, h, n, "minecraft:amethyst_block", 0.10, 7);
+        double[][] honeyKeep = {{c, c - 4, 3.6}};
+        GordoHomes.furnish(g, hill, skin, n, h, n, 65, honeyKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "minecraft:amethyst_cluster", 0.14, 9, honeyKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_pink", 0.28, 11, honeyKeep);
+        // the earth mound the Gordo sits on
+        GordoHomes.disc(g, c, c - 4, base + 1, 3.4, "mcslime:sr2_soil");
+        GordoHomes.disc(g, c, c - 4, base + 2, 2.3, "mcslime:sr2_soil");
+        g.addGordo(c, base + 3.0, c - 4, "honey", "link:ss_honey_cave");
+        return g.toNbt();
+    }
+
+    // --- 9c. SS Angler Cave (50, 78): the blue side ---
+    /**
+     * SR2's Angler Gordo: at the end of a long, winding purple cave tunnel, dark but for scattered glow shrooms and a
+     * few star glows (Anglers carry their own lure light).
+     */
+    private static CompoundTag buildSsAnglerCave() {
+        int n = 47, h = 22, base = 4;
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_magenta_rock",
+                "mcslime:ss_cave_rock", "mcslime:ss_cave_rock", "mcslime:ss_star_glow");
+        GordoHomes.Hill hill = new GordoHomes.Hill(0xA4C1EL, c, c, base).size(16.5, 11, 15.5)
+                .chamber(c, c - 7, 6.5, 5.5, 6, 2.8).mouth(2.2, 4.0, 3.2);
+        GordoHomes.build(g, hill, skin, n, h, n, 0.04);
+        double[][] anglerKeep = {{c, c - 8, 2.6}};
+        GordoHomes.furnish(g, hill, skin, n, h, n, 67, anglerKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_pink", 0.22, 13, anglerKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.16, 15, anglerKeep);
+        g.addGordo(c, base + 1.0, c - 8, "angler", "link:ss_angler_cave");
+        return g.toNbt();
+    }
+
+    // --- 9d. SS Hunter Cave (69, 91): the blue side ---
+    /**
+     * SR2's Hunter Gordo: in a dark blue cave whose walls glitter with glowing blue crystal, blue glow shrooms on its
+     * floor.
+     */
+    private static CompoundTag buildSsHunterCave() {
+        int n = 45, h = 24, base = 4;
+        double c = n / 2.0;
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_blue_rock",
+                "mcslime:ss_cyan_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
+        GordoHomes.Hill hill = new GordoHomes.Hill(0x4B7E8L, c, c, base).size(15.5, 12, 14.5)
+                .chamber(c, c - 2, 7, 6, 7, 3.2).mouth(2.6, 4.2, 1.8);
+        GordoHomes.build(g, hill, skin, n, h, n, 0.05);
+        GordoHomes.wallSpeckle(g, hill, n, h, n, "mcslime:ss_star_glow", 0.09, 17);
+        double[][] hunterKeep = {{c, c - 4, 2.6}};
+        GordoHomes.furnish(g, hill, skin, n, h, n, 69, hunterKeep);
+        GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.32, 19, hunterKeep);
+        g.addGordo(c, base + 1.0, c - 4, "hunter", "link:ss_hunter_cave");
         return g.toNbt();
     }
 
@@ -288,9 +447,11 @@ public final class StoryStructureBuilder implements DataProvider {
 
     /**
      * SR2's Flutter Gordo in its garden ruin: the Gordo sits on a round stone platform of three tiers, each narrower
-     * than the one below with a pale bevelled lip, right against a tall wall of the labyrinth's lavender stones. A
-     * carved, glowing seal in the wall behind it hides a small room with the portal to the Grey Labyrinth; when the
-     * Gordo bursts the seal is blown out ({@code com.pryuan.mcslime.world.RiftWallBurst}). Around the platform lie
+     * than the one below with a pale bevelled lip, right against a tall wall of the labyrinth's lavender stones. Behind
+     * it a big crack splits the wall, fourteen blocks tall, narrow at both ends: open one block deep, then filled with
+     * dark rift seal stones (the crack's shadowed depth) that hide a small room with the portal to the Grey
+     * Labyrinth; when the Gordo bursts the seal stones are blown out and the crack opens into the room
+     * ({@code com.pryuan.mcslime.world.RiftWallBurst}). Around the platform lie
      * fallen blocks and broken columns, four antler-branched white trees with round pink, violet and blue crowns,
      * pink and blue grass with tufts, glow shrooms and moondew. The processor list mcslime:ss_labyrinth_rift keeps
      * the room facing its own z+ toward the giant wall however the jigsaw turns it (FixedFacingProcessor); cave air
@@ -330,39 +491,57 @@ public final class StoryStructureBuilder implements DataProvider {
         // stones standing proud of the face, here and there
         for (int i = 0; i < 6; i++) {
             int row = 2 + r.nextInt(4), x0 = r.nextInt(n - 10);
-            if (x0 > 5 && x0 < 22) continue;   // not over the seal
+            if (row * 6 + 2 <= 20 && x0 + 10 >= 9 && x0 + 1 <= 23) continue;   // not across the crack
             for (int x = x0 + 1; x < x0 + 11; x++) for (int y = row * 6 + 2; y <= row * 6 + 5; y++)
                 g.set(x, y, wz - 1, y == row * 6 + 5 ? "mcslime:ss_ruin_stone_pale" : "mcslime:ss_ruin_stone");
         }
 
+        // the crack: fourteen blocks tall, up to four wide, narrow at the foot and the top, wandering side to side
+        // with a ragged lip, three or four blocks deep and narrowing inward. Its first block is open; behind that
+        // seal stones fill it (blown out when the Gordo bursts). Dark cave rock lines it, dark seams edge its lip.
+        final int cy0 = 6, cy1 = 19;
+        for (int y = cy0; y <= cy1; y++) {
+            double t = (y - cy0 + 0.5) / (cy1 - cy0 + 1);
+            double cx = 16.0 + 0.7 * Math.sin(y * 0.9 + 0.4) + 0.35 * Math.sin(y * 2.3);
+            double hw = 0.5 + 1.75 * Math.pow(Math.sin(Math.PI * t), 0.6) + 0.3 * Math.sin(y * 1.7 + 1.0);
+            for (int x = 10; x <= 22; x++) for (int z = wz; z <= wz + 3; z++) {
+                double lip = z == wz ? 0.45 * Math.sin(y * 2.9 + (x < cx ? 0.0 : 2.2)) + 0.2 : 0.0;   // the ragged lip
+                double off = Math.abs(x + 0.5 - cx), reach = hw + lip - 0.3 * (z - wz);
+                boolean way = x >= 15 && x <= 16 && y <= cy0 + 1;   // the way in, 2 wide and 2 high
+                if (off <= reach || way) g.set(x, y, z, z == wz ? "minecraft:cave_air" : "mcslime:ss_rift_seal");
+            }
+        }
+        for (int x = 8; x <= 24; x++) for (int y = cy0 - 1; y <= cy1 + 1; y++) for (int z = wz; z <= wz + 4; z++) {
+            if (isCrack(g, x, y, z)) continue;
+            boolean nextToCrack = false;
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, -1}})
+                if (isCrack(g, x + d[0], y + d[1], z + d[2])) nextToCrack = true;
+            if (nextToCrack) g.set(x, y, z, z == wz ? "mcslime:ss_ruin_seam" : "mcslime:ss_cave_rock");
+        }
+        // a few pink glow shrooms on the ledges of its open lip
+        int shrooms = 0;
+        for (int y = cy0 + 3; y <= cy1 - 1 && shrooms < 3; y += 3) for (int x = 12; x <= 20; x++) {
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, wz)) || isCrack(g, x, y - 1, wz)) continue;
+            g.set(x, y, wz, "mcslime:starlight_glow_shroom_pink");
+            shrooms++;
+            break;
+        }
+
         // the hidden room: cave air (carves the terrain's wall too), a pale floor, glowing corners, the portal
-        int rx0 = 12, rx1 = 19, rz0 = 24, rz1 = 29, ry0 = 6, ry1 = 13;
-        for (int x = rx0 - 1; x <= rx1 + 1; x++) for (int z = rz0 - 1; z <= rz1 + 1; z++) {
+        int rx0 = 12, rx1 = 19, rz0 = wz + 2, rz1 = wz + 7, ry0 = 6, ry1 = 13;
+        for (int x = rx0 - 1; x <= rx1 + 1; x++) for (int z = rz0; z <= rz1 + 1; z++) {
             g.set(x, ry0 - 1, z, "mcslime:ss_ruin_stone_pale");
             g.set(x, ry1 + 1, z, "mcslime:ss_ruin_stone_pale");
         }
-        for (int x = rx0; x <= rx1; x++) for (int z = rz0 - 2; z <= rz1; z++) for (int y = ry0; y <= ry1; y++) {
-            double ax = (x + 0.5 - 16) / 4.0, ay = (y - ry0) / (double) (ry1 - ry0 + 1);
-            if (z < rz0 && ax * ax + Math.max(0, ay - 0.45) * Math.max(0, ay - 0.45) * 3.5 > 1.0) continue;   // arched doorway
+        for (int x = rx0; x <= rx1; x++) for (int z = rz0; z <= rz1; z++) for (int y = ry0; y <= ry1; y++)
             g.set(x, y, z, "minecraft:cave_air");
-        }
         for (int[] c : new int[][]{{rx0, rz1}, {rx1, rz1}, {rx0, rz0}, {rx1, rz0}})
             for (int y = ry0; y <= ry1; y++) g.set(c[0], y, c[1], y % 3 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
         for (int x = rx0 + 1; x < rx1; x++) for (int y = ry0 + 1; y < ry1; y++)
             if ((x + y) % 4 == 0) g.set(x, y, rz1 + 1, "mcslime:ss_ruin_carving");
-        g.set(16, ry0, 27, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
+        g.set(16, ry0, rz0 + 3, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288));
 
-        // the seal: the arched doorway's two front layers, carved and glowing; a carved ring frames it on the face
-        for (int x = rx0; x <= rx1; x++) for (int z = wz; z < rz0; z++) for (int y = ry0; y <= ry1 + 1; y++) {
-            double ax = (x + 0.5 - 16) / 4.0, ay = (y - ry0) / (double) (ry1 - ry0 + 1);
-            if (ax * ax + Math.max(0, ay - 0.45) * Math.max(0, ay - 0.45) * 3.5 > 1.0) continue;
-            g.set(x, y, z, "mcslime:ss_rift_seal");
-        }
-        for (int x = 8; x <= 23; x++) for (int y = ry0 - 1; y <= ry1 + 6; y++) {
-            double d = Math.hypot(x + 0.5 - 16, (y - (ry0 + 4.5)) * 0.95);
-            if (d > 6.0 && d < 7.3 && y >= ry0) g.set(x, y, wz, (x + y) % 5 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
-        }
 
         // the platform: three round tiers (2, 2 and 1 high), each with a pale bevelled lip, butting onto the wall
         double[][] tiers = {{1, 2, 8.6}, {3, 4, 6.3}, {5, 5, 4.2}};   // y0, y1, radius
@@ -459,6 +638,12 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(4, 1, 11, "mcslime:map_data_node", mapNodeNbt("node:starlight_south"));
         g.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
         return g.toNbt();
+    }
+
+    /** The Flutter Gordo's crack: its open lip or the seal stones filling it. */
+    private static boolean isCrack(TemplateGrid g, int x, int y, int z) {
+        String id = g.idAt(x, y, z);
+        return "minecraft:cave_air".equals(id) || "mcslime:ss_rift_seal".equals(id);
     }
 
     private static boolean blocked(List<double[]> taken, double x, double z, double rad) {
