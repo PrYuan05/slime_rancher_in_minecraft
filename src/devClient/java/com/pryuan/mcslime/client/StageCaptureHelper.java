@@ -274,6 +274,8 @@ public final class StageCaptureHelper {
             tickStageVacExtra(mc, server, t);
         } else if ("review_puzzlesounds".equals(CAPTURE_STAGE)) {
             tickStagePuzzleSounds(mc, server, t);
+        } else if ("review_gameplaysounds".equals(CAPTURE_STAGE)) {
+            tickStageGameplaySounds(mc, server, t);
         } else if ("review_steps".equals(CAPTURE_STAGE)) {
             tickStageSteps(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
@@ -2408,6 +2410,32 @@ public final class StageCaptureHelper {
             com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
         });
         if (t >= 290) mc.stop();
+    }
+
+    /**
+     * The SR2 swaps for hens, chicks, crops, shadow slimes, tarr growth, jetpack booster, toys and phosphor slimes:
+     * plays each event at the player and logs whether the sound manager resolved it.
+     * -> MCSLIME_CAPTURE_STAGE=review_gameplaysounds
+     */
+    private static void tickStageGameplaySounds(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            if ("mcslime".equals(sound.getIdentifier().getNamespace()))
+                McSlimeMod.LOGGER.info("[Gameplay] play {} -> {}", sound.getIdentifier(), sound.getSound() == null ? "?" : sound.getSound().getLocation());
+        });
+        net.minecraft.sounds.SoundEvent[] events = {
+                com.pryuan.mcslime.registry.McSlimeSounds.HEN_IDLE.get(), com.pryuan.mcslime.registry.McSlimeSounds.CHICK_IDLE.get(),
+                com.pryuan.mcslime.registry.McSlimeSounds.CROP_PLUCK.get(), com.pryuan.mcslime.registry.McSlimeSounds.SLIME_SHADOW_VANISH.get(),
+                com.pryuan.mcslime.registry.McSlimeSounds.TARR_GROWTH_WASH.get(), com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(),
+                com.pryuan.mcslime.registry.McSlimeSounds.toyHit("beach_ball"), com.pryuan.mcslime.registry.McSlimeSounds.PHOSPHOR_SIZZLE.get()};
+        int i = (t - 60) / 25;
+        if (t >= 60 && (t - 60) % 25 == 0 && i < events.length) {
+            net.minecraft.sounds.SoundEvent e = events[i];
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                sp.level().playSound(null, sp.blockPosition(), e, net.minecraft.sounds.SoundSource.BLOCKS, 0.9F, 1.0F);
+            });
+        }
+        if (t >= 60 + events.length * 25 + 40) mc.stop();
     }
 
     private static final net.minecraft.world.level.block.Block[] STEP_ROWS = {

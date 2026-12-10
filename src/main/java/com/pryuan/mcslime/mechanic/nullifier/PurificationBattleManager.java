@@ -87,7 +87,7 @@ public final class PurificationBattleManager {
     public static boolean tryWashTarrGrowth(ServerLevel level, BlockPos pos, ServerPlayer actor) {
         if (!level.getBlockState(pos).is(McSlimeBlocks.TARR_GROWTH.get())) return false;
         level.removeBlock(pos, false);
-        level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.85F, 1.2F);
+        level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.TARR_GROWTH_WASH.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
         level.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 14, 0.3, 0.3, 0.3, 0.08);
 
         ProgressionSavedData data = ProgressionSavedData.get(level);

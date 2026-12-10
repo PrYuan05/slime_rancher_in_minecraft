@@ -438,6 +438,12 @@ public final class McSlimeSounds {
             register("block.mcslime.ranch.gadget_ready");
     public static final DeferredHolder<SoundEvent, SoundEvent> FRUIT_TREE_RUSTLE =
             register("block.mcslime.fruit_tree.rustle");
+    /** SR2 tarr-growth hit: a tarr growth washed away with water. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TARR_GROWTH_WASH =
+            register("block.mcslime.tarr_growth.wash");
+    /** SR2 fireflower sizzle: a phosphor slime smoking, then fizzling out, in sunlight. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHOSPHOR_SIZZLE =
+            register("entity.mcslime.phosphor_slime.sizzle");
     public static final DeferredHolder<SoundEvent, SoundEvent> CROP_PLUCK =
             register("block.mcslime.crop.pluck");
     public static final DeferredHolder<SoundEvent, SoundEvent> POND_FILL =

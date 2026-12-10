@@ -44,7 +44,7 @@ public class JetpackBoosterItem extends Item {
         sp.syncData(McSlimeAttachments.JETPACK_BOOSTED);
         if (!sp.getAbilities().instabuild) sp.getItemInHand(hand).shrink(1);
         sp.sendOverlayMessage(Component.translatable("message.mcslime.jetpack_booster.done"));
-        level.playSound(null, sp.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.3F);
+        level.playSound(null, sp.blockPosition(), com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
         return InteractionResult.SUCCESS;
     }
 }

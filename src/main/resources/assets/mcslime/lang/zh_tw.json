@@ -346,6 +346,8 @@
   "message.mcslime.ranch.no_room": "圍欄裡找不到 3 格高的空位可以放",
   "mcslime.configuration.vacHudSide": "真空槍狀態條位置",
   "mcslime.configuration.vacHudSide.tooltip": "按 V 裝備真空槍時，血量／飢餓／護甲／氧氣／經驗條放在畫面哪一邊。右邊會放在中間高度，避開原版字幕框。",
+  "subtitles.mcslime.block.tarr_growth.wash": "焦油增生被沖掉",
+  "subtitles.mcslime.entity.phosphor_slime.sizzle": "磷光史萊姆滋滋作響",
   "subtitles.mcslime.fire_slime.happy": "火焰史萊姆：開心鳴叫",
   "subtitles.mcslime.fire_slime.surprised": "火焰史萊姆：驚呼",
   "subtitles.mcslime.ringtail_slime.wiggle": "環尾史萊姆：搖擺聲",

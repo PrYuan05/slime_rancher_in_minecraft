@@ -1677,6 +1677,27 @@
       "mcslime:world/prisma_pop_08"
     ]
   },
+  "block.mcslime.tarr_growth.wash": {
+    "subtitle": "subtitles.mcslime.block.tarr_growth.wash",
+    "sounds": [
+      "mcslime:block/tarr_growth/wash_01",
+      "mcslime:block/tarr_growth/wash_02",
+      "mcslime:block/tarr_growth/wash_03",
+      "mcslime:block/tarr_growth/wash_04",
+      "mcslime:block/tarr_growth/wash_05",
+      "mcslime:block/tarr_growth/wash_06",
+      "mcslime:block/tarr_growth/wash_07"
+    ]
+  },
+  "entity.mcslime.phosphor_slime.sizzle": {
+    "subtitle": "subtitles.mcslime.entity.phosphor_slime.sizzle",
+    "sounds": [
+      "mcslime:entity/phosphor_slime/sizzle_01",
+      "mcslime:entity/phosphor_slime/sizzle_02",
+      "mcslime:entity/phosphor_slime/sizzle_03",
+      "mcslime:entity/phosphor_slime/sizzle_04"
+    ]
+  },
   "player.mcslime.step.grass": {
     "subtitle": "subtitles.block.generic.footsteps",
     "sounds": [
