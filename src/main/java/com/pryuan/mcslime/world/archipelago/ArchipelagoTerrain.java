@@ -226,6 +226,12 @@ public final class ArchipelagoTerrain {
         return null;
     }
 
+    /** The bound Powderfall Bluffs kit (night audit checks), or null before the world binds. */
+    public static TerrainKits.PowderfallBluffs powderfall() {
+        Bound b = bound;
+        return b == null ? null : (TerrainKits.PowderfallBluffs) b.fields[Zone.POWDERFALL_BLUFFS.ordinal()];
+    }
+
     /** The bound Ember Valley kit (reshape capture), or null before the world binds. */
     public static TerrainKits.EmberValley ember() {
         Bound b = bound;
@@ -259,6 +265,17 @@ public final class ArchipelagoTerrain {
         if (!isBound()) return false;
         Zone zone = ownerZone(x, z);
         return (zone == Zone.EMBER_VALLEY || zone == Zone.POWDERFALL_BLUFFS) && owns(x, z, zone);
+    }
+
+    /**
+     * True where Starlight Strand's terrain kit paints the column (route A M3): the kit grows the great tree, the
+     * Midday Trees, puffball trees and mangroves itself, so the older stripped-birch great / zone trees and amethyst
+     * spires (which floated half their crowns over the kit's cliffs and repainted its pink / blue split) step aside.
+     */
+    public static boolean starlightKitPaints(int x, int z) {
+        if (!isBound()) return false;
+        Zone zone = ownerZone(x, z);
+        return zone == Zone.STARLIGHT_STRAND && owns(x, z, zone);
     }
 
     /** The zone whose field shapes this biome's land, or null for sea / unknown. */

@@ -32,7 +32,11 @@ public final class ArchRuins {
 
     static final int CELL = 128;
     /** Largest horizontal reach of a site from its centre (the portal seat with its gate behind). */
-    static final int REACH = 26;
+    static final int REACH = 26 + 5;
+    /** How far past its {@code reach} a site writes: the terrace eases out 4 further, the dressing and tree clearing 3. */
+    static final int MARGIN = 5;
+    /** How far past a ruin's cleared ground its trees are taken out whole (a crown's reach from its trunk). */
+    static final int CROWN = 5;
 
     public enum Kind { GATE, COLONNADE, SEAT, BRIDGE }
 
@@ -98,6 +102,12 @@ public final class ArchRuins {
                         for (int yy = g; yy < target; yy++) s.set(cx, yy, cz, soil);
                         s.set(cx, target, cz, surface);
                     } else if (g > target) {
+                        // the grass, flowers and snow on the old surface go with it (they used to hang where the ground was)
+                        for (int yy = g + 2; yy > g; yy--) {
+                            var above = s.get(cx, yy, cz);
+                            if (!above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty())
+                                s.set(cx, yy, cz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                        }
                         for (int yy = g; yy > target; yy--) s.set(cx, yy, cz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                         s.set(cx, target, cz, surface);
                     }
@@ -169,21 +179,32 @@ public final class ArchRuins {
          */
         void clearGrowth(ArchSink s) {
             int r = kind == Kind.BRIDGE ? 0 : reach - 2;
-            for (int dx = -r; dx <= r; dx++)
-                for (int dz = -r; dz <= r; dz++) {
-                    if (dx * dx + dz * dz > r * r) continue;
+            // trees go out to CROWN past the plants: a trunk cut at r used to leave its crown floating just outside
+            int rt = kind == Kind.BRIDGE ? 0 : r + CROWN;
+            for (int dx = -rt; dx <= rt; dx++)
+                for (int dz = -rt; dz <= rt; dz++) {
+                    int d2 = dx * dx + dz * dz;
+                    if (d2 > rt * rt) continue;
+                    boolean inner = d2 <= r * r;
                     for (int yy = y - 3; yy <= y + 32; yy++) {
                         var st = s.get(x + dx, yy, z + dz);
                         if (st.isAir()) continue;
-                        if (st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES)
-                                || (yy >= y && st.canBeReplaced() && st.getFluidState().isEmpty()))
+                        boolean tree = st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES)
+                                || st.is(net.minecraft.world.level.block.Blocks.VINE) || st.getBlock() instanceof net.minecraft.world.level.block.GrowingPlantBlock;
+                        if (tree || (inner && yy >= y && st.canBeReplaced() && st.getFluidState().isEmpty()))
                             s.set(x + dx, yy, z + dz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     }
                 }
         }
 
+        /**
+         * True when any part of the site reaches the chunk: the ruin, and the ground it eases back into the land
+         * ({@link #terrace} reaches {@link #MARGIN} past {@code reach}). Using {@code reach} alone left the terrace cut
+         * off at a chunk border in a straight, vertical step.
+         */
         public boolean reaches(int chunkX, int chunkZ) {
-            return ClipSink.reaches(chunkX, chunkZ, x - reach, z - reach, x + reach, z + reach);
+            int r = reach + MARGIN;
+            return ClipSink.reaches(chunkX, chunkZ, x - r, z - r, x + r, z + r);
         }
     }
 
