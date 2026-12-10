@@ -1670,5 +1670,10 @@
   "subtitles.mcslime.weather.lightning": "Lightning strikes",
   "subtitles.mcslime.weather.pollen_grow": "Pollen sprouts vines",
   "block.mcslime.ss_rift_seal": "Rift Seal Stone",
-  "block.mcslime.starlight_violet_leaves": "Starlight Violet Leaves"
+  "block.mcslime.starlight_violet_leaves": "Starlight Violet Leaves",
+  "message.mcslime.plort_statue_feed": "This statue wants a %s",
+  "message.mcslime.plort_statue_feed_progress": "This statue wants a %s (%s/%s statues fed)",
+  "message.mcslime.plort_statue_waiting": "Fed. %s/%s statues of this door are fed",
+  "subtitles.mcslime.plort_statue.feed": "Plort statue sings",
+  "subtitles.mcslime.plort_statue.complete": "Plort door jingle"
 }

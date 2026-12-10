@@ -180,6 +180,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
+            } else if ("review_statue_feedback".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
             } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
@@ -328,6 +330,8 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
             tickStagePlortStatues(mc, server, t);
+        } else if ("review_statue_feedback".equals(CAPTURE_STAGE)) {
+            tickStageStatueFeedback(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -8119,6 +8123,73 @@ public final class StageCaptureHelper {
         if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
             be.configure(species, "gate:capture_" + species, species, java.util.Set.of(species));
             level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+        }
+    }
+
+    // terrain session: the statue's new inventory icon, the look-at feeding hint (2 of 3 fed) and the door sinking once
+    // the last statue is fed, -Dmcslime.captureStage=review_statue_feedback
+    private static void tickStageStatueFeedback(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        String[] sp = {"boom", "tabby", "batty"};
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                for (int i = 0; i < 3; i++) {
+                    BlockPos pos = new BlockPos(-3 + 3 * i, groundY, 0);
+                    plortStatue(level, pos, sp[i], false);
+                    if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+                        be.configure(sp[i], "gate:capture_feedback", sp[i], java.util.Set.of(sp));
+                    }
+                }
+                // a short wall with the door in it, behind the statues
+                for (int x = -3; x <= 3; x++) for (int y = 0; y < 2; y++) {
+                    if (x == 0 && y == 0) continue;
+                    level.setBlock(new BlockPos(x, groundY + y, -3), net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+                }
+                BlockPos door = new BlockPos(0, groundY, -3);
+                level.setBlock(door, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_DOOR.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(door) instanceof com.pryuan.mcslime.block.PlortDoorBlockEntity be) be.setGateId("gate:capture_feedback");
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_STATUE.get().asItem()));
+                for (int i = 0; i < 3; i++) {
+                    var plort = com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(com.pryuan.mcslime.slime.SlimeSpecies.valueOf(sp[i].toUpperCase(java.util.Locale.ROOT)));
+                    if (plort != null) p.getInventory().setItem(1 + i, new net.minecraft.world.item.ItemStack(plort, 8));
+                }
+                p.getInventory().setSelectedSlot(0);
+            });
+            setCamera(server, 0.5, gy, 4.5, 180.0F, 16.0F);
+        } else if (t == 56) {
+            grab(mc, "statue_feedback_01_hint.png");
+            server.execute(() -> {
+                var level = server.overworld();
+                for (int x : new int[]{-3, 3}) {
+                    if (level.getBlockEntity(new BlockPos(x, groundY, 0)) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) be.activate(level);
+                }
+            });
+        } else if (t == 86) {
+            grab(mc, "statue_feedback_02_two_of_three.png");
+            server.execute(() -> {
+                var level = server.overworld();
+                if (level.getBlockEntity(new BlockPos(0, groundY, 0)) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) be.activate(level);
+            });
+            setCamera(server, 1.5, gy, -0.1, 160.0F, 24.0F);
+        } else if (t == 93) {
+            grab(mc, "statue_feedback_03_door_a.png");
+        } else if (t == 100) {
+            grab(mc, "statue_feedback_04_door_b.png");
+        } else if (t == 107) {
+            grab(mc, "statue_feedback_05_door_c.png");
+        } else if (t == 114) {
+            grab(mc, "statue_feedback_06_door_d.png");
+        } else if (t == 140) {
+            grab(mc, "statue_feedback_07_door_open.png");
+            setCamera(server, 0.5, gy, 4.5, 180.0F, 16.0F);
+        } else if (t == 156) {
+            grab(mc, "statue_feedback_08_all_fed.png");
+        } else if (t == 162) {
+            mc.stop();
         }
     }
 }

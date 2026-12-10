@@ -1670,5 +1670,10 @@
   "subtitles.mcslime.weather.lightning": "閃電劈下",
   "subtitles.mcslime.weather.pollen_grow": "花粉催生藤蔓",
   "block.mcslime.ss_rift_seal": "裂隙封印石",
-  "block.mcslime.starlight_violet_leaves": "星光紫羅蘭樹葉"
+  "block.mcslime.starlight_violet_leaves": "星光紫羅蘭樹葉",
+  "message.mcslime.plort_statue_feed": "這座雕像想要一顆%s",
+  "message.mcslime.plort_statue_feed_progress": "這座雕像想要一顆%s（已餵 %s/%s 座）",
+  "message.mcslime.plort_statue_waiting": "已餵食，這扇門已餵 %s/%s 座雕像",
+  "subtitles.mcslime.plort_statue.feed": "結晶雕像：吟唱",
+  "subtitles.mcslime.plort_statue.complete": "結晶門：開啟樂曲"
 }
