@@ -130,9 +130,8 @@ public final class ArchipelagoTopology {
             return OptionalInt.empty();
         }
         double r = Math.hypot(blockX, blockZ);
-        double seaFloor = 49 + fbm2D(blockX * 0.012, blockZ * 0.012, 2) * 4.0;
         if (r > CORE_RADIUS) {
-            return OptionalInt.of((int) Math.round(Math.max(44, Math.min(54, seaFloor))));
+            return OptionalInt.of((int) Math.round(seaBed(blockX, blockZ, 400.0)));
         }
 
         double coastWarp = fbm2D(blockX * 0.0045 + 17.3, blockZ * 0.0045 - 29.1, 3) * 28.0;
@@ -144,10 +143,25 @@ public final class ArchipelagoTopology {
         double mediumNoise = fbm2D(blockX * 0.009 + 11.2, blockZ * 0.009 - 7.6, 3);
         double detailNoise = fbm2D(blockX * 0.028 - 41.9, blockZ * 0.028 + 23.4, 2);
 
+        // Signed distance to every coastline (positive inland), worked out first: the sea floor deepens with the
+        // distance from the nearest one.
+        double dRainbow = RAINBOW_COAST_R - (r + coastWarp);
+        double pfWarpX = fbm2D(blockX * 0.004 - 5.1, blockZ * 0.004 + 19.7, 3) * 34.0;
+        double pfWarpZ = fbm2D(blockX * 0.004 + 31.4, blockZ * 0.004 - 13.8, 3) * 34.0;
+        double dPowder = Math.min(ringDist, Math.min(500.0 - Math.abs(blockX + pfWarpX),
+                Math.min((blockZ + pfWarpZ) + 2180.0, -1220.0 - (blockZ + pfWarpZ))));
+        double evEastBound = emberEastBound(blockZ) + coastWarp;
+        double evSouthBound = 160.0 + coastWarp;
+        double dEmber = Math.min(ringDist, Math.min(evEastBound - blockX, evSouthBound - blockZ));
+        double ssWestBound = 540.0 + coastWarp;
+        double ssNorthBound = 220.0 + coastWarp;
+        double dStar = Math.min(ringDist, Math.min(blockX - ssWestBound, blockZ - ssNorthBound));
+        double nearest = Math.max(Math.max(dRainbow, dPowder), Math.max(dEmber, dStar));
+        double seaFloor = seaBed(blockX, blockZ, -nearest);
+
         double height = seaFloor;
 
         // --- Rainbow Fields (centre island) ---
-        double dRainbow = RAINBOW_COAST_R - (r + coastWarp);
         if (dRainbow > -SHELF) {
             double inland = 71 + mediumNoise * 5.0 + detailNoise * 2.0;
             if (r <= CONSERVATORY_FLAT_RADIUS) {
@@ -160,10 +174,6 @@ public final class ArchipelagoTopology {
         }
 
         // --- Powderfall Bluffs (far north glacier island) ---
-        double pfWarpX = fbm2D(blockX * 0.004 - 5.1, blockZ * 0.004 + 19.7, 3) * 34.0;
-        double pfWarpZ = fbm2D(blockX * 0.004 + 31.4, blockZ * 0.004 - 13.8, 3) * 34.0;
-        double dPowder = Math.min(ringDist, Math.min(500.0 - Math.abs(blockX + pfWarpX),
-                Math.min((blockZ + pfWarpZ) + 2180.0, -1220.0 - (blockZ + pfWarpZ))));
         if (dPowder > -SHELF) {
             double inland = 112 + mediumNoise * 16.0 + detailNoise * 5.0;
             double dSaber = Math.hypot(blockX - 8.0, blockZ + 1720.0);   // flat shelf around pb_saber_return
@@ -172,9 +182,6 @@ public final class ArchipelagoTopology {
         }
 
         // --- Ember Valley (north-west): basin and volcano heights blend across their split ---
-        double evEastBound = emberEastBound(blockZ) + coastWarp;
-        double evSouthBound = 160.0 + coastWarp;
-        double dEmber = Math.min(ringDist, Math.min(evEastBound - blockX, evSouthBound - blockZ));
         if (dEmber > -SHELF) {
             double basin = 78 + mediumNoise * 12.0 + detailNoise * 4.0;
             double dWaterfall = Math.hypot(blockX + 1016.0, blockZ + 1208.0);   // ridge at ev_waterfall_vault
@@ -189,9 +196,6 @@ public final class ArchipelagoTopology {
         }
 
         // --- Starlight Strand (south-east): one shared height field for the blue and pink halves ---
-        double ssWestBound = 540.0 + coastWarp;
-        double ssNorthBound = 220.0 + coastWarp;
-        double dStar = Math.min(ringDist, Math.min(blockX - ssWestBound, blockZ - ssNorthBound));
         if (dStar > -SHELF) {
             double inland = 76 + mediumNoise * 14.0 + detailNoise * 4.0;
             double dRift = Math.hypot(blockX - 1544.0, blockZ - 1576.0);
@@ -200,6 +204,21 @@ public final class ArchipelagoTopology {
         }
 
         return OptionalInt.of((int) Math.round(height));
+    }
+
+    /**
+     * The Slime Sea's floor {@code offshore} blocks out from the nearest coast: a shallow shelf by the shore (about
+     * 9 blocks of water) that slopes down to a deep floor (24-34 blocks) in the open straits, as SR2's sea darkens
+     * away from every island. The distance is bent by noise so the depth contours wander in lobes and tongues
+     * instead of running parallel to the coast, and a fine ripple keeps the bed from reading as flat terraces.
+     */
+    static double seaBed(double x, double z, double offshore) {
+        double bend = fbm2D(x * 0.0085 + 5.3, z * 0.0085 - 8.1, 3) * 34.0 + fbm2D(x * 0.021 - 2.7, z * 0.021 + 6.4, 2) * 9.0;
+        double t = smoothstep01((Math.max(0.0, offshore) - SHELF + bend) / 130.0);
+        double shore = 51.0 + fbm2D(x * 0.012, z * 0.012, 2) * 3.0;
+        double deep = SEA_LEVEL - 29.0 - fbm2D(x * 0.0032 + 3.9, z * 0.0032 - 1.4, 2) * 6.0;
+        double ripple = fbm2D(x * 0.055 + 1.1, z * 0.055 - 4.2, 2) * 1.3;
+        return shore + (deep - shore) * t + ripple;
     }
 
     /**

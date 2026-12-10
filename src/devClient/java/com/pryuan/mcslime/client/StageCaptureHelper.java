@@ -52,13 +52,15 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
 
         if (!createClicked && curScreen instanceof CreateWorldScreen cws) {
             createClicked = true;
+            String fixedSeed = System.getenv("MCSLIME_CAPTURE_SEED");   // same world for before/after shots
+            if (fixedSeed != null && !fixedSeed.isBlank()) cws.getUiState().setSeed(fixedSeed.trim());
             McSlimeMod.LOGGER.info("[StageCapture] Triggering CreateWorldScreen.onCreate()");
             try {
                 java.lang.reflect.Method m = CreateWorldScreen.class.getDeclaredMethod("onCreate");
@@ -145,7 +147,7 @@ public final class StageCaptureHelper {
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
-                    || "review_pb_trees".equals(CAPTURE_STAGE)) {
+                    || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -384,6 +386,8 @@ public final class StageCaptureHelper {
             tickStageCaveSkin(mc, server, t);        // texture session: SR2 cave rock in every cave (MCSLIME_CAPTURE_STAGE=cave_skin)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
+        } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
+            tickStageTerrainFixes4(mc, server, t);   // 地形 session：海床、資源點間距、遺跡地基、盆景櫻（MCSLIME_CAPTURE_SEED=777）
         } else if ("review_pb_trees".equals(CAPTURE_STAGE)) {
             tickStagePbTrees(mc, server, t);         // 材質 session: Powderfall SR2 trees + sun sap on them
         } else if ("pb_ctm".equals(CAPTURE_STAGE)) {
@@ -7788,6 +7792,155 @@ public final class StageCaptureHelper {
         double n = Math.hypot(dx, dz);
         double cx = p.getX() + 0.5 + dx / n * dist, cz = p.getZ() + 0.5 + dz / n * dist;
         rfrAim(server, cx, p.getY() + dy, cz, p.getX() + 0.5, p.getY() + ty, p.getZ() + 0.5);
+    }
+
+    // 地形 session：第四批修正前後同角度對照（MCSLIME_CAPTURE_STAGE=review_terrain_fixes4，MCSLIME_CAPTURE_SEED=777）。
+    // 史萊姆海俯瞰／平視、資源點（數量與最近間距寫進 log）、坡上的遺跡地基、Rainbow 高地的盆景櫻樹冠。
+    private static final String[] TF4_NAMES = {"sea_south_top", "sea_south_oblique", "sea_west_top", "sea_east_top", "sea_shore_eye",
+            "nodes_aerial", "nodes_eye", "ruin_front", "ruin_side", "ruin_passage", "bonsai_far", "bonsai_under", "bonsai_top",
+            "lagoon_w_top", "lagoon_w_oblique", "lagoon_w_eye", "lagoon_s_top", "lagoon_s_oblique",
+            "rf_corner_nw", "rf_corner_ne", "rf_corner_se", "rf_corner_sw"};
+    private static final int TF4_STEP = 220;
+    private static volatile BlockPos tf4Bonsai, tf4Nodes;
+    private static volatile com.pryuan.mcslime.world.archkit.ArchRuins.Site tf4Ruin;
+
+    private static void tickStageTerrainFixes4(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);   // top-down shots fly above the clouds
+        if (t == 30) server.execute(() -> {
+            ServerLevel lv = server.overworld();
+            long seed = lv.getSeed();
+            McSlimeMod.LOGGER.info("[TF4] seed {}", seed);
+            // the bonsai the offline scan found on seed 777 near (-394, -172): the lowest of its logs
+            var log = com.pryuan.mcslime.registry.McSlimeBlocks.RF_BONSAI_LOG.get();
+            int logs = 0;
+            long sx = 0, sy = 0, sz = 0;
+            for (int x = -420; x <= -360; x++) for (int z = -200; z <= -140; z++) {
+                lv.getChunk(x >> 4, z >> 4);
+                for (int y = 60; y < 140; y++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (!lv.getBlockState(p).is(log)) continue;
+                    logs++;
+                    sx += x;
+                    sy += y;
+                    sz += z;
+                }
+            }
+            // the cameras aim at a fixed point (the old tree's log centre on seed 777), so before and after match
+            if (logs > 0) tf4Bonsai = new BlockPos(-386, 75, -165);
+            McSlimeMod.LOGGER.info("[TF4] bonsai log centre {} {} {}", logs > 0 ? sx / logs : 0, logs > 0 ? sy / logs : 0, logs > 0 ? sz / logs : 0);
+            McSlimeMod.LOGGER.info("[TF4] bonsai logs near (-394, -172): {}, block there {}", logs,
+                    lv.getBlockState(new BlockPos(-394, 78, -172)));
+            // the overworld ruin standing on the steepest ground (its foundation shows most)
+            int best = -1;
+            int[][] centres = {{0, 0}, {-900, -500}, {1000, 900}};
+            for (int[] c : centres) for (var site : com.pryuan.mcslime.world.archkit.ArchRuins.sitesAround(seed, c[0], c[1], 3)) {
+                if (site.kind() == com.pryuan.mcslime.world.archkit.ArchRuins.Kind.BRIDGE) continue;
+                int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                for (int dx = -8; dx <= 8; dx += 4) for (int dz = -8; dz <= 8; dz += 4) {
+                    int g = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.kitGround(site.x() + dx, site.z() + dz);
+                    if (g == Integer.MIN_VALUE) continue;
+                    lo = Math.min(lo, g);
+                    hi = Math.max(hi, g);
+                }
+                if (lo == Integer.MAX_VALUE) continue;
+                int drop = Math.min(hi, site.y()) - lo;
+                McSlimeMod.LOGGER.info("[TF4] ruin {} {} at {} {} {} drop {}", site.kind(), site.palette().name(), site.x(), site.y(), site.z(), drop);
+                // a Rainbow Fields gate, like the one in the report (stone bricks over a tuff-brick footing)
+                boolean rfGate = site.kind() == com.pryuan.mcslime.world.archkit.ArchRuins.Kind.GATE && "ruin".equals(site.palette().name())
+                        && Math.hypot(site.x(), site.z()) < 460;
+                if (rfGate) drop += 100;
+                if (drop > best) {
+                    best = drop;
+                    tf4Ruin = site;
+                }
+            }
+            McSlimeMod.LOGGER.info("[TF4] bonsai {} ruin {}", tf4Bonsai, tf4Ruin);
+        });
+        if (t == 120) server.execute(() -> {
+            // wild resource nodes on a stretch of Rainbow Fields: count and closest pair
+            ServerLevel lv = server.overworld();
+            java.util.List<BlockPos> nodes = new java.util.ArrayList<>();
+            int cx = 160, cz = 160, R = 64;
+            for (int x = cx - R; x <= cx + R; x++) for (int z = cz - R; z <= cz + R; z++) {
+                var ch = lv.getChunk(x >> 4, z >> 4);
+                int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
+                for (int y = top + 1; y >= top - 4; y--) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (lv.getBlockState(p).getBlock() instanceof com.pryuan.mcslime.block.ResourceNodeBlock
+                            && !(lv.getBlockState(p.below()).getBlock() instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) nodes.add(p);
+                }
+            }
+            double closest = Double.MAX_VALUE;
+            int crowded = 0;
+            for (int i = 0; i < nodes.size(); i++) {
+                double near = Double.MAX_VALUE;
+                for (int j = 0; j < nodes.size(); j++) if (i != j) near = Math.min(near, Math.sqrt(nodes.get(i).distSqr(nodes.get(j))));
+                if (near < 6) crowded++;
+                closest = Math.min(closest, near);
+            }
+            BlockPos densest = null;
+            int most = -1;
+            for (BlockPos a : nodes) {
+                int n = 0;
+                for (BlockPos b : nodes) if (a.distSqr(b) < 24 * 24) n++;
+                if (n > most) {
+                    most = n;
+                    densest = a;
+                }
+            }
+            tf4Nodes = new BlockPos(cx, densest == null ? 75 : densest.getY(), cz);
+            McSlimeMod.LOGGER.info("[TF4] nodes in 129x129 around ({}, {}): {} (closest pair {}, {} within 6 of another; densest {} with {} in 24)",
+                    cx, cz, nodes.size(), closest == Double.MAX_VALUE ? -1 : String.format("%.1f", closest), crowded, densest, most);
+        });
+        if (t < 400) return;
+        int i = (t - 400) / TF4_STEP, local = (t - 400) % TF4_STEP;
+        if (i >= TF4_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            var site = tf4Ruin;
+            switch (i) {
+                case 0 -> rfrAim(server, 120.5, 100, 430.5, 0.5, 58, 540.5);              // the south coast out over the strait
+                case 1 -> rfrAim(server, 0.5, 120, 380.5, 0.5, 58, 560.5);                 // from the Rainbow coast out over it
+                case 2 -> rfrAim(server, -300.5, 100, -300.5, -420.5, 58, -420.5);         // Rainbow / Ember strait
+                case 3 -> rfrAim(server, 300.5, 100, 300.5, 420.5, 58, 420.5);             // Rainbow / Starlight strait
+                case 4 -> rfrAim(server, 0.5, 66, 440.5, 0.5, 60, 560.5);                  // eye level on the south shore
+                case 5 -> rfrAim(server, 160.5, 150, 160.5, 160.6, 70, 160.6);             // the node patch from above
+                case 6 -> { BlockPos n = tf4Nodes; if (n != null) rfrAim(server, 110.5, n.getY() + 12, 110.5, 170.5, n.getY(), 170.5); }
+                case 7 -> { if (site != null) { var fr = site.front(); var sd = fr.getClockWise();
+                        rfrAim(server, site.x() + 0.5 + fr.getStepX() * 24 + sd.getStepX() * 10, site.y() + 8, site.z() + 0.5 + fr.getStepZ() * 24 + sd.getStepZ() * 10,
+                                site.x() + 0.5, site.y() - 2, site.z() + 0.5); } }
+                case 8 -> { if (site != null) { var sd = site.front().getClockWise();
+                        rfrAim(server, site.x() + 0.5 + sd.getStepX() * 26, site.y() + 3, site.z() + 0.5 + sd.getStepZ() * 26, site.x() + 0.5, site.y() - 3, site.z() + 0.5); } }
+                case 9 -> { if (site != null) { var fr = site.front();   // looking down into the passage, as in the report
+                        rfrAim(server, site.x() + 0.5 + fr.getStepX() * 9, site.y() + 15, site.z() + 0.5 + fr.getStepZ() * 9,
+                                site.x() + 0.5 - fr.getStepX() * 2, site.y() - 1, site.z() + 0.5 - fr.getStepZ() * 2); } }
+                case 10 -> { BlockPos b = tf4Bonsai; if (b != null) rfrAim(server, b.getX() + 30.5, b.getY() + 14, b.getZ() + 24.5, b.getX() + 0.5, b.getY() + 4, b.getZ() + 0.5); }
+                case 11 -> { BlockPos b = tf4Bonsai; if (b != null) rfrAim(server, b.getX() + 9.5, b.getY() - 2, b.getZ() + 7.5, b.getX() + 0.5, b.getY() + 6, b.getZ() + 0.5); }
+                case 12 -> { BlockPos b = tf4Bonsai; if (b != null) rfrAim(server, b.getX() + 0.5, b.getY() + 40, b.getZ() + 0.5, b.getX() + 0.6, b.getY(), b.getZ() + 0.6); }
+                // the Rainbow kit's west and south lagoons (seed 777: the widest 1-2 deep water) and the island's corners
+                case 13 -> rfrAim(server, -224.5, 230, 96.5, -224.4, 62, 96.6);
+                case 14 -> rfrAim(server, -110.5, 105, 60.5, -240.5, 58, 110.5);
+                case 15 -> rfrAim(server, -150.5, 67, 96.5, -260.5, 61, 100.5);
+                case 16 -> rfrAim(server, -160.5, 230, 352.5, -160.4, 62, 352.6);
+                case 17 -> rfrAim(server, -60.5, 105, 300.5, -190.5, 58, 380.5);
+                case 18 -> rfrAim(server, -300.5, 300, -300.5, -300.4, 62, -300.4);
+                case 19 -> rfrAim(server, 300.5, 300, -300.5, 300.6, 62, -300.4);
+                case 20 -> rfrAim(server, 300.5, 300, 300.5, 300.6, 62, 300.6);
+                case 21 -> rfrAim(server, -300.5, 300, 300.5, -300.4, 62, 300.6);
+                default -> { }
+            }
+        }
+        String tag = System.getenv().getOrDefault("MCSLIME_TF4_TAG", "after");
+        if (local == TF4_STEP - 20) grab(mc, "tf4_" + tag + "_" + String.format("%02d", i + 1) + "_" + TF4_NAMES[i] + ".png");
     }
 
     private static void tickStagePbTrees(Minecraft mc, IntegratedServer server, int t) {

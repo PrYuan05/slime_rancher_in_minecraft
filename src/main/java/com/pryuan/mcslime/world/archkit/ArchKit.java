@@ -194,14 +194,47 @@ public final class ArchKit {
 
     static boolean solidGround(BlockState st) { return !st.isAir() && st.getFluidState().isEmpty() && !st.canBeReplaced(); }
 
-    /** Foundation skirt: continue a footing straight down at least {@code min} blocks and on until natural ground. */
+    /**
+     * Foundation skirt: continue a footing down at least {@code min} blocks and on until natural ground. Only the
+     * course right under the footing and the part sunk into the ground are masonry: where the land falls away (a
+     * slope's downhill side) the rest stands in the open, so it is built of the land's own soil (the block under the
+     * column's surface), which reads as the ruin set into the hillside instead of a square brick plinth.
+     */
     public static void skirt(ArchSink s, int x, int yTop, int z, BlockState st, int min, int max) {
         if (s.floating()) return;
+        int ground = Integer.MIN_VALUE;
+        for (int k = 1; k <= max; k++) {
+            if (solidGround(s.get(x, yTop - k, z))) { ground = yTop - k; break; }
+        }
+        BlockState soil = st;
+        if (ground != Integer.MIN_VALUE) {
+            BlockState under = s.get(x, ground - 1, z);
+            soil = solidGround(under) ? under : s.get(x, ground, z);
+        }
         for (int k = 1; k <= max; k++) {
             int y = yTop - k;
-            if (k > min && solidGround(s.get(x, y, z))) return;
-            s.set(x, y, z, st);
+            if (k > min && y <= ground) return;
+            boolean open = ground != Integer.MIN_VALUE && y > ground;
+            s.set(x, y, z, open && k > 1 ? soil : st);
         }
+    }
+
+    /**
+     * Open ground at a ruin's foot (a passage, an apron): no foundation, the natural ground is only built up to the
+     * footing level where it falls away, from the local soil with the local surface block on top. About one cell in
+     * five keeps a sunken paving stone flush with the ground, the last trace of a floor.
+     */
+    public static void apron(ArchSink s, int x, int yTop, int z, BlockState paving, int max, long salt) {
+        if (s.floating()) return;
+        int ground = Integer.MIN_VALUE;
+        for (int k = 1; k <= max; k++) {
+            if (solidGround(s.get(x, yTop - k, z))) { ground = yTop - k; break; }
+        }
+        if (ground == Integer.MIN_VALUE) return;
+        BlockState surface = s.get(x, ground, z), under = s.get(x, ground - 1, z);
+        BlockState soil = solidGround(under) ? under : surface;
+        for (int y = ground + 1; y <= yTop - 1; y++) s.set(x, y, z, y == yTop - 1 ? surface : soil);
+        if (hash(x, yTop, z, salt + 11) < 0.2) s.set(x, yTop - 1, z, paving);
     }
 
     // ================================================================== section -> stairs / slabs
@@ -373,7 +406,13 @@ public final class ArchKit {
             if (y + 0.5 >= spring && r < R + 2.5 && Math.abs(a) < R + 2) return p.light();
             return p.at(y, 2, 8);
         };
-        for (int a = -halfW - 1; a <= halfW + 1; a++) for (int d = -1; d <= 5; d++) skirt(f.s, f.x(a, d), f.y(0), f.z(a, d), p.dark().full(), 6, 12);
+        // piers and plinths stand on a masonry skirt; the passage between them and the aprons in front and behind
+        // keep the local ground (only a few sunken paving stones), so no slab of bricks reads as the gate's floor
+        for (int a = -halfW - 1; a <= halfW + 1; a++) for (int d = -1; d <= 5; d++) {
+            boolean footing = Math.abs(a) >= R + 0.5 && (d >= 0 && d <= 4 || Math.abs(a) >= halfW - 2);
+            if (footing) skirt(f.s, f.x(a, d), f.y(0), f.z(a, d), p.dark().full(), 6, 12);
+            else apron(f.s, f.x(a, d), f.y(0), f.z(a, d), p.dark().full(), 12, salt);
+        }
         for (int d : new int[]{0, 4}) extrude(f, p, -halfW, halfW, 0, corn + 2, d, d, frame, grad, salt);
         for (int d : new int[]{1, 3}) extrude(f, p, -halfW, halfW, 0, corn, d, d, wall, grad, salt);
         // core layer: soffit and jambs grooved one block deep, the energy inlay at the groove's floor

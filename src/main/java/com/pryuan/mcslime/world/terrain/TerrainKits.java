@@ -664,12 +664,24 @@ public final class TerrainKits {
             double ax = wx(x, z), az = wz(x, z);
             double l = land(ax, az);
             double h = lerp(sea - 6, meadow(ax, az), l);
+            if (h < sea + 1) {
+                // Under water the bed first runs on as a beach and a strip of shallows, then drops up to 1.8 times
+                // faster than the land rises and keeps going to 13-19 deep, so bays and straits are real sea (SR2:
+                // sand, light shallows, then deep blue-green). The plain lerp left a broad shelf only 1-6 deep whose
+                // voxel steps, several blocks wide each, read as sandbar terraces.
+                double d = sea + 1 - h, deep = 16 + 3 * n.fbm(x - 230, z + 410, 90, 1);
+                double steep = d * (1 + 0.8 * smoothstep(1, 6, d));
+                double ripple = 1.2 * n2.fbm(x + 77, z - 31, 11, 1) * smoothstep(2, 5, d);
+                h = sea + 1 - deep * (1 - Math.exp(-steep / deep)) + ripple;
+            }
             if (!laid) return h;
             double ht = highT(ax, az);
             if (ht > 0) h = lerp(h, highland(ax, az), ht * smoothstep(0.35, 0.7, l));
             // routes never wade: across an inlet they run on a low sand causeway (2-3 blocks above the water) that
-            // slopes down into the sea over 10 blocks on each side; on dry land they follow the ground as it is
-            double cw = 1 - smoothstep(ROUTE_HALF_WIDTH, ROUTE_HALF_WIDTH + 10, routeDist(x, z));
+            // slopes down into the sea on each side; on dry land they follow the ground as it is
+            // (the slope widens with the water's depth, ~1.6 blocks out per block down, so a causeway over the
+            // deep lagoons is a sandbank with sloping sides, not a wall)
+            double cw = 1 - smoothstep(ROUTE_HALF_WIDTH, ROUTE_HALF_WIDTH + 10 + 1.6 * Math.max(0, sea - h), routeDist(x, z));
             if (cw > 0) h = Math.max(h, lerp(h, sea + 2.5, cw));
             double[] at = new double[1];
             double rd = ravineDist(x, z, at);
@@ -799,7 +811,7 @@ public final class TerrainKits {
                     double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
                     double l = landAt(x, z), gy = ground(x, z);
                     // in real shallows (the final ground, after plateau / causeway / highland), clear of the routes and plateau
-                    if (l < 0.2 || l > 0.4 || gy < sea - 5 || gy > sea + 0.5 || !clear(x, z, 12)) continue;
+                    if (l > 0.55 || gy < sea - 5 || gy > sea + 0.5 || !clear(x, z, 12)) continue;
                     double gx = landAt(x + 2, z) - landAt(x - 2, z), gz = landAt(x, z + 2) - landAt(x, z - 2);
                     double yaw = Math.atan2(gx, -gz);   // ring plane follows the coastline
                     Shape arch = Shape.wobble(Shape.arch(x, sea - 1, z, range(r, 9, 12), range(r, 2.6, 3.2), yaw, -6), n2, 9, 0.8);
@@ -1031,11 +1043,18 @@ public final class TerrainKits {
                 int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
                 double crown = r.nextDouble(), kind = r.nextDouble();
                 int h = 10 + r.nextInt(5);   // slender skyline cypress, 10-14 tall
-                if ((main || crown < 0.4) && s.inside(ix, 0, iz)) {
-                    int top = s.top(ix, iz);
-                    if (top > 0 && s.get(ix, top, iz) == Mat.GRASS && s.get(ix, top + 1, iz) == Mat.AIR) {
-                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35) bonsai(s, r, ix, top + 1, iz);
-                        else cypress(s, ix, top + 1, iz, main ? h : h - 2);
+                // The crown tree is drawn by every window it can reach, not only the one holding its trunk (a bonsai's
+                // pads spread ~15 blocks: drawn by the trunk's chunk alone, its crown was cut off at chunk borders and
+                // hung in broken pieces). Every window must draw the same tree: it reads the raw terrain under the
+                // trunk (as all windows see it) and has its own random stream, split off whether or not it is drawn.
+                SplittableRandom tr = r.split();
+                if ((main || crown < 0.4)
+                        && Math.abs(ix - Math.max(s.x0, Math.min(s.x1, ix))) <= TREE_REACH
+                        && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
+                    Sculpt.Surface su = s.surface(ix, iz);
+                    if (su.y() > 0 && su.mat() == Mat.GRASS && !su.wet()) {
+                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35) bonsai(s, tr, ix, su.y() + 1, iz);
+                        else cypress(s, ix, su.y() + 1, iz, main ? h : h - 2);
                     }
                 }
                 int clusters = 2 + r.nextInt(3);
@@ -1136,12 +1155,26 @@ public final class TerrainKits {
             s.stamp(Shape.ragged(cone, 43, 0.4), Mat.RF_CYPRESS_LEAVES, false);
         }
 
+        /** How far from its trunk a boulder's crown tree reaches (a bonsai's pads, puffs and vines), in blocks. */
+        private static final int TREE_REACH = 24;
+
         /**
          * A giant pink bonsai for the high cliffs: an S-curved trunk 9-13 tall, four or five cloud pads 7-11 wide, and
          * strands of glowing blossom vines (2-6 long) hanging from them. Pads fan out 4.5-7 blocks around the tip, each a little lower (an umbrella, not a pillar); each is a cluster of 6-9 small leaf puffs
          * (radius 1.3-2.3) on an uneven footprint, some dropping a lobe below the rest, so the crown reads as clumps of
          * blossom with a ragged underside rather than one smooth slab.
          */
+        /** A one-block bonsai limb from (ax, ay, az) to (bx, by, bz), through air and leaves only. */
+        private static void branch(Sculpt s, double ax, double ay, double az, double bx, double by, double bz) {
+            int n = (int) Math.ceil(Math.max(Math.abs(bx - ax), Math.max(Math.abs(by - ay), Math.abs(bz - az))) * 2) + 1;
+            for (int i = 0; i <= n; i++) {
+                double t = (double) i / n;
+                int x = (int) Math.floor(ax + (bx - ax) * t), y = (int) Math.floor(ay + (by - ay) * t), z = (int) Math.floor(az + (bz - az) * t);
+                Mat m = s.get(x, y, z);
+                if (m == Mat.AIR || m == Mat.RF_BONSAI_LEAVES) s.set(x, y, z, Mat.RF_BONSAI_LOG);
+            }
+        }
+
         private void bonsai(Sculpt s, SplittableRandom r, int x, int y, int z) {
             double[] tip = curvedTrunk(s, r, x, y, z, range(r, 9, 13), range(r, 3, 5), 0.9, Mat.RF_BONSAI_LOG);
             int pads = 4 + r.nextInt(2);
@@ -1149,6 +1182,7 @@ public final class TerrainKits {
             for (int k = 0; k < pads; k++) {
                 double a = k * 2.399 + r.nextDouble() * 0.8, d = k == 0 ? 0 : range(r, 4.5, 7);
                 double px = tip[0] + Math.cos(a) * d, py = tip[1] - k * 0.8 + range(r, -0.6, 0.6), pz = tip[2] + Math.sin(a) * d;
+                if (k > 0) branch(s, tip[0], tip[1] - 0.5, tip[2], px, py - 0.8, pz);   // a limb out to the pad, so no pad floats
                 double spread = range(r, 3, 4.6);
                 int puffs = 6 + r.nextInt(4);
                 for (int j = 0; j < puffs; j++) {
