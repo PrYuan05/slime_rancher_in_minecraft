@@ -7545,9 +7545,9 @@ public final class StageCaptureHelper {
     // 材質 session：粉雪崖 SR2 樹種（紅葉冰杉、岩漿棕櫚）在真實地形裡的樣子，加上長在兩種樹幹上的陽光樹液
     // （MCSLIME_CAPTURE_STAGE=review_pb_trees）。綠洲在 (0,-1450)（見 pb_ctm）。
     private static final String[] PBT_NAMES = {"oasis_aerial", "oasis_eye", "spruce_full", "spruce_close", "palm_full",
-            "palm_close", "sap_on_spruce", "sap_on_palm", "snow_spruce", "snow_palm"};
+            "palm_close", "sap_on_spruce", "sap_on_palm", "snow_spruce"};
     private static final int PBT_STEP = 200;
-    private static volatile BlockPos pbtSpruce, pbtPalm, pbtSapSpruce, pbtSapPalm, pbtSnow, pbtSnowPalm;
+    private static volatile BlockPos pbtSpruce, pbtPalm, pbtSapSpruce, pbtSapPalm, pbtSnow;
 
     /** The base of the tallest trunk of {@code log} near (cx, cz); {@code onSnow} keeps only trees standing on snow. */
     private static BlockPos pbtTallest(ServerLevel lv, net.minecraft.world.level.block.Block log, int cx, int cz, int r, boolean onSnow) {
@@ -7637,7 +7637,6 @@ public final class StageCaptureHelper {
             pbtSpruce = pbtTallest(lv, spruce, -20, -1420, 50, false);
             pbtPalm = pbtTallest(lv, palm, -20, -1420, 50, false);
             pbtSnow = pbtTallest(lv, spruce, 20, -1560, 80, true);
-            pbtSnowPalm = pbtTallest(lv, palm, 20, -1560, 80, true);
             if (pbtSpruce != null) pbtSapSpruce = pbtSap(lv, pbtSpruce, spruce);
             if (pbtPalm != null) pbtSapPalm = pbtSap(lv, pbtPalm, palm);
             McSlimeMod.LOGGER.info("[StageCapture] pb_trees spruce {} palm {} sap {} {}", pbtSpruce, pbtPalm, pbtSapSpruce, pbtSapPalm);
@@ -7659,7 +7658,6 @@ public final class StageCaptureHelper {
                 case 6 -> pbtSapLook(server, pbtSapSpruce);
                 case 7 -> pbtSapLook(server, pbtSapPalm);
                 case 8 -> pbtLook(server, pbtSnow, 1, 0.7, 13, 5, 7);
-                case 9 -> pbtLook(server, pbtSnowPalm, 1, 0.7, 11, 4, 5);
                 default -> { }
             }
         }

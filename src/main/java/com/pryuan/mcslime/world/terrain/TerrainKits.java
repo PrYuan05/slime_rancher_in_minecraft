@@ -4005,7 +4005,7 @@ public final class TerrainKits {
                 columnPine(s, p[0], su.y() + 1, p[1], p[2]);
             }
 
-            // the oasis: SR2's magma palms crowd the warm ground, crimson spruces behind them, red-crowned shrubs,
+            // the oasis (SR2's cellHotSprings / cellSteamyFalls): magma palms crowd the warm ground, crimson spruces behind them, red-crowned shrubs,
             // grass and fiery flowers on the ruby grass
             trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
                 double kind = r.nextDouble();
@@ -4026,11 +4026,11 @@ public final class TerrainKits {
                 if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
                 if (underSkyline(x, z, 3)) return;   // the chiseled ice blocks stand here
                 double kind = r.nextDouble();
-                if (kind < 0.4) {   // SR2 crimson spruce (icetree), a third of them the tall half-bare kind
+                // SR2 keeps its magma palms to the warm hot-spring and steamy-falls cells (the oasis above); the snow
+                // has only crimson spruces and aurora trees
+                if (kind < 0.5) {   // SR2 crimson spruce (icetree), a third of them the tall half-bare kind
                     crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.3);
-                } else if (kind < 0.62) {   // SR2 magma palm, some of them knee-high
-                    magmaPalm(sc, r, x, y, z, r.nextDouble() < 0.3);
-                } else if (kind < 0.75) {   // red-crowned shrub
+                } else if (kind < 0.67) {   // red-crowned shrub
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
                     double rad = range(r, 2.4, 3.4);
