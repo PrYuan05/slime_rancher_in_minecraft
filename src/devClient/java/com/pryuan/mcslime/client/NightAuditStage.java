@@ -53,6 +53,7 @@ final class NightAuditStage {
 
     private static final List<Shot> SHOTS = new ArrayList<>();
     private static volatile boolean planned;
+    private static int start = -1;
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -72,7 +73,8 @@ final class NightAuditStage {
             planned = true;
         });
         if (t < 400 || !planned) return;
-        int i = (t - 400) / STEP, local = (t - 400) % STEP;
+        if (start < 0) start = t;   // the scan can outlast tick 400: count shots from when it is done
+        int i = (t - start) / STEP, local = (t - start) % STEP;
         if (i >= SHOTS.size()) {
             if (local == 0) mc.stop();
             return;
