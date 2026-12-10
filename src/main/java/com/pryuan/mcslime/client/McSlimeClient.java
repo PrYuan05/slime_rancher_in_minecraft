@@ -374,6 +374,8 @@ public class McSlimeClient {
         event.registerAboveAll(McSlimeMod.id("stat_bars"), StatBarsHud::render);
         event.registerAboveAll(McSlimeMod.id("target_info"), TargetInfoHud::render);
         event.registerAboveAll(McSlimeMod.id("exploration_hud"), com.pryuan.mcslime.client.exploration.ExplorationHudOverlay::render);
+        // the SR2 teleport swirl covers everything, so it is registered last
+        event.registerAboveAll(McSlimeMod.id("teleport_transition"), com.pryuan.mcslime.client.fx.TeleportTransition::render);
     }
 
     private static volatile java.lang.reflect.Method devCaptureTick;
