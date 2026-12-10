@@ -60,7 +60,8 @@ public final class McSlimeBlockEntities {
                     com.pryuan.mcslime.block.ResourceNodeBlockEntity::new,
                     McSlimeBlocks.RESOURCE_NODE_MINERAL.get(),
                     McSlimeBlocks.RESOURCE_NODE_GEYSER.get(),
-                    McSlimeBlocks.RESOURCE_NODE_HIVE.get()
+                    McSlimeBlocks.RESOURCE_NODE_HIVE.get(),
+                    McSlimeBlocks.RESOURCE_NODE_SUN_SAP.get()
             ));
 
     // 和諧鐘（敲擊時鐘身擺動）與 Prisma 核心獎盃（鑽石旋轉）：模型材質 session 第三批

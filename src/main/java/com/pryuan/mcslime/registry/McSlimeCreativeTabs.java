@@ -138,6 +138,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RESOURCE_NODE_MINERAL_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_GEYSER_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_HIVE_ITEM.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_SUN_SAP_ITEM.get());
                         // SR2 Rainbow Island Terrain & Foliage Blocks
                         out.accept(McSlimeItems.STARLIGHT_PINK_GRASS_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_BLUE_GRASS_ITEM.get());
@@ -242,6 +243,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.REDWOOD_LEAVES_ITEM.get());
                         out.accept(McSlimeItems.AURORA_PINE_LOG_ITEM.get());
                         out.accept(McSlimeItems.AURORA_PINE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.CRIMSON_SPRUCE_LOG_ITEM.get());
+                        out.accept(McSlimeItems.CRIMSON_SPRUCE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.MAGMA_PALM_LOG_ITEM.get());
+                        out.accept(McSlimeItems.MAGMA_PALM_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.MAGMA_PALM_FROND_TIP_ITEM.get());
                         out.accept(McSlimeItems.AURORA_FLOWER_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_GLOW_SHROOM_BLUE_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_GLOW_SHROOM_PINK_ITEM.get());

@@ -66,6 +66,8 @@ public enum Mat {
     // Rainbow Fields' bonsai and cypress trunks
     SS_PINK_TUFT(false), SS_BLUE_TUFT(false), SS_DUNE_TUFT(false), SS_GOLD_SAND, SS_SANDSTONE, SS_SANDSTONE_AMBER,
     SS_SANDSTONE_ROSE, SS_CAVE_ROCK, PB_SPIRE_LEAVES, PB_FROST_SHRUB, PB_FROST_FLOWER(false), RF_BONSAI_LOG, RF_CYPRESS_LOG,
+    // Powderfall's two SR2 tree species: the crimson spruce (icetree) and the magma palm with its crimson frond tips
+    CRIMSON_SPRUCE_LOG, CRIMSON_SPRUCE_LEAVES, MAGMA_PALM_LOG, MAGMA_PALM_LEAVES, MAGMA_PALM_FROND_TIP,
     // Starlight's 2×2 big lily pad, one entry per quarter (north-west, north-east, south-west, south-east)
     LILY_PAD_BIG_NW(false), LILY_PAD_BIG_NE(false), LILY_PAD_BIG_SW(false), LILY_PAD_BIG_SE(false);
 

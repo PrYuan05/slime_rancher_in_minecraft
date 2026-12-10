@@ -281,6 +281,11 @@ public final class TerrainKitBuilder {
         m.put(Mat.REDWOOD_LEAVES, McSlimeBlocks.REDWOOD_LEAVES.get().defaultBlockState());
         m.put(Mat.AURORA_PINE_LOG, McSlimeBlocks.AURORA_PINE_LOG.get().defaultBlockState());
         m.put(Mat.AURORA_PINE_LEAVES, McSlimeBlocks.AURORA_PINE_LEAVES.get().defaultBlockState());
+        m.put(Mat.CRIMSON_SPRUCE_LOG, McSlimeBlocks.CRIMSON_SPRUCE_LOG.get().defaultBlockState());
+        m.put(Mat.CRIMSON_SPRUCE_LEAVES, McSlimeBlocks.CRIMSON_SPRUCE_LEAVES.get().defaultBlockState());
+        m.put(Mat.MAGMA_PALM_LOG, McSlimeBlocks.MAGMA_PALM_LOG.get().defaultBlockState());
+        m.put(Mat.MAGMA_PALM_LEAVES, McSlimeBlocks.MAGMA_PALM_LEAVES.get().defaultBlockState());
+        m.put(Mat.MAGMA_PALM_FROND_TIP, McSlimeBlocks.MAGMA_PALM_FROND_TIP.get().defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("terrain palette has no block for " + mat);
         }

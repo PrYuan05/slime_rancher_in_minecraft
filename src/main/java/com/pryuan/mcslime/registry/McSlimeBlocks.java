@@ -104,6 +104,10 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("resource_node_geyser", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.GEYSER, p));
     public static final DeferredBlock<com.pryuan.mcslime.block.ResourceNodeBlock> RESOURCE_NODE_HIVE =
             BLOCKS.registerBlock("resource_node_hive", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.HIVE, p));
+    /** 陽光樹液：貼在樹幹側面（SR2 resourceNodeOreSunSap）。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.SunSapNodeBlock> RESOURCE_NODE_SUN_SAP =
+            BLOCKS.registerBlock("resource_node_sun_sap", p -> new com.pryuan.mcslime.block.SunSapNodeBlock(
+                    p.sound(net.minecraft.world.level.block.SoundType.HONEY_BLOCK)));
 
     // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =
@@ -517,6 +521,23 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(st -> 15));
     public static final DeferredBlock<Block> EV_PALM_LEAVES = BLOCKS.registerSimpleBlock("ev_palm_leaves",
             p -> p.mapColor(MapColor.COLOR_GREEN).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+
+    // Powderfall Bluffs: the two SR2 tree species (icetree = crimson spruce, magmaPalmTree = magma palm)
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> CRIMSON_SPRUCE_LOG =
+            BLOCKS.registerBlock("crimson_spruce_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<Block> CRIMSON_SPRUCE_LEAVES = BLOCKS.registerSimpleBlock("crimson_spruce_leaves",
+            p -> p.mapColor(MapColor.COLOR_RED).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MAGMA_PALM_LOG =
+            BLOCKS.registerBlock("magma_palm_log", p -> new net.minecraft.world.level.block.RotatedPillarBlock(
+                    p.mapColor(MapColor.TERRACOTTA_BLUE).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<Block> MAGMA_PALM_LEAVES = BLOCKS.registerSimpleBlock("magma_palm_leaves",
+            p -> p.mapColor(MapColor.COLOR_GREEN).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
+    public static final DeferredBlock<Block> MAGMA_PALM_FROND_TIP = BLOCKS.registerSimpleBlock("magma_palm_frond_tip",
+            p -> p.mapColor(MapColor.CRIMSON_NYLIUM).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
                     .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false));
     public static final DeferredBlock<Block> EV_OCHRE_POPPY = BLOCKS.registerSimpleBlock("ev_ochre_poppy",
             p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS)

@@ -46,6 +46,7 @@ public final class McSlimeM3Data {
         registerDropSelf(ctx, McSlimeBlocks.RESOURCE_NODE_MINERAL.get());
         registerDropSelf(ctx, McSlimeBlocks.RESOURCE_NODE_GEYSER.get());
         registerDropSelf(ctx, McSlimeBlocks.RESOURCE_NODE_HIVE.get());
+        registerDropSelf(ctx, McSlimeBlocks.RESOURCE_NODE_SUN_SAP.get());
     }
 
     private static void registerDropSelf(BootstrapContext<LootTable> ctx, Block block) {
@@ -79,6 +80,9 @@ public final class McSlimeM3Data {
         m.addProperty("parent", McSlimeMod.MODID + ":block/" + model);
         return m;
     }
+
+    /** 間歇泉裡用寬扁低丘（不是岩堆）的資源，和 rebuild_resource_nodes.py 的 GEYSER_FLAT_RES 一致。 */
+    private static final List<String> GEYSER_FLAT_RES = List.of("dream_bubble", "perfect_snowflake");
 
     private static JsonObject buildNodeBase(String id) {
         return parentOnly(id + "_shell");
@@ -170,7 +174,22 @@ public final class McSlimeM3Data {
                     futures.add(DataProvider.saveStable(cache, parentOnly(id + "_hanging_shell"),
                             blockModels.json(McSlimeMod.id(id + "_hanging"))));
                 }
-                multipart.add(part(blockModelRef + "_base", lowerOnly));
+                if (id.equals("resource_node_geyser")) {
+                    // SR2：夢泡泡、完美雪花的間歇泉沒有岩堆，是一塊寬扁的低丘（手寫 resource_node_geyser_flat_shell）
+                    List<String> rock = new ArrayList<>(NODE_CONTENTS.get(id));
+                    rock.removeAll(GEYSER_FLAT_RES);
+                    rock.add(0, "unset");
+                    lowerOnly.addProperty("resource", String.join("|", rock));
+                    JsonObject flat = new JsonObject();
+                    flat.addProperty("half", "lower");
+                    flat.addProperty("resource", String.join("|", GEYSER_FLAT_RES));
+                    multipart.add(part(blockModelRef + "_base", lowerOnly));
+                    multipart.add(part(blockModelRef + "_flat", flat));
+                    futures.add(DataProvider.saveStable(cache, parentOnly(id + "_flat_shell"),
+                            blockModels.json(McSlimeMod.id(id + "_flat"))));
+                } else {
+                    multipart.add(part(blockModelRef + "_base", lowerOnly));
+                }
                 futures.add(DataProvider.saveStable(cache, buildNodeBase(id), blockModels.json(McSlimeMod.id(id + "_base"))));
                 JsonObject upperOnly = new JsonObject();
                 upperOnly.addProperty("half", "upper");
@@ -206,6 +225,45 @@ public final class McSlimeM3Data {
                 JsonObject modelObj = new JsonObject();
                 modelObj.addProperty("type", "minecraft:model");
                 modelObj.addProperty("model", itemModelRef);
+                ci.add("model", modelObj);
+                futures.add(DataProvider.saveStable(cache, ci, clientItems.json(res)));
+            }
+
+            // 陽光樹液：貼在樹幹側面，一格。模型朝上建好，x=90 + y 轉到四個方向（和 rebuild_sun_sap_node.py 一致）
+            {
+                String id = "resource_node_sun_sap";
+                Identifier res = McSlimeMod.id(id);
+                String ref = McSlimeMod.MODID + ":block/" + id;
+                com.google.gson.JsonArray multipart = new com.google.gson.JsonArray();
+                String[] facings = {"north", "east", "south", "west"};
+                for (int contents = 0; contents < 2; contents++) {
+                    for (int i = 0; i < 4; i++) {
+                        JsonObject when = new JsonObject();
+                        if (contents == 1) when.addProperty("charged", "true");
+                        when.addProperty("facing", facings[i]);
+                        JsonObject apply = new JsonObject();
+                        apply.addProperty("model", ref + (contents == 1 ? "_contents" : "_base"));
+                        apply.addProperty("x", 90);
+                        apply.addProperty("y", i * 90);
+                        JsonObject p = new JsonObject();
+                        p.add("apply", apply);
+                        p.add("when", when);
+                        multipart.add(p);
+                    }
+                }
+                JsonObject bs = new JsonObject();
+                bs.add("multipart", multipart);
+                futures.add(DataProvider.saveStable(cache, bs, blockstates.json(res)));
+                futures.add(DataProvider.saveStable(cache, parentOnly(id + "_shell"), blockModels.json(McSlimeMod.id(id + "_base"))));
+                futures.add(DataProvider.saveStable(cache, parentOnly(id + "_cnt"), blockModels.json(McSlimeMod.id(id + "_contents"))));
+                futures.add(DataProvider.saveStable(cache, parentOnly(id + "_full"), blockModels.json(res)));
+                JsonObject im = new JsonObject();
+                im.addProperty("parent", ref);
+                futures.add(DataProvider.saveStable(cache, im, itemModels.json(res)));
+                JsonObject ci = new JsonObject();
+                JsonObject modelObj = new JsonObject();
+                modelObj.addProperty("type", "minecraft:model");
+                modelObj.addProperty("model", McSlimeMod.MODID + ":item/" + id);
                 ci.add("model", modelObj);
                 futures.add(DataProvider.saveStable(cache, ci, clientItems.json(res)));
             }

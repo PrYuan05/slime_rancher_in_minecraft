@@ -201,6 +201,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> RESOURCE_NODE_MINERAL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_MINERAL);
     public static final DeferredItem<BlockItem> RESOURCE_NODE_GEYSER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_GEYSER);
     public static final DeferredItem<BlockItem> RESOURCE_NODE_HIVE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_HIVE);
+    public static final DeferredItem<BlockItem> RESOURCE_NODE_SUN_SAP_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_SUN_SAP);
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
     public static final DeferredItem<BlockItem> CUBERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_SAPLING);
@@ -478,6 +479,11 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> EV_MAGMA_CRACK_ITEM = ITEMS.registerSimpleBlockItem("ev_magma_crack", McSlimeBlocks.EV_MAGMA_CRACK);
     public static final DeferredItem<BlockItem> EV_AMBER_GLOW_ITEM = ITEMS.registerSimpleBlockItem("ev_amber_glow", McSlimeBlocks.EV_AMBER_GLOW);
     public static final DeferredItem<BlockItem> EV_PALM_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("ev_palm_leaves", McSlimeBlocks.EV_PALM_LEAVES);
+    public static final DeferredItem<BlockItem> CRIMSON_SPRUCE_LOG_ITEM = ITEMS.registerSimpleBlockItem("crimson_spruce_log", McSlimeBlocks.CRIMSON_SPRUCE_LOG);
+    public static final DeferredItem<BlockItem> CRIMSON_SPRUCE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("crimson_spruce_leaves", McSlimeBlocks.CRIMSON_SPRUCE_LEAVES);
+    public static final DeferredItem<BlockItem> MAGMA_PALM_LOG_ITEM = ITEMS.registerSimpleBlockItem("magma_palm_log", McSlimeBlocks.MAGMA_PALM_LOG);
+    public static final DeferredItem<BlockItem> MAGMA_PALM_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("magma_palm_leaves", McSlimeBlocks.MAGMA_PALM_LEAVES);
+    public static final DeferredItem<BlockItem> MAGMA_PALM_FROND_TIP_ITEM = ITEMS.registerSimpleBlockItem("magma_palm_frond_tip", McSlimeBlocks.MAGMA_PALM_FROND_TIP);
     public static final DeferredItem<BlockItem> EV_OCHRE_POPPY_ITEM = ITEMS.registerSimpleBlockItem("ev_ochre_poppy", McSlimeBlocks.EV_OCHRE_POPPY);
     public static final DeferredItem<BlockItem> EV_SUN_DAISY_ITEM = ITEMS.registerSimpleBlockItem("ev_sun_daisy", McSlimeBlocks.EV_SUN_DAISY);
     public static final DeferredItem<BlockItem> EV_TEAL_BELL_ITEM = ITEMS.registerSimpleBlockItem("ev_teal_bell", McSlimeBlocks.EV_TEAL_BELL);
