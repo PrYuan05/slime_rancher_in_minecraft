@@ -23,6 +23,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,10 +34,14 @@ import java.util.List;
  * Live 3D BlockEntityRenderer for Auto-Feeder & Plort Collector towers:
  * - Renders stored food/plort 3D icons and counts directly on the dark-blue screen panels (#port_ring):
  *   - AUTO_FEEDER: 1 dark-blue screen panel on FACING (y=1.0625, z=+0.485).
- *   - PLORT_COLLECTOR: dark-blue screen panel(s) matching tier (Lv.1: front; Lv.2: front + opposite; Lv.3: all 4 sides, y=1.125, z=+0.485).
+ *   - PLORT_COLLECTOR: the two capsule screens of the corner (L-shaped) SR2 collector (plort icon + count, or a grey X when empty).
  * - Also renders a rotating 3D preview above the top chute/dome with dispense/suction pulse animations.
  */
 public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZoneBlockEntity, DynamicZoneDeviceRenderer.RenderState> {
+    /** 16×8: left 8×8 = SR2's grey X on the dark icon square (empty slot), right = the plain square (under a plort icon). */
+    private static final Identifier SCREEN_ICONS = com.pryuan.mcslime.McSlimeMod.id("textures/block/device_screen_icons.png");
+    /** 16×8: left 8×8 = the Music Box's big speaker cone (6 px round), right = its tweeter cone (4 px round). */
+    private static final Identifier SPEAKER_CONES = com.pryuan.mcslime.McSlimeMod.id("textures/block/music_box_speaker.png");
     private final Font font;
     private final ItemModelResolver itemModelResolver;
 
@@ -50,7 +58,10 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     public static class RenderState extends BlockEntityRenderState {
         public DynamicZoneBlockEntity.DeviceKind kind = DynamicZoneBlockEntity.DeviceKind.SPRINKLER;
         public Direction facing = Direction.SOUTH;
+        /** Extra turn for a device hung diagonally on a corner (DynamicZoneBlock.DIAG): 45, else 0. */
+        public float diagDeg;
         public int tierLevel = 1;
+        public boolean twin;
         public int maxPlortTypes = 1;
         public float animTime = 0.0F;
         public float actionPulse = 0.0F;
@@ -66,8 +77,8 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     @Override
     public AABB getRenderBoundingBox(DynamicZoneBlockEntity be) {
         return new AABB(
-                be.getBlockPos().getX() - 0.5, be.getBlockPos().getY(), be.getBlockPos().getZ() - 0.5,
-                be.getBlockPos().getX() + 1.5, be.getBlockPos().getY() + 3.6, be.getBlockPos().getZ() + 1.5
+                be.getBlockPos().getX() - 1.5, be.getBlockPos().getY(), be.getBlockPos().getZ() - 1.5,
+                be.getBlockPos().getX() + 2.5, be.getBlockPos().getY() + 3.6, be.getBlockPos().getZ() + 2.5
         );
     }
 
@@ -86,11 +97,20 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     ) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         state.kind = be.getDeviceKind();
+        state.diagDeg = be.getBlockState().hasProperty(DynamicZoneBlock.DIAG) && be.getBlockState().getValue(DynamicZoneBlock.DIAG) ? 45.0F : 0.0F;
         state.facing = be.getBlockState().hasProperty(DynamicZoneBlock.FACING)
                 ? be.getBlockState().getValue(DynamicZoneBlock.FACING) : Direction.SOUTH;
         state.tierLevel = be.getTier().getLevel();
+        state.twin = be.getBlockState().hasProperty(DynamicZoneBlock.TWIN) && be.getBlockState().getValue(DynamicZoneBlock.TWIN);
         state.maxPlortTypes = be.getMaxPlortTypes();
         state.slots.clear();
+        if (state.kind == DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX) {
+            long gt = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
+            long start = be.getMusicStartTick();
+            state.animTime = start == DynamicZoneBlockEntity.NO_MUSIC || gt < start
+                    ? -1.0F : ((gt - start) + partialTick) / 20.0F;   // seconds into the song, -1 = silent
+            return;
+        }
 
         if (state.kind != DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
                 && state.kind != DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR
@@ -113,7 +133,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         int seed = (int) be.getBlockPos().asLong();
         int maxShow = switch (state.kind) {
             case PLORT_COLLECTOR -> state.maxPlortTypes;
-            case HARVESTER -> Math.min(3, state.tierLevel + 1);
+            case HARVESTER -> 4;   // the 2x2 grid on its screen
             default -> 1;
         };
         for (int i = 0; i < Math.min(entries.size(), maxShow); i++) {
@@ -148,6 +168,10 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.kind == DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX) {
+            drawSpeakers(poseStack, collector, state);
+            return;
+        }
         if (state.kind != DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER
                 && state.kind != DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR
                 && state.kind != DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
@@ -159,46 +183,158 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         float t = state.animTime;
 
         if (state.kind == DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER) {
-            // Auto-Feeder has 1 dark-blue framed screen panel on FACING (y ∈ [0.8125, 1.3125], center y = 1.0625, z = 0.46875)
-            float frontRot = dirToYRot(state.facing);
-            if (state.slots.isEmpty()) {
-                drawScreenPanel(poseStack, collector, frontRot, 1.0625F, null, "0", 0xFF8FA4BA, light, 0.0F, 1.0F, 0.30F);
-                return;
-            }
-            SlotVisual food = state.slots.getFirst();
-            float hop = pulse > 0.0F ? Mth.sin(pulse * (float) Math.PI) * 0.12F : 0.0F;
+            // SR2-style Auto-Feeder capsule: one screen (model x 3..13, front z = 10 px): icon square centre y = 1.8125,
+            // count row y = 1.625 above the base block; the speed pill under it is painted (lit bars = tier).
             float scaleBoost = 1.0F + pulse * 0.22F;
-
-            drawScreenPanel(poseStack, collector, frontRot, 1.0625F, food.icon, "x" + food.count, 0xFFFFF5D0, light, hop * 0.25F, scaleBoost, 0.28F);
+            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, 0.129F, 0.0F, 1.8125F, 1.6250F,
+                    state.slots.isEmpty() ? List.of() : List.of(state.slots.getFirst()), light, scaleBoost);
         } else if (state.kind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
-            // 1-block Crop Harvester: show crop icon & count on the 3 non-nozzle faces (opposite, left, right)
-            Direction[] sides = new Direction[]{state.facing.getOpposite(), state.facing.getClockWise(), state.facing.getCounterClockWise()};
-            float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.22F;
-            for (int i = 0; i < sides.length; i++) {
-                float rot = dirToYRot(sides[i]);
-                if (i < state.slots.size()) {
-                    SlotVisual sv = state.slots.get(i);
-                    drawScreenPanel(poseStack, collector, rot, 0.48F, 0.365F, sv.icon, "x" + sv.count, 0xFF9EFFC8, light, 0.0F, scaleBoost, 0.28F);
-                } else if (i == 0) {
-                    drawScreenPanel(poseStack, collector, rot, 0.48F, 0.365F, null, "0", 0xFF7D93A8, light, 0.0F, 1.0F, 0.28F);
-                }
-            }
+            // Crop Harvester (model harvester.json): its slime mouth faces the garden; the screen faces out (FACING,
+            // model -z, front 6 px out from the centre) with 2x2 cream cells like an inventory: each shows one kind of
+            // crop it has collected and how many (user 2026-12-10: "a place that shows the crops it got and how many").
+            float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.15F;
+            drawHarvesterGrid(poseStack, collector, dirToYRot(state.facing), state.slots, scaleBoost);
         } else {
-            // Plort Collector: Lv.1 = 1 panel (front), Lv.2 = 2 panels (front + opposite), Lv.3 = 4 panels (all 4 sides)
-            // Dark-blue screen panel: y ∈ [0.8125, 1.4375], center y = 1.125, z = 0.46875
-            Direction[] activeFaces = panelFacesFor(state.facing, state.tierLevel);
+            // SR2 Plort Collector wrapped around a corral corner (an L): capsule A faces the device's facing, its screen
+            // front at model (8, z 11); capsule B faces the right-hand side, its screen front at model (x 27, z -8).
+            // Screen A shows plort type 0, screen B type 1; an empty screen shows SR2's grey X and "x0".
+            float rot = dirToYRot(state.facing);
             float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.25F;
-
-            for (int i = 0; i < activeFaces.length; i++) {
-                float rot = dirToYRot(activeFaces[i]);
-                if (i < state.slots.size()) {
-                    SlotVisual sv = state.slots.get(i);
-                    drawScreenPanel(poseStack, collector, rot, 1.125F, sv.icon, "x" + sv.count, 0xFF8EEBFF, light, 0.0F, scaleBoost, 0.34F);
+            for (int screen = 0; screen < 2; screen++) {
+                List<SlotVisual> shown = screen < state.slots.size() ? List.of(state.slots.get(screen)) : List.of();
+                if (state.twin) {   // fallback: the two capsules side by side (model x -6..4 and 12..22, front z = 10 px)
+                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, 0.129F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                } else if (screen == 0) {
+                    drawCollectorScreen(poseStack, collector, rot, 0.0F, 0.1915F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
                 } else {
-                    drawScreenPanel(poseStack, collector, rot, 1.125F, null, "0", 0xFF7D93A8, light, 0.0F, 1.0F, 0.34F);
+                    drawCollectorScreen(poseStack, collector, rot, 1.1915F, -1.0F, 90.0F, 1.75F, 1.40F, shown, light, scaleBoost);
                 }
             }
         }
+    }
+
+    /** The harvester's 2x2 crop grid: cell centres x -2.5 / +2.5 px from the middle, y 11.5 (top) / 6.5 px. */
+    private void drawHarvesterGrid(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, List<SlotVisual> slots, float scaleBoost) {
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
+        poseStack.rotateDegrees(Axis.YP, yRotDeg);
+        poseStack.translate(0.0, 0.0, 0.379);
+        for (int i = 0; i < Math.min(4, slots.size()); i++) {
+            float x = (i % 2 == 0 ? -2.5F : 2.5F) / 16.0F, y = (i < 2 ? 11.5F : 6.5F) / 16.0F;
+            SlotVisual sv = slots.get(i);
+            poseStack.pushPose();
+            poseStack.translate(x - 0.3F / 16.0F, y + 0.2F / 16.0F, 0.004);
+            float sc = 0.15F * scaleBoost;
+            poseStack.scale(sc, sc, 0.02F);
+            sv.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
+            poseStack.popPose();
+            poseStack.pushPose();   // count, bottom-right of the cell like an inventory slot
+            poseStack.translate(x + 1.7F / 16.0F, y - 0.35F / 16.0F, 0.008);
+            float s = 1.0F / 128.0F;
+            poseStack.scale(s, -s, s);
+            FormattedCharSequence seq = Component.literal(String.valueOf(sv.count)).getVisualOrderText();
+            collector.submitText(poseStack, -font.width(seq), 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFF2B2E40, 0, 0);
+            poseStack.popPose();
+        }
+        poseStack.popPose();
+    }
+
+    /**
+     * A capsule's screen card. In the device's frame (rotated to its facing, origin at its block centre) the screen's
+     * front is at (offX, offZ), turned {@code turnDeg} more (90 = facing the device's right-hand side).
+     * Icon square centre {@code iconY} above the base block, count row {@code textY}.
+     */
+    private void drawCollectorScreen(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, float offX, float offZ,
+                                     float turnDeg, float iconY, float textY, List<SlotVisual> shown, int light, float scaleBoost) {
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
+        poseStack.rotateDegrees(Axis.YP, yRotDeg);
+        poseStack.translate(offX, 0.0, offZ);
+        poseStack.rotateDegrees(Axis.YP, turnDeg);
+        drawIconSquare(poseStack, collector, iconY, shown.isEmpty(), light);
+        if (shown.isEmpty()) {
+            drawLabel(poseStack, collector, "x0", 0.0F, textY - 0.05F, 1.0F / 64.0F, 0xFF2B2E40, light);
+        } else {
+            int n = shown.size();
+            float size = n == 1 ? 0.30F : 0.17F;
+            for (int i = 0; i < n; i++) {
+                float x = n == 1 ? 0.0F : (i == 0 ? -0.09F : 0.09F);
+                SlotVisual sv = shown.get(i);
+                poseStack.pushPose();
+                poseStack.translate(x, iconY, 0.004);
+                float sc = size * scaleBoost;
+                poseStack.scale(sc, sc, 0.04F);
+                sv.icon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+                poseStack.popPose();
+                drawLabel(poseStack, collector, "x" + sv.count, x, textY - 0.05F, n == 1 ? 1.0F / 64.0F : 1.0F / 96.0F, 0xFF2B2E40, light);
+            }
+        }
+        poseStack.popPose();
+    }
+
+    /**
+     * The Music Box's two speaker cones, pumping on the song's own drum hits (MusicBoxBeats: the big speaker on the
+     * kicks, the tweeter on the lighter hits), timed from the tick the server started the song; still when it is silent. Static model: speaker rings with dark holes at model (8, y 21, front z 11) and (8, y 11, front z 10);
+     * the cones sit just in front of the holes and bulge out up to 1 px on each beat, the big one growing 14 %,
+     * the small one 28 % (so its 4 px cone visibly pumps too).
+     */
+    private static void drawSpeakers(PoseStack poseStack, SubmitNodeCollector collector, RenderState state) {
+        float t = state.animTime;
+        float kick = MusicBoxBeats.pump(MusicBoxBeats.KICK, t);
+        float off = MusicBoxBeats.pump(MusicBoxBeats.HAT, t);
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0.0, 0.5);
+        poseStack.rotateDegrees(Axis.YP, dirToYRot(state.facing) + state.diagDeg);
+        drawCone(poseStack, collector, 1.0F + 21.0F / 16.0F, 11.0F / 16.0F - 0.5F, kick, 0.14F, 0.0F, state.lightCoords);
+        drawCone(poseStack, collector, 1.0F + 11.0F / 16.0F, 10.0F / 16.0F - 0.5F, off, 0.28F, 0.5F, state.lightCoords);
+        poseStack.popPose();
+    }
+
+    /** One 8×8 px cell of SPEAKER_CONES (0.5 blocks), centred at height y, front plane z, starting at texture u {@code u0}. */
+    private static void drawCone(PoseStack poseStack, SubmitNodeCollector collector, float y, float z, float beat, float grow,
+                                 float u0, int light) {
+        float h = 0.25F * (1.0F + grow * beat);
+        float zz = z + 0.004F + beat * (1.0F / 16.0F);   // just in front of the dark hole at rest
+        float u1 = u0 + 0.5F;
+        // the entity shader would shade a sideways quad darker than the block faces around it: give it an upward
+        // normal (fully lit) and bake in the block renderer's 0.8 shade for a north/south face instead
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SPEAKER_CONES), (pose, vc) -> {
+            litVertex(pose, vc, -h, y - h, zz, u0, 1.0F, light);
+            litVertex(pose, vc, h, y - h, zz, u1, 1.0F, light);
+            litVertex(pose, vc, h, y + h, zz, u1, 0.0F, light);
+            litVertex(pose, vc, -h, y + h, zz, u0, 0.0F, light);
+        });
+    }
+
+    private static void litVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, int light) {
+        vc.addVertex(pose, x, y, z).setColor(0.8F, 0.8F, 0.8F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(pose, 0, 1, 0);
+    }
+
+    /** The 6×6 px dark icon square (8×8 tile with a clear 1 px rim = 0.5 blocks), drawn just in front of the painted one. */
+    private static void drawIconSquare(PoseStack poseStack, SubmitNodeCollector collector, float iconY, boolean empty, int light) {
+        float h = 0.25F, z = 0.002F;
+        float u0 = empty ? 0.0F : 0.5F, u1 = u0 + 0.5F;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SCREEN_ICONS), (pose, vc) -> {
+            vertex(pose, vc, -h, iconY - h, z, u0, 1.0F, light);
+            vertex(pose, vc, h, iconY - h, z, u1, 1.0F, light);
+            vertex(pose, vc, h, iconY + h, z, u1, 0.0F, light);
+            vertex(pose, vc, -h, iconY + h, z, u0, 0.0F, light);
+        });
+    }
+
+    private static void vertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, int light) {
+        vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(pose, 0, 0, 1);
+    }
+
+    private void drawLabel(PoseStack poseStack, SubmitNodeCollector collector, String label, float x, float y, float scale, int color, int light) {
+        poseStack.pushPose();
+        poseStack.translate(x, y + 8 * scale / 2, 0.006);
+        poseStack.scale(scale, -scale, scale);
+        FormattedCharSequence seq = Component.literal(label).getVisualOrderText();
+        collector.submitText(poseStack, -font.width(seq) / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, light, color, 0, 0);
+        poseStack.popPose();
     }
 
     /** Renders the item icon & count directly on the dark-blue screen panel (#port_ring, front face at z = +0.46875). */

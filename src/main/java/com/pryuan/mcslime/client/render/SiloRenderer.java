@@ -1,5 +1,10 @@
 package com.pryuan.mcslime.client.render;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pryuan.mcslime.block.SiloBlock;
 import com.pryuan.mcslime.block.SiloBlockEntity;
@@ -22,8 +27,12 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
-/** Silo ports: each port window shows the item it holds (selected slot first) and how many, like the SR2 port screens. */
+/**
+ * Silo port panels (SR2 style, see SiloBlock): each of a port's 3 slot buttons shows the item it holds and how many,
+ * like an inventory slot; the selected slot gets a bright green frame (textures/misc/silo_select.png, a half-pixel line).
+ */
 public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRenderer.RenderState> {
+    private static final Identifier SELECT = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/silo_select.png");
     private final Font font;
     private final ItemModelResolver itemModelResolver;
 
@@ -32,18 +41,18 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         this.itemModelResolver = context.itemModelResolver();
     }
 
-    public static class Port {
+    public static class Slot {
         public final ItemStackRenderState icon = new ItemStackRenderState();
         public boolean hasItem;
         public int count;
-        public int slot;
-        public boolean selected;
     }
 
     public static class RenderState extends BlockEntityRenderState {
         public Direction facing = Direction.NORTH;
         public int ports = 1;
-        public final Port[] port = {new Port(), new Port(), new Port(), new Port()};
+        public int selected;
+        public final Slot[] slot = new Slot[SiloBlockEntity.MAX_PORTS * SiloBlockEntity.SLOTS_PER_PORT];
+        { for (int i = 0; i < slot.length; i++) slot[i] = new Slot(); }
     }
 
     @Override
@@ -56,31 +65,27 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         var bs = be.getBlockState();
         state.facing = bs.hasProperty(SiloBlock.FACING) ? bs.getValue(SiloBlock.FACING) : Direction.NORTH;
         state.ports = be.ports();
-        int sel = be.selected();
-        for (int p = 0; p < 4; p++) {
-            Port port = state.port[p];
-            port.hasItem = false;
-            if (p >= state.ports) continue;
-            int base = p * SiloBlockEntity.SLOTS_PER_PORT;
-            int show = -1;
-            if (sel / SiloBlockEntity.SLOTS_PER_PORT == p && be.countAt(sel) > 0) show = sel;
-            for (int k = 0; k < SiloBlockEntity.SLOTS_PER_PORT && show < 0; k++) if (be.countAt(base + k) > 0) show = base + k;
-            port.selected = sel / SiloBlockEntity.SLOTS_PER_PORT == p;
-            port.slot = show < 0 ? (port.selected ? sel : base) : show;
-            if (show < 0) continue;
-            port.hasItem = true;
-            port.count = be.countAt(show);
-            itemModelResolver.updateForTopItem(port.icon, new ItemStack(be.itemAt(show)), ItemDisplayContext.GUI, be.getLevel(), null, (int) be.getBlockPos().asLong() + p);
+        state.selected = be.selected();
+        for (int i = 0; i < state.slot.length; i++) {
+            Slot sl = state.slot[i];
+            sl.hasItem = i < be.slotCount() && be.countAt(i) > 0;
+            if (!sl.hasItem) continue;
+            sl.count = be.countAt(i);
+            itemModelResolver.updateForTopItem(sl.icon, new ItemStack(be.itemAt(i)), ItemDisplayContext.GUI, be.getLevel(), null, (int) be.getBlockPos().asLong() + i);
         }
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(SiloBlockEntity be) {
+        BlockPos p = be.getBlockPos();
+        return new AABB(p.getX() - 0.1, p.getY(), p.getZ() - 0.1, p.getX() + 1.1, p.getY() + 2.0, p.getZ() + 1.1);
     }
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         int light = state.lightCoords;
-        for (int p = 0; p < state.ports; p++) {
-            Direction face = state.facing;
-            for (int k = 0; k < p; k++) face = face.getClockWise();
-            Port port = state.port[p];
+        Direction face = state.facing;
+        for (int p = 0; p < state.ports; p++, face = face.getClockWise()) {
             poseStack.pushPose();
             poseStack.translate(0.5, 0.5, 0.5);
             float yRot = switch (face) {
@@ -91,29 +96,41 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 default -> 0.0F;
             };
             poseStack.mulPose(new Matrix4f().rotateY((float) Math.toRadians(yRot)));
-            poseStack.translate(0.0, 0.0, 6.0 / 16.0 + 0.012);   // port window sits on the 12 px wide body
-            if (port.hasItem) {
+            poseStack.translate(0.0, 0.0, 0.5);   // the panel's front is the block face
+            for (int b = 0; b < SiloBlockEntity.SLOTS_PER_PORT; b++) {
+                int idx = p * SiloBlockEntity.SLOTS_PER_PORT + b;
+                float by = SiloBlock.BUTTON_Y[b] / 16.0F - 0.5F;   // bottom of the 3 px button
+                if (idx == state.selected) {
+                    float x0 = -4.0F / 16.0F, x1 = 4.0F / 16.0F, y0 = by - 1.0F / 16.0F, y1 = by + 4.0F / 16.0F, z = 0.003F;
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SELECT), (pose, vc) -> {
+                        glowVertex(pose, vc, x0, y0, z, 0.0F, 1.0F);
+                        glowVertex(pose, vc, x1, y0, z, 1.0F, 1.0F);
+                        glowVertex(pose, vc, x1, y1, z, 1.0F, 0.0F);
+                        glowVertex(pose, vc, x0, y1, z, 0.0F, 0.0F);
+                    });
+                }
+                Slot sl = state.slot[idx];
+                if (!sl.hasItem) continue;
                 poseStack.pushPose();
-                poseStack.translate(0.0, 0.22, 0.0);
-                poseStack.scale(0.26F, 0.26F, 0.02F);
-                port.icon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+                poseStack.translate(-0.6F / 16.0F, by + 1.5F / 16.0F, 0.006);
+                poseStack.scale(0.17F, 0.17F, 0.01F);
+                sl.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
+                poseStack.popPose();
+                poseStack.pushPose();   // count, bottom-right of the button like an inventory slot
+                poseStack.translate(2.9F / 16.0F, by + 1.45F / 16.0F, 0.009);
+                float s = 1.0F / 112.0F;
+                poseStack.scale(s, -s, s);
+                FormattedCharSequence seq = Component.literal(String.valueOf(sl.count)).getVisualOrderText();
+                collector.submitText(poseStack, -font.width(seq), 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET,
+                        0xF000F0, idx == state.selected ? 0xFFE4FFB0 : 0xFFE8F4FF, 0, 0);
                 poseStack.popPose();
             }
-            poseStack.pushPose();
-            poseStack.translate(0.0, 0.035, 0.004);
-            float s = 1.0F / 64.0F;
-            poseStack.scale(s, -s, s);
-            String txt = port.hasItem ? String.valueOf(port.count) : "-";
-            FormattedCharSequence seq = Component.literal(txt).getVisualOrderText();
-            collector.submitText(poseStack, -font.width(seq) / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET,
-                    light, port.selected ? 0xFFFFE27A : 0xFFE8F4FF, 0, 0);
-            String slotTxt = (port.slot % SiloBlockEntity.SLOTS_PER_PORT + 1) + "/" + SiloBlockEntity.SLOTS_PER_PORT;
-            FormattedCharSequence seq2 = Component.literal(slotTxt).getVisualOrderText();
-            poseStack.translate(0, 9, 0);
-            poseStack.scale(0.6F, 0.6F, 0.6F);
-            collector.submitText(poseStack, -font.width(seq2) / 2.0F, 0.0F, seq2, false, Font.DisplayMode.POLYGON_OFFSET, light, 0xFF9FC4E8, 0, 0);
-            poseStack.popPose();
             poseStack.popPose();
         }
+    }
+
+    private static void glowVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v) {
+        vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(0xF000F0).setNormal(pose, 0, 0, 1);
     }
 }

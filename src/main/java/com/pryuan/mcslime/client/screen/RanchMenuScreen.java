@@ -118,6 +118,13 @@ public class RanchMenuScreen extends Screen {
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER, () -> corral(5)));
             o.add(deviceOption("plort_collector", "collector", collectorLv,
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR, () -> corral(6)));
+            if (collectorLv > 0) {   // each collector keeps 2 plort types: more types take another one on another corner
+                int collectors = com.pryuan.mcslime.ranch.CorralDevices.findAll(lvl, z,
+                        com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR).size();
+                o.add(new Option("plort_collector", tr("collector_add", collectors + 1), tr("collector_add_desc"),
+                        com.pryuan.mcslime.ranch.CorralDevices.installCost(com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR),
+                        true, false, () -> corral(16)));
+            }
             o.add(deviceOption("music_box", "music", musicLv,
                     com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX, () -> corral(7)));
             o.add(new Option("poly_corral", z.decorMode() ? tr("decor_off") : tr("decor_on"), tr("decor_desc"),

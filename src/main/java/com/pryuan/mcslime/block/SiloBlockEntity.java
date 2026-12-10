@@ -79,6 +79,26 @@ public class SiloBlockEntity extends BlockEntity {
         return stored;
     }
 
+    /** Stores what fits into one slot (a clicked port button): only when it is empty or holds the same kind. */
+    public int insertInto(int slot, ItemStack stack) {
+        if (slot < 0 || slot >= slotCount() || stack.isEmpty() || !stack.getComponentsPatch().isEmpty()) return 0;
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof SiloBlock) return 0;
+        if (counts[slot] > 0 && items[slot] != stack.getItem()) return 0;
+        int n = Math.min(stack.getCount(), SLOT_CAPACITY - counts[slot]);
+        if (n <= 0) return 0;
+        items[slot] = stack.getItem();
+        counts[slot] += n;
+        changed();
+        return n;
+    }
+
+    /** Picks a slot (a clicked port button). */
+    public void select(int slot) {
+        if (slot < 0 || slot >= slotCount() || slot == selected) return;
+        selected = slot;
+        changed();
+    }
+
     /** Takes up to one stack out of the slot. */
     public ItemStack extract(int slot, int max) {
         if (slot < 0 || slot >= slotCount() || counts[slot] <= 0) return ItemStack.EMPTY;

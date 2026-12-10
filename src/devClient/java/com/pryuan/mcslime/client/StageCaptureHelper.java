@@ -174,6 +174,12 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_mount".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioMount(server));
+            } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioGarden(server));
+            } else if ("review_intake".equals(CAPTURE_STAGE) || "review_pod".equals(CAPTURE_STAGE) || "review_silo".equals(CAPTURE_STAGE) || "review_refinery3d".equals(CAPTURE_STAGE) || "review_market".equals(CAPTURE_STAGE) || "review_pond".equals(CAPTURE_STAGE) || "review_coop".equals(CAPTURE_STAGE) || "review_roofs".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioIntake(server));
             } else if ("review_corral".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioCorral(server));
             } else if ("stage5_farm".equals(CAPTURE_STAGE)) {
@@ -376,6 +382,28 @@ public final class StageCaptureHelper {
                         server.overworld().getBiome(pl.blockPosition()).unwrapKey().map(k -> k.identifier().toString()).orElse("?"), counts);
             });
             if (t == 1310) mc.stop();
+        } else if ("review_mount".equals(CAPTURE_STAGE)) {
+            tickStageMount(mc, server, t);
+        } else if ("review_garden".equals(CAPTURE_STAGE)) {
+            tickStageGarden(mc, server, t);
+        } else if ("review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
+            tickStageHarvester(mc, server, t);
+        } else if ("review_intake".equals(CAPTURE_STAGE)) {
+            tickStageIntake(mc, server, t);
+        } else if ("review_pod".equals(CAPTURE_STAGE)) {
+            tickStagePod(mc, server, t);
+        } else if ("review_silo".equals(CAPTURE_STAGE)) {
+            tickStageSilo(mc, server, t);
+        } else if ("review_refinery3d".equals(CAPTURE_STAGE)) {
+            tickStageRefinery3d(mc, server, t);
+        } else if ("review_market".equals(CAPTURE_STAGE)) {
+            tickStageMarket(mc, server, t);
+        } else if ("review_pond".equals(CAPTURE_STAGE)) {
+            tickStagePond(mc, server, t);
+        } else if ("review_coop".equals(CAPTURE_STAGE)) {
+            tickStageCoop(mc, server, t);
+        } else if ("review_roofs".equals(CAPTURE_STAGE)) {
+            tickStageRoofs(mc, server, t);
         } else if ("review_corral".equals(CAPTURE_STAGE)) {
             tickStageCorral(mc, server, t);
             if (t == 150) server.execute(() -> {   // corral devices: buy feeder + collector, drop plorts, check
@@ -893,6 +921,864 @@ public final class StageCaptureHelper {
             }
         }
         sceneBuilt = true;
+    }
+
+    // 雙膠囊 Plort 收集器裝在圍欄外：五種任意形狀的圍欄各自自動安裝（MCSLIME_CAPTURE_STAGE=review_mount）
+    private static final int MOUNT_OZ = -70;
+    private static final java.util.List<double[]> MOUNT_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<double[]> FEEDER_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone> MOUNT_ZONES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static void setupStudioMount(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        var cmd = server.getCommands();
+        var src = server.createCommandSourceStack().withSuppressedOutput();
+        for (int x0 = -24; x0 < 72; x0 += 24) {   // flat sand pad, nothing standing on it
+            cmd.performPrefixedCommand(src, "fill " + x0 + " " + (groundY - 1) + " " + (MOUNT_OZ - 14) + " " + (x0 + 23) + " " + (groundY - 1) + " " + (MOUNT_OZ + 14) + " minecraft:sand");
+            cmd.performPrefixedCommand(src, "fill " + x0 + " " + groundY + " " + (MOUNT_OZ - 14) + " " + (x0 + 23) + " " + (groundY + 8) + " " + (MOUNT_OZ + 14) + " minecraft:air");
+        }
+        var data = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        for (var z : java.util.List.copyOf(data.getZones())) data.removeZone(z.id());
+        java.util.function.BiFunction<Double, Double, com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D> V =
+                (x, z) -> new com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D(x, MOUNT_OZ + z);
+        java.util.List<com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone> zones = java.util.List.of(
+                // L shape (concave), off-grid vertices
+                com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-14.3, -4.6), V.apply(-5.8, -4.2),
+                        V.apply(-6.1, -0.2), V.apply(-10.2, 0.1), V.apply(-9.9, 4.7), V.apply(-14.1, 4.4)), groundY, 1, false, false, false),
+                // triangle
+                com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(1.0, -4.0), V.apply(8.2, -2.6),
+                        V.apply(3.6, 4.6)), groundY, 1, false, false, false),
+                // diamond (all edges diagonal)
+                com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(18.0, -4.5), V.apply(22.5, 0.0),
+                        V.apply(18.0, 4.5), V.apply(13.5, 0.0)), groundY, 1, false, false, false),
+                com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.circle(34.5, MOUNT_OZ + 0.5, 4.0, groundY, 1, false, false, false),
+                // star (concave)
+                com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(51.0, -5.5), V.apply(52.6, -1.4),
+                        V.apply(57.0, -1.2), V.apply(53.7, 1.6), V.apply(55.2, 5.6), V.apply(51.0, 3.0), V.apply(46.8, 5.6),
+                        V.apply(48.3, 1.6), V.apply(45.0, -1.2), V.apply(49.4, -1.4)), groundY, 1, false, false, false));
+        net.minecraft.world.item.Item[] plorts = {com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), com.pryuan.mcslime.registry.McSlimeItems.HONEY_PLORT.get(),
+                com.pryuan.mcslime.registry.McSlimeItems.TABBY_PLORT.get(), com.pryuan.mcslime.registry.McSlimeItems.PHOSPHOR_PLORT.get()};
+        int[] tiers = {1, 2, 3, 2, 1};
+        MOUNT_SHOTS.clear();
+        FEEDER_SHOTS.clear();
+        MOUNT_ZONES.clear();
+        for (int i = 0; i < zones.size(); i++) {
+            var zone = zones.get(i);
+            data.addZone(zone);
+            var kind = com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR;
+            boolean ok = com.pryuan.mcslime.ranch.CorralDevices.place(level, zone, kind);
+            if (i == 0) com.pryuan.mcslime.ranch.CorralDevices.place(level, zone, kind);   // a second collector on another corner
+            java.util.List<double[]> outline = new java.util.ArrayList<>();
+            for (var v : com.pryuan.mcslime.ranch.CorralZoneSavedData.postPoints(zone)) outline.add(new double[]{v.x(), v.z()});
+            var all = com.pryuan.mcslime.ranch.CorralDevices.findAll(level, zone, kind);
+            if (all.isEmpty()) {
+                McSlimeMod.LOGGER.info("[MountCheck] corral {} placed={} but no collector found", i, ok);
+            }
+            for (BlockPos base : all) {
+                for (int k = 1; k < tiers[i]; k++) com.pryuan.mcslime.ranch.CorralDevices.upgrade(level, zone, base);
+                if (i != 0 && i != 4 && level.getBlockEntity(base) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity be) {
+                    for (int k = 0; k < 2; k++) be.setItem(k, new net.minecraft.world.item.ItemStack(plorts[k + (i % 2) * 2], 3 + 7 * k));
+                    be.syncToClients();
+                }
+                var bst = level.getBlockState(base);
+                var facing = bst.getValue(com.pryuan.mcslime.block.DynamicZoneBlock.FACING);
+                boolean twin = bst.getValue(com.pryuan.mcslime.block.DynamicZoneBlock.TWIN);
+                var shape = twin ? com.pryuan.mcslime.ranch.CorralMount.Shape.STRAIGHT : com.pryuan.mcslime.ranch.CorralMount.Shape.CORNER;
+                boolean clear = com.pryuan.mcslime.ranch.CorralMount.footprintClear(outline.toArray(new double[0][]),
+                        base.getX(), base.getZ(), facing.getStepX(), facing.getStepZ(), shape);
+                McSlimeMod.LOGGER.info("[MountCheck] corral {} collector at {} facing {} {} tier {} outsideFence={}", i, base, facing,
+                        twin ? "side-by-side" : "corner", tiers[i], clear);
+                MOUNT_SHOTS.add(new double[]{base.getX() + 0.5, base.getY(), base.getZ() + 0.5, facing.getStepX(), facing.getStepZ(), twin ? 0 : 1});
+                // vac aim: from 3 blocks out, at each capsule's porthole, then at empty air
+                double fx = facing.getStepX(), fz = facing.getStepZ(), rx = fz, rz = -fx;
+                double[][] aims = twin
+                        ? new double[][]{{-0.56, 0.1, 1, 0}, {0.56, 0.1, 1, 0}, {2.2, 0.1, 1, 0}}
+                        : new double[][]{{0.0, 0.19, 1, 0}, {1.19, -1.0, 0, 1}, {-1.6, 0.1, 1, 0}};   // u, w, then the view direction (d, r)
+                for (double[] aim : aims) {
+                    double ox = fx * aim[2] + rx * aim[3], oz = fz * aim[2] + rz * aim[3];
+                    net.minecraft.world.phys.Vec3 target = new net.minecraft.world.phys.Vec3(base.getX() + 0.5 + rx * aim[0] + fx * aim[1], base.getY() + 0.6,
+                            base.getZ() + 0.5 + rz * aim[0] + fz * aim[1]);
+                    net.minecraft.world.phys.Vec3 eye = target.add(ox * 3.0, 1.0, oz * 3.0);
+                    var hit = com.pryuan.mcslime.item.VacpackItem.twinCollectorOnRay(level, eye, eye.add(target.subtract(eye).scale(2.0)));
+                    McSlimeMod.LOGGER.info("[MountCheck] corral {} vac aim u {} w {} -> {}", i, aim[0], aim[1],
+                            hit == null ? "nothing" : hit.device().getBlockPos() + " capsule " + hit.capsule());
+                }
+            }
+            if (i == 0) {   // 4 plort types dropped into the corral: 2 collectors, 2 types each
+                for (int k = 0; k < 4; k++) {
+                    var drop = new net.minecraft.world.entity.item.ItemEntity(level, -12.0 + (k % 2) * 1.2, groundY + 0.5, MOUNT_OZ - 2.5 + (k / 2) * 1.2,
+                            new net.minecraft.world.item.ItemStack(plorts[k], 4 + k));
+                    drop.setDeltaMovement(0, 0, 0);
+                    level.addFreshEntity(drop);
+                }
+            }
+            // the SR2-style Auto-Feeder on the same corral (Lv.2: launches one carrot every 120 ticks over the fence)
+            var fk = com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER;
+            com.pryuan.mcslime.ranch.CorralDevices.place(level, zone, fk);
+            BlockPos fb = com.pryuan.mcslime.ranch.CorralDevices.find(level, zone, fk);
+            if (fb != null) {
+                com.pryuan.mcslime.ranch.CorralDevices.upgrade(level, zone, fb);
+                if (level.getBlockEntity(fb) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity fbe) {
+                    if (i != 4) fbe.insertFood(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.SLIME_CARROT.get(), 12));
+                }
+                var ff = level.getBlockState(fb).getValue(com.pryuan.mcslime.block.DynamicZoneBlock.FACING);
+                double[] fo = com.pryuan.mcslime.block.DynamicZoneBlock.outward(level.getBlockState(fb));
+                boolean fdiag = level.getBlockState(fb).getValue(com.pryuan.mcslime.block.DynamicZoneBlock.DIAG);
+                boolean fclear = com.pryuan.mcslime.ranch.CorralMount.footprintClear(outline.toArray(new double[0][]),
+                        fb.getX(), fb.getZ(), (int) Math.signum(Math.round(fo[0] * 2)), (int) Math.signum(Math.round(fo[1] * 2)),
+                        fdiag ? com.pryuan.mcslime.ranch.CorralMount.Shape.DIAG : com.pryuan.mcslime.ranch.CorralMount.Shape.STRAIGHT);
+                McSlimeMod.LOGGER.info("[MountCheck] corral {} feeder at {} facing {} diag={} outsideFence={}", i, fb, ff, fdiag, fclear);
+                FEEDER_SHOTS.add(new double[]{fb.getX() + 0.5, fb.getY(), fb.getZ() + 0.5, fo[0], fo[1]});
+            } else {
+                McSlimeMod.LOGGER.info("[MountCheck] corral {} feeder NOT placed", i);
+            }
+            // the SR2-style Music Box on the same corral
+            var mk = com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX;
+            com.pryuan.mcslime.ranch.CorralDevices.place(level, zone, mk);
+            BlockPos mb = com.pryuan.mcslime.ranch.CorralDevices.find(level, zone, mk);
+            if (mb != null) {
+                for (int k = 1; k < tiers[i]; k++) com.pryuan.mcslime.ranch.CorralDevices.upgrade(level, zone, mb);
+                var mf = level.getBlockState(mb).getValue(com.pryuan.mcslime.block.DynamicZoneBlock.FACING);
+                double[] mo = com.pryuan.mcslime.block.DynamicZoneBlock.outward(level.getBlockState(mb));
+                boolean mdiag = level.getBlockState(mb).getValue(com.pryuan.mcslime.block.DynamicZoneBlock.DIAG);
+                boolean mclear = com.pryuan.mcslime.ranch.CorralMount.footprintClear(outline.toArray(new double[0][]),
+                        mb.getX(), mb.getZ(), (int) Math.signum(Math.round(mo[0] * 2)), (int) Math.signum(Math.round(mo[1] * 2)),
+                        mdiag ? com.pryuan.mcslime.ranch.CorralMount.Shape.DIAG : com.pryuan.mcslime.ranch.CorralMount.Shape.STRAIGHT);
+                McSlimeMod.LOGGER.info("[MountCheck] corral {} music box at {} facing {} diag={} tier {} outsideFence={}", i, mb, mf, mdiag, tiers[i], mclear);
+                FEEDER_SHOTS.add(new double[]{mb.getX() + 0.5, mb.getY(), mb.getZ() + 0.5, mo[0], mo[1]});
+            } else {
+                McSlimeMod.LOGGER.info("[MountCheck] corral {} music box NOT placed", i);
+            }
+            MOUNT_ZONES.add(zone);
+        }
+        // high-angle views of corner collectors (flag 2): the L hugging the corner post is clearest from above
+        java.util.List<double[]> high = new java.util.ArrayList<>();
+        for (double[] sh : MOUNT_SHOTS) if (sh[5] > 0.5 && high.size() < 3) high.add(new double[]{sh[0], sh[1], sh[2], sh[3], sh[4], 2});
+        MOUNT_SHOTS.addAll(high);
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        sceneBuilt = true;
+    }
+
+    // 花園設施：三座 9×9 花園，灑水器 Lv1／Lv2／Lv3 裝在東北角（MCSLIME_CAPTURE_STAGE=review_garden）
+    private static final int GARDEN_OZ = -110;
+    private static final java.util.List<double[]> GARDEN_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<double[]> DOME_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static void setupStudioGarden(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof BaseSlimeEntity || e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+        }
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        var cmd = server.getCommands();
+        var src = server.createCommandSourceStack().withSuppressedOutput();
+        cmd.performPrefixedCommand(src, "fill -12 " + (groundY - 1) + " " + (GARDEN_OZ - 12) + " 44 " + (groundY - 1) + " " + (GARDEN_OZ + 12) + " minecraft:grass_block");
+        cmd.performPrefixedCommand(src, "fill -12 " + groundY + " " + (GARDEN_OZ - 12) + " 44 " + (groundY + 8) + " " + (GARDEN_OZ + 12) + " minecraft:air");
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        GARDEN_SHOTS.clear();
+        DOME_SHOTS.clear();
+        HARV_SHOTS.clear();
+        for (int i = 0; i < 3; i++) {
+            BlockPos center = new BlockPos(i * 16, groundY - 1, GARDEN_OZ);
+            player.teleportTo(center.getX() - 9.0, groundY, center.getZ() - 9.0);   // dome goes on the north-west corner
+            com.pryuan.mcslime.item.RanchZoningToolItem.buildGarden(level, player, center);
+            var rec = com.pryuan.mcslime.ranch.GardenPlotSavedData.get(level).findContaining(center.above());
+            if (rec == null) { McSlimeMod.LOGGER.info("[GardenCheck] garden {} not built", i); continue; }
+            BlockPos dp = rec.domePos();
+            var df = level.getBlockState(dp).getValue(com.pryuan.mcslime.block.GardenDomeBlock.FACING);
+            if (i > 0 && level.getBlockEntity(dp) instanceof com.pryuan.mcslime.block.GardenDomeBlockEntity dbe) {
+                dbe.updateDisplay(new net.minecraft.world.item.ItemStack(i == 1 ? net.minecraft.world.item.Items.CARROT
+                        : com.pryuan.mcslime.registry.McSlimeItems.SLIME_CARROT.get()), i == 1 ? 16 : 49, 49);
+            }
+            McSlimeMod.LOGGER.info("[GardenCheck] garden {} dome at {} facing {}", i, dp, df);
+            DOME_SHOTS.add(new double[]{dp.getX() + 0.5, dp.getY(), dp.getZ() + 0.5, df.getStepX(), df.getStepZ()});
+            var sk = com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SPRINKLER;
+            com.pryuan.mcslime.ranch.GardenDevices.place(level, rec, sk);
+            BlockPos sp = com.pryuan.mcslime.ranch.GardenDevices.find(level, center, sk);
+            if (sp == null) { McSlimeMod.LOGGER.info("[GardenCheck] garden {} sprinkler NOT placed", i); continue; }
+            for (int k = 0; k < i; k++) com.pryuan.mcslime.ranch.GardenDevices.upgrade(level, sp, sk);
+            var f = level.getBlockState(sp).getValue(com.pryuan.mcslime.block.DynamicZoneBlock.FACING);
+            McSlimeMod.LOGGER.info("[GardenCheck] garden {} sprinkler at {} facing {} state {}", i, sp, f, level.getBlockState(sp));
+            // carrots on the soil so the spray has something to water
+            for (int dx = -3; dx <= 3; dx += 2) for (int dz = -3; dz <= 3; dz += 2)
+                cmd.performPrefixedCommand(src, "setblock " + (center.getX() + dx) + " " + (center.getY() + 1) + " " + (center.getZ() + dz) + " minecraft:carrots[age=5]");
+            GARDEN_SHOTS.add(new double[]{sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, center.getX() + 0.5, center.getZ() + 0.5});
+            boolean scare = "review_scarecrow".equals(CAPTURE_STAGE);
+            if ("review_harvester".equals(CAPTURE_STAGE) || scare) {   // a harvester / scarecrow too (Lv1 in garden 0, Lv2 after)
+                var hk = scare ? com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.SCARECROW
+                        : com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.HARVESTER;
+                com.pryuan.mcslime.ranch.GardenDevices.place(level, rec, hk);
+                BlockPos hp = com.pryuan.mcslime.ranch.GardenDevices.find(level, center, hk);
+                if (hp == null) { McSlimeMod.LOGGER.info("[GardenCheck] garden {} harvester NOT placed", i); continue; }
+                if (i > 0) com.pryuan.mcslime.ranch.GardenDevices.upgrade(level, hp, hk);
+                var hf = level.getBlockState(hp).getValue(com.pryuan.mcslime.block.DynamicZoneBlock.FACING);
+                McSlimeMod.LOGGER.info("[GardenCheck] garden {} harvester at {} facing {} state {}", i, hp, hf, level.getBlockState(hp));
+                if (i < 2 && !scare) {
+                    for (int k = 0; k < 3 + i * 9; k++) {
+                        var drop = new net.minecraft.world.entity.item.ItemEntity(level, center.getX() + 0.5 + (k % 5) - 2, center.getY() + 1.2,
+                                center.getZ() + 0.5 + (k / 5) - 1, new net.minecraft.world.item.ItemStack(i == 0
+                                ? com.pryuan.mcslime.registry.McSlimeItems.SLIME_CARROT.get() : switch (k % 4) {
+                                    case 0 -> com.pryuan.mcslime.registry.McSlimeItems.POGOFRUIT.get();
+                                    case 1 -> com.pryuan.mcslime.registry.McSlimeItems.CUBERRY.get();
+                                    case 2 -> com.pryuan.mcslime.registry.McSlimeItems.MINT_MANGO.get();
+                                    default -> com.pryuan.mcslime.registry.McSlimeItems.SLIME_CARROT.get();
+                                }, i == 0 ? 1 : 1 + k));
+                        level.addFreshEntity(drop);
+                    }
+                }
+                HARV_SHOTS.add(new double[]{hp.getX() + 0.5, hp.getY(), hp.getZ() + 0.5, hf.getStepX(), hf.getStepZ()});
+            }
+        }
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        sceneBuilt = true;
+    }
+
+    // 採收機（MCSLIME_CAPTURE_STAGE=review_harvester）：每座花園一台（0＝Lv1、1/2＝Lv2），先從外面看螢幕，再從花園裡看吸入口
+    private static final java.util.List<double[]> HARV_SHOTS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static void tickStageHarvester(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 16.5, groundY + 18, GARDEN_OZ + 22, 180.0F, 35.0F);
+        } else if (t == 90) {
+            grab(mc, "review_scarecrow".equals(CAPTURE_STAGE) ? "scarecrow_overview.png" : "harvester_overview.png");
+        } else if (t >= 94 && (t - 94) / 30 < HARV_SHOTS.size() * 2 + 1) {
+            int i = (t - 94) / 30;
+            boolean night = i == HARV_SHOTS.size() * 2;
+            double[] s = HARV_SHOTS.get(night ? 1 : i / 2);
+            if ((t - 94) % 30 == 0) {
+                // i even: outside, the screen (FACING); i odd: inside the garden, the mouth; last: night, the mouth
+                double fx = s[3], fz = s[4], side = i % 2 == 0 ? 0.7 : -0.7;
+                boolean scare = "review_scarecrow".equals(CAPTURE_STAGE);
+                double d = i % 2 == 0 && !night || night && scare ? 1.9 : -1.9;
+                double cx = s[0] + fx * d + (-fz) * side, cz = s[2] + fz * d + fx * side;
+                if (night) setTime(server, 18000);
+                lookAt(server, cx, s[1] + (scare ? 1.25 : 0.95), cz, s[0], s[1] + (scare ? 0.85 : 0.5), s[2]);
+            } else if ((t - 94) % 30 == 26) {
+                String pre = "review_scarecrow".equals(CAPTURE_STAGE) ? "scarecrow_" : "harvester_";
+                grab(mc, night ? pre + "night.png" : pre + i + ".png");
+            }
+        } else if (t == 94 + 30 * (HARV_SHOTS.size() * 2 + 1) + 4) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStageGarden(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 16.5, groundY + 18, GARDEN_OZ + 22, 180.0F, 35.0F);
+        } else if (t == 60) {
+            grab(mc, "garden_overview.png");
+        } else if (t >= 64 && (t - 64) / 30 < GARDEN_SHOTS.size() * 2) {
+            int i = (t - 64) / 30;
+            double[] s = GARDEN_SHOTS.get(i / 2);
+            if ((t - 64) % 30 == 0) {
+                // the corner device from outside the garden (i even), then from inside looking out at it (i odd)
+                double ox = s[0] - s[3], oz = s[2] - s[4];
+                double len = Math.hypot(ox, oz);
+                ox /= len; oz /= len;
+                double d = i % 2 == 0 ? 3.2 : -3.6;
+                double cx = s[0] + ox * d + (-oz) * 0.9, cz = s[2] + oz * d + ox * 0.9;
+                double cy = s[1] + (i % 2 == 0 ? 1.6 : 1.9);
+                float yaw = (float) Math.toDegrees(Math.atan2(-(s[0] - cx), s[2] - cz));
+                float pitch = (float) Math.toDegrees(Math.atan2(cy - (s[1] + 0.4), Math.hypot(s[0] - cx, s[2] - cz)));
+                setCamera(server, cx, cy, cz, yaw, pitch);
+            } else if ((t - 64) % 30 == 26) {
+                grab(mc, "garden_sprinkler_" + i + ".png");
+            }
+        } else if (t == 64 + 30 * GARDEN_SHOTS.size() * 2 && !GARDEN_SHOTS.isEmpty()) {
+            // spray frames: the Lv3 sprinkler (three nozzles) from above and outside its corner
+            double[] s = GARDEN_SHOTS.get(GARDEN_SHOTS.size() - 1);
+            double ox = s[0] - s[3], oz = s[2] - s[4];
+            double len = Math.hypot(ox, oz);
+            double cx = s[0] + ox / len * 4.0, cz = s[2] + oz / len * 4.0, cy = s[1] + 3.2;
+            setCamera(server, cx, cy, cz, (float) Math.toDegrees(Math.atan2(-(s[3] - cx), s[4] - cz)),
+                    (float) Math.toDegrees(Math.atan2(cy - s[1], Math.hypot(s[3] - cx, s[4] - cz))));
+        } else if (t > 64 + 30 * GARDEN_SHOTS.size() * 2 + 20 && t <= 64 + 30 * GARDEN_SHOTS.size() * 2 + 100
+                && (t - 64) % 5 == 0) {
+            grab(mc, "garden_spray_" + (t - 64 - 30 * GARDEN_SHOTS.size() * 2) + ".png");
+        } else if (t >= 64 + 30 * GARDEN_SHOTS.size() * 2 + 110
+                && (t - 174 - 30 * GARDEN_SHOTS.size() * 2) / 30 < DOME_SHOTS.size() * 2) {
+            int i = (t - 174 - 30 * GARDEN_SHOTS.size() * 2) / 30;
+            double[] s = DOME_SHOTS.get(i / 2);
+            if ((t - 174 - 30 * GARDEN_SHOTS.size() * 2) % 30 == 0) {
+                // the dome from the front (i even: close, eye level; i odd: further back and to the side)
+                double fx = s[3], fz = s[4];
+                double d = i % 2 == 0 ? 1.9 : 3.4, side = i % 2 == 0 ? 0.0 : 1.8;
+                double cx = s[0] + fx * d + (-fz) * side, cz = s[2] + fz * d + fx * side;
+                double eye = 1.62;   // setCamera places the feet
+                double cy = s[1] + (i % 2 == 0 ? 0.75 : 1.6) - eye;
+                double ly = s[1] + 0.7 - eye;
+                setCamera(server, cx, cy, cz, (float) Math.toDegrees(Math.atan2(-(s[0] - cx), s[2] - cz)),
+                        (float) Math.toDegrees(Math.atan2(cy - ly, Math.hypot(s[0] - cx, s[2] - cz))));
+            } else if ((t - 174 - 30 * GARDEN_SHOTS.size() * 2) % 30 == 26) {
+                grab(mc, "garden_dome_" + i + ".png");
+            }
+        } else if (t == 64 + 30 * GARDEN_SHOTS.size() * 2 + 120 + 30 * DOME_SHOTS.size() * 2 && !DOME_SHOTS.isEmpty()) {
+            // close front view of the first dome's blinking slime-eye LEDs (ranch_led_eye.png: a 31-tick cycle)
+            double[] s = DOME_SHOTS.get(0);
+            double cx = s[0] + s[3] * 1.5, cz = s[2] + s[4] * 1.5, cy = s[1] + 1.2 - 1.62;
+            setCamera(server, cx, cy, cz, (float) Math.toDegrees(Math.atan2(-(s[0] - cx), s[2] - cz)), 0.0F);
+        } else if (t >= 64 + 30 * GARDEN_SHOTS.size() * 2 + 120 + 30 * DOME_SHOTS.size() * 2 + 20
+                && t < 64 + 30 * GARDEN_SHOTS.size() * 2 + 120 + 30 * DOME_SHOTS.size() * 2 + 52) {
+            int k = t - (64 + 30 * GARDEN_SHOTS.size() * 2 + 120 + 30 * DOME_SHOTS.size() * 2 + 20);
+            grab(mc, "garden_blink_" + (k < 10 ? "0" : "") + k + ".png");   // one frame per tick
+        } else if (t == 64 + 30 * GARDEN_SHOTS.size() * 2 + 120 + 30 * DOME_SHOTS.size() * 2 + 60) {
+            mc.stop();
+        }
+    }
+
+    // 晶粉入口（SR2 市場那台，白殼藍帶同收集器）：兩台不同朝向＋一台在市場看板下面（MCSLIME_CAPTURE_STAGE=review_intake）
+    private static final int INTAKE_OZ = -140;
+
+    private static void setupStudioIntake(IntegratedServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().getFirst();
+        if (player == null) return;
+        groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        var cmd = server.getCommands();
+        var src = server.createCommandSourceStack().withSuppressedOutput();
+        cmd.performPrefixedCommand(src, "fill -8 " + (groundY - 1) + " " + (INTAKE_OZ - 8) + " 20 " + (groundY - 1) + " " + (INTAKE_OZ + 10) + " minecraft:grass_block");
+        cmd.performPrefixedCommand(src, "fill -8 " + groundY + " " + (INTAKE_OZ - 8) + " 20 " + (groundY + 8) + " " + (INTAKE_OZ + 10) + " minecraft:air");
+        var intake = com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_INTAKE.get().defaultBlockState();
+        var F = com.pryuan.mcslime.block.PlortIntakeBlock.FACING;
+        level.setBlock(new BlockPos(0, groundY, INTAKE_OZ), intake.setValue(F, net.minecraft.core.Direction.SOUTH), 3);
+        level.setBlock(new BlockPos(4, groundY, INTAKE_OZ), intake.setValue(F, net.minecraft.core.Direction.EAST), 3);
+        // like SR2's market: the intake in the middle under the price board
+        String[] sp = {"pink", "honey", "crystal"};
+        for (int i = 0; i < 3; i++) {
+            int x = 9 + i;
+            for (int y = 0; y <= 2; y++) level.setBlock(new BlockPos(x, groundY + y, INTAKE_OZ - 1), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+            BlockPos bp = new BlockPos(x, groundY + 2, INTAKE_OZ);
+            level.setBlock(bp, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+            if (level.getBlockEntity(bp) instanceof com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity be) be.setDisplaySnapshot(sp[i], 2 + i * 4, 1);
+        }
+        level.setBlock(new BlockPos(10, groundY, INTAKE_OZ), intake.setValue(F, net.minecraft.core.Direction.SOUTH), 3);
+        // SR2-style treasure pods (review_pod): one facing south on grass, one facing east among some rocks
+        var pod = com.pryuan.mcslime.registry.McSlimeBlocks.TREASURE_POD.get().defaultBlockState();
+        var PF = com.pryuan.mcslime.block.TreasurePodBlock.FACING;
+        level.setBlock(new BlockPos(15, groundY, INTAKE_OZ), pod.setValue(PF, net.minecraft.core.Direction.SOUTH), 3);
+        level.setBlock(new BlockPos(18, groundY, INTAKE_OZ - 2), pod.setValue(PF, net.minecraft.core.Direction.EAST), 3);
+        level.setBlock(new BlockPos(18, groundY, INTAKE_OZ - 3), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(17, groundY, INTAKE_OZ - 3), Blocks.STONE.defaultBlockState(), 3);
+        if ("review_silo".equals(CAPTURE_STAGE)) setupSilos(level);
+        if ("review_refinery3d".equals(CAPTURE_STAGE)) setupRefinery3d(level);
+        if ("review_market".equals(CAPTURE_STAGE)) setupMarket(level);
+        if ("review_pond".equals(CAPTURE_STAGE)) setupPond(level);
+        if ("review_coop".equals(CAPTURE_STAGE)) setupCoop(level);
+        if ("review_roofs".equals(CAPTURE_STAGE)) setupRoofs(level);
+        player.teleportTo(5.5, groundY, INTAKE_OZ + 6.5);
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        sceneBuilt = true;
+    }
+
+    /** Camera with its eye at (ex, ey, ez) looking at (lx, ly, lz). setCamera places the feet (eye = feet + 1.62). */
+    private static void lookAt(IntegratedServer server, double ex, double ey, double ez, double lx, double ly, double lz) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-(lx - ex), lz - ez));
+        float pitch = (float) Math.toDegrees(Math.atan2(ey - ly, Math.hypot(lx - ex, lz - ez)));
+        setCamera(server, ex, ey - 1.62, ez, yaw, pitch);
+    }
+
+    private static void tickStageIntake(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, oz = INTAKE_OZ + 0.5;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, 5.5, g + 4.0, oz + 7.5, 5.5, g + 0.6, oz);
+        } else if (t == 50) {
+            grab(mc, "intake_overview.png");
+        } else if (t == 54) {
+            lookAt(server, 0.5, g + 0.9, oz + 2.0, 0.5, g + 0.8, oz);      // front, eye level
+        } else if (t == 84) {
+            grab(mc, "intake_front.png");
+        } else if (t == 88) {
+            lookAt(server, 2.3, g + 1.9, oz + 2.2, 0.5, g + 0.7, oz);      // three-quarter from above
+        } else if (t == 118) {
+            grab(mc, "intake_threequarter.png");
+        } else if (t == 122) {
+            lookAt(server, 6.6, g + 1.3, oz + 1.4, 4.5, g + 0.8, oz);      // the one facing east
+        } else if (t == 152) {
+            grab(mc, "intake_east.png");
+        } else if (t == 156) {
+            lookAt(server, 10.5, g + 1.6, oz + 4.2, 10.5, g + 1.4, oz);    // under the market board
+        } else if (t == 186) {
+            grab(mc, "intake_market.png");
+        } else if (t == 190) {
+            setTime(server, 18000);
+            lookAt(server, 0.5, g + 1.0, oz + 2.3, 0.5, g + 0.8, oz);
+        } else if (t == 226) {
+            grab(mc, "intake_night.png");
+        } else if (t == 232) {
+            mc.stop();
+        }
+    }
+
+    // SR2 倉庫（2 格高塔＋側邊面板，MCSLIME_CAPTURE_STAGE=review_silo）：出口 1～4 個各一座朝南，放一些東西，選不同格子
+    private static final int SILO_OZ = INTAKE_OZ - 8;
+
+    private static void setupSilos(ServerLevel level) {
+        int g = (int) groundY;
+        var items = new net.minecraft.world.item.Item[]{com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(),
+                com.pryuan.mcslime.registry.McSlimeItems.POGOFRUIT.get(), com.pryuan.mcslime.registry.McSlimeItems.FIRE_PLORT.get(),
+                com.pryuan.mcslime.registry.McSlimeItems.HONEY_PLORT.get(), com.pryuan.mcslime.registry.McSlimeItems.CRYSTAL_PLORT.get()};
+        for (int n = 1; n <= 4; n++) {
+            BlockPos sp = new BlockPos((n - 1) * 3, g, SILO_OZ);
+            com.pryuan.mcslime.block.SiloBlock.placeWhole(level, sp, net.minecraft.core.Direction.SOUTH, n);
+            if (level.getBlockEntity(sp) instanceof com.pryuan.mcslime.block.SiloBlockEntity be) {
+                for (int s = 0; s < be.slotCount(); s += 2) be.insertInto(s, new net.minecraft.world.item.ItemStack(items[(s / 2 + n) % items.length], 7 + 13 * s));
+                be.select(Math.min(be.slotCount() - 1, n));
+            }
+        }
+        // the panel-button click maths: south silo, port 0 (south) top button and port 1 (west) middle button, and the upper half
+        BlockPos sp = new BlockPos(9, g, SILO_OZ);
+        net.minecraft.world.level.block.state.BlockState st = level.getBlockState(sp);
+        var hit0 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 15.5 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
+        var hit1 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.0, g + 11.5 / 16.0, SILO_OZ + 0.5), net.minecraft.core.Direction.WEST, sp, false);
+        var hit2 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 7.5 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
+        var hitT = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 1.2, SILO_OZ + 0.95), net.minecraft.core.Direction.SOUTH, sp.above(), false);
+        McSlimeMod.LOGGER.info("[mcslime capture] silo click slots: port0 top={} (want 0) port1 middle={} (want 4) port0 bottom={} (want 2) upper tank={} (want -1) upperHalf={}",
+                com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit0), com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit1),
+                com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit2), com.pryuan.mcslime.block.SiloBlock.clickedSlot(level.getBlockState(sp.above()), sp.above(), hitT),
+                level.getBlockState(sp.above()));
+    }
+
+    // SR2 精煉廠（3×3×3 多方塊成形後的球體，MCSLIME_CAPTURE_STAGE=review_refinery3d）：中心 (-4, g+1, INTAKE_OZ-4)，終端機朝南
+    private static void setupRefinery3d(ServerLevel level) {
+        BlockPos c = new BlockPos(-4, (int) groundY + 1, INTAKE_OZ - 4);
+        BlockPos term = c.offset(0, 0, 1);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.setBlock(c.offset(dx, -1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_BASE.get().defaultBlockState(), 3);
+                if (dx == 0 && dz == 0) {
+                    level.setBlock(c, Blocks.AIR.defaultBlockState(), 3);
+                } else if (dx == 0 && dz == 1) {
+                    level.setBlock(term, com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY.get().defaultBlockState()
+                            .setValue(com.pryuan.mcslime.block.RefineryBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                            .setValue(com.pryuan.mcslime.block.RefineryBlock.FORMED, false), 3);
+                } else {
+                    level.setBlock(c.offset(dx, 0, dz), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_CASING.get().defaultBlockState(), 3);
+                }
+                if (Math.abs(dx) + Math.abs(dz) <= 1) {
+                    level.setBlock(c.offset(dx, 1, dz), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_CASING.get().defaultBlockState(), 3);
+                }
+            }
+        }
+        com.pryuan.mcslime.block.RefineryBlock.formStructure(level, term, net.minecraft.core.Direction.SOUTH);
+    }
+
+    // 市場看板＋攤位價格牌（牧場白藍配色，MCSLIME_CAPTURE_STAGE=review_market）：收集口上方原本的 3×1 看板之外，
+    // 再放一塊 3×2 看板（x -6～-4）、一塊單格看板（x 7）、一個價格牌（x 13），都朝南
+    private static void setupMarket(ServerLevel level) {
+        int g = (int) groundY;
+        var board = com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_MARKET_BOARD.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortMarketBoardBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        java.util.List<BlockPos> boards = new java.util.ArrayList<>();
+        for (int x = -6; x <= -4; x++) for (int y = 0; y <= 1; y++) boards.add(new BlockPos(x, g + y, INTAKE_OZ));
+        boards.add(new BlockPos(7, g, INTAKE_OZ));
+        for (BlockPos p : boards) level.setBlock(p, board, 3);
+        for (BlockPos p : boards) level.setBlock(p, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(level.getBlockState(p), level, p), 3);
+        if (level.getBlockEntity(new BlockPos(7, g, INTAKE_OZ)) instanceof com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity be) be.setDisplaySnapshot("honey", 7, 1);
+        BlockPos sign = new BlockPos(13, g, INTAKE_OZ);
+        level.setBlock(sign, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortPriceSignBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        if (level.getBlockEntity(sign) instanceof com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity be) be.setDisplaySnapshot("pink", 3, -1);
+    }
+
+    // SR2 池塘（MCSLIME_CAPTURE_STAGE=review_pond）：6×6 的池塘區塊，x -7～-1、z INTAKE_OZ-7～INTAKE_OZ-1
+    private static void setupPond(ServerLevel level) {
+        var V = (java.util.function.BiFunction<Double, Double, com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D>) com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D::new;
+        double z0 = INTAKE_OZ - 7.0, z1 = INTAKE_OZ - 1.0;
+        int g = (int) groundY;
+        for (int x = -23; x <= 3; x++) for (int z = INTAKE_OZ - 11; z <= INTAKE_OZ + 3; z++) {   // 草地（SR2 池塘在草上），上方清空
+            level.setBlock(new BlockPos(x, g - 2, z), Blocks.DIRT.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(x, g - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            if (x < -11) for (int y = g; y <= g + 4; y++) level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        var pond = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-7.0, z0), V.apply(-1.0, z0), V.apply(-1.0, z1), V.apply(-7.0, z1)),
+                groundY, 1, false, false, false).withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true);
+        com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).addZone(pond);
+        com.pryuan.mcslime.ranch.PondSpace.fill(level, pond);
+        // 第二個池塘（x -19～-13）裝粉晶收集器：SR2 角落藍柱＋綠燈、綠色屏障（fandom_SR2PondPlortCollector.jpg）
+        var pond2 = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-19.0, z0), V.apply(-13.0, z0), V.apply(-13.0, z1), V.apply(-19.0, z1)),
+                groundY, 1, false, false, false).withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.POND, true);
+        com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).addZone(pond2);
+        com.pryuan.mcslime.ranch.PondSpace.fill(level, pond2);
+        boolean placed = com.pryuan.mcslime.ranch.CorralDevices.place(level, pond2, com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR);
+        McSlimeMod.LOGGER.info("[StageCapture] pond collector placed: {}", placed);
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);   // 客戶端要收到區塊才會畫石框、幫浦、睡蓮
+    }
+
+    // SR2 雞舍（MCSLIME_CAPTURE_STAGE=review_coop）：x -7～-1 全升級（春草、Vitamizer、Elder Collector），x -19～-13 預設
+    private static void setupCoop(ServerLevel level) {
+        var V = (java.util.function.BiFunction<Double, Double, com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D>) com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D::new;
+        double z0 = INTAKE_OZ - 7.0, z1 = INTAKE_OZ - 1.0;
+        int g = (int) groundY;
+        for (int x = -23; x <= 3; x++) for (int z = INTAKE_OZ - 11; z <= INTAKE_OZ + 3; z++) {
+            level.setBlock(new BlockPos(x, g - 2, z), Blocks.DIRT.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(x, g - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            if (x < -11) for (int y = g; y <= g + 4; y++) level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        var full = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-7.0, z0), V.apply(-1.0, z0), V.apply(-1.0, z1), V.apply(-7.0, z1)),
+                        groundY, 1, false, false, false)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP, true)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.SPRING_GRASS, true)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.VITAMIZER, true)
+                .withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.ELDER_COLLECTOR, true)
+                .withElderStored(2);
+        var plain = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-19.0, z0), V.apply(-13.0, z0), V.apply(-13.0, z1), V.apply(-19.0, z1)),
+                groundY, 1, false, false, false).withFlag(com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.COOP, true);
+        var d = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        d.addZone(full); d.addZone(plain);
+        String[] vs = {com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN, com.pryuan.mcslime.entity.chicken.SRChickenEntity.ROOSTRO,
+                com.pryuan.mcslime.entity.chicken.SRChickenEntity.HEN_HEN};
+        for (int i = 0; i < vs.length; i++) {
+            var ch = McSlimeEntities.getChickenType(vs[i]).create(level, EntitySpawnReason.COMMAND);
+            if (ch == null) continue;
+            ch.setVariant(vs[i]); ch.setNoAi(true);
+            ch.setPos(-5.6 + i * 1.5, groundY, INTAKE_OZ - 2.6 - (i % 2) * 0.7); ch.setYRot(150.0F + i * 30); ch.setYBodyRot(150.0F + i * 30); ch.setYHeadRot(150.0F + i * 30);
+            level.addFreshEntity(ch);
+        }
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+    }
+
+    // SR2 roof upgrades (MCSLIME_CAPTURE_STAGE=review_roofs, GOAL G5): x -7..-1 air net, x -19..-13 solar shield
+    private static void setupRoofs(ServerLevel level) {
+        var V = (java.util.function.BiFunction<Double, Double, com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D>) com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D::new;
+        double z0 = INTAKE_OZ - 7.0, z1 = INTAKE_OZ - 1.0;
+        int g = (int) groundY;
+        for (int x = -23; x <= 3; x++) for (int z = INTAKE_OZ - 11; z <= INTAKE_OZ + 3; z++) {
+            level.setBlock(new BlockPos(x, g - 2, z), Blocks.DIRT.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(x, g - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            if (x < -11) for (int y = g; y <= g + 4; y++) level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        var net = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-7.0, z0), V.apply(-1.0, z0), V.apply(-1.0, z1), V.apply(-7.0, z1)),
+                groundY, 1, false, true, false);
+        var sun = com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone.polygon(java.util.List.of(V.apply(-19.0, z0), V.apply(-13.0, z0), V.apply(-13.0, z1), V.apply(-19.0, z1)),
+                groundY, 1, false, false, true);
+        var d = com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level);
+        d.addZone(net); d.addZone(sun);
+        // GOAL G4 gadgets in a row north of the solar corral, lenses facing north (the camera side)
+        level.setBlock(new BlockPos(-18, g, INTAKE_OZ - 9), com.pryuan.mcslime.registry.McSlimeBlocks.TELEPORTER.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(-16, g, INTAKE_OZ - 9), com.pryuan.mcslime.registry.McSlimeBlocks.MARKET_LINK.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(-14, g, INTAKE_OZ - 9), com.pryuan.mcslime.registry.McSlimeBlocks.REFINERY_LINK.get().defaultBlockState(), 3);
+        com.pryuan.mcslime.network.McSlimeNetwork.syncCorralZones(level);
+    }
+
+    private static void tickStageRoofs(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, cz = INTAKE_OZ - 4.0;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, -4.0 + 5.0, g + 5.5, cz + 7.5, -4.0, g + 1.0, cz);      // air net, three-quarter from above
+        } else if (t == 60) {
+            grab(mc, "roof_airnet.png");
+        } else if (t == 64) {
+            lookAt(server, -4.0 + 1.0, g + 0.6, cz + 1.0, -4.0 + 0.2, g + 3.0, cz); // air net from inside, looking up
+        } else if (t == 94) {
+            grab(mc, "roof_airnet_up.png");
+        } else if (t == 98) {
+            lookAt(server, -16.0 + 5.0, g + 5.5, cz + 7.5, -16.0, g + 1.0, cz);    // solar shield
+        } else if (t == 128) {
+            grab(mc, "roof_solar.png");
+        } else if (t == 132) {
+            lookAt(server, -16.0 + 1.0, g + 0.6, cz + 1.0, -16.0 + 0.2, g + 3.0, cz);
+        } else if (t == 162) {
+            grab(mc, "roof_solar_up.png");
+        } else if (t == 166) {
+            lookAt(server, -16.0 + 1.6, g + 2.0, INTAKE_OZ - 12.6, -16.0, g + 0.4, INTAKE_OZ - 9.0);
+        } else if (t == 196) {
+            grab(mc, "gadgets_g4.png");
+        } else if (t == 200) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStageCoop(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, cx = -4.0, cz = INTAKE_OZ - 4.0;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, cx + 4.5, g + 4.2, cz + 7.0, cx, g + 0.6, cz);        // full upgrades, from the elder collector side
+        } else if (t == 60) {
+            grab(mc, "coop_front.png");
+        } else if (t == 64) {
+            lookAt(server, cx - 4.5, g + 4.2, cz - 7.0, cx, g + 0.6, cz);        // from the vitamizer side
+        } else if (t == 94) {
+            grab(mc, "coop_back.png");
+        } else if (t == 98) {
+            lookAt(server, cx + 0.8, g + 1.7, cz + 5.6, cx, g + 1.0, cz + 3.0);  // elder collector close up (outside)
+        } else if (t == 128) {
+            grab(mc, "coop_elder.png");
+        } else if (t == 132) {
+            lookAt(server, cx - 0.8, g + 1.9, cz - 5.8, cx, g + 1.0, cz - 3.0);  // vitamizer close up (outside)
+        } else if (t == 162) {
+            grab(mc, "coop_vitamizer.png");
+        } else if (t == 166) {
+            lookAt(server, cx + 1.4, g + 1.6, cz + 1.4, cx, g + 0.1, cz);        // nest close up
+        } else if (t == 196) {
+            grab(mc, "coop_nest.png");
+        } else if (t == 200) {
+            lookAt(server, -16.0 + 4.5, g + 4.2, cz + 7.0, -16.0, g + 0.4, cz);  // default coop
+        } else if (t == 230) {
+            grab(mc, "coop_default.png");
+        } else if (t == 234) {
+            setTime(server, 18000);
+            lookAt(server, cx + 4.5, g + 4.2, cz + 7.0, cx, g + 0.6, cz);
+        } else if (t == 270) {
+            grab(mc, "coop_night.png");
+        } else if (t == 274) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStagePond(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, cx = -4.0, cz = INTAKE_OZ - 4.0;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, cx, g + 5.0, cz + 7.0, cx, g, cz);                 // front, from above
+        } else if (t == 60) {
+            grab(mc, "pond_front.png");
+        } else if (t == 64) {
+            lookAt(server, cx + 5.5, g + 3.4, cz + 5.5, cx, g, cz);           // corner three-quarter
+        } else if (t == 94) {
+            grab(mc, "pond_angle.png");
+        } else if (t == 98) {
+            lookAt(server, cx - 5.5, g + 3.4, cz - 5.5, cx, g, cz);           // opposite corner (other sides, pump)
+        } else if (t == 128) {
+            grab(mc, "pond_back.png");
+        } else if (t == 132) {
+            lookAt(server, cx, g + 1.4, cz + 4.2, cx, g, cz + 2.0);           // rim close up
+        } else if (t == 162) {
+            grab(mc, "pond_rim.png");
+        } else if (t == 166) {
+            lookAt(server, cx + 0.01, g + 8.5, cz + 0.6, cx, g, cz);          // top down
+        } else if (t == 196) {
+            grab(mc, "pond_top.png");
+        } else if (t == 200) {
+            setTime(server, 18000);
+            lookAt(server, cx + 5.5, g + 3.4, cz + 5.5, cx, g, cz);
+        } else if (t == 236) {
+            grab(mc, "pond_night.png");
+        } else if (t == 240) {
+            setTime(server, 6000);
+            lookAt(server, -16.0 + 5.5, g + 3.6, cz + 6.0, -16.0, g + 0.4, cz);   // pond + Plort Collector
+        } else if (t == 280) {
+            grab(mc, "pond_collector.png");
+        } else if (t == 284) {
+            lookAt(server, -13.0 + 1.4, g + 1.5, cz + 5.2, -13.0, g + 0.8, cz + 3.2);   // corner pillar close up
+        } else if (t == 314) {
+            grab(mc, "pond_collector_pillar.png");
+        } else if (t == 318) {
+            setTime(server, 18000);
+            lookAt(server, -16.0 + 5.5, g + 3.6, cz + 6.0, -16.0, g + 0.4, cz);
+        } else if (t == 354) {
+            grab(mc, "pond_collector_night.png");
+        } else if (t == 358) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStageMarket(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, oz = INTAKE_OZ + 0.5;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, 10.5, g + 2.4, oz + 4.2, 10.5, g + 1.9, oz);        // 3×1 board over the intake
+        } else if (t == 50) {
+            grab(mc, "market_3x1.png");
+        } else if (t == 54) {
+            lookAt(server, -4.5, g + 1.4, oz + 4.4, -4.5, g + 1.0, oz);        // 3×2 board
+        } else if (t == 84) {
+            grab(mc, "market_3x2.png");
+        } else if (t == 88) {
+            lookAt(server, 13.5, g + 0.7, oz + 1.9, 13.5, g + 0.5, oz);        // stall price sign
+        } else if (t == 118) {
+            grab(mc, "market_sign.png");
+        } else if (t == 122) {
+            lookAt(server, 7.5, g + 0.7, oz + 1.9, 7.5, g + 0.5, oz);          // single board
+        } else if (t == 152) {
+            grab(mc, "market_single.png");
+        } else if (t == 156) {
+            lookAt(server, 14.0, g + 3.2, oz + 5.0, 10.5, g + 1.8, oz);        // three-quarter (frame depth, back panel)
+        } else if (t == 186) {
+            grab(mc, "market_angle.png");
+        } else if (t == 192) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStageRefinery3d(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, x = -3.5, z = INTAKE_OZ - 3.5, y = g + 1.6;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, x, g + 2.4, z + 5.4, x, y, z);                  // front
+        } else if (t == 50) {
+            grab(mc, "ref3d_front.png");
+        } else if (t == 54) {
+            lookAt(server, x + 3.4, g + 3.4, z + 3.6, x, y - 0.1, z);      // three-quarter from above
+        } else if (t == 84) {
+            grab(mc, "ref3d_angle.png");
+        } else if (t == 88) {
+            lookAt(server, x - 4.2, g + 2.0, z - 3.0, x, y, z);            // back-left
+        } else if (t == 118) {
+            grab(mc, "ref3d_back.png");
+        } else if (t == 122) {
+            lookAt(server, x + 1.0, g + 1.0, z + 2.8, x, g + 0.4, z);      // legs and base close up
+        } else if (t == 152) {
+            grab(mc, "ref3d_base.png");
+        } else if (t == 158) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStageSilo(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, oz = SILO_OZ + 0.5;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, 4.5, g + 2.6, oz + 7.5, 4.8, g + 1.0, oz);          // all four, front
+        } else if (t == 50) {
+            grab(mc, "silo_overview.png");
+        } else if (t == 54) {
+            lookAt(server, 0.5, g + 0.75, oz + 1.6, 0.5, g + 0.65, oz + 0.5);   // 1-port silo panel close up
+        } else if (t == 84) {
+            grab(mc, "silo_panel.png");
+        } else if (t == 88) {
+            lookAt(server, 12.4, g + 2.4, oz + 3.2, 9.5, g + 1.0, oz);         // 4-port silo, three-quarter
+        } else if (t == 118) {
+            grab(mc, "silo_p4.png");
+        } else if (t == 122) {
+            lookAt(server, 1.6, g + 3.0, oz - 3.6, 3.0, g + 0.9, oz);          // from behind (east/north panels)
+        } else if (t == 152) {
+            grab(mc, "silo_back.png");
+        } else if (t == 156) {
+            setTime(server, 18000);
+            lookAt(server, 4.5, g + 2.6, oz + 7.5, 4.8, g + 1.0, oz);
+        } else if (t == 192) {
+            grab(mc, "silo_night.png");
+        } else if (t == 198) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStagePod(Minecraft mc, IntegratedServer server, int t) {
+        double g = groundY, oz = INTAKE_OZ + 0.5;
+        if (t == 18) {
+            setTime(server, 6000);
+            lookAt(server, 15.5, g + 0.75, oz + 1.9, 15.5, g + 0.65, oz);   // front, eye level
+        } else if (t == 50) {
+            grab(mc, "pod_front.png");
+        } else if (t == 54) {
+            lookAt(server, 17.2, g + 1.8, oz + 1.9, 15.5, g + 0.6, oz);     // three-quarter from above
+        } else if (t == 84) {
+            grab(mc, "pod_threequarter.png");
+        } else if (t == 88) {
+            lookAt(server, 21.0, g + 1.6, oz + 0.5, 18.5, g + 0.5, oz - 2);  // the east-facing one by the rocks
+        } else if (t == 118) {
+            grab(mc, "pod_east.png");
+        } else if (t == 122) {
+            lookAt(server, 13.0, g + 3.2, oz + 5.0, 16.5, g + 0.4, oz - 1);  // both, with a player-sized view
+        } else if (t == 152) {
+            grab(mc, "pod_overview.png");
+        } else if (t == 156) {
+            setTime(server, 18000);
+            lookAt(server, 15.5, g + 0.9, oz + 2.1, 15.5, g + 0.6, oz);
+        } else if (t == 192) {
+            grab(mc, "pod_night.png");
+        } else if (t == 198) {
+            mc.stop();
+        }
+    }
+
+    private static void tickStageMount(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) {
+            setTime(server, 6000);
+            setCamera(server, 21.0, groundY + 52, MOUNT_OZ + 0.01, 180.0F, 90.0F);
+        } else if (t == 70) {
+            grab(mc, "mount_overhead.png");
+        } else if (t == 74) {
+            setCamera(server, 21.0, groundY + 22, MOUNT_OZ + 34, 180.0F, 30.0F);
+        } else if (t == 110) {
+            grab(mc, "mount_overview.png");
+        } else if (t >= 114 && (t - 114) / 30 < MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) {
+            int i = (t - 114) / 30;
+            boolean feeder = i >= MOUNT_SHOTS.size();
+            double[] s = feeder ? FEEDER_SHOTS.get(i - MOUNT_SHOTS.size()) : MOUNT_SHOTS.get(i);
+            if ((t - 114) % 30 == 0) {
+                // stand out front and a little to the side, looking back at the device and the corral behind it
+                double dx = s[3], dz = s[4];
+                double cx, cz, lookX = s[0], lookZ = s[2];
+                float pitch = 16.0F;
+                double camY = s[1] + 2.4;
+                if (s.length > 5 && s[5] > 0.5) {   // corner collector: look at the elbow from out along the corner's bisector
+                    double rx = dz, rz = -dx;
+                    lookX = s[0] + rx * 0.55 - dx * 0.35;
+                    lookZ = s[2] + rz * 0.55 - dz * 0.35;
+                    double back = s[5] > 1.5 ? 2.2 : 3.3;
+                    cx = lookX + (dx * 0.8 + rx * 1.2) * back;
+                    cz = lookZ + (dz * 0.8 + rz * 1.2) * back;
+                    if (s[5] > 1.5) { camY = s[1] + 6.5; pitch = 58.0F; }
+                } else {
+                    cx = s[0] + dx * 4.2 + (-dz) * 1.6;
+                    cz = s[2] + dz * 4.2 + dx * 1.6;
+                }
+                float yaw = (float) Math.toDegrees(Math.atan2(-(lookX - cx), lookZ - cz));
+                setCamera(server, cx, camY, cz, yaw, pitch);
+            } else if ((t - 114) % 30 == 24) {
+                grab(mc, feeder ? "mount_feeder_" + (i - MOUNT_SHOTS.size()) + ".png" : "mount_close_" + i + ".png");
+            }
+        } else if (t == 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 2) {
+            server.execute(() -> {   // where did the launched food land? (must be inside its corral)
+                ServerLevel lv = server.overworld();
+                for (int k = 0; k < MOUNT_ZONES.size(); k++) {   // what each collector holds (corral 0: 4 types over 2 collectors)
+                    for (BlockPos b : com.pryuan.mcslime.ranch.CorralDevices.findAll(lv, MOUNT_ZONES.get(k),
+                            com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR)) {
+                        if (lv.getBlockEntity(b) instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity be) {
+                            StringBuilder sb = new StringBuilder();
+                            for (var e : be.getDisplayEntries()) sb.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.icon().getItem()).getPath()).append(" x").append(e.count()).append("; ");
+                            McSlimeMod.LOGGER.info("[MountCheck] corral {} collector {} holds {}", k, b, sb);
+                        }
+                    }
+                }
+                for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(-40, groundY - 4, MOUNT_OZ - 30, 90, groundY + 10, MOUNT_OZ + 30))) {
+                    String in = "outside every corral";
+                    for (int k = 0; k < MOUNT_ZONES.size(); k++) {
+                        if (com.pryuan.mcslime.ranch.CorralZoneSavedData.isInsideHorizontally(MOUNT_ZONES.get(k), e.getX(), e.getZ())) in = "inside corral " + k;
+                    }
+                    McSlimeMod.LOGGER.info("[MountCheck] food {} at {} {} -> {}", e.getItem().getHoverName().getString(),
+                            String.format("%.1f", e.getX()), String.format("%.1f", e.getZ()), in);
+                }
+            });
+        } else if (t == 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 8) {
+            setCamera(server, 21.0, groundY + 22, MOUNT_OZ - 34, 0.0F, 30.0F);
+        } else if (t == 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 40) {
+            grab(mc, "mount_overview_back.png");
+        } else if (t == 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 46 && FEEDER_SHOTS.size() > 1) {
+            double[] s = FEEDER_SHOTS.get(1);   // corral 0's music box: a close front view of its speakers
+            double cx = s[0] + s[3] * 2.1, cz = s[2] + s[4] * 2.1;
+            setCamera(server, cx, s[1] + 0.4, cz, (float) Math.toDegrees(Math.atan2(-(s[0] - cx), s[2] - cz)), 0.0F);   // eye ~2 blocks up
+        } else if (t >= 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 70
+                && t < 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 110) {
+            int k = t - (114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 70);
+            grab(mc, "mount_music_anim_" + (k < 10 ? "0" : "") + k + ".png");   // one frame per tick: 2 s of the song
+            double[] s = FEEDER_SHOTS.get(1);
+            if (mc.level != null && mc.level.getBlockEntity(BlockPos.containing(s[0], s[1], s[2]))
+                    instanceof com.pryuan.mcslime.block.DynamicZoneBlockEntity mbe) {
+                long start = mbe.getMusicStartTick();
+                float sec = (mc.level.getGameTime() - start) / 20.0F;
+                McSlimeMod.LOGGER.info("[MusicSync] frame {} song {} s kick {} hat {}", k, String.format("%.2f", sec),
+                        String.format("%.2f", com.pryuan.mcslime.client.render.MusicBoxBeats.pump(com.pryuan.mcslime.client.render.MusicBoxBeats.KICK, sec)),
+                        String.format("%.2f", com.pryuan.mcslime.client.render.MusicBoxBeats.pump(com.pryuan.mcslime.client.render.MusicBoxBeats.HAT, sec)));
+            }
+        } else if (t == 114 + 30 * Math.max(1, MOUNT_SHOTS.size() + FEEDER_SHOTS.size()) + 116) {
+            mc.stop();
+        }
     }
 
     private static void tickStageCorral(Minecraft mc, IntegratedServer server, int t) {
@@ -1473,8 +2359,7 @@ public final class StageCaptureHelper {
                     lv.addFreshEntity(ch);
                 }
                 var sp = net.minecraft.core.BlockPos.containing(-0.4, groundY, -9.0);
-                lv.setBlock(sp, com.pryuan.mcslime.registry.McSlimeBlocks.SILO.get().defaultBlockState()
-                        .setValue(com.pryuan.mcslime.block.SiloBlock.PORTS, 4).setValue(com.pryuan.mcslime.block.SiloBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+                com.pryuan.mcslime.block.SiloBlock.placeWhole(lv, sp, net.minecraft.core.Direction.SOUTH, 4);
                 if (lv.getBlockEntity(sp) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
                     silo.insert(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), 64));
                     silo.insert(new net.minecraft.world.item.ItemStack(com.pryuan.mcslime.registry.McSlimeItems.PINK_PLORT.get(), 23));
@@ -1491,8 +2376,10 @@ public final class StageCaptureHelper {
                 case 54 -> { grab(mc, "inc_floor.png"); setCamera(server, 4.75, g + 1.1, -4.0, 158.0F, 24.0F); }
                 case 60 -> { grab(mc, "inc_base1.png"); setCamera(server, 3.4, g + 0.8, -4.3, 202.0F, 20.0F); }
                 case 61 -> { grab(mc, "inc_base2.png"); setCamera(server, 4.15, g + 0.55, -4.4, 180.0F, 18.0F); }
-                case 62 -> grab(mc, "inc_base3.png");
-                case 64 -> mc.stop();
+                case 62 -> { grab(mc, "inc_base3.png"); setCamera(server, 8.6, g + 2.2, -1.3, 141.0F, 20.0F); }
+                case 66 -> { grab(mc, "inc_wide.png"); setCamera(server, 6.6, g + 1.2, -3.6, 141.0F, 30.0F); }
+                case 70 -> grab(mc, "inc_legs.png");
+                case 72 -> mc.stop();
                 default -> { }
             }
             return;
@@ -5932,6 +6819,9 @@ public final class StageCaptureHelper {
                     "item:primordy_oil", "item:radiant_ore", "item:royal_jelly"},
             {"sr2_res_3", "item:silky_sand", "item:slime_fossil", "item:storm_glass", "item:strange_diamond", "item:sun_sap",
                     "item:tin_petal", "item:wild_honey"},
+            // 牧場與市場共用面板批：市場看板、市場／精煉廠連結器、傳送台（其餘用到面板的在 towers、refinery、facilities 排）
+            {"panels_misc", "block:plort_market_board[facing=south]", "block:market_link", "block:refinery_link",
+                    "block:teleporter"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */

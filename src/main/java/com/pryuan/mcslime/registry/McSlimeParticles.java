@@ -32,6 +32,8 @@ public final class McSlimeParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DREAM = simple("dream");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HONEY_DRIP = simple("honey_drip");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GLOW = simple("glow");
+    /** Green sparkle from the ranch devices' blinking slime-eye LEDs (garden dome). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LED_GLINT = simple("led_glint");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FEATHER = simple("feather");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARK = simple("spark");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP = simple("wisp");

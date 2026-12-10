@@ -15,7 +15,7 @@ import net.minecraft.util.RandomSource;
  * with a motion style per kind. Glowing kinds ignore world light.
  */
 public class SlimeFxParticle extends SingleQuadParticle {
-    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, FEATHER, GOO, WATER_SPRAY, SPARK, WISP, CLOUD }
+    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, LED_GLINT, FEATHER, GOO, WATER_SPRAY, SPARK, WISP, CLOUD }
 
     private static final int FULL_BRIGHT = 15728880;
 
@@ -52,6 +52,7 @@ public class SlimeFxParticle extends SingleQuadParticle {
             case DREAM -> { s = 0.1F + random.nextFloat() * 0.04F; life = 45 + random.nextInt(20); this.yd = 0.012 + random.nextFloat() * 0.01; }
             case HONEY_DRIP -> { s = 0.06F; life = 26 + random.nextInt(10); this.gravity = 0.25F; this.hasPhysics = true; }
             case GLOW -> { s = 0.06F + random.nextFloat() * 0.05F; life = 30 + random.nextInt(20); }
+            case LED_GLINT -> { s = 0.04F + random.nextFloat() * 0.03F; life = 14 + random.nextInt(10); }
             case FEATHER -> { s = 0.1F; life = 30 + random.nextInt(16); this.gravity = 0.03F; sp = 0.2F; }
             case WATER_SPRAY -> { s = 0.16F + random.nextFloat() * 0.1F; life = 12 + random.nextInt(8); this.gravity = 0.45F; this.hasPhysics = true; this.friction = 0.94F; sp = 0.1F; }
             case SPARK -> { s = 0.09F + random.nextFloat() * 0.05F; life = 8 + random.nextInt(6); this.friction = 0.9F; }
@@ -76,7 +77,7 @@ public class SlimeFxParticle extends SingleQuadParticle {
         float t = (float) age / (float) lifetime;
         this.oRoll = this.roll;
         switch (kind) {
-            case EMBER, GLOW, RAD_MOTE -> {
+            case EMBER, GLOW, LED_GLINT, RAD_MOTE -> {
                 this.xd += Mth.sin(age * 0.35F + phase) * 0.002;
                 this.zd += Mth.cos(age * 0.31F + phase) * 0.002;
                 this.quadSize = baseSize * (1.0F - t * 0.6F);
@@ -129,7 +130,7 @@ public class SlimeFxParticle extends SingleQuadParticle {
     @Override
     protected int getLightCoords(float partialTick) {
         return switch (kind) {
-            case EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, QUANTUM, GLOW, DREAM, SPARK, CLOUD -> FULL_BRIGHT;
+            case EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, QUANTUM, GLOW, LED_GLINT, DREAM, SPARK, CLOUD -> FULL_BRIGHT;
             default -> super.getLightCoords(partialTick);
         };
     }

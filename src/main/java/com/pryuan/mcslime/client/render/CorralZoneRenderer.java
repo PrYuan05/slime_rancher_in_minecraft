@@ -25,6 +25,9 @@ public final class CorralZoneRenderer {
     private static final Identifier TEX_ASH_SIDE = McSlimeMod.id("textures/block/ash_layer_side.png");
     private static final Identifier TEX_ASH_FRINGE = McSlimeMod.id("textures/block/ash_fringe.png");
     private static final Identifier TEX_GLASS = McSlimeMod.id("textures/block/barrier_glass.png");
+    /** SR2 roof upgrades (GOAL G5): holographic honeycomb net / violet sun glass, 16x16, one tile per block, world aligned. */
+    private static final Identifier TEX_AIR_NET = McSlimeMod.id("textures/block/air_net_hex.png");
+    private static final Identifier TEX_SOLAR = McSlimeMod.id("textures/block/solar_shield.png");
     /** Ranch buildings atlas (4x2 like the incinerator atlas): WHITE, BLUE, LAMP, WOOD / STRAW, STONE, SCREEN, NAVY. */
     static final Identifier RANCH_ATLAS = McSlimeMod.id("textures/block/ranch_atlas.png");
     /** Elder Collector TV: 8 frames of 16x16 stacked vertically (hen pecks, lays an egg, ticker scrolls, scan band rolls). */
@@ -32,6 +35,11 @@ public final class CorralZoneRenderer {
     static final int TV_FRAMES = 8;
     static final int R_WHITE = 0, R_BLUE = 1, R_LAMP = 2, R_WOOD = 3, R_STRAW = 4, R_STONE = 5, R_SCREEN = 6, R_NAVY = 7;
     static final int R_LILYPAD = 16, R_TURF_BED = 17, R_POND_SLIME_STONE = 18;
+    /** Slate variants B / C (side = top, one region each) and the pond pump drum (wraps around its axis). */
+    static final int R_STONE_B = 19, R_STONE_C = 20, R_PUMP_DRUM = 21, R_LEAF = 22;
+    private static final int[] STONE_VARIANTS = {R_STONE, R_STONE_B, R_STONE_C};
+    /** Per-stone tints (neutral / bluer / greyer) so neighbouring slabs read as separate stones. */
+    private static final float[][] STONE_TINTS = {{1.0F, 1.0F, 1.0F}, {0.92F, 0.96F, 1.0F}, {0.98F, 0.97F, 0.95F}};
 
     private static final int FULL_BRIGHT = 0x00F000F0;
     /**
@@ -182,7 +190,7 @@ public final class CorralZoneRenderer {
             int cl = lightAt(level, c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
             poseStack.pushPose();
             poseStack.translate(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(IncineratorRenderer.ATLAS), (pose, vc) -> IncineratorRenderer.emitBody(pose, vc, cl));
+            IncineratorRenderer.submitColumn(poseStack, collector, cl);
             collector.submitCustomGeometry(poseStack, RenderTypes.eyes(IncineratorRenderer.ATLAS), (pose, vc) -> IncineratorRenderer.emitHalo(pose, vc, animT));
             poseStack.popPose();
         }
@@ -234,7 +242,7 @@ public final class CorralZoneRenderer {
                 if (zone.has(CorralZoneSavedData.CorralZone.VITAMIZER)) {
                     final int lv = c.light()[1];
                     pushDevice(poseStack, c, 1);
-                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitVitamizer(pose, vc, lv));
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitVitamizer(pose, vc, lv, c.dev()[2]));
                     collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_ATLAS), (pose, vc) -> emitVitamizerGlow(pose, vc, animT));
                     poseStack.popPose();
                 }
@@ -242,7 +250,7 @@ public final class CorralZoneRenderer {
                     final int le = c.light()[2];
                     final int stored = zone.elderStored();
                     pushDevice(poseStack, c, 2);
-                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitElderCollector(pose, vc, le));
+                    collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitElderCollector(pose, vc, le, c.dev()[5]));
                     collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_ATLAS), (pose, vc) -> emitElderCollectorGlow(pose, vc, stored, animT));
                     final int frame = Math.floorMod((int) (animT * 4.0F), TV_FRAMES);
                     collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RANCH_TV), (pose, vc) -> emitElderTv(pose, vc, frame));
@@ -254,13 +262,13 @@ public final class CorralZoneRenderer {
                 int[] li = lights.get(zone);
                 if (!zone.decorMode()) {
                     collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> {
-                        emitPondRim(pose, vc, level, zone, pts, ys, li);
+                        emitPondRim(pose, vc, level, zone, pts, ys, li, hasCollector(level, zone));
                         emitPondInterior(pose, vc, level, zone, c, animT);
                     });
                 }
                 final int lp = c.light()[1];
                 pushDevice(poseStack, c, 1);
-                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitPondPump(pose, vc, lp));
+                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(RANCH_ATLAS), (pose, vc) -> emitPondPump(pose, vc, lp, c.dev()[2]));
                 poseStack.popPose();
             }
         }
@@ -296,6 +304,16 @@ public final class CorralZoneRenderer {
             });
         }
 
+        // 2e. Pond with a Plort Collector: the corner pillars' lime light strips (unlit)
+        if (zones.stream().anyMatch(z -> z.pond() && !z.decorMode() && hasCollector(level, z))) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(IncineratorRenderer.ATLAS), (pose, vc) -> {
+                for (CorralZoneSavedData.CorralZone zone : zones) {
+                    if (!zone.pond() || zone.decorMode() || !hasCollector(level, zone)) continue;
+                    emitPondPillarGlow(pose, vc, zone, snappedPts.get(zone), heights.get(zone));
+                }
+            });
+        }
+
         // 3. Translucent barrier_glass walls (arbitrary angle, sloped with the terrain)
         // entityTranslucentEmissive = translucent WITHOUT depth write: the glass must not hide the slimes'
         // translucent jelly shell and faces behind it (with depth write they vanished seen from outside)
@@ -322,13 +340,37 @@ public final class CorralZoneRenderer {
                         float top0 = Math.max(ya + (yb - ya) * t0 + h, y + 1.0F), top1 = Math.max(ya + (yb - ya) * t1 + h, y + 1.0F);
                         if (laser) {   // SR2 green laser walls with the Plort Collector
                             emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
+                        } else if (zone.solarShield()) {   // SR2 solar shield tints the walls violet
+                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.55F, wallLight, 0.78F, 0.62F, 1.0F);
                         } else {
                             emitGlassQuad(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.5F, wallLight);
                         }
                     }
                 }
-                if (zone.airNet()) emitAirNet(pose, vc, zone, pts, ys, h + 0.05F);
-                if (zone.solarShield()) emitSolarRoof(pose, vc, zone, pts, ys, h + 0.45F);
+            }
+        });
+        // 3a. SR2 roof upgrades, each on its own 16x16 tile: honeycomb air net (roof + wall film), violet solar roof
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEX_AIR_NET), (pose, vc) -> {
+            for (CorralZoneSavedData.CorralZone zone : zones) {
+                if (zone.pond() || zone.decorMode() || !zone.airNet()) continue;
+                List<CorralZoneSavedData.Vertex2D> pts = snappedPts.get(zone);
+                double[] ys = heights.get(zone);
+                float h = (float) zone.wallHeight();
+                wallLight = lights.get(zone)[0];
+                emitRoofTiles(pose, vc, zone, pts, ys, h + 0.05F, 1.0F, 1.0F, 1.0F, 1.0F);
+                int n = pts.size();
+                for (int i = 0; i < n; i++) {
+                    wallLight = lights.get(zone)[i];
+                    emitWallTiles(pose, vc, pts, ys, i, h);
+                }
+            }
+        });
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEX_SOLAR), (pose, vc) -> {
+            for (CorralZoneSavedData.CorralZone zone : zones) {
+                if (zone.pond() || zone.decorMode() || !zone.solarShield()) continue;
+                double[] ys = heights.get(zone);
+                wallLight = lights.get(zone)[0];
+                emitRoofTiles(pose, vc, zone, snappedPts.get(zone), ys, (float) zone.wallHeight() + 0.12F, 1.0F, 1.0F, 1.0F, 1.0F);
             }
         });
         // 3b. Soft coastal aqua water-barrier shimmer for ponds (no lime stripe)
@@ -344,7 +386,7 @@ public final class CorralZoneRenderer {
                     var b = pts.get((i + 1) % n);
                     float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
                     emitPondShimmerWall(pose, vc, (float) a.x(), (float) a.z(), (float) b.x(), (float) b.z(),
-                            ya + 0.34F, yb + 0.34F, ya + h, yb + h, lights.get(zone)[i]);
+                            ya + 0.34F, yb + 0.34F, ya + h, yb + h, lights.get(zone)[i], hasCollector(level, zone));
                 }
             }
         });
@@ -792,7 +834,8 @@ public final class CorralZoneRenderer {
                 for (int dz = -1; dz <= 1; dz++) {
                     net.minecraft.core.BlockPos check = new net.minecraft.core.BlockPos(px + dx, py, pz + dz);
                     var st = level.getBlockState(check);
-                    if (st.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock dzb && dzb.isThreeBlockTower()) {
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock dzb && dzb.isThreeBlockTower()
+                            && !dzb.mountsOutsidePost()) {
                         double cx = check.getX() + 0.5;
                         double cz = check.getZ() + 0.5;
                         double d2 = (cx - p.x()) * (cx - p.x()) + (cz - p.z()) * (cz - p.z());
@@ -804,6 +847,40 @@ public final class CorralZoneRenderer {
                 }
             }
             out.add(snapped);
+        }
+        // Devices mounted OUTSIDE a post (the twin-capsule Plort Collector, see CorralMount) hug the post with a clamp:
+        // that post is drawn at the centre of the block right behind the device. Each device claims only its nearest post.
+        java.util.Set<net.minecraft.core.BlockPos> seen = new java.util.HashSet<>();
+        for (int i = 0; i < raw.size(); i++) {
+            CorralZoneSavedData.Vertex2D p = raw.get(i);
+            int px = (int) Math.floor(p.x());
+            int py = (int) Math.ceil(ys[i] - 1e-4);
+            int pz = (int) Math.floor(p.z());
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dx = -2; dx <= 2; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        net.minecraft.core.BlockPos check = new net.minecraft.core.BlockPos(px + dx, py + dy, pz + dz);
+                        var st = level.getBlockState(check);
+                        if (!(st.getBlock() instanceof com.pryuan.mcslime.block.DynamicZoneBlock dzb) || !dzb.mountsOutsidePost()
+                                || st.getValue(com.pryuan.mcslime.block.DynamicZoneBlock.PART) != com.pryuan.mcslime.block.DynamicZoneBlock.TowerPart.LOWER
+                                || !seen.add(check)) {
+                            continue;
+                        }
+                        // one block straight behind; on a corner (diag) one block diagonally behind: the clamp is
+                        // modelled 1 block behind the device's centre, so the post is drawn 1 block back along its facing
+                        double[] o = com.pryuan.mcslime.block.DynamicZoneBlock.outward(st);
+                        double sx = check.getX() + 0.5 - o[0];
+                        double sz = check.getZ() + 0.5 - o[1];
+                        int best = -1;
+                        double bestD2 = 1.8 * 1.8;
+                        for (int k = 0; k < raw.size(); k++) {
+                            double d2 = (raw.get(k).x() - sx) * (raw.get(k).x() - sx) + (raw.get(k).z() - sz) * (raw.get(k).z() - sz);
+                            if (d2 < bestD2) { bestD2 = d2; best = k; }
+                        }
+                        if (best >= 0) out.set(best, new CorralZoneSavedData.Vertex2D(sx, sz));
+                    }
+                }
+            }
         }
         return out;
     }
@@ -830,51 +907,61 @@ public final class CorralZoneRenderer {
         }
     }
 
-    /** Air Net upgrade: a light-blue rope grid (1-block mesh) spanning the wall tops, following the terrain. */
-    private static void emitAirNet(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
-                                   List<CorralZoneSavedData.Vertex2D> pts, double[] ys, float lift) {
+    /**
+     * SR2 roof upgrades (air net, solar shield): one textured quad per block cell whose centre is inside the corral,
+     * its corners on the terrain-following roof height (wall top + lift). UV 0..1 per cell = 16 texels per block,
+     * and the tiles wrap, so the pattern runs on across cells (world aligned).
+     */
+    private static void emitRoofTiles(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
+                                      List<CorralZoneSavedData.Vertex2D> pts, double[] ys, float lift, float r, float g, float b, float a) {
         double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
         for (CorralZoneSavedData.Vertex2D p : pts) {
             minX = Math.min(minX, p.x()); maxX = Math.max(maxX, p.x());
             minZ = Math.min(minZ, p.z()); maxZ = Math.max(maxZ, p.z());
         }
-        float w = 0.05F;
-        for (double gx = Math.ceil(minX); gx <= maxX; gx += 1.0) {
-            for (double gz = Math.floor(minZ); gz < maxZ; gz += 0.5) {
-                if (CorralZoneSavedData.isInsideHorizontally(zone, gx, gz) && CorralZoneSavedData.isInsideHorizontally(zone, gx, gz + 0.5)) {
-                    float y0 = (float) CorralZoneSavedData.baseAt(zone, ys, gx, gz) + lift;
-                    float y1 = (float) CorralZoneSavedData.baseAt(zone, ys, gx, gz + 0.5) + lift;
-                    quad(pose, vc, (float) gx - w, y0, (float) gz, (float) gx + w, y0, (float) gz, (float) gx + w, y1, (float) gz + 0.5F,
-                            (float) gx - w, y1, (float) gz + 0.5F, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, wallLight);
-                }
-            }
-        }
-        lift += 0.02F;   // ropes along x sit just above the ropes along z, so the crossings don't z-fight
-        for (double gz = Math.ceil(minZ); gz <= maxZ; gz += 1.0) {
-            for (double gx = Math.floor(minX); gx < maxX; gx += 0.5) {
-                if (CorralZoneSavedData.isInsideHorizontally(zone, gx, gz) && CorralZoneSavedData.isInsideHorizontally(zone, gx + 0.5, gz)) {
-                    float y0 = (float) CorralZoneSavedData.baseAt(zone, ys, gx, gz) + lift;
-                    float y1 = (float) CorralZoneSavedData.baseAt(zone, ys, gx + 0.5, gz) + lift;
-                    quad(pose, vc, (float) gx, y0, (float) gz + w, (float) gx + 0.5F, y1, (float) gz + w, (float) gx + 0.5F, y1, (float) gz - w,
-                            (float) gx, y0, (float) gz - w, 0, 1, 1, 0, 0.75F, 0.92F, 1.0F, 0.75F, 0, 1, 0, wallLight);
-                }
+        for (int gx = (int) Math.floor(minX); gx < maxX; gx++) {
+            for (int gz = (int) Math.floor(minZ); gz < maxZ; gz++) {
+                if (!CorralZoneSavedData.isInsideHorizontally(zone, gx + 0.5, gz + 0.5)) continue;
+                float x0 = Math.max(gx, (float) minX), x1 = Math.min(gx + 1, (float) maxX);
+                float z0 = Math.max(gz, (float) minZ), z1 = Math.min(gz + 1, (float) maxZ);
+                float y00 = (float) CorralZoneSavedData.baseAt(zone, ys, x0, z0) + lift;
+                float y10 = (float) CorralZoneSavedData.baseAt(zone, ys, x1, z0) + lift;
+                float y11 = (float) CorralZoneSavedData.baseAt(zone, ys, x1, z1) + lift;
+                float y01 = (float) CorralZoneSavedData.baseAt(zone, ys, x0, z1) + lift;
+                quad(pose, vc, x0, y00, z0, x0, y01, z1, x1, y11, z1, x1, y10, z0,
+                        x0 - gx, z0 - gz, x1 - gx, z1 - gz, r, g, b, a, 0, 1, 0, wallLight);
             }
         }
     }
 
-    /** Solar Shield upgrade: a warm translucent canopy resting on every wall top, peaking over the middle. */
-    private static void emitSolarRoof(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
-                                      List<CorralZoneSavedData.Vertex2D> pts, double[] ys, float lift) {
+    /** Air net film on one wall (SR2 shows the honeycomb on the sides too): 1x1-block tiles, nudged 0.02 inward. */
+    private static void emitWallTiles(PoseStack.Pose pose, VertexConsumer vc, List<CorralZoneSavedData.Vertex2D> pts,
+                                      double[] ys, int i, float h) {
+        int n = pts.size();
+        CorralZoneSavedData.Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
         double cx = 0, cz = 0;
         for (CorralZoneSavedData.Vertex2D p : pts) { cx += p.x(); cz += p.z(); }
-        cx /= pts.size(); cz /= pts.size();
-        float top = (float) CorralZoneSavedData.maxOf(ys) + lift + 0.6F;
-        int n = pts.size();
-        for (int i = 0; i < n; i++) {
-            CorralZoneSavedData.Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
-            float ya = (float) ys[i] + lift, yb = (float) ys[(i + 1) % n] + lift;
-            quad(pose, vc, (float) a.x(), ya, (float) a.z(), (float) b.x(), yb, (float) b.z(), (float) cx, top, (float) cz,
-                    (float) cx, top, (float) cz, 0, 1, 1, 0, 1.0F, 0.86F, 0.45F, 0.32F, 0, 1, 0, wallLight);
+        cx /= n; cz /= n;
+        double dx = b.x() - a.x(), dz = b.z() - a.z();
+        double len = Math.hypot(dx, dz);
+        if (len < 1e-4) return;
+        double nx = -dz / len, nz = dx / len;
+        double mx = (a.x() + b.x()) / 2 - cx, mz = (a.z() + b.z()) / 2 - cz;
+        if (nx * mx + nz * mz > 0) { nx = -nx; nz = -nz; }   // point inward
+        float ox = (float) (nx * 0.02), oz = (float) (nz * 0.02);
+        float ya = (float) ys[i], yb = (float) ys[(i + 1) % n];
+        int segs = (int) Math.ceil(len - 1e-4);
+        for (int s = 0; s < segs; s++) {
+            float t0 = (float) (s / len), t1 = (float) Math.min(1.0, (s + 1) / len);
+            float x0 = (float) (a.x() + dx * t0) + ox, z0 = (float) (a.z() + dz * t0) + oz;
+            float x1 = (float) (a.x() + dx * t1) + ox, z1 = (float) (a.z() + dz * t1) + oz;
+            float b0 = ya + (yb - ya) * t0, b1 = ya + (yb - ya) * t1;
+            float u1 = (float) ((t1 - t0) * len);
+            for (float k = 0; k < h - 1e-3F; k += 1.0F) {
+                float k1 = Math.min(h, k + 1.0F);
+                quad(pose, vc, x0, b0 + k, z0, x1, b1 + k, z1, x1, b1 + k1, z1, x0, b0 + k1, z0,
+                        0.0F, 1.0F, u1, 1.0F - (k1 - k), 1, 1, 1, 0.55F, (float) nx, 0, (float) nz, wallLight);
+            }
         }
     }
 
@@ -1169,7 +1256,7 @@ public final class CorralZoneRenderer {
                 sA, sB, tA, tB, IncineratorRenderer.top(region), t, t, t, 1, 0, 1, 0, light);
         float[][] nrm = {{-vx, -vz}, {ux, uz}, {vx, vz}, {-ux, -uz}};
         float h = y1 - y0;
-        boolean unfold = (region == R_STONE);
+        boolean unfold = isStone(region);
         // Each side face shares the EXACT same U coordinates as the Top face edge it meets, and unfolds V smoothly over the 90-degree bevel
         float[] s0Arr = {sA, tA, sB, tB};
         float[] s1Arr = {sB, tB, sA, tA};
@@ -1183,16 +1270,79 @@ public final class CorralZoneRenderer {
         }
     }
 
-    /** SR2 coop nest: wooden stump ring, straw bed, two eggs (local, origin on the ground at the coop middle). */
-    private static void emitNest(PoseStack.Pose pose, VertexConsumer vc, int l) {
-        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0, 0.55F, 0.50F, 0.24F, R_WOOD, 1, 1, 1, l, false);
-        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0.24F, 0.50F, 0.44F, 0.09F, R_STRAW, 1, 1, 1, l, false);
-        IncineratorRenderer.disc(pose, vc, 0.30F, 0.45F, true, R_STRAW, 0.92F, l);
-        float[][] eggs = {{-0.13F, 0.05F}, {0.14F, -0.07F}};
-        for (float[] e : eggs) {
-            IncineratorRenderer.cylinderAt(pose, vc, e[0], e[1], 0.30F, 0.075F, 0.09F, 0.07F, R_WHITE, 1.0F, 0.98F, 0.92F, l, false);
-            IncineratorRenderer.domeAt(pose, vc, e[0], e[1], 0.37F, 0.09F, R_WHITE, l);
+    static boolean isStone(int region) { return region == R_STONE || region == R_STONE_B || region == R_STONE_C; }
+
+    /**
+     * Vanilla-style face shade from a WORLD normal: top 1.0, north/south 0.8, east/west 0.6, bottom 0.5, blended for
+     * slanted faces. 使用者 2026-12-10：「亮面在哪暗面在哪也可以修一下」→ stones and pump use this instead of the flat 0.92.
+     */
+    static float worldShade(float nx, float ny, float nz) {
+        float hl = nx * nx + nz * nz;
+        float side = hl < 1e-6F ? 0.7F : 0.6F + 0.2F * (nz * nz / hl);
+        return ny >= 0 ? side + (1.0F - side) * ny : side + (0.5F - side) * -ny;
+    }
+
+    /**
+     * One rim slab: an oriented body with a 0.05-block inset cap on top (the step reads as a bevel, so each stone is a
+     * separate rounded slab, as in SR2), shaded per face with {@link #worldShade}. The texture variant, a UV offset and
+     * a small tint all come from the stone's hash, so neighbouring stones never repeat the same pixels.
+     */
+    private static void slab(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float y0, float y1, float ux, float uz,
+                             float hl, float hw, int hash, float bright, int light) {
+        int region = STONE_VARIANTS[Math.floorMod(hash, 3)];
+        float[] tint = STONE_TINTS[Math.floorMod(hash / 3, 3)];
+        float so = Math.floorMod(hash * 7, 16) / 16.0F, to = Math.floorMod(hash * 11 + 5, 16) / 16.0F;
+        float r = tint[0] * bright, g = tint[1] * bright, b = tint[2] * bright;
+        float cap = Math.min(0.06F, (y1 - y0) * 0.3F), inset = 0.05F;
+        shadedObox(pose, vc, cx, cz, y0, y1 - cap, ux, uz, hl, hw, region, r, g, b, so, to, light);
+        shadedObox(pose, vc, cx, cz, y1 - cap, y1, ux, uz, Math.max(0.04F, hl - inset), Math.max(0.04F, hw - inset),
+                region, r, g, b, so, to, light);
+    }
+
+    /** {@link #obox} with world-normal face shading, a tint colour and a UV offset (s/t in blocks); same unfolded UV. */
+    private static void shadedObox(PoseStack.Pose pose, VertexConsumer vc, float cx, float cz, float y0, float y1, float ux, float uz,
+                                   float hl, float hw, int region, float r, float g, float b, float so, float to, int light) {
+        float vx = -uz, vz = ux;
+        float[][] p = {
+                {cx - ux * hl - vx * hw, cz - uz * hl - vz * hw}, {cx + ux * hl - vx * hw, cz + uz * hl - vz * hw},
+                {cx + ux * hl + vx * hw, cz + uz * hl + vz * hw}, {cx - ux * hl + vx * hw, cz - uz * hl + vz * hw}};
+        float along = cx * ux + cz * uz + so;
+        float sA = along - hl, sB = along + hl;
+        float tA = 0.5F - hw + to, tB = 0.5F + hw + to;
+        IncineratorRenderer.dqRaw(pose, vc, new float[]{p[0][0], y1, p[0][1]}, new float[]{p[1][0], y1, p[1][1]},
+                new float[]{p[2][0], y1, p[2][1]}, new float[]{p[3][0], y1, p[3][1]},
+                sA, sB, tA, tB, IncineratorRenderer.top(region), r, g, b, 1, 0, 1, 0, light);
+        float[][] nrm = {{-vx, -vz}, {ux, uz}, {vx, vz}, {-ux, -uz}};
+        float h = y1 - y0;
+        float[] s0Arr = {sA, tA, sB, tB};
+        float[] s1Arr = {sB, tB, sA, tA};
+        float[] vBot = {tA - h, sB + h, tB + h, sA - h};
+        float[] vTop = {tA, sB, tB, sA};
+        for (int i = 0; i < 4; i++) {
+            float[] a = p[i], bb = p[(i + 1) % 4];
+            float sh = worldShade(nrm[i][0], 0, nrm[i][1]);
+            IncineratorRenderer.dqRaw(pose, vc, new float[]{a[0], y0, a[1]}, new float[]{bb[0], y0, bb[1]}, new float[]{bb[0], y1, bb[1]},
+                    new float[]{a[0], y1, a[1]}, s0Arr[i], s1Arr[i], vBot[i], vTop[i],
+                    region, r * sh, g * sh, b * sh, 1, nrm[i][0], 0, nrm[i][1], light);
         }
+    }
+
+    /**
+     * SR2 coop nest (fandom_SR2CoopDefault.jpg): a shallow woven straw bowl flaring outwards, a lighter rolled rim,
+     * a darker hollow, and a ring of fallen red-brown leaves on the ground around it (local, origin on the ground at the
+     * coop middle). 使用者 2026-12-10 GOAL G2：照 SR2 重做雞窩（原本是木樁圈＋兩顆蛋）。
+     */
+    private static void emitNest(PoseStack.Pose pose, VertexConsumer vc, int l) {
+        for (int k = 0; k < 7; k++) {                                                        // leaf litter ring
+            double ang = k * (Math.PI * 2 / 7) + 0.4;
+            float d = 0.62F + (k % 3) * 0.10F;
+            emitFlatRegionQuad(pose, vc, (float) Math.cos(ang) * d, 0.012F + k * 0.0015F, (float) Math.sin(ang) * d,
+                    0.5F, (float) ang * 1.7F, R_LEAF, 1, 1, 1, 1, l);
+        }
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0, 0.40F, 0.52F, 0.14F, R_STRAW, 0.92F, 0.90F, 0.86F, l, false);   // bowl, flaring
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0.14F, 0.56F, 0.52F, 0.08F, R_STRAW, 1.0F, 0.98F, 0.94F, l, false); // rolled rim
+        IncineratorRenderer.disc(pose, vc, 0.22F, 0.52F, true, R_STRAW, 1.0F, l);                                         // rim top
+        IncineratorRenderer.disc(pose, vc, 0.225F, 0.40F, true, R_STRAW, 0.80F, l);                                       // hollow (darker)
     }
 
     /**
@@ -1257,64 +1407,81 @@ public final class CorralZoneRenderer {
         }
     }
 
-    /** SR2 Vitamizer standing on the coop fence: white twin capsules, central spine, glowing disc, dome cap. */
-    private static void emitVitamizer(PoseStack.Pose pose, VertexConsumer vc, int l) {
-        rbox(pose, vc, -0.46F, 0, -0.32F, 0.46F, 0.14F, 0.32F, R_WHITE, 0.88F, 0.90F, 0.94F, l);
-        rbox(pose, vc, -0.11F, 0.14F, -0.11F, 0.11F, 1.96F, 0.11F, R_WHITE, 0.84F, 0.86F, 0.90F, l);
-        for (int s = -1; s <= 1; s += 2) {
-            float sx = s * 0.22F;
-            IncineratorRenderer.cylinderAt(pose, vc, sx, 0, 0.14F, 0.15F, 0.15F, 0.58F, R_WHITE, 1, 1, 1, l, false);
-            IncineratorRenderer.domeAt(pose, vc, sx, 0, 0.72F, 0.15F, R_WHITE, l);
-            IncineratorRenderer.cylinderAt(pose, vc, sx, 0, 1.30F, 0.15F, 0.15F, 0.52F, R_WHITE, 1, 1, 1, l, false);
-            IncineratorRenderer.domeAt(pose, vc, sx, 0, 1.82F, 0.15F, R_WHITE, l);
+    /**
+     * SR2 Vitamizer (fandom_CoopFullUpgradesSR2.jpg, front-left): a tall blue tank with two dark straps on a dark
+     * plinth and white foot, a white collar and rounded white cap with a lime light ring, and a lime window strip.
+     * 使用者 2026-12-10 GOAL G2：原本是白色雙膠囊＋圓盤，改成 SR2 的藍色綁帶儲槽。
+     */
+    private static void emitVitamizer(PoseStack.Pose pose, VertexConsumer vc, int l, float yaw) {
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0, 0.38F, 0.36F, 0.10F, R_WHITE, 0.97F, 0.98F, 1.0F, l, false);  // white foot
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0.10F, 0.30F, 0.30F, 0.14F, R_NAVY, 1, 1, 1, l, false);          // dark plinth
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 0.24F, 0.28F, 0.28F, 1.38F, R_BLUE, 1, 1, 1, l, false);          // tank
+        for (float sy : new float[]{0.58F, 1.08F}) {                                                                   // straps
+            IncineratorRenderer.cylinderAt(pose, vc, 0, 0, sy, 0.295F, 0.295F, 0.09F, R_NAVY, 1, 1, 1, l, false);
         }
-        rbox(pose, vc, -0.37F, 0.70F, -0.20F, 0.37F, 1.30F, 0.20F, R_WHITE, 0.96F, 0.97F, 1.0F, l);   // disc housing
-        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.96F, 0.25F, 0.25F, 0.13F, R_BLUE, 1, 1, 1, l, false);
-        IncineratorRenderer.domeAt(pose, vc, 0, 0, 2.14F, 0.25F, R_WHITE, l);
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.62F, 0.31F, 0.31F, 0.08F, R_WHITE, 0.97F, 0.98F, 1.0F, l, false); // collar
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.76F, 0.29F, 0.29F, 0.06F, R_WHITE, 0.97F, 0.98F, 1.0F, l, false); // cap rim
+        IncineratorRenderer.domeAt(pose, vc, 0, 0, 1.82F, 0.29F, R_WHITE, l);
     }
 
     private static void emitVitamizerGlow(PoseStack.Pose pose, VertexConsumer vc, float animT) {
         float p = 0.85F + 0.15F * (float) Math.sin(animT * 2.5F);
-        for (int s = -1; s <= 1; s += 2) {
-            float sx = s * 0.22F;
-            for (int f = -1; f <= 1; f += 2) {   // lamp strips on both faces of each capsule
-                fquad(pose, vc, sx - 0.045F, sx + 0.045F, 0.22F, 0.68F, f * 0.152F, R_LAMP, 1, 1, 1, 1, f, FULL_BRIGHT);
-                fquad(pose, vc, sx - 0.045F, sx + 0.045F, 1.36F, 1.78F, f * 0.152F, R_LAMP, 1, 1, 1, 1, f, FULL_BRIGHT);
-            }
+        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.70F, 0.302F, 0.302F, 0.06F, R_LAMP, 0.80F * p, 1.0F * p, 0.42F * p, FULL_BRIGHT, false);
+        for (int f = -1; f <= 1; f += 2) {                                                                             // window strip, front and back
+            fquad(pose, vc, -0.05F, 0.05F, 0.70F, 1.02F, f * 0.287F, R_LAMP, 0.80F * p, 1.0F * p, 0.42F * p, 1, f, FULL_BRIGHT);
         }
-        for (int f = -1; f <= 1; f += 2) {   // the vita-ray disc, front and back
-            fquad(pose, vc, -0.29F, 0.29F, 0.77F, 1.23F, f * 0.205F, R_LAMP, p, p, p * 0.92F, 1, f, FULL_BRIGHT);
-            fquad(pose, vc, -0.20F, 0.20F, 0.84F, 1.16F, f * 0.207F, R_LAMP, 1, 1, 1, 1, f, FULL_BRIGHT);
-        }
-        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 2.09F, 0.255F, 0.255F, 0.05F, R_LAMP, 1, 1, 1, FULL_BRIGHT, false);
     }
 
-    /** SR2 Elder Collector on the coop fence: white side panels, blue-framed screen, fan, dome cap. */
-    private static void emitElderCollector(PoseStack.Pose pose, VertexConsumer vc, int l) {
-        rbox(pose, vc, -0.40F, 0, -0.22F, 0.40F, 1.50F, 0.08F, R_WHITE, 0.82F, 0.84F, 0.88F, l);
-        for (int s = -1; s <= 1; s += 2) {
+    /**
+     * SR2 Elder Collector (fandom_CoopFullUpgradesSR2.jpg, back-left): two white pillars with rounded tops framing a
+     * blue-rimmed screen (the chicken TV), a white top bar, and a round lens below with a spinning lime glow.
+     * 使用者 2026-12-10 GOAL G2：拿掉頂上的圓頂，下方方形風扇改成圓形鏡頭，每面依世界法線打光。
+     */
+    private static void emitElderCollector(PoseStack.Pose pose, VertexConsumer vc, int l, float yaw) {
+        sbox(pose, vc, -0.40F, 0, -0.22F, 0.40F, 1.50F, 0.08F, R_WHITE, 0.86F, 0.88F, 0.92F, yaw, l);                  // back panel
+        for (int s = -1; s <= 1; s += 2) {                                                                              // side pillars
             float x0 = s < 0 ? -0.58F : 0.38F, x1 = s < 0 ? -0.38F : 0.58F;
-            rbox(pose, vc, x0, 0, -0.24F, x1, 1.70F, 0.22F, R_WHITE, 1, 1, 1, l);
+            sbox(pose, vc, x0, 0, -0.24F, x1, 1.62F, 0.22F, R_WHITE, 1, 1, 1, yaw, l);
+            IncineratorRenderer.cylinderAt(pose, vc, (x0 + x1) * 0.5F, -0.01F, 1.62F, 0.10F, 0.10F, 0.04F, R_WHITE, 1, 1, 1, l, false);
+            IncineratorRenderer.domeAt(pose, vc, (x0 + x1) * 0.5F, -0.01F, 1.66F, 0.10F, R_WHITE, l);
         }
-        rbox(pose, vc, -0.42F, 0.60F, 0.08F, 0.42F, 1.40F, 0.17F, R_BLUE, 1, 1, 1, l);
-        rbox(pose, vc, -0.21F, 0.10F, 0.08F, 0.21F, 0.52F, 0.14F, R_NAVY, 1, 1, 1, l);
-        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.50F, 0.23F, 0.23F, 0.12F, R_BLUE, 1, 1, 1, l, false);
-        IncineratorRenderer.domeAt(pose, vc, 0, 0, 1.67F, 0.23F, R_WHITE, l);
+        sbox(pose, vc, -0.40F, 1.42F, -0.18F, 0.40F, 1.56F, 0.12F, R_WHITE, 1, 1, 1, yaw, l);                         // top bar
+        sbox(pose, vc, -0.42F, 0.60F, 0.08F, 0.42F, 1.40F, 0.17F, R_BLUE, 1, 1, 1, yaw, l);                            // screen frame
+        zDisc(pose, vc, 0, 0.31F, 0.09F, 0.21F, top(R_WHITE), 1.0F, l);                                                // lens ring
+        zDisc(pose, vc, 0, 0.31F, 0.10F, 0.15F, top(R_NAVY), 1.0F, l);                                                 // lens
+    }
+
+    /** Flat 12-gon facing +Z at depth z (centre cx, cy), UV planar in blocks. */
+    private static void zDisc(PoseStack.Pose pose, VertexConsumer vc, float cx, float cy, float z, float rad, int region, float tint, int l) {
+        int n = 12;
+        for (int k = 0; k < n; k++) {
+            double a0 = k * 2 * Math.PI / n, a1 = (k + 1) * 2 * Math.PI / n;
+            float x0 = cx + rad * (float) Math.cos(a0), y0 = cy + rad * (float) Math.sin(a0);
+            float x1 = cx + rad * (float) Math.cos(a1), y1 = cy + rad * (float) Math.sin(a1);
+            IncineratorRenderer.dqRaw(pose, vc, v(cx, cy, z), v(x0, y0, z), v(x1, y1, z), v(cx, cy, z),
+                    0.5F, 0.5F + rad, 0.5F, 0.5F + rad, region, tint, tint, tint, 1, 0, 0, 1, l);
+        }
     }
 
     private static void emitElderCollectorGlow(PoseStack.Pose pose, VertexConsumer vc, int stored, float animT) {
-        float spin = 0.75F + 0.25F * (float) Math.sin(animT * 6.0F);
-        fquad(pose, vc, -0.14F, 0.14F, 0.17F, 0.45F, 0.145F, R_LAMP, 0.55F * spin, 1.0F * spin, 0.30F * spin, 1, 1, FULL_BRIGHT);
-        for (int s = -1; s <= 1; s += 2) {
+        float spin = animT * 3.0F;
+        for (int k = 0; k < 3; k++) {                                                                                  // spinning lime vanes in the lens
+            double a = spin + k * (Math.PI * 2 / 3);
+            float c = (float) Math.cos(a), s = (float) Math.sin(a), w = 0.025F, r0 = 0.03F, r1 = 0.13F;
+            float px = -s * w, py = c * w;
+            IncineratorRenderer.dqRaw(pose, vc, v(c * r0 - px, 0.31F + s * r0 - py, 0.105F), v(c * r1 - px, 0.31F + s * r1 - py, 0.105F),
+                    v(c * r1 + px, 0.31F + s * r1 + py, 0.105F), v(c * r0 + px, 0.31F + s * r0 + py, 0.105F),
+                    0.4F, 0.5F, 0.4F, 0.5F, R_LAMP, 0.62F, 1.0F, 0.35F, 1, 0, 0, 1, FULL_BRIGHT);
+        }
+        for (int s = -1; s <= 1; s += 2) {                                                                             // lime strips on the pillars
             float cx = s * 0.48F;
-            fquad(pose, vc, cx - 0.03F, cx + 0.03F, 0.20F, 1.55F, 0.225F, R_LAMP, 1, 1, 1, 1, 1, FULL_BRIGHT);
+            fquad(pose, vc, cx - 0.03F, cx + 0.03F, 0.20F, 1.40F, 0.225F, R_LAMP, 0.80F, 1.0F, 0.42F, 1, 1, FULL_BRIGHT);
         }
-        for (int k = 0; k < 4; k++) {   // one lamp per stored elder
+        for (int k = 0; k < 4; k++) {                                                                                  // one lamp per stored elder
             float lx = -0.27F + k * 0.18F;
-            boolean on = k < stored;   // an empty slot is a dim blue-grey lens, not a dark hole in the cap
-            fquad(pose, vc, lx - 0.05F, lx + 0.05F, 1.41F, 1.48F, 0.085F, R_LAMP, on ? 1 : 0.46F, on ? 1 : 0.52F, on ? 1 : 0.62F, 1, 1, FULL_BRIGHT);
+            boolean on = k < stored;
+            fquad(pose, vc, lx - 0.05F, lx + 0.05F, 1.45F, 1.52F, 0.125F, R_LAMP, on ? 1 : 0.46F, on ? 1 : 0.52F, on ? 1 : 0.62F, 1, 1, FULL_BRIGHT);
         }
-        IncineratorRenderer.cylinderAt(pose, vc, 0, 0, 1.62F, 0.235F, 0.235F, 0.05F, R_LAMP, 1, 1, 1, FULL_BRIGHT, false);
     }
 
     /** The animated TV picture (one 16x16 frame of the strip), square, inside the blue frame. */
@@ -1338,7 +1505,8 @@ public final class CorralZoneRenderer {
      * plus sleek white outer curb & corner pads. Automatically yields any rim stone where the player places blocks!
      */
     private static void emitPondRim(PoseStack.Pose pose, VertexConsumer vc, net.minecraft.client.multiplayer.ClientLevel level,
-                                    CorralZoneSavedData.CorralZone zone, List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li) {
+                                    CorralZoneSavedData.CorralZone zone, List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li,
+                                    boolean collector) {
         int n = pts.size();
         for (int i = 0; i < n; i++) {
             var a = pts.get(i);
@@ -1365,19 +1533,81 @@ public final class CorralZoneRenderer {
                 float y = ya + (yb - ya) * t;
                 if (hasPlayerBlock(level, cx, y + 0.15F, cz)) continue;
                 float top = y + 0.27F + (h % 4) * 0.055F;
-                obox(pose, vc, cx, cz, y - 0.20F, top, ux, uz, len / segs * 0.52F + 0.05F, 0.32F + (h % 3) * 0.03F,
-                        R_STONE, 0.94F + (h % 3) * 0.03F, li[i]);
+                slab(pose, vc, cx, cz, y - 0.20F, top, ux, uz, len / segs * 0.52F + 0.05F, 0.32F + (h % 3) * 0.03F,
+                        h, 0.94F + (h % 3) * 0.03F, li[i]);
             }
 
-            // Corner SR2 white rounded anchor pad + two-tier cobblestone boulder (auto-yields if player decorates corner!)
+            // Corner SR2 white rounded anchor pad + two-tier slate boulder (auto-yields if player decorates corner!)
             float ax = (float) a.x(), az = (float) a.z();
             IncineratorRenderer.cylinderAt(pose, vc, ax - (-uz) * inSign * 0.16F, az - ux * inSign * 0.16F,
                     ya - 0.12F, 0.46F, 0.40F, 0.18F, R_WHITE, 0.96F, 0.97F, 1.0F, li[i], false);
+            // SR2: a small blue dome on each white corner foot, out past the corner (bisector of the two edges' outward normals)
+            var pv = pts.get((i - 1 + n) % n);
+            float pex = (float) (a.x() - pv.x()), pez = (float) (a.z() - pv.z());
+            float plen = (float) Math.max(1e-4, Math.hypot(pex, pez));
+            float pux = pex / plen, puz = pez / plen;
+            float pSign = ((-puz) * (float) (zone.midX() - pv.x()) + pux * (float) (zone.midZ() - pv.z())) >= 0 ? 1.0F : -1.0F;
+            float ox = -((-uz) * inSign + (-puz) * pSign), oz = -(ux * inSign + pux * pSign);
+            float olen = (float) Math.max(1e-4, Math.hypot(ox, oz));
+            float px = ax + ox / olen * 0.36F, pz = az + oz / olen * 0.36F;
+            if (collector) {
+                // SR2 pond + Plort Collector (fandom_SR2PondPlortCollector.jpg): a blue corner pillar with white collar
+                // and rounded white cap; its lime light strips are drawn unlit in emitPondPillarGlow
+                IncineratorRenderer.cylinderAt(pose, vc, px, pz, ya + 0.04F, 0.20F, 0.19F, 0.12F, R_WHITE, 0.97F, 0.98F, 1.0F, li[i], false);
+                IncineratorRenderer.cylinderAt(pose, vc, px, pz, ya + 0.16F, 0.15F, 0.15F, POND_PILLAR_H - 0.24F, R_BLUE, 1, 1, 1, li[i], false);
+                IncineratorRenderer.cylinderAt(pose, vc, px, pz, ya + POND_PILLAR_H - 0.08F, 0.18F, 0.18F, 0.08F, R_WHITE, 0.97F, 0.98F, 1.0F, li[i], false);
+                IncineratorRenderer.domeAt(pose, vc, px, pz, ya + POND_PILLAR_H, 0.17F, R_WHITE, li[i]);
+            } else {
+                IncineratorRenderer.domeAt(pose, vc, px, pz, ya + 0.06F, 0.12F, R_BLUE, li[i]);
+            }
             if (!hasPlayerBlock(level, ax + (-uz) * inSign * 0.12F, ya + 0.15F, az + ux * inSign * 0.12F)) {
-                obox(pose, vc, ax + (-uz) * inSign * 0.12F, az + ux * inSign * 0.12F,
-                        ya - 0.20F, ya + 0.42F, 0.7071F, 0.7071F, 0.36F, 0.36F, R_STONE, 0.99F, li[i]);
-                obox(pose, vc, ax + (-uz) * inSign * 0.16F, az + ux * inSign * 0.16F,
-                        ya + 0.38F, ya + 0.54F, 0.3827F, 0.9239F, 0.22F, 0.20F, R_STONE, 0.99F, li[i]);
+                int hc = Math.floorMod(i * 13 + zone.id().hashCode(), 97);
+                slab(pose, vc, ax + (-uz) * inSign * 0.12F, az + ux * inSign * 0.12F,
+                        ya - 0.20F, ya + 0.42F, 0.7071F, 0.7071F, 0.36F, 0.36F, hc, 0.99F, li[i]);
+                slab(pose, vc, ax + (-uz) * inSign * 0.16F, az + ux * inSign * 0.16F,
+                        ya + 0.38F, ya + 0.54F, 0.3827F, 0.9239F, 0.22F, 0.20F, hc + 1, 0.99F, li[i]);
+            }
+        }
+    }
+
+    /** Height of the pond corner pillars shown with a Plort Collector (above the corner's ground). */
+    private static final float POND_PILLAR_H = 1.30F;
+
+    /** Corner pillar position of pond corner i: out past the corner on the bisector of the two edges' outward normals. */
+    static float[] pondPillarAt(CorralZoneSavedData.CorralZone zone, List<CorralZoneSavedData.Vertex2D> pts, int i) {
+        int n = pts.size();
+        var a = pts.get(i);
+        var b = pts.get((i + 1) % n);
+        var pv = pts.get((i - 1 + n) % n);
+        float ux, uz, pux, puz;
+        float len = (float) Math.max(1e-4, Math.hypot(b.x() - a.x(), b.z() - a.z()));
+        ux = (float) (b.x() - a.x()) / len; uz = (float) (b.z() - a.z()) / len;
+        float plen = (float) Math.max(1e-4, Math.hypot(a.x() - pv.x(), a.z() - pv.z()));
+        pux = (float) (a.x() - pv.x()) / plen; puz = (float) (a.z() - pv.z()) / plen;
+        float inSign = ((-uz) * (float) (zone.midX() - a.x()) + ux * (float) (zone.midZ() - a.z())) >= 0 ? 1.0F : -1.0F;
+        float pSign = ((-puz) * (float) (zone.midX() - pv.x()) + pux * (float) (zone.midZ() - pv.z())) >= 0 ? 1.0F : -1.0F;
+        float ox = -((-uz) * inSign + (-puz) * pSign), oz = -(ux * inSign + pux * pSign);
+        float olen = (float) Math.max(1e-4, Math.hypot(ox, oz));
+        return new float[]{(float) a.x() + ox / olen * 0.36F, (float) a.z() + oz / olen * 0.36F, ox / olen, oz / olen};
+    }
+
+    /** The pond pillars' lime light strips (unlit, like the incinerator's collector rods): one on the outer and one on the inner face. */
+    private static void emitPondPillarGlow(PoseStack.Pose pose, VertexConsumer vc, CorralZoneSavedData.CorralZone zone,
+                                           List<CorralZoneSavedData.Vertex2D> pts, double[] ys) {
+        for (int i = 0; i < pts.size(); i++) {
+            float[] p = pondPillarAt(zone, pts, i);
+            float ya = (float) ys[i];
+            float y0 = ya + 0.42F, y1 = ya + POND_PILLAR_H - 0.16F;
+            for (int side = -1; side <= 1; side += 2) {
+                float nx = p[2] * side, nz = p[3] * side;
+                float fx = p[0] + nx * 0.155F, fz = p[1] + nz * 0.155F;
+                float tx = -nz * 0.045F, tz = nx * 0.045F;
+                for (int w = -1; w <= 1; w += 2) {
+                    float sw = 0.09F, s0 = IncineratorRenderer.centred(sw);
+                    IncineratorRenderer.dqRaw(pose, vc, new float[]{fx - tx, y0, fz - tz}, new float[]{fx + tx, y0, fz + tz},
+                            new float[]{fx + tx, y1, fz + tz}, new float[]{fx - tx, y1, fz - tz}, s0, s0 + sw, y0, y1,
+                            IncineratorRenderer.LIME, 1.0F, 1.0F, 1.0F, 1.0F, nx * w, 0, nz * w, FULL_BRIGHT);
+                }
             }
         }
     }
@@ -1407,7 +1637,10 @@ public final class CorralZoneRenderer {
 
     /** Subtle translucent coastal aqua shimmer above the pond rim (replaces green-topped corral glass). */
     private static void emitPondShimmerWall(PoseStack.Pose pose, VertexConsumer vc, float x0, float z0, float x1, float z1,
-                                            float y0a, float y0b, float y1a, float y1b, int light) {
+                                            float y0a, float y0b, float y1a, float y1b, int light, boolean lime) {
+        // with a Plort Collector the barrier turns SR2's green laser tint (like the corral's laser walls)
+        float br = lime ? 0.62F : 0.50F, bg = lime ? 1.00F : 0.88F, bb = lime ? 0.52F : 0.98F, ba = lime ? 0.30F : 0.22F;
+        float tr = lime ? 0.80F : 0.72F, tg = lime ? 1.00F : 0.96F, tb = lime ? 0.70F : 1.00F;
         float u0 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.25F;
         float u1 = IncineratorRenderer.u0(R_WHITE) + IncineratorRenderer.RW * 0.75F;
         float v0 = IncineratorRenderer.v0(R_WHITE) + IncineratorRenderer.RH * 0.25F;
@@ -1415,39 +1648,98 @@ public final class CorralZoneRenderer {
         for (int side = -1; side <= 1; side += 2) {
             float ax = side > 0 ? x0 : x1, az = side > 0 ? z0 : z1, ay0 = side > 0 ? y0a : y0b, ay1 = side > 0 ? y1a : y1b;
             float bx = side > 0 ? x1 : x0, bz = side > 0 ? z1 : z0, by0 = side > 0 ? y0b : y0a, by1 = side > 0 ? y1b : y1a;
-            vc.addVertex(pose, ax, ay0, az).setColor(0.50F, 0.88F, 0.98F, 0.22F).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-            vc.addVertex(pose, bx, by0, bz).setColor(0.50F, 0.88F, 0.98F, 0.22F).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-            vc.addVertex(pose, bx, by1, bz).setColor(0.72F, 0.96F, 1.00F, 0.08F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-            vc.addVertex(pose, ax, ay1, az).setColor(0.72F, 0.96F, 1.00F, 0.08F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, ax, ay0, az).setColor(br, bg, bb, ba).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, bx, by0, bz).setColor(br, bg, bb, ba).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, bx, by1, bz).setColor(tr, tg, tb, 0.08F).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+            vc.addVertex(pose, ax, ay1, az).setColor(tr, tg, tb, 0.08F).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
         }
     }
 
-    /** SR2 pond pump snug against the white curb & stone rim (local, +Z faces into the water). */
-    private static void emitPondPump(PoseStack.Pose pose, VertexConsumer vc, int l) {
-        // White mounting platform & side braces
-        rbox(pose, vc, -0.54F, 0.0F, -0.34F, 0.54F, 0.14F, 0.34F, R_WHITE, 0.95F, 0.96F, 0.99F, l);
+    /**
+     * SR2 pond pump (local, +Z faces into the water): a blue drum lying along the rim on a white plate with white
+     * cradles, end caps and hoops, vent slits on the outer side, and two dark pipes over the stones into the water.
+     * 使用者 2026-12-10 池塘照 SR2 重做：原本直立的方盒改成橫躺圓筒（fandom_SR2PondDefault.jpg）。
+     * 「幫浦的材質面也記得檢查連續性」→ the drum is a real 12-sided cylinder whose texture runs continuously around it
+     * (seam underneath, on the cradles) and along it; every face is shaded from its world normal (yaw = the device's turn).
+     */
+    private static void emitPondPump(PoseStack.Pose pose, VertexConsumer vc, int l, float yaw) {
+        float cy = 0.36F, cz = -0.04F, rad = 0.24F;
+        sbox(pose, vc, -0.58F, 0.0F, -0.32F, 0.58F, 0.10F, 0.22F, R_WHITE, 0.97F, 0.98F, 1.0F, yaw, l);          // base plate
+        for (int s = -1; s <= 1; s += 2) {                                                                       // cradles
+            float cx = s * 0.30F;
+            sbox(pose, vc, cx - 0.07F, 0.10F, -0.24F, cx + 0.07F, 0.20F, 0.16F, R_WHITE, 1, 1, 1, yaw, l);
+        }
+        xCylinder(pose, vc, -0.44F, 0.44F, cy, cz, rad, R_PUMP_DRUM, 1, 1, 1, yaw, l, true);                      // drum
         for (int s = -1; s <= 1; s += 2) {
-            float x0 = s < 0 ? -0.52F : 0.36F, x1 = s < 0 ? -0.36F : 0.52F;
-            rbox(pose, vc, x0, 0.14F, -0.30F, x1, 0.56F, 0.30F, R_WHITE, 1, 1, 1, l);
+            float x0 = s < 0 ? -0.52F : 0.44F, x1 = s < 0 ? -0.44F : 0.52F;
+            xCylinder(pose, vc, x0, x1, cy, cz, rad + 0.02F, top(R_WHITE), 0.97F, 0.98F, 1.0F, yaw, l, true);      // end caps
+            float hx = s * 0.30F;
+            xCylinder(pose, vc, hx - 0.035F, hx + 0.035F, cy, cz, rad + 0.012F, top(R_WHITE), 1, 1, 1, yaw, l, false); // hoops
         }
-        // Main ribbed SR2 blue pump drum + dark vent slats
-        rbox(pose, vc, -0.38F, 0.14F, -0.26F, 0.38F, 0.52F, 0.26F, R_BLUE, 1, 1, 1, l);
-        rbox(pose, vc, -0.30F, 0.52F, -0.20F, 0.30F, 0.60F, 0.20F, R_BLUE, 0.94F, 0.96F, 1.0F, l);
-        for (int rib = -1; rib <= 1; rib++) {
-            float rx = rib * 0.16F;
-            rbox(pose, vc, rx - 0.03F, 0.22F, -0.275F, rx + 0.03F, 0.46F, -0.255F, R_NAVY, 1, 1, 1, l);
+        for (int k = 0; k < 4; k++) {                                                                            // vent slits (outer side)
+            float sx = -0.20F + k * 0.08F;
+            sbox(pose, vc, sx - 0.02F, 0.28F, -0.29F, sx + 0.02F, 0.44F, -0.26F, R_NAVY, 1, 1, 1, yaw, l);
         }
-        // Twin dark intake pipes bridging cleanly across the stone rim into the pond water
-        for (int s = -1; s <= 1; s += 2) {
-            float px = s * 0.16F;
-            rbox(pose, vc, px - 0.055F, 0.20F, 0.24F, px + 0.055F, 0.32F, 0.78F, R_NAVY, 1, 1, 1, l);
-            rbox(pose, vc, px - 0.055F, -0.10F, 0.68F, px + 0.055F, 0.30F, 0.78F, R_NAVY, 0.90F, 0.92F, 0.96F, l);
+        for (int s = -1; s <= 1; s += 2) {                                                                       // pipes over the rim
+            float px = s * 0.14F;
+            sbox(pose, vc, px - 0.055F, 0.54F, -0.04F, px + 0.055F, 0.65F, 1.12F, R_NAVY, 1, 1, 1, yaw, l);
+            sbox(pose, vc, px - 0.055F, -0.16F, 1.01F, px + 0.055F, 0.54F, 1.12F, R_NAVY, 1, 1, 1, yaw, l);
         }
-        // Top pressure gauge dome + clean white spout nozzle pouring toward the pond
-        rbox(pose, vc, -0.075F, 0.38F, 0.24F, 0.075F, 0.50F, 0.90F, R_WHITE, 0.94F, 0.96F, 1.0F, l);
-        IncineratorRenderer.cylinderAt(pose, vc, 0, -0.02F, 0.58F, 0.13F, 0.11F, 0.16F, R_WHITE, 1, 1, 1, l, false);
-        IncineratorRenderer.domeAt(pose, vc, 0, -0.02F, 0.74F, 0.11F, R_BLUE, l);
+        sbox(pose, vc, 0.24F, 0.58F, -0.12F, 0.34F, 0.64F, -0.02F, R_WHITE, 1, 1, 1, yaw, l);                    // valve cap on top
     }
+
+    private static int top(int region) { return IncineratorRenderer.top(region); }
+
+    /** Turn a local normal by the device yaw (Matrix4f.rotateY) and shade it like a vanilla face. */
+    private static float yawShade(float nx, float ny, float nz, float yaw) {
+        float c = (float) Math.cos(yaw), s = (float) Math.sin(yaw);
+        return worldShade(nx * c + nz * s, ny, -nx * s + nz * c);
+    }
+
+    /** {@link IncineratorRenderer#box} (same world-aligned UV) with every face shaded from its turned normal. */
+    private static void sbox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
+                             int region, float r, float g, float b, float yaw, int l) {
+        int tr = top(region);
+        float sh;
+        IncineratorRenderer.dqRaw(pose, vc, v(x0, y1, z1), v(x1, y1, z1), v(x1, y1, z0), v(x0, y1, z0), x0, x1, -z1, -z0, tr, r, g, b, 1, 0, 1, 0, l);
+        sh = yawShade(0, 0, -1, yaw);
+        IncineratorRenderer.dqRaw(pose, vc, v(x1, y0, z0), v(x0, y0, z0), v(x0, y1, z0), v(x1, y1, z0), x1, x0, y0, y1, region, r * sh, g * sh, b * sh, 1, 0, 0, -1, l);
+        sh = yawShade(0, 0, 1, yaw);
+        IncineratorRenderer.dqRaw(pose, vc, v(x0, y0, z1), v(x1, y0, z1), v(x1, y1, z1), v(x0, y1, z1), x0, x1, y0, y1, region, r * sh, g * sh, b * sh, 1, 0, 0, 1, l);
+        sh = yawShade(-1, 0, 0, yaw);
+        IncineratorRenderer.dqRaw(pose, vc, v(x0, y0, z0), v(x0, y0, z1), v(x0, y1, z1), v(x0, y1, z0), z0, z1, y0, y1, region, r * sh, g * sh, b * sh, 1, -1, 0, 0, l);
+        sh = yawShade(1, 0, 0, yaw);
+        IncineratorRenderer.dqRaw(pose, vc, v(x1, y0, z1), v(x1, y0, z0), v(x1, y1, z0), v(x1, y1, z1), z1, z0, y0, y1, region, r * sh, g * sh, b * sh, 1, 1, 0, 0, l);
+    }
+
+    private static float[] v(float x, float y, float z) { return new float[]{x, y, z}; }
+
+    /**
+     * Cylinder lying along local X (12 facets). u runs along the axis (x in blocks) and v around it as arc length
+     * from the bottom, so the texture is continuous across every facet edge; the only seam sits underneath. Optional
+     * flat 12-gon ends. Each facet is shaded from its turned normal.
+     */
+    private static void xCylinder(PoseStack.Pose pose, VertexConsumer vc, float x0, float x1, float cy, float cz, float rad,
+                                  int region, float r, float g, float b, float yaw, int l, boolean ends) {
+        int n = 12;
+        for (int k = 0; k < n; k++) {
+            double a0 = k * 2 * Math.PI / n, a1 = (k + 1) * 2 * Math.PI / n, am = (a0 + a1) * 0.5;
+            float y0 = cy - rad * (float) Math.cos(a0), z0 = cz + rad * (float) Math.sin(a0);
+            float y1 = cy - rad * (float) Math.cos(a1), z1 = cz + rad * (float) Math.sin(a1);
+            float ny = -(float) Math.cos(am), nz = (float) Math.sin(am);
+            float sh = yawShade(0, ny, nz, yaw);
+            IncineratorRenderer.dqRaw(pose, vc, v(x0, y0, z0), v(x1, y0, z0), v(x1, y1, z1), v(x0, y1, z1),
+                    x0, x1, rad * (float) a0, rad * (float) a1, region, r * sh, g * sh, b * sh, 1, 0, ny, nz, l);
+            if (ends) {
+                for (int e = 0; e < 2; e++) {
+                    float x = e == 0 ? x0 : x1, nx = e == 0 ? -1 : 1, she = yawShade(nx, 0, 0, yaw);
+                    IncineratorRenderer.dqRaw(pose, vc, v(x, cy, cz), v(x, y0, z0), v(x, y1, z1), v(x, cy, cz),
+                            0, rad, 0, rad, region, r * she, g * she, b * she, 1, nx, 0, 0, l);
+                }
+            }
+        }
+    }
+
     /** Subtle low-profile corner pins + ground-hugging border strip used in Minimal Decor Mode across all corral types. */
     private static void emitMinimalBoundaryMarkers(PoseStack.Pose pose, VertexConsumer vc,
                                                    List<CorralZoneSavedData.Vertex2D> pts, double[] ys, int[] li) {

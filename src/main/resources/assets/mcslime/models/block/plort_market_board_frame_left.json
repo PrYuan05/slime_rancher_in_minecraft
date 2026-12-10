@@ -1,26 +1,44 @@
 {
   "textures": {
-    "tile": "mcslime:block/market_chalk_tile"
+    "frame": "mcslime:block/market_frame"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        0.98
+        1
       ],
       "to": [
         2,
         16,
-        1.08
+        2
       ],
       "faces": {
         "south": {
-          "texture": "#tile",
+          "texture": "#frame",
           "uv": [
             0,
             0,
             2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            14,
+            0,
+            15,
             16
           ]
         }

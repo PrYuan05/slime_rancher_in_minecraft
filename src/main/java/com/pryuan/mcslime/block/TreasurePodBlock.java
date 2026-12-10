@@ -119,6 +119,17 @@ public class TreasurePodBlock extends Block implements net.minecraft.world.level
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    /** SR2-style pod, a sphere (model treasure_pod.json, baked by build_ranch_towers.py): radius 7 px, centre y 8, on a 1 px foot. */
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+            Block.box(5.0, 0.0, 5.0, 11.0, 1.0, 11.0), Block.box(3.0, 1.0, 3.0, 13.0, 15.0, 13.0),
+            Block.box(1.0, 4.0, 4.0, 15.0, 12.0, 12.0), Block.box(4.0, 4.0, 1.0, 12.0, 12.0, 15.0));
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                                                BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        return SHAPE;
+    }
+
     @Override
     protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));

@@ -553,7 +553,7 @@ public final class McSlimeGameTests {
 
         // --- Silo
         BlockPos siloRel = new BlockPos(7, 1, 7);
-        helper.setBlock(siloRel, McSlimeBlocks.SILO.get());
+        com.pryuan.mcslime.block.SiloBlock.placeWhole(level, helper.absolutePos(siloRel), net.minecraft.core.Direction.NORTH, 1);
         if (!(level.getBlockEntity(helper.absolutePos(siloRel)) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) { helper.fail("silo block entity missing"); return; }
         if (silo.slotCount() != 3) { helper.fail("a new silo has 1 port = 3 slots"); return; }
         int in = silo.insert(new ItemStack(McSlimeItems.PINK_PLORT.get(), 64)) + silo.insert(new ItemStack(McSlimeItems.PINK_PLORT.get(), 64));
@@ -576,7 +576,7 @@ public final class McSlimeGameTests {
     private static void testSiloTransfer(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos siloRel = new BlockPos(4, 2, 4);
-        helper.setBlock(siloRel, McSlimeBlocks.SILO.get());
+        com.pryuan.mcslime.block.SiloBlock.placeWhole(level, helper.absolutePos(siloRel), net.minecraft.core.Direction.NORTH, 1);
         if (!(level.getBlockEntity(helper.absolutePos(siloRel)) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) { helper.fail("silo block entity missing"); return; }
         silo.insert(new ItemStack(McSlimeItems.PINK_PLORT.get(), 30));
         var cap = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, helper.absolutePos(siloRel), net.minecraft.core.Direction.UP);
@@ -595,12 +595,12 @@ public final class McSlimeGameTests {
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         if (!com.pryuan.mcslime.item.VacpackItem.pullFromSilo(level, player, silo)
                 || silo.countAt(0) != 40 - com.pryuan.mcslime.item.VacpackItem.SILO_PULL_PER_PULSE) { helper.fail("vacuum should pull plorts out of the silo"); return; }
-        // hoppers: one above feeds pogofruit in, one below pulls items out
-        helper.setBlock(siloRel.above(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState()
+        // hoppers: one on top of the 2-block silo feeds pogofruit in, one below pulls items out
+        helper.setBlock(siloRel.above(2), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.HopperBlock.FACING, net.minecraft.core.Direction.DOWN));
         helper.setBlock(siloRel.below(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.HopperBlock.FACING, net.minecraft.core.Direction.NORTH));
-        if (level.getBlockEntity(helper.absolutePos(siloRel.above())) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity top)
+        if (level.getBlockEntity(helper.absolutePos(siloRel.above(2))) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity top)
             top.setItem(0, new ItemStack(McSlimeItems.POGOFRUIT.get(), 3));
         helper.succeedWhen(() -> {
             boolean fruitIn = false;
@@ -756,7 +756,7 @@ public final class McSlimeGameTests {
         if (largo.isFeral()) { helper.fail("a fed Hunter Largo stays calm for a while"); return; }
         // Tabby: raids a silo for food
         BlockPos siloRel = new BlockPos(4, 2, 4);
-        helper.setBlock(siloRel, McSlimeBlocks.SILO.get());
+        com.pryuan.mcslime.block.SiloBlock.placeWhole(level, helper.absolutePos(siloRel), net.minecraft.core.Direction.NORTH, 1);
         if (!(level.getBlockEntity(helper.absolutePos(siloRel)) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo)) { helper.fail("no silo"); return; }
         silo.insert(new ItemStack(McSlimeItems.POGOFRUIT.get(), 10));
         for (var loose : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12.0D)))

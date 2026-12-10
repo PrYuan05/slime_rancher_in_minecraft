@@ -108,53 +108,10 @@ public final class McSlimeGadgetData {
             // 誘餌、水砲台：手做模型（docs/art_spec_v7/models/build_gadgets_c.py，工法 H，2026-12-09），這裡只指過去
             case "slime_bait" -> parentOnly("slime_bait_fruit_shell");   // 物品圖示用水果版
             case "hydro_turret" -> parentOnly("hydro_turret_shell");
-            case "teleporter" -> buildBlockModel("sr2_part_pink_glow", Map.of(
-                    "dark", "sr2_part_dark",
-                    "metal", "sr2_part_metal",
-                    "pink", "sr2_part_pink_glow"
-            ), List.of(
-                    box(1, 0, 2, 15, 2, 14, "dark"),
-                    box(2, 0, 1, 14, 2, 15, "dark"),
-                    box(5.5, 2, 1, 10.5, 4, 3.5, "metal"),
-                    box(1.5, 2, 10.5, 4.5, 4, 14, "metal"),
-                    box(11.5, 2, 10.5, 14.5, 4, 14, "metal"),
-                    box(3.5, 2, 3.5, 12.5, 3.5, 5, "pink"),
-                    box(3.5, 2, 11, 12.5, 3.5, 12.5, "pink"),
-                    box(3.5, 2, 5, 5, 3.5, 11, "pink"),
-                    box(11, 2, 5, 12.5, 3.5, 11, "pink"),
-                    box(5.5, 2.2, 5.5, 10.5, 3.2, 10.5, "pink")
-            ));
-            case "market_link" -> buildBlockModel("sr2_part_cream", Map.of(
-                    "base", "sr2_part_cream",
-                    "blue", "sr2_part_blue",
-                    "dark", "sr2_part_dark",
-                    "lime", "sr2_part_lime_glow"
-            ), List.of(
-                    box(1.5, 0, 1.5, 14.5, 2, 14.5, "base"),
-                    box(3, 2, 3, 13, 5, 13, "blue"),
-                    box(3.5, 5, 4, 12.5, 15.5, 12, "base"),
-                    box(5.5, 6, 3.2, 10.5, 10.5, 4, "dark"),
-                    box(6.5, 7, 2.8, 9.5, 9.5, 3.3, "lime"),
-                    box(5, 11.5, 3.3, 11, 14.5, 4, "dark"),
-                    box(4.4, 14.4, 3.5, 5.4, 15.2, 4.1, "lime"),
-                    box(10.6, 14.4, 3.5, 11.6, 15.2, 4.1, "lime")
-            ));
-            case "refinery_link" -> buildBlockModel("sr2_part_cream", Map.of(
-                    "base", "sr2_part_cream",
-                    "blue", "sr2_part_blue",
-                    "dark", "sr2_part_dark",
-                    "lime", "sr2_part_lime_glow"
-            ), List.of(
-                    box(1.5, 0, 1.5, 14.5, 2, 14.5, "base"),
-                    box(3, 2, 3, 13, 3.5, 13, "blue"),
-                    box(4.5, 3.5, 4.5, 11.5, 5, 11.5, "lime"),
-                    box(3.5, 5, 3.5, 12.5, 13.5, 12.5, "base"),
-                    box(5, 13.5, 5, 11, 14.8, 11, "base"),
-                    box(5, 6.5, 2.8, 11, 12, 3.6, "dark"),
-                    box(6.5, 8, 2.4, 9.5, 10.5, 2.9, "lime"),
-                    rotBox(3.5, 13.5, 7.2, 4.8, 16, 8.8, "lime", "z", 22.5, 4.1, 13.5, 8),
-                    rotBox(11.2, 13.5, 7.2, 12.5, 16, 8.8, "lime", "z", -22.5, 11.9, 13.5, 8)
-            ));
+            // 傳送器、市場連結、精煉廠連結：手做模型（docs/art_spec_v7/models/build_gadgets_g4.py，工法 H，2026-12-10 GOAL G4）
+            case "teleporter" -> parentOnly("teleporter_shell");
+            case "market_link" -> parentOnly("market_link_shell");
+            case "refinery_link" -> parentOnly("refinery_link_shell");
             default -> throw new IllegalArgumentException("Unknown gadget id: " + id);
         };
     }
