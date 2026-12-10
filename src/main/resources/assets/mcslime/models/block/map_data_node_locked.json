@@ -1,13 +1,6 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": true,
-  "textures": {
-    "particle": "mcslime:block/map_data_node_stone",
-    "stone": "mcslime:block/map_data_node_stone",
-    "base": "mcslime:block/map_data_node_stone_base",
-    "gold": "mcslime:block/map_data_node_gold",
-    "top": "mcslime:block/map_data_node_top_locked"
-  },
   "elements": [
     {
       "from": [
@@ -22,22 +15,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#base"
+          "uv": [
+            6.25,
+            7.25,
+            9.75,
+            8.0
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#base"
+          "uv": [
+            10.0,
+            7.25,
+            13.5,
+            8.0
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#base"
+          "uv": [
+            2.5,
+            7.25,
+            6.0,
+            8.0
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#base"
+          "uv": [
+            0.25,
+            9.25,
+            3.75,
+            10.0
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#stone"
+          "uv": [
+            4.0,
+            0.25,
+            7.5,
+            3.75
+          ],
+          "texture": "#0"
         },
         "down": {
-          "texture": "#stone"
+          "uv": [
+            0.25,
+            0.25,
+            3.75,
+            3.75
+          ],
+          "texture": "#0"
         }
       }
     },
@@ -54,22 +83,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#stone"
+          "uv": [
+            6.75,
+            10.25,
+            9.75,
+            10.75
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#stone"
+          "uv": [
+            10.0,
+            10.25,
+            13.0,
+            10.75
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#stone"
+          "uv": [
+            3.5,
+            10.25,
+            6.5,
+            10.75
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#stone"
+          "uv": [
+            0.25,
+            11.25,
+            3.25,
+            11.75
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#stone"
-        },
-        "down": {
-          "texture": "#stone"
+          "uv": [
+            7.75,
+            0.25,
+            10.75,
+            3.25
+          ],
+          "texture": "#0"
         }
       }
     },
@@ -86,22 +142,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#stone"
+          "uv": [
+            11.25,
+            4.0,
+            13.25,
+            5.75
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#stone"
+          "uv": [
+            13.5,
+            4.0,
+            15.5,
+            5.75
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#stone"
+          "uv": [
+            9.0,
+            4.0,
+            11.0,
+            5.75
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#stone"
-        },
-        "up": {
-          "texture": "#stone"
-        },
-        "down": {
-          "texture": "#stone"
+          "uv": [
+            0.25,
+            7.25,
+            2.25,
+            9.0
+          ],
+          "texture": "#0"
         }
       }
     },
@@ -118,22 +192,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#gold"
+          "uv": [
+            6.25,
+            11.25,
+            8.75,
+            11.5
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#gold"
+          "uv": [
+            9.0,
+            11.25,
+            11.5,
+            11.5
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#gold"
+          "uv": [
+            3.5,
+            11.25,
+            6.0,
+            11.5
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#gold"
+          "uv": [
+            11.75,
+            11.25,
+            14.25,
+            11.5
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#gold"
+          "uv": [
+            6.25,
+            4.0,
+            8.75,
+            6.5
+          ],
+          "texture": "#0"
         },
         "down": {
-          "texture": "#gold"
+          "uv": [
+            3.5,
+            4.0,
+            6.0,
+            6.5
+          ],
+          "texture": "#0"
         }
       }
     },
@@ -150,24 +260,64 @@
       ],
       "faces": {
         "north": {
-          "texture": "#stone"
+          "uv": [
+            7.25,
+            9.25,
+            10.25,
+            10.0
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#stone"
+          "uv": [
+            10.5,
+            9.25,
+            13.5,
+            10.0
+          ],
+          "texture": "#0"
         },
         "east": {
-          "texture": "#stone"
+          "uv": [
+            4.0,
+            9.25,
+            7.0,
+            10.0
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#stone"
+          "uv": [
+            0.25,
+            10.25,
+            3.25,
+            11.0
+          ],
+          "texture": "#0"
         },
         "up": {
-          "texture": "#top"
+          "uv": [
+            0.25,
+            4.0,
+            3.25,
+            7.0
+          ],
+          "texture": "#0"
         },
         "down": {
-          "texture": "#stone"
+          "uv": [
+            11.0,
+            0.25,
+            14.0,
+            3.25
+          ],
+          "texture": "#0"
         }
       }
     }
-  ]
+  ],
+  "textures": {
+    "0": "mcslime:block/map_data_node_shell_locked",
+    "particle": "mcslime:block/map_data_node_shell_locked"
+  }
 }
