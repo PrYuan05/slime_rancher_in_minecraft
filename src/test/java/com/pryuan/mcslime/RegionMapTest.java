@@ -57,15 +57,15 @@ class RegionMapTest {
             BufferedImage img = new BufferedImage(m, m, BufferedImage.TYPE_INT_ARGB);
             img.setRGB(0, 0, m, m, px, 0, m);
             java.util.Set<String> open = new java.util.HashSet<>(java.util.Arrays.asList(c).subList(1, c.length));
+            boolean[] covered = new boolean[MapNodeTracker.ALL_NODES.size()];
+            for (int k = 0; k < covered.length; k++)
+                covered[k] = !c[0].equals("all") && !open.contains(MapNodeTracker.ALL_NODES.get(k).id());
+            BufferedImage cover = new BufferedImage(m, m, BufferedImage.TYPE_INT_ARGB);
+            cover.setRGB(0, 0, m, m, com.pryuan.mcslime.client.map.RegionMapClient.paintCloudCover(puffs, covered), 0, m);
             var g = img.createGraphics();
-            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-            for (var p : puffs) {
-                String id = MapNodeTracker.ALL_NODES.get(p.node()).id();
-                if (c[0].equals("all") || open.contains(id)) continue;
-                int up = com.pryuan.mcslime.client.map.RegionMapClient.UP;
-                int s = Math.round(2 * p.r() * up);
-                g.drawImage(cloud, Math.round((p.x() - p.r()) * up), Math.round((p.y() - p.r()) * up), s, s, null);
-            }
+            g.drawImage(cover, 0, 0, null);
+            // one loose puff beside the cover, the look of a cloud breaking off while it clears
+            g.drawImage(cloud, 40, 40, 64, 64, null);
             g.dispose();
             javax.imageio.ImageIO.write(img, "png", new File("build/previews/region_map_client_" + c[0] + ".png"));
         }

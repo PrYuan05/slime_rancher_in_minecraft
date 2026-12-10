@@ -4,13 +4,14 @@ SR2 的地圖：扁平色塊、白色圓角框、青色標題膠囊、米白的�
 未揭開的地方蓋著一團團白色雲（上亮、右下帶淡紫陰影與一圈淡紫邊），玩家是粉紅圓點加白箭頭。
 
 輸出 textures/gui/map/：
-  cloud.png   64×64  雲團一顆（地圖上很多顆疊起來；下面的蓋住上面的，邊緣成一圈圈弧）
+  cloud.png   64×64  雲團一顆：雲散開時從整片雲裡分出來、被吹走的那些（整片雲由程式畫，配色相同）
   player.png  16×16  粉紅圓點＋白框＋朝上的白箭頭（畫面依玩家面向旋轉）
   node.png    16×16  已啟動的地圖資料節點：青色圓點、白框、小笑臉
   portal.png  16×16  已發現的傳送門：彩虹圓環、白心
   ranch.png   16×16  牧場／出生平台：粉紅屋頂、米白牆
   pill.png    16×16  白色圓（膠囊兩端與中段用它拉伸，顏色由程式著色）
   frame.png   32×32  白色圓角框（九宮格：四角 12 px）
+  zoom_bar.png 16×64 左下直立的縮放條（上「＋」下「－」，中間軌道；滑塊由程式畫）
 用法（worktree 根目錄）：python -I docs/art_spec_v7/ui/paint_region_map_icons.py
 """
 from pathlib import Path
@@ -46,12 +47,12 @@ def cloud():
     inside = d < 30.5
     # light from the top left: the puff's shade steps by how far toward the lower right a point lies
     t = ((x - c) * 0.55 + (y - c) * 0.85) / 30.0          # -1 top-left .. 1 bottom-right
-    a[inside] = rgba('#f6f2fb')
-    a[inside & (t > 0.15)] = rgba('#ebe5f4')
-    a[inside & (t > 0.45)] = rgba('#ddd5ec')
-    a[inside & (t < -0.45) & (d < 22)] = rgba('#fdfcff')
+    # the palette of the merged cover (RegionMapClient.paintCloudCover), so a puff breaking off the mass matches it
+    a[inside] = rgba('#eef2fa')
+    a[inside & (t > 0.35)] = rgba('#dce4f3')
+    a[inside & (t < -0.40) & (d < 22)] = rgba('#fbfcfe')
     rim = inside & (d >= 28.0) & (t > -0.1)
-    a[rim] = rgba('#c3b9dc')
+    a[rim] = rgba('#b4c2e0')
     save('cloud.png', a)
 
 
@@ -122,6 +123,24 @@ def pill():
     save('pill.png', a)
 
 
+def zoom_bar():
+    # SR2's upright zoom bar (left bottom): a cream capsule with a "+" cap, a "-" cap and a track; the knob is drawn by code
+    w, h = 16, 64
+    x, y = np.mgrid[0:h, 0:w][1] + 0.5, np.mgrid[0:h, 0:w][0] + 0.5
+    a = np.zeros((h, w, 4), np.uint8)
+    cy = np.clip(y, 8, h - 8)
+    body = np.hypot(x - 8, y - cy) < 7.6
+    a[body] = rgba('#f8f1dc')
+    a[body & ~(np.hypot(x - 8, y - cy) < 6.6)] = rgba('#d9cfb6')
+    for yc, fill in ((8, '#ff7fae'), (h - 8, '#ff7fae')):
+        a[np.hypot(x - 8, y - yc) < 5.2] = rgba(fill)
+    a[(np.abs(y - 8) < 0.8) & (np.abs(x - 8) < 3.2)] = rgba('#ffffff')
+    a[(np.abs(x - 8) < 0.8) & (np.abs(y - 8) < 3.2)] = rgba('#ffffff')
+    a[(np.abs(y - (h - 8)) < 0.8) & (np.abs(x - 8) < 3.2)] = rgba('#ffffff')
+    a[(np.abs(x - 8) < 1.2) & (y > 15) & (y < h - 15)] = rgba('#5b4a3c')
+    save('zoom_bar.png', a)
+
+
 def frame():
     # a 32 x 32 nine-slice: 12 px corners; a 4 px white border around a rounded window, transparent inside the window
     n = 32
@@ -147,4 +166,5 @@ if __name__ == '__main__':
     portal()
     ranch()
     pill()
+    zoom_bar()
     frame()

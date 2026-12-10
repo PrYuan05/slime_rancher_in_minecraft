@@ -57,6 +57,8 @@ public final class RegionMapClient {
     }
 
     public static void reset() {
+        COVERS.clear();
+        COVERS_BUSY.clear();
         islandReady = false;
         requested = false;
         raster = null;
@@ -110,6 +112,8 @@ public final class RegionMapClient {
             {0xe27bbd, 0xeb91ca, 0xf2a8d7, 0xf8c1e4},   // Starlight pink shore: pink
             {0xb4d5ea, 0xc7e2f2, 0xd9ecf7, 0xebf5fb}};  // Powderfall: white blue
     private static final int SEA = 0x1b5a84, SEA_WAVE = 0x2a6f9b, SHALLOW = 0x2f88b3, COAST = 0x123b58;
+    /** SR2's lavender shore rocks: a wavy rim of rounded rock just inside the coastline. */
+    private static final int ROCK = 0xb3a2d6, ROCK_LIGHT = 0xc8bbe6, ROCK_DARK = 0x9483bd;
     private static final int LAKE = 0x5cc4e6, LAKE_RIM = 0x3f9fc8, LAVA = 0xff6a2a, LAVA_RIM = 0xd8452a;
 
     /** The island map, {@link #UP} texels per map pixel, as ARGB (pure: the unit test renders previews from it). */
@@ -138,6 +142,9 @@ public final class RegionMapClient {
             cell[v * m + u] = best;
         }
         int[] dist = coastDistance(land, m);
+        boolean[] sea = new boolean[m * m];
+        for (int k = 0; k < sea.length; k++) sea[k] = !land[k];
+        int[] inland = coastDistance(sea, m);   // texels from each land texel to the sea
         int[] out = new int[m * m];
         for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) {
             int k = v * m + u;
@@ -156,10 +163,15 @@ public final class RegionMapClient {
                 byte b = r[cell[k]];
                 int zone = RegionMap.zone(b), band = RegionMap.band(b);
                 boolean edge = dist[k] == 0 && touchesSea(land, m, u, v);
+                // the rock rim swells and narrows along the shore, like SR2's piled round boulders
+                double wob = Math.sin(u * 0.23 + Math.sin(v * 0.11) * 2.0) * Math.sin(v * 0.19 + Math.sin(u * 0.13) * 2.0);
+                int rim = 4 + (int) Math.round(3.2 * (1 + wob));
+                int d = inland[k];
                 if (edge) c = COAST;
+                else if (d <= rim && !RegionMap.water(b)) c = d == rim ? ROCK_DARK : d <= 2 ? ROCK_LIGHT : ROCK;
                 else if (RegionMap.water(b)) {
-                    boolean rim = !sameFluid(r, n, cell, m, u, v, b);
-                    c = RegionMap.lava(b) ? (rim ? LAVA_RIM : LAVA) : (rim ? LAKE_RIM : LAKE);
+                    boolean shore = !sameFluid(r, n, cell, m, u, v, b);
+                    c = RegionMap.lava(b) ? (shore ? LAVA_RIM : LAVA) : (shore ? LAKE_RIM : LAKE);
                 } else {
                     c = ZONE[zone][band];
                     // contour line: a pixel above a lower band (to its right or below) gets a darker step
@@ -276,6 +288,74 @@ public final class RegionMapClient {
         }
         out.sort((a, b) -> Float.compare(a.y, b.y));
         return List.copyOf(out);
+    }
+
+    // SR2's cloud cover: one merged mass, white in the middle, a pale blue-grey step and a darker edge line, and a
+    // translucent blue halo around it (docs/collab/reference_sr2_map/sr2_walkthrough_map_fog_4657.jpg)
+    private static final int CLOUD_EDGE = 0xFFB4C2E0, CLOUD_STEP = 0xFFDCE4F3, CLOUD_MID = 0xFFEEF2FA, CLOUD_TOP = 0xFFFBFCFE;
+    private static final int HALO_NEAR = 0x7090B4DC, HALO_FAR = 0x3890B4DC;
+
+    /** The cloud cover over the given nodes' areas, as ARGB at {@link #UP} texels per map pixel (pure). */
+    public static int[] paintCloudCover(List<Puff> all, boolean[] covered) {
+        int m = RegionMap.SIZE * UP;
+        boolean[] mask = new boolean[m * m];
+        for (Puff p : all) {
+            if (!covered[p.node()]) continue;
+            float cx = p.x() * UP, cy = p.y() * UP, r = p.r() * UP * 0.92F;
+            int x0 = Math.max(0, (int) (cx - r)), x1 = Math.min(m - 1, (int) (cx + r));
+            int y0 = Math.max(0, (int) (cy - r)), y1 = Math.min(m - 1, (int) (cy + r));
+            for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
+                float dx = x + 0.5F - cx, dy = y + 0.5F - cy;
+                if (dx * dx + dy * dy <= r * r) mask[y * m + x] = true;
+            }
+        }
+        boolean[] open = new boolean[m * m];
+        for (int k = 0; k < open.length; k++) open[k] = !mask[k];
+        int[] in = coastDistance(open, m);    // depth inside the cloud
+        int[] out = coastDistance(mask, m);   // distance outside it
+        int[] px = new int[m * m];
+        for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) {
+            int k = v * m + u;
+            if (mask[k]) {
+                int d = in[k];
+                // soft brighter billows deep inside, from two crossing low-frequency waves
+                double billow = Math.sin(u * 0.045 + Math.sin(v * 0.031) * 2.4) + Math.sin(v * 0.052 + Math.sin(u * 0.027) * 2.1);
+                px[k] = d <= 2 ? CLOUD_EDGE : d <= 9 ? CLOUD_STEP : (d > 16 && billow > 0.55) ? CLOUD_TOP : CLOUD_MID;
+            } else {
+                int d = out[k];
+                px[k] = d <= 5 ? HALO_NEAR : d <= 10 ? HALO_FAR : 0;
+            }
+        }
+        return px;
+    }
+
+    private static final java.util.Map<String, Identifier> COVERS = new java.util.HashMap<>();
+    private static final Set<String> COVERS_BUSY = new HashSet<>();
+
+    /**
+     * The uploaded cloud cover over exactly these nodes, or null while it is painted in the background (the screen
+     * draws loose puffs meanwhile). Kept per node set, so the cover before and after a reveal are both at hand.
+     */
+    public static Identifier cloudCover(boolean[] covered) {
+        String key = java.util.Arrays.toString(covered);
+        Identifier have = COVERS.get(key);
+        if (have != null) return have;
+        if (!islandReady || !COVERS_BUSY.add(key)) return null;
+        List<Puff> p = puffs;
+        boolean[] c = covered.clone();
+        Identifier id = McSlimeMod.id("dynamic/region_map/clouds_" + Integer.toHexString(key.hashCode()));
+        net.minecraft.util.Util.backgroundExecutor().execute(() -> {
+            int[] px = paintCloudCover(p, c);
+            Minecraft.getInstance().execute(() -> {
+                int m = RegionMap.SIZE * UP;
+                NativeImage img = new NativeImage(m, m, false);
+                for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) img.setPixel(u, v, px[v * m + u]);
+                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, img));
+                COVERS.put(key, id);
+                COVERS_BUSY.remove(key);
+            });
+        });
+        return null;
     }
 
     private static long hash(long x) {

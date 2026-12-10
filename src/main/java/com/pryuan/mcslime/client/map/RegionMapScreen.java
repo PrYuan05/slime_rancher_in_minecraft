@@ -37,6 +37,7 @@ public class RegionMapScreen extends Screen {
     private static final Identifier RANCH = McSlimeMod.id("textures/gui/map/ranch.png");
     private static final Identifier PILL = McSlimeMod.id("textures/gui/map/pill.png");
     private static final Identifier FRAME = McSlimeMod.id("textures/gui/map/frame.png");
+    private static final Identifier ZOOM_BAR = McSlimeMod.id("textures/gui/map/zoom_bar.png");
 
     private static final int TEAL = 0xFF34BEC6, CREAM = 0xFFF8F1DC, INK = 0xFF5B4A3C, WHITE = 0xFFFFFFFF;
     /** Seconds: the wait before clouds clear, the spread of start times from the node outward, one puff's fade. */
@@ -130,6 +131,14 @@ public class RegionMapScreen extends Screen {
         }
         gui.disableScissor();
         nineSlice(gui, vx0, vy0, vx1, vy1);
+        if (ready && zoom > 0) {
+            // SR2's upright zoom bar: the knob slides up the track as the map zooms in
+            int bx = vx0 + 10, by = vy1 - 64 - 26;
+            gui.blit(RenderPipelines.GUI_TEXTURED, ZOOM_BAR, bx, by, 0.0F, 0.0F, 16, 64, 16, 64);
+            double f = Math.log(zoom / (fitZoom() * 0.9)) / Math.log(10 / 0.9);
+            int ky = (int) Math.round(by + 64 - 17 - Mth.clamp(f, 0, 1) * (64 - 34));
+            gui.blit(RenderPipelines.GUI_TEXTURED, PILL, bx + 3, ky - 5, 0.0F, 0.0F, 10, 10, 16, 16, 16, 16, TEAL);
+        }
 
         // title pill (top centre), region pill (bottom centre), node counter (bottom right), hints (bottom left)
         Component title = Component.translatable(labyrinth ? "screen.mcslime.region_map.labyrinth" : "screen.mcslime.region_map.island");
@@ -204,9 +213,26 @@ public class RegionMapScreen extends Screen {
     private void drawClouds(GuiGraphicsExtractor gui) {
         if (revealed == null) return;
         float t = (Util.getMillis() - openedAt) / 1000.0F;
+        int n = revealed.length;
+        // the merged cover: before the clearing starts it still hides the nodes about to clear; then those break
+        // up into loose puffs that blow away while the rest stays one mass
+        boolean[] after = new boolean[n], before = new boolean[n];
+        for (int k = 0; k < n; k++) {
+            after[k] = !revealed[k];
+            before[k] = !revealed[k] || clearing[k];
+        }
+        boolean waiting = t < CLEAR_WAIT;
+        Identifier cover = RegionMapClient.cloudCover(waiting ? before : after);
+        if (waiting) RegionMapClient.cloudCover(after);   // paint the after-cover early so the switch is seamless
+        if (cover != null) {
+            int x0 = (int) Math.round(sx(0)), y0 = (int) Math.round(sy(0));
+            int x1 = (int) Math.round(sx(mapSize())), y1 = (int) Math.round(sy(mapSize()));
+            gui.blit(cover, x0, y0, x1, y1, 0.0F, 1.0F, 0.0F, 1.0F);
+        }
         for (RegionMapClient.Puff p : RegionMapClient.puffs()) {
             int k = p.node();
             float scale = 1.0F, alpha = 1.0F, dx = 0, dy = 0;
+            if (cover != null && !(revealed[k] && clearing[k] && !waiting)) continue;   // inside the merged cover
             if (revealed[k]) {
                 if (!clearing[k]) continue;
                 float reach = Math.max(1.0F, clearReach[k]);
@@ -268,6 +294,13 @@ public class RegionMapScreen extends Screen {
             gui.pose().rotate((float) Math.toRadians(mc.player.getYRot() + 180.0F));
             gui.blit(RenderPipelines.GUI_TEXTURED, PLAYER, -8, -8, 0.0F, 0.0F, 16, 16, 16, 16);
             gui.pose().popMatrix();
+            // SR2's white corner brackets around the player (they do not turn)
+            int b = 11, l = 4;
+            for (int sxn = -1; sxn <= 1; sxn += 2) for (int syn = -1; syn <= 1; syn += 2) {
+                int cx = x + sxn * b, cy = y + syn * b;
+                gui.fill(Math.min(cx, cx - sxn * l), cy - (syn > 0 ? 1 : 0), Math.max(cx, cx - sxn * l) + 1, cy + (syn > 0 ? 1 : 2), WHITE);
+                gui.fill(cx - (sxn > 0 ? 1 : 0), Math.min(cy, cy - syn * l), cx + (sxn > 0 ? 1 : 2), Math.max(cy, cy - syn * l) + 1, WHITE);
+            }
         }
     }
 
