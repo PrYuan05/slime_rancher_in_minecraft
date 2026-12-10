@@ -1602,6 +1602,12 @@
       "mcslime:world/slimegate_crumble_02"
     ]
   },
+  "block.mcslime.portal_switch.activate": {
+    "subtitle": "subtitles.mcslime.portal_switch.activate",
+    "sounds": [
+      "mcslime:world/portal_switch_activate"
+    ]
+  },
   "block.mcslime.map_node.uncover": {
     "subtitle": "subtitles.mcslime.map_node.uncover",
     "sounds": [

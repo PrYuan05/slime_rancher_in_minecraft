@@ -183,6 +183,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
+            } else if ("review_portal_switch".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: the portal switch off, switching on, on
             } else if ("review_plort_door_big".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // review session: 5 x 5 / 3 x 3 plort doors sinking open
             } else if ("review_statue_feedback".equals(CAPTURE_STAGE)) {
@@ -335,6 +337,8 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
             tickStagePlortStatues(mc, server, t);
+        } else if ("review_portal_switch".equals(CAPTURE_STAGE)) {
+            tickStagePortalSwitch(mc, server, t);
         } else if ("review_plort_door_big".equals(CAPTURE_STAGE)) {
             tickStagePlortDoorBig(mc, server, t);
         } else if ("review_statue_feedback".equals(CAPTURE_STAGE)) {
@@ -8610,6 +8614,64 @@ public final class StageCaptureHelper {
 
     // review session: SR2 plort doors as big slabs (5 x 5 story caves, 3 x 3 labyrinth) set in a rock wall, then unlocked
     // so they shudder and grind down into the floor, MCSLIME_CAPTURE_STAGE=review_plort_door_big
+    // 材質 session：開關台（MCSLIME_CAPTURE_STAGE=review_portal_switch）。三座開關立在一格高的古石台上：
+    // 左＝未啟動、中＝拍啟動動畫、右＝已啟動。每種拍近照＋斜角；啟動中再拍一串連續畫面對照 SR2。
+    private static final int SW_X0 = -4, SW_X1 = 0, SW_X2 = 4;
+
+    /** Like {@link #rfrAim}, but (x, eyeY, z) is the eye: setCamera places the feet, 1.62 below it. */
+    private static void swAim(IntegratedServer server, double x, double eyeY, double z, double tx, double ty, double tz) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(ty - eyeY, Math.hypot(tx - x, tz - z)));
+        setCamera(server, x, eyeY - 1.62, z, yaw, pitch);
+    }
+
+    private static void tickStagePortalSwitch(Minecraft mc, IntegratedServer server, int t) {
+        int y = groundY;
+        double my = y + 1 + 22 / 16.0;   // the mirror's centre
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                var rock = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getValue(net.minecraft.resources.Identifier.parse("mcslime:sr2_soft_rock")).defaultBlockState();
+                var moss = net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+                for (int x = -7; x <= 7; x++) for (int z = -2; z <= 2; z++)
+                    level.setBlock(new BlockPos(x, y, z), (x * 7 + z * 3) % 5 == 0 ? moss : rock, 3);
+                var sw = com.pryuan.mcslime.registry.McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState();
+                level.setBlock(new BlockPos(SW_X0, y + 1, 0), sw, 3);
+                level.setBlock(new BlockPos(SW_X1, y + 1, 0), sw, 3);
+                level.setBlock(new BlockPos(SW_X2, y + 1, 0), sw.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, true), 3);
+            });
+            swAim(server, 0.5, y + 4.2, 9.5, 0.5, my - 0.6, 0.5);
+        } else if (t == 70) {
+            grab(mc, "switch_01_group.png");
+            swAim(server, SW_X0 + 0.5, my + 0.2, 3.2, SW_X0 + 0.5, my - 0.3, 0.5);
+        } else if (t == 86) {
+            grab(mc, "switch_02_off_close.png");
+            swAim(server, SW_X0 + 3.0, my + 1.0, 2.9, SW_X0 + 0.5, my - 0.4, 0.5);
+        } else if (t == 102) {
+            grab(mc, "switch_03_off_angle.png");
+            swAim(server, SW_X2 + 0.5, my + 0.2, 3.2, SW_X2 + 0.5, my - 0.3, 0.5);
+        } else if (t == 118) {
+            grab(mc, "switch_04_on_close.png");
+            swAim(server, SW_X2 - 2.0, my + 1.0, 2.9, SW_X2 + 0.5, my - 0.4, 0.5);
+        } else if (t == 134) {
+            grab(mc, "switch_05_on_angle.png");
+            swAim(server, SW_X1 + 0.5, my + 0.4, 3.6, SW_X1 + 0.5, my - 0.3, 0.5);
+        } else if (t == 150) {
+            server.execute(() -> com.pryuan.mcslime.block.PortalSwitchBlock.activate(server.overworld(), new BlockPos(SW_X1, y + 1, 0)));
+        } else if (t == 154 || t == 159 || t == 165 || t == 172 || t == 181 || t == 200) {
+            grab(mc, "switch_06_activating_t" + String.format("%02d", t - 150) + ".png");
+            if (t == 200) swAim(server, SW_X1 + 3.0, my + 1.0, 3.0, SW_X1 + 0.5, my - 0.4, 0.5);
+        } else if (t == 216) {
+            if (mc.level != null && mc.level.getBlockEntity(new BlockPos(SW_X1, y + 1, 0)) instanceof com.pryuan.mcslime.block.PortalSwitchBlockEntity be) be.replay();
+        } else if (t == 226) {
+            grab(mc, "switch_07_activating_angle.png");
+        } else if (t == 240) {
+            mc.stop();
+        }
+    }
+
     private static void tickStagePlortDoorBig(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;
         if (t == 18) {
