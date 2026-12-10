@@ -5,7 +5,17 @@
         "model": "mcslime:block/resource_node_geyser_base"
       },
       "when": {
-        "half": "lower"
+        "half": "lower",
+        "resource": "unset|aqua_glass|primordy_oil|lava_dust|deep_brine|silky_sand"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_geyser_flat"
+      },
+      "when": {
+        "half": "lower",
+        "resource": "dream_bubble|perfect_snowflake"
       }
     },
     {

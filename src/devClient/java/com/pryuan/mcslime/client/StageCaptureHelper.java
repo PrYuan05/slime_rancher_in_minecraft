@@ -168,7 +168,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_nodes_ground".equals(CAPTURE_STAGE) || "review_nodes_ores".equals(CAPTURE_STAGE)) {
+            } else if ("review_nodes_ground".equals(CAPTURE_STAGE) || "review_nodes_ores".equals(CAPTURE_STAGE)
+                    || "review_nodes_others".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -314,6 +315,8 @@ public final class StageCaptureHelper {
             tickStageLilypads(mc, server, t);        // terrain session: flat SR2 lily pads, 4 kinds and the 2×2 big pad
         } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
             tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
+        } else if ("review_nodes_others".equals(CAPTURE_STAGE)) {
+            tickStageNodesOthers(mc, server, t);     // SR2-sized geysers (every resource) and hives (frame + hanging)
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -7549,6 +7552,74 @@ public final class StageCaptureHelper {
     // 礦脈一排放在星光白岩上（淺灰，礦的顏色看得清楚），相機在每個礦的東南方往西北斜看。
     private static final String[] NO_ORES = {"RADIANT_ORE", "JELLYSTONE", "STRANGE_DIAMOND", "BLACK_INDIGONIUM", "TIN_PETAL",
             "SLIME_FOSSIL", "LAVA_DUST", "SILKY_SAND", "AQUA_GLASS", "DRIFT_CRYSTAL", "PERFECT_SNOWFLAKE"};
+
+    // 材質 session：間歇泉（每種資源）、蜂巢（木架＋吊在橡木葉下）照 SR2 大小的實機截圖（MCSLIME_CAPTURE_STAGE=review_nodes_others）。
+    // 每個節點旁邊放一個礦脈當比例尺；充能狀態。最後兩張是遠一點的整排。
+    private static final String[][] NO_OTHERS = {
+            {"GEYSER", "DEEP_BRINE"}, {"GEYSER", "PRIMORDY_OIL"}, {"GEYSER", "AQUA_GLASS"}, {"GEYSER", "SILKY_SAND"},
+            {"GEYSER", "LAVA_DUST"}, {"GEYSER", "DREAM_BUBBLE"}, {"GEYSER", "PERFECT_SNOWFLAKE"},
+            {"HIVE", "WILD_HONEY"}, {"HIVE", "BUZZ_WAX"}, {"HIVE", "ROYAL_JELLY"}, {"HIVE", "MAGMA_COMB"}, {"HIVE_STAND", "WILD_HONEY"}};
+
+    private static void tickStageNodesOthers(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+                var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+                var H = com.pryuan.mcslime.block.ResourceNodeBlock.HALF;
+                var HG = com.pryuan.mcslime.block.ResourceNodeBlock.HANGING;
+                var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+                var geyser = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_GEYSER.get().defaultBlockState();
+                var hive = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get().defaultBlockState();
+                var mineral = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get().defaultBlockState();
+                var ground = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("ss_white_rock")).defaultBlockState();
+                var leaves = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+                var log = net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState();
+                for (int i = 0; i < NO_OTHERS.length; i++) {
+                    int x0 = -30 + i * 7;
+                    for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 4; dz++) {
+                        lv.setBlock(new BlockPos(x0 + dx, g - 1, dz), ground, 3);
+                    }
+                    var res = Enum.valueOf(N, NO_OTHERS[i][1]);
+                    String kind = NO_OTHERS[i][0];
+                    if (kind.equals("GEYSER")) {
+                        ngPlace(lv, new BlockPos(x0, g, 0), geyser.setValue(R, res).setValue(C, true));
+                    } else if (kind.equals("HIVE_STAND")) {
+                        ngPlace(lv, new BlockPos(x0, g, 0), hive.setValue(R, res).setValue(C, true));
+                    } else {
+                        // 吊在樹下：3 格高的樹幹＋上面一片葉子，蜂巢吊在葉子底下（主格緊貼葉子，副格在下面）
+                        for (int y = 0; y < 4; y++) lv.setBlock(new BlockPos(x0 - 2, g + y, -1), log, 3);   // 樹幹在蜂巢後面（相機在 +x、+z）
+                        for (int dx = -2; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lv.setBlock(new BlockPos(x0 + dx, g + 4, dz), leaves, 3);
+                        var st = hive.setValue(R, res).setValue(C, true).setValue(HG, true);
+                        lv.setBlock(new BlockPos(x0, g + 3, 0), st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
+                        lv.setBlock(new BlockPos(x0, g + 2, 0), st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+                    }
+                    ngPlace(lv, new BlockPos(x0 - 3, g, 3), mineral.setValue(R, Enum.valueOf(N, "RADIANT_ORE")).setValue(C, true));
+                }
+            });
+        }
+        for (int i = 0; i < NO_OTHERS.length; i++) {
+            int at = 60 + i * 24;
+            double cx = -30 + i * 7 + 0.5;
+            boolean hiveShot = NO_OTHERS[i][0].startsWith("HIVE");
+            if (t == at) {
+                setCamera(server, cx + 3.6, gy + (hiveShot ? 0.6 : 0.4), 0.5 + 3.6, 135.0F, hiveShot ? 8.0F : 18.0F);
+            } else if (t == at + 20) {
+                grab(mc, String.format("nodes_other_%02d_%s_%s.png", i + 1, NO_OTHERS[i][0].toLowerCase(), NO_OTHERS[i][1].toLowerCase()));
+            }
+        }
+        int end = 60 + NO_OTHERS.length * 24;
+        if (t == end) {
+            setCamera(server, -14.0, gy + 2.5, 9.0, 160.0F, 15.0F);
+        } else if (t == end + 20) {
+            grab(mc, "nodes_other_row.png");
+            mc.stop();
+        }
+    }
 
     private static void tickStageNodesOres(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;

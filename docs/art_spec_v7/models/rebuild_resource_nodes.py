@@ -93,13 +93,12 @@ BASE = {
         (4, 3, 4, 12, 4, 12, 'dark'),
     ],
     # 彎鉤木架（立在東側，蜂巢在旁邊吊著）：根、立柱、往西伸的橫臂、吊柄。蜂巢 20 px 寬（-2..18），立柱移到 19..22
-    'resource_node_hive': [
-        (18, 0, 5, 23, 2, 12, 'wood'),
-        (19, 0, 3, 21, 1, 5, 'wood'),
-        (20, 0, 12, 22, 1, 14, 'wood'),
-        (19, 0, 7, 22, 30, 10, 'wood'),
-        (6, 27, 7, 19, 30, 10, 'wood'),
-        (7, 22, 7, 9, 27, 9, 'wood'),
+    'resource_node_hive': [          # 木架（吊點 y=HIVE_HANG_Y=30，蜂巢 25 px 寬，立柱在 x=21..24）
+        (20, 0, 5, 25, 2, 12, 'wood'),
+        (21, 0, 3, 23, 1, 5, 'wood'),
+        (22, 0, 12, 24, 1, 14, 'wood'),
+        (21, 0, 7, 24, 32, 10, 'wood'),
+        (6, 30, 7, 21, 32, 10, 'wood'),
     ],
 }
 
@@ -304,6 +303,35 @@ def egg_boulder():
     return out
 
 
+def lathe(rings, sectors=8, key='rock', thick=SLAB, jitter=0.0, seed=0, caps=(True, True)):
+    """水平的幾圈（由下往上）：(y, 半徑 x, 半徑 z, 中心 x, 中心 z)，px。圈與圈之間每格一片斜板（slab3，
+    外面朝外），兩端可以加平蓋（內接八角＝十字兩塊＋中間一塊，角落不凸出）。jitter：每個頂點半徑 ±比例（固定種子）。"""
+    rng = np.random.default_rng(seed)
+    pts = []
+    for i, (y, a, b, cx, cz) in enumerate(rings):
+        f = 1 + rng.uniform(-1, 1, sectors) * jitter
+        pts.append([np.array([cx + f[j % sectors] * a * np.cos(th), y, cz + f[j % sectors] * b * np.sin(th)])
+                    for j, th in enumerate(2 * np.pi * (j - .5) / sectors for j in range(sectors + 1))])
+    out = []
+    for i in range(len(rings) - 1):
+        (y0, a0, _, cx0, cz0), (y1, a1, _, cx1, cz1) = rings[i], rings[i + 1]
+        ap = np.array([(cx0 + cx1) / 2, (y0 + y1) / 2, (cz0 + cz1) / 2])
+        for j in range(sectors):
+            pa, pb, qa, qb = pts[i][j], pts[i][j + 1], pts[i + 1][j], pts[i + 1][j + 1]
+            if a0 >= a1:
+                out.append(slab3(pa, pb, qa, qb, ap, key, thick))
+            else:
+                out.append(slab3(qb, qa, pb, pa, ap, key, thick))
+    for (y, a, b, cx, cz), on, dy in ((rings[0], caps[0], 0.0), (rings[-1], caps[1], -1.0)):
+        if not on:
+            continue
+        for ka, kb in ((.92, .42), (.42, .92), (.7, .7)):
+            if a * ka >= 0.5 and b * kb >= 0.5:
+                out.append((round(cx - a * ka), round(y + dy), round(cz - b * kb), round(cx + a * ka), round(y + dy) + 1,
+                            round(cz + b * kb), key))
+    return [recenter(e) for e in out]
+
+
 def egg_floor(shell, inset=1.0, thick=2.0):
     """使用者：「使用者可以上下左右看，底部也不要漏圖」→ 在地面高度（y 0～thick）補一塊實心底板，
     形狀＝岩殼在地面的截面往內縮 inset px；邊緣藏在斜板厚度裡，從下面、從低角度都看不穿。"""
@@ -505,7 +533,25 @@ def recenter(spec):
     o = np.array(spec[9], float)
     wc = R @ ((f + t) / 2 - o) + o
     h = (t - f) / 2
-    return (*(wc - h), *(wc + h), spec[6], 'euler', spec[8], tuple(wc))
+    if (wc - h).min() >= -16 and (wc + h).max() <= 32:
+        return (*(wc - h), *(wc + h), spec[6], 'euler', spec[8], tuple(wc))
+    # 長邊落在中心離 8 很遠的那一軸時會超出 −16..32：換一種局部軸的排法（同一個盒子、同一個朝向），讓長邊對到中心靠近 8 的軸
+    import itertools
+    best = None
+    for perm in itertools.permutations(range(3)):
+        for sg in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)):
+            P = np.zeros((3, 3))
+            for i, j in enumerate(perm):
+                P[j, i] = sg[i]
+            if np.linalg.det(P) < 0:
+                continue
+            R2 = R @ P
+            h2 = np.abs(P.T @ h)
+            over = max(0.0, (-16 - (wc - h2)).max(), ((wc + h2) - 32).max())
+            if best is None or over < best[0]:
+                best = (over, R2, h2)
+    _, R2, h2 = best
+    return (*(wc - h2), *(wc + h2), spec[6], 'euler', euler_zyx(R2), tuple(wc))
 
 
 def ore_shape(res):
@@ -554,41 +600,78 @@ def split16(spec):
     return els
 
 # 間歇泉烘焙在方塊模型裡的部分：口內水灘
-GEYSER_POOL = scale_xz([(4, 4, 4, 12, 5, 12, 'res')], 7 / 6)
+# ------------------------------------------------------------------ 間歇泉、蜂巢：SR2 逐一量測（sr2_node_reference.py → sr2_node_boxes.json）
+# 使用者 2026-12-10：「再來是修改其他資源點，大小要跟遊戲一樣；如果是水什麼的，動畫可以再順一點」。
+# 和礦物同一個換算（1 m ≈ 18.3 px），三種資源點之間的比例和 SR2 一樣。
+_NB = json.loads((Path(__file__).parent / 'sr2_node_boxes.json').read_text(encoding='utf-8'))
 
-# 以下由 ResourceNodeRenderer 畫（會動）；物品模型用它們的靜態版本
-GEYSER_COLUMN_STATIC = [          # 和 ResourceNodeRenderer.submitGeyser 的靜態樣子一致（top = 33）：液柱＋水冠＋落下的水滴
-    (5, 5, 5, 11, 33, 11, 'res'),
-    (4, 33, 4, 12, 35, 12, 'res'),
-    (6, 35, 6, 10, 37, 10, 'res'),
-    (0, 26, 3, 2, 28, 5, 'res'),
-    (14, 22, 9, 16, 24, 11, 'res'),
-    (9, 29, 0, 11, 31, 2, 'res'),
-    (4, 18, 14, 6, 20, 16, 'res'),
+
+def _spec(s):
+    s = list(s)
+    if len(s) > 7:
+        return tuple(s[:7]) + ('euler', tuple(s[8]), tuple(s[9]))
+    return tuple(s)
+
+
+GEYSER_SHIFT = _NB['geyser_shift']                                     # 整個間歇泉往 −x 移（不移會超出 −16..32）
+GEYSER_CX, GEYSER_CZ = 8 + GEYSER_SHIFT[0], 8 + GEYSER_SHIFT[2]        # 噴口中心（ResourceNodeRenderer 的 GEYSER_X／Z）
+BASE['resource_node_geyser'] = [_spec(s) for s in _NB['geyser_rock']]  # 殼狀岩石＋4 顆圓石＋小石（每塊各自斜板殼）
+GEYSER_PUDDLE = [_spec(s) for s in _NB['geyser_puddle']]               # 充能時地上的液體水窪（2.5 m 寬，1～2 px 高）
+GEYSER_POOL = GEYSER_PUDDLE                                             # （舊名，--java 輸出用）
+FLAT_RINGS = [(y, r, r, cx, cz) for y, r, cx, cz in _NB['flat_base']]
+GEYSER_FLAT = lathe(FLAT_RINGS, 8, 'rock', jitter=0.03, seed=61)        # 夢泡泡／完美雪花：寬扁低丘（沒有岩石）
+GEYSER_FLAT_RES = ('dream_bubble', 'perfect_snowflake')
+
+
+def octagon_layer(cx, cz, r, y0, y1, key):
+    """一層內接八角（十字兩塊＋中間一塊，整數 px）。"""
+    out = []
+    for ka, kb in ((.92, .42), (.42, .92), (.7, .7)):
+        x0, x1 = round(cx - r * ka), round(cx + r * ka)
+        z0, z1 = round(cz - r * kb), round(cz + r * kb)
+        if x1 > x0 and z1 > z0:
+            out.append((x0, y0, z0, x1, y1, z1, key))
+    return out
+
+
+# SR2 夢泡泡／雪花低丘中間那一灘深色的池（約 0.85 m 半徑，往中間微微隆起）：每 2 px 一層八角，蓋在低丘表面上
+FLAT_POOL = [e for y, r in ((3, 15.5), (5, 11.0), (7, 6.5), (9, 3.0))
+             for e in octagon_layer(8 + _NB['flat_base'][0][2] - 8, _NB['flat_base'][0][3], r, y, y + 2, 'res')]
+
+
+BELL = {r: [tuple(v) for v in b] for r, b in _NB['bell'].items()}      # 鐘罩液團：每 2 px 一層 (y0, 半徑)
+STREAM_R = _NB['stream']['r']
+# 物品模型用的靜態樣子（深鹵水的鐘罩，和 ResourceNodeRenderer 不動時一樣）
+# （模型只能到 y=32：鐘罩壓扁成 0.75 倍高，物品圖示看得到整顆）
+GEYSER_COLUMN_STATIC = [e for y, r in BELL['deep_brine'] if round(y * .75) + 2 <= 32
+                        for e in octagon_layer(GEYSER_CX, GEYSER_CZ, r, round(y * .75), round(y * .75) + 2, 'res')]
+
+# 蜂巢：吊點＝hiveNub 頂。木架版吊點在 HIVE_HANG_Y，吊在樹下時主格的吊點在 y=16（緊貼樹枝底下）。
+_HV = _NB['hive']
+HIVE_HANG_Y = 30
+HANG_DROP = HIVE_HANG_Y - 16                     # 和 ResourceNodeRenderer.HANG_DROP 一致
+HIVE_RINGS = [(HIVE_HANG_Y - d, r, r, 8.0, 8.0) for d, r in sorted(_HV['body'], key=lambda v: -v[0])]
+HIVE_BODY = lathe(HIVE_RINGS, 8, 'hive', thick=2.0, jitter=0.03, seed=57) + [
+    (6, HIVE_HANG_Y - 6, 6, 10, HIVE_HANG_Y, 10, 'wood'),             # hiveNub 頂梗（SR2 0.22 m 粗）
 ]
-HIVE_BODY = [                       # SR2 resourceNode_hive 1.2 × 1.3 格：20 px 寬，吊點 y=22
-    (4, 19, 4, 12, 22, 12, 'hive'),
-    (0, 16, 0, 16, 19, 16, 'hive'),
-    (-2, 9, -2, 18, 16, 18, 'hive'),
-    (0, 6, 0, 16, 9, 16, 'hive'),
-    (2, 3, 2, 14, 6, 14, 'hive'),
-    (6, 2, 6, 10, 3, 10, 'hive'),
-    (6, 10, 18, 10, 13, 19, 'dark'),
+HIVE_HANGING = [                                  # 吊在樹下：只有貼在樹枝底下的結（蜂巢本體由 renderer 畫，頂梗在本體上）
+    (5, 14, 5, 11, 16, 11, 'wood'),
 ]
-# 吊在樹上的蜂巢（使用者 2026-12-09：「他主要要是 hanging from trees」；SR2 resourceNodeHexacomb 頂上的 hiveNub）：
-# 沒有木架，只有樹枝下的結＋短柄。座標是主格（緊貼樹枝下方那格）的；蜂巢本體由 renderer 往下移 HANG_DROP px 畫。
-HANG_DROP = 10                     # 和 ResourceNodeRenderer.HANG_DROP 一致：吊點 y=22 → 12
-HIVE_HANGING = [                    # SR2 hiveHoneyEmpty 0.55 × 0.2 × 0.4 格
-    (4, 13, 5, 13, 16, 11, 'wood'),     # 貼在樹枝底下的結（9 × 3 × 6 px）
-    (7, 12, 7, 9, 13, 9, 'wood'),       # 柄（蜂巢吊點在 y=12）
-]
-HIVE_HONEY = [                      # 和 ResourceNodeRenderer.HIVE_HONEY 一致
-    (-2, 5, -2, 18, 8, 18, 'res'),
-    (0, 2, 4, 2, 5, 6, 'res'),
-    (14, 1, 10, 16, 5, 12, 'res'),
-    (6, -2, 6, 10, 2, 10, 'res'),
-    (-3, 7, 8, -2, 12, 12, 'res'),
-]
+
+
+def _interp(prof, d):
+    ds, rs = zip(*sorted(prof))
+    return float(np.interp(d, ds, rs))
+
+
+# 蜜（充能時）：SR2 hiveHoney 包住下半截，比本體大一點；每 2 px 一層八角。底下三條蜜絲（hiveHoneyGoop）
+HIVE_HONEY = []
+for d in range(int(_HV['honey'][-1][0]), int(_HV['body_bottom']) + 1, 2):
+    r = max(_interp(_HV['honey'], d + 1), _interp(_HV['body'], d + 1)) + 0.8
+    HIVE_HONEY += octagon_layer(8, 8, r, HIVE_HANG_Y - d - 2, HIVE_HANG_Y - d, 'res')
+_gb = int(round(_HV['body_bottom']))
+for (gx, gz), extra in (((7, 7), 8), ((10, 6), 2), ((5, 10), 3)):
+    HIVE_HONEY.append((gx, HIVE_HANG_Y - _gb - extra, gz, gx + 2, HIVE_HANG_Y - _gb + 1, gz + 2, 'res'))
 
 NODE_CONTENTS = {
     'resource_node_mineral': ['jellystone', 'radiant_ore', 'strange_diamond', 'black_indigonium', 'aqua_glass',
@@ -617,7 +700,7 @@ def contents(nid, res):
     if nid == 'resource_node_mineral':
         return ore_shape(res)
     if nid == 'resource_node_geyser':
-        return GEYSER_POOL
+        return FLAT_POOL if res in GEYSER_FLAT_RES else GEYSER_PUDDLE   # 夢泡泡／雪花：低丘中間的深色池（泡泡、雪花由 renderer 畫）
     return []  # 蜂巢的蜜全部由 renderer 畫
 
 
@@ -625,7 +708,7 @@ def item_elements(nid):
     if nid == 'resource_node_mineral':
         return BASE[nid] + MINERAL_SHAPES['crystal']
     if nid == 'resource_node_geyser':
-        return BASE[nid] + GEYSER_POOL + GEYSER_COLUMN_STATIC
+        return BASE[nid] + GEYSER_PUDDLE + GEYSER_COLUMN_STATIC
     return BASE[nid] + HIVE_BODY + HIVE_HONEY
 
 
@@ -660,6 +743,11 @@ def blockstate(nid):
     if nid == 'resource_node_hive':   # 和 McSlimeM3Data 一樣的順序：吊掛、木架、副格
         parts = [{'apply': {'model': f'mcslime:block/{nid}_hanging'}, 'when': {'half': 'lower', 'hanging': 'true'}},
                  {'apply': {'model': f'mcslime:block/{nid}_base'}, 'when': {'half': 'lower', 'hanging': 'false'}},
+                 parts[1]]
+    if nid == 'resource_node_geyser':   # 夢泡泡／完美雪花用寬扁低丘，其他用岩石堆（和 McSlimeM3Data 一樣）
+        rock = '|'.join(r for r in ['unset'] + NODE_CONTENTS[nid] if r not in GEYSER_FLAT_RES)
+        parts = [{'apply': {'model': f'mcslime:block/{nid}_base'}, 'when': {'half': 'lower', 'resource': rock}},
+                 {'apply': {'model': f'mcslime:block/{nid}_flat'}, 'when': {'half': 'lower', 'resource': '|'.join(GEYSER_FLAT_RES)}},
                  parts[1]]
     if nid != 'resource_node_hive':
         for r in ['unset'] + NODE_CONTENTS[nid]:
@@ -728,7 +816,7 @@ def paint_parts(cv, keymap, seed, moss_ratio=MOSS, boulder=False):
     wood = cv.mask & (keymap == 'wood')
     grain = np.where(wood & (cell_hash(cv.pos, 1.0, seed + 5, axes=(0, 2)) < 0.3) & (np.abs(cv.nrm[..., 1]) < 0.5), -1, 0)
     hive = cv.mask & (keymap == 'hive')
-    stripes = np.where(hive & ((np.floor(ys / 2) % 2) == 0), -2, 0)
+    stripes = np.where(hive & ((np.floor(ys / 4) % 2) == 0), -2, 0)       # SR2 條紋 0.2 m ≈ 4 px
     extra = {'wood': grain, 'hive': stripes}
     if boulder:
         n = (cv.pos - np.array(BOULDER_CENTER)) / np.array(BOULDER_RADII) ** 2
@@ -907,6 +995,13 @@ def hand_outputs():
         out[f'models/block/{nid}_shell.json'] = m
         out[f'textures/block/{nid}_shell.png'] = img
         shells[nid] = m
+    m, img = bake(GEYSER_FLAT, 61, 'resource_node_geyser_flat_shell', B + 'resource_node_geyser_flat_shell')
+    img = neutral(img)
+    for el in m['elements']:
+        for f in el['faces'].values():
+            f['tintindex'] = 0
+    out['models/block/resource_node_geyser_flat_shell.json'] = m
+    out['textures/block/resource_node_geyser_flat_shell.png'] = img
     hang, hang_img = bake(HIVE_HANGING, 59, 'resource_node_hive_hanging_shell', B + 'resource_node_hive_hanging_shell')
     out['models/block/resource_node_hive_hanging_shell.json'] = hang
     out['textures/block/resource_node_hive_hanging_shell.png'] = hang_img
@@ -935,7 +1030,7 @@ def hand_outputs():
                 el['to'][1] += HANG_DROP
         full['textures']['res'] = B + DEFAULT_RES[nid]
         extra = {'resource_node_mineral': ore_shape('unset'),
-                 'resource_node_geyser': GEYSER_POOL + GEYSER_COLUMN_STATIC,
+                 'resource_node_geyser': GEYSER_PUDDLE + GEYSER_COLUMN_STATIC,
                  'resource_node_hive': HIVE_HONEY}[nid]
         for s in extra:
             full['elements'].extend(split16(s))
@@ -973,6 +1068,8 @@ def outputs():
         out[f'models/block/{nid}_base.json'] = {'parent': f'mcslime:block/{nid}_shell'}
         if nid == 'resource_node_hive':
             out[f'models/block/{nid}_hanging.json'] = {'parent': f'mcslime:block/{nid}_hanging_shell'}
+        if nid == 'resource_node_geyser':
+            out[f'models/block/{nid}_flat.json'] = {'parent': f'mcslime:block/{nid}_flat_shell'}
         out[f'models/block/{nid}_upper.json'] = model(PARTICLE[nid], {}, [])
         if nid != 'resource_node_hive':
             for r in ['unset'] + NODE_CONTENTS[nid]:
@@ -994,18 +1091,16 @@ def java(specs):
 
 
 def check():
-    groups = list(BASE.values()) + [ore_shape(r) for r in ORE_SIZE] + [GEYSER_POOL, GEYSER_COLUMN_STATIC,
-                                                                      HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
     for specs in [ore_shape(r) for r in ORE_SIZE]:        # 內容物（SR2 量出來的）：只要在遊戲允許的 −16..32 內
         for s in specs:
             assert all(-16 <= v <= 32 for v in s[:6]), s
             assert all(abs(d - round(d)) < 1e-3 and d >= 0.999 for d in (float(s[3 + i] - s[i]) for i in range(3))), s
-    groups = list(BASE.values()) + [GEYSER_POOL, GEYSER_COLUMN_STATIC, HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
+    groups = list(BASE.values()) + [GEYSER_PUDDLE, GEYSER_FLAT, GEYSER_COLUMN_STATIC, HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
     for specs in groups:
         for s in specs:                                     # 外觀可以凸出到鄰格（碰撞仍是 1 × 2 格）
             euler = len(s) > 7 and s[7] == 'euler'
             for i, v in enumerate(s[:6]):
-                lo, lim = (-4, 40) if i in (1, 4) else (-10, 26)
+                lo, lim = -16, 32                           # 遊戲允許的範圍（SR2 大小的間歇泉水窪、蜂巢會凸出到鄰格）
                 if euler:                                   # 旋轉前的盒子可以超出（轉完才落在 −10..26 內）；遊戲只允許 −16..32
                     lo, lim = -16, 32
                 assert (euler or float(v).is_integer()) and lo <= v <= lim, s

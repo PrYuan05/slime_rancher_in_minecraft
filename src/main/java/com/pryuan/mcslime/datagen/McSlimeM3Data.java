@@ -80,6 +80,9 @@ public final class McSlimeM3Data {
         return m;
     }
 
+    /** 間歇泉裡用寬扁低丘（不是岩堆）的資源，和 rebuild_resource_nodes.py 的 GEYSER_FLAT_RES 一致。 */
+    private static final List<String> GEYSER_FLAT_RES = List.of("dream_bubble", "perfect_snowflake");
+
     private static JsonObject buildNodeBase(String id) {
         return parentOnly(id + "_shell");
     }
@@ -170,7 +173,22 @@ public final class McSlimeM3Data {
                     futures.add(DataProvider.saveStable(cache, parentOnly(id + "_hanging_shell"),
                             blockModels.json(McSlimeMod.id(id + "_hanging"))));
                 }
-                multipart.add(part(blockModelRef + "_base", lowerOnly));
+                if (id.equals("resource_node_geyser")) {
+                    // SR2：夢泡泡、完美雪花的間歇泉沒有岩堆，是一塊寬扁的低丘（手寫 resource_node_geyser_flat_shell）
+                    List<String> rock = new ArrayList<>(NODE_CONTENTS.get(id));
+                    rock.removeAll(GEYSER_FLAT_RES);
+                    rock.add(0, "unset");
+                    lowerOnly.addProperty("resource", String.join("|", rock));
+                    JsonObject flat = new JsonObject();
+                    flat.addProperty("half", "lower");
+                    flat.addProperty("resource", String.join("|", GEYSER_FLAT_RES));
+                    multipart.add(part(blockModelRef + "_base", lowerOnly));
+                    multipart.add(part(blockModelRef + "_flat", flat));
+                    futures.add(DataProvider.saveStable(cache, parentOnly(id + "_flat_shell"),
+                            blockModels.json(McSlimeMod.id(id + "_flat"))));
+                } else {
+                    multipart.add(part(blockModelRef + "_base", lowerOnly));
+                }
                 futures.add(DataProvider.saveStable(cache, buildNodeBase(id), blockModels.json(McSlimeMod.id(id + "_base"))));
                 JsonObject upperOnly = new JsonObject();
                 upperOnly.addProperty("half", "upper");
