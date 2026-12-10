@@ -55,10 +55,10 @@ class EmberPowderfallRouteATest {
 
     /**
      * Positions of the room's statues, door, portal and Gordo (template x, z), turned all four ways around the pivot.
-     * The room turns about its centre jigsaw (template 8, 7), which the jigsaw puts on the pivot.
+     * The room turns about its centre jigsaw (template 8, 6), which the jigsaw puts on the pivot.
      */
     private static int[][] roomPieces() {
-        int[][] base = {{5, 7}, {9, 7}, {13, 7}, {9, 11}, {9, 14}, {4, 3}};
+        int[][] base = {{5, 7}, {8, 7}, {11, 7}, {8, 10}, {8, 12}, {8, 3}};
         int[][] out = new int[base.length * 4][];
         for (int i = 0; i < base.length; i++) {
             int x = base[i][0] - CX, z = base[i][1] - CZ;
@@ -79,10 +79,10 @@ class EmberPowderfallRouteATest {
     }
 
     /** The room's floor decor (Gordo light rings, lanterns, amethyst), template x, z: each needs rock under it and air over it. */
-    private static final int[][] ROOM_DECOR = {{1, 3}, {7, 3}, {4, 0}, {4, 6}, {2, 1}, {6, 1}, {2, 5}, {6, 5},
-            {7, 13}, {11, 13}, {7, 7}, {11, 7}};
+    private static final int[][] ROOM_DECOR = {{5, 3}, {11, 3}, {8, 0}, {8, 6}, {6, 1}, {10, 1}, {6, 5}, {10, 5},
+            {6, 12}, {10, 12}, {3, 7}, {13, 7}};
     /** The room's centre jigsaw (template x, z): the point it turns about, put on the pivot. */
-    private static final int CX = 8, CZ = 7;
+    private static final int CX = 8, CZ = 6;
 
     @Test
     void theRoomsDecorAndLightsLandOnTheBareStageWhicheverWayItTurns() {

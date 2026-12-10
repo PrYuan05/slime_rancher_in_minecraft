@@ -251,57 +251,56 @@ public final class StoryStructureBuilder implements DataProvider {
         g.fill(7, 1, 0, 10, 6, 2, "minecraft:air");
         // Waterfall curtain at entrance
         g.fill(7, 7, 1, 10, 7, 1, "minecraft:water");
-        // Boom + Tabby + Batty statues controlling gate:ev_waterfall_vault
+        // Boom + Tabby + Batty statues controlling gate:ev_waterfall_vault (laid out close around the room's centre, so
+        // the cave around them can be snug)
         g.set(5, 1, 7, "mcslime:plort_statue", statueNbt("boom", "gate:ev_waterfall_vault", "boom", "boom,tabby,batty"));
-        g.set(9, 1, 7, "mcslime:plort_statue", statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"));
-        g.set(13, 1, 7, "mcslime:plort_statue", statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
-        g.set(9, 1, 11, "mcslime:plort_door", doorNbt("gate:ev_waterfall_vault"));
-        g.set(9, 1, 14, "mcslime:story_portal", portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
+        g.set(8, 1, 7, "mcslime:plort_statue", statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"));
+        g.set(11, 1, 7, "mcslime:plort_statue", statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
+        g.set(8, 1, 10, "mcslime:plort_door", doorNbt("gate:ev_waterfall_vault"));
+        g.set(8, 1, 12, "mcslime:story_portal", portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
                 "portal:powderfall_to_ember", "minecraft:overworld", 8, 110, -1720));
-        g.addGordo(4.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
+        g.addGordo(8.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
         // (the Tabby Gordo moved out to its own sea stack off Rainbow Fields: rf_tabby_sea_stack)
         decorateEvWaterfallVault(g);
         // the room turns about this block (story_ev_waterfall_vault's start_jigsaw_name), the middle of its pieces,
-        // so they all stay within 8.5 blocks of the pivot however it turns and the cave around them can stay snug
+        // so they all stay within 6.3 blocks of the pivot however it turns and the cave around them can stay snug;
+        // it becomes the froglight between the Gordo and the statues
         CompoundTag centre = new CompoundTag();
         centre.putString("name", "mcslime:vault_centre");
         centre.putString("target", "minecraft:empty");
         centre.putString("pool", "minecraft:empty");
-        centre.putString("final_state", "minecraft:cut_red_sandstone");
+        centre.putString("final_state", "minecraft:pearlescent_froglight");
         centre.putString("joint", "rollable");
         g.set(VAULT_CENTRE_X, 0, VAULT_CENTRE_Z, "minecraft:jigsaw", centre);
         return g.toNbt();
     }
 
-    /** The vault room's turning point (template x, z): a jigsaw block in the statues' plaza. */
-    static final int VAULT_CENTRE_X = 8, VAULT_CENTRE_Z = 7;
-
+    /** The vault room's turning point (template x, z): a jigsaw block in the Gordo's light ring. */
+    static final int VAULT_CENTRE_X = 8, VAULT_CENTRE_Z = 6;
 
     /**
      * Floor decor of the vault room (route A M2). The cave around it is the Ember kit's (its walls, air and water are
      * ignored by {@code mcslime:ev_waterfall_vault}), so everything here sits on the floor layer (y 0) or just above it
-     * (y 1) and turns with the room. Each Gordo gets a lit ring: froglights set flush into the floor at its four
-     * sides, amethyst clusters on the diagonals (Crystal; Tabby moved out to its own sea stack). The statues stand on a red sandstone
-     * plaza between two lanterns, and a paved way leads to the door and the portal. Mirrored in
-     * {@code docs/art_spec_v7/terrain/patch_vault_template.py}, which patches the generated .nbt.
+     * (y 1) and turns with the room. The Crystal Gordo gets a lit ring: froglights set flush into the floor at its four
+     * sides, amethyst clusters on the diagonals. The statues stand on a red sandstone plaza between two lanterns, and
+     * a short paved way leads to the door and the portal.
      */
     static void decorateEvWaterfallVault(TemplateGrid g) {
-        g.fill(4, 0, 6, 14, 0, 8, "minecraft:cut_red_sandstone");                     // the statues' plaza
-        for (int x : new int[]{5, 9, 13}) g.set(x, 0, 7, "minecraft:chiseled_red_sandstone");
-        for (int x : new int[]{7, 11}) g.set(x, 1, 7, "minecraft:lantern");
-        g.fill(8, 0, 9, 10, 0, 14, "minecraft:smooth_red_sandstone");                 // the way to the door and portal
-        for (int x : new int[]{7, 11}) {
-            g.set(x, 0, 13, "minecraft:chiseled_red_sandstone");
-            g.set(x, 1, 13, "minecraft:lantern");
+        g.fill(3, 0, 6, 13, 0, 8, "minecraft:cut_red_sandstone");                     // the statues' plaza
+        for (int x : new int[]{5, 8, 11}) g.set(x, 0, 7, "minecraft:chiseled_red_sandstone");
+        for (int x : new int[]{3, 13}) g.set(x, 1, 7, "minecraft:lantern");
+        g.fill(7, 0, 9, 9, 0, 12, "minecraft:smooth_red_sandstone");                  // the way to the door and portal
+        for (int x : new int[]{6, 10}) {
+            g.set(x, 0, 12, "minecraft:chiseled_red_sandstone");
+            g.set(x, 1, 12, "minecraft:lantern");
         }
-        // the Gordos' light rings (laid last, so the plaza does not cover the rings' inner froglights)
+        // the Gordo's light ring (laid last, so the plaza does not cover the ring's inner froglight)
         int[][] sides = {{-3, 0}, {3, 0}, {0, -3}, {0, 3}}, corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
-        for (int[] d : sides) g.set(4 + d[0], 0, 3 + d[1], "minecraft:pearlescent_froglight");
+        for (int[] d : sides) g.set(8 + d[0], 0, 3 + d[1], "minecraft:pearlescent_froglight");
         for (int[] d : corners) {
-            g.set(4 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
-            g.set(4 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
+            g.set(8 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
+            g.set(8 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
         }
-        // (Tabby's ring is gone with it: the Tabby Gordo lives on its own sea stack, rf_tabby_sea_stack)
     }
 
     // --- 8. EV Labyrinth Gate (-112, -44) ---

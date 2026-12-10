@@ -1393,9 +1393,9 @@ public final class TerrainKits {
         }
 
         /** Cavern radius around the pivot: snug around the room's statues, door, portal and Crystal Gordo. */
-        static final double CAVERN_R = 14;
-        /** Radius of the flat, open floor around the pivot: the room turns about its middle (its centre jigsaw sits on the pivot), so its pieces stay within 8.5. */
-        static final double STAGE_R = 9.5;
+        static final double CAVERN_R = 9;
+        /** Radius of the flat, open floor around the pivot: the room turns about its middle (its centre jigsaw sits on the pivot), so its pieces stay within 6.3. */
+        static final double STAGE_R = 7;
 
         /**
          * What the vault cliff hollows out of solid rock: the cave (mouth, tunnel and cavern), the spring and the pool.
@@ -1420,7 +1420,7 @@ public final class TerrainKits {
          */
         boolean vaultTunnel(int dx, int ly, int dz) {
             int face = -VAULT_FACE;
-            if (dz < face - 3 || dz > face + 19) return false;   // runs on until it opens into the cavern
+            if (dz < face - 3 || dz > face + 23) return false;   // runs on until it opens into the cavern
             double t = smoothstep(face + 1, face + 7, dz);               // 0 at the mouth, 1 inside
             double cx = t * 3.0 * n2.noise(dz / 6.0, 4.1);               // the centre line wanders sideways ...
             double cy = 2.5 + t * 1.0 * n.noise(dz / 6.0, 7.3);          // ... and up and down
