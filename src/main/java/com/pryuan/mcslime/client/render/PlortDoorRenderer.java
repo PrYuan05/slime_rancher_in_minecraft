@@ -16,89 +16,151 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The plort door opening: once its statues are fed the block turns to its open frame at once (and lets players
- * through), and this draws the door's stone slab sinking into the ground inside the frame over
- * {@link PlortDoorBlockEntity#SINK_TICKS}, with a short shudder as it breaks loose.
+ * Draws a {@link PlortDoorBlock}'s whole slab from its bottom-centre controller: a 0.75-block-thick stone slab with
+ * SR2's round seal and plort diamond on both faces (textures/block/plort_door_slab.png, 16 px per block, painted by
+ * docs/art_spec_v7/story/paint_plort_door.py) and the diamond's crystal core glowing on an unlit layer.
+ * <p>
+ * Opening (timed to SR2's door_plortgate_01): the crystal flares, the slab shudders and grinds straight down into the
+ * floor, clipped at floor level so it never pokes out below whatever it stands on, then the glow fades. A re-locked door
+ * rises back up.
  */
 public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEntity, PlortDoorRenderer.RenderState> {
-    private static final Identifier DOOR_TEX = McSlimeMod.id("textures/block/plort_door_closed.png");
-    private static final Identifier FRAME_TEX = McSlimeMod.id("textures/block/plort_door_frame.png");
-    /** The slab, as in the closed model (pixels): x 3..13, y 3..13, z 1..15. */
-    private static final float X0 = 3, X1 = 13, Y0 = 3, Y1 = 13, Z0 = 1, Z1 = 15;
+    public static final Identifier TEX = McSlimeMod.id("textures/block/plort_door_slab.png");
+    public static final Identifier GLOW = McSlimeMod.id("textures/block/plort_door_slab_glow.png");
+    private static final float TEX_SIZE = 128.0F;
+    private static final float HALF_T = 0.375F;   // 12 px thick
 
     public PlortDoorRenderer(BlockEntityRendererProvider.Context context) {}
 
     public static class RenderState extends BlockEntityRenderState {
-        /** 0 (closed, still in the frame) .. 1 (sunk), or negative when there is nothing to draw. */
-        public float progress = -1;
-        public float age;
-        public boolean alongZ;
+        public boolean alongX = true, hidden;
+        public int w = 1, h = 1;
+        public float sink, shakeX, shakeY, glow;
     }
 
     @Override
     public RenderState createRenderState() { return new RenderState(); }
 
     @Override
-    public void extractRenderState(PlortDoorBlockEntity be, RenderState state, float partialTick, Vec3 cameraPos,
-                                   @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
-        BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
-        state.progress = -1;
+    public AABB getRenderBoundingBox(PlortDoorBlockEntity be) {
+        var p = be.getBlockPos();
+        double r = be.width() * 0.5 + 0.5;
+        return new AABB(p.getX() + 0.5 - r, p.getY(), p.getZ() + 0.5 - r, p.getX() + 0.5 + r, p.getY() + be.height() + 0.5, p.getZ() + 0.5 + r);
+    }
+
+    @Override
+    public int getViewDistance() { return 96; }
+
+    @Override
+    public void extractRenderState(PlortDoorBlockEntity be, RenderState s, float partialTick, Vec3 cameraPos,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
+        BlockEntityRenderer.super.extractRenderState(be, s, partialTick, cameraPos, crumblingOverlay);
         var bs = be.getBlockState();
-        if (be.getLevel() == null || !bs.hasProperty(PlortDoorBlock.OPEN) || !bs.getValue(PlortDoorBlock.OPEN) || be.getOpenedAt() < 0) return;
-        float age = (be.getLevel().getGameTime() - be.getOpenedAt()) + partialTick;
-        if (age < 0 || age >= PlortDoorBlockEntity.SINK_TICKS) return;
-        state.age = age;
-        state.progress = age / PlortDoorBlockEntity.SINK_TICKS;
-        state.alongZ = bs.hasProperty(PlortDoorBlock.AXIS) && bs.getValue(PlortDoorBlock.AXIS) == Direction.Axis.Z;
-        state.lightCoords = LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos());
+        s.alongX = !bs.hasProperty(PlortDoorBlock.AXIS) || bs.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X;
+        s.w = be.width();
+        s.h = be.height();
+        boolean open = bs.hasProperty(PlortDoorBlock.OPEN) && bs.getValue(PlortDoorBlock.OPEN);
+        float t = be.anim < 0 ? (open ? PlortDoorBlockEntity.ANIM_END : 0)
+                : Mth.lerp(partialTick, be.prevAnim, be.anim);
+        long gt = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
+        float time = (gt % 24000L) + partialTick;
+
+        int flare = PlortDoorBlockEntity.FLARE_END, sinkEnd = PlortDoorBlockEntity.SINK_END, end = PlortDoorBlockEntity.ANIM_END;
+        float k = Mth.clamp((t - flare) / (sinkEnd - flare), 0.0F, 1.0F);
+        s.sink = s.h * k * k * (3.0F - 2.0F * k);
+        s.hidden = t >= sinkEnd - 0.01F;
+        if (t > 1.0F && t < sinkEnd) {
+            float amp = 0.028F * (t < flare ? t / flare : 1.0F - 0.6F * k);
+            s.shakeX = amp * Mth.sin(t * 2.9F);
+            s.shakeY = amp * 0.5F * Mth.sin(t * 3.7F + 1.0F);
+        } else {
+            s.shakeX = s.shakeY = 0.0F;
+        }
+        float idle = 0.30F + 0.10F * Mth.sin(time * 0.08F);   // locked: the crystal breathes
+        if (t <= 0.0F) s.glow = idle;
+        else if (t < flare) s.glow = Mth.lerp(t / flare, idle, 1.0F);
+        else if (t < sinkEnd) s.glow = 1.0F;
+        else s.glow = Math.max(0.0F, 1.0F - (t - sinkEnd) / (end - sinkEnd));
     }
 
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (s.progress < 0) return;
-        // a beat of shuddering in place, then an eased slide down until the slab's top is level with the floor
-        float hold = 0.15F;
-        float t = Math.max(0, (s.progress - hold) / (1 - hold));
-        float ease = t * t * (3 - 2 * t);
-        float drop = ease * (Y1 + 0.2F);
-        float shake = s.progress < 0.35F ? 0.35F * (1 - s.progress / 0.35F) * (float) Math.sin(s.age * 4.1F) : 0;
-        final int light = s.lightCoords;
-
+        if (s.hidden) return;
+        float vis = s.h - s.sink;
+        if (vis <= 0.001F) return;
+        int light = s.lightCoords;
         poseStack.pushPose();
-        poseStack.translate(0.5, 0, 0.5);
-        if (s.alongZ) poseStack.rotateDegrees(Axis.YP, 90.0F);
-        poseStack.translate(-0.5 + shake / 16.0F, -drop / 16.0F, -0.5);
-        poseStack.scale(1 / 16.0F, 1 / 16.0F, 1 / 16.0F);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(DOOR_TEX), (pose, vc) -> {
-            // the carved faces, front and back
-            face(pose, vc, light, new float[][]{{X1, Y1, Z0}, {X0, Y1, Z0}, {X0, Y0, Z0}, {X1, Y0, Z0}}, 16 - X1, 16 - Y1, 16 - X0, 16 - Y0, 0, 0, -1);
-            face(pose, vc, light, new float[][]{{X0, Y1, Z1}, {X1, Y1, Z1}, {X1, Y0, Z1}, {X0, Y0, Z1}}, X0, 16 - Y1, X1, 16 - Y0, 0, 0, 1);
-        });
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(FRAME_TEX), (pose, vc) -> {
-            face(pose, vc, light, new float[][]{{X0, Y1, Z0}, {X0, Y1, Z1}, {X0, Y0, Z1}, {X0, Y0, Z0}}, Z0, 16 - Y1, Z1, 16 - Y0, -1, 0, 0);
-            face(pose, vc, light, new float[][]{{X1, Y1, Z1}, {X1, Y1, Z0}, {X1, Y0, Z0}, {X1, Y0, Z1}}, 16 - Z1, 16 - Y1, 16 - Z0, 16 - Y0, 1, 0, 0);
-            face(pose, vc, light, new float[][]{{X0, Y1, Z0}, {X1, Y1, Z0}, {X1, Y1, Z1}, {X0, Y1, Z1}}, X0, Z0, X1, Z1, 0, 1, 0);
-            face(pose, vc, light, new float[][]{{X0, Y0, Z1}, {X1, Y0, Z1}, {X1, Y0, Z0}, {X0, Y0, Z0}}, X0, 16 - Z1, X1, 16 - Z0, 0, -1, 0);
-        });
+        poseStack.translate(0.5, 0.0, 0.5);
+        if (!s.alongX) poseStack.rotateDegrees(Axis.YP, 90.0F);
+        poseStack.translate(s.shakeX, s.shakeY, 0.0F);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, false, 1.0F));
+        if (s.glow > 0.01F) {
+            float g = s.glow;
+            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, true, g));
+        }
         poseStack.popPose();
     }
 
-    /** One face, corners from its top-left as seen from outside, UVs in texture pixels; wound both ways. */
-    private static void face(PoseStack.Pose pose, VertexConsumer vc, int light, float[][] q,
-                             float u0, float v0, float u1, float v1, float nx, float ny, float nz) {
-        float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
-        int[][] orders = {{0, 1, 2, 3}, {3, 2, 1, 0}};
-        for (int[] order : orders) {
-            for (int i : order) {
-                vc.addVertex(pose, q[i][0], q[i][1], q[i][2]).setColor(1.0F, 1.0F, 1.0F, 1.0F)
-                        .setUv(uv[i][0] / 16.0F, uv[i][1] / 16.0F).setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light).setNormal(pose, nx, ny, nz);
+    /**
+     * The slab in local space: x across (-w/2 .. w/2), y up from the floor, z through (-0.375 .. 0.375). Only the part
+     * above the floor is drawn: the face texture slides down with the slab (its top stays at the slab's top edge).
+     */
+    static void slab(PoseStack.Pose pose, VertexConsumer vc, int w, int h, float vis, int light, boolean glowOnly, float tint) {
+        float x0 = -w * 0.5F, x1 = w * 0.5F;
+        // face region: a painted 5 x 5 or 3 x 3 seal, else the 1 x 1 face repeated per block
+        int[] region = w == 5 && h == 5 ? new int[]{0, 0, 80} : w == 3 && h == 3 ? new int[]{80, 0, 48} : null;
+        if (region != null) {
+            float u0 = region[0] / TEX_SIZE, u1 = (region[0] + region[2]) / TEX_SIZE;
+            float vTop = region[1] / TEX_SIZE, vBot = (region[1] + region[2] * vis / h) / TEX_SIZE;
+            face(pose, vc, x0, x1, 0, vis, u0, u1, vBot, vTop, light, tint * (glowOnly ? 1.0F : 0.86F));
+        } else {
+            for (int i = 0; i < w; i++) {
+                for (int j = 0; j < h; j++) {
+                    float lo = j - (h - vis), hi = lo + 1.0F;   // this cell's span once the slab has sunk
+                    if (hi <= 0.0F) continue;
+                    float cut = Math.max(0.0F, -lo);
+                    float v0 = 48 / TEX_SIZE, v1 = (48 + 16 * (1.0F - cut)) / TEX_SIZE;
+                    face(pose, vc, x0 + i, x0 + i + 1, Math.max(0.0F, lo), hi, 96 / TEX_SIZE, 112 / TEX_SIZE, v1, v0, light,
+                            tint * (glowOnly ? 1.0F : 0.86F));
+                }
             }
         }
+        if (glowOnly) return;
+        // edges: polished stone, 16 px per block
+        float eu0 = 80 / TEX_SIZE, ev0 = 48 / TEX_SIZE, eT = 12 / TEX_SIZE;
+        for (float y = 0.0F; y < vis - 1e-4F; y += 1.0F) {
+            float y1 = Math.min(vis, y + 1.0F), dv = (y1 - y) * 16 / TEX_SIZE;
+            quad(pose, vc, x0, y, HALF_T, x0, y, -HALF_T, x0, y1, -HALF_T, x0, y1, HALF_T, eu0, ev0 + dv, eu0 + eT, ev0, 0.62F, light);
+            quad(pose, vc, x1, y, -HALF_T, x1, y, HALF_T, x1, y1, HALF_T, x1, y1, -HALF_T, eu0, ev0 + dv, eu0 + eT, ev0, 0.62F, light);
+        }
+        for (int i = 0; i < w; i++) {
+            float a = x0 + i, b = a + 1.0F;
+            quad(pose, vc, a, vis, HALF_T, b, vis, HALF_T, b, vis, -HALF_T, a, vis, -HALF_T, eu0, ev0 + eT, eu0 + 16 / TEX_SIZE, ev0, 1.0F, light);
+        }
+    }
+
+    /** Both broad faces (south +z and north -z); u runs left to right as seen from each side. */
+    private static void face(PoseStack.Pose pose, VertexConsumer vc, float x0, float x1, float y0, float y1,
+                             float u0, float u1, float vBot, float vTop, int light, float shade) {
+        quad(pose, vc, x0, y0, HALF_T, x1, y0, HALF_T, x1, y1, HALF_T, x0, y1, HALF_T, u0, vBot, u1, vTop, shade, light);
+        quad(pose, vc, x1, y0, -HALF_T, x0, y0, -HALF_T, x0, y1, -HALF_T, x1, y1, -HALF_T, u0, vBot, u1, vTop, shade, light);
+    }
+
+    /** p0..p3 = bottom-left, bottom-right, top-right, top-left (counter-clockwise seen from the front). */
+    private static void quad(PoseStack.Pose pose, VertexConsumer vc,
+                             float x0, float y0, float z0, float x1, float y1, float z1,
+                             float x2, float y2, float z2, float x3, float y3, float z3,
+                             float ua, float vb, float ub, float vt, float shade, int light) {
+        // normal straight up: the face shade is baked into the colour, like the block renderer does
+        vc.addVertex(pose, x0, y0, z0).setColor(shade, shade, shade, 1.0F).setUv(ua, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x1, y1, z1).setColor(shade, shade, shade, 1.0F).setUv(ub, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x2, y2, z2).setColor(shade, shade, shade, 1.0F).setUv(ub, vt).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x3, y3, z3).setColor(shade, shade, shade, 1.0F).setUv(ua, vt).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
     }
 }
