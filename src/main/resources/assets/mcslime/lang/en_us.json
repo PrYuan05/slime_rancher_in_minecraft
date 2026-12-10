@@ -1690,6 +1690,8 @@
   "subtitles.mcslime.plort_statue.feed": "Plort statue sings",
   "subtitles.mcslime.plort_statue.complete": "Plort door jingle",
   "block.mcslime.gordo_barrier": "Gordo Barrier",
+  "block.mcslime.vault_seal": "Vault Seal",
+  "block.mcslime.vault_seal_core": "Vault Seal Works",
   "message.mcslime.portal_switch_on": "The portal wakes: its light rises over the land.",
   "message.mcslime.portal_switch_already": "The switch is already on.",
   "message.mcslime.guide_beacon.goal.ember_switch": "Next: climb the geyser behind the Pink Gordo and press the portal switch on the ledge (%s blocks away).",

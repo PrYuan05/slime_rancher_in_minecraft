@@ -15,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * <ul>
  *   <li>a door's {@code axis} runs across its passage: the way through it (along its normal) is open on both sides,
  *       and the wall carries on past both ends of the slab, so the slab sits in the wall and you go through it;</li>
- *   <li>a statue faces its door's outer side: the door's normal, toward the side the statue stands on.</li>
+ *   <li>a statue faces its door's outer side: the door's normal, toward the side the statue stands on; the vault's
+ *       statues have no door and face their floor seal instead.</li>
  * </ul>
  * Fill blocks a structure's processor list skips (the kit's rock is there in the world) count as either.
  */
@@ -78,8 +79,18 @@ class StoryDoorsTest {
         for (String id : StoryStructureBuilder.STATUE_STORY_IDS) for (int v = 0; v < 3; v++) {
             var g = StoryStructureBuilder.gridForTest(id, v);
             List<int[]> doors = g.cellsOf("mcslime:plort_door[");
+            List<int[]> seals = g.cellsOf("mcslime:vault_seal_core");
             for (int[] s : g.cellsOf("mcslime:plort_statue")) {
                 String gate = g.nbtAt(s[0], s[1], s[2]).getStringOr("GateId", "");
+                int[] seal = seals.stream().filter(c -> gate.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
+                if (seal != null) {   // the vault: no door, the statues stand round its floor seal and face it
+                    double dx = seal[0] - s[0], dz = seal[2] - s[2];
+                    String want = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? "east" : "west") : (dz > 0 ? "south" : "north");
+                    assertTrue(g.idAt(s[0], s[1], s[2]).contains("facing=" + want), id + " layout " + v + ": statue at " + Arrays.toString(s)
+                            + " should face its seal (" + want + ")");
+                    statues++;
+                    continue;
+                }
                 int[] door = doors.stream().filter(d -> gate.equals(g.nbtAt(d[0], d[1], d[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
                 assertNotNull(door, id + " layout " + v + ": statue at " + Arrays.toString(s) + " has no door with gate " + gate);
                 boolean alongX = g.idAt(door[0], door[1], door[2]).contains("axis=x");

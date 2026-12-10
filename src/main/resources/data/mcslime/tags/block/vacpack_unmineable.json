@@ -27,6 +27,8 @@
     "mcslime:prisma_core_console",
     "mcslime:shadow_sundial_door",
     "mcslime:portal_switch",
-    "mcslime:gordo_barrier"
+    "mcslime:gordo_barrier",
+    "mcslime:vault_seal",
+    "mcslime:vault_seal_core"
   ]
 }

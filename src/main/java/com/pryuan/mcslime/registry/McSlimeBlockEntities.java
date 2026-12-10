@@ -176,6 +176,11 @@ public final class McSlimeBlockEntities {
                     com.pryuan.mcslime.block.GordoBarrierBlockEntity::new,
                     McSlimeBlocks.GORDO_BARRIER.get()
             ));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.VaultSealBlockEntity>> VAULT_SEAL =
+            BLOCK_ENTITIES.register("vault_seal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.VaultSealBlockEntity::new,
+                    McSlimeBlocks.VAULT_SEAL_CORE.get()
+            ));
 
     private McSlimeBlockEntities() {}
 }

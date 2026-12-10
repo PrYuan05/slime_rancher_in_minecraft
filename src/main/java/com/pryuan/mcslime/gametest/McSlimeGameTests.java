@@ -904,6 +904,9 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 340, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         event.registerTest(McSlimeMod.id("portal_flow_return"), new FunctionGameTestInstance(FN_PORTAL_FLOW_RETURN.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the waterfall vault's floor seal (VaultIceCave): the statues' gate sinks it into the ice cave
+        event.registerTest(McSlimeMod.id("vault_seal_sinks"), new FunctionGameTestInstance(FN_VAULT_SEAL_SINKS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2082,6 +2085,49 @@ public final class McSlimeGameTests {
         helper.runAtTickTime(270, () -> {
             done.run();
             if (!isOn.test(q)) { helper.fail("the risen portal did not send the player home"); return; }
+            helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_VAULT_SEAL_SINKS =
+            TEST_FUNCTIONS.register("vault_seal_sinks", () -> McSlimeGameTests::testVaultSealSinks);
+
+    /**
+     * The waterfall vault's floor seal (SR2: the statues open the floor): a disc of seal stones {@code top} blocks over
+     * its works stays put while its gate is locked; once the gate opens it grinds down a block at a time until it
+     * rests on the works, the level it started on is open, and a geyser (the way back up) is in its middle.
+     */
+    private static void testVaultSealSinks(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gate = "gate:gametest_vault_seal_" + Long.toHexString(level.getRandom().nextLong());
+        int top = 5;
+        double radius = 1.5;
+        BlockPos core = new BlockPos(5, 1, 5);
+        helper.setBlock(core, McSlimeBlocks.VAULT_SEAL_CORE.get());
+        if (!(level.getBlockEntity(helper.absolutePos(core)) instanceof com.pryuan.mcslime.block.VaultSealBlockEntity seal)) {
+            helper.fail("the seal's works have no block entity");
+            return;
+        }
+        seal.configure(gate, top, radius);
+        var cells = com.pryuan.mcslime.block.VaultSealBlockEntity.discCells(radius);
+        for (int[] c : cells) helper.setBlock(core.offset(c[0], top, c[1]), McSlimeBlocks.VAULT_SEAL.get());
+        java.util.function.IntPredicate discAt = y -> {
+            for (int[] c : cells) {
+                if (c[0] == 0 && c[1] == 0 && y == core.getY() + 1) continue;   // the geyser's spot once it is down
+                if (!level.getBlockState(helper.absolutePos(new BlockPos(core.getX() + c[0], y, core.getZ() + c[1]))).is(McSlimeBlocks.VAULT_SEAL.get())) return false;
+            }
+            return true;
+        };
+        helper.runAtTickTime(40, () -> {
+            if (!discAt.test(core.getY() + top)) { helper.fail("the seal moved while its gate was locked"); return; }
+            com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, gate);
+        });
+        helper.runAtTickTime(140, () -> {
+            if (!discAt.test(core.getY() + 1)) { helper.fail("the seal did not sink onto its works (sunk " + seal.sunk() + " of " + (top - 1) + ")"); return; }
+            for (int[] c : cells) {
+                if (!level.getBlockState(helper.absolutePos(core.offset(c[0], top, c[1]))).isAir()) { helper.fail("the floor the seal left is not open"); return; }
+            }
+            if (!level.getBlockState(helper.absolutePos(core.above())).is(McSlimeBlocks.GEYSER.get())) { helper.fail("no geyser in the sunk seal's middle"); return; }
             helper.succeed();
         });
     }

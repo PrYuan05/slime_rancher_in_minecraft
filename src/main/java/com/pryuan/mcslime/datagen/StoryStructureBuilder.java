@@ -358,47 +358,42 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     // --- 7. EV Waterfall Vault (-64, -76) ---
-    /** Where the vault's three statues may stand (template x, z): round the pivot, clear of the shrine and the decor. */
-    public static final int[][] VAULT_STATUE_SPOTS = {{5, 7}, {8, 7}, {11, 7}, {4, 9}, {12, 9}, {4, 5}, {12, 5}};
+    /** Where the vault's three statues stand (template x, z): round the floor seal, each facing it (VaultIceCave). */
+    public static final int[][] VAULT_STATUE_SPOTS = VaultIceCave.STATUE_SPOTS;
     private static CompoundTag buildEvWaterfallVault() {
-        TemplateGrid g = new TemplateGrid(18, 12, 18);
-        g.fill(0, 0, 0, 17, 11, 17, "minecraft:smooth_sandstone");
-        g.fill(2, 1, 2, 15, 8, 15, "minecraft:air");
-        g.fill(7, 1, 0, 10, 6, 2, "minecraft:air");
+        // the chamber floor is level v; under it the ice crystal cave the seal sinks into (VaultIceCave)
+        int v = VaultIceCave.DEPTH;
+        TemplateGrid g = new TemplateGrid(18, 13 + v, 18);
+        g.fill(0, 0, 0, 17, 12 + v, 17, "minecraft:smooth_sandstone");   // ignored: the kit's rock stays
+        g.fill(2, v + 1, 2, 15, v + 8, 15, "minecraft:air");
+        g.fill(7, v + 1, 0, 10, v + 6, 2, "minecraft:air");
         // Waterfall curtain at entrance
-        g.fill(7, 7, 1, 10, 7, 1, "minecraft:water");
-        // Boom + Tabby + Batty statues controlling gate:ev_waterfall_vault (laid out close around the room's centre, so
-        // the cave around them can be snug)
-        statues(g, 1, VAULT_STATUE_SPOTS, 8.5, 10.5, true, statueNbt("boom", "gate:ev_waterfall_vault", "boom", "boom,tabby,batty"),
-                statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"),
-                statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
-        // the portal stands in a small shrine of the vault's own rock (LocalStoneProcessor markers) whose only way in is the 5 x 5 door (cave air carves the
-        // shrine out of the kit's rock; the kit's cavern is too low for the door alone)
-        for (int x = 5; x <= 11; x++) for (int z = 10; z <= 15; z++) for (int y = 1; y <= 6; y++) {
-            boolean shell = x == 5 || x == 11 || z == 10 || z == 15 || y == 6;
-            boolean corner = (x == 5 || x == 11) && z == 10;
-            g.set(x, y, z, !shell ? "minecraft:cave_air" : corner ? RUIN_WEATHERED : GordoHomes.hash(0x5A11L, x, y, z) < 0.35 ? RUIN_ERODED : RUIN_ROCK);
-        }
-        for (int x = 6; x <= 10; x++) for (int z = 11; z <= 14; z++) g.set(x, 0, z, GordoHomes.hash(0x5A12L, x, 0, z) < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);
-        doorway(g, 8, 1, 10, true, "gate:ev_waterfall_vault", "minecraft:cave_air");
-        pad3(g, 8, 1, 12, portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
+        g.fill(7, v + 7, 1, 10, v + 7, 1, "minecraft:water");
+        // SR2: feeding the Boom, Tabby and Batty statues (gate:ev_waterfall_vault) sinks the round seal in the floor
+        // into the ice crystal cave below, where the 3 x 3 portal to Powderfall waits (lit by the same flag)
+        VaultIceCave.cave(g, v, portalNbt("portal:ember_to_powderfall", VaultIceCave.GATE,
                 "portal:powderfall_to_ember", "minecraft:overworld", 8, 110, -1720));
-        g.addGordo(8.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
+        g.addGordo(8.5, v + 1.0, 3.5, "crystal", "link:ev_crystal_outer");
         // portal flow type C: beside the Crystal Gordo a geyser, capped by its barrier up the whole shaft, throws you
         // up through a hole in the cave roof into a sealed treasure niche
-        int gx = 6, gz = 3, ny = 9;
-        g.set(gx, 1, gz, "mcslime:geyser");
+        int gx = 6, gz = 3, ny = v + 9;
+        g.set(gx, v + 1, gz, "mcslime:geyser");
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int y = ny - 1; y <= ny + 3; y++) {
             boolean inside = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y > ny && y <= ny + 2;
             boolean ring = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y == ny && (dx != 0 || dz != 0);
             g.set(gx + dx, y, gz + dz, inside ? "minecraft:cave_air" : ring ? RUIN_DRESSED : dx == 0 && dz == 0 && y >= ny - 1 && y <= ny ? "minecraft:cave_air" : RUIN_ROCK);
         }
-        for (int y = 2; y < ny - 1; y++) g.set(gx, y, gz, "minecraft:cave_air");   // the shaft up through the roof
+        for (int y = v + 2; y < ny - 1; y++) g.set(gx, y, gz, "minecraft:cave_air");   // the shaft up through the roof
         g.set(gx - 1, ny + 1, gz - 1, "mcslime:treasure_pod");
         g.set(gx + 1, ny + 2, gz + 1, "minecraft:light[level=9]");
-        gordoWall(g, gx, 2, gz, gx, ny, gz, "link:ev_crystal_outer");
+        gordoWall(g, gx, v + 2, gz, gx, ny, gz, "link:ev_crystal_outer");
         // (the Tabby Gordo moved out to its own plateau in northern Ember Valley: ev_tabby_plateau)
-        decorateEvWaterfallVault(g);
+        decorateEvWaterfallVault(g, v);
+        // the seal and the statues round it, laid over the room's paving
+        VaultIceCave.seal(g, v);
+        VaultIceCave.statues(g, v, layout, statueNbt("boom", VaultIceCave.GATE, "boom", "boom,tabby,batty"),
+                statueNbt("tabby", VaultIceCave.GATE, "tabby", "boom,tabby,batty"),
+                statueNbt("batty", VaultIceCave.GATE, "batty", "boom,tabby,batty"));
         // the room turns about this block (story_ev_waterfall_vault's start_jigsaw_name), the middle of its pieces,
         // so they all stay within 6.3 blocks of the pivot however it turns and the cave around them can stay snug;
         // it becomes a carved stone between the Gordo and the statues
@@ -408,7 +403,7 @@ public final class StoryStructureBuilder implements DataProvider {
         centre.putString("pool", "minecraft:empty");
         centre.putString("final_state", "mcslime:ev_cave_plate_rock");
         centre.putString("joint", "rollable");
-        g.set(VAULT_CENTRE_X, 0, VAULT_CENTRE_Z, "minecraft:jigsaw", centre);
+        g.set(VAULT_CENTRE_X, v, VAULT_CENTRE_Z, "minecraft:jigsaw", centre);
         return g.toNbt();
     }
 
@@ -419,24 +414,23 @@ public final class StoryStructureBuilder implements DataProvider {
      * Floor decor of the vault room (route A M2). The cave around it is the Ember kit's (its walls, air and water are
      * ignored by {@code mcslime:ev_waterfall_vault}), so everything here sits on the floor layer (y 0) or just above it
      * (y 1) and turns with the room. The Crystal Gordo gets a ring: carved stones set flush into the floor at its four
-     * sides, amethyst clusters on the diagonals. The statues stand on a paved plaza of the vault's stone between two lanterns, and
-     * a short paved way leads to the door and the portal.
+     * sides, amethyst clusters on the diagonals. A paved plaza of the vault's stone between two lanterns leads to the
+     * seal and its statues (VaultIceCave), with two more lanterns either side of the south statue. {@code y0} is the chamber floor.
      */
-    static void decorateEvWaterfallVault(TemplateGrid g) {
-        for (int x = 3; x <= 13; x++) for (int z = 6; z <= 8; z++) g.set(x, 0, z, GordoHomes.hash(0x5A13L, x, 0, z) < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);                    // the statues' plaza
-        for (int x : new int[]{5, 8, 11}) g.set(x, 0, 7, RUIN_WEATHERED);
-        for (int x : new int[]{3, 13}) g.set(x, 1, 7, "minecraft:lantern");
-        for (int x = 7; x <= 9; x++) for (int z = 9; z <= 12; z++) g.set(x, 0, z, RUIN_DRESSED);                 // the way to the door and portal
-        for (int x : new int[]{6, 10}) {
-            g.set(x, 0, 12, RUIN_WEATHERED);
-            g.set(x, 1, 12, "minecraft:lantern");
+    static void decorateEvWaterfallVault(TemplateGrid g, int y0) {
+        for (int x = 3; x <= 13; x++) for (int z = 6; z <= 8; z++) g.set(x, y0, z, GordoHomes.hash(0x5A13L, x, 0, z) < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);                    // the statues' plaza
+        for (int x : new int[]{5, 8, 11}) g.set(x, y0, 7, RUIN_WEATHERED);
+        for (int x : new int[]{3, 13}) g.set(x, y0 + 1, 7, "minecraft:lantern");
+        for (int x : new int[]{6, 10}) {   // lanterns either side of the south statue's niche
+            g.set(x, y0, 12, RUIN_WEATHERED);
+            g.set(x, y0 + 1, 12, "minecraft:lantern");
         }
         // the Gordo's light ring (laid last, so the plaza does not cover the ring)
         int[][] sides = {{-3, 0}, {3, 0}, {0, -3}, {0, 3}}, corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
-        for (int[] d : sides) g.set(8 + d[0], 0, 3 + d[1], RUIN_WEATHERED);
+        for (int[] d : sides) g.set(8 + d[0], y0, 3 + d[1], RUIN_WEATHERED);
         for (int[] d : corners) {
-            g.set(8 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
-            g.set(8 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
+            g.set(8 + d[0], y0, 3 + d[1], "minecraft:amethyst_block");
+            g.set(8 + d[0], y0 + 1, 3 + d[1], "minecraft:amethyst_cluster");
         }
     }
 

@@ -666,6 +666,11 @@ public final class McSlimeBlocks {
     // --- portal flow (terrain-fixes4): a Gordo's solid bulk (the switch is the texture session's PORTAL_SWITCH)
     public static final DeferredBlock<com.pryuan.mcslime.block.GordoBarrierBlock> GORDO_BARRIER =
             BLOCKS.registerBlock("gordo_barrier", com.pryuan.mcslime.block.GordoBarrierBlock::new);
+    // --- the vault's floor seal (vault-ice-cave): the statues sink it into the ice crystal cave under the floor
+    public static final DeferredBlock<com.pryuan.mcslime.block.VaultSealBlock> VAULT_SEAL =
+            BLOCKS.registerBlock("vault_seal", com.pryuan.mcslime.block.VaultSealBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.VaultSealCoreBlock> VAULT_SEAL_CORE =
+            BLOCKS.registerBlock("vault_seal_core", com.pryuan.mcslime.block.VaultSealCoreBlock::new);
 
     private McSlimeBlocks() {}
 }
