@@ -274,6 +274,8 @@ public final class StageCaptureHelper {
             tickStageVacExtra(mc, server, t);
         } else if ("review_puzzlesounds".equals(CAPTURE_STAGE)) {
             tickStagePuzzleSounds(mc, server, t);
+        } else if ("review_steps".equals(CAPTURE_STAGE)) {
+            tickStageSteps(mc, server, t);
         } else if ("review_vacblock".equals(CAPTURE_STAGE)) {
             tickStageVacBlock(mc, server, t);
         } else if ("review_refinery".equals(CAPTURE_STAGE)) {
@@ -2406,6 +2408,84 @@ public final class StageCaptureHelper {
             com.pryuan.mcslime.item.VacpackItem.toggleEquip(sp);
         });
         if (t >= 290) mc.stop();
+    }
+
+    private static final net.minecraft.world.level.block.Block[] STEP_ROWS = {
+            net.minecraft.world.level.block.Blocks.GRASS_BLOCK, net.minecraft.world.level.block.Blocks.STONE,
+            net.minecraft.world.level.block.Blocks.GLASS, net.minecraft.world.level.block.Blocks.SNOW_BLOCK,
+            net.minecraft.world.level.block.Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), net.minecraft.world.level.block.Blocks.MOSS_BLOCK,
+            net.minecraft.world.level.block.Blocks.OAK_PLANKS, net.minecraft.world.level.block.Blocks.IRON_BLOCK,
+            net.minecraft.world.level.block.Blocks.DIRT, net.minecraft.world.level.block.Blocks.DIRT,
+            net.minecraft.world.level.block.Blocks.DIRT, net.minecraft.world.level.block.Blocks.DIRT};
+
+    /**
+     * SR2 footsteps and environment: sprints over rows of grass / stone / glass / snow / wool / moss / iron / sand /
+     * planks, jumps, drops from 6 blocks, then builds a waterfall and a lava pool and boxes the player in to hear cave
+     * drips; logs every step / jump / land / ambient sound. -> MCSLIME_CAPTURE_STAGE=review_steps
+     */
+    private static void tickStageSteps(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 18) mc.getSoundManager().addListener((sound, weighed, range) -> {
+            String id = sound.getIdentifier().toString();
+            if (id.contains("step") || id.contains("jump") || id.contains("land") || id.contains("ambient.mcslime") || id.contains("lava")) {
+                McSlimeMod.LOGGER.info("[Steps] t={} play {} vol={} at z={} y={}", ticksInWorld, id, String.format("%.2f", sound.getVolume()),
+                        String.format("%.1f", mc.player.getZ()), String.format("%.1f", mc.player.getY()));
+            }
+        });
+        java.util.function.Consumer<java.util.function.BiConsumer<ServerPlayer, ServerLevel>> run = f -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+            f.accept(sp, (ServerLevel) sp.level());
+        });
+        int g = (int) groundY;
+        if (t == 60) run.accept((sp, sl) -> {
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            for (int i = 0; i < STEP_ROWS.length; i++) {
+                for (int dz = 0; dz < 4; dz++) for (int x = -1; x <= 1; x++) {
+                    sl.setBlock(new BlockPos(x, g - 1, -i * 4 - dz), STEP_ROWS[i].defaultBlockState(), 3);
+                }
+            }
+            sp.teleportTo(sl, 0.5, g, 1.5, java.util.Set.of(), 180.0F, 10.0F, false);
+        });
+        if (t >= 80 && t < 190) {
+            mc.options.keyUp.setDown(true);
+            mc.options.keySprint.setDown(true);
+            if (t % 10 == 0) McSlimeMod.LOGGER.info("[Steps] t={} z={} on {}", ticksInWorld, String.format("%.1f", mc.player.getZ()),
+                    mc.level.getBlockState(BlockPos.containing(mc.player.getX(), mc.player.getY() - 0.2, mc.player.getZ())).getBlock());
+        }
+        if (t == 190) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
+        }
+        if (t == 215) mc.options.keyJump.setDown(true);
+        if (t == 218) mc.options.keyJump.setDown(false);
+        if (t == 260) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[Steps] t={} -- drop 6 blocks onto stone", ticksInWorld);
+            sp.teleportTo(sl, 0.5, g + 6, -5.5, java.util.Set.of(), 180.0F, 10.0F, false);
+        });
+        if (t == 320) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[Steps] t={} -- waterfall + lava pool", ticksInWorld);
+            sl.setBlock(new BlockPos(9, g + 7, -6), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            sl.setBlock(new BlockPos(9, g + 6, -6), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+            sl.setBlock(new BlockPos(-9, g + 7, -6), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            sl.setBlock(new BlockPos(-9, g + 6, -6), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+            for (int x = -12; x <= -10; x++) for (int z = -8; z <= -4; z++)
+                sl.setBlock(new BlockPos(x, g - 1, z), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+        });
+        if (t == 420) run.accept((sp, sl) -> McSlimeMod.LOGGER.info("[Steps] t={} nearest waterfall {} lava fall {}", ticksInWorld,
+                com.pryuan.mcslime.client.EnvironmentAudioClient.nearestFall(sl, sp.position(), true),
+                com.pryuan.mcslime.client.EnvironmentAudioClient.nearestFall(sl, sp.position(), false)));
+        if (t == 440) run.accept((sp, sl) -> {
+            McSlimeMod.LOGGER.info("[Steps] t={} -- boxed in (cave)", ticksInWorld);
+            BlockPos c = sp.blockPosition();
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -1; dy <= 4; dy++) {
+                boolean shell = Math.abs(dx) == 3 || Math.abs(dz) == 3 || dy == -1 || dy == 4;
+                sl.setBlock(c.offset(dx, dy, dz), shell ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+                        : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        });
+        if (t == 470) McSlimeMod.LOGGER.info("[Steps] t={} outdoor={}", ticksInWorld, com.pryuan.mcslime.client.ZoneAmbienceClient.outdoor());
+        if (t >= 1000) mc.stop();
     }
 
     private static final String[] PUZZLE_SOUNDS = {"block.mcslime.plort_door.open", "block.mcslime.shadow_door.open",
