@@ -39,7 +39,9 @@ public final class ArchipelagoTerrain {
 
     /** Chunk coordinates of the story structures, which need the topology's own ground around them. */
     private static final int[][] ANCHORS = {
-            {-14, -12}, {14, 14}, {-16, 16}, {-112, -44}, {0, -108}
+            {-14, -12}, {14, 14}, {-16, 16}, {-112, -44}, {0, -108},
+            // the Starlight Gordos' own caves (Honey, Angler, Hunter): each template raises its own knoll on the ground
+            {94, 56}, {50, 78}, {69, 91}
             // (-46, -24) ev_rock_cavern and (-82, -52) ev_batty_lava_cave are gone too: the Ember kit raises a massif
             // over each and hollows it into a big natural cavern (withGrotto), their rooms at a fixed height
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 94,
+    "chunk_z": 56,
+    "locate_y": 72
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_honey_cave",
+      "weight": 1
+    }
+  ]
+}
