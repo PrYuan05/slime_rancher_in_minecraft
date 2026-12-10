@@ -236,8 +236,8 @@ public final class TerrainKits {
 
         /**
          * Hidden light blocks (SR2's caves light softly with no visible source): on a regular {@code spacing} grid,
-         * up to five blocks over the cave's lowest floor in that column (under the roof where it is lower), so every
-         * floor cell is a few blocks from one and nothing stands in a walker's way.
+         * up to five blocks over each cave floor in that column (under the roof where it is lower; every floor of
+         * stacked caves gets one), so every floor cell is a few blocks from one and nothing stands in a walker's way.
          */
         void lightCave(Sculpt s, int xa, int xb, int za, int zb, int ya, int yb, CaveAir air, int spacing) {
             xa = Math.max(xa, s.x0); xb = Math.min(xb, s.x1); za = Math.max(za, s.z0); zb = Math.min(zb, s.z1);
@@ -251,7 +251,9 @@ public final class TerrainKits {
                         int ly = y;   // up to 5 over the floor (over a walker's head and the room pieces' headroom)
                         while (ly < y + 5 && ly + 1 <= yb + 1 && s.get(x, ly + 1, z) == Mat.AIR && air.at(x, ly + 1, z)) ly++;
                         s.set(x, ly, z, Mat.CAVE_LIGHT);
-                        break;
+                        // on up past this room's air: a cave over another cave gets its own light (one per floor)
+                        y = ly;
+                        while (y + 1 <= yb && s.get(x, y + 1, z) == Mat.AIR) y++;
                     }
                 }
             }

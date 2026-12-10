@@ -97,7 +97,7 @@ class EmberPowderfallRouteATest {
 
     @Test
     void theCaveIsLitByHiddenLightsUnderItsRoof() {
-        // SR2-style soft light with no visible source: invisible light blocks (level 11) under the roof, no glowing
+        // SR2-style soft light with no visible source: invisible light blocks (level 15) under the roof, no glowing
         // blocks scattered over the rock (the cave rock review: "不要把整格發光方塊散在牆上")
         java.util.List<int[]> lights = new java.util.ArrayList<>();
         for (int dx = -40; dx <= 40; dx++)
@@ -123,7 +123,7 @@ class EmberPowderfallRouteATest {
         System.out.println("vault cave: " + lights.size() + " hidden lights, " + lit + "/" + floor + " floor cells within 10, worst " + worst);
         assertTrue(lights.size() >= 8, "only " + lights.size() + " lights in the cave");
         assertTrue(lit >= floor * 0.9, "only " + lit + " of " + floor + " cave floor cells within 10 of a light");
-        assertTrue(worst <= 11, "a cave floor cell is " + worst + " from the nearest light (level 11: dark past 11)");
+        assertTrue(worst <= 11, "a cave floor cell is " + worst + " from the nearest light (the floor must stay at light 5 or more)");
     }
 
     @Test

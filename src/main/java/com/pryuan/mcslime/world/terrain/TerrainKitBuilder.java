@@ -246,7 +246,7 @@ public final class TerrainKitBuilder {
         m.put(Mat.EV_CAVE_SEAM, McSlimeBlocks.EV_CAVE_LAVA_SEAM.get().defaultBlockState());
         m.put(Mat.EV_CAVE_SEAM_V, McSlimeBlocks.EV_CAVE_LAVA_SEAM_VERTICAL.get().defaultBlockState());
         m.put(Mat.EV_CAVE_SEAM_X, McSlimeBlocks.EV_CAVE_LAVA_SEAM_CROSS.get().defaultBlockState());
-        m.put(Mat.CAVE_LIGHT, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11));   // hidden cave light
+        m.put(Mat.CAVE_LIGHT, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15));   // hidden cave light: up to 5 over the floor, so the floor gets about 8-10
         m.put(Mat.PB_SPIRE_LEAVES, McSlimeBlocks.PB_SPIRE_LEAVES.get().defaultBlockState());
         m.put(Mat.PB_FROST_SHRUB, McSlimeBlocks.PB_FROST_SHRUB.get().defaultBlockState());
         m.put(Mat.PB_FROST_FLOWER, McSlimeBlocks.PB_FROST_FLOWER.get().defaultBlockState());
