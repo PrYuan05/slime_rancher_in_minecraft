@@ -5424,10 +5424,12 @@ public final class StageCaptureHelper {
     // Recon: are the story structures buried by the zone terrain? -> MCSLIME_CAPTURE_STAGE=story_anchors
     // (no Conservatory any more; the Honey cave added for its two Phosphor doors). Per station: high, eye (an open
     // spot found round the structure), inside (from just within its way in) and up to two of its plort doors.
-    private static final int[][] STORY_CHUNKS = {{-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}, {94, 56}, {63, 108}};
-    private static final int STORY_STEP = 1800;
+    private static final int[][] STORY_CHUNKS = {{-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}, {94, 56}, {63, 108},
+            // the Tabby sea stack, the Angler and Hunter caves, Rainbow Fields' own map node (every story site gets its shots)
+            {31, 1}, {50, 78}, {69, 91}, {-1, -4}};
+    private static final int STORY_STEP = 2000;
     private static volatile String storyName = "unknown";
-    private static volatile double[] storyEye = null, storyHigh = null, storyInside = null;
+    private static volatile double[] storyEye = null, storyHigh = null, storyInside = null, storyTop = null;
     private static volatile java.util.List<double[]> storyDoors = java.util.List.of();
     /** The station's close shots after "inside": each door from the front and at an angle, then each map node (name suffix, camera). */
     private static volatile java.util.List<Object[]> storyShots = java.util.List.of();
@@ -5455,6 +5457,7 @@ public final class StageCaptureHelper {
         if (local == 0) {
             storyEye = null;
             storyHigh = null;
+            storyTop = null;
             storyInside = null;
             storyDoors = java.util.List.of();
             storyShots = java.util.List.of();
@@ -5473,6 +5476,9 @@ public final class StageCaptureHelper {
             if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
             if (local == 990 + d * 190) grab(mc, n + storyName + "_" + shots.get(d)[0] + ".png");
         }
+        double[] top = storyTop;
+        if (local == 1800 && top != null) setCamera(server, top[0], top[1], top[2], 180.0F, 90.0F);
+        if (local == 1980 && top != null) grab(mc, n + storyName + "_top.png");
     }
 
     /** A camera {x, y, z, yaw, pitch} at {@code eye} looking at {@code at}. */
@@ -5562,8 +5568,16 @@ public final class StageCaptureHelper {
                 double[] pick = null;
                 // the room's side first (toward the structure's middle): where the player stands to open it
                 int room = (alongX ? (bb.minZ() + bb.maxZ()) / 2.0 - czz : (bb.minX() + bb.maxX()) / 2.0 - cxx) >= 0 ? 1 : -1;
-                for (int side : new int[]{room, -room}) for (double d = 8.5; d >= 2.5 && pick == null; d -= 1)
-                    for (double lat : new double[]{0, 1.5, -1.5, 3, -3}) for (double up : new double[]{0.4, 1.6}) {
+                // the door's outer side, where its statues stand and the player comes to it (the user: shoot it from outside)
+                double statueSide = 0;
+                for (BlockPos sp : BlockPos.betweenClosed(x - 12, y - 3, z - 12, x + 12, y + 3, z + 12)) {
+                    if (lv.getBlockEntity(sp) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity sbe && be.getGateId().equals(sbe.getGateId()))
+                        statueSide += alongX ? sp.getZ() + 0.5 - czz : sp.getX() + 0.5 - cxx;
+                }
+                if (statueSide != 0) room = statueSide > 0 ? 1 : -1;
+                // square on first (straight out along the normal, as far as is open), then a little to either side
+                for (int side : new int[]{room, -room}) for (double lat : new double[]{0, 1.5, -1.5, 3, -3})
+                    for (double d = 8.5; d >= (lat == 0 ? 3.5 : 2.5) && pick == null; d -= 1) for (double up : new double[]{0.4, 1.6}) {
                         if (pick != null) break;
                         double ex = alongX ? cxx + lat : cxx + side * d, ez = alongX ? czz + side * d : czz + lat, ey = cyy + up;
                         BlockPos q = BlockPos.containing(ex, ey, ez);
@@ -5672,6 +5686,9 @@ public final class StageCaptureHelper {
                         buried, cols, buried * 100 / Math.max(1, cols), air - reached, (air - reached) * 100 / Math.max(1, air));
                 double mx = (bb.minX() + bb.maxX()) / 2.0 + 0.5;
                 storyHigh = new double[]{mx, bb.maxY() + 28.0, bb.maxZ() + 38.5};
+                // straight down on it from high enough to see its edges and the ground round them (cliffs, cleared ground)
+                double span = Math.max(bb.maxX() - bb.minX(), bb.maxZ() - bb.minZ()) + 24;
+                storyTop = new double[]{mx, bb.maxY() + Math.max(30.0, span * 0.95), (bb.minZ() + bb.maxZ()) / 2.0 + 0.5};
                 storyCameras(lv, bb);
             }
         }

@@ -269,7 +269,7 @@ class M5ProgressionAndArchipelagoTest {
     @Test
     void everyStoryStructureNbtExistsWithAirCarving() throws Exception {
         // 14 story structures: the Conservatory hub is gone (players build their own facilities)
-        assertEquals(15, com.pryuan.mcslime.datagen.StoryStructureBuilder.OVERWORLD_STORY_IDS.length);
+        assertEquals(16, com.pryuan.mcslime.datagen.StoryStructureBuilder.OVERWORLD_STORY_IDS.length);
         assertFalse(java.util.Arrays.asList(com.pryuan.mcslime.datagen.StoryStructureBuilder.OVERWORLD_STORY_IDS).contains("conservatory_hub"));
         java.nio.file.Path root = java.nio.file.Path.of("").toAbsolutePath();
         while (root != null && !java.nio.file.Files.exists(root.resolve("src/main/resources"))) {

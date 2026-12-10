@@ -42,6 +42,8 @@ public class PlortDoorBlockEntity extends BlockEntity {
 
     /** Client animation clock, 0 (shut) .. {@link #ANIM_END} (sunk); {@code -1} until the first client tick. */
     public int anim = -1, prevAnim = -1;
+    /** Client: the stone's tint from the rock round the doorway (PlortDoorRenderer / DoorRockTint), worked out when loaded. */
+    public float @Nullable [] rockTint;
 
     public PlortDoorBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.PLORT_DOOR.get(), pos, state);

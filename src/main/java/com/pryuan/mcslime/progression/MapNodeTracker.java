@@ -28,7 +28,10 @@ public final class MapNodeTracker {
             new NodeSpec("node:starlight_south", "biome.mcslime.starlight_strand_pink", new BlockPos(1544, 84, 1576),
                     "link:ss_flutter_rift", "objective.mcslime.ss_labyrinth_rift"),
             new NodeSpec("node:powderfall", "biome.mcslime.powderfall_bluffs", new BlockPos(8, 108, -1720),
-                    "link:pb_saber_return", "objective.mcslime.pb_saber_return")
+                    "link:pb_saber_return", "objective.mcslime.pb_saber_return"),
+            // Rainbow Fields' own node, in a small ruin just north of the spawn plateau's rim (rf_rainbow_node)
+            new NodeSpec("node:rainbow_fields", "biome.mcslime.rainbow_fields", new BlockPos(-11, 73, -59),
+                    "link:rf_pink_geyser", "objective.mcslime.rf_pink_geyser")
     );
 
     public record NextObjective(String flagId, String objectiveKey, BlockPos targetPos, int distanceBlocks, String compassDir) {}
