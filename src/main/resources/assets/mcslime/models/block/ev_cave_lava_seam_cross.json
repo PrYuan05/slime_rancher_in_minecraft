@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mcslime:block/ev_cave_lava_seam_cross"
+  }
+}

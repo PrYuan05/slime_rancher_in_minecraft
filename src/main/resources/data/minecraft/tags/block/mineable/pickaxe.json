@@ -57,6 +57,14 @@
     "mcslime:ss_sandstone",
     "mcslime:ss_sandstone_amber",
     "mcslime:ss_sandstone_rose",
-    "mcslime:ss_cave_rock"
+    "mcslime:ss_cave_rock",
+    "mcslime:sr2_cave_wall",
+    "mcslime:sr2_cave_floor",
+    "mcslime:sr2_cave_roof",
+    "mcslime:ev_cave_plate_rock",
+    "mcslime:pb_cave_ice_rock",
+    "mcslime:ev_cave_lava_seam",
+    "mcslime:ev_cave_lava_seam_vertical",
+    "mcslime:ev_cave_lava_seam_cross"
   ]
 }

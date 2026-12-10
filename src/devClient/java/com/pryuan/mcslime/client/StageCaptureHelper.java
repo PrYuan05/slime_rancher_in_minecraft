@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -143,7 +143,7 @@ public final class StageCaptureHelper {
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
-                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
+                    || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
@@ -368,6 +368,8 @@ public final class StageCaptureHelper {
             tickStageRfReshape(mc, server, t);       // terrain session: Rainbow Fields reshape (MCSLIME_CAPTURE_STAGE=rf_reshape)
         } else if ("ev_reshape".equals(CAPTURE_STAGE)) {
             tickStageEvReshape(mc, server, t);       // terrain session: Ember Valley reshape (MCSLIME_CAPTURE_STAGE=ev_reshape)
+        } else if ("cave_skin".equals(CAPTURE_STAGE)) {
+            tickStageCaveSkin(mc, server, t);        // texture session: SR2 cave rock in every cave (MCSLIME_CAPTURE_STAGE=cave_skin)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
         } else if ("review_pb_trees".equals(CAPTURE_STAGE)) {
@@ -7317,6 +7319,39 @@ public final class StageCaptureHelper {
             }
         }
         if (local == EVR_STEP - 20) grab(mc, "ev_reshape_" + String.format("%02d", i + 1) + "_" + EVR_NAMES[i] + ".png");
+    }
+
+    // ---- texture session: SR2 cave rock (paint_sr2_cave_rock.py) in every cave, MCSLIME_CAPTURE_STAGE=cave_skin
+    // ev_reshape's cave views (shot under ev_reshape_* names), then two views inside a Powderfall ice cave
+    private static final int[] CSK_EVR = {1, 2, 3, 4, 9, 10, 12, 13, 14, 15};   // the east valley and each cave mouth first (they generate)
+    private static double[] cskIce;
+
+    private static void tickStageCaveSkin(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            tickStageEvReshape(mc, server, 5);
+            server.execute(() -> {
+                cskIce = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.powderfallIceCave();
+                McSlimeMod.LOGGER.info("[CaveSkin] ice cave {}", cskIce == null ? "none" : java.util.Arrays.toString(cskIce));
+            });
+        }
+        if (t == 40) tickStageEvReshape(mc, server, 40);
+        if (t < 400) return;
+        int j = (t - 400) / EVR_STEP, local = (t - 400) % EVR_STEP;
+        if (j < CSK_EVR.length) {
+            tickStageEvReshape(mc, server, 400 + CSK_EVR[j] * EVR_STEP + local);
+            return;
+        }
+        j -= CSK_EVR.length;
+        if (j >= 2) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0 && cskIce != null) {
+            double y = cskIce[1] + com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.BASE_Y;
+            double dx = cskIce[3], dz = cskIce[4], s = j == 0 ? 1 : -1;
+            rfrAim(server, cskIce[0] + 0.5, y + 1.6, cskIce[2] + 0.5, cskIce[0] + 0.5 + dx * 10 * s, y + 0.8, cskIce[2] + 0.5 + dz * 10 * s);
+        }
+        if (local == EVR_STEP - 20) grab(mc, "cave_skin_pb_ice_cave_" + (j + 1) + ".png");
     }
 
     // ---- terrain session: Starlight Strand reshape (SR2 art language), MCSLIME_CAPTURE_STAGE=ss_reshape
