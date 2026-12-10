@@ -206,6 +206,26 @@ public final class ArchipelagoTerrain {
         return b == null ? null : (TerrainKits.StarlightStrand) b.fields[Zone.STARLIGHT_STRAND.ordinal()];
     }
 
+    /**
+     * A roomy spot on a Powderfall ice cave's floor (kit x, y, z) and the open direction (dx, dz) to look along, for
+     * the cave rock capture; null before the world binds or when no ice cave is found.
+     */
+    public static double[] powderfallIceCave() {
+        Bound b = bound;
+        if (b == null) return null;
+        TerrainKits.PowderfallBluffs pb = (TerrainKits.PowderfallBluffs) b.fields[Zone.POWDERFALL_BLUFFS.ordinal()];
+        for (int r = 0; r <= 4000; r += 24) {
+            for (int x = -r; x <= r; x += 24) {
+                for (int z = -r; z <= r; z += 24) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != r || ownerZone(x, z) != Zone.POWDERFALL_BLUFFS) continue;
+                    double[] spot = pb.iceCaveSpot(x, z);
+                    if (spot != null) return spot;
+                }
+            }
+        }
+        return null;
+    }
+
     /** The bound Ember Valley kit (reshape capture), or null before the world binds. */
     public static TerrainKits.EmberValley ember() {
         Bound b = bound;

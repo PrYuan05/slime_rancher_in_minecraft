@@ -234,6 +234,14 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.SS_SANDSTONE_AMBER_ITEM.get());
                         out.accept(McSlimeItems.SS_SANDSTONE_ROSE_ITEM.get());
                         out.accept(McSlimeItems.SS_CAVE_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.SR2_CAVE_WALL_ITEM.get());
+                        out.accept(McSlimeItems.SR2_CAVE_FLOOR_ITEM.get());
+                        out.accept(McSlimeItems.SR2_CAVE_ROOF_ITEM.get());
+                        out.accept(McSlimeItems.EV_CAVE_PLATE_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.PB_CAVE_ICE_ROCK_ITEM.get());
+                        out.accept(McSlimeItems.EV_CAVE_LAVA_SEAM_ITEM.get());
+                        out.accept(McSlimeItems.EV_CAVE_LAVA_SEAM_VERTICAL_ITEM.get());
+                        out.accept(McSlimeItems.EV_CAVE_LAVA_SEAM_CROSS_ITEM.get());
                         out.accept(McSlimeItems.RF_GLOW_VINE_ITEM.get());
                         out.accept(McSlimeItems.SEA_FOG_LAMP_ITEM.get());
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());
