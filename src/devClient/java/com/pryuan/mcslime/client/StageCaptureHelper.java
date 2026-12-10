@@ -6960,6 +6960,8 @@ public final class StageCaptureHelper {
                     "ventup:minecraft:stone|geyser[erupting=false]"},
             // 史萊姆海水面：7×7 一格深的水池（"pool:<流體方塊>"），看平鋪格子感與顏色
             {"slime_sea_pool", "pool:slime_sea"},
+            // 洞穴裡的地圖資料節點（"cave:<方塊>"）：SR2 洞岩圍出的小洞，南面開口給鏡頭
+            {"node_cave", "cave:map_data_node", "cave:map_data_node[unlocked=true]"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -6971,7 +6973,7 @@ public final class StageCaptureHelper {
     }
 
     private static double modelRowStep(String[] row) {
-        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("patch:") || row[1].startsWith("vent") ? 4.0 : 2.0;
+        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("cave:") ? 6.0 : row[1].startsWith("patch:") || row[1].startsWith("vent") ? 4.0 : 2.0;
     }
     private static double modelRowZ(int r) { return -6.0 - (r % 11) * 9.0; }   // 兩欄，每欄 11 排，都在出生點附近的已載入區塊
     private static int modelRowX(int r) { return (r / 11) * 24; }
@@ -7052,6 +7054,24 @@ public final class StageCaptureHelper {
                                 + " " + (z + 2) + " mcslime:" + spec[1]);
                         modelCmd(server, "fill " + (bx - 1) + " " + (g - 8) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 5)
                                 + " " + (z + 1) + " mcslime:" + spec[1]);
+                    }
+                    case "cave" -> {
+                        // a 5x5 pocket of SR2 cave rock (floor, walls, roof), open to the south where the camera stands;
+                        // a few wall and roof blocks knocked out so it reads as rock, not a box
+                        modelCmd(server, "fill " + (bx - 2) + " " + (g - 1) + " " + (z - 2) + " " + (bx + 2) + " " + (g - 1)
+                                + " " + (z + 2) + " mcslime:sr2_cave_floor");
+                        modelCmd(server, "fill " + (bx - 2) + " " + g + " " + (z - 2) + " " + (bx + 2) + " " + (g + 3)
+                                + " " + (z - 2) + " mcslime:sr2_cave_wall");
+                        modelCmd(server, "fill " + (bx - 2) + " " + g + " " + (z - 1) + " " + (bx - 2) + " " + (g + 3)
+                                + " " + (z + 1) + " mcslime:sr2_cave_wall");
+                        modelCmd(server, "fill " + (bx + 2) + " " + g + " " + (z - 1) + " " + (bx + 2) + " " + (g + 3)
+                                + " " + (z + 1) + " mcslime:sr2_cave_wall");
+                        modelCmd(server, "fill " + (bx - 2) + " " + (g + 4) + " " + (z - 2) + " " + (bx + 2) + " " + (g + 4)
+                                + " " + (z + 1) + " mcslime:sr2_cave_roof");
+                        modelCmd(server, "setblock " + (bx - 2) + " " + (g + 3) + " " + (z + 1) + " minecraft:air");
+                        modelCmd(server, "setblock " + (bx + 2) + " " + (g + 2) + " " + (z + 1) + " minecraft:air");
+                        modelCmd(server, "setblock " + (bx + 1) + " " + (g + 4) + " " + (z + 1) + " minecraft:air");
+                        modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
                     }
                     case "wall" -> modelCmd(server, "fill " + bx + " " + g + " " + z + " " + (bx + 1) + " " + (g + 1) + " " + z
                             + " mcslime:" + spec[1]);
