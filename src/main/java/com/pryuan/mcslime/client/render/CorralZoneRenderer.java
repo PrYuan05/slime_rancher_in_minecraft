@@ -340,8 +340,6 @@ public final class CorralZoneRenderer {
                         float top0 = Math.max(ya + (yb - ya) * t0 + h, y + 1.0F), top1 = Math.max(ya + (yb - ya) * t1 + h, y + 1.0F);
                         if (laser) {   // SR2 green laser walls with the Plort Collector
                             emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.55F, wallLight, 0.70F, 1.0F, 0.55F);
-                        } else if (zone.solarShield()) {   // SR2 solar shield tints the walls violet
-                            emitGlassQuadTinted(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.55F, wallLight, 0.78F, 0.62F, 1.0F);
                         } else {
                             emitGlassQuad(pose, vc, sg[0], sg[1], sg[2], sg[3], y - 1.0F, y - 1.0F, top0, top1, 0.5F, wallLight);
                         }
@@ -349,7 +347,8 @@ public final class CorralZoneRenderer {
                 }
             }
         });
-        // 3a. SR2 roof upgrades, each on its own 16x16 tile: honeycomb air net (roof + wall film), violet solar roof
+        // 3a. SR2 roof upgrades, each on its own 16x16 tile: honeycomb air net, violet solar roof. Each wraps only a short
+        // skirt (ROOF_SKIRT) down over the top of the walls; the walls themselves stay plain glass (user 2026-12-10).
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(TEX_AIR_NET), (pose, vc) -> {
             for (CorralZoneSavedData.CorralZone zone : zones) {
                 if (zone.pond() || zone.decorMode() || !zone.airNet()) continue;
@@ -361,7 +360,7 @@ public final class CorralZoneRenderer {
                 int n = pts.size();
                 for (int i = 0; i < n; i++) {
                     wallLight = lights.get(zone)[i];
-                    emitWallTiles(pose, vc, pts, ys, i, h);
+                    emitWallTiles(pose, vc, pts, ys, i, h, 0.55F);
                 }
             }
         });
@@ -370,7 +369,13 @@ public final class CorralZoneRenderer {
                 if (zone.pond() || zone.decorMode() || !zone.solarShield()) continue;
                 double[] ys = heights.get(zone);
                 wallLight = lights.get(zone)[0];
-                emitRoofTiles(pose, vc, zone, snappedPts.get(zone), ys, (float) zone.wallHeight() + 0.12F, 1.0F, 1.0F, 1.0F, 1.0F);
+                float h = (float) zone.wallHeight();
+                emitRoofTiles(pose, vc, zone, snappedPts.get(zone), ys, h + 0.12F, 1.0F, 1.0F, 1.0F, 1.0F);
+                int n = snappedPts.get(zone).size();
+                for (int i = 0; i < n; i++) {
+                    wallLight = lights.get(zone)[i];
+                    emitWallTiles(pose, vc, snappedPts.get(zone), ys, i, h + 0.12F, 0.85F);
+                }
             }
         });
         // 3b. Soft coastal aqua water-barrier shimmer for ponds (no lime stripe)
@@ -934,9 +939,13 @@ public final class CorralZoneRenderer {
         }
     }
 
-    /** Air net film on one wall (SR2 shows the honeycomb on the sides too): 1x1-block tiles, nudged 0.02 inward. */
+    /** How far a roof upgrade wraps down over the top of the walls (blocks). */
+    private static final float ROOF_SKIRT = 0.5F;
+
+    /** Roof-upgrade skirt on one wall: a ROOF_SKIRT-tall strip of the roof tile hanging from the wall top (height h),
+     *  1-block tiles along the wall, nudged 0.02 inward; the tile's top row meets the roof. */
     private static void emitWallTiles(PoseStack.Pose pose, VertexConsumer vc, List<CorralZoneSavedData.Vertex2D> pts,
-                                      double[] ys, int i, float h) {
+                                      double[] ys, int i, float h, float alpha) {
         int n = pts.size();
         CorralZoneSavedData.Vertex2D a = pts.get(i), b = pts.get((i + 1) % n);
         double cx = 0, cz = 0;
@@ -957,11 +966,9 @@ public final class CorralZoneRenderer {
             float x1 = (float) (a.x() + dx * t1) + ox, z1 = (float) (a.z() + dz * t1) + oz;
             float b0 = ya + (yb - ya) * t0, b1 = ya + (yb - ya) * t1;
             float u1 = (float) ((t1 - t0) * len);
-            for (float k = 0; k < h - 1e-3F; k += 1.0F) {
-                float k1 = Math.min(h, k + 1.0F);
-                quad(pose, vc, x0, b0 + k, z0, x1, b1 + k, z1, x1, b1 + k1, z1, x0, b0 + k1, z0,
-                        0.0F, 1.0F, u1, 1.0F - (k1 - k), 1, 1, 1, 0.55F, (float) nx, 0, (float) nz, wallLight);
-            }
+            float k = Math.max(0.0F, h - ROOF_SKIRT);
+            quad(pose, vc, x0, b0 + k, z0, x1, b1 + k, z1, x1, b1 + h, z1, x0, b0 + h, z0,
+                    0.0F, h - k, u1, 0.0F, 1, 1, 1, alpha, (float) nx, 0, (float) nz, wallLight);
         }
     }
 
