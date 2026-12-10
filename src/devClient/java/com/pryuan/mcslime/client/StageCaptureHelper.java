@@ -5747,6 +5747,13 @@ public final class StageCaptureHelper {
         if (local == 1190 && storyFlowBox != null) server.execute(() -> {   // feed every Gordo in the station full: it strains, then bursts
             var lv = server.overworld();
             var box = net.minecraft.world.phys.AABB.of(storyFlowBox).inflate(4);
+            var vb = storyFlowBox;   // and a vault seal's statues are fed: its gate opens and the seal sinks
+            for (BlockPos p : BlockPos.betweenClosed(vb.minX(), vb.minY(), vb.minZ(), vb.maxX(), vb.maxY(), vb.maxZ())) {
+                if (lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.VaultSealBlockEntity seal) {
+                    McSlimeMod.LOGGER.info("[StoryFlow] opening {} (seal at {})", seal.getGateId(), p.toShortString());
+                    com.pryuan.mcslime.progression.LinkNodeManager.unlock(lv, seal.getGateId());
+                }
+            }
             for (var g : lv.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box)) {
                 McSlimeMod.LOGGER.info("[StoryFlow] bursting {} ({})", g.getSpecies(), g.getLinkId());
                 g.setFedCount(g.getFedGoal());
@@ -5757,12 +5764,11 @@ public final class StageCaptureHelper {
             storyFlowState(server.overworld());
             storyFlowPortals(server.overworld());
         });
-        java.util.List<Object[]> post = new java.util.ArrayList<>();
-        if (!after.isEmpty()) post.add(after.getFirst());
+        java.util.List<Object[]> post = new java.util.ArrayList<>(after);
         post.addAll(storyFlowPortalShots);
         for (int d = 0; d < Math.min(3, post.size()); d++) {
             double[] v = (double[]) post.get(d)[1];
-            boolean gordo = d == 0 && !after.isEmpty();
+            boolean gordo = d < after.size();
             if (local == 1270 + d * 175) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
             if (local == 1440 + d * 175) grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
         }
@@ -5841,6 +5847,15 @@ public final class StageCaptureHelper {
             String name = "gordo_" + g.getSpecies().toString().toLowerCase(java.util.Locale.ROOT);
             shots.add(new Object[]{name, cam});
             after.add(new Object[]{name, cam});
+        }
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {   // a vault seal, before and after it sinks
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.VaultSealBlockEntity seal)) continue;
+            double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY() + seal.top() + 0.5, p.getZ() + 0.5, new double[]{5, 6, 4}, new double[]{3.0, 4.0});
+            McSlimeMod.LOGGER.info("[StoryFlow] seal at {} camera {}", p.toShortString(), cam != null);
+            if (cam != null) {
+                shots.add(new Object[]{"seal", cam});
+                after.add(new Object[]{"seal", cam});
+            }
         }
         for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
             if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
