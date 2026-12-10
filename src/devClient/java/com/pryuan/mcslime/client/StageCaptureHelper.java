@@ -168,7 +168,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
+            } else if ("review_nodes_ground".equals(CAPTURE_STAGE) || "review_nodes_ores".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -312,6 +312,8 @@ public final class StageCaptureHelper {
             tickStageNodesGround(mc, server, t);     // terrain session: SR2-sized nodes tinted by the ground under them
         } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
             tickStageLilypads(mc, server, t);        // terrain session: flat SR2 lily pads, 4 kinds and the 2×2 big pad
+        } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
+            tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -7542,6 +7544,46 @@ public final class StageCaptureHelper {
     private static final String[] NG_GEYSER = {"LAVA_DUST", "PRIMORDY_OIL", "SILKY_SAND", "PERFECT_SNOWFLAKE",
             "DEEP_BRINE", "DREAM_BUBBLE", "AQUA_GLASS", "DEEP_BRINE"};
     private static final String[] NG_ROW3 = {"SLIME_FOSSIL", "DRIFT_CRYSTAL", "AQUA_GLASS", "UNSET", "WILD_HONEY", "ROYAL_JELLY", "WILD_HONEY", "WILD_HONEY"};
+
+    // 材質 session：每種礦一張 3/4 近拍（MCSLIME_CAPTURE_STAGE=review_nodes_ores），給「SR2 原模型｜方塊版｜遊戲內」並排圖用。
+    // 礦脈一排放在星光白岩上（淺灰，礦的顏色看得清楚），相機在每個礦的東南方往西北斜看。
+    private static final String[] NO_ORES = {"RADIANT_ORE", "JELLYSTONE", "STRANGE_DIAMOND", "BLACK_INDIGONIUM", "TIN_PETAL",
+            "SLIME_FOSSIL", "LAVA_DUST", "SILKY_SAND", "AQUA_GLASS", "DRIFT_CRYSTAL", "PERFECT_SNOWFLAKE"};
+
+    private static void tickStageNodesOres(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+                var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+                var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+                var mineral = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_MINERAL.get().defaultBlockState();
+                var ground = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("ss_white_rock")).defaultBlockState();
+                for (int i = 0; i < NO_ORES.length; i++) {
+                    int x0 = -20 + i * 4;
+                    for (int dx = -2; dx <= 1; dx++) for (int dz = -2; dz <= 3; dz++) {
+                        lv.setBlock(new BlockPos(x0 + dx, g - 1, dz), ground, 3);
+                    }
+                    ngPlace(lv, new BlockPos(x0, g, 0), mineral.setValue(R, Enum.valueOf(N, NO_ORES[i])).setValue(C, true));
+                }
+            });
+        }
+        for (int i = 0; i < NO_ORES.length; i++) {
+            int at = 60 + i * 24;
+            double cx = -20 + i * 4 + 0.5;
+            if (t == at) {
+                setCamera(server, cx + 2.4, gy + 0.2, 0.5 + 2.4, 135.0F, 20.0F);   // 相機高度是腳底（眼睛 +1.62）
+            } else if (t == at + 20) {
+                grab(mc, String.format("nodes_ore_%02d_%s.png", i + 1, NO_ORES[i].toLowerCase()));
+            }
+        }
+        if (t == 60 + NO_ORES.length * 24 + 4) {
+            mc.stop();
+        }
+    }
 
     private static void ngPlace(net.minecraft.server.level.ServerLevel lv, BlockPos p, net.minecraft.world.level.block.state.BlockState st) {
         var H = com.pryuan.mcslime.block.ResourceNodeBlock.HALF;
