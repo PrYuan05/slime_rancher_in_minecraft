@@ -87,6 +87,8 @@ class StoryDoorsTest {
                 String got = g.idAt(s[0], s[1], s[2]);
                 assertTrue(got.contains("facing=" + want), id + " layout " + v + ": statue at " + Arrays.toString(s) + " is " + got
                         + ", its door faces " + want + " on its side");
+                double lateral = alongX ? s[0] + 0.5 - (door[0] + 0.5) : s[2] + 0.5 - (door[2] + 0.5);
+                assertTrue(Math.abs(lateral) > 2.5, id + " layout " + v + ": statue at " + Arrays.toString(s) + " stands in the way through its door");
                 // and the facing is the door's normal (not along the wall)
                 assertTrue(alongX ? want.equals("north") || want.equals("south") : want.equals("east") || want.equals("west"));
                 statues++;

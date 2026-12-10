@@ -5428,6 +5428,10 @@ public final class StageCaptureHelper {
             // the Tabby sea stack, the Angler and Hunter caves, Rainbow Fields' own map node (every story site gets its shots)
             {31, 1}, {50, 78}, {69, 91}, {-1, -4}};
     private static final int STORY_STEP = 2000;
+    /** MCSLIME_CAPTURE_STORY_ONLY=3,11: shoot only those stations (1-based), for a quick reshoot. */
+    private static final int[] STORY_ONLY = System.getenv("MCSLIME_CAPTURE_STORY_ONLY") == null ? null
+            : java.util.Arrays.stream(System.getenv("MCSLIME_CAPTURE_STORY_ONLY").split(",")).map(String::trim)
+                    .mapToInt(v -> Integer.parseInt(v) - 1).toArray();
     private static volatile String storyName = "unknown";
     private static volatile double[] storyEye = null, storyHigh = null, storyInside = null, storyTop = null;
     private static volatile java.util.List<double[]> storyDoors = java.util.List.of();
@@ -5447,8 +5451,10 @@ public final class StageCaptureHelper {
         if (t == 15) server.execute(() -> server.getPlayerList().getPlayers().getFirst()
                 .setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
         if (t < 20) return;
-        int i = (t - 20) / STORY_STEP, local = (t - 20) % STORY_STEP;
-        if (i >= STORY_CHUNKS.length) {
+        int slot = (t - 20) / STORY_STEP, local = (t - 20) % STORY_STEP;
+        int[] only = STORY_ONLY;
+        int i = only == null ? slot : slot < only.length ? only[slot] : STORY_CHUNKS.length;
+        if (slot >= (only == null ? STORY_CHUNKS.length : only.length)) {
             if (local == 0) mc.stop();
             return;
         }
@@ -5599,6 +5605,9 @@ public final class StageCaptureHelper {
                 if (side != null) shots.add(new Object[]{"door" + (doors.size() + 1) + "_side", side});
                 McSlimeMod.LOGGER.info("[Story] door {} at ({}, {}, {}) axis {} size {}x{} open {} gate {}", doors.size() + 1, x, y, z,
                         alongX ? "x" : "z", be.width(), be.height(), st.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), be.getGateId());
+                McSlimeMod.LOGGER.info("[Story] door {} camera side {} (statues {}) pick {} angle {}", doors.size() + 1, room, statueSide,
+                        pick == null ? "none" : String.format("%.1f %.1f %.1f yaw %.0f", pick[0], pick[1], pick[2], pick[3]),
+                        side == null ? "none" : String.format("%.1f %.1f %.1f", side[0], side[1], side[2]));
                 if (pick != null) {
                     doors.add(pick);
                     shots.add(shots.size() - (side != null ? 1 : 0), new Object[]{"door" + doors.size(), pick});

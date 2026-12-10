@@ -953,6 +953,9 @@ public final class StoryStructureBuilder implements DataProvider {
     private static java.util.List<int[]> statues(TemplateGrid g, int y, int[][] spots, double doorX, double doorZ, boolean doorAlongX, CompoundTag... nbts) {
         java.util.List<int[]> pool = new ArrayList<>(java.util.Arrays.asList(spots));
         java.util.Collections.shuffle(pool, new java.util.Random(0x57A7_0E5L + layout * 0x9E3779B9L + spots[0][0] * 31L + spots[0][1]));
+        // never in the way through the door: spots straight in front of the opening (within its width) go last
+        int half = com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE / 2;
+        pool.sort(java.util.Comparator.comparingInt(sp -> Math.abs((doorAlongX ? sp[0] + 0.5 - doorX : sp[1] + 0.5 - doorZ)) <= half + 0.5 ? 1 : 0));
         java.util.List<int[]> picked = new ArrayList<>();
         for (int[] s : pool) {
             boolean apart = picked.size() < nbts.length;
@@ -1054,6 +1057,8 @@ public final class StoryStructureBuilder implements DataProvider {
             if (isPiece(id)) continue;
             // on the passage side of a lump, keep the floor one block in front of the opening's edge walkable
             if (ao >= 1 && j == 0 && Math.abs(a) == half + 1 && ao <= 1) continue;
+            // right beside the opening the rock stands out one block at most, so a tight vestibule is not crowded
+            if (ao >= 2 && Math.abs(a) == half + 1 && j <= top) continue;
             // layered bands (the rock's strata) with eroded patches; loose rubble at the foot
             double band = (j + 1.2 * GordoHomes.noise(seed + 3, a / 3.0, 0.5, o / 3.0)) / 2.0;
             int layer = Math.floorMod((int) Math.floor(band), 3);
@@ -1298,7 +1303,7 @@ public final class StoryStructureBuilder implements DataProvider {
                         String[] e = kv.split("=", 2);
                         props.putString(e[0].trim(), e[1].trim());
                     }
-                    p.put("Properties", props);
+                    p.put("properties", props);   // 26.3 block-state codec key (was "Properties": every state loaded as its default)
                 }
                 palTag.add(p);
             }

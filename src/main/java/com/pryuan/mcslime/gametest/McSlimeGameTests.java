@@ -898,6 +898,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_m4_palette_and_vaults", FN_LABYRINTH_M4_PALETTE_AND_VAULTS.key());
         register(event, env, emptyStructure, "full_blocks_block_motion", FN_FULL_BLOCKS_BLOCK_MOTION.key());
         register(event, env, emptyStructure, "landmark_footings", FN_LANDMARK_FOOTINGS.key());
+        register(event, env, emptyStructure, "story_template_rotation", FN_STORY_TEMPLATE_ROTATION.key());
     }
 
     /**
@@ -1901,4 +1902,32 @@ public final class McSlimeGameTests {
     }
 
     private McSlimeGameTests() {}
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STORY_TEMPLATE_ROTATION =
+            TEST_FUNCTIONS.register("story_template_rotation", () -> McSlimeGameTests::testStoryTemplateRotation);
+
+    /**
+     * A story template placed turned keeps its plort door spanning its doorway and its statue facing out: the Phosphor
+     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (17, 5, 22) facing east) placed a
+     * quarter turn anticlockwise must have its door spanning x and its statue facing north.
+     */
+    private static void testStoryTemplateRotation(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var opt = level.getServer().getStructureTemplateManager().get(McSlimeMod.id("story/rf_phosphor_rift_c"));
+        if (opt.isEmpty()) { helper.fail("Missing story template rf_phosphor_rift_c"); return; }
+        BlockPos at = helper.absolutePos(new BlockPos(0, 4, 0)).offset(80, 0, 80);
+        for (int cx = -1; cx <= 4; cx++) for (int cz = -4; cz <= 1; cz++) level.getChunkAt(at.offset(cx * 16, 0, cz * 16));
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(Rotation.COUNTERCLOCKWISE_90);
+        opt.get().placeInWorld(level, at, at, settings, level.getRandom(), 2);
+        var door = level.getBlockState(at.offset(19, 5, -14));
+        var statue = level.getBlockState(at.offset(22, 5, -17));
+        String got = "door " + door + ", statue " + statue;
+        if (!door.is(McSlimeBlocks.PLORT_DOOR.get()) || !statue.is(McSlimeBlocks.PLORT_STATUE.get())) { helper.fail("not where expected: " + got); return; }
+        if (door.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS) != net.minecraft.core.Direction.Axis.X
+                || statue.getValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING) != net.minecraft.core.Direction.NORTH) {
+            helper.fail("turned anticlockwise, want door axis x and statue north: " + got);
+            return;
+        }
+        helper.succeed();
+    }
 }
