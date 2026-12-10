@@ -1,13 +1,13 @@
 {
   "placement": {
     "type": "mcslime:unique_region",
-    "chunk_x": 31,
-    "chunk_z": 1,
-    "locate_y": 79
+    "chunk_x": -52,
+    "chunk_z": -30,
+    "locate_y": 82
   },
   "structures": [
     {
-      "structure": "mcslime:story_rf_tabby_sea_stack",
+      "structure": "mcslime:story_ev_ember_arrival",
       "weight": 1
     }
   ]

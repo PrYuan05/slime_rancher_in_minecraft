@@ -27,6 +27,14 @@ import java.util.concurrent.CompletableFuture;
  * story portals, aurora bridges, and map data nodes.
  */
 public final class StoryStructureBuilder implements DataProvider {
+    /** The portal network's flags and arrival spots (fallbacks for the far pads). */
+    private static final class PN {
+        static final String SWITCH_EMBER = com.pryuan.mcslime.world.archipelago.PortalNetwork.SWITCH_EMBER;
+        static final String SWITCH_STARLIGHT = com.pryuan.mcslime.world.archipelago.PortalNetwork.SWITCH_STARLIGHT;
+        static final net.minecraft.core.BlockPos EMBER_ARRIVAL = com.pryuan.mcslime.world.archipelago.PortalNetwork.EMBER_ARRIVAL;
+        static final net.minecraft.core.BlockPos STARLIGHT_ARRIVAL = com.pryuan.mcslime.world.archipelago.PortalNetwork.STARLIGHT_ARRIVAL;
+    }
+
     public static final String[] OVERWORLD_STORY_IDS = {
             "rf_pink_geyser_ledge",
             "rf_cotton_cave",
@@ -38,15 +46,19 @@ public final class StoryStructureBuilder implements DataProvider {
             "ss_gordo_caves",
             "ss_labyrinth_rift",
             "pb_saber_return",
-            // every Gordo its own home (SR2 "All Gordo Locations"): the ones that shared a cave or the vault moved out
-            "rf_tabby_sea_stack",
+            // every Gordo its own home (SR2 "All Gordo Locations"): the ones that shared a cave or the vault moved out;
+            // Tabby is Ember's way home (portal flow type B), on a lone plateau in northern Ember Valley
+            "ev_tabby_plateau",
             "ss_honey_cave",
             "ss_angler_cave",
             "ss_hunter_cave",
             // SR2's blue-side Flutter plort door, on its own crag away from the Flutter Gordo
             "ss_flutter_ledge",
             // Rainbow Fields' own map node, in a small ruin on the natural ground just north of the spawn plateau's rim
-            "rf_rainbow_node"
+            "rf_rainbow_node",
+            // the far ends of the Rainbow Fields switch portals (portal flow type A): a natural rock platform among ruins
+            "ev_ember_arrival",
+            "ss_starlight_arrival"
     };
 
     /**
@@ -71,12 +83,14 @@ public final class StoryStructureBuilder implements DataProvider {
             case "ss_gordo_caves" -> buildSsGordoCaves();
             case "ss_labyrinth_rift" -> buildSsLabyrinthRift();
             case "pb_saber_return" -> buildPbSaberReturn();
-            case "rf_tabby_sea_stack" -> buildRfTabbySeaStack();
+            case "ev_tabby_plateau" -> buildEvTabbyPlateau();
             case "ss_honey_cave" -> buildSsHoneyCave();
             case "ss_angler_cave" -> buildSsAnglerCave();
             case "ss_hunter_cave" -> buildSsHunterCave();
             case "ss_flutter_ledge" -> buildSsFlutterLedge();
             case "rf_rainbow_node" -> buildRfRainbowNode();
+            case "ev_ember_arrival" -> buildArrival("portal:ember_from_overworld", PN.SWITCH_EMBER, "portal:overworld_to_ember", -216, 74, -166, 0xE3BE1L);
+            case "ss_starlight_arrival" -> buildArrival("portal:starlight_from_overworld", PN.SWITCH_STARLIGHT, "portal:overworld_to_starlight", 226, 74, 254, 0x57A71L);
             default -> throw new IllegalArgumentException("unknown story structure " + id);
         };
     }
@@ -139,45 +153,80 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     // --- 2. RF Pink Geyser Ledge (-14, -12) ---
+    /** Pink's switch tower: its centre (template, from the hollow's centre) and the height of the switch room's floor over the geyser. */
+    static final int PINK_TOWER_DZ = -6, PINK_SWITCH_RISE = 7;
+
     /**
-     * SR2's Pink Gordo: on a round stone base in a sunny grass hollow tucked between big rounded boulders, open on
-     * one side. The floor block is template y 4 (the structure starts 4 below the ground, so the hollow's footing
-     * reaches down into it); the geyser and the portal to Ember stand on the grass in front of the Gordo.
+     * SR2's Pink Gordo (portal flow type A, docs/collab/portal_flow.md): a sunny grass hollow tucked between big
+     * rounded boulders, open on one side (z+). At its back stands a round rock tower; its only way in is a low arch on
+     * the hollow side, and the Pink Gordo sits in that arch, its barrier filling it. Inside, a geyser throws you up a
+     * shaft into a closed room at the top with the Ember portal switch. The portal itself waits out past the hollow's
+     * open side on a raised rock platform among ruins, dark (no beam) until the switch is pressed. The floor block is
+     * template y 4 (the structure starts 4 below the ground, so the hollow's footing reaches down into it).
      */
     private static CompoundTag buildRfPinkGeyserLedge() {
-        int n = 43, h = 20, base = 4;   // room round the nook for its ground to slope down into the land
+        int n = 51, h = 22, base = 4;   // room round the nook for its ground to slope down, and for the portal site
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.nook(g, 0x9171AL, c, c, base, 11.5, n, h, n, GordoHomes.RAINBOW);
-        GordoHomes.disc(g, c, c - 2, base + 1, 2.6, "mcslime:sr2_soft_rock_light");   // the Gordo's stone base
-        GordoHomes.disc(g, c, c - 2, base, 3.6, "mcslime:sr2_soft_rock");
-        g.set((int) (c - 6.5), base + 1, (int) (c + 3.5), "mcslime:geyser");
-        g.set((int) (c - 0.5), base + 1, (int) (c + 6.5), "mcslime:story_portal", portalNbt("portal:overworld_to_ember", "link:rf_pink_geyser",
-                "portal:ember_from_overworld", "minecraft:overworld", -728, 82, -376));
-        g.addGordo(c, base + 2.0, c - 2, "pink", "link:rf_pink_geyser");
+        int tx = (int) c, tz = (int) c + PINK_TOWER_DZ, top = base + 1 + PINK_SWITCH_RISE;   // top: the switch room's floor
+        // the tower: rock to the room's roof, a 3 x 3 shaft over the geyser, a ring floor round the shaft's top
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            double d = Math.hypot(dx, dz) + 0.5 * GordoHomes.noise(0x9171BL, (tx + dx) / 2.0, 0.5, (tz + dz) / 2.0);
+            if (d > 4.1) continue;
+            for (int y = base + 1; y <= top + 4; y++) {
+                boolean shaft = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y < top;
+                boolean room = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y > top && y <= top + 3;
+                if (shaft || room) g.set(tx + dx, y, tz + dz, "minecraft:cave_air");
+                else g.set(tx + dx, y, tz + dz, y == top + 4 && d < 3.2 ? "mcslime:rainbow_grass_block" : GordoHomes.rockAt(0x9171CL, GordoHomes.RAINBOW, tx + dx, y, tz + dz));
+            }
+        }
+        // the ring floor round the shaft's mouth: the geyser throws you up through the hole and you step off onto it
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            g.set(tx + dx, top, tz + dz, dx == 0 && dz == 0 ? "minecraft:cave_air" : "mcslime:sr2_soft_rock_light");
+        g.set(tx, base + 1, tz, "mcslime:geyser");
+        g.set(tx + 2, top + 3, tz - 2, "minecraft:light[level=12]");
+        portalSwitch(g, tx, top + 1, tz - 2, "south");
+        // the arch on the hollow side: 3 wide, 3 high; the Gordo sits in it and its barrier fills it
+        for (int dx = -1; dx <= 1; dx++) for (int dz = 2; dz <= 4; dz++) for (int y = base + 1; y <= base + 3; y++) g.set(tx + dx, y, tz + dz, "minecraft:cave_air");
+        GordoHomes.disc(g, tx + 0.5, tz + 5.5, base, 2.6, "mcslime:sr2_soft_rock_light");   // the Gordo's stone base
+        g.addGordo(tx + 0.5, base + 1.0, tz + 4.6, "pink", "link:rf_pink_geyser");
+        gordoWall(g, tx - 1, base + 1, tz + 2, tx + 1, base + 3, tz + 4, "link:rf_pink_geyser");
+        gordoWall(g, tx - 1, base + 2, tz - 1, tx + 1, top - 1, tz + 1, "link:rf_pink_geyser");   // caps the geyser's shaft too
+        // the portal to Ember, out past the hollow's open side
+        int pz = (int) c + 18;
+        portalSite(g, (int) c - 3, base + 1, pz, portalNbt("portal:overworld_to_ember", PN.SWITCH_EMBER,
+                "portal:ember_from_overworld", "minecraft:overworld", PN.EMBER_ARRIVAL.getX(), PN.EMBER_ARRIVAL.getY(), PN.EMBER_ARRIVAL.getZ()),
+                0x9171DL, c, c + 10);
         return g.toNbt();
     }
 
     // --- 3. RF Cotton Cave (14, 14) ---
     /**
-     * SR2's Cotton Gordo: deep under a grassy rock hill, in a wide, low hollow reached through a broad overhanging
-     * mouth. SR2 cave rock inside, softly lit by hidden lights. The portal to Starlight and a map node stand inside.
+     * SR2's Cotton Gordo (portal flow type A): deep under a grassy rock hill, in a wide, low hollow reached through a
+     * broad overhanging mouth; SR2 cave rock inside, softly lit by hidden lights. The Cotton Gordo plugs the tunnel
+     * where it meets the hollow (its barrier fills the tunnel wall to wall), and the Starlight portal switch stands at
+     * the back of the hollow behind it, by a map node. The portal is outside, a walk on from the mouth, on a raised
+     * rock platform among ruins, dark until the switch is pressed.
      */
     private static CompoundTag buildRfCottonCave() {
-        int n = 45, h = 24, base = 4;   // the hill and the skirt its foot slopes down on
+        int n = 61, h = 24, base = 4;   // the hill, the skirt its foot slopes down on, and the portal site
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Hill hill = new GordoHomes.Hill(0xC0770L, c, c, base).size(15.5, 11.5, 14.5)
                 .chamber(c, c - 1.5, 7.5, 6, 7, 3.2).mouth(2.8, 4.2, 1.4);
         GordoHomes.build(g, hill, GordoHomes.RAINBOW, n, h, n, 0);
         GordoHomes.skinCave(g, hill, n, h, n, GordoHomes.SR2_CAVE);   // SR2 cave rock inside, hidden lights
-        double[][] cottonKeep = {{c, c - 4, 2.6}, {c, c + 4, 1.6}, {c - 3, c + 1.5, 1.2}};
+        double[][] cottonKeep = {{c, c + 6.5, 2.8}, {c + 0.5, c - 6.5, 1.8}, {c - 3, c + 1.5, 1.2}};
         GordoHomes.furnish(g, hill, GordoHomes.SR2_CAVE.furnishing(GordoHomes.RAINBOW), n, h, n, 61, cottonKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:rainbow_short_grass", 0.30, 3, cottonKeep);
-        g.set((int) c, base + 1, (int) (c + 4), "mcslime:story_portal", portalNbt("portal:overworld_to_starlight", "link:rf_cotton_portal",
-                "portal:starlight_from_overworld", "minecraft:overworld", 936, 78, 872));
-        nodeRuin(g, (int) (c - 3), base + 1, (int) (c + 1), "node:rainbow_east", new double[]{c + 0.5, c + 4.5, 2.5}, new double[]{c, c - 4, 3.2});
-        g.addGordo(c, base + 1.0, c - 4, "cotton", "link:rf_cotton_portal");
+        nodeRuin(g, (int) (c - 3), base + 1, (int) (c + 1), "node:rainbow_east", new double[]{c + 0.5, c + 6.5, 3.2}, new double[]{c + 0.5, c - 6.5, 2.2});
+        portalSwitch(g, (int) c, base + 1, (int) (c - 7), "south");
+        g.addGordo(c, base + 1.0, c + 6.5, "cotton", "link:rf_cotton_portal");
+        gordoWall(g, (int) c - 5, base + 1, (int) c + 5, (int) c + 5, base + 6, (int) c + 7, "link:rf_cotton_portal");
+        portalSite(g, (int) c - 6, base + 1, (int) c + 22, portalNbt("portal:overworld_to_starlight", PN.SWITCH_STARLIGHT,
+                "portal:starlight_from_overworld", "minecraft:overworld", PN.STARLIGHT_ARRIVAL.getX(), PN.STARLIGHT_ARRIVAL.getY(), PN.STARLIGHT_ARRIVAL.getZ()),
+                0xC0771L, c, c + 15);
         return g.toNbt();
     }
 
@@ -224,26 +273,45 @@ public final class StoryStructureBuilder implements DataProvider {
         int[] tabby = statues(g, base + 1, tabbySpots.toArray(int[][]::new), fx + 0.5, fz + 0.5, false,
                 statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby")).getFirst();
         g.set(tabby[0], base, tabby[1], "mcslime:sr2_cave_floor");
-        g.addGordo(c, base + 1.0, c - 4, "phosphor", "link:rf_phosphor_stash");
+        // portal flow type C: the Phosphor Gordo plugs a treasure alcove at the back of the crevice
+        gordoStash(g, (int) c, base + 1, (int) (c - 6), -1, 4, "link:rf_phosphor_stash", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
+        g.addGordo(c, base + 1.0, c - 4.6, "phosphor", "link:rf_phosphor_stash");
         return g.toNbt();
     }
 
-    // --- 4b. RF Tabby Sea Stack (31, 1): off the east coast ---
+    // --- 4b. EV Tabby Plateau (-54, -66): a lone mesa in northern Ember Valley ---
     /**
-     * SR2's Tabby Gordo: on a carved stone ring platform on top of a sea stack standing out in the sea off the island,
-     * reached by swimming out and climbing the ledge that winds up the stack. Template y 0 is world y 46 (under the
-     * sea floor at 49), the water line is y 16 (world 62) and the top y 32 (world 78).
+     * SR2's Tabby Gordo (portal flow type B, Ember's way home): on a lone rock plateau standing up out of northern Ember
+     * Valley, reached by the ledge that winds up its side. The Tabby Gordo sits on a dais of the zone's stone in the
+     * middle of a ring of ruins on top; the dais is the roof of a hidden 3 x 3 portal, which rises into its place when
+     * the Gordo bursts (both ends, this one and the spawn plateau's niche A, light up together). Template y 0 is three
+     * under the ground, the top y {@code top}.
      */
-    private static CompoundTag buildRfTabbySeaStack() {
-        int n = 21, h = 38, water = 16, top = 32;
+    private static CompoundTag buildEvTabbyPlateau() {
+        int n = 21, h = 30, foot = 3, top = 24;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
-        GordoHomes.seaStack(g, 0x7ABB1L, c, c, water, top, n, n, GordoHomes.RAINBOW);
-        // the ring platform: a pale stone disc in a polished ring with four froglights set flush at its quarters
-        GordoHomes.disc(g, c, c, top, 4.6, "minecraft:polished_diorite");
-        GordoHomes.disc(g, c, c, top, 3.4, "mcslime:sr2_soft_rock_light");
-        for (int[] d : new int[][]{{4, 0}, {-4, 0}, {0, 4}, {0, -4}}) g.set((int) c + d[0] - (d[0] < 0 ? 1 : 0), top, (int) c + d[1] - (d[1] < 0 ? 1 : 0), "minecraft:pearlescent_froglight");
-        g.addGordo(c, top + 1.0, c, "tabby", "link:rf_tabby_stack");
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:ember_ash_rock", "mcslime:ember_ash_rock", "mcslime:ember_boulder_rock",
+                "mcslime:ember_boulder_rock_dark", "minecraft:blackstone", "mcslime:ev_amber_glow");
+        GordoHomes.seaStack(g, 0x7ABB1L, c, c, foot, top, n, n, skin);
+        // seaStack's shore bands (sand by the water line) are the plateau's foot here: the zone's rock instead
+        for (int[] cell : g.cellsOf("mcslime:sr2_sand")) g.set(cell[0], cell[1], cell[2], GordoHomes.rockAt(0x7ABB2L, skin, cell[0], cell[1], cell[2]));
+        // the top: worn paving round the dais, a few stumps of a ruin ring at its edge
+        java.util.Random r = new java.util.Random(0x7ABB3L);
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+            double d = Math.hypot(dx, dz);
+            if (d < 4.4 && r.nextDouble() < 0.6) g.set((int) c + dx, top, (int) c + dz, r.nextDouble() < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);
+        }
+        for (int i = 0; i < 5; i++) {
+            double a = i * 2 * Math.PI / 5 + 0.4 * r.nextDouble();
+            int x = (int) Math.round(c - 0.5 + Math.cos(a) * 4.6), z = (int) Math.round(c - 0.5 + Math.sin(a) * 4.6);
+            int hgt = 1 + r.nextInt(i == 0 ? 3 : 2);
+            for (int k = 1; k <= hgt; k++) g.set(x, top + k, z, k == hgt ? RUIN_WEATHERED : RUIN_DRESSED);
+        }
+        int pc = (int) c;
+        hiddenPad(g, pc, top + 1, pc, portalNbt("portal:shortcut_ember_tabby", "link:ev_tabby_return", "portal:niche_ember",
+                "minecraft:overworld", 0, 73, 0));
+        g.addGordo(pc + 0.5, top + 2.0, pc + 0.5, "tabby", "link:ev_tabby_return");
         return g.toNbt();
     }
 
@@ -258,8 +326,7 @@ public final class StoryStructureBuilder implements DataProvider {
         g.fill(6, 1, 0, 9, 5, 2, "minecraft:air");
         g.set(8, 1, 8, "mcslime:geyser");
         nodeRuin(g, 4, 1, 11, "node:ember_basin", spotsClear(ROCK_STATUE_SPOTS, new double[]{11.5, 11.5, 2.5}, new double[]{8.5, 8.5, 2}, new double[]{8, 5.5, 3}));
-        g.set(11, 1, 11, "mcslime:story_portal", portalNbt("portal:ember_from_overworld", "",
-                "portal:overworld_to_ember", "minecraft:overworld", -216, 74, -184));
+        // (the Ember arrival portal moved out of the cave onto a rock platform among ruins: ev_ember_arrival)
         // SR2's triple Boom door: a shortcut out the back of the Rock Gordo's cave that opens once all three Boom
         // statues round the cave are fed. The room keeps its own z+ toward world south (mcslime:fixed_facing); the
         // Ember kit cuts the flat face round the door at template z 0 and the passage north behind it
@@ -268,7 +335,9 @@ public final class StoryStructureBuilder implements DataProvider {
                 statueNbt("boom", "gate:ev_rock_boom", "boom_b", boom), statueNbt("boom", "gate:ev_rock_boom", "boom_c", boom));
         doorFrame(g, 8, 1, 0, true);   // the rock frame round the opening the kit cuts
         g.set(8, 1, 0, "mcslime:plort_door[axis=x]", doorNbt("gate:ev_rock_boom"));
-        g.addGordo(8.0, 1.0, 5.5, "rock", "link:ev_rock_geyser");
+        // portal flow type C: the Rock Gordo blocks the geyser (its barrier caps it), the way up out of the skylight
+        g.addGordo(8.0, 1.0, 6.0, "rock", "link:ev_rock_geyser");
+        gordoWall(g, 7, 2, 7, 9, 3, 9, "link:ev_rock_geyser");
         return g.toNbt();
     }
 
@@ -312,10 +381,23 @@ public final class StoryStructureBuilder implements DataProvider {
         }
         for (int x = 6; x <= 10; x++) for (int z = 11; z <= 14; z++) g.set(x, 0, z, GordoHomes.hash(0x5A12L, x, 0, z) < 0.3 ? RUIN_WEATHERED : RUIN_DRESSED);
         doorway(g, 8, 1, 10, true, "gate:ev_waterfall_vault", "minecraft:cave_air");
-        g.set(8, 1, 12, "mcslime:story_portal", portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
+        pad3(g, 8, 1, 12, portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
                 "portal:powderfall_to_ember", "minecraft:overworld", 8, 110, -1720));
         g.addGordo(8.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
-        // (the Tabby Gordo moved out to its own sea stack off Rainbow Fields: rf_tabby_sea_stack)
+        // portal flow type C: beside the Crystal Gordo a geyser, capped by its barrier up the whole shaft, throws you
+        // up through a hole in the cave roof into a sealed treasure niche
+        int gx = 6, gz = 3, ny = 9;
+        g.set(gx, 1, gz, "mcslime:geyser");
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int y = ny - 1; y <= ny + 3; y++) {
+            boolean inside = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y > ny && y <= ny + 2;
+            boolean ring = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y == ny && (dx != 0 || dz != 0);
+            g.set(gx + dx, y, gz + dz, inside ? "minecraft:cave_air" : ring ? RUIN_DRESSED : dx == 0 && dz == 0 && y >= ny - 1 && y <= ny ? "minecraft:cave_air" : RUIN_ROCK);
+        }
+        for (int y = 2; y < ny - 1; y++) g.set(gx, y, gz, "minecraft:cave_air");   // the shaft up through the roof
+        g.set(gx - 1, ny + 1, gz - 1, "mcslime:treasure_pod");
+        g.set(gx + 1, ny + 2, gz + 1, "minecraft:light[level=9]");
+        gordoWall(g, gx, 2, gz, gx, ny, gz, "link:ev_crystal_outer");
+        // (the Tabby Gordo moved out to its own plateau in northern Ember Valley: ev_tabby_plateau)
         decorateEvWaterfallVault(g);
         // the room turns about this block (story_ev_waterfall_vault's start_jigsaw_name), the middle of its pieces,
         // so they all stay within 6.3 blocks of the pivot however it turns and the cave around them can stay snug;
@@ -393,15 +475,23 @@ public final class StoryStructureBuilder implements DataProvider {
                 g.set(x, y, z, key ? "minecraft:chiseled_polished_blackstone" : e < 1.35 ? "minecraft:polished_blackstone_bricks" : "minecraft:deepslate_bricks");
             }
         }
-        g.set((int) c, base + 1, (int) (c - 5), "mcslime:story_portal", portalNbt("portal:labyrinth_lava_overworld", "link:ev_boom_gate",
+        // portal flow type A: past the Boom Gordo, a beam puzzle (the lamp's beam bounced off a Radiant Projector onto
+        // the receiver) lights the 3 x 3 portal before a broken arch at the back of the chamber
+        int cx = (int) c;
+        nodeRuin(g, cx - 3, base + 1, cx - 3, "node:ember_volcano", new double[]{c + 0.5, c - 7.5, 2.8},
+                new double[]{cx - 2.5, cx - 4.5, 1.6}, new double[]{cx + 3.5, cx - 4.5, 1.6}, new double[]{cx + 3.5, cx - 7.5, 1.6});
+        beamPuzzle(g, base + 1, new int[]{cx - 3, cx - 5}, "east", new int[]{cx + 3, cx - 5}, "south", new int[]{cx + 3, cx - 8},
+                com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH);
+        beamPortal(g, base + 1, cx, cx - 8, 0, -1, portalNbt("portal:labyrinth_lava_overworld",
+                com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH,
                 "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8));
-        nodeRuin(g, (int) (c - 3), base + 1, (int) (c - 3), "node:ember_volcano", new double[]{c + 0.5, c - 4.5, 2.5});
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)
         for (int up = 4; up >= 2; up--) if (isOpen(g.idAt((int) (c - 3), base + 1 + up, (int) (c - 3)))) {
             g.set((int) (c - 3), base + 1 + up, (int) (c - 3), "minecraft:light[level=11]");
             break;
         }
         g.addGordo(c, base + 1.0, face - 2.0, "boom", "link:ev_boom_gate");
+        gordoWall(g, (int) c - 3, base + 1, face - 3, (int) c + 3, base + 7, face - 1, "link:ev_boom_gate");
         return g.toNbt();
     }
 
@@ -422,11 +512,13 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(3, 1, 10, "mcslime:plort_door[axis=z]", doorNbt("gate:ss_hunter_rock"));
         nodeRuin(g, 14, 1, 15, "node:starlight_coast", spotsClear(GORDO_CAVES_STATUE_SPOTS, new double[]{15.5, 5.5, 2.5}, new double[]{14, 11, 3},
                 new double[]{10, 6, 3}, new double[]{11, 1.5, 3}));
-        g.set(15, 1, 5, "mcslime:story_portal", portalNbt("portal:starlight_from_overworld", "",
-                "portal:overworld_to_starlight", "minecraft:overworld", 232, 74, 232));
+        // (the Starlight arrival portal moved out onto a rock platform among ruins: ss_starlight_arrival)
         // the Ringtail Gordo's cave alone: Honey, Angler and Hunter have caves of their own (ss_honey_cave, ss_angler_cave,
-        // ss_hunter_cave), as in SR2
-        g.addGordo(14.0, 1.0, 11.0, "ringtail", "link:ss_ringtail_return");
+        // ss_hunter_cave), as in SR2. Portal flow type B: it sits on a dais over a hidden 3 x 3 portal home (niche B),
+        // which rises into the dais when it bursts
+        hiddenPad(g, 14, 1, 11, portalNbt("portal:shortcut_starlight", "link:ss_ringtail_return", "portal:niche_starlight",
+                "minecraft:overworld", 0, 73, 0));
+        g.addGordo(14.5, 2.0, 11.5, "ringtail", "link:ss_ringtail_return");
         // route A M3: a skylight over the Ringtail Gordo, so it turns to stone by day and wakes at dusk as in SR2
         // (docs/art_spec_v7/terrain/patch_gordo_caves_skylight.py patches the generated .nbt the same way).
         // In the world the calcite and air are skipped (processor list mcslime:ss_gordo_caves): the Starlight kit
@@ -452,15 +544,17 @@ public final class StoryStructureBuilder implements DataProvider {
         // SR2 cave rock with one pink rock layer; softly lit by hidden lights (the Honey cave is not a dark one in SR2)
         GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_pink_rock");
         GordoHomes.skinCave(g, hill, n, h, n, cave);
-        double[][] honeyKeep = {{c, c - 4, 3.6}};
+        double[][] honeyKeep = {{c, c - 5.5, 3.8}};
         GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 65, honeyKeep);
         GordoHomes.floorScatter(g, hill, n, n, "minecraft:amethyst_cluster", 0.14, 9, honeyKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_pink", 0.28, 11, honeyKeep);
         // the earth mound the Gordo sits on
-        GordoHomes.disc(g, c, c - 4, base + 1, 3.4, "mcslime:sr2_soil");
-        GordoHomes.disc(g, c, c - 4, base + 2, 2.3, "mcslime:sr2_soil");
+        GordoHomes.disc(g, c, c - 5.5, base + 1, 3.4, "mcslime:sr2_soil");
+        GordoHomes.disc(g, c, c - 5.5, base + 2, 2.3, "mcslime:sr2_soil");
         phosphorTunnel(g, skin, base, n, h);
-        g.addGordo(c, base + 3.0, c - 4, "honey", "link:ss_honey_cave");
+        // portal flow type C: the Honey Gordo, up on its mound, plugs a treasure alcove at the back of the cave
+        gordoStash(g, (int) c, base + 1, (int) (c - 8), -1, 4, "link:ss_honey_cave", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
+        g.addGordo(c, base + 3.0, c - 5.5, "honey", "link:ss_honey_cave");
         return g.toNbt();
     }
 
@@ -536,6 +630,9 @@ public final class StoryStructureBuilder implements DataProvider {
         GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 67, anglerKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_pink", 0.22, 13, anglerKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.16, 15, anglerKeep);
+        // portal flow type C: the Angler Gordo plugs a geyser alcove at the tunnel's end; the geyser throws you up a
+        // shaft into a sealed grotto with a treasure pod
+        gordoGeyser(g, (int) c, base + 1, (int) (c - 10), -1, 6, "link:ss_angler_cave", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_floor");
         g.addGordo(c, base + 1.0, c - 8, "angler", "link:ss_angler_cave");
         return g.toNbt();
     }
@@ -557,10 +654,18 @@ public final class StoryStructureBuilder implements DataProvider {
         // SR2 cave rock with one blue crystal rock layer; hidden lights (the shrooms alone left it too dark, review round 2)
         GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_blue_rock");
         GordoHomes.skinCave(g, hill, n, h, n, cave);
-        double[][] hunterKeep = {{c, c - 4, 2.6}};
+        double[][] hunterKeep = {{c, c - 6.8, 2.6}, {c, c - 9, 2.2}};
         GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 69, hunterKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.32, 19, hunterKeep);
-        g.addGordo(c, base + 1.0, c - 4, "hunter", "link:ss_hunter_cave");
+        // portal flow type C: the Hunter Gordo plugs a shortcut tunnel out through the back of the hill
+        int tx = (int) c;
+        for (int z = (int) (c - 8); z >= (int) (c - 18); z--) for (int dx = -2; dx <= 2; dx++) for (int y = base; y <= base + 4; y++) {
+            boolean in = Math.abs(dx) <= 1 && y > base && y < base + 4;
+            if (in) g.set(tx + dx, y, z, "minecraft:cave_air");
+            else if (hill.rock(tx + dx, y, z)) g.set(tx + dx, y, z, y == base ? "mcslime:sr2_cave_floor" : "mcslime:sr2_cave_wall");
+        }
+        g.addGordo(c, base + 1.0, c - 6.8, "hunter", "link:ss_hunter_cave");
+        gordoWall(g, tx - 2, base + 1, (int) (c - 9), tx + 2, base + 4, (int) (c - 8), "link:ss_hunter_cave");
         return g.toNbt();
     }
 
@@ -666,8 +771,13 @@ public final class StoryStructureBuilder implements DataProvider {
             for (int y = ry0; y <= ry1; y++) g.set(c[0], y, c[1], y % 3 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
         for (int x = rx0 + 1; x < rx1; x++) for (int y = ry0 + 1; y < ry1; y++)
             if ((x + y) % 4 == 0) g.set(x, y, rz1 + 1, "mcslime:ss_ruin_carving");
-        g.set(16, ry0, rz0 + 3, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
+        // portal flow type A: once the Flutter Gordo has burst the wall open, the room's beam puzzle (the lamp's beam
+        // bounced off a Radiant Projector onto the receiver) lights the 3 x 3 portal
+        pad3(g, 16, ry0, rz0 + 3, portalNbt("portal:labyrinth_water_overworld", com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH,
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288));
+        beamPuzzle(g, ry0, new int[]{rx0 + 1, rz0 + 1}, "east", new int[]{rx1 - 1, rz0 + 1}, "north", new int[]{rx1 - 1, rz1 - 1},
+                com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH);
+        for (int[] d : new int[][]{{rx0 + 1, rz0 + 1}, {rx1 - 1, rz0 + 1}, {rx1 - 1, rz1 - 1}}) g.set(d[0], ry0 - 1, d[1], "mcslime:ss_ruin_stone_pale");
 
 
         // the platform: three round tiers (2, 2 and 1 high), each with a pale bevelled lip, butting onto the wall
@@ -858,7 +968,7 @@ public final class StoryStructureBuilder implements DataProvider {
         int pcx = 9, pcz = 11;
         // the only air: head room over the pads and round the Gordo (snow drifts there would bury them)
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int k = 2; k <= 3; k++) g.set(pcx + dx, k, pcz + dz, "minecraft:air");
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (Math.hypot(dx, dz) < 2.4) g.set(9 + dx, 1, 5 + dz, "minecraft:air");
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (Math.hypot(dx, dz) < 2.4) g.set(9 + dx, 2, 5 + dz, "minecraft:air");
         // the platform: a foundation of the bluff's rock under the pads, a raised rim of dressed stones round them,
         // and broken paving round its foot (some taken by the ground)
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
@@ -872,7 +982,8 @@ public final class StoryStructureBuilder implements DataProvider {
                 g.set(x, 0, z, GordoHomes.hash(0x5ABE3L, x, 0, z) < 0.4 ? RUIN_ERODED : RUIN_WEATHERED);
             }
         }
-        CompoundTag pad = portalNbt("portal:powderfall_to_ember", "link:pb_saber_return",
+        // the arrival from the vault: it shares the vault statues' flag, so whoever arrives finds it already lit
+        CompoundTag pad = portalNbt("portal:powderfall_to_ember", "gate:ev_waterfall_vault",
                 "portal:ember_to_powderfall", "minecraft:overworld", -1016, 86, -1208);
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) g.set(pcx + dx, 1, pcz + dz, "mcslime:story_portal", pad.copy());
         // the map node in a small ruin west of it, on a patch of ground of its own (the ruin needs a floor to lie on)
@@ -906,7 +1017,11 @@ public final class StoryStructureBuilder implements DataProvider {
             }
             placed++;
         }
-        g.addGordo(9.5, 1.0, 5.0, "saber", "link:pb_saber_return");
+        // portal flow type B: the Saber Gordo sits on a dais over a hidden 3 x 3 portal home (niche C), which rises
+        // into the dais where it sat once it bursts
+        hiddenPad(g, 9, 1, 5, portalNbt("portal:shortcut_saber", "link:pb_saber_return", "portal:niche_saber",
+                "minecraft:overworld", 0, 73, 0));
+        g.addGordo(9.5, 2.0, 5.5, "saber", "link:pb_saber_return");
         return g.toNbt();
     }
 
@@ -927,6 +1042,240 @@ public final class StoryStructureBuilder implements DataProvider {
         // way the player comes from the plateau, the ground before the node is open for two or three blocks
         nodeRuin(g, c, 1, c, "node:rainbow_fields", new double[]{c + 0.5, c + 3.5, 2.6}, new double[]{c + 3.5, c + 0.5, 2.6},
                 new double[]{c - 2.5, c + 0.5, 2.6});
+        return g.toNbt();
+    }
+
+    // --- portal flow helpers (docs/collab/portal_flow.md) ---
+
+    /** The approved 3 x 3 story portal: nine pads on level {@code y} round ({@code cx}, {@code cz}), all carrying {@code pad}. */
+    static void pad3(TemplateGrid g, int cx, int y, int cz, CompoundTag pad) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) g.set(cx + dx, y, cz + dz, "mcslime:story_portal", pad.copy());
+    }
+
+    /**
+     * A B-type return portal hidden under its Gordo (SR2: the Gordo sits on the portal and the portal is there once it
+     * bursts): a 3 x 3 dais of the zone's dressed stone on level {@code y}, the Gordo on top, and the nine pads one block
+     * under it, marked Hidden. When the pads' flag (the Gordo's link) unlocks, each pad swaps places with the stone over
+     * it ({@code StoryPortalBlockEntity}), so the portal rises into the dais exactly where the Gordo sat.
+     */
+    static void hiddenPad(TemplateGrid g, int cx, int y, int cz, CompoundTag pad) {
+        CompoundTag hidden = pad.copy();
+        hidden.putBoolean("Hidden", true);
+        pad3(g, cx, y - 1, cz, hidden);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            g.set(cx + dx, y, cz + dz, dx == 0 && dz == 0 ? RUIN_WEATHERED : RUIN_DRESSED);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int k = 1; k <= 2; k++) {
+            String at = g.idAt(cx + dx, y + k, cz + dz);
+            if (at == null || isPlant(at)) g.set(cx + dx, y + k, cz + dz, "minecraft:cave_air");   // head room once it is up
+        }
+    }
+
+    static CompoundTag barrierNbt(String linkId) {
+        CompoundTag t = new CompoundTag();
+        t.putString("id", "mcslime:gordo_barrier");
+        t.putString("LinkId", linkId);
+        return t;
+    }
+
+    /**
+     * The Gordo's bulk for walkers (a player walks through the Gordo entity): every open cell of the box (air, plants,
+     * cells the template leaves to the world) becomes a Gordo barrier tied to {@code linkId}, gone when that Gordo
+     * bursts. The box is the passage the Gordo plugs, Gordo and all, wall to wall and up to its roof.
+     */
+    static void gordoWall(TemplateGrid g, int x0, int y0, int z0, int x1, int y1, int z1, String linkId) {
+        for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) {
+            String id = g.idAt(x, y, z);
+            if (id == null || isOpen(id) || isPlant(id)) g.set(x, y, z, "mcslime:gordo_barrier", barrierNbt(linkId));
+        }
+    }
+
+    /**
+     * A story portal's site (SR2: the portal is a round stone disc set into a natural rock platform among ancient
+     * ruins): the 3 x 3 portal on a slightly raised platform of local rock with a ragged edge, ruin paving round it,
+     * and on a ring outside it a broken arch, stumps of pillar and a bit of low wall, all LocalStoneProcessor markers
+     * (each zone's own stone). {@code y} is the pads' level; ruins keep out of {@code clear} (x, z, radius), and the
+     * way onto the platform from ({@code ax}, {@code az}) stays open. One clear block of ground round the 3 x 3.
+     */
+    static void portalSite(TemplateGrid g, int cx, int y, int cz, CompoundTag pad, long seed, double ax, double az, double[]... clear) {
+        java.util.Random r = new java.util.Random(seed + layout * 977L);
+        double inA = Math.atan2(az - cz - 0.5, ax - cx - 0.5);
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            int x = cx + dx, z = cz + dz;
+            double d = Math.hypot(dx, dz), n = GordoHomes.noise(seed, x / 2.5, y, z / 2.5);
+            if (d + 0.9 * n < 4.7) {   // the platform: rock at the pads' level out to ~3.4, a step down to ~4.6
+                boolean top = d + 0.9 * n < 3.5 || Math.abs(dx) <= 2 && Math.abs(dz) <= 2;
+                for (int k = 1; k <= 3; k++) {
+                    String under = g.idAt(x, y - k, z);
+                    if (k == 1 || under == null || isOpen(under) || isPlant(under)) g.set(x, y - k, z, RUIN_ROCK);
+                }
+                g.set(x, y, z, top ? RUIN_ROCK : "minecraft:cave_air");
+                for (int k = 1; k <= 4; k++) g.set(x, y + k, z, "minecraft:cave_air");
+                if (top && (Math.abs(dx) >= 2 || Math.abs(dz) >= 2)) {   // ruin paving on the rim round the pads
+                    double v = r.nextDouble();
+                    g.set(x, y, z, v < 0.45 ? RUIN_DRESSED : v < 0.7 ? RUIN_WEATHERED : RUIN_ROCK);
+                }
+            } else if (d < 6.2 && r.nextDouble() < 0.5) {   // scattered paving round the foot, some taken by the ground
+                String at = g.idAt(x, y - 1, z);
+                if (at != null && !isOpen(at) && !isPiece(at) && (g.idAt(x, y, z) == null || isOpen(g.idAt(x, y, z)) || isPlant(g.idAt(x, y, z)))) {
+                    g.set(x, y - 1, z, r.nextDouble() < 0.3 ? RUIN_ERODED : RUIN_WEATHERED);
+                }
+            }
+        }
+        pad3(g, cx, y, cz, pad);
+        // ruins on the ring 5.5 .. 7 out: a broken arch across from the way in, stumps and a bit of wall elsewhere
+        java.util.function.BiPredicate<Integer, Integer> free = (x, z) -> {
+            for (double[] k : clear) if (Math.hypot(x + 0.5 - k[0], z + 0.5 - k[1]) < k[2]) return false;
+            double a = Math.atan2(z - cz, x - cx), da = Math.abs(Math.IEEEremainder(a - inA, 2 * Math.PI));
+            if (da < 0.55) return false;   // the way in
+            String below = g.idAt(x, y - 1, z), at = g.idAt(x, y, z);
+            return below != null && !isOpen(below) && !isPiece(below) && (at == null || isOpen(at) || isPlant(at));
+        };
+        double archA = inA + Math.PI + (r.nextDouble() - 0.5) * 0.6;
+        for (int side : new int[]{-1, 1}) {   // the arch's two legs, 3 apart across the ring, one broken short
+            double a = archA + side * 0.30;
+            int x = cx + (int) Math.round(Math.cos(a) * 6), z = cz + (int) Math.round(Math.sin(a) * 6);
+            if (!free.test(x, z)) continue;
+            int h = side < 0 ? 5 : 2 + r.nextInt(2);
+            for (int k = 0; k < h; k++) g.set(x, y + k, z, k == h - 1 && side > 0 ? RUIN_WEATHERED : RUIN_DRESSED);
+            if (side < 0) {   // the lintel's surviving stub, reaching toward the broken leg
+                int lx = cx + (int) Math.round(Math.cos(archA) * 6), lz = cz + (int) Math.round(Math.sin(archA) * 6);
+                if (g.idAt(lx, y + 4, lz) == null || isOpen(g.idAt(lx, y + 4, lz))) g.set(lx, y + 4, lz, RUIN_WEATHERED);
+                g.set(x, y + 5, z, RUIN_WEATHERED);
+            }
+        }
+        int pieces = 3 + r.nextInt(2);
+        for (int i = 0; i < 24 && pieces > 0; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = 5.5 + r.nextDouble() * 1.5;
+            int x = cx + (int) Math.round(Math.cos(a) * d), z = cz + (int) Math.round(Math.sin(a) * d);
+            if (Math.abs(Math.IEEEremainder(a - archA, 2 * Math.PI)) < 0.6 || !free.test(x, z)) continue;
+            if (r.nextInt(3) == 0) {   // a bit of low wall along the ring
+                double ta = a + Math.PI / 2;
+                for (int k = -1; k <= 1; k++) {
+                    int wx = x + (int) Math.round(Math.cos(ta) * k), wz = z + (int) Math.round(Math.sin(ta) * k);
+                    if (!free.test(wx, wz)) continue;
+                    g.set(wx, y, wz, RUIN_DRESSED);
+                    if (k == 0 || r.nextBoolean()) g.set(wx, y + 1, wz, k == 0 ? RUIN_WEATHERED : RUIN_DRESSED);
+                }
+            } else {
+                int h = 1 + r.nextInt(3);
+                for (int k = 0; k < h; k++) g.set(x, y + k, z, k == h - 1 ? RUIN_WEATHERED : RUIN_DRESSED);
+                int fx = x + r.nextInt(3) - 1, fz = z + r.nextInt(3) - 1;   // a fallen piece beside it
+                if (free.test(fx, fz)) g.set(fx, y, fz, RUIN_RUBBLE);
+            }
+            pieces--;
+        }
+    }
+
+    /**
+     * What a C-type Gordo guards (SR2: every Gordo blocks the way to something): a stash alcove right behind it, 3 wide,
+     * 3 high and {@code depth} deep from row {@code z0} on along {@code uz}, walled in {@code wall} with a treasure pod
+     * at its back. The Gordo's barrier fills the alcove's mouth, so there is no reaching the pod (on foot or by jetpack)
+     * until it bursts. {@code x} is the alcove's middle column, {@code y} its floor (air) level.
+     */
+    static void gordoStash(TemplateGrid g, int x, int y, int z0, int uz, int depth, String linkId, String wall, String floor) {
+        for (int k = 0; k <= depth; k++) for (int dx = -2; dx <= 2; dx++) for (int h = -1; h <= 3; h++) {
+            int z = z0 + uz * k;
+            boolean inside = k < depth && Math.abs(dx) <= 1 && h >= 0 && h <= 2;
+            String at = g.idAt(x + dx, y + h, z);
+            if (inside) g.set(x + dx, y + h, z, "minecraft:cave_air");
+            else if (h == -1 && Math.abs(dx) <= 1 && k < depth) g.set(x + dx, y + h, z, floor);
+            else if (at == null || !isOpen(at) || k > 0) g.set(x + dx, y + h, z, wall);
+        }
+        g.set(x, y, z0 + uz * (depth - 1), "mcslime:treasure_pod");
+        g.set(x + 1, y + 2, z0 + uz * (depth - 1), "minecraft:light[level=9]");
+        gordoWall(g, x - 1, y, z0, x + 1, y + 2, z0, linkId);
+    }
+
+    /**
+     * A C-type Gordo's geyser: a geyser in a 3 x 3 alcove right behind the Gordo, under a shaft {@code rise} blocks up
+     * to a small grotto with a treasure pod on its floor's far side. The Gordo's barrier fills the alcove's mouth and
+     * caps the geyser, so the grotto can't be reached until it bursts. Same frame as {@link #gordoStash}.
+     */
+    static void gordoGeyser(TemplateGrid g, int x, int y, int z0, int uz, int rise, String linkId, String wall, String floor) {
+        int gz = z0 + uz * 2;
+        for (int k = 0; k <= 3; k++) for (int dx = -2; dx <= 2; dx++) for (int h = -1; h <= rise + 3; h++) {
+            int z = z0 + uz * k;
+            boolean alcove = k < 3 && Math.abs(dx) <= 1 && h >= 0 && h <= 2;
+            boolean shaft = k >= 1 && k < 3 && Math.abs(dx) <= 1 && h > 2 && h <= rise;
+            boolean grotto = k < 3 && Math.abs(dx) <= 1 && h > rise && h <= rise + 2;
+            if (alcove || shaft || grotto) g.set(x + dx, y + h, z, "minecraft:cave_air");
+            else if (h == -1 && Math.abs(dx) <= 1 && k < 3) g.set(x + dx, y + h, z, floor);
+            else g.set(x + dx, y + h, z, wall);
+        }
+        for (int dx = -1; dx <= 1; dx++) g.set(x + dx, y + rise, z0, floor);   // the grotto's floor ledge over the alcove mouth
+        g.set(x, y, gz, "mcslime:geyser");
+        g.set(x, y + rise + 1, z0, "mcslime:treasure_pod");
+        g.set(x + 1, y + rise + 2, z0, "minecraft:light[level=9]");
+        gordoWall(g, x - 1, y, z0, x + 1, y + 2, z0, linkId);
+    }
+
+    /**
+     * A beam-door puzzle (SR2: a lamp's beam, bounced off a Radiant Projector onto the receiver, lights the portal):
+     * devices stand on level {@code y} with their upper halves set too (a template's blocks get no onPlace): the light
+     * source at {@code src} facing {@code srcDir}, the projector at {@code p1} turned the wrong way ({@code p1Dir};
+     * clicking it turns it), the receiver at {@code orb} unlocking {@code gate}. The beam's row is cleared of rock.
+     */
+    static void beamPuzzle(TemplateGrid g, int y, int[] src, String srcDir, int[] p1, String p1Dir, int[] orb, String gate) {
+        for (int[][] seg : new int[][][]{{src, p1}, {p1, orb}}) {
+            int x0 = Math.min(seg[0][0], seg[1][0]), x1 = Math.max(seg[0][0], seg[1][0]);
+            int z0 = Math.min(seg[0][1], seg[1][1]), z1 = Math.max(seg[0][1], seg[1][1]);
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) for (int k = 0; k <= 1; k++) g.set(x, y + k, z, "minecraft:cave_air");
+        }
+        g.set(src[0], y, src[1], "mcslime:light_source[facing=" + srcDir + "]");
+        g.set(p1[0], y, p1[1], "mcslime:radiant_projector[facing=" + p1Dir + "]");
+        CompoundTag o = new CompoundTag();
+        o.putString("id", "mcslime:light_orb");
+        o.putString("GateId", gate);
+        g.set(orb[0], y, orb[1], "mcslime:light_orb", o);
+        for (int[] d : new int[][]{src, p1, orb}) {
+            g.set(d[0], y + 1, d[1], "mcslime:prisma_upper");
+            g.set(d[0], y - 1, d[1], RUIN_DRESSED);
+        }
+    }
+
+    /**
+     * A beam door's portal behind it: the rainbow portal (3 x 3, the beam flag) before a broken ruin arch. {@code (cx,
+     * cz)} is the portal's middle, the arch two blocks behind it along ({@code bx}, {@code bz}); its legs stand 2 either side.
+     */
+    static void beamPortal(TemplateGrid g, int y, int cx, int cz, int bx, int bz, CompoundTag pad) {
+        pad3(g, cx, y, cz, pad);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int k = 1; k <= 3; k++) g.set(cx + dx, y + k, cz + dz, "minecraft:cave_air");
+        int ax = cx + bx * 2, az = cz + bz * 2, px = bz, pz = bx;   // the arch, across the way to the back wall
+        for (int k = -2; k <= 2; k++) {
+            int x = ax + k * px, z = az + k * pz;
+            g.set(x, y - 1, z, RUIN_DRESSED);
+            if (Math.abs(k) == 2) for (int h = 0; h <= 4; h++) g.set(x, y + h, z, h == 4 ? RUIN_WEATHERED : RUIN_DRESSED);
+            else if (k != 1) g.set(x, y + 5 - Math.abs(k), z, RUIN_WEATHERED);   // the lintel, its right half fallen
+        }
+        g.set(ax + px, y, az + pz, RUIN_RUBBLE);   // the fallen half of the lintel
+    }
+
+    /** A portal switch (the texture session's {@code mcslime:portal_switch}), off, its mirror toward {@code facing}. */
+    static void portalSwitch(TemplateGrid g, int x, int y, int z, String facing) {
+        g.set(x, y, z, "mcslime:portal_switch[facing=" + facing + ",active=false]");
+        g.set(x, y + 1, z, "minecraft:cave_air");
+        g.set(x, y + 2, z, "minecraft:cave_air");
+        g.set(x, y - 1, z, RUIN_DRESSED);
+    }
+
+    /** The topmost cell of column (x, z) that is not open (rock, ground, pieces), or -1. */
+    static int topSolid(TemplateGrid g, int x, int z) {
+        for (int y = g.sizeY() - 1; y >= 0; y--) {
+            String id = g.idAt(x, y, z);
+            if (id != null && !isOpen(id) && !isPlant(id)) return y;
+        }
+        return -1;
+    }
+
+    /**
+     * Where a Rainbow Fields switch portal comes out (portal flow type A; SR2: you arrive on a natural rock platform
+     * in the open, ancient ruins round it): the 3 x 3 portal on a platform of the zone's rock a block over the ground,
+     * a broken arch, stumps and a bit of wall round it. It shares the switch's flag, so it stays dark (no beam, no
+     * travel) until the switch at the other end is pressed. Template y 1 is the ground, the pads y 2.
+     */
+    private static CompoundTag buildArrival(String linkId, String flag, String targetLinkId, int tx, int ty, int tz, long seed) {
+        TemplateGrid g = new TemplateGrid(17, 9, 17);   // low: beard_thin carves only the box
+        portalSite(g, 8, 2, 8, portalNbt(linkId, flag, targetLinkId, "minecraft:overworld", tx, ty, tz), seed, 8.5, 16.5);
         return g.toNbt();
     }
 
@@ -1280,6 +1629,11 @@ public final class StoryStructureBuilder implements DataProvider {
         public int sizeX() { return sx; }
 
         public int sizeZ() { return sz; }
+
+        public int sizeY() { return sy; }
+
+        /** The template's entities (Gordos), as written: {pos, blockPos, nbt}. */
+        public java.util.List<CompoundTag> entities() { return java.util.Collections.unmodifiableList(entities); }
 
         public CompoundTag toNbt() {
             lastBuilt = this;

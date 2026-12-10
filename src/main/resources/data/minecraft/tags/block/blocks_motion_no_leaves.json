@@ -104,6 +104,7 @@
     "mcslime:ev_cave_lava_seam",
     "mcslime:ev_cave_lava_seam_vertical",
     "mcslime:ev_cave_lava_seam_cross",
-    "mcslime:ss_rift_seal"
+    "mcslime:ss_rift_seal",
+    "mcslime:gordo_barrier"
   ]
 }

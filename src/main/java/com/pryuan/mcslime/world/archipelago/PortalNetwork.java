@@ -13,11 +13,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * Route A's portal links (blueprint 3.3, reworked to SR2's flow: docs/collab/portal_flow.md) and the dwell rule every
  * story / home portal pad follows.
  *
- * <p>The spawn plateau starts with no working portal: the way to Ember and Starlight is on foot to a Gordo, then past
- * it to a portal switch that wakes that zone's portal ({@link com.pryuan.mcslime.block.PortalSwitchBlock}). Each
- * link's two pads send you to each other, so you come back to where you left. The plateau keeps its three rim
- * niches, the home ends of the Gordo shortcuts: each one's far pad stands in its Gordo's cave, behind the Gordo,
- * and both ends open when that Gordo bursts.
+ * <p>SR2's two kinds of portal, by direction (docs/collab/portal_flow.md):
+ * <ul>
+ *   <li>Type A, the way out: a Gordo blocks the way to a switch (Pink, Cotton) or to a beam puzzle (Boom, Flutter);
+ *   pressing the switch, or lighting the receiver, lights the portal there and its far end.</li>
+ *   <li>Type B, the way home: the Gordo sits on a hidden 3 x 3 portal (Tabby in Ember, Ringtail, Saber); when it
+ *   bursts the portal rises where it sat, and its far end, a niche on the spawn plateau's rim, lights with it.</li>
+ * </ul>
+ * Both ends of every link share one unlock flag, so neither shows a beam or sends anyone until it is unlocked; the one
+ * exception is Powderfall's way back, which shares the vault statues' flag (whoever got there opened it). The spawn
+ * plateau has no other portal: SR2 walks you out.
  *
  * <p>Dwell: standing on a pad for {@link #DWELL_TICKS} ticks sends you (particles thicken, the screen fades to white
  * over the last {@link #FADE_TICKS}); after arriving, a pad will not send you anywhere until you have stepped off it
@@ -42,23 +47,29 @@ public final class PortalNetwork {
     /** One pad of a link: its own anchor id, unlock flag, the anchor it sends you to and a fallback spot. */
     public record Pad(String linkId, String unlockFlag, String targetLinkId, BlockPos fallback) {}
 
-    // ---- the spawn plateau's pads (placed by SpawnPlateau): rim niches A, B, C, the Gordo shortcuts' home ends
-    public static final Pad NICHE_EMBER_ROCK = new Pad("portal:niche_ember_rock", "link:ev_rock_geyser", "portal:shortcut_ember_rock", new BlockPos(-728, 74, -376));
-    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(936, 66, 872));
-    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1706));
-    /** Plateau pads in rim order: niche A, niche B, niche C. */
-    public static final List<Pad> PLATEAU_PADS = List.of(NICHE_EMBER_ROCK, NICHE_STARLIGHT, NICHE_SABER);
+    /** Where the switch portals come out (story_ev_ember_arrival, story_ss_starlight_arrival): the far pads' fallback spots. */
+    public static final BlockPos EMBER_ARRIVAL = new BlockPos(-824, 84, -472), STARLIGHT_ARRIVAL = new BlockPos(840, 70, 808);
 
-    /** The links (both ends' anchor ids), for the GameTest, portal_flow.md and the dev capture. */
-    public static final List<String[]> LINKS = List.of(
-            new String[]{"portal:overworld_to_ember", "portal:ember_from_overworld"},       // 1 Pink Gordo's switch: Rainbow <-> Ember
-            new String[]{"portal:overworld_to_starlight", "portal:starlight_from_overworld"}, // 2 Cotton Gordo's switch: Rainbow <-> Starlight
-            new String[]{"portal:ember_to_powderfall", "portal:powderfall_to_ember"},       // 3 vault statues: Ember <-> Powderfall
-            new String[]{"portal:shortcut_ember_rock", "portal:niche_ember_rock"},          // 4 Rock Gordo shortcut <-> niche A
-            new String[]{"portal:shortcut_starlight", "portal:niche_starlight"},            // 5 Ringtail Gordo shortcut <-> niche B
-            new String[]{"portal:shortcut_saber", "portal:niche_saber"},                    // 6 Saber Gordo shortcut <-> niche C
-            new String[]{"portal:labyrinth_water_overworld", "portal:labyrinth_water_dim"}, // 7 Starlight beam door <-> labyrinth
-            new String[]{"portal:labyrinth_lava_overworld", "portal:labyrinth_lava_dim"});  // 8 Ember beam door <-> labyrinth
+    // ---- the spawn plateau's pads (placed by SpawnPlateau): rim niches A, B, C, the type B returns' home ends
+    public static final Pad NICHE_EMBER = new Pad("portal:niche_ember", "link:ev_tabby_return", "portal:shortcut_ember_tabby", new BlockPos(-856, 106, -1048));
+    public static final Pad NICHE_STARLIGHT = new Pad("portal:niche_starlight", "link:ss_ringtail_return", "portal:shortcut_starlight", new BlockPos(936, 66, 872));
+    public static final Pad NICHE_SABER = new Pad("portal:niche_saber", "link:pb_saber_return", "portal:shortcut_saber", new BlockPos(8, 110, -1720));
+    /** Plateau pads in rim order: niche A, niche B, niche C. */
+    public static final List<Pad> PLATEAU_PADS = List.of(NICHE_EMBER, NICHE_STARLIGHT, NICHE_SABER);
+
+    /** One link: both ends' anchor ids, the flag they share, and its type (A switch or beam, B Gordo return, S statues). */
+    public record Link(String a, String b, String flag, char type) {}
+
+    /** The links, for the GameTests, portal_flow.md and the dev capture. */
+    public static final List<Link> LINKS = List.of(
+            new Link("portal:overworld_to_ember", "portal:ember_from_overworld", SWITCH_EMBER, 'A'),          // Pink -> switch
+            new Link("portal:overworld_to_starlight", "portal:starlight_from_overworld", SWITCH_STARLIGHT, 'A'), // Cotton -> switch
+            new Link("portal:labyrinth_lava_overworld", "portal:labyrinth_lava_dim", BEAM_EMBER_LABYRINTH, 'A'),  // Boom -> beam
+            new Link("portal:labyrinth_water_overworld", "portal:labyrinth_water_dim", BEAM_STARLIGHT_LABYRINTH, 'A'), // Flutter -> beam
+            new Link("portal:ember_to_powderfall", "portal:powderfall_to_ember", "gate:ev_waterfall_vault", 'S'), // vault statues
+            new Link("portal:shortcut_ember_tabby", "portal:niche_ember", "link:ev_tabby_return", 'B'),        // Tabby, Ember's way home
+            new Link("portal:shortcut_starlight", "portal:niche_starlight", "link:ss_ringtail_return", 'B'),   // Ringtail
+            new Link("portal:shortcut_saber", "portal:niche_saber", "link:pb_saber_return", 'B'));             // Saber
 
     private PortalNetwork() {}
 

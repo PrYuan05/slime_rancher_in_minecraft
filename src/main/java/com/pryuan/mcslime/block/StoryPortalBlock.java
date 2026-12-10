@@ -158,7 +158,6 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         if ("mcslime:grey_labyrinth".equals(targetDim) && LABYRINTH_TELEPORT_HOOK != null) {
             LABYRINTH_TELEPORT_HOOK.accept(sp, targetLink);
             PortalNetwork.arrived(sp, now);
-            arriveFade(sp);
             return;
         }
 
@@ -217,16 +216,22 @@ public class StoryPortalBlock extends Block implements EntityBlock {
     static BlockPos findPad(ServerLevel level, BlockPos fallback, String linkId) {
         if (linkId.isEmpty()) return fallback;
         int cx = fallback.getX() >> 4, cz = fallback.getZ() >> 4;
+        BlockPos any = null;
         for (int r = 0; r <= 3; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
             if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
             var chunk = level.getChunk(cx + dx, cz + dz);
-            for (BlockPos p : chunk.getBlockEntitiesPos()) {
-                if (chunk.getBlockEntity(p) instanceof StoryPortalBlockEntity other && linkId.equals(other.getLinkId())) {
-                    ProgressionSavedData.get(level).recordAnchor(linkId, net.minecraft.core.GlobalPos.of(level.dimension(), p.above()));
-                    return p.above();
+            for (BlockPos p : java.util.List.copyOf(chunk.getBlockEntitiesPos())) {
+                if (!(chunk.getBlockEntity(p) instanceof StoryPortalBlockEntity other) || !linkId.equals(other.getLinkId())) continue;
+                BlockPos pad = other.isHidden() && other.isPortalUnlocked(level) ? other.rise(level, p) : p;   // a B pad whose chunk slept
+                if (other.isHidden() && pad == p) continue;
+                if (partAt(level, pad) == Part.CENTER) {   // arrive on the middle of the 3 x 3
+                    ProgressionSavedData.get(level).recordAnchor(linkId, net.minecraft.core.GlobalPos.of(level.dimension(), pad.above()));
+                    return pad.above();
                 }
+                if (any == null) any = pad.above();
             }
         }
+        if (any != null) return any;
         com.pryuan.mcslime.McSlimeMod.LOGGER.warn("[StoryPortal] pad {} not found near {}: using the fallback spot", linkId, fallback.toShortString());
         return fallback;
     }

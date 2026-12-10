@@ -31,6 +31,11 @@ public class StoryPortalBlockEntity extends BlockEntity {
     private int targetY = 73;
     private int targetZ = 18;
     private boolean registeredAnchor = false;
+    /**
+     * A type B return pad still under its Gordo's dais (portal flow, docs/collab/portal_flow.md): no anchor, no beam,
+     * no travel. Once its flag unlocks (the Gordo burst) it {@link #rise rises} into the dais over it.
+     */
+    private boolean hidden = false;
 
     public StoryPortalBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.STORY_PORTAL.get(), pos, state);
@@ -41,6 +46,32 @@ public class StoryPortalBlockEntity extends BlockEntity {
     public String getTargetLinkId() { return targetLinkId; }
     public String getTargetDimension() { return targetDimension; }
     public BlockPos getFallbackTargetPos() { return new BlockPos(targetX, targetY, targetZ); }
+    public boolean isHidden() { return hidden; }
+    public void setHidden(boolean hidden) { this.hidden = hidden; setChanged(); }
+
+    /**
+     * Raises this hidden pad: it swaps places with the block over it (the dais stone the Gordo sat on), so the portal
+     * comes up exactly where the Gordo was and the stone goes under it. The nine pads of a portal each rise on their
+     * own tick within half a second. Returns where the pad is now.
+     */
+    public BlockPos rise(ServerLevel sl, BlockPos pos) {
+        BlockState cover = sl.getBlockState(pos.above());
+        if (cover.isAir() || cover.is(com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_BARRIER.get()) || cover.is(getBlockState().getBlock())) {
+            cover = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+        }
+        String l = linkId, f = unlockFlag, t = targetLinkId, d = targetDimension;
+        BlockPos fb = getFallbackTargetPos();
+        BlockState pad = getBlockState().setValue(StoryPortalBlock.ACTIVE, true);
+        sl.setBlock(pos, cover, Block.UPDATE_ALL);
+        BlockPos up = pos.above();
+        sl.setBlock(up, pad, Block.UPDATE_ALL);
+        if (sl.getBlockEntity(up) instanceof StoryPortalBlockEntity raised) raised.configure(l, f, t, d, fb);
+        sl.sendParticles(ParticleTypes.END_ROD, up.getX() + 0.5, up.getY() + 1.0, up.getZ() + 0.5, 6, 0.3, 0.4, 0.3, 0.05);
+        if (StoryPortalBlock.partAt(sl, up).beam()) {
+            sl.playSound(null, up, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_ARRIVE.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
+        }
+        return up;
+    }
 
     public void configure(String linkId, String unlockFlag, String targetLinkId, String targetDimension, BlockPos fallbackPos) {
         this.linkId = linkId == null ? "" : linkId;
@@ -64,6 +95,10 @@ public class StoryPortalBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, StoryPortalBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
+        if (be.hidden) {   // under its Gordo's dais: nothing until the Gordo bursts, then up it comes
+            if ((sl.getGameTime() + pos.asLong()) % 10L == 0L && be.isPortalUnlocked(sl)) be.rise(sl, pos);
+            return;
+        }
         // a 3 x 3 portal's nine blocks share one link: only the middle one is where travellers arrive
         if (!be.registeredAnchor && !be.linkId.isEmpty() && StoryPortalBlock.partAt(sl, pos).beam()) {
             ProgressionSavedData.get(sl).recordAnchor(be.linkId, net.minecraft.core.GlobalPos.of(sl.dimension(), pos.above()));
@@ -127,6 +162,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
         out.putInt("TargetX", targetX);
         out.putInt("TargetY", targetY);
         out.putInt("TargetZ", targetZ);
+        if (hidden) out.putBoolean("Hidden", true);
     }
 
     @Override
@@ -139,6 +175,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
         targetX = in.getIntOr("TargetX", 0);
         targetY = in.getIntOr("TargetY", 73);
         targetZ = in.getIntOr("TargetZ", 18);
+        hidden = in.getBooleanOr("Hidden", false);
         registeredAnchor = false;
     }
 

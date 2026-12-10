@@ -1,16 +1,17 @@
 {
   "type": "minecraft:jigsaw",
   "biomes": [
-    "mcslime:slime_sea",
-    "mcslime:rainbow_fields"
+    "mcslime:ember_valley_basin",
+    "mcslime:ember_valley_volcano"
   ],
   "max_distance_from_center": 48,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "size": 1,
   "spawn_overrides": {},
   "start_height": {
-    "absolute": 47
+    "absolute": -3
   },
-  "start_pool": "mcslime:story/rf_tabby_sea_stack",
+  "start_pool": "mcslime:story/ev_tabby_plateau",
   "step": "surface_structures",
   "terrain_adaptation": "none",
   "use_expansion_hack": false

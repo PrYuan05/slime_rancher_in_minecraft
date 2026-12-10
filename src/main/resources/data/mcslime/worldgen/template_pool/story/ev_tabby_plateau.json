@@ -5,7 +5,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "mcslime:story/rf_tabby_sea_stack",
+        "location": "mcslime:story/ev_tabby_plateau",
         "projection": "rigid",
         "processors": "mcslime:story_ruins"
       }

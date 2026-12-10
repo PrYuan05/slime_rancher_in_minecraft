@@ -5431,8 +5431,10 @@ public final class StageCaptureHelper {
     // (no Conservatory any more; the Honey cave added for its two Phosphor doors). Per station: high, eye (an open
     // spot found round the structure), inside (from just within its way in) and up to two of its plort doors.
     private static final int[][] STORY_CHUNKS = {{-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}, {94, 56}, {63, 108},
-            // the Tabby sea stack, the Angler and Hunter caves, Rainbow Fields' own map node (every story site gets its shots)
-            {31, 1}, {50, 78}, {69, 91}, {-1, -4}};
+            // the Tabby plateau (Ember), the Angler and Hunter caves, Rainbow Fields' own map node (every story site gets its shots)
+            {-54, -66}, {50, 78}, {69, 91}, {-1, -4},
+            // the switch portals' far ends (portal flow type A)
+            {-52, -30}, {52, 50}};
     private static final int STORY_STEP = 2000;
     /** MCSLIME_CAPTURE_STORY_ONLY=3,11: shoot only those stations (1-based), for a quick reshoot. */
     private static final int[] STORY_ONLY = System.getenv("MCSLIME_CAPTURE_STORY_ONLY") == null ? null

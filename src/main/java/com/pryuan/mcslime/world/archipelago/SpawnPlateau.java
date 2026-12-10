@@ -69,7 +69,7 @@ public final class SpawnPlateau {
                 for (int dy = 1; dy <= 4; dy++) {
                     if (!level.getBlockState(p.above(dy)).isAir()) level.setBlock(p.above(dy), air, Block.UPDATE_CLIENTS);
                 }
-                if (centre && level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                if (centre && level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {   // all nine carry the link
                     be.configure(pad.linkId(), pad.unlockFlag(), pad.targetLinkId(), "minecraft:overworld", fallback);
                 }
             }
