@@ -28,6 +28,13 @@ src/generated 底下的 resource_node_* 模型與 blockstate。
 - 礦脈底座與間歇泉外殼的面帶 tintindex 0：顏色由 NodeGroundTint 依「腳下方塊頂面的平均色＋礦種顏色」決定，
   所以外殼貼圖存成偏中性的明暗（平均亮度 SHELL_LUM）。
 
+2026-12-10 晚（使用者定案：比例「1 m ≈ 0.88 格」、只算地面以上；礦脈底座「改成 SR2 圓石」）：
+- SR2 模型的原點就是地面：礦脈 BaseMesh 約 1 m 埋在地下，地上 1.87 × 1.02 × 2.11 m → 25 × 14 × 27 px。
+- 礦脈底座改成 SR2 BaseMesh 地上部分的低多邊形斜躺圓石（三圈 8 片斜板＋平蓋，BOULDER_RINGS），不再是三層台座；
+  著色用整顆橢球的假法線（亮面上方偏西北、暗面下方偏東南）＋側面兩道繞圈的溝紋（STRATA），苔少一點。
+- 內容物從 y=8 長出來（埋在石頭裡），頂端照 SR2 整個資源點地上高度（ORE_TOP，20~24 px）。
+- 間歇泉外殼 28 px（SR2 spoutBase 2.3 m）；液柱、蜂巢原本就接近 SR2，不改。
+
 用法：
   python -I docs/art_spec_v7/models/rebuild_resource_nodes.py [--dry-run] [--java]
 """
@@ -45,8 +52,8 @@ import ssbrush_baker as sb  # noqa: E402
 
 GEN = Path('src/generated/resources/assets/mcslime')
 RES = Path('src/main/resources/assets/mcslime')
-BACKUP = Path('.texture_backups/2026-12-08_batch3_nodes_prisma_eggs')
-BACKUP_H = Path('.texture_backups/2026-12-09_nodes_ssbrush')
+BACKUP = Path('.texture_backups/2026-12-10_nodes_boulder')
+BACKUP_H = Path('.texture_backups/2026-12-10_nodes_boulder/hand')
 PREVIEW = Path('build/previews/nodes_ssbrush')
 
 # (x1, y1, z1, x2, y2, z2, 貼圖鍵[, 軸, 角度, ox, oy, oz])
@@ -110,7 +117,86 @@ def scale_xz(specs, k):
     return out
 
 
-BASE['resource_node_geyser'] = scale_xz(BASE['resource_node_geyser'], 4 / 3)   # 24 -> 32 px（SR2 外殼 2.0 格）
+BASE['resource_node_geyser'] = scale_xz(BASE['resource_node_geyser'], 7 / 6)   # 24 -> 28 px（SR2 spoutBase 地上 2.3 m × 0.88）
+
+# 2026-12-10（使用者：比例「1 m ≈ 0.88 格」、底座「改成 SR2 圓石」；看過 1 px 一層的版本後：「看起來分太多層了 你可以用斜地的方式去做」）：
+# 礦脈底座是 SR2 BaseMesh 地上部分（斜躺的蛋，地上 1.87 × 1.02 × 2.11 m → 25 × 14 × 27 px）的低多邊形版：
+# 三圈橢圓（地面、腰、肩）之間各 8 片斜板＋頂上一塊平蓋，斜板用 26.3 的三軸旋轉（rotation x／y），不開 rescale，
+# 所以每一面都還是 16 texel／格。圈的中心往 +z 移（SR2 的蛋 +z 端翹起，最高點偏 +z）。裡面一個實心核把板縫補起來。
+# 每圈：(y, x 半徑, z 半徑, 中心 x, 中心 z)
+# 使用者看過 SR2 實機後：「感覺你礦物的形狀不夠像原版 去找一些圖 然後把它放大」。SR2 wiki 的 Jellystone／Radiant Ore 實機圖：
+# 灰紫色的大殼狀石頭，3~4 層厚板像瓦片一樣疊起來、每層下緣有一圈唇邊壓在下一層上，往後方翹高，礦長在頂上。
+# 所以：每一段（tier）的下圈比下面那段的上圈大 BOULDER_LIP 倍（露出一圈唇邊），整顆放大 BOULDER_SCALE 倍、往 +z 翹。
+BOULDER_SCALE = 1.3
+BOULDER_LIP = 1.14
+_RINGS_1X = (                                 # 1 倍大小的圈：(y, x 半徑, z 半徑, 中心 x, 中心 z)
+    (0.0, 12.5, 13.5, 7.0, 6.0),
+    (7.0, 10.5, 11.5, 7.0, 7.0),
+    (11.0, 7.5, 8.5, 7.5, 9.0),
+    (14.5, 3.5, 4.5, 7.5, 11.0),
+)
+
+
+def _scaled(r):
+    y, a, b, cx, cz = r
+    k = BOULDER_SCALE
+    return (float(round(y * k)), a * k, b * k, 8 + (cx - 8) * k, 8 + (cz - 8) * k)
+
+
+BOULDER_RINGS = tuple(_scaled(r) for r in _RINGS_1X)
+BOULDER_TOP = BOULDER_RINGS[-1][0]
+BOULDER_SECTORS = 16                         # 使用者：「盡量不要有尖刺圖出來」→ 每圈 16 片，上下弦長差不到 1 px
+SLAB = 3.0                                   # 斜板厚度（px）
+
+
+def ring_pt(r, th):
+    y, a, b, cx, cz = r
+    return np.array([cx + a * np.cos(th), y, cz + b * np.sin(th)])
+
+
+def slab(p_lo_a, p_lo_b, p_hi_a, p_hi_b, key='rock', widen=0.3):
+    """一片斜板：外側面通過下緣弦（p_lo_a→p_lo_b）和上緣弦的中點，往內傾；寬取兩條弦的平均（上角不會凸出成尖刺），長、寬、厚取整數。"""
+    lo = (p_lo_a + p_lo_b) / 2
+    hi = (p_hi_a + p_hi_b) / 2
+    chord = p_lo_b - p_lo_a
+    out = np.array([chord[2], 0.0, -chord[0]])
+    out /= np.linalg.norm(out)
+    if np.dot(out, lo - (p_hi_a + p_hi_b) / 2 * np.array([1, 0, 1])) < 0 and np.dot(out, hi - lo) > 0:
+        out = -out
+    rise = hi[1] - lo[1]
+    run = np.dot(lo - hi, out)                    # 往內收多少（水平）
+    length = float(np.ceil(np.hypot(rise, run)))
+    width = float(np.ceil((np.linalg.norm(chord) + np.linalg.norm(p_hi_b - p_hi_a)) / 2 + widen))
+    lean = np.degrees(np.arctan2(run, rise))        # 從垂直往內倒幾度
+    heading = np.degrees(np.arctan2(out[0], out[2]))
+    ox, oy, oz = lo
+    frm = (ox - width / 2, oy, oz - SLAB)
+    to = (ox + width / 2, oy + length, oz)
+    return (frm[0], frm[1], frm[2], to[0], to[1], to[2], key, 'euler', (-lean, heading, 0.0), (ox, oy, oz))
+
+
+def boulder():
+    out = []
+    n = BOULDER_SECTORS
+    for i, (lo_r, hi_r) in enumerate(zip(BOULDER_RINGS[:-1], BOULDER_RINGS[1:])):
+        if i:                                       # 唇邊：這一段的下圈比下面那段的上圈大一圈
+            y, a, bb, cx, cz = lo_r
+            lo_r = (y, a * BOULDER_LIP, bb * BOULDER_LIP, cx, cz)
+        for k in range(n):
+            t0, t1 = 2 * np.pi * (k - .5) / n, 2 * np.pi * (k + .5) / n
+            out.append(slab(ring_pt(lo_r, t0), ring_pt(lo_r, t1), ring_pt(hi_r, t0), ring_pt(hi_r, t1)))
+    # 頂蓋：頂圈內接的八角（十字兩塊＋中間一塊），角落剛好落在頂圈上，不會凸出成尖角
+    y, a, b, cx, cz = BOULDER_RINGS[-1]
+    for ka, kb in ((.92, .42), (.42, .92), (.7, .7)):
+        out.append((round(cx - a * ka), y - 1, round(cz - b * kb), round(cx + a * ka), y, round(cz + b * kb), 'rock'))
+    # 實心核：每一段用「上圈」半徑的 0.68 倍（盒角 0.96 倍），整個盒子都在斜板裡面，只負責補板縫
+    for (ry, _, _, _, _), (ty, ra, rb, rcx, rcz) in zip(BOULDER_RINGS[:-1], BOULDER_RINGS[1:]):
+        k = .68
+        out.append((round(rcx - ra * k), ry, round(rcz - rb * k), round(rcx + ra * k), ty, round(rcz + rb * k), 'rock'))
+    return out
+
+
+BASE['resource_node_mineral'] = boulder()
 
 # 礦物節點的內容物造型
 MINERAL_SHAPES = {
@@ -167,14 +253,23 @@ MINERAL_SHAPE_OF = {
     'tin_petal': 'petal', 'slime_fossil': 'fossil', 'silky_sand': 'powder', 'lava_dust': 'powder',
     'perfect_snowflake': 'flake',
 }
-# 每種礦自己的大小（寬 × 高 × 深，px；SR2 *_top 模型 × 0.88 格/m × 16）。底座頂在 y=12，內容物從 y=10 長出來（嵌進石頭 2 px）
-ORE_SIZE = {
-    'unset': (18, 18, 18), 'radiant_ore': (26, 18, 24), 'tin_petal': (25, 16, 26), 'jellystone': (13, 14, 17),
-    'strange_diamond': (15, 16, 18), 'black_indigonium': (16, 21, 18), 'slime_fossil': (26, 16, 20),
-    'aqua_glass': (16, 19, 16), 'drift_crystal': (16, 19, 16), 'lava_dust': (18, 10, 18), 'silky_sand': (18, 10, 18),
-    'perfect_snowflake': (16, 19, 2),
-}
+# 每種礦自己的寬、深（px；SR2 ReadyMesh × 0.88 格/m × 16）和頂端離地高度 ORE_TOP（SR2 整個資源點地上的高度）。
+# SR2 的礦從石頭裡面長出來（ReadyMesh 下緣在地上 0.3~0.6 m），所以內容物從 y=ORE_Y0 開始、埋在圓石裡，露出的是石頭斜面以上的部分。
 ORE_Y0 = 10
+_ORE_TOP_1X = {
+    'unset': 22, 'radiant_ore': 20, 'tin_petal': 22, 'jellystone': 21, 'strange_diamond': 23, 'black_indigonium': 24,
+    'slime_fossil': 24, 'aqua_glass': 22, 'drift_crystal': 22, 'lava_dust': 20, 'silky_sand': 20,
+    'perfect_snowflake': 23,
+}
+_ORE_WD_1X = {
+    'unset': (18, 18), 'radiant_ore': (23, 22), 'tin_petal': (23, 23), 'jellystone': (12, 15),
+    'strange_diamond': (17, 19), 'black_indigonium': (15, 16), 'slime_fossil': (24, 20),
+    'aqua_glass': (16, 16), 'drift_crystal': (16, 16), 'lava_dust': (20, 20), 'silky_sand': (20, 20),
+    'perfect_snowflake': (16, 2),
+}
+ORE_TOP = {r: int(round(v * BOULDER_SCALE)) for r, v in _ORE_TOP_1X.items()}          # 跟圓石一起放大
+ORE_WD = {r: (int(round(w * BOULDER_SCALE)), max(2, int(round(d * BOULDER_SCALE)))) for r, (w, d) in _ORE_WD_1X.items()}
+ORE_SIZE = {r: (w, ORE_TOP[r] - ORE_Y0, d) for r, (w, d) in ORE_WD.items()}
 
 
 def crystal(W, H, D):
@@ -255,7 +350,7 @@ def split16(spec):
     return els
 
 # 間歇泉烘焙在方塊模型裡的部分：口內水灘
-GEYSER_POOL = scale_xz([(4, 4, 4, 12, 5, 12, 'res')], 4 / 3)
+GEYSER_POOL = scale_xz([(4, 4, 4, 12, 5, 12, 'res')], 7 / 6)
 
 # 以下由 ResourceNodeRenderer 畫（會動）；物品模型用它們的靜態版本
 GEYSER_COLUMN_STATIC = [          # 和 ResourceNodeRenderer.submitGeyser 的靜態樣子一致（top = 33）：液柱＋水冠＋落下的水滴
@@ -334,10 +429,15 @@ def element(spec):
     x1, y1, z1, x2, y2, z2, key = spec[:7]
     el = {'faces': {f: {'texture': '#' + key} for f in FACES},
           'from': [float(x1), float(y1), float(z1)]}
-    if len(spec) > 7:
+    if len(spec) > 7 and spec[7] == 'euler':
+        (rx, ry, rz), org = spec[8], spec[9]
+        el['rotation'] = {'origin': [round(float(v), 4) for v in org], 'x': round(float(rx), 3), 'y': round(float(ry), 3),
+                          'z': round(float(rz), 3)}
+    elif len(spec) > 7:
         axis, angle, ox, oy, oz = spec[7:]
         el['rotation'] = {'angle': float(angle), 'axis': axis, 'origin': [float(ox), float(oy), float(oz)]}
-    el['to'] = [float(x2), float(y2), float(z2)]
+    el['to'] = [round(float(v), 4) for v in (x2, y2, z2)]
+    el['from'] = [round(float(v), 4) for v in (x1, y1, z1)]
     return el
 
 
@@ -386,11 +486,20 @@ def cell_hash(pos, cell, seed, axes=(0, 1, 2)):
 MOSS = 0.38   # 頂面長苔的比例（2 px 一格）
 
 
-def paint_parts(cv, keymap, seed):
-    """原版式著色（vanilla_paint）：石頭頂上長苔、側面幾道裂縫；木頭直紋；蜂巢橫條紋。"""
+# 圓石的「假法線」橢球（中心、半徑，px）：整顆石頭當一個斜躺的蛋打光，亮面在上方偏西北、暗面在下方偏東南，
+# 不會每一層台階各亮各的。STRATA：側面繞一圈的溝紋（SR2 底座的層狀溝），在這些高度（px）畫暗一階的 1 px 線。
+BOULDER_CENTER, BOULDER_RADII = (7.0, -2.0, 6.0), (13.0, 16.0, 14.0)
+STRATA = (4, 9)
+BOULDER_MOSS = 0.2
+
+
+def paint_parts(cv, keymap, seed, moss_ratio=MOSS, boulder=False):
+    """原版式著色（vanilla_paint）：石頭頂上長苔、側面幾道裂縫；木頭直紋；蜂巢橫條紋。
+    boulder：礦脈圓石，整顆用橢球假法線打光＋側面溝紋，苔少一點。"""
     ys = cv.pos[..., 1]
     keymap = keymap.copy()
     rock = cv.mask & (keymap == 'rock')
+    MOSS = moss_ratio
     moss = rock & (cv.nrm[..., 1] > 0.5) & (cell_hash(cv.pos, 2.0, seed + 3) < MOSS)
     keymap[moss] = 'moss'
     # 使用者 2026-12-09：「資源點的苔癬也要過渡到側面」→ 頂面的苔從邊緣往側面垂下 1~3 px（每一行長度不同），
@@ -398,7 +507,7 @@ def paint_parts(cv, keymap, seed):
     top_y = np.zeros(cv.mask.shape)
     for rid, r in enumerate(cv.rects):
         top_y[cv.face_id == rid] = r.cube.to[1]
-    side = rock & (np.abs(cv.nrm[..., 1]) < 0.5)
+    side = rock & (np.abs(cv.nrm[..., 1]) < 0.5) & (not boulder)
     depth = top_y - cv.pos[..., 1]                                   # 離元素頂邊幾 px（texel 中心 0.5、1.5…）
     edge = cv.pos.copy()
     edge[..., 1] = top_y                                             # 頂邊正上方那一格頂面的苔（同一個雜湊）
@@ -416,8 +525,17 @@ def paint_parts(cv, keymap, seed):
     grain = np.where(wood & (cell_hash(cv.pos, 1.0, seed + 5, axes=(0, 2)) < 0.3) & (np.abs(cv.nrm[..., 1]) < 0.5), -1, 0)
     hive = cv.mask & (keymap == 'hive')
     stripes = np.where(hive & ((np.floor(ys / 2) % 2) == 0), -2, 0)
-    vp.paint(cv, keymap, seed, extra_steps={'wood': grain, 'hive': stripes})
-    if rock.any():
+    extra = {'wood': grain, 'hive': stripes}
+    if boulder:
+        n = (cv.pos - np.array(BOULDER_CENTER)) / np.array(BOULDER_RADII) ** 2
+        shade = vp.form_steps(cv, n, levels=2, face_weight=0.35)
+        side_rock = rock & (cv.nrm[..., 1] < 0.9)            # 斜板和直壁（平蓋不畫）
+        groove = side_rock & np.isin(np.floor(ys).astype(int), STRATA)
+        extra['rock'] = shade - 2 * groove
+        extra['mossrock'] = shade
+        extra['moss'] = shade
+    vp.paint(cv, keymap, seed, extra_steps=extra)
+    if rock.any() and not boulder:
         for eye in ((1, 0.4, 1), (-1, 0.4, -1), (1, 0.4, -1), (-1, 0.4, 1)):
             for (a, b) in (((-6, 1), (-2, 4)), ((3, -1), (6, 3))):
                 cv.screen_space_brush(eye, (8, 5, 8), a, b, 0.55, vp.rgb('#463b33'), opacity=0.9, hardness=0.8,
@@ -430,13 +548,13 @@ def keymap_of(cv, specs):
     return np.where(cv.owner >= 0, keys[np.maximum(cv.owner, 0)], '')
 
 
-def bake(specs, seed, name, tex_ref):
+def bake(specs, seed, name, tex_ref, **paint_kw):
     white = {'parent': 'minecraft:block/block', 'elements': [element(s) for s in specs]}
     cubes = sb.parse_mc_model(white)
     removed = sb.cull_hidden_faces(cubes)
     rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
     cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
-    paint_parts(cv, keymap_of(cv, specs), seed)
+    paint_parts(cv, keymap_of(cv, specs), seed, **paint_kw)
     m = sb.write_uvs_back_to_model(white, rects, W, H, tex_ref, removed)
     sb.render_preview(cv, PREVIEW / f'{name}.png', f'{name} {W}x{H} faces={len(rects)} culled={len(removed)}',
                       center=(8, 12, 8), span=40, px_per_unit=6)
@@ -445,17 +563,30 @@ def bake(specs, seed, name, tex_ref):
 
 TINTED = ('resource_node_mineral', 'resource_node_geyser')
 SHELL_LUM = 0.74          # 和 NodeGroundTint.SHELL_LUM 一致
+SHELL_TOP = 0.93          # 最亮不超過約 #EDEDED（不能有純白）
+HUE_KEEP = 0.0            # 使用者 2026-12-10 晚「岩石顏色要與當地地表顏色相同」：外殼存成純灰階明暗，顏色全部來自地面（原本留 15%）
 
 
 def neutral(img):
-    """外殼貼圖改成偏中性的明暗（保留 15% 原本的色相，苔在雪地上才不會偏綠），平均亮度調到 SHELL_LUM；顏色交給 tint（腳下方塊＋礦種）。"""
+    """外殼貼圖改成偏中性的明暗（只留 HUE_KEEP 的原色相），平均亮度調到 SHELL_LUM；顏色交給 tint（腳下方塊）。"""
     a = np.asarray(img.convert('RGBA')).astype(float) / 255
     rgb, al = a[..., :3], a[..., 3]
     lum = rgb @ np.array([.299, .587, .114])
-    g = lum[..., None] + (rgb - lum[..., None]) * .15
+    g = lum[..., None] + (rgb - lum[..., None]) * HUE_KEEP
     m = al > .5
-    g *= SHELL_LUM / max(1e-3, lum[m].mean())
-    out = np.concatenate([np.clip(g, 0, 1), al[..., None]], -1)
+    # PR #59 審核：放大到平均 SHELL_LUM 時最亮的幾階會被截成 #FFFFFF。改成「膝蓋」壓縮：KNEE 以上用 tanh 收到 SHELL_TOP
+    # （約 #EDEDED）以下，再反覆調整倍率讓平均仍是 SHELL_LUM；最亮那塊依 2 px 格子加 ±0.02 的微差副色，打散平塗。
+    KNEE, TOP = 0.80, SHELL_TOP
+    knee = lambda v: np.where(v <= KNEE, v, KNEE + (TOP - KNEE) * np.tanh((v - KNEE) / (TOP - KNEE)))
+    k = SHELL_LUM / max(1e-3, lum[m].mean())
+    for _ in range(30):
+        k *= SHELL_LUM / max(1e-3, knee(lum[m] * k).mean())
+    v = knee(g * k)
+    yy, xx = np.mgrid[0:v.shape[0], 0:v.shape[1]]
+    h = (((xx // 2) * 73856093) ^ ((yy // 2) * 19349663)) & 0xFF
+    bright = (v.mean(-1) > KNEE + 0.04)[..., None]
+    v = np.where(bright, v + np.where((h % 3 == 0)[..., None], -0.02, np.where((h % 3 == 1)[..., None], 0.015, 0.0)), v)
+    out = np.concatenate([np.clip(v, 0, TOP), al[..., None]], -1)
     from PIL import Image
     return Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA')
 
@@ -481,7 +612,8 @@ def hand_outputs():
     B = 'mcslime:block/'
     shells = {}
     for i, nid in enumerate(BASE):
-        m, img = bake(BASE[nid], 41 + i, f'{nid}_shell', B + f'{nid}_shell')
+        kw = {'moss_ratio': BOULDER_MOSS, 'boulder': True} if nid == 'resource_node_mineral' else {}
+        m, img = bake(BASE[nid], 41 + i, f'{nid}_shell', B + f'{nid}_shell', **kw)
         if nid in TINTED:
             img = neutral(img)
             for el in m['elements']:
@@ -574,11 +706,16 @@ def check():
                                                                       HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
     for specs in groups:
         for s in specs:                                     # 外觀可以凸出到鄰格（碰撞仍是 1 × 2 格）
+            euler = len(s) > 7 and s[7] == 'euler'
             for i, v in enumerate(s[:6]):
                 lo, lim = (-4, 40) if i in (1, 4) else (-10, 26)
-                assert float(v).is_integer() and lo <= v <= lim, s
+                if euler:                                   # 旋轉前的盒子可以超出（轉完才落在 −10..26 內）；遊戲只允許 −16..32
+                    lo, lim = -16, 32
+                assert (euler or float(v).is_integer()) and lo <= v <= lim, s
             assert s[3] > s[0] and s[4] > s[1] and s[5] > s[2], s
-            if len(s) > 7:
+            if euler:                                       # 斜板：長寬厚是整數（每面 16 texel／格、不落半像素）
+                assert all(abs(d - round(d)) < 1e-6 for d in (float(s[3 + i] - s[i]) for i in range(3))), s
+            elif len(s) > 7:
                 assert s[8] in (-45, -22.5, 22.5, 45), s
 
 
