@@ -171,6 +171,20 @@ final class NightAuditStage {
             SHOTS.add(new Shot(tag + "_side", p.getX() + 11.5, p.getY() + 3, p.getZ() + 7.5, p.getX() + 0.5, p.getY() - 1, p.getZ() + 0.5));
             SHOTS.add(new Shot(tag + "_top", p.getX() + 0.5, p.getY() + 22, p.getZ() + 4.5, p.getX() + 0.5, p.getY(), p.getZ() + 0.5));
         }
+        // MCSLIME_AUDIT_REPLAY: a file of "name x y z tx ty tz" lines (an earlier run's shots) to shoot again, same angles
+        String replay = System.getenv("MCSLIME_AUDIT_REPLAY");
+        if (replay != null && !replay.isBlank()) {
+            try {
+                for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(replay.trim()))) {
+                    String[] f = line.trim().split("\s+");
+                    if (f.length != 7) continue;
+                    SHOTS.add(new Shot("again_" + f[0], Double.parseDouble(f[1]) + 0.5, Double.parseDouble(f[2]), Double.parseDouble(f[3]) + 0.5,
+                            Double.parseDouble(f[4]) + 0.5, Double.parseDouble(f[5]), Double.parseDouble(f[6]) + 0.5));
+                }
+            } catch (java.io.IOException e) {
+                McSlimeMod.LOGGER.error("[AUDIT] replay list unreadable", e);
+            }
+        }
         McSlimeMod.LOGGER.info("[AUDIT] {} floating groups in all, {} shots planned", all.size(), SHOTS.size());
     }
 
