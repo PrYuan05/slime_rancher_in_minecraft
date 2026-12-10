@@ -95,27 +95,49 @@ public final class PixelBoxes {
      */
     public static void uvBox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
                              float[][] uv, int light, int argb) {
-        uvFace(pose, vc, light, argb, uv[0], 0, 0, 1, x0, x1, -y1, -y0, 'x', 'y', z1);    // south
-        uvFace(pose, vc, light, argb, uv[1], 0, 0, -1, -x1, -x0, -y1, -y0, 'X', 'y', z0); // north
-        uvFace(pose, vc, light, argb, uv[2], 1, 0, 0, -z1, -z0, -y1, -y0, 'Z', 'y', x1);  // east
-        uvFace(pose, vc, light, argb, uv[3], -1, 0, 0, z0, z1, -y1, -y0, 'z', 'y', x0);   // west
-        uvFace(pose, vc, light, argb, uv[4], 0, 1, 0, x0, x1, z0, z1, 'x', 'z', y1);      // up
-        uvFace(pose, vc, light, argb, uv[5], 0, -1, 0, x0, x1, -z1, -z0, 'x', 'Z', y0);   // down
+        uvBox(pose, vc, x0, y0, z0, x1, y1, z1, uv, light, argb, null, null);
+    }
+
+    /**
+     * 同上，元素有旋轉時：{@code rot} 是 3×3 旋轉矩陣（列優先，和方塊模型 rotation 的 Rz·Ry·Rx 一樣），
+     * {@code origin} 是旋轉中心（像素）。蜂巢本體的斜板用這個。
+     */
+    public static void uvBox(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
+                             float[][] uv, int light, int argb, float[] rot, float[] origin) {
+        uvFace(pose, vc, light, argb, uv[0], 0, 0, 1, x0, x1, -y1, -y0, 'x', 'y', z1, rot, origin);    // south
+        uvFace(pose, vc, light, argb, uv[1], 0, 0, -1, -x1, -x0, -y1, -y0, 'X', 'y', z0, rot, origin); // north
+        uvFace(pose, vc, light, argb, uv[2], 1, 0, 0, -z1, -z0, -y1, -y0, 'Z', 'y', x1, rot, origin);  // east
+        uvFace(pose, vc, light, argb, uv[3], -1, 0, 0, z0, z1, -y1, -y0, 'z', 'y', x0, rot, origin);   // west
+        uvFace(pose, vc, light, argb, uv[4], 0, 1, 0, x0, x1, z0, z1, 'x', 'z', y1, rot, origin);      // up
+        uvFace(pose, vc, light, argb, uv[5], 0, -1, 0, x0, x1, -z1, -z0, 'x', 'Z', y0, rot, origin);   // down
     }
 
     private static void uvFace(PoseStack.Pose pose, VertexConsumer vc, int light, int argb, float[] uv,
-                               int nx, int ny, int nz, float s0, float s1, float b0, float b1, char ua, char va, float fixed) {
+                               int nx, int ny, int nz, float s0, float s1, float b0, float b1, char ua, char va, float fixed,
+                               float[] rot, float[] origin) {
         if (uv == null) return;
         float[][] c = {corner(ua, va, s0, b0, fixed), corner(ua, va, s0, b1, fixed),
                 corner(ua, va, s1, b1, fixed), corner(ua, va, s1, b0, fixed)};
         float[][] t = {{uv[0], uv[1]}, {uv[0], uv[3]}, {uv[2], uv[3]}, {uv[2], uv[1]}};
+        float fnx = nx, fny = ny, fnz = nz;
+        if (rot != null) {
+            for (float[] p : c) {
+                float px = p[0] - origin[0], py = p[1] - origin[1], pz = p[2] - origin[2];
+                p[0] = rot[0] * px + rot[1] * py + rot[2] * pz + origin[0];
+                p[1] = rot[3] * px + rot[4] * py + rot[5] * pz + origin[1];
+                p[2] = rot[6] * px + rot[7] * py + rot[8] * pz + origin[2];
+            }
+            fnx = rot[0] * nx + rot[1] * ny + rot[2] * nz;
+            fny = rot[3] * nx + rot[4] * ny + rot[5] * nz;
+            fnz = rot[6] * nx + rot[7] * ny + rot[8] * nz;
+        }
         for (int k = 0; k < 4; k++) {
             vc.addVertex(pose, c[k][0] / 16f, c[k][1] / 16f, c[k][2] / 16f)
                     .setColor(argb)
                     .setUv(t[k][0], t[k][1])
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setLight(light)
-                    .setNormal(pose, nx, ny, nz);
+                    .setNormal(pose, fnx, fny, fnz);
         }
     }
 

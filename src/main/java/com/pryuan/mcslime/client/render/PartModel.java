@@ -22,14 +22,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * 方塊實體渲染器畫的「零件模型」（工法 H）：會動的部分（蜂巢本體、和諧鐘的環和球）也用 tools/ssbrush_baker.py
  * 打包零重疊 UV、用世界座標著色，輸出成一般的方塊模型 JSON {@code assets/mcslime/models/part/<名稱>.json}。
  * 這裡讀那個 JSON 的 elements（from／to 與每面的 uv），交給 {@link PixelBoxes#uvBox} 畫；貼圖由呼叫端選
- * （同一份 UV 可以配不同顏色的貼圖）。零件模型不能有旋轉元素。
+ * （同一份 UV 可以配不同顏色的貼圖）。元素可以有旋轉：單軸 {axis, angle} 或三軸 {x, y, z}（Rz·Ry·Rx，和方塊模型一樣），
+ * 不支援 rescale。
  */
 public final class PartModel {
     private static final Map<String, PartModel> CACHE = new ConcurrentHashMap<>();
     private static final String[] FACES = {"south", "north", "east", "west", "up", "down"};
 
     /** 一個方塊：像素座標，與每面的 UV（0..1，順序同 {@link #FACES}；被剔除的面是 null）。 */
-    public record Box(float x0, float y0, float z0, float x1, float y1, float z1, float[][] uv) {}
+    public record Box(float x0, float y0, float z0, float x1, float y1, float z1, float[][] uv, float[] rot, float[] origin) {}
 
     private final List<Box> boxes;
 
@@ -68,8 +69,22 @@ public final class PartModel {
                         uv[i] = new float[]{u.get(0).getAsFloat() / 16f, u.get(1).getAsFloat() / 16f,
                                 u.get(2).getAsFloat() / 16f, u.get(3).getAsFloat() / 16f};
                     }
+                    float[] rot = null, origin = null;
+                    if (el.has("rotation")) {
+                        JsonObject rc = el.getAsJsonObject("rotation");
+                        JsonArray o = rc.getAsJsonArray("origin");
+                        origin = new float[]{o.get(0).getAsFloat(), o.get(1).getAsFloat(), o.get(2).getAsFloat()};
+                        if (rc.has("axis")) {
+                            float a = rc.get("angle").getAsFloat();
+                            String ax = rc.get("axis").getAsString();
+                            rot = euler(ax.equals("x") ? a : 0, ax.equals("y") ? a : 0, ax.equals("z") ? a : 0);
+                        } else {
+                            rot = euler(rc.has("x") ? rc.get("x").getAsFloat() : 0, rc.has("y") ? rc.get("y").getAsFloat() : 0,
+                                    rc.has("z") ? rc.get("z").getAsFloat() : 0);
+                        }
+                    }
                     out.add(new Box(f.get(0).getAsFloat(), f.get(1).getAsFloat(), f.get(2).getAsFloat(),
-                            t.get(0).getAsFloat(), t.get(1).getAsFloat(), t.get(2).getAsFloat(), uv));
+                            t.get(0).getAsFloat(), t.get(1).getAsFloat(), t.get(2).getAsFloat(), uv, rot, origin));
                 }
             }
         } catch (Exception ex) {
@@ -78,10 +93,29 @@ public final class PartModel {
         return new PartModel(out);
     }
 
+    /** Rz·Ry·Rx（度），列優先 3×3；和 tools/ssbrush_baker.py 的 rotation_of 一樣。 */
+    private static float[] euler(float xd, float yd, float zd) {
+        double x = Math.toRadians(xd), y = Math.toRadians(yd), z = Math.toRadians(zd);
+        double cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+        double[][] rx = {{1, 0, 0}, {0, cx, -sx}, {0, sx, cx}};
+        double[][] ry = {{cy, 0, sy}, {0, 1, 0}, {-sy, 0, cy}};
+        double[][] rz = {{cz, -sz, 0}, {sz, cz, 0}, {0, 0, 1}};
+        double[][] m = mul(rz, mul(ry, rx));
+        float[] out = new float[9];
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) out[i * 3 + j] = (float) m[i][j];
+        return out;
+    }
+
+    private static double[][] mul(double[][] a, double[][] b) {
+        double[][] m = new double[3][3];
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) m[i][j] += a[i][k] * b[k][j];
+        return m;
+    }
+
     /** 畫整個零件（像素座標，跟方塊模型一樣 0..16 = 一格）。 */
     public void render(PoseStack.Pose pose, VertexConsumer vc, int light, int argb) {
         for (Box b : boxes) {
-            PixelBoxes.uvBox(pose, vc, b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.uv, light, argb);
+            PixelBoxes.uvBox(pose, vc, b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.uv, light, argb, b.rot, b.origin);
         }
     }
 }
