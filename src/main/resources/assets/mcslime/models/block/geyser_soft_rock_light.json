@@ -1,0 +1,9 @@
+{
+  "parent": "mcslime:block/geyser_base",
+  "textures": {
+    "side": "mcslime:block/sr2_soft_rock_light",
+    "rim": "mcslime:block/sr2_soft_rock_light",
+    "throat": "mcslime:block/geyser_throat",
+    "vent": "mcslime:block/geyser_vent"
+  }
+}

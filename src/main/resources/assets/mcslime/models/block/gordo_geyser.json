@@ -1,7 +1,3 @@
 {
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "mcslime:block/gordo_geyser_top",
-    "side": "mcslime:block/sr2_soft_rock"
-  }
+  "parent": "mcslime:block/gordo_geyser_soft_rock"
 }

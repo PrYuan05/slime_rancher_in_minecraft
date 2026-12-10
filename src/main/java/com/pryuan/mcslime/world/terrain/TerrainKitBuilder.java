@@ -55,6 +55,23 @@ public final class TerrainKitBuilder {
         return p;
     }
 
+    /**
+     * The block state for sculpt cell (x, y, z): the palette entry, except that a Gordo geyser vent takes the ground
+     * it is cut into (the cell below, else a side) so its sides and rim of stones match the rock around it.
+     */
+    public static BlockState stateAt(Sculpt s, Map<Mat, BlockState> pal, int x, int y, int z) {
+        Mat m = s.get(x, y, z);
+        BlockState st = pal.get(m);
+        if (m != Mat.GORDO_GEYSER) return st;
+        int[][] around = {{0, -1, 0}, {0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}};
+        for (int[] d : around) {
+            if (y + d[1] < 0) continue;
+            com.pryuan.mcslime.block.GeyserGround g = com.pryuan.mcslime.block.GeyserGround.of(pal.get(s.get(x + d[0], y + d[1], z + d[2])));
+            if (g != null) return st.setValue(com.pryuan.mcslime.block.GeyserGround.PROPERTY, g);
+        }
+        return st;
+    }
+
     private static volatile Map<Mat, BlockState> PALETTE;
 
     private static Map<Mat, BlockState> buildPalette() {
@@ -365,7 +382,7 @@ public final class TerrainKitBuilder {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = 0; y < s.height; y++) {
-                    BlockState want = pal.get(s.get(x, y, z));
+                    BlockState want = stateAt(s, pal, x, y, z);
                     p.set(x + offX, baseY + y, z + offZ);
                     if (want.getBlock() instanceof com.pryuan.mcslime.block.GiantLilypadBigBlock) {
                         want = com.pryuan.mcslime.block.GiantLilypadBigBlock.orient(want, p);

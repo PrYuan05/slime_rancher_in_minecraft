@@ -28,6 +28,18 @@ inactive：主機光點熄滅、翼板燈條和金色燈不亮，光柱也不畫
   - 舊的 story_portal_{active,inactive}.json 留給物品用（改成 single）。
 寫入前備份到 .texture_backups/2026-12-09_story_portal/。預覽：build/previews/story_portal.png。
 用法（專案根目錄）：python -I docs/art_spec_v7/terrain/paint_story_portal.py [--dry-run]
+
+2026-12-10 改版（使用者：「古代劇情傳送門…修改的正確(更融入自然)」「請先參考在做 然後有需要都可以做大一點」）：
+材質設定卡（Material Brief）
+1. 這是什麼：SR2 島與島之間的古代傳送台，立在遺跡廣場上（docs/sr2_archkit/archkit_04_portal_top：灰石磚圓台、金色鑲嵌、
+   中央發光的圓形傳送面）。原本是磨光的淡紫灰石＋高彩度藍翼板，像剛出廠的機器貼在草地上，和周圍自然地形接不起來。
+2. 物理與視覺特性：風化古石（啞光、窄跨度、2~4 px 像素簇、細裂紋），外緣被青苔與草吃進來；圓環改成舊黃銅（金屬，亮邊高對比、
+   面上有綠鏽點）；翼板降彩度成古代青金石藍；啟動時中央是 SR2 Ramp_PortalSurface 的粉彩彩虹漩渦（自發光，80/20：外圍石色
+   低彩度，焦點高彩度）。
+3. 現實參照：長青苔的古羅馬石板廣場（石縫長苔、邊角被草蓋住）；銅器的綠鏽（verdigris）。
+4. 原版基準：block/chiseled_stone_bricks（1 px 斜面外框的比例）、block/mossy_stone_bricks（青苔簇的大小與位置：沿下緣與縫隙
+   長、2~5 px 一簇）、block/copper 系列（舊銅的綠鏽點）。
+寫入前備份到 .texture_backups/2026-12-10_natural_props/。
 """
 from __future__ import annotations
 
@@ -46,7 +58,7 @@ _spec.loader.exec_module(rt)
 
 ROOT = rt.ROOT
 RES = ROOT / 'src/main/resources/assets/mcslime'
-BACKUP = ROOT / '.texture_backups/2026-12-09_story_portal'
+BACKUP = ROOT / '.texture_backups/2026-12-10_natural_props/story_portal'
 PREVIEW = ROOT / 'build/previews/story_portal.png'
 
 PARTS = ['single', 'center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west']
@@ -55,9 +67,13 @@ GRID = {'center': (0, 0), 'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'we
         'north_east': (1, -1), 'north_west': (-1, -1), 'south_east': (1, 1), 'south_west': (-1, 1)}
 
 # 材質色階（暗→亮）
-STONE = rt.ramp('#BCB3C5', 6, 0.30, 12, 20)          # 磨光淡色軟岩（和出生台周圍的 sr2_soft_rock_light 同色系）
-CREAM = rt.ramp('#E3D39C', 5, 0.30, 12, 20)          # 米色圓環、主機外圈
-NAVY = rt.ramp('#2F62B8', 6, 0.36, 14, 20, 1.05, 0.8)  # 藍色翼板、主機
+STONE = rt.ramp('#A39D92', 6, 0.30, 12, 20)          # 風化古石（和地圖資料節點同一種淡暖灰石，SR2 遺跡石）
+CREAM = rt.ramp('#C9A862', 5, 0.34, 14, 22)          # 舊黃銅圓環、主機外圈
+NAVY = rt.ramp('#41679F', 6, 0.34, 14, 20, 1.0, 0.8)  # 古代青金石藍翼板、主機（降彩度）
+MOSS = rt.ramp('#6E8C46', 4, 0.26, 12, 20)            # 青苔
+VERD = rt.ramp('#5E9C86', 3, 0.20, 8, 14)             # 銅綠鏽
+# SR2 Ramp_PortalSurface：粉彩彩虹（藍 → 粉 → 黃 → 綠 → 青）
+RAINBOW = [np.array(c) / 255 for c in ((120, 170, 240), (236, 150, 214), (246, 222, 140), (150, 226, 150), (110, 222, 226))]
 GOLD = rt.ramp('#E8B23A', 4, 0.34, 14, 18)            # 金色燈
 GLOW = rt.ramp('#5FE3E0', 6, 0.50, 16, 22, 1.1, 0.45)  # 青色傳送光
 DEAD = rt.ramp('#3E4A66', 4, 0.20, 8, 14)             # 熄滅的光點
@@ -142,18 +158,45 @@ def design(size: int, scale: float, active: bool, seed: int) -> np.ndarray:
             else:   # 光點：中央最亮，兩條螺旋亮紋
                 rr = r[y, x] / core_r
                 sw = np.cos(2 * ang[y, x] + rr * 4.0)
-                if active:
-                    k = 5 if rr < 0.3 else 4 if (sw > 0.3 or rr < 0.5) else 3 if rr < 0.85 else 2
-                    col = GLOW[k]
+                if active:   # 粉彩彩虹漩渦：色相沿螺旋轉，中心洗白
+                    tt = ((ang[y, x] / (2 * np.pi) + rr * 0.6) % 1.0) * len(RAINBOW)
+                    col = RAINBOW[int(tt) % len(RAINBOW)]
+                    light = 0.55 if rr < 0.3 else 0.25 if sw > 0.3 else 0.0
+                    col = col + (1 - col) * light
+                    if rr > 0.85:
+                        col = col * 0.82
                 else:
                     k = 2 if (sw > 0.5 and rr < 0.8) else 1 if rr < 0.85 else 0
                     col = DEAD[k]
             out[y, x, :3] = rgb8(col)
+    # 風化：石面細裂紋、銅環綠鏽點、外緣青苔往內吃（越靠外越多；只長在石面與翼板尖端，不蓋圓環和主機）
+    edge = np.minimum.reduce([X, Y, size - 1 - X, size - 1 - Y]).astype(float)
+    mn = 0.55 * _tile_noise(rng, size, 4) + 0.45 * _tile_noise(rng, size, 9)
+    mn = (mn - mn.min()) / (np.ptp(mn) + 1e-9)
+    reach = 5.0 * scale if scale > 0.5 else 1.6
+    moss = ((mat == 0) | ((mat == 1) & (r > 26 * scale))) & (mn > 0.32 + 0.5 * np.clip(edge / reach, 0, 1.4))
+    for y in range(size):
+        for x in range(size):
+            if moss[y, x]:
+                k = 1 + (1 if mn[y, x] > 0.62 else 0) + (1 if (y > 0 and not moss[y - 1, x]) else 0)
+                out[y, x, :3] = rgb8(MOSS[min(3, k)])
+            elif mat[y, x] == 2 and active is not None and mn[y, x] > 0.78:
+                out[y, x, :3] = rgb8(VERD[1 if mn[y, x] < 0.9 else 2])
+    if scale > 0.5:   # 三條細裂紋（1 px，沿石面斜走 3~6 px，旁邊一格次暗緩衝）
+        for _ in range(5):
+            cx, cy = int(rng.integers(2, size - 2)), int(rng.integers(2, size - 2))
+            ddx, ddy = (1 if rng.random() < 0.5 else -1), 1
+            for k in range(int(rng.integers(3, 7))):
+                xx, yy = (cx + ddx * (k // 2)) % size, (cy + ddy * k) % size
+                if mat[yy, xx] == 0 and not moss[yy, xx]:
+                    out[yy, xx, :3] = rgb8(STONE[0])
+                    if mat[yy, (xx + 1) % size] == 0 and not moss[yy, (xx + 1) % size]:
+                        out[yy, (xx + 1) % size, :3] = rgb8(STONE[1])
     # 整個傳送台外緣 1 px 斜面（左上亮、右下暗）
     for k, (sl, col) in enumerate([((0, slice(None)), STONE[5]), ((slice(None), 0), STONE[5]),
                                    ((size - 1, slice(None)), STONE[1]), ((slice(None), size - 1), STONE[1])]):
         sel = np.zeros((size, size), bool); sel[sl] = True
-        sel &= mat == 0
+        sel &= (mat == 0) & ~moss
         out[sel, :3] = rgb8(col)
     return out
 
@@ -170,9 +213,26 @@ def _tile_noise(rng, size, k):
 
 
 def side(active: bool, seed: int) -> np.ndarray:
-    """側面：上緣 2 px 米色護邊（亮）＋ 1 px 暗縫，中段藍色飾帶夾一條青色燈線，下面磨光石。"""
-    idx, pal = rt.polished(seed, frame=(0, 0, 15, 15))
-    a = np.array(rt.to_img(idx, pal))
+    """側面：古石磚（4 px 一層、錯縫），上緣 2 px 黃銅護邊＋ 1 px 暗縫，中段藍色飾帶夾燈線，最下兩層長青苔。"""
+    rng = np.random.default_rng(seed)
+    a = np.zeros((16, 16, 4), np.uint8); a[..., 3] = 255
+    for y in range(16):
+        c = y // 4; off = (c % 2) * 4
+        for x in range(16):
+            xx = (x - off) % 8
+            if y % 4 == 3 or xx == 7:
+                k = 0
+            elif y % 4 == 0 or xx == 0:
+                k = 4
+            elif xx == 6 or y % 4 == 2:
+                k = 2
+            else:
+                k = 3 if rng.random() < 0.6 else 2
+            a[y, x, :3] = rgb8(STONE[k])
+    for y in range(12, 16):
+        for x in range(16):
+            if rng.random() < (0.25 + 0.15 * (y - 12)):
+                a[y, x, :3] = rgb8(MOSS[1 + (1 if rng.random() < 0.4 else 0)])
     for x in range(16):
         a[0, x, :3] = rgb8(CREAM[4]); a[1, x, :3] = rgb8(CREAM[3]); a[2, x, :3] = rgb8(STONE[1])
         a[6, x, :3] = rgb8(NAVY[4]); a[7, x, :3] = rgb8(NAVY[3])
@@ -182,8 +242,16 @@ def side(active: bool, seed: int) -> np.ndarray:
 
 
 def bottom(seed: int) -> np.ndarray:
-    idx, pal = rt.polished(seed, frame=(0, 0, 15, 15))
-    return np.array(rt.to_img(idx, pal))
+    """底面：整面古石磚（和側面同磚形，沒有飾帶和青苔）。"""
+    rng = np.random.default_rng(seed)
+    a = np.zeros((16, 16, 4), np.uint8); a[..., 3] = 255
+    for y in range(16):
+        off = ((y // 4) % 2) * 4
+        for x in range(16):
+            xx = (x - off) % 8
+            k = 0 if (y % 4 == 3 or xx == 7) else 4 if (y % 4 == 0 or xx == 0) else 2 if (xx == 6 or y % 4 == 2) else (3 if rng.random() < 0.6 else 2)
+            a[y, x, :3] = rgb8(STONE[max(0, k - 1)])
+    return a
 
 
 def atlas(active: bool) -> Image.Image:

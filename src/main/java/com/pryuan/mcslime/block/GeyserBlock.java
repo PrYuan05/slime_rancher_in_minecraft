@@ -1,6 +1,14 @@
 package com.pryuan.mcslime.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.util.RandomSource;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -29,13 +37,52 @@ public class GeyserBlock extends Block {
                 .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.STONE)
+                .noOcclusion()
                 .lightLevel(s -> s.getValue(ERUPTING) ? 8 : 2));
-        registerDefaultState(stateDefinition.any().setValue(ERUPTING, true));
+        registerDefaultState(stateDefinition.any().setValue(ERUPTING, true).setValue(GeyserGround.PROPERTY, GeyserGround.STONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ERUPTING);
+        builder.add(ERUPTING, GeyserGround.PROPERTY);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(GeyserGround.PROPERTY,
+                GeyserGround.around(ctx.getLevel(), ctx.getClickedPos(), GeyserGround.STONE));
+    }
+
+    /** Re-reads the ground when the block below or beside changes (also run after structure templates place it). */
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction dir, BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+        return state.setValue(GeyserGround.PROPERTY, GeyserGround.around(level, pos, state.getValue(GeyserGround.PROPERTY)));
+    }
+
+    /** Set with {@code setBlock} (commands, templates in loaded chunks): pick the ground up from the neighbours. */
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (level.isClientSide() || old.is(this)) return;
+        GeyserGround g = GeyserGround.around(level, pos, state.getValue(GeyserGround.PROPERTY));
+        if (g != state.getValue(GeyserGround.PROPERTY)) level.setBlock(pos, state.setValue(GeyserGround.PROPERTY, g), Block.UPDATE_CLIENTS);
+    }
+
+    /** Lets daylight through: the rim and the "virtual 3x3" apron are lit with this block's light, not just its glow. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return 0;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return GeyserGround.GEYSER_SHAPE;
     }
 
     private static final java.util.Map<Long, Long> LAST_BOOST_SOUND = new java.util.HashMap<>();

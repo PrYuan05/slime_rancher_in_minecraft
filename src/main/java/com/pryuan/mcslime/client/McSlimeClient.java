@@ -78,7 +78,7 @@ public class McSlimeClient {
                             float darkenWorldAmount,
                             org.joml.Vector4f fluidFogColor
                     ) {
-                        fluidFogColor.set(0.12F, 0.78F, 0.90F, 1.0F);
+                        fluidFogColor.set(0.47F, 0.55F, 0.78F, 1.0F);   // under the sea: its lavender middle tone
                     }
 
                     @Override
@@ -100,7 +100,7 @@ public class McSlimeClient {
                                 new net.minecraft.client.resources.model.sprite.Material(McSlimeMod.id("block/slime_sea_still")),
                                 new net.minecraft.client.resources.model.sprite.Material(McSlimeMod.id("block/slime_sea_flow")),
                                 null,
-                                (net.neoforged.neoforge.client.fluid.FluidTintSource) null),
+                                com.pryuan.mcslime.client.color.SlimeSeaTint.source()),   // teal-green near shore, purple deep
                         com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_STILL,
                         com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_FLOW));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->
@@ -332,6 +332,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE_TROPHY.get(),
                 com.pryuan.mcslime.client.render.PrismaCoreTrophyRenderer::new
+        );
+        // 地圖資料節點：石座上的全息晶體與地圖圓盤（材質 session，2026-12-10）
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.MAP_DATA_NODE.get(),
+                com.pryuan.mcslime.client.render.MapDataNodeRenderer::new
         );
         // route A spawn plateau guide beacon (terrain session)
         event.registerBlockEntityRenderer(

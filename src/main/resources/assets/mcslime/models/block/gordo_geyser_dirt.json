@@ -1,0 +1,9 @@
+{
+  "parent": "mcslime:block/gordo_geyser_base",
+  "textures": {
+    "side": "minecraft:block/dirt",
+    "rim": "minecraft:block/dirt",
+    "throat": "mcslime:block/geyser_throat",
+    "vent": "mcslime:block/geyser_vent"
+  }
+}

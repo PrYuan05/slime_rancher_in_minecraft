@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/gordo_geyser"
+    "ground=stone": {
+      "model": "mcslime:block/gordo_geyser_stone"
+    },
+    "ground=soft_rock": {
+      "model": "mcslime:block/gordo_geyser_soft_rock"
+    },
+    "ground=soft_rock_dark": {
+      "model": "mcslime:block/gordo_geyser_soft_rock_dark"
+    },
+    "ground=soft_rock_light": {
+      "model": "mcslime:block/gordo_geyser_soft_rock_light"
+    },
+    "ground=soil": {
+      "model": "mcslime:block/gordo_geyser_soil"
+    },
+    "ground=dirt": {
+      "model": "mcslime:block/gordo_geyser_dirt"
+    },
+    "ground=calcite": {
+      "model": "mcslime:block/gordo_geyser_calcite"
+    },
+    "ground=dripstone": {
+      "model": "mcslime:block/gordo_geyser_dripstone"
+    },
+    "ground=sandstone": {
+      "model": "mcslime:block/gordo_geyser_sandstone"
+    },
+    "ground=ember_rock": {
+      "model": "mcslime:block/gordo_geyser_ember_rock"
     }
   }
 }

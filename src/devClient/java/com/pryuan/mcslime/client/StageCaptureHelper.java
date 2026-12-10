@@ -6945,6 +6945,14 @@ public final class StageCaptureHelper {
             // 牧場與市場共用面板批：市場看板、市場／精煉廠連結器、傳送台（其餘用到面板的在 towers、refinery、facilities 排）
             {"panels_misc", "block:plort_market_board[facing=south]", "block:market_link", "block:refinery_link",
                     "block:teleporter"},
+            // 噴泉依環境：3×3 地面中央嵌 Gordo 噴泉（vent:），或一般噴泉放在地面上（ventup:）；不指定 ground，由方塊自己判斷
+            {"geyser_env_a", "vent:sr2_soft_rock|gordo_geyser", "vent:sr2_soft_rock_dark|gordo_geyser",
+                    "vent:sr2_soft_rock_light|gordo_geyser", "ventup:sr2_soil|geyser", "ventup:minecraft:dirt|geyser"},
+            {"geyser_env_b", "ventup:minecraft:calcite|geyser", "ventup:minecraft:dripstone_block|geyser",
+                    "ventup:minecraft:sandstone|geyser", "ventup:ember_boulder_rock|geyser",
+                    "ventup:minecraft:stone|geyser[erupting=false]"},
+            // 史萊姆海水面：7×7 一格深的水池（"pool:<流體方塊>"），看平鋪格子感與顏色
+            {"slime_sea_pool", "pool:slime_sea"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -6956,7 +6964,7 @@ public final class StageCaptureHelper {
     }
 
     private static double modelRowStep(String[] row) {
-        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("patch:") ? 4.0 : 2.0;
+        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("patch:") || row[1].startsWith("vent") ? 4.0 : 2.0;
     }
     private static double modelRowZ(int r) { return -6.0 - (r % 11) * 9.0; }   // 兩欄，每欄 11 排，都在出生點附近的已載入區塊
     private static int modelRowX(int r) { return (r / 11) * 24; }
@@ -7018,6 +7026,25 @@ public final class StageCaptureHelper {
                                 + " mcslime:" + spec[1] + (dbl ? "[half=lower]" : ""));
                         if (dbl) modelCmd(server, "fill " + (bx - 1) + " " + (g + 1) + " " + (z - 1) + " " + (bx + 1) + " " + (g + 1)
                                 + " " + (z + 1) + " mcslime:" + spec[1] + "[half=upper]");
+                    }
+                    case "vent", "ventup" -> {
+                        String[] vs = spec[1].split("\\|");
+                        String ground = vs[0].contains(":") ? vs[0] : "mcslime:" + vs[0];
+                        modelCmd(server, "fill " + (bx - 1) + " " + (g - 2) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 1)
+                                + " " + (z + 1) + " " + ground);
+                        modelCmd(server, "setblock " + (bx + 1) + " " + g + " " + (z - 1) + " " + ground);   // 高度對照
+                        modelCmd(server, "setblock " + bx + " " + (spec[0].equals("vent") ? g - 1 : g) + " " + z + " mcslime:" + vs[1]);
+                    }
+                    case "pool" -> {
+                        modelCmd(server, "fill " + (bx - 3) + " " + (g - 9) + " " + (z - 3) + " " + (bx + 3) + " " + (g - 2)
+                                + " " + (z + 3) + " minecraft:sand");
+                        modelCmd(server, "fill " + (bx - 3) + " " + (g - 1) + " " + (z - 3) + " " + (bx + 3) + " " + (g - 1)
+                                + " " + (z + 3) + " mcslime:" + spec[1]);
+                        // 1 deep at the edge, 4 around the middle, 8 at the centre: the sea tint follows depth
+                        modelCmd(server, "fill " + (bx - 2) + " " + (g - 4) + " " + (z - 2) + " " + (bx + 2) + " " + (g - 2)
+                                + " " + (z + 2) + " mcslime:" + spec[1]);
+                        modelCmd(server, "fill " + (bx - 1) + " " + (g - 8) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 5)
+                                + " " + (z + 1) + " mcslime:" + spec[1]);
                     }
                     case "wall" -> modelCmd(server, "fill " + bx + " " + g + " " + z + " " + (bx + 1) + " " + (g + 1) + " " + z
                             + " mcslime:" + spec[1]);
