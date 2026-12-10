@@ -109,6 +109,8 @@ public class McSlimeClient {
                         com.pryuan.mcslime.client.render.VacpackSpecialRenderer.Unbaked.MAP_CODEC);
                 e.register(com.pryuan.mcslime.McSlimeMod.id("plort_outline"),
                         com.pryuan.mcslime.client.render.PlortOutlineSpecialRenderer.Unbaked.MAP_CODEC);
+                e.register(com.pryuan.mcslime.McSlimeMod.id("plort_statue"),
+                        com.pryuan.mcslime.client.render.PlortStatueSpecialRenderer.Unbaked.MAP_CODEC);
         });
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(ZoneMusicClient::onSelectMusic);
@@ -341,6 +343,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_STATUE.get(),
                 com.pryuan.mcslime.client.render.PlortStatueRenderer::new
+        );
+        // the plort door's slab sinking into the ground as it opens (terrain session, 2026-12-10)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_DOOR.get(),
+                com.pryuan.mcslime.client.render.PlortDoorRenderer::new
         );
     }
 

@@ -92,7 +92,10 @@ public class PlortStatueBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer sp && sp.connection != null && !sp.isFakePlayer()) {
-            sp.sendOverlayMessage(Component.translatable("message.mcslime.plort_statue_hint", be.getRequiredSpecies()));
+            var plort = be.expectedPlortItem();
+            sp.sendOverlayMessage(plort != null
+                    ? Component.translatable("message.mcslime.plort_statue_feed", new net.minecraft.world.item.ItemStack(plort).getHoverName())
+                    : Component.translatable("message.mcslime.plort_statue_hint", be.getRequiredSpecies()));
         }
         return InteractionResult.SUCCESS;
     }

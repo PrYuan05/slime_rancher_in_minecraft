@@ -398,6 +398,11 @@ public final class McSlimeSounds {
             register("block.mcslime.radiant_projector.rotate");
     public static final DeferredHolder<SoundEvent, SoundEvent> SEA_FOG_LAMP_ON =
             register("block.mcslime.sea_fog_lamp.on");
+    // plort statues: the note each fed statue sings (pitched up per statue of its door) and the door's opening jingle
+    public static final DeferredHolder<SoundEvent, SoundEvent> PLORT_STATUE_FEED =
+            register("block.mcslime.plort_statue.feed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PLORT_STATUE_COMPLETE =
+            register("block.mcslime.plort_statue.complete");
     public static final DeferredHolder<SoundEvent, SoundEvent> SEA_FOG_LAMP_OFF =
             register("block.mcslime.sea_fog_lamp.off");
     public static final DeferredHolder<SoundEvent, SoundEvent> PRISMA_POP =

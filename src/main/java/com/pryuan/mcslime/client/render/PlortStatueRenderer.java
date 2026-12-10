@@ -77,17 +77,24 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (s.species == null) return;
-        final SlimeSpecies sp = s.species;
+        submitStatue(poseStack, collector, s.species, s.yaw, s.plort.isEmpty() ? null : s.plort, s.lightCoords);
+    }
+
+    /**
+     * The statue in block space (0..1, standing on y 0, centred in x and z) facing {@code yaw}; shared by the block
+     * and its inventory icon ({@link PlortStatueSpecialRenderer}). {@code plort}, when given, sits in the socket.
+     */
+    public static void submitStatue(PoseStack poseStack, SubmitNodeCollector collector, SlimeSpecies sp, float yaw,
+                                    net.minecraft.client.renderer.item.@Nullable ItemStackRenderState plort, int light) {
         SlimeBodyMesh.Style style = SlimeBodyMesh.Style.forSpecies(sp, false);
         final SlimeBodyMesh.Shape shape = style.shape();
         SlimeBodyMesh.Frame frame = frame(shape);
         final SlimeBodyMesh.Params shellP = SlimeBodyMesh.Params.REST;
-        final int light = s.lightCoords;
         final int overlay = OverlayTexture.NO_OVERLAY;
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.rotateDegrees(Axis.YP, 180.0F - s.yaw);
+        poseStack.rotateDegrees(Axis.YP, 180.0F - yaw);
         float xz = SIZE * SlimeTraitMeshes.speciesScaleXZ(sp), y = SIZE * SlimeTraitMeshes.speciesScaleY(sp);
         poseStack.scale(xz / 16.0F, y / 16.0F, xz / 16.0F);
 
@@ -115,14 +122,14 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         });
 
         // fed: the plort sits in the socket, softly lit
-        if (!s.plort.isEmpty()) {
+        if (plort != null) {
             float[] m = new float[3];
             SlimeBodyMesh.facePoint(0, MOUTH_Y, 0.15F + lift, shellP, shape, m);
             poseStack.pushPose();
             poseStack.translate(m[0], m[1], m[2]);
             poseStack.rotateDegrees(Axis.ZP, 45.0F);   // the plort turned point-down, like the diamond socket
             poseStack.scale(5.2F, 5.2F, 5.2F);
-            s.plort.submit(poseStack, collector, LightCoordsUtil.lightCoordsWithEmission(light, 10), overlay, 0);
+            plort.submit(poseStack, collector, LightCoordsUtil.lightCoordsWithEmission(light, 10), overlay, 0);
             poseStack.popPose();
         }
         poseStack.popPose();
