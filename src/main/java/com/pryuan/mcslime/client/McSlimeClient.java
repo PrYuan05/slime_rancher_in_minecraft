@@ -100,7 +100,9 @@ public class McSlimeClient {
                                 new net.minecraft.client.resources.model.sprite.Material(McSlimeMod.id("block/slime_sea_still")),
                                 new net.minecraft.client.resources.model.sprite.Material(McSlimeMod.id("block/slime_sea_flow")),
                                 null,
-                                com.pryuan.mcslime.client.color.SlimeSeaTint.source()),   // teal-green near shore, purple deep
+                                com.pryuan.mcslime.client.color.SlimeSeaTint.source(),
+                                // teal-green near shore, purple deep: coloured per vertex so the depth colour blends smoothly
+                                com.pryuan.mcslime.client.color.SlimeSeaTint.renderer()),
                         com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_STILL,
                         com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_FLOW));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent e) ->

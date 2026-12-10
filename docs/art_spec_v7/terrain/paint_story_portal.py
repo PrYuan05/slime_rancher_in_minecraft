@@ -40,6 +40,14 @@ inactive：主機光點熄滅、翼板燈條和金色燈不亮，光柱也不畫
 4. 原版基準：block/chiseled_stone_bricks（1 px 斜面外框的比例）、block/mossy_stone_bricks（青苔簇的大小與位置：沿下緣與縫隙
    長、2~5 px 一簇）、block/copper 系列（舊銅的綠鏽點）。
 寫入前備份到 .texture_backups/2026-12-10_natural_props/。
+
+2026-12-11 降彩度（審查員，使用者核准：「故事傳送門兩側翅膀的顏色還是太飽和，請降飽和，讓它和周圍石材協調，發光焦點只留小面積
+（80/20 原則）」）：
+  - 翼板從青金石藍 #41679F（S 0.59）改成冷藍灰的古石 WING #8A93A1（S 0.14，V 和 STONE 同級），像同一塊石台上刻出的凸板，
+    只比暖灰底石偏冷一點；主機圓盤用同一條色階暗一階（色階組不再多一條）。
+  - 翼板燈條只留靠主機的一小段（每片 ≈ 4~6 px），發光像素合計 < 畫面 20%；彩虹核心不變。
+  - 側面飾帶同樣改 WING，燈線只留每 8 px 兩點。
+寫入前備份到 .texture_backups/2026-12-11_portal_sea/。
 """
 from __future__ import annotations
 
@@ -58,7 +66,7 @@ _spec.loader.exec_module(rt)
 
 ROOT = rt.ROOT
 RES = ROOT / 'src/main/resources/assets/mcslime'
-BACKUP = ROOT / '.texture_backups/2026-12-10_natural_props/story_portal'
+BACKUP = ROOT / '.texture_backups/2026-12-11_portal_sea/story_portal'
 PREVIEW = ROOT / 'build/previews/story_portal.png'
 
 PARTS = ['single', 'center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west']
@@ -69,7 +77,7 @@ GRID = {'center': (0, 0), 'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'we
 # 材質色階（暗→亮）
 STONE = rt.ramp('#A39D92', 6, 0.30, 12, 20)          # 風化古石（和地圖資料節點同一種淡暖灰石，SR2 遺跡石）
 CREAM = rt.ramp('#C9A862', 5, 0.34, 14, 22)          # 舊黃銅圓環、主機外圈
-NAVY = rt.ramp('#41679F', 6, 0.34, 14, 20, 1.0, 0.8)  # 古代青金石藍翼板、主機（降彩度）
+WING = rt.ramp('#8A93A1', 6, 0.30, 12, 20)             # 翼板：冷藍灰古石（2026-12-11 從 #41679F 降彩度，和 STONE 同明度）
 MOSS = rt.ramp('#6E8C46', 4, 0.26, 12, 20)            # 青苔
 VERD = rt.ramp('#5E9C86', 3, 0.20, 8, 14)             # 銅綠鏽
 # SR2 Ramp_PortalSurface：粉彩彩虹（藍 → 粉 → 黃 → 綠 → 青）
@@ -105,7 +113,7 @@ def design(size: int, scale: float, active: bool, seed: int) -> np.ndarray:
         half = 2.6 * scale + (u - r0) / (r1 - r0) * 4.6 * scale
         wing = (u > r0) & (u < r1) & (v < half)
         mat[wing] = 1; h[wing] = 1
-        strip = wing & (v < max(0.7, 0.9 * scale)) & (u > r0 + 4 * scale) & (u < r1 - 3 * scale)
+        strip = wing & (v < max(0.7, 0.9 * scale)) & (u > r0 + 3 * scale) & (u < r0 + 8 * scale)   # 燈條只留靠主機一小段
         mat[strip] = 6
 
     # --- 米色圓環
@@ -144,9 +152,9 @@ def design(size: int, scale: float, active: bool, seed: int) -> np.ndarray:
                 k = 3 + (1 if lit_edge[y, x] else 0) - (2 if dark_edge[y, x] else 0)
                 if not (lit_edge[y, x] or dark_edge[y, x]) and abs(abs(dx[y, x]) - abs(dy[y, x])) < 0.2                         and abs(r[y, x] - 25) < 0.8:
                     k = 2                                 # 翼板上一道面板縫
-                col = NAVY[k]
+                col = WING[k]
             elif m == 6:
-                col = GLOW[3] if active else NAVY[1]
+                col = GLOW[3] if active else WING[1]
             elif m == 2:
                 k = 3 + (1 if lit_edge[y, x] else 0) - (2 if dark_edge[y, x] else 0)
                 col = CREAM[min(4, k)]
@@ -154,7 +162,7 @@ def design(size: int, scale: float, active: bool, seed: int) -> np.ndarray:
                 col = (GOLD[3] if lit_edge[y, x] else GOLD[2]) if active else GOLD[0]
             elif m == 3:
                 k = 3 + (1 if lit_edge[y, x] else 0) - (2 if dark_edge[y, x] else 0)
-                col = NAVY[k]
+                col = WING[max(0, k - 1)]   # 主機圓盤：同一條藍灰石色階，暗一階
             else:   # 光點：中央最亮，兩條螺旋亮紋
                 rr = r[y, x] / core_r
                 sw = np.cos(2 * ang[y, x] + rr * 4.0)
@@ -213,7 +221,7 @@ def _tile_noise(rng, size, k):
 
 
 def side(active: bool, seed: int) -> np.ndarray:
-    """側面：古石磚（4 px 一層、錯縫），上緣 2 px 黃銅護邊＋ 1 px 暗縫，中段藍色飾帶夾燈線，最下兩層長青苔。"""
+    """側面：古石磚（4 px 一層、錯縫），上緣 2 px 黃銅護邊＋ 1 px 暗縫，中段藍灰飾帶夾兩點燈，最下兩層長青苔。"""
     rng = np.random.default_rng(seed)
     a = np.zeros((16, 16, 4), np.uint8); a[..., 3] = 255
     for y in range(16):
@@ -235,9 +243,9 @@ def side(active: bool, seed: int) -> np.ndarray:
                 a[y, x, :3] = rgb8(MOSS[1 + (1 if rng.random() < 0.4 else 0)])
     for x in range(16):
         a[0, x, :3] = rgb8(CREAM[4]); a[1, x, :3] = rgb8(CREAM[3]); a[2, x, :3] = rgb8(STONE[1])
-        a[6, x, :3] = rgb8(NAVY[4]); a[7, x, :3] = rgb8(NAVY[3])
-        a[8, x, :3] = rgb8(GLOW[3] if active and x % 4 != 3 else NAVY[2])
-        a[9, x, :3] = rgb8(NAVY[1])
+        a[6, x, :3] = rgb8(WING[4]); a[7, x, :3] = rgb8(WING[3])
+        a[8, x, :3] = rgb8(GLOW[3] if active and x % 8 in (3, 4) else WING[2])
+        a[9, x, :3] = rgb8(WING[1])
     return a
 
 
