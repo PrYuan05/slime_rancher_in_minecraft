@@ -53,12 +53,15 @@ class EmberPowderfallRouteATest {
         }
     }
 
-    /** Positions of the room's statues, door, portal and Gordos (template x, z), turned all four ways around the pivot. */
+    /**
+     * Positions of the room's statues, door, portal and Gordo (template x, z), turned all four ways around the pivot.
+     * The room turns about its centre jigsaw (template 8, 7), which the jigsaw puts on the pivot.
+     */
     private static int[][] roomPieces() {
-        int[][] base = {{5, 7}, {9, 7}, {13, 7}, {9, 11}, {9, 14}, {4, 3}, {13, 3}};
+        int[][] base = {{5, 7}, {9, 7}, {13, 7}, {9, 11}, {9, 14}, {4, 3}};
         int[][] out = new int[base.length * 4][];
         for (int i = 0; i < base.length; i++) {
-            int x = base[i][0], z = base[i][1];
+            int x = base[i][0] - CX, z = base[i][1] - CZ;
             out[i * 4] = new int[]{x, z};
             out[i * 4 + 1] = new int[]{-z, x};
             out[i * 4 + 2] = new int[]{-x, -z};
@@ -77,12 +80,14 @@ class EmberPowderfallRouteATest {
 
     /** The room's floor decor (Gordo light rings, lanterns, amethyst), template x, z: each needs rock under it and air over it. */
     private static final int[][] ROOM_DECOR = {{1, 3}, {7, 3}, {4, 0}, {4, 6}, {2, 1}, {6, 1}, {2, 5}, {6, 5},
-            {10, 3}, {16, 3}, {13, 0}, {13, 6}, {11, 1}, {15, 1}, {11, 5}, {15, 5}, {7, 13}, {11, 13}, {7, 7}, {11, 7}};
+            {7, 13}, {11, 13}, {7, 7}, {11, 7}};
+    /** The room's centre jigsaw (template x, z): the point it turns about, put on the pivot. */
+    private static final int CX = 8, CZ = 7;
 
     @Test
     void theRoomsDecorAndLightsLandOnTheBareStageWhicheverWayItTurns() {
         for (int[] p : ROOM_DECOR) {
-            int x = p[0], z = p[1];
+            int x = p[0] - CX, z = p[1] - CZ;
             for (int[] q : new int[][]{{x, z}, {-z, x}, {-x, -z}, {z, -x}}) {
                 assertTrue(at(q[0], F, q[1]).solid(), "no floor under room decor at " + q[0] + "," + q[1]);
                 assertEquals(Mat.AIR, at(q[0], F + 1, q[1]), "room decor at " + q[0] + "," + q[1] + " lands in " + at(q[0], F + 1, q[1]));

@@ -121,6 +121,9 @@ public final class SlimeTraitMeshes {
     public static boolean nextFireOut = false;
     /** Tangle pod of the slime about to be drawn (0 = none, 1 fruit, 2 veggie, 3 meat). */
     public static int nextTangleBud = 0;
+    /** 0..1 stone coat of the Ringtail about to be drawn (render thread only): its ears and tail turn to stone with its body. */
+    public static float nextStoneCoat = 0.0F;
+    private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
                                  SlimeSpecies primary, SlimeSpecies secondary,
@@ -152,6 +155,8 @@ public final class SlimeTraitMeshes {
         nextFireOut = false;
         final int tangleBud = nextTangleBud;
         nextTangleBud = 0;
+        final float stone = Math.min(1.0F, nextStoneCoat * nextStoneCoat * 1.15F);   // same curve as the body's stone coat
+        nextStoneCoat = 0.0F;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -225,8 +230,9 @@ public final class SlimeTraitMeshes {
                         float[] earMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
                         emitTabbyEars(pose, vc, shellP, Math.max(36f, earMinAz), earExtraTilt, earMain, TABBY_INNER, bodyLight, overlay);
                     } else if (hasRingtail) {
-                        float[] earMain = isLargo ? speciesMainRgb(primary, RING_MAIN) : RING_MAIN;
-                        emitRingtailEars(pose, vc, shellP, Math.max(40f, earMinAz), earExtraTilt, earMain, RING_TAN, bodyLight, overlay);
+                        float[] earMain = mix(isLargo ? speciesMainRgb(primary, RING_MAIN) : RING_MAIN, STONE_MAIN, stone);
+                        emitRingtailEars(pose, vc, shellP, Math.max(40f, earMinAz), earExtraTilt, earMain,
+                                mix(RING_TAN, STONE_LIGHT, stone), bodyLight, overlay);
                     }
 
                     // CROWN 槽位
@@ -301,7 +307,8 @@ public final class SlimeTraitMeshes {
                     if (hasRingtail) {
                         float[] tMain = isLargo ? speciesMainRgb(primary, RING_MAIN) : RING_MAIN;
                         float[] tRing = isLargo ? lighten(tMain, 0.25f) : RING_TAN;
-                        emitRingtailTail(pose, vc, shellP, animSec, tMain, tRing, RING_DARK, bodyLight, overlay);
+                        emitRingtailTail(pose, vc, shellP, stone > 0.5F ? 0F : animSec, mix(tMain, STONE_MAIN, stone),
+                                mix(tRing, STONE_LIGHT, stone), mix(RING_DARK, STONE_DARK, stone), bodyLight, overlay);
                     } else if (hasTabby) {
                         float tailH = hasCotton ? 0.34f : 0.25f;
                         float[] tailMain = isLargo ? speciesMainRgb(primary, TABBY_MAIN) : TABBY_MAIN;
@@ -2634,6 +2641,11 @@ public final class SlimeTraitMeshes {
 
     private static float[] rgb(int hex) {
         return new float[]{((hex >> 16) & 0xFF) / 255f, ((hex >> 8) & 0xFF) / 255f, (hex & 0xFF) / 255f};
+    }
+
+    private static float[] mix(float[] a, float[] b, float t) {
+        if (t <= 0) return a;
+        return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t};
     }
 
     private static float[] darken(float[] c, float f) {

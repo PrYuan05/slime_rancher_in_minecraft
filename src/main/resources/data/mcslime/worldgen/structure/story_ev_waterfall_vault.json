@@ -7,6 +7,7 @@
   "start_height": {
     "absolute": 97
   },
+  "start_jigsaw_name": "mcslime:vault_centre",
   "start_pool": "mcslime:story/ev_waterfall_vault",
   "step": "surface_structures",
   "terrain_adaptation": "none",

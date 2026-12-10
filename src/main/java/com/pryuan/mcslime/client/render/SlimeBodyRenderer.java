@@ -465,6 +465,7 @@ public class SlimeBodyRenderer<T extends BaseSlimeEntity> extends EntityRenderer
             }
             SlimeTraitMeshes.nextFireOut = state.fireOut;
             SlimeTraitMeshes.nextTangleBud = state.tangleBud;
+            SlimeTraitMeshes.nextStoneCoat = state.petrifyProg;
             SlimeTraitMeshes.submitAll(collector, poseStack, state.species, state.secondarySpecies,
                     state.isRadiant, state.isNight, state.shellParams, state.bodySquash01,
                     animSec, bodyLight, overlay, state.isTarr ? null : state.faceParams);

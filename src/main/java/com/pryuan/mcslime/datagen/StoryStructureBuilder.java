@@ -261,8 +261,21 @@ public final class StoryStructureBuilder implements DataProvider {
         g.addGordo(4.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
         // (the Tabby Gordo moved out to its own sea stack off Rainbow Fields: rf_tabby_sea_stack)
         decorateEvWaterfallVault(g);
+        // the room turns about this block (story_ev_waterfall_vault's start_jigsaw_name), the middle of its pieces,
+        // so they all stay within 8.5 blocks of the pivot however it turns and the cave around them can stay snug
+        CompoundTag centre = new CompoundTag();
+        centre.putString("name", "mcslime:vault_centre");
+        centre.putString("target", "minecraft:empty");
+        centre.putString("pool", "minecraft:empty");
+        centre.putString("final_state", "minecraft:cut_red_sandstone");
+        centre.putString("joint", "rollable");
+        g.set(VAULT_CENTRE_X, 0, VAULT_CENTRE_Z, "minecraft:jigsaw", centre);
         return g.toNbt();
     }
+
+    /** The vault room's turning point (template x, z): a jigsaw block in the statues' plaza. */
+    static final int VAULT_CENTRE_X = 8, VAULT_CENTRE_Z = 7;
+
 
     /**
      * Floor decor of the vault room (route A M2). The cave around it is the Ember kit's (its walls, air and water are
