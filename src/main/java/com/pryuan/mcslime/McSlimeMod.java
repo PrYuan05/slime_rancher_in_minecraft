@@ -139,22 +139,12 @@ public class McSlimeMod {
             LOGGER.info("[Archipelago] {} ({}, {}): resolver={} generatedChunk={}", names[i], p.getX(), p.getZ(), resolved, stored);
         }
         LOGGER.info("[Archipelago] spawn = {}", overworld.getRespawnData());
-        // Conservatory hub sanity: structure starts in chunk (0,0), plateau top blocks, hub footprint contents
-        var hubChunk = overworld.getChunk(0, 0);
-        LOGGER.info("[Archipelago] chunk(0,0) structure starts: {}", hubChunk.getAllStarts().keySet().stream()
-                .map(st -> overworld.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(st))
-                .toList());
+        // spawn plateau sanity: top blocks around the centre (the Conservatory hub is gone)
         for (int[] c : new int[][]{{0, 30}, {8, 8}, {20, 20}, {30, -30}, {40, 0}}) {
             int top = overworld.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, c[0], c[1]) - 1;
             LOGGER.info("[Archipelago] top block at ({}, {}) y={} -> {}", c[0], c[1], top,
                     overworld.getBlockState(new net.minecraft.core.BlockPos(c[0], top, c[1])));
         }
-        java.util.Map<String, Integer> hub = new java.util.TreeMap<>();
-        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = 68; y < 86; y++) {
-            var st = overworld.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
-            if (!st.isAir()) hub.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString(), 1, Integer::sum);
-        }
-        LOGGER.info("[Archipelago] hub area (0..23, 68..85, 0..23) blocks: {}", hub);
         // Landmark census: generate 7x7 chunks around a point per biome and count each landmark's signature blocks
         if (java.nio.file.Files.exists(java.nio.file.Path.of("mcslime_census.flag"))) {   // opt-in: create run/mcslime_census.flag
             int[][] areas = {{160, 160}, {-736, -384}, {-1312, -832}, {928, 864}, {0, -1728}};
@@ -185,19 +175,6 @@ public class McSlimeMod {
             }
             LOGGER.info("[Archipelago] census landmark diagnostics: {}", new java.util.TreeMap<>(com.pryuan.mcslime.world.McSlimeWorldgen.DIAG));
             LOGGER.info("[Archipelago] census done");
-        }
-        var tpl = event.getServer().getStructureTemplateManager().get(id("story/conservatory_hub"));
-        LOGGER.info("[Archipelago] hub template loaded={} size={}", tpl.isPresent(), tpl.map(t -> t.getSize().toString()).orElse("-"));
-        for (var start : hubChunk.getAllStarts().values()) {
-            LOGGER.info("[Archipelago] hub start box={} pieces={}", start.getBoundingBox(), start.getPieces().size());
-            var box = start.getBoundingBox();
-            int cx = (box.minX() + box.maxX()) / 2, cz = (box.minZ() + box.maxZ()) / 2;
-            StringBuilder col = new StringBuilder();
-            for (int y = box.minY() - 1; y <= box.maxY(); y++) {
-                col.append(y).append('=').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                        .getKey(overworld.getBlockState(new net.minecraft.core.BlockPos(cx, y, cz)).getBlock()).getPath()).append(' ');
-            }
-            LOGGER.info("[Archipelago] hub centre column ({}, {}): {}", cx, cz, col);
         }
     }
 

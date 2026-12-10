@@ -9,6 +9,24 @@
         "projection": "rigid",
         "processors": "mcslime:ev_rock_cavern"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ev_rock_cavern_b",
+        "projection": "rigid",
+        "processors": "mcslime:ev_rock_cavern"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ev_rock_cavern_c",
+        "projection": "rigid",
+        "processors": "mcslime:ev_rock_cavern"
+      }
     }
   ]
 }

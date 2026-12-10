@@ -1493,6 +1493,7 @@
   "message.mcslime.guide_beacon.goal.cotton_gordo": "Next: feed the Cotton Gordo and open its portal (%s blocks away).",
   "message.mcslime.guide_beacon.goal.saber_summit": "Next: climb Powderfall Bluffs and return through the Saber portal (%s blocks away).",
   "message.mcslime.guide_beacon.goal.labyrinth": "Next: cross the Flutter rift into the Grey Labyrinth (%s blocks away).",
+  "message.mcslime.guide_beacon.goal.build_facility": "First: build your ranch on this plateau. Mark out a corral with the Ranch Zoning Wrench, or put down a garden, silo or other facility.",
   "message.mcslime.guide_beacon.goal.done": "Every region is open. Happy ranching!",
   "block.mcslime.ember_clay_orange": "Ember Clay (Orange)",
   "block.mcslime.ember_clay_red": "Ember Clay (Red)",

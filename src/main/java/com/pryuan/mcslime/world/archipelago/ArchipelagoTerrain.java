@@ -41,7 +41,9 @@ public final class ArchipelagoTerrain {
     private static final int[][] ANCHORS = {
             {-14, -12}, {14, 14}, {-16, 16}, {-112, -44}, {0, -108},
             // the Starlight Gordos' own caves (Honey, Angler, Hunter): each template raises its own knoll on the ground
-            {94, 56}, {50, 78}, {69, 91}
+            {94, 56}, {50, 78}, {69, 91},
+            // the blue side's Flutter door crag (ss_flutter_ledge), away from the Flutter Gordo's rift
+            {63, 108}
             // (-46, -24) ev_rock_cavern and (-82, -52) ev_batty_lava_cave are gone too: the Ember kit raises a massif
             // over each and hollows it into a big natural cavern (withGrotto), their rooms at a fixed height
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
@@ -320,9 +322,10 @@ public final class ArchipelagoTerrain {
         // the kit-carved Gordo caves keep full weight over their whole cave even where the topology dips toward a
         // coast: the kit carves only at full weight, so a column left at the topology height stood as a rock pillar
         // in the cave (in some worlds right on the Ringtail Gordo, under its skylight)
+        // (wider than the caves alone: their back-door passages run out through the massif or knoll to its foot)
         for (int[] p : KIT_CAVES) {
             double d = Math.hypot(x - (p[0] + 8), z - (p[1] + 8));
-            if (d < 56) w = Math.max(w, 1 - smoothstep(38, 56, d));
+            if (d < 70) w = Math.max(w, 1 - smoothstep(52, 70, d));
         }
         if (w <= 0) return 0;
         double r = Math.hypot(x, z);

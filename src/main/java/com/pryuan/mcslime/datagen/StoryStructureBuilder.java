@@ -21,14 +21,13 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Generates all 11 unique Rainbow Archipelago story structure {@code .nbt} templates
+ * Generates the Rainbow Archipelago story structure {@code .nbt} templates (no Conservatory: players build their own)
  * into {@code data/mcslime/structure/story/*.nbt} with explicit {@code minecraft:air}
  * cavern/interior carving, linked Gordos, plort statues, vault doors, geysers,
  * story portals, aurora bridges, and map data nodes.
  */
 public final class StoryStructureBuilder implements DataProvider {
     public static final String[] OVERWORLD_STORY_IDS = {
-            "conservatory_hub",
             "rf_pink_geyser_ledge",
             "rf_cotton_cave",
             "rf_phosphor_rift",
@@ -43,8 +42,41 @@ public final class StoryStructureBuilder implements DataProvider {
             "rf_tabby_sea_stack",
             "ss_honey_cave",
             "ss_angler_cave",
-            "ss_hunter_cave"
+            "ss_hunter_cave",
+            // SR2's blue-side Flutter plort door, on its own crag away from the Flutter Gordo
+            "ss_flutter_ledge"
     };
+
+    /**
+     * The story structures with plort statues: each is built in three layouts ({@code name}, {@code name_b},
+     * {@code name_c}) whose statues stand on different spots, and its template pool picks one per world.
+     */
+    public static final String[] STATUE_STORY_IDS = {
+            "rf_phosphor_rift", "ev_rock_cavern", "ev_waterfall_vault", "ss_gordo_caves", "ss_flutter_ledge", "ss_honey_cave"};
+    public static final String[] LAYOUT_SUFFIXES = {"", "_b", "_c"};
+    /** The layout being built (an index into {@link #LAYOUT_SUFFIXES}): it seeds where the statues stand. */
+    private static int layout;
+
+    private static CompoundTag build(String id) {
+        return switch (id) {
+            case "rf_pink_geyser_ledge" -> buildRfPinkGeyserLedge();
+            case "rf_cotton_cave" -> buildRfCottonCave();
+            case "rf_phosphor_rift" -> buildRfPhosphorRift();
+            case "ev_rock_cavern" -> buildEvRockCavern();
+            case "ev_batty_lava_cave" -> buildEvBattyLavaCave();
+            case "ev_waterfall_vault" -> buildEvWaterfallVault();
+            case "ev_labyrinth_gate" -> buildEvLabyrinthGate();
+            case "ss_gordo_caves" -> buildSsGordoCaves();
+            case "ss_labyrinth_rift" -> buildSsLabyrinthRift();
+            case "pb_saber_return" -> buildPbSaberReturn();
+            case "rf_tabby_sea_stack" -> buildRfTabbySeaStack();
+            case "ss_honey_cave" -> buildSsHoneyCave();
+            case "ss_angler_cave" -> buildSsAnglerCave();
+            case "ss_hunter_cave" -> buildSsHunterCave();
+            case "ss_flutter_ledge" -> buildSsFlutterLedge();
+            default -> throw new IllegalArgumentException("unknown story structure " + id);
+        };
+    }
 
     private final PackOutput output;
 
@@ -60,21 +92,14 @@ public final class StoryStructureBuilder implements DataProvider {
                 .resolve("story");
 
         List<CompletableFuture<?>> futures = new ArrayList<>();
-        futures.add(saveTemplate(cache, base.resolve("conservatory_hub.nbt"), buildConservatoryHub()));
-        futures.add(saveTemplate(cache, base.resolve("rf_pink_geyser_ledge.nbt"), buildRfPinkGeyserLedge()));
-        futures.add(saveTemplate(cache, base.resolve("rf_cotton_cave.nbt"), buildRfCottonCave()));
-        futures.add(saveTemplate(cache, base.resolve("rf_phosphor_rift.nbt"), buildRfPhosphorRift()));
-        futures.add(saveTemplate(cache, base.resolve("ev_rock_cavern.nbt"), buildEvRockCavern()));
-        futures.add(saveTemplate(cache, base.resolve("ev_batty_lava_cave.nbt"), buildEvBattyLavaCave()));
-        futures.add(saveTemplate(cache, base.resolve("ev_waterfall_vault.nbt"), buildEvWaterfallVault()));
-        futures.add(saveTemplate(cache, base.resolve("ev_labyrinth_gate.nbt"), buildEvLabyrinthGate()));
-        futures.add(saveTemplate(cache, base.resolve("ss_gordo_caves.nbt"), buildSsGordoCaves()));
-        futures.add(saveTemplate(cache, base.resolve("ss_labyrinth_rift.nbt"), buildSsLabyrinthRift()));
-        futures.add(saveTemplate(cache, base.resolve("pb_saber_return.nbt"), buildPbSaberReturn()));
-        futures.add(saveTemplate(cache, base.resolve("rf_tabby_sea_stack.nbt"), buildRfTabbySeaStack()));
-        futures.add(saveTemplate(cache, base.resolve("ss_honey_cave.nbt"), buildSsHoneyCave()));
-        futures.add(saveTemplate(cache, base.resolve("ss_angler_cave.nbt"), buildSsAnglerCave()));
-        futures.add(saveTemplate(cache, base.resolve("ss_hunter_cave.nbt"), buildSsHunterCave()));
+        for (String id : OVERWORLD_STORY_IDS) {
+            int layouts = java.util.Arrays.asList(STATUE_STORY_IDS).contains(id) ? LAYOUT_SUFFIXES.length : 1;
+            for (int v = 0; v < layouts; v++) {
+                layout = v;
+                futures.add(saveTemplate(cache, base.resolve(id + LAYOUT_SUFFIXES[v] + ".nbt"), build(id)));
+            }
+        }
+        layout = 0;
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
@@ -95,38 +120,6 @@ public final class StoryStructureBuilder implements DataProvider {
                 throw new RuntimeException("Failed writing structure template " + path, e);
             }
         });
-    }
-
-    // --- 1. Conservatory Hub (0, 0) ---
-    private static CompoundTag buildConservatoryHub() {
-        TemplateGrid g = new TemplateGrid(24, 12, 24);
-        g.fill(0, 1, 0, 23, 11, 23, "minecraft:air");
-        // Main glass-and-calcite ranch plaza floor
-        g.fill(0, 0, 0, 23, 0, 23, "mcslime:rainbow_grass_block");
-        g.fill(6, 0, 6, 17, 0, 17, "minecraft:smooth_quartz");
-        // Calcite greenhouse arches
-        for (int x : new int[]{6, 17}) {
-            for (int z : new int[]{6, 17}) {
-                g.fill(x, 1, z, x, 6, z, "minecraft:calcite");
-            }
-        }
-        g.fill(6, 7, 6, 17, 7, 17, "minecraft:glass");
-        g.fill(7, 7, 7, 16, 7, 16, "minecraft:light_blue_stained_glass");
-
-        // Existing Refinery + Plort Market Board + Plort Intake (Zero-Touch existing blocks!)
-        g.set(9, 1, 8, "mcslime:refinery");
-        g.set(14, 1, 8, "mcslime:plort_market_board");
-        g.set(14, 1, 9, "mcslime:plort_intake");
-        // Initial Map Data Node pillar
-        g.set(12, 1, 15, "mcslime:map_data_node", mapNodeNbt("node:rainbow_hub"));
-        // Starter toolbox chest
-        g.set(11, 1, 16, "minecraft:chest");
-        // 5 surrounding corral grass pads marked with quartz corners
-        int[][] pads = {{1, 1}, {1, 12}, {18, 1}, {18, 12}, {9, 19}};
-        for (int[] p : pads) {
-            g.fill(p[0], 0, p[1], Math.min(23, p[0] + 4), 0, Math.min(23, p[1] + 4), "minecraft:smooth_stone");
-        }
-        return g.toNbt();
     }
 
     // --- 2. RF Pink Geyser Ledge (-14, -12) ---
@@ -192,9 +185,29 @@ public final class StoryStructureBuilder implements DataProvider {
         double[][] phosphorKeep = {{c, c - 4, 2.4}, {c, c + 3, 1.8}, {c - 3, c + 1.5, 1.2}};
         GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 63, phosphorKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.40, 5, phosphorKeep);
-        g.set((int) (c - 2), base + 1, (int) (c + 1), "mcslime:plort_statue", statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby"));
-        g.set((int) c, base + 1, (int) (c + 2), "mcslime:plort_door", doorNbt("statue:rf_tabby"));
-        g.set((int) c, base + 1, (int) (c + 4), "mcslime:treasure_pod");
+        // SR2's Tabby door: in the Phosphor cave's side wall, a 5 x 5 door in a flat face of cave rock opens into a small
+        // room with the treasure pod (the Tank Liner in SR2); the Tabby statue stands beside it on the cave floor
+        int fx = 14, fz = 19, fy = base + 1;   // the face's plane (template x), the door's centre (z) and floor
+        for (int z = fz - 6; z <= fz + 6; z++) for (int y = fy; y <= fy + 8; y++) g.set(fx, y, z, "mcslime:sr2_cave_wall");
+        for (int x = fx - 5; x <= fx - 1; x++) for (int z = fz - 4; z <= fz + 4; z++) for (int y = base; y <= fy + 6; y++)
+            g.set(x, y, z, "mcslime:sr2_cave_wall");                                  // the room's shell
+        for (int x = fx - 4; x <= fx - 1; x++) for (int z = fz - 3; z <= fz + 3; z++) {
+            g.set(x, base, z, "mcslime:sr2_cave_floor");
+            for (int y = fy; y <= fy + 4; y++) g.set(x, y, z, GordoHomes.AIR);       // the room
+        }
+        for (int x = fx + 1; x <= fx + 2; x++) for (int z = fz - 2; z <= fz + 2; z++) {
+            g.set(x, base, z, "mcslime:sr2_cave_floor");
+            for (int y = fy; y <= fy + 4; y++) g.set(x, y, z, GordoHomes.AIR);       // the way up to the door
+        }
+        doorway(g, fx, fy, fz, false, "statue:rf_tabby");
+        g.set(fx - 3, fy, fz, "mcslime:treasure_pod");
+        g.set(fx + 1, fy + 4, fz - 3, "mcslime:starlight_glow_shroom_blue");
+        java.util.List<int[]> tabbySpots = openSpots(g, base + 1, fx + 3, fx + 9, fz - 6, fz + 6, (x, z) ->
+                Math.hypot(x + 0.5 - c, z + 0.5 - (c - 4)) > 3.2 && Math.hypot(x + 0.5 - (fx + 1.5), z + 0.5 - (fz + 0.5)) <= 7);
+        tabbySpots.add(new int[]{(int) (c - 3), (int) (c + 1.5)});   // the old spot (its floor set below if picked)
+        int[] tabby = statues(g, base + 1, tabbySpots.toArray(int[][]::new), fx + 0.5, fz + 0.5,
+                statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby")).getFirst();
+        g.set(tabby[0], base, tabby[1], "mcslime:sr2_cave_floor");
         g.addGordo(c, base + 1.0, c - 4, "phosphor", "link:rf_phosphor_stash");
         return g.toNbt();
     }
@@ -219,6 +232,8 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     // --- 5. EV Rock Cavern (-46, -24) ---
+    /** Where the Boom statues may stand (template x, z): on the Ember kit's flat stage, clear of the Gordo, geyser, node and portal. */
+    public static final int[][] ROCK_STATUE_SPOTS = {{3, 6}, {13, 6}, {3, 9}, {13, 9}, {6, 13}, {10, 13}, {4, 3}, {12, 4}, {8, 13}};
     private static CompoundTag buildEvRockCavern() {
         TemplateGrid g = new TemplateGrid(16, 12, 16);
         g.fill(0, 0, 0, 15, 11, 15, "minecraft:dripstone_block");
@@ -229,6 +244,13 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(4, 1, 11, "mcslime:map_data_node", mapNodeNbt("node:ember_basin"));
         g.set(11, 1, 11, "mcslime:story_portal", portalNbt("portal:ember_from_overworld", "",
                 "portal:overworld_to_ember", "minecraft:overworld", -216, 74, -184));
+        // SR2's triple Boom door: a shortcut out the back of the Rock Gordo's cave that opens once all three Boom
+        // statues round the cave are fed. The room keeps its own z+ toward world south (mcslime:fixed_facing); the
+        // Ember kit cuts the flat face round the door at template z 0 and the passage north behind it
+        String boom = "boom_a,boom_b,boom_c";
+        statues(g, 1, ROCK_STATUE_SPOTS, 8.5, 0.5, statueNbt("boom", "gate:ev_rock_boom", "boom_a", boom),
+                statueNbt("boom", "gate:ev_rock_boom", "boom_b", boom), statueNbt("boom", "gate:ev_rock_boom", "boom_c", boom));
+        g.set(8, 1, 0, "mcslime:plort_door[axis=x]", doorNbt("gate:ev_rock_boom"));
         g.addGordo(8.0, 1.0, 5.5, "rock", "link:ev_rock_geyser");
         return g.toNbt();
     }
@@ -241,12 +263,16 @@ public final class StoryStructureBuilder implements DataProvider {
         g.fill(6, 1, 0, 9, 5, 2, "minecraft:air");
         g.fill(3, 0, 10, 12, 0, 12, "minecraft:lava");
         g.fill(6, 0, 9, 9, 0, 13, "minecraft:blackstone");
-        g.set(8, 1, 13, "mcslime:plort_door", doorNbt("link:ev_batty_shortcut"));
+        // the Batty shortcut door (opens when the Batty Gordo bursts): in the flat face the Ember kit cuts across the
+        // cave's north side at template z 0, a passage north behind it (EmberValley.grottoBackDoor)
+        g.set(8, 1, 0, "mcslime:plort_door[axis=x]", doorNbt("link:ev_batty_shortcut"));
         g.addGordo(8.0, 1.0, 6.0, "batty", "link:ev_batty_shortcut");
         return g.toNbt();
     }
 
     // --- 7. EV Waterfall Vault (-64, -76) ---
+    /** Where the vault's three statues may stand (template x, z): round the pivot, clear of the shrine and the decor. */
+    public static final int[][] VAULT_STATUE_SPOTS = {{5, 7}, {8, 7}, {11, 7}, {4, 9}, {12, 9}, {4, 5}, {12, 5}};
     private static CompoundTag buildEvWaterfallVault() {
         TemplateGrid g = new TemplateGrid(18, 12, 18);
         g.fill(0, 0, 0, 17, 11, 17, "minecraft:smooth_sandstone");
@@ -256,10 +282,18 @@ public final class StoryStructureBuilder implements DataProvider {
         g.fill(7, 7, 1, 10, 7, 1, "minecraft:water");
         // Boom + Tabby + Batty statues controlling gate:ev_waterfall_vault (laid out close around the room's centre, so
         // the cave around them can be snug)
-        g.set(5, 1, 7, "mcslime:plort_statue", statueNbt("boom", "gate:ev_waterfall_vault", "boom", "boom,tabby,batty"));
-        g.set(8, 1, 7, "mcslime:plort_statue", statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"));
-        g.set(11, 1, 7, "mcslime:plort_statue", statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
-        g.set(8, 1, 10, "mcslime:plort_door", doorNbt("gate:ev_waterfall_vault"));
+        statues(g, 1, VAULT_STATUE_SPOTS, 8.5, 10.5, statueNbt("boom", "gate:ev_waterfall_vault", "boom", "boom,tabby,batty"),
+                statueNbt("tabby", "gate:ev_waterfall_vault", "tabby", "boom,tabby,batty"),
+                statueNbt("batty", "gate:ev_waterfall_vault", "batty", "boom,tabby,batty"));
+        // the portal stands in a small red sandstone shrine whose only way in is the 5 x 5 door (cave air carves the
+        // shrine out of the kit's rock; the kit's cavern is too low for the door alone)
+        for (int x = 5; x <= 11; x++) for (int z = 10; z <= 15; z++) for (int y = 1; y <= 6; y++) {
+            boolean shell = x == 5 || x == 11 || z == 10 || z == 15 || y == 6;
+            boolean corner = (x == 5 || x == 11) && z == 10;
+            g.set(x, y, z, !shell ? "minecraft:cave_air" : corner ? "minecraft:chiseled_red_sandstone" : "minecraft:smooth_red_sandstone");
+        }
+        for (int x = 6; x <= 10; x++) for (int z = 11; z <= 14; z++) g.set(x, 0, z, "minecraft:smooth_red_sandstone");
+        doorway(g, 8, 1, 10, true, "gate:ev_waterfall_vault", "minecraft:cave_air");
         g.set(8, 1, 12, "mcslime:story_portal", portalNbt("portal:ember_to_powderfall", "gate:ev_waterfall_vault",
                 "portal:powderfall_to_ember", "minecraft:overworld", 8, 110, -1720));
         g.addGordo(8.5, 1.0, 3.5, "crystal", "link:ev_crystal_outer");
@@ -267,12 +301,12 @@ public final class StoryStructureBuilder implements DataProvider {
         decorateEvWaterfallVault(g);
         // the room turns about this block (story_ev_waterfall_vault's start_jigsaw_name), the middle of its pieces,
         // so they all stay within 6.3 blocks of the pivot however it turns and the cave around them can stay snug;
-        // it becomes the froglight between the Gordo and the statues
+        // it becomes a carved stone between the Gordo and the statues
         CompoundTag centre = new CompoundTag();
         centre.putString("name", "mcslime:vault_centre");
         centre.putString("target", "minecraft:empty");
         centre.putString("pool", "minecraft:empty");
-        centre.putString("final_state", "minecraft:pearlescent_froglight");
+        centre.putString("final_state", "minecraft:chiseled_red_sandstone");
         centre.putString("joint", "rollable");
         g.set(VAULT_CENTRE_X, 0, VAULT_CENTRE_Z, "minecraft:jigsaw", centre);
         return g.toNbt();
@@ -284,7 +318,7 @@ public final class StoryStructureBuilder implements DataProvider {
     /**
      * Floor decor of the vault room (route A M2). The cave around it is the Ember kit's (its walls, air and water are
      * ignored by {@code mcslime:ev_waterfall_vault}), so everything here sits on the floor layer (y 0) or just above it
-     * (y 1) and turns with the room. The Crystal Gordo gets a lit ring: froglights set flush into the floor at its four
+     * (y 1) and turns with the room. The Crystal Gordo gets a ring: carved stones set flush into the floor at its four
      * sides, amethyst clusters on the diagonals. The statues stand on a red sandstone plaza between two lanterns, and
      * a short paved way leads to the door and the portal.
      */
@@ -297,9 +331,9 @@ public final class StoryStructureBuilder implements DataProvider {
             g.set(x, 0, 12, "minecraft:chiseled_red_sandstone");
             g.set(x, 1, 12, "minecraft:lantern");
         }
-        // the Gordo's light ring (laid last, so the plaza does not cover the ring's inner froglight)
+        // the Gordo's light ring (laid last, so the plaza does not cover the ring)
         int[][] sides = {{-3, 0}, {3, 0}, {0, -3}, {0, 3}}, corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
-        for (int[] d : sides) g.set(8 + d[0], 0, 3 + d[1], "minecraft:pearlescent_froglight");
+        for (int[] d : sides) g.set(8 + d[0], 0, 3 + d[1], "minecraft:chiseled_red_sandstone");
         for (int[] d : corners) {
             g.set(8 + d[0], 0, 3 + d[1], "minecraft:amethyst_block");
             g.set(8 + d[0], 1, 3 + d[1], "minecraft:amethyst_cluster");
@@ -349,14 +383,19 @@ public final class StoryStructureBuilder implements DataProvider {
     }
 
     // --- 9. SS Gordo Caves (58, 54) ---
+    /** Where the Hunter and Rock statues may stand (template x, z): on the Starlight kit's stage, clear of the Gordos and the door's way. */
+    public static final int[][] GORDO_CAVES_STATUE_SPOTS = {{6, 7}, {6, 13}, {6, 14}, {4, 14}, {7, 15}, {9, 16}, {11, 16}, {8, 3}, {8, 9}};
     private static CompoundTag buildSsGordoCaves() {
         TemplateGrid g = new TemplateGrid(20, 11, 20);
         g.fill(0, 0, 0, 19, 10, 19, "minecraft:calcite");
         g.fill(2, 1, 2, 17, 7, 17, "minecraft:air");
         g.fill(8, 1, 0, 11, 5, 2, "minecraft:air");
-        g.set(4, 1, 15, "mcslime:plort_statue", statueNbt("hunter", "gate:ss_hunter_rock", "hunter", "hunter,rock"));
-        g.set(7, 1, 15, "mcslime:plort_statue", statueNbt("rock", "gate:ss_hunter_rock", "rock", "hunter,rock"));
-        g.set(10, 1, 16, "mcslime:plort_door", doorNbt("gate:ss_hunter_rock"));
+        // the door: a shortcut out the cave's west side (away from the way in), in the flat face the Starlight kit cuts
+        // at template x 3 with a passage behind it (StarlightStrand.gcBackDoor); the room keeps its own z+ toward
+        // world south (mcslime:fixed_facing), so the face is always west
+        statues(g, 1, GORDO_CAVES_STATUE_SPOTS, 3.5, 10.5, statueNbt("hunter", "gate:ss_hunter_rock", "hunter", "hunter,rock"),
+                statueNbt("rock", "gate:ss_hunter_rock", "rock", "hunter,rock"));
+        g.set(3, 1, 10, "mcslime:plort_door[axis=z]", doorNbt("gate:ss_hunter_rock"));
         g.set(14, 1, 15, "mcslime:map_data_node", mapNodeNbt("node:starlight_coast"));
         g.set(15, 1, 5, "mcslime:story_portal", portalNbt("portal:starlight_from_overworld", "",
                 "portal:overworld_to_starlight", "minecraft:overworld", 232, 74, 232));
@@ -395,8 +434,60 @@ public final class StoryStructureBuilder implements DataProvider {
         // the earth mound the Gordo sits on
         GordoHomes.disc(g, c, c - 4, base + 1, 3.4, "mcslime:sr2_soil");
         GordoHomes.disc(g, c, c - 4, base + 2, 2.3, "mcslime:sr2_soil");
+        phosphorTunnel(g, skin, base, n, h);
         g.addGordo(c, base + 3.0, c - 4, "honey", "link:ss_honey_cave");
         return g.toNbt();
+    }
+
+    /**
+     * SR2's two Phosphor doors: a tunnel out of the Honey cave behind its Gordo, shut by a 5 x 5 door at each end. The
+     * inner door's statue stands in the cave, the outer door's outside by the tunnel's mouth, so it is a shortcut
+     * either way once both are fed. The tunnel runs template z- (the cave's back) through a rock outcrop raised against
+     * the hill, whose front face holds the outer door.
+     */
+    private static void phosphorTunnel(TemplateGrid g, GordoHomes.Skin skin, int base, int sx, int sy) {
+        final int tx = 27, inner = 14, outer = 5, fy = base + 1;   // tunnel centre x, the doors' planes (z), floor
+        final double moundX = sx / 2.0, moundZ = sx / 2.0 - 4;
+        // the outcrop: a rounded rock ridge against the hill's back, grass on top, footing down into the ground
+        for (int x = tx - 7; x <= tx + 7; x++) for (int z = outer; z <= inner; z++) {
+            double ax = Math.abs(x + 0.5 - (tx + 0.5)) / 7.0, az = (inner + 0.5 - (z + 0.5)) / (inner - outer);
+            int top = fy + (int) Math.round(8.5 - 4.5 * ax * ax - 1.2 * az + 0.8 * GordoHomes.noise(0x40E1L, x / 3.0, 0.5, z / 3.0));
+            for (int y = base - 3; y <= top && y < sy; y++) {
+                if (g.idAt(x, y, z) != null) continue;   // the hill is there already
+                g.set(x, y, z, y == top ? skin.top() : GordoHomes.rockAt(0x40E1L, skin, x, y, z));
+            }
+        }
+        // the faces the doors stand in (solid round each opening, up past the tunnel's roof)
+        for (int x = tx - 6; x <= tx + 6; x++) for (int y = fy; y <= fy + 7; y++) {
+            g.set(x, y, inner, "mcslime:sr2_cave_wall");
+            if (Math.abs(x - tx) <= 4 && y <= fy + 6) g.set(x, y, outer, GordoHomes.rockAt(0x40E1L, skin, x, y, outer));
+        }
+        // the tunnel: 5 wide, 6 tall, a cave floor, cave rock round it
+        for (int z = outer + 1; z < inner; z++) for (int x = tx - 3; x <= tx + 3; x++) for (int y = base; y <= fy + 6; y++) {
+            boolean inside = Math.abs(x - tx) <= 2 && y >= fy && y <= fy + 5;
+            g.set(x, y, z, inside ? GordoHomes.AIR : y == base ? "mcslime:sr2_cave_floor" : "mcslime:sr2_cave_wall");
+        }
+        // the inner door's vestibule (clear of the Gordo's mound)
+        for (int x = tx - 2; x <= tx + 4; x++) for (int z = inner + 1; z <= inner + 3; z++) {
+            if (Math.hypot(x + 0.5 - moundX, z + 0.5 - moundZ) < 3.7) continue;
+            g.set(x, base, z, "mcslime:sr2_cave_floor");
+            for (int y = fy; y <= fy + 4; y++) g.set(x, y, z, GordoHomes.AIR);
+        }
+        doorway(g, tx, fy, inner, true, "gate:ss_honey_phosphor_inner");
+        doorway(g, tx, fy, outer, true, "gate:ss_honey_phosphor_outer");
+        java.util.List<int[]> innerSpots = openSpots(g, fy, tx - 6, tx + 7, inner + 1, inner + 7, (x, z) ->
+                Math.abs(x - tx) > 2 && Math.hypot(x + 0.5 - moundX, z + 0.5 - moundZ) > 3.9
+                        && Math.hypot(x + 0.5 - (tx + 0.5), z + 0.5 - (inner + 0.5)) <= 6.5);
+        innerSpots.add(new int[]{tx + 4, inner + 2});
+        statues(g, fy, innerSpots.toArray(int[][]::new), tx + 0.5, inner + 0.5,
+                statueNbt("phosphor", "gate:ss_honey_phosphor_inner", "phosphor", "phosphor"));
+        // outside: the outer statue on a stone pad by the mouth, the ground in front kept clear
+        for (int x = tx - 3; x <= tx + 5; x++) for (int z = outer - 3; z < outer; z++) for (int y = fy; y <= fy + 4; y++)
+            if (g.idAt(x, y, z) != null) g.set(x, y, z, GordoHomes.AIR);
+        int[] out = statues(g, fy, new int[][]{{tx + 4, outer - 2}, {tx + 4, outer - 3}, {tx - 3, outer - 2}, {tx - 3, outer - 3},
+                {tx + 5, outer - 1}, {tx + 3, outer - 3}}, tx + 0.5, outer + 0.5,
+                statueNbt("phosphor", "gate:ss_honey_phosphor_outer", "phosphor", "phosphor")).getFirst();
+        for (int y = base - 2; y <= base; y++) g.set(out[0], y, out[1], GordoHomes.rockAt(0x40E1L, skin, out[0], y, out[1]));
     }
 
     // --- 9c. SS Angler Cave (50, 78): the blue side ---
@@ -651,6 +742,73 @@ public final class StoryStructureBuilder implements DataProvider {
         return g.toNbt();
     }
 
+    // --- 10b. SS Flutter Ledge (63, 108): SR2's blue-side Flutter door, away from the Flutter Gordo ---
+    /** Where the Flutter statue may stand (template x, z), on the grass before the crag; the door is at x 16, z 14. */
+    public static final int[][] FLUTTER_STATUE_SPOTS = {{13, 8}, {11, 9}, {16, 7}, {14, 5}, {10, 6}, {17, 9}, {12, 4}};
+
+    /**
+     * SR2's blue-side Flutter door ("look up against the walls"): a 5 x 5 door high in the flat face of a blue rock
+     * crag on the open strand, on a ledge reached by tumbled stones stepping up from the grass; behind it a small
+     * room with a treasure pod (the Sureshot Module in SR2). The Flutter statue that opens it stands on the grass
+     * before the crag. It stands well away from the Flutter Gordo's rift (the user's call).
+     */
+    private static CompoundTag buildSsFlutterLedge() {
+        final int n = 33, h = 26, base = 4, wz = 14, dx = 16, fy = base + 8;   // face plane z, door centre x, door floor
+        TemplateGrid g = new TemplateGrid(n, h, n);
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_blue_rock",
+                "mcslime:ss_cyan_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
+        // the crag: a rounded blue rock ridge, highest behind the door, its front a sheer face at z = wz (ragged
+        // away from the door), grass on top, footing down into the ground
+        for (int x = 2; x <= n - 3; x++) for (int z = wz - 1; z <= n - 3; z++) {
+            double ax = Math.abs(x + 0.5 - (dx + 0.5)) / 14.0, az = (z + 0.5 - wz) / (n - 3 - wz);
+            double edge = Math.hypot(ax, Math.max(0, az - 0.35) / 0.65);
+            if (edge > 1) continue;
+            int face = wz + (Math.abs(x - dx) <= 5 ? 0 : (int) Math.round(1.2 + 1.2 * GordoHomes.noise(0xF1A7L, x / 3.0, 0.5, 0.5)));
+            if (z < face) continue;
+            int top = base + (int) Math.round(15 - 9 * edge * edge + 1.3 * GordoHomes.noise(0xF1A7L, x / 4.0, 1.5, z / 4.0));
+            for (int y = base - 3; y <= top && y < h; y++) g.set(x, y, z, y == top ? skin.top() : GordoHomes.rockAt(0xF1A7L, skin, x, y, z));
+        }
+        // the grass before the crag (the steps and the statue stand on it)
+        for (int x = 4; x <= n - 5; x++) for (int z = 1; z < wz; z++) {
+            if (g.idAt(x, base, z) != null || Math.hypot((x - dx) / 12.0, (z - wz) / 13.0) > 1) continue;
+            g.set(x, base, z, skin.top());
+            for (int y = base - 2; y < base; y++) g.set(x, y, z, "mcslime:ss_blue_sand");
+            for (int y = base + 1; y <= base + 3; y++) g.set(x, y, z, GordoHomes.AIR);
+        }
+        flutterDoor(g, skin, wz, dx, fy, base);
+        statues(g, base + 1, FLUTTER_STATUE_SPOTS, dx + 0.5, wz + 0.5, statueNbt("flutter", "gate:ss_flutter_door", "flutter", "flutter"));
+        return g.toNbt();
+    }
+
+    /**
+     * The Flutter door in a rock face at z = {@code wz} (template), door centre x {@code dx}, its floor y {@code fy}:
+     * a ledge three deep along the face, tumbled stones stepping up to it from the grass (top at {@code ground}),
+     * and a small room with a treasure pod behind the door. Cave air carves the room and the way up out of the rock.
+     */
+    private static void flutterDoor(TemplateGrid g, GordoHomes.Skin skin, int wz, int dx, int fy, int ground) {
+        // the ledge: three deep along the face, pale lip
+        for (int x = dx - 4; x <= dx + 4; x++) for (int z = wz - 3; z < wz; z++) for (int y = fy - 2; y < fy; y++)
+            g.set(x, y, z, y == fy - 1 && z == wz - 3 ? "mcslime:ss_ruin_stone_pale" : GordoHomes.rockAt(0xF1A8L, skin, x, y, z));
+        for (int x = dx - 4; x <= dx + 4; x++) for (int z = wz - 3; z < wz; z++) for (int y = fy; y <= fy + 5; y++) g.set(x, y, z, "minecraft:cave_air");
+        // the steps: tumbled blocks, one lower each, from the ledge's east end down to the grass
+        for (int k = 0; fy - 2 - k > ground; k++) {
+            int z = wz - 4 - k, top = fy - 2 - k;
+            for (int x = dx + 3; x <= dx + 4; x++) {
+                for (int y = ground - 1; y <= top; y++) g.set(x, y, z, y == top ? "mcslime:ss_ruin_stone_pale" : (k & 1) == 0 ? "mcslime:ss_ruin_stone" : "mcslime:ss_ruin_stone_rose");
+                for (int y = top + 1; y <= top + 3; y++) g.set(x, y, z, "minecraft:cave_air");
+            }
+        }
+        // the room behind the door
+        for (int x = dx - 3; x <= dx + 3; x++) for (int z = wz + 1; z <= wz + 4; z++) {
+            g.set(x, fy - 1, z, "mcslime:ss_ruin_stone_pale");
+            for (int y = fy; y <= fy + 4; y++) g.set(x, y, z, "minecraft:cave_air");
+        }
+        g.set(dx - 3, fy + 4, wz + 4, "mcslime:ss_star_glow");
+        g.set(dx + 3, fy + 4, wz + 4, "mcslime:ss_star_glow");
+        g.set(dx, fy, wz + 3, "mcslime:treasure_pod");
+        doorway(g, dx, fy, wz, true, "gate:ss_flutter_door", "minecraft:cave_air");
+    }
+
     /** The Flutter Gordo's crack: its open lip or the seal stones filling it. */
     private static boolean isCrack(TemplateGrid g, int x, int y, int z) {
         String id = g.idAt(x, y, z);
@@ -696,6 +854,58 @@ public final class StoryStructureBuilder implements DataProvider {
         return t;
     }
 
+    /**
+     * Stands the statues on spots (template x, z, all at height {@code y}) picked for this {@link #layout}: shuffled
+     * by the layout, at least 3 apart where they can be, each turned to face the door at ({@code doorX}, {@code doorZ}).
+     * Returns the spots used, in the statues' order.
+     */
+    private static java.util.List<int[]> statues(TemplateGrid g, int y, int[][] spots, double doorX, double doorZ, CompoundTag... nbts) {
+        java.util.List<int[]> pool = new ArrayList<>(java.util.Arrays.asList(spots));
+        java.util.Collections.shuffle(pool, new java.util.Random(0x57A7_0E5L + layout * 0x9E3779B9L + spots[0][0] * 31L + spots[0][1]));
+        java.util.List<int[]> picked = new ArrayList<>();
+        for (int[] s : pool) {
+            boolean apart = picked.size() < nbts.length;
+            for (int[] p : picked) apart &= Math.hypot(p[0] - s[0], p[1] - s[1]) >= 3;
+            if (apart) picked.add(s);
+        }
+        for (int[] s : pool) if (picked.size() < nbts.length && !picked.contains(s)) picked.add(s);
+        for (int i = 0; i < nbts.length; i++) {
+            int[] s = picked.get(i);
+            g.set(s[0], y, s[1], "mcslime:plort_statue[facing=" + facing(doorX - (s[0] + 0.5), doorZ - (s[1] + 0.5)) + "]", nbts[i]);
+        }
+        return picked.subList(0, nbts.length);
+    }
+
+    /** The horizontal facing nearest the direction (dx, dz). */
+    private static String facing(double dx, double dz) {
+        return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : (dz > 0 ? "south" : "north");
+    }
+
+    /**
+     * Cells in the box (at height {@code y}) a statue can stand on: solid floor under, air for three blocks (a floor
+     * plant may be replaced), and passing {@code keep}.
+     */
+    private static java.util.List<int[]> openSpots(TemplateGrid g, int y, int x0, int x1, int z0, int z1, java.util.function.BiPredicate<Integer, Integer> keep) {
+        java.util.List<int[]> out = new ArrayList<>();
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            String floor = g.idAt(x, y - 1, z);
+            if (floor == null || isOpen(floor) || isPlant(floor) || !keep.test(x, z)) continue;
+            String at = g.idAt(x, y, z);
+            if (at == null || !(isOpen(at) || isPlant(at))) continue;
+            if (!isOpen(g.idAt(x, y + 1, z)) || !isOpen(g.idAt(x, y + 2, z))) continue;
+            out.add(new int[]{x, z});
+        }
+        return out;
+    }
+
+    private static boolean isOpen(String id) {
+        return "minecraft:air".equals(id) || "minecraft:cave_air".equals(id);
+    }
+
+    private static boolean isPlant(String id) {
+        return id.contains("shroom") || id.contains("amethyst_cluster") || id.contains("short_grass") || id.contains("fern");
+    }
+
     private static CompoundTag statueNbt(String species, String gateId, String partId, String requiredPartsCsv) {
         CompoundTag t = new CompoundTag();
         t.putString("id", "mcslime:plort_statue");
@@ -713,6 +923,20 @@ public final class StoryStructureBuilder implements DataProvider {
         t.putInt("Width", com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE);    // SR2's 4.8 m square slab
         t.putInt("Height", com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE);
         return t;
+    }
+
+    /**
+     * A 5 x 5 plort door (SR2's 4.8 m slab): its opening cleared with {@code air} and the controller at the bottom
+     * centre ({@code x, y, z}), spanning x ({@code alongX}) or z. The controller puts the slab's other cells in itself.
+     */
+    private static void doorway(TemplateGrid g, int x, int y, int z, boolean alongX, String gateId, String air) {
+        int size = com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE, half = size / 2;
+        for (int a = -half; a <= half; a++) for (int j = 0; j < size; j++) g.set(alongX ? x + a : x, y + j, alongX ? z : z + a, air);
+        g.set(x, y, z, "mcslime:plort_door[axis=" + (alongX ? "x" : "z") + "]", doorNbt(gateId));
+    }
+
+    private static void doorway(TemplateGrid g, int x, int y, int z, boolean alongX, String gateId) {
+        doorway(g, x, y, z, alongX, gateId, GordoHomes.AIR);
     }
 
     private static CompoundTag mapNodeNbt(String nodeId) {

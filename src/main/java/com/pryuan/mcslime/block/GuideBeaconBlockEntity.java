@@ -26,6 +26,8 @@ public class GuideBeaconBlockEntity extends BlockEntity {
 
     /** In order; the first goal whose flag is not unlocked yet is the current one. */
     public static final Goal[] GOALS = {
+            // there is no ready-made Conservatory: the first step is building the ranch on the empty spawn plateau
+            new Goal("build_facility", 0x8FD694, 0, 0, false),
             new Goal("pink_gordo", 0x47C9B4, -216, -184, true),        // Rainbow: pink Gordo at the geyser ledge opens Ember
             new Goal("ember_vault", 0xF29A54, -1016, -1208, true),     // Ember: waterfall vault gate opens Powderfall
             new Goal("cotton_gordo", 0xF2A7D0, 232, 232, true),        // Rainbow: cotton Gordo opens Starlight
@@ -33,8 +35,11 @@ public class GuideBeaconBlockEntity extends BlockEntity {
             new Goal("labyrinth", 0xA78BFA, 1544, 1576, true),         // Starlight rift into the Grey Labyrinth
             new Goal("done", 0xF6E7A8, 0, 0, false)
     };
+    /** Set by {@link FirstFacilityTracker} when a player puts down the first ranch facility. */
+    public static final String FIRST_FACILITY_FLAG = "progress:first_facility";
+
     private static final String[] FLAGS = {
-            "link:rf_pink_geyser", "gate:ev_waterfall_vault", "link:rf_cotton_portal", "link:pb_saber_return", "link:ss_flutter_rift"
+            FIRST_FACILITY_FLAG, "link:rf_pink_geyser", "gate:ev_waterfall_vault", "link:rf_cotton_portal", "link:pb_saber_return", "link:ss_flutter_rift"
     };
 
     private int goalIndex = 0;
@@ -51,16 +56,22 @@ public class GuideBeaconBlockEntity extends BlockEntity {
         return goalIndex;
     }
 
-    static int computeGoal(ProgressionSavedData data) {
+    static int computeGoal(ProgressionSavedData data, boolean ranchBuilt) {
         for (int i = 0; i < FLAGS.length; i++) {
+            if (i == 0 && ranchBuilt) continue;
             if (!data.isFlagUnlocked(FLAGS[i])) return i;
         }
         return GOALS.length - 1;
     }
 
+    /** A corral zone drawn with the zoning tool counts as the first facility too (read only). */
+    static boolean ranchBuilt(ServerLevel level) {
+        return !com.pryuan.mcslime.ranch.CorralZoneSavedData.get(level).getZones().isEmpty();
+    }
+
     /** Recomputes the goal; on change marks the entity dirty and pushes it to clients. */
     public void refresh(ServerLevel level) {
-        int g = computeGoal(ProgressionSavedData.get(level));
+        int g = computeGoal(ProgressionSavedData.get(level), ranchBuilt(level));
         if (g != goalIndex) {
             goalIndex = g;
             setChanged();

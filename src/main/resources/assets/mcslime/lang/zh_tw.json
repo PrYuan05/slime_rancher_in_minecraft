@@ -1493,6 +1493,7 @@
   "message.mcslime.guide_beacon.goal.cotton_gordo": "下一步：餵飽棉花 Gordo，打開它守著的傳送門（距離 %s 格）。",
   "message.mcslime.guide_beacon.goal.saber_summit": "下一步：登上粉雪崖，從劍齒傳送門回來（距離 %s 格）。",
   "message.mcslime.guide_beacon.goal.labyrinth": "下一步：穿過蝶翼裂隙，進入灰色迷宮（距離 %s 格）。",
+  "message.mcslime.guide_beacon.goal.build_facility": "第一步：在這片平台上蓋你的牧場。用牧場範圍圈選扳手圈出畜欄，或放下菜園、筒倉等設施。",
   "message.mcslime.guide_beacon.goal.done": "所有區域都開放了，祝你牧場愉快！",
   "block.mcslime.ember_clay_orange": "餘燼陶土（橙）",
   "block.mcslime.ember_clay_red": "餘燼陶土（紅）",

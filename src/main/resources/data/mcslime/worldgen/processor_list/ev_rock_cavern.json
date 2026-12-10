@@ -8,6 +8,9 @@
       ]
     },
     {
+      "processor_type": "mcslime:fixed_facing"
+    },
+    {
       "processor_type": "mcslime:gordo_facing",
       "yaw": 0.0
     }
