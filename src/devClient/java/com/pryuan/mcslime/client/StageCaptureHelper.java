@@ -181,6 +181,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // 材質 session: hologram height A (current) vs B (low, SR2)
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
             } else if ("review_plort_door_big".equals(CAPTURE_STAGE)) {
@@ -333,6 +335,8 @@ public final class StageCaptureHelper {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
             tickStageRingtail(mc, server, t);
+        } else if ("review_map_node_height".equals(CAPTURE_STAGE)) {
+            tickStageMapNodeHeight(mc, server, t);
         } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
             tickStagePlortStatues(mc, server, t);
         } else if ("review_plort_door_big".equals(CAPTURE_STAGE)) {
@@ -8036,6 +8040,56 @@ public final class StageCaptureHelper {
         }
         String tag = System.getenv().getOrDefault("MCSLIME_SC_TAG", "after");
         if (local == SC_STEP - 20) grab(mc, "sc_" + tag + "_" + String.format("%02d", i + 1) + "_" + names[i] + ".png");
+    }
+
+    // 材質 session：全息圖示高度 A／B 對照（MCSLIME_CAPTURE_STAGE=review_map_node_height）。不改預設值：
+    // 只在這個 stage 裡用 MapDataNodeRenderer.devIconY 讓左邊（x<0）維持 A＝1.45，右邊用 B＝MNH_B。
+    // B 是圖示中心距裝置頂（6 px）約 0.5 格，再低一點圖示上下浮動時底邊會插進裝置裡。
+    private static final double MNH_B = 0.375 + 0.55 + 0.03;
+
+    private static void tickStageMapNodeHeight(Minecraft mc, IntegratedServer server, int t) {
+        int y = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            com.pryuan.mcslime.client.render.MapDataNodeRenderer.devIconY = p -> p.getX() < 0
+                    ? com.pryuan.mcslime.client.render.MapDataNodeRenderer.ICON_Y : MNH_B;
+            server.execute(() -> {
+                var level = server.overworld();
+                var rock = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getValue(net.minecraft.resources.Identifier.parse("mcslime:sr2_soft_rock")).defaultBlockState();
+                var moss = net.minecraft.world.level.block.Blocks.MOSS_BLOCK.defaultBlockState();
+                for (int x = -6; x <= 6; x++) for (int z = -3; z <= 3; z++)
+                    level.setBlock(new BlockPos(x, y, z), Math.floorMod(x * 5 + z * 3, 4) == 0 ? moss : rock, 3);
+                var node = com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get().defaultBlockState();
+                level.setBlock(new BlockPos(-2, y + 1, 0), node, 3);
+                level.setBlock(new BlockPos(2, y + 1, 0), node, 3);
+            });
+            mnhAim(server, 0.5, y + 1 + 1.62, 6.0, 0.5, y + 1.8, 0.5);          // standing in front of both, eye height
+        } else if (t == 70) {
+            grab(mc, "nodeheight_01_front_standing.png");
+            mnhAim(server, 0.5, y + 1 + 3.2, 5.5, 0.5, y + 1.4, 0.5);           // a little above, looking down
+        } else if (t == 86) {
+            grab(mc, "nodeheight_02_front_above.png");
+            mnhAim(server, 5.5, y + 1 + 1.62, 4.5, 0.5, y + 1.6, 0.5);          // from the side at 45 degrees
+        } else if (t == 102) {
+            grab(mc, "nodeheight_03_angle.png");
+            mnhAim(server, -2 + 0.5, y + 1 + 1.62, 3.0, -2 + 0.5, y + 1.6, 0.5); // A close, as a player walking up
+        } else if (t == 118) {
+            grab(mc, "nodeheight_04_A_close.png");
+            mnhAim(server, 2 + 0.5, y + 1 + 1.62, 3.0, 2 + 0.5, y + 1.3, 0.5);   // B close
+        } else if (t == 134) {
+            grab(mc, "nodeheight_05_B_close.png");
+        } else if (t == 140) {
+            com.pryuan.mcslime.client.render.MapDataNodeRenderer.devIconY = null;
+            mc.stop();
+        }
+    }
+
+    /** (x, eyeY, z) is the eye: setCamera places the feet 1.62 below it. */
+    private static void mnhAim(IntegratedServer server, double x, double eyeY, double z, double tx, double ty, double tz) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(ty - eyeY, Math.hypot(tx - x, tz - z)));
+        setCamera(server, x, eyeY - 1.62, z, yaw, pitch);
     }
 
     // 材質 session：每個地圖資料節點與故事傳送門在世界裡的實際樣子（MCSLIME_CAPTURE_STAGE=review_story_sites，MCSLIME_CAPTURE_SEED=777）。

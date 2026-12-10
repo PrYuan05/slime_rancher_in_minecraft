@@ -29,11 +29,17 @@ import org.joml.Quaternionf;
 public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlockEntity, MapDataNodeRenderer.RenderState> {
     public static final Identifier HOLOGRAM = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/map_node_hologram.png");
 
+    /** The icon's centre above the block's floor (the device itself is 6 px tall). */
+    public static final double ICON_Y = 1.45;
+    /** Dev captures only: overrides {@link #ICON_Y} per node, to put two heights side by side. Null in play. */
+    public static java.util.function.ToDoubleFunction<net.minecraft.core.BlockPos> devIconY;
+
     public MapDataNodeRenderer(BlockEntityRendererProvider.Context context) {}
 
     public static class RenderState extends BlockEntityRenderState {
         public float time;
         public boolean on;
+        public double iconY = ICON_Y;
     }
 
     @Override
@@ -54,6 +60,7 @@ public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlock
         Level level = be.getLevel();
         state.time = level == null ? 0 : (level.getGameTime() % 24000L) + partialTick;
         state.on = be.getBlockState().hasProperty(MapDataNodeBlock.UNLOCKED) && be.getBlockState().getValue(MapDataNodeBlock.UNLOCKED);
+        state.iconY = devIconY == null ? ICON_Y : devIconY.applyAsDouble(be.getBlockPos());
     }
 
     @Override
@@ -79,7 +86,7 @@ public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlock
             // the icon: a camera-facing square, bobbing and breathing a little
             float bob = (float) Math.sin(t * 0.06) * 0.05F;
             float half = 0.55F * (1.0F + 0.025F * (float) Math.sin(t * 0.11));
-            poseStack.translate(0.0, 1.45 + bob, 0.0);
+            poseStack.translate(0.0, s.iconY + bob, 0.0);
             poseStack.rotate(new Quaternionf().rotationYXZ(
                     (float) (-Math.PI / 180.0) * (camera.yRot - 180.0F), (float) (Math.PI / 180.0) * -camera.xRot, 0.0F));
             collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HOLOGRAM), (pose, vc) -> {
