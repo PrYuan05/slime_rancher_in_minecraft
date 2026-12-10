@@ -886,6 +886,18 @@ public final class TerrainKits {
             });
         }
 
+        /** How far a bonsai trunk keeps from a highland ruin site: the ruin's tree clearing (~17) plus the crown's spread. */
+        static final int BONSAI_RUIN_GAP = 34;
+
+        /** True within {@code d} blocks of a highland ruin site (see {@link #ruinSites}). */
+        boolean nearRuinSite(double x, double z, double d) {
+            boolean[] hit = {false};
+            int id = (int) Math.ceil(d);
+            ruinSites((int) Math.floor(x) - id, (int) Math.floor(z) - id, (int) Math.floor(x) + id, (int) Math.floor(z) + id,
+                    (rx, rz, gate, turn) -> { if (Math.hypot(rx - x, rz - z) < d) hit[0] = true; });
+            return hit[0];
+        }
+
         /** True on or near the north-west highland (where {@link #ruinSites} places the ruins). */
         public boolean nearHighland(double x, double z) {
             return laid && highT(wx(x, z), wz(x, z)) > 0.3;
@@ -1065,7 +1077,9 @@ public final class TerrainKits {
                         && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
                     Sculpt.Surface su = s.surface(ix, iz);
                     if (su.y() > 0 && su.mat() == Mat.GRASS && !su.wet()) {
-                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35) bonsai(s, tr, ix, su.y() + 1, iz);
+                        // a bonsai's crown spreads ~15 blocks: next to a ruin (which clears the trees round it) it would be
+                        // cut and left hanging, so a slim cypress grows there instead
+                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35 && !nearRuinSite(ix, iz, BONSAI_RUIN_GAP)) bonsai(s, tr, ix, su.y() + 1, iz);
                         else cypress(s, ix, su.y() + 1, iz, main ? h : h - 2);
                     }
                 }

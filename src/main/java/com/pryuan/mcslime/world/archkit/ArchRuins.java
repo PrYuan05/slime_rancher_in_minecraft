@@ -32,9 +32,9 @@ public final class ArchRuins {
 
     static final int CELL = 128;
     /** Largest horizontal reach of a site from its centre (the portal seat with its gate behind). */
-    static final int REACH = 26 + 5;
-    /** How far past its {@code reach} a site writes: the terrace eases out 4 further, the dressing and tree clearing 3. */
-    static final int MARGIN = 5;
+    static final int REACH = 26 + 8;
+    /** How far past its {@code reach} a site writes: the terrace eases out 4 further, the leaf clearing 8. */
+    static final int MARGIN = 8;
     /** How far past a ruin's cleared ground its trees are taken out whole (a crown's reach from its trunk). */
     static final int CROWN = 5;
 
@@ -179,17 +179,18 @@ public final class ArchRuins {
          */
         void clearGrowth(ArchSink s) {
             int r = kind == Kind.BRIDGE ? 0 : reach - 2;
-            // trees go out to CROWN past the plants: a trunk cut at r used to leave its crown floating just outside
-            int rt = kind == Kind.BRIDGE ? 0 : r + CROWN;
-            for (int dx = -rt; dx <= rt; dx++)
-                for (int dz = -rt; dz <= rt; dz++) {
+            // trunks go out to CROWN past the plants, and leaves a crown further still: a trunk cut at r used to leave
+            // its crown floating just outside (a tree standing further out only loses the leaves leaning over the ruin)
+            int rt = kind == Kind.BRIDGE ? 0 : r + CROWN, rl = kind == Kind.BRIDGE ? 0 : rt + CROWN;
+            for (int dx = -rl; dx <= rl; dx++)
+                for (int dz = -rl; dz <= rl; dz++) {
                     int d2 = dx * dx + dz * dz;
-                    if (d2 > rt * rt) continue;
-                    boolean inner = d2 <= r * r;
+                    if (d2 > rl * rl) continue;
+                    boolean inner = d2 <= r * r, trunks = d2 <= rt * rt;
                     for (int yy = y - 3; yy <= y + 32; yy++) {
                         var st = s.get(x + dx, yy, z + dz);
                         if (st.isAir()) continue;
-                        boolean tree = st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES)
+                        boolean tree = (trunks && st.is(net.minecraft.tags.BlockTags.LOGS)) || st.is(net.minecraft.tags.BlockTags.LEAVES)
                                 || st.is(net.minecraft.world.level.block.Blocks.VINE) || st.getBlock() instanceof net.minecraft.world.level.block.GrowingPlantBlock;
                         if (tree || (inner && yy >= y && st.canBeReplaced() && st.getFluidState().isEmpty()))
                             s.set(x + dx, yy, z + dz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());

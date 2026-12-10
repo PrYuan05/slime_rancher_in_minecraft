@@ -920,7 +920,9 @@ public final class McSlimeWorldgen {
             for (int y = 0; y < h; y++) {
                 int ox = (style == 2 && y >= 2) ? dir * (y / 2) : (y > h / 2 ? dir : 0);
                 topX = ox;
-                cv.set(ox, y, 0, trunk);
+                // the foot fills down to the ground: turned by the heading it can land a column over, above lower ground
+                if (y == 0) cv.anchor(ox, y, 0, trunk);
+                else cv.set(ox, y, 0, trunk);
             }
             // Top canopy
             int rad = (style == 2) ? 2 : 3;
