@@ -664,12 +664,24 @@ public final class TerrainKits {
             double ax = wx(x, z), az = wz(x, z);
             double l = land(ax, az);
             double h = lerp(sea - 6, meadow(ax, az), l);
+            if (h < sea + 1) {
+                // Under water the bed first runs on as a beach and a strip of shallows, then drops up to 1.8 times
+                // faster than the land rises and keeps going to 13-19 deep, so bays and straits are real sea (SR2:
+                // sand, light shallows, then deep blue-green). The plain lerp left a broad shelf only 1-6 deep whose
+                // voxel steps, several blocks wide each, read as sandbar terraces.
+                double d = sea + 1 - h, deep = 16 + 3 * n.fbm(x - 230, z + 410, 90, 1);
+                double steep = d * (1 + 0.8 * smoothstep(1, 6, d));
+                double ripple = 1.2 * n2.fbm(x + 77, z - 31, 11, 1) * smoothstep(2, 5, d);
+                h = sea + 1 - deep * (1 - Math.exp(-steep / deep)) + ripple;
+            }
             if (!laid) return h;
             double ht = highT(ax, az);
             if (ht > 0) h = lerp(h, highland(ax, az), ht * smoothstep(0.35, 0.7, l));
             // routes never wade: across an inlet they run on a low sand causeway (2-3 blocks above the water) that
-            // slopes down into the sea over 10 blocks on each side; on dry land they follow the ground as it is
-            double cw = 1 - smoothstep(ROUTE_HALF_WIDTH, ROUTE_HALF_WIDTH + 10, routeDist(x, z));
+            // slopes down into the sea on each side; on dry land they follow the ground as it is
+            // (the slope widens with the water's depth, ~1.6 blocks out per block down, so a causeway over the
+            // deep lagoons is a sandbank with sloping sides, not a wall)
+            double cw = 1 - smoothstep(ROUTE_HALF_WIDTH, ROUTE_HALF_WIDTH + 10 + 1.6 * Math.max(0, sea - h), routeDist(x, z));
             if (cw > 0) h = Math.max(h, lerp(h, sea + 2.5, cw));
             double[] at = new double[1];
             double rd = ravineDist(x, z, at);
@@ -799,7 +811,7 @@ public final class TerrainKits {
                     double x = ox + r.nextDouble() * sz, z = oz + r.nextDouble() * sz;
                     double l = landAt(x, z), gy = ground(x, z);
                     // in real shallows (the final ground, after plateau / causeway / highland), clear of the routes and plateau
-                    if (l < 0.2 || l > 0.4 || gy < sea - 5 || gy > sea + 0.5 || !clear(x, z, 12)) continue;
+                    if (l > 0.55 || gy < sea - 5 || gy > sea + 0.5 || !clear(x, z, 12)) continue;
                     double gx = landAt(x + 2, z) - landAt(x - 2, z), gz = landAt(x, z + 2) - landAt(x, z - 2);
                     double yaw = Math.atan2(gx, -gz);   // ring plane follows the coastline
                     Shape arch = Shape.wobble(Shape.arch(x, sea - 1, z, range(r, 9, 12), range(r, 2.6, 3.2), yaw, -6), n2, 9, 0.8);
