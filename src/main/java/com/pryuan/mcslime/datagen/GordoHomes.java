@@ -57,6 +57,81 @@ final class GordoHomes {
     static final Skin RAINBOW = new Skin("mcslime:rainbow_grass_block", "mcslime:sr2_soil", "mcslime:sr2_soft_rock",
             "mcslime:sr2_soft_rock_light", "mcslime:sr2_soil", "minecraft:pearlescent_froglight");
 
+    // ---- the cave's inside: SR2 cave rock (docs/art_spec_v7/terrain/paint_sr2_cave_rock.py, as the terrain caves)
+
+    /** An invisible light block: SR2's caves light softly with no visible source. */
+    static final String HIDDEN_LIGHT = "minecraft:light[level=11]";
+
+    /**
+     * The inside of a hill's cave: one rock for the floor, walls and roof (within 0.08 of each other in brightness),
+     * one accent {@code band} running along a rock layer of the walls (never single scattered blocks), lava-seam veins
+     * hanging from it when {@code vein} / {@code cross} are set, and {@code light} (or null) hidden over the floor.
+     */
+    record Cave(String floor, String wall, String roof, String band, String vein, String cross, String light) {
+        /** The rock lumps and ledges heaped in the cave are its wall rock, with floor patches. */
+        Skin furnishing(Skin outside) {
+            return new Skin(floor, floor, wall, wall, floor, outside.light());
+        }
+
+        Cave withBand(String accent) {
+            return new Cave(floor, wall, roof, accent, null, null, light);
+        }
+
+        Cave withLight(String l) {
+            return new Cave(floor, wall, roof, band, vein, cross, l);
+        }
+    }
+
+    /** The SR2 cave set: lavender layered walls with a cracked-plate roof stratum, pebbly floor, hidden lights. */
+    static final Cave SR2_CAVE = new Cave("mcslime:sr2_cave_floor", "mcslime:sr2_cave_wall", "mcslime:sr2_cave_roof",
+            "mcslime:sr2_cave_roof", null, null, HIDDEN_LIGHT);
+    /** Ember: lava-plate rock all round, lit by dark-red lava seams (a layer and veins hanging from it). */
+    static final Cave EMBER_CAVE = new Cave("mcslime:ev_cave_plate_rock", "mcslime:ev_cave_plate_rock", "mcslime:ev_cave_plate_rock",
+            "mcslime:ev_cave_lava_seam", "mcslime:ev_cave_lava_seam_vertical", "mcslime:ev_cave_lava_seam_cross", null);
+
+    /** True on one rock layer about a block thick every 8 blocks of height, gently warped. */
+    static boolean stratum(long seed, int x, int y, int z) {
+        double w = (y + 2.5 * noise(seed + 91, x / 23.0, 0.5, z / 23.0)) / 8.0;
+        return w - Math.floor(w) < 0.14;
+    }
+
+    /** A vein column hanging about 5 blocks under a layer (about 1 wall column in 22). */
+    static boolean vein(long seed, int x, int y, int z) {
+        if (hash(seed + 93, x, 0, z) >= 0.045) return false;
+        double w = (y + 2.5 * noise(seed + 91, x / 23.0, 0.5, z / 23.0)) / 8.0;
+        double fr = w - Math.floor(w);
+        return fr < 0.14 || fr > 0.36;
+    }
+
+    /**
+     * Skins the rock around a hill's cave in {@code cave}'s rock (floor where air is above, roof where it is below,
+     * wall beside it), then hides lights on a 5-block grid up to 4 over the floor. Call it after {@link #build} and
+     * before the furnishing and floor scatter.
+     */
+    static void skinCave(TemplateGrid g, Hill h, int sx, int sy, int sz, Cave cave) {
+        for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) for (int y = 0; y < sy; y++) {
+            if (!h.rock(x, y, z) || h.air(x, y, z)) continue;
+            if (h.air(x, y + 1, z)) {
+                g.set(x, y, z, cave.floor());
+            } else if (h.air(x, y - 1, z)) {
+                g.set(x, y, z, cave.roof());
+            } else if (h.air(x + 1, y, z) || h.air(x - 1, y, z) || h.air(x, y, z + 1) || h.air(x, y, z - 1)) {
+                boolean layer = stratum(h.seed, x, y, z), down = cave.vein() != null && vein(h.seed, x, y, z);
+                g.set(x, y, z, layer && down ? cave.cross() : layer ? cave.band() : down ? cave.vein() : cave.wall());
+            }
+        }
+        if (cave.light() == null) return;
+        for (int x = 2; x < sx; x += 5) for (int z = 2; z < sz; z += 5) {
+            for (int y = 1; y < sy - 1; y++) {
+                if (!h.air(x, y, z) || h.air(x, y - 1, z)) continue;
+                int ly = y;
+                while (ly < y + 4 && ly + 1 < sy && h.air(x, ly + 1, z)) ly++;
+                g.set(x, ly, z, cave.light());
+                break;
+            }
+        }
+    }
+
     // ---- the cave hill
 
     /**

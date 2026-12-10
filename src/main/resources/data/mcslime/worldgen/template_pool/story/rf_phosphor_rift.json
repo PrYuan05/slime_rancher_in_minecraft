@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/rf_phosphor_rift",
         "projection": "rigid",
-        "processors": "mcslime:rf_phosphor_rift"
+        "processors": "minecraft:empty"
       }
     }
   ]
