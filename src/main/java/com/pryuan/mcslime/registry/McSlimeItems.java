@@ -526,6 +526,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SR2_CAVE_ROOF_ITEM = ITEMS.registerSimpleBlockItem("sr2_cave_roof", McSlimeBlocks.SR2_CAVE_ROOF);
     public static final DeferredItem<BlockItem> EV_CAVE_PLATE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_plate_rock", McSlimeBlocks.EV_CAVE_PLATE_ROCK);
     public static final DeferredItem<BlockItem> PB_CAVE_ICE_ROCK_ITEM = ITEMS.registerSimpleBlockItem("pb_cave_ice_rock", McSlimeBlocks.PB_CAVE_ICE_ROCK);
+    public static final DeferredItem<BlockItem> PB_CAVE_ICE_FLOOR_ITEM = ITEMS.registerSimpleBlockItem("pb_cave_ice_floor", McSlimeBlocks.PB_CAVE_ICE_FLOOR);
     public static final DeferredItem<BlockItem> EV_CAVE_LAVA_SEAM_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_lava_seam", McSlimeBlocks.EV_CAVE_LAVA_SEAM);
     public static final DeferredItem<BlockItem> EV_CAVE_LAVA_SEAM_VERTICAL_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_lava_seam_vertical", McSlimeBlocks.EV_CAVE_LAVA_SEAM_VERTICAL);
     public static final DeferredItem<BlockItem> EV_CAVE_LAVA_SEAM_CROSS_ITEM = ITEMS.registerSimpleBlockItem("ev_cave_lava_seam_cross", McSlimeBlocks.EV_CAVE_LAVA_SEAM_CROSS);

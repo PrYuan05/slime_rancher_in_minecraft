@@ -1929,6 +1929,9 @@ public final class TerrainKits {
                 int cx = (int) Math.floor(g.cx), cz = (int) Math.floor(g.cz), r = (int) GROTTO_CAVE_R + 8;
                 skinCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor - 1, g.floor + (int) GROTTO_ROOF + 4,
                         (x, y, z) -> grottoVolume(x, y, z) == Mat.AIR, this::evCave);
+                // the lava seams alone left the Batty lava cave and the rock cavern too dark (review round 2)
+                lightCave(s, cx - r, cx + r, cz - r, cz + (int) GROTTO_R + 10, g.floor + 1, g.floor + (int) GROTTO_ROOF + 3,
+                        (x, y, z) -> grottoVolume(x, y, z) == Mat.AIR, 5);
             }
             if (!Double.isNaN(vaultX)) {
                 int vx = (int) Math.floor(vaultX), vz = (int) Math.floor(vaultZ), r = (int) CAVERN_R + 6;
@@ -1945,7 +1948,7 @@ public final class TerrainKits {
 
         @Override
         void decorate(Sculpt s) {
-            skinCaves(s);   // the grottos' lava seams light them; the vault has hidden lights
+            skinCaves(s);   // lava seams and hidden lights in the grottos; hidden lights in the vault
             if (!Double.isNaN(vaultX)) vaultDecor(s);
 
             trees(s, 9, 41, 0.4, Mat.EMBER_GRASS, (sc, r, x, y, z) -> {
@@ -3335,7 +3338,7 @@ public final class TerrainKits {
                 mangroves(s);
                 if (laid) caveDress(s);
                 gordoCavesDress(s);
-                lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, 8);   // the glow shrooms alone left them dark
+                lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, 5);   // the glow shrooms alone left them dark (8 apart was still dim)
             }
             // puffball trees and mint mango trees
             puffballs(s, Mat.SS_PINK_GRASS);
@@ -4174,11 +4177,12 @@ public final class TerrainKits {
         }
 
         /**
-         * Ice caves: SR2's bright blue cracked ice rock (envIceArea_Rock01) all round, on snow floors. No accent layer:
+         * Ice caves: SR2's bright blue cracked ice rock (envIceArea_Rock01) all round, on a floor of the same ice in packed
+         * chips (snow read grey-green in the teal fog against the blue walls). No accent layer:
          * in Powderfall's teal fog a lavender stratum read as a rust-brown line.
          */
         Mat pbCave(int x, int y, int z, CaveFace f) {
-            return f == CaveFace.FLOOR ? Mat.SNOW_BLOCK : Mat.PB_CAVE_ICE;
+            return f == CaveFace.FLOOR ? Mat.PB_CAVE_ICE_FLOOR : Mat.PB_CAVE_ICE;
         }
 
         @Override
@@ -4186,7 +4190,7 @@ public final class TerrainKits {
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
             CaveAir ice = (x, y, z) -> iceCave(x, y, z, tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)));
             skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, this::pbCave);
-            lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, 6);   // soft light with no visible source
+            lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, 4);   // soft light with no visible source (6 apart was dim)
 
             if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
 
@@ -4247,8 +4251,9 @@ public final class TerrainKits {
                         Mat above = s.get(x, y + 1, z);
                         boolean roof = above == Mat.FROZEN_STONE || above == Mat.GLACIER_STONE
                                 || above == Mat.PACKED_ICE || above == Mat.SNOW_BLOCK;
+                        // a hidden light under the roof, not a froglight set into it (no glow blocks scattered over cave rock)
                         if (s.get(x, y, z) == Mat.AIR && roof && Noise.hash01(seed ^ 64, x, y, z) < 0.05) {
-                            s.set(x, y + 1, z, Mat.FROGLIGHT);
+                            s.set(x, y, z, Mat.CAVE_LIGHT);
                         }
                     }
                 }
