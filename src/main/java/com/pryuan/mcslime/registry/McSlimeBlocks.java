@@ -645,6 +645,8 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> PB_CAVE_ICE_ROCK = BLOCKS.registerSimpleBlock("pb_cave_ice_rock",
             p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> PB_CAVE_ICE_FLOOR = BLOCKS.registerSimpleBlock("pb_cave_ice_floor",
+            p -> p.mapColor(MapColor.ICE).strength(1.2F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> EV_CAVE_LAVA_SEAM = BLOCKS.registerSimpleBlock("ev_cave_lava_seam",
             p -> p.mapColor(MapColor.COLOR_RED).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().lightLevel(st -> 9));
     public static final DeferredBlock<Block> EV_CAVE_LAVA_SEAM_VERTICAL = BLOCKS.registerSimpleBlock("ev_cave_lava_seam_vertical",

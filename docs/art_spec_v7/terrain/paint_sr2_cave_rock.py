@@ -21,6 +21,9 @@
   （slabby pahoehoe）。原版基準：basalt 頂面（只借密度），結構用 plates。
 - pb_cave_ice_rock：雪崖洞岩。物理：結冰的岩面，裂紋裡的冰反光成亮線。現實參照：冰川冰洞壁上的冰裂紋（冰川藍）。
   原版基準：packed_ice（只借明度跨度），結構用 plates 的亮縫（edge='light'）。
+- pb_cave_ice_floor：雪崖洞底（2026-12-10 第二輪：審查說冰洞「藍綠牆配灰綠地不太搭」，原本洞底是雪方塊，在青色霧裡
+  變成灰綠）。物理：被踩實的冰屑與薄雪，散著小冰塊，啞光。現實參照：冰洞地上踩實的粒雪（firn）與碎冰。原版基準：
+  snow_block／powder_snow 的柔和窄跨度（只借跨度），結構和洞底一樣用 sandy；色相同冰岩，平均亮度比冰岩高 ≤ 0.08。
 
 用法（worktree 根目錄）：python -I docs/art_spec_v7/terrain/paint_sr2_cave_rock.py [--dry]
 2026-12-10 審查後（review peer 轉述使用者：「洞穴的選用的材質變化太多…看起來很突兀」）：一個洞的主岩要佔約 80%，
@@ -65,6 +68,8 @@ SPECS = {
                                gen=G.plates(count=13, aspect=1.25, tones=(2, 3, 3), edge='dark', cracks=6, lit=0.95, grains=((1, 340), (-1, 340)))),
     'pb_cave_ice_rock': dict(kind='cube', seed=705, pal=P(['#2f5f99', '#3a70ab', '#4682bd', '#5295cf', '#66a8da', '#86c0e6'], 215),
                              gen=G.plates(count=16, aspect=1.1, tones=(2, 3, 3, 2), edge='light', cracks=7, grains=((1, 280), (-1, 280)))),
+    'pb_cave_ice_floor': dict(kind='cube', seed=706, pal=P(['#3f74aa', '#4c84b8', '#5a94c6', '#6ca5d3', '#7fb5dc', '#97c6e5'], 215),
+                              gen=G.sandy(base=3, patch=1.1, pebbles=10, pebble_tones=(2, 5), pits=4, grains=((1, 420), (-1, 420)))),
 }
 
 
