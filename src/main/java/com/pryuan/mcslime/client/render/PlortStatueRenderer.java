@@ -25,12 +25,12 @@ import java.util.Map;
 /**
  * The plort statue's slime, as in SR2: a grey stone likeness of the slime whose plort opens it (its body, ears,
  * wings, horns, tail and crystals, from the slime's own meshes) with two pale round eyes and a wide round mouth
- * holding a diamond-shaped socket, sitting on the block's plinth and facing the way the statue faces. Fed, it stays
+ * holding a diamond-shaped socket, standing on the ground and facing the way the statue faces. Fed, it stays
  * stone: its plort sits in the socket, softly lit.
  */
 public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlockEntity, PlortStatueRenderer.RenderState> {
-    /** Height of the plinth the slime sits on (pixels), and the slime's size against a living one. */
-    private static final float PLINTH = 4.0F, SIZE = 0.78F;
+    /** The statue's size against a living slime: it stands right on the ground, a little bigger than one. */
+    private static final float SIZE = 1.15F;
     /** The face (mesh pixels, face coordinates): eyes and the mouth with its diamond socket. */
     private static final float EYE_X = 3.3F, EYE_Y = 2.4F, EYE_R = 1.2F, MOUTH_Y = -0.9F, MOUTH_R = 2.9F, SOCKET_R = 2.2F, HOLE_R = 1.6F;
     private static final Map<SlimeBodyMesh.Shape, SlimeBodyMesh.Frame> FRAMES = new EnumMap<>(SlimeBodyMesh.Shape.class);
@@ -86,7 +86,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         final int overlay = OverlayTexture.NO_OVERLAY;
 
         poseStack.pushPose();
-        poseStack.translate(0.5, PLINTH / 16.0, 0.5);
+        poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, 180.0F - s.yaw);
         float xz = SIZE * SlimeTraitMeshes.speciesScaleXZ(sp), y = SIZE * SlimeTraitMeshes.speciesScaleY(sp);
         poseStack.scale(xz / 16.0F, y / 16.0F, xz / 16.0F);

@@ -47,9 +47,8 @@ public class PlortStatueBlock extends Block implements EntityBlock {
                 .setValue(ACTIVATED, false));
     }
 
-    /** The plinth and the slime carved on it (drawn by PlortStatueRenderer). */
-    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-            Block.box(0, 0, 0, 16, 4, 16), Block.box(2, 4, 2, 14, 15, 14));
+    /** The stone slime (drawn by PlortStatueRenderer). */
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = Block.box(0.5, 0, 0.5, 15.5, 15, 15.5);
 
     @Override
     protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
