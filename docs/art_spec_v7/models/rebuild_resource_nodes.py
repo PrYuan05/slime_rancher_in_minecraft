@@ -244,18 +244,40 @@ def slab3(pa, pb, qa, qb, axis_pt, key='rock', thick=SLAB):
     return (ox - width / 2, oy, oz - thick, ox + width / 2, oy + length, oz, key, 'euler', euler_zyx(Rm), (ox, oy, oz))
 
 
+# 使用者：「保有這形狀但不要這麼圓」→ 切面少一點、每片大一點、不規則一點（SR2 BaseMesh 本來就是大切面低多邊形）：
+# 只取 7 圈、每圈 8 片；每個頂點的半徑各自 ±EGG_JITTER（固定種子）；每圈轉 EGG_TWIST 片，相鄰兩圈的稜線錯開；
+# 頂面（厚向 > EGG_FLAT_AT）壓平成一塊斜平台。殼紋照舊畫在貼圖上，會跨過切面。
+EGG_FACET_RINGS = (0, 1, 3, 5, 6, 7, 8)
+EGG_FACET_SECTORS = 8
+EGG_JITTER = 0.035
+EGG_TWIST = (0.0, 0.1, -0.05, 0.1, -0.05, 0.08, 0.0)
+EGG_FLAT_AT = 0.85
+EGG_SEED = 59
+
+
 def egg_boulder():
     k = 0.88 * 16 * BOULDER_SCALE
     off = np.array([8.0, 0.0, 8.0])
-    n = BOULDER_SECTORS
+    n = EGG_FACET_SECTORS
+    egg_rings = [EGG_RINGS[i] for i in EGG_FACET_RINGS]
+    rng = np.random.default_rng(EGG_SEED)
     rings = []
-    for t, cw, ch, rw, rh in EGG_RINGS:
+    for ri, (t, cw, ch, rw, rh) in enumerate(egg_rings):
         c = EGG_C + EGG_AX * t + EGG_W * cw + EGG_H * ch
-        rings.append([(c + rw * np.cos(th) * EGG_W + rh * np.sin(th) * EGG_H) * k + off
-                      for th in (2 * np.pi * (j - .5) / n for j in range(n + 1))])
+        tip = ri in (0, len(egg_rings) - 1)
+        jit = 1 + rng.uniform(-1, 1, n) * (EGG_JITTER * (0.4 if tip else 1))
+        pts = []
+        for j in range(n + 1):
+            th = 2 * np.pi * (j - .5 + EGG_TWIST[ri]) / n
+            s = np.sin(th)
+            if s > EGG_FLAT_AT:                                  # 頂面壓平
+                s = EGG_FLAT_AT + (s - EGG_FLAT_AT) * 0.3
+            f = jit[j % n]
+            pts.append((c + f * (rw * np.cos(th) * EGG_W + rh * s * EGG_H)) * k + off)
+        rings.append(pts)
     out = []
     for i in range(len(rings) - 1):
-        t0, t1 = EGG_RINGS[i][0], EGG_RINGS[i + 1][0]
+        t0, t1 = egg_rings[i][0], egg_rings[i + 1][0]
         ap = (EGG_C + EGG_AX * (t0 + t1) / 2) * k + off
         for j in range(n):
             pa, pb, qa, qb = rings[i][j], rings[i][j + 1], rings[i + 1][j], rings[i + 1][j + 1]
@@ -266,12 +288,12 @@ def egg_boulder():
                 out.append(slab3(pa, pb, qa, qb, ap))
                 continue
             # 從大的一端往小的一端長（外面一定朝外）
-            if EGG_RINGS[i][3] >= EGG_RINGS[i + 1][3]:
+            if egg_rings[i][3] >= egg_rings[i + 1][3]:
                 out.append(slab3(pa, pb, qa, qb, ap))
             else:
                 out.append(slab3(qb, qa, pb, pa, ap))
     # 翹起那一端（t 最小）的端蓋：垂直於長軸的一塊板，外面朝 −長軸，蓋住第一圈的開口
-    t, cw, ch, rw, rh = EGG_RINGS[0]
+    t, cw, ch, rw, rh = egg_rings[0]
     c = (EGG_C + EGG_AX * t + EGG_W * cw + EGG_H * ch) * k + off
     ex, ey, ez = EGG_W.copy(), EGG_H.copy(), -EGG_AX
     if np.cross(ex, ey) @ ez < 0:
@@ -282,7 +304,50 @@ def egg_boulder():
     return out
 
 
-BASE['resource_node_mineral'] = egg_boulder()
+def egg_floor(shell, inset=1.0, thick=2.0):
+    """使用者：「使用者可以上下左右看，底部也不要漏圖」→ 在地面高度（y 0～thick）補一塊實心底板，
+    形狀＝岩殼在地面的截面往內縮 inset px；邊緣藏在斜板厚度裡，從下面、從低角度都看不穿。"""
+    from scipy.spatial import Delaunay
+    pts = []
+    for e in shell:
+        if len(e) > 7 and e[7] == 'euler':
+            rx, ry, rz = np.radians(e[8]); ox, oy, oz = e[9]
+            cx_, sx_ = np.cos(rx), np.sin(rx); cy_, sy_ = np.cos(ry), np.sin(ry); cz_, sz_ = np.cos(rz), np.sin(rz)
+            Rx = np.array([[1, 0, 0], [0, cx_, -sx_], [0, sx_, cx_]])
+            Ry = np.array([[cy_, 0, sy_], [0, 1, 0], [-sy_, 0, cy_]])
+            Rz = np.array([[cz_, -sz_, 0], [sz_, cz_, 0], [0, 0, 1]])
+            Rm = Rz @ Ry @ Rx
+            for x in (e[0], e[3]):
+                for y in (e[1], e[4]):
+                    for z in (e[2], e[5]):
+                        pts.append(Rm @ (np.array([x, y, z]) - [ox, oy, oz]) + [ox, oy, oz])
+    hull = Delaunay(np.array(pts))
+    lo, hi = -16, 32
+    xs = np.arange(lo, hi)
+    inside = np.zeros((len(xs), len(xs)), bool)
+    for i, x in enumerate(xs):
+        for j, z in enumerate(xs):
+            q = np.array([[x + dx, y, z + dz] for dx in (-inset, 1 + inset) for dz in (-inset, 1 + inset) for y in (0.0, thick)])
+            inside[i, j] = (hull.find_simplex(q) >= 0).all()
+    out = []
+    used = np.zeros_like(inside)
+    for i in range(len(xs)):                              # 貪婪長方形：先沿 z 拉長，再往 x 擴
+        for j in range(len(xs)):
+            if not inside[i, j] or used[i, j]:
+                continue
+            j2 = j
+            while j2 + 1 < len(xs) and inside[i, j2 + 1] and not used[i, j2 + 1]:
+                j2 += 1
+            i2 = i
+            while i2 + 1 < len(xs) and inside[i2 + 1, j:j2 + 1].all() and not used[i2 + 1, j:j2 + 1].any():
+                i2 += 1
+            used[i:i2 + 1, j:j2 + 1] = True
+            out.append((float(xs[i]), 0.0, float(xs[j]), float(xs[i2] + 1), thick, float(xs[j2] + 1), 'rock'))
+    return out
+
+
+_EGG = egg_boulder()
+BASE['resource_node_mineral'] = _EGG + egg_floor(_EGG)
 
 # 礦物節點的內容物造型
 MINERAL_SHAPES = {
