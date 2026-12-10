@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -147,7 +147,8 @@ public final class StageCaptureHelper {
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
-                    || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)) {
+                    || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
+                    || "review_sea_coast".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -386,6 +387,8 @@ public final class StageCaptureHelper {
             tickStageCaveSkin(mc, server, t);        // texture session: SR2 cave rock in every cave (MCSLIME_CAPTURE_STAGE=cave_skin)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
+        } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
+            tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
             tickStageTerrainFixes4(mc, server, t);   // 地形 session：海床、資源點間距、遺跡地基、盆景櫻（MCSLIME_CAPTURE_SEED=777）
         } else if ("review_pb_trees".equals(CAPTURE_STAGE)) {
@@ -7112,6 +7115,8 @@ public final class StageCaptureHelper {
                     "ventup:minecraft:stone|geyser[erupting=false]"},
             // 史萊姆海水面：7×7 一格深的水池（"pool:<流體方塊>"），看平鋪格子感與顏色
             {"slime_sea_pool", "pool:slime_sea"},
+            // 洞穴裡的地圖資料節點（"cave:<方塊>"）：SR2 洞岩圍出的小洞，南面開口給鏡頭
+            {"node_cave", "cave:map_data_node", "cave:map_data_node[unlocked=true]"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -7123,7 +7128,7 @@ public final class StageCaptureHelper {
     }
 
     private static double modelRowStep(String[] row) {
-        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("patch:") || row[1].startsWith("vent") ? 4.0 : 2.0;
+        return row[1].startsWith("item:") ? 1.25 : row[1].startsWith("wall:") ? 3.0 : row[1].startsWith("pad3:") ? 4.5 : row[1].startsWith("cave:") ? 6.0 : row[1].startsWith("patch:") || row[1].startsWith("vent") ? 4.0 : 2.0;
     }
     private static double modelRowZ(int r) { return -6.0 - (r % 11) * 9.0; }   // 兩欄，每欄 11 排，都在出生點附近的已載入區塊
     private static int modelRowX(int r) { return (r / 11) * 24; }
@@ -7204,6 +7209,24 @@ public final class StageCaptureHelper {
                                 + " " + (z + 2) + " mcslime:" + spec[1]);
                         modelCmd(server, "fill " + (bx - 1) + " " + (g - 8) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 5)
                                 + " " + (z + 1) + " mcslime:" + spec[1]);
+                    }
+                    case "cave" -> {
+                        // a 5x5 pocket of SR2 cave rock (floor, walls, roof), open to the south where the camera stands;
+                        // a few wall and roof blocks knocked out so it reads as rock, not a box
+                        modelCmd(server, "fill " + (bx - 2) + " " + (g - 1) + " " + (z - 2) + " " + (bx + 2) + " " + (g - 1)
+                                + " " + (z + 2) + " mcslime:sr2_cave_floor");
+                        modelCmd(server, "fill " + (bx - 2) + " " + g + " " + (z - 2) + " " + (bx + 2) + " " + (g + 3)
+                                + " " + (z - 2) + " mcslime:sr2_cave_wall");
+                        modelCmd(server, "fill " + (bx - 2) + " " + g + " " + (z - 1) + " " + (bx - 2) + " " + (g + 3)
+                                + " " + (z + 1) + " mcslime:sr2_cave_wall");
+                        modelCmd(server, "fill " + (bx + 2) + " " + g + " " + (z - 1) + " " + (bx + 2) + " " + (g + 3)
+                                + " " + (z + 1) + " mcslime:sr2_cave_wall");
+                        modelCmd(server, "fill " + (bx - 2) + " " + (g + 4) + " " + (z - 2) + " " + (bx + 2) + " " + (g + 4)
+                                + " " + (z + 1) + " mcslime:sr2_cave_roof");
+                        modelCmd(server, "setblock " + (bx - 2) + " " + (g + 3) + " " + (z + 1) + " minecraft:air");
+                        modelCmd(server, "setblock " + (bx + 2) + " " + (g + 2) + " " + (z + 1) + " minecraft:air");
+                        modelCmd(server, "setblock " + (bx + 1) + " " + (g + 4) + " " + (z + 1) + " minecraft:air");
+                        modelCmd(server, "setblock " + bx + " " + g + " " + z + " mcslime:" + spec[1]);
                     }
                     case "wall" -> modelCmd(server, "fill " + bx + " " + g + " " + z + " " + (bx + 1) + " " + (g + 1) + " " + z
                             + " mcslime:" + spec[1]);
@@ -8096,6 +8119,76 @@ public final class StageCaptureHelper {
         }
         String tag = System.getenv().getOrDefault("MCSLIME_TF4_TAG", "after");
         if (local == TF4_STEP - 20) grab(mc, "tf4_" + tag + "_" + String.format("%02d", i + 1) + "_" + TF4_NAMES[i] + ".png");
+    }
+
+    // 材質 session：Slime Sea 深度色在 Rainbow Fields 實際海岸上的樣子（MCSLIME_CAPTURE_STAGE=review_sea_coast，MCSLIME_CAPTURE_SEED=777）。
+    // 從外海沿四條斜線往島中心走，碰到第一格陸地前的最後一格海面＝那個角的海岸（島內的海水河道不算）；
+    // 每個角拍一張岸上平視（鏡頭高度跟著地面）、一張高處斜看，再加南岸遠景。
+    private static final String[] SC_CORNERS = {"nw", "ne", "se", "sw"};
+    private static final int SC_STEP = 220;
+    private static final BlockPos[] scShore = new BlockPos[4];
+    private static final int[] scGround = new int[4];   // ground height under each eye-level camera
+
+    private static void tickStageSeaCoast(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        if (t == 30) server.execute(() -> {
+            ServerLevel lv = server.overworld();
+            int[][] dirs = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (int c = 0; c < 4; c++) {
+                boolean inSea = false;
+                for (int r = 420; r > 40; r--) {
+                    int x = dirs[c][0] * r, z = dirs[c][1] * r;
+                    var ch = lv.getChunk(x >> 4, z >> 4);
+                    int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
+                    BlockPos p = new BlockPos(x, top - 1, z);   // the heightmap gives the first air above
+                    // the sea, not a lagoon of plain water inside the island
+                    boolean sea = lv.getFluidState(p).getType().isSame(com.pryuan.mcslime.registry.McSlimeFluids.SLIME_SEA_STILL.get());
+                    if (sea) {
+                        inSea = true;
+                        scShore[c] = p;
+                    } else if (inSea) {
+                        break;
+                    }
+                }
+                if (scShore[c] != null) {
+                    int camX = scShore[c].getX() - dirs[c][0] * 10, camZ = scShore[c].getZ() - dirs[c][1] * 10;
+                    lv.getChunk(camX >> 4, camZ >> 4);
+                    scGround[c] = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, camX, camZ);
+                }
+                McSlimeMod.LOGGER.info("[SC] corner {} shore {} camera ground {}", SC_CORNERS[c], scShore[c], scGround[c]);
+            }
+        });
+        if (t < 300) return;
+        int i = (t - 300) / SC_STEP, local = (t - 300) % SC_STEP;
+        String[] names = {"nw_eye", "nw_high", "ne_eye", "ne_high", "se_eye", "se_high", "sw_eye", "sw_high", "south_coast"};
+        if (i >= names.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            if (i == 8) rfrAim(server, 0.5, 120, 380.5, 0.5, 58, 560.5);   // TF4's south coast view
+            else {
+                BlockPos s = scShore[i / 2];
+                if (s != null) {
+                    int[][] dirs = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+                    int dx = dirs[i / 2][0], dz = dirs[i / 2][1];
+                    int camX = s.getX() - dx * 10, camZ = s.getZ() - dz * 10;
+                    if (i % 2 == 0) rfrAim(server, camX + 0.5, Math.max(s.getY() + 4, scGround[i / 2] + 3), camZ + 0.5,
+                            s.getX() + 0.5 + dx * 22, s.getY() - 2, s.getZ() + 0.5 + dz * 22);
+                    else rfrAim(server, s.getX() + 0.5 - dx * 18, s.getY() + 40, s.getZ() + 0.5 - dz * 18,
+                            s.getX() + 0.5 + dx * 30, s.getY(), s.getZ() + 0.5 + dz * 30);
+                }
+            }
+        }
+        String tag = System.getenv().getOrDefault("MCSLIME_SC_TAG", "after");
+        if (local == SC_STEP - 20) grab(mc, "sc_" + tag + "_" + String.format("%02d", i + 1) + "_" + names[i] + ".png");
     }
 
     private static void tickStagePbTrees(Minecraft mc, IntegratedServer server, int t) {
