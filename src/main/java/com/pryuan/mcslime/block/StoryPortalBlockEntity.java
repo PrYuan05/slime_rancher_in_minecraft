@@ -99,14 +99,22 @@ public class StoryPortalBlockEntity extends BlockEntity {
             if ((sl.getGameTime() + pos.asLong()) % 10L == 0L && be.isPortalUnlocked(sl)) be.rise(sl, pos);
             return;
         }
-        // a 3 x 3 portal's nine blocks share one link: only the middle one is where travellers arrive
-        if (!be.registeredAnchor && !be.linkId.isEmpty() && StoryPortalBlock.partAt(sl, pos).beam()) {
+        // a 3 x 3 portal's nine blocks share one link: only the middle one is where travellers arrive. Not a lone
+        // (SINGLE) pad: while a hidden portal rises cell by cell, a corner up before its neighbours is alone for a tick
+        // and would move the anchor off the middle (a lone pad is found by findPad instead)
+        if (!be.registeredAnchor && !be.linkId.isEmpty() && StoryPortalBlock.partAt(sl, pos) == StoryPortalBlock.Part.CENTER) {
             ProgressionSavedData.get(sl).recordAnchor(be.linkId, net.minecraft.core.GlobalPos.of(sl.dimension(), pos.above()));
             be.registeredAnchor = true;
         }
         if (state.hasProperty(StoryPortalBlock.ACTIVE) && state.getValue(StoryPortalBlock.ACTIVE)) be.dwellTick(sl, pos);
         if ((sl.getGameTime() + pos.asLong()) % 10L != 0L) return;
 
+        // worldgen's snow pass runs after the structures and lays snow on the pads (Powderfall): a portal is never buried
+        BlockState over = sl.getBlockState(pos.above());
+        if (over.is(net.minecraft.world.level.block.Blocks.SNOW) || over.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK)
+                || over.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)) {
+            sl.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
         boolean shouldBeActive = be.isPortalUnlocked(sl);
         BlockState want = state;
         if (state.hasProperty(StoryPortalBlock.ACTIVE)) want = want.setValue(StoryPortalBlock.ACTIVE, shouldBeActive);

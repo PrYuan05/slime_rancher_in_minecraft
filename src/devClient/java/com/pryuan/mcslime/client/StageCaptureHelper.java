@@ -5475,6 +5475,10 @@ public final class StageCaptureHelper {
             storyInside = null;
             storyDoors = java.util.List.of();
             storyShots = java.util.List.of();
+            storyFlowShots = java.util.List.of();
+            storyFlowAfter = java.util.List.of();
+            storyFlowBox = null;
+            storyFlowPortalShots = java.util.List.of();
             setCamera(server, cx * 16 + 8.5, 170.0, cz * 16 + 70.5, 180.0F, 35.0F);
         }
         if (local == 220) server.execute(() -> storyReport(server.overworld(), i, cx, cz));
@@ -5484,6 +5488,10 @@ public final class StageCaptureHelper {
         if (local == 610 && storyEye != null) grab(mc, n + storyName + "_eye.png");
         if (local == 620 && storyInside != null) setCamera(server, storyInside[0], storyInside[1], storyInside[2], (float) storyInside[3], (float) storyInside[4]);
         if (local == 800 && storyInside != null) grab(mc, n + storyName + "_inside.png");
+        if (STORY_FLOW) {   // portal flow shots: before, the Gordos burst, after
+            tickStoryFlow(mc, server, n, local);
+            return;
+        }
         java.util.List<Object[]> shots = storyShots;
         for (int d = 0; d < Math.min(5, shots.size()); d++) {
             double[] v = (double[]) shots.get(d)[1];
@@ -5707,9 +5715,140 @@ public final class StageCaptureHelper {
                 double span = Math.max(bb.maxX() - bb.minX(), bb.maxZ() - bb.minZ()) + 24;
                 storyTop = new double[]{mx, bb.maxY() + Math.max(30.0, span * 0.95), (bb.minZ() + bb.maxZ()) / 2.0 + 0.5};
                 storyCameras(lv, bb);
+                if (STORY_FLOW) storyFlowCameras(lv, bb);
             }
         }
         if (!any) McSlimeMod.LOGGER.info("[Story] #{} chunk {},{}: no story structure start within 3 chunks", i + 1, cx, cz);
+    }
+
+    // ---- portal flow capture (docs/collab/portal_flow.md): MCSLIME_CAPTURE_FLOW=1 with the story_anchors stage ----
+    /** Shoot each station's Gordo before and after it bursts, its 3 x 3 portals close up and its map node, instead of the door shots. */
+    private static final boolean STORY_FLOW = "1".equals(System.getenv("MCSLIME_CAPTURE_FLOW"));
+    /** Flow shots before the burst (name suffix, camera), at most 2: the Gordos, the map node; the Gordo cameras are shot again after it. */
+    private static volatile java.util.List<Object[]> storyFlowShots = java.util.List.of();
+    private static volatile java.util.List<Object[]> storyFlowAfter = java.util.List.of();
+    private static volatile net.minecraft.world.level.levelgen.structure.BoundingBox storyFlowBox = null;
+
+    private static void tickStoryFlow(Minecraft mc, IntegratedServer server, String n, int local) {
+        java.util.List<Object[]> shots = storyFlowShots, after = storyFlowAfter;
+        for (int d = 0; d < Math.min(2, shots.size()); d++) {   // before: the Gordos, the map node
+            double[] v = (double[]) shots.get(d)[1];
+            if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            if (local == 990 + d * 190) grab(mc, n + storyName + "_" + shots.get(d)[0] + ".png");
+        }
+        // a Ringtail is stone by day (SR2: it wakes at night) and a stone Gordo cannot burst: night for its burst only
+        if ((local == 1100 || local == 1265) && storyFlowBox != null) server.execute(() -> {
+            var box = net.minecraft.world.phys.AABB.of(storyFlowBox).inflate(4);
+            boolean ringtail = !server.overworld().getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box,
+                    g -> g.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL).isEmpty();
+            if (ringtail || local == 1265) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    "time set " + (local == 1100 ? 18000 : 6000));
+        });
+        if (local == 1190 && storyFlowBox != null) server.execute(() -> {   // feed every Gordo in the station full: it strains, then bursts
+            var lv = server.overworld();
+            var box = net.minecraft.world.phys.AABB.of(storyFlowBox).inflate(4);
+            for (var g : lv.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box)) {
+                McSlimeMod.LOGGER.info("[StoryFlow] bursting {} ({})", g.getSpecies(), g.getLinkId());
+                g.setFedCount(g.getFedGoal());
+                com.pryuan.mcslime.entity.slime.GordoSlimeEntity.tickUntilBurst(g);
+            }
+        });
+        if (local == 1260) server.execute(() -> {   // after: the portals (risen ones too), with no Gordo in the way
+            storyFlowState(server.overworld());
+            storyFlowPortals(server.overworld());
+        });
+        java.util.List<Object[]> post = new java.util.ArrayList<>();
+        if (!after.isEmpty()) post.add(after.getFirst());
+        post.addAll(storyFlowPortalShots);
+        for (int d = 0; d < Math.min(3, post.size()); d++) {
+            double[] v = (double[]) post.get(d)[1];
+            boolean gordo = d == 0 && !after.isEmpty();
+            if (local == 1270 + d * 175) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            if (local == 1440 + d * 175) grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
+        }
+        double[] top = storyTop;
+        if (local == 1800 && top != null) setCamera(server, top[0], top[1], top[2], 180.0F, 90.0F);
+        if (local == 1980 && top != null) grab(mc, n + storyName + "_top.png");
+    }
+
+    private static volatile java.util.List<Object[]> storyFlowPortalShots = java.util.List.of();
+
+    /** Close shots of the station's visible portals (each 3 x 3's middle), taken after the burst. */
+    private static void storyFlowPortals(ServerLevel lv) {
+        var bb = storyFlowBox;
+        java.util.List<Object[]> shots = new java.util.ArrayList<>();
+        if (bb != null) for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) || be.isHidden()) continue;
+            if (com.pryuan.mcslime.block.StoryPortalBlock.partAt(lv, p) != com.pryuan.mcslime.block.StoryPortalBlock.Part.CENTER) continue;
+            double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, new double[]{6, 7.5, 5, 4, 3.5}, new double[]{3.0, 4.0, 2.2});
+            McSlimeMod.LOGGER.info("[StoryFlow] portal {} at {} camera {}", be.getLinkId(), p.toShortString(), cam != null);
+            if (cam != null) shots.add(new Object[]{"portal_" + be.getLinkId().substring(be.getLinkId().indexOf(':') + 1), cam});
+        }
+        storyFlowPortalShots = shots;
+    }
+
+    /** Logs the station's portals after the burst: lit cells, hidden cells, barriers left. */
+    private static void storyFlowState(ServerLevel lv) {
+        var bb = storyFlowBox;
+        if (bb == null) return;
+        int lit = 0, dark = 0, hidden = 0, barriers = 0;
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 4, bb.minY() - 2, bb.minZ() - 4, bb.maxX() + 4, bb.maxY() + 2, bb.maxZ() + 4)) {
+            var st = lv.getBlockState(p);
+            if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_BARRIER.get())) barriers++;
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be)) continue;
+            if (be.isHidden()) hidden++;
+            else if (st.getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) lit++;
+            else dark++;
+        }
+        McSlimeMod.LOGGER.info("[StoryFlow] {} after the burst: portal cells lit {} dark {} hidden {}, barriers left {}", storyName, lit, dark, hidden, barriers);
+    }
+
+    /** An open camera spot round (ax, ay, az): rings of radius {@code rs}, {@code up} over the target; least blocked, no leaves near. */
+    private static double[] storyFlowLook(ServerLevel lv, double ax, double ay, double az, double[] rs, double[] ups) {
+        double best = Double.MAX_VALUE;
+        double[] cam = null;
+        for (double r : rs) for (double up : ups) for (int k = 0; k < 24; k++) {
+            double a = k * Math.PI / 12, ex = ax + Math.cos(a) * r, ez = az + Math.sin(a) * r, ey = ay + up;
+            BlockPos q = BlockPos.containing(ex, ey, ez);
+            if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()
+                    || !lv.getBlockState(q.above()).getCollisionShape(lv, q.above()).isEmpty()) continue;
+            double leaves = 0;   // leaves round the camera and along the first half of the look (the user: keep fruit trees out of the shot)
+            for (BlockPos l : BlockPos.betweenClosed(q.offset(-2, -1, -2), q.offset(2, 2, 2))) if (lv.getBlockState(l).is(net.minecraft.tags.BlockTags.LEAVES)) leaves++;
+            for (int f = 1; f <= 6; f++) {
+                double t = f / 12.0;
+                BlockPos m = BlockPos.containing(ex + (ax - ex) * t, ey + (ay - ey) * t, ez + (az - ez) * t);
+                for (BlockPos l : BlockPos.betweenClosed(m.offset(-1, -1, -1), m.offset(1, 1, 1))) if (lv.getBlockState(l).is(net.minecraft.tags.BlockTags.LEAVES)) leaves += 0.5;
+            }
+            double score = storyBlocked(lv, ex, ey, ez, ax, ay, az) * 10 + leaves * 2 + r * 0.05;
+            if (score < best) {
+                best = score;
+                cam = storyLook(ex, ey, ez, ax, ay, az);
+            }
+        }
+        return cam;
+    }
+
+    /** The flow shots for a station: each Gordo (before; shot again after it bursts), each visible portal's middle, each map node. */
+    private static void storyFlowCameras(ServerLevel lv, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
+        storyFlowBox = bb;
+        java.util.List<Object[]> shots = new java.util.ArrayList<>(), after = new java.util.ArrayList<>();
+        var box = net.minecraft.world.phys.AABB.of(bb).inflate(4);
+        for (var g : lv.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box)) {
+            double h = g.getBbHeight();
+            double[] cam = storyFlowLook(lv, g.getX(), g.getY() + h * 0.5, g.getZ(), new double[]{h + 5, h + 7, h + 3}, new double[]{0.6, 2.0});
+            McSlimeMod.LOGGER.info("[StoryFlow] gordo {} at ({}, {}, {}) camera {}", g.getSpecies(), (int) g.getX(), (int) g.getY(), (int) g.getZ(), cam != null);
+            if (cam == null) continue;
+            String name = "gordo_" + g.getSpecies().toString().toLowerCase(java.util.Locale.ROOT);
+            shots.add(new Object[]{name, cam});
+            after.add(new Object[]{name, cam});
+        }
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
+            if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
+            double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, new double[]{6, 7, 5}, new double[]{2.6, 3.6});
+            if (cam != null) shots.add(new Object[]{"node", cam});
+        }
+        storyFlowShots = shots;
+        storyFlowAfter = after;
     }
 
     // Recon: does the Grey Labyrinth dimension generate its six sub-areas? -> MCSLIME_CAPTURE_STAGE=labyrinth_dim
