@@ -172,36 +172,44 @@ public final class TerrainKits {
 
         /**
          * Reskins the rock around a cave in the box [xa, xb] x [ya, yb] x [za, zb]: every solid voxel touching the cave's
-         * air takes {@code skin}'s rock for the way it faces (floor first, then roof, then wall). Only air that has rock
-         * somewhere over it counts, so a skylight shaft's foot and a mouth open to the sky keep the ground's own blocks.
+         * open air takes {@code skin}'s rock for the way it faces (floor first, then roof, then wall). Window-independent:
+         * {@code air} is a pure function of the position, and a neighbour outside the window is read from the raw
+         * terrain column (so two overlapping windows skin the same voxels). Call it before other decorations.
          */
         void skinCave(Sculpt s, int xa, int xb, int za, int zb, int ya, int yb, CaveAir air, CaveSkin skin) {
             xa = Math.max(xa, s.x0); xb = Math.min(xb, s.x1); za = Math.max(za, s.z0); zb = Math.min(zb, s.z1);
             ya = Math.max(ya, 1); yb = Math.min(yb, s.height - 2);
             if (xa > xb || za > zb || ya > yb) return;
-            java.util.Map<Long, Boolean> roofed = new java.util.HashMap<>();
+            java.util.Map<Long, Mat[]> raw = new java.util.HashMap<>();
             for (int x = xa; x <= xb; x++) {
                 for (int z = za; z <= zb; z++) {
                     for (int y = ya; y <= yb; y++) {
                         Mat m = s.get(x, y, z);
                         if (CAVE_SKIP.contains(m)) continue;
-                        CaveFace f = caveOpen(s, air, roofed, x, y + 1, z) ? CaveFace.FLOOR
-                                : caveOpen(s, air, roofed, x, y - 1, z) ? CaveFace.ROOF
-                                : caveOpen(s, air, roofed, x + 1, y, z) || caveOpen(s, air, roofed, x - 1, y, z)
-                                || caveOpen(s, air, roofed, x, y, z + 1) || caveOpen(s, air, roofed, x, y, z - 1) ? CaveFace.WALL : null;
+                        CaveFace f = caveOpen(s, air, raw, x, y + 1, z) ? CaveFace.FLOOR
+                                : caveOpen(s, air, raw, x, y - 1, z) ? CaveFace.ROOF
+                                : caveOpen(s, air, raw, x + 1, y, z) || caveOpen(s, air, raw, x - 1, y, z)
+                                || caveOpen(s, air, raw, x, y, z + 1) || caveOpen(s, air, raw, x, y, z - 1) ? CaveFace.WALL : null;
                         if (f != null) s.set(x, y, z, skin.at(x, y, z, f));
                     }
                 }
             }
         }
 
-        private boolean caveOpen(Sculpt s, CaveAir air, java.util.Map<Long, Boolean> roofed, int x, int y, int z) {
-            if (!s.inside(x, y, z) || s.get(x, y, z) != Mat.AIR || !air.at(x, y, z)) return false;
-            long key = ((long) x << 40) ^ ((long) (y & 0xFFF) << 28) ^ (z & 0xFFFFFFFL);
-            return roofed.computeIfAbsent(key, k -> {
-                for (int yy = y + 1; yy < Math.min(s.height, y + 40); yy++) if (s.get(x, yy, z).solid()) return true;
-                return false;
-            });
+        /** True where (x, y, z) is the cave's open air: in its air and neither rock nor water / lava. */
+        private boolean caveOpen(Sculpt s, CaveAir air, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            if (y < 0 || y >= s.height || !air.at(x, y, z)) return false;
+            Mat m;
+            if (s.inside(x, y, z)) {
+                m = s.get(x, y, z);
+            } else {
+                m = raw.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> {
+                    Mat[] col = new Mat[s.height];
+                    s.evalColumn(x, z, col);
+                    return col;
+                })[y];
+            }
+            return m != null && !m.solid() && !m.fluid();
         }
 
         /**
@@ -227,21 +235,23 @@ public final class TerrainKits {
         }
 
         /**
-         * Hidden light blocks (SR2's caves light softly with no visible source): one in the air under the roof on a
-         * jittered {@code spacing} grid, in the cave's air only.
+         * Hidden light blocks (SR2's caves light softly with no visible source): on a regular {@code spacing} grid,
+         * up to five blocks over the cave's lowest floor in that column (under the roof where it is lower), so every
+         * floor cell is a few blocks from one and nothing stands in a walker's way.
          */
         void lightCave(Sculpt s, int xa, int xb, int za, int zb, int ya, int yb, CaveAir air, int spacing) {
             xa = Math.max(xa, s.x0); xb = Math.min(xb, s.x1); za = Math.max(za, s.z0); zb = Math.min(zb, s.z1);
-            ya = Math.max(ya, 1); yb = Math.min(yb, s.height - 2);
+            ya = Math.max(ya, 1); yb = Math.min(yb, s.height - 3);
             for (int x = xa; x <= xb; x++) {
+                if (Math.floorMod(x, spacing) != spacing / 2) continue;
                 for (int z = za; z <= zb; z++) {
-                    int gx = Math.floorDiv(x, spacing), gz = Math.floorDiv(z, spacing);
-                    if (x != gx * spacing + (int) (hash(0x11C, gx, gz) * spacing) || z != gz * spacing + (int) (hash(0x11D, gx, gz) * spacing)) continue;
-                    for (int y = yb; y >= ya; y--) {
-                        if (s.get(x, y, z) == Mat.AIR && s.get(x, y + 1, z).solid() && air.at(x, y, z)) {
-                            s.set(x, y, z, Mat.CAVE_LIGHT);
-                            break;
-                        }
+                    if (Math.floorMod(z, spacing) != spacing / 2) continue;
+                    for (int y = ya; y <= yb; y++) {
+                        if (s.get(x, y, z) != Mat.AIR || !s.get(x, y - 1, z).solid() || !air.at(x, y, z)) continue;
+                        int ly = y;   // up to 5 over the floor (over a walker's head and the room pieces' headroom)
+                        while (ly < y + 5 && ly + 1 <= yb + 1 && s.get(x, ly + 1, z) == Mat.AIR && air.at(x, ly + 1, z)) ly++;
+                        s.set(x, ly, z, Mat.CAVE_LIGHT);
+                        break;
                     }
                 }
             }
@@ -922,13 +932,26 @@ public final class TerrainKits {
             // skylight shaft; the geyser in the chamber floor throws players ~22 blocks up, out onto the mound top
             for (int[] gr : GROTTOS) {
                 double x = gr[0], z = gr[1], gy = Math.floor(ground(x, z));
-                Shape mound = loaf(x, gy + 3, z, 15, 15, 13, 0.4);
+                Shape mound = grottoMound(gr);
                 s.add(mound, capped(mound, grass, Mat.RF_SOIL, 0.55, this::rock), 3);
                 // broken rock walls (small knobs and a chipped edge), the entrance kept a little smoother so it stays 6 x 7
-                s.carve(Shape.ragged(Shape.wobble(Shape.ellipsoid(x, gy + 5, z, 7, 5, 7), n2, 2.3, 0.9), 0x6E71L, 0.45));
-                s.carve(Shape.ragged(Shape.wobble(Shape.superquadric(x, gy + 3.5, z + 11, 3.0, 3.5, 7, 6, 3, 0, 0), n2, 2.3, 0.4), 0x6E72L, 0.25));
+                for (Shape room : grottoRooms(gr)) s.carve(room);
                 s.carve(Shape.ragged(Shape.wobble(Shape.capsule(x, gy + 8, z, x, gy + 40, z, 2.4, 2.4), n2, 2.3, 0.5), 0x6E73L, 0.35));
             }
+        }
+
+        /** A Gordo geyser grotto's boulder mound. */
+        Shape grottoMound(int[] gr) {
+            double x = gr[0], z = gr[1], gy = Math.floor(ground(x, z));
+            return loaf(x, gy + 3, z, 15, 15, 13, 0.4);
+        }
+
+        /** A Gordo geyser grotto's chamber and its south entrance (the skylight shaft apart). */
+        Shape[] grottoRooms(int[] gr) {
+            double x = gr[0], z = gr[1], gy = Math.floor(ground(x, z));
+            return new Shape[]{
+                    Shape.ragged(Shape.wobble(Shape.ellipsoid(x, gy + 5, z, 7, 5, 7), n2, 2.3, 0.9), 0x6E71L, 0.45),
+                    Shape.ragged(Shape.wobble(Shape.superquadric(x, gy + 3.5, z + 11, 3.0, 3.5, 7, 6, 3, 0, 0), n2, 2.3, 0.4), 0x6E72L, 0.25)};
         }
 
         /** The spawn plateau's rim: a ring of low loaf boulders with two gaps and three portal niches facing the centre. */
@@ -977,11 +1000,13 @@ public final class TerrainKits {
             // the Gordo geyser grottos' chamber and entrance in SR2 cave rock (the skylight shaft's foot stays as it is)
             for (int[] gr : GROTTOS) {
                 int gx = gr[0], gz = gr[1], gy = (int) Math.floor(ground(gx, gz));
-                skinCave(s, gx - 11, gx + 11, gz - 11, gz + 21, gy - 1, gy + 13, (x, y, z) -> {
-                    double ex = (x + 0.5 - gx) / 9.5, ey = (y + 0.5 - gy - 5) / 7.0, ez = (z + 0.5 - gz) / 9.5;
-                    return ex * ex + ey * ey + ez * ez < 1 || Math.abs(x + 0.5 - gx) < 6 && z > gz && z < gz + 20 && y < gy + 9;
-                }, this::sr2Cave);
-                lightCave(s, gx - 8, gx + 8, gz - 8, gz + 8, gy + 1, gy + 11, (x, y, z) -> Math.hypot(x + 0.5 - gx, z + 0.5 - gz) > 2.5, 6);
+                Shape[] rooms = grottoRooms(gr);
+                Shape mound = grottoMound(gr);
+                // the rooms' air under the mound (not the open air the entrance reaches past the mound's foot)
+                CaveAir in = (x, y, z) -> mound.dist(x + 0.5, y + 2.5, z + 0.5) < 0
+                        && (rooms[0].dist(x + 0.5, y + 0.5, z + 0.5) < 0 || rooms[1].dist(x + 0.5, y + 0.5, z + 0.5) < 0);
+                skinCave(s, gx - 11, gx + 11, gz - 11, gz + 21, gy - 1, gy + 13, in, this::sr2Cave);
+                lightCave(s, gx - 8, gx + 8, gz - 8, gz + 8, gy + 1, gy + 11, (x, y, z) -> in.at(x, y, z) && Math.hypot(x + 0.5 - gx, z + 0.5 - gz) > 2.5, 5);
             }
             // fruit trees in groves (not evenly scattered), never on the routes or the plateau
             trees(s, 12, 21, 0.6, Mat.GRASS, (sc, r, x, y, z) -> {
@@ -1909,10 +1934,10 @@ public final class TerrainKits {
                 skinCave(s, vx - r, vx + r, vz - VAULT_FACE - 4, vz + r, vaultFloor - 1, vaultFloor + 13,
                         (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, this::sr2Cave);
                 lightCave(s, vx - r, vx + r, vz - VAULT_FACE + 2, vz + r, vaultFloor + 1, vaultFloor + 12,
-                        (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, 7);
+                        (x, y, z) -> vaultVolume(x, y, z) == Mat.AIR, 4);
             }
             java.util.Map<Long, Double> tops = new java.util.HashMap<>();
-            skinCave(s, s.x0, s.x1, s.z0, s.z1, base, base + 10, (x, y, z) -> wallCave(x, y, z,
+            skinCave(s, s.x0, s.x1, s.z0, s.z1, base, base + 10, (x, y, z) -> y > base + 1 && wallCave(x, y, z,
                     tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z))),
                     (x, y, z, f) -> volcanoFn == null || volcano(x, z) > 0.5 ? evCave(x, y, z, f) : sr2Cave(x, y, z, f));
         }
@@ -3293,6 +3318,11 @@ public final class TerrainKits {
 
         @Override
         void decorate(Sculpt s) {
+            // every underground hollow (the caves, their side pockets and breakthroughs) in SR2 cave rock, before
+            // anything else stands in it (the caves' own dressing below then adds its shrooms)
+            java.util.Map<Long, Double> tops = new java.util.HashMap<>();
+            CaveAir underground = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)) - 1.5;
+            if (ROUTE_A) skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, this::sr2Cave);
 
             if (!Double.isNaN(heartX)) {
                 if (Math.abs(heartX - (s.x0 + s.x1) * 0.5) < 60 && Math.abs(heartZ - (s.z0 + s.z1) * 0.5) < 60) {
@@ -3304,11 +3334,7 @@ public final class TerrainKits {
                 mangroves(s);
                 if (laid) caveDress(s);
                 gordoCavesDress(s);
-                // any underground air the caves' own shapes miss (side pockets, breakthroughs) in the same SR2 rock
-                java.util.Map<Long, Double> tops = new java.util.HashMap<>();
-                CaveAir under = (x, y, z) -> y < tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)) - 1.5;
-                skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, under, this::sr2Cave);
-                lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, under, 8);   // the glow shrooms alone left them dark
+                lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, underground, 8);   // the glow shrooms alone left them dark
             }
             // puffball trees and mint mango trees
             puffballs(s, Mat.SS_PINK_GRASS);
