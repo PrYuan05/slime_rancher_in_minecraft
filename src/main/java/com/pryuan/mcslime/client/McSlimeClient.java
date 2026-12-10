@@ -306,6 +306,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.render.IncineratorRenderer::new
         );
         event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_DOOR.get(),
+                com.pryuan.mcslime.client.render.PlortDoorRenderer::new
+        );
+        event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.TREASURE_POD.get(),
                 com.pryuan.mcslime.client.render.TreasurePodRenderer::new
         );

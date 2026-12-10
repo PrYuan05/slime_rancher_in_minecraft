@@ -250,6 +250,8 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("plort_statue", com.pryuan.mcslime.block.PlortStatueBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.PlortDoorBlock> PLORT_DOOR =
             BLOCKS.registerBlock("plort_door", com.pryuan.mcslime.block.PlortDoorBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.PlortDoorPartBlock> PLORT_DOOR_PART =
+            BLOCKS.registerBlock("plort_door_part", com.pryuan.mcslime.block.PlortDoorPartBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.GeyserBlock> GEYSER =
             BLOCKS.registerBlock("geyser", com.pryuan.mcslime.block.GeyserBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.AuroraBridgeBlock> AURORA_BRIDGE =

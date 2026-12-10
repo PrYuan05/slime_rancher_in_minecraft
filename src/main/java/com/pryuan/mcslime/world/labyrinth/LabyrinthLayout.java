@@ -1012,10 +1012,9 @@ public final class LabyrinthLayout {
                 mechs.add(new Mech(p2[0], F + 2, p2[1], MechKind.PROJECTOR, plusP, gate, 0, plusP.opposite()));
                 mech(o[0], F + 2, o[1], MechKind.ORB, Dir.NORTH, gate);
                 Dir axis = plusP;   // the door plane runs along p
-                for (int q = 7; q <= 8; q++) for (int p = -1; p <= 1; p++) for (int h = 1; h <= 3; h++) {
-                    int[] d = at.apply(p, q);
-                    mech(d[0], F + h, d[1], MechKind.PLORT_DOOR, axis, gate);
-                }
+                // one 3 x 3 slab (its bottom-centre controller places the other cells) in the doorway's inner layer
+                int[] d = at.apply(0, 8);
+                mech(d[0], F + 1, d[1], MechKind.PLORT_DOOR, axis, gate);
                 int[] pod = at.apply(0, 10);
                 mech(pod[0], F + 1, pod[1], MechKind.TREASURE_POD, towardDoor, "");
             }

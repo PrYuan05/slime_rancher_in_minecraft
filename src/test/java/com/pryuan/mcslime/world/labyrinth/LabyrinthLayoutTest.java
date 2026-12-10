@@ -166,7 +166,7 @@ class LabyrinthLayoutTest {
         assertEquals(Set.of(LabyrinthLayout.SKY_BEAM_GATE, LabyrinthLayout.TERRARIUM_BEAM_GATE), byGate.keySet());
         for (var e : byGate.entrySet()) {
             List<Mech> ms = e.getValue();
-            assertEquals(18, ms.stream().filter(m -> m.kind() == MechKind.PLORT_DOOR).count(), "plort doors for " + e.getKey());
+            assertEquals(1, ms.stream().filter(m -> m.kind() == MechKind.PLORT_DOOR).count(), "one 3 x 3 plort door slab for " + e.getKey());
             assertFalse(trace(ms, false), e.getKey() + " must not start solved");
             assertTrue(trace(ms, true), e.getKey() + " beam cannot reach its orb when solved");
             for (Mech m : ms) for (int dy = 1; dy <= 2; dy++)

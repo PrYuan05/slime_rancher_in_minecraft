@@ -710,6 +710,8 @@ public final class StoryStructureBuilder implements DataProvider {
         CompoundTag t = new CompoundTag();
         t.putString("id", "mcslime:plort_door");
         t.putString("GateId", gateId);
+        t.putInt("Width", com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE);    // SR2's 4.8 m square slab
+        t.putInt("Height", com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE);
         return t;
     }
 
