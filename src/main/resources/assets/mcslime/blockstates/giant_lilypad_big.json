@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "corner=0,rot=0": {
+      "model": "mcslime:block/giant_lilypad_big_q0"
+    },
+    "corner=0,rot=1": {
+      "model": "mcslime:block/giant_lilypad_big_q2",
+      "y": 90
+    },
+    "corner=0,rot=2": {
+      "model": "mcslime:block/giant_lilypad_big_q3",
+      "y": 180
+    },
+    "corner=0,rot=3": {
+      "model": "mcslime:block/giant_lilypad_big_q1",
+      "y": 270
+    },
+    "corner=1,rot=0": {
+      "model": "mcslime:block/giant_lilypad_big_q1"
+    },
+    "corner=1,rot=1": {
+      "model": "mcslime:block/giant_lilypad_big_q0",
+      "y": 90
+    },
+    "corner=1,rot=2": {
+      "model": "mcslime:block/giant_lilypad_big_q2",
+      "y": 180
+    },
+    "corner=1,rot=3": {
+      "model": "mcslime:block/giant_lilypad_big_q3",
+      "y": 270
+    },
+    "corner=2,rot=0": {
+      "model": "mcslime:block/giant_lilypad_big_q2"
+    },
+    "corner=2,rot=1": {
+      "model": "mcslime:block/giant_lilypad_big_q3",
+      "y": 90
+    },
+    "corner=2,rot=2": {
+      "model": "mcslime:block/giant_lilypad_big_q1",
+      "y": 180
+    },
+    "corner=2,rot=3": {
+      "model": "mcslime:block/giant_lilypad_big_q0",
+      "y": 270
+    },
+    "corner=3,rot=0": {
+      "model": "mcslime:block/giant_lilypad_big_q3"
+    },
+    "corner=3,rot=1": {
+      "model": "mcslime:block/giant_lilypad_big_q1",
+      "y": 90
+    },
+    "corner=3,rot=2": {
+      "model": "mcslime:block/giant_lilypad_big_q0",
+      "y": 180
+    },
+    "corner=3,rot=3": {
+      "model": "mcslime:block/giant_lilypad_big_q2",
+      "y": 270
+    }
+  }
+}

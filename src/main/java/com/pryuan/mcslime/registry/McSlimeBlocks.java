@@ -336,9 +336,16 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> EMBER_SPIKE_FLOWER =
             BLOCKS.registerSimpleBlock("ember_spike_flower",
                     p -> p.mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(s -> 5));
+    /** SR2's round lily pad, flat on the water like the vanilla one (it used to be a full cube). */
     public static final DeferredBlock<Block> GIANT_LILYPAD =
-            BLOCKS.registerSimpleBlock("giant_lilypad",
-                    p -> p.mapColor(MapColor.PLANT).strength(0.4F).sound(SoundType.LILY_PAD));
+            BLOCKS.<Block>registerBlock("giant_lilypad", net.minecraft.world.level.block.LilyPadBlock::new,
+                    p -> p.mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    /** One quarter of the 2×2 big lily pad (worldgen only; drops a giant lily pad). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.GiantLilypadBigBlock> GIANT_LILYPAD_BIG =
+            BLOCKS.registerBlock("giant_lilypad_big", com.pryuan.mcslime.block.GiantLilypadBigBlock::new,
+                    p -> p.mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
 
     // M3 Grey Labyrinth Gray-to-Gilded Stone Bricks & Void Crack (Unmineable)
     public static final DeferredBlock<Block> LABYRINTH_DARK_BRICK =

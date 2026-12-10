@@ -3104,7 +3104,20 @@ public final class TerrainKits {
                 });
             }
 
-            // lily pads, flowers and grass
+            // lily pads, flowers and grass: a few SR2 big 2×2 pads on open water, then the single pads
+            Mat[] bigPad = {Mat.LILY_PAD_BIG_NW, Mat.LILY_PAD_BIG_NE, Mat.LILY_PAD_BIG_SW, Mat.LILY_PAD_BIG_SE};
+            for (int x = s.x0; x < s.x1; x++) {
+                for (int z = s.z0; z < s.z1; z++) {
+                    if (hash(56, x, z) >= 0.025) continue;
+                    boolean open = true;
+                    for (int c = 0; c < 4 && open; c++) {
+                        int xx = x + (c & 1), zz = z + (c >> 1);
+                        open = s.get(xx, sea, zz) == Mat.WATER && s.get(xx, sea + 1, zz) == Mat.AIR;
+                    }
+                    if (!open) continue;
+                    for (int c = 0; c < 4; c++) s.set(x + (c & 1), sea + 1, z + (c >> 1), bigPad[c]);
+                }
+            }
             for (int x = s.x0; x <= s.x1; x++) {
                 for (int z = s.z0; z <= s.z1; z++) {
                     if (s.get(x, sea, z) == Mat.WATER && s.get(x, sea + 1, z) == Mat.AIR && hash(55, x, z) < 0.07) {

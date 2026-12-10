@@ -170,6 +170,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
@@ -298,6 +300,8 @@ public final class StageCaptureHelper {
             tickStageNodes(mc, server, t);
         } else if ("review_nodes_ground".equals(CAPTURE_STAGE)) {
             tickStageNodesGround(mc, server, t);     // terrain session: SR2-sized nodes tinted by the ground under them
+        } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
+            tickStageLilypads(mc, server, t);        // terrain session: flat SR2 lily pads, 4 kinds and the 2×2 big pad
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -6545,6 +6549,59 @@ public final class StageCaptureHelper {
         var H = com.pryuan.mcslime.block.ResourceNodeBlock.HALF;
         lv.setBlock(p, st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
         lv.setBlock(p.above(), st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+    }
+
+    // 地形 session：巨型睡蓮葉（MCSLIME_CAPTURE_STAGE=review_lilypads）。
+    // 一片 21×13 的水池，四周鋪星光粉草：前排 4 片 2×2 大葉（轉 0/90/180/270 度），後面散放小葉，
+    // 右邊放一片原版睡蓮葉對照。機位：斜看、正上方、貼水面平視、大葉近拍。
+    private static void tickStageLilypads(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var grass = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("starlight_pink_grass")).defaultBlockState();
+                var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+                var sand = net.minecraft.world.level.block.Blocks.SAND.defaultBlockState();
+                for (int x = -13; x <= 13; x++) for (int z = -7; z <= 9; z++) {
+                    boolean pool = x >= -10 && x <= 10 && z >= -4 && z <= 8;
+                    lv.setBlock(new BlockPos(x, g - 1, z), pool ? water : grass, 3);
+                    lv.setBlock(new BlockPos(x, g - 2, z), pool ? water : grass, 3);
+                    lv.setBlock(new BlockPos(x, g - 3, z), sand, 3);
+                }
+                var big = com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState();
+                var C = com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER;
+                var Rt = com.pryuan.mcslime.block.GiantLilypadBigBlock.ROT;
+                for (int r = 0; r < 4; r++) {
+                    int x0 = -9 + r * 5;
+                    for (int c = 0; c < 4; c++) {
+                        lv.setBlock(new BlockPos(x0 + (c & 1), g, 4 + (c >> 1)), big.setValue(C, c).setValue(Rt, r), 2);
+                    }
+                }
+                var small = com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_LILYPAD.get().defaultBlockState();
+                int[][] spots = {{-9, -3}, {-7, -2}, {-5, -3}, {-3, -1}, {-1, -3}, {1, -2}, {3, -3}, {5, -1}, {7, -3},
+                        {-8, 0}, {-6, 1}, {-4, 0}, {-2, 1}, {0, 0}, {2, 1}, {4, 0}, {6, 1}, {8, 0}, {9, 2}};
+                for (int[] sp : spots) lv.setBlock(new BlockPos(sp[0], g, sp[1]), small, 2);
+                lv.setBlock(new BlockPos(9, g, -2), net.minecraft.world.level.block.Blocks.LILY_PAD.defaultBlockState(), 2);
+            });
+            setCamera(server, 0.5, gy + 7.0, 15.0, 180.0F, 32.0F);
+        } else if (t == 70) {
+            grab(mc, "lilypads_01_overview.png");
+            setCamera(server, 0.5, gy + 15.0, 2.5, 180.0F, 89.0F);
+        } else if (t == 94) {
+            grab(mc, "lilypads_02_top_down.png");
+            setCamera(server, 0.5, gy + 0.35, 12.0, 180.0F, 4.0F);
+        } else if (t == 118) {
+            grab(mc, "lilypads_03_water_eye.png");
+            setCamera(server, -6.0, gy + 4.0, 9.5, 180.0F, 40.0F);
+        } else if (t == 142) {
+            grab(mc, "lilypads_04_big_close.png");
+            setCamera(server, 4.0, gy + 3.2, 3.5, 200.0F, 45.0F);
+        } else if (t == 166) {
+            grab(mc, "lilypads_05_small_close.png");
+            mc.stop();
+        }
     }
 
     private static void tickStageNodesGround(Minecraft mc, IntegratedServer server, int t) {
