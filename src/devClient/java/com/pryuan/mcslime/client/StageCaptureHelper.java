@@ -176,6 +176,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioMount(server));
             } else if ("review_garden".equals(CAPTURE_STAGE) || "review_harvester".equals(CAPTURE_STAGE) || "review_scarecrow".equals(CAPTURE_STAGE)) {
@@ -316,6 +318,8 @@ public final class StageCaptureHelper {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
             tickStageRingtail(mc, server, t);
+        } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
+            tickStagePlortStatues(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
             tickStageNewSlimes(mc, server, t);
         } else if ("audit_all".equals(CAPTURE_STAGE)) {
@@ -7776,6 +7780,44 @@ public final class StageCaptureHelper {
             grab(mc, "nodes_ground_13_mineral_west_side.png");
         } else if (t == 366) {
             mc.stop();
+        }
+    }
+
+    // terrain session: plort statues shaped like the slime whose plort opens them; front row waits (stone), the
+    // vault's three in the back row are fed (awake), -Dmcslime.captureStage=review_plort_statues
+    private static void tickStagePlortStatues(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                String[] idle = {"boom", "tabby", "batty", "pink", "rock", "honey", "crystal", "phosphor"};
+                String[] fed = {"boom", "tabby", "batty"};
+                for (int i = 0; i < idle.length; i++) plortStatue(level, new BlockPos(-7 + 2 * i, groundY, 0), idle[i], false);
+                for (int i = 0; i < fed.length; i++) plortStatue(level, new BlockPos(-2 + 2 * i, groundY, -3), fed[i], true);
+            });
+            setCamera(server, 0.5, gy + 2.2, 7.5, 180.0F, 14.0F);
+        } else if (t == 40) {
+            grab(mc, "plort_statues_row.png");
+            setCamera(server, -4.0, gy + 1.5, 2.8, 180.0F, 24.0F);
+        } else if (t == 56) {
+            grab(mc, "plort_statues_close.png");
+            setCamera(server, 0.5, gy + 1.6, 0.2, 180.0F, 32.0F);
+        } else if (t == 72) {
+            grab(mc, "plort_statues_fed.png");
+        } else if (t == 80) {
+            mc.stop();
+        }
+    }
+
+    private static void plortStatue(net.minecraft.server.level.ServerLevel level, BlockPos pos, String species, boolean fed) {
+        var block = com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_STATUE.get();
+        level.setBlock(pos, block.defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                .setValue(com.pryuan.mcslime.block.PlortStatueBlock.ACTIVATED, fed), 3);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity be) {
+            be.configure(species, "gate:capture_" + species, species, java.util.Set.of(species));
+            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
     }
 }

@@ -337,6 +337,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL.get(),
                 com.pryuan.mcslime.client.render.StoryPortalRenderer::new
         );
+        // the plort statue's slime: a stone likeness of the slime whose plort opens it (terrain session, 2026-12-10)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_STATUE.get(),
+                com.pryuan.mcslime.client.render.PlortStatueRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

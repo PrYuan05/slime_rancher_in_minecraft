@@ -123,6 +123,8 @@ public final class SlimeTraitMeshes {
     public static int nextTangleBud = 0;
     /** 0..1 stone coat of the Ringtail about to be drawn (render thread only): its ears and tail turn to stone with its body. */
     public static float nextStoneCoat = 0.0F;
+    /** Set right before {@link #submitAll} to draw the traits as a carved stone statue (render thread only): 1 = all stone. */
+    public static float nextStatue = 0.0F;
     private static final float[] STONE_MAIN = rgb(0x787A7E), STONE_LIGHT = rgb(0x909296), STONE_DARK = rgb(0x5D5F64);
 
     public static void submitAll(SubmitNodeCollector collector, PoseStack poseStack,
@@ -157,6 +159,8 @@ public final class SlimeTraitMeshes {
         nextTangleBud = 0;
         final float stone = Math.min(1.0F, nextStoneCoat * nextStoneCoat * 1.15F);   // same curve as the body's stone coat
         nextStoneCoat = 0.0F;
+        final float statue = nextStatue;
+        nextStatue = 0.0F;
         boolean isLargo = secondary != null && secondary != primary;
         boolean hasTabby    = primary == SlimeSpecies.TABBY    || secondary == SlimeSpecies.TABBY;
         boolean hasRock     = primary == SlimeSpecies.ROCK     || secondary == SlimeSpecies.ROCK;
@@ -205,12 +209,12 @@ public final class SlimeTraitMeshes {
 
         // 0. 內部多彩多面體核心（order 0，位於 order 1 半透明玻璃外殼內部）
         if (hasMosaic) {
-            collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+            geo(collector.order(0), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitMosaicInnerPolyhedron(pose, vc, shellP, animSec, LightCoordsUtil.FULL_BRIGHT, overlay));
         }
 
         // 1. 不透明剛體飾件（order 2，與蜂巢冠同層）
-        collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+        geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                 (pose, vc) -> {
                     // EARS 槽位優先序：Cotton > Batty > Hunter > Tabby > Ringtail（SHAPE_WIN_TINT_LOSE）
                     if (hasCotton) {
@@ -327,18 +331,18 @@ public final class SlimeTraitMeshes {
         // 2. 自發光剛體件（Phosphor 觸角球 / Angler 燈籠頭，FULL_BRIGHT）
         if (hasPhosphor && !hasFlutter) {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;
-            collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorAntennaeBulbs(pose, vc, shellP, antAz, animSec, glowLight, overlay));
         }
         if (hasAngler) {
             int glowLight = LightCoordsUtil.FULL_BRIGHT;
-            collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
+            geo(collector.order(2), statue, poseStack, RenderTypes.entityCutout(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitAnglerLureLantern(pose, vc, shellP, animSec, glowLight, overlay));
         }
 
         // 3. 半透明層（order 3）：翅膀 ＋ 半透明虹彩水晶簇 ＋ Quantum 量子幻影分身
         if (hasCrystal) {
-            collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> {
                         emitCrystalCrown(pose, vc, shellP, hasHoney || hasAngler, hasRock, bodyLight, overlay);
                         emitCrystalBaseShards(pose, vc, shellP, bodyLight, overlay);
@@ -349,27 +353,27 @@ public final class SlimeTraitMeshes {
             float[] wingOuter = (isLargo && other != null) ? speciesMainRgb(other, FLUT_OUTER) : FLUT_OUTER;
             float[] wingInner = (isLargo && other != null) ? lighten(wingOuter, 0.35f) : FLUT_INNER;
             final float freq = flutWingFreq;
-            collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitFlutterWings(pose, vc, shellP, animSec, freq, wingOuter, wingInner, FLUT_VEIN, bodyLight, overlay));
         } else if (hasBatty) {
             float[] wingCol = isLargo ? darken(speciesMainRgb(primary, BATTY_MAIN), 0.72f) : BATTY_WING;
             final float freq = batWingFreq;
-            collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitBattyWings(pose, vc, shellP, animSec, freq, wingCol, BATTY_BONE, bodyLight, overlay));
         } else if (hasPhosphor) {
             final float freq = phosWingFreq;
-            collector.order(3).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
+            geo(collector.order(3), statue, poseStack, RenderTypes.entityTranslucent(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorWings(pose, vc, shellP, animSec, freq, bodyLight, overlay));
         }
         if (hasSloomber) {
-            collector.order(4).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SLOOMBER_CLOUD_TEX),
+            geo(collector.order(4), statue, poseStack, RenderTypes.entityTranslucent(SLOOMBER_CLOUD_TEX),
                     (pose, vc) -> emitSloomberCloudSkirt(pose, vc, shellP, animSec, bodyLight, overlay));
         }
 
         // 3b. Phosphor 肚子內部發光（畫在表層，order 2 先畫，臉部貼花 order 3 會蓋在上面，不遮嘴）
         if (hasPhosphor) {
             final float bellyA = isNight ? 1.0f : 0.85f;
-            collector.order(2).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+            geo(collector.order(2), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                     (pose, vc) -> emitPhosphorBellyGlow(pose, vc, shellP, animSec, bellyA));
         }
 
@@ -378,7 +382,7 @@ public final class SlimeTraitMeshes {
                 || hasFire || hasQuantum || hasDervish || hasMosaic || hasYolky || hasTwin || hasSloomber || hasHyper) {
             float glowAlpha = isNight ? 0.84f : 0.56f;
             boolean drawPhosBulbs = hasPhosphor && !hasFlutter;
-            collector.order(14).submitCustomGeometry(poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
+            geo(collector.order(14), statue, poseStack, RenderTypes.eyes(SlimeBodyMesh.WHITE),
                     (pose, vc) -> {
                         if (hasPhosphor) {
                             if (drawPhosBulbs) {
@@ -2641,6 +2645,13 @@ public final class SlimeTraitMeshes {
 
     private static float[] rgb(int hex) {
         return new float[]{((hex >> 16) & 0xFF) / 255f, ((hex >> 8) & 0xFF) / 255f, (hex & 0xFF) / 255f};
+    }
+
+    /** Submits trait geometry, carved in stone when {@code statue} > 0 (a plort statue of the species). */
+    private static void geo(net.minecraft.client.renderer.OrderedSubmitNodeCollector c, float statue, PoseStack poseStack,
+                            net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer r) {
+        if (statue <= 0) c.submitCustomGeometry(poseStack, type, r);
+        else c.submitCustomGeometry(poseStack, type, (pose, vc) -> r.render(pose, new StoneTintConsumer(vc, 1 - statue)));
     }
 
     private static float[] mix(float[] a, float[] b, float t) {
