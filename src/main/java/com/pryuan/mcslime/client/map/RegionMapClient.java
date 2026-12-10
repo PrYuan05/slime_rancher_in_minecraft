@@ -358,6 +358,33 @@ public final class RegionMapClient {
         return null;
     }
 
+    // ------------------------------------------------------------------ open water beyond the map's edge
+
+    /** Tiles of open sea (island) and cloud void (labyrinth), wave-for-wave the same as the maps' own water. */
+    public static final Identifier SEA_TILE = McSlimeMod.id("dynamic/region_map/sea_tile");
+    public static final Identifier VOID_TILE = McSlimeMod.id("dynamic/region_map/void_tile");
+    /** Tile sizes in map texels: whole periods of the sine (30 / 26) and of the stripe spacing (14 / 12). */
+    public static final int SEA_TW = 120, SEA_TH = 70, VOID_TW = 104, VOID_TH = 60;
+    private static boolean tilesMade;
+
+    public static void ensureTiles() {
+        if (tilesMade) return;
+        tilesMade = true;
+        NativeImage sea = new NativeImage(SEA_TW, SEA_TH, false);
+        for (int v = 0; v < SEA_TH; v++) for (int u = 0; u < SEA_TW; u++) {
+            double w = v + 2.6 * Math.sin(u * (2 * Math.PI / 30.0));
+            sea.setPixel(u, v, 0xFF000000 | (Math.floorMod((int) Math.floor(w), 14) < 2 ? SEA_WAVE : SEA));
+        }
+        NativeImage vd = new NativeImage(VOID_TW, VOID_TH, false);
+        for (int v = 0; v < VOID_TH; v++) for (int u = 0; u < VOID_TW; u++) {
+            double w = v + 2.2 * Math.sin(u * (2 * Math.PI / 26.0));
+            vd.setPixel(u, v, 0xFF000000 | (Math.floorMod((int) Math.floor(w), 12) < 2 ? LAB_VOID_WAVE : LAB_VOID));
+        }
+        var tm = Minecraft.getInstance().getTextureManager();
+        tm.register(SEA_TILE, new DynamicTexture(SEA_TILE::toString, sea));
+        tm.register(VOID_TILE, new DynamicTexture(VOID_TILE::toString, vd));
+    }
+
     private static long hash(long x) {
         x ^= x >>> 33;
         x *= 0xff51afd7ed558ccdL;

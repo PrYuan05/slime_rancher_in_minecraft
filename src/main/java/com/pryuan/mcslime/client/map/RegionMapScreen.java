@@ -121,6 +121,7 @@ public class RegionMapScreen extends Screen {
         gui.fill(vx0 + 3, vy0 + 3, vx1 - 3, vy1 - 3, 0xFF1B5A84);
         gui.enableScissor(vx0 + 3, vy0 + 3, vx1 - 3, vy1 - 3);
         if (ready) {
+            drawOpenWater(gui);
             int x0 = (int) Math.round(sx(0)), y0 = (int) Math.round(sy(0));
             int x1 = (int) Math.round(sx(mapSize())), y1 = (int) Math.round(sy(mapSize()));
             gui.blit(labyrinth ? RegionMapClient.LABYRINTH_TEX : RegionMapClient.ISLAND_TEX, x0, y0, x1, y1, 0.0F, 1.0F, 0.0F, 1.0F);
@@ -301,6 +302,24 @@ public class RegionMapScreen extends Screen {
                 gui.fill(Math.min(cx, cx - sxn * l), cy - (syn > 0 ? 1 : 0), Math.max(cx, cx - sxn * l) + 1, cy + (syn > 0 ? 1 : 2), WHITE);
                 gui.fill(cx - (sxn > 0 ? 1 : 0), Math.min(cy, cy - syn * l), cx + (sxn > 0 ? 1 : 2), Math.max(cy, cy - syn * l) + 1, WHITE);
             }
+        }
+    }
+
+    /** The sea (or the labyrinth's cloud void) past the map's edge, tiled in step with the map's own waves. */
+    private void drawOpenWater(GuiGraphicsExtractor gui) {
+        RegionMapClient.ensureTiles();
+        double perUnit = labyrinth ? 1 : RegionMapClient.UP;   // map texels per map unit
+        int tw = labyrinth ? RegionMapClient.VOID_TW : RegionMapClient.SEA_TW, th = labyrinth ? RegionMapClient.VOID_TH : RegionMapClient.SEA_TH;
+        double sw = tw / perUnit * zoom, sh = th / perUnit * zoom;
+        if (sw < 2 || sh < 2) return;
+        double ox = sx(0), oy = sy(0);
+        int i0 = (int) Math.floor((vx0 - ox) / sw), i1 = (int) Math.ceil((vx1 - ox) / sw);
+        int j0 = (int) Math.floor((vy0 - oy) / sh), j1 = (int) Math.ceil((vy1 - oy) / sh);
+        Identifier tex = labyrinth ? RegionMapClient.VOID_TILE : RegionMapClient.SEA_TILE;
+        for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) {
+            int x0 = (int) Math.round(ox + i * sw), x1 = (int) Math.round(ox + (i + 1) * sw);
+            int y0 = (int) Math.round(oy + j * sh), y1 = (int) Math.round(oy + (j + 1) * sh);
+            gui.blit(tex, x0, y0, x1, y1, 0.0F, 1.0F, 0.0F, 1.0F);
         }
     }
 
