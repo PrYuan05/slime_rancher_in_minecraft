@@ -96,12 +96,15 @@ class EmberPowderfallRouteATest {
     }
 
     @Test
-    void theCaveIsLitByShroomlightInItsRoofAndWalls() {
+    void theCaveIsLitByHiddenLightsUnderItsRoof() {
+        // SR2-style soft light with no visible source: invisible light blocks (level 11) under the roof, no glowing
+        // blocks scattered over the rock (the cave rock review: "不要把整格發光方塊散在牆上")
         java.util.List<int[]> lights = new java.util.ArrayList<>();
         for (int dx = -40; dx <= 40; dx++)
             for (int dz = -EmberValley.VAULT_FACE - 2; dz <= 40; dz++)
                 for (int y = F; y <= F + 12; y++)
-                    if (at(dx, y, dz) == Mat.SHROOMLIGHT) lights.add(new int[]{dx, y, dz});
+                    if (at(dx, y, dz) == Mat.CAVE_LIGHT) lights.add(new int[]{dx, y, dz});
+                    else assertTrue(at(dx, y, dz) != Mat.SHROOMLIGHT, "a glow block is scattered in the vault cave");
         int floor = 0, lit = 0, worst = 0;
         for (int dx = -30; dx <= 30; dx++) {
             for (int dz = -EmberValley.VAULT_FACE; dz <= 30; dz++) {
@@ -117,10 +120,10 @@ class EmberPowderfallRouteATest {
                 }
             }
         }
-        System.out.println("vault cave: " + lights.size() + " shroomlights, " + lit + "/" + floor + " floor cells within 10, worst " + worst);
-        assertTrue(lights.size() >= 40, "only " + lights.size() + " lights in the cave");
+        System.out.println("vault cave: " + lights.size() + " hidden lights, " + lit + "/" + floor + " floor cells within 10, worst " + worst);
+        assertTrue(lights.size() >= 8, "only " + lights.size() + " lights in the cave");
         assertTrue(lit >= floor * 0.9, "only " + lit + " of " + floor + " cave floor cells within 10 of a light");
-        assertTrue(worst <= 13, "a cave floor cell is " + worst + " from the nearest light");
+        assertTrue(worst <= 11, "a cave floor cell is " + worst + " from the nearest light (level 11: dark past 11)");
     }
 
     @Test

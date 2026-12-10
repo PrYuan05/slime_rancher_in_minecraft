@@ -634,6 +634,23 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(1.25F, 4.2F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SS_CAVE_ROCK = BLOCKS.registerSimpleBlock("ss_cave_rock",
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    // SR2 cave rock, shared by every cave in the mod (paint_sr2_cave_rock.py)
+    public static final DeferredBlock<Block> SR2_CAVE_WALL = BLOCKS.registerSimpleBlock("sr2_cave_wall",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_CAVE_FLOOR = BLOCKS.registerSimpleBlock("sr2_cave_floor",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_CAVE_ROOF = BLOCKS.registerSimpleBlock("sr2_cave_roof",
+            p -> p.mapColor(MapColor.COLOR_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EV_CAVE_PLATE_ROCK = BLOCKS.registerSimpleBlock("ev_cave_plate_rock",
+            p -> p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> PB_CAVE_ICE_ROCK = BLOCKS.registerSimpleBlock("pb_cave_ice_rock",
+            p -> p.mapColor(MapColor.ICE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> EV_CAVE_LAVA_SEAM = BLOCKS.registerSimpleBlock("ev_cave_lava_seam",
+            p -> p.mapColor(MapColor.COLOR_RED).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().lightLevel(st -> 9));
+    public static final DeferredBlock<Block> EV_CAVE_LAVA_SEAM_VERTICAL = BLOCKS.registerSimpleBlock("ev_cave_lava_seam_vertical",
+            p -> p.mapColor(MapColor.COLOR_RED).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().lightLevel(st -> 9));
+    public static final DeferredBlock<Block> EV_CAVE_LAVA_SEAM_CROSS = BLOCKS.registerSimpleBlock("ev_cave_lava_seam_cross",
+            p -> p.mapColor(MapColor.COLOR_RED).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().lightLevel(st -> 9));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> RF_GLOW_VINE =
             BLOCKS.registerBlock("rf_glow_vine", p -> new com.pryuan.mcslime.block.GlowVineBlock(
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)

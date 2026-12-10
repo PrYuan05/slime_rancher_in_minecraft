@@ -237,6 +237,15 @@ public final class TerrainKitBuilder {
         m.put(Mat.SS_SANDSTONE_AMBER, McSlimeBlocks.SS_SANDSTONE_AMBER.get().defaultBlockState());
         m.put(Mat.SS_SANDSTONE_ROSE, McSlimeBlocks.SS_SANDSTONE_ROSE.get().defaultBlockState());
         m.put(Mat.SS_CAVE_ROCK, McSlimeBlocks.SS_CAVE_ROCK.get().defaultBlockState());
+        m.put(Mat.CAVE_WALL, McSlimeBlocks.SR2_CAVE_WALL.get().defaultBlockState());
+        m.put(Mat.CAVE_FLOOR, McSlimeBlocks.SR2_CAVE_FLOOR.get().defaultBlockState());
+        m.put(Mat.CAVE_ROOF, McSlimeBlocks.SR2_CAVE_ROOF.get().defaultBlockState());
+        m.put(Mat.EV_CAVE_PLATE, McSlimeBlocks.EV_CAVE_PLATE_ROCK.get().defaultBlockState());
+        m.put(Mat.PB_CAVE_ICE, McSlimeBlocks.PB_CAVE_ICE_ROCK.get().defaultBlockState());
+        m.put(Mat.EV_CAVE_SEAM, McSlimeBlocks.EV_CAVE_LAVA_SEAM.get().defaultBlockState());
+        m.put(Mat.EV_CAVE_SEAM_V, McSlimeBlocks.EV_CAVE_LAVA_SEAM_VERTICAL.get().defaultBlockState());
+        m.put(Mat.EV_CAVE_SEAM_X, McSlimeBlocks.EV_CAVE_LAVA_SEAM_CROSS.get().defaultBlockState());
+        m.put(Mat.CAVE_LIGHT, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11));   // hidden cave light
         m.put(Mat.PB_SPIRE_LEAVES, McSlimeBlocks.PB_SPIRE_LEAVES.get().defaultBlockState());
         m.put(Mat.PB_FROST_SHRUB, McSlimeBlocks.PB_FROST_SHRUB.get().defaultBlockState());
         m.put(Mat.PB_FROST_FLOWER, McSlimeBlocks.PB_FROST_FLOWER.get().defaultBlockState());

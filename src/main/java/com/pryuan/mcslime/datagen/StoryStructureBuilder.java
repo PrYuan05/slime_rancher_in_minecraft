@@ -152,7 +152,7 @@ public final class StoryStructureBuilder implements DataProvider {
     // --- 3. RF Cotton Cave (14, 14) ---
     /**
      * SR2's Cotton Gordo: deep under a grassy rock hill, in a wide, low hollow reached through a broad overhanging
-     * mouth. Dim inside, a few pale froglights set into the roof. The portal to Starlight and a map node stand inside.
+     * mouth. SR2 cave rock inside, softly lit by hidden lights. The portal to Starlight and a map node stand inside.
      */
     private static CompoundTag buildRfCottonCave() {
         int n = 45, h = 24, base = 4;   // the hill and the skirt its foot slopes down on
@@ -160,9 +160,10 @@ public final class StoryStructureBuilder implements DataProvider {
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Hill hill = new GordoHomes.Hill(0xC0770L, c, c, base).size(15.5, 11.5, 14.5)
                 .chamber(c, c - 1.5, 7.5, 6, 7, 3.2).mouth(2.8, 4.2, 1.4);
-        GordoHomes.build(g, hill, GordoHomes.RAINBOW, n, h, n, 0.05);
+        GordoHomes.build(g, hill, GordoHomes.RAINBOW, n, h, n, 0);
+        GordoHomes.skinCave(g, hill, n, h, n, GordoHomes.SR2_CAVE);   // SR2 cave rock inside, hidden lights
         double[][] cottonKeep = {{c, c - 4, 2.6}, {c, c + 4, 1.6}, {c - 3, c + 1.5, 1.2}};
-        GordoHomes.furnish(g, hill, GordoHomes.RAINBOW, n, h, n, 61, cottonKeep);
+        GordoHomes.furnish(g, hill, GordoHomes.SR2_CAVE.furnishing(GordoHomes.RAINBOW), n, h, n, 61, cottonKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:rainbow_short_grass", 0.30, 3, cottonKeep);
         g.set((int) c, base + 1, (int) (c + 4), "mcslime:story_portal", portalNbt("portal:overworld_to_starlight", "link:rf_cotton_portal",
                 "portal:starlight_from_overworld", "minecraft:overworld", 936, 78, 872));
@@ -174,7 +175,7 @@ public final class StoryStructureBuilder implements DataProvider {
     // --- 4. RF Phosphor Rift (-16, 16) ---
     /**
      * SR2's Phosphor Gordo: at the back of a tall, narrow crevice in a rock crag, dark but for pale blue glow shrooms
-     * and a few sea lanterns in its walls (Phosphors glow by themselves). The Tabby statue, its door and the treasure
+     * (Phosphors glow by themselves); SR2 cave rock inside. The Tabby statue, its door and the treasure
      * pod it guards stand in the crevice.
      */
     private static CompoundTag buildRfPhosphorRift() {
@@ -185,9 +186,11 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:sr2_soft_rock", "mcslime:sr2_soft_rock_dark", "minecraft:sea_lantern");
         GordoHomes.Hill hill = new GordoHomes.Hill(0xF05F0L, c, c, base).size(13.5, 18, 12)
                 .chamber(c, c - 1, 5, 10, 6, 2.2).mouth(1.8, 7, 1.0);
-        GordoHomes.build(g, hill, skin, n, h, n, 0.03);
+        GordoHomes.build(g, hill, skin, n, h, n, 0);
+        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withLight(null);   // lit by its blue glow shrooms alone
+        GordoHomes.skinCave(g, hill, n, h, n, cave);
         double[][] phosphorKeep = {{c, c - 4, 2.4}, {c, c + 3, 1.8}, {c - 3, c + 1.5, 1.2}};
-        GordoHomes.furnish(g, hill, skin, n, h, n, 63, phosphorKeep);
+        GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 63, phosphorKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.40, 5, phosphorKeep);
         g.set((int) (c - 2), base + 1, (int) (c + 1), "mcslime:plort_statue", statueNbt("tabby", "statue:rf_tabby", "tabby", "tabby"));
         g.set((int) c, base + 1, (int) (c + 2), "mcslime:plort_door", doorNbt("statue:rf_tabby"));
@@ -317,8 +320,9 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:ember_boulder_rock_dark", "minecraft:blackstone", "mcslime:ev_amber_glow");
         GordoHomes.Hill hill = new GordoHomes.Hill(0xB0042L, c, c, base).size(15, 12, 14.5)
                 .chamber(c, c - 5, 5.5, 5.5, 5, 2.5).mouth(2.6, 6.2, 0);
-        GordoHomes.build(g, hill, skin, n, h, n, 0.05);
-        GordoHomes.furnish(g, hill, skin, n, h, n, 71, new double[]{c, c - 5, 1.6}, new double[]{c - 3, c - 3, 1.2});
+        GordoHomes.build(g, hill, skin, n, h, n, 0);
+        GordoHomes.skinCave(g, hill, n, h, n, GordoHomes.EMBER_CAVE);   // plate rock lit by its lava seams
+        GordoHomes.furnish(g, hill, GordoHomes.EMBER_CAVE.furnishing(skin), n, h, n, 71, new double[]{c, c - 5, 1.6}, new double[]{c - 3, c - 3, 1.2});
         GordoHomes.topSpeckle(g, n, h, n, "mcslime:ember_ash_rock", "mcslime:ev_magma_crack", 0.13, 73);
         // the hill's face on the tunnel line, where the carved archway stands
         int face = (int) c;
@@ -370,7 +374,7 @@ public final class StoryStructureBuilder implements DataProvider {
     // --- 9b. SS Honey Cave (94, 56): the pink side ---
     /**
      * SR2's Honey Gordo: in a cave under a pink-grass knoll among pale crystal rock, sitting up on a mound of earth.
-     * Pink glow shrooms on the floor, amethyst growing from the walls, star glow set into the roof.
+     * SR2 cave rock with one pink rock layer, softly lit by hidden lights; pink glow shrooms and amethyst on the floor.
      */
     private static CompoundTag buildSsHoneyCave() {
         int n = 45, h = 24, base = 4;
@@ -380,10 +384,12 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:ss_white_rock", "mcslime:ss_pink_sand", "mcslime:ss_star_glow");
         GordoHomes.Hill hill = new GordoHomes.Hill(0x40E1L, c, c, base).size(15.5, 12, 14.5)
                 .chamber(c, c - 2, 7, 7.8, 7, 3.6).mouth(2.6, 4.5, 2.0);
-        GordoHomes.build(g, hill, skin, n, h, n, 0.05);
-        GordoHomes.wallSpeckle(g, hill, n, h, n, "minecraft:amethyst_block", 0.10, 7);
+        GordoHomes.build(g, hill, skin, n, h, n, 0);
+        // SR2 cave rock with one pink rock layer; softly lit by hidden lights (the Honey cave is not a dark one in SR2)
+        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_pink_rock");
+        GordoHomes.skinCave(g, hill, n, h, n, cave);
         double[][] honeyKeep = {{c, c - 4, 3.6}};
-        GordoHomes.furnish(g, hill, skin, n, h, n, 65, honeyKeep);
+        GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 65, honeyKeep);
         GordoHomes.floorScatter(g, hill, n, n, "minecraft:amethyst_cluster", 0.14, 9, honeyKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_pink", 0.28, 11, honeyKeep);
         // the earth mound the Gordo sits on
@@ -406,9 +412,12 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:ss_cave_rock", "mcslime:ss_cave_rock", "mcslime:ss_star_glow");
         GordoHomes.Hill hill = new GordoHomes.Hill(0xA4C1EL, c, c, base).size(16.5, 11, 15.5)
                 .chamber(c, c - 7, 6.5, 5.5, 6, 2.8).mouth(2.2, 4.0, 3.2);
-        GordoHomes.build(g, hill, skin, n, h, n, 0.04);
+        GordoHomes.build(g, hill, skin, n, h, n, 0);
+        // SR2 cave rock with one purple rock layer; lit by its glow shrooms (and the Angler's own lure)
+        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_magenta_rock").withLight(null);
+        GordoHomes.skinCave(g, hill, n, h, n, cave);
         double[][] anglerKeep = {{c, c - 8, 2.6}};
-        GordoHomes.furnish(g, hill, skin, n, h, n, 67, anglerKeep);
+        GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 67, anglerKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_pink", 0.22, 13, anglerKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.16, 15, anglerKeep);
         g.addGordo(c, base + 1.0, c - 8, "angler", "link:ss_angler_cave");
@@ -417,7 +426,7 @@ public final class StoryStructureBuilder implements DataProvider {
 
     // --- 9d. SS Hunter Cave (69, 91): the blue side ---
     /**
-     * SR2's Hunter Gordo: in a dark blue cave whose walls glitter with glowing blue crystal, blue glow shrooms on its
+     * SR2's Hunter Gordo: in a dark cave of SR2 cave rock with one blue crystal rock layer, blue glow shrooms on its
      * floor.
      */
     private static CompoundTag buildSsHunterCave() {
@@ -428,10 +437,12 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:ss_cyan_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
         GordoHomes.Hill hill = new GordoHomes.Hill(0x4B7E8L, c, c, base).size(15.5, 12, 14.5)
                 .chamber(c, c - 2, 7, 6, 7, 3.2).mouth(2.6, 4.2, 1.8);
-        GordoHomes.build(g, hill, skin, n, h, n, 0.05);
-        GordoHomes.wallSpeckle(g, hill, n, h, n, "mcslime:ss_star_glow", 0.09, 17);
+        GordoHomes.build(g, hill, skin, n, h, n, 0);
+        // SR2 cave rock with one blue crystal rock layer; lit by the blue glow shrooms on its floor
+        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_blue_rock").withLight(null);
+        GordoHomes.skinCave(g, hill, n, h, n, cave);
         double[][] hunterKeep = {{c, c - 4, 2.6}};
-        GordoHomes.furnish(g, hill, skin, n, h, n, 69, hunterKeep);
+        GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 69, hunterKeep);
         GordoHomes.floorScatter(g, hill, n, n, "mcslime:starlight_glow_shroom_blue", 0.32, 19, hunterKeep);
         g.addGordo(c, base + 1.0, c - 4, "hunter", "link:ss_hunter_cave");
         return g.toNbt();
@@ -811,7 +822,16 @@ public final class StoryStructureBuilder implements DataProvider {
             ListTag palTag = new ListTag();
             for (String id : paletteList) {
                 CompoundTag p = new CompoundTag();
-                p.putString("id", id);   // 26.3 block-state codec key (was "Name": every block loaded as air)
+                int br = id.indexOf('[');   // "minecraft:light[level=11]": the id and its block-state properties
+                p.putString("id", br < 0 ? id : id.substring(0, br));   // 26.3 block-state codec key (was "Name": every block loaded as air)
+                if (br >= 0) {
+                    CompoundTag props = new CompoundTag();
+                    for (String kv : id.substring(br + 1, id.length() - 1).split(",")) {
+                        String[] e = kv.split("=", 2);
+                        props.putString(e[0].trim(), e[1].trim());
+                    }
+                    p.put("Properties", props);
+                }
                 palTag.add(p);
             }
             root.put("palette", palTag);
