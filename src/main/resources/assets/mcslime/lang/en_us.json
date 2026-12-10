@@ -1474,6 +1474,8 @@
   "biome.mcslime.labyrinth_dream_land": "Grey Labyrinth: Dream Land",
   "biome.mcslime.labyrinth_terrarium": "Grey Labyrinth: Terrarium",
   "biome.mcslime.labyrinth_prismacore": "Grey Labyrinth: Prisma Core",
+  "block.mcslime.portal_switch": "Ancient Portal Switch",
+  "subtitles.mcslime.portal_switch.activate": "Portal switch awakens",
   "block.mcslime.story_portal": "Ancient Story Portal",
   "block.mcslime.plort_statue": "Ancient Plort Statue",
   "block.mcslime.plort_door_part": "Ancient Plort Vault Door (Slab)",

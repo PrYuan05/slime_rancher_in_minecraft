@@ -248,6 +248,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.HOME_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.JETPACK_BOOSTER.get());
                         out.accept(McSlimeItems.MAP_DATA_NODE_ITEM.get());
+                        out.accept(McSlimeItems.PORTAL_SWITCH_ITEM.get());
                         out.accept(McSlimeItems.REDWOOD_LOG_ITEM.get());
                         out.accept(McSlimeItems.REDWOOD_LEAVES_ITEM.get());
                         out.accept(McSlimeItems.AURORA_PINE_LOG_ITEM.get());

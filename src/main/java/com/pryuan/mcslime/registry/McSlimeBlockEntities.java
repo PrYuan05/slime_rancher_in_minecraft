@@ -117,6 +117,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.HYDRO_TURRET.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PortalSwitchBlockEntity>> PORTAL_SWITCH =
+            BLOCK_ENTITIES.register("portal_switch", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.PortalSwitchBlockEntity::new,
+                    McSlimeBlocks.PORTAL_SWITCH.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.StoryPortalBlockEntity>> STORY_PORTAL =
             BLOCK_ENTITIES.register("story_portal", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.StoryPortalBlockEntity::new,

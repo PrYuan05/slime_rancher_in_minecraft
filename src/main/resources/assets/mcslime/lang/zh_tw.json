@@ -1474,6 +1474,8 @@
   "biome.mcslime.labyrinth_dream_land": "灰色迷宮：夢幻之地",
   "biome.mcslime.labyrinth_terrarium": "灰色迷宮：生態溫室",
   "biome.mcslime.labyrinth_prismacore": "灰色迷宮：稜鏡核心",
+  "block.mcslime.portal_switch": "古代傳送門開關",
+  "subtitles.mcslime.portal_switch.activate": "傳送門開關甦醒",
   "block.mcslime.story_portal": "古代劇情傳送門",
   "block.mcslime.plort_statue": "古代結晶雕像",
   "block.mcslime.plort_door_part": "古代結晶機關門（門板）",
