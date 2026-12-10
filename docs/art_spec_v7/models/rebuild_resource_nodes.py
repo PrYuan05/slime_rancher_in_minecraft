@@ -196,7 +196,93 @@ def boulder():
     return out
 
 
-BASE['resource_node_mineral'] = boulder()
+# ------------------------------------------------------------------ 斜躺的蛋（使用者看了 SR2 並排比對）
+# SR2 BaseMesh 主軸分析（公尺，原點＝地面中心）：中心 (−0.07, 0.10, −0.14)；長軸 (0.116, −0.697, −0.707) 從 −1.14 到 +1.35
+# （往 +z 翹 45°，下半截埋在地下）；寬軸 (−0.991, −0.03, −0.133) ±0.9；厚軸 (0.072, 0.716, −0.694) −0.8～+0.67。
+# 沿長軸放幾圈（垂直於長軸），圈與圈之間各 16 片斜板；每片斜板用三軸旋轉（x、y、z）貼在那一段的表面上。
+EGG_C = np.array([-0.07, 0.096, -0.142])
+EGG_AX = np.array([0.116, -0.697, -0.707])
+EGG_W = np.array([-0.991, -0.03, -0.133])
+EGG_H = np.array([0.072, 0.716, -0.694])
+# 每圈：(沿長軸 t, 寬向中心偏移, 厚向中心偏移, 寬半徑, 厚半徑)，全部公尺。由 SR2 BaseMesh 每 0.125 m 一段的頂點範圍量出來
+# （sr2_ore_reference.py 的量法；厚向 +＝朝上）。t 小（負）＝往上翹的那一端。不做唇邊（會凸出尖角），層線改用貼圖畫在 EGG_GROOVES。
+EGG_RINGS = (
+    (-1.14, -0.08, -0.085, 0.19, 0.235),
+    (-1.02, -0.065, -0.055, 0.475, 0.385),
+    (-0.77, -0.07, -0.075, 0.69, 0.515),
+    (-0.52, -0.04, -0.075, 0.80, 0.635),
+    (-0.15, -0.015, 0.0, 0.885, 0.66),
+    (0.35, -0.01, -0.07, 0.89, 0.73),
+    (0.73, -0.025, -0.07, 0.865, 0.67),
+    (1.10, -0.05, 0.0, 0.61, 0.40),
+    (1.35, -0.12, -0.01, 0.15, 0.21),
+)
+EGG_GROOVES = (-0.86, -0.55, -0.18, 0.25)       # 沿長軸幾公尺處畫一圈 1 px 的暗溝（SR2 殼上斜斜的層線）
+
+
+def euler_zyx(Rm):
+    """26.3 的 {"x","y","z"} 旋轉＝Rz·Ry·Rx（先 X 再 Y 再 Z）。回傳 (x, y, z) 度。"""
+    b = -np.arcsin(np.clip(Rm[2, 0], -1, 1))
+    a = np.arctan2(Rm[2, 1], Rm[2, 2])
+    g = np.arctan2(Rm[1, 0], Rm[0, 0])
+    return tuple(float(np.degrees(v)) for v in (a, b, g))
+
+
+def slab3(pa, pb, qa, qb, axis_pt, key='rock', thick=SLAB):
+    """一般方向的斜板：外面通過下緣弦 pa→pb 與上緣弦中點；局部 x＝弦、y＝往上緣、z＝往外。長寬厚取整數 px。"""
+    lo, hi = (pa + pb) / 2, (qa + qb) / 2
+    ex = pb - pa; ex /= np.linalg.norm(ex)
+    up = hi - lo
+    ey = up - ex * (up @ ex); ey /= np.linalg.norm(ey)
+    ez = np.cross(ex, ey)
+    if ez @ (lo - axis_pt) < 0:                     # 法向量朝外；翻 x 保持右手系
+        ex, ez = -ex, -ez
+    Rm = np.stack([ex, ey, ez], 1)
+    length = float(np.ceil(up @ ey))
+    width = float(np.ceil((np.linalg.norm(pb - pa) + np.linalg.norm(qb - qa)) / 2 + 0.3))
+    ox, oy, oz = lo
+    return (ox - width / 2, oy, oz - thick, ox + width / 2, oy + length, oz, key, 'euler', euler_zyx(Rm), (ox, oy, oz))
+
+
+def egg_boulder():
+    k = 0.88 * 16 * BOULDER_SCALE
+    off = np.array([8.0, 0.0, 8.0])
+    n = BOULDER_SECTORS
+    rings = []
+    for t, cw, ch, rw, rh in EGG_RINGS:
+        c = EGG_C + EGG_AX * t + EGG_W * cw + EGG_H * ch
+        rings.append([(c + rw * np.cos(th) * EGG_W + rh * np.sin(th) * EGG_H) * k + off
+                      for th in (2 * np.pi * (j - .5) / n for j in range(n + 1))])
+    out = []
+    for i in range(len(rings) - 1):
+        t0, t1 = EGG_RINGS[i][0], EGG_RINGS[i + 1][0]
+        ap = (EGG_C + EGG_AX * (t0 + t1) / 2) * k + off
+        for j in range(n):
+            pa, pb, qa, qb = rings[i][j], rings[i][j + 1], rings[i + 1][j], rings[i + 1][j + 1]
+            if max(p[1] for p in (pa, pb, qa, qb)) < 0.5:       # 整片在地下：不要
+                continue
+            if abs(t1 - t0) < 1e-6:                             # 唇邊：同一個位置的兩圈之間是一圈「台階面」
+                pa, pb, qa, qb = qa, qb, pa, pb                 # 從大圈往小圈（往軸心）收
+                out.append(slab3(pa, pb, qa, qb, ap))
+                continue
+            # 從大的一端往小的一端長（外面一定朝外）
+            if EGG_RINGS[i][3] >= EGG_RINGS[i + 1][3]:
+                out.append(slab3(pa, pb, qa, qb, ap))
+            else:
+                out.append(slab3(qb, qa, pb, pa, ap))
+    # 翹起那一端（t 最小）的端蓋：垂直於長軸的一塊板，外面朝 −長軸，蓋住第一圈的開口
+    t, cw, ch, rw, rh = EGG_RINGS[0]
+    c = (EGG_C + EGG_AX * t + EGG_W * cw + EGG_H * ch) * k + off
+    ex, ey, ez = EGG_W.copy(), EGG_H.copy(), -EGG_AX
+    if np.cross(ex, ey) @ ez < 0:
+        ex = -ex
+    w, l = float(np.ceil(2 * rw * k + 1)), float(np.ceil(2 * rh * k + 1))
+    out.append((c[0] - w / 2, c[1] - l / 2, c[2] - SLAB, c[0] + w / 2, c[1] + l / 2, c[2], 'rock', 'euler',
+                euler_zyx(np.stack([ex, ey, ez], 1)), tuple(c)))
+    return out
+
+
+BASE['resource_node_mineral'] = egg_boulder()
 
 # 礦物節點的內容物造型
 MINERAL_SHAPES = {
@@ -315,9 +401,55 @@ def fit(specs, W, H, D):
     return out
 
 
+# 使用者 2026-12-10：「體感礦物太小 樣式也與遊戲中不同 請你一個一個去量」→ SR2 有模型的 6 種礦，內容物直接由 SR2 的
+# ReadyMesh 與碎片量出來（sr2_ore_reference.py --write → sr2_ore_boxes.json）：方正的晶體一塊一個三軸旋轉方塊，
+# 圓的、融合的晶簇用 1 px 體素，位置、大小和 SR2 一樣（同一個 0.88 × 1.3 的換算，和岩石對齊）。
+_SR2 = json.loads((Path(__file__).parent / 'sr2_ore_boxes.json').read_text(encoding='utf-8'))
+SR2_ORE_BOXES = {o: [tuple(v[:7]) + (('euler', tuple(v[8]), tuple(v[9])) if len(v) > 7 else ()) for v in specs]
+                 for o, specs in _SR2.get('boxes', {}).items()}
+SR2_ORE_COLORS = {o: (np.array([c[:3] for c in v], float) + 0.5, np.array([[int(c[3][i:i + 2], 16) / 255 for i in (0, 2, 4)] for c in v]))
+                  for o, v in _SR2.get('colors', {}).items()}
+
+# 粉堆（熔岩粉、絲絨沙）：「粉堆也改成斜坡」→ 圓錐形的沙堆，每圈 16 片斜板（和岩石同一種做法），坐在岩石頂（約 y 18）上。
+# 每圈：(y, 半徑 x, 半徑 z, 中心 x, 中心 z)；底圈埋進岩石裡。
+POWDER_RINGS = ((14.0, 11.0, 10.0, 8.5, 10.0), (21.0, 7.5, 7.0, 8.5, 10.0), (26.0, 3.5, 3.5, 8.5, 10.0))
+
+
+def powder_pile():
+    out = []
+    n = BOULDER_SECTORS
+    for lo_r, hi_r in zip(POWDER_RINGS[:-1], POWDER_RINGS[1:]):
+        for k in range(n):
+            t0, t1 = 2 * np.pi * (k - .5) / n, 2 * np.pi * (k + .5) / n
+            out.append(slab(ring_pt(lo_r, t0), ring_pt(lo_r, t1), ring_pt(hi_r, t0), ring_pt(hi_r, t1), key='res'))
+    y, a, b, cx, cz = POWDER_RINGS[-1]
+    for ka, kb in ((.92, .42), (.42, .92), (.7, .7)):         # 頂蓋（內接八角，不凸出）
+        out.append((round(cx - a * ka), int(y) - 1, round(cz - b * kb), round(cx + a * ka), int(y), round(cz + b * kb), 'res'))
+    for (ry, *_), (ty, ra, rb, rcx, rcz) in zip(POWDER_RINGS[:-1], POWDER_RINGS[1:]):      # 實心核補板縫
+        out.append((round(rcx - ra * .68), int(ry), round(rcz - rb * .68), round(rcx + ra * .68), int(ty), round(rcz + rb * .68), 'res'))
+    return out
+
+
+def recenter(spec):
+    """三軸旋轉的元素改用「盒子中心」當旋轉軸心：轉完的位置不變，但 from/to 落在實際位置附近（遊戲只收 −16..32）。"""
+    if len(spec) <= 7 or spec[7] != 'euler':
+        return spec
+    f, t = np.array(spec[:3], float), np.array(spec[3:6], float)
+    rx, ry, rz = spec[8]
+    R = sb.rotation_of({'x': rx, 'y': ry, 'z': rz})
+    o = np.array(spec[9], float)
+    wc = R @ ((f + t) / 2 - o) + o
+    h = (t - f) / 2
+    return (*(wc - h), *(wc + h), spec[6], 'euler', spec[8], tuple(wc))
+
+
 def ore_shape(res):
-    W, H, D = ORE_SIZE.get(res, ORE_SIZE['unset'])
+    if res in SR2_ORE_BOXES:
+        return [recenter(s) for s in SR2_ORE_BOXES[res]]
     kind = MINERAL_SHAPE_OF.get(res, 'crystal')
+    if kind == 'powder':
+        return [recenter(s) for s in powder_pile()]
+    W, H, D = ORE_SIZE.get(res, ORE_SIZE['unset'])
     return crystal(W, H, D) if kind == 'crystal' else fit(MINERAL_SHAPES[kind], W, H, D)
 
 
@@ -326,24 +458,31 @@ def split16(spec):
     """把一個元素在 x、y、z 的 16 px 格線上切開（旋轉元素在自己的座標裡切，軸心不變），
     每一段的每一面用「座標 mod 16」的 UV（和原版自動 UV 同方向），跨段、跨元素的紋理是接續的；段與段之間的內面拿掉。"""
     x1, y1, z1, x2, y2, z2, key = spec[:7]
+    euler = len(spec) > 7 and spec[7] == 'euler'
+    # 三軸旋轉的元素起點不在格線上：改在「起點 + 16k」切，UV 從起點算（不落半像素）
+    base = (x1, y1, z1) if euler else (0.0, 0.0, 0.0)
     cuts = []
-    for a, b in ((x1, x2), (y1, y2), (z1, z2)):
-        pts = [a] + [16 * k for k in range(int(np.floor(a / 16)) + 1, int(np.ceil(b / 16)))] + [b]
+    for (a, b), o in zip(((x1, x2), (y1, y2), (z1, z2)), base):
+        pts = [a] + [o + 16 * k for k in range(int(np.floor((a - o) / 16)) + 1, int(np.ceil((b - o) / 16)))] + [b]
         cuts.append(list(zip(pts[:-1], pts[1:])))
     els = []
     for (ax1, ax2) in cuts[0]:
         for (ay1, ay2) in cuts[1]:
             for (az1, az2) in cuts[2]:
-                bx, by, bz = 16 * np.floor(ax1 / 16), 16 * np.floor(ay1 / 16), 16 * np.floor(az1 / 16)
+                bx, by, bz = (o + 16 * np.floor((v - o) / 16 + 1e-9) for v, o in zip((ax1, ay1, az1), base))
                 lx1, lx2, ly1, ly2, lz1, lz2 = ax1 - bx, ax2 - bx, ay1 - by, ay2 - by, az1 - bz, az2 - bz
                 uv = {'south': [lx1, 16 - ly2, lx2, 16 - ly1], 'north': [16 - lx2, 16 - ly2, 16 - lx1, 16 - ly1],
                       'east': [16 - lz2, 16 - ly2, 16 - lz1, 16 - ly1], 'west': [lz1, 16 - ly2, lz2, 16 - ly1],
                       'up': [lx1, lz1, lx2, lz2], 'down': [lx1, 16 - lz2, lx2, 16 - lz1]}
                 inner = {'west': ax1 != x1, 'east': ax2 != x2, 'down': ay1 != y1, 'up': ay2 != y2,
                          'north': az1 != z1, 'south': az2 != z2}
-                el = {'faces': {f: {'texture': '#' + key, 'uv': [float(v) for v in uv[f]]} for f in FACES if not inner[f]},
-                      'from': [float(ax1), float(ay1), float(az1)], 'to': [float(ax2), float(ay2), float(az2)]}
-                if len(spec) > 7:
+                el = {'faces': {f: {'texture': '#' + key, 'uv': [round(float(v), 4) for v in uv[f]]} for f in FACES if not inner[f]},
+                      'from': [round(float(v), 4) for v in (ax1, ay1, az1)], 'to': [round(float(v), 4) for v in (ax2, ay2, az2)]}
+                if euler:
+                    (rx, ry, rz), org = spec[8], spec[9]
+                    el['rotation'] = {'origin': [round(float(v), 4) for v in org], 'x': round(float(rx), 3),
+                                      'y': round(float(ry), 3), 'z': round(float(rz), 3)}
+                elif len(spec) > 7:
                     axis, angle, ox, oy, oz = spec[7:]
                     el['rotation'] = {'angle': float(angle), 'axis': axis, 'origin': [float(ox), float(oy), float(oz)]}
                 els.append(el)
@@ -529,8 +668,11 @@ def paint_parts(cv, keymap, seed, moss_ratio=MOSS, boulder=False):
     if boulder:
         n = (cv.pos - np.array(BOULDER_CENTER)) / np.array(BOULDER_RADII) ** 2
         shade = vp.form_steps(cv, n, levels=2, face_weight=0.35)
-        side_rock = rock & (cv.nrm[..., 1] < 0.9)            # 斜板和直壁（平蓋不畫）
-        groove = side_rock & np.isin(np.floor(ys).astype(int), STRATA)
+        kk = 0.88 * 16 * BOULDER_SCALE
+        tt = ((cv.pos - np.array([8.0, 0.0, 8.0])) / kk - EGG_C) @ EGG_AX * kk     # 沿長軸的位置（px）
+        groove = rock & np.zeros(rock.shape, bool)
+        for g in EGG_GROOVES:
+            groove |= rock & (np.abs(tt - g * kk) < 0.6)
         extra['rock'] = shade - 2 * groove
         extra['mossrock'] = shade
         extra['moss'] = shade
@@ -543,18 +685,96 @@ def paint_parts(cv, keymap, seed, moss_ratio=MOSS, boulder=False):
     vp.finish(cv, keymap, seed)
 
 
+# ------------------------------------------------------------------ 礦的貼圖（使用者：「材質也不要過度單一」）
+# 每種礦一張自己的貼圖（工法 H 零重疊 UV），不再整顆平鋪同一張 16 px 圖：
+#   1. 底色：SR2 有模型的礦取 SR2 貼圖在最近表面點的顏色（例：光輝礦頂面藍、側面洋紅）；其他礦取 node_res 貼圖的色盤，
+#      依高度由暗到亮分布。
+#   2. 色盤：底色 k-means 成 ORE_HUES 個固有色，每個固有色展開成 5 階（暗部往冷、亮部往暖的色相偏移）。
+#   3. 階數：2 px 像素簇 ±1，朝上那面的外圈亮一階（倒角感）。
+ORE_HUES = 4
+
+
+def _ramp(c):
+    import colorsys
+    h, l, sat = colorsys.rgb_to_hls(*np.clip(c, 0, 1))
+    out = []
+    for k in (-2, -1, 0, 1, 2):
+        hh = h + (-0.045 * -k if k < 0 else 0.03 * k) * (1 if k > 0 else -1)      # 暗→冷（色相往藍）、亮→暖
+        if k < 0:
+            hh = h + (0.62 - h) * 0.08 * -k if abs(h - 0.62) < 0.5 else h
+        ll = np.clip(l + 0.085 * k, 0.07, 0.9)
+        ss = np.clip(sat * (1.0 - 0.08 * k if k > 0 else 1.0 + 0.05 * -k), 0, 0.92)
+        out.append(colorsys.hls_to_rgb(hh % 1.0, ll, ss))
+    return np.array(out)
+
+
+def ore_base(cv, res):
+    pos = cv.pos[cv.mask]
+    if res in SR2_ORE_COLORS:
+        P, C = SR2_ORE_COLORS[res]
+        out = np.empty((len(pos), 3))
+        for i in range(0, len(pos), 2048):
+            d = ((pos[i:i + 2048, None, :] - P[None]) ** 2).sum(-1)
+            out[i:i + 2048] = C[d.argmin(1)]
+        return out
+    from PIL import Image
+    t = np.asarray(Image.open(RES / f'textures/block/node_res_{res}.png').convert('RGB')).astype(float)[:16] / 255
+    px = t.reshape(-1, 3)
+    order = np.argsort(px @ [.299, .587, .114])
+    lo_y, hi_y = pos[:, 1].min(), pos[:, 1].max()
+    f = np.clip((pos[:, 1] - lo_y) / max(1.0, hi_y - lo_y), 0, 1) * 0.6 + 0.2
+    jitter = (cell_hash(pos, 2.0, 77) - 0.5) * 0.35
+    return px[order[np.clip(((f + jitter) * (len(order) - 1)).astype(int), 0, len(order) - 1)]]
+
+
+# 個別礦的畫法：寶石（奇異鑽石）用 2 個固有色、少量像素簇，每一面整面亮或暗一階（切面感）；使用者：「Strange diamond太雜亂」
+ORE_PAINT = {'strange_diamond': {'hues': 2, 'cluster': 0.08, 'facets': True}}
+
+
+def paint_ore(cv, res, seed):
+    opt = ORE_PAINT.get(res, {})
+    base = ore_base(cv, res)
+    if opt.get('facets'):                                 # 不要 SR2 貼圖裡的暗灰切面：只取比平均亮的那一半
+        lum = base @ np.array([.299, .587, .114])
+        sat = base.max(1) - base.min(1)
+        good = (sat > np.median(sat))
+        base = np.where(good[:, None], base, base[good].mean(0))
+    rng = np.random.default_rng(seed)
+    n = min(opt.get('hues', ORE_HUES), max(1, len(np.unique(np.round(base * 20), axis=0))))
+    cen = base[rng.choice(len(base), n, replace=False)]
+    for _ in range(25):                                   # k-means（RGB）
+        lab = ((base[:, None] - cen[None]) ** 2).sum(-1).argmin(1)
+        cen = np.array([base[lab == j].mean(0) if (lab == j).any() else cen[j] for j in range(n)])
+    ramps = [_ramp(c) for c in cen]
+    rim = cv.rim_steps(min_side=4)
+    rim = np.where((rim > 0) & (cv.nrm[..., 1] > 0.7), 1, 0)     # 只留朝上那面的外圈亮邊（側面的上亮下暗在斜板殼上會變成一圈圈橫紋）
+    cl = opt.get('cluster', 0.24)
+    steps = cv.cluster_steps(2.0, cl, cl, seed) + rim
+    if opt.get('facets'):
+        fh = np.where(cv.face_id >= 0, (cv.face_id.astype(np.int64) * 7919 + seed) % 3 - 1, 0)   # 每一面 −1／0／+1
+        steps = steps + fh
+    st = np.clip(2 + steps[cv.mask], 0, 4)
+    col = np.array([ramps[l][s] for l, s in zip(lab, st)])
+    cv.rgba[cv.mask, :3] = col
+    cv.rgba[cv.mask, 3] = 1.0
+    cv.share_horizontal(0.35, 0.1, seed)
+
+
 def keymap_of(cv, specs):
     keys = np.array([s[6] for s in specs], dtype=object)
     return np.where(cv.owner >= 0, keys[np.maximum(cv.owner, 0)], '')
 
 
-def bake(specs, seed, name, tex_ref, **paint_kw):
+def bake(specs, seed, name, tex_ref, painter=None, **paint_kw):
     white = {'parent': 'minecraft:block/block', 'elements': [element(s) for s in specs]}
     cubes = sb.parse_mc_model(white)
     removed = sb.cull_hidden_faces(cubes)
     rects, W, H = sb.pack_unique_uvs(cubes, ppm=1)
     cv = sb.ScreenSpaceCanvas(cubes, rects, W, H)
-    paint_parts(cv, keymap_of(cv, specs), seed, **paint_kw)
+    if painter:
+        painter(cv)
+    else:
+        paint_parts(cv, keymap_of(cv, specs), seed, **paint_kw)
     m = sb.write_uvs_back_to_model(white, rects, W, H, tex_ref, removed)
     sb.render_preview(cv, PREVIEW / f'{name}.png', f'{name} {W}x{H} faces={len(rects)} culled={len(removed)}',
                       center=(8, 12, 8), span=40, px_per_unit=6)
@@ -630,9 +850,16 @@ def hand_outputs():
     out['models/part/resource_node_hive_body.json'] = body
     out['textures/block/resource_node_hive_body.png'] = body_img
     for nid in ('resource_node_mineral', 'resource_node_geyser'):
-        for r in ['unset'] + NODE_CONTENTS[nid]:
+        for i, r in enumerate(['unset'] + NODE_CONTENTS[nid]):
             t = DEFAULT_RES[nid] if r == 'unset' else 'node_res_' + r
-            out[f'models/block/{nid}_cnt_{r}.json'] = model(t, {'res': t}, contents(nid, r))
+            if nid == 'resource_node_mineral' and r != 'unset':     # 每種礦一張自己的貼圖（零重疊 UV）
+                tn = f'resource_node_ore_{r}'
+                m, img = bake(contents(nid, r), 300 + i, tn, B + tn, painter=lambda cv, r=r, i=i: paint_ore(cv, r, 300 + i))
+                m['textures']['particle'] = B + t
+                out[f'models/block/{nid}_cnt_{r}.json'] = m
+                out[f'textures/block/{tn}.png'] = img
+            else:
+                out[f'models/block/{nid}_cnt_{r}.json'] = model(t, {'res': t}, contents(nid, r))
     for nid in BASE:
         full = json.loads(json.dumps(shells[nid]))
         if nid == 'resource_node_hive':
@@ -704,6 +931,11 @@ def java(specs):
 def check():
     groups = list(BASE.values()) + [ore_shape(r) for r in ORE_SIZE] + [GEYSER_POOL, GEYSER_COLUMN_STATIC,
                                                                       HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
+    for specs in [ore_shape(r) for r in ORE_SIZE]:        # 內容物（SR2 量出來的）：只要在遊戲允許的 −16..32 內
+        for s in specs:
+            assert all(-16 <= v <= 32 for v in s[:6]), s
+            assert all(abs(d - round(d)) < 1e-3 and d >= 0.999 for d in (float(s[3 + i] - s[i]) for i in range(3))), s
+    groups = list(BASE.values()) + [GEYSER_POOL, GEYSER_COLUMN_STATIC, HIVE_BODY, HIVE_HONEY, HIVE_HANGING]
     for specs in groups:
         for s in specs:                                     # 外觀可以凸出到鄰格（碰撞仍是 1 × 2 格）
             euler = len(s) > 7 and s[7] == 'euler'
