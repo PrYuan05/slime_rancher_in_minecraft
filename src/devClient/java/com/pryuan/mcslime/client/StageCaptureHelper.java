@@ -5422,10 +5422,12 @@ public final class StageCaptureHelper {
     // (no Conservatory any more; the Honey cave added for its two Phosphor doors). Per station: high, eye (an open
     // spot found round the structure), inside (from just within its way in) and up to two of its plort doors.
     private static final int[][] STORY_CHUNKS = {{-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}, {94, 56}, {63, 108}};
-    private static final int STORY_STEP = 1200;
+    private static final int STORY_STEP = 1800;
     private static volatile String storyName = "unknown";
     private static volatile double[] storyEye = null, storyHigh = null, storyInside = null;
     private static volatile java.util.List<double[]> storyDoors = java.util.List.of();
+    /** The station's close shots after "inside": each door from the front and at an angle, then each map node (name suffix, camera). */
+    private static volatile java.util.List<Object[]> storyShots = java.util.List.of();
 
     private static void tickStageStoryAnchors(Minecraft mc, IntegratedServer server, int t) {
         logHitches(mc, server, t);
@@ -5452,6 +5454,7 @@ public final class StageCaptureHelper {
             storyHigh = null;
             storyInside = null;
             storyDoors = java.util.List.of();
+            storyShots = java.util.List.of();
             setCamera(server, cx * 16 + 8.5, 170.0, cz * 16 + 70.5, 180.0F, 35.0F);
         }
         if (local == 220) server.execute(() -> storyReport(server.overworld(), i, cx, cz));
@@ -5461,11 +5464,11 @@ public final class StageCaptureHelper {
         if (local == 610 && storyEye != null) grab(mc, n + storyName + "_eye.png");
         if (local == 620 && storyInside != null) setCamera(server, storyInside[0], storyInside[1], storyInside[2], (float) storyInside[3], (float) storyInside[4]);
         if (local == 800 && storyInside != null) grab(mc, n + storyName + "_inside.png");
-        for (int d = 0; d < 2; d++) {
-            if (d >= storyDoors.size()) break;
-            double[] v = storyDoors.get(d);
+        java.util.List<Object[]> shots = storyShots;
+        for (int d = 0; d < Math.min(5, shots.size()); d++) {
+            double[] v = (double[]) shots.get(d)[1];
             if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
-            if (local == 990 + d * 190) grab(mc, n + storyName + "_door" + (d + 1) + ".png");
+            if (local == 990 + d * 190) grab(mc, n + storyName + "_" + shots.get(d)[0] + ".png");
         }
     }
 
@@ -5484,7 +5487,7 @@ public final class StageCaptureHelper {
             double f = k / (double) steps;
             var st = lv.getBlockState(BlockPos.containing(ex + (ax - ex) * f, ey + (ay - ey) * f, ez + (az - ez) * f));
             if (st.isAir()) continue;
-            hit += st.isSolidRender() || st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock ? 1 : 0.5;
+            hit += st.isSolidRender() || st.is(net.minecraft.tags.BlockTags.LEAVES) || st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock ? 1 : 0.5;
         }
         return hit / 2;
     }
@@ -5509,7 +5512,8 @@ public final class StageCaptureHelper {
             boolean clear = true;   // the camera stands in the open: no leaves or rock round its head
             for (int ox = -1; ox <= 1 && clear; ox++) for (int oz = -1; oz <= 1 && clear; oz++) for (int oy = 1; oy <= 2 && clear; oy++)
                 clear = lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).getCollisionShape(lv, new BlockPos(bx + ox, gy + oy, bz + oz)).isEmpty()
-                        && !(lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock);
+                        && !(lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock)
+                        && !lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).is(net.minecraft.tags.BlockTags.LEAVES);
             if (!clear) continue;
             double score = storyBlocked(lv, x, ey, z, mx, Math.max(ty, ey - 12), mz) * 10 + r * 0.05 + Math.abs(ey - ty) * 0.15;
             if (score < best) {
@@ -5542,6 +5546,7 @@ public final class StageCaptureHelper {
         }
         // doors: from the open side of each slab, 7 out, level with its middle
         java.util.List<double[]> doors = new java.util.ArrayList<>();
+        java.util.List<Object[]> shots = new java.util.ArrayList<>();
         for (int x = bb.minX() - 6; x <= bb.maxX() + 6 && doors.size() < 2; x++) for (int z = bb.minZ() - 6; z <= bb.maxZ() + 6 && doors.size() < 2; z++)
             for (int y = bb.minY() - 2; y <= bb.maxY() + 2 && doors.size() < 2; y++) {
                 BlockPos p = new BlockPos(x, y, z);
@@ -5552,8 +5557,10 @@ public final class StageCaptureHelper {
                 // the farthest open spot in a cone before either face of the slab with a clear look at it, so the
                 // shot shows the frame round the door and not only the slab
                 double[] pick = null;
-                for (double d = 8.5; d >= 2.5 && pick == null; d -= 1) for (double lat : new double[]{0, 1.5, -1.5, 3, -3})
-                    for (double up : new double[]{0.4, 1.6}) for (int side : new int[]{-1, 1}) {
+                // the room's side first (toward the structure's middle): where the player stands to open it
+                int room = (alongX ? (bb.minZ() + bb.maxZ()) / 2.0 - czz : (bb.minX() + bb.maxX()) / 2.0 - cxx) >= 0 ? 1 : -1;
+                for (int side : new int[]{room, -room}) for (double d = 8.5; d >= 2.5 && pick == null; d -= 1)
+                    for (double lat : new double[]{0, 1.5, -1.5, 3, -3}) for (double up : new double[]{0.4, 1.6}) {
                         if (pick != null) break;
                         double ex = alongX ? cxx + lat : cxx + side * d, ez = alongX ? czz + side * d : czz + lat, ey = cyy + up;
                         BlockPos q = BlockPos.containing(ex, ey, ez);
@@ -5562,11 +5569,45 @@ public final class StageCaptureHelper {
                         if (storyBlocked(lv, ex, ey, ez, cxx, cyy, czz) >= 1) continue;   // a plant or hidden light on the way is fine
                         pick = storyLook(ex, ey, ez, cxx, cyy, czz);
                     }
+                // and a close look at an angle (the rock frame round the opening): 4 out, 3 to one side
+                double[] side = null;
+                for (int sd : new int[]{room, -room}) for (double lat : new double[]{3.5, -3.5, 2.5, -2.5}) {
+                    if (side != null) break;
+                    double ex = alongX ? cxx + lat : cxx + sd * 4.5, ez = alongX ? czz + sd * 4.5 : czz + lat, ey = cyy + 0.6;
+                    BlockPos q = BlockPos.containing(ex, ey, ez);
+                    if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()) continue;
+                    if (storyBlocked(lv, ex, ey, ez, cxx, cyy, czz) >= 1) continue;
+                    side = storyLook(ex, ey, ez, cxx, cyy, czz);
+                }
+                if (side != null) shots.add(new Object[]{"door" + (doors.size() + 1) + "_side", side});
                 McSlimeMod.LOGGER.info("[Story] door {} at ({}, {}, {}) axis {} size {}x{} open {} gate {}", doors.size() + 1, x, y, z,
                         alongX ? "x" : "z", be.width(), be.height(), st.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), be.getGateId());
-                if (pick != null) doors.add(pick);
+                if (pick != null) {
+                    doors.add(pick);
+                    shots.add(shots.size() - (side != null ? 1 : 0), new Object[]{"door" + doors.size(), pick});
+                }
             }
         storyDoors = doors;
+        // map nodes: from 5 out and 3 up at whichever side sees it, its ruin and the place round it in the frame
+        for (int x = bb.minX() - 2; x <= bb.maxX() + 2; x++) for (int z = bb.minZ() - 2; z <= bb.maxZ() + 2; z++)
+            for (int y = bb.minY() - 1; y <= bb.maxY() + 1; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
+                double nx = x + 0.5, ny = y + 0.5, nz = z + 0.5;
+                double[] nodeCam = null;
+                for (double up : new double[]{1.6, 2.6}) for (double r : new double[]{6, 5, 4, 3}) for (int k = 0; k < 16 && nodeCam == null; k++) {
+                    double a = k * Math.PI / 8, ex = nx + Math.cos(a) * r, ez = nz + Math.sin(a) * r, ey = ny + up;
+                    BlockPos q = BlockPos.containing(ex, ey, ez);
+                    if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()
+                            || lv.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES) || lv.getBlockState(q.above()).is(net.minecraft.tags.BlockTags.LEAVES)
+                            || !lv.getBlockState(q.above()).getCollisionShape(lv, q.above()).isEmpty()) continue;
+                    if (storyBlocked(lv, ex, ey, ez, nx, ny - 0.5, nz) >= 1) continue;
+                    nodeCam = storyLook(ex, ey, ez, nx, ny - 0.5, nz);
+                }
+                McSlimeMod.LOGGER.info("[Story] node at ({}, {}, {}) camera {}", x, y, z, nodeCam != null);
+                if (nodeCam != null) shots.add(new Object[]{"node", nodeCam});
+            }
+        storyShots = shots;
     }
 
     /** Logs each story structure near the chunk: box, air share, columns whose ground rises over the box, and air the outside cannot reach. */

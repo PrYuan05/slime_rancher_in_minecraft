@@ -13,6 +13,9 @@
     {
       "processor_type": "mcslime:gordo_facing",
       "yaw": 0.0
+    },
+    {
+      "processor_type": "mcslime:local_stone"
     }
   ]
 }

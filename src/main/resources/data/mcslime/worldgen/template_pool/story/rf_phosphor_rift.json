@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/rf_phosphor_rift",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     },
     {
@@ -16,7 +16,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/rf_phosphor_rift_b",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     },
     {
@@ -25,7 +25,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/rf_phosphor_rift_c",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     }
   ]

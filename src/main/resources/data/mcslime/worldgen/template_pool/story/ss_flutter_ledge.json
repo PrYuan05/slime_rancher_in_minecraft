@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/ss_flutter_ledge",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     },
     {
@@ -16,7 +16,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/ss_flutter_ledge_b",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     },
     {
@@ -25,7 +25,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/ss_flutter_ledge_c",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     }
   ]

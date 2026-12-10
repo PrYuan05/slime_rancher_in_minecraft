@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mcslime:story/rf_tabby_sea_stack",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mcslime:story_ruins"
       }
     }
   ]

@@ -120,6 +120,16 @@ public final class TerrainKits {
         }
 
         /**
+         * The rock right behind a story door (SR2's doors sit deep in rock): the throat a block or two behind the
+         * door's 5 x 5 opening is bitten out a little past it here and there, so the door is framed by ragged rock,
+         * not a clean square shaft. {@code side} across the door, {@code a} blocks behind it.
+         */
+        boolean doorThroat(int side, int ly, double a, int x, int z) {
+            double u = side / 3.4, v = (ly + 0.5) / 6.6;
+            return u * u + v * v * v * v + 0.55 * caveRough(x + 0.5, ly + 0.5 * a, z + 0.5) < 0.82 + 0.1 * a;
+        }
+
+        /**
          * Rock roughness for every carved cave wall and roof (about -1..1; positive means more rock): small knobs (~3
          * blocks), broader bulges (~7), shelves that follow the rock strata (every 3 blocks of height, warped), and a
          * per-voxel jitter that chips the edge. Added to a cave's smooth field so its walls read as broken rock, not
@@ -1562,7 +1572,7 @@ public final class TerrainKits {
             if (bz == 0) return Math.abs(bx) <= 2 && ly <= 5;   // the door's opening in the face
             double a = -bz;
             if (a > g.exit() + 2) return false;
-            if (a <= 2) return Math.abs(bx) <= 2 && ly <= 5;      // door-sized right behind it
+            if (a <= 2) return Math.abs(bx) <= 2 && ly <= 5 || doorThroat(bx, ly, a, x, z);   // door-sized right behind it, ragged
             double off = 1.6 * n2.noise(a / 7.0, 2.9 + g.kind) * smoothstep(3, 9, a);
             double half = 2.5 + 0.9 * smoothstep(2, 6, a) + 0.5 * n.noise(a / 4.0, 6.1);
             double top = 5.5 + 1.2 * smoothstep(2, 6, a) + 0.6 * n.noise(a / 5.0, 3.3);
@@ -2464,7 +2474,7 @@ public final class TerrainKits {
             if (bi == 0) return Math.abs(bl) <= 2 && ly <= 5;
             double a = -bi;
             if (a > gcExit() + 2) return false;
-            if (a <= 2) return Math.abs(bl) <= 2 && ly <= 5;
+            if (a <= 2) return Math.abs(bl) <= 2 && ly <= 5 || doorThroat(bl, ly, a, x, z);
             double off = 1.6 * n2.noise(a / 7.0, 5.7) * smoothstep(3, 9, a);
             double half = 2.5 + 0.9 * smoothstep(2, 6, a) + 0.5 * n.noise(a / 4.0, 6.1);
             double top = 5.5 + 1.2 * smoothstep(2, 6, a) + 0.6 * n.noise(a / 5.0, 3.3);
