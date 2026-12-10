@@ -563,6 +563,7 @@ def bake(specs, seed, name, tex_ref, **paint_kw):
 
 TINTED = ('resource_node_mineral', 'resource_node_geyser')
 SHELL_LUM = 0.74          # 和 NodeGroundTint.SHELL_LUM 一致
+SHELL_TOP = 0.93          # 最亮不超過約 #EDEDED（不能有純白）
 HUE_KEEP = 0.0            # 使用者 2026-12-10 晚「岩石顏色要與當地地表顏色相同」：外殼存成純灰階明暗，顏色全部來自地面（原本留 15%）
 
 
@@ -573,8 +574,19 @@ def neutral(img):
     lum = rgb @ np.array([.299, .587, .114])
     g = lum[..., None] + (rgb - lum[..., None]) * HUE_KEEP
     m = al > .5
-    g *= SHELL_LUM / max(1e-3, lum[m].mean())
-    out = np.concatenate([np.clip(g, 0, 1), al[..., None]], -1)
+    # PR #59 審核：放大到平均 SHELL_LUM 時最亮的幾階會被截成 #FFFFFF。改成「膝蓋」壓縮：KNEE 以上用 tanh 收到 SHELL_TOP
+    # （約 #EDEDED）以下，再反覆調整倍率讓平均仍是 SHELL_LUM；最亮那塊依 2 px 格子加 ±0.02 的微差副色，打散平塗。
+    KNEE, TOP = 0.80, SHELL_TOP
+    knee = lambda v: np.where(v <= KNEE, v, KNEE + (TOP - KNEE) * np.tanh((v - KNEE) / (TOP - KNEE)))
+    k = SHELL_LUM / max(1e-3, lum[m].mean())
+    for _ in range(30):
+        k *= SHELL_LUM / max(1e-3, knee(lum[m] * k).mean())
+    v = knee(g * k)
+    yy, xx = np.mgrid[0:v.shape[0], 0:v.shape[1]]
+    h = (((xx // 2) * 73856093) ^ ((yy // 2) * 19349663)) & 0xFF
+    bright = (v.mean(-1) > KNEE + 0.04)[..., None]
+    v = np.where(bright, v + np.where((h % 3 == 0)[..., None], -0.02, np.where((h % 3 == 1)[..., None], 0.015, 0.0)), v)
+    out = np.concatenate([np.clip(v, 0, TOP), al[..., None]], -1)
     from PIL import Image
     return Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA')
 
