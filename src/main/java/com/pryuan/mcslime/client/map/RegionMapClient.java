@@ -64,14 +64,24 @@ public final class RegionMapClient {
         puffs = List.of();
     }
 
+    /** Paints the island and lays out the clouds off the render thread, then uploads the texture on it. */
     public static void acceptRaster(int size, byte[] raw) {
         if (size != RegionMap.SIZE || raw.length != size * size) return;
-        raster = raw;
-        region = RegionMap.regionIndex(raw);
-        NativeImage img = paintIsland(raw);
-        Minecraft.getInstance().getTextureManager().register(ISLAND_TEX, new DynamicTexture(ISLAND_TEX::toString, img));
-        puffs = makePuffs(raw, region);
-        islandReady = true;
+        net.minecraft.util.Util.backgroundExecutor().execute(() -> {
+            byte[] reg = RegionMap.regionIndex(raw);
+            int[] px = paintIslandPixels(raw);
+            List<Puff> p = makePuffs(raw, reg);
+            Minecraft.getInstance().execute(() -> {
+                int m = RegionMap.SIZE * UP;
+                NativeImage img = new NativeImage(m, m, false);
+                for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) img.setPixel(u, v, px[v * m + u]);
+                Minecraft.getInstance().getTextureManager().register(ISLAND_TEX, new DynamicTexture(ISLAND_TEX::toString, img));
+                raster = raw;
+                region = reg;
+                puffs = p;
+                islandReady = true;
+            });
+        });
     }
 
     /** Land zone at island map pixel (i, j), or {@link RegionMap#SEA}. */
@@ -101,14 +111,6 @@ public final class RegionMapClient {
             {0xb4d5ea, 0xc7e2f2, 0xd9ecf7, 0xebf5fb}};  // Powderfall: white blue
     private static final int SEA = 0x1b5a84, SEA_WAVE = 0x2a6f9b, SHALLOW = 0x2f88b3, COAST = 0x123b58;
     private static final int LAKE = 0x5cc4e6, LAKE_RIM = 0x3f9fc8, LAVA = 0xff6a2a, LAVA_RIM = 0xd8452a;
-
-    static NativeImage paintIsland(byte[] r) {
-        int m = RegionMap.SIZE * UP;
-        int[] px = paintIslandPixels(r);
-        NativeImage img = new NativeImage(m, m, false);
-        for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) img.setPixel(u, v, px[v * m + u]);
-        return img;
-    }
 
     /** The island map, {@link #UP} texels per map pixel, as ARGB (pure: the unit test renders previews from it). */
     public static int[] paintIslandPixels(byte[] r) {
