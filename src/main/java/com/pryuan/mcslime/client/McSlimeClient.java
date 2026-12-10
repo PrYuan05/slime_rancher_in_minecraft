@@ -308,6 +308,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.client.render.IncineratorRenderer::new
         );
         event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_DOOR.get(),
+                com.pryuan.mcslime.client.render.PlortDoorRenderer::new
+        );
+        event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.TREASURE_POD.get(),
                 com.pryuan.mcslime.client.render.TreasurePodRenderer::new
         );
@@ -343,11 +347,6 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_STATUE.get(),
                 com.pryuan.mcslime.client.render.PlortStatueRenderer::new
-        );
-        // the plort door's slab sinking into the ground as it opens (terrain session, 2026-12-10)
-        event.registerBlockEntityRenderer(
-                com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_DOOR.get(),
-                com.pryuan.mcslime.client.render.PlortDoorRenderer::new
         );
     }
 

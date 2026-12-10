@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "mcslime:block/plort_door_part"
+    },
+    "open=true": {
+      "model": "mcslime:block/plort_door_part"
+    }
+  }
+}

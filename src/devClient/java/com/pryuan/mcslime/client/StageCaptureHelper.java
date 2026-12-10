@@ -182,6 +182,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statues that look like their slime
+            } else if ("review_plort_door_big".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // review session: 5 x 5 / 3 x 3 plort doors sinking open
             } else if ("review_statue_feedback".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // terrain session: statue icon, feeding hint, sinking door
             } else if ("review_mount".equals(CAPTURE_STAGE)) {
@@ -332,6 +334,8 @@ public final class StageCaptureHelper {
             tickStageRingtail(mc, server, t);
         } else if ("review_plort_statues".equals(CAPTURE_STAGE)) {
             tickStagePlortStatues(mc, server, t);
+        } else if ("review_plort_door_big".equals(CAPTURE_STAGE)) {
+            tickStagePlortDoorBig(mc, server, t);
         } else if ("review_statue_feedback".equals(CAPTURE_STAGE)) {
             tickStageStatueFeedback(mc, server, t);
         } else if ("review_newslimes".equals(CAPTURE_STAGE)) {
@@ -8300,6 +8304,70 @@ public final class StageCaptureHelper {
             grab(mc, "plort_statues_fed.png");
         } else if (t == 80) {
             mc.stop();
+        }
+    }
+
+    // review session: SR2 plort doors as big slabs (5 x 5 story caves, 3 x 3 labyrinth) set in a rock wall, then unlocked
+    // so they shudder and grind down into the floor, MCSLIME_CAPTURE_STAGE=review_plort_door_big
+    private static void tickStagePlortDoorBig(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 18) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var level = server.overworld();
+                int y = (int) groundY;
+                var rock = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getValue(net.minecraft.resources.Identifier.parse("mcslime:sr2_soft_rock")).defaultBlockState();
+                for (int x = -6; x <= 17; x++) for (int dy = 0; dy < 8; dy++) for (int z = 0; z <= 2; z++)
+                    level.setBlock(new BlockPos(x, y + dy, z), rock, 3);
+                bigPlortDoor(level, new BlockPos(0, y, 0), 5, "gate:capture_door5");
+                bigPlortDoor(level, new BlockPos(12, y, 0), 3, "gate:capture_door3");
+                plortStatue(level, new BlockPos(-4, y, 3), "tabby", false);
+                plortStatue(level, new BlockPos(4, y, 3), "boom", false);
+                plortStatue(level, new BlockPos(10, y, 3), "batty", false);
+            });
+            setCamera(server, 5.5, gy + 3.5, 14.5, 180.0F, 8.0F);
+        } else if (t == 60) {
+            grab(mc, "door_big_01_both_closed.png");
+            setCamera(server, 0.5, gy + 2.6, 7.0, 180.0F, 6.0F);
+        } else if (t == 76) {
+            grab(mc, "door_big_02_seal_close.png");
+            setCamera(server, -4.5, gy + 2.0, 5.5, 215.0F, 8.0F);
+        } else if (t == 92) {
+            grab(mc, "door_big_03_side.png");
+            setCamera(server, 5.5, gy + 3.5, 14.5, 180.0F, 8.0F);
+            server.execute(() -> {
+                var level = server.overworld();
+                com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, "gate:capture_door5");
+                com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, "gate:capture_door3");
+            });
+        } else if (t == 108) {
+            grab(mc, "door_big_04_flare.png");
+        } else if (t == 125) {
+            grab(mc, "door_big_05_sinking_a.png");
+        } else if (t == 145) {
+            grab(mc, "door_big_06_sinking_b.png");
+        } else if (t == 165) {
+            grab(mc, "door_big_07_sinking_c.png");
+        } else if (t == 220) {
+            grab(mc, "door_big_08_open.png");
+            setCamera(server, 0.5, gy + 1.7, 5.0, 180.0F, 4.0F);
+        } else if (t == 236) {
+            grab(mc, "door_big_09_walk_through.png");
+        } else if (t == 244) {
+            mc.stop();
+        }
+    }
+
+    /** A plort door slab cut into a rock wall (plane z = 0, the wall 3 deep): its doorway and a passage behind it. */
+    private static void bigPlortDoor(net.minecraft.server.level.ServerLevel level, BlockPos pos, int size, String gate) {
+        int half = (size - 1) / 2;
+        for (int i = -half; i <= half; i++) for (int j = 0; j < size; j++) for (int z = 0; z <= 2; z++)
+            level.setBlock(pos.offset(i, j, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(pos, com.pryuan.mcslime.registry.McSlimeBlocks.PLORT_DOOR.get().defaultBlockState(), 3);
+        if (level.getBlockEntity(pos) instanceof com.pryuan.mcslime.block.PlortDoorBlockEntity be) {
+            be.setGateId(gate);
+            be.setSize(size, size);
         }
     }
 

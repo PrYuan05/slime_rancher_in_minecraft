@@ -1381,6 +1381,7 @@ public final class McSlimeGameTests {
         BlockPos doorAbs = helper.absolutePos(doorRel);
         if (level.getBlockEntity(doorAbs) instanceof com.pryuan.mcslime.block.PlortDoorBlockEntity doorBe) {
             doorBe.setGateId(gateId);
+            doorBe.setSize(5, 5);   // the story caves' slab
         }
 
         BlockPos[] statueRels = {new BlockPos(1, 1, 1), new BlockPos(3, 1, 1), new BlockPos(5, 1, 1)};
@@ -1416,6 +1417,17 @@ public final class McSlimeGameTests {
             if (!doorState.getCollisionShape(level, doorAbs).isEmpty()) {
                 helper.fail("Opened PlortDoorBlock must have empty collision shape");
                 return;
+            }
+            for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(doorAbs, doorState.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 5, 5)) {
+                var cs = level.getBlockState(c);
+                if (!(cs.getBlock() instanceof com.pryuan.mcslime.block.PlortDoorBlock || cs.getBlock() instanceof com.pryuan.mcslime.block.PlortDoorPartBlock)) {
+                    helper.fail("The 5 x 5 slab should fill every cell, missing at " + c);
+                    return;
+                }
+                if (!cs.getCollisionShape(level, c).isEmpty()) {
+                    helper.fail("Every cell of the opened 5 x 5 slab must let the player through, blocked at " + c);
+                    return;
+                }
             }
             helper.succeed();
         });
@@ -1786,7 +1798,7 @@ public final class McSlimeGameTests {
                 default -> { }
             }
         }
-        if (src == null || projectors.size() != 2 || doors.size() != 18) { helper.fail("beam room is incomplete: " + doors.size() + " doors, " + projectors.size() + " projectors"); return; }
+        if (src == null || projectors.size() != 2 || doors.size() != 1) { helper.fail("beam room is incomplete: " + doors.size() + " doors, " + projectors.size() + " projectors"); return; }
         for (int i = 0; i < 6; i++) com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.traceAndCharge(level, src, srcDir, 5);
         if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate)) { helper.fail("the beam room must not open before the projectors are turned"); return; }
         // the player right-clicks each projector, which turns it clockwise, until it points the right way
@@ -1800,8 +1812,13 @@ public final class McSlimeGameTests {
         // from here the light source's own ticker charges the orb and the door block entities open
         helper.succeedWhen(() -> {
             helper.assertTrue(com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, gate), "the orb should unlock the gate");
-            for (BlockPos d : doors)
-                helper.assertTrue(level.getBlockState(d).getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), "every plort door of the alcove should open");
+            for (BlockPos d : doors) {
+                var ds = level.getBlockState(d);
+                helper.assertTrue(ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), "the alcove's plort door should open");
+                // the whole 3 x 3 slab: every cell is walk-through
+                for (BlockPos c : com.pryuan.mcslime.block.PlortDoorBlockEntity.cells(d, ds.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS), 3, 3))
+                    helper.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "every cell of the opened slab should let the player through");
+            }
         });
     }
 

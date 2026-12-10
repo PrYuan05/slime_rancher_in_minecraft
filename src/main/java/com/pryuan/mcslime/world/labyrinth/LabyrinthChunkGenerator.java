@@ -249,7 +249,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             level.setBlock(pos.above(), McSlimeBlocks.PRISMA_UPPER.get().defaultBlockState(), 2);
         var be = level.getBlockEntity(pos);
         if (be instanceof LightOrbBlockEntity orb) orb.setGateId(m.id());
-        else if (be instanceof PlortDoorBlockEntity door) door.setGateId(m.id());
+        else if (be instanceof PlortDoorBlockEntity door) {
+            door.setGateId(m.id());
+            door.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
+        }
         else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
         if (be != null) be.setChanged();
     }

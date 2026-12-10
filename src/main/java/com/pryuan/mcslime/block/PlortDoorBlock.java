@@ -8,6 +8,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -25,14 +26,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Unmineable ancient stone vault door that retracts and loses collision once its linked
- * {@link PlortStatueBlock} set or Gordo flag unlocks in {@code ProgressionSavedData}.
+ * SR2 plort door: an unmineable stone slab, {@link PlortDoorBlockEntity#width()} x {@link PlortDoorBlockEntity#height()}
+ * blocks (5 x 5 in the story caves, 3 x 3 in the labyrinth) with a round seal and a plort diamond, that sinks into the
+ * floor once its linked {@link PlortStatueBlock} set or Gordo flag unlocks in {@code ProgressionSavedData}. This block
+ * is the bottom-centre cell; the rest of the slab is {@link PlortDoorPartBlock} cells it places itself. The whole slab
+ * is drawn by {@code PlortDoorRenderer}. {@link #AXIS} is the axis the slab spans.
  */
 public class PlortDoorBlock extends Block implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-
-    private static final VoxelShape OPEN_FRAME = Block.box(0, 14, 0, 16, 16, 16);
 
     public PlortDoorBlock(BlockBehaviour.Properties properties) {
         super(properties
@@ -56,8 +58,13 @@ public class PlortDoorBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;   // PlortDoorRenderer draws the slab
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? OPEN_FRAME : Shapes.block();
+        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
     }
 
     @Override
@@ -72,9 +79,8 @@ public class PlortDoorBlock extends Block implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
-        return type == McSlimeBlockEntities.PLORT_DOOR.get()
-                ? (l, p, s, be) -> PlortDoorBlockEntity.serverTick(l, p, s, (PlortDoorBlockEntity) be)
-                : null;
+        if (type != McSlimeBlockEntities.PLORT_DOOR.get()) return null;
+        if (level.isClientSide()) return (l, p, s, be) -> ((PlortDoorBlockEntity) be).clientTick();
+        return (l, p, s, be) -> PlortDoorBlockEntity.serverTick(l, p, s, (PlortDoorBlockEntity) be);
     }
 }
