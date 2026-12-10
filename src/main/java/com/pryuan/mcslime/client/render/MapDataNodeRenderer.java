@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pryuan.mcslime.block.MapDataNodeBlock;
 import com.pryuan.mcslime.block.MapDataNodeBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -11,18 +12,23 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 
 /**
- * 地圖資料節點的全息投影（使用者 2026-12-10：「地圖資料節點(可以參考遊戲內開啟地圖或者是故事線的漂浮信標)」）：石座上方
- * 浮著一顆緩慢旋轉的全息菱形晶體（和 {@link GuideBeaconRenderer} 同一套：半透明外殼＋亮核），下面一片轉動的地圖圓盤
- * （三圈細環＝等高線），一圈掃描環在晶體上下滑動。未啟動：灰青、暗、慢；啟動後：青光加金核、亮，並往上一道短光柱。
+ * 地圖資料節點的浮空全息圖示（2026-12-11 第二版，使用者給的 SR2 實機截圖：「你把它改成這種形是可以嗎?」）。
+ * SR2 的資料節點是一台貼地小裝置，上方浮著一個永遠面向玩家的圖示：粗亮的圓環、環內一張史萊姆笑臉、四周四個三角箭頭
+ * （貼圖 textures/misc/map_node_hologram.png，畫法見 docs/art_spec_v7/story/paint_map_node_hologram.py）。
+ * 未啟動：圖示上下輕輕浮動、微微呼吸，裝置鏡頭下方一圈淡淡的掃描環；啟動後圖示消失（和 SR2 一樣），只留鏡頭上一圈慢轉的綠光。
  */
 public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlockEntity, MapDataNodeRenderer.RenderState> {
+    public static final Identifier HOLOGRAM = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/map_node_hologram.png");
+
     public MapDataNodeRenderer(BlockEntityRendererProvider.Context context) {}
 
     public static class RenderState extends BlockEntityRenderState {
@@ -38,7 +44,7 @@ public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlock
     @Override
     public AABB getRenderBoundingBox(MapDataNodeBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX() - 1, p.getY(), p.getZ() - 1, p.getX() + 2, p.getY() + 12, p.getZ() + 2);
+        return new AABB(p.getX() - 1, p.getY(), p.getZ() - 1, p.getX() + 2, p.getY() + 3, p.getZ() + 2);
     }
 
     @Override
@@ -55,33 +61,38 @@ public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlock
         int light = LightCoordsUtil.lightCoordsWithEmission(s.lightCoords, 15);
         int ov = OverlayTexture.NO_OVERLAY;
         float t = s.time;
-        boolean on = s.on;
-        // locked: a dim grey-teal; unlocked: bright teal with a gold core (the top ring's glow colours)
-        float r = on ? 0.35F : 0.45F, g = on ? 0.92F : 0.62F, b = on ? 0.86F : 0.70F;
-        float speed = on ? 1.0F : 0.4F, glow = on ? 1.0F : 0.55F;
-        float bob = (float) Math.sin(t * 0.06) * 0.06F;
-        float cy = 1.55F + bob;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
-            float spin = t * 0.03F * speed;
-            // the diamond crystal: translucent shell and bright core
-            GuideBeaconRenderer.octahedron(pose, vc, 0, cy, 0, 0.30F, 0.42F, spin, r, g, b, 0.34F * glow + 0.08F, light, ov);
-            GuideBeaconRenderer.octahedron(pose, vc, 0, cy, 0, 0.12F, 0.18F, -spin * 1.6F,
-                    on ? 1.0F : 0.75F, on ? 0.86F : 0.82F, on ? 0.48F : 0.86F, 0.9F * glow, light, ov);
-            // the map disc: three contour rings turning slowly just over the capital
-            for (int k = 0; k < 3; k++) {
-                float rad = 0.18F + k * 0.17F + 0.02F * (float) Math.sin(t * 0.04 * speed + k);
-                GuideBeaconRenderer.ring(pose, vc, 1.02F + k * 0.005F, rad, 0.035F, r, g, b, (0.45F - k * 0.1F) * glow, light, ov);
-            }
-            // a scan ring sliding up and down the crystal
-            float ph = (t * 0.015F * speed) % 1.0F;
-            float sy = cy - 0.42F + ph * 0.84F;
-            float sr = 0.30F * (1.0F - Math.abs(ph - 0.5F) * 2.0F) + 0.05F;
-            GuideBeaconRenderer.ring(pose, vc, sy, sr, 0.03F, r, g, b, 0.5F * glow, light, ov);
-            // unlocked: a short light column over the crystal
-            if (on) GuideBeaconRenderer.beam(pose, vc, cy + 0.45F, 9.0F, 0.07F, r, g, b, 0.35F, light, ov);
-        });
+        if (s.on) {
+            // unlocked: the icon is gone; a slow green ring turns just over the lens
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
+                float rad = 0.16F + 0.03F * (float) Math.sin(t * 0.05);
+                GuideBeaconRenderer.ring(pose, vc, 0.40F, rad, 0.03F, 0.55F, 0.95F, 0.55F, 0.55F, light, ov);
+            });
+        } else {
+            // a faint scan ring rising off the lens toward the icon, every 2 s
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
+                float ph = (t % 40.0F) / 40.0F;
+                GuideBeaconRenderer.ring(pose, vc, 0.40F + ph * 0.6F, 0.10F + ph * 0.25F, 0.025F,
+                        0.47F, 0.91F, 0.95F, 0.45F * (1.0F - ph), light, ov);
+            });
+            // the icon: a camera-facing square, bobbing and breathing a little
+            float bob = (float) Math.sin(t * 0.06) * 0.05F;
+            float half = 0.55F * (1.0F + 0.025F * (float) Math.sin(t * 0.11));
+            poseStack.translate(0.0, 1.45 + bob, 0.0);
+            poseStack.rotate(new Quaternionf().rotationYXZ(
+                    (float) (-Math.PI / 180.0) * (camera.yRot - 180.0F), (float) (Math.PI / 180.0) * -camera.xRot, 0.0F));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HOLOGRAM), (pose, vc) -> {
+                quad(pose, vc, -half, -half, half, half, light, ov);
+            });
+        }
         poseStack.popPose();
+    }
+
+    private static void quad(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float x1, float y1, int light, int ov) {
+        vc.addVertex(pose, x0, y1, 0).setColor(1F, 1F, 1F, 1F).setUv(0, 0).setOverlay(ov).setLight(light).setNormal(pose, 0, 0, 1);
+        vc.addVertex(pose, x0, y0, 0).setColor(1F, 1F, 1F, 1F).setUv(0, 1).setOverlay(ov).setLight(light).setNormal(pose, 0, 0, 1);
+        vc.addVertex(pose, x1, y0, 0).setColor(1F, 1F, 1F, 1F).setUv(1, 1).setOverlay(ov).setLight(light).setNormal(pose, 0, 0, 1);
+        vc.addVertex(pose, x1, y1, 0).setColor(1F, 1F, 1F, 1F).setUv(1, 0).setOverlay(ov).setLight(light).setNormal(pose, 0, 0, 1);
     }
 }

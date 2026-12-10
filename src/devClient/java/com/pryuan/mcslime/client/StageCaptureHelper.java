@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -148,7 +148,7 @@ public final class StageCaptureHelper {
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
-                    || "review_sea_coast".equals(CAPTURE_STAGE)) {
+                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -387,6 +387,8 @@ public final class StageCaptureHelper {
             tickStageCaveSkin(mc, server, t);        // texture session: SR2 cave rock in every cave (MCSLIME_CAPTURE_STAGE=cave_skin)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
+        } else if ("review_story_sites".equals(CAPTURE_STAGE)) {
+            tickStageStorySites(mc, server, t);      // 材質 session: every map data node and story portal where the world put it
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
@@ -8034,6 +8036,91 @@ public final class StageCaptureHelper {
         }
         String tag = System.getenv().getOrDefault("MCSLIME_SC_TAG", "after");
         if (local == SC_STEP - 20) grab(mc, "sc_" + tag + "_" + String.format("%02d", i + 1) + "_" + names[i] + ".png");
+    }
+
+    // 材質 session：每個地圖資料節點與故事傳送門在世界裡的實際樣子（MCSLIME_CAPTURE_STAGE=review_story_sites，MCSLIME_CAPTURE_SEED=777）。
+    // 先逐一走過 11 個故事結構（STORY_CHUNKS），在結構範圍裡找 map_data_node 與 story_portal 方塊；
+    // 再對每一個拍近景（約 4.5 格外、眼睛高度）和遠景（約 11 格外、高 6 格），鏡頭方向選視線沒被擋住的那一邊。
+    private record SiteShot(String name, BlockPos target, double[] eye, double ty) {}
+    private static final java.util.List<SiteShot> siteShots = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    private static final int SITE_SCAN = 260, SITE_STEP = 240;
+
+    private static void tickStageStorySites(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        if (t < 20) return;
+        int scanEnd = 20 + STORY_CHUNKS.length * SITE_SCAN;
+        if (t < scanEnd) {
+            int i = (t - 20) / SITE_SCAN, local = (t - 20) % SITE_SCAN;
+            int cx = STORY_CHUNKS[i][0], cz = STORY_CHUNKS[i][1];
+            if (local == 0) setCamera(server, cx * 16 + 8.5, 170.0, cz * 16 + 40.5, 180.0F, 45.0F);
+            if (local == 200) server.execute(() -> siteScan(server.overworld(), cx, cz));
+            return;
+        }
+        int i = (t - scanEnd) / SITE_STEP, local = (t - scanEnd) % SITE_STEP;
+        if (i >= siteShots.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        SiteShot s = siteShots.get(i);
+        if (local == 0) rfrAim(server, s.eye()[0], s.eye()[1], s.eye()[2], s.target().getX() + 0.5, s.ty(), s.target().getZ() + 0.5);
+        if (local == SITE_STEP - 20) grab(mc, "site_" + String.format("%02d", i + 1) + "_" + s.name() + ".png");
+    }
+
+    private static void siteScan(ServerLevel lv, int cx, int cz) {
+        var reg = lv.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var node = com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get();
+        var portal = com.pryuan.mcslime.registry.McSlimeBlocks.STORY_PORTAL.get();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            for (var e : lv.getChunk(cx + dx, cz + dz).getAllStarts().entrySet()) {
+                var st = e.getValue();
+                if (st == null || !st.isValid()) continue;
+                String id = String.valueOf(reg.getKey(e.getKey()));
+                if (!id.contains("story_") || !seen.add(id)) continue;
+                String sname = id.substring(id.indexOf("story_") + 6);
+                var bb = st.getBoundingBox();
+                for (int x = bb.minX(); x <= bb.maxX(); x++) for (int y = bb.minY(); y <= bb.maxY(); y++) for (int z = bb.minZ(); z <= bb.maxZ(); z++) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    var bs = lv.getBlockState(q);
+                    boolean isNode = bs.is(node), isPortal = bs.is(portal);
+                    if (!isNode && !isPortal) continue;
+                    String kind = isNode ? "node" : "portal";
+                    double ty = q.getY() + (isNode ? 0.9 : 0.6);
+                    double[] close = siteEye(lv, q, ty, isNode ? 4.5 : 6.0, isNode ? 1.2 : 2.5);
+                    double[] wide = siteEye(lv, q, ty, isNode ? 10.0 : 12.0, isNode ? 5.0 : 7.0);
+                    McSlimeMod.LOGGER.info("[Site] {} {} at {} close={} wide={}", sname, kind, q, close != null, wide != null);
+                    if (close != null) siteShots.add(new SiteShot(sname + "_" + kind + "_close", q, close, ty));
+                    if (wide != null) siteShots.add(new SiteShot(sname + "_" + kind + "_wide", q, wide, ty));
+                }
+            }
+        }
+    }
+
+    /** A camera spot {@code dist} out and {@code up} over the target with a clear line to it: south first, then the other seven ways. */
+    private static double[] siteEye(ServerLevel lv, BlockPos q, double ty, double dist, double up) {
+        double[][] dirs = {{0, 1}, {0.71, 0.71}, {-0.71, 0.71}, {1, 0}, {-1, 0}, {0.71, -0.71}, {-0.71, -0.71}, {0, -1}};
+        for (double[] d : dirs) {
+            for (double k = 1.0; k >= 0.6; k -= 0.2) {   // come closer if the far spot is in the rock
+                double ex = q.getX() + 0.5 + d[0] * dist * k, ez = q.getZ() + 0.5 + d[1] * dist * k, ey = ty + up * k;
+                boolean clear = true;
+                for (int n = 0; n <= 24 && clear; n++) {
+                    double f = n / 24.0;
+                    if (f > 0.85) break;   // the target's own block and its neighbours
+                    BlockPos b = BlockPos.containing(ex + (q.getX() + 0.5 - ex) * f, ey + (ty - ey) * f, ez + (q.getZ() + 0.5 - ez) * f);
+                    var bs = lv.getBlockState(b);
+                    if (!bs.isAir() && (bs.isSolidRender() || !bs.getFluidState().isEmpty())) clear = false;
+                }
+                if (clear) return new double[]{ex, ey, ez};
+            }
+        }
+        return null;
     }
 
     private static void tickStagePbTrees(Minecraft mc, IntegratedServer server, int t) {
