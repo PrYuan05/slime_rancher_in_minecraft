@@ -108,8 +108,11 @@ public final class ArchRuins {
                             if (!above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty())
                                 s.set(cx, yy, cz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                         }
+                        // a cut through a cave roof lands in the cave's air: the surface block would hang there, so the
+                        // cut just opens the roof instead
+                        boolean hollow = s.get(cx, target, cz).isAir();
                         for (int yy = g; yy > target; yy--) s.set(cx, yy, cz, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                        s.set(cx, target, cz, surface);
+                        if (!hollow) s.set(cx, target, cz, surface);
                     }
                 }
         }

@@ -77,6 +77,11 @@ public final class ArchKit {
                 McSlimeBlocks.LABYRINTH_PALE_BRICK_SLAB.get(), McSlimeBlocks.LABYRINTH_PALE_BRICK_WALL.get());
     }
 
+    /** Sun-baked mud brick: the Ember ruins' upper courses (the labyrinth's pale brick belongs to the labyrinth). */
+    private static Tier mudBrick() {
+        return Tier.of(Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_WALL);
+    }
+
     private static BlockState gilded() { return McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState(); }
 
     private static BlockState bronze() { return McSlimeBlocks.LABYRINTH_BRONZE.get().defaultBlockState(); }
@@ -90,12 +95,12 @@ public final class ArchKit {
                 Blocks.STAINED_GLASS.lightBlue().defaultBlockState(), bronze(), true, true, null);
     }
 
-    /** Ember Valley ruins: blackstone footings scorched dark, no greenery, ember-orange inlays. */
+    /** Ember Valley ruins: blackstone footings scorched dark, sun-baked mud brick above, no greenery, ember-orange inlays. */
     public static Palette ruinEmber() {
         return new Palette("ruin_ember",
                 Tier.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
                         Blocks.POLISHED_BLACKSTONE_BRICK_WALL, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS),
-                stoneBrick(), labPale(), gilded(), Blocks.SHROOMLIGHT.defaultBlockState(), Blocks.SHROOMLIGHT.defaultBlockState(),
+                stoneBrick(), mudBrick(), gilded(), Blocks.SHROOMLIGHT.defaultBlockState(), Blocks.SHROOMLIGHT.defaultBlockState(),
                 Blocks.GLASS.defaultBlockState(), Blocks.STAINED_GLASS.orange().defaultBlockState(), bronze(), true, false, null);
     }
 
@@ -348,7 +353,9 @@ public final class ArchKit {
                     BlockState st = corner && y >= 2 && !capital ? t.wall() : t.full();
                     if (y == 1) st = p.dark().full();
                     if (!corner && y == h / 2 && (dx == 0 || dz == 0) && !(dx == 0 && dz == 0)) st = p.gold();
-                    if (broken && y >= top - 1 && hash(x + dx, y, z + dz, salt) < (y == top ? 0.55 : 0.25)) continue;
+                    // the broken top crumbles, and nothing stays on a stone that fell away beneath it
+                    if (broken && y >= top - 1 && (hash(x + dx, y, z + dz, salt) < (y == top ? 0.55 : 0.25)
+                            || y == top && hash(x + dx, top - 1, z + dz, salt) < 0.25)) continue;
                     s.set(x + dx, y0 + y, z + dz, weather(p, t, st, x + dx, y0 + y, z + dz, salt));
                 }
         }
@@ -443,12 +450,12 @@ public final class ArchKit {
         }
         if (p.weathered()) {
             // one broken corner: the upper right falls away along a ragged diagonal, its stones lie at the foot
+            // a stone stays only if the one under it stayed, and the cornice lip only if the face it juts from stayed
+            // (the noise used to leave single stairs and walls hanging over the break)
             for (int a = 2; a <= halfW + 1; a++)
                 for (int d = -1; d <= 5; d++)
-                    for (int y = corn - 4; y <= corn + 2; y++) {
-                        double e = (a - 1.5) * 0.55 + (y - corn) * 0.9 + hash(a, y, d, salt + 5) * 1.2;
-                        if (e > 3.3) f.set(a, y, d, Blocks.AIR.defaultBlockState());
-                    }
+                    for (int y = corn - 4; y <= corn + 2; y++)
+                        if (gateCrumbles(a, y, d, corn, salt)) f.set(a, y, d, Blocks.AIR.defaultBlockState());
             for (int k = 0; k < 6; k++) {
                 int a = halfW + 1 + (int) (hash(k, 0, 0, salt + 6) * 3), d = -2 + (int) (hash(k, 1, 0, salt + 6) * 8);
                 f.set(a, 0, d, k % 3 == 0 ? slab(p.mid(), SlabType.BOTTOM) : weather(p, p.mid(), p.mid().full(), f.x(a, d), f.y(0), f.z(a, d), salt + 7));
@@ -465,6 +472,14 @@ public final class ArchKit {
                             f.set(sgn * u, -k, d, k == depth ? stair(p.dark(), f.dirA(-sgn), Half.TOP) : p.dark().full());
                     }
         }
+    }
+
+    /** Whether the arch gate's broken corner loses the stone at (a, y, d): its own ragged diagonal, or its support. */
+    static boolean gateCrumbles(int a, int y, int d, int corn, long salt) {
+        double e = (a - 1.5) * 0.55 + (y - corn) * 0.9 + hash(a, y, d, salt + 5) * 1.2;
+        if (e > 3.3) return true;
+        if (y > corn - 4 && gateCrumbles(a, y - 1, d, corn, salt)) return true;
+        return d == -1 && gateCrumbles(a, y, 0, corn, salt) || d == 5 && gateCrumbles(a, y, 4, corn, salt);
     }
 
     private static void overgrowGate(Frame f, Palette p, int halfW, int corn, int spring, double R, long salt) {
