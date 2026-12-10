@@ -138,6 +138,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.RESOURCE_NODE_MINERAL_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_GEYSER_ITEM.get());
                         out.accept(McSlimeItems.RESOURCE_NODE_HIVE_ITEM.get());
+                        out.accept(McSlimeItems.RESOURCE_NODE_SUN_SAP_ITEM.get());
                         // SR2 Rainbow Island Terrain & Foliage Blocks
                         out.accept(McSlimeItems.STARLIGHT_PINK_GRASS_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_BLUE_GRASS_ITEM.get());

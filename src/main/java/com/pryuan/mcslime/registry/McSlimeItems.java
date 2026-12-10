@@ -201,6 +201,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> RESOURCE_NODE_MINERAL_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_MINERAL);
     public static final DeferredItem<BlockItem> RESOURCE_NODE_GEYSER_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_GEYSER);
     public static final DeferredItem<BlockItem> RESOURCE_NODE_HIVE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_HIVE);
+    public static final DeferredItem<BlockItem> RESOURCE_NODE_SUN_SAP_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.RESOURCE_NODE_SUN_SAP);
     public static final DeferredItem<BlockItem> POGOFRUIT_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POGOFRUIT_SAPLING);
     public static final DeferredItem<BlockItem> MINT_MANGO_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.MINT_MANGO_SAPLING);
     public static final DeferredItem<BlockItem> CUBERRY_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.CUBERRY_SAPLING);

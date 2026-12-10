@@ -36,6 +36,10 @@ import org.jetbrains.annotations.Nullable;
 public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlockEntity, ResourceNodeRenderer.RenderState> {
     /** 蜂巢本體：工法 H 打包的零件（models/part/resource_node_hive_body.json，rebuild_resource_nodes.py 產生）。 */
     private static final Identifier HIVE_BODY_TEX = PixelBoxes.blockTexture("resource_node_hive_body");
+    /** SR2 四種蜂巢的殼顏色各不相同（使用者 2026-12-10「蜂巢有不同樣態」）：同一個零件模型，換一張貼圖。 */
+    private static final Identifier HIVE_BODY_BUZZ_WAX = PixelBoxes.blockTexture("resource_node_hive_body_buzz_wax");
+    private static final Identifier HIVE_BODY_ROYAL_JELLY = PixelBoxes.blockTexture("resource_node_hive_body_royal_jelly");
+    private static final Identifier HIVE_BODY_MAGMA_COMB = PixelBoxes.blockTexture("resource_node_hive_body_magma_comb");
     private static final int OPAQUE = 0xFFFFFFFF;
     private static final int LIQUID = 0xD9FFFFFF;
     /** 木架上的吊點（hiveNub 頂）；吊在樹下時主格的吊點在 y=16，整個蜂巢往下移 {@value #HANG_DROP} px。 */
@@ -231,7 +235,13 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         poseStack.rotateDegrees(Axis.ZP, Mth.sin(t * 0.7F + s.phase * 1.3F) * 3.0F);
         poseStack.translate(-0.5, -HIVE_HANG_Y / 16.0, -0.5);
         PartModel body = PartModel.get("resource_node_hive_body");
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(HIVE_BODY_TEX), (pose, vc) -> body.render(pose, vc, light, OPAQUE));
+        Identifier bodyTex = switch (s.resource) {
+            case BUZZ_WAX -> HIVE_BODY_BUZZ_WAX;
+            case ROYAL_JELLY -> HIVE_BODY_ROYAL_JELLY;
+            case MAGMA_COMB -> HIVE_BODY_MAGMA_COMB;
+            default -> HIVE_BODY_TEX;
+        };
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(bodyTex), (pose, vc) -> body.render(pose, vc, light, OPAQUE));
         if (s.charged) {
             Identifier tex = resTexture(s.resource, "node_res_wild_honey");
             int frames = PixelBoxes.frames(tex);

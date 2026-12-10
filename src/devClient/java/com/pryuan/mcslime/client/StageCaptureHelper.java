@@ -169,7 +169,7 @@ public final class StageCaptureHelper {
             } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_nodes_ground".equals(CAPTURE_STAGE) || "review_nodes_ores".equals(CAPTURE_STAGE)
-                    || "review_nodes_others".equals(CAPTURE_STAGE)) {
+                    || "review_nodes_others".equals(CAPTURE_STAGE) || "review_nodes_sap".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -317,6 +317,8 @@ public final class StageCaptureHelper {
             tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
         } else if ("review_nodes_others".equals(CAPTURE_STAGE)) {
             tickStageNodesOthers(mc, server, t);     // SR2-sized geysers (every resource) and hives (frame + hanging)
+        } else if ("review_nodes_sap".equals(CAPTURE_STAGE)) {
+            tickStageNodesSap(mc, server, t);        // sun sap nodes on a redwood trunk + the four SR2 hive colours
         } else if ("review_gordo2".equals(CAPTURE_STAGE)) {
             tickStageGordo2(mc, server, t);
         } else if ("review_ringtail".equals(CAPTURE_STAGE)) {
@@ -7619,6 +7621,67 @@ public final class StageCaptureHelper {
             grab(mc, "nodes_other_row.png");
             mc.stop();
         }
+    }
+
+    // 材質 session：陽光樹液（貼在紅樹樹幹側面，三面各一個，西面那個是還沒長出樹液的空琥珀團）與 SR2 四種蜂巢顏色（吊在葉子下）。
+    // MCSLIME_CAPTURE_STAGE=review_nodes_sap
+    private static final String[] SAP_HIVES = {"WILD_HONEY", "BUZZ_WAX", "ROYAL_JELLY", "MAGMA_COMB"};
+
+    private static void tickStageNodesSap(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                var R = com.pryuan.mcslime.block.ResourceNodeBlock.RESOURCE;
+                var C = com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED;
+                var H = com.pryuan.mcslime.block.ResourceNodeBlock.HALF;
+                var HG = com.pryuan.mcslime.block.ResourceNodeBlock.HANGING;
+                var F = com.pryuan.mcslime.block.SunSapNodeBlock.FACING;
+                var N = com.pryuan.mcslime.block.ResourceNodeBlock.NodeResource.class;
+                var sap = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_SUN_SAP.get().defaultBlockState();
+                var hive = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_HIVE.get().defaultBlockState();
+                var ground = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("ss_white_rock")).defaultBlockState();
+                var log = com.pryuan.mcslime.registry.McSlimeBlocks.REDWOOD_LOG.get().defaultBlockState();
+                var leaves = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+                for (int dx = -4; dx <= 20; dx++) for (int dz = -4; dz <= 6; dz++) lv.setBlock(new BlockPos(dx, g - 1, dz), ground, 3);
+                for (int y = 0; y < 6; y++) lv.setBlock(new BlockPos(0, g + y, 0), log, 3);
+                var D = net.minecraft.core.Direction.class;
+                lv.setBlock(new BlockPos(0, g + 1, 1), sap.setValue(F, Enum.valueOf(D, "SOUTH")).setValue(C, true), 3);
+                lv.setBlock(new BlockPos(1, g + 2, 0), sap.setValue(F, Enum.valueOf(D, "EAST")).setValue(C, true), 3);
+                lv.setBlock(new BlockPos(-1, g + 1, 0), sap.setValue(F, Enum.valueOf(D, "WEST")).setValue(C, false), 3);
+                for (int i = 0; i < SAP_HIVES.length; i++) {
+                    int x0 = 8 + i * 3;
+                    for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lv.setBlock(new BlockPos(x0 + dx, g + 4, dz), leaves, 3);
+                    var st = hive.setValue(R, Enum.valueOf(N, SAP_HIVES[i])).setValue(C, true).setValue(HG, true);
+                    lv.setBlock(new BlockPos(x0, g + 3, 0), st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
+                    lv.setBlock(new BlockPos(x0, g + 2, 0), st.setValue(H, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+                }
+            });
+        }
+        // 0：樹液三／四側面；1：從西南看（含空的琥珀團）；2：樹液特寫；3：四種蜂巢並排；4–7：每種蜂巢特寫
+        double[][] cams = {{2.9, gy + 2.0, 3.1, 135, 12}, {-2.4, gy + 1.9, 2.9, -135, 12}, {1.9, gy + 1.9, 2.6, 150, 18},
+                {12.5, gy + 2.6, 7.0, 180, 4}};
+        String[] names = {"sap_three_quarter", "sap_southwest", "sap_close", "hives_row"};
+        int n = cams.length + SAP_HIVES.length;
+        for (int i = 0; i < n; i++) {
+            int at = 60 + i * 24;
+            if (t == at) {
+                if (i < cams.length) {
+                    double[] c = cams[i];
+                    setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+                } else {
+                    double hx = 8 + (i - cams.length) * 3 + 0.5;
+                    setCamera(server, hx + 2.0, gy + 1.5, 2.5, 140.0F, -12.0F);   // 從斜下方往上看（上面是葉子）
+                }
+            } else if (t == at + 20) {
+                String nm = i < cams.length ? names[i] : "hive_" + SAP_HIVES[i - cams.length].toLowerCase();
+                grab(mc, String.format("nodes_sap_%02d_%s.png", i + 1, nm));
+            }
+        }
+        if (t == 60 + n * 24) mc.stop();
     }
 
     private static void tickStageNodesOres(Minecraft mc, IntegratedServer server, int t) {

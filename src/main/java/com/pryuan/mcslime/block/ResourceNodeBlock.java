@@ -51,7 +51,8 @@ import java.util.function.Supplier;
  */
 public class ResourceNodeBlock extends Block implements EntityBlock {
     public enum NodeKind {
-        MINERAL, GEYSER, HIVE
+        /** SAP：陽光樹液，貼在樹幹側面的一格節點（{@link SunSapNodeBlock}），沒有副格。 */
+        MINERAL, GEYSER, HIVE, SAP
     }
 
     /** Contents a node can hold. The serialized name doubles as the resource item id. */
@@ -181,6 +182,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
 
     /** 補上副格（世界生成只放一格；玩家放置、指令放置、第一次 random tick 都會補）。 */
     private static void ensureUpper(Level level, BlockPos pos, BlockState lower) {
+        if (lower.getBlock() instanceof ResourceNodeBlock b && b.kind == NodeKind.SAP) return;   // 樹液只有一格
         BlockPos aux = pos.relative(auxDir(lower));
         if (aux.getY() <= level.getMaxY() && aux.getY() >= level.getMinY() && level.getBlockState(aux).canBeReplaced()
                 && !level.getBlockState(aux).is(lower.getBlock())) {
@@ -250,6 +252,7 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
             case MINERAL -> upper ? (charged ? MINERAL_UPPER : Shapes.empty()) : MINERAL_LOWER;
             case GEYSER -> upper ? (charged ? GEYSER_COLUMN_UPPER : Shapes.empty()) : (charged ? GEYSER_COLUMN_LOWER : GEYSER_LOWER);
             case HIVE -> state.getValue(HANGING) ? (upper ? HIVE_HANGING_AUX : HIVE_HANGING_MAIN) : (upper ? HIVE_UPPER : HIVE_LOWER);
+            case SAP -> Shapes.block();   // SunSapNodeBlock 依朝向覆寫
         };
     }
 
@@ -394,9 +397,11 @@ public class ResourceNodeBlock extends Block implements EntityBlock {
             case HIVE -> {
                 if (labyrinth) yield pick(rng, NodeResource.TIN_PETAL, NodeResource.DREAM_BUBBLE);
                 if (ember) yield pick(rng, NodeResource.MAGMA_COMB, NodeResource.BUZZ_WAX);
-                if (snow) yield pick(rng, NodeResource.SUN_SAP, NodeResource.ROYAL_JELLY);
-                yield pick(rng, NodeResource.WILD_HONEY, NodeResource.BUZZ_WAX, NodeResource.ROYAL_JELLY, NodeResource.SUN_SAP);
+                // 陽光樹液改由樹幹上的 SunSapNodeBlock 產出（SR2：長在雪崖區、迷宮溫室的樹幹上，不是蜂巢）
+                if (snow) yield pick(rng, NodeResource.ROYAL_JELLY, NodeResource.WILD_HONEY);
+                yield pick(rng, NodeResource.WILD_HONEY, NodeResource.BUZZ_WAX, NodeResource.ROYAL_JELLY);
             }
+            case SAP -> NodeResource.SUN_SAP;
         };
     }
 
