@@ -176,7 +176,7 @@ final class NightAuditStage {
         if (replay != null && !replay.isBlank()) {
             try {
                 for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(replay.trim()))) {
-                    String[] f = line.trim().split("\s+");
+                    String[] f = line.trim().split(" +");
                     if (f.length != 7) continue;
                     SHOTS.add(new Shot("again_" + f[0], Double.parseDouble(f[1]) + 0.5, Double.parseDouble(f[2]), Double.parseDouble(f[3]) + 0.5,
                             Double.parseDouble(f[4]) + 0.5, Double.parseDouble(f[5]), Double.parseDouble(f[6]) + 0.5));
