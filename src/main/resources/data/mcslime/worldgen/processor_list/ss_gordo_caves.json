@@ -2,7 +2,17 @@
   "processors": [
     {
       "processor_type": "minecraft:block_ignore",
-      "blocks": ["minecraft:air", "minecraft:calcite"]
+      "blocks": [
+        "minecraft:air",
+        "minecraft:calcite"
+      ]
+    },
+    {
+      "processor_type": "mcslime:gordo_facing",
+      "toward": [
+        972.0,
+        880.0
+      ]
     }
   ]
 }

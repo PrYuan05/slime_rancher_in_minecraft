@@ -6,6 +6,10 @@
         "minecraft:air",
         "minecraft:dripstone_block"
       ]
+    },
+    {
+      "processor_type": "mcslime:gordo_facing",
+      "yaw": 0.0
     }
   ]
 }

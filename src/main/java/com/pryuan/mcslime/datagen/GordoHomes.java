@@ -113,7 +113,9 @@ final class GordoHomes {
             double dx = x + 0.5 - cx, dz = z + 0.5 - cz;
             double warp = 1.6 * rough(seed, x, 0, z, 9);
             double flat = (dx * dx) / (rx * rx) + (dz * dz) / (rz * rz);
-            if (y < base) return Math.sqrt(flat) * Math.max(rx, rz) + warp < Math.max(rx, rz) + 1.5;   // footing
+            // the footing: a scree skirt that flares out as it goes down, so where the ground falls away from the hill
+            // its foot steps down into it as a slope (grass on every step) instead of ending in a ledge
+            if (y < base) return Math.sqrt(flat) * Math.max(rx, rz) + warp < Math.max(rx, rz) + 0.3 + 1.5 * (base - y);
             double ly = y + 0.5 - base;
             // a lumpy, lopsided top: broad swells, a shoulder off to one side, small knobs
             double lump = 3.4 * rough(seed + 11, x, 0, z, 11) + 1.3 * rough(seed + 3, x, y, z, 4)
@@ -175,13 +177,13 @@ final class GordoHomes {
                 if (h.rock(x - 1, y, z)) around++;
                 if (h.rock(x, y, z + 1)) around++;
                 if (h.rock(x, y, z - 1)) around++;
-                g.set(x, y, z, around >= 2 && y >= h.base ? skin.top() : rockAt(h.seed, skin, x, y, z));
+                g.set(x, y, z, around >= 2 || y < h.base ? skin.top() : rockAt(h.seed, skin, x, y, z));
                 continue;
             }
             // soil only straight under the grass and hidden on every side (no brown rings on the terrace steps)
             boolean nearTop = !h.rock(x, y + 2, z) || !h.rock(x, y + 3, z);
             boolean hidden = h.rock(x + 1, y, z) && h.rock(x - 1, y, z) && h.rock(x, y, z + 1) && h.rock(x, y, z - 1);
-            g.set(x, y, z, nearTop && hidden && !h.air(x, y + 2, z) && y >= h.base ? skin.sub() : rockAt(h.seed, skin, x, y, z));
+            g.set(x, y, z, nearTop && hidden && !h.air(x, y + 2, z) ? skin.sub() : rockAt(h.seed, skin, x, y, z));
         }
     }
 
@@ -250,6 +252,18 @@ final class GordoHomes {
         }
     }
 
+    /** Swaps some outside surface cells of {@code top} (open sky above) for {@code block}, in small patches. */
+    static void topSpeckle(TemplateGrid g, int sx, int sy, int sz, String top, String block, double chance, long salt) {
+        for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
+            for (int y = sy - 1; y >= 0; y--) {
+                String id = g.idAt(x, y, z);
+                if (id == null || AIR.equals(id)) continue;
+                if (top.equals(id) && noise(salt, x / 2.2, 0.5, z / 2.2) + 0.6 * (hash(salt, x, y, z) - 0.5) > 1 - 4 * chance) g.set(x, y, z, block);
+                break;
+            }
+        }
+    }
+
     /** Sets {@code block} on wall cells of the cave (rock beside cave air) with chance {@code chance}. */
     static void wallSpeckle(TemplateGrid g, Hill h, int sx, int sy, int sz, String block, double chance, long salt) {
         for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) for (int y = h.base + 1; y < sy; y++) {
@@ -307,8 +321,11 @@ final class GordoHomes {
                     g.set(x, y, z, openAbove && y > base + 3 ? skin.top() : rockAt(seed, skin, x, y, z));
                     continue;
                 }
-                if (d > edge) continue;
-                if (y < base - 2) g.set(x, y, z, rockAt(seed, skin, x, y, z));
+                // the ground disc flares out as it goes down (a grassy slope where the land falls away, no ledge)
+                double edgeHere = y >= base ? edge : edge + 1.5 * (base - y), edgeAbove = y + 1 >= base ? edge : edge + 1.5 * (base - y - 1);
+                if (d > edgeHere) continue;
+                if (y < base && d > edgeAbove) g.set(x, y, z, skin.top());
+                else if (y < base - 2) g.set(x, y, z, rockAt(seed, skin, x, y, z));
                 else if (y < base) g.set(x, y, z, skin.sub());
                 else if (y == base) g.set(x, y, z, skin.top());
                 else if (d < r + 1 && y <= base + 12) g.set(x, y, z, AIR);

@@ -136,14 +136,14 @@ public final class StoryStructureBuilder implements DataProvider {
      * reaches down into it); the geyser and the portal to Ember stand on the grass in front of the Gordo.
      */
     private static CompoundTag buildRfPinkGeyserLedge() {
-        int n = 31, h = 20, base = 4;
+        int n = 43, h = 20, base = 4;   // room round the nook for its ground to slope down into the land
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.nook(g, 0x9171AL, c, c, base, 11.5, n, h, n, GordoHomes.RAINBOW);
         GordoHomes.disc(g, c, c - 2, base + 1, 2.6, "mcslime:sr2_soft_rock_light");   // the Gordo's stone base
         GordoHomes.disc(g, c, c - 2, base, 3.6, "mcslime:sr2_soft_rock");
-        g.set(9, base + 1, 19, "mcslime:geyser");
-        g.set(15, base + 1, 22, "mcslime:story_portal", portalNbt("portal:overworld_to_ember", "link:rf_pink_geyser",
+        g.set((int) (c - 6.5), base + 1, (int) (c + 3.5), "mcslime:geyser");
+        g.set((int) (c - 0.5), base + 1, (int) (c + 6.5), "mcslime:story_portal", portalNbt("portal:overworld_to_ember", "link:rf_pink_geyser",
                 "portal:ember_from_overworld", "minecraft:overworld", -728, 82, -376));
         g.addGordo(c, base + 2.0, c - 2, "pink", "link:rf_pink_geyser");
         return g.toNbt();
@@ -155,7 +155,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * mouth. Dim inside, a few pale froglights set into the roof. The portal to Starlight and a map node stand inside.
      */
     private static CompoundTag buildRfCottonCave() {
-        int n = 33, h = 24, base = 4;
+        int n = 45, h = 24, base = 4;   // the hill and the skirt its foot slopes down on
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Hill hill = new GordoHomes.Hill(0xC0770L, c, c, base).size(15.5, 11.5, 14.5)
@@ -178,7 +178,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * pod it guards stand in the crevice.
      */
     private static CompoundTag buildRfPhosphorRift() {
-        int n = 29, h = 30, base = 4;
+        int n = 41, h = 30, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:rainbow_grass_block", "mcslime:sr2_soil", "mcslime:sr2_soft_rock_dark",
@@ -297,15 +297,17 @@ public final class StoryStructureBuilder implements DataProvider {
      * The tunnel leads to a small chamber with the portal to the Grey Labyrinth's lava depths and a map node.
      */
     private static CompoundTag buildEvLabyrinthGate() {
-        int n = 33, h = 22, base = 4;
+        int n = 45, h = 22, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
-        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:ember_grass", "mcslime:ember_clay_orange", "mcslime:ember_boulder_rock",
+        // dressed like the volcanic field it stands in (ash ground with magma cracks), so its foot runs into the land
+        GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:ember_ash_rock", "mcslime:ember_ash_rock", "mcslime:ember_boulder_rock",
                 "mcslime:ember_boulder_rock_dark", "minecraft:blackstone", "mcslime:ev_amber_glow");
         GordoHomes.Hill hill = new GordoHomes.Hill(0xB0042L, c, c, base).size(15, 12, 14.5)
                 .chamber(c, c - 5, 5.5, 5.5, 5, 2.5).mouth(2.6, 6.2, 0);
         GordoHomes.build(g, hill, skin, n, h, n, 0.05);
         GordoHomes.furnish(g, hill, skin, n, h, n, 71, new double[]{c, c - 5, 1.6}, new double[]{c - 3, c - 3, 1.2});
+        GordoHomes.topSpeckle(g, n, h, n, "mcslime:ember_ash_rock", "mcslime:ev_magma_crack", 0.13, 73);
         // the hill's face on the tunnel line, where the carved archway stands
         int face = (int) c;
         for (int z = n - 1; z > (int) c; z--) {
@@ -359,7 +361,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * Pink glow shrooms on the floor, amethyst growing from the walls, star glow set into the roof.
      */
     private static CompoundTag buildSsHoneyCave() {
-        int n = 33, h = 24, base = 4;
+        int n = 45, h = 24, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_pink_grass", "mcslime:ss_pink_sand", "mcslime:ss_pink_rock",
@@ -385,7 +387,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * few star glows (Anglers carry their own lure light).
      */
     private static CompoundTag buildSsAnglerCave() {
-        int n = 35, h = 22, base = 4;
+        int n = 47, h = 22, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_magenta_rock",
@@ -407,7 +409,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * floor.
      */
     private static CompoundTag buildSsHunterCave() {
-        int n = 33, h = 24, base = 4;
+        int n = 45, h = 24, base = 4;
         double c = n / 2.0;
         TemplateGrid g = new TemplateGrid(n, h, n);
         GordoHomes.Skin skin = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_blue_rock",
