@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -148,7 +148,7 @@ public final class StageCaptureHelper {
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
-                    || "review_sea_coast".equals(CAPTURE_STAGE)) {
+                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -391,6 +391,8 @@ public final class StageCaptureHelper {
             tickStageCaveSkin(mc, server, t);        // texture session: SR2 cave rock in every cave (MCSLIME_CAPTURE_STAGE=cave_skin)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
+        } else if ("review_teleport_swirl".equals(CAPTURE_STAGE)) {
+            tickStageTeleportSwirl(mc, server, t);   // the SR2 teleport swirl for each destination zone
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
@@ -8149,6 +8151,45 @@ public final class StageCaptureHelper {
         }
         String tag = System.getenv().getOrDefault("MCSLIME_TF4_TAG", "after");
         if (local == TF4_STEP - 20) grab(mc, "tf4_" + tag + "_" + String.format("%02d", i + 1) + "_" + TF4_NAMES[i] + ".png");
+    }
+
+    // 傳送過渡（MCSLIME_CAPTURE_STAGE=review_teleport_swirl，MCSLIME_CAPTURE_SEED=777）：站在 Rainbow Fields 的傳送平台邊，
+    // 每個目的地區域把效果定格在 8 個時間點各拍一張（定格才拍得準，不受截圖延遲影響），最後再即時播一次 Ember 確認會自己結束。
+    private static final float[] TS_TIMES = {0.10F, 0.25F, 0.40F, 0.60F, 0.80F, 1.00F, 1.30F, 1.55F};
+
+    private static void tickStageTeleportSwirl(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "tp @a 30 82 40 150 8");
+        });
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        var zones = com.pryuan.mcslime.client.fx.TeleportTransition.Zone.values();
+        int start = 80, per = TS_TIMES.length * 4 + 4;
+        if (t == start - 4) grab(mc, "swirl_00_before.png");
+        int k = t - start;
+        if (k >= 0 && k < zones.length * per) {
+            int z = k / per, step = k % per;
+            if (step < TS_TIMES.length * 4) {
+                int f = step / 4;
+                if (step % 4 == 0) com.pryuan.mcslime.client.fx.TeleportTransition.freeze(zones[z], TS_TIMES[f]);
+                if (step % 4 == 3) grab(mc, String.format("swirl_%d%d_%s_t%03d.png", z + 1, f, zones[z].name().toLowerCase(java.util.Locale.ROOT), Math.round(TS_TIMES[f] * 100)));
+            } else if (step == TS_TIMES.length * 4) {
+                com.pryuan.mcslime.client.fx.TeleportTransition.freeze(zones[z], -1);
+            }
+        }
+        int live = start + zones.length * per + 10;
+        if (t == live) com.pryuan.mcslime.client.fx.TeleportTransition.play(McSlimeMod.id("ember_valley_basin"),
+                () -> McSlimeMod.LOGGER.info("[TS] peak reached"));
+        if (t == live + 19) grab(mc, "swirl_90_live_ember_peak.png");
+        if (t == live + 50) {
+            grab(mc, "swirl_91_live_after.png");
+            McSlimeMod.LOGGER.info("[TS] still active after the end: {}", com.pryuan.mcslime.client.fx.TeleportTransition.active());
+        }
+        if (t == live + 60) mc.stop();
     }
 
     // 材質 session：Slime Sea 深度色在 Rainbow Fields 實際海岸上的樣子（MCSLIME_CAPTURE_STAGE=review_sea_coast，MCSLIME_CAPTURE_SEED=777）。
