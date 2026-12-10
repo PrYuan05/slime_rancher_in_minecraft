@@ -27,19 +27,21 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
  *
  * <p>The shell textures are stored as near-neutral shading with a mean luminance of {@link #SHELL_LUM}
  * (docs/art_spec_v7/models/rebuild_resource_nodes.py). The tint is the average colour of the top face of the block the node
- * stands on, scaled so the tinted shell lands near that ground's brightness, with a fifth of the held ore's colour mixed in.
- * So a vein on Ember Valley clay reads as warm clay rock, one on Powderfall snow as pale blue-grey stone, and a radiant ore
- * vein leans blue while a jellystone vein leans pink. A node with nothing under it uses a neutral grey ground.
+ * stands on (times that block's own tint when its top face is tinted, e.g. grass), scaled so the tinted shell's average
+ * lands on that ground colour. 使用者 2026-12-10 晚：「岩石顏色要與當地地表顏色相同」: no ore colour is mixed in and the
+ * rock is not darkened, so a vein on Ember Valley clay is clay-coloured rock, one on Powderfall snow is snow-coloured, and
+ * one on grass is the biome's grass colour. A node with nothing under it uses a neutral grey ground.
  */
 public final class NodeGroundTint {
     /** Mean luminance of the stored shell textures; must match SHELL_LUM in rebuild_resource_nodes.py. */
     private static final double SHELL_LUM = 0.74;
-    private static final double ORE_MIX = 0.2;
-    private static final double DEPTH = 0.88;
+    private static final double ORE_MIX = 0.0;
+    private static final double DEPTH = 1.0;
     private static final int NEUTRAL = 0x8A8478;
     /** Average top-face colour per sprite (sprites are stable between resource reloads; a reload re-reads them). */
     private static final Map<Identifier, Integer> SPRITE_AVG = new ConcurrentHashMap<>();
-    private static final Map<BlockState, Integer> GROUND = new ConcurrentHashMap<>();
+    /** Per ground state: average top-face colour (low 24 bits) and that face's tint index + 1 (bits 24..31; 0 = untinted). */
+    private static final Map<BlockState, Long> GROUND = new ConcurrentHashMap<>();
     private static volatile Object modelSetSeen;
 
     private NodeGroundTint() {}
@@ -55,8 +57,9 @@ public final class NodeGroundTint {
             public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
                 BlockPos lower = state.hasProperty(ResourceNodeBlock.HALF) && state.getValue(ResourceNodeBlock.HALF) == DoubleBlockHalf.UPPER
                         ? pos.below() : pos;
-                BlockState ground = level.getBlockState(lower.below());
-                int g = ground.isAir() ? NEUTRAL : groundColor(ground);
+                BlockPos gpos = lower.below();
+                BlockState ground = level.getBlockState(gpos);
+                int g = ground.isAir() ? NEUTRAL : groundColor(ground, level, gpos);
                 return 0xFF000000 | tint(g, state);
             }
 
@@ -116,32 +119,47 @@ public final class NodeGroundTint {
     }
 
     /** Average colour of the ground block's top face (its first UP quad's sprite; the particle sprite if it has none). */
-    private static int groundColor(BlockState ground) {
+    private static int groundColor(BlockState ground, BlockAndTintGetter level, BlockPos pos) {
         Object set = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
         if (set != modelSetSeen) {          // resource reload: the sprites may have changed
             SPRITE_AVG.clear();
             GROUND.clear();
             modelSetSeen = set;
         }
-        return GROUND.computeIfAbsent(ground, NodeGroundTint::computeGround);
+        long info = GROUND.computeIfAbsent(ground, NodeGroundTint::computeGround);
+        int avg = (int) (info & 0xFFFFFF);
+        int tintIndex = (int) (info >>> 24) - 1;
+        if (tintIndex < 0) return avg;
+        try {   // a tinted top face (grass, rainbow grass): the colour the player actually sees is texture x tint
+            BlockTintSource src = Minecraft.getInstance().getBlockColors().getTintSource(ground, tintIndex);
+            if (src == null) return avg;
+            int t = src.colorInWorld(ground, level, pos);
+            int out = 0;
+            for (int sh = 16; sh >= 0; sh -= 8) out = (out << 8) | (((avg >> sh) & 0xFF) * ((t >> sh) & 0xFF) / 255);
+            return out;
+        } catch (RuntimeException e) {
+            return avg;
+        }
     }
 
-    private static int computeGround(BlockState ground) {
+    private static long computeGround(BlockState ground) {
         try {
             BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(ground);
             TextureAtlasSprite sprite = null;
+            int tint = -1;
             List<BlockStateModelPart> parts = new ArrayList<>();
             model.collectParts(RandomSource.create(42L), parts);
             for (BlockStateModelPart part : parts) {
                 for (BakedQuad q : part.getQuads(Direction.UP)) {
                     sprite = q.materialInfo().sprite();
+                    tint = q.materialInfo().isTinted() ? q.materialInfo().tintIndex() : -1;
                     break;
                 }
                 if (sprite != null) break;
             }
             if (sprite == null) sprite = model.particleMaterial().sprite();
             SpriteContents c = sprite.contents();
-            return SPRITE_AVG.computeIfAbsent(c.name(), k -> average(c));
+            return (long) SPRITE_AVG.computeIfAbsent(c.name(), k -> average(c)) | ((long) (tint + 1) << 24);
         } catch (RuntimeException e) {
             return NEUTRAL;
         }
