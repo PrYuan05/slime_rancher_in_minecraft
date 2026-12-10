@@ -1536,6 +1536,7 @@
   "block.mcslime.star_bloom_flower": "Starlight Bloom",
   "block.mcslime.ember_spike_flower": "Ember Spike Flower",
   "block.mcslime.giant_lilypad": "Giant Waterworks Lilypad",
+  "block.mcslime.giant_lilypad_big": "Giant Lilypad (Big)",
   "message.mcslime.story_portal_locked": "This ancient portal is sealed — pop its guardian Gordo or unlock its vault first.",
   "message.mcslime.plort_statue_hint": "This ancient statue resonates with a %s plort.",
   "block.mcslime.map_data_node": "Map Data Node",

@@ -339,7 +339,9 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> STARLIGHT_GLOW_SHROOM_PINK_ITEM = ITEMS.registerSimpleBlockItem("starlight_glow_shroom_pink", McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK);
     public static final DeferredItem<BlockItem> STAR_BLOOM_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("star_bloom_flower", McSlimeBlocks.STAR_BLOOM_FLOWER);
     public static final DeferredItem<BlockItem> EMBER_SPIKE_FLOWER_ITEM = ITEMS.registerSimpleBlockItem("ember_spike_flower", McSlimeBlocks.EMBER_SPIKE_FLOWER);
-    public static final DeferredItem<BlockItem> GIANT_LILYPAD_ITEM = ITEMS.registerSimpleBlockItem("giant_lilypad", McSlimeBlocks.GIANT_LILYPAD);
+    // placed on water like the vanilla lily pad
+    public static final DeferredItem<BlockItem> GIANT_LILYPAD_ITEM = ITEMS.registerItem("giant_lilypad",
+            p -> new net.minecraft.world.item.PlaceOnWaterBlockItem(McSlimeBlocks.GIANT_LILYPAD.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> LABYRINTH_DARK_BRICK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_dark_brick", McSlimeBlocks.LABYRINTH_DARK_BRICK);
     public static final DeferredItem<BlockItem> LABYRINTH_STONE_BRICK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_stone_brick", McSlimeBlocks.LABYRINTH_STONE_BRICK);
     public static final DeferredItem<BlockItem> LABYRINTH_PALE_BRICK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pale_brick", McSlimeBlocks.LABYRINTH_PALE_BRICK);

@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "mcslime:block/giant_lilypad"
-    }
+    "": [
+      {
+        "model": "mcslime:block/giant_lilypad_0"
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_0",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_0",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_0",
+        "y": 270
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_1"
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_1",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_1",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_1",
+        "y": 270
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_2"
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_2",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_2",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_2",
+        "y": 270
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_3"
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_3",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_3",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/giant_lilypad_3",
+        "y": 270
+      }
+    ]
   }
 }

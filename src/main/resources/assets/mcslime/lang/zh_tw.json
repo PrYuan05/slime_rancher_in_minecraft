@@ -1536,6 +1536,7 @@
   "block.mcslime.star_bloom_flower": "星綻花",
   "block.mcslime.ember_spike_flower": "餘燼尖刺花",
   "block.mcslime.giant_lilypad": "巨型睡蓮葉",
+  "block.mcslime.giant_lilypad_big": "巨型睡蓮葉（大）",
   "message.mcslime.story_portal_locked": "這座古代傳送門尚未解封，請先擊破守護巨型史萊姆或解開對應機關。",
   "message.mcslime.plort_statue_hint": "這座古代雕像需要投入「%s」結晶才會啟動。",
   "block.mcslime.map_data_node": "地圖資料節點",

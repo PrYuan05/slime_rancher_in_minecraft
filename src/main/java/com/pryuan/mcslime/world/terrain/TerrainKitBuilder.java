@@ -265,6 +265,11 @@ public final class TerrainKitBuilder {
         m.put(Mat.BLUE_ORCHID, Blocks.BLUE_ORCHID.defaultBlockState());
         m.put(Mat.OXEYE_DAISY, Blocks.OXEYE_DAISY.defaultBlockState());
         m.put(Mat.LILY_PAD, McSlimeBlocks.GIANT_LILYPAD.get().defaultBlockState());
+        Mat[] bigPad = {Mat.LILY_PAD_BIG_NW, Mat.LILY_PAD_BIG_NE, Mat.LILY_PAD_BIG_SW, Mat.LILY_PAD_BIG_SE};
+        for (int c = 0; c < 4; c++) {
+            m.put(bigPad[c], McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER, c));
+        }
         m.put(Mat.SNOW_LAYER, Blocks.SNOW.defaultBlockState());
         m.put(Mat.ASH_LAYER, McSlimeBlocks.ASH_LAYER.get().defaultBlockState());
         m.put(Mat.EMBER_SPIKE, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
@@ -347,6 +352,9 @@ public final class TerrainKitBuilder {
                 for (int y = 0; y < s.height; y++) {
                     BlockState want = pal.get(s.get(x, y, z));
                     p.set(x + offX, baseY + y, z + offZ);
+                    if (want.getBlock() instanceof com.pryuan.mcslime.block.GiantLilypadBigBlock) {
+                        want = com.pryuan.mcslime.block.GiantLilypadBigBlock.orient(want, p);
+                    }
                     if (level.getBlockState(p) == want) continue;
                     level.setBlock(p, want, FLAGS);
                     changed++;

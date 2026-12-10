@@ -65,7 +65,9 @@ public enum Mat {
     // golden north sand and sandstone bands and sea-cave rock; Powderfall's spire leaves, oasis shrub and flower;
     // Rainbow Fields' bonsai and cypress trunks
     SS_PINK_TUFT(false), SS_BLUE_TUFT(false), SS_DUNE_TUFT(false), SS_GOLD_SAND, SS_SANDSTONE, SS_SANDSTONE_AMBER,
-    SS_SANDSTONE_ROSE, SS_CAVE_ROCK, PB_SPIRE_LEAVES, PB_FROST_SHRUB, PB_FROST_FLOWER(false), RF_BONSAI_LOG, RF_CYPRESS_LOG;
+    SS_SANDSTONE_ROSE, SS_CAVE_ROCK, PB_SPIRE_LEAVES, PB_FROST_SHRUB, PB_FROST_FLOWER(false), RF_BONSAI_LOG, RF_CYPRESS_LOG,
+    // Starlight's 2×2 big lily pad, one entry per quarter (north-west, north-east, south-west, south-east)
+    LILY_PAD_BIG_NW(false), LILY_PAD_BIG_NE(false), LILY_PAD_BIG_SW(false), LILY_PAD_BIG_SE(false);
 
     private final boolean solid;
 
