@@ -26,7 +26,7 @@ class TerrainKitsTest {
             Zone.EMBER_VALLEY, Set.of(Mat.EMBER_GRASS, Mat.MAGMA, Mat.LAVA, Mat.EMBER_CYPRESS_LEAVES, Mat.PRICKLE_LEAVES),
             Zone.STARLIGHT_STRAND, Set.of(Mat.SS_PINK_GRASS, Mat.SS_BLUE_GRASS, Mat.WATER, Mat.CHERRY_WOOD,
                     Mat.SS_PINK_LEAVES, Mat.SS_BLUE_LEAVES, Mat.SS_PINK_ROCK, Mat.SS_BLUE_ROCK),
-            Zone.POWDERFALL_BLUFFS, Set.of(Mat.SNOW_BLOCK, Mat.BLUE_ICE, Mat.PACKED_ICE, Mat.PB_FROST_SHRUB, Mat.FROGLIGHT),
+            Zone.POWDERFALL_BLUFFS, Set.of(Mat.SNOW_BLOCK, Mat.BLUE_ICE, Mat.PACKED_ICE, Mat.PB_FROST_SHRUB, Mat.PB_CAVE_ICE),
             Zone.GREY_LABYRINTH, Set.of(Mat.CLOUD_PINK, Mat.CLOUD_WHITE, Mat.GL_STONE, Mat.GL_TRIM, Mat.GRASS, Mat.POLARI_LEAVES)));
 
     private static Sculpt aroundFocus(Zone z, long seed, int r) {

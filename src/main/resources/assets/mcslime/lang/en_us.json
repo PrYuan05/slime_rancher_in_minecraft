@@ -1666,6 +1666,7 @@
   "block.mcslime.sr2_cave_roof": "Cave Ceiling Rock",
   "block.mcslime.ev_cave_plate_rock": "Ember Cave Plate Rock",
   "block.mcslime.pb_cave_ice_rock": "Powderfall Cave Ice Rock",
+  "block.mcslime.pb_cave_ice_floor": "Powderfall Cave Ice Floor",
   "block.mcslime.ev_cave_lava_seam": "Ember Cave Lava Seam",
   "block.mcslime.ev_cave_lava_seam_vertical": "Ember Cave Lava Seam (Vertical)",
   "block.mcslime.ev_cave_lava_seam_cross": "Ember Cave Lava Seam (Junction)",
@@ -1679,5 +1680,10 @@
   "subtitles.mcslime.weather.lightning": "Lightning strikes",
   "subtitles.mcslime.weather.pollen_grow": "Pollen sprouts vines",
   "block.mcslime.ss_rift_seal": "Rift Seal Stone",
-  "block.mcslime.starlight_violet_leaves": "Starlight Violet Leaves"
+  "block.mcslime.starlight_violet_leaves": "Starlight Violet Leaves",
+  "message.mcslime.plort_statue_feed": "This statue wants a %s",
+  "message.mcslime.plort_statue_feed_progress": "This statue wants a %s (%s/%s statues fed)",
+  "message.mcslime.plort_statue_waiting": "Fed. %s/%s statues of this door are fed",
+  "subtitles.mcslime.plort_statue.feed": "Plort statue sings",
+  "subtitles.mcslime.plort_statue.complete": "Plort door jingle"
 }

@@ -2846,5 +2846,17 @@
         "stream": true
       }
     ]
+  },
+  "block.mcslime.plort_statue.feed": {
+    "subtitle": "subtitles.mcslime.plort_statue.feed",
+    "sounds": [
+      "mcslime:world/puzzle_plortswitch_03"
+    ]
+  },
+  "block.mcslime.plort_statue.complete": {
+    "subtitle": "subtitles.mcslime.plort_statue.complete",
+    "sounds": [
+      "mcslime:world/puzzle_plortswitch_song_complete"
+    ]
   }
 }

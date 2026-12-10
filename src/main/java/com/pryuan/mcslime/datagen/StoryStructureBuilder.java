@@ -426,7 +426,7 @@ public final class StoryStructureBuilder implements DataProvider {
 
     // --- 9d. SS Hunter Cave (69, 91): the blue side ---
     /**
-     * SR2's Hunter Gordo: in a dark cave of SR2 cave rock with one blue crystal rock layer, blue glow shrooms on its
+     * SR2's Hunter Gordo: in a softly lit cave of SR2 cave rock with one blue crystal rock layer, blue glow shrooms on its
      * floor.
      */
     private static CompoundTag buildSsHunterCave() {
@@ -438,8 +438,8 @@ public final class StoryStructureBuilder implements DataProvider {
         GordoHomes.Hill hill = new GordoHomes.Hill(0x4B7E8L, c, c, base).size(15.5, 12, 14.5)
                 .chamber(c, c - 2, 7, 6, 7, 3.2).mouth(2.6, 4.2, 1.8);
         GordoHomes.build(g, hill, skin, n, h, n, 0);
-        // SR2 cave rock with one blue crystal rock layer; lit by the blue glow shrooms on its floor
-        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_blue_rock").withLight(null);
+        // SR2 cave rock with one blue crystal rock layer; hidden lights (the shrooms alone left it too dark, review round 2)
+        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_blue_rock");
         GordoHomes.skinCave(g, hill, n, h, n, cave);
         double[][] hunterKeep = {{c, c - 4, 2.6}};
         GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 69, hunterKeep);
