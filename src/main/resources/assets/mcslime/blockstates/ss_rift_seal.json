@@ -1,7 +1,16 @@
 {
   "variants": {
     "": {
-      "model": "mcslime:block/ss_rift_seal"
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "template": "mcslime:block/ctm/rift4",
+      "maps": [
+        {
+          "side": "mcslime:block/ss_rift_seal_ctm",
+          "top": "mcslime:block/ss_rift_seal_ctm",
+          "bottom": "mcslime:block/ss_rift_seal_ctm"
+        }
+      ]
     }
   }
 }

@@ -447,9 +447,11 @@ public final class StoryStructureBuilder implements DataProvider {
 
     /**
      * SR2's Flutter Gordo in its garden ruin: the Gordo sits on a round stone platform of three tiers, each narrower
-     * than the one below with a pale bevelled lip, right against a tall wall of the labyrinth's lavender stones. A
-     * carved, glowing seal in the wall behind it hides a small room with the portal to the Grey Labyrinth; when the
-     * Gordo bursts the seal is blown out ({@code com.pryuan.mcslime.world.RiftWallBurst}). Around the platform lie
+     * than the one below with a pale bevelled lip, right against a tall wall of the labyrinth's lavender stones. Behind
+     * it a big crack splits the wall, fourteen blocks tall, narrow at both ends: open one block deep, then filled with
+     * dark rift seal stones (the crack's shadowed depth) that hide a small room with the portal to the Grey
+     * Labyrinth; when the Gordo bursts the seal stones are blown out and the crack opens into the room
+     * ({@code com.pryuan.mcslime.world.RiftWallBurst}). Around the platform lie
      * fallen blocks and broken columns, four antler-branched white trees with round pink, violet and blue crowns,
      * pink and blue grass with tufts, glow shrooms and moondew. The processor list mcslime:ss_labyrinth_rift keeps
      * the room facing its own z+ toward the giant wall however the jigsaw turns it (FixedFacingProcessor); cave air
@@ -489,39 +491,57 @@ public final class StoryStructureBuilder implements DataProvider {
         // stones standing proud of the face, here and there
         for (int i = 0; i < 6; i++) {
             int row = 2 + r.nextInt(4), x0 = r.nextInt(n - 10);
-            if (x0 > 5 && x0 < 22) continue;   // not over the seal
+            if (row * 6 + 2 <= 20 && x0 + 10 >= 9 && x0 + 1 <= 23) continue;   // not across the crack
             for (int x = x0 + 1; x < x0 + 11; x++) for (int y = row * 6 + 2; y <= row * 6 + 5; y++)
                 g.set(x, y, wz - 1, y == row * 6 + 5 ? "mcslime:ss_ruin_stone_pale" : "mcslime:ss_ruin_stone");
         }
 
+        // the crack: fourteen blocks tall, up to four wide, narrow at the foot and the top, wandering side to side
+        // with a ragged lip, three or four blocks deep and narrowing inward. Its first block is open; behind that
+        // seal stones fill it (blown out when the Gordo bursts). Dark cave rock lines it, dark seams edge its lip.
+        final int cy0 = 6, cy1 = 19;
+        for (int y = cy0; y <= cy1; y++) {
+            double t = (y - cy0 + 0.5) / (cy1 - cy0 + 1);
+            double cx = 16.0 + 0.7 * Math.sin(y * 0.9 + 0.4) + 0.35 * Math.sin(y * 2.3);
+            double hw = 0.5 + 1.75 * Math.pow(Math.sin(Math.PI * t), 0.6) + 0.3 * Math.sin(y * 1.7 + 1.0);
+            for (int x = 10; x <= 22; x++) for (int z = wz; z <= wz + 3; z++) {
+                double lip = z == wz ? 0.45 * Math.sin(y * 2.9 + (x < cx ? 0.0 : 2.2)) + 0.2 : 0.0;   // the ragged lip
+                double off = Math.abs(x + 0.5 - cx), reach = hw + lip - 0.3 * (z - wz);
+                boolean way = x >= 15 && x <= 16 && y <= cy0 + 1;   // the way in, 2 wide and 2 high
+                if (off <= reach || way) g.set(x, y, z, z == wz ? "minecraft:cave_air" : "mcslime:ss_rift_seal");
+            }
+        }
+        for (int x = 8; x <= 24; x++) for (int y = cy0 - 1; y <= cy1 + 1; y++) for (int z = wz; z <= wz + 4; z++) {
+            if (isCrack(g, x, y, z)) continue;
+            boolean nextToCrack = false;
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, -1}})
+                if (isCrack(g, x + d[0], y + d[1], z + d[2])) nextToCrack = true;
+            if (nextToCrack) g.set(x, y, z, z == wz ? "mcslime:ss_ruin_seam" : "mcslime:ss_cave_rock");
+        }
+        // a few pink glow shrooms on the ledges of its open lip
+        int shrooms = 0;
+        for (int y = cy0 + 3; y <= cy1 - 1 && shrooms < 3; y += 3) for (int x = 12; x <= 20; x++) {
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, wz)) || isCrack(g, x, y - 1, wz)) continue;
+            g.set(x, y, wz, "mcslime:starlight_glow_shroom_pink");
+            shrooms++;
+            break;
+        }
+
         // the hidden room: cave air (carves the terrain's wall too), a pale floor, glowing corners, the portal
-        int rx0 = 12, rx1 = 19, rz0 = 24, rz1 = 29, ry0 = 6, ry1 = 13;
-        for (int x = rx0 - 1; x <= rx1 + 1; x++) for (int z = rz0 - 1; z <= rz1 + 1; z++) {
+        int rx0 = 12, rx1 = 19, rz0 = wz + 2, rz1 = wz + 7, ry0 = 6, ry1 = 13;
+        for (int x = rx0 - 1; x <= rx1 + 1; x++) for (int z = rz0; z <= rz1 + 1; z++) {
             g.set(x, ry0 - 1, z, "mcslime:ss_ruin_stone_pale");
             g.set(x, ry1 + 1, z, "mcslime:ss_ruin_stone_pale");
         }
-        for (int x = rx0; x <= rx1; x++) for (int z = rz0 - 2; z <= rz1; z++) for (int y = ry0; y <= ry1; y++) {
-            double ax = (x + 0.5 - 16) / 4.0, ay = (y - ry0) / (double) (ry1 - ry0 + 1);
-            if (z < rz0 && ax * ax + Math.max(0, ay - 0.45) * Math.max(0, ay - 0.45) * 3.5 > 1.0) continue;   // arched doorway
+        for (int x = rx0; x <= rx1; x++) for (int z = rz0; z <= rz1; z++) for (int y = ry0; y <= ry1; y++)
             g.set(x, y, z, "minecraft:cave_air");
-        }
         for (int[] c : new int[][]{{rx0, rz1}, {rx1, rz1}, {rx0, rz0}, {rx1, rz0}})
             for (int y = ry0; y <= ry1; y++) g.set(c[0], y, c[1], y % 3 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
         for (int x = rx0 + 1; x < rx1; x++) for (int y = ry0 + 1; y < ry1; y++)
             if ((x + y) % 4 == 0) g.set(x, y, rz1 + 1, "mcslime:ss_ruin_carving");
-        g.set(16, ry0, 27, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
+        g.set(16, ry0, rz0 + 3, "mcslime:story_portal", portalNbt("portal:labyrinth_water_overworld", "link:ss_flutter_rift",
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288));
 
-        // the seal: the arched doorway's two front layers, carved and glowing; a carved ring frames it on the face
-        for (int x = rx0; x <= rx1; x++) for (int z = wz; z < rz0; z++) for (int y = ry0; y <= ry1 + 1; y++) {
-            double ax = (x + 0.5 - 16) / 4.0, ay = (y - ry0) / (double) (ry1 - ry0 + 1);
-            if (ax * ax + Math.max(0, ay - 0.45) * Math.max(0, ay - 0.45) * 3.5 > 1.0) continue;
-            g.set(x, y, z, "mcslime:ss_rift_seal");
-        }
-        for (int x = 8; x <= 23; x++) for (int y = ry0 - 1; y <= ry1 + 6; y++) {
-            double d = Math.hypot(x + 0.5 - 16, (y - (ry0 + 4.5)) * 0.95);
-            if (d > 6.0 && d < 7.3 && y >= ry0) g.set(x, y, wz, (x + y) % 5 == 0 ? "mcslime:ss_star_glow" : "mcslime:ss_ruin_carving");
-        }
 
         // the platform: three round tiers (2, 2 and 1 high), each with a pale bevelled lip, butting onto the wall
         double[][] tiers = {{1, 2, 8.6}, {3, 4, 6.3}, {5, 5, 4.2}};   // y0, y1, radius
@@ -618,6 +638,12 @@ public final class StoryStructureBuilder implements DataProvider {
         g.set(4, 1, 11, "mcslime:map_data_node", mapNodeNbt("node:starlight_south"));
         g.addGordo(RIFT_GORDO_X, RIFT_GORDO_Y, RIFT_GORDO_Z, "flutter", "link:ss_flutter_rift", 180F);   // faces out over its garden (z-)
         return g.toNbt();
+    }
+
+    /** The Flutter Gordo's crack: its open lip or the seal stones filling it. */
+    private static boolean isCrack(TemplateGrid g, int x, int y, int z) {
+        String id = g.idAt(x, y, z);
+        return "minecraft:cave_air".equals(id) || "mcslime:ss_rift_seal".equals(id);
     }
 
     private static boolean blocked(List<double[]> taken, double x, double z, double rad) {
