@@ -194,13 +194,28 @@ public final class ArchKit {
 
     static boolean solidGround(BlockState st) { return !st.isAir() && st.getFluidState().isEmpty() && !st.canBeReplaced(); }
 
-    /** Foundation skirt: continue a footing straight down at least {@code min} blocks and on until natural ground. */
+    /**
+     * Foundation skirt: continue a footing down at least {@code min} blocks and on until natural ground. Only the
+     * course right under the footing and the part sunk into the ground are masonry: where the land falls away (a
+     * slope's downhill side) the rest stands in the open, so it is built of the land's own soil (the block under the
+     * column's surface), which reads as the ruin set into the hillside instead of a square brick plinth.
+     */
     public static void skirt(ArchSink s, int x, int yTop, int z, BlockState st, int min, int max) {
         if (s.floating()) return;
+        int ground = Integer.MIN_VALUE;
+        for (int k = 1; k <= max; k++) {
+            if (solidGround(s.get(x, yTop - k, z))) { ground = yTop - k; break; }
+        }
+        BlockState soil = st;
+        if (ground != Integer.MIN_VALUE) {
+            BlockState under = s.get(x, ground - 1, z);
+            soil = solidGround(under) ? under : s.get(x, ground, z);
+        }
         for (int k = 1; k <= max; k++) {
             int y = yTop - k;
-            if (k > min && solidGround(s.get(x, y, z))) return;
-            s.set(x, y, z, st);
+            if (k > min && y <= ground) return;
+            boolean open = ground != Integer.MIN_VALUE && y > ground;
+            s.set(x, y, z, open && k > 1 ? soil : st);
         }
     }
 

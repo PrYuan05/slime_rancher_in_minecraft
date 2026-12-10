@@ -467,8 +467,14 @@ public final class McSlimeWorldgen {
         }
     }
 
-    /** Places 1-2 natural charged SR2 ResourceNodeBlocks on solid non-fluid terrain. */
+    /**
+     * Places one natural charged SR2 ResourceNodeBlock on solid non-fluid terrain, never within
+     * {@link #NODE_SPACING} blocks of another node of any kind (the geyser, mineral and hive features used to land on
+     * the same spot, and each placed a pair two blocks apart, so nodes stood in clumps of three or four).
+     */
     public record ResourceNodePatchFeature(Block block) implements Feature {
+        /** No two wild nodes closer than this (blocks, horizontally). */
+        public static final int NODE_SPACING = 6;
         public static final MapCodec<ResourceNodePatchFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(ResourceNodePatchFeature::block)
         ).apply(inst, ResourceNodePatchFeature::new));
@@ -480,22 +486,32 @@ public final class McSlimeWorldgen {
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (!(block instanceof com.pryuan.mcslime.block.ResourceNodeBlock)) return false;
             BlockState state = block.defaultBlockState().setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true);
-            int target = 1 + (random.nextInt(3) == 0 ? 1 : 0);
-            int placed = 0;
-            for (int i = 0; i < 10 && placed < target; i++) {
-                BlockPos base = (i == 0) ? origin : origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
-                for (int dy = 2; dy >= -2; dy--) {
-                    BlockPos pos = base.above(dy);
-                    BlockState below = level.getBlockState(pos.below());
-                    if (isReplaceableAir(level, pos) && below.getFluidState().isEmpty() && below.isSolidRender()
-                            && !isOnLandmark(level, pos)) {
-                        level.setBlock(pos, state, 2);
-                        placed++;
-                        break;
+            for (int dy = 2; dy >= -2; dy--) {
+                BlockPos pos = origin.above(dy);
+                BlockState below = level.getBlockState(pos.below());
+                if (isReplaceableAir(level, pos) && below.getFluidState().isEmpty() && below.isSolidRender()
+                        && !isOnLandmark(level, pos)) {
+                    if (nodeNearby(level, pos)) return false;
+                    level.setBlock(pos, state, 2);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** True when another resource node stands within {@link #NODE_SPACING} blocks (and 4 up or down) of {@code pos}. */
+        private static boolean nodeNearby(WorldGenLevel level, BlockPos pos) {
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int dx = -NODE_SPACING; dx <= NODE_SPACING; dx++) {
+                for (int dz = -NODE_SPACING; dz <= NODE_SPACING; dz++) {
+                    if (dx * dx + dz * dz > NODE_SPACING * NODE_SPACING) continue;
+                    for (int dy = -4; dy <= 4; dy++) {
+                        q.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+                        if (level.getBlockState(q).getBlock() instanceof com.pryuan.mcslime.block.ResourceNodeBlock) return true;
                     }
                 }
             }
-            return placed > 0;
+            return false;
         }
     }
 
