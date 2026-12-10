@@ -24,8 +24,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 資源節點會動的部分。大小照 SR2 逐一量測（docs/art_spec_v7/models/sr2_node_reference.py，和礦物同一個換算 1 m ≈ 18.3 px）：
  * <ul>
- *   <li>間歇泉：噴口上方的鐘罩形液團（SR2 resourceNode_Spout，每 2 px 一層的半徑表），表面一圈圈往上的波紋，
- *       頂端微微起伏，水滴從鐘罩邊緣落回水窪；夢泡泡是一顆顆泡泡從深色池往上飄，完美雪花平放在池上慢慢轉。</li>
+ *   <li>間歇泉：一根細液柱從噴口往上衝，只有頂端散開成水傘（寬度、高度照 SR2 resourceNode_Spout），傘的下面收回液柱；
+ *       傘面有波紋、整把傘微微起伏，1 px 的水珠從傘緣落回水窪；夢泡泡是一顆顆泡泡從深色池往上飄，完美雪花平放在池上慢慢轉。</li>
  *   <li>蜂巢：吊在樹枝下（{@code hanging=true}）或木架上，以頂梗為軸輕輕擺動；充能時下半截裹著蜜，底下的蜜絲慢慢長出一滴、落下。</li>
  * </ul>
  * 使用者 2026-12-10：「如果是水什麼的動畫可以再順一點」→ 位置、大小都用連續的小數（每一幀都移動一點），不再一格一格跳；
@@ -45,27 +45,26 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
     private static final float GEYSER_X = 4.5F, GEYSER_Z = 9.0F;
     /** 夢泡泡／完美雪花的低丘中心。 */
     private static final float FLAT_X = 8.5F, FLAT_Z = 8.0F;
-    /** SR2 resourceNode_Stream：0.78 m 粗的液柱（px 半徑）。 */
-    private static final float STREAM_R = 7.1F;
 
-    // SR2 resourceNode_Spout 的鐘罩：{底 y, 半徑}，每層 2 px 高（sr2_node_boxes.json 的 bell）
-    private static final float[][] BELL_DEEP_BRINE = {{10, 17.3f}, {12, 17.3f}, {14, 16.9f}, {16, 16.5f}, {18, 16.5f}, {20, 16.2f},
-            {22, 15.9f}, {24, 15.9f}, {26, 15.6f}, {28, 15.3f}, {30, 14.8f}, {32, 14.8f}, {34, 14.1f}, {36, 12.4f}, {38, 10.4f},
-            {40, 6.5f}, {42, 2.7f}};
-    private static final float[][] BELL_PRIMORDY = {{10, 11.7f}, {12, 11.4f}, {14, 11.4f}, {16, 11.1f}, {18, 11.0f}, {20, 10.9f},
-            {22, 10.8f}, {24, 10.8f}, {26, 10.7f}, {28, 10.7f}, {30, 10.8f}, {32, 10.8f}, {34, 10.7f}, {36, 10.5f}, {38, 10.0f},
-            {40, 8.8f}, {42, 7.6f}, {44, 5.4f}};
-    private static final float[][] BELL_SPOUT = {{12, 13.3f}, {14, 13.1f}, {16, 13.0f}, {18, 12.6f}, {20, 12.6f}, {22, 12.3f},
-            {24, 12.3f}, {26, 12.1f}, {28, 12.2f}, {30, 12.3f}, {32, 12.3f}, {34, 12.1f}, {36, 12.0f}, {38, 11.1f}, {40, 9.6f},
-            {42, 7.6f}, {44, 5.0f}};
+    // 噴泉的水傘（使用者 2026-12-10：「他衝到頂部只右上面是傘狀，然後下面收縮」）：
+    // 一根細液柱從噴口往上衝，只有最上面散開成傘（上圓、邊緣往下垂），傘的下面往內收回液柱。
+    // 每種資源的傘寬、頂高照 SR2 resourceNode_Spout 量的最寬半徑與最高點：{最寬半徑, 頂 y}（px）
+    private static final float[] JET_DEEP_BRINE = {17.3F, 44.0F};
+    private static final float[] JET_PRIMORDY = {11.7F, 46.0F};
+    private static final float[] JET_SPOUT = {13.3F, 46.0F};
+    /** 水傘每 2 px 一層：{離頂多少 px（層底）, 半徑 ÷ 最寬半徑}，由上往下。和 rebuild_resource_nodes.UMBRELLA 一致。 */
+    static final float[][] UMBRELLA = {{2, .30F}, {4, .62F}, {6, .85F}, {8, 1.0F}, {10, .95F}, {12, .72F}, {14, .42F}};
+    /** 液柱半徑（px，約 5 px 寬）。 */
+    private static final float JET_R = 2.5F;
 
-    // 蜂巢的蜜（木架座標，吊點 y=30）：每 2 px 一層八角，包住下半截；最後三條是 hiveHoneyGoop 蜜絲
+    // 蜂巢的蜜（木架座標，吊點 y=30）：每 2 px 一層八角，包住下半截；上緣一圈鋸齒；最後三條是 hiveHoneyGoop 蜜絲
     // （和 docs/art_spec_v7/models/rebuild_resource_nodes.py 的 HIVE_HONEY 一致）
-    private static final int[][] HIVE_HONEY = {{-2, 8, 3, 18, 10, 13}, {3, 8, -2, 13, 10, 18}, {0, 8, 0, 16, 10, 16},
-            {-2, 6, 4, 18, 8, 12}, {4, 6, -2, 12, 8, 18}, {1, 6, 1, 15, 8, 15}, {-1, 4, 4, 17, 6, 12}, {4, 4, -1, 12, 6, 17},
-            {1, 4, 1, 15, 6, 15}, {1, 2, 5, 15, 4, 11}, {5, 2, 1, 11, 4, 15}, {2, 2, 2, 14, 4, 14}, {2, 0, 5, 14, 2, 11},
-            {5, 0, 2, 11, 2, 14}, {3, 0, 3, 13, 2, 13}, {5, -2, 7, 11, 0, 9}, {7, -2, 5, 9, 0, 11}, {6, -2, 6, 10, 0, 10},
-            {7, -9, 7, 9, 0, 9}, {10, -3, 6, 12, 0, 8}, {5, -4, 10, 7, 0, 12}};
+    private static final int[][] HIVE_HONEY = {
+            {-2, 8, 3, 18, 10, 13}, {3, 8, -2, 13, 10, 18}, {0, 8, 0, 16, 10, 16}, {-2, 6, 4, 18, 8, 12}, {1, 6, 1, 15, 8, 15},
+            {-1, 4, 4, 17, 6, 12}, {4, 4, -1, 12, 6, 17}, {1, 4, 1, 15, 6, 15}, {5, 2, 1, 11, 4, 15}, {2, 2, 2, 14, 4, 14},
+            {2, 0, 5, 14, 2, 11}, {5, 0, 2, 11, 2, 14}, {5, -2, 7, 11, 0, 9}, {7, -2, 5, 9, 0, 11}, {6, -2, 6, 10, 0, 10},
+            {15, 10, 10, 18, 11, 13}, {10, 10, 15, 13, 12, 18}, {3, 10, 15, 6, 11, 18}, {-2, 10, 10, 1, 12, 13}, {-2, 10, 3, 1, 11, 6},
+            {10, 10, -2, 13, 11, 1}, {15, 10, 3, 18, 12, 6}, {7, -9, 7, 9, 0, 9}, {10, -3, 6, 12, 0, 8}, {5, -4, 10, 7, 0, 12}};
 
     public ResourceNodeRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -130,11 +129,11 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
         return n - 1 - f;
     }
 
-    private static float[][] bellOf(NodeResource res) {
+    private static float[] jetOf(NodeResource res) {
         return switch (res) {
-            case PRIMORDY_OIL -> BELL_PRIMORDY;
-            case SILKY_SAND, AQUA_GLASS, LAVA_DUST -> BELL_SPOUT;
-            default -> BELL_DEEP_BRINE;
+            case PRIMORDY_OIL -> JET_PRIMORDY;
+            case SILKY_SAND, AQUA_GLASS, LAVA_DUST -> JET_SPOUT;
+            default -> JET_DEEP_BRINE;
         };
     }
 
@@ -195,31 +194,28 @@ public class ResourceNodeRenderer implements BlockEntityRenderer<ResourceNodeBlo
                     PixelBoxes.box(pose, vc, FLAT_X - 3, 10 + bob, FLAT_Z - 3, FLAT_X + 3, 13 + bob, FLAT_Z + 3, light, frame, frames, LIQUID));
             return;
         }
-        // 鐘罩：每層的半徑跟著一圈往上跑的波紋輕輕脹縮（±0.45 px），頂端兩層上下浮動 ±0.8 px；全部是連續的小數
-        float[][] bell = bellOf(s.resource);
+        // 液柱＋水傘：傘的每一層跟著一圈往外跑的波紋輕輕脹縮（±0.4 px），整把傘上下浮動 ±0.8 px，液柱跟著伸縮。
+        // 水滴：1 px 的小水珠從傘緣落回水窪（越落越快，連續位置）。
+        float[] jet = jetOf(s.resource);
+        float R = jet[0], top = jet[1];
         float bob = Mth.sin(t * 1.7F + s.phase) * 0.8F;
-        float base = bell[0][0];
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(tex), (pose, vc) -> {
-            // 噴口的液柱（SR2 Stream）：從岩堆裡冒出來接到鐘罩底
-            PixelBoxes.box(pose, vc, GEYSER_X - STREAM_R * .7F, 2, GEYSER_Z - STREAM_R * .7F,
-                    GEYSER_X + STREAM_R * .7F, base, GEYSER_Z + STREAM_R * .7F, light, frame, frames, LIQUID);
-            for (int i = 0; i < bell.length; i++) {
-                float y0 = bell[i][0], y1 = y0 + 2;
-                float lift = bob * Math.max(0.0F, (y0 - 30.0F) / 14.0F);      // 越上面浮得越多
-                float wave = Mth.sin(t * 3.2F - y0 * 0.35F + s.phase) * 0.45F;
-                float r = bell[i][1] + wave;
-                octagon(pose, vc, GEYSER_X, GEYSER_Z, r, y0 + lift, y1 + lift + (i == bell.length - 1 ? 0 : 0.01F),
-                        light, frame, frames, LIQUID);
+            float under = top - UMBRELLA[UMBRELLA.length - 1][0] + bob;     // 傘最下層的底
+            PixelBoxes.box(pose, vc, GEYSER_X - JET_R, 2, GEYSER_Z - JET_R, GEYSER_X + JET_R, under + 1, GEYSER_Z + JET_R,
+                    light, frame, frames, LIQUID);
+            for (float[] u : UMBRELLA) {
+                float y0 = top - u[0] + bob;
+                float wave = Mth.sin(t * 3.0F - u[0] * 0.45F + s.phase) * 0.4F;
+                octagon(pose, vc, GEYSER_X, GEYSER_Z, Math.max(JET_R, R * u[1] + wave), y0, y0 + 2.01F, light, frame, frames, LIQUID);
             }
-            // 水滴：從鐘罩下緣甩出去、落回水窪（拋物線，連續位置）
-            for (int i = 0; i < 10; i++) {
-                float cyc = (t * 0.7F + i * 0.1F + s.phase * 0.159F) % 1.0F;
+            float rim = top - 10 + bob;                                       // 傘緣（往下垂的那一圈）
+            for (int i = 0; i < 14; i++) {
+                float cyc = (t * 0.55F + i * (1.0F / 14) + s.phase * 0.159F) % 1.0F;
                 double ang = i * 2.39996 + s.phase;
-                float r0 = bell[0][1], rr = r0 + cyc * 6.0F;
+                float rr = R * 0.9F + cyc * 2.5F;
                 float x = GEYSER_X + (float) Math.cos(ang) * rr, z = GEYSER_Z + (float) Math.sin(ang) * rr;
-                float y = base + 1.0F + cyc * 2.0F - cyc * cyc * (base + 2.0F);
-                if (y < 0.5F) continue;
-                PixelBoxes.box(pose, vc, x - 1, y, z - 1, x + 1, y + 2, z + 1, light, frame, frames, 0xCCFFFFFF);
+                float y = rim - cyc * cyc * (rim - 1.5F);
+                PixelBoxes.box(pose, vc, x - 0.5F, y, z - 0.5F, x + 0.5F, y + 1.0F, z + 0.5F, light, frame, frames, 0xCCFFFFFF);
             }
         });
     }

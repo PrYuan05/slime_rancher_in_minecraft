@@ -641,10 +641,16 @@ FLAT_POOL = [e for y, r in ((3, 15.5), (5, 11.0), (7, 6.5), (9, 3.0))
 
 BELL = {r: [tuple(v) for v in b] for r, b in _NB['bell'].items()}      # 鐘罩液團：每 2 px 一層 (y0, 半徑)
 STREAM_R = _NB['stream']['r']
-# 物品模型用的靜態樣子（深鹵水的鐘罩，和 ResourceNodeRenderer 不動時一樣）
-# （模型只能到 y=32：鐘罩壓扁成 0.75 倍高，物品圖示看得到整顆）
-GEYSER_COLUMN_STATIC = [e for y, r in BELL['deep_brine'] if round(y * .75) + 2 <= 32
-                        for e in octagon_layer(GEYSER_CX, GEYSER_CZ, r, round(y * .75), round(y * .75) + 2, 'res')]
+# 噴泉水傘（使用者 2026-12-10：「他衝到頂部只右上面是傘狀，然後下面收縮」）：細液柱往上衝，只有頂端散開成傘，
+# 傘的下面往內收回液柱。每 2 px 一層 (離頂多少 px, 半徑 ÷ 最寬半徑)；和 ResourceNodeRenderer.UMBRELLA 一致。
+UMBRELLA = [(2, .30), (4, .62), (6, .85), (8, 1.0), (10, .95), (12, .72), (14, .42)]
+JET_R = 2.5
+# 物品模型用的靜態樣子（深鹵水；模型只能到 y=32，所以傘頂放在 32，液柱跟著變短）
+_JR, _JT = max(r for _, r in BELL['deep_brine']), 32
+GEYSER_COLUMN_STATIC = [(round(GEYSER_CX - JET_R), 2, round(GEYSER_CZ - JET_R),
+                         round(GEYSER_CX + JET_R), _JT - UMBRELLA[-1][0] + 1, round(GEYSER_CZ + JET_R), 'res')]
+for _d, _f in UMBRELLA:
+    GEYSER_COLUMN_STATIC += octagon_layer(GEYSER_CX, GEYSER_CZ, max(JET_R, _JR * _f), _JT - _d, _JT - _d + 2, 'res')
 
 # 蜂巢：吊點＝hiveNub 頂。木架版吊點在 HIVE_HANG_Y，吊在樹下時主格的吊點在 y=16（緊貼樹枝底下）。
 _HV = _NB['hive']
@@ -669,6 +675,15 @@ HIVE_HONEY = []
 for d in range(int(_HV['honey'][-1][0]), int(_HV['body_bottom']) + 1, 2):
     r = max(_interp(_HV['honey'], d + 1), _interp(_HV['body'], d + 1)) + 0.8
     HIVE_HONEY += octagon_layer(8, 8, r, HIVE_HANG_Y - d - 2, HIVE_HANG_Y - d, 'res')
+# 蜜的上緣是一圈往下滴的鋸齒（SR2 hiveHoney 的上緣）：最上層外緣每 45° 一顆 2 px 高的齒，交錯長短
+_ht = int(_HV['honey'][-1][0])
+_hr = max(_interp(_HV['honey'], _ht + 1), _interp(_HV['body'], _ht + 1)) + 0.8
+for _i in range(8):
+    _a = _i * np.pi / 4 + np.pi / 8
+    _x, _z = 8 + np.cos(_a) * (_hr - 2.6), 8 + np.sin(_a) * (_hr - 2.6)
+    _h = 2 if _i % 2 else 1
+    HIVE_HONEY.append((int(round(_x - 1.5)), HIVE_HANG_Y - _ht, int(round(_z - 1.5)),
+                       int(round(_x - 1.5)) + 3, HIVE_HANG_Y - _ht + _h, int(round(_z - 1.5)) + 3, 'res'))
 _gb = int(round(_HV['body_bottom']))
 for (gx, gz), extra in (((7, 7), 8), ((10, 6), 2), ((5, 10), 3)):
     HIVE_HONEY.append((gx, HIVE_HANG_Y - _gb - extra, gz, gx + 2, HIVE_HANG_Y - _gb + 1, gz + 2, 'res'))
