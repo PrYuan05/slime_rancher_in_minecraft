@@ -374,7 +374,7 @@ public final class StoryStructureBuilder implements DataProvider {
     // --- 9b. SS Honey Cave (94, 56): the pink side ---
     /**
      * SR2's Honey Gordo: in a cave under a pink-grass knoll among pale crystal rock, sitting up on a mound of earth.
-     * SR2 cave rock with one pink rock layer; pink glow shrooms and amethyst on the floor are its light.
+     * SR2 cave rock with one pink rock layer, softly lit by hidden lights; pink glow shrooms and amethyst on the floor.
      */
     private static CompoundTag buildSsHoneyCave() {
         int n = 45, h = 24, base = 4;
@@ -385,8 +385,8 @@ public final class StoryStructureBuilder implements DataProvider {
         GordoHomes.Hill hill = new GordoHomes.Hill(0x40E1L, c, c, base).size(15.5, 12, 14.5)
                 .chamber(c, c - 2, 7, 7.8, 7, 3.6).mouth(2.6, 4.5, 2.0);
         GordoHomes.build(g, hill, skin, n, h, n, 0);
-        // SR2 cave rock with one pink rock layer; lit by the pink shrooms and amethyst on its floor
-        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_pink_rock").withLight(null);
+        // SR2 cave rock with one pink rock layer; softly lit by hidden lights (the Honey cave is not a dark one in SR2)
+        GordoHomes.Cave cave = GordoHomes.SR2_CAVE.withBand("mcslime:ss_pink_rock");
         GordoHomes.skinCave(g, hill, n, h, n, cave);
         double[][] honeyKeep = {{c, c - 4, 3.6}};
         GordoHomes.furnish(g, hill, cave.furnishing(skin), n, h, n, 65, honeyKeep);
