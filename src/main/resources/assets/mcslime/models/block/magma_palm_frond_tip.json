@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mcslime:block/magma_palm_frond_tip"
+  },
+  "render_type": "minecraft:cutout"
+}

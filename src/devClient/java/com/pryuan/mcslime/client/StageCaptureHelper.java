@@ -52,7 +52,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -144,7 +144,8 @@ public final class StageCaptureHelper {
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
-                    || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)) {
+                    || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
+                    || "review_pb_trees".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -369,6 +370,8 @@ public final class StageCaptureHelper {
             tickStageEvReshape(mc, server, t);       // terrain session: Ember Valley reshape (MCSLIME_CAPTURE_STAGE=ev_reshape)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
+        } else if ("review_pb_trees".equals(CAPTURE_STAGE)) {
+            tickStagePbTrees(mc, server, t);         // 材質 session: Powderfall SR2 trees + sun sap on them
         } else if ("pb_ctm".equals(CAPTURE_STAGE)) {
             tickStagePbCtm(mc, server, t);           // terrain session: Powderfall connected textures (MCSLIME_CAPTURE_STAGE=pb_ctm)       // terrain session: Starlight Strand reshape (MCSLIME_CAPTURE_STAGE=ss_reshape)
         } else if ("story_anchors".equals(CAPTURE_STAGE)) {
@@ -7537,6 +7540,130 @@ public final class StageCaptureHelper {
             }
         }
         if (local == EVR_STEP - 20) grab(mc, "pb_ctm_" + String.format("%02d", i + 1) + "_" + PBC_NAMES[i] + ".png");
+    }
+
+    // 材質 session：粉雪崖 SR2 樹種（紅葉冰杉、岩漿棕櫚）在真實地形裡的樣子，加上長在兩種樹幹上的陽光樹液
+    // （MCSLIME_CAPTURE_STAGE=review_pb_trees）。綠洲在 (0,-1450)（見 pb_ctm）。
+    private static final String[] PBT_NAMES = {"oasis_aerial", "oasis_eye", "spruce_full", "spruce_close", "palm_full",
+            "palm_close", "sap_on_spruce", "sap_on_palm", "snow_spruce", "snow_palm"};
+    private static final int PBT_STEP = 200;
+    private static volatile BlockPos pbtSpruce, pbtPalm, pbtSapSpruce, pbtSapPalm, pbtSnow, pbtSnowPalm;
+
+    /** The base of the tallest trunk of {@code log} near (cx, cz); {@code onSnow} keeps only trees standing on snow. */
+    private static BlockPos pbtTallest(ServerLevel lv, net.minecraft.world.level.block.Block log, int cx, int cz, int r, boolean onSnow) {
+        BlockPos best = null;
+        int bestH = -1;
+        for (int x = cx - r; x <= cx + r; x++) {
+            for (int z = cz - r; z <= cz + r; z++) {
+                lv.getChunk(x >> 4, z >> 4);
+                for (int y = 140; y > 40; y--) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (!lv.getBlockState(p).is(log)) continue;
+                    BlockPos b = pbtBase(lv, p, log);
+                    var under = lv.getBlockState(b.below());
+                    boolean ground = !under.is(log) && under.isSolid();
+                    if (ground && (!onSnow || under.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK)
+                            || under.getBlock().getDescriptionId().contains("snow")) && y - b.getY() > bestH) {
+                        bestH = y - b.getY();
+                        best = b;
+                    }
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** The lowest log of the trunk whose top is {@code top}, and the first horizontal side of the block 2 above it that is air. */
+    private static BlockPos pbtBase(ServerLevel lv, BlockPos top, net.minecraft.world.level.block.Block log) {
+        BlockPos p = top;
+        while (lv.getBlockState(p.below()).is(log)) p = p.below();
+        return p;
+    }
+
+    private static BlockPos pbtSap(ServerLevel lv, BlockPos base, net.minecraft.world.level.block.Block log) {
+        var sap = com.pryuan.mcslime.registry.McSlimeBlocks.RESOURCE_NODE_SUN_SAP.get().defaultBlockState();
+        for (int up = 1; up <= 3; up++) {
+            BlockPos trunk = base.above(up);
+            if (!lv.getBlockState(trunk).is(log)) continue;
+            for (var d : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST,
+                    net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH}) {
+                BlockPos at = trunk.relative(d);
+                if (lv.getBlockState(at).isAir()) {
+                    lv.setBlock(at, sap.setValue(com.pryuan.mcslime.block.SunSapNodeBlock.FACING, d)
+                            .setValue(com.pryuan.mcslime.block.ResourceNodeBlock.CHARGED, true), 3);
+                    return at;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Close on a sap node: from 2.4 blocks out along its facing, a little to the side and above. */
+    private static void pbtSapLook(IntegratedServer server, BlockPos p) {
+        if (p == null) return;
+        server.execute(() -> {
+            var st = server.overworld().getBlockState(p);
+            if (!st.hasProperty(com.pryuan.mcslime.block.SunSapNodeBlock.FACING)) return;
+            var f = st.getValue(com.pryuan.mcslime.block.SunSapNodeBlock.FACING);
+            var side = f.getClockWise();
+            double cx = p.getX() + 0.5 + f.getStepX() * 2.4 + side.getStepX() * 1.0;
+            double cz = p.getZ() + 0.5 + f.getStepZ() * 2.4 + side.getStepZ() * 1.0;
+            rfrAim(server, cx, p.getY() + 0.9, cz, p.getX() + 0.5 - f.getStepX() * 0.3, p.getY() + 0.4, p.getZ() + 0.5 - f.getStepZ() * 0.3);
+        });
+    }
+
+    /** Camera {@code dist} out from {@code p} along (dx, dz), {@code dy} above it, looking at {@code p} + {@code ty}. */
+    private static void pbtLook(IntegratedServer server, BlockPos p, double dx, double dz, double dist, double dy, double ty) {
+        if (p == null) return;
+        double n = Math.hypot(dx, dz);
+        double cx = p.getX() + 0.5 + dx / n * dist, cz = p.getZ() + 0.5 + dz / n * dist;
+        rfrAim(server, cx, p.getY() + dy, cz, p.getX() + 0.5, p.getY() + ty, p.getZ() + 0.5);
+    }
+
+    private static void tickStagePbTrees(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+        });
+        if (t == 40) rfrAim(server, -60.5, 150, -1390.5, 0.5, 95, -1450.5);
+        if (t == 360) server.execute(() -> {
+            ServerLevel lv = server.overworld();
+            var spruce = com.pryuan.mcslime.registry.McSlimeBlocks.CRIMSON_SPRUCE_LOG.get();
+            var palm = com.pryuan.mcslime.registry.McSlimeBlocks.MAGMA_PALM_LOG.get();
+            pbtSpruce = pbtTallest(lv, spruce, -20, -1420, 50, false);
+            pbtPalm = pbtTallest(lv, palm, -20, -1420, 50, false);
+            pbtSnow = pbtTallest(lv, spruce, 20, -1560, 80, true);
+            pbtSnowPalm = pbtTallest(lv, palm, 20, -1560, 80, true);
+            if (pbtSpruce != null) pbtSapSpruce = pbtSap(lv, pbtSpruce, spruce);
+            if (pbtPalm != null) pbtSapPalm = pbtSap(lv, pbtPalm, palm);
+            McSlimeMod.LOGGER.info("[StageCapture] pb_trees spruce {} palm {} sap {} {}", pbtSpruce, pbtPalm, pbtSapSpruce, pbtSapPalm);
+        });
+        if (t < 400) return;
+        int i = (t - 400) / PBT_STEP, local = (t - 400) % PBT_STEP;
+        if (i >= PBT_NAMES.length) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        if (local == 0) {
+            switch (i) {
+                case 0 -> rfrAim(server, -60.5, 150, -1390.5, 0.5, 95, -1450.5);
+                case 1 -> evrAt(server, -40, -1380, 3, 0, -1450, 2);
+                case 2 -> pbtLook(server, pbtSpruce, 1, 1, 12, 5, 7);
+                case 3 -> pbtLook(server, pbtSpruce, 1, 0.4, 5, 4, 4);
+                case 4 -> pbtLook(server, pbtPalm, 1, 1, 12, 4, 6);
+                case 5 -> pbtLook(server, pbtPalm, -1, 0.6, 6, 7, 7);
+                case 6 -> pbtSapLook(server, pbtSapSpruce);
+                case 7 -> pbtSapLook(server, pbtSapPalm);
+                case 8 -> pbtLook(server, pbtSnow, 1, 0.7, 13, 5, 7);
+                case 9 -> pbtLook(server, pbtSnowPalm, 1, 0.7, 11, 4, 5);
+                default -> { }
+            }
+        }
+        if (local == PBT_STEP - 20) grab(mc, "pb_trees_" + String.format("%02d", i + 1) + "_" + PBT_NAMES[i] + ".png");
     }
 
     // 地形 session：資源點照 SR2 的大小＋腳下方塊染色（MCSLIME_CAPTURE_STAGE=review_nodes_ground）。

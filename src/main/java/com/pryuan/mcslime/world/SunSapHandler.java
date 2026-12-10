@@ -28,7 +28,9 @@ public final class SunSapHandler {
 
     public static boolean isEligibleSunSapTrunk(BlockState state) {
         if (state.is(McSlimeBlocks.AURORA_PINE_LOG.get())) return false;
-        return state.is(McSlimeBlocks.REDWOOD_LOG.get())
+        return state.is(McSlimeBlocks.CRIMSON_SPRUCE_LOG.get())   // SR2: crimson trees and palms in Powderfall,
+                || state.is(McSlimeBlocks.MAGMA_PALM_LOG.get())       // palms in the Terrarium
+                || state.is(McSlimeBlocks.REDWOOD_LOG.get())
                 || state.is(Blocks.SPRUCE_LOG)
                 || state.is(Blocks.JUNGLE_LOG);
     }

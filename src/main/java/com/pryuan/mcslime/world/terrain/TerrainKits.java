@@ -264,6 +264,91 @@ public final class TerrainKits {
     }
 
     /**
+     * SR2's Powderfall crimson spruce (icetree01..04): a thin, straight plum trunk with salmon-red needle skirts that
+     * droop at the rim and shrink toward a spire. {@code sparse} is the tall, half-bare kind (icetree03/04): a few small
+     * tufts up a long trunk and a tufted tip. Sun sap grows on the trunk.
+     */
+    static void crimsonSpruce(Sculpt s, SplittableRandom r, int x, int y, int z, boolean sparse) {
+        int th = sparse ? 13 + r.nextInt(5) : 9 + r.nextInt(4);
+        trunk(s, x, y, z, th, Mat.CRIMSON_SPRUCE_LOG);
+        int top = y + th;
+        if (sparse) {
+            int ty = y + 4 + r.nextInt(2);
+            while (ty < top - 3) {   // small tufts on alternating sides, the gaps between them showing the trunk
+                double a = r.nextDouble() * Math.PI * 2, rr = range(r, 1.0, 1.7);
+                int cx = x + (int) Math.round(Math.cos(a) * 0.8), cz = z + (int) Math.round(Math.sin(a) * 0.8);
+                skirt(s, cx, ty, cz, x, z, rr);
+                ty += 3 + r.nextInt(3);
+            }
+            skirt(s, x, top - 2, z, x, z, 1.8);
+            skirt(s, x, top, z, x, z, 1.1);
+        } else {
+            int y0 = y + 3 + r.nextInt(2);
+            double rBase = range(r, 3.0, 3.6);
+            for (int ty = y0; ty <= top; ty += 2) {   // one skirt every two blocks, widest at the bottom
+                double t = (ty - y0) / (double) Math.max(1, top - y0);
+                skirt(s, x, ty, z, x, z, rBase * (1 - 0.72 * t) + range(r, -0.25, 0.25));
+            }
+        }
+        for (int k = 0; k <= 2; k++) put(s, x, top + k, z, Mat.CRIMSON_SPRUCE_LEAVES, false);   // the spire
+    }
+
+    /** One needle skirt: a disc at {@code ty} around (cx, cz) whose rim droops one block lower; never over the trunk. */
+    private static void skirt(Sculpt s, int cx, int ty, int cz, int tx, int tz, double rr) {
+        int R = (int) Math.ceil(rr + 1);
+        for (int dx = -R; dx <= R; dx++) {
+            for (int dz = -R; dz <= R; dz++) {
+                double d = Math.hypot(dx, dz);
+                int bx = cx + dx, bz = cz + dz;
+                if (bx == tx && bz == tz) continue;
+                if (d <= rr) put(s, bx, ty, bz, Mat.CRIMSON_SPRUCE_LEAVES, false);
+                if (d > rr - 1.1 && d <= rr + 0.6) put(s, bx, ty - 1, bz, Mat.CRIMSON_SPRUCE_LEAVES, false);
+            }
+        }
+    }
+
+    /**
+     * SR2's magma palm (magmaPalmTree01..03): a leaning trunk of stacked grey-violet sheaths with a flared foot, a crown
+     * of green pinnate fronds whose last blocks turn crimson, and a crimson bud on a short stalk in the middle.
+     * {@code dwarf} is the knee-high one (magmaPalmTree03): two blocks of trunk and short fronds.
+     */
+    static void magmaPalm(Sculpt s, SplittableRandom r, int x, int y, int z, boolean dwarf) {
+        double h = dwarf ? 1.5 + r.nextInt(2) : 7 + r.nextInt(4);
+        s.stamp(Shape.capsule(x, y, z, x, y + (dwarf ? 0.6 : 1.4), z, dwarf ? 1.0 : 1.25, 0.6),
+                Mat.MAGMA_PALM_LOG, true);
+        double[] tip = curvedTrunk(s, r, x, y, z, h, dwarf ? 0.3 : range(r, 1.4, 2.8), 0.6, Mat.MAGMA_PALM_LOG);
+        double tx = tip[0], ty = tip[1], tz = tip[2];
+        s.stamp(Shape.ellipsoid(tx, ty + 0.3, tz, 1.3, 0.9, 1.3), Mat.MAGMA_PALM_LEAVES, false);
+        int fronds = 7 + r.nextInt(2);
+        for (int k = 0; k < fronds; k++) {
+            double a = k * Math.PI * 2 / fronds + range(r, -0.25, 0.25);
+            double len = dwarf ? range(r, 3, 4) : range(r, 4.5, 6.5), rise = range(r, 0.7, 1.1);
+            double ux = Math.cos(a), uz = Math.sin(a);
+            double px = tx, py = ty + 0.5, pz = tz;
+            int n = (int) Math.round(len);
+            for (int j = 1; j <= n; j++) {
+                double t = j / len;
+                // the drooping ends turn crimson: the last block of every frond (two on the long ones), none on the stubs
+                Mat m = n >= 3 && (j == n || n >= 5 && j == n - 1) ? Mat.MAGMA_PALM_FROND_TIP : Mat.MAGMA_PALM_LEAVES;
+                double nx = tx + ux * j, nz = tz + uz * j, ny = ty + 0.5 + rise * j - 0.42 * j * j * (0.6 + 0.4 * t);
+                voxelLine(s, px, py, pz, nx, ny, nz, m, false);
+                if (j >= 2 && j % 2 == 0) {   // leaflets on both sides, a little lower than the spine
+                    for (int side = -1; side <= 1; side += 2) {
+                        int lx = (int) Math.floor(nx - uz * side + 0.5 * ux), lz = (int) Math.floor(nz + ux * side + 0.5 * uz);
+                        put(s, lx, (int) Math.floor(ny) - (j >= 4 ? 1 : 0), lz, m, false);
+                    }
+                }
+                px = nx;
+                py = ny;
+                pz = nz;
+            }
+        }
+        int bx = (int) Math.floor(tx), bz = (int) Math.floor(tz), by = (int) Math.floor(ty) + 1;
+        put(s, bx, by + 1, bz, Mat.MAGMA_PALM_FROND_TIP, true);   // the crimson bud over the crown
+        if (!dwarf) put(s, bx, by + 2, bz, Mat.MAGMA_PALM_FROND_TIP, true);
+    }
+
+    /**
      * A face-connected line of blocks from one point to another (every block shares a face with the one before), for
      * thin trunks, branches and palm fronds that would otherwise break into blocks touching only at their edges.
      * {@code hard} overwrites solids (trunks); otherwise only air and plants are filled.
@@ -3920,13 +4005,14 @@ public final class TerrainKits {
                 columnPine(s, p[0], su.y() + 1, p[1], p[2]);
             }
 
-            // the oasis: tall redwoods, red-crowned trees, grass and fiery flowers on the ruby grass
+            // the oasis: SR2's magma palms crowd the warm ground, crimson spruces behind them, red-crowned shrubs,
+            // grass and fiery flowers on the ruby grass
             trees(s, 11, 0x0A5, 0.6, Mat.BIOME_GRASS, (sc, r, x, y, z) -> {
-                if (r.nextDouble() < 0.55) {
-                    int th = 8 + r.nextInt(5);
-                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
-                    double ry = range(r, 4.5, 6.5);
-                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.4, z, 3.2, ry, 3.2, 2, 1.8, 0, 0), Mat.REDWOOD_LEAVES, false);
+                double kind = r.nextDouble();
+                if (kind < 0.45) {
+                    magmaPalm(sc, r, x, y, z, r.nextDouble() < 0.2);
+                } else if (kind < 0.8) {
+                    crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.25);
                 } else {
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
@@ -3940,16 +4026,15 @@ public final class TerrainKits {
                 if (wallT(x, z) > 0.05 || plateauT(x, z) > 0.02 || (!ROUTE_A && forms.keepClear(x, z, plain(x, z)))) return;
                 if (underSkyline(x, z, 3)) return;   // the chiseled ice blocks stand here
                 double kind = r.nextDouble();
-                if (kind < 0.4) {   // red-crowned tree
+                if (kind < 0.4) {   // SR2 crimson spruce (icetree), a third of them the tall half-bare kind
+                    crimsonSpruce(sc, r, x, y, z, r.nextDouble() < 0.3);
+                } else if (kind < 0.62) {   // SR2 magma palm, some of them knee-high
+                    magmaPalm(sc, r, x, y, z, r.nextDouble() < 0.3);
+                } else if (kind < 0.75) {   // red-crowned shrub
                     int th = 3 + r.nextInt(3);
                     trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
                     double rad = range(r, 2.4, 3.4);
                     sc.stamp(Shape.wobble(Shape.sphere(x, y + th + rad * 0.6, z, rad), n2, 4, 0.4), Mat.PB_FROST_SHRUB, false);
-                } else if (kind < 0.7) {   // tall redwood with a teal crown
-                    int th = 6 + r.nextInt(4);
-                    trunk(sc, x, y, z, th, Mat.REDWOOD_LOG);
-                    double ry = range(r, 4, 5.5);
-                    sc.stamp(Shape.superquadric(x, y + th + ry * 0.4, z, 2.8, ry, 2.8, 2, 1.8, 0, 0), Mat.REDWOOD_LEAVES, false);
                 } else {   // glowing aurora pine
                     int th = 2 + r.nextInt(2);
                     trunk(sc, x, y, z, th + 4, Mat.AURORA_PINE_LOG);

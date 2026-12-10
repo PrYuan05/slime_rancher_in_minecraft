@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/crimson_spruce_log",
+    "end": "mcslime:block/crimson_spruce_log_top_v3",
+    "particle": "mcslime:block/crimson_spruce_log"
+  }
+}

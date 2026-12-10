@@ -243,6 +243,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.REDWOOD_LEAVES_ITEM.get());
                         out.accept(McSlimeItems.AURORA_PINE_LOG_ITEM.get());
                         out.accept(McSlimeItems.AURORA_PINE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.CRIMSON_SPRUCE_LOG_ITEM.get());
+                        out.accept(McSlimeItems.CRIMSON_SPRUCE_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.MAGMA_PALM_LOG_ITEM.get());
+                        out.accept(McSlimeItems.MAGMA_PALM_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.MAGMA_PALM_FROND_TIP_ITEM.get());
                         out.accept(McSlimeItems.AURORA_FLOWER_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_GLOW_SHROOM_BLUE_ITEM.get());
                         out.accept(McSlimeItems.STARLIGHT_GLOW_SHROOM_PINK_ITEM.get());
