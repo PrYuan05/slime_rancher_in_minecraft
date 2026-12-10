@@ -104,6 +104,10 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("resource_node_geyser", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.GEYSER, p));
     public static final DeferredBlock<com.pryuan.mcslime.block.ResourceNodeBlock> RESOURCE_NODE_HIVE =
             BLOCKS.registerBlock("resource_node_hive", p -> new com.pryuan.mcslime.block.ResourceNodeBlock(com.pryuan.mcslime.block.ResourceNodeBlock.NodeKind.HIVE, p));
+    /** 陽光樹液：貼在樹幹側面（SR2 resourceNodeOreSunSap）。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.SunSapNodeBlock> RESOURCE_NODE_SUN_SAP =
+            BLOCKS.registerBlock("resource_node_sun_sap", p -> new com.pryuan.mcslime.block.SunSapNodeBlock(
+                    p.sound(net.minecraft.world.level.block.SoundType.HONEY_BLOCK)));
 
     // Hanging Fruit Blocks (legacy compatibility)
     public static final DeferredBlock<HangingFruitBlock> HANGING_POGOFRUIT =

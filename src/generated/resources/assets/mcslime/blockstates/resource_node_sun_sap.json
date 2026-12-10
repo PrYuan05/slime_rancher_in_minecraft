@@ -1,0 +1,88 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_base",
+        "x": 90,
+        "y": 0
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_base",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_base",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_base",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_contents",
+        "x": 90,
+        "y": 0
+      },
+      "when": {
+        "charged": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_contents",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "charged": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_contents",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "charged": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "mcslime:block/resource_node_sun_sap_contents",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "charged": "true",
+        "facing": "west"
+      }
+    }
+  ]
+}

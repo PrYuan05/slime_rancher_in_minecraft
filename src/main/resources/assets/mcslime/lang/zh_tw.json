@@ -1429,6 +1429,7 @@
   "block.mcslime.resource_node_mineral": "礦脈資源節點",
   "block.mcslime.resource_node_geyser": "間歇泉資源節點",
   "block.mcslime.resource_node_hive": "野蜂巢資源節點",
+  "block.mcslime.resource_node_sun_sap": "陽光樹液資源節點",
   "biome.mcslime.ember_valley": "餘燼山谷",
   "biome.mcslime.powderfall_bluffs": "飄雪懸崖",
   "message.mcslime.resource_node.recharging": "這個資源節點正在充能再生中…",

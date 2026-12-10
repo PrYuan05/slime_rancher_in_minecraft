@@ -1429,6 +1429,7 @@
   "block.mcslime.resource_node_mineral": "Mineral Resource Node",
   "block.mcslime.resource_node_geyser": "Geyser Resource Node",
   "block.mcslime.resource_node_hive": "Wild Hive Resource Node",
+  "block.mcslime.resource_node_sun_sap": "Sun Sap Resource Node",
   "biome.mcslime.ember_valley": "Ember Valley",
   "biome.mcslime.powderfall_bluffs": "Powderfall Bluffs",
   "message.mcslime.resource_node.recharging": "This resource node is recharging...",

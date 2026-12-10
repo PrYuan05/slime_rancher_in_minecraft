@@ -933,7 +933,7 @@ def keymap_of(cv, specs):
     return np.where(cv.owner >= 0, keys[np.maximum(cv.owner, 0)], '')
 
 
-def bake(specs, seed, name, tex_ref, painter=None, **paint_kw):
+def bake(specs, seed, name, tex_ref, painter=None, return_cv=False, **paint_kw):
     white = {'parent': 'minecraft:block/block', 'elements': [element(s) for s in specs]}
     cubes = sb.parse_mc_model(white)
     removed = sb.cull_hidden_faces(cubes)
@@ -946,6 +946,8 @@ def bake(specs, seed, name, tex_ref, painter=None, **paint_kw):
     m = sb.write_uvs_back_to_model(white, rects, W, H, tex_ref, removed)
     sb.render_preview(cv, PREVIEW / f'{name}.png', f'{name} {W}x{H} faces={len(rects)} culled={len(removed)}',
                       center=(8, 12, 8), span=40, px_per_unit=6)
+    if return_cv:
+        return m, cv.to_image(), cv
     return m, cv.to_image()
 
 
@@ -994,6 +996,29 @@ def mod16_uv(frm, to, face):
     return [u0, v0, u0 + w, v0 + h]
 
 
+# 使用者 2026-12-10「蜂巢有不同樣態」：SR2 四種蜂巢的 hiveBase 顏色各不相同（resourceNodeHive*.glb 量的顏色）。
+# 野蜜是原本的樣子；其他三種把蜂巢殼（不含木頭頂梗）的色相、飽和度、明度照 SR2 對野蜜的比例換過去，條紋與明暗不變。
+# 取蜂巢殼上半、較亮那一半的中位數（整顆平均會被深色條紋拉暗、拉灰：蜂王漿就從亮紫變成灰紫）
+HIVE_SR2_WILD = (0.710, 0.588, 0.286)
+HIVE_VARIANT_COLORS = {'buzz_wax': (0.396, 0.325, 0.290), 'royal_jelly': (0.518, 0.302, 0.624),
+                       'magma_comb': (0.235, 0.235, 0.329)}
+
+
+def hive_variant(img, hive_px, res):
+    import colorsys
+    from PIL import Image
+    h0, l0, s0 = colorsys.rgb_to_hls(*HIVE_SR2_WILD)
+    h1, l1, s1 = colorsys.rgb_to_hls(*HIVE_VARIANT_COLORS[res])
+    a = np.asarray(img.convert('RGBA')).astype(float) / 255
+    out = a.copy()
+    for (y, x) in zip(*np.nonzero(hive_px & (a[..., 3] > 0))):
+        h, l, sat = colorsys.rgb_to_hls(*a[y, x, :3])
+        r, g, b = colorsys.hls_to_rgb((h + h1 - h0) % 1.0, np.clip(l * (l1 / l0) ** 0.8, 0.04, 0.9),
+                                      np.clip(sat * s1 / s0, 0, 0.9))
+        out[y, x, :3] = (r, g, b)
+    return Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA')
+
+
 def hand_outputs():
     """src/main/resources 底下的手寫資源：外殼、蜂巢本體零件、物品用的完整模型。"""
     out = {}
@@ -1020,10 +1045,16 @@ def hand_outputs():
     hang, hang_img = bake(HIVE_HANGING, 59, 'resource_node_hive_hanging_shell', B + 'resource_node_hive_hanging_shell')
     out['models/block/resource_node_hive_hanging_shell.json'] = hang
     out['textures/block/resource_node_hive_hanging_shell.png'] = hang_img
-    body, body_img = bake(HIVE_BODY, 57, 'resource_node_hive_body', B + 'resource_node_hive_body')
+    body, body_img, body_cv = bake(HIVE_BODY, 57, 'resource_node_hive_body', B + 'resource_node_hive_body', return_cv=True)
     body.pop('parent', None)
     out['models/part/resource_node_hive_body.json'] = body
     out['textures/block/resource_node_hive_body.png'] = body_img
+    hive_px = keymap_of(body_cv, HIVE_BODY) == 'hive'
+    from scipy.ndimage import distance_transform_edt     # 面與面之間的溢色間隔也跟著最近的那一面換色（mipmap 才不會滲出原色）
+    _, (iy, ix) = distance_transform_edt(body_cv.owner < 0, return_indices=True)
+    hive_px = hive_px[iy, ix]
+    for res in HIVE_VARIANT_COLORS:                        # 同一個零件模型、同一套 UV，只換蜂巢殼的顏色
+        out[f'textures/block/resource_node_hive_body_{res}.png'] = hive_variant(body_img, hive_px, res)
     for nid in ('resource_node_mineral', 'resource_node_geyser'):
         for i, r in enumerate(['unset'] + NODE_CONTENTS[nid]):
             t = DEFAULT_RES[nid] if r == 'unset' else 'node_res_' + r
