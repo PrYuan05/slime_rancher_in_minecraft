@@ -165,6 +165,23 @@ public final class ArchipelagoTerrain {
         return Integer.MIN_VALUE;
     }
 
+    /** The fluid on top of a kit column ({@link Mat#WATER} or {@link Mat#LAVA}), or null: read-only, for the region map. */
+    public static Mat kitTopFluid(int x, int z) {
+        Bound b = bound;
+        if (b == null) return null;
+        Zone zone = ownerZone(x, z);
+        if (!owns(x, z, zone)) return null;
+        Mat[] col = new Mat[TerrainKits.HEIGHT];
+        b.fields[zone.ordinal()].column(x, z, feather(zone), col);
+        for (int ly = col.length - 1; ly >= 0; ly--) {
+            Mat m = col[ly];
+            if (m == null || m == Mat.AIR) continue;
+            if (m.fluid()) return m;
+            if (m.solid()) return null;
+        }
+        return null;
+    }
+
     /**
      * True within {@code dist} of a story structure, a route A set piece (vault, rift, Gordo caves, the Starlight
      * tree, the Saber summit, Powderfall's skyline landmarks) or the spawn plateau: arch-kit ruins keep away from them.

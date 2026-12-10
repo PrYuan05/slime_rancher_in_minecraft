@@ -464,6 +464,7 @@ public final class McSlimeNetwork {
                     payload.active(), payload.zoneId(), payload.remainingTicks()));
         });
         com.pryuan.mcslime.world.archipelago.SeaFog.registerPayload(registrar);   // route A M2 sea-fog barrier
+        RegionMapPayloads.register(registrar);                                     // the region map (M): raster on request
         com.pryuan.mcslime.block.MapDataNodeBlock.ON_PROGRESSION_CHANGED = SyncProgressionPayload::syncToAll;
     }
 

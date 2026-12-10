@@ -35,12 +35,17 @@ public class McSlimeClient {
     public static final KeyMapping KEY_VAC_PAGE = new KeyMapping("key.mcslime.vac_page", InputConstants.KEY_LALT, KEY_CATEGORY);
     public static final KeyMapping KEY_OPEN_POUCH = new KeyMapping("key.mcslime.open_pouch", InputConstants.KEY_P, KEY_CATEGORY);
     public static final KeyMapping KEY_VAC_PULSE = new KeyMapping("key.mcslime.vac_pulse", InputConstants.KEY_G, KEY_CATEGORY);
-    public static final KeyMapping KEY_EXPLORATION_JOURNAL = new KeyMapping("key.mcslime.exploration_journal", InputConstants.KEY_M, KEY_CATEGORY);
+    public static final KeyMapping KEY_EXPLORATION_JOURNAL = new KeyMapping("key.mcslime.exploration_journal", InputConstants.KEY_J, KEY_CATEGORY);
+    /** The SR2 region map (M); the journal moved to J to make room. */
+    public static final KeyMapping KEY_REGION_MAP = new KeyMapping("key.mcslime.region_map", InputConstants.KEY_M, KEY_CATEGORY);
 
     public McSlimeClient(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, McSlimeClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(this::onClientSetup);
+        // the region map's island raster belongs to one world: drop it when leaving
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.map.RegionMapClient.reset());
         modEventBus.addListener(this::onRegisterLayers);
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);
@@ -367,6 +372,7 @@ public class McSlimeClient {
         event.register(KEY_VAC_PAGE);
         event.register(KEY_VAC_PULSE);
         event.register(KEY_EXPLORATION_JOURNAL);
+        event.register(KEY_REGION_MAP);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -447,6 +453,9 @@ public class McSlimeClient {
         }
         while (KEY_EXPLORATION_JOURNAL.consumeClick()) {
             mc.gui.setScreen(new com.pryuan.mcslime.client.exploration.ExplorationJournalScreen());
+        }
+        while (KEY_REGION_MAP.consumeClick()) {
+            mc.gui.setScreen(new com.pryuan.mcslime.client.map.RegionMapScreen());
         }
     }
 }
