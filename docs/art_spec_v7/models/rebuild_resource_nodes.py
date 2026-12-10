@@ -124,13 +124,27 @@ BASE['resource_node_geyser'] = scale_xz(BASE['resource_node_geyser'], 7 / 6)   #
 # 三圈橢圓（地面、腰、肩）之間各 8 片斜板＋頂上一塊平蓋，斜板用 26.3 的三軸旋轉（rotation x／y），不開 rescale，
 # 所以每一面都還是 16 texel／格。圈的中心往 +z 移（SR2 的蛋 +z 端翹起，最高點偏 +z）。裡面一個實心核把板縫補起來。
 # 每圈：(y, x 半徑, z 半徑, 中心 x, 中心 z)
-BOULDER_RINGS = (
+# 使用者看過 SR2 實機後：「感覺你礦物的形狀不夠像原版 去找一些圖 然後把它放大」。SR2 wiki 的 Jellystone／Radiant Ore 實機圖：
+# 灰紫色的大殼狀石頭，3~4 層厚板像瓦片一樣疊起來、每層下緣有一圈唇邊壓在下一層上，往後方翹高，礦長在頂上。
+# 所以：每一段（tier）的下圈比下面那段的上圈大 BOULDER_LIP 倍（露出一圈唇邊），整顆放大 BOULDER_SCALE 倍、往 +z 翹。
+BOULDER_SCALE = 1.3
+BOULDER_LIP = 1.14
+_RINGS_1X = (                                 # 1 倍大小的圈：(y, x 半徑, z 半徑, 中心 x, 中心 z)
     (0.0, 12.5, 13.5, 7.0, 6.0),
-    (8.0, 10.0, 11.0, 7.0, 7.5),
-    (12.0, 6.5, 7.0, 7.5, 9.0),
-    (14.0, 3.5, 4.0, 7.5, 10.0),
+    (7.0, 10.5, 11.5, 7.0, 7.0),
+    (11.0, 7.5, 8.5, 7.5, 9.0),
+    (14.5, 3.5, 4.5, 7.5, 11.0),
 )
-BOULDER_TOP = 14.0
+
+
+def _scaled(r):
+    y, a, b, cx, cz = r
+    k = BOULDER_SCALE
+    return (float(round(y * k)), a * k, b * k, 8 + (cx - 8) * k, 8 + (cz - 8) * k)
+
+
+BOULDER_RINGS = tuple(_scaled(r) for r in _RINGS_1X)
+BOULDER_TOP = BOULDER_RINGS[-1][0]
 BOULDER_SECTORS = 16                         # 使用者：「盡量不要有尖刺圖出來」→ 每圈 16 片，上下弦長差不到 1 px
 SLAB = 3.0                                   # 斜板厚度（px）
 
@@ -164,7 +178,10 @@ def slab(p_lo_a, p_lo_b, p_hi_a, p_hi_b, key='rock', widen=0.3):
 def boulder():
     out = []
     n = BOULDER_SECTORS
-    for lo_r, hi_r in zip(BOULDER_RINGS[:-1], BOULDER_RINGS[1:]):
+    for i, (lo_r, hi_r) in enumerate(zip(BOULDER_RINGS[:-1], BOULDER_RINGS[1:])):
+        if i:                                       # 唇邊：這一段的下圈比下面那段的上圈大一圈
+            y, a, bb, cx, cz = lo_r
+            lo_r = (y, a * BOULDER_LIP, bb * BOULDER_LIP, cx, cz)
         for k in range(n):
             t0, t1 = 2 * np.pi * (k - .5) / n, 2 * np.pi * (k + .5) / n
             out.append(slab(ring_pt(lo_r, t0), ring_pt(lo_r, t1), ring_pt(hi_r, t0), ring_pt(hi_r, t1)))
@@ -238,18 +255,20 @@ MINERAL_SHAPE_OF = {
 }
 # 每種礦自己的寬、深（px；SR2 ReadyMesh × 0.88 格/m × 16）和頂端離地高度 ORE_TOP（SR2 整個資源點地上的高度）。
 # SR2 的礦從石頭裡面長出來（ReadyMesh 下緣在地上 0.3~0.6 m），所以內容物從 y=ORE_Y0 開始、埋在圓石裡，露出的是石頭斜面以上的部分。
-ORE_Y0 = 8
-ORE_TOP = {
+ORE_Y0 = 10
+_ORE_TOP_1X = {
     'unset': 22, 'radiant_ore': 20, 'tin_petal': 22, 'jellystone': 21, 'strange_diamond': 23, 'black_indigonium': 24,
     'slime_fossil': 24, 'aqua_glass': 22, 'drift_crystal': 22, 'lava_dust': 20, 'silky_sand': 20,
     'perfect_snowflake': 23,
 }
-ORE_WD = {
+_ORE_WD_1X = {
     'unset': (18, 18), 'radiant_ore': (23, 22), 'tin_petal': (23, 23), 'jellystone': (12, 15),
     'strange_diamond': (17, 19), 'black_indigonium': (15, 16), 'slime_fossil': (24, 20),
     'aqua_glass': (16, 16), 'drift_crystal': (16, 16), 'lava_dust': (20, 20), 'silky_sand': (20, 20),
     'perfect_snowflake': (16, 2),
 }
+ORE_TOP = {r: int(round(v * BOULDER_SCALE)) for r, v in _ORE_TOP_1X.items()}          # 跟圓石一起放大
+ORE_WD = {r: (int(round(w * BOULDER_SCALE)), max(2, int(round(d * BOULDER_SCALE)))) for r, (w, d) in _ORE_WD_1X.items()}
 ORE_SIZE = {r: (w, ORE_TOP[r] - ORE_Y0, d) for r, (w, d) in ORE_WD.items()}
 
 
