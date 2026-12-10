@@ -50,12 +50,17 @@ MATS = {
 
 # ------------------------------------------------------------------ 幾何（整數座標，互不重疊）
 def teleporter():
+    # 2026-12-10 改版（使用者：「雙向傳送門…修改的正確」「有需要都可以做大一點」）：照 SR2 telepadTwoWay 網格
+    # （sr2_resource/Assets/Mesh）改成鋪滿整格的三翼踏板底座＋中央圓頂＋浮在上方的八角光環。
+    R45 = {'axis': 'y', 'angle': 45, 'origin': [8, 7.5, 8]}
+    halo = [((6, 7, 2, 10, 8, 3), 'pinklt'), ((6, 7, 13, 10, 8, 14), 'pinklt'),     # 八角形的 8 個邊（邊心距 5.5、邊長 4）
+            ((2, 7, 6, 3, 8, 10), 'pinklt'), ((13, 7, 6, 14, 8, 10), 'pinklt')]
     return [
-        ((3, 0, 1, 13, 2, 15), 'navy'), ((1, 0, 3, 3, 2, 13), 'navy'), ((13, 0, 3, 15, 2, 13), 'navy'),   # 底座（切角）
+        ((3, 0, 0, 13, 2, 16), 'navy'), ((0, 0, 3, 3, 2, 13), 'navy'), ((13, 0, 3, 16, 2, 13), 'navy'),   # 底座（切角，鋪滿整格）
         ((4, 2, 3, 12, 3, 13), 'grey'), ((3, 2, 4, 4, 3, 12), 'grey'), ((12, 2, 4, 13, 3, 12), 'grey'),   # 圓環盤
-        ((6, 3, 6, 10, 4, 10), 'pink'),                                                                     # 圓心
+        ((6, 3, 6, 10, 5, 10), 'pink'), ((7, 5, 7, 9, 6, 9), 'pinklt'),                                     # 中央圓頂
         ((1, 2, 7, 3, 4, 9), 'pink'), ((13, 2, 7, 15, 4, 9), 'pink'),                                       # 弧臂末端節點
-    ]
+    ] + halo + [(b, k, R45) for b, k in halo]                                                             # 八角浮環（正＋45°）
 
 
 def market_link():
@@ -99,6 +104,11 @@ def teleporter_design(cv, keymap):
     # 底座頂面外緣一圈灰邊（SR2 圖示的淺灰描邊）
     base_top = up & (np.abs(p[..., 1] - 2) < 1e-3) & (keymap == 'navy')
     keymap[base_top & ((np.maximum(np.abs(x), np.abs(z)) > 7.0) | (np.abs(x) + np.abs(z) > 10.4))] = 'grey'
+    # 三翼踏板（SR2 telepad）：每 120° 一片深藍翼，翼與翼之間一條灰色溝，翼上兩道深色橫紋（踏板）
+    rel = (ang - 90 + 60) % 120 - 60
+    inner = base_top & (keymap == 'navy')
+    keymap[inner & (np.abs(rel) > 48)] = 'grey'
+    keymap[inner & (np.abs(rel) <= 40) & ((np.abs(d - 6.3) < 0.5) | (np.abs(d - 7.8) < 0.5))] = 'dark'
     # 圓環盤頂面：灰環，四角塗回深藍（圓的），左右兩條粉紅弧臂
     ring_top = up & (np.abs(p[..., 1] - 3) < 1e-3) & (keymap == 'grey')
     keymap[ring_top & (d >= 5.1)] = 'navy'

@@ -98,7 +98,14 @@ def build_template(kind):
     for x0, z0, x1, z1, h in STONES:
         add(el, (x0, RING, z0), (x1, RING + h, z1), {d: ("#rim", None) for d in four + ("up",)})
     for x0, z0, x1, z1, h in APRON:
+        n0 = len(el)
         add(el, (x0, G, z0), (x1, G + h, z1), {d: ("#rim", None) for d in four + ("up",)})
+        if G == 16:
+            # 2026-12-10: the Gordo vent sits in the ground, so a chip's outward side lies past the block edge and vanilla
+            # flat lighting reads its light from the solid ground block next to it (light 0): a 1-2 px black seam under every
+            # chip. A light floor of 14 keeps those sides near their daylight shade (10 still read brown in game).
+            for e in el[n0:]:
+                e["light_emission"] = 14
     return {"parent": "minecraft:block/block", "ambientocclusion": False,  # AO would sample inside the neighbours and blacken the apron
             "textures": {"particle": "#side"}, "elements": el}
 

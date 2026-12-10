@@ -43,8 +43,19 @@ public class MapDataNodeBlock extends Block implements EntityBlock {
                 .mapColor(MapColor.COLOR_LIGHT_BLUE)
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
-                .lightLevel(s -> s.getValue(UNLOCKED) ? 13 : 6));
+                .lightLevel(s -> s.getValue(UNLOCKED) ? 13 : 6)
+                .noOcclusion());
         registerDefaultState(stateDefinition.any().setValue(UNLOCKED, false));
+    }
+
+    /** The stone pedestal: square foot, step, column, capital (models/block/map_data_node_*.json). */
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+            Block.box(1, 0, 1, 15, 3, 15), Block.box(2, 3, 2, 14, 5, 14), Block.box(4, 5, 4, 12, 12, 12), Block.box(2, 12, 2, 14, 15, 14));
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+                                                                  net.minecraft.world.phys.shapes.CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

@@ -109,7 +109,7 @@ public class GuideBeaconRenderer implements BlockEntityRenderer<GuideBeaconBlock
         return a + (b - a) * t;
     }
 
-    private static void octahedron(PoseStack.Pose pose, VertexConsumer vc, float cx, float cy, float cz, float rad, float half, float spin,
+    static void octahedron(PoseStack.Pose pose, VertexConsumer vc, float cx, float cy, float cz, float rad, float half, float spin,
                                    float r, float g, float b, float a, int light, int overlay) {
         float[] ex = new float[4], ez = new float[4];
         for (int k = 0; k < 4; k++) {
@@ -125,7 +125,7 @@ public class GuideBeaconRenderer implements BlockEntityRenderer<GuideBeaconBlock
         }
     }
 
-    private static void ring(PoseStack.Pose pose, VertexConsumer vc, float y, float rad, float thick, float r, float g, float b, float a, int light, int overlay) {
+    static void ring(PoseStack.Pose pose, VertexConsumer vc, float y, float rad, float thick, float r, float g, float b, float a, int light, int overlay) {
         int seg = 16;
         for (int k = 0; k < seg; k++) {
             double a0 = k * Math.PI * 2 / seg, a1 = (k + 1) * Math.PI * 2 / seg;
@@ -136,7 +136,7 @@ public class GuideBeaconRenderer implements BlockEntityRenderer<GuideBeaconBlock
     }
 
     /** Four faces of a square column whose alpha fades from {@code a} at the bottom to 0 at the top. */
-    private static void beam(PoseStack.Pose pose, VertexConsumer vc, float y0, float h, float w, float r, float g, float b, float a, int light, int overlay) {
+    static void beam(PoseStack.Pose pose, VertexConsumer vc, float y0, float h, float w, float r, float g, float b, float a, int light, int overlay) {
         float y1 = y0 + h;
         float[][] c = {{-w, -w}, {w, -w}, {w, w}, {-w, w}};
         for (int k = 0; k < 4; k++) {
@@ -153,7 +153,7 @@ public class GuideBeaconRenderer implements BlockEntityRenderer<GuideBeaconBlock
     }
 
     /** A quad drawn with both windings, so back-face culling never hides it. */
-    private static void quad2(PoseStack.Pose pose, VertexConsumer vc,
+    static void quad2(PoseStack.Pose pose, VertexConsumer vc,
                               float x0, float y0, float z0, float x1, float y1, float z1,
                               float x2, float y2, float z2, float x3, float y3, float z3,
                               float r, float g, float b, float a, int light, int overlay) {

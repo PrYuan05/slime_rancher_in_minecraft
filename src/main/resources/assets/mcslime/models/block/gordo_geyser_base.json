@@ -819,7 +819,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -878,7 +879,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -937,7 +939,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -996,7 +999,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1055,7 +1059,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1114,7 +1119,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1173,7 +1179,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1232,7 +1239,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1291,7 +1299,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1350,7 +1359,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1409,7 +1419,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1468,7 +1479,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1527,7 +1539,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1586,7 +1599,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1645,7 +1659,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1704,7 +1719,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1763,7 +1779,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1822,7 +1839,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1881,7 +1899,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1940,7 +1959,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -1999,7 +2019,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2058,7 +2079,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2117,7 +2139,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2176,7 +2199,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2235,7 +2259,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2294,7 +2319,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2353,7 +2379,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2412,7 +2439,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2471,7 +2499,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     },
     {
       "from": [
@@ -2530,7 +2559,8 @@
           ],
           "texture": "#rim"
         }
-      }
+      },
+      "light_emission": 14
     }
   ]
 }

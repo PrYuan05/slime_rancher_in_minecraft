@@ -6947,6 +6947,8 @@ public final class StageCaptureHelper {
             {"geyser_env_b", "ventup:minecraft:calcite|geyser", "ventup:minecraft:dripstone_block|geyser",
                     "ventup:minecraft:sandstone|geyser", "ventup:ember_boulder_rock|geyser",
                     "ventup:minecraft:stone|geyser[erupting=false]"},
+            // 史萊姆海水面：7×7 一格深的水池（"pool:<流體方塊>"），看平鋪格子感與顏色
+            {"slime_sea_pool", "pool:slime_sea"},
     };
 
     /** 環境變數 MCSLIME_MODEL_ROWS=名稱,名稱 只拍這幾排（不設就全拍）。 */
@@ -7028,6 +7030,17 @@ public final class StageCaptureHelper {
                                 + " " + (z + 1) + " " + ground);
                         modelCmd(server, "setblock " + (bx + 1) + " " + g + " " + (z - 1) + " " + ground);   // 高度對照
                         modelCmd(server, "setblock " + bx + " " + (spec[0].equals("vent") ? g - 1 : g) + " " + z + " mcslime:" + vs[1]);
+                    }
+                    case "pool" -> {
+                        modelCmd(server, "fill " + (bx - 3) + " " + (g - 9) + " " + (z - 3) + " " + (bx + 3) + " " + (g - 2)
+                                + " " + (z + 3) + " minecraft:sand");
+                        modelCmd(server, "fill " + (bx - 3) + " " + (g - 1) + " " + (z - 3) + " " + (bx + 3) + " " + (g - 1)
+                                + " " + (z + 3) + " mcslime:" + spec[1]);
+                        // 1 deep at the edge, 4 around the middle, 8 at the centre: the sea tint follows depth
+                        modelCmd(server, "fill " + (bx - 2) + " " + (g - 4) + " " + (z - 2) + " " + (bx + 2) + " " + (g - 2)
+                                + " " + (z + 2) + " mcslime:" + spec[1]);
+                        modelCmd(server, "fill " + (bx - 1) + " " + (g - 8) + " " + (z - 1) + " " + (bx + 1) + " " + (g - 5)
+                                + " " + (z + 1) + " mcslime:" + spec[1]);
                     }
                     case "wall" -> modelCmd(server, "fill " + bx + " " + g + " " + z + " " + (bx + 1) + " " + (g + 1) + " " + z
                             + " mcslime:" + spec[1]);
