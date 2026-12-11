@@ -245,6 +245,8 @@ public final class McSlimeSounds {
             register("block.mcslime.portal.arrive");
     public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_DEPART =
             register("block.mcslime.portal.depart");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_SWITCH_ACTIVATE =
+            register("block.mcslime.portal_switch.activate");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TREASURE_POD_OPEN =
             register("block.mcslime.treasure_pod.open");
