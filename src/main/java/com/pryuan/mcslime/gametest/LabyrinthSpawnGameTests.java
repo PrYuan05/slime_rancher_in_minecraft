@@ -178,6 +178,18 @@ final class LabyrinthSpawnGameTests {
             helper.fail("calm Shadow should fade after 3 minutes");
             return;
         }
+        // an unstable slime's life runs on saved game time, so a fresh tickCount (after a reload) can't reset it
+        BaseSlimeEntity wobbly = McSlimeEntities.PINK_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        wobbly.snapTo(calmAt.getX() + 0.5, calmAt.getY(), calmAt.getZ() + 0.5, 0F, 0F);
+        LabyrinthSlimeSpawner.makeUnstable(level, wobbly);
+        level.addFreshEntity(wobbly);
+        LabyrinthSlimeSpawner.tickUnstable(level, wobbly);
+        if (!wobbly.isAlive()) { helper.fail("fresh unstable slime vanished early"); return; }
+        wobbly.setData(com.pryuan.mcslime.registry.McSlimeAttachments.UNSTABLE_BORN_AT,
+                level.getGameTime() - LabyrinthSlimeSpawner.UNSTABLE_LIFE_TICKS);
+        wobbly.tickCount = 0; // as if just reloaded
+        LabyrinthSlimeSpawner.tickUnstable(level, wobbly);
+        if (wobbly.isAlive()) { helper.fail("unstable slime should fade by saved game time even after a reload"); return; }
         // Tarr won't eat Shadows, and they can't become Largos
         if (SlimeSpecies.SHADOW.canLargo()) { helper.fail("Shadow must not form Largos"); return; }
         helper.succeed();
