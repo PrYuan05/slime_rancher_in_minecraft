@@ -115,6 +115,17 @@ public final class ArchKit {
                 Blocks.STAINED_GLASS.purple().defaultBlockState(), bronze(), false, false, null);
     }
 
+    /**
+     * Grey Labyrinth L1: two tones only. Pale lilac-grey brick is the body; the stone brick one step darker takes the
+     * plinths, arch rings and metal accents; the glow is the pink pearlescent light, the windows plain glass.
+     */
+    public static Palette labyrinthTwoTone() {
+        BlockState second = McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
+        return new Palette("labyrinth_two_tone", labStone(), labPale(), labPale(), second, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(),
+                Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
+                Blocks.GLASS.defaultBlockState(), second, false, false, null);
+    }
+
     // ---- genealogy 2: Waterworks and Lava Depths, industrial facilities
 
     /** Waterworks: steel-and-bronze facility, sea-lantern glow behind blue glass, a water channel along each walkway. */
