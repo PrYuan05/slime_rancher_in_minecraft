@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mcslime:block/vault_seal_core"
+    }
+  }
+}

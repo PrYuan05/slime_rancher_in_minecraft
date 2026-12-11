@@ -58,7 +58,9 @@ class EmberPowderfallRouteATest {
      * The room turns about its centre jigsaw (template 8, 6), which the jigsaw puts on the pivot.
      */
     private static int[][] roomPieces() {
-        int[][] base = {{5, 7}, {8, 7}, {11, 7}, {8, 10}, {8, 12}, {8, 3}};
+        // every spot a statue may stand on (the three layouts pick from them), then the door, portal and Gordo
+        int[][] base = java.util.stream.Stream.concat(java.util.Arrays.stream(com.pryuan.mcslime.datagen.StoryStructureBuilder.VAULT_STATUE_SPOTS),
+                java.util.stream.Stream.of(new int[][]{{8, 10}, {8, 12}, {8, 3}})).toArray(int[][]::new);
         int[][] out = new int[base.length * 4][];
         for (int i = 0; i < base.length; i++) {
             int x = base[i][0] - CX, z = base[i][1] - CZ;
@@ -184,6 +186,43 @@ class EmberPowderfallRouteATest {
             widths.add(w);
         }
         assertTrue(widths.size() >= 3, "the tunnel is a straight box: widths " + widths);
+    }
+
+    @Test
+    void theRockCaveAndLavaCaveBackDoorsAreFiveByFiveOpeningsInAWholeFaceWithAPassageBehind() {
+        int px = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ROCK_CAVERN_PIVOT_X;
+        int pz = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ROCK_CAVERN_PIVOT_Z;
+        int floor = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.ROCK_CAVERN_FLOOR_Y - 30;
+        for (int kind = 0; kind < 2; kind++) for (int rot = 0; rot < 4; rot++) {
+            EmberValley e = ((EmberValley) TerrainKits.Zone.EMBER_VALLEY.field(SEED))
+                    .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150)
+                    .withGrotto(px, pz, floor, rot, kind);
+            double[] c = e.grottoCentres().get(0);
+            int dx = (int) Math.floor(c[0]), dz = (int) Math.floor(c[1]) - 8;   // template (8, 0): the door's centre
+            Sculpt s = e.sculpt(dx - 30, dz - 50, dx + 30, dz + 20, null);
+            String at = " (kind " + kind + ", turn " + rot + ")";
+            for (int bl = -7; bl <= 7; bl++) for (int ly = 1; ly <= 7; ly++) {
+                Mat m = s.get(dx + bl, floor + ly, dz);
+                if (Math.abs(bl) <= 2 && ly <= 5) assertFalse(m.solid(), "door opening blocked at " + bl + ",+" + ly + at);   // air or a hidden light
+                else assertTrue(m.solid(), "the door's face is open at " + bl + ",+" + ly + at);
+            }
+            for (int in = 1; in <= 3; in++) for (int bl = -2; bl <= 2; bl++) {
+                assertTrue(s.get(dx + bl, floor, dz + in).solid(), "no floor in the vestibule" + at);
+                for (int ly = 1; ly <= 4; ly++) assertFalse(s.get(dx + bl, floor + ly, dz + in).solid(), "vestibule blocked" + at);
+            }
+            for (int a = 1; a <= 10; a++) {
+                boolean way = false;
+                for (int bl = -3; bl <= 3 && !way; bl++)
+                    way = !s.get(dx + bl, floor + 1, dz - a).solid() && !s.get(dx + bl, floor + 2, dz - a).solid();
+                assertTrue(way, "the passage behind the door is shut " + a + " north" + at);
+            }
+            // the rock cave's Boom statues: every spot they may stand on has rock under it and head room over it
+            if (kind == 0) for (int[] p : com.pryuan.mcslime.datagen.StoryStructureBuilder.ROCK_STATUE_SPOTS) {
+                int x = dx - 8 + p[0], z = dz + p[1];
+                assertTrue(s.get(x, floor, z).solid(), "no floor under statue spot " + p[0] + "," + p[1] + at);
+                for (int y = floor + 1; y <= floor + 3; y++) assertFalse(s.get(x, y, z).solid(), "statue spot " + p[0] + "," + p[1] + " buried" + at);
+            }
+        }
     }
 
     @Test

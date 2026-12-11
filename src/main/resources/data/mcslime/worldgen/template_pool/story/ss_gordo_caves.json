@@ -9,6 +9,24 @@
         "projection": "rigid",
         "processors": "mcslime:ss_gordo_caves"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ss_gordo_caves_b",
+        "projection": "rigid",
+        "processors": "mcslime:ss_gordo_caves"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mcslime:story/ss_gordo_caves_c",
+        "projection": "rigid",
+        "processors": "mcslime:ss_gordo_caves"
+      }
     }
   ]
 }

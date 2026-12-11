@@ -120,6 +120,16 @@ public final class TerrainKits {
         }
 
         /**
+         * The rock right behind a story door (SR2's doors sit deep in rock): the throat a block or two behind the
+         * door's 5 x 5 opening is bitten out a little past it here and there, so the door is framed by ragged rock,
+         * not a clean square shaft. {@code side} across the door, {@code a} blocks behind it.
+         */
+        boolean doorThroat(int side, int ly, double a, int x, int z) {
+            double u = side / 3.4, v = (ly + 0.5) / 6.6;
+            return u * u + v * v * v * v + 0.55 * caveRough(x + 0.5, ly + 0.5 * a, z + 0.5) < 0.82 + 0.1 * a;
+        }
+
+        /**
          * Rock roughness for every carved cave wall and roof (about -1..1; positive means more rock): small knobs (~3
          * blocks), broader bulges (~7), shelves that follow the rock strata (every 3 blocks of height, warped), and a
          * per-voxel jitter that chips the edge. Added to a cave's smooth field so its walls read as broken rock, not
@@ -1411,6 +1421,14 @@ public final class TerrainKits {
         final class Grotto {
             final double px, pz, cx, cz;
             final int floor, rot, kind;
+            /**
+             * Minimum corner (block x, z) of the square the turned 16 x 16 template covers: the room's processor list
+             * undoes the turn (mcslime:fixed_facing), so template (tx, tz) lands at (mx + tx, mz + tz) and its z+ is
+             * world south whichever way the jigsaw turned it.
+             */
+            final int mx, mz;
+            /** Distance north of the back door where its passage comes out of the massif (lazy). */
+            private volatile double exit = Double.NaN;
 
             Grotto(double px, double pz, int floor, int rot, int kind) {
                 this.px = px;
@@ -1418,21 +1436,51 @@ public final class TerrainKits {
                 this.floor = floor;
                 this.rot = rot & 3;
                 this.kind = kind;
+                mx = (int) Math.floor(px) - (this.rot == 1 || this.rot == 2 ? 15 : 0);
+                mz = (int) Math.floor(pz) - (this.rot >= 2 ? 15 : 0);
                 double[] c = world(8, 8);
                 cx = c[0];
                 cz = c[1];
             }
 
-            /** World (x, z) of a template point (as {@link StarlightStrand#gordoCavesWorld}). */
+            /** World (x, z) of a template point (continuous; the template is never turned, see {@link #mx}). */
             double[] world(double tx, double tz) {
-                return switch (rot) {
-                    case 1 -> new double[]{px + 1 - tz, pz + tx};
-                    case 2 -> new double[]{px + 1 - tx, pz + 1 - tz};
-                    case 3 -> new double[]{px + tz, pz + 1 - tx};
-                    default -> new double[]{px + tx, pz + tz};
-                };
+                return new double[]{mx + tx, mz + tz};
+            }
+
+            /** Block x of the back door's centre and block z of its plane (template x 8, z {@link #GROTTO_DOOR_TZ}). */
+            int doorX() {
+                return mx + 8;
+            }
+
+            int doorZ() {
+                return mz + GROTTO_DOOR_TZ;
+            }
+
+            /** How far north of the door its passage runs before it comes out where the ground is down near the floor. */
+            double exit() {
+                double e = exit;
+                if (Double.isNaN(e)) {
+                    e = GROTTO_R + GROTTO_APRON;
+                    for (int a = 4; a < GROTTO_R + GROTTO_APRON; a++) {
+                        if (ground(doorX() + 0.5, doorZ() - a + 0.5) <= floor + 2.5) {
+                            e = a;
+                            break;
+                        }
+                    }
+                    exit = e;
+                }
+                return e;
             }
         }
+
+        /**
+         * The back door of a cave room (template z 0): a 5 x 5 plort door in a flat rock face across the cavern's
+         * north side, a short vestibule in front of it and a passage behind it north out of the massif, so the cave
+         * has a second way out that only the door opens (SR2: the Rock Gordo cave's triple Boom door and the Batty
+         * shortcut). Everything else north of the door's plane stays rock, so nobody walks round the door.
+         */
+        static final int GROTTO_DOOR_TZ = 0;
 
         private final java.util.List<Grotto> grottos = new java.util.ArrayList<>();
 
@@ -1478,6 +1526,8 @@ public final class TerrainKits {
                 double wx = x + 0.5, wz = z + 0.5, dx = wx - g.cx, dz = wz - g.cz;
                 if (dx * dx + dz * dz > sq(GROTTO_R + GROTTO_APRON + 8)) continue;
                 int ly = y - g.floor;
+                Boolean door = grottoBackDoor(g, x, z, ly);
+                if (door != null) return door ? Mat.AIR : null;
                 if (g.kind == 1 && ly == 0 && grottoLavaPool(g, wx, wz, dx, dz)) return Mat.LAVA;
                 if (ly < 1) return null;
                 return grottoCavern(g, wx, wz, dx, dz, ly) || grottoTunnel(g, wx, wz, dx, dz, ly) || grottoShaft(g, wx, wz, ly) ? Mat.AIR : null;
@@ -1505,6 +1555,29 @@ public final class TerrainKits {
             if (drip > 0.45) roof -= Math.min(5, (drip - 0.45) * 15);
             if (stage) roof = Math.max(roof, 6);                          // headroom over the room's pieces and Gordo
             return ly + 0.5 < Math.min(roof, GROTTO_ROOF + 1.5);
+        }
+
+        /**
+         * The back door's say over a cell ({@code ly} over the cave floor): true for air (the door's 5 x 5 opening,
+         * its vestibule, the passage behind it), false for rock (the face round the door, everything else north of
+         * it), null where the cavern decides.
+         */
+        private Boolean grottoBackDoor(Grotto g, int x, int z, int ly) {
+            int bx = x - g.doorX(), bz = z - g.doorZ();
+            if (bz >= 1) {
+                if (bz > 3 || Math.abs(bx) > 3 || ly < 0 || ly > 6) return null;
+                return ly >= 1;   // the vestibule in front of the door (solid floor, no lava)
+            }
+            if (ly < 1) return false;
+            if (bz == 0) return Math.abs(bx) <= 2 && ly <= 5;   // the door's opening in the face
+            double a = -bz;
+            if (a > g.exit() + 2) return false;
+            if (a <= 2) return Math.abs(bx) <= 2 && ly <= 5 || doorThroat(bx, ly, a, x, z);   // door-sized right behind it, ragged
+            double off = 1.6 * n2.noise(a / 7.0, 2.9 + g.kind) * smoothstep(3, 9, a);
+            double half = 2.5 + 0.9 * smoothstep(2, 6, a) + 0.5 * n.noise(a / 4.0, 6.1);
+            double top = 5.5 + 1.2 * smoothstep(2, 6, a) + 0.6 * n.noise(a / 5.0, 3.3);
+            double u = (bx - off) / half, v = (ly + 0.5) / top;
+            return u * u + v * v * v * v + 0.25 * caveRough(x + 0.5, ly, z + 0.5) < 1;
         }
 
         /** The way in: a wide arch tunnel south from the stage out to the apron (9 wide, 7 tall at the mouth). */
@@ -1593,7 +1666,7 @@ public final class TerrainKits {
         boolean nearVault(double x, double z) {
             if (Double.isNaN(vaultX)) return false;
             double dx = x - vaultX, dz = z - vaultZ;
-            return Math.abs(dx) < 56 && dz > -100 && dz < 48;
+            return Math.abs(dx) < 60 && dz > -100 && dz < 56;
         }
 
         /** Mesa norm: at most 1 on the mesa top; its north face runs straight for 14 either side of the mouth. */
@@ -1628,10 +1701,14 @@ public final class TerrainKits {
             double bowl = lerp(vaultBowlTop() + 1, kit, smoothstep(18, 44, bd));
             double sh = sheer(dx, dz);
             double m = mesaNorm(dx, dz) + 0.07 * n2.fbm(x + 5, z - 9, 18, 2) * (1 - sh);
-            if (m <= 1) return vaultMesaTop() + 1;
-            double w = 0.2 * (1 - sh);
+            // the top rolls away from the lip (a low dome and soft swells, never under the roof's two layers), and
+            // off the sheer face it eases down into the land in a broad slope instead of stopping at a square edge
+            // (it stood as a flat slab with right-angled edges over the slopes)
+            double crown = vaultMesaTop() + 1 + (1 - sh) * (2.8 * Math.max(0, 1 - m * m) + 1.6 * Math.max(0, n.fbm(x - 41, z + 17, 16, 2)));
+            if (m <= 1) return crown;
+            double w = 0.7 * (1 - sh);
             if (w < 1e-3) return bowl;
-            return lerp(vaultMesaTop() + 1, bowl, smoothstep(1, 1 + w, m));
+            return lerp(crown, bowl, smoothstep(1, 1 + w, m));
         }
 
         private boolean inPool(int dx, int dz) {
@@ -2350,14 +2427,59 @@ public final class TerrainKits {
             return !Double.isNaN(gcPX);
         }
 
-        /** World (x, z) of a template point of the Gordo caves room (continuous, like {@link #riftWorld}). */
+        /**
+         * World (x, z) of a template point of the Gordo caves room (continuous). The room's processor list undoes the
+         * jigsaw's turn (mcslime:fixed_facing): the 20 x 20 template keeps its own z+ toward world south and lands in
+         * the square the turned piece covers, so template (tx, tz) is at that square's minimum corner + (tx, tz).
+         */
         public double[] gordoCavesWorld(double tx, double tz) {
-            return switch (gcRot) {
-                case 1 -> new double[]{gcPX + 1 - tz, gcPZ + tx};
-                case 2 -> new double[]{gcPX + 1 - tx, gcPZ + 1 - tz};
-                case 3 -> new double[]{gcPX + tz, gcPZ + 1 - tx};
-                default -> new double[]{gcPX + tx, gcPZ + tz};
-            };
+            double mx = Math.floor(gcPX) - (gcRot == 1 || gcRot == 2 ? 19 : 0), mz = Math.floor(gcPZ) - (gcRot >= 2 ? 19 : 0);
+            return new double[]{mx + tx, mz + tz};
+        }
+
+        /** The back door's plane (template x 3) and centre (template z 10), facing west, away from the mouth. */
+        static final int GC_DOOR_TX = 3, GC_DOOR_TZ = 10;
+        private volatile double gcExit = Double.NaN;
+
+        /** How far west of the back door its passage runs before it comes out where the ground is down near the floor. */
+        private double gcExit() {
+            double e = gcExit;
+            if (Double.isNaN(e)) {
+                double[] d = gordoCavesWorld(GC_DOOR_TX + 0.5, GC_DOOR_TZ + 0.5);
+                e = KNOLL_R + 12;
+                for (int a = 4; a < KNOLL_R + 12; a++) {
+                    if (ground(d[0] - a, d[1]) <= gcFloor + 2.5) {
+                        e = a;
+                        break;
+                    }
+                }
+                gcExit = e;
+            }
+            return e;
+        }
+
+        /**
+         * The Hunter door's say over a cell of the Gordo caves (SR2: the Hunter door right behind the portal, a
+         * shortcut): a 5 x 5 opening in a flat rock face across the cavern's west side, a vestibule in front of it and
+         * a passage behind it west out of the knoll; everything else west of the face stays rock. True for air, false
+         * for rock, null where the cavern decides. {@code ly} is over the cave floor (at least 1).
+         */
+        private Boolean gcBackDoor(int x, int z, int ly) {
+            double[] d = gordoCavesWorld(GC_DOOR_TX + 0.5, GC_DOOR_TZ + 0.5);
+            int bi = x - (int) Math.floor(d[0]), bl = z - (int) Math.floor(d[1]);
+            if (bi >= 1) {
+                if (bi > 3 || Math.abs(bl) > 3 || ly > 6) return null;
+                return true;   // the vestibule in front of the door
+            }
+            if (bi == 0) return Math.abs(bl) <= 2 && ly <= 5;
+            double a = -bi;
+            if (a > gcExit() + 2) return false;
+            if (a <= 2) return Math.abs(bl) <= 2 && ly <= 5 || doorThroat(bl, ly, a, x, z);
+            double off = 1.6 * n2.noise(a / 7.0, 5.7) * smoothstep(3, 9, a);
+            double half = 2.5 + 0.9 * smoothstep(2, 6, a) + 0.5 * n.noise(a / 4.0, 6.1);
+            double top = 5.5 + 1.2 * smoothstep(2, 6, a) + 0.6 * n.noise(a / 5.0, 3.3);
+            double u = (bl - off) / half, v = (ly + 0.5) / top;
+            return u * u + v * v * v * v + 0.25 * caveRough(x + 0.5, ly, z + 0.5) < 1;
         }
 
         /** The cave floor block's local y. */
@@ -2406,6 +2528,8 @@ public final class TerrainKits {
             double[] c = gordoCavesWorld(10, 10);
             double dx = wx - c[0], dz = wz - c[1];
             if (dx * dx + dz * dz > 70 * 70) return false;
+            Boolean door = gcBackDoor(x, z, ly);
+            if (door != null) return door;
             return gcCavern(wx, wz, dx, dz, ly) || gcTunnel(wx, wz, dx, dz, ly) || gcShaft(wx, wz, ly);
         }
 
@@ -3123,8 +3247,10 @@ public final class TerrainKits {
                         for (int y = ya; y <= yb; y++) {
                             Mat m = s.get(x, y, z);
                             if (m == Mat.AIR) {
+                                // the Gordo cave keeps its room clear: nothing on its stage (statues, door, portal, node, Gordos)
                                 if (air.at(x + 0.5, y + 0.5, z + 0.5) && s.get(x, y - 1, z).solid() && s.get(x, y + 1, z) == Mat.AIR
-                                        && hash(0xC1, x, z) < (gcDist(x, z) > KNOLL_R + 4 ? 0.11 : 0.07)) {   // the Gordo cave keeps its room clear
+                                        && gcDist(x + 0.5, z + 0.5) > GC_STAGE_R + 0.5
+                                        && hash(0xC1, x, z) < (gcDist(x, z) > KNOLL_R + 4 ? 0.11 : 0.07)) {
                                     double k = hash(0xC3, x, z);
                                     s.set(x, y, z, k < 0.6 ? (pink(x, z) ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE) : k < 0.88 ? Mat.SS_SPIRAL_SHROOM : Mat.STAR_BLOOM);
                                 }

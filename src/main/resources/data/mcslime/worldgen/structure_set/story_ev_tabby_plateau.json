@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -54,
+    "chunk_z": -66,
+    "locate_y": 104
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_tabby_plateau",
+      "weight": 1
+    }
+  ]
+}

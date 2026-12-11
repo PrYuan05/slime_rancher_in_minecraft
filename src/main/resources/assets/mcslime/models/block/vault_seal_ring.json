@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "minecraft:block/blue_ice",
+    "side": "mcslime:block/ember_boulder_rock_dark"
+  }
+}

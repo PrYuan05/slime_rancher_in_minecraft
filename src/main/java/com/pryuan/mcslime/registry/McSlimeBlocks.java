@@ -666,5 +666,21 @@ public final class McSlimeBlocks {
                     p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.CAVE_VINES)
                             .lightLevel(st -> 9).noOcclusion().replaceable()));
 
+    // --- portal flow (terrain-fixes4): a Gordo's solid bulk (the switch is the texture session's PORTAL_SWITCH)
+    public static final DeferredBlock<com.pryuan.mcslime.block.GordoBarrierBlock> GORDO_BARRIER =
+            BLOCKS.registerBlock("gordo_barrier", com.pryuan.mcslime.block.GordoBarrierBlock::new);
+    // --- the vault's floor seal (vault-ice-cave): the statues sink it into the ice crystal cave under the floor
+    public static final DeferredBlock<com.pryuan.mcslime.block.VaultSealBlock> VAULT_SEAL =
+            BLOCKS.registerBlock("vault_seal", com.pryuan.mcslime.block.VaultSealBlock::new);
+    public static final DeferredBlock<com.pryuan.mcslime.block.VaultSealCoreBlock> VAULT_SEAL_CORE =
+            BLOCKS.registerBlock("vault_seal_core", com.pryuan.mcslime.block.VaultSealCoreBlock::new);
+    /** The rainbow in a Grey Labyrinth gateway arch, lit by the beam receiver's flag (RainbowArch). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.RainbowArchVeilBlock> RAINBOW_ARCH_VEIL =
+            BLOCKS.registerBlock("rainbow_arch_veil", com.pryuan.mcslime.block.RainbowArchVeilBlock::new);
+    /** The rainbow arch's keystone: labyrinth stone carved with a slime's face (unbreakable, like the other labyrinth bricks). */
+    public static final DeferredBlock<Block> CHISELED_LABYRINTH_BRICK =
+            BLOCKS.registerSimpleBlock("chiseled_labyrinth_brick",
+                    p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+
     private McSlimeBlocks() {}
 }

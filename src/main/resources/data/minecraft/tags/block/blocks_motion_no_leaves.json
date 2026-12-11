@@ -105,6 +105,10 @@
     "mcslime:ev_cave_lava_seam",
     "mcslime:ev_cave_lava_seam_vertical",
     "mcslime:ev_cave_lava_seam_cross",
-    "mcslime:ss_rift_seal"
+    "mcslime:ss_rift_seal",
+    "mcslime:gordo_barrier",
+    "mcslime:vault_seal",
+    "mcslime:vault_seal_core",
+    "mcslime:chiseled_labyrinth_brick"
   ]
 }

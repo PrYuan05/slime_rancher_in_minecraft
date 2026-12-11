@@ -171,5 +171,22 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.TREASURE_POD.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GordoBarrierBlockEntity>> GORDO_BARRIER =
+            BLOCK_ENTITIES.register("gordo_barrier", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GordoBarrierBlockEntity::new,
+                    McSlimeBlocks.GORDO_BARRIER.get()
+            ));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.VaultSealBlockEntity>> VAULT_SEAL =
+            BLOCK_ENTITIES.register("vault_seal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.VaultSealBlockEntity::new,
+                    McSlimeBlocks.VAULT_SEAL_CORE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.RainbowArchVeilBlockEntity>> RAINBOW_ARCH_VEIL =
+            BLOCK_ENTITIES.register("rainbow_arch_veil", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.RainbowArchVeilBlockEntity::new,
+                    McSlimeBlocks.RAINBOW_ARCH_VEIL.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

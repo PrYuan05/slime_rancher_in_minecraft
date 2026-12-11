@@ -25,6 +25,12 @@
     "mcslime:energy_conduit",
     "mcslime:tarr_growth",
     "mcslime:prisma_core_console",
-    "mcslime:shadow_sundial_door"
+    "mcslime:shadow_sundial_door",
+    "mcslime:portal_switch",
+    "mcslime:gordo_barrier",
+    "mcslime:vault_seal",
+    "mcslime:vault_seal_core",
+    "mcslime:rainbow_arch_veil",
+    "mcslime:chiseled_labyrinth_brick"
   ]
 }

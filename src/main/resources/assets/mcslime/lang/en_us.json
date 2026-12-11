@@ -1496,6 +1496,7 @@
   "message.mcslime.guide_beacon.goal.cotton_gordo": "Next: feed the Cotton Gordo and open its portal (%s blocks away).",
   "message.mcslime.guide_beacon.goal.saber_summit": "Next: climb Powderfall Bluffs and return through the Saber portal (%s blocks away).",
   "message.mcslime.guide_beacon.goal.labyrinth": "Next: cross the Flutter rift into the Grey Labyrinth (%s blocks away).",
+  "message.mcslime.guide_beacon.goal.build_facility": "First: build your ranch on this plateau. Mark out a corral with the Ranch Zoning Wrench, or put down a garden, silo or other facility.",
   "message.mcslime.guide_beacon.goal.done": "Every region is open. Happy ranching!",
   "block.mcslime.ember_clay_orange": "Ember Clay (Orange)",
   "block.mcslime.ember_clay_red": "Ember Clay (Red)",
@@ -1688,5 +1689,14 @@
   "message.mcslime.plort_statue_feed_progress": "This statue wants a %s (%s/%s statues fed)",
   "message.mcslime.plort_statue_waiting": "Fed. %s/%s statues of this door are fed",
   "subtitles.mcslime.plort_statue.feed": "Plort statue sings",
-  "subtitles.mcslime.plort_statue.complete": "Plort door jingle"
+  "subtitles.mcslime.plort_statue.complete": "Plort door jingle",
+  "block.mcslime.gordo_barrier": "Gordo Barrier",
+  "block.mcslime.vault_seal": "Vault Seal",
+  "block.mcslime.vault_seal_core": "Vault Seal Works",
+  "block.mcslime.rainbow_arch_veil": "Rainbow Arch Veil",
+  "block.mcslime.chiseled_labyrinth_brick": "Chiseled Labyrinth Brick",
+  "message.mcslime.portal_switch_on": "The portal wakes: its light rises over the land.",
+  "message.mcslime.portal_switch_already": "The switch is already on.",
+  "message.mcslime.guide_beacon.goal.ember_switch": "Next: climb the geyser behind the Pink Gordo and press the portal switch on the ledge (%s blocks away).",
+  "message.mcslime.guide_beacon.goal.starlight_switch": "Next: go past the Cotton Gordo into its cave and press the portal switch (%s blocks away)."
 }

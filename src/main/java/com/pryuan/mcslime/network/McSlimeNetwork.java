@@ -464,6 +464,8 @@ public final class McSlimeNetwork {
                     payload.active(), payload.zoneId(), payload.remainingTicks()));
         });
         com.pryuan.mcslime.world.archipelago.SeaFog.registerPayload(registrar);   // route A M2 sea-fog barrier
+        registrar.playToClient(PortalFadePayload.TYPE, PortalFadePayload.STREAM_CODEC,   // story portal travel fade
+                (payload, ctx) -> ctx.enqueueWork(() -> com.pryuan.mcslime.client.PortalTravelFx.handle(payload)));
         com.pryuan.mcslime.block.MapDataNodeBlock.ON_PROGRESSION_CHANGED = SyncProgressionPayload::syncToAll;
     }
 

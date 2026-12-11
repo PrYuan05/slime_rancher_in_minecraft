@@ -534,5 +534,7 @@ public final class McSlimeItems {
 
     public static final DeferredItem<BlockItem> RF_GLOW_VINE_ITEM = ITEMS.registerSimpleBlockItem("rf_glow_vine", McSlimeBlocks.RF_GLOW_VINE);
 
+    public static final DeferredItem<BlockItem> CHISELED_LABYRINTH_BRICK_ITEM = ITEMS.registerSimpleBlockItem("chiseled_labyrinth_brick", McSlimeBlocks.CHISELED_LABYRINTH_BRICK);
+
     private McSlimeItems() {}
 }

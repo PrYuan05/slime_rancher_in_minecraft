@@ -232,8 +232,36 @@ class StarlightRouteATest {
     }
 
     /** Template spots of the Gordo caves room's pieces: statues, door, node, portal, then the four Gordos. */
-    private static final double[][] GORDO_ROOM_PIECES = {
-            {4.5, 15.5}, {7.5, 15.5}, {10.5, 16.5}, {14.5, 15.5}, {15.5, 5.5}, {5, 6}, {10, 6}, {5, 11}, {14, 11}};
+    private static final double[][] GORDO_ROOM_PIECES = java.util.stream.Stream.concat(
+            java.util.Arrays.stream(com.pryuan.mcslime.datagen.StoryStructureBuilder.GORDO_CAVES_STATUE_SPOTS).map(p -> new double[]{p[0] + 0.5, p[1] + 0.5}),
+            java.util.stream.Stream.of(new double[][]{{3.5, 10.5}, {14.5, 15.5}, {15.5, 5.5}, {5, 6}, {10, 6}, {5, 11}, {14, 11}}))
+            .toArray(double[][]::new);   // every spot a statue may stand on (the layouts pick from them), then the rest
+
+    @Test
+    void theGordoCavesHunterDoorIsAFiveByFiveOpeningInAWholeFaceWithAPassageBehind() {
+        for (int rot = 0; rot < 4; rot++) {
+            StarlightStrand f = strand(0, rot);
+            int floor = f.gordoCavesFloor();
+            double[] c = f.gordoCavesWorld(10, 10), d = f.gordoCavesWorld(3.5, 10.5);
+            int dx = (int) Math.floor(d[0]), dz = (int) Math.floor(d[1]);
+            Sculpt s = f.sculpt((int) c[0] - 60, (int) c[1] - 60, (int) c[0] + 60, (int) c[1] + 60, null);
+            for (int bl = -7; bl <= 7; bl++) for (int ly = 1; ly <= 7; ly++) {
+                boolean opening = Math.abs(bl) <= 2 && ly <= 5;
+                Mat m = s.get(dx, floor + ly, dz + bl);
+                if (opening) assertFalse(m.solid(), "door opening blocked at " + bl + ",+" + ly + " (turn " + rot + ")");   // air or a hidden light (the slab replaces it)
+                else assertTrue(m.solid(), "the door's face is open at " + bl + ",+" + ly + " (turn " + rot + ")");
+            }
+            for (int in = 1; in <= 3; in++) for (int bl = -2; bl <= 2; bl++) for (int ly = 1; ly <= 4; ly++)
+                assertFalse(s.get(dx + in, floor + ly, dz + bl).solid(), "vestibule blocked (turn " + rot + ")");
+            // the passage runs on west: head room at every step for the first ten blocks
+            for (int a = 1; a <= 10; a++) {
+                boolean way = false;
+                for (int bl = -3; bl <= 3 && !way; bl++)
+                    way = !s.get(dx - a, floor + 1, dz + bl).solid() && !s.get(dx - a, floor + 2, dz + bl).solid();
+                assertTrue(way, "the passage behind the door is shut " + a + " west (turn " + rot + ")");
+            }
+        }
+    }
 
     @Test
     void theGordoCavesKnollIsARoundedHillNotAFlatTopBox() {

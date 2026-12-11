@@ -63,7 +63,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -159,7 +159,7 @@ public final class StageCaptureHelper {
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
-                    || "review_sea_coast".equals(CAPTURE_STAGE)) {
+                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -402,6 +402,8 @@ public final class StageCaptureHelper {
             tickStageCaveSkin(mc, server, t);        // texture session: SR2 cave rock in every cave (MCSLIME_CAPTURE_STAGE=cave_skin)
         } else if ("ss_reshape".equals(CAPTURE_STAGE)) {
             tickStageSsReshape(mc, server, t);
+        } else if ("review_teleport_swirl".equals(CAPTURE_STAGE)) {
+            tickStageTeleportSwirl(mc, server, t);   // the SR2 teleport swirl for each destination zone
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
@@ -5436,11 +5438,24 @@ public final class StageCaptureHelper {
         McSlimeMod.LOGGER.info("[GordoHomes] {} most open way ({}, {}) free {}", name, String.format("%.2f", bx), String.format("%.2f", bz), (int) best);
     }
 
-    // Recon: are the 11 story structures buried by the zone terrain? -> MCSLIME_CAPTURE_STAGE=story_anchors
-    private static final int[][] STORY_CHUNKS = {{-1, 1}, {-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}};
-    private static final int STORY_STEP = 700;
+    // Recon: are the story structures buried by the zone terrain? -> MCSLIME_CAPTURE_STAGE=story_anchors
+    // (no Conservatory any more; the Honey cave added for its two Phosphor doors). Per station: high, eye (an open
+    // spot found round the structure), inside (from just within its way in) and up to two of its plort doors.
+    private static final int[][] STORY_CHUNKS = {{-14, -12}, {14, 14}, {-16, 16}, {-46, -24}, {-82, -52}, {-64, -76}, {-112, -44}, {58, 54}, {96, 98}, {0, -108}, {94, 56}, {63, 108},
+            // the Tabby plateau (Ember), the Angler and Hunter caves, Rainbow Fields' own map node (every story site gets its shots)
+            {-54, -66}, {50, 78}, {69, 91}, {-1, -4},
+            // the switch portals' far ends (portal flow type A)
+            {-52, -30}, {52, 50}};
+    private static final int STORY_STEP = 2000;
+    /** MCSLIME_CAPTURE_STORY_ONLY=3,11: shoot only those stations (1-based), for a quick reshoot. */
+    private static final int[] STORY_ONLY = System.getenv("MCSLIME_CAPTURE_STORY_ONLY") == null ? null
+            : java.util.Arrays.stream(System.getenv("MCSLIME_CAPTURE_STORY_ONLY").split(",")).map(String::trim)
+                    .mapToInt(v -> Integer.parseInt(v) - 1).toArray();
     private static volatile String storyName = "unknown";
-    private static volatile double[] storyEye = null, storyHigh = null;
+    private static volatile double[] storyEye = null, storyHigh = null, storyInside = null, storyTop = null;
+    private static volatile java.util.List<double[]> storyDoors = java.util.List.of();
+    /** The station's close shots after "inside": each door from the front and at an angle, then each map node (name suffix, camera). */
+    private static volatile java.util.List<Object[]> storyShots = java.util.List.of();
 
     private static void tickStageStoryAnchors(Minecraft mc, IntegratedServer server, int t) {
         logHitches(mc, server, t);
@@ -5449,26 +5464,203 @@ public final class StageCaptureHelper {
             server.getCommands().performPrefixedCommand(src, "gamemode creative @a");
             server.getCommands().performPrefixedCommand(src, "weather clear");
             server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_weather false");
         });
         if (t == 15) server.execute(() -> server.getPlayerList().getPlayers().getFirst()
                 .setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
         if (t < 20) return;
-        int i = (t - 20) / STORY_STEP, local = (t - 20) % STORY_STEP;
-        if (i >= STORY_CHUNKS.length) {
+        int slot = (t - 20) / STORY_STEP, local = (t - 20) % STORY_STEP;
+        int[] only = STORY_ONLY;
+        int i = only == null ? slot : slot < only.length ? only[slot] : STORY_CHUNKS.length;
+        if (slot >= (only == null ? STORY_CHUNKS.length : only.length)) {
             if (local == 0) mc.stop();
             return;
         }
         int cx = STORY_CHUNKS[i][0], cz = STORY_CHUNKS[i][1];
+        String n = "story_" + (i + 1) + "_";
         if (local == 0) {
             storyEye = null;
             storyHigh = null;
+            storyTop = null;
+            storyInside = null;
+            storyDoors = java.util.List.of();
+            storyShots = java.util.List.of();
+            storyFlowShots = java.util.List.of();
+            storyFlowAfter = java.util.List.of();
+            storyFlowBox = null;
+            storyFlowPortalShots = java.util.List.of();
             setCamera(server, cx * 16 + 8.5, 170.0, cz * 16 + 70.5, 180.0F, 35.0F);
         }
         if (local == 220) server.execute(() -> storyReport(server.overworld(), i, cx, cz));
         if (local == 240 && storyHigh != null) setCamera(server, storyHigh[0], storyHigh[1], storyHigh[2], 180.0F, 32.0F);
-        if (local == 420) grab(mc, "story_" + (i + 1) + "_" + storyName + "_high.png");
-        if (local == 430 && storyEye != null) setCamera(server, storyEye[0], storyEye[1], storyEye[2], 180.0F, 4.0F);
-        if (local == 640) grab(mc, "story_" + (i + 1) + "_" + storyName + "_eye.png");
+        if (local == 420) grab(mc, n + storyName + "_high.png");
+        if (local == 430 && storyEye != null) setCamera(server, storyEye[0], storyEye[1], storyEye[2], (float) storyEye[3], (float) storyEye[4]);
+        if (local == 610 && storyEye != null) grab(mc, n + storyName + "_eye.png");
+        if (local == 620 && storyInside != null) setCamera(server, storyInside[0], storyInside[1], storyInside[2], (float) storyInside[3], (float) storyInside[4]);
+        if (local == 800 && storyInside != null) grab(mc, n + storyName + "_inside.png");
+        if (STORY_FLOW) {   // portal flow shots: before, the Gordos burst, after
+            tickStoryFlow(mc, server, n, local);
+            return;
+        }
+        java.util.List<Object[]> shots = storyShots;
+        for (int d = 0; d < Math.min(5, shots.size()); d++) {
+            double[] v = (double[]) shots.get(d)[1];
+            if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            if (local == 990 + d * 190) grab(mc, n + storyName + "_" + shots.get(d)[0] + ".png");
+        }
+        double[] top = storyTop;
+        if (local == 1800 && top != null) setCamera(server, top[0], top[1], top[2], 180.0F, 90.0F);
+        if (local == 1980 && top != null) grab(mc, n + storyName + "_top.png");
+    }
+
+    /** A camera {x, y, z, yaw, pitch} at {@code eye} looking at {@code at}. */
+    private static double[] storyLook(double ex, double ey, double ez, double ax, double ay, double az) {
+        double dx = ax - ex, dy = ay - ey, dz = az - ez;
+        return new double[]{ex, ey, ez, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))};
+    }
+
+    /** Solid blocks a straight look from (ex, ey, ez) to (ax, ay, az) passes through (leaves and plants count half). */
+    private static double storyBlocked(ServerLevel lv, double ex, double ey, double ez, double ax, double ay, double az) {
+        double len = Math.sqrt((ax - ex) * (ax - ex) + (ay - ey) * (ay - ey) + (az - ez) * (az - ez));
+        int steps = (int) Math.ceil(len * 2);
+        double hit = 0;
+        for (int k = 1; k < steps - 2; k++) {
+            double f = k / (double) steps;
+            var st = lv.getBlockState(BlockPos.containing(ex + (ax - ex) * f, ey + (ay - ey) * f, ez + (az - ez) * f));
+            if (st.isAir()) continue;
+            hit += st.isSolidRender() || st.is(net.minecraft.tags.BlockTags.LEAVES) || st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock ? 1 : 0.5;
+        }
+        return hit / 2;
+    }
+
+    /**
+     * Picks the station's eye, inside and door cameras round the structure box {@code bb}: the eye is the open spot on
+     * a ring round it (sky above, ground under) whose look at the box is least blocked; inside is a covered air cell
+     * near the cave's way in, looking at the middle of the covered air; each door looks at the slab from its open side.
+     */
+    private static void storyCameras(ServerLevel lv, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
+        double mx = (bb.minX() + bb.maxX()) / 2.0 + 0.5, mz = (bb.minZ() + bb.maxZ()) / 2.0 + 0.5;
+        int ground = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) mx, (int) mz);
+        double ty = Math.min(ground, bb.maxY()) - 2.0;
+        // eye: rings of candidates, least blocked look at the box middle
+        double best = Double.MAX_VALUE;
+        for (double r : new double[]{18, 24, 30, 38}) for (int k = 0; k < 24; k++) {
+            double a = k * Math.PI * 2 / 24, x = mx + Math.cos(a) * r, z = mz + Math.sin(a) * r;
+            int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+            int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+            if (!lv.getBlockState(new BlockPos(bx, gy - 1, bz)).getFluidState().isEmpty()) continue;   // no shots from the water
+            double ey = gy + 1.7;
+            boolean clear = true;   // the camera stands in the open: no leaves or rock round its head
+            for (int ox = -1; ox <= 1 && clear; ox++) for (int oz = -1; oz <= 1 && clear; oz++) for (int oy = 1; oy <= 2 && clear; oy++)
+                clear = lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).getCollisionShape(lv, new BlockPos(bx + ox, gy + oy, bz + oz)).isEmpty()
+                        && !(lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock)
+                        && !lv.getBlockState(new BlockPos(bx + ox, gy + oy, bz + oz)).is(net.minecraft.tags.BlockTags.LEAVES);
+            if (!clear) continue;
+            double score = storyBlocked(lv, x, ey, z, mx, Math.max(ty, ey - 12), mz) * 10 + r * 0.05 + Math.abs(ey - ty) * 0.15;
+            if (score < best) {
+                best = score;
+                storyEye = storyLook(x, ey, z, mx, Math.max(ty, ey - 12), mz);
+            }
+        }
+        // inside: covered air cells (no sky, floor under, head room) in and round the box
+        java.util.List<int[]> covered = new java.util.ArrayList<>();
+        for (int x = bb.minX() - 14; x <= bb.maxX() + 14; x++) for (int z = bb.minZ() - 14; z <= bb.maxZ() + 14; z++) {
+            for (int y = bb.minY(); y <= Math.min(bb.maxY() + 10, lv.getMaxY()); y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (!lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir() || !lv.getBlockState(p.above(2)).isAir()) continue;
+                if (lv.getBlockState(p.below()).isAir() || lv.canSeeSky(p.above(2))) continue;
+                covered.add(new int[]{x, y, z});
+            }
+        }
+        if (covered.size() > 30) {
+            double sx = 0, sy = 0, sz = 0;
+            for (int[] c : covered) { sx += c[0]; sy += c[1]; sz += c[2]; }
+            double gx = sx / covered.size() + 0.5, gyy = sy / covered.size() + 1.5, gz = sz / covered.size() + 0.5;
+            double far = -1;
+            for (int[] c : covered) {
+                double d = Math.hypot(c[0] + 0.5 - gx, c[2] + 0.5 - gz);
+                if (d > 16 || d <= far) continue;
+                if (storyBlocked(lv, c[0] + 0.5, c[1] + 1.6, c[2] + 0.5, gx, gyy, gz) > 0) continue;
+                far = d;
+                storyInside = storyLook(c[0] + 0.5, c[1] + 1.6, c[2] + 0.5, gx, gyy, gz);
+            }
+        }
+        // doors: from the open side of each slab, 7 out, level with its middle
+        java.util.List<double[]> doors = new java.util.ArrayList<>();
+        java.util.List<Object[]> shots = new java.util.ArrayList<>();
+        for (int x = bb.minX() - 6; x <= bb.maxX() + 6 && doors.size() < 2; x++) for (int z = bb.minZ() - 6; z <= bb.maxZ() + 6 && doors.size() < 2; z++)
+            for (int y = bb.minY() - 2; y <= bb.maxY() + 2 && doors.size() < 2; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.PlortDoorBlockEntity be)) continue;
+                var st = lv.getBlockState(p);
+                boolean alongX = st.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS) == net.minecraft.core.Direction.Axis.X;
+                double cxx = x + 0.5, cyy = y + be.height() / 2.0, czz = z + 0.5;
+                // the farthest open spot in a cone before either face of the slab with a clear look at it, so the
+                // shot shows the frame round the door and not only the slab
+                double[] pick = null;
+                // the room's side first (toward the structure's middle): where the player stands to open it
+                int room = (alongX ? (bb.minZ() + bb.maxZ()) / 2.0 - czz : (bb.minX() + bb.maxX()) / 2.0 - cxx) >= 0 ? 1 : -1;
+                // the door's outer side, where its statues stand and the player comes to it (the user: shoot it from outside)
+                double statueSide = 0;
+                for (BlockPos sp : BlockPos.betweenClosed(x - 12, y - 3, z - 12, x + 12, y + 3, z + 12)) {
+                    if (lv.getBlockEntity(sp) instanceof com.pryuan.mcslime.block.PlortStatueBlockEntity sbe && be.getGateId().equals(sbe.getGateId()))
+                        statueSide += alongX ? sp.getZ() + 0.5 - czz : sp.getX() + 0.5 - cxx;
+                }
+                if (statueSide != 0) room = statueSide > 0 ? 1 : -1;
+                // square on first (straight out along the normal, as far as is open), then a little to either side
+                for (int side : new int[]{room, -room}) for (double lat : new double[]{0, 1.5, -1.5, 3, -3})
+                    for (double d = 8.5; d >= (lat == 0 ? 3.5 : 2.5) && pick == null; d -= 1) for (double up : new double[]{0.4, 1.6}) {
+                        if (pick != null) break;
+                        double ex = alongX ? cxx + lat : cxx + side * d, ez = alongX ? czz + side * d : czz + lat, ey = cyy + up;
+                        BlockPos q = BlockPos.containing(ex, ey, ez);
+                        if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()
+                                || !lv.getBlockState(q.above()).getCollisionShape(lv, q.above()).isEmpty()) continue;
+                        if (storyBlocked(lv, ex, ey, ez, cxx, cyy, czz) >= 1) continue;   // a plant or hidden light on the way is fine
+                        pick = storyLook(ex, ey, ez, cxx, cyy, czz);
+                    }
+                // and a close look at an angle (the rock frame round the opening): 4 out, 3 to one side
+                double[] side = null;
+                for (int sd : new int[]{room, -room}) for (double lat : new double[]{3.5, -3.5, 2.5, -2.5}) {
+                    if (side != null) break;
+                    double ex = alongX ? cxx + lat : cxx + sd * 4.5, ez = alongX ? czz + sd * 4.5 : czz + lat, ey = cyy + 0.6;
+                    BlockPos q = BlockPos.containing(ex, ey, ez);
+                    if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()) continue;
+                    if (storyBlocked(lv, ex, ey, ez, cxx, cyy, czz) >= 1) continue;
+                    side = storyLook(ex, ey, ez, cxx, cyy, czz);
+                }
+                if (side != null) shots.add(new Object[]{"door" + (doors.size() + 1) + "_side", side});
+                McSlimeMod.LOGGER.info("[Story] door {} at ({}, {}, {}) axis {} size {}x{} open {} gate {}", doors.size() + 1, x, y, z,
+                        alongX ? "x" : "z", be.width(), be.height(), st.getValue(com.pryuan.mcslime.block.PlortDoorBlock.OPEN), be.getGateId());
+                McSlimeMod.LOGGER.info("[Story] door {} camera side {} (statues {}) pick {} angle {}", doors.size() + 1, room, statueSide,
+                        pick == null ? "none" : String.format("%.1f %.1f %.1f yaw %.0f", pick[0], pick[1], pick[2], pick[3]),
+                        side == null ? "none" : String.format("%.1f %.1f %.1f", side[0], side[1], side[2]));
+                if (pick != null) {
+                    doors.add(pick);
+                    shots.add(shots.size() - (side != null ? 1 : 0), new Object[]{"door" + doors.size(), pick});
+                }
+            }
+        storyDoors = doors;
+        // map nodes: from 5 out and 3 up at whichever side sees it, its ruin and the place round it in the frame
+        for (int x = bb.minX() - 2; x <= bb.maxX() + 2; x++) for (int z = bb.minZ() - 2; z <= bb.maxZ() + 2; z++)
+            for (int y = bb.minY() - 1; y <= bb.maxY() + 1; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
+                double nx = x + 0.5, ny = y + 0.5, nz = z + 0.5;
+                double[] nodeCam = null;
+                for (double up : new double[]{1.6, 2.6}) for (double r : new double[]{6, 5, 4, 3}) for (int k = 0; k < 16 && nodeCam == null; k++) {
+                    double a = k * Math.PI / 8, ex = nx + Math.cos(a) * r, ez = nz + Math.sin(a) * r, ey = ny + up;
+                    BlockPos q = BlockPos.containing(ex, ey, ez);
+                    if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()
+                            || lv.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES) || lv.getBlockState(q.above()).is(net.minecraft.tags.BlockTags.LEAVES)
+                            || !lv.getBlockState(q.above()).getCollisionShape(lv, q.above()).isEmpty()) continue;
+                    if (storyBlocked(lv, ex, ey, ez, nx, ny - 0.5, nz) >= 1) continue;
+                    nodeCam = storyLook(ex, ey, ez, nx, ny - 0.5, nz);
+                }
+                McSlimeMod.LOGGER.info("[Story] node at ({}, {}, {}) camera {}", x, y, z, nodeCam != null);
+                if (nodeCam != null) shots.add(new Object[]{"node", nodeCam});
+            }
+        storyShots = shots;
     }
 
     /** Logs each story structure near the chunk: box, air share, columns whose ground rises over the box, and air the outside cannot reach. */
@@ -5528,14 +5720,209 @@ public final class StageCaptureHelper {
                 McSlimeMod.LOGGER.info("[Story] #{} {} box=({},{},{})..({},{},{}) air={}/{} ({}%) groundOverBox={}/{} cols ({}%) sealedAir={} ({}% of box air)",
                         i + 1, id, bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ(), air, vol, air * 100 / Math.max(1, vol),
                         buried, cols, buried * 100 / Math.max(1, cols), air - reached, (air - reached) * 100 / Math.max(1, air));
-                double mx = (bb.minX() + bb.maxX()) / 2.0 + 0.5, mz = (bb.minZ() + bb.maxZ()) / 2.0 + 0.5;
+                double mx = (bb.minX() + bb.maxX()) / 2.0 + 0.5;
                 storyHigh = new double[]{mx, bb.maxY() + 28.0, bb.maxZ() + 38.5};
-                int gz = bb.maxZ() + 12;
-                int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) mx, gz);
-                storyEye = new double[]{mx, Math.max(gy, bb.minY()) + 1.7, gz + 0.5};
+                // straight down on it from high enough to see its edges and the ground round them (cliffs, cleared ground)
+                double span = Math.max(bb.maxX() - bb.minX(), bb.maxZ() - bb.minZ()) + 24;
+                storyTop = new double[]{mx, bb.maxY() + Math.max(30.0, span * 0.95), (bb.minZ() + bb.maxZ()) / 2.0 + 0.5};
+                storyCameras(lv, bb);
+                if (STORY_FLOW) storyFlowCameras(lv, bb);
             }
         }
         if (!any) McSlimeMod.LOGGER.info("[Story] #{} chunk {},{}: no story structure start within 3 chunks", i + 1, cx, cz);
+    }
+
+    // ---- portal flow capture (docs/collab/portal_flow.md): MCSLIME_CAPTURE_FLOW=1 with the story_anchors stage ----
+    /** Shoot each station's Gordo before and after it bursts, its 3 x 3 portals close up and its map node, instead of the door shots. */
+    private static final boolean STORY_FLOW = "1".equals(System.getenv("MCSLIME_CAPTURE_FLOW"));
+    /** Flow shots before the burst (name suffix, camera), at most 2: the Gordos, the map node; the Gordo cameras are shot again after it. */
+    private static volatile java.util.List<Object[]> storyFlowShots = java.util.List.of();
+    private static volatile java.util.List<Object[]> storyFlowAfter = java.util.List.of();
+    private static volatile net.minecraft.world.level.levelgen.structure.BoundingBox storyFlowBox = null;
+
+    private static void tickStoryFlow(Minecraft mc, IntegratedServer server, String n, int local) {
+        java.util.List<Object[]> shots = storyFlowShots, after = storyFlowAfter;
+        for (int d = 0; d < Math.min(2, shots.size()); d++) {   // before: the Gordos, the map node
+            double[] v = (double[]) shots.get(d)[1];
+            if (local == 810 + d * 190) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            if (local == 990 + d * 190) grab(mc, n + storyName + "_" + shots.get(d)[0] + ".png");
+        }
+        // a Ringtail is stone by day (SR2: it wakes at night) and a stone Gordo cannot burst: night for its burst only
+        if ((local == 1100 || local == 1265) && storyFlowBox != null) server.execute(() -> {
+            var box = net.minecraft.world.phys.AABB.of(storyFlowBox).inflate(4);
+            boolean ringtail = !server.overworld().getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box,
+                    g -> g.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.RINGTAIL).isEmpty();
+            if (ringtail || local == 1265) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    "time set " + (local == 1100 ? 18000 : 6000));
+        });
+        if (local == 1185 && storyFlowBox != null) server.execute(() -> {   // and every beam receiver is lit: its beam door opens, its rainbow arch lights
+            var lv = server.overworld();
+            var vb = storyFlowBox;
+            for (BlockPos p : BlockPos.betweenClosed(vb.minX(), vb.minY(), vb.minZ(), vb.maxX(), vb.maxY(), vb.maxZ())) {
+                if (lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.LightOrbBlockEntity orb && !orb.getGateId().isEmpty()) {
+                    McSlimeMod.LOGGER.info("[StoryFlow] opening {} (receiver at {})", orb.getGateId(), p.toShortString());
+                    com.pryuan.mcslime.progression.LinkNodeManager.unlock(lv, orb.getGateId());
+                }
+            }
+        });
+        if (local == 1190 && storyFlowBox != null) server.execute(() -> {   // feed every Gordo in the station full: it strains, then bursts
+            var lv = server.overworld();
+            var box = net.minecraft.world.phys.AABB.of(storyFlowBox).inflate(4);
+            var vb = storyFlowBox;   // and a vault seal's statues are fed: its gate opens and the seal sinks
+            for (BlockPos p : BlockPos.betweenClosed(vb.minX(), vb.minY(), vb.minZ(), vb.maxX(), vb.maxY(), vb.maxZ())) {
+                if (lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.VaultSealBlockEntity seal) {
+                    McSlimeMod.LOGGER.info("[StoryFlow] opening {} (seal at {})", seal.getGateId(), p.toShortString());
+                    com.pryuan.mcslime.progression.LinkNodeManager.unlock(lv, seal.getGateId());
+                }
+            }
+            for (var g : lv.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box)) {
+                McSlimeMod.LOGGER.info("[StoryFlow] bursting {} ({})", g.getSpecies(), g.getLinkId());
+                g.setFedCount(g.getFedGoal());
+                com.pryuan.mcslime.entity.slime.GordoSlimeEntity.tickUntilBurst(g);
+            }
+        });
+        if (local == 1260) server.execute(() -> {   // after: the portals (risen ones too), with no Gordo in the way
+            storyFlowState(server.overworld());
+            storyFlowPortals(server.overworld());
+        });
+        java.util.List<Object[]> post = new java.util.ArrayList<>(after);
+        post.addAll(storyFlowPortalShots);
+        for (int d = 0; d < Math.min(3, post.size()); d++) {
+            double[] v = (double[]) post.get(d)[1];
+            boolean gordo = d < after.size();
+            if (local == 1270 + d * 175) setCamera(server, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+            if (local == 1440 + d * 175) grab(mc, n + storyName + "_" + post.get(d)[0] + (gordo ? "_after" : "") + ".png");
+        }
+        double[] top = storyTop;
+        if (local == 1800 && top != null) setCamera(server, top[0], top[1], top[2], 180.0F, 90.0F);
+        if (local == 1980 && top != null) grab(mc, n + storyName + "_top.png");
+    }
+
+    private static volatile java.util.List<Object[]> storyFlowPortalShots = java.util.List.of();
+
+    /** Close shots of the station's visible portals (each 3 x 3's middle), taken after the burst. */
+    private static void storyFlowPortals(ServerLevel lv) {
+        var bb = storyFlowBox;
+        java.util.List<Object[]> shots = new java.util.ArrayList<>();
+        if (bb != null) for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) || be.isHidden()) continue;
+            if (com.pryuan.mcslime.block.StoryPortalBlock.partAt(lv, p) != com.pryuan.mcslime.block.StoryPortalBlock.Part.CENTER) continue;
+            double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, new double[]{6, 7.5, 5, 4, 3.5}, new double[]{3.0, 4.0, 2.2});
+            McSlimeMod.LOGGER.info("[StoryFlow] portal {} at {} camera {}", be.getLinkId(), p.toShortString(), cam != null);
+            if (cam != null) shots.add(new Object[]{"portal_" + be.getLinkId().substring(be.getLinkId().indexOf(':') + 1), cam});
+        }
+        storyFlowPortalShots = shots;
+    }
+
+    /** Logs the station's portals after the burst: lit cells, hidden cells, barriers left. */
+    private static void storyFlowState(ServerLevel lv) {
+        var bb = storyFlowBox;
+        if (bb == null) return;
+        int lit = 0, dark = 0, hidden = 0, barriers = 0;
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 4, bb.minY() - 2, bb.minZ() - 4, bb.maxX() + 4, bb.maxY() + 2, bb.maxZ() + 4)) {
+            var st = lv.getBlockState(p);
+            if (st.is(com.pryuan.mcslime.registry.McSlimeBlocks.GORDO_BARRIER.get())) barriers++;
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be)) continue;
+            if (be.isHidden()) hidden++;
+            else if (st.getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) lit++;
+            else dark++;
+        }
+        McSlimeMod.LOGGER.info("[StoryFlow] {} after the burst: portal cells lit {} dark {} hidden {}, barriers left {}", storyName, lit, dark, hidden, barriers);
+    }
+
+    /** An open camera spot round (ax, ay, az): rings of radius {@code rs}, {@code up} over the target; least blocked, no leaves near. */
+    private static double[] storyFlowLook(ServerLevel lv, double ax, double ay, double az, double[] rs, double[] ups) {
+        double best = Double.MAX_VALUE;
+        double[] cam = null;
+        for (double r : rs) for (double up : ups) for (int k = 0; k < 24; k++) {
+            double a = k * Math.PI / 12, ex = ax + Math.cos(a) * r, ez = az + Math.sin(a) * r, ey = ay + up;
+            BlockPos q = BlockPos.containing(ex, ey, ez);
+            if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || !lv.getFluidState(q).isEmpty()
+                    || !lv.getBlockState(q.above()).getCollisionShape(lv, q.above()).isEmpty()) continue;
+            double leaves = 0;   // leaves round the camera and along the first half of the look (the user: keep fruit trees out of the shot)
+            for (BlockPos l : BlockPos.betweenClosed(q.offset(-2, -1, -2), q.offset(2, 2, 2))) if (lv.getBlockState(l).is(net.minecraft.tags.BlockTags.LEAVES)) leaves++;
+            for (int f = 1; f <= 6; f++) {
+                double t = f / 12.0;
+                BlockPos m = BlockPos.containing(ex + (ax - ex) * t, ey + (ay - ey) * t, ez + (az - ez) * t);
+                for (BlockPos l : BlockPos.betweenClosed(m.offset(-1, -1, -1), m.offset(1, 1, 1))) if (lv.getBlockState(l).is(net.minecraft.tags.BlockTags.LEAVES)) leaves += 0.5;
+            }
+            double score = storyBlocked(lv, ex, ey, ez, ax, ay, az) * 10 + leaves * 2 + r * 0.05;
+            if (score < best) {
+                best = score;
+                cam = storyLook(ex, ey, ez, ax, ay, az);
+            }
+        }
+        return cam;
+    }
+
+    /** The flow shots for a station: each Gordo (before; shot again after it bursts), each visible portal's middle, each map node. */
+    private static void storyFlowCameras(ServerLevel lv, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
+        storyFlowBox = bb;
+        java.util.List<Object[]> shots = new java.util.ArrayList<>(), after = new java.util.ArrayList<>();
+        var box = net.minecraft.world.phys.AABB.of(bb).inflate(4);
+        for (var g : lv.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.GordoSlimeEntity.class, box)) {
+            double h = g.getBbHeight();
+            double[] cam = storyFlowLook(lv, g.getX(), g.getY() + h * 0.5, g.getZ(), new double[]{h + 5, h + 7, h + 3}, new double[]{0.6, 2.0});
+            McSlimeMod.LOGGER.info("[StoryFlow] gordo {} at ({}, {}, {}) camera {}", g.getSpecies(), (int) g.getX(), (int) g.getY(), (int) g.getZ(), cam != null);
+            if (cam == null) continue;
+            String name = "gordo_" + g.getSpecies().toString().toLowerCase(java.util.Locale.ROOT);
+            shots.add(new Object[]{name, cam});
+            after.add(new Object[]{name, cam});
+        }
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {   // a vault seal, before and after it sinks
+            if (!(lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.VaultSealBlockEntity seal)) continue;
+            double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY() + seal.top() + 0.5, p.getZ() + 0.5, new double[]{5, 6, 4}, new double[]{3.0, 4.0});
+            McSlimeMod.LOGGER.info("[StoryFlow] seal at {} camera {}", p.toShortString(), cam != null);
+            if (cam != null) {
+                shots.add(new Object[]{"seal", cam});
+                after.add(new Object[]{"seal", cam});
+            }
+        }
+        double[][] arch = storyArchCams(lv, bb);   // a rainbow arch (LabyrinthGateway): from the room before and after it lights, then close
+        if (arch != null) {   // (these three go first after it: the station's three after-shots)
+            shots.add(new Object[]{"arch", arch[0]});
+            after.addAll(0, java.util.List.of(new Object[]{"arch", arch[0]}, new Object[]{"arch_close", arch[1]}, new Object[]{"arch_out", arch[2]}));
+        }
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
+            if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
+            double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, new double[]{6, 7, 5}, new double[]{2.6, 3.6});
+            if (cam != null) shots.add(new Object[]{"node", cam});
+        }
+        storyFlowShots = shots;
+        storyFlowAfter = after;
+    }
+
+    /**
+     * Cameras on a rainbow arch in the box (its veil cells): {far, close, out}; null if none. Far: 6 out in front of it, a little low,
+     * eye height; close: 2.6 out, a little to the side, looking up into the rainbow; out: from the gateway's mouth back
+     * the way the traveller came, through the open beam door.
+     */
+    private static double[][] storyArchCams(ServerLevel lv, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
+        double sx = 0, sy = 0, sz = 0;
+        int n = 0, foot = Integer.MAX_VALUE, x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_ARCH_VEIL.get())) continue;
+            sx += p.getX() + 0.5; sy += p.getY() + 0.5; sz += p.getZ() + 0.5; n++;
+            foot = Math.min(foot, p.getY());
+            x0 = Math.min(x0, p.getX()); x1 = Math.max(x1, p.getX()); z0 = Math.min(z0, p.getZ()); z1 = Math.max(z1, p.getZ());
+        }
+        if (n == 0) return null;
+        double cx = sx / n, cy = sy / n, cz = sz / n;
+        boolean alongX = x1 - x0 >= z1 - z0;   // the sheet's cells spread across the arch
+        int nx = alongX ? 0 : 1, nz = alongX ? 1 : 0;
+        int[] open = new int[2];   // the room in front is open well out; behind it, the backing wall
+        for (int k = 0; k < 2; k++) for (int dist = 3; dist <= 5; dist++) for (int h = 0; h <= 2; h++) {
+            int sg = k == 0 ? 1 : -1;
+            if (lv.getBlockState(BlockPos.containing(cx + sg * dist * nx, foot + h, cz + sg * dist * nz)).isAir()) open[k]++;
+        }
+        int sign = open[0] >= open[1] ? 1 : -1;
+        double fx = nx * sign, fz = nz * sign, ax = nz, az = nx;
+        McSlimeMod.LOGGER.info("[StoryFlow] arch at ({}, {}, {}) facing ({}, {}) open {}/{}", (int) cx, foot, (int) cz, fx, fz, open[0], open[1]);
+        double[] far = storyLook(cx + fx * 6, foot + 2.0, cz + fz * 6, cx, foot + 3.2, cz);   // the whole round arch, keystone to plinth
+        double[] close = storyLook(cx + fx * 2.6 + ax * 1.4, foot + 1.2, cz + fz * 2.6 + az * 1.4, cx, cy + 0.6, cz);
+        // out: standing just out of the rainbow, looking down the room to the beam door (its lamps are on the floor)
+        double[] out = storyLook(cx + fx * 0.7, foot + 1.6, cz + fz * 0.7, cx + fx * 8, foot - 1.5, cz + fz * 8);
+        return new double[][]{far, close, out};
     }
 
     // Recon: does the Grey Labyrinth dimension generate its six sub-areas? -> MCSLIME_CAPTURE_STAGE=labyrinth_dim
@@ -7981,6 +8368,45 @@ public final class StageCaptureHelper {
         }
         String tag = System.getenv().getOrDefault("MCSLIME_TF4_TAG", "after");
         if (local == TF4_STEP - 20) grab(mc, "tf4_" + tag + "_" + String.format("%02d", i + 1) + "_" + TF4_NAMES[i] + ".png");
+    }
+
+    // 傳送過渡（MCSLIME_CAPTURE_STAGE=review_teleport_swirl，MCSLIME_CAPTURE_SEED=777）：站在 Rainbow Fields 的傳送平台邊，
+    // 每個目的地區域把效果定格在 8 個時間點各拍一張（定格才拍得準，不受截圖延遲影響），最後再即時播一次 Ember 確認會自己結束。
+    private static final float[] TS_TIMES = {0.10F, 0.25F, 0.40F, 0.60F, 0.80F, 1.00F, 1.30F, 1.55F};
+
+    private static void tickStageTeleportSwirl(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "weather clear");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            server.getCommands().performPrefixedCommand(src, "tp @a 30 82 40 150 8");
+        });
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        var zones = com.pryuan.mcslime.client.fx.TeleportTransition.Zone.values();
+        int start = 80, per = TS_TIMES.length * 4 + 4;
+        if (t == start - 4) grab(mc, "swirl_00_before.png");
+        int k = t - start;
+        if (k >= 0 && k < zones.length * per) {
+            int z = k / per, step = k % per;
+            if (step < TS_TIMES.length * 4) {
+                int f = step / 4;
+                if (step % 4 == 0) com.pryuan.mcslime.client.fx.TeleportTransition.freeze(zones[z], TS_TIMES[f]);
+                if (step % 4 == 3) grab(mc, String.format("swirl_%d%d_%s_t%03d.png", z + 1, f, zones[z].name().toLowerCase(java.util.Locale.ROOT), Math.round(TS_TIMES[f] * 100)));
+            } else if (step == TS_TIMES.length * 4) {
+                com.pryuan.mcslime.client.fx.TeleportTransition.freeze(zones[z], -1);
+            }
+        }
+        int live = start + zones.length * per + 10;
+        if (t == live) com.pryuan.mcslime.client.fx.TeleportTransition.play(McSlimeMod.id("ember_valley_basin"),
+                () -> McSlimeMod.LOGGER.info("[TS] peak reached"));
+        if (t == live + 19) grab(mc, "swirl_90_live_ember_peak.png");
+        if (t == live + 50) {
+            grab(mc, "swirl_91_live_after.png");
+            McSlimeMod.LOGGER.info("[TS] still active after the end: {}", com.pryuan.mcslime.client.fx.TeleportTransition.active());
+        }
+        if (t == live + 60) mc.stop();
     }
 
     // 材質 session：Slime Sea 深度色在 Rainbow Fields 實際海岸上的樣子（MCSLIME_CAPTURE_STAGE=review_sea_coast，MCSLIME_CAPTURE_SEED=777）。

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -1,
+    "chunk_z": -4,
+    "locate_y": 73
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_rf_rainbow_node",
+      "weight": 1
+    }
+  ]
+}

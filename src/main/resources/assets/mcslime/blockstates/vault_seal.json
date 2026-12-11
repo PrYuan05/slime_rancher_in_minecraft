@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ring=false": {
+      "model": "mcslime:block/vault_seal"
+    },
+    "ring=true": {
+      "model": "mcslime:block/vault_seal_ring"
+    }
+  }
+}

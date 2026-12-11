@@ -25,51 +25,25 @@ public final class SpawnPlateau {
         ServerLevel level = event.getServer().overworld();
         if (!ArchipelagoTerrain.isBound()) return;
         placeGuideBeacon(level);
-        placePortalPads(level);
-        // Gordo shortcuts: a far pad appears outside the cave when its Gordo bursts (and on start for ones already open)
-        com.pryuan.mcslime.progression.LinkNodeManager.addUnlockListener((lvl, flag) -> placeShortcuts(lvl.getServer().overworld(), flag));
-        for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) {
-            if (com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, site.pad().unlockFlag())) placeShortcuts(level, site.pad().unlockFlag());
-        }
+        placePortalPads(level);   // the three niche pads; their far ends are in the Gordo caves (story templates)
     }
 
     // ------------------------------------------------------------------ portal pads (route A M2, blueprint 3.3)
 
-    /** Pad centres on the plateau: rim-gap pads stand just outside the boulder rim, niche pads on the niche floors. */
-    static final double GAP_PAD_R = 48;
-
     /** Where a player stands on a plateau pad (the block above its centre), or null for any other link id. */
     public static BlockPos padSpot(String linkId) {
-        double[] gaps = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.GAP_ANGLES;
         double[] niches = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.NICHES;
-        double a, r;
         int i = PortalNetwork.PLATEAU_PADS.stream().map(PortalNetwork.Pad::linkId).toList().indexOf(linkId);
         if (i < 0) return null;
-        if (i < 2) {
-            a = gaps[i];
-            r = GAP_PAD_R;
-        } else {
-            a = niches[i - 2];
-            r = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.NICHE_R;
-        }
+        double a = niches[i], r = com.pryuan.mcslime.world.terrain.TerrainKits.RainbowFields.NICHE_R;
         return new BlockPos((int) Math.round(Math.cos(a) * r), ArchipelagoTopology.CONSERVATORY_PLATEAU_Y + 1, (int) Math.round(Math.sin(a) * r));
     }
 
-    /** Builds the five plateau pads (two rim gaps, three niches) unless they are already there. */
+    /** Builds the three niche pads unless they are already there (the plateau has no other portal: SR2 walks you out). */
     public static void placePortalPads(ServerLevel level) {
         for (PortalNetwork.Pad pad : PortalNetwork.PLATEAU_PADS) {
             BlockPos spot = padSpot(pad.linkId());
             buildPad(level, spot.getX(), spot.getZ(), pad, pad.fallback());
-        }
-    }
-
-    /** Builds the far pad of every Gordo shortcut opened by {@code flag}. */
-    static void placeShortcuts(ServerLevel level, String flag) {
-        for (PortalNetwork.ShortcutSite site : PortalNetwork.SHORTCUT_SITES) {
-            if (!site.pad().unlockFlag().equals(flag) && !com.pryuan.mcslime.progression.ProgressionSavedData.normalizeId(site.pad().unlockFlag())
-                    .equals(com.pryuan.mcslime.progression.ProgressionSavedData.normalizeId(flag))) continue;
-            BlockPos back = padSpot(site.pad().targetLinkId());
-            buildPad(level, site.x(), site.z(), site.pad(), back == null ? BlockPos.ZERO : back);
         }
     }
 
@@ -95,7 +69,7 @@ public final class SpawnPlateau {
                 for (int dy = 1; dy <= 4; dy++) {
                     if (!level.getBlockState(p.above(dy)).isAir()) level.setBlock(p.above(dy), air, Block.UPDATE_CLIENTS);
                 }
-                if (centre && level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                if (centre && level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {   // all nine carry the link
                     be.configure(pad.linkId(), pad.unlockFlag(), pad.targetLinkId(), "minecraft:overworld", fallback);
                 }
             }
