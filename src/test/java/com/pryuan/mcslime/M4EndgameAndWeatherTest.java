@@ -63,7 +63,7 @@ class M4EndgameAndWeatherTest {
     }
 
     @Test
-    void relocatedEndgameSlimesAndCandiedHenSpawnInActiveBiomes() throws IOException {
+    void mainIslandKeepsItsSlimesAndLeavesTheLabyrinthOnesOut() throws IOException {
         Path biomeDir = PROJECT_ROOT.resolve("src/main/resources/data/mcslime/worldgen/biome");
         String bluffs = Files.readString(biomeDir.resolve("powderfall_bluffs.json"), StandardCharsets.UTF_8);
         String strand = Files.readString(biomeDir.resolve("starlight_strand_blue.json"), StandardCharsets.UTF_8);
@@ -73,15 +73,11 @@ class M4EndgameAndWeatherTest {
         assertTrue(bluffs.contains("mcslime:saber_slime"));
         assertTrue(bluffs.contains("mcslime:cotton_slime"));
         assertTrue(bluffs.contains("mcslime:puddle_slime"));
-        assertTrue(bluffs.contains("mcslime:twin_slime"));
-        assertTrue(bluffs.contains("mcslime:sloomber_slime"));
-        assertTrue(bluffs.contains("mcslime:hyper_slime"));
-        assertTrue(ember.contains("mcslime:hyper_slime"));
-        assertTrue(ember.contains("mcslime:shadow_slime"));
-        assertTrue(strand.contains("mcslime:sloomber_slime"));
-        assertTrue(strand.contains("mcslime:candied_hen"));
-        assertTrue(fields.contains("mcslime:twin_slime"));
-        assertTrue(fields.contains("mcslime:candied_hen"));
+        // Grey Labyrinth spec (PR #83): the labyrinth-only species live in the labyrinth, not on the main island
+        for (String biome : java.util.List.of(bluffs, ember, strand, fields))
+            for (String id : java.util.List.of("mcslime:twin_slime", "mcslime:sloomber_slime", "mcslime:hyper_slime",
+                    "mcslime:shadow_slime", "mcslime:candied_hen"))
+                assertTrue(!biome.contains(id), id + " should spawn only in the Grey Labyrinth");
     }
 
     @Test

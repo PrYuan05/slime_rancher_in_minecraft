@@ -8629,6 +8629,8 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[TS] still active after the end: {}", com.pryuan.mcslime.client.fx.TeleportTransition.active());
         }
         if (t == live + 60) mc.stop();
+    }
+
     // 區域地圖（M）：沒揭開、揭開兩個節點（雲散開的過程）、全部揭開、縮小全圖、Grey Labyrinth 地圖、重開不重播
     // （MCSLIME_CAPTURE_STAGE=review_region_map，MCSLIME_CAPTURE_SEED=777）。節點用 /mcslime map reveal 解鎖。
     private static void tickStageRegionMap(Minecraft mc, IntegratedServer server, int t) {
