@@ -648,7 +648,12 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         double r = 0.45 * getScale();
-        ItemEntity drop = new ItemEntity(this.level(), getX() + fx * r, getY() + 0.45 * getScale() + upOffset, getZ() + fz * r, new ItemStack(plort));
+        ItemStack plortStack = new ItemStack(plort);
+        // a slime spawned unstable by a Prisma Disruption makes unstable plorts
+        if (com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(this)) {
+            com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.markUnstable(plortStack, this.level().getGameTime());
+        }
+        ItemEntity drop = new ItemEntity(this.level(), getX() + fx * r, getY() + 0.45 * getScale() + upOffset, getZ() + fz * r, plortStack);
         drop.setDeltaMovement(fx * 0.12 + (this.random.nextDouble() - 0.5) * 0.08, 0.26 + this.random.nextDouble() * 0.05,
                 fz * 0.12 + (this.random.nextDouble() - 0.5) * 0.08);
         drop.setPickUpDelay(10);
@@ -928,7 +933,7 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
             if (!this.level().isClientSide() && this.level() instanceof ServerLevel sl && shadowVanishCooldown <= 0) {
                 if (!player.getAbilities().instabuild) stack.shrink(1);
                 spitPlort(com.pryuan.mcslime.registry.McSlimeItems.SHADOW_PLORT.get(), 0.0D);
-                vanishShadow(sl);
+                com.pryuan.mcslime.mechanic.ShadowProjectileHandler.disturb(sl, this, player);
             }
             return InteractionResult.SUCCESS;
         }

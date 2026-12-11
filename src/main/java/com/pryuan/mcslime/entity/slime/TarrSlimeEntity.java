@@ -109,7 +109,7 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, BaseSlimeEntity.class, true,
-                (target, lvl) -> !(target instanceof BaseSlimeEntity b && b.getSpecies().isRareWild())));
+                (target, lvl) -> !(target instanceof BaseSlimeEntity b && (b.getSpecies().isRareWild() || b.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW))));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, SRChickenEntity.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
@@ -181,7 +181,7 @@ public class TarrSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
         // Devour adjacent pure/largo slimes and replicate (capped at 6 nearby Tarrs)
         if (this.tickCount % 15 == 0) {
             List<BaseSlimeEntity> victims = serverLevel.getEntitiesOfClass(BaseSlimeEntity.class, getBoundingBox().inflate(1.1D),
-                    b -> !b.getSpecies().isRareWild());   // Tarr can't eat Gold or Lucky slimes (SR2)
+                    b -> !b.getSpecies().isRareWild() && b.getSpecies() != com.pryuan.mcslime.slime.SlimeSpecies.SHADOW);   // Tarr can't eat Gold, Lucky or Shadow slimes (SR2)
             if (!victims.isEmpty()) {
                 LivingEntity victim = victims.getFirst();
                 victim.discard();

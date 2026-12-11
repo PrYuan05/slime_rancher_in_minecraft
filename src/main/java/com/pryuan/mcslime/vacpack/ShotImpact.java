@@ -47,6 +47,7 @@ public final class ShotImpact {
             int a = ++s.age()[0];
             if (!e.isAlive() || a > MAX_FLIGHT_TICKS) { it.remove(); continue; }
             if (a < 2) continue;   // just left the nozzle
+            if (e.level() instanceof net.minecraft.server.level.ServerLevel sl && bounceOffShadow(sl, e)) { it.remove(); continue; }
             if (e.onGround() || e.horizontalCollision || e.isInWater()) {
                 float speed = (float) Math.min(1.0D, e.getDeltaMovement().length() * 1.6D + 0.45D);
                 e.level().playSound(null, e.getX(), e.getY(), e.getZ(), s.sound().get(), SoundSource.NEUTRAL,
@@ -54,6 +55,20 @@ public final class ShotImpact {
                 it.remove();
             }
         }
+    }
+
+    /**
+     * SR2 Shadow: anything shot at it bounces straight back off it (it never eats it) and knocks a Shadow Plort loose.
+     */
+    static boolean bounceOffShadow(net.minecraft.server.level.ServerLevel level, Entity shot) {
+        for (var s : level.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.BaseSlimeEntity.class, shot.getBoundingBox().inflate(0.25D),
+                b -> b.isAlive() && b.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW)) {
+            var v = shot.getDeltaMovement();
+            shot.setDeltaMovement(-v.x * 0.45D, Math.abs(v.y) * 0.3D + 0.2D, -v.z * 0.45D);
+            com.pryuan.mcslime.mechanic.ShadowProjectileHandler.onHitShadowSlime(level, s, shot);
+            return true;
+        }
+        return false;
     }
 
     private ShotImpact() {}

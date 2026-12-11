@@ -25,26 +25,7 @@
   },
   "spawners": {
     "monster": [],
-    "creature": [
-      {
-        "type": "mcslime:hyper_slime",
-        "weight": 14,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
-        "type": "mcslime:tangle_slime",
-        "weight": 8,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "mcslime:shadow_slime",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 2
-      }
-    ],
+    "creature": [],
     "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],

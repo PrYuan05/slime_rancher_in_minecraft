@@ -27,22 +27,10 @@
     "monster": [],
     "creature": [
       {
-        "type": "mcslime:sloomber_slime",
-        "weight": 14,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
         "type": "mcslime:candied_hen",
         "weight": 10,
         "minCount": 1,
         "maxCount": 3
-      },
-      {
-        "type": "mcslime:twin_slime",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 2
       }
     ],
     "ambient": [],

@@ -229,9 +229,12 @@ public final class McSlimeEvents {
         if (event.getEntity().level() instanceof ServerLevel sl) {
             if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr) {
                 com.pryuan.mcslime.mechanic.safety.TarrCapManager.tickTarrLifetime(sl, tarr, 1);
-            } else if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime
-                    && slime.getSpecies() == SlimeSpecies.SHADOW) {
-                com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickFleeingShadow(sl, slime, 1);
+            } else if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime) {
+                if (slime.getSpecies() == SlimeSpecies.SHADOW) {
+                    com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickFleeingShadow(sl, slime, 1);
+                    com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickCalmLifetime(sl, slime);
+                }
+                com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.tickUnstable(sl, slime);
             }
         }
         if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide()
@@ -251,6 +254,7 @@ public final class McSlimeEvents {
     @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel topUp) com.pryuan.mcslime.world.SlimeTopUpSpawner.tick(topUp);
+        if (event.getLevel() instanceof ServerLevel lab) com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.tick(lab);
         if (event.getLevel() instanceof ServerLevel serverLevel
                 && serverLevel == serverLevel.getServer().overworld()
                 && serverLevel.getGameTime() % 200 == 0) {

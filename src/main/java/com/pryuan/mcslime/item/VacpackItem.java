@@ -304,6 +304,11 @@ public class VacpackItem extends Item {
                 com.pryuan.mcslime.entity.slime.SlimeAbilities.rareSpotted(rare, level);
                 continue;
             }
+            // Shadow slimes can't be vacuumed (SR2): the suction only startles them into vanishing
+            if (entity instanceof BaseSlimeEntity shadow && shadow.getSpecies() == com.pryuan.mcslime.slime.SlimeSpecies.SHADOW) {
+                com.pryuan.mcslime.mechanic.ShadowProjectileHandler.disturb(level, shadow, player);
+                continue;
+            }
             // A Tangle's ripe pod comes off the flower first (then gets vacuumed like any food)
             if (entity instanceof BaseSlimeEntity tangle && tangle.getTangleBud() > 0) {
                 tangle.popTangleBud(level);

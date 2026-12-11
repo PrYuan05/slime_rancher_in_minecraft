@@ -51,7 +51,7 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -401,6 +401,8 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("labyrinth_dim".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthDim(mc, server, t);
+        } else if ("labyrinth_spawn".equals(CAPTURE_STAGE)) {
+            tickStageLabyrinthSpawn(mc, server, t);  // L2: 1 min in each labyrinth zone, slime census + shot; shadow_pot
         } else if ("check_biomes".equals(CAPTURE_STAGE)) {
             if (t == 20) server.execute(() -> {
                 ServerLevel level = server.overworld();
@@ -5570,6 +5572,107 @@ public final class StageCaptureHelper {
         if (local == 480) grab(mc, name + "_high.png");
         if (local == 490 && labEye != null) setCamera(server, labEye[0], labEye[1], labEye[2], 180.0F, 2.0F);
         if (local == 700) grab(mc, name + "_eye.png");
+    }
+
+    // L2 (labyrinth spawning): stand 1 minute in each zone, log the slimes within 48 blocks by species, take a shot of them;
+    // then shadow pots in a dark corner and one bursting. MCSLIME_CAPTURE_STAGE=labyrinth_spawn
+    private static final int LS_STAY = 1200, LS_SLOT = 1500;
+    private static volatile BlockPos lsSpot = null;
+    private static volatile double[] lsCam = null;
+
+    private static void tickStageLabyrinthSpawn(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode creative @a");
+            server.getCommands().performPrefixedCommand(src, "time set 6000");
+            server.getCommands().performPrefixedCommand(src, "gamerule doDaylightCycle false");
+        });
+        if (t < 20) return;
+        int i = (t - 20) / LS_SLOT, local = (t - 20) % LS_SLOT;
+        if (i == LAB_SPOTS.length) { tickShadowPotShots(mc, server, local); return; }
+        if (i > LAB_SPOTS.length) { if (local == 0) mc.stop(); return; }
+        String name = "l2_" + (i + 1) + "_" + LAB_NAMES[i];
+        int cx = LAB_SPOTS[i][0], cz = LAB_SPOTS[i][1];
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run tp @a " + cx + " 130 " + cz));
+        if (local == 100) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            lsSpot = null;
+            if (lv == null) return;
+            // nearest standable spot inside this zone, spiralling out from the zone centre
+            search:
+            for (int r = 0; r <= 40; r += 4) for (int dx = -r; dx <= r; dx += 4) for (int dz = -r; dz <= r; dz += 4) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                for (int y = 120; y > 30; y--) {
+                    BlockPos p = new BlockPos(cx + dx, y, cz + dz);
+                    if (!com.pryuan.mcslime.world.labyrinth.spawn.GroundScanPointSource.isStandable(lv, p)) continue;
+                    var key = lv.getBiome(p).unwrapKey().orElse(null);
+                    if (key != null && key.identifier().getPath().equals("labyrinth_" + LAB_NAMES[i])) { lsSpot = p; break search; }
+                    break;
+                }
+            }
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            pl.getAbilities().flying = false;
+            pl.onUpdateAbilities();
+            BlockPos sp = lsSpot != null ? lsSpot : new BlockPos(cx, 100, cz);
+            pl.teleportTo(lv, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, java.util.Set.of(), 0F, 0F, true);
+            McSlimeMod.LOGGER.info("[L2Spawn] {} standing at {} (found={})", name, sp, lsSpot != null);
+        });
+        if (local == 100 + LS_STAY) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            ServerPlayer pl = server.getPlayerList().getPlayers().getFirst();
+            java.util.Map<String, Integer> counts = new java.util.TreeMap<>();
+            double sx = 0, sy = 0, sz = 0;
+            var near = lv.getEntitiesOfClass(BaseSlimeEntity.class, pl.getBoundingBox().inflate(48), b -> b.distanceTo(pl) <= 48);
+            int unstable = 0;
+            for (BaseSlimeEntity b : near) {
+                counts.merge(b.getSpecies().getId(), 1, Integer::sum);
+                sx += b.getX(); sy += b.getY(); sz += b.getZ();
+                if (com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(b)) unstable++;
+            }
+            McSlimeMod.LOGGER.info("[L2Spawn] {} after 60 s: {} slimes within 48 {} unstable={} night={}", name, near.size(), counts, unstable,
+                    com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isNight(lv));
+            if (!near.isEmpty()) {
+                double mx = sx / near.size(), my = sy / near.size(), mz = sz / near.size();
+                double ex = pl.getX() + (pl.getX() - mx) * 0.35, ez = pl.getZ() + (pl.getZ() - mz) * 0.35, ey = Math.max(pl.getY(), my) + 7;
+                float yaw = (float) Math.toDegrees(Math.atan2(-(mx - ex), mz - ez));
+                float pitch = (float) Math.toDegrees(Math.atan2(ey - my, Math.hypot(mx - ex, mz - ez)));
+                lsCam = new double[]{ex, ey, ez, yaw, pitch};
+            } else {
+                lsCam = new double[]{pl.getX(), pl.getY() + 6, pl.getZ(), 180, 30};
+            }
+        });
+        if (local == 110 + LS_STAY && lsCam != null) setCamera(server, lsCam[0], lsCam[1], lsCam[2], (float) lsCam[3], (float) lsCam[4]);
+        if (local == 180 + LS_STAY) grab(mc, name + ".png");
+    }
+
+    private static void tickShadowPotShots(Minecraft mc, IntegratedServer server, int local) {
+        BlockPos base = lsSpot;
+        if (base == null) return;
+        if (local == 0) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            for (BaseSlimeEntity b : lv.getEntitiesOfClass(BaseSlimeEntity.class, new net.minecraft.world.phys.AABB(base).inflate(40))) b.discard();
+            for (int k = 0; k < 3; k++) {
+                BlockPos p = base.offset(k * 2 - 2, 0, 3);
+                lv.setBlockAndUpdate(p.below(), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
+                lv.setBlockAndUpdate(p, com.pryuan.mcslime.registry.McSlimeBlocks.SHADOW_POT.get().defaultBlockState());
+            }
+            lv.setBlockAndUpdate(base.offset(3, 0, 5), net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState());
+        });
+        if (local == 20) setCamera(server, base.getX() + 0.5, base.getY() + 1.2, base.getZ() - 0.5, 0F, 18F);
+        if (local == 100) grab(mc, "l2_shadow_pot_close.png");
+        if (local == 110) setCamera(server, base.getX() + 4.5, base.getY() + 2.5, base.getZ() + 0.5, 50F, 25F);
+        if (local == 180) grab(mc, "l2_shadow_pot_angle.png");
+        if (local == 190) setCamera(server, base.getX() + 0.5, base.getY() + 2.6, base.getZ() - 3.5, 0F, 22F);
+        if (local == 200) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            BlockPos p = base.offset(0, 0, 3);
+            int n = com.pryuan.mcslime.block.ShadowPotBlock.release(lv, p, null);
+            lv.destroyBlock(p, false);
+            McSlimeMod.LOGGER.info("[L2Spawn] shadow_pot released {} Shadows", n);
+        });
+        if (local == 212) grab(mc, "l2_shadow_pot_burst.png");
+        if (local == 300) mc.stop();
     }
 
     // ---- terrain session: SR2 architecture kit samples, MCSLIME_CAPTURE_STAGE=archkit_samples

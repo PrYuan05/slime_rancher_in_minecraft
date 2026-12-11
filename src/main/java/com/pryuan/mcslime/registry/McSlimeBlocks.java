@@ -366,6 +366,8 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> GILDED_LABYRINTH_BRICK =
             BLOCKS.registerSimpleBlock("gilded_labyrinth_brick",
                     p -> p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.GILDED_BLACKSTONE).lightLevel(s -> 7));
+    public static final DeferredBlock<com.pryuan.mcslime.block.ShadowPotBlock> SHADOW_POT =
+            BLOCKS.registerBlock("shadow_pot", com.pryuan.mcslime.block.ShadowPotBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthVoidCrackBlock> LABYRINTH_VOID_CRACK =
             BLOCKS.registerBlock("labyrinth_void_crack", com.pryuan.mcslime.block.LabyrinthVoidCrackBlock::new);
 
