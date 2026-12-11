@@ -48,9 +48,9 @@ public class MapDataNodeBlock extends Block implements EntityBlock {
         registerDefaultState(stateDefinition.any().setValue(UNLOCKED, false));
     }
 
-    /** The stone pedestal: square foot, step, column, capital (models/block/map_data_node_*.json). */
+    /** SR2's low data console: foot plate, body with bevels, lid, lens (models/block/map_data_node_*.json). */
     private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-            Block.box(1, 0, 1, 15, 3, 15), Block.box(2, 3, 2, 14, 5, 14), Block.box(4, 5, 4, 12, 12, 12), Block.box(2, 12, 2, 14, 15, 14));
+            Block.box(3, 0, 3, 13, 3, 13), Block.box(4, 3, 4, 12, 5, 12), Block.box(7, 5, 7, 9, 6, 9));
 
     @Override
     protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
