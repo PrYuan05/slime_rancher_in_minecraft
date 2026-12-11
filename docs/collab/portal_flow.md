@@ -86,13 +86,21 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
   - 用當地岩石包一層殼，所以從山外凸出去的地方也是封閉的。
   - 只有穿過光束門才進得去，由 `LabyrinthGatewayTest` 用 flood fill 驗證。
 - **彩虹拱門**（`world/gateway/RainbowArch`，純幾何）：
-  - 3 深的石門：兩根方柱、拱頂帶、過樑，前角各吊一盞燈，頂上有拱心石，後面一道背牆。
-  - 石材全部是 RUIN_* 記號，由 `LocalStoneProcessor` 換成當地岩石，沒有紅砂岩。
-  - 開口 3 寬 4 高，門口掛著 `mcslime:rainbow_arch_veil` 光幕。
-    - 光幕 4 列，每列一張貼圖：`rainbow_arch_veil_0..3`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
-    - 四列合起來是一整片往上流動的彩虹。
+  - 3 深的圓弧拱：門洞寬 5，直邊高 3，上面用倒放的階梯做出半圓，拱頂比直邊高 2 格。
+  - 用色照迷宮規則，一種主色：
+    - 柱、柱座、背牆、拱肩用 `labyrinth_pale_brick`；
+    - 拱圈用稍深的 `labyrinth_stone_brick`（含倒放的拱圈階梯）；
+    - 拱心石是新的 `chiseled_labyrinth_brick`，正面雕史萊姆臉（`docs/art_spec_v7/labyrinth/paint_chiseled_labyrinth_brick.py`）；
+    - 拱頂外緣用淺色階梯一階一階收上去，最上面一塊半磚。
+  - 門口掛著 `mcslime:rainbow_arch_veil` 光幕，填滿整個圓弧門洞（19 格，上緣是弧形）。
+    - 光幕 5 列，每列一張貼圖：`rainbow_arch_veil_0..4`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
+    - 五列合起來是一整片往上流動的彩虹。
     - 旗標打開前是空的、看不到；打開後亮起來（光 12）。沒有碰撞。
   - 3×3 傳送台就是門洞的地板：穿過彩虹就站上傳送台，傳送台的光柱在彩虹後面發亮。
+  - 光源：
+    - 兩側柱腳各立一盞燈（Ember 用 `lantern`，暖；Starlight 用 `soul_lantern`，冷），房間頂上再吊兩盞；
+    - 洞頂和洞壁零星有發光地衣（`LabyrinthGateway.lichen`），只避開光束門的通道。
+    - 從拱門往外看，看得到洞壁和通往光束門的路。
 - 門、光幕、傳送台三者共用同一個旗標。
 
 迷宮那一側的回程拱門，等 L1 骨架重排迷宮之後再放（入口座標會改）。

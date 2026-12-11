@@ -24,6 +24,12 @@
     "axis=x,lit=true,row=3": {
       "model": "mcslime:block/rainbow_arch_veil_3"
     },
+    "axis=x,lit=false,row=4": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=4": {
+      "model": "mcslime:block/rainbow_arch_veil_4"
+    },
     "axis=z,lit=false,row=0": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
@@ -50,6 +56,13 @@
     },
     "axis=z,lit=true,row=3": {
       "model": "mcslime:block/rainbow_arch_veil_3",
+      "y": 90
+    },
+    "axis=z,lit=false,row=4": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=4": {
+      "model": "mcslime:block/rainbow_arch_veil_4",
       "y": 90
     }
   }

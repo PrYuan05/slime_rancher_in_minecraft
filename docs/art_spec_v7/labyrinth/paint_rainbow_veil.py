@@ -1,4 +1,4 @@
-"""Paints mcslime:block/rainbow_arch_veil_0..3: the swirling rainbow in the Grey Labyrinth gateway arch (SR2).
+"""Paints mcslime:block/rainbow_arch_veil_0..4: the swirling rainbow in the Grey Labyrinth gateway arch (SR2).
 
 Material brief: self-lit energy veil; thin-film interference (soap film / oil slick) bands that flow and curl, with
 aurora-like pale streaks. Vanilla anchor: block/nether_portal.png (16 x 16 frames, translucent, slow swirl); the
@@ -19,7 +19,7 @@ from PIL import Image
 
 N = 16
 FRAMES = 32
-ROWS = 4
+ROWS = 5
 # seven pastel hues round the rainbow (S <= 56 %, V 80-97 %)
 HUES = [350, 28, 52, 120, 178, 222, 275]
 
@@ -52,7 +52,7 @@ def frame(t, row):
             w = 2 * math.pi * gy / (N * 2)                  # the swirl repeats every two blocks up
             field = (math.sin(u + 0.9 * math.sin(w + a)) + 0.8 * math.sin(w - u + 0.7 * math.cos(u - a))
                      + 0.45 * math.sin(2 * u + w + a))
-            # 1.5 bands per block up, so the rainbow runs once up the four rows; it flows upward over the loop
+            # 1.5 bands per block up, so the rainbow runs up the five rows; it flows upward over the loop
             f = field * 0.55 + 1.5 * (gy + 0.5) / N - 7.0 * t / FRAMES
             k = math.floor(f) % 7
             frac = f - math.floor(f)

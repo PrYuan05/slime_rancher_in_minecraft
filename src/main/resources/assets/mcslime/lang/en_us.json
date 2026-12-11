@@ -1693,6 +1693,7 @@
   "block.mcslime.vault_seal": "Vault Seal",
   "block.mcslime.vault_seal_core": "Vault Seal Works",
   "block.mcslime.rainbow_arch_veil": "Rainbow Arch Veil",
+  "block.mcslime.chiseled_labyrinth_brick": "Chiseled Labyrinth Brick",
   "message.mcslime.portal_switch_on": "The portal wakes: its light rises over the land.",
   "message.mcslime.portal_switch_already": "The switch is already on.",
   "message.mcslime.guide_beacon.goal.ember_switch": "Next: climb the geyser behind the Pink Gordo and press the portal switch on the ledge (%s blocks away).",

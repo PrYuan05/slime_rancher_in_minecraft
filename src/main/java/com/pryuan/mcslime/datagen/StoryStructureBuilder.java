@@ -482,7 +482,8 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:ev_cave_plate_rock", (x, y, z) -> z <= 11);
         LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
         LabyrinthGateway.arch(g, cx, base + 1, 4, 0, 1, emberBeam, portalNbt("portal:labyrinth_lava_overworld", emberBeam,
-                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8));
+                "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8), "minecraft:lantern");
+        LabyrinthGateway.lichen(g, (int) c - 7, base + 2, 0, (int) c + 7, base + 14, 14, 0xA4C5L, 0.2);
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)
         for (int up = 4; up >= 2; up--) if (isOpen(g.idAt((int) (c - 3), base + 1 + up, (int) (c - 3)))) {
             g.set((int) (c - 3), base + 1 + up, (int) (c - 3), "minecraft:light[level=11]");
@@ -778,7 +779,8 @@ public final class StoryStructureBuilder implements DataProvider {
                 "mcslime:ss_ruin_stone_pale", (x, y, z) -> x >= rx1 + 2 && z >= wz + 1);
         LabyrinthGateway.beamDoor(g, rx1 + 1, ry0, 26, false, starBeam);
         LabyrinthGateway.arch(g, 28, ry0, 26, -1, 0, starBeam, portalNbt("portal:labyrinth_water_overworld", starBeam,
-                "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288));
+                "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288), "minecraft:soul_lantern");
+        LabyrinthGateway.lichen(g, rx1 + 2, ry0 + 1, wz + 1, 31, ry0 + 12, 31, 0x55A9L, 0.24);
         beamPuzzle(g, ry0, new int[]{rx0 + 1, rz0 + 1}, "east", new int[]{rx1 - 1, rz0 + 1}, "north", new int[]{rx1 - 1, rz1 - 1},
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH);
         for (int[] d : new int[][]{{rx0 + 1, rz0 + 1}, {rx1 - 1, rz0 + 1}, {rx1 - 1, rz1 - 1}}) g.set(d[0], ry0 - 1, d[1], "mcslime:ss_ruin_stone_pale");

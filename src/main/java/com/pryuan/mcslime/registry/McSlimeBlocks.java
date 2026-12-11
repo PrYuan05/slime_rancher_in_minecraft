@@ -674,6 +674,10 @@ public final class McSlimeBlocks {
     /** The rainbow in a Grey Labyrinth gateway arch, lit by the beam receiver's flag (RainbowArch). */
     public static final DeferredBlock<com.pryuan.mcslime.block.RainbowArchVeilBlock> RAINBOW_ARCH_VEIL =
             BLOCKS.registerBlock("rainbow_arch_veil", com.pryuan.mcslime.block.RainbowArchVeilBlock::new);
+    /** The rainbow arch's keystone: labyrinth stone carved with a slime's face (unbreakable, like the other labyrinth bricks). */
+    public static final DeferredBlock<Block> CHISELED_LABYRINTH_BRICK =
+            BLOCKS.registerSimpleBlock("chiseled_labyrinth_brick",
+                    p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
 
     private McSlimeBlocks() {}
 }

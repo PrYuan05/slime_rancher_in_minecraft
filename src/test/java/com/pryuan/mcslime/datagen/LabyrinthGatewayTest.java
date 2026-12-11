@@ -30,7 +30,7 @@ class LabyrinthGatewayTest {
 
     private static boolean passable(String id) {
         return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil")
-                || id.startsWith("minecraft:lantern") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
+                || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
                 || id.startsWith("mcslime:radiant") || id.contains("torch") || id.contains("vine") || id.contains("grass");
     }
 
@@ -67,7 +67,13 @@ class LabyrinthGatewayTest {
             assertNotNull(orb, gate.story() + ": no receiver for " + gate.flag());
 
             List<int[]> veil = g.cellsOf("mcslime:rainbow_arch_veil");
-            assertEquals(12, veil.size(), gate.story() + ": the arch's opening is 3 x 4 of rainbow");
+            long veilCells = com.pryuan.mcslime.world.gateway.RainbowArch.cells().stream().filter(c -> c.part() == com.pryuan.mcslime.world.gateway.RainbowArch.Part.VEIL).count();
+            assertEquals(19, veilCells, "the round opening: 5 x 3, then 3, then the crown");
+            assertEquals(veilCells, veil.size(), gate.story() + ": the rainbow fills the arch's opening");
+            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=false")).count() >= 3, gate.story() + ": a lamp at each pillar's foot and by the door");
+            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=true")).count() >= 1, gate.story() + ": no lamp hung in the room");
+            assertTrue(g.cellsOf("minecraft:glow_lichen").size() >= 4, gate.story() + ": no glow lichen on the chamber's ceiling");
+            assertEquals(1, g.cellsOf("mcslime:chiseled_labyrinth_brick").size(), gate.story() + ": one keystone");
             for (int[] v : veil) assertEquals(gate.flag(), g.nbtAt(v[0], v[1], v[2]).getStringOr("GateId", ""), gate.story() + ": veil on another gate");
             List<int[]> pads = g.cellsOf("mcslime:story_portal");
             assertEquals(9, pads.size(), gate.story() + ": one 3 x 3 portal");

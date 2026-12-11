@@ -81,29 +81,109 @@ final class LabyrinthGateway {
         return Math.sqrt(dx * dx + dy * dy + dz * dz) + 0.16 * GordoHomes.rough(seed, x, y, z, 3.5);
     }
 
+    /** The gateway's stone: labyrinth brick, one main colour (pale), the arch head a touch darker, a carved keystone. */
+    static final String MAIN = "mcslime:labyrinth_pale_brick", RING = "mcslime:labyrinth_stone_brick",
+            KEY = "mcslime:chiseled_labyrinth_brick";
+
     /**
      * The rainbow arch ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
-     * pads on level {@code y} in front of it carrying {@code pad}, the rainbow lit by {@code gate}.
+     * pads on level {@code y} in its gateway carrying {@code pad}, the rainbow lit by {@code gate}, {@code lamp} (a
+     * lantern block id: warm in Ember, cool in Starlight) standing at each pillar's foot.
      */
-    static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad) {
+    static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp) {
         String axis = RainbowArch.veilAxis(fx, fz);
         for (RainbowArch.Cell c : RainbowArch.cells()) {
             int[] o = RainbowArch.offset(c, fx, fz);
             int px = x + o[0], py = y + o[1], pz = z + o[2];
             switch (c.part()) {
                 case CLEAR -> g.set(px, py, pz, "minecraft:cave_air");
-                case PLINTH, PILLAR, LINTEL -> g.set(px, py, pz, RUIN_DRESSED);
-                case BACK -> g.set(px, py, pz, RUIN_ROCK);
-                case BAND, KEY -> g.set(px, py, pz, RUIN_WEATHERED);
-                case LANTERN -> g.set(px, py, pz, "minecraft:lantern[hanging=true]");
+                case MAIN -> g.set(px, py, pz, MAIN);
+                case RING -> g.set(px, py, pz, RING);
+                case KEY -> g.set(px, py, pz, KEY);
+                case RING_STAIR -> g.set(px, py, pz, RING + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
+                        + ",half=top,shape=straight,waterlogged=false]");
+                case CAP_STAIR -> g.set(px, py, pz, MAIN + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
+                        + ",half=bottom,shape=straight,waterlogged=false]");
+                case CAP_SLAB -> g.set(px, py, pz, MAIN + "_slab[type=bottom,waterlogged=false]");
+                case LAMP -> g.set(px, py, pz, lamp + "[hanging=false,waterlogged=false]");
                 case VEIL -> {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
                     v.putString("GateId", gate);
-                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + c.row() + "]", v);
+                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + c.n() + "]", v);
                 }
                 case PAD -> g.set(px, py, pz, "mcslime:story_portal", pad.copy());
             }
         }
+        // two more lamps hung from the room's ceiling, 4 out either side, so the room and the way out are lit
+        for (int side : new int[]{-2, 2}) {
+            int ax = -fz * side + 4 * fx, az = fx * side + 4 * fz;
+            for (int h = 5; h <= 14; h++) {
+                String above = g.idAt(x + ax, y + h, z + az);
+                if (above == null || StoryStructureBuilder.isOpen(above) || above.contains("lichen")) continue;
+                if ("minecraft:cave_air".equals(g.idAt(x + ax, y + h - 1, z + az)) || String.valueOf(g.idAt(x + ax, y + h - 1, z + az)).contains("lichen"))
+                    g.set(x + ax, y + h - 1, z + az, lamp + "[hanging=true,waterlogged=false]");
+                break;
+            }
+        }
+        // and one either side of the beam door, on the arch's side of it, so the way back out is lit
+        for (int[] d : g.cellsOf("mcslime:plort_door[")) {
+            boolean acrossX = g.idAt(d[0], d[1], d[2]).contains("axis=x");
+            int toward = Integer.signum(acrossX ? z - d[2] : x - d[0]);
+            if (toward == 0) continue;
+            for (int s : new int[]{-1, 1}) {
+                search:
+                for (int out = 1; out <= 3; out++) for (int a = 2; a <= 3; a++) for (int h = 0; h <= 1; h++) {
+                    int lx = d[0] + (acrossX ? s * a : toward * out), lz = d[2] + (acrossX ? toward * out : s * a), ly = d[1] + h;
+                    String below = g.idAt(lx, ly - 1, lz);
+                    if (!"minecraft:cave_air".equals(g.idAt(lx, ly, lz)) || below == null || StoryStructureBuilder.isOpen(below)
+                            || below.contains("lantern") || below.contains("lichen")) continue;
+                    g.set(lx, ly, lz, lamp + "[hanging=false,waterlogged=false]");
+                    break search;
+                }
+            }
+        }
+    }
+
+    /**
+     * Glow lichen here and there on a chamber's ceiling and walls, so it is never pitch dark: an open cell in the box
+     * under rock gets a patch on the rock over it with chance {@code chance}; one beside rock, on that rock, with
+     * {@code chance} / 2 (low on the walls too, so the way through stays lit).
+     */
+    static void lichen(StoryStructureBuilder.TemplateGrid g, int x0, int y0, int z0, int x1, int y1, int z1, long seed, double chance) {
+        String[] side = {"north", "south", "west", "east"};
+        int[][] off = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        // the way through a door stays bare: its 3 x 3 opening (the door is one controller at its foot centre, across
+        // its axis) and 2 either side of it; the walls round it may glow
+        java.util.List<int[]> doors = g.cellsOf("mcslime:plort_door[");
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) for (int y = y0; y <= y1; y++) {
+            if (!"minecraft:cave_air".equals(g.idAt(x, y, z))) continue;
+            boolean passage = false;
+            for (int[] d : doors) {
+                boolean acrossX = g.idAt(d[0], d[1], d[2]).contains("axis=x");
+                int across = acrossX ? x - d[0] : z - d[2], along = acrossX ? z - d[2] : x - d[0];
+                passage |= Math.abs(across) <= 1 && Math.abs(along) <= 2 && y >= d[1] - 1 && y <= d[1] + DOOR - 1;
+            }
+            if (passage) continue;
+            double r = GordoHomes.hash(seed, x, y, z);
+            String face = null;
+            String up = g.idAt(x, y + 1, z);
+            if (up != null && !StoryStructureBuilder.isOpen(up) && solid(up) && r < chance) face = "up";
+            else for (int k = 0; k < 4 && face == null; k++) {
+                String n = g.idAt(x + off[k][0], y, z + off[k][1]);
+                if (n != null && !StoryStructureBuilder.isOpen(n) && solid(n) && r < chance
+                        && GordoHomes.hash(seed + 1 + k, x, y, z) < 0.5) face = side[k];
+            }
+            if (face == null) continue;
+            StringBuilder st = new StringBuilder("minecraft:glow_lichen[");
+            for (String f : new String[]{"down", "east", "north", "south", "up", "west"}) st.append(f).append('=').append(f.equals(face)).append(',');
+            g.set(x, y, z, st.append("waterlogged=false]").toString());
+        }
+    }
+
+    private static boolean solid(String id) {
+        return !id.contains("stairs") && !id.contains("slab") && !id.contains("lantern") && !id.contains("veil")
+                && !id.contains("portal") && !id.contains("door") && !id.contains("lichen") && !id.contains("orb")
+                && !id.contains("light") && !id.contains("projector");
     }
 }

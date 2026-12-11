@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class RainbowArchVeilBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    public static final IntegerProperty ROW = IntegerProperty.create("row", 0, 3);
+    public static final IntegerProperty ROW = IntegerProperty.create("row", 0, 4);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final VoxelShape ALONG_X = Block.box(0, 0, 6, 16, 16, 10);
     private static final VoxelShape ALONG_Z = Block.box(6, 0, 0, 10, 16, 16);

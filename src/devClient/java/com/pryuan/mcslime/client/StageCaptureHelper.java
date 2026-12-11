@@ -5882,7 +5882,7 @@ public final class StageCaptureHelper {
     }
 
     /**
-     * Cameras on a rainbow arch in the box (its veil cells): {far, close, out}; null if none. Far: 6 out in front of it,
+     * Cameras on a rainbow arch in the box (its veil cells): {far, close, out}; null if none. Far: 6 out in front of it, a little low,
      * eye height; close: 2.6 out, a little to the side, looking up into the rainbow; out: from the gateway's mouth back
      * the way the traveller came, through the open beam door.
      */
@@ -5907,9 +5907,10 @@ public final class StageCaptureHelper {
         int sign = open[0] >= open[1] ? 1 : -1;
         double fx = nx * sign, fz = nz * sign, ax = nz, az = nx;
         McSlimeMod.LOGGER.info("[StoryFlow] arch at ({}, {}, {}) facing ({}, {}) open {}/{}", (int) cx, foot, (int) cz, fx, fz, open[0], open[1]);
-        double[] far = storyLook(cx + fx * 6, foot + 2.4, cz + fz * 6, cx, cy, cz);
+        double[] far = storyLook(cx + fx * 6, foot + 2.0, cz + fz * 6, cx, foot + 3.2, cz);   // the whole round arch, keystone to plinth
         double[] close = storyLook(cx + fx * 2.6 + ax * 1.4, foot + 1.2, cz + fz * 2.6 + az * 1.4, cx, cy + 0.6, cz);
-        double[] out = storyLook(cx + fx * 1.6, foot + 1.6, cz + fz * 1.6, cx + fx * 12, foot + 1.4, cz + fz * 12);
+        // out: standing just out of the rainbow, looking down the room to the beam door (its lamps are on the floor)
+        double[] out = storyLook(cx + fx * 0.7, foot + 1.6, cz + fz * 0.7, cx + fx * 8, foot - 1.5, cz + fz * 8);
         return new double[][]{far, close, out};
     }
 

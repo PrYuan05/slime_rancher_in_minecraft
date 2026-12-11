@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/chiseled_labyrinth_brick",
+    "end": "mcslime:block/chiseled_labyrinth_brick_top"
+  }
+}
