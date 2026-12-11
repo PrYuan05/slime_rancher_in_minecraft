@@ -245,6 +245,12 @@ public final class McSlimeSounds {
             register("block.mcslime.portal.arrive");
     public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_DEPART =
             register("block.mcslime.portal.depart");
+    /** A return portal grinding up out of its Gordo's dais (SR2 pillar rise). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_RISE =
+            register("block.mcslime.portal.rise");
+    /** The risen portal lighting up as its beam climbs. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_GLOW =
+            register("block.mcslime.portal.glow");
     public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_SWITCH_ACTIVATE =
             register("block.mcslime.portal_switch.activate");
 

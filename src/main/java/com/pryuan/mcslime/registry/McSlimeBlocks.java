@@ -246,6 +246,9 @@ public final class McSlimeBlocks {
     // M2 Story Exploration & Puzzle Blocks (Unmineable)
     public static final DeferredBlock<com.pryuan.mcslime.block.StoryPortalBlock> STORY_PORTAL =
             BLOCKS.registerBlock("story_portal", com.pryuan.mcslime.block.StoryPortalBlock::new);
+    /** A return portal cell while it rises out of its Gordo's dais (about a second, then a story_portal again). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.StoryPortalRisingBlock> STORY_PORTAL_RISING =
+            BLOCKS.registerBlock("story_portal_rising", com.pryuan.mcslime.block.StoryPortalRisingBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatueBlock> PLORT_STATUE =
             BLOCKS.registerBlock("plort_statue", com.pryuan.mcslime.block.PlortStatueBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.PlortDoorBlock> PLORT_DOOR =

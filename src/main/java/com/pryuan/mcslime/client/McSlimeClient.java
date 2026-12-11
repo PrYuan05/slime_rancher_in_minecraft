@@ -355,6 +355,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL.get(),
                 com.pryuan.mcslime.client.render.StoryPortalRenderer::new
         );
+        // a return portal rising out of its Gordo's dais: the stone sinks, the pad comes up (night audit session, 2026-12-11)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL_RISING.get(),
+                com.pryuan.mcslime.client.render.PortalRiseRenderer::new
+        );
         // the plort statue's slime: a stone likeness of the slime whose plort opens it (terrain session, 2026-12-10)
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.PLORT_STATUE.get(),

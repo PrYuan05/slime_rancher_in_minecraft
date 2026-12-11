@@ -5753,6 +5753,10 @@ public final class StageCaptureHelper {
                 com.pryuan.mcslime.entity.slime.GordoSlimeEntity.tickUntilBurst(g);
             }
         });
+        if (STORY_RISE) {   // the portal coming up out of the dais, frame by frame, instead of the after shots
+            tickStoryRise(mc, server, n, local);
+            return;
+        }
         if (local == 1260) server.execute(() -> {   // after: the portals (risen ones too), with no Gordo in the way
             storyFlowState(server.overworld());
             storyFlowPortals(server.overworld());
@@ -5772,6 +5776,40 @@ public final class StageCaptureHelper {
     }
 
     private static volatile java.util.List<Object[]> storyFlowPortalShots = java.util.List.of();
+
+    /**
+     * MCSLIME_CAPTURE_RISE=1 (with MCSLIME_CAPTURE_FLOW=1, story_anchors; MCSLIME_CAPTURE_STORY_ONLY=13,8,10 for the
+     * Tabby, Ringtail and Saber): the hidden return portal under the station's Gordo, shot every 3 ticks from just
+     * before the burst until the beam stands (the rise is StoryPortalRisingBlockEntity.RISE_TICKS, the beam grows 30).
+     */
+    private static final boolean STORY_RISE = "1".equals(System.getenv("MCSLIME_CAPTURE_RISE"));
+    private static volatile double[] storyRiseCam = null;
+
+    private static void tickStoryRise(Minecraft mc, IntegratedServer server, String n, int local) {
+        if (local == 1150) server.execute(() -> {
+            storyRiseCam = null;
+            var lv = server.overworld();
+            var bb = storyFlowBox;
+            if (bb == null) return;
+            double sx = 0, sy = 0, sz = 0;
+            int k = 0;
+            for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 2, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 2, bb.maxZ() + 2)) {
+                if (lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be && be.isHidden()) {
+                    sx += p.getX(); sy += p.getY(); sz += p.getZ(); k++;
+                }
+            }
+            if (k == 0) { McSlimeMod.LOGGER.info("[StoryRise] {}: no hidden pad", storyName); return; }
+            double ax = sx / k + 0.5, ay = sy / k + 1.5, az = sz / k + 0.5;
+            storyRiseCam = storyFlowLook(lv, ax, ay, az, new double[]{4.0, 5.0, 6.0}, new double[]{2.4, 3.2, 1.8});
+            McSlimeMod.LOGGER.info("[StoryRise] {}: {} hidden pads round ({}, {}, {}) camera {}", storyName, k, (int) ax, (int) ay, (int) az, storyRiseCam != null);
+        });
+        double[] c = storyRiseCam;
+        if (local == 1160 && c != null) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        if (c != null && local >= 1188 && local <= 1272 && (local - 1188) % 3 == 0) {
+            grab(mc, n + storyName + String.format("_rise_%02d.png", (local - 1188) / 3));
+        }
+        if (local == 1300 && c != null) grab(mc, n + storyName + "_rise_end.png");
+    }
 
     /** Close shots of the station's visible portals (each 3 x 3's middle), taken after the burst. */
     private static void storyFlowPortals(ServerLevel lv) {

@@ -35,7 +35,12 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         public boolean show;
         public boolean big;
         public float time;
+        /** 0..1: how far the beam has grown since the pad rose out of its dais (1 for a pad that was always up). */
+        public float grow = 1.0F;
     }
+
+    /** Ticks for the beam to climb out of a newly risen pad to full height. */
+    static final float GROW_TICKS = 30.0F;
 
     @Override
     public RenderState createRenderState() {
@@ -63,6 +68,9 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         state.big = part == StoryPortalBlock.Part.CENTER;
         Level level = be.getLevel();
         state.time = level == null ? 0 : (level.getGameTime() % 24000L) + partialTick;
+        long risen = be.risenAt();
+        state.grow = level == null || risen == Long.MIN_VALUE ? 1.0F
+                : net.minecraft.util.Mth.clamp((level.getGameTime() - risen + partialTick) / GROW_TICKS, 0.0F, 1.0F);
     }
 
     @Override
@@ -71,9 +79,13 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         int light = LightCoordsUtil.lightCoordsWithEmission(s.lightCoords, 15);
         int overlay = OverlayTexture.NO_OVERLAY;
         float t = s.time;
-        float pulse = 0.85F + 0.15F * (float) Math.sin(t * 0.08);
+        float pulse0 = 0.85F + 0.15F * (float) Math.sin(t * 0.08);
+        // a newly risen pad: the halo flares as it lights, and the beam climbs out of the pad from the bottom up
+        float g = s.grow, rise = g * g * (3.0F - 2.0F * g);   // eased both ends: the beam visibly climbs
+        float pulse = g < 1.0F ? pulse0 * Math.min(1.0F, 0.25F + g * 3.0F) * (1.0F + 0.6F * (1.0F - g)) : pulse0;
         poseStack.pushPose();
         poseStack.translate(0.5, 1.0, 0.5);
+        if (g < 1.0F) poseStack.scale(1.0F, Math.max(0.02F, rise), 1.0F);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
             if (s.big) {
                 bigBeam(pose, vc, t, pulse, light, overlay);
