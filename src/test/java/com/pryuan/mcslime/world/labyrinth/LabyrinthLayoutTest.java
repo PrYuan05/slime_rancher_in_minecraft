@@ -255,6 +255,36 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
     @Test
+    void lavaDepthsAreOneCaveWithALavaRiver() {
+        // the great cave (old hub at 300,20): grey-purple rock, a lava river under a stone bridge, no black rock
+        Map<Mat, Integer> n = new EnumMap<>(Mat.class);
+        for (int x = 270; x <= 330; x++) for (int z = -10; z <= 50; z++) for (int y = 54; y < 92; y++) {
+            Mat m = s.at(x, y, z);
+            if (m != null) n.merge(m, 1, Integer::sum);
+        }
+        System.out.println("[labyrinth] lava depths cave: " + n);
+        int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
+        assertTrue(rock > 20_000, "the Lava Depths should be a rock cave: " + rock);
+        assertTrue(n.getOrDefault(Mat.LAVA, 0) > 150, "a lava river through the cave: " + n.getOrDefault(Mat.LAVA, 0));
+        for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock: " + black);
+        // the bridge to the north vault crosses the river at x 297-303
+        int deck = 0;
+        for (int x = 298; x <= 302; x++) for (int z = 0; z <= 20; z++) if (s.at(x, LabyrinthZone.LAVA.floor, z) == Mat.PALE && s.at(x, LabyrinthZone.LAVA.floor - 1, z) == Mat.LAVA) deck++;
+        assertTrue(deck >= 10, "a stone bridge over the lava river: " + deck);
+        // the two tunnels are rock, not masonry, away from their ends and doors
+        int pale = 0, tunnelRock = 0;
+        for (int z = 80; z <= 180; z++) for (int x = 290; x <= 310; x++) for (int y = 55; y < 90; y++) {
+            Mat m = s.at(x, y, z);
+            if (m == Mat.PALE || m == Mat.BRICK) pale++;
+            if (m == Mat.CAVE_ROCK || m == Mat.CAVE_ROCK_LIGHT) tunnelRock++;
+        }
+        assertTrue(tunnelRock > 20 * pale, "the arrival tunnel is a rock tunnel: rock " + tunnelRock + ", stone " + pale);
+        long lavaAnchors = layout.spawnAnchors().stream().filter(a -> a.zone() == LabyrinthZone.LAVA).count();
+        System.out.println("[labyrinth] Lava Depths anchors: " + lavaAnchors + " " + layout.spawnAnchors().stream()
+                .filter(a -> a.zone() == LabyrinthZone.LAVA).map(a -> a.room()).toList());
+    }
+
+    @Test
     void spawnAnchorsHaveFloorHeadroomAndTheirZonesSpecies() {
         List<SpawnAnchor> all = layout.spawnAnchors();
         assertTrue(all.size() >= 40, "anchors: " + all.size());
@@ -341,12 +371,12 @@ class LabyrinthLayoutTest {
             for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
                 Mat mat = s.at(x, y, z);
                 if (mat == null) continue;
-                if (mat == Mat.PALE || mat == Mat.BRICK) {
+                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT) {
                     // exposed stone faces only, as the eye sees them
                     if (s.at(x, y + 1, z) == null) stone.merge(m.zone(), 1, Integer::sum);
                     continue;
                 }
-                boolean veg = mat.plant() || mat == Mat.MOSS_CARPET || mat == Mat.BLACK_CRYSTAL || mat == Mat.CYPRESS;
+                boolean veg = (mat.plant() && mat != Mat.GLOW_F && mat != Mat.GLOW_C) || mat == Mat.MOSS_CARPET || mat == Mat.BLACK_CRYSTAL || mat == Mat.CYPRESS;
                 if (!veg) continue;
                 found.computeIfAbsent(m.zone(), k -> new java.util.EnumMap<>(Mat.class)).merge(mat, 1, Integer::sum);
                 example.putIfAbsent(mat, new int[]{x, y, z});
