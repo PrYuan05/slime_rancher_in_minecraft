@@ -8436,17 +8436,22 @@ public final class StageCaptureHelper {
                     for (int y = 1; y <= 3; y++) put.accept(new BlockPos(x, g - y, z), in ? b.apply("minecraft:water") : b.apply("labyrinth_indigo_brick"));
                     put.accept(new BlockPos(x, g - 4, z), b.apply("labyrinth_indigo_brick"));
                 }
+                // magenta coral floor (kept by the user); coral and anemone in three small clumps (no vanilla coral in the pool)
                 for (int x = 12; x <= 17; x++) for (int z = -1; z <= 1; z++) put.accept(new BlockPos(x, g - 4, z), b.apply("labyrinth_coral_block"));
                 var WL = com.pryuan.mcslime.block.LabyrinthCoralBlock.WATERLOGGED;
                 put.accept(new BlockPos(12, g - 3, -1), b.apply("labyrinth_coral").setValue(WL, true));
-                put.accept(new BlockPos(13, g - 3, 0), b.apply("labyrinth_coral_fan").setValue(WL, true));
-                put.accept(new BlockPos(14, g - 3, -1), b.apply("labyrinth_anemone").setValue(WL, true));
-                put.accept(new BlockPos(15, g - 3, 1), b.apply("labyrinth_coral").setValue(WL, true));
-                put.accept(new BlockPos(16, g - 3, -1), b.apply("minecraft:tube_coral"));
-                put.accept(new BlockPos(17, g - 3, 0), b.apply("minecraft:fire_coral_fan"));
-                put.accept(new BlockPos(16, g - 4, 1), b.apply("minecraft:tube_coral_block"));
+                put.accept(new BlockPos(13, g - 3, -1), b.apply("labyrinth_coral_fan").setValue(WL, true));
+                put.accept(new BlockPos(12, g - 3, 0), b.apply("labyrinth_anemone").setValue(WL, true));
+                put.accept(new BlockPos(17, g - 3, 0), b.apply("labyrinth_anemone").setValue(WL, true));
+                put.accept(new BlockPos(17, g - 3, 1), b.apply("labyrinth_coral").setValue(WL, true));
+                put.accept(new BlockPos(14, g - 3, 2), b.apply("labyrinth_coral").setValue(WL, true));
+                put.accept(new BlockPos(15, g - 3, 2), b.apply("labyrinth_anemone").setValue(WL, true));
+                put.accept(new BlockPos(14, g - 3, 3), b.apply("labyrinth_coral_fan").setValue(WL, true));
                 com.pryuan.mcslime.block.GiantLilyPadBlock.place(lv, new BlockPos(13, g, 2), com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_LILY_PAD.get(), 2);
                 put.accept(new BlockPos(17, g, 4), b.apply("minecraft:lily_pad"));
+                // shoot the pool in the waterways biome so the water has its teal colour and fog
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "fillbiome 10 " + (g - 6) + " -3 19 " + (g + 6) + " 7 mcslime:labyrinth_waterworks");
             });
             setCamera(server, 1.5, gy + 12.0, 19.0, 180.0F, 34.0F);
         } else if (t == 80) {
@@ -8474,11 +8479,14 @@ public final class StageCaptureHelper {
             setCamera(server, 14.5, gy + 6.0, 10.0, 180.0F, 48.0F);
         } else if (t == 272) {
             grab(mc, "l3_09_pool_top.png");
-            setCamera(server, 14.5, gy - 3.0, 4.6, 180.0F, 6.0F);
+            setCamera(server, 14.5, gy - 3.0, 5.5, 180.0F, 12.0F);
         } else if (t == 296) {
             grab(mc, "l3_10_pool_underwater.png");
+            setCamera(server, 19.5, gy + 1.5, 7.5, 135.0F, 40.0F);     // from the pool's edge, looking down at an angle
+        } else if (t == 320) {
+            grab(mc, "l3_11_pool_edge.png");
             setCamera(server, 1.5, gy + 12.0, 19.0, 180.0F, 34.0F);     // overview again: the first one races the chunk rebuild
-        } else if (t == 330) {
+        } else if (t == 354) {
             grab(mc, "l3_01_overview.png");
             mc.stop();
         }
