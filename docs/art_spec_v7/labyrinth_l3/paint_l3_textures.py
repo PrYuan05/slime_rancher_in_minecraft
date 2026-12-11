@@ -21,7 +21,11 @@
 - dream_canopy：紫色毛球樹冠（9:47）。2 一團團圓滾的絨毛。3 煙樹（smoke tree，Cotinus 的紫色絨毛花序）。4 oak_leaves（葉片簇＋透孔）。
 - dream_wisteria（＋_top）：垂掛的紫藤（9:33）。3 紫藤花序。4 weeping_vines（垂掛交叉植物）；_top 是接樹冠的葉簇。
 - labyrinth_coral_block、labyrinth_coral、labyrinth_coral_fan、labyrinth_anemone：水道的海底元素（7:48）。
-  3 粉紅軟珊瑚、扇珊瑚、青綠海葵。4 原版 tube_coral_block／brain_coral／fire_coral_fan 的結構換色重畫。
+  3 池底珊瑚塊照舊（使用者喜歡）。三種植物照 SR2 水道（影片 7:48 附近，39090 那格）重畫（使用者：「更像SR2」）：
+    labyrinth_coral＝桃色鹿角珊瑚（Acropora），一叢很多根短指、指尖奶油色、根部往紫紅；
+    labyrinth_coral_fan＝藍色圓瓣珊瑚（像萵苣珊瑚 Agaricia），一片片圓胖的瓣從底部放射；
+    labyrinth_anemone＝藍色管狀海綿（tube sponge），三根高低不同的圓管、頂端開口是深色。
+  4 原版 tube_coral_block（塊）；植物的剪影手排，不再套 brain_coral／fire_coral_fan 的骨架。
 - lava_plant、lava_plant_pot、lava_plant_soil：盆栽岩漿植物（11:23 的圖鑑）。1 會噴火的盆栽。
   2 葉片是發光的橘紅肉質葉，盆是紫灰玄武岩加一圈暖橘箍（岩漿區強調色）。3 蘆薈（肉質葉）、火鶴花的紅。4 potted cactus／flower_pot。
 - terrarium_glass：溫室的框玻璃（11:14）。1 溫室牆面。2 框（SR2 是銅，依用色規則改成主色紫灰）、玻璃半透明。3 維多利亞式溫室（Kew 的 Palm House）。
@@ -518,69 +522,99 @@ def _branches(seed, base, tips, spread=1.0):
     return to_img(np.maximum(idx, 0), pal, alpha)
 
 
-def coral_plant(seed=332):
-    """粉紅軟珊瑚（brain_coral 植物式）：2 px 粗的主幹往上分成 5 根枝，枝尖圓、亮一階。"""
-    pal = ramp('#EE7AB8', 6, 0.4, 14, 22)
-    idx = np.full((N, N), -1)
-    # (x, 起點 y, 終點 y, 每列的水平偏移)：手排，枝不互碰
-    branches = [(7, 15, 9, 0), (5, 10, 4, -0.4), (9, 10, 3, 0.3), (3, 12, 6, -0.3), (11, 12, 6, 0.45), (7, 9, 1, 0.0)]
-    for i, (x0, y0, y1, slope) in enumerate(branches):
-        for k, y in enumerate(range(y0, y1 - 1, -1)):
-            x = int(round(x0 + slope * k))
-            w = 2 if i == 0 or k < 2 else 1 if y > y1 + 1 else 2
-            for j in range(w):
-                if 0 <= x + j < N:
-                    idx[y, x + j] = 4 if j == 0 else 2
-        xt = int(round(x0 + slope * (y0 - y1)))
-        for j in range(2):
-            if 0 <= xt + j < N and y1 >= 1:
-                idx[y1 - 1, xt + j] = 5 if j == 0 else 4
-    for x in range(5, 11):                                     # 底下一點根部
-        idx[15, x] = 1 if idx[15, x] < 0 else idx[15, x]
+def _hex_pal(*hexes):
+    return [np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255 for h in hexes]
+
+
+def _rows_img(rows, pal):
+    """手排剪影：'.' 透明，0~5 是色階（暗→亮）。"""
+    idx = np.array([[-1 if c == '.' else int(c) for c in r] for r in rows])
+    assert idx.shape == (N, N), idx.shape
     alpha = np.where(idx >= 0, 255, 0).astype(np.uint8)
     return to_img(np.maximum(idx, 0), pal, alpha)
+
+
+# 桃色鹿角珊瑚：亮部往奶油黃、暗部往紫紅（hue shift），左上受光、每根指的右側暗一階。
+CORAL_PAL = _hex_pal('#7C3F66', '#A95A6E', '#D27F7A', '#EFA585', '#FFC9A2', '#FFE6C6')
+CORAL_ROWS = [
+    '................',
+    '....5..5.5..5...',
+    '.5..4.54.4.54.5.',
+    '.4.54.4..4.4..4.',
+    '5.4.4.4.44.4.45.',
+    '4.4.3.43.4.3.4..',
+    '.43.3.3..3.34..5',
+    '5.3..33.33.3..4.',
+    '43.3..3.3..3.43.',
+    '.33.3.3.3.3.33..',
+    '..3.2323.323.2..',
+    '...22.2322.22...',
+    '....2221212.....',
+    '.....11211......',
+    '......1101......',
+    '.....000000.....',
+]
+
+# 藍色圓瓣珊瑚與管狀海綿：同一個藍紫色相，海綿暗一階（和靛紫池壁、青綠水都接得上）。
+FAN_PAL = _hex_pal('#35287C', '#3E43A8', '#4F74D2', '#6E9DE8', '#98CAF2', '#C8EBF7')
+SPONGE_PAL = _hex_pal('#25195C', '#30308F', '#3B50BE', '#5277DC', '#74A8EC', '#A2D4F6')
+SPONGE_ROWS = [
+    '.....5444.......',
+    '.....4004.......',
+    '.....4113.......',
+    '.....4323.......',
+    '.....4322..544..',
+    '.5444.432..400..',
+    '.4004.432..413..',
+    '.4113.432..432..',
+    '.4322.432..432..',
+    '.4322.432..432..',
+    '.4321.432..421..',
+    '.4321.321..321..',
+    '.3321.321.3321..',
+    '..321.3211321...',
+    '..2211221121....',
+    '...111111100....',
+]
+
+
+def coral_plant(seed=332):
+    """SR2 水道的桃色鹿角珊瑚：一叢短指從根部放射，指尖奶油色。"""
+    return _rows_img(CORAL_ROWS, CORAL_PAL)
+
+
+def _seg(px, py, ax, ay, bx, by):
+    vx, vy = bx - ax, by - ay
+    t = np.clip(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy), 0, 1)
+    return np.hypot(px - (ax + t * vx), py - (ay + t * vy)), t
 
 
 def coral_fan(seed=333):
-    """fire_coral_fan 式的扇：從底部中心張開的半圓，放射肋＋兩道弧形肋，肋之間是半透的網（cutout 只留肋）。"""
-    pal = ramp('#E66BA8', 6, 0.4, 12, 22)
+    """SR2 水道的藍色圓瓣珊瑚：9 片圓胖的瓣從底部中間放射，後面的先畫；瓣的左側與瓣尖亮、右緣一條暗邊分開前後瓣。"""
+    X, Y = np.meshgrid(np.arange(N) + 0.5, np.arange(N) + 0.5)
     idx = np.full((N, N), -1)
-    for y in range(N):
-        for x in range(N):
-            dx, dy = x + 0.5 - 8, 15.5 - y
-            r = np.hypot(dx, dy)
-            a = np.degrees(np.arctan2(dx, dy))
-            if r > 9.6 or abs(a) > 75 or dy <= 0:
-                continue
-            rib = (abs(((a + 75) % 25) - 12.5) > 9.5) or abs(r - 5.5) < 0.6 or r > 8.6 or r < 2.2
-            net = (x + y) % 2 == 0 and r > 2.2
-            if rib:
-                idx[y, x] = 4 if (r > 8.6 and a < 0) else 3 if a < 10 else 2
-            elif net:
-                idx[y, x] = 1
+    ax, ay = 8.0, 15.0
+    petals = [((1.6, 6.0), 1.7), ((14.4, 6.0), 1.7), ((4.2, 2.8), 1.8), ((11.8, 2.8), 1.8),
+              ((2.4, 10.4), 1.6), ((13.6, 10.4), 1.6), ((8.0, 2.0), 1.9), ((5.6, 6.6), 1.7), ((10.4, 6.6), 1.7)]
+    for (tx, ty), r in petals:
+        vx, vy = tx - ax, ty - ay
+        d, t = _seg(X, Y, ax, ay, tx, ty)
+        rr = r * (0.55 + 0.45 * t)
+        inside = d <= rr
+        side = ((X - ax) * vy - (Y - ay) * vx) / np.hypot(vx, vy)
+        lv = 1.1 + 2.6 * t - np.clip(side, -1.5, 1.5) * 0.7
+        lv = np.where(np.hypot(X - tx, Y - ty) < r * 0.75, lv + 0.9, lv)
+        lv = np.clip(np.round(lv), 1, 5).astype(int)
+        lv = np.where(inside & (d > rr - 0.8) & (side > 0.2), np.minimum(lv, 1), lv)
+        idx = np.where(inside, lv, idx)
+    idx[15, :] = np.where(idx[15, :] >= 0, 0, -1)
     alpha = np.where(idx >= 0, 255, 0).astype(np.uint8)
-    return to_img(np.maximum(idx, 0), pal, alpha)
+    return to_img(np.maximum(idx, 0), FAN_PAL, alpha)
 
 
 def anemone(seed=334):
-    """青綠海葵：底部一團，上面一圈觸手，觸手尖粉色。"""
-    rng = np.random.default_rng(seed)
-    pal = ramp('#3DBFB0', 5, 0.36, 10, 20) + [ramp('#F28BC4', 3, 0.1)[2]]
-    idx = np.full((N, N), -1)
-    for y in range(11, 16):
-        for x in range(4, 12):
-            if abs(x + 0.5 - 8) <= 4 - (15 - y) * 0.3:
-                idx[y, x] = 1 if x > 8 else 2
-    for t in range(7):
-        x = 3 + 2 * t + rng.integers(0, 2)
-        h = rng.integers(5, 9)
-        for k in range(h):
-            yy = 11 - k
-            xx = x + (1 if k > h * 0.6 and x > 8 else -1 if k > h * 0.6 and x < 7 else 0)
-            if 0 <= xx < N:
-                idx[yy, xx] = 5 if k == h - 1 else 3 if k < h - 2 else 4
-    alpha = np.where(idx >= 0, 255, 0).astype(np.uint8)
-    return to_img(np.maximum(idx, 0), pal, alpha)
+    """SR2 水道的藍色管狀海綿（id 沿用 labyrinth_anemone）：三根高低不同的圓管，左亮右暗，頂端深色開口。"""
+    return _rows_img(SPONGE_ROWS, SPONGE_PAL)
 
 
 # ---------------------------------------------------------------- 盆栽岩漿植物
