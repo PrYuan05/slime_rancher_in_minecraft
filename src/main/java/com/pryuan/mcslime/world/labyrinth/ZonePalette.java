@@ -24,25 +24,29 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat;
 public record ZonePalette(Mat wall, Mat wallBack, Mat trim, Mat band, Mat floor, Mat floorAlt, Mat inlay, Mat light,
                           Mat ground, Mat groundAlt, Mat plant, Mat canopy, Mat liquid) {
 
+    /** Main colour (about 70%): the labyrinth's light lilac-grey brick on walls, pillars, floors and arches. */
+    public static final Mat MAIN = Mat.PALE;
+    /** Secondary (about 20%): the same hue one step darker, only on trims, plinths, arch rings and floor borders. */
+    public static final Mat SECOND = Mat.BRICK;
+
+    /**
+     * Two-tone architecture in every zone; the only per-zone colour is one accent (at most 10%) kept to lights, glow
+     * strips and the liquid itself: warm orange in the Lava Depths, teal in the Waterworks, pink everywhere else
+     * (Dream Land's, shared by the Sky, the Prisma Core and the Terrarium). Grass and leaves stay natural.
+     */
     public static ZonePalette of(LabyrinthZone z) {
         return switch (z) {
-            // cream-white weathered ruins with moss and green cypress (8:17, 10:06)
-            case SKY -> new ZonePalette(Mat.CALCITE, Mat.PALE, Mat.QUARTZ, Mat.BRONZE, Mat.PALE, Mat.CALCITE, Mat.GILDED,
-                    Mat.LIGHT, Mat.MOSS, Mat.RAINBOW_GRASS, Mat.SHORT_GRASS, Mat.LEAVES, Mat.WATER);
-            case CORE -> new ZonePalette(Mat.BRICK, Mat.DARK, Mat.PALE, Mat.BRONZE, Mat.BRICK, Mat.PALE, Mat.GILDED,
-                    Mat.LIGHT, Mat.PALE, Mat.BRICK, null, null, Mat.WATER);
-            // dark wine and purple-grey stone lit by lava (9:12, 9:16)
-            case LAVA -> new ZonePalette(Mat.NETHER_BRICK, Mat.DARK, Mat.BRICK, Mat.BRONZE, Mat.BRICK, Mat.BASALT, Mat.EMBER_DARK,
-                    Mat.LIGHT_WARM, Mat.EMBER_DARK, Mat.MAGMA, null, null, Mat.LAVA);
-            // indigo stone with teal water and big pipes (7:42, 7:48)
-            case WATER -> new ZonePalette(Mat.DARK, Mat.DARK, Mat.PALE, Mat.BRONZE, Mat.BRICK, Mat.DARK_PRISMARINE, Mat.PRISMARINE,
-                    Mat.SEA_LANTERN, Mat.MOSS, Mat.PRISMARINE, Mat.FERN, null, Mat.WATER);
-            // lilac ruins on magenta grass under pink sky (9:35, 9:47)
-            case DREAM -> new ZonePalette(Mat.PURPUR, Mat.DARK, Mat.QUARTZ, Mat.BRONZE, Mat.PALE, Mat.PURPUR, Mat.AMETHYST,
-                    Mat.LIGHT, Mat.RAINBOW_GRASS, Mat.MOSS, Mat.PETALS, Mat.CHERRY, Mat.WATER);
-            // mossy glass greenhouse (11:14)
-            case TERRARIUM -> new ZonePalette(Mat.MOSSY_BRICK, Mat.DARK, Mat.PALE, Mat.BRONZE, Mat.PALE, Mat.MOSS, Mat.GILDED,
-                    Mat.LIGHT_GREEN, Mat.MOSS, Mat.RAINBOW_GRASS, Mat.FERN, Mat.LEAVES, Mat.WATER);
+            case SKY -> zone(Mat.LIGHT, Mat.MOSS, Mat.MOSS, Mat.SHORT_GRASS, Mat.LEAVES, Mat.WATER);
+            case CORE -> zone(Mat.LIGHT, MAIN, MAIN, null, null, Mat.WATER);
+            case LAVA -> zone(Mat.LIGHT_WARM, SECOND, SECOND, null, null, Mat.LAVA);
+            case WATER -> zone(Mat.SEA_LANTERN, Mat.MOSS, Mat.MOSS, Mat.FERN, null, Mat.WATER);
+            case DREAM -> zone(Mat.LIGHT, Mat.RAINBOW_GRASS, Mat.RAINBOW_GRASS, Mat.PETALS, Mat.CHERRY, Mat.WATER);
+            case TERRARIUM -> zone(Mat.LIGHT, Mat.MOSS, Mat.MOSS, Mat.FERN, Mat.LEAVES, Mat.WATER);
         };
+    }
+
+    private static ZonePalette zone(Mat accent, Mat ground, Mat groundAlt, Mat plant, Mat canopy, Mat liquid) {
+        // wall, wallBack, floor and floorAlt are all MAIN: no checker or scatter on the paving, only the SECOND inlay line
+        return new ZonePalette(MAIN, MAIN, SECOND, SECOND, MAIN, MAIN, SECOND, accent, ground, groundAlt, plant, canopy, liquid);
     }
 }

@@ -390,31 +390,31 @@ public final class LabyrinthLayout {
             boolean frontN = Math.abs(angDiff(a, niche)) < 90, frontD = Math.abs(angDiff(a, door)) < 90;
             if (y < CORE_FLOOR) {
                 // inverted bowl foundation with ribs, a bronze band and a glowing keel spike
-                if (r < 3.2 && y < 33 && r <= (y - 21) / 12.0 * 3.2) return y < 24 ? Mat.LIGHT : Mat.DARK;
+                if (r < 3.2 && y < 33 && r <= (y - 21) / 12.0 * 3.2) return y < 24 ? Mat.LIGHT : Mat.PALE;
                 if (r > 35.5) return null;
                 double yb = CORE_FLOOR - 1 - 0.75 * Math.sqrt(Math.max(0, 36 * 36 - r * r));
                 if (y < yb) return null;
                 if (y - yb < 1.6) {
                     if (lateral(r, a, nearestSlot(a, 0, 30)) < 0.8) return Mat.PALE;
-                    if (y == 46 || y == 47) return Mat.BRONZE;
-                    return Mat.DARK;
+                    if (y == 46 || y == 47) return Mat.BRICK;
+                    return Mat.PALE;
                 }
-                return Mat.DARK;
+                return Mat.PALE;
             }
             if (y == CORE_FLOOR) {
                 if (r > 35.5) return null;
                 if (r > 27.5) {                    // terrace
                     if (r >= 34.5) return Mat.PALE;
-                    return lateral(r, a, nearestSlot(a, 0, 15)) < 0.5 ? Mat.PALE : Mat.BRICK;
+                    return lateral(r, a, nearestSlot(a, 0, 15)) < 0.5 ? Mat.PALE : Mat.PALE;
                 }
-                if (r >= 23 && tD <= 3.5 && frontD) return Mat.GILDED;   // door thresholds
-                if (r < 1.5) return Mat.GILDED;
-                if (r >= 11 && r < 12.2) return Mat.GILDED;
+                if (r >= 23 && tD <= 3.5 && frontD) return Mat.BRICK;   // door thresholds
+                if (r < 1.5) return Mat.BRICK;
+                if (r >= 11 && r < 12.2) return Mat.BRICK;
                 if (r >= 5.6 && r < 6.6) return Mat.PALE;
                 if (r < 11 && tN < 0.6 && frontN) return Mat.PALE;
                 if (r >= 12.2 && r < 24 && lateral(r, a, nearestSlot(a, 0, 36)) < 0.6) return Mat.PALE;
                 if (r >= 18 && r < 18.9) return Mat.PALE;
-                return Mat.BRICK;
+                return Mat.PALE;
             }
             int h = y - CORE_FLOOR;
             // terrace parapet and lamp posts
@@ -422,29 +422,29 @@ public final class LabyrinthLayout {
                 boolean gap = Math.abs(dz) <= 4.5 || Math.abs(dx) <= 4.5;
                 if (gap) return null;
                 boolean post = lateral(r, a, nearestSlot(a, 22.5, 45)) < 0.6;
-                if (post) return h <= 3 ? Mat.STEEL : h == 4 ? Mat.LANTERN : null;
+                if (post) return h <= 3 ? Mat.BRICK : h == 4 ? Mat.LANTERN : null;
                 return h == 1 ? Mat.PALE : h == 2 ? Mat.PSLAB : null;
             }
             // exterior buttresses at the pilaster angles, tapering upward
             if (r >= 27.0 && tP <= 1.0 && y <= 90) {
                 double depth = 3.2 - (y - 60) / 14.0;
-                if (r < 27.0 + depth) return y == 90 || y == 61 ? Mat.BRONZE : Mat.PALE;
+                if (r < 27.0 + depth) return y == 90 || y == 61 ? Mat.BRICK : Mat.PALE;
             }
             if (y <= CORE_WALL_TOP) {
                 // inside: pilasters and niche/door frames stand proud of the wall
                 if (r >= 22.8 && r < 24.5 && tP <= 1.0) {
-                    if (y == 91) return Mat.LIGHT_WARM;
-                    return y >= 92 ? Mat.BRONZE : Mat.PALE;
+                    if (y == 91) return Mat.LIGHT;
+                    return y >= 92 ? Mat.BRICK : Mat.PALE;
                 }
                 if (r >= 23.0 && r < 24.5 && frontN && tN <= 4.4) {
-                    if (tN > 3.0 && y <= 65) return y == 65 ? Mat.BRONZE : Mat.PALE;
+                    if (tN > 3.0 && y <= 65) return y == 65 ? Mat.BRICK : Mat.PALE;
                     double in = 65 + Math.sqrt(Math.max(0, 9 - tN * tN)) * 1.4, out = 65 + Math.sqrt(Math.max(0, 19.4 - tN * tN)) * 1.4;
-                    if (y >= in && y <= out && y > 65) return tN < 0.6 && y >= out - 1 ? Mat.BRONZE : Mat.PALE;
+                    if (y >= in && y <= out && y > 65) return tN < 0.6 && y >= out - 1 ? Mat.BRICK : Mat.PALE;
                 }
                 if (((r >= 23.0 && r < 24.5) || (r >= 27.0 && r < 28.5)) && frontD && tD <= 4.6) {
-                    if (tD > 3.5 && y <= 66) return y == 66 ? Mat.BRONZE : Mat.GILDED;
+                    if (tD > 3.5 && y <= 66) return y == 66 ? Mat.BRICK : Mat.BRICK;
                     double in = 66 + Math.sqrt(Math.max(0, 12.25 - tD * tD)) * 1.3, out = 66 + Math.sqrt(Math.max(0, 21.2 - tD * tD)) * 1.3;
-                    if (y >= in && y <= out && y > 66) return tD < 0.6 && y >= out - 1 ? Mat.BRONZE : Mat.GILDED;
+                    if (y >= in && y <= out && y > 66) return tD < 0.6 && y >= out - 1 ? Mat.BRICK : Mat.BRICK;
                 }
                 if (r < 24) return null;
                 if (r >= 27.5) return null;
@@ -466,13 +466,13 @@ public final class LabyrinthLayout {
                 double slot = nearestSlot(a, 0, 36);
                 double tW = lateral(r, a, slot), dW = Math.sqrt(tW * tW + (y - 82) * (y - 82));
                 if (Math.abs(angDiff(a, slot)) < 90 && dW < 2.6) return Mat.AIR;
-                if (Math.abs(angDiff(a, slot)) < 90 && dW < 3.6) return Mat.STEEL;
-                if (r < 25) return y == 60 ? Mat.PALE : (y == 72 || y == 88) ? Mat.BRONZE : Mat.BRICK;
-                if (r < 26.5) return Mat.DARK;
+                if (Math.abs(angDiff(a, slot)) < 90 && dW < 3.6) return Mat.BRICK;
+                if (r < 25) return y == 60 ? Mat.PALE : (y == 72 || y == 88) ? Mat.BRICK : Mat.PALE;
+                if (r < 26.5) return Mat.PALE;
                 if (y <= 61) return Mat.PALE;
-                if (y == 78) return Mat.BRONZE;
-                if (y == CORE_WALL_TOP) return Mat.STEEL;
-                return Mat.BRICK;
+                if (y == 78) return Mat.BRICK;
+                if (y == CORE_WALL_TOP) return Mat.BRICK;
+                return Mat.PALE;
             }
             // dome
             if (r >= 27.5) return null;
@@ -488,7 +488,7 @@ public final class LabyrinthLayout {
             if (y < hout) {
                 if (r < 3.5) return Mat.LIGHT;
                 if (rib) return Mat.PALE;
-                return y >= hout - 1.2 ? Mat.DARK : Mat.BRICK;
+                return y >= hout - 1.2 ? Mat.PALE : Mat.PALE;
             }
             return null;
         });
@@ -496,8 +496,8 @@ public final class LabyrinthLayout {
         add(CX - 5, 88, CZ - 5, CX + 5, 91, CZ + 5, (x, y, z) -> {
             int dx = x - CX, dz = z - CZ, m = Math.max(Math.abs(dx), Math.abs(dz));
             if (y == 91) {
-                if (m == 4) return Mat.BRONZE;
-                if (m < 4 && (dx == 0 || dz == 0)) return Mat.STEEL;
+                if (m == 4) return Mat.BRICK;
+                if (m < 4 && (dx == 0 || dz == 0)) return Mat.BRICK;
                 return null;
             }
             if (y == 90 && Math.abs(dx) == 4 && Math.abs(dz) == 4) return Mat.LANTERN_HANG;
@@ -595,7 +595,7 @@ public final class LabyrinthLayout {
                 int face = u <= 1 ? 0 : len;
                 if (galleryOpening(v, h)) {
                     double d = Math.sqrt(v * v + Math.max(0, h - 10) * Math.max(0, h - 10));
-                    if (u == face && h > 0 && ((av == 4 && h <= 10) || (h > 10 && d >= 3.6))) return Mat.GILDED;
+                    if (u == face && h > 0 && ((av == 4 && h <= 10) || (h > 10 && d >= 3.6))) return Mat.BRICK;
                 } else {
                     if (h == 16 || av == 7) return p.wallBack();
                     if (v == 0 && h == 15) return p.band();
@@ -628,8 +628,8 @@ public final class LabyrinthLayout {
                 if (av >= 5) {
                     int wo = Math.floorMod(u, 6) - 3;
                     double dw = Math.sqrt(wo * wo + (h - 6) * (h - 6));
-                    if (dw < 1.6) return Mat.AIR;
-                    if (dw < 2.3 && av == 5) return Mat.STEEL;
+                    if (dw < 1.6) return av == 5 ? Mat.AIR : p.trim();   // a blind round niche: no sky colour through the wall
+                    if (dw < 2.3 && av == 5) return Mat.BRICK;
                     if (av == 5) return h == 1 ? p.trim() : h == 6 ? p.band() : p.wall();
                     return p.wallBack();
                 }
@@ -690,15 +690,15 @@ public final class LabyrinthLayout {
                     if (v == 0) return p.trim();
                     return Math.floorMod(u, 8) == 0 ? p.inlay() : p.floor();
                 }
-                if (y == H - 1) return Mat.STEEL;
+                if (y == H - 1) return Mat.BRICK;
                 if (y == H - 2) return p.wallBack();
                 if (y > H && y <= H + 4) return Mat.AIR;
             }
             if (av == 4) {
-                if (y == H - 1 || y == H - 2) return Mat.STEEL;
+                if (y == H - 1 || y == H - 2) return Mat.BRICK;
                 if (y == H) return st ? stair(true, up, false) : p.trim();
                 boolean lamp = Math.floorMod(u, 16) == 8 && !nearStair && u > 2 && u < len - 2;
-                if (lamp && y > H && y <= H + 3) return Mat.STEEL;
+                if (lamp && y > H && y <= H + 3) return Mat.BRICK;
                 if (lamp && y == H + 4) return Mat.LANTERN;
                 if (y == H + 1 && !st && u > 1 && u < len - 1) return Mat.PSLAB;
             }
@@ -782,12 +782,12 @@ public final class LabyrinthLayout {
                     if (h >= wb - 2 && h <= wb + 2) {
                         int wo = Math.floorMod(lat, 8) - 4;
                         double d = Math.sqrt(wo * wo + (h - wb) * (h - wb));
-                        if (d < 2.2) return Mat.AIR;
-                        if (d < 3.1 && m == N - 2) return Mat.STEEL;
+                        if (d < 2.2) return m == N - 2 ? Mat.AIR : p.trim();   // blind round niche
+                        if (d < 3.1 && m == N - 2) return Mat.BRICK;
                     }
                     if (m == N - 2) return h == 1 ? p.trim() : (h == b1 || h == b2) ? p.band() : p.wall();
                     if (h == b1 || h == b2) return p.band();
-                    return h == wallH ? Mat.STEEL : p.wallBack();
+                    return h == wallH ? Mat.BRICK : p.wallBack();
                 }
                 if (m == N - 3) {
                     if ((adu == N - 3 && av == N - 3) || Math.floorMod(lat, 8) == 0) {
@@ -801,7 +801,7 @@ public final class LabyrinthLayout {
                 }
                 if (h >= wallH - 1 && N >= 12) {
                     if (h == wallH && m == 4) return p.band();
-                    if (h == wallH && m < 4 && (du == 0 || v == 0)) return m == 0 ? p.light() : Mat.STEEL;
+                    if (h == wallH && m < 4 && (du == 0 || v == 0)) return m == 0 ? p.light() : Mat.BRICK;
                     if (h == wallH - 1 && adu == 4 && av == 4) return Mat.LANTERN_HANG;
                 }
                 return null;
@@ -844,7 +844,7 @@ public final class LabyrinthLayout {
                         yield null;
                     }
                     if (h == 0 || h == -1) yield Mat.LAVA;
-                    if (h == -2) yield Mat.EMBER_DARK;
+                    if (h == -2) yield Mat.BRICK;
                     yield null;
                 }
                 if (r >= 12.5 && r < 13.5 && h == 1 && adu > 2 && av > 2) yield Mat.PSLAB;
@@ -856,7 +856,7 @@ public final class LabyrinthLayout {
                 if (m > N - 3) yield null;
                 // bronze pipes along the side walls
                 double dp = Math.sqrt((av - (N - 5)) * (av - (N - 5)) + (h - 12) * (h - 12));
-                if (dp <= 1.5 && m <= N - 3) yield Math.floorMod(du, 6) == 0 ? Mat.STEEL : p.band();
+                if (dp <= 1.5 && m <= N - 3) yield Math.floorMod(du, 6) == 0 ? Mat.BRICK : p.band();
                 // two raised channels along u
                 int tv = Math.abs(av - 9);
                 if (adu <= N - 6) {
@@ -886,7 +886,7 @@ public final class LabyrinthLayout {
                     if (h < 0 || h > wallH) continue;
                     if (h == 0 || h == wallH) yield p.band();
                     if (du == cu && v == cv) yield sx == sz ? Mat.WATER : Mat.LAVA;
-                    yield Math.floorMod(h, 4) == 2 ? Mat.GLASS : Math.floorMod(h, 4) == 0 ? Mat.STEEL : p.band();
+                    yield Math.floorMod(h, 4) == 2 ? Mat.GLASS : Math.floorMod(h, 4) == 0 ? Mat.BRICK : p.band();
                 }
                 yield null;
             }
@@ -909,7 +909,7 @@ public final class LabyrinthLayout {
                 if (adu <= 4) {
                     if (h == 0) yield Mat.AIR;
                     if (h == -1 || h == -2) yield Mat.LAVA;
-                    if (h == -3) yield Mat.EMBER_DARK;
+                    if (h == -3) yield Mat.BRICK;
                 }
                 if (adu == 5 && h == 0) yield p.trim();
                 if (adu == 5 && h == 1 && av > 3 && av < N - 3) yield Mat.PSLAB;
@@ -1020,7 +1020,7 @@ public final class LabyrinthLayout {
                 if (dx == 0 || dz == 0) return p.inlay();
                 return Math.floorMod(dx + dz, 2) == 0 ? p.floor() : p.floorAlt();
             }
-            if (h == -1) return Mat.STEEL;
+            if (h == -1) return Mat.BRICK;
             if (h < -1) {
                 int reach = N + h + 1;
                 if (m > reach) return null;
@@ -1062,7 +1062,7 @@ public final class LabyrinthLayout {
             }
             if (!inside) return null;
             if (layer == 1) return p.wallBack();
-            if ((av == 2 && h <= dh + 1) || (av <= 1 && h == dh + 1)) return Mat.GILDED;
+            if ((av == 2 && h <= dh + 1) || (av <= 1 && h == dh + 1)) return Mat.BRICK;
             if (v == 0 && h == dh + 2) return p.band();
             if (!enclosed && av == 4) return h == dh + 6 ? p.band() : p.trim();
             if (h == 1) return p.trim();
@@ -1347,6 +1347,7 @@ public final class LabyrinthLayout {
     // ------------------------------------------------------------------ mechanism rooms
 
     private void roomAt(LabyrinthZone zn, Frame f, int uc, int side, int F, RoomKind kind) {
+        final Mat ACCENT = ZonePalette.of(zn).light();
         int vMin = side > 0 ? ROOM_V - 15 : -(ROOM_V + 13), vMax = side > 0 ? ROOM_V + 13 : -(ROOM_V - 15);
         Dir toBack = f.alongV(side);
         local(f, uc - 9, uc + 9, vMin, vMax, F - 4, F + 12, (u, v, y) -> {
@@ -1355,21 +1356,21 @@ public final class LabyrinthLayout {
             if (q >= -15 && q <= -9 && ap <= 3) {
                 if ((ap <= 1 && h >= 1 && h <= 4) || (ap == 0 && h == 5)) return Mat.AIR;
                 if (h == 0 && ap <= 1) return Mat.PALE;
-                if (q == -13 && ((ap == 2 && h >= 1 && h <= 5) || (ap <= 1 && h == 6))) return ap == 0 ? Mat.BRONZE : Mat.GILDED;
+                if (q == -13 && ((ap == 2 && h >= 1 && h <= 5) || (ap <= 1 && h == 6))) return ap == 0 ? Mat.BRICK : Mat.BRICK;
                 if (q >= -11) {
-                    if (h >= 0 && h <= 6 && ap >= 2) return ap == 2 ? (h == 0 ? Mat.PALE : Mat.BRICK) : Mat.DARK;
-                    if (h == 6 || h == 7) return h == 6 ? Mat.BRICK : Mat.DARK;
-                    if (h == -1) return Mat.DARK;
+                    if (h >= 0 && h <= 6 && ap >= 2) return ap == 2 ? (h == 0 ? Mat.PALE : Mat.PALE) : Mat.PALE;
+                    if (h == 6 || h == 7) return h == 6 ? Mat.PALE : Mat.PALE;
+                    if (h == -1) return Mat.PALE;
                 }
                 return null;
             }
             boolean alcove = kind == RoomKind.BEAM && q >= 7 && q <= 12 && ap <= 3;
             if (alcove && q >= 9) {
-                if (h == 0) return ap <= 2 && q <= 11 ? Mat.GILDED : Mat.DARK;
-                if (h < 0) return h >= -2 ? Mat.DARK : null;
+                if (h == 0) return ap <= 2 && q <= 11 ? Mat.BRICK : Mat.PALE;
+                if (h < 0) return h >= -2 ? Mat.PALE : null;
                 if (ap <= 2 && q <= 11 && h <= 5) return null;
-                if (h == 6 && ap <= 2 && q <= 11) return ap == 0 && q == 10 ? Mat.LIGHT : Mat.BRICK;
-                if (h <= 7) return ap == 3 || q == 12 ? Mat.DARK : Mat.BRICK;
+                if (h == 6 && ap <= 2 && q <= 11) return ap == 0 && q == 10 ? ACCENT : Mat.PALE;
+                if (h <= 7) return ap == 3 || q == 12 ? Mat.PALE : Mat.PALE;
                 return null;
             }
             if ((ap == 9 && aq <= 9) || (aq == 9 && ap <= 9)) {
@@ -1377,44 +1378,43 @@ public final class LabyrinthLayout {
                 if (alcove) return null;
                 if (h < 0 || h > 11) return null;
                 Dir in = ap == 9 && aq != 9 ? f.alongU(p > 0 ? -1 : 1) : f.alongV(-side * (q > 0 ? 1 : -1));
-                if (h == 11) return ap == 9 && aq == 9 ? Mat.BRONZE : stair(true, in, true);
+                if (h == 11) return ap == 9 && aq == 9 ? Mat.BRICK : stair(true, in, true);
                 int along = ap == 9 ? q : p;
                 boolean pil = (ap == 9 && aq == 9) || Math.floorMod(along, 4) == 0;
-                if (pil) return h == 0 ? Mat.DARK : h == 10 ? Mat.BRONZE : Mat.PALE;
+                if (pil) return h == 0 ? Mat.PALE : h == 10 ? Mat.BRICK : Mat.PALE;
                 if (h == 0) return Mat.PALE;
                 if (h == 1) return stair(false, in, false);
                 return null;
             }
             if (ap > 8 || q < -8 || q > 8) return null;
             if (h == 12) return (ap == 8 || aq == 8) ? Mat.PSLAB : null;
-            if (h < 0) return h >= -3 && ap <= 8 + h && aq <= 8 + h ? Mat.DARK : null;
+            if (h < 0) return h >= -3 && ap <= 8 + h && aq <= 8 + h ? Mat.PALE : null;
             boolean wall = ap >= 7 || aq >= 7;
             if (h == 0) {
-                if (wall) return Mat.DARK;
-                if (ap == 6 || aq == 6) return Mat.GILDED;
-                Mat floor = (p + q) % 2 == 0 ? Mat.PALE : Mat.BRICK;
-                if (zn == LabyrinthZone.LAVA && (p + q) % 2 != 0) floor = Mat.EMBER_DARK;
-                if (zn == LabyrinthZone.TERRARIUM && kind == RoomKind.TREASURE && (p + q) % 2 != 0) floor = Mat.MOSS;
+                if (wall) return Mat.PALE;
+                if (ap == 6 || aq == 6) return Mat.BRICK;
+                Mat floor = Mat.PALE;
+                    if (zn == LabyrinthZone.TERRARIUM && kind == RoomKind.TREASURE && (p + q) % 2 != 0) floor = Mat.MOSS;
                 if (zn == LabyrinthZone.WATER && kind == RoomKind.TREASURE && Math.max(ap, Math.abs(q - 1)) == 5 && ap > 1) floor = Mat.WATER;
                 return floor;
             }
-            if (h == 11) return (ap == 8 || aq == 8) ? Mat.STEEL : Mat.DARK;
+            if (h == 11) return (ap == 8 || aq == 8) ? Mat.BRICK : Mat.PALE;
             if (h == 10) {
-                if (wall) return Mat.DARK;
-                if (Math.floorMod(p, 4) == 0 && Math.floorMod(q, 4) == 0 && ap <= 4 && aq <= 4) return Mat.LIGHT;
-                return (Math.floorMod(p, 4) == 0 || Math.floorMod(q, 4) == 0) ? Mat.PALE : Mat.BRICK;
+                if (wall) return Mat.PALE;
+                if (Math.floorMod(p, 4) == 0 && Math.floorMod(q, 4) == 0 && ap <= 4 && aq <= 4) return ACCENT;
+                return (Math.floorMod(p, 4) == 0 || Math.floorMod(q, 4) == 0) ? Mat.PALE : Mat.PALE;
             }
             if (h > 11) return null;
             if (wall) {
                 // door in the near wall
                 if (q <= -7 && ((ap <= 1 && h <= 4) || (ap == 0 && h == 5))) return Mat.AIR;
-                if (q == -7 && ((ap == 2 && h <= 5) || (ap <= 1 && h == 6))) return ap == 0 && h == 6 ? Mat.BRONZE : Mat.GILDED;
+                if (q == -7 && ((ap == 2 && h <= 5) || (ap <= 1 && h == 6))) return ap == 0 && h == 6 ? Mat.BRICK : Mat.BRICK;
                 if (alcove && q <= 8 && ap <= 1 && h <= 3) return Mat.AIR;
-                if (alcove && q == 7 && ((ap == 2 && h <= 4) || (ap <= 1 && h == 4))) return Mat.GILDED;
-                if (ap == 7 || aq == 7) return h == 1 ? Mat.PALE : h == 5 ? Mat.BRONZE : Mat.BRICK;
-                return Mat.DARK;
+                if (alcove && q == 7 && ((ap == 2 && h <= 4) || (ap <= 1 && h == 4))) return Mat.BRICK;
+                if (ap == 7 || aq == 7) return h == 1 ? Mat.PALE : h == 5 ? Mat.BRICK : Mat.PALE;
+                return Mat.PALE;
             }
-            if (ap == 6 && aq == 6) return h == 5 ? Mat.BRONZE : Mat.PALE;
+            if (ap == 6 && aq == 6) return h == 5 ? Mat.BRICK : Mat.PALE;
             if (ap == 6 || aq == 6) {
                 if (q == -6 && ap <= 1) return null;
                 if (alcove && q == 6 && ap <= 1 && h <= 3) return null;
@@ -1431,7 +1431,7 @@ public final class LabyrinthLayout {
                     if (h == 1 && ((p == 0 && q == 2) || (ap == 4 && q == 3))) return Mat.PALE;
                     if (zn == LabyrinthZone.DREAM && h <= 2 && ap >= 4 && ap <= 5 && aq >= 4 && aq <= 5 && q < 3) return Mat.CLOUD;
                     if (zn == LabyrinthZone.TERRARIUM && h <= 2 && ap == 5 && aq == 5) return Mat.LEAVES;
-                    if (zn == LabyrinthZone.LAVA && h <= 3 && ap == 5 && q == -4) return h == 3 ? Mat.LIGHT_WARM : Mat.BASALT;
+                    if (zn == LabyrinthZone.LAVA && h <= 3 && ap == 5 && q == -4) return h == 3 ? ACCENT : Mat.BRICK;
                 }
             }
             return null;
@@ -1497,25 +1497,25 @@ public final class LabyrinthLayout {
             if (h < 0) {
                 double reach = 25 + h * 1.2;
                 if (rr > reach) return null;
-                return h == -2 && rr > reach - 1 ? Mat.BRONZE : Mat.DARK;
+                return h == -2 && rr > reach - 1 ? Mat.BRICK : Mat.PALE;
             }
             double a = angle(du, v);
             if (h == 0) {
                 if (rr > 25) return null;
                 if (rr >= 23) return Mat.PALE;
-                if (Math.abs(v) <= 1 || Math.abs(du) <= 1 || (rr >= 13 && rr < 14.6)) return rr < 1.5 ? Mat.GILDED : Mat.PALE;
+                if (Math.abs(v) <= 1 || Math.abs(du) <= 1 || (rr >= 13 && rr < 14.6)) return rr < 1.5 ? Mat.BRICK : Mat.PALE;
                 return hash(du, 2, v) < 0.35 ? Mat.MOSS : Mat.RAINBOW_GRASS;
             }
             // stone base ring
-            if (h <= 4 && rr >= 23 && rr < 25) return h == 4 || h == 1 ? Mat.PALE : Mat.BRICK;
+            if (h <= 4 && rr >= 23 && rr < 25) return h == 4 || h == 1 ? Mat.PALE : Mat.PALE;
             double hs = h * DOME_SQUASH, s = Math.sqrt(rr * rr + hs * hs);
             if (h > 4 && s >= 23 && s < 24.5) {
                 double el = Math.toDegrees(Math.asin(Math.min(1, hs / s)));
                 boolean meridian = lateral(rr, a, nearestSlot(a, 0, 30)) < 0.7;
                 boolean parallel = Math.abs(el - 30) * Math.PI / 180 * s < 0.7 || Math.abs(el - 60) * Math.PI / 180 * s < 0.7;
-                if (hs >= 22.5) return hs >= 23.2 ? Mat.LIGHT_GREEN : Mat.STEEL;
-                if (meridian && parallel) return Mat.LIGHT_GREEN;
-                if (meridian || parallel) return Mat.STEEL;
+                if (hs >= 22.5) return hs >= 23.2 ? Mat.LIGHT : Mat.BRICK;
+                if (meridian && parallel) return Mat.LIGHT;
+                if (meridian || parallel) return Mat.BRICK;
                 double n = noise2(a / 9.0, h / 4.0, 21);
                 if (n > 0.42 + h / 55.0) return hash(du, h, v) < 0.3 ? Mat.FLOWER_LEAVES : Mat.LEAVES;
                 return Mat.GLASS;
@@ -1528,7 +1528,7 @@ public final class LabyrinthLayout {
             // central tree
             if (du >= -1 && du <= 0 && v >= -1 && v <= 0 && h <= 17) return Mat.LOG;
             double ct = Math.sqrt(du * du + v * v + (h - 19) * (h - 19) * 1.8);
-            if (ct < 8 + 1.2 * noise2(du / 3.0 + h, v / 3.0, 23)) return hash(du, h, v) < 0.22 ? Mat.FLOWER_LEAVES : hash(du, h + 1, v) < 0.04 ? Mat.LIGHT_GREEN : Mat.LEAVES;
+            if (ct < 8 + 1.2 * noise2(du / 3.0 + h, v / 3.0, 23)) return hash(du, h, v) < 0.22 ? Mat.FLOWER_LEAVES : hash(du, h + 1, v) < 0.04 ? Mat.LIGHT : Mat.LEAVES;
             if (h == 1 && rr < 3 && rr > 1.2 && hash(du, 4, v) < 0.5) return Mat.LOG;
             boolean path = Math.abs(v) <= 1 || Math.abs(du) <= 1 || (rr >= 13 && rr < 14.6);
             if (!path && h >= 1 && h <= 3) {

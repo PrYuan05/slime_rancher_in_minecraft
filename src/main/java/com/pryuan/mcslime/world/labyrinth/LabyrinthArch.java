@@ -51,7 +51,7 @@ public final class LabyrinthArch {
     private static List<Part> build() {
         List<Part> out = new ArrayList<>();
         LabyrinthLayout layout = LabyrinthLayout.get();
-        ArchKit.Palette temple = ArchKit.labyrinth();
+        ArchKit.Palette temple = ArchKit.labyrinthTwoTone();
         for (LabyrinthLayout.BridgeGate g : layout.bridgeGates()) {
             Direction front = toward(g.front());
             int x = g.x(), y = g.y(), z = g.z();

@@ -327,7 +327,7 @@ class LabyrinthLayoutTest {
         int cx = LabyrinthLayout.CX, cz = LabyrinthLayout.CZ;
         int top = 60;
         while (s.at(cx, top, cz) == null || s.at(cx, top, cz) == Mat.CHAIN || s.at(cx, top, cz) == Mat.LIGHT && top < 95
-                || s.at(cx, top, cz) == Mat.STEEL && top < 95) top++;
+                || s.at(cx, top, cz) == Mat.BRICK && top < 95) top++;   // the hanging lamp and its secondary-tone collar
         assertTrue(top >= 108 && top <= 112, "core crown should be ~Y109, was " + top);
         for (int[] d : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
             int r = 0;
