@@ -6,6 +6,8 @@ import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.block.LightSourceBlock;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.block.PlortStatueBlock;
+import com.pryuan.mcslime.block.PlortStatueBlockEntity;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity;
 import com.pryuan.mcslime.block.TreasurePodBlock;
@@ -171,6 +173,16 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.SLAB_TOP, slab.setValue(SlabBlock.TYPE, SlabType.TOP));
         m.put(Mat.PSLAB, pslab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         m.put(Mat.PSLAB_TOP, pslab.setValue(SlabBlock.TYPE, SlabType.TOP));
+        // L1 zone palettes: vanilla stand-ins until L3's labyrinth bricks
+        m.put(Mat.NETHER_BRICK, Blocks.NETHER_BRICKS.defaultBlockState());
+        m.put(Mat.MAGMA, Blocks.MAGMA_BLOCK.defaultBlockState());
+        m.put(Mat.PURPUR, Blocks.PURPUR_BLOCK.defaultBlockState());
+        m.put(Mat.CALCITE, Blocks.CALCITE.defaultBlockState());
+        m.put(Mat.QUARTZ, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        m.put(Mat.MOSSY_BRICK, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        m.put(Mat.PRISMARINE, Blocks.PRISMARINE_BRICKS.defaultBlockState());
+        m.put(Mat.DARK_PRISMARINE, Blocks.DARK_PRISMARINE.defaultBlockState());
+        m.put(Mat.SEA_LANTERN, Blocks.SEA_LANTERN.defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -242,6 +254,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case HARMONIZER -> harmonizer(m.id()).defaultBlockState();
             case CONDUIT -> McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState();
             case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
+            case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()));
         };
         level.setBlock(pos, st, 2);
         // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
@@ -254,6 +267,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             door.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
         }
         else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
+        else if (be instanceof PlortStatueBlockEntity statue) {
+            // data: species|part|part1,part2,...
+            String[] d = m.data().split("\\|", -1);
+            statue.configure(d[0], m.id(), d.length > 1 ? d[1] : d[0],
+                    d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
+        }
         if (be != null) be.setChanged();
     }
 

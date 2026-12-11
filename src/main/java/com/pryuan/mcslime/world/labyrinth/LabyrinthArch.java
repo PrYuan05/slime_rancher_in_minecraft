@@ -4,7 +4,6 @@ import com.pryuan.mcslime.world.archkit.ArchKit;
 import com.pryuan.mcslime.world.archkit.ArchSink;
 import com.pryuan.mcslime.world.archkit.ClipSink;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 
@@ -17,13 +16,11 @@ import java.util.function.Consumer;
  * skeleton the puzzles and tests rely on; these parts dress it during decoration, crisp (no weathering), with
  * undersides closed by keels and corbels since everything floats:
  * <ul>
- *   <li>Zone galleries become the 3-layer labyrinth_corridor_module, in the zone's genealogy palette: industrial
- *       Waterworks (water channels, blue glass) and Lava Depths (orange glass, shroomlight), eco Terrarium (lime) and
- *       pastel Dream Land (pink).</li>
- *   <li>Impossible Sky: a gilded temple arch_gate over each bridge every 32 blocks; a temple pillar on every
- *       floating fragment that had a column stump.</li>
- *   <li>Terrarium and Dream Land: two mini ecodome_shells on islets beside each gallery.</li>
+ *   <li>a gilded temple arch_gate over each bridge's level stretches every 32 blocks
+ *       ({@link LabyrinthLayout#bridgeGates()});</li>
+ *   <li>a temple pillar on every floating fragment that had a column stump.</li>
  * </ul>
+ * (The zone corridors and halls are the layout's own room modules since L1; L4-L8 dress each zone.)
  */
 public final class LabyrinthArch {
     private LabyrinthArch() {}
@@ -42,23 +39,6 @@ public final class LabyrinthArch {
         };
     }
 
-    static ArchKit.Palette paletteFor(Zone zn) {
-        return switch (zn) {
-            case LAVA -> ArchKit.lavaworks();
-            case WATER -> ArchKit.waterworks();
-            case DREAM -> ArchKit.dreamland();
-            case TERRARIUM -> ArchKit.terrarium();
-        };
-    }
-
-    /** Last gallery slice the corridor module covers: it stops at the hub's outer facade (or short of the dome). */
-    static int corridorEnd(Zone zn) {
-        return zn == Zone.TERRARIUM ? zn.hubU - 28 : zn.hubU - 25;
-    }
-
-    /** Ecodome centres (u, v) beside the Terrarium and Dream Land galleries. */
-    static final int[][] DOMES = {{226, -34}, {226, 34}};
-
     static List<Part> parts() {
         List<Part> p = parts;
         if (p != null) return p;
@@ -68,39 +48,20 @@ public final class LabyrinthArch {
         }
     }
 
-    private static Part box(LabyrinthLayout.Frame f, int u0, int u1, int v0, int v1, Consumer<ArchSink> build) {
-        int xa = f.x(u0, v0), xb = f.x(u1, v1), za = f.z(u0, v0), zb = f.z(u1, v1);
-        return new Part(Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), build);
-    }
-
     private static List<Part> build() {
         List<Part> out = new ArrayList<>();
         LabyrinthLayout layout = LabyrinthLayout.get();
         ArchKit.Palette temple = ArchKit.labyrinth();
-        for (Zone zn : Zone.values()) {
-            LabyrinthLayout.Frame f = zn.frame();
-            Direction front = toward(zn.dir.opposite());
-            ArchKit.Palette pal = paletteFor(zn);
-            // the gallery as a corridor module from the bridge's end to the hub
-            int u0 = LabyrinthLayout.GALLERY_START, len = corridorEnd(zn) - u0;
-            int gx = f.x(u0, 0), gz = f.z(u0, 0), F = zn.floor;
-            out.add(box(f, u0 - 1, u0 + len + 1, -12, 12,
-                    s -> ArchKit.corridor(new ArchKit.Frame(s, gx, F, gz, front), pal, len, false, 300 + zn.ordinal())));
-            // temple gates over the bridge
-            for (int u = LabyrinthLayout.BRIDGE_START; u < LabyrinthLayout.GALLERY_START; u++) {
-                if (!LabyrinthLayout.bridgeGateAt(zn, u)) continue;
-                int x = f.x(u, 0), z = f.z(u, 0), y = LabyrinthLayout.bridgeSurface(zn, u) + 1;
-                long salt = 400 + zn.ordinal() * 37L + u;
-                out.add(box(f, u - 2, u + 6, -10, 10, s -> ArchKit.archGate(new ArchKit.Frame(s, x, y, z, front), temple, salt)));
-            }
-            // eco-domes on islets beside the Terrarium and Dream Land galleries
-            if (zn == Zone.TERRARIUM || zn == Zone.DREAM) {
-                for (int[] d : DOMES) {
-                    int x = f.x(d[0], d[1]), z = f.z(d[0], d[1]);
-                    long salt = 500 + zn.ordinal() * 11L + d[1];
-                    out.add(new Part(x - 16, z - 16, x + 16, z + 16, s -> ArchKit.ecodome(s, x, F + 1, z, pal, salt)));
-                }
-            }
+        for (LabyrinthLayout.BridgeGate g : layout.bridgeGates()) {
+            Direction front = toward(g.front());
+            int x = g.x(), y = g.y(), z = g.z();
+            // the gate's box runs from 2 behind its front to 6 beyond, 10 to each side
+            int ax = -front.getStepX(), az = -front.getStepZ(), sx = -az, sz = ax;
+            int[] xs = {x - 2 * ax - 10 * sx, x + 6 * ax - 10 * sx, x - 2 * ax + 10 * sx, x + 6 * ax + 10 * sx};
+            int[] zs = {z - 2 * az - 10 * sz, z + 6 * az - 10 * sz, z - 2 * az + 10 * sz, z + 6 * az + 10 * sz};
+            int x0 = Math.min(Math.min(xs[0], xs[1]), Math.min(xs[2], xs[3])), x1 = Math.max(Math.max(xs[0], xs[1]), Math.max(xs[2], xs[3]));
+            int z0 = Math.min(Math.min(zs[0], zs[1]), Math.min(zs[2], zs[3])), z1 = Math.max(Math.max(zs[0], zs[1]), Math.max(zs[2], zs[3]));
+            out.add(new Part(x0, z0, x1, z1, s -> ArchKit.archGate(new ArchKit.Frame(s, x, y, z, front), temple, g.salt())));
         }
         // a temple pillar on each floating fragment that had a column stump
         for (int[] fr : layout.fragments()) {
