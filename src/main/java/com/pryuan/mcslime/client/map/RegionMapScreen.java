@@ -273,8 +273,12 @@ public class RegionMapScreen extends Screen {
             icon(gui, PORTAL, mapX(LabyrinthLayout.WATER_ENTRY[0]), mapZ(LabyrinthLayout.WATER_ENTRY[2]));
         } else {
             icon(gui, RANCH, mapX(0), mapZ(0));
-            for (PortalNetwork.ShortcutSite s : PortalNetwork.SHORTCUT_SITES)
-                if (flags.contains(s.pad().unlockFlag()) && shown(s.x(), s.z())) icon(gui, PORTAL, mapX(s.x()), mapZ(s.z()));
+            // the switch portals' far ends (#79 dropped the old SHORTCUT_SITES list; the Gordo return pads are placed
+            // by the story anchors at runtime, so the map shows the fixed arrival pads once their switch is on)
+            if (flags.contains(PortalNetwork.SWITCH_EMBER) && shown(PortalNetwork.EMBER_ARRIVAL.getX(), PortalNetwork.EMBER_ARRIVAL.getZ()))
+                icon(gui, PORTAL, mapX(PortalNetwork.EMBER_ARRIVAL.getX()), mapZ(PortalNetwork.EMBER_ARRIVAL.getZ()));
+            if (flags.contains(PortalNetwork.SWITCH_STARLIGHT) && shown(PortalNetwork.STARLIGHT_ARRIVAL.getX(), PortalNetwork.STARLIGHT_ARRIVAL.getZ()))
+                icon(gui, PORTAL, mapX(PortalNetwork.STARLIGHT_ARRIVAL.getX()), mapZ(PortalNetwork.STARLIGHT_ARRIVAL.getZ()));
             if (zoom >= fitZoom() * 4) {   // the plateau pads sit close together: only once zoomed in on the ranch
                 for (PortalNetwork.Pad pad : PortalNetwork.PLATEAU_PADS) {
                     if (!pad.unlockFlag().isEmpty() && !flags.contains(pad.unlockFlag())) continue;
