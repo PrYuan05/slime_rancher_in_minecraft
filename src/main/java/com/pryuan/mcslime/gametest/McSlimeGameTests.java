@@ -104,6 +104,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FIVE_HARMONIZERS_PURIFICATION =
             TEST_FUNCTIONS.register("five_harmonizers_purification_battle", () -> McSlimeGameTests::testFiveHarmonizersPurificationBattle);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_SPAWNER_TWO_MINUTES =
+            TEST_FUNCTIONS.register("labyrinth_spawner_two_minutes", () -> LabyrinthSpawnGameTests::spawnerTwoMinutes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_SHADOW_DARK_ONLY =
+            TEST_FUNCTIONS.register("labyrinth_shadow_dark_only", () -> LabyrinthSpawnGameTests::shadowDarkOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_POT_AND_LIFETIME =
+            TEST_FUNCTIONS.register("shadow_pot_and_lifetime", () -> LabyrinthSpawnGameTests::shadowPotAndLifetime);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PROJECTILE_SUNDIAL =
             TEST_FUNCTIONS.register("shadow_projectile_and_sundial_door", () -> McSlimeGameTests::testShadowProjectileAndSundialDoor);
 
@@ -890,6 +899,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "five_harmonizers_purification_battle", FN_FIVE_HARMONIZERS_PURIFICATION.key());
         register(event, env, emptyStructure, "shadow_projectile_and_sundial_door", FN_SHADOW_PROJECTILE_SUNDIAL.key());
         register(event, env, emptyStructure, "tarr_cap_and_90s_despawn", FN_TARR_CAP_AND_DESPAWN.key());
+        register(event, env, emptyStructure, "labyrinth_shadow_dark_only", FN_LABYRINTH_SHADOW_DARK_ONLY.key());
+        register(event, env, emptyStructure, "shadow_pot_and_lifetime", FN_SHADOW_POT_AND_LIFETIME.key());
+        // L2: eight 15 s spawner cycles (2 min); the spawn pads reach 24 blocks out, so this arena gets 64 blocks of padding
+        event.registerTest(McSlimeMod.id("labyrinth_spawner_two_minutes"), new FunctionGameTestInstance(FN_LABYRINTH_SPAWNER_TWO_MINUTES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 2500, 0, true, Rotation.NONE, false, 1, 1, false, 64)));
         // route A M2: the dwell / cooldown portal link runs ~210 ticks
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
