@@ -5888,7 +5888,7 @@ public final class StageCaptureHelper {
             {0.5, 104, -24.5, 180, 24}, {0.5, 64, -200.5, 180, 10}, {-195.5, 118, 55.5, 135, 26}, {-255.5, 128, -185.5, 135, 26},
             {-345.5, 122, 75.5, 135, 26}, {150.5, 85, -68.5, 180, 10}, {245.5, 118, -150.5, 135, 26}, {205.5, 91, -190.5, 90, 6},
             {-139.5, 101, 75.5, 0, 10}, {0.5, 120, -150.5, 180, 30},
-            {291.5, 75.5, 246.5, 142, 24}, {-133.5, 80, 455.5, 51, 29}, {28.5, 90, 24.5, 135, -4}};
+            {306.5, 66, 26.5, 135, 38}, {-133.5, 80, 455.5, 51, 29}, {28.5, 90, 24.5, 135, -4}};
     private static final String[] L1_NAMES = {"lava_entry_hall", "water_entry_hall", "lava_corridor", "water_corridor",
             "lava_hub", "water_hub", "sky_bridge_east", "sky_plaza", "core_approach", "core_hall", "dream_central", "dream_north",
             "dream_west", "four_pipe_building", "terrarium_outside", "terrarium_inside", "dream_waterworks_shortcut", "core_exterior",

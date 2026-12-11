@@ -1476,7 +1476,8 @@ public final class LabyrinthLayout {
                     boolean start;
                     if (outer) {
                         Mat nUp = vat(sc, x + d.dx, y + 1, z + d.dz);
-                        start = above == null && (nUp == null || !nUp.stopsBeam()) && hash(x * 4 + d.ordinal(), y, z) < 0.09;
+                        start = above == null && (nUp == null || !nUp.stopsBeam())
+                                && hash(x * 4 + d.ordinal(), y, z) < (zn == LabyrinthZone.DREAM ? 0.14 : 0.09);
                     } else {
                         // indoors only in a wall corner, under the cornice, and rarely
                         Mat p1 = vat(sc, x + dirs[(d.ordinal() + 1) % 4].dx, y, z + dirs[(d.ordinal() + 1) % 4].dz);
@@ -1517,8 +1518,8 @@ public final class LabyrinthLayout {
             switch (zn) {
                 case LAVA -> {
                     if (!lavaAdj) break;
-                    if (noise2(x / 2.5, z / 2.5, 41) > 0.6) plantAt(x, y, z, fl.edge());
-                    else if (fl.crystal() != null && hash(x, y, z) < 0.07) {
+                    if (noise2(x / 2.5, z / 2.5, 41) > 0.5) plantAt(x, y, z, fl.edge());
+                    else if (fl.crystal() != null && hash(x, y, z) < 0.14) {
                         plantAt(x, y, z, fl.crystal());
                         if (hash(x, y + 1, z) < 0.45 && vat(sc, x, y + 2, z) == null) plantAt(x, y + 1, z, fl.crystal());
                     }
