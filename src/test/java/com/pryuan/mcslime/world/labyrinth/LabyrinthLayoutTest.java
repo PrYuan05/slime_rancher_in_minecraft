@@ -285,6 +285,22 @@ class LabyrinthLayoutTest {
     }
 
     @Test
+    void waterworksPipesRunThroughOpenAir() {
+        assertFalse(layout.pipes().isEmpty(), "the Waterworks halls carry pipes");
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            int air = 0, all = 0;
+            for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int x = r.x() + (r.alongX() ? i : a), y = r.y() + (r.alongX() ? a : b), z = r.z() + (r.alongX() ? b : i);
+                Mat m = s.at(x, y, z);
+                all++;
+                if (m == null || m == Mat.AIR) air++;
+            }
+            System.out.println("[labyrinth] pipe " + r + " open " + air + "/" + all);
+            assertTrue(air > all / 2, "most of a pipe run is drawn: " + r + " " + air + "/" + all);
+        }
+    }
+
+    @Test
     void spawnAnchorsHaveFloorHeadroomAndTheirZonesSpecies() {
         List<SpawnAnchor> all = layout.spawnAnchors();
         assertTrue(all.size() >= 40, "anchors: " + all.size());
@@ -387,8 +403,9 @@ class LabyrinthLayoutTest {
         assertTrue(found.getOrDefault(LabyrinthZone.CORE, Map.of()).isEmpty(), "the Prisma Core stays bare");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.FLAME_GRASS), "flame grass by the lava");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.BLACK_CRYSTAL), "black crystals by the lava");
-        assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.LILY_0),
-                "coral and big lily pads in the Waterworks");
+        assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.GLILY_0),
+                "coral and 3x3 giant lily pads in the Waterworks");
+        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.POTTED_LAVA), "a few potted lava plants by the lava");
         assertTrue(found.get(LabyrinthZone.SKY).containsKey(Mat.CYPRESS), "a cypress on the big Sky island");
         assertTrue(found.get(LabyrinthZone.DREAM).keySet().stream().anyMatch(k -> k.name().startsWith("VINE")), "wisteria in Dream Land");
         assertTrue(found.get(LabyrinthZone.TERRARIUM).containsKey(Mat.BLUE_FLOWER), "blue flowers in the Terrarium");

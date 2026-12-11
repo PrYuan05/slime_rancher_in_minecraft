@@ -100,13 +100,20 @@ public final class LabyrinthLayout {
         LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, CYPRESS,
         // arrival caves (environment rock, not architecture): one mid grey-purple rock and its lighter shade,
         // glow lichen on the floor (GLOW_F) and under the cave roof (GLOW_C)
-        CAVE_ROCK, CAVE_ROCK_LIGHT, GLOW_F, GLOW_C;
+        CAVE_ROCK, CAVE_ROCK_LIGHT, GLOW_F, GLOW_C,
+        // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
+        // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
+        // potted lava plant and the Terrarium's display cases
+        WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
+        POTTED_LAVA, DISPLAY;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
             return switch (this) {
                 case VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
-                     LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C -> true;
+                     LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
+                     WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
+                     POTTED_LAVA -> true;
                 default -> false;
             };
         }
@@ -132,7 +139,7 @@ public final class LabyrinthLayout {
         public boolean stopsBeam() {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
                     && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
-                    && this != BLACK_CRYSTAL && this != CYPRESS;
+                    && this != BLACK_CRYSTAL && this != CYPRESS && this != DISPLAY;
         }
     }
 
@@ -195,6 +202,17 @@ public final class LabyrinthLayout {
     private final Map<Long, List<int[]>> overlay = new HashMap<>();
     private final Map<Long, Mat> overlayAt = new HashMap<>();
     private static final Mat[] ALL_MATS = Mat.values();
+
+    /**
+     * A straight run of the Waterworks' 2x2 labyrinth pipe (L3), drawn by the chunk generator into air only: its
+     * cross-section's low corner at (x, y, z), running {@code len} blocks along x ({@code alongX}) or z, a ring every
+     * 8 blocks. Kept out of the block grid so walkways and tests see the halls as before.
+     */
+    public record PipeRun(int x, int y, int z, boolean alongX, int len) {}
+
+    private final List<PipeRun> pipes = new ArrayList<>();
+
+    public List<PipeRun> pipes() { return pipes; }
     private final List<Mech> mechs = new ArrayList<>();
     private final List<Room> rooms = new ArrayList<>();
     private final List<int[]> fragments = new ArrayList<>();
@@ -787,6 +805,14 @@ public final class LabyrinthLayout {
         ZonePalette p = ZonePalette.of(zn);
         double crown = Math.max(4, N * 0.42);
         int wb = wallH / 2, b1 = wb - 3, b2 = wb + 4;
+        if (zn == LabyrinthZone.WATER) {
+            // pipes along two walls under the cornice and one across the vault
+            int cx = f.x(0, 0), cz = f.z(0, 0), py = F + wallH - 3;
+            // the walls are two thick (m = N - 1, N - 2 inside the outer face): the runs hug their inner face
+            pipes.add(new PipeRun(cx - N + 3, py, cz - N + 3, true, 2 * N - 5));
+            pipes.add(new PipeRun(cx - N + 3, py, cz + N - 4, true, 2 * N - 5));
+            pipes.add(new PipeRun(cx, F + wallH + 2, cz - N + 3, false, 2 * N - 5));
+        }
         module(name, zn, "hall", f, -N, N, -N, N, F - 7, F + wallH + (int) crown + 3);
         local(f, -N, N, -N, N, F - 7, F + wallH + (int) crown + 3, (du, v, y) -> {
             int h = y - F, adu = Math.abs(du), av = Math.abs(v), m = Math.max(adu, av);
@@ -1102,6 +1128,28 @@ public final class LabyrinthLayout {
     // ------------------------------------------------------------------ module: floating island
 
     /**
+     * Dream Land's puff-ball trees (SR2 9:47): a short trunk under a round purple crown, wisteria hanging from the
+     * crown's rim. One per 8x8 cell at most, kept off the paths; null where there is no tree.
+     */
+    private static Mat dreamTree(int du, int dv, int h, int cx, int cz, int R, int[][] entries, int x, int y, int z) {
+        int gx = Math.floorDiv(du, 8), gz = Math.floorDiv(dv, 8);
+        int tx = gx * 8 + 4, tz = gz * 8 + 4;
+        double trr = Math.sqrt(tx * tx + tz * tz), tpath = Double.MAX_VALUE;
+        for (int[] e : entries) tpath = Math.min(tpath, segDist(cx + tx, cz + tz, cx, cz, e[0], e[1]));
+        if (hash(gx, 13, gz + R) >= 0.5 || trr <= 11 || trr >= R - 9 || tpath <= 8.5) return null;
+        int dx = du - tx, dz = dv - tz;
+        if (dx == 0 && dz == 0 && h >= 1 && h <= 5) return Mat.LOG;
+        double r2 = dx * dx + dz * dz;
+        java.util.function.IntPredicate crown = hh -> Math.sqrt(r2 + (hh - 6) * (hh - 6) * 2.2) < 2.9;
+        if (crown.test(h)) return Mat.CHERRY;   // the Dream zone draws CHERRY as dream_canopy
+        if (r2 >= 2.5 && h >= 2) {
+            if (crown.test(h + 1) && hash(x, 17, z) < 0.45) return Mat.WISTERIA_TOP;
+            if (!crown.test(h + 1) && crown.test(h + 2) && hash(x, 17, z) < 0.45 && hash(x, 18, z) < 0.6) return Mat.WISTERIA;
+        }
+        return null;
+    }
+
+    /**
      * A floating rock island of radius {@code R} with a grass top at {@code F}: paved paths from the centre to each
      * entry point, a ring of broken columns, shrubs and plants away from the paths, and a keel tapering to a glow.
      */
@@ -1128,7 +1176,10 @@ public final class LabyrinthLayout {
                     }
                 }
                 if (path < 4.5 || rr < 7.5) return null;
-                if (p.canopy() != null) {
+                if (p.canopy() != null && zn == LabyrinthZone.DREAM) {
+                    Mat t = dreamTree(du, dv, h, cx, cz, R, entries, x, y, z);
+                    if (t != null) return t;
+                } else if (p.canopy() != null) {
                     int gx = Math.floorDiv(du, 7), gz = Math.floorDiv(dv, 7);
                     double bx = gx * 7 + 3.5, bz = gz * 7 + 3.5, brr = Math.sqrt(bx * bx + bz * bz), bpath = Double.MAX_VALUE;
                     // the whole shrub stands or none of it: judged at its centre with room for its radius
@@ -1806,9 +1857,14 @@ public final class LabyrinthLayout {
             if (a == Mat.WATER && fl.aquatic()) {
                 Mat below = vat(sc, x, y - 1, z);
                 if (below == null || !below.supports() || below.plant() || nearMech.contains(posKey(x, y, z))) continue;
-                if (vat(sc, x, y + 1, z) == null && vat(sc, x + 1, y, z) == Mat.WATER && vat(sc, x, y, z + 1) == Mat.WATER
-                        && vat(sc, x + 1, y, z + 1) == Mat.WATER && vat(sc, x + 1, y + 1, z) == null && vat(sc, x, y + 1, z + 1) == null
-                        && vat(sc, x + 1, y + 1, z + 1) == null) lilies.add(new int[]{x, y + 1, z});
+                int fit = 0;
+                for (int n = 3; n >= 2 && fit == 0; n--) {
+                    boolean ok = true;
+                    for (int i = 0; i < n && ok; i++) for (int k = 0; k < n && ok; k++)
+                        ok = vat(sc, x + i, y, z + k) == Mat.WATER && vat(sc, x + i, y + 1, z + k) == null;
+                    if (ok) fit = n;
+                }
+                if (fit > 0) lilies.add(new int[]{x, y + 1, z, fit});
                 double r = hash(x, y, z);
                 if (r < 0.035) plantAt(x, y, z, Mat.CORAL_PINK);
                 else if (r < 0.06) plantAt(x, y, z, Mat.ANEMONE);
@@ -1868,7 +1924,8 @@ public final class LabyrinthLayout {
             switch (zn) {
                 case LAVA -> {
                     if (!lavaAdj) break;
-                    if (noise2(x / 2.5, z / 2.5, 41) > 0.5) plantAt(x, y, z, fl.edge());
+                    if (hash(x, y + 9, z) < 0.03 && vat(sc, x, y + 1, z) == null) plantAt(x, y, z, Mat.POTTED_LAVA);
+                    else if (noise2(x / 2.5, z / 2.5, 41) > 0.5) plantAt(x, y, z, fl.edge());
                     else if (fl.crystal() != null && hash(x, y, z) < 0.14) {
                         plantAt(x, y, z, fl.crystal());
                         if (hash(x, y + 1, z) < 0.45 && vat(sc, x, y + 2, z) == null) plantAt(x, y + 1, z, fl.crystal());
@@ -1885,24 +1942,28 @@ public final class LabyrinthLayout {
                     if (tall >= 1 && hash(x, y, z) < 0.5) plantAt(x, y, z, fl.edge());
                 }
                 case TERRARIUM -> {
-                    if (ground && noise2(x / 4.0, z / 4.0, 47) > 0.74) plantAt(x, y, z, fl.edge());
+                    if (ground && hash(x, y + 5, z) < 0.006 && kind.equals("hall")) plantAt(x, y, z, Mat.DISPLAY);
+                    else if (ground && noise2(x / 4.0, z / 4.0, 47) > 0.74) plantAt(x, y, z, fl.edge());
                 }
                 default -> { }
             }
         }
         // one or two big round lily pads per pool, well apart
         if (kind.equals("hall") && !lilies.isEmpty()) {
-            lilies.sort(java.util.Comparator.comparingDouble(l -> hash(l[0], l[1] + 3, l[2])));
+            // the 3x3 giant lily pads first, then the small 2x2 ones where nothing wider fits
+            lilies.sort(java.util.Comparator.comparingDouble(l -> -l[3] + hash(l[0], l[1] + 3, l[2])));
             List<int[]> kept = new ArrayList<>();
             for (int[] l : lilies) {
                 if (kept.size() >= 2) break;
                 boolean far = true;
                 for (int[] k : kept) if (Math.abs(k[0] - l[0]) < 6 && Math.abs(k[2] - l[2]) < 6) far = false;
                 if (!far) continue;
+                int n = l[3];
                 boolean free = true;
-                for (int c = 0; c < 4; c++) if (overlayAt.containsKey(posKey(l[0] + (c & 1), l[1], l[2] + (c >> 1)))) free = false;
+                for (int c = 0; c < n * n; c++) if (overlayAt.containsKey(posKey(l[0] + c % n, l[1], l[2] + c / n))) free = false;
                 if (!free) continue;
-                for (int c = 0; c < 4; c++) plantAt(l[0] + (c & 1), l[1], l[2] + (c >> 1), ALL_MATS[Mat.LILY_0.ordinal() + c]);
+                Mat first = n == 3 ? Mat.GLILY_0 : Mat.LILY_0;
+                for (int c = 0; c < n * n; c++) plantAt(l[0] + c % n, l[1], l[2] + c / n, ALL_MATS[first.ordinal() + c]);
                 kept.add(l);
             }
         }
