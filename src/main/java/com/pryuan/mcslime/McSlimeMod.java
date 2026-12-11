@@ -71,7 +71,11 @@ public class McSlimeMod {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> {
             com.pryuan.mcslime.world.archipelago.ArchipelagoBiomeCache.clear();
             com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.clear();
+            com.pryuan.mcslime.world.archipelago.RegionMapBaker.clear();
         });
+        // the region map's base: bake it in the background as soon as the world is up (the terrain is bound by then)
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) ->
+                com.pryuan.mcslime.world.archipelago.RegionMapBaker.start(e.getServer().overworld().getSeed()));
         // SR2 zone terrain fields are seeded per world: bind them before the overworld generates chunks
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level

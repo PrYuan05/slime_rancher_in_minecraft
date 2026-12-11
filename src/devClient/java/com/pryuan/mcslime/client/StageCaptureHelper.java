@@ -63,7 +63,7 @@ public final class StageCaptureHelper {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
             if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -159,7 +159,7 @@ public final class StageCaptureHelper {
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
-                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE)) {
+                    || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // real terrain: nothing to build
             } else if ("review_slope".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioSlope(server));
@@ -416,6 +416,8 @@ public final class StageCaptureHelper {
             tickStageTeleportSwirl(mc, server, t);   // the SR2 teleport swirl for each destination zone
         } else if ("review_story_sites".equals(CAPTURE_STAGE)) {
             tickStageStorySites(mc, server, t);      // 材質 session: every map data node and story portal where the world put it
+        } else if ("review_region_map".equals(CAPTURE_STAGE)) {
+            tickStageRegionMap(mc, server, t);       // the M region map: none / two / all nodes revealed, clouds clearing, labyrinth map
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("night_audit".equals(CAPTURE_STAGE)) {
@@ -8627,6 +8629,58 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[TS] still active after the end: {}", com.pryuan.mcslime.client.fx.TeleportTransition.active());
         }
         if (t == live + 60) mc.stop();
+    // 區域地圖（M）：沒揭開、揭開兩個節點（雲散開的過程）、全部揭開、縮小全圖、Grey Labyrinth 地圖、重開不重播
+    // （MCSLIME_CAPTURE_STAGE=review_region_map，MCSLIME_CAPTURE_SEED=777）。節點用 /mcslime map reveal 解鎖。
+    private static void tickStageRegionMap(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            com.pryuan.mcslime.client.map.RegionMapClient.markSeen(java.util.Set.of());   // replay the clearing every run
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+                server.getCommands().performPrefixedCommand(src, "weather clear");
+                server.getCommands().performPrefixedCommand(src, "time set 6000");
+                server.getCommands().performPrefixedCommand(src, "tp @a 150 110 120 135 20");
+            });
+        }
+        if (t == 6) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        java.util.function.Consumer<String> cmd = c -> server.execute(() ->
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c));
+        Runnable open = () -> mc.gui.setScreen(new com.pryuan.mcslime.client.map.RegionMapScreen());
+        int minus = com.mojang.blaze3d.platform.InputConstants.KEY_MINUS;
+        switch (t) {
+            case 60 -> open.run();
+            case 160 -> grab(mc, "regionmap_01_none.png");
+            case 162 -> { pressKey(mc, minus); pressKey(mc, minus); }
+            case 168 -> grab(mc, "regionmap_02_none_overview.png");
+            case 172 -> mc.gui.setScreen(null);
+            case 175 -> { cmd.accept("mcslime map reveal node:rainbow_hub"); cmd.accept("mcslime map reveal node:ember_basin"); }
+            case 195 -> open.run();
+            case 211 -> grab(mc, "regionmap_03_two_clearing_a.png");
+            case 222 -> grab(mc, "regionmap_04_two_clearing_b.png");
+            case 233 -> grab(mc, "regionmap_05_two_clearing_c.png");
+            case 255 -> grab(mc, "regionmap_06_two_revealed.png");
+            case 257 -> { pressKey(mc, minus); pressKey(mc, minus); }
+            case 263 -> grab(mc, "regionmap_07_two_overview.png");
+            case 267 -> mc.gui.setScreen(null);
+            case 270 -> cmd.accept("mcslime map reveal all");
+            case 290 -> open.run();
+            case 270 + 20 + 24 -> { pressKey(mc, minus); pressKey(mc, minus); }
+            case 320 -> grab(mc, "regionmap_08_all_clearing_overview.png");
+            case 350 -> grab(mc, "regionmap_09_all_revealed_overview.png");
+            case 352 -> pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+            case 354 -> { pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_EQUALS); pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_EQUALS);
+                          pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_EQUALS); pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_EQUALS); }
+            case 360 -> grab(mc, "regionmap_10_ranch_zoomed.png");
+            case 362 -> pressKey(mc, com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            case 420 -> grab(mc, "regionmap_11_labyrinth.png");
+            case 424 -> mc.gui.setScreen(null);
+            case 430 -> open.run();
+            case 440 -> grab(mc, "regionmap_12_reopen_no_replay.png");
+            case 450 -> mc.gui.setScreen(null);
+            case 455 -> grab(mc, "regionmap_13_hud.png");
+            case 465 -> mc.stop();
+            default -> { }
+        }
     }
 
     // 材質 session：Slime Sea 深度色在 Rainbow Fields 實際海岸上的樣子（MCSLIME_CAPTURE_STAGE=review_sea_coast，MCSLIME_CAPTURE_SEED=777）。

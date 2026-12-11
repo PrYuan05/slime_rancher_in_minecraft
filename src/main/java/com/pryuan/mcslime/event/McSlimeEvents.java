@@ -358,6 +358,26 @@ public final class McSlimeEvents {
     public void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
         event.getDispatcher().register(
                 net.minecraft.commands.Commands.literal("mcslime")
+                        // the region map: /mcslime map reveal <node id | all> unlocks map data nodes (tests and captures)
+                        .then(net.minecraft.commands.Commands.literal("map")
+                                .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                                .then(net.minecraft.commands.Commands.literal("reveal")
+                                        .then(net.minecraft.commands.Commands.argument("node", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                        java.util.stream.Stream.concat(java.util.stream.Stream.of("all"),
+                                                                com.pryuan.mcslime.progression.MapNodeTracker.ALL_NODES.stream().map(n -> n.id())), b))
+                                                .executes(ctx -> {
+                                                    String which = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "node");
+                                                    ServerLevel sl = ctx.getSource().getServer().overworld();
+                                                    int n = 0;
+                                                    for (var spec : com.pryuan.mcslime.progression.MapNodeTracker.ALL_NODES)
+                                                        if (which.equals("all") || which.equals(spec.id()))
+                                                            if (com.pryuan.mcslime.progression.MapNodeTracker.unlockNode(sl, spec.id())) n++;
+                                                    com.pryuan.mcslime.network.SyncProgressionPayload.syncToAll(sl);
+                                                    int fn = n;
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("map nodes revealed: " + fn), true);
+                                                    return n;
+                                                }))))
                         .then(net.minecraft.commands.Commands.literal("stall")
                                 .executes(ctx -> {
                                     var src = ctx.getSource();
