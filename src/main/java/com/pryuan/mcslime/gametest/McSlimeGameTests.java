@@ -137,6 +137,61 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FULL_BLOCKS_BLOCK_MOTION =
             TEST_FUNCTIONS.register("full_blocks_block_motion", () -> McSlimeGameTests::testFullBlocksBlockMotion);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ARCH_RUINS_GROUNDED =
+            TEST_FUNCTIONS.register("arch_ruins_grounded", () -> McSlimeGameTests::testArchRuinsGrounded);
+
+    /**
+     * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
+     * broken pillars must leave no stone hanging (every block reaches the ground through face-touching blocks), and
+     * the Ember ruins carry no labyrinth brick.
+     */
+    private static void testArchRuinsGrounded(GameTestHelper helper) {
+        var palettes = List.of(com.pryuan.mcslime.world.archkit.ArchKit.ruin(), com.pryuan.mcslime.world.archkit.ArchKit.ruinEmber(),
+                com.pryuan.mcslime.world.archkit.ArchKit.ruinFrost());
+        for (var p : palettes)
+            for (long salt = 0; salt < 48; salt++) {
+                java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> m = new java.util.HashMap<>();
+                var ground = Blocks.STONE.defaultBlockState();
+                com.pryuan.mcslime.world.archkit.ArchSink sink = new com.pryuan.mcslime.world.archkit.ArchSink() {
+                    public net.minecraft.world.level.block.state.BlockState get(int x, int y, int z) {
+                        var st = m.get(new BlockPos(x, y, z));
+                        return st != null ? st : y <= 0 ? ground : Blocks.AIR.defaultBlockState();
+                    }
+                    public void set(int x, int y, int z, net.minecraft.world.level.block.state.BlockState st) { m.put(new BlockPos(x, y, z), st); }
+                };
+                var front = net.minecraft.core.Direction.from2DDataValue((int) (salt & 3));
+                com.pryuan.mcslime.world.archkit.ArchKit.archGate(new com.pryuan.mcslime.world.archkit.ArchKit.Frame(sink, 0, 1, 0, front), p, salt * 7919L);
+                for (int i = 0; i < 3; i++)
+                    com.pryuan.mcslime.world.archkit.ArchKit.pillar(sink, -24 + i * 8, 1, 20, 12 + i, p, true, salt * 31L + i);
+                // flood from the ground (y <= 0 is solid everywhere) through face-touching non-air blocks
+                java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+                java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+                for (var e : m.entrySet())
+                    if (e.getKey().getY() == 1 && !e.getValue().isAir() && seen.add(e.getKey())) q.add(e.getKey());
+                while (!q.isEmpty()) {
+                    var c = q.poll();
+                    for (var d : net.minecraft.core.Direction.values()) {
+                        var n = c.relative(d);
+                        var st = m.get(n);
+                        if (st != null && !st.isAir() && n.getY() > 0 && seen.add(n)) q.add(n);
+                    }
+                }
+                for (var e : m.entrySet()) {
+                    var pos = e.getKey(); var st = e.getValue();
+                    if (pos.getY() <= 0 || st.isAir()) continue;
+                    if (!seen.contains(pos)) {
+                        helper.fail("ruin palette " + p.name() + " salt " + salt + ": " + st + " hangs at " + pos);
+                        return;
+                    }
+                    if (p.name().equals("ruin_ember") && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().startsWith("labyrinth_")) {
+                        helper.fail("Ember ruin uses labyrinth brick: " + st + " at " + pos);
+                        return;
+                    }
+                }
+            }
+        helper.succeed();
+    }
+
     /**
      * 26.3 reads the MOTION_BLOCKING heightmap, fluid flow and lava fire spread from {@code #minecraft:blocks_motion}
      * instead of the collision shape, so an untagged mod block counts as air there. Every mcslime block whose default
@@ -865,6 +920,7 @@ public final class McSlimeGameTests {
         Identifier emptyStructure = Identifier.withDefaultNamespace("empty");
 
         register(event, env, emptyStructure, "strict_diet_and_favorite", FN_STRICT_DIET_AND_FAVORITE.key());
+        register(event, env, emptyStructure, "arch_ruins_grounded", FN_ARCH_RUINS_GROUNDED.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());

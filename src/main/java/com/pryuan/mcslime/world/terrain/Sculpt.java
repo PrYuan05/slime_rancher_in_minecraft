@@ -280,15 +280,64 @@ public final class Sculpt {
         int ax = (int) Math.floor(s.cx - s.bx), bx = (int) Math.ceil(s.cx + s.bx);
         int ay = Math.max(0, (int) Math.floor(s.cy - s.by)), by = Math.min(height - 1, (int) Math.ceil(s.cy + s.by));
         int az = (int) Math.floor(s.cz - s.bz), bz = (int) Math.ceil(s.cz + s.bz);
+        if (ax > x1 || bx < x0 || az > z1 || bz < z0 || ay > by) return;
+        Part part = hard ? null : mainPart(s, ax, ay, az, bx, by, bz);
         for (int x = Math.max(ax, x0); x <= Math.min(bx, x1); x++) {
             for (int z = Math.max(az, z0); z <= Math.min(bz, z1); z++) {
                 for (int y = ay; y <= by; y++) {
-                    if (s.dist(x, y + 0.5, z) >= 0) continue;
+                    if (part != null ? !part.has(x, y, z) : s.dist(x, y + 0.5, z) >= 0) continue;
                     Mat cur = get(x, y, z);
                     if (hard || cur == Mat.AIR || !cur.solid() && !cur.fluid()) set(x, y, z, m);
                 }
             }
         }
+    }
+
+    /** The voxels of a soft stamp that are kept: one face-connected piece of its shape, in the shape's own box. */
+    private record Part(int ax, int ay, int az, int ny, int nz, java.util.BitSet keep) {
+        boolean has(int x, int y, int z) {
+            return keep.get(((x - ax) * nz + (z - az)) * ny + (y - ay));
+        }
+    }
+
+    /**
+     * Soft stamps (leaves, shrubs) keep only the biggest face-connected piece of their shape. Ragged and wobbled
+     * edges otherwise leave sprigs of one to a few leaves hanging in the air beside the crown. The piece is judged
+     * over the shape's whole box, never just this window, so every chunk that draws part of the shape agrees.
+     */
+    private static Part mainPart(Shape s, int ax, int ay, int az, int bx, int by, int bz) {
+        int nx = bx - ax + 1, ny = by - ay + 1, nz = bz - az + 1, n = nx * ny * nz;
+        java.util.BitSet in = new java.util.BitSet(n);
+        for (int x = 0; x < nx; x++)
+            for (int z = 0; z < nz; z++)
+                for (int y = 0; y < ny; y++)
+                    if (s.dist(ax + x, ay + y + 0.5, az + z) < 0) in.set((x * nz + z) * ny + y);
+        java.util.BitSet seen = new java.util.BitSet(n), best = new java.util.BitSet(n);
+        int bestSize = 0;
+        int[] queue = new int[n];
+        for (int i = in.nextSetBit(0); i >= 0; i = in.nextSetBit(i + 1)) {
+            if (seen.get(i)) continue;
+            int head = 0, tail = 0;
+            queue[tail++] = i;
+            seen.set(i);
+            while (head < tail) {
+                int c = queue[head++];
+                int y = c % ny, z = (c / ny) % nz, x = c / (ny * nz);
+                if (y > 0 && in.get(c - 1) && !seen.get(c - 1)) { seen.set(c - 1); queue[tail++] = c - 1; }
+                if (y < ny - 1 && in.get(c + 1) && !seen.get(c + 1)) { seen.set(c + 1); queue[tail++] = c + 1; }
+                if (z > 0 && in.get(c - ny) && !seen.get(c - ny)) { seen.set(c - ny); queue[tail++] = c - ny; }
+                if (z < nz - 1 && in.get(c + ny) && !seen.get(c + ny)) { seen.set(c + ny); queue[tail++] = c + ny; }
+                int sx = ny * nz;
+                if (x > 0 && in.get(c - sx) && !seen.get(c - sx)) { seen.set(c - sx); queue[tail++] = c - sx; }
+                if (x < nx - 1 && in.get(c + sx) && !seen.get(c + sx)) { seen.set(c + sx); queue[tail++] = c + sx; }
+            }
+            if (tail > bestSize) {
+                bestSize = tail;
+                best.clear();
+                for (int k = 0; k < tail; k++) best.set(queue[k]);
+            }
+        }
+        return new Part(ax, ay, az, ny, nz, best);
     }
 
     /** A material chosen per column, e.g. leaves coloured by which side of a line they grow on. */
@@ -302,11 +351,13 @@ public final class Sculpt {
         int ax = (int) Math.floor(s.cx - s.bx), bx = (int) Math.ceil(s.cx + s.bx);
         int ay = Math.max(0, (int) Math.floor(s.cy - s.by)), by = Math.min(height - 1, (int) Math.ceil(s.cy + s.by));
         int az = (int) Math.floor(s.cz - s.bz), bz = (int) Math.ceil(s.cz + s.bz);
+        if (ax > x1 || bx < x0 || az > z1 || bz < z0 || ay > by) return;
+        Part part = hard ? null : mainPart(s, ax, ay, az, bx, by, bz);
         for (int x = Math.max(ax, x0); x <= Math.min(bx, x1); x++) {
             for (int z = Math.max(az, z0); z <= Math.min(bz, z1); z++) {
                 Mat cm = null;
                 for (int y = ay; y <= by; y++) {
-                    if (s.dist(x, y + 0.5, z) >= 0) continue;
+                    if (part != null ? !part.has(x, y, z) : s.dist(x, y + 0.5, z) >= 0) continue;
                     if (cm == null) cm = m.at(x, z);
                     Mat cur = get(x, y, z);
                     if (hard || cur == Mat.AIR || !cur.solid() && !cur.fluid()) set(x, y, z, cm);

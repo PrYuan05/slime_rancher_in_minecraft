@@ -191,19 +191,60 @@ public final class TerrainKits {
             ya = Math.max(ya, 1); yb = Math.min(yb, s.height - 2);
             if (xa > xb || za > zb || ya > yb) return;
             java.util.Map<Long, Mat[]> raw = new java.util.HashMap<>();
+            java.util.List<int[]> lone = new java.util.ArrayList<>();
             for (int x = xa; x <= xb; x++) {
                 for (int z = za; z <= zb; z++) {
                     for (int y = ya; y <= yb; y++) {
                         Mat m = s.get(x, y, z);
                         if (CAVE_SKIP.contains(m)) continue;
-                        CaveFace f = caveOpen(s, air, raw, x, y + 1, z) ? CaveFace.FLOOR
-                                : caveOpen(s, air, raw, x, y - 1, z) ? CaveFace.ROOF
-                                : caveOpen(s, air, raw, x + 1, y, z) || caveOpen(s, air, raw, x - 1, y, z)
-                                || caveOpen(s, air, raw, x, y, z + 1) || caveOpen(s, air, raw, x, y, z - 1) ? CaveFace.WALL : null;
+                        boolean up = caveOpen(s, air, raw, x, y + 1, z), down = caveOpen(s, air, raw, x, y - 1, z);
+                        int sides = (caveOpen(s, air, raw, x + 1, y, z) ? 1 : 0) + (caveOpen(s, air, raw, x - 1, y, z) ? 1 : 0)
+                                + (caveOpen(s, air, raw, x, y, z + 1) ? 1 : 0) + (caveOpen(s, air, raw, x, y, z - 1) ? 1 : 0);
+                        if (up && down && sides == 4 || hangingPair(s, air, raw, x, y, z)) {
+                            // a single rock (or a pair of them) the carving left hanging in the cave
+                            lone.add(new int[]{x, y, z});
+                            continue;
+                        }
+                        CaveFace f = up ? CaveFace.FLOOR : down ? CaveFace.ROOF : sides > 0 ? CaveFace.WALL : null;
                         if (f != null) s.set(x, y, z, skin.at(x, y, z, f));
                     }
                 }
             }
+            // cleared after the pass, so every voxel above was judged against the same rock (window-independent)
+            for (int[] p : lone) s.set(p[0], p[1], p[2], Mat.AIR);
+        }
+
+        private static final int[][] FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+        /** The one face of (x, y, z) that is not open cave air (its index in FACES), or -1 when not exactly one. */
+        private int onlyClosedFace(Sculpt s, CaveAir air, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            int closed = -1;
+            for (int i = 0; i < 6; i++) {
+                if (caveOpen(s, air, raw, x + FACES[i][0], y + FACES[i][1], z + FACES[i][2])) continue;
+                if (closed >= 0) return -1;
+                closed = i;
+            }
+            return closed;
+        }
+
+        /** Two rocks touching only each other in the cave's open air: decided the same way from either one. */
+        private boolean hangingPair(Sculpt s, CaveAir air, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            int f = onlyClosedFace(s, air, raw, x, y, z);
+            if (f < 0) return false;
+            int nx = x + FACES[f][0], ny = y + FACES[f][1], nz = z + FACES[f][2];
+            if (ny < 1 || ny >= s.height) return false;
+            Mat m = matAt(s, raw, nx, ny, nz);
+            if (m == null || !m.solid()) return false;
+            return onlyClosedFace(s, air, raw, nx, ny, nz) == (f ^ 1);
+        }
+
+        private Mat matAt(Sculpt s, java.util.Map<Long, Mat[]> raw, int x, int y, int z) {
+            if (s.inside(x, y, z)) return s.get(x, y, z);
+            return raw.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> {
+                Mat[] col = new Mat[s.height];
+                s.evalColumn(x, z, col);
+                return col;
+            })[y];
         }
 
         /** True where (x, y, z) is the cave's open air: in its air and neither rock nor water / lava. */
@@ -389,11 +430,14 @@ public final class TerrainKits {
         double a = r.nextDouble() * Math.PI * 2;
         double mx = x + Math.cos(a) * lean * 0.4, mz = z + Math.sin(a) * lean * 0.4;
         double tx = x + Math.cos(a) * lean, tz = z + Math.sin(a) * lean;
-        s.stamp(Shape.capsule(x, y, z, mx, y + h * 0.55, mz, radius, radius), log, true);
-        s.stamp(Shape.capsule(mx, y + h * 0.55, mz, tx, y + h, tz, radius, radius * 0.9), log, true);
-        if (radius < 0.8) {   // a thin leaning capsule voxelises into loose blocks: trace a face-connected spine
+        if (radius < 0.8) {
+            // a thin leaning capsule voxelises into loose blocks that touch the trunk only at an edge, so a thin trunk is
+            // just its face-connected spine
             voxelLine(s, x, y, z, mx, y + h * 0.55, mz, log, true);
             voxelLine(s, mx, y + h * 0.55, mz, tx, y + h, tz, log, true);
+        } else {
+            s.stamp(Shape.capsule(x, y, z, mx, y + h * 0.55, mz, radius, radius), log, true);
+            s.stamp(Shape.capsule(mx, y + h * 0.55, mz, tx, y + h, tz, radius, radius * 0.9), log, true);
         }
         return new double[]{tx, y + h, tz};
     }
@@ -470,7 +514,8 @@ public final class TerrainKits {
                 if (j >= 2 && j % 2 == 0) {   // leaflets on both sides, a little lower than the spine
                     for (int side = -1; side <= 1; side += 2) {
                         int lx = (int) Math.floor(nx - uz * side + 0.5 * ux), lz = (int) Math.floor(nz + ux * side + 0.5 * uz);
-                        put(s, lx, (int) Math.floor(ny) - (j >= 4 ? 1 : 0), lz, m, false);
+                        // traced from the spine so the leaflet shares a face with it instead of hanging beside it
+                        voxelLine(s, nx, ny, nz, lx + 0.5, Math.floor(ny) - (j >= 4 ? 1 : 0) + 0.5, lz + 0.5, m, false);
                     }
                 }
                 px = nx;
@@ -478,7 +523,8 @@ public final class TerrainKits {
                 pz = nz;
             }
         }
-        int bx = (int) Math.floor(tx), bz = (int) Math.floor(tz), by = (int) Math.floor(ty) + 1;
+        // the bud sits right on the trunk tip (it stood one block above it, over a gap the leaf knot did not always fill)
+        int bx = (int) Math.floor(tx), bz = (int) Math.floor(tz), by = (int) Math.floor(ty);
         put(s, bx, by + 1, bz, Mat.MAGMA_PALM_FROND_TIP, true);   // the crimson bud over the crown
         if (!dwarf) put(s, bx, by + 2, bz, Mat.MAGMA_PALM_FROND_TIP, true);
     }
@@ -884,6 +930,18 @@ public final class TerrainKits {
             });
         }
 
+        /** How far a bonsai trunk keeps from a highland ruin site: the ruin's tree clearing (~17) plus the crown's spread. */
+        static final int BONSAI_RUIN_GAP = 34;
+
+        /** True within {@code d} blocks of a highland ruin site (see {@link #ruinSites}). */
+        boolean nearRuinSite(double x, double z, double d) {
+            boolean[] hit = {false};
+            int id = (int) Math.ceil(d);
+            ruinSites((int) Math.floor(x) - id, (int) Math.floor(z) - id, (int) Math.floor(x) + id, (int) Math.floor(z) + id,
+                    (rx, rz, gate, turn) -> { if (Math.hypot(rx - x, rz - z) < d) hit[0] = true; });
+            return hit[0];
+        }
+
         /** True on or near the north-west highland (where {@link #ruinSites} places the ruins). */
         public boolean nearHighland(double x, double z) {
             return laid && highT(wx(x, z), wz(x, z)) > 0.3;
@@ -1063,7 +1121,9 @@ public final class TerrainKits {
                         && Math.abs(iz - Math.max(s.z0, Math.min(s.z1, iz))) <= TREE_REACH) {
                     Sculpt.Surface su = s.surface(ix, iz);
                     if (su.y() > 0 && su.mat() == Mat.GRASS && !su.wet()) {
-                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35) bonsai(s, tr, ix, su.y() + 1, iz);
+                        // a bonsai's crown spreads ~15 blocks: next to a ruin (which clears the trees round it) it would be
+                        // cut and left hanging, so a slim cypress grows there instead
+                        if (highT(wx(x, z), wz(x, z)) > 0.5 && kind < 0.35 && !nearRuinSite(ix, iz, BONSAI_RUIN_GAP)) bonsai(s, tr, ix, su.y() + 1, iz);
                         else cypress(s, ix, su.y() + 1, iz, main ? h : h - 2);
                     }
                 }
@@ -1200,6 +1260,8 @@ public final class TerrainKits {
                     double rad = range(r, 1.3, 2.3), drop = r.nextDouble() < 0.3 ? range(r, 0.8, 1.8) : range(r, -0.4, 0.6);
                     double qx = px + Math.cos(pa) * pd, qz = pz + Math.sin(pa) * pd;
                     reach = Math.max(reach, Math.hypot(qx - tip[0], qz - tip[2]) + rad);
+                    // a twig from the pad's limb into every outer puff, so no puff (and the vines under it) hangs free
+                    if (j > 0) branch(s, px, py - 0.8, pz, qx, py - drop, qz);
                     s.stamp(Shape.ragged(Shape.wobble(Shape.ellipsoid(qx, py - drop, qz, rad, rad * range(r, 0.65, 0.85), rad),
                             n2, 2.5, 0.45), 44, 0.85), Mat.RF_BONSAI_LEAVES, false);   // ragged: leafy sprigs, no flat faces
                 }
@@ -1999,7 +2061,8 @@ public final class TerrainKits {
                     if (j >= 2 && j % 2 == 0) {   // leaflets on both sides, a little lower than the spine
                         for (int side = -1; side <= 1; side += 2) {
                             int lx = (int) Math.floor(nx - uz * side + 0.5 * ux), lz = (int) Math.floor(nz + ux * side + 0.5 * uz);
-                            put(s, lx, (int) Math.floor(ny) - (j >= 4 ? 1 : 0), lz, Mat.EV_PALM_LEAVES, false);
+                            // traced from the spine so the leaflet shares a face with it instead of hanging beside it
+                            voxelLine(s, nx, ny, nz, lx + 0.5, Math.floor(ny) - (j >= 4 ? 1 : 0) + 0.5, lz + 0.5, Mat.EV_PALM_LEAVES, false);
                         }
                     }
                     px = nx;

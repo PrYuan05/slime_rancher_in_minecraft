@@ -822,6 +822,9 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: StarlightGreatTreeFeature");
+            // route A M3: the Starlight kit grows its own trees (cherry wood, side-coloured leaves); these stripped-birch
+            // trees floated their crowns over its cliffs and repainted its pink / blue ground
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlightKitPaints(origin.getX(), origin.getZ())) return false;
             // Great trees crown a gentle knoll; the canopy (~13) and ground paint (20) must stay writable
             origin = clampToWritable(origin, PAINT_RADIUS + 1, PAINT_RADIUS + 1);
             BlockPos grounded = groundLandmark(level, random, origin, 3, 3, 6, 8, 8, 0.35, 2 + random.nextInt(2));
@@ -897,6 +900,7 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: StarlightZoneTreeFeature");
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlightKitPaints(origin.getX(), origin.getZ())) return false;
             if (!hasSolidGround(level, origin) || !isReplaceableAir(level, origin) || isOnLandmark(level, origin)) return false;
             BlockState ground = level.getBlockState(origin.below());
             boolean isPink = ground.is(McSlimeBlocks.STARLIGHT_PINK_GRASS.get());
@@ -916,7 +920,9 @@ public final class McSlimeWorldgen {
             for (int y = 0; y < h; y++) {
                 int ox = (style == 2 && y >= 2) ? dir * (y / 2) : (y > h / 2 ? dir : 0);
                 topX = ox;
-                cv.set(ox, y, 0, trunk);
+                // the foot fills down to the ground: turned by the heading it can land a column over, above lower ground
+                if (y == 0) cv.anchor(ox, y, 0, trunk);
+                else cv.set(ox, y, 0, trunk);
             }
             // Top canopy
             int rad = (style == 2) ? 2 : 3;
@@ -955,6 +961,7 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: StarlightCrystalSpireFeature");
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlightKitPaints(origin.getX(), origin.getZ())) return false;
             BlockPos grounded = groundLandmark(level, random, origin, 2, 2, 4, 5, 5, 0.4, 1 + random.nextInt(2));
             if (grounded == null) return false;
             origin = grounded;
@@ -1167,6 +1174,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             diag("called: EmberCypressFeature");
+            // route A M2: the Ember kit grows its own amber cypresses; this older one was a stick of leaves on acacia
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.m2KitPaints(origin.getX(), origin.getZ())) return false;
             Block emberGrass = McSlimeBlocks.EMBER_GRASS.get();
             int target = 1 + random.nextInt(3);
             int placed = 0;
@@ -1196,6 +1205,8 @@ public final class McSlimeWorldgen {
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
             if (origin.getY() < 68) return false;
+            // route A M2: calcite-and-yellow-terracotta hot springs are not SR2's Ember Valley; its kit draws the land there
+            if (com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.m2KitPaints(origin.getX(), origin.getZ())) return false;
             int radius = 3 + random.nextInt(2);
             // Pools need level ground: sit them on a low terrace so the rim and water never spill or hang
             BlockPos grounded = groundLandmark(level, random, origin, radius + 1, radius + 1, 2,
