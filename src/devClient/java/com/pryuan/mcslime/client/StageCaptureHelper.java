@@ -6316,12 +6316,17 @@ public final class StageCaptureHelper {
             {306.5, 66, 26.5, 135, 38}, {-133.5, 80, 455.5, 51, 29}, {28.5, 90, 24.5, 135, -4},
             // arrival caves (22-27): from the arrival point toward the mouth, mid-cave, the half-buried arch
             {300.5, 72, 241.5, 180, 4}, {305.5, 73, 230.5, 140, 8}, {300.5, 72, 216.5, 180, -10},
-            {-139.5, 80, 451.5, 180, 4}, {-134.5, 81, 440.5, 140, 8}, {-139.5, 80, 426.5, 180, -10}};
+            {-139.5, 80, 451.5, 180, 4}, {-134.5, 81, 440.5, 140, 8}, {-139.5, 80, 426.5, 180, -10},
+            // Lava Depths caves (28-32): tunnel into the great cave, the cave, the lava river and bridge, the statue
+            // door and statues, the exit to the Impossible Sky seen from bridge 3
+            {300.5, 64, 46.5, 180, 4}, {318.5, 69, 38.5, 135, 18}, {311.5, 63, 21.5, 120, 14},
+            {297.5, 63, 31.5, 70, 6}, {140.5, 84, 23.5, -100, 4}};
     private static final String[] L1_NAMES = {"lava_entry_cave", "water_entry_cave", "lava_corridor", "water_corridor",
             "lava_hub", "water_hub", "sky_bridge_east", "sky_plaza", "core_approach", "core_hall", "dream_central", "dream_north",
             "dream_west", "four_pipe_building", "terrarium_outside", "terrarium_inside", "dream_waterworks_shortcut", "core_exterior",
             "veg_lava_flame_grass", "veg_water_coral_lily", "veg_sky_cypress",
-            "cave_lava_arrival", "cave_lava_middle", "cave_lava_arch", "cave_water_arrival", "cave_water_middle", "cave_water_arch"};
+            "cave_lava_arrival", "cave_lava_middle", "cave_lava_arch", "cave_water_arrival", "cave_water_middle", "cave_water_arch",
+            "lava_depths_entry", "lava_depths_great_cave", "lava_depths_river_bridge", "lava_depths_statue_door", "lava_depths_sky_exit"};
 
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {

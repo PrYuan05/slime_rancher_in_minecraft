@@ -1305,25 +1305,249 @@ public final class LabyrinthLayout {
         bridge("bridge_8_pipes", S, new Frame(150, 16, Dir.NORTH), 86, F, F);
     }
 
-    /** Lava Depths: Ember arrival hall, corridor down to the lava hub, statue door, corridor up to bridge 3. */
+    /**
+     * Lava Depths (video 9:09-9:21, 11:20-11:26): one natural cave system. The arrival cave opens into a rock tunnel
+     * down to the great cave, where a lava river runs across under a stone bridge; a rock tunnel climbs from it to the
+     * Impossible Sky. Stone is kept for what the mechanisms need, as ruins sunk into the rock: the statue door, the
+     * two vaults and the exit to bridge 3, with a few broken arches and columns in the cave.
+     */
     private void lava() {
         LabyrinthZone L = LabyrinthZone.LAVA;
         int FE = 71, FH = L.floor;
-        // arrive in a dark basalt cave; its far end meets the stone corridor at a half-buried arch
-        corridor("lava_corridor_entry", L, new Frame(300, 240 - CAVE_MOUTH, Dir.NORTH), 185 - (CAVE_MOUTH - 13), FE, FH, true, false);
-        cave("lava_entry_cave", L, new Frame(300, 240, Dir.NORTH), FE, true);
         Frame hub = new Frame(300, 20, Dir.WEST);
-        hall("lava_hub", L, hub, 24, 20, FH, OPEN_UP | OPEN_VN, Theme.LAVA_POOL);
+        Frame c1 = new Frame(300, 240 - CAVE_MOUTH, Dir.NORTH), c2 = new Frame(278, 20, Dir.WEST);
+        int len1 = 185 - (CAVE_MOUTH - 13), len2 = 108;
+        List<CaveVol> sys = new ArrayList<>();
+        sys.add(new TunnelVol(L, c1, len1, FE, FH, true, false, -1, 71));
+        sys.add(new HubVol(L, hub, FH, 73));
+        sys.add(new TunnelVol(L, c2, len2, FH, 80, false, true, 3, 79));
+        caveSystem(sys);
+        module("lava_corridor_entry", L, "corridor", c1, 0, len1, -7, 7, FH - 5, FE + 17);
+        anchor("lava_corridor_entry", c1.x(len1 / 2, 2), runFloor(len1 / 2, len1, FE, FH), c1.z(len1 / 2, 2), 6);
+        module("lava_hub", L, "cave", hub, -27, 27, -26, 26, FH - 8, FH + 27);
+        anchor("lava_hub", hub.x(10, -6), FH, hub.z(10, -6), 5);
+        anchor("lava_hub", hub.x(-12, -8), FH, hub.z(-12, -8), 5);
+        anchor("lava_hub", hub.x(-14, 1), FH, hub.z(-14, 1), 5);
+        module("lava_corridor_sky", L, "corridor", c2, 0, len2, -7, 7, FH - 5, 80 + 17);
+        anchor("lava_corridor_sky", c2.x(len2 / 2, 2), runFloor(len2 / 2, len2, FH, 80), c2.z(len2 / 2, 2), 6);
+        // arrive in a cave; its far end meets the tunnel at a half-buried arch
+        cave("lava_entry_cave", L, new Frame(300, 240, Dir.NORTH), FE, true);
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
         for (int i = 0; i < 4; i++) at[i] = new int[]{hub.x(us[i], -15), hub.z(us[i], -15)};
         statues(LAVA_STATUE_GATE, hub.alongV(1), FH + 2, new String[]{"rock", "rock", "rock", "boom"}, at);
-        Frame c2 = new Frame(278, 20, Dir.WEST);
-        corridor("lava_corridor_sky", L, c2, 108, FH, 80, false, true);
         gateWall("lava_statue_door", L, c2, 3, FH, true, 3, MechKind.PLORT_DOOR, LAVA_STATUE_GATE, 0);
         roomAt(L, hub, 0, +1, FH, RoomKind.UNSTABLE_VAULT);
         roomAt(L, hub, -17, -1, FH, RoomKind.TREASURE);
+    }
+
+    // ------------------------------------------------------------------ module: cave system (Lava Depths)
+
+    /** A volume of a cave system: null outside it, {@link #ROCK} in its rock shell, else what fills the cave there. */
+    interface CaveVol {
+        int[] box();
+        Mat at(int x, int y, int z);
+    }
+
+    /** Marker for "rock shell" (resolved to cave rock); never placed itself. */
+    private static final Mat ROCK = Mat.CRACK;
+
+    /**
+     * Joins cave volumes into one: whatever a volume puts inside itself (air, lava, a column) wins over another's rock
+     * shell, so tunnels and caves open into each other wherever they meet.
+     */
+    private void caveSystem(List<CaveVol> vols) {
+        List<CaveVol> all = List.copyOf(vols);
+        Shape joined = (x, y, z) -> {
+            boolean rock = false;
+            for (CaveVol c : all) {
+                int[] b = c.box();
+                if (x < b[0] || x > b[3] || y < b[1] || y > b[4] || z < b[2] || z > b[5]) continue;
+                Mat m = c.at(x, y, z);
+                if (m == null) continue;
+                if (m == ROCK) { rock = true; continue; }
+                return m;
+            }
+            return rock ? caveRock(-1000, x, y, z, 71) : null;
+        };
+        for (CaveVol c : all) { int[] b = c.box(); add(b[0], b[1], b[2], b[3], b[4], b[5], joined); }
+    }
+
+    private static Mat caveLight(int x, int y, int z, int fl, int cl, double rate) {
+        double lh = hash(x, y, z + 5);
+        if (y == fl + 1 && lh < rate) return Mat.GLOW_F;
+        if (y == cl - 1 && lh < rate * 0.8) return Mat.GLOW_C;
+        return null;
+    }
+
+    /** Stalactite hanging from a roof at {@code cl} over a floor at {@code fl}, or null. */
+    private static boolean stalactite(int x, int y, int z, int fl, int cl) {
+        if (hash(x, 7, z) >= 0.06) return false;
+        int len = 1 + (int) (hash(x, 8, z) * 4);
+        return cl - len > fl + 4 && y >= cl - len;
+    }
+
+    /**
+     * A rock tunnel along a frame, following a corridor's walkable climb ({@link #runFloor}): rough walls and roof,
+     * stalactites, a broken stone rib every 40 blocks, a stone portal at a facade end, and at {@code gateU} a narrow
+     * stone doorway in the rock for a gate wall.
+     */
+    private final class TunnelVol implements CaveVol {
+        final ZonePalette p; final Frame f; final int len, f0, f1, gateU, seed; final boolean facadeStart, facadeEnd;
+        final int[] box;
+        TunnelVol(LabyrinthZone zn, Frame f, int len, int f0, int f1, boolean facadeStart, boolean facadeEnd, int gateU, int seed) {
+            this.p = ZonePalette.of(zn); this.f = f; this.len = len; this.f0 = f0; this.f1 = f1; this.gateU = gateU; this.seed = seed;
+            this.facadeStart = facadeStart; this.facadeEnd = facadeEnd;
+            int xa = f.x(-3, -12), xb = f.x(len + 3, 12), za = f.z(-3, -12), zb = f.z(len + 3, 12);
+            box = new int[]{Math.min(xa, xb), Math.min(f0, f1) - 7, Math.min(za, zb), Math.max(xa, xb), Math.max(f0, f1) + 18, Math.max(za, zb)};
+        }
+        public int[] box() { return box; }
+        public Mat at(int x, int y, int z) {
+            int u = f.u(x, z), v = f.v(x, z), av = Math.abs(v);
+            if (u < -3 || u > len + 3) return null;
+            int base = runFloor(Math.max(0, Math.min(len, u)), len, f0, f1), h = y - base;
+            if (u < 0 || u > len) {                                       // reach into the cave at an open end
+                boolean open = u < 0 ? !facadeStart : !facadeEnd;
+                return open && av <= 3 && h >= 1 && h <= 6 ? Mat.AIR : null;
+            }
+            // the exit portal sits in a rock face: rock flanks it and grows over its edges
+            int reachV = 9 + (int) Math.round(5 * noise2(y / 3.0, u / 3.0 + 7, seed + 7));
+            int reachH = 16 + (int) Math.round(7 * noise2(v / 3.0 + 20, u / 3.0, seed + 8));
+            int reachU = len - 1 - (int) Math.round(4 * noise2(v / 3.0, y / 3.0, seed + 9));
+            if (facadeEnd && u >= reachU && !galleryOpening(v, h) && h >= -4 + (av > 6 ? av - 6 : 0) && h <= reachH && av <= reachV) {
+                double bury = noise2(x / 3.0, (y + z) / 3.0, seed + 6) + (h - 8) * 0.04 + (av - 4) * 0.07;
+                boolean portal = u >= len - 1 && h >= 0 && h <= 16 && av <= 7;
+                if (!portal || bury > 0.62) return ROCK;
+            }
+            // a stone portal where the tunnel meets a bridge or a cave mouth
+            if (((facadeStart && u <= 1) || (facadeEnd && u >= len - 1)) && h >= 0 && h <= 16 && av <= 7) {
+                int face = u <= 1 ? 0 : len;
+                if (galleryOpening(v, h)) {
+                    double d = Math.sqrt(v * v + Math.max(0, h - 10) * Math.max(0, h - 10));
+                    if (u == face && h > 0 && ((av == 4 && h <= 10) || (h > 10 && d >= 3.6))) return Mat.BRICK;
+                    return h == 0 ? p.trim() : Mat.AIR;
+                }
+                if (h == 16 || av == 7) return p.wallBack();
+                return v == 0 && h == 15 ? p.band() : p.trim();
+            }
+            // the statue door: a narrow stone doorway cut through the rock
+            if (gateU >= 0 && u >= gateU - 3 && u <= gateU + 4) {
+                if (h >= 1 && galleryOpening(v, h)) return Mat.AIR;
+                if (h == 0 && av <= 4) return p.trim();
+                if (av <= 9 && h >= -5 && h <= 18) {
+                    boolean ring = (av == 5 && h >= 0 && h <= 10) || (h > 10 && Math.sqrt(v * v + (h - 10) * (h - 10)) < 5.6);
+                    return ring && (u == gateU - 3 || u == gateU + 4) ? p.wall() : ROCK;
+                }
+                return null;
+            }
+            double W = 4.6 + 2.6 * noise2(x / 7.0, z / 7.0, seed);
+            int fl = base + (av > 2 ? (int) Math.round(Math.max(0, av - (W - 2.5)) * 0.7) : 0);
+            double k = Math.min(1, av / W);
+            int cl = base + 6 + (int) Math.round((4 + 4 * noise2(x / 6.0, z / 6.0, seed + 1)) * Math.sqrt(Math.max(0, 1 - k * k))
+                    + 1.2 * noise2(x / 3.0, z / 3.0, seed + 2));
+            boolean inside = av < W && y > fl && y < cl;
+            if (inside) {
+                // a broken stone rib across the tunnel, an old arch the rock has grown over
+                if (Math.floorMod(u - 20, 40) == 0 && (av >= W - 1.6 || y >= cl - 1) && hash(x, y, z) > 0.3)
+                    return y <= fl + 1 ? p.trim() : p.wall();
+                if (stalactite(x, y, z, fl, cl)) return ROCK_SOLID;
+                Mat g = caveLight(x, y, z, fl, cl, 0.025);
+                return g != null ? g : Mat.AIR;
+            }
+            double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 3);
+            int top = 11 + (int) Math.round(7 * noise2(x / 6.0, z / 6.0, seed + 4)) - (int) Math.max(0, av - W);
+            int bottom = -3 - (int) Math.round(4 * noise2(x / 5.0 + 9, z / 5.0, seed + 5) * Math.max(0, 1 - av / shell));
+            if (av <= shell && h >= bottom && h <= Math.max(top, cl - base + 2)) return ROCK;
+            return null;
+        }
+    }
+
+    /** Rock placed inside a cave (stalactites, boulders): wins over a neighbouring cave's air. */
+    private static final Mat ROCK_SOLID = Mat.CAVE_ROCK;
+
+    /**
+     * The great cave of the Lava Depths around the old hub (frame u west, v north): a wide, round-cornered cave, a
+     * lava river across its north half (5 or more blocks from the path to the west door) under a stone bridge on the
+     * way to the north vault, a broken stone arch over the arrival path and a few broken columns. Its walls stop short
+     * of the two vaults and the statue door, so those sit in the rock.
+     */
+    private final class HubVol implements CaveVol {
+        final ZonePalette p; final Frame f; final int FH, seed; final int[] box;
+        final int[][] columns = {{-19, -3, 6}, {16, 4, 4}, {-6, -15, 8}, {-22, 2, 3}};
+        HubVol(LabyrinthZone zn, Frame f, int FH, int seed) {
+            this.p = ZonePalette.of(zn); this.f = f; this.FH = FH; this.seed = seed;
+            int xa = f.x(-30, -30), xb = f.x(30, 30), za = f.z(-30, -30), zb = f.z(30, 30);
+            box = new int[]{Math.min(xa, xb), FH - 9, Math.min(za, zb), Math.max(xa, xb), FH + 30, Math.max(za, zb)};
+        }
+        public int[] box() { return box; }
+        double radius(int u, int v, int x, int z) {
+            double sc = 1 + 0.16 * (noise2(x / 9.0, z / 9.0, seed) - 0.5);
+            double A = 26 * sc, B = 23 * sc;
+            if (u > 0 && Math.abs(v) <= 16) A = Math.min(A, 21.5);     // the statue door stays in the rock
+            // the vaults' passages run through rock
+            if ((v > 0 && Math.abs(u) <= 9) || (v < 0 && u >= -26 && u <= -8)) B = Math.min(B, 19.5);
+            double e = Math.pow(Math.abs(u) / A, 4) + Math.pow(Math.abs(v) / B, 4);
+            double r = Math.pow(e, 0.25);
+            // the statues and the vault passages always open onto the cave
+            if (statueGround(u, v) || (Math.abs(u) <= 2 && v >= 12 && v <= 19) || (u >= -19 && u <= -15 && v >= -19 && v <= -12))
+                return Math.min(r, 0.85);
+            return r;
+        }
+        /** The statues stand on level ground well inside the cave. */
+        boolean statueGround(int u, int v) { return u >= 8 && u <= 23 && v >= -19 && v <= -11; }
+        /** Level ground where a door, tunnel or vault passage meets the cave. */
+        boolean level(int u, int v) {
+            return statueGround(u, v) || (u > 12 && Math.abs(v) <= 5) || (Math.abs(u) <= 5 && Math.abs(v) > 12)
+                    || (v < -12 && u >= -22 && u <= -12);
+        }
+        /** Signed distance across the lava river (its centre line winds through the cave's north half). */
+        double river(int u, int v) { return v - (11.5 + 2 * Math.sin(u / 6.0)); }
+        /** The river's half width: broad under the cave's middle, narrower towards the statue door. */
+        double riverHalf(int u, int x, int z) { return (u > 8 ? 3.5 : 5.0) + 1.2 * noise2(x / 7.0, z / 7.0, seed + 4); }
+        public Mat at(int x, int y, int z) {
+            int u = f.u(x, z), v = f.v(x, z), h = y - FH;
+            if (Math.abs(u) > 30 || Math.abs(v) > 30) return null;
+            double rr = radius(u, v, x, z);
+            double rv = river(u, v);
+            double rw = riverHalf(u, x, z);
+            boolean riverHere = Math.abs(rv) < rw && rr < 1;
+            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < rw + 1 && rr < 1;
+            boolean lv = level(u, v);
+            int fl = FH + (rr > 0.8 && !lv ? (int) Math.round((rr - 0.8) * 15) : 0);
+            if (riverHere || bridge) fl = FH;
+            int cl = FH + 5 + (int) Math.round(17 * Math.sqrt(Math.max(0, 1 - rr * rr)) + 2 * noise2(x / 4.0, z / 4.0, seed + 1));
+            if (rr < 1 && y > fl - (riverHere ? 1 : 0) && y < cl) {
+                if (bridge) {
+                    if (h == 0) return Math.abs(u) == 3 ? p.trim() : p.wall();
+                    if (h == 1 && Math.abs(u) == 3 && hash(x, y, z) > 0.25) return p.trim();
+                }
+                // the lava lies flush with the cave floor, so it reads as a broad glowing band from any angle
+                if (riverHere && h == 0) return bridge ? p.wall() : Mat.LAVA;
+                // broken columns
+                for (int[] c : columns) {
+                    double d = Math.hypot(u - c[0], v - c[1]);
+                    if (d < 1.3 && h >= 1 && h <= c[2] - (d > 0.8 && hash(x, y, z) < 0.4 ? 1 : 0))
+                        return h == 1 || h == c[2] ? p.trim() : p.wall();
+                }
+                // a broken arch over the arrival path: two pillars, half its head fallen
+                if (v == -17 || v == -18) {
+                    int au = Math.abs(u);
+                    if (au >= 4 && au <= 5 && h >= 1 && h <= (u < 0 ? 5 : 8)) return h == 1 ? p.trim() : p.wall();
+                    double d = Math.sqrt(u * u + (h - 8) * (h - 8));
+                    if (h >= 8 && d >= 3.5 && d < 5.4 && u >= 0) return p.trim();
+                }
+                if (rr < 0.85 && stalactite(x, y, z, fl, cl) && !bridge) return ROCK_SOLID;
+                if (y == fl + 1 && !riverHere && !lv && rr > 0.55 && rr < 0.95 && hash(x, 11, z) < 0.025) return ROCK_SOLID;   // rubble
+                Mat g = riverHere || bridge ? null : caveLight(x, y, z, fl, cl, 0.02);
+                return g != null ? g : Mat.AIR;
+            }
+            if (riverHere && h == -1) return Mat.LAVA;
+            double shell = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
+            if (rr <= shell && h >= -6 - (int) Math.round(3 * Math.max(0, 1 - rr)) && h <= 26 + (int) (2 * noise2(x / 5.0, z / 5.0, seed + 3)))
+                return ROCK;
+            return null;
+        }
     }
 
     /** Waterworks: Starlight arrival hall, corridor to the hub, statue door, junction and gatehouse to bridge 4. */
@@ -1634,7 +1858,8 @@ public final class LabyrinthLayout {
                 if (i == 0) first = sol;
                 if (sol && prev) corner = true;
                 prev = sol;
-                if (n == Mat.LAVA || n == Mat.FALL_LAVA || nb == Mat.LAVA || nb == Mat.FALL_LAVA) lavaAdj = true;
+                Mat nbb = vat(sc, x + d.dx, y - 2, z + d.dz);
+                if (n == Mat.LAVA || n == Mat.FALL_LAVA || nb == Mat.LAVA || nb == Mat.FALL_LAVA || (nb == null && nbb == Mat.LAVA)) lavaAdj = true;
                 if (n == Mat.WATER || nb == Mat.WATER) waterAdj = true;
                 if (n == null && nb == null && vat(sc, x + d.dx, y - 2, z + d.dz) == null) rim = true;
             }

@@ -3,8 +3,10 @@
   "temperature": 0.7,
   "downfall": 0.0,
   "attributes": {
-    "minecraft:visual/sky_color": "#D89AD0",
-    "minecraft:visual/fog_color": "#D89AD0",
+    "minecraft:visual/ambient_light_color": "#C8A0D8",
+    "minecraft:visual/block_light_tint": "#FF9AD0",
+    "minecraft:visual/sky_color": "#DE9CC8",
+    "minecraft:visual/fog_color": "#DE9CC8",
     "minecraft:visual/water_fog_color": "#145E5A",
     "minecraft:visual/ambient_particles": {
       "argument": [
@@ -20,8 +22,8 @@
   },
   "effects": {
     "water_color": "#2DD4BF",
-    "grass_color": "#F9A8D4",
-    "foliage_color": "#D8B4FE"
+    "grass_color": "#9A62C8",
+    "foliage_color": "#B07AD8"
   },
   "spawners": {
     "monster": [],
