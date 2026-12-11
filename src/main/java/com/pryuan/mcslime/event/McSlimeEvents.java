@@ -29,6 +29,26 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 public final class McSlimeEvents {
 
+    /**
+     * Grey Labyrinth spec 5.1: the Dream Land biome lists Candied Hens, but they belong to its north and west
+     * sub-zones only, which a biome spawner can't express; natural spawns elsewhere in the labyrinth are refused.
+     */
+    @SubscribeEvent
+    public void onSpawnPlacementCheck(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck event) {
+        if (!isNaturalSpawn(event.getSpawnType())) return;
+        if (!(event.getLevel().getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+                || !com.pryuan.mcslime.dimension.LabyrinthDimension.isLabyrinth(level)) return;
+        if (!"candied_hen".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntityType()).getPath())) return;
+        if (!com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.CANDIED_HEN_SUBZONES.contains(
+                com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.SubZone.at(event.getPos().getX(), event.getPos().getZ()))) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+        }
+    }
+
+    private static boolean isNaturalSpawn(net.minecraft.world.entity.EntitySpawnReason r) {
+        return r == net.minecraft.world.entity.EntitySpawnReason.NATURAL || r == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION;
+    }
+
     @SubscribeEvent
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -229,9 +249,12 @@ public final class McSlimeEvents {
         if (event.getEntity().level() instanceof ServerLevel sl) {
             if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.TarrSlimeEntity tarr) {
                 com.pryuan.mcslime.mechanic.safety.TarrCapManager.tickTarrLifetime(sl, tarr, 1);
-            } else if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime
-                    && slime.getSpecies() == SlimeSpecies.SHADOW) {
-                com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickFleeingShadow(sl, slime, 1);
+            } else if (event.getEntity() instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime) {
+                if (slime.getSpecies() == SlimeSpecies.SHADOW) {
+                    com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickFleeingShadow(sl, slime, 1);
+                    com.pryuan.mcslime.mechanic.ShadowProjectileHandler.tickCalmLifetime(sl, slime);
+                }
+                com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.tickUnstable(sl, slime);
             }
         }
         if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide()
@@ -251,6 +274,7 @@ public final class McSlimeEvents {
     @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel topUp) com.pryuan.mcslime.world.SlimeTopUpSpawner.tick(topUp);
+        if (event.getLevel() instanceof ServerLevel lab) com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.tick(lab);
         if (event.getLevel() instanceof ServerLevel serverLevel
                 && serverLevel == serverLevel.getServer().overworld()
                 && serverLevel.getGameTime() % 200 == 0) {
@@ -334,6 +358,26 @@ public final class McSlimeEvents {
     public void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
         event.getDispatcher().register(
                 net.minecraft.commands.Commands.literal("mcslime")
+                        // the region map: /mcslime map reveal <node id | all> unlocks map data nodes (tests and captures)
+                        .then(net.minecraft.commands.Commands.literal("map")
+                                .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                                .then(net.minecraft.commands.Commands.literal("reveal")
+                                        .then(net.minecraft.commands.Commands.argument("node", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                        java.util.stream.Stream.concat(java.util.stream.Stream.of("all"),
+                                                                com.pryuan.mcslime.progression.MapNodeTracker.ALL_NODES.stream().map(n -> n.id())), b))
+                                                .executes(ctx -> {
+                                                    String which = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "node");
+                                                    ServerLevel sl = ctx.getSource().getServer().overworld();
+                                                    int n = 0;
+                                                    for (var spec : com.pryuan.mcslime.progression.MapNodeTracker.ALL_NODES)
+                                                        if (which.equals("all") || which.equals(spec.id()))
+                                                            if (com.pryuan.mcslime.progression.MapNodeTracker.unlockNode(sl, spec.id())) n++;
+                                                    com.pryuan.mcslime.network.SyncProgressionPayload.syncToAll(sl);
+                                                    int fn = n;
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("map nodes revealed: " + fn), true);
+                                                    return n;
+                                                }))))
                         .then(net.minecraft.commands.Commands.literal("stall")
                                 .executes(ctx -> {
                                     var src = ctx.getSource();

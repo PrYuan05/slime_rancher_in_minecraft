@@ -269,6 +269,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_PALE_BRICK_ITEM.get());
                         out.accept(McSlimeItems.GILDED_LABYRINTH_BRICK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_VOID_CRACK_ITEM.get());
+                        out.accept(McSlimeItems.SHADOW_POT_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_PRISMA_MATTER.get());
                         out.accept(McSlimeItems.PRISMA_PLORT.get());
                         out.accept(McSlimeItems.NULLIFIER_MATRIX.get());
@@ -300,6 +301,37 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_WALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_STONE_BRICK_WALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PALE_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WINE_BRICK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WINE_BRICK_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WINE_BRICK_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_WINE_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_INDIGO_BRICK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_INDIGO_BRICK_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_INDIGO_BRICK_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_INDIGO_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CREAM_BRICK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CREAM_BRICK_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CREAM_BRICK_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CREAM_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.DREAM_GRASS_BLOCK_ITEM.get());
+                        out.accept(McSlimeItems.DREAM_TUFT_ITEM.get());
+                        out.accept(McSlimeItems.DREAM_CANOPY_ITEM.get());
+                        out.accept(McSlimeItems.DREAM_WISTERIA_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_RING_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PIPE_BEND_ITEM.get());
+                        out.accept(McSlimeItems.GIANT_LILY_PAD_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CORAL_BLOCK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CORAL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_CORAL_FAN_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_ANEMONE_ITEM.get());
+                        out.accept(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get());
+                        out.accept(McSlimeItems.TERRARIUM_GLASS_ITEM.get());
+                        out.accept(McSlimeItems.TERRARIUM_DISPLAY_ITEM.get());
                         // Favorite Slime Toys
                         McSlimeItems.getAllToyItems().forEach(t -> out.accept(t.get()));
                         // Spawn Eggs

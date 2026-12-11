@@ -57,6 +57,16 @@ public class PlortDoorBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getClockWise().getAxis());
     }
 
+    /** A quarter turn (a structure placed turned) swaps the axis the slab spans, so it still closes its doorway. */
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return switch (rotation) {
+            case CLOCKWISE_90, COUNTERCLOCKWISE_90 -> state.setValue(AXIS,
+                    state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+            default -> state;
+        };
+    }
+
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;   // PlortDoorRenderer draws the slab

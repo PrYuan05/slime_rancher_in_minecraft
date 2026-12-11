@@ -1,4 +1,20 @@
-"""地圖資料節點（map_data_node）石座：工法 H 重做（2026-12-11）。
+"""地圖資料節點（map_data_node）：SR2 的小型地面裝置＋浮空全息圖示（2026-12-11 第二版）。
+
+使用者給了三張 SR2 實機截圖（海邊岩石上、草地裡、雪地裡的資料節點）：「你把它改成這種形是可以嗎?」
+SR2 的資料節點不是石柱，是一台貼地的小裝置（藍色外殼、米白前面板、頂上一顆發光鏡頭），上方浮著一個面向玩家的
+全息圖示：粗亮的圓環、圓裡一張史萊姆笑臉、四周四個三角箭頭；啟動後圖示消失。
+  - 裝置：這支腳本，工法 H（每一面獨立 UV、世界座標著色），所以每一面都不一樣。
+  - 圖示：paint_map_node_hologram.py 畫的 32×32 貼圖，由 MapDataNodeRenderer 以面向鏡頭的方形畫在裝置上方。
+
+材質設定卡（Material Brief，第二版）
+1. 這是什麼：遺落在各區野外的古代資料裝置，按下去解開該區地圖；要在遠處就看得到（靠浮空圖示），本體小而低調。
+2. 物理與視覺特性：上漆的硬殼（SR2 卡通金屬：啞光、窄跨度、大面積平滑色塊＋少量 2 px 簇），藍殼、深藍底座、米白面板；
+   頂上鏡頭自發光（80/20：殼色中低彩度，鏡頭高彩度小面積）。
+3. 現實參照：戶外氣象站／測量基準點的小型儀器箱（低矮、圓角、前面一塊銘板）。
+4. 原版基準：block/lodestone、block/target 的「小型功能方塊」比例；鏡頭借 block/beacon 中央亮核的做法。
+
+以下是第一版（風化石柱）的說明，留作紀錄：
+地圖資料節點（map_data_node）石座：工法 H 重做（2026-12-11）。
 
 使用者看了 batch_d_story：「我覺得你的左右兩個的材質…都可以改一下」；審查員：太乾淨、太像現代器物，照 SR2 資料節點改成
 古老風化石，金屬改暗金或銅綠，頂端晶體和光柱保持醒目；遺跡會跟著區域換材料，節點本體用中性古石。
@@ -24,7 +40,7 @@
 
 輸出：models/block/map_data_node_{locked,unlocked}.json（UV 寫回、貼圖 #0）、
      textures/block/map_data_node_shell_{locked,unlocked}.png（兩張只差頂面發光）。
-寫入前備份到 .texture_backups/2026-12-11_portal_sea/map_data_node/。預覽：build/previews/map_node_h/。
+寫入前備份到 .texture_backups/2026-12-11_map_node_sr2/map_data_node/（第一版的備份在 2026-12-11_portal_sea/）。預覽：build/previews/map_node_h/。
 用法（worktree 根目錄）：python -I docs/art_spec_v7/story/build_map_node.py [--dry-run]
 """
 from __future__ import annotations
@@ -45,27 +61,29 @@ import vanilla_paint as vp  # noqa: E402
 
 RES = ROOT / 'src/main/resources/assets/mcslime'
 PREVIEW = ROOT / 'build/previews/map_node_h'
-BACKUP = ROOT / '.texture_backups/2026-12-11_portal_sea/map_data_node'
+BACKUP = ROOT / '.texture_backups/2026-12-11_map_node_sr2/map_data_node'
 DRY = '--dry-run' in sys.argv
 
 MATS = {
-    'stone': vp.Mat('#86817f', 0.075, rim=False, up=0.3, down=0.3),          # 中性古石（暖灰亮、冷紫灰暗）
-    'joint': vp.Mat('#5a5662', 0.06, rim=False, up=0.0, down=0.25, ground=False),   # 石塊縫與缺口
-    'lichen': vp.Mat('#6f7562', 0.06, rim=False, up=0.25, down=0.2, ground=False),  # 灰綠地衣
-    'bronze': vp.Mat('#8a6f3e', 0.075, rim=False, up=0.2, down=0.2, ground=False),  # 出土青銅（暗金）
-    'verd': vp.Mat('#5b8a78', 0.06, rim=False, up=0.2, down=0.1, ground=False),     # 銅綠
-    'groove': vp.Mat('#4c4955', 0.05, rim=False, up=0.0, down=0.0, ground=False),   # 頂面刻環的凹槽
-    'glow_off': vp.Mat('#466673', 0.07, rim=False, up=0.0, down=0.0, ground=False),
-    'glow_on': vp.Mat('#3fbcbc', 0.10, rim=False, up=0.0, down=0.0, ground=False, extra=['#d8fff4']),
+    'navy': vp.Mat('#2b4566', 0.07, rim=False, up=0.15, down=0.15),               # 底座
+    'blue': vp.Mat('#3f86c8', 0.07, rim=True, up=0.15, down=0.15),                # 外殼（SR2 藍）
+    'bluelt': vp.Mat('#62a6dc', 0.07, rim=True, up=0.15, down=0.15),              # 頂蓋
+    'cream': vp.Mat('#e6dcc2', 0.05, rim=False, up=0.12, down=0.12),               # 前面板
+    'slot': vp.Mat('#33506e', 0.05, rim=False, up=0.0, down=0.0, ground=False),   # 面板上的刻痕、頂蓋接縫
+    'lens_off': vp.Mat('#46c9d2', 0.09, rim=False, up=0.0, down=0.0, ground=False, extra=['#c8fbff']),
+    'lens_on': vp.Mat('#7ed37a', 0.09, rim=False, up=0.0, down=0.0, ground=False, extra=['#e2ffd8']),
 }
 
-# (from+to, material) — the same boxes as MapDataNodeBlock.SHAPE plus the 1 px inlay ring
+# (from+to, material): a low rounded console, 10x10 at the foot, 6 high with the lens
 ELEMENTS = [
-    ((1, 0, 1, 15, 3, 15), 'stone'),     # 0 foot
-    ((2, 3, 2, 14, 5, 14), 'stone'),     # 1 step
-    ((4, 5, 4, 12, 12, 12), 'stone'),    # 2 column
-    ((3, 8, 3, 13, 9, 13), 'bronze'),    # 3 inlay ring
-    ((2, 12, 2, 14, 15, 14), 'stone'),   # 4 capital
+    ((3, 0, 3, 13, 1, 13), 'navy'),      # 0 foot plate
+    ((4, 1, 4, 12, 4, 12), 'blue'),      # 1 body
+    ((5, 1, 3, 11, 3, 4), 'blue'),       # 2 north bevel
+    ((5, 1, 12, 11, 3, 13), 'cream'),    # 3 front panel (south)
+    ((3, 1, 5, 4, 3, 11), 'blue'),       # 4 west bevel
+    ((12, 1, 5, 13, 3, 11), 'blue'),     # 5 east bevel
+    ((5, 4, 5, 11, 5, 11), 'bluelt'),    # 6 lid
+    ((7, 5, 7, 9, 6, 9), 'lens_off'),    # 7 lens
 ]
 
 
@@ -75,81 +93,30 @@ def white() -> dict:
                           'faces': {f: {'texture': '#' + k} for f in sb.FACES}} for b, k in ELEMENTS]}
 
 
-def _hash3(q: np.ndarray, s: int) -> np.ndarray:
+def design(cv: sb.ScreenSpaceCanvas, keymap: np.ndarray, unlocked: bool, seed: int):
+    p, n = cv.pos, cv.nrm
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    # front panel: one dark bar across the middle (SR2's white plate with its dark window)
+    front = cv.mask & (keymap == 'cream') & (n[..., 2] > 0.5)
+    keymap[front & (np.abs(y - 2.5) < 0.5) & (x > 6.0) & (x < 10.0)] = 'slot'
+    # the lid's top: a dark seam ring around the lens
+    lid_top = cv.mask & (keymap == 'bluelt') & (n[..., 1] > 0.5)
+    ring = np.maximum(np.abs(x - 8), np.abs(z - 8))
+    keymap[lid_top & (ring > 1.0) & (ring < 2.0)] = 'slot'
+    if unlocked:
+        keymap[cv.mask & (keymap == 'lens_off')] = 'lens_on'
+    lens = cv.mask & np.isin(keymap, ['lens_off', 'lens_on'])
+    glow = np.where(lens & (n[..., 1] > 0.5), 2, np.where(lens, 0, 0))
+    return keymap, {'lens_off': glow, 'lens_on': glow}
+
+
+def _hash(p: np.ndarray, s: int) -> np.ndarray:
+    q = np.floor(p).astype(np.int64)
     v = (q[..., 0] * 73856093) ^ (q[..., 1] * 19349663) ^ (q[..., 2] * 83492791) ^ (s * 2654435761)
     return ((v >> 3) & 0xFFFF) / 65535.0
 
 
-def worley_gap(pos: np.ndarray, cell: np.ndarray, seed: int) -> np.ndarray:
-    """F2 − F1 of jittered feature points on a 3D grid (cell size per axis): small near the border between two stones."""
-    q = np.floor(pos / cell).astype(np.int64)
-    f1 = np.full(pos.shape[:-1], 1e9)
-    f2 = np.full(pos.shape[:-1], 1e9)
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                c = q + np.array([dx, dy, dz])
-                jit = np.stack([_hash3(c, seed + k) for k in range(3)], -1) * 0.8 + 0.1
-                fp = (c + jit) * cell
-                d = np.linalg.norm(pos - fp, axis=-1)
-                f2 = np.where(d < f1, f1, np.minimum(f2, d))
-                f1 = np.minimum(f1, d)
-    return f2 - f1
-
-
-def design(cv: sb.ScreenSpaceCanvas, keymap: np.ndarray, unlocked: bool, seed: int):
-    p, n = cv.pos, cv.nrm
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    stone = cv.mask & (keymap == 'stone')
-    steps = np.zeros(keymap.shape, np.int32)
-    # stone blocks: courses a little wider than tall, so the joints run more level than upright; each face cut differently
-    gap = worley_gap(p, np.array([6.0, 4.2, 6.0]), seed)
-    keymap[stone & (gap < 0.3)] = 'joint'
-    cushion = stone & (gap >= 0.3) & (gap < 0.75)
-    steps[cushion] -= 1                                    # the stone rounds off into the joint
-    # chips: a few dark notches where a joint meets an element edge
-    row, col, fh, fw = cv.face_rc()
-    edge = (row == 0) | (col == 0) | (col == fw - 1)
-    chip = stone & edge & (_hash3(np.floor(p * 1.0).astype(np.int64), seed + 5) < 0.07)
-    keymap[chip] = 'joint'
-    # grime: rain staining darkens the lower part of each block of the foot and the step
-    side = np.abs(n[..., 1]) < 0.5
-    grime = stone & side & (y < 4.5) & (_hash3(np.floor(p / 2.0).astype(np.int64), seed + 7) < 0.45 - 0.08 * y)
-    steps[grime] -= 1
-    # lichen: grey-green patches low on the foot, under the capital's overhang and in a few joints higher up
-    lh = _hash3(np.floor(p / 2.0).astype(np.int64), seed + 11)
-    lichen = (stone | (keymap == 'joint')) & side & (((y < 2.2) & (lh < 0.42)) | ((y > 10.5) & (y < 12) & (lh < 0.3))
-                                                      | ((gap < 0.9) & (lh < 0.08)))
-    keymap[cv.mask & lichen] = 'lichen'
-    # the capital's top: worn stone, a carved ring (bronze rim with verdigris, a groove) around the glowing disc
-    top = cv.mask & (n[..., 1] > 0.5) & (np.abs(y - 15) < 1e-3)
-    d = np.hypot(x - 8, z - 8)
-    keymap[top & (d >= 4.6) & (d < 5.6)] = 'bronze'
-    keymap[top & (d >= 3.6) & (d < 4.6)] = 'groove'
-    keymap[top & (d < 3.6)] = 'glow_on' if unlocked else 'glow_off'
-    glow_steps = np.where(d < 1.4, 2, np.where(d < 2.6, 1, 0)) if unlocked else np.where(d < 2.0, 1, 0)
-    # verdigris gathers on the ring's underside edge and in its pits
-    bronze = cv.mask & (keymap == 'bronze')
-    vh = _hash3(np.floor(p * 1.0).astype(np.int64), seed + 13)
-    keymap[bronze & (vh < 0.22)] = 'verd'
-    extra = {'stone': steps, 'glow_on': glow_steps, 'glow_off': glow_steps,
-             'bronze': np.where(n[..., 1] > 0.5, 1, 0)}       # the ring's top catches the light
-    return keymap, extra
-
-
-def cracks(cv: sb.ScreenSpaceCanvas, keymap: np.ndarray, seed: int):
-    """Hairline cracks brushed from a virtual camera on each side: one stroke per view, each face different."""
-    rng = np.random.default_rng(seed)
-    dark = MATS['stone'].ramp()[0]
-    for to_eye in ((0, 0.15, -1), (1, 0.1, 0), (0, 0.2, 1), (-1, 0.1, 0), (1, 0.3, 1), (-1, 0.3, -1)):
-        cx, cy = rng.uniform(-3.5, 3.5), rng.uniform(-4.0, 5.0)   # screen coords around the centre (8, 8, 8)
-        a = (cx, cy)
-        b = (cx + rng.uniform(-1.5, 1.5), cy - rng.uniform(2.0, 3.5))
-        where = keymap == 'stone'
-        cv.screen_space_brush(to_eye, (8, 8, 8), a, b, 0.35, dark, opacity=1.0, hardness=0.9, where=where)
-
-
-def bake(unlocked: bool, seed: int = 311):
+def bake(unlocked: bool, seed: int = 317):
     model = white()
     cubes = sb.parse_mc_model(model)
     removed = sb.cull_hidden_faces(cubes)
@@ -158,7 +125,6 @@ def bake(unlocked: bool, seed: int = 311):
     keymap = vp.keymap_from_faces(cv, lambda r: ELEMENTS[r.cube.idx][1])
     keymap, extra = design(cv, keymap, unlocked, seed)
     vp.paint(cv, keymap, seed, mats=MATS, extra_steps=extra)
-    cracks(cv, keymap, seed)
     vp.finish(cv, keymap, seed, mats=MATS)
     name = 'map_data_node_shell_' + ('unlocked' if unlocked else 'locked')
     out = sb.write_uvs_back_to_model(model, rects, W, H, 'mcslime:block/' + name, removed)
@@ -168,7 +134,7 @@ def bake(unlocked: bool, seed: int = 311):
             f['texture'] = '#0'
     sb.render_preview(cv, PREVIEW / f'{name}.png',
                       f'{name} {W}x{H} faces={len(rects)} colors={vp.color_count(cv, keymap)}',
-                      center=(8, 8, 8), span=20, px_per_unit=12)
+                      center=(8, 3, 8), span=14, px_per_unit=16)
     return name, out, cv.to_image()
 
 

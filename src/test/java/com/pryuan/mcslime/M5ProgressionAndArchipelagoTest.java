@@ -267,7 +267,10 @@ class M5ProgressionAndArchipelagoTest {
     }
 
     @Test
-    void allElevenStoryStructureNbtsExistWithAirCarvingAndStoryLinks() throws Exception {
+    void everyStoryStructureNbtExistsWithAirCarving() throws Exception {
+        // 14 story structures: the Conservatory hub is gone (players build their own facilities)
+        assertEquals(18, com.pryuan.mcslime.datagen.StoryStructureBuilder.OVERWORLD_STORY_IDS.length);
+        assertFalse(java.util.Arrays.asList(com.pryuan.mcslime.datagen.StoryStructureBuilder.OVERWORLD_STORY_IDS).contains("conservatory_hub"));
         java.nio.file.Path root = java.nio.file.Path.of("").toAbsolutePath();
         while (root != null && !java.nio.file.Files.exists(root.resolve("src/main/resources"))) {
             root = root.getParent();
@@ -282,7 +285,10 @@ class M5ProgressionAndArchipelagoTest {
                 var palette = tag.getListOrEmpty("palette");
                 boolean hasAir = false;
                 for (int i = 0; i < palette.size(); i++) {
-                    if ("minecraft:air".equals(palette.getCompoundOrEmpty(i).getStringOr("Name", ""))) {
+                    // 26.3 palette entries key the block as "id" (older templates used "Name")
+                    var entry = palette.getCompoundOrEmpty(i);
+                    String block = entry.getStringOr("id", entry.getStringOr("Name", ""));
+                    if ("minecraft:air".equals(block) || "minecraft:cave_air".equals(block)) {
                         hasAir = true;
                         break;
                     }
@@ -290,5 +296,6 @@ class M5ProgressionAndArchipelagoTest {
                 assertTrue(hasAir, "Story structure " + id + " must include explicit minecraft:air carving");
             }
         }
+        assertFalse(java.nio.file.Files.exists(storyDir.resolve("conservatory_hub.nbt")), "The Conservatory hub template must be gone");
     }
 }

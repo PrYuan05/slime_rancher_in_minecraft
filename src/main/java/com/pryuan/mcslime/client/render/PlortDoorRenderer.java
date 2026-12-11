@@ -42,6 +42,8 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         public boolean alongX = true, hidden;
         public int w = 1, h = 1;
         public float sink, shakeX, shakeY, glow;
+        /** The stone's tint from the rock round the doorway ({@link DoorRockTint}); the glow is never tinted. */
+        public float tr = 1, tg = 1, tb = 1;
     }
 
     @Override
@@ -65,6 +67,12 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         s.alongX = !bs.hasProperty(PlortDoorBlock.AXIS) || bs.getValue(PlortDoorBlock.AXIS) == Direction.Axis.X;
         s.w = be.width();
         s.h = be.height();
+        if (be.rockTint == null || be.getLevel() != null && (be.getLevel().getGameTime() + be.getBlockPos().asLong()) % 200L == 0L) {
+            be.rockTint = DoorRockTint.of(be);   // when loaded, then now and then (the rock round it may change)
+        }
+        s.tr = be.rockTint[0];
+        s.tg = be.rockTint[1];
+        s.tb = be.rockTint[2];
         boolean open = bs.hasProperty(PlortDoorBlock.OPEN) && bs.getValue(PlortDoorBlock.OPEN);
         float t = be.anim < 0 ? (open ? PlortDoorBlockEntity.ANIM_END : 0)
                 : Mth.lerp(partialTick, be.prevAnim, be.anim);
@@ -99,10 +107,11 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         poseStack.translate(0.5, 0.0, 0.5);
         if (!s.alongX) poseStack.rotateDegrees(Axis.YP, 90.0F);
         poseStack.translate(s.shakeX, s.shakeY, 0.0F);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, false, 1.0F));
+        float tr = s.tr, tg = s.tg, tb = s.tb;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEX), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, false, 1.0F, tr, tg, tb));
         if (s.glow > 0.01F) {
             float g = s.glow;
-            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, true, g));
+            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW), (pose, vc) -> slab(pose, vc, s.w, s.h, vis, light, true, g, 1, 1, 1));
         }
         poseStack.popPose();
     }
@@ -112,13 +121,19 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
      * above the floor is drawn: the face texture slides down with the slab (its top stays at the slab's top edge).
      */
     static void slab(PoseStack.Pose pose, VertexConsumer vc, int w, int h, float vis, int light, boolean glowOnly, float tint) {
+        slab(pose, vc, w, h, vis, light, glowOnly, tint, 1, 1, 1);
+    }
+
+    /** As above, the stone multiplied by (r, g, b): the colour of the rock round the doorway. */
+    static void slab(PoseStack.Pose pose, VertexConsumer vc, int w, int h, float vis, int light, boolean glowOnly, float tint, float tr, float tg, float tb) {
+        float[] rgb = {tr, tg, tb};
         float x0 = -w * 0.5F, x1 = w * 0.5F;
         // face region: a painted 5 x 5 or 3 x 3 seal, else the 1 x 1 face repeated per block
         int[] region = w == 5 && h == 5 ? new int[]{0, 0, 80} : w == 3 && h == 3 ? new int[]{80, 0, 48} : null;
         if (region != null) {
             float u0 = region[0] / TEX_SIZE, u1 = (region[0] + region[2]) / TEX_SIZE;
             float vTop = region[1] / TEX_SIZE, vBot = (region[1] + region[2] * vis / h) / TEX_SIZE;
-            face(pose, vc, x0, x1, 0, vis, u0, u1, vBot, vTop, light, tint * (glowOnly ? 1.0F : 0.86F));
+            face(pose, vc, x0, x1, 0, vis, u0, u1, vBot, vTop, light, tint * (glowOnly ? 1.0F : 0.86F), rgb);
         } else {
             for (int i = 0; i < w; i++) {
                 for (int j = 0; j < h; j++) {
@@ -127,7 +142,7 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
                     float cut = Math.max(0.0F, -lo);
                     float v0 = 48 / TEX_SIZE, v1 = (48 + 16 * (1.0F - cut)) / TEX_SIZE;
                     face(pose, vc, x0 + i, x0 + i + 1, Math.max(0.0F, lo), hi, 96 / TEX_SIZE, 112 / TEX_SIZE, v1, v0, light,
-                            tint * (glowOnly ? 1.0F : 0.86F));
+                            tint * (glowOnly ? 1.0F : 0.86F), rgb);
                 }
             }
         }
@@ -136,31 +151,32 @@ public class PlortDoorRenderer implements BlockEntityRenderer<PlortDoorBlockEnti
         float eu0 = 80 / TEX_SIZE, ev0 = 48 / TEX_SIZE, eT = 12 / TEX_SIZE;
         for (float y = 0.0F; y < vis - 1e-4F; y += 1.0F) {
             float y1 = Math.min(vis, y + 1.0F), dv = (y1 - y) * 16 / TEX_SIZE;
-            quad(pose, vc, x0, y, HALF_T, x0, y, -HALF_T, x0, y1, -HALF_T, x0, y1, HALF_T, eu0, ev0 + dv, eu0 + eT, ev0, 0.62F, light);
-            quad(pose, vc, x1, y, -HALF_T, x1, y, HALF_T, x1, y1, HALF_T, x1, y1, -HALF_T, eu0, ev0 + dv, eu0 + eT, ev0, 0.62F, light);
+            quad(pose, vc, x0, y, HALF_T, x0, y, -HALF_T, x0, y1, -HALF_T, x0, y1, HALF_T, eu0, ev0 + dv, eu0 + eT, ev0, 0.62F, light, rgb);
+            quad(pose, vc, x1, y, -HALF_T, x1, y, HALF_T, x1, y1, HALF_T, x1, y1, -HALF_T, eu0, ev0 + dv, eu0 + eT, ev0, 0.62F, light, rgb);
         }
         for (int i = 0; i < w; i++) {
             float a = x0 + i, b = a + 1.0F;
-            quad(pose, vc, a, vis, HALF_T, b, vis, HALF_T, b, vis, -HALF_T, a, vis, -HALF_T, eu0, ev0 + eT, eu0 + 16 / TEX_SIZE, ev0, 1.0F, light);
+            quad(pose, vc, a, vis, HALF_T, b, vis, HALF_T, b, vis, -HALF_T, a, vis, -HALF_T, eu0, ev0 + eT, eu0 + 16 / TEX_SIZE, ev0, 1.0F, light, rgb);
         }
     }
 
     /** Both broad faces (south +z and north -z); u runs left to right as seen from each side. */
     private static void face(PoseStack.Pose pose, VertexConsumer vc, float x0, float x1, float y0, float y1,
-                             float u0, float u1, float vBot, float vTop, int light, float shade) {
-        quad(pose, vc, x0, y0, HALF_T, x1, y0, HALF_T, x1, y1, HALF_T, x0, y1, HALF_T, u0, vBot, u1, vTop, shade, light);
-        quad(pose, vc, x1, y0, -HALF_T, x0, y0, -HALF_T, x0, y1, -HALF_T, x1, y1, -HALF_T, u0, vBot, u1, vTop, shade, light);
+                             float u0, float u1, float vBot, float vTop, int light, float shade, float[] rgb) {
+        quad(pose, vc, x0, y0, HALF_T, x1, y0, HALF_T, x1, y1, HALF_T, x0, y1, HALF_T, u0, vBot, u1, vTop, shade, light, rgb);
+        quad(pose, vc, x1, y0, -HALF_T, x0, y0, -HALF_T, x0, y1, -HALF_T, x1, y1, -HALF_T, u0, vBot, u1, vTop, shade, light, rgb);
     }
 
     /** p0..p3 = bottom-left, bottom-right, top-right, top-left (counter-clockwise seen from the front). */
     private static void quad(PoseStack.Pose pose, VertexConsumer vc,
                              float x0, float y0, float z0, float x1, float y1, float z1,
                              float x2, float y2, float z2, float x3, float y3, float z3,
-                             float ua, float vb, float ub, float vt, float shade, int light) {
+                             float ua, float vb, float ub, float vt, float shade, int light, float[] rgb) {
+        float r = shade * rgb[0], gr = shade * rgb[1], b = shade * rgb[2];
         // normal straight up: the face shade is baked into the colour, like the block renderer does
-        vc.addVertex(pose, x0, y0, z0).setColor(shade, shade, shade, 1.0F).setUv(ua, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, x1, y1, z1).setColor(shade, shade, shade, 1.0F).setUv(ub, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, x2, y2, z2).setColor(shade, shade, shade, 1.0F).setUv(ub, vt).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-        vc.addVertex(pose, x3, y3, z3).setColor(shade, shade, shade, 1.0F).setUv(ua, vt).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x0, y0, z0).setColor(r, gr, b, 1.0F).setUv(ua, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x1, y1, z1).setColor(r, gr, b, 1.0F).setUv(ub, vb).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x2, y2, z2).setColor(r, gr, b, 1.0F).setUv(ub, vt).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
+        vc.addVertex(pose, x3, y3, z3).setColor(r, gr, b, 1.0F).setUv(ua, vt).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
     }
 }

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -52,
+    "chunk_z": -30,
+    "locate_y": 82
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_ember_arrival",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/labyrinth_lilac_brick",
+        "weight": 4
+      },
+      {
+        "model": "mcslime:block/labyrinth_lilac_brick_v1",
+        "weight": 1
+      },
+      {
+        "model": "mcslime:block/labyrinth_lilac_brick_v2",
+        "weight": 1
+      }
+    ]
+  }
+}

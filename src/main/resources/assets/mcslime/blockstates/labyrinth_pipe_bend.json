@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "octant=0": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "x": 180,
+      "y": 270
+    },
+    "octant=1": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "x": 180
+    },
+    "octant=2": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "y": 180
+    },
+    "octant=3": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "y": 270
+    },
+    "octant=4": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "x": 180,
+      "y": 180
+    },
+    "octant=5": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "x": 180,
+      "y": 90
+    },
+    "octant=6": {
+      "model": "mcslime:block/labyrinth_pipe_bend",
+      "y": 90
+    },
+    "octant=7": {
+      "model": "mcslime:block/labyrinth_pipe_bend"
+    }
+  }
+}

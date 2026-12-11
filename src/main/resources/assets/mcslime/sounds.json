@@ -939,6 +939,18 @@
       "mcslime:world/portal_teleport_arrive"
     ]
   },
+  "block.mcslime.portal.rise": {
+    "subtitle": "subtitles.mcslime.portal.rise",
+    "sounds": [
+      "mcslime:world/portal_rise"
+    ]
+  },
+  "block.mcslime.portal.glow": {
+    "subtitle": "subtitles.mcslime.portal.glow",
+    "sounds": [
+      "mcslime:world/portal_glow"
+    ]
+  },
   "block.mcslime.portal.depart": {
     "subtitle": "subtitles.mcslime.portal.depart",
     "sounds": [

@@ -1,0 +1,107 @@
+# 傳送門與 Gordo 流程（portal flow）
+
+照 SR2：傳送門分**去程（A）**和**回程（B）**兩種，其餘 Gordo 擋的是寶物或捷徑（C）。
+所有傳送門都是核准過的 **3 × 3 `story_portal`**（九格同一組 NBT，中間那格射出光柱），沒有單格傳送台；
+**一條路線的兩端共用同一個旗標**，解鎖前兩端都是暗的（沒有光柱、站上去不會傳送）。
+
+程式：`PortalNetwork.LINKS`（路線表）、`PortalSwitchFlow`（開關）、`StoryPortalBlockEntity`（隱藏傳送台升起）、
+`GordoBarrierBlock`（Gordo 擋路的隱形牆）。
+
+## 三種類型
+
+| 類型 | 流程 | 例子 |
+| --- | --- | --- |
+| **A 去程** | Gordo 擋住通往開關（或光束機關）的路 → 打爆 Gordo → 走到開關按下（或把光束導進接收器）→ 那條路線兩端一起亮起 | Pink、Cotton、Boom、Flutter |
+| **B 回程** | Gordo 坐在一座藏在石台下的 3 × 3 傳送台上 → 打爆 Gordo → 傳送台在原地升起，另一端（出生高原邊緣的壁龕）一起亮起 | Tabby（Ember）、Ringtail、Saber |
+| **C 沒有傳送門** | Gordo 擋住間歇泉、捷徑或寶物洞 | Rock、Crystal、Angler、Batty、Hunter、Honey、Phosphor |
+
+Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會走的生物（玩家走不過、跳不過、噴射背包飛不過去，因為整個斷面都填滿，上方有岩頂），
+物品、拋射物、Gordo 本身穿得過（才餵得到）。NBT `LinkId` = Gordo 的 link，那個旗標解鎖（Gordo 爆開）時屏障消失。
+
+## 14 隻故事 Gordo
+
+| 區域 | Gordo（link） | 類型 | 擋住什麼 | 打爆之後 |
+| --- | --- | --- | --- | --- |
+| Rainbow | Pink（`link:rf_pink_geyser`） | A | 岩塔唯一的拱門，門後是間歇泉豎井 | 間歇泉噴上塔頂的封閉小室，裡面是 **Ember 開關**；傳送門在塔南方空地的遺跡台上（約 20 格遠） |
+| Rainbow | Cotton（`link:rf_cotton_portal`） | A | 山洞唯一的隧道（整個斷面） | 洞穴最深處是 **Starlight 開關**；傳送門在山腳洞口南側的遺跡台上 |
+| Rainbow | Phosphor（`link:rf_phosphor_stash`） | C | 裂谷後方的寶物龕 | 寶物 |
+| Ember | Tabby（`link:ev_tabby_return`） | B | 北方孤立岩台頂端，坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 A）；取代 Rock 當 Ember 的回家路 |
+| Ember | Rock（`link:ev_rock_geyser`） | C | Rock 洞裡的間歇泉（上方封頂） | 間歇泉噴上洞頂岩棚 |
+| Ember | Batty（`link:ev_batty_shortcut`） | C | 捷徑門 | 門打開 |
+| Ember | Crystal（`link:ev_crystal_outer`） | C | 雕像室旁的間歇泉柱 | 噴上封閉的高處小龕（寶物） |
+| Ember | Boom（`link:ev_boom_gate`） | A | 石拱門後的隧道 | 光束機關：光源 → Radiant Projector（一開始方向錯，右鍵轉）→ 光球接收器，接收器一亮傳送門就亮 → Lava Depths |
+| Starlight | Ringtail（`link:ss_ringtail_return`） | B | Gordo 洞群裡，坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 B） |
+| Starlight | Honey（`link:ss_honey_cave`） | C | 洞穴後方的寶物龕 | 寶物 |
+| Starlight | Angler（`link:ss_angler_cave`） | C | 洞內間歇泉（上方封頂） | 間歇泉噴上高處岩棚 |
+| Starlight | Hunter（`link:ss_hunter_cave`） | C | 洞穴後方的捷徑隧道 | 隧道通往洞外 |
+| Starlight | Flutter（`link:ss_flutter_rift`） | A | 裂縫前 | 光束機關，同 Boom → Waterworks |
+| Powderfall | Saber（`link:pb_saber_return`） | B | 開闊處，坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 C） |
+
+另外兩隻在灰色迷宮（其他 session 的維度，這裡只記錄）：Twin、Sloomber 是 B 型（Sloomber 回出生高原）。
+
+## 路線（`PortalNetwork.LINKS`）
+
+| # | 類型 | 一端 | 另一端 | 共用旗標 | 怎麼打開 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A | `overworld_to_ember`（Pink 塔南方遺跡台） | `ember_from_overworld`（`ev_ember_arrival`，Ember 盆地的岩台遺跡） | `switch:rf_ember_portal` | 按 Pink 塔頂的開關 |
+| 2 | A | `overworld_to_starlight`（Cotton 山腳遺跡台） | `starlight_from_overworld`（`ss_starlight_arrival`，Starlight 的岩台遺跡） | `switch:rf_starlight_portal` | 按 Cotton 洞底的開關 |
+| 3 | A | `labyrinth_lava_overworld`（Boom 大廳的斷拱前） | `labyrinth_lava_dim` | `gate:ev_labyrinth_beam` | 光束打進接收器 |
+| 4 | A | `labyrinth_water_overworld`（Flutter 裂縫後） | `labyrinth_water_dim` | `gate:ss_labyrinth_beam` | 光束打進接收器 |
+| 5 | 雕像 | `ember_to_powderfall`（寶庫） | `powderfall_to_ember`（Saber 區） | `gate:ev_waterfall_vault` | 寶庫三座雕像都餵過（例外：Powderfall 的回程與雕像同一個旗標） |
+| 6 | B | `shortcut_ember_tabby`（Tabby 岩台） | `niche_ember`（高原壁龕 A） | `link:ev_tabby_return` | 打爆 Tabby |
+| 7 | B | `shortcut_starlight`（Gordo 洞群） | `niche_starlight`（高原壁龕 B） | `link:ss_ringtail_return` | 打爆 Ringtail |
+| 8 | B | `shortcut_saber`（Powderfall） | `niche_saber`（高原壁龕 C） | `link:pb_saber_return` | 打爆 Saber |
+
+- Ember 的抵達點從 Rock 洞搬出來，放在 Ember 盆地的天然岩台上（`ev_ember_arrival`，區塊約 (-52, -30)）；Starlight 的抵達點同樣（`ss_starlight_arrival`，區塊約 (52, 50)）。
+- 每個 `Pad` 的 fallback 座標都更新到新位置；`findPad` 會在 fallback 附近 3 個區塊內找實際的傳送門，並優先停在 3 × 3 的中間那格。
+
+## 機制細節
+
+| 東西 | 實作 |
+| --- | --- |
+| 開關（A） | `PortalSwitchBlock`（#76，材質 session 的方塊，沒改）。`PortalSwitchFlow` 攔右鍵：呼叫 `PortalSwitchBlock.activate`（亮燈、音效），再解鎖 48 格內最近一座 `switch:` 傳送門的旗標。開關本身不存任何設定。 |
+| 隱藏傳送台（B） | 九格 `story_portal` 在 Gordo 坐的石台**下面一格**，NBT `Hidden:true`：不記錄錨點、沒有光柱、不傳送。旗標解鎖後每格與上面那塊石頭交換（傳送台升到 Gordo 原本的位置，石頭沉到下面），九格同一刻一起升（`StoryPortalBlockEntity.beginRise`）：石頭當下就沉到下面，上面一格先放 `story_portal_rising`（看不見、可站、30 tick），動畫是石台抖動→邊石往外傾斜下沉→傳送台從地下升起、微微超出再落定；時間到換成和舊的瞬間交換完全相同的 `story_portal` 狀態與連結設定（`placeRisen`），光柱再從底部長起來。有人在升起途中傳送過來，`findPad` 會讓整組立刻升完；區塊睡著時錯過的仍走瞬間 `rise()`。GameTest `portal_rise_same_end` 確認兩種結果一樣。 |
+| 傳送過渡 | 站上去 19 tick 時伺服器送 `PortalFadePayload(目的地維度)` → 客戶端 `TeleportTransition.play`（#78）；第 30 tick（約在 #78 的 PEAK 0.95 秒）伺服器實際傳送。傳送由伺服器決定，不靠客戶端 onPeak。 |
+| 傳送門台座 | `portalSite(...)`：在地岩石台、遺跡鋪面、斷拱、殘柱、矮牆，3 × 3 外圍留一圈空格；全部用 `LocalStoneProcessor` 標記（換成各區自己的石頭）。 |
+
+## 引導信標（Guide Beacon）
+
+蓋第一座設施 → Pink Gordo → Ember 開關 → Cotton Gordo → Starlight 開關 → 瀑布寶庫雕像 → Saber → 迷宮光束門 → 完成。
+
+## 驗證
+
+- `PortalFlowTemplatesTest`：每個模板、每個 layout 的傳送門都是完整 3 × 3（沒有單格）；每條路線兩端同一個旗標、沒有一開始就開的；每座開關傳送門 48 格內有開關、每座光束傳送門有對應的接收器；每座隱藏傳送台上面是石台、上面坐著同 link 的 Gordo。
+- GameTest `portal_flow_switch`：Gordo 爆之前屏障在、兩端暗；爆之後屏障消失但兩端仍暗、站上去不傳送；按開關後兩端亮起，去、回各傳送一次。
+- GameTest `portal_flow_return`：Gordo 爆之前兩端暗、遠端不傳送；爆之後傳送台在原地升起、遠端亮起，從遠端傳到升起的傳送台上，再傳回去。
+
+## 灰色迷宮入口：光束門 → 彩虹拱門（`LabyrinthGateway`）
+照 SR2 的流程（通關影片 RPOdy1XP2WI 約 7:40 的灰色迷宮段落，以及 wiki）：Boom Gordo 或 Flutter Gordo 爆掉後，光束謎題露出來。
+把燈的光束經過 Radiant Projector 折到接收器，就會打開**光束門**。門後是粗糙岩洞裡的**彩虹拱門**，走進彩虹就進入迷宮。
+
+- **光束門**：3×3 的 plort 門，大小和迷宮裡的光束門一樣，GateId 是接收器的旗標。門板橫跨通道，兩端都接著岩壁。
+  - Ember：在山內房間的後牆，`gate:ev_labyrinth_beam`。
+  - Starlight：在隱藏房間的東牆，`gate:ss_labyrinth_beam`。
+- **拱門岩洞**（`annex`）：
+  - 用噪聲扭曲的橢球岩洞，牆和頂都不平。
+  - 用當地岩石包一層殼，所以從山外凸出去的地方也是封閉的。
+  - 只有穿過光束門才進得去，由 `LabyrinthGatewayTest` 用 flood fill 驗證。
+- **彩虹拱門**（`world/gateway/RainbowArch`，純幾何）：
+  - 3 深的圓弧拱：門洞寬 5，直邊高 3，上面用倒放的階梯做出半圓，拱頂比直邊高 2 格。
+  - 用色照迷宮規則，一種主色：
+    - 柱、柱座、背牆、拱肩用 `labyrinth_pale_brick`；
+    - 拱圈用稍深的 `labyrinth_stone_brick`（含倒放的拱圈階梯）；
+    - 拱心石是新的 `chiseled_labyrinth_brick`，正面雕史萊姆臉（`docs/art_spec_v7/labyrinth/paint_chiseled_labyrinth_brick.py`）；
+    - 拱頂外緣用淺色階梯一階一階收上去，最上面一塊半磚。
+  - 門口掛著 `mcslime:rainbow_arch_veil` 光幕，填滿整個圓弧門洞（19 格，上緣是弧形）。
+    - 光幕 5 列，每列一張貼圖：`rainbow_arch_veil_0..4`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
+    - 五列合起來是一整片往上流動的彩虹。
+    - 旗標打開前是空的、看不到；打開後亮起來（光 12）。沒有碰撞。
+  - 3×3 傳送台就是門洞的地板：穿過彩虹就站上傳送台，傳送台的光柱在彩虹後面發亮。
+  - 光源：
+    - 兩側柱腳各立一盞燈（Ember 用 `lantern`，暖；Starlight 用 `soul_lantern`，冷），房間頂上再吊兩盞；
+    - 洞頂和洞壁零星有發光地衣（`LabyrinthGateway.lichen`），只避開光束門的通道。
+    - 從拱門往外看，看得到洞壁和通往光束門的路。
+- 門、光幕、傳送台三者共用同一個旗標。
+
+迷宮那一側的回程拱門，等 L1 骨架重排迷宮之後再放（入口座標會改）。
+交接筆記放在 side-session notes 的 `rainbow_arch_handover/`。

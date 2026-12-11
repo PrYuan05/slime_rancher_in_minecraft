@@ -605,21 +605,19 @@ public final class SlimeAbilities {
      * SR2 Shadow: stares at the player, bolts away when the player gets close and, when cornered, vanishes in a
      * black swirl to reappear some way off.
      */
+    /**
+     * SR2 Shadow: left alone it stays put and turns to face a watching player; once a player comes close it laughs,
+     * hops about and vanishes a few seconds later ({@link com.pryuan.mcslime.mechanic.ShadowProjectileHandler}).
+     */
     private static void shadowSkitter(BaseSlimeEntity s, ServerLevel level) {
         if (s.isAuraAsleep()) return;
-        net.minecraft.world.entity.player.Player p = level.getNearestPlayer(s, 9.0D);
+        if (com.pryuan.mcslime.mechanic.ShadowProjectileHandler.isFleeing(s.getUUID())) return;
+        s.getNavigation().stop();   // calm Shadows don't wander off
+        net.minecraft.world.entity.player.Player p = level.getNearestPlayer(s, 16.0D);
         if (p == null || p.isSpectator() || p.isCreative() && p.isShiftKeyDown()) return;
         s.getLookControl().setLookAt(p, 40.0F, 40.0F);
-        double d = s.distanceTo(p);
-        if (d < 3.5D && s.shadowVanishCooldown <= 0) {
-            s.vanishShadow(level);
-            return;
-        }
-        if (s.onGround() && d < 8.0D) {
-            Vec3 away = s.position().subtract(p.position());
-            Vec3 n = new Vec3(away.x, 0.0D, away.z).normalize();
-            s.setDeltaMovement(n.x * 0.42D, 0.30D, n.z * 0.42D);
-            s.needsSync = true;
+        if (s.distanceTo(p) < com.pryuan.mcslime.mechanic.ShadowProjectileHandler.DISTURB_RADIUS) {
+            com.pryuan.mcslime.mechanic.ShadowProjectileHandler.disturb(level, s, p);
         }
     }
 

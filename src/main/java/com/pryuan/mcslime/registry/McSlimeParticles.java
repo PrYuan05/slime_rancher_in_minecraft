@@ -52,6 +52,19 @@ public final class McSlimeParticles {
                     return ColorParticleOption.streamCodec(this);
                 }
             });
+    /** A Gordo burst's soft round glow (species colour; the speed x carries its size). */
+    public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> BURST_HALO =
+            PARTICLE_TYPES.register("burst_halo", () -> new ParticleType<ColorParticleOption>(false) {
+                @Override
+                public MapCodec<ColorParticleOption> codec() {
+                    return ColorParticleOption.codec(this);
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+                    return ColorParticleOption.streamCodec(this);
+                }
+            });
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(false) { });

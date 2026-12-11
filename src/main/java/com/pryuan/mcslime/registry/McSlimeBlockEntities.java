@@ -129,6 +129,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.STORY_PORTAL.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.StoryPortalRisingBlockEntity>> STORY_PORTAL_RISING =
+            BLOCK_ENTITIES.register("story_portal_rising", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.StoryPortalRisingBlockEntity::new,
+                    McSlimeBlocks.STORY_PORTAL_RISING.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PlortStatueBlockEntity>> PLORT_STATUE =
             BLOCK_ENTITIES.register("plort_statue", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.PlortStatueBlockEntity::new,
@@ -169,6 +175,23 @@ public final class McSlimeBlockEntities {
             BLOCK_ENTITIES.register("treasure_pod", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.TreasurePodBlockEntity::new,
                     McSlimeBlocks.TREASURE_POD.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GordoBarrierBlockEntity>> GORDO_BARRIER =
+            BLOCK_ENTITIES.register("gordo_barrier", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.GordoBarrierBlockEntity::new,
+                    McSlimeBlocks.GORDO_BARRIER.get()
+            ));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.VaultSealBlockEntity>> VAULT_SEAL =
+            BLOCK_ENTITIES.register("vault_seal", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.VaultSealBlockEntity::new,
+                    McSlimeBlocks.VAULT_SEAL_CORE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.RainbowArchVeilBlockEntity>> RAINBOW_ARCH_VEIL =
+            BLOCK_ENTITIES.register("rainbow_arch_veil", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.RainbowArchVeilBlockEntity::new,
+                    McSlimeBlocks.RAINBOW_ARCH_VEIL.get()
             ));
 
     private McSlimeBlockEntities() {}

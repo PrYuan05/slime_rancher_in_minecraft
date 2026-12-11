@@ -104,6 +104,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FIVE_HARMONIZERS_PURIFICATION =
             TEST_FUNCTIONS.register("five_harmonizers_purification_battle", () -> McSlimeGameTests::testFiveHarmonizersPurificationBattle);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_SPAWNER_TWO_MINUTES =
+            TEST_FUNCTIONS.register("labyrinth_spawner_two_minutes", () -> LabyrinthSpawnGameTests::spawnerTwoMinutes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_SHADOW_DARK_ONLY =
+            TEST_FUNCTIONS.register("labyrinth_shadow_dark_only", () -> LabyrinthSpawnGameTests::shadowDarkOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_POT_AND_LIFETIME =
+            TEST_FUNCTIONS.register("shadow_pot_and_lifetime", () -> LabyrinthSpawnGameTests::shadowPotAndLifetime);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_PROJECTILE_SUNDIAL =
             TEST_FUNCTIONS.register("shadow_projectile_and_sundial_door", () -> McSlimeGameTests::testShadowProjectileAndSundialDoor);
 
@@ -127,6 +136,61 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_FULL_BLOCKS_BLOCK_MOTION =
             TEST_FUNCTIONS.register("full_blocks_block_motion", () -> McSlimeGameTests::testFullBlocksBlockMotion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ARCH_RUINS_GROUNDED =
+            TEST_FUNCTIONS.register("arch_ruins_grounded", () -> McSlimeGameTests::testArchRuinsGrounded);
+
+    /**
+     * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
+     * broken pillars must leave no stone hanging (every block reaches the ground through face-touching blocks), and
+     * the Ember ruins carry no labyrinth brick.
+     */
+    private static void testArchRuinsGrounded(GameTestHelper helper) {
+        var palettes = List.of(com.pryuan.mcslime.world.archkit.ArchKit.ruin(), com.pryuan.mcslime.world.archkit.ArchKit.ruinEmber(),
+                com.pryuan.mcslime.world.archkit.ArchKit.ruinFrost());
+        for (var p : palettes)
+            for (long salt = 0; salt < 48; salt++) {
+                java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> m = new java.util.HashMap<>();
+                var ground = Blocks.STONE.defaultBlockState();
+                com.pryuan.mcslime.world.archkit.ArchSink sink = new com.pryuan.mcslime.world.archkit.ArchSink() {
+                    public net.minecraft.world.level.block.state.BlockState get(int x, int y, int z) {
+                        var st = m.get(new BlockPos(x, y, z));
+                        return st != null ? st : y <= 0 ? ground : Blocks.AIR.defaultBlockState();
+                    }
+                    public void set(int x, int y, int z, net.minecraft.world.level.block.state.BlockState st) { m.put(new BlockPos(x, y, z), st); }
+                };
+                var front = net.minecraft.core.Direction.from2DDataValue((int) (salt & 3));
+                com.pryuan.mcslime.world.archkit.ArchKit.archGate(new com.pryuan.mcslime.world.archkit.ArchKit.Frame(sink, 0, 1, 0, front), p, salt * 7919L);
+                for (int i = 0; i < 3; i++)
+                    com.pryuan.mcslime.world.archkit.ArchKit.pillar(sink, -24 + i * 8, 1, 20, 12 + i, p, true, salt * 31L + i);
+                // flood from the ground (y <= 0 is solid everywhere) through face-touching non-air blocks
+                java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+                java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+                for (var e : m.entrySet())
+                    if (e.getKey().getY() == 1 && !e.getValue().isAir() && seen.add(e.getKey())) q.add(e.getKey());
+                while (!q.isEmpty()) {
+                    var c = q.poll();
+                    for (var d : net.minecraft.core.Direction.values()) {
+                        var n = c.relative(d);
+                        var st = m.get(n);
+                        if (st != null && !st.isAir() && n.getY() > 0 && seen.add(n)) q.add(n);
+                    }
+                }
+                for (var e : m.entrySet()) {
+                    var pos = e.getKey(); var st = e.getValue();
+                    if (pos.getY() <= 0 || st.isAir()) continue;
+                    if (!seen.contains(pos)) {
+                        helper.fail("ruin palette " + p.name() + " salt " + salt + ": " + st + " hangs at " + pos);
+                        return;
+                    }
+                    if (p.name().equals("ruin_ember") && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().startsWith("labyrinth_")) {
+                        helper.fail("Ember ruin uses labyrinth brick: " + st + " at " + pos);
+                        return;
+                    }
+                }
+            }
+        helper.succeed();
+    }
 
     /**
      * 26.3 reads the MOTION_BLOCKING heightmap, fluid flow and lava fire spread from {@code #minecraft:blocks_motion}
@@ -856,6 +920,7 @@ public final class McSlimeGameTests {
         Identifier emptyStructure = Identifier.withDefaultNamespace("empty");
 
         register(event, env, emptyStructure, "strict_diet_and_favorite", FN_STRICT_DIET_AND_FAVORITE.key());
+        register(event, env, emptyStructure, "arch_ruins_grounded", FN_ARCH_RUINS_GROUNDED.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
@@ -890,6 +955,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "five_harmonizers_purification_battle", FN_FIVE_HARMONIZERS_PURIFICATION.key());
         register(event, env, emptyStructure, "shadow_projectile_and_sundial_door", FN_SHADOW_PROJECTILE_SUNDIAL.key());
         register(event, env, emptyStructure, "tarr_cap_and_90s_despawn", FN_TARR_CAP_AND_DESPAWN.key());
+        register(event, env, emptyStructure, "labyrinth_shadow_dark_only", FN_LABYRINTH_SHADOW_DARK_ONLY.key());
+        register(event, env, emptyStructure, "shadow_pot_and_lifetime", FN_SHADOW_POT_AND_LIFETIME.key());
+        // L2: eight 15 s spawner cycles (2 min); the spawn pads reach 24 blocks out, so this arena gets 64 blocks of padding
+        event.registerTest(McSlimeMod.id("labyrinth_spawner_two_minutes"), new FunctionGameTestInstance(FN_LABYRINTH_SPAWNER_TWO_MINUTES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 2500, 0, true, Rotation.NONE, false, 1, 1, false, 64)));
         // route A M2: the dwell / cooldown portal link runs ~210 ticks
         event.registerTest(McSlimeMod.id("route_a_portal_dwell"), new FunctionGameTestInstance(FN_ROUTE_A_PORTAL_DWELL.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -898,6 +968,19 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_m4_palette_and_vaults", FN_LABYRINTH_M4_PALETTE_AND_VAULTS.key());
         register(event, env, emptyStructure, "full_blocks_block_motion", FN_FULL_BLOCKS_BLOCK_MOTION.key());
         register(event, env, emptyStructure, "landmark_footings", FN_LANDMARK_FOOTINGS.key());
+        register(event, env, emptyStructure, "story_template_rotation", FN_STORY_TEMPLATE_ROTATION.key());
+        // portal flow (docs/collab/portal_flow.md): type A switch and type B return, both ends dark until unlocked
+        event.registerTest(McSlimeMod.id("portal_flow_switch"), new FunctionGameTestInstance(FN_PORTAL_FLOW_SWITCH.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 340, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "portal_rise_same_end", FN_PORTAL_RISE_SAME_END.key());
+        event.registerTest(McSlimeMod.id("portal_flow_return"), new FunctionGameTestInstance(FN_PORTAL_FLOW_RETURN.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the waterfall vault's floor seal (VaultIceCave): the statues' gate sinks it into the ice cave
+        event.registerTest(McSlimeMod.id("vault_seal_sinks"), new FunctionGameTestInstance(FN_VAULT_SEAL_SINKS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the Grey Labyrinth's rainbow arch (LabyrinthGateway): its rainbow lights when the beam receiver opens the gate
+        event.registerTest(McSlimeMod.id("rainbow_arch_lights"), new FunctionGameTestInstance(FN_RAINBOW_ARCH_LIGHTS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -1909,4 +1992,313 @@ public final class McSlimeGameTests {
     }
 
     private McSlimeGameTests() {}
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_STORY_TEMPLATE_ROTATION =
+            TEST_FUNCTIONS.register("story_template_rotation", () -> McSlimeGameTests::testStoryTemplateRotation);
+
+    /**
+     * A story template placed turned keeps its plort door spanning its doorway and its statue facing out: the Phosphor
+     * rift (layout c: door at template (14, 5, 19) spanning z, Tabby statue at (17, 5, 22) facing east) placed a
+     * quarter turn anticlockwise must have its door spanning x and its statue facing north.
+     */
+    private static void testStoryTemplateRotation(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var opt = level.getServer().getStructureTemplateManager().get(McSlimeMod.id("story/rf_phosphor_rift_c"));
+        if (opt.isEmpty()) { helper.fail("Missing story template rf_phosphor_rift_c"); return; }
+        BlockPos at = helper.absolutePos(new BlockPos(0, 4, 0)).offset(80, 0, 80);
+        for (int cx = -1; cx <= 4; cx++) for (int cz = -4; cz <= 1; cz++) level.getChunkAt(at.offset(cx * 16, 0, cz * 16));
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(Rotation.COUNTERCLOCKWISE_90);
+        opt.get().placeInWorld(level, at, at, settings, level.getRandom(), 2);
+        var door = level.getBlockState(at.offset(19, 5, -14));
+        var statue = level.getBlockState(at.offset(22, 5, -17));
+        String got = "door " + door + ", statue " + statue;
+        if (!door.is(McSlimeBlocks.PLORT_DOOR.get()) || !statue.is(McSlimeBlocks.PLORT_STATUE.get())) { helper.fail("not where expected: " + got); return; }
+        if (door.getValue(com.pryuan.mcslime.block.PlortDoorBlock.AXIS) != net.minecraft.core.Direction.Axis.X
+                || statue.getValue(com.pryuan.mcslime.block.PlortStatueBlock.FACING) != net.minecraft.core.Direction.NORTH) {
+            helper.fail("turned anticlockwise, want door axis x and statue north: " + got);
+            return;
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_FLOW_SWITCH =
+            TEST_FUNCTIONS.register("portal_flow_switch", () -> McSlimeGameTests::testPortalFlowSwitch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_FLOW_RETURN =
+            TEST_FUNCTIONS.register("portal_flow_return", () -> McSlimeGameTests::testPortalFlowReturn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_RISE_SAME_END =
+            TEST_FUNCTIONS.register("portal_rise_same_end", () -> McSlimeGameTests::testPortalRiseSameEnd);
+
+    /**
+     * The animated rise (a return portal coming up out of its Gordo's dais over RISE_TICKS) must end in exactly the
+     * blocks the old instant swap left: two identical hidden 3 x 3s under the same flag; when it unlocks, one is raised
+     * at once the old way ({@code rise} on each pad), the other rises by itself. Midway its nine cells are rising (solid,
+     * no portal yet); afterwards both have the same block states cell by cell (pads lit, with the same part of the
+     * 3 x 3; the dais stone under them) and the same link settings.
+     */
+    private static void testPortalRiseSameEnd(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String tag = Long.toHexString(level.getRandom().nextLong());
+        String flag = "link:gametest_rise_" + tag;
+        BlockPos a = new BlockPos(3, 1, 3), b = new BlockPos(10, 1, 3), home = new BlockPos(6, 1, 10);
+        portalFlowPad(helper, a, "portal:gametest_rise_" + tag, flag, "portal:gametest_rise_home_" + tag, home, true);
+        portalFlowPad(helper, b, "portal:gametest_rise_" + tag, flag, "portal:gametest_rise_home_" + tag, home, true);
+        long[] began = {0};
+        helper.runAtTickTime(5, () -> {
+            com.pryuan.mcslime.progression.ProgressionSavedData.get(level).unlockFlag(flag);
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // the old way, before any pad ticks
+                BlockPos p = helper.absolutePos(b.offset(dx, 0, dz));
+                if (level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) be.rise(level, p);
+            }
+            began[0] = level.getGameTime();
+        });
+        helper.runAtTickTime(22, () -> {   // a's pads noticed within 10 ticks: midway through, all nine are rising
+            int rising = 0;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                if (level.getBlockState(helper.absolutePos(a.offset(dx, 1, dz))).is(McSlimeBlocks.STORY_PORTAL_RISING.get())) rising++;
+            if (rising != 9) helper.fail("want all nine cells rising together midway, got " + rising);
+        });
+        helper.runAtTickTime(60, () -> {
+            for (int dy = 0; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                BlockPos pa = helper.absolutePos(a.offset(dx, dy, dz)), pb = helper.absolutePos(b.offset(dx, dy, dz));
+                var sa = level.getBlockState(pa);
+                var sb = level.getBlockState(pb);
+                if (sa != sb) { helper.fail("cell (" + dx + ", " + dy + ", " + dz + "): animated " + sa + " but instant " + sb); return; }
+                if (level.getBlockEntity(pa) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity ea
+                        && level.getBlockEntity(pb) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity eb) {
+                    String ka = ea.getLinkId() + "|" + ea.getUnlockFlag() + "|" + ea.getTargetLinkId() + "|" + ea.getTargetDimension() + "|" + ea.getFallbackTargetPos() + "|" + ea.isHidden();
+                    String kb = eb.getLinkId() + "|" + eb.getUnlockFlag() + "|" + eb.getTargetLinkId() + "|" + eb.getTargetDimension() + "|" + eb.getFallbackTargetPos() + "|" + eb.isHidden();
+                    if (!ka.equals(kb)) { helper.fail("cell (" + dx + ", " + dy + ", " + dz + ") settings: animated " + ka + " but instant " + kb); return; }
+                } else if (dy == 1) { helper.fail("cell (" + dx + ", 1, " + dz + ") is not a portal pad: " + sa); return; }
+            }
+            if (portalFlowLit(helper, a.above()) != 9) { helper.fail("the risen portal is not lit"); return; }
+            helper.succeed();
+        });
+    }
+
+    /** A 3 x 3 story portal centred on {@code c} (relative), linked to the one centred on {@code to}; hidden pads get a stone dais over them. */
+    private static void portalFlowPad(GameTestHelper helper, BlockPos c, String link, String flag, String target, BlockPos to, boolean hidden) {
+        var level = helper.getLevel();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos rel = c.offset(dx, 0, dz);
+            helper.setBlock(rel, McSlimeBlocks.STORY_PORTAL.get().defaultBlockState());
+            if (level.getBlockEntity(helper.absolutePos(rel)) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) {
+                be.configure(link, flag, target, "minecraft:overworld", helper.absolutePos(to).above());
+                if (hidden) be.setHidden(true);
+            }
+            if (hidden) helper.setBlock(rel.above(), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        }
+    }
+
+    /** How many of the 3 x 3 round {@code c} (relative) are lit story portals. */
+    private static int portalFlowLit(GameTestHelper helper, BlockPos c) {
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            var st = helper.getLevel().getBlockState(helper.absolutePos(c.offset(dx, 0, dz)));
+            if (st.is(McSlimeBlocks.STORY_PORTAL.get()) && st.getValue(com.pryuan.mcslime.block.StoryPortalBlock.ACTIVE)) n++;
+        }
+        return n;
+    }
+
+    private static com.pryuan.mcslime.entity.slime.GordoSlimeEntity portalFlowGordo(GameTestHelper helper, double x, double y, double z, String species, String link) {
+        var level = helper.getLevel();
+        var gordo = com.pryuan.mcslime.registry.McSlimeEntities.GORDO_SLIME.get().create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        gordo.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.byId(species));
+        gordo.setLinkId(link);
+        var abs = helper.absolutePos(BlockPos.ZERO);
+        gordo.setPos(abs.getX() + x, abs.getY() + y, abs.getZ() + z);
+        level.addFreshEntity(gordo);
+        return gordo;
+    }
+
+    /**
+     * Portal flow type A (Pink, Cotton; the beam doors work the same with a receiver for the switch): the Gordo's
+     * barrier blocks the way to the switch until it bursts; after the burst both ends of the link stay dark (no
+     * travel) until the switch is pressed; then both light, and the portal sends you to the far end and back.
+     */
+    private static void testPortalFlowSwitch(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String tag = Long.toHexString(level.getRandom().nextLong());
+        String flag = "switch:gametest_" + tag, gordoLink = "link:gametest_pink_" + tag;
+        BlockPos p = new BlockPos(3, 1, 3), q = new BlockPos(13, 1, 13), sw = new BlockPos(3, 1, 9), wall = new BlockPos(3, 1, 8);
+        portalFlowPad(helper, p, "portal:gametest_out_" + tag, flag, "portal:gametest_far_" + tag, q, false);
+        portalFlowPad(helper, q, "portal:gametest_far_" + tag, flag, "portal:gametest_out_" + tag, p, false);
+        helper.setBlock(sw, McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState());
+        helper.setBlock(wall, McSlimeBlocks.GORDO_BARRIER.get().defaultBlockState());
+        if (level.getBlockEntity(helper.absolutePos(wall)) instanceof com.pryuan.mcslime.block.GordoBarrierBlockEntity b) b.setLinkId(gordoLink);
+        var gordo = portalFlowGordo(helper, 3.5, 1, 6.5, "pink", gordoLink);
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestPortalFlowA"));
+        level.addNewPlayer(sp);
+        com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
+        java.util.function.Consumer<BlockPos> standOn = rel -> {
+            BlockPos abs = helper.absolutePos(rel);
+            sp.setPos(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 0.5);
+        };
+        java.util.function.Predicate<BlockPos> isOn = rel -> {
+            BlockPos abs = helper.absolutePos(rel);
+            return sp.getBlockX() == abs.getX() && sp.getBlockZ() == abs.getZ();
+        };
+        Runnable done = () -> level.removePlayerImmediately(sp, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        helper.runAtTickTime(15, () -> {
+            if (!level.getBlockState(helper.absolutePos(wall)).is(McSlimeBlocks.GORDO_BARRIER.get())) { done.run(); helper.fail("the Gordo's barrier went before it burst"); return; }
+            if (portalFlowLit(helper, p) + portalFlowLit(helper, q) != 0) { done.run(); helper.fail("a switch portal is lit before anything was done"); return; }
+            gordo.setFedCount(gordo.getFedGoal());
+            com.pryuan.mcslime.entity.slime.GordoSlimeEntity.tickUntilBurst(gordo);
+            if (gordo.isAlive()) { done.run(); helper.fail("the Gordo did not burst"); return; }
+            standOn.accept(p);
+        });
+        helper.runAtTickTime(70, () -> {
+            if (!level.getBlockState(helper.absolutePos(wall)).isAir()) { done.run(); helper.fail("the barrier stayed after its Gordo burst"); return; }
+            if (portalFlowLit(helper, p) + portalFlowLit(helper, q) != 0) { done.run(); helper.fail("type A: the burst alone lit the portal (the switch should)"); return; }
+            if (!isOn.test(p)) { done.run(); helper.fail("a dark portal sent the player"); return; }
+            String got = com.pryuan.mcslime.block.PortalSwitchFlow.press(level, helper.absolutePos(sw));
+            if (!flag.equals(got)) { done.run(); helper.fail("the switch unlocked " + got + ", not its portal's " + flag); return; }
+        });
+        helper.runAtTickTime(95, () -> {
+            if (portalFlowLit(helper, p) != 9 || portalFlowLit(helper, q) != 9) { done.run(); helper.fail("after the switch both ends should be lit (" + portalFlowLit(helper, p) + ", " + portalFlowLit(helper, q) + ")"); }
+        });
+        helper.runAtTickTime(150, () -> {
+            if (!isOn.test(q)) { done.run(); helper.fail("the lit portal did not send the player to the far end"); return; }
+            standOn.accept(new BlockPos(8, 1, 8));   // step off
+        });
+        helper.runAtTickTime(225, () -> standOn.accept(q));
+        helper.runAtTickTime(290, () -> {
+            done.run();
+            if (!isOn.test(p)) { helper.fail("the far end did not send the player back"); return; }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Portal flow type B (Tabby, Ringtail, Saber): the Gordo sits on a dais over a hidden 3 x 3 portal; until it bursts
+     * neither end is lit and the far end sends nobody; when it bursts the portal rises into the dais where it sat, both
+     * ends light, and the far end sends you onto the risen portal, which sends you back.
+     */
+    private static void testPortalFlowReturn(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String tag = Long.toHexString(level.getRandom().nextLong());
+        String flag = "link:gametest_saber_" + tag;
+        BlockPos h = new BlockPos(3, 1, 3), up = h.above(), q = new BlockPos(13, 1, 13);
+        portalFlowPad(helper, h, "portal:gametest_hidden_" + tag, flag, "portal:gametest_home_" + tag, q, true);
+        portalFlowPad(helper, q, "portal:gametest_home_" + tag, flag, "portal:gametest_hidden_" + tag, up, false);
+        var gordo = portalFlowGordo(helper, 3.5, 3, 3.5, "saber", flag);
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestPortalFlowB"));
+        level.addNewPlayer(sp);
+        com.pryuan.mcslime.world.archipelago.PortalNetwork.reset(sp);
+        java.util.function.Consumer<BlockPos> standOn = rel -> {
+            BlockPos abs = helper.absolutePos(rel);
+            sp.setPos(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 0.5);
+        };
+        java.util.function.Predicate<BlockPos> isOn = rel -> {
+            BlockPos abs = helper.absolutePos(rel);
+            return sp.getBlockX() == abs.getX() && sp.getBlockZ() == abs.getZ();
+        };
+        Runnable done = () -> level.removePlayerImmediately(sp, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        standOn.accept(q);
+        helper.runAtTickTime(60, () -> {
+            if (portalFlowLit(helper, q) != 0 || portalFlowLit(helper, h) != 0) { done.run(); helper.fail("a return portal is lit before its Gordo burst"); return; }
+            if (!level.getBlockState(helper.absolutePos(up)).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)) { done.run(); helper.fail("the hidden portal is not under its dais"); return; }
+            if (!isOn.test(q)) { done.run(); helper.fail("the dark far end sent the player"); return; }
+            gordo.setFedCount(gordo.getFedGoal());
+            com.pryuan.mcslime.entity.slime.GordoSlimeEntity.tickUntilBurst(gordo);
+            if (gordo.isAlive()) { done.run(); helper.fail("the Gordo did not burst"); }
+        });
+        helper.runAtTickTime(110, () -> {   // burst at 60; the pads notice within 10 ticks and rise for RISE_TICKS (30)
+            if (portalFlowLit(helper, up) != 9) { done.run(); helper.fail("the portal did not rise where the Gordo sat (" + portalFlowLit(helper, up) + " of 9 up)"); return; }
+            if (portalFlowLit(helper, h) != 0 || level.getBlockState(helper.absolutePos(h)).is(McSlimeBlocks.STORY_PORTAL.get())) { done.run(); helper.fail("the dais stone did not go under the risen portal"); return; }
+            if (portalFlowLit(helper, q) != 9) { done.run(); helper.fail("the far end did not light with the risen portal"); }
+        });
+        helper.runAtTickTime(130, () -> {
+            if (!isOn.test(up)) { done.run(); helper.fail("the far end did not send the player onto the risen portal"); return; }
+            if (sp.getY() < helper.absolutePos(up).getY() + 0.9) { done.run(); helper.fail("the player arrived inside the risen portal, not on it"); return; }
+            standOn.accept(new BlockPos(8, 1, 8));   // step off
+        });
+        helper.runAtTickTime(205, () -> standOn.accept(up));
+        helper.runAtTickTime(270, () -> {
+            done.run();
+            if (!isOn.test(q)) { helper.fail("the risen portal did not send the player home"); return; }
+            helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_VAULT_SEAL_SINKS =
+            TEST_FUNCTIONS.register("vault_seal_sinks", () -> McSlimeGameTests::testVaultSealSinks);
+
+    /**
+     * The waterfall vault's floor seal (SR2: the statues open the floor): a disc of seal stones {@code top} blocks over
+     * its works stays put while its gate is locked; once the gate opens it grinds down a block at a time until it
+     * rests on the works, the level it started on is open, and a geyser (the way back up) is in its middle.
+     */
+    private static void testVaultSealSinks(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gate = "gate:gametest_vault_seal_" + Long.toHexString(level.getRandom().nextLong());
+        int top = 5;
+        double radius = 1.5;
+        BlockPos core = new BlockPos(5, 1, 5);
+        helper.setBlock(core, McSlimeBlocks.VAULT_SEAL_CORE.get());
+        if (!(level.getBlockEntity(helper.absolutePos(core)) instanceof com.pryuan.mcslime.block.VaultSealBlockEntity seal)) {
+            helper.fail("the seal's works have no block entity");
+            return;
+        }
+        seal.configure(gate, top, radius);
+        var cells = com.pryuan.mcslime.block.VaultSealBlockEntity.discCells(radius);
+        for (int[] c : cells) helper.setBlock(core.offset(c[0], top, c[1]), McSlimeBlocks.VAULT_SEAL.get());
+        java.util.function.IntPredicate discAt = y -> {
+            for (int[] c : cells) {
+                if (c[0] == 0 && c[1] == 0 && y == core.getY() + 1) continue;   // the geyser's spot once it is down
+                if (!level.getBlockState(helper.absolutePos(new BlockPos(core.getX() + c[0], y, core.getZ() + c[1]))).is(McSlimeBlocks.VAULT_SEAL.get())) return false;
+            }
+            return true;
+        };
+        helper.runAtTickTime(40, () -> {
+            if (!discAt.test(core.getY() + top)) { helper.fail("the seal moved while its gate was locked"); return; }
+            com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, gate);
+        });
+        helper.runAtTickTime(140, () -> {
+            if (!discAt.test(core.getY() + 1)) { helper.fail("the seal did not sink onto its works (sunk " + seal.sunk() + " of " + (top - 1) + ")"); return; }
+            for (int[] c : cells) {
+                if (!level.getBlockState(helper.absolutePos(core.offset(c[0], top, c[1]))).isAir()) { helper.fail("the floor the seal left is not open"); return; }
+            }
+            if (!level.getBlockState(helper.absolutePos(core.above())).is(McSlimeBlocks.GEYSER.get())) { helper.fail("no geyser in the sunk seal's middle"); return; }
+            helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_ARCH_LIGHTS =
+            TEST_FUNCTIONS.register("rainbow_arch_lights", () -> McSlimeGameTests::testRainbowArchLights);
+
+    /**
+     * The Grey Labyrinth's rainbow arch (SR2: the gateway behind the beam door): its rainbow is dark and walk-through
+     * while the beam gate is shut, and lights up (glowing 12) once the receiver opens the gate.
+     */
+    private static void testRainbowArchLights(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gate = "gate:gametest_rainbow_arch_" + Long.toHexString(level.getRandom().nextLong());
+        BlockPos rel = new BlockPos(3, 2, 3);
+        helper.setBlock(rel, McSlimeBlocks.RAINBOW_ARCH_VEIL.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.ROW, 0));
+        BlockPos abs = helper.absolutePos(rel);
+        if (!(level.getBlockEntity(abs) instanceof com.pryuan.mcslime.block.RainbowArchVeilBlockEntity veil)) {
+            helper.fail("the rainbow arch veil has no block entity");
+            return;
+        }
+        veil.setGateId(gate);
+        helper.runAtTickTime(30, () -> {
+            var st = level.getBlockState(abs);
+            if (st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 0) {
+                helper.fail("the rainbow is lit while its gate is shut");
+                return;
+            }
+            if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the rainbow blocks the way"); return; }
+            com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, gate);
+        });
+        helper.runAtTickTime(80, () -> {
+            var st = level.getBlockState(abs);
+            if (!st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 12) {
+                helper.fail("the rainbow did not light when its gate opened");
+                return;
+            }
+            if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the lit rainbow blocks the way"); return; }
+            helper.succeed();
+        });
+    }
 }

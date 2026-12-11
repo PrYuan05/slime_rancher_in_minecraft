@@ -4,9 +4,6 @@
     "minecraft:cherry_grove",
     "minecraft:flower_forest",
     "minecraft:meadow",
-    "minecraft:mushroom_fields",
-    "mcslime:rainbow_fields",
-    "mcslime:starlight_strand_blue",
-    "mcslime:starlight_strand_pink"
+    "minecraft:mushroom_fields"
   ]
 }

@@ -25,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlockEntity, StoryPortalRenderer.RenderState> {
     private static final float BEAM_HEIGHT = 18.0F;
+    /** A woken 3 x 3 portal's shaft: tall and faint, seen from far off over the land (SR2's portal beacons). */
+    private static final float TALL_HEIGHT = 96.0F;
     private static final float R = 0.37F, G = 0.89F, B = 0.88F;
 
     public StoryPortalRenderer(BlockEntityRendererProvider.Context context) {}
@@ -33,7 +35,12 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         public boolean show;
         public boolean big;
         public float time;
+        /** 0..1: how far the beam has grown since the pad rose out of its dais (1 for a pad that was always up). */
+        public float grow = 1.0F;
     }
+
+    /** Ticks for the beam to climb out of a newly risen pad to full height. */
+    static final float GROW_TICKS = 30.0F;
 
     @Override
     public RenderState createRenderState() {
@@ -43,12 +50,12 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
     @Override
     public AABB getRenderBoundingBox(StoryPortalBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX() - 3, p.getY(), p.getZ() - 3, p.getX() + 4, p.getY() + BEAM_HEIGHT + 2, p.getZ() + 4);
+        return new AABB(p.getX() - 3, p.getY(), p.getZ() - 3, p.getX() + 4, p.getY() + TALL_HEIGHT + 2, p.getZ() + 4);
     }
 
     @Override
     public int getViewDistance() {
-        return 160;
+        return 256;
     }
 
     @Override
@@ -61,6 +68,9 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         state.big = part == StoryPortalBlock.Part.CENTER;
         Level level = be.getLevel();
         state.time = level == null ? 0 : (level.getGameTime() % 24000L) + partialTick;
+        long risen = be.risenAt();
+        state.grow = level == null || risen == Long.MIN_VALUE ? 1.0F
+                : net.minecraft.util.Mth.clamp((level.getGameTime() - risen + partialTick) / GROW_TICKS, 0.0F, 1.0F);
     }
 
     @Override
@@ -69,9 +79,13 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         int light = LightCoordsUtil.lightCoordsWithEmission(s.lightCoords, 15);
         int overlay = OverlayTexture.NO_OVERLAY;
         float t = s.time;
-        float pulse = 0.85F + 0.15F * (float) Math.sin(t * 0.08);
+        float pulse0 = 0.85F + 0.15F * (float) Math.sin(t * 0.08);
+        // a newly risen pad: the halo flares as it lights, and the beam climbs out of the pad from the bottom up
+        float g = s.grow, rise = g * g * (3.0F - 2.0F * g);   // eased both ends: the beam visibly climbs
+        float pulse = g < 1.0F ? pulse0 * Math.min(1.0F, 0.25F + g * 3.0F) * (1.0F + 0.6F * (1.0F - g)) : pulse0;
         poseStack.pushPose();
         poseStack.translate(0.5, 1.0, 0.5);
+        if (g < 1.0F) poseStack.scale(1.0F, Math.max(0.02F, rise), 1.0F);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
             if (s.big) {
                 bigBeam(pose, vc, t, pulse, light, overlay);
@@ -98,6 +112,10 @@ public class StoryPortalRenderer implements BlockEntityRenderer<StoryPortalBlock
         cylinder(pose, vc, 0.0F, 12.0F, 0.95F, flow + 0.35F, 0.22F * pulse, light, overlay);
         cylinder(pose, vc, 0.0F, 14.0F, 0.50F, -1.0F, 0.50F * pulse, light, overlay);   // 白青色亮芯
         beam(pose, vc, 0.0F, BEAM_HEIGHT, 0.20F, 0.9F, 1.0F, 1.0F, 0.55F * pulse, light, overlay);
+        // the tall shaft (fading out upward), its colour slowly running through the rainbow
+        float[] tc = rainbow(flow * 2.0F);
+        beam(pose, vc, 0.0F, TALL_HEIGHT, 0.42F, lerp(tc[0], 1, 0.3F), lerp(tc[1], 1, 0.3F), lerp(tc[2], 1, 0.3F), 0.30F * pulse, light, overlay);
+        beam(pose, vc, 0.0F, TALL_HEIGHT * 0.8F, 0.14F, 0.95F, 1.0F, 1.0F, 0.45F * pulse, light, overlay);
         // 往上竄的細亮紋：每條自己的角度、半徑、高度，繞軸慢轉，亮度閃爍
         for (int i = 0; i < 14; i++) {
             float seed = i * 2.399F;                                   // 黃金角

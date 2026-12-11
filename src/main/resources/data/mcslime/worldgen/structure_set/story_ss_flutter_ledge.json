@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 63,
+    "chunk_z": 108,
+    "locate_y": 80
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_flutter_ledge",
+      "weight": 1
+    }
+  ]
+}

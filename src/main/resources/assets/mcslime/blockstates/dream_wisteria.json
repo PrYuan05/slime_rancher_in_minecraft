@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "top=false": {
+      "model": "mcslime:block/dream_wisteria"
+    },
+    "top=true": {
+      "model": "mcslime:block/dream_wisteria_top"
+    }
+  }
+}

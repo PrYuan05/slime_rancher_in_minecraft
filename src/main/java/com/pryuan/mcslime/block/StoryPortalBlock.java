@@ -144,13 +144,13 @@ public class StoryPortalBlock extends Block implements EntityBlock {
 
     /**
      * Sends a player through the pad at {@code pos} (called by the block entity once they have stood on it for
-     * {@link PortalNetwork#DWELL_TICKS} ticks). Arrival pads that used to lead to the Conservatory lead to the spawn
-     * plateau's pads instead ({@link PortalNetwork#retarget}).
+     * {@link PortalNetwork#DWELL_TICKS} ticks). The target is the other pad's anchor; a pad that has never been loaded
+     * has none yet, so the chunks round its fallback spot are loaded and searched for it ({@link #findPad}).
      */
     public static void send(ServerLevel sl, BlockPos pos, StoryPortalBlockEntity be, ServerPlayer sp) {
         long now = sl.getGameTime();
         String targetDim = be.getTargetDimension();
-        String targetLink = PortalNetwork.retarget(be.getLinkId(), be.getTargetLinkId());
+        String targetLink = be.getTargetLinkId();
 
         // SR2 portal whoosh where the player leaves (heard by anyone nearby); the arrival plays where they land
         sl.playSound(null, pos.above(), com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
@@ -166,14 +166,14 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         if (dest == null) dest = sl.getServer().overworld();
 
         BlockPos fallback = be.getFallbackTargetPos();
-        if (PortalNetwork.retargeted(be.getLinkId())) {
-            BlockPos pad = com.pryuan.mcslime.world.archipelago.SpawnPlateau.padSpot(targetLink);
-            if (pad != null) fallback = pad;
-        }
+        BlockPos plateau = com.pryuan.mcslime.world.archipelago.SpawnPlateau.padSpot(targetLink);
+        if (plateau != null) fallback = plateau;
+        final ServerLevel destLevel = dest;
+        final BlockPos fb = fallback;
         BlockPos destPos = (!targetLink.isEmpty()
                 ? ProgressionSavedData.get(sl).getAnchor(targetLink).map(net.minecraft.core.GlobalPos::pos)
                 : java.util.Optional.<BlockPos>empty())
-                .orElse(fallback);
+                .orElseGet(() -> findPad(destLevel, fb, targetLink));
 
         // Preload the 3x3 chunks around the destination so arrival does not stall on a generation burst
         for (int dcx = -1; dcx <= 1; dcx++) {
@@ -194,5 +194,48 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         PortalNetwork.arrived(sp, now);
         dest.playSound(null, destPos, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         dest.sendParticles(ParticleTypes.PORTAL, tx, ty + 0.8, tz, 20, 0.4, 0.6, 0.4, 0.08);
+    }
+
+    /**
+     * The zone a pad sends you to, for the swirl's colours: the destination dimension when it is not the overworld,
+     * otherwise the biome at the destination (Ember, Starlight, Powderfall, Rainbow Fields).
+     */
+    public static String destZone(ServerLevel sl, StoryPortalBlockEntity be) {
+        String dim = be.getTargetDimension();
+        if (!dim.isEmpty() && !dim.equals("minecraft:overworld")) return dim;
+        BlockPos t = be.getFallbackTargetPos();
+        return sl.getServer().overworld().getNoiseBiome(t.getX() >> 2, t.getY() >> 2, t.getZ() >> 2)
+                .unwrapKey().map(k -> k.identifier().toString()).orElse("mcslime:rainbow_fields");
+    }
+
+    /**
+     * The spot over the pad {@code linkId} near {@code fallback}: loads the chunks within 3 of it and looks for the
+     * pad's block entity (its anchor is recorded only once it has ticked). Records the anchor when found; the
+     * fallback itself when not.
+     */
+    static BlockPos findPad(ServerLevel level, BlockPos fallback, String linkId) {
+        if (linkId.isEmpty()) return fallback;
+        int cx = fallback.getX() >> 4, cz = fallback.getZ() >> 4;
+        BlockPos any = null;
+        for (int r = 0; r <= 3; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+            var chunk = level.getChunk(cx + dx, cz + dz);
+            for (BlockPos p : java.util.List.copyOf(chunk.getBlockEntitiesPos())) {
+                if (chunk.getBlockEntity(p) instanceof StoryPortalRisingBlockEntity rising && linkId.equals(rising.linkId())) {
+                    rising.finishNow(level);   // still coming up out of its dais: someone is arriving, so up it is now
+                }
+                if (!(chunk.getBlockEntity(p) instanceof StoryPortalBlockEntity other) || !linkId.equals(other.getLinkId())) continue;
+                BlockPos pad = other.isHidden() && other.isPortalUnlocked(level) ? other.rise(level, p) : p;   // a B pad whose chunk slept
+                if (other.isHidden() && pad == p) continue;
+                if (partAt(level, pad) == Part.CENTER) {   // arrive on the middle of the 3 x 3
+                    ProgressionSavedData.get(level).recordAnchor(linkId, net.minecraft.core.GlobalPos.of(level.dimension(), pad.above()));
+                    return pad.above();
+                }
+                if (any == null) any = pad.above();
+            }
+        }
+        if (any != null) return any;
+        com.pryuan.mcslime.McSlimeMod.LOGGER.warn("[StoryPortal] pad {} not found near {}: using the fallback spot", linkId, fallback.toShortString());
+        return fallback;
     }
 }

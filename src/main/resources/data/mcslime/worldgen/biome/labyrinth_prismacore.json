@@ -3,8 +3,10 @@
   "temperature": 0.5,
   "downfall": 0.0,
   "attributes": {
-    "minecraft:visual/sky_color": "#C8B8E8",
-    "minecraft:visual/fog_color": "#C8B8E8",
+    "minecraft:visual/ambient_light_color": "#4E4478",
+    "minecraft:visual/block_light_tint": "#7FE8E0",
+    "minecraft:visual/sky_color": "#2F264E",
+    "minecraft:visual/fog_color": "#2F264E",
     "minecraft:visual/water_fog_color": "#145E5A",
     "minecraft:visual/ambient_particles": {
       "argument": [
@@ -13,6 +15,12 @@
             "type": "minecraft:end_rod"
           },
           "probability": 0.006
+        },
+        {
+          "particle": {
+            "type": "minecraft:glow"
+          },
+          "probability": 0.004
         }
       ],
       "modifier": "append"
@@ -25,14 +33,7 @@
   },
   "spawners": {
     "monster": [],
-    "creature": [
-      {
-        "type": "mcslime:shadow_slime",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 2
-      }
-    ],
+    "creature": [],
     "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],

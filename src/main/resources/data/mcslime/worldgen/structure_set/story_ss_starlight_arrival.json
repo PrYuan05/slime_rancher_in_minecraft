@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 52,
+    "chunk_z": 50,
+    "locate_y": 68
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_starlight_arrival",
+      "weight": 1
+    }
+  ]
+}

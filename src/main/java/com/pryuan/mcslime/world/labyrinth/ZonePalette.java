@@ -31,17 +31,18 @@ public record ZonePalette(Mat wall, Mat wallBack, Mat trim, Mat band, Mat floor,
 
     /**
      * Two-tone architecture in every zone; the only per-zone colour is one accent (at most 10%) kept to lights, glow
-     * strips and the liquid itself: warm orange in the Lava Depths, teal in the Waterworks, pink everywhere else
-     * (Dream Land's, shared by the Sky, the Prisma Core and the Terrarium). Grass and leaves stay natural.
+     * strips and the liquid itself, matched to the zone's light (its biome's ambient colour and block-light tint): warm
+     * gold in the sunny Sky and orange in the Lava Depths, cool sea lanterns in the violet Waterworks and the dark
+     * Prisma Core, pink in Dream Land, mint in the Terrarium. Grass and leaves stay natural.
      */
     public static ZonePalette of(LabyrinthZone z) {
         return switch (z) {
-            case SKY -> zone(Mat.LIGHT, Mat.MOSS, Mat.MOSS, Mat.SHORT_GRASS, Mat.LEAVES, Mat.WATER);
-            case CORE -> zone(Mat.LIGHT, MAIN, MAIN, null, null, Mat.WATER);
+            case SKY -> zone(Mat.LIGHT_WARM, Mat.MOSS, Mat.MOSS, Mat.SHORT_GRASS, Mat.LEAVES, Mat.WATER);
+            case CORE -> zone(Mat.SEA_LANTERN, MAIN, MAIN, null, null, Mat.WATER);
             case LAVA -> zone(Mat.LIGHT_WARM, SECOND, SECOND, null, null, Mat.LAVA);
             case WATER -> zone(Mat.SEA_LANTERN, Mat.MOSS, Mat.MOSS, Mat.FERN, null, Mat.WATER);
             case DREAM -> zone(Mat.LIGHT, Mat.RAINBOW_GRASS, Mat.RAINBOW_GRASS, Mat.PETALS, Mat.CHERRY, Mat.WATER);
-            case TERRARIUM -> zone(Mat.LIGHT, Mat.MOSS, Mat.MOSS, Mat.FERN, Mat.LEAVES, Mat.WATER);
+            case TERRARIUM -> zone(Mat.LIGHT_GREEN, Mat.MOSS, Mat.MOSS, Mat.FERN, Mat.LEAVES, Mat.WATER);
         };
     }
 
