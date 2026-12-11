@@ -173,9 +173,12 @@ final class LabyrinthSpawnGameTests {
         calm.snapTo(calmAt.getX() + 0.5, calmAt.getY(), calmAt.getZ() + 0.5, 0F, 0F);
         level.addFreshEntity(calm);
         if (ShadowProjectileHandler.tickCalmLifetime(level, calm)) { helper.fail("fresh Shadow vanished early"); return; }
-        calm.tickCount = ShadowProjectileHandler.CALM_LIFETIME_TICKS;
+        // 3 minutes have passed by saved game time, but tickCount is 0 as if the world was just reloaded
+        calm.setData(com.pryuan.mcslime.registry.McSlimeAttachments.SLIME_BORN_AT,
+                level.getGameTime() - ShadowProjectileHandler.CALM_LIFETIME_TICKS);
+        calm.tickCount = 0;
         if (!ShadowProjectileHandler.tickCalmLifetime(level, calm) || calm.isAlive()) {
-            helper.fail("calm Shadow should fade after 3 minutes");
+            helper.fail("calm Shadow should fade after 3 minutes by saved game time, even after a reload");
             return;
         }
         // an unstable slime's life runs on saved game time, so a fresh tickCount (after a reload) can't reset it
@@ -185,7 +188,7 @@ final class LabyrinthSpawnGameTests {
         level.addFreshEntity(wobbly);
         LabyrinthSlimeSpawner.tickUnstable(level, wobbly);
         if (!wobbly.isAlive()) { helper.fail("fresh unstable slime vanished early"); return; }
-        wobbly.setData(com.pryuan.mcslime.registry.McSlimeAttachments.UNSTABLE_BORN_AT,
+        wobbly.setData(com.pryuan.mcslime.registry.McSlimeAttachments.SLIME_BORN_AT,
                 level.getGameTime() - LabyrinthSlimeSpawner.UNSTABLE_LIFE_TICKS);
         wobbly.tickCount = 0; // as if just reloaded
         LabyrinthSlimeSpawner.tickUnstable(level, wobbly);

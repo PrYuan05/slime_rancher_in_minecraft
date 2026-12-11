@@ -207,9 +207,9 @@ public final class McSlimeAttachments {
                     .build());
 
     // --- 5. First-Spawn Conservatory Teleport Flag ---
-    /** Game time an unstable labyrinth slime was born at (Long.MIN_VALUE = not set); saved so its life survives reloads. */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> UNSTABLE_BORN_AT =
-            ATTACHMENTS.register("unstable_born_at", () -> AttachmentType.builder(() -> Long.MIN_VALUE)
+    /** Game time a slime was born at (Long.MIN_VALUE = not set); saved so timed lives (unstable slimes, calm Shadows) survive reloads. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> SLIME_BORN_AT =
+            ATTACHMENTS.register("slime_born_at", () -> AttachmentType.builder(() -> Long.MIN_VALUE)
                     .serialize(com.mojang.serialization.Codec.LONG.fieldOf("born_at"))
                     .build());
 

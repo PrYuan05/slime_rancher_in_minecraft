@@ -96,7 +96,9 @@ public final class ShadowProjectileHandler {
 
     /** Undisturbed Shadows fade after {@link #CALM_LIFETIME_TICKS}; named ones stay. */
     public static boolean tickCalmLifetime(ServerLevel level, BaseSlimeEntity slime) {
-        if (slime.tickCount < CALM_LIFETIME_TICKS || slime.hasCustomName()) return false;   // every mod slime is persistent, so only a name keeps it
+        // age by saved game time, so a reload (which resets tickCount) doesn't restart the 3 minutes
+        long age = com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.ageTicks(level, slime);
+        if (age < CALM_LIFETIME_TICKS || slime.hasCustomName()) return false;   // every mod slime is persistent, so only a name keeps it
         if (isFleeing(slime.getUUID())) return false;
         level.sendParticles(ParticleTypes.LARGE_SMOKE, slime.getX(), slime.getY() + 0.3, slime.getZ(), 8, 0.3, 0.2, 0.3, 0.02);
         slime.discard();

@@ -155,15 +155,18 @@ public final class LabyrinthSlimeSpawner {
 
     public static void makeUnstable(ServerLevel level, BaseSlimeEntity slime) {
         slime.addTag(UNSTABLE_TAG);
-        slime.setData(com.pryuan.mcslime.registry.McSlimeAttachments.UNSTABLE_BORN_AT, level.getGameTime());
+        slime.setData(com.pryuan.mcslime.registry.McSlimeAttachments.SLIME_BORN_AT, level.getGameTime());
     }
 
-    /** Ticks since this unstable slime was born, by saved game time (tickCount resets on reload). */
-    static long unstableAge(ServerLevel level, BaseSlimeEntity slime) {
-        long born = slime.getData(com.pryuan.mcslime.registry.McSlimeAttachments.UNSTABLE_BORN_AT);
+    /**
+     * Ticks since this slime was born, by saved game time (tickCount resets on reload, game time doesn't).
+     * The first call on a slime with no birth time stamps it now.
+     */
+    public static long ageTicks(ServerLevel level, BaseSlimeEntity slime) {
+        long born = slime.getData(com.pryuan.mcslime.registry.McSlimeAttachments.SLIME_BORN_AT);
         if (born == Long.MIN_VALUE) {
             born = level.getGameTime();
-            slime.setData(com.pryuan.mcslime.registry.McSlimeAttachments.UNSTABLE_BORN_AT, born);
+            slime.setData(com.pryuan.mcslime.registry.McSlimeAttachments.SLIME_BORN_AT, born);
         }
         return level.getGameTime() - born;
     }
@@ -178,7 +181,7 @@ public final class LabyrinthSlimeSpawner {
         if (slime.tickCount % 10 == 0) {
             level.sendParticles(ParticleTypes.WITCH, slime.getX(), slime.getY() + 0.5, slime.getZ(), 2, 0.3, 0.3, 0.3, 0.02);
         }
-        if (unstableAge(level, slime) >= UNSTABLE_LIFE_TICKS && !slime.hasCustomName()) {
+        if (ageTicks(level, slime) >= UNSTABLE_LIFE_TICKS && !slime.hasCustomName()) {
             level.sendParticles(ParticleTypes.WITCH, slime.getX(), slime.getY() + 0.4, slime.getZ(), 14, 0.35, 0.35, 0.35, 0.05);
             slime.discard();
         }
