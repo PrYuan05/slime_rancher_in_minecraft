@@ -1474,7 +1474,7 @@ public final class LabyrinthLayout {
      */
     private final class HubVol implements CaveVol {
         final ZonePalette p; final Frame f; final int FH, seed; final int[] box;
-        final int[][] columns = {{-19, -3, 6}, {16, 4, 4}, {-6, -15, 8}, {6, 15, 3}};
+        final int[][] columns = {{-19, -3, 6}, {16, 4, 4}, {-6, -15, 8}, {-22, 2, 3}};
         HubVol(LabyrinthZone zn, Frame f, int FH, int seed) {
             this.p = ZonePalette.of(zn); this.f = f; this.FH = FH; this.seed = seed;
             int xa = f.x(-30, -30), xb = f.x(30, 30), za = f.z(-30, -30), zb = f.z(30, 30);
@@ -1501,14 +1501,18 @@ public final class LabyrinthLayout {
             return statueGround(u, v) || (u > 12 && Math.abs(v) <= 5) || (Math.abs(u) <= 5 && Math.abs(v) > 12)
                     || (v < -12 && u >= -22 && u <= -12);
         }
-        double river(int u, int v) { return v - (10 + 2 * Math.sin(u / 6.0)); }
+        /** Signed distance across the lava river (its centre line winds through the cave's north half). */
+        double river(int u, int v) { return v - (11.5 + 2 * Math.sin(u / 6.0)); }
+        /** The river's half width: broad under the cave's middle, narrower towards the statue door. */
+        double riverHalf(int u, int x, int z) { return (u > 8 ? 3.5 : 5.0) + 1.2 * noise2(x / 7.0, z / 7.0, seed + 4); }
         public Mat at(int x, int y, int z) {
             int u = f.u(x, z), v = f.v(x, z), h = y - FH;
             if (Math.abs(u) > 30 || Math.abs(v) > 30) return null;
             double rr = radius(u, v, x, z);
             double rv = river(u, v);
-            boolean riverHere = Math.abs(rv) < 3.0 && rr < 1;
-            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < 4.0 && rr < 1;
+            double rw = riverHalf(u, x, z);
+            boolean riverHere = Math.abs(rv) < rw && rr < 1;
+            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < rw + 1 && rr < 1;
             boolean lv = level(u, v);
             int fl = FH + (rr > 0.8 && !lv ? (int) Math.round((rr - 0.8) * 15) : 0);
             if (riverHere || bridge) fl = FH;
@@ -1518,7 +1522,8 @@ public final class LabyrinthLayout {
                     if (h == 0) return Math.abs(u) == 3 ? p.trim() : p.wall();
                     if (h == 1 && Math.abs(u) == 3 && hash(x, y, z) > 0.25) return p.trim();
                 }
-                if (riverHere && h == 0) return bridge ? p.wall() : Mat.AIR;
+                // the lava lies flush with the cave floor, so it reads as a broad glowing band from any angle
+                if (riverHere && h == 0) return bridge ? p.wall() : Mat.LAVA;
                 // broken columns
                 for (int[] c : columns) {
                     double d = Math.hypot(u - c[0], v - c[1]);
