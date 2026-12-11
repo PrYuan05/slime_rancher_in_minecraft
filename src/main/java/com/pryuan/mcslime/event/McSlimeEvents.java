@@ -29,6 +29,26 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 public final class McSlimeEvents {
 
+    /**
+     * Grey Labyrinth spec 5.1: the Dream Land biome lists Candied Hens, but they belong to its north and west
+     * sub-zones only, which a biome spawner can't express; natural spawns elsewhere in the labyrinth are refused.
+     */
+    @SubscribeEvent
+    public void onSpawnPlacementCheck(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck event) {
+        if (!isNaturalSpawn(event.getSpawnType())) return;
+        if (!(event.getLevel().getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+                || !com.pryuan.mcslime.dimension.LabyrinthDimension.isLabyrinth(level)) return;
+        if (!"candied_hen".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntityType()).getPath())) return;
+        if (!com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.CANDIED_HEN_SUBZONES.contains(
+                com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.SubZone.at(event.getPos().getX(), event.getPos().getZ()))) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+        }
+    }
+
+    private static boolean isNaturalSpawn(net.minecraft.world.entity.EntitySpawnReason r) {
+        return r == net.minecraft.world.entity.EntitySpawnReason.NATURAL || r == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION;
+    }
+
     @SubscribeEvent
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {

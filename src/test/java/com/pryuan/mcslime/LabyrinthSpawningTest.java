@@ -161,26 +161,28 @@ class LabyrinthSpawningTest {
         RandomSource r = RandomSource.create(5);
         for (int i = 0; i < 400; i++) {
             // daytime, no lava, lit: Phosphor, Fire, Batty and Shadow never come out
-            Entry e = LabyrinthSpawnTable.pick(Zone.LAVA_DEPTHS, SubZone.UNKNOWN, c -> c == Condition.ANY, r);
+            Entry e = LabyrinthSpawnTable.pick(Zone.LAVA_DEPTHS, SubZone.NONE, c -> c == Condition.ANY, r);
             assertNotNull(e);
             assertTrue(Set.of(SlimeSpecies.BOOM, SlimeSpecies.ROCK, SlimeSpecies.CRYSTAL).contains(e.species()), e.toString());
-            Entry w = LabyrinthSpawnTable.pick(Zone.WATERWORKS, SubZone.UNKNOWN, c -> c == Condition.ANY, r);
+            Entry w = LabyrinthSpawnTable.pick(Zone.WATERWORKS, SubZone.NONE, c -> c == Condition.ANY, r);
             assertNotEquals(SlimeSpecies.PHOSPHOR, w.species());
             assertNotEquals(SlimeSpecies.PUDDLE, w.species());
             // central Dream Land: no Sloomber
             Entry d = LabyrinthSpawnTable.pick(Zone.DREAM_LAND, SubZone.DREAM_CENTRAL, c -> true, r);
             assertNotEquals(SlimeSpecies.SLOOMBER, d.species());
         }
-        // Sloomber does come out in the north sub-zone, and (until anchors) where the sub-zone is unknown
-        boolean north = false, unknown = false;
+        // Sloomber comes out in the north and west sub-zones, and nowhere else (no sub-zone pass-through any more)
+        boolean north = false, west = false, none = false;
         for (int i = 0; i < 400; i++) {
             north |= LabyrinthSpawnTable.pick(Zone.DREAM_LAND, SubZone.DREAM_NORTH, c -> true, r).species() == SlimeSpecies.SLOOMBER;
-            unknown |= LabyrinthSpawnTable.pick(Zone.DREAM_LAND, SubZone.UNKNOWN, c -> true, r).species() == SlimeSpecies.SLOOMBER;
+            west |= LabyrinthSpawnTable.pick(Zone.DREAM_LAND, SubZone.DREAM_WEST, c -> true, r).species() == SlimeSpecies.SLOOMBER;
+            none |= LabyrinthSpawnTable.pick(Zone.DREAM_LAND, SubZone.NONE, c -> true, r).species() == SlimeSpecies.SLOOMBER;
         }
-        assertTrue(north && unknown);
+        assertTrue(north && west, "Sloomber should spawn in Dream Land north and west");
+        assertFalse(none, "Sloomber must not spawn without a north/west sub-zone");
         // only Shadow allowed at an anchor, in the light: nothing fits
-        assertNull(LabyrinthSpawnTable.pick(Zone.TERRARIUM, SubZone.UNKNOWN, c -> c != Condition.DARK, Set.of(SlimeSpecies.SHADOW), r));
-        assertNull(LabyrinthSpawnTable.pick(Zone.PRISMACORE, SubZone.UNKNOWN, c -> true, r));
+        assertNull(LabyrinthSpawnTable.pick(Zone.TERRARIUM, SubZone.NONE, c -> c != Condition.DARK, Set.of(SlimeSpecies.SHADOW), r));
+        assertNull(LabyrinthSpawnTable.pick(Zone.PRISMACORE, SubZone.NONE, c -> true, r));
     }
 
     @Test

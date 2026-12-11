@@ -58,7 +58,7 @@ final class LabyrinthSpawnGameTests {
             List<SpawnPointSource.SpawnPoint> out = new ArrayList<>();
             for (int i = 0; i < pads.size(); i++) {
                 int k = (i + cycle[0]) % pads.size();
-                out.add(new SpawnPointSource.SpawnPoint(pads.get(k), PAD_ZONES[k], LabyrinthSpawnTable.SubZone.UNKNOWN));
+                out.add(new SpawnPointSource.SpawnPoint(pads.get(k), PAD_ZONES[k], LabyrinthSpawnTable.SubZone.NONE));
             }
             return out;
         };
@@ -130,18 +130,18 @@ final class LabyrinthSpawnGameTests {
             int litMade = 0, darkMade = 0;
             for (int i = 0; i < 40; i++) {
                 litMade += LabyrinthSlimeSpawner.spawnAt(level, new SpawnPointSource.SpawnPoint(lit, Zone.LAVA_DEPTHS,
-                        LabyrinthSpawnTable.SubZone.UNKNOWN, shadowOnly), 0, level.getRandom());
+                        LabyrinthSpawnTable.SubZone.NONE, shadowOnly), 0, level.getRandom());
             }
             for (int i = 0; i < 40 && darkMade == 0; i++) {
                 darkMade += LabyrinthSlimeSpawner.spawnAt(level, new SpawnPointSource.SpawnPoint(dark, Zone.LAVA_DEPTHS,
-                        LabyrinthSpawnTable.SubZone.UNKNOWN, shadowOnly), 0, level.getRandom());
+                        LabyrinthSpawnTable.SubZone.NONE, shadowOnly), 0, level.getRandom());
             }
             for (BaseSlimeEntity s : level.getEntitiesOfClass(BaseSlimeEntity.class, new AABB(lit).inflate(12))) s.discard();
             if (litMade != 0) { helper.fail("Shadow spawned on a lit pad (" + litMade + ")"); return; }
             if (darkMade == 0) { helper.fail("Shadow never spawned in the dark cell"); return; }
             // the Prismacore has no natural spawns at all
             var none = LabyrinthSlimeSpawner.spawnAt(level, new SpawnPointSource.SpawnPoint(dark, Zone.PRISMACORE,
-                    LabyrinthSpawnTable.SubZone.UNKNOWN), 0, level.getRandom());
+                    LabyrinthSpawnTable.SubZone.NONE), 0, level.getRandom());
             if (none != 0) { helper.fail("Prismacore spawned " + none); return; }
             helper.succeed();
         });

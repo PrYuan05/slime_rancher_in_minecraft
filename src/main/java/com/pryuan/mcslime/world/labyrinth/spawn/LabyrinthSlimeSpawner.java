@@ -34,8 +34,8 @@ public final class LabyrinthSlimeSpawner {
     /** An unstable slime fades after this long (same life as unstable items). */
     public static final int UNSTABLE_LIFE_TICKS = (int) PrismaDisruptionManager.UNSTABLE_LIFETIME_TICKS * 2;
 
-    /** Swapped for the anchor-backed source once L1 merges. */
-    private static SpawnPointSource source = new GroundScanPointSource();
+    /** L1's spawn anchors; GameTests swap in fixed pads through {@link #setPointSource}. */
+    private static SpawnPointSource source = new AnchorPointSource();
 
     public static void setPointSource(SpawnPointSource s) { source = s; }
 
@@ -82,12 +82,19 @@ public final class LabyrinthSlimeSpawner {
         BlockPos pos = pt.pos();
         SlimeSpecies rare = LabyrinthSpawnTable.rollRare(pt.zone(), r);
         LabyrinthSpawnTable.Entry entry;
-        if (rare != null && (pt.allowed().isEmpty() || pt.allowed().contains(rare))) {
+        if (pt.allowed().equals(AnchorPointSource.YOLKY_ONLY)) {
+            entry = LabyrinthSpawnTable.YOLKY_POINT;   // a fixed Yolky point: one Yolky, no rare roll
+        } else if (rare != null && (pt.allowed().isEmpty() || pt.allowed().contains(rare))) {
             entry = new LabyrinthSpawnTable.Entry(rare, 1, 1, 1, LabyrinthSpawnTable.Condition.ANY, java.util.Set.of());
         } else {
             entry = LabyrinthSpawnTable.pick(pt.zone(), pt.subZone(), c -> conditionHolds(level, pos, c), pt.allowed(), r);
         }
         if (entry == null) { lastFailure = "no table entry fits"; return 0; }
+        if (entry == LabyrinthSpawnTable.YOLKY_POINT && !level.getEntitiesOfClass(BaseSlimeEntity.class,
+                new AABB(pos).inflate(LabyrinthSpawnRules.POINT_RADIUS), s -> s.getSpecies() == SlimeSpecies.YOLKY).isEmpty()) {
+            lastFailure = "yolky already home";   // one Yolky per fixed point
+            return 0;
+        }
         lastFailure = "";
         int n = LabyrinthSpawnRules.groupRoom(entry.min() + r.nextInt(entry.max() - entry.min() + 1), alreadyAtPoint);
         boolean unstable = PrismaDisruptionManager.isDisruptedLabyrinthBiome(level, pt.zone().biome.identifier())

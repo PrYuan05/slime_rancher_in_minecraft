@@ -10,11 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Stand-in spawn points until L1's spawn anchors exist: random columns 16-48 blocks around the player, scanned
- * outward from the player's feet level (nearest first) for a sturdy floor with two free blocks above it. The zone comes from
- * the labyrinth biome at the point; the Dream Land sub-zone is unknown.
- *
- * TODO(L2 after L1): replace with an anchor-backed SpawnPointSource and fixed Yolky points (1-2 per zone).
+ * Fallback spawn points (the live spawner uses {@link AnchorPointSource}): random columns 16-48 blocks around the
+ * player, scanned outward from the player's feet level (nearest first) for a sturdy floor with two free blocks above
+ * it. The zone comes from the labyrinth biome at the point, the Dream Land sub-zone from L1's layout.
  */
 public final class GroundScanPointSource implements SpawnPointSource {
     static final int COLUMNS = 12, SCAN_UP = 8, SCAN_DOWN = 16;
@@ -31,7 +29,7 @@ public final class GroundScanPointSource implements SpawnPointSource {
             if (floor == null) continue;
             LabyrinthSpawnTable.Zone zone = level.getBiome(floor).unwrapKey().map(LabyrinthSpawnTable.Zone::ofBiome).orElse(null);
             if (zone == null) continue;
-            out.add(new SpawnPoint(floor, zone, LabyrinthSpawnTable.SubZone.UNKNOWN));
+            out.add(new SpawnPoint(floor, zone, LabyrinthSpawnTable.SubZone.at(floor.getX(), floor.getZ())));
         }
         return out;
     }

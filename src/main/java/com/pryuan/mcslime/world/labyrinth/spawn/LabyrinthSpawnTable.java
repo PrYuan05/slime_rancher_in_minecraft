@@ -35,17 +35,42 @@ public final class LabyrinthSpawnTable {
 
         Zone(ResourceKey<Biome> biome) { this.biome = biome; }
 
+        /** The zone matching L1's layout zone. */
+        public static Zone of(com.pryuan.mcslime.world.labyrinth.LabyrinthZone z) {
+            return switch (z) {
+                case SKY -> IMPOSSIBLE_SKY;
+                case WATER -> WATERWORKS;
+                case LAVA -> LAVA_DEPTHS;
+                case DREAM -> DREAM_LAND;
+                case TERRARIUM -> TERRARIUM;
+                case CORE -> PRISMACORE;
+            };
+        }
+
         public static Zone ofBiome(ResourceKey<Biome> key) {
             for (Zone z : values()) if (z.biome.equals(key)) return z;
             return null;
         }
     }
 
-    /**
-     * Dream Land is split into central / north / west (spec 4.4). Until L1's {@code SpawnAnchor} list carries the
-     * sub-zone, ground-scanned points report {@link #UNKNOWN}.
-     */
-    public enum SubZone { UNKNOWN, DREAM_CENTRAL, DREAM_NORTH, DREAM_WEST }
+    /** Dream Land is split into central / north / west (spec 4.4); every other zone is {@link #NONE}. */
+    public enum SubZone {
+        NONE, DREAM_CENTRAL, DREAM_NORTH, DREAM_WEST;
+
+        public static SubZone of(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.Subzone s) {
+            return switch (s) {
+                case NONE -> NONE;
+                case DREAM_CENTRAL -> DREAM_CENTRAL;
+                case DREAM_NORTH -> DREAM_NORTH;
+                case DREAM_WEST -> DREAM_WEST;
+            };
+        }
+
+        /** The sub-zone at block column (x, z), from L1's layout. */
+        public static SubZone at(int x, int z) {
+            return of(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.subzoneAt(x, z));
+        }
+    }
 
     /** Extra spot conditions checked at the chosen spawn point. */
     public enum Condition {
@@ -70,11 +95,9 @@ public final class LabyrinthSpawnTable {
             onlyIn = onlyIn.isEmpty() ? Set.of() : EnumSet.copyOf(onlyIn);
         }
 
-        /** True if this line may spawn in {@code sub}; while sub-zones are unknown it spawns zone-wide. */
+        /** True if this line may spawn in {@code sub}. */
         public boolean allowedIn(SubZone sub) {
-            // TODO(L2 after L1): drop the UNKNOWN pass-through once SpawnAnchor reports Dream Land sub-zones,
-            //  so Sloomber (and Candied Hen) stay in the north and west sub-zones only.
-            return onlyIn.isEmpty() || sub == SubZone.UNKNOWN || onlyIn.contains(sub);
+            return onlyIn.isEmpty() || onlyIn.contains(sub);
         }
     }
 
@@ -82,6 +105,11 @@ public final class LabyrinthSpawnTable {
     public static final float GOLD_CHANCE = 0.01F, LUCKY_CHANCE = 0.01F;
     /** Shadow slimes everywhere except the Prismacore, in the dark only. */
     public static final Entry SHADOW = new Entry(SlimeSpecies.SHADOW, 6, 2, 5, Condition.DARK, Set.of());
+
+    /** A fixed Yolky point (spec 5.1: one or two per zone) spawns a single Yolky and nothing else. */
+    public static final Entry YOLKY_POINT = new Entry(SlimeSpecies.YOLKY, 1, 1, 1, Condition.ANY, Set.of());
+    /** Candied Hens live only in Dream Land's north and west sub-zones (spec 5.1). */
+    public static final Set<SubZone> CANDIED_HEN_SUBZONES = EnumSet.of(SubZone.DREAM_NORTH, SubZone.DREAM_WEST);
 
     private static final Map<Zone, List<Entry>> TABLE = new EnumMap<>(Zone.class);
 
@@ -129,9 +157,9 @@ public final class LabyrinthSpawnTable {
         return TABLE.getOrDefault(zone, List.of());
     }
 
-    /** All species that may spawn naturally anywhere in the labyrinth (zone tables, Shadow, Gold, Lucky). */
+    /** All species that may spawn naturally anywhere in the labyrinth (zone tables, Shadow, Gold, Lucky, Yolky points). */
     public static Set<SlimeSpecies> allSpecies() {
-        Set<SlimeSpecies> out = EnumSet.of(SlimeSpecies.GOLD, SlimeSpecies.LUCKY);
+        Set<SlimeSpecies> out = EnumSet.of(SlimeSpecies.GOLD, SlimeSpecies.LUCKY, SlimeSpecies.YOLKY);
         for (List<Entry> l : TABLE.values()) for (Entry e : l) out.add(e.species());
         return out;
     }
