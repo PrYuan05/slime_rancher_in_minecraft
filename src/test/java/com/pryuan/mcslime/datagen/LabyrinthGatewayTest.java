@@ -1,0 +1,94 @@
+package com.pryuan.mcslime.datagen;
+
+import com.pryuan.mcslime.world.archipelago.PortalNetwork;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * SR2's two ways into the Grey Labyrinth (LabyrinthGateway): the beam receiver opens a beam door, and only past that
+ * door, in a closed rock chamber, stand the rainbow arch and the portal. Checked in the Ember Valley gate (behind the
+ * Boom Gordo) and the Starlight Strand rift (behind the Flutter Gordo).
+ */
+class LabyrinthGatewayTest {
+    private record Gate(String story, String flag) {}
+
+    private static final List<Gate> GATES = List.of(
+            new Gate("ev_labyrinth_gate", PortalNetwork.BEAM_EMBER_LABYRINTH),
+            new Gate("ss_labyrinth_rift", PortalNetwork.BEAM_STARLIGHT_LABYRINTH));
+
+    @BeforeAll
+    static void version() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+    }
+
+    private static boolean passable(String id) {
+        return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil")
+                || id.startsWith("minecraft:lantern") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
+                || id.startsWith("mcslime:radiant") || id.contains("torch") || id.contains("vine") || id.contains("grass");
+    }
+
+    /** Cells a player (2 tall) can reach from {@code start}, walking through passable cells; the door's 3 x 3 shut. */
+    private static Set<Long> reach(StoryStructureBuilder.TemplateGrid g, int[] start, Set<Long> shut, int[] size) {
+        Set<Long> seen = new HashSet<>();
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+        q.add(start);
+        while (!q.isEmpty()) {
+            int[] c = q.poll();
+            if (c[0] < -1 || c[1] < 0 || c[2] < -1 || c[0] > size[0] || c[1] > size[1] || c[2] > size[2]) continue;
+            long k = key(c[0], c[1], c[2]);
+            if (seen.contains(k) || shut.contains(k) || !passable(g.idAt(c[0], c[1], c[2]))) continue;
+            seen.add(k);
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}}) q.add(new int[]{c[0] + d[0], c[1] + d[1], c[2] + d[2]});
+        }
+        return seen;
+    }
+
+    private static long key(int x, int y, int z) {
+        return ((long) (x + 64) << 40) | ((long) (y + 64) << 20) | (z + 64);
+    }
+
+    @Test
+    void theBeamDoorAloneStandsBetweenTheReceiverAndTheArch() {
+        for (Gate gate : GATES) {
+            var g = StoryStructureBuilder.gridForTest(gate.story(), 0);
+            int[] door = g.cellsOf("mcslime:plort_door[").stream()
+                    .filter(c -> gate.flag().equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
+            assertNotNull(door, gate.story() + ": no beam door for " + gate.flag());
+            assertEquals(LabyrinthGateway.DOOR, g.nbtAt(door[0], door[1], door[2]).getIntOr("Width", 0));
+            int[] orb = g.cellsOf("mcslime:light_orb").stream()
+                    .filter(c -> gate.flag().equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
+            assertNotNull(orb, gate.story() + ": no receiver for " + gate.flag());
+
+            List<int[]> veil = g.cellsOf("mcslime:rainbow_arch_veil");
+            assertEquals(12, veil.size(), gate.story() + ": the arch's opening is 3 x 4 of rainbow");
+            for (int[] v : veil) assertEquals(gate.flag(), g.nbtAt(v[0], v[1], v[2]).getStringOr("GateId", ""), gate.story() + ": veil on another gate");
+            List<int[]> pads = g.cellsOf("mcslime:story_portal");
+            assertEquals(9, pads.size(), gate.story() + ": one 3 x 3 portal");
+            for (int[] p : pads) assertEquals(gate.flag(), g.nbtAt(p[0], p[1], p[2]).getStringOr("UnlockFlag", ""));
+            int[] mid = pads.get(4);
+
+            boolean alongX = g.idAt(door[0], door[1], door[2]).contains("axis=x");
+            Set<Long> shut = new HashSet<>();
+            for (int a = -1; a <= 1; a++) for (int h = 0; h <= 2; h++)
+                shut.add(key(door[0] + (alongX ? a : 0), door[1] + h, door[2] + (alongX ? 0 : a)));
+            int[] size = {g.sx(), g.sy(), g.sz()};
+            int[] onPads = {mid[0], mid[1] + 1, mid[2]};
+            Set<Long> shutIn = reach(g, onPads, shut, size);
+            assertFalse(shutIn.contains(key(orb[0], orb[1] + 1, orb[2])) || shutIn.contains(key(orb[0] + 1, orb[1], orb[2])),
+                    gate.story() + ": the arch's chamber reaches the receiver round the shut door");
+            for (long k : shutIn) {
+                int x = (int) (k >> 40) - 64, z = (int) (k & 0xFFFFF) - 64;
+                assertTrue(x >= 0 && z >= 0 && x < g.sx() && z < g.sz(), gate.story() + ": the arch's chamber is open to the outside at " + x + "," + z);
+            }
+            Set<Long> open = reach(g, onPads, Set.of(), size);
+            assertTrue(open.size() > shutIn.size() + 20, gate.story() + ": the open door does not lead anywhere");
+        }
+    }
+}

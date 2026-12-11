@@ -182,5 +182,11 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.VAULT_SEAL_CORE.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.RainbowArchVeilBlockEntity>> RAINBOW_ARCH_VEIL =
+            BLOCK_ENTITIES.register("rainbow_arch_veil", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.RainbowArchVeilBlockEntity::new,
+                    McSlimeBlocks.RAINBOW_ARCH_VEIL.get()
+            ));
+
     private McSlimeBlockEntities() {}
 }

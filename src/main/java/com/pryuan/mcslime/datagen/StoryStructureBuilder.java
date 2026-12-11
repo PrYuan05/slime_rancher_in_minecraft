@@ -470,14 +470,18 @@ public final class StoryStructureBuilder implements DataProvider {
             }
         }
         // portal flow type A: past the Boom Gordo, a beam puzzle (the lamp's beam bounced off a Radiant Projector onto
-        // the receiver) lights the 3 x 3 portal before a broken arch at the back of the chamber
+        // the receiver) opens the beam door in the back of the chamber; behind it, in a rough rock chamber bulging out
+        // of the hill's back, the rainbow arch with the 3 x 3 portal to the Grey Labyrinth (LabyrinthGateway)
         int cx = (int) c;
         nodeRuin(g, cx - 3, base + 1, cx - 3, "node:ember_volcano", new double[]{c + 0.5, c - 7.5, 2.8},
                 new double[]{cx - 2.5, cx - 4.5, 1.6}, new double[]{cx + 3.5, cx - 4.5, 1.6}, new double[]{cx + 3.5, cx - 7.5, 1.6});
         beamPuzzle(g, base + 1, new int[]{cx - 3, cx - 5}, "east", new int[]{cx + 3, cx - 5}, "south", new int[]{cx + 3, cx - 8},
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH);
-        beamPortal(g, base + 1, cx, cx - 8, 0, -1, portalNbt("portal:labyrinth_lava_overworld",
-                com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH,
+        String emberBeam = com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_EMBER_LABYRINTH;
+        LabyrinthGateway.annex(g, c, base, 6.5, 5.0, 9.0, 5.0, 0xA4C3L, "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock",
+                "mcslime:ev_cave_plate_rock", (x, y, z) -> z <= 11);
+        LabyrinthGateway.beamDoor(g, cx, base + 1, cx - 10, true, emberBeam);
+        LabyrinthGateway.arch(g, cx, base + 1, 4, 0, 1, emberBeam, portalNbt("portal:labyrinth_lava_overworld", emberBeam,
                 "portal:labyrinth_lava_dim", "mcslime:grey_labyrinth", -288, 72, 8));
         // the node's corner of the hill is unlit: a hidden light over its ruin (SR2's nodes glow in the dark)
         for (int up = 4; up >= 2; up--) if (isOpen(g.idAt((int) (c - 3), base + 1 + up, (int) (c - 3)))) {
@@ -766,8 +770,14 @@ public final class StoryStructureBuilder implements DataProvider {
         for (int x = rx0 + 1; x < rx1; x++) for (int y = ry0 + 1; y < ry1; y++)
             if ((x + y) % 4 == 0) g.set(x, y, rz1 + 1, "mcslime:ss_ruin_carving");
         // portal flow type A: once the Flutter Gordo has burst the wall open, the room's beam puzzle (the lamp's beam
-        // bounced off a Radiant Projector onto the receiver) lights the 3 x 3 portal
-        pad3(g, 16, ry0, rz0 + 3, portalNbt("portal:labyrinth_water_overworld", com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH,
+        // bounced off a Radiant Projector onto the receiver)...
+        // ...which opens the beam door in the room's east wall; behind it, carved rough into the ruin wall, the rainbow
+        // arch with the 3 x 3 portal to the Grey Labyrinth (LabyrinthGateway)
+        String starBeam = com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH;
+        LabyrinthGateway.annex(g, 26.0, ry0 - 1, 26.0, 4.4, 8.5, 3.4, 0x55A7L, "mcslime:ss_cave_rock", "mcslime:ss_cave_rock",
+                "mcslime:ss_ruin_stone_pale", (x, y, z) -> x >= rx1 + 2 && z >= wz + 1);
+        LabyrinthGateway.beamDoor(g, rx1 + 1, ry0, 26, false, starBeam);
+        LabyrinthGateway.arch(g, 28, ry0, 26, -1, 0, starBeam, portalNbt("portal:labyrinth_water_overworld", starBeam,
                 "portal:labyrinth_water_dim", "mcslime:grey_labyrinth", 8, 80, 288));
         beamPuzzle(g, ry0, new int[]{rx0 + 1, rz0 + 1}, "east", new int[]{rx1 - 1, rz0 + 1}, "north", new int[]{rx1 - 1, rz1 - 1},
                 com.pryuan.mcslime.world.archipelago.PortalNetwork.BEAM_STARLIGHT_LABYRINTH);
@@ -1227,23 +1237,6 @@ public final class StoryStructureBuilder implements DataProvider {
         }
     }
 
-    /**
-     * A beam door's portal behind it: the rainbow portal (3 x 3, the beam flag) before a broken ruin arch. {@code (cx,
-     * cz)} is the portal's middle, the arch two blocks behind it along ({@code bx}, {@code bz}); its legs stand 2 either side.
-     */
-    static void beamPortal(TemplateGrid g, int y, int cx, int cz, int bx, int bz, CompoundTag pad) {
-        pad3(g, cx, y, cz, pad);
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int k = 1; k <= 3; k++) g.set(cx + dx, y + k, cz + dz, "minecraft:cave_air");
-        int ax = cx + bx * 2, az = cz + bz * 2, px = bz, pz = bx;   // the arch, across the way to the back wall
-        for (int k = -2; k <= 2; k++) {
-            int x = ax + k * px, z = az + k * pz;
-            g.set(x, y - 1, z, RUIN_DRESSED);
-            if (Math.abs(k) == 2) for (int h = 0; h <= 4; h++) g.set(x, y + h, z, h == 4 ? RUIN_WEATHERED : RUIN_DRESSED);
-            else if (k != 1) g.set(x, y + 5 - Math.abs(k), z, RUIN_WEATHERED);   // the lintel, its right half fallen
-        }
-        g.set(ax + px, y, az + pz, RUIN_RUBBLE);   // the fallen half of the lintel
-    }
-
     /** A portal switch (the texture session's {@code mcslime:portal_switch}), off, its mirror toward {@code facing}. */
     static void portalSwitch(TemplateGrid g, int x, int y, int z, String facing) {
         g.set(x, y, z, "mcslime:portal_switch[facing=" + facing + ",active=false]");
@@ -1351,7 +1344,7 @@ public final class StoryStructureBuilder implements DataProvider {
         return out;
     }
 
-    private static boolean isOpen(String id) {
+    static boolean isOpen(String id) {
         return "minecraft:air".equals(id) || "minecraft:cave_air".equals(id);
     }
 
@@ -1534,6 +1527,10 @@ public final class StoryStructureBuilder implements DataProvider {
             this.sy = sy;
             this.sz = sz;
         }
+
+        public int sx() { return sx; }
+        public int sy() { return sy; }
+        public int sz() { return sz; }
 
         private int stateOf(String blockId) {
             return paletteIndex.computeIfAbsent(blockId, id -> {

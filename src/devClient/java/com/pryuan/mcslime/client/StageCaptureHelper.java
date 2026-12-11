@@ -5744,6 +5744,16 @@ public final class StageCaptureHelper {
             if (ringtail || local == 1265) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                     "time set " + (local == 1100 ? 18000 : 6000));
         });
+        if (local == 1185 && storyFlowBox != null) server.execute(() -> {   // and every beam receiver is lit: its beam door opens, its rainbow arch lights
+            var lv = server.overworld();
+            var vb = storyFlowBox;
+            for (BlockPos p : BlockPos.betweenClosed(vb.minX(), vb.minY(), vb.minZ(), vb.maxX(), vb.maxY(), vb.maxZ())) {
+                if (lv.getBlockEntity(p) instanceof com.pryuan.mcslime.block.LightOrbBlockEntity orb && !orb.getGateId().isEmpty()) {
+                    McSlimeMod.LOGGER.info("[StoryFlow] opening {} (receiver at {})", orb.getGateId(), p.toShortString());
+                    com.pryuan.mcslime.progression.LinkNodeManager.unlock(lv, orb.getGateId());
+                }
+            }
+        });
         if (local == 1190 && storyFlowBox != null) server.execute(() -> {   // feed every Gordo in the station full: it strains, then bursts
             var lv = server.overworld();
             var box = net.minecraft.world.phys.AABB.of(storyFlowBox).inflate(4);
@@ -5857,6 +5867,11 @@ public final class StageCaptureHelper {
                 after.add(new Object[]{"seal", cam});
             }
         }
+        double[][] arch = storyArchCams(lv, bb);   // a rainbow arch (LabyrinthGateway): from the room before and after it lights, then close
+        if (arch != null) {   // (these three go first after it: the station's three after-shots)
+            shots.add(new Object[]{"arch", arch[0]});
+            after.addAll(0, java.util.List.of(new Object[]{"arch", arch[0]}, new Object[]{"arch_close", arch[1]}, new Object[]{"arch_out", arch[2]}));
+        }
         for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
             if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
             double[] cam = storyFlowLook(lv, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, new double[]{6, 7, 5}, new double[]{2.6, 3.6});
@@ -5864,6 +5879,38 @@ public final class StageCaptureHelper {
         }
         storyFlowShots = shots;
         storyFlowAfter = after;
+    }
+
+    /**
+     * Cameras on a rainbow arch in the box (its veil cells): {far, close, out}; null if none. Far: 6 out in front of it,
+     * eye height; close: 2.6 out, a little to the side, looking up into the rainbow; out: from the gateway's mouth back
+     * the way the traveller came, through the open beam door.
+     */
+    private static double[][] storyArchCams(ServerLevel lv, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
+        double sx = 0, sy = 0, sz = 0;
+        int n = 0, foot = Integer.MAX_VALUE, x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_ARCH_VEIL.get())) continue;
+            sx += p.getX() + 0.5; sy += p.getY() + 0.5; sz += p.getZ() + 0.5; n++;
+            foot = Math.min(foot, p.getY());
+            x0 = Math.min(x0, p.getX()); x1 = Math.max(x1, p.getX()); z0 = Math.min(z0, p.getZ()); z1 = Math.max(z1, p.getZ());
+        }
+        if (n == 0) return null;
+        double cx = sx / n, cy = sy / n, cz = sz / n;
+        boolean alongX = x1 - x0 >= z1 - z0;   // the sheet's cells spread across the arch
+        int nx = alongX ? 0 : 1, nz = alongX ? 1 : 0;
+        int[] open = new int[2];   // the room in front is open well out; behind it, the backing wall
+        for (int k = 0; k < 2; k++) for (int dist = 3; dist <= 5; dist++) for (int h = 0; h <= 2; h++) {
+            int sg = k == 0 ? 1 : -1;
+            if (lv.getBlockState(BlockPos.containing(cx + sg * dist * nx, foot + h, cz + sg * dist * nz)).isAir()) open[k]++;
+        }
+        int sign = open[0] >= open[1] ? 1 : -1;
+        double fx = nx * sign, fz = nz * sign, ax = nz, az = nx;
+        McSlimeMod.LOGGER.info("[StoryFlow] arch at ({}, {}, {}) facing ({}, {}) open {}/{}", (int) cx, foot, (int) cz, fx, fz, open[0], open[1]);
+        double[] far = storyLook(cx + fx * 6, foot + 2.4, cz + fz * 6, cx, cy, cz);
+        double[] close = storyLook(cx + fx * 2.6 + ax * 1.4, foot + 1.2, cz + fz * 2.6 + az * 1.4, cx, cy + 0.6, cz);
+        double[] out = storyLook(cx + fx * 1.6, foot + 1.6, cz + fz * 1.6, cx + fx * 12, foot + 1.4, cz + fz * 12);
+        return new double[][]{far, close, out};
     }
 
     // Recon: does the Grey Labyrinth dimension generate its six sub-areas? -> MCSLIME_CAPTURE_STAGE=labyrinth_dim

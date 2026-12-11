@@ -671,6 +671,9 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("vault_seal", com.pryuan.mcslime.block.VaultSealBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.VaultSealCoreBlock> VAULT_SEAL_CORE =
             BLOCKS.registerBlock("vault_seal_core", com.pryuan.mcslime.block.VaultSealCoreBlock::new);
+    /** The rainbow in a Grey Labyrinth gateway arch, lit by the beam receiver's flag (RainbowArch). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.RainbowArchVeilBlock> RAINBOW_ARCH_VEIL =
+            BLOCKS.registerBlock("rainbow_arch_veil", com.pryuan.mcslime.block.RainbowArchVeilBlock::new);
 
     private McSlimeBlocks() {}
 }

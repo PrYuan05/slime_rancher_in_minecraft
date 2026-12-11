@@ -907,6 +907,9 @@ public final class McSlimeGameTests {
         // the waterfall vault's floor seal (VaultIceCave): the statues' gate sinks it into the ice cave
         event.registerTest(McSlimeMod.id("vault_seal_sinks"), new FunctionGameTestInstance(FN_VAULT_SEAL_SINKS.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the Grey Labyrinth's rainbow arch (LabyrinthGateway): its rainbow lights when the beam receiver opens the gate
+        event.registerTest(McSlimeMod.id("rainbow_arch_lights"), new FunctionGameTestInstance(FN_RAINBOW_ARCH_LIGHTS.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2128,6 +2131,45 @@ public final class McSlimeGameTests {
                 if (!level.getBlockState(helper.absolutePos(core.offset(c[0], top, c[1]))).isAir()) { helper.fail("the floor the seal left is not open"); return; }
             }
             if (!level.getBlockState(helper.absolutePos(core.above())).is(McSlimeBlocks.GEYSER.get())) { helper.fail("no geyser in the sunk seal's middle"); return; }
+            helper.succeed();
+        });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_ARCH_LIGHTS =
+            TEST_FUNCTIONS.register("rainbow_arch_lights", () -> McSlimeGameTests::testRainbowArchLights);
+
+    /**
+     * The Grey Labyrinth's rainbow arch (SR2: the gateway behind the beam door): its rainbow is dark and walk-through
+     * while the beam gate is shut, and lights up (glowing 12) once the receiver opens the gate.
+     */
+    private static void testRainbowArchLights(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String gate = "gate:gametest_rainbow_arch_" + Long.toHexString(level.getRandom().nextLong());
+        BlockPos rel = new BlockPos(3, 2, 3);
+        helper.setBlock(rel, McSlimeBlocks.RAINBOW_ARCH_VEIL.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.ROW, 0));
+        BlockPos abs = helper.absolutePos(rel);
+        if (!(level.getBlockEntity(abs) instanceof com.pryuan.mcslime.block.RainbowArchVeilBlockEntity veil)) {
+            helper.fail("the rainbow arch veil has no block entity");
+            return;
+        }
+        veil.setGateId(gate);
+        helper.runAtTickTime(30, () -> {
+            var st = level.getBlockState(abs);
+            if (st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 0) {
+                helper.fail("the rainbow is lit while its gate is shut");
+                return;
+            }
+            if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the rainbow blocks the way"); return; }
+            com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, gate);
+        });
+        helper.runAtTickTime(80, () -> {
+            var st = level.getBlockState(abs);
+            if (!st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 12) {
+                helper.fail("the rainbow did not light when its gate opened");
+                return;
+            }
+            if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the lit rainbow blocks the way"); return; }
             helper.succeed();
         });
     }

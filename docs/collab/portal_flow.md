@@ -73,3 +73,27 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 - `PortalFlowTemplatesTest`：每個模板、每個 layout 的傳送門都是完整 3 × 3（沒有單格）；每條路線兩端同一個旗標、沒有一開始就開的；每座開關傳送門 48 格內有開關、每座光束傳送門有對應的接收器；每座隱藏傳送台上面是石台、上面坐著同 link 的 Gordo。
 - GameTest `portal_flow_switch`：Gordo 爆之前屏障在、兩端暗；爆之後屏障消失但兩端仍暗、站上去不傳送；按開關後兩端亮起，去、回各傳送一次。
 - GameTest `portal_flow_return`：Gordo 爆之前兩端暗、遠端不傳送；爆之後傳送台在原地升起、遠端亮起，從遠端傳到升起的傳送台上，再傳回去。
+
+## 灰色迷宮入口：光束門 → 彩虹拱門（`LabyrinthGateway`）
+照 SR2 的流程（通關影片 RPOdy1XP2WI 約 7:40 的灰色迷宮段落，以及 wiki）：Boom Gordo 或 Flutter Gordo 爆掉後，光束謎題露出來。
+把燈的光束經過 Radiant Projector 折到接收器，就會打開**光束門**。門後是粗糙岩洞裡的**彩虹拱門**，走進彩虹就進入迷宮。
+
+- **光束門**：3×3 的 plort 門，大小和迷宮裡的光束門一樣，GateId 是接收器的旗標。門板橫跨通道，兩端都接著岩壁。
+  - Ember：在山內房間的後牆，`gate:ev_labyrinth_beam`。
+  - Starlight：在隱藏房間的東牆，`gate:ss_labyrinth_beam`。
+- **拱門岩洞**（`annex`）：
+  - 用噪聲扭曲的橢球岩洞，牆和頂都不平。
+  - 用當地岩石包一層殼，所以從山外凸出去的地方也是封閉的。
+  - 只有穿過光束門才進得去，由 `LabyrinthGatewayTest` 用 flood fill 驗證。
+- **彩虹拱門**（`world/gateway/RainbowArch`，純幾何）：
+  - 3 深的石門：兩根方柱、拱頂帶、過樑，前角各吊一盞燈，頂上有拱心石，後面一道背牆。
+  - 石材全部是 RUIN_* 記號，由 `LocalStoneProcessor` 換成當地岩石，沒有紅砂岩。
+  - 開口 3 寬 4 高，門口掛著 `mcslime:rainbow_arch_veil` 光幕。
+    - 光幕 4 列，每列一張貼圖：`rainbow_arch_veil_0..3`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
+    - 四列合起來是一整片往上流動的彩虹。
+    - 旗標打開前是空的、看不到；打開後亮起來（光 12）。沒有碰撞。
+  - 3×3 傳送台就是門洞的地板：穿過彩虹就站上傳送台，傳送台的光柱在彩虹後面發亮。
+- 門、光幕、傳送台三者共用同一個旗標。
+
+迷宮那一側的回程拱門，等 L1 骨架重排迷宮之後再放（入口座標會改）。
+交接筆記放在 side-session notes 的 `rainbow_arch_handover/`。

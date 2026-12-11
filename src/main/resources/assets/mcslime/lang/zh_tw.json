@@ -1692,6 +1692,7 @@
   "block.mcslime.gordo_barrier": "Gordo 阻擋",
   "block.mcslime.vault_seal": "寶庫封印石",
   "block.mcslime.vault_seal_core": "寶庫封印機關",
+  "block.mcslime.rainbow_arch_veil": "彩虹拱門光幕",
   "message.mcslime.portal_switch_on": "傳送門醒了：它的光柱在遠方升起。",
   "message.mcslime.portal_switch_already": "開關已經打開了。",
   "message.mcslime.guide_beacon.goal.ember_switch": "下一步：搭粉紅 Gordo 後面的間歇泉上岩架，按下傳送門開關（距離 %s 格）。",
