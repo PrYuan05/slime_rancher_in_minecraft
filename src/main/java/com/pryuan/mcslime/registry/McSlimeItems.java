@@ -331,6 +331,7 @@ public final class McSlimeItems {
     public static final DeferredItem<com.pryuan.mcslime.item.JetpackBoosterItem> JETPACK_BOOSTER =
             ITEMS.registerItem("jetpack_booster", com.pryuan.mcslime.item.JetpackBoosterItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<BlockItem> MAP_DATA_NODE_ITEM = ITEMS.registerSimpleBlockItem("map_data_node", McSlimeBlocks.MAP_DATA_NODE);
+    public static final DeferredItem<BlockItem> PORTAL_SWITCH_ITEM = ITEMS.registerSimpleBlockItem("portal_switch", McSlimeBlocks.PORTAL_SWITCH);
     public static final DeferredItem<BlockItem> REDWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem("redwood_log", McSlimeBlocks.REDWOOD_LOG);
     public static final DeferredItem<BlockItem> REDWOOD_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("redwood_leaves", McSlimeBlocks.REDWOOD_LEAVES);
     public static final DeferredItem<BlockItem> AURORA_PINE_LOG_ITEM = ITEMS.registerSimpleBlockItem("aurora_pine_log", McSlimeBlocks.AURORA_PINE_LOG);
