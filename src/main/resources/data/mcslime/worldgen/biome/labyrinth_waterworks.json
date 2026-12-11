@@ -3,9 +3,22 @@
   "temperature": 0.6,
   "downfall": 0.0,
   "attributes": {
-    "minecraft:visual/sky_color": "#4B4A8C",
-    "minecraft:visual/fog_color": "#4B4A8C",
-    "minecraft:visual/water_fog_color": "#145E5A"
+    "minecraft:visual/ambient_light_color": "#6C5AA8",
+    "minecraft:visual/block_light_tint": "#8FB4FF",
+    "minecraft:visual/sky_color": "#3E2F6E",
+    "minecraft:visual/fog_color": "#3E2F6E",
+    "minecraft:visual/water_fog_color": "#145E5A",
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:glow"
+          },
+          "probability": 0.002
+        }
+      ],
+      "modifier": "append"
+    }
   },
   "effects": {
     "water_color": "#2DD4BF",

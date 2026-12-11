@@ -13,12 +13,12 @@ import java.util.List;
  */
 public enum LabyrinthZone {
     //            x0    x1    z0    z1   yMin yMax  floor  fog colour (spec 2: sky table)
-    SKY(        -120,  140, -110,  140,  70, 115,  80, 0xB8B0C8),
-    CORE(        -70,   90, -300, -130,  59, 110,  59, 0xC8B8E8),
-    LAVA(        170,  430,  -80,  170,  40, 100,  61, 0x6E2C3C),
-    WATER(      -290,   10,  150,  390,  50,  95,  75, 0x4B4A8C),
-    DREAM(      -470, -150, -330,  130,  80, 135,  92, 0xD89AD0),
-    TERRARIUM(   150,  390, -340, -110,  75, 120,  86, 0xA6C4B8);
+    SKY(        -120,  140, -110,  140,  70, 115,  80, 0xEBD8DC),
+    CORE(        -70,   90, -300, -130,  59, 110,  59, 0x2F264E),
+    LAVA(        170,  430,  -80,  170,  40, 100,  61, 0x2A0E2E),
+    WATER(      -290,   10,  150,  390,  50,  95,  75, 0x3E2F6E),
+    DREAM(      -470, -150, -330,  130,  80, 135,  92, 0xDE9CC8),
+    TERRARIUM(   150,  390, -340, -110,  75, 120,  86, 0x8FA8B4);
 
     /** Main body (inclusive), from the spec table. */
     public final int x0, x1, z0, z1;
@@ -106,7 +106,7 @@ public enum LabyrinthZone {
     }
 
     /** The Prisma Core's rainbow, cycling with {@code phase01}. */
-    static final int[] CORE_RAINBOW = {0xF57AC7, 0xFCD15C, 0x7DF0A8, 0x47DBF0, 0xB07DFA};
+    static final int[] CORE_RAINBOW = {0x2F264E, 0x3E3A6E, 0x2C4C5E, 0x3A3468, 0x4A2C5E};
 
     static float[] coreRainbow(float phase01) {
         float p = ((phase01 % 1F) + 1F) % 1F * CORE_RAINBOW.length;
@@ -122,7 +122,8 @@ public enum LabyrinthZone {
 
     /**
      * Fog / sky colour at (x, z): each zone pulls with a weight that is 1 inside it and fades out over 48 blocks, so
-     * walking from one zone to the next blends the colours instead of snapping. The Prisma Core cycles a rainbow.
+     * walking from one zone to the next blends the colours instead of snapping. The Prisma Core drifts through dark
+     * purples with a cyan and a pink tinge (SR2 11:12).
      */
     public static float[] fogRgbAt(double x, double z, float phase01) {
         float[] sum = new float[3];
