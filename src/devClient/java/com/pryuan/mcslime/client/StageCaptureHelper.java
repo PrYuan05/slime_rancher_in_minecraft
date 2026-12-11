@@ -8043,7 +8043,7 @@ public final class StageCaptureHelper {
     }
 
     // 材質 session：全息圖示高度 A／B 對照（MCSLIME_CAPTURE_STAGE=review_map_node_height）。不改預設值：
-    // 只在這個 stage 裡用 MapDataNodeRenderer.devIconY 讓左邊（x<0）維持 A＝1.45，右邊用 B＝MNH_B。
+    // 只在這個 stage 裡用 MapDataNodeRenderer.devIconY 讓左邊（x<0）用舊的 A＝1.45，右邊用 B＝MNH_B（使用者選了 B，現在是預設）。
     // B 是圖示中心距裝置頂（6 px）約 0.5 格，再低一點圖示上下浮動時底邊會插進裝置裡。
     private static final double MNH_B = 0.375 + 0.55 + 0.03;
 
@@ -8052,7 +8052,7 @@ public final class StageCaptureHelper {
         if (t == 18) {
             setTime(server, 6000);
             com.pryuan.mcslime.client.render.MapDataNodeRenderer.devIconY = p -> p.getX() < 0
-                    ? com.pryuan.mcslime.client.render.MapDataNodeRenderer.ICON_Y : MNH_B;
+                    ? 1.45 : MNH_B;   // A = the old height, B = the default since the user picked it
             server.execute(() -> {
                 var level = server.overworld();
                 var rock = net.minecraft.core.registries.BuiltInRegistries.BLOCK

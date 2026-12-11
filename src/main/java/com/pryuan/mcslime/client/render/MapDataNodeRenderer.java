@@ -30,7 +30,7 @@ public class MapDataNodeRenderer implements BlockEntityRenderer<MapDataNodeBlock
     public static final Identifier HOLOGRAM = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/map_node_hologram.png");
 
     /** The icon's centre above the block's floor (the device itself is 6 px tall). */
-    public static final double ICON_Y = 1.45;
+    public static final double ICON_Y = 0.96;   // B: the icon sits just on the device, as in SR2 (user chose B over 1.45)
     /** Dev captures only: overrides {@link #ICON_Y} per node, to put two heights side by side. Null in play. */
     public static java.util.function.ToDoubleFunction<net.minecraft.core.BlockPos> devIconY;
 
