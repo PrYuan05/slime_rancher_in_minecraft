@@ -3,7 +3,6 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -25,6 +24,15 @@ import org.jspecify.annotations.Nullable;
  * aside), where it sits in the 3 x 3 and the tick the rise began. After {@link #RISE_TICKS} it becomes the portal.
  */
 public class StoryPortalRisingBlockEntity extends BlockEntity {
+    /** One grain of grit: the client sets a small, short-lived one (McSlimeClient); vanilla block dust otherwise. */
+    @FunctionalInterface
+    public interface Grit {
+        void spawn(Level level, double x, double y, double z, double xd, double yd, double zd, BlockState state);
+    }
+
+    public static Grit grit = (level, x, y, z, xd, yd, zd, state) ->
+            level.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), x, y, z, xd, yd, zd);
+
     /** How long the portal takes to come up: SR2's Saber pad stands about 1.6 s after the burst (video RPOdy1XP2WI, 5:00:25). */
     public static final int RISE_TICKS = 30;
 
@@ -97,33 +105,26 @@ public class StoryPortalRisingBlockEntity extends BlockEntity {
     }
 
     /**
-     * Dust and gravel thrown out round the rim while the dais parts (the first half of the rise), a last puff when
-     * the pad seats itself. Client only: the server sends the opening burst and the sounds.
+     * Grit thrown out round the rim while the dais parts: small, few (a third of the first cut, reviewer #82) and
+     * short-lived, all of it settled within about a second of the burst. Client only: the server sends the opening
+     * burst and the sounds; the dust here is made directly so its size and life can be set.
      */
     static void clientTick(Level level, BlockPos pos, StoryPortalRisingBlockEntity be) {
         float t = be.progress(0);
+        if (t >= 0.25F || (be.dx == 0 && be.dz == 0)) return;
         var rnd = level.getRandom();
+        if (rnd.nextFloat() > 0.6F) return;
         double cx = pos.getX() + 0.5, cy = pos.getY() + 0.05, cz = pos.getZ() + 0.5;
-        boolean rim = be.dx != 0 || be.dz != 0;
-        if (t < 0.6F && rim) {
-            // outward from the middle along this cell's side: edge cells throw straight out, corners diagonally
-            double ox = be.dx, oz = be.dz, n = Math.sqrt(ox * ox + oz * oz);
-            ox /= n; oz /= n;
-            int count = t < 0.25F ? 3 : 1;
-            for (int i = 0; i < count; i++) {
-                double ex = cx + ox * 0.5 + (rnd.nextDouble() - 0.5) * (be.dz != 0 && be.dx == 0 ? 1.0 : 0.6);
-                double ez = cz + oz * 0.5 + (rnd.nextDouble() - 0.5) * (be.dx != 0 && be.dz == 0 ? 1.0 : 0.6);
-                double sp = 0.08 + rnd.nextDouble() * 0.12;
-                level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, rnd.nextFloat() < 0.35F ? Blocks.GRAVEL.defaultBlockState() : be.cover),
-                        ex, cy + rnd.nextDouble() * 0.3, ez, ox * sp, 0.12 + rnd.nextDouble() * 0.18, oz * sp);
-                if (rnd.nextFloat() < 0.45F) {
-                    level.addParticle(ParticleTypes.POOF, ex, cy + 0.1, ez, ox * sp * 0.5, 0.02 + rnd.nextDouble() * 0.03, oz * sp * 0.5);
-                }
-            }
-        }
-        if (!rim && t > 0.35F && t < 0.95F && rnd.nextFloat() < 0.5F) {   // the middle: light seeping up through the gap
-            level.addParticle(ParticleTypes.END_ROD, cx + (rnd.nextDouble() - 0.5) * 1.6, cy + 0.2, cz + (rnd.nextDouble() - 0.5) * 1.6,
-                    0, 0.03 + rnd.nextDouble() * 0.04, 0);
+        // outward from the middle along this cell's side: edge cells throw straight out, corners diagonally
+        double ox = be.dx, oz = be.dz, n = Math.sqrt(ox * ox + oz * oz);
+        ox /= n; oz /= n;
+        double ex = cx + ox * 0.5 + (rnd.nextDouble() - 0.5) * (be.dx == 0 ? 1.0 : 0.6);
+        double ez = cz + oz * 0.5 + (rnd.nextDouble() - 0.5) * (be.dz == 0 ? 1.0 : 0.6);
+        double sp = 0.07 + rnd.nextDouble() * 0.1;
+        BlockState stone = rnd.nextFloat() < 0.35F ? Blocks.GRAVEL.defaultBlockState() : be.cover;
+        grit.spawn(level, ex, cy + rnd.nextDouble() * 0.25, ez, ox * sp, 0.1 + rnd.nextDouble() * 0.15, oz * sp, stone);
+        if (rnd.nextFloat() < 0.25F) {
+            level.addParticle(ParticleTypes.POOF, ex, cy + 0.1, ez, ox * sp * 0.4, 0.015, oz * sp * 0.4);
         }
     }
 

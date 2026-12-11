@@ -50,6 +50,10 @@ public class GordoSlimeEntity extends Mob {
     public static final int PETRIFY_MAX = 70;
 
     public static final byte EVENT_GORDO_FEED = 64;
+    /** The burst itself: the client draws the soft flash ({@link #clientBurstFx}). */
+    public static final byte EVENT_GORDO_BURST = 65;
+    /** Set by the client: the burst's glow (the burst_halo particle, McSlimeClient). A no-op on a dedicated server. */
+    public static java.util.function.Consumer<GordoSlimeEntity> clientBurstFx = g -> {};
     /** SR2: once full the Gordo holds (straining) for about 2 s before it bursts. */
     public static final int POP_DELAY_TICKS = 42;
     private static final int POP_STRAIN_AT = 22;
@@ -308,7 +312,13 @@ public class GordoSlimeEntity extends Mob {
 
     private void popGordo(ServerLevel level) {
         playSound(McSlimeSounds.GORDO_ECHO_BURST.get(), 1.15F, 1.0F);
-        level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.2, getZ(), 6, 0.8, 0.8, 0.8, 0.1);
+        // SR2: a soft flash and a spray of the Gordo's own colours (not vanilla's white explosion puffs)
+        level.broadcastEntityEvent(this, EVENT_GORDO_BURST);
+        double mid = getY() + getBbHeight() * 0.5;
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
+                getSpecies().getOuterColor()), getX(), mid, getZ(), 14, getBbWidth() * 0.3, getBbHeight() * 0.25, getBbWidth() * 0.3, 0.35);
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
+                getSpecies().getInnerColor()), getX(), mid, getZ(), 8, getBbWidth() * 0.3, getBbHeight() * 0.25, getBbWidth() * 0.3, 0.3);
         com.pryuan.mcslime.world.RiftWallBurst.burst(level, this);   // Flutter: the wall behind it blows open on the portal room
 
         if (getSpecies() == SlimeSpecies.GOLD) {   // SR2 Gold Gordo: a shower of gold plorts and emeralds, no slimes
@@ -352,6 +362,10 @@ public class GordoSlimeEntity extends Mob {
     public void handleEntityEvent(byte id) {
         if (id == EVENT_GORDO_FEED) {
             this.clientFeedAnimTicks = 20;
+            return;
+        }
+        if (id == EVENT_GORDO_BURST) {
+            clientBurstFx.accept(this);
             return;
         }
         super.handleEntityEvent(id);

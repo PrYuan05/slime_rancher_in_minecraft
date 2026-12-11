@@ -93,7 +93,9 @@ public class StoryPortalBlockEntity extends BlockEntity {
             raised.risenAt = sl.getGameTime();
             sl.sendBlockUpdated(up, pad, pad, Block.UPDATE_CLIENTS);   // the client's beam needs RisenAt
         }
-        sl.sendParticles(ParticleTypes.END_ROD, up.getX() + 0.5, up.getY() + 1.0, up.getZ() + 0.5, 6, 0.3, 0.4, 0.3, 0.05);
+        if (pad.getValue(StoryPortalBlock.PART).beam()) {   // one small sparkle as it lights (no lingering motes)
+            sl.sendParticles(ParticleTypes.END_ROD, up.getX() + 0.5, up.getY() + 1.0, up.getZ() + 0.5, 3, 0.3, 0.2, 0.3, 0.02);
+        }
         if (pad.getValue(StoryPortalBlock.PART).beam()) {   // the lighting-up chime, once, from the beam cell
             sl.playSound(null, up, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_GLOW.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
         }
@@ -143,11 +145,12 @@ public class StoryPortalBlockEntity extends BlockEntity {
         }
         double ox = cx + 0.5, oy = pos.getY() + 1.1, oz = cz + 0.5;
         BlockState cover = sl.getBlockState(new BlockPos(cx, pos.getY(), cz));
-        // the dais cracks: a ring of its own stone and gravel thrown up and out, and a low dust cloud
-        sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, cover), ox, oy, oz, 40, 1.2, 0.15, 1.2, 0.25);
+        // the dais cracks: a small ring of its own stone and gravel thrown out, a low puff of dust (kept light: the
+        // Gordo's own burst is going off at the same moment; reviewer #82 wanted a third of the first cut)
+        sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, cover), ox, oy, oz, 12, 1.1, 0.1, 1.1, 0.2);
         sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState()),
-                ox, oy, oz, 18, 1.4, 0.1, 1.4, 0.2);
-        sl.sendParticles(ParticleTypes.POOF, ox, oy, oz, 14, 1.5, 0.1, 1.5, 0.04);
+                ox, oy, oz, 5, 1.3, 0.1, 1.3, 0.15);
+        sl.sendParticles(ParticleTypes.POOF, ox, oy, oz, 5, 1.4, 0.05, 1.4, 0.03);
         sl.playSound(null, cx, oy, cz, com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_RISE.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1.2F, 1.0F);
     }
 
