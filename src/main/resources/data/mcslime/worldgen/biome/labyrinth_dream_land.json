@@ -3,8 +3,8 @@
   "temperature": 0.7,
   "downfall": 0.0,
   "attributes": {
-    "minecraft:visual/sky_color": "#F6D6EC",
-    "minecraft:visual/fog_color": "#F6D6EC",
+    "minecraft:visual/sky_color": "#D89AD0",
+    "minecraft:visual/fog_color": "#D89AD0",
     "minecraft:visual/water_fog_color": "#145E5A",
     "minecraft:visual/ambient_particles": {
       "argument": [
