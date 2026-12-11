@@ -98,9 +98,9 @@ public final class LabyrinthLayout {
         // VINE_N hangs on the block to its north, and so on.
         VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, BLACK_CRYSTAL, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
         LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, CYPRESS,
-        // arrival caves (environment rock, not architecture): Waterworks deep purple-grey rock, glow lichen on
-        // the floor (GLOW_F) and under the cave roof (GLOW_C)
-        CAVE_SLATE, CAVE_BLACK, GLOW_F, GLOW_C;
+        // arrival caves (environment rock, not architecture): one mid grey-purple rock and its lighter shade,
+        // glow lichen on the floor (GLOW_F) and under the cave roof (GLOW_C)
+        CAVE_ROCK, CAVE_ROCK_LIGHT, GLOW_F, GLOW_C;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -987,7 +987,7 @@ public final class LabyrinthLayout {
     /**
      * An arrival cave (video 7:41): the portal drops the player into a natural cave, not a building. Rough rock walls,
      * a floor and roof that rise and fall, stalactites, a few ancient stone arches sunk into the rock, and pools: lava
-     * in the Lava Depths (basalt and ember rock), shallow water in the Waterworks (deep purple-grey rock). It is dark;
+     * in the Lava Depths, shallow water in the Waterworks; both caves are one grey-purple rock. It is dim;
      * the path shows by sparse glow lichen and the pools' glow. The far end narrows to the corridor's facade, which the
      * rock half buries. The frame sits on the arrival point, {@code u} toward the corridor, floor {@code F}.
      */
@@ -1011,7 +1011,7 @@ public final class LabyrinthLayout {
                 boolean ring = (av == 5 && h <= 10) || (h > 10 && Math.sqrt(v * v + (h - 10) * (h - 10)) < 5.6);
                 if (ring && bury < 0.75) return null;                                // the arch itself shows
                 if (u == CAVE_MOUTH && av <= 7 && h <= 16 && bury < 0.55) return null;   // and some of its facade
-                return caveRock(x, y, z, lava, seed);
+                return caveRock(u, x, y, z, seed);
             }
             // pools lie at F - 1 and nothing around them is lower, so lava and water stay put
             boolean pool = cavePool(u, v, x, z, W, lava, seed);
@@ -1039,15 +1039,15 @@ public final class LabyrinthLayout {
                 }
                 if (y == fl && pool) return lava ? Mat.LAVA : Mat.WATER;
                 if (y == fl && !lava && av < W && hash(x, 3, z) < 0.08 && !pool) return Mat.MOSS;
-                return caveRock(x, y, z, lava, seed);
+                return caveRock(u, x, y, z, seed);
             }
             // stalactites from the roof, stalagmites at the wall feet
             double sh = hash(x, 7, z);
             if (sh < 0.07) {
                 int len = 2 + (int) (hash(x, 8, z) * 5);
-                if (y >= cl - len && cl - len > F + 5 && (cl - y) <= len * (1 - 0.35 * Math.abs(hash(x, 9, z) - 0.5))) return caveRock(x, y, z, lava, seed);
+                if (y >= cl - len && cl - len > F + 5 && (cl - y) <= len * (1 - 0.35 * Math.abs(hash(x, 9, z) - 0.5))) return caveRock(u, x, y, z, seed);
             }
-            if (av > W - 3 && sh > 0.95 && y <= fl + 1 + (int) (hash(x, 10, z) * 2)) return caveRock(x, y, z, lava, seed);
+            if (av > W - 3 && sh > 0.95 && y <= fl + 1 + (int) (hash(x, 10, z) * 2)) return caveRock(u, x, y, z, seed);
             // a little light: lichen on the floor along the walls and under the roof
             double lh = hash(x, y, z + 5);
             if (y == fl + 1 && !pool && (av > W - 4 || Math.abs(u) > 4) && lh < (lava ? 0.02 : 0.05)) return Mat.GLOW_F;
@@ -1083,10 +1083,20 @@ public final class LabyrinthLayout {
         return noise2(x / 6.0, z / 6.0, seed + 4) > (lava ? 0.5 : 0.56);
     }
 
-    private static Mat caveRock(int x, int y, int z, boolean lava, int seed) {
+    /**
+     * Both caves are one mid grey-purple rock with a few lighter patches; the lava's orange and the water's teal tell
+     * them apart. Toward the mouth the rock lightens and old masonry shows through, so the corridor's arch grows out
+     * of the cave instead of sitting on it.
+     */
+    private static Mat caveRock(int u, int x, int y, int z, int seed) {
         double n = noise2((x + y) / 4.0, (z - y) / 4.0, seed + 6);
-        if (lava) return n > 0.78 ? Mat.EMBER_ROCK : n > 0.55 ? Mat.EMBER_DARK : Mat.BASALT;
-        return n > 0.66 ? Mat.CAVE_BLACK : Mat.CAVE_SLATE;
+        int toMouth = CAVE_MOUTH - u;
+        if (toMouth <= 4) {
+            double t = (5 - toMouth) / 5.0;                                       // 0.2 .. 1 at the arch
+            if (hash(x, y, z) < 0.28 * t) return Mat.BRICK;
+            if (n > 0.72 - 0.4 * t) return Mat.CAVE_ROCK_LIGHT;
+        }
+        return n > 0.72 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
     }
 
     // ------------------------------------------------------------------ module: floating island

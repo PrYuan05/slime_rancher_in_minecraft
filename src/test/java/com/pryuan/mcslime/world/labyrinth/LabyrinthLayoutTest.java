@@ -238,8 +238,10 @@ class LabyrinthLayoutTest {
                 Mat m = s.at(e[0] + dx, y, e[2] + dz);
                 if (m != null) n.merge(m, 1, Integer::sum);
             }
-            int rock = lavaCave ? n.getOrDefault(Mat.BASALT, 0) + n.getOrDefault(Mat.EMBER_DARK, 0) + n.getOrDefault(Mat.EMBER_ROCK, 0)
-                    : n.getOrDefault(Mat.CAVE_SLATE, 0) + n.getOrDefault(Mat.CAVE_BLACK, 0);
+            int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
+            // one grey-purple rock: no black rock, the light shade only in patches
+            for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
+            assertTrue(n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0) < 0.3 * rock, "the light rock should stay patches");
             int pool = n.getOrDefault(lavaCave ? Mat.LAVA : Mat.WATER, 0);
             int glow = n.getOrDefault(Mat.GLOW_F, 0) + n.getOrDefault(Mat.GLOW_C, 0);
             System.out.println("[labyrinth] arrival cave at " + e[0] + "," + e[2] + ": " + n);
