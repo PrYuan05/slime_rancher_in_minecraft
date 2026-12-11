@@ -686,6 +686,85 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> CHISELED_LABYRINTH_BRICK =
             BLOCKS.registerSimpleBlock("chiseled_labyrinth_brick",
                     p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    // ---- Grey Labyrinth L3 new blocks (labyrinth spec 4.7). Ids are fixed: the zone builders (L4–L8) use them.
+    /** stone_bricks skeleton, the Lava Depths walls (video 9:12, 9:16). */
+    public static final DeferredBlock<Block> LABYRINTH_WINE_BRICK = BLOCKS.registerSimpleBlock("labyrinth_wine_brick",
+            p -> p.mapColor(MapColor.TERRACOTTA_RED).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_WINE_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_wine_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_WINE_BRICK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_RED).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_WINE_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_wine_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_RED).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_WINE_BRICK_WALL = BLOCKS.registerBlock("labyrinth_wine_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_RED).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    /** tuff_bricks skeleton, the Waterworks walls (7:42, 7:48). */
+    public static final DeferredBlock<Block> LABYRINTH_INDIGO_BRICK = BLOCKS.registerSimpleBlock("labyrinth_indigo_brick",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.TUFF_BRICKS));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_INDIGO_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_indigo_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_INDIGO_BRICK.get().defaultBlockState(), p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.TUFF_BRICKS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_INDIGO_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_indigo_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.TUFF_BRICKS)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_INDIGO_BRICK_WALL = BLOCKS.registerBlock("labyrinth_indigo_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.TUFF_BRICKS).forceSolidOn()));
+    /** end_stone_bricks skeleton, the Impossible Sky ruins (8:17, 10:06). */
+    public static final DeferredBlock<Block> LABYRINTH_CREAM_BRICK = BLOCKS.registerSimpleBlock("labyrinth_cream_brick",
+            p -> p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_CREAM_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_cream_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_CREAM_BRICK.get().defaultBlockState(), p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_CREAM_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_cream_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_CREAM_BRICK_WALL = BLOCKS.registerBlock("labyrinth_cream_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    /** quartz_bricks skeleton, the Dream Land ruins (9:35). */
+    public static final DeferredBlock<Block> LABYRINTH_LILAC_BRICK = BLOCKS.registerSimpleBlock("labyrinth_lilac_brick",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_LILAC_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_lilac_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_LILAC_BRICK.get().defaultBlockState(), p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_LILAC_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_lilac_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_LILAC_BRICK_WALL = BLOCKS.registerBlock("labyrinth_lilac_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).forceSolidOn()));
+    public static final DeferredBlock<Block> DREAM_GRASS_BLOCK = BLOCKS.registerSimpleBlock("dream_grass_block",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> DREAM_TUFT = BLOCKS.registerBlock("dream_tuft",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_PURPLE).replaceable().noCollision().instabreak()
+                    .sound(SoundType.GRASS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    /** The Dream Land's purple puff-ball tree crowns (9:47): leaf-like, see-through between the puffs, never decays. */
+    public static final DeferredBlock<Block> DREAM_CANOPY = BLOCKS.registerSimpleBlock("dream_canopy",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).noOcclusion()
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false));
+    public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> DREAM_WISTERIA = BLOCKS.registerBlock("dream_wisteria",
+            p -> new com.pryuan.mcslime.block.GlowVineBlock(p.mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak()
+                    .sound(SoundType.CAVE_VINES).noOcclusion().replaceable()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeBlock> LABYRINTH_PIPE = BLOCKS.registerBlock("labyrinth_pipe",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 13.5));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeBlock> LABYRINTH_PIPE_RING = BLOCKS.registerBlock("labyrinth_pipe_ring",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion(), 16.0));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeBendBlock> LABYRINTH_PIPE_BEND = BLOCKS.registerBlock("labyrinth_pipe_bend",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeBendBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<com.pryuan.mcslime.block.GiantLilyPadBlock> GIANT_LILY_PAD = BLOCKS.registerBlock("giant_lily_pad",
+            p -> new com.pryuan.mcslime.block.GiantLilyPadBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F).sound(SoundType.LILY_PAD).noOcclusion()));
+    public static final DeferredBlock<Block> LABYRINTH_CORAL_BLOCK = BLOCKS.registerSimpleBlock("labyrinth_coral_block",
+            p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.CORAL_BLOCK));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_CORAL = BLOCKS.registerBlock("labyrinth_coral",
+            p -> new com.pryuan.mcslime.block.LabyrinthCoralBlock(p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.WET_GRASS),
+                    Block.box(2.0, 0.0, 2.0, 14.0, 15.0, 14.0)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_CORAL_FAN = BLOCKS.registerBlock("labyrinth_coral_fan",
+            p -> new com.pryuan.mcslime.block.LabyrinthCoralBlock(p.mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.WET_GRASS),
+                    Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_ANEMONE = BLOCKS.registerBlock("labyrinth_anemone",
+            p -> new com.pryuan.mcslime.block.LabyrinthCoralBlock(p.mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().sound(SoundType.WET_GRASS),
+                    Block.box(3.0, 0.0, 3.0, 13.0, 12.0, 13.0)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LavaPlantPotBlock> POTTED_LAVA_PLANT = BLOCKS.registerBlock("potted_lava_plant",
+            p -> new com.pryuan.mcslime.block.LavaPlantPotBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.DECORATED_POT)
+                    .noOcclusion().lightLevel(s -> 10)));
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> TERRARIUM_GLASS = BLOCKS.registerBlock("terrarium_glass",
+            p -> new net.minecraft.world.level.block.TransparentBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion()
+                    .isValidSpawn((s, l, q, e) -> false).isRedstoneConductor((s, l, q) -> false)
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
+    /** The greenhouse's glass display case (11:14): copper posts on a dark plinth, a dream tuft growing inside. */
+    public static final DeferredBlock<Block> TERRARIUM_DISPLAY = BLOCKS.registerSimpleBlock("terrarium_display",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion());
 
     private McSlimeBlocks() {}
 }

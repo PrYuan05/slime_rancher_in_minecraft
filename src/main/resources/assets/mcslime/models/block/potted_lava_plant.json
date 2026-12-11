@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/flower_pot_cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "flowerpot": "mcslime:block/lava_plant_pot",
+    "dirt": "mcslime:block/lava_plant_soil",
+    "plant": "mcslime:block/lava_plant",
+    "particle": "mcslime:block/lava_plant_pot"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "mcslime:block/giant_lily_pad_0"
+    },
+    "part=1": {
+      "model": "mcslime:block/giant_lily_pad_1"
+    },
+    "part=2": {
+      "model": "mcslime:block/giant_lily_pad_2"
+    },
+    "part=3": {
+      "model": "mcslime:block/giant_lily_pad_3"
+    },
+    "part=4": {
+      "model": "mcslime:block/giant_lily_pad_4"
+    },
+    "part=5": {
+      "model": "mcslime:block/giant_lily_pad_5"
+    },
+    "part=6": {
+      "model": "mcslime:block/giant_lily_pad_6"
+    },
+    "part=7": {
+      "model": "mcslime:block/giant_lily_pad_7"
+    },
+    "part=8": {
+      "model": "mcslime:block/giant_lily_pad_8"
+    }
+  }
+}

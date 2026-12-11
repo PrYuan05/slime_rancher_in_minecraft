@@ -188,6 +188,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
@@ -336,6 +338,10 @@ public final class StageCaptureHelper {
             tickStageNodesGround(mc, server, t);     // terrain session: SR2-sized nodes tinted by the ground under them
         } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
             tickStageLilypads(mc, server, t);        // terrain session: flat SR2 lily pads, 4 kinds and the 2×2 big pad
+        } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE)) {
+            tickStageLabyrinthL3(mc, server, t);     // material session: L3 labyrinth blocks beside their vanilla anchors
+        } else if ("review_labyrinth_l3_walls".equals(CAPTURE_STAGE)) {
+            tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
         } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
             tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
         } else if ("review_nodes_others".equals(CAPTURE_STAGE)) {
@@ -8963,6 +8969,215 @@ public final class StageCaptureHelper {
             setCamera(server, 4.0, gy + 3.2, 3.5, 200.0F, 45.0F);
         } else if (t == 166) {
             grab(mc, "lilypads_05_small_close.png");
+            mc.stop();
+        }
+    }
+
+    // 材質 session：灰色迷宮 L3 新方塊（MCSLIME_CAPTURE_STAGE=review_labyrinth_l3），每個都和原版骨架並排。
+    // 後排：四種磚（2×3 牆＋階梯、半磚、牆）右邊接原版骨架（stone／tuff／end_stone／quartz bricks）。
+    // 中排：夢境草地與毛球樹（紫藤垂在樹冠下）對照原版草地與橡木葉；2×2 管線（直管、銅環、彎頭轉上去）
+    // 架高兩格看得到底面，旁邊是原版銅塊與鐵塊；溫室玻璃、展示櫃、盆栽岩漿植物對照原版玻璃與花盆。
+    // 右邊水池：3×3 大蓮葉、原版睡蓮葉；池底珊瑚、扇珊瑚、海葵對照原版管珊瑚。機位含仰角與水下。
+    private static void tickStageLabyrinthL3(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id.contains(":")
+                                ? net.minecraft.resources.Identifier.parse(id) : com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -18; x <= 20; x++) for (int z = -10; z <= 9; z++) for (int y = g; y <= g + 8; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> put = (p, st) -> lv.setBlock(p, st, 2);
+                // bricks: ours then the vanilla skeleton, each 2 wide × 3 tall; derivatives in front
+                String[][] sets = {{"wine", "stone_brick"}, {"indigo", "tuff_brick"}, {"cream", "end_stone_brick"}, {"lilac", "quartz_brick"}};
+                for (int i = 0; i < 4; i++) {
+                    int x0 = -15 + i * 8;
+                    String ours = "labyrinth_" + sets[i][0] + "_brick";
+                    String van = "minecraft:" + sets[i][1] + "s";
+                    for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 3; dy++) {
+                        put.accept(new BlockPos(x0 + dx, g + dy, -8), b.apply(ours));
+                        put.accept(new BlockPos(x0 + 2 + dx, g + dy, -8), b.apply(van));
+                    }
+                    var stairs = b.apply(ours + "_stairs").setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH);
+                    put.accept(new BlockPos(x0, g, -7), stairs);
+                    put.accept(new BlockPos(x0 + 1, g, -6), b.apply(ours + "_slab"));
+                    String vs = sets[i][1].equals("quartz_brick") ? "minecraft:quartz_stairs" : "minecraft:" + sets[i][1] + "_stairs";
+                    put.accept(new BlockPos(x0 + 2, g, -7), b.apply(vs).setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH));
+                    put.accept(new BlockPos(x0 + 3, g, -6), b.apply(sets[i][1].equals("quartz_brick") ? "minecraft:quartz_slab" : "minecraft:" + sets[i][1] + "_slab"));
+                    put.accept(new BlockPos(x0, g, -4), b.apply(ours + "_wall"));
+                    put.accept(new BlockPos(x0 + 1, g, -4), b.apply(ours + "_wall"));
+                    put.accept(new BlockPos(x0 + 1, g + 1, -4), b.apply(ours + "_wall"));
+                }
+                for (int i = 0; i < 4; i++) {
+                    int x0 = -15 + i * 8;
+                    for (BlockPos p : new BlockPos[] {new BlockPos(x0, g, -4), new BlockPos(x0 + 1, g, -4), new BlockPos(x0 + 1, g + 1, -4)}) {
+                        lv.setBlock(p, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(lv.getBlockState(p), lv, p), 2);
+                    }
+                }
+                // dream ground and a puff-ball tree; vanilla grass and oak leaves beside it
+                for (int x = -16; x <= -10; x++) for (int z = -1; z <= 6; z++) put.accept(new BlockPos(x, g - 1, z), b.apply("dream_grass_block"));
+                int[][] tufts = {{-16, 0}, {-15, 3}, {-14, 5}, {-13, 1}, {-11, 4}, {-10, 0}, {-10, 6}, {-16, 6}, {-12, 2}};
+                for (int[] tp : tufts) put.accept(new BlockPos(tp[0], g, tp[1]), b.apply("dream_tuft"));
+                for (int y = 0; y < 3; y++) put.accept(new BlockPos(-13, g + y, 3), b.apply("minecraft:dark_oak_log"));
+                for (int x = -15; x <= -11; x++) for (int z = 1; z <= 5; z++) for (int y = 3; y <= 4; y++) {
+                    boolean corner = (x == -15 || x == -11) && (z == 1 || z == 5);
+                    if (!corner && !(y == 4 && (x == -15 || x == -11 || z == 1 || z == 5))) put.accept(new BlockPos(x, g + y, z), b.apply("dream_canopy"));
+                }
+                var wis = b.apply("dream_wisteria");
+                var TOP = com.pryuan.mcslime.block.GlowVineBlock.TOP;
+                int[][] hang = {{-15, 2, 2}, {-11, 4, 3}, {-14, 5, 1}, {-12, 1, 2}};
+                for (int[] hp : hang) {
+                    put.accept(new BlockPos(hp[0], g + 2, hp[1]), wis.setValue(TOP, true));
+                    for (int k = 1; k < hp[2]; k++) put.accept(new BlockPos(hp[0], g + 2 - k, hp[1]), wis);
+                }
+                for (int x = -9; x <= -8; x++) for (int z = -1; z <= 6; z++) put.accept(new BlockPos(x, g - 1, z), b.apply("minecraft:grass_block"));
+                put.accept(new BlockPos(-9, g, 1), b.apply("minecraft:short_grass"));
+                put.accept(new BlockPos(-8, g, 4), b.apply("minecraft:short_grass"));
+                put.accept(new BlockPos(-9, g, 3), b.apply("minecraft:oak_leaves").setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+                // pipes, lifted two blocks: along x into the bend, then up
+                var pipe = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE.get();
+                var ring = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE_RING.get();
+                var bend = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_PIPE_BEND.get();
+                int py = g + 2;
+                for (int x = -6; x <= -1; x++) {
+                    var blk = x == -3 ? ring : pipe;
+                    for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) {
+                        put.accept(new BlockPos(x, py + dy, 2 + dz), com.pryuan.mcslime.block.LabyrinthPipeBlock.state(blk, net.minecraft.core.Direction.Axis.X, dy, dz));
+                    }
+                }
+                for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) {
+                    put.accept(new BlockPos(dx, py + dy, 2 + dz), com.pryuan.mcslime.block.LabyrinthPipeBendBlock.state(bend, dx, dy, dz));
+                }
+                for (int y = py + 2; y <= py + 5; y++) {
+                    var blk = y == py + 4 ? ring : pipe;
+                    for (int dx = 0; dx < 2; dx++) for (int dz = 0; dz < 2; dz++) {
+                        put.accept(new BlockPos(dx, y, 2 + dz), com.pryuan.mcslime.block.LabyrinthPipeBlock.state(blk, net.minecraft.core.Direction.Axis.Y, dx, dz));
+                    }
+                }
+                put.accept(new BlockPos(3, g, 5), b.apply("minecraft:copper_block"));
+                put.accept(new BlockPos(4, g, 5), b.apply("minecraft:iron_block"));
+                // terrarium and pot beside vanilla glass and a potted cactus
+                for (int x = 5; x <= 6; x++) for (int y = 0; y < 2; y++) put.accept(new BlockPos(x, g + y, 0), b.apply("terrarium_glass"));
+                put.accept(new BlockPos(7, g, 0), b.apply("minecraft:glass"));
+                put.accept(new BlockPos(7, g + 1, 0), b.apply("minecraft:glass"));
+                put.accept(new BlockPos(5, g, 2), b.apply("terrarium_display"));
+                put.accept(new BlockPos(7, g, 2), b.apply("potted_lava_plant"));
+                put.accept(new BlockPos(8, g, 2), b.apply("minecraft:potted_cactus"));
+                // the pool: 3 deep, coral on the floor, the 3×3 pad and a vanilla lily pad on top
+                for (int x = 11; x <= 18; x++) for (int z = -2; z <= 6; z++) {
+                    boolean in = x >= 12 && x <= 17 && z >= -1 && z <= 5;
+                    for (int y = 1; y <= 3; y++) put.accept(new BlockPos(x, g - y, z), in ? b.apply("minecraft:water") : b.apply("labyrinth_indigo_brick"));
+                    put.accept(new BlockPos(x, g - 4, z), b.apply("labyrinth_indigo_brick"));
+                }
+                // magenta coral floor (kept by the user); coral and anemone in three small clumps (no vanilla coral in the pool)
+                for (int x = 12; x <= 17; x++) for (int z = -1; z <= 1; z++) put.accept(new BlockPos(x, g - 4, z), b.apply("labyrinth_coral_block"));
+                var WL = com.pryuan.mcslime.block.LabyrinthCoralBlock.WATERLOGGED;
+                put.accept(new BlockPos(12, g - 3, -1), b.apply("labyrinth_coral").setValue(WL, true));
+                put.accept(new BlockPos(13, g - 3, -1), b.apply("labyrinth_coral_fan").setValue(WL, true));
+                put.accept(new BlockPos(12, g - 3, 0), b.apply("labyrinth_anemone").setValue(WL, true));
+                put.accept(new BlockPos(17, g - 3, 0), b.apply("labyrinth_anemone").setValue(WL, true));
+                put.accept(new BlockPos(17, g - 3, 1), b.apply("labyrinth_coral").setValue(WL, true));
+                put.accept(new BlockPos(14, g - 3, 2), b.apply("labyrinth_coral").setValue(WL, true));
+                put.accept(new BlockPos(15, g - 3, 2), b.apply("labyrinth_anemone").setValue(WL, true));
+                put.accept(new BlockPos(14, g - 3, 3), b.apply("labyrinth_coral_fan").setValue(WL, true));
+                com.pryuan.mcslime.block.GiantLilyPadBlock.place(lv, new BlockPos(13, g, 2), com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_LILY_PAD.get(), 2);
+                put.accept(new BlockPos(17, g, 4), b.apply("minecraft:lily_pad"));
+                // shoot the pool in the waterways biome so the water has its teal colour and fog
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                        "fillbiome 10 " + (g - 6) + " -3 19 " + (g + 6) + " 7 mcslime:labyrinth_waterworks");
+            });
+            setCamera(server, 1.5, gy + 12.0, 19.0, 180.0F, 34.0F);
+        } else if (t == 80) {
+            setCamera(server, -9.0, gy + 1.0, 1.0, 180.0F, 12.0F);
+        } else if (t == 104) {
+            grab(mc, "l3_02_bricks_wine_indigo.png");
+            setCamera(server, 7.0, gy + 1.0, 1.0, 180.0F, 12.0F);
+        } else if (t == 128) {
+            grab(mc, "l3_03_bricks_cream_lilac.png");
+            setCamera(server, -12.0, gy + 2.0, 12.0, 180.0F, 14.0F);
+        } else if (t == 152) {
+            grab(mc, "l3_04_dream.png");
+            setCamera(server, -13.0, gy - 0.3, 6.8, 180.0F, -38.0F);
+        } else if (t == 176) {
+            grab(mc, "l3_05_dream_under_canopy.png");
+            setCamera(server, -1.0, gy + 3.0, 12.5, 200.0F, 8.0F);
+        } else if (t == 200) {
+            grab(mc, "l3_06_pipes.png");
+            setCamera(server, -4.0, gy - 0.6, 6.5, 150.0F, -30.0F);
+        } else if (t == 224) {
+            grab(mc, "l3_07_pipes_from_below.png");
+            setCamera(server, 6.5, gy + 0.4, 5.5, 180.0F, 18.0F);
+        } else if (t == 248) {
+            grab(mc, "l3_08_terrarium_pot.png");
+            setCamera(server, 14.5, gy + 6.0, 10.0, 180.0F, 48.0F);
+        } else if (t == 272) {
+            grab(mc, "l3_09_pool_top.png");
+            setCamera(server, 14.5, gy - 3.0, 5.5, 180.0F, 12.0F);
+        } else if (t == 296) {
+            grab(mc, "l3_10_pool_underwater.png");
+            setCamera(server, 19.5, gy + 1.5, 7.5, 135.0F, 40.0F);     // from the pool's edge, looking down at an angle
+        } else if (t == 320) {
+            grab(mc, "l3_11_pool_edge.png");
+            setCamera(server, 1.5, gy + 12.0, 19.0, 180.0F, 34.0F);     // overview again: the first one races the chunk rebuild
+        } else if (t == 354) {
+            grab(mc, "l3_01_overview.png");
+            mc.stop();
+        }
+    }
+
+    // 材質 session：L3 的大面牆與地面（MCSLIME_CAPTURE_STAGE=review_labyrinth_l3_walls），看平鋪重複感與變體貼圖。
+    // 四種磚各一面 5 寬 × 4 高的牆；夢境草地 7×7、兩格高（看得到側面）；珊瑚塊 3×3 牆；水池上的 3×3 大蓮葉。
+    private static void tickStageLabyrinthL3Walls(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id.contains(":")
+                                ? net.minecraft.resources.Identifier.parse(id) : com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -18; x <= 14; x++) for (int z = -10; z <= 12; z++) for (int y = g; y <= g + 8; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                String[] bricks = {"wine", "indigo", "cream", "lilac"};
+                for (int i = 0; i < 4; i++) {
+                    int x0 = -14 + i * 7;
+                    for (int dx = 0; dx < 5; dx++) for (int dy = 0; dy < 4; dy++) {
+                        lv.setBlock(new BlockPos(x0 + dx, g + dy, -6), b.apply("labyrinth_" + bricks[i] + "_brick"), 2);
+                    }
+                }
+                for (int x = -14; x <= -8; x++) for (int z = 4; z <= 10; z++) for (int y = 0; y < 2; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, z), b.apply(y == 1 ? "dream_grass_block" : "minecraft:dirt"), 2);
+                }
+                for (int x = -5; x <= -3; x++) for (int y = 0; y < 3; y++) lv.setBlock(new BlockPos(x, g + y, 8), b.apply("labyrinth_coral_block"), 2);
+                for (int x = 0; x <= 4; x++) for (int z = 4; z <= 8; z++) {
+                    lv.setBlock(new BlockPos(x, g - 1, z), b.apply("minecraft:water"), 2);
+                    lv.setBlock(new BlockPos(x, g - 2, z), b.apply("labyrinth_indigo_brick"), 2);
+                }
+                com.pryuan.mcslime.block.GiantLilyPadBlock.place(lv, new BlockPos(1, g, 5), com.pryuan.mcslime.registry.McSlimeBlocks.GIANT_LILY_PAD.get(), 2);
+            });
+            setCamera(server, -8.5, gy + 2.0, 1.5, 180.0F, 4.0F);
+        } else if (t == 110) {
+            grab(mc, "l3w_01_walls_wine_indigo.png");
+            setCamera(server, 5.5, gy + 2.0, 1.5, 180.0F, 4.0F);
+        } else if (t == 134) {
+            grab(mc, "l3w_02_walls_cream_lilac.png");
+            setCamera(server, -5.0, gy + 5.0, 14.5, 180.0F, 30.0F);
+        } else if (t == 158) {
+            grab(mc, "l3w_03_ground.png");
+            setCamera(server, -11.0, gy + 7.0, 7.5, 180.0F, 89.0F);
+        } else if (t == 182) {
+            grab(mc, "l3w_04_grass_top.png");
+            setCamera(server, -8.5, gy + 2.0, 1.5, 180.0F, 4.0F);     // first wall shot again: the first one can race the chunk rebuild
+        } else if (t == 210) {
+            grab(mc, "l3w_01_walls_wine_indigo.png");
             mc.stop();
         }
     }

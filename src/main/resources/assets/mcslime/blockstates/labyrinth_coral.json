@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "mcslime:block/labyrinth_coral"
+    },
+    "waterlogged=true": {
+      "model": "mcslime:block/labyrinth_coral"
+    }
+  }
+}
