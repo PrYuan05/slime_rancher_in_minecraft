@@ -5600,10 +5600,11 @@ public final class StageCaptureHelper {
             lsSpot = null;
             if (lv == null) return;
             // nearest standable spot inside this zone, spiralling out from the zone centre
+            // the lowest floor (a hall floor, not a roof) inside this zone, spiralling out from the zone centre
             search:
-            for (int r = 0; r <= 40; r += 4) for (int dx = -r; dx <= r; dx += 4) for (int dz = -r; dz <= r; dz += 4) {
+            for (int r = 0; r <= 64; r += 4) for (int dx = -r; dx <= r; dx += 4) for (int dz = -r; dz <= r; dz += 4) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-                for (int y = 120; y > 30; y--) {
+                for (int y = 32; y < 130; y++) {
                     BlockPos p = new BlockPos(cx + dx, y, cz + dz);
                     if (!com.pryuan.mcslime.world.labyrinth.spawn.GroundScanPointSource.isStandable(lv, p)) continue;
                     var key = lv.getBiome(p).unwrapKey().orElse(null);
@@ -5626,7 +5627,8 @@ public final class StageCaptureHelper {
             var near = lv.getEntitiesOfClass(BaseSlimeEntity.class, pl.getBoundingBox().inflate(48), b -> b.distanceTo(pl) <= 48);
             int unstable = 0;
             for (BaseSlimeEntity b : near) {
-                counts.merge(b.getSpecies().getId(), 1, Integer::sum);
+                counts.merge(b.getSpecies().getId() + "@" + lv.getBiome(b.blockPosition()).unwrapKey().map(k -> k.identifier().getPath().replace("labyrinth_", "")).orElse("?")
+                        + "/y" + (int) b.getY(), 1, Integer::sum);
                 sx += b.getX(); sy += b.getY(); sz += b.getZ();
                 if (com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(b)) unstable++;
             }
@@ -5647,6 +5649,7 @@ public final class StageCaptureHelper {
     }
 
     private static void tickShadowPotShots(Minecraft mc, IntegratedServer server, int local) {
+        if (local == 0 && lsSpot == null && !server.getPlayerList().getPlayers().isEmpty()) lsSpot = server.getPlayerList().getPlayers().getFirst().blockPosition();
         BlockPos base = lsSpot;
         if (base == null) return;
         if (local == 0) server.execute(() -> {

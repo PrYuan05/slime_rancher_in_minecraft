@@ -11,13 +11,13 @@ import java.util.List;
 
 /**
  * Stand-in spawn points until L1's spawn anchors exist: random columns 16-48 blocks around the player, scanned
- * downward from a little above the player for a sturdy floor with two free blocks above it. The zone comes from
+ * outward from the player's feet level (nearest first) for a sturdy floor with two free blocks above it. The zone comes from
  * the labyrinth biome at the point; the Dream Land sub-zone is unknown.
  *
  * TODO(L2 after L1): replace with an anchor-backed SpawnPointSource and fixed Yolky points (1-2 per zone).
  */
 public final class GroundScanPointSource implements SpawnPointSource {
-    static final int COLUMNS = 12, SCAN_UP = 12, SCAN_DOWN = 24;
+    static final int COLUMNS = 12, SCAN_UP = 8, SCAN_DOWN = 16;
 
     @Override
     public List<SpawnPoint> candidates(ServerLevel level, ServerPlayer player, RandomSource r) {
@@ -36,12 +36,19 @@ public final class GroundScanPointSource implements SpawnPointSource {
         return out;
     }
 
-    /** Highest standable spot in the column within the scan window around {@code y0}, or null. */
+    /**
+     * The standable spot in the column nearest the player's feet level (y0, y0+1, y0-1, y0+2, ...), within the scan
+     * window, or null. Nearest-first keeps groups on the player's own floor instead of on the roof of the hall the
+     * player stands in, or on a floor far below.
+     */
     static BlockPos scanColumn(ServerLevel level, int x, int z, int y0) {
         int top = Math.min(level.getMaxY() - 2, y0 + SCAN_UP), bottom = Math.max(level.getMinY() + 1, y0 - SCAN_DOWN);
-        for (int y = top; y >= bottom; y--) {
-            BlockPos p = new BlockPos(x, y, z);
-            if (isStandable(level, p)) return p;
+        for (int d = 0; d <= Math.max(SCAN_UP, SCAN_DOWN); d++) {
+            for (int y : new int[]{y0 + d, y0 - d}) {
+                if (y > top || y < bottom || (d == 0 && y != y0 + d)) continue;
+                BlockPos p = new BlockPos(x, y, z);
+                if (isStandable(level, p)) return p;
+            }
         }
         return null;
     }
