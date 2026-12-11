@@ -320,6 +320,46 @@ class LabyrinthLayoutTest {
         assertTrue(bad.isEmpty(), "loose blocks: " + bad);
     }
 
+    // ------------------------------------------------------------------ vegetation (a little, spec 4.1-4.5)
+
+    @Test
+    void eachZoneGrowsALittleAndTheCoreNone() {
+        Map<LabyrinthZone, Map<Mat, Integer>> found = new java.util.EnumMap<>(LabyrinthZone.class);
+        Map<LabyrinthZone, Integer> stone = new java.util.EnumMap<>(LabyrinthZone.class);
+        Map<Mat, int[]> example = new java.util.EnumMap<>(Mat.class);
+        for (Module m : layout.modules()) {
+            if (m.kind().equals("gate")) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                Mat mat = s.at(x, y, z);
+                if (mat == null) continue;
+                if (mat == Mat.PALE || mat == Mat.BRICK) {
+                    // exposed stone faces only, as the eye sees them
+                    if (s.at(x, y + 1, z) == null) stone.merge(m.zone(), 1, Integer::sum);
+                    continue;
+                }
+                boolean veg = mat.plant() || mat == Mat.MOSS_CARPET || mat == Mat.BLACK_CRYSTAL || mat == Mat.CYPRESS;
+                if (!veg) continue;
+                found.computeIfAbsent(m.zone(), k -> new java.util.EnumMap<>(Mat.class)).merge(mat, 1, Integer::sum);
+                example.putIfAbsent(mat, new int[]{x, y, z});
+            }
+        }
+        System.out.println("[labyrinth] vegetation " + found + " exposed stone " + stone);
+        for (var e : example.entrySet()) System.out.println("[labyrinth] e.g. " + e.getKey() + " at " + java.util.Arrays.toString(e.getValue()));
+        assertTrue(found.getOrDefault(LabyrinthZone.CORE, Map.of()).isEmpty(), "the Prisma Core stays bare");
+        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.FLAME_GRASS), "flame grass by the lava");
+        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.BLACK_CRYSTAL), "black crystals by the lava");
+        assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.LILY_0),
+                "coral and big lily pads in the Waterworks");
+        assertTrue(found.get(LabyrinthZone.SKY).containsKey(Mat.CYPRESS), "a cypress on the big Sky island");
+        assertTrue(found.get(LabyrinthZone.DREAM).keySet().stream().anyMatch(k -> k.name().startsWith("VINE")), "wisteria in Dream Land");
+        assertTrue(found.get(LabyrinthZone.TERRARIUM).containsKey(Mat.BLUE_FLOWER), "blue flowers in the Terrarium");
+        // "a little": no zone's plants outnumber a quarter of its exposed stone
+        for (var e : found.entrySet()) {
+            int plants = e.getValue().values().stream().mapToInt(Integer::intValue).sum();
+            assertTrue(plants < 0.25 * stone.getOrDefault(e.getKey(), 1), e.getKey() + " is overgrown: " + plants + " plants on " + stone.get(e.getKey()));
+        }
+    }
+
     // ------------------------------------------------------------------ the Prisma Core, moved north
 
     @Test

@@ -20,8 +20,8 @@
   },
   "effects": {
     "water_color": "#2DD4BF",
-    "grass_color": "#4338CA",
-    "foliage_color": "#5B21B6"
+    "grass_color": "#7A9E55",
+    "foliage_color": "#5E8C45"
   },
   "spawners": {
     "monster": [],

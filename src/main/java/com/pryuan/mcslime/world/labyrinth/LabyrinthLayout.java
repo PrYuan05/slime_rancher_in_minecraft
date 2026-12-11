@@ -3,8 +3,10 @@ package com.pryuan.mcslime.world.labyrinth;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Pure, deterministic geometry of the Grey Labyrinth dimension. No Minecraft classes, so the whole place can be
@@ -91,14 +93,27 @@ public final class LabyrinthLayout {
         PSTAIR_N, PSTAIR_E, PSTAIR_S, PSTAIR_W, PSTAIR_TN, PSTAIR_TE, PSTAIR_TS, PSTAIR_TW,
         SLAB, SLAB_TOP, PSLAB, PSLAB_TOP,
         // L1 zone palettes (vanilla stand-ins until L3's labyrinth bricks)
-        NETHER_BRICK, MAGMA, PURPUR, CALCITE, QUARTZ, MOSSY_BRICK, PRISMARINE, DARK_PRISMARINE, SEA_LANTERN;
+        NETHER_BRICK, MAGMA, PURPUR, CALCITE, QUARTZ, MOSSY_BRICK, PRISMARINE, DARK_PRISMARINE, SEA_LANTERN,
+        // L1 vegetation (vanilla / existing stand-ins until L3's labyrinth plants; see ZonePalette.Flora).
+        // VINE_N hangs on the block to its north, and so on.
+        VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, BLACK_CRYSTAL, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
+        LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, CYPRESS;
+
+        /** Soft vegetation: no collision to speak of, nothing to stand on. */
+        public boolean plant() {
+            return switch (this) {
+                case VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
+                     LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER -> true;
+                default -> false;
+            };
+        }
 
         /** Something you can stand on (full block, stair, slab, top of a glass pane). */
         public boolean supports() {
             return switch (this) {
                 case AIR, CLOUD, WATER, FALL_WATER, LAVA, FALL_LAVA, MOSS_CARPET, SHORT_GRASS, FERN, PETALS,
                      AMETHYST_CLUSTER, CHAIN, LANTERN, LANTERN_HANG -> false;
-                default -> true;
+                default -> !plant();
             };
         }
 
@@ -106,14 +121,15 @@ public final class LabyrinthLayout {
         public boolean passable() {
             return switch (this) {
                 case AIR, CLOUD, WATER, FALL_WATER, MOSS_CARPET, SHORT_GRASS, FERN, PETALS -> true;
-                default -> false;
+                default -> plant();
             };
         }
 
         /** Stops a radiant beam (mirrors {@code isSolidRender}): every full opaque block. */
         public boolean stopsBeam() {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
-                    && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z;
+                    && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
+                    && this != BLACK_CRYSTAL && this != CYPRESS;
         }
     }
 
@@ -172,6 +188,10 @@ public final class LabyrinthLayout {
     record Piece(int x0, int y0, int z0, int x1, int y1, int z1, Shape s) {}
 
     private final List<Piece> pieces = new ArrayList<>();
+    /** Vegetation laid over the finished pieces (by chunk, then {x, y, z, mat}), see {@link #vegetation}. */
+    private final Map<Long, List<int[]>> overlay = new HashMap<>();
+    private final Map<Long, Mat> overlayAt = new HashMap<>();
+    private static final Mat[] ALL_MATS = Mat.values();
     private final List<Mech> mechs = new ArrayList<>();
     private final List<Room> rooms = new ArrayList<>();
     private final List<int[]> fragments = new ArrayList<>();
@@ -237,6 +257,8 @@ public final class LabyrinthLayout {
             }
         }
         for (int i = 0; i < out.length; i++) if (out[i] == Mat.AIR) out[i] = null;
+        List<int[]> ov = overlay.get(chunkKey(cx, cz));
+        if (ov != null) for (int[] e : ov) out[(e[0] - bx) + 16 * ((e[2] - bz) + 16 * e[1])] = ALL_MATS[e[3]];
         return out;
     }
 
@@ -251,6 +273,8 @@ public final class LabyrinthLayout {
             }
         }
         for (int i = 0; i < col.length; i++) if (col[i] == Mat.AIR) col[i] = null;
+        List<int[]> ov = overlay.get(chunkKey(x >> 4, z >> 4));
+        if (ov != null) for (int[] e : ov) if (e[0] == x && e[2] == z) col[e[1]] = ALL_MATS[e[3]];
         return col;
     }
 
@@ -262,6 +286,8 @@ public final class LabyrinthLayout {
             Mat m = p.s.at(x, y, z);
             if (m != null) out = m;
         }
+        Mat o = overlayAt.get(posKey(x, y, z));
+        if (o != null) return o;
         return out == Mat.AIR ? null : out;
     }
 
@@ -361,6 +387,7 @@ public final class LabyrinthLayout {
         dream();
         terrarium();
         skyFragments();
+        vegetation();
         resolveAnchors();
     }
 
@@ -583,6 +610,7 @@ public final class LabyrinthLayout {
     private void corridor(String name, LabyrinthZone zn, Frame f, int len, int f0, int f1, boolean facadeStart, boolean facadeEnd) {
         if (len < runMinLen(f0, f1)) throw new IllegalStateException(name + " too short for its climb");
         ZonePalette p = ZonePalette.of(zn);
+        ZonePalette.Flora fl = ZonePalette.flora(zn);
         Dir up = f.alongU(f1 >= f0 ? 1 : -1);
         int lo = Math.min(f0, f1), hi = Math.max(f0, f1);
         module(name, zn, "corridor", f, 0, len, -7, 7, lo - 5, hi + 17);
@@ -635,6 +663,20 @@ public final class LabyrinthLayout {
                 }
                 if (av == 4) {
                     if (pilaster) return h == 10 ? p.band() : (h == 8 && Math.floorMod(u, 12) == 0) ? p.light() : p.trim();
+                    // ruinPlanter troughs in every other pilaster bay (12 apart, sides alternating) with the zone's plant;
+                    // indoor-vine zones hang a short vine curtain in the corner of the bays between
+                    int bay = Math.floorDiv(u, 6), bu = Math.floorMod(u, 6);
+                    if (fl.soil() != null && bay >= 1 && bay * 6 + 6 <= len - 3
+                            && flatAt(bay * 6 + 1, len, f0, f1) && flatAt(bay * 6 + 5, len, f0, f1)) {
+                        int side = Math.floorMod(bay / 2, 2) == 0 ? 1 : -1;
+                        if (bay % 2 == 0 && sv == side && bu >= 2 && bu <= 4) {
+                            if (h == 1) return bu == 3 ? fl.soil() : p.trim();
+                            if (h == 2 && bu == 3) return fl.potted();
+                        }
+                        if (fl.innerVines() && bay % 2 == 1 && sv == -side && bu == 1
+                                && hash(bay, 21, len) < 0.5 && h <= 9 && h > 9 - (2 + (int) (hash(bay, 22, bu) * 3)))
+                            return vine(f.alongV(sv));
+                    }
                     if (h == 1 && !st && flatAt(u, len, f0, f1)) return stair(true, f.alongV(sv), false);
                     if (h == 10) return stair(true, f.alongV(sv), true);
                     return Mat.AIR;
@@ -1125,6 +1167,7 @@ public final class LabyrinthLayout {
         LabyrinthZone S = LabyrinthZone.SKY;
         int F = 80;
         island("sky_plaza", S, 0, 20, 28, F, new int[][]{{0, -8}, {28, 20}, {-28, 20}, {-10, 48}});
+        cypress(14, F, 10);   // the one tall green cypress of the big island (10:05), off every path
         pod(6, F + 1, 26, Dir.NORTH);
         pod(-6, F + 1, 13, Dir.SOUTH);
         // 7: down to the Prisma Core terrace
@@ -1335,6 +1378,189 @@ public final class LabyrinthLayout {
                     nearMat(found[0], found[1], found[2], Mat.WATER, Mat.FALL_WATER), nearMat(found[0], found[1], found[2], Mat.LAVA, Mat.FALL_LAVA)));
         }
         anchorCandidates.clear();
+    }
+
+    // ------------------------------------------------------------------ vegetation
+
+    private static long chunkKey(int cx, int cz) { return ((long) cx << 32) ^ (cz & 0xffffffffL); }
+
+    private static long posKey(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
+
+    private boolean plantAt(int x, int y, int z, Mat m) {
+        if (y < 1 || y >= HEIGHT || overlayAt.putIfAbsent(posKey(x, y, z), m) != null) return false;
+        overlay.computeIfAbsent(chunkKey(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[]{x, y, z, m.ordinal()});
+        return true;
+    }
+
+    static Mat vine(Dir toWall) {
+        return switch (toWall) {
+            case NORTH -> Mat.VINE_N;
+            case EAST -> Mat.VINE_E;
+            case SOUTH -> Mat.VINE_S;
+            case WEST -> Mat.VINE_W;
+        };
+    }
+
+    /** A tall slender green cypress: a trunk and a narrow crown tapering to a point. */
+    private void cypress(int x, int F, int z) {
+        int H = 18;
+        add(x - 3, F + 1, z - 3, x + 3, F + H + 1, z + 3, (a, y, c) -> {
+            int dx = a - x, dz = c - z, h = y - F;
+            if (dx == 0 && dz == 0 && h <= H - 3) return Mat.LOG;
+            if (h < 4) return null;
+            double t = (h - 4) / (double) (H - 3);
+            double r = 2.6 * Math.pow(Math.max(0, 1 - t), 0.75) * Math.min(1, (h - 3) / 2.5);
+            double d = Math.sqrt(dx * dx + dz * dz) + 0.35 * (hash(a, y, c) - 0.5);
+            return d <= r ? Mat.CYPRESS : null;
+        });
+    }
+
+    /**
+     * "A little" vegetation (spec 4.1-4.5, about 10-20% of a view) in the stone's cracks, edges and corners: flame
+     * grass and black crystals by the lava, moss, anemones, coral and big lily pads by and in the water, vines from
+     * the top edges of the Sky's and Dream Land's islands, bridges and broken arches, purple grass at column feet,
+     * blue flowers in the Terrarium. Corridors carry their own planter troughs; the Prisma Core stays bare. Run once
+     * the architecture is final, as an overlay, so it only fills air (or water) the pieces left.
+     */
+    private void vegetation() {
+        Set<Long> nearMech = new HashSet<>();
+        for (Mech m : mechs)
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -1; dy <= 3; dy++)
+                nearMech.add(posKey(m.x() + dx, m.y() + dy, m.z() + dz));
+        List<Object[]> boxes = new ArrayList<>();
+        for (Module m : modules) {
+            if (m.zone() == LabyrinthZone.CORE || m.kind().equals("corridor") || m.kind().equals("gate")) continue;
+            boxes.add(new Object[]{m.zone(), m.kind(), new int[]{m.x0() - 2, m.y0(), m.z0() - 2, m.x1() + 2, m.y1(), m.z1() + 2}});
+        }
+        for (int[] fr : fragments) {
+            int R = fr[3];
+            boxes.add(new Object[]{LabyrinthZone.at(fr[0], fr[2]), "fragment",
+                    new int[]{fr[0] - R - 2, fr[1] - (int) (R * 1.8) - 2, fr[2] - R - 2, fr[0] + R + 2, fr[1] + 2 * R + 3, fr[2] + R + 2}});
+        }
+        for (Object[] b : boxes) {
+            LabyrinthZone zn = (LabyrinthZone) b[0];
+            String kind = (String) b[1];
+            int[] bx = (int[]) b[2];
+            ZonePalette.Flora fl = ZonePalette.flora(zn);
+            if (fl == ZonePalette.Flora.NONE) continue;
+            vegetate(zn, kind, fl, bx, new Sampler(this), nearMech);
+        }
+    }
+
+    private void vegetate(LabyrinthZone zn, String kind, ZonePalette.Flora fl, int[] b, Sampler sc, Set<Long> nearMech) {
+        boolean outer = fl.outerVines() && (kind.equals("island") || kind.equals("bridge") || kind.equals("landing") || kind.equals("fragment"));
+        boolean inner = fl.innerVines() && kind.equals("hall");
+        Dir[] dirs = Dir.values();
+        List<int[]> lilies = new ArrayList<>();
+        for (int x = b[0]; x <= b[3]; x++) for (int z = b[2]; z <= b[5]; z++) for (int y = Math.max(1, b[1]); y <= Math.min(HEIGHT - 3, b[4]); y++) {
+            Mat a = vat(sc, x, y, z);
+            if (a == Mat.WATER && fl.aquatic()) {
+                Mat below = vat(sc, x, y - 1, z);
+                if (below == null || !below.supports() || below.plant() || nearMech.contains(posKey(x, y, z))) continue;
+                if (vat(sc, x, y + 1, z) == null && vat(sc, x + 1, y, z) == Mat.WATER && vat(sc, x, y, z + 1) == Mat.WATER
+                        && vat(sc, x + 1, y, z + 1) == Mat.WATER && vat(sc, x + 1, y + 1, z) == null && vat(sc, x, y + 1, z + 1) == null
+                        && vat(sc, x + 1, y + 1, z + 1) == null) lilies.add(new int[]{x, y + 1, z});
+                double r = hash(x, y, z);
+                if (r < 0.035) plantAt(x, y, z, Mat.CORAL_PINK);
+                else if (r < 0.06) plantAt(x, y, z, Mat.ANEMONE);
+                else if (r < 0.08) plantAt(x, y, z, Mat.CORAL_FAN_PINK);
+                continue;
+            }
+            if (a != null) continue;
+            Mat below = vat(sc, x, y - 1, z), above = vat(sc, x, y + 1, z);
+            // vines from a top edge out in the open (islands, bridges, broken arches) or under an indoor overhang
+            if ((outer || inner) && below == null) {
+                for (Dir d : dirs) {
+                    Mat n = vat(sc, x + d.dx, y, z + d.dz);
+                    if (n == null || !n.stopsBeam()) continue;
+                    boolean start;
+                    if (outer) {
+                        Mat nUp = vat(sc, x + d.dx, y + 1, z + d.dz);
+                        start = above == null && (nUp == null || !nUp.stopsBeam()) && hash(x * 4 + d.ordinal(), y, z) < 0.09;
+                    } else {
+                        // indoors only in a wall corner, under the cornice, and rarely
+                        Mat p1 = vat(sc, x + dirs[(d.ordinal() + 1) % 4].dx, y, z + dirs[(d.ordinal() + 1) % 4].dz);
+                        Mat p3 = vat(sc, x + dirs[(d.ordinal() + 3) % 4].dx, y, z + dirs[(d.ordinal() + 3) % 4].dz);
+                        boolean inCorner = (p1 != null && p1.stopsBeam()) || (p3 != null && p3.stopsBeam());
+                        start = inCorner && above != null && above.stopsBeam() && hash(x * 4 + d.ordinal(), y, z) < 0.12;
+                    }
+                    if (!start) continue;
+                    int L = 2 + (int) (hash(x, y + 7, z) * 4);
+                    for (int k = 0; k < L && vat(sc, x, y - k, z) == null; k++) plantAt(x, y - k, z, vine(d));
+                    break;
+                }
+                continue;
+            }
+            if (below == null || !below.supports() || below.plant() || above != null || fl.edge() == null) continue;
+            if (nearMech.contains(posKey(x, y, z))) continue;
+            int solid = 0, tall = 0;
+            boolean lavaAdj = false, waterAdj = false, rim = false, corner = false;
+            boolean prev = false, first = false;
+            for (int i = 0; i < 4; i++) {
+                Dir d = dirs[i];
+                Mat n = vat(sc, x + d.dx, y, z + d.dz), nb = vat(sc, x + d.dx, y - 1, z + d.dz);
+                boolean sol = n != null && n.stopsBeam();
+                if (sol) {
+                    solid++;
+                    Mat n1 = vat(sc, x + d.dx, y + 1, z + d.dz), n2 = vat(sc, x + d.dx, y + 2, z + d.dz);
+                    if (n1 != null && n1.stopsBeam() && n2 != null && n2.stopsBeam()) tall++;
+                }
+                if (i == 0) first = sol;
+                if (sol && prev) corner = true;
+                prev = sol;
+                if (n == Mat.LAVA || n == Mat.FALL_LAVA || nb == Mat.LAVA || nb == Mat.FALL_LAVA) lavaAdj = true;
+                if (n == Mat.WATER || nb == Mat.WATER) waterAdj = true;
+                if (n == null && nb == null && vat(sc, x + d.dx, y - 2, z + d.dz) == null) rim = true;
+            }
+            if (prev && first) corner = true;
+            boolean ground = below == Mat.MOSS || below == Mat.RAINBOW_GRASS;
+            switch (zn) {
+                case LAVA -> {
+                    if (!lavaAdj) break;
+                    if (noise2(x / 2.5, z / 2.5, 41) > 0.6) plantAt(x, y, z, fl.edge());
+                    else if (fl.crystal() != null && hash(x, y, z) < 0.07) {
+                        plantAt(x, y, z, fl.crystal());
+                        if (hash(x, y + 1, z) < 0.45 && vat(sc, x, y + 2, z) == null) plantAt(x, y + 1, z, fl.crystal());
+                    }
+                }
+                case WATER -> {
+                    if (waterAdj && noise2(x / 3.0, z / 3.0, 43) > 0.55) plantAt(x, y, z, fl.edge());
+                    else if (corner && hash(x, y, z) < 0.15) plantAt(x, y, z, fl.potted());
+                }
+                case SKY -> {
+                    if ((rim || corner) && noise2(x / 3.0, z / 3.0, 45) > 0.5 && hash(x, y, z) < 0.6) plantAt(x, y, z, fl.edge());
+                }
+                case DREAM -> {
+                    if (tall >= 1 && hash(x, y, z) < 0.5) plantAt(x, y, z, fl.edge());
+                }
+                case TERRARIUM -> {
+                    if (ground && noise2(x / 4.0, z / 4.0, 47) > 0.74) plantAt(x, y, z, fl.edge());
+                }
+                default -> { }
+            }
+        }
+        // one or two big round lily pads per pool, well apart
+        if (kind.equals("hall") && !lilies.isEmpty()) {
+            lilies.sort(java.util.Comparator.comparingDouble(l -> hash(l[0], l[1] + 3, l[2])));
+            List<int[]> kept = new ArrayList<>();
+            for (int[] l : lilies) {
+                if (kept.size() >= 2) break;
+                boolean far = true;
+                for (int[] k : kept) if (Math.abs(k[0] - l[0]) < 6 && Math.abs(k[2] - l[2]) < 6) far = false;
+                if (!far) continue;
+                boolean free = true;
+                for (int c = 0; c < 4; c++) if (overlayAt.containsKey(posKey(l[0] + (c & 1), l[1], l[2] + (c >> 1)))) free = false;
+                if (!free) continue;
+                for (int c = 0; c < 4; c++) plantAt(l[0] + (c & 1), l[1], l[2] + (c >> 1), ALL_MATS[Mat.LILY_0.ordinal() + c]);
+                kept.add(l);
+            }
+        }
+    }
+
+    /** What the scan sees: vegetation placed so far, else the architecture. */
+    private Mat vat(Sampler sc, int x, int y, int z) {
+        Mat o = overlayAt.get(posKey(x, y, z));
+        return o != null ? o : sc.at(x, y, z);
     }
 
     // ------------------------------------------------------------------ zone heights (kept for older callers)

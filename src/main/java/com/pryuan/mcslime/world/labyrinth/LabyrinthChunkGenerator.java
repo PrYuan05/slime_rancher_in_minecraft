@@ -183,6 +183,21 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PRISMARINE, Blocks.PRISMARINE_BRICKS.defaultBlockState());
         m.put(Mat.DARK_PRISMARINE, Blocks.DARK_PRISMARINE.defaultBlockState());
         m.put(Mat.SEA_LANTERN, Blocks.SEA_LANTERN.defaultBlockState());
+        // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
+        m.put(Mat.VINE_N, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
+        m.put(Mat.VINE_E, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true));
+        m.put(Mat.VINE_S, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.SOUTH, true));
+        m.put(Mat.VINE_W, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.WEST, true));
+        m.put(Mat.FLAME_GRASS, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
+        m.put(Mat.BLACK_CRYSTAL, Blocks.TINTED_GLASS.defaultBlockState());
+        m.put(Mat.CORAL_PINK, Blocks.BRAIN_CORAL.defaultBlockState());
+        m.put(Mat.CORAL_FAN_PINK, Blocks.BRAIN_CORAL_FAN.defaultBlockState());
+        m.put(Mat.ANEMONE, Blocks.SEA_PICKLE.defaultBlockState().setValue(net.minecraft.world.level.block.SeaPickleBlock.PICKLES, 3));
+        for (int c = 0; c < 4; c++) m.put(Mat.valueOf("LILY_" + c), McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER, c));
+        m.put(Mat.BLUE_FLOWER, Blocks.CORNFLOWER.defaultBlockState());
+        m.put(Mat.PURPLE_FLOWER, McSlimeBlocks.STAR_BLOOM_FLOWER.get().defaultBlockState());
+        m.put(Mat.CYPRESS, McSlimeBlocks.RF_CYPRESS_LEAVES.get().defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
