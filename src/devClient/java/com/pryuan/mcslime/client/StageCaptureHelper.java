@@ -8434,7 +8434,7 @@ public final class StageCaptureHelper {
     // review session: SR2 plort doors as big slabs (5 x 5 story caves, 3 x 3 labyrinth) set in a rock wall, then unlocked
     // so they shudder and grind down into the floor, MCSLIME_CAPTURE_STAGE=review_plort_door_big
     // 材質 session：開關台（MCSLIME_CAPTURE_STAGE=review_portal_switch）。三座開關立在一格高的古石台上：
-    // 左＝未啟動、中＝拍啟動動畫、右＝已啟動。每種拍近照＋斜角；啟動中再拍一串連續畫面對照 SR2。
+    // 左＝未啟動、中＝拍啟動動畫、右＝已啟動。每種拍近照＋斜角；啟動中再拍一串連續畫面對照 SR2，最後退遠重播一次拍整道光柱。
     private static final int SW_X0 = -4, SW_X1 = 0, SW_X2 = 4;
 
     /** Like {@link #rfrAim}, but (x, eyeY, z) is the eye: setCamera places the feet, 1.62 below it. */
@@ -8446,7 +8446,7 @@ public final class StageCaptureHelper {
 
     private static void tickStagePortalSwitch(Minecraft mc, IntegratedServer server, int t) {
         int y = groundY;
-        double my = y + 1 + 22 / 16.0;   // the mirror's centre
+        double my = y + 1 + 18 / 16.0;   // the ball's centre
         if (t == 18) {
             setTime(server, 6000);
             server.execute(() -> {
@@ -8486,7 +8486,12 @@ public final class StageCaptureHelper {
             if (mc.level != null && mc.level.getBlockEntity(new BlockPos(SW_X1, y + 1, 0)) instanceof com.pryuan.mcslime.block.PortalSwitchBlockEntity be) be.replay();
         } else if (t == 226) {
             grab(mc, "switch_07_activating_angle.png");
+            swAim(server, SW_X1 + 0.5, y + 3.0, 9.0, SW_X1 + 0.5, y + 3.2, 0.5);   // back off to see the whole light beam
         } else if (t == 240) {
+            if (mc.level != null && mc.level.getBlockEntity(new BlockPos(SW_X1, y + 1, 0)) instanceof com.pryuan.mcslime.block.PortalSwitchBlockEntity be) be.replay();
+        } else if (t == 251) {
+            grab(mc, "switch_08_beam_wide.png");
+        } else if (t == 270) {
             mc.stop();
         }
     }

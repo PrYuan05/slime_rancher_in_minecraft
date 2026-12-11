@@ -41,7 +41,7 @@ public class PortalSwitchBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    /** The plinth and the column, one block high; the mirror above it does not block anyone. */
+    /** The plinth and the column, one block high; the ball and its ring above it do not block anyone. */
     private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 3, 15), Block.box(5, 3, 5, 11, 16, 11));
 
     public PortalSwitchBlock(BlockBehaviour.Properties properties) {

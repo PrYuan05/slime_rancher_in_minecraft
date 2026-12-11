@@ -1,27 +1,28 @@
-"""開關台（portal_switch）：SR2 去程傳送門的啟動開關，工法 H（零重疊 UV＋世界座標著色），2026-12-11。
+"""開關台（portal_switch）：SR2 去程傳送門的啟動開關，第二版（球體），工法 H（零重疊 UV＋世界座標著色），2026-12-12。
 
-使用者：「那開關台也要做喔 記得找SR的參考與實際動畫 也記得要用minecraft texture crafter」。
-參考：docs/collab/reference_sr2_switch/（Ember 與 Starlight 兩段實機連續畫面）。
+使用者：「開關台 請找SR遊戲內的模型去建上方櫻唯一顆球體開關」（第一版是八角鏡面，改成球）。
+參考：docs/collab/reference_sr2_switch/sr2_switch_ember_sequence.jpg 第 2 格（Press E）、
+      sr2_switch_starlight_sequence.jpg 第 3 格（啟動中的近照）。
+SR2 的造型：寬而矮的圓形粉石座（一圈深色邊）→ 圓柱 → 銅色頸圈（正面一顆深色圓鈕）→ 一圈厚銅環立在頸圈上，
+環裡托著一顆粉色圓球（球比環厚，前後都凸出來），環的左右各有一個小凸耳。整體是圓的，沒有八角也沒有彩虹框；
+啟動時環的內緣亮成黃→彩虹、球發白光（光暈與光柱由 PortalSwitchRenderer 畫）。
 
 材質設定卡（Material Brief）
-1. 這是什麼：古代文明留下的傳送門開關——立在圓形石台上的一面圓鏡，按下去，遠方的傳送台升起。
-   和地圖資料節點（#73 的風化古石）同一個文明：底座用同一種中性古石，放在各區的岩石遺跡上都不突兀。
-   用在去程（Rainbow Fields 到 Ember、到 Starlight）。
+1. 這是什麼：古代文明留下的傳送門開關，按下去，遠方的傳送門升起。用在去程（Rainbow Fields 到 Ember、到 Starlight）。
 2. 物理與視覺特性：
-   - 底座：風化的古石（啞光、窄明度跨度、3D Worley 石縫、低處地衣）。
-   - 圓環：打磨過的淺色石框（比底座亮一階），正面一圈 1 px 凹槽——啟動後凹槽亮起黃→橘→粉→紫的彩虹光帶。
-   - 鏡面：霧面粉白石（SR2 未啟動時的平石面），啟動後轉成發白光的鏡面。
-   - 頸圈：深色金屬帶上的小窗，啟動後亮起粉黃光。
-   - 80/20：石與霧面佔絕大部分，只有凹槽、頸圈小窗、鏡心發光。
-3. 現實參照：古代日晷與石製銅鏡架（圓盤立在柱上）；拋光大理石圓框＋霧面玫瑰石英鏡面。
-4. 原版基準：block/lodestone（古石＋金屬帶）、block/chiseled_stone_bricks（打磨石框的斜邊）；
-   鏡面借 block/end_portal_frame 頂面「平石面中嵌一圈光」的做法。
+   - 石座、圓柱：柔和的粉紫色古石（啞光、窄明度、細小斑駁），石座側面與頂上一圈是深梅紫色的嵌邊。
+   - 頸圈與銅環：上過色的舊銅（紅褐），邊緣亮一階；頸圈正面的圓鈕是深紫黑。
+   - 球：粉色霧面石球，柔和的上方高光（假法線 lambert，7 階）；啟動後轉成發白光的淡粉。
+   - 80/20：石與銅占大部分，只有啟動後的環內緣與球發亮。
+3. 現實參照：玫瑰石英球（霧面粉、柔和的高光）、黃銅渾天儀（立著的環托住球）。
+4. 原版基準：block/lodestone（石座＋金屬帶的組合）、block/copper_block（舊銅的紅褐與亮邊）。
 
-幾何（鏡面朝 +Z＝south；blockstate 依 facing 轉）：八角石台（十字＋方塊疊出階梯角）、小台階、
-柱腳、柱身、頸圈、托架，上面一面立著的八角圓鏡：外接 14 px、框寬 2 px、厚 3 px，鏡面內凹 1 px。
-總高 29 px（約 1.8 格）。斜邊零件（45° 轉的框條、鏡面十字）和重疊的方塊把正面錯開 0.02～0.15 px，避免同平面閃爍。
+幾何（環面朝 +Z＝south；blockstate 依 facing 轉）：全部 16 texel／格（ppm=1），尺寸都是整數像素。
+石座 y 0–2（半徑約 7）、圓柱腳 2–4、圓柱 4–9、頸圈 9–11（正面圓鈕）、銅環中心 (8, 18)、外半徑 7、內半徑 ≥5.5、
+厚 4 px（z 6–10）、球心 (8, 18, 8)、半徑 5（10 層 1 px 的八角片）。總高 25 px（約 1.56 格）。
+同一層的兩個八角片錯開 0.03 px，避免同平面閃爍；環的每一列都避開球的同一層，不會共面。
 
-輸出：models/block/portal_switch_{off,on}.json、textures/block/portal_switch_{off,on}.png（64×64 圖集）。
+輸出：models/block/portal_switch_{off,on}.json、textures/block/portal_switch_{off,on}.png。
 預覽：build/previews/portal_switch_h/。用法（worktree 根目錄）：python -I docs/art_spec_v7/story/build_portal_switch.py [--dry-run]
 """
 from __future__ import annotations
@@ -42,77 +43,92 @@ import vanilla_paint as vp  # noqa: E402
 
 RES = ROOT / 'src/main/resources/assets/mcslime'
 PREVIEW = ROOT / 'build/previews/portal_switch_h'
-BACKUP = ROOT / '.texture_backups/2026-12-11_portal_switch'
+BACKUP = ROOT / '.texture_backups/2026-12-12_portal_switch_sphere'
 DRY = '--dry-run' in sys.argv
 
-RAINBOW = ['#ffd45c', '#ffad5e', '#ff8f86', '#ff8dc9', '#c99bff', '#ffd45c']   # top, clockwise, back to yellow
+RAINBOW = ['#ffe07a', '#ffb066', '#ff8f9a', '#e58ff0', '#a9a6ff']   # the ring's inner edge when on, from the top clockwise
 
 MATS = {
-    'stone': vp.Mat('#86817f', 0.075, rim=False, up=0.3, down=0.3),          # 同 #73 節點的風化古石
-    'joint': vp.Mat('#5a5662', 0.05, rim=False, up=0.0, down=0.0),
-    'lichen': vp.Mat('#6f7562', 0.06, rim=False, up=0.2, down=0.2),
-    'rimstone': vp.Mat('#a8a1a2', 0.07, rim=False, up=0.2, down=0.2),        # 打磨石框，比底座亮一階
-    'groove': vp.Mat('#6e6672', 0.05, rim=False, up=0.0, down=0.0, ground=False),
-    'band': vp.Mat('#45404f', 0.06, rim=False, up=0.1, down=0.1),            # 頸圈深色金屬帶
-    'seg_off': vp.Mat('#7b6c80', 0.05, rim=False, up=0.0, down=0.0, ground=False),
-    'seg_on': vp.Mat('#ffb6d8', 0.08, rim=False, up=0.0, down=0.0, ground=False, extra=['#fff0c4']),
-    'mirror_off': vp.Mat('#dcc8d0', 0.05, rim=False, up=0.0, down=0.0, ground=False),   # 霧面粉白石
-    'mirror_on': vp.Mat('#f1e6ee', 0.05, rim=False, up=0.0, down=0.0, ground=False, extra=['#fffaf5']),
+    'stone': vp.Mat('#c99aa8', 0.065, rim=False, up=0.25, down=0.25),        # 粉紫古石
+    'trim': vp.Mat('#6d4655', 0.06, rim=False, up=0.1, down=0.1),            # 石座的深色嵌邊
+    'copper': vp.Mat('#8e5446', 0.075, rim=False, up=0.15, down=0.15, n=7),  # 舊銅：頸圈與環
+    'knob': vp.Mat('#3e2c3a', 0.06, rim=False, up=0.0, down=0.0, ground=False),
+    'ball_off': vp.Mat('#e2a6b7', 0.07, rim=False, up=0.0, down=0.0, ground=False, n=7, extra=['#fbe3ea']),
+    'ball_on': vp.Mat('#fbd3e0', 0.05, rim=False, up=0.0, down=0.0, ground=False, n=7, extra=['#fff6f8']),
+    'inner_off': vp.Mat('#5e3735', 0.05, rim=False, up=0.0, down=0.0, ground=False),
 }
-for i, c in enumerate(RAINBOW[:-1]):
-    MATS[f'rb{i}'] = vp.Mat(c, 0.08, rim=False, up=0.0, down=0.0, ground=False)
+for i, c in enumerate(RAINBOW):
+    MATS[f'rb{i}'] = vp.Mat(c, 0.06, rim=False, up=0.0, down=0.0, ground=False)
 
-CX, CY = 8.0, 22.0       # the mirror's centre (x, y); it stands in the plane z = 6..9
-R_OUT, R_IN = 7.0, 5.0   # the frame's outer and inner apothem
+CX, CY, CZ = 8.0, 18.0, 8.0     # the ball's centre; the ring stands round it in the plane z = 6..10
+R_BALL = 5.0
+R_OUT, R_IN = 7.0, 5.5
+RING_Z = (6.0, 10.0)
+BALL_W = [4, 6, 8, 10, 10, 10, 10, 8, 6, 4]   # each 1 px layer's width, following the circle at the layer's middle
+BALL_CUT = [1, 1, 2, 2, 2, 2, 2, 2, 1, 1]     # how much each layer's octagon cuts off its corners
+LIGHT = np.array([-0.45, 1.0, 0.55]) / np.linalg.norm([-0.45, 1.0, 0.55])   # above, a little left and toward the front (+z)
 
 
-def _bar_45(cx: float, cy: float, half_len: float, half_w: float, z0: float, z1: float, angle: float):
-    """A bar centred on (cx, cy), long along x before turning `angle` degrees about z around its own centre."""
-    return ((cx - half_len, cy - half_w, z0, cx + half_len, cy + half_w, z1),
-            {'axis': 'z', 'angle': angle, 'origin': [cx, cy, (z0 + z1) / 2]})
+def ball_layers():
+    out = []
+    y0 = CY - R_BALL
+    for k, (w, c) in enumerate(zip(BALL_W, BALL_CUT)):
+        h = w / 2
+        out.append(((CX - h, y0 + k, CZ - (h - c), CX + h, y0 + k + 1, CZ + (h - c)), 'ball', None))
+        out.append(((CX - (h - c), y0 + k + 0.03, CZ - h, CX + (h - c), y0 + k + 0.97, CZ + h), 'ball', None))
+    return out
+
+
+def ball_half_width(y_mid: float) -> float:
+    k = int(math.floor(y_mid - (CY - R_BALL)))
+    return BALL_W[k] / 2 if 0 <= k < len(BALL_W) else 0.0
+
+
+def ring_rows():
+    """The ring as 1 px rows of boxes (a pixel circle), rows with the same span merged; it never overlaps the ball's layers."""
+    rows = []
+    for y in range(int(CY - R_OUT), int(CY + R_OUT)):
+        yc = y + 0.5 - CY
+        xo = round(math.sqrt(max(R_OUT * R_OUT - yc * yc, 0.0)))
+        if abs(yc) < R_IN:
+            xi = max(round(math.sqrt(R_IN * R_IN - yc * yc)), math.ceil(ball_half_width(y + 0.5)))
+            spans = [(CX - xo, CX - xi), (CX + xi, CX + xo)] if xi < xo else []
+        else:
+            spans = [(CX - xo, CX + xo)]
+        rows.append((y, tuple(spans)))
+    out = []
+    i = 0
+    while i < len(rows):
+        j = i
+        while j + 1 < len(rows) and rows[j + 1][1] == rows[i][1]:
+            j += 1
+        for x0, x1 in rows[i][1]:
+            out.append(((x0, rows[i][0], RING_Z[0], x1, rows[j][0] + 1, RING_Z[1]), 'ring', None))
+        i = j + 1
+    return out
 
 
 def elements():
-    els = [
-        # octagonal plinth: a square with a cross over it, the cross's tops a hair lower so nothing shares a plane
-        ((2, 0, 2, 14, 2, 14), 'stone', None),
-        ((1, 0, 4, 15, 1.95, 12), 'stone', None),
-        ((4, 0, 1, 12, 1.9, 15), 'stone', None),
-        # the step
-        ((4, 2, 4, 12, 3, 12), 'stone', None),
-        ((3, 2, 5, 13, 2.95, 11), 'stone', None),
-        ((5, 2, 3, 11, 2.9, 13), 'stone', None),
-        # the column: a flared foot, the shaft, the dark collar, the bracket under the mirror
-        ((5, 3, 5, 11, 5, 11), 'stone', None),
-        ((6, 5, 6, 10, 11, 10), 'stone', None),
-        ((5, 11, 5, 11, 13, 11), 'band', None),
-        ((6, 13, 6, 10, 16, 10), 'stone', None),   # its top sits inside the frame's bottom bar
-    ]
-    # the frame: four straight bars and four 45-degree bars of an octagon, the slanted ones a little proud
-    side = 2 * R_OUT * math.tan(math.radians(22.5))          # the octagon's side, about 5.8
-    hl, hw = side / 2 + 0.35, (R_OUT - R_IN) / 2
-    mid = (R_OUT + R_IN) / 2
-    for ang in (0, 90, 180, 270):
-        c, s = math.cos(math.radians(ang + 90)), math.sin(math.radians(ang + 90))
-        bx, by = CX + c * mid, CY + s * mid
-        if ang in (0, 180):    # top and bottom bars run along x
-            els.append(((bx - hl, by - hw, 6, bx + hl, by + hw, 9), 'rimstone', None))
-        else:                  # left and right bars run along y
-            els.append(((bx - hw, by - hl, 6, bx + hw, by + hl, 9), 'rimstone', None))
-    for k, ang in enumerate((45, 135, 225, 315)):
-        c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        box, rot = _bar_45(CX + c * mid, CY + s * mid, hl, hw, 5.9 - 0.02 * k, 9.1 + 0.02 * k, -45 if ang in (45, 225) else 45)   # the bar lies along the tangent
-        els.append((box, 'rimstone', rot))
-    # the mirror: four 10 x 6 slabs at 0, 45, 90 and 135 degrees fill a disc of radius 5 (their corners hide behind the frame)
-    for k, ang in enumerate((0, 90, 45, -45)):
-        z1 = 8.0 + 0.03 * k
-        if ang == 0:
-            els.append(((CX - 5, CY - 3, 7, CX + 5, CY + 3, z1), 'mirror', None))
-        elif ang == 90:
-            els.append(((CX - 3, CY - 5, 7.02, CX + 3, CY + 5, z1), 'mirror', None))
-        else:
-            box, rot = _bar_45(CX, CY, 5, 3, 7.04 + 0.01 * k, z1, ang)
-            els.append((box, 'mirror', rot))
+    els = []
+    # round dais: a square with a cross over it, the cross's tops a hair lower so nothing shares a plane
+    els += [((2, 0, 2, 14, 2, 14), 'dais', None),
+            ((1, 0, 4, 15, 1.95, 12), 'dais', None),
+            ((4, 0, 1, 12, 1.9, 15), 'dais', None)]
+    # the flared foot, the column, the copper collar with its knob
+    els += [((5, 2, 5, 11, 4, 11), 'stone', None),
+            ((4, 2, 6, 12, 3.95, 10), 'stone', None),
+            ((6, 2, 4, 10, 3.9, 12), 'stone', None),
+            ((6, 4, 6, 10, 9, 10), 'stone', None),
+            ((5, 4, 7, 11, 8.95, 9), 'stone', None),
+            ((7, 4, 5, 9, 8.9, 11), 'stone', None),
+            ((5, 9, 5, 11, 11, 11), 'copper', None),
+            ((4, 9, 6, 12, 10.95, 10), 'copper', None),
+            ((6, 9, 4, 10, 10.9, 12), 'copper', None),
+            ((7, 9, 12, 9, 11, 13), 'knob', None)]
+    els += ring_rows()
+    # the lugs on the ring's sides
+    els += [((0, CY - 1, 7, 1, CY + 1, 9), 'ring', None), ((15, CY - 1, 7, 16, CY + 1, 9), 'ring', None)]
+    els += ball_layers()
     return els
 
 
@@ -135,86 +151,67 @@ def _hash3(q: np.ndarray, s: int) -> np.ndarray:
     return ((v >> 3) & 0xFFFF) / 65535.0
 
 
-def worley_gap(pos: np.ndarray, cell: np.ndarray, seed: int) -> np.ndarray:
-    q = np.floor(pos / cell).astype(np.int64)
-    f1 = np.full(pos.shape[:-1], 1e9)
-    f2 = np.full(pos.shape[:-1], 1e9)
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                c = q + np.array([dx, dy, dz])
-                jit = np.stack([_hash3(c, seed + k) for k in range(3)], -1) * 0.8 + 0.1
-                d = np.linalg.norm(pos - (c + jit) * cell, axis=-1)
-                f2 = np.where(d < f1, f1, np.minimum(f2, d))
-                f1 = np.minimum(f1, d)
-    return f2 - f1
-
-
 def design(cv: sb.ScreenSpaceCanvas, keymap: np.ndarray, on: bool, seed: int):
     p, n = cv.pos, cv.nrm
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    steps = np.zeros(keymap.shape, np.int32)
+    up = n[..., 1] > 0.5
     side = np.abs(n[..., 1]) < 0.5
-    # the base: big ancient blocks with level-ish joints, rain grime and lichen low down
+    steps = np.zeros(keymap.shape, np.int32)
+    rd = np.hypot(x - CX, z - CZ)                      # distance from the column's axis
+    # the dais: pink stone on top with a dark inlaid ring, its sides the dark trim
+    dais = cv.mask & (keymap == 'dais')
+    inlay = (rd > 5.2) & (rd < 6.2)
+    keymap[dais & (side | inlay)] = 'trim'
+    keymap[dais & ~side & ~inlay] = 'stone'
+    # stone and copper: rounded shading round the column's axis, a soft lighter top
+    axis_n = np.stack([x - CX, np.zeros_like(x), z - CZ], -1)
     stone = cv.mask & (keymap == 'stone')
-    gap = worley_gap(p, np.array([5.5, 3.6, 5.5]), seed)
-    keymap[stone & (gap < 0.28)] = 'joint'
-    steps[stone & (gap >= 0.28) & (gap < 0.7)] -= 1
-    grime = stone & side & (y < 3.0) & (_hash3(np.floor(p / 2.0).astype(np.int64), seed + 7) < 0.5 - 0.1 * y)
+    steps[stone & side] += vp.form_steps(cv, axis_n, levels=1, face_weight=0.4, light=LIGHT)[stone & side]
+    steps[stone & up & (rd < 3.5)] += 1
+    grime = stone & side & (y < 3.0) & (_hash3(np.floor(p / 2.0).astype(np.int64), seed + 7) < 0.4)
     steps[grime] -= 1
-    lh = _hash3(np.floor(p / 2.0).astype(np.int64), seed + 11)
-    lichen = (stone | (keymap == 'joint')) & ((side & (y < 1.6) & (lh < 0.45)) | ((n[..., 1] > 0.5) & (y < 2.1) & (lh < 0.18)))
-    keymap[cv.mask & lichen] = 'lichen'
-    # the frame: polished, a soft bevel (the outer and inner edge a step lighter on the front), the groove round the middle
-    rim = cv.mask & (keymap == 'rimstone')
+    # the ring: copper, the outer edge a step lighter on the front and back, the inner edge dark off and rainbow on
+    ring = cv.mask & (keymap == 'ring')
     r = np.hypot(x - CX, y - CY)
-    front = n[..., 2] > 0.5
-    ang = (np.degrees(np.arctan2(x - CX, y - CY)) + 360.0) % 360.0      # 0 at the top, clockwise seen from the front
-    steps[rim & front & ((r > R_OUT - 0.75) | (r < R_IN + 0.6))] += 1
-    groove = rim & front & (np.abs(r - (R_OUT + R_IN) / 2) < 0.55)
+    faceon = np.abs(n[..., 2]) > 0.5
+    inner = ring & faceon & (r < R_IN + 0.95)   # the innermost pixel all round
+    lining = ring & ~faceon & (r < R_IN + 0.9) & (np.abs(z - CZ) < 2.5)
+    keymap[ring] = 'copper'
+    steps[ring & faceon & (r > R_OUT - 0.8)] += 1
+    steps[ring & ~faceon & (n[..., 1] > 0.5)] += 1
+    steps[ring & ~faceon & (n[..., 1] < -0.5)] -= 1
+    cop = cv.mask & (keymap == 'copper') & ~ring
+    steps[cop & side] += vp.form_steps(cv, axis_n, levels=2, face_weight=0.4, light=LIGHT)[cop & side]
+    steps[cop & up] += 1
     if on:
-        band = np.clip((ang / 360.0 * 5).astype(int), 0, 4)
-        for i in range(5):
-            keymap[groove & (band == i)] = f'rb{i}'
+        ang = (np.degrees(np.arctan2(x - CX, y - CY)) + 360.0) % 360.0
+        band = np.clip((ang / 360.0 * len(RAINBOW)).astype(int), 0, len(RAINBOW) - 1)
+        for i in range(len(RAINBOW)):
+            keymap[inner & (band == i)] = f'rb{i}'
+        keymap[lining] = 'rb0'   # the hole's lining glows too
     else:
-        keymap[groove] = 'groove'
-    # the mirror: matte rose-white stone, a touch lighter toward the middle; lit and whiter once switched on
-    mir = cv.mask & (keymap == 'mirror')
-    keymap[mir & ~front] = 'rimstone'                     # its back is plain polished stone
-    keymap[mir & front] = 'mirror_on' if on else 'mirror_off'
-    mfront = mir & front
-    steps[mfront & (r < 2.6)] += 1
+        keymap[inner] = 'inner_off'
+    # the ball: one smooth sphere whatever face a texel sits on
+    ball = cv.mask & (keymap == 'ball')
+    keymap[ball] = 'ball_on' if on else 'ball_off'
+    sph = vp.sphere_normals(cv, (CX, CY, CZ))
+    steps[ball] += vp.form_steps(cv, sph, levels=3, face_weight=0.15, light=LIGHT)[ball]
     if on:
-        steps[mfront & (r < 1.3)] += 1
-    # the collar: a dark band with small windows all round, lit pink-gold when on
-    bandm = cv.mask & (keymap == 'band') & side
-    win = bandm & (y > 12) & (y < 13) & ((np.floor(x) + np.floor(z)) % 3 == 0)
-    keymap[win] = 'seg_on' if on else 'seg_off'
-    extra = {'stone': steps, 'rimstone': steps, 'mirror_on': steps, 'mirror_off': steps, 'seg_on': np.full(keymap.shape, 1)}
+        steps[ball] += 1
+    extra = {k: steps for k in ('stone', 'trim', 'copper', 'ball_on', 'ball_off')}
     return keymap, extra
 
 
-def mirror_face(cv: sb.ScreenSpaceCanvas, keymap: np.ndarray, on: bool, seed: int):
-    """The mirror's four slabs overlap, so its front is coloured from the world pixel alone: every slab agrees."""
-    key = 'mirror_on' if on else 'mirror_off'
+def highlight(cv: sb.ScreenSpaceCanvas, keymap: np.ndarray, on: bool):
+    """A soft highlight up and to the left on the ball, toward the light."""
+    key = 'ball_on' if on else 'ball_off'
     m = cv.mask & (keymap == key)
-    ramp = MATS[key].ramp()
-    mid = len(ramp) // 2
-    px, py = np.floor(cv.pos[..., 0]), np.floor(cv.pos[..., 1])
-    r = np.hypot(px + 0.5 - CX, py + 0.5 - CY)
-    h = _hash3(np.stack([np.floor(px / 2), np.floor(py / 2), np.zeros_like(px)], -1).astype(np.int64), seed + 17)
-    # off: flat matte rose-white with a few soft 2 px mottles and a shade just inside the frame; on: a bright round middle
-    lvl = np.full(r.shape, mid) - (r > 4.3) + np.where((h < 0.16) & (r <= 4.3), -1, 0)
-    if on:
-        lvl = lvl + (r < 3.3) + (r < 1.9)
-    lvl = np.clip(lvl, 0, len(ramp) - 1)
-    for i, c in enumerate(ramp):
-        cv.fill(c, m & (lvl == i))
-    if on:
-        cv.fill(vp.rgb(MATS[key].extra[0]), m & (r < 0.8))
+    d = cv.pos - np.array([CX, CY, CZ])
+    d = d / np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-6)
+    cv.fill(vp.rgb(MATS[key].extra[0]), m & ((d @ LIGHT) > 0.9))
 
 
-def bake(on: bool, seed: int = 523):
+def bake(on: bool, seed: int = 611):
     model = white()
     cubes = sb.parse_mc_model(model)
     removed = sb.cull_hidden_faces(cubes)
@@ -224,7 +221,7 @@ def bake(on: bool, seed: int = 523):
     keymap, extra = design(cv, keymap, on, seed)
     vp.paint(cv, keymap, seed, mats=MATS, extra_steps=extra)
     vp.finish(cv, keymap, seed, mats=MATS)
-    mirror_face(cv, keymap, on, seed)
+    highlight(cv, keymap, on)
     name = 'portal_switch_' + ('on' if on else 'off')
     out = sb.write_uvs_back_to_model(model, rects, W, H, 'mcslime:block/' + name, removed)
     out['textures'] = {'0': 'mcslime:block/' + name, 'particle': 'mcslime:block/' + name}
@@ -232,7 +229,8 @@ def bake(on: bool, seed: int = 523):
         for f in el['faces'].values():
             f['texture'] = '#0'
     sb.render_preview(cv, PREVIEW / f'{name}.png', f'{name} {W}x{H} faces={len(rects)} colors={vp.color_count(cv, keymap)}',
-                      center=(8, 14, 8), span=32, px_per_unit=9)
+                      center=(8, 12, 8), span=28, px_per_unit=10)
+    print(name, 'elements', len(ELEMENTS), 'faces', len(rects), 'atlas', W, H, 'culled', removed)
     return name, out, cv.to_image()
 
 
@@ -241,7 +239,7 @@ def write(path: Path, data):
         print('dry', path)
         return
     if path.exists():
-        dst = BACKUP / path.relative_to(RES)
+        dst = BACKUP / path.name
         dst.parent.mkdir(parents=True, exist_ok=True)
         if not dst.exists():
             shutil.copy2(path, dst)
