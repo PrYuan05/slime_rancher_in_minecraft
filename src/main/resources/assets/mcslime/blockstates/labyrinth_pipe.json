@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "axis=x,corner=0": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 180,
+      "y": 270
+    },
+    "axis=x,corner=1": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "y": 270
+    },
+    "axis=x,corner=2": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 180,
+      "y": 90
+    },
+    "axis=x,corner=3": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "y": 90
+    },
+    "axis=y,corner=0": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 90,
+      "y": 270
+    },
+    "axis=y,corner=1": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 90
+    },
+    "axis=y,corner=2": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 90,
+      "y": 180
+    },
+    "axis=y,corner=3": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,corner=0": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 180,
+      "y": 180
+    },
+    "axis=z,corner=1": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "x": 180
+    },
+    "axis=z,corner=2": {
+      "model": "mcslime:block/labyrinth_pipe",
+      "y": 180
+    },
+    "axis=z,corner=3": {
+      "model": "mcslime:block/labyrinth_pipe"
+    }
+  }
+}

@@ -3,6 +3,10 @@
   "values": [
     "mcslime:labyrinth_dark_brick_wall",
     "mcslime:labyrinth_stone_brick_wall",
-    "mcslime:labyrinth_pale_brick_wall"
+    "mcslime:labyrinth_pale_brick_wall",
+    "mcslime:labyrinth_wine_brick_wall",
+    "mcslime:labyrinth_indigo_brick_wall",
+    "mcslime:labyrinth_cream_brick_wall",
+    "mcslime:labyrinth_lilac_brick_wall"
   ]
 }

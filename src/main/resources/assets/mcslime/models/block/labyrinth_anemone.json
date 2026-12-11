@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "mcslime:block/labyrinth_anemone"
+  },
+  "render_type": "minecraft:cutout"
+}
