@@ -29,13 +29,17 @@ public final class LabyrinthSkyAndFogRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !LabyrinthDimension.isLabyrinth(mc.level)) return;
 
-        double camY = event.getCamera().position().y;
+        var camPos = event.getCamera().position();
+        double camY = camPos.y;
         float blend = LabyrinthAtmosphereState.smoothBlend();
         float phase = (LabyrinthAtmosphereState.getAnimTicks() % 240L) / 240.0F;
+        // each zone has its own sky colour (spec 2), blended across zone borders; the Prisma Core cycles a rainbow
+        float corePhase = (LabyrinthAtmosphereState.getAnimTicks() % 600L) / 600.0F;
+        float[] zone = LabyrinthAtmosphereState.zoneFogRgb(camPos.x, camPos.z, corePhase);
         float[] rgb = LabyrinthAtmosphereState.computeFogRgb(
-                Mth.lerp(0.5F, event.getRed(), LabyrinthAtmosphereState.BASE_FOG_RGB[0]),
-                Mth.lerp(0.5F, event.getGreen(), LabyrinthAtmosphereState.BASE_FOG_RGB[1]),
-                Mth.lerp(0.5F, event.getBlue(), LabyrinthAtmosphereState.BASE_FOG_RGB[2]),
+                Mth.lerp(0.75F, event.getRed(), zone[0]),
+                Mth.lerp(0.75F, event.getGreen(), zone[1]),
+                Mth.lerp(0.75F, event.getBlue(), zone[2]),
                 camY, blend, phase
         );
         event.setRed(rgb[0]);

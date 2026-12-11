@@ -28,12 +28,12 @@ public final class LabyrinthDimension {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, McSlimeMod.id("grey_labyrinth"));
     public static final ResourceKey<DimensionType> DIMENSION_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, McSlimeMod.id("grey_labyrinth"));
 
-    /** Ember Valley -> Lava Depths arrival hall (cx=-18, cz=0). */
-    public static final BlockPos LAVA_ENTRY_POS = new BlockPos(-288, 72, 8);
-    /** Starlight Strand -> Waterworks arrival hall (cx=0, cz=18). */
-    public static final BlockPos WATER_ENTRY_POS = new BlockPos(8, 80, 288);
-    /** Deep sunken Prisma Core sanctum (cx=0, cz=0). */
-    public static final BlockPos PRISMACORE_POS = new BlockPos(8, 60, 8);
+    /** Ember Valley Boom gate -> Lava Depths arrival hall, on its bridge over the lava river (spec 2, east). */
+    public static final BlockPos LAVA_ENTRY_POS = new BlockPos(300, 72, 240);
+    /** Starlight Strand Flutter rift -> Waterworks arrival hall (spec 2, south). */
+    public static final BlockPos WATER_ENTRY_POS = new BlockPos(-140, 80, 450);
+    /** Prisma Core arena centre, north of the Impossible Sky. */
+    public static final BlockPos PRISMACORE_POS = new BlockPos(0, 60, -215);
 
     private LabyrinthDimension() {}
 
@@ -91,11 +91,15 @@ public final class LabyrinthDimension {
             McSlimeMod.LOGGER.warn("Grey Labyrinth dimension level not loaded; skipping teleport.");
             return false;
         }
+        // a recorded landing is only trusted near today's entry hall: worlds from before the L1 layout recorded the
+        // old halls, which now lie in other zones
+        BlockPos entry = entryPosForAnchor(anchorId);
         BlockPos target = ProgressionSavedData.get(labLevel)
                 .getAnchor(anchorId)
                 .filter(gp -> LEVEL.equals(gp.dimension()))
                 .map(GlobalPos::pos)
-                .orElseGet(() -> entryPosForAnchor(anchorId));
+                .filter(p -> p.distSqr(entry) <= 64)
+                .orElse(entry);
 
         BlockPos safePos = ensureHubLoaded(labLevel, target);
         ProgressionSavedData.get(labLevel).recordAnchor(anchorId, GlobalPos.of(LEVEL, safePos));

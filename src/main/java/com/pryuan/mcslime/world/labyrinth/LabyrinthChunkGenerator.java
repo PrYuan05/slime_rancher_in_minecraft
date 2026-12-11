@@ -6,6 +6,8 @@ import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.block.LightSourceBlock;
 import com.pryuan.mcslime.block.PlortDoorBlock;
 import com.pryuan.mcslime.block.PlortDoorBlockEntity;
+import com.pryuan.mcslime.block.PlortStatueBlock;
+import com.pryuan.mcslime.block.PlortStatueBlockEntity;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
 import com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity;
 import com.pryuan.mcslime.block.TreasurePodBlock;
@@ -171,6 +173,31 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.SLAB_TOP, slab.setValue(SlabBlock.TYPE, SlabType.TOP));
         m.put(Mat.PSLAB, pslab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         m.put(Mat.PSLAB_TOP, pslab.setValue(SlabBlock.TYPE, SlabType.TOP));
+        // L1 zone palettes: vanilla stand-ins until L3's labyrinth bricks
+        m.put(Mat.NETHER_BRICK, Blocks.NETHER_BRICKS.defaultBlockState());
+        m.put(Mat.MAGMA, Blocks.MAGMA_BLOCK.defaultBlockState());
+        m.put(Mat.PURPUR, Blocks.PURPUR_BLOCK.defaultBlockState());
+        m.put(Mat.CALCITE, Blocks.CALCITE.defaultBlockState());
+        m.put(Mat.QUARTZ, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        m.put(Mat.MOSSY_BRICK, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        m.put(Mat.PRISMARINE, Blocks.PRISMARINE_BRICKS.defaultBlockState());
+        m.put(Mat.DARK_PRISMARINE, Blocks.DARK_PRISMARINE.defaultBlockState());
+        m.put(Mat.SEA_LANTERN, Blocks.SEA_LANTERN.defaultBlockState());
+        // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
+        m.put(Mat.VINE_N, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
+        m.put(Mat.VINE_E, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true));
+        m.put(Mat.VINE_S, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.SOUTH, true));
+        m.put(Mat.VINE_W, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.WEST, true));
+        m.put(Mat.FLAME_GRASS, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
+        m.put(Mat.BLACK_CRYSTAL, Blocks.TINTED_GLASS.defaultBlockState());
+        m.put(Mat.CORAL_PINK, Blocks.BRAIN_CORAL.defaultBlockState());
+        m.put(Mat.CORAL_FAN_PINK, Blocks.BRAIN_CORAL_FAN.defaultBlockState());
+        m.put(Mat.ANEMONE, Blocks.SEA_PICKLE.defaultBlockState().setValue(net.minecraft.world.level.block.SeaPickleBlock.PICKLES, 3));
+        for (int c = 0; c < 4; c++) m.put(Mat.valueOf("LILY_" + c), McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER, c));
+        m.put(Mat.BLUE_FLOWER, Blocks.CORNFLOWER.defaultBlockState());
+        m.put(Mat.PURPLE_FLOWER, McSlimeBlocks.STAR_BLOOM_FLOWER.get().defaultBlockState());
+        m.put(Mat.CYPRESS, McSlimeBlocks.RF_CYPRESS_LEAVES.get().defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -242,6 +269,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case HARMONIZER -> harmonizer(m.id()).defaultBlockState();
             case CONDUIT -> McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState();
             case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
+            case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()));
         };
         level.setBlock(pos, st, 2);
         // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
@@ -254,6 +282,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             door.setSize(PlortDoorBlockEntity.LABYRINTH_SIZE, PlortDoorBlockEntity.LABYRINTH_SIZE);
         }
         else if (be instanceof ShadowSundialDoorBlockEntity sundial) sundial.configure(m.id(), m.count());
+        else if (be instanceof PlortStatueBlockEntity statue) {
+            // data: species|part|part1,part2,...
+            String[] d = m.data().split("\\|", -1);
+            statue.configure(d[0], m.id(), d.length > 1 ? d[1] : d[0],
+                    d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
+        }
         if (be != null) be.setChanged();
     }
 
