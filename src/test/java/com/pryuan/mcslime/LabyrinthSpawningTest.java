@@ -75,6 +75,49 @@ class LabyrinthSpawningTest {
         assertTrue(twin.toString().contains("minecraft:birch_forest"));
     }
 
+    /** Every spawn entry {@code type} anywhere in a biome JSON (old {@code spawners} or 26.3 {@code natural_mob_spawns}). */
+    private static void spawnTypes(com.google.gson.JsonElement e, Set<String> out) {
+        if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            if (o.has("type") && o.get("type").isJsonPrimitive() && (o.has("weight") || o.has("count"))) out.add(o.get("type").getAsString());
+            for (var en : o.entrySet()) spawnTypes(en.getValue(), out);
+        } else if (e.isJsonArray()) {
+            for (var v : e.getAsJsonArray()) spawnTypes(v, out);
+        }
+    }
+
+    @Test
+    void noMainIslandBiomeJsonSpawnsLabyrinthOnlySpecies() throws IOException {
+        Set<String> labyrinthOnly = Set.of("mcslime:hyper_slime", "mcslime:twin_slime", "mcslime:sloomber_slime",
+                "mcslime:shadow_slime", "mcslime:candied_hen");
+        Path dir = root().resolve("src/main/resources/data/mcslime/worldgen/biome");
+        int checked = 0;
+        try (var files = Files.list(dir)) {
+            for (Path f : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                String name = f.getFileName().toString();
+                if (name.startsWith("labyrinth_")) continue;
+                Set<String> types = new java.util.TreeSet<>();
+                spawnTypes(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)), types);
+                for (String t : types) assertFalse(labyrinthOnly.contains(t), name + " still spawns labyrinth-only " + t);
+                checked++;
+            }
+        }
+        assertTrue(checked >= 7, "expected every main-island biome JSON to be checked, got " + checked);
+        // each zone keeps its own SR2 slimes from its biome JSON
+        Map<String, List<String>> keeps = Map.of(
+                "rainbow_fields", List.of("mcslime:pink_slime", "mcslime:cotton_slime", "mcslime:tabby_slime"),
+                "ember_valley_basin", List.of("mcslime:boom_slime", "mcslime:fire_slime", "mcslime:rock_slime", "mcslime:crystal_slime"),
+                "ember_valley_volcano", List.of("mcslime:boom_slime", "mcslime:fire_slime", "mcslime:rock_slime"),
+                "powderfall_bluffs", List.of("mcslime:saber_slime", "mcslime:hunter_slime", "mcslime:rock_slime", "mcslime:boom_slime"),
+                "starlight_strand_blue", List.of("mcslime:angler_slime", "mcslime:honey_slime", "mcslime:flutter_slime"),
+                "starlight_strand_pink", List.of("mcslime:angler_slime", "mcslime:honey_slime", "mcslime:flutter_slime"));
+        for (var k : keeps.entrySet()) {
+            Set<String> types = new java.util.TreeSet<>();
+            spawnTypes(json("src/main/resources/data/mcslime/worldgen/biome/" + k.getKey() + ".json"), types);
+            assertTrue(types.containsAll(k.getValue()), k.getKey() + " lost its own slimes: " + types);
+        }
+    }
+
     @Test
     void shadowIsNoLongerAddedToTheWholeOverworld() throws IOException {
         Path dir = root().resolve("src/main/resources/data/mcslime/neoforge/biome_modifier");
