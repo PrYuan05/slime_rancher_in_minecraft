@@ -33,7 +33,7 @@
 - 主色＝淺紫灰石材（同 labyrinth_pale_brick／stone_brick）：lilac 磚、溫室玻璃框、展示櫃柱、管線環。
 - 副色＝同色相暗一階的紫灰：indigo 磚、管線本體、展示櫃底座、岩漿盆盆身。
 - 強調色每區一種、只用在發光或液體旁：岩漿區暖橘（盆的箍、岩漿植物）、水區青綠（蓮葉、海葵）、夢境區粉。
-- 跳色、留給使用者決定的：wine 磚（酒紅）、cream 磚（米白）、水區的粉紅珊瑚、夢境植物的飽和紫（見 PR）。
+- 跳色但使用者決定保留（#84，「不用改回紫灰色」）：wine 磚（酒紅）、cream 磚（米白）、水區的粉紅珊瑚、夢境植物的飽和紫。
 
 全部 16 texel／格。寫入前備份到 .texture_backups/2026-12-12_labyrinth_l3/（新檔不用備份）。
 預覽：build/previews/labyrinth_l3/。用法（worktree 根目錄）：python -I docs/art_spec_v7/labyrinth_l3/paint_l3_textures.py [--dry-run]
