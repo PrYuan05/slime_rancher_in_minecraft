@@ -1516,6 +1516,14 @@ public final class McSlimeGameTests {
             }
         }
 
+        // L1 layout: the Ember portal lands in the Lava Depths, the Starlight portal in the Waterworks
+        var lavaPos = com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS;
+        var waterPos = com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS;
+        if (com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(lavaPos.getX(), lavaPos.getZ()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA
+                || com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(waterPos.getX(), waterPos.getZ()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER) {
+            helper.fail("labyrinth entries must land in their own zones (Lava / Waterworks)");
+            return;
+        }
         // 2. Verify ensureHubLoaded preloads chunks and guarantees a solid gilded landing deck over air
         var targetLevel = level.getServer().getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
         if (targetLevel != null) {
@@ -1782,13 +1790,13 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
-    /** Route A M4: the generated Terrarium beam room stays shut until its two projectors are turned, then its plort doors open. */
+    /** L1: the generated Dream-gate beam puzzle stays shut until its two projectors are turned, then its plort doors open. */
     private static void testLabyrinthM4BeamRoom(GameTestHelper helper) {
         var level = helper.getLevel();
         var layout = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
         String gate = "labyrinth:gametest_beam_" + helper.absolutePos(BlockPos.ZERO).asLong();
         var ms = layout.mechs().stream()
-                .filter(m -> m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.TERRARIUM_BEAM_GATE)).toList();
+                .filter(m -> m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_BEAM_GATE)).toList();
         int minX = ms.stream().mapToInt(m -> m.x()).min().orElseThrow();
         int minY = ms.stream().mapToInt(m -> m.y()).min().orElseThrow();
         int minZ = ms.stream().mapToInt(m -> m.z()).min().orElseThrow();

@@ -4,53 +4,87 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Dir;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Module;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Room;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.RoomKind;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Route A M4: the rebuilt Grey Labyrinth is walkable, sized like the blueprint and its puzzles can be solved. */
+/**
+ * L1 (docs/collab/grey_labyrinth/GREY_LABYRINTH_SPEC.md section 7): the new Grey Labyrinth skeleton puts the six zones
+ * where the spec's table says, both entries lead on foot to the Prisma Core once the puzzle doors are solved (and not
+ * before), every spawn anchor has floor and headroom, and nothing hangs in the air.
+ */
 class LabyrinthLayoutTest {
     static LabyrinthLayout layout;
     static LabyrinthLayout.Sampler s;
-    static Set<Long> reach;
+    /** Mechanism cells (doors, statues, devices): passable once solved, solid before. */
+    static Set<Long> mechCells;
+    static Set<Long> reachLava, reachWater;
+
+    static final int X_MIN = -490, X_MAX = 450, Z_MIN = -360, Z_MAX = 490;
 
     @BeforeAll
     static void build() {
         layout = LabyrinthLayout.get();
         s = new LabyrinthLayout.Sampler(layout);
-        reach = walk(LabyrinthLayout.LAVA_ENTRY);
+        mechCells = new HashSet<>();
+        for (Mech m : layout.mechs()) {
+            if (m.kind() == MechKind.PLORT_DOOR) {
+                for (int i = -1; i <= 1; i++) for (int j = 0; j < 3; j++)
+                    mechCells.add(key(m.x() + i * m.facing().dx, m.y() + j, m.z() + i * m.facing().dz));
+            } else {
+                mechCells.add(key(m.x(), m.y(), m.z()));
+                if (m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.ORB)
+                    mechCells.add(key(m.x(), m.y() + 1, m.z()));
+            }
+        }
+        reachLava = walk(LabyrinthLayout.LAVA_ENTRY, false);
+        reachWater = walk(LabyrinthLayout.WATER_ENTRY, false);
     }
 
     static boolean pass(Mat m) { return m == null || m.passable(); }
 
-    static boolean standable(int x, int y, int z) {
-        Mat below = s.at(x, y - 1, z);
-        return below != null && below.supports() && pass(s.at(x, y, z)) && pass(s.at(x, y + 1, z));
+    static boolean passAt(int x, int y, int z, boolean mechsSolid) {
+        if (mechsSolid && mechCells.contains(key(x, y, z))) return false;
+        return pass(s.at(x, y, z));
     }
 
-    static long key(int x, int y, int z) { return ((long) (x + 2048) << 40) | ((long) (z + 2048) << 16) | y; }
+    static boolean standable(int x, int y, int z, boolean mechsSolid) {
+        Mat below = s.at(x, y - 1, z);
+        return below != null && below.supports() && passAt(x, y, z, mechsSolid) && passAt(x, y + 1, z, mechsSolid);
+    }
 
-    /** Flood fill of everywhere a player can walk to (step up 1, drop up to 3). */
-    static Set<Long> walk(int[] start) {
-        assertTrue(standable(start[0], start[1], start[2]), "start must be standable");
+    static long key(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
+
+    /** Flood fill of everywhere a player can walk to (step up 1, drop up to 3). Mechs are open doors unless {@code mechsSolid}. */
+    static Set<Long> walk(int[] start, boolean mechsSolid) {
+        assertTrue(standable(start[0], start[1], start[2], mechsSolid), "start must be standable: " + start[0] + "," + start[1] + "," + start[2]);
         Set<Long> seen = new HashSet<>();
         ArrayDeque<int[]> q = new ArrayDeque<>();
         q.add(start);
@@ -60,12 +94,12 @@ class LabyrinthLayoutTest {
             int[] c = q.poll();
             for (int[] d : dirs) {
                 int nx = c[0] + d[0], nz = c[2] + d[1];
-                if (Math.abs(nx - 8) > 360 || Math.abs(nz - 8) > 360) continue;
+                if (nx < X_MIN || nx > X_MAX || nz < Z_MIN || nz > Z_MAX) continue;
                 for (int dy : new int[]{0, 1, -1, -2, -3}) {
                     int ny = c[1] + dy;
-                    if (dy == 1 && !pass(s.at(c[0], c[1] + 2, c[2]))) continue;
-                    if (dy < 0 && !(pass(s.at(nx, c[1], nz)) && pass(s.at(nx, c[1] + 1, nz)))) continue;
-                    if (!standable(nx, ny, nz)) continue;
+                    if (dy == 1 && !passAt(c[0], c[1] + 2, c[2], mechsSolid)) continue;
+                    if (dy < 0 && !(passAt(nx, c[1], nz, mechsSolid) && passAt(nx, c[1] + 1, nz, mechsSolid))) continue;
+                    if (!standable(nx, ny, nz, mechsSolid)) continue;
                     if (seen.add(key(nx, ny, nz))) q.add(new int[]{nx, ny, nz});
                     break;
                 }
@@ -74,103 +108,318 @@ class LabyrinthLayoutTest {
         return seen;
     }
 
-    static boolean reached(int[] p) { return reach.contains(key(p[0], p[1], p[2])); }
+    static boolean reached(Set<Long> r, int[] p) { return r.contains(key(p[0], p[1], p[2])); }
+
+    // ------------------------------------------------------------------ zones (spec section 2)
 
     @Test
-    void entriesAndTheCoreAreConnectedByWalkingAndEveryRoomDoorIsReachable() {
-        assertTrue(reach.size() > 15_000, "the walkable network is suspiciously small: " + reach.size());
-        assertTrue(reached(LabyrinthLayout.WATER_ENTRY), "Waterworks entry is not reachable from the Lava entry");
-        assertTrue(reached(LabyrinthLayout.PRISMACORE), "Prisma Core arena is not reachable on foot");
-        assertEquals(9, layout.rooms().size());
+    void zonesSitWhereTheSpecTableSays() {
+        // x0, x1, z0, z1, yMin, yMax from the spec's table
+        int[][] table = {
+                {-120, 140, -110, 140, 70, 115},   // Impossible Sky
+                {-70, 90, -300, -130, 59, 110},     // Prismacore
+                {170, 430, -80, 170, 40, 100},      // Lava Depths
+                {-290, 10, 150, 390, 50, 95},       // Waterworks
+                {-470, -150, -330, 130, 80, 135},   // Dream Land
+                {150, 390, -340, -110, 75, 120}};   // Terrarium
+        LabyrinthZone[] order = {LabyrinthZone.SKY, LabyrinthZone.CORE, LabyrinthZone.LAVA, LabyrinthZone.WATER, LabyrinthZone.DREAM, LabyrinthZone.TERRARIUM};
+        for (int i = 0; i < order.length; i++) {
+            LabyrinthZone z = order[i];
+            int[] t = table[i];
+            assertEquals(List.of(t[0], t[1], t[2], t[3], t[4], t[5]), List.of(z.x0, z.x1, z.z0, z.z1, z.yMin, z.yMax), z + " bounds");
+            assertEquals(z, LabyrinthZone.at(z.centreX(), z.centreZ()), z + " owns its centre");
+            assertTrue(z.floor >= z.yMin && z.floor <= z.yMax, z + " main floor inside its height band");
+        }
+        // relative placement: core north of the sky, lava east, waterworks south, dream west, terrarium north-east
+        assertTrue(LabyrinthZone.CORE.z1 < LabyrinthZone.SKY.z0);
+        assertTrue(LabyrinthZone.LAVA.x0 > LabyrinthZone.SKY.x1);
+        assertTrue(LabyrinthZone.WATER.z0 > LabyrinthZone.SKY.z1);
+        assertTrue(LabyrinthZone.DREAM.x1 < LabyrinthZone.SKY.x0);
+        assertTrue(LabyrinthZone.TERRARIUM.x0 > LabyrinthZone.CORE.x1 && LabyrinthZone.TERRARIUM.z1 <= LabyrinthZone.SKY.z0);
+        // Dream Land is the biggest
+        for (LabyrinthZone z : LabyrinthZone.values())
+            if (z != LabyrinthZone.DREAM) assertTrue(area(LabyrinthZone.DREAM) > area(z), "Dream Land must be the largest zone");
+        // bodies never overlap
+        for (LabyrinthZone a : LabyrinthZone.values()) for (LabyrinthZone b : LabyrinthZone.values()) {
+            if (a.ordinal() >= b.ordinal()) continue;
+            assertFalse(a.x0 <= b.x1 && b.x0 <= a.x1 && a.z0 <= b.z1 && b.z0 <= a.z1, a + " overlaps " + b);
+        }
+        // the entries belong to their zones; the core arena to the core
+        assertEquals(LabyrinthZone.LAVA, LabyrinthZone.at(LabyrinthLayout.LAVA_ENTRY[0], LabyrinthLayout.LAVA_ENTRY[2]));
+        assertEquals(LabyrinthZone.WATER, LabyrinthZone.at(LabyrinthLayout.WATER_ENTRY[0], LabyrinthLayout.WATER_ENTRY[2]));
+        assertEquals(LabyrinthZone.CORE, LabyrinthZone.at(LabyrinthLayout.PRISMACORE[0], LabyrinthLayout.PRISMACORE[2]));
+        assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(0, 20));
+        // Dream Land's three sub-zones
+        assertEquals(LabyrinthZone.Subzone.DREAM_CENTRAL, LabyrinthZone.subzoneAt(-240, 10));
+        assertEquals(LabyrinthZone.Subzone.DREAM_NORTH, LabyrinthZone.subzoneAt(-300, -230));
+        assertEquals(LabyrinthZone.Subzone.DREAM_WEST, LabyrinthZone.subzoneAt(-390, 30));
+        assertEquals(LabyrinthZone.Subzone.NONE, LabyrinthZone.subzoneAt(0, 20));
+    }
+
+    static int area(LabyrinthZone z) { return (z.x1 - z.x0) * (z.z1 - z.z0); }
+
+    @Test
+    void everyModuleStandsInItsZoneAndHeightBand() {
+        assertTrue(layout.modules().size() >= 35, "modules: " + layout.modules().size());
+        Map<LabyrinthZone, Integer> perZone = new EnumMap<>(LabyrinthZone.class);
+        for (Module m : layout.modules()) {
+            assertEquals(m.zone(), LabyrinthZone.at(m.cx(), m.cz()), m.name() + " centre is in " + LabyrinthZone.at(m.cx(), m.cz()));
+            perZone.merge(m.zone(), 1, Integer::sum);
+        }
+        for (LabyrinthZone z : LabyrinthZone.values())
+            if (z != LabyrinthZone.CORE) assertTrue(perZone.getOrDefault(z, 0) >= 3, z + " has only " + perZone.get(z) + " modules");
+        // each zone's walking floors keep to its height band
+        for (Module m : layout.modules()) {
+            if (!m.kind().equals("hall") && !m.kind().equals("island") && !m.kind().equals("landing") && !m.kind().equals("dome")) continue;
+            int floor = m.kind().equals("hall") ? m.y0() + 7 : m.kind().equals("dome") ? m.y0() + 6 : m.y1() - (m.kind().equals("island") ? 9 : 4);
+            assertTrue(floor >= m.zone().yMin && floor <= m.zone().yMax, m.name() + " floor " + floor + " outside " + m.zone().yMin + ".." + m.zone().yMax);
+        }
+    }
+
+    // ------------------------------------------------------------------ routes
+
+    @Test
+    void bothEntriesWalkToThePrismaCoreOnceTheDoorsAreSolved() {
+        assertTrue(reachLava.size() > 40_000, "the walkable network is suspiciously small: " + reachLava.size());
+        assertTrue(reached(reachLava, LabyrinthLayout.PRISMACORE), "Prisma Core arena is not reachable from the Lava entry");
+        assertTrue(reached(reachWater, LabyrinthLayout.PRISMACORE), "Prisma Core arena is not reachable from the Waterworks entry");
+        assertTrue(reached(reachLava, LabyrinthLayout.WATER_ENTRY), "the two entries should be one network");
+        assertTrue(reached(reachLava, LabyrinthLayout.SKY_PLAZA), "the Sky plaza is not reachable");
         for (Room r : layout.rooms()) {
-            assertTrue(standable(r.doorFront()[0], r.doorFront()[1], r.doorFront()[2]), "room door front not standable: " + r);
-            assertTrue(reached(r.doorFront()), "cannot walk to the " + r.kind() + " room of " + r.zone());
+            assertTrue(standable(r.doorFront()[0], r.doorFront()[1], r.doorFront()[2], false), "room door front not standable: " + r);
+            assertTrue(reached(reachLava, r.doorFront()), "cannot walk to the " + r.kind() + " room of " + r.zone());
+        }
+        // every zone's islands, halls and landings are on the network
+        for (Module m : layout.modules()) {
+            if (m.kind().equals("bridge") || m.kind().equals("corridor") || m.kind().equals("gate")) continue;
+            boolean any = layout.spawnAnchors().stream().anyMatch(a -> a.room().equals(m.name()) && reached(reachLava, new int[]{a.x(), a.y(), a.z()}));
+            if (m.zone() != LabyrinthZone.CORE && !m.kind().equals("room")) assertTrue(any, "no walkable anchor in " + m.name());
         }
     }
 
     @Test
-    void entryLandingsHaveFloorAndHeadroom() {
-        for (int[] p : new int[][]{LabyrinthLayout.LAVA_ENTRY, LabyrinthLayout.WATER_ENTRY, LabyrinthLayout.PRISMACORE}) {
-            assertTrue(standable(p[0], p[1], p[2]), "no landing at " + p[0] + "," + p[1] + "," + p[2]);
+    void theDoorsReallyGateTheWay() {
+        Set<Long> lava = walk(LabyrinthLayout.LAVA_ENTRY, true), water = walk(LabyrinthLayout.WATER_ENTRY, true);
+        assertFalse(reached(lava, LabyrinthLayout.PRISMACORE), "the Lava statue door must hold the way to the core");
+        assertFalse(reached(water, LabyrinthLayout.PRISMACORE), "the Waterworks statue door must hold the way to the core");
+        assertFalse(reached(lava, LabyrinthLayout.SKY_PLAZA));
+        assertFalse(reached(water, LabyrinthLayout.SKY_PLAZA));
+        assertTrue(lava.size() > 2000 && water.size() > 2000, "the entry zones themselves stay open: " + lava.size() + ", " + water.size());
+        // from the Sky plaza, the Dream gate, the two Dream sub-zone doors and the Terrarium door hold too
+        Set<Long> sky = walk(LabyrinthLayout.SKY_PLAZA, true);
+        assertTrue(reached(sky, LabyrinthLayout.PRISMACORE), "core is open from the sky (its Harmonizers are the finale, not a door)");
+        assertFalse(sky.contains(key(-240, 93, 10)) || reached(sky, anchorIn("dream_central")), "the 2-projector door must hold Dream Land");
+        assertFalse(reached(sky, anchorIn("terrarium_dome")), "the four-pipe building's door must hold the Terrarium");
+        Set<Long> central = walk(anchorIn("dream_central"), true);
+        assertFalse(reached(central, anchorIn("dream_north")), "the 4-projector door must hold Dream Land north");
+        assertFalse(reached(central, anchorIn("dream_west")), "the 4-projector door must hold Dream Land west");
+        Set<Long> west = walk(anchorIn("dream_west"), true);
+        assertFalse(reached(west, anchorIn("water_hub")), "the Shadow plort door must hold shortcut 6");
+        assertTrue(reached(reachLava, anchorIn("dream_west")) && reached(reachLava, anchorIn("water_hub")));
+    }
+
+    static int[] anchorIn(String room) {
+        SpawnAnchor a = layout.spawnAnchors().stream().filter(x -> x.room().equals(room)).findFirst().orElseThrow(() -> new AssertionError("no anchor in " + room));
+        return new int[]{a.x(), a.y(), a.z()};
+    }
+
+    @Test
+    void entryHallsHaveTheirLandmarks() {
+        for (int[] p : new int[][]{LabyrinthLayout.LAVA_ENTRY, LabyrinthLayout.WATER_ENTRY, LabyrinthLayout.PRISMACORE, LabyrinthLayout.SKY_PLAZA}) {
+            assertTrue(standable(p[0], p[1], p[2], false), "no landing at " + p[0] + "," + p[1] + "," + p[2]);
             assertTrue(pass(s.at(p[0], p[1] + 2, p[2])), "landing lacks a third block of headroom");
         }
-        assertEquals(Mat.STEEL, s.at(-288, 71, 8), "Ember arrival should be the steel bridge over the lava river");
-        assertEquals(Mat.LAVA, s.at(-288 + 3, 70, 8 + 8), "the lava river runs under the arrival bridge");
+        // Ember arrival: a stone bridge over a lava river fed by lava falls
+        int lava = 0, fall = 0, water = 0;
+        for (int dx = -14; dx <= 14; dx++) for (int dz = -14; dz <= 14; dz++) for (int y = 60; y < 95; y++) {
+            Mat m = s.at(300 + dx, y, 240 + dz);
+            if (m == Mat.LAVA) lava++;
+            if (m == Mat.FALL_LAVA) fall++;
+            Mat w = s.at(-140 + dx, y, 450 + dz);
+            if (w == Mat.WATER) water++;
+        }
+        assertTrue(lava > 100 && fall > 10, "Lava arrival hall needs its lava river and falls: " + lava + " / " + fall);
+        assertTrue(water > 50, "Waterworks arrival hall needs its pool: " + water);
+        assertEquals(Mat.LAVA, s.at(302, 69, 240), "lava river under the arrival bridge");
     }
+
+    // ------------------------------------------------------------------ spawn anchors (L2 API)
+
+    @Test
+    void spawnAnchorsHaveFloorHeadroomAndTheirZonesSpecies() {
+        List<SpawnAnchor> all = layout.spawnAnchors();
+        assertTrue(all.size() >= 40, "anchors: " + all.size());
+        for (LabyrinthZone z : LabyrinthZone.values()) {
+            if (z == LabyrinthZone.CORE) { assertTrue(layout.spawnAnchors(z).isEmpty(), "no natural spawns in the Prisma Core"); continue; }
+            assertTrue(layout.spawnAnchors(z).size() >= 4, z + " anchors: " + layout.spawnAnchors(z).size());
+        }
+        for (SpawnAnchor a : all) {
+            Mat below = s.at(a.x(), a.y() - 1, a.z());
+            assertTrue(below != null && below.supports(), "anchor floor " + a);
+            assertTrue(pass(s.at(a.x(), a.y(), a.z())) && pass(s.at(a.x(), a.y() + 1, a.z())), "anchor needs 2 blocks of air " + a);
+            assertEquals(a.zone(), LabyrinthZone.at(a.x(), a.z()));
+            assertEquals(a.zone().speciesFor(a.subzone()), a.species());
+            assertFalse(a.species().isEmpty(), "anchor without species " + a);
+            assertTrue(reached(reachLava, new int[]{a.x(), a.y(), a.z()}), "anchor off the walkable network " + a);
+            if (a.species().contains("sloomber"))
+                assertTrue(a.subzone() == LabyrinthZone.Subzone.DREAM_NORTH || a.subzone() == LabyrinthZone.Subzone.DREAM_WEST, "Sloomber only in Dream north / west");
+        }
+        assertTrue(all.stream().anyMatch(SpawnAnchor::nearLava), "some Lava anchors must be by lava (Fire)");
+        assertTrue(all.stream().anyMatch(SpawnAnchor::nearWater), "some anchors must be by water (Puddle)");
+        assertTrue(all.stream().anyMatch(a -> a.subzone() == LabyrinthZone.Subzone.DREAM_CENTRAL && !a.species().contains("sloomber")));
+        // the query a spawner uses
+        assertFalse(layout.spawnAnchorsNear(0, 81, 20, 0, 48).isEmpty());
+        assertTrue(layout.spawnAnchorsNear(0, 81, 20, 16, 48).stream().allMatch(a -> a.distanceSq(0, 81, 20) >= 256));
+    }
+
+    // ------------------------------------------------------------------ nothing floats
+
+    /**
+     * #77's grounded scan, adapted to a place where everything floats on purpose: within each module's window (plus a
+     * margin), every block must belong to a connected piece of at least 40 blocks or touch the window edge. Small
+     * loose groups are debris hanging in the air (a lamp past its post, a leaf puff off its island).
+     */
+    @Test
+    void nothingHangsLooseInTheAir() {
+        List<String> bad = new ArrayList<>();
+        int checked = 0;
+        for (Module m : layout.modules()) {
+            int pad = 4;
+            int x0 = m.x0() - pad, x1 = m.x1() + pad, z0 = m.z0() - pad, z1 = m.z1() + pad, y0 = Math.max(0, m.y0() - 18), y1 = Math.min(LabyrinthLayout.HEIGHT - 1, m.y1() + 18);
+            int w = x1 - x0 + 1, d = z1 - z0 + 1, h = y1 - y0 + 1;
+            BitSet filled = new BitSet(w * d * h), seen = new BitSet(w * d * h);
+            for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) {
+                Mat mat = s.at(x, y, z);
+                if (mat == null || mat == Mat.CLOUD || mat == Mat.AIR) continue;
+                filled.set(((y - y0) * d + (z - z0)) * w + (x - x0));
+            }
+            ArrayDeque<Integer> q = new ArrayDeque<>();
+            for (int i = filled.nextSetBit(0); i >= 0; i = filled.nextSetBit(i + 1)) {
+                if (seen.get(i)) continue;
+                int size = 0;
+                boolean edge = false;
+                Map<String, Integer> mats = new TreeMap<>();
+                q.add(i);
+                seen.set(i);
+                while (!q.isEmpty()) {
+                    int c = q.poll();
+                    size++;
+                    int cx = c % w, cz = (c / w) % d, cy = c / (w * d);
+                    if (cx == 0 || cz == 0 || cy == 0 || cx == w - 1 || cz == d - 1 || cy == h - 1) edge = true;
+                    if (mats.size() < 6) mats.merge(s.at(x0 + cx, y0 + cy, z0 + cz).name(), 1, Integer::sum);
+                    int[] nb = {cx > 0 ? c - 1 : -1, cx < w - 1 ? c + 1 : -1, cz > 0 ? c - w : -1, cz < d - 1 ? c + w : -1,
+                            cy > 0 ? c - w * d : -1, cy < h - 1 ? c + w * d : -1};
+                    for (int n : nb) if (n >= 0 && filled.get(n) && !seen.get(n)) { seen.set(n); q.add(n); }
+                }
+                checked++;
+                if (!edge && size < 40 && bad.size() < 15)
+                    bad.add(m.name() + " @" + (x0 + i % w) + "," + (y0 + i / (w * d)) + "," + (z0 + (i / w) % d) + " size " + size + " " + mats);
+            }
+        }
+        System.out.println("[labyrinth] grounded scan: " + checked + " connected pieces checked, " + bad.size() + " loose");
+        assertTrue(bad.isEmpty(), "loose blocks: " + bad);
+    }
+
+    // ------------------------------------------------------------------ vegetation (a little, spec 4.1-4.5)
+
+    @Test
+    void eachZoneGrowsALittleAndTheCoreNone() {
+        Map<LabyrinthZone, Map<Mat, Integer>> found = new java.util.EnumMap<>(LabyrinthZone.class);
+        Map<LabyrinthZone, Integer> stone = new java.util.EnumMap<>(LabyrinthZone.class);
+        Map<Mat, int[]> example = new java.util.EnumMap<>(Mat.class);
+        for (Module m : layout.modules()) {
+            if (m.kind().equals("gate")) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                Mat mat = s.at(x, y, z);
+                if (mat == null) continue;
+                if (mat == Mat.PALE || mat == Mat.BRICK) {
+                    // exposed stone faces only, as the eye sees them
+                    if (s.at(x, y + 1, z) == null) stone.merge(m.zone(), 1, Integer::sum);
+                    continue;
+                }
+                boolean veg = mat.plant() || mat == Mat.MOSS_CARPET || mat == Mat.BLACK_CRYSTAL || mat == Mat.CYPRESS;
+                if (!veg) continue;
+                found.computeIfAbsent(m.zone(), k -> new java.util.EnumMap<>(Mat.class)).merge(mat, 1, Integer::sum);
+                example.putIfAbsent(mat, new int[]{x, y, z});
+            }
+        }
+        System.out.println("[labyrinth] vegetation " + found + " exposed stone " + stone);
+        for (var e : example.entrySet()) System.out.println("[labyrinth] e.g. " + e.getKey() + " at " + java.util.Arrays.toString(e.getValue()));
+        assertTrue(found.getOrDefault(LabyrinthZone.CORE, Map.of()).isEmpty(), "the Prisma Core stays bare");
+        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.FLAME_GRASS), "flame grass by the lava");
+        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.BLACK_CRYSTAL), "black crystals by the lava");
+        assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.LILY_0),
+                "coral and big lily pads in the Waterworks");
+        assertTrue(found.get(LabyrinthZone.SKY).containsKey(Mat.CYPRESS), "a cypress on the big Sky island");
+        assertTrue(found.get(LabyrinthZone.DREAM).keySet().stream().anyMatch(k -> k.name().startsWith("VINE")), "wisteria in Dream Land");
+        assertTrue(found.get(LabyrinthZone.TERRARIUM).containsKey(Mat.BLUE_FLOWER), "blue flowers in the Terrarium");
+        // "a little": no zone's plants outnumber a quarter of its exposed stone
+        for (var e : found.entrySet()) {
+            int plants = e.getValue().values().stream().mapToInt(Integer::intValue).sum();
+            assertTrue(plants < 0.25 * stone.getOrDefault(e.getKey(), 1), e.getKey() + " is overgrown: " + plants + " plants on " + stone.get(e.getKey()));
+        }
+    }
+
+    // ------------------------------------------------------------------ the Prisma Core, moved north
 
     @Test
     void coreHallIsFortyEightAcrossAndAboutFiftyHigh() {
+        int cx = LabyrinthLayout.CX, cz = LabyrinthLayout.CZ;
         int top = 60;
-        while (s.at(8, top, 8) == null || s.at(8, top, 8) == Mat.CHAIN || s.at(8, top, 8) == Mat.LIGHT && top < 95
-                || s.at(8, top, 8) == Mat.STEEL && top < 95) top++;
+        while (s.at(cx, top, cz) == null || s.at(cx, top, cz) == Mat.CHAIN || s.at(cx, top, cz) == Mat.LIGHT && top < 95
+                || s.at(cx, top, cz) == Mat.BRICK && top < 95) top++;   // the hanging lamp and its secondary-tone collar
         assertTrue(top >= 108 && top <= 112, "core crown should be ~Y109, was " + top);
-        // radius along the four axes and the diagonals at a height free of niches and doors
         for (int[] d : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
             int r = 0;
-            while (s.at(8 + d[0] * (r + 1), 76, 8 + d[1] * (r + 1)) == null) r++;
+            while (s.at(cx + d[0] * (r + 1), 76, cz + d[1] * (r + 1)) == null) r++;
             assertTrue(r >= 22 && r <= 24, "core inner radius along " + d[0] + "," + d[1] + " was " + r);
         }
-        // the 15x15 tarr spawn square of the purification battle is flat floor with air above
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
-            assertTrue(s.at(8 + dx, 59, 8 + dz) != null && s.at(8 + dx, 59, 8 + dz).stopsBeam(), "arena floor hole at " + dx + "," + dz);
-            assertNull(s.at(8 + dx, 60, 8 + dz), "arena clutter at " + dx + "," + dz);
-        }
-    }
-
-    @Test
-    void corridorsAreSixToTenWideAndTenToEighteenHigh() {
-        for (Zone z : Zone.values()) {
-            LabyrinthLayout.Frame f = z.frame();
-            int u = 241, x = f.x(u, 0), zz = f.z(u, 0), F = z.floor;
-            int h = 0;
-            while (s.at(x, F + 1 + h, zz) == null || s.at(x, F + 1 + h, zz).passable()) h++;
-            assertTrue(h >= 10 && h <= 18, z + " gallery height " + h);
-            int w = 1;
-            for (int v = 1; v <= 8 && s.at(f.x(u, v), F + 5, f.z(u, v)) == null; v++) w++;
-            for (int v = -1; v >= -8 && s.at(f.x(u, v), F + 5, f.z(u, v)) == null; v--) w++;
-            assertTrue(w >= 6 && w <= 10, z + " gallery width " + w);
-            // the hub hall is about 30 high
-            int[] c = z.hubXZ();
-            int hh = 0;
-            int hx = c[0] + (z == Zone.TERRARIUM ? 10 * f.px : 0), hz = c[1] + (z == Zone.TERRARIUM ? 10 * f.pz : 0);
-            int y = F + 1;
-            while (y < F + 40 && (s.at(hx + 6 * f.px, y, hz + 6 * f.pz) == null || s.at(hx + 6 * f.px, y, hz + 6 * f.pz).passable()
-                    || s.at(hx + 6 * f.px, y, hz + 6 * f.pz) == Mat.CHERRY)) { y++; hh++; }
-            assertTrue(hh >= 18 && hh <= 34, z + " hub height " + hh);
+            assertTrue(s.at(cx + dx, 59, cz + dz) != null && s.at(cx + dx, 59, cz + dz).stopsBeam(), "arena floor hole at " + dx + "," + dz);
+            assertNull(s.at(cx + dx, 60, cz + dz), "arena clutter at " + dx + "," + dz);
         }
     }
 
     @Test
     void fiveHarmonizersStandInNichesWithRoomForTwoTallModels() {
         Set<String> colors = new HashSet<>();
+        int cx = LabyrinthLayout.CX, cz = LabyrinthLayout.CZ;
         for (Mech m : layout.mechs()) {
             if (m.kind() != MechKind.HARMONIZER) continue;
             colors.add(m.id());
             assertEquals(Mat.PALE, s.at(m.x(), m.y() - 1, m.z()), "Harmonizer pedestal");
             for (int dy = 0; dy <= 3; dy++) assertNull(s.at(m.x(), m.y() + dy, m.z()), "Harmonizer needs headroom");
-            assertTrue(reached(new int[]{m.x() + Integer.signum(8 - m.x()), 60, m.z() + Integer.signum(8 - m.z())})
-                    || reached(new int[]{m.x() + 2 * Integer.signum(8 - m.x()), 60, m.z() + 2 * Integer.signum(8 - m.z())}),
+            assertTrue(reached(reachLava, new int[]{m.x() + Integer.signum(cx - m.x()), 60, m.z() + Integer.signum(cz - m.z())})
+                    || reached(reachLava, new int[]{m.x() + 2 * Integer.signum(cx - m.x()), 60, m.z() + 2 * Integer.signum(cz - m.z())}),
                     "cannot walk up to the " + m.id() + " Harmonizer");
         }
         assertEquals(Set.of("gold", "blue", "red", "violet", "emerald"), colors);
         assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.CONSOLE).count());
     }
 
+    // ------------------------------------------------------------------ puzzles
+
     @Test
     void beamPuzzlesAreUnsolvedAtFirstAndSolvableByTurningTheProjectors() {
         Map<String, List<Mech>> byGate = new HashMap<>();
         for (Mech m : layout.mechs()) {
-            if (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB || m.kind() == MechKind.PLORT_DOOR)
-                byGate.computeIfAbsent(m.id(), k -> new java.util.ArrayList<>()).add(m);
+            if (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB)
+                byGate.computeIfAbsent(m.id(), k -> new ArrayList<>()).add(m);
         }
-        assertEquals(Set.of(LabyrinthLayout.SKY_BEAM_GATE, LabyrinthLayout.TERRARIUM_BEAM_GATE), byGate.keySet());
+        assertEquals(Set.of(LabyrinthLayout.SKY_BEAM_GATE, LabyrinthLayout.TERRARIUM_BEAM_GATE, LabyrinthLayout.DREAM_NORTH_GATE, LabyrinthLayout.DREAM_WEST_GATE),
+                byGate.keySet());
+        Map<String, Integer> projectors = Map.of(LabyrinthLayout.SKY_BEAM_GATE, 2, LabyrinthLayout.TERRARIUM_BEAM_GATE, 3,
+                LabyrinthLayout.DREAM_NORTH_GATE, 4, LabyrinthLayout.DREAM_WEST_GATE, 4);
         for (var e : byGate.entrySet()) {
             List<Mech> ms = e.getValue();
-            assertEquals(1, ms.stream().filter(m -> m.kind() == MechKind.PLORT_DOOR).count(), "one 3 x 3 plort door slab for " + e.getKey());
+            assertEquals(projectors.get(e.getKey()), (int) ms.stream().filter(m -> m.kind() == MechKind.PROJECTOR).count(), e.getKey() + " projectors (spec 3)");
+            assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_DOOR && m.id().equals(e.getKey())).count(), "one 3 x 3 door for " + e.getKey());
             assertFalse(trace(ms, false), e.getKey() + " must not start solved");
             assertTrue(trace(ms, true), e.getKey() + " beam cannot reach its orb when solved");
-            for (Mech m : ms) for (int dy = 1; dy <= 2; dy++)
-                if (m.kind() != MechKind.PLORT_DOOR) assertNull(s.at(m.x(), m.y() + dy, m.z()), "beam device needs headroom for its 2-tall model");
+            for (Mech m : ms) {
+                assertTrue(s.at(m.x(), m.y() - 1, m.z()) != null && s.at(m.x(), m.y() - 1, m.z()).supports(), "beam device needs a floor " + m);
+                for (int dy = 0; dy <= 2; dy++) assertNull(s.at(m.x(), m.y() + dy, m.z()), "beam device needs room for its 2-tall model " + m);
+            }
         }
     }
 
@@ -200,11 +449,40 @@ class LabyrinthLayoutTest {
     }
 
     @Test
+    void statueDoorsAskForTheSpecsSpecies() {
+        Map<String, List<String>> want = Map.of(
+                LabyrinthLayout.LAVA_STATUE_GATE, List.of("boom", "rock", "rock", "rock"),
+                LabyrinthLayout.WATER_STATUE_GATE, List.of("angler", "puddle", "tabby"));
+        for (var e : want.entrySet()) {
+            List<Mech> st = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().equals(e.getKey())).toList();
+            assertEquals(e.getValue(), st.stream().map(m -> m.data().split("\\|")[0]).sorted().toList(), e.getKey());
+            Set<String> parts = new HashSet<>();
+            for (Mech m : st) {
+                String[] d = m.data().split("\\|");
+                parts.add(d[1]);
+                assertEquals(st.size(), d[2].split(",").length, "every statue lists all its door's parts");
+                assertNotNull(s.at(m.x(), m.y() - 1, m.z()), "statue pedestal");
+                assertNull(s.at(m.x(), m.y(), m.z()), "statue cell is free for the block");
+                assertTrue(reached(reachLava, new int[]{m.x() + m.facing().dx, m.y() - 1, m.z() + m.facing().dz})
+                        || reached(reachLava, new int[]{m.x() + 2 * m.facing().dx, m.y() - 1, m.z() + 2 * m.facing().dz}), "cannot walk up to statue " + m);
+            }
+            assertEquals(st.size(), parts.size(), "part ids are unique per door");
+            assertEquals(1, layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_DOOR && m.id().equals(e.getKey())).count());
+        }
+        List<Mech> sundial = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR).toList();
+        assertTrue(sundial.size() >= 13, "shadow door cells: " + sundial.size());
+        for (Mech m : sundial) {
+            assertEquals(LabyrinthLayout.DREAM_SUNDIAL, m.id());
+            assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
+            assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
+        }
+    }
+
+    @Test
     void vaultDoorwaysAreFilledByTheirMechanism() {
         Map<RoomKind, MechKind> fill = new EnumMap<>(RoomKind.class);
         fill.put(RoomKind.UNSTABLE_VAULT, MechKind.UNSTABLE_WALL);
         fill.put(RoomKind.GATE_VAULT, MechKind.STABILIZING_GATE);
-        fill.put(RoomKind.SUNDIAL_VAULT, MechKind.SUNDIAL_DOOR);
         for (Room r : layout.rooms()) {
             MechKind k = fill.get(r.kind());
             if (k == null) continue;
@@ -212,59 +490,118 @@ class LabyrinthLayoutTest {
             assertTrue(n >= 13 && n <= 64, r.kind() + " doorway blocks: " + n);
             for (Mech m : layout.mechs()) if (m.kind() == k) assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }
-        assertTrue(layout.mechs().stream().filter(m -> m.kind() == MechKind.TREASURE_POD).count() >= 20);
+        assertTrue(layout.mechs().stream().filter(m -> m.kind() == MechKind.TREASURE_POD).count() >= 12);
+    }
+
+    // ------------------------------------------------------------------ cloud sea, sky colours, arch gates
+
+    @Test
+    void theCloudSeaLiesBetweenY26And30AndNeverCatchesAFall() {
+        for (int x = -480; x <= 440; x += 37) for (int z = -350; z <= 480; z += 41) {
+            for (int y = 0; y < 34; y++) {
+                Mat m = s.at(x, y, z);
+                if (m == Mat.CLOUD) {
+                    assertTrue(y >= 26 && y <= 30, "cloud outside Y26-30 at " + y);
+                    continue;
+                }
+                if (Math.hypot(x - LabyrinthLayout.CX, z - LabyrinthLayout.CZ) < 37) continue;   // the core's keel hangs into the clouds
+                assertNull(m, "solid block below the safe line at " + x + "," + y + "," + z + ": " + m);
+            }
+        }
+        int clouds = 0;
+        for (int x = 0; x < 64; x++) for (int z = 0; z < 64; z++) if (layout.column(1000 + x, 1000 + z)[28] == Mat.CLOUD) clouds++;
+        assertTrue(clouds > 1000, "the cloud sea goes on beyond the labyrinth: " + clouds);
     }
 
     @Test
-    void theCloudSeaNeverCatchesAFall() {
-        for (int x = -400; x <= 400; x += 37) for (int z = -400; z <= 400; z += 41) {
-            for (int y = 0; y < 34; y++) {
-                Mat m = s.at(x, y, z);
-                if (m == Mat.CLOUD) continue;
-                double r = Math.hypot(x - 8, z - 8);
-                if (r < 37) continue;   // the core's keel hangs into the clouds on purpose
-                final int fx = x, fz = z;
-                assertTrue(m == null || layout.fragments().stream().anyMatch(f -> Math.hypot(f[0] - fx, f[2] - fz) < f[3] + 3),
-                        "solid block below the safe line at " + x + "," + y + "," + z + ": " + m);
-            }
+    void eachZoneHasItsOwnSkyColour() {
+        Set<Integer> seen = new HashSet<>();
+        for (LabyrinthZone z : LabyrinthZone.values()) seen.add(z.fogRgb);
+        assertEquals(6, seen.size());
+        for (LabyrinthZone z : LabyrinthZone.values()) {
+            if (z == LabyrinthZone.CORE) continue;
+            // deep inside each body (away from neighbours' fade) the colour is the zone's own
+            float[] c = LabyrinthZone.fogRgbAt(z == LabyrinthZone.SKY ? 10 : z.centreX(), z == LabyrinthZone.SKY ? 15 : z.centreZ(), 0F);
+            float[] w = z.fogRgbF();
+            for (int k = 0; k < 3; k++) assertEquals(w[k], c[k], 0.12F, z + " fog channel " + k);
         }
-        assertTrue(layout.column(1000, 1000)[28] == Mat.CLOUD || layout.column(1000, 1000)[28] == null);
+        float[] a = LabyrinthZone.fogRgbAt(LabyrinthZone.CORE.centreX(), LabyrinthZone.CORE.centreZ(), 0F);
+        float[] b = LabyrinthZone.fogRgbAt(LabyrinthZone.CORE.centreX(), LabyrinthZone.CORE.centreZ(), 0.4F);
+        assertTrue(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 0.1F, "the core's rainbow cycles");
+        // crossing from the sky into the lava depths blends instead of snapping
+        float prev = LabyrinthZone.fogRgbAt(100, 20, 0F)[2];
+        for (int x = 101; x <= 220; x++) {
+            float cur = LabyrinthZone.fogRgbAt(x, 20, 0F)[2];
+            assertTrue(Math.abs(cur - prev) < 0.05F, "fog jumps at x=" + x);
+            prev = cur;
+        }
     }
 
-    /** Not an assertion: writes top-down and section previews to build/labyrinth_preview for a quick look. */
+    @Test
+    void bridgesCarryTempleGates() {
+        assertTrue(layout.bridgeGates().size() >= 6, "gates: " + layout.bridgeGates().size());
+        for (LabyrinthLayout.BridgeGate g : layout.bridgeGates())
+            assertTrue(standable(g.x(), g.y(), g.z(), false), "a gate must stand on its bridge deck " + g);
+    }
+
+    // ------------------------------------------------------------------ preview
+
+    /** Not an assertion: writes the top-down plan (zones outlined, routes, entries) to build/labyrinth_preview. */
     @Test
     void writePreviews() throws Exception {
         File dir = new File("build/labyrinth_preview");
         dir.mkdirs();
-        int lo = -336, hi = 352, n = hi - lo;
+        int scale = 1;
+        int w = (X_MAX - X_MIN) * scale, h = (Z_MAX - Z_MIN) * scale;
         LabyrinthLayout.Sampler s = new LabyrinthLayout.Sampler(layout);
-        BufferedImage top = new BufferedImage(n, n, BufferedImage.TYPE_INT_RGB);
-        for (int x = lo; x < hi; x++) for (int z = lo; z < hi; z++) {
-            if ((x & 15) == 0 && z == lo) s.clear();
-            int rgb = 0x2a2440;
-            for (int y = 140; y >= 0; y--) {
-                Mat m = s.at(x, y, z);
-                if (m == null) continue;
-                rgb = shade(color(m), 0.55 + 0.45 * Math.min(1, Math.max(0, (y - 25) / 90.0)));
-                break;
+        BufferedImage top = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        for (int x = X_MIN; x < X_MAX; x++) {
+            if ((x & 15) == 0) s.clear();
+            for (int z = Z_MIN; z < Z_MAX; z++) {
+                int rgb = 0x2a2440;
+                for (int y = 150; y >= 0; y--) {
+                    Mat m = s.at(x, y, z);
+                    if (m == null) continue;
+                    rgb = m == Mat.CLOUD ? 0x524a68 : shade(color(m), 0.5 + 0.5 * Math.min(1, Math.max(0, (y - 30) / 80.0)));
+                    break;
+                }
+                top.setRGB(x - X_MIN, z - Z_MIN, rgb);
             }
-            top.setRGB(x - lo, z - lo, rgb);
         }
         s.clear();
-        ImageIO.write(top, "png", new File(dir, "top.png"));
-        for (int axis = 0; axis < 2; axis++) {
-            BufferedImage sec = new BufferedImage(n, 120, BufferedImage.TYPE_INT_RGB);
-            for (int t = lo; t < hi; t++) for (int y = 20; y < 140; y++) {
-                Mat m = axis == 0 ? s.at(t, y, 8) : s.at(8, y, t);
-                sec.setRGB(t - lo, 139 - y, m == null ? 0x2a2440 : color(m));
-            }
-            ImageIO.write(sec, "png", new File(dir, axis == 0 ? "section_x.png" : "section_z.png"));
+        Graphics2D g = top.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setStroke(new BasicStroke(2f));
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
+        for (LabyrinthZone z : LabyrinthZone.values()) {
+            g.setColor(new Color(z.fogRgb).brighter());
+            g.drawRect(z.x0 - X_MIN, z.z0 - Z_MIN, z.x1 - z.x0, z.z1 - z.z0);
+            g.drawString(z.name(), z.x0 - X_MIN + 6, z.z0 - Z_MIN + 18);
         }
+        g.setColor(Color.WHITE);
+        for (int[] p : new int[][]{LabyrinthLayout.LAVA_ENTRY, LabyrinthLayout.WATER_ENTRY, LabyrinthLayout.PRISMACORE, LabyrinthLayout.SKY_PLAZA}) {
+            g.fillOval(p[0] - X_MIN - 5, p[2] - Z_MIN - 5, 10, 10);
+        }
+        g.drawString("1 Ember", LabyrinthLayout.LAVA_ENTRY[0] - X_MIN + 8, LabyrinthLayout.LAVA_ENTRY[2] - Z_MIN + 26);
+        g.drawString("2 Starlight", LabyrinthLayout.WATER_ENTRY[0] - X_MIN + 8, LabyrinthLayout.WATER_ENTRY[2] - Z_MIN + 26);
+        g.setColor(new Color(255, 220, 120));
+        for (SpawnAnchor a : layout.spawnAnchors()) g.fillRect(a.x() - X_MIN - 1, a.z() - Z_MIN - 1, 3, 3);
+        g.setColor(new Color(120, 255, 200));
+        for (Mech m : layout.mechs()) if (m.kind() == MechKind.PLORT_DOOR || m.kind() == MechKind.SUNDIAL_DOOR) g.fillRect(m.x() - X_MIN - 2, m.z() - Z_MIN - 2, 5, 5);
+        g.dispose();
+        ImageIO.write(top, "png", new File(dir, "top.png"));
+        // north-south section through the sky plaza and the core
+        BufferedImage sec = new BufferedImage(Z_MAX - Z_MIN, 120, BufferedImage.TYPE_INT_RGB);
+        for (int t = Z_MIN; t < Z_MAX; t++) for (int y = 20; y < 140; y++) {
+            Mat m = s.at(0, y, t);
+            sec.setRGB(t - Z_MIN, 139 - y, m == null ? 0x2a2440 : color(m));
+        }
+        ImageIO.write(sec, "png", new File(dir, "section_z.png"));
     }
 
     static int shade(int rgb, double f) {
         int r = (int) (((rgb >> 16) & 255) * f), g = (int) (((rgb >> 8) & 255) * f), b = (int) ((rgb & 255) * f);
-        return (r << 16) | (g << 8) | b;
+        return (Math.min(255, r) << 16) | (Math.min(255, g) << 8) | Math.min(255, b);
     }
 
     static int color(Mat m) {
@@ -273,10 +610,11 @@ class LabyrinthLayoutTest {
         return switch (m) {
             case BRICK -> 0x696f7a; case DARK -> 0x383c45; case PALE -> 0xa1a5b0; case GILDED -> 0xc8a848;
             case BRONZE -> 0x705144; case STEEL -> 0x556a71; case CLOUD -> 0xf2c4e0; case GLASS -> 0xbfe6ee;
-            case LIGHT, LIGHT_WARM, LIGHT_GREEN -> 0xfff2b0; case WATER, FALL_WATER -> 0x3f76e4; case LAVA, FALL_LAVA -> 0xff6a00;
+            case LIGHT, LIGHT_WARM, LIGHT_GREEN, SEA_LANTERN -> 0xfff2b0; case WATER, FALL_WATER -> 0x3f76e4; case LAVA, FALL_LAVA -> 0xff6a00;
             case MOSS, MOSS_CARPET, LEAVES, FLOWER_LEAVES, SHORT_GRASS, FERN -> 0x5d8a3a; case RAINBOW_GRASS -> 0x319a94;
             case CHERRY, PETALS -> 0xf0a0c8; case AMETHYST, AMETHYST_CLUSTER -> 0x9a5cc6; case EMBER_DARK, EMBER_ROCK, BASALT -> 0x3a2a30;
-            case LOG -> 0x6b5232;
+            case LOG -> 0x6b5232; case NETHER_BRICK -> 0x4a2228; case MAGMA -> 0x9a3a10; case PURPUR -> 0xa97ca9; case CALCITE -> 0xdedbd5;
+            case QUARTZ -> 0xece4d8; case MOSSY_BRICK -> 0x6e7a5c; case PRISMARINE -> 0x5fa390; case DARK_PRISMARINE -> 0x335b4c;
             default -> 0x888888;
         };
     }

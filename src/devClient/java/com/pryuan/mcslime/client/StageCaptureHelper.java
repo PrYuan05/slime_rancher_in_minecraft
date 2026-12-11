@@ -62,8 +62,8 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE)
-                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE)
+                    || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
         }
@@ -155,7 +155,7 @@ public final class StageCaptureHelper {
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
-                    || "route_a_m4".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
+                    || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
                     || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE)
                     || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE)
                     || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE)
@@ -384,7 +384,7 @@ public final class StageCaptureHelper {
             tickStageRouteAM2(mc, server, t);        // terrain session: route A M2 (MCSLIME_CAPTURE_STAGE=route_a_m2)
         } else if ("route_a_m3".equals(CAPTURE_STAGE)) {
             tickStageRouteAM3(mc, server, t);        // terrain session: route A M3 (MCSLIME_CAPTURE_STAGE=route_a_m3)
-        } else if ("route_a_m4".equals(CAPTURE_STAGE)) {
+        } else if ("route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE)) {
             tickStageRouteAM4(mc, server, t);        // terrain session: route A M4 Grey Labyrinth (MCSLIME_CAPTURE_STAGE=route_a_m4)
         } else if ("archkit_samples".equals(CAPTURE_STAGE)) {
             tickStageArchkit(mc, server, t);         // terrain session: architecture spec samples (MCSLIME_CAPTURE_STAGE=archkit_samples)
@@ -5918,28 +5918,11 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[AW] planned {} shots in {} ms", AW_SHOTS.size(), System.currentTimeMillis() - t0);
             return;
         }
-        for (var zn : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.values()) {
-            var f = zn.frame();
-            int F = zn.floor;
-            String z = zn.name().toLowerCase(java.util.Locale.ROOT);
-            awShot("lab_" + z + "_corridor", 1, f.x(206, 0) + 0.5, F + 3.6, f.z(206, 0) + 0.5, f.x(240, 0) + 0.5, F + 7, f.z(240, 0) + 0.5);
-            if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.WATER)
-                awShot("lab_water_corridor_wall", 1, f.x(222, -2) + 0.5, F + 5, f.z(222, -2) + 0.5, f.x(224, 9) + 0.5, F + 6, f.z(224, 9) + 0.5);
-            if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.DREAM)
-                awShot("lab_dream_corridor_outside", 1, f.x(212, 26) + 0.5, F + 15, f.z(212, 26) + 0.5, f.x(228, 0) + 0.5, F + 6, f.z(228, 0) + 0.5);
-            if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.TERRARIUM || zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.DREAM) {
-                int sv = zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.TERRARIUM ? -1 : 1;
-                awShot("lab_" + z + "_ecodome", 1, f.x(198, sv * 58) + 0.5, F + 15, f.z(198, sv * 58) + 0.5, f.x(226, sv * 34) + 0.5, F + 5, f.z(226, sv * 34) + 0.5);
-            }
-            for (int u = 35; u < 200; u++) {
-                if (!com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.bridgeGateAt(zn, u)) continue;
-                int H = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.bridgeSurface(zn, u);
-                if (zn == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Zone.LAVA) {
-                    awShot("lab_sky_gate_front", 1, f.x(u - 15, 2) + 0.5, H + 4.6, f.z(u - 15, 2) + 0.5, f.x(u + 2, 0) + 0.5, H + 7, f.z(u + 2, 0) + 0.5);
-                    awShot("lab_sky_gate_side", 1, f.x(u + 2, 26) + 0.5, H + 6, f.z(u + 2, 26) + 0.5, f.x(u + 2, 0) + 0.5, H + 4, f.z(u + 2, 0) + 0.5);
-                }
-                break;
-            }
+        for (var g : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().bridgeGates()) {
+            int fx = -g.front().dx, fz = -g.front().dz;   // along the bridge, away from the gate's front
+            awShot("lab_sky_gate_front", 1, g.x() - fx * 15 + 2.5 * fz, g.y() + 3.6, g.z() - fz * 15 + 2.5 * fx, g.x() + fx * 2 + 0.5, g.y() + 6, g.z() + fz * 2 + 0.5);
+            awShot("lab_sky_gate_side", 1, g.x() + fx * 2 + 26 * fz + 0.5, g.y() + 5, g.z() + fz * 2 + 26 * fx + 0.5, g.x() + fx * 2 + 0.5, g.y() + 3, g.z() + fz * 2 + 0.5);
+            break;
         }
         for (int[] fr : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().fragments()) {
             if (fr.length > 4 && fr[4] == 1) continue;
@@ -6004,6 +5987,18 @@ public final class StageCaptureHelper {
             "sky_beam_room", "lava_hub", "lava_gallery", "waterworks_hub", "dream_hub", "terrarium_inside", "terrarium_outside",
             "waterworks_gate_vault", "dream_sundial_vault", "lava_hub_exterior"};
     private static final int M4_STEP = 380;
+    // Grey Labyrinth L1 skeleton, MCSLIME_CAPTURE_STAGE=labyrinth_l1 (same driver; MCSLIME_M4_SHOTS picks a subset)
+    private static final double[][] L1_SHOTS = {
+            {300.5, 75, 249.5, 180, 12}, {-139.5, 83, 459.5, 180, 12}, {300.5, 74, 150.5, 180, 4}, {-139.5, 81, 380.5, 180, 4},
+            {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16}, {100.5, 86, 20.5, -90, 6}, {45.5, 112, 65.5, 135, 30},
+            {0.5, 104, -24.5, 180, 24}, {0.5, 64, -200.5, 180, 10}, {-195.5, 118, 55.5, 135, 26}, {-255.5, 128, -185.5, 135, 26},
+            {-345.5, 122, 75.5, 135, 26}, {150.5, 85, -68.5, 180, 10}, {245.5, 118, -150.5, 135, 26}, {205.5, 91, -190.5, 90, 6},
+            {-139.5, 101, 75.5, 0, 10}, {0.5, 120, -150.5, 180, 30},
+            {306.5, 66, 26.5, 135, 38}, {-133.5, 80, 455.5, 51, 29}, {28.5, 90, 24.5, 135, -4}};
+    private static final String[] L1_NAMES = {"lava_entry_hall", "water_entry_hall", "lava_corridor", "water_corridor",
+            "lava_hub", "water_hub", "sky_bridge_east", "sky_plaza", "core_approach", "core_hall", "dream_central", "dream_north",
+            "dream_west", "four_pipe_building", "terrarium_outside", "terrarium_inside", "dream_waterworks_shortcut", "core_exterior",
+            "veg_lava_flame_grass", "veg_water_coral_lily", "veg_sky_cypress"};
 
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
@@ -6012,8 +6007,11 @@ public final class StageCaptureHelper {
         });
         if (t < 20) return;
         String sel = System.getenv("MCSLIME_M4_SHOTS");
+        boolean l1 = "labyrinth_l1".equals(CAPTURE_STAGE);
+        double[][] shots = l1 ? L1_SHOTS : M4_SHOTS;
+        String[] names = l1 ? L1_NAMES : M4_NAMES;
         java.util.List<Integer> order = new java.util.ArrayList<>();
-        if (sel == null || sel.isBlank()) for (int k = 0; k < M4_SHOTS.length; k++) order.add(k);
+        if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
         int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
         if (n >= order.size()) {
@@ -6021,8 +6019,8 @@ public final class StageCaptureHelper {
             return;
         }
         final int i = order.get(n);
-        double[] c = M4_SHOTS[i];
-        String name = "route_a_m4_" + String.format("%02d", i + 1) + "_" + M4_NAMES[i];
+        double[] c = shots[i];
+        String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
         if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 260) server.execute(() -> {

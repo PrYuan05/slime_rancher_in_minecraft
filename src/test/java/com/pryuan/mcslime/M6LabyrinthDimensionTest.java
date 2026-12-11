@@ -31,18 +31,19 @@ class M6LabyrinthDimensionTest {
 
     @Test
     void sixLabyrinthSubzonesAreMutuallyExclusiveAndCoverAllHubs() {
-        assertEquals(RainbowIslandBiomes.LABYRINTH_PRISMACORE, LabyrinthBiomeSource.subzoneAtChunk(0, 0, 60));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY, LabyrinthBiomeSource.subzoneAtChunk(0, 0, 110));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY, LabyrinthBiomeSource.subzoneAtChunk(10, 10, 80));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_WATERWORKS, LabyrinthBiomeSource.subzoneAtChunk(0, 18, 80));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS, LabyrinthBiomeSource.subzoneAtChunk(-18, 0, 72));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND, LabyrinthBiomeSource.subzoneAtChunk(20, 0, 88));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_TERRARIUM, LabyrinthBiomeSource.subzoneAtChunk(0, -20, 84));
+        // Grey Labyrinth L1 layout: Sky centre, Prismacore north, Lava east, Waterworks south,
+        // Dream west, Terrarium north-east (chunk centres = cx*16+8, cz*16+8).
+        assertEquals(RainbowIslandBiomes.LABYRINTH_PRISMACORE, LabyrinthBiomeSource.subzoneAtChunk(0, -14, 60));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY, LabyrinthBiomeSource.subzoneAtChunk(0, 1, 80));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS, LabyrinthBiomeSource.subzoneAtChunk(18, 2, 61));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_WATERWORKS, LabyrinthBiomeSource.subzoneAtChunk(-9, 16, 75));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND, LabyrinthBiomeSource.subzoneAtChunk(-16, 0, 92));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_TERRARIUM, LabyrinthBiomeSource.subzoneAtChunk(13, -12, 86));
 
-        // Dual entry hubs and Prisma Core always have solid deck altitudes
-        assertEquals(71, LabyrinthChunkGenerator.deckYForChunk(-18, 0));
-        assertEquals(79, LabyrinthChunkGenerator.deckYForChunk(0, 18));
-        assertEquals(59, LabyrinthChunkGenerator.deckYForChunk(0, 0));
+        // Dual entry halls (zone extensions) and Prisma Core always have a deck altitude
+        assertEquals(61, LabyrinthChunkGenerator.deckYForChunk(18, 15));
+        assertEquals(75, LabyrinthChunkGenerator.deckYForChunk(-9, 28));
+        assertEquals(59, LabyrinthChunkGenerator.deckYForChunk(0, -14));
     }
 
     @Test
