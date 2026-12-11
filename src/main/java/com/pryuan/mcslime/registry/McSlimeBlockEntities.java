@@ -129,6 +129,12 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.STORY_PORTAL.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.StoryPortalRisingBlockEntity>> STORY_PORTAL_RISING =
+            BLOCK_ENTITIES.register("story_portal_rising", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.StoryPortalRisingBlockEntity::new,
+                    McSlimeBlocks.STORY_PORTAL_RISING.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PlortStatueBlockEntity>> PLORT_STATUE =
             BLOCK_ENTITIES.register("plort_statue", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.PlortStatueBlockEntity::new,

@@ -60,7 +60,7 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 | 東西 | 實作 |
 | --- | --- |
 | 開關（A） | `PortalSwitchBlock`（#76，材質 session 的方塊，沒改）。`PortalSwitchFlow` 攔右鍵：呼叫 `PortalSwitchBlock.activate`（亮燈、音效），再解鎖 48 格內最近一座 `switch:` 傳送門的旗標。開關本身不存任何設定。 |
-| 隱藏傳送台（B） | 九格 `story_portal` 在 Gordo 坐的石台**下面一格**，NBT `Hidden:true`：不記錄錨點、沒有光柱、不傳送。旗標解鎖後每格與上面那塊石頭交換（傳送台升到 Gordo 原本的位置，石頭沉到下面），有粒子和音效。是方塊交換，不是平滑動畫。 |
+| 隱藏傳送台（B） | 九格 `story_portal` 在 Gordo 坐的石台**下面一格**，NBT `Hidden:true`：不記錄錨點、沒有光柱、不傳送。旗標解鎖後每格與上面那塊石頭交換（傳送台升到 Gordo 原本的位置，石頭沉到下面），九格同一刻一起升（`StoryPortalBlockEntity.beginRise`）：石頭當下就沉到下面，上面一格先放 `story_portal_rising`（看不見、可站、30 tick），動畫是石台抖動→邊石往外傾斜下沉→傳送台從地下升起、微微超出再落定；時間到換成和舊的瞬間交換完全相同的 `story_portal` 狀態與連結設定（`placeRisen`），光柱再從底部長起來。有人在升起途中傳送過來，`findPad` 會讓整組立刻升完；區塊睡著時錯過的仍走瞬間 `rise()`。GameTest `portal_rise_same_end` 確認兩種結果一樣。 |
 | 傳送過渡 | 站上去 19 tick 時伺服器送 `PortalFadePayload(目的地維度)` → 客戶端 `TeleportTransition.play`（#78）；第 30 tick（約在 #78 的 PEAK 0.95 秒）伺服器實際傳送。傳送由伺服器決定，不靠客戶端 onPeak。 |
 | 傳送門台座 | `portalSite(...)`：在地岩石台、遺跡鋪面、斷拱、殘柱、矮牆，3 × 3 外圍留一圈空格；全部用 `LocalStoneProcessor` 標記（換成各區自己的石頭）。 |
 

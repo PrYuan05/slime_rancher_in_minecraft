@@ -221,6 +221,9 @@ public class StoryPortalBlock extends Block implements EntityBlock {
             if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
             var chunk = level.getChunk(cx + dx, cz + dz);
             for (BlockPos p : java.util.List.copyOf(chunk.getBlockEntitiesPos())) {
+                if (chunk.getBlockEntity(p) instanceof StoryPortalRisingBlockEntity rising && linkId.equals(rising.linkId())) {
+                    rising.finishNow(level);   // still coming up out of its dais: someone is arriving, so up it is now
+                }
                 if (!(chunk.getBlockEntity(p) instanceof StoryPortalBlockEntity other) || !linkId.equals(other.getLinkId())) continue;
                 BlockPos pad = other.isHidden() && other.isPortalUnlocked(level) ? other.rise(level, p) : p;   // a B pad whose chunk slept
                 if (other.isHidden() && pad == p) continue;

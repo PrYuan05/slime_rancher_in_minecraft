@@ -15,13 +15,13 @@ import net.minecraft.util.RandomSource;
  * with a motion style per kind. Glowing kinds ignore world light.
  */
 public class SlimeFxParticle extends SingleQuadParticle {
-    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, LED_GLINT, FEATHER, GOO, WATER_SPRAY, SPARK, WISP, CLOUD }
+    public enum Kind { EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, PETAL, WIND, QUANTUM, DREAM, HONEY_DRIP, GLOW, LED_GLINT, FEATHER, GOO, WATER_SPRAY, SPARK, WISP, CLOUD, HALO }
 
     private static final int FULL_BRIGHT = 15728880;
 
     private final SpriteSet sprites;
     private final Kind kind;
-    private final float baseSize;
+    private float baseSize;
     private final float spin;
     private final float phase;
 
@@ -58,6 +58,7 @@ public class SlimeFxParticle extends SingleQuadParticle {
             case SPARK -> { s = 0.09F + random.nextFloat() * 0.05F; life = 8 + random.nextInt(6); this.friction = 0.9F; }
             case WISP -> { s = 0.16F + random.nextFloat() * 0.08F; life = 34 + random.nextInt(16); this.yd += 0.012; this.friction = 0.97F; }
             case CLOUD -> { s = 0.38F + random.nextFloat() * 0.20F; life = 36 + random.nextInt(18); this.friction = 0.96F; }
+            case HALO -> { s = 1.0F; life = 8; this.xd = this.yd = this.zd = 0; this.friction = 1.0F; }
             case GOO -> { s = 0.07F + random.nextFloat() * 0.05F; life = 14 + random.nextInt(8); this.gravity = 0.6F; this.hasPhysics = true; }
         }
         this.baseSize = s;
@@ -67,6 +68,13 @@ public class SlimeFxParticle extends SingleQuadParticle {
         this.roll = random.nextFloat() * 6.28F;
         this.oRoll = this.roll;
         setSpriteFromAge(sprites);
+    }
+
+    /** Sets the size the particle starts from (HALO grows from it). */
+    SlimeFxParticle sized(float size) {
+        this.baseSize = size;
+        this.quadSize = size;
+        return this;
     }
 
     @Override
@@ -123,6 +131,11 @@ public class SlimeFxParticle extends SingleQuadParticle {
                 this.quadSize = baseSize * (0.75F + 0.55F * t);
                 setAlpha(0.95F * Math.min(t * 5.0F, 1.0F) * (1.0F - t));
             }
+            case HALO -> {   // swells out over 0.4 s: up quickly, then fades as it spreads (alpha is in the sprite: 0.6 at the heart)
+                float u = Math.min(1.0F, (age + 0.5F) / (float) lifetime);
+                this.quadSize = baseSize * (0.9F + 1.5F * (1.0F - (1.0F - u) * (1.0F - u)));
+                setAlpha(u < 0.2F ? u / 0.2F : (float) Math.pow(1.0F - (u - 0.2F) / 0.8F, 1.5));
+            }
             case BOOM_SPARK, HONEY_DRIP, GOO -> setAlpha(t > 0.75F ? (1.0F - t) * 4.0F : 1.0F);
         }
     }
@@ -130,7 +143,7 @@ public class SlimeFxParticle extends SingleQuadParticle {
     @Override
     protected int getLightCoords(float partialTick) {
         return switch (kind) {
-            case EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, QUANTUM, GLOW, LED_GLINT, DREAM, SPARK, CLOUD -> FULL_BRIGHT;
+            case EMBER, BOOM_SPARK, SHOCKWAVE, RAD_MOTE, CRYSTAL_GLINT, QUANTUM, GLOW, LED_GLINT, DREAM, SPARK, CLOUD, HALO -> FULL_BRIGHT;
             default -> super.getLightCoords(partialTick);
         };
     }
@@ -170,6 +183,23 @@ public class SlimeFxParticle extends SingleQuadParticle {
             SlimeFxParticle p = new SlimeFxParticle(level, x, y, z, xd, yd, zd, sprites, Kind.GOO);
             p.setColor(opt.getRed(), opt.getGreen(), opt.getBlue());
             return p;
+        }
+    }
+
+    /** A Gordo burst's glow: species colour, size (in blocks, about the Gordo's width) carried in the speed x. */
+    public static class HaloProvider implements ParticleProvider<ColorParticleOption> {
+        private final SpriteSet sprites;
+
+        public HaloProvider(SpriteSet sprites) {
+            this.sprites = sprites;
+        }
+
+        @Override
+        public Particle createParticle(ColorParticleOption opt, ClientLevel level, double x, double y, double z,
+                                       double xd, double yd, double zd, RandomSource random) {
+            SlimeFxParticle p = new SlimeFxParticle(level, x, y, z, 0, 0, 0, sprites, Kind.HALO);
+            p.setColor(opt.getRed(), opt.getGreen(), opt.getBlue());
+            return p.sized(xd > 0 ? (float) xd : 1.5F);
         }
     }
 }

@@ -902,6 +902,7 @@ public final class McSlimeGameTests {
         // portal flow (docs/collab/portal_flow.md): type A switch and type B return, both ends dark until unlocked
         event.registerTest(McSlimeMod.id("portal_flow_switch"), new FunctionGameTestInstance(FN_PORTAL_FLOW_SWITCH.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 340, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "portal_rise_same_end", FN_PORTAL_RISE_SAME_END.key());
         event.registerTest(McSlimeMod.id("portal_flow_return"), new FunctionGameTestInstance(FN_PORTAL_FLOW_RETURN.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // the waterfall vault's floor seal (VaultIceCave): the statues' gate sinks it into the ice cave
@@ -1954,6 +1955,55 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("portal_flow_switch", () -> McSlimeGameTests::testPortalFlowSwitch);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_FLOW_RETURN =
             TEST_FUNCTIONS.register("portal_flow_return", () -> McSlimeGameTests::testPortalFlowReturn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_RISE_SAME_END =
+            TEST_FUNCTIONS.register("portal_rise_same_end", () -> McSlimeGameTests::testPortalRiseSameEnd);
+
+    /**
+     * The animated rise (a return portal coming up out of its Gordo's dais over RISE_TICKS) must end in exactly the
+     * blocks the old instant swap left: two identical hidden 3 x 3s under the same flag; when it unlocks, one is raised
+     * at once the old way ({@code rise} on each pad), the other rises by itself. Midway its nine cells are rising (solid,
+     * no portal yet); afterwards both have the same block states cell by cell (pads lit, with the same part of the
+     * 3 x 3; the dais stone under them) and the same link settings.
+     */
+    private static void testPortalRiseSameEnd(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String tag = Long.toHexString(level.getRandom().nextLong());
+        String flag = "link:gametest_rise_" + tag;
+        BlockPos a = new BlockPos(3, 1, 3), b = new BlockPos(10, 1, 3), home = new BlockPos(6, 1, 10);
+        portalFlowPad(helper, a, "portal:gametest_rise_" + tag, flag, "portal:gametest_rise_home_" + tag, home, true);
+        portalFlowPad(helper, b, "portal:gametest_rise_" + tag, flag, "portal:gametest_rise_home_" + tag, home, true);
+        long[] began = {0};
+        helper.runAtTickTime(5, () -> {
+            com.pryuan.mcslime.progression.ProgressionSavedData.get(level).unlockFlag(flag);
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // the old way, before any pad ticks
+                BlockPos p = helper.absolutePos(b.offset(dx, 0, dz));
+                if (level.getBlockEntity(p) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity be) be.rise(level, p);
+            }
+            began[0] = level.getGameTime();
+        });
+        helper.runAtTickTime(22, () -> {   // a's pads noticed within 10 ticks: midway through, all nine are rising
+            int rising = 0;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                if (level.getBlockState(helper.absolutePos(a.offset(dx, 1, dz))).is(McSlimeBlocks.STORY_PORTAL_RISING.get())) rising++;
+            if (rising != 9) helper.fail("want all nine cells rising together midway, got " + rising);
+        });
+        helper.runAtTickTime(60, () -> {
+            for (int dy = 0; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                BlockPos pa = helper.absolutePos(a.offset(dx, dy, dz)), pb = helper.absolutePos(b.offset(dx, dy, dz));
+                var sa = level.getBlockState(pa);
+                var sb = level.getBlockState(pb);
+                if (sa != sb) { helper.fail("cell (" + dx + ", " + dy + ", " + dz + "): animated " + sa + " but instant " + sb); return; }
+                if (level.getBlockEntity(pa) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity ea
+                        && level.getBlockEntity(pb) instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity eb) {
+                    String ka = ea.getLinkId() + "|" + ea.getUnlockFlag() + "|" + ea.getTargetLinkId() + "|" + ea.getTargetDimension() + "|" + ea.getFallbackTargetPos() + "|" + ea.isHidden();
+                    String kb = eb.getLinkId() + "|" + eb.getUnlockFlag() + "|" + eb.getTargetLinkId() + "|" + eb.getTargetDimension() + "|" + eb.getFallbackTargetPos() + "|" + eb.isHidden();
+                    if (!ka.equals(kb)) { helper.fail("cell (" + dx + ", " + dy + ", " + dz + ") settings: animated " + ka + " but instant " + kb); return; }
+                } else if (dy == 1) { helper.fail("cell (" + dx + ", 1, " + dz + ") is not a portal pad: " + sa); return; }
+            }
+            if (portalFlowLit(helper, a.above()) != 9) { helper.fail("the risen portal is not lit"); return; }
+            helper.succeed();
+        });
+    }
 
     /** A 3 x 3 story portal centred on {@code c} (relative), linked to the one centred on {@code to}; hidden pads get a stone dais over them. */
     private static void portalFlowPad(GameTestHelper helper, BlockPos c, String link, String flag, String target, BlockPos to, boolean hidden) {
@@ -2082,7 +2132,7 @@ public final class McSlimeGameTests {
             com.pryuan.mcslime.entity.slime.GordoSlimeEntity.tickUntilBurst(gordo);
             if (gordo.isAlive()) { done.run(); helper.fail("the Gordo did not burst"); }
         });
-        helper.runAtTickTime(80, () -> {
+        helper.runAtTickTime(110, () -> {   // burst at 60; the pads notice within 10 ticks and rise for RISE_TICKS (30)
             if (portalFlowLit(helper, up) != 9) { done.run(); helper.fail("the portal did not rise where the Gordo sat (" + portalFlowLit(helper, up) + " of 9 up)"); return; }
             if (portalFlowLit(helper, h) != 0 || level.getBlockState(helper.absolutePos(h)).is(McSlimeBlocks.STORY_PORTAL.get())) { done.run(); helper.fail("the dais stone did not go under the risen portal"); return; }
             if (portalFlowLit(helper, q) != 9) { done.run(); helper.fail("the far end did not light with the risen portal"); }

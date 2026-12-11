@@ -133,6 +133,22 @@ public class McSlimeClient {
                 VacpackHandAnimator::triggerShoot);
         com.pryuan.mcslime.entity.slime.BaseSlimeEntity.CLIENT_DERVISH_SOUND = com.pryuan.mcslime.McSlimeClientBridge::playDervishSound;
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CorralZoneRenderer::onSubmitCustomGeometry);
+        // the rising portal's grit: small grains that settle in about half a second
+        com.pryuan.mcslime.block.StoryPortalRisingBlockEntity.grit = (lv, x, y, z, xd, yd, zd, state) -> {
+            if (!(lv instanceof net.minecraft.client.multiplayer.ClientLevel cl)) return;
+            var p = new net.minecraft.client.particle.TerrainParticle(cl, x, y, z, xd, yd, zd, state);
+            p.setParticleSpeed(xd, yd, zd);
+            p.setLifetime(8 + cl.getRandom().nextInt(5));
+            net.minecraft.client.Minecraft.getInstance().particleEngine.add(p.scale(0.55F));
+        };
+        // a Gordo's burst flash: a soft round glow in its colours, no hard edge (reviewer, #82)
+        com.pryuan.mcslime.entity.slime.GordoSlimeEntity.clientBurstFx = g -> {
+            int rgb = g.getSpecies().getOuterColor();   // the Gordo's colour, half way to white
+            float r = 0.5F + 0.5F * ((rgb >> 16) & 255) / 255F, gr = 0.5F + 0.5F * ((rgb >> 8) & 255) / 255F, b = 0.5F + 0.5F * (rgb & 255) / 255F;
+            g.level().addParticle(net.minecraft.core.particles.ColorParticleOption.create(
+                    com.pryuan.mcslime.registry.McSlimeParticles.BURST_HALO.get(), r, gr, b),
+                    true, true, g.getX(), g.getY() + g.getBbHeight() * 0.5, g.getZ(), Math.max(1.5, g.getBbWidth()), 0, 0);
+        };
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.ZoningPreviewRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onRenderFog);
@@ -230,6 +246,8 @@ public class McSlimeClient {
         using(event, com.pryuan.mcslime.registry.McSlimeParticles.WATER_SPRAY.get(), com.pryuan.mcslime.client.particle.SlimeFxParticle.Kind.WATER_SPRAY);
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.VAC_SWIRL.get(),
                 com.pryuan.mcslime.client.particle.VacSwirlParticle.Provider::new);
+        event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.BURST_HALO.get(),
+                com.pryuan.mcslime.client.particle.SlimeFxParticle.HaloProvider::new);
         event.registerSpriteSet(com.pryuan.mcslime.registry.McSlimeParticles.GOO.get(),
                 com.pryuan.mcslime.client.particle.SlimeFxParticle.GooProvider::new);
     }
@@ -354,6 +372,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL.get(),
                 com.pryuan.mcslime.client.render.StoryPortalRenderer::new
+        );
+        // a return portal rising out of its Gordo's dais: the stone sinks, the pad comes up (night audit session, 2026-12-11)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL_RISING.get(),
+                com.pryuan.mcslime.client.render.PortalRiseRenderer::new
         );
         // the plort statue's slime: a stone likeness of the slime whose plort opens it (terrain session, 2026-12-10)
         event.registerBlockEntityRenderer(
