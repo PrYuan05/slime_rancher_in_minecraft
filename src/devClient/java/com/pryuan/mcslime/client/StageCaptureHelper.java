@@ -38,6 +38,8 @@ public final class StageCaptureHelper {
     private static boolean createClicked = false;
     private static boolean confirmedExperimental = false;
 
+    private static Object pressedOnboarding;
+
     public static void onClientTick(Minecraft mc) {
         if (CAPTURE_STAGE.isEmpty()) return;
 
@@ -46,6 +48,15 @@ public final class StageCaptureHelper {
         if (!sname.equals(lastScreenName)) {
             lastScreenName = sname;
             McSlimeMod.LOGGER.info("[StageCapture] Screen changed -> {}", sname);
+        }
+
+        // a fresh run folder opens on the accessibility onboarding screen first: press its Continue
+        if (curScreen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen onboarding) {
+            if (onboarding == pressedOnboarding) return;   // its close runs over a few ticks; press once
+            pressedOnboarding = onboarding;
+            McSlimeMod.LOGGER.info("[StageCapture] Pressing Continue on the accessibility onboarding screen");
+            onboarding.onClose();
+            return;
         }
 
         if (!worldLaunched && curScreen instanceof TitleScreen) {
@@ -8433,9 +8444,9 @@ public final class StageCaptureHelper {
 
     // review session: SR2 plort doors as big slabs (5 x 5 story caves, 3 x 3 labyrinth) set in a rock wall, then unlocked
     // so they shudder and grind down into the floor, MCSLIME_CAPTURE_STAGE=review_plort_door_big
-    // 材質 session：開關台（MCSLIME_CAPTURE_STAGE=review_portal_switch）。三座開關立在一格高的古石台上：
-    // 左＝未啟動、中＝拍啟動動畫、右＝已啟動。每種拍近照＋斜角；啟動中再拍一串連續畫面對照 SR2，最後退遠重播一次拍整道光柱。
-    private static final int SW_X0 = -4, SW_X1 = 0, SW_X2 = 4;
+    // 開關台一比一（MCSLIME_CAPTURE_STAGE=review_portal_switch，審查者 session 2026-12-11）：SR2 原始模型照場景縮放 0.3703
+    // 轉成體素。三座開關立在地上：左＝未啟動、中＝拍啟動動畫、右＝已啟動；左邊站一個盔甲座當玩家身高的比例尺。
+    private static final int SW_X0 = -6, SW_X1 = 0, SW_X2 = 6;
 
     /** Like {@link #rfrAim}, but (x, eyeY, z) is the eye: setCamera places the feet, 1.62 below it. */
     private static void swAim(IntegratedServer server, double x, double eyeY, double z, double tx, double ty, double tz) {
@@ -8446,52 +8457,59 @@ public final class StageCaptureHelper {
 
     private static void tickStagePortalSwitch(Minecraft mc, IntegratedServer server, int t) {
         int y = groundY;
-        double my = y + 1 + 18 / 16.0;   // the ball's centre
+        double g = y + 1;                       // the ground the switches stand on
+        double my = g + 22.7 / 16.0;            // the buttons' centre
         if (t == 18) {
             setTime(server, 6000);
             server.execute(() -> {
                 var level = server.overworld();
                 var rock = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                         .getValue(net.minecraft.resources.Identifier.parse("mcslime:sr2_soft_rock")).defaultBlockState();
-                var moss = net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE.defaultBlockState();
-                for (int x = -7; x <= 7; x++) for (int z = -2; z <= 2; z++)
-                    level.setBlock(new BlockPos(x, y, z), (x * 7 + z * 3) % 5 == 0 ? moss : rock, 3);
+                var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+                for (int x = -12; x <= 12; x++) for (int z = -5; z <= 5; z++)
+                    level.setBlock(new BlockPos(x, y, z), (x * 7 + z * 3) % 4 == 0 ? rock : grass, 3);
                 var sw = com.pryuan.mcslime.registry.McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState();
                 level.setBlock(new BlockPos(SW_X0, y + 1, 0), sw, 3);
                 level.setBlock(new BlockPos(SW_X1, y + 1, 0), sw, 3);
                 level.setBlock(new BlockPos(SW_X2, y + 1, 0), sw.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, true), 3);
+                var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, SW_X0 - 2.6, y + 1, 1.2);
+                stand.setNoGravity(true);
+                level.addFreshEntity(stand);
             });
-            swAim(server, 0.5, y + 4.2, 9.5, 0.5, my - 0.6, 0.5);
-        } else if (t == 70) {
+            swAim(server, 0.5, g + 3.6, 11.5, 0.5, g + 0.9, 0.5);
+        } else if (t == 80) {
             grab(mc, "switch_01_group.png");
-            swAim(server, SW_X0 + 0.5, my + 0.2, 3.2, SW_X0 + 0.5, my - 0.3, 0.5);
-        } else if (t == 86) {
+            swAim(server, SW_X0 + 0.5, g + 1.62, 3.6, SW_X0 + 0.5, my - 0.1, 0.5);   // standing in front, at eye height (SR2 "press E")
+        } else if (t == 96) {
             grab(mc, "switch_02_off_close.png");
-            swAim(server, SW_X0 + 3.0, my + 1.0, 2.9, SW_X0 + 0.5, my - 0.4, 0.5);
-        } else if (t == 102) {
+            swAim(server, SW_X0 + 3.4, g + 2.4, 3.6, SW_X0 + 0.5, g + 0.9, 0.5);
+        } else if (t == 112) {
             grab(mc, "switch_03_off_angle.png");
-            swAim(server, SW_X2 + 0.5, my + 0.2, 3.2, SW_X2 + 0.5, my - 0.3, 0.5);
-        } else if (t == 118) {
+            swAim(server, SW_X2 + 0.5, g + 1.62, 3.6, SW_X2 + 0.5, my - 0.1, 0.5);
+        } else if (t == 128) {
             grab(mc, "switch_04_on_close.png");
-            swAim(server, SW_X2 - 2.0, my + 1.0, 2.9, SW_X2 + 0.5, my - 0.4, 0.5);
-        } else if (t == 134) {
+            swAim(server, SW_X2 - 3.4, g + 2.4, 3.6, SW_X2 + 0.5, g + 0.9, 0.5);
+        } else if (t == 144) {
             grab(mc, "switch_05_on_angle.png");
-            swAim(server, SW_X1 + 0.5, my + 0.4, 3.6, SW_X1 + 0.5, my - 0.3, 0.5);
-        } else if (t == 150) {
+            swAim(server, SW_X0 + 4.2, g + 1.4, 0.5, SW_X0 + 0.5, g + 1.0, 0.5);    // from the side
+        } else if (t == 160) {
+            grab(mc, "switch_09_off_side.png");
+            swAim(server, SW_X1 + 0.5, g + 1.62, 4.0, SW_X1 + 0.5, my - 0.1, 0.5);
+        } else if (t == 176) {
             server.execute(() -> com.pryuan.mcslime.block.PortalSwitchBlock.activate(server.overworld(), new BlockPos(SW_X1, y + 1, 0)));
-        } else if (t == 154 || t == 159 || t == 165 || t == 172 || t == 181 || t == 200) {
-            grab(mc, "switch_06_activating_t" + String.format("%02d", t - 150) + ".png");
-            if (t == 200) swAim(server, SW_X1 + 3.0, my + 1.0, 3.0, SW_X1 + 0.5, my - 0.4, 0.5);
-        } else if (t == 216) {
+        } else if (t == 180 || t == 185 || t == 191 || t == 198 || t == 207 || t == 226) {
+            grab(mc, "switch_06_activating_t" + String.format("%02d", t - 176) + ".png");
+            if (t == 226) swAim(server, SW_X1 + 3.4, g + 2.2, 3.4, SW_X1 + 0.5, my - 0.2, 0.5);
+        } else if (t == 242) {
             if (mc.level != null && mc.level.getBlockEntity(new BlockPos(SW_X1, y + 1, 0)) instanceof com.pryuan.mcslime.block.PortalSwitchBlockEntity be) be.replay();
-        } else if (t == 226) {
+        } else if (t == 252) {
             grab(mc, "switch_07_activating_angle.png");
-            swAim(server, SW_X1 + 0.5, y + 3.0, 9.0, SW_X1 + 0.5, y + 3.2, 0.5);   // back off to see the whole light beam
-        } else if (t == 240) {
+            swAim(server, SW_X1 + 0.5, g + 3.0, 12.0, SW_X1 + 0.5, g + 3.2, 0.5);   // back off to see the whole light beam
+        } else if (t == 266) {
             if (mc.level != null && mc.level.getBlockEntity(new BlockPos(SW_X1, y + 1, 0)) instanceof com.pryuan.mcslime.block.PortalSwitchBlockEntity be) be.replay();
-        } else if (t == 251) {
+        } else if (t == 277) {
             grab(mc, "switch_08_beam_wide.png");
-        } else if (t == 270) {
+        } else if (t == 296) {
             mc.stop();
         }
     }

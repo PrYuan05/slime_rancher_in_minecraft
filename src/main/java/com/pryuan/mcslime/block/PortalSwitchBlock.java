@@ -41,8 +41,11 @@ public class PortalSwitchBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    /** The plinth and the column, one block high; the ball and its ring above it do not block anyone. */
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 3, 15), Block.box(5, 3, 5, 11, 16, 11));
+    /**
+     * 一比一（SR2 場景縮放 0.3703）：石座只高出地面一點、寬約 3 格，不擋人；這一格是頸和頸圈，
+     * 中央的白石立方體在上面那格的 {@link PortalSwitchTopBlock}。
+     */
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 4, 16), Block.box(3, 4, 3, 13, 16, 13));
 
     public PortalSwitchBlock(BlockBehaviour.Properties properties) {
         super(properties
@@ -82,6 +85,33 @@ public class PortalSwitchBlock extends Block implements EntityBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PortalSwitchBlockEntity(pos, state);
+    }
+
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return net.minecraft.world.level.block.RenderShape.MODEL;   // the big-element block model; PortalSwitchRenderer adds the light
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean movedByPiston) {
+        super.onPlace(state, level, pos, old, movedByPiston);
+        if (!level.isClientSide()) PortalSwitchTopBlock.ensure(level, pos);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        PortalSwitchTopBlock.clear(level, pos);
+    }
+
+    /** Structures place the switch without onPlace: the block entity puts the top part in on its first server tick. */
+    @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.@Nullable BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (level.isClientSide() || type != com.pryuan.mcslime.registry.McSlimeBlockEntities.PORTAL_SWITCH.get()) return null;
+        return (lvl, pos, st, be) -> {
+            if (lvl.getGameTime() % 40L == (pos.asLong() & 31L)) PortalSwitchTopBlock.ensure(lvl, pos);
+        };
     }
 
     @Override
