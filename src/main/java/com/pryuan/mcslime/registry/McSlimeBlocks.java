@@ -311,6 +311,12 @@ public final class McSlimeBlocks {
             BLOCKS.registerBlock("home_portal", com.pryuan.mcslime.block.HomePortalBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.MapDataNodeBlock> MAP_DATA_NODE =
             BLOCKS.registerBlock("map_data_node", com.pryuan.mcslime.block.MapDataNodeBlock::new);
+    /** 開關台：SR2 去程傳送門的啟動開關（材質 session 2026-12-11；邏輯與擺放由地形的 portal_flow 接上）。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> PORTAL_SWITCH =
+            BLOCKS.registerBlock("portal_switch", com.pryuan.mcslime.block.PortalSwitchBlock::new);
+    /** 一比一開關台的上半顆球：看不見，只給碰撞與點擊（審查者 session 2026-12-11）。 */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchTopBlock> PORTAL_SWITCH_TOP =
+            BLOCKS.registerBlock("portal_switch_top", com.pryuan.mcslime.block.PortalSwitchTopBlock::new);
 
     // M2 Non-Tinted Signature SR2 Flora & Trees
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> REDWOOD_LOG =

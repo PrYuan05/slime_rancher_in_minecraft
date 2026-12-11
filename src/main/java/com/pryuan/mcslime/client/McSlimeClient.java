@@ -345,6 +345,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.GUIDE_BEACON.get(),
                 com.pryuan.mcslime.client.render.GuideBeaconRenderer::new
         );
+        // 開關台（portal_switch）啟動的彩虹光帶、鏡面白光與光暈（材質 session，2026-12-11）
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PORTAL_SWITCH.get(),
+                com.pryuan.mcslime.client.render.PortalSwitchRenderer::new
+        );
         // 島際傳送門（story_portal）啟動時的光柱（模型材質 session，2026-12-09）
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.STORY_PORTAL.get(),
