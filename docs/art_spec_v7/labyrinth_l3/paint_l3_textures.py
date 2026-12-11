@@ -35,7 +35,12 @@
 - 強調色每區一種、只用在發光或液體旁：岩漿區暖橘（盆的箍、岩漿植物）、水區青綠（蓮葉、海葵）、夢境區粉。
 - 跳色但使用者決定保留（#84，「不用改回紫灰色」）：wine 磚（酒紅）、cream 磚（米白）、水區的粉紅珊瑚、夢境植物的飽和紫。
 
-全部 16 texel／格。寫入前備份到 .texture_backups/2026-12-12_labyrinth_l3/（新檔不用備份）。
+材質變化（#84，使用者：「加一點材質變化」）：
+- 磚面、草地頂面、土、珊瑚塊、大蓮葉的中間調插半階（ΔLum≈0.03~0.05），織成 2~4 px 的小簇（bricks 的 FINE 細色階、weave()）。
+- 四種磚各兩張變體（_v1、_v2：裂紋、缺角、水痕／煙燻、細紋），只改整塊在貼圖內的磚（whole_bricks），和主款隨便相鄰都接得上；
+  草地頂面兩張變體＋blockstate 隨機旋轉。blockstate 的加權在 gen_l3_assets.py（磚主款 4:1:1、草 3:1:1）。
+
+全部 16 texel／格。寫入前備份到 BACKUP（新檔不用備份；「加一點材質變化」那一輪是 2026-12-12_l3_texture_variation/）。
 預覽：build/previews/labyrinth_l3/。用法（worktree 根目錄）：python -I docs/art_spec_v7/labyrinth_l3/paint_l3_textures.py [--dry-run]
 """
 from __future__ import annotations
@@ -54,25 +59,59 @@ from repaint_terrain_30 import (N, XX, YY, ramp, to_img, tnoise, quant, deorphan
 
 ROOT = HERE.parents[2]
 TEX = ROOT / 'src/main/resources/assets/mcslime/textures/block'
-BACKUP = ROOT / '.texture_backups/2026-12-12_labyrinth_l3'
+BACKUP = ROOT / '.texture_backups/2026-12-12_l3_texture_variation'   # 第一版：.texture_backups/2026-12-12_labyrinth_l3
 PREVIEW = ROOT / 'build/previews/labyrinth_l3'
 DRY = '--dry-run' in sys.argv
 
 
+# ---------------------------------------------------------------- 微差副色（共用）
+
+def weave(idx, pal, rng, mids, amt=0.5, k=(8, 8)):
+    """在結構色階 m 與 m+1 之間（m 屬於 mids）插一個半階（ΔLum≈0.03~0.05），用細雜訊把它織進兩側：
+    m 階裡細雜訊高的一部分升半階、m+1 階裡低的一部分降半階，成 2~4 px 的小簇（去孤兒）。回傳 (新 idx, 新色盤)。"""
+    new, mp = [], {}
+    for i, c in enumerate(pal):
+        mp[i] = len(new)
+        new.append(c)
+        if i in mids:
+            new.append((pal[i] + pal[i + 1]) / 2)
+    out = np.vectorize(mp.get)(idx)
+    f = tnoise(rng, *k, power=0.6)
+    for m in mids:
+        up = (idx == m) & (f > 1 - amt / 2)
+        dn = (idx == m + 1) & (f < amt / 2)
+        out = np.where(up | dn, mp[m] + 1, out)
+    return deorphan(out), new
+
+
 # ---------------------------------------------------------------- 磚
 
+# 磚的「細色階」：結構 6 階（0 灰縫、1 縫旁暗緣、2..3 磚面、4 亮緣、5 角上亮點）之間，在磚面的 2..4 階插兩個半階
+# （ΔLum≈0.03~0.05 的微差副色），排成由暗到亮的 8 色：F0 F1 F2 [F2½] F3 [F3½] F4 F5。
+# 磚面中間調用 F2..F4 這 5 個近鄰色交織（2~4 px 的小簇），不再是兩三種顏色的大塊。
+FINE = {0: 0, 1: 1, 2: 2, 3: 4, 4: 6, 5: 7}
+
+
 def bricks(seed, base, courses, span=0.30, steps=6, seam_level=0, seam_w=1, bevel=False, warm=20, cool=22,
-           sat_lo=1.15, sat_hi=0.78, grain_k=(5, 5), micro=((2, 0.45), (3, 0.5))):
-    """一般化的砌磚：courses＝[(層高, 磚寬, 這層的錯縫), ...]，由上往下，總高 16。
-    階：0 灰縫、1 縫旁暗緣、2..3 磚面、4 亮緣、5 角上亮點。bevel：磚的下兩列與右兩欄逐階變暗（tuff 的斜面）。"""
+           sat_lo=1.15, sat_hi=0.78, grain_k=(5, 5), shares=(0.13, 0.24, 0.28, 0.23, 0.12), share_p=0.12, dark_p=0.75, grain_seed=None, hblur=0.4, seam_var=0.0, coarse=0.45, fpow=0.6):
+    """一般化的砌磚：courses＝[(層高, 磚寬, 這層的錯縫), ...]，由上往下，總高 16。回傳的 idx 是細色階（見 FINE）。
+    bevel：磚的下兩列與右兩欄逐階變暗（tuff 的斜面）。shares：磚面 F2..F4 五個近鄰色的佔比。"""
     rng = np.random.default_rng(seed)
-    pal = ramp(base, steps, span, warm, cool, sat_lo, sat_hi)
-    grain = 0.5 * tnoise(rng, *grain_k) + 0.5 * tnoise(rng, 8, 8)
-    idx = np.full((N, N), 3)
+    gr = np.random.default_rng(seed + 7 if grain_seed is None else grain_seed)   # 磚面紋理（變體換這個）
+    p = ramp(base, steps, span, warm, cool, sat_lo, sat_hi)
+    pal = [p[0], p[1], p[2], (p[2] + p[3]) / 2, p[3], (p[3] + p[4]) / 2, p[4], p[5]]
+    # 粗紋（整塊磚的明暗起伏）＋細紋（2~3 px 的砂粒）；細紋橫向平均一次，簇偏橫長
+    # coarse 小、fpow 小 → 細紋為主，簇是一塊塊的斑；coarse 大 → 平滑的起伏，切 5 階會變成一圈圈等高線（像「回」字）
+    fine = tnoise(gr, 8, 8, power=fpow)
+    fine = (1 - hblur) * fine + hblur * np.roll(fine, 1, 1)
+    grain = coarse * tnoise(gr, *grain_k) + (1 - coarse) * fine
+    idx = np.full((N, N), 4)
     seam = np.zeros((N, N), bool)
+    inner = np.zeros((N, N), bool)            # 磚面內部（不是亮緣、暗緣）：之後用 5 個近鄰色交織
+    tiltmap = np.zeros((N, N))
     y0 = 0
     for ch, bw, off in courses:
-        tilt = rng.uniform(-0.12, 0.12, N // bw + 1)
+        tilt = rng.uniform(-0.10, 0.10, N // bw + 1)
         for ly in range(ch):
             y = y0 + ly
             for x in range(N):
@@ -81,38 +120,162 @@ def bricks(seed, base, courses, span=0.30, steps=6, seam_level=0, seam_w=1, beve
                 if ly == ch - 1 or lx >= bw - seam_w:
                     seam[y, x] = True
                     continue
-                g = grain[y, x] + tilt[b]
-                v = 2 if g < 0.40 else 3 if g < 0.74 else 4
+                tiltmap[y, x] = tilt[b]
+                v = None
                 if ly == 0 or lx == 0:
-                    v = 4 if rng.random() > 0.18 else 3
+                    v = 6 if rng.random() > 0.2 else 5
                     if ly == 0 and lx == 0:
-                        v = 5
+                        v = 7
                 if bevel:
                     if ly == ch - 2 or lx == bw - seam_w - 1:
                         v = 1
                     elif ly == ch - 3 or lx == bw - seam_w - 2:
-                        v = min(v, 2)
+                        v = 2 if rng.random() > 0.3 else 3
                 elif ly == ch - 2 or lx == bw - seam_w - 1:
-                    v = 1 if rng.random() > 0.25 else 2
-                idx[y, x] = v
+                    v = 1 if rng.random() < dark_p else 2
+                if v is None:
+                    inner[y, x] = True
+                else:
+                    idx[y, x] = v
         y0 += ch
     assert y0 == N
-    idx[seam] = seam_level
+    g = grain + tiltmap
+    cuts = np.quantile(g[inner], np.cumsum(shares)[:-1])
+    idx = np.where(inner, 2 + np.searchsorted(cuts, g, side='right'), idx)
+    idx[seam] = FINE[seam_level]
+    if seam_var:                               # 灰縫裡的砂粒：一部分縫亮一個細色階（2~3 px 的小段，每個變體都一樣）
+        sv = seam & (tnoise(rng, 8, 8) > 1 - seam_var)
+        idx = np.where(sv, FINE[seam_level] + 1, idx)
+        idx = np.where(seam, deorphan(idx, seam), idx)
     face = ~seam
-    idx = np.where(face, deorphan(np.where(face, idx, 3), face), idx)
-    idx = np.where(face, share_h(idx, rng, 0.1), idx)
-    # 微差副色（固有色兩階之間的半階，ΔLum≈0.03~0.05）：磚面中間調裡 2 px 一組的橫向小簇，打散單色死區
-    for lo, thr in micro:
-        micro = len(pal)
-        pal = pal + [(pal[lo] + pal[lo + 1]) / 2]
-        src = face & (idx == lo + 1)
-        m = src & (tnoise(rng, 8, 8) > thr) & np.roll(src, -1, 1)
-        idx = np.where((m | np.roll(m, 1, 1)) & src, micro, idx)
+    idx = np.where(face, deorphan(np.where(face, idx, 4), face), idx)
+    idx = np.where(inner, share_h(idx, gr, share_p), idx)
     return idx, pal, seam
 
 
-def specks(idx, seam, rng, n, level, size=(2, 3), avoid_edge=True):
-    """磚面上散幾個 2~3 px 的小簇（斑晶、小孔）。"""
+# ---------------------------------------------------------------- 變體用的小破損（只畫在磚面內，磚縫和四邊不動，和主款平鋪接得上）
+
+def _faces(seam):
+    """每塊磚面的像素（環面上連通的非縫區）。"""
+    lab = -np.ones((N, N), int)
+    k = 0
+    for y in range(N):
+        for x in range(N):
+            if seam[y, x] or lab[y, x] >= 0:
+                continue
+            st = [(y, x)]
+            lab[y, x] = k
+            while st:
+                cy, cx = st.pop()
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    ny, nx = (cy + dy) % N, (cx + dx) % N
+                    if not seam[ny, nx] and lab[ny, nx] < 0:
+                        lab[ny, nx] = k
+                        st.append((ny, nx))
+            k += 1
+    return lab
+
+
+def near_seam(seam):
+    """縫本身＋緊貼縫的一圈（磚的亮緣、暗緣）。"""
+    m = seam.copy()
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        m |= np.roll(seam, (dy, dx), (0, 1))
+    return m
+
+
+def whole_bricks(seam):
+    """整塊都在這張貼圖裡的磚（沒有跨過左右或上下邊界）。變體只改這些磚，跨邊界的磚和主款一模一樣，
+    所以主款與變體隨便相鄰，接縫兩側都對得上。"""
+    lab = _faces(seam)
+    out = np.zeros((N, N), bool)
+    for k in range(lab.max() + 1):
+        ys, xs = np.nonzero(lab == k)
+        if not ((xs.min() == 0 and xs.max() == N - 1) or (ys.min() == 0 and ys.max() == N - 1)):
+            out |= lab == k
+    return out
+
+
+def brick_family(seed, kw, post, feats):
+    """主款＋變體。post(idx, seam, rng, allow)：每張都做的加工（斑晶、水痕、細紋）；feats：每個變體的破損
+    feat(idx, seam, rng, whole)。變體＝整塊在貼圖內的磚換一份磚面紋理（grain_seed）再加破損，其餘照主款。"""
+    idx, pal, seam = bricks(seed, **kw)
+    whole = whole_bricks(seam)
+    main = post(idx, seam, np.random.default_rng(seed + 1), None)
+    out = [main]
+    for i, feat in enumerate(feats, 1):
+        alt = bricks(seed, grain_seed=seed + 100 * i, **kw)[0]
+        r = np.random.default_rng(seed + 50 * i)
+        v = np.where(whole, post(alt, seam, r, whole), main)
+        out.append(feat(v, seam, r, whole))
+    return pal, out
+
+
+def _inside(x, y, border=1):
+    return border <= x < N - border and border <= y < N - border
+
+
+def crack(idx, seam, rng, length=(5, 7), dark=1, rim=6, avoid=None):
+    """一道 1 px 的髮絲裂紋：從某塊磚的上緣附近往下斜走，裂紋左上側亮一格（受光的破口邊），不越過磚縫、不碰貼圖四邊。"""
+    lab = _faces(seam)
+    for _ in range(200):
+        x, y = int(rng.integers(2, N - 2)), int(rng.integers(1, N - 3))
+        if seam[y, x]:
+            continue
+        if avoid is not None and avoid[y, x]:
+            continue
+        k = lab[y, x]
+        path = [(x, y)]
+        n = int(rng.integers(length[0], length[1] + 1))
+        dx = 1 if rng.random() < 0.5 else -1
+        ok = True
+        for _ in range(n - 1):
+            cx, cy = path[-1]
+            r = rng.random()
+            nx, ny = (cx + dx, cy) if r < 0.35 else (cx, cy + 1) if r < 0.75 else (cx + dx, cy + 1)
+            if not _inside(nx, ny, 1) or seam[ny, nx] or lab[ny, nx] != k:
+                ok = len(path) >= length[0] - 1
+                break
+            path.append((nx, ny))
+        if not ok or len(path) < 4:
+            continue
+        out = idx.copy()
+        for cx, cy in path:
+            out[cy, cx] = dark
+        for cx, cy in path:                       # 左上側的亮邊（只在磚面中間調上）
+            lx, ly = cx - 1, cy - 1 if dx > 0 else cy
+            if _inside(lx, ly, 0) and not seam[ly, lx] and out[ly, lx] not in (dark,) and (lx, ly) not in path:
+                out[ly, lx] = max(out[ly, lx], rim)
+        return out
+    return idx
+
+
+def chip(idx, seam, rng, dark=1, mid=2, where=None):
+    """缺角：某塊磚右上角少一個 3 px 的三角，缺口填暗色（凹進去），缺口斜邊旁補一格次暗緩衝。"""
+    cands = [(x, y) for y in range(1, N - 3) for x in range(3, N - 1)
+             if not seam[y, x] and seam[y - 1, x] and seam[y, x + 1] and (where is None or where(x, y))]
+    if not cands:
+        return idx
+    x, y = cands[int(rng.integers(0, len(cands)))]
+    out = idx.copy()
+    for cx, cy in ((x, y), (x - 1, y), (x, y + 1)):
+        out[cy, cx] = dark
+    for cx, cy in ((x - 2, y), (x - 1, y + 1), (x, y + 2)):
+        if not seam[cy, cx]:
+            out[cy, cx] = min(out[cy, cx], mid)
+    return out
+
+
+def stains(idx, seam, rng, amount, step=2, k=(3, 7), lo=2, allow=None):
+    """水痕、煙燻：磚面內一片橫向拉長的區域暗 step 個細色階（不低於 lo）。allow：只畫在整塊在貼圖內的磚上。"""
+    m = (tnoise(rng, *k) > 1 - amount) & ~near_seam(seam)    # 磚的亮緣、暗緣不動（免得緣上出現暗點，像破洞）
+    if allow is not None:
+        m &= allow
+    return np.where(m & (idx >= lo + step), idx - step, idx)
+
+
+def specks(idx, seam, rng, n, level, size=(2, 3), avoid_edge=True, allow=None):
+    """磚面上散幾個 2~3 px 的小簇（斑晶、小孔）。allow：只放在這些像素上（變體只改整塊在貼圖內的磚）。"""
     out = idx.copy()
     placed = 0
     for _ in range(400):
@@ -125,7 +288,7 @@ def specks(idx, seam, rng, n, level, size=(2, 3), avoid_edge=True):
             cx, cy = cells[-1]
             d = [(1, 0), (0, 1), (-1, 0), (0, -1)][rng.integers(0, 4)]
             cells.append(((cx + d[0]) % N, (cy + d[1]) % N))
-        if any(seam[cy, cx] or (avoid_edge and (seam[(cy + 1) % N, cx] or seam[(cy - 1) % N, cx]
+        if any(seam[cy, cx] or (allow is not None and not allow[cy, cx]) or (avoid_edge and (seam[(cy + 1) % N, cx] or seam[(cy - 1) % N, cx]
                                                  or seam[cy, (cx + 1) % N] or seam[cy, (cx - 1) % N])) for cx, cy in cells):
             continue
         for cx, cy in cells:
@@ -135,37 +298,57 @@ def specks(idx, seam, rng, n, level, size=(2, 3), avoid_edge=True):
 
 
 def wine_brick(seed=311):
-    idx, pal, seam = bricks(seed, '#73304A', [(8, 16, 0), (8, 16, 8)], span=0.28, sat_lo=1.08, sat_hi=0.9)
-    rng = np.random.default_rng(seed + 1)
-    pal = pal + [ramp('#A2566E', 3, 0.1)[1]]          # 斑晶：淡粉長石（只比磚面亮一點，平鋪才不會像一排記號）
-    idx = specks(idx, seam, rng, 2, len(pal) - 1, (2, 2))
-    return to_img(idx, pal)
+    """回傳 [主款, 變體 1, 變體 2]。變體 1：一道裂紋；變體 2：缺角＋下半煙燻。"""
+    kw = dict(base='#73304A', courses=[(8, 16, 0), (8, 16, 8)], span=0.28, sat_lo=1.08, sat_hi=0.9)
+    speck = 8                                           # 斑晶：淡粉長石（只比磚面亮一點，平鋪才不會像一排記號）
+    post = lambda i, seam, r, allow: specks(i, seam, r, 2 if allow is None else 1, speck, (2, 2), allow=allow)
+    pal, out = brick_family(seed, kw, post, [
+        lambda i, seam, r, w: crack(i, seam, r, length=(6, 8), avoid=~w),
+        lambda i, seam, r, w: stains(chip(i, seam, r, where=lambda x, y: w[y, x]), seam, r, 0.3, k=(4, 6), allow=w)])
+    pal = pal + [ramp('#A2566E', 3, 0.1)[1]]
+    return [to_img(i, pal) for i in out]
 
 
 def indigo_brick(seed=312):
-    idx, pal, seam = bricks(seed, '#706B8C', [(8, 16, 0), (8, 16, 8)], span=0.38, seam_w=2, bevel=True, cool=28,
-                            grain_k=(6, 3))     # 水平拉長的水痕
-    rng = np.random.default_rng(seed + 1)
-    wet = tnoise(rng, 2, 7) > 0.7                       # 幾道淡淡的水平水痕（暗一階）
-    idx = np.where(~seam & wet & (idx >= 3), idx - 1, idx)
-    return to_img(deorphan(idx, ~seam), pal)
+    """變體 1：水痕多一點（橫向的暗帶）；變體 2：裂紋＋缺角。"""
+    kw = dict(base='#706B8C', courses=[(8, 16, 0), (8, 16, 8)], span=0.38, seam_w=2, bevel=True, cool=28,
+              grain_k=(6, 3), share_p=0.04, hblur=0.2, seam_var=0.3, coarse=0.25, fpow=0.3)             # 水平拉長的水痕
+
+    def post(i, seam, r, allow):
+        wet = (tnoise(r, 2, 7) > 0.7) & ~near_seam(seam)   # 幾道淡淡的水平水痕（暗一階；亮緣、暗緣不動）
+        if allow is not None:
+            wet &= allow
+        return deorphan(np.where(wet & (i >= 4), i - 2, i), ~seam)
+    pal, out = brick_family(seed, kw, post, [
+        lambda i, seam, r, w: deorphan(stains(i, seam, r, 0.34, step=2, k=(2, 7), allow=w), ~seam),
+        lambda i, seam, r, w: chip(crack(i, seam, r, length=(6, 8), avoid=~w), seam, r, where=lambda x, y: w[y, x])])
+    return [to_img(i, pal) for i in out]
 
 
 def cream_brick(seed=313):
-    idx, pal, seam = bricks(seed, '#E2D6BE', [(8, 8, 0), (8, 8, 4)], span=0.24, warm=18, cool=16,
-                            micro=((2, 0.45),))
-    rng = np.random.default_rng(seed + 1)
-    idx = specks(idx, seam, rng, 7, 1, (1, 2))         # 石灰華的小孔
-    return to_img(idx, pal)
+    """變體 1：裂紋；變體 2：缺角＋多幾個小孔。"""
+    kw = dict(base='#E2D6BE', courses=[(8, 8, 0), (8, 8, 4)], span=0.28, warm=18, cool=16)
+    post = lambda i, seam, r, allow: specks(i, seam, r, 7 if allow is None else 4, 2, (1, 2), allow=allow)   # 石灰華的小孔（F2：淡，免得像一排記號）
+    pal, out = brick_family(seed, kw, post, [
+        lambda i, seam, r, w: crack(i, seam, r, length=(5, 6), dark=2, avoid=~w),
+        lambda i, seam, r, w: specks(chip(i, seam, r, where=lambda x, y: w[y, x]), seam, r, 4, 2, (1, 2), allow=w)])
+    return [to_img(i, pal) for i in out]
 
 
 def lilac_brick(seed=314):
-    idx, pal, seam = bricks(seed, '#BAB0D0', [(8, 16, 0), (8, 8, 4)], span=0.32, seam_level=1, warm=18, cool=22,
-                            grain_k=(8, 8), micro=((2, 0.35), (3, 0.4)))
-    rng = np.random.default_rng(seed + 1)
-    vein = np.abs(tnoise(rng, 3, 3) - 0.5) < 0.035     # 大理石的細紋（亮一階）
-    idx = np.where(~seam & vein & (idx <= 3), idx + 1, idx)
-    return to_img(deorphan(idx, ~seam), pal)
+    """變體 1：裂紋；變體 2：缺角＋多一道大理石細紋。"""
+    kw = dict(base='#BAB0D0', courses=[(8, 16, 0), (8, 8, 4)], span=0.32, seam_level=1, warm=18, cool=22,
+              grain_k=(8, 8), dark_p=0.45, share_p=0.04, hblur=0.15, seam_var=0.25, coarse=0.2, fpow=0.3)   # 淡縫本身就是 F1：縫旁暗緣多用 F2，免得 F1 一色太多
+
+    def post(i, seam, r, allow, width=0.035):
+        vein = (np.abs(tnoise(r, 3, 3) - 0.5) < width) & ~seam   # 大理石的細紋（亮一個細色階，淡淡的）
+        if allow is not None:
+            vein &= allow
+        return deorphan(np.where(vein & (i <= 5), i + 1, i), ~seam)
+    pal, out = brick_family(seed, kw, post, [
+        lambda i, seam, r, w: crack(i, seam, r, length=(6, 8), dark=2, avoid=~w),
+        lambda i, seam, r, w: chip(post(i, seam, r, w, 0.05), seam, r, dark=2, mid=3, where=lambda x, y: w[y, x])])
+    return [to_img(i, pal) for i in out]
 
 
 # ---------------------------------------------------------------- 夢境地面與植物
@@ -174,27 +357,38 @@ DREAM_GRASS = '#A04FC0'
 DREAM_SOIL = '#6E5478'
 
 
-def dream_soil(seed=321):
+def dream_soil(seed=321, woven=True):
+    """woven：中間兩階各夾一個半階（土粒的微差）。草方塊側面用不夾的 5 階版，側面加上草就不會超過 8~10 色。"""
     rng = np.random.default_rng(seed)
     f = lit(0.6 * tnoise(rng, 5, 5) + 0.4 * tnoise(rng, 8, 8), 1.6)
     idx = quant(f, [0.12, 0.24, 0.3, 0.22, 0.12])
-    idx = share_h(deorphan(idx), rng, 0.25)
-    return to_img(idx, ramp(DREAM_SOIL, 5, 0.26, 10, 20)), idx
+    pal = ramp(DREAM_SOIL, 5, 0.26, 10, 20)
+    if not woven:
+        idx = share_h(deorphan(idx), rng, 0.25)
+        return to_img(idx, pal), idx, pal
+    idx = share_h(deorphan(idx), rng, 0.05)
+    idx, pal = weave(idx, pal, rng, (1, 2), 0.75)
+    return to_img(idx, pal), idx, pal
 
 
 def dream_grass_top(seed=322):
-    """一叢叢短草：每叢 3~4 px 的亮簇、中間暗縫。"""
-    rng = np.random.default_rng(seed)
-    f1, f2, _, _ = worley(rng, 9, warp=1.2)
-    f = lit(0.55 * (f2 - f1) / max(1e-6, (f2 - f1).max()) + 0.45 * tnoise(rng, 6, 6), 1.8)
-    idx = quant(f, [0.1, 0.2, 0.3, 0.25, 0.15])
-    idx = share_h(deorphan(idx), rng, 0.25)
-    return to_img(idx, ramp(DREAM_GRASS, 5, 0.34, 12, 24, 1.1, 0.82))
+    """一叢叢短草：每叢 3~4 px 的亮簇、中間暗縫；中間調夾兩個半階（草葉的微差）。
+    變體換 seed（blockstate 另外隨機旋轉，和原版草方塊一樣），回傳 [主款, 變體 1, 變體 2]。"""
+    out = []
+    for sd in (seed, seed + 30, seed + 31):
+        rng = np.random.default_rng(sd)
+        f1, f2, _, _ = worley(rng, 9, warp=1.2)
+        f = lit(0.55 * (f2 - f1) / max(1e-6, (f2 - f1).max()) + 0.45 * tnoise(rng, 6, 6), 1.8)
+        idx = quant(f, [0.1, 0.2, 0.3, 0.25, 0.15])
+        idx = share_h(deorphan(idx), rng, 0.15)
+        idx, pal = weave(idx, ramp(DREAM_GRASS, 5, 0.34, 12, 24, 1.1, 0.82), rng, (1, 2), 0.5)
+        out.append(to_img(idx, pal))
+    return out
 
 
 def dream_grass_side(seed=323):
     """土的側面＋上緣 3~4 px 的紫草，往下垂幾根。"""
-    soil_img, soil_idx = dream_soil(seed + 5)
+    soil_img, soil_idx, soil_pal = dream_soil(seed + 5, woven=False)
     rng = np.random.default_rng(seed)
     pal_g = ramp(DREAM_GRASS, 5, 0.34, 12, 24, 1.1, 0.82)
     arr = np.array(soil_img)
@@ -207,9 +401,9 @@ def dream_grass_side(seed=323):
             if (x + y) % 5 == 0 and lv > 1:
                 lv -= 1
             arr[y, x, :3] = np.round(pal_g[lv] * 255)
-        # 草緣下面一格土暗一階（陰影）
+        # 草緣下面一格土暗一階（陰影；用土的色盤，不另外調色）
         if d < N:
-            arr[d, x, :3] = (arr[d, x, :3] * 0.85).astype(np.uint8)
+            arr[d, x, :3] = np.round(soil_pal[max(0, soil_idx[d, x] - 1)] * 255)
     return Image.fromarray(arr, 'RGBA')
 
 
@@ -287,7 +481,8 @@ def coral_block(seed=331):
     f = lit(0.6 * norm01(f1) + 0.4 * tnoise(rng, 7, 7), 1.4)
     idx = quant(f, [0.1, 0.22, 0.32, 0.24, 0.12])
     idx = deorphan(idx)
-    return to_img(share_h(idx, rng, 0.2), ramp('#D9579B', 5, 0.32, 10, 22))
+    idx, pal = weave(share_h(idx, rng, 0.05), ramp('#D9579B', 5, 0.32, 10, 22), rng, (2,), 0.8)   # 中間調夾一個半階、織密一點
+    return to_img(idx, pal)
 
 
 def norm01(f):
@@ -500,6 +695,15 @@ def giant_lily_pad(seed=361):
             n += rng.normal() / np.hypot(a, b) * np.cos(2 * np.pi * (a * xx + b * yy) / S + rng.uniform(0, 6.3))
     n = (n - n.min()) / (n.max() - n.min())
     idx = np.where(n > 0.62, 3, 2)
+    # 葉面微差：2、3 階之間的半階（第 6 色），用 48 px 的細雜訊織成 2~4 px 的小簇
+    m = np.zeros((S, S))
+    for a in range(-12, 13):
+        for b in range(0, 13):
+            if (b == 0 and a <= 0) or np.hypot(a, b) < 5:
+                continue
+            m += rng.normal() / np.hypot(a, b) ** 0.6 * np.cos(2 * np.pi * (a * xx + b * yy) / S + rng.uniform(0, 6.3))
+    m = (m - m.min()) / (m.max() - m.min())
+    idx = np.where(((idx == 2) & (m > 0.62)) | ((idx == 3) & (m < 0.4)), 6, idx)
     vein = (np.abs(((ang + 180) % 22.5) - 11.25) > 10.4) & (r > 3) & (r < R - 2.5)
     idx = np.where(vein, 4, idx)
     ring_dark = (r > R - 3.2) & (r <= R - 1.8)
@@ -509,6 +713,7 @@ def giant_lily_pad(seed=361):
     idx = np.where(rim, np.where(lit_rim, 5, 3), idx)
     idx = np.where(r < 2.2, 1, idx)                                         # 葉柄接點
     img = np.zeros((64, 64, 4), np.uint8)
+    pal = pal + [(pal[2] + pal[3]) / 2]
     p = np.array([np.round(c * 255) for c in pal], np.uint8)
     img[:S, :S, :3] = p[idx]
     img[:S, :S, 3] = np.where(pad, 255, 0)
@@ -519,12 +724,7 @@ def giant_lily_pad(seed=361):
 
 def textures() -> dict:
     t = {
-        'labyrinth_wine_brick': wine_brick(),
-        'labyrinth_indigo_brick': indigo_brick(),
-        'labyrinth_cream_brick': cream_brick(),
-        'labyrinth_lilac_brick': lilac_brick(),
         'dream_soil': dream_soil()[0],
-        'dream_grass_block_top': dream_grass_top(),
         'dream_grass_block_side': dream_grass_side(),
         'dream_tuft': dream_tuft(),
         'dream_canopy': dream_canopy(),
@@ -541,6 +741,12 @@ def textures() -> dict:
         'terrarium_display_glass': terrarium_display_glass(),
         'giant_lily_pad': giant_lily_pad(),
     }
+    # 主款＋變體（blockstate 加權隨機，主款權重高；半磚／階梯／牆只用主款）
+    for name, imgs in (('labyrinth_wine_brick', wine_brick()), ('labyrinth_indigo_brick', indigo_brick()),
+                       ('labyrinth_cream_brick', cream_brick()), ('labyrinth_lilac_brick', lilac_brick()),
+                       ('dream_grass_block_top', dream_grass_top())):
+        for i, im in enumerate(imgs):
+            t[name + ('' if i == 0 else f'_v{i}')] = im
     return t
 
 

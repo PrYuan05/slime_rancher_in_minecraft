@@ -116,7 +116,12 @@ def brick_set(c: str):
     n = f'labyrinth_{c}_brick'
     t = f'mcslime:block/{n}'
     put(f'models/block/{n}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': t}})
-    single(n)
+    # 整塊方塊：主款＋兩個變體（裂紋、缺角等），加權隨機、主款權重高；半磚／階梯／牆只用主款
+    for v in (1, 2):
+        put(f'models/block/{n}_v{v}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{t}_v{v}'}})
+    put(f'blockstates/{n}.json', {'variants': {'': [{'model': t, 'weight': 4},
+                                                    {'model': f'{t}_v1', 'weight': 1},
+                                                    {'model': f'{t}_v2', 'weight': 1}]}})
     item(n)
     tri = {'bottom': t, 'top': t, 'side': t}
     put(f'models/block/{n}_slab.json', {'parent': 'minecraft:block/slab', 'textures': tri})
@@ -147,7 +152,17 @@ def main():
     put('models/block/dream_grass_block.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
         'top': 'mcslime:block/dream_grass_block_top', 'side': 'mcslime:block/dream_grass_block_side',
         'bottom': 'mcslime:block/dream_soil', 'particle': 'mcslime:block/dream_soil'}})
-    single('dream_grass_block')
+    # 頂面兩個變體，每款再隨機轉 0/90/180/270（和原版草方塊一樣），主款權重高
+    for v in (1, 2):
+        put(f'models/block/dream_grass_block_v{v}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+            'top': f'mcslime:block/dream_grass_block_top_v{v}', 'side': 'mcslime:block/dream_grass_block_side',
+            'bottom': 'mcslime:block/dream_soil', 'particle': 'mcslime:block/dream_soil'}})
+    grass = []
+    for model, w in (('mcslime:block/dream_grass_block', 3), ('mcslime:block/dream_grass_block_v1', 1),
+                     ('mcslime:block/dream_grass_block_v2', 1)):
+        for y in (0, 90, 180, 270):
+            grass.append({'model': model, 'weight': w} | ({'y': y} if y else {}))
+    put('blockstates/dream_grass_block.json', {'variants': {'': grass}})
     item('dream_grass_block')
     put('models/block/dream_tuft.json', {'parent': 'minecraft:block/cross', 'textures': {'cross': 'mcslime:block/dream_tuft'},
                                          'render_type': 'minecraft:cutout'})
