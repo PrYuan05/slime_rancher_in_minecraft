@@ -97,13 +97,16 @@ public final class LabyrinthLayout {
         // L1 vegetation (vanilla / existing stand-ins until L3's labyrinth plants; see ZonePalette.Flora).
         // VINE_N hangs on the block to its north, and so on.
         VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, BLACK_CRYSTAL, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
-        LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, CYPRESS;
+        LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, CYPRESS,
+        // arrival caves (environment rock, not architecture): one mid grey-purple rock and its lighter shade,
+        // glow lichen on the floor (GLOW_F) and under the cave roof (GLOW_C)
+        CAVE_ROCK, CAVE_ROCK_LIGHT, GLOW_F, GLOW_C;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
             return switch (this) {
                 case VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
-                     LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER -> true;
+                     LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C -> true;
                 default -> false;
             };
         }
@@ -976,6 +979,126 @@ public final class LabyrinthLayout {
         };
     }
 
+    // ------------------------------------------------------------------ module: arrival cave
+
+    /** Blocks from the arrival point to the cave mouth, where the entry corridor starts (its facade is the arch). */
+    static final int CAVE_MOUTH = 36;
+
+    /**
+     * An arrival cave (video 7:41): the portal drops the player into a natural cave, not a building. Rough rock walls,
+     * a floor and roof that rise and fall, stalactites, a few ancient stone arches sunk into the rock, and pools: lava
+     * in the Lava Depths, shallow water in the Waterworks; both caves are one grey-purple rock. It is dim;
+     * the path shows by sparse glow lichen and the pools' glow. The far end narrows to the corridor's facade, which the
+     * rock half buries. The frame sits on the arrival point, {@code u} toward the corridor, floor {@code F}.
+     */
+    private void cave(String name, LabyrinthZone zn, Frame f, int F, boolean lava) {
+        ZonePalette p = ZonePalette.of(zn);
+        final int U0 = -16, U1 = CAVE_MOUTH + 2, VW = 17;
+        int seed = lava ? 61 : 67;
+        module(name, zn, "cave", f, U0 - 3, CAVE_MOUTH - 1, -VW, VW, F - 12, F + 26);
+        // ancient arches sunk into the side walls: {u, side}
+        int[][] reliefs = {{7, 1}, {17, -1}, {25, 1}};
+        // spawn anchors in the cave, off the arrival point
+        anchor(name, f.x(12, 3), F, f.z(12, 3), 6);
+        anchor(name, f.x(20, -3), F, f.z(20, -3), 6);
+        local(f, U0 - 3, U1, -VW, VW, F - 12, F + 26, (u, v, y) -> {
+            int x = f.x(u, v), z = f.z(u, v), av = Math.abs(v), h = y - F;
+            double W = caveHalfWidth(u, x, z, seed);
+            // the mouth: the corridor's facade, half buried in the rock
+            if (u >= CAVE_MOUTH) {
+                if (galleryOpening(v, h) || h < -1 || h > 23 || av > 13) return null;
+                double bury = noise2(x / 3.0, (y + z) / 3.0, seed + 5) + (h - 8) * 0.05 + (av - 4) * 0.06;
+                boolean ring = (av == 5 && h <= 10) || (h > 10 && Math.sqrt(v * v + (h - 10) * (h - 10)) < 5.6);
+                if (ring && bury < 0.75) return null;                                // the arch itself shows
+                if (u == CAVE_MOUTH && av <= 7 && h <= 16 && bury < 0.55) return null;   // and some of its facade
+                return caveRock(u, x, y, z, seed);
+            }
+            // pools lie at F - 1 and nothing around them is lower, so lava and water stay put
+            boolean pool = cavePool(u, v, x, z, W, lava, seed);
+            int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
+            int cl = caveRoof(u, v, x, z, F, W, seed);
+            double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 9);
+            double endBack = U0 + 1.5 * noise2(v / 3.0, y / 3.0, seed + 11);
+            if (av > shell || u < endBack - 3) return null;
+            int bottom = F - 6 - (int) Math.round(4 * Math.max(0, 1 - av / (W + 3.0)) * noise2(x / 6.0, z / 6.0, seed + 13));
+            // one rock mass over the whole cave, so no wall column is ever lower than its neighbour's roof
+            if (y < bottom || y > F + 23 + (int) (3 * noise2(x / 5.0, z / 5.0, seed + 15))) return null;
+            boolean inside = av < W && u > endBack && y > fl && y < cl;
+            if (!inside) {
+                // an old stone arch in the wall: pillars and a round head standing out, its opening a shallow recess
+                for (int[] r : reliefs) {
+                    int Wi = (int) Math.floor(caveHalfWidth(r[0], f.x(r[0], r[1] * 10), f.z(r[0], r[1] * 10), seed));
+                    if (Integer.signum(v) != r[1] || av < Wi - 1 || av > Wi + 1) continue;
+                    int du = u - r[0], adu = Math.abs(du), rh = y - (F + 1);
+                    if (adu > 4 || rh < 0 || rh > 10 || (y <= fl && y != F + 1)) continue;   // never carve the floor
+                    double head = Math.sqrt(du * du + Math.max(0, rh - 6) * Math.max(0, rh - 6));
+                    boolean opening = adu <= 2 && (rh <= 6 || head < 2.6);
+                    boolean frame = !opening && (adu <= 3 && (rh <= 6 || head < 3.8)) || (adu <= 4 && rh == 0);
+                    if (opening) return y == F + 1 || y <= fl ? p.trim() : Mat.AIR;
+                    if (frame && hash(x, y, z) > 0.18) return rh == 0 || (rh <= 6 && adu == 3) ? p.trim() : p.wall();
+                }
+                if (y == fl && pool) return lava ? Mat.LAVA : Mat.WATER;
+                if (y == fl && !lava && av < W && hash(x, 3, z) < 0.08 && !pool) return Mat.MOSS;
+                return caveRock(u, x, y, z, seed);
+            }
+            // stalactites from the roof, stalagmites at the wall feet
+            double sh = hash(x, 7, z);
+            if (sh < 0.07) {
+                int len = 2 + (int) (hash(x, 8, z) * 5);
+                if (y >= cl - len && cl - len > F + 5 && (cl - y) <= len * (1 - 0.35 * Math.abs(hash(x, 9, z) - 0.5))) return caveRock(u, x, y, z, seed);
+            }
+            if (av > W - 3 && sh > 0.95 && y <= fl + 1 + (int) (hash(x, 10, z) * 2)) return caveRock(u, x, y, z, seed);
+            // a little light: lichen on the floor along the walls and under the roof
+            double lh = hash(x, y, z + 5);
+            if (y == fl + 1 && !pool && (av > W - 4 || Math.abs(u) > 4) && lh < (lava ? 0.02 : 0.05)) return Mat.GLOW_F;
+            if (y == cl - 1 && lh < (lava ? 0.015 : 0.03)) return Mat.GLOW_C;
+            return Mat.AIR;
+        });
+    }
+
+    private static double caveHalfWidth(int u, int x, int z, int seed) {
+        double w = 10.5 + 3.5 * noise2(x / 8.0, z / 8.0, seed);
+        if (u < -10) w *= Math.sqrt(Math.max(0.05, 1 - (-10 - u) / 7.0));       // the round back end
+        if (u > 24) w = w + (9.5 - w) * Math.min(1, (u - 24) / 8.0);            // narrowing to the mouth
+        return w;
+    }
+
+    private static int caveFloor(int u, int v, int x, int z, int F, double W, int seed) {
+        if (u * u + v * v <= 12 || u >= 28) return F;                          // flat at the arrival point and mouth
+        double n = noise2(x / 9.0, z / 9.0, seed + 1) - 0.5;
+        double rim = Math.max(0, Math.abs(v) - (W - 4)) * 0.6;                    // rubble rising to the walls
+        return F + (int) Math.round(n * 3.0 + rim);
+    }
+
+    private static int caveRoof(int u, int v, int x, int z, int F, double W, int seed) {
+        double top = 12 + 5 * noise2(x / 7.0, z / 7.0, seed + 2);
+        if (u > 22) top = Math.max(top, 12 + (u - 22) * 0.5);                   // high enough for the facade at the mouth
+        double k = Math.min(1, Math.abs(v) / Math.max(1, W));
+        return F + (int) Math.round(4 + top * Math.sqrt(Math.max(0, 1 - k * k)) + 1.5 * noise2(x / 3.0, z / 3.0, seed + 3));
+    }
+
+    private static boolean cavePool(int u, int v, int x, int z, double W, boolean lava, int seed) {
+        if (u * u + v * v <= 20 || u > 26 || Math.abs(v) > W - 2) return false;
+        if (lava && Math.abs(v) < 3) return false;                                // the path stays dry by the lava
+        return noise2(x / 6.0, z / 6.0, seed + 4) > (lava ? 0.5 : 0.56);
+    }
+
+    /**
+     * Both caves are one mid grey-purple rock with a few lighter patches; the lava's orange and the water's teal tell
+     * them apart. Toward the mouth the rock lightens and old masonry shows through, so the corridor's arch grows out
+     * of the cave instead of sitting on it.
+     */
+    private static Mat caveRock(int u, int x, int y, int z, int seed) {
+        double n = noise2((x + y) / 4.0, (z - y) / 4.0, seed + 6);
+        int toMouth = CAVE_MOUTH - u;
+        if (toMouth <= 4) {
+            double t = (5 - toMouth) / 5.0;                                       // 0.2 .. 1 at the arch
+            if (hash(x, y, z) < 0.28 * t) return Mat.BRICK;
+            if (n > 0.72 - 0.4 * t) return Mat.CAVE_ROCK_LIGHT;
+        }
+        return n > 0.72 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+    }
+
     // ------------------------------------------------------------------ module: floating island
 
     /**
@@ -1186,8 +1309,9 @@ public final class LabyrinthLayout {
     private void lava() {
         LabyrinthZone L = LabyrinthZone.LAVA;
         int FE = 71, FH = L.floor;
-        hall("lava_entry_hall", L, new Frame(300, 240, Dir.NORTH), 15, 18, FE, OPEN_UP, Theme.ENTRY_LAVA);
-        corridor("lava_corridor_entry", L, new Frame(300, 227, Dir.NORTH), 185, FE, FH, false, false);
+        // arrive in a dark basalt cave; its far end meets the stone corridor at a half-buried arch
+        corridor("lava_corridor_entry", L, new Frame(300, 240 - CAVE_MOUTH, Dir.NORTH), 185 - (CAVE_MOUTH - 13), FE, FH, true, false);
+        cave("lava_entry_cave", L, new Frame(300, 240, Dir.NORTH), FE, true);
         Frame hub = new Frame(300, 20, Dir.WEST);
         hall("lava_hub", L, hub, 24, 20, FH, OPEN_UP | OPEN_VN, Theme.LAVA_POOL);
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
@@ -1206,8 +1330,9 @@ public final class LabyrinthLayout {
     private void water() {
         LabyrinthZone W = LabyrinthZone.WATER;
         int FE = 79, FH = W.floor;
-        hall("water_entry_hall", W, new Frame(-140, 450, Dir.NORTH), 15, 18, FE, OPEN_UP, Theme.ENTRY_WATER);
-        corridor("water_corridor_entry", W, new Frame(-140, 437, Dir.NORTH), 150, FE, FH, false, false);
+        // arrive in a dim purple-grey cave with shallow pools; its far end meets the corridor at a half-buried arch
+        corridor("water_corridor_entry", W, new Frame(-140, 450 - CAVE_MOUTH, Dir.NORTH), 150 - (CAVE_MOUTH - 13), FE, FH, true, false);
+        cave("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE, false);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
         // Angler, Puddle and Tabby statues by the east door open the way to the Impossible Sky

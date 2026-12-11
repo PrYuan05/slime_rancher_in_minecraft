@@ -198,6 +198,11 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.BLUE_FLOWER, Blocks.CORNFLOWER.defaultBlockState());
         m.put(Mat.PURPLE_FLOWER, McSlimeBlocks.STAR_BLOOM_FLOWER.get().defaultBlockState());
         m.put(Mat.CYPRESS, McSlimeBlocks.RF_CYPRESS_LEAVES.get().defaultBlockState());
+        // arrival caves: the grey-purple SR2 soft rock and its light shade (L3 may swap in its own lilac cave rock)
+        m.put(Mat.CAVE_ROCK, McSlimeBlocks.SR2_SOFT_ROCK.get().defaultBlockState());
+        m.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_LIGHT.get().defaultBlockState());
+        m.put(Mat.GLOW_F, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true));
+        m.put(Mat.GLOW_C, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true));
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }

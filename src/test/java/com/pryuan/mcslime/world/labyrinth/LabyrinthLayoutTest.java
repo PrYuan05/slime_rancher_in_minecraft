@@ -229,18 +229,27 @@ class LabyrinthLayoutTest {
             assertTrue(standable(p[0], p[1], p[2], false), "no landing at " + p[0] + "," + p[1] + "," + p[2]);
             assertTrue(pass(s.at(p[0], p[1] + 2, p[2])), "landing lacks a third block of headroom");
         }
-        // Ember arrival: a stone bridge over a lava river fed by lava falls
-        int lava = 0, fall = 0, water = 0;
-        for (int dx = -14; dx <= 14; dx++) for (int dz = -14; dz <= 14; dz++) for (int y = 60; y < 95; y++) {
-            Mat m = s.at(300 + dx, y, 240 + dz);
-            if (m == Mat.LAVA) lava++;
-            if (m == Mat.FALL_LAVA) fall++;
-            Mat w = s.at(-140 + dx, y, 450 + dz);
-            if (w == Mat.WATER) water++;
+        // both arrivals are natural caves (video 7:41): rock, pools, a little glow, old arches in the walls, and the
+        // corridor's facade at the mouth
+        for (int[] e : new int[][]{LabyrinthLayout.LAVA_ENTRY, LabyrinthLayout.WATER_ENTRY}) {
+            boolean lavaCave = e == LabyrinthLayout.LAVA_ENTRY;
+            Map<Mat, Integer> n = new EnumMap<>(Mat.class);
+            for (int dx = -16; dx <= 16; dx++) for (int dz = -LabyrinthLayout.CAVE_MOUTH; dz <= 16; dz++) for (int y = e[1] - 8; y < e[1] + 24; y++) {
+                Mat m = s.at(e[0] + dx, y, e[2] + dz);
+                if (m != null) n.merge(m, 1, Integer::sum);
+            }
+            int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
+            // one grey-purple rock: no black rock, the light shade only in patches
+            for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
+            assertTrue(n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0) < 0.3 * rock, "the light rock should stay patches");
+            int pool = n.getOrDefault(lavaCave ? Mat.LAVA : Mat.WATER, 0);
+            int glow = n.getOrDefault(Mat.GLOW_F, 0) + n.getOrDefault(Mat.GLOW_C, 0);
+            System.out.println("[labyrinth] arrival cave at " + e[0] + "," + e[2] + ": " + n);
+            assertTrue(rock > 3000, "arrival cave should be rock: " + rock);
+            assertTrue(pool > 20, "arrival cave needs its pools: " + pool);
+            assertTrue(glow > 10 && glow < 200, "arrival cave: a little glow to find the way: " + glow);
+            assertTrue(n.getOrDefault(Mat.PALE, 0) + n.getOrDefault(Mat.BRICK, 0) > 60, "old stone arches and the corridor facade");
         }
-        assertTrue(lava > 100 && fall > 10, "Lava arrival hall needs its lava river and falls: " + lava + " / " + fall);
-        assertTrue(water > 50, "Waterworks arrival hall needs its pool: " + water);
-        assertEquals(Mat.LAVA, s.at(302, 69, 240), "lava river under the arrival bridge");
     }
 
     // ------------------------------------------------------------------ spawn anchors (L2 API)
