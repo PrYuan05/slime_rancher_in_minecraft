@@ -299,7 +299,10 @@ class LabyrinthLayoutTest {
             assertTrue(air > all / 2, "most of a pipe run is drawn: " + r + " " + air + "/" + all);
         }
         // every hall's cross pipe meets both wall pipes at a bend joint, and the joints are drawn whole
-        assertEquals(2 * layout.pipes().stream().filter(r -> r.axis() == 2).count(), layout.pipeJoints().size());
+        // (round 9: the corridors' crossing pipes run wall to wall with no joints; only the halls' cross pipes have them)
+        long hallCross = layout.pipes().stream().filter(r -> r.axis() == 2 && layout.modules().stream().anyMatch(m -> m.kind().equals("hall")
+                && r.x() >= m.x0() && r.x() <= m.x1() && r.z() >= m.z0() && r.z() <= m.z1())).count();
+        assertEquals(2 * hallCross, layout.pipeJoints().size());
         for (LabyrinthLayout.PipeJoint j : layout.pipeJoints()) {
             int air = 0;
             for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++)
@@ -567,8 +570,8 @@ class LabyrinthLayoutTest {
             if (wall != null && wall.supports() && !floraLike(wall)) return "wall";
             return above == m ? "vine above" : null;
         }
-        if (m == Mat.WISTERIA || m == Mat.WISTERIA_TOP || m == Mat.GLOW_C)
-            return above != null && (above.supports() || above == Mat.WISTERIA_TOP || above == Mat.WISTERIA) ? "hangs" : null;
+        if (m == Mat.WISTERIA || m == Mat.WISTERIA_TOP || m == Mat.GLOW_C || m == Mat.GLOW_VINE)
+            return above != null && (above.supports() || above == Mat.WISTERIA_TOP || above == Mat.WISTERIA || above == Mat.GLOW_VINE) ? "hangs" : null;
         if (n.startsWith("LILY_") || n.startsWith("GLILY_"))
             // coral and anemones stand waterlogged in the pool, so a pad over one still floats on water
             return below == Mat.WATER || below == Mat.CORAL_PINK || below == Mat.CORAL_FAN_PINK || below == Mat.ANEMONE ? "water" : null;

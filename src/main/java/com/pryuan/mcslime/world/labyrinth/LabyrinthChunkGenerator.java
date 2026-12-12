@@ -224,6 +224,15 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.FLOWER_WHITE, Blocks.AZURE_BLUET.defaultBlockState());
         m.put(Mat.AZALEA, Blocks.AZALEA.defaultBlockState());
         m.put(Mat.AZALEA_FLOWERING, Blocks.FLOWERING_AZALEA.defaultBlockState());
+        // #93 round 9: the zones' dressing
+        m.put(Mat.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
+        m.put(Mat.WARM_STONE, McSlimeBlocks.EMBER_CLAY_ORANGE.get().defaultBlockState());
+        m.put(Mat.WARM_STONE_Y, McSlimeBlocks.EMBER_CLAY_YELLOW.get().defaultBlockState());
+        m.put(Mat.EMBER_SHRUB, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
+        m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
+        m.put(Mat.GLOW_SHROOM_BLUE, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get().defaultBlockState());
+        m.put(Mat.GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());
+        m.put(Mat.SAND, Blocks.SAND.defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
@@ -444,7 +453,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     static boolean groundPlant(Mat m) {
         return switch (m) {
             case SHORT_GRASS, FERN, PETALS, MOSS_CARPET, FLAME_GRASS, BLUE_FLOWER, PURPLE_FLOWER,
-                 FLOWER_YELLOW, FLOWER_WHITE, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND -> true;
+                 FLOWER_YELLOW, FLOWER_WHITE, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE -> true;
             default -> false;
         };
     }

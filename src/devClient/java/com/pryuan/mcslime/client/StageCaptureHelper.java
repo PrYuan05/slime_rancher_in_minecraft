@@ -6638,9 +6638,11 @@ public final class StageCaptureHelper {
             names.add("r7_island_" + islN[k]);
         }
         for (var w : lay.warps()) {
-            double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : 1;   // the Sky pair: from outside, not through the other
+            // the Sky pair: from outside, not through the other; the arrival caves' return gates from the arrival side
+            // (their backs are close to the cave wall, round 9)
+            double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : w.name().endsWith("_entry") ? -1 : 1;
             double fx = w.opensNorthSouth() ? 0 : sg, fz = w.opensNorthSouth() ? sg : 0, ux = w.opensNorthSouth() ? 1 : 0, uz = w.opensNorthSouth() ? 0 : 1;
-            shots.add(lookAt(w.x() + 0.5 + fx * 12, w.y() + 4.5, w.z() + 0.5 + fz * 12, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 9, w.y() + 2.6, w.z() + 0.5 + fz * 9, w.x() + 0.5, w.y() + 3.2, w.z() + 0.5));
             names.add("r7_gate_front_" + w.name());
             shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
