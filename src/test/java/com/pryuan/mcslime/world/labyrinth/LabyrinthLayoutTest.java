@@ -778,6 +778,49 @@ class LabyrinthLayoutTest {
         assertTrue(openings <= 12, "the wall has gaps nothing runs through: " + openings);
     }
 
+    /**
+     * NIGHT_PLAN A1-A6 (round 4): the ring wall tops out in a cornice (no merlons), its inner face is a two-tier
+     * round-arch arcade (at least 4 arches every 32 blocks) mixing open and blind arches, its copper bands lie at
+     * least 10 apart; dark pillars of three heights or more rise from the cloud sea, giant arcades stand out in the
+     * open sky on at least two sides, and the Sky's bridges carry low walls, mossy boulders and grass patches.
+     */
+    @Test
+    void theSkyWallAndPathsFollowTheNightPlan() {
+        int z2 = LabyrinthLayout.WALL_N + 1, z1 = LabyrinthLayout.WALL_N, top = LabyrinthLayout.WALL_TOP;
+        int open = 0, blind = 0, upper = 0, merlons = 0, run = 0;
+        for (int x = LabyrinthLayout.WALL_W; x <= LabyrinthLayout.WALL_E + 1; x++) {
+            boolean solid = x <= LabyrinthLayout.WALL_E && s.at(x, top + 1, z2) != null;
+            if (!solid && run == 1) merlons++;
+            run = solid ? run + 1 : 0;
+            if (x > LabyrinthLayout.WALL_E || Math.floorMod(x, LabyrinthLayout.BAY) != 4) continue;
+            Mat low = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z2), back = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z1);
+            if (low == null && back == Mat.PALE) open++;
+            if (low == Mat.PALE && s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 6, z2 + 1) == Mat.ASHLAR_TRIM) blind++;
+            if (s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z2) == null && s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z1) == Mat.GLASS_SKY) upper++;
+        }
+        int len = LabyrinthLayout.WALL_E - LabyrinthLayout.WALL_W;
+        System.out.println("[labyrinth] north wall arches: open " + open + " blind " + blind + " upper " + upper + " merlons " + merlons);
+        assertEquals(0, merlons, "merlons on the ring wall's top");
+        assertTrue((open + blind + upper) * 32.0 / len >= 4, "fewer than 4 arches every 32 blocks");
+        assertTrue(open > 0 && blind > 0, "the wall mixes open and blind arches");
+        for (int i = 1; i < LabyrinthLayout.BANDS.length; i++) assertTrue(LabyrinthLayout.BANDS[i] - LabyrinthLayout.BANDS[i - 1] >= 10);
+        Set<Integer> heights = new HashSet<>();
+        for (int[] p : layout.skyPillars) heights.add(p[2]);
+        assertTrue(layout.skyPillars.size() >= 20 && heights.size() >= 3, "pillars " + layout.skyPillars.size() + " heights " + heights);
+        Set<Integer> sides = new HashSet<>();
+        for (int[] b : layout.distantBays) sides.add(b[0]);
+        assertTrue(sides.size() >= 2, "distant arcades stand on " + sides);
+        for (var e : layout.pathStats.entrySet()) {
+            int[] st = e.getValue();
+            System.out.println("[labyrinth] path " + e.getKey() + " walled " + st[1] + "/" + st[0] + " boulders " + st[2] + " patches " + st[3]);
+            assertTrue(st[2] >= 2, e.getKey() + " has fewer than two mossy boulders");
+            if (st[0] >= 150) {
+                assertTrue(st[1] >= 0.5 * st[0], e.getKey() + " is walled along under half its length");
+                assertTrue(st[3] >= 1, e.getKey() + " has no grass patch");
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ preview
 
     /** Not an assertion: writes the top-down plan (zones outlined, routes, entries) to build/labyrinth_preview. */

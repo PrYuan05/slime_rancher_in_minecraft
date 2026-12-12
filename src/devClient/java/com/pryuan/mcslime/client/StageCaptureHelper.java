@@ -6581,6 +6581,18 @@ public final class StageCaptureHelper {
         names.add("l6_wall_corner_tower");
         shots.add(lookAt(10.5, 185, 128.5, 10, 85, -20));   // from inside the Sky, so its own light-blue sky
         names.add("l6_wall_ring");
+        // round 4 (NIGHT_PLAN A): the cloud sea's pillars like SR2 #23/#24, a bridge between its low walls, the distant
+        // arcades over the ring wall to the south and the north, and a Shadow door's forecourt with its arched windows
+        shots.add(lookAt(140.5, 100, 130.5, 60, 62, 50));
+        names.add("l6_cloud_sea_pillars");
+        shots.add(lookAt(30.5, 82.2, 22.5, 70, 81.5, 21));
+        names.add("l6_path_walls");
+        shots.add(lookAt(5.5, 86, 30.5, 100, 150, 216));
+        names.add("l6_distant_south");
+        shots.add(lookAt(0.5, 86, 30.5, 40, 150, -186));
+        names.add("l6_distant_north");
+        shots.add(lookAt(-54.5, 94.2, 9.5, -58.5, 95.5, 0.5));
+        names.add("l6_shadow_forecourt");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

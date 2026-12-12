@@ -33,6 +33,21 @@ ROUND3 = [(6, "內側高牆：奶油石層、銅帶、雙層拱窗、常春藤�
           (22, "整圈高牆與淺藍天空（SR2 #23）", "l6_wall_ring"),
           (23, "整區俯視（東南）（SR2 #24）", "l6_overview_se")]
 
+# round 4 (NIGHT_PLAN A): the user circled SR2 #23 and #18; the Sky frames from the 43:25 walkthrough
+# (sr2_sky_frames_ref.jpg: frames 92, 95, 98, 101 / 102, 103, 104, 105, tiles of 960 x 540) for the cloud sea's pillars
+# and the distant arcades. ("w", k): a tile of sr2_labyrinth_walls_ref.jpg; ("f", k): a tile of the frames strip.
+FRAMES_REF = os.path.join(HERE, "sr2_sky_frames_ref.jpg")
+ROUND4 = [(("w", 6), "內側高牆：粉奶油石、細淡銅帶、雙層圓拱廊、盲拱、壁柱、簷口（SR2 #7）", "l6_wall_inner_north"),
+          (("w", 17), "粗圓塔（SR2 #18）", "l6_wall_corner_tower"),
+          (("w", 22), "整圈高牆（SR2 #23）", "l6_wall_ring"),
+          (("f", 7), "雲海裡的深色柱子與頂上的拱（SR2 105）", "l6_cloud_sea_pillars"),
+          (("f", 6), "遠方的巨型拱廊（南）（SR2 104）", "l6_distant_south"),
+          (("w", 23), "遠方的巨型拱廊（北）（SR2 #24）", "l6_distant_north"),
+          (("f", 0), "走道兩側矮牆、常春藤、草地、青苔巨石（SR2 92）", "l6_path_walls"),
+          (("f", 4), "Shadow 門前庭：圓拱窗、流動的金（SR2 102）", "l6_shadow_forecourt"),
+          (("w", 13), "橋穿過高牆的圓拱開口（SR2 #14）", "l6_wall_opening_north"),
+          (("w", 23), "整區俯視（東南）（SR2 #24）", "l6_overview_se")]
+
 
 def font(size):
     for f in ("C:/Windows/Fonts/msjh.ttc", "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/arial.ttf"):
@@ -99,6 +114,20 @@ def main():
             sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
             rows.append((label, [sr2, shot(b3, name), shot(a3, name)]))
         sheet(rows, ["SR2", "改之前（沒有高牆）", "改之後"], os.path.join(HERE, "sheet_round3.jpg"))
+    if len(sys.argv) > 7:
+        # ... <before_round4> <after_round4>
+        b4, a4 = sys.argv[7], sys.argv[8]
+        wref, fref = Image.open(WALL_REF).convert("RGB"), Image.open(FRAMES_REF).convert("RGB")
+        rows = []
+        for (src, k), label, name in ROUND4:
+            if src == "w":
+                x0, y0 = (k % 4) * 800, (k // 4) * 450
+                sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
+            else:
+                x0, y0 = (k % 4) * 960, (k // 4) * 540
+                sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b4, name), shot(a4, name)]))
+        sheet(rows, ["SR2", "改之前（第三輪）", "改之後"], os.path.join(HERE, "sheet_round4.jpg"))
 
 
 if __name__ == "__main__":

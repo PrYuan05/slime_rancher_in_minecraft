@@ -186,7 +186,17 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // L6: set gold spilt from the Sky's Shadow doors, and its brighter pools
         m.put(Mat.GOLD_FLOW, Blocks.DYED_TERRACOTTA.orange().defaultBlockState());
         m.put(Mat.GOLD_GLOW, Blocks.HONEYCOMB_BLOCK.defaultBlockState());
-        m.put(Mat.COPPER, Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState());
+        // thin pale copper bands (round 4: no longer orange-red)
+        m.put(Mat.COPPER, Blocks.CUT_COPPER.waxed().exposed().defaultBlockState());
+        // L6 round 4: the ring wall's pink-cream ashlar and smooth trim (swap in the ashlar family when it lands)
+        m.put(Mat.ASHLAR, Blocks.DYED_TERRACOTTA.white().defaultBlockState());
+        m.put(Mat.ASHLAR_TRIM, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
+        m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
+        m.put(Mat.SLATE_PILLAR, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        m.put(Mat.SLATE_CAP, Blocks.DEEPSLATE_TILES.defaultBlockState());
+        m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
         m.put(Mat.VINE_N, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
         m.put(Mat.VINE_E, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true));
