@@ -67,6 +67,23 @@ public final class LabyrinthLayout {
     /** 6: the Shadow plort door on Dream Land west's shortcut back to the Waterworks. */
     public static final String DREAM_SUNDIAL = "labyrinth:dream_sundial";
     public static final int DREAM_SUNDIAL_COUNT = 30;
+    /** L6: the Impossible Sky's sun-and-moon Shadow plort door (8:14), on bridge 5's branch to a treasure island. */
+    public static final String SKY_SUNDIAL = "labyrinth:sky_sundial";
+    public static final int SKY_SUNDIAL_COUNT = 30;
+    /** The Sky's other three Shadow doors (spec 3: four in the Sky), each on a branch to a small treasure landing. */
+    public static final String SKY_SUNDIAL_EAST = "labyrinth:sky_sundial_east";
+    public static final String SKY_SUNDIAL_SOUTH = "labyrinth:sky_sundial_south";
+    public static final String SKY_SUNDIAL_WEST = "labyrinth:sky_sundial_west";
+    /** All four of the Impossible Sky's Shadow doors. */
+    public static final List<String> SKY_SUNDIALS = List.of(SKY_SUNDIAL, SKY_SUNDIAL_EAST, SKY_SUNDIAL_SOUTH, SKY_SUNDIAL_WEST);
+    /** 10 (L6): the Twin Gordo's round island off bridge 3; the floor block at the middle of its hidden 3 x 3 return pad. */
+    public static final int[] TWIN_PAD = {88, 80, 70};
+    /** The Twin Gordo's link, set when it bursts: its pad rises out of the dais and the region map shows it. */
+    public static final String TWIN_RETURN_FLAG = "link:labyrinth_twin_return";
+    /** The Twin return pad's own link id; it sends you home to the spawn plateau in Rainbow Fields (#79's B pads). */
+    public static final String TWIN_RETURN_PAD = "portal:labyrinth_twin_return";
+    /** L6: the platform beside bridge 4 where the player-built Grey Labyrinth Portal lands (centre floor block). */
+    public static final int[] PORTAL_LANDING = {-21, 80, 108};
 
     public enum Dir {
         NORTH(0, -1), EAST(1, 0), SOUTH(0, 1), WEST(-1, 0);
@@ -153,7 +170,10 @@ public final class LabyrinthLayout {
 
     public enum MechKind {
         LIGHT_SOURCE, PROJECTOR, ORB, PLORT_DOOR, SUNDIAL_DOOR, UNSTABLE_WALL, STABILIZING_GATE,
-        TREASURE_POD, HARMONIZER, CONDUIT, CONSOLE, PLORT_STATUE
+        TREASURE_POD, HARMONIZER, CONDUIT, CONSOLE, PLORT_STATUE,
+        // L6: one cell of a Gordo's hidden 3 x 3 story portal (data "dx,dz|linkId", id its unlock flag), and the
+        // Gordo itself (data its species, id its link), spawned with its chunk
+        RETURN_PAD, GORDO
     }
 
     /**
@@ -420,6 +440,7 @@ public final class LabyrinthLayout {
         cloudSea();
         core();
         sky();
+        skyLandmarks();
         lava();
         water();
         dream();
@@ -1517,6 +1538,212 @@ public final class LabyrinthLayout {
         bridge("bridge_4_water", S, new Frame(-10, 44, Dir.SOUTH), 123, F, 79);
         // 8: the branch to the four-pipe building at the Lava / Sky border
         bridge("bridge_8_pipes", S, new Frame(150, 16, Dir.NORTH), 86, F, F);
+    }
+
+    // ------------------------------------------------------------------ L6: the Impossible Sky's landmarks
+
+    /**
+     * L6 (spec 4.3, step 10), round the plaza and its five bridges: the Twin Gordo's round island south of bridge 3,
+     * the Gordo sitting on its hidden 3 x 3 return pad; the three labyrinth slimes' statues on balconies along bridge 7,
+     * the avenue to the Prisma Core; the sun-and-moon Shadow door on a branch of bridge 5, a treasure island behind it;
+     * the Grey Labyrinth Portal's landing beside bridge 4; white towers and two big broken arches drifting between.
+     */
+    private void skyLandmarks() {
+        LabyrinthZone S = LabyrinthZone.SKY;
+        int F = 80;
+        // 10: the Twin Gordo's island and the branch to it off bridge 3's south parapet
+        int tx = TWIN_PAD[0], tz = TWIN_PAD[2], TR = 20;
+        islandKeep.add(new int[]{tx - 12, tz - 4, 3});
+        islandKeep.add(new int[]{tx + 10, tz + 1, 4});
+        island("sky_twin_island", S, tx, tz, TR, F, new int[][]{{tx, tz - TR}});
+        cypress(tx - 12, F, tz - 4);
+        pool(tx + 10, F, tz + 1);
+        bridge("bridge_3_twin", S, new Frame(tx, 25, Dir.SOUTH), tz - TR - 25 + 3, F, F, 0, 99);
+        add(tx - 3, F + 1, 24, tx + 3, F + 1, 24, (x, y, z) -> Mat.AIR);
+        twinDais(tx, F, tz);
+        // the avenue: Twin, Sloomber and Hyper on balconies along bridge 7, alternating sides (spec 4.3 landmarks)
+        Frame b7 = new Frame(0, -6, Dir.NORTH);
+        String[] species = {"twin", "sloomber", "hyper"};
+        int[] at = {32, 64, 96};
+        for (int i = 0; i < 3; i++)
+            statueBalcony(b7, at[i], i % 2 == 0 ? -1 : 1, runFloor(at[i], 176, F, CORE_FLOOR), species[i]);
+        // the sun-and-moon Shadow door: a branch north off bridge 5 (where it has climbed to Dream Land's height)
+        int bu = 32, VF = runFloor(bu, 132, F, LabyrinthZone.DREAM.floor), vx = -24 - bu, vz = -38, VR = 19;
+        Frame vb = new Frame(vx, 15, Dir.NORTH);
+        add(vx - 3, VF + 1, 16, vx + 3, VF + 1, 16, (x, y, z) -> Mat.AIR);
+        int[][] podsAt = {{vx + 4, vz - 4}, {vx - 4, vz - 4}, {vx, vz - 7}};
+        islandKeep.add(new int[]{vx - 8, vz + 6, 4});
+        islandKeep.add(new int[]{vx + 10, vz + 1, 4});
+        island("sky_shadow_vault", S, vx, vz, VR, VF, new int[][]{{vx, vz + VR}});
+        cypress(vx - 8, VF, vz + 6);
+        pool(vx + 10, VF, vz + 1);
+        bridge("bridge_5_vault", S, vb, 15 - (vz + VR) + 3, VF, VF, 0, 99);
+        sunMoonGate("sky_sundial_door", vb, 18, VF, SKY_SUNDIAL, SKY_SUNDIAL_COUNT);
+        for (int[] q : podsAt) pod(q[0], VF + 1, q[1], Dir.SOUTH);
+        // the Sky's other three Shadow doors (spec 3: four here), each on a branch to a treasure landing: east off bridge
+        // 7 opposite the Hyper statue, east off bridge 4, south off bridge 5 where it has climbed
+        shadowVault("sky_vault_east", 5, -102, Dir.EAST, 32, runFloor(96, 176, F, CORE_FLOOR), SKY_SUNDIAL_EAST, 20);
+        shadowVault("sky_vault_south", -5, 76, Dir.EAST, 34, F, SKY_SUNDIAL_SOUTH, 25);
+        shadowVault("sky_vault_west", -88, 25, Dir.SOUTH, 24, runFloor(64, 132, F, LabyrinthZone.DREAM.floor), SKY_SUNDIAL_WEST, 40);
+        // where the Grey Labyrinth Portal lands: a platform open onto bridge 4, its west parapet opened to match
+        int lx = PORTAL_LANDING[0], lz = PORTAL_LANDING[2];
+        landing("sky_portal_landing", S, lx, lz, 6, F, SIDE_E);
+        add(lx - 2, F, lz - 2, lx + 2, F, lz + 2, (x, y, z) -> Math.max(Math.abs(x - lx), Math.abs(z - lz)) <= 1 ? Mat.QUARTZ : Mat.CALCITE);
+        add(-14, F + 1, lz - 4, -14, F + 1, lz + 4, (x, y, z) -> Mat.AIR);
+        // white towers (8:17, 10:06) and two big broken arches over the clouds, between the bridges
+        tower(48, 82, -42, 4, 28, false);
+        tower(-94, 78, -20, 4, 24, true);
+        tower(-72, 84, 86, 5, 30, false);
+        tower(124, 80, 100, 4, 22, true);
+        fragment(62, 96, -10, 7, true);
+        fragment(-40, 96, 62, 6, true);
+    }
+
+    /**
+     * A Shadow-door vault off a bridge: the bridge's parapet opened at (x0, z0) - one step back along {@code d}, a branch
+     * {@code len} long from there with a gate wall across it (the doorway 3 x 4, filled with {@code count}-plort sundial
+     * blocks), and a square landing at its end with two treasure pods at its far side.
+     */
+    private void shadowVault(String name, int x0, int z0, Dir d, int len, int F, String gate, int count) {
+        LabyrinthZone S = LabyrinthZone.SKY;
+        int N = 6;
+        Frame f = new Frame(x0, z0, d);
+        add(f.x(-1, -3), F + 1, f.z(-1, -3), f.x(-1, 3), F + 1, f.z(-1, 3), (x, y, z) -> Mat.AIR);
+        int cu = len - 3 + N;
+        int open = d == Dir.EAST ? SIDE_W : d == Dir.WEST ? SIDE_E : d == Dir.SOUTH ? SIDE_N : SIDE_S;
+        landing(name, S, f.x(cu, 0), f.z(cu, 0), N, F, open);
+        bridge("bridge_" + name, S, f, len, F, F, 0, 99);
+        gateWall(name + "_door", S, f, 12, F, false, 4, MechKind.SUNDIAL_DOOR, gate, count);
+        for (int v : new int[]{-3, 3}) pod(f.x(cu + N - 2, v), F + 1, f.z(cu + N - 2, v), f.alongU(-1));
+    }
+
+    /** A round pool sunk into an island's floor at (cx, F, cz) with a white stone rim (10:09). */
+    private void pool(int cx, int F, int cz) {
+        add(cx - 4, F, cz - 4, cx + 4, F + 4, cz + 4, (x, y, z) -> {
+            double r = Math.hypot(x - cx, z - cz);
+            if (y > F) return r < 3.5 ? Mat.AIR : null;
+            return r < 2.6 ? Mat.WATER : r < 3.5 ? Mat.CALCITE : null;
+        });
+    }
+
+    /**
+     * The Twin Gordo's dais at the middle of its island: a 3 x 3 of white stone flush with the floor in two paved
+     * rings, the nine story-portal cells hidden one block under it (they rise when the Gordo bursts, as #79's B pads
+     * do), and the Gordo on top.
+     */
+    private void twinDais(int cx, int F, int cz) {
+        add(cx - 7, F, cz - 7, cx + 7, F, cz + 7, (x, y, z) -> {
+            int dx = x - cx, dz = z - cz;
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) return dx == 0 && dz == 0 ? Mat.CALCITE : Mat.QUARTZ;
+            return (r >= 2.6 && r < 3.5) || (r >= 5.6 && r < 6.5) ? Mat.CALCITE : null;
+        });
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            mechs.add(new Mech(cx + dx, F - 1, cz + dz, MechKind.RETURN_PAD, Dir.NORTH, TWIN_RETURN_FLAG, 0, null, dx + "," + dz + "|" + TWIN_RETURN_PAD));
+        mechs.add(new Mech(cx, F + 1, cz, MechKind.GORDO, Dir.NORTH, TWIN_RETURN_FLAG, 0, null, "twin"));
+    }
+
+    /**
+     * A balcony off one side ({@code s} -1 left, 1 right) of a bridge at {@code u0}: 5 long, 4 out, on a corbel with a
+     * warm light under it, its parapet opened onto the deck, a white pedestal with a statue of {@code species} on it
+     * facing the deck. The statue is a decoration: it starts fed (lit) and opens nothing.
+     */
+    private void statueBalcony(Frame f, int u0, int s, int H, String species) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        local(f, u0 - 2, u0 + 2, s > 0 ? 4 : -8, s > 0 ? 8 : -4, H - 5, H + 2, (u, v, y) -> {
+            int du = Math.abs(u - u0), av = Math.abs(v), h = y - H;
+            if (av == 4) return h >= 1 && du <= 1 ? Mat.AIR : null;
+            boolean rim = av == 8 || du == 2;
+            if (h == 0) return rim ? p.trim() : av == 7 && du == 0 ? Mat.CALCITE : p.floor();
+            if (h == -1) return Mat.BRICK;
+            if (h == -2) return p.wallBack();
+            if (h == -3) return av <= 7 && du <= 1 ? p.wallBack() : null;
+            if (h == -4) return av <= 6 && du <= 1 ? p.wallBack() : null;
+            if (h == -5) return av == 5 && du == 0 ? p.light() : null;
+            if (h == 1) {
+                if (av == 7 && du == 0) return Mat.QUARTZ;
+                if (av == 8 && du == 2) return p.trim();
+                return rim ? Mat.PSLAB : null;
+            }
+            return h == 2 && av == 8 && du == 2 ? Mat.LANTERN : null;
+        });
+        mechs.add(new Mech(f.x(u0, s * 7), H + 2, f.z(u0, s * 7), MechKind.PLORT_STATUE, f.alongV(-s), "", 0, null, species + "|" + species + "|"));
+    }
+
+    /**
+     * The great arched Shadow door across a bridge at {@code u} (8:14): a wall 17 wide with a round top 17 high,
+     * standing on buttresses past the deck's edges; the doorway 3 wide and 5 high in a gilded frame, a golden sun to
+     * its left and a pale crescent moon to its right. The doorway is filled with {@code count}-plort sundial blocks.
+     */
+    private void sunMoonGate(String name, Frame f, int u, int H, String gate, int count) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        module(name, LabyrinthZone.SKY, "gate", f, u, u + 1, -8, 8, H - 3, H + 18);
+        local(f, u, u + 1, -8, 8, H - 3, H + 18, (uu, v, y) -> {
+            int av = Math.abs(v), h = y - H, layer = uu - u;
+            if (h <= 0) return av >= 5 && av <= 8 + h ? (h == 0 ? p.trim() : p.wallBack()) : null;
+            double over = Math.max(0, h - 9);
+            double r = Math.sqrt(v * v + over * over);
+            if (r > 8.5) return null;
+            if (av <= 1 && h <= 5 && !(h == 5 && av == 1)) return Mat.AIR;
+            if (r > 7.5) return p.trim();
+            if (layer == 1) return p.wallBack();
+            if ((av == 2 && h <= 6) || (av <= 1 && h == 6) || (v == 0 && h == 7)) return Mat.GILDED;
+            if (Math.hypot(v + 5, h - 10) <= 2.05) return Mat.LIGHT_WARM;
+            if (Math.hypot(v - 5, h - 10) <= 2.05 && Math.hypot(v - 6, h - 11) > 1.5) return Mat.LIGHT;
+            return h == 1 ? p.trim() : p.wall();
+        });
+        Dir axis = f.alongV(1);
+        for (int v = -1; v <= 1; v++) for (int h = 1; h <= 5; h++) {
+            if (h == 5 && v != 0) continue;
+            mechs.add(new Mech(f.x(u, v), H + h, f.z(u, v), MechKind.SUNDIAL_DOOR, axis, gate, count, null));
+        }
+    }
+
+    /**
+     * A white round tower on a floating rock of its own (8:17, 10:06): smooth quartz with cream-brick bands, arched
+     * windows into its hollow core, a corbelled crown with merlons, or a broken top. Listed with the fragments (flag
+     * 1, so the arch kit adds no pillar) so the drifting ruins keep clear of it.
+     */
+    private void tower(int cx, int by, int cz, int R, int H, boolean broken) {
+        int Rr = R + 3;
+        fragments.add(new int[]{cx, by, cz, Rr, 1});
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        double a0 = hash(cx, by, cz) * 360;
+        add(cx - Rr - 2, by - (int) (Rr * 1.8) - 2, cz - Rr - 2, cx + Rr + 2, by + H + 2, cz + Rr + 2, (x, y, z) -> {
+            int dx = x - cx, dz = z - cz, h = y - by;
+            double rr = Math.sqrt(dx * dx + dz * dz);
+            if (h <= 0) {
+                double depth = -h;
+                double allowed = Rr * Math.pow(Math.max(0, 1 - depth / (Rr * 1.8)), 0.75) + 1.4 * (noise2(x / 4.0, z / 4.0 + y / 3.0, 41) - 0.5);
+                if (h == 0) allowed = Math.max(allowed, Rr - 0.5);
+                if (rr > allowed) return null;
+                if (h == 0) return rr < R + 1.5 ? Mat.BRICK : hash(x, 0, z) < 0.45 ? p.ground() : p.trim();
+                if (depth > Rr * 1.8 - 1.5) return p.light();
+                return depth < 2 ? p.wall() : p.wallBack();
+            }
+            if (rr > R + 1.3) return null;
+            boolean shell = rr > R - 1 && rr <= R + 0.5;
+            double a = angle(dx, dz);
+            if (h == 1) return Mat.BRICK;
+            if (h == 2 && !shell) return rr > R + 0.5 ? Mat.PSLAB : null;
+            if (broken) {
+                int top = H - (int) Math.round(8 * (0.5 + 0.5 * Math.cos(Math.toRadians(a - a0))) + 2 * hash(x, 3, z));
+                if (h > top || !shell) return null;
+            } else {
+                if (h == H) return Mat.BRICK;
+                if (h == H + 1) return rr > R + 0.3 && Math.floorMod((int) (a / 20), 2) == 0 ? Mat.QUARTZ : null;
+                if (h == H - 1 && rr > R + 0.5) return Mat.PSLAB_TOP;
+                if (!shell) return null;
+            }
+            if (rr > R + 0.5) return null;
+            int band = Math.floorMod(h, 7);
+            if (band == 0) return Mat.PALE;
+            double slot = nearestSlot(a, a0, 90);
+            double lat = lateral(R, a, slot);
+            if ((band == 3 || band == 4) && lat < 0.9) return null;
+            if (band == 5 && lat < 0.45) return null;
+            return Mat.QUARTZ;
+        });
     }
 
     /**

@@ -2027,7 +2027,8 @@ public final class McSlimeGameTests {
         var all = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs();
         // sundial vault: place its doorway, each block must carry the generated id and count
         BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
-        var sundial = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR).toList();
+        var sundial = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR
+                && m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.DREAM_SUNDIAL)).toList();   // L6 put the Sky's door far from this one
         var first = sundial.getFirst();
         for (var m : sundial) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, base.offset(m.x() - first.x(), m.y() - first.y(), m.z() - first.z()), m, false);
         if (!(level.getBlockEntity(base) instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity sd)

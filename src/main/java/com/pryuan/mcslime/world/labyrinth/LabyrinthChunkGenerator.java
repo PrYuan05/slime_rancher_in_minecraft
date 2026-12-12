@@ -420,6 +420,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
      * solution facing (used by tests); worldgen leaves them turned the wrong way for the player.
      */
     public static void placeMech(LevelAccessor level, BlockPos pos, Mech m, boolean solved) {
+        if (m.kind() == LabyrinthLayout.MechKind.GORDO) { spawnGordo(level, pos, m); return; }
         BlockState st = switch (m.kind()) {
             case LIGHT_SOURCE -> McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, dir(m.facing()));
             case PROJECTOR -> McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
@@ -433,7 +434,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             case HARMONIZER -> harmonizer(m.id()).defaultBlockState();
             case CONDUIT -> McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState();
             case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
-            case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()));
+            // a statue with no door is a decoration (L6's avenue): it stands fed and lit
+            case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()))
+                    .setValue(PlortStatueBlock.ACTIVATED, m.id().isEmpty());
+            case RETURN_PAD -> McSlimeBlocks.STORY_PORTAL.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, padPart(m.data()));
+            case GORDO -> throw new IllegalStateException("a Gordo is an entity");
         };
         level.setBlock(pos, st, 2);
         // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
@@ -452,7 +458,35 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             statue.configure(d[0], m.id(), d.length > 1 ? d[1] : d[0],
                     d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
         }
+        else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
+            // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set
+            String[] d = m.data().split("\\|", -1);
+            pad.configure(d.length > 1 ? d[1] : "", m.id(), "", "minecraft:overworld",
+                    new BlockPos(0, com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.CONSERVATORY_PLATEAU_Y + 1, 0));
+            pad.setHidden(true);
+        }
         if (be != null) be.setChanged();
+    }
+
+    /** The 3 x 3 part of a return pad cell from its data's leading "dx,dz". */
+    static com.pryuan.mcslime.block.StoryPortalBlock.Part padPart(String data) {
+        String[] d = data.split("\\|", -1)[0].split(",");
+        return com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(Integer.parseInt(d[0].trim()), Integer.parseInt(d[1].trim()));
+    }
+
+    /** The Gordo sitting on a hidden return pad (L6): spawned with its chunk, its species and link set, facing its way in. */
+    private static void spawnGordo(LevelAccessor level, BlockPos pos, Mech m) {
+        if (!(level instanceof net.minecraft.world.level.ServerLevelAccessor sla)) return;
+        var g = com.pryuan.mcslime.registry.McSlimeEntities.GORDO_SLIME.get().create(sla.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if (g == null) return;
+        g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.byId(m.data()));
+        g.setLinkId(m.id());
+        float yaw = dir(m.facing()).toYRot();
+        g.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        g.setYRot(yaw);
+        g.setYBodyRot(yaw);
+        g.setYHeadRot(yaw);
+        level.addFreshEntity(g);
     }
 
     public static Block harmonizer(String color) {

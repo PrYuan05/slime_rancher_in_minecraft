@@ -6517,12 +6517,33 @@ public final class StageCaptureHelper {
     private static String[] l1Names;
 
     /**
+     * L6, the Impossible Sky (MCSLIME_CAPTURE_STAGE=labyrinth_l1 with MCSLIME_L6_SHOTS=1; MCSLIME_M4_SHOTS picks a
+     * subset): fixed cameras, so the same shots serve before and after: two high views over the whole zone, the Twin
+     * Gordo's island and its dais, the statue avenue on bridge 7, a white tower, the sun-and-moon Shadow door, the
+     * Grey Labyrinth Portal's landing and the plaza seen from the Twin island.
+     */
+    private static void l6Shots() {
+        l1Shots = new double[][]{
+                lookAt(135.5, 150, 135.5, 10, 85, 10), lookAt(-115.5, 140, 135.5, 10, 85, 0),
+                lookAt(110.5, 98, 100.5, 88.5, 83, 70.5), lookAt(88.5, 86, 57.5, 88.5, 82, 70.5),
+                lookAt(22.5, 96, -26.5, -2, 81, -66), lookAt(20.5, 92, -8.5, 48.5, 96, -42.5),
+                lookAt(-55.5, 95, 18.5, -55.5, 99, -3), lookAt(-3.5, 90, 96.5, -21, 81, 108.5),
+                lookAt(88.5, 95, 64.5, 0.5, 85, 20.5), lookAt(1.5, 84, -97.5, 17.5, 84, -101.5),
+                lookAt(-10.5, 85, 80.5, 7.5, 84, 76.5), lookAt(-84.5, 97, 18.5, -87.5, 97, 37.5),
+                lookAt(3.5, 83.6, -33.5, -6.5, 82.6, -37.5)};
+        l1Names = new String[]{"l6_overview_se", "l6_overview_sw", "l6_twin_island", "l6_twin_gordo", "l6_statue_avenue",
+                "l6_white_tower", "l6_sundial_gate", "l6_portal_landing", "l6_plaza_from_twin",
+                "l6_shadow_door_east", "l6_shadow_door_south", "l6_shadow_door_west", "l6_statue_twin"};
+    }
+
+    /**
      * L1_SHOTS plus close-ups found from the layout (33 on): the Waterworks pipe bend joint, a giant lily pad and coral,
      * lamp blooms (opened for the shot), the bounce blooms and their terraces, the warp pads, a zone-brick temple gate
      * and Dream Land's soil under its grass.
      */
     private static synchronized void l1Extra() {
         if (l1Shots != null) return;
+        if (System.getenv("MCSLIME_L6_SHOTS") != null) { l6Shots(); return; }
         var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
         var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
         java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.Arrays.asList(L1_SHOTS));

@@ -611,7 +611,7 @@ class LabyrinthLayoutTest {
         List<Mech> sundial = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR).toList();
         assertTrue(sundial.size() >= 13, "shadow door cells: " + sundial.size());
         for (Mech m : sundial) {
-            assertEquals(LabyrinthLayout.DREAM_SUNDIAL, m.id());
+            assertTrue(m.id().equals(LabyrinthLayout.DREAM_SUNDIAL) || LabyrinthLayout.SKY_SUNDIALS.contains(m.id()), "shadow door " + m.id());
             assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
             assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }
@@ -681,6 +681,67 @@ class LabyrinthLayoutTest {
         assertTrue(layout.bridgeGates().size() >= 6, "gates: " + layout.bridgeGates().size());
         for (LabyrinthLayout.BridgeGate g : layout.bridgeGates())
             assertTrue(standable(g.x(), g.y(), g.z(), false), "a gate must stand on its bridge deck " + g);
+    }
+
+    // ------------------------------------------------------------------ L6: the Impossible Sky's landmarks
+
+    @Test
+    void theTwinGordoSitsOnItsHiddenReturnPad() {
+        int[] c = LabyrinthLayout.TWIN_PAD;
+        List<Mech> pads = layout.mechs().stream().filter(m -> m.kind() == MechKind.RETURN_PAD).toList();
+        assertEquals(9, pads.size(), "one 3 x 3 return pad");
+        Set<String> cells = new HashSet<>();
+        for (Mech m : pads) {
+            assertEquals(LabyrinthLayout.TWIN_RETURN_FLAG, m.id(), "the pad opens with the Gordo's link");
+            assertEquals(c[1] - 1, m.y(), "the pad lies hidden one under the floor");
+            assertTrue(Math.abs(m.x() - c[0]) <= 1 && Math.abs(m.z() - c[2]) <= 1, "pad cell off the dais: " + m);
+            assertTrue(m.data().equals((m.x() - c[0]) + "," + (m.z() - c[2]) + "|" + LabyrinthLayout.TWIN_RETURN_PAD), m.data());
+            assertNotNull(s.at(m.x(), m.y() + 1, m.z()), "dais stone over the pad");
+            assertTrue(m.x() >> 4 == c[0] >> 4 && m.z() >> 4 == c[2] >> 4, "the 3 x 3 stays in one chunk");
+            cells.add(m.x() + "," + m.z());
+        }
+        assertEquals(9, cells.size());
+        List<Mech> gordo = layout.mechs().stream().filter(m -> m.kind() == MechKind.GORDO).toList();
+        assertEquals(1, gordo.size());
+        Mech g = gordo.get(0);
+        assertEquals("twin", g.data());
+        assertEquals(LabyrinthLayout.TWIN_RETURN_FLAG, g.id());
+        assertTrue(g.x() == c[0] && g.y() == c[1] + 1 && g.z() == c[2], "the Gordo sits on the middle of the dais");
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = 1; dy <= 4; dy++)
+            assertTrue(pass(s.at(c[0] + dx, c[1] + dy, c[2] + dz)), "room for the Gordo and the risen pad");
+        assertTrue(reached(reachLava, new int[]{c[0], c[1] + 1, c[2] - 4}), "the Twin island is not on the network");
+        assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(c[0], c[2]));
+    }
+
+    @Test
+    void theAvenueToTheCoreHasTheThreeLabyrinthSlimesStatues() {
+        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()).toList();
+        assertEquals(List.of("hyper", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
+        for (Mech m : deco) {
+            assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));
+            assertNotNull(s.at(m.x(), m.y() - 1, m.z()), "statue pedestal");
+            assertNull(s.at(m.x(), m.y(), m.z()), "statue cell is free for the block");
+            assertTrue(reached(reachLava, new int[]{m.x() + m.facing().dx, m.y() - 1, m.z() + m.facing().dz}), "cannot walk up to statue " + m);
+        }
+        List<Mech> sky = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(LabyrinthLayout.SKY_SUNDIAL)).toList();
+        assertEquals(13, sky.size(), "the sun-and-moon door fills a 3 x 5 arched doorway");
+        // spec 3: four Shadow doors in the Sky, 10-60 plorts each, every one guarding treasure reached only through it
+        assertEquals(Set.copyOf(LabyrinthLayout.SKY_SUNDIALS), layout.mechs().stream()
+                .filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).map(Mech::id).collect(java.util.stream.Collectors.toSet()));
+        Set<Long> closed = walk(LabyrinthLayout.SKY_PLAZA, true);
+        for (String vault : List.of("sky_shadow_vault", "sky_vault_east", "sky_vault_south", "sky_vault_west")) {
+            Module md = layout.modules().stream().filter(x -> x.name().equals(vault)).findFirst().orElseThrow();
+            List<Mech> pods = layout.mechs().stream().filter(m -> m.kind() == MechKind.TREASURE_POD
+                    && m.x() >= md.x0() && m.x() <= md.x1() && m.z() >= md.z0() && m.z() <= md.z1()).toList();
+            assertTrue(pods.size() >= 2, vault + " pods: " + pods.size());
+            for (Mech pod : pods) {
+                int[] front = {pod.x() + pod.facing().dx, pod.y(), pod.z() + pod.facing().dz};
+                assertTrue(reached(reachLava, front), "cannot reach vault pod " + pod);
+                assertFalse(reached(closed, front), "vault pod reachable without its Shadow door " + pod);
+            }
+        }
+        int[] l = LabyrinthLayout.PORTAL_LANDING;
+        assertTrue(reached(reachLava, new int[]{l[0], l[1] + 1, l[2]}), "the Grey Labyrinth Portal's landing is not on the network");
     }
 
     // ------------------------------------------------------------------ preview
