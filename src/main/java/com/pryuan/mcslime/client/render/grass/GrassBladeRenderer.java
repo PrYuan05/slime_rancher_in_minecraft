@@ -25,6 +25,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.SupportType;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
@@ -318,6 +321,9 @@ public final class GrassBladeRenderer {
                     } else {
                         continue;
                     }
+                    // a plant's tuft stands on the block under it: over air, a bottom slab, a stair or a wall
+                    // top it would hang in the air (user: GPU草的放置處不要懸空), so it is left out
+                    if (kind != KIND_GROUND && !standsOnSolidTop(region, above.set(ox + x, oy + y - 1, oz + z))) continue;
                     if (n == local.length) {
                         local = Arrays.copyOf(local, n * 2);
                         light = Arrays.copyOf(light, n * 2);
@@ -338,6 +344,11 @@ public final class GrassBladeRenderer {
             SCANS.put(key, new SectionGrass(SCAN_VERSION.incrementAndGet(), ox, oy, oz,
                     Arrays.copyOf(local, n), Arrays.copyOf(light, n), Arrays.copyOf(mats, n), Arrays.copyOf(tints, n)));
         }
+    }
+
+    /** The block at {@code below} has a top face a tuft's roots can sit on, flush with the plant's own block. */
+    static boolean standsOnSolidTop(BlockGetter region, BlockPos below) {
+        return region.getBlockState(below).isFaceSturdy(region, below, Direction.UP, SupportType.CENTER);
     }
 
     /** Blades need open air (or a plant they can grow through); never water, snow or a block. */
