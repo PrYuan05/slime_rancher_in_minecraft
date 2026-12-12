@@ -173,7 +173,10 @@ public class LabyrinthWarpPadBlock extends Block {
             ow.getChunk(x >> 4, z >> 4);
             int top = ow.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
             BlockPos floor = new BlockPos(x, top, z);
-            if (ow.getFluidState(floor).isEmpty() && ow.getFluidState(floor.above()).isEmpty()) return new Landing(ow, floor);
+            boolean dry = true;   // the spot and the 3 x 3 round it: not at a pond's edge either (#93 round 10)
+            for (int ax = -1; ax <= 1 && dry; ax++) for (int az = -1; az <= 1 && dry; az++)
+                dry = ow.getFluidState(floor.offset(ax, 0, az)).isEmpty() && ow.getFluidState(floor.offset(ax, 1, az)).isEmpty();
+            if (dry) return new Landing(ow, floor);
         }
         int top = ow.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col.getX(), col.getZ()) - 1;
         return new Landing(ow, new BlockPos(col.getX(), top, col.getZ()));

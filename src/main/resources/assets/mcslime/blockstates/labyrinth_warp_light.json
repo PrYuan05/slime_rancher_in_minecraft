@@ -96,6 +96,20 @@
     },
     "axis=z,part=13": {
       "model": "mcslime:block/labyrinth_warp_keystone"
+    },
+    "axis=x,part=14": {
+      "model": "mcslime:block/labyrinth_warp_door_14"
+    },
+    "axis=z,part=14": {
+      "model": "mcslime:block/labyrinth_warp_door_14",
+      "y": 90
+    },
+    "axis=x,part=15": {
+      "model": "mcslime:block/labyrinth_warp_door_15"
+    },
+    "axis=z,part=15": {
+      "model": "mcslime:block/labyrinth_warp_door_15",
+      "y": 90
     }
   }
 }

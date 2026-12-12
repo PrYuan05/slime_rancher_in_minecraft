@@ -29,7 +29,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class LabyrinthWarpLightBlock extends Block {
     public static final int KEYSTONE = 13;
-    public static final IntegerProperty PART = IntegerProperty.create("part", 0, KEYSTONE);
+    /** Round 10: the door's top row is 3 wide too (its round head is drawn in the texture): 12 middle, 14 west, 15 east. */
+    public static final int TOP_WEST = 14, TOP_EAST = 15;
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, TOP_EAST);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
     public LabyrinthWarpLightBlock(Properties properties) {
@@ -45,7 +47,7 @@ public class LabyrinthWarpLightBlock extends Block {
     /** The door piece at column u (-1..1) and row h (1..5) over the floor, or the keystone (h == 6). */
     public static int partAt(int u, int h) {
         if (h >= 6) return KEYSTONE;
-        if (h == 5) return 12;
+        if (h == 5) return u < 0 ? TOP_WEST : u > 0 ? TOP_EAST : 12;
         return (u + 1) + 3 * (h - 1);
     }
 

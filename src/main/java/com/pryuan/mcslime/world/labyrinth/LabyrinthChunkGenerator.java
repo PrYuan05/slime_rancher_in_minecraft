@@ -228,7 +228,11 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
         m.put(Mat.WARM_STONE, McSlimeBlocks.EMBER_CLAY_ORANGE.get().defaultBlockState());
         m.put(Mat.WARM_STONE_Y, McSlimeBlocks.EMBER_CLAY_YELLOW.get().defaultBlockState());
-        m.put(Mat.EMBER_SHRUB, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
+        // round 10: the ember plants are cross plants, not the leafy cube (it read as debris in the caves)
+        m.put(Mat.EMBER_SHRUB, Blocks.CRIMSON_ROOTS.defaultBlockState());
+        m.put(Mat.EMBER_FUNGUS, Blocks.CRIMSON_FUNGUS.defaultBlockState());
+        m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
+        m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
         m.put(Mat.GLOW_SHROOM_BLUE, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get().defaultBlockState());
         m.put(Mat.GLOW_VINE, McSlimeBlocks.RF_GLOW_VINE.get().defaultBlockState());

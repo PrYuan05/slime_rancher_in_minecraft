@@ -300,18 +300,22 @@ class LabyrinthLayoutTest {
         }
         // every hall's cross pipe meets both wall pipes at a bend joint, and the joints are drawn whole
         // (round 9: the corridors' crossing pipes run wall to wall with no joints; only the halls' cross pipes have them)
-        long hallCross = layout.pipes().stream().filter(r -> r.axis() == 2 && layout.modules().stream().anyMatch(m -> m.kind().equals("hall")
-                && r.x() >= m.x0() && r.x() <= m.x1() && r.z() >= m.z0() && r.z() <= m.z1())).count();
-        assertEquals(2 * hallCross, layout.pipeJoints().size());
+        // one cross pipe in every Waterworks hall
+        long hallCross = layout.modules().stream().filter(m -> m.kind().equals("hall") && m.zone() == LabyrinthZone.WATER).count();
+        // round 10: plus one floor-to-vault elbow in the hub and the junction
+        assertEquals(2 * hallCross + 2, layout.pipeJoints().size());
         for (LabyrinthLayout.PipeJoint j : layout.pipeJoints()) {
             int air = 0;
             for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++)
                 if (s.at(j.x() + dx, j.y() + dy, j.z() + dz) == null) air++;
             assertEquals(8, air, "bend joint in open air: " + j);
-            boolean wall = layout.pipes().stream().anyMatch(r -> r.axis() == 0 && r.z() == j.z() && r.y() == j.y() && r.x() + r.len() == j.x());
-            boolean cross = layout.pipes().stream().anyMatch(r -> r.axis() == 2 && r.x() == j.x() && r.y() == j.y()
-                    && (r.z() == j.z() + 2 || r.z() + r.len() == j.z()));
-            assertTrue(wall && cross, "joint " + j + " joins a wall pipe and the cross pipe");
+            // every joint joins at least two runs, each ending flush against one of its faces
+            long joined = layout.pipes().stream().filter(r -> {
+                int[] o = {r.x(), r.y(), r.z()}, jj = {j.x(), j.y(), j.z()};
+                for (int k = 0; k < 3; k++) if (k != r.axis() && o[k] != jj[k]) return false;
+                return o[r.axis()] == jj[r.axis()] + 2 || o[r.axis()] + r.len() == jj[r.axis()];
+            }).count();
+            assertTrue(joined >= 2, "joint " + j + " joins two runs: " + joined);
         }
     }
 
@@ -669,10 +673,11 @@ class LabyrinthLayoutTest {
         int cx = LabyrinthLayout.CX, cz = LabyrinthLayout.CZ;
         int top = 60;
         while (s.at(cx, top, cz) == null || s.at(cx, top, cz) == Mat.CHAIN || s.at(cx, top, cz) == Mat.LIGHT && top < 95
-                || s.at(cx, top, cz) == Mat.BRICK && top < 95) top++;   // the hanging lamp and its secondary-tone collar
+                || s.at(cx, top, cz) == Mat.BRICK && top < 95
+                || s.at(cx, top, cz) == Mat.LIGHT_GREEN && top < 95) top++;   // the hanging lamp, its collar, and the green beam (round 10)
         assertTrue(top >= 108 && top <= 112, "core crown should be ~Y109, was " + top);
         for (int[] d : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
-            int r = 0;
+            int r = 1;   // from the green beam's edge (round 10: a 3-wide column at the centre)
             while (s.at(cx + d[0] * (r + 1), 76, cz + d[1] * (r + 1)) == null) r++;
             assertTrue(r >= 22 && r <= 24, "core inner radius along " + d[0] + "," + d[1] + " was " + r);
         }

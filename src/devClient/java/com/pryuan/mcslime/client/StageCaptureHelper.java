@@ -6534,9 +6534,10 @@ public final class StageCaptureHelper {
             double a = want + (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * Math.PI / 8;
             int d = 0;
             while (d < 24) {
-                double x = ex + Math.cos(a) * (d + 1), z = ez + Math.sin(a) * (d + 1);
+                double x = ex + Math.cos(a) * (d + 0.5), z = ez + Math.sin(a) * (d + 0.5);
                 var m = s.at((int) Math.floor(x), (int) Math.floor(ey), (int) Math.floor(z));
-                if (m != null && !m.passable()) break;
+                var m2 = s.at((int) Math.floor(x), (int) Math.floor(ey + 0.6), (int) Math.floor(z));   // a canopy at the lens's top
+                if (m != null && !m.passable() || m2 != null && !m2.passable()) break;
                 d++;
             }
             if (d > bestD + (k == 0 ? 0 : 3)) { bestD = d; best = a; }   // the intended look unless another sees much further
@@ -6681,6 +6682,38 @@ public final class StageCaptureHelper {
             double[] outL = clearLook(sampler, ex, ey, ez, Math.atan2(ez - tz, ex - tx));
             shots.add(lookAt(ex, ey, ez, ex + in[0] * 12, ey - 0.8, ez + in[1] * 12)); names.add("r8_" + zn + "_" + a.room() + "_in");
             shots.add(lookAt(ex, ey, ez, ex + outL[0] * 12, ey - 0.8, ez + outL[1] * 12)); names.add("r8_" + zn + "_" + a.room() + "_out");
+        }
+        // #93 round 10: walking Dream Land's main paths at eye level: on each big island, the path cell farthest out
+        // (two thirds of the way to the rim) in the direction that sees furthest, looking along it to the middle
+        for (String isl : new String[]{"dream_central", "dream_north", "dream_west"}) {
+            var mod = lay.modules().stream().filter(m -> m.name().equals(isl)).findFirst().orElse(null);
+            if (mod == null) continue;
+            double R = Math.min(mod.x1() - mod.x0(), mod.z1() - mod.z0()) / 2.0, best = -1; double[] pick = null;
+            for (int k = 0; k < 16; k++) {
+                double ang = k * Math.PI / 8;
+                for (double r = R * 0.75; r >= R * 0.4; r -= 1) {
+                    int x = (int) Math.floor(mod.cx() + 0.5 + Math.cos(ang) * r), z = (int) Math.floor(mod.cz() + 0.5 + Math.sin(ang) * r);
+                    int y = mod.y1();
+                    while (y > mod.y0() && (sampler.at(x, y, z) == null || sampler.at(x, y, z).passable())) y--;
+                    var fl = sampler.at(x, y, z);
+                    if (fl == null || fl.name().equals("MOSS") || fl.name().equals("SOIL") || fl.name().equals("RAINBOW_GRASS")
+                            || fl.name().startsWith("FALL") || fl.name().equals("WATER")) continue;
+                    if (sampler.at(x, y + 1, z) != null && !sampler.at(x, y + 1, z).passable() || sampler.at(x, y + 2, z) != null && !sampler.at(x, y + 2, z).passable()) continue;
+                    double ex = x + 0.5, ey = y + 1.62, ez = z + 0.5;
+                    double want = Math.atan2(mod.cz() + 0.5 - ez, mod.cx() + 0.5 - ex);
+                    int d = 0;
+                    while (d < 40) {
+                        var m = sampler.at((int) Math.floor(ex + Math.cos(want) * (d + 1) * 0.5), (int) Math.floor(ey), (int) Math.floor(ez + Math.sin(want) * (d + 1) * 0.5));
+                        if (m != null && !m.passable()) break;
+                        d++;
+                    }
+                    if (d > best) { best = d; pick = new double[]{ex, ey, ez, want}; }
+                    break;
+                }
+            }
+            if (pick == null) continue;
+            shots.add(lookAt(pick[0], pick[1], pick[2], pick[0] + Math.cos(pick[3]) * 12, pick[1] - 0.6, pick[2] + Math.sin(pick[3]) * 12));
+            names.add("r8_dream_path_" + isl);
         }
         // round 8 exit gates: where the Twin gordo's and the Sloomber gordo's gates land in the overworld (the camera is
         // placed from the landing worked out in the running world, see tickStageRouteAM4)
