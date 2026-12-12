@@ -794,8 +794,15 @@ class LabyrinthLayoutTest {
             run = solid ? run + 1 : 0;
             if (x > LabyrinthLayout.WALL_E || Math.floorMod(x, LabyrinthLayout.BAY) != 4) continue;
             Mat low = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z2), back = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z1);
-            if (low == null && back == Mat.PALE) open++;
-            if (low == Mat.PALE && s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 6, z2 + 1) == Mat.ASHLAR_TRIM) blind++;
+            if (low == null && back == Mat.SKY_SMOOTH) {
+                open++;
+                // round, not square: a keystone over the crown, the top row narrower than the arch below it
+                assertEquals(Mat.KEYSTONE, s.at(x, LabyrinthLayout.ARCADE_LOW + 6, z2), "keystone over the arch at x " + x);
+                assertNotNull(s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 5, z2), "square-topped arch at x " + x);
+                assertNull(s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 4, z2), "arch at x " + x);
+            }
+            Mat ring = s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 6, z2 + 1);
+            if (low == Mat.SKY_SMOOTH && (ring == Mat.VOUSSOIR_X || ring == Mat.VOUSSOIR_Z)) blind++;
             if (s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z2) == null && s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z1) == Mat.GLASS_SKY) upper++;
         }
         int len = LabyrinthLayout.WALL_E - LabyrinthLayout.WALL_W;

@@ -187,11 +187,21 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // as set liquid; the honeycomb's grid read as a checkerboard)
         m.put(Mat.GOLD_FLOW, Blocks.DYED_TERRACOTTA.orange().defaultBlockState());
         m.put(Mat.GOLD_GLOW, Blocks.RAW_GOLD_BLOCK.defaultBlockState());
-        // thin pale copper bands (round 4: no longer orange-red)
-        m.put(Mat.COPPER, Blocks.CUT_COPPER.waxed().exposed().defaultBlockState());
-        // L6 round 4: the ring wall's pink-cream ashlar and smooth trim (swap in the ashlar family when it lands)
-        m.put(Mat.ASHLAR, Blocks.DYED_TERRACOTTA.white().defaultBlockState());
-        m.put(Mat.ASHLAR_TRIM, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        // L6 round 5: the material session's sky stone (#98): pale copper bands, pink-cream ashlar, smooth trim, the
+        // fine-coursed plinth, the cornice moulding with a smooth slab over it, pilasters, voussoirs and keystones
+        m.put(Mat.COPPER, McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState());
+        m.put(Mat.ASHLAR, McSlimeBlocks.LABYRINTH_SKY_ASHLAR.get().defaultBlockState());
+        m.put(Mat.ASHLAR_TRIM, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState());
+        m.put(Mat.SKY_SMOOTH, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState());
+        m.put(Mat.SKY_COURSING, McSlimeBlocks.LABYRINTH_SKY_COURSING.get().defaultBlockState());
+        m.put(Mat.SKY_CORNICE, McSlimeBlocks.LABYRINTH_SKY_CORNICE.get().defaultBlockState());
+        m.put(Mat.SKY_SLAB_TOP, McSlimeBlocks.LABYRINTH_SKY_SMOOTH_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        m.put(Mat.SKY_PILASTER, McSlimeBlocks.LABYRINTH_SKY_PILASTER.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        BlockState vous = McSlimeBlocks.LABYRINTH_SKY_VOUSSOIR.get().defaultBlockState();
+        m.put(Mat.VOUSSOIR_Y, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        m.put(Mat.VOUSSOIR_X, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        m.put(Mat.VOUSSOIR_Z, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+        m.put(Mat.KEYSTONE, McSlimeBlocks.LABYRINTH_SKY_KEYSTONE.get().defaultBlockState());
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         m.put(Mat.SLATE_PILLAR, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
