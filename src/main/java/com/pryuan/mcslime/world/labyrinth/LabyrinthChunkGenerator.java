@@ -206,6 +206,14 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // round 7: the Sky paths' low walls in the cool grey labyrinth stone, capped with its slab
         m.put(Mat.PATH_STONE, McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
         m.put(Mat.PATH_CAP, McSlimeBlocks.LABYRINTH_STONE_BRICK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        // round 8: the paths' boulders, stone and mossy cobble rounded off with mossy-cobble slabs and stairs
+        m.put(Mat.BOULDER_STONE, Blocks.STONE.defaultBlockState());
+        m.put(Mat.BOULDER_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        BlockState bstair = Blocks.MOSSY_COBBLESTONE_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM);
+        m.put(Mat.BOULDER_STAIR_N, bstair.setValue(StairBlock.FACING, Direction.NORTH));
+        m.put(Mat.BOULDER_STAIR_E, bstair.setValue(StairBlock.FACING, Direction.EAST));
+        m.put(Mat.BOULDER_STAIR_S, bstair.setValue(StairBlock.FACING, Direction.SOUTH));
+        m.put(Mat.BOULDER_STAIR_W, bstair.setValue(StairBlock.FACING, Direction.WEST));
         // round 6: the curved arch stones, by part and facing
         BlockState arch = McSlimeBlocks.LABYRINTH_SKY_ARCH.get().defaultBlockState();
         Direction[] faces = {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};

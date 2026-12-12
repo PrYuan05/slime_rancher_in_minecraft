@@ -137,6 +137,8 @@ public final class LabyrinthLayout {
         ARCH_R1_E, ARCH_R1_W, ARCH_R1_S, ARCH_R1_N, ARCH_R2S_E, ARCH_R2S_W, ARCH_R2S_S, ARCH_R2S_N, ARCH_R2T_E, ARCH_R2T_W, ARCH_R2T_S, ARCH_R2T_N,
         // round 7: the Sky paths' low walls in a cool grey stone (SR2 92), not the cream of the paving
         PATH_STONE, PATH_CAP,
+        // round 8: the paths' boulders as rounded clusters of stone and mossy cobble, its slabs and stairs at their edges
+        BOULDER_STONE, BOULDER_SLAB, BOULDER_STAIR_N, BOULDER_STAIR_E, BOULDER_STAIR_S, BOULDER_STAIR_W,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -2311,12 +2313,12 @@ public final class LabyrinthLayout {
             // grass patches inset into the paving
             int u = 6 + (int) (hash(seed, 43, 0) * 8);
             while (u + 4 < len) {
-                int lu = hash(u, 44, seed) < 0.5 ? 3 : 4, lv = hash(u, 45, seed) < 0.5 ? 2 : 3, s = hash(u, 46, seed) < 0.5 ? -1 : 1;
+                int lu = hash(u, 44, seed) < 0.5 ? 4 : 5, lv = 3, s = hash(u, 46, seed) < 0.5 ? -1 : 1;   // round 8: 4-5 x 3
                 boolean ok = false;
                 // round 7: try either side, then a smaller patch, before moving along
                 for (int shift = 0; shift < 12 && !ok && u + 4 < len; shift++, u++) {
                     for (int tryk = 0; tryk < 4 && !ok; tryk++) {
-                        int ts = tryk % 2 == 0 ? s : -s, tv = tryk < 2 ? lv : 2, tu = tryk < 2 ? lu : 3;
+                        int ts = tryk % 2 == 0 ? s : -s, tv = tryk < 2 ? lv : 2, tu = tryk < 2 ? lu : 4;
                         boolean fit = Math.abs(u + tu / 2 - len / 2) > 4;
                         for (int du = 0; du < tu && fit; du++) for (int dv = 1; dv <= tv && fit; dv++) fit = dressable(sc, run, u + du, dv * ts);
                         if (fit) { ok = true; s = ts; lv = tv; lu = tu; }
@@ -2338,7 +2340,7 @@ public final class LabyrinthLayout {
                         if (du == 1 && dv == 1) return Mat.PETALS;
                         if (du == LU - 2 && dv == LV) return Mat.PURPLE_FLOWER;   // white in the Sky (an oxeye daisy)
                         if (du == LU - 1 && dv == 1) return Mat.BLUE_FLOWER;
-                        return r < 0.5 ? Mat.SHORT_GRASS : r < 0.68 ? Mat.FERN : r < 0.76 ? Mat.BLUE_FLOWER : null;
+                        return r < 0.6 ? Mat.SHORT_GRASS : r < 0.8 ? Mat.FERN : r < 0.86 ? Mat.BLUE_FLOWER : r < 0.92 ? Mat.PETALS : null;
                     };
                     local(f, u0, u0 + LU - 1, Math.min(S, S * LV), Math.max(S, S * LV), H, H + 1, patch);
                     u += 12 + (int) (hash(u, 48, seed) * 9);
@@ -2413,23 +2415,38 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * A mossy boulder: a round lump of mossy cobble with moss over its top, at the foot of a bridge's wall at u (round 7:
-     * on the paving side, where the path sees it, leaving the middle of the path clear).
+     * A mossy boulder at the foot of a bridge's wall at u, on the paving side (round 8, after SR2 92): an irregular
+     * cluster, not a cube - a core of stone and mossy cobble 2-3 high, uneven, stepping down through mossy-cobble
+     * stairs (their backs to the core) and slabs at its edges, moss carpet and a fern or two over its top. It leaves
+     * the middle of the path clear.
      */
     private void boulder(Frame f, int u0, int s, int H, int seed) {
-        double ru = 1.7 + hash(u0, 50, seed) * 0.9, rv = 1.5, ry = 1.4 + hash(u0, 51, seed) * 0.5;
-        double cv = 3.4 * s, cy = H + 1.0;
+        double ru = 2.2 + hash(u0, 50, seed) * 0.9, rv = 1.6, cv = 3.1 * s;
         LShape lump = (u, v, y) -> {
-            if (y <= H || Math.abs(v) < 2 || (Math.abs(v) == 2 && y > H + 1)) return null;
-            double q = Math.pow((u - u0) / ru, 2) + Math.pow((v - cv) / rv, 2) + Math.pow((y - cy) / ry, 2);
-            q -= 0.25 * (noise2(u / 1.6, v / 1.6 + y * 3.1, seed) - 0.5);
-            if (q > 1) return null;
-            double qUp = Math.pow((u - u0) / ru, 2) + Math.pow((v - cv) / rv, 2) + Math.pow((y + 1 - cy) / ry, 2);
-            boolean top = qUp > 0.85;
-            return top || hash(u, y * 7 + 52, v + seed) < 0.3 ? Mat.MOSS : Mat.MOSSY_COBBLE;
+            int av = Math.abs(v), h = y - H;
+            if (av < 2 || av > 4 || h < 1) return null;
+            double d = Math.hypot((u - u0) / ru, (v - cv) / rv) + 0.3 * (noise2(u / 1.3, v / 1.3, seed) - 0.5);
+            if (d > 1) return null;
+            int hc = d < 0.45 ? 3 : d < 0.75 ? 2 : 1;
+            if (hc > 1 && hash(u, 62, v + seed) < 0.3) hc--;   // uneven
+            if (h > hc + 1) return null;
+            boolean edge = d >= 0.45 || hc < 3;
+            if (h == hc + 1) {   // over a full top: moss carpet, a fern or two
+                if (edge) return null;
+                double r = hash(u, 63, v + seed);
+                return r < 0.6 ? Mat.MOSS_CARPET : r < 0.85 ? Mat.FERN : null;
+            }
+            if (h == hc && edge) {
+                if (d > 0.75 && hash(u, 64, v + seed) < 0.45) return Mat.BOULDER_SLAB;
+                // a stair, its back toward the core
+                double du = u0 - u, dv = cv - v;
+                Dir in = Math.abs(du) >= Math.abs(dv) ? f.alongU(du >= 0 ? 1 : -1) : f.alongV(dv >= 0 ? 1 : -1);
+                return switch (in) { case NORTH -> Mat.BOULDER_STAIR_N; case EAST -> Mat.BOULDER_STAIR_E; case SOUTH -> Mat.BOULDER_STAIR_S; default -> Mat.BOULDER_STAIR_W; };
+            }
+            return hash(u, y * 7 + 52, v + seed) < 0.4 ? Mat.BOULDER_STONE : Mat.MOSSY_COBBLE;
         };
-        local(f, u0 - 4, u0 + 4, Math.min(3 * s, 8 * s), Math.max(3 * s, 8 * s), H - 2, H + 4, lump);
-        clearOverlay(f, u0 - 4, u0 + 4, Math.min(3 * s, 8 * s), Math.max(3 * s, 8 * s), H - 2, H + 4, lump);
+        local(f, u0 - 4, u0 + 4, Math.min(2 * s, 4 * s), Math.max(2 * s, 4 * s), H + 1, H + 5, lump);
+        clearOverlay(f, u0 - 4, u0 + 4, Math.min(2 * s, 4 * s), Math.max(2 * s, 4 * s), H + 1, H + 5, lump);
     }
 
     /** Drops the vegetation pass's plants where a local shape has just put something solid. */
