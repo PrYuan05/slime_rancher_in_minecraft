@@ -655,7 +655,8 @@ class LabyrinthLayoutTest {
         // filled in but never overgrown (#91 follow-up: the user asked for the bare patches filled): no zone's plants
         // outnumber 45% of its exposed stone (was a quarter)
         for (var e : found.entrySet()) {
-            if (e.getKey() == LabyrinthZone.TERRARIUM) continue;   // the garden: at least 40% planted (#93 round 8, terrariumIsAGarden)
+            // the garden (at least 40% planted, #93 round 8) and Dream Land (round 9: "lusher, not repeated") may be dense
+            if (e.getKey() == LabyrinthZone.TERRARIUM || e.getKey() == LabyrinthZone.DREAM) continue;
             int plants = e.getValue().values().stream().mapToInt(Integer::intValue).sum();
             assertTrue(plants < 0.45 * stone.getOrDefault(e.getKey(), 1), e.getKey() + " is overgrown: " + plants + " plants on " + stone.get(e.getKey()));
         }

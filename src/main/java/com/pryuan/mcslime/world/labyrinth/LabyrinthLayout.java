@@ -1220,7 +1220,8 @@ public final class LabyrinthLayout {
             int tx = gx * 8 + 4, tz = gz * 8 + 4;
             double trr = Math.sqrt(tx * tx + tz * tz), tpath = Double.MAX_VALUE;
             for (int[] e : entries) tpath = Math.min(tpath, segDist(cx + tx, cz + tz, cx, cz, e[0], e[1]));
-            if (hash(gx, 13, gz + R) >= 0.57 || trr <= 11 || trr >= R - 9 || tpath <= 8.5) continue;
+            // round 9: more trees (thinner and smaller kinds stand closer to the paths)
+            if (hash(gx, 13, gz + R) >= 0.72 || trr <= 9 || trr >= R - 8 || tpath <= 7.0) continue;
             // the crown reaches ~6 out: keep it off the pond and clear of the terrace and its bounce flight
             if (pond != null && Math.hypot(cx + tx - pond[0], cz + tz - pond[1]) < 9.5) continue;
             if (terrace != null && Math.hypot(cx + tx - terrace[0], cz + tz - terrace[1]) < tr + 9) continue;
@@ -2005,6 +2006,7 @@ public final class LabyrinthLayout {
             // The doorway is 3 wide and 4 tall with a 1-wide top (5 in all) over the 3 x 3 pad, all three deep; round it
             // the jambs (indigo), then a ring whose outline steps down from the crown: 9 tall at the middle, 8 at u = +-1,
             // 7 at +-2, 6 at the pillars (+-3), the outer step of each course a stair, so it reads as an arch, not a box.
+            // Jambs and pillars stand three deep beside the pad; the crown over them is a single course.
             java.util.List<int[]> out = new ArrayList<>();
             for (int f = -1; f <= 1; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 8; h++) {
                 int a = Math.abs(u), kind;
@@ -2013,6 +2015,9 @@ public final class LabyrinthLayout {
                 else if (a == 2) kind = h <= 5 ? TRIM : h == 6 ? STONE : h == 7 ? step : -1;
                 else if (a == 1) kind = h == 0 ? -1 : h <= 4 ? (f == 0 ? LIGHT : -1) : h == 5 ? TRIM : h <= 7 ? STONE : step;
                 else kind = h == 0 ? -1 : h <= 5 ? (f == 0 ? LIGHT : -1) : h == 6 ? (f == 0 ? KEY : TRIM) : STONE;
+                // only the jambs and pillars run three deep beside the pad; the rounded crown is one course thick, so
+                // seen from an angle it reads as an arch and not a vault
+                if (f != 0 && (h > 5 || a <= 1)) kind = -1;
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
@@ -2132,7 +2137,7 @@ public final class LabyrinthLayout {
                     for (int t = 1; t <= minH && ok; t++) ok = sc.at(x, y + t, z) == null && solidAt(sc.at(wx, y + t, wz));
                     // the trough's front and the wall behind the source stay solid
                     ok = ok && solidAt(sc.at(x - D[d][0], y, z - D[d][1]));
-                    if (!ok) continue;
+                    if (!ok || overlayAt.containsKey(posKey(x, y + 1, z)) || overlayAt.containsKey(posKey(x, y, z))) continue;
                     int top = y + minH;
                     while (top < y + 24 && sc.at(x, top + 1, z) == null && solidAt(sc.at(wx, top + 1, wz))) top++;
                     if (!solidAt(sc.at(wx, top + 1, wz)) || !solidAt(sc.at(wx + D[d][0], top, wz + D[d][1]))) break;
@@ -2195,6 +2200,10 @@ public final class LabyrinthLayout {
      * roof down into a trough in the floor. A rock lip is set round the sources and troughs so the fluid stays put.
      */
     private int roofFalls(Module m, Sampler sc, Set<Long> keep, Mat src, Mat fall, int want, int minH) {
+        return roofFalls(m, sc, keep, src, fall, want, minH, Mat.CAVE_ROCK);
+    }
+
+    private int roofFalls(Module m, Sampler sc, Set<Long> keep, Mat src, Mat fall, int want, int minH, Mat lip) {
         int[][] D = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
         List<int[]> placed = new ArrayList<>();
         for (int x = m.x0() + 3; x <= m.x1() - 3 && placed.size() < want; x += 2) for (int z = m.z0() + 3; z <= m.z1() - 3 && placed.size() < want; z += 2) {
@@ -2217,7 +2226,7 @@ public final class LabyrinthLayout {
                     if (keepClear(keep, cx, cz) || offZone(m, cx, cz) || offZone(m, cx + D[nd][0] * 2, cz + D[nd][1] * 2)) { ok = false; break; }
                     int f = Integer.MIN_VALUE;
                     for (int y = fy - 2; y <= fy + 2; y++) if (solidAt(sc.at(cx, y, cz)) && solidAt(sc.at(cx, y - 1, cz)) && sc.at(cx, y + 1, cz) == null) { f = y; break; }
-                    if (f == Integer.MIN_VALUE) { ok = false; break; }
+                    if (f == Integer.MIN_VALUE || overlayAt.containsKey(posKey(cx, f + 1, cz)) || overlayAt.containsKey(posKey(cx, f, cz))) { ok = false; break; }
                     floors[i + k] = f;
                     int roof = f + 1;
                     while (roof < m.y1() && sc.at(cx, roof, cz) == null) roof++;
@@ -2230,18 +2239,18 @@ public final class LabyrinthLayout {
                     put(cx, T, cz, src);
                     for (int y = f + 1; y < T; y++) put(cx, y, cz, fall);
                     put(cx, f, cz, src);
-                    if (sc.at(cx, T + 1, cz) == null) put(cx, T + 1, cz, Mat.CAVE_ROCK);
+                    if (sc.at(cx, T + 1, cz) == null) put(cx, T + 1, cz, lip);
                     for (int sgn = -1; sgn <= 1; sgn += 2) {
                         int ox = D[nd][0] * sgn, oz = D[nd][1] * sgn;
-                        if (sc.at(cx + ox, T, cz + oz) == null) put(cx + ox, T, cz + oz, Mat.CAVE_ROCK);   // the lip
-                        if (!solidAt(sc.at(cx + ox, f, cz + oz))) put(cx + ox, f, cz + oz, Mat.CAVE_ROCK);
+                        if (sc.at(cx + ox, T, cz + oz) == null) put(cx + ox, T, cz + oz, lip);   // the lip
+                        if (!solidAt(sc.at(cx + ox, f, cz + oz))) put(cx + ox, f, cz + oz, lip);
                     }
                 }
                 for (int e = -1; e <= 1; e += 2) {
                     int ex = x + px * e * (k + 1), ez = z + pz * e * (k + 1);
-                    if (sc.at(ex, T, ez) == null) put(ex, T, ez, Mat.CAVE_ROCK);
+                    if (sc.at(ex, T, ez) == null) put(ex, T, ez, lip);
                     int f = floors[e < 0 ? 0 : w - 1];
-                    if (!solidAt(sc.at(ex, f, ez))) put(ex, f, ez, Mat.CAVE_ROCK);
+                    if (!solidAt(sc.at(ex, f, ez))) put(ex, f, ez, lip);
                 }
                 placed.add(new int[]{x, z});
                 break;
@@ -2335,14 +2344,17 @@ public final class LabyrinthLayout {
     private void dressWater(Module m, Sampler sc, Set<Long> keep) {
         boolean hall = m.kind().equals("hall") || m.kind().equals("cave"), corridor = m.kind().equals("corridor");
         int len = Math.max(m.x1() - m.x0(), m.z1() - m.z0());
-        wallFalls(m, sc, keep, Mat.WATER, Mat.FALL_WATER, hall ? 2 : corridor ? Math.max(1, len / 45) : 1, 8, 5);
+        int wantW = hall ? 2 : corridor ? Math.max(1, len / 45) : 1;
+        int gotW = wallFalls(m, sc, keep, Mat.WATER, Mat.FALL_WATER, wantW, 8, 5);
+        if (gotW < wantW) roofFalls(m, sc, keep, Mat.WATER, Mat.FALL_WATER, wantW - gotW, 8, Mat.PALE);
         // sea lanterns in the walls, a regular rhythm broken by the noise
         glowWalls(m, sc, keep, Mat.SEA_LANTERN, 0.07, 0.0, 421);
         for (int x = m.x0() + 1; x < m.x1(); x++) for (int z = m.z0() + 1; z < m.z1(); z++) {
             if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
             int y = floorAt(m, sc, x, z, 3);
             if (y == Integer.MIN_VALUE) continue;
-            Mat fl = sc.at(x, y, z);
+            Mat fl = overlayAt.getOrDefault(posKey(x, y, z), sc.at(x, y, z));
+            if (fl == Mat.WATER || fl == Mat.LAVA || overlayAt.containsKey(posKey(x, y + 1, z))) continue;   // a fall's trough
             boolean byWater = false;
             for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) byWater |= sc.at(x + o[0], y, z + o[1]) == Mat.WATER;
             // sand drifts over the floor (SR2 076/085), coral beds along the channels
@@ -2395,6 +2407,15 @@ public final class LabyrinthLayout {
             double g = hash(x, 451, z);
             // glowing mushrooms in rings and drifts (SR2 041's glowing bulbs)
             if (noise2(x / 5.0, z / 5.0, 453) > 0.7 && g < 0.45) put(x, y + 1, z, hash(x, 455, z) < 0.6 ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE);
+            // glowing lamp mushrooms (SR2 041's bulbs on stalks) standing over the grass: a stalk and a glowing head
+            else if (g > 0.985 && g <= 0.993 && sc.at(x, y + 1, z) == null) {
+                int st = 1 + (int) (hash(x, 467, z) * 2);
+                for (int t = 1; t <= st; t++) put(x, y + t, z, Mat.LOG);
+                put(x, y + st + 1, z, Mat.SHROOMLIGHT);
+                for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                    if (hash(x + o[0], 469, z + o[1]) < 0.5 && sc.at(x + o[0], y + 1, z + o[1]) == null && solidAt(sc.at(x + o[0], y, z + o[1])))
+                        put(x + o[0], y + 1, z + o[1], hash(x, 470, z) < 0.5 ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE);
+            }
             // ruins: broken pillars of the old brick, some with a fallen block beside
             else if (g < 0.0035 && ruins < 10 && hash(x >> 4, 457, z >> 4) < 0.5) {
                 int h = 2 + (int) (hash(x, 459, z) * 4);

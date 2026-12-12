@@ -6527,6 +6527,24 @@ public final class StageCaptureHelper {
             "lava_depths_entry", "lava_depths_great_cave", "lava_depths_river_bridge", "lava_depths_statue_door", "lava_depths_sky_exit"};
 
     /** A camera at (x, y, z) looking at (tx, ty, tz): {x, y, z, yaw, pitch}. */
+    /** The direction (unit x, z) within 90 degrees of {@code want} with the longest clear view at eye height (cap 24). */
+    private static double[] clearLook(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler s, double ex, double ey, double ez, double want) {
+        double best = want; int bestD = -1;
+        for (int k = 0; k <= 8; k++) {
+            double a = want + (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * Math.PI / 8;
+            int d = 0;
+            while (d < 24) {
+                double x = ex + Math.cos(a) * (d + 1), z = ez + Math.sin(a) * (d + 1);
+                var m = s.at((int) Math.floor(x), (int) Math.floor(ey), (int) Math.floor(z));
+                if (m != null && !m.passable()) break;
+                d++;
+            }
+            if (d > bestD + (k == 0 ? 0 : 3)) { bestD = d; best = a; }   // the intended look unless another sees much further
+            if (k == 0 && d >= 14) break;
+        }
+        return new double[]{Math.cos(best), Math.sin(best)};
+    }
+
     private static double[] lookAt(double x, double y, double z, double tx, double ty, double tz) {
         double dx = tx - x, dy = ty - y, dz = tz - z;
         return new double[]{x, y, z, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))};
@@ -6650,6 +6668,7 @@ public final class StageCaptureHelper {
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
+        var sampler = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
         for (var a : lay.spawnAnchors()) {
             if (a.zone() == com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY || !seenRoom.add(a.room())) continue;
             var mod = lay.modules().stream().filter(m -> m.name().equals(a.room())).findFirst().orElse(null);
@@ -6657,8 +6676,11 @@ public final class StageCaptureHelper {
             if (Math.hypot(tx - a.x() - 0.5, tz - a.z() - 0.5) < 4) { tx = a.x() + 12.5; }
             double ex = a.x() + 0.5, ey = a.y() + 1.62, ez = a.z() + 0.5;
             String zn = a.zone().name().toLowerCase(java.util.Locale.ROOT);
-            shots.add(lookAt(ex, ey, ez, tx, ey - 0.8, tz)); names.add("r8_" + zn + "_" + a.room() + "_in");
-            shots.add(lookAt(ex, ey, ez, 2 * ex - tx, ey - 0.8, 2 * ez - tz)); names.add("r8_" + zn + "_" + a.room() + "_out");
+            // round 9 ("cameras that look at walls"): turn each look toward the clearest line of sight near it
+            double[] in = clearLook(sampler, ex, ey, ez, Math.atan2(tz - ez, tx - ex));
+            double[] outL = clearLook(sampler, ex, ey, ez, Math.atan2(ez - tz, ex - tx));
+            shots.add(lookAt(ex, ey, ez, ex + in[0] * 12, ey - 0.8, ez + in[1] * 12)); names.add("r8_" + zn + "_" + a.room() + "_in");
+            shots.add(lookAt(ex, ey, ez, ex + outL[0] * 12, ey - 0.8, ez + outL[1] * 12)); names.add("r8_" + zn + "_" + a.room() + "_out");
         }
         // round 8 exit gates: where the Twin gordo's and the Sloomber gordo's gates land in the overworld (the camera is
         // placed from the landing worked out in the running world, see tickStageRouteAM4)
