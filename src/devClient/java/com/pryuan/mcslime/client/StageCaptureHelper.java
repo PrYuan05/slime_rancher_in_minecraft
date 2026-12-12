@@ -6685,8 +6685,8 @@ public final class StageCaptureHelper {
         }
         // #93 round 10: walking Dream Land's main paths at eye level: on each big island, the path cell farthest out
         // (two thirds of the way to the rim) in the direction that sees furthest, looking along it to the middle
-        for (String isl : new String[]{"dream_central", "dream_north", "dream_west"}) {
-            var mod = lay.modules().stream().filter(m -> m.name().equals(isl)).findFirst().orElse(null);
+        for (String dIsl : new String[]{"dream_central", "dream_north", "dream_west"}) {
+            var mod = lay.modules().stream().filter(m -> m.name().equals(dIsl)).findFirst().orElse(null);
             if (mod == null) continue;
             double R = Math.min(mod.x1() - mod.x0(), mod.z1() - mod.z0()) / 2.0, best = -1; double[] pick = null;
             for (int k = 0; k < 16; k++) {
@@ -6713,7 +6713,7 @@ public final class StageCaptureHelper {
             }
             if (pick == null) continue;
             shots.add(lookAt(pick[0], pick[1], pick[2], pick[0] + Math.cos(pick[3]) * 12, pick[1] - 0.6, pick[2] + Math.sin(pick[3]) * 12));
-            names.add("r8_dream_path_" + isl);
+            names.add("r8_dream_path_" + dIsl);
         }
         // round 8 exit gates: where the Twin gordo's and the Sloomber gordo's gates land in the overworld (the camera is
         // placed from the landing worked out in the running world, see tickStageRouteAM4)
