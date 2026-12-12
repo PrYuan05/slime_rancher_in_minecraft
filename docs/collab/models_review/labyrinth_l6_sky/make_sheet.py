@@ -141,6 +141,19 @@ def main():
                 sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
             rows.append((label, [sr2, shot(b5, name), shot(a5, name)]))
         sheet(rows, ["SR2", "第四輪（原版代用方塊）", "第五輪（天空石材）"], os.path.join(HERE, "sheet_round5.jpg"))
+    if len(sys.argv) > 11:
+        # ... <before_round6> <after_round6>: round 5 against round 6, plus a close-up of one window bay
+        b6, a6 = sys.argv[11], sys.argv[12]
+        rows = []
+        for (src, k), label, name in ROUND4 + [(("w", 6), "一個窗間的近景：窗的形狀、窗邊的常春藤（SR2 #7）", "l6_wall_window_bay")]:
+            if src == "w":
+                x0, y0 = (k % 4) * 800, (k // 4) * 450
+                sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
+            else:
+                x0, y0 = (k % 4) * 960, (k // 4) * 540
+                sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b6, name), shot(a6, name)]))
+        sheet(rows, ["SR2", "第五輪", "第六輪"], os.path.join(HERE, "sheet_round6.jpg"))
 
 
 if __name__ == "__main__":

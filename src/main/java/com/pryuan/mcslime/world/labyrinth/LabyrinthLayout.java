@@ -131,6 +131,8 @@ public final class LabyrinthLayout {
         // arches, the cornice moulding and the smooth slab over it, the pilasters, and the arch rings' voussoirs (laid
         // upright up an arch's sides, along the wall over its crown) and keystones
         SKY_COURSING, SKY_SMOOTH, SKY_CORNICE, SKY_SLAB_TOP, SKY_PILASTER, VOUSSOIR_Y, VOUSSOIR_X, VOUSSOIR_Z, KEYSTONE,
+        // round 6: the cloud sea pillars' second slate (some shafts greener, most bluer)
+        SLATE_TEAL,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -365,7 +367,7 @@ public final class LabyrinthLayout {
         return out == Mat.AIR ? null : out;
     }
 
-    /** Cached random access, for tests and tools (stores one byte per block). */
+    /** Cached random access, for tests and tools (stores one unsigned byte per block, so at most 255 Mats). */
     public static final class Sampler {
         private static final Mat[] MATS = Mat.values();
         private final LabyrinthLayout layout;
@@ -380,8 +382,8 @@ public final class LabyrinthLayout {
                 for (int i = 0; i < full.length; i++) packed[i] = (byte) (full[i] == null ? -1 : full[i].ordinal());
                 return packed;
             });
-            int v = c[(x & 15) + 16 * ((z & 15) + 16 * y)];
-            return v < 0 ? null : MATS[v];
+            int v = c[(x & 15) + 16 * ((z & 15) + 16 * y)] & 0xFF;   // unsigned: up to 255 Mats, 255 is empty
+            return v == 0xFF ? null : MATS[v];
         }
         public void clear() { cache.clear(); }
     }
@@ -1778,8 +1780,11 @@ public final class LabyrinthLayout {
     static final int[] BANDS = {74, 96, 110};
     /** The wall's bays: a pilaster, a pier, a 5-wide arch, a pier. */
     static final int BAY = 8;
-    /** The arches' rows from the sill up (each row's width, odd). */
-    private static final int[] ARCH_LOW = {5, 5, 5, 5, 5, 3}, ARCH_UPPER = {5, 5, 5, 5, 3}, ARCH_HIGH = {3, 3, 3, 3, 1}, ARCH_PATH = {3, 3, 1};
+    /**
+     * The arches' rows from the sill up (each row's width, odd). Round 6: every window in the wall has the same profile,
+     * 5 wide and 5 tall under a 3-1 stepped head (a keystone over the 1), so it reads as a clean round arch.
+     */
+    private static final int[] ARCH_LOW = {5, 5, 5, 5, 5, 3, 1}, ARCH_UPPER = ARCH_LOW, ARCH_HIGH = {3, 3, 3, 3, 1}, ARCH_PATH = {3, 3, 1};
     /** How far the towers reach out of the wall's line. */
     static final double TOWER_R = 6.5;
 
@@ -2052,32 +2057,46 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * Ivy hanging in clumps (round 5, after SR2: not even curtains): from under the cornice, each clump a few blocks
-     * wide with a ragged foot, most 3-8 long and a few reaching 15 or more, thick at the top and thinning out at its
-     * tips; shorter tufts from the plinth's string course and the copper bands. About a quarter of the inner face.
-     * Not over a recess or an arch ring (nothing to cling to).
+     * Ivy (round 6, after SR2): narrow clumps 1-3 wide, not curtains. Most hang from under the cornice, 3-12 long and
+     * now and then past 20, thinning at their tips; others drape over a window's head and a little down its sides, or
+     * trail down beside a pilaster. Gaps of open wall between them; about 15-20% of the inner face.
      */
     private Mat ivy(int t, int y, int b, Mat vine) {
-        if (arch(b - 4, y - ARCADE_LOW, ARCH_LOW) != 0 || arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER) != 0) return null;
+        int lo = arch(b - 4, y - ARCADE_LOW, ARCH_LOW), hi = arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER);
+        if (lo == 1 || hi == 1) return null;
+        boolean ring = lo == 2 || hi == 2;   // only the draped heads below cover a window's ring
         int sd = 90 + vine.ordinal();
-        double c = noise2(t / 3.2, 3.5, sd);
-        if (c > IVY_CLUMP) {
-            double thick = (c - IVY_CLUMP) / (1 - IVY_CLUMP);
-            int len = 4 + (int) (thick * 22 + hash(t, 18, sd) * 8 + Math.pow(hash(Math.floorDiv(t, 3), 19, sd), 2) * 44);
-            int d = CORNICE - 1 - y;
-            if (d >= 0 && d < len) return d < len * 0.75 || hash(t, y, sd) < 0.55 ? vine : null;
+        // from the cornice: a clump in most runs of 4 columns, 1-3 wide, each column its own length (a ragged foot),
+        // most short, a few long strands
+        int cell = Math.floorDiv(t, 4);
+        if (!ring && hash(cell, 17, sd) < 0.9) {
+            int w = 1 + (int) (hash(cell, 15, sd) * 3), c0 = cell * 4 + (int) (hash(cell, 16, sd) * (5 - w));
+            if (t >= c0 && t < c0 + w) {
+                double h = hash(t, 18, sd);
+                int len = 3 + (int) (h * 14 + (hash(cell, 19, sd) < 0.65 ? 10 + hash(t, 20, sd) * 40 : 0)), d = CORNICE - 1 - y;
+                if (d >= 0 && d < len) return d < len - 2 || hash(t, y, sd) < 0.5 ? vine : null;
+            }
         }
-        for (int ledge : new int[]{PLINTH_TOP, BANDS[0], BANDS[1], BANDS[2]}) {
-            double c2 = noise2(t / 2.6, ledge * 0.37, sd + 5);
-            if (c2 < 0.42) continue;
-            int len = 1 + (int) ((c2 - 0.42) * 22 + hash(t, ledge, sd) * 3), d = ledge - 1 - y;
-            if (d >= 0 && d < len) return vine;
+        // over a window's head and down its sides
+        for (int sill : new int[]{ARCADE_LOW, ARCADE_HIGH}) {
+            int crown = sill + ARCH_LOW.length, bay = Math.floorDiv(t, BAY);
+            if (hash(bay, sill, sd) > 0.75) continue;
+            int side = hash(bay, sill + 1, sd) < 0.5 ? -1 : 1, dx = b - 4;
+            boolean onHead = Math.abs(dx) <= 1 && y == crown + 1;
+            boolean down = dx == side * 3 && y <= crown && y > crown - 2 - (int) (hash(bay, sill + 2, sd) * 4);
+            boolean shoulder = dx == side * 2 && (y == crown || y == crown - 1);
+            if (onHead || shoulder || (down && !ring)) return vine;
+        }
+        // down beside a pilaster
+        if (!ring && (b == 1 || b == 7)) {
+            int bay = Math.floorDiv(t + 1, BAY);
+            if (hash(bay, 21, sd) < 0.25) {
+                int len = 6 + (int) (hash(bay, 22, sd) * 14), d = CORNICE - 2 - y;
+                if (d >= 0 && d < len) return vine;
+            }
         }
         return null;
     }
-
-    /** Where the noise has to rise for a clump of ivy to hang from the cornice. */
-    private static final double IVY_CLUMP = 0.2;
 
     /**
      * A thick round tower 13 across standing in the ring wall at (cx, cz) (LOOK_SPEC 0, frames #7, #18): pink-cream
@@ -2368,7 +2387,7 @@ public final class LabyrinthLayout {
             if (y <= WALL_FOOT + 1) return d <= r + 0.8 ? Mat.SLATE_CAP : null;       // the base
             if (!broken && y >= top - 1) return d <= r + (y == top ? 1.0 : 0.6) ? Mat.SLATE_CAP : null;   // the capital
             if (d > r) return null;
-            return Math.floorMod(y - WALL_FOOT, 9) == 0 ? Mat.SLATE_CAP : Mat.SLATE_PILLAR;
+            return Math.floorMod(y - WALL_FOOT, 9) == 0 ? Mat.SLATE_CAP : hash(seed, 89, 0) < 0.35 ? Mat.SLATE_TEAL : Mat.SLATE_PILLAR;
         });
     }
 

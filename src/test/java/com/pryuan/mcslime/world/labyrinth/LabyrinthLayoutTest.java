@@ -797,7 +797,7 @@ class LabyrinthLayoutTest {
             if (low == null && back == Mat.SKY_SMOOTH) {
                 open++;
                 // round, not square: a keystone over the crown, the top row narrower than the arch below it
-                assertEquals(Mat.KEYSTONE, s.at(x, LabyrinthLayout.ARCADE_LOW + 6, z2), "keystone over the arch at x " + x);
+                assertEquals(Mat.KEYSTONE, s.at(x, LabyrinthLayout.ARCADE_LOW + 7, z2), "keystone over the arch at x " + x);
                 assertNotNull(s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 5, z2), "square-topped arch at x " + x);
                 assertNull(s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 4, z2), "arch at x " + x);
             }

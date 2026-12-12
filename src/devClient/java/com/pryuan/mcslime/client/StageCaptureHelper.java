@@ -6614,6 +6614,9 @@ public final class StageCaptureHelper {
         names.add("l6_distant_north");
         shots.add(lookAt(-54.5, 94.2, 9.5, -58.5, 95.5, 0.5));
         names.add("l6_shadow_forecourt");
+        // round 6: one bay of the ring wall's inner face close up (the two windows' profile, ivy round them)
+        shots.add(lookAt(36.5, 96, -99.5, 36.5, 96, -116));
+        names.add("l6_wall_window_bay");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
