@@ -373,9 +373,15 @@ class LabyrinthLayoutTest {
                 assertEquals(want, s.at(c[0], c[1], c[2]), "gate cell " + c[4] + "," + c[5] + " of " + w);
                 if (c[3] == LabyrinthLayout.Warp.LIGHT) doorTop = Math.max(doorTop, c[5]);
                 gateTop = Math.max(gateTop, c[5]);
-                assertEquals(0, w.opensNorthSouth() ? c[2] - w.z() : c[0] - w.x(), "the gate stands across the middle row " + w);
+                assertEquals(c[6], w.opensNorthSouth() ? c[2] - w.z() : c[0] - w.x(), "the gate stands across the middle row " + w);
+                if (c[3] == LabyrinthLayout.Warp.LIGHT || c[3] == LabyrinthLayout.Warp.KEY) assertEquals(0, c[6], "the door is in the gate's plane");
+                if (c[6] != 0 && Math.abs(c[4]) <= 2) assertTrue(c[5] >= 7, "nothing in front of the door below the cornice " + w);
             }
             assertTrue(doorTop >= 5, "the door of light is at least five blocks tall: " + doorTop);
+            for (int f = -1; f <= 1; f += 2) for (int u = -3; u <= 3; u += 6) {   // the buttresses stand on ground too (round 6)
+                int x = w.x() + (w.opensNorthSouth() ? u : f), z = w.z() + (w.opensNorthSouth() ? f : u);
+                assertTrue(s.at(x, w.y() - 1, z) != null && s.at(x, w.y() - 1, z).supports(), "ground under the buttress " + w + " " + u + "," + f);
+            }
             for (int u = -3; u <= 3; u++) {   // the gate's feet on solid ground, open sky over its crown
                 int x = w.x() + (w.opensNorthSouth() ? u : 0), z = w.z() + (w.opensNorthSouth() ? 0 : u);
                 if (Math.abs(u) >= 2) assertTrue(s.at(x, w.y() - 1, z) != null && s.at(x, w.y() - 1, z).supports(), "ground under the gate " + w + " u " + u);

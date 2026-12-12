@@ -350,6 +350,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         for (LabyrinthLayout.Warp w : layout.warps()) {
             Direction.Axis axis = w.opensNorthSouth() ? Direction.Axis.X : Direction.Axis.Z;
             Direction plusU = w.opensNorthSouth() ? Direction.EAST : Direction.SOUTH;
+            Direction plusF = w.opensNorthSouth() ? Direction.SOUTH : Direction.EAST;
             for (int[] c : w.gate()) {
                 if (c[0] - bx < 0 || c[0] - bx > 15 || c[2] - bz < 0 || c[2] - bz > 15) continue;
                 BlockState st = switch (c[3]) {
@@ -357,6 +358,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     case LabyrinthLayout.Warp.TRIM -> indigo;
                     case LabyrinthLayout.Warp.STEP_POS -> stairs.setValue(StairBlock.FACING, plusU);
                     case LabyrinthLayout.Warp.STEP_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite());
+                    // buttress caps and cornice corbels keep their back to the gate (f = 0)
+                    case LabyrinthLayout.Warp.CAP -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF);
+                    case LabyrinthLayout.Warp.CORBEL -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF)
+                            .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
                     default -> com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(light,
                             com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(c[4], c[5]), axis);
                 };

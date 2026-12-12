@@ -1859,26 +1859,36 @@ public final class LabyrinthLayout {
      * the partner pad if there is one.
      */
     public record Warp(String name, int x, int y, int z, int tx, int ty, int tz, boolean opensNorthSouth) {
-        /** Gate cell kinds: lilac brick, indigo brick, lilac stair rising toward +u / -u, door light, keystone. */
-        public static final int STONE = 0, TRIM = 1, STEP_POS = 2, STEP_NEG = 3, LIGHT = 4, KEY = 5;
+        /**
+         * Gate cell kinds: lilac brick, indigo brick, lilac stair rising toward +u / -u, door light, keystone, and (on the
+         * buttresses in front of and behind the gate) a lilac stair sloping away from the gate and an upside-down lilac
+         * stair under the cornice, both with their back to the gate.
+         */
+        public static final int STONE = 0, TRIM = 1, STEP_POS = 2, STEP_NEG = 3, LIGHT = 4, KEY = 5, CAP = 6, CORBEL = 7;
 
         /**
          * The upright gate over the portal's middle row (SR2's labyrinth teleporter, user #91 round 5: at least five blocks
-         * tall, real blocks): {x, y, z, kind, u, h} per cell. u runs across the door (along x when it opens north/south),
-         * h up from the floor. Lilac columns with indigo plinth and capital bands at u = +-3, an indigo door frame at
-         * u = +-2 and over the doorway, a 3 x 4 door of light over the pads with a one-wide top (5 tall in all), a
-         * glowing keystone over it, a lilac lintel and a stepped crown: 7 wide, 10 tall from the floor block up.
+         * tall, real blocks): {x, y, z, kind, u, h, f} per cell. u runs across the door (along x when it opens
+         * north/south), h up from the floor, f through the door (f = 0 is the gate's own plane). Lilac columns with indigo
+         * plinth and capital bands at u = +-3, an indigo door frame at u = +-2 and over the doorway, a 3 x 4 door of light
+         * over the pads with a one-wide top (5 tall in all), a glowing keystone over it, a lilac lintel and a stepped
+         * crown: 7 wide, 10 tall from the floor block up. Round 6 ("the wall is too flat"): the columns stand a block
+         * proud on both faces as buttresses with sloped caps, and a corbelled cornice runs between them over the door,
+         * so the door sits a block and a half back in a three-deep gate.
          */
         public java.util.List<int[]> gate() {
             java.util.List<int[]> out = new ArrayList<>();
-            for (int u = -3; u <= 3; u++) for (int h = 0; h <= 9; h++) {
+            for (int f = -1; f <= 1; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 9; h++) {
                 int a = Math.abs(u), kind = -1;
-                if (a == 3) kind = h <= 7 ? (h == 1 || h == 6 ? TRIM : STONE) : h == 8 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;
+                if (f != 0) {
+                    if (a == 3) kind = h <= 7 ? (h == 1 || h == 6 ? TRIM : STONE) : h == 8 ? CAP : -1;
+                    else if (h == 7) kind = CORBEL;
+                } else if (a == 3) kind = h <= 7 ? (h == 1 || h == 6 ? TRIM : STONE) : h == 8 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;
                 else if (a == 2) kind = h <= 6 ? TRIM : h <= 8 ? STONE : u < 0 ? STEP_POS : STEP_NEG;
                 else if (a == 1) kind = h == 0 ? -1 : h <= 4 ? LIGHT : h <= 6 ? TRIM : STONE;
                 else kind = h == 0 ? -1 : h <= 5 ? LIGHT : h == 6 ? KEY : STONE;
                 if (kind < 0) continue;
-                out.add(new int[]{x + (opensNorthSouth ? u : 0), y + h, z + (opensNorthSouth ? 0 : u), kind, u, h});
+                out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
             return out;
         }
