@@ -15,7 +15,7 @@ public enum LabyrinthZone {
     //            x0    x1    z0    z1   yMin yMax  floor  fog colour (spec 2: sky table)
     SKY(        -120,  140, -110,  140,  70, 115,  80, 0xEBD8DC),
     CORE(        -70,   90, -300, -130,  59, 110,  59, 0x2F264E),
-    LAVA(        170,  430,  -80,  170,  40, 100,  61, 0x2A0E2E),
+    LAVA(        170,  430,  -80,  170,  40, 100,  61, 0x6A3A36),   // #93 round 10: warm mauve-orange (was 0x2A0E2E, magenta)
     WATER(      -290,   10,  150,  390,  50,  95,  75, 0x3E2F6E),
     DREAM(      -470, -150, -330,  130,  80, 135,  92, 0xDE9CC8),
     TERRARIUM(   150,  390, -340, -110,  75, 120,  86, 0x8FA8B4);
