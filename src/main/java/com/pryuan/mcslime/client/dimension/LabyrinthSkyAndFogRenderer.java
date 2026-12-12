@@ -42,8 +42,9 @@ public final class LabyrinthSkyAndFogRenderer {
                 Mth.lerp(0.75F, event.getBlue(), zone[2])
         };
         // the Impossible Sky's deeper blue-violet haze, lavender up high (0 in every other zone: their fog is untouched)
-        base = LabyrinthSkyLighting.blendFog(base, camY, LabyrinthSkyLighting.skyShare(camPos.x, camPos.z));
-        float[] rgb = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], camY, blend, phase);
+        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
+        base = LabyrinthSkyLighting.blendFog(base, camY, skyShare);
+        float[] rgb = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], camY, blend, phase, skyShare);
         event.setRed(rgb[0]);
         event.setGreen(rgb[1]);
         event.setBlue(rgb[2]);
@@ -79,8 +80,10 @@ public final class LabyrinthSkyAndFogRenderer {
         // Sky it is drawn without the world fog (its deep haze would turn the whole sea violet) and fades toward a light
         // blue-violet instead; skyShare 0 (every other zone) keeps the plain fogged layers.
         float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
-        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 28.0F, 240.0F, 96.0F, 0.90F, timeSec * 0.012F, timeSec * 0.008F, blend, skyShare);
-        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 31.5F, 220.0F, 64.0F, 0.48F, -timeSec * 0.018F, timeSec * 0.011F, blend, skyShare);
+        if (skyShare > 0.0F) renderSkyCloudFloor(collector, poseStack, cam.x, cam.y, cam.z, skyShare * (1.0F - blend));
+        // over the Sky's floor the puff layers sit just above it (at 28 they would be buried in the cloud blocks)
+        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 28.0F, SKY_PUFF_Y0, 240.0F, 96.0F, 0.90F, timeSec * 0.012F, timeSec * 0.008F, blend, skyShare);
+        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 31.5F, SKY_PUFF_Y1, 220.0F, 64.0F, 0.48F, -timeSec * 0.018F, timeSec * 0.011F, blend, skyShare);
 
         // 2. 24-segment 360-degree Prisma sky ribbon (visible when disruption blends in)
         if (blend > 0.02F) {
@@ -90,16 +93,56 @@ public final class LabyrinthSkyAndFogRenderer {
         poseStack.popPose();
     }
 
+    private static final float SKY_PUFF_Y0 = LabyrinthSkyLighting.CLOUD_SURFACE_Y + 0.25F, SKY_PUFF_Y1 = LabyrinthSkyLighting.CLOUD_SURFACE_Y + 2.5F;
+    private static final float FLOOR_RADIUS = 300.0F;
+    private static final int FLOOR_GRID = 30;
+
     private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
-                                         double cx, double cy, double cz, float y, float radius, float tileSize,
+                                         double cx, double cy, double cz, float y, float skyY, float radius, float tileSize,
                                          float maxAlpha, float uScroll, float vScroll, float blend, float skyShare) {
         if (skyShare < 1.0F) {
             renderCloudLayer(collector, poseStack, cx, cz, y, radius, tileSize, skyShare <= 0.0F ? maxAlpha : maxAlpha * (1.0F - skyShare),
                     uScroll, vScroll, blend);
         }
         if (skyShare > 0.0F) {
-            renderSkyCloudLayer(collector, poseStack, cx, cy, cz, y, radius, tileSize, maxAlpha * skyShare, uScroll, vScroll, blend);
+            renderSkyCloudLayer(collector, poseStack, cx, cy, cz, skyY, radius, tileSize, maxAlpha * skyShare, uScroll, vScroll, blend);
         }
+    }
+
+    /**
+     * The Impossible Sky's cloud sea as SR2 shows it (104/105): a bright white-blue floor just over the cloud blocks,
+     * drawn without world fog so the deep haze never reaches it. White-blue close by, easing into the horizon's light
+     * blue-lavender by the rim, where the sky dome's own floor carries on. Pillars and walkways stand in front of it
+     * (depth-tested); the puff layers draw over it. From inside the clouds the cloud-dive mist takes over.
+     */
+    private static void renderSkyCloudFloor(SubmitNodeCollector collector, PoseStack poseStack, double cx, double cy, double cz, float share) {
+        float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y;
+        float dy = (float) (y - cy);
+        if (dy > -0.5F) return;   // at or under the cloud tops
+        float alpha = 0.97F * share * (1.0F - LabyrinthAtmosphereState.cloudCoverWeight(cy, share) / 0.92F);
+        if (alpha <= 0.005F) return;
+        float step = (FLOOR_RADIUS * 2.0F) / FLOOR_GRID;
+        float x0 = (float) cx - FLOOR_RADIUS, z0 = (float) cz - FLOOR_RADIUS;
+        collector.submitCustomGeometry(poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
+            for (int gx = 0; gx < FLOOR_GRID; gx++) {
+                for (int gz = 0; gz < FLOOR_GRID; gz++) {
+                    float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
+                    floorVertex(vc, pose, xa, y, za, cx, cy, cz, alpha);
+                    floorVertex(vc, pose, xa, y, zb, cx, cy, cz, alpha);
+                    floorVertex(vc, pose, xb, y, zb, cx, cy, cz, alpha);
+                    floorVertex(vc, pose, xb, y, za, cx, cy, cz, alpha);
+                }
+            }
+        });
+    }
+
+    private static void floorVertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, double cx, double cy, double cz, float alpha) {
+        float rx = (float) (x - cx), ry = (float) (y - cy), rz = (float) (z - cz);
+        float flat = Mth.sqrt(rx * rx + rz * rz);
+        float[] c = LabyrinthSkyLighting.cloudFloorRgb(cy, Mth.sqrt(flat * flat + ry * ry));
+        // the square's corners fade out past the radius, onto the dome's floor of the same colour
+        float edge = Mth.clamp((FLOOR_RADIUS - flat) / (FLOOR_RADIUS * 0.12F), 0.0F, 1.0F);
+        vc.addVertex(pose, x, y, z).setColor(c[0], c[1], c[2], alpha * edge);
     }
 
     /**

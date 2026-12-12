@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.client.dimension;
 
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 
 /**
@@ -16,8 +17,8 @@ public final class LabyrinthSkyLighting {
     public static final double LOW_Y = 60.0D, HIGH_Y = 100.0D;
 
     // haze that distant geometry fades into (and the clear colour under the horizon)
-    static final int FOG_LOW = 0x5A64A4;       // blue-violet over the cloud sea
-    static final int FOG_HIGH = 0x6A5A9C;      // lavender-violet up high
+    static final int FOG_LOW = 0x5F66A6;       // dusky blue-violet over the cloud sea
+    static final int FOG_HIGH = 0x6A64A2;      // dusky lavender-violet up high
     // the sky's band just above the horizon
     static final int HORIZON_LOW = 0xA8B6E8;   // light blue-purple
     static final int HORIZON_HIGH = 0xCFB8E4;  // soft sunset lavender
@@ -27,8 +28,16 @@ public final class LabyrinthSkyLighting {
     /** The cloud sea's base colour under the puffs. */
     static final int CLOUD_BASE = 0xE2E9F8;
 
-    /** Fog distances in the Sky: fog starts close and is full by FAR, so a wall ~96 blocks out is mostly haze. */
-    public static final float FOG_NEAR = 8.0F, FOG_FAR = 136.0F;
+    /**
+     * Fog distances in the Sky: clear to NEAR, then a slow climb, so 60-100 blocks out is dimmed but keeps its shapes
+     * (a third to three fifths haze) and only from about 150 out does everything sink fully into the haze.
+     */
+    public static final float FOG_NEAR = 20.0F, FOG_FAR = 152.0F;
+
+    /** Top of the cloud blocks ({@link LabyrinthLayout#CLOUD_MAX} + 1): the fog-free cloud floor lies just over it. */
+    public static final float CLOUD_SURFACE_Y = LabyrinthLayout.CLOUD_MAX + 1.05F;
+    /** In the Sky the white cloud-dive mist starts here (7 blocks over the clouds) instead of at y 50. */
+    public static final double SKY_DIVE_TOP_Y = 38.0D;
 
     private LabyrinthSkyLighting() {}
 
@@ -91,7 +100,7 @@ public final class LabyrinthSkyLighting {
 
     /** The cloud sea's own colour straight below: a light blue-white (the layers' puffs are white on it). */
     public static float[] cloudBaseRgb(double camY) {
-        return mix(rgb(CLOUD_BASE), cloudHazeRgb(camY), 0.15F);
+        return mix(rgb(CLOUD_BASE), cloudHazeRgb(camY), 0.1F);
     }
 
     private static float smooth(float t) {
@@ -100,16 +109,33 @@ public final class LabyrinthSkyLighting {
     }
 
     /** Where the cloud sea's own fade toward {@link #cloudHazeRgb} starts and ends (blocks from the eye). */
-    public static final float CLOUD_HAZE_NEAR = 24.0F, CLOUD_HAZE_FAR = 230.0F;
+    public static final float CLOUD_HAZE_NEAR = 24.0F, CLOUD_HAZE_FAR = 290.0F;
 
-    /** The far cloud sea's colour: the horizon's light blue-purple / lavender, a third of the way to the haze. */
+    /** The far cloud sea's colour: the horizon's light blue-purple / lavender with a touch of the haze. */
     public static float[] cloudHazeRgb(double camY) {
-        return mix(horizonRgb(camY), fogRgb(camY), 0.35F);
+        return mix(horizonRgb(camY), fogRgb(camY), 0.15F);
     }
 
-    /** How far a cloud vertex {@code dist} blocks away has faded toward {@link #cloudHazeRgb}: 0 near, 0.85 at the rim. */
+    /** How far a cloud vertex {@code dist} blocks away has faded toward {@link #cloudHazeRgb}: 0 near, 1 at the rim. */
     public static float cloudHazeAmount(float dist) {
-        return 0.85F * smooth((dist - CLOUD_HAZE_NEAR) / (CLOUD_HAZE_FAR - CLOUD_HAZE_NEAR));
+        return smooth((dist - CLOUD_HAZE_NEAR) / (CLOUD_HAZE_FAR - CLOUD_HAZE_NEAR));
+    }
+
+    /**
+     * The fog-free cloud floor's colour {@code dist} blocks from the eye: the white-blue base close by, easing into
+     * {@link #cloudHazeRgb} (the dome's own floor colour) by the rim, so the sea stays bright wherever it is seen.
+     */
+    public static float[] cloudFloorRgb(double camY, float dist) {
+        return mix(cloudBaseRgb(camY), cloudHazeRgb(camY), cloudHazeAmount(dist));
+    }
+
+    /**
+     * The cloud-dive band's top: y 50 outside the Sky ({@code share} 0, exactly as before), {@link #SKY_DIVE_TOP_Y}
+     * in it, so the clear air over the Sky's cloud sea reaches down to a few blocks over the clouds.
+     */
+    public static double diveTopY(float share) {
+        float s = Math.min(1.0F, Math.max(0.0F, share));
+        return s <= 0.0F ? 50.0D : 50.0D + (SKY_DIVE_TOP_Y - 50.0D) * s;
     }
 
     /** {@code base} moved toward the Sky's haze by {@code share}; {@code base} itself when the share is 0. */

@@ -30,6 +30,9 @@ class LabyrinthSkyLightingTest {
             float[] before = LabyrinthAtmosphereState.computeFogDistances(192.0F, y, 0.0F);
             float[] after = LabyrinthAtmosphereState.computeFogDistances(192.0F, y, 0.0F, 0.0F);
             assertArrayEquals(before, after, 0.0F);
+            assertEquals(LabyrinthAtmosphereState.cloudCoverWeight(y), LabyrinthAtmosphereState.cloudCoverWeight(y, 0.0F), 0.0F);
+            assertArrayEquals(LabyrinthAtmosphereState.computeFogRgb(0.4F, 0.5F, 0.6F, y, 0.3F, 0.2F),
+                    LabyrinthAtmosphereState.computeFogRgb(0.4F, 0.5F, 0.6F, y, 0.3F, 0.2F, 0.0F), 0.0F);
         }
     }
 
@@ -40,8 +43,12 @@ class LabyrinthSkyLightingTest {
         assertEquals(LabyrinthSkyLighting.FOG_FAR, d[1], 1e-4F);
         float near16 = LabyrinthSkyLighting.fogAmount(16, d[0], d[1]);
         float far96 = LabyrinthSkyLighting.fogAmount(96, d[0], d[1]);
-        assertTrue(near16 < 0.1F, "16 blocks out stays clear: " + near16);
-        assertTrue(far96 > 0.6F, "96 blocks out is mostly haze: " + far96);
+        assertEquals(0.0F, near16, 0.0F, "16 blocks out stays clear");
+        // a gradual falloff: 60-100 blocks out dimmed but still shaped, fully haze only from about 150 out
+        float far60 = LabyrinthSkyLighting.fogAmount(60, d[0], d[1]), far150 = LabyrinthSkyLighting.fogAmount(150, d[0], d[1]);
+        assertTrue(far60 > 0.2F && far60 < 0.35F, "60 blocks out: " + far60);
+        assertTrue(far96 > 0.5F && far96 < 0.65F, "96 blocks out: " + far96);
+        assertTrue(far150 > 0.95F, "150 blocks out: " + far150);
 
         // a cream wall (~0.8 luminance) 96 blocks out comes out at least 25 % darker than one 16 blocks out
         for (double y : new double[]{50, 80, 120}) {
@@ -52,7 +59,32 @@ class LabyrinthSkyLightingTest {
             // the haze is deeper than the sky it sits under
             assertTrue(haze < LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.horizonRgb(y)) - 0.15F);
             assertTrue(haze < LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.zenithRgb(y)) - 0.2F);
+            // a dusky blue-violet, not a bright saturated purple (about RGB 95-120 / 100-120 / 160-185)
+            float[] f = LabyrinthSkyLighting.fogRgb(y);
+            assertTrue(f[0] * 255 >= 94 && f[0] * 255 <= 120 && f[1] * 255 >= 99 && f[1] * 255 <= 120
+                    && f[2] * 255 >= 160 && f[2] * 255 <= 185, "haze at y " + y);
         }
+    }
+
+    @Test
+    void theCloudSeaStaysABrightWhiteBlueFloor() {
+        for (double y : new double[]{40, 50, 85, 120}) {
+            float haze = LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.fogRgb(y));
+            for (float dist : new float[]{10, 60, 120, 200}) {
+                float[] c = LabyrinthSkyLighting.cloudFloorRgb(y, dist);
+                float l = LabyrinthSkyLighting.luminance(c);
+                assertTrue(l > 0.68F && l > haze + 0.25F, "cloud floor at y " + y + ", " + dist + " out: " + l);
+                assertTrue(c[2] >= c[0] && c[2] >= c[1], "white-blue / lavender, blue leading");
+            }
+            assertTrue(LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.cloudFloorRgb(y, 10)) > 0.85F);
+        }
+        // the floor's rim meets the dome's floor colour
+        assertArrayEquals(LabyrinthSkyLighting.cloudHazeRgb(80), LabyrinthSkyLighting.cloudFloorRgb(80, 400), 1e-6F);
+        assertTrue(LabyrinthSkyLighting.CLOUD_SURFACE_Y > com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.CLOUD_MAX + 1);
+        // the cloud-dive mist starts just over the Sky's clouds, not at y 50
+        assertEquals(0.0F, LabyrinthAtmosphereState.cloudCoverWeight(40, 1.0F), 0.0F);
+        assertTrue(LabyrinthAtmosphereState.cloudCoverWeight(40, 0.0F) > 0.2F);
+        assertEquals(0.92F, LabyrinthAtmosphereState.cloudCoverWeight(28, 1.0F), 1e-4F);
     }
 
     @Test

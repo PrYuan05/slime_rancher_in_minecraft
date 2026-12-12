@@ -6677,7 +6677,8 @@ public final class StageCaptureHelper {
     // 64x36 grid of screen points, the distance and block a ray from the camera hits, so the sheet can compare walls
     // by measured distance.
     private static final String[] SL_NAMES = {"wall_pair_north", "wall_pair_east", "wall_pair_west", "high_y120", "low_y50",
-            "sr2_cloud_view", "lamp", "zone_core_hall", "zone_lava_hub", "zone_water_hub", "zone_dream_central", "zone_terrarium_outside"};
+            "sr2_cloud_view", "lamp", "zone_core_hall", "zone_lava_hub", "zone_water_hub", "zone_dream_central", "zone_terrarium_outside",
+            "across_clouds"};
     private static double[][] slShots;
     private static final int SL_STEP = 380;
 
@@ -6688,7 +6689,9 @@ public final class StageCaptureHelper {
                 lookAt(10.5, 120, 74.5, 0, 108, -60), lookAt(10.5, 50, 74.5, 0, 60, -60),
                 lookAt(-20.5, 84, 60.5, -110, 80, -30), {0.5, 90, 0.5, 180, 10},
                 {0.5, 64, -200.5, 180, 10}, {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16},
-                {-195.5, 118, 55.5, 135, 26}, {245.5, 118, -150.5, 135, 26}};
+                {-195.5, 118, 55.5, 135, 26}, {245.5, 118, -150.5, 135, 26},
+                // SR2 105's height: the eye about 8 blocks over the cloud tops (y 31), looking across the sea at the towers
+                lookAt(-20.5, 37.5, 60.5, -95, 24, -20)};
         return slShots;
     }
 
@@ -6733,6 +6736,15 @@ public final class StageCaptureHelper {
                 System.arraycopy(e, 0, c, 0, 5);
             }
             McSlimeMod.LOGGER.info("[SkyLight] lamp shot lantern {}", best);
+        });
+        // the low shot: first open air (feet and head) at or over its height, so a pillar there does not hide the view
+        if (local == 270 && name.endsWith("_across_clouds")) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            BlockPos p = BlockPos.containing(c[0], c[1], c[2]);
+            for (int k = 0; k < 12 && !(lv.getBlockState(p).isAir() && lv.getBlockState(p.above()).isAir()); k++) p = p.above();
+            c[1] = p.getY();
+            McSlimeMod.LOGGER.info("[SkyLight] across-clouds shot at {}", p);
         });
         if (local == 356) slRays(mc, name);
         if (local == 360) grab(mc, name + ".png");

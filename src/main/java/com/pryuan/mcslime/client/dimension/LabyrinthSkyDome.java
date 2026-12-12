@@ -77,6 +77,30 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withCull(false)
             .build();
+    /**
+     * The Impossible Sky's cloud floor: an untextured, vertex-coloured sheet over the cloud blocks, depth-tested so
+     * pillars and walkways stand in front of it, and without world fog (the haze would dye the whole sea violet).
+     */
+    public static final RenderPipeline FLOOR_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withLocation(McSlimeMod.id("pipeline/labyrinth_sky_cloud_floor"))
+            .withVertexShader("core/position_color")
+            .withFragmentShader("core/position_color")
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withCull(false)
+            .build();
+    private static RenderType floorType;
+
+    public static RenderType floorType() {
+        if (floorType == null) floorType = RenderType.create("mcslime_labyrinth_sky_cloud_floor",
+                RenderSetup.builder(FLOOR_PIPELINE).sortOnUpload().createRenderSetup());
+        return floorType;
+    }
+
     private static final java.util.Map<Identifier, RenderType> CLOUD_TYPES = new java.util.HashMap<>();
 
     public static RenderType cloudType(Identifier texture) {
@@ -95,6 +119,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(PIPELINE);
         event.registerPipeline(CLOUD_PIPELINE);
+        event.registerPipeline(FLOOR_PIPELINE);
     }
 
     public static void onRegisterRenderers(RegisterCustomEnvironmentEffectRendererEvent event) {
@@ -104,9 +129,9 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     @Override
     public boolean renderSky(LevelRenderState levelRenderState, SkyRenderState skyRenderState, Matrix4fc modelViewMatrix, GpuBufferSlice skyFog) {
         Vec3 cam = levelRenderState.cameraRenderState.pos;
-        float share = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
+        float sky = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
         // inside the clouds and during a Prisma disruption the fog's own colours take over again
-        share *= 1.0F - LabyrinthAtmosphereState.cloudCoverWeight(cam.y) / 0.92F;
+        float share = sky * (1.0F - LabyrinthAtmosphereState.cloudCoverWeight(cam.y, sky) / 0.92F);
         share *= 1.0F - LabyrinthAtmosphereState.smoothBlend();
         if (share <= 0.002F) return true;   // every other zone: no sky drawn, as before (the clear colour is the fog)
 
