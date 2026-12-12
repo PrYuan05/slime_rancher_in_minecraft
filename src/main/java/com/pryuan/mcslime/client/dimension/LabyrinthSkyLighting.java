@@ -130,6 +130,14 @@ public final class LabyrinthSkyLighting {
     }
 
     /**
+     * The cloud floor's opacity {@code dist} blocks from the eye: thin close by, so the cloud blocks' own puffs and
+     * hollows show under it, and nearly solid from about 110 blocks out, where the haze would dye the blocks violet.
+     */
+    public static float cloudFloorAlpha(float dist) {
+        return 0.15F + 0.8F * smooth((dist - 16.0F) / (110.0F - 16.0F));
+    }
+
+    /**
      * The cloud-dive band's top: y 50 outside the Sky ({@code share} 0, exactly as before), {@link #SKY_DIVE_TOP_Y}
      * in it, so the clear air over the Sky's cloud sea reaches down to a few blocks over the clouds.
      */

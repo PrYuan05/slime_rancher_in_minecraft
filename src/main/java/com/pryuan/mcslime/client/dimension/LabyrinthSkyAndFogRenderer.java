@@ -94,7 +94,7 @@ public final class LabyrinthSkyAndFogRenderer {
     }
 
     private static final float SKY_PUFF_Y0 = LabyrinthSkyLighting.CLOUD_SURFACE_Y + 0.25F, SKY_PUFF_Y1 = LabyrinthSkyLighting.CLOUD_SURFACE_Y + 2.5F;
-    private static final float FLOOR_RADIUS = 300.0F;
+    private static final float FLOOR_RADIUS = 300.0F;   // a 30 x 30 grid of 20-block cells
     private static final int FLOOR_GRID = 30;
 
     private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
@@ -123,7 +123,7 @@ public final class LabyrinthSkyAndFogRenderer {
         if (alpha <= 0.005F) return;
         float step = (FLOOR_RADIUS * 2.0F) / FLOOR_GRID;
         float x0 = (float) cx - FLOOR_RADIUS, z0 = (float) cz - FLOOR_RADIUS;
-        collector.submitCustomGeometry(poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
+        submitAfterTerrain(collector, poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
             for (int gx = 0; gx < FLOOR_GRID; gx++) {
                 for (int gz = 0; gz < FLOOR_GRID; gz++) {
                     float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
@@ -139,10 +139,25 @@ public final class LabyrinthSkyAndFogRenderer {
     private static void floorVertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, double cx, double cy, double cz, float alpha) {
         float rx = (float) (x - cx), ry = (float) (y - cy), rz = (float) (z - cz);
         float flat = Mth.sqrt(rx * rx + rz * rz);
-        float[] c = LabyrinthSkyLighting.cloudFloorRgb(cy, Mth.sqrt(flat * flat + ry * ry));
+        float dist = Mth.sqrt(flat * flat + ry * ry);
+        float[] c = LabyrinthSkyLighting.cloudFloorRgb(cy, dist);
         // the square's corners fade out past the radius, onto the dome's floor of the same colour
         float edge = Mth.clamp((FLOOR_RADIUS - flat) / (FLOOR_RADIUS * 0.12F), 0.0F, 1.0F);
-        vc.addVertex(pose, x, y, z).setColor(c[0], c[1], c[2], alpha * edge);
+        vc.addVertex(pose, x, y, z).setColor(c[0], c[1], c[2], alpha * edge * LabyrinthSkyLighting.cloudFloorAlpha(dist));
+    }
+
+    /**
+     * Queues custom geometry in vanilla's after-translucent-terrain phase (where particles draw), not the translucent
+     * custom-geometry phase before it: the cloud blocks are translucent terrain, so anything drawn before them over
+     * the sea is painted over. With improved transparency (OIT) every phase is the same, so the plain submit is kept.
+     */
+    private static void submitAfterTerrain(SubmitNodeCollector collector, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
+                                           SubmitNodeCollector.CustomGeometryRenderer renderer) {
+        if (collector instanceof net.minecraft.client.renderer.SubmitNodeStorage storage) {
+            storage.order(0).afterTerrain.submit(new net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit(poseStack.last().copy(), type, renderer));
+        } else {
+            collector.submitCustomGeometry(poseStack, type, renderer);
+        }
     }
 
     /**
@@ -159,7 +174,7 @@ public final class LabyrinthSkyAndFogRenderer {
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
         float dy = (float) (y - cy);
-        collector.submitCustomGeometry(poseStack, LabyrinthSkyDome.cloudType(TEX_CLOUD_SEA), (pose, vc) -> {
+        submitAfterTerrain(collector, poseStack, LabyrinthSkyDome.cloudType(TEX_CLOUD_SEA), (pose, vc) -> {
             for (int gx = 0; gx < grid; gx++) {
                 for (int gz = 0; gz < grid; gz++) {
                     float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;

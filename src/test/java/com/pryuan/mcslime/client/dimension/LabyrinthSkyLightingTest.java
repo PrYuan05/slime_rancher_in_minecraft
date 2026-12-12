@@ -78,6 +78,10 @@ class LabyrinthSkyLightingTest {
             }
             assertTrue(LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.cloudFloorRgb(y, 10)) > 0.85F);
         }
+        // thin over the cloud blocks close by, nearly solid where the haze would reach them
+        assertTrue(LabyrinthSkyLighting.cloudFloorAlpha(10) < 0.2F);
+        assertTrue(LabyrinthSkyLighting.cloudFloorAlpha(60) > 0.4F && LabyrinthSkyLighting.cloudFloorAlpha(60) < 0.7F);
+        assertEquals(0.95F, LabyrinthSkyLighting.cloudFloorAlpha(150), 1e-6F);
         // the floor's rim meets the dome's floor colour
         assertArrayEquals(LabyrinthSkyLighting.cloudHazeRgb(80), LabyrinthSkyLighting.cloudFloorRgb(80, 400), 1e-6F);
         assertTrue(LabyrinthSkyLighting.CLOUD_SURFACE_Y > com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.CLOUD_MAX + 1);

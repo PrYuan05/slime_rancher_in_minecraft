@@ -6710,7 +6710,7 @@ public final class StageCaptureHelper {
                 {0.5, 64, -200.5, 180, 10}, {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16},
                 {-195.5, 118, 55.5, 135, 26}, {245.5, 118, -150.5, 135, 26},
                 // SR2 105's height: the eye about 8 blocks over the cloud tops (y 31), looking across the sea at the towers
-                lookAt(-20.5, 37.5, 60.5, -95, 24, -20)};
+                lookAt(-20.5, 37.5, 60.5, 20, 30, -60)};
         return slShots;
     }
 
