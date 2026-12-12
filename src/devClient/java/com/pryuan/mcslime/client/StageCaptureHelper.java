@@ -188,7 +188,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE)) {
+            } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -344,6 +344,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3(mc, server, t);     // material session: L3 labyrinth blocks beside their vanilla anchors
         } else if ("review_labyrinth_l3_walls".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
+        } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
+            tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
         } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
             tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
         } else if ("review_nodes_others".equals(CAPTURE_STAGE)) {
@@ -9587,6 +9589,97 @@ public final class StageCaptureHelper {
             setCamera(server, -8.5, gy + 2.0, 1.5, 180.0F, 4.0F);     // first wall shot again: the first one can race the chunk rebuild
         } else if (t == 210) {
             grab(mc, "l3w_01_walls_wine_indigo.png");
+            mc.stop();
+        }
+    }
+
+    // 材質 session：天空區（L6）奶油粉石材（MCSLIME_CAPTURE_STAGE=review_sky_stone）。一面 21 寬 × 12 高的測試牆：
+    // 細層牆基、大方石牆身、淡銅帶、凸出的壁柱、兩個盲拱（拱石＋拱心石，拱內退一格）、簷口與出挑的平滑半磚；
+    // 前面一排衍生方塊（三種石材的半磚／階梯／牆）。
+    private static void tickStageSkyStone(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("labyrinth_sky_" + id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var AX = net.minecraft.world.level.block.RotatedPillarBlock.AXIS;
+                for (int x = -16; x <= 34; x++) for (int z = -10; z <= 12; z++) for (int y = g; y <= g + 16; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = 20; x <= 25; x++) for (int z = -2; z <= 3; z++) for (int y = 0; y < 6; y++) {   // 6×6 大方石塊（看平鋪＋轉角）
+                    lv.setBlock(new BlockPos(x, g + y, z), b.apply("ashlar"), 2);
+                }
+                int z0 = -6;
+                for (int x = -10; x <= 10; x++) for (int r = 0; r < 12; r++) {
+                    String id = r < 2 ? "coursing" : r == 7 ? "copper_band" : r == 10 ? "cornice" : r == 11 ? "smooth" : "ashlar";
+                    lv.setBlock(new BlockPos(x, g + r, z0), b.apply(id), 2);
+                }
+                for (int x = -10; x <= 10; x++) {        // 出挑的簷口：平滑半磚（上半）
+                    lv.setBlock(new BlockPos(x, g + 11, z0 + 1), b.apply("smooth_slab").setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+                            net.minecraft.world.level.block.state.properties.SlabType.TOP), 2);
+                }
+                for (int px : new int[]{-10, 0, 10}) for (int r = 2; r < 10; r++) {
+                    if (r != 7) lv.setBlock(new BlockPos(px, g + r, z0 + 1), b.apply("pilaster"), 2);
+                }
+                for (int cx : new int[]{-5, 5}) {       // 盲拱：半徑 3，拱腳在第 2~4 列，拱心在第 8 列
+                    int cy = 5;
+                    for (int dx = -3; dx <= 3; dx++) for (int r = 2; r <= 8; r++) {
+                        int dy = r - cy;
+                        BlockPos wp = new BlockPos(cx + dx, g + r, z0);
+                        boolean ring, inside;
+                        if (dy < 0) { ring = Math.abs(dx) == 3; inside = Math.abs(dx) < 3; }
+                        else { double d = Math.hypot(dx, dy); ring = Math.abs(d - 3) < 0.5; inside = d < 2.5; }
+                        if (ring) {
+                            if (dx == 0) lv.setBlock(wp, b.apply("keystone"), 2);
+                            else lv.setBlock(wp, b.apply("voussoir").setValue(AX, Math.abs(dx) > dy
+                                    ? net.minecraft.core.Direction.Axis.Y : net.minecraft.core.Direction.Axis.X), 2);
+                        } else if (inside) {
+                            lv.setBlock(wp, air, 2);
+                            lv.setBlock(wp.north(), b.apply("smooth"), 2);
+                        }
+                    }
+                }
+                String[] fam = {"ashlar", "coursing", "smooth"};
+                for (int i = 0; i < 3; i++) {             // 衍生方塊
+                    int x = -8 + i * 6;
+                    lv.setBlock(new BlockPos(x, g, 1), b.apply(fam[i]), 2);
+                    lv.setBlock(new BlockPos(x + 1, g, 1), b.apply(fam[i] + "_slab"), 2);
+                    lv.setBlock(new BlockPos(x + 2, g, 1), b.apply(fam[i] + "_stairs").setValue(net.minecraft.world.level.block.StairBlock.FACING,
+                            net.minecraft.core.Direction.SOUTH), 2);
+                    lv.setBlock(new BlockPos(x + 3, g, 1), b.apply(fam[i] + "_wall"), 2);
+                    lv.setBlock(new BlockPos(x + 3, g + 1, 1), b.apply(fam[i] + "_wall"), 2);
+                }
+            });
+            setCamera(server, 0.5, gy + 6.0, 13.5, 180.0F, 6.0F);
+        } else if (t == 110) {
+            grab(mc, "sky_01_wall_front.png");
+            setCamera(server, 9.5, gy + 4.0, 2.5, 135.0F, 8.0F);
+        } else if (t == 134) {
+            grab(mc, "sky_02_wall_angle.png");
+            setCamera(server, -5.0, gy + 5.0, 0.5, 180.0F, 5.0F);
+        } else if (t == 158) {
+            grab(mc, "sky_03_arch_close.png");
+            setCamera(server, -2.5, gy + 2.5, 5.5, 200.0F, 25.0F);
+        } else if (t == 182) {
+            grab(mc, "sky_04_derived.png");
+            setTime(server, 12600);
+            setCamera(server, 0.5, gy + 6.0, 13.5, 180.0F, 6.0F);
+        } else if (t == 214) {
+            grab(mc, "sky_05_wall_dusk.png");
+            setTime(server, 6000);
+            setCamera(server, 23.0, gy + 3.0, 13.0, 180.0F, 0.0F);
+        } else if (t == 238) {
+            grab(mc, "sky_06_ashlar_6x6.png");
+            setCamera(server, 31.5, gy + 4.0, 9.5, 135.0F, 8.0F);
+        } else if (t == 262) {
+            grab(mc, "sky_07_ashlar_corner.png");
+            setCamera(server, 0.5, gy + 6.0, 13.5, 180.0F, 6.0F);   // first shot again: the first can race the chunk rebuild
+        } else if (t == 290) {
+            grab(mc, "sky_01_wall_front.png");
             mc.stop();
         }
     }
