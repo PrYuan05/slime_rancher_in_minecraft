@@ -493,7 +493,7 @@ class LabyrinthLayoutTest {
         for (var e : example.entrySet()) System.out.println("[labyrinth] e.g. " + e.getKey() + " at " + java.util.Arrays.toString(e.getValue()));
         assertTrue(found.getOrDefault(LabyrinthZone.CORE, Map.of()).isEmpty(), "the Prisma Core stays bare");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.FLAME_GRASS), "flame grass by the lava");
-        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.BLACK_CRYSTAL), "black crystals by the lava");
+        assertFalse(found.values().stream().anyMatch(m -> m.containsKey(Mat.BLACK_CRYSTAL)), "no tinted-glass black crystals (#93)");
         assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.GLILY_0),
                 "coral and 3x3 giant lily pads in the Waterworks");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.POTTED_LAVA), "a few potted lava plants by the lava");
