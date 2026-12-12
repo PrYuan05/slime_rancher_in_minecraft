@@ -6593,12 +6593,20 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 5.5, w.y() + 5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
             names.add("r3_warp_portal_" + w.name());
         }
-        // round 4 (58 on): each portal's upright gate, face-on from 6 blocks out at standing eye height
+        // round 5 (58 on): each portal's brick gate face-on from 11 blocks out, then the Waterworks gate with a player
+        // figure (a mannequin, summoned for the shot) beside its door for scale
         for (var w : lay.warps()) {
             if (!w.name().startsWith("water") && !w.name().startsWith("sky")) continue;
-            double ox = w.opensNorthSouth() ? 1.5 : 6.5, oz = w.opensNorthSouth() ? 6.5 : 1.5;
-            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 2.8, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 2.4, w.z() + 0.5));
-            names.add("r4_warp_gate_" + w.name());
+            // the Sky Plaza's two gates face each other 10 apart: shoot each from the plaza between them, a little to the side
+            double ox = w.opensNorthSouth() ? 0 : -Math.signum(w.x()) * 8, oz = w.opensNorthSouth() ? 11 : 4;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 4.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4.4, w.z() + 0.5));
+            names.add("r5_warp_gate_" + w.name());
+        }
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water")) continue;
+            double ox = w.opensNorthSouth() ? 6 : 8, oz = w.opensNorthSouth() ? 8 : 6;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 3.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
+            names.add("r5_warp_gate_scale_" + w.name());
         }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
@@ -6670,6 +6678,16 @@ public final class StageCaptureHelper {
             if (st != null && st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthBounceBloomBlock)
                 lv.setBlock(o, st.setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FLING, name.charAt(name.length() - 1) - '0'), 2);
             McSlimeMod.LOGGER.info("[L1] bloom {} at {} = {}", name, o, st);
+        });
+        // round 5: a player-sized mannequin on the floor in front of the gate's west column, for scale
+        if (local == 300 && name.contains("r5_warp_gate_scale_")) server.execute(() -> {
+            var w = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().warps().stream()
+                    .filter(v -> name.endsWith(v.name())).findFirst().orElse(null);
+            if (w == null) return;
+            double mx = w.x() + 0.5 + (w.opensNorthSouth() ? -2 : 1), mz = w.z() + 0.5 + (w.opensNorthSouth() ? 1 : -2);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(java.util.Locale.ROOT,
+                    "execute in mcslime:grey_labyrinth run summon minecraft:mannequin %.1f %d %.1f {Rotation:[150f,0f]}", mx, w.y() + 1, mz));
+            McSlimeMod.LOGGER.info("[L1] mannequin for scale at {} {} {}", mx, w.y() + 1, mz);
         });
         if (local == 360) grab(mc, name + ".png");
     }

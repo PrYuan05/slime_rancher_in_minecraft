@@ -204,8 +204,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.BOUNCE, McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get().defaultBlockState());
         m.put(Mat.LAMP, McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get().defaultBlockState());
         m.put(Mat.WARP, McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState());
-        m.put(Mat.WARP_ARCH, McSlimeBlocks.LABYRINTH_WARP_ARCH.get().defaultBlockState());
-        m.put(Mat.WARP_PILLAR, com.pryuan.mcslime.block.LabyrinthWarpArchBlock.pillar(McSlimeBlocks.LABYRINTH_WARP_ARCH.get(), Direction.WEST));
+        m.put(Mat.WARP_STONE, McSlimeBlocks.LABYRINTH_LILAC_BRICK.get().defaultBlockState());
+        m.put(Mat.WARP_LIGHT, McSlimeBlocks.LABYRINTH_WARP_LIGHT.get().defaultBlockState());
         for (int c = 0; c < 4; c++) m.put(Mat.valueOf("LILY_" + c), McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER, c));
         m.put(Mat.BLUE_FLOWER, Blocks.CORNFLOWER.defaultBlockState());
@@ -342,17 +342,25 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos.set(x, w.y(), z), warp.defaultBlockState()
                         .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
             }
-        // the upright gate over each portal (#91 round 4): the gate block faces the way its door opens, the columns outward
-        Block arch = McSlimeBlocks.LABYRINTH_WARP_ARCH.get();
+        // the upright brick gate over each portal (#91 round 5), in the same lilac / indigo whatever the zone
+        Block light = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
+        BlockState lilac = McSlimeBlocks.LABYRINTH_LILAC_BRICK.get().defaultBlockState();
+        BlockState indigo = McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get().defaultBlockState();
+        BlockState stairs = McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState();
         for (LabyrinthLayout.Warp w : layout.warps()) {
-            if (w.x() - bx >= 0 && w.x() - bx <= 15 && w.z() - bz >= 0 && w.z() - bz <= 15)
-                chunk.setBlockState(pos.set(w.x(), w.y() + 2, w.z()),
-                        com.pryuan.mcslime.block.LabyrinthWarpArchBlock.arch(arch, w.opensNorthSouth() ? Direction.NORTH : Direction.EAST));
-            for (int[] p : w.pillars()) {
-                if (p[0] - bx < 0 || p[0] - bx > 15 || p[1] - bz < 0 || p[1] - bz > 15) continue;
-                Direction side = p[0] < w.x() ? Direction.WEST : p[0] > w.x() ? Direction.EAST : p[1] < w.z() ? Direction.NORTH : Direction.SOUTH;
-                for (int h = 1; h <= 2; h++)
-                    chunk.setBlockState(pos.set(p[0], w.y() + h, p[1]), com.pryuan.mcslime.block.LabyrinthWarpArchBlock.pillar(arch, side));
+            Direction.Axis axis = w.opensNorthSouth() ? Direction.Axis.X : Direction.Axis.Z;
+            Direction plusU = w.opensNorthSouth() ? Direction.EAST : Direction.SOUTH;
+            for (int[] c : w.gate()) {
+                if (c[0] - bx < 0 || c[0] - bx > 15 || c[2] - bz < 0 || c[2] - bz > 15) continue;
+                BlockState st = switch (c[3]) {
+                    case LabyrinthLayout.Warp.STONE -> lilac;
+                    case LabyrinthLayout.Warp.TRIM -> indigo;
+                    case LabyrinthLayout.Warp.STEP_POS -> stairs.setValue(StairBlock.FACING, plusU);
+                    case LabyrinthLayout.Warp.STEP_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite());
+                    default -> com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(light,
+                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(c[4], c[5]), axis);
+                };
+                chunk.setBlockState(pos.set(c[0], c[1], c[2]), st);
             }
         }
         Block bloom = McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get();

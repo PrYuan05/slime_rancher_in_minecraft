@@ -781,10 +781,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpPadBlock> LABYRINTH_WARP_PAD = BLOCKS.registerBlock("labyrinth_warp_pad",
             p -> new com.pryuan.mcslime.block.LabyrinthWarpPadBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.AMETHYST)));
-    /** The upright SR2-style gate over a warp portal: columns, a stepped door frame and a swirl of light (#91 round 4). */
-    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpArchBlock> LABYRINTH_WARP_ARCH = BLOCKS.registerBlock("labyrinth_warp_arch",
-            p -> new com.pryuan.mcslime.block.LabyrinthWarpArchBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
-                    .sound(SoundType.STONE).noOcclusion().isSuffocating((st, l, ps) -> false).isViewBlocking((st, l, ps, box) -> false)));
+    /** The door of light filling a warp portal's brick gate (#91 round 5): no collision, one piece of the door per block. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpLightBlock> LABYRINTH_WARP_LIGHT = BLOCKS.registerBlock("labyrinth_warp_light",
+            p -> new com.pryuan.mcslime.block.LabyrinthWarpLightBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.AMETHYST).noCollision().noOcclusion().isSuffocating((st, l, ps) -> false).isViewBlocking((st, l, ps, box) -> false)));
 
     /** Waterworks lilac moss: the pool edges and cave floor patches in the zone's violet instead of green (#91 round 3). */
     public static final DeferredBlock<Block> LABYRINTH_LILAC_MOSS = BLOCKS.registerSimpleBlock("labyrinth_lilac_moss",

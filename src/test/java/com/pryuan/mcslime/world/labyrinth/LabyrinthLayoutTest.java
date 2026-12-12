@@ -366,23 +366,30 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] warps " + layout.warps());
         assertEquals(6, layout.warps().size());
         for (LabyrinthLayout.Warp w : layout.warps()) {
-            java.util.Set<Long> cols = new java.util.HashSet<>();
-            for (int[] p : w.pillars()) {   // the gate's two columns over two side pads, in line across the door
-                cols.add(((long) p[0] << 32) ^ (p[1] & 0xffffffffL));
-                assertEquals(1, Math.abs(p[0] - w.x()) + Math.abs(p[1] - w.z()), "column beside the middle " + w);
-                assertEquals(w.opensNorthSouth(), p[1] == w.z(), "columns stand across the door " + w);
-                for (int h = 1; h <= 2; h++) assertEquals(Mat.WARP_PILLAR, s.at(p[0], w.y() + h, p[1]), "column " + w);
+            // the upright brick gate across the middle row (#91 round 5): at least five blocks of door, real blocks
+            int doorTop = 0, gateTop = 0;
+            for (int[] c : w.gate()) {
+                Mat want = c[3] == LabyrinthLayout.Warp.LIGHT || c[3] == LabyrinthLayout.Warp.KEY ? Mat.WARP_LIGHT : Mat.WARP_STONE;
+                assertEquals(want, s.at(c[0], c[1], c[2]), "gate cell " + c[4] + "," + c[5] + " of " + w);
+                if (c[3] == LabyrinthLayout.Warp.LIGHT) doorTop = Math.max(doorTop, c[5]);
+                gateTop = Math.max(gateTop, c[5]);
+                assertEquals(0, w.opensNorthSouth() ? c[2] - w.z() : c[0] - w.x(), "the gate stands across the middle row " + w);
             }
-            assertEquals(Mat.WARP_ARCH, s.at(w.x(), w.y() + 2, w.z()), "gate block over the middle " + w);
+            assertTrue(doorTop >= 5, "the door of light is at least five blocks tall: " + doorTop);
+            for (int u = -3; u <= 3; u++) {   // the gate's feet on solid ground, open sky over its crown
+                int x = w.x() + (w.opensNorthSouth() ? u : 0), z = w.z() + (w.opensNorthSouth() ? 0 : u);
+                if (Math.abs(u) >= 2) assertTrue(s.at(x, w.y() - 1, z) != null && s.at(x, w.y() - 1, z).supports(), "ground under the gate " + w + " u " + u);
+                assertTrue(pass(s.at(x, w.y() + gateTop + 1, z)), "room over the gate " + w + " u " + u + ": " + s.at(x, w.y() + gateTop + 1, z));
+            }
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // a 3 x 3 portal
                 assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), "pad " + w);
-                if (cols.contains(((long) (w.x() + dx) << 32) ^ ((w.z() + dz) & 0xffffffffL))) continue;
                 assertTrue(pass(s.at(w.x() + dx, w.y() + 1, w.z() + dz)) && pass(s.at(w.x() + dx, w.y() + 2, w.z() + dz)),
                         "room on the pad " + w + " at " + dx + "," + dz + ": " + s.at(w.x() + dx, w.y() + 1, w.z() + dz));
             }
-            for (int d = -1; d <= 1; d++) {   // nothing in the way of the gate's lintel and crown, a block over its columns
-                int x = w.x() + (w.opensNorthSouth() ? d : 0), z = w.z() + (w.opensNorthSouth() ? 0 : d);
-                assertTrue(pass(s.at(x, w.y() + 3, z)), "room for the gate's top " + w + " at " + d + ": " + s.at(x, w.y() + 3, z));
+            for (int f : new int[]{-3, -2, 2, 3}) for (int u = -1; u <= 1; u++) {   // the door opens onto walkable ground both ways
+                int x = w.x() + (w.opensNorthSouth() ? u : f), z = w.z() + (w.opensNorthSouth() ? f : u);
+                assertTrue(s.at(x, w.y(), z) != null && s.at(x, w.y(), z).supports() && pass(s.at(x, w.y() + 1, z)) && pass(s.at(x, w.y() + 2, z)),
+                        "open ground before the door " + w + " at " + f + "," + u);
             }
             Mat floor = s.at(w.tx(), w.ty(), w.tz());
             assertTrue(floor != null && floor.supports() && floor != Mat.WARP, "lands on floor, not on a pad " + w + ": " + floor);

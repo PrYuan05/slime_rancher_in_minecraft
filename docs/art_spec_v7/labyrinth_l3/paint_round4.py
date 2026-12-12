@@ -1,4 +1,5 @@
-"""#91 round 4: the warp portal's upright SR2-style gate, and the lamp bloom's block model rebuilt to match its GPU plant.
+"""#91 round 4: the lamp bloom's block model rebuilt to match its GPU plant (the round-4 model gate here is superseded
+by round 5's placed-brick gate, paint_round5.py; its functions are kept for the record but no longer written). Also's block model rebuilt to match its GPU plant.
 
 User (relayed): 「傳送台和 SR2 不一樣就修一下 燈花兩個樣子不一致 把它改的像GPU花」.
 
@@ -375,19 +376,7 @@ def lamp_item():
 # ------------------------------------------------------------------------------------------ main
 
 def main():
-    atlas, arch, pillar = gate_models()
-    atlas.save(TEX / 'labyrinth_warp_arch.png')
-    door_swirl().save(TEX / 'labyrinth_warp_arch_swirl.png')
-    (TEX / 'labyrinth_warp_arch_swirl.png.mcmeta').write_text(
-        json.dumps({'animation': {'frametime': 3}}, indent=2) + '\n', encoding='utf-8')
-    save_json(MOD / 'labyrinth_warp_arch.json', arch)
-    save_json(MOD / 'labyrinth_warp_arch_pillar.json', pillar)
-    variants = {}
-    for d, y in (('north', 0), ('south', 0), ('east', 90), ('west', 90)):
-        variants[f'facing={d},part=arch'] = {'model': 'mcslime:block/labyrinth_warp_arch', **({'y': y} if y else {})}
-        variants[f'facing={d},part=pillar'] = {'model': 'mcslime:block/labyrinth_warp_arch_pillar'}
-    save_json(BS / 'labyrinth_warp_arch.json', {'variants': variants})
-
+    # the round-4 model gate was replaced by round 5's placed-brick gate (paint_round5.py); only the lamp is written
     parts, bud, bloom = lamp_models()
     parts.save(TEX / 'labyrinth_lamp_bloom_parts.png')
     save_json(MOD / 'labyrinth_lamp_bloom.json', bud)
@@ -398,9 +387,8 @@ def main():
             (TEX / stale).unlink()
 
     # preview
-    tiles = [atlas.resize((256, 256), Image.NEAREST), door_swirl(1).crop((0, 0, 26, 33)).resize((104, 132), Image.NEAREST),
-             parts.resize((128, 128), Image.NEAREST), lamp_item().resize((128, 128), Image.NEAREST)]
-    sheet = Image.new('RGBA', (sum(t.width for t in tiles) + 50, 260), (30, 26, 40, 255))
+    tiles = [parts.resize((128, 128), Image.NEAREST), lamp_item().resize((128, 128), Image.NEAREST)]
+    sheet = Image.new('RGBA', (sum(t.width for t in tiles) + 30, 132), (30, 26, 40, 255))
     x = 10
     for t in tiles:
         sheet.alpha_composite(t, (x, 2))
