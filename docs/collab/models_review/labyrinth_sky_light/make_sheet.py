@@ -111,6 +111,16 @@ def sky_colour(png):
     return [round(sum(c[k] for c in miss) / len(miss)) for k in range(3)]
 
 
+def cloud_floor(png):
+    """Mean colour and luminance of the open view below the horizon (rays that hit nothing, lower half): the cloud sea."""
+    im = Image.open(png).convert('RGB')
+    px = [sample(im, r['u'], r['v'], 2) for r in rays(png) if r['block'] == '-' and r['v'] > 0.55]
+    if not px:
+        return None
+    c = [round(sum(p[k] for p in px) / len(px)) for k in range(3)]
+    return dict(n=len(px), rgb=c, lum=round(lum(c), 1))
+
+
 def mad(a, b):
     ia = Image.open(a).convert('RGB').resize((480, 270))
     ib = Image.open(b).convert('RGB').resize((480, 270))
@@ -132,6 +142,11 @@ for tag, d in (('before', BEFORE), ('after', AFTER)):
         p = shot(d, idx)
         if p:
             report['%s_%s_sky' % (name, tag)] = sky_colour(p)
+for idx, name in [(6, 'sr2_cloud_view'), (13, 'across_clouds')]:
+    for tag, d in (('before', BEFORE), ('after', AFTER)):
+        p = shot(d, idx)
+        if p:
+            report['%s_%s_cloud_floor' % (name, tag)] = cloud_floor(p)
 for idx in range(8, 13):
     a, b = shot(BEFORE, idx), shot(AFTER, idx)
     if a and b:
@@ -164,6 +179,11 @@ def pct(r, key):
     return ('wall 96 out vs 16 in: %d%% darker' % round(100 * v['drop'])) if v and 'drop' in v else None
 
 
+def floor_note(key):
+    v = report.get(key + '_cloud_floor')
+    return ('cloud sea under the horizon: RGB %s' % v['rgb']) if v else None
+
+
 BIG = (640, 360)
 SM = (480, 270)
 wall_idx = int(os.environ.get('SL_WALL', '1'))
@@ -175,6 +195,9 @@ rows = [
     [tile(os.path.join(SR2, 'f_105.jpg'), BIG, 'SR2 105'),
      tile(shot(BEFORE, 6), BIG, 'before: across the clouds', pct('sr2_cloud_view_before', 'drop')),
      tile(shot(AFTER, 6), BIG, 'after: across the clouds', pct('sr2_cloud_view_after', 'drop'))],
+    [tile(os.path.join(SR2, 'f_105.jpg'), BIG, 'SR2 105'),
+     tile(shot(BEFORE, 13), BIG, 'before: across the clouds, low', floor_note('across_clouds_before')),
+     tile(shot(AFTER, 13), BIG, 'after: across the clouds, low', floor_note('across_clouds_after'))],
 ]
 lp = report.get('lamp_after', {})
 lamp_note = ('lantern glow brighter than %d%% of pixels, %d%% of wall pixels' % (round(100 * lp['lamp_percentile']), round(100 * (lp['lamp_vs_walls_percentile'] or 0)))) if lp.get('lamp_n') else None
