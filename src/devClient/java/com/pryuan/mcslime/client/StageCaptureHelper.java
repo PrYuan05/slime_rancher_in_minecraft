@@ -9338,7 +9338,7 @@ public final class StageCaptureHelper {
                 }
                 var wis = b.apply("dream_wisteria");
                 var TOP = com.pryuan.mcslime.block.GlowVineBlock.TOP;
-                int[][] hang = {{-15, 2, 2}, {-11, 4, 3}, {-14, 5, 1}, {-12, 1, 2}};
+                int[][] hang = {{-15, 2, 2}, {-11, 4, 2}, {-14, 5, 2}, {-12, 1, 2}};   // worldgen strands are always TOP + tail
                 for (int[] hp : hang) {
                     put.accept(new BlockPos(hp[0], g + 2, hp[1]), wis.setValue(TOP, true));
                     for (int k = 1; k < hp[2]; k++) put.accept(new BlockPos(hp[0], g + 2 - k, hp[1]), wis);

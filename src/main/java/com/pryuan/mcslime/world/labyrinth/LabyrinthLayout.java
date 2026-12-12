@@ -1178,8 +1178,11 @@ public final class LabyrinthLayout {
             if (crown(dx, dz, h, rc, hc, gx, gz, R, x, y, z)) return Mat.CHERRY;   // the Dream zone draws CHERRY as dream_canopy
             if (hang == null && dx * dx + dz * dz >= 4 && h >= 2) {
                 boolean above1 = crown(dx, dz, h + 1, rc, hc, gx, gz, R, x, y + 1, z);
-                if (above1 && hash(x, 17, z) < 0.5) hang = Mat.WISTERIA_TOP;
-                else if (!above1 && crown(dx, dz, h + 2, rc, hc, gx, gz, R, x, y + 2, z) && hash(x, 17, z) < 0.5 && hash(x, 18, z) < 0.65)
+                // 0.41 of the rim grows a strand: two blocks each now, about as much wisteria as the old 0.5 x 1.65
+                if (above1 && hash(x, 17, z) < 0.41) hang = Mat.WISTERIA_TOP;
+                // the strand's tail, always under its TOP piece: the flower racemes run on from TOP's bottom edge
+                // into this block (one 16x32 drawing cut in two), so a TOP without its tail would end in cut stubs
+                else if (!above1 && crown(dx, dz, h + 2, rc, hc, gx, gz, R, x, y + 2, z) && hash(x, 17, z) < 0.41)
                     hang = Mat.WISTERIA;
             }
         }
