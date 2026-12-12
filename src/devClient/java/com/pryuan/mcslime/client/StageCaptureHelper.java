@@ -6683,29 +6683,10 @@ public final class StageCaptureHelper {
 
     private static synchronized double[][] slShots() {
         if (slShots != null) return slShots;
-        double[] lamp = {150.5, 86, -70.5, 180, 10};
-        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
-        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
-        search:
-        for (var m : lay.modules()) {
-            if (m.zone() != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY) continue;
-            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
-                if (sc.at(x, y, z) != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.LAMP) continue;
-                double ux = m.cx() - x, uz = m.cz() - z, ul = Math.max(1, Math.hypot(ux, uz));
-                boolean clear = true;
-                for (int k = 1; k <= 6 && clear; k++)
-                    for (int dy = 1; dy <= 3; dy++)
-                        if (sc.at((int) Math.floor(x + 0.5 + ux / ul * k), y + dy, (int) Math.floor(z + 0.5 + uz / ul * k)) != null) clear = false;
-                if (!clear) continue;
-                lamp = lookAt(x + 0.5 + ux / ul * 6, y + 3, z + 0.5 + uz / ul * 6, x + 0.5, y + 0.5, z + 0.5);
-                McSlimeMod.LOGGER.info("[SkyLight] lamp at {} {} {} in {}", x, y, z, m.name());
-                break search;
-            }
-        }
         slShots = new double[][]{
                 lookAt(12.5, 92, -97.5, -92, 97, -113), lookAt(126.5, 94, 10.5, 133, 97, -96), lookAt(-106.5, 94, 40.5, -114, 97, -66),
                 lookAt(10.5, 120, 74.5, 0, 108, -60), lookAt(10.5, 50, 74.5, 0, 60, -60),
-                lookAt(-20.5, 84, 60.5, -110, 80, -30), lamp,
+                lookAt(-20.5, 84, 60.5, -110, 80, -30), {0.5, 90, 0.5, 180, 10},
                 {0.5, 64, -200.5, 180, 10}, {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16},
                 {-195.5, 118, 55.5, 135, 26}, {245.5, 118, -150.5, 135, 26}};
         return slShots;
@@ -6734,9 +6715,24 @@ public final class StageCaptureHelper {
         if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
-        if (local == 330 && name.endsWith("_lamp")) server.execute(() -> {
+        // the lamp shot: a walkway lantern near the plaza, the camera a few blocks south of it looking north, so the
+        // north ring wall ~100 blocks out sits in the same frame (the default shot stays if none is found)
+        if (local == 270 && name.endsWith("_lamp")) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
-            if (lv != null) com.pryuan.mcslime.block.LabyrinthLampBloomBlock.wakeAround(lv, BlockPos.containing(c[0], c[1], c[2]));
+            if (lv == null) return;
+            BlockPos best = null;
+            for (int x = -50; x <= 50 && best == null; x++) for (int z = -20; z <= 10 && best == null; z++) for (int y = 80; y <= 98; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (!lv.hasChunkAt(p) || !lv.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LANTERN)) continue;
+                boolean clear = true;   // open air where the camera goes
+                for (int k = 1; k <= 4 && clear; k++) if (!lv.getBlockState(p.offset(0, 1, k)).isAir()) clear = false;
+                if (clear) { best = p; break; }
+            }
+            if (best != null) {
+                double[] e = lookAt(best.getX() + 0.5, best.getY() + 1.2, best.getZ() + 4.0, best.getX() + 0.5, best.getY() + 0.9, best.getZ() - 6.0);
+                System.arraycopy(e, 0, c, 0, 5);
+            }
+            McSlimeMod.LOGGER.info("[SkyLight] lamp shot lantern {}", best);
         });
         if (local == 356) slRays(mc, name);
         if (local == 360) grab(mc, name + ".png");
