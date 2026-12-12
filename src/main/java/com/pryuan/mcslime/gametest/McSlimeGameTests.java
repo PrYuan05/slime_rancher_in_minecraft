@@ -2363,7 +2363,7 @@ public final class McSlimeGameTests {
 
     /**
      * The Grey Labyrinth's rainbow arch (SR2: the gateway behind the beam door): its rainbow is dark and walk-through
-     * while the beam gate is shut, and lights up (glowing 12) once the receiver opens the gate.
+     * while the beam gate is shut, and lights up (glowing 15) once the receiver opens the gate; its side panels are a wall.
      */
     private static void testRainbowArchLights(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -2388,11 +2388,14 @@ public final class McSlimeGameTests {
         });
         helper.runAtTickTime(80, () -> {
             var st = level.getBlockState(abs);
-            if (!st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 12) {
+            if (!st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 15) {
                 helper.fail("the rainbow did not light when its gate opened");
                 return;
             }
             if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the lit rainbow blocks the way"); return; }
+            // a side panel of the curtain (past the frame, and the opening's outer columns) is a thin wall: only the pads let you through
+            var side = st.setValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.SIDE, true);
+            if (side.getCollisionShape(level, abs).isEmpty()) { helper.fail("the rainbow's side panel lets you through"); return; }
             helper.succeed();
         });
     }
