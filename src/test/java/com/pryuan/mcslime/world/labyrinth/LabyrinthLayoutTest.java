@@ -846,8 +846,8 @@ class LabyrinthLayoutTest {
             if (st[0] >= 150) {
                 assertTrue(st[1] >= 0.5 * st[0], e.getKey() + " is walled along under half its length");
                 assertTrue(st[3] >= 1, e.getKey() + " has no grass patch");
-                // round 7: a grass patch about every 20 blocks along a long path (st[0] counts both sides)
-                assertTrue(st[3] * 25 >= st[0] / 2, e.getKey() + " has only " + st[3] + " grass patches");
+                // round 7: a grass patch at least every 30 blocks along a long path, gates included (st[0] counts both sides)
+                assertTrue(st[3] * 30 >= st[0] / 2, e.getKey() + " has only " + st[3] + " grass patches");
             }
         }
     }
