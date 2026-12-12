@@ -214,10 +214,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             m.put(arches[pi][fi], arch.setValue(ArchStoneBlock.FACING, faces[fi]).setValue(ArchStoneBlock.PART, parts[pi]));
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
-        // the cloud sea's pillars (round 6: blue-grey slate, clay and some light blue terracotta, so they read blue
+        // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
         // even in shade; lighter caps and bands)
         m.put(Mat.SLATE_PILLAR, Blocks.CLAY.defaultBlockState());   // light blue-grey; terracotta read near-black in shade
-        m.put(Mat.SLATE_TEAL, Blocks.DYED_TERRACOTTA.lightBlue().defaultBlockState());
+        m.put(Mat.SLATE_TEAL, Blocks.PACKED_ICE.defaultBlockState());   // pale blue shafts; terracotta read near-black
         m.put(Mat.SLATE_CAP, Blocks.POLISHED_ANDESITE.defaultBlockState());
         m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
         m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
