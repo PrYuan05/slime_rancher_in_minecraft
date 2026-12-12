@@ -2,8 +2,8 @@
   "render_type": "minecraft:translucent",
   "ambientocclusion": false,
   "textures": {
-    "particle": "mcslime:block/rainbow_arch_veil_4",
-    "veil": "mcslime:block/rainbow_arch_veil_4"
+    "particle": "mcslime:block/rainbow_arch_veil",
+    "veil": "mcslime:block/rainbow_arch_veil"
   },
   "elements": [
     {
@@ -22,19 +22,19 @@
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            16,
-            8
+            9,
+            2,
+            10,
+            3
           ],
           "texture": "#veil"
         },
         "south": {
           "uv": [
-            16,
-            0,
-            8,
-            8
+            10,
+            2,
+            9,
+            3
           ],
           "texture": "#veil"
         }

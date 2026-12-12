@@ -142,7 +142,7 @@ final class LabyrinthGateway {
                     v.putString("id", "mcslime:rainbow_arch_veil");
                     v.putString("GateId", gate);
                     g.set(px, py, pz, "mcslime:rainbow_labyrinth_stone_brick_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
-                            + ",half=top,lit=false,row=" + (RainbowArch.OPEN_H - 1) + ",shape=straight,waterlogged=false]", v);
+                            + ",col=" + veilCol(axis, px, pz) + ",half=top,lit=false,shape=straight,waterlogged=false]", v);
                 }
                 case CAP_SLAB -> g.set(px, py, pz, MAIN + "_slab[type=bottom,waterlogged=false]");
                 case PAVE -> g.set(px, py, pz, MAIN);
@@ -153,7 +153,7 @@ final class LabyrinthGateway {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
                     v.putString("GateId", gate);
-                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + c.n()
+                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(c.h())
                             + ",side=" + !RainbowArch.walkThrough(c.a(), c.h()) + "]", v);
                 }
                 case PAD -> g.set(px, py, pz, "mcslime:story_portal", pad.copy());
@@ -192,8 +192,21 @@ final class LabyrinthGateway {
     }
 
     /**
+     * The veil's texture is one picture for an 8 x 8 block patch of the gate's plane: a cell's tile column counts back
+     * along the axis the sheet spans (its models map u = 16 - x, so the picture runs toward -x), mod 8.
+     */
+    static int veilCol(String axis, int px, int pz) {
+        return Math.floorMod(-("x".equals(axis) ? px : pz), 8);
+    }
+
+    /** And its tile row: the height above the opening's foot ({@code h}, the pads' level is 0), less one, mod 8. */
+    static int veilRow(int h) {
+        return Math.floorMod(h - 1, 8);
+    }
+
+    /**
      * The rainbow carried on past the frame: in the gate's plane, either side of its pillars and out to the hall's
-     * walls, every open cell up to the opening's top becomes a side panel of the curtain (the same rows, so the bands
+     * walls, every open cell up to the opening's top becomes a side panel of the curtain (the same 8 x 8 picture, so the bands
      * run on across the pillars), down into the sunk floor beside the plinth too, so the whole plane is one rainbow
      * with the frame standing in it. The side panels are a thin wall: the opening stays the only way through.
      */
@@ -215,7 +228,7 @@ final class LabyrinthGateway {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
                     v.putString("GateId", gate);
-                    g.set(px, y + h, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + Math.max(0, h - 1) + ",side=true]", v);
+                    g.set(px, y + h, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",col=" + veilCol(axis, px, pz) + ",lit=false,row=" + veilRow(h) + ",side=true]", v);
                 }
                 if (!any) break;   // the hall's wall
             }

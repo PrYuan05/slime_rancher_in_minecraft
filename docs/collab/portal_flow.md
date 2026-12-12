@@ -98,12 +98,12 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
     - 門楣、石台外圈、修圓的角用稍深的 `labyrinth_stone_brick`；
     - 拱心石是 `chiseled_labyrinth_brick`，正面雕 Twin 史萊姆（兩半一亮一暗、兩側各一顆小球；`docs/art_spec_v7/labyrinth/paint_chiseled_labyrinth_brick.py`）。
   - 門洞整片是 `mcslime:rainbow_arch_veil` 光幕（35 格：門洞 33 格，加上傳送台那一層、台子兩旁各 1 格）。
-    - 光幕 7 列，每列一張貼圖：`rainbow_arch_veil_0..6`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
+    - 光幕貼圖是一張 8×8 格的大圖 `rainbow_arch_veil`（每幀 128×128，32 幀動畫，`docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生），每 8 格才重複一次。每格用方塊狀態 `col`／`row`（0..7）選自己那一塊：`col = floorMod(-x 或 -z, 8)`、`row = floorMod(門洞底上方高度 - 1, 8)`，由 `LabyrinthGateway.veilCol／veilRow` 設定；結構旋轉、鏡像時 `col` 會跟著反向。模型和 blockstate 由 `docs/art_spec_v7/labyrinth/gen_rainbow_veil_models.py` 產生。
     - 七列合起來剛好是一道完整的彩虹（一列一個色帶），整片往上流動。
     - 旗標打開前是空的、看不到；打開後亮起來（光 15）。
     - 只有中間 3 欄（傳送台那 3 欄）沒有碰撞，可以走進去；其他光幕是 `side=true` 的側板，有一片薄牆的碰撞，所以只能從傳送台穿過去。
   - 彩虹延伸到門框外（`LabyrinthGateway.curtain`）：在大門同一個平面上，柱子外側兩邊一路鋪到洞壁，從門洞頂往下鋪到地面（Ember 鋪進下沉的地面）。用同樣的列和貼圖，跨過柱子接得上。全部是側板，不能穿過。
-  - 門洞頂端兩角的階梯是 `mcslime:rainbow_labyrinth_stone_brick_stairs`（`RainbowStairBlock`）：還是一個階梯（形狀、碰撞都跟石階一樣），亮著時彩虹填滿階梯沒佔到的那一角，像含水階梯裡的水（模型 `rainbow_stair_fill_*`，跟光幕同列、同對齊）。跟光幕共用 `RainbowArchVeilBlockEntity` 和旗標。
+  - 門洞頂端兩角的階梯是 `mcslime:rainbow_labyrinth_stone_brick_stairs`（`RainbowStairBlock`）：還是一個階梯（形狀、碰撞都跟石階一樣），亮著時彩虹填滿階梯沒佔到的那一角，像含水階梯裡的水（模型 `rainbow_stair_fill_{lo|hi}_{bottom|top}_{col}`，用大圖第 6 列、自己那一欄，跟旁邊的光幕接在一起；階梯只有 `col`，沒有 `row`）。跟光幕共用 `RainbowArchVeilBlockEntity` 和旗標。
     - 光暈粒子：亮著時兩面一直飄出彩色光點（顏色跟該列色帶一樣），偶爾有白色光點往上飄（`RainbowArchVeilBlock.animateTick`，只在用戶端）。
   - 3×3 傳送台就是門洞的地板：走進彩虹就站上傳送台。
   - 光源：

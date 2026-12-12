@@ -83,6 +83,22 @@ class LabyrinthGatewayTest {
             assertEquals(1, g.cellsOf("mcslime:chiseled_labyrinth_brick").size(), gate.story() + ": one keystone");
             assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("amethyst")).count() >= 6, gate.story() + ": no glow on the wall behind the gate");
             for (int[] v : veil) assertEquals(gate.flag(), g.nbtAt(v[0], v[1], v[2]).getStringOr("GateId", ""), gate.story() + ": veil on another gate");
+            // one 8 x 8 block picture over the plane: the cell above is the next tile row, the cell toward -x (-z) the next column
+            for (int[] v : veil) {
+                String id = g.idAt(v[0], v[1], v[2]);
+                boolean ax = id.contains("axis=x");
+                String up = g.idAt(v[0], v[1] + 1, v[2]);
+                if (up != null && up.startsWith("mcslime:rainbow_arch_veil["))
+                    assertEquals((tile(id, "row") + 1) % 8, tile(up, "row"), gate.story() + ": the picture breaks going up at " + v[0] + "," + v[1] + "," + v[2]);
+                String back = g.idAt(v[0] - (ax ? 1 : 0), v[1], v[2] - (ax ? 0 : 1));
+                if (back != null && back.startsWith("mcslime:rainbow_arch_veil["))
+                    assertEquals((tile(id, "col") + 1) % 8, tile(back, "col"), gate.story() + ": the picture breaks across at " + v[0] + "," + v[1] + "," + v[2]);
+            }
+            for (int[] s : stairs) {   // a stair's fill is its column's tile, the veil under it the same column
+                String below = g.idAt(s[0], s[1] - 1, s[2]);
+                assertTrue(below.startsWith("mcslime:rainbow_arch_veil["), gate.story() + ": no veil under a rainbow stair");
+                assertEquals(tile(below, "col"), tile(g.idAt(s[0], s[1], s[2]), "col"), gate.story() + ": a rainbow stair's tile is off its column");
+            }
             List<int[]> pads = g.cellsOf("mcslime:story_portal");
             assertEquals(9, pads.size(), gate.story() + ": one 3 x 3 portal");
             for (int[] p : pads) assertEquals(gate.flag(), g.nbtAt(p[0], p[1], p[2]).getStringOr("UnlockFlag", ""));
@@ -104,5 +120,12 @@ class LabyrinthGatewayTest {
             Set<Long> open = reach(g, onPads, Set.of(), size);
             assertTrue(open.size() > shutIn.size() + 20, gate.story() + ": the open door does not lead anywhere");
         }
+    }
+
+    /** A tile index ("col" / "row") from a block state string. */
+    private static int tile(String id, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[\\[,]" + name + "=(\\d+)").matcher(id);
+        assertTrue(m.find(), id + " has no " + name);
+        return Integer.parseInt(m.group(1));
     }
 }
