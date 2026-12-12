@@ -133,6 +133,8 @@ public final class LabyrinthLayout {
         SKY_COURSING, SKY_SMOOTH, SKY_CORNICE, SKY_SLAB_TOP, SKY_PILASTER, VOUSSOIR_Y, VOUSSOIR_X, VOUSSOIR_Z, KEYSTONE,
         // round 6: the cloud sea pillars' second slate (some shafts greener, most bluer)
         SLATE_TEAL,
+        // round 6: the 材質 session's curved arch stones (labyrinth_sky_arch), by part and facing (into the opening)
+        ARCH_R1_E, ARCH_R1_W, ARCH_R1_S, ARCH_R1_N, ARCH_R2S_E, ARCH_R2S_W, ARCH_R2S_S, ARCH_R2S_N, ARCH_R2T_E, ARCH_R2T_W, ARCH_R2T_S, ARCH_R2T_N,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -1716,9 +1718,9 @@ public final class LabyrinthLayout {
             if (uu == u - 1) return h == 1 || h >= 9 ? p.trim() : Mat.CALCITE;   // a pilaster beside the arch
             // a round-arched window 5 wide open to the sky (round 5: one big arch, not two square-looking slots),
             // under a ring of voussoirs and a keystone
-            int a = arch(du, h - 2, ARCH_LOW);
-            if (a == 1) return Mat.AIR;
-            if (a == 2) return ringStone(du, h - 2, ARCH_LOW, f.alongU(1).dx != 0);
+            WinPart w = win(du, h - 2, 2, ARCH_ROWS);   // round 6: the wall windows' profile
+            if (w == WinPart.OPEN) return Mat.AIR;
+            if (w != WinPart.OFF) return winStone(w, du, f.alongU(1).dx, f.alongU(1).dz);
             if (h == 1 || h == 10) return p.trim();
             return h == 9 ? p.band() : p.wall();
         });
@@ -1784,16 +1786,16 @@ public final class LabyrinthLayout {
      * The arches' rows from the sill up (each row's width, odd). Round 6: every window in the wall has the same profile,
      * 5 wide and 5 tall under a 3-1 stepped head (a keystone over the 1), so it reads as a clean round arch.
      */
-    private static final int[] ARCH_LOW = {5, 5, 5, 5, 5, 3, 1}, ARCH_UPPER = ARCH_LOW, ARCH_HIGH = {3, 3, 3, 3, 1}, ARCH_PATH = {3, 3, 1};
+    /** The wall's and the forecourt's windows: 5 straight rows under the arch stones' row (round 6). */
+    static final int ARCH_ROWS = 5;
     /** How far the towers reach out of the wall's line. */
     static final double TOWER_R = 6.5;
 
     /**
      * Encloses the Impossible Sky (LOOK_SPEC 0, NIGHT_PLAN A1-A2, frames #7, #18, #22-24): a closed wall 3 thick round
      * the zone, from the clouds up to y {@link #WALL_TOP}, in pink-cream ashlar over a darker plinth. Its inner face
-     * is a two-tier arcade between pilasters every {@link #BAY}: round arches 5 x 6 recessed into it below and 3 x 5
-     * over light sky glass above, every fourth lower arch a blind one (its ring in relief, no opening), and great
-     * blind arches half sunk into the clouds along its foot. Thin pale copper bands run round it at least 10 apart, a
+     * is a two-tier arcade between pilasters every {@link #BAY}: round-headed windows 5 wide under curved arch stones
+     * (round 6), recessed one deep onto smooth stone below and onto light sky glass above, and great blind arches half sunk into the clouds along its foot. Thin pale copper bands run round it at least 10 apart, a
      * cornice steps out over a row of dentils at its top, ivy hangs from under the cornice in curtains over a quarter
      * of it and thick round towers 13 across with green copper domes stand in it every 30-odd blocks. Built last of
      * the Sky: wherever a walkway already crosses the line, the wall opens over it in a round arch.
@@ -1880,7 +1882,14 @@ public final class LabyrinthLayout {
                 double d = y > spring ? Math.hypot(dx, y - spring) : Math.abs(dx);
                 if (g[i] >= 0) {
                     if (y == g[i]) return Mat.QUARTZ;
-                    if (y > g[i] && d <= w - 0.2) return Mat.AIR;
+                    if (bridgeOpen(g, gS[o], gE[o], i, y, c, w, spring)) {
+                        // round 6: a curved arch stone in each step of the head, facing in, so the curve reads smooth
+                        int out = dx < 0 ? -1 : 1;
+                        if (y > spring && Math.abs(dx) >= 0.75 && !bridgeOpen(g, gS[o], gE[o], i, y + 1, c, w, spring)
+                                && !bridgeOpen(g, gS[o], gE[o], i + out, y, c, w, spring))
+                            return archStone(WinPart.R1, ax ? -out : 0, ax ? 0 : -out);
+                        return Mat.AIR;
+                    }
                 }
                 if (d <= w + 1.0 && y > Math.min(g[o], spring - 5)) {
                     if (y <= spring) return Math.abs(dx) <= w + 1.0 && Math.abs(dx) > w - 0.2 ? Mat.VOUSSOIR_Y : null;
@@ -1981,6 +1990,57 @@ public final class LabyrinthLayout {
         return alongX ? Mat.VOUSSOIR_X : Mat.VOUSSOIR_Z;
     }
 
+    /** The parts of a round-headed window (round 6). */
+    enum WinPart { OFF, OPEN, SILL, JAMB, CROWN, KEY, R1, R2_SIDE, R2_TOP;
+        boolean head() { return this == R1 || this == R2_SIDE || this == R2_TOP; }
+        boolean inside() { return this == OPEN || head(); }
+    }
+
+    /**
+     * One cell of a round-headed window {@code 2 hw + 1} wide (hw 1 or 2) whose {@code n} straight rows stand on its
+     * sill (round 6, the 材質 session's placement): upright voussoirs up both jambs, the curved arch stones across the
+     * opening's top row (r1 in both corners of a 3-wide one; r2_side and r2_top in a 5-wide one, the middle open), and
+     * over them a row two wider of voussoirs laid along the wall with a keystone in the middle. Every window of a kind
+     * has the same profile.
+     */
+    static WinPart win(int dx, int dy, int hw, int n) {
+        int a = Math.abs(dx);
+        if (a > hw + 1 || dy < -1 || dy > n + 1) return WinPart.OFF;
+        if (dy == -1) return WinPart.SILL;
+        if (dy == n + 1) return dx == 0 ? WinPart.KEY : WinPart.CROWN;
+        if (a == hw + 1) return WinPart.JAMB;
+        if (dy < n || a == 0) return WinPart.OPEN;
+        return hw == 1 ? WinPart.R1 : a == 2 ? WinPart.R2_SIDE : WinPart.R2_TOP;
+    }
+
+    /** The stone for a window part, {@code dx} growing along ({@code tx}, {@code tz}); null for the opening. */
+    static Mat winStone(WinPart w, int dx, int tx, int tz) {
+        return switch (w) {
+            case SILL -> Mat.SKY_SMOOTH;
+            case JAMB -> Mat.VOUSSOIR_Y;
+            case CROWN -> tx != 0 ? Mat.VOUSSOIR_X : Mat.VOUSSOIR_Z;
+            case KEY -> Mat.KEYSTONE;
+            case R1, R2_SIDE, R2_TOP -> archStone(w, dx < 0 ? tx : -tx, dx < 0 ? tz : -tz);
+            default -> null;
+        };
+    }
+
+    /** A curved arch stone of part {@code w} facing ({@code fx}, {@code fz}), into its opening. */
+    static Mat archStone(WinPart w, int fx, int fz) {
+        int f = fx > 0 ? 0 : fx < 0 ? 1 : fz > 0 ? 2 : 3;   // E W S N
+        Mat[] r = w == WinPart.R1 ? new Mat[]{Mat.ARCH_R1_E, Mat.ARCH_R1_W, Mat.ARCH_R1_S, Mat.ARCH_R1_N}
+                : w == WinPart.R2_SIDE ? new Mat[]{Mat.ARCH_R2S_E, Mat.ARCH_R2S_W, Mat.ARCH_R2S_S, Mat.ARCH_R2S_N}
+                : new Mat[]{Mat.ARCH_R2T_E, Mat.ARCH_R2T_W, Mat.ARCH_R2T_S, Mat.ARCH_R2T_N};
+        return r[f];
+    }
+
+    /** Whether a bridge opening's cell is open: under its round head, over its deck, inside its span. */
+    private static boolean bridgeOpen(int[] g, int s0, int s1, int i, int y, double c, double w, int spring) {
+        if (i < s0 || i > s1 || g[i] < 0 || y <= g[i]) return false;
+        double d = y > spring ? Math.hypot(i - c, y - spring) : Math.abs(i - c);
+        return d <= w - 0.2;
+    }
+
     /** The same for a circular ring centred {@code dx}, {@code dy} away: upright low on its sides, along the wall above. */
     static Mat roundRingStone(double dx, double dy, boolean alongX) {
         if (Math.abs(dx) <= 0.5 && dy > 0) return Mat.KEYSTONE;
@@ -2001,8 +2061,8 @@ public final class LabyrinthLayout {
      */
     private Mat wallCell(int t, int k, int y, WallFace face, int i, boolean[] nearGate, boolean[] busyIn, boolean[] busyOut, Mat vine,
                          boolean alongX) {
-        int b = Math.floorMod(t, BAY);
-        boolean blind = Math.floorMod(Math.floorDiv(t, BAY), 4) == 2;
+        int b = Math.floorMod(t, BAY), tx = alongX ? 1 : 0, tz = alongX ? 0 : 1;
+        WinPart lw = win(b - 4, y - ARCADE_LOW, 2, ARCH_ROWS), uw = win(b - 4, y - ARCADE_HIGH, 2, ARCH_ROWS);
         boolean inner = k > 2;
         int out = k > 2 ? k - 2 : k < 0 ? -k : 0;
         // the cornice: a pale course, the wall's top stepping out twice over a row of dentils, on both faces
@@ -2014,23 +2074,25 @@ public final class LabyrinthLayout {
         if (out == 0) {
             Mat open = face.at(t, k, y);
             if (open != null) return open;
-            boolean arcade = !nearGate[i];
+            // round 6: a bay keeps both its windows whole or has none (none by an opening over a bridge)
+            boolean arcade = true;
+            for (int j = Math.max(0, i - b + 1); j <= Math.min(nearGate.length - 1, i - b + 7); j++) arcade &= !nearGate[j];
             if (k == 2 && arcade) {
                 if (y < PLINTH_TOP) {
                     int a = sunkArch(t, y);
                     if (a == 1) return Mat.SKY_SMOOTH;
                     if (a == 2) return roundRingStone(Math.floorMod(t, 32) - 16, y - (WALL_FOOT + 3), alongX);
                 }
-                int a = arch(b - 4, y - ARCADE_LOW, ARCH_LOW);
-                if (a == 1) return blind ? Mat.SKY_SMOOTH : Mat.AIR;
-                if (a == 2) return ringStone(b - 4, y - ARCADE_LOW, ARCH_LOW, alongX);
-                a = arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER);
-                if (a == 1) return Mat.AIR;
-                if (a == 2) return ringStone(b - 4, y - ARCADE_HIGH, ARCH_UPPER, alongX);
+                // round 6: every bay the same, two windows 5 wide under curved arch stones, a reveal one deep: smooth
+                // stone at the back of the lower, glass at the back of the upper
+                for (WinPart w : new WinPart[]{lw, uw}) {
+                    if (w == WinPart.OPEN) return Mat.AIR;
+                    if (w != WinPart.OFF) return winStone(w, b - 4, tx, tz);
+                }
             }
             if (k == 1 && arcade) {
-                if (arch(b - 4, y - ARCADE_LOW, ARCH_LOW) == 1) return Mat.SKY_SMOOTH;
-                if (arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER) == 1) return Mat.GLASS_SKY;
+                if (lw.inside()) return Mat.SKY_SMOOTH;
+                if (uw.inside()) return Mat.GLASS_SKY;
             }
             if (y < PLINTH_TOP) return Mat.SKY_COURSING;
             if (y == PLINTH_TOP && k != 1) return Mat.ASHLAR_TRIM;
@@ -2052,7 +2114,6 @@ public final class LabyrinthLayout {
         if (!inner) return null;
         if (y < PLINTH_TOP && sunkArch(t, y) == 2)                                                // the sunk arch's ring, in relief
             return roundRingStone(Math.floorMod(t, 32) - 16, y - (WALL_FOOT + 3), alongX);
-        if (blind && arch(b - 4, y - ARCADE_LOW, ARCH_LOW) == 2) return ringStone(b - 4, y - ARCADE_LOW, ARCH_LOW, alongX);   // a blind arch's ring
         return ivy(t, y, b, vine);
     }
 
@@ -2062,9 +2123,9 @@ public final class LabyrinthLayout {
      * trail down beside a pilaster. Gaps of open wall between them; about 15-20% of the inner face.
      */
     private Mat ivy(int t, int y, int b, Mat vine) {
-        int lo = arch(b - 4, y - ARCADE_LOW, ARCH_LOW), hi = arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER);
-        if (lo == 1 || hi == 1) return null;
-        boolean ring = lo == 2 || hi == 2;   // only the draped heads below cover a window's ring
+        WinPart lo = win(b - 4, y - ARCADE_LOW, 2, ARCH_ROWS), hi = win(b - 4, y - ARCADE_HIGH, 2, ARCH_ROWS);
+        if (lo.inside() || hi.inside()) return null;
+        boolean ring = lo != WinPart.OFF || hi != WinPart.OFF;   // only the draped heads below cover a window's ring
         int sd = 90 + vine.ordinal();
         // from the cornice: a clump in most runs of 4 columns, 1-3 wide, each column its own length (a ragged foot),
         // most short, a few long strands
@@ -2079,7 +2140,7 @@ public final class LabyrinthLayout {
         }
         // over a window's head and down its sides
         for (int sill : new int[]{ARCADE_LOW, ARCADE_HIGH}) {
-            int crown = sill + ARCH_LOW.length, bay = Math.floorDiv(t, BAY);
+            int crown = sill + ARCH_ROWS + 2, bay = Math.floorDiv(t, BAY);
             if (hash(bay, sill, sd) > 0.75) continue;
             int side = hash(bay, sill + 1, sd) < 0.5 ? -1 : 1, dx = b - 4;
             boolean onHead = Math.abs(dx) <= 1 && y == crown + 1;
@@ -2131,9 +2192,11 @@ public final class LabyrinthLayout {
             int along = (int) Math.round(dx * ax + dz * az), dl = (int) Math.round(dx * az - dz * ax);
             if (along >= (int) R - 1) {
                 for (int sill : new int[]{ARCADE_LOW, ARCADE_HIGH}) {
-                    int a = arch(dl, y - sill, ARCH_HIGH);
-                    if (a == 1) return along >= (int) R ? Mat.AIR : Mat.GLASS_SKY;   // a reveal one deep, glass behind
-                    if (a == 2 && shell) return ringStone(dl, y - sill, ARCH_HIGH, alongX);
+                    // round 6: 3 wide and 4 tall under two r1 arch stones, a reveal one deep, glass behind
+                    WinPart w = win(dl, y - sill, 1, 4);
+                    if (w == WinPart.OPEN) return along >= (int) R ? Mat.AIR : Mat.GLASS_SKY;
+                    if (w.head()) return along >= (int) R ? winStone(w, dl, (int) Math.round(az), (int) Math.round(-ax)) : Mat.GLASS_SKY;
+                    if (w != WinPart.OFF && shell) return winStone(w, dl, (int) Math.round(az), (int) Math.round(-ax));
                 }
             }
             if (!shell) return Mat.SKY_SMOOTH;
@@ -2189,12 +2252,14 @@ public final class LabyrinthLayout {
                     if (h < 1 || h > top) return null;
                     if (h == top) return Mat.PSLAB;
                     if (arched) {
-                        int a = arch(c - 3, h - 1, ARCH_PATH);
-                        if (a == 1) return Mat.SKY_SMOOTH;
-                        if (a == 2) return ringStone(c - 3, h - 1, ARCH_PATH, f.alongU(1).dx != 0);
+                        // round 6: a niche 3 wide under two r1 arch stones, smooth stone at its back
+                        WinPart w = win(c - 3, h - 1, 1, 1);
+                        if (w == WinPart.OPEN) return Mat.AIR;
+                        if (w != WinPart.OFF) return winStone(w, c - 3, f.alongU(1).dx, f.alongU(1).dz);
                     }
                     return Mat.PALE;
                 }
+                if (arched && h >= 1 && h <= 2 && Math.abs(c - 3) <= 1) return Mat.SKY_SMOOTH;   // the niche's back
                 // ivy down its outer face and the bridge's edge
                 double iv = hash(u, 41, seed + si);
                 if (iv > 0.4 || h > top - 1) return null;

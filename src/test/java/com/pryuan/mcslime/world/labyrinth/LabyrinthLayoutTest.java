@@ -780,7 +780,8 @@ class LabyrinthLayoutTest {
 
     /**
      * NIGHT_PLAN A1-A6 (round 4): the ring wall tops out in a cornice (no merlons), its inner face is a two-tier
-     * round-arch arcade (at least 4 arches every 32 blocks) mixing open and blind arches, its copper bands lie at
+     * round-arch arcade (at least 4 arches every 32 blocks), every window the same profile under curved arch stones
+     * (round 6), its copper bands lie at
      * least 10 apart; dark pillars of three heights or more rise from the cloud sea, giant arcades stand out in the
      * open sky on at least two sides, and the Sky's bridges carry low walls, mossy boulders and grass patches.
      */
@@ -796,13 +797,15 @@ class LabyrinthLayoutTest {
             Mat low = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z2), back = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z1);
             if (low == null && back == Mat.SKY_SMOOTH) {
                 open++;
-                // round, not square: a keystone over the crown, the top row narrower than the arch below it
-                assertEquals(Mat.KEYSTONE, s.at(x, LabyrinthLayout.ARCADE_LOW + 7, z2), "keystone over the arch at x " + x);
-                assertNotNull(s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 5, z2), "square-topped arch at x " + x);
-                assertNull(s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 4, z2), "arch at x " + x);
+                // round, not square: 5 straight rows, then curved arch stones in the top row's corners (its middle
+                // open), then a keystone over the crown
+                int head = LabyrinthLayout.ARCADE_LOW + LabyrinthLayout.ARCH_ROWS;
+                assertEquals(Mat.KEYSTONE, s.at(x, head + 1, z2), "keystone over the arch at x " + x);
+                assertNull(s.at(x, head, z2), "the arch's head is open in the middle at x " + x);
+                for (int dx : new int[]{-2, -1, 1, 2})
+                    assertTrue(s.at(x + dx, head, z2).name().startsWith("ARCH_R2"), "curved arch stone at x " + (x + dx));
+                assertNull(s.at(x - 2, head - 1, z2), "arch at x " + x);
             }
-            Mat ring = s.at(x - 2, LabyrinthLayout.ARCADE_LOW + 6, z2 + 1);
-            if (low == Mat.SKY_SMOOTH && (ring == Mat.VOUSSOIR_X || ring == Mat.VOUSSOIR_Z)) blind++;
             if (s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z2) == null && s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z1) == Mat.GLASS_SKY) upper++;
         }
         // every opening over a bridge is a round arch: a keystone over its crown, well above the deck
@@ -820,7 +823,7 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] north wall arches: open " + open + " blind " + blind + " upper " + upper + " merlons " + merlons);
         assertEquals(0, merlons, "merlons on the ring wall's top");
         assertTrue((open + blind + upper) * 32.0 / len >= 4, "fewer than 4 arches every 32 blocks");
-        assertTrue(open > 0 && blind > 0, "the wall mixes open and blind arches");
+        assertTrue(open > 0, "the wall has its arches");
         for (int i = 1; i < LabyrinthLayout.BANDS.length; i++) assertTrue(LabyrinthLayout.BANDS[i] - LabyrinthLayout.BANDS[i - 1] >= 10);
         Set<Integer> heights = new HashSet<>();
         for (int[] p : layout.skyPillars) heights.add(p[2]);

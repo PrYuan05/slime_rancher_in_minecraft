@@ -2,6 +2,7 @@ package com.pryuan.mcslime.world.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.pryuan.mcslime.block.ArchStoneBlock;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.block.LightSourceBlock;
 import com.pryuan.mcslime.block.PlortDoorBlock;
@@ -202,6 +203,15 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.VOUSSOIR_X, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         m.put(Mat.VOUSSOIR_Z, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
         m.put(Mat.KEYSTONE, McSlimeBlocks.LABYRINTH_SKY_KEYSTONE.get().defaultBlockState());
+        // round 6: the curved arch stones, by part and facing
+        BlockState arch = McSlimeBlocks.LABYRINTH_SKY_ARCH.get().defaultBlockState();
+        Direction[] faces = {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
+        Mat[][] arches = {{Mat.ARCH_R1_E, Mat.ARCH_R1_W, Mat.ARCH_R1_S, Mat.ARCH_R1_N},
+                {Mat.ARCH_R2S_E, Mat.ARCH_R2S_W, Mat.ARCH_R2S_S, Mat.ARCH_R2S_N},
+                {Mat.ARCH_R2T_E, Mat.ARCH_R2T_W, Mat.ARCH_R2T_S, Mat.ARCH_R2T_N}};
+        ArchStoneBlock.Part[] parts = {ArchStoneBlock.Part.R1, ArchStoneBlock.Part.R2_SIDE, ArchStoneBlock.Part.R2_TOP};
+        for (int pi = 0; pi < 3; pi++) for (int fi = 0; fi < 4; fi++)
+            m.put(arches[pi][fi], arch.setValue(ArchStoneBlock.FACING, faces[fi]).setValue(ArchStoneBlock.PART, parts[pi]));
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, light blue terracotta and some cyan, so they read blue
