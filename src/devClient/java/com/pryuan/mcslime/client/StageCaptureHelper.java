@@ -6715,7 +6715,7 @@ public final class StageCaptureHelper {
         if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
-        // the lamp shot: a walkway lantern near the plaza, the camera a few blocks south of it looking north, so the
+        // the lamp shot: a walkway lantern near the plaza, the camera 8 blocks south of it at its height looking north, so the
         // north ring wall ~100 blocks out sits in the same frame (the default shot stays if none is found)
         if (local == 270 && name.endsWith("_lamp")) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
@@ -6725,11 +6725,11 @@ public final class StageCaptureHelper {
                 BlockPos p = new BlockPos(x, y, z);
                 if (!lv.hasChunkAt(p) || !lv.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LANTERN)) continue;
                 boolean clear = true;   // open air where the camera goes
-                for (int k = 1; k <= 4 && clear; k++) if (!lv.getBlockState(p.offset(0, 1, k)).isAir()) clear = false;
+                for (int k = 1; k <= 8 && clear; k++) for (int dy = 0; dy <= 1; dy++) if (!lv.getBlockState(p.offset(0, dy, k)).isAir()) clear = false;
                 if (clear) { best = p; break; }
             }
             if (best != null) {
-                double[] e = lookAt(best.getX() + 0.5, best.getY() + 1.2, best.getZ() + 4.0, best.getX() + 0.5, best.getY() + 0.9, best.getZ() - 6.0);
+                double[] e = lookAt(best.getX() + 0.5, best.getY() - 1.0, best.getZ() + 8.5, best.getX() + 0.5, best.getY() + 2.0, best.getZ() - 30.0);   // feet; the eye is 1.62 up
                 System.arraycopy(e, 0, c, 0, 5);
             }
             McSlimeMod.LOGGER.info("[SkyLight] lamp shot lantern {}", best);
