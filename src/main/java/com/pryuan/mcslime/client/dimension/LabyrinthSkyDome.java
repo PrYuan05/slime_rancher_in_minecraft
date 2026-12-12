@@ -11,6 +11,8 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.pryuan.mcslime.McSlimeMod;
@@ -19,6 +21,8 @@ import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.resources.Identifier;
@@ -56,6 +60,30 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
             .withCull(false)
             .build();
 
+    /**
+     * The Impossible Sky's cloud sea: textured, vertex-coloured, translucent and depth-tested like the plain layers,
+     * but without world fog (it fades by its own vertex colours, {@link LabyrinthSkyLighting#cloudHazeAmount}).
+     */
+    public static final RenderPipeline CLOUD_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withLocation(McSlimeMod.id("pipeline/labyrinth_sky_clouds"))
+            .withVertexShader("core/position_tex_color")
+            .withFragmentShader("core/position_tex_color")
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withCull(false)
+            .build();
+    private static final java.util.Map<Identifier, RenderType> CLOUD_TYPES = new java.util.HashMap<>();
+
+    public static RenderType cloudType(Identifier texture) {
+        return CLOUD_TYPES.computeIfAbsent(texture, t -> RenderType.create("mcslime_labyrinth_sky_clouds",
+                RenderSetup.builder(CLOUD_PIPELINE).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+    }
+
     private static final float RADIUS = 100.0F;
     private static final int SEGMENTS = 32;
     /** Ring elevations in degrees, below the horizon to the zenith. */
@@ -66,6 +94,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
 
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(PIPELINE);
+        event.registerPipeline(CLOUD_PIPELINE);
     }
 
     public static void onRegisterRenderers(RegisterCustomEnvironmentEffectRendererEvent event) {

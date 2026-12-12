@@ -75,9 +75,12 @@ public final class LabyrinthSkyAndFogRenderer {
         poseStack.pushPose();
         poseStack.translate(-cam.x, -cam.y, -cam.z);
 
-        // 1. Dual-layer parallax cloud sea (8x8 grid with quadratic radial fade from 55% to 100%)
-        renderCloudLayer(collector, poseStack, cam.x, cam.z, 28.0F, 240.0F, 96.0F, 0.90F, timeSec * 0.012F, timeSec * 0.008F, blend);
-        renderCloudLayer(collector, poseStack, cam.x, cam.z, 31.5F, 220.0F, 64.0F, 0.48F, -timeSec * 0.018F, timeSec * 0.011F, blend);
+        // 1. Dual-layer parallax cloud sea (8x8 grid with quadratic radial fade from 55% to 100%). Over the Impossible
+        // Sky it is drawn without the world fog (its deep haze would turn the whole sea violet) and fades toward a light
+        // blue-violet instead; skyShare 0 (every other zone) keeps the plain fogged layers.
+        float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
+        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 28.0F, 240.0F, 96.0F, 0.90F, timeSec * 0.012F, timeSec * 0.008F, blend, skyShare);
+        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 31.5F, 220.0F, 64.0F, 0.48F, -timeSec * 0.018F, timeSec * 0.011F, blend, skyShare);
 
         // 2. 24-segment 360-degree Prisma sky ribbon (visible when disruption blends in)
         if (blend > 0.02F) {
@@ -85,6 +88,71 @@ public final class LabyrinthSkyAndFogRenderer {
         }
 
         poseStack.popPose();
+    }
+
+    private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
+                                         double cx, double cy, double cz, float y, float radius, float tileSize,
+                                         float maxAlpha, float uScroll, float vScroll, float blend, float skyShare) {
+        if (skyShare < 1.0F) {
+            renderCloudLayer(collector, poseStack, cx, cz, y, radius, tileSize, skyShare <= 0.0F ? maxAlpha : maxAlpha * (1.0F - skyShare),
+                    uScroll, vScroll, blend);
+        }
+        if (skyShare > 0.0F) {
+            renderSkyCloudLayer(collector, poseStack, cx, cy, cz, y, radius, tileSize, maxAlpha * skyShare, uScroll, vScroll, blend);
+        }
+    }
+
+    /**
+     * The Impossible Sky's cloud layer: the same grid and texture without world fog, white near the player and fading
+     * to {@link LabyrinthSkyLighting#cloudHazeRgb} far out (SR2 105: white underfoot, blue toward the arches).
+     */
+    private static void renderSkyCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
+                                            double cx, double cy, double cz, float y, float radius, float tileSize,
+                                            float maxAlpha, float uScroll, float vScroll, float blend) {
+        float[] tint = cloudTint(uScroll, blend);
+        float[] haze = LabyrinthSkyLighting.cloudHazeRgb(cy);
+        int grid = 12;
+        float step = (radius * 2.0F) / grid;
+        float x0 = (float) cx - radius;
+        float z0 = (float) cz - radius;
+        float dy = (float) (y - cy);
+        collector.submitCustomGeometry(poseStack, LabyrinthSkyDome.cloudType(TEX_CLOUD_SEA), (pose, vc) -> {
+            for (int gx = 0; gx < grid; gx++) {
+                for (int gz = 0; gz < grid; gz++) {
+                    float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
+                    float a00 = cloudVertexAlpha(xa - (float) cx, za - (float) cz, radius, maxAlpha);
+                    float a10 = cloudVertexAlpha(xb - (float) cx, za - (float) cz, radius, maxAlpha);
+                    float a11 = cloudVertexAlpha(xb - (float) cx, zb - (float) cz, radius, maxAlpha);
+                    float a01 = cloudVertexAlpha(xa - (float) cx, zb - (float) cz, radius, maxAlpha);
+                    if (a00 <= 0.005F && a10 <= 0.005F && a11 <= 0.005F && a01 <= 0.005F) continue;
+                    float ua = xa / tileSize + uScroll, ub = xb / tileSize + uScroll;
+                    float va = za / tileSize + vScroll, vb = zb / tileSize + vScroll;
+                    skyCloudVertex(vc, pose, xa, y, za, ua, va, a00, tint, haze, xa - (float) cx, dy, za - (float) cz);
+                    skyCloudVertex(vc, pose, xa, y, zb, ua, vb, a01, tint, haze, xa - (float) cx, dy, zb - (float) cz);
+                    skyCloudVertex(vc, pose, xb, y, zb, ub, vb, a11, tint, haze, xb - (float) cx, dy, zb - (float) cz);
+                    skyCloudVertex(vc, pose, xb, y, za, ub, va, a10, tint, haze, xb - (float) cx, dy, za - (float) cz);
+                }
+            }
+        });
+    }
+
+    private static void skyCloudVertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v, float alpha,
+                                       float[] tint, float[] haze, float rx, float ry, float rz) {
+        float h = LabyrinthSkyLighting.cloudHazeAmount(Mth.sqrt(rx * rx + ry * ry + rz * rz));
+        vc.addVertex(pose, x, y, z).setUv(u, v).setColor(Mth.lerp(h, tint[0], haze[0]), Mth.lerp(h, tint[1], haze[1]),
+                Mth.lerp(h, tint[2], haze[2]), alpha);
+    }
+
+    private static float[] cloudTint(float uScroll, float blend) {
+        float[] tint = {1.0F, 1.0F, 1.0F};
+        if (blend > 0.01F) {
+            float[] rainbow = LabyrinthAtmosphereState.sampleDisruptionRainbow((uScroll * 2.0F) % 1.0F);
+            float w = blend * 0.35F;
+            tint[0] = Mth.lerp(w, 1.0F, rainbow[0]);
+            tint[1] = Mth.lerp(w, 1.0F, rainbow[1]);
+            tint[2] = Mth.lerp(w, 1.0F, rainbow[2]);
+        }
+        return tint;
     }
 
     private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,

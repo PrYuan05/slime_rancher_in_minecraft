@@ -16,8 +16,8 @@ public final class LabyrinthSkyLighting {
     public static final double LOW_Y = 60.0D, HIGH_Y = 100.0D;
 
     // haze that distant geometry fades into (and the clear colour under the horizon)
-    static final int FOG_LOW = 0x606AAA;       // blue-violet over the cloud sea
-    static final int FOG_HIGH = 0x7262A2;      // lavender-violet up high
+    static final int FOG_LOW = 0x5A64A4;       // blue-violet over the cloud sea
+    static final int FOG_HIGH = 0x6A5A9C;      // lavender-violet up high
     // the sky's band just above the horizon
     static final int HORIZON_LOW = 0xA8B6E8;   // light blue-purple
     static final int HORIZON_HIGH = 0xCFB8E4;  // soft sunset lavender
@@ -80,6 +80,19 @@ public final class LabyrinthSkyLighting {
     private static float smooth(float t) {
         t = Math.min(1.0F, Math.max(0.0F, t));
         return t * t * (3.0F - 2.0F * t);
+    }
+
+    /** Where the cloud sea's own fade toward {@link #cloudHazeRgb} starts and ends (blocks from the eye). */
+    public static final float CLOUD_HAZE_NEAR = 24.0F, CLOUD_HAZE_FAR = 230.0F;
+
+    /** The far cloud sea's colour: the horizon's light blue-purple / lavender, a third of the way to the haze. */
+    public static float[] cloudHazeRgb(double camY) {
+        return mix(horizonRgb(camY), fogRgb(camY), 0.35F);
+    }
+
+    /** How far a cloud vertex {@code dist} blocks away has faded toward {@link #cloudHazeRgb}: 0 near, 0.85 at the rim. */
+    public static float cloudHazeAmount(float dist) {
+        return 0.85F * smooth((dist - CLOUD_HAZE_NEAR) / (CLOUD_HAZE_FAR - CLOUD_HAZE_NEAR));
     }
 
     /** {@code base} moved toward the Sky's haze by {@code share}; {@code base} itself when the share is 0. */
