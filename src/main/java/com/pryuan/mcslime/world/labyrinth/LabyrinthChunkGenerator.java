@@ -207,7 +207,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PATH_STONE, McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
         m.put(Mat.PATH_CAP, McSlimeBlocks.LABYRINTH_STONE_BRICK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         // round 8: the paths' boulders, stone and mossy cobble rounded off with mossy-cobble slabs and stairs
-        m.put(Mat.BOULDER_STONE, Blocks.STONE.defaultBlockState());
+        m.put(Mat.BOULDER_STONE, Blocks.COBBLESTONE.defaultBlockState());   // smooth stone read as a cube up close
         m.put(Mat.BOULDER_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         BlockState bstair = Blocks.MOSSY_COBBLESTONE_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM);
         m.put(Mat.BOULDER_STAIR_N, bstair.setValue(StairBlock.FACING, Direction.NORTH));
