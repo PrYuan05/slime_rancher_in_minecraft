@@ -41,6 +41,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         public @Nullable SlimeSpecies species;
         public boolean active;
         public float yaw;
+        public float scale = 1.0F;
         public final net.minecraft.client.renderer.item.ItemStackRenderState plort = new net.minecraft.client.renderer.item.ItemStackRenderState();
     }
 
@@ -60,6 +61,7 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
         state.active = bs.hasProperty(PlortStatueBlock.ACTIVATED) && bs.getValue(PlortStatueBlock.ACTIVATED);
         Direction facing = bs.hasProperty(PlortStatueBlock.FACING) ? bs.getValue(PlortStatueBlock.FACING) : Direction.NORTH;
         state.yaw = facing.toYRot();
+        state.scale = be.getScale();
         state.plort.clear();
         if (state.active && state.species != null && be.getLevel() != null) {
             net.minecraft.world.item.Item item = com.pryuan.mcslime.registry.McSlimeItems.getPlortItem(state.species);
@@ -77,7 +79,23 @@ public class PlortStatueRenderer implements BlockEntityRenderer<PlortStatueBlock
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (s.species == null) return;
+        poseStack.pushPose();
+        if (s.scale != 1.0F) {
+            // a bigger statue (L6's avenue) grows from the middle of its block's floor
+            poseStack.translate(0.5, 0.0, 0.5);
+            poseStack.scale(s.scale, s.scale, s.scale);
+            poseStack.translate(-0.5, 0.0, -0.5);
+        }
         submitStatue(poseStack, collector, s.species, s.yaw, s.plort.isEmpty() ? null : s.plort, s.lightCoords);
+        poseStack.popPose();
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(PlortStatueBlockEntity be) {
+        var p = be.getBlockPos();
+        double r = Math.max(1.0, be.getScale()) * 0.75;
+        return new net.minecraft.world.phys.AABB(p.getX() + 0.5 - r, p.getY(), p.getZ() + 0.5 - r,
+                p.getX() + 0.5 + r, p.getY() + 1.6 * Math.max(1.0, be.getScale()), p.getZ() + 0.5 + r);
     }
 
     /**

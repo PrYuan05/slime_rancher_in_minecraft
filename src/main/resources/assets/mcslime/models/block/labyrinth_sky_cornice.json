@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/labyrinth_sky_cornice",
+    "end": "mcslime:block/labyrinth_sky_smooth"
+  }
+}

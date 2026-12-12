@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mcslime:block/labyrinth_sky_smooth",
+    "top": "mcslime:block/labyrinth_sky_smooth",
+    "side": "mcslime:block/labyrinth_sky_smooth"
+  }
+}

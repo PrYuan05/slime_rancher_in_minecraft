@@ -714,6 +714,41 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
     public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_CREAM_BRICK_WALL = BLOCKS.registerBlock("labyrinth_cream_brick_wall",
             p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    /** Impossible Sky (L6) cream-pink stone, SR2-like smooth ashlar: docs/art_spec_v7/labyrinth_l6/paint_sky_stone.py. */
+    public static final DeferredBlock<Block> LABYRINTH_SKY_ASHLAR = BLOCKS.registerSimpleBlock("labyrinth_sky_ashlar",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_SKY_ASHLAR_STAIRS = BLOCKS.registerBlock("labyrinth_sky_ashlar_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_SKY_ASHLAR.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_ASHLAR_SLAB = BLOCKS.registerBlock("labyrinth_sky_ashlar_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_SKY_ASHLAR_WALL = BLOCKS.registerBlock("labyrinth_sky_ashlar_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    public static final DeferredBlock<Block> LABYRINTH_SKY_COURSING = BLOCKS.registerSimpleBlock("labyrinth_sky_coursing",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_SKY_COURSING_STAIRS = BLOCKS.registerBlock("labyrinth_sky_coursing_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_SKY_COURSING.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_COURSING_SLAB = BLOCKS.registerBlock("labyrinth_sky_coursing_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_SKY_COURSING_WALL = BLOCKS.registerBlock("labyrinth_sky_coursing_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    public static final DeferredBlock<Block> LABYRINTH_SKY_SMOOTH = BLOCKS.registerSimpleBlock("labyrinth_sky_smooth",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_SKY_SMOOTH_STAIRS = BLOCKS.registerBlock("labyrinth_sky_smooth_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_SKY_SMOOTH.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_SMOOTH_SLAB = BLOCKS.registerBlock("labyrinth_sky_smooth_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_SKY_SMOOTH_WALL = BLOCKS.registerBlock("labyrinth_sky_smooth_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    public static final DeferredBlock<Block> LABYRINTH_SKY_CORNICE = BLOCKS.registerSimpleBlock("labyrinth_sky_cornice",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LABYRINTH_SKY_PILASTER = BLOCKS.registerBlock("labyrinth_sky_pilaster",
+            p -> new net.minecraft.world.level.block.RotatedPillarBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LABYRINTH_SKY_VOUSSOIR = BLOCKS.registerBlock("labyrinth_sky_voussoir",
+            p -> new net.minecraft.world.level.block.RotatedPillarBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<Block> LABYRINTH_SKY_KEYSTONE = BLOCKS.registerSimpleBlock("labyrinth_sky_keystone",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> LABYRINTH_SKY_COPPER_BAND = BLOCKS.registerSimpleBlock("labyrinth_sky_copper_band",
+            p -> p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
     /** quartz_bricks skeleton, the Dream Land ruins (9:35). */
     public static final DeferredBlock<Block> LABYRINTH_LILAC_BRICK = BLOCKS.registerSimpleBlock("labyrinth_lilac_brick",
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
