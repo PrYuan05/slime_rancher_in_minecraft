@@ -59,6 +59,12 @@
     "mcslime:dream_canopy",
     "mcslime:giant_lily_pad",
     "mcslime:potted_lava_plant",
-    "mcslime:rainbow_labyrinth_stone_brick_stairs"
+    "mcslime:rainbow_labyrinth_stone_brick_stairs",
+    "mcslime:dream_soil",
+    "mcslime:labyrinth_bounce_bloom",
+    "mcslime:labyrinth_lamp_bloom",
+    "mcslime:labyrinth_warp_pad",
+    "mcslime:labyrinth_lilac_moss",
+    "mcslime:labyrinth_lilac_moss_carpet"
   ]
 }

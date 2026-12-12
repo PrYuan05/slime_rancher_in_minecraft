@@ -133,6 +133,9 @@
     "mcslime:terrarium_display",
     "mcslime:labyrinth_pipe",
     "mcslime:labyrinth_pipe_ring",
-    "mcslime:labyrinth_pipe_bend"
+    "mcslime:labyrinth_pipe_bend",
+    "mcslime:dream_soil",
+    "mcslime:labyrinth_warp_pad",
+    "mcslime:labyrinth_lilac_moss"
   ]
 }

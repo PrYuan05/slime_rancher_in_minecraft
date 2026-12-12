@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mcslime:block/dream_grass_block_top",
+    "side": "mcslime:block/dream_grass_block_side_v3",
+    "bottom": "mcslime:block/dream_soil_v3",
+    "particle": "mcslime:block/dream_soil_v3"
+  }
+}

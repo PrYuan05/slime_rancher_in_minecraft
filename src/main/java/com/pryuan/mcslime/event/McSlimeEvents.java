@@ -99,6 +99,12 @@ public final class McSlimeEvents {
             com.pryuan.mcslime.vacpack.VacpackUpgrades.tickRegenerator(player);
             com.pryuan.mcslime.mechanic.safety.SlimeSeaHandler.onPlayerTick(player);
             com.pryuan.mcslime.mechanic.safety.CloudSeaSafetyHandler.onPlayerTick(player);
+            // Grey Labyrinth only: lamp blooms open as a player comes near; warp pads send whoever stands on one
+            if (player.level() instanceof ServerLevel sl && sl.dimension().equals(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL)
+                    && !player.isSpectator()) {
+                if (player.tickCount % 10 == 0) com.pryuan.mcslime.block.LabyrinthLampBloomBlock.wakeAround(sl, player.blockPosition());
+                com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(sl, player);
+            }
         }
         // SR2: handling a Sloomber Plort makes you drowsy (every 2 s in hand: slowness and a brief darkness)
         if (event.getEntity() instanceof ServerPlayer sp && sp.tickCount % 40 == 0 && !sp.isCreative() && !sp.isSpectator()) {

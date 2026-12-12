@@ -6524,6 +6524,98 @@ public final class StageCaptureHelper {
             "cave_lava_arrival", "cave_lava_middle", "cave_lava_arch", "cave_water_arrival", "cave_water_middle", "cave_water_arch",
             "lava_depths_entry", "lava_depths_great_cave", "lava_depths_river_bridge", "lava_depths_statue_door", "lava_depths_sky_exit"};
 
+    /** A camera at (x, y, z) looking at (tx, ty, tz): {x, y, z, yaw, pitch}. */
+    private static double[] lookAt(double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        return new double[]{x, y, z, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))};
+    }
+
+    private static double[][] l1Shots;
+    private static String[] l1Names;
+
+    /**
+     * L1_SHOTS plus close-ups found from the layout (33 on): the Waterworks pipe bend joint, a giant lily pad and coral,
+     * lamp blooms (opened for the shot), the bounce blooms and their terraces, the warp pads, a zone-brick temple gate
+     * and Dream Land's soil under its grass.
+     */
+    private static synchronized void l1Extra() {
+        if (l1Shots != null) return;
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.Arrays.asList(L1_SHOTS));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList(L1_NAMES));
+        var j = lay.pipeJoints().getFirst();
+        shots.add(lookAt(j.x() + 9.5, j.y() - 3, j.z() + 9.5, j.x() + 1, j.y() + 1, j.z() + 1)); names.add("close_pipe_bend");
+        int[] lily = null, coral = null, lamp = null;
+        for (var m : lay.modules()) {
+            if (m.zone() != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER || !m.kind().equals("hall")) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                var mat = sc.at(x, y, z);
+                if (mat == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.GLILY_4 && lily == null) lily = new int[]{x, y, z};
+                if (mat == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.CORAL_PINK && coral == null) coral = new int[]{x, y, z};
+                if (mat == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.LAMP && lamp == null) {
+                    // a lamp with open air between it and a camera 4 out toward the hall's middle
+                    double ux = m.cx() - x, uz = m.cz() - z, ul = Math.max(1, Math.hypot(ux, uz));
+                    boolean clear = true;
+                    for (int k = 1; k <= 4 && clear; k++)
+                        for (int dy = 1; dy <= 3; dy++)
+                            if (sc.at((int) Math.floor(x + 0.5 + ux / ul * k), y + dy, (int) Math.floor(z + 0.5 + uz / ul * k)) != null) clear = false;
+                    if (clear) lamp = new int[]{x, y, z, m.cx(), m.cz()};
+                }
+            }
+        }
+        if (lily != null) { shots.add(lookAt(lily[0] + 4.5, lily[1] + 3, lily[2] + 4.5, lily[0] + 0.5, lily[1], lily[2] + 0.5)); names.add("close_giant_lily"); }
+        if (coral != null) { shots.add(lookAt(coral[0] + 3.5, coral[1] + 2.5, coral[2] + 3.5, coral[0] + 0.5, coral[1], coral[2] + 0.5)); names.add("close_coral"); }
+        if (lamp != null) {
+            // from the hall's middle side of the lamp, so the camera is never inside its wall
+            double ux = lamp[3] - lamp[0], uz = lamp[4] - lamp[2], ul = Math.max(1, Math.hypot(ux, uz));
+            shots.add(lookAt(lamp[0] + 0.5 + ux / ul * 4, lamp[1] + 2.5, lamp[2] + 0.5 + uz / ul * 4, lamp[0] + 0.5, lamp[1] + 0.4, lamp[2] + 0.5));
+            McSlimeMod.LOGGER.info("[L1] lamp bloom shot at {}", java.util.Arrays.toString(lamp));
+            names.add("close_lamp_bloom");
+        }
+        for (var l : lay.ledges()) {
+            double ux = l.bx() - l.x(), uz = l.bz() - l.z(), ul = Math.max(1, Math.hypot(ux, uz));
+            double ex = l.bx() + ux / ul * 12 + uz / ul * 6, ez = l.bz() + uz / ul * 12 - ux / ul * 6;
+            shots.add(lookAt(ex + 0.5, l.floor() + 11, ez + 0.5, (l.x() + l.bx()) / 2.0 + 0.5, l.floor() + 2.5, (l.z() + l.bz()) / 2.0 + 0.5));
+            names.add("close_bounce_ledge_" + l.island());
+        }
+        for (var w : lay.warps()) {
+            if (w.name().endsWith("_to_sky") || w.name().startsWith("dream_west")) continue;
+            shots.add(lookAt(w.x() + 4.5, w.y() + 3.5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
+            names.add("close_warp_" + w.name());
+        }
+        for (var g : lay.bridgeGates()) {
+            if (com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(g.x(), g.z()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY) continue;
+            shots.add(lookAt(g.x() + g.front().dx * 16 + 6.5, g.y() + 6, g.z() + g.front().dz * 16 + 6.5, g.x() + 0.5, g.y() + 6, g.z() + 0.5));
+            names.add("close_sky_temple_gate");
+            break;
+        }
+        shots.add(lookAt(-240 + 52.5, 89, 10 + 12.5, -240 + 39, 90, 10.5)); names.add("close_dream_soil_edge");
+        shots.add(lookAt(-222.5, 94.6, 30.5, -230.5, 92, 22.5)); names.add("close_dream_field");
+        shots.add(lookAt(-193.5, 93.5, 15.5, -200.5, 91, 11.5)); names.add("close_dream_grass_edge");
+        var bl = lay.ledges().getFirst();
+        shots.add(lookAt(bl.bx() + 3.5, bl.floor() + 3.5, bl.bz() + 2.5, bl.bx() + 0.5, bl.floor() + 1, bl.bz() + 0.5)); names.add("close_bounce_bloom");
+        // #91 round 3 (49 on): the 2x2 bounce bloom at rest and in its fling frames, the lamp bloom shut, the 3x3 portals
+        double[] bloomEye = lookAt(bl.bx() + 1 + 3.6, bl.floor() + 4.2, bl.bz() + 1 + 2.4, bl.bx() + 1, bl.floor() + 1.4, bl.bz() + 1);
+        for (int f = 0; f < 4; f++) { shots.add(bloomEye); names.add("r3_bounce_bloom_f" + f); }
+        if (lamp != null) {
+            double ux = lamp[3] - lamp[0], uz = lamp[4] - lamp[2], ul = Math.max(1, Math.hypot(ux, uz));
+            shots.add(lookAt(lamp[0] + 0.5 + ux / ul * 1.9, lamp[1] + 1.2, lamp[2] + 0.5 + uz / ul * 1.9, lamp[0] + 0.5, lamp[1] + 0.45, lamp[2] + 0.5));
+            names.add("r3_lamp_bud");
+            shots.add(lookAt(lamp[0] + 0.5 + ux / ul * 1.9, lamp[1] + 1.2, lamp[2] + 0.5 + uz / ul * 1.9, lamp[0] + 0.5, lamp[1] + 0.45, lamp[2] + 0.5));
+            names.add("r3_lamp_bloom_open");
+        }
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water") && !w.name().startsWith("sky")) continue;
+            shots.add(lookAt(w.x() + 5.5, w.y() + 5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
+            names.add("r3_warp_portal_" + w.name());
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+        for (int k = L1_SHOTS.length; k < l1Shots.length; k++)
+            McSlimeMod.LOGGER.info("[L1] extra shot {} {} {}", k + 1, l1Names[k], java.util.Arrays.toString(l1Shots[k]));
+    }
+
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -6532,8 +6624,9 @@ public final class StageCaptureHelper {
         if (t < 20) return;
         String sel = System.getenv("MCSLIME_M4_SHOTS");
         boolean l1 = "labyrinth_l1".equals(CAPTURE_STAGE);
-        double[][] shots = l1 ? L1_SHOTS : M4_SHOTS;
-        String[] names = l1 ? L1_NAMES : M4_NAMES;
+        if (l1) l1Extra();
+        double[][] shots = l1 ? l1Shots : M4_SHOTS;
+        String[] names = l1 ? l1Names : M4_NAMES;
         java.util.List<Integer> order = new java.util.ArrayList<>();
         if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
@@ -6572,6 +6665,22 @@ public final class StageCaptureHelper {
                     present, expected, missing, mb, ws, lv.getMaxLocalRawBrightness(BlockPos.containing(c[0], c[1], c[2])));
         });
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        // lamp blooms open for a player nearby; the spectator camera does not count, so open them for the shot
+        if (local == 330 && name.contains("lamp_bloom")) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv != null) McSlimeMod.LOGGER.info("[L1] lamp blooms opened: {}",
+                    com.pryuan.mcslime.block.LabyrinthLampBloomBlock.wakeAround(lv, BlockPos.containing(c[0], c[1], c[2])));
+        });
+        // round 3: hold the bounce bloom in a fling frame (set straight, no scheduled tick moves it on)
+        if (local == 330 && name.contains("r3_bounce_bloom_f")) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            var bl = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().ledges().getFirst();
+            BlockPos o = new BlockPos(bl.bx(), bl.floor() + 1, bl.bz());
+            var st = lv == null ? null : lv.getBlockState(o);
+            if (st != null && st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthBounceBloomBlock)
+                lv.setBlock(o, st.setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FLING, name.charAt(name.length() - 1) - '0'), 2);
+            McSlimeMod.LOGGER.info("[L1] bloom {} at {} = {}", name, o, st);
+        });
         if (local == 360) grab(mc, name + ".png");
     }
 

@@ -1746,5 +1746,12 @@
   "block.mcslime.labyrinth_anemone": "迷宮海葵",
   "block.mcslime.potted_lava_plant": "盆栽岩漿植物",
   "block.mcslime.terrarium_glass": "溫室銅框玻璃",
-  "block.mcslime.terrarium_display": "溫室展示櫃"
+  "block.mcslime.terrarium_display": "溫室展示櫃",
+  "block.mcslime.dream_soil": "夢境土",
+  "block.mcslime.labyrinth_bounce_bloom": "彈跳花",
+  "block.mcslime.labyrinth_lamp_bloom": "感應燈花",
+  "block.mcslime.labyrinth_warp_pad": "迷宮傳送台",
+  "message.mcslime.labyrinth_warp.warped": "穿過迷宮傳送",
+  "block.mcslime.labyrinth_lilac_moss": "淡紫苔蘚",
+  "block.mcslime.labyrinth_lilac_moss_carpet": "淡紫苔蘚地毯"
 }

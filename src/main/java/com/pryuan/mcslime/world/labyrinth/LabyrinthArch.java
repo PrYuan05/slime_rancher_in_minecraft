@@ -51,10 +51,10 @@ public final class LabyrinthArch {
     private static List<Part> build() {
         List<Part> out = new ArrayList<>();
         LabyrinthLayout layout = LabyrinthLayout.get();
-        ArchKit.Palette temple = ArchKit.labyrinthTwoTone();
         for (LabyrinthLayout.BridgeGate g : layout.bridgeGates()) {
             Direction front = toward(g.front());
             int x = g.x(), y = g.y(), z = g.z();
+            ArchKit.Palette temple = zoned(x, z);
             // the gate's box runs from 2 behind its front to 6 beyond, 10 to each side
             int ax = -front.getStepX(), az = -front.getStepZ(), sx = -az, sz = ax;
             int[] xs = {x - 2 * ax - 10 * sx, x + 6 * ax - 10 * sx, x - 2 * ax + 10 * sx, x + 6 * ax + 10 * sx};
@@ -68,9 +68,21 @@ public final class LabyrinthArch {
             if (fr.length > 4 && fr[4] == 1) continue;
             int x = fr[0], y = fr[1] + 1, z = fr[2], h = 6 + fr[3];
             long salt = 600L + x * 7L + z;
+            ArchKit.Palette temple = zoned(x, z);
             out.add(new Part(x - 5, z - 5, x + 5, z + 5, s -> ArchKit.pillar(s, x, y, z, h, temple, false, salt)));
         }
         return List.copyOf(out);
+    }
+
+    /** The temple palette in the L3 brick of the zone at (x, z), the same family the halls there are built from. */
+    static ArchKit.Palette zoned(int x, int z) {
+        return ArchKit.labyrinthZoned(switch (LabyrinthZone.at(x, z)) {
+            case LAVA -> "lava";
+            case WATER -> "water";
+            case SKY -> "sky";
+            case DREAM -> "dream";
+            default -> "core";
+        });
     }
 
     /** Builds the share of every kit part that reaches chunk (cx, cz); called from the labyrinth's decoration. */

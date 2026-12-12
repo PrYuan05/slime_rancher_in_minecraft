@@ -285,6 +285,104 @@ class LabyrinthLayoutTest {
     }
 
     @Test
+    void waterworksPipesRunThroughOpenAir() {
+        assertFalse(layout.pipes().isEmpty(), "the Waterworks halls carry pipes");
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            int air = 0, all = 0;
+            for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] p = r.at(i, a, b);
+                Mat m = s.at(p[0], p[1], p[2]);
+                all++;
+                if (m == null || m == Mat.AIR) air++;
+            }
+            System.out.println("[labyrinth] pipe " + r + " open " + air + "/" + all);
+            assertTrue(air > all / 2, "most of a pipe run is drawn: " + r + " " + air + "/" + all);
+        }
+        // every hall's cross pipe meets both wall pipes at a bend joint, and the joints are drawn whole
+        assertEquals(2 * layout.pipes().stream().filter(r -> r.axis() == 2).count(), layout.pipeJoints().size());
+        for (LabyrinthLayout.PipeJoint j : layout.pipeJoints()) {
+            int air = 0;
+            for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++)
+                if (s.at(j.x() + dx, j.y() + dy, j.z() + dz) == null) air++;
+            assertEquals(8, air, "bend joint in open air: " + j);
+            boolean wall = layout.pipes().stream().anyMatch(r -> r.axis() == 0 && r.z() == j.z() && r.y() == j.y() && r.x() + r.len() == j.x());
+            boolean cross = layout.pipes().stream().anyMatch(r -> r.axis() == 2 && r.x() == j.x() && r.y() == j.y()
+                    && (r.z() == j.z() + 2 || r.z() + r.len() == j.z()));
+            assertTrue(wall && cross, "joint " + j + " joins a wall pipe and the cross pipe");
+        }
+    }
+
+    // ------------------------------------------------------------------ terrain variety and interactive plants
+
+    @Test
+    void islandsHaveTerracesReachedByABounceBloom() {
+        System.out.println("[labyrinth] ledges " + layout.ledges() + " joints " + layout.pipeJoints());
+        assertTrue(layout.ledges().size() >= 4, "a terrace on the Sky plaza and each Dream island: " + layout.ledges());
+        for (LabyrinthLayout.Ledge l : layout.ledges()) {
+            // the bloom is 2 x 2 (bx, bz its north-west block)
+            for (int i = 0; i < 4; i++) {
+                int bx = l.bx() + i % 2, bz = l.bz() + i / 2;
+                assertEquals(Mat.BOUNCE, s.at(bx, l.floor() + 1, bz), "bounce bloom at the foot of " + l);
+                Mat under = s.at(bx, l.floor(), bz);
+                assertTrue(under != null && under.supports(), "the bloom stands on ground " + l);
+                for (int y = l.floor() + 2; y <= l.floor() + l.top() + 3; y++)
+                    assertTrue(pass(s.at(bx, y, bz)), "clear flight up from the bloom " + l + " at " + bx + "," + y + "," + bz + ": " + s.at(bx, y, bz));
+            }
+            Mat top = s.at(l.x(), l.floor() + l.top(), l.z());
+            assertTrue(top != null && top.supports(), "terrace top " + l + ": " + top);
+            assertTrue(pass(s.at(l.x(), l.floor() + l.top() + 1, l.z())) && pass(s.at(l.x(), l.floor() + l.top() + 2, l.z())), "room to stand on " + l);
+            // the terrace is within a bounce's reach: the bloom lifts you about 7 blocks, 2 out from the terrace's edge
+            assertTrue(l.top() <= 6 && Math.hypot(l.bx() + 1 - l.x(), l.bz() + 1 - l.z()) <= l.r() + 3.6, "bounce reach " + l);
+        }
+    }
+
+    @Test
+    void islandFloorsAreBrokenUpAndDreamSoilLiesUnderTheGrass() {
+        int soil = 0;
+        for (Module m : layout.modules()) {
+            if (!m.kind().equals("island")) continue;
+            Map<Integer, Integer> heights = new TreeMap<>();
+            int water = 0;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) {
+                for (int y = m.y1(); y >= m.y0(); y--) {
+                    Mat a = s.at(x, y, z);
+                    if (a == null || a.plant() || a == Mat.SHORT_GRASS || a == Mat.FERN || a == Mat.PETALS || a == Mat.LEAVES || a == Mat.CHERRY || a == Mat.LOG
+                            || a == Mat.CYPRESS || a.name().startsWith("VINE") || a == Mat.MOSS_CARPET) continue;
+                    if (a == Mat.WATER) water++;
+                    if (a == Mat.RAINBOW_GRASS || a == Mat.MOSS) heights.merge(y, 1, Integer::sum);
+                    if (m.zone() == LabyrinthZone.DREAM && a == Mat.RAINBOW_GRASS && s.at(x, y - 1, z) == Mat.SOIL) soil++;
+                    break;
+                }
+            }
+            System.out.println("[labyrinth] " + m.name() + " grass heights " + heights + " pond water " + water);
+            assertTrue(heights.size() >= 3, m.name() + " has mounds and a terrace, not one flat grass level: " + heights);
+            assertTrue(water >= 6, m.name() + " has a small pond");
+        }
+        assertTrue(soil > 500, "dream soil under Dream Land's grass: " + soil);
+    }
+
+    @Test
+    void warpPadsLinkSubZonesWithoutSkippingADoor() {
+        System.out.println("[labyrinth] warps " + layout.warps());
+        assertEquals(6, layout.warps().size());
+        for (LabyrinthLayout.Warp w : layout.warps()) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // a 3 x 3 portal
+                assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), "pad " + w);
+                assertTrue(pass(s.at(w.x() + dx, w.y() + 1, w.z() + dz)) && pass(s.at(w.x() + dx, w.y() + 2, w.z() + dz)),
+                        "room on the pad " + w + " at " + dx + "," + dz + ": " + s.at(w.x() + dx, w.y() + 1, w.z() + dz));
+            }
+            Mat floor = s.at(w.tx(), w.ty(), w.tz());
+            assertTrue(floor != null && floor.supports() && floor != Mat.WARP, "lands on floor, not on a pad " + w + ": " + floor);
+            assertTrue(pass(s.at(w.tx(), w.ty() + 1, w.tz())) && pass(s.at(w.tx(), w.ty() + 2, w.tz())), "room to land " + w);
+            // the far Dream islands only lead back to the central island; the two-way pads join places no door guards
+            LabyrinthZone.Subzone from = LabyrinthZone.subzoneAt(w.x(), w.z()), to = LabyrinthZone.subzoneAt(w.tx(), w.tz());
+            if (from == LabyrinthZone.Subzone.DREAM_NORTH || from == LabyrinthZone.Subzone.DREAM_WEST)
+                assertEquals(LabyrinthZone.Subzone.DREAM_CENTRAL, to, w.toString());
+            assertFalse(to == LabyrinthZone.Subzone.DREAM_NORTH || to == LabyrinthZone.Subzone.DREAM_WEST, "no pad leads past a beam door " + w);
+        }
+    }
+
+    @Test
     void spawnAnchorsHaveFloorHeadroomAndTheirZonesSpecies() {
         List<SpawnAnchor> all = layout.spawnAnchors();
         assertTrue(all.size() >= 40, "anchors: " + all.size());
@@ -387,15 +485,17 @@ class LabyrinthLayoutTest {
         assertTrue(found.getOrDefault(LabyrinthZone.CORE, Map.of()).isEmpty(), "the Prisma Core stays bare");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.FLAME_GRASS), "flame grass by the lava");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.BLACK_CRYSTAL), "black crystals by the lava");
-        assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.LILY_0),
-                "coral and big lily pads in the Waterworks");
+        assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.GLILY_0),
+                "coral and 3x3 giant lily pads in the Waterworks");
+        assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.POTTED_LAVA), "a few potted lava plants by the lava");
         assertTrue(found.get(LabyrinthZone.SKY).containsKey(Mat.CYPRESS), "a cypress on the big Sky island");
         assertTrue(found.get(LabyrinthZone.DREAM).keySet().stream().anyMatch(k -> k.name().startsWith("VINE")), "wisteria in Dream Land");
         assertTrue(found.get(LabyrinthZone.TERRARIUM).containsKey(Mat.BLUE_FLOWER), "blue flowers in the Terrarium");
-        // "a little": no zone's plants outnumber a quarter of its exposed stone
+        // filled in but never overgrown (#91 follow-up: the user asked for the bare patches filled): no zone's plants
+        // outnumber 45% of its exposed stone (was a quarter)
         for (var e : found.entrySet()) {
             int plants = e.getValue().values().stream().mapToInt(Integer::intValue).sum();
-            assertTrue(plants < 0.25 * stone.getOrDefault(e.getKey(), 1), e.getKey() + " is overgrown: " + plants + " plants on " + stone.get(e.getKey()));
+            assertTrue(plants < 0.45 * stone.getOrDefault(e.getKey(), 1), e.getKey() + " is overgrown: " + plants + " plants on " + stone.get(e.getKey()));
         }
     }
 

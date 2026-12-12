@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "mcslime:block/labyrinth_lilac_moss"
+  }
+}
