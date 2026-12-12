@@ -984,6 +984,18 @@ public final class McSlimeGameTests {
             if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partAt(level, q) != level.getBlockState(q).getValue(PART)) { helper.fail("portal part at " + dx + "," + dz); return; }
             if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.middle(level.getBlockState(q), q).equals(helper.absolutePos(mid))) { helper.fail("middle from " + dx + "," + dz); return; }
         }
+        // the upright gate (#91 round 4): solid columns over the side pads, no collision in the door's light
+        var archBlock = McSlimeBlocks.LABYRINTH_WARP_ARCH.get();
+        helper.setBlock(mid.above(2), com.pryuan.mcslime.block.LabyrinthWarpArchBlock.arch(archBlock, net.minecraft.core.Direction.NORTH));
+        for (int h = 1; h <= 2; h++) {
+            helper.setBlock(mid.offset(-1, h, 0), com.pryuan.mcslime.block.LabyrinthWarpArchBlock.pillar(archBlock, net.minecraft.core.Direction.WEST));
+            helper.setBlock(mid.offset(1, h, 0), com.pryuan.mcslime.block.LabyrinthWarpArchBlock.pillar(archBlock, net.minecraft.core.Direction.EAST));
+        }
+        BlockPos gate = helper.absolutePos(mid.above(2)), col = helper.absolutePos(mid.offset(-1, 1, 0));
+        if (!level.getBlockState(gate).getCollisionShape(level, gate).isEmpty()) { helper.fail("you walk into the gate's light"); return; }
+        if (level.getBlockState(gate).getLightEmission() < 10) { helper.fail("the gate glows"); return; }
+        var colShape = level.getBlockState(col).getCollisionShape(level, col);
+        if (colShape.isEmpty() || colShape.bounds().minX > 0.01 || colShape.bounds().maxX > 0.5) { helper.fail("the west column is solid, on the outer side: " + colShape); return; }
         helper.setBlock(dest, Blocks.STONE.defaultBlockState());
         BlockPos absPad = helper.absolutePos(pad), absMid = helper.absolutePos(mid), absDest = helper.absolutePos(dest);
         com.pryuan.mcslime.block.LabyrinthWarpPadBlock.link(absMid, absDest);

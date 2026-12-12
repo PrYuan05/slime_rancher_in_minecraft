@@ -108,7 +108,10 @@ public final class LabyrinthLayout {
         POTTED_LAVA, DISPLAY,
         // Dream Land's soil under its grass; the interactive bounce bloom (flings you up to a terrace), lamp bloom
         // (opens and lights up as a player nears) and warp pad (links sub-zones)
-        SOIL, BOUNCE, LAMP, WARP;
+        SOIL, BOUNCE, LAMP, WARP,
+        // the warp portal's upright gate (#91 round 4): the gate block over the middle pad (no collision, you walk into
+        // its light) and the column blocks over the side pads
+        WARP_ARCH, WARP_PILLAR;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -116,7 +119,7 @@ public final class LabyrinthLayout {
                 case VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
                      LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
                      WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
-                     POTTED_LAVA, BOUNCE, LAMP -> true;
+                     POTTED_LAVA, BOUNCE, LAMP, WARP_ARCH -> true;
                 default -> false;
             };
         }
@@ -125,7 +128,7 @@ public final class LabyrinthLayout {
         public boolean supports() {
             return switch (this) {
                 case AIR, CLOUD, WATER, FALL_WATER, LAVA, FALL_LAVA, MOSS_CARPET, SHORT_GRASS, FERN, PETALS,
-                     AMETHYST_CLUSTER, CHAIN, LANTERN, LANTERN_HANG -> false;
+                     AMETHYST_CLUSTER, CHAIN, LANTERN, LANTERN_HANG, WARP_PILLAR -> false;
                 default -> !plant();
             };
         }
@@ -1855,16 +1858,25 @@ public final class LabyrinthLayout {
      * A warp pad set into the floor at (x, y, z) and where it sends a player: onto the floor block (tx, ty, tz), next to
      * the partner pad if there is one.
      */
-    public record Warp(String name, int x, int y, int z, int tx, int ty, int tz) {}
+    public record Warp(String name, int x, int y, int z, int tx, int ty, int tz, boolean opensNorthSouth) {
+        /** The side pads whose columns hold up the gate: east and west of the middle when it opens north / south. */
+        public int[][] pillars() {
+            return opensNorthSouth ? new int[][]{{x - 1, z}, {x + 1, z}} : new int[][]{{x, z - 1}, {x, z + 1}};
+        }
+    }
 
     private final List<Warp> warpList = new ArrayList<>();
 
     public List<Warp> warps() { return Collections.unmodifiableList(warpList); }
 
-    private void warp(String name, int x, int y, int z, int tx, int ty, int tz) {
-        warpList.add(new Warp(name, x, y, z, tx, ty, tz));
-        // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor
+    private void warp(String name, int x, int y, int z, int tx, int ty, int tz, boolean opensNorthSouth) {
+        Warp w = new Warp(name, x, y, z, tx, ty, tz, opensNorthSouth);
+        warpList.add(w);
+        // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor, under
+        // an upright gate (round 4): two-block columns over two side pads, the gate block two above the middle pad
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) block(x + dx, y, z + dz, Mat.WARP);
+        for (int[] p : w.pillars()) for (int h = 1; h <= 2; h++) block(p[0], y + h, p[1], Mat.WARP_PILLAR);
+        block(x, y + 2, z, Mat.WARP_ARCH);
     }
 
     /**
@@ -1874,12 +1886,12 @@ public final class LabyrinthLayout {
      */
     private void placeWarps() {
         int S = 80, D = LabyrinthZone.DREAM.floor;
-        warp("sky_to_dream_gate", 5, S, 25, -164, D, 18);
-        warp("dream_gate_to_sky", -162, D, 17, 3, S, 23);
-        warp("sky_to_water_gatehouse", -5, S, 25, -11, 79, 176);
-        warp("water_gatehouse_to_sky", -13, 79, 178, -3, S, 23);
-        warp("dream_north_to_central", -304, 100, -226, -238, D, 18);
-        warp("dream_west_to_central", -394, 96, 34, -237, D, 19);
+        warp("sky_to_dream_gate", 5, S, 25, -164, D, 18, false);
+        warp("dream_gate_to_sky", -162, D, 17, 3, S, 23, true);
+        warp("sky_to_water_gatehouse", -5, S, 25, -11, 79, 176, false);
+        warp("water_gatehouse_to_sky", -13, 79, 178, -3, S, 23, true);
+        warp("dream_north_to_central", -304, 100, -226, -238, D, 18, true);
+        warp("dream_west_to_central", -394, 96, 34, -237, D, 19, true);
     }
 
     // ------------------------------------------------------------------ floating fragments

@@ -6593,6 +6593,13 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 5.5, w.y() + 5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
             names.add("r3_warp_portal_" + w.name());
         }
+        // round 4 (58 on): each portal's upright gate, face-on from 6 blocks out at standing eye height
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water") && !w.name().startsWith("sky")) continue;
+            double ox = w.opensNorthSouth() ? 1.5 : 6.5, oz = w.opensNorthSouth() ? 6.5 : 1.5;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 2.8, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 2.4, w.z() + 0.5));
+            names.add("r4_warp_gate_" + w.name());
+        }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
         for (int k = L1_SHOTS.length; k < l1Shots.length; k++)

@@ -366,10 +366,23 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] warps " + layout.warps());
         assertEquals(6, layout.warps().size());
         for (LabyrinthLayout.Warp w : layout.warps()) {
+            java.util.Set<Long> cols = new java.util.HashSet<>();
+            for (int[] p : w.pillars()) {   // the gate's two columns over two side pads, in line across the door
+                cols.add(((long) p[0] << 32) ^ (p[1] & 0xffffffffL));
+                assertEquals(1, Math.abs(p[0] - w.x()) + Math.abs(p[1] - w.z()), "column beside the middle " + w);
+                assertEquals(w.opensNorthSouth(), p[1] == w.z(), "columns stand across the door " + w);
+                for (int h = 1; h <= 2; h++) assertEquals(Mat.WARP_PILLAR, s.at(p[0], w.y() + h, p[1]), "column " + w);
+            }
+            assertEquals(Mat.WARP_ARCH, s.at(w.x(), w.y() + 2, w.z()), "gate block over the middle " + w);
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // a 3 x 3 portal
                 assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), "pad " + w);
+                if (cols.contains(((long) (w.x() + dx) << 32) ^ ((w.z() + dz) & 0xffffffffL))) continue;
                 assertTrue(pass(s.at(w.x() + dx, w.y() + 1, w.z() + dz)) && pass(s.at(w.x() + dx, w.y() + 2, w.z() + dz)),
                         "room on the pad " + w + " at " + dx + "," + dz + ": " + s.at(w.x() + dx, w.y() + 1, w.z() + dz));
+            }
+            for (int d = -1; d <= 1; d++) {   // nothing in the way of the gate's lintel and crown, a block over its columns
+                int x = w.x() + (w.opensNorthSouth() ? d : 0), z = w.z() + (w.opensNorthSouth() ? 0 : d);
+                assertTrue(pass(s.at(x, w.y() + 3, z)), "room for the gate's top " + w + " at " + d + ": " + s.at(x, w.y() + 3, z));
             }
             Mat floor = s.at(w.tx(), w.ty(), w.tz());
             assertTrue(floor != null && floor.supports() && floor != Mat.WARP, "lands on floor, not on a pad " + w + ": " + floor);
