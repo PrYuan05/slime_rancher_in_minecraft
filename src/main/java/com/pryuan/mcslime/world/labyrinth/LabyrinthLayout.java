@@ -1874,7 +1874,8 @@ public final class LabyrinthLayout {
          * over the pads with a one-wide top (5 tall in all), a glowing keystone over it, a lilac lintel and a stepped
          * crown: 7 wide, 10 tall from the floor block up. Round 6 ("the wall is too flat"): the columns stand a block
          * proud on both faces as buttresses with sloped caps, and a corbelled cornice runs between them over the door,
-         * so the door sits a block and a half back in a three-deep gate.
+         * so the door sits a block and a half back in a three-deep gate. Round 7: an indigo floor strip at u = +-2 in
+         * front of and behind the gate, so the pads sit in one 5 x 3 threshold between the buttresses.
          */
         public java.util.List<int[]> gate() {
             java.util.List<int[]> out = new ArrayList<>();
@@ -1882,6 +1883,7 @@ public final class LabyrinthLayout {
                 int a = Math.abs(u), kind = -1;
                 if (f != 0) {
                     if (a == 3) kind = h <= 7 ? (h == 1 || h == 6 ? TRIM : STONE) : h == 8 ? CAP : -1;
+                    else if (a == 2 && h == 0) kind = TRIM;   // indigo floor between the pads and the buttresses (round 7)
                     else if (h == 7) kind = CORBEL;
                 } else if (a == 3) kind = h <= 7 ? (h == 1 || h == 6 ? TRIM : STONE) : h == 8 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;
                 else if (a == 2) kind = h <= 6 ? TRIM : h <= 8 ? STONE : u < 0 ? STEP_POS : STEP_NEG;

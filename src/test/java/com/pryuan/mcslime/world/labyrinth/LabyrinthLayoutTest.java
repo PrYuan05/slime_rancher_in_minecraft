@@ -375,7 +375,7 @@ class LabyrinthLayoutTest {
                 gateTop = Math.max(gateTop, c[5]);
                 assertEquals(c[6], w.opensNorthSouth() ? c[2] - w.z() : c[0] - w.x(), "the gate stands across the middle row " + w);
                 if (c[3] == LabyrinthLayout.Warp.LIGHT || c[3] == LabyrinthLayout.Warp.KEY) assertEquals(0, c[6], "the door is in the gate's plane");
-                if (c[6] != 0 && Math.abs(c[4]) <= 2) assertTrue(c[5] >= 7, "nothing in front of the door below the cornice " + w);
+                if (c[6] != 0 && Math.abs(c[4]) <= 2) assertTrue(c[5] == 0 || c[5] >= 7, "nothing in front of the door below the cornice " + w);
             }
             assertTrue(doorTop >= 5, "the door of light is at least five blocks tall: " + doorTop);
             for (int f = -1; f <= 1; f += 2) for (int u = -3; u <= 3; u += 6) {   // the buttresses stand on ground too (round 6)
