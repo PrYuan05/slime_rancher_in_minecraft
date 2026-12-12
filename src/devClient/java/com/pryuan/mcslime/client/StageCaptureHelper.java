@@ -62,7 +62,8 @@ public final class StageCaptureHelper {
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             McSlimeMod.LOGGER.info("[StageCapture] Launching flat test world for stage '{}'", CAPTURE_STAGE);
-            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
+            if ("check_biomes".equals(CAPTURE_STAGE) || "real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
+                    || "labyrinth_sky_light".equals(CAPTURE_STAGE)   // Sky-lighting session: L6 light (night plan C) || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE) || "review_terrainkit".equals(CAPTURE_STAGE) || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE) || "rf_reshape".equals(CAPTURE_STAGE) || "ev_reshape".equals(CAPTURE_STAGE) || "cave_skin".equals(CAPTURE_STAGE) || "ss_reshape".equals(CAPTURE_STAGE) || "grass_blades".equals(CAPTURE_STAGE) || "plant_sway".equals(CAPTURE_STAGE) || "pb_ctm".equals(CAPTURE_STAGE) || "review_pb_trees".equals(CAPTURE_STAGE) || "review_terrain_fixes4".equals(CAPTURE_STAGE) || "review_sea_coast".equals(CAPTURE_STAGE) || "review_teleport_swirl".equals(CAPTURE_STAGE) || "labyrinth_spawn".equals(CAPTURE_STAGE) || "night_audit".equals(CAPTURE_STAGE) || "review_story_sites".equals(CAPTURE_STAGE) || "review_region_map".equals(CAPTURE_STAGE)) CreateWorldScreen.openFresh(mc, () -> {});   // normal (non-flat) world
             else CreateWorldScreen.testWorld(mc, () -> {});
             return;
@@ -153,6 +154,7 @@ public final class StageCaptureHelper {
             } else if ("review_terrainkit".equals(CAPTURE_STAGE)) {
                 mc.options.fov().set(70);   // kits are sculpted in tickStageTerrainKit
             } else if ("real_biomes".equals(CAPTURE_STAGE) || "review_ambience".equals(CAPTURE_STAGE) || "review_weather".equals(CAPTURE_STAGE) || "review_labyrinth".equals(CAPTURE_STAGE)
+                    || "labyrinth_sky_light".equals(CAPTURE_STAGE)
                     || "archipelago_terrain".equals(CAPTURE_STAGE) || "story_anchors".equals(CAPTURE_STAGE) || "review_gordo_homes".equals(CAPTURE_STAGE) || "labyrinth_dim".equals(CAPTURE_STAGE)
                     || "route_a_rf".equals(CAPTURE_STAGE) || "route_a_m2".equals(CAPTURE_STAGE) || "route_a_m3".equals(CAPTURE_STAGE)
                     || "route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE) || "archkit_samples".equals(CAPTURE_STAGE) || "archkit_world".equals(CAPTURE_STAGE)
@@ -394,6 +396,8 @@ public final class StageCaptureHelper {
             tickStageRouteAM2(mc, server, t);        // terrain session: route A M2 (MCSLIME_CAPTURE_STAGE=route_a_m2)
         } else if ("route_a_m3".equals(CAPTURE_STAGE)) {
             tickStageRouteAM3(mc, server, t);        // terrain session: route A M3 (MCSLIME_CAPTURE_STAGE=route_a_m3)
+        } else if ("labyrinth_sky_light".equals(CAPTURE_STAGE)) {
+            tickStageSkyLight(mc, server, t);        // Sky-lighting session: L6 haze, height tint, other zones unchanged
         } else if ("route_a_m4".equals(CAPTURE_STAGE) || "labyrinth_l1".equals(CAPTURE_STAGE)) {
             tickStageRouteAM4(mc, server, t);        // terrain session: route A M4 Grey Labyrinth (MCSLIME_CAPTURE_STAGE=route_a_m4)
         } else if ("archkit_samples".equals(CAPTURE_STAGE)) {
@@ -6684,6 +6688,116 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[L1] bloom {} at {} = {}", name, o, st);
         });
         if (local == 360) grab(mc, name + ".png");
+    }
+
+    // ---- Sky-lighting session (night plan C): MCSLIME_CAPTURE_STAGE=labyrinth_sky_light, MCSLIME_SL_SHOTS=1,5,... picks a
+    // subset. Ring-wall views with a near and a far wall (C1), y 120 and y 50 over the cloud sea (C2), an SR2 104/105-like
+    // look across the clouds, a Sky lamp, and the five other zones (C3). Each shot also writes <name>.rays.csv: for a
+    // 64x36 grid of screen points, the distance and block a ray from the camera hits, so the sheet can compare walls
+    // by measured distance.
+    private static final String[] SL_NAMES = {"wall_pair_north", "wall_pair_east", "wall_pair_west", "high_y120", "low_y50",
+            "sr2_cloud_view", "lamp", "zone_core_hall", "zone_lava_hub", "zone_water_hub", "zone_dream_central", "zone_terrarium_outside",
+            "across_clouds"};
+    private static double[][] slShots;
+    private static final int SL_STEP = 380;
+
+    private static synchronized double[][] slShots() {
+        if (slShots != null) return slShots;
+        slShots = new double[][]{
+                lookAt(12.5, 92, -97.5, -92, 97, -113), lookAt(126.5, 94, 10.5, 133, 97, -96), lookAt(-106.5, 94, 40.5, -114, 97, -66),
+                lookAt(10.5, 120, 74.5, 0, 108, -60), lookAt(10.5, 50, 74.5, 0, 60, -60),
+                lookAt(-20.5, 84, 60.5, -110, 80, -30), {0.5, 90, 0.5, 180, 10},
+                {0.5, 64, -200.5, 180, 10}, {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16},
+                {-195.5, 118, 55.5, 135, 26}, {245.5, 118, -150.5, 135, 26},
+                // SR2 105's height: the eye about 8 blocks over the cloud tops (y 31), looking across the sea at the towers
+                lookAt(-20.5, 37.5, 60.5, 20, 30, -60)};
+        return slShots;
+    }
+
+    private static void tickStageSkyLight(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) {
+            mc.options.fov().set(70);
+            mc.options.fovEffectScale().set(0.0D);
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamemode spectator @a"));
+        }
+        if (t < 20) return;
+        double[][] shots = slShots();
+        String sel = System.getenv("MCSLIME_SL_SHOTS");
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
+        else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
+        int n = (t - 20) / SL_STEP, local = (t - 20) % SL_STEP;
+        if (n >= order.size()) {
+            if (local == 0) mc.stop();
+            return;
+        }
+        final int i = order.get(n);
+        double[] c = shots[i];
+        String name = "sky_light_" + String.format("%02d", i + 1) + "_" + SL_NAMES[i];
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
+        if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        // the lamp shot: a walkway lantern near the plaza, the camera 8 blocks south of it at its height looking north, so the
+        // north ring wall ~100 blocks out sits in the same frame (the default shot stays if none is found)
+        if (local == 270 && name.endsWith("_lamp")) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            BlockPos best = null;
+            for (int x = -50; x <= 50 && best == null; x++) for (int z = -20; z <= 10 && best == null; z++) for (int y = 80; y <= 98; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (!lv.hasChunkAt(p) || !lv.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LANTERN)) continue;
+                boolean clear = true;   // open air where the camera goes
+                for (int k = 1; k <= 8 && clear; k++) for (int dy = 0; dy <= 1; dy++) if (!lv.getBlockState(p.offset(0, dy, k)).isAir()) clear = false;
+                if (clear) { best = p; break; }
+            }
+            if (best != null) {
+                double[] e = lookAt(best.getX() + 0.5, best.getY() - 1.0, best.getZ() + 8.5, best.getX() + 0.5, best.getY() + 2.0, best.getZ() - 30.0);   // feet; the eye is 1.62 up
+                System.arraycopy(e, 0, c, 0, 5);
+            }
+            McSlimeMod.LOGGER.info("[SkyLight] lamp shot lantern {}", best);
+        });
+        // the low shot: first open air (feet and head) at or over its height, so a pillar there does not hide the view
+        if (local == 270 && name.endsWith("_across_clouds")) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            BlockPos p = BlockPos.containing(c[0], c[1], c[2]);
+            for (int k = 0; k < 12 && !(lv.getBlockState(p).isAir() && lv.getBlockState(p.above()).isAir()); k++) p = p.above();
+            c[1] = p.getY();
+            McSlimeMod.LOGGER.info("[SkyLight] across-clouds shot at {}", p);
+        });
+        if (local == 356) slRays(mc, name);
+        if (local == 360) grab(mc, name + ".png");
+    }
+
+    /** Rays through a 64x36 grid of the screen: hit distance and block per point, to screenshots/<name>.rays.csv. */
+    private static void slRays(Minecraft mc, String name) {
+        if (mc.level == null || mc.player == null) return;
+        var cam = mc.gameRenderer.mainCamera();
+        var eye = cam.position();
+        org.joml.Vector3fc fw = cam.forwardVector(), up = cam.upVector(), left = cam.leftVector();
+        int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
+        double tanY = Math.tan(Math.toRadians(mc.options.fov().get() / 2.0D)), aspect = (double) w / h;
+        StringBuilder sb = new StringBuilder("u,v,dist,block\n");
+        for (int gy = 0; gy < 36; gy++) for (int gx = 0; gx < 64; gx++) {
+            double u = (gx + 0.5) / 64.0, v = (gy + 0.5) / 36.0;
+            double sx = (2 * u - 1) * tanY * aspect, sy = (1 - 2 * v) * tanY;
+            double dx = fw.x() - left.x() * sx + up.x() * sy, dy = fw.y() - left.y() * sx + up.y() * sy, dz = fw.z() - left.z() * sx + up.z() * sy;
+            double l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            var to = eye.add(dx / l * 400, dy / l * 400, dz / l * 400);
+            var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+            boolean miss = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+            String block = miss ? "-" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(hit.getBlockPos()).getBlock()).toString();
+            sb.append(String.format(java.util.Locale.ROOT, "%.4f,%.4f,%.2f,%s\n", u, v, miss ? -1.0 : hit.getLocation().distanceTo(eye), block));
+        }
+        try {
+            java.nio.file.Path out = mc.gameDirectory.toPath().resolve("screenshots").resolve(name + ".rays.csv");
+            java.nio.file.Files.createDirectories(out.getParent());
+            java.nio.file.Files.writeString(out, sb.toString());
+            McSlimeMod.LOGGER.info("[SkyLight] {} eye={} rays written", name, eye);
+        } catch (java.io.IOException e) {
+            McSlimeMod.LOGGER.warn("[SkyLight] rays for {} failed: {}", name, e.toString());
+        }
     }
 
     // ---- terrain session: route A M1 Rainbow Fields check, MCSLIME_CAPTURE_STAGE=route_a_rf
