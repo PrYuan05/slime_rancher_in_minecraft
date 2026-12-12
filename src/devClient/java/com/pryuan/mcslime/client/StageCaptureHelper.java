@@ -6620,6 +6620,11 @@ public final class StageCaptureHelper {
         // round 6: the plinth under it, its blind arches and one half buried in the clouds at the foot
         shots.add(lookAt(34.5, 50, -96.5, 34.5, 44, -116));
         names.add("l6_wall_blind_arches");
+        // round 7: a Sky path at eye level, and one of its grass patches beside a mossy boulder close up
+        shots.add(lookAt(30.5, 81.6, 20.5, 70, 81.2, 20.5));
+        names.add("l6_path_eye");
+        shots.add(lookAt(39.5, 82.4, 20.5, 33, 80.6, 17.5));
+        names.add("l6_path_patch_boulder");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

@@ -135,6 +135,8 @@ public final class LabyrinthLayout {
         SLATE_TEAL,
         // round 6: the 材質 session's curved arch stones (labyrinth_sky_arch), by part and facing (into the opening)
         ARCH_R1_E, ARCH_R1_W, ARCH_R1_S, ARCH_R1_N, ARCH_R2S_E, ARCH_R2S_W, ARCH_R2S_S, ARCH_R2S_N, ARCH_R2T_E, ARCH_R2T_W, ARCH_R2T_S, ARCH_R2T_N,
+        // round 7: the Sky paths' low walls in a cool grey stone (SR2 92), not the cream of the paving
+        PATH_STONE, PATH_CAP,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -2124,6 +2126,12 @@ public final class LabyrinthLayout {
         if ((b == 1 || b == 7) && (y == PLINTH_TOP + 1 || y == CORNICE - 1)) return Mat.ASHLAR_TRIM;   // its base and capital
         if (y == PLINTH_TOP) return Mat.ASHLAR_TRIM;                                            // the plinth's string course
         if (!inner) return null;
+        if (y < PLINTH_TOP && sunkArch(t, y) == 1) {
+            // round 7: a curved arch stone in each step of the relief ring's inner edge, so the great arch reads round
+            int dx = Math.floorMod(t, 32) - 16, sx = dx < 0 ? -1 : 1;
+            if (dx != 0 && y > WALL_FOOT + 3 && sunkArch(t, y + 1) == 2 && sunkArch(t + sx, y) == 2)
+                return archStone(WinPart.R1, -sx * tx, -sx * tz);
+        }
         if (y < PLINTH_TOP && sunkArch(t, y) == 2)                                                // the sunk arch's ring, in relief
             return roundRingStone(Math.floorMod(t, 32) - 16, y - (WALL_FOOT + 3), alongX);
         return ivy(t, y, b, vine);
@@ -2236,11 +2244,17 @@ public final class LabyrinthLayout {
                 int s = si == 0 ? -1 : 1;
                 for (int u = 1; u < len; u++) {
                     if (!dressable(sc, run, u, 4 * s)) continue;
-                    wall[si][u] = noise2(u / 7.0, s * 13 + 0.5, seed) > 0.1;
+                    wall[si][u] = noise2(u / 7.0, s * 13 + 0.5, seed) > 0.06;
                     if (wall[si][u]) dropOverlay(f.x(u, 4 * s), f.z(u, 4 * s), runFloor(u, len, run.f0(), run.f1()) + 1, runFloor(u, len, run.f0(), run.f1()) + 6);
                 }
             }
-            for (int u = 0; u <= len; u++) hgt[u] = 2 + (int) (noise2(u / 6.0, 2.5, seed + 1) * 2.99);
+            // round 7: 3-4 high (SR2 92's raised side walls), about half their stretches a planter of moss and grass
+            boolean[][] planter = new boolean[2][len + 1], foot = new boolean[2][len + 1];
+            for (int u = 0; u <= len; u++) hgt[u] = 3 + (noise2(u / 6.0, 2.5, seed + 1) > 0.5 ? 1 : 0);
+            for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++) {
+                planter[si][u] = noise2(u / 9.0, si * 7 + 0.5, seed + 3) > 0.5;
+                foot[si][u] = wall[si][u] && dressable(sc, run, u, 3 * (si == 0 ? -1 : 1));
+            }
             int[] st = pathStats.computeIfAbsent(run.name(), k -> new int[4]);
             for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++) {
                 int x = f.x(u, 0), z = f.z(u, 0);
@@ -2249,26 +2263,45 @@ public final class LabyrinthLayout {
                 if (wall[si][u]) st[1]++;
             }
             // a blind arch in the wall every 11, where it is 4 high
-            local(f, 0, len, -5, 5, Math.min(run.f0(), run.f1()) - 8, Math.max(run.f0(), run.f1()) + 4, (u, v, y) -> {
+            local(f, 0, len, -5, 5, Math.min(run.f0(), run.f1()) - 8, Math.max(run.f0(), run.f1()) + 6, (u, v, y) -> {
                 int av = Math.abs(v), si = v < 0 ? 0 : 1;
-                if (u < 1 || u >= len || (av != 4 && av != 5)) return null;
+                if (u < 1 || u >= len || av < 3 || av > 5) return null;
                 if (!wall[si][u]) return null;
                 int H = runFloor(u, len, run.f0(), run.f1()), h = y - H;
                 int c = Math.floorMod(u + seed, 11);
-                boolean arched = c >= 1 && c <= 5 && wallRun(wall[si], u - c + 1, 5);
+                boolean arched = c >= 1 && c <= 5 && wallRun(wall[si], u - c + 1, 5), green = planter[si][u] && !arched;
                 int top = arched ? 4 : hgt[u];
                 if (av == 4) {
+                    if (green && h == top + 1) {   // the planter's grass and flowers
+                        double r = hash(u, 53, seed + si);
+                        return r < 0.45 ? Mat.SHORT_GRASS : r < 0.62 ? Mat.FERN : r < 0.7 ? Mat.BLUE_FLOWER : r < 0.76 ? Mat.PETALS : null;
+                    }
                     if (h < 1 || h > top) return null;
-                    if (h == top) return Mat.PSLAB;
+                    if (h == top) return green ? Mat.MOSS : Mat.PATH_CAP;
                     if (arched) {
                         // round 6: a niche 3 wide under two r1 arch stones, smooth stone at its back
                         WinPart w = win(c - 3, h - 1, 1, 1);
                         if (w == WinPart.OPEN) return Mat.AIR;
                         if (w != WinPart.OFF) return winStone(w, c - 3, f.alongU(1).dx, f.alongU(1).dz);
                     }
-                    return Mat.PALE;
+                    // moss creeping up from the foot
+                    return h == 1 && hash(u, 54, seed + si) < 0.35 || h == 2 && hash(u, 55, seed + si) < 0.12 ? Mat.MOSSY_BRICK : Mat.PATH_STONE;
                 }
-                if (arched && h >= 1 && h <= 2 && Math.abs(c - 3) <= 1) return Mat.SKY_SMOOTH;   // the niche's back
+                if (av == 3) {
+                    // ivy in strands 1-2 wide down the wall's inner face from its top
+                    int cell = Math.floorDiv(u, 5);
+                    if (hash(cell, 56, seed + si) < 0.55 && !(arched && Math.abs(c - 3) <= 1 && h <= 2)) {
+                        int c0 = cell * 5 + (int) (hash(cell, 57, seed + si) * 4), w = hash(cell, 58, seed + si) < 0.5 ? 1 : 2;
+                        int drop = 1 + (int) (hash(u, 59, seed + si) * (top - 0.01));
+                        if (u >= c0 && u < c0 + w && h <= top - 1 && h >= top - drop) return vine(f.alongV(v < 0 ? -1 : 1));
+                    }
+                    // grass and ferns at its foot, on a strip of moss
+                    if (!foot[si][u] || hash(u, 60, seed + si) > 0.4) return null;
+                    if (h == 0) return Mat.MOSS;
+                    if (h == 1) return hash(u, 61, seed + si) < 0.65 ? Mat.SHORT_GRASS : Mat.FERN;
+                    return null;
+                }
+                if (arched && h >= 1 && h <= 2 && Math.abs(c - 3) <= 1) return Mat.PATH_STONE;   // the niche's back
                 // ivy down its outer face and the bridge's edge
                 double iv = hash(u, 41, seed + si);
                 if (iv > 0.4 || h > top - 1) return null;
@@ -2280,13 +2313,19 @@ public final class LabyrinthLayout {
             while (u + 4 < len) {
                 int lu = hash(u, 44, seed) < 0.5 ? 3 : 4, lv = hash(u, 45, seed) < 0.5 ? 2 : 3, s = hash(u, 46, seed) < 0.5 ? -1 : 1;
                 boolean ok = false;
-                for (int shift = 0; shift < 10 && !ok && u + 4 < len; shift++, u++) {
-                    ok = Math.abs(u + lu / 2 - len / 2) > 4;
-                    for (int du = 0; du < lu && ok; du++) for (int dv = 1; dv <= lv && ok; dv++) ok = dressable(sc, run, u + du, dv * s);
+                // round 7: try either side, then a smaller patch, before moving along
+                for (int shift = 0; shift < 12 && !ok && u + 4 < len; shift++, u++) {
+                    for (int tryk = 0; tryk < 4 && !ok; tryk++) {
+                        int ts = tryk % 2 == 0 ? s : -s, tv = tryk < 2 ? lv : 2, tu = tryk < 2 ? lu : 3;
+                        boolean fit = Math.abs(u + tu / 2 - len / 2) > 4;
+                        for (int du = 0; du < tu && fit; du++) for (int dv = 1; dv <= tv && fit; dv++) fit = dressable(sc, run, u + du, dv * ts);
+                        if (fit) { ok = true; s = ts; lv = tv; lu = tu; }
+                    }
                     if (ok) break;
                 }
                 if (ok) {
                     st[3]++;
+                    pathDress.add(new int[]{0, f.x(u + lu / 2, s * 2), runFloor(u, len, run.f0(), run.f1()), f.z(u + lu / 2, s * 2)});
                     final int u0 = u, LU = lu, LV = lv, S = s;
                     int H = runFloor(u, len, run.f0(), run.f1());
                     for (int du = 0; du < lu; du++) for (int dv = 1; dv <= lv; dv++) dropOverlay(f.x(u + du, dv * s), f.z(u + du, dv * s), H + 1, H + 1);
@@ -2295,21 +2334,26 @@ public final class LabyrinthLayout {
                         if ((du == 0 || du == LU - 1) && dv == LV && LU * LV >= 12) return null;   // round off its corners
                         if (y == H) return Mat.MOSS;
                         double r = hash(uu, 47, v * 31 + seed);
-                        return r < 0.3 ? Mat.SHORT_GRASS : r < 0.45 ? Mat.BLUE_FLOWER : r < 0.58 ? Mat.PETALS : r < 0.66 ? Mat.FERN : null;
+                        // round 7: a pink, a white and a blue flower in every patch, grass and ferns round them
+                        if (du == 1 && dv == 1) return Mat.PETALS;
+                        if (du == LU - 2 && dv == LV) return Mat.PURPLE_FLOWER;   // white in the Sky (an oxeye daisy)
+                        if (du == LU - 1 && dv == 1) return Mat.BLUE_FLOWER;
+                        return r < 0.5 ? Mat.SHORT_GRASS : r < 0.68 ? Mat.FERN : r < 0.76 ? Mat.BLUE_FLOWER : null;
                     };
                     local(f, u0, u0 + LU - 1, Math.min(S, S * LV), Math.max(S, S * LV), H, H + 1, patch);
-                }
-                u += 12 + (int) (hash(u, 48, seed) * 9);
+                    u += 12 + (int) (hash(u, 48, seed) * 9);
+                }   // else the search has already moved 12 along
             }
             // mossy boulders leaning on the wall, alternating sides, at least two a bridge
-            int count = Math.max(2, len / 40);
+            int count = Math.max(2, len / 28);
             for (int k = 0; k < count; k++) {
                 int bu = (int) Math.round((k + 0.5) * len / count + (hash(k, 49, seed) - 0.5) * 6);
                 int s = (k + (seed & 1)) % 2 == 0 ? -1 : 1;
                 for (int tries = 0; tries < 24; tries++) {
                     int uu = bu + (tries % 2 == 0 ? tries / 2 : -(tries / 2 + 1)) * 2;
-                    if (uu < 3 || uu > len - 3 || !dressable(sc, run, uu, 4 * s) || !dressable(sc, run, uu, 3 * s)) continue;
+                    if (uu < 3 || uu > len - 3 || !dressable(sc, run, uu, 4 * s) || !dressable(sc, run, uu, 3 * s) || !dressable(sc, run, uu, 2 * s)) continue;
                     boulder(f, uu, s, runFloor(uu, len, run.f0(), run.f1()), seed + k);
+                    pathDress.add(new int[]{1, f.x(uu, 3 * s), runFloor(uu, len, run.f0(), run.f1()), f.z(uu, 3 * s)});
                     st[2]++;
                     break;
                 }
@@ -2317,6 +2361,9 @@ public final class LabyrinthLayout {
         }
         sc.clear();
     }
+
+    /** Round 7: where the Sky paths' grass patches (0) and mossy boulders (1) went, {kind, x, deck y, z}. */
+    final List<int[]> pathDress = new ArrayList<>();
 
     /** Per Sky bridge: {deck columns inside the ring wall (both sides), of them walled, boulders, grass patches}. */
     final Map<String, int[]> pathStats = new java.util.TreeMap<>();
@@ -2365,12 +2412,15 @@ public final class LabyrinthLayout {
         });
     }
 
-    /** A mossy boulder: a round lump of mossy cobble with moss over its top, leaning on a bridge's wall at u. */
+    /**
+     * A mossy boulder: a round lump of mossy cobble with moss over its top, at the foot of a bridge's wall at u (round 7:
+     * on the paving side, where the path sees it, leaving the middle of the path clear).
+     */
     private void boulder(Frame f, int u0, int s, int H, int seed) {
-        double ru = 2.2 + hash(u0, 50, seed) * 1.2, rv = 1.9, ry = 1.7 + hash(u0, 51, seed) * 0.6;
-        double cv = 5.2 * s, cy = H + 1.2;
+        double ru = 1.7 + hash(u0, 50, seed) * 0.9, rv = 1.5, ry = 1.4 + hash(u0, 51, seed) * 0.5;
+        double cv = 3.4 * s, cy = H + 1.0;
         LShape lump = (u, v, y) -> {
-            if (Math.abs(v) < 3 || (Math.abs(v) == 3 && y > H + 2)) return null;
+            if (y <= H || Math.abs(v) < 2 || (Math.abs(v) == 2 && y > H + 1)) return null;
             double q = Math.pow((u - u0) / ru, 2) + Math.pow((v - cv) / rv, 2) + Math.pow((y - cy) / ry, 2);
             q -= 0.25 * (noise2(u / 1.6, v / 1.6 + y * 3.1, seed) - 0.5);
             if (q > 1) return null;

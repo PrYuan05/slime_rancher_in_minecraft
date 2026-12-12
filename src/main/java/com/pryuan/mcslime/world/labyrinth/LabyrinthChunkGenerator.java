@@ -203,6 +203,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.VOUSSOIR_X, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         m.put(Mat.VOUSSOIR_Z, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
         m.put(Mat.KEYSTONE, McSlimeBlocks.LABYRINTH_SKY_KEYSTONE.get().defaultBlockState());
+        // round 7: the Sky paths' low walls in the cool grey labyrinth stone, capped with its slab
+        m.put(Mat.PATH_STONE, McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
+        m.put(Mat.PATH_CAP, McSlimeBlocks.LABYRINTH_STONE_BRICK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         // round 6: the curved arch stones, by part and facing
         BlockState arch = McSlimeBlocks.LABYRINTH_SKY_ARCH.get().defaultBlockState();
         Direction[] faces = {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
@@ -319,6 +322,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
         water.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get().defaultBlockState());
         bricks(sky, cream(), cream());
+        // round 7: the Sky's grass patches want a white flower (SR2 92); the Sky has no star blooms of its own
+        sky.put(Mat.PURPLE_FLOWER, Blocks.OXEYE_DAISY.defaultBlockState());
         bricks(dream, lilac(), indigo());
         dream.put(Mat.RAINBOW_GRASS, McSlimeBlocks.DREAM_GRASS_BLOCK.get().defaultBlockState());
         dream.put(Mat.PETALS, McSlimeBlocks.DREAM_TUFT.get().defaultBlockState());
