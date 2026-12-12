@@ -183,9 +183,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PRISMARINE, Blocks.PRISMARINE_BRICKS.defaultBlockState());
         m.put(Mat.DARK_PRISMARINE, Blocks.DARK_PRISMARINE.defaultBlockState());
         m.put(Mat.SEA_LANTERN, Blocks.SEA_LANTERN.defaultBlockState());
-        // L6: set gold spilt from the Sky's Shadow doors, and its brighter pools
+        // L6: set gold spilt from the Sky's Shadow doors, and its brighter streaks (round 4: raw gold's blotches read
+        // as set liquid; the honeycomb's grid read as a checkerboard)
         m.put(Mat.GOLD_FLOW, Blocks.DYED_TERRACOTTA.orange().defaultBlockState());
-        m.put(Mat.GOLD_GLOW, Blocks.HONEYCOMB_BLOCK.defaultBlockState());
+        m.put(Mat.GOLD_GLOW, Blocks.RAW_GOLD_BLOCK.defaultBlockState());
         // thin pale copper bands (round 4: no longer orange-red)
         m.put(Mat.COPPER, Blocks.CUT_COPPER.waxed().exposed().defaultBlockState());
         // L6 round 4: the ring wall's pink-cream ashlar and smooth trim (swap in the ashlar family when it lands)
