@@ -1057,12 +1057,12 @@ public final class McSlimeGameTests {
                     helper.fail("the lava return gate should land at the entrance's gate " + gateSpot + ", got " + landing.floor()); return;
                 }
                 if (exit.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW)
-                        && (landing.floor().getX() != com.pryuan.mcslime.block.LabyrinthWarpPadBlock.RAINBOW_X || landing.floor().getZ() != com.pryuan.mcslime.block.LabyrinthWarpPadBlock.RAINBOW_Z)) {
+                        && (Math.abs(landing.floor().getX() - com.pryuan.mcslime.block.LabyrinthWarpPadBlock.RAINBOW_X) > 24 || Math.abs(landing.floor().getZ() - com.pryuan.mcslime.block.LabyrinthWarpPadBlock.RAINBOW_Z) > 24)) {
                     helper.fail("the Twin gordo gate should land in the Rainbow Fields, got " + landing.floor()); return;
                 }
                 if (exit.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH)) {
                     BlockPos sp = level.getServer().overworld().getRespawnData().pos();
-                    if (landing.floor().getX() != sp.getX() || landing.floor().getZ() != sp.getZ()) { helper.fail("the Sloomber gordo gate should land at the ranch " + sp + ", got " + landing.floor()); return; }
+                    if (Math.abs(landing.floor().getX() - sp.getX()) > 24 || Math.abs(landing.floor().getZ() - sp.getZ()) > 24) { helper.fail("the Sloomber gordo gate should land at the ranch " + sp + ", got " + landing.floor()); return; }
                 }
                 var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
                 player.setPos(absMid.getX() + 0.5, absMid.getY() + 1, absMid.getZ() + 0.5);

@@ -165,7 +165,16 @@ public class LabyrinthWarpPadBlock extends Block {
             case LabyrinthLayout.Warp.EXIT_RAINBOW -> new BlockPos(RAINBOW_X, 0, RAINBOW_Z);
             default -> spawn;
         };
-        ow.getChunk(col.getX() >> 4, col.getZ() >> 4);
+        // land on dry ground: the column itself, else the nearest dry one in rings out to 24 (#93 round 9: the Rainbow
+        // Fields spot had a pond on it)
+        for (int r = 0; r <= 24; r += 2) for (int dx = -r; dx <= r; dx += 2) for (int dz = -r; dz <= r; dz += 2) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+            int x = col.getX() + dx, z = col.getZ() + dz;
+            ow.getChunk(x >> 4, z >> 4);
+            int top = ow.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+            BlockPos floor = new BlockPos(x, top, z);
+            if (ow.getFluidState(floor).isEmpty() && ow.getFluidState(floor.above()).isEmpty()) return new Landing(ow, floor);
+        }
         int top = ow.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col.getX(), col.getZ()) - 1;
         return new Landing(ow, new BlockPos(col.getX(), top, col.getZ()));
     }
