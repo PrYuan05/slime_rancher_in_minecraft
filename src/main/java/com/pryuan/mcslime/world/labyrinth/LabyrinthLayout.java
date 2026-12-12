@@ -337,7 +337,7 @@ public final class LabyrinthLayout {
         return out == Mat.AIR ? null : out;
     }
 
-    /** Cached random access, for tests and tools (stores one byte per block). */
+    /** Cached random access, for tests and tools (stores one unsigned byte per block, so at most 255 Mats). */
     public static final class Sampler {
         private static final Mat[] MATS = Mat.values();
         private final LabyrinthLayout layout;
@@ -352,8 +352,8 @@ public final class LabyrinthLayout {
                 for (int i = 0; i < full.length; i++) packed[i] = (byte) (full[i] == null ? -1 : full[i].ordinal());
                 return packed;
             });
-            int v = c[(x & 15) + 16 * ((z & 15) + 16 * y)];
-            return v < 0 ? null : MATS[v];
+            int v = c[(x & 15) + 16 * ((z & 15) + 16 * y)] & 0xFF;   // unsigned: up to 255 Mats, 255 is empty
+            return v == 0xFF ? null : MATS[v];
         }
         public void clear() { cache.clear(); }
     }
@@ -2189,6 +2189,7 @@ public final class LabyrinthLayout {
         for (Warp w : warpList)
             for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) for (int dy = -1; dy <= 10; dy++)
                 nearMech.add(posKey(w.x() + dx, w.y() + dy, w.z() + dz));
+        coreGarden(new Sampler(this), nearMech);
         List<Object[]> boxes = new ArrayList<>();
         for (Module m : modules) {
             // the Lava Depths' tunnels are rock caves, not vaulted corridors: they grow like the caves (#93 round 8)
@@ -2208,6 +2209,44 @@ public final class LabyrinthLayout {
             ZonePalette.Flora fl = ZonePalette.flora(zn);
             if (fl == ZonePalette.Flora.NONE) continue;
             vegetate(zn, kind, fl, bx, new Sampler(this), nearMech);
+        }
+    }
+
+    /**
+     * #93 round 8 (zone audit D: vegetation on both sides of the Core's main paths): the arena floor stays clear for the
+     * fight, but the ways in are planted. Beds of moss, grass, ferns and flowers flank every door's path from the wall to
+     * the inner ring, run round the hall's foot between the doors and niches, and line both sides of the terrace's four
+     * ways in; nothing grows on a path itself.
+     */
+    private void coreGarden(Sampler sc, Set<Long> nearMech) {
+        int y = CORE_FLOOR + 1;
+        for (int x = CX - 34; x <= CX + 34; x++) for (int z = CZ - 34; z <= CZ + 34; z++) {
+            double dx = x - CX, dz = z - CZ, r = Math.sqrt(dx * dx + dz * dz);
+            if (r < 12.5 || r > 34.2 || (r > 22.6 && r < 28.0)) continue;   // arena, and the wall itself
+            if (nearMech.contains(posKey(x, y, z))) continue;
+            double a = angle(dx, dz);
+            double door = nearestSlot(a, 36, 72), niche = nearestSlot(a, 0, 72);
+            double tD = lateral(r, a, door), tN = lateral(r, a, niche);
+            boolean frontD = Math.abs(angDiff(a, door)) < 90, frontN = Math.abs(angDiff(a, niche)) < 90;
+            boolean bed;
+            if (r <= 22.6) {
+                // flanking each door's path (lateral 4..7), and round the foot of the wall (r 19..22.6) away from doors and niches
+                bed = (frontD && tD >= 4.0 && tD <= 7.0) || (r >= 19.5 && (!frontD || tD > 4.0) && (!frontN || tN > 3.5));
+            } else {
+                // the terrace: both sides of the four ways in (|dx| or |dz| 5..9), and the parapet's foot
+                double path = Math.min(Math.abs(dx), Math.abs(dz));
+                bed = (path >= 5.0 && path <= 9.0) || r >= 32.5;
+                if (frontD && tD <= 4.5) bed = false;   // the door's own threshold
+            }
+            if (!bed || sc.at(x, y, z) != null || sc.at(x, y + 1, z) != null) continue;
+            Mat floor = sc.at(x, y - 1, z);
+            if (floor == null || !floor.supports() || floor.plant()) continue;
+            double g = hash(x, 61, z), n = noise2(x / 4.0, z / 4.0, 63);
+            if (g > 0.55 + 0.4 * n) continue;   // patchy, not a carpet laid by rule
+            double k = hash(x, 62, z);
+            Mat m = k < 0.34 ? Mat.MOSS_CARPET : k < 0.58 ? Mat.SHORT_GRASS : k < 0.72 ? Mat.FERN
+                    : k < 0.80 ? Mat.BLUE_FLOWER : k < 0.87 ? Mat.FLOWER_WHITE : k < 0.93 ? Mat.FLOWER_YELLOW : Mat.PETALS;
+            plantAt(x, y, z, m);
         }
     }
 

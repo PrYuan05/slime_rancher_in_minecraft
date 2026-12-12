@@ -408,6 +408,7 @@ class LabyrinthLayoutTest {
             }
         }
         System.out.println("[labyrinth] falls " + n);
+        System.out.println("[labyrinth] Mat count " + Mat.values().length);
         // count separate falls: columns of falling lava in the Lava Depths, grouped by 3-block proximity
         List<int[]> cols = new ArrayList<>();
         for (Module m : layout.modules()) {
@@ -606,7 +607,7 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ vegetation (a little, spec 4.1-4.5)
 
     @Test
-    void eachZoneGrowsALittleAndTheCoreNone() {
+    void eachZoneGrowsAndTheCoreWaysInArePlanted() {
         Map<LabyrinthZone, Map<Mat, Integer>> found = new java.util.EnumMap<>(LabyrinthZone.class);
         Map<LabyrinthZone, Integer> stone = new java.util.EnumMap<>(LabyrinthZone.class);
         Map<Mat, int[]> example = new java.util.EnumMap<>(Mat.class);
@@ -628,7 +629,18 @@ class LabyrinthLayoutTest {
         }
         System.out.println("[labyrinth] vegetation " + found + " exposed stone " + stone);
         for (var e : example.entrySet()) System.out.println("[labyrinth] e.g. " + e.getKey() + " at " + java.util.Arrays.toString(e.getValue()));
-        assertTrue(found.getOrDefault(LabyrinthZone.CORE, Map.of()).isEmpty(), "the Prisma Core stays bare");
+        // the Core hall is no module: its ways in are scanned on the hall's floor (#93 round 8), the arena itself stays clear
+        Map<Mat, Integer> core = new java.util.EnumMap<>(Mat.class);
+        int arena = 0, y = LabyrinthLayout.CORE_FLOOR + 1;
+        for (int x = LabyrinthLayout.CX - 35; x <= LabyrinthLayout.CX + 35; x++) for (int z = LabyrinthLayout.CZ - 35; z <= LabyrinthLayout.CZ + 35; z++) {
+            Mat mat = s.at(x, y, z);
+            if (mat == null || !(mat.plant() || mat == Mat.MOSS_CARPET)) continue;
+            if (Math.hypot(x - LabyrinthLayout.CX, z - LabyrinthLayout.CZ) < 12) arena++;
+            else core.merge(mat, 1, Integer::sum);
+        }
+        System.out.println("[labyrinth] core garden " + core + " in the arena " + arena);
+        assertTrue(core.size() >= 4 && core.values().stream().mapToInt(Integer::intValue).sum() >= 150, "the Core's ways in are planted (#93 round 8): " + core);
+        assertEquals(0, arena, "the Core's arena floor stays clear for the fight");
         assertTrue(found.get(LabyrinthZone.LAVA).containsKey(Mat.FLAME_GRASS), "flame grass by the lava");
         assertFalse(found.values().stream().anyMatch(m -> m.containsKey(Mat.BLACK_CRYSTAL)), "no tinted-glass black crystals (#93)");
         assertTrue(found.get(LabyrinthZone.WATER).containsKey(Mat.CORAL_PINK) && found.get(LabyrinthZone.WATER).containsKey(Mat.GLILY_0),
@@ -640,6 +652,7 @@ class LabyrinthLayoutTest {
         // filled in but never overgrown (#91 follow-up: the user asked for the bare patches filled): no zone's plants
         // outnumber 45% of its exposed stone (was a quarter)
         for (var e : found.entrySet()) {
+            if (e.getKey() == LabyrinthZone.TERRARIUM) continue;   // the garden: at least 40% planted (#93 round 8, terrariumIsAGarden)
             int plants = e.getValue().values().stream().mapToInt(Integer::intValue).sum();
             assertTrue(plants < 0.45 * stone.getOrDefault(e.getKey(), 1), e.getKey() + " is overgrown: " + plants + " plants on " + stone.get(e.getKey()));
         }

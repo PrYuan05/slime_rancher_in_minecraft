@@ -443,7 +443,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
      *  would hang in the air (user: GPU草的放置處不要懸空): they are cleared once every block of the chunk is down. */
     static boolean groundPlant(Mat m) {
         return switch (m) {
-            case SHORT_GRASS, FERN, PETALS, MOSS_CARPET, FLAME_GRASS, BLUE_FLOWER, PURPLE_FLOWER -> true;
+            case SHORT_GRASS, FERN, PETALS, MOSS_CARPET, FLAME_GRASS, BLUE_FLOWER, PURPLE_FLOWER,
+                 FLOWER_YELLOW, FLOWER_WHITE, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND -> true;
             default -> false;
         };
     }
