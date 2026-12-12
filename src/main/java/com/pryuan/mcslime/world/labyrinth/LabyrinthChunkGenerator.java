@@ -204,8 +204,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.KEYSTONE, McSlimeBlocks.LABYRINTH_SKY_KEYSTONE.get().defaultBlockState());
         m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
-        m.put(Mat.SLATE_PILLAR, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-        m.put(Mat.SLATE_CAP, Blocks.DEEPSLATE_TILES.defaultBlockState());
+        // the cloud sea's pillars (round 5: blue-grey slate, not near-black deepslate; lighter caps and bands)
+        m.put(Mat.SLATE_PILLAR, Blocks.DYED_TERRACOTTA.cyan().defaultBlockState());
+        m.put(Mat.SLATE_CAP, Blocks.POLISHED_ANDESITE.defaultBlockState());
         m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
         m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)

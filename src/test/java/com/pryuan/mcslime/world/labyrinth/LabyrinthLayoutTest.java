@@ -805,6 +805,17 @@ class LabyrinthLayoutTest {
             if (low == Mat.SKY_SMOOTH && (ring == Mat.VOUSSOIR_X || ring == Mat.VOUSSOIR_Z)) blind++;
             if (s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z2) == null && s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z1) == Mat.GLASS_SKY) upper++;
         }
+        // every opening over a bridge is a round arch: a keystone over its crown, well above the deck
+        for (String o : layout.wallOpenings) {
+            String[] p = o.split("[:@]");
+            int fixed = Integer.parseInt(p[0]), t0 = Integer.parseInt(p[1]), deck = Integer.parseInt(p[2]);
+            boolean ns = fixed == LabyrinthLayout.WALL_N || fixed == LabyrinthLayout.WALL_S;
+            int face = fixed + (fixed == LabyrinthLayout.WALL_N || fixed == LabyrinthLayout.WALL_W ? 1 : -1);
+            boolean key = false;
+            for (int t = t0 - 3; t <= t0 + 16 && !key; t++) for (int y = deck + 7; y <= deck + 18 && !key; y++)
+                key = s.at(ns ? t : face, y, ns ? face : t) == Mat.KEYSTONE;
+            assertTrue(key, "no round arch (keystone) over the opening " + o);
+        }
         int len = LabyrinthLayout.WALL_E - LabyrinthLayout.WALL_W;
         System.out.println("[labyrinth] north wall arches: open " + open + " blind " + blind + " upper " + upper + " merlons " + merlons);
         assertEquals(0, merlons, "merlons on the ring wall's top");

@@ -1707,17 +1707,16 @@ public final class LabyrinthLayout {
         double top = big ? 9 : 7, rr = big ? 8.5 : 7.5;
         int hmax = (int) (top + rr);
         module(name, LabyrinthZone.SKY, "gate", f, u - 9, u + 1, -half, half, H - 3, H + hmax + 1);
-        // the forecourt's high walls along the deck's edges, each with two round-arched windows
+        // the forecourt's high walls along the deck's edges, each with a round-arched window
         local(f, u - 9, u - 1, -4, 4, H + 1, H + 10, (uu, v, y) -> {
             if (Math.abs(v) != 4) return null;
             int du = uu - (u - 5), h = y - H, adu = Math.abs(du);
             if (uu == u - 1) return h == 1 || h >= 9 ? p.trim() : Mat.CALCITE;   // a pilaster beside the arch
-            // two round-arched windows open to the sky (round 4: no more square glass), pale rings round them
-            for (int c : new int[]{-2, 2}) {
-                int a = arch(du - c, h - 3, ARCH_HIGH);
-                if (a == 1) return Mat.AIR;
-                if (a == 2) return ringStone(du - c, h - 3, ARCH_HIGH, f.alongU(1).dx != 0);
-            }
+            // a round-arched window 5 wide open to the sky (round 5: one big arch, not two square-looking slots),
+            // under a ring of voussoirs and a keystone
+            int a = arch(du, h - 2, ARCH_LOW);
+            if (a == 1) return Mat.AIR;
+            if (a == 2) return ringStone(du, h - 2, ARCH_LOW, f.alongU(1).dx != 0);
             if (h == 1 || h == 10) return p.trim();
             return h == 9 ? p.band() : p.wall();
         });
@@ -1729,13 +1728,12 @@ public final class LabyrinthLayout {
             if (r > rr) return null;
             double d = h <= 4 ? av : Math.hypot(v, h - 4);
             if (d <= 2.5) return Mat.AIR;
-            // set gold climbing the arch from the floor in smooth runs, highest beside the doorway, streaked lighter
+            // a smooth gold border following the arch (round 5: no checker over the door), and set gold pooled low
+            // against the doorway's sides, running a little way up in uneven tongues
             int gs = f.x(u, 0) + 7 * f.z(u, 0);
-            double run = 1 + 7 * noise2((v + 40) / 2.0, u * 0.37, gs) + (d <= 3.6 ? 3 : d > 4.6 ? -1.5 : 0);
-            boolean coat = layer == 0 && h <= run;
-            Mat gold = noise2((v + 40) / 0.9, h / 3.0, gs + 2) > 0.62 ? Mat.GOLD_GLOW : h > run - 1 ? Mat.GOLD_PALE : Mat.GOLD_FLOW;
-            if (d <= 4.6) return coat ? gold : Mat.CAVE_ROCK;
-            if (d <= 5.6) return coat ? gold : Mat.QUARTZ;
+            double run = 1 + 3.5 * noise2((v + 40) / 2.0, u * 0.37, gs);
+            if (d <= 4.6) return layer == 0 && h <= run ? Mat.GOLD_FLOW : Mat.CAVE_ROCK;
+            if (d <= 5.6) return layer == 0 ? Mat.GOLD_PALE : Mat.QUARTZ;
             if (r > rr - 1) return p.trim();
             if (layer == 1) return p.wallBack();
             if (big && Math.hypot(v + 5, h - 11) <= 2.05) return Mat.LIGHT_WARM;
@@ -1781,7 +1779,7 @@ public final class LabyrinthLayout {
     /** The wall's bays: a pilaster, a pier, a 5-wide arch, a pier. */
     static final int BAY = 8;
     /** The arches' rows from the sill up (each row's width, odd). */
-    private static final int[] ARCH_LOW = {5, 5, 5, 5, 5, 3}, ARCH_HIGH = {3, 3, 3, 3, 1}, ARCH_PATH = {3, 3, 1};
+    private static final int[] ARCH_LOW = {5, 5, 5, 5, 5, 3}, ARCH_UPPER = {5, 5, 5, 5, 3}, ARCH_HIGH = {3, 3, 3, 3, 1}, ARCH_PATH = {3, 3, 1};
     /** How far the towers reach out of the wall's line. */
     static final double TOWER_R = 6.5;
 
@@ -1858,22 +1856,30 @@ public final class LabyrinthLayout {
                 }
             }
             final int[] g = gate, gS = gs, gE = ge;
-            final Mat along = alongX ? Mat.VOUSSOIR_X : Mat.VOUSSOIR_Z;
+            final boolean ax = alongX;
             WallFace face = (t, k, y) -> {
-                int i = t - a0;
-                if (g[i] < 0) return null;
-                int D = g[i];
-                // a round-topped opening: 7 high in the middle, stepping down to 5 at its sides, under a pale ring
-                int edge = Math.min(i - gS[i], gE[i] - i);
-                int top = D + (edge == 0 ? 5 : edge == 1 ? 6 : 7);
-                if (y > D && y <= top) return Mat.AIR;
-                if (y == D) return Mat.QUARTZ;
-                if (y == top + 1) return i == (gS[i] + gE[i]) / 2 ? Mat.KEYSTONE : along;   // the ring's voussoirs
-                // upright voussoirs up the side of each step where the next column's opening rises higher
-                for (int j = i - 1; j <= i + 1; j += 2) {
-                    if (j < 0 || j >= g.length || g[j] < 0) continue;
-                    int ej = Math.min(j - gS[j], gE[j] - j), topJ = g[j] + (ej == 0 ? 5 : ej == 1 ? 6 : 7);
-                    if (y > top + 1 && y <= topJ) return Mat.VOUSSOIR_Y;
+                int i = t - a0, o = i;
+                // the span this column belongs to, or the one it flanks (its jambs and the ring's feet)
+                if (g[i] < 0) {
+                    o = -1;
+                    for (int dj = 1; dj <= 2 && o < 0; dj++) {
+                        if (i - dj >= 0 && g[i - dj] >= 0) o = i - dj;
+                        else if (i + dj < g.length && g[i + dj] >= 0) o = i + dj;
+                    }
+                    if (o < 0) return null;
+                }
+                // a full round arch over the walkway (round 5, SR2 #14): straight jambs 5 up from the deck, then a
+                // semicircle as wide as the opening, under a ring of voussoirs with a keystone at its crown
+                double c = (gS[o] + gE[o]) / 2.0, w = (gE[o] - gS[o]) / 2.0 + 0.5, dx = i - c;
+                int spring = g[(gS[o] + gE[o]) / 2] + 5;
+                double d = y > spring ? Math.hypot(dx, y - spring) : Math.abs(dx);
+                if (g[i] >= 0) {
+                    if (y == g[i]) return Mat.QUARTZ;
+                    if (y > g[i] && d <= w - 0.2) return Mat.AIR;
+                }
+                if (d <= w + 1.0 && y > Math.min(g[o], spring - 5)) {
+                    if (y <= spring) return Math.abs(dx) <= w + 1.0 && Math.abs(dx) > w - 0.2 ? Mat.VOUSSOIR_Y : null;
+                    return roundRingStone(dx, y - spring, ax);
                 }
                 return null;
             };
@@ -2013,13 +2019,13 @@ public final class LabyrinthLayout {
                 int a = arch(b - 4, y - ARCADE_LOW, ARCH_LOW);
                 if (a == 1) return blind ? Mat.SKY_SMOOTH : Mat.AIR;
                 if (a == 2) return ringStone(b - 4, y - ARCADE_LOW, ARCH_LOW, alongX);
-                a = arch(b - 4, y - ARCADE_HIGH, ARCH_HIGH);
+                a = arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER);
                 if (a == 1) return Mat.AIR;
-                if (a == 2) return ringStone(b - 4, y - ARCADE_HIGH, ARCH_HIGH, alongX);
+                if (a == 2) return ringStone(b - 4, y - ARCADE_HIGH, ARCH_UPPER, alongX);
             }
             if (k == 1 && arcade) {
                 if (arch(b - 4, y - ARCADE_LOW, ARCH_LOW) == 1) return Mat.SKY_SMOOTH;
-                if (arch(b - 4, y - ARCADE_HIGH, ARCH_HIGH) == 1) return Mat.GLASS_SKY;
+                if (arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER) == 1) return Mat.GLASS_SKY;
             }
             if (y < PLINTH_TOP) return Mat.SKY_COURSING;
             if (y == PLINTH_TOP && k != 1) return Mat.ASHLAR_TRIM;
@@ -2046,17 +2052,32 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * Ivy hanging from under the cornice in curtains a few blocks wide, over about a quarter of the inner face: long
-     * where a curtain is thick, a few short strands at its edges. Not over a recess (nothing to cling to).
+     * Ivy hanging in clumps (round 5, after SR2: not even curtains): from under the cornice, each clump a few blocks
+     * wide with a ragged foot, most 3-8 long and a few reaching 15 or more, thick at the top and thinning out at its
+     * tips; shorter tufts from the plinth's string course and the copper bands. About a quarter of the inner face.
+     * Not over a recess or an arch ring (nothing to cling to).
      */
     private Mat ivy(int t, int y, int b, Mat vine) {
-        double c = noise2(t / 4.5, 3.5, 90 + vine.ordinal());
-        if (c < 0.38) return null;
-        int len = (int) ((c - 0.38) * 2 * 70 + hash(t, 18, vine.ordinal()) * 16);
-        if (y < CORNICE - len) return null;
-        if (arch(b - 4, y - ARCADE_LOW, ARCH_LOW) == 1 || arch(b - 4, y - ARCADE_HIGH, ARCH_HIGH) == 1) return null;
-        return vine;
+        if (arch(b - 4, y - ARCADE_LOW, ARCH_LOW) != 0 || arch(b - 4, y - ARCADE_HIGH, ARCH_UPPER) != 0) return null;
+        int sd = 90 + vine.ordinal();
+        double c = noise2(t / 3.2, 3.5, sd);
+        if (c > IVY_CLUMP) {
+            double thick = (c - IVY_CLUMP) / (1 - IVY_CLUMP);
+            int len = 4 + (int) (thick * 22 + hash(t, 18, sd) * 8 + Math.pow(hash(Math.floorDiv(t, 3), 19, sd), 2) * 44);
+            int d = CORNICE - 1 - y;
+            if (d >= 0 && d < len) return d < len * 0.75 || hash(t, y, sd) < 0.55 ? vine : null;
+        }
+        for (int ledge : new int[]{PLINTH_TOP, BANDS[0], BANDS[1], BANDS[2]}) {
+            double c2 = noise2(t / 2.6, ledge * 0.37, sd + 5);
+            if (c2 < 0.42) continue;
+            int len = 1 + (int) ((c2 - 0.42) * 22 + hash(t, ledge, sd) * 3), d = ledge - 1 - y;
+            if (d >= 0 && d < len) return vine;
+        }
+        return null;
     }
+
+    /** Where the noise has to rise for a clump of ivy to hang from the cornice. */
+    private static final double IVY_CLUMP = 0.2;
 
     /**
      * A thick round tower 13 across standing in the ring wall at (cx, cz) (LOOK_SPEC 0, frames #7, #18): pink-cream
@@ -2086,19 +2107,17 @@ public final class LabyrinthLayout {
             }
             if (r > R) return null;
             boolean shell = r > R - 1.3;
-            if (!shell) return Mat.SKY_SMOOTH;
-            // windows facing in and 50 degrees to either side, in both arcade tiers
-            double cos = (dx * ax + dz * az) / Math.max(0.01, r), sin = (dx * az - dz * ax) / Math.max(0.01, r);
-            for (double a : new double[]{0, 0.87, -0.87}) {
-                double ca = Math.cos(a), sa = Math.sin(a);
-                double along = (cos * ca + sin * sa), lat = (sin * ca - cos * sa) * R;
-                if (along < 0.7) continue;
-                int dl = (int) Math.round(lat);
-                if (arch(dl, y - ARCADE_LOW, ARCH_HIGH) == 1 || arch(dl, y - ARCADE_HIGH, ARCH_HIGH) == 1) return Mat.GLASS_SKY;
-                boolean faceX = Math.abs(dz) >= Math.abs(dx);   // the shell runs along x where it faces north or south
-                if (arch(dl, y - ARCADE_LOW, ARCH_HIGH) == 2) return ringStone(dl, y - ARCADE_LOW, ARCH_HIGH, faceX);
-                if (arch(dl, y - ARCADE_HIGH, ARCH_HIGH) == 2) return ringStone(dl, y - ARCADE_HIGH, ARCH_HIGH, faceX);
+            // a window in each arcade tier straight out of the drum's flat facing in (round 5: square to the grid, so
+            // its stepped round head reads clean), a ring of voussoirs round it
+            int along = (int) Math.round(dx * ax + dz * az), dl = (int) Math.round(dx * az - dz * ax);
+            if (along >= (int) R - 1) {
+                for (int sill : new int[]{ARCADE_LOW, ARCADE_HIGH}) {
+                    int a = arch(dl, y - sill, ARCH_HIGH);
+                    if (a == 1) return along >= (int) R ? Mat.AIR : Mat.GLASS_SKY;   // a reveal one deep, glass behind
+                    if (a == 2 && shell) return ringStone(dl, y - sill, ARCH_HIGH, alongX);
+                }
             }
+            if (!shell) return Mat.SKY_SMOOTH;
             if (y < PLINTH_TOP) return Mat.SKY_COURSING;
             if (y == PLINTH_TOP) return Mat.ASHLAR_TRIM;
             for (int band : BANDS) if (y == band) return Mat.COPPER;
@@ -2301,11 +2320,11 @@ public final class LabyrinthLayout {
             int top = tops[(int) (hash(gx, 84, gz) * 4)];
             double r = 1.4 + hash(gx, 85, gz) * 1.0;
             boolean broken = hash(gx, 86, gz) < 0.3;
-            if (!clearAround(sc, x, z, x, z, r + 5, top + 6) || tooClose(placed, x, z)) continue;
+            if (!clearAround(sc, x, z, x, z, r + 9, top + 14) || tooClose(placed, x, z)) continue;   // well off islands and paths
             boolean paired = !broken && hash(gx, 87, gz) < 0.4;
             int px = x + 14 + (int) (hash(gx, 88, gz) * 5), pz = z;
             placed.add(new int[]{x, z});
-            if (paired && !tooClose(placed, px, pz) && clearAround(sc, x, z, px, pz, r + 5, top + 6 + 9)) {
+            if (paired && !tooClose(placed, px, pz) && clearAround(sc, x, z, px, pz, r + 9, top + 14 + 9)) {
                 placed.add(new int[]{px, pz});
                 pillar(x, z, r, top, false, gx * 7 + gz);
                 pillar(px, pz, r, top, false, gx * 7 + gz + 1);
