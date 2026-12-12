@@ -6617,6 +6617,9 @@ public final class StageCaptureHelper {
         // round 6: one bay of the ring wall's inner face close up (the two windows' profile, ivy round them)
         shots.add(lookAt(36.5, 96, -99.5, 36.5, 96, -116));
         names.add("l6_wall_window_bay");
+        // round 6: the plinth under it, its blind arches and one half buried in the clouds at the foot
+        shots.add(lookAt(34.5, 50, -96.5, 34.5, 44, -116));
+        names.add("l6_wall_blind_arches");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

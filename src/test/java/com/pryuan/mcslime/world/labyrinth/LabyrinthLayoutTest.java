@@ -807,6 +807,9 @@ class LabyrinthLayoutTest {
                 assertNull(s.at(x - 2, head - 1, z2), "arch at x " + x);
             }
             if (s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z2) == null && s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z1) == Mat.GLASS_SKY) upper++;
+            // the blind arches in the plinth: smooth stone one deep under a keystone
+            int ps = LabyrinthLayout.PLINTH_SILL;
+            if (s.at(x, ps + 2, z2) == null && s.at(x, ps + 2, z1) == Mat.SKY_SMOOTH && s.at(x, ps + LabyrinthLayout.ARCH_ROWS + 1, z2) == Mat.KEYSTONE) blind++;
         }
         // every opening over a bridge is a round arch: a keystone over its crown, well above the deck
         for (String o : layout.wallOpenings) {
@@ -823,7 +826,12 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] north wall arches: open " + open + " blind " + blind + " upper " + upper + " merlons " + merlons);
         assertEquals(0, merlons, "merlons on the ring wall's top");
         assertTrue((open + blind + upper) * 32.0 / len >= 4, "fewer than 4 arches every 32 blocks");
-        assertTrue(open > 0, "the wall has its arches");
+        int buried = 0;
+        for (int x = LabyrinthLayout.WALL_W; x <= LabyrinthLayout.WALL_E; x++)
+            if (Math.floorMod(x, 32) == 0 && s.at(x, LabyrinthLayout.BURIED_SILL + 4, z2) == Mat.KEYSTONE
+                    && s.at(x, LabyrinthLayout.BURIED_SILL + 3, z1) == Mat.SKY_SMOOTH) buried++;
+        System.out.println("[labyrinth] north wall half-buried arches " + buried);
+        assertTrue(open > 0 && blind > 0 && buried > 0, "the wall has open, blind and half-buried arches");
         for (int i = 1; i < LabyrinthLayout.BANDS.length; i++) assertTrue(LabyrinthLayout.BANDS[i] - LabyrinthLayout.BANDS[i - 1] >= 10);
         Set<Integer> heights = new HashSet<>();
         for (int[] p : layout.skyPillars) heights.add(p[2]);

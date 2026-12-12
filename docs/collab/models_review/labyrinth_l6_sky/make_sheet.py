@@ -145,7 +145,7 @@ def main():
         # ... <before_round6> <after_round6>: round 5 against round 6, plus a close-up of one window bay
         b6, a6 = sys.argv[11], sys.argv[12]
         rows = []
-        for (src, k), label, name in ROUND4 + [(("w", 6), "一個窗間的近景：窗的形狀、窗邊的常春藤（SR2 #7）", "l6_wall_window_bay")]:
+        for (src, k), label, name in ROUND4 + [(("w", 6), "一個窗間的近景：窗的形狀、窗邊的常春藤（SR2 #7）", "l6_wall_window_bay"), (("w", 6), "基座的盲拱（每個窗間一個）與牆腳半埋在雲裡的小盲拱", "l6_wall_blind_arches")]:
             if src == "w":
                 x0, y0 = (k % 4) * 800, (k // 4) * 450
                 sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
