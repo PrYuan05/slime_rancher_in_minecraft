@@ -346,6 +346,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
+        } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
+            tickStageLabBricks(mc, server, t);       // material session: each zone's brick wall in the real labyrinth, close + wide
         } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
             tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
         } else if ("review_nodes_others".equals(CAPTURE_STAGE)) {
@@ -9626,6 +9628,79 @@ public final class StageCaptureHelper {
             grab(mc, "sky_01_wall_front.png");
             mc.stop();
         }
+    }
+
+    // 材質 session：迷宮各區磚牆（L1 稽核 D）。每一格：傳送到區域中心，找最近一片 4×4 朝空氣的目標方塊牆面，
+    // 6 格外正面一張、12 格外一張。位置只看方塊 id，改貼圖前後拍到的是同一面牆。
+    private static final String[][] LB_TARGETS = {
+            {"LAVA", "labyrinth_wine_brick", "lava_wine", "4", "4"}, {"WATER", "labyrinth_indigo_brick", "water_indigo", "4", "4"},
+            {"WATER", "labyrinth_lilac_brick", "water_lilac", "1", "3"}, {"DREAM", "labyrinth_lilac_brick", "dream_lilac", "4", "4"},
+            {"CORE", "labyrinth_pale_brick", "core_pale", "4", "4"}, {"CORE", "labyrinth_stone_brick", "core_stone", "1", "3"},
+            {"TERRARIUM", "terrarium_glass", "terrarium_glass", "2", "2"}};   // {zone, block, name, patch w, patch h}
+    private static final int LB_SLOT = 300;
+    private static volatile double[][] lbCam = null;
+
+    private static void tickStageLabBricks(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "gamerule doDaylightCycle false");
+        });
+        if (t < 20) return;
+        int slot = (t - 20) / LB_SLOT, local = (t - 20) % LB_SLOT;
+        if (slot >= LB_TARGETS.length) { if (local == 0) mc.stop(); return; }
+        String[] tg = LB_TARGETS[slot];
+        var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.valueOf(tg[0]);
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run tp @a " + zone.centreX() + " " + (zone.floor + 3) + " " + zone.centreZ() + " 0 0"));
+        if (local == 20) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run time set 6000"));
+        if (local == 150) server.execute(() -> {
+            lbCam = null;
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            var target = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(tg[1]));
+            int cx = zone.centreX(), cz = zone.centreZ();
+            BlockPos best = null;
+            net.minecraft.core.Direction bestD = null;
+            double bestDist = Double.MAX_VALUE;
+            int pw = Integer.parseInt(tg[3]), ph = Integer.parseInt(tg[4]), rad = pw < 4 ? 96 : 56;
+            int ylo = pw < 4 ? zone.yMin : zone.floor - 2, yhi = pw < 4 ? zone.yMax : zone.floor + 14;
+            for (int y = ylo; y <= yhi; y++) {
+                for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) {
+                    BlockPos p = new BlockPos(cx + dx, y, cz + dz);
+                    if (!lv.hasChunkAt(p) || !lv.getBlockState(p).is(target)) continue;   // loaded chunks only: never generate here
+                    double dist = dx * dx + dz * dz + 4.0 * (y - zone.floor) * (y - zone.floor);
+                    if (dist >= bestDist) continue;
+                    for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        net.minecraft.core.Direction tan = d.getClockWise();
+                        boolean ok = true;
+                        for (int a = 0; a < pw && ok; a++) for (int b = 0; b < ph && ok; b++) {
+                            BlockPos q = p.relative(tan, a).above(b);
+                            ok = lv.getBlockState(q).is(target) && lv.getBlockState(q.relative(d)).isAir()
+                                    && lv.getBlockState(q.relative(d, 3)).isAir();
+                        }
+                        if (ok) { best = p; bestD = d; bestDist = dist; break; }
+                    }
+                }
+            }
+            if (best == null) { McSlimeMod.LOGGER.info("[LabBricks] {}: no wall patch of {} found", tg[2], tg[1]); return; }
+            net.minecraft.core.Direction tan = bestD.getClockWise();
+            int pw2 = Integer.parseInt(tg[3]), ph2 = Integer.parseInt(tg[4]);
+            double mx = best.getX() + 0.5 + tan.getStepX() * (pw2 - 1) / 2.0, mz = best.getZ() + 0.5 + tan.getStepZ() * (pw2 - 1) / 2.0,
+                    my = best.getY() + ph2 / 2.0;
+            float yaw = bestD.getOpposite().toYRot();
+            lbCam = new double[][]{{mx + bestD.getStepX() * 6.5, my + 0.2, mz + bestD.getStepZ() * 6.5, yaw, 2},
+                    {mx + bestD.getStepX() * 13, my + 2.5, mz + bestD.getStepZ() * 13, yaw, 10}};
+            McSlimeMod.LOGGER.info("[LabBricks] {}: wall of {} at {} facing {}", tg[2], tg[1], best, bestD);
+        });
+        double[][] cam = lbCam;
+        if (local == 170 && cam != null) setCamera(server, cam[0][0], cam[0][1], cam[0][2], (float) cam[0][3], (float) cam[0][4]);
+        if (local == 230 && cam != null) {
+            grab(mc, "lb_" + (slot + 1) + "_" + tg[2] + "_close.png");
+            setCamera(server, cam[1][0], cam[1][1], cam[1][2], (float) cam[1][3], (float) cam[1][4]);
+        }
+        if (local == 280 && cam != null) grab(mc, "lb_" + (slot + 1) + "_" + tg[2] + "_wide.png");
     }
 
     private static void tickStageNodesGround(Minecraft mc, IntegratedServer server, int t) {
