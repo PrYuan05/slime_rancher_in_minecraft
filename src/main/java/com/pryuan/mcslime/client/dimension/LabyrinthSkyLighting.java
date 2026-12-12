@@ -16,14 +16,14 @@ public final class LabyrinthSkyLighting {
     public static final double LOW_Y = 60.0D, HIGH_Y = 100.0D;
 
     // haze that distant geometry fades into (and the clear colour under the horizon)
-    static final int FOG_LOW = 0x6E78B8;       // blue-violet over the cloud sea
-    static final int FOG_HIGH = 0x806EAC;      // lavender-violet up high
+    static final int FOG_LOW = 0x606AAA;       // blue-violet over the cloud sea
+    static final int FOG_HIGH = 0x7262A2;      // lavender-violet up high
     // the sky's band just above the horizon
     static final int HORIZON_LOW = 0xA8B6E8;   // light blue-purple
     static final int HORIZON_HIGH = 0xCFB8E4;  // soft sunset lavender
     /** Up high the zenith leans this far toward lavender; it stays a light blue. */
     static final int ZENITH_HIGH_TINT = 0xC6C4EC;
-    static final float ZENITH_HIGH_MIX = 0.18F;
+    static final float ZENITH_HIGH_MIX = 0.08F;
 
     /** Fog distances in the Sky: fog starts close and is full by FAR, so a wall ~96 blocks out is mostly haze. */
     public static final float FOG_NEAR = 8.0F, FOG_FAR = 136.0F;
@@ -72,9 +72,9 @@ public final class LabyrinthSkyLighting {
         return smooth((elevDeg + 14.0F) / 12.0F);
     }
 
-    /** Sky dome, zenith layer opacity over the horizon layer: none at the horizon, full from about 50 degrees up. */
+    /** Sky dome, zenith layer opacity over the horizon layer: none at the horizon, full from about 26 degrees up. */
     public static float zenithAlpha(float elevDeg) {
-        return smooth((elevDeg - 3.0F) / 47.0F);
+        return smooth((elevDeg - 2.0F) / 24.0F);
     }
 
     private static float smooth(float t) {

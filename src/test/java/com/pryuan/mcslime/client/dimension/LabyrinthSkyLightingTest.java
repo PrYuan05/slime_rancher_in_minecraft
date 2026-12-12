@@ -79,6 +79,6 @@ class LabyrinthSkyLightingTest {
         assertEquals(1.0F, LabyrinthSkyLighting.horizonAlpha(0), 1e-6F);
         assertEquals(0.0F, LabyrinthSkyLighting.zenithAlpha(2), 0.0F);
         assertEquals(1.0F, LabyrinthSkyLighting.zenithAlpha(60), 1e-6F);
-        assertTrue(LabyrinthSkyLighting.zenithAlpha(20) < 0.5F);
+        assertTrue(LabyrinthSkyLighting.zenithAlpha(10) < 0.3F && LabyrinthSkyLighting.zenithAlpha(30) == 1.0F);
     }
 }
