@@ -412,8 +412,39 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         }
         pipes(chunk, mats, bx, bz);
         multiblocks(chunk, bx, bz);
+        dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    /** Ground plants (grass, ferns, flowers, carpets) the layout set over a bottom slab, a stair, a wall top or air
+     *  would hang in the air (user: GPU草的放置處不要懸空): they are cleared once every block of the chunk is down. */
+    static boolean groundPlant(Mat m) {
+        return switch (m) {
+            case SHORT_GRASS, FERN, PETALS, MOSS_CARPET, FLAME_GRASS, BLUE_FLOWER, PURPLE_FLOWER -> true;
+            default -> false;
+        };
+    }
+
+    /** How many floating plants worldgen has cleared since the game started (the dev capture logs it). */
+    public static final java.util.concurrent.atomic.AtomicInteger DROPPED_PLANTS = new java.util.concurrent.atomic.AtomicInteger();
+
+    private static void dropFloatingPlants(ChunkAccess chunk, Mat[] mats, int bx, int bz) {
+        BlockPos.MutableBlockPos below = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int y = 1; y < GEN_DEPTH; y++) {
+            for (int lz = 0; lz < 16; lz++) {
+                for (int lx = 0; lx < 16; lx++) {
+                    Mat m = mats[lx + 16 * (lz + 16 * y)];
+                    if (m == null || !groundPlant(m)) continue;
+                    below.set(bx + lx, y - 1, bz + lz);
+                    if (chunk.getBlockState(below).isFaceSturdy(chunk, below, net.minecraft.core.Direction.UP,
+                            net.minecraft.world.level.block.SupportType.CENTER)) continue;
+                    chunk.setBlockState(at.set(bx + lx, y, bz + lz), Blocks.AIR.defaultBlockState());
+                    DROPPED_PLANTS.incrementAndGet();
+                }
+            }
+        }
     }
 
     @Override
