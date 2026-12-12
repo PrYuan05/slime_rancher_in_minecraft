@@ -1745,5 +1745,12 @@
   "block.mcslime.labyrinth_anemone": "Labyrinth Anemone",
   "block.mcslime.potted_lava_plant": "Potted Lava Plant",
   "block.mcslime.terrarium_glass": "Terrarium Glass",
-  "block.mcslime.terrarium_display": "Terrarium Display"
+  "block.mcslime.terrarium_display": "Terrarium Display",
+  "block.mcslime.dream_soil": "Dream Soil",
+  "block.mcslime.labyrinth_bounce_bloom": "Bounce Bloom",
+  "block.mcslime.labyrinth_lamp_bloom": "Lamp Bloom",
+  "block.mcslime.labyrinth_warp_pad": "Labyrinth Warp Pad",
+  "message.mcslime.labyrinth_warp.warped": "Warped through the labyrinth",
+  "block.mcslime.labyrinth_lilac_moss": "Lilac Moss",
+  "block.mcslime.labyrinth_lilac_moss_carpet": "Lilac Moss Carpet"
 }

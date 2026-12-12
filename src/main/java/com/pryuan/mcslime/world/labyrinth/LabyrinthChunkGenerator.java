@@ -190,9 +190,20 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.VINE_W, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.WEST, true));
         m.put(Mat.FLAME_GRASS, McSlimeBlocks.EMBER_SPIKE_FLOWER.get().defaultBlockState());
         m.put(Mat.BLACK_CRYSTAL, Blocks.TINTED_GLASS.defaultBlockState());
-        m.put(Mat.CORAL_PINK, Blocks.BRAIN_CORAL.defaultBlockState());
-        m.put(Mat.CORAL_FAN_PINK, Blocks.BRAIN_CORAL_FAN.defaultBlockState());
-        m.put(Mat.ANEMONE, Blocks.SEA_PICKLE.defaultBlockState().setValue(net.minecraft.world.level.block.SeaPickleBlock.PICKLES, 3));
+        // L3 Waterworks coral, waterlogged where they stand in the pools
+        m.put(Mat.CORAL_PINK, wet(McSlimeBlocks.LABYRINTH_CORAL.get()));
+        m.put(Mat.CORAL_FAN_PINK, wet(McSlimeBlocks.LABYRINTH_CORAL_FAN.get()));
+        m.put(Mat.ANEMONE, wet(McSlimeBlocks.LABYRINTH_ANEMONE.get()));
+        for (int c = 0; c < 9; c++) m.put(Mat.valueOf("GLILY_" + c), McSlimeBlocks.GIANT_LILY_PAD.get().defaultBlockState()
+                .setValue(com.pryuan.mcslime.block.GiantLilyPadBlock.PART, c));
+        m.put(Mat.WISTERIA, McSlimeBlocks.DREAM_WISTERIA.get().defaultBlockState());
+        m.put(Mat.WISTERIA_TOP, McSlimeBlocks.DREAM_WISTERIA.get().defaultBlockState().setValue(com.pryuan.mcslime.block.GlowVineBlock.TOP, true));
+        m.put(Mat.POTTED_LAVA, McSlimeBlocks.POTTED_LAVA_PLANT.get().defaultBlockState());
+        m.put(Mat.DISPLAY, McSlimeBlocks.TERRARIUM_DISPLAY.get().defaultBlockState());
+        m.put(Mat.SOIL, McSlimeBlocks.DREAM_SOIL.get().defaultBlockState());
+        m.put(Mat.BOUNCE, McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get().defaultBlockState());
+        m.put(Mat.LAMP, McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get().defaultBlockState());
+        m.put(Mat.WARP, McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState());
         for (int c = 0; c < 4; c++) m.put(Mat.valueOf("LILY_" + c), McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER, c));
         m.put(Mat.BLUE_FLOWER, Blocks.CORNFLOWER.defaultBlockState());
@@ -207,6 +218,143 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }
         return m;
+    }
+
+    private static BlockState wet(Block coral) {
+        return coral.defaultBlockState().setValue(com.pryuan.mcslime.block.LabyrinthCoralBlock.WATERLOGGED, true);
+    }
+
+    // ------------------------------------------------------------------ L3 zone blocks
+
+    private static volatile Map<LabyrinthZone, Map<Mat, BlockState>> zoneBlocks;
+
+    /**
+     * The block for {@code m} in zone {@code zn}: the layout builds every zone from the same two-tone roles (PALE main,
+     * BRICK second, their stairs and slabs) and the zone's L3 brick family takes them here. The Lava Depths are wine
+     * brick, the Waterworks indigo walls with lilac trims, the Impossible Sky cream, Dream Land lilac with indigo
+     * trims and its purple grass, tufts and canopy, the Terrarium its framed glass. The Prisma Core keeps the
+     * original lilac-grey bricks.
+     */
+    public static BlockState state(Mat m, LabyrinthZone zn) {
+        Map<LabyrinthZone, Map<Mat, BlockState>> z = zoneBlocks;
+        if (z == null) {
+            synchronized (LabyrinthChunkGenerator.class) {
+                if (zoneBlocks == null) zoneBlocks = buildZoneBlocks();
+                z = zoneBlocks;
+            }
+        }
+        Map<Mat, BlockState> o = z.get(zn);
+        BlockState st = o == null ? null : o.get(m);
+        return st != null ? st : state(m);
+    }
+
+    private record Family(Block brick, Block stairs, Block slab) {}
+
+    private static Family wine() { return new Family(McSlimeBlocks.LABYRINTH_WINE_BRICK.get(), McSlimeBlocks.LABYRINTH_WINE_BRICK_STAIRS.get(), McSlimeBlocks.LABYRINTH_WINE_BRICK_SLAB.get()); }
+    private static Family indigo() { return new Family(McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get(), McSlimeBlocks.LABYRINTH_INDIGO_BRICK_STAIRS.get(), McSlimeBlocks.LABYRINTH_INDIGO_BRICK_SLAB.get()); }
+    private static Family cream() { return new Family(McSlimeBlocks.LABYRINTH_CREAM_BRICK.get(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_SLAB.get()); }
+    private static Family lilac() { return new Family(McSlimeBlocks.LABYRINTH_LILAC_BRICK.get(), McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get(), McSlimeBlocks.LABYRINTH_LILAC_BRICK_SLAB.get()); }
+
+    /** PALE and its stairs/slabs take {@code main}; BRICK and its stairs/slabs take {@code second}. */
+    private static void bricks(Map<Mat, BlockState> m, Family main, Family second) {
+        Direction[] dirs = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int pale = 0; pale < 2; pale++) {
+            Family f = pale == 1 ? main : second;
+            m.put(pale == 1 ? Mat.PALE : Mat.BRICK, f.brick().defaultBlockState());
+            for (int top = 0; top < 2; top++) for (int d = 0; d < 4; d++)
+                m.put(LabyrinthLayout.stair(pale == 1, LabyrinthLayout.Dir.values()[d], top == 1), f.stairs().defaultBlockState()
+                        .setValue(StairBlock.FACING, dirs[d]).setValue(StairBlock.HALF, top == 1 ? Half.TOP : Half.BOTTOM));
+        }
+        m.put(Mat.SLAB, second.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        m.put(Mat.SLAB_TOP, second.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        m.put(Mat.PSLAB, main.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        m.put(Mat.PSLAB_TOP, main.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+    }
+
+    private static Map<LabyrinthZone, Map<Mat, BlockState>> buildZoneBlocks() {
+        Map<LabyrinthZone, Map<Mat, BlockState>> out = new EnumMap<>(LabyrinthZone.class);
+        Map<Mat, BlockState> lava = new EnumMap<>(Mat.class), water = new EnumMap<>(Mat.class), sky = new EnumMap<>(Mat.class),
+                dream = new EnumMap<>(Mat.class), terr = new EnumMap<>(Mat.class);
+        bricks(lava, wine(), wine());
+        bricks(water, indigo(), lilac());
+        // the Waterworks' moss in its own violet, not green (#91 round 3)
+        water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
+        water.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get().defaultBlockState());
+        bricks(sky, cream(), cream());
+        bricks(dream, lilac(), indigo());
+        dream.put(Mat.RAINBOW_GRASS, McSlimeBlocks.DREAM_GRASS_BLOCK.get().defaultBlockState());
+        dream.put(Mat.PETALS, McSlimeBlocks.DREAM_TUFT.get().defaultBlockState());
+        dream.put(Mat.CHERRY, McSlimeBlocks.DREAM_CANOPY.get().defaultBlockState());
+        terr.put(Mat.GLASS, McSlimeBlocks.TERRARIUM_GLASS.get().defaultBlockState());
+        out.put(LabyrinthZone.LAVA, lava);
+        out.put(LabyrinthZone.WATER, water);
+        out.put(LabyrinthZone.SKY, sky);
+        out.put(LabyrinthZone.DREAM, dream);
+        out.put(LabyrinthZone.TERRARIUM, terr);
+        return out;
+    }
+
+    /** Small stable hash in [0, 1) for scatter decisions. */
+    private static double hash01(int x, int y, int z) {
+        long h = x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ z * 0x165667B19E3779F9L;
+        h ^= h >>> 29; h *= 0xBF58476D1CE4E5B9L; h ^= h >>> 32;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /** Draws the layout's Waterworks pipes into the chunk's air: 2x2 runs with a ring every 8 blocks, and bend joints. */
+    private static void pipes(ChunkAccess chunk, Mat[] mats, int bx, int bz) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        LabyrinthLayout layout = LabyrinthLayout.get();
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            Direction.Axis axis = Direction.Axis.values()[r.axis()];
+            for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int[] p = r.at(i, a, b);
+                if (!openAir(mats, p[0] - bx, p[1], p[2] - bz)) continue;
+                Block pipe = Math.floorMod(i, 8) == 4 ? McSlimeBlocks.LABYRINTH_PIPE_RING.get() : McSlimeBlocks.LABYRINTH_PIPE.get();
+                // cross-section corner: the two cross axes in x -> y -> z order, skipping the run's axis
+                chunk.setBlockState(pos.set(p[0], p[1], p[2]), com.pryuan.mcslime.block.LabyrinthPipeBlock.state(pipe, axis, a, b));
+            }
+        }
+        Block bend = McSlimeBlocks.LABYRINTH_PIPE_BEND.get();
+        for (LabyrinthLayout.PipeJoint j : layout.pipeJoints()) {
+            for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) {
+                int x = j.x() + dx, y = j.y() + dy, z = j.z() + dz;
+                if (!openAir(mats, x - bx, y, z - bz)) continue;
+                chunk.setBlockState(pos.set(x, y, z), com.pryuan.mcslime.block.LabyrinthPipeBendBlock.state(bend, dx, dy, dz));
+            }
+        }
+    }
+
+    /**
+     * The 3 x 3 warp portals and 2 x 2 bounce blooms: each block gets its place in the whole (a warp portal's part, a
+     * bloom's quarter), which the plain Mat table cannot know.
+     */
+    private static void multiblocks(ChunkAccess chunk, int bx, int bz) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        LabyrinthLayout layout = LabyrinthLayout.get();
+        Block warp = McSlimeBlocks.LABYRINTH_WARP_PAD.get();
+        for (LabyrinthLayout.Warp w : layout.warps())
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int x = w.x() + dx, z = w.z() + dz;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, w.y(), z), warp.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
+            }
+        Block bloom = McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get();
+        for (LabyrinthLayout.Ledge l : layout.ledges())
+            for (int i = 0; i < 4; i++) {
+                int x = l.bx() + i % 2, z = l.bz() + i / 2;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, l.floor() + 1, z), bloom.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
+            }
+    }
+
+    /** In this chunk and air in the layout. */
+    private static boolean openAir(Mat[] mats, int lx, int y, int lz) {
+        if (lx < 0 || lx > 15 || lz < 0 || lz > 15 || y < 0 || y >= GEN_DEPTH) return false;
+        Mat here = mats[lx + 16 * (lz + 16 * y)];
+        return here == null || here == Mat.AIR;
     }
 
     static Direction dir(LabyrinthLayout.Dir d) {
@@ -230,15 +378,26 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         Mat[] mats = LabyrinthLayout.get().fillChunk(cp.x(), cp.z());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int bx = cp.x() << 4, bz = cp.z() << 4;
+        LabyrinthZone[] zones = new LabyrinthZone[256];
+        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) zones[lx + 16 * lz] = LabyrinthZone.at(bx + lx, bz + lz);
+        BlockState coralFloor = McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState();
         for (int y = 0; y < GEN_DEPTH; y++) {
             for (int lz = 0; lz < 16; lz++) {
                 for (int lx = 0; lx < 16; lx++) {
                     Mat m = mats[lx + 16 * (lz + 16 * y)];
                     if (m == null) continue;
-                    chunk.setBlockState(pos.set(bx + lx, y, bz + lz), state(m));
+                    LabyrinthZone zn = zones[lx + 16 * lz];
+                    BlockState st = state(m, zn);
+                    // Waterworks pools: coral block patches on the stone floor under the water
+                    if (zn == LabyrinthZone.WATER && (m == Mat.PALE || m == Mat.BRICK) && y + 1 < GEN_DEPTH
+                            && mats[lx + 16 * (lz + 16 * (y + 1))] == Mat.WATER && hash01((bx + lx) >> 1, y, (bz + lz) >> 1) < 0.35)
+                        st = coralFloor;
+                    chunk.setBlockState(pos.set(bx + lx, y, bz + lz), st);
                 }
             }
         }
+        pipes(chunk, mats, bx, bz);
+        multiblocks(chunk, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);
     }
@@ -315,7 +474,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         Mat[] col = LabyrinthLayout.get().column(x, z);
         for (int y = GEN_DEPTH - 1; y >= 0; y--) {
-            if (col[y] != null && type.isOpaque().test(state(col[y]))) return y + 1;
+            if (col[y] != null && type.isOpaque().test(state(col[y], LabyrinthZone.at(x, z)))) return y + 1;
         }
         return MIN_Y;
     }
@@ -324,7 +483,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         Mat[] col = LabyrinthLayout.get().column(x, z);
         BlockState[] states = new BlockState[GEN_DEPTH];
-        for (int y = 0; y < GEN_DEPTH; y++) states[y] = col[y] == null ? Blocks.AIR.defaultBlockState() : state(col[y]);
+        LabyrinthZone zn = LabyrinthZone.at(x, z);
+        for (int y = 0; y < GEN_DEPTH; y++) states[y] = col[y] == null ? Blocks.AIR.defaultBlockState() : state(col[y], zn);
         return new NoiseColumn(MIN_Y, states);
     }
 

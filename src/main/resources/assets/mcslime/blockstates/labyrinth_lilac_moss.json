@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/labyrinth_lilac_moss"
+      },
+      {
+        "model": "mcslime:block/labyrinth_lilac_moss",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/labyrinth_lilac_moss",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/labyrinth_lilac_moss",
+        "y": 270
+      }
+    ]
+  }
+}

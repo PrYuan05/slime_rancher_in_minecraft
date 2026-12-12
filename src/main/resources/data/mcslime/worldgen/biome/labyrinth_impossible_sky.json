@@ -3,7 +3,7 @@
   "temperature": 0.5,
   "downfall": 0.0,
   "attributes": {
-    "minecraft:visual/ambient_light_color": "#FFE2B8",
+    "minecraft:visual/ambient_light_color": "#F6EADC",
     "minecraft:visual/block_light_tint": "#FFC870",
     "minecraft:visual/sky_color": "#EBD8DC",
     "minecraft:visual/fog_color": "#EBD8DC",

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "mcslime:block/labyrinth_warp_portal_single"
+    },
+    "part=center": {
+      "model": "mcslime:block/labyrinth_warp_portal_center"
+    },
+    "part=north": {
+      "model": "mcslime:block/labyrinth_warp_portal_north"
+    },
+    "part=south": {
+      "model": "mcslime:block/labyrinth_warp_portal_south"
+    },
+    "part=east": {
+      "model": "mcslime:block/labyrinth_warp_portal_east"
+    },
+    "part=west": {
+      "model": "mcslime:block/labyrinth_warp_portal_west"
+    },
+    "part=north_east": {
+      "model": "mcslime:block/labyrinth_warp_portal_north_east"
+    },
+    "part=north_west": {
+      "model": "mcslime:block/labyrinth_warp_portal_north_west"
+    },
+    "part=south_east": {
+      "model": "mcslime:block/labyrinth_warp_portal_south_east"
+    },
+    "part=south_west": {
+      "model": "mcslime:block/labyrinth_warp_portal_south_west"
+    }
+  }
+}

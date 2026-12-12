@@ -30,13 +30,15 @@ final class FlowerPatches {
         return new Block[]{McSlimeBlocks.EV_OCHRE_POPPY.get(), McSlimeBlocks.EV_SUN_DAISY.get(), McSlimeBlocks.EMBER_SPIKE_FLOWER.get(),
                 McSlimeBlocks.STAR_BLOOM_FLOWER.get(), McSlimeBlocks.AURORA_FLOWER.get(), McSlimeBlocks.PB_FROST_FLOWER.get(),
                 McSlimeBlocks.EV_TEAL_BELL.get(), McSlimeBlocks.MOONDEW_FLOWER.get(), McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get(),
-                McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get(), McSlimeBlocks.SS_SPIRAL_SHROOM.get()};
+                McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get(), McSlimeBlocks.SS_SPIRAL_SHROOM.get(),
+                McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get()};
     }
 
     static final int MAT0 = 16;
     private static final int POPPY = 16, DAISY = 17, EMBER = 18, STAR = 19, AURORA = 20, FROST = 21, BELL = 22,
-            MOONDEW_BUD = 23, MOONDEW_OPEN = 24, MOONDEW_SPENT = 25, GLOW_BLUE = 26, GLOW_PINK = 27, SPIRAL = 28;
-    private static final int[] BASE_MAT = {POPPY, DAISY, EMBER, STAR, AURORA, FROST, BELL, MOONDEW_BUD, GLOW_BLUE, GLOW_PINK, SPIRAL};
+            MOONDEW_BUD = 23, MOONDEW_OPEN = 24, MOONDEW_SPENT = 25, GLOW_BLUE = 26, GLOW_PINK = 27, SPIRAL = 28,
+            LAMP_CLOSED = 29, LAMP_OPEN = 30;
+    private static final int[] BASE_MAT = {POPPY, DAISY, EMBER, STAR, AURORA, FROST, BELL, MOONDEW_BUD, GLOW_BLUE, GLOW_PINK, SPIRAL, LAMP_CLOSED};
 
     /** The material for block index {@code index} of {@link #blocks()} in this state (the moondew has three looks). */
     static int material(int index, BlockState state) {
@@ -44,6 +46,7 @@ final class FlowerPatches {
         if (mat == MOONDEW_BUD && state.getValue(MoondewFlowerBlock.OPEN)) {
             return state.getValue(MoondewFlowerBlock.NECTAR) ? MOONDEW_OPEN : MOONDEW_SPENT;
         }
+        if (mat == LAMP_CLOSED && state.getValue(com.pryuan.mcslime.block.LabyrinthLampBloomBlock.OPEN)) return LAMP_OPEN;
         return mat;
     }
 
@@ -153,7 +156,7 @@ final class FlowerPatches {
         int n = switch (mat) {
             case STAR -> 5;
             case POPPY, AURORA, GLOW_BLUE, GLOW_PINK -> 4;
-            case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT -> 1;
+            case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT, LAMP_CLOSED, LAMP_OPEN -> 1;
             case SPIRAL -> 2;
             default -> 3;
         };
@@ -171,6 +174,7 @@ final class FlowerPatches {
                 case FROST -> frost(s, r);
                 case BELL -> bell(s, r, h);
                 case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT -> moondew(s, mat, r);
+                case LAMP_CLOSED, LAMP_OPEN -> lamp(s, mat == LAMP_OPEN, r);
                 case GLOW_BLUE -> glow(s, r, f, 0x3890F8, 0x50A8FF, 0xB8FCFF, 0x17407A);
                 case GLOW_PINK -> glow(s, r, f, 0xF468B2, 0xFF80CA, 0xFFE6FE, 0x7A2A58);
                 default -> spiral(s, r, h);
@@ -285,6 +289,28 @@ final class FlowerPatches {
                 s.ring(0x6A62B8, 0x433C8C, 5, 0.16F, h, 80, 0.0F, 0, false);
                 s.ring(0xA8A0DE, 0x7F76C8, 3, 0.13F, h, 86, 0.5F, 0, false);
             }
+        }
+    }
+
+    /**
+     * Labyrinth lamp bloom (#91 round 3, SR2's Waterworks glow bulbs; same look as its block model): a teal stem with a
+     * leaf pair, 0.60-0.72 tall; closed, a folded violet bud with a cyan tip; open, five wide lilac petals round a
+     * cyan-white heart. The bloom's own block light lights it, so the open heart shines.
+     */
+    private static void lamp(Sink s, boolean open, float r) {
+        float h = 0.52F + 0.12F * r;
+        s.stem(0x3F7A84, h, 4, s.spin);
+        s.stem(0x2E5A6E, h, 4, s.spin + (float) (Math.PI / 2.0));
+        s.leaves(0x4E8C8E, 2, 0.24F);
+        s.leaves(0x2E5A6E, 2, 0.17F);
+        if (open) {
+            s.ring(0xB894EC, 0x9A78E0, 5, 0.26F, h, 30, 0.0F, 0, true);    // wide petals, tips out
+            s.ring(0x6A48B8, 0x8662CC, 5, 0.14F, h + 0.01F, 58, 0.5F, 0, true);
+            s.ring(0x9CF6F4, 0xD8FFFC, 4, 0.07F, h + 0.02F, 72, 0.0F, 0, false);   // the glowing heart
+        } else {
+            s.ring(0x5238A0, 0x3E2A78, 5, 0.18F, h, 82, 0.0F, 0, false);   // folded bud
+            s.ring(0x8662CC, 0x6A48B8, 3, 0.15F, h, 86, 0.5F, 0, false);
+            s.ring(0x6FE2EA, 0x9CF6F4, 2, 0.04F, h + 0.15F, 85, 0.0F, 0, false);   // the cyan tip
         }
     }
 

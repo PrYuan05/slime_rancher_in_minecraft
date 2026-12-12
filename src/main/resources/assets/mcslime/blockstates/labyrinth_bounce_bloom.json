@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "fling=0,quarter=0": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_f0"
+    },
+    "fling=1,quarter=0": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_f1"
+    },
+    "fling=2,quarter=0": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_f2"
+    },
+    "fling=3,quarter=0": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_f3"
+    },
+    "fling=0,quarter=1": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=1,quarter=1": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=2,quarter=1": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=3,quarter=1": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=0,quarter=2": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=1,quarter=2": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=2,quarter=2": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=3,quarter=2": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=0,quarter=3": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=1,quarter=3": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=2,quarter=3": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    },
+    "fling=3,quarter=3": {
+      "model": "mcslime:block/labyrinth_bounce_bloom_part"
+    }
+  }
+}
