@@ -1,0 +1,189 @@
+{
+ "wall_pair_north_before": {
+  "near_n": 138,
+  "far_n": 40,
+  "near_lum": 156.65682517006803,
+  "far_lum": 119.7455206122449,
+  "drop": 0.23561887276696625,
+  "same_block": {
+   "mcslime:labyrinth_cream_brick": {
+    "near": 156.43051245380042,
+    "far": 121.85602658892128,
+    "drop": 0.22102136803451455,
+    "n": 127,
+    "f": 35
+   }
+  }
+ },
+ "wall_pair_north_after": {
+  "near_n": 138,
+  "far_n": 40,
+  "near_lum": 156.42441363501922,
+  "far_lum": 113.25189826530611,
+  "drop": 0.27599601856553124,
+  "same_block": {
+   "mcslime:labyrinth_cream_brick": {
+    "near": 156.17963168889605,
+    "far": 112.33163008746355,
+    "drop": 0.28075364967421657,
+    "n": 127,
+    "f": 35
+   }
+  }
+ },
+ "wall_pair_east_before": {
+  "near_n": 0,
+  "far_n": 97,
+  "same_block": {}
+ },
+ "wall_pair_east_after": {
+  "near_n": 0,
+  "far_n": 97,
+  "same_block": {}
+ },
+ "wall_pair_west_before": {
+  "near_n": 299,
+  "far_n": 54,
+  "near_lum": 159.84338402839396,
+  "far_lum": 119.17256447467877,
+  "drop": 0.25444168240638965,
+  "same_block": {
+   "mcslime:labyrinth_cream_brick": {
+    "near": 159.8562436789481,
+    "far": 118.17713045218086,
+    "drop": 0.2607287164239558,
+    "n": 298,
+    "f": 51
+   }
+  }
+ },
+ "wall_pair_west_after": {
+  "near_n": 299,
+  "far_n": 54,
+  "near_lum": 157.7893792505631,
+  "far_lum": 107.71418684807256,
+  "drop": 0.31735464478235365,
+  "same_block": {
+   "mcslime:labyrinth_cream_brick": {
+    "near": 157.80695345843034,
+    "far": 106.35470412164865,
+    "drop": 0.32604551453010144,
+    "n": 298,
+    "f": 51
+   }
+  }
+ },
+ "sr2_cloud_view_before": {
+  "near_n": 3,
+  "far_n": 387,
+  "near_lum": 113.05899863945577,
+  "far_lum": 107.09685251278805,
+  "drop": 0.05273482162778531,
+  "same_block": {
+   "mcslime:labyrinth_cream_brick": {
+    "near": 113.05899863945577,
+    "far": 109.67559895888789,
+    "drop": 0.029925965392259557,
+    "n": 3,
+    "f": 345
+   }
+  }
+ },
+ "sr2_cloud_view_after": {
+  "near_n": 3,
+  "far_n": 387,
+  "near_lum": 112.27774693877552,
+  "far_lum": 101.55739213204662,
+  "drop": 0.09548067269798943,
+  "same_block": {
+   "mcslime:labyrinth_cream_brick": {
+    "near": 112.27774693877552,
+    "far": 102.14071850931676,
+    "drop": 0.09028528542691938,
+    "n": 3,
+    "f": 345
+   }
+  }
+ },
+ "lamp_before": {
+  "lamp_n": 21,
+  "lamp_lum": 177.63919999999996,
+  "lamp_percentile": 0.7092359484777517,
+  "lamp_vs_walls_percentile": 0.8395261173936457
+ },
+ "high_y120_before_sky": [
+  197,
+  215,
+  233
+ ],
+ "low_y50_before_sky": [
+  193,
+  209,
+  225
+ ],
+ "lamp_after": {
+  "lamp_n": 125,
+  "lamp_lum": 189.28539999999998,
+  "lamp_percentile": 0.7472238485558158,
+  "lamp_vs_walls_percentile": 0.87599266951741
+ },
+ "high_y120_after_sky": [
+  196,
+  199,
+  233
+ ],
+ "low_y50_after_sky": [
+  180,
+  208,
+  232
+ ],
+ "sky_light_08_zone_core_hall_c3": {
+  "mean_abs_diff": 2.2343878600823044,
+  "sky_before": [
+   58,
+   52,
+   101
+  ],
+  "sky_after": [
+   66,
+   63,
+   107
+  ]
+ },
+ "sky_light_09_zone_lava_hub_c3": {
+  "mean_abs_diff": 0.5773508230452675,
+  "sky_before": null,
+  "sky_after": null
+ },
+ "sky_light_10_zone_water_hub_c3": {
+  "mean_abs_diff": 0.20896862139917696,
+  "sky_before": null,
+  "sky_after": null
+ },
+ "sky_light_11_zone_dream_central_c3": {
+  "mean_abs_diff": 0.363994341563786,
+  "sky_before": [
+   220,
+   155,
+   199
+  ],
+  "sky_after": [
+   220,
+   155,
+   199
+  ]
+ },
+ "sky_light_12_zone_terrarium_outside_c3": {
+  "mean_abs_diff": 0.34069958847736626,
+  "sky_before": [
+   143,
+   167,
+   180
+  ],
+  "sky_after": [
+   143,
+   167,
+   179
+  ]
+ }
+}
