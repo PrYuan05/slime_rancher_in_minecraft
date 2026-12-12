@@ -120,6 +120,8 @@ public final class LabyrinthLayout {
         CAVE_ROCK, CAVE_ROCK_LIGHT, GLOW_F, GLOW_C,
         // L6: set gold spilt over the floors and arches round the Sky's Shadow doors (8:14), and its brighter pools
         GOLD_FLOW, GOLD_GLOW,
+        // L6: the ring wall's copper bands and tower rings (LOOK_SPEC 0)
+        COPPER,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -450,6 +452,7 @@ public final class LabyrinthLayout {
         placeWarps();
         skyFragments();
         vegetation();
+        skyWall();
         resolveAnchors();
     }
 
@@ -1592,11 +1595,7 @@ public final class LabyrinthLayout {
         landing("sky_portal_landing", S, lx, lz, 6, F, SIDE_E);
         add(lx - 2, F, lz - 2, lx + 2, F, lz + 2, (x, y, z) -> Math.max(Math.abs(x - lx), Math.abs(z - lz)) <= 1 ? Mat.QUARTZ : Mat.CALCITE);
         add(-14, F + 1, lz - 4, -14, F + 1, lz + 4, (x, y, z) -> Mat.AIR);
-        // white towers (8:17, 10:06) and two big broken arches over the clouds, between the bridges
-        tower(48, 82, -42, 4, 28, false);
-        tower(-94, 78, -20, 4, 24, true);
-        tower(-72, 84, 86, 5, 30, false);
-        tower(124, 80, 100, 4, 22, true);
+        // two big broken arches over the clouds, between the bridges (the towers now stand in the ring wall)
         fragment(62, 96, -10, 7, true);
         fragment(-40, 96, 62, 6, true);
     }
@@ -1715,7 +1714,8 @@ public final class LabyrinthLayout {
             if (r > rr) return null;
             double d = h <= 4 ? av : Math.hypot(v, h - 4);
             if (d <= 2.5) return Mat.AIR;
-            boolean coat = layer == 0 && hash(v + 3 * u, h, f.x(u, 0) + 7 * f.z(u, 0)) < (d <= 4.6 ? 0.34 : 0.14) + 0.04 * Math.max(0, 4 - h);
+            // set gold in runs from the floor up the arch, thinning out with height
+            boolean coat = layer == 0 && noise2((v + 40) / 2.2, (h + 3 * u) / 2.2, f.x(u, 0) + 7 * f.z(u, 0)) > 0.42 + 0.06 * h;
             if (d <= 4.6) return coat ? Mat.GOLD_FLOW : Mat.CAVE_ROCK;
             if (d <= 5.6) return coat ? Mat.GOLD_FLOW : Mat.QUARTZ;
             if (r > rr - 1) return p.trim();
@@ -1728,10 +1728,10 @@ public final class LabyrinthLayout {
         int seed = f.x(u, 0) * 31 + f.z(u, 0);
         local(f, u - 9, u + 7, -3, 3, H, H, (uu, v, y) -> {
             int du = uu - u;
-            double reach = 3.0 + 2.6 * hash(Math.floorDiv(du, 2), Math.floorDiv(v, 2), seed) + (du >= 0 && du <= 1 ? 2.0 : 0.0);
-            double r = Math.hypot((du < 0 ? du + 0.5 : du - 1.5) * 0.75, v * 1.1);
+            double r = Math.hypot((du < 0 ? du + 0.5 : du - 1.5) * 0.7, v * 1.15);
+            double reach = 2.4 + 3.2 * noise2((du + 20) / 2.6, (v + 20) / 2.6, seed) + (du >= 0 && du <= 1 ? 2.0 : 0.0);
             if (r > reach) return null;
-            return r < reach - 1.6 && hash(du, v, seed + 1) < 0.3 ? Mat.GOLD_GLOW : Mat.GOLD_FLOW;
+            return r < 1.6 && noise2(du / 1.7, v / 1.7, seed + 1) > 0.55 ? Mat.GOLD_GLOW : Mat.GOLD_FLOW;
         });
         // the door: every cell of the 5 x 6 picture, its columns running along the frame's +x or +z
         Dir axis = f.alongV(1);
@@ -1743,50 +1743,224 @@ public final class LabyrinthLayout {
         }
     }
 
+    // ------------------------------------------------------------------ L6: the Impossible Sky's ring wall
+
+    /** The ring wall's centre line (spec LOOK_SPEC 0): a rectangle 6 blocks outside the Sky's body. */
+    static final int WALL_W = LabyrinthZone.SKY.x0 - 6, WALL_E = LabyrinthZone.SKY.x1 + 22,   // east: out past the four-pipe building (x 144-158)
+            WALL_N = LabyrinthZone.SKY.z0 - 6, WALL_S = LabyrinthZone.SKY.z1 + 6;
+    /** The ring wall's foot (in the clouds) and its top course. */
+    static final int WALL_FOOT = 34, WALL_TOP = 124;   // nothing solid below 34: a fall must end in the clouds
+    /** Where the ring wall opened over a walkway: "side:t@deck", for the tests. */
+    final List<String> wallOpenings = new ArrayList<>();
+    /** Lower arcade (3 x 5 round-arched windows, every 5) and upper arcade (1 x 3 slits, every 3): their sills. */
+    static final int ARCADE_LOW = 86, ARCADE_HIGH = 100;
+
     /**
-     * A white round tower on a floating rock of its own (8:17, 10:06): smooth quartz with cream-brick bands, arched
-     * windows into its hollow core, a corbelled crown with merlons, or a broken top. Listed with the fragments (flag
-     * 1, so the arch kit adds no pillar) so the drifting ruins keep clear of it.
+     * Encloses the Impossible Sky (LOOK_SPEC 0, frames #7, #22-24): a closed wall 3 thick round the zone, from the
+     * clouds up to y {@link #WALL_TOP}, of cream courses with a copper band every 7, its inner face a two-tier arcade
+     * (round-arched windows 3 x 5 recessed into blue glass, and a row of slits above), ivy hanging from its top in
+     * strips over about a quarter of it, merlons on top and round copper-ringed towers 9 across every 30-odd blocks.
+     * Built last of the Sky: wherever a walkway already crosses the line, the wall opens over it in a round arch.
      */
-    private void tower(int cx, int by, int cz, int R, int H, boolean broken) {
-        int Rr = R + 3;
-        fragments.add(new int[]{cx, by, cz, Rr, 1});
-        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
-        double a0 = hash(cx, by, cz) * 360;
-        add(cx - Rr - 2, by - (int) (Rr * 1.8) - 2, cz - Rr - 2, cx + Rr + 2, by + H + 2, cz + Rr + 2, (x, y, z) -> {
-            int dx = x - cx, dz = z - cz, h = y - by;
-            double rr = Math.sqrt(dx * dx + dz * dz);
-            if (h <= 0) {
-                double depth = -h;
-                double allowed = Rr * Math.pow(Math.max(0, 1 - depth / (Rr * 1.8)), 0.75) + 1.4 * (noise2(x / 4.0, z / 4.0 + y / 3.0, 41) - 0.5);
-                if (h == 0) allowed = Math.max(allowed, Rr - 0.5);
-                if (rr > allowed) return null;
-                if (h == 0) return rr < R + 1.5 ? Mat.BRICK : hash(x, 0, z) < 0.45 ? p.ground() : p.trim();
-                if (depth > Rr * 1.8 - 1.5) return p.light();
-                return depth < 2 ? p.wall() : p.wallBack();
+    private void skyWall() {
+        // every side: {fixed coordinate, from, to, inward step, along x?}
+        int[][] sides = {{WALL_N, WALL_W, WALL_E, 1, 1}, {WALL_S, WALL_W, WALL_E, -1, 1},
+                {WALL_W, WALL_N, WALL_S, 1, 0}, {WALL_E, WALL_N, WALL_S, -1, 0}};
+        Sampler sc = new Sampler(this);
+        for (int[] sd : sides) {
+            int fixed = sd[0], a0 = sd[1], a1 = sd[2], in = sd[3];
+            boolean alongX = sd[4] == 1;
+            // walkways crossing the line: the deck height over each column (-1: none) - the highest surface on the
+            // line that a person could also stand on four blocks either side (so not a ruin's ledge, nor the
+            // shelves under a bridge)
+            int n = a1 - a0 + 1;
+            int[] deck = new int[n];
+            java.util.Arrays.fill(deck, -1);
+            for (int t = a0; t <= a1; t++) {
+                int x = alongX ? t : fixed, z = alongX ? fixed : t;
+                for (int y = 118; y >= 55 && deck[t - a0] < 0; y--) {
+                    if (!standable(sc, x, y, z)) continue;
+                    boolean both = true;
+                    for (int side : new int[]{-4, 4}) {
+                        int sx = alongX ? t : fixed + side * in, sz = alongX ? fixed + side * in : t;
+                        boolean found = false;
+                        for (int yy = y - 2; yy <= y + 2 && !found; yy++) found = standable(sc, sx, yy, sz);
+                        both &= found;
+                    }
+                    if (both) deck[t - a0] = y;
+                }
             }
-            if (rr > R + 1.3) return null;
-            boolean shell = rr > R - 1 && rr <= R + 0.5;
-            double a = angle(dx, dz);
-            if (h == 1) return Mat.BRICK;
-            if (h == 2 && !shell) return rr > R + 0.5 ? Mat.PSLAB : null;
-            if (broken) {
-                int top = H - (int) Math.round(8 * (0.5 + 0.5 * Math.cos(Math.toRadians(a - a0))) + 2 * hash(x, 3, z));
-                if (h > top || !shell) return null;
+            for (int i = 0; i < n; i++) if (deck[i] >= 0 && (i == 0 || deck[i - 1] < 0)) wallOpenings.add(fixed + ":" + (a0 + i) + "@" + deck[i]);
+            // widen each crossing by 2 either side, keeping the lowest deck of the span
+            int[] gate = new int[n];
+            java.util.Arrays.fill(gate, -1);
+            for (int i = 0; i < n; i++) {
+                if (deck[i] < 0) continue;
+                for (int j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++)
+                    gate[j] = gate[j] < 0 ? deck[i] : Math.min(gate[j], deck[i]);
+            }
+            // each opening's span, for its round top
+            int[] gs = new int[n], ge = new int[n];
+            for (int i = 0; i < n; i++) {
+                if (gate[i] < 0) continue;
+                int s = i;
+                while (s > 0 && gate[s - 1] >= 0) s--;
+                int e = i;
+                while (e < n - 1 && gate[e + 1] >= 0) e++;
+                gs[i] = s; ge[i] = e;
+            }
+            final int[] g = gate, gS = gs, gE = ge;
+            WallFace face = (t, k, y) -> {
+                int i = t - a0;
+                if (g[i] < 0) return null;
+                int D = g[i];
+                // a round-topped opening: 7 high in the middle, stepping down to 5 at its sides
+                int edge = Math.min(i - gS[i], gE[i] - i);
+                int top = D + (edge == 0 ? 5 : edge == 1 ? 6 : 7);
+                if (y > D && y <= top) return Mat.AIR;
+                if (y == D) return Mat.QUARTZ;
+                if (y == top + 1) return Mat.COPPER;   // a copper arch over it
+                return null;
+            };
+            if (alongX) {
+                int z0 = fixed - 1, z1 = fixed + 1;
+                add(a0, WALL_FOOT, Math.min(z0, z1), a1, WALL_TOP + 1, Math.max(z0, z1),
+                        (x, y, z) -> wallCell(x, (z - fixed) * in + 1, y, face, x - a0));
+                // ivy, one block in front of the inner face, hanging from the top
+                add(a0, ARCADE_LOW - 4, fixed + 2 * in, a1, WALL_TOP - 1, fixed + 2 * in, (x, y, z) -> ivy(x, y, x - a0, g, in > 0 ? Mat.VINE_N : Mat.VINE_S));
             } else {
-                if (h == H) return Mat.BRICK;
-                if (h == H + 1) return rr > R + 0.3 && Math.floorMod((int) (a / 20), 2) == 0 ? Mat.QUARTZ : null;
-                if (h == H - 1 && rr > R + 0.5) return Mat.PSLAB_TOP;
-                if (!shell) return null;
+                int x0 = fixed - 1, x1 = fixed + 1;
+                add(Math.min(x0, x1), WALL_FOOT, a0, Math.max(x0, x1), WALL_TOP + 1, a1,
+                        (x, y, z) -> wallCell(z, (x - fixed) * in + 1, y, face, z - a0));
+                add(fixed + 2 * in, ARCADE_LOW - 4, a0, fixed + 2 * in, WALL_TOP - 1, a1, (x, y, z) -> ivy(z, y, z - a0, g, in > 0 ? Mat.VINE_W : Mat.VINE_E));
             }
-            if (rr > R + 0.5) return null;
-            int band = Math.floorMod(h, 7);
-            if (band == 0) return Mat.PALE;
-            double slot = nearestSlot(a, a0, 90);
-            double lat = lateral(R, a, slot);
-            if ((band == 3 || band == 4) && lat < 0.9) return null;
-            if (band == 5 && lat < 0.45) return null;
-            return Mat.QUARTZ;
+            // round towers: the corners and every 30-odd blocks, not over an opening
+            int towers = Math.max(1, Math.round((a1 - a0) / 34.0f));
+            for (int i = 0; i <= towers; i++) {
+                int t = a0 + Math.round(i * (a1 - a0) / (float) towers);
+                boolean clear = true;
+                for (int j = Math.max(0, t - a0 - 8); j <= Math.min(n - 1, t - a0 + 8); j++) clear &= gate[j] < 0;
+                // nor where it would swallow something already built just inside the wall (the Terrarium's projectors)
+                for (int lat = -5; lat <= 5 && clear; lat++) for (int off = 2; off <= 5 && clear; off++) {
+                    int x = alongX ? t + lat : fixed + off * in, z = alongX ? fixed + off * in : t + lat;
+                    for (int y = 55; y <= 118 && clear; y++) {
+                        Mat m = sc.at(x, y, z);
+                        clear = m == null || m.plant() || m == Mat.CLOUD;
+                    }
+                }
+                if (!clear) continue;
+                if (alongX) wallTower(t, fixed, in, true);
+                else if (i > 0 && i < towers) wallTower(fixed, t, in, false);   // the corners came with the long sides
+            }
+        }
+        // plants the vegetation pass laid where the wall now stands would hang in it or in the air
+        for (List<int[]> list : overlay.values()) list.removeIf(e -> {
+            boolean gone = inWallBand(e[0], e[2]);
+            if (gone) overlayAt.remove(posKey(e[0], e[1], e[2]));
+            return gone;
+        });
+    }
+
+    /**
+     * The zone whose blocks a column is built in: the ring wall and the strip inside it belong to the Impossible Sky
+     * (its cream courses), even where LabyrinthZone.at gives the strip to the nearest neighbouring zone. A
+     * neighbour's own body keeps its own blocks.
+     */
+    public static LabyrinthZone blockZone(int x, int z) {
+        LabyrinthZone zn = LabyrinthZone.at(x, z);
+        if (zn == LabyrinthZone.SKY || zn.contains(x, z)) return zn;
+        return x >= WALL_W - 5 && x <= WALL_E + 5 && z >= WALL_N - 5 && z <= WALL_S + 5 ? LabyrinthZone.SKY : zn;
+    }
+
+    /** Within 5 of the ring wall's line (its towers reach that far), where no plant laid earlier may stay. */
+    static boolean inWallBand(int x, int z) {
+        boolean xs = x >= WALL_W - 5 && x <= WALL_E + 5, zs = z >= WALL_N - 5 && z <= WALL_S + 5;
+        return (xs && (Math.abs(z - WALL_N) <= 5 || Math.abs(z - WALL_S) <= 5))
+                || (zs && (Math.abs(x - WALL_W) <= 5 || Math.abs(x - WALL_E) <= 5));
+    }
+
+    /** A solid block (not a plant or cloud) with three blocks of air or plants over it. */
+    private static boolean standable(Sampler sc, int x, int y, int z) {
+        Mat m = sc.at(x, y, z);
+        if (m == null || m.plant() || m == Mat.CLOUD) return false;
+        for (int dy = 1; dy <= 3; dy++) {
+            Mat up = sc.at(x, y + dy, z);
+            if (up != null && !up.plant()) return false;
+        }
+        return true;
+    }
+
+    @FunctionalInterface
+    private interface WallFace { Mat at(int t, int k, int y); }
+
+    /**
+     * One cell of the ring wall: {@code t} along it, {@code k} 2 the inner face, 1 the core, 0 the outer face, at
+     * height {@code y}. {@code face} cuts the openings over walkways.
+     */
+    private Mat wallCell(int t, int k, int y, WallFace face, int i) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        Mat open = face.at(t, k, y);
+        if (open != null) return open;
+        int h = y - WALL_FOOT;
+        if (y == WALL_TOP + 1) return k != 1 && Math.floorMod(t, 3) == 0 ? p.trim() : null;   // merlons on both edges
+        if (y == WALL_TOP) return p.trim();
+        if (k == 2) {
+            int w = Math.floorMod(t, 5);
+            int r = y - ARCADE_LOW;
+            if (r >= 0 && r <= 4 && w >= 1 && w <= 3 && !(r == 4 && w != 2)) return Mat.AIR;   // lower arcade recess
+            if (r == -1 && w >= 1 && w <= 3) return Mat.PSLAB;                                 // its sills
+            int r2 = y - ARCADE_HIGH;
+            if (r2 >= 0 && r2 <= 2 && Math.floorMod(t, 3) == 1) return Mat.AIR;                // upper slits
+        }
+        if (k == 1) {
+            int w = Math.floorMod(t, 5), r = y - ARCADE_LOW;
+            if (r >= 0 && r <= 4 && w >= 1 && w <= 3 && !(r == 4 && w != 2)) return Mat.GLASS_BLUE;
+            int r2 = y - ARCADE_HIGH;
+            if (r2 >= 0 && r2 <= 2 && Math.floorMod(t, 3) == 1) return Mat.GLASS_BLUE;
+        }
+        if (h % 7 == 0 && k != 1) return Mat.COPPER;
+        if (y == ARCADE_LOW + 5 || y == ARCADE_HIGH + 3) return p.trim();   // the arcades' cornices
+        return k == 1 ? p.wallBack() : p.wall();
+    }
+
+    /** Ivy strips hanging from the top of the wall's inner face over about a quarter of it, 3-14 long. */
+    private Mat ivy(int t, int y, int i, int[] gate, Mat vine) {
+        if (gate[i] >= 0) return null;
+        double hs = hash(t, 17, vine.ordinal());
+        if (hs > 0.26) return null;
+        int len = 3 + (int) (hash(t, 18, vine.ordinal()) * 12);
+        if (y < WALL_TOP - len) return null;
+        // not over the lower arcade's recesses (nothing to cling to)
+        int w = Math.floorMod(t, 5), r = y - ARCADE_LOW;
+        if (r >= 0 && r <= 4 && w >= 1 && w <= 3) return null;
+        if (y - ARCADE_HIGH >= 0 && y - ARCADE_HIGH <= 2 && Math.floorMod(t, 3) == 1) return null;
+        return vine;
+    }
+
+    /**
+     * A round tower 9 across standing in the ring wall at (cx, cz) (LOOK_SPEC 0, #7): cream with a copper ring every
+     * 7, arched slits facing in, a copper band under its cap and a pale dome on top.
+     */
+    private void wallTower(int cx, int cz, int in, boolean alongX) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        double R = 4.5;
+        int capY = WALL_TOP + 6;
+        add(cx - 5, WALL_FOOT, cz - 5, cx + 5, capY + 5, cz + 5, (x, y, z) -> {
+            double dx = x - cx, dz = z - cz, r = Math.sqrt(dx * dx + dz * dz);
+            if (y > capY) {
+                double dome = Math.sqrt(Math.max(0, R * R - Math.pow(y - capY, 2) * 1.3));
+                return r <= dome ? (y == capY + 1 ? Mat.COPPER : Mat.QUARTZ) : null;
+            }
+            if (r > R) return null;
+            if (y == capY) return r > R - 1.2 ? Mat.COPPER : p.trim();
+            if (y == capY - 1) return r > R - 1.2 ? p.trim() : p.wallBack();
+            boolean inward = (alongX ? dz * in : dx * in) > 2.5 && Math.abs(alongX ? dx : dz) < 0.7;
+            if (inward && r > R - 1.2) {
+                int ry = y - ARCADE_LOW;
+                if ((ry >= 0 && ry <= 3) || (y - ARCADE_HIGH >= 0 && y - ARCADE_HIGH <= 2)) return Mat.GLASS_BLUE;
+            }
+            if ((y - WALL_FOOT) % 7 == 3 && r > R - 1.2) return Mat.COPPER;
+            return r > R - 1.2 ? p.wall() : p.wallBack();
         });
     }
 

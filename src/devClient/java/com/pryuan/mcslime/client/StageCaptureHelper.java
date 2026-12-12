@@ -6570,6 +6570,17 @@ public final class StageCaptureHelper {
                         + " {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b}");
             });
         }
+        // round 3 (LOOK_SPEC 0): the ring wall from inside, an arched opening over a bridge, a tower and the whole ring
+        shots.add(lookAt(10.5, 92, -70.5, -10, 100, -116));
+        names.add("l6_wall_inner_north");
+        shots.add(lookAt(-3.5, 83.6, -98.5, -3.5, 85, -116));
+        names.add("l6_wall_opening_north");
+        shots.add(lookAt(118.5, 96, 30.5, 162, 102, 10));
+        names.add("l6_wall_east");
+        shots.add(lookAt(-98.5, 98, -88.5, -126, 112, -116));
+        names.add("l6_wall_corner_tower");
+        shots.add(lookAt(10.5, 185, 128.5, 10, 85, -20));   // from inside the Sky, so its own light-blue sky
+        names.add("l6_wall_ring");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

@@ -753,6 +753,31 @@ class LabyrinthLayoutTest {
         assertTrue(reached(reachLava, new int[]{l[0], l[1] + 1, l[2]}), "the Grey Labyrinth Portal's landing is not on the network");
     }
 
+    /** LOOK_SPEC 0: the Impossible Sky is closed in by its ring wall, opened only where a walkway runs through. */
+    @Test
+    void theSkyIsWalledIn() {
+        int openings = 0;
+        for (int side = 0; side < 4; side++) {
+            boolean alongX = side < 2;
+            int fixed = side == 0 ? LabyrinthLayout.WALL_N : side == 1 ? LabyrinthLayout.WALL_S : side == 2 ? LabyrinthLayout.WALL_W : LabyrinthLayout.WALL_E;
+            int a0 = alongX ? LabyrinthLayout.WALL_W : LabyrinthLayout.WALL_N, a1 = alongX ? LabyrinthLayout.WALL_E : LabyrinthLayout.WALL_S;
+            boolean wasOpen = false;
+            for (int t = a0; t <= a1; t++) {
+                int x = alongX ? t : fixed, z = alongX ? fixed : t;
+                assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP, z), "the wall's top course is broken at " + x + "," + z);
+                assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP - 12, z), "the wall is open high up at " + x + "," + z);
+                // an opening: air a person can walk through at some height of the walkway band
+                boolean open = false;
+                for (int y = 60; y <= 112 && !open; y++)
+                    open = s.at(x, y, z) != null && s.at(x, y + 1, z) == null && s.at(x, y + 2, z) == null;
+                if (open && !wasOpen) openings++;
+                wasOpen = open;
+            }
+        }
+        assertTrue(openings >= 4, "the wall should open where the bridges to the other zones run through: " + openings + " " + layout.wallOpenings);
+        assertTrue(openings <= 12, "the wall has gaps nothing runs through: " + openings);
+    }
+
     // ------------------------------------------------------------------ preview
 
     /** Not an assertion: writes the top-down plan (zones outlined, routes, entries) to build/labyrinth_preview. */

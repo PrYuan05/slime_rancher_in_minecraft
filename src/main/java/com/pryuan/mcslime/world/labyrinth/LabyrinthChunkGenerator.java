@@ -186,6 +186,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // L6: set gold spilt from the Sky's Shadow doors, and its brighter pools
         m.put(Mat.GOLD_FLOW, Blocks.DYED_TERRACOTTA.orange().defaultBlockState());
         m.put(Mat.GOLD_GLOW, Blocks.HONEYCOMB_BLOCK.defaultBlockState());
+        m.put(Mat.COPPER, Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
         m.put(Mat.VINE_N, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
         m.put(Mat.VINE_E, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true));
@@ -382,7 +383,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int bx = cp.x() << 4, bz = cp.z() << 4;
         LabyrinthZone[] zones = new LabyrinthZone[256];
-        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) zones[lx + 16 * lz] = LabyrinthZone.at(bx + lx, bz + lz);
+        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) zones[lx + 16 * lz] = LabyrinthLayout.blockZone(bx + lx, bz + lz);
         BlockState coralFloor = McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState();
         for (int y = 0; y < GEN_DEPTH; y++) {
             for (int lz = 0; lz < 16; lz++) {
@@ -518,7 +519,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         Mat[] col = LabyrinthLayout.get().column(x, z);
         for (int y = GEN_DEPTH - 1; y >= 0; y--) {
-            if (col[y] != null && type.isOpaque().test(state(col[y], LabyrinthZone.at(x, z)))) return y + 1;
+            if (col[y] != null && type.isOpaque().test(state(col[y], LabyrinthLayout.blockZone(x, z)))) return y + 1;
         }
         return MIN_Y;
     }
@@ -527,7 +528,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         Mat[] col = LabyrinthLayout.get().column(x, z);
         BlockState[] states = new BlockState[GEN_DEPTH];
-        LabyrinthZone zn = LabyrinthZone.at(x, z);
+        LabyrinthZone zn = LabyrinthLayout.blockZone(x, z);
         for (int y = 0; y < GEN_DEPTH; y++) states[y] = col[y] == null ? Blocks.AIR.defaultBlockState() : state(col[y], zn);
         return new NoiseColumn(MIN_Y, states);
     }

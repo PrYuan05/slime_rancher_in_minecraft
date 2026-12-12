@@ -23,6 +23,16 @@ ROUND2 = [(0, "Shadow 門（日月，30）正面", "l6_door_front_sun"), (0, "Sh
           (0, "Shadow 門（南，25）正面", "l6_door_front_south"), (0, "Shadow 門（西，40）正面", "l6_door_front_west"),
           (None, "Twin 雕像與村民（人的高度）", "l6_statue_scale")]
 
+# round 3 (LOOK_SPEC 0): the ring wall, against the peer's frames from the 43:25 walkthrough (sr2_labyrinth_walls_ref.jpg:
+# 4 x 6 tiles of 800 x 450, numbered #1.. left to right)
+WALL_REF = os.path.join(HERE, "sr2_labyrinth_walls_ref.jpg")
+ROUND3 = [(6, "內側高牆：奶油石層、銅帶、雙層拱窗、常春藤（SR2 #7）", "l6_wall_inner_north"),
+          (13, "橋穿過高牆的圓拱開口（SR2 #14）", "l6_wall_opening_north"),
+          (8, "高牆圍出的區域（SR2 #9）", "l6_wall_east"),
+          (17, "銅環圓塔（SR2 #18）", "l6_wall_corner_tower"),
+          (22, "整圈高牆與淺藍天空（SR2 #23）", "l6_wall_ring"),
+          (23, "整區俯視（東南）（SR2 #24）", "l6_overview_se")]
+
 
 def font(size):
     for f in ("C:/Windows/Fonts/msjh.ttc", "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/arial.ttf"):
@@ -79,6 +89,16 @@ def main():
                 sr2 = ref.crop((x0 + 2, 290, x0 + 425, 528)).resize((W, H), Image.LANCZOS)
             rows.append((label, [sr2, shot(b2, name), shot(a2, name)]))
         sheet(rows, ["SR2", "改之前（#94 第一版）", "改之後"], os.path.join(HERE, "sheet_round2.jpg"))
+    if len(sys.argv) > 5:
+        # ... <before_round3> <after_round3>
+        b3, a3 = sys.argv[5], sys.argv[6]
+        wref = Image.open(WALL_REF).convert("RGB")
+        rows = []
+        for k, label, name in ROUND3:
+            x0, y0 = (k % 4) * 800, (k // 4) * 450
+            sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b3, name), shot(a3, name)]))
+        sheet(rows, ["SR2", "改之前（沒有高牆）", "改之後"], os.path.join(HERE, "sheet_round3.jpg"))
 
 
 if __name__ == "__main__":
