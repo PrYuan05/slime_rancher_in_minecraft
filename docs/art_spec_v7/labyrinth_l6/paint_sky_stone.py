@@ -17,7 +17,7 @@
 方塊（全部 mcslime:labyrinth_sky_*）：
 - ashlar（大方石）、coursing（細層）、smooth（平滑大石板）＋ 各自的 slab / stairs / wall
 - cornice（簷口，側面線腳，頂底是平滑面）、pilaster（壁柱，可轉向）、voussoir（拱石，可轉向：柱軸＝拱圈走的方向）、
-  keystone（拱心石）、copper_band（淡銅帶）
+  keystone（拱心石）、copper_band（淡銅帶）、arch（弧形拱肩，見 paint_sky_stone_arch.py）
 - 整塊的 ashlar／coursing／smooth／copper_band 是「連接＋隨機」：128 px 大圖 8×8 格、4 組，見 paint_sky_stone_ctm.py；
   這裡的 16 px 單張給物品圖示、粒子與半磚／階梯／牆。擺法見 SKY_STONE_PLACEMENT.md。
 
@@ -332,31 +332,44 @@ def keystone():
     return cv
 
 
-def copper_band():
-    """淡玫瑰銅帶：上下兩道銅唇、中間的銅板有一條直縫、四顆鉚釘，鉚釘下有一點銅綠。"""
-    cv = Canvas(COPPER + VERDI, fill=3)
-    f, g = wave(151, 8), wave(152, 2)
-    for x in range(16):
-        for y in range(3, 13):
-            v = 0.5 * f(x, y) + 0.5 * g(x, y)
-            cv.set(x, y, 2 if v < 0.36 else 4 if v > 0.64 else 3)
-        cv.set(x, 0, 5)
-        cv.set(x, 1, 4)
-        cv.set(x, 2, 1)
-        cv.set(x, 13, 2)
-        cv.set(x, 14, 3)
-        cv.set(x, 15, 0)
+# 淡銅帶（2026-12-13 審查：原本像橘粉雜點，改成 SR2 那種平滑金屬帶）：本體只用 3 個很近的中間調（ΔV≈0.025）
+# 做橫向拉絲，上緣一道亮線、下緣一道陰影線；不再有斑點、鉚釘、銅綠。
+BAND = [hsv(350, .32, .55), hsv(356, .30, .63), hsv(4, .27, .715), hsv(7, .26, .74), hsv(10, .25, .765),
+        hsv(16, .21, .85), hsv(24, .15, .92)]
+
+
+def band_rows(rnd, width, seams=(), shift=0):
+    """銅帶一條（16 列）的色階索引：rows[y][x]。拉絲：相鄰兩列交替 3／4，偶爾一段 4~12 px 的 2 或 4。"""
+    rows = [[3] * width for _ in range(16)]
+    for x in range(width):
+        rows[0][x], rows[1][x], rows[2][x] = 6, 5, 4          # 上緣亮線
+        rows[13][x], rows[14][x], rows[15][x] = 2, 1, 0       # 下緣陰影線
     for y in range(3, 13):
-        cv.set(7, y, 1)
-        cv.set(8, y, 4)
-        cv.set(0, y, 4)                      # 銅板左緣受光、右緣背光（一格一片）
-        cv.set(15, y, 2)
-    for rx in (3, 12):
-        for ry in (4, 10):
-            cv.set(rx, ry, 5)
-            cv.set(rx, ry + 1, 1)
-    for x, y, v in ((3, 6, 7), (3, 7, 6), (12, 6, 7), (12, 7, 6)):      # 鉚釘下一道淡銅綠
-        cv.set(x, y, v)
+        base_v = 3 if (y + shift) % 2 else 4
+        x = 0
+        row = rows[y]
+        for i in range(width):
+            row[i] = base_v
+        while x < width:
+            run = rnd.randint(4, 12)
+            if rnd.random() < 0.35:
+                v = 2 if base_v == 3 else 3 if rnd.random() < 0.5 else 2
+                for i in range(x, min(width, x + run)):
+                    row[i] = v
+            x += run + rnd.randint(3, 10)
+    for sx in seams:                                            # 銅板接縫：一道暗線＋右邊一道受光
+        for y in range(3, 13):
+            rows[y][sx % width] = 1
+            rows[y][(sx + 1) % width] = 5
+    return rows
+
+
+def copper_band():
+    cv = Canvas(BAND, fill=3)
+    rows = band_rows(random.Random(151), 16, seams=(7,))
+    for y in range(16):
+        for x in range(16):
+            cv.set(x, y, rows[y][x])
     return cv
 
 
@@ -578,6 +591,10 @@ def main():
     import paint_sky_stone_ctm as ctm_mod
     imgs = {n: cv.image() for n, cv in TEXTURES.items()}
     ctm_sets, ctm_tex, ctm_files = ctm_mod.build()
+    import paint_sky_stone_arch as arch_mod
+    arch_tex, arch_files = arch_mod.build()
+    ctm_tex.update({k: v.image() for k, v in arch_tex.items()})
+    ctm_files.update(arch_files)
     preview(imgs, ctm_sets)
     for n, im in {**imgs, **ctm_tex}.items():
         write_png(TEX / f'{P}{n}.png', im)

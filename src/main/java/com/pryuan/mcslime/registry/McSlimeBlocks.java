@@ -747,6 +747,10 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.RotatedPillarBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
     public static final DeferredBlock<Block> LABYRINTH_SKY_KEYSTONE = BLOCKS.registerSimpleBlock("labyrinth_sky_keystone",
             p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    /** Curved arch shoulder (quarter circle cut): turns a square opening into a round inverted U. See ArchStoneBlock. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.ArchStoneBlock> LABYRINTH_SKY_ARCH = BLOCKS.registerBlock("labyrinth_sky_arch",
+            p -> new com.pryuan.mcslime.block.ArchStoneBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<Block> LABYRINTH_SKY_COPPER_BAND = BLOCKS.registerSimpleBlock("labyrinth_sky_copper_band",
             p -> p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
     /** quartz_bricks skeleton, the Dream Land ruins (9:35). */

@@ -9543,22 +9543,39 @@ public final class StageCaptureHelper {
                 for (int px : new int[]{-10, 0, 10}) for (int r = 2; r < 10; r++) {
                     if (r != 7) lv.setBlock(new BlockPos(px, g + r, z0 + 1), b.apply("pilaster"), 2);
                 }
-                for (int cx : new int[]{-5, 5}) {       // 盲拱：半徑 3，拱腳在第 2~4 列，拱心在第 8 列
-                    int cy = 5;
-                    for (int dx = -3; dx <= 3; dx++) for (int r = 2; r <= 8; r++) {
-                        int dy = r - cy;
-                        BlockPos wp = new BlockPos(cx + dx, g + r, z0);
-                        boolean ring, inside;
-                        if (dy < 0) { ring = Math.abs(dx) == 3; inside = Math.abs(dx) < 3; }
-                        else { double d = Math.hypot(dx, dy); ring = Math.abs(d - 3) < 0.5; inside = d < 2.5; }
-                        if (ring) {
-                            if (dx == 0) lv.setBlock(wp, b.apply("keystone"), 2);
-                            else lv.setBlock(wp, b.apply("voussoir").setValue(AX, Math.abs(dx) > dy
-                                    ? net.minecraft.core.Direction.Axis.Y : net.minecraft.core.Direction.Axis.X), 2);
-                        } else if (inside) {
+                // 拱（地形照抄的樣板）：左邊 5 格寬的盲拱（開口內退一格放 smooth），右邊 3 格寬的穿透拱。
+                // 開口從第 2 列起；拱腳兩側 voussoir axis=y；弧形肩 labyrinth_sky_arch（facing 指向開口）；
+                // 上面一列 keystone 在正中、其餘 voussoir axis=x。
+                var ARCH = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_SKY_ARCH.get().defaultBlockState();
+                var AF = com.pryuan.mcslime.block.ArchStoneBlock.FACING;
+                var AP = com.pryuan.mcslime.block.ArchStoneBlock.PART;
+                var E = net.minecraft.core.Direction.EAST;
+                var Wd = net.minecraft.core.Direction.WEST;
+                for (int[] spec : new int[][]{{-5, 5, 1}, {5, 3, 0}}) {      // {中心 x, 寬, 盲拱?}
+                    int cx = spec[0], half = spec[1] / 2;
+                    boolean blind = spec[2] == 1;
+                    int top = 4;                                           // 開口最上一列（弧形肩那一列）
+                    for (int r = 2; r <= top; r++) {
+                        lv.setBlock(new BlockPos(cx - half - 1, g + r, z0), b.apply("voussoir"), 2);
+                        lv.setBlock(new BlockPos(cx + half + 1, g + r, z0), b.apply("voussoir"), 2);
+                        for (int dx = -half; dx <= half; dx++) {
+                            BlockPos wp = new BlockPos(cx + dx, g + r, z0);
                             lv.setBlock(wp, air, 2);
-                            lv.setBlock(wp.north(), b.apply("smooth"), 2);
+                            if (blind) lv.setBlock(wp.north(), b.apply("smooth"), 2);
                         }
+                    }
+                    if (half == 1) {                                       // 3 格寬：半徑 1
+                        lv.setBlock(new BlockPos(cx - 1, g + top, z0), ARCH.setValue(AF, E).setValue(AP, com.pryuan.mcslime.block.ArchStoneBlock.Part.R1), 2);
+                        lv.setBlock(new BlockPos(cx + 1, g + top, z0), ARCH.setValue(AF, Wd).setValue(AP, com.pryuan.mcslime.block.ArchStoneBlock.Part.R1), 2);
+                    } else {                                               // 5 格寬：半徑 2
+                        lv.setBlock(new BlockPos(cx - 2, g + top, z0), ARCH.setValue(AF, E).setValue(AP, com.pryuan.mcslime.block.ArchStoneBlock.Part.R2_SIDE), 2);
+                        lv.setBlock(new BlockPos(cx - 1, g + top, z0), ARCH.setValue(AF, E).setValue(AP, com.pryuan.mcslime.block.ArchStoneBlock.Part.R2_TOP), 2);
+                        lv.setBlock(new BlockPos(cx + 1, g + top, z0), ARCH.setValue(AF, Wd).setValue(AP, com.pryuan.mcslime.block.ArchStoneBlock.Part.R2_TOP), 2);
+                        lv.setBlock(new BlockPos(cx + 2, g + top, z0), ARCH.setValue(AF, Wd).setValue(AP, com.pryuan.mcslime.block.ArchStoneBlock.Part.R2_SIDE), 2);
+                    }
+                    for (int dx = -half - 1; dx <= half + 1; dx++) {       // 拱頂列
+                        lv.setBlock(new BlockPos(cx + dx, g + top + 1, z0), dx == 0 ? b.apply("keystone")
+                                : b.apply("voussoir").setValue(AX, net.minecraft.core.Direction.Axis.X), 2);
                     }
                 }
                 String[] fam = {"ashlar", "coursing", "smooth"};
@@ -9595,8 +9612,17 @@ public final class StageCaptureHelper {
             setCamera(server, 31.5, gy + 4.0, 9.5, 135.0F, 8.0F);
         } else if (t == 262) {
             grab(mc, "sky_07_ashlar_corner.png");
+            setCamera(server, 5.5, gy + 4.0, 1.0, 180.0F, 8.0F);
+        } else if (t == 286) {
+            grab(mc, "sky_08_arch_open.png");
+            setCamera(server, 3.0, gy + 2.6, -3.2, 160.0F, -30.0F);
+        } else if (t == 310) {
+            grab(mc, "sky_09_arch_under.png");
+            setCamera(server, -5.0, gy + 4.0, -1.5, 180.0F, 10.0F);
+        } else if (t == 334) {
+            grab(mc, "sky_10_arch_blind.png");
             setCamera(server, 0.5, gy + 6.0, 13.5, 180.0F, 6.0F);   // first shot again: the first can race the chunk rebuild
-        } else if (t == 290) {
+        } else if (t == 362) {
             grab(mc, "sky_01_wall_front.png");
             mc.stop();
         }
