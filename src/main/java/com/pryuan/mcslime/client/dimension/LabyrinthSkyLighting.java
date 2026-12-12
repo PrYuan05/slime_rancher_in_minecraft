@@ -24,6 +24,8 @@ public final class LabyrinthSkyLighting {
     /** Up high the zenith leans this far toward lavender; it stays a light blue. */
     static final int ZENITH_HIGH_TINT = 0xC6C4EC;
     static final float ZENITH_HIGH_MIX = 0.08F;
+    /** The cloud sea's base colour under the puffs. */
+    static final int CLOUD_BASE = 0xE2E9F8;
 
     /** Fog distances in the Sky: fog starts close and is full by FAR, so a wall ~96 blocks out is mostly haze. */
     public static final float FOG_NEAR = 8.0F, FOG_FAR = 136.0F;
@@ -75,6 +77,21 @@ public final class LabyrinthSkyLighting {
     /** Sky dome, zenith layer opacity over the horizon layer: none at the horizon, full from about 26 degrees up. */
     public static float zenithAlpha(float elevDeg) {
         return smooth((elevDeg - 2.0F) / 24.0F);
+    }
+
+    /** Sky dome, cloud floor (far cloud sea colour) opacity: full from 6 degrees under the horizon down. */
+    public static float floorAlpha(float elevDeg) {
+        return 1.0F - smooth((elevDeg + 6.0F) / 5.0F);
+    }
+
+    /** Sky dome, the white-blue cloud base under the player: full from 40 degrees down, gone by 10 under the horizon. */
+    public static float nadirAlpha(float elevDeg) {
+        return 1.0F - smooth((elevDeg + 40.0F) / 30.0F);
+    }
+
+    /** The cloud sea's own colour straight below: a light blue-white (the layers' puffs are white on it). */
+    public static float[] cloudBaseRgb(double camY) {
+        return mix(rgb(CLOUD_BASE), cloudHazeRgb(camY), 0.15F);
     }
 
     private static float smooth(float t) {

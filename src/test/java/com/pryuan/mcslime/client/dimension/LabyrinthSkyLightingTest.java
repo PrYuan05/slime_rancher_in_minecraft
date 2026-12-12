@@ -80,5 +80,15 @@ class LabyrinthSkyLightingTest {
         assertEquals(0.0F, LabyrinthSkyLighting.zenithAlpha(2), 0.0F);
         assertEquals(1.0F, LabyrinthSkyLighting.zenithAlpha(60), 1e-6F);
         assertTrue(LabyrinthSkyLighting.zenithAlpha(10) < 0.3F && LabyrinthSkyLighting.zenithAlpha(30) == 1.0F);
+        // under the horizon the cloud sea's colours: haze toward the horizon, white-blue straight down
+        assertEquals(1.0F, LabyrinthSkyLighting.floorAlpha(-8), 0.0F);
+        assertEquals(0.0F, LabyrinthSkyLighting.floorAlpha(0), 0.0F);
+        assertEquals(1.0F, LabyrinthSkyLighting.nadirAlpha(-60), 0.0F);
+        assertEquals(0.0F, LabyrinthSkyLighting.nadirAlpha(-8), 0.0F);
+        for (double y : new double[]{50, 120}) {
+            float base = LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.cloudBaseRgb(y));
+            assertTrue(base > 0.85F, "cloud base stays white-blue: " + base);
+            assertTrue(base > LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.fogRgb(y)) + 0.35F);
+        }
     }
 }

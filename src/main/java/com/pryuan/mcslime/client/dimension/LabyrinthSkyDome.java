@@ -41,8 +41,8 @@ import org.joml.Vector4f;
  * draws nothing, so the sky stays the plain fog colour every zone had before. In the Sky it lays a gradient dome over
  * that fog colour: a lavender / blue-purple band at the horizon ({@link LabyrinthSkyLighting#horizonRgb}) rising into
  * the zone's light blue ({@link LabyrinthSkyLighting#zenithRgb}). The dome takes no fog, so the sky stays light while
- * the walls and towers far off fade into the deeper haze. Below the horizon it thins out, and the cloud sea fades
- * into the haze.
+ * the walls and towers far off fade into the deeper haze. Under the horizon it is the cloud sea's own colour (white-blue
+ * below the player, light haze toward the horizon), so the cloud layers' puffs sit on a white sea, not the dark haze.
  */
 public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     public static final Identifier ID = McSlimeMod.id("grey_labyrinth");
@@ -87,9 +87,9 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     private static final float RADIUS = 100.0F;
     private static final int SEGMENTS = 32;
     /** Ring elevations in degrees, below the horizon to the zenith. */
-    private static final float[] RINGS = {-24, -14, -8, -4, -1, 2, 5, 9, 14, 20, 27, 35, 45, 56, 68, 80, 90};
+    private static final float[] RINGS = {-90, -70, -55, -40, -30, -22, -14, -8, -4, -1, 2, 5, 9, 14, 20, 27, 35, 45, 56, 68, 80, 90};
 
-    private static GpuBuffer horizonDome, zenithDome;
+    private static GpuBuffer floorDome, nadirDome, horizonDome, zenithDome;
     private static int vertexCount;
 
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
@@ -111,35 +111,40 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
         if (share <= 0.002F) return true;   // every other zone: no sky drawn, as before (the clear colour is the fog)
 
         ensureMeshes();
-        float[] horizon = LabyrinthSkyLighting.horizonRgb(cam.y);
-        float[] zenith = LabyrinthSkyLighting.zenithRgb(cam.y);
         Matrix4f view = new Matrix4f(modelViewMatrix);
-        GpuBufferSlice horizonTransform = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(horizon[0], horizon[1], horizon[2], share));
-        GpuBufferSlice zenithTransform = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(zenith[0], zenith[1], zenith[2], share));
+        // under the horizon: the far cloud sea's colour, then its white-blue base below the player (the cloud layers
+        // draw their puffs on it); over it: the horizon band, then the light blue zenith
+        GpuBuffer[] domes = {floorDome, nadirDome, horizonDome, zenithDome};
+        float[][] colours = {LabyrinthSkyLighting.cloudHazeRgb(cam.y), LabyrinthSkyLighting.cloudBaseRgb(cam.y),
+                LabyrinthSkyLighting.horizonRgb(cam.y), LabyrinthSkyLighting.zenithRgb(cam.y)};
+        GpuBufferSlice[] transforms = new GpuBufferSlice[domes.length];
+        for (int k = 0; k < domes.length; k++)
+            transforms[k] = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(colours[k][0], colours[k][1], colours[k][2], share));
 
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "mcslime labyrinth sky dome",
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
             pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
-            pass.setUniform("DynamicTransforms", horizonTransform);
-            pass.setVertexBuffer(0, horizonDome.slice());
-            pass.draw(vertexCount, 1, 0, 0);
-            pass.setUniform("DynamicTransforms", zenithTransform);
-            pass.setVertexBuffer(0, zenithDome.slice());
-            pass.draw(vertexCount, 1, 0, 0);
+            for (int k = 0; k < domes.length; k++) {
+                pass.setUniform("DynamicTransforms", transforms[k]);
+                pass.setVertexBuffer(0, domes[k].slice());
+                pass.draw(vertexCount, 1, 0, 0);
+            }
         }
         return true;
     }
 
     private static void ensureMeshes() {
         if (horizonDome != null) return;
-        horizonDome = buildDome("Labyrinth sky horizon dome", true);
-        zenithDome = buildDome("Labyrinth sky zenith dome", false);
+        floorDome = buildDome("Labyrinth sky cloud floor dome", LabyrinthSkyLighting::floorAlpha);
+        nadirDome = buildDome("Labyrinth sky cloud base dome", LabyrinthSkyLighting::nadirAlpha);
+        horizonDome = buildDome("Labyrinth sky horizon dome", LabyrinthSkyLighting::horizonAlpha);
+        zenithDome = buildDome("Labyrinth sky zenith dome", LabyrinthSkyLighting::zenithAlpha);
     }
 
-    /** A camera-centred dome of white triangles whose alpha follows the layer's elevation profile. */
-    private static GpuBuffer buildDome(String label, boolean horizonLayer) {
+    /** A camera-centred sphere of white triangles whose alpha follows the layer's elevation profile. */
+    private static GpuBuffer buildDome(String label, it.unimi.dsi.fastutil.floats.Float2FloatFunction alpha) {
         int quads = (RINGS.length - 1) * SEGMENTS;
         vertexCount = quads * 6;
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(vertexCount * DefaultVertexFormat.POSITION_COLOR.getVertexSize())) {
@@ -148,8 +153,8 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
                 for (int s = 0; s < SEGMENTS; s++) {
                     float[] p00 = point(RINGS[r], s), p10 = point(RINGS[r], s + 1);
                     float[] p01 = point(RINGS[r + 1], s), p11 = point(RINGS[r + 1], s + 1);
-                    int c0 = ARGB.white(horizonLayer ? LabyrinthSkyLighting.horizonAlpha(RINGS[r]) : LabyrinthSkyLighting.zenithAlpha(RINGS[r]));
-                    int c1 = ARGB.white(horizonLayer ? LabyrinthSkyLighting.horizonAlpha(RINGS[r + 1]) : LabyrinthSkyLighting.zenithAlpha(RINGS[r + 1]));
+                    int c0 = ARGB.white(alpha.get(RINGS[r]));
+                    int c1 = ARGB.white(alpha.get(RINGS[r + 1]));
                     b.addVertex(p00[0], p00[1], p00[2]).setColor(c0);
                     b.addVertex(p10[0], p10[1], p10[2]).setColor(c0);
                     b.addVertex(p11[0], p11[1], p11[2]).setColor(c1);
