@@ -1,68 +1,185 @@
 {
   "variants": {
-    "axis=x,lit=false,row=0": {
+    "axis=x,lit=false,row=0,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=x,lit=true,row=0": {
+    "axis=x,lit=false,row=0,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=0,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_0"
     },
-    "axis=x,lit=false,row=1": {
+    "axis=x,lit=true,row=0,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_0"
+    },
+    "axis=x,lit=false,row=1,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=x,lit=true,row=1": {
+    "axis=x,lit=false,row=1,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=1,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_1"
     },
-    "axis=x,lit=false,row=2": {
+    "axis=x,lit=true,row=1,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_1"
+    },
+    "axis=x,lit=false,row=2,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=x,lit=true,row=2": {
+    "axis=x,lit=false,row=2,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=2,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_2"
     },
-    "axis=x,lit=false,row=3": {
+    "axis=x,lit=true,row=2,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_2"
+    },
+    "axis=x,lit=false,row=3,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=x,lit=true,row=3": {
+    "axis=x,lit=false,row=3,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=3,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_3"
     },
-    "axis=x,lit=false,row=4": {
+    "axis=x,lit=true,row=3,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_3"
+    },
+    "axis=x,lit=false,row=4,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=x,lit=true,row=4": {
+    "axis=x,lit=false,row=4,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=4,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_4"
     },
-    "axis=z,lit=false,row=0": {
+    "axis=x,lit=true,row=4,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_4"
+    },
+    "axis=x,lit=false,row=5,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=z,lit=true,row=0": {
+    "axis=x,lit=false,row=5,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=5,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_5"
+    },
+    "axis=x,lit=true,row=5,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_5"
+    },
+    "axis=x,lit=false,row=6,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=false,row=6,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=x,lit=true,row=6,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_6"
+    },
+    "axis=x,lit=true,row=6,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_6"
+    },
+    "axis=z,lit=false,row=0,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=false,row=0,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=0,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_0",
       "y": 90
     },
-    "axis=z,lit=false,row=1": {
+    "axis=z,lit=true,row=0,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_0",
+      "y": 90
+    },
+    "axis=z,lit=false,row=1,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=z,lit=true,row=1": {
+    "axis=z,lit=false,row=1,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=1,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_1",
       "y": 90
     },
-    "axis=z,lit=false,row=2": {
+    "axis=z,lit=true,row=1,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_1",
+      "y": 90
+    },
+    "axis=z,lit=false,row=2,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=z,lit=true,row=2": {
+    "axis=z,lit=false,row=2,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=2,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_2",
       "y": 90
     },
-    "axis=z,lit=false,row=3": {
+    "axis=z,lit=true,row=2,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_2",
+      "y": 90
+    },
+    "axis=z,lit=false,row=3,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=z,lit=true,row=3": {
+    "axis=z,lit=false,row=3,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=3,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_3",
       "y": 90
     },
-    "axis=z,lit=false,row=4": {
+    "axis=z,lit=true,row=3,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_3",
+      "y": 90
+    },
+    "axis=z,lit=false,row=4,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_off"
     },
-    "axis=z,lit=true,row=4": {
+    "axis=z,lit=false,row=4,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=4,side=false": {
       "model": "mcslime:block/rainbow_arch_veil_4",
+      "y": 90
+    },
+    "axis=z,lit=true,row=4,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_4",
+      "y": 90
+    },
+    "axis=z,lit=false,row=5,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=false,row=5,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=5,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_5",
+      "y": 90
+    },
+    "axis=z,lit=true,row=5,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_5",
+      "y": 90
+    },
+    "axis=z,lit=false,row=6,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=false,row=6,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_off"
+    },
+    "axis=z,lit=true,row=6,side=false": {
+      "model": "mcslime:block/rainbow_arch_veil_6",
+      "y": 90
+    },
+    "axis=z,lit=true,row=6,side=true": {
+      "model": "mcslime:block/rainbow_arch_veil_6",
       "y": 90
     }
   }

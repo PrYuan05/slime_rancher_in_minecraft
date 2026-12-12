@@ -5937,7 +5937,8 @@ public final class StageCaptureHelper {
         double[][] arch = storyArchCams(lv, bb);   // a rainbow arch (LabyrinthGateway): from the room before and after it lights, then close
         if (arch != null) {   // (these three go first after it: the station's three after-shots)
             shots.add(new Object[]{"arch", arch[0]});
-            after.addAll(0, java.util.List.of(new Object[]{"arch", arch[0]}, new Object[]{"arch_close", arch[1]}, new Object[]{"arch_out", arch[2]}));
+            after.addAll(0, java.util.List.of(new Object[]{"arch", arch[0]}, new Object[]{"arch_stair", arch[4]}, new Object[]{"arch_wide", arch[3]},
+                    new Object[]{"arch_close", arch[1]}, new Object[]{"arch_out", arch[2]}));
         }
         for (BlockPos p : BlockPos.betweenClosed(bb.minX() - 2, bb.minY() - 1, bb.minZ() - 2, bb.maxX() + 2, bb.maxY() + 1, bb.maxZ() + 2)) {
             if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.MAP_DATA_NODE.get())) continue;
@@ -5949,7 +5950,8 @@ public final class StageCaptureHelper {
     }
 
     /**
-     * Cameras on a rainbow arch in the box (its veil cells): {far, close, out}; null if none. Far: 6 out in front of it, a little low,
+     * Cameras on a rainbow arch in the box (its walk-through veil cells): {far, close, out, wide, stair}; null if none (the
+     * flow shoots three after it: far, stair, wide). Far: 6 out in front of it, a little low,
      * eye height; close: 2.6 out, a little to the side, looking up into the rainbow; out: from the gateway's mouth back
      * the way the traveller came, through the open beam door.
      */
@@ -5957,7 +5959,8 @@ public final class StageCaptureHelper {
         double sx = 0, sy = 0, sz = 0;
         int n = 0, foot = Integer.MAX_VALUE, x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
-            if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_ARCH_VEIL.get())) continue;
+            var vs = lv.getBlockState(p);   // the walk-through only (the side panels run on to the hall's walls)
+            if (!vs.is(com.pryuan.mcslime.registry.McSlimeBlocks.RAINBOW_ARCH_VEIL.get()) || vs.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.SIDE)) continue;
             sx += p.getX() + 0.5; sy += p.getY() + 0.5; sz += p.getZ() + 0.5; n++;
             foot = Math.min(foot, p.getY());
             x0 = Math.min(x0, p.getX()); x1 = Math.max(x1, p.getX()); z0 = Math.min(z0, p.getZ()); z1 = Math.max(z1, p.getZ());
@@ -5972,13 +5975,27 @@ public final class StageCaptureHelper {
             if (lv.getBlockState(BlockPos.containing(cx + sg * dist * nx, foot + h, cz + sg * dist * nz)).isAir()) open[k]++;
         }
         int sign = open[0] >= open[1] ? 1 : -1;
+        // the gate stands free (open both sides): its keystone, on the front face, says which way it faces
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            if (!lv.getBlockState(p).is(com.pryuan.mcslime.registry.McSlimeBlocks.CHISELED_LABYRINTH_BRICK.get())) continue;
+            double along = (p.getX() + 0.5 - cx) * nx + (p.getZ() + 0.5 - cz) * nz;
+            if (along != 0) sign = along > 0 ? 1 : -1;
+            break;
+        }
         double fx = nx * sign, fz = nz * sign, ax = nz, az = nx;
         McSlimeMod.LOGGER.info("[StoryFlow] arch at ({}, {}, {}) facing ({}, {}) open {}/{}", (int) cx, foot, (int) cz, fx, fz, open[0], open[1]);
-        double[] far = storyLook(cx + fx * 6, foot + 2.0, cz + fz * 6, cx, foot + 3.2, cz);   // the whole round arch, keystone to plinth
+        double[] far = storyLook(cx + fx * 6.5, foot + 3.0, cz + fz * 6.5, cx, foot + 4.3, cz);   // the whole gate, crown to plinth, from the walkway short of the door
         double[] close = storyLook(cx + fx * 2.6 + ax * 1.4, foot + 1.2, cz + fz * 2.6 + az * 1.4, cx, cy + 0.6, cz);
         // out: standing just out of the rainbow, looking down the room to the beam door (its lamps are on the floor)
         double[] out = storyLook(cx + fx * 0.7, foot + 1.6, cz + fz * 0.7, cx + fx * 8, foot - 1.5, cz + fz * 8);
-        return new double[][]{far, close, out};
+        // wide: high over the walkway by the door, the whole hall: the gate, the curtain either side, the glow behind
+        double wy = foot + 6.0;   // as high as the hall's ceiling lets it
+        while (wy > foot + 2.0 && !(lv.getBlockState(BlockPos.containing(cx + fx * 6.0, wy, cz + fz * 6.0)).isAir()
+                && lv.getBlockState(BlockPos.containing(cx + fx * 6.0, wy + 0.8, cz + fz * 6.0)).isAir())) wy -= 0.5;
+        double[] wide = storyLook(cx + fx * 6.0, wy, cz + fz * 6.0, cx - fx * 1.0, foot + 2.6, cz - fz * 1.0);
+        // stair: close under one of the opening's top corners, a rainbow-filled stair (RainbowStairBlock)
+        double[] stair = storyLook(cx + fx * 1.9 + ax * 1.1, foot + 5.0, cz + fz * 1.9 + az * 1.1, cx + ax * 1.8, foot + 6.1, cz + az * 1.8);
+        return new double[][]{far, close, out, wide, stair};
     }
 
     // Recon: does the Grey Labyrinth dimension generate its six sub-areas? -> MCSLIME_CAPTURE_STAGE=labyrinth_dim

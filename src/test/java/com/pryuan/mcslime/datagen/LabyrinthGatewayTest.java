@@ -31,7 +31,7 @@ class LabyrinthGatewayTest {
     private static boolean passable(String id) {
         return id == null || id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.startsWith("mcslime:rainbow_arch_veil")
                 || id.startsWith("minecraft:lantern") || id.startsWith("minecraft:soul_lantern") || id.contains("glow_lichen") || id.startsWith("mcslime:story_portal") || id.startsWith("mcslime:light")
-                || id.startsWith("mcslime:radiant") || id.contains("torch") || id.contains("vine") || id.contains("grass");
+                || id.startsWith("mcslime:radiant") || id.contains("amethyst") || id.startsWith("minecraft:light") || id.contains("torch") || id.contains("vine") || id.contains("grass");
     }
 
     /** Cells a player (2 tall) can reach from {@code start}, walking through passable cells; the door's 3 x 3 shut. */
@@ -68,12 +68,20 @@ class LabyrinthGatewayTest {
 
             List<int[]> veil = g.cellsOf("mcslime:rainbow_arch_veil");
             long veilCells = com.pryuan.mcslime.world.gateway.RainbowArch.cells().stream().filter(c -> c.part() == com.pryuan.mcslime.world.gateway.RainbowArch.Part.VEIL).count();
-            assertEquals(19, veilCells, "the round opening: 5 x 3, then 3, then the crown");
-            assertEquals(veilCells, veil.size(), gate.story() + ": the rainbow fills the arch's opening");
+            assertEquals(35, veilCells, "the whole opening: 5 x 6, then 3 at the rounded top, and the pads' row beside them");
+            long opening = veil.stream().filter(v -> g.idAt(v[0], v[1], v[2]).contains("side=false")).count();
+            assertEquals(21, opening, gate.story() + ": the walk-through is the pads' 3 columns, 7 high");
+            assertTrue(veil.size() >= veilCells, gate.story() + ": the rainbow does not fill the gate's opening");
+            List<int[]> stairs = g.cellsOf("mcslime:rainbow_labyrinth_stone_brick_stairs");
+            assertEquals(2, stairs.size(), gate.story() + ": the opening's two top corners are rainbow-filled stairs");
+            for (int[] s : stairs) assertEquals(gate.flag(), g.nbtAt(s[0], s[1], s[2]).getStringOr("GateId", ""), gate.story() + ": a stair on another gate");
+            if (gate.story().startsWith("ev_"))   // (the Starlight hall is only as wide as the gate: the giant wall's thickness)
+                assertTrue(veil.size() - opening >= 8, gate.story() + ": the curtain does not run on past the frame");
             assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=false")).count() >= 3, gate.story() + ": a lamp at each pillar's foot and by the door");
             assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("lantern[hanging=true")).count() >= 1, gate.story() + ": no lamp hung in the room");
             assertTrue(g.cellsOf("minecraft:glow_lichen").size() >= 4, gate.story() + ": no glow lichen on the chamber's ceiling");
             assertEquals(1, g.cellsOf("mcslime:chiseled_labyrinth_brick").size(), gate.story() + ": one keystone");
+            assertTrue(g.cellsOf("minecraft:").stream().filter(c -> g.idAt(c[0], c[1], c[2]).contains("amethyst")).count() >= 6, gate.story() + ": no glow on the wall behind the gate");
             for (int[] v : veil) assertEquals(gate.flag(), g.nbtAt(v[0], v[1], v[2]).getStringOr("GateId", ""), gate.story() + ": veil on another gate");
             List<int[]> pads = g.cellsOf("mcslime:story_portal");
             assertEquals(9, pads.size(), gate.story() + ": one 3 x 3 portal");

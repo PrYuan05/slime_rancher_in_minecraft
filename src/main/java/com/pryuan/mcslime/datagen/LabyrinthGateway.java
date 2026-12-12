@@ -81,14 +81,51 @@ final class LabyrinthGateway {
         return Math.sqrt(dx * dx + dy * dy + dz * dz) + 0.16 * GordoHomes.rough(seed, x, y, z, 3.5);
     }
 
-    /** The gateway's stone: labyrinth brick, one main colour (pale), the arch head a touch darker, a carved keystone. */
+    /**
+     * SR2's hall floor (along z, the gate at {@code gateZ} facing z+, the beam door's line at {@code doorZ}): a raised
+     * stone walkway 5 wide from the door to the gate's plinth, the plinth's square round the gate, and the rest of the
+     * chamber's floor sunk 2 below them, so the way in stands up out of the dark. The walkway is dressed ruin stone
+     * (the zone's own), standing on its own footing down to the sunk floor; anything round a sunk cell that is not
+     * already rock gets {@code rock}, so the pit stays closed.
+     */
+    static void walkway(StoryStructureBuilder.TemplateGrid g, int cx, int floor, int gateZ, int doorZ, int x0, int x1,
+                        String floorBlock, String rock) {
+        int plinthNear = gateZ - RainbowArch.REACH_D, plinthFar = gateZ + RainbowArch.REACH_D + 1;
+        java.util.List<int[]> sunk = new java.util.ArrayList<>();
+        for (int z = 0; z < doorZ; z++) for (int x = x0; x <= x1; x++) {
+            if (!floorBlock.equals(g.idAt(x, floor, z)) || !"minecraft:cave_air".equals(g.idAt(x, floor + 1, z))) continue;
+            int off = Math.abs(x - cx);
+            boolean plinth = off <= RainbowArch.PLINTH_A && z >= plinthNear && z <= plinthFar;
+            boolean way = off <= 2 && z > plinthFar;
+            if (plinth || way) {
+                if (way) g.set(x, floor, z, off == 2 ? RUIN_WEATHERED : RUIN_DRESSED);
+                for (int dy = 1; dy <= 2; dy++) g.set(x, floor - dy, z, RUIN_DRESSED);
+                continue;
+            }
+            g.set(x, floor, z, "minecraft:cave_air");
+            g.set(x, floor - 1, z, "minecraft:cave_air");
+            g.set(x, floor - 2, z, floorBlock);
+            sunk.add(new int[]{x, z});
+        }
+        for (int[] c : sunk) {
+            String under = g.idAt(c[0], floor - 3, c[1]);
+            if (under == null || StoryStructureBuilder.isOpen(under)) g.set(c[0], floor - 3, c[1], rock);
+            for (int[] n : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int dy = 0; dy <= 2; dy++) {
+                String id = g.idAt(c[0] + n[0], floor - dy, c[1] + n[1]);
+                if (id == null) g.set(c[0] + n[0], floor - dy, c[1] + n[1], rock);
+            }
+        }
+    }
+
+    /** The gateway's stone: labyrinth brick, one main colour (pale), the lintel a touch darker, a carved keystone. */
     static final String MAIN = "mcslime:labyrinth_pale_brick", RING = "mcslime:labyrinth_stone_brick",
             KEY = "mcslime:chiseled_labyrinth_brick";
 
     /**
-     * The rainbow arch ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
-     * pads on level {@code y} in its gateway carrying {@code pad}, the rainbow lit by {@code gate}, {@code lamp} (a
-     * lantern block id: warm in Ember, cool in Starlight) standing at each pillar's foot.
+     * The rainbow gate ({@link RainbowArch}) with its foot centre at ({@code x, y, z}) facing ({@code fx, fz}), the
+     * pads on level {@code y} in its opening carrying {@code pad}, the rainbow lit by {@code gate}, {@code lamp} (a
+     * lantern block id: warm in Ember, cool in Starlight) hung under the lintel's ends and standing before the
+     * pillars; behind it, the {@link #halo}.
      */
     static void arch(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate, CompoundTag pad, String lamp) {
         String axis = RainbowArch.veilAxis(fx, fz);
@@ -100,21 +137,30 @@ final class LabyrinthGateway {
                 case MAIN -> g.set(px, py, pz, MAIN);
                 case RING -> g.set(px, py, pz, RING);
                 case KEY -> g.set(px, py, pz, KEY);
-                case RING_STAIR -> g.set(px, py, pz, RING + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
-                        + ",half=top,shape=straight,waterlogged=false]");
-                case CAP_STAIR -> g.set(px, py, pz, MAIN + "_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
-                        + ",half=bottom,shape=straight,waterlogged=false]");
+                case RING_STAIR -> {   // a stair still, the rainbow filling the part of its cell it leaves empty
+                    CompoundTag v = new CompoundTag();
+                    v.putString("id", "mcslime:rainbow_arch_veil");
+                    v.putString("GateId", gate);
+                    g.set(px, py, pz, "mcslime:rainbow_labyrinth_stone_brick_stairs[facing=" + RainbowArch.stairFacing(c.n(), fx, fz)
+                            + ",half=top,lit=false,row=" + (RainbowArch.OPEN_H - 1) + ",shape=straight,waterlogged=false]", v);
+                }
                 case CAP_SLAB -> g.set(px, py, pz, MAIN + "_slab[type=bottom,waterlogged=false]");
+                case PAVE -> g.set(px, py, pz, MAIN);
+                case PAVE_EDGE -> g.set(px, py, pz, RING);
                 case LAMP -> g.set(px, py, pz, lamp + "[hanging=false,waterlogged=false]");
+                case HANG -> g.set(px, py, pz, lamp + "[hanging=true,waterlogged=false]");
                 case VEIL -> {
                     CompoundTag v = new CompoundTag();
                     v.putString("id", "mcslime:rainbow_arch_veil");
                     v.putString("GateId", gate);
-                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + c.n() + "]", v);
+                    g.set(px, py, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + c.n()
+                            + ",side=" + !RainbowArch.walkThrough(c.a(), c.h()) + "]", v);
                 }
                 case PAD -> g.set(px, py, pz, "mcslime:story_portal", pad.copy());
             }
         }
+        curtain(g, x, y, z, fx, fz, gate);
+        halo(g, x, y, z, fx, fz);
         // two more lamps hung from the room's ceiling, 4 out either side, so the room and the way out are lit
         for (int side : new int[]{-2, 2}) {
             int ax = -fz * side + 4 * fx, az = fx * side + 4 * fz;
@@ -142,6 +188,65 @@ final class LabyrinthGateway {
                     break search;
                 }
             }
+        }
+    }
+
+    /**
+     * The rainbow carried on past the frame: in the gate's plane, either side of its pillars and out to the hall's
+     * walls, every open cell up to the opening's top becomes a side panel of the curtain (the same rows, so the bands
+     * run on across the pillars), down into the sunk floor beside the plinth too, so the whole plane is one rainbow
+     * with the frame standing in it. The side panels are a thin wall: the opening stays the only way through.
+     */
+    static void curtain(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz, String gate) {
+        int ax = -fz, az = fx;
+        String axis = RainbowArch.veilAxis(fx, fz);
+        for (int s : new int[]{-1, 1}) {
+            for (int a = RainbowArch.PILLAR_A + 1; a <= RainbowArch.PILLAR_A + 24; a++) {
+                int px = x + s * a * ax, pz = z + s * a * az;
+                boolean any = false;
+                for (int h = RainbowArch.OPEN_H; h >= -4; h--) {
+                    String id = g.idAt(px, y + h, pz);
+                    boolean open = "minecraft:cave_air".equals(id) || (id != null && id.contains("glow_lichen"));
+                    if (!open) {
+                        if (h <= 0) break;   // down to the floor (or the sunk floor) under it
+                        continue;
+                    }
+                    if (h >= 1) any = true;
+                    CompoundTag v = new CompoundTag();
+                    v.putString("id", "mcslime:rainbow_arch_veil");
+                    v.putString("GateId", gate);
+                    g.set(px, y + h, pz, "mcslime:rainbow_arch_veil[axis=" + axis + ",lit=false,row=" + Math.max(0, h - 1) + ",side=true]", v);
+                }
+                if (!any) break;   // the hall's wall
+            }
+        }
+    }
+
+    /**
+     * The glow behind the gate (SR2: a great rainbow light stands up behind it): on the hall's back wall, in a round
+     * patch centred on the gate's opening, amethyst clusters grow out of the rock toward the gate, and hidden lights
+     * fill the space between, so the gate stands against a purple shine. Only on open cells with rock behind them.
+     */
+    static void halo(StoryStructureBuilder.TemplateGrid g, int x, int y, int z, int fx, int fz) {
+        int ax = -fz, az = fx;
+        String facing = fx > 0 ? "east" : fx < 0 ? "west" : fz > 0 ? "south" : "north";
+        int mid = RainbowArch.OPEN_H / 2 + 1;
+        for (int d = -RainbowArch.REACH_D - 1; d >= -RainbowArch.REACH_D - 8; d--) for (int a = -7; a <= 7; a++) for (int h = 0; h <= 12; h++) {
+            double r = Math.hypot(a, (h - mid) * 0.9);
+            if (r > 7.5) continue;
+            int px = x + a * ax + d * fx, py = y + h, pz = z + a * az + d * fz;
+            if (!"minecraft:cave_air".equals(g.idAt(px, py, pz))) continue;
+            String back = g.idAt(px - fx, py, pz - fz);
+            if (back == null || StoryStructureBuilder.isOpen(back) || back.contains("amethyst")) {
+                if (back != null && StoryStructureBuilder.isOpen(back) && (Math.floorMod(a * 3 + h * 5 + d, 11) == 0) && r < 6)
+                    g.set(px, py, pz, "minecraft:light[level=12,waterlogged=false]");   // the shine hangs in the air too
+                continue;
+            }
+            long k = (px * 73856093L) ^ (py * 19349663L) ^ (pz * 83492791L);
+            double roll = ((k >>> 7) & 0xFFFF) / 65535.0;
+            if (roll < 0.45 - r * 0.03)
+                g.set(px, py, pz, (roll < 0.2 ? "minecraft:amethyst_cluster" : roll < 0.32 ? "minecraft:large_amethyst_bud" : "minecraft:medium_amethyst_bud")
+                        + "[facing=" + facing + ",waterlogged=false]");
         }
     }
 

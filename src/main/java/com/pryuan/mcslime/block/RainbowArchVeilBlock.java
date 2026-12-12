@@ -3,7 +3,10 @@ package com.pryuan.mcslime.block;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -27,14 +30,17 @@ import org.jspecify.annotations.Nullable;
 /**
  * The swirling rainbow in a Grey Labyrinth gateway arch (SR2: the rainbow arch behind the beam door). A thin sheet
  * across the arch's opening ({@link #AXIS} is the axis it spans), one block of it per cell; {@link #ROW} is its height
- * in the opening (0 at the foot), so the four rows' textures run into each other as one rainbow. It shows and glows
- * only while its gate is open ({@link #LIT}, kept by {@link RainbowArchVeilBlockEntity}); nothing collides with it:
- * the 3 x 3 portal in front of the arch does the travelling.
+ * in the opening (0 at the foot), so the seven rows' textures run into each other as one rainbow. It shows and glows
+ * only while its gate is open ({@link #LIT}, kept by {@link RainbowArchVeilBlockEntity}). In the opening nothing
+ * collides with it (the 3 x 3 portal it stands in does the travelling); the {@link #SIDE} panels that carry the curtain
+ * on past the frame to the hall's walls are a thin wall.
  */
 public class RainbowArchVeilBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    public static final IntegerProperty ROW = IntegerProperty.create("row", 0, 4);
+    public static final IntegerProperty ROW = IntegerProperty.create("row", 0, 6);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** A side panel of the curtain (beside the gate's frame): it walls the gate's plane off, so only the opening lets you through. */
+    public static final BooleanProperty SIDE = BooleanProperty.create("side");
     private static final VoxelShape ALONG_X = Block.box(0, 0, 6, 16, 16, 10);
     private static final VoxelShape ALONG_Z = Block.box(6, 0, 0, 10, 16, 16);
 
@@ -45,13 +51,13 @@ public class RainbowArchVeilBlock extends Block implements EntityBlock {
                 .noCollision()
                 .noOcclusion()
                 .noLootTable()
-                .lightLevel(s -> s.getValue(LIT) ? 12 : 0));
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(ROW, 0).setValue(LIT, false));
+                .lightLevel(s -> s.getValue(LIT) ? 15 : 0));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(ROW, 0).setValue(LIT, false).setValue(SIDE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS, ROW, LIT);
+        builder.add(AXIS, ROW, LIT, SIDE);
     }
 
     @Override
@@ -71,7 +77,36 @@ public class RainbowArchVeilBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return Shapes.empty();
+        if (!state.getValue(SIDE)) return Shapes.empty();
+        return state.getValue(AXIS) == Direction.Axis.X ? ALONG_X : ALONG_Z;
+    }
+
+    /** The veil's seven bands, red at the foot to violet at the crown (the halo's motes take the band they rise from). */
+    private static final int[] HALO = {0xFF8A9A, 0xFFB07A, 0xFFE27A, 0x9CF0A0, 0x86E6F0, 0x93A8FF, 0xC59BFF};
+
+    /**
+     * The halo while it is lit: soft rainbow motes drifting off both faces of the sheet, and now and then a bright
+     * mote rising, so the opening shimmers and its light spills into the room (client only).
+     */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) return;
+        boolean alongX = state.getValue(AXIS) == Direction.Axis.X;
+        int row = state.getValue(ROW);
+        for (int i = 0; i < 2; i++) {
+            if (random.nextFloat() > 0.55F) continue;
+            double side = random.nextBoolean() ? 1 : -1, across = random.nextDouble(), off = 0.5 + side * (0.12 + 0.35 * random.nextDouble());
+            double x = pos.getX() + (alongX ? across : off), z = pos.getZ() + (alongX ? off : across), y = pos.getY() + random.nextDouble();
+            double push = side * (0.006 + 0.012 * random.nextDouble());
+            int c = HALO[Math.min(HALO.length - 1, row + (random.nextFloat() < 0.3F ? 1 : 0))];
+            level.addParticle(new DustParticleOptions(c, 1.1F + random.nextFloat() * 0.7F), x, y, z,
+                    alongX ? 0 : push, 0.01, alongX ? push : 0);
+        }
+        if (random.nextFloat() < 0.12F) {
+            double side = random.nextBoolean() ? 0.62 : 0.38, across = random.nextDouble();
+            level.addParticle(ParticleTypes.END_ROD, pos.getX() + (alongX ? across : side), pos.getY() + random.nextDouble(),
+                    pos.getZ() + (alongX ? side : across), 0, 0.015 + random.nextDouble() * 0.01, 0);
+        }
     }
 
     @Override

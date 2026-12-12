@@ -85,22 +85,31 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
   - 用噪聲扭曲的橢球岩洞，牆和頂都不平。
   - 用當地岩石包一層殼，所以從山外凸出去的地方也是封閉的。
   - 只有穿過光束門才進得去，由 `LabyrinthGatewayTest` 用 flood fill 驗證。
-- **彩虹拱門**（`world/gateway/RainbowArch`，純幾何）：
-  - 3 深的圓弧拱：門洞寬 5，直邊高 3，上面用倒放的階梯做出半圓，拱頂比直邊高 2 格。
+- **大廳**（照 SR2 通關影片 7:40 的畫面）：
+  - 穿過光束門是一個寬大、昏暗的岩洞大廳，一條石步道通到大門的石台。
+  - Ember：大廳約 20 寬、10 深、13 高。步道兩側的地面下沉 2 格，步道和石台高出來（`LabyrinthGateway.walkway`）。
+  - Starlight：大廳被巨牆的厚度限制，只能約 9 寬、11 深，往上做高。
+- **彩虹大門**（`world/gateway/RainbowArch`，純幾何）：
+  - 獨立的石框，不靠牆，站在鋪石的石台上（石台 9 × 6，外圈用深一階的石磚）。
+  - 兩根細柱，門洞寬 5、高 7，頂端兩角用倒放的階梯修圓。
+  - 柱頂一道 7 寬、3 深的門楣，正面中間是拱心石；門楣上蓋一層前後往外伸的半磚頂，中間再疊一層小頂。
   - 用色照迷宮規則，一種主色：
-    - 柱、柱座、背牆、拱肩用 `labyrinth_pale_brick`；
-    - 拱圈用稍深的 `labyrinth_stone_brick`（含倒放的拱圈階梯）；
-    - 拱心石是新的 `chiseled_labyrinth_brick`，正面雕史萊姆臉（`docs/art_spec_v7/labyrinth/paint_chiseled_labyrinth_brick.py`）；
-    - 拱頂外緣用淺色階梯一階一階收上去，最上面一塊半磚。
-  - 門口掛著 `mcslime:rainbow_arch_veil` 光幕，填滿整個圓弧門洞（19 格，上緣是弧形）。
-    - 光幕 5 列，每列一張貼圖：`rainbow_arch_veil_0..4`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
-    - 五列合起來是一整片往上流動的彩虹。
-    - 旗標打開前是空的、看不到；打開後亮起來（光 12）。沒有碰撞。
-  - 3×3 傳送台就是門洞的地板：穿過彩虹就站上傳送台，傳送台的光柱在彩虹後面發亮。
+    - 柱、頂用 `labyrinth_pale_brick`；
+    - 門楣、石台外圈、修圓的角用稍深的 `labyrinth_stone_brick`；
+    - 拱心石是 `chiseled_labyrinth_brick`，正面雕 Twin 史萊姆（兩半一亮一暗、兩側各一顆小球；`docs/art_spec_v7/labyrinth/paint_chiseled_labyrinth_brick.py`）。
+  - 門洞整片是 `mcslime:rainbow_arch_veil` 光幕（35 格：門洞 33 格，加上傳送台那一層、台子兩旁各 1 格）。
+    - 光幕 7 列，每列一張貼圖：`rainbow_arch_veil_0..6`，32 幀動畫，由 `docs/art_spec_v7/labyrinth/paint_rainbow_veil.py` 產生。
+    - 七列合起來剛好是一道完整的彩虹（一列一個色帶），整片往上流動。
+    - 旗標打開前是空的、看不到；打開後亮起來（光 15）。
+    - 只有中間 3 欄（傳送台那 3 欄）沒有碰撞，可以走進去；其他光幕是 `side=true` 的側板，有一片薄牆的碰撞，所以只能從傳送台穿過去。
+  - 彩虹延伸到門框外（`LabyrinthGateway.curtain`）：在大門同一個平面上，柱子外側兩邊一路鋪到洞壁，從門洞頂往下鋪到地面（Ember 鋪進下沉的地面）。用同樣的列和貼圖，跨過柱子接得上。全部是側板，不能穿過。
+  - 門洞頂端兩角的階梯是 `mcslime:rainbow_labyrinth_stone_brick_stairs`（`RainbowStairBlock`）：還是一個階梯（形狀、碰撞都跟石階一樣），亮著時彩虹填滿階梯沒佔到的那一角，像含水階梯裡的水（模型 `rainbow_stair_fill_*`，跟光幕同列、同對齊）。跟光幕共用 `RainbowArchVeilBlockEntity` 和旗標。
+    - 光暈粒子：亮著時兩面一直飄出彩色光點（顏色跟該列色帶一樣），偶爾有白色光點往上飄（`RainbowArchVeilBlock.animateTick`，只在用戶端）。
+  - 3×3 傳送台就是門洞的地板：走進彩虹就站上傳送台。
   - 光源：
-    - 兩側柱腳各立一盞燈（Ember 用 `lantern`，暖；Starlight 用 `soul_lantern`，冷），房間頂上再吊兩盞；
+    - 門楣兩端下面各吊兩盞燈，柱腳前各立一盞（Ember 用 `lantern`，暖；Starlight 用 `soul_lantern`，冷）；
+    - 大門後面的洞壁上，以門洞為中心長一圈紫水晶簇，空中再藏幾個光源，像 SR2 大門後面那一大片光（`LabyrinthGateway.halo`）；
     - 洞頂和洞壁零星有發光地衣（`LabyrinthGateway.lichen`），只避開光束門的通道。
-    - 從拱門往外看，看得到洞壁和通往光束門的路。
 - 門、光幕、傳送台三者共用同一個旗標。
 
 迷宮那一側的回程拱門，等 L1 骨架重排迷宮之後再放（入口座標會改）。

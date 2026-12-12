@@ -1,0 +1,1189 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "inner_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "inner_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "outer_left"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "outer_right"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight"
+      },
+      "apply": {
+        "model": "mcslime:block/labyrinth_stone_brick_stairs",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_bottom_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_lo_top_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "bottom",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_bottom_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "3"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "4"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "5"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "half": "top",
+        "shape": "straight",
+        "lit": "true",
+        "row": "6"
+      },
+      "apply": {
+        "model": "mcslime:block/rainbow_stair_fill_hi_top_6",
+        "y": 90
+      }
+    }
+  ]
+}

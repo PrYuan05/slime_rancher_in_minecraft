@@ -1,11 +1,11 @@
-"""Paints mcslime:block/rainbow_arch_veil_0..4: the swirling rainbow in the Grey Labyrinth gateway arch (SR2).
+"""Paints mcslime:block/rainbow_arch_veil_0..6: the swirling rainbow in the Grey Labyrinth gateway arch (SR2).
 
 Material brief: self-lit energy veil; thin-film interference (soap film / oil slick) bands that flow and curl, with
 aurora-like pale streaks. Vanilla anchor: block/nether_portal.png (16 x 16 frames, translucent, slow swirl); the
 structure is changed from purple blobs to one rainbow gradient with a swirl in it. 80 / 20: a pastel band base, a few
 bright 2-3 px streak clusters.
 
-The veil is four blocks tall; one texture per row (the block's ROW property), each continuing the one under it, so
+The veil is seven blocks tall; one texture per row (the block's ROW property), each continuing the one under it, so
 the opening shows a single rainbow that flows upward instead of a tile repeated twelve times. Each row tiles
 sideways (periodic in x).
 
@@ -19,7 +19,7 @@ from PIL import Image
 
 N = 16
 FRAMES = 32
-ROWS = 5
+ROWS = 7
 # seven pastel hues round the rainbow (S <= 56 %, V 80-97 %)
 HUES = [350, 28, 52, 120, 178, 222, 275]
 
@@ -52,17 +52,17 @@ def frame(t, row):
             w = 2 * math.pi * gy / (N * 2)                  # the swirl repeats every two blocks up
             field = (math.sin(u + 0.9 * math.sin(w + a)) + 0.8 * math.sin(w - u + 0.7 * math.cos(u - a))
                      + 0.45 * math.sin(2 * u + w + a))
-            # 1.5 bands per block up, so the rainbow runs up the five rows; it flows upward over the loop
-            f = field * 0.55 + 1.5 * (gy + 0.5) / N - 7.0 * t / FRAMES
+            # one band per block up, so the seven rows hold the whole rainbow once; it flows upward over the loop
+            f = field * 0.55 + 1.0 * (gy + 0.5) / N - 7.0 * t / FRAMES
             k = math.floor(f) % 7
             frac = f - math.floor(f)
             ripple = 0.10 * math.sin(3 * u - 2 * w - a)                    # a second, finer film inside the band
             col = DEEP[k] if frac < 0.16 else MID[k] if 0.52 + ripple < frac < 0.70 + ripple else BASE[k]
             s = math.sin(2 * u + w - 2 * a) + math.sin(u - 2 * w + a)   # pale crests where a second swirl peaks
-            light = s > 1.78
+            light = s > 1.62                                            # (more crests: the veil glows more)
             if light:
                 col = LIGHT[k]
-            px[x, y] = (*col, 222 if light else 196)
+            px[x, y] = (*col, 236 if light else 212)
     return img
 
 
