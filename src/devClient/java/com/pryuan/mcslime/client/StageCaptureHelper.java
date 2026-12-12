@@ -6025,6 +6025,25 @@ public final class StageCaptureHelper {
             var top6 = census.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(8).toList();
             var biome = lv.getBiome(new BlockPos(x, 80, z)).unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
             McSlimeMod.LOGGER.info("[LabDim] {} biome@y80={} solidSamples={} cols={} topY {}..{} blocks {}", name, biome, solid, cols, minTop, maxTop, top6);
+            // plants left hanging over air, a bottom slab, a stair or a wall top (user: GPU草的放置處不要懸空)
+            int plants = 0, floating = 0;
+            java.util.List<String> where = new java.util.ArrayList<>();
+            BlockPos.MutableBlockPos pp = new BlockPos.MutableBlockPos(), pb = new BlockPos.MutableBlockPos();
+            for (int dx = -40; dx < 40; dx++) for (int dz = -40; dz < 40; dz++) for (int y = lv.getMinY() + 1; y < lv.getMaxY(); y++) {
+                var st = lv.getBlockState(pp.set(x + dx, y, z + dz));
+                if (!(st.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock) && !(st.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock)) continue;
+                if (st.getBlock() instanceof net.minecraft.world.level.block.LilyPadBlock) continue;
+                if (st.hasProperty(net.minecraft.world.level.block.DoublePlantBlock.HALF) && st.getValue(net.minecraft.world.level.block.DoublePlantBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) continue;
+                if (!st.getFluidState().isEmpty()) continue;
+                plants++;
+                pb.set(x + dx, y - 1, z + dz);
+                if (lv.getBlockState(pb).isFaceSturdy(lv, pb, net.minecraft.core.Direction.UP, net.minecraft.world.level.block.SupportType.CENTER)) continue;
+                floating++;
+                if (where.size() < 6) where.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath() + "@" + pp.toShortString()
+                        + " on " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lv.getBlockState(pb).getBlock()).getPath());
+            }
+            McSlimeMod.LOGGER.info("[LabFloat] {} plants={} floating={} genDropped={} e.g. {}", name, plants, floating,
+                    com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.DROPPED_PLANTS.get(), where);
             int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z + 14);
             labEye = new double[]{x + 0.5, Math.max(gy, 40) + 1.7, z + 14.5};
         });
