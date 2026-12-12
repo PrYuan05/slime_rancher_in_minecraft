@@ -41,6 +41,9 @@ class LabyrinthSkyLightingTest {
         float[] d = LabyrinthAtmosphereState.computeFogDistances(192.0F, 90.0D, 0.0F, 1.0F);
         assertEquals(LabyrinthSkyLighting.FOG_NEAR, d[0], 1e-4F);
         assertEquals(LabyrinthSkyLighting.FOG_FAR, d[1], 1e-4F);
+        float cap = LabyrinthSkyLighting.fogAlpha(1.0F);
+        assertEquals(LabyrinthSkyLighting.FOG_MAX_AMOUNT, cap, 1e-6F);
+        assertEquals(1.0F, LabyrinthSkyLighting.fogAlpha(0.0F), 0.0F);   // other zones: vanilla's full fog
         float near16 = LabyrinthSkyLighting.fogAmount(16, d[0], d[1]);
         float far96 = LabyrinthSkyLighting.fogAmount(96, d[0], d[1]);
         assertEquals(0.0F, near16, 0.0F, "16 blocks out stays clear");
@@ -54,7 +57,7 @@ class LabyrinthSkyLightingTest {
         for (double y : new double[]{50, 80, 120}) {
             float haze = LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.fogRgb(y));
             float wall = 0.8F;
-            float nearL = wall + (haze - wall) * near16, farL = wall + (haze - wall) * far96;
+            float nearL = wall + (haze - wall) * near16 * cap, farL = wall + (haze - wall) * far96 * cap;
             assertTrue(farL <= nearL * 0.75F, "y " + y + ": " + farL + " vs " + nearL);
             // the haze is deeper than the sky it sits under
             assertTrue(haze < LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.horizonRgb(y)) - 0.15F);

@@ -57,10 +57,16 @@ public final class LabyrinthSkyAndFogRenderer {
         var camPos = event.getCamera().position();
         double camY = camPos.y;
         float renderDist = Math.max(32.0F, event.getFarPlaneDistance());
-        float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(),
-                LabyrinthSkyLighting.skyShare(camPos.x, camPos.z));
+        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
+        float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(), skyShare);
         event.setNearPlaneDistance(dists[0]);
         event.setFarPlaneDistance(dists[1]);
+        // the Sky's haze stops short of full, so far walls keep a trace of their own colour (other zones: alpha untouched)
+        if (skyShare > 0.0F) {
+            float cover = LabyrinthAtmosphereState.cloudCoverWeight(camY, skyShare) / 0.92F;   // in the clouds: full fog again
+            float alpha = LabyrinthSkyLighting.fogAlpha(skyShare * (1.0F - cover) * (1.0F - LabyrinthAtmosphereState.smoothBlend()));
+            event.getFogData().color.w = event.getFogData().color.w * alpha;
+        }
     }
 
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {

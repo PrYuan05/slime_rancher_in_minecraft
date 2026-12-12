@@ -30,9 +30,14 @@ public final class LabyrinthSkyLighting {
 
     /**
      * Fog distances in the Sky: clear to NEAR, then a slow climb, so 60-100 blocks out is dimmed but keeps its shapes
-     * (a third to three fifths haze) and only from about 150 out does everything sink fully into the haze.
+     * (a third to three fifths haze) and from about 140 out everything sinks into the haze, up to {@link #FOG_MAX_AMOUNT}.
      */
-    public static final float FOG_NEAR = 20.0F, FOG_FAR = 152.0F;
+    public static final float FOG_NEAR = 20.0F, FOG_FAR = 140.0F;
+    /**
+     * The haze never quite swallows the far ring wall and towers: at most this much of it (the fog colour's alpha),
+     * so their banding and silhouettes still read faintly through it, as SR2's far buildings do (104).
+     */
+    public static final float FOG_MAX_AMOUNT = 0.88F;
 
     /** Top of the cloud blocks ({@link LabyrinthLayout#CLOUD_MAX} + 1): the fog-free cloud floor lies just over it. */
     public static final float CLOUD_SURFACE_Y = LabyrinthLayout.CLOUD_MAX + 1.05F;
@@ -150,6 +155,12 @@ public final class LabyrinthSkyLighting {
     public static float[] blendFog(float[] base, double camY, float share) {
         if (share <= 0.0F) return base;
         return mix(base, fogRgb(camY), Math.min(1.0F, share));
+    }
+
+    /** The fog colour's alpha (the haze's cap) at Sky share {@code share}: 1, as vanilla, when the share is 0. */
+    public static float fogAlpha(float share) {
+        if (share <= 0.0F) return 1.0F;
+        return 1.0F - (1.0F - FOG_MAX_AMOUNT) * Math.min(1.0F, share);
     }
 
     /** Fog {near, far} moved toward the Sky's by {@code share}; the input unchanged when the share is 0. */
