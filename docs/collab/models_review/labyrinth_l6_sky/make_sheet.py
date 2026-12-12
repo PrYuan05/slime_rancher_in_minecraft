@@ -18,6 +18,11 @@ EXTRA = [("整區俯視（東南）", "l6_overview_se"), ("整區俯視（西南
          ("Shadow 門（東，20）", "l6_shadow_door_east"), ("Shadow 門（南，25）", "l6_shadow_door_south"), ("Shadow 門（西，40）", "l6_shadow_door_west"),
          ("Twin 雕像（大道上）", "l6_statue_twin")]
 
+# round 2 (the user's review of #94): every Sky Shadow door straight on, and the avenue statue beside a villager
+ROUND2 = [(0, "Shadow 門（日月，30）正面", "l6_door_front_sun"), (0, "Shadow 門（東，20）正面", "l6_door_front_east"),
+          (0, "Shadow 門（南，25）正面", "l6_door_front_south"), (0, "Shadow 門（西，40）正面", "l6_door_front_west"),
+          (None, "Twin 雕像與村民（人的高度）", "l6_statue_scale")]
+
 
 def font(size):
     for f in ("C:/Windows/Fonts/msjh.ttc", "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/arial.ttf"):
@@ -61,6 +66,19 @@ def main():
         rows.append((label, [sr2, shot(before, name), shot(after, name)]))
     sheet(rows, ["SR2", "改之前", "改之後"], os.path.join(HERE, "sheet_sr2.jpg"))
     sheet([(label, [shot(before, n), shot(after, n)]) for label, n in EXTRA], ["改之前", "改之後"], os.path.join(HERE, "sheet_extra.jpg"))
+    if len(sys.argv) > 3:
+        # python -I make_sheet.py <before> <after> <before_round2> <after_round2>
+        b2, a2 = sys.argv[3], sys.argv[4]
+        rows = []
+        for k, label, name in ROUND2:
+            if k is None:
+                sr2 = Image.new("RGB", (W, H), (40, 40, 48))
+                ImageDraw.Draw(sr2).text((20, 20), "（SR2 沒有這個角度）", fill=(200, 200, 200), font=font(28))
+            else:
+                x0 = round(k * 1708 / 4)
+                sr2 = ref.crop((x0 + 2, 290, x0 + 425, 528)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b2, name), shot(a2, name)]))
+        sheet(rows, ["SR2", "改之前（#94 第一版）", "改之後"], os.path.join(HERE, "sheet_round2.jpg"))
 
 
 if __name__ == "__main__":

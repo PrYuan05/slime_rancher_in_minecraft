@@ -6534,6 +6534,44 @@ public final class StageCaptureHelper {
         l1Names = new String[]{"l6_overview_se", "l6_overview_sw", "l6_twin_island", "l6_twin_gordo", "l6_statue_avenue",
                 "l6_white_tower", "l6_sundial_gate", "l6_portal_landing", "l6_plaza_from_twin",
                 "l6_shadow_door_east", "l6_shadow_door_south", "l6_shadow_door_west", "l6_statue_twin"};
+        // round 2: each Sky Shadow door straight on from its approach, and the Twin statue beside a villager (a
+        // person's height) standing on its balcony
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.Arrays.asList(l1Shots));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList(l1Names));
+        String[] ids = {com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL_EAST,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL_SOUTH, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL_WEST};
+        int[][] approach = {{0, 1}, {-1, 0}, {-1, 0}, {0, -1}};   // the side each door is walked up to from
+        String[] doorNames = {"l6_door_front_sun", "l6_door_front_east", "l6_door_front_south", "l6_door_front_west"};
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            var cells = lay.mechs().stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(id)).toList();
+            if (cells.isEmpty()) continue;
+            double cx = cells.stream().mapToInt(m -> m.x()).average().orElse(0) + 0.5, cz = cells.stream().mapToInt(m -> m.z()).average().orElse(0) + 0.5;
+            int y0 = cells.stream().mapToInt(m -> m.y()).min().orElse(0);
+            shots.add(lookAt(cx + approach[i][0] * 11, y0 + 1.6, cz + approach[i][1] * 11, cx, y0 + 2.6, cz));
+            names.add(doorNames[i]);
+        }
+        var statue = lay.mechs().stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE
+                && m.id().isEmpty() && m.data().startsWith("twin|")).findFirst().orElse(null);
+        if (statue != null) {
+            int fx = statue.facing().dx, fz = statue.facing().dz, px = -fz, pz = fx;
+            int vx = statue.x() + 2 * fx + px, vy = statue.y() - 1, vz = statue.z() + 2 * fz + pz;
+            shots.add(lookAt(statue.x() + 0.5 + 8 * fx + 5 * px, statue.y() + 1.0, statue.z() + 0.5 + 8 * fz + 5 * pz,
+                    statue.x() + 0.5 + fx, statue.y() + 0.6, statue.z() + 0.5 + fz));
+            names.add("l6_statue_scale");
+            var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
+            if (server != null) server.execute(() -> {
+                var cmd = server.getCommands();
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                String in = "execute in mcslime:grey_labyrinth run ";
+                cmd.performPrefixedCommand(src, in + "forceload add " + vx + " " + vz);
+                cmd.performPrefixedCommand(src, in + "summon minecraft:villager " + (vx + 0.5) + " " + vy + " " + (vz + 0.5)
+                        + " {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b}");
+            });
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
     }
 
     /**

@@ -118,6 +118,8 @@ public final class LabyrinthLayout {
         // arrival caves (environment rock, not architecture): one mid grey-purple rock and its lighter shade,
         // glow lichen on the floor (GLOW_F) and under the cave roof (GLOW_C)
         CAVE_ROCK, CAVE_ROCK_LIGHT, GLOW_F, GLOW_C,
+        // L6: set gold spilt over the floors and arches round the Sky's Shadow doors (8:14), and its brighter pools
+        GOLD_FLOW, GOLD_GLOW,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -1578,7 +1580,7 @@ public final class LabyrinthLayout {
         cypress(vx - 8, VF, vz + 6);
         pool(vx + 10, VF, vz + 1);
         bridge("bridge_5_vault", S, vb, 15 - (vz + VR) + 3, VF, VF, 0, 99);
-        sunMoonGate("sky_sundial_door", vb, 18, VF, SKY_SUNDIAL, SKY_SUNDIAL_COUNT);
+        shadowGate("sky_sundial_door", vb, 18, VF, SKY_SUNDIAL, SKY_SUNDIAL_COUNT, true);
         for (int[] q : podsAt) pod(q[0], VF + 1, q[1], Dir.SOUTH);
         // the Sky's other three Shadow doors (spec 3: four here), each on a branch to a treasure landing: east off bridge
         // 7 opposite the Hyper statue, east off bridge 4, south off bridge 5 where it has climbed
@@ -1613,7 +1615,7 @@ public final class LabyrinthLayout {
         int open = d == Dir.EAST ? SIDE_W : d == Dir.WEST ? SIDE_E : d == Dir.SOUTH ? SIDE_N : SIDE_S;
         landing(name, S, f.x(cu, 0), f.z(cu, 0), N, F, open);
         bridge("bridge_" + name, S, f, len, F, F, 0, 99);
-        gateWall(name + "_door", S, f, 12, F, false, 4, MechKind.SUNDIAL_DOOR, gate, count);
+        shadowGate(name + "_door", f, 12, F, gate, count, false);
         for (int v : new int[]{-3, 3}) pod(f.x(cu + N - 2, v), F + 1, f.z(cu + N - 2, v), f.alongU(-1));
     }
 
@@ -1644,58 +1646,100 @@ public final class LabyrinthLayout {
     }
 
     /**
-     * A balcony off one side ({@code s} -1 left, 1 right) of a bridge at {@code u0}: 5 long, 4 out, on a corbel with a
-     * warm light under it, its parapet opened onto the deck, a white pedestal with a statue of {@code species} on it
-     * facing the deck. The statue is a decoration: it starts fed (lit) and opens nothing.
+     * A balcony off one side ({@code s} -1 left, 1 right) of a bridge at {@code u0}: 9 long, 8 out, on a corbel with a
+     * warm light under it, its parapet opened onto the deck, a 3 x 3 white plinth with a statue of {@code species}
+     * three times a gate statue's size on it, facing the deck. The statue is a decoration: it starts fed (lit) and
+     * opens nothing.
      */
     private void statueBalcony(Frame f, int u0, int s, int H, String species) {
         ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
-        local(f, u0 - 2, u0 + 2, s > 0 ? 4 : -8, s > 0 ? 8 : -4, H - 5, H + 2, (u, v, y) -> {
+        local(f, u0 - 4, u0 + 4, s > 0 ? 4 : -12, s > 0 ? 12 : -4, H - 7, H + 2, (u, v, y) -> {
             int du = Math.abs(u - u0), av = Math.abs(v), h = y - H;
-            if (av == 4) return h >= 1 && du <= 1 ? Mat.AIR : null;
-            boolean rim = av == 8 || du == 2;
-            if (h == 0) return rim ? p.trim() : av == 7 && du == 0 ? Mat.CALCITE : p.floor();
+            if (av == 4) return h >= 1 && du <= 2 ? Mat.AIR : null;
+            boolean rim = av == 12 || du == 4;
+            boolean plinth = av >= 8 && av <= 10 && du <= 1;
+            if (h == 0) return rim ? p.trim() : plinth && av == 9 && du == 0 ? Mat.CALCITE : p.floor();
             if (h == -1) return Mat.BRICK;
             if (h == -2) return p.wallBack();
-            if (h == -3) return av <= 7 && du <= 1 ? p.wallBack() : null;
-            if (h == -4) return av <= 6 && du <= 1 ? p.wallBack() : null;
-            if (h == -5) return av == 5 && du == 0 ? p.light() : null;
+            if (h == -3) return av <= 11 && du <= 3 ? p.wallBack() : null;
+            if (h == -4) return av <= 10 && du <= 2 ? p.wallBack() : null;
+            if (h == -5) return av <= 8 && du <= 1 ? p.wallBack() : null;
+            if (h == -6) return av <= 6 && du == 0 ? p.wallBack() : null;
+            if (h == -7) return av == 5 && du == 0 ? p.light() : null;
             if (h == 1) {
-                if (av == 7 && du == 0) return Mat.QUARTZ;
-                if (av == 8 && du == 2) return p.trim();
+                if (plinth) return av == 9 && du == 0 ? Mat.CALCITE : Mat.QUARTZ;
+                if (av == 12 && du == 4) return p.trim();
                 return rim ? Mat.PSLAB : null;
             }
-            return h == 2 && av == 8 && du == 2 ? Mat.LANTERN : null;
+            return h == 2 && av == 12 && du == 4 ? Mat.LANTERN : null;
         });
-        mechs.add(new Mech(f.x(u0, s * 7), H + 2, f.z(u0, s * 7), MechKind.PLORT_STATUE, f.alongV(-s), "", 0, null, species + "|" + species + "|"));
+        mechs.add(new Mech(f.x(u0, s * 9), H + 2, f.z(u0, s * 9), MechKind.PLORT_STATUE, f.alongV(-s), "", 0, null,
+                species + "|" + species + "||" + AVENUE_STATUE_SCALE));
     }
 
+    /** How much bigger than a gate statue the avenue's statues are drawn. */
+    static final float AVENUE_STATUE_SCALE = 3.0F;
+
     /**
-     * The great arched Shadow door across a bridge at {@code u} (8:14): a wall 17 wide with a round top 17 high,
-     * standing on buttresses past the deck's edges; the doorway 3 wide and 5 high in a gilded frame, a golden sun to
-     * its left and a pale crescent moon to its right. The doorway is filled with {@code count}-plort sundial blocks.
+     * An SR2 Shadow door across a bridge at {@code u} (8:14 and its close-up): a round-topped doorway 5 wide and 6
+     * high in a thick grey stone arch inside a cream ring, set in a cream wall ({@code big}: 17 wide and 17 high with
+     * a golden sun and a pale crescent moon above the arch; else 15 wide and 14 high) standing on buttresses past the
+     * deck's edges. The doorway is filled with {@code count}-plort sundial blocks, each showing its cell of the door
+     * picture (sunburst, green emblem on the crossbar, a grille of bars), the same from both sides. Gold has set over
+     * the arch and spilt across the floor both ways, and the bridge runs up to it between high walls with long oval
+     * windows.
      */
-    private void sunMoonGate(String name, Frame f, int u, int H, String gate, int count) {
+    private void shadowGate(String name, Frame f, int u, int H, String gate, int count, boolean big) {
         ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
-        module(name, LabyrinthZone.SKY, "gate", f, u, u + 1, -8, 8, H - 3, H + 18);
-        local(f, u, u + 1, -8, 8, H - 3, H + 18, (uu, v, y) -> {
+        int half = big ? 8 : 7;
+        double top = big ? 9 : 7, rr = big ? 8.5 : 7.5;
+        int hmax = (int) (top + rr);
+        module(name, LabyrinthZone.SKY, "gate", f, u - 9, u + 1, -half, half, H - 3, H + hmax + 1);
+        // the forecourt's high walls along the deck's edges, each with a long oval window
+        local(f, u - 9, u - 1, -4, 4, H + 1, H + 10, (uu, v, y) -> {
+            if (Math.abs(v) != 4) return null;
+            int du = uu - (u - 5), h = y - H, adu = Math.abs(du);
+            if (uu == u - 1) return h == 1 || h >= 9 ? p.trim() : Mat.CALCITE;   // a pilaster beside the arch
+            boolean window = adu <= 3 && h >= 3 && h <= 6 && !(adu == 3 && (h == 3 || h == 6));
+            if (window) return Mat.GLASS;
+            boolean rim = adu <= 4 && h >= 2 && h <= 7 && !(adu == 4 && (h == 2 || h == 7));
+            if (rim) return Mat.QUARTZ;
+            if (h == 1 || h == 10) return p.trim();
+            return h == 9 ? p.band() : p.wall();
+        });
+        // the gate wall and its arch
+        local(f, u, u + 1, -half, half, H - 3, H + hmax + 1, (uu, v, y) -> {
             int av = Math.abs(v), h = y - H, layer = uu - u;
-            if (h <= 0) return av >= 5 && av <= 8 + h ? (h == 0 ? p.trim() : p.wallBack()) : null;
-            double over = Math.max(0, h - 9);
-            double r = Math.sqrt(v * v + over * over);
-            if (r > 8.5) return null;
-            if (av <= 1 && h <= 5 && !(h == 5 && av == 1)) return Mat.AIR;
-            if (r > 7.5) return p.trim();
+            if (h <= 0) return av >= 5 && av <= half + h ? (h == 0 ? p.trim() : p.wallBack()) : null;
+            double r = Math.sqrt(v * v + Math.pow(Math.max(0, h - top), 2));
+            if (r > rr) return null;
+            double d = h <= 4 ? av : Math.hypot(v, h - 4);
+            if (d <= 2.5) return Mat.AIR;
+            boolean coat = layer == 0 && hash(v + 3 * u, h, f.x(u, 0) + 7 * f.z(u, 0)) < (d <= 4.6 ? 0.34 : 0.14) + 0.04 * Math.max(0, 4 - h);
+            if (d <= 4.6) return coat ? Mat.GOLD_FLOW : Mat.CAVE_ROCK;
+            if (d <= 5.6) return coat ? Mat.GOLD_FLOW : Mat.QUARTZ;
+            if (r > rr - 1) return p.trim();
             if (layer == 1) return p.wallBack();
-            if ((av == 2 && h <= 6) || (av <= 1 && h == 6) || (v == 0 && h == 7)) return Mat.GILDED;
-            if (Math.hypot(v + 5, h - 10) <= 2.05) return Mat.LIGHT_WARM;
-            if (Math.hypot(v - 5, h - 10) <= 2.05 && Math.hypot(v - 6, h - 11) > 1.5) return Mat.LIGHT;
+            if (big && Math.hypot(v + 5, h - 11) <= 2.05) return Mat.LIGHT_WARM;
+            if (big && Math.hypot(v - 5, h - 11) <= 2.05 && Math.hypot(v - 6, h - 12) > 1.5) return Mat.LIGHT;
             return h == 1 ? p.trim() : p.wall();
         });
+        // gold spilt over the deck both ways from the threshold, in rounded pools with brighter hearts
+        int seed = f.x(u, 0) * 31 + f.z(u, 0);
+        local(f, u - 9, u + 7, -3, 3, H, H, (uu, v, y) -> {
+            int du = uu - u;
+            double reach = 3.0 + 2.6 * hash(Math.floorDiv(du, 2), Math.floorDiv(v, 2), seed) + (du >= 0 && du <= 1 ? 2.0 : 0.0);
+            double r = Math.hypot((du < 0 ? du + 0.5 : du - 1.5) * 0.75, v * 1.1);
+            if (r > reach) return null;
+            return r < reach - 1.6 && hash(du, v, seed + 1) < 0.3 ? Mat.GOLD_GLOW : Mat.GOLD_FLOW;
+        });
+        // the door: every cell of the 5 x 6 picture, its columns running along the frame's +x or +z
         Dir axis = f.alongV(1);
-        for (int v = -1; v <= 1; v++) for (int h = 1; h <= 5; h++) {
-            if (h == 5 && v != 0) continue;
-            mechs.add(new Mech(f.x(u, v), H + h, f.z(u, v), MechKind.SUNDIAL_DOOR, axis, gate, count, null));
+        boolean forward = axis == Dir.EAST || axis == Dir.SOUTH;
+        for (int v = -2; v <= 2; v++) for (int h = 1; h <= 6; h++) {
+            if ((h <= 4 ? Math.abs(v) : Math.hypot(v, h - 4)) > 2.5) continue;
+            int part = (6 - h) * 5 + (forward ? v + 2 : 2 - v) + 1;
+            mechs.add(new Mech(f.x(u, v), H + h, f.z(u, v), MechKind.SUNDIAL_DOOR, axis, gate, count, null, "sr2:" + part));
         }
     }
 

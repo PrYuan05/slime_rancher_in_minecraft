@@ -721,10 +721,19 @@ class LabyrinthLayoutTest {
             assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));
             assertNotNull(s.at(m.x(), m.y() - 1, m.z()), "statue pedestal");
             assertNull(s.at(m.x(), m.y(), m.z()), "statue cell is free for the block");
-            assertTrue(reached(reachLava, new int[]{m.x() + m.facing().dx, m.y() - 1, m.z() + m.facing().dz}), "cannot walk up to statue " + m);
+            // the statue stands on a 3 x 3 plinth: walk up to the plinth's front
+            assertTrue(reached(reachLava, new int[]{m.x() + 2 * m.facing().dx, m.y() - 1, m.z() + 2 * m.facing().dz}), "cannot walk up to statue " + m);
+            assertEquals(String.valueOf(LabyrinthLayout.AVENUE_STATUE_SCALE), m.data().split("\\|", -1)[3], "avenue statues are drawn big");
         }
         List<Mech> sky = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(LabyrinthLayout.SKY_SUNDIAL)).toList();
-        assertEquals(13, sky.size(), "the sun-and-moon door fills a 3 x 5 arched doorway");
+        assertEquals(28, sky.size(), "the sun-and-moon door fills a 5 x 6 round-topped doorway");
+        // every Sky door shows the SR2 door picture: one cell each, no part twice in a door
+        for (String id : LabyrinthLayout.SKY_SUNDIALS) {
+            List<String> parts = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(id)).map(Mech::data).toList();
+            assertEquals(28, parts.size(), id);
+            assertEquals(28, Set.copyOf(parts).size(), id + " shows a cell twice");
+            assertTrue(parts.stream().allMatch(d -> d.startsWith("sr2:")), id);
+        }
         // spec 3: four Shadow doors in the Sky, 10-60 plorts each, every one guarding treasure reached only through it
         assertEquals(Set.copyOf(LabyrinthLayout.SKY_SUNDIALS), layout.mechs().stream()
                 .filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).map(Mech::id).collect(java.util.stream.Collectors.toSet()));

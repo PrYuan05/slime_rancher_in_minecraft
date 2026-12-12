@@ -183,6 +183,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PRISMARINE, Blocks.PRISMARINE_BRICKS.defaultBlockState());
         m.put(Mat.DARK_PRISMARINE, Blocks.DARK_PRISMARINE.defaultBlockState());
         m.put(Mat.SEA_LANTERN, Blocks.SEA_LANTERN.defaultBlockState());
+        // L6: set gold spilt from the Sky's Shadow doors, and its brighter pools
+        m.put(Mat.GOLD_FLOW, Blocks.DYED_TERRACOTTA.orange().defaultBlockState());
+        m.put(Mat.GOLD_GLOW, Blocks.HONEYCOMB_BLOCK.defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
         m.put(Mat.VINE_N, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
         m.put(Mat.VINE_E, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true));
@@ -427,7 +430,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     .setValue(RadiantProjectorBlock.FACING, dir(solved && m.solution() != null ? m.solution() : m.facing()));
             case ORB -> McSlimeBlocks.LIGHT_ORB.get().defaultBlockState();
             case PLORT_DOOR -> McSlimeBlocks.PLORT_DOOR.get().defaultBlockState().setValue(PlortDoorBlock.AXIS, dir(m.facing()).getAxis());
-            case SUNDIAL_DOOR -> McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState();
+            // L6's Sky doors carry their cell of the arched SR2 door picture ("sr2:<part>") and run along their facing
+            case SUNDIAL_DOOR -> m.data() != null && m.data().startsWith("sr2:")
+                    ? McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, Integer.parseInt(m.data().substring(4)))
+                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.AXIS, dir(m.facing()).getAxis())
+                    : McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState();
             case UNSTABLE_WALL -> McSlimeBlocks.UNSTABLE_WALL.get().defaultBlockState();
             case STABILIZING_GATE -> McSlimeBlocks.STABILIZING_GATE.get().defaultBlockState();
             case TREASURE_POD -> McSlimeBlocks.TREASURE_POD.get().defaultBlockState().setValue(TreasurePodBlock.FACING, dir(m.facing()));
@@ -457,6 +465,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             String[] d = m.data().split("\\|", -1);
             statue.configure(d[0], m.id(), d.length > 1 ? d[1] : d[0],
                     d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
+            // data's fourth field, when there: how big the statue is drawn (L6's avenue)
+            if (d.length > 3 && !d[3].isEmpty()) statue.setScale(Float.parseFloat(d[3]));
         }
         else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
             // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set
