@@ -216,6 +216,14 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_LIGHT.get().defaultBlockState());
         m.put(Mat.GLOW_F, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true));
         m.put(Mat.GLOW_C, Blocks.GLOW_LICHEN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true));
+        // #93 round 8: dry coral on the Waterworks floors, the Terrarium's flowers and azalea bushes
+        m.put(Mat.CORAL_LAND, McSlimeBlocks.LABYRINTH_CORAL.get().defaultBlockState());
+        m.put(Mat.CORAL_FAN_LAND, McSlimeBlocks.LABYRINTH_CORAL_FAN.get().defaultBlockState());
+        m.put(Mat.ANEMONE_LAND, McSlimeBlocks.LABYRINTH_ANEMONE.get().defaultBlockState());
+        m.put(Mat.FLOWER_YELLOW, Blocks.DANDELION.defaultBlockState());
+        m.put(Mat.FLOWER_WHITE, Blocks.AZURE_BLUET.defaultBlockState());
+        m.put(Mat.AZALEA, Blocks.AZALEA.defaultBlockState());
+        m.put(Mat.AZALEA_FLOWERING, Blocks.FLOWERING_AZALEA.defaultBlockState());
         for (Mat mat : Mat.values()) {
             if (!m.containsKey(mat)) throw new IllegalStateException("Labyrinth palette misses " + mat);
         }

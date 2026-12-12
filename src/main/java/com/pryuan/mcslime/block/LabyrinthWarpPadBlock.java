@@ -123,7 +123,52 @@ public class LabyrinthWarpPadBlock extends Block {
     /** Links the portal whose middle is {@code from} to an arrival point {@code to} (the block the player lands on top of). */
     public static void link(BlockPos from, BlockPos to) { EXTRA.put(from.asLong(), to.immutable()); }
 
-    public static void unlink(BlockPos from) { EXTRA.remove(from.asLong()); }
+
+    public static void unlink(BlockPos from) { EXTRA.remove(from.asLong()); EXTRA_EXIT.remove(from.asLong()); }
+
+    /** Extra exits outside the labyrinth (GameTests): the portal whose middle is {@code from} leads out by {@code exit}. */
+    private static final Map<Long, String> EXTRA_EXIT = new ConcurrentHashMap<>();
+
+    public static void linkExit(BlockPos from, String exit) { EXTRA_EXIT.put(from.asLong(), exit); }
+
+    /** The way out of the labyrinth the portal whose middle is {@code middle} is (a {@link LabyrinthLayout.Warp} exit), or null. */
+    public static String exitAt(Level level, BlockPos middle) {
+        String extra = EXTRA_EXIT.get(middle.asLong());
+        if (extra != null) return extra;
+        if (!level.dimension().equals(LabyrinthDimension.LEVEL)) return null;
+        for (LabyrinthLayout.Warp w : LabyrinthLayout.get().warps())
+            if (w.x() == middle.getX() && w.y() == middle.getY() && w.z() == middle.getZ() && w.exits()) return w.exit();
+        return null;
+    }
+
+    /** Where an exit lands: the level and the floor block the player stands on. */
+    public record Landing(ServerLevel level, BlockPos floor) {}
+
+    /** Where Rainbow Fields' exit lands (x, z): south of the Conservatory plateau, through its south rim gap. */
+    public static final int RAINBOW_X = 0, RAINBOW_Z = 112;
+
+    /**
+     * The landing of a way out (SR2's labyrinth exits, #93 round 8): back through the entrance you came in by (the
+     * overworld gate's recorded spot, else the ranch), the Rainbow Fields below the Conservatory (the Twin gordo's
+     * portal), or the ranch itself (the Sloomber gordo's one-way portal home).
+     */
+    public static Landing landing(net.minecraft.server.MinecraftServer server, String exit) {
+        ServerLevel ow = server.overworld();
+        BlockPos spawn = ow.getRespawnData().pos();
+        if (exit.equals(LabyrinthLayout.Warp.EXIT_ENTRY_LAVA) || exit.equals(LabyrinthLayout.Warp.EXIT_ENTRY_WATER)) {
+            String id = exit.equals(LabyrinthLayout.Warp.EXIT_ENTRY_LAVA) ? "portal:labyrinth_lava_overworld" : "portal:labyrinth_water_overworld";
+            var a = com.pryuan.mcslime.progression.ProgressionSavedData.get(ow).getAnchor(id)
+                    .filter(g -> g.dimension().equals(Level.OVERWORLD));
+            if (a.isPresent()) return new Landing(ow, a.get().pos().below());   // the anchor is the spot over the gate's pad
+        }
+        BlockPos col = switch (exit) {
+            case LabyrinthLayout.Warp.EXIT_RAINBOW -> new BlockPos(RAINBOW_X, 0, RAINBOW_Z);
+            default -> spawn;
+        };
+        ow.getChunk(col.getX() >> 4, col.getZ() >> 4);
+        int top = ow.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col.getX(), col.getZ()) - 1;
+        return new Landing(ow, new BlockPos(col.getX(), top, col.getZ()));
+    }
 
     /** Where the portal whose middle is {@code middle} sends a player (the floor block they land on), or null. */
     public static BlockPos target(Level level, BlockPos middle) {
@@ -160,15 +205,18 @@ public class LabyrinthWarpPadBlock extends Block {
             level.sendParticles(ParticleTypes.PORTAL, player.getX(), mid.getY() + 1.1, player.getZ(), 10, 0.35, 0.5, 0.35, 0.3);
         if (d[1] < DWELL_TICKS) return false;
         DWELL.remove(id);
-        BlockPos to = target(level, mid);
+        String exit = exitAt(level, mid);
+        Landing out = exit != null ? landing(level.getServer(), exit) : null;
+        BlockPos to = out != null ? out.floor() : target(level, mid);
         if (to == null) return false;
+        ServerLevel destLevel = out != null ? out.level() : level;
         COOLDOWN_UNTIL.put(id, now + COOLDOWN_TICKS);
         level.playSound(null, mid.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, mid.getX() + 0.5, mid.getY() + 1.2, mid.getZ() + 0.5, 40, 0.8, 0.8, 0.8, 0.05);
-        player.teleportTo(level, to.getX() + 0.5, to.getY() + 1.05, to.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
+        player.teleportTo(destLevel, to.getX() + 0.5, to.getY() + 1.05, to.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
         player.fallDistance = 0.0F;
-        level.sendParticles(ParticleTypes.PORTAL, to.getX() + 0.5, to.getY() + 1.0, to.getZ() + 0.5, 24, 0.4, 0.6, 0.4, 0.1);
-        level.playSound(null, to.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        destLevel.sendParticles(ParticleTypes.PORTAL, to.getX() + 0.5, to.getY() + 1.0, to.getZ() + 0.5, 24, 0.4, 0.6, 0.4, 0.1);
+        destLevel.playSound(null, to.above(), com.pryuan.mcslime.registry.McSlimeSounds.TELEPORTER_ARRIVE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) sp.sendOverlayMessage(Component.translatable("message.mcslime.labyrinth_warp.warped"));
         return true;
     }

@@ -364,7 +364,91 @@ class LabyrinthLayoutTest {
     @Test
     void noWarpsBetweenTheLabyrinthsOwnAreas() {
         // SR2's labyrinth has no teleporters between its own areas (user #93: 「照SR2做，拿掉內部傳送門」)
-        assertTrue(layout.warps().isEmpty(), "no labyrinth-internal warps (only warp() places pads and gates): " + layout.warps());
+        assertTrue(layout.warps().stream().allMatch(LabyrinthLayout.Warp::exits), "no labyrinth-internal warps: " + layout.warps());
+    }
+
+    /**
+     * #93 round 8 (user 「拱門要做SR2出入口」): four ways out, each a full gate over its pad, centred where it stands,
+     * with a clear way through and floor on both sides: a return gate in each arrival cave behind the arrival point,
+     * the Twin gordo's gate in the Sky plaza and the Sloomber gordo's on Dream Land's central island.
+     */
+    @Test
+    void sr2ExitGatesStandInTheArrivalCavesTheSkyPlazaAndDreamLand() {
+        Map<String, String> want = Map.of("exit_lava_entry", LabyrinthLayout.Warp.EXIT_ENTRY_LAVA, "exit_water_entry", LabyrinthLayout.Warp.EXIT_ENTRY_WATER,
+                "exit_twin_rainbow", LabyrinthLayout.Warp.EXIT_RAINBOW, "exit_sloomber_ranch", LabyrinthLayout.Warp.EXIT_RANCH);
+        assertEquals(want.size(), layout.warps().size(), "exactly the four SR2 exits: " + layout.warps());
+        for (LabyrinthLayout.Warp w : layout.warps()) {
+            assertEquals(want.get(w.name()), w.exit(), w.name());
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), w.name() + " pad");
+            for (int[] c : w.gate()) {
+                Mat m = s.at(c[0], c[1], c[2]);
+                assertTrue(m == Mat.WARP_STONE || m == Mat.WARP_LIGHT, w.name() + " gate cell " + java.util.Arrays.toString(c) + " is " + m);
+            }
+            // walk through: from 4 in front to 4 behind, along the door's axis, standing all the way
+            int fx = w.opensNorthSouth() ? 0 : 1, fz = w.opensNorthSouth() ? 1 : 0;
+            for (int f = -4; f <= 4; f++) {
+                if (f == 0) continue;   // the gate's own plane is the door of light (walk-through, no collision)
+                assertTrue(standable(w.x() + fx * f, w.y() + 1, w.z() + fz * f, false), w.name() + " way through blocked at f " + f);
+            }
+        }
+        // the arrival points stay clear of their gates (land, then walk away from the gate)
+        assertTrue(standable(LabyrinthLayout.LAVA_ENTRY[0], LabyrinthLayout.LAVA_ENTRY[1], LabyrinthLayout.LAVA_ENTRY[2], false), "lava arrival");
+        assertTrue(standable(LabyrinthLayout.WATER_ENTRY[0], LabyrinthLayout.WATER_ENTRY[1], LabyrinthLayout.WATER_ENTRY[2], false), "water arrival");
+    }
+
+    /** #93 round 8 targets: lava falls in the Lava Depths, waterfalls in the Waterworks (zone audit, section D). */
+    @Test
+    void lavaAndWaterFlowWhereSr2HasThem() {
+        Map<LabyrinthZone, Map<Mat, Integer>> n = new EnumMap<>(LabyrinthZone.class);
+        for (Module m : layout.modules()) {
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                Mat mat = s.at(x, y, z);
+                if (mat == Mat.FALL_LAVA || mat == Mat.FALL_WATER) n.computeIfAbsent(m.zone(), k -> new EnumMap<>(Mat.class)).merge(mat, 1, Integer::sum);
+            }
+        }
+        System.out.println("[labyrinth] falls " + n);
+        // count separate falls: columns of falling lava in the Lava Depths, grouped by 3-block proximity
+        List<int[]> cols = new ArrayList<>();
+        for (Module m : layout.modules()) {
+            if (m.zone() != LabyrinthZone.LAVA) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) {
+                for (int y = m.y0(); y <= m.y1(); y++) if (s.at(x, y, z) == Mat.FALL_LAVA && s.at(x, y + 1, z) == Mat.FALL_LAVA) { cols.add(new int[]{x, z}); break; }
+            }
+        }
+        List<int[]> falls = new ArrayList<>();
+        for (int[] c : cols) if (falls.stream().noneMatch(f -> Math.abs(f[0] - c[0]) <= 3 && Math.abs(f[1] - c[1]) <= 3)) falls.add(c);
+        System.out.println("[labyrinth] lava falls at " + falls.stream().map(java.util.Arrays::toString).toList());
+        assertTrue(falls.size() >= 2, "at least 2 visible lava flows (falls) in the Lava Depths: " + falls.size());
+        assertTrue(n.getOrDefault(LabyrinthZone.WATER, Map.of()).getOrDefault(Mat.FALL_WATER, 0) >= 40, "waterfalls in the Waterworks");
+    }
+
+    /** #93 round 8 target: the Terrarium's garden covers at least 40% of its walkable ground, with at least 6 kinds of plant. */
+    @Test
+    void terrariumIsAGarden() {
+        int walk = 0, planted = 0;
+        Map<Mat, Integer> kinds = new EnumMap<>(Mat.class);
+        for (Module m : layout.modules()) {
+            if (m.zone() != LabyrinthZone.TERRARIUM) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
+                Mat at = s.at(x, y, z), below = s.at(x, y - 1, z);
+                if (below == null || !below.supports() || floraLike(below)) continue;
+                if (at == null || pass(at)) {
+                    // walkable ground: where a player can really walk (reached on foot from either entry)
+                    if (!pass(s.at(x, y + 1, z)) || !(reachLava.contains(key(x, y, z)) || reachWater.contains(key(x, y, z)))) continue;
+                    walk++;
+                    if (floraLike(at)) { planted++; kinds.merge(at, 1, Integer::sum); }
+                } else if ((at == Mat.LEAVES || at == Mat.FLOWER_LEAVES || at == Mat.CYPRESS || at == Mat.AZALEA || at == Mat.AZALEA_FLOWERING || at == Mat.LOG)
+                        && below != Mat.LEAVES && below != Mat.FLOWER_LEAVES && below != Mat.CYPRESS && below != Mat.LOG
+                        && !(below.name().startsWith("GLASS") || below == Mat.GLASS)) {   // a bush or trunk on the ground, not a crown
+                    walk++; planted++; kinds.merge(at, 1, Integer::sum);
+                }
+                if (y == m.y1()) continue;
+            }
+        }
+        System.out.println("[labyrinth] terrarium ground " + walk + " planted " + planted + " " + kinds);
+        assertTrue(planted >= 0.4 * walk, "Terrarium planted " + planted + " of " + walk);
+        assertTrue(kinds.size() >= 6, "at least 6 kinds of plant: " + kinds.keySet());
     }
 
     @Test
@@ -464,6 +548,59 @@ class LabyrinthLayoutTest {
         }
         System.out.println("[labyrinth] grounded scan: " + checked + " connected pieces checked, " + bad.size() + " loose");
         assertTrue(bad.isEmpty(), "loose blocks: " + bad);
+    }
+
+    /** A plant, tuft or carpet: things that must stand on, hang from or float on something. */
+    static boolean floraLike(Mat m) {
+        return m != null && (m.plant() || m == Mat.MOSS_CARPET || m == Mat.SHORT_GRASS || m == Mat.FERN || m == Mat.PETALS
+                || m == Mat.AMETHYST_CLUSTER) && m != Mat.WARP_LIGHT;
+    }
+
+    /** Why a plant at (x, y, z) stays put, or null if it floats. */
+    static String heldBy(int x, int y, int z, Mat m) {
+        Mat below = s.at(x, y - 1, z), above = s.at(x, y + 1, z);
+        String n = m.name();
+        if (n.startsWith("VINE_")) {
+            Dir d = Dir.valueOf(switch (n.charAt(5)) { case 'N' -> "NORTH"; case 'E' -> "EAST"; case 'S' -> "SOUTH"; default -> "WEST"; });
+            Mat wall = s.at(x + d.dx, y, z + d.dz);
+            if (wall != null && wall.supports() && !floraLike(wall)) return "wall";
+            return above == m ? "vine above" : null;
+        }
+        if (m == Mat.WISTERIA || m == Mat.WISTERIA_TOP || m == Mat.GLOW_C)
+            return above != null && (above.supports() || above == Mat.WISTERIA_TOP || above == Mat.WISTERIA) ? "hangs" : null;
+        if (n.startsWith("LILY_") || n.startsWith("GLILY_"))
+            // coral and anemones stand waterlogged in the pool, so a pad over one still floats on water
+            return below == Mat.WATER || below == Mat.CORAL_PINK || below == Mat.CORAL_FAN_PINK || below == Mat.ANEMONE ? "water" : null;
+        if (below != null && below.supports() && !floraLike(below)) return "ground";
+        if (m == Mat.FALL_WATER || m == Mat.FALL_LAVA) return "fall";
+        return null;
+    }
+
+    /** [LabFloat]: no plant in any zone hangs in the air (round 8 audit target: 0 per zone). */
+    @Test
+    void noPlantFloats() {
+        Map<LabyrinthZone, Integer> floating = new EnumMap<>(LabyrinthZone.class), plants = new EnumMap<>(LabyrinthZone.class);
+        List<String> examples = new ArrayList<>();
+        Set<Long> done = new HashSet<>();
+        for (Module md : layout.modules()) {
+            for (int x = md.x0() - 2; x <= md.x1() + 2; x++) for (int z = md.z0() - 2; z <= md.z1() + 2; z++)
+                for (int y = Math.max(1, md.y0()); y <= Math.min(LabyrinthLayout.HEIGHT - 2, md.y1() + 2); y++) {
+                    Mat m = s.at(x, y, z);
+                    if (!floraLike(m) || !done.add(key(x, y, z))) continue;
+                    LabyrinthZone zn = LabyrinthZone.at(x, z);
+                    plants.merge(zn, 1, Integer::sum);
+                    if (heldBy(x, y, z, m) != null) continue;
+                    floating.merge(zn, 1, Integer::sum);
+                    if (examples.size() < 20) examples.add(zn + " " + m + " @" + x + "," + y + "," + z + " below " + s.at(x, y - 1, z));
+                }
+        }
+        for (LabyrinthZone zn : LabyrinthZone.values())
+            System.out.println("[LabFloat] " + zn + " " + floating.getOrDefault(zn, 0) + " of " + plants.getOrDefault(zn, 0) + " plants");
+        examples.forEach(e -> System.out.println("[LabFloat] e.g. " + e));
+        for (LabyrinthZone zn : LabyrinthZone.values()) {
+            if (zn == LabyrinthZone.SKY) continue;   // the Impossible Sky is the terrain session's (PR #94)
+            assertEquals(0, floating.getOrDefault(zn, 0), "[LabFloat] floating plants in " + zn + ": " + examples);
+        }
     }
 
     // ------------------------------------------------------------------ vegetation (a little, spec 4.1-4.5)

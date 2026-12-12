@@ -6626,6 +6626,23 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
         }
+        // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
+        // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
+        java.util.Set<String> seenRoom = new java.util.HashSet<>();
+        for (var a : lay.spawnAnchors()) {
+            if (a.zone() == com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY || !seenRoom.add(a.room())) continue;
+            var mod = lay.modules().stream().filter(m -> m.name().equals(a.room())).findFirst().orElse(null);
+            double tx = mod != null ? mod.cx() + 0.5 : a.x() + 10.5, tz = mod != null ? mod.cz() + 0.5 : a.z() + 0.5;
+            if (Math.hypot(tx - a.x() - 0.5, tz - a.z() - 0.5) < 4) { tx = a.x() + 12.5; }
+            double ex = a.x() + 0.5, ey = a.y() + 1.62, ez = a.z() + 0.5;
+            String zn = a.zone().name().toLowerCase(java.util.Locale.ROOT);
+            shots.add(lookAt(ex, ey, ez, tx, ey - 0.8, tz)); names.add("r8_" + zn + "_" + a.room() + "_in");
+            shots.add(lookAt(ex, ey, ez, 2 * ex - tx, ey - 0.8, 2 * ez - tz)); names.add("r8_" + zn + "_" + a.room() + "_out");
+        }
+        // round 8 exit gates: where the Twin gordo's and the Sloomber gordo's gates land in the overworld (the camera is
+        // placed from the landing worked out in the running world, see tickStageRouteAM4)
+        shots.add(new double[]{0, 0, 0, 0, 12}); names.add("r8_land_rainbow_fields");
+        shots.add(new double[]{0, 0, 0, 0, 12}); names.add("r8_land_ranch");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
         for (int k = L1_SHOTS.length; k < l1Shots.length; k++)
@@ -6644,7 +6661,11 @@ public final class StageCaptureHelper {
         double[][] shots = l1 ? l1Shots : M4_SHOTS;
         String[] names = l1 ? l1Names : M4_NAMES;
         java.util.List<Integer> order = new java.util.ArrayList<>();
-        if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
+        String match = System.getenv("MCSLIME_M4_MATCH");   // a name regex instead of indices (indices shift)
+        if (match != null && !match.isBlank()) {
+            java.util.regex.Pattern pm = java.util.regex.Pattern.compile(match);
+            for (int k = 0; k < shots.length; k++) if (pm.matcher(names[k]).find()) order.add(k);
+        } else if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
         int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
         if (n >= order.size()) {
@@ -6654,7 +6675,18 @@ public final class StageCaptureHelper {
         final int i = order.get(n);
         double[] c = shots[i];
         String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
-        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+        if (local == 0 && name.contains("r8_land_")) server.execute(() -> {
+            // stand 6 back from the landing spot, looking at it
+            var land = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.landing(server, name.endsWith("ranch")
+                    ? com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW);
+            double[] e = lookAt(land.floor().getX() + 0.5, land.floor().getY() + 3.2, land.floor().getZ() + 7.5,
+                    land.floor().getX() + 0.5, land.floor().getY() + 1.6, land.floor().getZ() + 0.5);
+            System.arraycopy(e, 0, c, 0, 5);
+            McSlimeMod.LOGGER.info("[L1] {} lands at {}", name, land.floor());
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4]));
+        });
+        else if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 260) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
