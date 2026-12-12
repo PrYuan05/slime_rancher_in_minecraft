@@ -2,18 +2,79 @@
   "variants": {
     "": [
       {
-        "model": "mcslime:block/dream_soil"
+        "model": "mcslime:block/dream_soil",
+        "weight": 3
       },
       {
         "model": "mcslime:block/dream_soil",
+        "weight": 3,
         "y": 90
       },
       {
         "model": "mcslime:block/dream_soil",
+        "weight": 3,
         "y": 180
       },
       {
         "model": "mcslime:block/dream_soil",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "mcslime:block/dream_soil_v1",
+        "weight": 2
+      },
+      {
+        "model": "mcslime:block/dream_soil_v1",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/dream_soil_v1",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/dream_soil_v1",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "mcslime:block/dream_soil_v2",
+        "weight": 2
+      },
+      {
+        "model": "mcslime:block/dream_soil_v2",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/dream_soil_v2",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/dream_soil_v2",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "mcslime:block/dream_soil_v3",
+        "weight": 2
+      },
+      {
+        "model": "mcslime:block/dream_soil_v3",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/dream_soil_v3",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/dream_soil_v3",
+        "weight": 2,
         "y": 270
       }
     ]

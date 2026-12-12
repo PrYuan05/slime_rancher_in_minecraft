@@ -6574,6 +6574,8 @@ public final class StageCaptureHelper {
             break;
         }
         shots.add(lookAt(-240 + 52.5, 89, 10 + 12.5, -240 + 39, 90, 10.5)); names.add("close_dream_soil_edge");
+        shots.add(lookAt(-222.5, 94.6, 30.5, -230.5, 92, 22.5)); names.add("close_dream_field");
+        shots.add(lookAt(-193.5, 93.5, 15.5, -200.5, 91, 11.5)); names.add("close_dream_grass_edge");
         var bl = lay.ledges().getFirst();
         shots.add(lookAt(bl.bx() + 3.5, bl.floor() + 3.5, bl.bz() + 2.5, bl.bx() + 0.5, bl.floor() + 1, bl.bz() + 0.5)); names.add("close_bounce_bloom");
         l1Shots = shots.toArray(new double[0][]);
