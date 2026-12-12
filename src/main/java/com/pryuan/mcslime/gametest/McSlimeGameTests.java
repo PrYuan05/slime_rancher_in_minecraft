@@ -922,9 +922,13 @@ public final class McSlimeGameTests {
     /** Grey Labyrinth bounce bloom: walking onto it flings a creature up once; sneaking or already rising does nothing. */
     private static void testLabyrinthBounceBloom(GameTestHelper helper) {
         var level = helper.getLevel();
-        BlockPos ground = new BlockPos(2, 1, 2), bloom = ground.above();
-        helper.setBlock(ground, Blocks.STONE.defaultBlockState());
-        helper.setBlock(bloom, McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get().defaultBlockState());
+        BlockPos ground = new BlockPos(2, 1, 2), origin = ground.above(), bloom = origin.offset(1, 0, 1);   // stand on the south-east quarter
+        var Q = com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER;
+        var FLING = com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FLING;
+        for (int i = 0; i < 4; i++) {   // a 2 x 2 bloom
+            helper.setBlock(ground.offset(i % 2, 0, i / 2), Blocks.STONE.defaultBlockState());
+            helper.setBlock(origin.offset(i % 2, 0, i / 2), McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get().defaultBlockState().setValue(Q, i));
+        }
         if (!level.getBlockState(helper.absolutePos(bloom)).getCollisionShape(level, helper.absolutePos(bloom)).isEmpty()) {
             helper.fail("the bounce bloom should have no collision, you walk into it"); return;
         }
@@ -933,13 +937,18 @@ public final class McSlimeGameTests {
         if (!com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), slime)) { helper.fail("bloom should launch a slime"); return; }
         double vy = slime.getDeltaMovement().y;
         if (vy < 1.1) { helper.fail("launch too weak: " + vy); return; }
+        if (level.getBlockState(helper.absolutePos(origin)).getValue(FLING) != 1) { helper.fail("a launch should start the petal fling on the bloom's north-west block"); return; }
         if (com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), slime)) { helper.fail("a rising creature is not launched again"); return; }
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.setShiftKeyDown(true);
         if (com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), player)) { helper.fail("sneaking walks over the bloom"); return; }
         player.setShiftKeyDown(false);
         if (!com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), player)) { helper.fail("bloom should launch a player"); return; }
-        helper.succeed();
+        // the fling runs its frames and settles back to rest
+        helper.runAfterDelay(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FRAME_TICKS * 6, () -> {
+            if (level.getBlockState(helper.absolutePos(origin)).getValue(FLING) != 0) { helper.fail("the petals should settle back to rest"); return; }
+            helper.succeed();
+        });
     }
 
     /** Grey Labyrinth lamp bloom: dim and closed; a player nearby opens it bright; with nobody left it closes again. */
@@ -965,11 +974,19 @@ public final class McSlimeGameTests {
     /** Grey Labyrinth warp pad: crossing it does nothing; standing on it for the dwell time sends you to its partner. */
     private static void testLabyrinthWarpPad(GameTestHelper helper) {
         var level = helper.getLevel();
-        BlockPos pad = new BlockPos(2, 1, 2), dest = new BlockPos(9, 1, 9);
-        helper.setBlock(pad, McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState());
+        BlockPos mid = new BlockPos(3, 1, 3), pad = mid.offset(1, 0, -1), dest = new BlockPos(10, 1, 10);   // stand on the north-east corner
+        var PART = com.pryuan.mcslime.block.StoryPortalBlock.PART;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)   // a 3 x 3 portal
+            helper.setBlock(mid.offset(dx, 0, dz), McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState()
+                    .setValue(PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos q = helper.absolutePos(mid.offset(dx, 0, dz));
+            if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partAt(level, q) != level.getBlockState(q).getValue(PART)) { helper.fail("portal part at " + dx + "," + dz); return; }
+            if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.middle(level.getBlockState(q), q).equals(helper.absolutePos(mid))) { helper.fail("middle from " + dx + "," + dz); return; }
+        }
         helper.setBlock(dest, Blocks.STONE.defaultBlockState());
-        BlockPos absPad = helper.absolutePos(pad), absDest = helper.absolutePos(dest);
-        com.pryuan.mcslime.block.LabyrinthWarpPadBlock.link(absPad, absDest);
+        BlockPos absPad = helper.absolutePos(pad), absMid = helper.absolutePos(mid), absDest = helper.absolutePos(dest);
+        com.pryuan.mcslime.block.LabyrinthWarpPadBlock.link(absMid, absDest);
         try {
             if (level.getBlockState(absPad).getLightEmission() < 7) { helper.fail("a warp pad glows"); return; }
             var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -983,7 +1000,7 @@ public final class McSlimeGameTests {
             if (player.blockPosition().distManhattan(absDest.above()) > 1) { helper.fail("landed at " + player.blockPosition() + ", wanted above " + absDest); return; }
             helper.succeed();
         } finally {
-            com.pryuan.mcslime.block.LabyrinthWarpPadBlock.unlink(absPad);
+            com.pryuan.mcslime.block.LabyrinthWarpPadBlock.unlink(absMid);
         }
     }
 

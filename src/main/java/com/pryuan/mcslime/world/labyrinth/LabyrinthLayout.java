@@ -1151,25 +1151,55 @@ public final class LabyrinthLayout {
     // ------------------------------------------------------------------ module: floating island
 
     /**
-     * Dream Land's puff-ball trees (SR2 9:47): a short trunk under a round purple crown, wisteria hanging from the
+     * Dream Land's puff-ball trees (SR2 9:47): a trunk under a round, fluffy purple crown, wisteria hanging from the
      * crown's rim. One per 8x8 cell at most, kept off the paths; null where there is no tree.
+     *
+     * <p>Round, not boxy (user, #91 round 3): each crown is a main ball plus two or three side lobes, its radius 2.6-3.9
+     * blocks and its surface lumpy, so the edges step irregularly. A crown may reach past its own cell, so every block
+     * looks at the trees of the neighbouring cells too (judging only its own cell cut crowns off flat at the cell edge).
      */
-    private static Mat dreamTree(int du, int dv, int h, int cx, int cz, int R, int[][] entries, int x, int y, int z) {
-        int gx = Math.floorDiv(du, 8), gz = Math.floorDiv(dv, 8);
-        int tx = gx * 8 + 4, tz = gz * 8 + 4;
-        double trr = Math.sqrt(tx * tx + tz * tz), tpath = Double.MAX_VALUE;
-        for (int[] e : entries) tpath = Math.min(tpath, segDist(cx + tx, cz + tz, cx, cz, e[0], e[1]));
-        if (hash(gx, 13, gz + R) >= 0.62 || trr <= 11 || trr >= R - 9 || tpath <= 8.5) return null;
-        int dx = du - tx, dz = dv - tz;
-        if (dx == 0 && dz == 0 && h >= 1 && h <= 5) return Mat.LOG;
-        double r2 = dx * dx + dz * dz;
-        java.util.function.IntPredicate crown = hh -> Math.sqrt(r2 + (hh - 6) * (hh - 6) * 2.2) < 2.9;
-        if (crown.test(h)) return Mat.CHERRY;   // the Dream zone draws CHERRY as dream_canopy
-        if (r2 >= 2.5 && h >= 2) {
-            if (crown.test(h + 1) && hash(x, 17, z) < 0.45) return Mat.WISTERIA_TOP;
-            if (!crown.test(h + 1) && crown.test(h + 2) && hash(x, 17, z) < 0.45 && hash(x, 18, z) < 0.6) return Mat.WISTERIA;
+    private static Mat dreamTree(int du, int dv, int h, int cx, int cz, int R, int[][] entries, int x, int y, int z,
+                                 int[] pond, int[] terrace, int tr) {
+        int gx0 = Math.floorDiv(du, 8), gz0 = Math.floorDiv(dv, 8);
+        Mat hang = null;
+        for (int gx = gx0 - 1; gx <= gx0 + 1; gx++) for (int gz = gz0 - 1; gz <= gz0 + 1; gz++) {
+            int tx = gx * 8 + 4, tz = gz * 8 + 4;
+            double trr = Math.sqrt(tx * tx + tz * tz), tpath = Double.MAX_VALUE;
+            for (int[] e : entries) tpath = Math.min(tpath, segDist(cx + tx, cz + tz, cx, cz, e[0], e[1]));
+            if (hash(gx, 13, gz + R) >= 0.57 || trr <= 11 || trr >= R - 9 || tpath <= 8.5) continue;
+            // the crown reaches ~6 out: keep it off the pond and clear of the terrace and its bounce flight
+            if (pond != null && Math.hypot(cx + tx - pond[0], cz + tz - pond[1]) < 9.5) continue;
+            if (terrace != null && Math.hypot(cx + tx - terrace[0], cz + tz - terrace[1]) < tr + 9) continue;
+            int trunk = 4 + (int) (hash(gx, 19, gz + R) * 3);                       // 4..6
+            double rc = 2.6 + 1.3 * hash(gx, 21, gz + R);                            // 2.6..3.9
+            double hc = trunk + rc * 0.55;
+            int dx = du - tx, dz = dv - tz;
+            if (gx == gx0 && gz == gz0 && dx == 0 && dz == 0 && h >= 1 && h <= trunk) return Mat.LOG;
+            if (crown(dx, dz, h, rc, hc, gx, gz, R, x, y, z)) return Mat.CHERRY;   // the Dream zone draws CHERRY as dream_canopy
+            if (hang == null && dx * dx + dz * dz >= 4 && h >= 2) {
+                boolean above1 = crown(dx, dz, h + 1, rc, hc, gx, gz, R, x, y + 1, z);
+                if (above1 && hash(x, 17, z) < 0.5) hang = Mat.WISTERIA_TOP;
+                else if (!above1 && crown(dx, dz, h + 2, rc, hc, gx, gz, R, x, y + 2, z) && hash(x, 17, z) < 0.5 && hash(x, 18, z) < 0.65)
+                    hang = Mat.WISTERIA;
+            }
         }
-        return null;
+        return hang;
+    }
+
+    /** Inside the lumpy crown of radius rc centred hc above the tree's foot (offset dx, dz): a ball and side lobes. */
+    private static boolean crown(int dx, int dz, int h, double rc, double hc, int gx, int gz, int R, int x, int y, int z) {
+        double bump = 0.9 * (noise2((x + y * 0.7) / 2.3, (z - y * 0.5) / 2.3, 71) - 0.5);
+        double dy = h - hc;
+        if (Math.sqrt(dx * dx + dz * dz + dy * dy * 1.7) < rc + bump) return true;
+        int lobes = 2 + (int) (hash(gx, 23, gz + R) * 2);
+        for (int k = 0; k < lobes; k++) {
+            double a = (hash(gx, 25 + k, gz + R) + k / (double) lobes) * Math.PI * 2;
+            double lr = rc * (0.55 + 0.2 * hash(gx, 29 + k, gz + R));
+            double ox = Math.cos(a) * rc * 0.75, oz = Math.sin(a) * rc * 0.75, oy = -0.6 + 1.4 * hash(gx, 31 + k, gz + R);
+            double ex = dx - ox, ez = dz - oz, ey = dy - oy;
+            if (Math.sqrt(ex * ex + ez * ez + ey * ey * 1.7) < lr + bump) return true;
+        }
+        return false;
     }
 
     /**
@@ -1235,7 +1265,8 @@ public final class LabyrinthLayout {
         int[] bloom = null;
         if (t != null) {
             double ux = cx - t[0], uz = cz - t[1], ul = Math.max(1, Math.hypot(ux, uz));
-            bloom = new int[]{t[0] + (int) Math.round(ux / ul * (tr + 2)), t[1] + (int) Math.round(uz / ul * (tr + 2))};
+            // the 2x2 bloom (bloom = its north-west block), its middle 2.5 out from the terrace's edge
+            bloom = new int[]{(int) Math.round(t[0] + ux / ul * (tr + 2.5)) - 1, (int) Math.round(t[1] + uz / ul * (tr + 2.5)) - 1};
             islandKeep.add(new int[]{t[0], t[1], tr + 3});
             ledges.add(new Ledge(name, t[0], t[1], tr, F, LEDGE_TOP, bloom[0], bloom[1]));
         }
@@ -1251,7 +1282,7 @@ public final class LabyrinthLayout {
             int du = x - cx, dv = z - cz, h = y - F;
             double rr = Math.sqrt(du * du + dv * dv);
             double path = pathDist(x, z, cx, cz, entries);
-            boolean nearBloom = B != null && Math.abs(x - B[0]) <= 2 && Math.abs(z - B[1]) <= 2;
+            boolean nearBloom = B != null && x >= B[0] - 2 && x <= B[0] + 3 && z >= B[1] - 2 && z <= B[1] + 3;
             boolean inPond = P != null && Math.hypot(x - P[0], z - P[1]) < 2.6 + 0.9 * noise2(x / 2.0, z / 2.0, 61);
             // ground height above F off the paths: the terrace, broken masonry, low mounds
             int g = 0;
@@ -1273,7 +1304,7 @@ public final class LabyrinthLayout {
                     if (g == LEDGE_TOP && h == 1) return p.trim();
                     return dream && gTop == p.ground() && h >= g - 2 ? Mat.SOIL : p.wall();
                 }
-                if (B != null && x == B[0] && z == B[1] && h == 1) return Mat.BOUNCE;
+                if (B != null && (x == B[0] || x == B[0] + 1) && (z == B[1] || z == B[1] + 1) && h == 1) return Mat.BOUNCE;
                 if (inPond) return null;
                 int hg = h - g;   // height above this column's ground
                 double a = angle(du, dv);
@@ -1289,7 +1320,7 @@ public final class LabyrinthLayout {
                 }
                 if (path < 4.5 || rr < 7.5) return null;
                 if (p.canopy() != null && dream) {
-                    Mat tm = clearOf(du, dv, 8, cx, cz, P, T, tr) ? dreamTree(du, dv, h, cx, cz, R, entries, x, y, z) : null;
+                    Mat tm = dreamTree(du, dv, h, cx, cz, R, entries, x, y, z, P, T, tr);
                     if (tm != null) return tm;
                 } else if (p.canopy() != null) {
                     int gx = Math.floorDiv(du, 7), gz = Math.floorDiv(dv, 7);
@@ -1832,7 +1863,8 @@ public final class LabyrinthLayout {
 
     private void warp(String name, int x, int y, int z, int tx, int ty, int tz) {
         warpList.add(new Warp(name, x, y, z, tx, ty, tz));
-        block(x, y, z, Mat.WARP);
+        // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) block(x + dx, y, z + dz, Mat.WARP);
     }
 
     /**

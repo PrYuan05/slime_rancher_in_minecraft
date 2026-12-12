@@ -418,6 +418,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> TERRARIUM_GLASS_ITEM = ITEMS.registerSimpleBlockItem("terrarium_glass", McSlimeBlocks.TERRARIUM_GLASS);
     public static final DeferredItem<BlockItem> TERRARIUM_DISPLAY_ITEM = ITEMS.registerSimpleBlockItem("terrarium_display", McSlimeBlocks.TERRARIUM_DISPLAY);
     public static final DeferredItem<BlockItem> DREAM_SOIL_ITEM = ITEMS.registerSimpleBlockItem("dream_soil", McSlimeBlocks.DREAM_SOIL);
+    public static final DeferredItem<BlockItem> LABYRINTH_LILAC_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_moss", McSlimeBlocks.LABYRINTH_LILAC_MOSS);
+    public static final DeferredItem<BlockItem> LABYRINTH_LILAC_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_moss_carpet", McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET);
     public static final DeferredItem<BlockItem> LABYRINTH_BOUNCE_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bounce_bloom", McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_LAMP_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lamp_bloom", McSlimeBlocks.LABYRINTH_LAMP_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_WARP_PAD_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_warp_pad", McSlimeBlocks.LABYRINTH_WARP_PAD);

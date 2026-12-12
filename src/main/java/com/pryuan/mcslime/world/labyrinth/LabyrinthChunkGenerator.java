@@ -277,6 +277,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 dream = new EnumMap<>(Mat.class), terr = new EnumMap<>(Mat.class);
         bricks(lava, wine(), wine());
         bricks(water, indigo(), lilac());
+        // the Waterworks' moss in its own violet, not green (#91 round 3)
+        water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
+        water.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get().defaultBlockState());
         bricks(sky, cream(), cream());
         bricks(dream, lilac(), indigo());
         dream.put(Mat.RAINBOW_GRASS, McSlimeBlocks.DREAM_GRASS_BLOCK.get().defaultBlockState());
@@ -320,6 +323,31 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos.set(x, y, z), com.pryuan.mcslime.block.LabyrinthPipeBendBlock.state(bend, dx, dy, dz));
             }
         }
+    }
+
+    /**
+     * The 3 x 3 warp portals and 2 x 2 bounce blooms: each block gets its place in the whole (a warp portal's part, a
+     * bloom's quarter), which the plain Mat table cannot know.
+     */
+    private static void multiblocks(ChunkAccess chunk, int bx, int bz) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        LabyrinthLayout layout = LabyrinthLayout.get();
+        Block warp = McSlimeBlocks.LABYRINTH_WARP_PAD.get();
+        for (LabyrinthLayout.Warp w : layout.warps())
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int x = w.x() + dx, z = w.z() + dz;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, w.y(), z), warp.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
+            }
+        Block bloom = McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get();
+        for (LabyrinthLayout.Ledge l : layout.ledges())
+            for (int i = 0; i < 4; i++) {
+                int x = l.bx() + i % 2, z = l.bz() + i / 2;
+                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
+                chunk.setBlockState(pos.set(x, l.floor() + 1, z), bloom.defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.QUARTER, i));
+            }
     }
 
     /** In this chunk and air in the layout. */
@@ -369,6 +397,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             }
         }
         pipes(chunk, mats, bx, bz);
+        multiblocks(chunk, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);
     }

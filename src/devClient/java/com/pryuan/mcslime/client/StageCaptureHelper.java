@@ -6578,6 +6578,21 @@ public final class StageCaptureHelper {
         shots.add(lookAt(-193.5, 93.5, 15.5, -200.5, 91, 11.5)); names.add("close_dream_grass_edge");
         var bl = lay.ledges().getFirst();
         shots.add(lookAt(bl.bx() + 3.5, bl.floor() + 3.5, bl.bz() + 2.5, bl.bx() + 0.5, bl.floor() + 1, bl.bz() + 0.5)); names.add("close_bounce_bloom");
+        // #91 round 3 (49 on): the 2x2 bounce bloom at rest and in its fling frames, the lamp bloom shut, the 3x3 portals
+        double[] bloomEye = lookAt(bl.bx() + 1 + 3.6, bl.floor() + 4.2, bl.bz() + 1 + 2.4, bl.bx() + 1, bl.floor() + 1.4, bl.bz() + 1);
+        for (int f = 0; f < 4; f++) { shots.add(bloomEye); names.add("r3_bounce_bloom_f" + f); }
+        if (lamp != null) {
+            double ux = lamp[3] - lamp[0], uz = lamp[4] - lamp[2], ul = Math.max(1, Math.hypot(ux, uz));
+            shots.add(lookAt(lamp[0] + 0.5 + ux / ul * 1.9, lamp[1] + 1.2, lamp[2] + 0.5 + uz / ul * 1.9, lamp[0] + 0.5, lamp[1] + 0.45, lamp[2] + 0.5));
+            names.add("r3_lamp_bud");
+            shots.add(lookAt(lamp[0] + 0.5 + ux / ul * 1.9, lamp[1] + 1.2, lamp[2] + 0.5 + uz / ul * 1.9, lamp[0] + 0.5, lamp[1] + 0.45, lamp[2] + 0.5));
+            names.add("r3_lamp_bloom_open");
+        }
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water") && !w.name().startsWith("sky")) continue;
+            shots.add(lookAt(w.x() + 5.5, w.y() + 5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
+            names.add("r3_warp_portal_" + w.name());
+        }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
         for (int k = L1_SHOTS.length; k < l1Shots.length; k++)
@@ -6638,6 +6653,16 @@ public final class StageCaptureHelper {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
             if (lv != null) McSlimeMod.LOGGER.info("[L1] lamp blooms opened: {}",
                     com.pryuan.mcslime.block.LabyrinthLampBloomBlock.wakeAround(lv, BlockPos.containing(c[0], c[1], c[2])));
+        });
+        // round 3: hold the bounce bloom in a fling frame (set straight, no scheduled tick moves it on)
+        if (local == 330 && name.contains("r3_bounce_bloom_f")) server.execute(() -> {
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            var bl = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().ledges().getFirst();
+            BlockPos o = new BlockPos(bl.bx(), bl.floor() + 1, bl.bz());
+            var st = lv == null ? null : lv.getBlockState(o);
+            if (st != null && st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthBounceBloomBlock)
+                lv.setBlock(o, st.setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FLING, name.charAt(name.length() - 1) - '0'), 2);
+            McSlimeMod.LOGGER.info("[L1] bloom {} at {} = {}", name, o, st);
         });
         if (local == 360) grab(mc, name + ".png");
     }

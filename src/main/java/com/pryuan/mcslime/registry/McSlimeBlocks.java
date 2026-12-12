@@ -782,5 +782,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthWarpPadBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.AMETHYST)));
 
+    /** Waterworks lilac moss: the pool edges and cave floor patches in the zone's violet instead of green (#91 round 3). */
+    public static final DeferredBlock<Block> LABYRINTH_LILAC_MOSS = BLOCKS.registerSimpleBlock("labyrinth_lilac_moss",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_LILAC_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_lilac_moss_carpet",
+            p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
+
     private McSlimeBlocks() {}
 }

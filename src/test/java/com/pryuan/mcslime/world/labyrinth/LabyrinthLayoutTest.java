@@ -319,16 +319,20 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] ledges " + layout.ledges() + " joints " + layout.pipeJoints());
         assertTrue(layout.ledges().size() >= 4, "a terrace on the Sky plaza and each Dream island: " + layout.ledges());
         for (LabyrinthLayout.Ledge l : layout.ledges()) {
-            assertEquals(Mat.BOUNCE, s.at(l.bx(), l.floor() + 1, l.bz()), "bounce bloom at the foot of " + l);
-            Mat under = s.at(l.bx(), l.floor(), l.bz());
-            assertTrue(under != null && under.supports(), "the bloom stands on ground " + l);
-            for (int y = l.floor() + 2; y <= l.floor() + l.top() + 3; y++)
-                assertTrue(pass(s.at(l.bx(), y, l.bz())), "clear flight up from the bloom " + l + " at y " + y);
+            // the bloom is 2 x 2 (bx, bz its north-west block)
+            for (int i = 0; i < 4; i++) {
+                int bx = l.bx() + i % 2, bz = l.bz() + i / 2;
+                assertEquals(Mat.BOUNCE, s.at(bx, l.floor() + 1, bz), "bounce bloom at the foot of " + l);
+                Mat under = s.at(bx, l.floor(), bz);
+                assertTrue(under != null && under.supports(), "the bloom stands on ground " + l);
+                for (int y = l.floor() + 2; y <= l.floor() + l.top() + 3; y++)
+                    assertTrue(pass(s.at(bx, y, bz)), "clear flight up from the bloom " + l + " at " + bx + "," + y + "," + bz + ": " + s.at(bx, y, bz));
+            }
             Mat top = s.at(l.x(), l.floor() + l.top(), l.z());
             assertTrue(top != null && top.supports(), "terrace top " + l + ": " + top);
             assertTrue(pass(s.at(l.x(), l.floor() + l.top() + 1, l.z())) && pass(s.at(l.x(), l.floor() + l.top() + 2, l.z())), "room to stand on " + l);
             // the terrace is within a bounce's reach: the bloom lifts you about 7 blocks, 2 out from the terrace's edge
-            assertTrue(l.top() <= 6 && Math.hypot(l.bx() - l.x(), l.bz() - l.z()) <= l.r() + 2.5, "bounce reach " + l);
+            assertTrue(l.top() <= 6 && Math.hypot(l.bx() + 1 - l.x(), l.bz() + 1 - l.z()) <= l.r() + 3.6, "bounce reach " + l);
         }
     }
 
@@ -362,8 +366,11 @@ class LabyrinthLayoutTest {
         System.out.println("[labyrinth] warps " + layout.warps());
         assertEquals(6, layout.warps().size());
         for (LabyrinthLayout.Warp w : layout.warps()) {
-            assertEquals(Mat.WARP, s.at(w.x(), w.y(), w.z()), "pad " + w);
-            assertTrue(pass(s.at(w.x(), w.y() + 1, w.z())) && pass(s.at(w.x(), w.y() + 2, w.z())), "room on the pad " + w);
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // a 3 x 3 portal
+                assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), "pad " + w);
+                assertTrue(pass(s.at(w.x() + dx, w.y() + 1, w.z() + dz)) && pass(s.at(w.x() + dx, w.y() + 2, w.z() + dz)),
+                        "room on the pad " + w + " at " + dx + "," + dz + ": " + s.at(w.x() + dx, w.y() + 1, w.z() + dz));
+            }
             Mat floor = s.at(w.tx(), w.ty(), w.tz());
             assertTrue(floor != null && floor.supports() && floor != Mat.WARP, "lands on floor, not on a pad " + w + ": " + floor);
             assertTrue(pass(s.at(w.tx(), w.ty() + 1, w.tz())) && pass(s.at(w.tx(), w.ty() + 2, w.tz())), "room to land " + w);
