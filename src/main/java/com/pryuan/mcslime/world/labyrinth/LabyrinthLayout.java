@@ -1792,7 +1792,7 @@ public final class LabyrinthLayout {
      * The sill of the blind arches in the plinth (round 6, A2's half-embedded arches): one in every bay under the
      * windows, 5 wide; and a small one half buried in the clouds at the wall's foot between the great sunk arches.
      */
-    static final int PLINTH_SILL = 52, BURIED_SILL = WALL_FOOT - 2;
+    static final int PLINTH_SILL = 52, BURIED_SILL = WALL_FOOT + 1;
     /** How far the towers reach out of the wall's line. */
     static final double TOWER_R = 6.5;
 
@@ -2069,7 +2069,7 @@ public final class LabyrinthLayout {
         int b = Math.floorMod(t, BAY), tx = alongX ? 1 : 0, tz = alongX ? 0 : 1;
         WinPart lw = win(b - 4, y - ARCADE_LOW, 2, ARCH_ROWS), uw = win(b - 4, y - ARCADE_HIGH, 2, ARCH_ROWS);
         int hb = Math.floorMod(t + 16, 32) - 16;   // the half-buried arch sits between two great sunk arches
-        WinPart pw = win(b - 4, y - PLINTH_SILL, 2, ARCH_ROWS), bw = win(hb, y - BURIED_SILL, 1, 3);
+        WinPart pw = win(b - 4, y - PLINTH_SILL, 2, ARCH_ROWS), bw = win(hb, y - BURIED_SILL, 1, 3);   // its foot in the cloud collar
         boolean inner = k > 2;
         int out = k > 2 ? k - 2 : k < 0 ? -k : 0;
         // the cornice: a pale course, the wall's top stepping out twice over a row of dentils, on both faces
@@ -2139,34 +2139,29 @@ public final class LabyrinthLayout {
         if (lo.inside() || hi.inside()) return null;
         boolean ring = lo != WinPart.OFF || hi != WinPart.OFF;   // only the draped heads below cover a window's ring
         int sd = 90 + vine.ordinal();
-        // from the cornice: a clump in most runs of 4 columns, 1-3 wide, each column its own length (a ragged foot),
-        // most short, a few long strands
+        // from the cornice: a clump in most runs of 4 columns, 1-3 wide, each column its own length (a ragged foot)
         int cell = Math.floorDiv(t, 4);
         if (!ring && hash(cell, 17, sd) < 0.9) {
             int w = 1 + (int) (hash(cell, 15, sd) * 3), c0 = cell * 4 + (int) (hash(cell, 16, sd) * (5 - w));
             if (t >= c0 && t < c0 + w) {
                 double h = hash(t, 18, sd);
-                int len = 3 + (int) (h * 14 + (hash(cell, 19, sd) < 0.65 ? 10 + hash(t, 20, sd) * 40 : 0)), d = CORNICE - 1 - y;
+                // down to the upper windows' heads; beside a window (by its jamb) a long strand may go on to the band
+                int floor = b == 1 || b == 7 ? BANDS[1] + 1 : ARCADE_HIGH + ARCH_ROWS + 2;
+                int len = 5 + (int) (h * 9 + (hash(cell, 19, sd) < 0.5 ? 4 + hash(t, 20, sd) * 22 : 0)), d = CORNICE - 1 - y;
+                len = Math.min(len, CORNICE - floor);
                 if (d >= 0 && d < len) return d < len - 2 || hash(t, y, sd) < 0.5 ? vine : null;
             }
         }
-        // over a window's head and down its sides
+        // a small clump over some windows' heads, 2-3 wide to one side of the keystone, a row or two above the crown
+        // with a column or two dangling one more over it
         for (int sill : new int[]{ARCADE_LOW, ARCADE_HIGH}) {
-            int crown = sill + ARCH_ROWS + 2, bay = Math.floorDiv(t, BAY);
-            if (hash(bay, sill, sd) > 0.75) continue;
-            int side = hash(bay, sill + 1, sd) < 0.5 ? -1 : 1, dx = b - 4;
-            boolean onHead = Math.abs(dx) <= 1 && y == crown + 1;
-            boolean down = dx == side * 3 && y <= crown && y > crown - 2 - (int) (hash(bay, sill + 2, sd) * 4);
-            boolean shoulder = dx == side * 2 && (y == crown || y == crown - 1);
-            if (onHead || shoulder || (down && !ring)) return vine;
-        }
-        // down beside a pilaster
-        if (!ring && (b == 1 || b == 7)) {
-            int bay = Math.floorDiv(t + 1, BAY);
-            if (hash(bay, 21, sd) < 0.25) {
-                int len = 6 + (int) (hash(bay, 22, sd) * 14), d = CORNICE - 2 - y;
-                if (d >= 0 && d < len) return vine;
-            }
+            int crown = sill + ARCH_ROWS + 1, bay = Math.floorDiv(t, BAY), dx = b - 4;
+            if (hash(bay, sill, sd) > 0.8) continue;
+            int side = hash(bay, sill + 1, sd) < 0.5 ? -1 : 1, w = 2 + (int) (hash(bay, sill + 2, sd) * 3);
+            int from = side < 0 ? -w : 0, to = side < 0 ? 0 : w;   // from the keystone out to one side
+            if (dx < from || dx > to) continue;
+            int tall = 1 + (int) (hash(t, sill + 3, sd) * 3.4);   // 1-4 rows down from crown + 3
+            if (y <= crown + 3 && y > crown + 3 - tall) return vine;
         }
         return null;
     }
