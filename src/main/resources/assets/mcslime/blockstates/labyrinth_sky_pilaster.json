@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mcslime:block/labyrinth_sky_pilaster_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mcslime:block/labyrinth_sky_pilaster"
+    },
+    "axis=z": {
+      "model": "mcslime:block/labyrinth_sky_pilaster_horizontal",
+      "x": 90
+    }
+  }
+}
