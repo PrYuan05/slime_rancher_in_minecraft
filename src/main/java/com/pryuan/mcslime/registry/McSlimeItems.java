@@ -417,6 +417,10 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> POTTED_LAVA_PLANT_ITEM = ITEMS.registerSimpleBlockItem("potted_lava_plant", McSlimeBlocks.POTTED_LAVA_PLANT);
     public static final DeferredItem<BlockItem> TERRARIUM_GLASS_ITEM = ITEMS.registerSimpleBlockItem("terrarium_glass", McSlimeBlocks.TERRARIUM_GLASS);
     public static final DeferredItem<BlockItem> TERRARIUM_DISPLAY_ITEM = ITEMS.registerSimpleBlockItem("terrarium_display", McSlimeBlocks.TERRARIUM_DISPLAY);
+    public static final DeferredItem<BlockItem> DREAM_SOIL_ITEM = ITEMS.registerSimpleBlockItem("dream_soil", McSlimeBlocks.DREAM_SOIL);
+    public static final DeferredItem<BlockItem> LABYRINTH_BOUNCE_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bounce_bloom", McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM);
+    public static final DeferredItem<BlockItem> LABYRINTH_LAMP_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lamp_bloom", McSlimeBlocks.LABYRINTH_LAMP_BLOOM);
+    public static final DeferredItem<BlockItem> LABYRINTH_WARP_PAD_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_warp_pad", McSlimeBlocks.LABYRINTH_WARP_PAD);
 
     /** Spawn eggs for the other SR2 chicken breeds, keyed by variant id (item id = variant + "_spawn_egg"). */
     public static final java.util.Map<String, DeferredItem<SpawnEggItem>> CHICKEN_SPAWN_EGGS = new java.util.LinkedHashMap<>();

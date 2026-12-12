@@ -1,0 +1,136 @@
+{
+  "textures": {
+    "top": "mcslime:block/labyrinth_bounce_bloom",
+    "particle": "mcslime:block/labyrinth_bounce_bloom"
+  },
+  "render_type": "minecraft:cutout",
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#top"
+        },
+        "north": {
+          "uv": [
+            1,
+            13,
+            15,
+            15
+          ],
+          "texture": "#top"
+        },
+        "south": {
+          "uv": [
+            1,
+            13,
+            15,
+            15
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            1,
+            13,
+            15,
+            15
+          ],
+          "texture": "#top"
+        },
+        "west": {
+          "uv": [
+            1,
+            13,
+            15,
+            15
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        4,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#top"
+        },
+        "north": {
+          "uv": [
+            5,
+            5,
+            11,
+            7
+          ],
+          "texture": "#top"
+        },
+        "south": {
+          "uv": [
+            5,
+            9,
+            11,
+            11
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            9,
+            5,
+            11,
+            11
+          ],
+          "texture": "#top"
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            7,
+            11
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

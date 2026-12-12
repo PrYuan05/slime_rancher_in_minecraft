@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/labyrinth_bounce_bloom"
+      },
+      {
+        "model": "mcslime:block/labyrinth_bounce_bloom",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/labyrinth_bounce_bloom",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/labyrinth_bounce_bloom",
+        "y": 270
+      }
+    ]
+  }
+}

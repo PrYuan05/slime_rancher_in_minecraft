@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "mcslime:block/labyrinth_lamp_bloom"
+    },
+    "open=true": {
+      "model": "mcslime:block/labyrinth_lamp_bloom_open"
+    }
+  }
+}

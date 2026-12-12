@@ -131,6 +131,39 @@ public final class ArchKit {
                 Blocks.GLASS.defaultBlockState(), second, false, false, null);
     }
 
+    private static Tier l3(String c) {
+        return switch (c) {
+            case "wine" -> Tier.of(McSlimeBlocks.LABYRINTH_WINE_BRICK.get(), McSlimeBlocks.LABYRINTH_WINE_BRICK_STAIRS.get(),
+                    McSlimeBlocks.LABYRINTH_WINE_BRICK_SLAB.get(), McSlimeBlocks.LABYRINTH_WINE_BRICK_WALL.get());
+            case "indigo" -> Tier.of(McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get(), McSlimeBlocks.LABYRINTH_INDIGO_BRICK_STAIRS.get(),
+                    McSlimeBlocks.LABYRINTH_INDIGO_BRICK_SLAB.get(), McSlimeBlocks.LABYRINTH_INDIGO_BRICK_WALL.get());
+            case "cream" -> Tier.of(McSlimeBlocks.LABYRINTH_CREAM_BRICK.get(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get(),
+                    McSlimeBlocks.LABYRINTH_CREAM_BRICK_SLAB.get(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_WALL.get());
+            default -> Tier.of(McSlimeBlocks.LABYRINTH_LILAC_BRICK.get(), McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get(),
+                    McSlimeBlocks.LABYRINTH_LILAC_BRICK_SLAB.get(), McSlimeBlocks.LABYRINTH_LILAC_BRICK_WALL.get());
+        };
+    }
+
+    /**
+     * {@link #labyrinthTwoTone()} in a zone's L3 brick family, so the temple gates and pillars match the halls around
+     * them: the Lava Depths wine, the Waterworks indigo with lilac trims, the Impossible Sky cream, Dream Land lilac with
+     * indigo trims. Any other zone (the Prisma Core, the Terrarium) keeps the lilac-grey two-tone.
+     */
+    public static Palette labyrinthZoned(String zone) {
+        String main, second;
+        switch (zone) {
+            case "lava" -> { main = "wine"; second = "wine"; }
+            case "water" -> { main = "indigo"; second = "lilac"; }
+            case "sky" -> { main = "cream"; second = "cream"; }
+            case "dream" -> { main = "lilac"; second = "indigo"; }
+            default -> { return labyrinthTwoTone(); }
+        }
+        Tier m = l3(main), s = l3(second);
+        return new Palette("labyrinth_" + zone, s, m, m, s.full(), Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(),
+                Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
+                Blocks.GLASS.defaultBlockState(), s.full(), false, false, null);
+    }
+
     // ---- genealogy 2: Waterworks and Lava Depths, industrial facilities
 
     /** Waterworks: steel-and-bronze facility, sea-lantern glow behind blue glass, a water channel along each walkway. */

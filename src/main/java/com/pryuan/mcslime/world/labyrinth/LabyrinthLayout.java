@@ -105,7 +105,10 @@ public final class LabyrinthLayout {
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
         WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
-        POTTED_LAVA, DISPLAY;
+        POTTED_LAVA, DISPLAY,
+        // Dream Land's soil under its grass; the interactive bounce bloom (flings you up to a terrace), lamp bloom
+        // (opens and lights up as a player nears) and warp pad (links sub-zones)
+        SOIL, BOUNCE, LAMP, WARP;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -113,7 +116,7 @@ public final class LabyrinthLayout {
                 case VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
                      LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
                      WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
-                     POTTED_LAVA -> true;
+                     POTTED_LAVA, BOUNCE, LAMP -> true;
                 default -> false;
             };
         }
@@ -205,13 +208,27 @@ public final class LabyrinthLayout {
 
     /**
      * A straight run of the Waterworks' 2x2 labyrinth pipe (L3), drawn by the chunk generator into air only: its
-     * cross-section's low corner at (x, y, z), running {@code len} blocks along x ({@code alongX}) or z, a ring every
-     * 8 blocks. Kept out of the block grid so walkways and tests see the halls as before.
+     * cross-section's low corner at (x, y, z), running {@code len} blocks along {@code axis} (0 x, 1 y, 2 z), a ring
+     * every 8 blocks. Kept out of the block grid so walkways and tests see the halls as before.
      */
-    public record PipeRun(int x, int y, int z, boolean alongX, int len) {}
+    public record PipeRun(int x, int y, int z, int axis, int len) {
+        /** Block {@code i} along the run, at ({@code a}, {@code b}) on the two cross axes (x, y, z order, run axis skipped). */
+        public int[] at(int i, int a, int b) {
+            int[] o = new int[3];
+            o[axis] = i;
+            o[axis == 0 ? 1 : 0] = a;
+            o[axis == 2 ? 1 : 2] = b;
+            return new int[]{x + o[0], y + o[1], z + o[2]};
+        }
+    }
+
+    /** A 2x2x2 labyrinth_pipe_bend joint (low corner) where pipe runs meet: an elbow, a T or a crossing. */
+    public record PipeJoint(int x, int y, int z) {}
 
     private final List<PipeRun> pipes = new ArrayList<>();
+    private final List<PipeJoint> pipeJoints = new ArrayList<>();
 
+    public List<PipeJoint> pipeJoints() { return pipeJoints; }
     public List<PipeRun> pipes() { return pipes; }
     private final List<Mech> mechs = new ArrayList<>();
     private final List<Room> rooms = new ArrayList<>();
@@ -407,6 +424,7 @@ public final class LabyrinthLayout {
         water();
         dream();
         terrarium();
+        placeWarps();
         skyFragments();
         vegetation();
         resolveAnchors();
@@ -806,12 +824,17 @@ public final class LabyrinthLayout {
         double crown = Math.max(4, N * 0.42);
         int wb = wallH / 2, b1 = wb - 3, b2 = wb + 4;
         if (zn == LabyrinthZone.WATER) {
-            // pipes along two walls under the cornice and one across the vault
+            // pipes along two walls under the cornice, joined by a third across the hall at the same height; bend joints
+            // (T pieces) where the cross pipe meets the wall pipes. The walls are two thick (m = N - 1, N - 2 inside the
+            // outer face): the runs hug their inner face, and the cross pipe keeps off the pilaster line (lat 0)
             int cx = f.x(0, 0), cz = f.z(0, 0), py = F + wallH - 3;
-            // the walls are two thick (m = N - 1, N - 2 inside the outer face): the runs hug their inner face
-            pipes.add(new PipeRun(cx - N + 3, py, cz - N + 3, true, 2 * N - 5));
-            pipes.add(new PipeRun(cx - N + 3, py, cz + N - 4, true, 2 * N - 5));
-            pipes.add(new PipeRun(cx, F + wallH + 2, cz - N + 3, false, 2 * N - 5));
+            int xa = cx - N + 3, xb = cx + N - 3, zs = cz - N + 3, zN = cz + N - 4, jx = cx + 2;
+            for (int z : new int[]{zs, zN}) {
+                pipes.add(new PipeRun(xa, py, z, 0, jx - xa));
+                pipes.add(new PipeRun(jx + 2, py, z, 0, xb - jx - 1));
+                pipeJoints.add(new PipeJoint(jx, py, z));
+            }
+            pipes.add(new PipeRun(jx, py, zs + 2, 2, zN - zs - 2));
         }
         module(name, zn, "hall", f, -N, N, -N, N, F - 7, F + wallH + (int) crown + 3);
         local(f, -N, N, -N, N, F - 7, F + wallH + (int) crown + 3, (du, v, y) -> {
@@ -1136,7 +1159,7 @@ public final class LabyrinthLayout {
         int tx = gx * 8 + 4, tz = gz * 8 + 4;
         double trr = Math.sqrt(tx * tx + tz * tz), tpath = Double.MAX_VALUE;
         for (int[] e : entries) tpath = Math.min(tpath, segDist(cx + tx, cz + tz, cx, cz, e[0], e[1]));
-        if (hash(gx, 13, gz + R) >= 0.5 || trr <= 11 || trr >= R - 9 || tpath <= 8.5) return null;
+        if (hash(gx, 13, gz + R) >= 0.62 || trr <= 11 || trr >= R - 9 || tpath <= 8.5) return null;
         int dx = du - tx, dz = dv - tz;
         if (dx == 0 && dz == 0 && h >= 1 && h <= 5) return Mat.LOG;
         double r2 = dx * dx + dz * dz;
@@ -1150,20 +1173,109 @@ public final class LabyrinthLayout {
     }
 
     /**
+     * A raised terrace on an island, its grass top {@code top} blocks above the island floor, and the bounce bloom at its
+     * foot that flings a player up to it: centre (x, z), radius r, bloom at (bx, floor + 1, bz).
+     */
+    public record Ledge(String island, int x, int z, int r, int floor, int top, int bx, int bz) {}
+
+    private final List<Ledge> ledges = new ArrayList<>();
+
+    public List<Ledge> ledges() { return Collections.unmodifiableList(ledges); }
+
+    /** Terrace height above the island floor: within a bounce bloom's reach (about 7 blocks of rise). */
+    static final int LEDGE_TOP = 5;
+
+    /** Island spots kept flat and clear for the features: {x, z, radius}. */
+    private final List<int[]> islandKeep = new ArrayList<>();
+
+    private static double pathDist(int x, int z, int cx, int cz, int[][] entries) {
+        double d = Double.MAX_VALUE;
+        for (int[] e : entries) d = Math.min(d, segDist(x, z, cx, cz, e[0], e[1]));
+        return d;
+    }
+
+    /**
+     * A spot on the island for a feature of radius {@code r}: about {@code dist} out from the centre, {@code clear}
+     * blocks off every path and every kept spot (anchors, warp pads, other features); {@code null} if none.
+     */
+    private int[] islandSpot(int cx, int cz, int R, int[][] entries, double dist, double r, double clear, int salt) {
+        int start = (int) (hash(cx, salt, cz) * 24);
+        for (int k = 0; k < 24; k++) {
+            double ang = Math.toRadians((start + k) * 15 + 7);
+            int x = cx + (int) Math.round(dist * Math.cos(ang)), z = cz + (int) Math.round(dist * Math.sin(ang));
+            if (pathDist(x, z, cx, cz, entries) < r + clear) continue;
+            boolean ok = true;
+            for (int[] q : islandKeep) if (Math.hypot(x - q[0], z - q[1]) < r + q[2] + clear) { ok = false; break; }
+            if (ok) return new int[]{x, z};
+        }
+        return null;
+    }
+
+    /**
      * A floating rock island of radius {@code R} with a grass top at {@code F}: paved paths from the centre to each
      * entry point, a ring of broken columns, shrubs and plants away from the paths, and a keel tapering to a glow.
+     * Off the paths the ground is broken up: low grass mounds, broken masonry outcrops, a small pond and a raised
+     * terrace with a bounce bloom at its foot; the keel's underside is lumpy, deeper in some places than others.
+     * Dream Land's islands have its lilac soil under the grass.
      */
     private void island(String name, LabyrinthZone zn, int cx, int cz, int R, int F, int[][] entries) {
         ZonePalette p = ZonePalette.of(zn);
+        boolean dream = zn == LabyrinthZone.DREAM;
         int D = Math.min(30, F - 40);
+        int q = (int) (R * 0.5);
+        int[][] anchorsAt = {{cx + q, cz - q / 2}, {cx - q, cz + q / 2}, {cx + q / 3, cz + q}};
+        for (int[] a : anchorsAt) islandKeep.add(new int[]{a[0], a[1], 3});
+        // the raised terrace and its bounce bloom (toward the island centre)
+        int tr = R >= 36 ? 5 : 4;
+        int[] t = null;
+        for (double f : new double[]{0.58, 0.5, 0.66, 0.44, 0.72}) {
+            t = islandSpot(cx, cz, R, entries, R * f, R >= 36 ? tr + 3 : tr + 1.5, R >= 36 ? 4 : 1.5, 91);
+            if (t != null) break;
+        }
+        int[] bloom = null;
+        if (t != null) {
+            double ux = cx - t[0], uz = cz - t[1], ul = Math.max(1, Math.hypot(ux, uz));
+            bloom = new int[]{t[0] + (int) Math.round(ux / ul * (tr + 2)), t[1] + (int) Math.round(uz / ul * (tr + 2))};
+            islandKeep.add(new int[]{t[0], t[1], tr + 3});
+            ledges.add(new Ledge(name, t[0], t[1], tr, F, LEDGE_TOP, bloom[0], bloom[1]));
+        }
+        int[] pond = null;
+        for (double f : new double[]{0.36, 0.45, 0.3, 0.55}) {
+            pond = islandSpot(cx, cz, R, entries, R * f, 3, R >= 36 ? 3 : 2, 93);
+            if (pond != null) break;
+        }
+        if (pond != null) islandKeep.add(new int[]{pond[0], pond[1], 4});
+        final int[] T = t, B = bloom, P = pond;
         modules.add(new Module(name, zn, "island", cx - R, F - D, cz - R, cx + R, F + 9, cz + R));
-        add(cx - R - 3, F - D - 1, cz - R - 3, cx + R + 3, F + 9, cz + R + 3, (x, y, z) -> {
+        add(cx - R - 3, F - (int) (D * 1.3) - 2, cz - R - 3, cx + R + 3, F + 9, cz + R + 3, (x, y, z) -> {
             int du = x - cx, dv = z - cz, h = y - F;
             double rr = Math.sqrt(du * du + dv * dv);
-            double path = Double.MAX_VALUE;
-            for (int[] e : entries) path = Math.min(path, segDist(x, z, cx, cz, e[0], e[1]));
+            double path = pathDist(x, z, cx, cz, entries);
+            boolean nearBloom = B != null && Math.abs(x - B[0]) <= 2 && Math.abs(z - B[1]) <= 2;
+            boolean inPond = P != null && Math.hypot(x - P[0], z - P[1]) < 2.6 + 0.9 * noise2(x / 2.0, z / 2.0, 61);
+            // ground height above F off the paths: the terrace, broken masonry, low mounds
+            int g = 0;
+            Mat gTop = p.ground();
+            boolean free = path > 5.5 && rr > 9.5 && rr < R - 7 && !nearBloom && !inPond && (P == null || Math.hypot(x - P[0], z - P[1]) > 4.5);
+            if (T != null && Math.hypot(x - T[0], z - T[1]) < tr + 0.9 * (noise2(x / 2.5, z / 2.5, 59) - 0.5)) {
+                g = LEDGE_TOP;
+            } else if (free && hash(x >> 2, 71, z >> 2) < 0.07 && hash(x, 72, z) < 0.6) {
+                g = 1 + (hash(x, 73, z) < 0.35 ? 1 : 0);   // broken masonry blocks
+                gTop = hash(x, 74, z) < 0.5 ? p.wall() : p.trim();
+            } else if (free) {
+                double n = noise2(x / 8.0, z / 8.0, 51 + R);
+                g = n > 0.8 ? 2 : n > 0.64 ? 1 : 0;
+            }
             if (h > 0) {
                 if (rr > R - 1) return null;
+                if (h <= g) {
+                    if (h == g) return gTop;
+                    if (g == LEDGE_TOP && h == 1) return p.trim();
+                    return dream && gTop == p.ground() && h >= g - 2 ? Mat.SOIL : p.wall();
+                }
+                if (B != null && x == B[0] && z == B[1] && h == 1) return Mat.BOUNCE;
+                if (inPond) return null;
+                int hg = h - g;   // height above this column's ground
                 double a = angle(du, dv);
                 double slot = nearestSlot(a, 15, 30);
                 if (rr >= R - 6.5 && rr < R - 4.5 && lateral(rr, a, slot) < 1.0) {
@@ -1176,39 +1288,56 @@ public final class LabyrinthLayout {
                     }
                 }
                 if (path < 4.5 || rr < 7.5) return null;
-                if (p.canopy() != null && zn == LabyrinthZone.DREAM) {
-                    Mat t = dreamTree(du, dv, h, cx, cz, R, entries, x, y, z);
-                    if (t != null) return t;
+                if (p.canopy() != null && dream) {
+                    Mat tm = clearOf(du, dv, 8, cx, cz, P, T, tr) ? dreamTree(du, dv, h, cx, cz, R, entries, x, y, z) : null;
+                    if (tm != null) return tm;
                 } else if (p.canopy() != null) {
                     int gx = Math.floorDiv(du, 7), gz = Math.floorDiv(dv, 7);
                     double bx = gx * 7 + 3.5, bz = gz * 7 + 3.5, brr = Math.sqrt(bx * bx + bz * bz), bpath = Double.MAX_VALUE;
                     // the whole shrub stands or none of it: judged at its centre with room for its radius
                     for (int[] e : entries) bpath = Math.min(bpath, segDist((int) Math.round(cx + bx), (int) Math.round(cz + bz), cx, cz, e[0], e[1]));
-                    if (hash(gx, 11, gz + R) < 0.45 && brr > 11 && brr < R - 10 && bpath > 8.5) {
+                    if (hash(gx, 11, gz + R) < 0.6 && brr > 11 && brr < R - 10 && bpath > 8.5 && clearOf(du, dv, 7, cx, cz, P, T, tr)) {
                         double d = Math.sqrt((du - bx) * (du - bx) + (dv - bz) * (dv - bz) + (h - 2) * (h - 2) * 1.6);
                         if (d < 1.9) return p.canopy();
                     }
                 }
-                if (h == 1 && p.plant() != null && hash(x, 8, z) < 0.22) return p.plant();
+                if (hg == 1 && gTop == p.ground() && p.plant() != null && !nearBloom) {
+                    double ph = hash(x, 8, z);
+                    if (ph < (dream ? 0.38 : 0.3)) return p.plant();
+                    if (ph < (dream ? 0.45 : 0.34)) return dream ? Mat.PURPLE_FLOWER : Mat.FERN;
+                }
                 return null;
             }
             double depth = -h;
-            double allowed = R * Math.pow(Math.max(0, 1 - depth / D), 0.8) + 2.2 * (noise2(du / 6.0, dv / 6.0 + h / 5.0, 31) - 0.5);
+            // a lumpy keel: deeper in some places than others, bulges on its flanks
+            double Dc = D * (1 + 0.5 * (noise2(du / 9.0, dv / 9.0, 43 + R) - 0.5));
+            if (depth > Dc) return null;
+            double allowed = R * Math.pow(Math.max(0, 1 - depth / Dc), 0.8) + 2.2 * (noise2(du / 6.0, dv / 6.0 + h / 5.0, 31) - 0.5)
+                    + 3.0 * (noise2(du / 11.0 + 3, dv / 11.0, 37 + R) - 0.5) * Math.min(1, depth / 4.0);
             if (h == 0) allowed = Math.max(allowed, R - 0.5);
             if (rr > allowed) return null;
             if (h == 0) {
                 if (rr > allowed - 1.5) return p.trim();
+                if (inPond) return Mat.WATER;
+                if (g > 0) return dream && gTop == p.ground() ? Mat.SOIL : p.wall();
                 if (path < 2.5) return rr < 3 ? p.inlay() : p.floor();
                 return hash(du, 0, dv) < 0.35 ? p.groundAlt() : p.ground();
             }
-            if (depth > D - 3) return p.light();
+            if (depth > Dc - 3) return rr < 3 ? p.light() : p.wallBack();
             if (rr > allowed - 1.2 && Math.floorMod(h, 7) == 3) return p.band();
+            if (dream && depth < 2.5 + 1.5 * noise2(x / 3.0, z / 3.0, 63)) return Mat.SOIL;
             return depth < 3 ? p.wall() : p.wallBack();
         });
-        int q = (int) (R * 0.5);
-        anchor(name, cx + q, F, cz - q / 2, 7);
-        anchor(name, cx - q, F, cz + q / 2, 7);
-        anchor(name, cx + q / 3, F, cz + q, 7);
+        anchor(name, anchorsAt[0][0], F, anchorsAt[0][1], 7);
+        anchor(name, anchorsAt[1][0], F, anchorsAt[1][1], 7);
+        anchor(name, anchorsAt[2][0], F, anchorsAt[2][1], 7);
+    }
+
+    /** Whether the tree or shrub of the {@code cell}-wide grid cell holding (du, dv) stands clear of the pond and terrace. */
+    private static boolean clearOf(int du, int dv, int cell, int cx, int cz, int[] pond, int[] terrace, int tr) {
+        double tx = cx + Math.floorDiv(du, cell) * cell + cell / 2.0, tz = cz + Math.floorDiv(dv, cell) * cell + cell / 2.0;
+        if (pond != null && Math.hypot(tx - pond[0], tz - pond[1]) < 7.5) return false;
+        return terrace == null || Math.hypot(tx - terrace[0], tz - terrace[1]) > tr + 3.5;
     }
 
     /** Distance from (x, z) to the segment (ax, az)-(bx, bz). */
@@ -1340,6 +1469,9 @@ public final class LabyrinthLayout {
     private void sky() {
         LabyrinthZone S = LabyrinthZone.SKY;
         int F = 80;
+        islandKeep.add(new int[]{14, 10, 4});   // the cypress and the pods
+        islandKeep.add(new int[]{6, 26, 3});
+        islandKeep.add(new int[]{-6, 13, 3});
         island("sky_plaza", S, 0, 20, 28, F, new int[][]{{0, -8}, {28, 20}, {-28, 20}, {-10, 48}});
         cypress(14, F, 10);   // the one tall green cypress of the big island (10:05), off every path
         pod(6, F + 1, 26, Dir.NORTH);
@@ -1635,6 +1767,9 @@ public final class LabyrinthLayout {
         Frame b5 = new Frame(-174, 20, Dir.WEST);
         bridge("bridge_5_central", D, b5, 30, F, F);
         gateWall("dream_gate_door", D, b5, 3, F, false, 3, MechKind.PLORT_DOOR, SKY_BEAM_GATE, 0);
+        islandKeep.add(new int[]{-234, 4, 3});
+        islandKeep.add(new int[]{-306, -236, 3});
+        islandKeep.add(new int[]{-396, 24, 3});
         island("dream_central", D, -240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         pod(-234, F + 1, 4, Dir.EAST);
         // north sub-zone
@@ -1681,6 +1816,38 @@ public final class LabyrinthLayout {
         bridge("bridge_8_dome", T, new Frame(154, -190, Dir.EAST), 27, F, F);
         dome("terrarium_dome", T, new Frame(205, -190, Dir.EAST), F);
         pod(211, F + 1, -184, Dir.WEST);
+    }
+
+    // ------------------------------------------------------------------ warp pads
+
+    /**
+     * A warp pad set into the floor at (x, y, z) and where it sends a player: onto the floor block (tx, ty, tz), next to
+     * the partner pad if there is one.
+     */
+    public record Warp(String name, int x, int y, int z, int tx, int ty, int tz) {}
+
+    private final List<Warp> warpList = new ArrayList<>();
+
+    public List<Warp> warps() { return Collections.unmodifiableList(warpList); }
+
+    private void warp(String name, int x, int y, int z, int tx, int ty, int tz) {
+        warpList.add(new Warp(name, x, y, z, tx, ty, tz));
+        block(x, y, z, Mat.WARP);
+    }
+
+    /**
+     * The labyrinth's warp pads (SR2's labyrinth teleporters): the Impossible Sky's plaza links both ways with the
+     * Dream Land gate landing and the Waterworks gatehouse, both of which the Sky's bridges reach without a door; the
+     * far Dream islands, behind their beam doors, send you one way back to the central island. No pad skips a puzzle.
+     */
+    private void placeWarps() {
+        int S = 80, D = LabyrinthZone.DREAM.floor;
+        warp("sky_to_dream_gate", 5, S, 25, -164, D, 18);
+        warp("dream_gate_to_sky", -162, D, 17, 3, S, 23);
+        warp("sky_to_water_gatehouse", -5, S, 25, -11, 79, 176);
+        warp("water_gatehouse_to_sky", -13, 79, 178, -3, S, 23);
+        warp("dream_north_to_central", -304, 100, -226, -238, D, 18);
+        warp("dream_west_to_central", -394, 96, 34, -237, D, 19);
     }
 
     // ------------------------------------------------------------------ floating fragments
@@ -1866,9 +2033,13 @@ public final class LabyrinthLayout {
                 }
                 if (fit > 0) lilies.add(new int[]{x, y + 1, z, fit});
                 double r = hash(x, y, z);
-                if (r < 0.035) plantAt(x, y, z, Mat.CORAL_PINK);
-                else if (r < 0.06) plantAt(x, y, z, Mat.ANEMONE);
-                else if (r < 0.08) plantAt(x, y, z, Mat.CORAL_FAN_PINK);
+                // coral grows thicker along the pool's walls
+                boolean byWall = false;
+                for (Dir d : dirs) { Mat n = vat(sc, x + d.dx, y, z + d.dz); if (n != null && n.stopsBeam()) byWall = true; }
+                double k = byWall ? 2.2 : 1.0;
+                if (r < 0.045 * k) plantAt(x, y, z, Mat.CORAL_PINK);
+                else if (r < 0.075 * k) plantAt(x, y, z, Mat.ANEMONE);
+                else if (r < 0.1 * k) plantAt(x, y, z, Mat.CORAL_FAN_PINK);
                 continue;
             }
             if (a != null) continue;
@@ -1882,7 +2053,7 @@ public final class LabyrinthLayout {
                     if (outer) {
                         Mat nUp = vat(sc, x + d.dx, y + 1, z + d.dz);
                         start = above == null && (nUp == null || !nUp.stopsBeam())
-                                && hash(x * 4 + d.ordinal(), y, z) < (zn == LabyrinthZone.DREAM ? 0.14 : 0.09);
+                                && hash(x * 4 + d.ordinal(), y, z) < (zn == LabyrinthZone.DREAM ? 0.2 : 0.13);
                     } else {
                         // indoors only in a wall corner, under the cornice, and rarely
                         Mat p1 = vat(sc, x + dirs[(d.ordinal() + 1) % 4].dx, y, z + dirs[(d.ordinal() + 1) % 4].dz);
@@ -1923,7 +2094,11 @@ public final class LabyrinthLayout {
             boolean ground = below == Mat.MOSS || below == Mat.RAINBOW_GRASS;
             switch (zn) {
                 case LAVA -> {
-                    if (!lavaAdj) break;
+                    if (!lavaAdj) {
+                        // scorched tufts scattered over the cave floors, away from the lava too
+                        if (kind.equals("cave") && noise2(x / 3.0, z / 3.0, 49) > 0.62 && hash(x, y + 4, z) < 0.35) plantAt(x, y, z, fl.edge());
+                        break;
+                    }
                     if (hash(x, y + 9, z) < 0.03 && vat(sc, x, y + 1, z) == null) plantAt(x, y, z, Mat.POTTED_LAVA);
                     else if (noise2(x / 2.5, z / 2.5, 41) > 0.5) plantAt(x, y, z, fl.edge());
                     else if (fl.crystal() != null && hash(x, y, z) < 0.14) {
@@ -1932,14 +2107,19 @@ public final class LabyrinthLayout {
                     }
                 }
                 case WATER -> {
-                    if (waterAdj && noise2(x / 3.0, z / 3.0, 43) > 0.55) plantAt(x, y, z, fl.edge());
-                    else if (corner && hash(x, y, z) < 0.15) plantAt(x, y, z, fl.potted());
+                    // lamp blooms in wall corners and along the walls, so the dim halls light up as you walk them
+                    if ((corner || (solid >= 1 && kind.equals("cave"))) && hash(x, y + 3, z) < (corner ? 0.12 : 0.03)) plantAt(x, y, z, Mat.LAMP);
+                    else if (waterAdj && noise2(x / 3.0, z / 3.0, 43) > 0.45) plantAt(x, y, z, fl.edge());
+                    else if (corner && hash(x, y, z) < 0.3) plantAt(x, y, z, fl.potted());
                 }
                 case SKY -> {
-                    if ((rim || corner) && noise2(x / 3.0, z / 3.0, 45) > 0.5 && hash(x, y, z) < 0.6) plantAt(x, y, z, fl.edge());
+                    if ((rim || corner) && noise2(x / 3.0, z / 3.0, 45) > 0.42 && hash(x, y, z) < 0.75) plantAt(x, y, z, fl.edge());
+                    // moss carpets on the cream ruins' tops (bridges, landings, broken column heads)
+                    else if (!ground && (rim || corner) && !kind.equals("hall") && noise2(x / 4.0, z / 4.0, 46) > 0.6) plantAt(x, y, z, Mat.MOSS_CARPET);
                 }
                 case DREAM -> {
-                    if (tall >= 1 && hash(x, y, z) < 0.5) plantAt(x, y, z, fl.edge());
+                    if (tall >= 1 && hash(x, y, z) < 0.7) plantAt(x, y, z, fl.edge());
+                    else if (!ground && (rim || corner) && hash(x, y + 2, z) < 0.25) plantAt(x, y, z, Mat.PETALS);
                 }
                 case TERRARIUM -> {
                     if (ground && hash(x, y + 5, z) < 0.006 && kind.equals("hall")) plantAt(x, y, z, Mat.DISPLAY);

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "mcslime:block/labyrinth_lamp_bloom_open"
+  },
+  "render_type": "minecraft:cutout"
+}

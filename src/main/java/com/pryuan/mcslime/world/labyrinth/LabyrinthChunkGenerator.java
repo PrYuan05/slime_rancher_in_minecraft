@@ -200,6 +200,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.WISTERIA_TOP, McSlimeBlocks.DREAM_WISTERIA.get().defaultBlockState().setValue(com.pryuan.mcslime.block.GlowVineBlock.TOP, true));
         m.put(Mat.POTTED_LAVA, McSlimeBlocks.POTTED_LAVA_PLANT.get().defaultBlockState());
         m.put(Mat.DISPLAY, McSlimeBlocks.TERRARIUM_DISPLAY.get().defaultBlockState());
+        m.put(Mat.SOIL, McSlimeBlocks.DREAM_SOIL.get().defaultBlockState());
+        m.put(Mat.BOUNCE, McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get().defaultBlockState());
+        m.put(Mat.LAMP, McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get().defaultBlockState());
+        m.put(Mat.WARP, McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState());
         for (int c = 0; c < 4; c++) m.put(Mat.valueOf("LILY_" + c), McSlimeBlocks.GIANT_LILYPAD_BIG.get().defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.GiantLilypadBigBlock.CORNER, c));
         m.put(Mat.BLUE_FLOWER, Blocks.CORNFLOWER.defaultBlockState());
@@ -294,23 +298,35 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         return (h >>> 11) * 0x1.0p-53;
     }
 
-    /** Draws the layout's Waterworks pipe runs into the chunk's air: 2x2 pipe, a ring every 8 blocks. */
+    /** Draws the layout's Waterworks pipes into the chunk's air: 2x2 runs with a ring every 8 blocks, and bend joints. */
     private static void pipes(ChunkAccess chunk, Mat[] mats, int bx, int bz) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (LabyrinthLayout.PipeRun r : LabyrinthLayout.get().pipes()) {
+        LabyrinthLayout layout = LabyrinthLayout.get();
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            Direction.Axis axis = Direction.Axis.values()[r.axis()];
             for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
-                int x = r.x() + (r.alongX() ? i : a), y = r.y() + (r.alongX() ? a : b), z = r.z() + (r.alongX() ? b : i);
-                int lx = x - bx, lz = z - bz;
-                if (lx < 0 || lx > 15 || lz < 0 || lz > 15 || y < 0 || y >= GEN_DEPTH) continue;
-                Mat here = mats[lx + 16 * (lz + 16 * y)];
-                if (here != null && here != Mat.AIR) continue;
+                int[] p = r.at(i, a, b);
+                if (!openAir(mats, p[0] - bx, p[1], p[2] - bz)) continue;
                 Block pipe = Math.floorMod(i, 8) == 4 ? McSlimeBlocks.LABYRINTH_PIPE_RING.get() : McSlimeBlocks.LABYRINTH_PIPE.get();
                 // cross-section corner: the two cross axes in x -> y -> z order, skipping the run's axis
-                BlockState st = r.alongX() ? com.pryuan.mcslime.block.LabyrinthPipeBlock.state(pipe, Direction.Axis.X, a, b)
-                        : com.pryuan.mcslime.block.LabyrinthPipeBlock.state(pipe, Direction.Axis.Z, a, b);
-                chunk.setBlockState(pos.set(x, y, z), st);
+                chunk.setBlockState(pos.set(p[0], p[1], p[2]), com.pryuan.mcslime.block.LabyrinthPipeBlock.state(pipe, axis, a, b));
             }
         }
+        Block bend = McSlimeBlocks.LABYRINTH_PIPE_BEND.get();
+        for (LabyrinthLayout.PipeJoint j : layout.pipeJoints()) {
+            for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++) {
+                int x = j.x() + dx, y = j.y() + dy, z = j.z() + dz;
+                if (!openAir(mats, x - bx, y, z - bz)) continue;
+                chunk.setBlockState(pos.set(x, y, z), com.pryuan.mcslime.block.LabyrinthPipeBendBlock.state(bend, dx, dy, dz));
+            }
+        }
+    }
+
+    /** In this chunk and air in the layout. */
+    private static boolean openAir(Mat[] mats, int lx, int y, int lz) {
+        if (lx < 0 || lx > 15 || lz < 0 || lz > 15 || y < 0 || y >= GEN_DEPTH) return false;
+        Mat here = mats[lx + 16 * (lz + 16 * y)];
+        return here == null || here == Mat.AIR;
     }
 
     static Direction dir(LabyrinthLayout.Dir d) {

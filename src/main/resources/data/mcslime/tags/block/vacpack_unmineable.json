@@ -58,6 +58,10 @@
     "mcslime:labyrinth_pipe_bend",
     "mcslime:dream_canopy",
     "mcslime:giant_lily_pad",
-    "mcslime:potted_lava_plant"
+    "mcslime:potted_lava_plant",
+    "mcslime:dream_soil",
+    "mcslime:labyrinth_bounce_bloom",
+    "mcslime:labyrinth_lamp_bloom",
+    "mcslime:labyrinth_warp_pad"
   ]
 }

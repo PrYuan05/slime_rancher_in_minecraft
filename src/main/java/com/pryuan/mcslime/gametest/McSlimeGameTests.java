@@ -912,6 +912,81 @@ public final class McSlimeGameTests {
         helper.succeed();
     }
 
+    public static final Holder<Consumer<GameTestHelper>> FN_LABYRINTH_BOUNCE_BLOOM =
+            TEST_FUNCTIONS.register("labyrinth_bounce_bloom", () -> McSlimeGameTests::testLabyrinthBounceBloom);
+    public static final Holder<Consumer<GameTestHelper>> FN_LABYRINTH_LAMP_BLOOM =
+            TEST_FUNCTIONS.register("labyrinth_lamp_bloom", () -> McSlimeGameTests::testLabyrinthLampBloom);
+    public static final Holder<Consumer<GameTestHelper>> FN_LABYRINTH_WARP_PAD =
+            TEST_FUNCTIONS.register("labyrinth_warp_pad", () -> McSlimeGameTests::testLabyrinthWarpPad);
+
+    /** Grey Labyrinth bounce bloom: walking onto it flings a creature up once; sneaking or already rising does nothing. */
+    private static void testLabyrinthBounceBloom(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos ground = new BlockPos(2, 1, 2), bloom = ground.above();
+        helper.setBlock(ground, Blocks.STONE.defaultBlockState());
+        helper.setBlock(bloom, McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM.get().defaultBlockState());
+        if (!level.getBlockState(helper.absolutePos(bloom)).getCollisionShape(level, helper.absolutePos(bloom)).isEmpty()) {
+            helper.fail("the bounce bloom should have no collision, you walk into it"); return;
+        }
+        var slime = helper.spawn(McSlimeEntities.PINK_SLIME.get(), bloom);
+        slime.setDeltaMovement(0, -0.08, 0);
+        if (!com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), slime)) { helper.fail("bloom should launch a slime"); return; }
+        double vy = slime.getDeltaMovement().y;
+        if (vy < 1.1) { helper.fail("launch too weak: " + vy); return; }
+        if (com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), slime)) { helper.fail("a rising creature is not launched again"); return; }
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        if (com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), player)) { helper.fail("sneaking walks over the bloom"); return; }
+        player.setShiftKeyDown(false);
+        if (!com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.launch(level, helper.absolutePos(bloom), player)) { helper.fail("bloom should launch a player"); return; }
+        helper.succeed();
+    }
+
+    /** Grey Labyrinth lamp bloom: dim and closed; a player nearby opens it bright; with nobody left it closes again. */
+    private static void testLabyrinthLampBloom(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos ground = new BlockPos(3, 1, 3), lamp = ground.above(), far = new BlockPos(3, 2, 13);
+        helper.setBlock(ground, Blocks.STONE.defaultBlockState());
+        helper.setBlock(lamp, McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get().defaultBlockState());
+        var OPEN = com.pryuan.mcslime.block.LabyrinthLampBloomBlock.OPEN;
+        var st = level.getBlockState(helper.absolutePos(lamp));
+        if (st.getValue(OPEN) || st.getLightEmission() > 5) { helper.fail("a lamp bloom starts closed and dim"); return; }
+        if (com.pryuan.mcslime.block.LabyrinthLampBloomBlock.wakeAround(level, helper.absolutePos(far)) != 0) { helper.fail("10 blocks away is too far to wake it"); return; }
+        if (com.pryuan.mcslime.block.LabyrinthLampBloomBlock.wakeAround(level, helper.absolutePos(lamp.east(2))) != 1) { helper.fail("a player 2 blocks away should open it"); return; }
+        st = level.getBlockState(helper.absolutePos(lamp));
+        if (!st.getValue(OPEN) || st.getLightEmission() < 12) { helper.fail("an open lamp bloom glows bright"); return; }
+        // nobody (no real player) stays near: the scheduled re-check folds it shut
+        helper.runAfterDelay(com.pryuan.mcslime.block.LabyrinthLampBloomBlock.RECHECK_TICKS + 5, () -> {
+            if (level.getBlockState(helper.absolutePos(lamp)).getValue(OPEN)) { helper.fail("the lamp bloom should close once nobody is near"); return; }
+            helper.succeed();
+        });
+    }
+
+    /** Grey Labyrinth warp pad: crossing it does nothing; standing on it for the dwell time sends you to its partner. */
+    private static void testLabyrinthWarpPad(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pad = new BlockPos(2, 1, 2), dest = new BlockPos(9, 1, 9);
+        helper.setBlock(pad, McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState());
+        helper.setBlock(dest, Blocks.STONE.defaultBlockState());
+        BlockPos absPad = helper.absolutePos(pad), absDest = helper.absolutePos(dest);
+        com.pryuan.mcslime.block.LabyrinthWarpPadBlock.link(absPad, absDest);
+        try {
+            if (level.getBlockState(absPad).getLightEmission() < 7) { helper.fail("a warp pad glows"); return; }
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setPos(absPad.getX() + 0.5, absPad.getY() + 1, absPad.getZ() + 0.5);
+            player.setOnGround(true);
+            int n = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.DWELL_TICKS;
+            for (int i = 1; i < n; i++) {
+                if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("warped after " + i + " ticks, before the dwell"); return; }
+            }
+            if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("should warp after " + n + " ticks on the pad"); return; }
+            if (player.blockPosition().distManhattan(absDest.above()) > 1) { helper.fail("landed at " + player.blockPosition() + ", wanted above " + absDest); return; }
+            helper.succeed();
+        } finally {
+            com.pryuan.mcslime.block.LabyrinthWarpPadBlock.unlink(absPad);
+        }
+    }
+
     public static void registerGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 McSlimeMod.id("default_env"),
@@ -969,6 +1044,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "full_blocks_block_motion", FN_FULL_BLOCKS_BLOCK_MOTION.key());
         register(event, env, emptyStructure, "landmark_footings", FN_LANDMARK_FOOTINGS.key());
         register(event, env, emptyStructure, "story_template_rotation", FN_STORY_TEMPLATE_ROTATION.key());
+        register(event, env, emptyStructure, "labyrinth_bounce_bloom", FN_LABYRINTH_BOUNCE_BLOOM.key());
+        register(event, env, emptyStructure, "labyrinth_lamp_bloom", FN_LABYRINTH_LAMP_BLOOM.key());
+        register(event, env, emptyStructure, "labyrinth_warp_pad", FN_LABYRINTH_WARP_PAD.key());
         // portal flow (docs/collab/portal_flow.md): type A switch and type B return, both ends dark until unlocked
         event.registerTest(McSlimeMod.id("portal_flow_switch"), new FunctionGameTestInstance(FN_PORTAL_FLOW_SWITCH.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 340, 0, true, Rotation.NONE, false, 1, 1, false, 16)));

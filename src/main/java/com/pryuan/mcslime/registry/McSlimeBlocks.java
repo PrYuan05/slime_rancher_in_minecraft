@@ -766,5 +766,21 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> TERRARIUM_DISPLAY = BLOCKS.registerSimpleBlock("terrarium_display",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion());
 
+    /** Dream Land's lilac soil, under its purple grass on the islands. */
+    public static final DeferredBlock<Block> DREAM_SOIL = BLOCKS.registerSimpleBlock("dream_soil",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.ROOTED_DIRT));
+    /** Labyrinth bounce bloom: flings whoever walks onto it up to the island terraces. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBounceBloomBlock> LABYRINTH_BOUNCE_BLOOM = BLOCKS.registerBlock("labyrinth_bounce_bloom",
+            p -> new com.pryuan.mcslime.block.LabyrinthBounceBloomBlock(p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.AZALEA_LEAVES).noCollision().noOcclusion()));
+    /** Labyrinth lamp bloom: a dim bud that opens and lights up when a player comes near. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBloomBlock> LABYRINTH_LAMP_BLOOM = BLOCKS.registerBlock("labyrinth_lamp_bloom",
+            p -> new com.pryuan.mcslime.block.LabyrinthLampBloomBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.CAVE_VINES).noCollision().noOcclusion()));
+    /** Labyrinth warp pad: a glowing floor ring linking the labyrinth's sub-zones. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpPadBlock> LABYRINTH_WARP_PAD = BLOCKS.registerBlock("labyrinth_warp_pad",
+            p -> new com.pryuan.mcslime.block.LabyrinthWarpPadBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.AMETHYST)));
+
     private McSlimeBlocks() {}
 }
