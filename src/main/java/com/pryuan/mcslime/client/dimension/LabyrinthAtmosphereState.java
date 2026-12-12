@@ -126,9 +126,23 @@ public final class LabyrinthAtmosphereState {
      * Normal: 0.25 / 0.95; Disruption: 0.12 / 0.72; Cloud dive (Y<=50 -> Y=28): smoothly compresses to 2.0 / 22.0.
      */
     public static float[] computeFogDistances(float renderDist, double camY, float blendWeight) {
+        return computeFogDistances(renderDist, camY, blendWeight, 0.0F);
+    }
+
+    /**
+     * As {@link #computeFogDistances(float, double, float)}, with the Impossible Sky's closer haze
+     * ({@link LabyrinthSkyLighting#blendDistances}) weighted in by {@code skyShare} before the cloud dive; a share of 0
+     * gives exactly the planes above.
+     */
+    public static float[] computeFogDistances(float renderDist, double camY, float blendWeight, float skyShare) {
         float w = Mth.clamp(blendWeight, 0.0F, 1.0F);
         float near = renderDist * Mth.lerp(w, 0.25F, 0.12F);
         float far = renderDist * Mth.lerp(w, 0.95F, 0.72F);
+        if (skyShare > 0.0F) {
+            float[] sky = LabyrinthSkyLighting.blendDistances(near, far, skyShare);
+            near = sky[0];
+            far = sky[1];
+        }
         if (camY < 50.0D) {
             float t = (float) Mth.clamp((50.0D - camY) / 22.0D, 0.0D, 1.0D);
             float s = t * t * (3.0F - 2.0F * t);

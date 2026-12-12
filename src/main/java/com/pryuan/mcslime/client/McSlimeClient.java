@@ -162,6 +162,9 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
         // Rainbow Fields GPU grass blades (scan on chunk build, upload before the frame, draw in the solid pass)
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassBladePipeline::onRegisterPipelines);
+        // the Impossible Sky's gradient sky dome (Grey Labyrinth custom skybox; draws nothing in the other zones)
+        modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);

@@ -36,12 +36,14 @@ public final class LabyrinthSkyAndFogRenderer {
         // each zone has its own sky colour (spec 2), blended across zone borders; the Prisma Core cycles a rainbow
         float corePhase = (LabyrinthAtmosphereState.getAnimTicks() % 600L) / 600.0F;
         float[] zone = LabyrinthAtmosphereState.zoneFogRgb(camPos.x, camPos.z, corePhase);
-        float[] rgb = LabyrinthAtmosphereState.computeFogRgb(
+        float[] base = {
                 Mth.lerp(0.75F, event.getRed(), zone[0]),
                 Mth.lerp(0.75F, event.getGreen(), zone[1]),
-                Mth.lerp(0.75F, event.getBlue(), zone[2]),
-                camY, blend, phase
-        );
+                Mth.lerp(0.75F, event.getBlue(), zone[2])
+        };
+        // the Impossible Sky's deeper blue-violet haze, lavender up high (0 in every other zone: their fog is untouched)
+        base = LabyrinthSkyLighting.blendFog(base, camY, LabyrinthSkyLighting.skyShare(camPos.x, camPos.z));
+        float[] rgb = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], camY, blend, phase);
         event.setRed(rgb[0]);
         event.setGreen(rgb[1]);
         event.setBlue(rgb[2]);
@@ -51,9 +53,11 @@ public final class LabyrinthSkyAndFogRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !LabyrinthDimension.isLabyrinth(mc.level)) return;
 
-        double camY = event.getCamera().position().y;
+        var camPos = event.getCamera().position();
+        double camY = camPos.y;
         float renderDist = Math.max(32.0F, event.getFarPlaneDistance());
-        float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend());
+        float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(),
+                LabyrinthSkyLighting.skyShare(camPos.x, camPos.z));
         event.setNearPlaneDistance(dists[0]);
         event.setFarPlaneDistance(dists[1]);
     }
