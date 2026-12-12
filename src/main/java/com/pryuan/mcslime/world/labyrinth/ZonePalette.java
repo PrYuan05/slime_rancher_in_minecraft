@@ -76,8 +76,9 @@ public record ZonePalette(Mat wall, Mat wallBack, Mat trim, Mat band, Mat floor,
             case SKY -> new Flora(Mat.SHORT_GRASS, null, Mat.MOSS, Mat.FERN, true, false, false);
             // the Prisma Core stays bare
             case CORE -> Flora.NONE;
-            // red flame grass and black crystals by the lava; potted lava plants; nothing green in dry corridors
-            case LAVA -> new Flora(Mat.FLAME_GRASS, Mat.BLACK_CRYSTAL, Mat.MAGMA, Mat.FLAME_GRASS, false, false, false);
+            // red flame grass by the lava; potted lava plants; nothing green in dry corridors. No black crystals (#93: a
+            // tinted-glass stand-in with nothing in SR2's Lava Depths behind it; Black Indigonium waits for the resources)
+            case LAVA -> new Flora(Mat.FLAME_GRASS, null, Mat.MAGMA, Mat.FLAME_GRASS, false, false, false);
             // moss and anemones by the channels, coral in the water, big round lily pads, a few hanging vines
             case WATER -> new Flora(Mat.MOSS_CARPET, null, Mat.MOSS, Mat.FERN, false, true, true);
             // wisteria over the sky bridges and ruins, purple grass at the column feet (the garden islands have theirs)

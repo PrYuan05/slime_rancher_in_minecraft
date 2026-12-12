@@ -984,6 +984,17 @@ public final class McSlimeGameTests {
             if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partAt(level, q) != level.getBlockState(q).getValue(PART)) { helper.fail("portal part at " + dx + "," + dz); return; }
             if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.middle(level.getBlockState(q), q).equals(helper.absolutePos(mid))) { helper.fail("middle from " + dx + "," + dz); return; }
         }
+        // the door of light in the brick gate (#91 round 5): no collision, it glows, the keystone brightest
+        var lightBlock = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
+        helper.setBlock(mid.above(), com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(lightBlock,
+                com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 1), net.minecraft.core.Direction.Axis.X));
+        helper.setBlock(mid.above(6), com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(lightBlock,
+                com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 6), net.minecraft.core.Direction.Axis.X));
+        BlockPos door = helper.absolutePos(mid.above()), key = helper.absolutePos(mid.above(6));
+        if (!level.getBlockState(door).getCollisionShape(level, door).isEmpty()) { helper.fail("you walk into the door's light"); return; }
+        if (level.getBlockState(door).getLightEmission() < 12 || level.getBlockState(key).getLightEmission() < 15) { helper.fail("the door and keystone glow"); return; }
+        if (com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(-1, 1) != 0 || com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(1, 4) != 11
+                || com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 5) != 12) { helper.fail("door parts"); return; }
         helper.setBlock(dest, Blocks.STONE.defaultBlockState());
         BlockPos absPad = helper.absolutePos(pad), absMid = helper.absolutePos(mid), absDest = helper.absolutePos(dest);
         com.pryuan.mcslime.block.LabyrinthWarpPadBlock.link(absMid, absDest);

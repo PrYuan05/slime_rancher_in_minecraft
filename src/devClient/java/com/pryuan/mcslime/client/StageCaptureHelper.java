@@ -6593,6 +6593,39 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 5.5, w.y() + 5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
             names.add("r3_warp_portal_" + w.name());
         }
+        // round 5 (58 on): each portal's brick gate face-on from 11 blocks out, then the Waterworks gate with a player
+        // figure (a mannequin, summoned for the shot) beside its door for scale
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water") && !w.name().startsWith("sky")) continue;
+            // the Sky Plaza's two gates face each other 10 apart: shoot each from the plaza between them, a little to the side
+            double ox = w.opensNorthSouth() ? 0 : -Math.signum(w.x()) * 8, oz = w.opensNorthSouth() ? 11 : 4;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 4.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4.4, w.z() + 0.5));
+            names.add("r5_warp_gate_" + w.name());
+        }
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water")) continue;
+            double ox = w.opensNorthSouth() ? 6 : 8, oz = w.opensNorthSouth() ? 8 : 6;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 3.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
+            names.add("r5_warp_gate_scale_" + w.name());
+        }
+        // #93 round 7 (62 on): each gate's island, hall or landing seen whole from fixed cameras (the same before and after
+        // the gates moved to the middle), then every gate front-on and at an angle
+        int dF = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.DREAM.floor;
+        double[][] isl = {{0, 80, 20, 30, 38}, {-165, dF, 20, 14, 17}, {-10, 79, 175, 7.5, 9}, {-300, 100, -230, 36, 40}, {-390, 96, 30, 34, 38}};
+        String[] islN = {"sky_plaza", "dream_gate_landing", "water_gatehouse", "dream_north", "dream_west"};
+        for (int k = 0; k < isl.length; k++) {
+            double[] c = isl[k];
+            shots.add(lookAt(c[0] + 0.5 + c[3], c[1] + c[4], c[2] + 0.5 + c[3], c[0] + 0.5, c[1] + 1, c[2] + 0.5));
+            names.add("r7_island_" + islN[k]);
+        }
+        for (var w : lay.warps()) {
+            double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : 1;   // the Sky pair: from outside, not through the other
+            double fx = w.opensNorthSouth() ? 0 : sg, fz = w.opensNorthSouth() ? sg : 0, ux = w.opensNorthSouth() ? 1 : 0, uz = w.opensNorthSouth() ? 0 : 1;
+            shots.add(lookAt(w.x() + 0.5 + fx * 12, w.y() + 4.5, w.z() + 0.5 + fz * 12, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
+            names.add("r7_gate_front_" + w.name());
+            shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
+            names.add("r7_gate_oblique_" + w.name());
+        }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
         for (int k = L1_SHOTS.length; k < l1Shots.length; k++)
@@ -6663,6 +6696,16 @@ public final class StageCaptureHelper {
             if (st != null && st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthBounceBloomBlock)
                 lv.setBlock(o, st.setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FLING, name.charAt(name.length() - 1) - '0'), 2);
             McSlimeMod.LOGGER.info("[L1] bloom {} at {} = {}", name, o, st);
+        });
+        // round 5: a player-sized mannequin on the floor in front of the gate's west column, for scale
+        if (local == 300 && name.contains("r5_warp_gate_scale_")) server.execute(() -> {
+            var w = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().warps().stream()
+                    .filter(v -> name.endsWith(v.name())).findFirst().orElse(null);
+            if (w == null) return;
+            double mx = w.x() + 0.5 + (w.opensNorthSouth() ? -2 : 1), mz = w.z() + 0.5 + (w.opensNorthSouth() ? 1 : -2);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(java.util.Locale.ROOT,
+                    "execute in mcslime:grey_labyrinth run summon minecraft:mannequin %.1f %d %.1f {Rotation:[150f,0f]}", mx, w.y() + 1, mz));
+            McSlimeMod.LOGGER.info("[L1] mannequin for scale at {} {} {}", mx, w.y() + 1, mz);
         });
         if (local == 360) grab(mc, name + ".png");
     }

@@ -108,7 +108,10 @@ public final class LabyrinthLayout {
         POTTED_LAVA, DISPLAY,
         // Dream Land's soil under its grass; the interactive bounce bloom (flings you up to a terrace), lamp bloom
         // (opens and lights up as a player nears) and warp pad (links sub-zones)
-        SOIL, BOUNCE, LAMP, WARP;
+        SOIL, BOUNCE, LAMP, WARP,
+        // the warp portal's upright gate (#91 round 5): its bricks (columns, door frame, lintel, crown) and the door of
+        // light filling its doorway (no collision, you walk into it)
+        WARP_STONE, WARP_LIGHT;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -116,7 +119,7 @@ public final class LabyrinthLayout {
                 case VINE_N, VINE_E, VINE_S, VINE_W, FLAME_GRASS, CORAL_PINK, CORAL_FAN_PINK, ANEMONE,
                      LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
                      WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
-                     POTTED_LAVA, BOUNCE, LAMP -> true;
+                     POTTED_LAVA, BOUNCE, LAMP, WARP_LIGHT -> true;
                 default -> false;
             };
         }
@@ -1855,31 +1858,64 @@ public final class LabyrinthLayout {
      * A warp pad set into the floor at (x, y, z) and where it sends a player: onto the floor block (tx, ty, tz), next to
      * the partner pad if there is one.
      */
-    public record Warp(String name, int x, int y, int z, int tx, int ty, int tz) {}
+    public record Warp(String name, int x, int y, int z, int tx, int ty, int tz, boolean opensNorthSouth, String on) {
+        /**
+         * Gate cell kinds: lilac brick, indigo brick, lilac stair rising toward +u / -u, door light, keystone, and (on the
+         * buttresses in front of and behind the gate) a lilac stair sloping away from the gate and an upside-down lilac
+         * stair under the cornice, both with their back to the gate.
+         */
+        public static final int STONE = 0, TRIM = 1, STEP_POS = 2, STEP_NEG = 3, LIGHT = 4, KEY = 5, CAP = 6, CORBEL = 7;
+
+        /**
+         * The upright gate over the portal's middle row (SR2's labyrinth teleporter, user #91 round 5: at least five blocks
+         * tall, real blocks): {x, y, z, kind, u, h, f} per cell. u runs across the door (along x when it opens
+         * north/south), h up from the floor, f through the door (f = 0 is the gate's own plane). Lilac columns with indigo
+         * plinth and capital bands at u = +-3, an indigo door frame at u = +-2 and over the doorway, a 3 x 4 door of light
+         * over the pads with a one-wide top (5 tall in all), a glowing keystone over it, a lilac lintel and a stepped
+         * crown: 7 wide, 10 tall from the floor block up. Round 6 ("the wall is too flat"): the columns stand a block
+         * proud on both faces as buttresses with sloped caps, and a corbelled cornice runs between them over the door,
+         * so the door sits back in the gate. Round 7 (「下方傳送門要與上方等大小」): the gate's profile runs three deep
+         * (f = -1..1), so the doorway is a 3-wide, 3-deep passage shaped like the door (3 wide to h4, 1 wide at h5) whose
+         * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
+         */
+        public java.util.List<int[]> gate() {
+            java.util.List<int[]> out = new ArrayList<>();
+            for (int f = -2; f <= 2; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 9; h++) {
+                int a = Math.abs(u), kind = -1;
+                if (Math.abs(f) == 2) {                      // buttresses at the columns, a hood over the doorway
+                    if (a == 3) kind = h <= 5 ? (h == 1 || h == 5 ? TRIM : STONE) : h == 6 ? CAP : -1;
+                    else if (h == 7) kind = CORBEL;
+                } else if (a == 3) kind = h <= 7 ? (h == 1 || h == 6 ? TRIM : STONE) : h == 8 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;
+                else if (a == 2) kind = h <= 6 ? TRIM : h <= 8 ? STONE : u < 0 ? STEP_POS : STEP_NEG;
+                else if (a == 1) kind = h == 0 ? -1 : h <= 4 ? (f == 0 ? LIGHT : -1) : h <= 6 ? TRIM : STONE;
+                else kind = h == 0 ? -1 : h <= 5 ? (f == 0 ? LIGHT : -1) : h == 6 ? (f == 0 ? KEY : TRIM) : STONE;
+                if (kind < 0) continue;
+                out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
+            }
+            return out;
+        }
+    }
 
     private final List<Warp> warpList = new ArrayList<>();
 
     public List<Warp> warps() { return Collections.unmodifiableList(warpList); }
 
-    private void warp(String name, int x, int y, int z, int tx, int ty, int tz) {
-        warpList.add(new Warp(name, x, y, z, tx, ty, tz));
-        // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor
+    private void warp(String name, String on, int x, int y, int z, int tx, int ty, int tz, boolean opensNorthSouth) {
+        Warp w = new Warp(name, x, y, z, tx, ty, tz, opensNorthSouth, on);
+        warpList.add(w);
+        // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor, under
+        // an upright brick gate across its middle row (round 5)
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) block(x + dx, y, z + dz, Mat.WARP);
+        for (int[] c : w.gate()) block(c[0], c[1], c[2], c[3] == Warp.LIGHT || c[3] == Warp.KEY ? Mat.WARP_LIGHT : Mat.WARP_STONE);
     }
 
     /**
-     * The labyrinth's warp pads (SR2's labyrinth teleporters): the Impossible Sky's plaza links both ways with the
-     * Dream Land gate landing and the Waterworks gatehouse, both of which the Sky's bridges reach without a door; the
-     * far Dream islands, behind their beam doors, send you one way back to the central island. No pad skips a puzzle.
+     * The labyrinth places no warp of its own (user #93: 「照SR2做，拿掉內部傳送門」): SR2's Grey Labyrinth has no
+     * teleporters between its own areas, only its ways in and out (the Ember Valley and Starlight Strand entrances, the
+     * Twin gordo's portal to the Rainbow Fields, the Sloomber gordo's one-way portal home). {@link Warp}, its brick gate
+     * and door of light stay for those portals; {@link #warp} is how one is placed.
      */
     private void placeWarps() {
-        int S = 80, D = LabyrinthZone.DREAM.floor;
-        warp("sky_to_dream_gate", 5, S, 25, -164, D, 18);
-        warp("dream_gate_to_sky", -162, D, 17, 3, S, 23);
-        warp("sky_to_water_gatehouse", -5, S, 25, -11, 79, 176);
-        warp("water_gatehouse_to_sky", -13, 79, 178, -3, S, 23);
-        warp("dream_north_to_central", -304, 100, -226, -238, D, 18);
-        warp("dream_west_to_central", -394, 96, 34, -237, D, 19);
     }
 
     // ------------------------------------------------------------------ floating fragments
