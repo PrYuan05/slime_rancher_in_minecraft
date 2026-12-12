@@ -362,49 +362,32 @@ class LabyrinthLayoutTest {
     }
 
     @Test
-    void warpPadsLinkSubZonesWithoutSkippingADoor() {
-        System.out.println("[labyrinth] warps " + layout.warps());
-        assertEquals(6, layout.warps().size());
-        for (LabyrinthLayout.Warp w : layout.warps()) {
-            // the upright brick gate across the middle row (#91 round 5): at least five blocks of door, real blocks
-            int doorTop = 0, gateTop = 0;
+    void noWarpsBetweenTheLabyrinthsOwnAreas() {
+        // SR2's labyrinth has no teleporters between its own areas (user #93: 「照SR2做，拿掉內部傳送門」)
+        assertTrue(layout.warps().isEmpty(), "no labyrinth-internal warps (only warp() places pads and gates): " + layout.warps());
+    }
+
+    @Test
+    void warpGateIsAThreeDeepDoorwayAsWideAsItsPad() {
+        // the gate kept for the labyrinth's ways in and out (#93 round 7): the door-shaped passage over the 3 x 3 pad
+        for (boolean ns : new boolean[]{true, false}) {
+            LabyrinthLayout.Warp w = new LabyrinthLayout.Warp("t", 0, 0, 0, 9, 0, 9, ns, "t");
+            int doorTop = 0;
+            java.util.Set<String> cells = new java.util.HashSet<>();
             for (int[] c : w.gate()) {
-                Mat want = c[3] == LabyrinthLayout.Warp.LIGHT || c[3] == LabyrinthLayout.Warp.KEY ? Mat.WARP_LIGHT : Mat.WARP_STONE;
-                assertEquals(want, s.at(c[0], c[1], c[2]), "gate cell " + c[4] + "," + c[5] + " of " + w);
-                if (c[3] == LabyrinthLayout.Warp.LIGHT) doorTop = Math.max(doorTop, c[5]);
-                gateTop = Math.max(gateTop, c[5]);
-                assertEquals(c[6], w.opensNorthSouth() ? c[2] - w.z() : c[0] - w.x(), "the gate stands across the middle row " + w);
+                cells.add(c[4] + "," + c[5] + "," + c[6]);
+                assertEquals(c[6], ns ? c[2] : c[0], "f runs through the door");
+                assertEquals(c[4], ns ? c[0] : c[2], "u runs across the door");
                 if (c[3] == LabyrinthLayout.Warp.LIGHT || c[3] == LabyrinthLayout.Warp.KEY) assertEquals(0, c[6], "the door is in the gate's plane");
-                if (c[6] != 0 && Math.abs(c[4]) <= 2) assertTrue(c[5] == 0 || c[5] >= 7, "nothing in front of the door below the cornice " + w);
+                if (c[3] == LabyrinthLayout.Warp.LIGHT) doorTop = Math.max(doorTop, c[5]);
+                if (Math.abs(c[4]) <= 1 && c[3] != LabyrinthLayout.Warp.LIGHT && c[3] != LabyrinthLayout.Warp.KEY)
+                    assertTrue(c[5] >= (c[4] == 0 ? 6 : 5), "the doorway is open over the whole pad, door-shaped, all through the gate");
             }
             assertTrue(doorTop >= 5, "the door of light is at least five blocks tall: " + doorTop);
-            for (int f = -1; f <= 1; f += 2) for (int u = -3; u <= 3; u += 6) {   // the buttresses stand on ground too (round 6)
-                int x = w.x() + (w.opensNorthSouth() ? u : f), z = w.z() + (w.opensNorthSouth() ? f : u);
-                assertTrue(s.at(x, w.y() - 1, z) != null && s.at(x, w.y() - 1, z).supports(), "ground under the buttress " + w + " " + u + "," + f);
+            for (int f = -1; f <= 1; f++) {   // the doorway's sides are the gate's jambs all the way through: pad = door width
+                assertTrue(cells.contains("-2,1," + f) && cells.contains("2,1," + f), "jambs at u = +-2 through f " + f);
+                if (f != 0) for (int u = -1; u <= 1; u++) assertFalse(cells.contains(u + ",1," + f), "open doorway at " + u + "," + f);
             }
-            for (int u = -3; u <= 3; u++) {   // the gate's feet on solid ground, open sky over its crown
-                int x = w.x() + (w.opensNorthSouth() ? u : 0), z = w.z() + (w.opensNorthSouth() ? 0 : u);
-                if (Math.abs(u) >= 2) assertTrue(s.at(x, w.y() - 1, z) != null && s.at(x, w.y() - 1, z).supports(), "ground under the gate " + w + " u " + u);
-                assertTrue(pass(s.at(x, w.y() + gateTop + 1, z)), "room over the gate " + w + " u " + u + ": " + s.at(x, w.y() + gateTop + 1, z));
-            }
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {   // a 3 x 3 portal
-                assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), "pad " + w);
-                assertTrue(pass(s.at(w.x() + dx, w.y() + 1, w.z() + dz)) && pass(s.at(w.x() + dx, w.y() + 2, w.z() + dz)),
-                        "room on the pad " + w + " at " + dx + "," + dz + ": " + s.at(w.x() + dx, w.y() + 1, w.z() + dz));
-            }
-            for (int f : new int[]{-3, -2, 2, 3}) for (int u = -1; u <= 1; u++) {   // the door opens onto walkable ground both ways
-                int x = w.x() + (w.opensNorthSouth() ? u : f), z = w.z() + (w.opensNorthSouth() ? f : u);
-                assertTrue(s.at(x, w.y(), z) != null && s.at(x, w.y(), z).supports() && pass(s.at(x, w.y() + 1, z)) && pass(s.at(x, w.y() + 2, z)),
-                        "open ground before the door " + w + " at " + f + "," + u);
-            }
-            Mat floor = s.at(w.tx(), w.ty(), w.tz());
-            assertTrue(floor != null && floor.supports() && floor != Mat.WARP, "lands on floor, not on a pad " + w + ": " + floor);
-            assertTrue(pass(s.at(w.tx(), w.ty() + 1, w.tz())) && pass(s.at(w.tx(), w.ty() + 2, w.tz())), "room to land " + w);
-            // the far Dream islands only lead back to the central island; the two-way pads join places no door guards
-            LabyrinthZone.Subzone from = LabyrinthZone.subzoneAt(w.x(), w.z()), to = LabyrinthZone.subzoneAt(w.tx(), w.tz());
-            if (from == LabyrinthZone.Subzone.DREAM_NORTH || from == LabyrinthZone.Subzone.DREAM_WEST)
-                assertEquals(LabyrinthZone.Subzone.DREAM_CENTRAL, to, w.toString());
-            assertFalse(to == LabyrinthZone.Subzone.DREAM_NORTH || to == LabyrinthZone.Subzone.DREAM_WEST, "no pad leads past a beam door " + w);
         }
     }
 
@@ -495,12 +478,12 @@ class LabyrinthLayoutTest {
             for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
                 Mat mat = s.at(x, y, z);
                 if (mat == null) continue;
-                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT) {
+                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT || mat == Mat.WARP_STONE) {   // warp gates are brick too
                     // exposed stone faces only, as the eye sees them
                     if (s.at(x, y + 1, z) == null) stone.merge(m.zone(), 1, Integer::sum);
                     continue;
                 }
-                boolean veg = (mat.plant() && mat != Mat.GLOW_F && mat != Mat.GLOW_C) || mat == Mat.MOSS_CARPET || mat == Mat.BLACK_CRYSTAL || mat == Mat.CYPRESS;
+                boolean veg = (mat.plant() && mat != Mat.GLOW_F && mat != Mat.GLOW_C && mat != Mat.WARP_LIGHT) || mat == Mat.MOSS_CARPET || mat == Mat.BLACK_CRYSTAL || mat == Mat.CYPRESS;
                 if (!veg) continue;
                 found.computeIfAbsent(m.zone(), k -> new java.util.EnumMap<>(Mat.class)).merge(mat, 1, Integer::sum);
                 example.putIfAbsent(mat, new int[]{x, y, z});

@@ -6608,6 +6608,24 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 3.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
             names.add("r5_warp_gate_scale_" + w.name());
         }
+        // #93 round 7 (62 on): each gate's island, hall or landing seen whole from fixed cameras (the same before and after
+        // the gates moved to the middle), then every gate front-on and at an angle
+        int dF = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.DREAM.floor;
+        double[][] isl = {{0, 80, 20, 30, 38}, {-165, dF, 20, 14, 17}, {-10, 79, 175, 7.5, 9}, {-300, 100, -230, 36, 40}, {-390, 96, 30, 34, 38}};
+        String[] islN = {"sky_plaza", "dream_gate_landing", "water_gatehouse", "dream_north", "dream_west"};
+        for (int k = 0; k < isl.length; k++) {
+            double[] c = isl[k];
+            shots.add(lookAt(c[0] + 0.5 + c[3], c[1] + c[4], c[2] + 0.5 + c[3], c[0] + 0.5, c[1] + 1, c[2] + 0.5));
+            names.add("r7_island_" + islN[k]);
+        }
+        for (var w : lay.warps()) {
+            double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : 1;   // the Sky pair: from outside, not through the other
+            double fx = w.opensNorthSouth() ? 0 : sg, fz = w.opensNorthSouth() ? sg : 0, ux = w.opensNorthSouth() ? 1 : 0, uz = w.opensNorthSouth() ? 0 : 1;
+            shots.add(lookAt(w.x() + 0.5 + fx * 12, w.y() + 4.5, w.z() + 0.5 + fz * 12, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
+            names.add("r7_gate_front_" + w.name());
+            shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
+            names.add("r7_gate_oblique_" + w.name());
+        }
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
         for (int k = L1_SHOTS.length; k < l1Shots.length; k++)
