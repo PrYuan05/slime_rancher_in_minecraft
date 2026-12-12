@@ -254,54 +254,31 @@ def smooth():
 
 
 def copper_band():
-    """每 16 px 一列都是同一條銅帶（上下銅唇），中間銅板的直縫位置每列、每組不同；鉚釘在縫旁，偶爾一道淡銅綠。"""
-    ramp = base.COPPER + base.VERDI
+    """每 16 px 一列都是同一條平滑銅帶（上緣亮線、下緣陰影線），本體是很淡的橫向拉絲；
+    銅板接縫的位置每列不同（各組相同），拉絲的位置每組不同。"""
     rnd = random.Random(641)
-    broad, fine = vnoise(642, 32), vnoise(643, 4)
     seams = []
     for row in range(T):
         x, s = rnd.randrange(N), []
         start = x
-        while x < start + N - 20:
-            x += rnd.randint(22, 52)
-            if x < start + N - 12:
+        while x < start + N - 30:
+            x += rnd.randint(30, 60)
+            if x < start + N - 16 and x % 16 not in (0, 14, 15):
                 s.append(x % N)
         seams.append(s)
     sets = []
     for k in range(SETS):
-        f2 = vnoise(650 + k * 7, 4)
-        idx = np.full((N, N), 3, int)
-        v = 0.2 * broad + 0.8 * (fine if k == 0 else f2)
+        idx = np.zeros((N, N), int)
         for row in range(T):
-            y0 = row * 16
-            for y in range(y0 + 3, y0 + 13):
-                for x in range(N):
-                    idx[y, x] = 2 if v[y, x] < 0.38 else 4 if v[y, x] > 0.62 else 3
-                rm = random.Random(900 + y * 7 + k)
-                x = rm.randint(0, 2)
-                while x < N - 1:                                   # 2 px 橫向小簇（很淡的細微差）
-                    if idx[y, x] == idx[y, x + 1] and rm.random() < 0.8:
-                        idx[y, x] = idx[y, x + 1] = 2 if idx[y, x] == 3 and rm.random() < 0.5 else 3 if idx[y, x] != 3 else 4
-                    x += rm.randint(2, 4)
-            idx[y0, :], idx[y0 + 1, :], idx[y0 + 2, :] = 5, 4, 1
-            idx[y0 + 13, :], idx[y0 + 14, :], idx[y0 + 15, :] = 2, 3, 0
-            r2 = random.Random(700 + row * 10 + k)
-            for sx in seams[row]:
-                for y in range(y0 + 3, y0 + 13):
-                    idx[y, sx % N], idx[y, (sx + 1) % N] = 1, 4
-                for rx in ((sx - 3) % N, (sx + 4) % N):
-                    for ry in (y0 + 4, y0 + 10):
-                        idx[ry, rx], idx[ry + 1, rx] = 5, 1
-                if k and r2.random() < 0.5:                      # 有的組在鉚釘下多一道銅綠
-                    rx = (sx - 3) % N
-                    idx[y0 + 6, rx], idx[y0 + 7, rx] = 7, 6
+            rows = base.band_rows(random.Random(700 + row * 10 + k), N, seams[row], shift=row)
+            idx[row * 16:(row + 1) * 16, :] = np.array(rows)
         if k:
             idx[RING] = sets[0][RING]
             undither(idx, RING)
         else:
             undither(idx)
         sets.append(idx)
-    return [to_img(i, ramp) for i in sets]
+    return [to_img(i, base.BAND) for i in sets]
 
 
 def copper_top_big():

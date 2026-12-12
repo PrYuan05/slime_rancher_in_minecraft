@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=east,part=r1": {
+      "model": "mcslime:block/labyrinth_sky_arch_r1"
+    },
+    "facing=east,part=r2_side": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_side"
+    },
+    "facing=east,part=r2_top": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_top"
+    },
+    "facing=south,part=r1": {
+      "model": "mcslime:block/labyrinth_sky_arch_r1",
+      "y": 90
+    },
+    "facing=south,part=r2_side": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_side",
+      "y": 90
+    },
+    "facing=south,part=r2_top": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_top",
+      "y": 90
+    },
+    "facing=west,part=r1": {
+      "model": "mcslime:block/labyrinth_sky_arch_r1",
+      "y": 180
+    },
+    "facing=west,part=r2_side": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_side",
+      "y": 180
+    },
+    "facing=west,part=r2_top": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_top",
+      "y": 180
+    },
+    "facing=north,part=r1": {
+      "model": "mcslime:block/labyrinth_sky_arch_r1",
+      "y": 270
+    },
+    "facing=north,part=r2_side": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_side",
+      "y": 270
+    },
+    "facing=north,part=r2_top": {
+      "model": "mcslime:block/labyrinth_sky_arch_r2_top",
+      "y": 270
+    }
+  }
+}

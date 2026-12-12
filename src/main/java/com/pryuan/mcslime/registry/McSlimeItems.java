@@ -414,6 +414,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_PILASTER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_pilaster", McSlimeBlocks.LABYRINTH_SKY_PILASTER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_VOUSSOIR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_voussoir", McSlimeBlocks.LABYRINTH_SKY_VOUSSOIR);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_KEYSTONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_keystone", McSlimeBlocks.LABYRINTH_SKY_KEYSTONE);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_ARCH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_arch", McSlimeBlocks.LABYRINTH_SKY_ARCH);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_BRICK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_brick", McSlimeBlocks.LABYRINTH_LILAC_BRICK);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_BRICK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_brick_stairs", McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS);
