@@ -3435,10 +3435,16 @@ public final class LabyrinthLayout {
                         if (m != null && m != Mat.CLOUD) ok = false;
                     }
                 }
+                // the plinths' and cloud skirts' wider foot: open too
+                for (int t = t0 - 6; t <= t0 + DISTANT_BAY + 9 && ok; t += 3) for (int k = -7; k <= 7 && ok; k += 2)
+                    for (int y = WALL_FOOT - 3; y <= ARCADE_PLINTH_TOP + 2 && ok; y += 3) {
+                        Mat m = sc.at(alongX ? t : fixed + k, y, alongX ? fixed + k : t);
+                        if (m != null && m != Mat.CLOUD) ok = false;
+                    }
                 if (!ok) continue;
                 final int T0 = t0;
-                if (alongX) add(t0, WALL_FOOT, fixed - 1, t0 + DISTANT_BAY + 3, DISTANT_TOP, fixed + 1, (x, y, z) -> distantCell(x - T0, y, z - fixed, true));
-                else add(fixed - 1, WALL_FOOT, t0, fixed + 1, DISTANT_TOP, t0 + DISTANT_BAY + 3, (x, y, z) -> distantCell(z - T0, y, x - fixed, false));
+                if (alongX) add(t0 - 6, WALL_FOOT - 3, fixed - 7, t0 + DISTANT_BAY + 9, DISTANT_TOP, fixed + 7, (x, y, z) -> distantCell(x - T0, y, z - fixed, true));
+                else add(fixed - 7, WALL_FOOT - 3, t0 - 6, fixed + 7, DISTANT_TOP, t0 + DISTANT_BAY + 9, (x, y, z) -> distantCell(z - T0, y, x - fixed, false));
                 distantBays.add(new int[]{side, t0});
             }
         }
@@ -3448,8 +3454,33 @@ public final class LabyrinthLayout {
     /** The distant arcade bays that stand: {side (0 north, 1 south, 2 west, 3 east), start}, for the tests. */
     final List<int[]> distantBays = new ArrayList<>();
 
-    /** One cell of a distant arcade bay: {@code b} 0-23 along it (piers at 0-3 and 20-23), {@code k} -1..1 across. */
+    /** The top of the distant arcades' stepped plinths. */
+    static final int ARCADE_PLINTH_TOP = WALL_FOOT + 16;
+
+    /**
+     * One cell of a distant arcade bay: {@code b} 0-23 along it (piers at 0-3 and 20-23), {@code k} -1..1 across; out
+     * to b -6..29 and k -7..7 its piers' stepped plinths (out to 5 at the foot, so the arcade does not stand on nothing
+     * seen end on, from the Terrarium), a few fallen blocks on their steps, its string courses as ledges a block proud
+     * of both faces, and a skirt of cloud round the foot.
+     */
     private static Mat distantCell(int b, int y, int k, boolean alongX) {
+        int ak = Math.abs(k);
+        boolean body = b >= 0 && b <= DISTANT_BAY + 3 && ak <= 1 && y >= WALL_FOOT;
+        // how many steps out past a pier's footprint (b 0-3 or 20-23, k -1..1) the cell is
+        int outB = b < 0 ? -b : b <= 3 ? 0 : b < 12 ? b - 3 : b < 20 ? 20 - b : b <= 23 ? 0 : b - 23;
+        int out = Math.max(ak - 1, outB);
+        if (out > 0 && y >= WALL_FOOT && y <= ARCADE_PLINTH_TOP) {
+            if (out <= (ARCADE_PLINTH_TOP - y) / 4) return y == ARCADE_PLINTH_TOP - 4 * out ? Mat.ASHLAR_TRIM : Mat.ASHLAR;   // a step
+            if (out <= 4 && y == ARCADE_PLINTH_TOP - 4 * out + 1 && hash(b * 7 + k, y, alongX ? 1 : 2) < 0.12) return Mat.ASHLAR;   // fallen on it
+        }
+        if (body) return distantBody(b, y, k, alongX);
+        if (ak == 2 && b >= 0 && b <= DISTANT_BAY + 3 && (y == 100 || y == 118 || y == 158) && distantBody(b, y, 0, alongX) != null)
+            return Mat.ASHLAR_TRIM;   // a ledge
+        // the cloud skirt round the foot
+        return y >= WALL_FOOT - 3 && y <= WALL_FOOT + 4 && out <= 6.5 - (y - WALL_FOOT + 3) * 0.45 + 1.5 * (noise2(b / 2.5, k / 2.5 + y / 3.0, 147) - 0.5) ? Mat.CLOUD : null;
+    }
+
+    private static Mat distantBody(int b, int y, int k, boolean alongX) {
         if (y <= WALL_FOOT + 1 && b >= 4 && b <= DISTANT_BAY - 1) return null;
         double dx = b - 11.5;
         // tier 1: 34-100 then its arch to 108; tier 2: 118-158 then its arch to 166; an attic and cornice to 176
