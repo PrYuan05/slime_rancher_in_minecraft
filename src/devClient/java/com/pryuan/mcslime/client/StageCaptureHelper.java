@@ -6684,8 +6684,45 @@ public final class StageCaptureHelper {
         // (the stone shading from grey-blue at the deck to pink-cream up high)
         shots.add(lookAt(150.5, 52, 140.5, 118, 38, 108));
         names.add("l6_cloud_close");
-        shots.add(lookAt(72.5, 86, 46.5, 72, 83, 20));
+        shots.add(lookAt(38.5, 86, 46.5, 38, 83, 20));   // P0: moved off from under the crossing deck, to bridge 3's first gate
         names.add("l6_bridge_gradient");
+        // P0 prototype (the Twin plaza in layers): two overviews, then eye level on the Twin branch, bridge 3, the
+        // island, the high terrace and the low disc
+        shots.add(lookAt(36.5, 118, 6.5, 92, 76, 72));
+        names.add("l6_p0_over_nw");
+        shots.add(lookAt(156.5, 104, 134.5, 88, 78, 64));
+        names.add("l6_p0_over_se");
+        shots.add(lookAt(88.5, 82.62, 26.5, 88, 83, 84));
+        names.add("l6_p0_eye_branch");
+        shots.add(lookAt(58.5, 82.62, 20.5, 140, 86, 22));
+        names.add("l6_p0_eye_bridge3");
+        shots.add(lookAt(80.5, 82.62, 77.5, 88, 82, 100));
+        names.add("l6_p0_eye_island");
+        shots.add(lookAt(50.5, 91.62, 70.5, 100, 82, 62));
+        names.add("l6_p0_eye_terrace");
+        shots.add(lookAt(88.5, 73.62, 110.5, 88, 90, 72));
+        names.add("l6_p0_eye_lowdisc");
+        // the cloud collars at the ring wall's foot, close (user: no bright pink cloud)
+        shots.add(lookAt(30.5, 47, 118.5, 44, 36, 146));
+        names.add("l6_wall_foot_clouds");
+        // P0 rolled out: the Twin island's open view south straight down its axis between the two broken pillars, and
+        // the wider Sky's layers from the north (statue avenue, plaza ruin wall, the vault's), west and east (bridge 8)
+        shots.add(lookAt(88.5, 82.62, 76.5, 88, 84, 120));
+        names.add("l6_p0_eye_south");
+        shots.add(lookAt(40.5, 120, -95.5, -20, 80, -20));
+        names.add("l6_layers_over_n");
+        shots.add(lookAt(-95.5, 118, 70.5, -10, 82, 20));
+        names.add("l6_layers_over_w");
+        shots.add(lookAt(96.5, 112, 24.5, 135, 80, -40));
+        names.add("l6_layers_over_e");
+        // the distant arcades' last north bay seen end on from the Terrarium: its stepped plinth, ledges and cloud skirt
+        // instead of a fin standing on nothing. Round 4: L1's Terrarium hill filled the old spots' foreground, so they
+        // stand at the hill's west edge, eye height over its ground: the top terrace's lip (ground Y102 at 168, -228)
+        // and the lowest ledge at the rim (ground Y86 at 161, -231), looking out past it
+        shots.add(lookAt(168.5, 104.62, -227.5, 116, 76, -186));
+        names.add("l6_fins_from_terrarium_hill");
+        shots.add(lookAt(161.5, 88.62, -230.5, 116, 58, -186));
+        names.add("l6_fins_from_terrarium_rim");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }

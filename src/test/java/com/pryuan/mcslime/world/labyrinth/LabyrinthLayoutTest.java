@@ -970,6 +970,90 @@ class LabyrinthLayoutTest {
      * stone Mats (each mapped to the Sky's own stone by the generator, checked by the sky_walls_use_sky_stone
      * GameTest) or plainly not wall or arch stone; no calcite or quartz is left in its walls and arches.
      */
+    /**
+     * P0 rolled out (the user approved the Twin plaza prototype): discs up and down terrace stairs off the main bridges,
+     * curved ruin walls round the plaza and the Shadow vault, and from the Twin island the view south runs out over
+     * the clouds: its ruin wall there is broken down below the floor, two broken pillars framing the entry.
+     */
+    @Test
+    void theSkyIsLayeredAndTheTwinIslandLooksOutSouth() {
+        int up = 0, down = 0, ruins = 0;
+        for (Module m : layout.modules()) {
+            if (m.name().startsWith("sky_layer_disc_") && !m.name().endsWith("_stair")) {
+                int top = m.y1() - 4;
+                if (top > 85) up++; else down++;
+            }
+            if (m.name().startsWith("sky_plaza_ruin_") || m.name().startsWith("sky_vault_ruin_")) ruins++;
+        }
+        assertTrue(up >= 2 && down >= 2, "discs up " + up + " down " + down);
+        assertTrue(ruins >= 2, "ruin walls round the plaza and the vault: " + ruins);
+        int tx = LabyrinthLayout.TWIN_PAD[0], tz = LabyrinthLayout.TWIN_PAD[2], F = 80;
+        int hi = 0, frame = 0;
+        for (int a = 70; a <= 110; a++) for (double r = 24; r <= 28; r += 0.5) {   // the gap, past its 5-degree shoulders
+            int x = tx + (int) Math.floor(Math.cos(Math.toRadians(a)) * r), z = tz + (int) Math.floor(Math.sin(Math.toRadians(a)) * r);
+            if (Math.abs(x - tx) <= 4) continue;   // the stair down crosses it there
+            for (int y = 110; y > F - 12; y--) {
+                Mat m = s.at(x, y, z);
+                if (m != null && m != Mat.AIR && m != Mat.CLOUD && !floraLike(m)) { hi = Math.max(hi, y); break; }
+            }
+        }
+        assertTrue(hi <= F - 2, "the Twin's ruin wall stands to y" + hi + " south of the island");
+        for (int x = tx - 9; x <= tx + 9; x++) for (int z = tz + 14; z <= tz + 19; z++)
+            if (s.at(x, F + 5, z) != null && s.at(x, F + 5, z).supports() && s.at(x, F + 4, z) != null && s.at(x, F + 4, z).supports()) frame++;
+        assertTrue(frame >= 2, "no broken pillars framing the Twin island's south entry");
+        // round 2: and past them the ring wall is breached below the island's floor, so the view runs out
+        int wallHi = 0;
+        for (int x = tx - 20; x <= tx + 20; x++) for (int z = LabyrinthLayout.WALL_S - 3; z <= LabyrinthLayout.WALL_S + 3; z++)
+            for (int y = LabyrinthLayout.WALL_TOP + 2; y > 40; y--) {
+                Mat m = s.at(x, y, z);
+                if (m != null && m != Mat.AIR && m != Mat.CLOUD && !floraLike(m)) { wallHi = Math.max(wallHi, y); break; }
+            }
+        assertTrue(wallHi <= F - 6, "the ring wall south of the Twin island stands to y" + wallHi);
+    }
+
+    /**
+     * Round 10 (SR2 footage review): pierced balustrades along the Sky's big stairs and round its islands, two or three
+     * small stones drifting off the island rims, and the walkways' centres mostly clean paving (at least 60%).
+     */
+    @Test
+    void theSkyHasPiercedBalustradesDriftingStonesAndCleanWalkways() {
+        int posts = 0, arches = 0;
+        for (int z = -12; z <= 52; z++) for (int x = -32; x <= 32; x++) {
+            if (s.at(x, 81, z) == Mat.PALE) posts++;
+            Mat m = s.at(x, 82, z);
+            if (m != null && m.name().startsWith("PSTAIR_T") && (s.at(x, 81, z) == null || s.at(x, 81, z) == Mat.AIR)) arches++;
+        }
+        assertTrue(posts >= 60 && arches >= 30, "the plaza's balustrade: " + posts + " posts, " + arches + " arches");
+        int stairArches = 0;
+        for (LabyrinthLayout.SkyRun r : layout.skyRuns) for (int u = 1; u < r.len(); u++) {
+            if (!LabyrinthLayout.runStair(u, r.len(), r.f0(), r.f1())) continue;
+            int H = LabyrinthLayout.runFloor(u, r.len(), r.f0(), r.f1());
+            for (int v : new int[]{-4, 4}) {
+                Mat m = s.at(r.f().x(u, v), H + 2, r.f().z(u, v));
+                if (m != null && m.name().startsWith("PSTAIR_T")) stairArches++;
+            }
+            for (int v = -3; v <= 3; v++) {   // nothing stands on the climb itself
+                Mat m = s.at(r.f().x(u, v), H + 1, r.f().z(u, v));
+                assertTrue(m == null || m == Mat.AIR || floraLike(m), r.name() + " u " + u + " v " + v + " blocked by " + m);
+            }
+        }
+        assertTrue(stairArches >= 20, "pierced arches along the big stairs: " + stairArches);
+        assertTrue(layout.skyDebris().size() >= 2 && layout.skyDebris().size() <= 3, "drifting stones: " + layout.skyDebris().size());
+        for (int[] d : layout.skyDebris()) assertTrue(d[1] < d[3] - 1, "a drifting stone rises to the deck at " + d[0] + "," + d[2]);
+        int tot = 0, clean = 0;
+        for (LabyrinthLayout.SkyRun r : layout.skyRuns) for (int u = 1; u < r.len(); u++) for (int v = -1; v <= 1; v++) {
+            int x = r.f().x(u, v), z = r.f().z(u, v);
+            if (x < LabyrinthLayout.WALL_W + 8 || x > LabyrinthLayout.WALL_E - 8 || z < LabyrinthLayout.WALL_N + 8 || z > LabyrinthLayout.WALL_S - 8) continue;
+            int H = LabyrinthLayout.runFloor(u, r.len(), r.f0(), r.f1());
+            Mat m = s.at(x, H, z), up = s.at(x, H + 1, z);
+            if (m == null) continue;
+            tot++;
+            if (m.name().startsWith("PAVE") && (up == null || up == Mat.AIR)) clean++;
+        }
+        System.out.println("[labyrinth] Sky walkway centres: " + clean + "/" + tot + " clean paving");
+        assertTrue(clean >= tot * 0.6, "Sky walkway centres clean paving " + clean + "/" + tot);
+    }
+
     @Test
     void theSkyBuildsOnlyInItsOwnStone() {
         java.util.Set<Mat> stray = new java.util.TreeSet<>(), seen = new java.util.TreeSet<>();
@@ -1117,6 +1201,8 @@ class LabyrinthLayoutTest {
             boolean wasOpen = false;
             for (int t = a0; t <= a1; t++) {
                 int x = alongX ? t : fixed, z = alongX ? fixed : t;
+                // the one breach: south of the Twin island, so its view south opens out (user, P0 round 2)
+                if (side == 1 && Math.abs(x - LabyrinthLayout.SOUTH_VIEW_X) <= LabyrinthLayout.SOUTH_VIEW_HALF) { wasOpen = false; continue; }
                 assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP, z), "the wall's top course is broken at " + x + "," + z);
                 assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP - 12, z), "the wall is open high up at " + x + "," + z);
                 // an opening: air a person can walk through at some height of the walkway band
