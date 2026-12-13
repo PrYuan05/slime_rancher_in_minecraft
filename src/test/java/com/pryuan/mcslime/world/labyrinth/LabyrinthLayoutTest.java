@@ -809,7 +809,8 @@ class LabyrinthLayoutTest {
             for (int y = 0; y < 34; y++) {
                 Mat m = s.at(x, y, z);
                 if (m == Mat.CLOUD) {
-                    assertTrue(y >= 26 && y <= 30, "cloud outside Y26-30 at " + y);
+                    // round 9: the sea itself Y26-30 with puffy mounds over it to Y35 (clouds never catch a fall)
+                    assertTrue(y >= 26 && y <= LabyrinthLayout.CLOUD_MOUND_MAX, "cloud outside Y26-35 at " + y);
                     continue;
                 }
                 if (Math.hypot(x - LabyrinthLayout.CX, z - LabyrinthLayout.CZ) < 37) continue;   // the core's keel hangs into the clouds

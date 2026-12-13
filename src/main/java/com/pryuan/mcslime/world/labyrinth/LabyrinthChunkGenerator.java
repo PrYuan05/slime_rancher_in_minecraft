@@ -215,8 +215,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.BOULDER_STAIR_S, bstair.setValue(StairBlock.FACING, Direction.SOUTH));
         m.put(Mat.BOULDER_STAIR_W, bstair.setValue(StairBlock.FACING, Direction.WEST));
         // round 9: the Sky's grey-blue paving (placeholder until the 材質 session's paving block lands) and its teal tufts
-        m.put(Mat.PAVE, Blocks.POLISHED_ANDESITE.defaultBlockState());
-        m.put(Mat.PAVE_ALT, Blocks.ANDESITE.defaultBlockState());
+        Block pave = opt("labyrinth_sky_paving", Blocks.POLISHED_ANDESITE), paveStairs = opt("labyrinth_sky_paving_stairs", Blocks.ANDESITE_STAIRS);
+        m.put(Mat.PAVE, pave.defaultBlockState());
+        m.put(Mat.PAVE_ALT, pave.defaultBlockState());
+        for (int d = 0; d < 4; d++)
+            m.put(LabyrinthLayout.paveStair(LabyrinthLayout.Dir.values()[d]), paveStairs.defaultBlockState()
+                    .setValue(StairBlock.FACING, new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}[d]).setValue(StairBlock.HALF, Half.BOTTOM));
         m.put(Mat.TEAL_SPROUT, Blocks.NETHER_SPROUTS.defaultBlockState());
         m.put(Mat.TEAL_ROOTS, Blocks.WARPED_ROOTS.defaultBlockState());
         // round 6: the curved arch stones, by part and facing
@@ -360,6 +364,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         bricks(sky, cream(), cream());
         // round 7: the Sky's grass patches want a white flower (SR2 92); the Sky has no star blooms of its own
         sky.put(Mat.PURPLE_FLOWER, Blocks.OXEYE_DAISY.defaultBlockState());
+        // round 9: the Sky's greenery leans teal (user: 更往青色走) once the 材質 session's teal moss lands
+        sky.put(Mat.MOSS, opt("labyrinth_teal_moss", Blocks.MOSS_BLOCK).defaultBlockState());
+        sky.put(Mat.MOSS_CARPET, opt("labyrinth_teal_moss_carpet", Blocks.MOSS_CARPET).defaultBlockState());
         bricks(dream, lilac(), indigo());
         dream.put(Mat.RAINBOW_GRASS, McSlimeBlocks.DREAM_GRASS_BLOCK.get().defaultBlockState());
         dream.put(Mat.PETALS, McSlimeBlocks.DREAM_TUFT.get().defaultBlockState());
@@ -500,6 +507,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     if (m == null) continue;
                     LabyrinthZone zn = zones[lx + 16 * lz];
                     BlockState st = state(m, zn);
+                    // round 9 (L6): the cloud sea in tones by height, the Sky's stone shading up from grey-blue to pink-cream
+                    if (m == Mat.CLOUD && y <= LabyrinthLayout.CLOUD_BANK_MAX) st = cloudTone(mats, lx, lz, y, bx + lx, bz + lz);
+                    else if (zn == LabyrinthZone.SKY) st = skyTone(m, st, bx + lx, y, bz + lz);
                     // Waterworks pools: coral block patches on the stone floor under the water
                     if (zn == LabyrinthZone.WATER && (m == Mat.PALE || m == Mat.BRICK) && y + 1 < GEN_DEPTH
                             && mats[lx + 16 * (lz + 16 * (y + 1))] == Mat.WATER && hash01((bx + lx) >> 1, y, (bz + lz) >> 1) < 0.35)
@@ -513,6 +523,77 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    // ------------------------------------------------------------------ round 9 (L6): cloud tones, the Sky's stone gradient
+
+    /** A block of ours by name, or {@code fallback} while the 材質 session's block has not landed yet. */
+    private static Block opt(String name, Block fallback) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("mcslime", name)).orElse(fallback);
+    }
+
+    private static volatile BlockState[] cloudTones;   // white, mist, shade, pink
+
+    /**
+     * The cloud sea's tone at (x, y, z) (user: 雲朵調整白一點，顏色可以疊加深度): white on the mounds' and banks' tops,
+     * light grey-blue mist on their flanks and the low sea's tops, blue-lilac shade underneath and in the deepest
+     * hollows, dithered where two meet; the pink of the wall-foot collars only on their tops (y 35 on).
+     */
+    private static BlockState cloudTone(Mat[] mats, int lx, int lz, int y, int x, int z) {
+        BlockState[] t = cloudTones;
+        if (t == null) {
+            BlockState pink = McSlimeBlocks.LABYRINTH_CLOUD.get().defaultBlockState();
+            t = cloudTones = new BlockState[]{opt("labyrinth_cloud_white", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
+                    opt("labyrinth_cloud_mist", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
+                    opt("labyrinth_cloud_shade", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(), pink};
+        }
+        boolean up = y + 1 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 1))] == Mat.CLOUD;
+        boolean down = y > 0 && mats[lx + 16 * (lz + 16 * (y - 1))] == Mat.CLOUD;
+        double r = hash01(x, y, z);
+        boolean bank = y >= LabyrinthLayout.CLOUD_BANK_MIN;
+        if (!bank && y > LabyrinthLayout.CLOUD_MOUND_MAX) return t[3];
+        if (!bank && y == LabyrinthLayout.CLOUD_MOUND_MAX && !up && r < 0.3) return t[3];
+        if (!up) {   // a top
+            if (bank || y >= 33) return t[0];
+            if (y >= 31) return r < 0.65 ? t[0] : t[1];
+            return y >= 29 || r < 0.5 ? t[1] : t[2];
+        }
+        if (!down) return t[2];   // an underside
+        if (bank) return t[1];
+        boolean nearTop = y + 2 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 2))] != Mat.CLOUD;
+        if (nearTop && y >= 31) return r < 0.5 ? t[0] : t[1];
+        return y <= 27 && r < 0.6 ? t[2] : t[1];
+    }
+
+    private static volatile Map<Mat, BlockState>[] skyTones;
+
+    /**
+     * The Sky's stone by height (user: 就是要有一個過渡的意思): grey-blue down by the decks, through grey-mauve and pale
+     * pink-grey to the wall's pink-cream up high, each band's edge dithered over about three blocks so they blend.
+     * Paving, the walls' own stones and everything not of the cream family keep their block.
+     */
+    @SuppressWarnings("unchecked")
+    private static BlockState skyTone(Mat m, BlockState st, int x, int y, int z) {
+        Map<Mat, BlockState>[] t = skyTones;
+        if (t == null) {
+            synchronized (LabyrinthChunkGenerator.class) {
+                if (skyTones == null) {
+                    Map<Mat, BlockState>[] maps = new Map[4];
+                    String[] names = {null, "labyrinth_dusk_brick", "labyrinth_rose_brick", "labyrinth_blush_brick"};
+                    for (int i = 0; i < 4; i++) {
+                        Family c = cream(), f = names[i] == null ? c : new Family(opt(names[i], c.brick()), opt(names[i] + "_stairs", c.stairs()), opt(names[i] + "_slab", c.slab()));
+                        maps[i] = new EnumMap<>(Mat.class);
+                        bricks(maps[i], f, f);
+                    }
+                    skyTones = maps;
+                }
+                t = skyTones;
+            }
+        }
+        if (!t[0].containsKey(m)) return st;
+        double yy = y + (hash01(x, y * 3 + 1, z) - 0.5) * 3.0;
+        int tone = yy <= 82.5 ? 0 : yy <= 88.5 ? 1 : yy <= 94.5 ? 2 : 3;
+        return t[tone].get(m);
     }
 
     /** Ground plants (grass, ferns, flowers, carpets) the layout set over a bottom slab, a stair, a wall top or air

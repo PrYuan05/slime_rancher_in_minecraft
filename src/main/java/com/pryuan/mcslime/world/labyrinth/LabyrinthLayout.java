@@ -141,7 +141,7 @@ public final class LabyrinthLayout {
         // round 8: the paths' boulders as rounded clusters of stone and mossy cobble, its slabs and stairs at their edges
         BOULDER_STONE, BOULDER_SLAB, BOULDER_STAIR_N, BOULDER_STAIR_E, BOULDER_STAIR_S, BOULDER_STAIR_W,
         // round 9: the Sky's decks in grey-blue paving (two tones), teal sprouts and roots in its edges and joints
-        PAVE, PAVE_ALT, TEAL_SPROUT, TEAL_ROOTS,
+        PAVE, PAVE_ALT, TEAL_SPROUT, TEAL_ROOTS, PAVE_STAIR_N, PAVE_STAIR_E, PAVE_STAIR_S, PAVE_STAIR_W,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -199,6 +199,9 @@ public final class LabyrinthLayout {
                     && this != EMBER_SHRUB;
         }
     }
+
+    /** Round 9: a bottom stair of the Sky's grey-blue paving facing {@code facing} (its decks' climbs). */
+    public static Mat paveStair(Dir facing) { return Mat.values()[Mat.PAVE_STAIR_N.ordinal() + facing.ordinal()]; }
 
     public static Mat stair(boolean pale, Dir facing, boolean top) {
         int base = (pale ? Mat.PSTAIR_N : Mat.STAIR_N).ordinal();
@@ -495,13 +498,32 @@ public final class LabyrinthLayout {
 
     // ------------------------------------------------------------------ cloud sea
 
+    /** Round 9 (L6): the highest the cloud sea's puffy mounds reach, and its thin upper banks' band. */
+    public static final int CLOUD_MOUND_MAX = 35, CLOUD_BANK_MIN = 39, CLOUD_BANK_MAX = 42;
+
     private void cloudSea() {
-        add(-4096, CLOUD_MIN, -4096, 4096, CLOUD_MAX, 4096, (x, y, z) -> {
+        add(-4096, CLOUD_MIN, -4096, 4096, CLOUD_BANK_MAX, 4096, (x, y, z) -> {
             double n = noise2(x / 15.0, z / 15.0, 1) * 0.65 + noise2(x / 5.0, z / 5.0, 2) * 0.35;
-            if (n < 0.2) return null;
-            int top = n > 0.74 ? CLOUD_MAX : n > 0.56 ? CLOUD_Y + 1 : CLOUD_Y;
-            int bottom = n > 0.7 ? CLOUD_MIN : n > 0.5 ? CLOUD_Y - 1 : CLOUD_Y;
-            return y >= bottom && y <= top ? Mat.CLOUD : null;
+            if (y <= CLOUD_MAX) {
+                if (n < 0.2) return null;
+                int top = n > 0.74 ? CLOUD_MAX : n > 0.56 ? CLOUD_Y + 1 : CLOUD_Y;
+                int bottom = n > 0.7 ? CLOUD_MIN : n > 0.5 ? CLOUD_Y - 1 : CLOUD_Y;
+                return y >= bottom && y <= top ? Mat.CLOUD : null;
+            }
+            // round 9 (user: 雲朵...讓她顏色會可以疊加深度): puffy mounds 1-5 over the sea where it is thick, round domes
+            // from two scales of noise, so the sea is never one flat plane
+            if (y <= CLOUD_MOUND_MAX) {
+                if (n < 0.5) return null;
+                double m = noise2(x / 17.0, z / 17.0, 5) * 0.62 + noise2(x / 6.0, z / 6.0, 6) * 0.38;
+                int h = (int) Math.floor((m - 0.5) * 24 + (n - 0.5) * 6);
+                return y - CLOUD_MAX <= Math.min(h, CLOUD_MOUND_MAX - CLOUD_MAX) ? Mat.CLOUD : null;
+            }
+            // and a second layer: thin banks drifting a few blocks higher, thickest in their middles
+            if (y < CLOUD_BANK_MIN) return null;
+            double b = noise2(x / 24.0 + 40, z / 24.0, 7) * 0.7 + noise2(x / 8.0, z / 8.0 + 40, 8) * 0.3;
+            if (b < 0.64) return null;
+            double half = (b - 0.64) * 16;   // up to about 1.5 each way round y 40.5
+            return Math.abs(y - 40.5) <= half ? Mat.CLOUD : null;
         });
     }
 
@@ -831,7 +853,7 @@ public final class LabyrinthLayout {
             boolean nearStair = st || runStair(u - 1, len, f0, f1) || runStair(u + 1, len, f0, f1) || runStair(u + 2, len, f0, f1);
             if (av <= 3) {
                 if (y == H) {
-                    if (st) return stair(false, up, false);
+                    if (st) return zn == LabyrinthZone.SKY ? paveStair(up) : stair(false, up, false);
                     if (v == 0) return p.inlay();
                     return Math.floorMod(u, 8) == 0 ? p.inlay() : p.floor();
                 }
