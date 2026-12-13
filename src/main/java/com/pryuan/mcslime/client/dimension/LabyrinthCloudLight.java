@@ -1,0 +1,96 @@
+package com.pryuan.mcslime.client.dimension;
+
+/**
+ * Light for the Impossible Sky's cloud sea, the way shader packs make clouds read light and soft: the sea is a stack
+ * of {@link #SLICES} thin sheets sharing one density field. Each sheet keeps only the density over its own threshold,
+ * which rises with height, so the stack narrows into rounded puffs with gaps between them. The low sheets are a cool
+ * shaded grey-blue (the clouds' undersides, seen in the gaps), the top ones warm white; every puff's thin rim catches
+ * the light (silver lining), most when looking toward the sun. Pillars and walkways going down into the sea pass
+ * through sheet after sheet, so they fade into it instead of stopping at a hard line.
+ *
+ * <p>The per-pixel part runs in {@code assets/mcslime/shaders/core/labyrinth_cloud.fsh}; {@link #shade} is its Java
+ * mirror, and the constants here must match the shader's (LabyrinthCloudLightTest reads the shader to check).
+ */
+public final class LabyrinthCloudLight {
+    public static final int SLICES = 8;
+    /** The lowest and the highest sheet, in blocks over {@link LabyrinthSkyLighting#CLOUD_SURFACE_Y}. */
+    public static final float SLICE_BOTTOM = 0.25F, SLICE_TOP = 4.45F;
+
+    static final float MASK_LO_BOTTOM = 0.46F, MASK_LO_TOP = 0.72F, MASK_SPAN = 0.20F;
+    static final float[] SUN_DIR = {-0.86F, 0.42F, -0.29F};
+    static final float HG_G = 0.45F, RIM_AMBIENT = 0.25F, NIGHT_LINING = 0.45F, LINING_AMOUNT = 1.0F, LINING_GAIN = 1.2F;
+    static final float[] SUN_LINING = {1.06F, 1.0F, 0.9F}, MOON_LINING = {0.92F, 0.98F, 1.1F};
+    static final float CORE_SHADE = 0.06F;
+
+    /** The undersides (low sheets): a cool shaded grey-blue. The tops: a warm white. */
+    static final int UNDER = 0xCCD6F0, TOP = 0xF8F4EE;
+    /** Each sheet's opacity, low sheets a little more solid. */
+    static final float ALPHA_BOTTOM = 0.34F, ALPHA_TOP = 0.26F;
+
+    private LabyrinthCloudLight() {}
+
+    /** Sheet {@code i}'s height in the stack: 0 the lowest, 1 the highest. */
+    public static float sliceH(int i) {
+        return i / (float) (SLICES - 1);
+    }
+
+    /** Sheet {@code i}'s height over the cloud surface, in blocks. */
+    public static float sliceOffset(int i) {
+        return SLICE_BOTTOM + (SLICE_TOP - SLICE_BOTTOM) * sliceH(i);
+    }
+
+    /** A sheet's own colour by its height: cool undersides to warm white tops (times the day / night tint). */
+    public static float[] sliceRgb(float h) {
+        return LabyrinthSkyLighting.mix(LabyrinthSkyLighting.rgb(UNDER), LabyrinthSkyLighting.rgb(TOP), smooth(h));
+    }
+
+    public static float sliceAlpha(float h) {
+        return ALPHA_BOTTOM + (ALPHA_TOP - ALPHA_BOTTOM) * h;
+    }
+
+    /** How much of a texel of {@code density} a sheet at height {@code h} keeps: higher sheets keep only the cores. */
+    public static float mask(float density, float h) {
+        float lo = MASK_LO_BOTTOM + (MASK_LO_TOP - MASK_LO_BOTTOM) * h;
+        return smoothstep(lo, lo + MASK_SPAN, density);
+    }
+
+    /** Forward scattering toward the sun: 1 looking straight at it, small looking away. {@code view} is normalised. */
+    public static float forward(float[] view) {
+        float len = (float) Math.sqrt(SUN_DIR[0] * SUN_DIR[0] + SUN_DIR[1] * SUN_DIR[1] + SUN_DIR[2] * SUN_DIR[2]);
+        float c = (view[0] * SUN_DIR[0] + view[1] * SUN_DIR[1] + view[2] * SUN_DIR[2]) / len;
+        float g2 = HG_G * HG_G;
+        return (float) ((1.0F - g2) / Math.pow(1.0F + g2 - 2.0F * HG_G * c, 1.5F)) * (1.0F - HG_G) * (1.0F - HG_G) / (1.0F + HG_G);
+    }
+
+    /**
+     * The shader's colour for one texel: {@code tint} and {@code alpha} are the vertex colour, {@code view} the
+     * normalised direction from the eye. Returns rgba.
+     */
+    public static float[] shade(float density, float h, float day, float[] tint, float alpha, float[] view) {
+        float m = mask(density, h);
+        float rim = 4.0F * m * (1.0F - m);
+        float lining = clamp01(rim * (RIM_AMBIENT + (1.0F - RIM_AMBIENT) * forward(view)) * (NIGHT_LINING + (1.0F - NIGHT_LINING) * day) * LINING_AMOUNT);
+        float core = 1.0F - CORE_SHADE * smoothstep(0.6F, 1.0F, m);
+        float[] out = new float[4];
+        for (int k = 0; k < 3; k++) {
+            float body = tint[k] * core;
+            float lit = Math.min(1.0F, tint[k] * LINING_GAIN * (MOON_LINING[k] + (SUN_LINING[k] - MOON_LINING[k]) * day));
+            out[k] = body + (lit - body) * lining;
+        }
+        out[3] = alpha * m;
+        return out;
+    }
+
+    private static float smoothstep(float e0, float e1, float x) {
+        return smooth((x - e0) / (e1 - e0));
+    }
+
+    private static float smooth(float t) {
+        t = clamp01(t);
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float clamp01(float t) {
+        return Math.min(1.0F, Math.max(0.0F, t));
+    }
+}

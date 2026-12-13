@@ -61,19 +61,20 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
             .build();
 
     /**
-     * The Impossible Sky's cloud sea: textured, vertex-coloured, translucent and depth-tested like the plain layers,
-     * but without world fog (it fades by its own vertex colours, {@link LabyrinthSkyLighting#cloudHazeAmount}).
+     * The Impossible Sky's cloud sea as a stack of slices ({@link LabyrinthCloudLight}): its own shader shapes each
+     * slice's puffs from the texture's density and lights their rims; the normal carries the slice's height and the
+     * daylight. Translucent, depth-tested, no world fog.
      */
-    public static final RenderPipeline CLOUD_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+    public static final RenderPipeline CLOUD_SLICE_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withLocation(McSlimeMod.id("pipeline/labyrinth_sky_clouds"))
-            .withVertexShader("core/position_tex_color")
-            .withFragmentShader("core/position_tex_color")
+            .withLocation(McSlimeMod.id("pipeline/labyrinth_cloud_slices"))
+            .withVertexShader(McSlimeMod.id("core/labyrinth_cloud"))
+            .withFragmentShader(McSlimeMod.id("core/labyrinth_cloud"))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withCull(false)
             .build();
@@ -101,11 +102,11 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
         return floorType;
     }
 
-    private static final java.util.Map<Identifier, RenderType> CLOUD_TYPES = new java.util.HashMap<>();
+    private static final java.util.Map<Identifier, RenderType> CLOUD_SLICE_TYPES = new java.util.HashMap<>();
 
-    public static RenderType cloudType(Identifier texture) {
-        return CLOUD_TYPES.computeIfAbsent(texture, t -> RenderType.create("mcslime_labyrinth_sky_clouds",
-                RenderSetup.builder(CLOUD_PIPELINE).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+    public static RenderType cloudSliceType(Identifier texture) {
+        return CLOUD_SLICE_TYPES.computeIfAbsent(texture, t -> RenderType.create("mcslime_labyrinth_cloud_slices",
+                RenderSetup.builder(CLOUD_SLICE_PIPELINE).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
     }
 
     private static final float RADIUS = 100.0F;
@@ -118,7 +119,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
 
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(PIPELINE);
-        event.registerPipeline(CLOUD_PIPELINE);
+        event.registerPipeline(CLOUD_SLICE_PIPELINE);
         event.registerPipeline(FLOOR_PIPELINE);
     }
 
