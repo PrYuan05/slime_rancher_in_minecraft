@@ -271,6 +271,9 @@ public class RegionMapScreen extends Screen {
         if (labyrinth) {
             icon(gui, PORTAL, mapX(LabyrinthLayout.LAVA_ENTRY[0]), mapZ(LabyrinthLayout.LAVA_ENTRY[2]));
             icon(gui, PORTAL, mapX(LabyrinthLayout.WATER_ENTRY[0]), mapZ(LabyrinthLayout.WATER_ENTRY[2]));
+            // L6: the Twin Gordo's return pad, once the Gordo has burst and the pad has risen
+            if (flags.contains(LabyrinthLayout.TWIN_RETURN_FLAG))
+                icon(gui, PORTAL, mapX(LabyrinthLayout.TWIN_PAD[0]), mapZ(LabyrinthLayout.TWIN_PAD[2]));
         } else {
             icon(gui, RANCH, mapX(0), mapZ(0));
             // the switch portals' far ends (#79 dropped the old SHORTCUT_SITES list; the Gordo return pads are placed

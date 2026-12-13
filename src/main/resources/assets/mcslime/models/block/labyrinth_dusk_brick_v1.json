@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "mcslime:block/labyrinth_dusk_brick_v1"
-  }
-}

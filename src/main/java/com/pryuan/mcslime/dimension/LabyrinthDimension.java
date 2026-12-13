@@ -63,12 +63,14 @@ public final class LabyrinthDimension {
         BlockPos floorCenter = landingPos.below();
         BlockState floorState = labLevel.getBlockState(floorCenter);
         if (!floorState.isSolidRender()) {
-            BlockState stone = McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
-            BlockState gilded = McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState();
+            // #103 (user: 「傳送門方塊種也請用它下方方塊或是這個生態系主要的方塊」): the fallback deck is the zone's own
+            // floor stone, flush, no gilded border
+            var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(floorCenter.getX(), floorCenter.getZ());
+            BlockState stone = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.state(
+                    com.pryuan.mcslime.world.labyrinth.ZonePalette.of(zone).floor(), zone);
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
-                    boolean border = Math.abs(dx) == 2 || Math.abs(dz) == 2;
-                    labLevel.setBlock(floorCenter.offset(dx, 0, dz), border ? gilded : stone, 3);
+                    labLevel.setBlock(floorCenter.offset(dx, 0, dz), stone, 3);
                 }
             }
         }

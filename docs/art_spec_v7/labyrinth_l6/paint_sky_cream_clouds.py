@@ -178,10 +178,11 @@ def main():
     for name in CLOUDS:
         files.update(cloud_files(name))
     files.update(tone_family_files())
+    cream = {}   # 磚的四階改由 paint_sky_gradient.py 畫（審查第 2 輪：拿掉磚內圖案）；這支只寫雲與三組新磚的階梯／牆模型
     # 預覽：4 階由下而上疊成一面 6 格寬 × 16 格高的牆，交界 2 格抖動混合（和地形的做法一樣）；右邊三種雲
     sheet = Image.new('RGBA', (96 + 8 + 128, 256), (40, 44, 60, 255))
     rnd = random.Random(5)
-    for j in range(16):
+    for j in (range(16) if cream else ()):
         y = 15 - j                                             # 由下往上
         for i in range(6):
             f = y / 4.0 - 0.5 + (rnd.random() - 0.5) * 0.9    # 交界抖動
@@ -194,7 +195,7 @@ def main():
     sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save(PREVIEW / 'cream_clouds.png')
     for n, im in {**cream, **clouds}.items():
         im.save(PREVIEW / f'{n}.png')
-    for tone in TONES:
+    for tone in ([] if not cream else TONES):
         ims = [cream[tone[0] + v] for v in ('', '_v1', '_v2')]
         avg = np.mean([np.asarray(im)[..., :3].reshape(-1, 3).mean(0) for im in ims], 0)
         print('%s 平均 #%02x%02x%02x（目標 %s）' % (tone[0], *[int(v) for v in avg], tone[1]))

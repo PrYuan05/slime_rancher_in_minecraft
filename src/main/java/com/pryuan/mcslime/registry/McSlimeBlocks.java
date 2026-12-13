@@ -268,6 +268,11 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SOFT_ROCK_DARK = BLOCKS.registerSimpleBlock("sr2_soft_rock_dark",
             p -> p.mapColor(MapColor.COLOR_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    // Lava Depths (Grey Labyrinth) warm cave rock: the same soft rock painted salmon / dusty rose (L1 #93 round 12)
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK_EMBER = BLOCKS.registerSimpleBlock("sr2_soft_rock_ember",
+            p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK_EMBER_LIGHT = BLOCKS.registerSimpleBlock("sr2_soft_rock_ember_light",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SANDSTONE = BLOCKS.registerSimpleBlock("sr2_sandstone",
             p -> p.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SAND = BLOCKS.registerSimpleBlock("sr2_sand",
@@ -810,6 +815,15 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
     public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_LILAC_BRICK_WALL = BLOCKS.registerBlock("labyrinth_lilac_brick_wall",
             p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).forceSolidOn()));
+    /** Lava exit gate brick (L1 #103): lilac_brick's layout in warm grey-peach, same lightness as the Dream gate's lilac. */
+    public static final DeferredBlock<Block> LABYRINTH_EMBER_BRICK = BLOCKS.registerSimpleBlock("labyrinth_ember_brick",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_EMBER_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_ember_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_EMBER_BRICK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_EMBER_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_ember_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_EMBER_BRICK_WALL = BLOCKS.registerBlock("labyrinth_ember_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).forceSolidOn()));
     public static final DeferredBlock<Block> DREAM_GRASS_BLOCK = BLOCKS.registerSimpleBlock("dream_grass_block",
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
     public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> DREAM_TUFT = BLOCKS.registerBlock("dream_tuft",
@@ -883,6 +897,26 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
     public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_TEAL_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_teal_moss_carpet",
             p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
+    /** Terrarium and Prisma Core moss (SR2 #369798 / #256258): cool teal-green with sunlit emerald sprouts, on a 64 px sheet. */
+    public static final DeferredBlock<Block> LABYRINTH_TERRARIUM_MOSS = BLOCKS.registerSimpleBlock("labyrinth_terrarium_moss",
+            p -> p.mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_TERRARIUM_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_terrarium_moss_carpet",
+            p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
+    /** Cobalt grass ground (SR2 #479BE6 family) and the blue leaves of its trees. */
+    public static final DeferredBlock<Block> LABYRINTH_COBALT_GRASS = BLOCKS.registerSimpleBlock("labyrinth_cobalt_grass",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
+    public static final DeferredBlock<Block> LABYRINTH_COBALT_LEAVES = BLOCKS.registerSimpleBlock("labyrinth_cobalt_leaves",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS).noOcclusion());
+    /** Lava Depths ruby grass (SR2 #D54B4D family): dark-red spiky tufts in the cracks, two shapes. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_RUBY_GRASS = BLOCKS.registerBlock("labyrinth_ruby_grass",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
+                    .sound(SoundType.GRASS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    /** Lava zone's ember fungus (round 2): a cross-sprite mushroom between crimson fungus and the ember palette; replaces vanilla crimson fungus there. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_EMBER_FUNGUS = BLOCKS.registerBlock("labyrinth_ember_fungus",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
+                    .sound(SoundType.FUNGUS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     private McSlimeBlocks() {}
 }
