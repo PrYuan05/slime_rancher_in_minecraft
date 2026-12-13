@@ -162,7 +162,9 @@ public final class LabyrinthLayout {
         SHROOMLIGHT, WARM_STONE, WARM_STONE_Y, EMBER_SHRUB, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, SAND,
         EMBER_FUNGUS, CORAL_STEM, HANG_LANTERN,
         // #103 (SR2 footage review): the Lava Depths' only foliage is warm (nether wart stands in for leaves there)
-        WART;
+        WART,
+        // #110 zone plants: the Terrarium court's cobalt grass ground and the blue leaves of its trees (SR2 #479BE6)
+        COBALT_GRASS, COBALT_LEAVES;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -198,7 +200,7 @@ public final class LabyrinthLayout {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
                     && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
                     && this != BLACK_CRYSTAL && this != CYPRESS && this != DISPLAY && this != AZALEA && this != AZALEA_FLOWERING
-                    && this != EMBER_SHRUB;
+                    && this != EMBER_SHRUB && this != COBALT_LEAVES;
         }
     }
 
@@ -5127,6 +5129,16 @@ public final class LabyrinthLayout {
                     if (Math.abs(z - (MOUND_Z + 2)) == 1 && x >= MOUND_X + 1 && x <= MOUND_X + 7 && h == top + 1
                             && noise2(x / 1.5, z / 1.5, 723) > 0.55) return Mat.CRACK;
                 }
+                // the court's cobalt lawn: the odd blue and white flower
+                if (h == top + 1 && top == -COURT_DEPTH && skin == Mat.PALE && ce < 0.93) {
+                    double pd = Math.hypot(x - 220, z + 145);
+                    boolean path = x >= 216 && x <= 218 && z < -146;
+                    if (!path && pd >= 6.5 + 2 * noise2(x / 2.5, z / 2.5, 741) && !(x == 220 && z >= -157 && z < -148) && !(z == -145 && x > 223)) {
+                        double k = hash(x, 743, z);
+                        if (k < 0.07) return Mat.BLUE_FLOWER;
+                        if (k < 0.10) return Mat.FLOWER_WHITE;
+                    }
+                }
                 // plants on the grass tops: tufts, ferns, flowers, the odd bush
                 if (h == top + 1 && skin == Mat.RAINBOW_GRASS && !walk) {
                     double k = hash(x, 711, z);
@@ -5151,10 +5163,15 @@ public final class LabyrinthLayout {
                     if (ce < 0.93 && (chN || chE)) return Mat.WATER;
                     if (ce < 0.93 && ((Math.abs(x - 220) == 1 && z >= -157 && z < -148) || (Math.abs(z + 145) == 1 && x > 223 && x <= 228))) return Mat.BRICK;
                     if (pd < 4.2) return Mat.BRICK;
+                    // #110: past the paving's inner rings the court is a cobalt lawn, ragged where it meets the stone,
+                    // with a paved path from the stair's foot to the pool
+                    boolean path = x >= 216 && x <= 218 && z < -146;
+                    if (!path && pd >= 6.5 + 2 * noise2(x / 2.5, z / 2.5, 741)) return Mat.COBALT_GRASS;
                     return ((int) Math.floor(pd) % 3 == 0) ? Mat.BRICK : (x + z & 3) == 0 ? Mat.CALCITE : Mat.PALE;
                 }
                 return skin;
             }
+            if (top == -COURT_DEPTH && h == top - 1 && skin == Mat.PALE && ce < 0.93 && Math.hypot(x - 220, z + 145) >= 6.5) return Mat.SOIL;
             // the retaining walls: a terrace's face toward the dome, curved, down to the level in front of it
             if (ne > 0.5 && r >= 36 && ts == Integer.MIN_VALUE && skin == Mat.RAINBOW_GRASS) {
                 int bx = x - (int) Math.round(dx / r), bz = z - (int) Math.round(dz / r);
@@ -5177,7 +5194,8 @@ public final class LabyrinthLayout {
             if (h >= top - 2) return walk || skin == Mat.PALE ? Mat.PALE : Mat.SOIL;
             return Mat.CAVE_ROCK;
         });
-        // the court's two stepped planters (two tiers each, 材質's cobalt grass will take their soil)
+        // the court's two stepped planters (two tiers each) in cobalt grass, each with a blue-leaf tree whose crown
+        // rises over the court's rim
         for (int[] p : new int[][]{{211, -144}, {224, -152}}) courtPlanter(p[0], F - COURT_DEPTH, p[1]);
         // spawn spots on the walk, the first terrace, the court floor and the SE lawn
         anchor("terrarium_hill", cx + 30, F, cz, 3);
@@ -5195,11 +5213,21 @@ public final class LabyrinthLayout {
             int tier = d < 1.6 ? 2 : 1;
             boolean lip = d >= 2.9 || (d >= 1.2 && d < 1.6);
             if (h < tier) return Mat.PALE;
-            if (h == tier) return lip ? Mat.BRICK : Mat.MOSS;
-            if (h == tier + 1 && !lip) {
+            if (h == tier) return lip ? Mat.BRICK : d < 0.8 ? Mat.SOIL : Mat.COBALT_GRASS;
+            if (h == tier + 1 && !lip && d >= 0.8) {
                 double k = hash(x, 717, z);
-                return tier == 2 && d < 0.8 ? Mat.AZALEA_FLOWERING : k < 0.4 ? Mat.FERN : k < 0.6 ? Mat.BLUE_FLOWER : k < 0.8 ? Mat.SHORT_GRASS : null;
+                return k < 0.35 ? Mat.FERN : k < 0.6 ? Mat.BLUE_FLOWER : k < 0.7 ? Mat.FLOWER_WHITE : null;
             }
+            return null;
+        });
+        // the tree: a trunk from the crowned middle, a lopsided round crown of cobalt leaves 6..11 over the floor
+        int ox = hash(cx, 745, cz) < 0.5 ? 1 : -1, oz = hash(cx, 747, cz) < 0.5 ? 1 : -1;
+        add(cx - 4, floorY + 3, cz - 4, cx + 4, floorY + 12, cz + 4, (x, y, z) -> {
+            int h = y - floorY;
+            if (x == cx && z == cz && h <= 9) return Mat.LOG;
+            double ddx = x - cx - 0.4 * ox, ddz = z - cz - 0.4 * oz, dy = (h - 8.5) / 2.6;
+            double e = Math.sqrt(ddx * ddx + ddz * ddz) / 3.4, rr = e * e + dy * dy;
+            if (h >= 6 && rr < 1 - 0.25 * noise2(x / 1.7 + h, z / 1.7, 749)) return Mat.COBALT_LEAVES;
             return null;
         });
     }

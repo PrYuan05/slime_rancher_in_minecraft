@@ -293,6 +293,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.EMBER_SHRUB, McSlimeBlocks.LABYRINTH_RUBY_GRASS.get().defaultBlockState());     // was vanilla crimson_roots
         m.put(Mat.EMBER_FUNGUS, McSlimeBlocks.LABYRINTH_EMBER_FUNGUS.get().defaultBlockState());   // was vanilla crimson_fungus
         m.put(Mat.WART, Blocks.NETHER_WART_BLOCK.defaultBlockState());
+        m.put(Mat.COBALT_GRASS, McSlimeBlocks.LABYRINTH_COBALT_GRASS.get().defaultBlockState());
+        m.put(Mat.COBALT_LEAVES, McSlimeBlocks.LABYRINTH_COBALT_LEAVES.get().defaultBlockState());
         m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
         m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
