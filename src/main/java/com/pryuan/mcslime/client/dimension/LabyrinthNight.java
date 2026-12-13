@@ -90,9 +90,18 @@ public final class LabyrinthNight {
         return LabyrinthSkyLighting.mix(day, nightFogRgbAt(x, z), Math.min(1.0F, night));
     }
 
-    /** The blocks' unlit ambient light: {@code day} (the dimension's) toward a dim indigo at midnight. */
+    /**
+     * The blocks' unlit ambient light at night: {@code day} (the zone biome's own ambient colour) scaled per channel by
+     * {@link #AMBIENT_NIGHT} / {@link #AMBIENT_DAY} at midnight, so it only ever darkens and cools - the Lava Depths'
+     * already dark wine ambient (#2C1634) must not be lifted toward a fixed indigo.
+     */
     public static float[] ambient(float[] day, float night) {
-        return toward(day, AMBIENT_NIGHT, night);
+        float n = Math.min(1.0F, Math.max(0.0F, night));
+        if (n <= 0.0F) return day;
+        float[] d = LabyrinthSkyLighting.rgb(AMBIENT_DAY), m = LabyrinthSkyLighting.rgb(AMBIENT_NIGHT);
+        float[] out = new float[3];
+        for (int k = 0; k < 3; k++) out[k] = day[k] * (1.0F + (m[k] / d[k] - 1.0F) * n);
+        return out;
     }
 
     /** The full-bright cloud layers' tint multiplier: white by day, {@link #CLOUD_TINT_NIGHT} at midnight. */

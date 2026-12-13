@@ -77,6 +77,13 @@ class LabyrinthNightTest {
         assertTrue(LabyrinthSkyLighting.luminance(night) < 0.5F * LabyrinthSkyLighting.luminance(day), "walls darken at night");
         assertTrue(night[2] > night[0] + 0.1F, "a cool indigo ambient");
         assertArrayEquals(day, LabyrinthNight.ambient(day, 0.0F));
+        assertArrayEquals(LabyrinthSkyLighting.rgb(LabyrinthNight.AMBIENT_NIGHT), night, 1e-5F);
+        // each zone biome's own ambient (the Lava Depths' dark wine, the Core's violet, ...) only darkens and cools
+        for (int hex : new int[]{0x2C1634, 0x4E4478, 0x6C5AA8, 0x93A8B8, 0xC8A0D8, 0xF6EADC}) {
+            float[] a = LabyrinthSkyLighting.rgb(hex), n = LabyrinthNight.ambient(a, 1.0F);
+            for (int k = 0; k < 3; k++) assertTrue(n[k] <= a[k] + 1e-6F, Integer.toHexString(hex) + " channel " + k);
+            assertTrue(n[2] / Math.max(1e-3F, n[0]) >= a[2] / Math.max(1e-3F, a[0]), Integer.toHexString(hex) + " leans bluer");
+        }
 
         LabyrinthZone dream = LabyrinthZone.DREAM;
         assertEquals(1.0F + LabyrinthNight.DREAM_NIGHT_FOG_STRETCH, LabyrinthNight.fogStretch(dream.centreX(), dream.centreZ(), 1.0F), 1e-5F);

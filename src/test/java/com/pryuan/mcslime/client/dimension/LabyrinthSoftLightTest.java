@@ -28,17 +28,32 @@ class LabyrinthSoftLightTest {
         LabyrinthSoftLight.Profile night = LabyrinthSoftLight.NIGHT;
         assertTrue(night.shadowAmount() <= 0.15F && night.highlightAmount() <= 0.10F);
         assertTrue(night.bloom() > LabyrinthSoftLight.profile(LabyrinthZone.DREAM).bloom(), "the lamps glow more at night");
+        assertTrue(night.bloom() <= 0.3F && night.saturation() <= 1.04F, "but the night grade stays gentle");
     }
 
     @Test
     void lavaLightIsWarmButItsShadeStaysCool() {
         LabyrinthSoftLight.Profile lava = LabyrinthSoftLight.profile(LabyrinthZone.LAVA);
-        float[] shade = {0.36F, 0.20F, 0.22F};   // a dark red-brown wall in shadow
-        float[] g = LabyrinthSoftLight.grade(shade, lava);
-        assertTrue(g[2] - g[0] > shade[2] - shade[0], "lava shade leans grey-violet, not redder");
+        assertTrue(lava.shadowDesaturate() >= 0.5F && lava.shadowDesaturate() <= 0.7F);
+        for (LabyrinthZone zn : LabyrinthZone.values()) if (zn != LabyrinthZone.LAVA) assertEquals(0.0F, LabyrinthSoftLight.profile(zn).shadowDesaturate(), zn.name());
+        // the hub's dark red rock and ruins in shadow (measured in the #104 capture: about 112 / 32 / 49): no longer a red
+        // smear but a dusky grey-violet, red down to under twice the blue, about as bright as before
+        float[][] shades = {{112 / 255F, 32 / 255F, 49 / 255F}, {90 / 255F, 30 / 255F, 40 / 255F}, {160 / 255F, 60 / 255F, 80 / 255F}};
+        for (float[] shade : shades) {
+            float[] g = LabyrinthSoftLight.grade(shade, lava);
+            assertTrue(g[2] - g[0] > shade[2] - shade[0] + 0.08F, "lava shade leans grey-violet");
+            assertTrue(g[0] < 1.6F * g[2], "red no longer dominates the shade: " + java.util.Arrays.toString(g));
+            assertEquals(lum(shade), lum(g), 0.04F);
+        }
+        // the lava itself stays hot
+        float[] lavaGlow = {1.0F, 140 / 255F, 20 / 255F};
+        float[] lg = LabyrinthSoftLight.grade(lavaGlow, lava);
+        assertTrue(lg[0] > 0.95F && lg[2] < 0.15F, "lava stays orange: " + java.util.Arrays.toString(lg));
         float[] lit = {0.84F, 0.62F, 0.50F};     // a lit sandstone face
-        float[] lg = LabyrinthSoftLight.grade(lit, lava);
-        assertTrue(lg[0] - lg[2] >= lit[0] - lit[2] - 0.01F, "lit faces keep their warmth");
+        float[] litG = LabyrinthSoftLight.grade(lit, lava);
+        assertTrue(litG[0] - litG[2] >= lit[0] - lit[2] - 0.01F, "lit faces keep their warmth");
+        // night keeps the cool shade
+        assertEquals(lava.shadowDesaturate(), LabyrinthSoftLight.blendAt(LabyrinthZone.LAVA.centreX(), LabyrinthZone.LAVA.centreZ(), 1.0F).shadowDesaturate(), 1e-5F);
     }
 
     @Test
@@ -46,9 +61,16 @@ class LabyrinthSoftLightTest {
         for (LabyrinthZone zn : LabyrinthZone.values()) {
             int cx = zn == LabyrinthZone.SKY ? 10 : zn.centreX(), cz = zn == LabyrinthZone.SKY ? 15 : zn.centreZ();
             assertEquals(LabyrinthSoftLight.blendAt(cx, cz), LabyrinthSoftLight.blendAt(cx, cz, 0.0F), zn.name());
-            assertEquals(LabyrinthSoftLight.NIGHT, LabyrinthSoftLight.blendAt(cx, cz, 1.0F), zn.name());
-            LabyrinthSoftLight.Profile half = LabyrinthSoftLight.blendAt(cx, cz, 0.5F), day = LabyrinthSoftLight.profile(zn);
-            assertEquals((day.bloom() + LabyrinthSoftLight.NIGHT.bloom()) / 2.0F, half.bloom(), 1e-4F, zn.name());
+            LabyrinthSoftLight.Profile day = LabyrinthSoftLight.profile(zn), midnight = LabyrinthSoftLight.blendAt(cx, cz, 1.0F);
+            if (zn == LabyrinthZone.LAVA) {
+                // lit by its own lava: only halfway to the night grade, so the hall does not brighten or wash out
+                assertEquals((day.bloom() + LabyrinthSoftLight.NIGHT.bloom()) / 2.0F, midnight.bloom(), 1e-4F);
+                assertTrue(midnight.saturation() <= 1.0F);
+            } else {
+                assertEquals(LabyrinthSoftLight.NIGHT, midnight, zn.name());
+                LabyrinthSoftLight.Profile half = LabyrinthSoftLight.blendAt(cx, cz, 0.5F);
+                assertEquals((day.bloom() + LabyrinthSoftLight.NIGHT.bloom()) / 2.0F, half.bloom(), 1e-4F, zn.name());
+            }
         }
     }
 
@@ -81,6 +103,9 @@ class LabyrinthSoftLightTest {
         assertEquals(LabyrinthSoftLight.byteOf(p.saturation() / 2.0F), (px[2] >> 8) & 255);
         assertEquals(255, (px[3] >> 8) & 255);                 // master amount 1
         assertEquals(0, (LabyrinthSoftLight.encode(p, 0.0F)[3] >> 8) & 255);
+        assertEquals(0, LabyrinthSoftLight.encode(p, 1.0F)[3] & 255);        // the Sky keeps its shadows' colour
+        LabyrinthSoftLight.Profile lava = LabyrinthSoftLight.profile(LabyrinthZone.LAVA);
+        assertEquals(LabyrinthSoftLight.byteOf(lava.shadowDesaturate()), LabyrinthSoftLight.encode(lava, 1.0F)[3] & 255);
     }
 
     @Test
