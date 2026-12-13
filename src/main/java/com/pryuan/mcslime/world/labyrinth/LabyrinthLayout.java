@@ -2396,6 +2396,10 @@ public final class LabyrinthLayout {
                 planter[si][u] = noise2(u / 9.0, si * 7 + 0.5, seed + 3) > 0.5;
                 foot[si][u] = wall[si][u] && dressable(sc, run, u, 3 * (si == 0 ? -1 : 1));
             }
+            // the moss strip at the wall's foot (user: 蘚苔在大區一點): in runs along the wall rather than single blocks
+            boolean[][] strip = new boolean[2][len + 1];
+            for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++)
+                strip[si][u] = foot[si][u] && noise2(u / 3.0, si * 5 + 0.5, seed + 61) > 0.42;
             int[] st = pathStats.computeIfAbsent(run.name(), k -> new int[4]);
             int[] st2 = pathInlays.computeIfAbsent(run.name(), k -> new int[1]);
             for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++) {
@@ -2438,7 +2442,7 @@ public final class LabyrinthLayout {
                         if (u >= c0 && u < c0 + w && h <= top - 1 && h >= top - drop) return vine(f.alongV(v < 0 ? -1 : 1));
                     }
                     // grass and ferns at its foot, on a strip of moss
-                    if (!foot[si][u] || hash(u, 60, seed + si) > 0.4) return null;
+                    if (!strip[si][u]) return null;
                     if (h == 0) return Mat.MOSS;
                     if (h == 1) return hash(u, 61, seed + si) < 0.65 ? Mat.SHORT_GRASS : Mat.FERN;
                     return null;
@@ -2454,13 +2458,22 @@ public final class LabyrinthLayout {
             // no wall-foot strip already is, and in the slab joints, each with a sprout, a root or a tuft over it
             // (decided up front: the sampler must not be asked from inside a piece)
             boolean[][] inl = new boolean[len + 1][7];
+            // round 9 moss (user: 蘚苔在大區一點): the edge runs 1-3 long and more of them, and where the edge is green
+            // on three in a row (a run or the wall's foot strip) the moss spills one block further in, raggedly
+            boolean[][] edge = new boolean[2][len + 2];
+            for (int si = 0; si < 2; si++) for (int uu = 1; uu < len; uu++) {
+                int cell = Math.floorDiv(uu, 3);
+                double h = hash(cell, 71, seed + si);
+                edge[si][uu] = strip[si][uu] || hash(cell, 70, seed + si) < 0.52 && Math.floorMod(uu, 3) < (h < 0.3 ? 1 : h < 0.7 ? 2 : 3);
+            }
             for (int uu = 1; uu < len; uu++) for (int v = -3; v <= 3; v++) {
                 int av = Math.abs(v), si = v < 0 ? 0 : 1;
                 boolean green;
                 if (av == 3) {
-                    if (foot[si][uu] && hash(uu, 60, seed + si) <= 0.4) continue;   // the wall's foot strip is there
-                    int cell = Math.floorDiv(uu, 3);
-                    green = hash(cell, 70, seed + si) < 0.4 && Math.floorMod(uu, 3) < (hash(cell, 71, seed + si) < 0.5 ? 1 : 2);
+                    if (strip[si][uu]) continue;   // the wall's foot strip is there
+                    green = edge[si][uu];
+                } else if (av == 2 && edge[si][uu] && edge[si][uu - 1] && edge[si][uu + 1]) {
+                    green = hash(uu, 74, seed + si) < 0.62;
                 } else {
                     double q = hash(uu, 72, v * 17 + seed);
                     green = Math.floorMod(uu, 8) == 0 ? q < 0.18 : q < 0.035;
@@ -2482,12 +2495,12 @@ public final class LabyrinthLayout {
             // grass patches inset into the paving
             int u = 6 + (int) (hash(seed, 43, 0) * 8);
             while (u + 4 < len) {
-                int lu = hash(u, 44, seed) < 0.5 ? 4 : 5, lv = 3, s = hash(u, 46, seed) < 0.5 ? -1 : 1;   // round 8: 4-5 x 3
+                int lu = hash(u, 44, seed) < 0.5 ? 6 : 7, lv = 3, s = hash(u, 46, seed) < 0.5 ? -1 : 1;   // round 9 moss: 6-7 x 3
                 boolean ok = false;
                 // round 7: try either side, then a smaller patch, before moving along
                 for (int shift = 0; shift < 12 && !ok && u + 4 < len; shift++, u++) {
-                    for (int tryk = 0; tryk < 4 && !ok; tryk++) {
-                        int ts = tryk % 2 == 0 ? s : -s, tv = tryk < 2 ? lv : 2, tu = tryk < 2 ? lu : 4;
+                    for (int tryk = 0; tryk < 6 && !ok; tryk++) {
+                        int ts = tryk % 2 == 0 ? s : -s, tv = tryk < 2 ? lv : 2, tu = tryk < 2 ? lu : tryk < 4 ? 5 : 4;
                         boolean fit = Math.abs(u + tu / 2 - len / 2) > 4;
                         for (int du = 0; du < tu && fit; du++) for (int dv = 1; dv <= tv && fit; dv++) fit = dressable(sc, run, u + du, dv * ts);
                         if (fit) { ok = true; s = ts; lv = tv; lu = tu; }
@@ -2500,8 +2513,24 @@ public final class LabyrinthLayout {
                     final int u0 = u, LU = lu, LV = lv, S = s;
                     int H = runFloor(u, len, run.f0(), run.f1());
                     for (int du = 0; du < lu; du++) for (int dv = 1; dv <= lv; dv++) dropOverlay(f.x(u + du, dv * s), f.z(u + du, dv * s), H + 1, H + 1);
+                    // round 9 moss: a ragged fringe of moss off both ends (fewer cells further from the wall), so a patch
+                    // fades into the paving instead of stopping square; clumps of grass and ferns over about half of it
+                    boolean[][] fringe = new boolean[2][lv + 1];
+                    for (int e = 0; e < 2; e++) for (int dv = 1; dv <= lv; dv++) {
+                        int fu = e == 0 ? u - 1 : u + lu;
+                        if (fu < 1 || fu >= len || hash(fu, 75, dv * 7 + seed) > (dv == lv ? 0.85 : dv == 1 ? 0.35 : 0.6)) continue;
+                        if (!dressable(sc, run, fu, dv * s)) continue;
+                        fringe[e][dv] = true;
+                        dropOverlay(f.x(fu, dv * s), f.z(fu, dv * s), H + 1, H + 1);
+                    }
                     LShape patch = (uu, v, y) -> {
                         int du = uu - u0, dv = Math.abs(v);
+                        if (du < 0 || du >= LU) {   // the fringe
+                            if (!fringe[du < 0 ? 0 : 1][dv]) return null;
+                            if (y == H) return Mat.MOSS;
+                            double c = noise2(uu / 2.0, v * 0.9 + seed % 97, seed + 76);
+                            return c > 0.48 ? (hash(uu, 77, v + seed) < 0.7 ? Mat.SHORT_GRASS : Mat.FERN) : null;
+                        }
                         if ((du == 0 || du == LU - 1) && dv == LV && LU * LV >= 12) return null;   // round off its corners
                         if (y == H) return Mat.MOSS;
                         double r = hash(uu, 47, v * 31 + seed);
@@ -2511,7 +2540,7 @@ public final class LabyrinthLayout {
                         if (du == LU - 1 && dv == 1) return Mat.BLUE_FLOWER;
                         return r < 0.6 ? Mat.SHORT_GRASS : r < 0.8 ? Mat.FERN : r < 0.86 ? Mat.BLUE_FLOWER : r < 0.92 ? Mat.PETALS : null;
                     };
-                    local(f, u0, u0 + LU - 1, Math.min(S, S * LV), Math.max(S, S * LV), H, H + 1, patch);
+                    local(f, u0 - 1, u0 + LU, Math.min(S, S * LV), Math.max(S, S * LV), H, H + 1, patch);
                     u += 12 + (int) (hash(u, 48, seed) * 9);
                 }   // else the search has already moved 12 along
             }
