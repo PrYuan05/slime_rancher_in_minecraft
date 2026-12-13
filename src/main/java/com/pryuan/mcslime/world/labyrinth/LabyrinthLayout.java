@@ -2260,8 +2260,19 @@ public final class LabyrinthLayout {
             if (ang < a0 || ang > a1) return null;
             double fl = flare(y), in = R - fl * 0.5, out = R + 2.5 + fl;
             boolean ledgeRow = split && (y == splitY + 2 || y == ledgeY);
-            if (rr < in || rr >= out + (ledgeRow ? 1 : 0)) return null;
             double arc = Math.toRadians(ang - 90) * (R + 1.2);
+            // round 5 (the upper half read flat): over the legs the outer face stands out in layers - a cornice 2 out
+            // over the arches, an arcade tier 1 out, a cornice 2 out at ledgeY (and 1 in on the inner face), then the
+            // top tier set back flush with pilasters 1 out over the legs; the cornices broken here and there
+            double ext = 0, inExt = 0, dLeg = 5 - Math.abs(arc - 10 * Math.round(arc / 10.0));
+            if (split && y > splitY) {
+                boolean gapC = noise2(arc / 4.0, y, 86) > 0.72;
+                if (ledgeRow) ext = gapC ? (y == ledgeY ? 0 : 1) : 2;
+                else if (y < ledgeY) ext = 1;
+                else if (dLeg <= 1.5) ext = 1;
+                if (y == ledgeY && !gapC) inExt = 1;
+            }
+            if (rr < in - inExt || rr >= out + ext) return null;
             // the top: notched, a deep break here and there, crumbling down toward both ends, broken low in the gap
             double ends = Math.max(0, a0 + 14 - ang) * endDrop + Math.max(0, ang - (a1 - 14)) * endDrop;
             double brk = broken ? (noise2(ang / 6.0, 4.5, 82) > 0.5 ? Math.min(16, (top0 - FOOT_Y) / 3) : 0)
@@ -2272,19 +2283,41 @@ public final class LabyrinthLayout {
             double gap = Math.max(0, Math.min(1, Math.min(ang - lowA0, lowA1 - ang) / 5.0));
             int top = (int) Math.round(hi + (low - 1 + 3 * noise2(ang / 2.5, 7.5, 83) - hi) * gap);
             if (y > top + 1) return null;
-            // the ledges: one course out from the outer face, where the wall stands at least 2 above
-            if (rr >= out) return y <= top - 2 ? p.trim() : null;
+            // the ledges and cornices: out from the faces, where the wall stands at least 2 above; moss on the outer
+            // row in patches. The arcade tier and the pilasters are wall, cut by the openings below
+            if (rr >= out || rr < in) {
+                if (ledgeRow || rr < in) {
+                    if (y > top - 2) return null;
+                    return rr >= out + 1 && noise2(arc / 3.0, y, 87) > 0.58 ? Mat.MOSS : p.trim();
+                }
+                // a pilaster stops short of the top now and then, its head broken off
+                if (y > top || y > ledgeY && y > top - 1 - (int) (hash((int) Math.round((arc - 5) / 10.0), 99, R) * 6)) return null;
+            }
             boolean gate = gateSill != NO_GATE;
             double gr = gate ? Math.hypot(arc, Math.max(0, y - (gateSill + 6))) : 99;
             if (y == top + 1) {   // rubble on the broken steps of the ends (and a split wall's steps), never in a window or the gateway
                 if (ends <= 0 && step <= 0 || gr <= 5.6 || ruinWindow(arc, top, winSill, top) != 0 || rr < in + 0.5 || rr >= out - 0.5 || hash(x, 96, z) < 0.5) return null;
+                if (split && top > splitY + 2 && 5 - dLeg <= 3.4) return null;   // not over the upper arcade's bays (open, or broken open)
                 double r = hash(x, 91, z);
                 return r < 0.16 ? Mat.PSLAB : r < 0.27 ? stair(true, Dir.values()[(int) (hash(x, 92, z) * 4)], false) : null;
             }
             // the gateway over the stair down: round-topped, 9 wide, a pale ring round it
             if (gate && y > gateSill && Math.abs(arc) <= 4.5 && gr <= 4.5) return null;
             if (gate && y > gateSill && Math.abs(arc) <= 5.6 && gr <= 5.6) return p.trim();
-            boolean face = rr < in + 1 || rr >= out - 1;
+            boolean face = rr < in - inExt + 1 || rr >= out + ext - 1;
+            if (split && y > splitY + 2) {
+                // the upper arcade: a round-headed opening 5 wide over each arch below (springing 4 under ledgeY), a
+                // sill course under it and a pale ring round it; about a third of the bays broken open, the break
+                // widening up through the cornice into the top
+                double e = 5 - dLeg;
+                int sp = ledgeY - 4;
+                boolean broke = hash((int) Math.round(arc / 10.0), 98, R) < 0.34;
+                if (y >= splitY + 4) {
+                    boolean open = y <= sp ? e <= 2.2 : Math.hypot(e, y - sp) <= 2.4 || broke && e <= 2.2 + (y - sp) * 0.4;
+                    if (open) return null;
+                    if (face && y <= sp + 4 && Math.hypot(e, Math.max(0, y - sp)) <= 3.4) return p.trim();
+                } else if (e <= 2.6) return p.trim();
+            }
             if (split && y <= splitY && y < top) {
                 // legs 10 apart along the wall, round arches between (crowns at splitY), widening downward so the legs
                 // taper toward the clouds
@@ -2293,10 +2326,11 @@ public final class LabyrinthLayout {
                 if (y <= spring ? d <= half : Math.hypot(d, y - spring) <= 3) return null;
                 if (face && y > spring - 1 && Math.hypot(d, Math.max(0, y - spring)) <= 4.1) return p.trim();
             }
-            int w = split && y <= splitY + 3 ? 0 : ruinWindow(arc, y, winSill, top);
+            // split walls: the top tier's windows over the bays, in step with the arcade (not ruinWindow's 12)
+            int w = split ? (y > ledgeY ? bayWindow(5 - dLeg, y, ledgeY + 3, top) : 0) : ruinWindow(arc, y, winSill, top);
             if (w == 1) return null;
             if (w == 2) return p.trim();
-            if (y == top) return hash(x, 96, z) < 0.5 ? Mat.PSLAB : p.trim();
+            if (y == top) return split && noise2(arc / 3.0, 0, 85) > 0.6 ? Mat.MOSS : hash(x, 96, z) < 0.5 ? Mat.PSLAB : p.trim();
             if (face && Math.floorMod(y, 7) == 3) return p.band();
             return face ? p.wall() : p.wallBack();
         });
@@ -2306,6 +2340,18 @@ public final class LabyrinthLayout {
      * P0: a {@link #ruinRing}'s round-arched windows every 12 along it in two tiers: 0 wall, 1 opening, 2 its trim. Not
      * where its wall's broken top ({@code top}) leaves less than two courses over the window's head.
      */
+    /**
+     * P0 round 5: a split {@link #ruinRing}'s top-tier window over a bay, {@code e} off the bay's centre: 3 wide, round
+     * headed, with its sill at {@code sill}; 0 wall, 1 opening, 2 its trim. Not where the top leaves under two courses over it.
+     */
+    private static int bayWindow(double e, int y, int sill, int top) {
+        if (top < sill + 8) return 0;
+        int h = y - sill;
+        if (e <= 1.1 && h >= 1 && h <= 4 || e <= 0.6 && h == 5) return 1;
+        if (e <= 2.1 && (h == 0 || h >= 1 && h <= 6 && e > 1.1)) return 2;
+        return 0;
+    }
+
     private static int ruinWindow(double arc, int y, int winSill, int top) {
         int k = (int) Math.round(arc / 12.0);
         double off = arc - k * 12;
