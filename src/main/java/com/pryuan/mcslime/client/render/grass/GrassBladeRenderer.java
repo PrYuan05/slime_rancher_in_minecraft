@@ -141,7 +141,9 @@ public final class GrassBladeRenderer {
             {0x8445B2, 0x9A52C2, 0xB466D2},   // dream_grass_block (Dream Land)                               (14)
             {0x4F6A2A, 0x5E7A30, 0x76903A},   // moss_block (Terrarium, Core; Labyrinth only)                 (15)
             // 材質's zone grounds (#110), each in its texture's middle tones
-            {0x266356, 0x317562, 0x3D876E},   // labyrinth_terrarium_moss (Terrarium, Core: cool green, not the Sky's teal)  (16)
+            // brighter than the texture's middle tones: in them the short blades vanished into the moss top and the
+            // patch read as a flat carpet (user: 青色草地直接平的用地毯鋪上很假)
+            {0x2F7262, 0x3D8A72, 0x52A386},   // labyrinth_terrarium_moss (Terrarium, Core: cool green, not the Sky's teal)  (16)
             {0x4772B2, 0x5288C4, 0x5E9AD1},   // labyrinth_cobalt_grass (the Terrarium's cobalt court, round 2: S -20%)          (17)
     };
     private static final int FIRST_TUFT_MAT = 6;
@@ -613,7 +615,7 @@ public final class GrassBladeRenderer {
                                     : 0.95F + 0.65F * r;
                         }
                         int src = i;   // whose colour this blade takes
-                        if (kind == KIND_GROUND && g.lab) src = seamNeighbour(g, at, i, lx, ly, lz, fx, fz, h);
+                        if (g.lab && (kind == KIND_GROUND || kind == KIND_ISLE_TUFT)) src = seamNeighbour(g, at, i, lx, ly, lz, fx, fz, h);
                         mat = g.mat[src];
                         if (mat == BIOME_MAT || mat == 0 && g.lab) {   // vanilla grass / ferns (and the Labyrinth's rainbow grass): the biome colour, three shades per blade
                             float sh = new float[]{0.86F, 1.0F, 1.12F}[Math.min(2, (int) (unit(mix(wx, wy, wz, b + 7919), 0) * 3.0F))];
@@ -659,14 +661,18 @@ public final class GrassBladeRenderer {
         for (int k = 0; k < 2; k++) {
             boolean alongX = xFirst == (k == 0);
             float d = alongX ? ex : ez;
-            float p = 0.5F * (1.0F - d / 0.5F);
+            float p = 0.6F * (1.0F - d / 0.5F);
             if (unit(h2, k) >= p) continue;
             int cx = alongX ? nx : lx, cz = alongX ? lz : nz;
             if (cx < 0 || cx > 15 || cz < 0 || cz > 15) continue;
-            int j = at[cx | cz << 4 | ly << 8];
-            if (j < 0 || ((g.local[j] >> 12) & 3) != KIND_GROUND || g.mat[j] == g.mat[i]) {
-                j = ly < 15 ? at[cx | cz << 4 | (ly + 1) << 8] : -1;   // a tuft on the neighbour's top
-                if (j < 0 || ((g.local[j] >> 12) & 3) == KIND_GROUND || g.mat[j] >= FLOWER_MAT0) continue;
+            // a ground blade looks for the neighbour's ground at its own level, then a tuft one up; a tuft's leaf
+            // looks for a tuft at its own level, then the neighbour's ground one down
+            boolean tuft = ((g.local[i] >> 12) & 3) != KIND_GROUND;
+            int y0 = ly, y1 = tuft ? ly - 1 : ly + 1;
+            int j = at[cx | cz << 4 | y0 << 8];
+            if (j < 0 || g.mat[j] >= FLOWER_MAT0 || (((g.local[j] >> 12) & 3) == KIND_GROUND) == tuft) {
+                j = y1 >= 0 && y1 <= 15 ? at[cx | cz << 4 | y1 << 8] : -1;
+                if (j < 0 || g.mat[j] >= FLOWER_MAT0) continue;
             }
             if (g.mat[j] == g.mat[i] && g.tint[j] == g.tint[i]) continue;
             return j;
