@@ -6725,6 +6725,9 @@ public final class StageCaptureHelper {
         names.add("l6_fins_from_terrarium_hill");
         shots.add(lookAt(161.5, 88.62, -230.5, 116, 58, -186));
         names.add("l6_fins_from_terrarium_rim");
+        // round 5: close on the Twin's south ruin wall's upper half (its arcade tier, cornices, pilasters), from the south-west
+        shots.add(lookAt(70.5, 74, 121.5, 90, 70, 94));
+        names.add("l6_twin_wall_upper_close");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
