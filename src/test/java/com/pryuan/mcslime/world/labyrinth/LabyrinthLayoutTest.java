@@ -557,6 +557,37 @@ class LabyrinthLayoutTest {
         assertTrue(layout.spawnAnchorsNear(0, 81, 20, 16, 48).stream().allMatch(a -> a.distanceSq(0, 81, 20) >= 256));
     }
 
+    // ------------------------------------------------------------------ windmills
+
+    /**
+     * L6 routes A4 (user decision 4): windmill towers on the distant arcades' crowns, only the masonry. Each leaves its
+     * hub cell empty in front of a bronze axle housing, facing into the Sky, for the windmill hub block's renderer.
+     */
+    @Test
+    void theDistantArcadesCarryWindmillTowersWithAnEmptyHubCell() {
+        var hubs = layout.windmillHubs();
+        Set<Dir> facings = new HashSet<>();
+        assertTrue(hubs.size() >= 4, "windmills " + hubs.size());
+        for (var h : hubs) {
+            facings.add(h.facing());
+            assertTrue(h.y() + 5 < LabyrinthLayout.HEIGHT, "the blades fit under the top: " + h);
+            assertNull(s.at(h.x(), h.y(), h.z()), "the hub cell is left for the hub block: " + h);
+            assertEquals(Mat.BRONZE, s.at(h.x() - h.facing().dx, h.y(), h.z() - h.facing().dz), "the axle housing behind the hub: " + h);
+            int cx = h.x() - 4 * h.facing().dx, cz = h.z() - 4 * h.facing().dz;
+            assertEquals(Mat.ASHLAR_TRIM, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1, cz), "the plinth on the arcade: " + h);
+            assertNotNull(s.at(cx, LabyrinthLayout.DISTANT_TOP, cz), "the tower stands on the arcade's top: " + h);
+            assertEquals(Mat.COPPER, s.at(cx, LabyrinthLayout.DISTANT_TOP + 1 + LabyrinthLayout.WINDMILL_H, cz), "the finial: " + h);
+            // the blades' disc in front of the housing is clear of masonry
+            int d = (int) Math.ceil(h.reach());
+            for (int a = -d; a <= d; a++) for (int y = -d; y <= d; y++) {
+                if (Math.hypot(a, y) > h.reach()) continue;
+                int x = h.x() + a * h.facing().dz, z = h.z() + a * h.facing().dx;
+                assertNull(s.at(x, h.y() + y, z), "the blades sweep into a block at " + x + "," + (h.y() + y) + "," + z);
+            }
+        }
+        assertTrue(facings.size() >= 2, "windmills face the Sky from more than one side: " + facings);
+    }
+
     // ------------------------------------------------------------------ nothing floats
 
     /**

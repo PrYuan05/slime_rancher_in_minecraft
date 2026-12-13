@@ -6726,6 +6726,9 @@ public final class StageCaptureHelper {
         names.add("l6_fins_from_terrarium_hill");
         shots.add(lookAt(161.5, 88.62, -230.5, 116, 58, -186));
         names.add("l6_fins_from_terrarium_rim");
+        // L6 routes A4: the windmill towers on the distant arcades (blades come with the hub block's renderer)
+        shots.add(lookAt(-74.5, 140.62, -100.5, -74, 190, -186)); names.add("l6_windmill_north_close");
+        shots.add(lookAt(10.5, 110.62, 40.5, -74, 188, -186)); names.add("l6_windmill_skyline");
         // round 5: close on the Twin's south ruin wall's upper half (its arcade tier, cornices, pilasters), from the south-west
         shots.add(lookAt(70.5, 74, 121.5, 90, 70, 94));
         names.add("l6_twin_wall_upper_close");

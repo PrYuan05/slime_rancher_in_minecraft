@@ -215,7 +215,7 @@ public final class LabyrinthLayout {
         return n.startsWith("STAIR_") || n.startsWith("PSTAIR_") || n.startsWith("VOUSSOIR_") || n.startsWith("ARCH_")
                 || n.startsWith("PAVE") || n.startsWith("SKY_") || switch (m) {
             case PALE, BRICK, SLAB, SLAB_TOP, PSLAB, PSLAB_TOP, MOSSY_BRICK, PATH_STONE, PATH_CAP, CALCITE, QUARTZ, ASHLAR,
-                 ASHLAR_TRIM, KEYSTONE, COPPER -> true;
+                 ASHLAR_TRIM, KEYSTONE, COPPER, BRONZE -> true;
             default -> false;
         };
     }
@@ -367,6 +367,8 @@ public final class LabyrinthLayout {
     public List<Room> rooms() { return Collections.unmodifiableList(rooms); }
     public List<int[]> fragments() { return Collections.unmodifiableList(fragments); }
     public List<Module> modules() { return Collections.unmodifiableList(modules); }
+    /** Where the Sky's windmill blades turn: one hub per tower, for the windmill hub block and its renderer. */
+    public List<WindmillHub> windmillHubs() { return Collections.unmodifiableList(windmillHubs); }
     public List<BridgeGate> bridgeGates() { return Collections.unmodifiableList(bridgeGates); }
 
     // ------------------------------------------------------------------ spawn anchor API (L2)
@@ -2897,6 +2899,7 @@ public final class LabyrinthLayout {
         skyPaths();
         cloudPillars();
         distantArcades();
+        skyWindmills();
         driftingStones();
     }
 
@@ -3680,6 +3683,73 @@ public final class LabyrinthLayout {
             }
         }
         sc.clear();
+    }
+
+    /**
+     * A windmill's blade hub: the empty cell in front of the bronze axle housing on its tower's hub band, where the
+     * windmill hub block goes; {@code facing} is the way the blades face (toward the Sky), they turn in the plane
+     * across it. {@code reach} is the blades' suggested radius in blocks (about 1.3 times the tower's, as on SR2's
+     * labyWindmill02), so they clear the tower's face and dome.
+     */
+    public record WindmillHub(int x, int y, int z, Dir facing, double reach) {}
+
+    final List<WindmillHub> windmillHubs = new ArrayList<>();
+
+    /** Which distant arcade piers carry a windmill: {side (0 north, 1 south, 3 east), the pier's start along it}. */
+    static final int[][] WINDMILL_PIERS = {{0, -76}, {0, 84}, {1, 64}, {1, 144}, {3, -46}, {3, 94}};
+    /** The windmill tower's shaft radius and how high it stands over the arcade's top, dome and finial included. */
+    static final double WINDMILL_R = 2.6;
+    static final int WINDMILL_H = 22;
+
+    /**
+     * Windmill towers on the distant arcades' crowns (user decision 4; SR2 labyWindmill02 and iconDecorMiniatureWindmill):
+     * a round pale tower over a pier, on a stepped plinth, a plain shaft, two arcaded tiers (pale pilasters, recessed
+     * bays, bronze arch heads), a bronze hub band with an axle housing facing the Sky, and a small dome with a copper
+     * finial. Only the masonry: the three bronze-framed blades turn, so they are the windmill hub block's renderer's
+     * (the 材質 session), at {@link #windmillHubs}; nothing stands in the hub cell until then. Only on piers that stand.
+     */
+    private void skyWindmills() {
+        int X0 = WALL_W - DISTANT_OFF, X1 = WALL_E + DISTANT_OFF, Z0 = WALL_N - DISTANT_OFF, Z1 = WALL_S + DISTANT_OFF;
+        for (int[] wp : WINDMILL_PIERS) {
+            int side = wp[0], t = wp[1];
+            boolean stands = false;
+            for (int[] b : distantBays) if (b[0] == side && (b[1] == t || b[1] + DISTANT_BAY == t)) stands = true;
+            if (!stands) continue;
+            boolean alongX = side <= 1;
+            int fixed = side == 0 ? Z0 : side == 1 ? Z1 : side == 2 ? X0 : X1;
+            int cx = alongX ? t + 2 : fixed, cz = alongX ? fixed : t + 2;
+            Dir facing = side == 0 ? Dir.SOUTH : side == 1 ? Dir.NORTH : side == 2 ? Dir.EAST : Dir.WEST;
+            int base = DISTANT_TOP + 1, hub = base + 17;
+            add(cx - 5, base, cz - 5, cx + 5, base + WINDMILL_H, cz + 5, (x, y, z) -> windmillCell(x - cx, y - base, z - cz, facing));
+            windmillHubs.add(new WindmillHub(cx + 4 * facing.dx, hub, cz + 4 * facing.dz, facing, 1.3 * WINDMILL_R + 0.5));
+        }
+    }
+
+    /** One cell of a windmill tower, {@code h} up from its foot on the arcade's top, (dx, dz) from its axis. */
+    private static Mat windmillCell(int dx, int h, int dz, Dir facing) {
+        double r = Math.hypot(dx, dz), R = WINDMILL_R;
+        int ahead = dx * facing.dx + dz * facing.dz, aside = Math.abs(dx * facing.dz - dz * facing.dx);
+        if (ahead == 3 && aside == 0 && h >= 16 && h <= 18) return Mat.BRONZE;   // the axle housing on the hub band
+        switch (h) {
+            case 0: return r <= R + 0.8 ? Mat.ASHLAR_TRIM : null;   // the plinth
+            case 1: case 2: return r <= R + 0.5 ? Mat.ASHLAR : null;
+            case 3: return r <= R + 0.3 ? Mat.ASHLAR_TRIM : null;
+            case 9: return r <= R + 0.3 ? Mat.COPPER : null;   // a band under the first tier
+            case 13: return r <= R + 0.4 ? Mat.ASHLAR_TRIM : null;
+            case 17: return r <= R + 0.5 ? Mat.BRONZE : null;   // the hub band
+            case 18: return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;
+            case 19: return r <= R + 0.2 ? Mat.SKY_SMOOTH : null;   // the dome
+            case 20: return r <= R - 0.3 ? Mat.SKY_SMOOTH : null;
+            case 21: return r <= R - 1.1 ? Mat.SKY_SMOOTH : null;
+            case 22: return r <= 0.5 ? Mat.COPPER : null;   // the finial
+            default: break;
+        }
+        if (r > R) return null;
+        boolean tier = h >= 10 && h <= 12 || h >= 14 && h <= 16;
+        if (!tier || r <= R - 1) return Mat.SKY_SMOOTH;   // the shaft, and the tiers' core
+        if (h == 12 || h == 16) return Mat.BRONZE;   // the arch heads
+        double a = Math.atan2(dz, dx);
+        return Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r < 0.6 ? Mat.ASHLAR_TRIM : null;   // pilasters, bays recessed
     }
 
     /** The distant arcade bays that stand: {side (0 north, 1 south, 2 west, 3 east), start}, for the tests. */
