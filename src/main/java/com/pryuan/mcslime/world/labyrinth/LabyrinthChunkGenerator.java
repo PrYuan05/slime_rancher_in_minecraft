@@ -359,14 +359,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     private static void multiblocks(ChunkAccess chunk, int bx, int bz) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         LabyrinthLayout layout = LabyrinthLayout.get();
-        Block warp = McSlimeBlocks.LABYRINTH_WARP_PAD.get();
-        for (LabyrinthLayout.Warp w : layout.warps())
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                int x = w.x() + dx, z = w.z() + dz;
-                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
-                chunk.setBlockState(pos.set(x, w.y(), z), warp.defaultBlockState()
-                        .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
-            }
+        // #93 round 15: the exit gates stand on a flush sill of their ring's stone, no 3 x 3 warp pad
         // the upright brick gate over each portal (#91 round 5), in the same lilac / indigo whatever the zone
         Block light = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
         BlockState lilac = McSlimeBlocks.LABYRINTH_LILAC_BRICK.get().defaultBlockState();

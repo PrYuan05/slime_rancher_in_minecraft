@@ -31,6 +31,7 @@ import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -387,7 +388,7 @@ class LabyrinthLayoutTest {
         for (LabyrinthLayout.Warp w : layout.warps()) {
             assertEquals(want.get(w.name()), w.exit(), w.name());
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), w.name() + " pad");
+                assertNotEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), w.name() + ": no pad (round 15), a flush sill");
             for (int[] c : w.gate()) {
                 Mat m = s.at(c[0], c[1], c[2]);
                 assertTrue(m == Mat.WARP_STONE || m == Mat.WARP_LIGHT, w.name() + " gate cell " + java.util.Arrays.toString(c) + " is " + m);
@@ -497,7 +498,10 @@ class LabyrinthLayoutTest {
             int gap = 0;
             for (int u = -8; u <= 8; u++) if (Integer.valueOf(LabyrinthLayout.Warp.LIGHT).equals(kind.get(u + ",1,0"))) gap++;
             assertTrue(gap >= 5 && gap <= 7, "walk-through gap at your feet: " + gap);
-            for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
+            for (int u = -2; u <= 2; u++) {   // round 15: no pad, a flush sill of the ring's stone across the threshold
+                assertEquals(LabyrinthLayout.Warp.TRIM, kind.get(u + ",0,0"), "sill at " + u);
+                assertNull(kind.get(u + ",0,-1"), "the path's own floor in front at " + u);
+            }
             for (int u : new int[]{-5, 5}) for (int f : new int[]{-1, 2}) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at the foot " + u + "," + f);
         }
     }

@@ -2077,7 +2077,7 @@ public final class LabyrinthLayout {
                 double d = ringDist(u, h);
                 boolean stone = d >= RING_IN && d <= RING_OUT, hole = d < RING_IN;
                 int kind = -1;
-                if (h == 0) kind = stone ? (f == 0 || f == 1 ? TRIM : PLINTH) : -1;   // the floor between is the pad
+                if (h == 0) kind = f == 0 || f == 1 ? (d <= RING_OUT ? TRIM : -1) : stone ? PLINTH : -1;   // round 15: a flush sill of the ring's stone across the threshold (no pad)
                 else if (f < 0 || f > 1) kind = -1;
                 else if (hole) kind = f == 0 ? LIGHT : -1;
                 else if (stone) kind = ringEdge(u, h);
@@ -2113,7 +2113,7 @@ public final class LabyrinthLayout {
         warpList.add(w);
         // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor, under
         // an upright brick gate across its middle row (round 5)
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) block(x + dx, y, z + dz, Mat.WARP);
+        // round 15 (user: 「底盤很突兀 改大小或讓它融入 不要這麼明顯的紫色」): no pad; the threshold is the ring's own stone
         for (int[] c : w.gate()) block(c[0], c[1], c[2], c[3] == Warp.LIGHT || c[3] == Warp.KEY ? Mat.WARP_LIGHT : Mat.WARP_STONE);
     }
 
