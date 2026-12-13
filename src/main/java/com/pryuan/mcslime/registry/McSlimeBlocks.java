@@ -463,6 +463,16 @@ public final class McSlimeBlocks {
             BLOCKS.registerSimpleBlock("labyrinth_cloud",
                     p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
                             .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false));
+    /** Translucent walk-through cloud-sea tones for layered mounds: white tops, grey-blue mist, blue-lilac shade (地形 #94 L6). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCloudBlock> LABYRINTH_CLOUD_WHITE = BLOCKS.registerBlock("labyrinth_cloud_white",
+            p -> new com.pryuan.mcslime.block.LabyrinthCloudBlock(p.mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
+                    .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCloudBlock> LABYRINTH_CLOUD_MIST = BLOCKS.registerBlock("labyrinth_cloud_mist",
+            p -> new com.pryuan.mcslime.block.LabyrinthCloudBlock(p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
+                    .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCloudBlock> LABYRINTH_CLOUD_SHADE = BLOCKS.registerBlock("labyrinth_cloud_shade",
+            p -> new com.pryuan.mcslime.block.LabyrinthCloudBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
+                    .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false)));
 
     // Powderfall glacier rework: the skyline's ice (low-noise SR2 look, see docs/art_spec_v7/terrain/paint_glacier_blocks.py)
     public static final DeferredBlock<Block> GLACIER_SNOW_CAP = BLOCKS.registerSimpleBlock("glacier_snow_cap",
@@ -724,6 +734,39 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
     public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_CREAM_BRICK_WALL = BLOCKS.registerBlock("labyrinth_cream_brick_wall",
             p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    /** Impossible Sky height gradient over labyrinth_cream_brick (ground, grey-blue): dusk -> rose -> blush (the wall pink),
+     *  same brick pattern, chosen by world height with dithered bands (地形 #94 L6). */
+    public static final DeferredBlock<Block> LABYRINTH_DUSK_BRICK = BLOCKS.registerSimpleBlock("labyrinth_dusk_brick",
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_DUSK_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_dusk_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_DUSK_BRICK.get().defaultBlockState(), p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_DUSK_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_dusk_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_DUSK_BRICK_WALL = BLOCKS.registerBlock("labyrinth_dusk_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    public static final DeferredBlock<Block> LABYRINTH_ROSE_BRICK = BLOCKS.registerSimpleBlock("labyrinth_rose_brick",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_ROSE_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_rose_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_ROSE_BRICK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_ROSE_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_rose_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_ROSE_BRICK_WALL = BLOCKS.registerBlock("labyrinth_rose_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    public static final DeferredBlock<Block> LABYRINTH_BLUSH_BRICK = BLOCKS.registerSimpleBlock("labyrinth_blush_brick",
+            p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_BLUSH_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_blush_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_BLUSH_BRICK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_BLUSH_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_blush_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_BLUSH_BRICK_WALL = BLOCKS.registerBlock("labyrinth_blush_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).forceSolidOn()));
+    /** Impossible Sky path decks and plazas: large grey-blue paving slabs, connected + random (地形 #94 L6). */
+    public static final DeferredBlock<Block> LABYRINTH_SKY_PAVING = BLOCKS.registerSimpleBlock("labyrinth_sky_paving",
+            p -> p.mapColor(MapColor.TERRACOTTA_CYAN).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_SKY_PAVING_STAIRS = BLOCKS.registerBlock("labyrinth_sky_paving_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_SKY_PAVING.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_CYAN).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_SKY_PAVING_SLAB = BLOCKS.registerBlock("labyrinth_sky_paving_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_CYAN).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)));
     /** Impossible Sky (L6) cream-pink stone, SR2-like smooth ashlar: docs/art_spec_v7/labyrinth_l6/paint_sky_stone.py. */
     public static final DeferredBlock<Block> LABYRINTH_SKY_ASHLAR = BLOCKS.registerSimpleBlock("labyrinth_sky_ashlar",
             p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
@@ -840,6 +883,11 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
     public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_LILAC_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_lilac_moss_carpet",
             p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
+    /** Impossible Sky teal moss for the path edges, SR2's teal-blue grass (地形 #94 L6). */
+    public static final DeferredBlock<Block> LABYRINTH_TEAL_MOSS = BLOCKS.registerSimpleBlock("labyrinth_teal_moss",
+            p -> p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_TEAL_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_teal_moss_carpet",
+            p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
 
     private McSlimeBlocks() {}
 }

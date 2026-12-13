@@ -1,0 +1,7 @@
+{
+  "parent": "mcslime:block/ctm/tile4_2",
+  "textures": {
+    "all": "mcslime:block/labyrinth_cloud_white_ctm"
+  },
+  "render_type": "minecraft:translucent"
+}

@@ -2034,20 +2034,23 @@ public final class LabyrinthLayout {
          * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
          */
         public java.util.List<int[]> gate() {
-            // #93 round 11 (coordinator, after SR2 014: a free-standing open ring, no box, no roof): two indigo pillars
-            // 2 wide and 6 tall (u = +-2, +-3) with the 3-wide door of light between them (3 x 5 over the 3 x 3 pad), a
-            // round head over the gap (an upside-down stair rounding each upper corner of the opening, a glowing keystone
-            // over its middle, stairs rounding the outer shoulders), on a 7 x 3 plinth of the zone's floor stone. One
-            // course thick: you see past it on both sides. INNER_POS faces +u (the stair's full side toward +u).
+            // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」,
+            // after SR2 014's background stone ring), made chunky and round in round 13 (coordinator: "reads like a thin
+            // wire frame ... pointed"): a pure stone ring 2 wide on its face and 2 deep (f = 0, 1) round an empty doorway
+            // 3 wide and 5 tall with a one-cell crown (u = 0, h6). Pillars u = +-2..3 up to h5; the head is a stepped
+            // semicircle, 7 / 5 / 3 wide at h6 / h7 / h8 with a stair on each end, and upside-down stairs round the
+            // doorway's top corners (h6, u = +-1). Square feet: a 3 x 4 plinth of the zone's floor stone under each pillar.
+            // The doorway (LIGHT, at f = 0 only) is a see-through veil that glows and sparkles; walking through it warps.
             java.util.List<int[]> out = new ArrayList<>();
-            for (int f = -1; f <= 1; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 7; h++) {
+            for (int f = -1; f <= 2; f++) for (int u = -4; u <= 4; u++) for (int h = 0; h <= 8; h++) {
                 int a = Math.abs(u), kind = -1;
-                if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the pad is the floor between the pillars
-                else if (f != 0) kind = -1;
-                else if (a >= 2 && h <= 5) kind = TRIM;                        // the pillars
-                else if (a <= 1 && h <= 5) kind = LIGHT;                       // the door of light
-                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : KEY;
+                if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the feet; the pad is the floor between
+                else if (f < 0 || f > 1 || a >= 4) kind = -1;
+                else if (h <= 5) kind = a >= 2 ? TRIM : f == 0 ? LIGHT : -1;  // pillars, doorway
+                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM
+                        : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : f == 0 ? LIGHT : -1;
                 else if (h == 7) kind = a == 2 ? (u < 0 ? STEP_POS : STEP_NEG) : a <= 1 ? TRIM : -1;
+                else kind = a == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 0 ? TRIM : -1;
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
@@ -2350,7 +2353,7 @@ public final class LabyrinthLayout {
         // round 10: every big cave gets one wide sheet from the roof as well (the wall stretches give 3-wide ones)
         if (cave) roofFalls(m, sc, keep, Mat.LAVA, Mat.FALL_LAVA, 1, 10);
         // the rock glows: shroomlight veins in the walls, more in the floor (SR2's lava zone is bright orange-pink)
-        glowWalls(m, sc, keep, Mat.SHROOMLIGHT, corridor ? 0.30 : 0.26, 0.035, 401);
+        glowWalls(m, sc, keep, Mat.SHROOMLIGHT, corridor ? 0.42 : 0.38, 0.06, 401);   // round 12: no dark corners
         // round 11 ("still mostly purple"): every face of cave rock within 3 of lava is warm stone (and glowing magma
         // right at it), and the cave roofs carry clusters of shroomlight
         for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) {
@@ -2375,7 +2378,7 @@ public final class LabyrinthLayout {
             if (fl == Integer.MIN_VALUE) continue;
             int r = fl + 6;
             while (r < m.y1() && sc.at(x, r, z) == null) r++;
-            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 3.0, z / 3.0, 427) > 0.68) put(x, r, z, Mat.SHROOMLIGHT);
+            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 3.0, z / 3.0, 427) > 0.58) put(x, r, z, Mat.SHROOMLIGHT);
         }
         int count = 0;
         for (int x = m.x0() + 2; x <= m.x1() - 2; x++) for (int z = m.z0() + 2; z <= m.z1() - 2; z++) {
@@ -2402,7 +2405,7 @@ public final class LabyrinthLayout {
             if (!nearWall(sc, x, y, z, 2) || lavaD <= 2) continue;
             double g = hash(x, 407, z);
             // crystal clusters every so often by the walls; ember plant beds (red roots, spike flowers, fungus) in clumps
-            if (g < 0.006 && count < (cave ? 8 : 4) && hash(x >> 3, 409, z >> 3) < 0.6) { crystals(sc, x, y, z, 411); count++; }
+            if (g < 0.004 && count < (cave ? 4 : 2) && hash(x >> 3, 409, z >> 3) < 0.6) { crystals(sc, x, y, z, 411); count++; }   // violet accents (SR2 048)
             else if (noise2(x / 4.0, z / 4.0, 413) > 0.68 && sc.at(x, y + 1, z) == null) {
                 double k = hash(x, 415, z);
                 put(x, y + 1, z, k < 0.45 ? Mat.EMBER_SHRUB : k < 0.8 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
@@ -2647,20 +2650,8 @@ public final class LabyrinthLayout {
                 else if (hash(x, 483, z) < 0.3) put(x, F + 2, z, Mat.FLAME_GRASS);
             }
         }
-        // round 11 (SR2 039, "the beam floats"): the Prismacore's pedestal, a ring of pale stone with green-lit
-        // corners round the centre, and the green beam rising from it to the hanging lamp. The centre (PRISMACORE) stays
-        // standable with three clear (the finale's landing point, and the step down from the ring), so the beam's
-        // froglight core starts at F + 4 and its lime glass arms at F + 5, clear of anyone standing on the ring
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            if ((dx != 0 || dz != 0) && sc.at(CX + dx, F + 1, CZ + dz) == null)
-                put(CX + dx, F + 1, CZ + dz, Math.abs(dx) + Math.abs(dz) == 2 ? Mat.LIGHT_GREEN : Mat.PALE);
-        int roof = F + 4;
-        while (roof < F + 60 && sc.at(CX, roof, CZ) == null) roof++;
-        if (roof < F + 60) for (int y = F + 4; y < roof; y++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            if (sc.at(CX + dx, y, CZ + dz) != null || Math.abs(dx) + Math.abs(dz) == 2) continue;
-            if (dx == 0 && dz == 0) put(CX, y, CZ, Mat.LIGHT_GREEN);
-            else if (y >= F + 5) put(CX + dx, y, CZ + dz, Mat.GLASS_LIME);
-        }
+        // round 12 (user: 「核心的綠光柱是gigi的投影不是什麼台座的東西」): SR2 039's green light is Gigi's hologram in the
+        // cutscene, not the room, so no beam and no pedestal; the glowing floor ring and the coral planters stay
         // ivy up the hall's wall, in clumps between the doors and niches
         for (int x = CX - 24; x <= CX + 24; x++) for (int z = CZ - 24; z <= CZ + 24; z++) {
             double r = Math.hypot(x - CX, z - CZ);
