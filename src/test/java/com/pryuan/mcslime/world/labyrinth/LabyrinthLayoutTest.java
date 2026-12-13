@@ -31,6 +31,7 @@ import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -243,7 +244,8 @@ class LabyrinthLayoutTest {
             for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
             assertTrue(n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0) < 0.3 * rock, "the light rock should stay patches");
             int pool = n.getOrDefault(lavaCave ? Mat.LAVA : Mat.WATER, 0);
-            int glow = n.getOrDefault(Mat.GLOW_F, 0) + n.getOrDefault(Mat.GLOW_C, 0);
+            // the Lava cave's glow is warm shroomlight in the rock (round 12), never green lichen (SR2 footage review)
+            int glow = lavaCave ? Math.min(n.getOrDefault(Mat.SHROOMLIGHT, 0), 100) : n.getOrDefault(Mat.GLOW_F, 0) + n.getOrDefault(Mat.GLOW_C, 0);
             System.out.println("[labyrinth] arrival cave at " + e[0] + "," + e[2] + ": " + n);
             assertTrue(rock > 3000, "arrival cave should be rock: " + rock);
             assertTrue(pool > 20, "arrival cave needs its pools: " + pool);
@@ -387,7 +389,7 @@ class LabyrinthLayoutTest {
         for (LabyrinthLayout.Warp w : layout.warps()) {
             assertEquals(want.get(w.name()), w.exit(), w.name());
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                assertEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), w.name() + " pad");
+                assertNotEquals(Mat.WARP, s.at(w.x() + dx, w.y(), w.z() + dz), w.name() + ": no pad (round 15), a flush sill");
             for (int[] c : w.gate()) {
                 Mat m = s.at(c[0], c[1], c[2]);
                 assertTrue(m == Mat.WARP_STONE || m == Mat.WARP_LIGHT, w.name() + " gate cell " + java.util.Arrays.toString(c) + " is " + m);
@@ -461,8 +463,12 @@ class LabyrinthLayoutTest {
 
     @Test
     void warpGateIsAnOpenRingAsWideAsItsPad() {
-        // #93 round 13: a chunky round stone ring, 2 wide on its face and 2 deep, round an empty 3 x 5 doorway (plus a
-        // one-cell crown) whose veil is one course at f = 0; square 3 x 4 feet; open beside and over the stepped head
+        // #93 round 14 (user: 「圓環不夠圓 在大一點」): a full stone O 13 across, 2 thick, 2 deep, its centre 4 over the
+        // floor so its foot sinks into the floor; the round hole is the doorway (the veil, f = 0 only); stairs smooth the
+        // curve's diagonals; a plinth of floor stone before and behind its foot
+        double R = LabyrinthLayout.Warp.RING_OUT, r = LabyrinthLayout.Warp.RING_IN;
+        int cy = LabyrinthLayout.Warp.RING_CY;
+        assertTrue(R >= 6 && R - r >= 2 - 1e-9, "a big ring, 2 thick");
         for (boolean ns : new boolean[]{true, false}) {
             LabyrinthLayout.Warp w = new LabyrinthLayout.Warp("t", 0, 0, 0, 9, 0, 9, ns, "t");
             java.util.Map<String, Integer> kind = new java.util.HashMap<>();
@@ -470,25 +476,51 @@ class LabyrinthLayoutTest {
                 kind.put(c[4] + "," + c[5] + "," + c[6], c[3]);
                 assertEquals(c[6], ns ? c[2] : c[0], "f runs through the door");
                 assertEquals(c[4], ns ? c[0] : c[2], "u runs across the door");
-                if (c[5] >= 1) assertTrue(c[6] == 0 || c[6] == 1, "two courses deep above the feet: " + java.util.Arrays.toString(c));
-                if (c[3] == LabyrinthLayout.Warp.LIGHT) assertEquals(0, c[6], "the veil is one course");
+                if (c[5] >= 1) assertTrue(c[6] == 0 || c[6] == 1, "two courses deep above the floor: " + java.util.Arrays.toString(c));
+                if (c[3] == LabyrinthLayout.Warp.LIGHT) {
+                    assertEquals(0, c[6], "the veil is one course");
+                    assertTrue(LabyrinthLayout.Warp.inHole(c[4], c[5]), "veil only in the hole " + java.util.Arrays.toString(c));
+                }
             }
-            for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++) {
-                assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "doorway veil fills 3 x 5 at " + u + "," + h);
-                assertNull(kind.get(u + "," + h + ",1"), "the doorway is empty behind its veil at " + u + "," + h);
+            int stairs = 0, top = 0, wide = 0;
+            for (int f = 0; f <= 1; f++) for (int u = -8; u <= 8; u++) for (int h = 1; h <= 12; h++) {
+                double d = Math.hypot(u, h - cy);
+                Integer k = kind.get(u + "," + h + "," + f);
+                if (d < r) assertEquals(f == 0 ? Integer.valueOf(LabyrinthLayout.Warp.LIGHT) : null, k, "the hole at " + u + "," + h + "," + f);
+                else if (d <= R) {
+                    assertNotNull(k, "ring at " + u + "," + h + "," + f);
+                    if (k != LabyrinthLayout.Warp.TRIM) stairs++;
+                    top = Math.max(top, h); wide = Math.max(wide, Math.abs(u));
+                } else assertNull(k, "outside the ring at " + u + "," + h + "," + f);
             }
-            assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get("0,6,0"), "the doorway's crown");
-            for (int f = 0; f <= 1; f++) {
-                for (int u : new int[]{-3, -2, 2, 3}) for (int h = 1; h <= 5; h++)
-                    assertEquals(LabyrinthLayout.Warp.TRIM, kind.get(u + "," + h + "," + f), "pillar 2 wide, 2 deep at " + u + "," + h + "," + f);
-                for (int h = 7; h <= 8; h++) assertEquals(LabyrinthLayout.Warp.TRIM, kind.get("0," + h + "," + f), "head 2 thick at the top, h" + h);
-                for (int u : new int[]{-1, 1}) assertTrue(kind.get(u + ",6," + f) == LabyrinthLayout.Warp.INNER_NEG || kind.get(u + ",6," + f) == LabyrinthLayout.Warp.INNER_POS, "rounded inner corner");
-                for (int u : new int[]{-3, 3}) assertNull(kind.get(u + ",7," + f), "round shoulder at " + u);
-                for (int u : new int[]{-2, 2}) assertNull(kind.get(u + ",8," + f), "round shoulder at " + u);
+            assertTrue(stairs >= 16, "stairs smooth the curve: " + stairs);
+            assertEquals(10, top, "the ring stands 11 tall from the floor block");
+            assertEquals(6, wide, "the ring is 13 across");
+            int gap = 0;
+            for (int u = -8; u <= 8; u++) if (Integer.valueOf(LabyrinthLayout.Warp.LIGHT).equals(kind.get(u + ",1,0"))) gap++;
+            assertTrue(gap >= 5 && gap <= 7, "walk-through gap at your feet: " + gap);
+            for (int u = -2; u <= 2; u++) {   // round 15: no pad, a flush sill of the ring's stone across the threshold
+                assertEquals(LabyrinthLayout.Warp.TRIM, kind.get(u + ",0,0"), "sill at " + u);
+                assertNull(kind.get(u + ",0,-1"), "the path's own floor in front at " + u);
             }
-            for (int u : new int[]{-4, -3, -2, 2, 3, 4}) for (int f = -1; f <= 2; f++)
-                assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "square foot at " + u + "," + f);
-            for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
+            for (int u : new int[]{-5, 5}) for (int f : new int[]{-1, 2}) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at the foot " + u + "," + f);
+        }
+    }
+
+    @Test
+    void exitGateRingsStandFree() {
+        // round 14: every gate site has room for the ring: open air just outside it, before and behind and over it
+        for (LabyrinthLayout.Warp w : layout.warps()) {
+            int bad = 0; String first = null;
+            for (int f = -2; f <= 3; f++) for (int u = -8; u <= 8; u++) for (int h = 1; h <= 11; h++) {
+                double d = Math.hypot(u, h - LabyrinthLayout.Warp.RING_CY);
+                boolean around = (f < 0 || f > 1) ? d <= LabyrinthLayout.Warp.RING_OUT + 0.5 : d > LabyrinthLayout.Warp.RING_OUT && d <= LabyrinthLayout.Warp.RING_OUT + 1.5;
+                if (!around) continue;
+                int x = w.x() + (w.opensNorthSouth() ? u : f), z = w.z() + (w.opensNorthSouth() ? f : u);
+                Mat m = s.at(x, w.y() + h, z);
+                if (m != null && !pass(m)) { bad++; if (first == null) first = u + "," + h + "," + f + "=" + m; }
+            }
+            assertTrue(bad <= 4, w.name() + ": ring crowded by " + bad + " solid cells, first " + first);
         }
     }
 
@@ -593,6 +625,129 @@ class LabyrinthLayoutTest {
         return null;
     }
 
+    /**
+     * #103 (user: 「請你讓各區的蘚苔方塊上面可以稍微放一些植物 然後在大區一點」): the moss zones keep at least a sixth of
+     * their open moss tops planted, every plant on moss stands on a whole moss block with open air over it, and the
+     * Waterworks' and the Terrarium's moss (blocks and carpets) covers well over a thousand cells (it was 1142 before).
+     */
+    @Test
+    void mossCarriesPlants() {
+        Map<LabyrinthZone, int[]> c = new EnumMap<>(LabyrinthZone.class);
+        Set<Long> done = new HashSet<>();
+        List<String> bad = new ArrayList<>();
+        for (Module m : layout.modules()) {
+            if (m.zone() == LabyrinthZone.SKY) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++)
+                for (int y = Math.max(2, m.y0()); y <= Math.min(LabyrinthLayout.HEIGHT - 4, m.y1()); y++) {
+                    Mat a = s.at(x, y, z);
+                    if (a != Mat.MOSS && a != Mat.MOSS_CARPET || !done.add(((long) x << 40) ^ ((long) z << 16) ^ y)) continue;
+                    LabyrinthZone zn = LabyrinthZone.at(x, z);
+                    if (zn == LabyrinthZone.SKY) continue;
+                    int[] v = c.computeIfAbsent(zn, k -> new int[3]);
+                    Mat up = s.at(x, y + 1, z);
+                    if (a == Mat.MOSS_CARPET) { v[0]++; continue; }
+                    if (up != null && up.supports()) continue;
+                    v[0]++;
+                    v[1]++;
+                    if (up == null) continue;
+                    v[2]++;
+                    Mat over = s.at(x, y + 2, z);
+                    if (over != null && over.supports() && bad.size() < 10) bad.add(zn + " " + up + " at " + x + "," + (y + 1) + "," + z + " under " + over);
+                }
+        }
+        c.forEach((zn, v) -> System.out.println("[LabMoss] " + zn + " moss " + v[0] + ", open moss tops " + v[1] + ", planted " + v[2]));
+        assertTrue(bad.isEmpty(), "plants on moss with no air over them: " + bad);
+        for (LabyrinthZone zn : new LabyrinthZone[]{LabyrinthZone.WATER, LabyrinthZone.TERRARIUM}) {
+            int[] v = c.get(zn);
+            assertNotNull(v, zn + " has no moss");
+            assertTrue(v[2] * 100 >= v[1] * 15, zn + ": only " + v[2] + " of " + v[1] + " open moss tops carry a plant");
+        }
+        // the Terrarium's moss (723 cells before) grows at the beds and wall feet but stays out of the plaza
+        // (terrariumAndCoreCentresClean); the Waterworks' keeps only its dry moss (waterworksMossStaysDry)
+        assertTrue(c.get(LabyrinthZone.TERRARIUM)[0] >= 750, "the moss did not grow");
+    }
+
+    /** Runs {@code cell} once over every cell of every module's box (2 around) in {@code zone}. */
+    private static void eachCell(LabyrinthZone zone, java.util.function.Consumer<int[]> cell) {
+        Set<Long> done = new HashSet<>();
+        for (Module m : layout.modules())
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                if (LabyrinthZone.at(x, z) != zone) continue;
+                for (int y = Math.max(1, m.y0() - 2); y <= Math.min(LabyrinthLayout.HEIGHT - 3, m.y1() + 2); y++)
+                    if (done.add(((long) x << 40) ^ ((long) z << 16) ^ y)) cell.accept(new int[]{x, y, z});
+            }
+    }
+
+    /** [LabGreen] SR2 footage review: the Lava Depths show no green at all (no moss, grass, ferns, leaves, vines). */
+    @Test
+    void lavaHasNoGreen() {
+        Map<Mat, Integer> green = new TreeMap<>();
+        eachCell(LabyrinthZone.LAVA, c -> {
+            Mat m = s.at(c[0], c[1], c[2]);
+            if (m != null && LabyrinthLayout.lavaForbidden(m)) green.merge(m, 1, Integer::sum);
+        });
+        System.out.println("[LabGreen] LAVA " + green);
+        assertTrue(green.isEmpty(), "green in the Lava Depths: " + green);
+    }
+
+    /** [LabWetMoss] SR2 footage review: the Waterworks' lilac moss grows only on dry ground, never by water or the tubes. */
+    @Test
+    void waterworksMossStaysDry() {
+        int[] n = new int[2];
+        List<String> wet = new ArrayList<>();
+        eachCell(LabyrinthZone.WATER, c -> {
+            Mat m = s.at(c[0], c[1], c[2]);
+            if (m != Mat.MOSS && m != Mat.MOSS_CARPET) return;
+            if (LabyrinthLayout.nearWater(s, c[0], c[1], c[2])) { n[0]++; if (wet.size() < 8) wet.add(m + " " + c[0] + "," + c[1] + "," + c[2]); }
+            else n[1]++;
+        });
+        System.out.println("[LabWetMoss] WATER wet " + n[0] + ", dry " + n[1]);
+        assertEquals(0, n[0], "moss by the water: " + wet);
+        assertTrue(n[1] >= 300, "the dry moss went too: " + n[1]);
+    }
+
+    /** [LabCurb] SR2 footage review: Dream Land's grass beds end at a stone curb; no tuft or flower on a path. */
+    @Test
+    void dreamPathsHaveCurbs() {
+        int[] n = new int[2];
+        List<String> bad = new ArrayList<>();
+        eachCell(LabyrinthZone.DREAM, c -> {
+            int x = c[0], y = c[1], z = c[2];
+            Mat m = s.at(x, y, z), up = s.at(x, y + 1, z);
+            if (LabyrinthLayout.paving(m) && up != null && LabyrinthLayout.bedPlant(up)) { n[0]++; if (bad.size() < 8) bad.add(up + " on path " + x + "," + y + "," + z); }
+            if (m != Mat.RAINBOW_GRASS || up != null && up.supports()) return;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Mat b = s.at(x + d[0], y, z + d[1]), b1 = s.at(x + d[0], y + 1, z + d[1]), b2 = s.at(x + d[0], y + 2, z + d[1]);
+                if (LabyrinthLayout.pathStone(b) && (b1 == null || !b1.supports()) && b2 == null) {
+                    n[1]++; if (bad.size() < 8) bad.add("grass meets path at " + x + "," + y + "," + z); break;
+                }
+            }
+        });
+        System.out.println("[LabCurb] DREAM plants on paths " + n[0] + ", grass without a curb " + n[1]);
+        assertEquals(0, n[0] + n[1], String.valueOf(bad));
+    }
+
+    /** [LabClean] SR2 footage review: the Terrarium's plaza and the Core's aisle are clean paving (plants in planters). */
+    @Test
+    void terrariumAndCoreCentresClean() {
+        for (LabyrinthZone zn : new LabyrinthZone[]{LabyrinthZone.TERRARIUM, LabyrinthZone.CORE}) {
+            int[] n = new int[2];
+            List<String> bad = new ArrayList<>();
+            eachCell(zn, c -> {
+                int x = c[0], y = c[1], z = c[2];
+                if (!LabyrinthLayout.openPaving(s, x, y, z)) return;
+                n[1]++;
+                Mat up = s.at(x, y + 1, z);
+                if (up == null || !(up.plant() || LabyrinthLayout.bedPlant(up) || up == Mat.MOSS_CARPET)) return;
+                if (zn == LabyrinthZone.TERRARIUM && LabyrinthLayout.wallFoot(s, x, y, z)) return;
+                n[0]++;
+                if (bad.size() < 8) bad.add(up + " at " + x + "," + (y + 1) + "," + z);
+            });
+            System.out.println("[LabClean] " + zn + " plants on open paving " + n[0] + " of " + n[1]);
+            assertEquals(0, n[0], zn + ": " + bad);
+        }
+    }
+
     /** [LabFloat]: no plant in any zone hangs in the air (round 8 audit target: 0 per zone). */
     @Test
     void noPlantFloats() {
@@ -615,7 +770,6 @@ class LabyrinthLayoutTest {
             System.out.println("[LabFloat] " + zn + " " + floating.getOrDefault(zn, 0) + " of " + plants.getOrDefault(zn, 0) + " plants");
         examples.forEach(e -> System.out.println("[LabFloat] e.g. " + e));
         for (LabyrinthZone zn : LabyrinthZone.values()) {
-            if (zn == LabyrinthZone.SKY) continue;   // the Impossible Sky is the terrain session's (PR #94)
             assertEquals(0, floating.getOrDefault(zn, 0), "[LabFloat] floating plants in " + zn + ": " + examples);
         }
     }
@@ -632,7 +786,7 @@ class LabyrinthLayoutTest {
             for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
                 Mat mat = s.at(x, y, z);
                 if (mat == null) continue;
-                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT || mat == Mat.WARP_STONE) {   // warp gates are brick too
+                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.PAVE || mat == Mat.PAVE_ALT || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT || mat == Mat.WARP_STONE) {   // warp gates are brick too
                     // exposed stone faces only, as the eye sees them
                     if (s.at(x, y + 1, z) == null) stone.merge(m.zone(), 1, Integer::sum);
                     continue;
@@ -788,7 +942,7 @@ class LabyrinthLayoutTest {
         List<Mech> sundial = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR).toList();
         assertTrue(sundial.size() >= 13, "shadow door cells: " + sundial.size());
         for (Mech m : sundial) {
-            assertEquals(LabyrinthLayout.DREAM_SUNDIAL, m.id());
+            assertTrue(m.id().equals(LabyrinthLayout.DREAM_SUNDIAL) || LabyrinthLayout.SKY_SUNDIALS.contains(m.id()), "shadow door " + m.id());
             assertTrue(m.count() >= 10 && m.count() <= 60, "a shadow door costs 10-60 plorts (spec 3)");
             assertNull(s.at(m.x(), m.y(), m.z()), "doorway block sits in terrain");
         }
@@ -811,13 +965,35 @@ class LabyrinthLayoutTest {
 
     // ------------------------------------------------------------------ cloud sea, sky colours, arch gates
 
+    /**
+     * Round 9 (user: 不可能天空牆面或是拱門還在用舊的材質): everything the Impossible Sky places is either one of its
+     * stone Mats (each mapped to the Sky's own stone by the generator, checked by the sky_walls_use_sky_stone
+     * GameTest) or plainly not wall or arch stone; no calcite or quartz is left in its walls and arches.
+     */
+    @Test
+    void theSkyBuildsOnlyInItsOwnStone() {
+        java.util.Set<Mat> stray = new java.util.TreeSet<>(), seen = new java.util.TreeSet<>();
+        for (int x = -280; x <= 300; x += 2) for (int z = -280; z <= 300; z += 2) {
+            if (LabyrinthZone.at(x, z) != LabyrinthZone.SKY) continue;
+            for (int y = 26; y < 160; y++) {
+                Mat m = s.at(x, y, z);
+                if (m == null) continue;
+                seen.add(m);
+                if (!LabyrinthLayout.skyStone(m) && !LabyrinthLayout.skyNotStone(m)) stray.add(m);
+            }
+        }
+        assertTrue(stray.isEmpty(), "Sky blocks neither its stone nor plainly something else: " + stray);
+        assertTrue(seen.contains(Mat.PATH_STONE) && seen.contains(Mat.ASHLAR) && seen.contains(Mat.KEYSTONE), "the sample missed the Sky's walls: " + seen);
+    }
+
     @Test
     void theCloudSeaLiesBetweenY26And30AndNeverCatchesAFall() {
         for (int x = -480; x <= 440; x += 37) for (int z = -350; z <= 480; z += 41) {
             for (int y = 0; y < 34; y++) {
                 Mat m = s.at(x, y, z);
                 if (m == Mat.CLOUD) {
-                    assertTrue(y >= 26 && y <= 30, "cloud outside Y26-30 at " + y);
+                    // round 9: the sea itself Y26-30 with puffy mounds over it to Y35 (clouds never catch a fall)
+                    assertTrue(y >= 26 && y <= LabyrinthLayout.CLOUD_MOUND_MAX, "cloud outside Y26-35 at " + y);
                     continue;
                 }
                 if (Math.hypot(x - LabyrinthLayout.CX, z - LabyrinthLayout.CZ) < 37) continue;   // the core's keel hangs into the clouds
@@ -858,6 +1034,187 @@ class LabyrinthLayoutTest {
         assertTrue(layout.bridgeGates().size() >= 6, "gates: " + layout.bridgeGates().size());
         for (LabyrinthLayout.BridgeGate g : layout.bridgeGates())
             assertTrue(standable(g.x(), g.y(), g.z(), false), "a gate must stand on its bridge deck " + g);
+    }
+
+    // ------------------------------------------------------------------ L6: the Impossible Sky's landmarks
+
+    @Test
+    void theTwinGordoSitsOnItsHiddenReturnPad() {
+        int[] c = LabyrinthLayout.TWIN_PAD;
+        List<Mech> pads = layout.mechs().stream().filter(m -> m.kind() == MechKind.RETURN_PAD).toList();
+        assertEquals(9, pads.size(), "one 3 x 3 return pad");
+        Set<String> cells = new HashSet<>();
+        for (Mech m : pads) {
+            assertEquals(LabyrinthLayout.TWIN_RETURN_FLAG, m.id(), "the pad opens with the Gordo's link");
+            assertEquals(c[1] - 1, m.y(), "the pad lies hidden one under the floor");
+            assertTrue(Math.abs(m.x() - c[0]) <= 1 && Math.abs(m.z() - c[2]) <= 1, "pad cell off the dais: " + m);
+            assertTrue(m.data().equals((m.x() - c[0]) + "," + (m.z() - c[2]) + "|" + LabyrinthLayout.TWIN_RETURN_PAD), m.data());
+            assertNotNull(s.at(m.x(), m.y() + 1, m.z()), "dais stone over the pad");
+            assertTrue(m.x() >> 4 == c[0] >> 4 && m.z() >> 4 == c[2] >> 4, "the 3 x 3 stays in one chunk");
+            cells.add(m.x() + "," + m.z());
+        }
+        assertEquals(9, cells.size());
+        List<Mech> gordo = layout.mechs().stream().filter(m -> m.kind() == MechKind.GORDO).toList();
+        assertEquals(1, gordo.size());
+        Mech g = gordo.get(0);
+        assertEquals("twin", g.data());
+        assertEquals(LabyrinthLayout.TWIN_RETURN_FLAG, g.id());
+        assertTrue(g.x() == c[0] && g.y() == c[1] + 1 && g.z() == c[2], "the Gordo sits on the middle of the dais");
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = 1; dy <= 4; dy++)
+            assertTrue(pass(s.at(c[0] + dx, c[1] + dy, c[2] + dz)), "room for the Gordo and the risen pad");
+        assertTrue(reached(reachLava, new int[]{c[0], c[1] + 1, c[2] - 4}), "the Twin island is not on the network");
+        assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(c[0], c[2]));
+    }
+
+    @Test
+    void theAvenueToTheCoreHasTheThreeLabyrinthSlimesStatues() {
+        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()).toList();
+        assertEquals(List.of("hyper", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
+        for (Mech m : deco) {
+            assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));
+            assertNotNull(s.at(m.x(), m.y() - 1, m.z()), "statue pedestal");
+            assertNull(s.at(m.x(), m.y(), m.z()), "statue cell is free for the block");
+            // the statue stands on a 3 x 3 plinth: walk up to the plinth's front
+            assertTrue(reached(reachLava, new int[]{m.x() + 2 * m.facing().dx, m.y() - 1, m.z() + 2 * m.facing().dz}), "cannot walk up to statue " + m);
+            assertEquals(String.valueOf(LabyrinthLayout.AVENUE_STATUE_SCALE), m.data().split("\\|", -1)[3], "avenue statues are drawn big");
+        }
+        List<Mech> sky = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(LabyrinthLayout.SKY_SUNDIAL)).toList();
+        assertEquals(28, sky.size(), "the sun-and-moon door fills a 5 x 6 round-topped doorway");
+        // every Sky door shows the SR2 door picture: one cell each, no part twice in a door
+        for (String id : LabyrinthLayout.SKY_SUNDIALS) {
+            List<String> parts = layout.mechs().stream().filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && m.id().equals(id)).map(Mech::data).toList();
+            assertEquals(28, parts.size(), id);
+            assertEquals(28, Set.copyOf(parts).size(), id + " shows a cell twice");
+            assertTrue(parts.stream().allMatch(d -> d.startsWith("sr2:")), id);
+        }
+        // spec 3: four Shadow doors in the Sky, 10-60 plorts each, every one guarding treasure reached only through it
+        assertEquals(Set.copyOf(LabyrinthLayout.SKY_SUNDIALS), layout.mechs().stream()
+                .filter(m -> m.kind() == MechKind.SUNDIAL_DOOR && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).map(Mech::id).collect(java.util.stream.Collectors.toSet()));
+        Set<Long> closed = walk(LabyrinthLayout.SKY_PLAZA, true);
+        for (String vault : List.of("sky_shadow_vault", "sky_vault_east", "sky_vault_south", "sky_vault_west")) {
+            Module md = layout.modules().stream().filter(x -> x.name().equals(vault)).findFirst().orElseThrow();
+            List<Mech> pods = layout.mechs().stream().filter(m -> m.kind() == MechKind.TREASURE_POD
+                    && m.x() >= md.x0() && m.x() <= md.x1() && m.z() >= md.z0() && m.z() <= md.z1()).toList();
+            assertTrue(pods.size() >= 2, vault + " pods: " + pods.size());
+            for (Mech pod : pods) {
+                int[] front = {pod.x() + pod.facing().dx, pod.y(), pod.z() + pod.facing().dz};
+                assertTrue(reached(reachLava, front), "cannot reach vault pod " + pod);
+                assertFalse(reached(closed, front), "vault pod reachable without its Shadow door " + pod);
+            }
+        }
+        int[] l = LabyrinthLayout.PORTAL_LANDING;
+        assertTrue(reached(reachLava, new int[]{l[0], l[1] + 1, l[2]}), "the Grey Labyrinth Portal's landing is not on the network");
+    }
+
+    /** LOOK_SPEC 0: the Impossible Sky is closed in by its ring wall, opened only where a walkway runs through. */
+    @Test
+    void theSkyIsWalledIn() {
+        int openings = 0;
+        for (int side = 0; side < 4; side++) {
+            boolean alongX = side < 2;
+            int fixed = side == 0 ? LabyrinthLayout.WALL_N : side == 1 ? LabyrinthLayout.WALL_S : side == 2 ? LabyrinthLayout.WALL_W : LabyrinthLayout.WALL_E;
+            int a0 = alongX ? LabyrinthLayout.WALL_W : LabyrinthLayout.WALL_N, a1 = alongX ? LabyrinthLayout.WALL_E : LabyrinthLayout.WALL_S;
+            boolean wasOpen = false;
+            for (int t = a0; t <= a1; t++) {
+                int x = alongX ? t : fixed, z = alongX ? fixed : t;
+                assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP, z), "the wall's top course is broken at " + x + "," + z);
+                assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP - 12, z), "the wall is open high up at " + x + "," + z);
+                // an opening: air a person can walk through at some height of the walkway band
+                boolean open = false;
+                for (int y = 60; y <= 112 && !open; y++)
+                    open = s.at(x, y, z) != null && s.at(x, y + 1, z) == null && s.at(x, y + 2, z) == null;
+                if (open && !wasOpen) openings++;
+                wasOpen = open;
+            }
+        }
+        assertTrue(openings >= 4, "the wall should open where the bridges to the other zones run through: " + openings + " " + layout.wallOpenings);
+        assertTrue(openings <= 12, "the wall has gaps nothing runs through: " + openings);
+    }
+
+    /**
+     * NIGHT_PLAN A1-A6 (round 4): the ring wall tops out in a cornice (no merlons), its inner face is a two-tier
+     * round-arch arcade (at least 4 arches every 32 blocks), every window the same profile under curved arch stones
+     * (round 6), its copper bands lie at
+     * least 10 apart; dark pillars of three heights or more rise from the cloud sea, giant arcades stand out in the
+     * open sky on at least two sides, and the Sky's bridges carry low walls, mossy boulders and grass patches.
+     */
+    @Test
+    void theSkyWallAndPathsFollowTheNightPlan() {
+        int z2 = LabyrinthLayout.WALL_N + 1, z1 = LabyrinthLayout.WALL_N, top = LabyrinthLayout.WALL_TOP;
+        int open = 0, blind = 0, upper = 0, merlons = 0, run = 0;
+        for (int x = LabyrinthLayout.WALL_W; x <= LabyrinthLayout.WALL_E + 1; x++) {
+            boolean solid = x <= LabyrinthLayout.WALL_E && s.at(x, top + 1, z2) != null;
+            if (!solid && run == 1) merlons++;
+            run = solid ? run + 1 : 0;
+            if (x > LabyrinthLayout.WALL_E || Math.floorMod(x, LabyrinthLayout.BAY) != 4) continue;
+            Mat low = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z2), back = s.at(x, LabyrinthLayout.ARCADE_LOW + 2, z1);
+            if (low == null && back == Mat.SKY_SMOOTH) {
+                open++;
+                // round, not square: 5 straight rows, then curved arch stones in the top row's corners (its middle
+                // open), then a keystone over the crown
+                int head = LabyrinthLayout.ARCADE_LOW + LabyrinthLayout.ARCH_ROWS;
+                assertEquals(Mat.KEYSTONE, s.at(x, head + 1, z2), "keystone over the arch at x " + x);
+                assertNull(s.at(x, head, z2), "the arch's head is open in the middle at x " + x);
+                for (int dx : new int[]{-2, -1, 1, 2})
+                    assertTrue(s.at(x + dx, head, z2).name().startsWith("ARCH_R2"), "curved arch stone at x " + (x + dx));
+                assertNull(s.at(x - 2, head - 1, z2), "arch at x " + x);
+            }
+            if (s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z2) == null && s.at(x, LabyrinthLayout.ARCADE_HIGH + 1, z1) == Mat.GLASS_SKY) upper++;
+            // the blind arches in the plinth: smooth stone one deep under a keystone
+            int ps = LabyrinthLayout.PLINTH_SILL;
+            if (s.at(x, ps + 2, z2) == null && s.at(x, ps + 2, z1) == Mat.SKY_SMOOTH && s.at(x, ps + LabyrinthLayout.ARCH_ROWS + 1, z2) == Mat.KEYSTONE) blind++;
+        }
+        // every opening over a bridge is a round arch: a keystone over its crown, well above the deck
+        for (String o : layout.wallOpenings) {
+            String[] p = o.split("[:@]");
+            int fixed = Integer.parseInt(p[0]), t0 = Integer.parseInt(p[1]), deck = Integer.parseInt(p[2]);
+            boolean ns = fixed == LabyrinthLayout.WALL_N || fixed == LabyrinthLayout.WALL_S;
+            int face = fixed + (fixed == LabyrinthLayout.WALL_N || fixed == LabyrinthLayout.WALL_W ? 1 : -1);
+            boolean key = false;
+            for (int t = t0 - 3; t <= t0 + 16 && !key; t++) for (int y = deck + 7; y <= deck + 18 && !key; y++)
+                key = s.at(ns ? t : face, y, ns ? face : t) == Mat.KEYSTONE;
+            assertTrue(key, "no round arch (keystone) over the opening " + o);
+        }
+        int len = LabyrinthLayout.WALL_E - LabyrinthLayout.WALL_W;
+        System.out.println("[labyrinth] north wall arches: open " + open + " blind " + blind + " upper " + upper + " merlons " + merlons);
+        assertEquals(0, merlons, "merlons on the ring wall's top");
+        assertTrue((open + blind + upper) * 32.0 / len >= 4, "fewer than 4 arches every 32 blocks");
+        int buried = 0;
+        for (int x = LabyrinthLayout.WALL_W; x <= LabyrinthLayout.WALL_E; x++)
+            if (Math.floorMod(x, 32) == 0 && s.at(x, LabyrinthLayout.BURIED_SILL + 4, z2) == Mat.KEYSTONE
+                    && s.at(x, LabyrinthLayout.BURIED_SILL + 3, z1) == Mat.SKY_SMOOTH) buried++;
+        System.out.println("[labyrinth] north wall half-buried arches " + buried);
+        assertTrue(open > 0 && blind > 0 && buried > 0, "the wall has open, blind and half-buried arches");
+        for (int i = 1; i < LabyrinthLayout.BANDS.length; i++) assertTrue(LabyrinthLayout.BANDS[i] - LabyrinthLayout.BANDS[i - 1] >= 10);
+        Set<Integer> heights = new HashSet<>();
+        for (int[] p : layout.skyPillars) heights.add(p[2]);
+        assertTrue(layout.skyPillars.size() >= 20 && heights.size() >= 3, "pillars " + layout.skyPillars.size() + " heights " + heights);
+        Set<Integer> sides = new HashSet<>();
+        for (int[] b : layout.distantBays) sides.add(b[0]);
+        assertTrue(sides.size() >= 2, "distant arcades stand on " + sides);
+        for (var e : layout.pathStats.entrySet()) {
+            int[] st = e.getValue();
+            System.out.println("[labyrinth] path " + e.getKey() + " walled " + st[1] + "/" + st[0] + " boulders " + st[2] + " patches " + st[3]);
+            assertTrue(st[2] >= 2, e.getKey() + " has fewer than two mossy boulders");
+            if (st[0] >= 150) {
+                assertTrue(st[1] >= 0.5 * st[0], e.getKey() + " is walled along under half its length");
+                assertTrue(st[3] >= 1, e.getKey() + " has no grass patch");
+                // round 7: a grass patch at least every 30 blocks along a long path, gates included (st[0] counts both sides)
+                assertTrue(st[3] * 30 >= st[0] / 2, e.getKey() + " has only " + st[3] + " grass patches");
+                // round 9: small teal-green moss inlays in the paving's edges and joints, about one every 5 blocks
+                int inlays = layout.pathInlays.get(e.getKey())[0];
+                assertTrue(inlays * 5 >= st[0] / 2, e.getKey() + " has only " + inlays + " moss inlays");
+            }
+        }
+        // round 9: the Sky's decks are grey-blue paving, not the cream (PALE) of its walls
+        LabyrinthLayout.Sampler ps = new LabyrinthLayout.Sampler(layout);
+        int pave = 0, pale = 0;
+        for (int u = 20; u < 140; u++) for (int v = -3; v <= 3; v++) {
+            Mat m = ps.at(24 + u, 80, 20 + v);
+            if (m == Mat.PAVE || m == Mat.PAVE_ALT) pave++;
+            else if (m == Mat.PALE) pale++;
+        }
+        assertTrue(pave > 400 && pale == 0, "bridge 3's deck is paving: " + pave + " paving, " + pale + " cream");
     }
 
     // ------------------------------------------------------------------ preview

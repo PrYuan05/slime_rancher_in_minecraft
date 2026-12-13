@@ -44,6 +44,8 @@ public class PlortStatueBlockEntity extends BlockEntity {
     private String gateId = "gate:default";
     private String partId = "pink";
     private String requiredPartsCsv = "pink";
+    /** How much bigger than a gate statue this one is drawn (L6's avenue statues): 1 for a gate statue. */
+    private float scale = 1.0F;
     /** Ticks until the door's completion jingle plays, after the last statue's note (0: none pending). Not saved. */
     private int jingleIn;
     /** How far away a player looking at the statue is told which plort it wants. */
@@ -58,6 +60,8 @@ public class PlortStatueBlockEntity extends BlockEntity {
     public String getRequiredSpecies() { return requiredSpecies; }
     public String getGateId() { return gateId; }
     public String getPartId() { return partId; }
+    public float getScale() { return scale; }
+    public void setScale(float scale) { this.scale = Math.max(0.25F, Math.min(scale, 6.0F)); setChanged(); }
 
     public void configure(String requiredSpecies, String gateId, String partId, Set<String> requiredParts) {
         this.requiredSpecies = requiredSpecies == null ? "pink" : requiredSpecies.toLowerCase(Locale.ROOT);
@@ -183,6 +187,7 @@ public class PlortStatueBlockEntity extends BlockEntity {
         out.putString("GateId", gateId);
         out.putString("PartId", partId);
         out.putString("RequiredParts", requiredPartsCsv);
+        if (scale != 1.0F) out.putFloat("Scale", scale);
     }
 
     @Override
@@ -192,6 +197,7 @@ public class PlortStatueBlockEntity extends BlockEntity {
         gateId = in.getStringOr("GateId", "gate:default");
         partId = in.getStringOr("PartId", requiredSpecies);
         requiredPartsCsv = in.getStringOr("RequiredParts", partId);
+        scale = in.getFloatOr("Scale", 1.0F);
     }
 
     @Override

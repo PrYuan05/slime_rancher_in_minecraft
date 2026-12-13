@@ -21,7 +21,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -34,6 +38,14 @@ import org.jspecify.annotations.Nullable;
  */
 public class ShadowSundialDoorBlock extends Block implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    /**
+     * Which cell of the arched SR2 door picture this block shows (L6's Sky doors): 0 is the plain cube door (Dream
+     * Land), 1..30 the cells of a 5 x 6 picture, row by row from the top ({@code row * 5 + column + 1}), the columns
+     * running along +{@link #AXIS}.
+     */
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 30);
+    /** The axis a picture door runs along. */
+    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     private static final VoxelShape OPEN_FRAME = Block.box(0, 13, 0, 16, 16, 16);   // 打開後只剩上方拱楣
 
     public ShadowSundialDoorBlock(BlockBehaviour.Properties properties) {
@@ -43,17 +55,18 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
                 .sound(SoundType.DEEPSLATE_BRICKS)
                 .noOcclusion()
                 .lightLevel(s -> s.getValue(OPEN) ? 10 : 4));
-        registerDefaultState(stateDefinition.any().setValue(OPEN, false));
+        registerDefaultState(stateDefinition.any().setValue(OPEN, false).setValue(PART, 0).setValue(AXIS, Direction.Axis.X));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(OPEN);
+        builder.add(OPEN, PART, AXIS);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? OPEN_FRAME : Shapes.block();
+        if (state.getValue(OPEN)) return state.getValue(PART) > 0 ? Shapes.empty() : OPEN_FRAME;   // an opened picture door is gone
+        return Shapes.block();
     }
 
     @Override

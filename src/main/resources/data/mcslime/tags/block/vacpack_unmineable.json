@@ -84,6 +84,10 @@
     "mcslime:labyrinth_lilac_brick_stairs",
     "mcslime:labyrinth_lilac_brick_slab",
     "mcslime:labyrinth_lilac_brick_wall",
+    "mcslime:labyrinth_ember_brick",
+    "mcslime:labyrinth_ember_brick_stairs",
+    "mcslime:labyrinth_ember_brick_slab",
+    "mcslime:labyrinth_ember_brick_wall",
     "mcslime:dream_grass_block",
     "mcslime:labyrinth_coral_block",
     "mcslime:terrarium_glass",
@@ -101,6 +105,10 @@
     "mcslime:labyrinth_warp_pad",
     "mcslime:labyrinth_warp_light",
     "mcslime:labyrinth_lilac_moss",
-    "mcslime:labyrinth_lilac_moss_carpet"
+    "mcslime:labyrinth_lilac_moss_carpet",
+    "mcslime:labyrinth_terrarium_moss",
+    "mcslime:labyrinth_terrarium_moss_carpet",
+    "mcslime:labyrinth_cobalt_grass",
+    "mcslime:labyrinth_cobalt_leaves"
   ]
 }

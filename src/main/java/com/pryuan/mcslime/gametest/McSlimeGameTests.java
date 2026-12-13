@@ -1170,6 +1170,15 @@ public final class McSlimeGameTests {
         // the Grey Labyrinth's rainbow arch (LabyrinthGateway): its rainbow lights when the beam receiver opens the gate
         event.registerTest(McSlimeMod.id("rainbow_arch_lights"), new FunctionGameTestInstance(FN_RAINBOW_ARCH_LIGHTS.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // L6 round 9: every wall, arch and deck stone of the Sky maps to the Sky's own stone family
+        event.registerTest(McSlimeMod.id("sky_walls_use_sky_stone"), new FunctionGameTestInstance(FN_SKY_WALLS_USE_SKY_STONE.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // L6 round 9: the Sky's temple gates take the stone's tones by height (grey-blue low, pink-cream high)
+        event.registerTest(McSlimeMod.id("sky_gate_stone_tones"), new FunctionGameTestInstance(FN_SKY_GATE_STONE_TONES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the cloud-sea pillars: one stone, by height like the walls (grey-blue at the foot, pink-cream up high)
+        event.registerTest(McSlimeMod.id("sky_pillar_stone_tones"), new FunctionGameTestInstance(FN_SKY_PILLAR_STONE_TONES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2121,7 +2130,8 @@ public final class McSlimeGameTests {
         var all = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs();
         // sundial vault: place its doorway, each block must carry the generated id and count
         BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
-        var sundial = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR).toList();
+        var sundial = all.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR
+                && m.id().equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.DREAM_SUNDIAL)).toList();   // L6 put the Sky's door far from this one
         var first = sundial.getFirst();
         for (var m : sundial) com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(level, base.offset(m.x() - first.x(), m.y() - first.y(), m.z() - first.z()), m, false);
         if (!(level.getBlockEntity(base) instanceof com.pryuan.mcslime.block.ShadowSundialDoorBlockEntity sd)
@@ -2492,5 +2502,84 @@ public final class McSlimeGameTests {
             if (side.getCollisionShape(level, abs).isEmpty()) { helper.fail("the rainbow's side panel lets you through"); return; }
             helper.succeed();
         });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_GATE_STONE_TONES =
+            TEST_FUNCTIONS.register("sky_gate_stone_tones", () -> McSlimeGameTests::testSkyGateStoneTones);
+
+    /**
+     * L6 round 9: the arch kit's cream stone written through the Sky's tone sink shades by height - the cream (grey-blue)
+     * block at the decks, the blush (pink-cream) family high up, stairs keeping their facing and half - and anything
+     * not of the cream family passes through unchanged.
+     */
+    private static void testSkyGateStoneTones(GameTestHelper helper) {
+        net.minecraft.world.level.block.state.BlockState brick = McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState stairs = McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST)
+                .setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+        for (int x = 0; x < 8; x++) {
+            if (!com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(brick, x, 70, 0).is(McSlimeBlocks.LABYRINTH_CREAM_BRICK.get())) {
+                helper.fail("a gate's stone at y 70 is not the grey-blue cream brick"); return;
+            }
+            var high = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(brick, x, 110, 0);
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(high.getBlock()).getPath().equals("labyrinth_blush_brick")) {
+                helper.fail("a gate's stone at y 110 is " + high + ", not the blush brick"); return;
+            }
+            var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(stairs, x, 110, 0);
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().equals("labyrinth_blush_brick_stairs")
+                    || st.getValue(net.minecraft.world.level.block.StairBlock.FACING) != net.minecraft.core.Direction.EAST
+                    || st.getValue(net.minecraft.world.level.block.StairBlock.HALF) != net.minecraft.world.level.block.state.properties.Half.TOP) {
+                helper.fail("a high gate stair lost its tone or shape: " + st); return;
+            }
+        }
+        var gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
+        if (com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(gold, 0, 110, 0) != gold) { helper.fail("a gilded block was retoned"); return; }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_PILLAR_STONE_TONES =
+            TEST_FUNCTIONS.register("sky_pillar_stone_tones", () -> McSlimeGameTests::testSkyPillarStoneTones);
+
+    /** The Impossible Sky's cloud-sea pillars are one stone, toned by height: the grey-blue brick low, the blush brick high. */
+    private static void testSkyPillarStoneTones(GameTestHelper helper) {
+        for (var m : new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat[]{
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SLATE_PILLAR,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SLATE_TEAL,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SLATE_CAP}) {
+            for (int x = 0; x < 8; x++) {
+                var low = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, x, 60, 0);
+                if (!low.is(McSlimeBlocks.LABYRINTH_CREAM_BRICK.get())) { helper.fail(m + " at y 60 is " + low + ", not the grey-blue brick"); return; }
+                var high = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, x, 110, 0);
+                if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(high.getBlock()).getPath().equals("labyrinth_blush_brick")) {
+                    helper.fail(m + " at y 110 is " + high + ", not the blush brick"); return;
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_WALLS_USE_SKY_STONE =
+            TEST_FUNCTIONS.register("sky_walls_use_sky_stone", () -> McSlimeGameTests::testSkyWallsUseSkyStone);
+
+    /**
+     * L6 round 9 (user: 不可能天空牆面或是拱門還在用舊的材質): each Mat the Impossible Sky builds walls, arches and
+     * decks from becomes, in the Sky and at every height (each tone of the gradient), a block of the Sky's own family -
+     * #98's labyrinth_sky_* stone or #100's paving and grey-blue to pink-cream bricks - never vanilla stone or an older
+     * Labyrinth brick.
+     */
+    private static void testSkyWallsUseSkyStone(GameTestHelper helper) {
+        java.util.regex.Pattern ok = java.util.regex.Pattern.compile("labyrinth_sky_.*|labyrinth_(cream|dusk|rose|blush)_brick(_stairs|_slab|_wall)?");
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.values()) {
+            if (!com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.skyStone(m)) continue;
+            for (int y : new int[]{66, 78, 86, 92, 100, 112}) for (int x = 0; x < 6; x++) {
+                var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, x * 7, y, x * 3);
+                var id = st == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+                if (id == null || !id.getNamespace().equals("mcslime") || !ok.matcher(id.getPath()).matches()) {
+                    helper.fail("the Sky's " + m + " at y " + y + " is " + id + ", not the Sky's own stone");
+                    return;
+                }
+            }
+        }
+        helper.succeed();
     }
 }
