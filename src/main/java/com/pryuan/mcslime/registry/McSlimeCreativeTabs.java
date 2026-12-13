@@ -341,6 +341,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_COBALT_LEAVES_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_RUBY_GRASS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_EMBER_FUNGUS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_LAVA_PLANT_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_STAIRS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_SLAB_ITEM.get());

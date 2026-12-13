@@ -917,6 +917,12 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
                     .sound(SoundType.FUNGUS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    /** Lava zone's lava plant (L1, user: 改成多用模組內的方塊): the lava-plant pot's flame frond as a cross plant on its own,
+     *  the brightest plant in the Lava Depths' clumps. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_LAVA_PLANT = BLOCKS.registerBlock("labyrinth_lava_plant",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_ORANGE).replaceable().noCollision().instabreak()
+                    .sound(SoundType.GRASS).lightLevel(s -> 10).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     private McSlimeBlocks() {}
 }
