@@ -194,6 +194,8 @@ public final class StageCaptureHelper {
                     || "review_sky_paving".equals(CAPTURE_STAGE) || "review_zone_plants".equals(CAPTURE_STAGE)
                     || "review_gate_bricks".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
+            } else if ("review_windmill".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth windmill blades
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_shrine".equals(CAPTURE_STAGE) || "review_newslimes".equals(CAPTURE_STAGE) || "review_ringtail".equals(CAPTURE_STAGE) || "review_gordo2".equals(CAPTURE_STAGE) || "audit_all".equals(CAPTURE_STAGE)) {
@@ -352,6 +354,8 @@ public final class StageCaptureHelper {
             tickStageEmberRock(mc, server, t);       // material session: the Lava Depths cave rock in the real labyrinth, close + wide
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
+        } else if ("review_windmill".equals(CAPTURE_STAGE)) {
+            tickStageWindmill(mc, server, t);        // material session: Labyrinth windmill hub + turning blades on towers
         } else if ("review_zone_plants".equals(CAPTURE_STAGE)) {
             tickStageZonePlants(mc, server, t);      // material session: terrarium moss, lilac moss, cobalt grass, ruby grass
         } else if ("review_gate_bricks".equals(CAPTURE_STAGE)) {
@@ -10514,6 +10518,47 @@ public final class StageCaptureHelper {
         if (t == 100) setCamera(server, 0.5, gy + 2.0, 4.0, 180.0F, 2.0F);
         if (t == 150) grab(mc, "gb_2_close.png");
         if (t == 190) mc.stop();
+    }
+
+    // 材質 session：迷宮風車（MCSLIME_CAPTURE_STAGE=review_windmill）。一座 3 寬 × 9 高的暮色磚塔，南面離地 5 格掛
+    // 一個風車軸心（葉片半徑 3 格，SR2 labyWindmill02 的比例）；東邊一座矮塔西面也掛一個，看別的朝向和起始角度。
+    // 正面兩張（隔 20 tick，看葉片有轉）、斜 45° 一張、從下往上一張、側面看厚度一張。
+    private static void tickStageWindmill(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for (int x = -16; x <= 16; x++) for (int z = -10; z <= 16; z++) for (int y = g; y <= g + 14; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -16; x <= 16; x++) for (int z = -10; z <= 16; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -1; x <= 1; x++) for (int z = -3; z <= -1; z++) for (int y = 0; y < 9; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, z), b.apply(y == 8 ? "labyrinth_dark_brick" : "labyrinth_dusk_brick"), 2);
+                }
+                var hub = b.apply("labyrinth_windmill_hub");
+                lv.setBlock(new BlockPos(0, g + 5, 0), hub.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                for (int x = 9; x <= 10; x++) for (int z = 2; z <= 3; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, z), b.apply("labyrinth_dark_brick"), 2);
+                }
+                lv.setBlock(new BlockPos(8, g + 4, 2), hub.setValue(FACING, net.minecraft.core.Direction.WEST), 2);
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 4.0, 11.5, 180.0F, 0.0F);
+        if (t == 90) grab(mc, "wm_1_front.png");
+        if (t == 110) grab(mc, "wm_2_front_later.png");
+        if (t == 120) setCamera(server, 8.5, gy + 3.5, 10.5, 140.0F, 2.0F);
+        if (t == 170) grab(mc, "wm_3_angle.png");
+        if (t == 180) setCamera(server, 1.5, gy + 0.2, 4.5, 175.0F, -40.0F);
+        if (t == 230) grab(mc, "wm_4_below.png");
+        if (t == 240) setCamera(server, -6.5, gy + 4.0, 1.5, 270.0F, 2.0F);
+        if (t == 290) grab(mc, "wm_5_side.png");
+        if (t == 330) mc.stop();
     }
 
     // 材質 session：天空區灰藍鋪石（MCSLIME_CAPTURE_STAGE=review_sky_paving）。一片 22×10 的步道甲板：

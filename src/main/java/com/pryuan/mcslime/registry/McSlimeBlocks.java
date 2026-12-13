@@ -697,6 +697,12 @@ public final class McSlimeBlocks {
     /** The rainbow in a Grey Labyrinth gateway arch, lit by the beam receiver's flag (RainbowArch). */
     public static final DeferredBlock<com.pryuan.mcslime.block.RainbowArchVeilBlock> RAINBOW_ARCH_VEIL =
             BLOCKS.registerBlock("rainbow_arch_veil", com.pryuan.mcslime.block.RainbowArchVeilBlock::new);
+    /** Grey Labyrinth windmill hub (SR2 labyWindmill02): the axle on a tower face; its block entity's renderer turns three
+     *  gold openwork blades (3-block radius) in front of it. Terrain's windmill towers place it, FACING out of the wall. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWindmillHubBlock> LABYRINTH_WINDMILL_HUB = BLOCKS.registerBlock("labyrinth_windmill_hub",
+            p -> new com.pryuan.mcslime.block.LabyrinthWindmillHubBlock(p.mapColor(MapColor.GOLD).strength(2.0F, 6.0F)
+                    .sound(SoundType.COPPER).noOcclusion(),
+                    net.minecraft.world.phys.shapes.Shapes.or(Block.box(4, 4, 15, 12, 12, 16), Block.box(6, 6, 8, 10, 10, 15))));
     /** The rainbow arch's keystone: labyrinth stone carved with a slime's face (unbreakable, like the other labyrinth bricks). */
     public static final DeferredBlock<Block> CHISELED_LABYRINTH_BRICK =
             BLOCKS.registerSimpleBlock("chiseled_labyrinth_brick",
