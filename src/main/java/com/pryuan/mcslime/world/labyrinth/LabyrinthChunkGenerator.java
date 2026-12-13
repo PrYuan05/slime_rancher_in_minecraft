@@ -236,9 +236,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
         // even in shade; lighter caps and bands)
-        m.put(Mat.SLATE_PILLAR, Blocks.CLAY.defaultBlockState());   // light blue-grey; terracotta read near-black in shade
-        m.put(Mat.SLATE_TEAL, Blocks.PACKED_ICE.defaultBlockState());   // pale blue shafts; terracotta read near-black
-        m.put(Mat.SLATE_CAP, Blocks.POLISHED_ANDESITE.defaultBlockState());
+        // the cloud sea's pillars in one stone (user: 石柱分兩色太奇怪): shaft, bands and capital all the Sky's
+        // grey-blue brick (#100), the capital and the bands told apart by their shape, not by a second colour
+        BlockState pillarStone = McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState();
+        m.put(Mat.SLATE_PILLAR, pillarStone);
+        m.put(Mat.SLATE_TEAL, pillarStone);
+        m.put(Mat.SLATE_CAP, pillarStone);
         m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
         m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
