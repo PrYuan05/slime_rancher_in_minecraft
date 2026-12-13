@@ -3746,9 +3746,9 @@ public final class LabyrinthLayout {
         boolean alongZ = hub.x(0, 1) == hub.x(0, 0);
         pipes.add(alongZ ? new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 2, Math.abs(b[1] - a[1]) + 1)
                 : new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 0, Math.abs(b[0] - a[0]) + 1));
-        // the spout: two columns from u = SPOUT_U, from its mouth at v = SPOUT_V back 7, its end sunk in the wall
+        // the spout: two columns from u = SPOUT_U, from its mouth at v = SPOUT_V back 8, its end sunk in the wall
         int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
-        int[] c = {hub.x(su, sv), hub.z(su, sv)}, d = {hub.x(su + 1, sv + 6), hub.z(su + 1, sv + 6)};
+        int[] c = {hub.x(su, sv), hub.z(su, sv)}, d = {hub.x(su + 1, sv + 7), hub.z(su + 1, sv + 7)};
         pipes.add(alongZ ? new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 2, Math.abs(d[1] - c[1]) + 1)
                 : new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 0, Math.abs(d[0] - c[0]) + 1));
     }
@@ -4004,8 +4004,8 @@ public final class LabyrinthLayout {
         }
         /** The lava river's surface, down in its gorge, relative to the walk. */
         static final int RIVER_H = -7;
-        /** The spout's pipe: its two columns from u = SPOUT_U, its mouth's lower row at height SPOUT_H, its mouth at v = SPOUT_V. */
-        static final int SPOUT_U = 6, SPOUT_V = 14, SPOUT_H = 9;
+        /** The spout's pipe: its two columns from u = SPOUT_U, its lower row at height SPOUT_H, its bronze mouth at v = SPOUT_V. */
+        static final int SPOUT_U = 6, SPOUT_V = 12, SPOUT_H = 9;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
@@ -4014,11 +4014,14 @@ public final class LabyrinthLayout {
             int fk = fall(u, v);
             if (fk == 1 && h > RIVER_H && y < roof(u, v)) return Mat.FALL_LAVA;
             if (fk == 1 && (h == RIVER_H || h == RIVER_H - 1)) return Mat.LAVA;   // it lands in the river down in its gorge
-            // the spout (user's SR2 Lava Depths analysis): a great pipe out of the north wall (lavaPipes) spills lava from
-            // its mouth's lower half, a sheet falling into the river
-            if ((u == SPOUT_U || u == SPOUT_U + 1) && rr(u, v) < 1) {
-                if (v == SPOUT_V && h == SPOUT_H) return Mat.LAVA;
-                if (v == SPOUT_V - 1 && h > RIVER_H && h <= SPOUT_H) return Mat.FALL_LAVA;
+            // the spout (user's SR2 Lava Depths analysis, 「牆壁巨管口噴出熔岩瀑布」): a great pipe out of the north wall
+            // (lavaPipes) ends in a 4 x 4 bronze mouth full of lava, and a 2-wide sheet pours from its lip into the river
+            // (capture review: the bare 2 x 2 end read as a lava column hanging in the air)
+            if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && rr(u, v) < 1) {
+                boolean core = u >= SPOUT_U && u <= SPOUT_U + 1;
+                if (v == SPOUT_V && h >= SPOUT_H - 1 && h <= SPOUT_H + 2)
+                    return core && h >= SPOUT_H && h <= SPOUT_H + 1 ? Mat.LAVA : Mat.BRONZE;
+                if (core && v == SPOUT_V - 1 && h > RIVER_H && h <= SPOUT_H + 1) return Mat.FALL_LAVA;
             }
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
