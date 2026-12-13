@@ -40,11 +40,16 @@ public final class LabyrinthCloudLight {
     /** The stacked look: the sheet one step up, seen toward the sun, shades this one (cool). */
     static final float STEP_H = 1.0F / (SLICES - 1), CAST_SHADE = 0.3F;
     static final float[] CAST_TINT = {0.84F, 0.88F, 1.0F};
+    /** Soft only at the rim: {@link #CORE_DEPTH} of density deeper in, a sheet is {@link #CORE_BOOST} times as opaque. */
+    static final float CORE_DEPTH = 0.06F, CORE_BOOST = 3.4F;
 
-    /** The undersides (low sheets): a cool shaded grey-blue. The tops: a warm white. */
-    static final int UNDER = 0xA8B6DA, TOP = 0xFAF5EE;
+    /**
+     * The undersides (low sheets): a darker cool blue-grey, about 60% of the tops' value, so stacked shade builds up
+     * dark instead of averaging to one pale tone. The tops: a warm white (only they and the silver rims are bright).
+     */
+    static final int UNDER = 0x8A94B8, TOP = 0xFAF5EE;
     /** Each sheet's opacity, low sheets a little more solid. */
-    static final float ALPHA_BOTTOM = 0.14F, ALPHA_TOP = 0.09F;
+    static final float ALPHA_BOTTOM = 0.13F, ALPHA_TOP = 0.12F;
 
     private LabyrinthCloudLight() {}
 
@@ -69,8 +74,17 @@ public final class LabyrinthCloudLight {
 
     /** How much of a texel of {@code density} a sheet at height {@code h} keeps: higher sheets keep only the cores. */
     public static float mask(float density, float h) {
-        float lo = MASK_LO_BOTTOM + (MASK_LO_TOP - MASK_LO_BOTTOM) * h;
-        return smoothstep(lo, lo + MASK_SPAN, density);
+        return smoothstep(lo(h), lo(h) + MASK_SPAN, density);
+    }
+
+    static float lo(float h) {
+        return MASK_LO_BOTTOM + (MASK_LO_TOP - MASK_LO_BOTTOM) * h;
+    }
+
+    /** A sheet's opacity at {@code density}: its vertex alpha times the mask, near-opaque in a thick core. */
+    public static float sheetAlpha(float density, float h) {
+        float coreness = smoothstep(lo(h) + MASK_SPAN, lo(h) + MASK_SPAN + CORE_DEPTH, density);
+        return sliceAlpha(h) * mask(density, h) * (1.0F + (CORE_BOOST - 1.0F) * coreness);
     }
 
     /** Forward scattering toward the sun: 1 looking straight at it, small looking away. {@code view} is normalised. */
@@ -105,7 +119,8 @@ public final class LabyrinthCloudLight {
             float lit = Math.min(1.0F, tint[k] * LINING_GAIN * (MOON_LINING[k] + (SUN_LINING[k] - MOON_LINING[k]) * day));
             out[k] = body + (lit - body) * lining;
         }
-        out[3] = alpha * m;
+        float coreness = smoothstep(lo(h) + MASK_SPAN, lo(h) + MASK_SPAN + CORE_DEPTH, density);
+        out[3] = alpha * m * (1.0F + (CORE_BOOST - 1.0F) * coreness);
         return out;
     }
 

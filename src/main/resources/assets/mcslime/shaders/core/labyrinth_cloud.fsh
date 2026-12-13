@@ -37,6 +37,10 @@ const float SLOPE_LIGHT = 0.55;
 const float STEP_H = 0.1111111;
 const float CAST_SHADE = 0.3;
 const vec3 CAST_TINT = vec3(0.84, 0.88, 1.0);
+// each sheet is soft only at its rim: deeper into a thick puff it goes near opaque, so a crown reads as a solid lit
+// mound over the darker sheets below, not a pile of pale veils
+const float CORE_DEPTH = 0.06;
+const float CORE_BOOST = 3.4;
 
 void main() {
     float density = texture(Sampler0, texCoord0).a;
@@ -46,7 +50,8 @@ void main() {
     float day = sliceInfo.y;
     float lo = mix(MASK_LO_BOTTOM, MASK_LO_TOP, h);
     float m = smoothstep(lo, lo + MASK_SPAN, density);
-    float a = vertexColor.a * m;
+    float coreness = smoothstep(lo + MASK_SPAN, lo + MASK_SPAN + CORE_DEPTH, density);
+    float a = vertexColor.a * m * mix(1.0, CORE_BOOST, coreness);
     if (a < 0.003) {
         discard;
     }

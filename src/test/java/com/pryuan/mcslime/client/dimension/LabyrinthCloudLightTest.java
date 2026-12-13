@@ -58,6 +58,8 @@ class LabyrinthCloudLightTest {
         assertEquals(LabyrinthCloudLight.SLOPE_LIGHT, constant(src, "SLOPE_LIGHT"), 1e-6F);
         assertEquals(LabyrinthCloudLight.STEP_H, constant(src, "STEP_H"), 1e-6F);
         assertEquals(LabyrinthCloudLight.CAST_SHADE, constant(src, "CAST_SHADE"), 1e-6F);
+        assertEquals(LabyrinthCloudLight.CORE_DEPTH, constant(src, "CORE_DEPTH"), 1e-6F);
+        assertEquals(LabyrinthCloudLight.CORE_BOOST, constant(src, "CORE_BOOST"), 1e-6F);
         float[] cast = vec3(src, "CAST_TINT");
         for (int k = 0; k < 3; k++) assertEquals(LabyrinthCloudLight.CAST_TINT[k], cast[k], 1e-6F);
         Matcher uv = Pattern.compile("const vec2 SUN_UV = vec2\\(([-0-9.]+), ([-0-9.]+)\\);").matcher(src);
@@ -96,20 +98,23 @@ class LabyrinthCloudLightTest {
         float clear = 1.0F;
         for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
             float h = LabyrinthCloudLight.sliceH(i);
-            clear *= 1.0F - LabyrinthCloudLight.sliceAlpha(h) * LabyrinthCloudLight.mask(density, h);
+            clear *= 1.0F - LabyrinthCloudLight.sheetAlpha(density, h);
         }
         return 1.0F - clear;
     }
 
     @Test
     void theBlocksStayVisibleUnderTheSheets() {
-        // #106's translucent three-tone cloud blocks are what the eye sees: nothing over the valleys, the flanks faint,
-        // and even a crown's full stack of sheets stays see-through
-        assertEquals(0.0F, stackOpacity(0.6F), 1e-6F);
-        assertTrue(stackOpacity(0.7F) < 0.4F, "a flank: " + stackOpacity(0.7F));
-        assertTrue(stackOpacity(1.0F) > 0.6F && stackOpacity(1.0F) <= 0.72F, "a crown: " + stackOpacity(1.0F));
+        // #106's translucent three-tone cloud blocks show in the valleys (no sheet at all) and faintly at a mound's
+        // foot; a crown is a solid lit mound
+        assertEquals(0.0F, stackOpacity(0.7F), 1e-6F);
+        assertTrue(stackOpacity(0.74F) < 0.5F, "a mound's foot: " + stackOpacity(0.74F));
+        assertTrue(stackOpacity(1.0F) > 0.95F, "a crown: " + stackOpacity(1.0F));
         for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
-            assertTrue(LabyrinthCloudLight.sliceAlpha(LabyrinthCloudLight.sliceH(i)) <= 0.15F);
+            float h = LabyrinthCloudLight.sliceH(i);
+            assertTrue(LabyrinthCloudLight.sliceAlpha(h) <= 0.15F, "soft at the rim");
+            float core = LabyrinthCloudLight.sheetAlpha(1.0F, h);
+            assertTrue(core >= 0.35F && core <= 0.5F, "a sheet's core: " + core);
         }
         // more room between the sheets at the crowns
         int n = LabyrinthCloudLight.SLICES;
@@ -161,10 +166,10 @@ class LabyrinthCloudLightTest {
     @Test
     void undersidesAreCoolShadeAndTopsWarmWhite() {
         float[] under = LabyrinthCloudLight.sliceRgb(0.0F), top = LabyrinthCloudLight.sliceRgb(1.0F);
-        assertTrue(lum(under) < lum(top) - 0.08F);
+        assertTrue(lum(under) > 0.55F * lum(top) && lum(under) < 0.65F * lum(top), "undersides about 60% of the tops");
         assertTrue(under[2] - under[0] > 0.08F, "undersides cool");
         assertTrue(top[0] >= top[2], "tops warm");
-        assertTrue(lum(top) > 0.93F && lum(under) > 0.68F, "still a light sea");
+        assertTrue(lum(top) > 0.93F, "bright tops");
     }
 
     @Test
@@ -229,7 +234,7 @@ class LabyrinthCloudLightTest {
     @Test
     void theShadeKeepsTheVertexOpacityTimesTheMask() {
         float[] v = norm(0.0F, -1.0F, 0.0F);
-        assertEquals(0.3F, LabyrinthCloudLight.shade(1.0F, 0.0F, 1.0F, WHITE, 0.3F, v)[3], 1e-6F);
+        assertEquals(0.3F * LabyrinthCloudLight.CORE_BOOST, LabyrinthCloudLight.shade(1.0F, 0.0F, 1.0F, WHITE, 0.3F, v)[3], 1e-5F);   // a thick core
         assertEquals(0.0F, LabyrinthCloudLight.shade(0.3F, 1.0F, 1.0F, WHITE, 0.3F, v)[3], 1e-6F);
     }
 }
