@@ -6679,6 +6679,22 @@ public final class StageCaptureHelper {
         names.add("l6_cloud_close");
         shots.add(lookAt(72.5, 86, 46.5, 72, 83, 20));
         names.add("l6_bridge_gradient");
+        // P0 prototype (the Twin plaza in layers): two overviews, then eye level on the Twin branch, bridge 3, the
+        // island, the high terrace and the low disc
+        shots.add(lookAt(36.5, 118, 6.5, 92, 76, 72));
+        names.add("l6_p0_over_nw");
+        shots.add(lookAt(156.5, 104, 134.5, 88, 78, 64));
+        names.add("l6_p0_over_se");
+        shots.add(lookAt(88.5, 82.62, 26.5, 88, 83, 84));
+        names.add("l6_p0_eye_branch");
+        shots.add(lookAt(58.5, 82.62, 20.5, 140, 86, 22));
+        names.add("l6_p0_eye_bridge3");
+        shots.add(lookAt(80.5, 82.62, 77.5, 88, 82, 100));
+        names.add("l6_p0_eye_island");
+        shots.add(lookAt(50.5, 91.62, 70.5, 100, 82, 62));
+        names.add("l6_p0_eye_terrace");
+        shots.add(lookAt(88.5, 73.62, 110.5, 88, 90, 72));
+        names.add("l6_p0_eye_lowdisc");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
