@@ -808,6 +808,39 @@ class LabyrinthLayoutTest {
      * GameTest) or plainly not wall or arch stone; no calcite or quartz is left in its walls and arches.
      */
     /**
+     * P0 rolled out (the user approved the Twin plaza prototype): discs up and down terrace stairs off the main bridges,
+     * curved ruin walls round the plaza and the Shadow vault, and from the Twin island the view south runs out over
+     * the clouds: its ruin wall there is broken down below the floor, two broken pillars framing the entry.
+     */
+    @Test
+    void theSkyIsLayeredAndTheTwinIslandLooksOutSouth() {
+        int up = 0, down = 0, ruins = 0;
+        for (Module m : layout.modules()) {
+            if (m.name().startsWith("sky_layer_disc_") && !m.name().endsWith("_stair")) {
+                int top = m.y1() - 4;
+                if (top > 85) up++; else down++;
+            }
+            if (m.name().startsWith("sky_plaza_ruin_") || m.name().startsWith("sky_vault_ruin_")) ruins++;
+        }
+        assertTrue(up >= 2 && down >= 2, "discs up " + up + " down " + down);
+        assertTrue(ruins >= 2, "ruin walls round the plaza and the vault: " + ruins);
+        int tx = LabyrinthLayout.TWIN_PAD[0], tz = LabyrinthLayout.TWIN_PAD[2], F = 80;
+        int hi = 0, frame = 0;
+        for (int a = 70; a <= 110; a++) for (double r = 24; r <= 28; r += 0.5) {   // the gap, past its 5-degree shoulders
+            int x = tx + (int) Math.floor(Math.cos(Math.toRadians(a)) * r), z = tz + (int) Math.floor(Math.sin(Math.toRadians(a)) * r);
+            if (Math.abs(x - tx) <= 4) continue;   // the stair down crosses it there
+            for (int y = 110; y > F - 12; y--) {
+                Mat m = s.at(x, y, z);
+                if (m != null && m != Mat.AIR && m != Mat.CLOUD && !floraLike(m)) { hi = Math.max(hi, y); break; }
+            }
+        }
+        assertTrue(hi <= F - 2, "the Twin's ruin wall stands to y" + hi + " south of the island");
+        for (int x = tx - 9; x <= tx + 9; x++) for (int z = tz + 14; z <= tz + 19; z++)
+            if (s.at(x, F + 5, z) != null && s.at(x, F + 5, z).supports() && s.at(x, F + 4, z) != null && s.at(x, F + 4, z).supports()) frame++;
+        assertTrue(frame >= 2, "no broken pillars framing the Twin island's south entry");
+    }
+
+    /**
      * Round 10 (SR2 footage review): pierced balustrades along the Sky's big stairs and round its islands, two or three
      * small stones drifting off the island rims, and the walkways' centres mostly clean paving (at least 60%).
      */

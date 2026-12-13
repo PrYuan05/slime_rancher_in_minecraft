@@ -6677,7 +6677,7 @@ public final class StageCaptureHelper {
         // (the stone shading from grey-blue at the deck to pink-cream up high)
         shots.add(lookAt(150.5, 52, 140.5, 118, 38, 108));
         names.add("l6_cloud_close");
-        shots.add(lookAt(72.5, 86, 46.5, 72, 83, 20));
+        shots.add(lookAt(38.5, 86, 46.5, 38, 83, 20));   // P0: moved off from under the crossing deck, to bridge 3's first gate
         names.add("l6_bridge_gradient");
         // P0 prototype (the Twin plaza in layers): two overviews, then eye level on the Twin branch, bridge 3, the
         // island, the high terrace and the low disc
@@ -6698,6 +6698,16 @@ public final class StageCaptureHelper {
         // the cloud collars at the ring wall's foot, close (user: no bright pink cloud)
         shots.add(lookAt(30.5, 47, 118.5, 44, 36, 146));
         names.add("l6_wall_foot_clouds");
+        // P0 rolled out: the Twin island's open view south straight down its axis between the two broken pillars, and
+        // the wider Sky's layers from the north (statue avenue, plaza ruin wall, the vault's), west and east (bridge 8)
+        shots.add(lookAt(88.5, 82.62, 76.5, 88, 84, 120));
+        names.add("l6_p0_eye_south");
+        shots.add(lookAt(40.5, 120, -95.5, -20, 80, -20));
+        names.add("l6_layers_over_n");
+        shots.add(lookAt(-95.5, 118, 70.5, -10, 82, 20));
+        names.add("l6_layers_over_w");
+        shots.add(lookAt(96.5, 112, 24.5, 135, 80, -40));
+        names.add("l6_layers_over_e");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
