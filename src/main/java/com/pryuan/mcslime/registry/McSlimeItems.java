@@ -458,6 +458,12 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_PAVING_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_paving_slab", McSlimeBlocks.LABYRINTH_SKY_PAVING_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_TEAL_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_teal_moss", McSlimeBlocks.LABYRINTH_TEAL_MOSS);
     public static final DeferredItem<BlockItem> LABYRINTH_TEAL_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_teal_moss_carpet", McSlimeBlocks.LABYRINTH_TEAL_MOSS_CARPET);
+    public static final DeferredItem<BlockItem> LABYRINTH_TERRARIUM_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_terrarium_moss", McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS);
+    public static final DeferredItem<BlockItem> LABYRINTH_TERRARIUM_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_terrarium_moss_carpet", McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS_CARPET);
+    public static final DeferredItem<BlockItem> LABYRINTH_COBALT_GRASS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cobalt_grass", McSlimeBlocks.LABYRINTH_COBALT_GRASS);
+    public static final DeferredItem<BlockItem> LABYRINTH_COBALT_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cobalt_leaves", McSlimeBlocks.LABYRINTH_COBALT_LEAVES);
+    public static final DeferredItem<BlockItem> LABYRINTH_RUBY_GRASS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ruby_grass", McSlimeBlocks.LABYRINTH_RUBY_GRASS);
+    public static final DeferredItem<BlockItem> LABYRINTH_EMBER_FUNGUS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_fungus", McSlimeBlocks.LABYRINTH_EMBER_FUNGUS);
     public static final DeferredItem<BlockItem> LABYRINTH_BOUNCE_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bounce_bloom", McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_LAMP_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lamp_bloom", McSlimeBlocks.LABYRINTH_LAMP_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_WARP_PAD_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_warp_pad", McSlimeBlocks.LABYRINTH_WARP_PAD);
