@@ -686,6 +686,11 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> CHISELED_LABYRINTH_BRICK =
             BLOCKS.registerSimpleBlock("chiseled_labyrinth_brick",
                     p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE));
+    /** A labyrinth stone brick stair in a gate's rainbow plane: the rainbow fills the cell's empty part while the gate is open. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.RainbowStairBlock> RAINBOW_LABYRINTH_STONE_BRICK_STAIRS =
+            BLOCKS.registerBlock("rainbow_labyrinth_stone_brick_stairs", p -> new com.pryuan.mcslime.block.RainbowStairBlock(
+                    LABYRINTH_STONE_BRICK.get().defaultBlockState(),
+                    p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noLootTable()));
     // ---- Grey Labyrinth L3 new blocks (labyrinth spec 4.7). Ids are fixed: the zone builders (L4–L8) use them.
     /** stone_bricks skeleton, the Lava Depths walls (video 9:12, 9:16). */
     public static final DeferredBlock<Block> LABYRINTH_WINE_BRICK = BLOCKS.registerSimpleBlock("labyrinth_wine_brick",
@@ -820,6 +825,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpPadBlock> LABYRINTH_WARP_PAD = BLOCKS.registerBlock("labyrinth_warp_pad",
             p -> new com.pryuan.mcslime.block.LabyrinthWarpPadBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.AMETHYST)));
+    /** The door of light filling a warp portal's brick gate (#91 round 5): no collision, one piece of the door per block. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpLightBlock> LABYRINTH_WARP_LIGHT = BLOCKS.registerBlock("labyrinth_warp_light",
+            p -> new com.pryuan.mcslime.block.LabyrinthWarpLightBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.AMETHYST).noCollision().noOcclusion().isSuffocating((st, l, ps) -> false).isViewBlocking((st, l, ps, box) -> false)));
 
     /** Waterworks lilac moss: the pool edges and cave floor patches in the zone's violet instead of green (#91 round 3). */
     public static final DeferredBlock<Block> LABYRINTH_LILAC_MOSS = BLOCKS.registerSimpleBlock("labyrinth_lilac_moss",

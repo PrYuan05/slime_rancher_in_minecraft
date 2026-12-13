@@ -58,6 +58,10 @@
 - [ ] Ember Valley（火山：Fire／Crystal／Boom）
 - [ ] Powderfall Bluffs（雪地：Sloomber／Hyper）
 - [ ] 各區的採集資源（SR2 共 21 種，先做這兩區會用到的）
+- [ ] Black Indigonium（黑靛礦）：和資源系統一起做（使用者 2026-12-12：「可以等資源系統再一起做」）。
+  - SR2 的分布：灰色迷宮的不可能的天空、溫室（`docs/reference/slime_rancher_wiki/Resources/black_indigonium/`），不在熔岩深處。
+  - 用採集器收的資源點，做成真的水晶簇模型，不要再用原版遮光玻璃代替。
+  - 熔岩深處原本用遮光玻璃代替的「黑水晶」已經拿掉（PR #93）。
 
 ## G. 臉部修正
 - [x] 有貓耳的物種（Cotton／Tabby／Hunter／Saber／Lucky 與其 Largo）嘴巴改為 w 形，開心張嘴時上緣也是 w（對照圖 `cat_w_mouth.png`）

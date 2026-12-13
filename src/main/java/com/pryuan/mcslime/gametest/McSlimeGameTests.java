@@ -918,6 +918,8 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("labyrinth_lamp_bloom", () -> McSlimeGameTests::testLabyrinthLampBloom);
     public static final Holder<Consumer<GameTestHelper>> FN_LABYRINTH_WARP_PAD =
             TEST_FUNCTIONS.register("labyrinth_warp_pad", () -> McSlimeGameTests::testLabyrinthWarpPad);
+    public static final Holder<Consumer<GameTestHelper>> FN_LABYRINTH_EXIT_GATES =
+            TEST_FUNCTIONS.register("labyrinth_exit_gates", () -> McSlimeGameTests::testLabyrinthExitGates);
 
     /** Grey Labyrinth bounce bloom: walking onto it flings a creature up once; sneaking or already rising does nothing. */
     private static void testLabyrinthBounceBloom(GameTestHelper helper) {
@@ -984,6 +986,17 @@ public final class McSlimeGameTests {
             if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partAt(level, q) != level.getBlockState(q).getValue(PART)) { helper.fail("portal part at " + dx + "," + dz); return; }
             if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.middle(level.getBlockState(q), q).equals(helper.absolutePos(mid))) { helper.fail("middle from " + dx + "," + dz); return; }
         }
+        // the door of light in the brick gate (#91 round 5): no collision, it glows, the keystone brightest
+        var lightBlock = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
+        helper.setBlock(mid.above(), com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(lightBlock,
+                com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 1), net.minecraft.core.Direction.Axis.X));
+        helper.setBlock(mid.above(6), com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(lightBlock,
+                com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 6), net.minecraft.core.Direction.Axis.X));
+        BlockPos door = helper.absolutePos(mid.above()), key = helper.absolutePos(mid.above(6));
+        if (!level.getBlockState(door).getCollisionShape(level, door).isEmpty()) { helper.fail("you walk into the door's light"); return; }
+        if (level.getBlockState(door).getLightEmission() < 12 || level.getBlockState(key).getLightEmission() < 15) { helper.fail("the door and keystone glow"); return; }
+        if (com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(-1, 1) != 0 || com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(1, 4) != 11
+                || com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 5) != 12) { helper.fail("door parts"); return; }
         helper.setBlock(dest, Blocks.STONE.defaultBlockState());
         BlockPos absPad = helper.absolutePos(pad), absMid = helper.absolutePos(mid), absDest = helper.absolutePos(dest);
         com.pryuan.mcslime.block.LabyrinthWarpPadBlock.link(absMid, absDest);
@@ -998,6 +1011,71 @@ public final class McSlimeGameTests {
             }
             if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("should warp after " + n + " ticks on the pad"); return; }
             if (player.blockPosition().distManhattan(absDest.above()) > 1) { helper.fail("landed at " + player.blockPosition() + ", wanted above " + absDest); return; }
+            helper.succeed();
+        } finally {
+            com.pryuan.mcslime.block.LabyrinthWarpPadBlock.unlink(absMid);
+        }
+    }
+
+    /**
+     * #93 round 8 (user 「拱門要做SR2出入口」): the labyrinth's four exit gates are in the layout with SR2's destinations,
+     * and standing on a pad with each exit sends a player there: the overworld gate of the entrance (its recorded spot),
+     * the Rainbow Fields south of the Conservatory, the ranch (the world spawn).
+     */
+    private static void testLabyrinthExitGates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        java.util.Map<String, String> want = new java.util.LinkedHashMap<>();
+        want.put("exit_lava_entry", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_ENTRY_LAVA);
+        want.put("exit_water_entry", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_ENTRY_WATER);
+        want.put("exit_twin_rainbow", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW);
+        want.put("exit_sloomber_ranch", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH);
+        var warps = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().warps();
+        for (var e : want.entrySet()) {
+            var w = warps.stream().filter(x -> x.name().equals(e.getKey())).findFirst().orElse(null);
+            if (w == null) { helper.fail("no exit gate " + e.getKey()); return; }
+            if (!e.getValue().equals(w.exit())) { helper.fail(e.getKey() + " leads to " + w.exit() + ", wanted " + e.getValue()); return; }
+        }
+        if (warps.stream().anyMatch(w -> !w.exits())) { helper.fail("only ways out, no warps inside the labyrinth (#93)"); return; }
+        // the lava entrance's overworld gate: a spot in the test area, recorded as the gate players came in by
+        BlockPos gateFloor = new BlockPos(12, 1, 12);
+        helper.setBlock(gateFloor, Blocks.STONE.defaultBlockState());
+        BlockPos gateSpot = helper.absolutePos(gateFloor.above());
+        com.pryuan.mcslime.progression.ProgressionSavedData.get(level).recordAnchor("portal:labyrinth_lava_overworld",
+                net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD, gateSpot));
+        var PART = com.pryuan.mcslime.block.StoryPortalBlock.PART;
+        BlockPos mid = new BlockPos(3, 1, 3);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            helper.setBlock(mid.offset(dx, 0, dz), McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState()
+                    .setValue(PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
+        BlockPos absMid = helper.absolutePos(mid);
+        try {
+            for (String exit : want.values()) {
+                com.pryuan.mcslime.block.LabyrinthWarpPadBlock.linkExit(absMid, exit);
+                var landing = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.landing(level.getServer(), exit);
+                if (!landing.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) { helper.fail(exit + " should lead to the overworld"); return; }
+                if (exit.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_ENTRY_LAVA) && !landing.floor().equals(gateSpot.below())) {
+                    helper.fail("the lava return gate should land at the entrance's gate " + gateSpot + ", got " + landing.floor()); return;
+                }
+                if (exit.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW)
+                        && (Math.abs(landing.floor().getX() - com.pryuan.mcslime.block.LabyrinthWarpPadBlock.RAINBOW_X) > 24 || Math.abs(landing.floor().getZ() - com.pryuan.mcslime.block.LabyrinthWarpPadBlock.RAINBOW_Z) > 24)) {
+                    helper.fail("the Twin gordo gate should land in the Rainbow Fields, got " + landing.floor()); return;
+                }
+                if (exit.equals(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH)) {
+                    BlockPos sp = level.getServer().overworld().getRespawnData().pos();
+                    if (Math.abs(landing.floor().getX() - sp.getX()) > 24 || Math.abs(landing.floor().getZ() - sp.getZ()) > 24) { helper.fail("the Sloomber gordo gate should land at the ranch " + sp + ", got " + landing.floor()); return; }
+                }
+                var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                player.setPos(absMid.getX() + 0.5, absMid.getY() + 1, absMid.getZ() + 0.5);
+                player.setOnGround(true);
+                boolean warped = false;
+                for (int i = 0; i < com.pryuan.mcslime.block.LabyrinthWarpPadBlock.DWELL_TICKS && !warped; i++)
+                    warped = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player);
+                if (!warped) { helper.fail(exit + ": standing on the pad should warp"); return; }
+                if (player.blockPosition().distManhattan(landing.floor().above()) > 1) {
+                    helper.fail(exit + ": landed at " + player.blockPosition() + ", wanted over " + landing.floor()); return;
+                }
+                McSlimeMod.LOGGER.info("[LabExit] {} -> {} {}", exit, landing.level().dimension().identifier(), landing.floor());
+            }
             helper.succeed();
         } finally {
             com.pryuan.mcslime.block.LabyrinthWarpPadBlock.unlink(absMid);
@@ -1064,6 +1142,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "labyrinth_bounce_bloom", FN_LABYRINTH_BOUNCE_BLOOM.key());
         register(event, env, emptyStructure, "labyrinth_lamp_bloom", FN_LABYRINTH_LAMP_BLOOM.key());
         register(event, env, emptyStructure, "labyrinth_warp_pad", FN_LABYRINTH_WARP_PAD.key());
+        register(event, env, emptyStructure, "labyrinth_exit_gates", FN_LABYRINTH_EXIT_GATES.key());
         // portal flow (docs/collab/portal_flow.md): type A switch and type B return, both ends dark until unlocked
         event.registerTest(McSlimeMod.id("portal_flow_switch"), new FunctionGameTestInstance(FN_PORTAL_FLOW_SWITCH.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 340, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -2364,7 +2443,7 @@ public final class McSlimeGameTests {
 
     /**
      * The Grey Labyrinth's rainbow arch (SR2: the gateway behind the beam door): its rainbow is dark and walk-through
-     * while the beam gate is shut, and lights up (glowing 12) once the receiver opens the gate.
+     * while the beam gate is shut, and lights up (glowing 15) once the receiver opens the gate; its side panels are a wall.
      */
     private static void testRainbowArchLights(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -2389,11 +2468,14 @@ public final class McSlimeGameTests {
         });
         helper.runAtTickTime(80, () -> {
             var st = level.getBlockState(abs);
-            if (!st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 12) {
+            if (!st.getValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.LIT) || st.getLightEmission() != 15) {
                 helper.fail("the rainbow did not light when its gate opened");
                 return;
             }
             if (!st.getCollisionShape(level, abs).isEmpty()) { helper.fail("the lit rainbow blocks the way"); return; }
+            // a side panel of the curtain (past the frame, and the opening's outer columns) is a thin wall: only the pads let you through
+            var side = st.setValue(com.pryuan.mcslime.block.RainbowArchVeilBlock.SIDE, true);
+            if (side.getCollisionShape(level, abs).isEmpty()) { helper.fail("the rainbow's side panel lets you through"); return; }
             helper.succeed();
         });
     }
