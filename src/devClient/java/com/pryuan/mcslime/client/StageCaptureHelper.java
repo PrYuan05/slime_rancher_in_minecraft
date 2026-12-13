@@ -6711,6 +6711,15 @@ public final class StageCaptureHelper {
             shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 1.2, m[2] + 0.5));
             names.add("r16_moss_" + mossN[k]);
         }
+        // #103 SR2 footage review fixes, the same spot before and after: green in the Lava Depths, moss by the
+        // Waterworks' pools, a Dream Land path meeting its grass bed
+        int[][] fix = {{161, 70, 22, -7, 0}, {-137, 79, 438, 7, 0}, {-379, 96, 38, -7, 0}};
+        String[] fixN = {"lava_green", "water_wet_moss", "dream_curb"};
+        for (int k = 0; k < fix.length; k++) {
+            int[] m = fix[k];
+            shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
+            names.add("r18_fix_" + fixN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();

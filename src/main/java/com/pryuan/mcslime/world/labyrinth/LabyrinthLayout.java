@@ -120,7 +120,9 @@ public final class LabyrinthLayout {
         // #93 round 9 (zone dressing): glowing blocks set into walls and floors, the Lava Depths' warm light stone by the
         // lava and its red ember shrubs, Dream Land's glowing mushrooms and glow vines, the Waterworks' sand floors
         SHROOMLIGHT, WARM_STONE, WARM_STONE_Y, EMBER_SHRUB, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, SAND,
-        EMBER_FUNGUS, CORAL_STEM, HANG_LANTERN;
+        EMBER_FUNGUS, CORAL_STEM, HANG_LANTERN,
+        // #103 (SR2 footage review): the Lava Depths' only foliage is warm (nether wart stands in for leaves there)
+        WART;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -218,6 +220,8 @@ public final class LabyrinthLayout {
     /** Vegetation laid over the finished pieces (by chunk, then {x, y, z, mat}), see {@link #vegetation}. */
     private final Map<Long, List<int[]>> overlay = new HashMap<>();
     private final Map<Long, Mat> overlayAt = new HashMap<>();
+    /** The last word on a cell, laid after every piece and overlay (later entries win): the zones' finishing rules. */
+    private final Map<Long, List<int[]>> forced = new HashMap<>();
     private static final Mat[] ALL_MATS = Mat.values();
 
     /**
@@ -311,6 +315,11 @@ public final class LabyrinthLayout {
         for (int i = 0; i < out.length; i++) if (out[i] == Mat.AIR) out[i] = null;
         List<int[]> ov = overlay.get(chunkKey(cx, cz));
         if (ov != null) for (int[] e : ov) out[(e[0] - bx) + 16 * ((e[2] - bz) + 16 * e[1])] = ALL_MATS[e[3]];
+        List<int[]> fo = forced.get(chunkKey(cx, cz));
+        if (fo != null) for (int[] e : fo) {
+            Mat m = ALL_MATS[e[3]];
+            out[(e[0] - bx) + 16 * ((e[2] - bz) + 16 * e[1])] = m == Mat.AIR ? null : m;
+        }
         return out;
     }
 
@@ -443,6 +452,7 @@ public final class LabyrinthLayout {
         dress();
         vegetation();
         mossGarden();
+        finishZones();
         resolveAnchors();
     }
 
@@ -2934,6 +2944,115 @@ public final class LabyrinthLayout {
                     if (floor < 7) continue;
                     Mat p = mossPlant(zn, hash(x, y + 621, z));
                     if (p != null) put(x, y + 1, z, p);
+                }
+            }
+        }
+    }
+
+    private void force(int x, int y, int z, Mat m) {
+        if (y < 0 || y >= HEIGHT) return;
+        forced.computeIfAbsent(chunkKey(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[]{x, y, z, m.ordinal()});
+    }
+
+    /** Green things that never grow in the Lava Depths (SR2 footage review: the zone shows no green at all). */
+    static boolean lavaForbidden(Mat m) {
+        return switch (m) {
+            case MOSS, MOSS_CARPET, SHORT_GRASS, FERN, LEAVES, FLOWER_LEAVES, AZALEA, AZALEA_FLOWERING, BLUE_FLOWER,
+                 FLOWER_WHITE, FLOWER_YELLOW, RAINBOW_GRASS, VINE_N, VINE_E, VINE_S, VINE_W, GLOW_F, GLOW_C, GLOW_VINE,
+                 LILY_0, LILY_1, LILY_2, LILY_3 -> true;
+            default -> false;
+        };
+    }
+
+    /** Plants that make a grass bed (Dream Land's tufts and flowers), kept off the paths. */
+    static boolean bedPlant(Mat m) {
+        return m == Mat.PETALS || m == Mat.PURPLE_FLOWER || m == Mat.SHORT_GRASS || m == Mat.FERN || m == Mat.BLUE_FLOWER
+                || m == Mat.FLOWER_WHITE || m == Mat.FLOWER_YELLOW;
+    }
+
+    /** Paving: the zone's brick floor (main and trim tone). */
+    static boolean paving(Mat m) {
+        return m == Mat.PALE || m == Mat.BRICK;
+    }
+
+    /** A path's own stone (the main tone): the trim brick of curbs and inlay lines is its edge, not the path. */
+    static boolean pathStone(Mat m) {
+        return m == Mat.PALE;
+    }
+
+    /** True where water or the Waterworks' glass tubes lie within 3 across and 2 up or down. */
+    static boolean nearWater(Sampler sc, int x, int y, int z) {
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 2; dy++) {
+            Mat b = sc.at(x + dx, y + dy, z + dz);
+            if (b == Mat.WATER || b == Mat.FALL_WATER || b == Mat.GLASS) return true;
+        }
+        return false;
+    }
+
+    /**
+     * #103, from the SR2 footage review the user approved: the zones' finishing rules, laid over everything else.
+     * <ul>
+     * <li>The Lava Depths show no green: grass, ferns and green flowers become ember shrubs, leaves become wart, moss
+     *     becomes cave rock, and moss carpets, vines and lichen go.</li>
+     * <li>The Waterworks' lilac moss stays on dry ground only: within 3 of water or a glass tube a moss block takes its
+     *     floor's stone back and a carpet becomes a fern, a land coral or bare floor.</li>
+     * <li>Dream Land's paths stay clear: a curb of the darker trim brick runs where a grass bed meets the walkable
+     *     paving, and no tuft or flower stands on the paving.</li>
+     * </ul>
+     */
+    private void finishZones() {
+        Sampler sc = new Sampler(this);
+        Set<Long> seen = new HashSet<>();
+        for (Module m : modules) {
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                LabyrinthZone zn = LabyrinthZone.at(x, z);
+                if (zn != LabyrinthZone.LAVA && zn != LabyrinthZone.WATER && zn != LabyrinthZone.DREAM) continue;
+                for (int y = Math.max(1, m.y0() - 2); y <= Math.min(HEIGHT - 3, m.y1() + 2); y++) {
+                    Mat a = sc.at(x, y, z);
+                    if (a == null || !seen.add(posKey(x, y, z))) continue;
+                    if (zn == LabyrinthZone.LAVA) {
+                        if (!lavaForbidden(a)) continue;
+                        if (a == Mat.GLOW_F || a == Mat.GLOW_C) {
+                            // the lichen's pale green glow becomes a warm light set flush in the rock it clung to
+                            int sy = a == Mat.GLOW_F ? y - 1 : y + 1;
+                            Mat rock = sc.at(x, sy, z);
+                            if (hash(x, y + 633, z) < 0.34 && rock != null && rock.supports() && !rock.name().startsWith("WARP"))
+                                force(x, sy, z, Mat.SHROOMLIGHT);
+                        }
+                        Mat to = switch (a) {
+                            case MOSS, RAINBOW_GRASS -> Mat.CAVE_ROCK;
+                            case LEAVES, FLOWER_LEAVES -> Mat.WART;
+                            case SHORT_GRASS, FERN, AZALEA, AZALEA_FLOWERING, BLUE_FLOWER, FLOWER_WHITE, FLOWER_YELLOW -> Mat.EMBER_SHRUB;
+                            default -> Mat.AIR;
+                        };
+                        force(x, y, z, to);
+                    } else if (zn == LabyrinthZone.WATER) {
+                        if (a != Mat.MOSS && a != Mat.MOSS_CARPET || !nearWater(sc, x, y, z)) continue;
+                        if (a == Mat.MOSS) {
+                            Map<Mat, Integer> nb = new HashMap<>();
+                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) {
+                                Mat b = sc.at(x + d[0], y, z + d[1]);
+                                if (b != null && b != Mat.MOSS && mossable(b)) nb.merge(b, 1, Integer::sum);
+                            }
+                            Mat to = nb.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(Mat.CAVE_ROCK);
+                            force(x, y, z, to);
+                        } else {
+                            double k = hash(x, y + 631, z);
+                            force(x, y, z, k < 0.3 ? Mat.FERN : k < 0.45 ? Mat.CORAL_LAND : Mat.AIR);
+                        }
+                    } else {
+                        Mat up = sc.at(x, y + 1, z);
+                        if (paving(a) && up != null && bedPlant(up)) { force(x, y + 1, z, Mat.AIR); continue; }
+                        if (a != Mat.RAINBOW_GRASS || up != null && up.supports()) continue;
+                        boolean edge = false;
+                        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                            Mat b = sc.at(x + d[0], y, z + d[1]), b1 = sc.at(x + d[0], y + 1, z + d[1]), b2 = sc.at(x + d[0], y + 2, z + d[1]);
+                            if (pathStone(b) && (b1 == null || !b1.supports()) && b2 == null) { edge = true; break; }
+                        }
+                        if (!edge) continue;
+                        force(x, y, z, Mat.BRICK);
+                        if (up != null) force(x, y + 1, z, Mat.AIR);
+                    }
                 }
             }
         }

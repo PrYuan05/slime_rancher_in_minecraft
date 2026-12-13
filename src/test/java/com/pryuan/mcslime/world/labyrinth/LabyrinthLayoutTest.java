@@ -244,7 +244,8 @@ class LabyrinthLayoutTest {
             for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
             assertTrue(n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0) < 0.3 * rock, "the light rock should stay patches");
             int pool = n.getOrDefault(lavaCave ? Mat.LAVA : Mat.WATER, 0);
-            int glow = n.getOrDefault(Mat.GLOW_F, 0) + n.getOrDefault(Mat.GLOW_C, 0);
+            // the Lava cave's glow is warm shroomlight in the rock (round 12), never green lichen (SR2 footage review)
+            int glow = lavaCave ? Math.min(n.getOrDefault(Mat.SHROOMLIGHT, 0), 100) : n.getOrDefault(Mat.GLOW_F, 0) + n.getOrDefault(Mat.GLOW_C, 0);
             System.out.println("[labyrinth] arrival cave at " + e[0] + "," + e[2] + ": " + n);
             assertTrue(rock > 3000, "arrival cave should be rock: " + rock);
             assertTrue(pool > 20, "arrival cave needs its pools: " + pool);
@@ -661,7 +662,68 @@ class LabyrinthLayoutTest {
             assertNotNull(v, zn + " has no moss");
             assertTrue(v[2] * 100 >= v[1] * 15, zn + ": only " + v[2] + " of " + v[1] + " open moss tops carry a plant");
         }
-        assertTrue(c.get(LabyrinthZone.WATER)[0] + c.get(LabyrinthZone.TERRARIUM)[0] >= 1600, "the moss did not grow");
+        // the Terrarium's moss grew from 723 cells; the Waterworks' keeps only its dry moss (waterworksMossStaysDry)
+        assertTrue(c.get(LabyrinthZone.TERRARIUM)[0] >= 1000, "the moss did not grow");
+    }
+
+    /** Runs {@code cell} once over every cell of every module's box (2 around) in {@code zone}. */
+    private static void eachCell(LabyrinthZone zone, java.util.function.Consumer<int[]> cell) {
+        Set<Long> done = new HashSet<>();
+        for (Module m : layout.modules())
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                if (LabyrinthZone.at(x, z) != zone) continue;
+                for (int y = Math.max(1, m.y0() - 2); y <= Math.min(LabyrinthLayout.HEIGHT - 3, m.y1() + 2); y++)
+                    if (done.add(((long) x << 40) ^ ((long) z << 16) ^ y)) cell.accept(new int[]{x, y, z});
+            }
+    }
+
+    /** [LabGreen] SR2 footage review: the Lava Depths show no green at all (no moss, grass, ferns, leaves, vines). */
+    @Test
+    void lavaHasNoGreen() {
+        Map<Mat, Integer> green = new TreeMap<>();
+        eachCell(LabyrinthZone.LAVA, c -> {
+            Mat m = s.at(c[0], c[1], c[2]);
+            if (m != null && LabyrinthLayout.lavaForbidden(m)) green.merge(m, 1, Integer::sum);
+        });
+        System.out.println("[LabGreen] LAVA " + green);
+        assertTrue(green.isEmpty(), "green in the Lava Depths: " + green);
+    }
+
+    /** [LabWetMoss] SR2 footage review: the Waterworks' lilac moss grows only on dry ground, never by water or the tubes. */
+    @Test
+    void waterworksMossStaysDry() {
+        int[] n = new int[2];
+        List<String> wet = new ArrayList<>();
+        eachCell(LabyrinthZone.WATER, c -> {
+            Mat m = s.at(c[0], c[1], c[2]);
+            if (m != Mat.MOSS && m != Mat.MOSS_CARPET) return;
+            if (LabyrinthLayout.nearWater(s, c[0], c[1], c[2])) { n[0]++; if (wet.size() < 8) wet.add(m + " " + c[0] + "," + c[1] + "," + c[2]); }
+            else n[1]++;
+        });
+        System.out.println("[LabWetMoss] WATER wet " + n[0] + ", dry " + n[1]);
+        assertEquals(0, n[0], "moss by the water: " + wet);
+        assertTrue(n[1] >= 300, "the dry moss went too: " + n[1]);
+    }
+
+    /** [LabCurb] SR2 footage review: Dream Land's grass beds end at a stone curb; no tuft or flower on a path. */
+    @Test
+    void dreamPathsHaveCurbs() {
+        int[] n = new int[2];
+        List<String> bad = new ArrayList<>();
+        eachCell(LabyrinthZone.DREAM, c -> {
+            int x = c[0], y = c[1], z = c[2];
+            Mat m = s.at(x, y, z), up = s.at(x, y + 1, z);
+            if (LabyrinthLayout.paving(m) && up != null && LabyrinthLayout.bedPlant(up)) { n[0]++; if (bad.size() < 8) bad.add(up + " on path " + x + "," + y + "," + z); }
+            if (m != Mat.RAINBOW_GRASS || up != null && up.supports()) return;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Mat b = s.at(x + d[0], y, z + d[1]), b1 = s.at(x + d[0], y + 1, z + d[1]), b2 = s.at(x + d[0], y + 2, z + d[1]);
+                if (LabyrinthLayout.pathStone(b) && (b1 == null || !b1.supports()) && b2 == null) {
+                    n[1]++; if (bad.size() < 8) bad.add("grass meets path at " + x + "," + y + "," + z); break;
+                }
+            }
+        });
+        System.out.println("[LabCurb] DREAM plants on paths " + n[0] + ", grass without a curb " + n[1]);
+        assertEquals(0, n[0] + n[1], String.valueOf(bad));
     }
 
     /** [LabFloat]: no plant in any zone hangs in the air (round 8 audit target: 0 per zone). */
