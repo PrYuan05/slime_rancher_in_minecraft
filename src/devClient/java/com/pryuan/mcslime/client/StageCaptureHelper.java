@@ -6585,12 +6585,114 @@ public final class StageCaptureHelper {
     private static String[] l1Names;
 
     /**
+     * L6, the Impossible Sky (MCSLIME_CAPTURE_STAGE=labyrinth_l1 with MCSLIME_L6_SHOTS=1; MCSLIME_M4_SHOTS picks a
+     * subset): fixed cameras, so the same shots serve before and after: two high views over the whole zone, the Twin
+     * Gordo's island and its dais, the statue avenue on bridge 7, a white tower, the sun-and-moon Shadow door, the
+     * Grey Labyrinth Portal's landing and the plaza seen from the Twin island.
+     */
+    private static void l6Shots() {
+        l1Shots = new double[][]{
+                lookAt(135.5, 150, 135.5, 10, 85, 10), lookAt(-115.5, 140, 135.5, 10, 85, 0),
+                lookAt(110.5, 98, 100.5, 88.5, 83, 70.5), lookAt(88.5, 86, 57.5, 88.5, 82, 70.5),
+                lookAt(22.5, 96, -26.5, -2, 81, -66), lookAt(20.5, 92, -8.5, 48.5, 96, -42.5),
+                lookAt(-55.5, 95, 18.5, -55.5, 99, -3), lookAt(-3.5, 90, 96.5, -21, 81, 108.5),
+                lookAt(88.5, 95, 64.5, 0.5, 85, 20.5), lookAt(1.5, 84, -97.5, 17.5, 84, -101.5),
+                lookAt(-10.5, 85, 80.5, 7.5, 84, 76.5), lookAt(-84.5, 97, 18.5, -87.5, 97, 37.5),
+                lookAt(3.5, 83.6, -33.5, -6.5, 82.6, -37.5)};
+        l1Names = new String[]{"l6_overview_se", "l6_overview_sw", "l6_twin_island", "l6_twin_gordo", "l6_statue_avenue",
+                "l6_white_tower", "l6_sundial_gate", "l6_portal_landing", "l6_plaza_from_twin",
+                "l6_shadow_door_east", "l6_shadow_door_south", "l6_shadow_door_west", "l6_statue_twin"};
+        // round 2: each Sky Shadow door straight on from its approach, and the Twin statue beside a villager (a
+        // person's height) standing on its balcony
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.Arrays.asList(l1Shots));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList(l1Names));
+        String[] ids = {com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL_EAST,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL_SOUTH, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL_WEST};
+        int[][] approach = {{0, 1}, {-1, 0}, {-1, 0}, {0, -1}};   // the side each door is walked up to from
+        String[] doorNames = {"l6_door_front_sun", "l6_door_front_east", "l6_door_front_south", "l6_door_front_west"};
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            var cells = lay.mechs().stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(id)).toList();
+            if (cells.isEmpty()) continue;
+            double cx = cells.stream().mapToInt(m -> m.x()).average().orElse(0) + 0.5, cz = cells.stream().mapToInt(m -> m.z()).average().orElse(0) + 0.5;
+            int y0 = cells.stream().mapToInt(m -> m.y()).min().orElse(0);
+            shots.add(lookAt(cx + approach[i][0] * 11, y0 + 1.6, cz + approach[i][1] * 11, cx, y0 + 2.6, cz));
+            names.add(doorNames[i]);
+        }
+        var statue = lay.mechs().stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.PLORT_STATUE
+                && m.id().isEmpty() && m.data().startsWith("twin|")).findFirst().orElse(null);
+        if (statue != null) {
+            int fx = statue.facing().dx, fz = statue.facing().dz, px = -fz, pz = fx;
+            int vx = statue.x() + 2 * fx + px, vy = statue.y() - 1, vz = statue.z() + 2 * fz + pz;
+            shots.add(lookAt(statue.x() + 0.5 + 8 * fx + 5 * px, statue.y() + 1.0, statue.z() + 0.5 + 8 * fz + 5 * pz,
+                    statue.x() + 0.5 + fx, statue.y() + 0.6, statue.z() + 0.5 + fz));
+            names.add("l6_statue_scale");
+            var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
+            if (server != null) server.execute(() -> {
+                var cmd = server.getCommands();
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                String in = "execute in mcslime:grey_labyrinth run ";
+                cmd.performPrefixedCommand(src, in + "forceload add " + vx + " " + vz);
+                cmd.performPrefixedCommand(src, in + "summon minecraft:villager " + (vx + 0.5) + " " + vy + " " + (vz + 0.5)
+                        + " {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b}");
+            });
+        }
+        // round 3 (LOOK_SPEC 0): the ring wall from inside, an arched opening over a bridge, a tower and the whole ring
+        shots.add(lookAt(10.5, 92, -70.5, -10, 100, -116));
+        names.add("l6_wall_inner_north");
+        shots.add(lookAt(-3.5, 83.6, -98.5, -3.5, 85, -116));
+        names.add("l6_wall_opening_north");
+        shots.add(lookAt(118.5, 96, 30.5, 162, 102, 10));
+        names.add("l6_wall_east");
+        shots.add(lookAt(-98.5, 98, -88.5, -126, 112, -116));
+        names.add("l6_wall_corner_tower");
+        shots.add(lookAt(10.5, 185, 128.5, 10, 85, -20));   // from inside the Sky, so its own light-blue sky
+        names.add("l6_wall_ring");
+        // round 4 (NIGHT_PLAN A): the cloud sea's pillars like SR2 #23/#24, a bridge between its low walls, the distant
+        // arcades over the ring wall to the south and the north, and a Shadow door's forecourt with its arched windows
+        shots.add(lookAt(140.5, 100, 130.5, 60, 62, 50));
+        names.add("l6_cloud_sea_pillars");
+        shots.add(lookAt(30.5, 82.2, 22.5, 70, 81.5, 21));
+        names.add("l6_path_walls");
+        shots.add(lookAt(5.5, 86, 30.5, 100, 150, 216));
+        names.add("l6_distant_south");
+        shots.add(lookAt(0.5, 86, 30.5, 40, 150, -186));
+        names.add("l6_distant_north");
+        shots.add(lookAt(-54.5, 94.2, 9.5, -58.5, 95.5, 0.5));
+        names.add("l6_shadow_forecourt");
+        // round 6: one bay of the ring wall's inner face close up (the two windows' profile, ivy round them)
+        shots.add(lookAt(36.5, 96, -99.5, 36.5, 96, -116));
+        names.add("l6_wall_window_bay");
+        // round 6: the plinth under it, its blind arches and one half buried in the clouds at the foot
+        shots.add(lookAt(34.5, 50, -96.5, 34.5, 44, -116));
+        names.add("l6_wall_blind_arches");
+        // round 7: a Sky path at eye level, and one of its grass patches beside a mossy boulder close up
+        shots.add(lookAt(30.5, 81.6, 20.5, 70, 81.2, 20.5));
+        names.add("l6_path_eye");
+        shots.add(lookAt(39.5, 82.4, 20.5, 33, 80.6, 17.5));
+        names.add("l6_path_patch_boulder");
+        // round 9: the big plaza's paved path at eye level, from its east entry toward the middle
+        shots.add(lookAt(22.5, 81.6, 20.5, -6, 80.6, 20.5));
+        names.add("l6_plaza_eye");
+        // round 9: the cloud sea's mounds and banks close over its tops, and a bridge and its temple gate from the side
+        // (the stone shading from grey-blue at the deck to pink-cream up high)
+        shots.add(lookAt(150.5, 52, 140.5, 118, 38, 108));
+        names.add("l6_cloud_close");
+        shots.add(lookAt(72.5, 86, 46.5, 72, 83, 20));
+        names.add("l6_bridge_gradient");
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
      * L1_SHOTS plus close-ups found from the layout (33 on): the Waterworks pipe bend joint, a giant lily pad and coral,
      * lamp blooms (opened for the shot), the bounce blooms and their terraces, the warp pads, a zone-brick temple gate
      * and Dream Land's soil under its grass.
      */
     private static synchronized void l1Extra() {
         if (l1Shots != null) return;
+        if (System.getenv("MCSLIME_L6_SHOTS") != null) { l6Shots(); return; }
         String zoneSel = System.getenv("MCSLIME_ZONE_SHOTS");
         if (zoneSel != null && !zoneSel.isBlank()) { zoneShots(zoneSel); return; }
         var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
