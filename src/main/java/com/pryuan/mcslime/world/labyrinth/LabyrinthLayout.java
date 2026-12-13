@@ -499,7 +499,7 @@ public final class LabyrinthLayout {
     // ------------------------------------------------------------------ cloud sea
 
     /** Round 9 (L6): the highest the cloud sea's puffy mounds reach, and its thin upper banks' band. */
-    public static final int CLOUD_MOUND_MAX = 35, CLOUD_BANK_MIN = 39, CLOUD_BANK_MAX = 42;
+    public static final int CLOUD_MOUND_MAX = 35, CLOUD_BANK_MIN = 39, CLOUD_BANK_MAX = 45;
 
     private void cloudSea() {
         add(-4096, CLOUD_MIN, -4096, 4096, CLOUD_BANK_MAX, 4096, (x, y, z) -> {
@@ -518,12 +518,18 @@ public final class LabyrinthLayout {
                 int h = (int) Math.floor((m - 0.5) * 24 + (n - 0.5) * 6);
                 return y - CLOUD_MAX <= Math.min(h, CLOUD_MOUND_MAX - CLOUD_MAX) ? Mat.CLOUD : null;
             }
-            // and a second layer: thin banks drifting a few blocks higher, thickest in their middles
+            // and a second layer: banks drifting a few blocks higher (user: round them), one block thin at their edges
+            // and domed up to five high in their middles (a circle's profile), small puffs bulging out of each dome so
+            // no top is a flat shelf
             if (y < CLOUD_BANK_MIN) return null;
             double b = noise2(x / 24.0 + 40, z / 24.0, 7) * 0.7 + noise2(x / 8.0, z / 8.0 + 40, 8) * 0.3;
-            if (b < 0.64) return null;
-            double half = (b - 0.64) * 16;   // up to about 1.5 each way round y 40.5
-            return Math.abs(y - 40.5) <= half ? Mat.CLOUD : null;
+            if (b < 0.62) return null;
+            double t = Math.min(1.0, (b - 0.62) / 0.3);
+            double dome = 1 - (1 - t) * (1 - t);
+            double puff = (noise2(x / 5.0, z / 5.0, 9) - 0.5) * 3.4 * Math.sqrt(t) + (noise2(x / 2.5, z / 2.5, 10) - 0.5) * 1.4 * t;
+            int top = Math.min(CLOUD_BANK_MAX, 40 + (int) Math.floor(dome * 4.6 + puff));
+            int bottom = t > 0.45 ? CLOUD_BANK_MIN : CLOUD_BANK_MIN + 1;
+            return y >= bottom && y <= top ? Mat.CLOUD : null;
         });
     }
 

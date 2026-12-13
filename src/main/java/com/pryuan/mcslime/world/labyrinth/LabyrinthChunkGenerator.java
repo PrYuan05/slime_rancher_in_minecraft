@@ -559,8 +559,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             return y >= 29 || r < 0.5 ? t[1] : t[2];
         }
         if (!down) return t[2];   // an underside
-        if (bank) return t[1];
         boolean nearTop = y + 2 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 2))] != Mat.CLOUD;
+        if (bank) return nearTop && r < 0.6 ? t[0] : y <= LabyrinthLayout.CLOUD_BANK_MIN + 1 && r < 0.4 ? t[2] : t[1];   // white caps, mist flanks
         if (nearTop && y >= 31) return r < 0.5 ? t[0] : t[1];
         return y <= 27 && r < 0.6 ? t[2] : t[1];
     }
