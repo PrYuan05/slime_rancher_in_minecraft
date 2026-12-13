@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mcslime:block/tiles/labyrinth_rose_brick_36",
+    "top": "mcslime:block/tiles/labyrinth_rose_brick_36",
+    "side": "mcslime:block/tiles/labyrinth_rose_brick_36"
+  }
+}
