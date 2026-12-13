@@ -1792,7 +1792,8 @@ public final class LabyrinthLayout {
         int tx = TWIN_PAD[0], tz = TWIN_PAD[2], TR = 20;
         islandKeep.add(new int[]{tx - 12, tz - 4, 3});
         islandKeep.add(new int[]{tx + 10, tz + 1, 4});
-        island("sky_twin_island", S, tx, tz, TR, F, new int[][]{{tx, tz - TR}});
+        // P0: also open to the west (the stair up to the high terrace) and the south (the stair down to the low disc)
+        island("sky_twin_island", S, tx, tz, TR, F, new int[][]{{tx, tz - TR}, {tx - TR, tz}, {tx, tz + TR}});
         cypress(tx - 12, F, tz - 4);
         pool(tx + 10, F, tz + 1);
         bridge("bridge_3_twin", S, new Frame(tx, 25, Dir.SOUTH), tz - TR - 25 + 3, F, F, 0, 99);
@@ -1830,6 +1831,322 @@ public final class LabyrinthLayout {
         // two big broken arches over the clouds, between the bridges (the towers now stand in the ring wall)
         fragment(62, 96, -10, 7, true);
         fragment(-40, 96, 62, 6, true);
+        twinTerraces(tx, tz, TR, F);
+    }
+
+    // ------------------------------------------------------------------ L6 P0 prototype: the Twin plaza in layers
+
+    /**
+     * P0 (SR2 footage review; the user: the Labyrinth reads as buildings set on flat ground, nest the terrain and the
+     * architecture in layers). A prototype round the Twin Gordo's island and its walkway to bridge 3's temple gates,
+     * before the rest of the Sky: a high terrace (F + 9) west of the island and a sunken disc (F - 9) south of it, each
+     * up or down a 9-wide terrace stair with a landing every 4-5 of rise; a high crossing deck (F + 9) over the Twin
+     * branch between two disc platforms climbed from bridge 3; a giant arch over the Twin branch framing the island and
+     * one over bridge 3 further east; a curved high ruin wall half round the island, its gateway over the stair down;
+     * every pier and wall foot flared into the cloud banks in a cloud skirt, stones drifting by; rubble round the
+     * island's ruins. Every new floor is on the walkable network (each disc has an anchor), pale stone throughout so
+     * the Sky's height gradient tones it.
+     */
+    private void twinTerraces(int tx, int tz, int TR, int F) {
+        LabyrinthZone S = LabyrinthZone.SKY;
+        int UP = F + 9, LO = F - 9;
+        int[] plan = {4, 3, 5}, down = {-4, 3, -5};
+        // the floors' places: stairs 13 long (4 up, a landing 3, 5 up), each disc 6 across its half
+        Frame wSt = new Frame(tx - TR + 1, tz, Dir.WEST), sSt = new Frame(tx, tz + TR - 1, Dir.SOUTH);
+        Frame nwSt = new Frame(tx - 31, 24, Dir.SOUTH), neSt = new Frame(tx + 29, 24, Dir.SOUTH);
+        int[] wDisc = {tx - TR + 1 - 13 - 6, tz}, sDisc = {tx, tz + TR - 1 + 13 + 6};
+        int[] nwDisc = {tx - 31, 24 + 13 + 6}, neDisc = {tx + 29, 24 + 13 + 6};
+        int cz = nwDisc[1], p0 = tx - 16, p1 = tx + 16;
+        // the arches' and piers' feet, each in a cloud skirt (the stone below wins over it)
+        int[][] feet = {{tx - 13, 30}, {tx + 13, 30}, {tx + 48, 8}, {tx + 48, 32}, {p0, cz}, {p1, cz},
+                {nwSt.x(6, 0), nwSt.z(6, 0)}, {neSt.x(6, 0), neSt.z(6, 0)}, {wSt.x(6, 0), wSt.z(6, 0)}};
+        for (int[] ft : feet) cloudSkirt(ft[0], ft[1], 5.5);
+        ruinRing("sky_twin_ruin_wall", tx, tz, 25, 30, 150, F - 4);
+        giantArch("sky_twin_arch", tx, 30, true, 36, F + 12);
+        giantArch("sky_bridge3_arch", tx + 48, 20, false, 36, F + 12);
+        skyDisc("sky_twin_terrace_w", wDisc[0], wDisc[1], 6, UP, new int[][]{{wDisc[0] + 6, wDisc[1]}}, 180);
+        skyDisc("sky_twin_disc_s", sDisc[0], sDisc[1], 6, LO, new int[][]{{sDisc[0], sDisc[1] - 6}}, 70);
+        skyDisc("sky_twin_deck_nw", nwDisc[0], nwDisc[1], 6, UP, new int[][]{{nwDisc[0], nwDisc[1] - 6}, {nwDisc[0] + 6, nwDisc[1]}}, 150);
+        skyDisc("sky_twin_deck_ne", neDisc[0], neDisc[1], 6, UP, new int[][]{{neDisc[0], neDisc[1] - 6}, {neDisc[0] - 6, neDisc[1]}}, 30);
+        crossingDeck("sky_twin_crossing", nwDisc[0] + 6, neDisc[0] - 6, cz, UP, p0, p1);
+        terraceStair("sky_twin_stair_w", wSt, F, plan);
+        terraceStair("sky_twin_stair_s", sSt, F, down);
+        terraceStair("sky_twin_stair_nw", nwSt, F, plan);
+        terraceStair("sky_twin_stair_ne", neSt, F, plan);
+        islandRubble(tx, tz, TR, new int[][]{{tx, tz - TR}, {tx - TR, tz}, {tx, tz + TR}});
+        // a few stones drifting by the feet
+        Sampler sc = new Sampler(this);
+        int[][] drift = {{tx - 19, 57, 25}, {tx + 53, 55, 29}, {tx - 30, 61, tz + 19}, {tx + 33, 58, tz + 21}};
+        for (int i = 0; i < drift.length; i++) {
+            int[] d = drift[i];
+            boolean clear = true;
+            for (int dx = -4; dx <= 4 && clear; dx++) for (int dz = -4; dz <= 4 && clear; dz++)
+                for (int y = d[1] - 6; y <= d[1] + 3 && clear; y++) clear = sc.at(d[0] + dx, y, d[2] + dz) == null;
+            if (clear) driftStone(d[0], d[1], d[2], 90 + i);
+        }
+        sc.clear();
+    }
+
+    /** P0: a rough cone of pale stone about five across drifting in the air, its top at {@code top}. */
+    private void driftStone(int X, int T, int Z, int seed) {
+        add(X - 3, T - 4, Z - 3, X + 3, T, Z + 3, (x, y, z) -> {
+            int h = y - T;
+            double r = new double[]{2.7, 2.3, 1.7, 1.05, 0.5}[-h] + 0.5 * (noise2(x / 2.0, z / 2.0, seed) - 0.5);
+            return Math.hypot(x - X, z - Z) > r ? null : h == 0 ? Mat.PALE : Mat.BRICK;
+        });
+    }
+
+    /** P0: a domed bank of cloud round a stone foot at (x, z), in the cloud banks' band ({@code r} across its half). */
+    private void cloudSkirt(int X, int Z, double r) {
+        int b = (int) Math.ceil(r) + 2;
+        add(X - b, LabyrinthLayout.CLOUD_BANK_MIN, Z - b, X + b, CLOUD_BANK_MAX, Z + b, (x, y, z) -> {
+            double t = (y - CLOUD_BANK_MIN + 0.5) / (CLOUD_BANK_MAX - CLOUD_BANK_MIN + 1.0);
+            double rr = Math.hypot(x - X, z - Z), reach = (r + 1.2 * (noise2(x / 2.5, z / 2.5, 95) - 0.5)) * Math.sqrt(Math.max(0, 1 - t * t));
+            return rr <= reach ? Mat.CLOUD : null;
+        });
+    }
+
+    /** P0: how far a pier or wall foot flares out below the cloud banks' top (0 above Y47, 3 at Y36). */
+    private static double flare(int y) { return y < 47 ? (47 - y) / 3.6 : 0; }
+
+    /** P0: the lowest any of these stones go: just over the cloud sea's safe line. */
+    static final int FOOT_Y = 36;
+
+    /**
+     * P0: a curved high ruin wall half round an island at radius {@code R} (2.5 thick) from {@code a0} to {@code a1}
+     * degrees (0 east, 90 south), from the cloud sea up to about Y98, broken along its top and crumbling at its ends,
+     * with two tiers of round-arched windows and, at 90, a round-topped gateway 9 wide over the stair down (its sill at
+     * {@code sill}). The foot flares out in the cloud banks.
+     */
+    private void ruinRing(String name, int cx, int cz, int R, int a0, int a1, int sill) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        int B = R + 7;
+        modules.add(new Module(name, LabyrinthZone.SKY, "bridge", cx - B, FOOT_Y, cz, cx + B, 104, cz + B));
+        for (int a = a0; a <= a1; a += 12) cloudSkirt(cx + (int) Math.round(Math.cos(Math.toRadians(a)) * (R + 1)), cz + (int) Math.round(Math.sin(Math.toRadians(a)) * (R + 1)), 5);
+        add(cx - B, FOOT_Y, cz - 2, cx + B, 104, cz + B, (x, y, z) -> {
+            double dx = x - cx, dz = z - cz, rr = Math.hypot(dx, dz), ang = Math.toDegrees(Math.atan2(dz, dx));
+            if (ang < a0 || ang > a1) return null;
+            double fl = flare(y), in = R - fl * 0.5, out = R + 2.5 + fl;
+            if (rr < in || rr >= out) return null;
+            double arc = Math.toRadians(ang - 90) * (R + 1.2);
+            // the top: high, notched, a deep break here and there, crumbling down toward both ends
+            double ends = Math.max(0, a0 + 14 - ang) * 2.4 + Math.max(0, ang - (a1 - 14)) * 2.4;
+            int top = (int) Math.round(98 + 5 * (noise2(ang / 5.0, 1.5, 81) - 0.5) - (noise2(ang / 9.0, 4.5, 82) > 0.66 ? 10 : 0) - ends);
+            if (y > top) return null;
+            // the gateway over the stair down: round-topped, 9 wide, a pale ring round it
+            double gr = Math.hypot(arc, Math.max(0, y - (sill + 6)));
+            if (y > sill && Math.abs(arc) <= 4.5 && gr <= 4.5) return null;
+            if (y > sill && Math.abs(arc) <= 5.6 && gr <= 5.6) return p.trim();
+            // round-arched windows every 12 along it, two tiers
+            int k = (int) Math.round(arc / 12.0);
+            double off = arc - k * 12;
+            if (k != 0) for (int wsill : new int[]{sill + 8, sill - 14}) {
+                int h = y - wsill;
+                if (Math.abs(off) <= 1.5 && h >= 1 && h <= 4 || Math.abs(off) <= 0.6 && h == 5) return null;
+                if (Math.abs(off) <= 2.5 && (h == 0 || h >= 1 && h <= 6 && Math.abs(off) > 1.5)) return p.trim();
+            }
+            boolean face = rr < in + 1 || rr >= out - 1;
+            if (y == top) return hash(x, 96, z) < 0.5 ? Mat.PSLAB : p.trim();
+            if (face && Math.floorMod(y, 7) == 3) return p.band();
+            return face ? p.wall() : p.wallBack();
+        });
+    }
+
+    /**
+     * P0: a giant arch standing in the clouds across a walkway at (cx, cz): its opening {@code span} wide (its piers
+     * either side of the walkway, along x if {@code alongX}), its round head springing at {@code spring}, 3 thick, the
+     * piers flaring into the cloud banks.
+     */
+    private void giantArch(String name, int cx, int cz, boolean alongX, int span, int spring) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        double rin = span / 2.0 - 7, rout = span / 2.0 - 4.5;
+        int ext = span / 2 + 4;
+        int x0 = alongX ? cx - ext : cx - 5, x1 = alongX ? cx + ext : cx + 5, z0 = alongX ? cz - 5 : cz - ext, z1 = alongX ? cz + 5 : cz + ext;
+        modules.add(new Module(name, LabyrinthZone.SKY, "bridge", x0, FOOT_Y, z0, x1, spring + (int) rout + 1, z1));
+        add(x0, FOOT_Y, z0, x1, spring + (int) rout + 1, z1, (x, y, z) -> {
+            double a = alongX ? x - cx : z - cz, t = Math.abs(alongX ? z - cz : x - cx), fl = flare(y);
+            if (y >= spring) {
+                double d = Math.hypot(a, y - spring);
+                if (t > 1 || d < rin || d >= rout) return null;
+                if (Math.abs(a) < 0.6 && d >= rout - 1.3) return Mat.KEYSTONE;
+                return d < rin + 1 || d >= rout - 1 ? p.trim() : t == 0 ? p.wallBack() : p.wall();
+            }
+            double aa = Math.abs(a);
+            if (t > 1 + fl || aa < rin - fl || aa >= rout + fl) return null;
+            if (y == spring - 1) return p.trim();
+            boolean edge = aa < rin + 1 || aa >= rout - 1 || t >= 1;
+            if (edge && Math.floorMod(y, 7) == 3) return p.band();
+            return edge ? p.wall() : p.wallBack();
+        });
+    }
+
+    /** P0: whether (x, z) is on the outermost ring of a disc platform. */
+    private static boolean discRim(int x, int z, int cx, int cz, int R) {
+        double rr = Math.hypot(x - cx, z - cz);
+        return rr <= R + 0.5 && rr > R - 0.5;
+    }
+
+    /**
+     * P0: a round disc platform floating at {@code top}: paving in rings, a pale rim and a pierced balustrade round it
+     * (open 9 wide at each of {@code opens}, where a stair or deck comes in), a tapering keel under it with a light at
+     * its tip, and a broken column at {@code colAng} degrees standing in a skirt of rubble.
+     */
+    private void skyDisc(String name, int cx, int cz, int R, int top, int[][] opens, double colAng) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        int D = (int) (R * 1.4) + 2;
+        int colX = cx + (int) Math.round(Math.cos(Math.toRadians(colAng)) * (R - 2.5)), colZ = cz + (int) Math.round(Math.sin(Math.toRadians(colAng)) * (R - 2.5));
+        int colTop = 4 + (int) (hash(cx, 83, cz) * 3);
+        modules.add(new Module(name, LabyrinthZone.SKY, "landing", cx - R, top - D, cz - R, cx + R, top + 4, cz + R));
+        add(cx - R - 1, top - D - 1, cz - R - 1, cx + R + 1, top + 8, cz + R + 1, (x, y, z) -> {
+            int du = x - cx, dv = z - cz, h = y - top;
+            double rr = Math.hypot(du, dv);
+            if (rr > R + 0.5) return null;
+            if (h > 0) {
+                int cdx = Math.abs(x - colX), cdz = Math.abs(z - colZ);
+                if (cdx + cdz <= 1 && h <= colTop - (cdx + cdz) * (1 + (int) (hash(x, 84, z) * 2)))
+                    return h == colTop ? Mat.PSLAB : cdx + cdz == 0 ? p.wallBack() : p.wall();
+                double cr = Math.hypot(x - colX, z - colZ);
+                if (h == 1 && cdx + cdz > 1 && cr <= 2.9 + 0.9 * (noise2(x / 1.5, z / 1.5, 85) - 0.5) && rr < R - 1.5) {
+                    double r = hash(x, 86, z);
+                    return r < 0.42 ? Mat.PSLAB : r < 0.68 ? stair(true, Dir.values()[(int) (hash(x, 87, z) * 4)], false) : r < 0.78 ? Mat.PALE : null;
+                }
+                if ((h == 1 || h == 2) && discRim(x, z, cx, cz, R)) {
+                    for (int[] o : opens) if (Math.hypot(x - o[0], z - o[1]) < 4.6) return Mat.AIR;
+                    boolean alongZ = Math.abs(du) >= Math.abs(dv);
+                    int a = alongZ ? z : x, sx = alongZ ? 0 : 1, sz = alongZ ? 1 : 0, k = Math.floorMod(a, 3), lean = k == 1 ? -1 : 1;
+                    boolean leanOpen = false;
+                    for (int[] o : opens) if (Math.hypot(x + lean * sx - o[0], z + lean * sz - o[1]) < 4.6) leanOpen = true;
+                    boolean arch = k != 0 && !leanOpen && discRim(x + lean * sx, z + lean * sz, cx, cz, R)
+                            && (Math.abs(du + lean * sx) >= Math.abs(dv + lean * sz)) == alongZ;
+                    return arch ? balustrade(a, h, alongZ ? Dir.SOUTH : Dir.EAST) : Mat.PALE;
+                }
+                return h <= 4 ? Mat.AIR : null;
+            }
+            if (h == 0) {
+                if (rr > R - 0.5) return p.trim();
+                if (rr < 1.5) return p.inlay();
+                return ((int) (rr / 2)) % 2 == 0 ? Mat.PAVE : Mat.PAVE_ALT;
+            }
+            if (h == -1) return Mat.BRICK;
+            double depth = -h;
+            double allowed = R * Math.pow(Math.max(0, 1 - depth / D), 0.8) + 1.6 * (noise2(du / 4.0, dv / 4.0 + h / 4.0, 88) - 0.5);
+            if (h == -2) allowed = Math.max(allowed, R - 0.5);
+            if (rr > allowed) return null;
+            if (depth >= D - 1.5 && rr < 1.5) return p.light();
+            if (rr > allowed - 1.2 && Math.floorMod(h, 5) == 2) return p.band();
+            return depth < 3 ? p.wall() : p.wallBack();
+        });
+        anchor(name, cx, top, cz, 3);
+    }
+
+    /**
+     * P0: a high deck crossing over a walkway along z = {@code zc} from x0 to x1 at {@code top}, 7 wide between
+     * pierced balustrades, carried on one wide arch between piers at {@code p0} and {@code p1} (its crown just under
+     * the deck, so the walkway below keeps its headroom), the piers flaring into the cloud banks.
+     */
+    private void crossingDeck(String name, int x0, int x1, int zc, int top, int p0, int p1) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        Frame f = new Frame(x0, zc, Dir.EAST);
+        int len = x1 - x0;
+        double half = (p1 - p0) / 2.0, mid = (p0 + p1) / 2.0;
+        module(name, LabyrinthZone.SKY, "bridge", f, 0, len, -4, 4, FOOT_Y, top + 3);
+        local(f, 0, len, -8, 8, FOOT_Y, top + 4, (u, v, y) -> {
+            int x = x0 + u, av = Math.abs(v), h = y - top;
+            double fl = flare(y);
+            boolean pier = Math.abs(x - p0) <= 2 + fl || Math.abs(x - p1) <= 2 + fl;
+            if (av <= 3 && h >= 0) {
+                if (h == 0) return v == 0 || Math.floorMod(u, 8) == 0 ? p.inlay() : p.floor();
+                return h <= 4 ? Mat.AIR : null;
+            }
+            if (av == 4 && h >= 0) {
+                if (h == 0) return p.trim();
+                return h <= 2 ? balustrade(u, h, f.alongU(1)) : null;
+            }
+            if (av <= 4 && (h == -1 || h == -2)) return h == -1 ? Mat.BRICK : p.wallBack();
+            if (h >= -2) return null;
+            if (pier && av <= 2 + fl) return av >= 2 || Math.abs(x - p0) >= 2 && Math.abs(x - p1) >= 2 ? p.wall() : p.wallBack();
+            if (av > 2) return null;
+            if (x > p0 && x < p1) {
+                double q = (x - mid) / half, arcY = top - 3 - q * q * 12;
+                if (y >= arcY) return av == 2 ? p.wall() : p.wallBack();
+                if (y >= arcY - 1) return p.trim();
+                return null;
+            }
+            // beyond the piers, out to the discs: a short keel
+            return y >= top - 2 - (3 - av) ? p.wallBack() : null;
+        });
+    }
+
+    /**
+     * P0: a terrace stair along {@code f} from u 0 (floor {@code y0}), 7 wide between pierced balustrades: {@code plan}
+     * alternates a flight's rise (negative: down) and a landing's length. A wedge of masonry under it and a pier from
+     * the first landing down into the clouds.
+     */
+    private void terraceStair(String name, Frame f, int y0, int[] plan) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        int n = 0;
+        for (int i = 0; i < plan.length; i++) n += i % 2 == 0 ? Math.abs(plan[i]) : plan[i];
+        int[] H = new int[n + 1], dir = new int[n + 1];
+        int u = 0, y = y0, pierU = -1;
+        H[0] = y0;
+        for (int i = 0; i < plan.length; i++) {
+            if (i % 2 == 0) for (int k = 0; k < Math.abs(plan[i]); k++) { u++; y += Integer.signum(plan[i]); H[u] = y; dir[u] = Integer.signum(plan[i]); }
+            else { if (pierU < 0) pierU = u + 1 + plan[i] / 2; for (int k = 0; k < plan[i]; k++) { u++; H[u] = y; } }
+        }
+        int lo = y0, hi = y0;
+        for (int h : H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
+        final int PU = pierU, N = n;
+        module(name, LabyrinthZone.SKY, "bridge", f, 0, n, -4, 4, lo - 4, hi + 4);
+        local(f, 0, n, -7, 7, FOOT_Y, hi + 4, (uu, v, yy) -> {
+            int av = Math.abs(v), h = yy - H[uu];
+            boolean st = dir[uu] != 0;
+            Dir up = f.alongU(dir[uu] >= 0 ? 1 : -1);
+            if (av <= 3) {
+                if (h == 0) return st ? paveStair(up) : v == 0 ? p.inlay() : p.floor();
+                if (h >= 1 && h <= 4) return Mat.AIR;
+            }
+            if (av == 4) {
+                if (h == 0) return st ? stair(true, up, false) : p.trim();
+                if (h >= 1 && h <= 3) {
+                    int k = Math.floorMod(uu, 3), lean = k == 1 ? uu - 1 : uu + 1;
+                    boolean ok = k != 0 && lean >= 0 && lean <= N && (dir[lean] != 0) == st && (st || H[lean] == H[uu]);
+                    if (!ok) return h <= (st ? 3 : 2) ? Mat.PALE : null;
+                    return h == 3 ? null : balustrade(uu, h, f.alongU(1));
+                }
+            }
+            if (av <= 4 && (h == -1 || h == -2)) return h == -1 ? Mat.BRICK : p.wallBack();
+            if (h >= -2) return null;
+            double fl = flare(yy);
+            if (Math.abs(uu - PU) <= 1 + fl && av <= 1 + fl) return Math.abs(uu - PU) == 0 && av == 0 ? p.wallBack() : p.wall();
+            return av <= 4 - (-2 - h) * 1.3 ? p.wallBack() : null;
+        });
+    }
+
+    /**
+     * P0: rubble round the feet of the island's broken masonry (2-3 out, never on its paths): pale slabs, a step or a
+     * fallen block on the deck, so no ruin stands square on the flat floor.
+     */
+    private void islandRubble(int cx, int cz, int R, int[][] entries) {
+        Sampler sc = new Sampler(this);
+        int F = 80;
+        Map<Long, Mat> rub = new HashMap<>();
+        for (int x = cx - R; x <= cx + R; x++) for (int z = cz - R; z <= cz + R; z++) {
+            Mat a = sc.at(x, F + 1, z), b = sc.at(x, F + 3, z);
+            if (a == null || b == null || a.plant() || b.plant() || a == Mat.CYPRESS || b == Mat.CYPRESS || a == Mat.LOG || b == Mat.LEAVES) continue;
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                int nx = x + dx, nz = z + dz;
+                double d = Math.hypot(dx, dz);
+                if (d > 2.2 + 1.2 * noise2(nx / 1.7, nz / 1.7, 97) || Math.hypot(nx - cx, nz - cz) > R - 3) continue;
+                if (pathDist(nx, nz, cx, cz, entries) < 3.5 || Math.hypot(nx - cx, nz - cz) < 7) continue;
+                Mat fl = sc.at(nx, F, nz);
+                if (fl == null || !fl.supports() || fl == Mat.WATER || sc.at(nx, F + 1, nz) != null) continue;
+                double r = hash(nx, 98, nz);
+                if (r > 0.62) continue;
+                rub.put(posKey(nx, F + 1, nz), r < 0.32 ? Mat.PSLAB : r < 0.5 ? stair(true, Dir.values()[(int) (hash(nx, 99, nz) * 4)], false) : Mat.PALE);
+            }
+        }
+        sc.clear();
+        add(cx - R, F + 1, cz - R, cx + R, F + 1, cz + R, (x, y, z) -> rub.get(posKey(x, y, z)));
     }
 
     /**
