@@ -1155,6 +1155,9 @@ public final class McSlimeGameTests {
         // the Grey Labyrinth's rainbow arch (LabyrinthGateway): its rainbow lights when the beam receiver opens the gate
         event.registerTest(McSlimeMod.id("rainbow_arch_lights"), new FunctionGameTestInstance(FN_RAINBOW_ARCH_LIGHTS.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // L6 round 9: every wall, arch and deck stone of the Sky maps to the Sky's own stone family
+        event.registerTest(McSlimeMod.id("sky_walls_use_sky_stone"), new FunctionGameTestInstance(FN_SKY_WALLS_USE_SKY_STONE.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // L6 round 9: the Sky's temple gates take the stone's tones by height (grey-blue low, pink-cream high)
         event.registerTest(McSlimeMod.id("sky_gate_stone_tones"), new FunctionGameTestInstance(FN_SKY_GATE_STONE_TONES.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -2513,6 +2516,31 @@ public final class McSlimeGameTests {
         }
         var gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
         if (com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(gold, 0, 110, 0) != gold) { helper.fail("a gilded block was retoned"); return; }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_WALLS_USE_SKY_STONE =
+            TEST_FUNCTIONS.register("sky_walls_use_sky_stone", () -> McSlimeGameTests::testSkyWallsUseSkyStone);
+
+    /**
+     * L6 round 9 (user: 不可能天空牆面或是拱門還在用舊的材質): each Mat the Impossible Sky builds walls, arches and
+     * decks from becomes, in the Sky and at every height (each tone of the gradient), a block of the Sky's own family -
+     * #98's labyrinth_sky_* stone or #100's paving and grey-blue to pink-cream bricks - never vanilla stone or an older
+     * Labyrinth brick.
+     */
+    private static void testSkyWallsUseSkyStone(GameTestHelper helper) {
+        java.util.regex.Pattern ok = java.util.regex.Pattern.compile("labyrinth_sky_.*|labyrinth_(cream|dusk|rose|blush)_brick(_stairs|_slab|_wall)?");
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.values()) {
+            if (!com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.skyStone(m)) continue;
+            for (int y : new int[]{66, 78, 86, 92, 100, 112}) for (int x = 0; x < 6; x++) {
+                var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, x * 7, y, x * 3);
+                var id = st == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+                if (id == null || !id.getNamespace().equals("mcslime") || !ok.matcher(id.getPath()).matches()) {
+                    helper.fail("the Sky's " + m + " at y " + y + " is " + id + ", not the Sky's own stone");
+                    return;
+                }
+            }
+        }
         helper.succeed();
     }
 }

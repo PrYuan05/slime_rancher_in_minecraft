@@ -201,6 +201,35 @@ public final class LabyrinthLayout {
     }
 
     /** Round 9: a bottom stair of the Sky's grey-blue paving facing {@code facing} (its decks' climbs). */
+    /**
+     * Round 9 (user: 不可能天空牆面或是拱門還在用舊的材質): the Mats the Impossible Sky builds its walls, arches, decks
+     * and their trims from. Each maps, in the Sky, to the Sky's own stone (#98's labyrinth_sky_* blocks, #100's paving
+     * and grey-blue to pink gradient bricks), never to vanilla stone or an older Labyrinth brick.
+     */
+    public static boolean skyStone(Mat m) {
+        String n = m.name();
+        return n.startsWith("STAIR_") || n.startsWith("PSTAIR_") || n.startsWith("VOUSSOIR_") || n.startsWith("ARCH_")
+                || n.startsWith("PAVE") || n.startsWith("SKY_") || switch (m) {
+            case PALE, BRICK, SLAB, SLAB_TOP, PSLAB, PSLAB_TOP, MOSSY_BRICK, PATH_STONE, PATH_CAP, CALCITE, QUARTZ, ASHLAR,
+                 ASHLAR_TRIM, KEYSTONE, COPPER -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * The rest of what the Sky places, none of it wall or arch stone: clouds, plants, moss and the boulders, lights,
+     * glass, water, the Shadow doors' gold and rock, the cloud-sea pillars, the towers' copper domes, #93's warps.
+     */
+    public static boolean skyNotStone(Mat m) {
+        String n = m.name();
+        return n.startsWith("LIGHT") || n.startsWith("LANTERN") || n.startsWith("VINE_") || n.startsWith("BOULDER_")
+                || n.startsWith("GOLD_") || n.startsWith("SLATE_") || n.startsWith("TEAL_") || n.startsWith("WARP") || switch (m) {
+            case AIR, CLOUD, GLASS, GLASS_SKY, CHAIN, WATER, LAVA, MOSS, MOSS_CARPET, SHORT_GRASS, FERN, PETALS, LEAVES,
+                 FLOWER_LEAVES, LOG, CYPRESS, BLUE_FLOWER, PURPLE_FLOWER, MOSSY_COBBLE, CAVE_ROCK, COPPER_ROOF, BOUNCE -> true;
+            default -> false;
+        };
+    }
+
     public static Mat paveStair(Dir facing) { return Mat.values()[Mat.PAVE_STAIR_N.ordinal() + facing.ordinal()]; }
 
     public static Mat stair(boolean pale, Dir facing, boolean top) {
@@ -1858,7 +1887,7 @@ public final class LabyrinthLayout {
         local(f, u - 9, u - 1, -4, 4, H + 1, H + 10, (uu, v, y) -> {
             if (Math.abs(v) != 4) return null;
             int du = uu - (u - 5), h = y - H, adu = Math.abs(du);
-            if (uu == u - 1) return h == 1 || h >= 9 ? p.trim() : Mat.CALCITE;   // a pilaster beside the arch
+            if (uu == u - 1) return h == 1 || h >= 9 ? p.trim() : Mat.SKY_PILASTER;   // a pilaster beside the arch (#98's, not calcite)
             // a round-arched window 5 wide open to the sky (round 5: one big arch, not two square-looking slots),
             // under a ring of voussoirs and a keystone
             WinPart w = win(du, h - 2, 2, ARCH_ROWS);   // round 6: the wall windows' profile
@@ -2029,7 +2058,7 @@ public final class LabyrinthLayout {
                 int spring = g[(gS[o] + gE[o]) / 2] + 5;
                 double d = y > spring ? Math.hypot(dx, y - spring) : Math.abs(dx);
                 if (g[i] >= 0) {
-                    if (y == g[i]) return Mat.QUARTZ;
+                    if (y == g[i]) return Mat.PAVE;   // the walkway's paving carries on through the wall
                     if (bridgeOpen(g, gS[o], gE[o], i, y, c, w, spring)) {
                         // round 6: a curved arch stone in each step of the head, facing in, so the curve reads smooth
                         int out = dx < 0 ? -1 : 1;

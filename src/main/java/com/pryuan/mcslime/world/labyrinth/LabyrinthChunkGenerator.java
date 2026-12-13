@@ -352,6 +352,20 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PSLAB_TOP, main.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
     }
 
+    /**
+     * Round 9 (user: 牆面或是拱門還在用舊的材質): what was still old stone in the Sky - the path walls' grey L1 brick
+     * and its slab cap, their vanilla mossy stone bricks, the calcite and quartz of plinths, the portal landing and
+     * the Shadow doors' rings - in the Sky's own family: the walls in the gradient brick of their height, the
+     * plinths and rings in #98's smooth stone and coursing.
+     */
+    private static void skyWalls(Map<Mat, BlockState> m, Family f) {
+        m.put(Mat.PATH_STONE, f.brick().defaultBlockState());
+        m.put(Mat.MOSSY_BRICK, f.brick().defaultBlockState());
+        m.put(Mat.PATH_CAP, f.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        m.put(Mat.CALCITE, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState());
+        m.put(Mat.QUARTZ, McSlimeBlocks.LABYRINTH_SKY_COURSING.get().defaultBlockState());
+    }
+
     private static Map<LabyrinthZone, Map<Mat, BlockState>> buildZoneBlocks() {
         Map<LabyrinthZone, Map<Mat, BlockState>> out = new EnumMap<>(LabyrinthZone.class);
         Map<Mat, BlockState> lava = new EnumMap<>(Mat.class), water = new EnumMap<>(Mat.class), sky = new EnumMap<>(Mat.class),
@@ -365,6 +379,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // round 7: the Sky's grass patches want a white flower (SR2 92); the Sky has no star blooms of its own
         sky.put(Mat.PURPLE_FLOWER, Blocks.OXEYE_DAISY.defaultBlockState());
         // round 9: the Sky's greenery leans teal (user: 更往青色走) once the 材質 session's teal moss lands
+        skyWalls(sky, cream());
         sky.put(Mat.MOSS, opt("labyrinth_teal_moss", Blocks.MOSS_BLOCK).defaultBlockState());
         sky.put(Mat.MOSS_CARPET, opt("labyrinth_teal_moss_carpet", Blocks.MOSS_CARPET).defaultBlockState());
         bricks(dream, lilac(), indigo());
@@ -584,6 +599,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                         Family c = cream(), f = names[i] == null ? c : new Family(opt(names[i], c.brick()), opt(names[i] + "_stairs", c.stairs()), opt(names[i] + "_slab", c.slab()));
                         maps[i] = new EnumMap<>(Mat.class);
                         bricks(maps[i], f, f);
+                        skyWalls(maps[i], f);
                     }
                     skyTones = maps;
                 }
@@ -592,6 +608,11 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         }
         if (!t[0].containsKey(m)) return st;
         return t[skyToneAt(x, y, z)].get(m);
+    }
+
+    /** The block the generator puts for {@code m} at (x, y, z) in the Impossible Sky (its zone block, then its tone by height). */
+    public static BlockState skyBlock(Mat m, int x, int y, int z) {
+        return skyTone(m, state(m, LabyrinthZone.SKY), x, y, z);
     }
 
     /** Which of the four Sky stone tones (0 grey-blue ... 3 pink-cream) block (x, y, z) takes, its band edge dithered. */
