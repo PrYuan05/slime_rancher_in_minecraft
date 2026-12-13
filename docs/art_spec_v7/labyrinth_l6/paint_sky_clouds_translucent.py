@@ -2,8 +2,8 @@
 """雲海三種色調改成半透明（2026-12-13，使用者：「雲朵半透明且可以直接穿過」）。
 
 只重寫 labyrinth_cloud_white／_mist／_shade 的貼圖與模型；排列、色盤沿用 paint_sky_cream_clouds.py 的 cloud()。
-- 透明度約 60%（比粉色的 labyrinth_cloud 79% 更透，使用者要明顯的半透明）：
-  亮的厚雲團比較實（約 75%），暗的薄處比較透（約 46%），所以看得到雲後面的東西，雲團的起伏也還在。
+- 透明度約 77%（使用者 2026-12-13：「全部到75%80%」。第一版 60% 在真的天空區看下去，雲海會透出底下天空的淡色，
+  變得又白又平，三種色調看不出層次）：亮的厚雲團約 83%，暗的薄處約 71%，雲團的起伏和三層深淺都還在，又看得到一點雲後面。
 - 每個連接材質模型、方塊模型都加 "render_type": "minecraft:translucent"（PositionTiledBlockModel 用各格模型自己的渲染層，
   和連接玻璃 ctm/glass4_* 一樣）。
 - 可以穿過：方塊本來就是 noCollision（不改）。相鄰的雲之間不畫內面（LabyrinthCloudBlock.skipRendering），
@@ -27,7 +27,7 @@ import paint_sky_cream_clouds as C  # noqa: E402
 DRY = '--dry-run' in sys.argv
 PREVIEW = Path('build/previews/sky_clouds_translucent')
 BACKUP = Path('.texture_backups/2026-12-13_sky_clouds_translucent')
-ALPHA = [118, 136, 154, 172, 192]     # 雲的 5 個明度階（暗→亮）各自的不透明度
+ALPHA = [180, 188, 196, 204, 212]     # 雲的 5 個明度階（暗→亮）各自的不透明度
 
 
 def translucent(img: Image.Image, rgb) -> Image.Image:
