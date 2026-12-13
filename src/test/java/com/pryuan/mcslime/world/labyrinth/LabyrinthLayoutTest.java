@@ -606,7 +606,6 @@ class LabyrinthLayoutTest {
             System.out.println("[LabFloat] " + zn + " " + floating.getOrDefault(zn, 0) + " of " + plants.getOrDefault(zn, 0) + " plants");
         examples.forEach(e -> System.out.println("[LabFloat] e.g. " + e));
         for (LabyrinthZone zn : LabyrinthZone.values()) {
-            if (zn == LabyrinthZone.SKY) continue;   // the Impossible Sky is the terrain session's (PR #94)
             assertEquals(0, floating.getOrDefault(zn, 0), "[LabFloat] floating plants in " + zn + ": " + examples);
         }
     }

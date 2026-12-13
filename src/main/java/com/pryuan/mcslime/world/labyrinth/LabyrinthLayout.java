@@ -2425,6 +2425,15 @@ public final class LabyrinthLayout {
                 planter[si][u] = noise2(u / 9.0, si * 7 + 0.5, seed + 3) > 0.5;
                 foot[si][u] = wall[si][u] && dressable(sc, run, u, 3 * (si == 0 ? -1 : 1));
             }
+            // round 9 ([LabFloat]): ivy hangs down the wall's outer face only where that side is open sky; where another
+            // deck or a landing meets the bridge it would cut into that floor and leave its plants on vines
+            boolean[][] outerOpen = new boolean[2][len + 1];
+            for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++) {
+                int s = si == 0 ? -1 : 1, H = runFloor(u, len, run.f0(), run.f1()), ox = f.x(u, 5 * s), oz = f.z(u, 5 * s);
+                boolean open = true;
+                for (int dy = -9; dy <= 5 && open; dy++) open = sc.at(ox, H + dy, oz) == null;
+                outerOpen[si][u] = open;
+            }
             // the moss strip at the wall's foot (user: 蘚苔在大區一點): in runs along the wall rather than single blocks
             boolean[][] strip = new boolean[2][len + 1];
             for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++)
@@ -2478,6 +2487,7 @@ public final class LabyrinthLayout {
                 }
                 if (arched && h >= 1 && h <= 2 && Math.abs(c - 3) <= 1) return Mat.PATH_STONE;   // the niche's back
                 // ivy down its outer face and the bridge's edge
+                if (!outerOpen[si][u]) return null;
                 double iv = hash(u, 41, seed + si);
                 if (iv > 0.4 || h > top - 1) return null;
                 int drop = 2 + (int) (hash(u, 42, seed + si) * 6);
