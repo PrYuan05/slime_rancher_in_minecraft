@@ -33,8 +33,10 @@ void main() {
 
     // shadows lean toward the zone's tint hue, luminance kept; pure black barely moves
     float sw = (1.0 - smoothstep(0.1, 0.75, l)) * smoothstep(0.0, 0.12, l);
-    // first some of the shadows' own colour out (the Lava Depths' red rock reads cool whatever its block light), then the tint
-    c = vec3(l) + (c - vec3(l)) * (1.0 - p3.b * sw);
+    // first some of the true shadows' own colour out (the Lava Depths' red rock reads cool whatever its block light; the
+    // mid-tones and lit rock keep their warm pink), then the tint
+    float dw = (1.0 - smoothstep(0.22, 0.38, l)) * smoothstep(0.0, 0.12, l);
+    c = vec3(l) + (c - vec3(l)) * (1.0 - p3.b * dw);
     vec3 st = p0.rgb - dot(p0.rgb, LUMA);
     // lit faces warm a little, but blue things (the sky, the cloud sea) keep their colour
     float blue = clamp((c.b - c.r) * 4.0, 0.0, 1.0);

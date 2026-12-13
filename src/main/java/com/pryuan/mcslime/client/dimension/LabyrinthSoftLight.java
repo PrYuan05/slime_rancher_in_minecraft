@@ -42,9 +42,10 @@ public final class LabyrinthSoftLight {
         PROFILES.put(LabyrinthZone.SKY, new Profile(0x6A80C8, 0.14F, 0xFFCCA4, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F, 0.0F));
         // Prisma Core: bright and clear, pale teal shade, a faint prismatic softness that never blows out
         PROFILES.put(LabyrinthZone.CORE, new Profile(0x5E9AB0, 0.12F, 0xFFF8F0, 0.06F, 0.06F, 1.02F, 0.24F, 0.76F, 0.08F, 0.0F));
-        // lava: orange-gold on the lit faces but cool grey-violet shade - the shadows' red is taken down first, so rock and
-        // ruins read cool on their shadow sides however brightly the lava lights them; a little less saturated overall
-        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x6A5E9C, 0.15F, 0xFFC060, 0.10F, 0.08F, 0.96F, 0.26F, 0.74F, 0.12F, 0.6F));
+        // lava: SR2's warm bright orange-pink kept on the lit rock and the mid-tones, orange-gold on the lit faces; only the
+        // true shadows (luma under ~0.35) lose a third of their red before the cool grey-violet tint, so rock and ruins read
+        // cool on their shadow sides however brightly the lava lights them
+        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x6A5E9C, 0.15F, 0xFFC060, 0.10F, 0.08F, 1.00F, 0.26F, 0.74F, 0.12F, 0.35F));
         // waterworks: cool teal-grey shade, faint warm gold on the lit faces (the amber wall lamps)
         PROFILES.put(LabyrinthZone.WATER, new Profile(0x4E8494, 0.14F, 0xFFD68A, 0.08F, 0.08F, 1.02F, 0.24F, 0.74F, 0.12F, 0.0F));
         // dream: soft peach light by day, cool lavender-blue shade
@@ -169,6 +170,8 @@ public final class LabyrinthSoftLight {
     // ---- the grading itself, mirrored from shaders/post/labyrinth_grade.fsh, for the unit tests
 
     static final float[] LUMA = {0.2126F, 0.7152F, 0.0722F};
+    /** The shadow desaturation is full under this luma and gone by {@link #DESAT_TO}: true shadows only. */
+    static final float DESAT_FROM = 0.22F, DESAT_TO = 0.38F;
 
     /** The grade (without bloom and vignette) of one colour, as the shader does it. */
     static float[] grade(float[] src, Profile p) {
@@ -176,8 +179,10 @@ public final class LabyrinthSoftLight {
         float l = dot(c, LUMA);
         // shadows lean toward the tint's hue (its chroma: tint minus its own luminance), luminance kept; pure black barely moves
         float sw = (1.0F - smoothstep(0.1F, 0.75F, l)) * smoothstep(0.0F, 0.12F, l);
-        // first some of the shadows' own colour out (the Lava Depths' red rock), then the cool tint in
-        for (int i = 0; i < 3; i++) c[i] = l + (c[i] - l) * (1.0F - p.shadowDesaturate() * sw);
+        // first some of the true shadows' own colour out (the Lava Depths' red rock; mid-tones and lit rock untouched), then
+        // the cool tint in
+        float dw = (1.0F - smoothstep(DESAT_FROM, DESAT_TO, l)) * smoothstep(0.0F, 0.12F, l);
+        for (int i = 0; i < 3; i++) c[i] = l + (c[i] - l) * (1.0F - p.shadowDesaturate() * dw);
         float[] st = chroma(rgb(p.shadowTint()));
         // lit faces warm up, but not the blue things (sky, cloud sea): they keep their own colour
         float blue = clamp((c[2] - c[0]) * 4.0F, 0.0F, 1.0F);
