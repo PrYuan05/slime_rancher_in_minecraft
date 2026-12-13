@@ -438,7 +438,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             for (int i = 0; i < r.len(); i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
                 int[] p = r.at(i, a, b);
                 if (!openAir(mats, p[0] - bx, p[1], p[2] - bz)) continue;
-                Block pipe = Math.floorMod(i, 8) == 4 ? McSlimeBlocks.LABYRINTH_PIPE_RING.get() : McSlimeBlocks.LABYRINTH_PIPE.get();
+                Block pipe = r.ring(i) ? McSlimeBlocks.LABYRINTH_PIPE_RING.get() : McSlimeBlocks.LABYRINTH_PIPE.get();
                 // cross-section corner: the two cross axes in x -> y -> z order, skipping the run's axis
                 chunk.setBlockState(pos.set(p[0], p[1], p[2]), com.pryuan.mcslime.block.LabyrinthPipeBlock.state(pipe, axis, a, b));
             }

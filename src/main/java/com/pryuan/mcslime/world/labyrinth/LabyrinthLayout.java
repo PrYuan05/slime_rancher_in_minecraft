@@ -322,7 +322,10 @@ public final class LabyrinthLayout {
      * cross-section's low corner at (x, y, z), running {@code len} blocks along {@code axis} (0 x, 1 y, 2 z), a ring
      * every 8 blocks. Kept out of the block grid so walkways and tests see the halls as before.
      */
-    public record PipeRun(int x, int y, int z, int axis, int len) {
+    public record PipeRun(int x, int y, int z, int axis, int len, int mouth) {
+        public PipeRun(int x, int y, int z, int axis, int len) { this(x, y, z, axis, len, -1); }
+        /** Whether block {@code i} along the run is a ring: every 8th, and the run's open mouth if it has one. */
+        public boolean ring(int i) { return Math.floorMod(i, 8) == 4 || i == mouth; }
         /** Block {@code i} along the run, at ({@code a}, {@code b}) on the two cross axes (x, y, z order, run axis skipped). */
         public int[] at(int i, int a, int b) {
             int[] o = new int[3];
@@ -1289,8 +1292,40 @@ public final class LabyrinthLayout {
 
     /** Blocks from the arrival point to the cave mouth, where the entry corridor starts (its facade is the arch). */
     static final int CAVE_MOUTH = 36;
-    /** The Lava arrival cave's spout: its mouth at frame v (east of the path), its lower row at F + this. */
-    static final int ARRIVAL_SPOUT_V = 8, ARRIVAL_SPOUT_H = 7;
+    /** The Lava arrival cave's spout: its ring mouth at frame v (east of the path), its lower row at F + this. */
+    static final int ARRIVAL_SPOUT_V = 9, ARRIVAL_SPOUT_H = 7;
+    /** The arrival cave's lava statue: frame cell (u, v) and its height over the cave floor F. */
+    static final int STATUE_U = 14, STATUE_V = -10, STATUE_H = 5;
+
+    /**
+     * The arrival cave's statue piece, in frame cells (u, v) and height h over F, or null outside it: a plinth under
+     * the statue (STATUE_*), its mouth's lava falling into an upper basin, which spills through a notch in its lip into
+     * a lower, wider one on the floor. The cells round the statue's body are kept clear.
+     */
+    private static Mat statueBasins(int u, int v, int h, ZonePalette p) {
+        if (u < STATUE_U - 2 || u > STATUE_U + 2 || v < STATUE_V - 1 || v > STATUE_V + 7 || h < 1 || h > STATUE_H + 3) return null;
+        int du = u - STATUE_U, adu = Math.abs(du), dv = v - STATUE_V;   // dv 0 is the statue, + toward the cave
+        // the statue's body (scale 2.5) and its mouth: clear, the mouth's lava one cell in front at STATUE_H + 3
+        if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
+        if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
+        if (dv == 2 && du == 0 && h == STATUE_H + 3) return Mat.LAVA;                        // from the mouth
+        if (dv == 2 && du == 0 && h >= STATUE_H && h < STATUE_H + 3) return Mat.FALL_LAVA;
+        // the upper basin: dv 2..4, its lava at STATUE_H - 1, a notch in its front lip
+        if (adu <= 1 && dv >= 2 && dv <= 4) {
+            if (h == STATUE_H - 1) return du == 0 && dv <= 4 ? Mat.LAVA : p.wall();
+            if (h >= 2 && h < STATUE_H - 1) return p.wall();
+            if (h > STATUE_H - 1) return Mat.AIR;
+            return null;
+        }
+        if (du == 0 && dv == 5 && h == STATUE_H - 2) return Mat.FALL_LAVA;                   // over the notch
+        // the lower basin: dv 5..7, wider, its lava at h 2 on the floor
+        if (dv >= 5 && dv <= 7) {
+            if (h == 2) return adu <= 1 && dv <= 6 ? Mat.LAVA : p.wall();
+            if (h == 1) return p.wall();
+            if (h > 2 && !(du == 0 && dv == 5 && h == STATUE_H - 2)) return Mat.AIR;
+        }
+        return null;
+    }
 
     /**
      * An arrival cave (video 7:41): the portal drops the player into a natural cave, not a building. Rough rock walls,
@@ -1327,14 +1362,20 @@ public final class LabyrinthLayout {
                     || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - (ARRIVAL_SPOUT_V - 1), 2) <= 6.25);
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
             int cl = caveRoof(u, v, x, z, F, W, seed);
-            // #93 round 8's lava down the east wall at u 14-15, now (user's SR2 Lava Depths description: the arrival's
-            // wall pipe pouring lava into a pool; not checked against a footage frame) a short great pipe out of the
-            // wall (arrivalSpout), its 4 x 4 bronze mouth full of lava, a 2-wide sheet from its lip into a round pool
-            if (lava && u >= 13 && u <= 16) {
-                boolean core = u == 14 || u == 15;
+            // #93 round 8's lava down the east wall at u 14-15, now a short great pipe out of the wall with a round ring
+            // mouth, lava spilling from it as a 2-wide sheet into a round pool (SR2 9:10:40 t=33040, right: a round
+            // ring-mouthed pipe shooting lava down)
+            if (lava && (u == 14 || u == 15) && v == ARRIVAL_SPOUT_V - 1) {
                 int sh = y - F - ARRIVAL_SPOUT_H;
-                if (v == ARRIVAL_SPOUT_V && sh >= -1 && sh <= 2) return core && sh >= 0 && sh <= 1 ? Mat.LAVA : Mat.BRONZE;
-                if (core && v == ARRIVAL_SPOUT_V - 1 && y >= F && sh <= 1) return Mat.FALL_LAVA;
+                if (sh == 0 || sh == 1) return Mat.LAVA;
+                if (y >= F && sh < 0) return Mat.FALL_LAVA;
+            }
+            // the slime statue across from it (t=33040, left: a round slime face, ears up, pouring lava from its open
+            // mouth into a stepped stone basin): on a plinth against the west wall, its lava falling into an upper
+            // basin that spills into a lower one; the statue itself is a gateless plort statue (lava())
+            if (lava) {
+                Mat st = statueBasins(u, v, y - F, p);
+                if (st != null) return st;
             }
             double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 9);
             double endBack = U0 + 1.5 * noise2(v / 3.0, y / 3.0, seed + 11);
@@ -3736,6 +3777,15 @@ public final class LabyrinthLayout {
      * its round back flush with the walk on both sides and its ends sunk in the rock, and one out of the north wall
      * over the river, its mouth spilling lava (HubVol's spout). Pipes are drawn into air only, so they stop at the rock.
      */
+    /** A 2 x 2 pipe over frame columns u and u + 1 from its open mouth at v = vMouth to v = vEnd, its mouth a ring. */
+    private static PipeRun mouthRun(Frame f, int u, int vMouth, int vEnd, int y) {
+        int[] a = {f.x(u, vMouth), f.z(u, vMouth)}, b = {f.x(u + 1, vEnd), f.z(u + 1, vEnd)};
+        boolean alongX = f.x(0, 1) != f.x(0, 0);
+        int lo = alongX ? Math.min(a[0], b[0]) : Math.min(a[1], b[1]), len = Math.abs(alongX ? b[0] - a[0] : b[1] - a[1]) + 1;
+        int mouth = (alongX ? a[0] : a[1]) - lo;
+        return new PipeRun(Math.min(a[0], b[0]), y, Math.min(a[1], b[1]), alongX ? 0 : 2, len, mouth);
+    }
+
     private void lavaPipes(Frame hub, int FH) {
         // the bridge: frame columns u -8 and -7 (between the stone bridge and the broken one), v -1 to 24, its top row at
         // the walk's height
@@ -3743,11 +3793,9 @@ public final class LabyrinthLayout {
         boolean alongZ = hub.x(0, 1) == hub.x(0, 0);
         pipes.add(alongZ ? new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 2, Math.abs(b[1] - a[1]) + 1)
                 : new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 0, Math.abs(b[0] - a[0]) + 1));
-        // the spout: two columns from u = SPOUT_U, from its mouth at v = SPOUT_V back 8, its end sunk in the wall
+        // the spout: two columns from u = SPOUT_U, from its ring mouth at v = SPOUT_V back 7, its end sunk in the wall
         int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
-        int[] c = {hub.x(su, sv), hub.z(su, sv)}, d = {hub.x(su + 1, sv + 7), hub.z(su + 1, sv + 7)};
-        pipes.add(alongZ ? new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 2, Math.abs(d[1] - c[1]) + 1)
-                : new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 0, Math.abs(d[0] - c[0]) + 1));
+        pipes.add(mouthRun(hub, su, sv, sv + 6, FH + HubVol.SPOUT_H));
     }
 
     /**
@@ -3779,9 +3827,11 @@ public final class LabyrinthLayout {
         // arrive in a cave; its far end meets the tunnel at a half-buried arch
         Frame arrival = new Frame(300, 240, Dir.NORTH);
         cave("lava_entry_cave", L, arrival, FE, true);
-        // the arrival spout's pipe: frame columns u 14-15, from its mouth at v ARRIVAL_SPOUT_V 5 back into the east wall
-        int[] sa = {arrival.x(14, ARRIVAL_SPOUT_V), arrival.z(14, ARRIVAL_SPOUT_V)}, sb = {arrival.x(15, ARRIVAL_SPOUT_V + 4), arrival.z(15, ARRIVAL_SPOUT_V + 4)};
-        pipes.add(new PipeRun(Math.min(sa[0], sb[0]), FE + ARRIVAL_SPOUT_H, Math.min(sa[1], sb[1]), 0, Math.abs(sb[0] - sa[0]) + 1));
+        // the arrival spout's pipe: frame columns u 14-15, from its ring mouth at v ARRIVAL_SPOUT_V 4 back into the east wall
+        pipes.add(mouthRun(arrival, 14, ARRIVAL_SPOUT_V, ARRIVAL_SPOUT_V + 3, FE + ARRIVAL_SPOUT_H));
+        // and the statue across from it (t=33040): a gateless plort statue, 2.5 times a gate statue, facing the cave
+        mechs.add(new Mech(arrival.x(STATUE_U, STATUE_V), FE + STATUE_H, arrival.z(STATUE_U, STATUE_V), MechKind.PLORT_STATUE,
+                arrival.alongV(1), "", 0, null, "tabby|tabby||2.5"));
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
@@ -4006,7 +4056,7 @@ public final class LabyrinthLayout {
         /** The lava river's surface, down in its gorge, relative to the walk. */
         static final int RIVER_H = -7;
         /** The spout's pipe: its two columns from u = SPOUT_U, its lower row at height SPOUT_H, its bronze mouth at v = SPOUT_V. */
-        static final int SPOUT_U = 6, SPOUT_V = 12, SPOUT_H = 9;
+        static final int SPOUT_U = 6, SPOUT_V = 13, SPOUT_H = 9;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
@@ -4015,14 +4065,12 @@ public final class LabyrinthLayout {
             int fk = fall(u, v);
             if (fk == 1 && h > RIVER_H && y < roof(u, v)) return Mat.FALL_LAVA;
             if (fk == 1 && (h == RIVER_H || h == RIVER_H - 1)) return Mat.LAVA;   // it lands in the river down in its gorge
-            // the spout (user's SR2 Lava Depths analysis, 「牆壁巨管口噴出熔岩瀑布」): a great pipe out of the north wall
-            // (lavaPipes) ends in a 4 x 4 bronze mouth full of lava, and a 2-wide sheet pours from its lip into the river
-            // (capture review: the bare 2 x 2 end read as a lava column hanging in the air)
-            if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && rr(u, v) < 1) {
-                boolean core = u >= SPOUT_U && u <= SPOUT_U + 1;
-                if (v == SPOUT_V && h >= SPOUT_H - 1 && h <= SPOUT_H + 2)
-                    return core && h >= SPOUT_H && h <= SPOUT_H + 1 ? Mat.LAVA : Mat.BRONZE;
-                if (core && v == SPOUT_V - 1 && h > RIVER_H && h <= SPOUT_H + 1) return Mat.FALL_LAVA;
+            // the spout: a great pipe out of the north wall (lavaPipes) ends in a round ring mouth (SR2 9:10:40 t=33040,
+            // right: a round pipe mouth with a thick ring shooting lava; 9:11:34 t=33094, left: a ring-faced outlet
+            // pouring lava), lava spilling from it and falling as a 2-wide sheet into the river
+            if ((u == SPOUT_U || u == SPOUT_U + 1) && v == SPOUT_V - 1 && rr(u, v) < 1) {
+                if (h == SPOUT_H || h == SPOUT_H + 1) return Mat.LAVA;
+                if (h > RIVER_H && h < SPOUT_H) return Mat.FALL_LAVA;
             }
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
@@ -4050,6 +4098,8 @@ public final class LabyrinthLayout {
                 // the broken one in cool grey-blue slabs (user's SR2 Lava Depths description: 「熔岩河中一座斷掉的冷灰藍
                 // 石板橋」; not checked against a footage frame), the sound one in the zone's stone
                 if (broken) {
+                    // on stone posts down into the lava (t=33094 / t=33100: the broken grey-blue slab bridge on posts)
+                    if ((u == -13 || u == -12) && Math.abs(rv) >= rw - 1 && Math.abs(rv) < rw && h < 0) return Mat.PAVE;
                     if (h == 0 || (h < 0 && h >= belly)) return Mat.PAVE;
                     if (h == 1 && (u == -14 || u == -11) && hash(x, y, z) > 0.25) return Mat.PAVE_ALT;
                 }

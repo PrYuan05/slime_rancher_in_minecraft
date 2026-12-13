@@ -276,10 +276,22 @@ class LabyrinthLayoutTest {
         }
         for (int x = 311; x <= 314; x++) for (int z = -10; z <= 40; z++) for (int y = 50; y <= 63; y++)
             if (s.at(x, y, z) == Mat.PAVE) pave++;
-        System.out.println("[LabArrivalSpout] " + spout + " falls " + falls + " pool " + pool + " mouth " + mouth + "; broken bridge paving " + pave);
+        // the statue across the cave (t=33040): a gateless plort statue on its plinth, lava in its two basins
+        LabyrinthLayout.Mech statue = null;
+        for (LabyrinthLayout.Mech m : layout.mechs())
+            if (m.kind() == LabyrinthLayout.MechKind.PLORT_STATUE && m.id().isEmpty() && Math.abs(m.z() - 226) < 6 && m.x() < 300) statue = m;
+        assertNotNull(statue, "a lava statue in the arrival cave");
+        int basin = 0;
+        for (int x = statue.x() + 1; x <= statue.x() + 8; x++) for (int z = statue.z() - 2; z <= statue.z() + 2; z++)
+            for (int y = F; y <= statue.y() + 3; y++) if (s.at(x, y, z) == Mat.LAVA || s.at(x, y, z) == Mat.FALL_LAVA) basin++;
+        System.out.println("[LabArrivalSpout] " + spout + " falls " + falls + " pool " + pool + " bronze " + mouth + "; statue " + statue
+                + " basin lava " + basin + "; broken bridge paving " + pave);
+        assertTrue(spout.mouth() >= 0, "the spout pipe ends in a ring mouth");
         assertTrue(falls >= 14, "a sheet of lava from the spout: " + falls);
         assertTrue(pool >= 12, "a pool under the spout: " + pool);
-        assertEquals(12, mouth, "the spout's 4 x 4 bronze mouth ring");
+        assertEquals(0, mouth, "round ring mouths now, no bronze square");
+        assertTrue(basin >= 10, "lava from the statue's mouth through its basins: " + basin);
+        assertTrue(s.at(statue.x(), statue.y(), statue.z()) == null || s.at(statue.x(), statue.y(), statue.z()) == Mat.AIR, "the statue's cell is clear");
         assertTrue(pave > 20, "the broken bridge in grey-blue paving: " + pave);
     }
 
@@ -1222,7 +1234,9 @@ class LabyrinthLayoutTest {
 
     @Test
     void theAvenueToTheCoreHasTheThreeLabyrinthSlimesStatues() {
-        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()).toList();
+        // (the Lava arrival cave's lava statue is gateless too, and not one of the avenue's)
+        List<Mech> deco = layout.mechs().stream().filter(m -> m.kind() == MechKind.PLORT_STATUE && m.id().isEmpty()
+                && LabyrinthZone.at(m.x(), m.z()) == LabyrinthZone.SKY).toList();
         assertEquals(List.of("hyper", "sloomber", "twin"), deco.stream().map(m -> m.data().split("\\|")[0]).sorted().toList());
         for (Mech m : deco) {
             assertEquals(LabyrinthZone.SKY, LabyrinthZone.at(m.x(), m.z()));
