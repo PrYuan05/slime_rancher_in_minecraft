@@ -38,7 +38,7 @@ class LabyrinthCloudTopsTest {
 
     @Test
     void slicesHugEachMoundUpToABlockOverItsTop() {
-        for (int top = LabyrinthLayout.CLOUD_MAX + 2; top <= 36;   // #94's mounds reach y 35 top++) {
+        for (int top = LabyrinthLayout.CLOUD_MAX + 2; top <= 36; top++) {   // #94's mounds reach y 35
             int shown = 0;
             for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
                 float y = sliceY(i);
