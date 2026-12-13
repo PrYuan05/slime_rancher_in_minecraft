@@ -333,6 +333,11 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_PAVING_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TEAL_MOSS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TEAL_MOSS_CARPET_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TERRARIUM_MOSS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TERRARIUM_MOSS_CARPET_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_COBALT_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_COBALT_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_RUBY_GRASS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_STAIRS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_SLAB_ITEM.get());

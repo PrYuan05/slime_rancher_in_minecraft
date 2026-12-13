@@ -883,6 +883,21 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
     public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_TEAL_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_teal_moss_carpet",
             p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
+    /** Terrarium and Prisma Core moss (SR2 #369798 / #256258): cool teal-green with sunlit emerald sprouts, on a 64 px sheet. */
+    public static final DeferredBlock<Block> LABYRINTH_TERRARIUM_MOSS = BLOCKS.registerSimpleBlock("labyrinth_terrarium_moss",
+            p -> p.mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS));
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> LABYRINTH_TERRARIUM_MOSS_CARPET = BLOCKS.registerBlock("labyrinth_terrarium_moss_carpet",
+            p -> new net.minecraft.world.level.block.CarpetBlock(p.mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.MOSS_CARPET)));
+    /** Cobalt grass ground (SR2 #479BE6 family) and the blue leaves of its trees. */
+    public static final DeferredBlock<Block> LABYRINTH_COBALT_GRASS = BLOCKS.registerSimpleBlock("labyrinth_cobalt_grass",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
+    public static final DeferredBlock<Block> LABYRINTH_COBALT_LEAVES = BLOCKS.registerSimpleBlock("labyrinth_cobalt_leaves",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS).noOcclusion());
+    /** Lava Depths ruby grass (SR2 #D54B4D family): dark-red spiky tufts in the cracks, two shapes. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_RUBY_GRASS = BLOCKS.registerBlock("labyrinth_ruby_grass",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
+                    .sound(SoundType.GRASS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     private McSlimeBlocks() {}
 }

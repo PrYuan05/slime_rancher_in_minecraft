@@ -374,6 +374,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         Map<Mat, BlockState> lava = new EnumMap<>(Mat.class), water = new EnumMap<>(Mat.class), sky = new EnumMap<>(Mat.class),
                 dream = new EnumMap<>(Mat.class), terr = new EnumMap<>(Mat.class);
         bricks(lava, wine(), wine());
+        // #93 round 12 (user: 「熔岩區的整體色調照sr2走」): the Lava Depths' cave rock in SR2's warm light tones, pale peach
+        // with dusty-rose shades, until 材質 paints a warm SR2 soft rock (vanilla terracotta stands in)
+        lava.put(Mat.CAVE_ROCK, Blocks.DYED_TERRACOTTA.white().defaultBlockState());
+        lava.put(Mat.CAVE_ROCK_LIGHT, Blocks.DYED_TERRACOTTA.pink().defaultBlockState());
         bricks(water, indigo(), lilac());
         // the Waterworks' moss in its own violet, not green (#91 round 3)
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
@@ -448,9 +452,17 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         Block light = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
         BlockState lilac = McSlimeBlocks.LABYRINTH_LILAC_BRICK.get().defaultBlockState();
         BlockState indigo = McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get().defaultBlockState();
-        // round 11: the ring is one indigo piece, so its stairs are indigo too
-        BlockState stairs = McSlimeBlocks.LABYRINTH_INDIGO_BRICK_STAIRS.get().defaultBlockState();
         for (LabyrinthLayout.Warp w : layout.warps()) {
+            // round 13 (coordinator: "a lighter stone that belongs to each zone; SR2's ring is pale stone"): the Sky's
+            // cream, the Lava Depths' warm polished granite, the Waterworks' blue-grey stone, Dream Land's lilac
+            LabyrinthZone gz = LabyrinthZone.at(w.x(), w.z());
+            BlockState[] ring = switch (gz) {
+                case LAVA -> new BlockState[]{Blocks.POLISHED_GRANITE.defaultBlockState(), Blocks.POLISHED_GRANITE_STAIRS.defaultBlockState()};
+                case WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_STONE_BRICK_STAIRS.get().defaultBlockState()};
+                case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
+                default -> new BlockState[]{McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()};
+            };
+            BlockState trim = ring[0], stairs = ring[1];
             Direction.Axis axis = w.opensNorthSouth() ? Direction.Axis.X : Direction.Axis.Z;
             Direction plusU = w.opensNorthSouth() ? Direction.EAST : Direction.SOUTH;
             Direction plusF = w.opensNorthSouth() ? Direction.SOUTH : Direction.EAST;
@@ -458,7 +470,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 if (c[0] - bx < 0 || c[0] - bx > 15 || c[2] - bz < 0 || c[2] - bz > 15) continue;
                 BlockState st = switch (c[3]) {
                     case LabyrinthLayout.Warp.STONE -> lilac;
-                    case LabyrinthLayout.Warp.TRIM -> indigo;
+                    case LabyrinthLayout.Warp.TRIM -> trim;
                     case LabyrinthLayout.Warp.STEP_POS -> stairs.setValue(StairBlock.FACING, plusU);
                     case LabyrinthLayout.Warp.STEP_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite());
                     // round 11: the opening's rounded head, upside-down, full side away from the opening
@@ -472,7 +484,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     case LabyrinthLayout.Warp.CORBEL -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF)
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
                     default -> com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(light,
-                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(c[4], c[5]), axis);
+                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(c[4], Math.min(c[5], 5)), axis);   // the crown is veil too
                 };
                 chunk.setBlockState(pos.set(c[0], c[1], c[2]), st);
             }

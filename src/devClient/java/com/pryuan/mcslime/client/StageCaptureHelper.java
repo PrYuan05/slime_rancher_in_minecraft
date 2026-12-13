@@ -191,7 +191,7 @@ public final class StageCaptureHelper {
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)
-                    || "review_sky_paving".equals(CAPTURE_STAGE)) {
+                    || "review_sky_paving".equals(CAPTURE_STAGE) || "review_zone_plants".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -349,6 +349,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
+        } else if ("review_zone_plants".equals(CAPTURE_STAGE)) {
+            tickStageZonePlants(mc, server, t);      // material session: terrarium moss, lilac moss, cobalt grass, ruby grass
         } else if ("review_sky_paving".equals(CAPTURE_STAGE)) {
             tickStageSkyPaving(mc, server, t);       // material session: L6 grey-blue paving deck (full, slab, stairs) and teal moss
         } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
@@ -6691,6 +6693,8 @@ public final class StageCaptureHelper {
     private static synchronized void l1Extra() {
         if (l1Shots != null) return;
         if (System.getenv("MCSLIME_L6_SHOTS") != null) { l6Shots(); return; }
+        String zoneSel = System.getenv("MCSLIME_ZONE_SHOTS");
+        if (zoneSel != null && !zoneSel.isBlank()) { zoneShots(zoneSel); return; }
         var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
         var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
         java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.Arrays.asList(L1_SHOTS));
@@ -6795,6 +6799,11 @@ public final class StageCaptureHelper {
             names.add("r7_gate_front_" + w.name());
             shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
+            // round 12 (the empty ring): close up at eye height, and straight from the side
+            shots.add(lookAt(w.x() + 0.5 + fx * 4, w.y() + 2.62, w.z() + 0.5 + fz * 4, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            names.add("r12_gate_near_" + w.name());
+            shots.add(lookAt(w.x() + 0.5 + ux * 7 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 7 + fz * 0.6, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            names.add("r12_gate_side_" + w.name());
         }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
@@ -6875,6 +6884,137 @@ public final class StageCaptureHelper {
             McSlimeMod.LOGGER.info("[L1] extra shot {} {} {}", k + 1, l1Names[k], java.util.Arrays.toString(l1Shots[k]));
     }
 
+    /**
+     * Material review shots in each zone's own fog and light (MCSLIME_CAPTURE_STAGE=labyrinth_l1 with
+     * MCSLIME_ZONE_SHOTS=plants or rock). plants: a 5x5 test patch laid on a clear floor at a spawn anchor of the zone
+     * (Terrarium moss and a cobalt grass bush in the Terrarium, lilac moss in the Waterworks, ruby grass in the Lava
+     * Depths), one close and one wide look each. rock: from a Lava Depths anchor next to lava, the nearest wall of each
+     * cave rock (CAVE_ROCK, CAVE_ROCK_LIGHT), close and wide.
+     */
+    private static final java.util.Map<String, java.util.function.Consumer<ServerLevel>> ZONE_PREP = new java.util.HashMap<>();
+
+    private static void zoneShots(String what) {
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var smp = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+        java.util.function.Predicate<com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat> open = m -> m == null || m.passable();
+        if (what.contains("plants")) {
+            Object[][] want = {{com.pryuan.mcslime.world.labyrinth.LabyrinthZone.TERRARIUM, "terrarium_moss"},
+                    {com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER, "lilac_moss"},
+                    {com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA, "ruby_grass"},
+                    {com.pryuan.mcslime.world.labyrinth.LabyrinthZone.TERRARIUM, "cobalt_grass"}};
+            java.util.List<int[]> used = new java.util.ArrayList<>();
+            for (Object[] w : want) {
+                var zone = (com.pryuan.mcslime.world.labyrinth.LabyrinthZone) w[0];
+                String kind = (String) w[1];
+                int[] pick = null;
+                double[] cam = null;
+                for (var a : lay.spawnAnchors()) {
+                    if (a.zone() != zone) continue;
+                    if (used.stream().anyMatch(u -> Math.abs(u[0] - a.x()) + Math.abs(u[2] - a.z()) < 16)) continue;
+                    boolean ok = true;
+                    for (int dx = -1; dx <= 1 && ok; dx++) for (int dz = -1; dz <= 1 && ok; dz++) {
+                        ok = !open.test(smp.at(a.x() + dx, a.y() - 1, a.z() + dz))
+                                && open.test(smp.at(a.x() + dx, a.y(), a.z() + dz)) && open.test(smp.at(a.x() + dx, a.y() + 1, a.z() + dz));
+                    }
+                    if (!ok) continue;
+                    int best = 0; int[] bd = null;           // the direction with the longest clear eye-level line (for the wide shot)
+                    for (int[] d : dirs) {
+                        int n = 0;
+                        while (n < 12 && open.test(smp.at(a.x() + d[0] * (n + 1), a.y() + 1, a.z() + d[1] * (n + 1)))
+                                && open.test(smp.at(a.x() + d[0] * (n + 1), a.y() + 2, a.z() + d[1] * (n + 1)))) n++;
+                        if (n > best) { best = n; bd = d; }
+                    }
+                    if (best < 4) continue;
+                    pick = new int[]{a.x(), a.y(), a.z()};
+                    cam = new double[]{bd[0], bd[1], best};
+                    break;
+                }
+                if (pick == null) { McSlimeMod.LOGGER.info("[ZONE] no clear spot for {} in {}", kind, zone); continue; }
+                used.add(pick);
+                final int px = pick[0], py = pick[1], pz = pick[2];
+                double dx = cam[0], dz = cam[1], far = Math.min(cam[2], 10);
+                double len = Math.hypot(dx, dz);
+                double ux = dx / len, uz = dz / len;
+                shots.add(lookAt(px + 0.5 + ux * 3.6, py + 1.9, pz + 0.5 + uz * 3.6, px + 0.5, py + 0.2, pz + 0.5));
+                names.add("zone_" + kind + "_close");
+                shots.add(lookAt(px + 0.5 + ux * far, py + 1.62, pz + 0.5 + uz * far, px + 0.5, py + 0.4, pz + 0.5));
+                names.add("zone_" + kind + "_wide");
+                java.util.function.Consumer<ServerLevel> prep = lv -> {
+                    java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                            net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(id)).defaultBlockState();
+                    for (int ix = -2; ix <= 2; ix++) for (int iz = -2; iz <= 2; iz++) {
+                        BlockPos f = new BlockPos(px + ix, py - 1, pz + iz), up = f.above();
+                        switch (kind) {
+                            case "terrarium_moss", "lilac_moss" -> {
+                                lv.setBlock(f, b.apply("labyrinth_" + kind), 2);
+                                if (iz >= 1) lv.setBlock(up, b.apply("labyrinth_" + kind + "_carpet"), 2);
+                            }
+                            case "ruby_grass" -> {
+                                if (((ix * 3 + iz * 5) & 3) != 3) lv.setBlock(up, b.apply("labyrinth_ruby_grass"), 2);
+                            }
+                            default -> {
+                                lv.setBlock(f, b.apply("labyrinth_cobalt_grass"), 2);
+                                if (ix <= -1 && iz <= -1) lv.setBlock(up, b.apply("labyrinth_cobalt_leaves"), 2);
+                                if (ix == -2 && iz == -2) lv.setBlock(up.above(), b.apply("labyrinth_cobalt_leaves"), 2);
+                            }
+                        }
+                    }
+                    McSlimeMod.LOGGER.info("[ZONE] {} patch at {} {} {}", kind, px, py, pz);
+                };
+                ZONE_PREP.put("zone_" + kind + "_close", prep);
+                ZONE_PREP.put("zone_" + kind + "_wide", prep);
+            }
+        }
+        if (what.contains("rock")) {
+            var LAVA = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.LAVA;
+            com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat[] mats = {com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.CAVE_ROCK, com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.CAVE_ROCK_LIGHT};
+            String[] rn = {"ember", "ember_light"};
+            for (int k = 0; k < 2; k++) {
+                double bestScore = -1; double[] close = null, wide = null; String at = "";
+                int tried = 0;
+                for (var a : lay.spawnAnchors()) {
+                    if (a.zone() != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA) continue;
+                    tried++;
+                    for (int[] d : dirs) {
+                        int n = 1;                              // the wall at head height and above (ledges below are skipped)
+                        while (n <= 14 && open.test(smp.at(a.x() + d[0] * n, a.y() + 2, a.z() + d[1] * n))
+                                && open.test(smp.at(a.x() + d[0] * n, a.y() + 3, a.z() + d[1] * n))) n++;
+                        if (n < 3 || n > 14) continue;
+                        int wx = a.x() + d[0] * n, wz = a.z() + d[1] * n;
+                        int tall = 0;
+                        for (int y = a.y() - 1; y <= a.y() + 8; y++) if (smp.at(wx, y, wz) == mats[k]) tall++;
+                        if (tall < 3) continue;
+                        int lavaSeen = 0;                       // lava on the floor between the camera and the wall, or beside it
+                        for (int s = 0; s <= n; s++) for (int side = -3; side <= 3; side++) for (int y = a.y() - 4; y <= a.y(); y++)
+                            if (smp.at(a.x() + d[0] * s + d[1] * side, y, a.z() + d[1] * s + d[0] * side) == LAVA) { lavaSeen++; break; }
+                        int back = 0;
+                        while (back < 9 && open.test(smp.at(a.x() - d[0] * (back + 1), a.y() + 1, a.z() - d[1] * (back + 1)))
+                                && open.test(smp.at(a.x() - d[0] * (back + 1), a.y() + 2, a.z() - d[1] * (back + 1)))) back++;
+                        double score = tall * 2 + lavaSeen * 4 + back + (a.nearLava() ? 6 : 0);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            double cx = a.x() + 0.5, cz = a.z() + 0.5, tx = wx + 0.5, tz = wz + 0.5;
+                            double cd = Math.max(0, n - 3.0);
+                            close = lookAt(cx + d[0] * cd, a.y() + 1.62, cz + d[1] * cd, tx, a.y() + 2.6, tz);
+                            wide = lookAt(cx - d[0] * back, a.y() + 2.4, cz - d[1] * back, tx, a.y() + 2.0, tz);
+                            at = a.room() + " " + a.x() + " " + a.y() + " " + a.z() + " n " + n + " tall " + tall + " lava " + lavaSeen + " back " + back;
+                        }
+                    }
+                }
+                McSlimeMod.LOGGER.info("[ZONE] rock {}: {} Lava anchors tried, best {}", rn[k], tried, bestScore);
+                if (close == null) { McSlimeMod.LOGGER.info("[ZONE] no lava-lit {} wall", rn[k]); continue; }
+                McSlimeMod.LOGGER.info("[ZONE] rock {} from {}", rn[k], at);
+                shots.add(close); names.add("zone_rock_" + rn[k] + "_close");
+                shots.add(wide); names.add("zone_rock_" + rn[k] + "_wide");
+            }
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
     private static void tickStageRouteAM4(Minecraft mc, IntegratedServer server, int t) {
         if (t == 5) server.execute(() -> {
             var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -6937,6 +7077,10 @@ public final class StageCaptureHelper {
             var biome = lv.getBiome(BlockPos.containing(c[0], c[1], c[2])).unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
             McSlimeMod.LOGGER.info("[M4] {} biome={} mechs {}/{} missing={} MOTION_BLOCKING={} WORLD_SURFACE={} light@eye={}", name, biome,
                     present, expected, missing, mb, ws, lv.getMaxLocalRawBrightness(BlockPos.containing(c[0], c[1], c[2])));
+        });
+        if (local == 262 && ZONE_PREP.containsKey(names[i])) server.execute(() -> {
+            ServerLevel zl = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (zl != null) ZONE_PREP.get(names[i]).accept(zl);
         });
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
         // lamp blooms open for a player nearby; the spectator camera does not count, so open them for the shot
@@ -9904,6 +10048,61 @@ public final class StageCaptureHelper {
     // 材質 session：天空區（L6）奶油粉石材（MCSLIME_CAPTURE_STAGE=review_sky_stone）。一面 21 寬 × 12 高的測試牆：
     // 細層牆基、大方石牆身、淡銅帶、凸出的壁柱、兩個盲拱（拱石＋拱心石，拱內退一格）、簷口與出挑的平滑半磚；
     // 前面一排衍生方塊（三種石材的半磚／階梯／牆）。
+    // 材質 session：各區植物（MCSLIME_CAPTURE_STAGE=review_zone_plants）。由西到東四片：溫室苔 8×8（南半鋪苔毯）＋旁邊一條
+    // 天空區青綠苔對照、水道的淡紫苔、鈷藍草地上一棵藍葉小樹、熔岩區三種岩石（白陶土、粉陶土、磨製花崗岩）夾一道熔岩，上面種紅寶石草。
+    private static void tickStageZonePlants(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -22; x <= 22; x++) for (int z = -10; z <= 10; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                java.util.function.BiConsumer<BlockPos, String> put = (q, id) -> lv.setBlock(q, b.apply(id), 2);
+                for (int x = -20; x <= -13; x++) for (int z = -4; z <= 3; z++) {
+                    put.accept(new BlockPos(x, g, z), "labyrinth_terrarium_moss");
+                    if (z >= 1) put.accept(new BlockPos(x, g + 1, z), "labyrinth_terrarium_moss_carpet");
+                }
+                for (int x = -20; x <= -13; x++) for (int z = 4; z <= 5; z++) put.accept(new BlockPos(x, g, z), "labyrinth_teal_moss");
+                for (int x = -11; x <= -6; x++) for (int z = -4; z <= 3; z++) {
+                    put.accept(new BlockPos(x, g, z), "labyrinth_lilac_moss");
+                    if (z == 3) put.accept(new BlockPos(x, g + 1, z), "labyrinth_lilac_moss_carpet");
+                }
+                for (int x = -4; x <= 5; x++) for (int z = -4; z <= 5; z++) put.accept(new BlockPos(x, g, z), "labyrinth_cobalt_grass");
+                for (int y = 1; y <= 4; y++) lv.setBlock(new BlockPos(0, g + y, 0), net.minecraft.world.level.block.Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 2);
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = 3; dy <= 6; dy++) {
+                    int r = Math.abs(dx) + Math.abs(dz) + (dy >= 5 ? 1 : 0);
+                    if (r <= (dy == 6 ? 1 : 3) && !(dx == 0 && dz == 0 && dy <= 4)) put.accept(new BlockPos(dx, g + dy, dz), "labyrinth_cobalt_leaves");
+                }
+                String[] rocks = {"white_terracotta", "pink_terracotta", "polished_granite"};
+                for (int x = 8; x <= 20; x++) for (int z = -4; z <= 5; z++) {
+                    var rock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                            net.minecraft.resources.Identifier.parse("minecraft:" + rocks[Math.min(2, (x - 8) / 4)])).defaultBlockState();
+                    if (z == 0) {
+                        lv.setBlock(new BlockPos(x, g, z), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 2);
+                        continue;
+                    }
+                    lv.setBlock(new BlockPos(x, g, z), rock, 2);
+                    if ((Math.abs(z) <= 2 && (x + z) % 2 == 0) || ((x * 7 + z * 3) % 5 == 0)) put.accept(new BlockPos(x, g + 1, z), "labyrinth_ruby_grass");
+                }
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 9.0, 17.0, 180.0F, 30.0F);
+        if (t == 100) grab(mc, "zp_1_overview.png");
+        if (t == 110) setCamera(server, -16.5, gy + 2.6, 9.5, 180.0F, 22.0F);
+        if (t == 160) grab(mc, "zp_2_moss.png");
+        if (t == 170) setCamera(server, 0.5, gy + 2.2, 9.5, 180.0F, 12.0F);
+        if (t == 220) grab(mc, "zp_3_cobalt.png");
+        if (t == 230) setCamera(server, 14.5, gy + 2.0, 8.0, 180.0F, 24.0F);
+        if (t == 280) grab(mc, "zp_4_ruby.png");
+        if (t == 320) mc.stop();
+    }
+
     // 材質 session：天空區灰藍鋪石（MCSLIME_CAPTURE_STAGE=review_sky_paving）。一片 22×10 的步道甲板：
     // 西半整格鋪石、東半整格上再鋪一層下半磚（看半磚頂面和整格接不接得起來），中間一條上半磚；南邊一排階梯；
     // 南北兩邊是青綠苔毯＋幾塊苔，後面一道 labyrinth_stone_brick 牆（看顏色有沒有比牆藍、亮）。
