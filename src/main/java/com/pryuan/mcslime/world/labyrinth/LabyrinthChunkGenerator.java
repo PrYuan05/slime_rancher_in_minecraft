@@ -369,9 +369,11 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             // cream, the Lava Depths' pale warm sandstone, the Sky's grey-blue (#100 repainted the cream brick), the Waterworks' blue-grey stone, Dream Land's lilac
             LabyrinthZone gz = LabyrinthZone.at(w.x(), w.z());
             BlockState[] ring = switch (gz) {
-                case LAVA -> new BlockState[]{Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_SANDSTONE_STAIRS.defaultBlockState()};   // round 14: the lightest warm stone (granite read maroon)
-                case WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_STONE_BRICK_STAIRS.get().defaultBlockState()};
-                case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
+                // round 15 (user, of the Dream gate: 「這個的配色可以 其他的改一下」): every ring a muted, mid-light brick of the
+                // zone's family like Dream's lilac; Lava and Water take the desaturated pale brick (Lava's until 材質's
+                // warm grey-peach brick lands)
+                case LAVA, WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_PALE_BRICK_STAIRS.get().defaultBlockState()};
+                                case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
                 default -> new BlockState[]{McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()};
             };
             BlockState trim = ring[0], stairs = ring[1];

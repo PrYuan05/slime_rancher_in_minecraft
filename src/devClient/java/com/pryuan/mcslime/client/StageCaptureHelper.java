@@ -6702,6 +6702,15 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 0.5 + fx * 3.5, w.y() + 2.62, w.z() + 0.5 + fz * 3.5, w.x() + 0.5, w.y() + 0.6, w.z() + 0.5));
             names.add("r15_gate_floor_" + w.name());
         }
+        // #103 moss: the mossiest spots of the Waterworks and the Terrarium (and the Core's planters), from 6 off at eye
+        // height, the same before and after the moss grows
+        int[][] moss = {{-148, 79, 417, 6, 0}, {187, 86, -196, 0, 6}, {3, 60, -215, 5, 5}};
+        String[] mossN = {"water", "terrarium", "core"};
+        for (int k = 0; k < moss.length; k++) {
+            int[] m = moss[k];
+            shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 1.2, m[2] + 0.5));
+            names.add("r16_moss_" + mossN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
