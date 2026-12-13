@@ -4552,8 +4552,9 @@ public final class LabyrinthLayout {
         if (got < want) got += roofFalls(m, sc, keep, Mat.LAVA, Mat.FALL_LAVA, want - got, cave ? 10 : 7);
         // round 10: every big cave gets one wide sheet from the roof as well (the wall stretches give 3-wide ones)
         if (cave) roofFalls(m, sc, keep, Mat.LAVA, Mat.FALL_LAVA, 1, 10);
-        // the rock glows: shroomlight veins in the walls, more in the floor (SR2's lava zone is bright orange-pink)
-        glowWalls(m, sc, keep, Mat.SHROOMLIGHT, corridor ? 0.42 : 0.38, 0.06, 401);   // round 12: no dark corners
+        // L1 calm-down (user: 「熔岩區的環境分布太雜亂了眼睛看得很痛」): no more shroomlight speckled over every wall, roof
+        // and floor (round 12's glowWalls); the light sits along the lava's seams, at the pillars' feet and in a few big
+        // clusters in the roof
         // round 11 ("still mostly purple"): every face of cave rock within 3 of lava is warm stone (and glowing magma
         // right at it), and the cave roofs carry clusters of shroomlight
         for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) {
@@ -4567,6 +4568,13 @@ public final class LabyrinthLayout {
                     if (q == null || q == Mat.AIR || q.plant()) { exposed = true; break; }
                 }
                 if (!exposed) continue;
+                // a rock crumb of one or two blocks only plants held on to (they are thinner now) falls away
+                if (rockLinks(sc, x, y, z) == 0 || (rockLinks(sc, x, y, z) == 1 && loneNeighbour(sc, x, y, z))) { put(x, y, z, Mat.AIR); continue; }
+                // one dark stone over the roof; on the walls the lighter shade in wide strata, not dots
+                boolean roofFace = sc.at(x, y - 1, z) == null, floorFace = sc.at(x, y + 1, z) == null;
+                Mat tone = floorFace && !roofFace ? c : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
+                        ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+                if (tone != c) put(x, y, z, tone);
                 int d = 9;
                 for (int dx = -3; dx <= 3 && d > 1; dx++) for (int dz = -3; dz <= 3 && d > 1; dz++) for (int dy = -3; dy <= 1 && d > 1; dy++)
                     if (sc.at(x + dx, y + dy, z + dz) == Mat.LAVA) d = Math.min(d, Math.max(Math.abs(dx), Math.max(Math.abs(dz), Math.abs(dy))));
@@ -4578,9 +4586,10 @@ public final class LabyrinthLayout {
             if (fl == Integer.MIN_VALUE) continue;
             int r = fl + 6;
             while (r < m.y1() && sc.at(x, r, z) == null) r++;
-            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 3.0, z / 3.0, 427) > 0.58) put(x, r, z, Mat.SHROOMLIGHT);
+            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 9.0, z / 9.0, 427) > (cave ? 0.85 : 0.9)) put(x, r, z, Mat.SHROOMLIGHT);
         }
         int count = 0;
+        List<int[]> focal = new ArrayList<>();
         for (int x = m.x0() + 2; x <= m.x1() - 2; x++) for (int z = m.z0() + 2; z <= m.z1() - 2; z++) {
             if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
             int y = floorAt(m, sc, x, z, 6);
@@ -4598,34 +4607,61 @@ public final class LabyrinthLayout {
                 for (Dir d : Dir.values()) for (int h = 1; h <= 7 - lavaD / 2; h++) {
                     Mat w = sc.at(x + d.dx, y + h, z + d.dz);
                     if (!solidAt(w) || sc.at(x, y + h, z) != null || keepClear(keep, x + d.dx, z + d.dz)) continue;
-                    put(x + d.dx, y + h, z + d.dz, hash(x + d.dx, 419 + h, z + d.dz) < 0.12 ? Mat.SHROOMLIGHT
+                    // the light runs in upright seams just over the lava, not in single blocks
+                    put(x + d.dx, y + h, z + d.dz, lavaD <= 2 && h <= 3 && hash(x + d.dx, 419, z + d.dz) < 0.3 ? Mat.SHROOMLIGHT
                             : noise2((x + d.dx) / 3.0, (y + h) / 3.0, 421) > 0.5 ? Mat.WARM_STONE_Y : Mat.WARM_STONE);
                 }
             }
-            // #110: a little ruby grass in the floor's cracks and joints - on cracked stone, and at the foot of a 1-high
-            // step - single tufts on half of them (the first pass, a sixth, hardly showed), not the beds by the walls
-            if (lavaD > 2 && sc.at(x, y + 1, z) == null && hash(x, 429, z) < 0.5 && (sc.at(x, y, z) == Mat.CRACK || stepFoot(sc, x, y, z))) {
-                put(x, y + 1, z, Mat.EMBER_SHRUB);
+            // a ring of light at the foot of each free-standing pillar
+            for (Dir d : Dir.values()) {
+                int px = x + d.dx, pz = z + d.dz;
+                if (!pillarAt(sc, px, y + 1, pz) || keepClear(keep, px, pz)) continue;
+                put(px, y + 1, pz, Mat.SHROOMLIGHT);
+            }
+            if (sc.at(x, y + 1, z) != null) continue;
+            // the floor's plants grow in two places only, two kinds each, in clumps; the open floor between stays bare:
+            // ruby grass and ember fungus beside the lava, ruby grass and flame grass at the walls' feet
+            if (lavaD >= 2 && lavaD <= 3 && noise2(x / 3.0, z / 3.0, 433) > 0.55 && hash(x, 435, z) < 0.75) {
+                put(x, y + 1, z, hash(x, 415, z) < 0.8 ? Mat.EMBER_SHRUB : Mat.EMBER_FUNGUS);
                 continue;
             }
-            if (!nearWall(sc, x, y, z, 2) || lavaD <= 2) continue;
-            double g = hash(x, 407, z);
-            // crystal clusters every so often by the walls; ember plant beds (red roots, spike flowers, fungus) in clumps
-            if (g < 0.004 && count < (cave ? 4 : 2) && hash(x >> 3, 409, z >> 3) < 0.6) { crystals(sc, x, y, z, 411); count++; }   // violet accents (SR2 048)
-            else if (noise2(x / 4.0, z / 4.0, 413) > 0.68 && sc.at(x, y + 1, z) == null) {
-                double k = hash(x, 415, z);
-                put(x, y + 1, z, k < 0.45 ? Mat.EMBER_SHRUB : k < 0.8 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
+            if (lavaD > 3 && nearWall(sc, x, y, z, 1) && noise2(x / 4.0, z / 4.0, 413) > 0.62 && hash(x, 437, z) < 0.7) {
+                put(x, y + 1, z, hash(x, 415, z) < 0.55 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS);
+                continue;
+            }
+            // a few big crystal formations as focal points, out in the open, well apart (SR2 048)
+            if (lavaD > 4 && !nearWall(sc, x, y, z, 2) && hash(x, 407, z) < 0.03 && count < (cave ? 3 : 1)) {
+                boolean apart = true;
+                for (int[] c : focal) apart &= Math.hypot(c[0] - x, c[1] - z) > 16;
+                if (apart) { crystals(sc, x, y, z, 411); focal.add(new int[]{x, z}); count++; }
             }
         }
     }
 
-    /** The floor at (x, y, z) sits at the foot of a 1-high step: a neighbour is solid one up and open two up. */
-    private static boolean stepFoot(Sampler sc, int x, int y, int z) {
-        for (Dir d : Dir.values()) {
-            Mat up = sc.at(x + d.dx, y + 1, z + d.dz);
-            if (up != null && up.supports() && !up.plant() && sc.at(x + d.dx, y + 2, z + d.dz) == null) return true;
-        }
+    private static final int[][] FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+    /** How many of the block's six faces touch something solid (plants and liquids do not count). */
+    private static int rockLinks(Sampler sc, int x, int y, int z) {
+        int n = 0;
+        for (int[] o : FACES) if (solidAt(sc.at(x + o[0], y + o[1], z + o[2]))) n++;
+        return n;
+    }
+
+    /** The block's one solid neighbour touches nothing else solid either: the two make a loose crumb. */
+    private static boolean loneNeighbour(Sampler sc, int x, int y, int z) {
+        for (int[] o : FACES) if (solidAt(sc.at(x + o[0], y + o[1], z + o[2]))) return rockLinks(sc, x + o[0], y + o[1], z + o[2]) == 1;
         return false;
+    }
+
+    /** A free-standing pillar of the zone's brick at (x, y, z): brick 3 up, open on at least two sides at its foot. */
+    private static boolean pillarAt(Sampler sc, int x, int y, int z) {
+        for (int t = 0; t < 3; t++) {
+            Mat a = sc.at(x, y + t, z);
+            if (a != Mat.BRICK && a != Mat.PALE) return false;
+        }
+        int open = 0;
+        for (Dir d : Dir.values()) if (sc.at(x + d.dx, y, z + d.dz) == null) open++;
+        return open >= 2;
     }
 
     private void dressWater(Module m, Sampler sc, Set<Long> keep) {
@@ -5217,13 +5253,7 @@ public final class LabyrinthLayout {
                     if (a == null || !seen.add(posKey(x, y, z))) continue;
                     if (zn == LabyrinthZone.LAVA) {
                         if (!lavaForbidden(a)) continue;
-                        if (a == Mat.GLOW_F || a == Mat.GLOW_C) {
-                            // the lichen's pale green glow becomes a warm light set flush in the rock it clung to
-                            int sy = a == Mat.GLOW_F ? y - 1 : y + 1;
-                            Mat rock = sc.at(x, sy, z);
-                            if (hash(x, y + 633, z) < 0.34 && rock != null && rock.supports() && !rock.name().startsWith("WARP"))
-                                force(x, sy, z, Mat.SHROOMLIGHT);
-                        }
+                        // (the lichen just goes: L1 calm-down, no more single lights dotted where it clung)
                         Mat to = switch (a) {
                             case MOSS, RAINBOW_GRASS -> Mat.CAVE_ROCK;
                             case LEAVES, FLOWER_LEAVES -> Mat.WART;
@@ -5436,24 +5466,15 @@ public final class LabyrinthLayout {
                 case LAVA -> {
                     boolean rocky = kind.equals("cave") || kind.equals("corridor");
                     if (rocky && openSky(sc, x, y, z)) break;          // the crags' outside stays bare rock
+                    // L1 calm-down: the caves' floors are dressed by dressLava alone (plants beside the lava and at the
+                    // walls' feet, a few crystal formations); here only the odd lava urn in a corner, and a clump of
+                    // ruby grass and ember fungus right at the lava's edge
                     if (!lavaAdj) {
-                        // #93 round 8 (SR2 9:12-9:20): glowing crystal clusters in patches at the wall feet, red-leaved
-                        // urns and leafy bushes along the walls, so no stretch of tunnel is bare rock
-                        double cr = noise2(x / 2.5, z / 2.5, 53);
-                        if (rocky && solid >= 1 && cr > 0.68 && hash(x, y + 6, z) < 0.7) plantAt(x, y, z, Mat.AMETHYST_CLUSTER);
-                        else if (rocky && solid >= 1 && hash(x, y + 9, z) < 0.035) plantAt(x, y, z, Mat.POTTED_LAVA);
-                        else if (rocky && (corner || solid >= 1) && hash(x, y + 10, z) < 0.03)
-                            plantAt(x, y, z, hash(x, y + 11, z) < 0.4 ? Mat.FLOWER_LEAVES : Mat.LEAVES);   // leaf bushes: rock is no soil
-                        // scorched tufts scattered over the cave floors, away from the lava too, thicker by the walls
-                        else if (rocky && noise2(x / 3.0, z / 3.0, 49) > (solid >= 1 ? 0.5 : 0.62) && hash(x, y + 4, z) < 0.4) plantAt(x, y, z, fl.edge());
+                        if (rocky && corner && hash(x, y + 9, z) < 0.04) plantAt(x, y, z, Mat.POTTED_LAVA);
+                        else if (!rocky && noise2(x / 3.0, z / 3.0, 49) > 0.62 && hash(x, y + 4, z) < 0.4) plantAt(x, y, z, fl.edge());
                         break;
                     }
-                    if (hash(x, y + 9, z) < 0.03 && vat(sc, x, y + 1, z) == null) plantAt(x, y, z, Mat.POTTED_LAVA);
-                    else if (noise2(x / 2.5, z / 2.5, 41) > 0.5) plantAt(x, y, z, fl.edge());
-                    else if (fl.crystal() != null && hash(x, y, z) < 0.14) {
-                        plantAt(x, y, z, fl.crystal());
-                        if (hash(x, y + 1, z) < 0.45 && vat(sc, x, y + 2, z) == null) plantAt(x, y + 1, z, fl.crystal());
-                    }
+                    if (noise2(x / 2.5, z / 2.5, 41) > 0.55) plantAt(x, y, z, hash(x, y + 15, z) < 0.8 ? Mat.EMBER_SHRUB : Mat.EMBER_FUNGUS);
                 }
                 case WATER -> {
                     // lamp blooms in wall corners and along the walls, so the dim halls light up as you walk them
