@@ -162,7 +162,9 @@ public final class LabyrinthLayout {
         SHROOMLIGHT, WARM_STONE, WARM_STONE_Y, EMBER_SHRUB, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, SAND,
         EMBER_FUNGUS, CORAL_STEM, HANG_LANTERN,
         // #103 (SR2 footage review): the Lava Depths' only foliage is warm (nether wart stands in for leaves there)
-        WART;
+        WART,
+        // #110 zone plants: the Terrarium court's cobalt grass ground and the blue leaves of its trees (SR2 #479BE6)
+        COBALT_GRASS, COBALT_LEAVES;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -198,7 +200,7 @@ public final class LabyrinthLayout {
             return supports() && !name().contains("STAIR") && !name().contains("SLAB") && !name().startsWith("GLASS")
                     && this != GLASS && this != LEAVES && this != FLOWER_LEAVES && this != CHERRY && this != BARS_X && this != BARS_Z
                     && this != BLACK_CRYSTAL && this != CYPRESS && this != DISPLAY && this != AZALEA && this != AZALEA_FLOWERING
-                    && this != EMBER_SHRUB;
+                    && this != EMBER_SHRUB && this != COBALT_LEAVES;
         }
     }
 
@@ -703,6 +705,25 @@ public final class LabyrinthLayout {
             }
             return null;
         });
+        // layered terrain (SR2 footage review P0) without touching the arena floor (conduits, niches, console): a ring
+        // gallery 14 up carried by a dense colonnade, kept off the door and niche lines; a band of blue glass clerestory
+        // between the pilasters under the windows
+        add(CX - 28, CORE_FLOOR + 1, CZ - 28, CX + 28, 78, CZ + 28, (x, y, z) -> {
+            double dx = x - CX, dz = z - CZ, r = Math.sqrt(dx * dx + dz * dz);
+            if (r < 20.4 || r > 27.5) return null;
+            double a = angle(dx, dz);
+            double tS = lateral(r, a, nearestSlot(a, 0, 36)), tP = lateral(r, a, nearestSlot(a, 18, 36));
+            int h = y - CORE_FLOOR;
+            if (r < 24) {
+                if (h == 14) return r < 21.3 ? Mat.BRICK : Mat.PALE;
+                if (h == 15 && r < 21.3) return Mat.PSLAB;
+                if (h < 14 && r < 21.6 && tS > 4.5 && lateral(r, a, nearestSlot(a, 5, 10)) < 0.7)
+                    return h == 1 || h == 13 ? Mat.BRICK : Mat.PALE;
+                return null;
+            }
+            if (y >= 74 && y <= 77 && tP > 1.6 && tS > 4.8 && r < 27.5) return r < 25 || r >= 26.5 ? Mat.GLASS_BLUE : Mat.GLASS;
+            return null;
+        });
         // chandelier ring (separate so it can sit below the dome's y window)
         add(CX - 5, 88, CZ - 5, CX + 5, 91, CZ + 5, (x, y, z) -> {
             int dx = x - CX, dz = z - CZ, m = Math.max(Math.abs(dx), Math.abs(dz));
@@ -1162,8 +1183,37 @@ public final class LabyrinthLayout {
                     if (tv == 2 && h == 1) yield p.band();
                 }
                 if (adu == N - 5 && tv <= 2 && h == 1) yield p.band();
-                // fountain
                 double rf = Math.sqrt(du * du + v * v);
+                // layered terrain (SR2 footage review P0): a shallow pool sunk 5 into the floor between the channels, a pale
+                // marble floor under a hand of water, tiered curved steps down to it; the fountain stands up out of it
+                double e = Math.pow(du / (N - 8.5), 4) + Math.pow(v / 6.5, 4);
+                if (e < 1 && h <= 0 && h >= -6 && !(rf < 4.5 && h >= -4)) {
+                    int top = e < 0.55 ? -5 : e < 0.7 ? -3 : e < 0.85 ? -2 : -1;
+                    if (top == -5) yield h == -4 ? Mat.WATER : h == -5 ? Mat.CALCITE : h > -4 ? Mat.AIR : p.wallBack();
+                    if (h > top) yield Mat.AIR;
+                    if (h == top) yield top == -3 && e >= 0.66 || top == -2 && e >= 0.82 || top == -1 && e >= 0.97 ? p.trim() : Mat.CALCITE;
+                    yield p.wallBack();
+                }
+                if (rf < 4.5 && h >= -4 && h <= -1) yield rf >= 3.5 ? p.trim() : p.band();   // the fountain's pedestal
+                // an arcade and a balcony (+7) along both long walls, a stair up to each at the closed end
+                if (av >= N - 7 && av <= N - 4 && h >= 1 && h <= 8) {
+                    if (du >= -18 && du <= -13) {
+                        int st = du + 19;
+                        if (h == st) yield stair(true, f.alongU(1), false);
+                        if (h < st) yield p.wallBack();
+                        yield null;
+                    }
+                    if (du >= -12 && du <= N - 6) {
+                        if (h == 7) yield p.trim();
+                        if (h == 8) yield av == N - 7 && (du & 1) == 0 ? p.band() : null;
+                        if (av == N - 7 && Math.abs(du) > 7 && Math.abs(du - 18) > 3) {
+                            int d = Math.abs(Math.floorMod(du, 6) - 3);
+                            if (d == 3 || h == 6 || (h == 5 && d >= 2)) yield p.trim();
+                        }
+                        yield null;
+                    }
+                }
+                // fountain
                 if (rf < 4.5) {
                     if (rf >= 3.5) yield h == 1 ? p.trim() : null;
                     if (h == 0) yield Mat.WATER;
@@ -1529,7 +1579,7 @@ public final class LabyrinthLayout {
         add(cx - R - 3, F - (int) (D * 1.3) - 2, cz - R - 3, cx + R + 3, F + 9, cz + R + 3, (x, y, z) -> {
             int du = x - cx, dv = z - cz, h = y - F;
             double rr = Math.sqrt(du * du + dv * dv);
-            double path = pathDist(x, z, cx, cz, entries);
+            double path = dream ? dreamPath(x, z, cx, cz, entries) : pathDist(x, z, cx, cz, entries);
             // round 10: a pierced balustrade round the Sky's floating islands, on the outermost ring of the rim, open
             // where a bridge comes in. It follows the rim's line (along z where the rim runs north-south, else along
             // x); an arch wherever the post it leans on is there, else a post
@@ -1540,6 +1590,9 @@ public final class LabyrinthLayout {
                         && (Math.abs(du + lean * sx) >= Math.abs(dv + lean * sz)) == alongZ;
                 return arch ? balustrade(a, h, alongZ ? Dir.SOUTH : Dir.EAST) : Mat.PALE;
             }
+            // Dream Land's rim (layered terrain): half of it a raised curved planter behind a colonnade, the other half a
+            // pierced balustrade looking out over the cloud sea
+            boolean planterSide = dream && angle(du, dv) < 180;
             boolean nearBloom = B != null && x >= B[0] - 2 && x <= B[0] + 3 && z >= B[1] - 2 && z <= B[1] + 3;
             boolean inPond = P != null && Math.hypot(x - P[0], z - P[1]) < 2.6 + 0.9 * noise2(x / 2.0, z / 2.0, 61);
             // ground height above F off the paths: the terrace, broken masonry, low mounds
@@ -1551,6 +1604,12 @@ public final class LabyrinthLayout {
             } else if (free && hash(x >> 2, 71, z >> 2) < 0.07 && hash(x, 72, z) < 0.6) {
                 g = 1 + (hash(x, 73, z) < 0.35 ? 1 : 0);   // broken masonry blocks
                 gTop = hash(x, 74, z) < 0.5 ? p.wall() : p.trim();
+            } else if (planterSide && rr >= R - 4.5 && rr < R - 2.5 && path > 3.5) {
+                g = 2;                                          // the curved planter's bed
+            } else if (free && dream) {
+                // gentle flower mounds up to 4 high that the paths wind over and between
+                double n = noise2(x / 9.0, z / 9.0, 51 + R);
+                g = Math.max(0, Math.min(4, (int) Math.round((n - 0.46) * 9)));
             } else if (free) {
                 double n = noise2(x / 8.0, z / 8.0, 51 + R);
                 g = n > 0.8 ? 2 : n > 0.64 ? 1 : 0;
@@ -1558,6 +1617,7 @@ public final class LabyrinthLayout {
             if (h > 0) {
                 if (rr > R - 1) return null;
                 if (h <= g) {
+                    if (planterSide && g == 2 && rr < R - 3.9 && rr >= R - 4.5) return h == g ? p.band() : p.trim();   // its retaining curb
                     if (h == g) return gTop;
                     if (g == LEDGE_TOP && h == 1) return p.trim();
                     return dream && gTop == p.ground() && h >= g - 2 ? Mat.SOIL : p.wall();
@@ -1566,6 +1626,17 @@ public final class LabyrinthLayout {
                 if (inPond) return null;
                 int hg = h - g;   // height above this column's ground
                 double a = angle(du, dv);
+                if (dream && !planterSide && rr >= R - 2 && path > 3.5) {
+                    // a low curb with balusters standing on it (every other block), so nothing hangs over a gap
+                    if (h == 1) return p.band();
+                    if (h == 2) return ((x + z) & 1) == 0 ? p.trim() : null;
+                }
+                if (planterSide && rr >= R - 6.2 && rr < R - 4.8 && path > 5) {
+                    double cs = nearestSlot(a, 6, 12);
+                    if (lateral(rr, a, cs) < 0.8 && h <= 6) return h == 1 || h == 6 ? p.band() : p.trim();
+                    if (h == 7) return p.band();
+                    if (h < 7) return null;
+                }
                 double slot = nearestSlot(a, 15, 30);
                 if (rr >= R - 6.5 && rr < R - 4.5 && lateral(rr, a, slot) < 1.0) {
                     double sx = cx + (R - 5.5) * Math.cos(Math.toRadians(slot)), sz = cz + (R - 5.5) * Math.sin(Math.toRadians(slot));
@@ -1627,6 +1698,43 @@ public final class LabyrinthLayout {
         int du = x - cx, dv = z - cz;
         double rr = Math.sqrt(du * du + dv * dv), rim = Math.max(R + 2.2 * (noise2(du / 6.0, dv / 6.0, 31) - 0.5), R - 0.5);
         return rr <= rim && rr > rim - 1.0 && pathDist(x, z, cx, cz, entries) >= 4.5;
+    }
+
+    /**
+     * Distance to Dream Land's paths, which wind: the point is swayed sideways by up to 3.5 before measuring, less so
+     * near the island's centre and its entries, so the paths still meet the bridges and the middle straight.
+     */
+    private static double dreamPath(int x, int z, int cx, int cz, int[][] entries) {
+        double toEnd = Math.hypot(x - cx, z - cz);
+        for (int[] e : entries) toEnd = Math.min(toEnd, Math.hypot(x - e[0], z - e[1]));
+        double amp = 3.5 * smooth01((toEnd - 6) / 10.0);
+        double wx = x + amp * Math.sin(z / 7.0 + 1.3), wz = z + amp * Math.sin(x / 7.0 + 0.4);
+        return pathDist((int) Math.round(wx), (int) Math.round(wz), cx, cz, entries);
+    }
+
+    /**
+     * Dream Land's great amethyst basin (layered terrain): sunk 6 into the central island, ringed by curved steps one
+     * high, an amethyst floor with crystals growing out of it.
+     */
+    private void dreamBasin(int cx, int cz, int R, int F, int[][] entries) {
+        int[] b = null;
+        for (double f : new double[]{0.42, 0.5, 0.34, 0.58, 0.26}) {
+            for (double c : new double[]{2, 0.5}) { b = islandSpot(cx, cz, R, entries, R * f, 8, c, 97); if (b != null) break; }
+            if (b != null) break;
+        }
+        if (b == null) throw new IllegalStateException("no room for Dream Land's amethyst basin");
+        final int bx = b[0], bz = b[1];
+        islandKeep.add(new int[]{bx, bz, 9});
+        ZonePalette p = ZonePalette.of(LabyrinthZone.DREAM);
+        add(bx - 9, F - 9, bz - 9, bx + 9, F + 10, bz + 9, (x, y, z) -> {
+            double r = Math.hypot(x - bx, z - bz) + 0.5 * (noise2(x / 3.0, z / 3.0, 99) - 0.5);
+            if (r >= 7.8) return null;
+            int h = y - F, top = r < 3 ? -6 : Math.min(0, -6 + (int) ((r - 3) / 0.8));
+            if (h > top) return h == top + 1 && r < 3 && hash(x, y, z) < 0.35 ? Mat.AMETHYST_CLUSTER : Mat.AIR;
+            if (h == top) return r < 3 ? Mat.AMETHYST : top == 0 ? null : Math.floorMod((int) Math.round((r - 3) / 0.8), 2) == 0 ? p.trim() : p.band();
+            if (h >= top - 2) return r < 3 ? Mat.AMETHYST : p.wall();
+            return null;
+        });
     }
 
     /** Whether the tree or shrub of the {@code cell}-wide grid cell holding (du, dv) stands clear of the pond and terrace. */
@@ -3624,6 +3732,27 @@ public final class LabyrinthLayout {
 
     /** Marker for "rock shell" (resolved to cave rock); never placed itself. */
     private static final Mat ROCK = Mat.CRACK;
+    /** Marker for the outermost layer of a rock shell, what is seen from outside (resolved to {@link #volcanic}). */
+    private static final Mat SKIN = Mat.GILDED;
+
+    /**
+     * The Lava Depths' outside, seen from the other zones: the cave rock, mostly its darker shade, and now and then a
+     * glowing magma crack.
+     */
+    static Mat volcanic(int x, int y, int z) {
+        // the zone keeps its one grey-purple rock (#93: no black rock); the outside reads volcanic by its crags,
+        // ledges and keel, darker for having few light patches, with a glowing magma crack here and there
+        if (hash(x, y + 903, z) < 0.006) return Mat.MAGMA;
+        return noise2((x + y * 0.4) / 3.5, (z - y * 0.4) / 3.5, 901) > 0.82 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+    }
+
+    /** Keels and undersides stop above the cloud sea's safe line (nothing solid below Y34 away from the core). */
+    static final int KEEL_MIN_Y = 36;
+
+    /** Ledge bands round a rock face: every 5 up (a wavy line), the face stands 1.5 further out. */
+    static double ledge(int x, int y, int z, int seed) {
+        return Math.floorMod(y + (int) Math.round(3 * noise2(x / 8.0, z / 8.0, seed + 11)), 5) == 0 ? 1.5 : 0;
+    }
 
     /**
      * Joins cave volumes into one: whatever a volume puts inside itself (air, lava, a column) wins over another's rock
@@ -3632,16 +3761,17 @@ public final class LabyrinthLayout {
     private void caveSystem(List<CaveVol> vols) {
         List<CaveVol> all = List.copyOf(vols);
         Shape joined = (x, y, z) -> {
-            boolean rock = false;
+            boolean rock = false, skin = false;
             for (CaveVol c : all) {
                 int[] b = c.box();
                 if (x < b[0] || x > b[3] || y < b[1] || y > b[4] || z < b[2] || z > b[5]) continue;
                 Mat m = c.at(x, y, z);
                 if (m == null) continue;
                 if (m == ROCK) { rock = true; continue; }
+                if (m == SKIN) { skin = true; continue; }
                 return m;
             }
-            return rock ? caveRock(-1000, x, y, z, 71) : null;
+            return rock ? caveRock(-1000, x, y, z, 71) : skin ? volcanic(x, y, z) : null;
         };
         for (CaveVol c : all) { int[] b = c.box(); add(b[0], b[1], b[2], b[3], b[4], b[5], joined); }
     }
@@ -3671,8 +3801,8 @@ public final class LabyrinthLayout {
         TunnelVol(LabyrinthZone zn, Frame f, int len, int f0, int f1, boolean facadeStart, boolean facadeEnd, int gateU, int seed) {
             this.p = ZonePalette.of(zn); this.f = f; this.len = len; this.f0 = f0; this.f1 = f1; this.gateU = gateU; this.seed = seed;
             this.facadeStart = facadeStart; this.facadeEnd = facadeEnd;
-            int xa = f.x(-3, -12), xb = f.x(len + 3, 12), za = f.z(-3, -12), zb = f.z(len + 3, 12);
-            box = new int[]{Math.min(xa, xb), Math.min(f0, f1) - 7, Math.min(za, zb), Math.max(xa, xb), Math.max(f0, f1) + 18, Math.max(za, zb)};
+            int xa = f.x(-3, -16), xb = f.x(len + 3, 16), za = f.z(-3, -16), zb = f.z(len + 3, 16);
+            box = new int[]{Math.min(xa, xb), Math.min(f0, f1) - 20, Math.min(za, zb), Math.max(xa, xb), Math.max(f0, f1) + 18, Math.max(za, zb)};
         }
         public int[] box() { return box; }
         public Mat at(int x, int y, int z) {
@@ -3727,10 +3857,14 @@ public final class LabyrinthLayout {
                 Mat g = caveLight(x, y, z, fl, cl, 0.025);
                 return g != null ? g : Mat.AIR;
             }
+            // the shell seen from outside: underneath, a keel drawn in in steps
+            double shell0 = W + 3 + 1.5 * noise2(x / 4.0, (base + 40) / 4.0, seed + 3);
             double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 3);
             int top = 11 + (int) Math.round(7 * noise2(x / 6.0, z / 6.0, seed + 4)) - (int) Math.max(0, av - W);
-            int bottom = -3 - (int) Math.round(4 * noise2(x / 5.0 + 9, z / 5.0, seed + 5) * Math.max(0, 1 - av / shell));
-            if (av <= shell && h >= bottom && h <= Math.max(top, cl - base + 2)) return ROCK;
+            int bottom = Math.max(Math.max(-16, KEEL_MIN_Y - base), -3 - 3 * (int) Math.floor(Math.max(0, shell0 - av) / 2.2)
+                    - (int) Math.round(2 * noise2(x / 5.0 + 9, z / 5.0, seed + 5)));
+            int topH = Math.max(top, cl - base + 2);
+            if (av <= shell && h >= bottom && h <= topH) return av > shell - 1.6 || h < bottom + 2 || h > topH - 1 ? SKIN : ROCK;
             return null;
         }
     }
@@ -3749,8 +3883,8 @@ public final class LabyrinthLayout {
         final int[][] columns = {{-19, -3, 6}, {16, 4, 4}, {-6, -15, 8}, {-22, 2, 3}};
         HubVol(LabyrinthZone zn, Frame f, int FH, int seed) {
             this.p = ZonePalette.of(zn); this.f = f; this.FH = FH; this.seed = seed;
-            int xa = f.x(-30, -30), xb = f.x(30, 30), za = f.z(-30, -30), zb = f.z(30, 30);
-            box = new int[]{Math.min(xa, xb), FH - 9, Math.min(za, zb), Math.max(xa, xb), FH + 30, Math.max(za, zb)};
+            int xa = f.x(-38, -38), xb = f.x(38, 38), za = f.z(-38, -38), zb = f.z(38, 38);
+            box = new int[]{Math.min(xa, xb), FH - 30, Math.min(za, zb), Math.max(xa, xb), FH + 30, Math.max(za, zb)};
         }
         public int[] box() { return box; }
         double radius(int u, int v, int x, int z) {
@@ -3799,14 +3933,16 @@ public final class LabyrinthLayout {
             }
             return 0;
         }
+        /** The lava river's surface, down in its gorge, relative to the walk. */
+        static final int RIVER_H = -7;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
             int u = f.u(x, z), v = f.v(x, z), h = y - FH;
-            if (Math.abs(u) > 30 || Math.abs(v) > 30) return null;
+            if (Math.abs(u) > 38 || Math.abs(v) > 38) return null;
             int fk = fall(u, v);
-            if (fk == 1 && h >= 1 && y < roof(u, v)) return Mat.FALL_LAVA;
-            if (fk == 1 && (h == 0 || h == -1)) return Mat.LAVA;   // it lands in the river (or a plunge pool of its own)
+            if (fk == 1 && h > RIVER_H && y < roof(u, v)) return Mat.FALL_LAVA;
+            if (fk == 1 && (h == RIVER_H || h == RIVER_H - 1)) return Mat.LAVA;   // it lands in the river down in its gorge
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
                 if (y == src) return Mat.LAVA;
@@ -3815,19 +3951,30 @@ public final class LabyrinthLayout {
             double rr = radius(u, v, x, z);
             double rv = river(u, v);
             double rw = riverHalf(u, x, z);
-            boolean riverHere = Math.abs(rv) < rw && rr < 1;
-            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < rw + 1 && rr < 1;
             boolean lv = level(u, v);
-            int fl = FH + (rr > 0.8 && !lv ? (int) Math.round((rr - 0.8) * 15) : 0);
-            if (riverHere || bridge) fl = FH;
+            // the ground in levels (SR2 footage review P0, layered terrain): the river runs in a gorge (RIVER_H), a
+            // ledge (-4) steps down to it on each side, the walk (0), and a raised shelf (+4) round the cave's rim
+            double ledgeW = rw + 3 + 0.8 * (noise2(x / 3.0, z / 3.0, seed + 13) - 0.5);
+            boolean riverHere = Math.abs(rv) < rw && rr < 1 && !lv;
+            int off = riverHere ? RIVER_H : !lv && rr < 1 && Math.abs(rv) < ledgeW ? -4
+                    : !lv && rr > 0.86 + 0.03 * noise2(x / 4.0, z / 4.0, seed + 14) ? 4 : 0;
+            // the stone bridge on the way to the north vault (an arched belly over the gorge) and a broken one upstream
+            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < ledgeW + 1 && rr < 1;
+            boolean broken = u >= -14 && u <= -11 && rr < 1 && Math.abs(rv) < ledgeW + 1
+                    && Math.abs(rv) > rw - 1.0 - 2.0 * hash(u, 17, (int) Math.round(rv));
+            int belly = -1 - (int) Math.round(7 * Math.pow(Math.min(1, Math.abs(rv) / (ledgeW + 1)), 3));
+            int fl = FH + off;
             int cl = FH + 5 + (int) Math.round(17 * Math.sqrt(Math.max(0, 1 - rr * rr)) + 2 * noise2(x / 4.0, z / 4.0, seed + 1));
             if (rr < 1 && y > fl - (riverHere ? 1 : 0) && y < cl) {
-                if (bridge) {
-                    if (h == 0) return Math.abs(u) == 3 ? p.trim() : p.wall();
-                    if (h == 1 && Math.abs(u) == 3 && hash(x, y, z) > 0.25) return p.trim();
+                if (bridge || broken) {
+                    if (h == 0) return Math.abs(u) == 3 || u == -14 || u == -11 ? p.trim() : p.wall();
+                    if (h == 1 && (Math.abs(u) == 3 || u == -14 || u == -11) && hash(x, y, z) > 0.25) return p.trim();
+                    if (h < 0 && h >= belly) return p.wall();
                 }
-                // the lava lies flush with the cave floor, so it reads as a broad glowing band from any angle
-                if (riverHere && h == 0) return bridge ? p.wall() : Mat.LAVA;
+                if (riverHere && h == RIVER_H) return Mat.LAVA;
+                // a ruin wall leaning into the gorge's south cliff, a window in it
+                if (u >= 6 && u <= 13 && h >= RIVER_H && h <= 3 && Math.abs(rv + rw + 2.2 + 0.4 * (h + 2)) < 0.7
+                        && !((u == 9 || u == 10) && h >= -3 && h <= -1)) return h == 3 || u == 6 || u == 13 ? Mat.BRICK : Mat.PALE;
                 // broken columns
                 for (int[] c : columns) {
                     double d = Math.hypot(u - c[0], v - c[1]);
@@ -3841,15 +3988,24 @@ public final class LabyrinthLayout {
                     double d = Math.sqrt(u * u + (h - 8) * (h - 8));
                     if (h >= 8 && d >= 3.5 && d < 5.4 && u >= 0) return p.trim();
                 }
-                if (rr < 0.85 && stalactite(x, y, z, fl, cl) && !bridge) return ROCK_SOLID;
+                if (rr < 0.85 && stalactite(x, y, z, fl, cl) && !bridge && !broken) return ROCK_SOLID;
                 if (y == fl + 1 && !riverHere && !lv && rr > 0.55 && rr < 0.95 && hash(x, 11, z) < 0.025) return ROCK_SOLID;   // rubble
-                Mat g = riverHere || bridge ? null : caveLight(x, y, z, fl, cl, 0.02);
+                Mat g = riverHere || bridge || broken ? null : caveLight(x, y, z, fl, cl, 0.02);
                 return g != null ? g : Mat.AIR;
             }
-            if (riverHere && h == -1) return Mat.LAVA;
-            double shell = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
-            if (rr <= shell && h >= -6 - (int) Math.round(3 * Math.max(0, 1 - rr)) && h <= 26 + (int) (2 * noise2(x / 5.0, z / 5.0, seed + 3)))
-                return ROCK;
+            if (riverHere && h == RIVER_H - 1) return Mat.LAVA;
+            // the shell seen from outside: underneath, a keel drawn in in steps
+            double shell0 = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
+            double shell = shell0;
+            int bottom = Math.max(KEEL_MIN_Y - FH, -6 - 3 * (int) Math.floor(Math.max(0, shell0 - rr) * 22 / 2.2)
+                    - (int) Math.round(2 * noise2(x / 5.0 + 9, z / 5.0, seed + 5)));
+            bottom = Math.min(bottom, Math.min(0, off) - 3);                     // always rock under the gorge
+            // its top: rounded shoulders in steps of 3 over the cave's roof, not a flat lid on sheer sides
+            int topH = Math.min(26 + (int) (2 * noise2(x / 5.0, z / 5.0, seed + 3)),
+                    7 + 3 * (int) Math.floor(20 * Math.sqrt(Math.max(0, 1 - Math.pow(rr / (shell0 + 0.06), 2))) / 3.0)
+                            + (int) Math.round(1.5 * noise2(x / 4.0, z / 4.0, seed + 12)));
+            if (rr <= shell && h >= bottom && h <= topH)
+                return (shell - rr) * 22 < 1.6 || h < bottom + 2 || h > topH - 1 ? SKIN : ROCK;
             return null;
         }
     }
@@ -3859,7 +4015,11 @@ public final class LabyrinthLayout {
         LabyrinthZone W = LabyrinthZone.WATER;
         int FE = 79, FH = W.floor;
         // arrive in a dim purple-grey cave with shallow pools; its far end meets the corridor at a half-buried arch
-        corridor("water_corridor_entry", W, new Frame(-140, 450 - CAVE_MOUTH, Dir.NORTH), 150 - (CAVE_MOUTH - 13), FE, FH, true, false);
+        Frame ce = new Frame(-140, 450 - CAVE_MOUTH, Dir.NORTH);
+        corridor("water_corridor_entry", W, ce, 150 - (CAVE_MOUTH - 13), FE, FH, true, false);
+        // the route alternates (SR2 footage review P0): the low wet grotto, then a glass tube with water all round it and
+        // overhead, then the tall domed pool hall
+        glassTube(W, ce, 40, 76, FE);
         cave("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE, false);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
@@ -3878,6 +4038,26 @@ public final class LabyrinthLayout {
         roomAt(W, hub, 18, -1, FH, RoomKind.TREASURE);
     }
 
+    /**
+     * A stretch of corridor (u0..u1 on its frame, floor at F) turned into a glass tube through water: a path on a glass
+     * floor, a ring of glass, a ring of water 2 thick all round and over it, an outer ring of glass, stone collars every
+     * 8 (and at both ends, which seal the water in). The corridor's own walls and vault are cleared along it.
+     */
+    private void glassTube(LabyrinthZone zn, Frame f, int u0, int u1, int F) {
+        ZonePalette p = ZonePalette.of(zn);
+        local(f, u0, u1, -9, 9, F - 6, F + 17, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            double r = Math.hypot(v, h - 3.5);
+            if (h == 0 && av <= 3) return av <= 1 ? Mat.PALE : Mat.GLASS;
+            if (r < 4.2 && h >= 1) return Mat.AIR;
+            if (r >= 8.2) return Mat.AIR;
+            if (u == u0 || u == u1 || Math.floorMod(u - u0, 8) == 0) return r >= 7.2 || r < 5.2 ? p.trim() : p.band();
+            if (r < 5.2) return Mat.GLASS;
+            if (r < 7.2) return Mat.WATER;
+            return Mat.GLASS;
+        });
+    }
+
     /** Dream Land: gate landing (5), central island, north and west islands behind 4-projector doors, shortcut 6. */
     private void dream() {
         LabyrinthZone D = LabyrinthZone.DREAM;
@@ -3892,6 +4072,7 @@ public final class LabyrinthLayout {
         islandKeep.add(new int[]{-306, -236, 3});
         islandKeep.add(new int[]{-396, 24, 3});
         island("dream_central", D, -240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
+        dreamBasin(-240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         pod(-234, F + 1, 4, Dir.EAST);
         // north sub-zone
         Frame bn = new Frame(-270, -13, Dir.NORTH);
@@ -3923,18 +4104,54 @@ public final class LabyrinthLayout {
         corridor("corridor_6_waterworks", LabyrinthZone.WATER, new Frame(-140, 64, Dir.SOUTH), 179, 96, LabyrinthZone.WATER.floor, true, false);
     }
 
+    /**
+     * The four-pipe building's outside, as the Terrarium sees it (user: the neighbours seen from the Terrarium must look
+     * good): stone buttresses tapering up the north, south and west faces, and under the hall a stepped keel drawn in
+     * by ledges to a spike. Nothing on or past the east face (x 160+, where #94's ring wall stands), nothing below y 36,
+     * the doors and the bridges' decks left clear, the west skirt within 2 of the wall. Sky stone only, no cloud.
+     */
+    private void pipeBuildingOutside(int cx, int cz, int N, int F) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        int xw = cx - N, zn = cz - N, zs = cz + N;
+        add(xw - 2, 40, zn - 2, cx + 9, F + 13, zs + 2, (x, y, z) -> {
+            if (x >= 160) return null;
+            int h = y - F, dx = x - cx, dz = z - cz;
+            // buttresses, 2 out at the foot, 1 out above +5, sloped off at +12
+            boolean wB = x < xw && (Math.floorMod(dz + 2, 6) <= 1) && Math.abs(dz) <= N - 2;
+            boolean nsB = (z < zn || z > zs) && (x == xw + 1 || x == xw + 2);
+            if ((wB || nsB) && h >= -6 && h <= 12) {
+                int out = x < xw ? xw - x : z < zn ? zn - z : z - zs;
+                int reach = h <= 4 ? 2 : h <= 10 ? 1 : 0;
+                if (out <= reach) return h == 0 || h == 4 || h == 10 ? p.band() : p.wallBack();
+                return null;
+            }
+            if (h >= -1 || x < xw || z < zn || z > zs) return null;
+            // the keel: ledges 4 deep, each drawn in 2, with ragged lips; a spike under the middle
+            int d = -h;
+            double rr = Math.max(Math.abs(dx), Math.abs(dz)) * 0.7 + Math.hypot(dx, dz) * 0.3;
+            double reach = 11 - 2 * Math.floor((d - 1) / 4.0) + 1.2 * (noise2(x / 3.0, z / 3.0, 741) - 0.5);
+            if (rr < reach) return rr > reach - 1.2 && (d - 1) % 4 == 0 ? p.band() : p.wallBack();
+            if (rr < 1.6 + 0.4 * noise2(x, z, 743) && d <= 34) return d >= 32 ? p.light() : p.wallBack();
+            return null;
+        });
+    }
+
     /** Terrarium: the four-pipe building (8, 3 projectors), the corner landing and the glass dome. */
     private void terrarium() {
         LabyrinthZone T = LabyrinthZone.TERRARIUM;
         int F = T.floor;
         hall("four_pipe_building", LabyrinthZone.SKY, new Frame(150, -80, Dir.NORTH), 12, 16, 80, OPEN_UP | OPEN_UN, Theme.PIPES);
+        pipeBuildingOutside(150, -80, 12, 80);
         beamPuzzle(TERRARIUM_BEAM_GATE, 81, new int[]{142, -73}, new int[]{142, -87}, new int[]{158, -87},
                 new int[]{158, -73}, new int[]{156, -73});
         Frame b8 = new Frame(150, -90, Dir.NORTH);
         bridge("bridge_8_terrarium", T, b8, 94, 80, F);
         gateWall("terrarium_beam_door", LabyrinthZone.SKY, b8, 3, 80, false, 3, MechKind.PLORT_DOOR, TERRARIUM_BEAM_GATE, 0);
         landing("terrarium_corner", T, 150, -190, 6, F, SIDE_S | SIDE_E);
-        bridge("bridge_8_dome", T, new Frame(154, -190, Dir.EAST), 27, F, F);
+        // the land first (SR2 footage review: 「地形先成形，建築再嵌入」): the dome stands on a floating hill of terraces
+        // with a sunken courtyard; the bridge now lands on the hill's walk round the dome
+        terrariumHill(T, TERR_CX, TERR_CZ, F);
+        bridge("bridge_8_dome", T, new Frame(154, -190, Dir.EAST), 17, F, F);
         dome("terrarium_dome", T, new Frame(205, -190, Dir.EAST), F);
         pod(211, F + 1, -184, Dir.WEST);
     }
@@ -4385,6 +4602,12 @@ public final class LabyrinthLayout {
                             : noise2((x + d.dx) / 3.0, (y + h) / 3.0, 421) > 0.5 ? Mat.WARM_STONE_Y : Mat.WARM_STONE);
                 }
             }
+            // #110: a little ruby grass in the floor's cracks and joints - on cracked stone, and at the foot of a 1-high
+            // step - single tufts, not the beds by the walls
+            if (lavaD > 2 && sc.at(x, y + 1, z) == null && hash(x, 429, z) < 0.16 && (sc.at(x, y, z) == Mat.CRACK || stepFoot(sc, x, y, z))) {
+                put(x, y + 1, z, Mat.EMBER_SHRUB);
+                continue;
+            }
             if (!nearWall(sc, x, y, z, 2) || lavaD <= 2) continue;
             double g = hash(x, 407, z);
             // crystal clusters every so often by the walls; ember plant beds (red roots, spike flowers, fungus) in clumps
@@ -4394,6 +4617,15 @@ public final class LabyrinthLayout {
                 put(x, y + 1, z, k < 0.45 ? Mat.EMBER_SHRUB : k < 0.8 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
             }
         }
+    }
+
+    /** The floor at (x, y, z) sits at the foot of a 1-high step: a neighbour is solid one up and open two up. */
+    private static boolean stepFoot(Sampler sc, int x, int y, int z) {
+        for (Dir d : Dir.values()) {
+            Mat up = sc.at(x + d.dx, y + 1, z + d.dz);
+            if (up != null && up.supports() && !up.plant() && sc.at(x + d.dx, y + 2, z + d.dz) == null) return true;
+        }
+        return false;
     }
 
     private void dressWater(Module m, Sampler sc, Set<Long> keep) {
@@ -4751,6 +4983,12 @@ public final class LabyrinthLayout {
     }
 
     // ------------------------------------------------------------------ vegetation
+
+    /** Nothing that stops a beam over (x, y, z) for 24 up: out under the sky, not in a cave. */
+    private static boolean openSky(Sampler sc, int x, int y, int z) {
+        for (int k = 1; k <= 24; k++) { Mat m = sc.at(x, y + k, z); if (m != null && m.stopsBeam()) return false; }
+        return true;
+    }
 
     private static long chunkKey(int cx, int cz) { return ((long) cx << 32) ^ (cz & 0xffffffffL); }
 
@@ -5197,6 +5435,7 @@ public final class LabyrinthLayout {
             switch (zn) {
                 case LAVA -> {
                     boolean rocky = kind.equals("cave") || kind.equals("corridor");
+                    if (rocky && openSky(sc, x, y, z)) break;          // the crags' outside stays bare rock
                     if (!lavaAdj) {
                         // #93 round 8 (SR2 9:12-9:20): glowing crystal clusters in patches at the wall feet, red-leaved
                         // urns and leafy bushes along the walls, so no stretch of tunnel is bare rock
@@ -5287,10 +5526,35 @@ public final class LabyrinthLayout {
 
     // ------------------------------------------------------------------ mechanism rooms
 
+    /**
+     * The Lava Depths' vaults are ruins sunk in the rock: a volcanic rock mass round the room's box (never inside it),
+     * with ledge bands, a rock cap over its roof and a keel drawn in in steps underneath, so from the other zones it
+     * reads as a crag, not a pale box.
+     */
+    private void encaseRoom(Frame f, int uc, int side, int F) {
+        int R = 6;
+        int va = side > 0 ? ROOM_V - 14 : -(ROOM_V + 13 + R), vb = side > 0 ? ROOM_V + 13 + R : -(ROOM_V - 14);
+        local(f, uc - 9 - R, uc + 9 + R, va, vb, F - 26, F + 17, (u, v, y) -> {
+            int p = u - uc, q = side * v - ROOM_V, h = y - F, ap = Math.abs(p);
+            if (ap <= 9 && q >= -15 && q <= 13 && h >= -4 && h <= 12) return null;     // the room's own box
+            int x = f.x(u, v), z = f.z(u, v);
+            double reach0 = 3.5 + 2 * noise2(x / 4.0, z / 4.0, 931);
+            double reach = reach0 + ledge(x, y, z, 933);
+            double ex = Math.max(0, ap - 9), eq = Math.max(0, q - 13), out = Math.hypot(ex, eq);
+            if (q < -14 || out > reach) return null;
+            double in = Math.min(9 - Math.min(9, ap), 13 - Math.min(13, Math.max(q, -13))) + Math.max(0, reach0 - out);
+            int bottom = Math.max(KEEL_MIN_Y - F, -5 - 3 * (int) Math.floor(in / 2.2) - (int) Math.round(2 * noise2(x / 5.0, z / 5.0, 935)));
+            int top = 13 + (int) Math.round(2.5 * noise2(x / 4.0, z / 4.0, 937)) - (int) Math.round(out * 0.6);
+            if (h < bottom || h > top) return null;
+            return volcanic(x, y, z);
+        });
+    }
+
     private void roomAt(LabyrinthZone zn, Frame f, int uc, int side, int F, RoomKind kind) {
         final Mat ACCENT = ZonePalette.of(zn).light();
         int vMin = side > 0 ? ROOM_V - 15 : -(ROOM_V + 13), vMax = side > 0 ? ROOM_V + 13 : -(ROOM_V - 15);
         Dir toBack = f.alongV(side);
+        if (zn == LabyrinthZone.LAVA) encaseRoom(f, uc, side, F);
         local(f, uc - 9, uc + 9, vMin, vMax, F - 4, F + 12, (u, v, y) -> {
             int p = u - uc, q = side * v - ROOM_V, h = y - F, ap = Math.abs(p), aq = Math.abs(q);
             // passage from the hub (or bridge) into the room
@@ -5420,6 +5684,272 @@ public final class LabyrinthLayout {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ Terrarium hill (layered terrain prototype)
+
+    /** The Terrarium dome's centre; the hill and its courtyard are laid out round it. */
+    static final int TERR_CX = 205, TERR_CZ = -190;
+    /** The sunken courtyard south-east of the dome: centre, half-axes, depth below the walk. */
+    static final int COURT_X = 217, COURT_Z = -148, COURT_RX = 12, COURT_RZ = 10, COURT_DEPTH = 8;
+    /** The terraces' stair up the north-east lobe runs north along x 215..219. */
+    static final int TSTAIR_X0 = 215, TSTAIR_X1 = 219;
+    /** The terraces' lobe wraps the dome's north and east (degrees, z south). */
+    static final double NE_A0 = -150, NE_A1 = 0;
+    /** The earth bank against the dome's base (r 24.5..28) and the paved walk outside it (r 28..32.5). */
+    static final double BANK_R = 28, WALK_R = 32.5;
+    /** The SE lawn's mound and its toppled ruin. */
+    static final int MOUND_X = 244, MOUND_Z = -174;
+
+    private static double smooth01(double t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+
+    /** How much of a lobe an angle (degrees, z south) lies in. */
+    private static double lobe(double a, double from, double to) {
+        return smooth01((a - from) / 15.0) * smooth01((to - a) / 15.0);
+    }
+
+    /** The hill's outline: radius from the dome's centre at angle a. */
+    static double hillEdge(double a, int x, int z) {
+        return 35 + 26 * lobe(a, NE_A0, NE_A1) + 25 * lobe(a, 10, 110) + 1.5 * (noise2(x / 5.0, z / 5.0, 701) - 0.5);
+    }
+
+    /** Height of the terraces' tier at radius r (0 on the walk level). */
+    static int tierAt(double r) { return r < 36 ? 0 : r < 42 ? 5 : r < 48 ? 10 : 15; }
+
+    /**
+     * The terraces' height at (x, z): the tier, capped near the hill's rim so the outside steps back down in rock
+     * ledges (5 down for every 2.5 in from the rim) instead of standing as one sheer face. 0 off the lobe.
+     */
+    static int neTier(int x, int z) {
+        double r = Math.hypot(x - TERR_CX, z - TERR_CZ), a = Math.toDegrees(Math.atan2(z - TERR_CZ, x - TERR_CX));
+        double e = hillEdge(a, x, z);
+        if (r >= e || r < 36 || lobe(a, NE_A0, NE_A1) <= 0.5) return 0;
+        return Math.max(0, Math.min(tierAt(r), 5 * (int) Math.floor((e - r) / 2.5)));
+    }
+
+    /** The terraces' stair: its height at z (the walk is 0), or MIN_VALUE off the stair. */
+    static int terraceStair(int x, int z) {
+        if (x < TSTAIR_X0 || x > TSTAIR_X1) return Integer.MIN_VALUE;
+        // z -222..-226 steps 1..5, landing -227..-229 at 5, steps -230..-234 6..10, landing -235..-237 at 10,
+        // steps -238..-242 11..15
+        int k = -222 - z;
+        if (k < 0 || k > 20) return Integer.MIN_VALUE;
+        if (k <= 4) return k + 1;
+        if (k <= 7) return 5;
+        if (k <= 12) return k - 2;
+        if (k <= 15) return 10;
+        return k - 5;
+    }
+
+    /** The courtyard stair: down the court's north rim, 5 wide (x 215..219), a landing half way. */
+    static int courtStair(int x, int z) {
+        if (x < 215 || x > 219) return Integer.MIN_VALUE;
+        int k = z + 160;   // z -160 is the top step
+        if (k < 0 || k > 9) return Integer.MIN_VALUE;
+        if (k <= 3) return -1 - k;          // -1..-4
+        if (k <= 5) return -4;              // landing
+        return -5 - (k - 6);                // -5..-8 at k 6..9; k 10 floor
+    }
+
+    /**
+     * The Terrarium's hill: the dome's glass stands sunk into a floating hill instead of on a disc in the air. An earth
+     * bank buries the dome's stone base (3 up against it, stepping down to the walk) except at its west door; round it
+     * a paved walk with vine-hung arches over it every quarter; to the north the terraces (+5, +10, +15) wrap the dome
+     * behind curved retaining walls, grass and plants spilling over their tops and through a few breaches, vines down
+     * their faces, a half-buried broken arch and toppled column stubs with rubble skirts on them, a 5-wide stair with
+     * landings up them, and their outside stepping back down to the rim in rock ledges; to the south-east a lawn with
+     * a mound and a toppled ruin, and a courtyard sunk 8 into the hill, ringed by a curved retaining wall, a stair
+     * down, a paved floor of rings round a pool with two channels and two stepped planters (where 材質's cobalt grass
+     * will go). Underneath, the hill draws in at once in stepped rock ledges to a point.
+     */
+    private void terrariumHill(LabyrinthZone zn, int cx, int cz, int F) {
+        int R = 64;
+        modules.add(new Module("terrarium_hill", zn, "terraces", cx - R, F - 32, cz - R, cx + R, F + 20, cz + R));
+        add(cx - R, F - 32, cz - R, cx + R, F + 20, cz + R, (x, y, z) -> {
+            int dx = x - cx, dz = z - cz, h = y - F;
+            double r = Math.hypot(dx, dz), a = Math.toDegrees(Math.atan2(dz, dx));
+            double edge = hillEdge(a, x, z);
+            if (r > edge) return null;
+            if (r < 24.5 && h >= 0) return null;          // the dome's own floor and garden
+            double ne = lobe(a, NE_A0, NE_A1), se = lobe(a, 10, 110);
+            // ---- the ground's height here (relative to the walk) and what its top is
+            int top = 0;
+            Mat skin = Mat.RAINBOW_GRASS;
+            boolean door = dx < 0 && Math.abs(dz) <= 6;
+            boolean walk = r < WALK_R && (r >= BANK_R || door);
+            double ce = Math.hypot((x - COURT_X) / (double) COURT_RX, (z - COURT_Z) / (double) COURT_RZ);
+            int ts = terraceStair(x, z), cs = courtStair(x, z);
+            double md = Math.hypot(x - MOUND_X, z - MOUND_Z);
+            if (walk) skin = r >= WALK_R - 0.7 ? Mat.BRICK : Mat.PALE;
+            else if (r < BANK_R) top = r < 26 ? 3 : r < 27 ? 2 : 1;   // the bank burying the dome's base
+            else if (ts != Integer.MIN_VALUE && ne > 0.5) { top = ts; skin = Mat.PALE; }
+            else if (ne > 0.5 && r >= 36) top = neTier(x, z);
+            else if (se > 0.3 && ce < 1.0) { top = -COURT_DEPTH; skin = Mat.PALE; }
+            else if (se > 0.3 && ce < 1.12) top = 1;                  // the court's retaining wall, a coping 1 up
+            else if (se > 0.3 && ce < 1.6) top = noise2(x / 3.0, z / 3.0, 705) > 0.55 ? 1 : 0;   // the mound over it
+            else if (md < 9) top = (int) Math.round(4.2 * smooth01(1 - md / 9.0) + 0.6 * (noise2(x / 2.5, z / 2.5, 721) - 0.5));
+            if (cs != Integer.MIN_VALUE && ce < 1.25 && se > 0.3) { top = cs; skin = Mat.PALE; }
+            // underneath: drawn in at once, in ledges 4 deep every 3 in from the rim, to a point
+            double inEdge = edge - r;
+            // uneven, not one smooth bulge: the ledges' depth and spacing change round the hill, crags hang below some
+            // of them, and the lowest point wanders
+            double sect = noise2(4 * dx / Math.max(1, r) + 9, 4 * dz / Math.max(1, r) + 9, 731);
+            int stepD = 3 + (int) Math.round(3 * sect), stepW = 2 + (int) Math.round(2 * noise2(6 * dx / Math.max(1, r) + 3, 6 * dz / Math.max(1, r) + 3, 733));
+            int bottom = -2 - stepD * (int) Math.floor((inEdge + 2 * noise2(11 * dx / Math.max(1, r), 11 * dz / Math.max(1, r), 735)) / stepW)
+                    - (int) (3 * noise2(x / 4.0, z / 4.0, 703));
+            double crag = noise2(x / 3.5, z / 3.5, 737);
+            if (crag > 0.72 && inEdge > 2) bottom -= 3 + (int) ((crag - 0.72) * 30);
+            bottom = Math.max(-31 + (int) (8 * noise2(x / 6.0, z / 6.0, 739)), Math.min(bottom, top - 3));
+            if (h < bottom) return null;
+            // ---- above ground: stairs, balustrades, arches, plants, ruins
+            if (h > top) {
+                // vines down the terraces' retaining walls (on whichever side the higher terrace is)
+                if (ne > 0.5 && ts == Integer.MIN_VALUE && r >= 33 && noise2(a / 6.0, h / 3.0, 719) > 0.5) {
+                    for (Dir d : new Dir[]{Dir.EAST, Dir.WEST, Dir.SOUTH, Dir.NORTH}) {
+                        int nx = x + d.dx, nz = z + d.dz;
+                        if (terraceStair(nx, nz) != Integer.MIN_VALUE || neTier(nx, nz) <= h) continue;
+                        return vine(d);
+                    }
+                }
+                // pierced balustrades along the stairs (not at landings, where the terraces open off)
+                if (h == top + 1 && ne > 0.5 && (x == TSTAIR_X0 - 1 || x == TSTAIR_X1 + 1)) {
+                    int t2 = terraceStair(x == TSTAIR_X0 - 1 ? x + 1 : x - 1, z);
+                    if (t2 != Integer.MIN_VALUE && t2 % 5 != 0 && top < t2 && (z & 1) == 0) return Mat.BRICK;
+                }
+                if (h == top + 1 && se > 0.3 && (x == 214 || x == 220) && courtStair(x == 214 ? 215 : 219, z) != Integer.MIN_VALUE
+                        && courtStair(x == 214 ? 215 : 219, z) != -4 && (z & 1) == 0 && top < 0) return Mat.BRICK;
+                // vine-hung arches over the walk (compression), every quarter
+                if (r >= BANK_R - 0.5 && r < WALK_R + 0.3) {
+                    for (double a0 : new double[]{-100, -20, 60, 140}) {
+                        double da = Math.toRadians(a - a0), lat = Math.abs(r * Math.sin(da));
+                        if (Math.cos(da) < 0 || lat > 1.2) continue;
+                        if (h >= 6 && h <= 7) return Mat.PALE;            // the lintel
+                        if (h == 8) return lat < 0.8 ? Mat.FLOWER_LEAVES : Mat.LEAVES;
+                        if (r >= WALK_R - 0.5 && h >= 1 && h <= 5) return Mat.PALE;   // the outer pillar
+                    }
+                }
+                // the half-buried broken arch on the second terrace, sunk 2 into it, its east side fallen
+                if (z >= -231 && z <= -230 && ne > 0.5) {
+                    double ad = Math.hypot(x - 228, h - 8);
+                    if (ad >= 3.4 && ad < 5.4 && !(x > 229 && h > 10)) return Mat.PALE;
+                }
+                // toppled column stubs on the first terrace with rubble skirts
+                for (int[] col : new int[][]{{196, -228}, {240, -210}, {226, -224}}) {
+                    int cdx = x - col[0], cdz = z - col[1];
+                    if (Math.abs(cdx) > 4 || Math.abs(cdz) > 4 || neTier(col[0], col[1]) != top) continue;
+                    if (cdx >= 0 && cdx <= 1 && cdz >= 0 && cdz <= 1 && h <= top + 2 + (int) (3 * hash(col[0], 707, col[1]))) return Mat.PALE;
+                    double cr = Math.hypot(cdx - 0.5, cdz - 0.5);
+                    if (cr < 3.3 && h == top + 1 && noise2(x / 1.5, z / 1.5, 709) > 0.4) return cr < 2.2 ? Mat.CRACK : Mat.SOIL;
+                }
+                // the SE lawn's ruin: a toppled column lying across the mound's east flank and a broken wall stub
+                if (md < 9) {
+                    if (z == MOUND_Z + 2 && x >= MOUND_X + 1 && x <= MOUND_X + 7 && h == top + 1) return Mat.PALE;
+                    if (x >= MOUND_X - 3 && x <= MOUND_X - 1 && z == MOUND_Z - 2 && h <= top + 4 - (x - (MOUND_X - 3)) * 2
+                            && !(x == MOUND_X - 2 && h == top + 2)) return h == top + 1 ? Mat.CRACK : Mat.PALE;
+                    if (Math.abs(z - (MOUND_Z + 2)) == 1 && x >= MOUND_X + 1 && x <= MOUND_X + 7 && h == top + 1
+                            && noise2(x / 1.5, z / 1.5, 723) > 0.55) return Mat.CRACK;
+                }
+                // the court's cobalt lawn: the odd blue and white flower
+                if (h == top + 1 && top == -COURT_DEPTH && skin == Mat.PALE && ce < 0.93) {
+                    double pd = Math.hypot(x - 220, z + 145);
+                    boolean path = x >= 216 && x <= 218 && z < -146;
+                    if (!path && pd >= 6.5 + 2 * noise2(x / 2.5, z / 2.5, 741) && !(x == 220 && z >= -157 && z < -148) && !(z == -145 && x > 223)) {
+                        double k = hash(x, 743, z);
+                        if (k < 0.07) return Mat.BLUE_FLOWER;
+                        if (k < 0.10) return Mat.FLOWER_WHITE;
+                    }
+                }
+                // plants on the grass tops: tufts, ferns, flowers, the odd bush
+                if (h == top + 1 && skin == Mat.RAINBOW_GRASS && !walk) {
+                    double k = hash(x, 711, z);
+                    if (k < 0.22) return Mat.SHORT_GRASS;
+                    if (k < 0.36) return Mat.FERN;
+                    if (k < 0.44) return hash(x, 713, z) < 0.5 ? Mat.FLOWER_WHITE : Mat.BLUE_FLOWER;
+                    if (k < 0.465) return Mat.AZALEA_FLOWERING;
+                    if (k < 0.48) return Mat.LEAVES;
+                }
+                return Mat.AIR;
+            }
+            // ---- at and under the ground
+            if (h == top) {
+                // a stair block on each step (it faces up the stair)
+                if (ts != Integer.MIN_VALUE && ne > 0.5 && ts % 5 != 0 && terraceStair(x, z - 1) == ts + 1) return stair(true, Dir.NORTH, false);
+                if (cs != Integer.MIN_VALUE && se > 0.3 && top != -4 && top > -COURT_DEPTH && courtStair(x, z - 1) == top + 1) return stair(true, Dir.NORTH, false);
+                // the court's floor: rings of paving round a pool, with a channel north and one east
+                if (top == -COURT_DEPTH && skin == Mat.PALE) {
+                    double pd = Math.hypot(x - 220, z + 145);
+                    if (pd < 3.2) return Mat.WATER;
+                    boolean chN = x == 220 && z >= -157 && z < -148, chE = z == -145 && x > 223 && x <= 228;
+                    if (ce < 0.93 && (chN || chE)) return Mat.WATER;
+                    if (ce < 0.93 && ((Math.abs(x - 220) == 1 && z >= -157 && z < -148) || (Math.abs(z + 145) == 1 && x > 223 && x <= 228))) return Mat.BRICK;
+                    if (pd < 4.2) return Mat.BRICK;
+                    // #110: past the paving's inner rings the court is a cobalt lawn, ragged where it meets the stone,
+                    // with a paved path from the stair's foot to the pool
+                    boolean path = x >= 216 && x <= 218 && z < -146;
+                    if (!path && pd >= 6.5 + 2 * noise2(x / 2.5, z / 2.5, 741)) return Mat.COBALT_GRASS;
+                    return ((int) Math.floor(pd) % 3 == 0) ? Mat.BRICK : (x + z & 3) == 0 ? Mat.CALCITE : Mat.PALE;
+                }
+                return skin;
+            }
+            if (top == -COURT_DEPTH && h == top - 1 && skin == Mat.PALE && ce < 0.93 && Math.hypot(x - 220, z + 145) >= 6.5) return Mat.SOIL;
+            // the retaining walls: a terrace's face toward the dome, curved, down to the level in front of it
+            if (ne > 0.5 && r >= 36 && ts == Integer.MIN_VALUE && skin == Mat.RAINBOW_GRASS) {
+                int bx = x - (int) Math.round(dx / r), bz = z - (int) Math.round(dz / r);
+                int below = Math.hypot(bx - cx, bz - cz) < 36 ? 0 : neTier(bx, bz);
+                if (top > below && h > below) {
+                    boolean breach = noise2(a / 9.0, top, 715) > 0.78;
+                    if (breach) return h >= top - 1 ? Mat.MOSS : Mat.SOIL;
+                    return h == top - 1 ? Mat.BRICK : Mat.PALE;
+                }
+            }
+            // the bank's face against the walk: a low curb of stone
+            if (r < BANK_R && !walk && h >= 1) return h == top ? skin : Mat.BRICK;
+            if (se > 0.3 && ce >= 1.0 && ce < 1.12 && h > -COURT_DEPTH) return h >= 0 ? Mat.BRICK : Mat.PALE;
+            // the court pool is 2 deep in the middle, on pale calcite; the channels are 1 deep
+            if (top == -COURT_DEPTH && h == top - 1) {
+                double pd = Math.hypot(x - 220, z + 145);
+                if (pd < 2.0) return Mat.WATER;
+                if (pd < 4.2) return Mat.CALCITE;
+            }
+            if (h >= top - 2) return walk || skin == Mat.PALE ? Mat.PALE : Mat.SOIL;
+            return Mat.CAVE_ROCK;
+        });
+        // the court's two stepped planters (two tiers each) in cobalt grass, each with a blue-leaf tree whose crown
+        // rises over the court's rim
+        for (int[] p : new int[][]{{211, -144}, {224, -152}}) courtPlanter(p[0], F - COURT_DEPTH, p[1]);
+        // spawn spots on the walk, the first terrace, the court floor and the SE lawn
+        anchor("terrarium_hill", cx + 30, F, cz, 3);
+        anchor("terrarium_hill", 211, F + 5, -230, 3);
+        anchor("terrarium_hill", 213, F - COURT_DEPTH, -151, 3);
+        anchor("terrarium_hill", MOUND_X - 6, F, MOUND_Z + 6, 3);
+    }
+
+    /** A round two-tier planter on the courtyard floor: a stone ring, a raised soil ring inside, a crowned middle. */
+    private void courtPlanter(int cx, int floorY, int cz) {
+        add(cx - 4, floorY + 1, cz - 4, cx + 4, floorY + 4, cz + 4, (x, y, z) -> {
+            double d = Math.hypot(x - cx, z - cz);
+            int h = y - floorY;
+            if (d >= 3.6) return null;
+            int tier = d < 1.6 ? 2 : 1;
+            boolean lip = d >= 2.9 || (d >= 1.2 && d < 1.6);
+            if (h < tier) return Mat.PALE;
+            if (h == tier) return lip ? Mat.BRICK : d < 0.8 ? Mat.SOIL : Mat.COBALT_GRASS;
+            if (h == tier + 1 && !lip && d >= 0.8) {
+                double k = hash(x, 717, z);
+                return k < 0.35 ? Mat.FERN : k < 0.6 ? Mat.BLUE_FLOWER : k < 0.7 ? Mat.FLOWER_WHITE : null;
+            }
+            return null;
+        });
+        // the tree: a trunk from the crowned middle, a lopsided round crown of cobalt leaves 6..11 over the floor
+        int ox = hash(cx, 745, cz) < 0.5 ? 1 : -1, oz = hash(cx, 747, cz) < 0.5 ? 1 : -1;
+        add(cx - 4, floorY + 3, cz - 4, cx + 4, floorY + 12, cz + 4, (x, y, z) -> {
+            int h = y - floorY;
+            if (x == cx && z == cz && h <= 9) return Mat.LOG;
+            double ddx = x - cx - 0.4 * ox, ddz = z - cz - 0.4 * oz, dy = (h - 8.5) / 2.6;
+            double e = Math.sqrt(ddx * ddx + ddz * ddz) / 3.4, rr = e * e + dy * dy;
+            if (h >= 6 && rr < 1 - 0.25 * noise2(x / 1.7 + h, z / 1.7, 749)) return Mat.COBALT_LEAVES;
+            return null;
+        });
     }
 
     // ------------------------------------------------------------------ Terrarium glass dome

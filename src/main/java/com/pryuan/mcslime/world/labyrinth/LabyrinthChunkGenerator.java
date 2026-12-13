@@ -293,6 +293,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.EMBER_SHRUB, McSlimeBlocks.LABYRINTH_RUBY_GRASS.get().defaultBlockState());     // was vanilla crimson_roots
         m.put(Mat.EMBER_FUNGUS, McSlimeBlocks.LABYRINTH_EMBER_FUNGUS.get().defaultBlockState());   // was vanilla crimson_fungus
         m.put(Mat.WART, Blocks.NETHER_WART_BLOCK.defaultBlockState());
+        m.put(Mat.COBALT_GRASS, McSlimeBlocks.LABYRINTH_COBALT_GRASS.get().defaultBlockState());
+        m.put(Mat.COBALT_LEAVES, McSlimeBlocks.LABYRINTH_COBALT_LEAVES.get().defaultBlockState());
         m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
         m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
@@ -395,6 +397,13 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         dream.put(Mat.PETALS, McSlimeBlocks.DREAM_TUFT.get().defaultBlockState());
         dream.put(Mat.CHERRY, McSlimeBlocks.DREAM_CANOPY.get().defaultBlockState());
         terr.put(Mat.GLASS, McSlimeBlocks.TERRARIUM_GLASS.get().defaultBlockState());
+        // #110: the Terrarium's and the Prisma Core's moss in 材質's cool teal-green terrarium moss
+        Map<Mat, BlockState> core = new EnumMap<>(Mat.class);
+        for (Map<Mat, BlockState> mm : List.of(terr, core)) {
+            mm.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS.get().defaultBlockState());
+            mm.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS_CARPET.get().defaultBlockState());
+        }
+        out.put(LabyrinthZone.CORE, core);
         out.put(LabyrinthZone.LAVA, lava);
         out.put(LabyrinthZone.WATER, water);
         out.put(LabyrinthZone.SKY, sky);
