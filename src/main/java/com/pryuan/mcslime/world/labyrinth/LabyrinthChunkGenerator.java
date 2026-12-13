@@ -386,6 +386,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         lava.put(Mat.CAVE_ROCK, McSlimeBlocks.SR2_SOFT_ROCK_EMBER.get().defaultBlockState());
         lava.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT.get().defaultBlockState());
         lava.put(Mat.WARM_STONE_Y, McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT.get().defaultBlockState());
+        // the great cave's broken bridge: light grey-blue slabs (SR2 t=33094 / t=33100); sky paving reads slate-purple
+        // in the lava light
+        lava.put(Mat.PAVE, McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState());
+        lava.put(Mat.PAVE_ALT, McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState());
         // L1 (user: 改成多用模組內的方塊): the Lava Depths' light in Ember Valley's amber glow, its foliage in the red shrub
         lava.put(Mat.SHROOMLIGHT, McSlimeBlocks.EV_AMBER_GLOW.get().defaultBlockState());
         lava.put(Mat.WART, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());

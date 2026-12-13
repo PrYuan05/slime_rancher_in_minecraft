@@ -1311,7 +1311,9 @@ public final class LabyrinthLayout {
     }
 
     /** The arrival cave's lava statue: frame cell (u, v) and its height over the cave floor F. */
-    static final int STATUE_U = 14, STATUE_V = -10, STATUE_H = 5;
+    static final int STATUE_U = 14, STATUE_V = -10, STATUE_H = 7;
+    /** The statue's basins' lava, over F: the upper one under its mouth, the lower one on the floor. */
+    static final int BASIN_H = 4;
 
     /**
      * The arrival cave's statue piece, in frame cells (u, v) and height h over F, or null outside it: a plinth under
@@ -1320,25 +1322,29 @@ public final class LabyrinthLayout {
      */
     private static Mat statueBasins(int u, int v, int h, ZonePalette p) {
         if (u < STATUE_U - 2 || u > STATUE_U + 2 || v < STATUE_V - 1 || v > STATUE_V + 7 || h < 1 || h > STATUE_H + 3) return null;
+        final int B = BASIN_H;
         int du = u - STATUE_U, adu = Math.abs(du), dv = v - STATUE_V;   // dv 0 is the statue, + toward the cave
-        // the statue's body (scale 2.5) and its mouth: clear, the mouth's lava one cell in front at STATUE_H + 3
+        // the statue's body (scale 2.5, ~2.9 high, its face ~1.4 out) on a plinth that lifts it clear of the basins'
+        // rims; its mouth is ~1.3 over its foot (PlortStatueRenderer MOUTH_Y), so its lava starts in the cell against
+        // the face at STATUE_H + 1 (SR2 t=33040 / t=33094: the lava leaves the open mouth)
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= STATUE_H) return Mat.AIR;
         if (adu <= 1 && dv >= -1 && dv <= 1 && h >= 2) return p.trim();                     // the plinth
-        if (dv == 2 && du == 0 && h == STATUE_H + 3) return Mat.LAVA;                        // from the mouth
-        if (dv == 2 && du == 0 && h >= STATUE_H && h < STATUE_H + 3) return Mat.FALL_LAVA;
-        // the upper basin: dv 2..4, its lava at STATUE_H - 1, a notch in its front lip
+        if (dv == 2 && du == 0 && h == STATUE_H + 1) return Mat.LAVA;                        // from the mouth
+        if (dv == 2 && du == 0 && h > B && h <= STATUE_H) return Mat.FALL_LAVA;
+        if (dv == 2 && du == 0 && h > STATUE_H + 1) return Mat.AIR;
+        // the upper basin: dv 2..4, its lava at B, a notch in its front lip
         if (adu <= 1 && dv >= 2 && dv <= 4) {
-            if (h == STATUE_H - 1) return du == 0 && dv <= 4 ? Mat.LAVA : p.wall();
-            if (h >= 2 && h < STATUE_H - 1) return p.wall();
-            if (h > STATUE_H - 1) return Mat.AIR;
+            if (h == B) return du == 0 ? Mat.LAVA : p.wall();
+            if (h >= 2 && h < B) return p.wall();
+            if (h > B) return Mat.AIR;
             return null;
         }
-        if (du == 0 && dv == 5 && h == STATUE_H - 2) return Mat.FALL_LAVA;                   // over the notch
+        if (du == 0 && dv == 5 && h == B - 1) return Mat.FALL_LAVA;                          // over the notch
         // the lower basin: dv 5..7, wider, its lava at h 2 on the floor
         if (dv >= 5 && dv <= 7) {
             if (h == 2) return adu <= 1 && dv <= 6 ? Mat.LAVA : p.wall();
             if (h == 1) return p.wall();
-            if (h > 2 && !(du == 0 && dv == 5 && h == STATUE_H - 2)) return Mat.AIR;
+            if (h > 2 && !(du == 0 && dv == 5 && h == B - 1)) return Mat.AIR;
         }
         return null;
     }
@@ -1392,12 +1398,14 @@ public final class LabyrinthLayout {
             boolean pool = cavePool(u, v, x, z, W, lava, seed)
                     || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - (ARRIVAL_SPOUT_V - 1), 2) <= 6.25);
             for (int[] sl : sluices) pool |= Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 3), 2) <= 6.25;
-            // the sluices: water spilling from each ring mouth's lip, a 2-wide sheet into its pool
+            // the sluices: water spilling from each ring mouth's lip, a 2-wide sheet into its pool; it starts in the
+            // row under the mouth (first capture: water in front of the mouth hid its ring), the mouth's face clear
             for (int[] sl : sluices) {
                 if ((u != sl[0] && u != sl[0] + 1) || v != sl[1] - 3) continue;
                 int sh = y - F - SLUICE_H;
-                if (sh == 0 || sh == 1) return Mat.WATER;
-                if (y >= F && sh < 0) return Mat.FALL_WATER;
+                if (sh == 0 || sh == 1) return null;
+                if (sh == -1) return Mat.WATER;
+                if (y >= F && sh < -1) return Mat.FALL_WATER;
             }
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
             int cl = caveRoof(u, v, x, z, F, W, seed);
