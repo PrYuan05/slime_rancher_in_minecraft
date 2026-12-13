@@ -6752,11 +6752,11 @@ public final class StageCaptureHelper {
         double[] c = shots[i];
         String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
         if (local == 0 && name.contains("r8_land_")) server.execute(() -> {
-            // stand 6 back from the landing spot, looking at it
+            // what the player sees on arrival (round 10): standing on the landing at eye height, looking south over it
             var land = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.landing(server, name.endsWith("ranch")
                     ? com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW);
-            double[] e = lookAt(land.floor().getX() + 0.5, land.floor().getY() + 3.2, land.floor().getZ() + 7.5,
-                    land.floor().getX() + 0.5, land.floor().getY() + 1.6, land.floor().getZ() + 0.5);
+            double[] e = lookAt(land.floor().getX() + 0.5, land.floor().getY() + 2.62, land.floor().getZ() + 0.5,
+                    land.floor().getX() + 0.5, land.floor().getY() + 1.4, land.floor().getZ() + 12.5);
             System.arraycopy(e, 0, c, 0, 5);
             McSlimeMod.LOGGER.info("[L1] {} lands at {}", name, land.floor());
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
