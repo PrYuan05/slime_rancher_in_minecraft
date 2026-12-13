@@ -1567,10 +1567,21 @@ public final class McSlimeGameTests {
             helper.fail("RainbowIslandSurfaceRules.makeRules returned null!");
             return;
         }
-        // Verify ResourceNodePatchFeature places a charged node on solid stone
+        // Verify ResourceNodePatchFeature places a charged node on solid stone: a flat 3x3 footing (the model is wider
+        // than its block), and refuses a step in that footing (a slope would leave part of the model in the air)
         BlockPos floor = new BlockPos(2, 1, 2);
-        helper.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE);
-        helper.setBlock(floor.above(), net.minecraft.world.level.block.Blocks.AIR);
+        var feat0 = new com.pryuan.mcslime.world.McSlimeWorldgen.ResourceNodePatchFeature(McSlimeBlocks.RESOURCE_NODE_MINERAL.get());
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            helper.setBlock(floor.offset(dx, 0, dz), dx == 1 && dz == 1 ? net.minecraft.world.level.block.Blocks.AIR : net.minecraft.world.level.block.Blocks.STONE);
+            for (int dy = 1; dy <= 3; dy++) helper.setBlock(floor.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR);
+            helper.setBlock(floor.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.AIR);
+        }
+        if (feat0.place(helper.getLevel(), helper.getLevel().getChunkSource().getGenerator(),
+                helper.getLevel().getRandom(), helper.absolutePos(floor.above()))) {
+            helper.fail("ResourceNodePatchFeature placed a node on a footing with a hole (slope)!");
+            return;
+        }
+        helper.setBlock(floor.offset(1, 0, 1), net.minecraft.world.level.block.Blocks.STONE);
         var feat = new com.pryuan.mcslime.world.McSlimeWorldgen.ResourceNodePatchFeature(McSlimeBlocks.RESOURCE_NODE_MINERAL.get());
         boolean placed = feat.place(helper.getLevel(), helper.getLevel().getChunkSource().getGenerator(),
                 helper.getLevel().getRandom(), helper.absolutePos(floor.above()));
