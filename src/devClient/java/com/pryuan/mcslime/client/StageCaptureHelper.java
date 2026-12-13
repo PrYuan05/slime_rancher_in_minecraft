@@ -348,6 +348,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3(mc, server, t);     // material session: L3 labyrinth blocks beside their vanilla anchors
         } else if ("review_labyrinth_l3_walls".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
+        } else if ("review_ember_rock".equals(CAPTURE_STAGE)) {
+            tickStageEmberRock(mc, server, t);       // material session: the Lava Depths cave rock in the real labyrinth, close + wide
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
         } else if ("review_zone_plants".equals(CAPTURE_STAGE)) {
@@ -8993,6 +8995,77 @@ public final class StageCaptureHelper {
     private static int ssrGround(ServerLevel level, double x, double z) {
         level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
         return Math.max(63, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
+    }
+
+    // 材質 session：熔岩深處的暖色洞穴岩（L1 #93 第 12 輪）。每一格：傳送到熔岩區中心，找最近一片朝空氣的目標牆面，
+    // 6.5 格外一張、13 格外一張。目標用「新 id|舊 id」，改前（區域還用丁香灰岩）改後拍到的是同一面牆。
+    private static final String[][] ER_TARGETS = {
+            {"sr2_soft_rock_ember|sr2_soft_rock", "lava_rock", "4", "4"},
+            {"sr2_soft_rock_ember_light|sr2_soft_rock_light", "lava_rock_light", "3", "3"},
+            {"labyrinth_wine_brick", "lava_wine", "4", "4"}};   // {blocks, name, patch w, patch h}
+    private static final int ER_SLOT = 300;
+    private static volatile double[][] erCam = null;
+
+    private static void tickStageEmberRock(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 5) server.execute(() -> {
+            var src = server.createCommandSourceStack().withSuppressedOutput();
+            server.getCommands().performPrefixedCommand(src, "gamemode spectator @a");
+            server.getCommands().performPrefixedCommand(src, "gamerule doDaylightCycle false");
+        });
+        if (t < 20) return;
+        int slot = (t - 20) / ER_SLOT, local = (t - 20) % ER_SLOT;
+        if (slot >= ER_TARGETS.length) { if (local == 0) mc.stop(); return; }
+        String[] tg = ER_TARGETS[slot];
+        var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA;
+        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run tp @a " + zone.centreX() + " " + (zone.floor + 3) + " " + zone.centreZ() + " 0 0"));
+        if (local == 20) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "execute in mcslime:grey_labyrinth run time set 6000"));
+        if (local == 150) server.execute(() -> {
+            erCam = null;
+            ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
+            if (lv == null) return;
+            java.util.List<net.minecraft.world.level.block.Block> targets = new java.util.ArrayList<>();
+            for (String id : tg[0].split("\\|")) targets.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(id)));
+            java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> isTarget = st -> targets.contains(st.getBlock());
+            int cx = zone.centreX(), cz = zone.centreZ(), pw = Integer.parseInt(tg[2]), ph = Integer.parseInt(tg[3]);
+            BlockPos best = null;
+            net.minecraft.core.Direction bestD = null;
+            double bestDist = Double.MAX_VALUE;
+            for (int y = zone.yMin; y <= zone.yMax; y++) {
+                for (int dx = -96; dx <= 96; dx++) for (int dz = -96; dz <= 96; dz++) {
+                    BlockPos p = new BlockPos(cx + dx, y, cz + dz);
+                    if (!lv.hasChunkAt(p) || !isTarget.test(lv.getBlockState(p))) continue;   // loaded chunks only: never generate here
+                    double dist = dx * dx + dz * dz + 4.0 * (y - zone.floor) * (y - zone.floor);
+                    if (dist >= bestDist) continue;
+                    for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        net.minecraft.core.Direction tan = d.getClockWise();
+                        boolean ok = true;
+                        for (int a = 0; a < pw && ok; a++) for (int b = 0; b < ph && ok; b++) {
+                            BlockPos q = p.relative(tan, a).above(b);
+                            ok = isTarget.test(lv.getBlockState(q)) && lv.getBlockState(q.relative(d)).isAir()
+                                    && lv.getBlockState(q.relative(d, 3)).isAir();
+                        }
+                        if (ok) { best = p; bestD = d; bestDist = dist; break; }
+                    }
+                }
+            }
+            if (best == null) { McSlimeMod.LOGGER.info("[EmberRock] {}: no wall patch of {} found", tg[1], tg[0]); return; }
+            net.minecraft.core.Direction tan = bestD.getClockWise();
+            double mx = best.getX() + 0.5 + tan.getStepX() * (pw - 1) / 2.0, mz = best.getZ() + 0.5 + tan.getStepZ() * (pw - 1) / 2.0,
+                    my = best.getY() + ph / 2.0;
+            float yaw = bestD.getOpposite().toYRot();
+            erCam = new double[][]{{mx + bestD.getStepX() * 6.5, my + 0.2, mz + bestD.getStepZ() * 6.5, yaw, 2},
+                    {mx + bestD.getStepX() * 13, my + 2.5, mz + bestD.getStepZ() * 13, yaw, 10}};
+            McSlimeMod.LOGGER.info("[EmberRock] {}: wall of {} at {} facing {}", tg[1], lv.getBlockState(best).getBlock(), best, bestD);
+        });
+        double[][] cam = erCam;
+        if (local == 170 && cam != null) setCamera(server, cam[0][0], cam[0][1], cam[0][2], (float) cam[0][3], (float) cam[0][4]);
+        if (local == 230 && cam != null) {
+            grab(mc, "er_" + (slot + 1) + "_" + tg[1] + "_close.png");
+            setCamera(server, cam[1][0], cam[1][1], cam[1][2], (float) cam[1][3], (float) cam[1][4]);
+        }
+        if (local == 280 && cam != null) grab(mc, "er_" + (slot + 1) + "_" + tg[1] + "_wide.png");
     }
 
     private static void setCamera(IntegratedServer server, double x, double y, double z, float yRot, float xRot) {

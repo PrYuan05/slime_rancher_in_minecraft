@@ -268,6 +268,11 @@ public final class McSlimeBlocks {
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SOFT_ROCK_DARK = BLOCKS.registerSimpleBlock("sr2_soft_rock_dark",
             p -> p.mapColor(MapColor.COLOR_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    // Lava Depths (Grey Labyrinth) warm cave rock: the same soft rock painted salmon / dusty rose (L1 #93 round 12)
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK_EMBER = BLOCKS.registerSimpleBlock("sr2_soft_rock_ember",
+            p -> p.mapColor(MapColor.TERRACOTTA_PINK).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> SR2_SOFT_ROCK_EMBER_LIGHT = BLOCKS.registerSimpleBlock("sr2_soft_rock_ember_light",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SANDSTONE = BLOCKS.registerSimpleBlock("sr2_sandstone",
             p -> p.mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SR2_SAND = BLOCKS.registerSimpleBlock("sr2_sand",

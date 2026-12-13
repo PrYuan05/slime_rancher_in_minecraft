@@ -163,6 +163,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.SR2_SOFT_ROCK_LIGHT_ITEM.get());
                         out.accept(McSlimeItems.SR2_SOFT_ROCK_ITEM.get());
                         out.accept(McSlimeItems.SR2_SOFT_ROCK_DARK_ITEM.get());
+                        out.accept(McSlimeItems.SR2_SOFT_ROCK_EMBER_LIGHT_ITEM.get());
+                        out.accept(McSlimeItems.SR2_SOFT_ROCK_EMBER_ITEM.get());
                         out.accept(McSlimeItems.SR2_SANDSTONE_ITEM.get());
                         out.accept(McSlimeItems.SR2_SAND_ITEM.get());
                         out.accept(McSlimeItems.GORDO_GEYSER_ITEM.get());
