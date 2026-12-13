@@ -194,6 +194,8 @@ def main(argv):
     do_write = "--write" in argv
     jobs = [a for a in argv if not a.startswith("--")] or ["lamp"]
     if "lamp" in jobs:
+        if do_write:
+            sys.exit("the capsule lamp is baked by build_capsule_lamp.py now (v2, U-bracket model); this v1 painter only previews")
         blk, item = lamp_block(), lamp_item()
         preview(blk, "capsule_lamp_block_x16.png")
         preview(item, "capsule_lamp_item_x16.png")

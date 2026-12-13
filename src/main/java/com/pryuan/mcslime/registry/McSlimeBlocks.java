@@ -882,9 +882,9 @@ public final class McSlimeBlocks {
      *  in a dark charcoal wall bracket. Hangs on a wall face like a wall torch. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWallMountBlock> LABYRINTH_CAPSULE_LAMP = BLOCKS.registerBlock("labyrinth_capsule_lamp",
             p -> new com.pryuan.mcslime.block.LabyrinthWallMountBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.0F, 3.0F)
-                    .sound(SoundType.LANTERN).lightLevel(s -> 13).noOcclusion()
+                    .sound(SoundType.LANTERN).lightLevel(s -> 15).noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED),
-                    net.minecraft.world.phys.shapes.Shapes.or(Block.box(5, 0, 10, 11, 3, 16), Block.box(6, 3, 11, 10, 16, 16))));
+                    net.minecraft.world.phys.shapes.Shapes.or(Block.box(4, 1, 10, 12, 3, 16), Block.box(4, 3, 11, 12, 15, 16))));
     /** Labyrinth warp pad: a glowing floor ring linking the labyrinth's sub-zones. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpPadBlock> LABYRINTH_WARP_PAD = BLOCKS.registerBlock("labyrinth_warp_pad",
             p -> new com.pryuan.mcslime.block.LabyrinthWarpPadBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
