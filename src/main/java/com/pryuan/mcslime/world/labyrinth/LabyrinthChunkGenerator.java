@@ -603,6 +603,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                         maps[i] = new EnumMap<>(Mat.class);
                         bricks(maps[i], f, f);
                         skyWalls(maps[i], f);
+                        // the cloud-sea pillars (one stone, 石柱分兩色太奇怪) climb the same gradient as the walls
+                        for (Mat p : new Mat[]{Mat.SLATE_PILLAR, Mat.SLATE_TEAL, Mat.SLATE_CAP}) maps[i].put(p, f.brick().defaultBlockState());
                     }
                     skyTones = maps;
                 }

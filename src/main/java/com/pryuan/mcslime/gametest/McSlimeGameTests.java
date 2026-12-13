@@ -1161,6 +1161,9 @@ public final class McSlimeGameTests {
         // L6 round 9: the Sky's temple gates take the stone's tones by height (grey-blue low, pink-cream high)
         event.registerTest(McSlimeMod.id("sky_gate_stone_tones"), new FunctionGameTestInstance(FN_SKY_GATE_STONE_TONES.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // the cloud-sea pillars: one stone, by height like the walls (grey-blue at the foot, pink-cream up high)
+        event.registerTest(McSlimeMod.id("sky_pillar_stone_tones"), new FunctionGameTestInstance(FN_SKY_PILLAR_STONE_TONES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2516,6 +2519,27 @@ public final class McSlimeGameTests {
         }
         var gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
         if (com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(gold, 0, 110, 0) != gold) { helper.fail("a gilded block was retoned"); return; }
+        helper.succeed();
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_PILLAR_STONE_TONES =
+            TEST_FUNCTIONS.register("sky_pillar_stone_tones", () -> McSlimeGameTests::testSkyPillarStoneTones);
+
+    /** The Impossible Sky's cloud-sea pillars are one stone, toned by height: the grey-blue brick low, the blush brick high. */
+    private static void testSkyPillarStoneTones(GameTestHelper helper) {
+        for (var m : new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat[]{
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SLATE_PILLAR,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SLATE_TEAL,
+                com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.SLATE_CAP}) {
+            for (int x = 0; x < 8; x++) {
+                var low = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, x, 60, 0);
+                if (!low.is(McSlimeBlocks.LABYRINTH_CREAM_BRICK.get())) { helper.fail(m + " at y 60 is " + low + ", not the grey-blue brick"); return; }
+                var high = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, x, 110, 0);
+                if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(high.getBlock()).getPath().equals("labyrinth_blush_brick")) {
+                    helper.fail(m + " at y 110 is " + high + ", not the blush brick"); return;
+                }
+            }
+        }
         helper.succeed();
     }
 
