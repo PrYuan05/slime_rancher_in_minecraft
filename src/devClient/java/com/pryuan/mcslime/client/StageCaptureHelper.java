@@ -6728,6 +6728,20 @@ public final class StageCaptureHelper {
             shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
             names.add("r19_clean_" + clnN[k]);
         }
+        // Terrarium hill prototype (layered terrain): two overviews, the bridge's approach, the walk toward the terraces,
+        // the terrace stair from its foot, the sunken court from its rim and from its floor, and the hill side-on
+        double[][] hill = {
+                {292, 132, -112, 214, 86, -196}, {300, 128, -292, 210, 88, -196},
+                {164, 88.62, -190.5, 205, 92, -196}, {232.5, 88.62, -199.5, 240, 96, -226},
+                {217.5, 88.62, -211.5, 217.5, 97, -233}, {217.5, 90.62, -164.5, 219, 78, -146},
+                {213.5, 80.62, -146.5, 226, 84, -156}, {310, 88, -190, 205, 80, -190}};
+        String[] hillN = {"overview_se", "overview_ne", "bridge_approach", "walk_to_terraces",
+                "terrace_stair", "court_rim", "court_floor", "side_east"};
+        for (int k = 0; k < hill.length; k++) {
+            double[] m = hill[k];
+            shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
+            names.add("r20_hill_" + hillN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
