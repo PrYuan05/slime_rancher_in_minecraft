@@ -22,8 +22,8 @@ class LabyrinthCloudTopsTest {
     void aColumnsTopIsItsHighestCloudBlockInTheBand() {
         assertEquals(34, LabyrinthCloudTops.surfaceOf(y -> y >= 26 && y <= 33));
         assertEquals(0, LabyrinthCloudTops.surfaceOf(y -> false));
-        // the upper banks (39 up) are over the band: a bank alone is no mound
-        assertEquals(0, LabyrinthCloudTops.surfaceOf(y -> y >= LabyrinthLayout.CLOUD_BANK_MIN));
+        // #94's upper banks (39 up) are over the band: a bank alone is no mound
+        assertEquals(0, LabyrinthCloudTops.surfaceOf(y -> y >= 39));
         // the band reaches past the highest slice
         assertTrue(LabyrinthCloudTops.SCAN_TOP + 1 >= sliceY(LabyrinthCloudLight.SLICES - 1));
     }
@@ -38,7 +38,7 @@ class LabyrinthCloudTopsTest {
 
     @Test
     void slicesHugEachMoundUpToABlockOverItsTop() {
-        for (int top = LabyrinthLayout.CLOUD_MAX + 2; top <= LabyrinthLayout.CLOUD_MOUND_MAX + 1; top++) {
+        for (int top = LabyrinthLayout.CLOUD_MAX + 2; top <= 36;   // #94's mounds reach y 35 top++) {
             int shown = 0;
             for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
                 float y = sliceY(i);
