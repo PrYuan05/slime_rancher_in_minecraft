@@ -1710,6 +1710,7 @@
   "block.mcslime.vault_seal": "寶庫封印石",
   "block.mcslime.vault_seal_core": "寶庫封印機關",
   "block.mcslime.rainbow_arch_veil": "彩虹拱門光幕",
+  "block.mcslime.rainbow_labyrinth_stone_brick_stairs": "彩虹迷宮石磚階梯",
   "block.mcslime.chiseled_labyrinth_brick": "雕紋迷宮石磚",
   "message.mcslime.portal_switch_on": "傳送門醒了：它的光柱在遠方升起。",
   "message.mcslime.portal_switch_already": "開關已經打開了。",
