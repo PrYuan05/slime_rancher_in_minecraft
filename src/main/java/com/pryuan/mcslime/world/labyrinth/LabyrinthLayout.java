@@ -4619,9 +4619,10 @@ public final class LabyrinthLayout {
                 if (!exposed) continue;
                 // a rock crumb of one or two blocks only plants held on to (they are thinner now) falls away
                 if (rockLinks(sc, x, y, z) == 0 || (rockLinks(sc, x, y, z) == 1 && loneNeighbour(sc, x, y, z))) { put(x, y, z, Mat.AIR); continue; }
-                // one dark stone over the roof; on the walls the lighter shade in wide strata, not dots
+                // one dark stone over the roof; on the walls the lighter shade in wide strata, not dots, and nowhere else
+                // (the floors' light patches too: the user's SR2 analysis, light shade as strata only)
                 boolean roofFace = sc.at(x, y - 1, z) == null, floorFace = sc.at(x, y + 1, z) == null;
-                Mat tone = floorFace && !roofFace ? c : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
+                Mat tone = floorFace && !roofFace ? Mat.CAVE_ROCK : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
                         ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
                 if (tone != c) put(x, y, z, tone);
                 int d = 9;

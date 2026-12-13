@@ -380,10 +380,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         Map<Mat, BlockState> lava = new EnumMap<>(Mat.class), water = new EnumMap<>(Mat.class), sky = new EnumMap<>(Mat.class),
                 dream = new EnumMap<>(Mat.class), terr = new EnumMap<>(Mat.class);
         bricks(lava, wine(), wine());
-        // #93 round 12 (user: 「熔岩區的整體色調照sr2走」): the Lava Depths' cave rock in SR2's warm light tones, pale peach
-        // with dusty-rose shades, until 材質 paints a warm SR2 soft rock (vanilla terracotta stands in)
-        lava.put(Mat.CAVE_ROCK, Blocks.DYED_TERRACOTTA.white().defaultBlockState());
-        lava.put(Mat.CAVE_ROCK_LIGHT, Blocks.DYED_TERRACOTTA.pink().defaultBlockState());
+        // #93 round 12 (user: 「熔岩區的整體色調照sr2走」): the Lava Depths' cave rock in SR2's warm light tones - now 材質's
+        // ember soft rock and its light shade (user's SR2 Lava Depths analysis; terracotta stood in till it landed), and
+        // the warm stone's yellow clay (it jumped out) in the light shade too
+        lava.put(Mat.CAVE_ROCK, McSlimeBlocks.SR2_SOFT_ROCK_EMBER.get().defaultBlockState());
+        lava.put(Mat.CAVE_ROCK_LIGHT, McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT.get().defaultBlockState());
+        lava.put(Mat.WARM_STONE_Y, McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT.get().defaultBlockState());
         // L1 (user: 改成多用模組內的方塊): the Lava Depths' light in Ember Valley's amber glow, its foliage in the red shrub
         lava.put(Mat.SHROOMLIGHT, McSlimeBlocks.EV_AMBER_GLOW.get().defaultBlockState());
         lava.put(Mat.WART, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
@@ -468,8 +470,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             BlockState[] ring = switch (gz) {
                 // round 15 (user, of the Dream gate: 「這個的配色可以 其他的改一下」): every ring a muted, mid-light brick of the
                 // zone's family like Dream's lilac; Lava and Water take the desaturated pale brick (Lava's until 材質's
-                // warm grey-peach brick lands)
-                case LAVA, WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_PALE_BRICK_STAIRS.get().defaultBlockState()};
+                // warm grey-peach brick lands); the Lava ring now in #107's ember brick, made for it
+                case LAVA -> new BlockState[]{McSlimeBlocks.LABYRINTH_EMBER_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_EMBER_BRICK_STAIRS.get().defaultBlockState()};
+                case WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_PALE_BRICK_STAIRS.get().defaultBlockState()};
                                 case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
                 default -> new BlockState[]{McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()};
             };
