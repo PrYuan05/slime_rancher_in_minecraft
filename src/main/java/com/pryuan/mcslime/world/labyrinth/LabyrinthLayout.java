@@ -232,6 +232,19 @@ public final class LabyrinthLayout {
 
     public static Mat paveStair(Dir facing) { return Mat.values()[Mat.PAVE_STAIR_N.ordinal() + facing.ordinal()]; }
 
+    /**
+     * Round 10 (SR2's pierced balustrade, user-approved from the footage review): a low stone rail two high, pierced
+     * with small round arches, along a line where {@code a} counts along it toward {@code plus}. Every third block a
+     * post; between two posts a 2-wide opening at the foot, and over it the rail of upside-down stairs, each leaning
+     * on its post so the opening's top curves like an arch. Pale stone: in the Sky it takes the stone's tones by height.
+     */
+    static Mat balustrade(int a, int h, Dir plus) {
+        int k = Math.floorMod(a, 3);
+        if (h == 1) return k == 0 ? Mat.PALE : Mat.AIR;
+        if (h == 2) return k == 0 ? Mat.PALE : stair(true, k == 1 ? plus.opposite() : plus, true);
+        return null;
+    }
+
     public static Mat stair(boolean pale, Dir facing, boolean top) {
         int base = (pale ? Mat.PSTAIR_N : Mat.STAIR_N).ordinal();
         return Mat.values()[base + (top ? 4 : 0) + facing.ordinal()];
@@ -910,6 +923,14 @@ public final class LabyrinthLayout {
                 if (lamp && y > H && y <= H + 3) return Mat.BRICK;
                 if (lamp && y == H + 4) return Mat.LANTERN;
                 if (y == H + 1 && !st && u > 1 && u < len - 1) return Mat.PSLAB;
+                // round 10: the Sky's big stairs (the bridges' climbs) get a pierced balustrade at each edge; its posts
+                // 3 high so each arch's stair still meets its post a step up or down, and a post wherever the one an
+                // arch would lean on is not on the climb
+                if (st && zn == LabyrinthZone.SKY && y > H && y <= H + 3) {
+                    int k = Math.floorMod(u, 3), lean = k == 1 ? u - 1 : u + 1;
+                    if (k == 0 || lean < 1 || lean > len - 1 || !runStair(lean, len, f0, f1)) return Mat.PALE;
+                    return y - H == 3 ? null : balustrade(u, y - H, f.alongU(1));
+                }
             }
             // inverted arches hanging under the deck, with piers like stalactites at the joints
             if (av <= 2 && y < H - 2) {
@@ -1497,6 +1518,16 @@ public final class LabyrinthLayout {
             int du = x - cx, dv = z - cz, h = y - F;
             double rr = Math.sqrt(du * du + dv * dv);
             double path = pathDist(x, z, cx, cz, entries);
+            // round 10: a pierced balustrade round the Sky's floating islands, on the outermost ring of the rim, open
+            // where a bridge comes in. It follows the rim's line (along z where the rim runs north-south, else along
+            // x); an arch wherever the post it leans on is there, else a post
+            if (zn == LabyrinthZone.SKY && (h == 1 || h == 2) && islandRim(x, z, cx, cz, R, entries)) {
+                boolean alongZ = Math.abs(du) >= Math.abs(dv);
+                int a = alongZ ? z : x, sx = alongZ ? 0 : 1, sz = alongZ ? 1 : 0, k = Math.floorMod(a, 3), lean = k == 1 ? -1 : 1;
+                boolean arch = k != 0 && islandRim(x + lean * sx, z + lean * sz, cx, cz, R, entries)
+                        && (Math.abs(du + lean * sx) >= Math.abs(dv + lean * sz)) == alongZ;
+                return arch ? balustrade(a, h, alongZ ? Dir.SOUTH : Dir.EAST) : Mat.PALE;
+            }
             boolean nearBloom = B != null && x >= B[0] - 2 && x <= B[0] + 3 && z >= B[1] - 2 && z <= B[1] + 3;
             boolean inPond = P != null && Math.hypot(x - P[0], z - P[1]) < 2.6 + 0.9 * noise2(x / 2.0, z / 2.0, 61);
             // ground height above F off the paths: the terrace, broken masonry, low mounds
@@ -1579,6 +1610,13 @@ public final class LabyrinthLayout {
         anchor(name, anchorsAt[2][0], F, anchorsAt[2][1], 7);
     }
 
+    /** Round 10: whether (x, z) is on the outermost ring of a floating island's rim, away from where its bridges come in. */
+    private static boolean islandRim(int x, int z, int cx, int cz, int R, int[][] entries) {
+        int du = x - cx, dv = z - cz;
+        double rr = Math.sqrt(du * du + dv * dv), rim = Math.max(R + 2.2 * (noise2(du / 6.0, dv / 6.0, 31) - 0.5), R - 0.5);
+        return rr <= rim && rr > rim - 1.0 && pathDist(x, z, cx, cz, entries) >= 4.5;
+    }
+
     /** Whether the tree or shrub of the {@code cell}-wide grid cell holding (du, dv) stands clear of the pond and terrace. */
     private static boolean clearOf(int du, int dv, int cell, int cx, int cz, int[] pond, int[] terrace, int tr) {
         double tx = cx + Math.floorDiv(du, cell) * cell + cell / 2.0, tz = cz + Math.floorDiv(dv, cell) * cell + cell / 2.0;
@@ -1620,6 +1658,11 @@ public final class LabyrinthLayout {
             }
             boolean corner = adx == N && adz == N;
             if (corner) return h <= 3 ? p.trim() : h == 4 ? Mat.LANTERN : null;
+            if (zn == LabyrinthZone.SKY && m == N && (h == 1 || h == 2)) {   // round 10: a pierced balustrade
+                int side = adz == N ? (dz < 0 ? SIDE_N : SIDE_S) : (dx > 0 ? SIDE_E : SIDE_W);
+                if ((open & side) != 0 && (adz == N ? adx : adz) <= 4) return Mat.AIR;
+                return adz == N ? balustrade(x, h, Dir.EAST) : balustrade(z, h, Dir.SOUTH);
+            }
             if (m == N && h == 1) {
                 int side = adz == N ? (dz < 0 ? SIDE_N : SIDE_S) : (dx > 0 ? SIDE_E : SIDE_W);
                 int lat = adz == N ? adx : adz;
@@ -1857,8 +1900,11 @@ public final class LabyrinthLayout {
             if (h == 1) {
                 if (plinth) return av == 9 && du == 0 ? Mat.CALCITE : Mat.QUARTZ;
                 if (av == 12 && du == 4) return p.trim();
-                return rim ? Mat.PSLAB : null;
+                // round 10: a pierced balustrade round the balcony instead of the slab
+                if (rim) return av == 12 ? balustrade(u, 1, f.alongU(1)) : balustrade(v, 1, f.alongV(1));
+                return null;
             }
+            if (h == 2 && rim && !(av == 12 && du == 4)) return av == 12 ? balustrade(u, 2, f.alongU(1)) : balustrade(v, 2, f.alongV(1));
             return h == 2 && av == 12 && du == 4 ? Mat.LANTERN : null;
         });
         mechs.add(new Mech(f.x(u0, s * 9), H + 2, f.z(u0, s * 9), MechKind.PLORT_STATUE, f.alongV(-s), "", 0, null,
@@ -2113,6 +2159,58 @@ public final class LabyrinthLayout {
         skyPaths();
         cloudPillars();
         distantArcades();
+        driftingStones();
+    }
+
+    /** Round 10: the small stones drifting off the Sky's island rims, {x, top y, z, island deck y}. */
+    private final List<int[]> skyDebris = new ArrayList<>();
+
+    /** Round 10: the Sky's drifting stones, {x, top y, z, island deck y} each. */
+    public List<int[]> skyDebris() { return java.util.Collections.unmodifiableList(skyDebris); }
+
+    /**
+     * Round 10 (SR2's floating debris, user-approved from the footage review): two or three small stones drifting just
+     * off the floating islands' rims, a little below their decks so no path is ever in their way - each a rough cone of
+     * pale stone about five across (one with a broken stub of balustrade on it), only where the air around it is empty.
+     */
+    private void driftingStones() {
+        List<Module> isl = new ArrayList<>();
+        for (Module m : modules) if (m.zone() == LabyrinthZone.SKY && m.kind().equals("island") && !m.name().contains("vault")) isl.add(m);
+        Sampler sc = new Sampler(this);
+        int[] want = {2, 1};   // the plaza two, the Twin's island one
+        for (int i = 0; i < isl.size() && i < want.length; i++) {
+            Module m = isl.get(i);
+            int cx = (m.x0() + m.x1()) / 2, cz = (m.z0() + m.z1()) / 2, R = (m.x1() - m.x0()) / 2, F = m.y1() - 9;
+            int got = 0;
+            for (int k = 0; k < 40 && got < want[i]; k++) {
+                double ang = Math.toRadians(23 + k * 67.5 + i * 31);
+                double d = R + 5 + hash(k, 81, i) * 3;
+                int x = cx + (int) Math.round(Math.cos(ang) * d), z = cz + (int) Math.round(Math.sin(ang) * d);
+                int top = F - 2 - (int) (hash(k, 82, i) * 4);
+                boolean clear = true;
+                for (int dx = -5; dx <= 5 && clear; dx++) for (int dz = -5; dz <= 5 && clear; dz++)
+                    for (int y = top - 6; y <= F + 6 && clear; y++) clear = sc.at(x + dx, y, z + dz) == null;
+                boolean apart = true;
+                for (int[] o : skyDebris) apart &= Math.hypot(o[0] - x, o[2] - z) > 14;
+                if (!clear || !apart) continue;
+                final int X = x, Z = z, T = top, seed = k * 7 + i;
+                final boolean stub = skyDebris.size() == 1;
+                add(x - 3, top - 4, z - 3, x + 3, top + 2, z + 3, (xx, yy, zz) -> {
+                    int dx = xx - X, dz = zz - Z, h = yy - T;
+                    double rr = Math.hypot(dx, dz);
+                    if (h >= 1) {   // a broken stub of balustrade along x on the second stone
+                        if (!stub || dz != 0 || dx < -1 || dx > 1) return null;
+                        return h == 1 ? (dx == 1 ? null : Mat.PALE) : h == 2 && dx == -1 ? Mat.PALE : h == 2 && dx == 0 ? stair(true, Dir.WEST, true) : null;
+                    }
+                    double r = new double[]{2.7, 2.3, 1.7, 1.05, 0.5}[-h] + 0.5 * (noise2(xx / 2.0, zz / 2.0, seed) - 0.5);
+                    if (rr > r) return null;
+                    return h == 0 ? Mat.PALE : Mat.BRICK;
+                });
+                skyDebris.add(new int[]{x, top, z, F});
+                got++;
+            }
+        }
+        sc.clear();
     }
 
     /**
