@@ -62,7 +62,10 @@ def shot(d, name):
         im = Image.new("RGB", (W, H), (40, 40, 48))
         ImageDraw.Draw(im).text((20, 20), "（沒有這張）", fill=(200, 200, 200), font=font(28))
         return im
-    return Image.open(hits[-1]).convert("RGB").resize((W, H), Image.LANCZOS)
+    im = Image.open(hits[-1]).convert("RGB")
+    cw = min(im.width, round(im.height * W / H))   # round 9: 1920 x 1009 shots, centre-cropped to the sheet's 16:9
+    im = im.crop(((im.width - cw) // 2, 0, (im.width - cw) // 2 + cw, im.height))
+    return im.resize((W, H), Image.LANCZOS)
 
 
 def sheet(rows, cols, out):
@@ -184,6 +187,27 @@ def main():
                 sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
             rows.append((label, [sr2, shot(b8, name), shot(a8, name)]))
         sheet(rows, ["SR2", "第七輪", "第八輪"], os.path.join(HERE, "sheet_round8.jpg"))
+    if len(sys.argv) > 17:
+        # ... <before_round9> <after_round9>: round 8 against round 9 - grey-blue paving and teal greenery, the stone
+        # shading up to pink-cream, the layered cloud sea, all under #97's light
+        b9, a9 = sys.argv[17], sys.argv[18]
+        r9 = [(("w", 23), "整區俯視（東南），#97 的光：上方偏粉、雲海有層次（SR2 #24）", "l6_overview_se"),
+              (("f", 7), "雲海中距離：白色雲頂、灰藍雲側、藍紫陰影，上面一層薄雲帶（SR2 105）", "l6_cloud_sea_pillars"),
+              (("f", 7), "雲海近景：雲丘與上層雲帶（SR2 105）", "l6_cloud_close"),
+              (("f", 4), "橋和神殿門側面：石頭由灰藍（橋面）往上漸變成粉奶油", "l6_bridge_gradient"),
+              (("f", 0), "走道（眼睛高度）：灰藍偏青的鋪石、青綠苔嵌在邊上和接縫（SR2 92）", "l6_path_eye"),
+              (("f", 0), "大廣場的鋪石步道（眼睛高度）", "l6_plaza_eye"),
+              (("f", 0), "草地和青苔巨石近景（SR2 92）", "l6_path_patch_boulder")]
+        rows = []
+        for (src, k), label, name in r9:
+            if src == "w":
+                x0, y0 = (k % 4) * 800, (k // 4) * 450
+                sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
+            else:
+                x0, y0 = (k % 4) * 960, (k // 4) * 540
+                sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b9, name), shot(a9, name)]))
+        sheet(rows, ["SR2", "第八輪", "第九輪"], os.path.join(HERE, "sheet_round9.jpg"))
 
 
 if __name__ == "__main__":
