@@ -7,7 +7,7 @@
 // (silver lining): a little from every side, most when looking toward the sun. Thick cores sit a touch in their own
 // shade. LabyrinthCloudLight mirrors this file in Java (keep the constants in step; LabyrinthCloudLightTest checks).
 
-// Sampler1 is LabyrinthCloudTops: each block column's cloud-mound top (red, as block y), wrapped to 128 texels.
+// Sampler1 is LabyrinthCloudTops: each block column's cloud-mound top (red, as block y), wrapped to 256 texels.
 // A slice draws only where the mound under it reaches up to it, so the slices thicken the mound tops and the
 // valleys stay clear; past the texture's window they fade out instead of drawing unmasked.
 
@@ -23,9 +23,9 @@ layout(location = 3) in vec3 sliceInfo;
 
 layout(location = 0) out vec4 fragColor;
 
-const float MASK_LO_BOTTOM = 0.712;
-const float MASK_LO_TOP = 0.86;
-const float MASK_SPAN = 0.014;
+const float MASK_LO_BOTTOM = 0.6;
+const float MASK_LO_TOP = 0.74;
+const float MASK_SPAN = 0.012;
 const vec3 SUN_DIR = vec3(-0.86, 0.42, -0.29);
 const float HG_G = 0.45;
 const float RIM_AMBIENT = 0.25;
@@ -49,11 +49,11 @@ const vec3 CAST_TINT = vec3(0.84, 0.88, 1.0);
 const float CORE_DEPTH = 0.06;
 const float CORE_BOOST = 3.4;
 // LabyrinthCloudTops
-const int TOPS_SIZE = 128;
+const int TOPS_SIZE = 256;
 const float TOP_BASE = 24.0;
 const float TOP_RANGE = 16.0;
-const float FADE_START = 50.0;
-const float FADE_END = 62.0;
+const float FADE_START = 110.0;
+const float FADE_END = 126.0;
 
 void main() {
     // the block column under this fragment (CameraOffset is the camera's block corner minus its position)

@@ -29,7 +29,7 @@ public final class LabyrinthCloudLight {
      * The bottom sheet keeps only the thicker half of the cloud, the top only the crowns: the valleys stay clear. The
      * thresholds step further apart from sheet to sheet than each edge is soft, so every sheet's rim is a step of its own.
      */
-    static final float MASK_LO_BOTTOM = 0.712F, MASK_LO_TOP = 0.86F, MASK_SPAN = 0.014F;
+    static final float MASK_LO_BOTTOM = 0.6F, MASK_LO_TOP = 0.74F, MASK_SPAN = 0.012F;
     static final float[] SUN_DIR = {-0.86F, 0.42F, -0.29F};
     static final float HG_G = 0.45F, RIM_AMBIENT = 0.25F, NIGHT_LINING = 0.45F, LINING_AMOUNT = 1.0F, LINING_GAIN = 1.2F;
     static final float[] SUN_LINING = {1.06F, 1.0F, 0.9F}, MOON_LINING = {0.92F, 0.98F, 1.1F};

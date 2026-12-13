@@ -23,26 +23,29 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>Texel = world x / z wrapped to {@link #SIZE} (the texture repeats), so moving the camera only rescans the columns
  * that enter the window: nothing is redone per frame. A column whose chunk is not loaded yet stays pending and is
- * retried every {@link #RETRY_FRAMES} frames until it loads.
+ * retried every {@link #RETRY_FRAMES} frames until it loads; at most {@link #BUDGET} columns are scanned a frame.
  */
 public final class LabyrinthCloudTops {
     public static final Identifier TEXTURE = McSlimeMod.id("dynamic/labyrinth_cloud_tops");
     /** Texels per side; the window is the camera's block column -{@code SIZE/2} .. {@code SIZE/2 - 1}. */
-    public static final int SIZE = 128;
+    public static final int SIZE = 256;
     /** The scanned band: the sea's floor up to just over the highest slice (block y, inclusive). */
     public static final int SCAN_BOTTOM = LabyrinthLayout.CLOUD_MIN, SCAN_TOP = 37;
     /** A column counts as a mound only above the sea's flat floor (its top block over {@code CLOUD_MAX}). */
     public static final int MOUND_MIN_SURFACE = LabyrinthLayout.CLOUD_MAX + 2;
     /** The slices fade out between these horizontal distances from the camera, inside the window. */
-    public static final float FADE_START = 50.0F, FADE_END = 62.0F;
+    public static final float FADE_START = 110.0F, FADE_END = 126.0F;
     /** {@link #minTop} as the slice normal's z: {@code (minTop - TOP_BASE) / TOP_RANGE}, decoded with a round. */
     public static final int TOP_BASE = 24, TOP_RANGE = 16;
     static final int RETRY_FRAMES = 10;
+    /** Columns scanned per frame at most (the first fill spreads over a few frames). */
+    static final int BUDGET = 8192;
     private static final int UNSET = Integer.MIN_VALUE;
 
     private static DynamicTexture texture;
     private static final int[] heldX = new int[SIZE * SIZE], heldZ = new int[SIZE * SIZE];
     private static int centreX = UNSET, centreZ = UNSET, pending, frame;
+    private static boolean overBudget;
 
     private LabyrinthCloudTops() {}
 
@@ -97,12 +100,13 @@ public final class LabyrinthCloudTops {
         int cx = Mth.floor(camX), cz = Mth.floor(camZ);
         boolean moved = cx != centreX || cz != centreZ;
         frame++;
-        if (!moved && (pending == 0 || frame % RETRY_FRAMES != 0)) return;
+        if (!moved && (pending == 0 || (!overBudget && frame % RETRY_FRAMES != 0))) return;
         centreX = cx;
         centreZ = cz;
 
         boolean changed = false;
-        int left = 0;
+        int left = 0, scanned = 0;
+        overBudget = false;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = cx - SIZE / 2; x < cx + SIZE / 2; x++) {
             for (int z = cz - SIZE / 2; z < cz + SIZE / 2; z++) {
@@ -115,6 +119,11 @@ public final class LabyrinthCloudTops {
                         heldX[i] = heldZ[i] = UNSET;
                         changed = true;
                     }
+                    continue;
+                }
+                if (scanned++ >= BUDGET) {
+                    left++;
+                    overBudget = true;
                     continue;
                 }
                 final int fx = x, fz = z;

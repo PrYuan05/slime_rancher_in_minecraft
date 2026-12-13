@@ -86,8 +86,8 @@ class LabyrinthCloudLightTest {
                 assertTrue(LabyrinthCloudLight.mask(d, hi) <= LabyrinthCloudLight.mask(d, lo) + 1e-6F);
             }
         }
-        assertEquals(0.0F, LabyrinthCloudLight.mask(0.6F, 0.0F), 1e-6F);   // the valleys have no sheet at all
-        assertEquals(0.0F, LabyrinthCloudLight.mask(0.75F, 1.0F), 1e-6F);  // the top one only where the puff is thickest
+        assertEquals(0.0F, LabyrinthCloudLight.mask(0.6F, 0.0F), 1e-6F);   // the thinnest cloud has no sheet at all
+        assertEquals(0.0F, LabyrinthCloudLight.mask(0.74F, 1.0F), 1e-6F);  // the top one only where the puff is thickest
         assertEquals(1.0F, LabyrinthCloudLight.mask(1.0F, 1.0F), 1e-6F);
         // tall crowns, still under the eye of SR2 105's look across the sea (y 37.5)
         float top = LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(LabyrinthCloudLight.SLICES - 1);
@@ -105,10 +105,10 @@ class LabyrinthCloudLightTest {
 
     @Test
     void theBlocksStayVisibleUnderTheSheets() {
-        // #106's translucent three-tone cloud blocks show in the valleys (no sheet at all) and faintly at a mound's
-        // foot; a crown is a solid lit mound
-        assertEquals(0.0F, stackOpacity(0.7F), 1e-6F);
-        assertTrue(stackOpacity(0.74F) < 0.5F, "a mound's foot: " + stackOpacity(0.74F));
+        // the valleys get no sheets at all (LabyrinthCloudTops); on a mound #106's translucent three-tone blocks still
+        // show through the gaps and faintly where the cloud is thin; a crown is a solid lit mound
+        assertEquals(0.0F, stackOpacity(0.6F), 1e-6F);
+        assertTrue(stackOpacity(0.62F) < 0.5F, "thin cloud: " + stackOpacity(0.62F));
         assertTrue(stackOpacity(1.0F) > 0.95F, "a crown: " + stackOpacity(1.0F));
         for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
             float h = LabyrinthCloudLight.sliceH(i);
@@ -121,7 +121,7 @@ class LabyrinthCloudLightTest {
         assertTrue(LabyrinthCloudLight.sliceOffset(n - 1) - LabyrinthCloudLight.sliceOffset(n - 2)
                 > LabyrinthCloudLight.sliceOffset(1) - LabyrinthCloudLight.sliceOffset(0));
         // how high the cloud stands: the highest sheet that still keeps half of a texel
-        assertTrue(standsTo(0.7F) < 0.4F, "the thinner cloud stays low: " + standsTo(0.7F));
+        assertTrue(standsTo(0.65F) < 0.4F, "the thinner cloud stays low: " + standsTo(0.65F));
         assertTrue(standsTo(0.99F) > 0.9F, "crowns reach the top: " + standsTo(0.99F));
     }
 
@@ -159,8 +159,9 @@ class LabyrinthCloudLightTest {
             }
         }
         float b = bottom / (float) n, t = top / (float) n;
-        assertTrue(b > 0.25F && b < 0.6F, "the bottom sheet covers the thicker half, the valleys stay clear: " + b);
-        assertTrue(t > 0.04F && t < 0.4F, "the top sheet only the puffs' crowns: " + t);
+        // over a mound (the only place a sheet draws) the low sheets cover most of it with gaps, the high ones its crowns
+        assertTrue(b > 0.6F && b < 0.95F, "the bottom sheet covers most of a mound, with gaps: " + b);
+        assertTrue(t > 0.2F && t < 0.6F, "the top sheet only the puffs' crowns: " + t);
     }
 
     @Test
