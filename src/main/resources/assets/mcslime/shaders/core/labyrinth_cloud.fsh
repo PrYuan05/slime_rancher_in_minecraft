@@ -63,10 +63,10 @@ void main() {
     float lining = clamp((rim * (RIM_AMBIENT + (1.0 - RIM_AMBIENT) * hg) * LINING_AMOUNT + SLOPE_LIGHT * max(slope, 0.0))
             * mix(NIGHT_LINING, 1.0, day), 0.0, 1.0);
     float loUp = mix(MASK_LO_BOTTOM, MASK_LO_TOP, h + STEP_H);
-    float cast = h + STEP_H <= 1.0 ? smoothstep(loUp, loUp + MASK_SPAN, towardSun) * (1.0 - smoothstep(loUp, loUp + MASK_SPAN, density)) : 0.0;
+    float shadeUp = h + STEP_H <= 1.0 ? smoothstep(loUp, loUp + MASK_SPAN, towardSun) * (1.0 - smoothstep(loUp, loUp + MASK_SPAN, density)) : 0.0;
     vec3 body = vertexColor.rgb * (1.0 - CORE_SHADE * smoothstep(0.6, 1.0, m)) * (1.0 - SLOPE_SHADE * max(-slope, 0.0));
-    body *= mix(vec3(1.0), CAST_TINT * (1.0 - CAST_SHADE), cast);
-    lining *= 1.0 - cast;
+    body *= mix(vec3(1.0), CAST_TINT * (1.0 - CAST_SHADE), shadeUp);
+    lining *= 1.0 - shadeUp;
     vec3 lit = min(vertexColor.rgb * LINING_GAIN * mix(MOON_LINING, SUN_LINING, day), vec3(1.0));
     fragColor = vec4(mix(body, lit, lining), a);
 }
