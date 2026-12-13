@@ -4603,8 +4603,8 @@ public final class LabyrinthLayout {
                 }
             }
             // #110: a little ruby grass in the floor's cracks and joints - on cracked stone, and at the foot of a 1-high
-            // step - single tufts, not the beds by the walls
-            if (lavaD > 2 && sc.at(x, y + 1, z) == null && hash(x, 429, z) < 0.16 && (sc.at(x, y, z) == Mat.CRACK || stepFoot(sc, x, y, z))) {
+            // step - single tufts on half of them (the first pass, a sixth, hardly showed), not the beds by the walls
+            if (lavaD > 2 && sc.at(x, y + 1, z) == null && hash(x, 429, z) < 0.5 && (sc.at(x, y, z) == Mat.CRACK || stepFoot(sc, x, y, z))) {
                 put(x, y + 1, z, Mat.EMBER_SHRUB);
                 continue;
             }
