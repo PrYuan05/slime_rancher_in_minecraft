@@ -6742,6 +6742,19 @@ public final class StageCaptureHelper {
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
             names.add("r20_hill_" + hillN[k]);
         }
+        // what the Terrarium sees of its neighbours (user: the other zones seen from the Terrarium must look good), from
+        // the top terrace and the court's rim; and the Lava Depths' gorge from inside and its outside from the air
+        double[][] view = {
+                {226.5, 103.62, -235.5, 290, 65, 10}, {226.5, 103.62, -235.5, 150, 90, -80}, {226.5, 103.62, -235.5, 10, 70, -215},
+                {217.5, 88.62, -161.5, 290, 62, 10}, {217.5, 88.62, -161.5, 150, 90, -80},
+                {318, 64.62, 9.5, 282, 55, 8}, {340, 110, -60, 280, 60, 30}};
+        String[] viewN = {"hilltop_to_lava", "hilltop_to_pipes", "hilltop_to_core", "rim_to_lava", "rim_to_pipes",
+                "lava_gorge", "lava_outside"};
+        for (int k = 0; k < view.length; k++) {
+            double[] m = view[k];
+            shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
+            names.add("r21_view_" + viewN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
