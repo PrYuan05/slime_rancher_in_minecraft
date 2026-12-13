@@ -6673,6 +6673,12 @@ public final class StageCaptureHelper {
         // round 9: the big plaza's paved path at eye level, from its east entry toward the middle
         shots.add(lookAt(22.5, 81.6, 20.5, -6, 80.6, 20.5));
         names.add("l6_plaza_eye");
+        // round 9: the cloud sea's mounds and banks close over its tops, and a bridge and its temple gate from the side
+        // (the stone shading from grey-blue at the deck to pink-cream up high)
+        shots.add(lookAt(150.5, 44, 140.5, 115, 31, 105));
+        names.add("l6_cloud_close");
+        shots.add(lookAt(72.5, 86, 46.5, 72, 83, 20));
+        names.add("l6_bridge_gradient");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
