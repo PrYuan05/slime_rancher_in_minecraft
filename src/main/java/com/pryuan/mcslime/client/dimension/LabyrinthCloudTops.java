@@ -41,6 +41,8 @@ public final class LabyrinthCloudTops {
     /** Columns scanned per frame at most (the first fill spreads over a few frames). */
     static final int BUDGET = 8192;
     private static final int UNSET = Integer.MIN_VALUE;
+    /** Review aid with {@code MCSLIME_CLOUD_DEBUG=1}: logs the map's fill and writes it to cloud_tops.png. */
+    private static final boolean DEBUG = "1".equals(System.getenv("MCSLIME_CLOUD_DEBUG"));
 
     private static DynamicTexture texture;
     private static final int[] heldX = new int[SIZE * SIZE], heldZ = new int[SIZE * SIZE];
@@ -136,5 +138,21 @@ public final class LabyrinthCloudTops {
         }
         pending = left;
         if (changed) texture.upload();
+        if (DEBUG && changed) dump(cx, cz);
+    }
+
+    private static void dump(int cx, int cz) {
+        int mounds = 0, floor = 0, none = 0;
+        for (int i = 0; i < SIZE * SIZE; i++) {
+            int top = (texture.getPixels().getPixel(i % SIZE, i / SIZE) >> 16) & 255;
+            if (top >= MOUND_MIN_SURFACE) mounds++;
+            else if (top > 0) floor++;
+            else none++;
+        }
+        McSlimeMod.LOGGER.info("[cloud tops] centre {} {} pending {} mounds {} floor {} none {}", cx, cz, pending, mounds, floor, none);
+        try {
+            texture.getPixels().writeToFile(java.nio.file.Path.of("cloud_tops.png"));
+        } catch (java.io.IOException ignored) {
+        }
     }
 }
