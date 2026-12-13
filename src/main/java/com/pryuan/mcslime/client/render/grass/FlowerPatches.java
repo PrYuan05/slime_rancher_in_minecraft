@@ -373,39 +373,35 @@ final class FlowerPatches {
             float bx = cx + (float) Math.cos(ang) * rr, bz = cz + (float) Math.sin(ang) * rr;
             float h0 = hs[(i * 3 + (int) (unit(c, 4) * n)) % n] * (0.92F + 0.16F * unit(h, 0));
             float yaw = ang + (unit(h, 1) - 0.5F) * 0.6F;
-            float lean = 0.03F + 0.10F * (rr / 0.30F) * (0.6F + 0.4F * unit(h, 2));
+            float lean = 0.05F + 0.16F * (rr / 0.30F) * (0.6F + 0.4F * unit(h, 2));
             s.plant(Math.max(0.04F, Math.min(0.96F, bx)), Math.max(0.04F, Math.min(0.96F, bz)), 0.94F + 0.12F * unit(h, 3), unit(h, 4), yaw);
-            s.tendril(0xD14345, h0, 12, yaw, lean);
+            s.tendril(0xD14345, h0, 8, yaw, lean);
             // the crook: one step out and one down at the tip, a shade darker; i < inward hook back over the clump
             float hookYaw = i < inward ? yaw + (float) Math.PI : yaw;
-            s.petal(0xB82A36, 1.0F, 0.12F, hookYaw, h0 - 0.02F, -38, dirIndex(yaw), false);
+            s.petal(0xB82A36, 1.0F, 0.10F, hookYaw, h0 - 0.01F, 400 - 40, 0, false);   // thin hook (shader: +400)
         }
     }
 
     /**
      * The Lava's ember fungus (材質 #110 round 2: the midpoint of crimson_fungus and the ember palette; user: 同理做GPU板的
      * 紅蕈菇): one per block, 0.81 tall; a pink-tan stalk 0.375 tall flaring at the foot, a ruby dome cap 0.40 in radius
-     * with a dark underside, and three warm orange spots with a pale highlight, one on top and one on each shoulder.
+     * with a dark underside (radius ~0.30, so the stalk shows), and three warm orange spots with a pale highlight, one on top and one on each shoulder.
      */
     private static void emberFungus(Sink s, float r) {
         float k = 0.94F + 0.12F * r;
-        float h = 0.375F * k;
-        s.stalk(0x875F5B, h + 0.05F, 13);
-        s.stem(0xA37D76, 0.10F, 22, s.spin + 0.4F);                                   // the flared foot
-        float b = h + 0.06F;                                                          // the brim's hinge
-        s.ring(0x751328, 0x520A1E, 12, 0.40F * k, b, -32, 0.0F, 0, true);            // brim, dark underside
-        s.ring(0x380616, 0x380616, 8, 0.30F * k, b - 0.03F, -40, 0.5F, 0, false);    // the underside row
-        s.ring(0x992232, 0xB83740, 10, 0.31F * k, b + 0.10F, -14, 0.25F, 0, true);   // shoulders
-        s.ring(0xB83740, 0x992232, 8, 0.20F * k, b + 0.20F, -4, 0.5F, 0, true);      // crown
-        s.ring(0xB83740, 0xB83740, 5, 0.10F * k, b + 0.27F, 6, 0.0F, 0, false);       // the top
+        float h = 0.42F * k;
+        s.stalk(0x96706A, h, 10);
+        s.stem(0xA37D76, 0.09F, 18, s.spin + 0.4F);                                   // the flared foot
+        s.ring(0x751328, 0x520A1E, 14, 0.29F * k, h, -24, 0.0F, 0, true);            // dome brim, dark underside
+        s.ring(0x992232, 0xB83740, 10, 0.19F * k, h + 0.035F, -6, 0.5F, 0, true);    // shoulders
+        s.ring(0xB83740, 0xB83740, 5, 0.09F * k, h + 0.06F, 10, 0.25F, 0, false);     // crown
         int d = dirIndex(s.spin);
-        int[] at = {0, d, (d + 3) % 8 + 1};
-        float[] hh = {b + 0.29F, b + 0.15F, b + 0.13F};
-        float[] tl = {8, -12, -16};
+        int[] at = {d, (d + 2) % 8 + 1, (d + 5) % 8 + 1};                              // two shoulders and the top
         for (int i = 0; i < 3; i++) {
-            float yaw = s.spin + i * 2.1F;
-            s.petal(0xF75423, 1.0F, 0.10F, yaw, hh[i], (int) tl[i], at[i], false);
-            s.petal(0xFFAF7A, 1.0F, 0.04F, yaw + 0.3F, hh[i] + 0.01F, (int) tl[i] + 4, at[i], false);
+            float yaw = dirYaw(at[i]) + (float) Math.PI;                              // pointing back over the crown
+            float hh = i == 2 ? h + 0.065F : h + 0.03F;
+            s.petal(0xF75423, 1.0F, 0.08F, yaw, hh, i == 2 ? 4 : -4, i == 2 ? 0 : at[i], false);
+            s.petal(0xFFAF7A, 1.0F, 0.03F, yaw + 0.4F, hh + 0.008F, 8, i == 2 ? 0 : at[i], false);
         }
     }
 

@@ -88,22 +88,24 @@ void main() {
             // (t^1.6), and darkens strongly toward the root (crimson root -> bright tip)
             bool tendril = third >= 400.0;
             float wcm = tendril ? third - 400.0 : third;
-            float w = tendril ? wcm / 100.0 * (t < 0.4 ? 1.0 : 0.5) * grow
+            float w = tendril ? wcm / 100.0 * (t < 0.4 ? 1.0 : 0.6) * grow
                     : (third > 0.0 ? third / 100.0 : 0.05) * (1.0 - 0.35 * t) * grow;
             vec2 off = fsway * y + (tendril ? fdir * (hq / 100.0) * pow(t, 1.6) * grow : vec2(0.0));
             fpos = root + vec3(off.x + fside.x * side * w * 0.5, y, off.y + fside.y * side * w * 0.5);
-            fg = tendril ? mix(0.34, 1.0, t) : mix(0.78, 1.0, t);
+            fg = tendril ? mix(0.50, 1.0, t) : mix(0.78, 1.0, t);
         } else {                 // petal: a rounded leaf from a point on (or beside) the stalk, tilted, tip curling up
             float offI = floor(-UV0.x);
             float L = (-UV0.x - offI) * grow;
             float tiltDeg = third;
+            bool thin = tiltDeg > 300.0;   // +400: a thin hook (ruby grass crook), not a leaf
+            if (thin) tiltDeg -= 400.0;
             if (tiltDeg > 100.0) { tiltDeg -= 200.0; flag = 0.5; }
             float tilt = radians(tiltDeg);
             vec2 centre = offI > 0.5 ? vec2(cos(offI * 0.785398), sin(offI * 0.785398)) * 0.1 * grow : vec2(0.0);
             vec2 off = centre + fsway * baseH;
             float along = cos(tilt) * t * L;
             float up = baseH + sin(tilt) * t * L + 0.3 * t * t * L;
-            float w = L * 0.66 * LEVEL_W[lv];
+            float w = (thin ? 0.05 : L * 0.66) * LEVEL_W[lv];
             fpos = root + vec3(off.x + fdir.x * along + fside.x * side * w * 0.5, up,
                     off.y + fdir.y * along + fside.y * side * w * 0.5);
             fg = mix(0.8, 1.06, t);
