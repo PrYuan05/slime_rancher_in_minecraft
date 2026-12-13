@@ -6962,10 +6962,13 @@ public final class StageCaptureHelper {
                 // #110 follow-ups: the Terrarium's cobalt court from above and from its floor, ruby grass at the Lava floor's steps
                 {203, 102, -136, 219, 80, -149}, {208, 81.62, -149, 228, 85, -150}, {303.5, 64.12, 27.5, 308.5, 62, 33.5},
                 // the Lava Depths' great pipes: the pipe bridge over the river from its south end, the spout from the side (east, below its axis)
-                {314, 64.62, 22, 307.5, 60, 8}, {306, 67.5, 9, 293.5, 69.5, 4.5}};
+                {314, 64.62, 22, 307.5, 60, 8}, {306, 67.5, 9, 293.5, 69.5, 4.5},
+                // the Lava arrival cave's spout from the side (south, below its axis); the great cave's broken grey-blue bridge
+                {306, 76, 236, 310, 78.5, 225.5}, {305, 66, 22, 312.5, 57, 9}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
                 "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks",
-                "lava_pipe_bridge", "lava_spout_pipe"};
+                "lava_pipe_bridge", "lava_spout_pipe",
+                "lava_arrival_spout", "lava_broken_bridge"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));

@@ -1289,6 +1289,8 @@ public final class LabyrinthLayout {
 
     /** Blocks from the arrival point to the cave mouth, where the entry corridor starts (its facade is the arch). */
     static final int CAVE_MOUTH = 36;
+    /** The Lava arrival cave's spout: its mouth at frame v (east of the path), its lower row at F + this. */
+    static final int ARRIVAL_SPOUT_V = 8, ARRIVAL_SPOUT_H = 7;
 
     /**
      * An arrival cave (video 7:41): the portal drops the player into a natural cave, not a building. Rough rock walls,
@@ -1320,24 +1322,19 @@ public final class LabyrinthLayout {
                 return caveRock(u, x, y, z, seed);
             }
             // pools lie at F - 1 and nothing around them is lower, so lava and water stay put
-            boolean pool = cavePool(u, v, x, z, W, lava, seed);
+            // the spout's round pool under its sheet (see below)
+            boolean pool = cavePool(u, v, x, z, W, lava, seed)
+                    || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - (ARRIVAL_SPOUT_V - 1), 2) <= 6.25);
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
             int cl = caveRoof(u, v, x, z, F, W, seed);
-            // #93 round 8: in the lava cave a 2-wide lava fall pours down the east wall at u 14-15 into a slot of lava
-            // at its foot, fed by a source set into the rock behind it (SR2's lava runs down the cave walls)
-            if (lava && (u == 14 || u == 15) && v > 0) {
-                int vEdge = (int) Math.ceil(W) - 1;
-                if (v == vEdge) {
-                    if (y == F - 1) return Mat.LAVA;
-                    if (y >= F && y < cl) return Mat.FALL_LAVA;
-                }
-                int xe = f.x(u, v - 1), ze = f.z(u, v - 1);
-                double We = caveHalfWidth(u, xe, ze, seed);
-                if (v - 1 == (int) Math.ceil(We) - 1) {
-                    int src = caveRoof(u, v - 1, xe, ze, F, We, seed) - 1;
-                    if (y == src) return Mat.LAVA;
-                    if (y >= F - 2 && y <= src + 2) return caveRock(u, x, y, z, seed);
-                }
+            // #93 round 8's lava down the east wall at u 14-15, now (user's SR2 Lava Depths description: the arrival's
+            // wall pipe pouring lava into a pool; not checked against a footage frame) a short great pipe out of the
+            // wall (arrivalSpout), its 4 x 4 bronze mouth full of lava, a 2-wide sheet from its lip into a round pool
+            if (lava && u >= 13 && u <= 16) {
+                boolean core = u == 14 || u == 15;
+                int sh = y - F - ARRIVAL_SPOUT_H;
+                if (v == ARRIVAL_SPOUT_V && sh >= -1 && sh <= 2) return core && sh >= 0 && sh <= 1 ? Mat.LAVA : Mat.BRONZE;
+                if (core && v == ARRIVAL_SPOUT_V - 1 && y >= F && sh <= 1) return Mat.FALL_LAVA;
             }
             double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 9);
             double endBack = U0 + 1.5 * noise2(v / 3.0, y / 3.0, seed + 11);
@@ -3780,7 +3777,11 @@ public final class LabyrinthLayout {
         module("lava_corridor_sky", L, "corridor", c2, 0, len2, -7, 7, FH - 5, 80 + 17);
         anchor("lava_corridor_sky", c2.x(len2 / 2, 2), runFloor(len2 / 2, len2, FH, 80), c2.z(len2 / 2, 2), 6);
         // arrive in a cave; its far end meets the tunnel at a half-buried arch
-        cave("lava_entry_cave", L, new Frame(300, 240, Dir.NORTH), FE, true);
+        Frame arrival = new Frame(300, 240, Dir.NORTH);
+        cave("lava_entry_cave", L, arrival, FE, true);
+        // the arrival spout's pipe: frame columns u 14-15, from its mouth at v ARRIVAL_SPOUT_V 5 back into the east wall
+        int[] sa = {arrival.x(14, ARRIVAL_SPOUT_V), arrival.z(14, ARRIVAL_SPOUT_V)}, sb = {arrival.x(15, ARRIVAL_SPOUT_V + 4), arrival.z(15, ARRIVAL_SPOUT_V + 4)};
+        pipes.add(new PipeRun(Math.min(sa[0], sb[0]), FE + ARRIVAL_SPOUT_H, Math.min(sa[1], sb[1]), 0, Math.abs(sb[0] - sa[0]) + 1));
         // 3 Rock statues and a Boom statue by the west door open the shortcut to the Impossible Sky
         int[][] at = new int[4][];
         int[] us = {11, 14, 17, 20};
@@ -4046,9 +4047,15 @@ public final class LabyrinthLayout {
             int fl = FH + off;
             int cl = FH + 5 + (int) Math.round(17 * Math.sqrt(Math.max(0, 1 - rr * rr)) + 2 * noise2(x / 4.0, z / 4.0, seed + 1));
             if (rr < 1 && y > fl - (riverHere ? 1 : 0) && y < cl) {
-                if (bridge || broken) {
-                    if (h == 0) return Math.abs(u) == 3 || u == -14 || u == -11 ? p.trim() : p.wall();
-                    if (h == 1 && (Math.abs(u) == 3 || u == -14 || u == -11) && hash(x, y, z) > 0.25) return p.trim();
+                // the broken one in cool grey-blue slabs (user's SR2 Lava Depths description: 「熔岩河中一座斷掉的冷灰藍
+                // 石板橋」; not checked against a footage frame), the sound one in the zone's stone
+                if (broken) {
+                    if (h == 0 || (h < 0 && h >= belly)) return Mat.PAVE;
+                    if (h == 1 && (u == -14 || u == -11) && hash(x, y, z) > 0.25) return Mat.PAVE_ALT;
+                }
+                if (bridge) {
+                    if (h == 0) return Math.abs(u) == 3 ? p.trim() : p.wall();
+                    if (h == 1 && Math.abs(u) == 3 && hash(x, y, z) > 0.25) return p.trim();
                     if (h < 0 && h >= belly) return p.wall();
                 }
                 // a few dark rock islands in the river, clear of its banks, the bridges and the falls

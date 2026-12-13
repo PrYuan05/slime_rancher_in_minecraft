@@ -260,13 +260,37 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
     @Test
+    void lavaArrivalSpoutAndBrokenBridge() {
+        // the user's SR2 Lava Depths description: in the arrival cave a short wall pipe pours lava into a pool; in the
+        // great cave the broken bridge is cool grey-blue slabs
+        int F = LabyrinthLayout.LAVA_ENTRY[1] - 1, falls = 0, pool = 0, mouth = 0, pave = 0;
+        LabyrinthLayout.PipeRun spout = null;
+        for (LabyrinthLayout.PipeRun r : layout.pipes())
+            if (r.y() == F + LabyrinthLayout.ARRIVAL_SPOUT_H && LabyrinthZone.at(r.x(), r.z()) == LabyrinthZone.LAVA) spout = r;
+        assertNotNull(spout, "a spout pipe in the arrival cave");
+        for (int x = 300; x <= 316; x++) for (int z = 220; z <= 232; z++) for (int y = F - 1; y <= F + 10; y++) {
+            Mat m = s.at(x, y, z);
+            if (m == Mat.FALL_LAVA) falls++;
+            if (m == Mat.LAVA && y == F - 1) pool++;
+            if (m == Mat.BRONZE) mouth++;
+        }
+        for (int x = 311; x <= 314; x++) for (int z = -10; z <= 40; z++) for (int y = 50; y <= 63; y++)
+            if (s.at(x, y, z) == Mat.PAVE) pave++;
+        System.out.println("[LabArrivalSpout] " + spout + " falls " + falls + " pool " + pool + " mouth " + mouth + "; broken bridge paving " + pave);
+        assertTrue(falls >= 14, "a sheet of lava from the spout: " + falls);
+        assertTrue(pool >= 12, "a pool under the spout: " + pool);
+        assertEquals(12, mouth, "the spout's 4 x 4 bronze mouth ring");
+        assertTrue(pave > 20, "the broken bridge in grey-blue paving: " + pave);
+    }
+
+    @Test
     void lavaDepthsGreatPipes() {
         // the user's SR2 Lava Depths analysis: a great pipe across the river as a bridge, its top at the walk, over lava
         // for a good stretch, and a second out of the north wall spilling a sheet of lava into the river
         int fh = LabyrinthZone.LAVA.floor, overLava = 0, walkable = 0, spoutAir = 0, falls = 0;
         LabyrinthLayout.PipeRun bridge = null, spout = null;
         for (LabyrinthLayout.PipeRun r : layout.pipes()) {
-            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA) continue;
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA || r.z() > 60) continue;   // the great cave's, not the arrival's
             if (r.y() == fh - 1) bridge = r; else if (r.y() > fh) spout = r;
         }
         assertNotNull(bridge, "a pipe bridge in the great cave");
