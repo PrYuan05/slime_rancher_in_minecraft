@@ -183,6 +183,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_liquid".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
+            } else if ("review_shelf_fungus".equals(CAPTURE_STAGE)) {
+                server.execute(() -> setupStudioVacuum(server));   // material session: Labyrinth shelf fungus on a cave wall
             } else if ("review_tangle".equals(CAPTURE_STAGE) || "review_nodes".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_nodes_ground".equals(CAPTURE_STAGE) || "review_nodes_ores".equals(CAPTURE_STAGE)
@@ -348,6 +350,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3(mc, server, t);     // material session: L3 labyrinth blocks beside their vanilla anchors
         } else if ("review_labyrinth_l3_walls".equals(CAPTURE_STAGE)) {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
+        } else if ("review_shelf_fungus".equals(CAPTURE_STAGE)) {
+            tickStageShelfFungus(mc, server, t);     // material session: Labyrinth shelf fungus clusters on a dark wall, day and night
         } else if ("review_ember_rock".equals(CAPTURE_STAGE)) {
             tickStageEmberRock(mc, server, t);       // material session: the Lava Depths cave rock in the real labyrinth, close + wide
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
@@ -10417,6 +10421,71 @@ public final class StageCaptureHelper {
             grab(mc, "l3w_01_walls_wine_indigo.png");
             mc.stop();
         }
+    }
+
+    // 材質 session：迷宮層孔菌（MCSLIME_CAPTURE_STAGE=review_shelf_fungus）。一面 15 寬 × 6 高的暗磚牆（東半是暮色磚），
+    // 南面高高低低掛九叢紫色層孔菌，前面一道矮台階也掛幾叢在側面（像影片裡長在岩台邊）。白天一張；夜裡加屋頂
+    // 和三面牆擋掉天光拍兩張；拆掉屋頂再從下方拍一張白天。
+    private static void tickStageShelfFungus(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                var S = net.minecraft.core.Direction.SOUTH;
+                for (int x = -12; x <= 12; x++) for (int z = -8; z <= 10; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -12; x <= 12; x++) for (int z = -8; z <= 10; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -7; x <= 7; x++) for (int y = 0; y < 6; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, -2), b.apply(x < 1 ? "labyrinth_dark_brick" : "labyrinth_dusk_brick"), 2);
+                }
+                for (int x = -7; x <= 7; x++) lv.setBlock(new BlockPos(x, g, -1), b.apply("labyrinth_dark_brick"), 2);
+                var f = b.apply("labyrinth_shelf_fungus");
+                int[][] wall = {{-6, 2}, {-5, 4}, {-3, 1}, {-2, 3}, {0, 5}, {1, 2}, {3, 4}, {4, 1}, {6, 3}};
+                for (int[] q : wall) lv.setBlock(new BlockPos(q[0], g + q[1], -1), f.setValue(FACING, S), 2);
+                for (int x : new int[]{-4, -1, 2, 5}) lv.setBlock(new BlockPos(x, g, 0), f.setValue(FACING, S), 2);
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 3.0, 8.5, 180.0F, 6.0F);
+        if (t == 90) grab(mc, "sf_1_day.png");
+        if (t == 100) {
+            setTime(server, 18000);
+            server.execute(() -> {   // a roof and side walls so only the fungus glow lights the wall at night
+                var lv = server.overworld();
+                var roof = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("labyrinth_dark_brick")).defaultBlockState();
+                for (int x = -12; x <= 12; x++) for (int z = -3; z <= 12; z++) lv.setBlock(new BlockPos(x, groundY + 7, z), roof, 2);
+                for (int x = -12; x <= 12; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, groundY + y, 12), roof, 2);
+                for (int z = -3; z <= 12; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(-12, groundY + y, z), roof, 2);
+                    lv.setBlock(new BlockPos(12, groundY + y, z), roof, 2);
+                }
+            });
+        }
+        if (t == 150) grab(mc, "sf_2_night.png");
+        if (t == 160) setCamera(server, -2.0, gy + 1.6, 3.0, 200.0F, 12.0F);
+        if (t == 210) grab(mc, "sf_3_night_close.png");
+        if (t == 220) {
+            setTime(server, 6000);
+            server.execute(() -> {   // roof off again for the daylight view from below
+                var lv = server.overworld();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -12; x <= 12; x++) for (int z = -3; z <= 12; z++) lv.setBlock(new BlockPos(x, groundY + 7, z), air, 2);
+                for (int x = -12; x <= 12; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, groundY + y, 12), air, 2);
+                for (int z = -3; z <= 12; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(-12, groundY + y, z), air, 2);
+                    lv.setBlock(new BlockPos(12, groundY + y, z), air, 2);
+                }
+            });
+        }
+        if (t == 230) setCamera(server, 4.5, gy + 1.2, 2.5, 140.0F, -10.0F);
+        if (t == 280) grab(mc, "sf_4_day_below.png");
+        if (t == 320) mc.stop();
     }
 
     // 材質 session：天空區（L6）奶油粉石材（MCSLIME_CAPTURE_STAGE=review_sky_stone）。一面 21 寬 × 12 高的測試牆：
