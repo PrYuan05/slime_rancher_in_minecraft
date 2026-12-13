@@ -13,7 +13,7 @@ import java.util.List;
  */
 public enum LabyrinthZone {
     //            x0    x1    z0    z1   yMin yMax  floor  fog colour (spec 2: sky table)
-    SKY(        -120,  140, -110,  140,  70, 115,  80, 0xEBD8DC),
+    SKY(        -120,  140, -110,  140,  70, 115,  80, 0xB9D7EE),   // L6: a light blue sky over the ring wall (LOOK_SPEC 0)
     CORE(        -70,   90, -300, -130,  59, 110,  59, 0x2F264E),
     LAVA(        170,  430,  -80,  170,  40, 100,  61, 0x2A0E2E),
     WATER(      -290,   10,  150,  390,  50,  95,  75, 0x3E2F6E),

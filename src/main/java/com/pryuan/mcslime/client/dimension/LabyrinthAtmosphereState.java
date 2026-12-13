@@ -96,10 +96,27 @@ public final class LabyrinthAtmosphereState {
     }
 
     /**
+     * As {@link #cloudCoverWeight(double)}, with the band's top lowered toward the cloud tops by the Impossible Sky's
+     * share ({@link LabyrinthSkyLighting#diveTopY}); a share of 0 is exactly the plain weight.
+     */
+    public static float cloudCoverWeight(double camY, float skyShare) {
+        if (skyShare <= 0.0F) return cloudCoverWeight(camY);
+        double top = LabyrinthSkyLighting.diveTopY(skyShare);
+        if (camY >= top) return 0.0F;
+        float t = (float) Mth.clamp((top - camY) / (top - 28.0D), 0.0D, 1.0D);
+        return t * t * (3.0F - 2.0F * t) * 0.92F;
+    }
+
+    /**
      * Exact 3-layer fog color composition:
      * Biome/Base fog -> +65% Prisma Disruption rainbow -> +0..92% pure white cloud fog.
      */
     public static float[] computeFogRgb(float baseR, float baseG, float baseB, double camY, float blendWeight, float phase01) {
+        return computeFogRgb(baseR, baseG, baseB, camY, blendWeight, phase01, 0.0F);
+    }
+
+    /** As {@link #computeFogRgb(float, float, float, double, float, float)}, the cloud dive by {@link #cloudCoverWeight(double, float)}. */
+    public static float[] computeFogRgb(float baseR, float baseG, float baseB, double camY, float blendWeight, float phase01, float skyShare) {
         float r = baseR;
         float g = baseG;
         float b = baseB;
@@ -112,7 +129,7 @@ public final class LabyrinthAtmosphereState {
             b = Mth.lerp(disW, b, rainbow[2]);
         }
 
-        float cloudW = cloudCoverWeight(camY);
+        float cloudW = cloudCoverWeight(camY, skyShare);
         if (cloudW > 0.001F) {
             r = Mth.lerp(cloudW, r, CLOUD_WHITE_RGB[0]);
             g = Mth.lerp(cloudW, g, CLOUD_WHITE_RGB[1]);
@@ -126,11 +143,26 @@ public final class LabyrinthAtmosphereState {
      * Normal: 0.25 / 0.95; Disruption: 0.12 / 0.72; Cloud dive (Y<=50 -> Y=28): smoothly compresses to 2.0 / 22.0.
      */
     public static float[] computeFogDistances(float renderDist, double camY, float blendWeight) {
+        return computeFogDistances(renderDist, camY, blendWeight, 0.0F);
+    }
+
+    /**
+     * As {@link #computeFogDistances(float, double, float)}, with the Impossible Sky's closer haze
+     * ({@link LabyrinthSkyLighting#blendDistances}) weighted in by {@code skyShare} before the cloud dive; a share of 0
+     * gives exactly the planes above.
+     */
+    public static float[] computeFogDistances(float renderDist, double camY, float blendWeight, float skyShare) {
         float w = Mth.clamp(blendWeight, 0.0F, 1.0F);
         float near = renderDist * Mth.lerp(w, 0.25F, 0.12F);
         float far = renderDist * Mth.lerp(w, 0.95F, 0.72F);
-        if (camY < 50.0D) {
-            float t = (float) Mth.clamp((50.0D - camY) / 22.0D, 0.0D, 1.0D);
+        if (skyShare > 0.0F) {
+            float[] sky = LabyrinthSkyLighting.blendDistances(near, far, skyShare);
+            near = sky[0];
+            far = sky[1];
+        }
+        double top = LabyrinthSkyLighting.diveTopY(skyShare);
+        if (camY < top) {
+            float t = (float) Mth.clamp((top - camY) / (top - 28.0D), 0.0D, 1.0D);
             float s = t * t * (3.0F - 2.0F * t);
             near = Mth.lerp(s, near, 2.0F);
             far = Mth.lerp(s, far, 22.0F);
