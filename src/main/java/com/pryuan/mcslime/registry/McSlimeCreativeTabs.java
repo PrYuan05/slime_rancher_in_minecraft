@@ -163,6 +163,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.SR2_SOFT_ROCK_LIGHT_ITEM.get());
                         out.accept(McSlimeItems.SR2_SOFT_ROCK_ITEM.get());
                         out.accept(McSlimeItems.SR2_SOFT_ROCK_DARK_ITEM.get());
+                        out.accept(McSlimeItems.SR2_SOFT_ROCK_EMBER_LIGHT_ITEM.get());
+                        out.accept(McSlimeItems.SR2_SOFT_ROCK_EMBER_ITEM.get());
                         out.accept(McSlimeItems.SR2_SANDSTONE_ITEM.get());
                         out.accept(McSlimeItems.SR2_SAND_ITEM.get());
                         out.accept(McSlimeItems.GORDO_GEYSER_ITEM.get());
@@ -333,6 +335,12 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_SKY_PAVING_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TEAL_MOSS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TEAL_MOSS_CARPET_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TERRARIUM_MOSS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TERRARIUM_MOSS_CARPET_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_COBALT_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_COBALT_LEAVES_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_RUBY_GRASS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_EMBER_FUNGUS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_STAIRS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_ASHLAR_SLAB_ITEM.get());
@@ -355,6 +363,10 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_STAIRS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_LILAC_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_EMBER_BRICK_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_EMBER_BRICK_STAIRS_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_EMBER_BRICK_SLAB_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_EMBER_BRICK_WALL_ITEM.get());
                         out.accept(McSlimeItems.DREAM_GRASS_BLOCK_ITEM.get());
                         out.accept(McSlimeItems.DREAM_TUFT_ITEM.get());
                         out.accept(McSlimeItems.DREAM_CANOPY_ITEM.get());

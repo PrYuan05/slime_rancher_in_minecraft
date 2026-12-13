@@ -5,8 +5,8 @@
   "attributes": {
     "minecraft:visual/ambient_light_color": "#C8A0D8",
     "minecraft:visual/block_light_tint": "#FF9AD0",
-    "minecraft:visual/sky_color": "#DE9CC8",
-    "minecraft:visual/fog_color": "#DE9CC8",
+    "minecraft:visual/sky_color": "#F0C4B6",
+    "minecraft:visual/fog_color": "#F0C4B6",
     "minecraft:visual/water_fog_color": "#145E5A",
     "minecraft:visual/ambient_particles": {
       "argument": [

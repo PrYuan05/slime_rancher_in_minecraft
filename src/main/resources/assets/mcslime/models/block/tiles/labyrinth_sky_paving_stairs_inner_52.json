@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mcslime:block/tiles/labyrinth_sky_paving_52",
+    "top": "mcslime:block/tiles/labyrinth_sky_paving_52",
+    "side": "mcslime:block/tiles/labyrinth_sky_paving_52"
+  }
+}

@@ -17,14 +17,14 @@ public final class LabyrinthSkyLighting {
     public static final double LOW_Y = 60.0D, HIGH_Y = 100.0D;
 
     // haze that distant geometry fades into (and the clear colour under the horizon)
-    static final int FOG_LOW = 0x5F66A6;       // dusky blue-violet over the cloud sea
-    static final int FOG_HIGH = 0x6A64A2;      // dusky lavender-violet up high
+    static final int FOG_LOW = 0x8E9CC0;       // soft grey-blue over the cloud sea
+    static final int FOG_HIGH = 0x9C98BC;      // the same with a light lavender touch up high
     // the sky's band just above the horizon
-    static final int HORIZON_LOW = 0xA8B6E8;   // light blue-purple
-    static final int HORIZON_HIGH = 0xCFB8E4;  // soft sunset lavender
+    static final int HORIZON_LOW = 0xB3CCEB;   // light blue, barely purple
+    static final int HORIZON_HIGH = 0xD8CCE6;  // a light warm pink-lavender (the sun up high reads a little pink)
     /** Up high the zenith leans this far toward lavender; it stays a light blue. */
     static final int ZENITH_HIGH_TINT = 0xC6C4EC;
-    static final float ZENITH_HIGH_MIX = 0.08F;
+    static final float ZENITH_HIGH_MIX = 0.03F;
     /** The cloud sea's base colour under the puffs. */
     static final int CLOUD_BASE = 0xE2E9F8;
 
@@ -32,12 +32,12 @@ public final class LabyrinthSkyLighting {
      * Fog distances in the Sky: clear to NEAR, then a slow climb, so 60-100 blocks out is dimmed but keeps its shapes
      * (a third to three fifths haze) and from about 140 out everything sinks into the haze, up to {@link #FOG_MAX_AMOUNT}.
      */
-    public static final float FOG_NEAR = 20.0F, FOG_FAR = 140.0F;
+    public static final float FOG_NEAR = 20.0F, FOG_FAR = 240.0F;
     /**
      * The haze never quite swallows the far ring wall and towers: at most this much of it (the fog colour's alpha),
      * so their banding and silhouettes still read faintly through it, as SR2's far buildings do (104).
      */
-    public static final float FOG_MAX_AMOUNT = 0.88F;
+    public static final float FOG_MAX_AMOUNT = 0.5F;
 
     /** Top of the cloud blocks ({@link LabyrinthLayout#CLOUD_MAX} + 1): the fog-free cloud floor lies just over it. */
     public static final float CLOUD_SURFACE_Y = LabyrinthLayout.CLOUD_MAX + 1.05F;
@@ -70,17 +70,33 @@ public final class LabyrinthSkyLighting {
         return (float) (t * t * (3.0D - 2.0D * t));
     }
 
+    // Each colour below is the daytime one moved toward its midnight colour by tonight's amount
+    // ({@link LabyrinthNight#current()}, 0 by day and in the unit tests unless they pass one).
+
     public static float[] fogRgb(double camY) {
-        return mix(rgb(FOG_LOW), rgb(FOG_HIGH), heightT(camY));
+        return fogRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] fogRgb(double camY, float night) {
+        return LabyrinthNight.toward(mix(rgb(FOG_LOW), rgb(FOG_HIGH), heightT(camY)), LabyrinthNight.NIGHT_SKY_FOG, night);
     }
 
     public static float[] horizonRgb(double camY) {
-        return mix(rgb(HORIZON_LOW), rgb(HORIZON_HIGH), heightT(camY));
+        return horizonRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] horizonRgb(double camY, float night) {
+        return LabyrinthNight.toward(mix(rgb(HORIZON_LOW), rgb(HORIZON_HIGH), heightT(camY)), LabyrinthNight.SKY_HORIZON_NIGHT, night);
     }
 
     /** The zone's own sky colour ({@link LabyrinthZone#SKY}), leaning a little toward lavender up high. */
     public static float[] zenithRgb(double camY) {
-        return mix(LabyrinthZone.SKY.fogRgbF(), rgb(ZENITH_HIGH_TINT), heightT(camY) * ZENITH_HIGH_MIX);
+        return zenithRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] zenithRgb(double camY, float night) {
+        return LabyrinthNight.toward(mix(LabyrinthZone.SKY.fogRgbF(), rgb(ZENITH_HIGH_TINT), heightT(camY) * ZENITH_HIGH_MIX),
+                LabyrinthNight.SKY_ZENITH_NIGHT, night);
     }
 
     /** Sky dome, horizon layer opacity: none well below the horizon, full from just under it up. */
@@ -105,7 +121,11 @@ public final class LabyrinthSkyLighting {
 
     /** The cloud sea's own colour straight below: a light blue-white (the layers' puffs are white on it). */
     public static float[] cloudBaseRgb(double camY) {
-        return mix(rgb(CLOUD_BASE), cloudHazeRgb(camY), 0.1F);
+        return cloudBaseRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] cloudBaseRgb(double camY, float night) {
+        return mix(LabyrinthNight.toward(rgb(CLOUD_BASE), LabyrinthNight.CLOUD_BASE_NIGHT, night), cloudHazeRgb(camY, night), 0.1F);
     }
 
     private static float smooth(float t) {
@@ -118,7 +138,11 @@ public final class LabyrinthSkyLighting {
 
     /** The far cloud sea's colour: the horizon's light blue-purple / lavender with a touch of the haze. */
     public static float[] cloudHazeRgb(double camY) {
-        return mix(horizonRgb(camY), fogRgb(camY), 0.15F);
+        return cloudHazeRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] cloudHazeRgb(double camY, float night) {
+        return mix(horizonRgb(camY, night), fogRgb(camY, night), 0.15F);
     }
 
     /** How far a cloud vertex {@code dist} blocks away has faded toward {@link #cloudHazeRgb}: 0 near, 1 at the rim. */

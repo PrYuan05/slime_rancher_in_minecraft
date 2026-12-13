@@ -2,6 +2,7 @@ package com.pryuan.mcslime.world.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.pryuan.mcslime.block.ArchStoneBlock;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.block.LightSourceBlock;
 import com.pryuan.mcslime.block.PlortDoorBlock;
@@ -183,6 +184,66 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PRISMARINE, Blocks.PRISMARINE_BRICKS.defaultBlockState());
         m.put(Mat.DARK_PRISMARINE, Blocks.DARK_PRISMARINE.defaultBlockState());
         m.put(Mat.SEA_LANTERN, Blocks.SEA_LANTERN.defaultBlockState());
+        // L6: set gold spilt from the Sky's Shadow doors, and its brighter streaks (round 4: raw gold's blotches read
+        // as set liquid; the honeycomb's grid read as a checkerboard)
+        m.put(Mat.GOLD_FLOW, Blocks.DYED_TERRACOTTA.orange().defaultBlockState());
+        m.put(Mat.GOLD_GLOW, Blocks.RAW_GOLD_BLOCK.defaultBlockState());
+        // L6 round 5: the material session's sky stone (#98): pale copper bands, pink-cream ashlar, smooth trim, the
+        // fine-coursed plinth, the cornice moulding with a smooth slab over it, pilasters, voussoirs and keystones
+        m.put(Mat.COPPER, McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND.get().defaultBlockState());
+        m.put(Mat.ASHLAR, McSlimeBlocks.LABYRINTH_SKY_ASHLAR.get().defaultBlockState());
+        m.put(Mat.ASHLAR_TRIM, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState());
+        m.put(Mat.SKY_SMOOTH, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState());
+        m.put(Mat.SKY_COURSING, McSlimeBlocks.LABYRINTH_SKY_COURSING.get().defaultBlockState());
+        m.put(Mat.SKY_CORNICE, McSlimeBlocks.LABYRINTH_SKY_CORNICE.get().defaultBlockState());
+        m.put(Mat.SKY_SLAB_TOP, McSlimeBlocks.LABYRINTH_SKY_SMOOTH_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        m.put(Mat.SKY_PILASTER, McSlimeBlocks.LABYRINTH_SKY_PILASTER.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        BlockState vous = McSlimeBlocks.LABYRINTH_SKY_VOUSSOIR.get().defaultBlockState();
+        m.put(Mat.VOUSSOIR_Y, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        m.put(Mat.VOUSSOIR_X, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        m.put(Mat.VOUSSOIR_Z, vous.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+        m.put(Mat.KEYSTONE, McSlimeBlocks.LABYRINTH_SKY_KEYSTONE.get().defaultBlockState());
+        // round 7: the Sky paths' low walls in the cool grey labyrinth stone, capped with its slab
+        m.put(Mat.PATH_STONE, McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState());
+        m.put(Mat.PATH_CAP, McSlimeBlocks.LABYRINTH_STONE_BRICK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        // round 8: the paths' boulders, stone and mossy cobble rounded off with mossy-cobble slabs and stairs
+        m.put(Mat.BOULDER_STONE, Blocks.COBBLESTONE.defaultBlockState());   // smooth stone read as a cube up close
+        m.put(Mat.BOULDER_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        BlockState bstair = Blocks.MOSSY_COBBLESTONE_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM);
+        m.put(Mat.BOULDER_STAIR_N, bstair.setValue(StairBlock.FACING, Direction.NORTH));
+        m.put(Mat.BOULDER_STAIR_E, bstair.setValue(StairBlock.FACING, Direction.EAST));
+        m.put(Mat.BOULDER_STAIR_S, bstair.setValue(StairBlock.FACING, Direction.SOUTH));
+        m.put(Mat.BOULDER_STAIR_W, bstair.setValue(StairBlock.FACING, Direction.WEST));
+        // round 9: the Sky's grey-blue paving (placeholder until the 材質 session's paving block lands) and its teal tufts
+        Block pave = opt("labyrinth_sky_paving", Blocks.POLISHED_ANDESITE), paveStairs = opt("labyrinth_sky_paving_stairs", Blocks.ANDESITE_STAIRS);
+        m.put(Mat.PAVE, pave.defaultBlockState());
+        m.put(Mat.PAVE_ALT, pave.defaultBlockState());
+        for (int d = 0; d < 4; d++)
+            m.put(LabyrinthLayout.paveStair(LabyrinthLayout.Dir.values()[d]), paveStairs.defaultBlockState()
+                    .setValue(StairBlock.FACING, new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}[d]).setValue(StairBlock.HALF, Half.BOTTOM));
+        m.put(Mat.TEAL_SPROUT, Blocks.NETHER_SPROUTS.defaultBlockState());
+        m.put(Mat.TEAL_ROOTS, Blocks.WARPED_ROOTS.defaultBlockState());
+        // round 6: the curved arch stones, by part and facing
+        BlockState arch = McSlimeBlocks.LABYRINTH_SKY_ARCH.get().defaultBlockState();
+        Direction[] faces = {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
+        Mat[][] arches = {{Mat.ARCH_R1_E, Mat.ARCH_R1_W, Mat.ARCH_R1_S, Mat.ARCH_R1_N},
+                {Mat.ARCH_R2S_E, Mat.ARCH_R2S_W, Mat.ARCH_R2S_S, Mat.ARCH_R2S_N},
+                {Mat.ARCH_R2T_E, Mat.ARCH_R2T_W, Mat.ARCH_R2T_S, Mat.ARCH_R2T_N}};
+        ArchStoneBlock.Part[] parts = {ArchStoneBlock.Part.R1, ArchStoneBlock.Part.R2_SIDE, ArchStoneBlock.Part.R2_TOP};
+        for (int pi = 0; pi < 3; pi++) for (int fi = 0; fi < 4; fi++)
+            m.put(arches[pi][fi], arch.setValue(ArchStoneBlock.FACING, faces[fi]).setValue(ArchStoneBlock.PART, parts[pi]));
+        m.put(Mat.COPPER_ROOF, Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
+        m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
+        // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
+        // even in shade; lighter caps and bands)
+        // the cloud sea's pillars in one stone (user: 石柱分兩色太奇怪): shaft, bands and capital all the Sky's
+        // grey-blue brick (#100), the capital and the bands told apart by their shape, not by a second colour
+        BlockState pillarStone = McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState();
+        m.put(Mat.SLATE_PILLAR, pillarStone);
+        m.put(Mat.SLATE_TEAL, pillarStone);
+        m.put(Mat.SLATE_CAP, pillarStone);
+        m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
         m.put(Mat.VINE_N, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
         m.put(Mat.VINE_E, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true));
@@ -229,8 +290,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.WARM_STONE, McSlimeBlocks.EMBER_CLAY_ORANGE.get().defaultBlockState());
         m.put(Mat.WARM_STONE_Y, McSlimeBlocks.EMBER_CLAY_YELLOW.get().defaultBlockState());
         // round 10: the ember plants are cross plants, not the leafy cube (it read as debris in the caves)
-        m.put(Mat.EMBER_SHRUB, Blocks.CRIMSON_ROOTS.defaultBlockState());
-        m.put(Mat.EMBER_FUNGUS, Blocks.CRIMSON_FUNGUS.defaultBlockState());
+        m.put(Mat.EMBER_SHRUB, McSlimeBlocks.LABYRINTH_RUBY_GRASS.get().defaultBlockState());     // was vanilla crimson_roots
+        m.put(Mat.EMBER_FUNGUS, McSlimeBlocks.LABYRINTH_EMBER_FUNGUS.get().defaultBlockState());   // was vanilla crimson_fungus
         m.put(Mat.WART, Blocks.NETHER_WART_BLOCK.defaultBlockState());
         m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
         m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
@@ -295,6 +356,20 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.PSLAB_TOP, main.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
     }
 
+    /**
+     * Round 9 (user: 牆面或是拱門還在用舊的材質): what was still old stone in the Sky - the path walls' grey L1 brick
+     * and its slab cap, their vanilla mossy stone bricks, the calcite and quartz of plinths, the portal landing and
+     * the Shadow doors' rings - in the Sky's own family: the walls in the gradient brick of their height, the
+     * plinths and rings in #98's smooth stone and coursing.
+     */
+    private static void skyWalls(Map<Mat, BlockState> m, Family f) {
+        m.put(Mat.PATH_STONE, f.brick().defaultBlockState());
+        m.put(Mat.MOSSY_BRICK, f.brick().defaultBlockState());
+        m.put(Mat.PATH_CAP, f.slab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        m.put(Mat.CALCITE, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState());
+        m.put(Mat.QUARTZ, McSlimeBlocks.LABYRINTH_SKY_COURSING.get().defaultBlockState());
+    }
+
     private static Map<LabyrinthZone, Map<Mat, BlockState>> buildZoneBlocks() {
         Map<LabyrinthZone, Map<Mat, BlockState>> out = new EnumMap<>(LabyrinthZone.class);
         Map<Mat, BlockState> lava = new EnumMap<>(Mat.class), water = new EnumMap<>(Mat.class), sky = new EnumMap<>(Mat.class),
@@ -309,6 +384,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
         water.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get().defaultBlockState());
         bricks(sky, cream(), cream());
+        // round 7: the Sky's grass patches want a white flower (SR2 92); the Sky has no star blooms of its own
+        sky.put(Mat.PURPLE_FLOWER, Blocks.OXEYE_DAISY.defaultBlockState());
+        // round 9: the Sky's greenery leans teal (user: 更往青色走) once the 材質 session's teal moss lands
+        skyWalls(sky, cream());
+        sky.put(Mat.MOSS, opt("labyrinth_teal_moss", Blocks.MOSS_BLOCK).defaultBlockState());
+        sky.put(Mat.MOSS_CARPET, opt("labyrinth_teal_moss_carpet", Blocks.MOSS_CARPET).defaultBlockState());
         bricks(dream, lilac(), indigo());
         dream.put(Mat.RAINBOW_GRASS, McSlimeBlocks.DREAM_GRASS_BLOCK.get().defaultBlockState());
         dream.put(Mat.PETALS, McSlimeBlocks.DREAM_TUFT.get().defaultBlockState());
@@ -444,7 +525,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int bx = cp.x() << 4, bz = cp.z() << 4;
         LabyrinthZone[] zones = new LabyrinthZone[256];
-        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) zones[lx + 16 * lz] = LabyrinthZone.at(bx + lx, bz + lz);
+        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) zones[lx + 16 * lz] = LabyrinthLayout.blockZone(bx + lx, bz + lz);
         BlockState coralFloor = McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState();
         for (int y = 0; y < GEN_DEPTH; y++) {
             for (int lz = 0; lz < 16; lz++) {
@@ -453,6 +534,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     if (m == null) continue;
                     LabyrinthZone zn = zones[lx + 16 * lz];
                     BlockState st = state(m, zn);
+                    // round 9 (L6): the cloud sea in tones by height, the Sky's stone shading up from grey-blue to pink-cream
+                    if (m == Mat.CLOUD && y <= LabyrinthLayout.CLOUD_BANK_MAX) st = cloudTone(mats, lx, lz, y, bx + lx, bz + lz);
+                    else if (zn == LabyrinthZone.SKY) st = skyTone(m, st, bx + lx, y, bz + lz);
                     // Waterworks pools: coral block patches on the stone floor under the water
                     if (zn == LabyrinthZone.WATER && (m == Mat.PALE || m == Mat.BRICK) && y + 1 < GEN_DEPTH
                             && mats[lx + 16 * (lz + 16 * (y + 1))] == Mat.WATER && hash01((bx + lx) >> 1, y, (bz + lz) >> 1) < 0.35)
@@ -466,6 +550,117 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    // ------------------------------------------------------------------ round 9 (L6): cloud tones, the Sky's stone gradient
+
+    /** A block of ours by name, or {@code fallback} while the 材質 session's block has not landed yet. */
+    private static Block opt(String name, Block fallback) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("mcslime", name)).orElse(fallback);
+    }
+
+    private static volatile BlockState[] cloudTones;   // white, mist, shade, pink
+
+    /**
+     * The cloud sea's tone at (x, y, z) (user: 雲朵調整白一點，顏色可以疊加深度): white on the mounds' and banks' tops,
+     * light grey-blue mist on their flanks and the low sea's tops, blue-lilac shade underneath and in the deepest
+     * hollows, dithered where two meet; the pink of the wall-foot collars only on their tops (y 35 on).
+     */
+    private static BlockState cloudTone(Mat[] mats, int lx, int lz, int y, int x, int z) {
+        BlockState[] t = cloudTones;
+        if (t == null) {
+            BlockState pink = McSlimeBlocks.LABYRINTH_CLOUD.get().defaultBlockState();
+            t = cloudTones = new BlockState[]{opt("labyrinth_cloud_white", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
+                    opt("labyrinth_cloud_mist", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(),
+                    opt("labyrinth_cloud_shade", McSlimeBlocks.LABYRINTH_CLOUD.get()).defaultBlockState(), pink};
+        }
+        boolean up = y + 1 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 1))] == Mat.CLOUD;
+        boolean down = y > 0 && mats[lx + 16 * (lz + 16 * (y - 1))] == Mat.CLOUD;
+        double r = hash01(x, y, z);
+        boolean bank = y >= LabyrinthLayout.CLOUD_BANK_MIN;
+        if (!bank && y > LabyrinthLayout.CLOUD_MOUND_MAX) return t[3];
+        if (!bank && y == LabyrinthLayout.CLOUD_MOUND_MAX && !up && r < 0.3) return t[3];
+        if (!up) {   // a top
+            if (bank || y >= 33) return t[0];
+            if (y >= 31) return r < 0.65 ? t[0] : t[1];
+            return y >= 29 || r < 0.5 ? t[1] : t[2];
+        }
+        if (!down) return t[2];   // an underside
+        boolean nearTop = y + 2 < GEN_DEPTH && mats[lx + 16 * (lz + 16 * (y + 2))] != Mat.CLOUD;
+        if (bank) return nearTop && r < 0.6 ? t[0] : y <= LabyrinthLayout.CLOUD_BANK_MIN + 1 && r < 0.4 ? t[2] : t[1];   // white caps, mist flanks
+        if (nearTop && y >= 31) return r < 0.5 ? t[0] : t[1];
+        return y <= 27 && r < 0.6 ? t[2] : t[1];
+    }
+
+    private static volatile Map<Mat, BlockState>[] skyTones;
+
+    /**
+     * The Sky's stone by height (user: 就是要有一個過渡的意思): grey-blue down by the decks, through grey-mauve and pale
+     * pink-grey to the wall's pink-cream up high, each band's edge dithered over about three blocks so they blend.
+     * Paving, the walls' own stones and everything not of the cream family keep their block.
+     */
+    @SuppressWarnings("unchecked")
+    private static BlockState skyTone(Mat m, BlockState st, int x, int y, int z) {
+        Map<Mat, BlockState>[] t = skyTones;
+        if (t == null) {
+            synchronized (LabyrinthChunkGenerator.class) {
+                if (skyTones == null) {
+                    Map<Mat, BlockState>[] maps = new Map[4];
+                    String[] names = {null, "labyrinth_dusk_brick", "labyrinth_rose_brick", "labyrinth_blush_brick"};
+                    for (int i = 0; i < 4; i++) {
+                        Family c = cream(), f = names[i] == null ? c : new Family(opt(names[i], c.brick()), opt(names[i] + "_stairs", c.stairs()), opt(names[i] + "_slab", c.slab()));
+                        maps[i] = new EnumMap<>(Mat.class);
+                        bricks(maps[i], f, f);
+                        skyWalls(maps[i], f);
+                        // the cloud-sea pillars (one stone, 石柱分兩色太奇怪) climb the same gradient as the walls
+                        for (Mat p : new Mat[]{Mat.SLATE_PILLAR, Mat.SLATE_TEAL, Mat.SLATE_CAP}) maps[i].put(p, f.brick().defaultBlockState());
+                    }
+                    skyTones = maps;
+                }
+                t = skyTones;
+            }
+        }
+        if (!t[0].containsKey(m)) return st;
+        return t[skyToneAt(x, y, z)].get(m);
+    }
+
+    /** The block the generator puts for {@code m} at (x, y, z) in the Impossible Sky (its zone block, then its tone by height). */
+    public static BlockState skyBlock(Mat m, int x, int y, int z) {
+        return skyTone(m, state(m, LabyrinthZone.SKY), x, y, z);
+    }
+
+    /** Which of the four Sky stone tones (0 grey-blue ... 3 pink-cream) block (x, y, z) takes, its band edge dithered. */
+    public static int skyToneAt(int x, int y, int z) {
+        double yy = y + (hash01(x, y * 3 + 1, z) - 0.5) * 3.0;
+        return yy <= 82.5 ? 0 : yy <= 88.5 ? 1 : yy <= 94.5 ? 2 : 3;
+    }
+
+    private static volatile Block[][] skyToneBlocks;   // [tone][brick, stairs, slab, wall]
+
+    /**
+     * The temple gates' and pillars' stone in the Sky (the arch kit's cream tier) in the same tones by height as the
+     * layout's: {@code st} of the cream family (block, stairs, slab, wall) moved to tone {@link #skyToneAt}, its shape
+     * kept; anything else unchanged.
+     */
+    public static BlockState skyToneState(BlockState st, int x, int y, int z) {
+        Block[][] t = skyToneBlocks;
+        if (t == null) {
+            String[] names = {"labyrinth_cream_brick", "labyrinth_dusk_brick", "labyrinth_rose_brick", "labyrinth_blush_brick"};
+            Block[][] b = new Block[4][];
+            for (int i = 0; i < 4; i++) {
+                Block base = opt(names[i], McSlimeBlocks.LABYRINTH_CREAM_BRICK.get());
+                b[i] = new Block[]{base, opt(names[i] + "_stairs", McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get()),
+                        opt(names[i] + "_slab", McSlimeBlocks.LABYRINTH_CREAM_BRICK_SLAB.get()), opt(names[i] + "_wall", McSlimeBlocks.LABYRINTH_CREAM_BRICK_WALL.get())};
+            }
+            t = skyToneBlocks = b;
+        }
+        Block blk = st.getBlock();
+        for (int role = 0; role < 4; role++) {
+            if (blk != t[0][role]) continue;
+            Block to = t[skyToneAt(x, y, z)][role];
+            return to == blk ? st : to.withPropertiesOf(st);
+        }
+        return st;
     }
 
     /** Ground plants (grass, ferns, flowers, carpets) the layout set over a bottom slab, a stair, a wall top or air
@@ -517,20 +712,31 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
      * solution facing (used by tests); worldgen leaves them turned the wrong way for the player.
      */
     public static void placeMech(LevelAccessor level, BlockPos pos, Mech m, boolean solved) {
+        if (m.kind() == LabyrinthLayout.MechKind.GORDO) { spawnGordo(level, pos, m); return; }
         BlockState st = switch (m.kind()) {
             case LIGHT_SOURCE -> McSlimeBlocks.LIGHT_SOURCE.get().defaultBlockState().setValue(LightSourceBlock.FACING, dir(m.facing()));
             case PROJECTOR -> McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState()
                     .setValue(RadiantProjectorBlock.FACING, dir(solved && m.solution() != null ? m.solution() : m.facing()));
             case ORB -> McSlimeBlocks.LIGHT_ORB.get().defaultBlockState();
             case PLORT_DOOR -> McSlimeBlocks.PLORT_DOOR.get().defaultBlockState().setValue(PlortDoorBlock.AXIS, dir(m.facing()).getAxis());
-            case SUNDIAL_DOOR -> McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState();
+            // L6's Sky doors carry their cell of the arched SR2 door picture ("sr2:<part>") and run along their facing
+            case SUNDIAL_DOOR -> m.data() != null && m.data().startsWith("sr2:")
+                    ? McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState()
+                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, Integer.parseInt(m.data().substring(4)))
+                        .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.AXIS, dir(m.facing()).getAxis())
+                    : McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get().defaultBlockState();
             case UNSTABLE_WALL -> McSlimeBlocks.UNSTABLE_WALL.get().defaultBlockState();
             case STABILIZING_GATE -> McSlimeBlocks.STABILIZING_GATE.get().defaultBlockState();
             case TREASURE_POD -> McSlimeBlocks.TREASURE_POD.get().defaultBlockState().setValue(TreasurePodBlock.FACING, dir(m.facing()));
             case HARMONIZER -> harmonizer(m.id()).defaultBlockState();
             case CONDUIT -> McSlimeBlocks.ENERGY_CONDUIT.get().defaultBlockState();
             case CONSOLE -> McSlimeBlocks.PRISMA_CORE_CONSOLE.get().defaultBlockState();
-            case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()));
+            // a statue with no door is a decoration (L6's avenue): it stands fed and lit
+            case PLORT_STATUE -> McSlimeBlocks.PLORT_STATUE.get().defaultBlockState().setValue(PlortStatueBlock.FACING, dir(m.facing()))
+                    .setValue(PlortStatueBlock.ACTIVATED, m.id().isEmpty());
+            case RETURN_PAD -> McSlimeBlocks.STORY_PORTAL.get().defaultBlockState()
+                    .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, padPart(m.data()));
+            case GORDO -> throw new IllegalStateException("a Gordo is an entity");
         };
         level.setBlock(pos, st, 2);
         // worldgen setBlock skips onPlace, so the 2-tall Prisma devices get their invisible upper half here
@@ -548,8 +754,38 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             String[] d = m.data().split("\\|", -1);
             statue.configure(d[0], m.id(), d.length > 1 ? d[1] : d[0],
                     d.length > 2 ? new java.util.LinkedHashSet<>(java.util.Arrays.asList(d[2].split(","))) : java.util.Set.of());
+            // data's fourth field, when there: how big the statue is drawn (L6's avenue)
+            if (d.length > 3 && !d[3].isEmpty()) statue.setScale(Float.parseFloat(d[3]));
+        }
+        else if (be instanceof com.pryuan.mcslime.block.StoryPortalBlockEntity pad) {
+            // a Gordo's hidden return pad (#79 type B): home to the spawn plateau once the Gordo's link is set
+            String[] d = m.data().split("\\|", -1);
+            pad.configure(d.length > 1 ? d[1] : "", m.id(), "", "minecraft:overworld",
+                    new BlockPos(0, com.pryuan.mcslime.world.archipelago.ArchipelagoTopology.CONSERVATORY_PLATEAU_Y + 1, 0));
+            pad.setHidden(true);
         }
         if (be != null) be.setChanged();
+    }
+
+    /** The 3 x 3 part of a return pad cell from its data's leading "dx,dz". */
+    static com.pryuan.mcslime.block.StoryPortalBlock.Part padPart(String data) {
+        String[] d = data.split("\\|", -1)[0].split(",");
+        return com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(Integer.parseInt(d[0].trim()), Integer.parseInt(d[1].trim()));
+    }
+
+    /** The Gordo sitting on a hidden return pad (L6): spawned with its chunk, its species and link set, facing its way in. */
+    private static void spawnGordo(LevelAccessor level, BlockPos pos, Mech m) {
+        if (!(level instanceof net.minecraft.world.level.ServerLevelAccessor sla)) return;
+        var g = com.pryuan.mcslime.registry.McSlimeEntities.GORDO_SLIME.get().create(sla.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if (g == null) return;
+        g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.byId(m.data()));
+        g.setLinkId(m.id());
+        float yaw = dir(m.facing()).toYRot();
+        g.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        g.setYRot(yaw);
+        g.setYBodyRot(yaw);
+        g.setYHeadRot(yaw);
+        level.addFreshEntity(g);
     }
 
     public static Block harmonizer(String color) {
@@ -571,7 +807,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         Mat[] col = LabyrinthLayout.get().column(x, z);
         for (int y = GEN_DEPTH - 1; y >= 0; y--) {
-            if (col[y] != null && type.isOpaque().test(state(col[y], LabyrinthZone.at(x, z)))) return y + 1;
+            if (col[y] != null && type.isOpaque().test(state(col[y], LabyrinthLayout.blockZone(x, z)))) return y + 1;
         }
         return MIN_Y;
     }
@@ -580,7 +816,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         Mat[] col = LabyrinthLayout.get().column(x, z);
         BlockState[] states = new BlockState[GEN_DEPTH];
-        LabyrinthZone zn = LabyrinthZone.at(x, z);
+        LabyrinthZone zn = LabyrinthLayout.blockZone(x, z);
         for (int y = 0; y < GEN_DEPTH; y++) states[y] = col[y] == null ? Blocks.AIR.defaultBlockState() : state(col[y], zn);
         return new NoiseColumn(MIN_Y, states);
     }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mcslime:block/tiles/labyrinth_cream_brick_16",
+    "top": "mcslime:block/tiles/labyrinth_cream_brick_16",
+    "side": "mcslime:block/tiles/labyrinth_cream_brick_16"
+  }
+}
