@@ -35,17 +35,17 @@ public final class LabyrinthSoftLight {
 
     static {
         // L6 Impossible Sky: blue-violet shade under the arches, warm cream on the sunlit brick, a glow on the cloud sea
-        PROFILES.put(LabyrinthZone.SKY, new Profile(0x5C66D0, 0.32F, 0xFFDDB0, 0.16F, 0.12F, 1.06F, 0.28F, 0.78F, 0.16F));
+        PROFILES.put(LabyrinthZone.SKY, new Profile(0x6A80C8, 0.16F, 0xFFE2C0, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F));
         // Prisma Core: deep violet shade, cool white glow from the prisms
-        PROFILES.put(LabyrinthZone.CORE, new Profile(0x5A3CC0, 0.30F, 0xD8E8FF, 0.12F, 0.14F, 1.08F, 0.40F, 0.66F, 0.22F));
+        PROFILES.put(LabyrinthZone.CORE, new Profile(0x5A48C0, 0.18F, 0xD8E8FF, 0.10F, 0.10F, 1.05F, 0.30F, 0.68F, 0.16F));
         // lava: wine-purple shade, orange on the lit faces, the lava glows
-        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x8A3E78, 0.28F, 0xFFB070, 0.16F, 0.12F, 1.06F, 0.36F, 0.70F, 0.18F));
+        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x8A4A78, 0.16F, 0xFFB880, 0.10F, 0.08F, 1.04F, 0.28F, 0.72F, 0.12F));
         // waterworks: deep blue shade, aqua highlights
-        PROFILES.put(LabyrinthZone.WATER, new Profile(0x3448B8, 0.30F, 0xB8F4F0, 0.12F, 0.12F, 1.06F, 0.32F, 0.70F, 0.20F));
+        PROFILES.put(LabyrinthZone.WATER, new Profile(0x3C54B8, 0.18F, 0xB8F4F0, 0.10F, 0.08F, 1.04F, 0.26F, 0.72F, 0.14F));
         // dream: violet shade, pink-cream light
-        PROFILES.put(LabyrinthZone.DREAM, new Profile(0x7A52C8, 0.28F, 0xFFD8E8, 0.16F, 0.10F, 1.06F, 0.32F, 0.76F, 0.16F));
+        PROFILES.put(LabyrinthZone.DREAM, new Profile(0x7A60C8, 0.16F, 0xFFDCE8, 0.10F, 0.08F, 1.04F, 0.24F, 0.78F, 0.10F));
         // terrarium: teal-blue shade, warm green-gold light
-        PROFILES.put(LabyrinthZone.TERRARIUM, new Profile(0x3C78B0, 0.26F, 0xFFF0B0, 0.14F, 0.10F, 1.05F, 0.26F, 0.78F, 0.16F));
+        PROFILES.put(LabyrinthZone.TERRARIUM, new Profile(0x4480B0, 0.15F, 0xFFF0B8, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F));
     }
 
     /** Number of RGBA pixels {@link #encode} writes (the post effect's parameter texture is this wide, 1 high). */

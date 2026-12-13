@@ -16,10 +16,10 @@ class LabyrinthSoftLightTest {
             LabyrinthSoftLight.Profile p = LabyrinthSoftLight.profile(zn);
             assertNotNull(p, zn.name());
             // "a little" light and shade: nothing heavy-handed
-            assertTrue(p.shadowAmount() > 0.1F && p.shadowAmount() <= 0.35F, zn.name());
-            assertTrue(p.highlightAmount() <= 0.2F && p.contrast() <= 0.2F, zn.name());
-            assertTrue(p.saturation() >= 1.0F && p.saturation() <= 1.1F, zn.name());
-            assertTrue(p.bloom() <= 0.45F && p.bloomThreshold() >= 0.6F && p.vignette() <= 0.25F, zn.name());
+            assertTrue(p.shadowAmount() > 0.1F && p.shadowAmount() <= 0.2F, zn.name());
+            assertTrue(p.highlightAmount() <= 0.12F && p.contrast() <= 0.12F, zn.name());
+            assertTrue(p.saturation() >= 1.0F && p.saturation() <= 1.06F, zn.name());
+            assertTrue(p.bloom() <= 0.32F && p.bloomThreshold() >= 0.65F && p.vignette() <= 0.18F, zn.name());
         }
     }
 
@@ -59,7 +59,8 @@ class LabyrinthSoftLightTest {
         LabyrinthSoftLight.Profile sky = LabyrinthSoftLight.profile(LabyrinthZone.SKY);
         float[] shadedBrick = {0.42F, 0.38F, 0.32F};   // a cream wall's shaded side
         float[] g = LabyrinthSoftLight.grade(shadedBrick, sky);
-        assertTrue(g[2] - g[0] > shadedBrick[2] - shadedBrick[0] + 0.05F, "shade leans blue");
+        assertTrue(g[2] - g[0] > shadedBrick[2] - shadedBrick[0] + 0.03F, "shade leans blue");
+        assertTrue(g[2] - g[0] < shadedBrick[2] - shadedBrick[0] + 0.12F, "but only a little");
         assertEquals(lum(shadedBrick), lum(g), 0.05F);                  // about as bright as before
         float[] litBrick = {0.86F, 0.80F, 0.66F};
         float[] lg = LabyrinthSoftLight.grade(litBrick, sky);

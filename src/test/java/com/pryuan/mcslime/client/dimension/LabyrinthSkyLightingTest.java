@@ -38,7 +38,7 @@ class LabyrinthSkyLightingTest {
 
     @Test
     void distantWallsFadeIntoADarkerHazeThanTheSky() {
-        float[] d = LabyrinthAtmosphereState.computeFogDistances(192.0F, 90.0D, 0.0F, 1.0F);
+        float[] d = LabyrinthAtmosphereState.computeFogDistances(256.0F, 90.0D, 0.0F, 1.0F);   // 16 chunks
         assertEquals(LabyrinthSkyLighting.FOG_NEAR, d[0], 1e-4F);
         assertEquals(LabyrinthSkyLighting.FOG_FAR, d[1], 1e-4F);
         float cap = LabyrinthSkyLighting.fogAlpha(1.0F);
@@ -47,25 +47,27 @@ class LabyrinthSkyLightingTest {
         float near16 = LabyrinthSkyLighting.fogAmount(16, d[0], d[1]);
         float far96 = LabyrinthSkyLighting.fogAmount(96, d[0], d[1]);
         assertEquals(0.0F, near16, 0.0F, "16 blocks out stays clear");
-        // a gradual falloff: 60-100 blocks out dimmed but still shaped, fully haze only from about 150 out
-        float far60 = LabyrinthSkyLighting.fogAmount(60, d[0], d[1]), far150 = LabyrinthSkyLighting.fogAmount(150, d[0], d[1]);
-        assertTrue(far60 > 0.2F && far60 < 0.35F, "60 blocks out: " + far60);
-        assertTrue(far96 > 0.5F && far96 < 0.65F, "96 blocks out: " + far96);
-        assertTrue(far150 > 0.95F, "150 blocks out: " + far150);
+        // a light, soft fade (the user: "too purple, lighter"): at most half haze, so far structures stay in view
+        assertEquals(0.5F, cap, 1e-6F);
+        float far60 = LabyrinthSkyLighting.fogAmount(60, d[0], d[1]) * cap, far190 = LabyrinthSkyLighting.fogAmount(190, d[0], d[1]) * cap;
+        assertTrue(far60 < 0.12F, "60 blocks out: " + far60);
+        assertTrue(far96 * cap > 0.1F && far96 * cap < 0.25F, "96 blocks out: " + far96 * cap);
+        assertTrue(far190 < 0.45F, "the far ring wall stays visible: " + far190);
 
-        // a cream wall (~0.8 luminance) 96 blocks out comes out at least 25 % darker than one 16 blocks out
+        // a cream wall (~0.8 luminance) 96 blocks out fades a little toward the haze, no more
         for (double y : new double[]{50, 80, 120}) {
             float haze = LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.fogRgb(y));
             float wall = 0.8F;
             float nearL = wall + (haze - wall) * near16 * cap, farL = wall + (haze - wall) * far96 * cap;
-            assertTrue(farL <= nearL * 0.75F, "y " + y + ": " + farL + " vs " + nearL);
-            // the haze is deeper than the sky it sits under
+            assertTrue(farL < nearL && farL > nearL * 0.9F, "y " + y + ": " + farL + " vs " + nearL);
+            // the haze still sits under the sky
             assertTrue(haze < LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.horizonRgb(y)) - 0.15F);
-            assertTrue(haze < LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.zenithRgb(y)) - 0.2F);
-            // a dusky blue-violet, not a bright saturated purple (about RGB 95-120 / 100-120 / 160-185)
+            assertTrue(haze < LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.zenithRgb(y)) - 0.15F);
+            // a soft grey-blue, only a little violet: light, and blue leads red by just a little
             float[] f = LabyrinthSkyLighting.fogRgb(y);
-            assertTrue(f[0] * 255 >= 94 && f[0] * 255 <= 120 && f[1] * 255 >= 99 && f[1] * 255 <= 120
-                    && f[2] * 255 >= 160 && f[2] * 255 <= 185, "haze at y " + y);
+            assertTrue(haze > 0.55F && haze < 0.68F, "haze lightness at y " + y + ": " + haze);
+            float lead = (f[2] - f[0]) * 255;
+            assertTrue(lead >= 20 && lead <= 55, "haze at y " + y + ": blue leads red by " + lead);
         }
     }
 
@@ -76,7 +78,7 @@ class LabyrinthSkyLightingTest {
             for (float dist : new float[]{10, 60, 120, 200}) {
                 float[] c = LabyrinthSkyLighting.cloudFloorRgb(y, dist);
                 float l = LabyrinthSkyLighting.luminance(c);
-                assertTrue(l > 0.68F && l > haze + 0.25F, "cloud floor at y " + y + ", " + dist + " out: " + l);
+                assertTrue(l > 0.75F && l > haze + 0.12F, "cloud floor at y " + y + ", " + dist + " out: " + l);
                 assertTrue(c[2] >= c[0] && c[2] >= c[1], "white-blue / lavender, blue leading");
             }
             assertTrue(LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.cloudFloorRgb(y, 10)) > 0.85F);
@@ -127,7 +129,7 @@ class LabyrinthSkyLightingTest {
         for (double y : new double[]{50, 120}) {
             float base = LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.cloudBaseRgb(y));
             assertTrue(base > 0.85F, "cloud base stays white-blue: " + base);
-            assertTrue(base > LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.fogRgb(y)) + 0.35F);
+            assertTrue(base > LabyrinthSkyLighting.luminance(LabyrinthSkyLighting.fogRgb(y)) + 0.2F);
         }
     }
 }
