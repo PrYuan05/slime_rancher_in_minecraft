@@ -9877,7 +9877,9 @@ public final class StageCaptureHelper {
         if (t == 380) grab(mc, "sp_6_clouds.png");
         if (t == 390) setCamera(server, -13.0, gy + 8.0, 5.5, 180.0F, 0.0F);
         if (t == 440) grab(mc, "sp_7_gradient.png");
-        if (t == 480) mc.stop();
+        if (t == 450) setCamera(server, 18.5, gy + 1.6, 0.5, 90.0F, 4.0F);      // 雲團外的眼睛高度，隔著雲往甲板看：半透明
+        if (t == 500) grab(mc, "sp_8_through_cloud.png");
+        if (t == 540) mc.stop();
     }
 
     private static void tickStageSkyStone(Minecraft mc, IntegratedServer server, int t) {
