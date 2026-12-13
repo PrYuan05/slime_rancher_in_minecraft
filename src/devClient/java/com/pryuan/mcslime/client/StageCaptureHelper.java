@@ -6760,9 +6760,9 @@ public final class StageCaptureHelper {
         double[][] layCam = {
                 {-120, 82, 272, -150, 70, 262}, {-128, 84.62, 284, -145, 73, 262}, {-140, 80.62, 370, -140, 80, 340},
                 {-190, 130, 60, -240, 92, 10}, {-205, 95.62, 18, -240, 92, 0}, {-252, 100, 40, -244, 86, 24},
-                {0, 61.62, -200, 0, 72, -235}, {60, 100, -160, 0, 75, -215}};
+                {0, 61.62, -200, 0, 72, -235}, {60, 100, -160, 0, 75, -215}, {110, 75, -40, 150, 70, -80}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
-                "core_gallery", "core_outside"};
+                "core_gallery", "core_outside", "pipes_outside"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));

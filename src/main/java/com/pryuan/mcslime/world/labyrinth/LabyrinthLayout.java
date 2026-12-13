@@ -2164,11 +2164,44 @@ public final class LabyrinthLayout {
         corridor("corridor_6_waterworks", LabyrinthZone.WATER, new Frame(-140, 64, Dir.SOUTH), 179, 96, LabyrinthZone.WATER.floor, true, false);
     }
 
+    /**
+     * The four-pipe building's outside, as the Terrarium sees it (user: the neighbours seen from the Terrarium must look
+     * good): stone buttresses tapering up the north, south and west faces, and under the hall a stepped keel drawn in
+     * by ledges to a spike. Nothing on or past the east face (x 160+, where #94's ring wall stands), nothing below y 36,
+     * the doors and the bridges' decks left clear, the west skirt within 2 of the wall. Sky stone only, no cloud.
+     */
+    private void pipeBuildingOutside(int cx, int cz, int N, int F) {
+        ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        int xw = cx - N, zn = cz - N, zs = cz + N;
+        add(xw - 2, 40, zn - 2, cx + 9, F + 13, zs + 2, (x, y, z) -> {
+            if (x >= 160) return null;
+            int h = y - F, dx = x - cx, dz = z - cz;
+            // buttresses, 2 out at the foot, 1 out above +5, sloped off at +12
+            boolean wB = x < xw && (Math.floorMod(dz + 2, 6) <= 1) && Math.abs(dz) <= N - 2;
+            boolean nsB = (z < zn || z > zs) && (x == xw + 1 || x == xw + 2);
+            if ((wB || nsB) && h >= -6 && h <= 12) {
+                int out = x < xw ? xw - x : z < zn ? zn - z : z - zs;
+                int reach = h <= 4 ? 2 : h <= 10 ? 1 : 0;
+                if (out <= reach) return h == 0 || h == 4 || h == 10 ? p.band() : p.wallBack();
+                return null;
+            }
+            if (h >= -1 || x < xw || z < zn || z > zs) return null;
+            // the keel: ledges 4 deep, each drawn in 2, with ragged lips; a spike under the middle
+            int d = -h;
+            double rr = Math.max(Math.abs(dx), Math.abs(dz)) * 0.7 + Math.hypot(dx, dz) * 0.3;
+            double reach = 11 - 2 * Math.floor((d - 1) / 4.0) + 1.2 * (noise2(x / 3.0, z / 3.0, 741) - 0.5);
+            if (rr < reach) return rr > reach - 1.2 && (d - 1) % 4 == 0 ? p.band() : p.wallBack();
+            if (rr < 1.6 + 0.4 * noise2(x, z, 743) && d <= 34) return d >= 32 ? p.light() : p.wallBack();
+            return null;
+        });
+    }
+
     /** Terrarium: the four-pipe building (8, 3 projectors), the corner landing and the glass dome. */
     private void terrarium() {
         LabyrinthZone T = LabyrinthZone.TERRARIUM;
         int F = T.floor;
         hall("four_pipe_building", LabyrinthZone.SKY, new Frame(150, -80, Dir.NORTH), 12, 16, 80, OPEN_UP | OPEN_UN, Theme.PIPES);
+        pipeBuildingOutside(150, -80, 12, 80);
         beamPuzzle(TERRARIUM_BEAM_GATE, 81, new int[]{142, -73}, new int[]{142, -87}, new int[]{158, -87},
                 new int[]{158, -73}, new int[]{156, -73});
         Frame b8 = new Frame(150, -90, Dir.NORTH);
