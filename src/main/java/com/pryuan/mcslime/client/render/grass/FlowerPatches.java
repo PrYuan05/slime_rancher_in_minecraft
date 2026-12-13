@@ -34,10 +34,11 @@ final class FlowerPatches {
                 McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get()};
     }
 
-    static final int MAT0 = 16;
-    private static final int POPPY = 16, DAISY = 17, EMBER = 18, STAR = 19, AURORA = 20, FROST = 21, BELL = 22,
-            MOONDEW_BUD = 23, MOONDEW_OPEN = 24, MOONDEW_SPENT = 25, GLOW_BLUE = 26, GLOW_PINK = 27, SPIRAL = 28,
-            LAMP_CLOSED = 29, LAMP_OPEN = 30;
+    /** First GPU-plant material; the grass tones (GrassBladeRenderer.MAT_TONES) use the numbers below it. */
+    static final int MAT0 = 32;
+    private static final int POPPY = 32, DAISY = 33, EMBER = 34, STAR = 35, AURORA = 36, FROST = 37, BELL = 38,
+            MOONDEW_BUD = 39, MOONDEW_OPEN = 40, MOONDEW_SPENT = 41, GLOW_BLUE = 42, GLOW_PINK = 43, SPIRAL = 44,
+            LAMP_CLOSED = 45, LAMP_OPEN = 46;
     private static final int[] BASE_MAT = {POPPY, DAISY, EMBER, STAR, AURORA, FROST, BELL, MOONDEW_BUD, GLOW_BLUE, GLOW_PINK, SPIRAL, LAMP_CLOSED};
 
     /** The material for block index {@code index} of {@link #blocks()} in this state (the moondew has three looks). */

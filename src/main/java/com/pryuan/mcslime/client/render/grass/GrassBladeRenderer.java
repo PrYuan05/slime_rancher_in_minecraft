@@ -140,6 +140,9 @@ public final class GrassBladeRenderer {
             {0x5E4C98, 0x6E5AAA, 0x8670BE},   // labyrinth_lilac_moss (Waterworks)                            (13)
             {0x8445B2, 0x9A52C2, 0xB466D2},   // dream_grass_block (Dream Land)                               (14)
             {0x4F6A2A, 0x5E7A30, 0x76903A},   // moss_block (Terrarium, Core; Labyrinth only)                 (15)
+            // 材質's zone grounds (#110), each in its texture's middle tones
+            {0x266356, 0x317562, 0x3D876E},   // labyrinth_terrarium_moss (Terrarium, Core: cool green, not the Sky's teal)  (16)
+            {0x4772B2, 0x5288C4, 0x5E9AD1},   // labyrinth_cobalt_grass (the Terrarium's cobalt court, round 2: S -20%)          (17)
     };
     private static final int FIRST_TUFT_MAT = 6;
     /** Vanilla grass and ferns: the biome's grass colour, sampled at scan time. */
@@ -150,7 +153,8 @@ public final class GrassBladeRenderer {
     /** Grey Labyrinth grounds that grow blades, in the Labyrinth only (vanilla moss stays bare in the overworld). */
     private static Block[] labyrinthGroundBlocks() {
         return new Block[]{McSlimeBlocks.LABYRINTH_TEAL_MOSS.get(), McSlimeBlocks.LABYRINTH_LILAC_MOSS.get(),
-                McSlimeBlocks.DREAM_GRASS_BLOCK.get(), Blocks.MOSS_BLOCK};
+                McSlimeBlocks.DREAM_GRASS_BLOCK.get(), Blocks.MOSS_BLOCK,
+                McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS.get(), McSlimeBlocks.LABYRINTH_COBALT_GRASS.get()};
     }
 
     /** The other islands' grass tufts (crossed sprites), drawn as GPU tufts in their own tones; order = MAT_TONES 5.. */
