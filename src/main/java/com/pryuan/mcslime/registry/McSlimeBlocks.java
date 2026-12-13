@@ -458,7 +458,7 @@ public final class McSlimeBlocks {
             BLOCKS.registerSimpleBlock("labyrinth_cloud",
                     p -> p.mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
                             .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false));
-    /** Opaque cloud-sea tones for layered mounds: white tops, grey-blue mist, blue-lilac shade (地形 #94 L6). */
+    /** Translucent walk-through cloud-sea tones for layered mounds: white tops, grey-blue mist, blue-lilac shade (地形 #94 L6). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCloudBlock> LABYRINTH_CLOUD_WHITE = BLOCKS.registerBlock("labyrinth_cloud_white",
             p -> new com.pryuan.mcslime.block.LabyrinthCloudBlock(p.mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.WOOL)
                     .noCollision().noOcclusion().isViewBlocking((st, lv, ps, box) -> false).isSuffocating((st, lv, ps) -> false)));
