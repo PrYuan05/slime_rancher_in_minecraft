@@ -92,9 +92,20 @@ public final class LabyrinthSkyAndFogRenderer {
         // blue-violet instead; skyShare 0 (every other zone) keeps the plain fogged layers.
         float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
         if (skyShare > 0.0F) renderSkyCloudFloor(collector, poseStack, cam.x, cam.y, cam.z, skyShare * (1.0F - blend));
-        // over the Sky's floor the puff layers sit just above it (at 28 they would be buried in the cloud blocks)
-        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 28.0F, SKY_PUFF_Y0, 240.0F, 96.0F, 0.90F, timeSec * 0.012F, timeSec * 0.008F, blend, skyShare);
-        renderCloudLayer(collector, poseStack, cam.x, cam.y, cam.z, 31.5F, SKY_PUFF_Y1, 220.0F, 64.0F, 0.48F, -timeSec * 0.018F, timeSec * 0.011F, blend, skyShare);
+        // over the Sky's floor a stack of thin lit slices makes soft, rounded puffs (LabyrinthCloudLight); every other
+        // zone keeps its two plain layers at 28 and 31.5
+        if (skyShare < 1.0F) {
+            float plain = 1.0F - skyShare;
+            renderCloudLayer(collector, poseStack, cam.x, cam.z, 28.0F, 240.0F, 96.0F, 0.90F * plain, timeSec * 0.012F, timeSec * 0.008F, blend);
+            renderCloudLayer(collector, poseStack, cam.x, cam.z, 31.5F, 220.0F, 64.0F, 0.48F * plain, -timeSec * 0.018F, timeSec * 0.011F, blend);
+        }
+        if (skyShare > 0.0F) {
+            if (!NO_SHEETS) {
+                LabyrinthCloudTops.update(mc.level, cam.x, cam.z);
+                renderSkyCloudStack(collector, poseStack, cam.x, cam.y, cam.z, LabyrinthCloudTops.FADE_END + 2.0F, LabyrinthCloudLight.TILE,
+                        skyShare, timeSec * 0.012F, timeSec * 0.008F, blend);
+            }
+        }
 
         // 2. 24-segment 360-degree Prisma sky ribbon (visible when disruption blends in)
         if (blend > 0.02F) {
@@ -104,21 +115,8 @@ public final class LabyrinthSkyAndFogRenderer {
         poseStack.popPose();
     }
 
-    private static final float SKY_PUFF_Y0 = LabyrinthSkyLighting.CLOUD_SURFACE_Y + 0.25F, SKY_PUFF_Y1 = LabyrinthSkyLighting.CLOUD_SURFACE_Y + 2.5F;
     private static final float FLOOR_RADIUS = 300.0F;   // a 30 x 30 grid of 20-block cells
     private static final int FLOOR_GRID = 30;
-
-    private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
-                                         double cx, double cy, double cz, float y, float skyY, float radius, float tileSize,
-                                         float maxAlpha, float uScroll, float vScroll, float blend, float skyShare) {
-        if (skyShare < 1.0F) {
-            renderCloudLayer(collector, poseStack, cx, cz, y, radius, tileSize, skyShare <= 0.0F ? maxAlpha : maxAlpha * (1.0F - skyShare),
-                    uScroll, vScroll, blend);
-        }
-        if (skyShare > 0.0F) {
-            renderSkyCloudLayer(collector, poseStack, cx, cy, cz, skyY, radius, tileSize, maxAlpha * skyShare, uScroll, vScroll, blend);
-        }
-    }
 
     /**
      * The Impossible Sky's cloud sea as SR2 shows it (104/105): a bright white-blue floor just over the cloud blocks,
@@ -172,44 +170,63 @@ public final class LabyrinthSkyAndFogRenderer {
     }
 
     /**
-     * The Impossible Sky's cloud layer: the same grid and texture without world fog, white near the player and fading
-     * to {@link LabyrinthSkyLighting#cloudHazeRgb} far out (SR2 105: white underfoot, blue toward the arches).
+     * The Impossible Sky's cloud sea: {@link LabyrinthCloudLight#SLICES} thin sheets over the floor, all on one density
+     * field (the same texture mapping and drift), so the shader's rising thresholds stack them into rounded puffs. No
+     * world fog: each sheet fades to {@link LabyrinthSkyLighting#cloudHazeRgb} far out (SR2 105: white underfoot, blue
+     * toward the arches). One submit, so the sheets are depth-sorted together. Only over the cloud blocks' mounds
+     * ({@link LabyrinthCloudTops}), so the sheets cover just the window around the camera that it maps.
      */
-    private static void renderSkyCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
-                                            double cx, double cy, double cz, float y, float radius, float tileSize,
-                                            float maxAlpha, float uScroll, float vScroll, float blend) {
+    private static void renderSkyCloudStack(SubmitNodeCollector collector, PoseStack poseStack, double cx, double cy, double cz,
+                                            float radius, float tileSize, float share, float uScroll, float vScroll, float blend) {
         float[] tint = cloudTint(uScroll, blend);
         float[] haze = LabyrinthSkyLighting.cloudHazeRgb(cy);
-        int grid = 12;
+        float day = 1.0F - LabyrinthNight.current();
+        int grid = 4;
         float step = (radius * 2.0F) / grid;
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
-        float dy = (float) (y - cy);
-        submitAfterTerrain(collector, poseStack, LabyrinthSkyDome.cloudType(TEX_CLOUD_SEA), (pose, vc) -> {
-            for (int gx = 0; gx < grid; gx++) {
-                for (int gz = 0; gz < grid; gz++) {
-                    float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
-                    float a00 = cloudVertexAlpha(xa - (float) cx, za - (float) cz, radius, maxAlpha);
-                    float a10 = cloudVertexAlpha(xb - (float) cx, za - (float) cz, radius, maxAlpha);
-                    float a11 = cloudVertexAlpha(xb - (float) cx, zb - (float) cz, radius, maxAlpha);
-                    float a01 = cloudVertexAlpha(xa - (float) cx, zb - (float) cz, radius, maxAlpha);
-                    if (a00 <= 0.005F && a10 <= 0.005F && a11 <= 0.005F && a01 <= 0.005F) continue;
-                    float ua = xa / tileSize + uScroll, ub = xb / tileSize + uScroll;
-                    float va = za / tileSize + vScroll, vb = zb / tileSize + vScroll;
-                    skyCloudVertex(vc, pose, xa, y, za, ua, va, a00, tint, haze, xa - (float) cx, dy, za - (float) cz);
-                    skyCloudVertex(vc, pose, xa, y, zb, ua, vb, a01, tint, haze, xa - (float) cx, dy, zb - (float) cz);
-                    skyCloudVertex(vc, pose, xb, y, zb, ub, vb, a11, tint, haze, xb - (float) cx, dy, zb - (float) cz);
-                    skyCloudVertex(vc, pose, xb, y, za, ub, va, a10, tint, haze, xb - (float) cx, dy, za - (float) cz);
+        submitAfterTerrain(collector, poseStack, LabyrinthSkyDome.cloudSliceType(TEX_CLOUD_SEA), (pose, vc) -> {
+            for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
+                float h = LabyrinthCloudLight.sliceH(i);
+                float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(i);
+                float dy = (float) (y - cy);
+                float minTop = LabyrinthCloudTops.encodeMinTop(LabyrinthCloudTops.minTop(y));
+                float[] own = DEBUG_SHEETS ? debugHue(h) : LabyrinthCloudLight.sliceRgb(h);
+                float[] col = {tint[0] * own[0], tint[1] * own[1], tint[2] * own[2]};
+                float maxAlpha = (DEBUG_SHEETS ? 0.6F : LabyrinthCloudLight.sliceAlpha(h)) * share;
+                for (int gx = 0; gx < grid; gx++) {
+                    for (int gz = 0; gz < grid; gz++) {
+                        float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
+                        // flat opacity: the shader fades the sheets out toward the edge of the mound-top map
+                        float a00 = maxAlpha, a10 = maxAlpha, a11 = maxAlpha, a01 = maxAlpha;
+                        float ua = xa / tileSize + uScroll, ub = xb / tileSize + uScroll;
+                        float va = za / tileSize + vScroll, vb = zb / tileSize + vScroll;
+                        sliceVertex(vc, pose, xa, y, za, ua, va, a00, col, haze, xa - (float) cx, dy, za - (float) cz, h, day, minTop);
+                        sliceVertex(vc, pose, xa, y, zb, ua, vb, a01, col, haze, xa - (float) cx, dy, zb - (float) cz, h, day, minTop);
+                        sliceVertex(vc, pose, xb, y, zb, ub, vb, a11, col, haze, xb - (float) cx, dy, zb - (float) cz, h, day, minTop);
+                        sliceVertex(vc, pose, xb, y, za, ub, va, a10, col, haze, xb - (float) cx, dy, za - (float) cz, h, day, minTop);
+                    }
                 }
             }
         });
     }
 
-    private static void skyCloudVertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v, float alpha,
-                                       float[] tint, float[] haze, float rx, float ry, float rz) {
-        float h = LabyrinthSkyLighting.cloudHazeAmount(Mth.sqrt(rx * rx + ry * ry + rz * rz));
-        vc.addVertex(pose, x, y, z).setUv(u, v).setColor(Mth.lerp(h, tint[0], haze[0]), Mth.lerp(h, tint[1], haze[1]),
-                Mth.lerp(h, tint[2], haze[2]), alpha);
+    /** Review aid, {@code MCSLIME_CLOUD_SHEETS=0}: no cloud sheets, only the cloud blocks (before/after in one build). */
+    private static final boolean NO_SHEETS = "0".equals(System.getenv("MCSLIME_CLOUD_SHEETS"));
+
+    /** Review aid, {@code MCSLIME_CLOUD_DEBUG=1}: each sheet a strong hue by its height (red low .. violet high). */
+    private static final boolean DEBUG_SHEETS = "1".equals(System.getenv("MCSLIME_CLOUD_DEBUG"));
+
+    private static float[] debugHue(float h) {
+        int c = java.awt.Color.HSBtoRGB(0.8F * h, 0.9F, 1.0F);
+        return new float[]{((c >> 16) & 255) / 255.0F, ((c >> 8) & 255) / 255.0F, (c & 255) / 255.0F};
+    }
+
+    private static void sliceVertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v, float alpha,
+                                    float[] col, float[] haze, float rx, float ry, float rz, float h, float day, float minTop) {
+        float f = LabyrinthSkyLighting.cloudHazeAmount(Mth.sqrt(rx * rx + ry * ry + rz * rz));
+        vc.addVertex(pose, x, y, z).setUv(u, v).setColor(Mth.lerp(f, col[0], haze[0]), Mth.lerp(f, col[1], haze[1]),
+                Mth.lerp(f, col[2], haze[2]), alpha).setNormal(h, day, minTop);
     }
 
     private static float[] cloudTint(float uScroll, float blend) {
