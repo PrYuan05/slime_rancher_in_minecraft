@@ -6693,6 +6693,11 @@ public final class StageCaptureHelper {
             names.add("r7_gate_front_" + w.name());
             shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
+            // round 12 (the empty ring): close up at eye height, and straight from the side
+            shots.add(lookAt(w.x() + 0.5 + fx * 4, w.y() + 2.62, w.z() + 0.5 + fz * 4, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            names.add("r12_gate_near_" + w.name());
+            shots.add(lookAt(w.x() + 0.5 + ux * 7 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 7 + fz * 0.6, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            names.add("r12_gate_side_" + w.name());
         }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
