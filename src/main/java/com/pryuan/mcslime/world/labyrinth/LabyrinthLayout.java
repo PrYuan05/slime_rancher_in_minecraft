@@ -215,7 +215,7 @@ public final class LabyrinthLayout {
         return n.startsWith("STAIR_") || n.startsWith("PSTAIR_") || n.startsWith("VOUSSOIR_") || n.startsWith("ARCH_")
                 || n.startsWith("PAVE") || n.startsWith("SKY_") || switch (m) {
             case PALE, BRICK, SLAB, SLAB_TOP, PSLAB, PSLAB_TOP, MOSSY_BRICK, PATH_STONE, PATH_CAP, CALCITE, QUARTZ, ASHLAR,
-                 ASHLAR_TRIM, KEYSTONE, COPPER -> true;
+                 ASHLAR_TRIM, KEYSTONE, COPPER, BRONZE -> true;
             default -> false;
         };
     }
@@ -543,10 +543,12 @@ public final class LabyrinthLayout {
         terrarium();
         placeWarps();
         skyLayers();   // L6: P0's layers over the rest of the Sky, clear of everything placed so far
+        skyHopChain();   // L6 routes: the jetpack deck chain off bridge 4 (before the wall, so its pillars keep clear)
         skyFragments();
         dress();
         vegetation();
         skyWall();
+        skyWheelWindow();
         mossGarden();
         finishZones();
         resolveAnchors();
@@ -3247,6 +3249,103 @@ public final class LabyrinthLayout {
         });
     }
 
+    // ------------------------------------------------------------------ L6 routes: the jetpack deck chain and the wheel window
+
+    /**
+     * The Starlight route's jetpack hop (SR2 8:01:08, 8:04:42 and 8:05:22): a side branch off bridge 4's west parapet.
+     * Free-standing round shafts rise out of the cloud sea along the south wall's inner face, each carrying a wide round
+     * deck like a mushroom cap: grey-blue paving, a low pale curb round its rim (open toward its neighbours), a bronze
+     * band round its edge and a stepped collar under it (a pink copper band, then a bronze ring) down to the shaft.
+     * The decks climb from the bridge toward the {@link #skyWheelWindow wheel window}; the third carries a Radiant
+     * Projector, decoration only (user: not a puzzle for now). {cx, cz, R, top}; gaps 3-4 blocks, 3 up each hop.
+     */
+    static final int[][] HOP_DECKS = {{-22, 129, 4, 81}, {-33, 134, 4, 84}, {-44, 129, 5, 87}, {-57, 132, 4, 90},
+            {-70, 129, 5, 93}, {-82, 134, 5, 96}};
+    /** Which of {@link #HOP_DECKS} carries the decorative Radiant Projector. */
+    static final int HOP_PROJECTOR = 2;
+    /** The wheel window's centre on the south wall (x, y): over the last decks, between the towers at x -90 and -54. */
+    static final int WHEEL_X = -72, WHEEL_Y = 105;
+    /** The wheel window's radius to its bronze rim (8 spokes inside, a hub and an inner ring). */
+    static final double WHEEL_R = 7.5;
+
+    private void skyHopChain() {
+        // the branch's mouth: a 3-wide gap in bridge 4's west parapet, opposite the first deck
+        SkyRun b4 = skyRun("bridge_4_water");
+        if (b4 != null) {
+            int u = b4.f().u(HOP_DECKS[0][0], HOP_DECKS[0][1]), H = runFloor(u, b4.len(), b4.f0(), b4.f1());
+            local(b4.f(), u - 1, u + 1, 4, 4, H + 1, H + 4, (uu, v, y) -> Mat.AIR);
+        }
+        for (int i = 0; i < HOP_DECKS.length; i++) {
+            int[] d = HOP_DECKS[i];
+            int[] prev = i > 0 ? HOP_DECKS[i - 1] : new int[]{-12, HOP_DECKS[0][1]};
+            int[] next = i + 1 < HOP_DECKS.length ? HOP_DECKS[i + 1] : null;
+            hopDeck("sky_hop_deck_" + i, d[0], d[1], d[2], d[3], prev, next, i == HOP_PROJECTOR);
+        }
+        int[] p = HOP_DECKS[HOP_PROJECTOR];
+        mechs.add(new Mech(p[0], p[3] + 1, p[1], MechKind.PROJECTOR, Dir.NORTH, "", 0, null));
+    }
+
+    /** Degrees from (cx, cz) toward (x, z), 0..360. */
+    private static double bearing(int cx, int cz, int x, int z) {
+        return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z - cz, x - cx))), 360);
+    }
+
+    private void hopDeck(String name, int cx, int cz, int R, int top, int[] prev, int[] next, boolean bronzeCurb) {
+        double rs = R >= 5 ? 2.6 : 2.2;   // the shaft
+        double toPrev = bearing(cx, cz, prev[0], prev[1]), toNext = next == null ? -1 : bearing(cx, cz, next[0], next[1]);
+        modules.add(new Module(name, LabyrinthZone.SKY, "deck", cx - R, WALL_FOOT, cz - R, cx + R, top + 2, cz + R));   // jetpack only: off the walking network
+        add(cx - R - 4, WALL_FOOT, cz - R - 4, cx + R + 4, top + 1, cz + R + 4, (x, y, z) -> {
+            double r = Math.hypot(x - cx, z - cz);
+            int h = y - top;
+            if (y <= WALL_FOOT + 2 && r > rs + 0.8)   // a collar of cloud round the shaft's foot
+                return r <= rs + 4 && noise2(x / 2.2, z / 2.2 + y, cx * 7 + cz) > 0.32 + 0.1 * (y - WALL_FOOT) + 0.05 * (r - rs) ? Mat.CLOUD : null;
+            if (h == 1) {   // the curb: one high round the rim, open 3 wide toward each neighbour
+                if (r > R + 0.5 || r <= R - 0.5) return null;
+                double a = bearing(cx, cz, x, z);
+                for (double g : new double[]{toPrev, toNext})
+                    if (g >= 0 && Math.abs(Math.floorMod((int) Math.round(a - g) + 180, 360) - 180) * Math.PI / 180 * R < 2.2) return null;
+                return bronzeCurb ? Mat.BRONZE : Mat.SKY_SMOOTH;
+            }
+            if (h == 0) {   // the deck: paving in rings, a smooth rim
+                if (r > R + 0.5) return null;
+                if (r > R - 0.5) return Mat.SKY_SMOOTH;
+                return Math.floorMod((int) Math.round(r), 3) == 0 ? Mat.PAVE_ALT : Mat.PAVE;
+            }
+            if (h == -1) return r <= R + 0.5 ? (r > R - 0.7 ? Mat.BRONZE : Mat.SKY_SMOOTH) : null;   // the bronze edge band
+            if (h == -2) return r <= R - 0.8 ? (r > R - 1.9 ? Mat.COPPER : Mat.SKY_SMOOTH) : null;   // the collar steps in
+            if (h == -3) return r <= Math.max(rs + 1.0, R - 2.0) ? (r > rs + 0.2 ? Mat.BRONZE : Mat.SKY_SMOOTH) : null;
+            if (r > rs) return null;
+            if (h == -4 || Math.floorMod(top - 4 - y, 12) == 11) return Mat.ASHLAR_TRIM;   // a trim under the collar, rings down the shaft
+            return Mat.SKY_SMOOTH;
+        });
+    }
+
+    /**
+     * The round window behind the deck chain (SR2 8:04:42): set into the south wall's inner face over the last decks, a
+     * bronze rim, an inner ring and a hub joined by 8 spokes, light sky glass between them on the wall's middle layer
+     * (the face layer open: the window sits one deep), a pale moulding round it. Laid after the wall, over a plain
+     * stretch of ashlar it clears of the arcade's windows round it.
+     */
+    private void skyWheelWindow() {
+        int face = WALL_S - 1, mid = WALL_S;   // the inner face layer and the wall's middle
+        int span = 10;   // clear of the towers either side (x -90 and -54, 6.5 round)
+        add(WHEEL_X - span, (int) (WHEEL_Y - WHEEL_R) - 6, face - 1, WHEEL_X + span, (int) (WHEEL_Y + WHEEL_R) + 4, mid, (x, y, z) -> {
+            double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
+            if (r <= WHEEL_R + 1.2) {
+                if (z == face - 1) return r > WHEEL_R - 1.0 && r <= WHEEL_R + 0.2 ? Mat.BRONZE : r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : null;
+                if (r > WHEEL_R - 1.0) return z == face && r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : Mat.BRONZE;   // rim and moulding
+                double a = Math.atan2(dy, dx), off = Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r;   // across the nearest spoke
+                boolean bronze = r < 1.5 || Math.abs(r - 3.2) < 0.55 || off < 0.55;
+                if (bronze) return Mat.BRONZE;
+                return z == face ? Mat.AIR : z == mid ? Mat.GLASS_SKY : null;
+            }
+            // a plain panel round the window: the face layer and the middle back to ashlar, the copper bands kept
+            if (z == face - 1) return null;
+            for (int b : BANDS) if (y == b) return Mat.COPPER;
+            return Mat.ASHLAR;
+        });
+    }
+
     // ------------------------------------------------------------------ L6 round 4: paths, pillars, distant arcades
 
     /**
@@ -5431,7 +5530,7 @@ public final class LabyrinthLayout {
     }
 
     private void vegetate(LabyrinthZone zn, String kind, ZonePalette.Flora fl, int[] b, Sampler sc, Set<Long> nearMech) {
-        boolean outer = fl.outerVines() && (kind.equals("island") || kind.equals("bridge") || kind.equals("landing") || kind.equals("fragment"));
+        boolean outer = fl.outerVines() && (kind.equals("island") || kind.equals("bridge") || kind.equals("landing") || kind.equals("fragment") || kind.equals("deck"));
         boolean inner = fl.innerVines() && kind.equals("hall");
         Dir[] dirs = Dir.values();
         List<int[]> lilies = new ArrayList<>();

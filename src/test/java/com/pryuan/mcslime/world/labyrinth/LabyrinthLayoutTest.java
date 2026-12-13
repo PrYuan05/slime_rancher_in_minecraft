@@ -193,6 +193,7 @@ class LabyrinthLayoutTest {
         // every zone's islands, halls and landings are on the network
         for (Module m : layout.modules()) {
             if (m.kind().equals("bridge") || m.kind().equals("corridor") || m.kind().equals("gate")) continue;
+            if (m.kind().equals("deck")) continue;   // the Sky's jetpack deck chain: reached by jetpack, not on foot
             boolean any = layout.spawnAnchors().stream().anyMatch(a -> a.room().equals(m.name()) && reached(reachLava, new int[]{a.x(), a.y(), a.z()}));
             if (m.zone() != LabyrinthZone.CORE && !m.kind().equals("room")) assertTrue(any, "no walkable anchor in " + m.name());
         }
@@ -879,6 +880,7 @@ class LabyrinthLayoutTest {
     void beamPuzzlesAreUnsolvedAtFirstAndSolvableByTurningTheProjectors() {
         Map<String, List<Mech>> byGate = new HashMap<>();
         for (Mech m : layout.mechs()) {
+            if (m.id().isEmpty()) continue;   // decoration (the Sky's deck chain): no gate, no puzzle
             if (m.kind() == MechKind.LIGHT_SOURCE || m.kind() == MechKind.PROJECTOR || m.kind() == MechKind.ORB)
                 byGate.computeIfAbsent(m.id(), k -> new ArrayList<>()).add(m);
         }
@@ -1194,6 +1196,44 @@ class LabyrinthLayoutTest {
         }
         int[] l = LabyrinthLayout.PORTAL_LANDING;
         assertTrue(reached(reachLava, new int[]{l[0], l[1] + 1, l[2]}), "the Grey Labyrinth Portal's landing is not on the network");
+    }
+
+    /**
+     * Routes A3 (SR2 8:04:42): a jetpack chain of round decks off bridge 4, each a jump of 2-5 blocks across and no more
+     * than 4 up from the last, its rim open toward its neighbours, the first one step up from the bridge through a
+     * gap in its parapet; a decorative Radiant Projector with room for its model on one deck; and a wheel window of
+     * bronze spokes over light sky glass in the south wall behind the last decks.
+     */
+    @Test
+    void theSkyHasAJetpackDeckChainUnderAWheelWindow() {
+        int[][] d = LabyrinthLayout.HOP_DECKS;
+        assertTrue(d.length >= 5, "decks " + d.length);
+        for (int i = 0; i < d.length; i++) {
+            int[] k = d[i];
+            assertTrue(s.at(k[0], k[3], k[1]).name().startsWith("PAVE"), "deck " + i + " paving");
+            assertEquals(Mat.BRONZE, s.at(k[0] + k[2], k[3] - 1, k[1]), "deck " + i + " bronze edge band");
+            for (int y = LabyrinthLayout.WALL_FOOT + 3; y < k[3] - 4; y++) assertNotNull(s.at(k[0], y, k[1]), "deck " + i + " shaft at y " + y);
+            if (i == 0) continue;
+            int[] p = d[i - 1];
+            double gap = Math.hypot(k[0] - p[0], k[1] - p[1]) - k[2] - p[2];
+            assertTrue(gap >= 2 && gap <= 5, "gap " + gap + " before deck " + i);
+            assertTrue(k[3] - p[3] >= 0 && k[3] - p[3] <= 4, "rise before deck " + i);
+            // the curb opens toward the deck before: the cell on the rim facing it is clear over the paving
+            double a = Math.atan2(p[1] - k[1], p[0] - k[0]);
+            int rx = k[0] + (int) Math.round(Math.cos(a) * k[2]), rz = k[1] + (int) Math.round(Math.sin(a) * k[2]);
+            assertTrue(pass(s.at(rx, k[3] + 1, rz)), "deck " + i + " curb closed toward deck " + (i - 1));
+        }
+        int u0 = d[0][1];
+        for (int dz = -1; dz <= 1; dz++) assertNull(s.at(-14, 81, u0 + dz), "bridge 4's parapet open toward the chain");
+        Mech pr = layout.mechs().stream().filter(m -> m.kind() == MechKind.PROJECTOR && m.id().isEmpty()).findFirst().orElseThrow();
+        assertTrue(s.at(pr.x(), pr.y() - 1, pr.z()).supports(), "the projector stands on its deck");
+        for (int dy = 0; dy <= 2; dy++) assertNull(s.at(pr.x(), pr.y() + dy, pr.z()), "room for the projector's model");
+        int face = LabyrinthLayout.WALL_S - 1, wx = LabyrinthLayout.WHEEL_X, wy = LabyrinthLayout.WHEEL_Y;
+        assertEquals(Mat.BRONZE, s.at(wx, wy, face), "the wheel's hub");
+        assertEquals(Mat.BRONZE, s.at(wx + 5, wy, face), "a spoke");
+        assertNull(s.at(wx + 2, wy + 4, face), "a pane open on the face");
+        assertEquals(Mat.GLASS_SKY, s.at(wx + 2, wy + 4, LabyrinthLayout.WALL_S), "sky glass behind the pane");
+        assertEquals(Mat.BRONZE, s.at(wx, wy + 7, face), "the rim");
     }
 
     /** LOOK_SPEC 0: the Impossible Sky is closed in by its ring wall, opened only where a walkway runs through. */
