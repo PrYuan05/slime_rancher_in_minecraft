@@ -100,7 +100,7 @@ public final class LabyrinthSkyAndFogRenderer {
             renderCloudLayer(collector, poseStack, cam.x, cam.z, 31.5F, 220.0F, 64.0F, 0.48F * plain, -timeSec * 0.018F, timeSec * 0.011F, blend);
         }
         if (skyShare > 0.0F) {
-            renderSkyCloudStack(collector, poseStack, cam.x, cam.y, cam.z, 240.0F, 96.0F, skyShare, timeSec * 0.012F, timeSec * 0.008F, blend);
+            renderSkyCloudStack(collector, poseStack, cam.x, cam.y, cam.z, 240.0F, LabyrinthCloudLight.TILE, skyShare, timeSec * 0.012F, timeSec * 0.008F, blend);
         }
 
         // 2. 24-segment 360-degree Prisma sky ribbon (visible when disruption blends in)

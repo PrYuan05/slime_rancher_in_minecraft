@@ -12,20 +12,29 @@ package com.pryuan.mcslime.client.dimension;
  * mirror, and the constants here must match the shader's (LabyrinthCloudLightTest reads the shader to check).
  */
 public final class LabyrinthCloudLight {
-    public static final int SLICES = 8;
-    /** The lowest and the highest sheet, in blocks over {@link LabyrinthSkyLighting#CLOUD_SURFACE_Y}. */
-    public static final float SLICE_BOTTOM = 0.25F, SLICE_TOP = 4.45F;
+    public static final int SLICES = 12;
+    /**
+     * The lowest and the highest sheet, in blocks over {@link LabyrinthSkyLighting#CLOUD_SURFACE_Y}: the tallest crowns
+     * stand about 6 blocks over the sea, just under the eye of SR2 105's look across it (y 37.5).
+     */
+    public static final float SLICE_BOTTOM = 0.25F, SLICE_TOP = 5.75F;
+    /** Blocks per texture repeat: wide puffs to go with their height. */
+    public static final float TILE = 150.0F;
 
-    static final float MASK_LO_BOTTOM = 0.46F, MASK_LO_TOP = 0.72F, MASK_SPAN = 0.20F;
+    /** The bottom sheet covers the whole sea (no cloud block shows through); the top keeps only the crowns. */
+    static final float MASK_LO_BOTTOM = 0.2F, MASK_LO_TOP = 0.76F, MASK_SPAN = 0.20F;
     static final float[] SUN_DIR = {-0.86F, 0.42F, -0.29F};
     static final float HG_G = 0.45F, RIM_AMBIENT = 0.25F, NIGHT_LINING = 0.45F, LINING_AMOUNT = 1.0F, LINING_GAIN = 1.2F;
     static final float[] SUN_LINING = {1.06F, 1.0F, 0.9F}, MOON_LINING = {0.92F, 0.98F, 1.1F};
     static final float CORE_SHADE = 0.06F;
+    /** The second density sample toward the sun (texture units, about 1.8 blocks) and how the slope lights. */
+    static final float[] SUN_UV = {-0.0113F, -0.0038F};
+    static final float SLOPE_GAIN = 6.0F, SLOPE_SHADE = 0.25F, SLOPE_LIGHT = 0.55F;
 
     /** The undersides (low sheets): a cool shaded grey-blue. The tops: a warm white. */
     static final int UNDER = 0xCCD6F0, TOP = 0xF8F4EE;
     /** Each sheet's opacity, low sheets a little more solid. */
-    static final float ALPHA_BOTTOM = 0.34F, ALPHA_TOP = 0.26F;
+    static final float ALPHA_BOTTOM = 0.5F, ALPHA_TOP = 0.24F;
 
     private LabyrinthCloudLight() {}
 
@@ -62,15 +71,22 @@ public final class LabyrinthCloudLight {
         return (float) ((1.0F - g2) / Math.pow(1.0F + g2 - 2.0F * HG_G * c, 1.5F)) * (1.0F - HG_G) * (1.0F - HG_G) / (1.0F + HG_G);
     }
 
-    /**
-     * The shader's colour for one texel: {@code tint} and {@code alpha} are the vertex colour, {@code view} the
-     * normalised direction from the eye. Returns rgba.
-     */
+    /** As {@link #shade(float, float, float, float, float[], float, float[])} on flat cloud (no slope). */
     public static float[] shade(float density, float h, float day, float[] tint, float alpha, float[] view) {
+        return shade(density, density, h, day, tint, alpha, view);
+    }
+
+    /**
+     * The shader's colour for one texel: {@code towardSun} is the density {@link #SUN_UV} toward the sun, {@code tint}
+     * and {@code alpha} the vertex colour, {@code view} the normalised direction from the eye. Returns rgba.
+     */
+    public static float[] shade(float density, float towardSun, float h, float day, float[] tint, float alpha, float[] view) {
         float m = mask(density, h);
+        float slope = Math.max(-1.0F, Math.min(1.0F, (density - towardSun) * SLOPE_GAIN));
         float rim = 4.0F * m * (1.0F - m);
-        float lining = clamp01(rim * (RIM_AMBIENT + (1.0F - RIM_AMBIENT) * forward(view)) * (NIGHT_LINING + (1.0F - NIGHT_LINING) * day) * LINING_AMOUNT);
-        float core = 1.0F - CORE_SHADE * smoothstep(0.6F, 1.0F, m);
+        float lining = clamp01((rim * (RIM_AMBIENT + (1.0F - RIM_AMBIENT) * forward(view)) * LINING_AMOUNT + SLOPE_LIGHT * Math.max(slope, 0.0F))
+                * (NIGHT_LINING + (1.0F - NIGHT_LINING) * day));
+        float core = (1.0F - CORE_SHADE * smoothstep(0.6F, 1.0F, m)) * (1.0F - SLOPE_SHADE * Math.max(-slope, 0.0F));
         float[] out = new float[4];
         for (int k = 0; k < 3; k++) {
             float body = tint[k] * core;
