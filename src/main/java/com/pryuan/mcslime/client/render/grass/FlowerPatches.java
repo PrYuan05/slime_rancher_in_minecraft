@@ -395,18 +395,20 @@ final class FlowerPatches {
     private static void emberFungus(Sink s, float r) {
         float k = 0.80F + 0.34F * r;                                                  // small to large fungi
         float h = 0.42F * (0.85F + 0.3F * r) * k;
-        s.stalk(0x96706A, h, 10);
+        s.stalk(0x96706A, h, 11);
         s.stem(0xA37D76, 0.09F, 18, s.spin + 0.4F);                                   // the flared foot
-        s.ring(0x751328, 0x520A1E, 14, 0.29F * k, h, -24, 0.0F, 0, true);            // dome brim, dark underside
-        s.ring(0x992232, 0xB83740, 10, 0.19F * k, h + 0.035F, -6, 0.5F, 0, true);    // shoulders
-        s.ring(0xB83740, 0xB83740, 5, 0.09F * k, h + 0.06F, 10, 0.25F, 0, false);     // crown
+        // many short petals so the cap reads as one smooth dome, not a rosette; dark brim, lighter crown
+        s.ring(0x751328, 0x6A1026, 18, 0.27F * k, h, -32, 0.0F, 0, true);            // brim, dark underside
+        s.ring(0x8E1E30, 0x992232, 14, 0.19F * k, h + 0.05F, -14, 0.5F, 0, true);    // shoulders
+        s.ring(0xB83740, 0xA82C38, 8, 0.11F * k, h + 0.085F, -2, 0.25F, 0, true);    // crown
+        s.ring(0xB83740, 0xB83740, 4, 0.05F * k, h + 0.10F, 10, 0.0F, 0, false);      // the top
         int d = dirIndex(s.spin);
         int[] at = {d, (d + 2) % 8 + 1, (d + 5) % 8 + 1};                              // two shoulders and the top
         for (int i = 0; i < 3; i++) {
             float yaw = dirYaw(at[i]) + (float) Math.PI;                              // pointing back over the crown
-            float hh = i == 2 ? h + 0.065F : h + 0.03F;
-            s.petal(0xF75423, 1.0F, 0.08F, yaw, hh, i == 2 ? 4 : -4, i == 2 ? 0 : at[i], false);
-            s.petal(0xFFAF7A, 1.0F, 0.03F, yaw + 0.4F, hh + 0.008F, 8, i == 2 ? 0 : at[i], false);
+            float hh = i == 2 ? h + 0.105F : h + 0.06F;
+            s.petal(0xF75423, 1.0F, 0.09F, yaw, hh, i == 2 ? 6 : -10, i == 2 ? 0 : at[i], false);
+            s.petal(0xFFAF7A, 1.0F, 0.035F, yaw + 0.4F, hh + 0.01F, 10, i == 2 ? 0 : at[i], false);
         }
     }
 
