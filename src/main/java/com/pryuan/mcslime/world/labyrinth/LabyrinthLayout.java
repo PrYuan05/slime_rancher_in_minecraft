@@ -1864,7 +1864,9 @@ public final class LabyrinthLayout {
         for (int[] ft : feet) cloudSkirt(ft[0], ft[1], 5.5);
         // the ruin wall south of the island: off the views of it from the south-east (45-135), its ends stubs about 6
         // high, broken right down below the stair in the middle so the view south runs out over the clouds (the user)
-        ruinRing("sky_twin_ruin_wall", tx, tz, 25, 45, 135, F + 7, 0.4, 62, 118, F - 6, NO_GATE, 62);
+        // round 4 (review: from the south-east it read as one tall fluted column): split into tapering legs under
+        // arches below Y58, ledges at Y60 and Y70, its top stepped
+        ruinRing("sky_twin_ruin_wall", tx, tz, 25, 45, 135, F + 7, 0.4, 62, 118, F - 6, NO_GATE, 62, false, 58, 70);
         giantArch("sky_twin_arch", tx, 30, true, 36, F + 12);
         giantArch("sky_bridge3_arch", tx + 48, 20, false, 36, F + 12);
         skyDisc("sky_twin_terrace_w", wDisc[0], wDisc[1], 6, UP, new int[][]{{wDisc[0] + 6, wDisc[1]}}, 180);
@@ -2109,7 +2111,20 @@ public final class LabyrinthLayout {
     /** As above; {@code broken}: deep breaks twice as often and half as deep again (so it reads as a ruin, not a tower). */
     private void ruinRing(String name, int cx, int cz, int R, int a0, int a1, int top0, double endDrop,
                           int lowA0, int lowA1, int low, int gateSill, int winSill, boolean broken) {
+        ruinRing(name, cx, cz, R, a0, a1, top0, endDrop, lowA0, lowA1, low, gateSill, winSill, broken, NO_GATE, NO_GATE);
+    }
+
+    /**
+     * As above; unless {@code splitY} is {@link #NO_GATE}, the wall does not stand as one tall curved sheet (which
+     * reads as a fluted column from afar, the round-3 review): below {@code splitY} it splits into legs 10 apart along
+     * it, round arches between them, the legs tapering toward the clouds; a ledge runs round its outer face at
+     * {@code splitY} + 2 and at {@code ledgeY} (where the wall stands above it); and its top steps down in staggered
+     * blocks, rubble on the steps.
+     */
+    private void ruinRing(String name, int cx, int cz, int R, int a0, int a1, int top0, double endDrop,
+                          int lowA0, int lowA1, int low, int gateSill, int winSill, boolean broken, int splitY, int ledgeY) {
         ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
+        boolean split = splitY != NO_GATE;
         int B = R + 7, bx0 = cx + B, bx1 = cx - B, bz0 = cz + B, bz1 = cz - B;
         for (int a = a0; a <= a1; a++) {
             double c = Math.cos(Math.toRadians(a)), s = Math.sin(Math.toRadians(a));
@@ -2125,30 +2140,43 @@ public final class LabyrinthLayout {
             if (ang < a0 - 180) ang += 360;
             if (ang < a0 || ang > a1) return null;
             double fl = flare(y), in = R - fl * 0.5, out = R + 2.5 + fl;
-            if (rr < in || rr >= out) return null;
+            boolean ledgeRow = split && (y == splitY + 2 || y == ledgeY);
+            if (rr < in || rr >= out + (ledgeRow ? 1 : 0)) return null;
             double arc = Math.toRadians(ang - 90) * (R + 1.2);
             // the top: notched, a deep break here and there, crumbling down toward both ends, broken low in the gap
             double ends = Math.max(0, a0 + 14 - ang) * endDrop + Math.max(0, ang - (a1 - 14)) * endDrop;
             double brk = broken ? (noise2(ang / 6.0, 4.5, 82) > 0.5 ? Math.min(16, (top0 - FOOT_Y) / 3) : 0)
                     : noise2(ang / 9.0, 4.5, 82) > 0.66 ? Math.min(10, (top0 - FOOT_Y) / 4) : 0;
-            double hi = top0 + 5 * (noise2(ang / 5.0, 1.5, 81) - 0.5) - brk - ends;
+            // split walls: the top stepped down in staggered blocks about 2 wide, 0, 4 or 8 lower
+            double step = split ? 4 * (int) (hash((int) Math.floor(ang / 5.0), 97, R) * 3) : 0;
+            double hi = top0 + 5 * (noise2(ang / 5.0, 1.5, 81) - 0.5) - brk - ends - step;
             double gap = Math.max(0, Math.min(1, Math.min(ang - lowA0, lowA1 - ang) / 5.0));
             int top = (int) Math.round(hi + (low - 1 + 3 * noise2(ang / 2.5, 7.5, 83) - hi) * gap);
             if (y > top + 1) return null;
+            // the ledges: one course out from the outer face, where the wall stands at least 2 above
+            if (rr >= out) return y <= top - 2 ? p.trim() : null;
             boolean gate = gateSill != NO_GATE;
             double gr = gate ? Math.hypot(arc, Math.max(0, y - (gateSill + 6))) : 99;
-            if (y == top + 1) {   // rubble on the broken steps of the ends, never in a window or the gateway
-                if (ends <= 0 || gr <= 5.6 || ruinWindow(arc, top, winSill, top) != 0 || rr < in + 0.5 || rr >= out - 0.5 || hash(x, 96, z) < 0.5) return null;
+            if (y == top + 1) {   // rubble on the broken steps of the ends (and a split wall's steps), never in a window or the gateway
+                if (ends <= 0 && step <= 0 || gr <= 5.6 || ruinWindow(arc, top, winSill, top) != 0 || rr < in + 0.5 || rr >= out - 0.5 || hash(x, 96, z) < 0.5) return null;
                 double r = hash(x, 91, z);
                 return r < 0.16 ? Mat.PSLAB : r < 0.27 ? stair(true, Dir.values()[(int) (hash(x, 92, z) * 4)], false) : null;
             }
             // the gateway over the stair down: round-topped, 9 wide, a pale ring round it
             if (gate && y > gateSill && Math.abs(arc) <= 4.5 && gr <= 4.5) return null;
             if (gate && y > gateSill && Math.abs(arc) <= 5.6 && gr <= 5.6) return p.trim();
-            int w = ruinWindow(arc, y, winSill, top);
+            boolean face = rr < in + 1 || rr >= out - 1;
+            if (split && y <= splitY && y < top) {
+                // legs 10 apart along the wall, round arches between (crowns at splitY), widening downward so the legs
+                // taper toward the clouds
+                double d = 5 - Math.abs(arc - 10 * Math.round(arc / 10.0)), spring = splitY - 3;
+                double half = 3 + (splitY - y) / 18.0;
+                if (y <= spring ? d <= half : Math.hypot(d, y - spring) <= 3) return null;
+                if (face && y > spring - 1 && Math.hypot(d, Math.max(0, y - spring)) <= 4.1) return p.trim();
+            }
+            int w = split && y <= splitY + 3 ? 0 : ruinWindow(arc, y, winSill, top);
             if (w == 1) return null;
             if (w == 2) return p.trim();
-            boolean face = rr < in + 1 || rr >= out - 1;
             if (y == top) return hash(x, 96, z) < 0.5 ? Mat.PSLAB : p.trim();
             if (face && Math.floorMod(y, 7) == 3) return p.band();
             return face ? p.wall() : p.wallBack();
