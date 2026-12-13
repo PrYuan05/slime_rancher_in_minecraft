@@ -3319,9 +3319,10 @@ public final class LabyrinthLayout {
                 if (r > R - 0.5) return Mat.SKY_SMOOTH;
                 return Math.floorMod((int) Math.round(r), 3) == 0 ? Mat.PAVE_ALT : Mat.PAVE;
             }
+            // 8:04:42: a pale disc with one bronze band round its rim, its underside stepping in like a plate
             if (h == -1) return r <= R + 0.5 ? (r > R - 0.7 ? Mat.BRONZE : Mat.SKY_SMOOTH) : null;   // the bronze edge band
-            if (h == -2) return r <= R - 0.8 ? (r > R - 1.9 ? Mat.COPPER : Mat.SKY_SMOOTH) : null;   // the collar steps in
-            if (h == -3) return r <= Math.max(rs + 1.0, R - 2.0) ? (r > rs + 0.2 ? Mat.BRONZE : Mat.SKY_SMOOTH) : null;
+            if (h == -2) return r <= R - 0.8 ? Mat.SKY_SMOOTH : null;                                  // the plate steps in
+            if (h == -3) return r <= Math.max(rs + 1.0, R - 2.0) ? Mat.SKY_SMOOTH : null;
             if (r > rs) return null;
             if (h == -4 || Math.floorMod(top - 4 - y, 12) == 11) return Mat.ASHLAR_TRIM;   // a trim under the collar, rings down the shaft
             return Mat.SKY_SMOOTH;
@@ -5719,6 +5720,11 @@ public final class LabyrinthLayout {
                     }
                 }
                 case SKY -> {
+                    // the jetpack decks (8:04:42): pale tops, a few teal clumps at the curb, the vines over the edge
+                    if (kind.equals("deck")) {
+                        if ((rim || corner || solid >= 1) && noise2(x / 2.0, z / 2.0, 44) > 0.62 && hash(x, y, z) < 0.6) plantAt(x, y, z, fl.edge());
+                        break;
+                    }
                     if ((rim || corner) && noise2(x / 3.0, z / 3.0, 45) > 0.42 && hash(x, y, z) < 0.75) plantAt(x, y, z, fl.edge());
                     // moss carpets on the cream ruins' tops (bridges, landings, broken column heads)
                     else if (!ground && (rim || corner) && !kind.equals("hall") && noise2(x / 4.0, z / 4.0, 46) > 0.6) plantAt(x, y, z, Mat.MOSS_CARPET);
