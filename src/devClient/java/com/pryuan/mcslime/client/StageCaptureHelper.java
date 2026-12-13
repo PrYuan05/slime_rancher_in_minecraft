@@ -6922,6 +6922,46 @@ public final class StageCaptureHelper {
             shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
             names.add("r19_clean_" + clnN[k]);
         }
+        // Terrarium hill prototype (layered terrain): two overviews, the bridge's approach, the walk toward the terraces,
+        // the terrace stair from its foot, the sunken court from its rim and from its floor, and the hill side-on
+        double[][] hill = {
+                {292, 132, -112, 214, 86, -196}, {300, 128, -292, 210, 88, -196},
+                {164, 88.62, -190.5, 205, 92, -196}, {234.5, 89.62, -200.5, 222, 98, -232},
+                {217.5, 90.62, -217.5, 217.5, 101, -240}, {217.5, 90.62, -164.5, 219, 78, -146},
+                {213.5, 80.62, -146.5, 226, 84, -156}, {310, 88, -190, 205, 80, -190}};
+        String[] hillN = {"overview_se", "overview_ne", "bridge_approach", "walk_to_terraces",
+                "terrace_stair", "court_rim", "court_floor", "side_east"};
+        for (int k = 0; k < hill.length; k++) {
+            double[] m = hill[k];
+            shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
+            names.add("r20_hill_" + hillN[k]);
+        }
+        // what the Terrarium sees of its neighbours (user: the other zones seen from the Terrarium must look good), from
+        // the top terrace and the court's rim; and the Lava Depths' gorge from inside and its outside from the air
+        double[][] view = {
+                {226.5, 103.62, -235.5, 290, 65, 10}, {226.5, 103.62, -235.5, 150, 90, -80}, {226.5, 103.62, -235.5, 10, 70, -215},
+                {217.5, 88.62, -161.5, 290, 62, 10}, {217.5, 88.62, -161.5, 150, 90, -80},
+                {318, 64.62, 9.5, 282, 55, 8}, {340, 110, -60, 280, 60, 30}};
+        String[] viewN = {"hilltop_to_lava", "hilltop_to_pipes", "hilltop_to_core", "rim_to_lava", "rim_to_pipes",
+                "lava_gorge", "lava_outside"};
+        for (int k = 0; k < view.length; k++) {
+            double[] m = view[k];
+            shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
+            names.add("r21_view_" + viewN[k]);
+        }
+        // layered terrain in the other zones: the Waterworks' sunken pool, balcony and glass tube, Dream Land's mounds,
+        // colonnade and amethyst basin, the Core's gallery and glass band
+        double[][] layCam = {
+                {-120, 82, 272, -150, 70, 262}, {-122, 82, 250, -150, 81, 282}, {-140, 80.62, 370, -140, 80, 340},
+                {-190, 130, 60, -240, 92, 10}, {-215, 103, 32, -240, 92, 10}, {-252, 100, 40, -244, 86, 24},
+                {0, 61.62, -205, 0, 77, -236}, {55, 118, -150, 0, 82, -215}, {110, 75, -40, 150, 70, -80}};
+        String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
+                "core_gallery", "core_outside", "pipes_outside"};
+        for (int k = 0; k < layCam.length; k++) {
+            double[] m = layCam[k];
+            shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
+            names.add("r22_layers_" + layN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
