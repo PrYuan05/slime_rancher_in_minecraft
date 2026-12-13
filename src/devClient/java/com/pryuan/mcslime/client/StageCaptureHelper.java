@@ -6755,6 +6755,19 @@ public final class StageCaptureHelper {
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
             names.add("r21_view_" + viewN[k]);
         }
+        // layered terrain in the other zones: the Waterworks' sunken pool, balcony and glass tube, Dream Land's mounds,
+        // colonnade and amethyst basin, the Core's gallery and glass band
+        double[][] lay = {
+                {-120, 82, 272, -150, 70, 262}, {-128, 84.62, 284, -145, 73, 262}, {-140, 80.62, 370, -140, 80, 340},
+                {-190, 130, 60, -240, 92, 10}, {-205, 95.62, 18, -240, 92, 0}, {-252, 100, 40, -244, 86, 24},
+                {0, 61.62, -200, 0, 72, -235}, {60, 100, -160, 0, 75, -215}};
+        String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
+                "core_gallery", "core_outside"};
+        for (int k = 0; k < lay.length; k++) {
+            double[] m = lay[k];
+            shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
+            names.add("r22_layers_" + layN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
