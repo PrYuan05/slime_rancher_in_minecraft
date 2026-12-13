@@ -6732,7 +6732,7 @@ public final class StageCaptureHelper {
         // the terrace stair from its foot, the sunken court from its rim and from its floor, and the hill side-on
         double[][] hill = {
                 {292, 132, -112, 214, 86, -196}, {300, 128, -292, 210, 88, -196},
-                {164, 88.62, -190.5, 205, 92, -196}, {232.5, 88.62, -199.5, 240, 96, -226},
+                {164, 88.62, -190.5, 205, 92, -196}, {225.5, 88.62, -214.5, 238, 97, -236},
                 {217.5, 88.62, -211.5, 217.5, 97, -233}, {217.5, 90.62, -164.5, 219, 78, -146},
                 {213.5, 80.62, -146.5, 226, 84, -156}, {310, 88, -190, 205, 80, -190}};
         String[] hillN = {"overview_se", "overview_ne", "bridge_approach", "walk_to_terraces",
