@@ -6720,6 +6720,14 @@ public final class StageCaptureHelper {
             shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
             names.add("r18_fix_" + fixN[k]);
         }
+        // #103 clean centres: the Terrarium's plaza, a Terrarium wall foot, the Core's aisle
+        int[][] cln = {{151, 87, -189, 7, 0}, {204, 86, -206, 0, 7}, {1, 60, -182, 7, 0}};
+        String[] clnN = {"terrarium_plaza", "terrarium_wall_foot", "core_aisle"};
+        for (int k = 0; k < cln.length; k++) {
+            int[] m = cln[k];
+            shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
+            names.add("r19_clean_" + clnN[k]);
+        }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
         java.util.Set<String> seenRoom = new java.util.HashSet<>();

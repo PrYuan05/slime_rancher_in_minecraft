@@ -2949,6 +2949,34 @@ public final class LabyrinthLayout {
         }
     }
 
+    /** Floor paving open on top with the floor running on round it (not a planter rim, a step or a wall top). */
+    static boolean openPaving(Sampler sc, int x, int y, int z) {
+        if (!paving(sc.at(x, y, z)) || sc.at(x, y + 2, z) != null) return false;
+        Mat up = sc.at(x, y + 1, z);
+        if (up != null && up.supports()) return false;
+        int n = 0;
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            Mat b = sc.at(x + d[0], y, z + d[1]), b1 = sc.at(x + d[0], y + 1, z + d[1]);
+            if (solidAt(b) && (b1 == null || !b1.supports())) n++;
+        }
+        return n >= 3;
+    }
+
+    /** How many of the 8 cells round (x, y, z) are open floor paving. */
+    static int pavedRound(Sampler sc, int x, int y, int z) {
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            if ((dx != 0 || dz != 0) && openPaving(sc, x + dx, y, z + dz)) n++;
+        return n;
+    }
+
+    /** True at the foot of a wall: a block standing 2 high beside the cell's open top. */
+    static boolean wallFoot(Sampler sc, int x, int y, int z) {
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+            if (solidAt(sc.at(x + d[0], y + 1, z + d[1])) && solidAt(sc.at(x + d[0], y + 2, z + d[1]))) return true;
+        return false;
+    }
+
     private void force(int x, int y, int z, Mat m) {
         if (y < 0 || y >= HEIGHT) return;
         forced.computeIfAbsent(chunkKey(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[]{x, y, z, m.ordinal()});
@@ -3006,7 +3034,7 @@ public final class LabyrinthLayout {
         for (Module m : modules) {
             for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
                 LabyrinthZone zn = LabyrinthZone.at(x, z);
-                if (zn != LabyrinthZone.LAVA && zn != LabyrinthZone.WATER && zn != LabyrinthZone.DREAM) continue;
+                if (zn == LabyrinthZone.SKY) continue;
                 for (int y = Math.max(1, m.y0() - 2); y <= Math.min(HEIGHT - 3, m.y1() + 2); y++) {
                     Mat a = sc.at(x, y, z);
                     if (a == null || !seen.add(posKey(x, y, z))) continue;
@@ -3026,6 +3054,27 @@ public final class LabyrinthLayout {
                             default -> Mat.AIR;
                         };
                         force(x, y, z, to);
+                    } else if (zn == LabyrinthZone.TERRARIUM || zn == LabyrinthZone.CORE) {
+                        // open paving stays clean: plants and carpets only in planters, on mounds and (Terrarium) in
+                        // clumps at the wall feet
+                        boolean foot = zn == LabyrinthZone.TERRARIUM && wallFoot(sc, x, y, z);
+                        if (openPaving(sc, x, y, z)) {
+                            Mat up = sc.at(x, y + 1, z);
+                            if (up != null && (up.plant() || bedPlant(up) || up == Mat.MOSS_CARPET || up == Mat.CORAL_STEM) && !foot) {
+                                force(x, y + 1, z, Mat.AIR);
+                                if (up == Mat.CORAL_STEM) force(x, y + 2, z, Mat.AIR);
+                            }
+                            else if (foot && up == null && noise2(x / 2.0, z / 2.0, 641) > 0.42) {
+                                force(x, y, z, Mat.MOSS);   // a clump at the wall's foot
+                                double k = hash(x, y + 643, z);
+                                force(x, y + 1, z, k < 0.45 ? Mat.FERN : k < 0.8 ? Mat.SHORT_GRASS : Mat.FLOWER_WHITE);
+                            }
+                        } else if (a == Mat.MOSS && !foot && pavedRound(sc, x, y, z) >= 5) {
+                            // moss that crept into the plaza goes back to paving, with whatever grew on it
+                            force(x, y, z, Mat.PALE);
+                            Mat up = sc.at(x, y + 1, z);
+                            if (up != null && !up.supports()) force(x, y + 1, z, Mat.AIR);
+                        }
                     } else if (zn == LabyrinthZone.WATER) {
                         if (a != Mat.MOSS && a != Mat.MOSS_CARPET || !nearWater(sc, x, y, z)) continue;
                         if (a == Mat.MOSS) {

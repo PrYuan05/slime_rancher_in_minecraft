@@ -662,8 +662,9 @@ class LabyrinthLayoutTest {
             assertNotNull(v, zn + " has no moss");
             assertTrue(v[2] * 100 >= v[1] * 15, zn + ": only " + v[2] + " of " + v[1] + " open moss tops carry a plant");
         }
-        // the Terrarium's moss grew from 723 cells; the Waterworks' keeps only its dry moss (waterworksMossStaysDry)
-        assertTrue(c.get(LabyrinthZone.TERRARIUM)[0] >= 1000, "the moss did not grow");
+        // the Terrarium's moss (723 cells before) grows at the beds and wall feet but stays out of the plaza
+        // (terrariumAndCoreCentresClean); the Waterworks' keeps only its dry moss (waterworksMossStaysDry)
+        assertTrue(c.get(LabyrinthZone.TERRARIUM)[0] >= 750, "the moss did not grow");
     }
 
     /** Runs {@code cell} once over every cell of every module's box (2 around) in {@code zone}. */
@@ -724,6 +725,27 @@ class LabyrinthLayoutTest {
         });
         System.out.println("[LabCurb] DREAM plants on paths " + n[0] + ", grass without a curb " + n[1]);
         assertEquals(0, n[0] + n[1], String.valueOf(bad));
+    }
+
+    /** [LabClean] SR2 footage review: the Terrarium's plaza and the Core's aisle are clean paving (plants in planters). */
+    @Test
+    void terrariumAndCoreCentresClean() {
+        for (LabyrinthZone zn : new LabyrinthZone[]{LabyrinthZone.TERRARIUM, LabyrinthZone.CORE}) {
+            int[] n = new int[2];
+            List<String> bad = new ArrayList<>();
+            eachCell(zn, c -> {
+                int x = c[0], y = c[1], z = c[2];
+                if (!LabyrinthLayout.openPaving(s, x, y, z)) return;
+                n[1]++;
+                Mat up = s.at(x, y + 1, z);
+                if (up == null || !(up.plant() || LabyrinthLayout.bedPlant(up) || up == Mat.MOSS_CARPET)) return;
+                if (zn == LabyrinthZone.TERRARIUM && LabyrinthLayout.wallFoot(s, x, y, z)) return;
+                n[0]++;
+                if (bad.size() < 8) bad.add(up + " at " + x + "," + (y + 1) + "," + z);
+            });
+            System.out.println("[LabClean] " + zn + " plants on open paving " + n[0] + " of " + n[1]);
+            assertEquals(0, n[0], zn + ": " + bad);
+        }
     }
 
     /** [LabFloat]: no plant in any zone hangs in the air (round 8 audit target: 0 per zone). */
