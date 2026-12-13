@@ -1234,10 +1234,6 @@ class LabyrinthLayoutTest {
         assertNull(s.at(wx + 2, wy + 4, face), "a pane open on the face");
         assertEquals(Mat.GLASS_SKY, s.at(wx + 2, wy + 4, LabyrinthLayout.WALL_S), "sky glass behind the pane");
         assertEquals(Mat.BRONZE, s.at(wx, wy + 7, face), "the rim");
-        int sill = d[d.length - 1][3] + 1;   // a blind door under the window, level with the last deck (8:05:22)
-        assertNull(s.at(wx, sill + 1, face), "the door's opening");
-        assertEquals(Mat.BRONZE, s.at(wx, sill + 1, LabyrinthLayout.WALL_S), "the door's bronze leaf");
-        assertEquals(Mat.KEYSTONE, s.at(wx, sill + 5, face), "the door's keystone");
     }
 
     /** LOOK_SPEC 0: the Impossible Sky is closed in by its ring wall, opened only where a walkway runs through. */

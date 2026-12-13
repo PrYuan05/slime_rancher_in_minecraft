@@ -3252,19 +3252,20 @@ public final class LabyrinthLayout {
     // ------------------------------------------------------------------ L6 routes: the jetpack deck chain and the wheel window
 
     /**
-     * The Starlight route's jetpack hop (SR2 8:01:08, 8:04:42 and 8:05:22): a side branch off bridge 4's west parapet.
+     * The Starlight route's jetpack hop (SR2 8:04:42, unverified against more footage): a side branch off bridge 4's west parapet.
      * Free-standing round shafts rise out of the cloud sea along the south wall's inner face, each carrying a wide round
      * deck like a mushroom cap: grey-blue paving, a low pale curb round its rim (open toward its neighbours), a bronze
      * band round its edge and a stepped collar under it (a pink copper band, then a bronze ring) down to the shaft.
-     * The decks climb from the bridge to a blind arched door under the {@link #skyWheelWindow wheel window} (8:05:22);
-     * the third carries a Radiant Projector, decoration only (user: not a puzzle for now; in SR2 the player places
-     * them). {cx, cz, R, top}; gaps 3-4 blocks, 3 up each hop.
+     * The decks climb from the bridge to under the {@link #skyWheelWindow wheel window} (8:04:42: vined round decks with
+     * bronze rims over the cloud sea along a tower wall, the round window over them, a projector's beam among them);
+     * the third carries a Radiant Projector, decoration only (user: not a puzzle for now). {cx, cz, R, top}; gaps 3-4
+     * blocks, 3 up each hop. Where the chain leads past the last deck no SR2 frame shows yet: it ends there.
      */
     static final int[][] HOP_DECKS = {{-22, 129, 4, 81}, {-33, 134, 4, 84}, {-44, 129, 5, 87}, {-56, 132, 4, 90},
             {-66, 127, 4, 93}, {-74, 137, 5, 96}};
     /** Which of {@link #HOP_DECKS} carries the decorative Radiant Projector. */
     static final int HOP_PROJECTOR = 2;
-    /** The wheel window's centre on the south wall (x, y): over the last deck's door, between the towers at x -90 and -54. */
+    /** The wheel window's centre on the south wall (x, y): over the last deck, between the towers at x -90 and -54. */
     static final int WHEEL_X = -74, WHEEL_Y = 112;
     /** The wheel window's radius to its bronze rim (8 spokes inside, a hub and an inner ring). */
     static final double WHEEL_R = 7.5;
@@ -3279,7 +3280,7 @@ public final class LabyrinthLayout {
         for (int i = 0; i < HOP_DECKS.length; i++) {
             int[] d = HOP_DECKS[i];
             int[] prev = i > 0 ? HOP_DECKS[i - 1] : new int[]{-12, HOP_DECKS[0][1]};
-            int[] next = i + 1 < HOP_DECKS.length ? HOP_DECKS[i + 1] : new int[]{WHEEL_X, WALL_S};   // the last opens to the door
+            int[] next = i + 1 < HOP_DECKS.length ? HOP_DECKS[i + 1] : null;
             hopDeck("sky_hop_deck_" + i, d[0], d[1], d[2], d[3], prev, next, i == HOP_PROJECTOR);
         }
         int[] p = HOP_DECKS[HOP_PROJECTOR];
@@ -3325,8 +3326,7 @@ public final class LabyrinthLayout {
      * The round window behind the deck chain (SR2 8:04:42): set into the south wall's inner face over the last decks, a
      * bronze rim, an inner ring and a hub joined by 8 spokes, light sky glass between them on the wall's middle layer
      * (the face layer open: the window sits one deep), a pale moulding round it. Laid after the wall, over a plain
-     * stretch of ashlar it clears of the arcade's windows round it. Under it, level with the last deck, a blind
-     * round-headed door 3 wide (8:05:22): a bronze leaf one deep in a pale frame, a keystone over it.
+     * stretch of ashlar it clears of the arcade's windows round it, down to the last deck.
      */
     private void skyWheelWindow() {
         int face = WALL_S - 1, mid = WALL_S;   // the inner face layer and the wall's middle
@@ -3334,11 +3334,6 @@ public final class LabyrinthLayout {
         int sill = HOP_DECKS[HOP_DECKS.length - 1][3] + 1;
         add(WHEEL_X - span, sill - 3, face - 1, WHEEL_X + span, CORNICE - 1, mid, (x, y, z) -> {
             double dx = x - WHEEL_X, dy = y - WHEEL_Y, r = Math.hypot(dx, dy);
-            int adx = (int) Math.abs(dx), h = y - sill;
-            boolean door = h >= 0 && (h <= 3 ? adx <= 1 : h == 4 && adx == 0);
-            boolean frame = !door && h >= 0 && (h <= 3 ? adx == 2 : h == 4 ? adx == 1 : h == 5 && adx == 0);
-            if (door) return z == face ? Mat.AIR : z == mid ? Mat.BRONZE : null;
-            if (frame && z == face) return h == 5 ? Mat.KEYSTONE : Mat.ASHLAR_TRIM;
             if (r <= WHEEL_R + 1.2) {
                 if (z == face - 1) return r > WHEEL_R - 1.0 && r <= WHEEL_R + 0.2 ? Mat.BRONZE : r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : null;
                 if (r > WHEEL_R - 1.0) return z == face && r > WHEEL_R + 0.2 ? Mat.ASHLAR_TRIM : Mat.BRONZE;   // rim and moulding
