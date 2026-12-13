@@ -190,7 +190,8 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
-            } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)) {
+            } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)
+                    || "review_sky_paving".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -348,6 +349,8 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
+        } else if ("review_sky_paving".equals(CAPTURE_STAGE)) {
+            tickStageSkyPaving(mc, server, t);       // material session: L6 grey-blue paving deck (full, slab, stairs) and teal moss
         } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
             tickStageLabBricks(mc, server, t);       // material session: each zone's brick wall in the real labyrinth, close + wide
         } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
@@ -9804,6 +9807,79 @@ public final class StageCaptureHelper {
     // 材質 session：天空區（L6）奶油粉石材（MCSLIME_CAPTURE_STAGE=review_sky_stone）。一面 21 寬 × 12 高的測試牆：
     // 細層牆基、大方石牆身、淡銅帶、凸出的壁柱、兩個盲拱（拱石＋拱心石，拱內退一格）、簷口與出挑的平滑半磚；
     // 前面一排衍生方塊（三種石材的半磚／階梯／牆）。
+    // 材質 session：天空區灰藍鋪石（MCSLIME_CAPTURE_STAGE=review_sky_paving）。一片 22×10 的步道甲板：
+    // 西半整格鋪石、東半整格上再鋪一層下半磚（看半磚頂面和整格接不接得起來），中間一條上半磚；南邊一排階梯；
+    // 南北兩邊是青綠苔毯＋幾塊苔，後面一道 labyrinth_stone_brick 牆（看顏色有沒有比牆藍、亮）。
+    private static void tickStageSkyPaving(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var TYPE = net.minecraft.world.level.block.SlabBlock.TYPE;
+                for (int x = -16; x <= 16; x++) for (int z = -12; z <= 14; z++) for (int y = g; y <= g + 12; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -11; x <= 10; x++) for (int z = -5; z <= 6; z++) {
+                    lv.setBlock(new BlockPos(x, g, z), b.apply("labyrinth_sky_paving"), 2);
+                    boolean edge = z == -5 || z == 6;
+                    if (edge) {
+                        lv.setBlock(new BlockPos(x, g + 1, z), b.apply("labyrinth_teal_moss_carpet"), 2);
+                    } else if (x >= 1 && z != 0) {
+                        lv.setBlock(new BlockPos(x, g + 1, z), b.apply("labyrinth_sky_paving_slab"), 2);
+                    } else if (x >= 1) {
+                        lv.setBlock(new BlockPos(x, g + 1, z), b.apply("labyrinth_sky_paving_slab").setValue(TYPE,
+                                net.minecraft.world.level.block.state.properties.SlabType.TOP), 2);
+                    }
+                }
+                for (int[] m : new int[][]{{-11, -5}, {-10, -5}, {10, 6}, {-4, 6}, {-3, 6}}) {
+                    lv.setBlock(new BlockPos(m[0], g, m[1]), b.apply("labyrinth_teal_moss"), 2);
+                }
+                for (int x = -11; x <= 10; x++) {
+                    lv.setBlock(new BlockPos(x, g, 7), b.apply("labyrinth_sky_paving_stairs").setValue(net.minecraft.world.level.block.StairBlock.FACING,
+                            net.minecraft.core.Direction.NORTH), 2);
+                    for (int y = 0; y < 4; y++) lv.setBlock(new BlockPos(x, g + y, -6), b.apply("labyrinth_stone_brick"), 2);
+                }
+                for (int z = -5; z <= 6; z++) for (int y = 0; y < 2; y++) {          // 東邊粉白磚矮牆
+                    lv.setBlock(new BlockPos(11, g + y, z), b.apply("labyrinth_cream_brick"), 2);
+                }
+                String[] tones = {"labyrinth_cream_brick", "labyrinth_dusk_brick", "labyrinth_rose_brick", "labyrinth_blush_brick"};
+                java.util.Random rnd = new java.util.Random(5);
+                for (int x = -16; x <= -11; x++) for (int y = 0; y < 16; y++) {    // 高度漸層牆：每 4 格一階，交界抖動混合
+                    double f = y / 4.0 - 0.5 + (rnd.nextDouble() - 0.5) * 0.9;
+                    lv.setBlock(new BlockPos(x, g + y, -9), b.apply(tones[Math.max(0, Math.min(3, (int) Math.round(f)))]), 2);
+                }
+                for (int x = 12; x <= 16; x++) for (int z = -6; z <= 7; z++) {     // 牆外的雲海：底陰影、中霧、頂白，頂面起伏
+                    double r = Math.sin(x * 1.3 + z * 0.7) + Math.cos(z * 1.1 - x * 0.4);
+                    int top = 1 + (r > 0.6 ? 2 : r > -0.4 ? 1 : 0);
+                    for (int y = 0; y <= top; y++) {
+                        String id = y == top ? "labyrinth_cloud_white" : y == 0 ? "labyrinth_cloud_shade" : "labyrinth_cloud_mist";
+                        lv.setBlock(new BlockPos(x, g + y, z), b.apply(id), 2);
+                    }
+                }
+            });
+            setCamera(server, -0.5, gy + 8.0, 15.0, 180.0F, 32.0F);
+        }
+        if (t == 80) grab(mc, "sp_1_overview.png");
+        if (t == 90) setCamera(server, -1.0, gy + 2.6, 9.5, 180.0F, 14.0F);
+        if (t == 140) grab(mc, "sp_2_low.png");
+        if (t == 150) setCamera(server, -0.5, gy + 20.0, 0.5, 180.0F, 89.9F);
+        if (t == 200) grab(mc, "sp_3_top.png");
+        if (t == 210) setCamera(server, 5.5, gy + 4.0, 2.5, 180.0F, 40.0F);
+        if (t == 260) grab(mc, "sp_4_slab_join.png");
+        if (t == 270) setCamera(server, 5.5, gy + 5.0, 11.5, 225.0F, 24.0F);
+        if (t == 320) grab(mc, "sp_5_cream_clouds.png");
+        if (t == 330) setCamera(server, 14.0, gy + 6.0, 13.5, 180.0F, 22.0F);
+        if (t == 380) grab(mc, "sp_6_clouds.png");
+        if (t == 390) setCamera(server, -13.0, gy + 8.0, 5.5, 180.0F, 0.0F);
+        if (t == 440) grab(mc, "sp_7_gradient.png");
+        if (t == 480) mc.stop();
+    }
+
     private static void tickStageSkyStone(Minecraft mc, IntegratedServer server, int t) {
         double gy = groundY;
         if (t == 14) {

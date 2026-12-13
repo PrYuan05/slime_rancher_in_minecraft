@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "": {
+      "type": "mcslime:position_tiled",
+      "size": 4,
+      "tiles": [
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_0"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_1"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_2"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_3"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_4"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_5"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_6"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_7"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_8"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_9"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_10"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_11"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_12"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_13"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_14"
+        },
+        {
+          "model": "mcslime:block/ctm/labyrinth_cloud_mist_15"
+        }
+      ]
+    }
+  }
+}
