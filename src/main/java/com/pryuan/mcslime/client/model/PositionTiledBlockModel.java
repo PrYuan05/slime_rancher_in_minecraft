@@ -160,12 +160,25 @@ public final class PositionTiledBlockModel implements DynamicBlockStateModel {
         return materialFlags;
     }
 
-    /** One tile model's part, limited to the faces that use that tile; unculled quads come from the first part only. */
+    /**
+     * One tile model's part, limited to the faces that use that tile. Unculled quads (a slab's inner top face, say) are
+     * limited the same way by the way they face, so each one comes from the tile its own face picked.
+     */
     private record FacePart(BlockStateModelPart part, EnumSet<Direction> faces, boolean unculled) implements BlockStateModelPart {
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {
             if (direction == null) {
-                return unculled ? part.getQuads(null) : List.of();
+                List<BakedQuad> all = part.getQuads(null);
+                if (all.isEmpty()) {
+                    return all;
+                }
+                List<BakedQuad> mine = new ArrayList<>(all.size());
+                for (BakedQuad q : all) {
+                    if (faces.contains(q.direction())) {
+                        mine.add(q);
+                    }
+                }
+                return mine;
             }
             return faces.contains(direction) ? part.getQuads(direction) : List.of();
         }
