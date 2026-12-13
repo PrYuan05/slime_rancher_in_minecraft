@@ -10157,7 +10157,10 @@ public final class StageCaptureHelper {
                 for (int x = -11; x <= 10; x++) {
                     lv.setBlock(new BlockPos(x, g, 7), b.apply("labyrinth_sky_paving_stairs").setValue(net.minecraft.world.level.block.StairBlock.FACING,
                             net.minecraft.core.Direction.NORTH), 2);
-                    for (int y = 0; y < 4; y++) lv.setBlock(new BlockPos(x, g + y, -6), b.apply("labyrinth_stone_brick"), 2);
+                    for (int y = 0; y < 3; y++) lv.setBlock(new BlockPos(x, g + y, -6), b.apply("labyrinth_cream_brick"), 2);   // 整格＋上面一排牆：看牆、階梯是否接著大石塊
+                    lv.setBlock(new BlockPos(x, g + 3, -6), b.apply("labyrinth_cream_brick_wall"), 2);
+                    if (x <= -4) lv.setBlock(new BlockPos(x, g, -5), b.apply("labyrinth_cream_brick_stairs").trySetValue(
+                            net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
                 }
                 for (int z = -5; z <= 6; z++) for (int y = 0; y < 2; y++) {          // 東邊粉白磚矮牆
                     lv.setBlock(new BlockPos(11, g + y, z), b.apply("labyrinth_cream_brick"), 2);
@@ -10192,9 +10195,11 @@ public final class StageCaptureHelper {
         if (t == 380) grab(mc, "sp_6_clouds.png");
         if (t == 390) setCamera(server, -13.0, gy + 8.0, 5.5, 180.0F, 0.0F);
         if (t == 440) grab(mc, "sp_7_gradient.png");
-        if (t == 450) setCamera(server, 18.5, gy + 1.6, 0.5, 90.0F, 4.0F);      // 雲團外的眼睛高度，隔著雲往甲板看：半透明
-        if (t == 500) grab(mc, "sp_8_through_cloud.png");
-        if (t == 540) mc.stop();
+        if (t == 450) setCamera(server, -2.5, gy + 1.62, 2.5, 150.0F, 10.0F);    // 步道上的眼睛高度：鋪石、階梯、整格與牆
+        if (t == 500) grab(mc, "sp_8_eye_level.png");
+        if (t == 560) setCamera(server, 18.5, gy + 1.6, 0.5, 90.0F, 4.0F);      // 雲團外的眼睛高度，隔著雲往甲板看：半透明（#106）
+        if (t == 610) grab(mc, "sp_9_through_cloud.png");
+        if (t == 650) mc.stop();
     }
 
     private static void tickStageSkyStone(Minecraft mc, IntegratedServer server, int t) {
