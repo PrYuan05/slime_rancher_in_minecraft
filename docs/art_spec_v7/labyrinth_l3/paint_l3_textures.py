@@ -19,7 +19,8 @@
   3 紫色的沿階草（black mondo grass 的紫色品種）、紫羅蘭色苔。4 grass_block（頂面草簇、側面 3~4 px 草緣滴落）＋ dirt（土）。
 - dream_tuft：夢境的短草叢（交叉植物）。4 short_grass；用 teal_tuft 的手排葉片骨架換成洋紅紫。
 - dream_canopy：紫色毛球樹冠（9:47）。2 一團團圓滾的絨毛。3 煙樹（smoke tree，Cotinus 的紫色絨毛花序）。4 oak_leaves（葉片簇＋透孔）。
-- dream_wisteria（＋_top）：垂掛的紫藤（9:33）。3 紫藤花序。4 weeping_vines（垂掛交叉植物）；_top 是接樹冠的葉簇。
+- dream_wisteria（＋_top）：垂掛的紫藤（9:33）。3 紫藤花序。4 weeping_vines（垂掛交叉植物）；兩格一串：_top 接樹冠（上緣不齊的葉簇），
+  dream_wisteria 是花序的尾巴，花序從 _top 一路接下去（同一張 16×32 畫布切成兩張），不會每格各自收尖、像一張張掛旗。
 - labyrinth_coral_block、labyrinth_coral、labyrinth_coral_fan、labyrinth_anemone：水道的海底元素（7:48）。
   3 池底珊瑚塊照舊（使用者喜歡）。三種植物照 SR2 水道（影片 7:48 附近，39090 那格）重畫（使用者：「更像SR2」）：
     labyrinth_coral＝桃色鹿角珊瑚（Acropora），一叢很多根短指、指尖奶油色、根部往紫紅；
@@ -63,7 +64,7 @@ from repaint_terrain_30 import (N, XX, YY, ramp, to_img, tnoise, quant, deorphan
 
 ROOT = HERE.parents[2]
 TEX = ROOT / 'src/main/resources/assets/mcslime/textures/block'
-BACKUP = ROOT / '.texture_backups/2026-12-12_l3_texture_variation'   # 第一版：.texture_backups/2026-12-12_labyrinth_l3
+BACKUP = ROOT / '.texture_backups/2026-12-12_dream_wisteria'   # 之前：2026-12-12_l3_texture_variation、2026-12-12_labyrinth_l3
 PREVIEW = ROOT / 'build/previews/labyrinth_l3'
 DRY = '--dry-run' in sys.argv
 
@@ -436,44 +437,89 @@ def dream_canopy(seed=325):
     return to_img(idx, pal, alpha)
 
 
-def wisteria(seed=326, top=False):
-    """垂掛的紫藤：三串密的花序（3 px 寬往下收成 1 px），小花一列列左亮右暗、交錯一格，越往下越淡（尖端最淡）；
-    花序之間透空。_top 上面 3 列是接樹冠的暗紫葉簇，花序從葉簇下面長出來。"""
+def wisteria_pair(seed=326):
+    """垂掛的紫藤，兩格一串（16×32 一張畫布切成兩張）：_top 接樹冠（上緣不齊的暗紫葉簇），dream_wisteria 是尾巴。
+    分枝：三串，每串從葉簇下長出一條 3 px 寬的短主花序，往下 Y 形分叉成 2 條 2 px 的支序，支序再冒出 1 px 的小枝，
+    斜著岔開（每 4~5 列橫移 1 格，碰到邊折回）、長度各不相同；有的支序在 _top 裡就收尖，其餘一路接進下一格（接縫兩側同 x、同寬）。
+    小花一簇簇左亮右暗，由上往下從暗紫漸亮成淡粉紫，尖端最亮；偶爾往外冒一朵，輪廓不會像一條條布條。"""
     rng = np.random.default_rng(seed)
     pal = ramp('#B07CE0', 6, 0.44, 14, 22, 1.05, 0.8)
-    leaf = ramp('#6E48A8', 4, 0.22)                  # 葉簇用樹冠的暗紫，接在樹冠下面不會像一條灰棍
-    idx = np.full((N, N), -1)
-    is_leaf = np.zeros((N, N), bool)
-    for j, sx in enumerate((2, 7, 12)):
-        y0 = 3 if top else rng.integers(0, 2)
-        y1 = N - 1 - (0 if j == 1 else rng.integers(1, 4))
+    leaf = ramp('#6E48A8', 4, 0.22)
+    H = 2 * N
+    idx = np.full((H, N), -1)
+    is_leaf = np.zeros((H, N), bool)
+    lh = np.clip(np.round(1.6 + 1.2 * np.sin(np.arange(N) * 1.7 + 0.6) + rng.uniform(-0.8, 0.8, N)), 0, 3).astype(int)
+
+    def put(y, x, v):
+        if 0 <= y < H and 0 <= x < N and (idx[y, x] < 0 or v > idx[y, x]):
+            idx[y, x] = int(np.clip(round(v), 0, 5))
+
+    def branch(x, y0, y1, w, drift, every, ytop, depth):
+        """一段花序：從 (x, y0) 往下到 y1，寬 w（3/2/1），每 every 列往 drift 方向橫移 1 格；ytop 是整串的起點（算明暗用）。"""
+        phase = int(rng.integers(0, 3))
+        fx = float(x)
         for y in range(y0, y1 + 1):
             t = (y - y0) / max(1, y1 - y0)
-            half = 1 if t < 0.7 else 0
-            x = sx + (1 if (y // 3) % 2 and t > 0.3 else 0)
-            for dx in range(-half, half + 2 if t < 0.45 else half + 1):
-                xx = x + dx
-                if not 0 <= xx < N:
+            ww = w if t < 0.6 else max(1, w - 1)
+            if w == 1:
+                ww = 1
+            if y > y0 and (y - y0) % every == 0:
+                if not 0 <= fx + drift <= N - ww:
+                    drift = -drift                            # 碰到邊就折回來，不會被切掉
+                fx += drift
+            xi = int(round(min(max(fx, 0), N - ww)))
+            g = min(1.0, (y - ytop) / 26.0)               # 整串的明暗：上暗下亮
+            lv = 1.1 + g * 3.0 + t * 0.9
+            cyc = (y + phase) % 3
+            for dx in range(ww):
+                if ww == 3 and cyc == 2 and dx != 1 and rng.random() < 0.6:
                     continue
-                lv = 1 + int(t * 3.2) + (1 if dx <= 0 else 0)
-                if (y + dx) % 3 == 0:
-                    lv -= 1
-                idx[y, xx] = int(np.clip(lv, 0, 5))
-        idx[y1, sx] = 5
-    if top:
-        for x in range(N):
-            for y in range(3 if (x * 7) % 5 < 3 else 2):
-                idx[y, x], is_leaf[y, x] = (2 if (x + y) % 3 else 3), True
-    arr = np.zeros((N, N, 4), np.uint8)
-    for y in range(N):
+                off = {3: (0.7, 0.0, -0.7), 2: (0.5, -0.4), 1: (0.2,)}[ww][dx]
+                if cyc == 2 and dx == ww - 1 and ww > 1:
+                    off -= 0.6
+                put(y, xi + dx, lv + off)
+            if depth > 0 and ww >= 2 and 0.15 < t < 0.85 and cyc == 0 and rng.random() < 0.45:
+                side = xi - 1 if rng.random() < 0.5 else xi + ww
+                put(y, side, lv + 0.5)
+        put(y1, int(round(fx)), 5)
+        return int(round(fx))
+
+    roots = [1, 6, 11]
+    roots = [r + int(rng.integers(0, 2)) for r in roots]
+    for j, sx in enumerate(roots):
+        for k in range(3):
+            lh[min(N - 1, sx + k)] = max(lh[min(N - 1, sx + k)], 2)
+        y0 = max(1, lh[min(N - 1, sx + 1)] - 1) + (j % 2)
+        fork = y0 + int(rng.integers(3, 6))
+        branch(sx, y0, fork, 3, 0, 99, y0, 0)                 # 主花序
+        # 支序：左右各一條斜著岔開，偶爾中間再一條直的；長度各不相同（短的在 _top 裡收尖）
+        kids = [(-1, max(0, sx - 1)), (1, min(N - 2, sx + 2))]                    # Y 形分叉：兩條支序一開始就隔開 1 格
+        for n_, (d, kx) in enumerate(kids):
+            short = (j + n_) % 3 == 1
+            y1 = fork + (int(rng.integers(4, 8)) if short else int(rng.integers(15, 22)))
+            y1 = min(H - 2, y1)
+            every = int(rng.integers(4, 6))
+            ex = branch(kx, fork + 1, y1, 2 if d != 0 else 1, d, every, y0, 1)
+            # 小枝：支序中段往外再岔一條 1 px 的
+            if not short and rng.random() < 0.85:
+                yb = fork + 1 + int((y1 - fork) * rng.uniform(0.35, 0.55))
+                bx = kx + d * (yb - fork - 1) // every
+                branch(bx + (1 if d >= 0 else -1), yb, min(H - 2, yb + int(rng.integers(3, 7))), 1,
+                       d if d != 0 else (1 if rng.random() < 0.5 else -1), 2, y0, 0)
+    for x in range(N):
+        for y in range(lh[x]):
+            idx[y, x], is_leaf[y, x] = (1 if y == lh[x] - 1 else (2 if (x + y) % 3 else 3)), True
+    arr = np.zeros((H, N, 4), np.uint8)
+    for y in range(H):
         for x in range(N):
             v = idx[y, x]
             if v < 0:
                 continue
             c = leaf[min(v, 3)] if is_leaf[y, x] else pal[v]
-            arr[y, x, :3] = np.round(c * 255)
+            arr[y, x, :3] = np.round(np.asarray(c) * 255)
             arr[y, x, 3] = 255
-    return Image.fromarray(arr, 'RGBA')
+    im = Image.fromarray(arr, 'RGBA')
+    return im.crop((0, 0, N, N)), im.crop((0, N, N, H))
 
 
 # ---------------------------------------------------------------- 珊瑚
@@ -757,13 +803,14 @@ def giant_lily_pad(seed=361):
 # ---------------------------------------------------------------- 輸出
 
 def textures() -> dict:
+    wis = wisteria_pair()
     t = {
         'dream_soil': dream_soil()[0],
         'dream_grass_block_side': dream_grass_side(),
         'dream_tuft': dream_tuft(),
         'dream_canopy': dream_canopy(),
-        'dream_wisteria': wisteria(),
-        'dream_wisteria_top': wisteria(top=True),
+        'dream_wisteria': wis[1],
+        'dream_wisteria_top': wis[0],
         'labyrinth_coral_block': coral_block(),
         'labyrinth_coral': coral_plant(),
         'labyrinth_coral_fan': coral_fan(),
@@ -822,8 +869,12 @@ def preview(t: dict):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     t = textures()
+    # 指定名稱就只寫那幾張（例：paint_l3_textures.py dream_wisteria dream_wisteria_top）。
+    # dream_soil、dream_grass_block_side、giant_lily_pad 之後在別的 PR 另外改過，整批重跑會蓋掉它們。
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
     for n, im in t.items():
-        save(n, im)
+        if not only or n in only:
+            save(n, im)
     preview(t)
 
 

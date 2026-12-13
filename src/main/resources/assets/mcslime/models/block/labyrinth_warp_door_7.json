@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "d": "mcslime:block/labyrinth_warp_door",
+    "particle": "mcslime:block/labyrinth_warp_door"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            2.0,
+            4.0,
+            4.0,
+            6.0
+          ],
+          "texture": "#d"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#d"
+        }
+      }
+    }
+  ]
+}
