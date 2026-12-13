@@ -16,7 +16,7 @@ layout(location = 3) in vec2 sliceInfo;
 
 layout(location = 0) out vec4 fragColor;
 
-const float MASK_LO_BOTTOM = 0.2;
+const float MASK_LO_BOTTOM = 0.62;
 const float MASK_LO_TOP = 0.76;
 const float MASK_SPAN = 0.20;
 const vec3 SUN_DIR = vec3(-0.86, 0.42, -0.29);

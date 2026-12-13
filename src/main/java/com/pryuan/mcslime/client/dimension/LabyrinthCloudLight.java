@@ -1,12 +1,15 @@
 package com.pryuan.mcslime.client.dimension;
 
 /**
- * Light for the Impossible Sky's cloud sea, the way shader packs make clouds read light and soft: the sea is a stack
- * of {@link #SLICES} thin sheets sharing one density field. Each sheet keeps only the density over its own threshold,
+ * Light for the Impossible Sky's cloud sea, the way shader packs make clouds read light and soft: over the sea's own
+ * translucent cloud blocks (three tones at about 77%, #106: they stay what the eye sees) lies a stack of
+ * {@link #SLICES} thin, faint sheets sharing one density field. Each sheet keeps only the density over its own threshold,
  * which rises with height, so the stack narrows into rounded puffs with gaps between them. The low sheets are a cool
  * shaded grey-blue (the clouds' undersides, seen in the gaps), the top ones warm white; every puff's thin rim catches
  * the light (silver lining), most when looking toward the sun. Pillars and walkways going down into the sea pass
- * through sheet after sheet, so they fade into it instead of stopping at a hard line.
+ * through sheet after sheet, so they fade into it instead of stopping at a hard line. In the valleys there is no sheet
+ * at all and even the crowns stay see-through, so the blocks' tones show everywhere; the sheets sit at .3 / .8 of a
+ * block, never on a block face (no z-fighting), and under the cloud banks and their skirts (y 39 and up).
  *
  * <p>The per-pixel part runs in {@code assets/mcslime/shaders/core/labyrinth_cloud.fsh}; {@link #shade} is its Java
  * mirror, and the constants here must match the shader's (LabyrinthCloudLightTest reads the shader to check).
@@ -21,8 +24,8 @@ public final class LabyrinthCloudLight {
     /** Blocks per texture repeat: wide puffs to go with their height. */
     public static final float TILE = 150.0F;
 
-    /** The bottom sheet covers the whole sea (no cloud block shows through); the top keeps only the crowns. */
-    static final float MASK_LO_BOTTOM = 0.2F, MASK_LO_TOP = 0.76F, MASK_SPAN = 0.20F;
+    /** The bottom sheet keeps only the thicker half of the cloud, the top only the crowns: the valleys stay clear. */
+    static final float MASK_LO_BOTTOM = 0.62F, MASK_LO_TOP = 0.76F, MASK_SPAN = 0.20F;
     static final float[] SUN_DIR = {-0.86F, 0.42F, -0.29F};
     static final float HG_G = 0.45F, RIM_AMBIENT = 0.25F, NIGHT_LINING = 0.45F, LINING_AMOUNT = 1.0F, LINING_GAIN = 1.2F;
     static final float[] SUN_LINING = {1.06F, 1.0F, 0.9F}, MOON_LINING = {0.92F, 0.98F, 1.1F};
@@ -34,7 +37,7 @@ public final class LabyrinthCloudLight {
     /** The undersides (low sheets): a cool shaded grey-blue. The tops: a warm white. */
     static final int UNDER = 0xCCD6F0, TOP = 0xF8F4EE;
     /** Each sheet's opacity, low sheets a little more solid. */
-    static final float ALPHA_BOTTOM = 0.5F, ALPHA_TOP = 0.24F;
+    static final float ALPHA_BOTTOM = 0.10F, ALPHA_TOP = 0.13F;
 
     private LabyrinthCloudLight() {}
 

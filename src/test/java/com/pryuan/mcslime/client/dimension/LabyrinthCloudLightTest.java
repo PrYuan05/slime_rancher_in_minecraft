@@ -80,7 +80,7 @@ class LabyrinthCloudLightTest {
                 assertTrue(LabyrinthCloudLight.mask(d, hi) <= LabyrinthCloudLight.mask(d, lo) + 1e-6F);
             }
         }
-        assertEquals(1.0F, LabyrinthCloudLight.mask(0.4F, 0.0F), 1e-6F);   // the bottom sheet is solid everywhere
+        assertEquals(0.0F, LabyrinthCloudLight.mask(0.6F, 0.0F), 1e-6F);   // the valleys have no sheet at all
         assertEquals(0.0F, LabyrinthCloudLight.mask(0.75F, 1.0F), 1e-6F);  // the top one only where the puff is thickest
         assertEquals(1.0F, LabyrinthCloudLight.mask(1.0F, 1.0F), 1e-6F);
         // tall crowns, still under the eye of SR2 105's look across the sea (y 37.5)
@@ -98,12 +98,28 @@ class LabyrinthCloudLightTest {
     }
 
     @Test
-    void theSeaIsSolidAndOnlyThickCloudReachesTheTopSheets() {
-        assertTrue(stackOpacity(0.4F) > 0.6F, "the valleys hide the cloud blocks: " + stackOpacity(0.4F));
-        assertTrue(stackOpacity(1.0F) > 0.97F, "a crown: " + stackOpacity(1.0F));
+    void theBlocksStayVisibleUnderTheSheets() {
+        // #106's translucent three-tone cloud blocks are what the eye sees: nothing over the valleys, the flanks faint,
+        // and even a crown's full stack of sheets stays see-through
+        assertEquals(0.0F, stackOpacity(0.6F), 1e-6F);
+        assertTrue(stackOpacity(0.75F) < 0.35F, "a flank: " + stackOpacity(0.75F));
+        assertTrue(stackOpacity(1.0F) > 0.6F && stackOpacity(1.0F) <= 0.8F, "a crown: " + stackOpacity(1.0F));
+        for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
+            assertTrue(LabyrinthCloudLight.sliceAlpha(LabyrinthCloudLight.sliceH(i)) <= 0.15F);
+        }
         // how high the cloud stands: the highest sheet that still keeps half of a texel
-        assertTrue(standsTo(0.45F) < 0.35F, "valleys stay low: " + standsTo(0.45F));
-        assertTrue(standsTo(0.98F) > 0.9F, "crowns reach the top: " + standsTo(0.98F));
+        assertTrue(standsTo(0.7F) < 0.2F, "the thinner cloud stays low: " + standsTo(0.7F));
+        assertTrue(standsTo(0.99F) > 0.9F, "crowns reach the top: " + standsTo(0.99F));
+    }
+
+    @Test
+    void sheetsNeverSitOnABlockFaceNorReachTheCloudBanks() {
+        for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
+            float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(i);
+            float frac = y - (float) Math.floor(y);
+            assertTrue(frac > 0.15F && frac < 0.85F, "sheet " + i + " at y " + y + " would z-fight a block face");
+            assertTrue(y < 39.0F, "under the cloud banks and their skirts (y 39+)");
+        }
     }
 
     private static float standsTo(float density) {
@@ -130,7 +146,7 @@ class LabyrinthCloudLightTest {
             }
         }
         float b = bottom / (float) n, t = top / (float) n;
-        assertTrue(b > 0.99F, "the bottom sheet covers the whole sea: " + b);
+        assertTrue(b > 0.25F && b < 0.6F, "the bottom sheet covers the thicker half, the valleys stay clear: " + b);
         assertTrue(t > 0.04F && t < 0.4F, "the top sheet only the puffs' crowns: " + t);
     }
 
@@ -174,9 +190,9 @@ class LabyrinthCloudLightTest {
     void moundsAreLitOnTheirSunSideAndShadedOnTheFarSide() {
         float[] down = norm(0.0F, -1.0F, 0.0F);
         float[] tint = LabyrinthCloudLight.sliceRgb(0.6F);
-        float[] flat = LabyrinthCloudLight.shade(0.95F, 0.95F, 0.6F, 1.0F, tint, 1.0F, down);
-        float[] sunSide = LabyrinthCloudLight.shade(0.95F, 0.85F, 0.6F, 1.0F, tint, 1.0F, down);   // thinning toward the sun
-        float[] farSide = LabyrinthCloudLight.shade(0.95F, 1.0F, 0.6F, 1.0F, tint, 1.0F, down);    // thickening toward it
+        float[] flat = LabyrinthCloudLight.shade(0.94F, 0.94F, 0.6F, 1.0F, tint, 1.0F, down);
+        float[] sunSide = LabyrinthCloudLight.shade(0.94F, 0.84F, 0.6F, 1.0F, tint, 1.0F, down);   // thinning toward the sun
+        float[] farSide = LabyrinthCloudLight.shade(0.94F, 1.0F, 0.6F, 1.0F, tint, 1.0F, down);    // thickening toward it
         assertTrue(lum(sunSide) > lum(flat) + 0.03F, "sun side lit");
         assertTrue(lum(farSide) < lum(flat) - 0.03F, "far side shaded");
         assertTrue(lum(sunSide) - lum(farSide) > 0.1F, "clear relief: " + (lum(sunSide) - lum(farSide)));
