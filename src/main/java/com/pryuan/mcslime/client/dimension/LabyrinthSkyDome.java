@@ -63,12 +63,14 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     /**
      * The Impossible Sky's cloud sea as a stack of slices ({@link LabyrinthCloudLight}): its own shader shapes each
      * slice's puffs from the texture's density and lights their rims; the normal carries the slice's height and the
-     * daylight. Translucent, depth-tested, no world fog.
+     * daylight and the lowest mound top that shows the slice; Sampler1 is {@link LabyrinthCloudTops}, the mound
+     * tops around the camera, so the slices only draw over the cloud blocks' mounds. Translucent, depth-tested, no
+     * world fog.
      */
     public static final RenderPipeline CLOUD_SLICE_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
             .withLocation(McSlimeMod.id("pipeline/labyrinth_cloud_slices"))
             .withVertexShader(McSlimeMod.id("core/labyrinth_cloud"))
             .withFragmentShader(McSlimeMod.id("core/labyrinth_cloud"))
@@ -106,7 +108,8 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
 
     public static RenderType cloudSliceType(Identifier texture) {
         return CLOUD_SLICE_TYPES.computeIfAbsent(texture, t -> RenderType.create("mcslime_labyrinth_cloud_slices",
-                RenderSetup.builder(CLOUD_SLICE_PIPELINE).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+                RenderSetup.builder(CLOUD_SLICE_PIPELINE).withTexture("Sampler0", t)
+                        .withTexture("Sampler1", LabyrinthCloudTops.TEXTURE).sortOnUpload().createRenderSetup()));
     }
 
     private static final float RADIUS = 100.0F;

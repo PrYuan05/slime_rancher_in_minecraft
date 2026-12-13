@@ -10,12 +10,13 @@
 layout(location = 0) in vec3 Position;   // camera-relative (the pose carries the camera offset)
 layout(location = 1) in vec2 UV0;
 layout(location = 2) in vec4 Color;      // rgb: the slice's tint (haze, night, height shading), a: opacity
-layout(location = 3) in vec3 Normal;     // x: height in the stack (0 bottom .. 1 top), y: daylight (1 noon .. 0 midnight)
+layout(location = 3) in vec3 Normal;     // x: height in the stack (0 bottom .. 1 top), y: daylight (1 noon .. 0 midnight),
+                                         // z: the lowest mound top that shows this slice (LabyrinthCloudTops.encodeMinTop)
 
 layout(location = 0) out vec2 texCoord0;
 layout(location = 1) out vec4 vertexColor;
 layout(location = 2) out vec3 relPos;
-layout(location = 3) out vec2 sliceInfo;
+layout(location = 3) out vec3 sliceInfo;
 
 void main() {
     vec3 p = Position + ModelOffset;
@@ -23,5 +24,5 @@ void main() {
     texCoord0 = UV0;
     vertexColor = Color;
     relPos = p;
-    sliceInfo = Normal.xy;
+    sliceInfo = Normal;
 }

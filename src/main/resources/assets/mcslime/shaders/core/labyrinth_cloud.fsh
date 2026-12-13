@@ -7,12 +7,19 @@
 // (silver lining): a little from every side, most when looking toward the sun. Thick cores sit a touch in their own
 // shade. LabyrinthCloudLight mirrors this file in Java (keep the constants in step; LabyrinthCloudLightTest checks).
 
+// Sampler1 is LabyrinthCloudTops: each block column's cloud-mound top (red, as block y), wrapped to 128 texels.
+// A slice draws only where the mound under it reaches up to it, so the slices thicken the mound tops and the
+// valleys stay clear; past the texture's window they fade out instead of drawing unmasked.
+
+#include <minecraft:globals.glsl>
+
 uniform sampler2D Sampler0;
+uniform sampler2D Sampler1;
 
 layout(location = 0) in vec2 texCoord0;
 layout(location = 1) in vec4 vertexColor;
 layout(location = 2) in vec3 relPos;
-layout(location = 3) in vec2 sliceInfo;
+layout(location = 3) in vec3 sliceInfo;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -41,8 +48,23 @@ const vec3 CAST_TINT = vec3(0.84, 0.88, 1.0);
 // mound over the darker sheets below, not a pile of pale veils
 const float CORE_DEPTH = 0.06;
 const float CORE_BOOST = 3.4;
+// LabyrinthCloudTops
+const int TOPS_SIZE = 128;
+const float TOP_BASE = 24.0;
+const float TOP_RANGE = 16.0;
+const float FADE_START = 50.0;
+const float FADE_END = 62.0;
 
 void main() {
+    // the block column under this fragment (CameraOffset is the camera's block corner minus its position)
+    vec2 local = relPos.xz - CameraOffset.xz;
+    ivec2 column = (CameraBlockPos.xz + ivec2(floor(local))) & (TOPS_SIZE - 1);
+    float top = floor(texelFetch(Sampler1, column, 0).r * 255.0 + 0.5);
+    float minTop = floor(sliceInfo.z * TOP_RANGE + 0.5) + TOP_BASE;
+    float edge = 1.0 - smoothstep(FADE_START, FADE_END, length(relPos.xz));
+    if (top < minTop || edge <= 0.0) {
+        discard;
+    }
     float density = texture(Sampler0, texCoord0).a;
     float towardSun = texture(Sampler0, texCoord0 + SUN_UV).a;
     float slope = clamp((density - towardSun) * SLOPE_GAIN, -1.0, 1.0);
@@ -51,7 +73,7 @@ void main() {
     float lo = mix(MASK_LO_BOTTOM, MASK_LO_TOP, h);
     float m = smoothstep(lo, lo + MASK_SPAN, density);
     float coreness = smoothstep(lo + MASK_SPAN, lo + MASK_SPAN + CORE_DEPTH, density);
-    float a = vertexColor.a * m * mix(1.0, CORE_BOOST, coreness);
+    float a = vertexColor.a * m * mix(1.0, CORE_BOOST, coreness) * edge;
     if (a < 0.003) {
         discard;
     }
