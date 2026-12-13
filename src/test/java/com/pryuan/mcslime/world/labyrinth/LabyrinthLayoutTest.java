@@ -846,6 +846,14 @@ class LabyrinthLayoutTest {
         for (int x = tx - 9; x <= tx + 9; x++) for (int z = tz + 14; z <= tz + 19; z++)
             if (s.at(x, F + 5, z) != null && s.at(x, F + 5, z).supports() && s.at(x, F + 4, z) != null && s.at(x, F + 4, z).supports()) frame++;
         assertTrue(frame >= 2, "no broken pillars framing the Twin island's south entry");
+        // round 2: and past them the ring wall is breached below the island's floor, so the view runs out
+        int wallHi = 0;
+        for (int x = tx - 20; x <= tx + 20; x++) for (int z = LabyrinthLayout.WALL_S - 3; z <= LabyrinthLayout.WALL_S + 3; z++)
+            for (int y = LabyrinthLayout.WALL_TOP + 2; y > 40; y--) {
+                Mat m = s.at(x, y, z);
+                if (m != null && m != Mat.AIR && m != Mat.CLOUD && !floraLike(m)) { wallHi = Math.max(wallHi, y); break; }
+            }
+        assertTrue(wallHi <= F - 6, "the ring wall south of the Twin island stands to y" + wallHi);
     }
 
     /**
@@ -1038,6 +1046,8 @@ class LabyrinthLayoutTest {
             boolean wasOpen = false;
             for (int t = a0; t <= a1; t++) {
                 int x = alongX ? t : fixed, z = alongX ? fixed : t;
+                // the one breach: south of the Twin island, so its view south opens out (user, P0 round 2)
+                if (side == 1 && Math.abs(x - LabyrinthLayout.SOUTH_VIEW_X) <= LabyrinthLayout.SOUTH_VIEW_HALF) { wasOpen = false; continue; }
                 assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP, z), "the wall's top course is broken at " + x + "," + z);
                 assertNotNull(s.at(x, LabyrinthLayout.WALL_TOP - 12, z), "the wall is open high up at " + x + "," + z);
                 // an opening: air a person can walk through at some height of the walkway band

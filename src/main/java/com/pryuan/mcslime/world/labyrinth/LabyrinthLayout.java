@@ -1977,10 +1977,11 @@ public final class LabyrinthLayout {
         }
         // the curved ruin walls: half round the big plaza (north-east and south-west, off its bridges and the views
         // from the Twin), and behind the Shadow vault's island (north)
-        ruinArc(sc, "sky_plaza_ruin_ne", 0, 20, 34, -72, -18, 98, 76);
-        ruinArc(sc, "sky_plaza_ruin_sw", 0, 20, 34, 122, 168, 98, 76);
+        // round 2 (user: they read as tall fluted towers): low, F+8, and broken deep
+        ruinArc(sc, "sky_plaza_ruin_ne", 0, 20, 34, -72, -18, 88, 70);
+        ruinArc(sc, "sky_plaza_ruin_sw", 0, 20, 34, 122, 168, 88, 70);
         int VF = runFloor(32, 132, 80, LabyrinthZone.DREAM.floor);
-        ruinArc(sc, "sky_vault_ruin_n", -24 - 32, -38, 26, -160, -20, VF + 14, VF - 4);
+        ruinArc(sc, "sky_vault_ruin_n", -24 - 32, -38, 26, -160, -20, VF + 8, VF - 10);
         sc.clear();
     }
 
@@ -2059,7 +2060,7 @@ public final class LabyrinthLayout {
             if (!free) { if (a - 1 - s > bestE - bestS) { bestS = s; bestE = a - 1; } s = a + 1; }
         }
         if (bestE - bestS < 24) return;
-        ruinRing(name, cx, cz, R, bestS + 2, bestE - 2, top, 2.4, 999, 999, 0, NO_GATE, winSill);
+        ruinRing(name, cx, cz, R, bestS + 2, bestE - 2, top, 2.4, 999, 999, 0, NO_GATE, winSill, true);
         skyLayerLog.add(name + " " + (bestS + 2) + ".." + (bestE - 2));
     }
 
@@ -2102,6 +2103,12 @@ public final class LabyrinthLayout {
      */
     private void ruinRing(String name, int cx, int cz, int R, int a0, int a1, int top0, double endDrop,
                           int lowA0, int lowA1, int low, int gateSill, int winSill) {
+        ruinRing(name, cx, cz, R, a0, a1, top0, endDrop, lowA0, lowA1, low, gateSill, winSill, false);
+    }
+
+    /** As above; {@code broken}: deep breaks twice as often and half as deep again (so it reads as a ruin, not a tower). */
+    private void ruinRing(String name, int cx, int cz, int R, int a0, int a1, int top0, double endDrop,
+                          int lowA0, int lowA1, int low, int gateSill, int winSill, boolean broken) {
         ZonePalette p = ZonePalette.of(LabyrinthZone.SKY);
         int B = R + 7, bx0 = cx + B, bx1 = cx - B, bz0 = cz + B, bz1 = cz - B;
         for (int a = a0; a <= a1; a++) {
@@ -2122,21 +2129,23 @@ public final class LabyrinthLayout {
             double arc = Math.toRadians(ang - 90) * (R + 1.2);
             // the top: notched, a deep break here and there, crumbling down toward both ends, broken low in the gap
             double ends = Math.max(0, a0 + 14 - ang) * endDrop + Math.max(0, ang - (a1 - 14)) * endDrop;
-            double hi = top0 + 5 * (noise2(ang / 5.0, 1.5, 81) - 0.5) - (noise2(ang / 9.0, 4.5, 82) > 0.66 ? Math.min(10, (top0 - FOOT_Y) / 4) : 0) - ends;
+            double brk = broken ? (noise2(ang / 6.0, 4.5, 82) > 0.5 ? Math.min(16, (top0 - FOOT_Y) / 3) : 0)
+                    : noise2(ang / 9.0, 4.5, 82) > 0.66 ? Math.min(10, (top0 - FOOT_Y) / 4) : 0;
+            double hi = top0 + 5 * (noise2(ang / 5.0, 1.5, 81) - 0.5) - brk - ends;
             double gap = Math.max(0, Math.min(1, Math.min(ang - lowA0, lowA1 - ang) / 5.0));
             int top = (int) Math.round(hi + (low - 1 + 3 * noise2(ang / 2.5, 7.5, 83) - hi) * gap);
             if (y > top + 1) return null;
             boolean gate = gateSill != NO_GATE;
             double gr = gate ? Math.hypot(arc, Math.max(0, y - (gateSill + 6))) : 99;
             if (y == top + 1) {   // rubble on the broken steps of the ends, never in a window or the gateway
-                if (ends <= 0 || gr <= 5.6 || ruinWindow(arc, top, winSill) != 0 || rr < in + 0.5 || rr >= out - 0.5 || hash(x, 96, z) < 0.5) return null;
+                if (ends <= 0 || gr <= 5.6 || ruinWindow(arc, top, winSill, top) != 0 || rr < in + 0.5 || rr >= out - 0.5 || hash(x, 96, z) < 0.5) return null;
                 double r = hash(x, 91, z);
                 return r < 0.16 ? Mat.PSLAB : r < 0.27 ? stair(true, Dir.values()[(int) (hash(x, 92, z) * 4)], false) : null;
             }
             // the gateway over the stair down: round-topped, 9 wide, a pale ring round it
             if (gate && y > gateSill && Math.abs(arc) <= 4.5 && gr <= 4.5) return null;
             if (gate && y > gateSill && Math.abs(arc) <= 5.6 && gr <= 5.6) return p.trim();
-            int w = ruinWindow(arc, y, winSill);
+            int w = ruinWindow(arc, y, winSill, top);
             if (w == 1) return null;
             if (w == 2) return p.trim();
             boolean face = rr < in + 1 || rr >= out - 1;
@@ -2146,12 +2155,16 @@ public final class LabyrinthLayout {
         });
     }
 
-    /** P0: a {@link #ruinRing}'s round-arched windows every 12 along it in two tiers: 0 wall, 1 opening, 2 its trim. */
-    private static int ruinWindow(double arc, int y, int winSill) {
+    /**
+     * P0: a {@link #ruinRing}'s round-arched windows every 12 along it in two tiers: 0 wall, 1 opening, 2 its trim. Not
+     * where its wall's broken top ({@code top}) leaves less than two courses over the window's head.
+     */
+    private static int ruinWindow(double arc, int y, int winSill, int top) {
         int k = (int) Math.round(arc / 12.0);
         double off = arc - k * 12;
         if (k == 0) return 0;
         for (int wsill : new int[]{winSill + 8, winSill - 14}) {
+            if (top < wsill + 8) continue;
             int h = y - wsill;
             if (Math.abs(off) <= 1.5 && h >= 1 && h <= 4 || Math.abs(off) <= 0.6 && h == 5) return 1;
             if (Math.abs(off) <= 2.5 && (h == 0 || h >= 1 && h <= 6 && Math.abs(off) > 1.5)) return 2;
@@ -2647,8 +2660,15 @@ public final class LabyrinthLayout {
             Mat vine = alongX ? (in > 0 ? Mat.VINE_N : Mat.VINE_S) : (in > 0 ? Mat.VINE_W : Mat.VINE_E);
             if (alongX) {
                 int z0 = fixed - 6 * in, z1 = fixed + 6 * in;
-                add(a0, WALL_FOOT, Math.min(z0, z1), a1, WALL_TOP, Math.max(z0, z1),
-                        (x, y, z) -> wallCell(x, (z - fixed) * in + 1, y, face, x - a0, nearGate, busyIn, busyOut, vine, true));
+                final boolean south = fixed == WALL_S;
+                add(a0, WALL_FOOT, Math.min(z0, z1), a1, WALL_TOP, Math.max(z0, z1), (x, y, z) -> {
+                    int bt = south ? southViewTop(x) : WALL_TOP + 9;
+                    if (y > bt + 1) return null;
+                    Mat m = wallCell(x, (z - fixed) * in + 1, y, face, x - a0, nearGate, busyIn, busyOut, vine, true);
+                    if (y <= bt || m == null || m == Mat.CLOUD || m.plant()) return y <= bt ? m : null;
+                    double r = hash(x, 97, z);   // a few fallen blocks on the broken top
+                    return r < 0.14 ? Mat.PSLAB : r < 0.22 ? stair(true, Dir.values()[(int) (hash(x, 98, z) * 4)], false) : null;
+                });
             } else {
                 int x0 = fixed - 6 * in, x1 = fixed + 6 * in;
                 add(Math.min(x0, x1), WALL_FOOT, a0, Math.max(x0, x1), WALL_TOP, a1,
@@ -2660,6 +2680,7 @@ public final class LabyrinthLayout {
                 int t = a0 + Math.round(i * (a1 - a0) / (float) towers);
                 boolean clear = true;
                 for (int j = Math.max(0, t - a0 - 10); j <= Math.min(n - 1, t - a0 + 10); j++) clear &= gate[j] < 0;
+                if (alongX && fixed == WALL_S && Math.abs(t - SOUTH_VIEW_X) <= SOUTH_VIEW_HALF + 8) clear = false;   // the breach
                 // nor where it would swallow something already built just inside the wall (the Terrarium's projectors)
                 for (int lat = -8; lat <= 8 && clear; lat++) for (int off = 2; off <= 8 && clear; off++) {
                     int x = alongX ? t + lat : fixed + off * in, z = alongX ? fixed + off * in : t + lat;
@@ -2684,6 +2705,23 @@ public final class LabyrinthLayout {
         cloudPillars();
         distantArcades();
         driftingStones();
+    }
+
+    /**
+     * Round 2 of P0 (user: 往南然後嘗試給他留一個幻象是空曠的): south of the Twin island the ring wall is breached, broken
+     * right down below the island's floor for 50 blocks and stepping back up over 14 each side, so the view south from
+     * the island runs out over the cloud sea to the distant arcades. The only stretch of the wall that is not closed.
+     */
+    static final int SOUTH_VIEW_X = 88, SOUTH_VIEW_HALF = 38;
+
+    /** The ring wall's broken top at {@code x} in the south breach (over the wall's top outside it). */
+    static int southViewTop(int x) {
+        double d = Math.abs(x - SOUTH_VIEW_X);
+        if (d > SOUTH_VIEW_HALF) return WALL_TOP + 9;
+        double base = 60 + 6 * noise2(x / 4.0, 5.5, 141);
+        double s = Math.max(0, (d - (SOUTH_VIEW_HALF - 14)) / 14.0);
+        double steps = 8 * (noise2(x / 2.5, 9.5, 142) - 0.5) * Math.sin(Math.PI * Math.min(1, s));
+        return (int) Math.round(base + (WALL_TOP + 1 - base) * Math.pow(s, 1.7) + steps);
     }
 
     /** Round 10: the small stones drifting off the Sky's island rims, {x, top y, z, island deck y}. */
