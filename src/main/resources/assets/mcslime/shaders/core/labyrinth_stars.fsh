@@ -15,11 +15,11 @@ layout(location = 0) in vec3 direction;
 layout(location = 0) out vec4 fragColor;
 
 const float FINE_SCALE = 120.0;
-const float FINE_CHANCE = 0.06;
-const float FINE_SIZE = 0.09;
+const float FINE_CHANCE = 0.08;
+const float FINE_SIZE = 0.1;
 const float BRIGHT_SCALE = 40.0;
 const float BRIGHT_CHANCE = 0.025;
-const float BRIGHT_SIZE = 0.05;
+const float BRIGHT_SIZE = 0.04;
 const float HORIZON_LOW = 0.04;
 const float HORIZON_HIGH = 0.3;
 const float TWINKLE_SPEED = 0.8;
@@ -76,11 +76,11 @@ vec3 starLayer(vec3 d, float scale, float chance, float size, bool bright, float
                 float mag;
                 if (bright) {
                     colour = h < 0.34 ? BRIGHT_CYAN : h < 0.67 ? BRIGHT_PINK : BRIGHT_VIOLET;
-                    mag = 2.2 * (1.0 - TWINKLE_DEPTH + TWINKLE_DEPTH * (0.5 + 0.5 * sin(seconds * TWINKLE_SPEED + h * 40.0)));
-                    glow += 0.25 * exp(-dist / (r * 4.0)) * (size / r);   // a soft halo
+                    mag = 1.5 * (1.0 - TWINKLE_DEPTH + TWINKLE_DEPTH * (0.5 + 0.5 * sin(seconds * TWINKLE_SPEED + h * 40.0)));
+                    glow += 0.06 * exp(-dist / (r * 2.5)) * (size / r);   // a small soft halo
                 } else {
                     colour = mix(FINE_WHITE, FINE_LAVENDER, hash13(cell + 5.0));
-                    mag = 0.3 + 2.7 * h * h * h;   // most fine stars faint, a few brighter (a pixel wide, so dimmed by the spread)
+                    mag = 0.8 + 2.4 * h * h * h;   // most fine stars faint, a few brighter (a pixel wide, so dimmed by the spread)
                 }
                 light += colour * mag * glow;
             }

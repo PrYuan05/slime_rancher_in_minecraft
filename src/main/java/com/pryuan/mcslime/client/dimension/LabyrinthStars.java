@@ -10,8 +10,8 @@ package com.pryuan.mcslime.client.dimension;
  * decides: tonight's star amount.
  */
 public final class LabyrinthStars {
-    static final float FINE_SCALE = 120.0F, FINE_CHANCE = 0.06F, FINE_SIZE = 0.09F;
-    static final float BRIGHT_SCALE = 40.0F, BRIGHT_CHANCE = 0.025F, BRIGHT_SIZE = 0.05F;
+    static final float FINE_SCALE = 120.0F, FINE_CHANCE = 0.08F, FINE_SIZE = 0.1F;
+    static final float BRIGHT_SCALE = 40.0F, BRIGHT_CHANCE = 0.025F, BRIGHT_SIZE = 0.04F;
     static final float HORIZON_LOW = 0.04F, HORIZON_HIGH = 0.3F;
     static final float TWINKLE_SPEED = 0.8F, TWINKLE_DEPTH = 0.35F;
     static final float NEBULA_ALPHA = 0.1F;
