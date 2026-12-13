@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "door": "mcslime:block/shadow_sundial_door_sr2",
+    "particle": "mcslime:block/shadow_sundial_door_sr2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6,
+            10,
+            8,
+            12
+          ],
+          "texture": "#door"
+        },
+        "north": {
+          "uv": [
+            2,
+            10,
+            4,
+            12
+          ],
+          "texture": "#door"
+        }
+      }
+    }
+  ]
+}

@@ -61,7 +61,8 @@ public final class LabyrinthArch {
             int[] zs = {z - 2 * az - 10 * sz, z + 6 * az - 10 * sz, z - 2 * az + 10 * sz, z + 6 * az + 10 * sz};
             int x0 = Math.min(Math.min(xs[0], xs[1]), Math.min(xs[2], xs[3])), x1 = Math.max(Math.max(xs[0], xs[1]), Math.max(xs[2], xs[3]));
             int z0 = Math.min(Math.min(zs[0], zs[1]), Math.min(zs[2], zs[3])), z1 = Math.max(Math.max(zs[0], zs[1]), Math.max(zs[2], zs[3]));
-            out.add(new Part(x0, z0, x1, z1, s -> ArchKit.archGate(new ArchKit.Frame(s, x, y, z, front), temple, g.salt())));
+            boolean sky = LabyrinthZone.at(x, z) == LabyrinthZone.SKY;
+            out.add(new Part(x0, z0, x1, z1, s -> ArchKit.archGate(new ArchKit.Frame(sky ? skyToned(s) : s, x, y, z, front), temple, g.salt())));
         }
         // a temple pillar on each floating fragment that had a column stump
         for (int[] fr : layout.fragments()) {
@@ -69,9 +70,24 @@ public final class LabyrinthArch {
             int x = fr[0], y = fr[1] + 1, z = fr[2], h = 6 + fr[3];
             long salt = 600L + x * 7L + z;
             ArchKit.Palette temple = zoned(x, z);
-            out.add(new Part(x - 5, z - 5, x + 5, z + 5, s -> ArchKit.pillar(s, x, y, z, h, temple, false, salt)));
+            boolean sky = LabyrinthZone.at(x, z) == LabyrinthZone.SKY;
+            out.add(new Part(x - 5, z - 5, x + 5, z + 5, s -> ArchKit.pillar(sky ? skyToned(s) : s, x, y, z, h, temple, false, salt)));
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * Round 9 (L6): a sink that writes the arch kit's cream stone in the Sky's tones by height (grey-blue by the decks
+     * to the wall's pink-cream up high, as the layout's own stone), so the tall temple gates carry the same transition.
+     * Only Sky parts are wrapped; every other user of the kit's cream tier keeps it.
+     */
+    static ArchSink skyToned(ArchSink s) {
+        return new ArchSink() {
+            @Override public net.minecraft.world.level.block.state.BlockState get(int x, int y, int z) { return s.get(x, y, z); }
+            @Override public void set(int x, int y, int z, net.minecraft.world.level.block.state.BlockState st) { s.set(x, y, z, LabyrinthChunkGenerator.skyToneState(st, x, y, z)); }
+            @Override public boolean floating() { return s.floating(); }
+            @Override public boolean covers(int x, int z) { return s.covers(x, z); }
+        };
     }
 
     /** The temple palette in the L3 brick of the zone at (x, z), the same family the halls there are built from. */
