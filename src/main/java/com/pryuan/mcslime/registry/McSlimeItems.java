@@ -423,6 +423,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COURSING_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_coursing_stairs", McSlimeBlocks.LABYRINTH_SKY_COURSING_STAIRS);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COURSING_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_coursing_slab", McSlimeBlocks.LABYRINTH_SKY_COURSING_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COURSING_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_coursing_wall", McSlimeBlocks.LABYRINTH_SKY_COURSING_WALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_PRISM_CURTAIN_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_prism_curtain", McSlimeBlocks.LABYRINTH_PRISM_CURTAIN);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_SMOOTH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_smooth", McSlimeBlocks.LABYRINTH_SKY_SMOOTH);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_SMOOTH_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_smooth_stairs", McSlimeBlocks.LABYRINTH_SKY_SMOOTH_STAIRS);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_SMOOTH_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_smooth_slab", McSlimeBlocks.LABYRINTH_SKY_SMOOTH_SLAB);

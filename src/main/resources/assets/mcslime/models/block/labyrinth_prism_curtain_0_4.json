@@ -1,0 +1,44 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mcslime:block/labyrinth_prism_curtain",
+    "sheet": "mcslime:block/labyrinth_prism_curtain"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            2,
+            8
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            2,
+            6,
+            0,
+            8
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}
