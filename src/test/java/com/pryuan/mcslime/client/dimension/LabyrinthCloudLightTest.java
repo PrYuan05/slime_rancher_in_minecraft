@@ -112,9 +112,9 @@ class LabyrinthCloudLightTest {
         assertTrue(stackOpacity(1.0F) > 0.95F, "a crown: " + stackOpacity(1.0F));
         for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
             float h = LabyrinthCloudLight.sliceH(i);
-            assertTrue(LabyrinthCloudLight.sliceAlpha(h) <= 0.15F, "soft at the rim");
+            assertTrue(LabyrinthCloudLight.sliceAlpha(h) <= 0.25F, "soft at the rim");
             float core = LabyrinthCloudLight.sheetAlpha(1.0F, h);
-            assertTrue(core >= 0.35F && core <= 0.5F, "a sheet's core: " + core);
+            assertTrue(core >= 0.45F && core <= 0.8F, "a sheet's core: " + core);
         }
         // more room between the sheets at the crowns
         int n = LabyrinthCloudLight.SLICES;
@@ -167,7 +167,10 @@ class LabyrinthCloudLightTest {
     @Test
     void undersidesAreCoolShadeAndTopsWarmWhite() {
         float[] under = LabyrinthCloudLight.sliceRgb(0.0F), top = LabyrinthCloudLight.sliceRgb(1.0F);
-        assertTrue(lum(under) > 0.55F * lum(top) && lum(under) < 0.65F * lum(top), "undersides about 60% of the tops");
+        assertTrue(lum(under) > 0.45F * lum(top) && lum(under) < 0.55F * lum(top), "undersides about half the tops");
+        // even steps: each sheet a clearly different tone from the next
+        for (int i = 1; i < LabyrinthCloudLight.SLICES; i++)
+            assertTrue(lum(LabyrinthCloudLight.sliceRgb(LabyrinthCloudLight.sliceH(i))) - lum(LabyrinthCloudLight.sliceRgb(LabyrinthCloudLight.sliceH(i - 1))) > 0.04F);
         assertTrue(under[2] - under[0] > 0.08F, "undersides cool");
         assertTrue(top[0] >= top[2], "tops warm");
         assertTrue(lum(top) > 0.93F, "bright tops");

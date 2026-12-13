@@ -44,12 +44,13 @@ public final class LabyrinthCloudLight {
     static final float CORE_DEPTH = 0.06F, CORE_BOOST = 3.4F;
 
     /**
-     * The undersides (low sheets): a darker cool blue-grey, about 60% of the tops' value, so stacked shade builds up
-     * dark instead of averaging to one pale tone. The tops: a warm white (only they and the silver rims are bright).
+     * The undersides (low sheets): a dark cool blue-grey, about half the tops' value; the tones step evenly (linear in
+     * height) up to a warm white at the top, so each sheet over a mound reads as its own step and the low mounds sit
+     * darker than the high ones. The tops stay near the cloud blocks' white.
      */
-    static final int UNDER = 0x8A94B8, TOP = 0xFAF5EE;
-    /** Each sheet's opacity, low sheets a little more solid. */
-    static final float ALPHA_BOTTOM = 0.13F, ALPHA_TOP = 0.12F;
+    static final int UNDER = 0x6E7AA6, TOP = 0xFAF5EE;
+    /** Each sheet's opacity, the low (dark) sheets more solid so the depth reads, the top ones lighter. */
+    static final float ALPHA_BOTTOM = 0.22F, ALPHA_TOP = 0.14F;
 
     private LabyrinthCloudLight() {}
 
@@ -65,7 +66,7 @@ public final class LabyrinthCloudLight {
 
     /** A sheet's own colour by its height: cool undersides to warm white tops (times the day / night tint). */
     public static float[] sliceRgb(float h) {
-        return LabyrinthSkyLighting.mix(LabyrinthSkyLighting.rgb(UNDER), LabyrinthSkyLighting.rgb(TOP), smooth(h));
+        return LabyrinthSkyLighting.mix(LabyrinthSkyLighting.rgb(UNDER), LabyrinthSkyLighting.rgb(TOP), clamp01(h));
     }
 
     public static float sliceAlpha(float h) {
