@@ -123,6 +123,22 @@ class LabyrinthGatewayTest {
         }
     }
 
+    /**
+     * L6 routes B3/B4: the Ember gate's face is SR2's arched wall in the volcanic cliff (9:09:24, t=32964: arches
+     * stepping back into a round-headed niche, salmon-red bands on lavender stone, vines over it, the small doorway at
+     * its foot) and the dark cave past it has charred trees and orange spiky plants (9:09:38, t=32978).
+     */
+    @Test
+    void theEmberGateIsAnArchedWallWithACharredCaveBehindIt() {
+        var g = StoryStructureBuilder.gridForTest("ev_labyrinth_gate", 0);
+        assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_TRIM).size() >= 60, "the arches' trim bands");
+        assertTrue(g.cellsOf(StoryStructureBuilder.EV_WALL_PANEL).size() >= 100, "the niche's stone panels");
+        assertTrue(g.cellsOf("minecraft:vine").size() >= 3, "vines hang over the arches");
+        assertTrue(g.cellsOf("mcslime:ev_charwood_log").size() >= 6, "two charred trees in the cave");
+        assertTrue(g.cellsOf("mcslime:ember_spike_flower").size() >= 4, "orange spike flowers at the cave's walls");
+        assertEquals(0, g.cellsOf("minecraft:polished_blackstone_bricks").size(), "the old dark rings round the doorway are gone");
+    }
+
     /** A tile index ("col" / "row") from a block state string. */
     private static int tile(String id, String name) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("[\\[,]" + name + "=(\\d+)").matcher(id);
