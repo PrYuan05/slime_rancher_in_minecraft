@@ -584,6 +584,25 @@ public final class LabyrinthLayout {
             }
             return null;
         });
+        // layered terrain (SR2 footage review P0) without touching the arena floor (conduits, niches, console): a ring
+        // gallery 14 up carried by a dense colonnade, kept off the door and niche lines; a band of blue glass clerestory
+        // between the pilasters under the windows
+        add(CX - 28, CORE_FLOOR + 1, CZ - 28, CX + 28, 78, CZ + 28, (x, y, z) -> {
+            double dx = x - CX, dz = z - CZ, r = Math.sqrt(dx * dx + dz * dz);
+            if (r < 20.4 || r > 27.5) return null;
+            double a = angle(dx, dz);
+            double tS = lateral(r, a, nearestSlot(a, 0, 36)), tP = lateral(r, a, nearestSlot(a, 18, 36));
+            int h = y - CORE_FLOOR;
+            if (r < 24) {
+                if (h == 14) return r < 21.3 ? Mat.BRICK : Mat.PALE;
+                if (h == 15 && r < 21.3) return Mat.PSLAB;
+                if (h < 14 && r < 21.6 && tS > 4.5 && lateral(r, a, nearestSlot(a, 5, 10)) < 0.7)
+                    return h == 1 || h == 13 ? Mat.BRICK : Mat.PALE;
+                return null;
+            }
+            if (y >= 74 && y <= 77 && tP > 1.6 && tS > 4.8 && r < 27.5) return r < 25 || r >= 26.5 ? Mat.GLASS_BLUE : Mat.GLASS;
+            return null;
+        });
         // chandelier ring (separate so it can sit below the dome's y window)
         add(CX - 5, 88, CZ - 5, CX + 5, 91, CZ + 5, (x, y, z) -> {
             int dx = x - CX, dz = z - CZ, m = Math.max(Math.abs(dx), Math.abs(dz));
