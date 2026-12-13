@@ -6695,11 +6695,55 @@ public final class StageCaptureHelper {
      * lamp blooms (opened for the shot), the bounce blooms and their terraces, the warp pads, a zone-brick temple gate
      * and Dream Land's soil under its grass.
      */
+    /**
+     * Shot sets that {@code MCSLIME_SHOT_SETS} can chain into one game launch (each launch costs minutes, and the game
+     * lock serialises every session's captures). A set's builder fills {@link #l1Shots} / {@link #l1Names}; it gets the
+     * text after {@code name:} (or "" if none). Branches that add a capture mode register it here with one line, e.g.
+     * {@code SHOT_SETS.put("l6", arg -> l6Shots());} or {@code SHOT_SETS.put("zone", arg -> zoneShots(arg));}.
+     * Example: {@code MCSLIME_SHOT_SETS="l6,zone:plants rock,main"} with {@code MCSLIME_M4_MATCH} picking from all of
+     * them. Unset, the old single-mode behaviour stays exactly as it was.
+     */
+    private static final java.util.Map<String, java.util.function.Consumer<String>> SHOT_SETS = new java.util.LinkedHashMap<>();
+
+    static {
+        SHOT_SETS.put("main", arg -> l1Main());
+        SHOT_SETS.put("l6", arg -> l6Shots());
+        SHOT_SETS.put("zone", arg -> zoneShots(arg));
+    }
+
     private static synchronized void l1Extra() {
         if (l1Shots != null) return;
         if (System.getenv("MCSLIME_L6_SHOTS") != null) { l6Shots(); return; }
         String zoneSel = System.getenv("MCSLIME_ZONE_SHOTS");
         if (zoneSel != null && !zoneSel.isBlank()) { zoneShots(zoneSel); return; }
+        String sets = System.getenv("MCSLIME_SHOT_SETS");
+        if (sets == null || sets.isBlank()) { l1Main(); return; }
+        java.util.List<double[]> all = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (String set : sets.split(",")) {
+            set = set.trim();
+            if (set.isEmpty()) continue;
+            int colon = set.indexOf(':');
+            String key = colon < 0 ? set : set.substring(0, colon), arg = colon < 0 ? "" : set.substring(colon + 1);
+            var builder = SHOT_SETS.get(key);
+            if (builder == null) {
+                McSlimeMod.LOGGER.warn("[SETS] unknown shot set '{}' (known: {})", key, SHOT_SETS.keySet());
+                continue;
+            }
+            l1Shots = null;
+            l1Names = null;
+            builder.accept(arg);
+            if (l1Shots == null) continue;
+            all.addAll(java.util.Arrays.asList(l1Shots));
+            names.addAll(java.util.Arrays.asList(l1Names));
+        }
+        l1Shots = all.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+        McSlimeMod.LOGGER.info("[SETS] {} -> {} shots", sets, l1Shots.length);
+    }
+
+    /** The main Labyrinth set: the fixed L1 shots plus the ones found from the layout. */
+    private static void l1Main() {
         var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
         var sc = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
         java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.Arrays.asList(L1_SHOTS));
