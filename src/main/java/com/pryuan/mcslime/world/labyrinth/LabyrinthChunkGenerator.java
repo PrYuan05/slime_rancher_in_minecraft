@@ -295,6 +295,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.WART, Blocks.NETHER_WART_BLOCK.defaultBlockState());
         m.put(Mat.COBALT_GRASS, McSlimeBlocks.LABYRINTH_COBALT_GRASS.get().defaultBlockState());
         m.put(Mat.COBALT_LEAVES, McSlimeBlocks.LABYRINTH_COBALT_LEAVES.get().defaultBlockState());
+        m.put(Mat.LAVA_PLANT, McSlimeBlocks.LABYRINTH_LAVA_PLANT.get().defaultBlockState());
+        m.put(Mat.AMBER_TUFT, McSlimeBlocks.EV_AMBER_TUFT.get().defaultBlockState());
+        m.put(Mat.EMBER_TURF, McSlimeBlocks.EMBER_GRASS.get().defaultBlockState());
         m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
         m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
@@ -381,6 +384,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // with dusty-rose shades, until 材質 paints a warm SR2 soft rock (vanilla terracotta stands in)
         lava.put(Mat.CAVE_ROCK, Blocks.DYED_TERRACOTTA.white().defaultBlockState());
         lava.put(Mat.CAVE_ROCK_LIGHT, Blocks.DYED_TERRACOTTA.pink().defaultBlockState());
+        // L1 (user: 改成多用模組內的方塊): the Lava Depths' light in Ember Valley's amber glow, its foliage in the red shrub
+        lava.put(Mat.SHROOMLIGHT, McSlimeBlocks.EV_AMBER_GLOW.get().defaultBlockState());
+        lava.put(Mat.WART, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
         bricks(water, indigo(), lilac());
         // the Waterworks' moss in its own violet, not green (#91 round 3)
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
@@ -688,7 +694,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     static boolean groundPlant(Mat m) {
         return switch (m) {
             case SHORT_GRASS, FERN, PETALS, MOSS_CARPET, FLAME_GRASS, BLUE_FLOWER, PURPLE_FLOWER,
-                 FLOWER_YELLOW, FLOWER_WHITE, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE -> true;
+                 FLOWER_YELLOW, FLOWER_WHITE, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, LAVA_PLANT, AMBER_TUFT -> true;
             default -> false;
         };
     }

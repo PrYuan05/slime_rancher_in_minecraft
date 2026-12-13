@@ -164,7 +164,10 @@ public final class LabyrinthLayout {
         // #103 (SR2 footage review): the Lava Depths' only foliage is warm (nether wart stands in for leaves there)
         WART,
         // #110 zone plants: the Terrarium court's cobalt grass ground and the blue leaves of its trees (SR2 #479BE6)
-        COBALT_GRASS, COBALT_LEAVES;
+        COBALT_GRASS, COBALT_LEAVES,
+        // L1 Lava plants in the mod's own blocks (user: 改成多用模組內的方塊): the lava plant (brightest), Ember Valley's
+        // amber tuft, and the ember grass laid under a clump
+        LAVA_PLANT, AMBER_TUFT, EMBER_TURF;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -173,7 +176,7 @@ public final class LabyrinthLayout {
                      LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
                      WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
                      POTTED_LAVA, BOUNCE, LAMP, WARP_LIGHT, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND, FLOWER_YELLOW,
-                     FLOWER_WHITE, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, EMBER_SHRUB, EMBER_FUNGUS -> true;
+                     FLOWER_WHITE, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, EMBER_SHRUB, EMBER_FUNGUS, LAVA_PLANT, AMBER_TUFT -> true;
                 default -> false;
             };
         }
@@ -4666,17 +4669,19 @@ public final class LabyrinthLayout {
                 put(px, y + 1, pz, Mat.SHROOMLIGHT);
             }
             if (sc.at(x, y + 1, z) != null) continue;
-            // the floor's plants grow in clumps, two kinds each, ruby grass the base: beside the lava with ember fungus,
-            // at the walls' feet with flame grass (user, after the calm-down: 「植物還要在阿」 - wider, denser clumps)
-            if (lavaD >= 2 && lavaD <= 4 && noise2(x / 3.5, z / 3.5, 433) > 0.45 && hash(x, 435, z) < 0.85) {
-                put(x, y + 1, z, hash(x, 415, z) < 0.8 ? Mat.EMBER_SHRUB : Mat.EMBER_FUNGUS);
+            // the floor's plants grow in clumps (user, after the calm-down: 「植物還要在阿」), in the mod's brighter plants
+            // (「改成多用模組內的方塊」): two kinds in a clump's middle on ember grass, ruby grass round its edge - spike
+            // flowers and ember fungus beside the lava, spike flowers and amber tufts at the walls' feet
+            double nl = noise2(x / 3.5, z / 3.5, 433), nw = noise2(x / 4.0, z / 4.0, 413);
+            if (lavaD >= 2 && lavaD <= 4 && nl > 0.45 && hash(x, 435, z) < 0.85) {
+                clumpCell(sc, x, y, z, nl < 0.53, hash(x, 415, z) < 0.65 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
                 continue;
             }
-            if (lavaD > 4 && nearWall(sc, x, y, z, 2) && noise2(x / 4.0, z / 4.0, 413) > 0.56 && hash(x, 437, z) < 0.85) {
-                put(x, y + 1, z, hash(x, 415, z) < 0.7 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS);
+            if (lavaD > 4 && nearWall(sc, x, y, z, 2) && nw > 0.56 && hash(x, 437, z) < 0.85) {
+                clumpCell(sc, x, y, z, nw < 0.63, hash(x, 415, z) < 0.5 ? Mat.FLAME_GRASS : Mat.AMBER_TUFT);
                 continue;
             }
-            // and a few big clumps out on the open floor (4-8 across), so it is not bare: ruby grass with one other kind
+            // and a few big clumps out on the open floor (4-8 across), so it is not bare: lava plants and amber tufts
             if (lavaD > 4 && !nearWall(sc, x, y, z, 1) && hash(x, 439, z) < 0.03 && clumps < (cave ? 5 : 2)) {
                 boolean apart = true;
                 for (int[] c : patches) apart &= Math.hypot(c[0] - x, c[1] - z) > 12;
@@ -4692,16 +4697,25 @@ public final class LabyrinthLayout {
         }
     }
 
-    /** A ragged round clump of ruby grass, 4-8 across, on the floor level y round (cx, cz), with flame grass or ember fungus. */
+    /** A ragged round clump, 4-8 across, on the floor level y round (cx, cz): lava plants and amber tufts on ember grass in
+     *  the middle, ruby grass round the edge. */
     private void floorClump(Sampler sc, Set<Long> keep, int cx, int y, int cz) {
         double r = 2 + 2 * hash(cx, 441, cz);
-        Mat other = hash(cx, 443, cz) < 0.5 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS;
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             int x = cx + dx, z = cz + dz;
-            if (Math.hypot(dx, dz) > r * (0.75 + 0.5 * noise2(x / 2.0, z / 2.0, 445)) || keepClear(keep, x, z)) continue;
+            double reach = r * (0.75 + 0.5 * noise2(x / 2.0, z / 2.0, 445)), d = Math.hypot(dx, dz);
+            if (d > reach || keepClear(keep, x, z)) continue;
             if (!solidAt(sc.at(x, y, z)) || sc.at(x, y + 1, z) != null || sc.at(x, y + 2, z) != null) continue;
-            if (hash(x, 447, z) < 0.82) put(x, y + 1, z, hash(x, 449, z) < 0.72 ? Mat.EMBER_SHRUB : other);
+            if (hash(x, 447, z) < 0.85) clumpCell(sc, x, y, z, d > 0.7 * reach, hash(x, 449, z) < 0.4 ? Mat.LAVA_PLANT : Mat.AMBER_TUFT);
         }
+    }
+
+    /** One cell of a Lava clump: ruby grass on its edge; in its middle {@code plant} on ember grass (on cave rock only). */
+    private void clumpCell(Sampler sc, int x, int y, int z, boolean edge, Mat plant) {
+        if (edge) { put(x, y + 1, z, Mat.EMBER_SHRUB); return; }
+        Mat ground = sc.at(x, y, z);
+        if (ground == Mat.CAVE_ROCK || ground == Mat.CAVE_ROCK_LIGHT) put(x, y, z, Mat.EMBER_TURF);
+        put(x, y + 1, z, plant);
     }
 
     private static final int[][] FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
