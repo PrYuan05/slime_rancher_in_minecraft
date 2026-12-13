@@ -260,6 +260,27 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
     @Test
+    void waterworksSluicesPipeAndSandMounds() {
+        // SR2 t=27669: three round ring-mouthed sluices high in the arrival hall's wall, each pouring a waterfall, and a
+        // thick pipe across it (t=27667); t=28093 / t=28351: pink sand heaped at the walls' feet
+        int F = LabyrinthLayout.WATER_ENTRY[1] - 1, sluices = 0, across = 0, falls = 0, mounds = 0;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.WATER || Math.abs(r.z() - 440) > 15) continue;
+            if (r.y() == F + LabyrinthLayout.SLUICE_H && r.mouth() >= 0) sluices++;
+            if (r.y() == F + LabyrinthLayout.ACROSS_H && r.len() > 15) across++;
+        }
+        for (int x = -140; x <= -120; x++) for (int z = 425; z <= 445; z++) for (int y = F; y <= F + 9; y++)
+            if (s.at(x, y, z) == Mat.FALL_WATER) falls++;
+        for (int x = -260; x <= 20; x++) for (int z = 160; z <= 470; z++) for (int y = 60; y <= 100; y++)
+            if (s.at(x, y, z) == Mat.SAND && s.at(x, y - 1, z) == Mat.SAND && s.at(x, y + 1, z) == null) mounds++;
+        System.out.println("[LabWaterSR2] sluices " + sluices + " across " + across + " falls " + falls + " mound tops " + mounds);
+        assertEquals(3, sluices, "three sluice mouths");
+        assertEquals(1, across, "one pipe across the arrival cave");
+        assertTrue(falls >= 3 * 2 * 6, "a sheet from each sluice: " + falls);
+        assertTrue(mounds >= 20, "sand heaped at the walls: " + mounds);
+    }
+
+    @Test
     void lavaArrivalSpoutAndBrokenBridge() {
         // the user's SR2 Lava Depths description: in the arrival cave a short wall pipe pours lava into a pool; in the
         // great cave the broken bridge is cool grey-blue slabs

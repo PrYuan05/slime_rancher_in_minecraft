@@ -394,6 +394,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         bricks(water, indigo(), lilac());
         // the Waterworks' moss in its own violet, not green (#91 round 3)
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());
+        // the Waterworks' sand pink (SR2 7:48:07 t=28087 / 7:48:13 t=28093: pink sand over the floors and heaped at the walls)
+        water.put(Mat.SAND, McSlimeBlocks.SS_PINK_SAND.get().defaultBlockState());
         water.put(Mat.MOSS_CARPET, McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get().defaultBlockState());
         bricks(sky, cream(), cream());
         // round 7: the Sky's grass patches want a white flower (SR2 92); the Sky has no star blooms of its own

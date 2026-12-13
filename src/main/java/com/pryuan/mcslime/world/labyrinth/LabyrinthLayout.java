@@ -1294,6 +1294,22 @@ public final class LabyrinthLayout {
     static final int CAVE_MOUTH = 36;
     /** The Lava arrival cave's spout: its ring mouth at frame v (east of the path), its lower row at F + this. */
     static final int ARRIVAL_SPOUT_V = 9, ARRIVAL_SPOUT_H = 7;
+    /** The Waterworks arrival cave's sluice mouths' lower row, and the pipe across it: its frame u and lower row, over F. */
+    static final int SLUICE_H = 7, ACROSS_U = 3, ACROSS_H = 9;
+
+    /**
+     * The first frame cell v out from the path (side {@code s}, +1 or -1) at frame u where an arrival cave's rock stands
+     * at heights F + h and F + h + 1: its wall at that height (caveHalfWidth / caveRoof, as cave() draws them).
+     */
+    private static int caveWallV(Frame f, int u, int s, int F, int h, int seed) {
+        for (int av = 1; av < 30; av++) {
+            int v = s * av, x = f.x(u, v), z = f.z(u, v);
+            double W = caveHalfWidth(u, x, z, seed);
+            if (av >= W || F + h + 1 >= caveRoof(u, v, x, z, F, W, seed)) return av;
+        }
+        return 30;
+    }
+
     /** The arrival cave's lava statue: frame cell (u, v) and its height over the cave floor F. */
     static final int STATUE_U = 14, STATUE_V = -10, STATUE_H = 5;
 
@@ -1341,6 +1357,21 @@ public final class LabyrinthLayout {
         module(name, zn, "cave", f, U0 - 3, CAVE_MOUTH - 1, -VW, VW, F - 12, F + 26);
         // ancient arches sunk into the side walls: {u, side}
         int[][] reliefs = {{7, 1}, {17, -1}, {25, 1}};
+        // the Waterworks' sluices (SR2 7:41:09 t=27669: round teal-ringed openings high in the hall's wall, each
+        // pouring a waterfall): three short ring-mouthed pipes out of the east wall, {u, the first wall cell v}; and one
+        // pipe across the cave from wall to wall (t=27667 / t=27669: a thick dark teal pipe across the hall)
+        final int[][] sluices = lava ? new int[0][] : new int[][]{{12, 0}, {15, 0}, {18, 0}};   // clear of the east wall's sunk arches (u 7, 25)
+        for (int[] sl : sluices) {
+            sl[1] = Math.min(caveWallV(f, sl[0], 1, F, SLUICE_H, seed), caveWallV(f, sl[0] + 1, 1, F, SLUICE_H, seed));
+            pipes.add(mouthRun(f, sl[0], sl[1] - 2, sl[1], F + SLUICE_H));   // 2 out of the wall, 1 in
+        }
+        if (!lava) {
+            int a = -caveWallV(f, ACROSS_U, -1, F, ACROSS_H, seed), b = caveWallV(f, ACROSS_U, 1, F, ACROSS_H, seed);
+            int[] p0 = {f.x(ACROSS_U, a), f.z(ACROSS_U, a)}, p1 = {f.x(ACROSS_U + 1, b), f.z(ACROSS_U + 1, b)};
+            boolean alongX = f.x(0, 1) != f.x(0, 0);
+            pipes.add(new PipeRun(Math.min(p0[0], p1[0]), F + ACROSS_H, Math.min(p0[1], p1[1]), alongX ? 0 : 2,
+                    Math.abs(alongX ? p1[0] - p0[0] : p1[1] - p0[1]) + 1));
+        }
         // spawn anchors in the cave, off the arrival point
         anchor(name, f.x(12, 3), F, f.z(12, 3), 6);
         anchor(name, f.x(20, -3), F, f.z(20, -3), 6);
@@ -1357,9 +1388,17 @@ public final class LabyrinthLayout {
                 return caveRock(u, x, y, z, seed);
             }
             // pools lie at F - 1 and nothing around them is lower, so lava and water stay put
-            // the spout's round pool under its sheet (see below)
+            // the spout's round pool under its sheet (see below), and the sluices' under theirs
             boolean pool = cavePool(u, v, x, z, W, lava, seed)
                     || (lava && Math.pow(u - 14.5, 2) + Math.pow(v - (ARRIVAL_SPOUT_V - 1), 2) <= 6.25);
+            for (int[] sl : sluices) pool |= Math.pow(u - sl[0] - 0.5, 2) + Math.pow(v - (sl[1] - 3), 2) <= 6.25;
+            // the sluices: water spilling from each ring mouth's lip, a 2-wide sheet into its pool
+            for (int[] sl : sluices) {
+                if ((u != sl[0] && u != sl[0] + 1) || v != sl[1] - 3) continue;
+                int sh = y - F - SLUICE_H;
+                if (sh == 0 || sh == 1) return Mat.WATER;
+                if (y >= F && sh < 0) return Mat.FALL_WATER;
+            }
             int fl = pool ? F - 1 : Math.max(F - 1, caveFloor(u, v, x, z, F, W, seed));
             int cl = caveRoof(u, v, x, z, F, W, seed);
             // #93 round 8's lava down the east wall at u 14-15, now a short great pipe out of the wall with a round ring
@@ -4863,6 +4902,15 @@ public final class LabyrinthLayout {
             for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) byWater |= sc.at(x + o[0], y, z + o[1]) == Mat.WATER;
             // sand drifts over the floor (SR2 076/085), coral beds along the channels
             if (noise2(x / 6.0, z / 6.0, 423) > 0.58 && fl != Mat.WATER) put(x, y, z, Mat.SAND);
+            // and pink sand heaped against the walls' feet (SR2 7:48:13 t=28093: a pink sand mound at a wall and its
+            // gate; 7:52:31 t=28351: a sand pile in a corner): one or two high
+            double mound = noise2(x / 4.0, z / 4.0, 433);
+            if (mound > 0.66 && fl != Mat.WATER && !byWater && nearWall(sc, x, y + 1, z, 1) && sc.at(x, y + 1, z) == null) {
+                put(x, y, z, Mat.SAND);
+                put(x, y + 1, z, Mat.SAND);
+                if (mound > 0.78 && sc.at(x, y + 2, z) == null && nearWall(sc, x, y + 2, z, 1)) put(x, y + 2, z, Mat.SAND);
+                continue;
+            }
             if (byWater && hash(x, 425, z) < 0.7) {
                 double k = hash(x, 427, z);
                 put(x, y + 1, z, k < 0.4 ? Mat.CORAL_LAND : k < 0.7 ? Mat.CORAL_FAN_LAND : Mat.ANEMONE_LAND);
