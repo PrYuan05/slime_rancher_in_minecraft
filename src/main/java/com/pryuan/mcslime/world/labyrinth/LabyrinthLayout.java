@@ -1686,6 +1686,27 @@ public final class LabyrinthLayout {
 
     /** Marker for "rock shell" (resolved to cave rock); never placed itself. */
     private static final Mat ROCK = Mat.CRACK;
+    /** Marker for the outermost layer of a rock shell, what is seen from outside (resolved to {@link #volcanic}). */
+    private static final Mat SKIN = Mat.GILDED;
+
+    /**
+     * The Lava Depths' outside, seen from the other zones: the cave rock, mostly its darker shade, and now and then a
+     * glowing magma crack.
+     */
+    static Mat volcanic(int x, int y, int z) {
+        // the zone keeps its one grey-purple rock (#93: no black rock); the outside reads volcanic by its crags,
+        // ledges and keel, darker for having few light patches, with a glowing magma crack here and there
+        if (hash(x, y + 903, z) < 0.006) return Mat.MAGMA;
+        return noise2((x + y * 0.4) / 3.5, (z - y * 0.4) / 3.5, 901) > 0.82 ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+    }
+
+    /** Keels and undersides stop above the cloud sea's safe line (nothing solid below Y34 away from the core). */
+    static final int KEEL_MIN_Y = 36;
+
+    /** Ledge bands round a rock face: every 5 up (a wavy line), the face stands 1.5 further out. */
+    static double ledge(int x, int y, int z, int seed) {
+        return Math.floorMod(y + (int) Math.round(3 * noise2(x / 8.0, z / 8.0, seed + 11)), 5) == 0 ? 1.5 : 0;
+    }
 
     /**
      * Joins cave volumes into one: whatever a volume puts inside itself (air, lava, a column) wins over another's rock
@@ -1694,16 +1715,17 @@ public final class LabyrinthLayout {
     private void caveSystem(List<CaveVol> vols) {
         List<CaveVol> all = List.copyOf(vols);
         Shape joined = (x, y, z) -> {
-            boolean rock = false;
+            boolean rock = false, skin = false;
             for (CaveVol c : all) {
                 int[] b = c.box();
                 if (x < b[0] || x > b[3] || y < b[1] || y > b[4] || z < b[2] || z > b[5]) continue;
                 Mat m = c.at(x, y, z);
                 if (m == null) continue;
                 if (m == ROCK) { rock = true; continue; }
+                if (m == SKIN) { skin = true; continue; }
                 return m;
             }
-            return rock ? caveRock(-1000, x, y, z, 71) : null;
+            return rock ? caveRock(-1000, x, y, z, 71) : skin ? volcanic(x, y, z) : null;
         };
         for (CaveVol c : all) { int[] b = c.box(); add(b[0], b[1], b[2], b[3], b[4], b[5], joined); }
     }
@@ -1733,8 +1755,8 @@ public final class LabyrinthLayout {
         TunnelVol(LabyrinthZone zn, Frame f, int len, int f0, int f1, boolean facadeStart, boolean facadeEnd, int gateU, int seed) {
             this.p = ZonePalette.of(zn); this.f = f; this.len = len; this.f0 = f0; this.f1 = f1; this.gateU = gateU; this.seed = seed;
             this.facadeStart = facadeStart; this.facadeEnd = facadeEnd;
-            int xa = f.x(-3, -12), xb = f.x(len + 3, 12), za = f.z(-3, -12), zb = f.z(len + 3, 12);
-            box = new int[]{Math.min(xa, xb), Math.min(f0, f1) - 7, Math.min(za, zb), Math.max(xa, xb), Math.max(f0, f1) + 18, Math.max(za, zb)};
+            int xa = f.x(-3, -16), xb = f.x(len + 3, 16), za = f.z(-3, -16), zb = f.z(len + 3, 16);
+            box = new int[]{Math.min(xa, xb), Math.min(f0, f1) - 20, Math.min(za, zb), Math.max(xa, xb), Math.max(f0, f1) + 18, Math.max(za, zb)};
         }
         public int[] box() { return box; }
         public Mat at(int x, int y, int z) {
@@ -1789,10 +1811,14 @@ public final class LabyrinthLayout {
                 Mat g = caveLight(x, y, z, fl, cl, 0.025);
                 return g != null ? g : Mat.AIR;
             }
+            // the shell seen from outside: underneath, a keel drawn in in steps
+            double shell0 = W + 3 + 1.5 * noise2(x / 4.0, (base + 40) / 4.0, seed + 3);
             double shell = W + 3 + 1.5 * noise2(x / 4.0, (y + 40) / 4.0, seed + 3);
             int top = 11 + (int) Math.round(7 * noise2(x / 6.0, z / 6.0, seed + 4)) - (int) Math.max(0, av - W);
-            int bottom = -3 - (int) Math.round(4 * noise2(x / 5.0 + 9, z / 5.0, seed + 5) * Math.max(0, 1 - av / shell));
-            if (av <= shell && h >= bottom && h <= Math.max(top, cl - base + 2)) return ROCK;
+            int bottom = Math.max(Math.max(-16, KEEL_MIN_Y - base), -3 - 3 * (int) Math.floor(Math.max(0, shell0 - av) / 2.2)
+                    - (int) Math.round(2 * noise2(x / 5.0 + 9, z / 5.0, seed + 5)));
+            int topH = Math.max(top, cl - base + 2);
+            if (av <= shell && h >= bottom && h <= topH) return av > shell - 1.6 || h < bottom + 2 || h > topH - 1 ? SKIN : ROCK;
             return null;
         }
     }
@@ -1811,8 +1837,8 @@ public final class LabyrinthLayout {
         final int[][] columns = {{-19, -3, 6}, {16, 4, 4}, {-6, -15, 8}, {-22, 2, 3}};
         HubVol(LabyrinthZone zn, Frame f, int FH, int seed) {
             this.p = ZonePalette.of(zn); this.f = f; this.FH = FH; this.seed = seed;
-            int xa = f.x(-30, -30), xb = f.x(30, 30), za = f.z(-30, -30), zb = f.z(30, 30);
-            box = new int[]{Math.min(xa, xb), FH - 9, Math.min(za, zb), Math.max(xa, xb), FH + 30, Math.max(za, zb)};
+            int xa = f.x(-38, -38), xb = f.x(38, 38), za = f.z(-38, -38), zb = f.z(38, 38);
+            box = new int[]{Math.min(xa, xb), FH - 30, Math.min(za, zb), Math.max(xa, xb), FH + 30, Math.max(za, zb)};
         }
         public int[] box() { return box; }
         double radius(int u, int v, int x, int z) {
@@ -1865,7 +1891,7 @@ public final class LabyrinthLayout {
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
             int u = f.u(x, z), v = f.v(x, z), h = y - FH;
-            if (Math.abs(u) > 30 || Math.abs(v) > 30) return null;
+            if (Math.abs(u) > 38 || Math.abs(v) > 38) return null;
             int fk = fall(u, v);
             if (fk == 1 && h >= 1 && y < roof(u, v)) return Mat.FALL_LAVA;
             if (fk == 1 && (h == 0 || h == -1)) return Mat.LAVA;   // it lands in the river (or a plunge pool of its own)
@@ -1909,9 +1935,17 @@ public final class LabyrinthLayout {
                 return g != null ? g : Mat.AIR;
             }
             if (riverHere && h == -1) return Mat.LAVA;
-            double shell = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
-            if (rr <= shell && h >= -6 - (int) Math.round(3 * Math.max(0, 1 - rr)) && h <= 26 + (int) (2 * noise2(x / 5.0, z / 5.0, seed + 3)))
-                return ROCK;
+            // the shell seen from outside: underneath, a keel drawn in in steps
+            double shell0 = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
+            double shell = shell0;
+            int bottom = Math.max(KEEL_MIN_Y - FH, -6 - 3 * (int) Math.floor(Math.max(0, shell0 - rr) * 22 / 2.2)
+                    - (int) Math.round(2 * noise2(x / 5.0 + 9, z / 5.0, seed + 5)));
+            // its top: rounded shoulders in steps of 3 over the cave's roof, not a flat lid on sheer sides
+            int topH = Math.min(26 + (int) (2 * noise2(x / 5.0, z / 5.0, seed + 3)),
+                    7 + 3 * (int) Math.floor(20 * Math.sqrt(Math.max(0, 1 - Math.pow(rr / (shell0 + 0.06), 2))) / 3.0)
+                            + (int) Math.round(1.5 * noise2(x / 4.0, z / 4.0, seed + 12)));
+            if (rr <= shell && h >= bottom && h <= topH)
+                return (shell - rr) * 22 < 1.6 || h < bottom + 2 || h > topH - 1 ? SKIN : ROCK;
             return null;
         }
     }
@@ -2816,6 +2850,12 @@ public final class LabyrinthLayout {
 
     // ------------------------------------------------------------------ vegetation
 
+    /** Nothing that stops a beam over (x, y, z) for 24 up: out under the sky, not in a cave. */
+    private static boolean openSky(Sampler sc, int x, int y, int z) {
+        for (int k = 1; k <= 24; k++) { Mat m = sc.at(x, y + k, z); if (m != null && m.stopsBeam()) return false; }
+        return true;
+    }
+
     private static long chunkKey(int cx, int cz) { return ((long) cx << 32) ^ (cz & 0xffffffffL); }
 
     private static long posKey(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (z + 4096) << 16) | y; }
@@ -3261,6 +3301,7 @@ public final class LabyrinthLayout {
             switch (zn) {
                 case LAVA -> {
                     boolean rocky = kind.equals("cave") || kind.equals("corridor");
+                    if (rocky && openSky(sc, x, y, z)) break;          // the crags' outside stays bare rock
                     if (!lavaAdj) {
                         // #93 round 8 (SR2 9:12-9:20): glowing crystal clusters in patches at the wall feet, red-leaved
                         // urns and leafy bushes along the walls, so no stretch of tunnel is bare rock
@@ -3351,10 +3392,35 @@ public final class LabyrinthLayout {
 
     // ------------------------------------------------------------------ mechanism rooms
 
+    /**
+     * The Lava Depths' vaults are ruins sunk in the rock: a volcanic rock mass round the room's box (never inside it),
+     * with ledge bands, a rock cap over its roof and a keel drawn in in steps underneath, so from the other zones it
+     * reads as a crag, not a pale box.
+     */
+    private void encaseRoom(Frame f, int uc, int side, int F) {
+        int R = 6;
+        int va = side > 0 ? ROOM_V - 14 : -(ROOM_V + 13 + R), vb = side > 0 ? ROOM_V + 13 + R : -(ROOM_V - 14);
+        local(f, uc - 9 - R, uc + 9 + R, va, vb, F - 26, F + 17, (u, v, y) -> {
+            int p = u - uc, q = side * v - ROOM_V, h = y - F, ap = Math.abs(p);
+            if (ap <= 9 && q >= -15 && q <= 13 && h >= -4 && h <= 12) return null;     // the room's own box
+            int x = f.x(u, v), z = f.z(u, v);
+            double reach0 = 3.5 + 2 * noise2(x / 4.0, z / 4.0, 931);
+            double reach = reach0 + ledge(x, y, z, 933);
+            double ex = Math.max(0, ap - 9), eq = Math.max(0, q - 13), out = Math.hypot(ex, eq);
+            if (q < -14 || out > reach) return null;
+            double in = Math.min(9 - Math.min(9, ap), 13 - Math.min(13, Math.max(q, -13))) + Math.max(0, reach0 - out);
+            int bottom = Math.max(KEEL_MIN_Y - F, -5 - 3 * (int) Math.floor(in / 2.2) - (int) Math.round(2 * noise2(x / 5.0, z / 5.0, 935)));
+            int top = 13 + (int) Math.round(2.5 * noise2(x / 4.0, z / 4.0, 937)) - (int) Math.round(out * 0.6);
+            if (h < bottom || h > top) return null;
+            return volcanic(x, y, z);
+        });
+    }
+
     private void roomAt(LabyrinthZone zn, Frame f, int uc, int side, int F, RoomKind kind) {
         final Mat ACCENT = ZonePalette.of(zn).light();
         int vMin = side > 0 ? ROOM_V - 15 : -(ROOM_V + 13), vMax = side > 0 ? ROOM_V + 13 : -(ROOM_V - 15);
         Dir toBack = f.alongV(side);
+        if (zn == LabyrinthZone.LAVA) encaseRoom(f, uc, side, F);
         local(f, uc - 9, uc + 9, vMin, vMax, F - 4, F + 12, (u, v, y) -> {
             int p = u - uc, q = side * v - ROOM_V, h = y - F, ap = Math.abs(p), aq = Math.abs(q);
             // passage from the hub (or bridge) into the room
