@@ -6675,7 +6675,7 @@ public final class StageCaptureHelper {
         names.add("l6_plaza_eye");
         // round 9: the cloud sea's mounds and banks close over its tops, and a bridge and its temple gate from the side
         // (the stone shading from grey-blue at the deck to pink-cream up high)
-        shots.add(lookAt(150.5, 44, 140.5, 115, 31, 105));
+        shots.add(lookAt(150.5, 52, 140.5, 118, 38, 108));
         names.add("l6_cloud_close");
         shots.add(lookAt(72.5, 86, 46.5, 72, 83, 20));
         names.add("l6_bridge_gradient");

@@ -208,6 +208,30 @@ def main():
                 sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
             rows.append((label, [sr2, shot(b9, name), shot(a9, name)]))
         sheet(rows, ["SR2", "第八輪", "第九輪"], os.path.join(HERE, "sheet_round9.jpg"))
+    if len(sys.argv) > 19:
+        # ... <before> <after>: round 9 against round 9b - the Sky's moss half again as large, no old stone left in its
+        # walls and arches, the upper cloud banks domed
+        b, a = sys.argv[19], sys.argv[20]
+        r9b = [(("f", 0), "走道（眼睛高度）：矮牆換成漸層磚、青苔變大（SR2 92）", "l6_path_eye"),
+               (("f", 0), "大廣場步道：牆換成漸層磚", "l6_plaza_eye"),
+               (("f", 0), "草地變長、兩端有零碎苔蘚（SR2 92）", "l6_path_patch_boulder"),
+               (("f", 0), "走道兩側矮牆（舊灰磚、原版苔石磚 → 漸層磚）（SR2 92）", "l6_path_walls"),
+               (("f", 4), "橋下的拱和神殿門", "l6_bridge_gradient"),
+               (("f", 4), "Shadow 門前庭：窗邊壁柱（原版方解石 → 天空壁柱）（SR2 102）", "l6_shadow_forecourt"),
+               (("w", 6), "高牆的盲拱和窗（本來就是天空石材，沒變）（SR2 #7）", "l6_wall_blind_arches"),
+               (("f", 6), "遠方的巨型拱廊（本來就是天空石材）（SR2 104）", "l6_distant_south"),
+               (("f", 7), "上層雲帶改成圓頂（鏡頭拉高）（SR2 105）", "l6_cloud_close"),
+               (("f", 7), "雲海中距離（SR2 105）", "l6_cloud_sea_pillars")]
+        rows = []
+        for (src, k), label, name in r9b:
+            if src == "w":
+                x0, y0 = (k % 4) * 800, (k // 4) * 450
+                sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
+            else:
+                x0, y0 = (k % 4) * 960, (k // 4) * 540
+                sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b, name), shot(a, name)]))
+        sheet(rows, ["SR2", "第九輪", "第九輪 B"], os.path.join(HERE, "sheet_round9b.jpg"))
 
 
 if __name__ == "__main__":

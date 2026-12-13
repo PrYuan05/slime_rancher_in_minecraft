@@ -606,7 +606,6 @@ class LabyrinthLayoutTest {
             System.out.println("[LabFloat] " + zn + " " + floating.getOrDefault(zn, 0) + " of " + plants.getOrDefault(zn, 0) + " plants");
         examples.forEach(e -> System.out.println("[LabFloat] e.g. " + e));
         for (LabyrinthZone zn : LabyrinthZone.values()) {
-            if (zn == LabyrinthZone.SKY) continue;   // the Impossible Sky is the terrain session's (PR #94)
             assertEquals(0, floating.getOrDefault(zn, 0), "[LabFloat] floating plants in " + zn + ": " + examples);
         }
     }
@@ -802,6 +801,27 @@ class LabyrinthLayoutTest {
     }
 
     // ------------------------------------------------------------------ cloud sea, sky colours, arch gates
+
+    /**
+     * Round 9 (user: 不可能天空牆面或是拱門還在用舊的材質): everything the Impossible Sky places is either one of its
+     * stone Mats (each mapped to the Sky's own stone by the generator, checked by the sky_walls_use_sky_stone
+     * GameTest) or plainly not wall or arch stone; no calcite or quartz is left in its walls and arches.
+     */
+    @Test
+    void theSkyBuildsOnlyInItsOwnStone() {
+        java.util.Set<Mat> stray = new java.util.TreeSet<>(), seen = new java.util.TreeSet<>();
+        for (int x = -280; x <= 300; x += 2) for (int z = -280; z <= 300; z += 2) {
+            if (LabyrinthZone.at(x, z) != LabyrinthZone.SKY) continue;
+            for (int y = 26; y < 160; y++) {
+                Mat m = s.at(x, y, z);
+                if (m == null) continue;
+                seen.add(m);
+                if (!LabyrinthLayout.skyStone(m) && !LabyrinthLayout.skyNotStone(m)) stray.add(m);
+            }
+        }
+        assertTrue(stray.isEmpty(), "Sky blocks neither its stone nor plainly something else: " + stray);
+        assertTrue(seen.contains(Mat.PATH_STONE) && seen.contains(Mat.ASHLAR) && seen.contains(Mat.KEYSTONE), "the sample missed the Sky's walls: " + seen);
+    }
 
     @Test
     void theCloudSeaLiesBetweenY26And30AndNeverCatchesAFall() {
