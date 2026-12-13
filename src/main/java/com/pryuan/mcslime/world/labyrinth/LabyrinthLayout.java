@@ -2101,10 +2101,13 @@ public final class LabyrinthLayout {
      * and 3 blocks of approach on both sides are cleared to 6 high and floored, so it fits whatever ground it is put on.
      */
     private void exitGate(String name, String on, int x, int y, int z, boolean opensNorthSouth, String exit) {
-        Mat floor = ZonePalette.of(LabyrinthZone.at(x, z)).trim();
         // round 14: room for the ring (13 wide, 11 tall) and a walk round it: 17 across, 9 through, 13 up
         int ru = opensNorthSouth ? 8 : 4, rf = opensNorthSouth ? 4 : 8;   // half-sizes along x and z
-        add(x - ru, y - 1, z - rf, x + ru, y + 12, z + rf, (a, b, c) -> b == y ? floor : b == y - 1 ? Mat.BRICK : Mat.AIR);
+        // round 15 (user: 「熔岩區地面不該突然轉成石板很突兀」「其他區的也檢討一下」): no paved rectangle anywhere. In the
+        // arrival caves the cleared ground is cave rock (levelling the rough cave floor); on the Sky plaza and Dream
+        // Land's island the ground is left as it is (paving, path, grass) and only the air over it is cleared
+        boolean cave = on.endsWith("_cave");
+        add(x - ru, y - 1, z - rf, x + ru, y + 12, z + rf, (a, b, c) -> b > y ? Mat.AIR : cave ? Mat.CAVE_ROCK : null);
         warp(new Warp(name, x, y, z, 0, 0, 0, opensNorthSouth, on, exit));
     }
 

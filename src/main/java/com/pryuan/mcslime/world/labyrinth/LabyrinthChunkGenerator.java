@@ -384,7 +384,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 if (c[0] - bx < 0 || c[0] - bx > 15 || c[2] - bz < 0 || c[2] - bz > 15) continue;
                 BlockState st = switch (c[3]) {
                     case LabyrinthLayout.Warp.STONE -> lilac;
-                    case LabyrinthLayout.Warp.TRIM -> trim;
+                    case LabyrinthLayout.Warp.TRIM -> c[5] == 0 && w.on().endsWith("_cave") ? state(Mat.CAVE_ROCK, gz) : trim;   // in a cave the ring sinks into the rock
                     case LabyrinthLayout.Warp.STEP_POS -> stairs.setValue(StairBlock.FACING, plusU);
                     case LabyrinthLayout.Warp.STEP_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite());
                     // round 11: the opening's rounded head, upside-down, full side away from the opening
@@ -392,7 +392,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
                     case LabyrinthLayout.Warp.INNER_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite())
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
-                    case LabyrinthLayout.Warp.PLINTH -> state(ZonePalette.of(LabyrinthZone.at(w.x(), w.z())).floor(), LabyrinthZone.at(w.x(), w.z()));
+                    // the ring's foot sits in the ground it stands on: cave rock in the arrival caves (round 15), else paving
+                    case LabyrinthLayout.Warp.PLINTH -> state(w.on().endsWith("_cave") ? Mat.CAVE_ROCK : ZonePalette.of(gz).floor(), gz);
                     // buttress caps and cornice corbels keep their back to the gate (f = 0)
                     case LabyrinthLayout.Warp.CAP -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF);
                     case LabyrinthLayout.Warp.CORBEL -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF)
