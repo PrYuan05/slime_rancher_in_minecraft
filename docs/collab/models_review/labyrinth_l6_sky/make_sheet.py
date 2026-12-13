@@ -171,6 +171,19 @@ def main():
                 sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
             rows.append((label, [sr2, shot(b7, name), shot(a7, name)]))
         sheet(rows, ["SR2", "第六輪", "第七輪"], os.path.join(HERE, "sheet_round7.jpg"))
+    if len(sys.argv) > 15:
+        # ... <before_round8> <after_round8>: round 7 against round 8 (the paths' boulders and grass patches)
+        b8, a8 = sys.argv[15], sys.argv[16]
+        rows = []
+        for (src, k), label, name in ROUND4 + extra:
+            if src == "w":
+                x0, y0 = (k % 4) * 800, (k // 4) * 450
+                sr2 = wref.crop((x0 + 4, y0 + 20, x0 + 796, y0 + 380)).resize((W, H), Image.LANCZOS)
+            else:
+                x0, y0 = (k % 4) * 960, (k // 4) * 540
+                sr2 = fref.crop((x0, y0, x0 + 960, y0 + 540)).resize((W, H), Image.LANCZOS)
+            rows.append((label, [sr2, shot(b8, name), shot(a8, name)]))
+        sheet(rows, ["SR2", "第七輪", "第八輪"], os.path.join(HERE, "sheet_round8.jpg"))
 
 
 if __name__ == "__main__":
