@@ -61,6 +61,22 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
             .build();
 
     /**
+     * The Impossible Sky's night stars ({@link LabyrinthStars}): procedural, on a dome over the gradient, added to it
+     * (additive), no depth. ColorModulator.a carries tonight's star amount.
+     */
+    public static final RenderPipeline STAR_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withLocation(McSlimeMod.id("pipeline/labyrinth_stars"))
+            .withVertexShader(McSlimeMod.id("core/labyrinth_stars"))
+            .withFragmentShader(McSlimeMod.id("core/labyrinth_stars"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+            .withCull(false)
+            .build();
+
+    /**
      * The Impossible Sky's cloud sea as a stack of slices ({@link LabyrinthCloudLight}): its own shader shapes each
      * slice's puffs from the texture's density and lights their rims; the normal carries the slice's height and the
      * daylight and the lowest mound top that shows the slice; Sampler1 is {@link LabyrinthCloudTops}, the mound
@@ -117,11 +133,14 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     /** Ring elevations in degrees, below the horizon to the zenith. */
     private static final float[] RINGS = {-90, -70, -55, -40, -30, -22, -14, -8, -4, -1, 2, 5, 9, 14, 20, 27, 35, 45, 56, 68, 80, 90};
 
-    private static GpuBuffer floorDome, nadirDome, horizonDome, zenithDome;
+    private static GpuBuffer floorDome, nadirDome, horizonDome, zenithDome, starDome;
+    /** Review aid, {@code MCSLIME_STARS=0}: no stars (before/after captures in one build). */
+    private static final boolean NO_STARS = "0".equals(System.getenv("MCSLIME_STARS"));
     private static int vertexCount;
 
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(PIPELINE);
+        event.registerPipeline(STAR_PIPELINE);
         event.registerPipeline(CLOUD_SLICE_PIPELINE);
         event.registerPipeline(FLOOR_PIPELINE);
     }
@@ -149,6 +168,9 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
         GpuBufferSlice[] transforms = new GpuBufferSlice[domes.length];
         for (int k = 0; k < domes.length; k++)
             transforms[k] = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(colours[k][0], colours[k][1], colours[k][2], share));
+        float stars = NO_STARS ? 0.0F : LabyrinthStars.amount(LabyrinthNight.current()) * share;
+        GpuBufferSlice starTransform = stars > 0.002F
+                ? RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(1.0F, 1.0F, 1.0F, stars)) : null;
 
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "mcslime labyrinth sky dome",
@@ -158,6 +180,12 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
             for (int k = 0; k < domes.length; k++) {
                 pass.setUniform("DynamicTransforms", transforms[k]);
                 pass.setVertexBuffer(0, domes[k].slice());
+                pass.draw(vertexCount, 1, 0, 0);
+            }
+            if (starTransform != null) {
+                pass.setPipeline(RenderSystem.getCompiledPipeline(STAR_PIPELINE));
+                pass.setUniform("DynamicTransforms", starTransform);
+                pass.setVertexBuffer(0, starDome.slice());
                 pass.draw(vertexCount, 1, 0, 0);
             }
         }
@@ -170,6 +198,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
         nadirDome = buildDome("Labyrinth sky cloud base dome", LabyrinthSkyLighting::nadirAlpha);
         horizonDome = buildDome("Labyrinth sky horizon dome", LabyrinthSkyLighting::horizonAlpha);
         zenithDome = buildDome("Labyrinth sky zenith dome", LabyrinthSkyLighting::zenithAlpha);
+        starDome = buildDome("Labyrinth sky star dome", e -> 1.0F);
     }
 
     /** A camera-centred sphere of white triangles whose alpha follows the layer's elevation profile. */
