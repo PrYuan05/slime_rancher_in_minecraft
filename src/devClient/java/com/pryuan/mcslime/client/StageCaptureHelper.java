@@ -349,10 +349,10 @@ public final class StageCaptureHelper {
             tickStageLabyrinthL3Walls(mc, server, t);   // material session: big L3 walls and floors (tiling and variants)
         } else if ("review_sky_stone".equals(CAPTURE_STAGE)) {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
-        } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
-            tickStageLabBricks(mc, server, t);       // material session: each zone's brick wall in the real labyrinth, close + wide
         } else if ("review_sky_paving".equals(CAPTURE_STAGE)) {
             tickStageSkyPaving(mc, server, t);       // material session: L6 grey-blue paving deck (full, slab, stairs) and teal moss
+        } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
+            tickStageLabBricks(mc, server, t);       // material session: each zone's brick wall in the real labyrinth, close + wide
         } else if ("review_nodes_ores".equals(CAPTURE_STAGE)) {
             tickStageNodesOres(mc, server, t);       // one 3/4 close-up per mineral ore (SR2 side-by-side sheets)
         } else if ("review_nodes_others".equals(CAPTURE_STAGE)) {
