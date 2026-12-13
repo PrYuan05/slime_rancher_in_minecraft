@@ -157,6 +157,21 @@ public final class GrassBladeRenderer {
                 McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS.get(), McSlimeBlocks.LABYRINTH_COBALT_GRASS.get()};
     }
 
+    /**
+     * Labyrinth moss carpets grow the same blades as their moss (user: 青色草地直接平的用地毯鋪上很假): a carpet is a
+     * ground of its own, its blades rooted on the carpet's 1 px top; order matches the moss's index in
+     * {@link #labyrinthGroundBlocks()} via {@link #CARPET_GROUND}.
+     */
+    private static Block[] labyrinthCarpetBlocks() {
+        return new Block[]{McSlimeBlocks.LABYRINTH_TEAL_MOSS_CARPET.get(), McSlimeBlocks.LABYRINTH_LILAC_MOSS_CARPET.get(),
+                Blocks.MOSS_CARPET, McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS_CARPET.get()};
+    }
+
+    /** {@link #labyrinthCarpetBlocks()} index → its moss's index in {@link #labyrinthGroundBlocks()}. */
+    private static final int[] CARPET_GROUND = {0, 1, 3, 4};
+    /** Flag bit in a scan entry: a carpet ground, its blades rooted 1 px up instead of on a full block's top. */
+    private static final int CARPET_BIT = 1 << 14;
+
     /** The other islands' grass tufts (crossed sprites), drawn as GPU tufts in their own tones; order = MAT_TONES 5.. */
     static Block[] isleTuftBlocks() {
         return new Block[]{McSlimeBlocks.EMBER_TEAL_TUFT.get(), McSlimeBlocks.EV_AMBER_TUFT.get(),
@@ -285,6 +300,7 @@ public final class GrassBladeRenderer {
         boolean lab = level.dimension() == com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL;
         Block[] grounds = groundBlocks();
         Block[] labGrounds = lab ? labyrinthGroundBlocks() : new Block[0];
+        Block[] labCarpets = lab ? labyrinthCarpetBlocks() : new Block[0];
         Block[] isleTufts = isleTuftBlocks();
         Block[] labTufts = labyrinthTuftBlocks();
         Block[] vShort = vanillaShortPlants(), vTall = vanillaTallPlants();
@@ -292,18 +308,18 @@ public final class GrassBladeRenderer {
         Block shortGrass = McSlimeBlocks.RAINBOW_SHORT_GRASS.get();
         Block tallGrass = McSlimeBlocks.RAINBOW_TALL_GRASS.get();
         // palette check: no grass block or rainbow plant in this section, nothing to scan
-        if (section.hasOnlyAir() || !section.maybeHas(state -> groundMaterial(state, grounds) >= 0 || groundMaterial(state, labGrounds) >= 0 || groundMaterial(state, isleTufts) >= 0 || groundMaterial(state, labTufts) >= 0
+        if (section.hasOnlyAir() || !section.maybeHas(state -> groundMaterial(state, grounds) >= 0 || groundMaterial(state, labGrounds) >= 0 || groundMaterial(state, labCarpets) >= 0 || groundMaterial(state, isleTufts) >= 0 || groundMaterial(state, labTufts) >= 0
                 || groundMaterial(state, vShort) >= 0 || groundMaterial(state, vTall) >= 0 || groundMaterial(state, flowers) >= 0
                 || state.is(shortGrass) || state.is(tallGrass))) {
             SCANS.remove(key);
             return;
         }
         int ox = origin.getX(), oy = origin.getY(), oz = origin.getZ();
-        event.addRenderer(context -> scan(key, ox, oy, oz, context.getRegion(), lab, grounds, labGrounds, isleTufts, labTufts, vShort, vTall, flowers, shortGrass, tallGrass));
+        event.addRenderer(context -> scan(key, ox, oy, oz, context.getRegion(), lab, grounds, labGrounds, labCarpets, isleTufts, labTufts, vShort, vTall, flowers, shortGrass, tallGrass));
     }
 
     /** Build thread: grass tops with open air above, rainbow grass plants, and the light they stand in. */
-    private static void scan(long key, int ox, int oy, int oz, BlockAndTintGetter region, boolean lab, Block[] grounds, Block[] labGrounds, Block[] isleTufts, Block[] labTufts, Block[] vShort, Block[] vTall, Block[] flowers,
+    private static void scan(long key, int ox, int oy, int oz, BlockAndTintGetter region, boolean lab, Block[] grounds, Block[] labGrounds, Block[] labCarpets, Block[] isleTufts, Block[] labTufts, Block[] vShort, Block[] vTall, Block[] flowers,
                              Block shortGrass, Block tallGrass) {
         short[] local = new short[64];
         int[] light = new int[64];
@@ -320,8 +336,13 @@ public final class GrassBladeRenderer {
                     int kind;
                     int packedLight;
                     int fixedTint = -1;
+                    int flags = 0;
                     int mat = groundMaterial(state, grounds);
                     if (mat < 0 && groundMaterial(state, labGrounds) >= 0) mat = LAB_MAT0 + groundMaterial(state, labGrounds);
+                    if (mat < 0 && groundMaterial(state, labCarpets) >= 0) {
+                        mat = LAB_MAT0 + CARPET_GROUND[groundMaterial(state, labCarpets)];
+                        flags = CARPET_BIT;
+                    }
                     if (mat >= 0) {
                         above.set(ox + x, oy + y + 1, oz + z);
                         BlockState up = region.getBlockState(above);
@@ -377,7 +398,7 @@ public final class GrassBladeRenderer {
                             : mat == 0 && lab ? BiomeColors.getAverageGrassColor(region, pos)
                             : mat != BIOME_MAT ? 0
                             : lab ? labyrinthTuftColor(region, pos, labGrounds) : BiomeColors.getAverageGrassColor(region, pos);
-                    local[n] = (short) (x | z << 4 | y << 8 | kind << 12);
+                    local[n] = (short) (x | z << 4 | y << 8 | kind << 12 | flags);
                     light[n] = packedLight;
                     mats[n] = (byte) mat;
                     n++;
@@ -534,6 +555,11 @@ public final class GrassBladeRenderer {
             }
         }
         if (ground + tufts == 0) return null;
+        // which entry sits at each cell of the section, so a ground blade near a block edge can take the colour of the
+        // ground (or tuft) next door: two grounds meet in a soft seam, not a ruled line (user: 鈷藍草...直接突破的連接到旁邊草地有點不好看)
+        short[] at = new short[4096];
+        Arrays.fill(at, (short) -1);
+        for (int i = 0; i < g.local.length; i++) at[g.local[i] & 0xFFF] = (short) i;
         ByteBuffer data = MemoryUtil.memAlloc((ground + tufts) * GrassBladePipeline.INSTANCE_BYTES);
         try {
             for (int pass = 0; pass < 2; pass++) {   // 0: ground blades, 1: tufts
@@ -586,9 +612,12 @@ public final class GrassBladeRenderer {
                             len = kind == KIND_SHORT_TUFT ? 0.42F + 0.36F * r
                                     : 0.95F + 0.65F * r;
                         }
+                        int src = i;   // whose colour this blade takes
+                        if (kind == KIND_GROUND && g.lab) src = seamNeighbour(g, at, i, lx, ly, lz, fx, fz, h);
+                        mat = g.mat[src];
                         if (mat == BIOME_MAT || mat == 0 && g.lab) {   // vanilla grass / ferns (and the Labyrinth's rainbow grass): the biome colour, three shades per blade
                             float sh = new float[]{0.86F, 1.0F, 1.12F}[Math.min(2, (int) (unit(mix(wx, wy, wz, b + 7919), 0) * 3.0F))];
-                            int bt = g.tint[i];
+                            int bt = g.tint[src];
                             tint = clamp255(((bt >> 16) & 255) * sh) << 16 | clamp255(((bt >> 8) & 255) * sh) << 8 | clamp255((bt & 255) * sh);
                         } else if (mat != 0) {   // other islands: one of the grass top's three tones per blade
                             int[] tones = MAT_TONES[mat];
@@ -600,7 +629,7 @@ public final class GrassBladeRenderer {
                         int cr = clamp255(((tint >> 16) & 0xFF) * k * (1.0F + warm));
                         int cg = clamp255(((tint >> 8) & 0xFF) * k);
                         int cb = clamp255((tint & 0xFF) * k * (1.0F - warm));
-                        float rootY = kind == KIND_GROUND ? ly + 1.0F : ly;
+                        float rootY = kind != KIND_GROUND ? ly : (g.local[i] & CARPET_BIT) != 0 ? ly + 0.0625F : ly + 1.0F;
                         data.putFloat(lx + fx).putFloat(rootY).putFloat(lz + fz);
                         data.put((byte) cr).put((byte) cg).put((byte) cb).put((byte) Math.min(255, (int) (unit(h, 2) * 255.0F)));
                         data.putFloat(len).putFloat(yaw);
@@ -614,6 +643,35 @@ public final class GrassBladeRenderer {
         } finally {
             MemoryUtil.memFree(data);
         }
+    }
+
+    /**
+     * The entry whose colour a ground blade at (fx, fz) in block (lx, ly, lz) takes: its own, or, within half a block
+     * of an edge, now and then the neighbour's across that edge (a ground at the same height, or a tuft standing on
+     * it) - up to half the blades right at the edge, none at the middle. Only within the section, and only between
+     * different grounds; a blade's position and shape never change, so the seam blurs without a bare line.
+     */
+    private static int seamNeighbour(SectionGrass g, short[] at, int i, int lx, int ly, int lz, float fx, float fz, long h) {
+        int nx = fx < 0.5F ? lx - 1 : lx + 1, nz = fz < 0.5F ? lz - 1 : lz + 1;
+        float ex = Math.min(fx, 1.0F - fx), ez = Math.min(fz, 1.0F - fz);
+        boolean xFirst = ex <= ez;
+        long h2 = (h ^ (h >>> 31)) * 0x9E3779B97F4A7C15L;   // fresh bits: unit()'s 7 slots of h are taken
+        for (int k = 0; k < 2; k++) {
+            boolean alongX = xFirst == (k == 0);
+            float d = alongX ? ex : ez;
+            float p = 0.5F * (1.0F - d / 0.5F);
+            if (unit(h2, k) >= p) continue;
+            int cx = alongX ? nx : lx, cz = alongX ? lz : nz;
+            if (cx < 0 || cx > 15 || cz < 0 || cz > 15) continue;
+            int j = at[cx | cz << 4 | ly << 8];
+            if (j < 0 || ((g.local[j] >> 12) & 3) != KIND_GROUND || g.mat[j] == g.mat[i]) {
+                j = ly < 15 ? at[cx | cz << 4 | (ly + 1) << 8] : -1;   // a tuft on the neighbour's top
+                if (j < 0 || ((g.local[j] >> 12) & 3) == KIND_GROUND || g.mat[j] >= FLOWER_MAT0) continue;
+            }
+            if (g.mat[j] == g.mat[i] && g.tint[j] == g.tint[i]) continue;
+            return j;
+        }
+        return i;
     }
 
     /**
