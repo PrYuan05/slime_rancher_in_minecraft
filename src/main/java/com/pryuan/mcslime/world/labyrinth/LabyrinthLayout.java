@@ -3802,8 +3802,15 @@ public final class LabyrinthLayout {
             if (cs != Integer.MIN_VALUE && ce < 1.25 && se > 0.3) { top = cs; skin = Mat.PALE; }
             // underneath: drawn in at once, in ledges 4 deep every 3 in from the rim, to a point
             double inEdge = edge - r;
-            int bottom = -2 - 4 * (int) Math.floor(inEdge / 3.0) - (int) (3 * noise2(x / 4.0, z / 4.0, 703));
-            bottom = Math.max(-30, Math.min(bottom, top - 3));
+            // uneven, not one smooth bulge: the ledges' depth and spacing change round the hill, crags hang below some
+            // of them, and the lowest point wanders
+            double sect = noise2(4 * dx / Math.max(1, r) + 9, 4 * dz / Math.max(1, r) + 9, 731);
+            int stepD = 3 + (int) Math.round(3 * sect), stepW = 2 + (int) Math.round(2 * noise2(6 * dx / Math.max(1, r) + 3, 6 * dz / Math.max(1, r) + 3, 733));
+            int bottom = -2 - stepD * (int) Math.floor((inEdge + 2 * noise2(11 * dx / Math.max(1, r), 11 * dz / Math.max(1, r), 735)) / stepW)
+                    - (int) (3 * noise2(x / 4.0, z / 4.0, 703));
+            double crag = noise2(x / 3.5, z / 3.5, 737);
+            if (crag > 0.72 && inEdge > 2) bottom -= 3 + (int) ((crag - 0.72) * 30);
+            bottom = Math.max(-31 + (int) (8 * noise2(x / 6.0, z / 6.0, 739)), Math.min(bottom, top - 3));
             if (h < bottom) return null;
             // ---- above ground: stairs, balustrades, arches, plants, ruins
             if (h > top) {
