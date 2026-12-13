@@ -361,7 +361,7 @@ final class FlowerPatches {
         long c = mix(wx, wy, wz, 60_013);
         boolean tall = unit(c, 0) < 0.6F;
         float[] hs = tall ? new float[]{0.44F, 0.44F, 0.56F, 0.63F, 0.81F, 0.88F, 0.94F} : new float[]{0.38F, 0.44F, 0.50F, 0.63F, 0.69F};
-        int inward = tall ? 3 : 2;
+        int inward = tall ? 2 : 1;   // 材質: 2 of 7 tall, 1 of 5 short hook back in
         float cx = 0.5F + (unit(c, 1) - 0.5F) * 0.16F, cz = 0.5F + (unit(c, 2) - 0.5F) * 0.16F;
         float turn = unit(c, 3) * (float) (Math.PI * 2.0);
         int n = hs.length;
