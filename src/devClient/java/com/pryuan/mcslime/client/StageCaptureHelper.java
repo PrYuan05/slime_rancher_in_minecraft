@@ -7017,7 +7017,7 @@ public final class StageCaptureHelper {
     // by measured distance.
     private static final String[] SL_NAMES = {"wall_pair_north", "wall_pair_east", "wall_pair_west", "high_y120", "low_y50",
             "sr2_cloud_view", "lamp", "zone_core_hall", "zone_lava_hub", "zone_water_hub", "zone_dream_central", "zone_terrarium_outside",
-            "across_clouds"};
+            "across_clouds", "l6_overview_se", "l6_cloud_sea_pillars"};
     private static double[][] slShots;
     private static final int SL_STEP = 380;
 
@@ -7030,7 +7030,10 @@ public final class StageCaptureHelper {
                 {0.5, 64, -200.5, 180, 10}, {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16},
                 {-195.5, 118, 55.5, 135, 26}, {245.5, 118, -150.5, 135, 26},
                 // SR2 105's height: the eye about 8 blocks over the cloud tops (y 31), looking across the sea at the towers
-                lookAt(-20.5, 37.5, 60.5, 20, 30, -60)};
+                lookAt(-20.5, 37.5, 60.5, 20, 30, -60),
+                // the terrain session's overviews (the user's "too purple" screenshot): from the south-east corner high up,
+                // and over the cloud sea toward the plaza
+                lookAt(135.5, 150, 135.5, 10, 85, 10), lookAt(140.5, 100, 130.5, 60, 62, 50)};
         return slShots;
     }
 
