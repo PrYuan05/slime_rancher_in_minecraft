@@ -191,7 +191,8 @@ public final class StageCaptureHelper {
             } else if ("review_lilypads".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)
-                    || "review_sky_paving".equals(CAPTURE_STAGE) || "review_zone_plants".equals(CAPTURE_STAGE)) {
+                    || "review_sky_paving".equals(CAPTURE_STAGE) || "review_zone_plants".equals(CAPTURE_STAGE)
+                    || "review_gate_bricks".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -351,6 +352,8 @@ public final class StageCaptureHelper {
             tickStageSkyStone(mc, server, t);        // material session: L6 cream-pink stone family as a test wall
         } else if ("review_zone_plants".equals(CAPTURE_STAGE)) {
             tickStageZonePlants(mc, server, t);      // material session: terrarium moss, lilac moss, cobalt grass, ruby grass
+        } else if ("review_gate_bricks".equals(CAPTURE_STAGE)) {
+            tickStageGateBricks(mc, server, t);      // material session: lilac vs ember gate brick, same lightness
         } else if ("review_sky_paving".equals(CAPTURE_STAGE)) {
             tickStageSkyPaving(mc, server, t);       // material session: L6 grey-blue paving deck (full, slab, stairs) and teal moss
         } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
@@ -10120,6 +10123,45 @@ public final class StageCaptureHelper {
         if (t == 230) setCamera(server, 14.5, gy + 2.0, 8.0, 180.0F, 24.0F);
         if (t == 280) grab(mc, "zp_4_ruby.png");
         if (t == 320) mc.stop();
+    }
+
+    // 材質 session：出口門的磚（MCSLIME_CAPTURE_STAGE=review_gate_bricks）。夢境門的淡紫磚和熔岩門的餘燼磚各一座
+    // 5 寬 × 6 高的門框（中間 3×4 的門洞），門檻是半磚、兩側一排階梯、頂上一排牆，看兩種磚是不是同一個亮度。
+    private static void tickStageGateBricks(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -12; x <= 12; x++) for (int z = -6; z <= 6; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                String[] fam = {"labyrinth_lilac_brick", "labyrinth_ember_brick"};
+                for (int k = 0; k < 2; k++) {
+                    int x0 = k == 0 ? -8 : 3;
+                    String n = fam[k];
+                    for (int dx = 0; dx < 5; dx++) for (int dy = 0; dy < 6; dy++) {
+                        boolean hole = dx >= 1 && dx <= 3 && dy <= 3;
+                        if (!hole) lv.setBlock(new BlockPos(x0 + dx, g + dy, -2), b.apply(n), 2);
+                    }
+                    for (int dx = 1; dx <= 3; dx++) lv.setBlock(new BlockPos(x0 + dx, g, -2), b.apply(n + "_slab"), 2);
+                    for (int dx = 0; dx < 5; dx++) {
+                        lv.setBlock(new BlockPos(x0 + dx, g + 6, -2), b.apply(n + "_wall"), 2);
+                        lv.setBlock(new BlockPos(x0 + dx, g, -1), b.apply(n + "_stairs").setValue(
+                                net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
+                    }
+                }
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 3.5, 9.5, 180.0F, 6.0F);
+        if (t == 90) grab(mc, "gb_1_front.png");
+        if (t == 100) setCamera(server, 0.5, gy + 2.0, 4.0, 180.0F, 2.0F);
+        if (t == 150) grab(mc, "gb_2_close.png");
+        if (t == 190) mc.stop();
     }
 
     // 材質 session：天空區灰藍鋪石（MCSLIME_CAPTURE_STAGE=review_sky_paving）。一片 22×10 的步道甲板：

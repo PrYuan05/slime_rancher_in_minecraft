@@ -810,6 +810,15 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
     public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_LILAC_BRICK_WALL = BLOCKS.registerBlock("labyrinth_lilac_brick_wall",
             p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).forceSolidOn()));
+    /** Lava exit gate brick (L1 #103): lilac_brick's layout in warm grey-peach, same lightness as the Dream gate's lilac. */
+    public static final DeferredBlock<Block> LABYRINTH_EMBER_BRICK = BLOCKS.registerSimpleBlock("labyrinth_ember_brick",
+            p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> LABYRINTH_EMBER_BRICK_STAIRS = BLOCKS.registerBlock("labyrinth_ember_brick_stairs",
+            p -> new net.minecraft.world.level.block.StairBlock(LABYRINTH_EMBER_BRICK.get().defaultBlockState(), p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> LABYRINTH_EMBER_BRICK_SLAB = BLOCKS.registerBlock("labyrinth_ember_brick_slab",
+            p -> new net.minecraft.world.level.block.SlabBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE)));
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LABYRINTH_EMBER_BRICK_WALL = BLOCKS.registerBlock("labyrinth_ember_brick_wall",
+            p -> new net.minecraft.world.level.block.WallBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).forceSolidOn()));
     public static final DeferredBlock<Block> DREAM_GRASS_BLOCK = BLOCKS.registerSimpleBlock("dream_grass_block",
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
     public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> DREAM_TUFT = BLOCKS.registerBlock("dream_tuft",
