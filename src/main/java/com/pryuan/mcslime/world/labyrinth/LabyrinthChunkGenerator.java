@@ -389,6 +389,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         // L1 (user: 改成多用模組內的方塊): the Lava Depths' light in Ember Valley's amber glow, its foliage in the red shrub
         lava.put(Mat.SHROOMLIGHT, McSlimeBlocks.EV_AMBER_GLOW.get().defaultBlockState());
         lava.put(Mat.WART, McSlimeBlocks.EMBER_RED_SHRUB.get().defaultBlockState());
+        // the sand banks at the river's shore in SR2's own sand
+        lava.put(Mat.SAND, McSlimeBlocks.SR2_SAND.get().defaultBlockState());
         bricks(water, indigo(), lilac());
         // the Waterworks' moss in its own violet, not green (#91 round 3)
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());

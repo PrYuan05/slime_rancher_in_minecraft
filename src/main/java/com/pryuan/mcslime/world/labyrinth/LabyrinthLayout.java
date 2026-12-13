@@ -3735,6 +3735,25 @@ public final class LabyrinthLayout {
     }
 
     /**
+     * The great cave's two great pipes (user's SR2 Lava Depths analysis): one laid across the river's gorge as a bridge,
+     * its round back flush with the walk on both sides and its ends sunk in the rock, and one out of the north wall
+     * over the river, its mouth spilling lava (HubVol's spout). Pipes are drawn into air only, so they stop at the rock.
+     */
+    private void lavaPipes(Frame hub, int FH) {
+        // the bridge: frame columns u -8 and -7 (between the stone bridge and the broken one), v -1 to 24, its top row at
+        // the walk's height
+        int[] a = {hub.x(-8, -1), hub.z(-8, -1)}, b = {hub.x(-7, 24), hub.z(-7, 24)};
+        boolean alongZ = hub.x(0, 1) == hub.x(0, 0);
+        pipes.add(alongZ ? new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 2, Math.abs(b[1] - a[1]) + 1)
+                : new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 0, Math.abs(b[0] - a[0]) + 1));
+        // the spout: two columns from u = SPOUT_U, from its mouth at v = SPOUT_V back 7, its end sunk in the wall
+        int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
+        int[] c = {hub.x(su, sv), hub.z(su, sv)}, d = {hub.x(su + 1, sv + 6), hub.z(su + 1, sv + 6)};
+        pipes.add(alongZ ? new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 2, Math.abs(d[1] - c[1]) + 1)
+                : new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 0, Math.abs(d[0] - c[0]) + 1));
+    }
+
+    /**
      * Lava Depths (video 9:09-9:21, 11:20-11:26): one natural cave system. The arrival cave opens into a rock tunnel
      * down to the great cave, where a lava river runs across under a stone bridge; a rock tunnel climbs from it to the
      * Impossible Sky. Stone is kept for what the mechanisms need, as ruins sunk into the rock: the statue door, the
@@ -3751,6 +3770,7 @@ public final class LabyrinthLayout {
         sys.add(new HubVol(L, hub, FH, 73));
         sys.add(new TunnelVol(L, c2, len2, FH, 80, false, true, 3, 79));
         caveSystem(sys);
+        lavaPipes(hub, FH);
         module("lava_corridor_entry", L, "corridor", c1, 0, len1, -7, 7, FH - 5, FE + 17);
         anchor("lava_corridor_entry", c1.x(len1 / 2, 2), runFloor(len1 / 2, len1, FE, FH), c1.z(len1 / 2, 2), 6);
         module("lava_hub", L, "cave", hub, -27, 27, -26, 26, FH - 8, FH + 27);
@@ -3984,6 +4004,8 @@ public final class LabyrinthLayout {
         }
         /** The lava river's surface, down in its gorge, relative to the walk. */
         static final int RIVER_H = -7;
+        /** The spout's pipe: its two columns from u = SPOUT_U, its mouth's lower row at height SPOUT_H, its mouth at v = SPOUT_V. */
+        static final int SPOUT_U = 6, SPOUT_V = 14, SPOUT_H = 9;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
@@ -3992,6 +4014,12 @@ public final class LabyrinthLayout {
             int fk = fall(u, v);
             if (fk == 1 && h > RIVER_H && y < roof(u, v)) return Mat.FALL_LAVA;
             if (fk == 1 && (h == RIVER_H || h == RIVER_H - 1)) return Mat.LAVA;   // it lands in the river down in its gorge
+            // the spout (user's SR2 Lava Depths analysis): a great pipe out of the north wall (lavaPipes) spills lava from
+            // its mouth's lower half, a sheet falling into the river
+            if ((u == SPOUT_U || u == SPOUT_U + 1) && rr(u, v) < 1) {
+                if (v == SPOUT_V && h == SPOUT_H) return Mat.LAVA;
+                if (v == SPOUT_V - 1 && h > RIVER_H && h <= SPOUT_H) return Mat.FALL_LAVA;
+            }
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
                 if (y == src) return Mat.LAVA;
@@ -4022,6 +4050,7 @@ public final class LabyrinthLayout {
                 }
                 // a few dark rock islands in the river, clear of its banks, the bridges and the falls
                 if (riverHere && h <= RIVER_H + 1 && Math.abs(rv) < rw - 1.5 && Math.abs(u) > 5 && (u < -16 || u > -9)
+                        && Math.abs(u - SPOUT_U - 0.5) > 3
                         && fk == 0 && noise2(x / 3.0, z / 3.0, seed + 21) > 0.74) return Mat.EMBER_DARK;
                 if (riverHere && h == RIVER_H) return Mat.LAVA;
                 // a ruin wall leaning into the gorge's south cliff, a window in it
@@ -4046,6 +4075,9 @@ public final class LabyrinthLayout {
                 return g != null ? g : Mat.AIR;
             }
             if (riverHere && h == RIVER_H - 1) return Mat.LAVA;
+            // sand banks: a thin skirt of sand on the low ledge where it meets the lava, in a few patches
+            if (rr < 1 && !riverHere && !bridge && !broken && off == -4 && h == -4 && Math.abs(rv) < rw + 1.6
+                    && noise2(x / 5.0, z / 5.0, seed + 23) > 0.62) return Mat.SAND;
             // the shell seen from outside: underneath, a keel drawn in in steps
             double shell0 = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
             double shell = shell0;
