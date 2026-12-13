@@ -33,20 +33,27 @@ public final class LabyrinthSoftLight {
 
     static final Map<LabyrinthZone, Profile> PROFILES = new EnumMap<>(LabyrinthZone.class);
 
+    // SR2's paint light: lit sides a touch warm (highlight amount <= 0.10), shadows a touch cool (shadow amount <= 0.15)
     static {
-        // L6 Impossible Sky: blue-violet shade under the arches, warm cream on the sunlit brick, a glow on the cloud sea
-        PROFILES.put(LabyrinthZone.SKY, new Profile(0x6A80C8, 0.16F, 0xFFE2C0, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F));
-        // Prisma Core: deep violet shade, cool white glow from the prisms
-        PROFILES.put(LabyrinthZone.CORE, new Profile(0x5A48C0, 0.18F, 0xD8E8FF, 0.10F, 0.10F, 1.05F, 0.30F, 0.68F, 0.16F));
-        // lava: wine-purple shade, orange on the lit faces, the lava glows
-        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x8A4A78, 0.16F, 0xFFB880, 0.10F, 0.08F, 1.04F, 0.28F, 0.72F, 0.12F));
-        // waterworks: deep blue shade, aqua highlights
-        PROFILES.put(LabyrinthZone.WATER, new Profile(0x3C54B8, 0.18F, 0xB8F4F0, 0.10F, 0.08F, 1.04F, 0.26F, 0.72F, 0.14F));
-        // dream: violet shade, pink-cream light
-        PROFILES.put(LabyrinthZone.DREAM, new Profile(0x7A60C8, 0.16F, 0xFFDCE8, 0.10F, 0.08F, 1.04F, 0.24F, 0.78F, 0.10F));
-        // terrarium: teal-blue shade, warm green-gold light
-        PROFILES.put(LabyrinthZone.TERRARIUM, new Profile(0x4480B0, 0.15F, 0xFFF0B8, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F));
+        // L6 Impossible Sky: warm peach light on the sunlit brick, cool grey-blue shade, a glow on the cloud sea
+        PROFILES.put(LabyrinthZone.SKY, new Profile(0x6A80C8, 0.14F, 0xFFCCA4, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F));
+        // Prisma Core: bright and clear, pale teal shade, a faint prismatic softness that never blows out
+        PROFILES.put(LabyrinthZone.CORE, new Profile(0x5E9AB0, 0.12F, 0xFFF8F0, 0.06F, 0.06F, 1.02F, 0.24F, 0.76F, 0.08F));
+        // lava: orange-gold on the lit faces but cool grey-violet shade, a little less saturated so the frame is not all red
+        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x6A5E9C, 0.15F, 0xFFC060, 0.10F, 0.08F, 0.96F, 0.26F, 0.74F, 0.12F));
+        // waterworks: cool teal-grey shade, faint warm gold on the lit faces (the amber wall lamps)
+        PROFILES.put(LabyrinthZone.WATER, new Profile(0x4E8494, 0.14F, 0xFFD68A, 0.08F, 0.08F, 1.02F, 0.24F, 0.74F, 0.12F));
+        // dream: soft peach light by day, cool lavender-blue shade
+        PROFILES.put(LabyrinthZone.DREAM, new Profile(0x7C7CC4, 0.12F, 0xFFC8A6, 0.10F, 0.08F, 1.04F, 0.22F, 0.78F, 0.10F));
+        // terrarium: bright and clear, pale teal shade, the lightest warm touch
+        PROFILES.put(LabyrinthZone.TERRARIUM, new Profile(0x5C9EA4, 0.12F, 0xFFF2D6, 0.06F, 0.06F, 1.02F, 0.20F, 0.80F, 0.08F));
     }
+
+    /**
+     * Every zone at midnight: indigo shade, the lamps' warm light on what they reach, more glow around the lamps and the
+     * glowing grass, a slightly deeper vignette. Blended in by tonight's amount ({@link #blendAt(double, double, float)}).
+     */
+    static final Profile NIGHT = new Profile(0x3C44B0, 0.15F, 0xFFC07A, 0.10F, 0.10F, 1.06F, 0.38F, 0.62F, 0.18F);
 
     /** Number of RGBA pixels {@link #encode} writes (the post effect's parameter texture is this wide, 1 high). */
     public static final int PIXELS = 4;
@@ -81,7 +88,29 @@ public final class LabyrinthSoftLight {
         return w;
     }
 
-    /** The profiles blended by {@link #zoneWeights} at (x, z). */
+    /** The day profiles blended by {@link #zoneWeights} at (x, z), then moved toward {@link #NIGHT} by {@code night}. */
+    public static Profile blendAt(double x, double z, float night) {
+        return lerp(blendAt(x, z), NIGHT, Math.min(1.0F, Math.max(0.0F, night)));
+    }
+
+    /** {@code a} moved toward {@code b} by {@code t}, every value and both tints. */
+    public static Profile lerp(Profile a, Profile b, float t) {
+        if (t <= 0.0F) return a;
+        return new Profile(lerpRgb(a.shadowTint(), b.shadowTint(), t), a.shadowAmount() + (b.shadowAmount() - a.shadowAmount()) * t,
+                lerpRgb(a.highlightTint(), b.highlightTint(), t), a.highlightAmount() + (b.highlightAmount() - a.highlightAmount()) * t,
+                a.contrast() + (b.contrast() - a.contrast()) * t, a.saturation() + (b.saturation() - a.saturation()) * t,
+                a.bloom() + (b.bloom() - a.bloom()) * t, a.bloomThreshold() + (b.bloomThreshold() - a.bloomThreshold()) * t,
+                a.vignette() + (b.vignette() - a.vignette()) * t);
+    }
+
+    private static int lerpRgb(int a, int b, float t) {
+        float[] out = new float[3];
+        addRgb(out, a, 1.0F - t);
+        addRgb(out, b, t);
+        return toRgb(out);
+    }
+
+    /** The day profiles blended by {@link #zoneWeights} at (x, z). */
     public static Profile blendAt(double x, double z) {
         float[] w = zoneWeights(x, z);
         float[] sh = new float[3], hi = new float[3];

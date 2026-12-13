@@ -45,6 +45,9 @@ public final class LabyrinthSkyAndFogRenderer {
         float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
         base = LabyrinthSkyLighting.blendFog(base, camY, skyShare);
         float[] rgb = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], camY, blend, phase, skyShare);
+        // night (the Rainbow Island clock): every zone's fog, its plain sky and the cloud-dive mist cool to its indigo;
+        // a Prisma disruption keeps half its rainbow
+        rgb = LabyrinthNight.fog(rgb, camPos.x, camPos.z, LabyrinthNight.current() * (1.0F - 0.5F * blend));
         event.setRed(rgb[0]);
         event.setGreen(rgb[1]);
         event.setBlue(rgb[2]);
@@ -59,8 +62,10 @@ public final class LabyrinthSkyAndFogRenderer {
         float renderDist = Math.max(32.0F, event.getFarPlaneDistance());
         float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
         float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(), skyShare);
-        event.setNearPlaneDistance(dists[0]);
-        event.setFarPlaneDistance(dists[1]);
+        // the Dream Land's fog thins at night, so its lamps and purple grass carry
+        float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.z, LabyrinthNight.current());
+        event.setNearPlaneDistance(dists[0] * stretch);
+        event.setFarPlaneDistance(dists[1] * stretch);
         // the Sky's haze stops short of full, so far walls keep a trace of their own colour (other zones: alpha untouched)
         if (skyShare > 0.0F) {
             float cover = LabyrinthAtmosphereState.cloudCoverWeight(camY, skyShare) / 0.92F;   // in the clouds: full fog again
@@ -208,13 +213,13 @@ public final class LabyrinthSkyAndFogRenderer {
     }
 
     private static float[] cloudTint(float uScroll, float blend) {
-        float[] tint = {1.0F, 1.0F, 1.0F};
+        float[] tint = LabyrinthNight.cloudTint(LabyrinthNight.current());
         if (blend > 0.01F) {
             float[] rainbow = LabyrinthAtmosphereState.sampleDisruptionRainbow((uScroll * 2.0F) % 1.0F);
             float w = blend * 0.35F;
-            tint[0] = Mth.lerp(w, 1.0F, rainbow[0]);
-            tint[1] = Mth.lerp(w, 1.0F, rainbow[1]);
-            tint[2] = Mth.lerp(w, 1.0F, rainbow[2]);
+            tint[0] = Mth.lerp(w, tint[0], rainbow[0] * tint[0]);
+            tint[1] = Mth.lerp(w, tint[1], rainbow[1] * tint[1]);
+            tint[2] = Mth.lerp(w, tint[2], rainbow[2] * tint[2]);
         }
         return tint;
     }
@@ -222,14 +227,7 @@ public final class LabyrinthSkyAndFogRenderer {
     private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
                                          double cx, double cz, float y, float radius, float tileSize,
                                          float maxAlpha, float uScroll, float vScroll, float blend) {
-        float[] tint = {1.0F, 1.0F, 1.0F};
-        if (blend > 0.01F) {
-            float[] rainbow = LabyrinthAtmosphereState.sampleDisruptionRainbow((uScroll * 2.0F) % 1.0F);
-            float w = blend * 0.35F;
-            tint[0] = Mth.lerp(w, 1.0F, rainbow[0]);
-            tint[1] = Mth.lerp(w, 1.0F, rainbow[1]);
-            tint[2] = Mth.lerp(w, 1.0F, rainbow[2]);
-        }
+        float[] tint = cloudTint(uScroll, blend);   // white (dim blue-violet at night), a rainbow touch in a disruption
 
         int grid = 8;
         float step = (radius * 2.0F) / grid;

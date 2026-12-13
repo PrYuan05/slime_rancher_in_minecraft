@@ -15,11 +15,40 @@ class LabyrinthSoftLightTest {
         for (LabyrinthZone zn : LabyrinthZone.values()) {
             LabyrinthSoftLight.Profile p = LabyrinthSoftLight.profile(zn);
             assertNotNull(p, zn.name());
-            // "a little" light and shade: nothing heavy-handed
-            assertTrue(p.shadowAmount() > 0.1F && p.shadowAmount() <= 0.2F, zn.name());
-            assertTrue(p.highlightAmount() <= 0.12F && p.contrast() <= 0.12F, zn.name());
-            assertTrue(p.saturation() >= 1.0F && p.saturation() <= 1.06F, zn.name());
-            assertTrue(p.bloom() <= 0.32F && p.bloomThreshold() >= 0.65F && p.vignette() <= 0.18F, zn.name());
+            // SR2's paint light, "a touch": lit sides warm at most 0.10, shadows cool at most 0.15
+            assertTrue(p.shadowAmount() > 0.1F && p.shadowAmount() <= 0.15F, zn.name());
+            assertTrue(p.highlightAmount() > 0.0F && p.highlightAmount() <= 0.10F && p.contrast() <= 0.1F, zn.name());
+            assertTrue(p.saturation() >= 0.95F && p.saturation() <= 1.05F, zn.name());
+            assertTrue(p.bloom() <= 0.3F && p.bloomThreshold() >= 0.7F && p.vignette() <= 0.12F, zn.name());
+            // shadows lean cool (blue over red), highlights lean warm (red over blue)
+            int st = p.shadowTint(), ht = p.highlightTint();
+            assertTrue((st & 255) > (st >> 16 & 255), zn + " shadow tint is cool");
+            assertTrue((ht >> 16 & 255) > (ht & 255), zn + " highlight tint is warm");
+        }
+        LabyrinthSoftLight.Profile night = LabyrinthSoftLight.NIGHT;
+        assertTrue(night.shadowAmount() <= 0.15F && night.highlightAmount() <= 0.10F);
+        assertTrue(night.bloom() > LabyrinthSoftLight.profile(LabyrinthZone.DREAM).bloom(), "the lamps glow more at night");
+    }
+
+    @Test
+    void lavaLightIsWarmButItsShadeStaysCool() {
+        LabyrinthSoftLight.Profile lava = LabyrinthSoftLight.profile(LabyrinthZone.LAVA);
+        float[] shade = {0.36F, 0.20F, 0.22F};   // a dark red-brown wall in shadow
+        float[] g = LabyrinthSoftLight.grade(shade, lava);
+        assertTrue(g[2] - g[0] > shade[2] - shade[0], "lava shade leans grey-violet, not redder");
+        float[] lit = {0.84F, 0.62F, 0.50F};     // a lit sandstone face
+        float[] lg = LabyrinthSoftLight.grade(lit, lava);
+        assertTrue(lg[0] - lg[2] >= lit[0] - lit[2] - 0.01F, "lit faces keep their warmth");
+    }
+
+    @Test
+    void nightBlendsEveryZoneTowardTheNightProfile() {
+        for (LabyrinthZone zn : LabyrinthZone.values()) {
+            int cx = zn == LabyrinthZone.SKY ? 10 : zn.centreX(), cz = zn == LabyrinthZone.SKY ? 15 : zn.centreZ();
+            assertEquals(LabyrinthSoftLight.blendAt(cx, cz), LabyrinthSoftLight.blendAt(cx, cz, 0.0F), zn.name());
+            assertEquals(LabyrinthSoftLight.NIGHT, LabyrinthSoftLight.blendAt(cx, cz, 1.0F), zn.name());
+            LabyrinthSoftLight.Profile half = LabyrinthSoftLight.blendAt(cx, cz, 0.5F), day = LabyrinthSoftLight.profile(zn);
+            assertEquals((day.bloom() + LabyrinthSoftLight.NIGHT.bloom()) / 2.0F, half.bloom(), 1e-4F, zn.name());
         }
     }
 
@@ -59,7 +88,7 @@ class LabyrinthSoftLightTest {
         LabyrinthSoftLight.Profile sky = LabyrinthSoftLight.profile(LabyrinthZone.SKY);
         float[] shadedBrick = {0.42F, 0.38F, 0.32F};   // a cream wall's shaded side
         float[] g = LabyrinthSoftLight.grade(shadedBrick, sky);
-        assertTrue(g[2] - g[0] > shadedBrick[2] - shadedBrick[0] + 0.03F, "shade leans blue");
+        assertTrue(g[2] - g[0] > shadedBrick[2] - shadedBrick[0] + 0.02F, "shade leans blue");
         assertTrue(g[2] - g[0] < shadedBrick[2] - shadedBrick[0] + 0.12F, "but only a little");
         assertEquals(lum(shadedBrick), lum(g), 0.05F);                  // about as bright as before
         float[] litBrick = {0.86F, 0.80F, 0.66F};
