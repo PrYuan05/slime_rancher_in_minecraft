@@ -442,6 +442,7 @@ public final class LabyrinthLayout {
         skyFragments();
         dress();
         vegetation();
+        mossGarden();
         resolveAnchors();
     }
 
@@ -2842,6 +2843,102 @@ public final class LabyrinthLayout {
      * blue flowers in the Terrarium. Corridors carry their own planter troughs; the Prisma Core stays bare. Run once
      * the architecture is final, as an overlay, so it only fills air (or water) the pieces left.
      */
+    /** Floor a moss patch may spread onto: plain stone, brick or soil, never paving, steps, sand or glass. */
+    private static boolean mossable(Mat m) {
+        return m == Mat.BRICK || m == Mat.DARK || m == Mat.CRACK || m == Mat.CAVE_ROCK || m == Mat.CAVE_ROCK_LIGHT
+                || m == Mat.SOIL || m == Mat.RAINBOW_GRASS || m == Mat.MOSSY_BRICK || m == Mat.CALCITE || m == Mat.EMBER_ROCK || m == Mat.BASALT;
+    }
+
+    private static boolean lowPlant(Mat m) {
+        return m == Mat.SHORT_GRASS || m == Mat.FERN || m.plant() && m != Mat.AZALEA && m != Mat.AZALEA_FLOWERING;
+    }
+
+    private static boolean wet(Mat m) {
+        return m == Mat.WATER || m == Mat.FALL_WATER || m == Mat.LAVA || m == Mat.FALL_LAVA;
+    }
+
+    /** The plants that grow on a zone's moss (light, low, in little groups), or null for none. */
+    private static Mat mossPlant(LabyrinthZone zn, double k) {
+        return switch (zn) {
+            case WATER -> k < 0.55 ? Mat.FERN : k < 0.8 ? Mat.BLUE_FLOWER : Mat.PURPLE_FLOWER;
+            case TERRARIUM, CORE -> k < 0.45 ? Mat.SHORT_GRASS : k < 0.75 ? Mat.FERN : k < 0.82 ? Mat.AZALEA
+                    : k < 0.92 ? Mat.FLOWER_WHITE : Mat.FLOWER_YELLOW;
+            case DREAM -> k < 0.6 ? Mat.PETALS : Mat.PURPLE_FLOWER;
+            case LAVA -> k < 0.6 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS;
+            default -> null;
+        };
+    }
+
+    /**
+     * #103 (user: 「請你讓各區的蘚苔方塊上面可以稍微放一些植物 然後在大區一點」): every zone's moss patches but the Impossible
+     * Sky's (地形's, #94) grow about half again: moss blocks spread over the plain floor beside them and moss carpets
+     * over the floor beside them, with ragged edges and a few satellite patches, never onto paving, steps, sand, by
+     * water or lava, or near a gate or a puzzle. Then a few of the zone's own low plants stand on the moss tops in little
+     * groups (about a fifth of them), each on a full moss block with two clear over it and floor all round it.
+     */
+    private void mossGarden() {
+        Set<Long> keep = new HashSet<>();
+        for (Warp w : warpList) for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) keep.add(((long) (w.x() + dx) << 32) ^ ((w.z() + dz) & 0xffffffffL));
+        for (Mech m : mechs) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) keep.add(((long) (m.x() + dx) << 32) ^ ((m.z() + dz) & 0xffffffffL));
+        for (Module m : modules) if (m.zone() == LabyrinthZone.SKY)
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) keep.add(((long) x << 32) ^ (z & 0xffffffffL));
+        // 1. grow: collect against one view of the world, then lay it all
+        Sampler sc = new Sampler(this);
+        Map<Long, int[]> grow = new java.util.LinkedHashMap<>();
+        Set<Long> seen = new HashSet<>();
+        for (Module m : modules) {
+            if (m.zone() == LabyrinthZone.SKY || m.kind().equals("gate")) continue;
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                if (keepClear(keep, x, z) || LabyrinthZone.at(x, z) == LabyrinthZone.SKY) continue;
+                for (int y = Math.max(2, m.y0()); y <= Math.min(HEIGHT - 3, m.y1() + 1); y++) {
+                    Mat at = sc.at(x, y, z);
+                    boolean block = at == Mat.MOSS && sc.at(x, y + 1, z) == null, carpet = at == Mat.MOSS_CARPET;
+                    if ((!block && !carpet) || !seen.add(posKey(x, y, z))) continue;
+                    // the patch reaches out 1-2 (ragged), and now and then a satellite 3-4 off
+                    for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+                        int d = Math.max(Math.abs(dx), Math.abs(dz)), nx = x + dx, nz = z + dz;
+                        if (d == 0 || keepClear(keep, nx, nz) || LabyrinthZone.at(nx, nz) == LabyrinthZone.SKY) continue;
+                        double n = noise2(nx / 2.3, nz / 2.3, 611);
+                        boolean take = d == 1 ? n > 0.36 : d == 2 ? n > 0.62 : noise2(nx / 1.7, nz / 1.7, 613) > 0.86;
+                        if (!take) continue;
+                        int fy = block ? y : y - 1;                                   // the floor block's height
+                        Mat fl = sc.at(nx, fy, nz);
+                        Mat up1 = sc.at(nx, fy + 1, nz), up2 = sc.at(nx, fy + 2, nz);   // open over it, or only low plants
+                        if (!mossable(fl) || up1 != null && !lowPlant(up1) || up2 != null && !lowPlant(up2)) continue;
+                        if (!block && up1 != null) continue;                          // a carpet needs the cell itself
+                        boolean dry = true;
+                        for (int ax = -1; ax <= 1 && dry; ax++) for (int az = -1; az <= 1 && dry; az++)
+                            for (int ay = 0; ay <= 1 && dry; ay++) dry = !wet(sc.at(nx + ax, fy + ay, nz + az));
+                        if (!dry) continue;
+                        if (block) grow.putIfAbsent(posKey(nx, fy, nz), new int[]{nx, fy, nz, 0});
+                        else grow.putIfAbsent(posKey(nx, fy + 1, nz), new int[]{nx, fy + 1, nz, 1});
+                    }
+                }
+            }
+        }
+        for (int[] g : grow.values()) put(g[0], g[1], g[2], g[3] == 0 ? Mat.MOSS : Mat.MOSS_CARPET);
+        // 2. plants on the moss tops, in little groups
+        Sampler pc = new Sampler(this);
+        seen.clear();
+        for (Module m : modules) {
+            if (m.zone() == LabyrinthZone.SKY || m.kind().equals("gate")) continue;
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                LabyrinthZone zn = LabyrinthZone.at(x, z);
+                if (keepClear(keep, x, z) || zn == LabyrinthZone.SKY) continue;
+                for (int y = Math.max(2, m.y0()); y <= Math.min(HEIGHT - 4, m.y1() + 1); y++) {
+                    if (pc.at(x, y, z) != Mat.MOSS || pc.at(x, y + 1, z) != null || pc.at(x, y + 2, z) != null) continue;
+                    if (!seen.add(posKey(x, y, z))) continue;
+                    if (noise2(x / 2.2, z / 2.2, 617) < 0.4 || hash(x, y + 619, z) > 0.78) continue;
+                    int floor = 0;                                                    // no narrow ledges
+                    for (int ax = -1; ax <= 1; ax++) for (int az = -1; az <= 1; az++) if (solidAt(pc.at(x + ax, y, z + az))) floor++;
+                    if (floor < 7) continue;
+                    Mat p = mossPlant(zn, hash(x, y + 621, z));
+                    if (p != null) put(x, y + 1, z, p);
+                }
+            }
+        }
+    }
+
     private void vegetation() {
         Set<Long> nearMech = new HashSet<>();
         for (Mech m : mechs)

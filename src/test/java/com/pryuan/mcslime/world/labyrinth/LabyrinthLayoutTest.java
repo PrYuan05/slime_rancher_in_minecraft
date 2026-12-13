@@ -624,6 +624,46 @@ class LabyrinthLayoutTest {
         return null;
     }
 
+    /**
+     * #103 (user: 「請你讓各區的蘚苔方塊上面可以稍微放一些植物 然後在大區一點」): the moss zones keep at least a sixth of
+     * their open moss tops planted, every plant on moss stands on a whole moss block with open air over it, and the
+     * Waterworks' and the Terrarium's moss (blocks and carpets) covers well over a thousand cells (it was 1142 before).
+     */
+    @Test
+    void mossCarriesPlants() {
+        Map<LabyrinthZone, int[]> c = new EnumMap<>(LabyrinthZone.class);
+        Set<Long> done = new HashSet<>();
+        List<String> bad = new ArrayList<>();
+        for (Module m : layout.modules()) {
+            if (m.zone() == LabyrinthZone.SKY) continue;
+            for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++)
+                for (int y = Math.max(2, m.y0()); y <= Math.min(LabyrinthLayout.HEIGHT - 4, m.y1()); y++) {
+                    Mat a = s.at(x, y, z);
+                    if (a != Mat.MOSS && a != Mat.MOSS_CARPET || !done.add(((long) x << 40) ^ ((long) z << 16) ^ y)) continue;
+                    LabyrinthZone zn = LabyrinthZone.at(x, z);
+                    if (zn == LabyrinthZone.SKY) continue;
+                    int[] v = c.computeIfAbsent(zn, k -> new int[3]);
+                    Mat up = s.at(x, y + 1, z);
+                    if (a == Mat.MOSS_CARPET) { v[0]++; continue; }
+                    if (up != null && up.supports()) continue;
+                    v[0]++;
+                    v[1]++;
+                    if (up == null) continue;
+                    v[2]++;
+                    Mat over = s.at(x, y + 2, z);
+                    if (over != null && over.supports() && bad.size() < 10) bad.add(zn + " " + up + " at " + x + "," + (y + 1) + "," + z + " under " + over);
+                }
+        }
+        c.forEach((zn, v) -> System.out.println("[LabMoss] " + zn + " moss " + v[0] + ", open moss tops " + v[1] + ", planted " + v[2]));
+        assertTrue(bad.isEmpty(), "plants on moss with no air over them: " + bad);
+        for (LabyrinthZone zn : new LabyrinthZone[]{LabyrinthZone.WATER, LabyrinthZone.TERRARIUM}) {
+            int[] v = c.get(zn);
+            assertNotNull(v, zn + " has no moss");
+            assertTrue(v[2] * 100 >= v[1] * 15, zn + ": only " + v[2] + " of " + v[1] + " open moss tops carry a plant");
+        }
+        assertTrue(c.get(LabyrinthZone.WATER)[0] + c.get(LabyrinthZone.TERRARIUM)[0] >= 1600, "the moss did not grow");
+    }
+
     /** [LabFloat]: no plant in any zone hangs in the air (round 8 audit target: 0 per zone). */
     @Test
     void noPlantFloats() {
