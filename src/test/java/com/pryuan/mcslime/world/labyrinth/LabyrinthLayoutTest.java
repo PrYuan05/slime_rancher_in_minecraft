@@ -240,8 +240,11 @@ class LabyrinthLayoutTest {
                 if (m != null) n.merge(m, 1, Integer::sum);
             }
             int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
-            // one grey-purple rock: no black rock, the light shade only in patches
-            for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
+            // one rock: no black basalt or grey boulder rock, the light shade only in patches; the Lava cave's shadows
+            // (the user's SR2 analysis: back-lit roof and deep walls in dark plum) stay the lesser part of its rock
+            for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
+            assertTrue(lavaCave || n.getOrDefault(Mat.EMBER_DARK, 0) == 0, "the Water cave has no dark plum rock");
+            assertTrue(n.getOrDefault(Mat.EMBER_DARK, 0) < 0.6 * rock, "the dark rock is shadow, not the cave: " + n.getOrDefault(Mat.EMBER_DARK, 0));
             assertTrue(n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0) < 0.3 * rock, "the light rock should stay patches");
             int pool = n.getOrDefault(lavaCave ? Mat.LAVA : Mat.WATER, 0);
             // the Lava cave's glow is warm shroomlight in the rock (round 12), never green lichen (SR2 footage review)
@@ -268,7 +271,9 @@ class LabyrinthLayoutTest {
         int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
         assertTrue(rock > 20_000, "the Lava Depths should be a rock cave: " + rock);
         assertTrue(n.getOrDefault(Mat.LAVA, 0) > 150, "a lava river through the cave: " + n.getOrDefault(Mat.LAVA, 0));
-        for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock: " + black);
+        for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock: " + black);
+        // the shadows in dark plum (and the river's islands) stay the lesser part of the cave's rock
+        assertTrue(n.getOrDefault(Mat.EMBER_DARK, 0) < 0.6 * rock, "the dark rock is shadow, not the cave: " + n.getOrDefault(Mat.EMBER_DARK, 0));
         // the bridge to the north vault crosses the river at x 297-303; since the layered-terrain rework the river runs
         // in a gorge, so the lava lies some way under the deck
         int deck = 0;

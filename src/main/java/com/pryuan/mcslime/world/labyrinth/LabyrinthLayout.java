@@ -4020,6 +4020,9 @@ public final class LabyrinthLayout {
                     if (h == 1 && (Math.abs(u) == 3 || u == -14 || u == -11) && hash(x, y, z) > 0.25) return p.trim();
                     if (h < 0 && h >= belly) return p.wall();
                 }
+                // a few dark rock islands in the river, clear of its banks, the bridges and the falls
+                if (riverHere && h <= RIVER_H + 1 && Math.abs(rv) < rw - 1.5 && Math.abs(u) > 5 && (u < -16 || u > -9)
+                        && fk == 0 && noise2(x / 3.0, z / 3.0, seed + 21) > 0.74) return Mat.EMBER_DARK;
                 if (riverHere && h == RIVER_H) return Mat.LAVA;
                 // a ruin wall leaning into the gorge's south cliff, a window in it
                 if (u >= 6 && u <= 13 && h >= RIVER_H && h <= 3 && Math.abs(rv + rw + 2.2 + 0.4 * (h + 2)) < 0.7
@@ -4622,12 +4625,17 @@ public final class LabyrinthLayout {
                 // one dark stone over the roof; on the walls the lighter shade in wide strata, not dots, and nowhere else
                 // (the floors' light patches too: the user's SR2 analysis, light shade as strata only)
                 boolean roofFace = sc.at(x, y - 1, z) == null, floorFace = sc.at(x, y + 1, z) == null;
-                Mat tone = floorFace && !roofFace ? Mat.CAVE_ROCK : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
-                        ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
-                if (tone != c) put(x, y, z, tone);
                 int d = 9;
                 for (int dx = -3; dx <= 3 && d > 1; dx++) for (int dz = -3; dz <= 3 && d > 1; dz++) for (int dy = -3; dy <= 1 && d > 1; dy++)
                     if (sc.at(x + dx, y + dy, z + dz) == Mat.LAVA) d = Math.min(d, Math.max(Math.abs(dx), Math.max(Math.abs(dz), Math.abs(dy))));
+                Mat tone = floorFace && !roofFace ? Mat.CAVE_ROCK : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
+                        ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+                // light and shadow (user's SR2 analysis: only what the lava lights is warm; the back-lit roof and the deep
+                // walls sink to dark plum): wide areas of the dark boulder rock over the roof and on the walls away from
+                // the lava, never dotted
+                if (d > 3 && !floorFace && (roofFace ? noise2(x / 12.0, z / 12.0, 453) > 0.42
+                        : noise2((x + z) / 12.0, y / 7.0, 451) > 0.55)) tone = Mat.EMBER_DARK;
+                if (tone != c) put(x, y, z, tone);
                 if (d <= 3) put(x, y, z, d == 1 && noise2(x / 2.0, (z + y) / 2.0, 423) > 0.6 ? Mat.MAGMA
                         : noise2((x + y) / 3.0, (z - y) / 3.0, 425) > 0.5 ? Mat.WARM_STONE_Y : Mat.WARM_STONE);
             }
