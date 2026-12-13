@@ -6731,7 +6731,7 @@ public final class StageCaptureHelper {
         names.add("l6_twin_wall_upper_close");
         // routes A3: the jetpack deck chain off bridge 4 and the wheel window behind it (SR2 8:04:42), from the bridge
         // and from out over the clouds
-        shots.add(lookAt(-7.5, 85.62, 118.5, -40, 86, 134));
+        shots.add(lookAt(-1.5, 90.62, 128.5, -30, 86, 132));
         names.add("l6_hop_chain_from_bridge");
         shots.add(lookAt(-46.5, 104.62, 104.5, -62, 94, 140));
         names.add("l6_hop_chain_wheel_window");
