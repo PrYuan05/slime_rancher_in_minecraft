@@ -191,7 +191,8 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.RainbowArchVeilBlockEntity>> RAINBOW_ARCH_VEIL =
             BLOCK_ENTITIES.register("rainbow_arch_veil", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.RainbowArchVeilBlockEntity::new,
-                    McSlimeBlocks.RAINBOW_ARCH_VEIL.get()
+                    McSlimeBlocks.RAINBOW_ARCH_VEIL.get(),
+                    McSlimeBlocks.RAINBOW_LABYRINTH_STONE_BRICK_STAIRS.get()
             ));
 
     private McSlimeBlockEntities() {}

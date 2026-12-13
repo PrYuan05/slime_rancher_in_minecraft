@@ -57,7 +57,9 @@ class M6LabyrinthDimensionTest {
         JsonObject dt = JsonParser.parseString(Files.readString(dimType, StandardCharsets.UTF_8)).getAsJsonObject();
         assertFalse(dt.get("has_skylight").getAsBoolean());
         assertFalse(dt.get("has_ceiling").getAsBoolean());
-        assertEquals("none", dt.get("skybox").getAsString());
+        // a sky pass runs so the custom skybox can draw the Impossible Sky's dome; it draws nothing in the other zones
+        assertEquals("overworld", dt.get("skybox").getAsString());
+        assertEquals("mcslime:grey_labyrinth", dt.getAsJsonObject("attributes").get("neoforge:custom_skybox").getAsString());
         assertEquals(0, dt.get("min_y").getAsInt());
         assertEquals(256, dt.get("height").getAsInt());
 

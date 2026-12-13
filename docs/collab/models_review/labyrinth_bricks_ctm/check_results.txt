@@ -1,0 +1,51 @@
+minecraft-texture-crafter 檢核（inspect_vanilla_texture.py），2026-12-13
+磚：--kind bricks（[15] 直線僅供參考）；玻璃：--kind chiseled，並列原版 glass.png 當基準
+
+labyrinth_wine_brick: 警告 0
+labyrinth_indigo_brick: 警告 0
+labyrinth_lilac_brick: 警告 0
+labyrinth_pale_brick: 警告 0
+labyrinth_stone_brick: 警告 0
+labyrinth_wine_brick_ctm: 警告 0
+labyrinth_wine_brick_ctm_v1: 警告 0
+labyrinth_wine_brick_ctm_v2: 警告 0
+labyrinth_wine_brick_ctm_v3: 警告 0
+labyrinth_indigo_brick_ctm: 警告 0
+labyrinth_indigo_brick_ctm_v1: 警告 0
+labyrinth_indigo_brick_ctm_v2: 警告 0
+labyrinth_indigo_brick_ctm_v3: 警告 0
+labyrinth_lilac_brick_ctm: 警告 0
+labyrinth_lilac_brick_ctm_v1: 警告 0
+labyrinth_lilac_brick_ctm_v2: 警告 0
+labyrinth_lilac_brick_ctm_v3: 警告 0
+labyrinth_pale_brick_ctm: 警告 0
+labyrinth_pale_brick_ctm_v1: 警告 0
+labyrinth_pale_brick_ctm_v2: 警告 0
+labyrinth_pale_brick_ctm_v3: 警告 0
+labyrinth_pale_brick_floor_ctm: 警告 0
+labyrinth_pale_brick_floor_ctm_v1: 警告 0
+labyrinth_pale_brick_floor_ctm_v2: 警告 0
+labyrinth_pale_brick_floor_ctm_v3: 警告 0
+labyrinth_stone_brick_ctm: 警告 0
+labyrinth_stone_brick_ctm_v1: 警告 0
+labyrinth_stone_brick_ctm_v2: 警告 0
+labyrinth_stone_brick_ctm_v3: 警告 0
+
+== terrarium_glass
+  [17] 中央鏡像對稱: ⚠️ 結構邊緣左右 43%、上下 40% 吻合（至少一軸 ≥ 45%；原版雕紋 47~68%、自然石材 30~37%）
+== terrarium_glass_ctm
+  [15] 環面直線 (> 4 px): ⚠️ 60 條（木板／磚／雕紋的縫本來就是直線，僅供參考）
+  [18] 表面微紋理與色階過渡: ⚠️ 最大單色佔比 42%（≤55%）、紋理變化率 28%（≥45%）、柔和微過渡 64%（≥20%，最大單步 ΔLum=0.53） → 過於平滑／平塗塑膠感：請圍繞固有色增設 1~2 個 ΔLum≈0.03~0.06 微差副色打散單色死區
+== terrarium_glass_ctm_v1
+  [15] 環面直線 (> 4 px): ⚠️ 64 條（木板／磚／雕紋的縫本來就是直線，僅供參考）
+  [18] 表面微紋理與色階過渡: ⚠️ 最大單色佔比 43%（≤55%）、紋理變化率 31%（≥45%）、柔和微過渡 68%（≥20%，最大單步 ΔLum=0.53） → 過於平滑／平塗塑膠感：請圍繞固有色增設 1~2 個 ΔLum≈0.03~0.06 微差副色打散單色死區
+== terrarium_glass_ctm_v2
+  [15] 環面直線 (> 4 px): ⚠️ 58 條（木板／磚／雕紋的縫本來就是直線，僅供參考）
+  [18] 表面微紋理與色階過渡: ⚠️ 最大單色佔比 40%（≤55%）、紋理變化率 32%（≥45%）、柔和微過渡 67%（≥20%，最大單步 ΔLum=0.53） → 過於平滑／平塗塑膠感：請圍繞固有色增設 1~2 個 ΔLum≈0.03~0.06 微差副色打散單色死區
+== terrarium_glass_ctm_v3
+  [15] 環面直線 (> 4 px): ⚠️ 58 條（木板／磚／雕紋的縫本來就是直線，僅供參考）
+  [18] 表面微紋理與色階過渡: ⚠️ 最大單色佔比 42%（≤55%）、紋理變化率 31%（≥45%）、柔和微過渡 66%（≥20%，最大單步 ΔLum=0.53） → 過於平滑／平塗塑膠感：請圍繞固有色增設 1~2 個 ΔLum≈0.03~0.06 微差副色打散單色死區
+== 原版 block/glass.png（基準）
+  [12] 相對色相偏移: ⚠️ 亮部往暖 -0°（建議 +10~20）、暗部往冷 -2°（建議 15~30）、亮部 S 32%→23%（應略降）
+  [16] 1 px 斜面外框: ⚠️ 上 0.88／左 0.87／下 0.72／右 0.70，內部 0.51（上左應比內部亮、下右應比內部暗）
+  [18] 表面微紋理與色階過渡: ⚠️ 最大單色佔比 48%（≤55%）、紋理變化率 22%（≥45%）、柔和微過渡 62%（≥20%，最大單步 ΔLum=0.15） → 過於平滑／平塗塑膠感：請圍繞固有色增設 1~2 個 ΔLum≈0.03~0.06 微差副色打散單色死區

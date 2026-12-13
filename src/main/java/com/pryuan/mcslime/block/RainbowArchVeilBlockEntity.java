@@ -39,7 +39,7 @@ public class RainbowArchVeilBlockEntity extends BlockEntity {
         sl.setBlock(pos, state.setValue(RainbowArchVeilBlock.LIT, open), Block.UPDATE_CLIENTS);
         if (open) {
             sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.3, 0.4, 0.3, 0.02);
-            if (state.getValue(RainbowArchVeilBlock.ROW) == 0) {
+            if (state.hasProperty(RainbowArchVeilBlock.SIDE) && !state.getValue(RainbowArchVeilBlock.SIDE) && state.getValue(RainbowArchVeilBlock.ROW) == 0) {
                 sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 1.2F);
             }
         }
