@@ -31,15 +31,17 @@ final class FlowerPatches {
                 McSlimeBlocks.STAR_BLOOM_FLOWER.get(), McSlimeBlocks.AURORA_FLOWER.get(), McSlimeBlocks.PB_FROST_FLOWER.get(),
                 McSlimeBlocks.EV_TEAL_BELL.get(), McSlimeBlocks.MOONDEW_FLOWER.get(), McSlimeBlocks.STARLIGHT_GLOW_SHROOM_BLUE.get(),
                 McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get(), McSlimeBlocks.SS_SPIRAL_SHROOM.get(),
-                McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get()};
+                McSlimeBlocks.LABYRINTH_LAMP_BLOOM.get(), McSlimeBlocks.LABYRINTH_RUBY_GRASS.get(),
+                McSlimeBlocks.LABYRINTH_EMBER_FUNGUS.get()};
     }
 
     /** First GPU-plant material; the grass tones (GrassBladeRenderer.MAT_TONES) use the numbers below it. */
     static final int MAT0 = 32;
     private static final int POPPY = 32, DAISY = 33, EMBER = 34, STAR = 35, AURORA = 36, FROST = 37, BELL = 38,
             MOONDEW_BUD = 39, MOONDEW_OPEN = 40, MOONDEW_SPENT = 41, GLOW_BLUE = 42, GLOW_PINK = 43, SPIRAL = 44,
-            LAMP_CLOSED = 45, LAMP_OPEN = 46;
-    private static final int[] BASE_MAT = {POPPY, DAISY, EMBER, STAR, AURORA, FROST, BELL, MOONDEW_BUD, GLOW_BLUE, GLOW_PINK, SPIRAL, LAMP_CLOSED};
+            LAMP_CLOSED = 45, LAMP_OPEN = 46, RUBY = 47, FUNGUS = 48;
+    private static final int[] BASE_MAT = {POPPY, DAISY, EMBER, STAR, AURORA, FROST, BELL, MOONDEW_BUD, GLOW_BLUE, GLOW_PINK, SPIRAL, LAMP_CLOSED,
+            RUBY, FUNGUS};
 
     /** The material for block index {@code index} of {@link #blocks()} in this state (the moondew has three looks). */
     static int material(int index, BlockState state) {
@@ -104,6 +106,11 @@ final class FlowerPatches {
             put(rgb, 1.0F, -(10.0F + h), pack(yaw, h, widthCm));
         }
 
+        /** A thin tendril: widthCm wide low down, half that above, its tip {@code lean} out along yaw (shader: third >= 400). */
+        void tendril(int tipRgb, float h, int widthCm, float yaw, float lean) {
+            put(tipRgb, 1.0F, -(10.0F + h), pack(yaw, lean, 400 + widthCm));
+        }
+
         /** Two crossed stems, so a thick stalk never vanishes edge-on. */
         void stalk(int rgb, float h, int widthCm) {
             stem(rgb, h, widthCm, spin);
@@ -154,16 +161,18 @@ final class FlowerPatches {
     }
 
     private static void emit(Sink s, int mat, int wx, int wy, int wz) {
+        if (mat == RUBY) { ruby(s, wx, wy, wz); return; }
         int n = switch (mat) {
             case STAR -> 5;
             case POPPY, AURORA, GLOW_BLUE, GLOW_PINK -> 4;
-            case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT, LAMP_CLOSED, LAMP_OPEN -> 1;
+            case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT, LAMP_CLOSED, LAMP_OPEN, FUNGUS -> 1;
             case SPIRAL -> 2;
             default -> 3;
         };
         for (int f = 0; f < n; f++) {
             long h = mix(wx, wy, wz, 50_000 + f * 97);
-            float[] p = n == 1 ? new float[]{0.5F, 0.5F} : spot(f, n, h);
+            float[] p = mat == FUNGUS ? new float[]{0.5F + (unit(h, 6) - 0.5F) * 0.3F, 0.5F + (unit(h, 7) - 0.5F) * 0.3F}   // vanilla-like XZ jitter
+                    : n == 1 ? new float[]{0.5F, 0.5F} : spot(f, n, h);
             float r = f == 0 ? 0.7F + 0.3F * unit(h, 2) : unit(h, 2);   // the middle plant is among the tallest
             s.plant(p[0], p[1], 0.92F + 0.13F * unit(h, 3), unit(h, 4), unit(h, 5) * (float) (Math.PI * 2.0));
             switch (mat) {
@@ -178,6 +187,7 @@ final class FlowerPatches {
                 case LAMP_CLOSED, LAMP_OPEN -> lamp(s, mat == LAMP_OPEN, r);
                 case GLOW_BLUE -> glow(s, r, f, 0x3890F8, 0x50A8FF, 0xB8FCFF, 0x17407A);
                 case GLOW_PINK -> glow(s, r, f, 0xF468B2, 0xFF80CA, 0xFFE6FE, 0x7A2A58);
+                case FUNGUS -> emberFungus(s, r);
                 default -> spiral(s, r, h);
             }
         }
@@ -339,6 +349,64 @@ final class FlowerPatches {
             s.ring(0xC686E6, 0x9B60C7, 4, rad[t] * 0.5F, at[t] + 0.012F, 8, 0.5F, off[t], true);
         }
         s.ring(0xF2B6DC, 0xEFE6F6, 3, 0.05F, h + 0.02F, 75, 0.0F, 0, false);   // the curled tip
+    }
+
+    /**
+     * The Lava's ruby grass (材質 #110 round 2: the midpoint of ruby grass and crimson roots; user: 紅寶草與地獄的紅草取一個
+     * 中間值去畫 然後用那個形狀去做GPU草): a clump of thin crimson tendrils, 2 px wide low down and 1 px above, each leaning
+     * out from the clump's middle and hooking over at the tip like a shepherd's crook (most outward, a few back in).
+     * Tall (7 tendrils, 0.44–0.94) or short (5, 0.38–0.69), 3 : 2 like the block's two models.
+     */
+    private static void ruby(Sink s, int wx, int wy, int wz) {
+        long c = mix(wx, wy, wz, 60_013);
+        boolean tall = unit(c, 0) < 0.6F;
+        float[] hs = tall ? new float[]{0.44F, 0.44F, 0.56F, 0.63F, 0.81F, 0.88F, 0.94F} : new float[]{0.38F, 0.44F, 0.50F, 0.63F, 0.69F};
+        int inward = tall ? 3 : 2;
+        float cx = 0.5F + (unit(c, 1) - 0.5F) * 0.16F, cz = 0.5F + (unit(c, 2) - 0.5F) * 0.16F;
+        float turn = unit(c, 3) * (float) (Math.PI * 2.0);
+        int n = hs.length;
+        for (int i = 0; i < n; i++) {
+            long h = mix(wx, wy, wz, 60_100 + i * 131);
+            // bases over a ~0.6 disc; the tallest near the middle, nearly upright; the outer ones lean out further
+            float ang = turn + i * 2.39996F;                          // golden-angle spiral: even, never in a row
+            float rr = (float) Math.sqrt((i + 0.5F) / n) * 0.30F;
+            float bx = cx + (float) Math.cos(ang) * rr, bz = cz + (float) Math.sin(ang) * rr;
+            float h0 = hs[(i * 3 + (int) (unit(c, 4) * n)) % n] * (0.92F + 0.16F * unit(h, 0));
+            float yaw = ang + (unit(h, 1) - 0.5F) * 0.6F;
+            float lean = 0.03F + 0.10F * (rr / 0.30F) * (0.6F + 0.4F * unit(h, 2));
+            s.plant(Math.max(0.04F, Math.min(0.96F, bx)), Math.max(0.04F, Math.min(0.96F, bz)), 0.94F + 0.12F * unit(h, 3), unit(h, 4), yaw);
+            s.tendril(0xD14345, h0, 12, yaw, lean);
+            // the crook: one step out and one down at the tip, a shade darker; i < inward hook back over the clump
+            float hookYaw = i < inward ? yaw + (float) Math.PI : yaw;
+            s.petal(0xB82A36, 1.0F, 0.12F, hookYaw, h0 - 0.02F, -38, dirIndex(yaw), false);
+        }
+    }
+
+    /**
+     * The Lava's ember fungus (材質 #110 round 2: the midpoint of crimson_fungus and the ember palette; user: 同理做GPU板的
+     * 紅蕈菇): one per block, 0.81 tall; a pink-tan stalk 0.375 tall flaring at the foot, a ruby dome cap 0.40 in radius
+     * with a dark underside, and three warm orange spots with a pale highlight, one on top and one on each shoulder.
+     */
+    private static void emberFungus(Sink s, float r) {
+        float k = 0.94F + 0.12F * r;
+        float h = 0.375F * k;
+        s.stalk(0x875F5B, h + 0.05F, 13);
+        s.stem(0xA37D76, 0.10F, 22, s.spin + 0.4F);                                   // the flared foot
+        float b = h + 0.06F;                                                          // the brim's hinge
+        s.ring(0x751328, 0x520A1E, 12, 0.40F * k, b, -32, 0.0F, 0, true);            // brim, dark underside
+        s.ring(0x380616, 0x380616, 8, 0.30F * k, b - 0.03F, -40, 0.5F, 0, false);    // the underside row
+        s.ring(0x992232, 0xB83740, 10, 0.31F * k, b + 0.10F, -14, 0.25F, 0, true);   // shoulders
+        s.ring(0xB83740, 0x992232, 8, 0.20F * k, b + 0.20F, -4, 0.5F, 0, true);      // crown
+        s.ring(0xB83740, 0xB83740, 5, 0.10F * k, b + 0.27F, 6, 0.0F, 0, false);       // the top
+        int d = dirIndex(s.spin);
+        int[] at = {0, d, (d + 3) % 8 + 1};
+        float[] hh = {b + 0.29F, b + 0.15F, b + 0.13F};
+        float[] tl = {8, -12, -16};
+        for (int i = 0; i < 3; i++) {
+            float yaw = s.spin + i * 2.1F;
+            s.petal(0xF75423, 1.0F, 0.10F, yaw, hh[i], (int) tl[i], at[i], false);
+            s.petal(0xFFAF7A, 1.0F, 0.04F, yaw + 0.3F, hh[i] + 0.01F, (int) tl[i] + 4, at[i], false);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ helpers

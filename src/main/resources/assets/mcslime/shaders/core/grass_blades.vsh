@@ -83,10 +83,16 @@ void main() {
         if (UV0.x <= -10.0) {   // stem: a tapering ribbon, leaning with the wind
             float h = (-UV0.x - 10.0) * grow;
             float y = t * h;
-            float w = (third > 0.0 ? third / 100.0 : 0.05) * (1.0 - 0.35 * t) * grow;
-            vec2 off = fsway * y;
+            // third >= 400: a tendril (the Lava's ruby grass): width (third - 400) cm over its lower third, half that
+            // above; it leans out along its yaw by hq cm, nearly straight low down and bending near the top
+            // (t^1.6), and darkens strongly toward the root (crimson root -> bright tip)
+            bool tendril = third >= 400.0;
+            float wcm = tendril ? third - 400.0 : third;
+            float w = tendril ? wcm / 100.0 * (t < 0.4 ? 1.0 : 0.5) * grow
+                    : (third > 0.0 ? third / 100.0 : 0.05) * (1.0 - 0.35 * t) * grow;
+            vec2 off = fsway * y + (tendril ? fdir * (hq / 100.0) * pow(t, 1.6) * grow : vec2(0.0));
             fpos = root + vec3(off.x + fside.x * side * w * 0.5, y, off.y + fside.y * side * w * 0.5);
-            fg = mix(0.78, 1.0, t);
+            fg = tendril ? mix(0.34, 1.0, t) : mix(0.78, 1.0, t);
         } else {                 // petal: a rounded leaf from a point on (or beside) the stalk, tilted, tip curling up
             float offI = floor(-UV0.x);
             float L = (-UV0.x - offI) * grow;
