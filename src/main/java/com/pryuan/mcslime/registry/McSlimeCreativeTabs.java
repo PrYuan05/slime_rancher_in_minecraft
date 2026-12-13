@@ -305,6 +305,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_DARK_BRICK_WALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_STONE_BRICK_WALL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_SWIRL_MEDALLION_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_PALE_BRICK_WALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_WINE_BRICK_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_WINE_BRICK_STAIRS_ITEM.get());
