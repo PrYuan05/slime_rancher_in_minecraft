@@ -6708,6 +6708,12 @@ public final class StageCaptureHelper {
         names.add("l6_layers_over_w");
         shots.add(lookAt(96.5, 112, 24.5, 135, 80, -40));
         names.add("l6_layers_over_e");
+        // the distant arcades' last north bay seen end on from the Terrarium (L1's hilltop and rim spots): its stepped
+        // plinth, ledges and cloud skirt instead of a fin standing on nothing
+        shots.add(lookAt(226.5, 103.62, -235.5, 116, 90, -186));
+        names.add("l6_fins_from_terrarium_hill");
+        shots.add(lookAt(217.5, 88.62, -161.5, 116, 70, -186));
+        names.add("l6_fins_from_terrarium_rim");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
     }
