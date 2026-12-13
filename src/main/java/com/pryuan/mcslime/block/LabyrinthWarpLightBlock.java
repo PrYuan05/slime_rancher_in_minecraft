@@ -65,13 +65,36 @@ public class LabyrinthWarpLightBlock extends Block {
         return Shapes.empty();
     }
 
-    /** Motes drift up the door's light. */
+    /**
+     * #93 round 12 (user: 「加一點明顯的光暈與粒子提示」): sparkles in the zone's colour drift through the empty doorway,
+     * with end-rod motes among them, dense enough to catch the eye from ten blocks off.
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(PART) == KEYSTONE || random.nextInt(3) != 0) return;
+        if (state.getValue(PART) == KEYSTONE) return;
         boolean alongX = state.getValue(AXIS) == Direction.Axis.X;
-        double across = random.nextDouble(), up = random.nextDouble(), depth = 0.5 + (random.nextDouble() - 0.5) * 0.4;
-        level.addParticle(random.nextInt(3) == 0 ? ParticleTypes.END_ROD : ParticleTypes.WITCH,
-                pos.getX() + (alongX ? across : depth), pos.getY() + up, pos.getZ() + (alongX ? depth : across), 0, 0.03, 0);
+        int rgb = sparkColor(pos.getX(), pos.getZ());
+        for (int i = 0; i < 2; i++) {
+            double across = random.nextDouble(), up = random.nextDouble(), depth = 0.5 + (random.nextDouble() - 0.5) * 0.5;
+            double x = pos.getX() + (alongX ? across : depth), y = pos.getY() + up, z = pos.getZ() + (alongX ? depth : across);
+            if (random.nextInt(4) == 0) level.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.015, 0);
+            else level.addParticle(new net.minecraft.core.particles.DustParticleOptions(rgb, 1.1F), x, y, z, 0, 0.02, 0);
+        }
+        if (random.nextInt(5) == 0)
+            level.addParticle(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + random.nextDouble(), pos.getZ() + 0.5,
+                    (random.nextDouble() - 0.5) * 0.6, 0.1, (random.nextDouble() - 0.5) * 0.6);
+    }
+
+    /** The doorway's sparkle colour by zone: ember orange, Waterworks teal, Sky gold, Dream pink, else lilac. */
+    static int sparkColor(int x, int z) {
+        var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(x, z);
+        if (zone == null) return 0xC9A6FF;
+        return switch (zone) {
+            case LAVA -> 0xFF9A52;
+            case WATER -> 0x6FF0E6;
+            case SKY -> 0xFFE08A;
+            case DREAM -> 0xFF9AE6;
+            default -> 0xC9A6FF;
+        };
     }
 }
