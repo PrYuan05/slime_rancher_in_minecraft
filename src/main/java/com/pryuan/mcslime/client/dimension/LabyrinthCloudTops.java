@@ -114,7 +114,10 @@ public final class LabyrinthCloudTops {
             for (int z = cz - SIZE / 2; z < cz + SIZE / 2; z++) {
                 int tx = x & (SIZE - 1), tz = z & (SIZE - 1), i = tz * SIZE + tx;
                 if (heldX[i] == x && heldZ[i] == z) continue;
-                if (!level.hasChunk(x >> 4, z >> 4)) {
+                // not level.hasChunk: on the client it is always true, and a missing chunk reads as air
+                net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunkSource().getChunk(x >> 4, z >> 4,
+                        net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+                if (chunk == null) {
                     left++;
                     if (heldX[i] != UNSET) {   // an old column from the far side: blank until this one loads
                         texture.getPixels().setPixel(tx, tz, 0);
@@ -129,7 +132,7 @@ public final class LabyrinthCloudTops {
                     continue;
                 }
                 final int fx = x, fz = z;
-                int surface = surfaceOf(y -> isCloud(level.getBlockState(pos.set(fx, y, fz))));
+                int surface = surfaceOf(y -> isCloud(chunk.getBlockState(pos.set(fx, y, fz))));
                 texture.getPixels().setPixel(tx, tz, ARGB.color(255, surface, 0, 0));
                 heldX[i] = x;
                 heldZ[i] = z;
