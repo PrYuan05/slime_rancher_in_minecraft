@@ -17,6 +17,15 @@
    - 熔岩區的岩石是暖淡桃（白陶土、粉陶土、磨製花崗岩），草要偏冷、偏深（往洋紅），才看得出來。
    - 現實參照：血草（Imperata cylindrica 'Red Baron'）的紅色尖葉。原版基準：block/short_grass 的大小；尖刺形狀用多邊形表畫（手繪形狀法）。
 
+第二輪（2026-12-13，使用者：「鈷藍草降彩度然後花紋在溫潤一點」「紅寶草與地獄的紅草取一個中間值去畫」「同理做 GPU 板的紅蕈菇」）
+- 鈷藍草：飽和度約 −20%、稍暗，明度跨度收窄；花紋改成 4~7 px 的大軟簇，最暗、最亮只在簇的邊上各墊 1~2 px，不再撒小點。
+  鈷藍樹葉跟著降飽和（×0.85），維持比草暗、偏靛。
+- 紅寶石草：原本的紅寶石尖刺草和原版緋紅菌索（crimson_roots）的中間值。顏色比原本深、比較飽和（緋紅菌索 S≈.93），
+  形狀改成細的捲鬚：下半 2 px、上半 1 px，往外彎，尖端像牧羊杖一樣往外勾下來。熔岩區的 EMBER_SHRUB 也改用它。
+- 新方塊 labyrinth_ember_fungus（餘燼蕈菇）：原版緋紅菌（crimson_fungus）和熔岩區色盤的中間值。
+  手繪形狀：2 px 菌柄（粉褐色，介於緋紅菌的米褐柄和餘燼軟岩的覆盆子粉之間）、12 格寬的圓蓋（紅寶石色階），
+  三顆暖橘斑點（比原版 #FF6500 偏紅一點，帶一格淡橘高光）。
+
 用法（worktree 根目錄）：python -I docs/art_spec_v7/labyrinth_zone_plants/paint_zone_plants.py [--dry-run]
 寫入前備份到 .texture_backups/2026-12-13_zone_plants/。
 """
@@ -132,21 +141,23 @@ def lilac_moss():
 
 
 # ------------------------------------------------------------------ 3. cobalt grass + leaves
-COBALT = [hsv(222, .78, .64), hsv(216, .75, .76), hsv(211, .73, .87), hsv(208, .69, .91), hsv(205, .64, .95)]
-COBALT_SHARE = {0: .07, 1: .20, 3: .22, 4: .07}   # 中間階（#3C8BDE）當底，其餘用 2~4 px 小簇撒上；最暗、最亮各約 7%
+# 第二輪：S 約 ×0.8、V 稍降、跨度收窄（第一輪 S .78~.64、V .64~.95）
+COBALT = [hsv(221, .62, .62), hsv(216, .60, .70), hsv(212, .58, .77), hsv(209, .55, .82), hsv(206, .51, .86)]
 
 
-def cobalt_top(seed=4711):
-    """自己的草頂：中間階鋪底，依序撒 2~4 px 的不規則小簇（環面無縫，簇與簇不相黏），沒有單格雜點、也不會連成波紋。"""
+def cobalt_top(seed=4711, cols=None):
+    """溫潤的草頂：中間階鋪底，放 4~7 px 的暗、亮大軟簇（環面無縫、同階不相黏）；
+    最暗階只墊在暗簇的右下緣、最亮階只墊在亮簇的左上緣，各 1~2 px，所以沒有孤立的小點，對比也收在簇的邊上。"""
     import random
     rnd = random.Random(seed)
     lvl = {(x, y): 2 for x in range(16) for y in range(16)}
     owner = {}
-    for li in (1, 3, 0, 4):
-        want, got, tries = round(COBALT_SHARE[li] * 256), 0, 0
-        while got < want and tries < 4000:
+    groups = {1: [], 3: []}
+    for li, share in ((1, .24), (3, .22)):
+        want, got, tries = round(share * 256), 0, 0
+        while got < want and tries < 6000:
             tries += 1
-            cells = blob(rnd, rnd.choice((2, 3, 3, 4)) if li in (1, 3) else rnd.choice((2, 2, 3)))
+            cells = blob(rnd, rnd.choice((4, 5, 6, 7)))
             cx, cy = rnd.randrange(16), rnd.randrange(16)
             pts = {((cx + dx) % 16, (cy + dy) % 16) for dx, dy in cells}
             near = {((x + ox) % 16, (y + oy) % 16) for x, y in pts for ox in (-1, 0, 1) for oy in (-1, 0, 1)}
@@ -154,14 +165,22 @@ def cobalt_top(seed=4711):
                 continue
             for q in pts:
                 lvl[q], owner[q] = li, li
+            groups[li].append(pts)
             got += len(pts)
+    for li, deep, key in ((1, 0, lambda q: -(q[0] + q[1])), (3, 4, lambda q: q[0] + q[1])):
+        for pts in groups[li]:
+            if len(pts) < 5:
+                continue
+            for q in sorted(pts, key=key)[:2 if len(pts) >= 6 else 1]:
+                lvl[q] = deep
     img = Image.new('RGBA', (16, 16))
     for (x, y), l in lvl.items():
-        img.putpixel((x, y), COBALT[l])
+        img.putpixel((x, y), (cols or COBALT)[l])
     return img
 
 
-LEAF = [hsv(236, .76, .30), hsv(229, .73, .40), hsv(221, .70, .51), hsv(213, .66, .62), hsv(203, .58, .74)]
+# 第二輪（審查者：葉子 3×3 還是深藍底上亮青點的格子）：明度跨度從 .30~.72 收到 .31~.55，比草（.62~.86）暗、偏靛
+LEAF = [hsv(234, .62, .31), hsv(228, .60, .38), hsv(222, .58, .44), hsv(216, .55, .50), hsv(210, .52, .55)]
 
 
 def cobalt_grass():
@@ -174,37 +193,90 @@ def cobalt_grass():
 
 
 def cobalt_leaves():
-    return rank_recolor(R3.vanilla('block/oak_leaves.png'), LEAF)
+    """和草頂同樣的大軟簇（cobalt_top 的排法、另一個種子），只借原版橡木葉的透明孔洞，顏色不再依橡木葉明度排名。"""
+    img = cobalt_top(seed=5203, cols=LEAF)
+    holes = R3.vanilla('block/oak_leaves.png').convert('RGBA')
+    for y in range(16):
+        for x in range(16):
+            if not holes.getpixel((x, y))[3]:
+                img.putpixel((x, y), (0, 0, 0, 0))
+    return img
 
 
 # ------------------------------------------------------------------ 4. ruby grass (hand-shape spikes)
-RUBY = [hsv(338, .84, .24), hsv(343, .82, .34), hsv(348, .80, .46), hsv(353, .76, .60), hsv(357, .70, .74),
-        hsv(3, .62, .88)]
-# 尖刺葉：(底部中心 x, 底寬, 尖端 x, 尖端 y)；細長、長短交錯、往外張開，像一叢血草
-SPIKES = [(2.6, 2.2, 0.4, 4), (5.0, 2.4, 3.4, 0), (7.4, 2.6, 7.0, 2), (9.6, 2.4, 10.8, 0), (12.0, 2.4, 14.4, 3),
-          (13.8, 2.0, 15.4, 8), (4.0, 2.0, 1.6, 9), (10.8, 2.0, 12.8, 7)]
+# 第二輪：紅寶石草（S .84→.62、V .24→.88）和緋紅菌索（H331~355、S .91~.96、V .31~.68）的中間值
+RUBY = [hsv(335, .90, .27), hsv(340, .89, .37), hsv(345, .87, .49), hsv(350, .83, .61), hsv(355, .77, .72),
+        hsv(359, .68, .82)]
+# 捲鬚：(底部 x, 尖端 y, 往外彎的量 px, 尖端勾的方向)；彎曲 x = 底 x + 彎量 × s^1.6（s：0 底 → 1 尖），每列最多偏 1 px
+TENDRILS = [(3, 7, -2.0, -1), (5, 3, -2.0, -1), (12, 6, 2.0, 1), (10, 2, 2.0, 1), (6, 9, -1.0, 1), (8, 1, 0.6, 1),
+            (11, 9, 1.0, -1)]
+TENDRILS_SHORT = [(4, 9, -2.0, -1), (7, 6, -1.0, -1), (9, 5, 1.0, 1), (11, 8, 2.0, 1), (8, 10, 0.4, -1)]
 
 
-SPIKES_SHORT = [(3.4, 2.4, 1.2, 6), (6.2, 2.6, 5.4, 3), (8.8, 2.6, 9.6, 2), (11.4, 2.4, 13.4, 5), (7.6, 2.0, 7.2, 8)]
-
-
-def ruby_grass(spikes=None):
-    spikes = spikes or SPIKES
+def ruby_grass(tendrils=None):
+    """細捲鬚：下段（s < .35）2 px 寬、上段 1 px；尖端往外勾一格再往下一格（牧羊杖），像緋紅菌索的捲鬚但比較直立。
+    顏色依高度：底最暗、尖最亮；2 px 段左亮右暗。後畫的蓋前面（中間的長鬚最後畫）。"""
+    tendrils = tendrils or TENDRILS
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    owner = {}
-    for k, (bx, w, tx, ty) in enumerate(spikes):  # 後畫的蓋前面：長葉在前
-        for y in range(ty, 16):
-            f = (y - ty) / max(1, 15 - ty)          # 0 尖端 → 1 底部
-            cx = tx + (bx - tx) * f
-            half = max(0.5, w / 2 * f ** 0.8)
-            for x in range(16):
-                d = x + 0.5 - cx
-                if abs(d) <= half:
-                    owner[(x, y)] = (k, f, d / half)
-    for (x, y), (k, f, u) in owner.items():
-        lvl = 5.2 - f * 4.4                           # 尖端亮、底部暗
-        lvl += -1 if u > 0.3 else (0.6 if u < -0.3 else 0)   # 左緣受光、右緣陰影
-        img.putpixel((x, y), RUBY[max(0, min(5, round(lvl)))])
+    for bx, ty, bend, d in tendrils:
+        h = 15 - ty
+        prev = bx
+        pts = []
+        for y in range(15, ty - 1, -1):
+            t = (15 - y) / max(1, h)
+            x = bx + bend * t ** 1.6
+            x = max(prev - 1, min(prev + 1, round(x)))  # 每列最多偏 1 px：斜線是 1:1 階梯，不會斷
+            prev = x
+            pts.append((x, y, t))
+        for x, y, t in pts:
+            lv = 0.2 + t * 4.4
+            if t < .35:
+                img.putpixel((x, y), RUBY[max(0, min(5, round(lv + .5)))])
+                if 0 <= x + 1 < 16:
+                    img.putpixel((x + 1, y), RUBY[max(0, min(5, round(lv - .6)))])
+            else:
+                img.putpixel((x, y), RUBY[max(0, min(5, round(lv)))])
+        x, y, _ = pts[-1]
+        for hx, hy, c in ((x + d, y, 5), (x + 2 * d, y + 1, 4)):
+            if 0 <= hx < 16:
+                img.putpixel((hx, hy), RUBY[c])
+    return img
+
+
+# ------------------------------------------------------------------ 5. ember fungus (hand-drawn pixel map)
+FUNGUS_CAP = [hsv(340, .90, .22), hsv(343, .88, .32), hsv(347, .84, .46), hsv(352, .78, .60), hsv(356, .70, .72)]
+FUNGUS_SPOT = [hsv(14, .86, .97), hsv(24, .52, 1.0)]       # 暖橘斑、淡橘高光（原版 #FF6500 H24 → 往紅寶石偏一點）
+FUNGUS_STALK = [hsv(4, .38, .40), hsv(6, .33, .53), hsv(10, .28, .64)]   # 緋紅菌米褐柄 H22 S.35 和餘燼軟岩 H358 S.35 的中間
+FUNGUS_MAP = [
+    '................',
+    '................',
+    '................',
+    '......3443......',
+    '.....34PO432....',
+    '....344OO4332...',
+    '...3P4434PO32...',
+    '..23OO4433OO32..',
+    '..2333443333221.',
+    '...1001111001...',
+    '.......cb.......',
+    '.......cb.......',
+    '......cba.......',
+    '.......cb.......',
+    '.......bc.......',
+    '......cbba......',
+]
+# 3/4：蓋的亮部（左上受光）、2/1：暗部、0：蓋底下的影子；O/P：斑點；c/b/a：菌柄亮、中、暗
+
+
+def ember_fungus():
+    key = {'0': FUNGUS_CAP[0], '1': FUNGUS_CAP[1], '2': FUNGUS_CAP[2], '3': FUNGUS_CAP[3], '4': FUNGUS_CAP[4],
+           'O': FUNGUS_SPOT[0], 'P': FUNGUS_SPOT[1], 'a': FUNGUS_STALK[0], 'b': FUNGUS_STALK[1], 'c': FUNGUS_STALK[2]}
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(FUNGUS_MAP):
+        assert len(row) == 16, (y, row)
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), key[ch])
     return img
 
 
@@ -261,10 +333,34 @@ def json_files():
     f[f'blockstates/{rg}.json'] = {'variants': {'': [{'model': B + rg, 'weight': 3}, {'model': B + rg + '_short', 'weight': 2}]}}
     f[f'models/item/{rg}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': B + rg}}
     f[f'items/{rg}.json'] = item('mcslime:item/' + rg)
+    ef = 'labyrinth_ember_fungus'
+    f[f'models/block/{ef}.json'] = {'parent': 'minecraft:block/cross', 'render_type': 'minecraft:cutout', 'textures': {'cross': B + ef}}
+    f[f'blockstates/{ef}.json'] = {'variants': {'': {'model': B + ef}}}
+    f[f'models/item/{ef}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': B + ef}}
+    f[f'items/{ef}.json'] = item('mcslime:item/' + ef)
     return f
 
 
+def loot_files():
+    """兩種植物都直接掉自己（和原版緋紅菌索、緋紅菌一樣，不用剪刀）。"""
+    return {f'loot_table/blocks/{n}.json': {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [
+        {'type': 'minecraft:item', 'name': 'mcslime:' + n}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
+        for n in ('labyrinth_ruby_grass', 'labyrinth_ember_fungus')}
+
+
 # ------------------------------------------------------------------ preview
+R3_OLD_COBALT = [hsv(222, .78, .64), hsv(216, .75, .76), hsv(211, .73, .87), hsv(208, .69, .91), hsv(205, .64, .95)]
+
+
+def hcat(ims, gap=8):
+    out = Image.new('RGBA', (sum(i.width for i in ims) + gap * (len(ims) - 1), max(i.height for i in ims)), (60, 60, 66, 255))
+    x = 0
+    for i in ims:
+        out.alpha_composite(i, (x, 0))
+        x += i.width + gap
+    return out
+
+
 def tile3(im, s=6):
     t = Image.new('RGBA', (im.width * 3, im.height * 3))
     for i in range(3):
@@ -334,10 +430,11 @@ def main():
     top, side, dirt = cobalt_grass()
     leaves = cobalt_leaves()
     ruby = ruby_grass()
-    ruby2 = ruby_grass(SPIKES_SHORT)
+    ruby2 = ruby_grass(TENDRILS_SHORT)
+    fungus = ember_fungus()
     tex = {'labyrinth_terrarium_moss': tm, 'labyrinth_lilac_moss': lm, 'labyrinth_cobalt_grass_top': top,
            'labyrinth_cobalt_grass_side': side, 'labyrinth_cobalt_leaves': leaves, 'labyrinth_ruby_grass': ruby,
-           'labyrinth_ruby_grass_short': ruby2}
+           'labyrinth_ruby_grass_short': ruby2, 'labyrinth_ember_fungus': fungus}
     for k, im in enumerate(tms):
         tex['labyrinth_terrarium_moss_ctm' + ('' if k == 0 else f'_v{k}')] = im
     for n, im in tex.items():
@@ -348,20 +445,35 @@ def main():
         grass_row.alpha_composite(side, (i * 16, 16))
         grass_row.alpha_composite(top, (i * 16, 0))
     grass_row = grass_row.resize((288, 192), Image.NEAREST)
+    old = {n: Image.open(TEX / f'{n}.png').convert('RGBA') for n in
+           ('labyrinth_cobalt_grass_top', 'labyrinth_cobalt_grass_side', 'labyrinth_cobalt_leaves', 'labyrinth_ruby_grass',
+            'labyrinth_ruby_grass_short') if (TEX / f'{n}.png').exists()}
+    def grass_row_of(t, sd):
+        g = Image.new('RGBA', (48, 32))
+        for i in range(3):
+            g.alpha_composite(sd, (i * 16, 16))
+            g.alpha_composite(t, (i * 16, 0))
+        return g.resize((288, 192), Image.NEAREST)
+    roots = R3.vanilla('block/crimson_roots.png').convert('RGBA')
+    vfun = R3.vanilla('block/crimson_fungus.png').convert('RGBA')
+    big = lambda im: im.resize((192, 192), Image.NEAREST)
+    trio = lambda ims: hcat([big(i) for i in ims])
     sheets = [
-        panel('1 labyrinth_terrarium_moss (+carpet)  vs  Sky labyrinth_teal_moss',
-              [('palette: base 6 + emerald 3', swatches(TERRA + EMERALD)), ('terrarium 64 px sheet, 3x3 (= 12x12 blocks)', tile3(tms[0], 2)),
-               ('Sky teal_moss, same 12x12 blocks', tile3(tile3(teal, 1).resize((48, 48)).resize((192, 192), Image.NEAREST) if False else Image.new('RGBA',(1,1)), 1) if False else tile3(sheet4(teal), 2))]),
-        panel('2 labyrinth_lilac_moss repaint (S x0.75, H -10)',
-              [('old palette', swatches(R3.LILAC_MOSS)), ('new palette', swatches(lcols)), ('old 3x3', tile3(old_lilac)),
-               ('new 3x3', tile3(lm))]),
-        panel('3 labyrinth_cobalt_grass + labyrinth_cobalt_leaves',
-              [('grass palette', swatches(COBALT)), ('top 3x3', tile3(top)), ('top over side x3', grass_row),
-               ('leaves palette', swatches(LEAF)), ('leaves 3x3', tile3(leaves))]),
-        panel('4 labyrinth_ruby_grass (cross)',
-              [('palette', swatches(RUBY)), ('on white terracotta', on_floor(ruby, plant2=ruby2, floor_name='white_terracotta')),
+        panel('A cobalt grass round 2 (S -20%, softer clusters)',
+              [('old palette', swatches(R3_OLD_COBALT)), ('new palette', swatches(COBALT)),
+               ('old top 3x3', tile3(old['labyrinth_cobalt_grass_top'])) if old else ('', Image.new('RGBA', (1, 1))),
+               ('new top 3x3', tile3(top)), ('new top over side', grass_row_of(top, side)),
+               ('leaves new palette / 3x3', swatches(LEAF)), ('', tile3(leaves))]),
+        panel('B ruby grass round 2: midpoint of ruby grass and crimson_roots',
+              [('crimson_roots | old ruby | old short', trio([roots, old.get('labyrinth_ruby_grass', ruby), old.get('labyrinth_ruby_grass_short', ruby2)])),
+               ('new palette', swatches(RUBY)), ('new tall | new short', trio([ruby, ruby2])),
                ('on pink terracotta', on_floor(ruby, plant2=ruby2, floor_name='pink_terracotta')),
-               ('on polished granite', on_floor(ruby, plant2=ruby2, floor_name='polished_granite'))]),
+               ('on white terracotta', on_floor(ruby, plant2=ruby2, floor_name='white_terracotta'))]),
+        panel('C labyrinth_ember_fungus: midpoint of crimson_fungus and the ember palette',
+              [('crimson_fungus | new ember fungus', trio([vfun, fungus])),
+               ('cap / spots / stalk', swatches(FUNGUS_CAP + FUNGUS_SPOT + FUNGUS_STALK)),
+               ('on pink terracotta (with ruby grass)', on_floor(fungus, plant2=ruby, floor_name='pink_terracotta')),
+               ('on white terracotta', on_floor(fungus, plant2=ruby2, floor_name='white_terracotta'))]),
     ]
     W = sum(s.width for s in sheets) + 8 * (len(sheets) - 1)
     out = Image.new('RGBA', (W, max(s.height for s in sheets)), (20, 20, 24, 255))
@@ -389,7 +501,12 @@ def main():
         q = RES / rel
         q.parent.mkdir(parents=True, exist_ok=True)
         q.write_text(json.dumps(data, indent=2, ensure_ascii=False) + chr(10), encoding='utf-8')
-    print(f'寫入 貼圖 {len(tex)} 張、JSON {len(files)} 個')
+    data = ROOT / 'src/main/resources/data/mcslime'
+    for rel, d in loot_files().items():
+        q = data / rel
+        q.parent.mkdir(parents=True, exist_ok=True)
+        q.write_text(json.dumps(d, indent=2, ensure_ascii=False) + chr(10), encoding='utf-8')
+    print(f'寫入 貼圖 {len(tex)} 張、JSON {len(files)} 個、掉落表 {len(loot_files())} 個')
 
 
 if __name__ == '__main__':

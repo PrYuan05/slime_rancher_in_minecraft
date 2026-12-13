@@ -898,6 +898,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
                     .sound(SoundType.GRASS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+    /** Lava zone's ember fungus (round 2): a cross-sprite mushroom between crimson fungus and the ember palette; replaces vanilla crimson fungus there. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_EMBER_FUNGUS = BLOCKS.registerBlock("labyrinth_ember_fungus",
+            p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
+                    .sound(SoundType.FUNGUS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     private McSlimeBlocks() {}
 }
