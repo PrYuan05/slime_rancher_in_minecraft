@@ -1,0 +1,293 @@
+{
+ "wall_pair_north": {
+  "mean_abs_diff": 6.96,
+  "before": {
+   "shade": [
+    110,
+    114,
+    121
+   ],
+   "shade_n": 213,
+   "lit": [
+    175,
+    180,
+    182
+   ],
+   "lit_n": 91
+  },
+  "after": {
+   "shade": [
+    104,
+    110,
+    122
+   ],
+   "shade_n": 249,
+   "lit": [
+    172,
+    176,
+    176
+   ],
+   "lit_n": 52
+  }
+ },
+ "wall_pair_east": {
+  "mean_abs_diff": 7.63,
+  "before": {
+   "shade": [
+    114,
+    115,
+    114
+   ],
+   "shade_n": 140,
+   "lit": [
+    194,
+    196,
+    198
+   ],
+   "lit_n": 17
+  },
+  "after": {
+   "shade": [
+    102,
+    104,
+    109
+   ],
+   "shade_n": 136,
+   "lit": [
+    200,
+    198,
+    193
+   ],
+   "lit_n": 19
+  }
+ },
+ "wall_pair_west": {
+  "mean_abs_diff": 50.67,
+  "before": {
+   "shade": [
+    110,
+    115,
+    113
+   ],
+   "shade_n": 248,
+   "lit": [
+    181,
+    185,
+    183
+   ],
+   "lit_n": 235
+  },
+  "after": {
+   "shade": [
+    108,
+    113,
+    121
+   ],
+   "shade_n": 311,
+   "lit": [
+    181,
+    182,
+    177
+   ],
+   "lit_n": 103
+  }
+ },
+ "high_y120": {
+  "mean_abs_diff": 7.63,
+  "before": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "low_y50": {
+  "mean_abs_diff": 7.75,
+  "before": {
+   "shade": [
+    105,
+    109,
+    112
+   ],
+   "shade_n": 55,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": [
+    100,
+    105,
+    114
+   ],
+   "shade_n": 56,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "sr2_cloud_view": {
+  "mean_abs_diff": 31.9,
+  "before": {
+   "shade": [
+    103,
+    110,
+    98
+   ],
+   "shade_n": 30,
+   "lit": [
+    193,
+    190,
+    190
+   ],
+   "lit_n": 5
+  },
+  "after": {
+   "shade": [
+    105,
+    107,
+    110
+   ],
+   "shade_n": 79,
+   "lit": [
+    185,
+    181,
+    178
+   ],
+   "lit_n": 11
+  }
+ },
+ "lamp": {
+  "mean_abs_diff": 7.75,
+  "before": {
+   "shade": [
+    108,
+    113,
+    120
+   ],
+   "shade_n": 179,
+   "lit": [
+    190,
+    197,
+    204
+   ],
+   "lit_n": 325
+  },
+  "after": {
+   "shade": [
+    106,
+    112,
+    125
+   ],
+   "shade_n": 194,
+   "lit": [
+    191,
+    196,
+    201
+   ],
+   "lit_n": 304
+  }
+ },
+ "zone_core_hall": {
+  "mean_abs_diff": 25.88,
+  "before": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "zone_lava_hub": {
+  "mean_abs_diff": 11.38,
+  "before": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "zone_water_hub": {
+  "mean_abs_diff": 8.65,
+  "before": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "zone_dream_central": {
+  "mean_abs_diff": 7.6,
+  "before": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "zone_terrarium_outside": {
+  "mean_abs_diff": 7.67,
+  "before": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": null,
+   "shade_n": 0,
+   "lit": null,
+   "lit_n": 0
+  }
+ },
+ "across_clouds": {
+  "mean_abs_diff": 18.7,
+  "before": {
+   "shade": [
+    101,
+    101,
+    103
+   ],
+   "shade_n": 19,
+   "lit": null,
+   "lit_n": 0
+  },
+  "after": {
+   "shade": [
+    99,
+    101,
+    109
+   ],
+   "shade_n": 28,
+   "lit": null,
+   "lit_n": 0
+  }
+ }
+}
