@@ -973,7 +973,10 @@ public final class McSlimeGameTests {
         });
     }
 
-    /** Grey Labyrinth warp pad: crossing it does nothing; standing on it for the dwell time sends you to its partner. */
+    /**
+     * Grey Labyrinth exit gate (#93 round 12, user: 「圓拱是空的，玩家走過門洞就自動被傳送」): walking through the empty
+     * doorway sends you to its partner; standing in front of it on the pad, or walking past beside the ring, does not.
+     */
     private static void testLabyrinthWarpPad(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos mid = new BlockPos(3, 1, 3), pad = mid.offset(1, 0, -1), dest = new BlockPos(10, 1, 10);   // stand on the north-east corner
@@ -1003,13 +1006,22 @@ public final class McSlimeGameTests {
         try {
             if (level.getBlockState(absPad).getLightEmission() < 7) { helper.fail("a warp pad glows"); return; }
             var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-            player.setPos(absPad.getX() + 0.5, absPad.getY() + 1, absPad.getZ() + 0.5);
+            player.setPos(absPad.getX() + 0.5, absPad.getY() + 1, absPad.getZ() + 0.5);   // on the pad, in front of the doorway
             player.setOnGround(true);
-            int n = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.DWELL_TICKS;
-            for (int i = 1; i < n; i++) {
-                if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("warped after " + i + " ticks, before the dwell"); return; }
+            for (int i = 0; i < 60; i++)
+                if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("standing in front of the doorway warped"); return; }
+            // walking past beside the ring (two blocks east of the doorway, across its plane): nothing
+            for (double z = absMid.getZ() - 1.0; z <= absMid.getZ() + 2.0; z += 0.25) {
+                player.setPos(absMid.getX() + 2.5, absMid.getY() + 1, z);
+                if (com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("walking past beside the ring warped"); return; }
             }
-            if (!com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player)) { helper.fail("should warp after " + n + " ticks on the pad"); return; }
+            // walking through the doorway: from the north half of the veil to the south half
+            boolean warped = false;
+            for (double z = absMid.getZ() - 0.5; z <= absMid.getZ() + 1.5 && !warped; z += 0.25) {
+                player.setPos(absMid.getX() + 0.5, absMid.getY() + 1, z);
+                warped = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player);
+            }
+            if (!warped) { helper.fail("walking through the doorway should warp"); return; }
             if (player.blockPosition().distManhattan(absDest.above()) > 1) { helper.fail("landed at " + player.blockPosition() + ", wanted above " + absDest); return; }
             helper.succeed();
         } finally {
@@ -1047,6 +1059,8 @@ public final class McSlimeGameTests {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             helper.setBlock(mid.offset(dx, 0, dz), McSlimeBlocks.LABYRINTH_WARP_PAD.get().defaultBlockState()
                     .setValue(PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
+        helper.setBlock(mid.above(), com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(McSlimeBlocks.LABYRINTH_WARP_LIGHT.get(),
+                com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(0, 1), net.minecraft.core.Direction.Axis.X));
         BlockPos absMid = helper.absolutePos(mid);
         try {
             for (String exit : want.values()) {
@@ -1065,12 +1079,13 @@ public final class McSlimeGameTests {
                     if (Math.abs(landing.floor().getX() - sp.getX()) > 24 || Math.abs(landing.floor().getZ() - sp.getZ()) > 24) { helper.fail("the Sloomber gordo gate should land at the ranch " + sp + ", got " + landing.floor()); return; }
                 }
                 var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-                player.setPos(absMid.getX() + 0.5, absMid.getY() + 1, absMid.getZ() + 0.5);
                 player.setOnGround(true);
-                boolean warped = false;
-                for (int i = 0; i < com.pryuan.mcslime.block.LabyrinthWarpPadBlock.DWELL_TICKS && !warped; i++)
+                boolean warped = false;   // walk through the doorway, north to south
+                for (double z = absMid.getZ() - 0.5; z <= absMid.getZ() + 1.5 && !warped; z += 0.25) {
+                    player.setPos(absMid.getX() + 0.5, absMid.getY() + 1, z);
                     warped = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.playerTick(level, player);
-                if (!warped) { helper.fail(exit + ": standing on the pad should warp"); return; }
+                }
+                if (!warped) { helper.fail(exit + ": walking through the doorway should warp"); return; }
                 if (player.blockPosition().distManhattan(landing.floor().above()) > 1) {
                     helper.fail(exit + ": landed at " + player.blockPosition() + ", wanted over " + landing.floor()); return;
                 }

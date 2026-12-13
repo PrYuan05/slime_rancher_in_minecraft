@@ -6795,6 +6795,11 @@ public final class StageCaptureHelper {
             names.add("r7_gate_front_" + w.name());
             shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
+            // round 12 (the empty ring): close up at eye height, and straight from the side
+            shots.add(lookAt(w.x() + 0.5 + fx * 4, w.y() + 2.62, w.z() + 0.5 + fz * 4, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            names.add("r12_gate_near_" + w.name());
+            shots.add(lookAt(w.x() + 0.5 + ux * 7 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 7 + fz * 0.6, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            names.add("r12_gate_side_" + w.name());
         }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
@@ -9979,7 +9984,9 @@ public final class StageCaptureHelper {
         if (t == 440) grab(mc, "sp_7_gradient.png");
         if (t == 450) setCamera(server, -2.5, gy + 1.62, 2.5, 150.0F, 10.0F);    // 步道上的眼睛高度：鋪石、階梯、整格與牆
         if (t == 500) grab(mc, "sp_8_eye_level.png");
-        if (t == 540) mc.stop();
+        if (t == 560) setCamera(server, 18.5, gy + 1.6, 0.5, 90.0F, 4.0F);      // 雲團外的眼睛高度，隔著雲往甲板看：半透明（#106）
+        if (t == 610) grab(mc, "sp_9_through_cloud.png");
+        if (t == 650) mc.stop();
     }
 
     private static void tickStageSkyStone(Minecraft mc, IntegratedServer server, int t) {

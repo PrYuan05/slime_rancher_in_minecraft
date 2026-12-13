@@ -36,18 +36,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * face in the middle (an animated texture: no block entity, so worldgen can place it). Like the story portal it works
  * out its place in the 3 x 3 ({@link StoryPortalBlock.Part}) from its neighbours.
  *
- * <p>Stand anywhere on it for {@link #DWELL_TICKS} (walking across does nothing) and it sends you to its partner: the
+ * <p>#93 round 12: it is the floor of an exit gate's empty doorway, and walking through the doorway (see
+ * {@link #playerTick}) sends you to its partner: the
  * Impossible Sky's plaza and the Dream Land gate landing or the Waterworks gatehouse both ways, and the far Dream islands
  * one way back to the central island (never past a puzzle door). The links come from {@link LabyrinthLayout#warps()},
  * keyed by the portal's middle block; it reuses the gadget teleporter's sounds and portal particles.
  */
 public class LabyrinthWarpPadBlock extends Block {
-    public static final int DWELL_TICKS = 30;
     public static final int COOLDOWN_TICKS = 60;
     /** The curb round the portal's outer edge: 3 px wide, 3 px above the floor. */
     private static final int CURB_W = 3, CURB_H = 3;
-    /** Per player: {portal middle pos, ticks stood on it, last game time seen}. */
-    private static final Map<UUID, long[]> DWELL = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> COOLDOWN_UNTIL = new ConcurrentHashMap<>();
     /** Extra links outside the labyrinth (GameTests), keyed by the portal's middle block. */
     private static final Map<Long, BlockPos> EXTRA = new ConcurrentHashMap<>();
@@ -192,31 +190,46 @@ public class LabyrinthWarpPadBlock extends Block {
         return null;
     }
 
+    /** Per player: {x, z, game time} last tick, to see which side of a doorway they were on. */
+    private static final Map<UUID, double[]> LAST = new ConcurrentHashMap<>();
+
     /**
-     * Called every server tick for each player in the labyrinth (and by the GameTest): counts the ticks the player has
-     * stood on one portal (any of its nine blocks) and warps them once it reaches {@link #DWELL_TICKS}. Returns whether
-     * this call warped them.
+     * The middle pad block under the doorway whose veil is at {@code pos}, or null when {@code pos} holds no doorway veil.
+     */
+    public static BlockPos doorwayMiddle(Level level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        if (!(st.getBlock() instanceof LabyrinthWarpLightBlock)) return null;
+        int part = st.getValue(LabyrinthWarpLightBlock.PART);
+        if (part == LabyrinthWarpLightBlock.KEYSTONE) return null;
+        int u, h;
+        if (part == 12) { u = 0; h = 5; }
+        else if (part == LabyrinthWarpLightBlock.TOP_WEST) { u = -1; h = 5; }
+        else if (part == LabyrinthWarpLightBlock.TOP_EAST) { u = 1; h = 5; }
+        else { u = part % 3 - 1; h = part / 3 + 1; }
+        boolean alongX = st.getValue(LabyrinthWarpLightBlock.AXIS) == net.minecraft.core.Direction.Axis.X;
+        return pos.offset(alongX ? -u : 0, -h, alongX ? 0 : -u);
+    }
+
+    /**
+     * Called every server tick for each player in the labyrinth (and by the GameTests). #93 round 12 (user:
+     * 「圓拱是空的，玩家走過門洞就自動被傳送」): a gate's doorway is empty, and walking through it warps you: when the
+     * player's feet or head are in the doorway's veil and they have crossed its middle plane since last tick. Standing
+     * beside the ring, or in front of the doorway, or on the pad without crossing, does nothing. Returns whether this
+     * call warped them.
      */
     public static boolean playerTick(ServerLevel level, Player player) {
         UUID id = player.getUUID();
         long now = level.getGameTime();
+        double[] last = LAST.put(id, new double[]{player.getX(), player.getZ(), now});
         if (now < COOLDOWN_UNTIL.getOrDefault(id, 0L)) return false;
-        BlockPos pad = BlockPos.containing(player.getX(), player.getY() - 0.25, player.getZ());
-        BlockState st = level.getBlockState(pad);
-        if (!(st.getBlock() instanceof LabyrinthWarpPadBlock) || !player.onGround()) {
-            DWELL.remove(id);
-            return false;
-        }
-        BlockPos mid = middle(st, pad);
-        long[] d = DWELL.get(id);
-        if (d == null || d[0] != mid.asLong() || now - d[2] > 2) d = new long[]{mid.asLong(), 0, now};
-        d[1]++;
-        d[2] = now;
-        DWELL.put(id, d);
-        if (d[1] % 6 == 1)
-            level.sendParticles(ParticleTypes.PORTAL, player.getX(), mid.getY() + 1.1, player.getZ(), 10, 0.35, 0.5, 0.35, 0.3);
-        if (d[1] < DWELL_TICKS) return false;
-        DWELL.remove(id);
+        BlockPos feet = BlockPos.containing(player.getX(), player.getY() + 0.1, player.getZ());
+        BlockPos veil = feet, mid = doorwayMiddle(level, feet);
+        if (mid == null) { veil = feet.above(); mid = doorwayMiddle(level, veil); }
+        if (mid == null || last == null || now - (long) last[2] > 2) return false;
+        boolean alongX = level.getBlockState(veil).getValue(LabyrinthWarpLightBlock.AXIS) == net.minecraft.core.Direction.Axis.X;
+        double plane = (alongX ? veil.getZ() : veil.getX()) + 0.5;
+        double was = (alongX ? last[1] : last[0]) - plane, is = (alongX ? player.getZ() : player.getX()) - plane;
+        if (was == 0 || Math.signum(was) == Math.signum(is)) return false;
         String exit = exitAt(level, mid);
         Landing out = exit != null ? landing(level.getServer(), exit) : null;
         BlockPos to = out != null ? out.floor() : target(level, mid);
