@@ -187,7 +187,7 @@ final class FlowerPatches {
                 case LAMP_CLOSED, LAMP_OPEN -> lamp(s, mat == LAMP_OPEN, r);
                 case GLOW_BLUE -> glow(s, r, f, 0x3890F8, 0x50A8FF, 0xB8FCFF, 0x17407A);
                 case GLOW_PINK -> glow(s, r, f, 0xF468B2, 0xFF80CA, 0xFFE6FE, 0x7A2A58);
-                case FUNGUS -> emberFungus(s, r);
+                case FUNGUS -> emberFungus(s, unit(h, 2));   // full 0..1: small to large
                 default -> spiral(s, r, h);
             }
         }
@@ -361,24 +361,29 @@ final class FlowerPatches {
         long c = mix(wx, wy, wz, 60_013);
         boolean tall = unit(c, 0) < 0.6F;
         float[] hs = tall ? new float[]{0.44F, 0.44F, 0.56F, 0.63F, 0.81F, 0.88F, 0.94F} : new float[]{0.38F, 0.44F, 0.50F, 0.63F, 0.69F};
-        int inward = tall ? 2 : 1;   // 材質: 2 of 7 tall, 1 of 5 short hook back in
-        float cx = 0.5F + (unit(c, 1) - 0.5F) * 0.16F, cz = 0.5F + (unit(c, 2) - 0.5F) * 0.16F;
+        // user: 增加一點隨機性 - each clump has its own count (+-1), spread, size and lean, and each tendril its own
+        int n = Math.max(3, hs.length - 1 + (int) (unit(c, 5) * 3.0F));
+        float size = 0.82F + 0.30F * unit(c, 6);                    // the whole clump a little smaller or larger
+        float spread = 0.20F + 0.14F * unit(c, 7);                  // tight or loose
+        float splay = 0.6F + 0.9F * unit(c, 8);                     // some clumps upright, some fanned out
+        int inward = tall ? 2 : 1;                                   // 材質: 2 of 7 tall, 1 of 5 short hook back in
+        float cx = 0.5F + (unit(c, 1) - 0.5F) * 0.28F, cz = 0.5F + (unit(c, 2) - 0.5F) * 0.28F;
         float turn = unit(c, 3) * (float) (Math.PI * 2.0);
-        int n = hs.length;
+        int first = (int) (unit(c, 4) * n);
         for (int i = 0; i < n; i++) {
             long h = mix(wx, wy, wz, 60_100 + i * 131);
-            // bases over a ~0.6 disc; the tallest near the middle, nearly upright; the outer ones lean out further
-            float ang = turn + i * 2.39996F;                          // golden-angle spiral: even, never in a row
-            float rr = (float) Math.sqrt((i + 0.5F) / n) * 0.30F;
+            float ang = turn + i * 2.39996F + (unit(h, 5) - 0.5F) * 1.0F;          // golden angle, jittered
+            float rr = (float) Math.sqrt((i + 0.5F) / n) * spread * (0.75F + 0.5F * unit(h, 6));
             float bx = cx + (float) Math.cos(ang) * rr, bz = cz + (float) Math.sin(ang) * rr;
-            float h0 = hs[(i * 3 + (int) (unit(c, 4) * n)) % n] * (0.92F + 0.16F * unit(h, 0));
-            float yaw = ang + (unit(h, 1) - 0.5F) * 0.6F;
-            float lean = 0.05F + 0.16F * (rr / 0.30F) * (0.6F + 0.4F * unit(h, 2));
-            s.plant(Math.max(0.04F, Math.min(0.96F, bx)), Math.max(0.04F, Math.min(0.96F, bz)), 0.94F + 0.12F * unit(h, 3), unit(h, 4), yaw);
-            s.tendril(0xD14345, h0, 8, yaw, lean);
-            // the crook: one step out and one down at the tip, a shade darker; i < inward hook back over the clump
-            float hookYaw = i < inward ? yaw + (float) Math.PI : yaw;
-            s.petal(0xB82A36, 1.0F, 0.10F, hookYaw, h0 - 0.01F, 400 - 40, 0, false);   // thin hook (shader: +400)
+            float h0 = hs[(i * 3 + first) % hs.length] * size * (0.82F + 0.34F * unit(h, 0));
+            float yaw = ang + (unit(h, 1) - 0.5F) * 1.1F;
+            float lean = (0.03F + 0.15F * (rr / 0.30F) * unit(h, 2) + 0.04F * unit(h, 7)) * splay;
+            s.plant(Math.max(0.04F, Math.min(0.96F, bx)), Math.max(0.04F, Math.min(0.96F, bz)), 0.86F + 0.24F * unit(h, 3), unit(h, 4), yaw);
+            s.tendril(0xD14345, h0, 7 + (int) (unit(h, 8) * 3.0F), yaw, lean);
+            // the crook: a thin hook at the tip, a shade darker, its size and droop random; `inward` of them hook back
+            boolean in = (i + first) % n < inward;
+            float hookYaw = (in ? yaw + (float) Math.PI : yaw) + (unit(h, 5) - 0.5F) * 0.8F;
+            s.petal(0xB82A36, 1.0F, 0.07F + 0.06F * unit(h, 6), hookYaw, h0 - 0.01F, 400 - 25 - (int) (30 * unit(h, 7)), 0, false);
         }
     }
 
@@ -388,8 +393,8 @@ final class FlowerPatches {
      * with a dark underside (radius ~0.30, so the stalk shows), and three warm orange spots with a pale highlight, one on top and one on each shoulder.
      */
     private static void emberFungus(Sink s, float r) {
-        float k = 0.94F + 0.12F * r;
-        float h = 0.42F * k;
+        float k = 0.80F + 0.34F * r;                                                  // small to large fungi
+        float h = 0.42F * (0.85F + 0.3F * r) * k;
         s.stalk(0x96706A, h, 10);
         s.stem(0xA37D76, 0.09F, 18, s.spin + 0.4F);                                   // the flared foot
         s.ring(0x751328, 0x520A1E, 14, 0.29F * k, h, -24, 0.0F, 0, true);            // dome brim, dark underside
