@@ -3733,26 +3733,28 @@ public final class LabyrinthLayout {
         double r = Math.hypot(dx, dz), R = WINDMILL_R;
         int ahead = dx * facing.dx + dz * facing.dz, aside = Math.abs(dx * facing.dz - dz * facing.dx);
         if (ahead == 3 && aside == 0 && h >= 16 && h <= 18) return Mat.BRONZE;   // the axle housing on the hub band
+        // the icon (iconDecorMiniatureWindmill): a lilac tower, gold rings proud of it at the plinth, under each tier and
+        // round the hub, so they read from the Sky's far side
         switch (h) {
             case 0: return r <= R + 0.8 ? Mat.ASHLAR_TRIM : null;   // the plinth
-            case 1: case 2: return r <= R + 0.5 ? Mat.ASHLAR : null;
-            case 3: return r <= R + 0.3 ? Mat.ASHLAR_TRIM : null;
-            case 9: return r <= R + 0.3 ? Mat.COPPER : null;   // a band under the first tier
-            case 13: return r <= R + 0.4 ? Mat.ASHLAR_TRIM : null;
-            case 17: return r <= R + 0.5 ? Mat.BRONZE : null;   // the hub band
+            case 1: case 2: return r <= R + 0.5 ? Mat.PALE : null;
+            case 3: return r <= R + 0.6 ? Mat.GOLD_PALE : null;   // the plinth's gold ring
+            case 9: return r <= R + 0.6 ? Mat.GOLD_PALE : null;   // a gold ring under the first tier
+            case 13: return r <= R + 0.6 ? Mat.GOLD_PALE : null;   // and under the second
+            case 17: return r <= R + 0.6 ? Mat.GOLD_PALE : null;   // the hub's gold ring
             case 18: return r <= R + 0.5 ? Mat.ASHLAR_TRIM : null;
-            case 19: return r <= R + 0.2 ? Mat.SKY_SMOOTH : null;   // the dome
-            case 20: return r <= R - 0.3 ? Mat.SKY_SMOOTH : null;
-            case 21: return r <= R - 1.1 ? Mat.SKY_SMOOTH : null;
+            case 19: return r <= R + 0.2 ? Mat.PALE : null;   // the dome
+            case 20: return r <= R - 0.3 ? Mat.PALE : null;
+            case 21: return r <= R - 1.1 ? Mat.PALE : null;
             case 22: return r <= 0.5 ? Mat.COPPER : null;   // the finial
             default: break;
         }
         if (r > R) return null;
         boolean tier = h >= 10 && h <= 12 || h >= 14 && h <= 16;
-        if (!tier || r <= R - 1) return Mat.SKY_SMOOTH;   // the shaft, and the tiers' core
-        if (h == 12 || h == 16) return Mat.BRONZE;   // the arch heads
+        if (!tier || r <= R - 1) return Mat.PALE;   // the shaft, and the tiers' core
+        if (h == 12 || h == 16) return Mat.ASHLAR_TRIM;   // the arch heads
         double a = Math.atan2(dz, dx);
-        return Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r < 0.6 ? Mat.ASHLAR_TRIM : null;   // pilasters, bays recessed
+        return Math.abs(Math.IEEEremainder(a, Math.PI / 4)) * r < 0.6 ? Mat.PALE : null;   // pilasters, bays recessed
     }
 
     /** The distant arcade bays that stand: {side (0 north, 1 south, 2 west, 3 east), start}, for the tests. */
