@@ -461,8 +461,12 @@ class LabyrinthLayoutTest {
 
     @Test
     void warpGateIsAnOpenRingAsWideAsItsPad() {
-        // #93 round 14: a round stone ring (outer edge a circle of radius 4.5), 2 deep, round an empty 3 x 5 doorway (plus a
-        // one-cell crown) whose veil is one course at f = 0; square 3 x 4 feet; open beside and over the stepped head
+        // #93 round 14 (user: 「圓環不夠圓 在大一點」): a full stone O 13 across, 2 thick, 2 deep, its centre 4 over the
+        // floor so its foot sinks into the floor; the round hole is the doorway (the veil, f = 0 only); stairs smooth the
+        // curve's diagonals; a plinth of floor stone before and behind its foot
+        double R = LabyrinthLayout.Warp.RING_OUT, r = LabyrinthLayout.Warp.RING_IN;
+        int cy = LabyrinthLayout.Warp.RING_CY;
+        assertTrue(R >= 6 && R - r >= 2 - 1e-9, "a big ring, 2 thick");
         for (boolean ns : new boolean[]{true, false}) {
             LabyrinthLayout.Warp w = new LabyrinthLayout.Warp("t", 0, 0, 0, 9, 0, 9, ns, "t");
             java.util.Map<String, Integer> kind = new java.util.HashMap<>();
@@ -470,31 +474,48 @@ class LabyrinthLayoutTest {
                 kind.put(c[4] + "," + c[5] + "," + c[6], c[3]);
                 assertEquals(c[6], ns ? c[2] : c[0], "f runs through the door");
                 assertEquals(c[4], ns ? c[0] : c[2], "u runs across the door");
-                if (c[5] >= 1) assertTrue(c[6] == 0 || c[6] == 1, "two courses deep above the feet: " + java.util.Arrays.toString(c));
-                if (c[3] == LabyrinthLayout.Warp.LIGHT) assertEquals(0, c[6], "the veil is one course");
-            }
-            for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++) {
-                assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "doorway veil fills 3 x 5 at " + u + "," + h);
-                assertNull(kind.get(u + "," + h + ",1"), "the doorway is empty behind its veil at " + u + "," + h);
-            }
-            assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get("0,6,0"), "the doorway's crown");
-            // round 14: the outer edge is a circle of radius 4.5 on the pillars' top: 9 wide to h7, then 7, then 5
-            int[] half = {4, 4, 4, 4, 4, 4, 4, 4, 3, 2};
-            for (int f = 0; f <= 1; f++) {
-                for (int h = 1; h <= 9; h++) for (int u = -4; u <= 4; u++) {
-                    boolean in = Math.abs(u) <= half[h], hole = Math.abs(u) <= 1 && h <= 5 || u == 0 && h == 6;
-                    if (!in) assertNull(kind.get(u + "," + h + "," + f), "outside the circle at " + u + "," + h + "," + f);
-                    else if (!hole) assertNotNull(kind.get(u + "," + h + "," + f), "ring at " + u + "," + h + "," + f);
+                if (c[5] >= 1) assertTrue(c[6] == 0 || c[6] == 1, "two courses deep above the floor: " + java.util.Arrays.toString(c));
+                if (c[3] == LabyrinthLayout.Warp.LIGHT) {
+                    assertEquals(0, c[6], "the veil is one course");
+                    assertTrue(LabyrinthLayout.Warp.inHole(c[4], c[5]), "veil only in the hole " + java.util.Arrays.toString(c));
                 }
-                for (int h = 7; h <= 9; h++) for (int u : new int[]{-half[h], half[h]}) {
-                    int k = kind.get(u + "," + h + "," + f);
-                    assertTrue(k == LabyrinthLayout.Warp.STEP_POS || k == LabyrinthLayout.Warp.STEP_NEG, "a stair rounds the curve at " + u + "," + h);
-                }
-                for (int u : new int[]{-1, 1}) assertTrue(kind.get(u + ",6," + f) == LabyrinthLayout.Warp.INNER_NEG || kind.get(u + ",6," + f) == LabyrinthLayout.Warp.INNER_POS, "rounded inner corner");
             }
-            for (int u : new int[]{-4, -3, -2, 2, 3, 4}) for (int f = -1; f <= 2; f++)
-                assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "square foot at " + u + "," + f);
+            int stairs = 0, top = 0, wide = 0;
+            for (int f = 0; f <= 1; f++) for (int u = -8; u <= 8; u++) for (int h = 1; h <= 12; h++) {
+                double d = Math.hypot(u, h - cy);
+                Integer k = kind.get(u + "," + h + "," + f);
+                if (d < r) assertEquals(f == 0 ? Integer.valueOf(LabyrinthLayout.Warp.LIGHT) : null, k, "the hole at " + u + "," + h + "," + f);
+                else if (d <= R) {
+                    assertNotNull(k, "ring at " + u + "," + h + "," + f);
+                    if (k != LabyrinthLayout.Warp.TRIM) stairs++;
+                    top = Math.max(top, h); wide = Math.max(wide, Math.abs(u));
+                } else assertNull(k, "outside the ring at " + u + "," + h + "," + f);
+            }
+            assertTrue(stairs >= 16, "stairs smooth the curve: " + stairs);
+            assertEquals(10, top, "the ring stands 11 tall from the floor block");
+            assertEquals(6, wide, "the ring is 13 across");
+            int gap = 0;
+            for (int u = -8; u <= 8; u++) if (Integer.valueOf(LabyrinthLayout.Warp.LIGHT).equals(kind.get(u + ",1,0"))) gap++;
+            assertTrue(gap >= 5 && gap <= 7, "walk-through gap at your feet: " + gap);
             for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
+            for (int u : new int[]{-5, 5}) for (int f : new int[]{-1, 2}) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at the foot " + u + "," + f);
+        }
+    }
+
+    @Test
+    void exitGateRingsStandFree() {
+        // round 14: every gate site has room for the ring: open air just outside it, before and behind and over it
+        for (LabyrinthLayout.Warp w : layout.warps()) {
+            int bad = 0; String first = null;
+            for (int f = -2; f <= 3; f++) for (int u = -8; u <= 8; u++) for (int h = 1; h <= 11; h++) {
+                double d = Math.hypot(u, h - LabyrinthLayout.Warp.RING_CY);
+                boolean around = (f < 0 || f > 1) ? d <= LabyrinthLayout.Warp.RING_OUT + 0.5 : d > LabyrinthLayout.Warp.RING_OUT && d <= LabyrinthLayout.Warp.RING_OUT + 1.5;
+                if (!around) continue;
+                int x = w.x() + (w.opensNorthSouth() ? u : f), z = w.z() + (w.opensNorthSouth() ? f : u);
+                Mat m = s.at(x, w.y() + h, z);
+                if (m != null && !pass(m)) { bad++; if (first == null) first = u + "," + h + "," + f + "=" + m; }
+            }
+            assertTrue(bad <= 4, w.name() + ": ring crowded by " + bad + " solid cells, first " + first);
         }
     }
 

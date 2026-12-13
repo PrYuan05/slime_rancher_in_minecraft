@@ -6689,14 +6689,14 @@ public final class StageCaptureHelper {
             // (their backs are close to the cave wall, round 9)
             double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : w.name().endsWith("_entry") ? -1 : 1;
             double fx = w.opensNorthSouth() ? 0 : sg, fz = w.opensNorthSouth() ? sg : 0, ux = w.opensNorthSouth() ? 1 : 0, uz = w.opensNorthSouth() ? 0 : 1;
-            shots.add(lookAt(w.x() + 0.5 + fx * 9, w.y() + 2.6, w.z() + 0.5 + fz * 9, w.x() + 0.5, w.y() + 3.2, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 12, w.y() + 2.62, w.z() + 0.5 + fz * 12, w.x() + 0.5, w.y() + 4, w.z() + 0.5));   // round 14: 12 off, the whole ring
             names.add("r7_gate_front_" + w.name());
-            shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 10 + ux * 8, w.y() + 6, w.z() + 0.5 + fz * 10 + uz * 8, w.x() + 0.5, w.y() + 3.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
             // round 12 (the empty ring): close up at eye height, and straight from the side
-            shots.add(lookAt(w.x() + 0.5 + fx * 4, w.y() + 2.62, w.z() + 0.5 + fz * 4, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 7, w.y() + 2.62, w.z() + 0.5 + fz * 7, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
             names.add("r12_gate_near_" + w.name());
-            shots.add(lookAt(w.x() + 0.5 + ux * 7 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 7 + fz * 0.6, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + ux * 11 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 11 + fz * 0.6, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
             names.add("r12_gate_side_" + w.name());
         }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first

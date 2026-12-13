@@ -2033,26 +2033,54 @@ public final class LabyrinthLayout {
          * (f = -1..1), so the doorway is a 3-wide, 3-deep passage shaped like the door (3 wide to h4, 1 wide at h5) whose
          * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
          */
+        /** Round 14: the gate ring's outer and inner radius and its centre's height over the floor block (h). */
+        public static final double RING_OUT = 6.5, RING_IN = 4.5;
+        public static final int RING_CY = 4;
+
+        static double ringDist(int u, int h) { return Math.hypot(u, h - RING_CY); }
+
+        /** Whether (u, h) (h >= 1, in the gate's plane f = 0) is in the ring's hole: the doorway you walk through. */
+        public static boolean inHole(int u, int h) { return h >= 1 && ringDist(u, h) < RING_IN; }
+
+        /**
+         * A ring cell's kind: a stair where the curve runs diagonally (its empty corner toward the hole on the inner edge,
+         * away from the centre on the outer edge), else plain stone. STEP_* are bottom-half stairs (empty corner up),
+         * INNER_* top-half (empty corner down); POS / NEG face +u / -u (the full side).
+         */
+        static int ringEdge(int u, int h) {
+            boolean inner = false, outer = false;
+            int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int[] n : nb) {
+                double dn = ringDist(u + n[0], h + n[1]);
+                if (dn < RING_IN && h + n[1] >= 1) inner = true;
+                if (dn > RING_OUT) outer = true;
+            }
+            if (inner == outer) return TRIM;
+            double vx = u, vy = h - RING_CY, len = Math.hypot(vx, vy);
+            double ex = (inner ? -vx : vx) / len, ey = (inner ? -vy : vy) / len;   // toward the empty side
+            if (Math.abs(ex) < 0.35 || Math.abs(ey) < 0.35) return TRIM;
+            if (ey > 0) return ex > 0 ? STEP_NEG : STEP_POS;
+            return ex > 0 ? INNER_NEG : INNER_POS;
+        }
+
         public java.util.List<int[]> gate() {
-            // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」,
-            // after SR2 014's background stone ring), made round in round 14 (coordinator: "rasterize the outer edge from
-            // a circle"): a stone ring 2 deep (f = 0, 1) whose outer edge is a circle of radius 4.5 centred on the
-            // pillars' top (h5): rows h1..h7 are 9 wide (u = -4..4, flat shoulders), h8 7 wide, h9 5 wide, with a stair
-            // on each end of h7..h9 so the curve reads round. The doorway is 3 wide and 5 tall with a one-cell crown
-            // (u = 0, h6) and upside-down stairs rounding its top corners (h6, u = +-1). Square feet: a 3 x 4 plinth of
-            // the zone's floor stone under each pillar. The doorway (LIGHT, at f = 0 only) is a see-through veil that glows
-            // and sparkles; walking through it warps.
+            // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」)
+            // and round 14 (user: 「圓環不夠圓 在大一點」; coordinator: an O like SR2 014's ring, not an arch on pillars): a
+            // full stone circle standing in the gate's plane, 2 deep (f = 0, 1): stone where RING_IN <= d <= RING_OUT
+            // from a centre RING_CY over the floor, so the ring's foot sinks into the floor (h0, with a plinth of the
+            // zone's floor stone before and behind it) and the hole is round all the way up, 7 wide at your feet. Stairs on
+            // the curve's diagonal edges, inner and outer, so it reads smooth from afar. The hole (LIGHT, f = 0 only,
+            // h >= 1) is a see-through veil that glows and sparkles; walking through it warps.
             java.util.List<int[]> out = new ArrayList<>();
-            for (int f = -1; f <= 2; f++) for (int u = -4; u <= 4; u++) for (int h = 0; h <= 9; h++) {
-                int a = Math.abs(u), kind = -1;
-                int half = h <= 5 ? 4 : (int) Math.floor(Math.sqrt(4.5 * 4.5 - (h - 5) * (h - 5)));   // the circle's half-width
-                if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the feet; the pad is the floor between
-                else if (f < 0 || f > 1 || a > half) kind = -1;
-                else if (a <= 1 && h <= 5) kind = f == 0 ? LIGHT : -1;         // the doorway
-                else if (a == 0 && h == 6) kind = f == 0 ? LIGHT : -1;         // its crown
-                else if (a == 1 && h == 6) kind = u < 0 ? INNER_NEG : INNER_POS;
-                else if (a == half && h >= 7) kind = u < 0 ? STEP_POS : STEP_NEG;   // the outer curve's ends
-                else kind = TRIM;
+            int reach = (int) Math.ceil(RING_OUT);
+            for (int f = -1; f <= 2; f++) for (int u = -reach; u <= reach; u++) for (int h = 0; h <= RING_CY + reach; h++) {
+                double d = ringDist(u, h);
+                boolean stone = d >= RING_IN && d <= RING_OUT, hole = d < RING_IN;
+                int kind = -1;
+                if (h == 0) kind = stone ? (f == 0 || f == 1 ? TRIM : PLINTH) : -1;   // the floor between is the pad
+                else if (f < 0 || f > 1) kind = -1;
+                else if (hole) kind = f == 0 ? LIGHT : -1;
+                else if (stone) kind = ringEdge(u, h);
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
@@ -2074,8 +2102,9 @@ public final class LabyrinthLayout {
      */
     private void exitGate(String name, String on, int x, int y, int z, boolean opensNorthSouth, String exit) {
         Mat floor = ZonePalette.of(LabyrinthZone.at(x, z)).trim();
-        int ru = opensNorthSouth ? 2 : 5, rf = opensNorthSouth ? 5 : 2;   // half-sizes along x and z
-        add(x - ru, y - 1, z - rf, x + ru, y + 6, z + rf, (a, b, c) -> b == y ? floor : b == y - 1 ? Mat.BRICK : Mat.AIR);
+        // round 14: room for the ring (13 wide, 11 tall) and a walk round it: 17 across, 9 through, 13 up
+        int ru = opensNorthSouth ? 8 : 4, rf = opensNorthSouth ? 4 : 8;   // half-sizes along x and z
+        add(x - ru, y - 1, z - rf, x + ru, y + 12, z + rf, (a, b, c) -> b == y ? floor : b == y - 1 ? Mat.BRICK : Mat.AIR);
         warp(new Warp(name, x, y, z, 0, 0, 0, opensNorthSouth, on, exit));
     }
 

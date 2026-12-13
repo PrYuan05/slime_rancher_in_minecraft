@@ -403,7 +403,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     case LabyrinthLayout.Warp.CORBEL -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF)
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
                     default -> com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(light,
-                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(c[4], Math.min(c[5], 5)), axis);   // the crown is veil too
+                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(Math.max(-1, Math.min(1, c[4])), Math.max(1, Math.min(5, c[5]))), axis);   // every veil block draws the whole veil
                 };
                 chunk.setBlockState(pos.set(c[0], c[1], c[2]), st);
             }
