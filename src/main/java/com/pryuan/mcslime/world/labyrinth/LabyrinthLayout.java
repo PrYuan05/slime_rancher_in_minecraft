@@ -2031,20 +2031,22 @@ public final class LabyrinthLayout {
          * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
          */
         public java.util.List<int[]> gate() {
-            // #93 round 11 (coordinator, after SR2 014: a free-standing open ring, no box, no roof): two indigo pillars
-            // 2 wide and 6 tall (u = +-2, +-3) with the 3-wide door of light between them (3 x 5 over the 3 x 3 pad), a
-            // round head over the gap (an upside-down stair rounding each upper corner of the opening, a glowing keystone
-            // over its middle, stairs rounding the outer shoulders), on a 7 x 3 plinth of the zone's floor stone. One
-            // course thick: you see past it on both sides. INNER_POS faces +u (the stair's full side toward +u).
+            // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」,
+            // after SR2 014's background stone ring): a pure stone ring one block thick round an empty 3 x 5 doorway:
+            // 1-wide indigo pillars (u = +-2, h1..5), a semicircular head (stairs at the shoulders, upside-down stairs
+            // rounding the doorway's top corners, a stone keystone, a crown of stairs over it), and square feet (a stair
+            // either side at h1 on a 7 x 3 plinth of the zone's floor stone). The doorway (LIGHT) is a see-through veil
+            // that glows and sparkles; walking through it is what warps you. Everything beside and above is open.
             java.util.List<int[]> out = new ArrayList<>();
             for (int f = -1; f <= 1; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 7; h++) {
                 int a = Math.abs(u), kind = -1;
                 if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the pad is the floor between the pillars
                 else if (f != 0) kind = -1;
-                else if (a >= 2 && h <= 5) kind = TRIM;                        // the pillars
-                else if (a <= 1 && h <= 5) kind = LIGHT;                       // the door of light
-                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : KEY;
-                else if (h == 7) kind = a == 2 ? (u < 0 ? STEP_POS : STEP_NEG) : a <= 1 ? TRIM : -1;
+                else if (a == 3) kind = h == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;   // the feet
+                else if (a == 2) kind = h <= 5 ? TRIM : h == 6 ? (u < 0 ? STEP_POS : STEP_NEG) : -1;
+                else if (h <= 5) kind = LIGHT;                                 // the door of light
+                else if (h == 6) kind = a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : TRIM;
+                else kind = a == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : TRIM;     // h7, the crown
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }

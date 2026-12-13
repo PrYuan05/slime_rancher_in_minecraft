@@ -475,10 +475,13 @@ class LabyrinthLayoutTest {
             for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++)
                 assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "door of light fills 3 x 5 at " + u + "," + h);
             for (int u : new int[]{-3, -2, 2, 3}) {
-                for (int h = 1; h <= 6; h++) assertNotNull(kind.get(u + "," + h + ",0"), "pillar at " + u + "," + h);
+                for (int h = 1; h <= 5; h++) assertNotNull(kind.get((u / 3 * 3 == u ? u / 3 * 2 : u) + "," + h + ",0"), "pillar at " + u + "," + h);
                 for (int f = -1; f <= 1; f++) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at " + u + "," + f);
             }
-            assertEquals(LabyrinthLayout.Warp.KEY, kind.get("0,6,0"), "keystone over the door");
+            // round 12: hollow, one block of ring: open beside the pillars above the feet, and over the shoulders
+            for (int u : new int[]{-3, 3}) for (int h = 2; h <= 7; h++) assertNull(kind.get(u + "," + h + ",0"), "open beside the ring at " + u + "," + h);
+            for (int u : new int[]{-2, 2}) assertNull(kind.get(u + ",7,0"), "round shoulder at " + u);
+            assertEquals(LabyrinthLayout.Warp.TRIM, kind.get("0,6,0"), "a stone keystone over the doorway (a pure stone ring)");
             for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
         }
     }
