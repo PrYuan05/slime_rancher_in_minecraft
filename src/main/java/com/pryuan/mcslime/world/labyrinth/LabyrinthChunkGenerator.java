@@ -299,6 +299,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         Map<Mat, BlockState> lava = new EnumMap<>(Mat.class), water = new EnumMap<>(Mat.class), sky = new EnumMap<>(Mat.class),
                 dream = new EnumMap<>(Mat.class), terr = new EnumMap<>(Mat.class);
         bricks(lava, wine(), wine());
+        // #93 round 12 (user: 「熔岩區的整體色調照sr2走」): the Lava Depths' cave rock in SR2's warm light tones, pale peach
+        // with dusty-rose shades, until 材質 paints a warm SR2 soft rock (vanilla terracotta stands in)
+        lava.put(Mat.CAVE_ROCK, Blocks.DYED_TERRACOTTA.white().defaultBlockState());
+        lava.put(Mat.CAVE_ROCK_LIGHT, Blocks.DYED_TERRACOTTA.pink().defaultBlockState());
         bricks(water, indigo(), lilac());
         // the Waterworks' moss in its own violet, not green (#91 round 3)
         water.put(Mat.MOSS, McSlimeBlocks.LABYRINTH_LILAC_MOSS.get().defaultBlockState());

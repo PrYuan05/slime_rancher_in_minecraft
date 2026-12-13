@@ -2347,7 +2347,7 @@ public final class LabyrinthLayout {
         // round 10: every big cave gets one wide sheet from the roof as well (the wall stretches give 3-wide ones)
         if (cave) roofFalls(m, sc, keep, Mat.LAVA, Mat.FALL_LAVA, 1, 10);
         // the rock glows: shroomlight veins in the walls, more in the floor (SR2's lava zone is bright orange-pink)
-        glowWalls(m, sc, keep, Mat.SHROOMLIGHT, corridor ? 0.30 : 0.26, 0.035, 401);
+        glowWalls(m, sc, keep, Mat.SHROOMLIGHT, corridor ? 0.42 : 0.38, 0.06, 401);   // round 12: no dark corners
         // round 11 ("still mostly purple"): every face of cave rock within 3 of lava is warm stone (and glowing magma
         // right at it), and the cave roofs carry clusters of shroomlight
         for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) {
@@ -2372,7 +2372,7 @@ public final class LabyrinthLayout {
             if (fl == Integer.MIN_VALUE) continue;
             int r = fl + 6;
             while (r < m.y1() && sc.at(x, r, z) == null) r++;
-            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 3.0, z / 3.0, 427) > 0.68) put(x, r, z, Mat.SHROOMLIGHT);
+            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 3.0, z / 3.0, 427) > 0.58) put(x, r, z, Mat.SHROOMLIGHT);
         }
         int count = 0;
         for (int x = m.x0() + 2; x <= m.x1() - 2; x++) for (int z = m.z0() + 2; z <= m.z1() - 2; z++) {
@@ -2399,7 +2399,7 @@ public final class LabyrinthLayout {
             if (!nearWall(sc, x, y, z, 2) || lavaD <= 2) continue;
             double g = hash(x, 407, z);
             // crystal clusters every so often by the walls; ember plant beds (red roots, spike flowers, fungus) in clumps
-            if (g < 0.006 && count < (cave ? 8 : 4) && hash(x >> 3, 409, z >> 3) < 0.6) { crystals(sc, x, y, z, 411); count++; }
+            if (g < 0.004 && count < (cave ? 4 : 2) && hash(x >> 3, 409, z >> 3) < 0.6) { crystals(sc, x, y, z, 411); count++; }   // violet accents (SR2 048)
             else if (noise2(x / 4.0, z / 4.0, 413) > 0.68 && sc.at(x, y + 1, z) == null) {
                 double k = hash(x, 415, z);
                 put(x, y + 1, z, k < 0.45 ? Mat.EMBER_SHRUB : k < 0.8 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
