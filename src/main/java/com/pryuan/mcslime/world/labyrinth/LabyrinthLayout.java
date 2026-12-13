@@ -1887,14 +1887,16 @@ public final class LabyrinthLayout {
             }
             return 0;
         }
+        /** The lava river's surface, down in its gorge, relative to the walk. */
+        static final int RIVER_H = -7;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
             int u = f.u(x, z), v = f.v(x, z), h = y - FH;
             if (Math.abs(u) > 38 || Math.abs(v) > 38) return null;
             int fk = fall(u, v);
-            if (fk == 1 && h >= 1 && y < roof(u, v)) return Mat.FALL_LAVA;
-            if (fk == 1 && (h == 0 || h == -1)) return Mat.LAVA;   // it lands in the river (or a plunge pool of its own)
+            if (fk == 1 && h > RIVER_H && y < roof(u, v)) return Mat.FALL_LAVA;
+            if (fk == 1 && (h == RIVER_H || h == RIVER_H - 1)) return Mat.LAVA;   // it lands in the river down in its gorge
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
                 if (y == src) return Mat.LAVA;
@@ -1903,19 +1905,30 @@ public final class LabyrinthLayout {
             double rr = radius(u, v, x, z);
             double rv = river(u, v);
             double rw = riverHalf(u, x, z);
-            boolean riverHere = Math.abs(rv) < rw && rr < 1;
-            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < rw + 1 && rr < 1;
             boolean lv = level(u, v);
-            int fl = FH + (rr > 0.8 && !lv ? (int) Math.round((rr - 0.8) * 15) : 0);
-            if (riverHere || bridge) fl = FH;
+            // the ground in levels (SR2 footage review P0, layered terrain): the river runs in a gorge (RIVER_H), a
+            // ledge (-4) steps down to it on each side, the walk (0), and a raised shelf (+4) round the cave's rim
+            double ledgeW = rw + 3 + 0.8 * (noise2(x / 3.0, z / 3.0, seed + 13) - 0.5);
+            boolean riverHere = Math.abs(rv) < rw && rr < 1 && !lv;
+            int off = riverHere ? RIVER_H : !lv && rr < 1 && Math.abs(rv) < ledgeW ? -4
+                    : !lv && rr > 0.86 + 0.03 * noise2(x / 4.0, z / 4.0, seed + 14) ? 4 : 0;
+            // the stone bridge on the way to the north vault (an arched belly over the gorge) and a broken one upstream
+            boolean bridge = Math.abs(u) <= 3 && Math.abs(rv) < ledgeW + 1 && rr < 1;
+            boolean broken = u >= -14 && u <= -11 && rr < 1 && Math.abs(rv) < ledgeW + 1
+                    && Math.abs(rv) > rw - 1.0 - 2.0 * hash(u, 17, (int) Math.round(rv));
+            int belly = -1 - (int) Math.round(7 * Math.pow(Math.min(1, Math.abs(rv) / (ledgeW + 1)), 3));
+            int fl = FH + off;
             int cl = FH + 5 + (int) Math.round(17 * Math.sqrt(Math.max(0, 1 - rr * rr)) + 2 * noise2(x / 4.0, z / 4.0, seed + 1));
             if (rr < 1 && y > fl - (riverHere ? 1 : 0) && y < cl) {
-                if (bridge) {
-                    if (h == 0) return Math.abs(u) == 3 ? p.trim() : p.wall();
-                    if (h == 1 && Math.abs(u) == 3 && hash(x, y, z) > 0.25) return p.trim();
+                if (bridge || broken) {
+                    if (h == 0) return Math.abs(u) == 3 || u == -14 || u == -11 ? p.trim() : p.wall();
+                    if (h == 1 && (Math.abs(u) == 3 || u == -14 || u == -11) && hash(x, y, z) > 0.25) return p.trim();
+                    if (h < 0 && h >= belly) return p.wall();
                 }
-                // the lava lies flush with the cave floor, so it reads as a broad glowing band from any angle
-                if (riverHere && h == 0) return bridge ? p.wall() : Mat.LAVA;
+                if (riverHere && h == RIVER_H) return Mat.LAVA;
+                // a ruin wall leaning into the gorge's south cliff, a window in it
+                if (u >= 6 && u <= 13 && h >= RIVER_H && h <= 3 && Math.abs(rv + rw + 2.2 + 0.4 * (h + 2)) < 0.7
+                        && !((u == 9 || u == 10) && h >= -3 && h <= -1)) return h == 3 || u == 6 || u == 13 ? Mat.BRICK : Mat.PALE;
                 // broken columns
                 for (int[] c : columns) {
                     double d = Math.hypot(u - c[0], v - c[1]);
@@ -1929,17 +1942,18 @@ public final class LabyrinthLayout {
                     double d = Math.sqrt(u * u + (h - 8) * (h - 8));
                     if (h >= 8 && d >= 3.5 && d < 5.4 && u >= 0) return p.trim();
                 }
-                if (rr < 0.85 && stalactite(x, y, z, fl, cl) && !bridge) return ROCK_SOLID;
+                if (rr < 0.85 && stalactite(x, y, z, fl, cl) && !bridge && !broken) return ROCK_SOLID;
                 if (y == fl + 1 && !riverHere && !lv && rr > 0.55 && rr < 0.95 && hash(x, 11, z) < 0.025) return ROCK_SOLID;   // rubble
-                Mat g = riverHere || bridge ? null : caveLight(x, y, z, fl, cl, 0.02);
+                Mat g = riverHere || bridge || broken ? null : caveLight(x, y, z, fl, cl, 0.02);
                 return g != null ? g : Mat.AIR;
             }
-            if (riverHere && h == -1) return Mat.LAVA;
+            if (riverHere && h == RIVER_H - 1) return Mat.LAVA;
             // the shell seen from outside: underneath, a keel drawn in in steps
             double shell0 = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
             double shell = shell0;
             int bottom = Math.max(KEEL_MIN_Y - FH, -6 - 3 * (int) Math.floor(Math.max(0, shell0 - rr) * 22 / 2.2)
                     - (int) Math.round(2 * noise2(x / 5.0 + 9, z / 5.0, seed + 5)));
+            bottom = Math.min(bottom, Math.min(0, off) - 3);                     // always rock under the gorge
             // its top: rounded shoulders in steps of 3 over the cave's roof, not a flat lid on sheer sides
             int topH = Math.min(26 + (int) (2 * noise2(x / 5.0, z / 5.0, seed + 3)),
                     7 + 3 * (int) Math.floor(20 * Math.sqrt(Math.max(0, 1 - Math.pow(rr / (shell0 + 0.06), 2))) / 3.0)

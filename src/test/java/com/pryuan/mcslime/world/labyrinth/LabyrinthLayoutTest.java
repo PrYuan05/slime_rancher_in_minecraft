@@ -269,9 +269,15 @@ class LabyrinthLayoutTest {
         assertTrue(rock > 20_000, "the Lava Depths should be a rock cave: " + rock);
         assertTrue(n.getOrDefault(Mat.LAVA, 0) > 150, "a lava river through the cave: " + n.getOrDefault(Mat.LAVA, 0));
         for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock: " + black);
-        // the bridge to the north vault crosses the river at x 297-303
+        // the bridge to the north vault crosses the river at x 297-303; since the layered-terrain rework the river runs
+        // in a gorge, so the lava lies some way under the deck
         int deck = 0;
-        for (int x = 298; x <= 302; x++) for (int z = 0; z <= 20; z++) if (s.at(x, LabyrinthZone.LAVA.floor, z) == Mat.PALE && s.at(x, LabyrinthZone.LAVA.floor - 1, z) == Mat.LAVA) deck++;
+        for (int x = 298; x <= 302; x++) for (int z = 0; z <= 20; z++) {
+            if (s.at(x, LabyrinthZone.LAVA.floor, z) != Mat.PALE) continue;
+            boolean over = false;
+            for (int d = 1; d <= 10 && !over; d++) over = s.at(x, LabyrinthZone.LAVA.floor - d, z) == Mat.LAVA;
+            if (over) deck++;
+        }
         assertTrue(deck >= 10, "a stone bridge over the lava river: " + deck);
         // the two tunnels are rock, not masonry, away from their ends and doors
         int pale = 0, tunnelRock = 0;
