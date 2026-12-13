@@ -45,7 +45,13 @@ public class LabyrinthWindmillRenderer implements BlockEntityRenderer<LabyrinthW
     @Override
     public AABB getRenderBoundingBox(LabyrinthWindmillHubBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p).inflate(3.0);
+        return new AABB(p).inflate(4.0);   // the rotor disc (tip radius 2.9 blocks) in any facing, with margin
+    }
+
+    /** The windmills stand on the Sky's far arcades, 150-350 blocks from where players watch them turn. */
+    @Override
+    public int getViewDistance() {
+        return 384;
     }
 
     @Override
