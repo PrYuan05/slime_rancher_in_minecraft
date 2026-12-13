@@ -469,7 +469,7 @@ class LabyrinthLayoutTest {
             for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) for (int y = m.y0(); y <= m.y1(); y++) {
                 Mat mat = s.at(x, y, z);
                 if (mat == null) continue;
-                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT) {
+                if (mat == Mat.PALE || mat == Mat.BRICK || mat == Mat.PAVE || mat == Mat.PAVE_ALT || mat == Mat.CAVE_ROCK || mat == Mat.CAVE_ROCK_LIGHT) {
                     // exposed stone faces only, as the eye sees them
                     if (s.at(x, y + 1, z) == null) stone.merge(m.zone(), 1, Integer::sum);
                     continue;
@@ -848,8 +848,20 @@ class LabyrinthLayoutTest {
                 assertTrue(st[3] >= 1, e.getKey() + " has no grass patch");
                 // round 7: a grass patch at least every 30 blocks along a long path, gates included (st[0] counts both sides)
                 assertTrue(st[3] * 30 >= st[0] / 2, e.getKey() + " has only " + st[3] + " grass patches");
+                // round 9: small teal-green moss inlays in the paving's edges and joints, about one every 5 blocks
+                int inlays = layout.pathInlays.get(e.getKey())[0];
+                assertTrue(inlays * 5 >= st[0] / 2, e.getKey() + " has only " + inlays + " moss inlays");
             }
         }
+        // round 9: the Sky's decks are grey-blue paving, not the cream (PALE) of its walls
+        LabyrinthLayout.Sampler ps = new LabyrinthLayout.Sampler(layout);
+        int pave = 0, pale = 0;
+        for (int u = 20; u < 140; u++) for (int v = -3; v <= 3; v++) {
+            Mat m = ps.at(24 + u, 80, 20 + v);
+            if (m == Mat.PAVE || m == Mat.PAVE_ALT) pave++;
+            else if (m == Mat.PALE) pale++;
+        }
+        assertTrue(pave > 400 && pale == 0, "bridge 3's deck is paving: " + pave + " paving, " + pale + " cream");
     }
 
     // ------------------------------------------------------------------ preview

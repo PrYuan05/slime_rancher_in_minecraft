@@ -139,6 +139,8 @@ public final class LabyrinthLayout {
         PATH_STONE, PATH_CAP,
         // round 8: the paths' boulders as rounded clusters of stone and mossy cobble, its slabs and stairs at their edges
         BOULDER_STONE, BOULDER_SLAB, BOULDER_STAIR_N, BOULDER_STAIR_E, BOULDER_STAIR_S, BOULDER_STAIR_W,
+        // round 9: the Sky's decks in grey-blue paving (two tones), teal sprouts and roots in its edges and joints
+        PAVE, PAVE_ALT, TEAL_SPROUT, TEAL_ROOTS,
         // L3: Dream Land's wisteria hanging under its tree crowns (TOP is the strand's first piece, under the crown),
         // the Waterworks' 3x3 giant lily pad (GLILY_n is part n: row * 3 + column, rows run south), the Lava Depths'
         // potted lava plant and the Terrarium's display cases
@@ -815,7 +817,7 @@ public final class LabyrinthLayout {
             if (av <= 3) {
                 if (y == H) {
                     if (st) return stair(false, up, false);
-                    if (v == 0) return p.trim();
+                    if (v == 0) return p.inlay();
                     return Math.floorMod(u, 8) == 0 ? p.inlay() : p.floor();
                 }
                 if (y == H - 1) return Mat.BRICK;
@@ -2258,6 +2260,7 @@ public final class LabyrinthLayout {
                 foot[si][u] = wall[si][u] && dressable(sc, run, u, 3 * (si == 0 ? -1 : 1));
             }
             int[] st = pathStats.computeIfAbsent(run.name(), k -> new int[4]);
+            int[] st2 = pathInlays.computeIfAbsent(run.name(), k -> new int[1]);
             for (int si = 0; si < 2; si++) for (int u = 1; u < len; u++) {
                 int x = f.x(u, 0), z = f.z(u, 0);
                 if (x < WALL_W + 8 || x > WALL_E - 8 || z < WALL_N + 8 || z > WALL_S - 8) continue;
@@ -2309,6 +2312,35 @@ public final class LabyrinthLayout {
                 if (iv > 0.4 || h > top - 1) return null;
                 int drop = 2 + (int) (hash(u, 42, seed + si) * 6);
                 return h >= -2 - drop + (iv < 0.15 ? -3 : 0) ? vine(f.alongV(v < 0 ? 1 : -1)) : null;
+            });
+            // round 9: small teal-green inlays (SR2 92) - moss let into the paving along its edges, in short runs where
+            // no wall-foot strip already is, and in the slab joints, each with a sprout, a root or a tuft over it
+            // (decided up front: the sampler must not be asked from inside a piece)
+            boolean[][] inl = new boolean[len + 1][7];
+            for (int uu = 1; uu < len; uu++) for (int v = -3; v <= 3; v++) {
+                int av = Math.abs(v), si = v < 0 ? 0 : 1;
+                boolean green;
+                if (av == 3) {
+                    if (foot[si][uu] && hash(uu, 60, seed + si) <= 0.4) continue;   // the wall's foot strip is there
+                    int cell = Math.floorDiv(uu, 3);
+                    green = hash(cell, 70, seed + si) < 0.4 && Math.floorMod(uu, 3) < (hash(cell, 71, seed + si) < 0.5 ? 1 : 2);
+                } else {
+                    double q = hash(uu, 72, v * 17 + seed);
+                    green = Math.floorMod(uu, 8) == 0 ? q < 0.18 : q < 0.035;
+                }
+                if (!green || !dressable(sc, run, uu, v)) continue;
+                inl[uu][v + 3] = true;
+                int H = runFloor(uu, len, run.f0(), run.f1());
+                dropOverlay(f.x(uu, v), f.z(uu, v), H + 1, H + 1);
+                st2[0]++;
+            }
+            local(f, 1, len - 1, -3, 3, Math.min(run.f0(), run.f1()), Math.max(run.f0(), run.f1()) + 1, (uu, v, y) -> {
+                if (uu < 1 || uu >= len || Math.abs(v) > 3 || !inl[uu][v + 3]) return null;
+                int H = runFloor(uu, len, run.f0(), run.f1());
+                if (y == H) return Mat.MOSS;
+                if (y != H + 1) return null;
+                double r = hash(uu, 73, v * 13 + seed);
+                return r < 0.35 ? Mat.TEAL_SPROUT : r < 0.5 ? Mat.TEAL_ROOTS : r < 0.75 ? Mat.SHORT_GRASS : r < 0.88 ? Mat.FERN : null;
             });
             // grass patches inset into the paving
             int u = 6 + (int) (hash(seed, 43, 0) * 8);
@@ -2367,6 +2399,9 @@ public final class LabyrinthLayout {
     /** Round 7: where the Sky paths' grass patches (0) and mossy boulders (1) went, {kind, x, deck y, z}. */
     final List<int[]> pathDress = new ArrayList<>();
 
+    /** Round 9: per Sky bridge, {moss inlays let into its paving}. */
+    final Map<String, int[]> pathInlays = new java.util.TreeMap<>();
+
     /** Per Sky bridge: {deck columns inside the ring wall (both sides), of them walled, boulders, grass patches}. */
     final Map<String, int[]> pathStats = new java.util.TreeMap<>();
 
@@ -2395,13 +2430,13 @@ public final class LabyrinthLayout {
         if (Math.abs(v) == 4) {
             if (sc.at(x, H + 1, z) != Mat.PSLAB) return false;
         } else {
-            if (floor != Mat.PALE && floor != Mat.BRICK) return false;
+            if (floor != Mat.PALE && floor != Mat.BRICK && floor != Mat.PAVE && floor != Mat.PAVE_ALT) return false;
             if (!airOrPlant(sc.at(x, H + 1, z))) return false;
         }
         return airOrPlant(sc.at(x, H + 2, z)) && airOrPlant(sc.at(x, H + 3, z));
     }
 
-    private static boolean airOrPlant(Mat m) { return m == null || m.plant() || m == Mat.SHORT_GRASS || m == Mat.FERN || m == Mat.MOSS_CARPET || m == Mat.PETALS; }
+    private static boolean airOrPlant(Mat m) { return m == null || m.plant() || m == Mat.SHORT_GRASS || m == Mat.FERN || m == Mat.MOSS_CARPET || m == Mat.PETALS || m == Mat.TEAL_SPROUT || m == Mat.TEAL_ROOTS; }
 
     /** Drops the vegetation pass's plants in column (x, z) from y0 to y1 (a wall or patch now stands there). */
     private void dropOverlay(int x, int z, int y0, int y1) {

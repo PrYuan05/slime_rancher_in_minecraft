@@ -37,7 +37,10 @@ public record ZonePalette(Mat wall, Mat wallBack, Mat trim, Mat band, Mat floor,
      */
     public static ZonePalette of(LabyrinthZone z) {
         return switch (z) {
-            case SKY -> zone(Mat.LIGHT_WARM, Mat.MOSS, Mat.MOSS, Mat.SHORT_GRASS, Mat.LEAVES, Mat.WATER);
+            // round 9 (L6): the Sky's decks, plaza paths and landings in grey-blue paving, a second tone in its joints;
+            // walls, trims, undersides and gates stay cream
+            case SKY -> new ZonePalette(MAIN, MAIN, SECOND, SECOND, Mat.PAVE, Mat.PAVE_ALT, Mat.PAVE_ALT, Mat.LIGHT_WARM,
+                    Mat.MOSS, Mat.MOSS, Mat.SHORT_GRASS, Mat.LEAVES, Mat.WATER);
             case CORE -> zone(Mat.SEA_LANTERN, MAIN, MAIN, null, null, Mat.WATER);
             case LAVA -> zone(Mat.LIGHT_WARM, SECOND, SECOND, null, null, Mat.LAVA);
             case WATER -> zone(Mat.SEA_LANTERN, Mat.MOSS, Mat.MOSS, Mat.FERN, null, Mat.WATER);

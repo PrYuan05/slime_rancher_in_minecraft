@@ -214,6 +214,11 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.BOULDER_STAIR_E, bstair.setValue(StairBlock.FACING, Direction.EAST));
         m.put(Mat.BOULDER_STAIR_S, bstair.setValue(StairBlock.FACING, Direction.SOUTH));
         m.put(Mat.BOULDER_STAIR_W, bstair.setValue(StairBlock.FACING, Direction.WEST));
+        // round 9: the Sky's grey-blue paving (placeholder until the 材質 session's paving block lands) and its teal tufts
+        m.put(Mat.PAVE, Blocks.POLISHED_ANDESITE.defaultBlockState());
+        m.put(Mat.PAVE_ALT, Blocks.ANDESITE.defaultBlockState());
+        m.put(Mat.TEAL_SPROUT, Blocks.NETHER_SPROUTS.defaultBlockState());
+        m.put(Mat.TEAL_ROOTS, Blocks.WARPED_ROOTS.defaultBlockState());
         // round 6: the curved arch stones, by part and facing
         BlockState arch = McSlimeBlocks.LABYRINTH_SKY_ARCH.get().defaultBlockState();
         Direction[] faces = {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
