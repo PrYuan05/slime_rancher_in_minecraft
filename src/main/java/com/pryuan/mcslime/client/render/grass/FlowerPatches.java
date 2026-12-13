@@ -362,11 +362,12 @@ final class FlowerPatches {
         boolean tall = unit(c, 0) < 0.6F;
         float[] hs = tall ? new float[]{0.44F, 0.44F, 0.56F, 0.63F, 0.81F, 0.88F, 0.94F} : new float[]{0.38F, 0.44F, 0.50F, 0.63F, 0.69F};
         // user: 增加一點隨機性 - each clump has its own count (+-1), spread, size and lean, and each tendril its own
-        int n = Math.max(3, hs.length - 1 + (int) (unit(c, 5) * 3.0F));
+        // user: 再密一點 間隔小一點 - about twice the sprite's count (its two crossed planes read as twice as many)
+        int n = hs.length * 2 - 1 + (int) (unit(c, 5) * 4.0F);
         float size = 0.82F + 0.30F * unit(c, 6);                    // the whole clump a little smaller or larger
-        float spread = 0.20F + 0.14F * unit(c, 7);                  // tight or loose
+        float spread = 0.15F + 0.10F * unit(c, 7);                  // tight or a little looser
         float splay = 0.6F + 0.9F * unit(c, 8);                     // some clumps upright, some fanned out
-        int inward = tall ? 2 : 1;                                   // 材質: 2 of 7 tall, 1 of 5 short hook back in
+        int inward = Math.round(n * (tall ? 2.0F / 7.0F : 1.0F / 5.0F));   // 材質: 2 of 7 tall, 1 of 5 short hook back in
         float cx = 0.5F + (unit(c, 1) - 0.5F) * 0.28F, cz = 0.5F + (unit(c, 2) - 0.5F) * 0.28F;
         float turn = unit(c, 3) * (float) (Math.PI * 2.0);
         int first = (int) (unit(c, 4) * n);
@@ -377,7 +378,7 @@ final class FlowerPatches {
             float bx = cx + (float) Math.cos(ang) * rr, bz = cz + (float) Math.sin(ang) * rr;
             float h0 = hs[(i * 3 + first) % hs.length] * size * (0.82F + 0.34F * unit(h, 0));
             float yaw = ang + (unit(h, 1) - 0.5F) * 1.1F;
-            float lean = (0.03F + 0.15F * (rr / 0.30F) * unit(h, 2) + 0.04F * unit(h, 7)) * splay;
+            float lean = (0.03F + 0.15F * (rr / 0.25F) * unit(h, 2) + 0.04F * unit(h, 7)) * splay;
             s.plant(Math.max(0.04F, Math.min(0.96F, bx)), Math.max(0.04F, Math.min(0.96F, bz)), 0.86F + 0.24F * unit(h, 3), unit(h, 4), yaw);
             s.tendril(0xD14345, h0, 7 + (int) (unit(h, 8) * 3.0F), yaw, lean);
             // the crook: a thin hook at the tip, a shade darker, its size and droop random; `inward` of them hook back
