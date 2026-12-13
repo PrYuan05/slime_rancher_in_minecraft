@@ -236,9 +236,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
         // even in shade; lighter caps and bands)
-        m.put(Mat.SLATE_PILLAR, Blocks.CLAY.defaultBlockState());   // light blue-grey; terracotta read near-black in shade
-        m.put(Mat.SLATE_TEAL, Blocks.PACKED_ICE.defaultBlockState());   // pale blue shafts; terracotta read near-black
-        m.put(Mat.SLATE_CAP, Blocks.POLISHED_ANDESITE.defaultBlockState());
+        // the cloud sea's pillars in one stone (user: 石柱分兩色太奇怪): shaft, bands and capital all the Sky's
+        // grey-blue brick (#100), the capital and the bands told apart by their shape, not by a second colour
+        BlockState pillarStone = McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState();
+        m.put(Mat.SLATE_PILLAR, pillarStone);
+        m.put(Mat.SLATE_TEAL, pillarStone);
+        m.put(Mat.SLATE_CAP, pillarStone);
         m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
         m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
@@ -287,8 +290,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.WARM_STONE, McSlimeBlocks.EMBER_CLAY_ORANGE.get().defaultBlockState());
         m.put(Mat.WARM_STONE_Y, McSlimeBlocks.EMBER_CLAY_YELLOW.get().defaultBlockState());
         // round 10: the ember plants are cross plants, not the leafy cube (it read as debris in the caves)
-        m.put(Mat.EMBER_SHRUB, Blocks.CRIMSON_ROOTS.defaultBlockState());
-        m.put(Mat.EMBER_FUNGUS, Blocks.CRIMSON_FUNGUS.defaultBlockState());
+        m.put(Mat.EMBER_SHRUB, McSlimeBlocks.LABYRINTH_RUBY_GRASS.get().defaultBlockState());     // was vanilla crimson_roots
+        m.put(Mat.EMBER_FUNGUS, McSlimeBlocks.LABYRINTH_EMBER_FUNGUS.get().defaultBlockState());   // was vanilla crimson_fungus
         m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
         m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
@@ -612,6 +615,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                         maps[i] = new EnumMap<>(Mat.class);
                         bricks(maps[i], f, f);
                         skyWalls(maps[i], f);
+                        // the cloud-sea pillars (one stone, 石柱分兩色太奇怪) climb the same gradient as the walls
+                        for (Mat p : new Mat[]{Mat.SLATE_PILLAR, Mat.SLATE_TEAL, Mat.SLATE_CAP}) maps[i].put(p, f.brick().defaultBlockState());
                     }
                     skyTones = maps;
                 }
