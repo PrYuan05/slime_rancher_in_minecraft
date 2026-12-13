@@ -1430,7 +1430,10 @@ public final class LabyrinthLayout {
         add(cx - R - 3, F - (int) (D * 1.3) - 2, cz - R - 3, cx + R + 3, F + 9, cz + R + 3, (x, y, z) -> {
             int du = x - cx, dv = z - cz, h = y - F;
             double rr = Math.sqrt(du * du + dv * dv);
-            double path = pathDist(x, z, cx, cz, entries);
+            double path = dream ? dreamPath(x, z, cx, cz, entries) : pathDist(x, z, cx, cz, entries);
+            // Dream Land's rim (layered terrain): half of it a raised curved planter behind a colonnade, the other half a
+            // pierced balustrade looking out over the cloud sea
+            boolean planterSide = dream && angle(du, dv) < 180;
             boolean nearBloom = B != null && x >= B[0] - 2 && x <= B[0] + 3 && z >= B[1] - 2 && z <= B[1] + 3;
             boolean inPond = P != null && Math.hypot(x - P[0], z - P[1]) < 2.6 + 0.9 * noise2(x / 2.0, z / 2.0, 61);
             // ground height above F off the paths: the terrace, broken masonry, low mounds
@@ -1442,6 +1445,12 @@ public final class LabyrinthLayout {
             } else if (free && hash(x >> 2, 71, z >> 2) < 0.07 && hash(x, 72, z) < 0.6) {
                 g = 1 + (hash(x, 73, z) < 0.35 ? 1 : 0);   // broken masonry blocks
                 gTop = hash(x, 74, z) < 0.5 ? p.wall() : p.trim();
+            } else if (planterSide && rr >= R - 4.5 && rr < R - 2.5 && path > 3.5) {
+                g = 2;                                          // the curved planter's bed
+            } else if (free && dream) {
+                // gentle flower mounds up to 4 high that the paths wind over and between
+                double n = noise2(x / 9.0, z / 9.0, 51 + R);
+                g = Math.max(0, Math.min(4, (int) Math.round((n - 0.46) * 9)));
             } else if (free) {
                 double n = noise2(x / 8.0, z / 8.0, 51 + R);
                 g = n > 0.8 ? 2 : n > 0.64 ? 1 : 0;
@@ -1449,6 +1458,7 @@ public final class LabyrinthLayout {
             if (h > 0) {
                 if (rr > R - 1) return null;
                 if (h <= g) {
+                    if (planterSide && g == 2 && rr < R - 3.9 && rr >= R - 4.5) return h == g ? p.band() : p.trim();   // its retaining curb
                     if (h == g) return gTop;
                     if (g == LEDGE_TOP && h == 1) return p.trim();
                     return dream && gTop == p.ground() && h >= g - 2 ? Mat.SOIL : p.wall();
@@ -1457,6 +1467,17 @@ public final class LabyrinthLayout {
                 if (inPond) return null;
                 int hg = h - g;   // height above this column's ground
                 double a = angle(du, dv);
+                if (dream && !planterSide && rr >= R - 2 && path > 3.5) {
+                    // a low curb with balusters standing on it (every other block), so nothing hangs over a gap
+                    if (h == 1) return p.band();
+                    if (h == 2) return ((x + z) & 1) == 0 ? p.trim() : null;
+                }
+                if (planterSide && rr >= R - 6.2 && rr < R - 4.8 && path > 5) {
+                    double cs = nearestSlot(a, 6, 12);
+                    if (lateral(rr, a, cs) < 0.8 && h <= 6) return h == 1 || h == 6 ? p.band() : p.trim();
+                    if (h == 7) return p.band();
+                    if (h < 7) return null;
+                }
                 double slot = nearestSlot(a, 15, 30);
                 if (rr >= R - 6.5 && rr < R - 4.5 && lateral(rr, a, slot) < 1.0) {
                     double sx = cx + (R - 5.5) * Math.cos(Math.toRadians(slot)), sz = cz + (R - 5.5) * Math.sin(Math.toRadians(slot));
@@ -1511,6 +1532,43 @@ public final class LabyrinthLayout {
         anchor(name, anchorsAt[0][0], F, anchorsAt[0][1], 7);
         anchor(name, anchorsAt[1][0], F, anchorsAt[1][1], 7);
         anchor(name, anchorsAt[2][0], F, anchorsAt[2][1], 7);
+    }
+
+    /**
+     * Distance to Dream Land's paths, which wind: the point is swayed sideways by up to 3.5 before measuring, less so
+     * near the island's centre and its entries, so the paths still meet the bridges and the middle straight.
+     */
+    private static double dreamPath(int x, int z, int cx, int cz, int[][] entries) {
+        double toEnd = Math.hypot(x - cx, z - cz);
+        for (int[] e : entries) toEnd = Math.min(toEnd, Math.hypot(x - e[0], z - e[1]));
+        double amp = 3.5 * smooth01((toEnd - 6) / 10.0);
+        double wx = x + amp * Math.sin(z / 7.0 + 1.3), wz = z + amp * Math.sin(x / 7.0 + 0.4);
+        return pathDist((int) Math.round(wx), (int) Math.round(wz), cx, cz, entries);
+    }
+
+    /**
+     * Dream Land's great amethyst basin (layered terrain): sunk 6 into the central island, ringed by curved steps one
+     * high, an amethyst floor with crystals growing out of it.
+     */
+    private void dreamBasin(int cx, int cz, int R, int F, int[][] entries) {
+        int[] b = null;
+        for (double f : new double[]{0.42, 0.5, 0.34, 0.58, 0.26}) {
+            for (double c : new double[]{2, 0.5}) { b = islandSpot(cx, cz, R, entries, R * f, 8, c, 97); if (b != null) break; }
+            if (b != null) break;
+        }
+        if (b == null) throw new IllegalStateException("no room for Dream Land's amethyst basin");
+        final int bx = b[0], bz = b[1];
+        islandKeep.add(new int[]{bx, bz, 9});
+        ZonePalette p = ZonePalette.of(LabyrinthZone.DREAM);
+        add(bx - 9, F - 9, bz - 9, bx + 9, F + 10, bz + 9, (x, y, z) -> {
+            double r = Math.hypot(x - bx, z - bz) + 0.5 * (noise2(x / 3.0, z / 3.0, 99) - 0.5);
+            if (r >= 7.8) return null;
+            int h = y - F, top = r < 3 ? -6 : Math.min(0, -6 + (int) ((r - 3) / 0.8));
+            if (h > top) return h == top + 1 && r < 3 && hash(x, y, z) < 0.35 ? Mat.AMETHYST_CLUSTER : Mat.AIR;
+            if (h == top) return r < 3 ? Mat.AMETHYST : top == 0 ? null : Math.floorMod((int) Math.round((r - 3) / 0.8), 2) == 0 ? p.trim() : p.band();
+            if (h >= top - 2) return r < 3 ? Mat.AMETHYST : p.wall();
+            return null;
+        });
     }
 
     /** Whether the tree or shrub of the {@code cell}-wide grid cell holding (du, dv) stands clear of the pond and terrace. */
@@ -2055,6 +2113,7 @@ public final class LabyrinthLayout {
         islandKeep.add(new int[]{-306, -236, 3});
         islandKeep.add(new int[]{-396, 24, 3});
         island("dream_central", D, -240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
+        dreamBasin(-240, 10, 40, F, new int[][]{{-201, 20}, {-270, -17}, {-275, 30}});
         pod(-234, F + 1, 4, Dir.EAST);
         // north sub-zone
         Frame bn = new Frame(-270, -13, Dir.NORTH);
