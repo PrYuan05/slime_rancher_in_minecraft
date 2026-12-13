@@ -6514,7 +6514,7 @@ public final class StageCaptureHelper {
     private static final int M4_STEP = 380;
     // Grey Labyrinth L1 skeleton, MCSLIME_CAPTURE_STAGE=labyrinth_l1 (same driver; MCSLIME_M4_SHOTS picks a subset)
     private static final double[][] L1_SHOTS = {
-            {300.5, 75, 249.5, 180, 12}, {-139.5, 83, 459.5, 180, 12}, {300.5, 74, 150.5, 180, 4}, {-139.5, 81, 380.5, 180, 4},
+            {300.5, 75, 243.5, 180, 12}, {-139.5, 83, 453.5, 180, 12}, {300.5, 74, 150.5, 180, 4}, {-139.5, 81, 380.5, 180, 4},
             {312.5, 68, 32.5, 135, 15}, {-124.5, 82, 281.5, 135, 16}, {100.5, 86, 20.5, -90, 6}, {45.5, 112, 65.5, 135, 30},
             {0.5, 104, -24.5, 180, 24}, {0.5, 64, -200.5, 180, 10}, {-195.5, 118, 55.5, 135, 26}, {-255.5, 128, -185.5, 135, 26},
             {-345.5, 122, 75.5, 135, 26}, {150.5, 85, -68.5, 180, 10}, {245.5, 118, -150.5, 135, 26}, {205.5, 91, -190.5, 90, 6},
@@ -6535,6 +6535,25 @@ public final class StageCaptureHelper {
             "lava_depths_entry", "lava_depths_great_cave", "lava_depths_river_bridge", "lava_depths_statue_door", "lava_depths_sky_exit"};
 
     /** A camera at (x, y, z) looking at (tx, ty, tz): {x, y, z, yaw, pitch}. */
+    /** The direction (unit x, z) within 90 degrees of {@code want} with the longest clear view at eye height (cap 24). */
+    private static double[] clearLook(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler s, double ex, double ey, double ez, double want) {
+        double best = want; int bestD = -1;
+        for (int k = 0; k <= 8; k++) {
+            double a = want + (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * Math.PI / 8;
+            int d = 0;
+            while (d < 24) {
+                double x = ex + Math.cos(a) * (d + 0.5), z = ez + Math.sin(a) * (d + 0.5);
+                var m = s.at((int) Math.floor(x), (int) Math.floor(ey), (int) Math.floor(z));
+                var m2 = s.at((int) Math.floor(x), (int) Math.floor(ey + 0.6), (int) Math.floor(z));   // a canopy at the lens's top
+                if (m != null && !m.passable() || m2 != null && !m2.passable()) break;
+                d++;
+            }
+            if (d > bestD + (k == 0 ? 0 : 3)) { bestD = d; best = a; }   // the intended look unless another sees much further
+            if (k == 0 && d >= 14) break;
+        }
+        return new double[]{Math.cos(best), Math.sin(best)};
+    }
+
     private static double[] lookAt(double x, double y, double z, double tx, double ty, double tz) {
         double dx = tx - x, dy = ty - y, dz = tz - z;
         return new double[]{x, y, z, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))};
@@ -6620,6 +6639,114 @@ public final class StageCaptureHelper {
             shots.add(lookAt(w.x() + 5.5, w.y() + 5, w.z() + 4.5, w.x() + 0.5, w.y() + 1, w.z() + 0.5));
             names.add("r3_warp_portal_" + w.name());
         }
+        // round 5 (58 on): each portal's brick gate face-on from 11 blocks out, then the Waterworks gate with a player
+        // figure (a mannequin, summoned for the shot) beside its door for scale
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water") && !w.name().startsWith("sky")) continue;
+            // the Sky Plaza's two gates face each other 10 apart: shoot each from the plaza between them, a little to the side
+            double ox = w.opensNorthSouth() ? 0 : -Math.signum(w.x()) * 8, oz = w.opensNorthSouth() ? 11 : 4;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 4.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4.4, w.z() + 0.5));
+            names.add("r5_warp_gate_" + w.name());
+        }
+        for (var w : lay.warps()) {
+            if (!w.name().startsWith("water")) continue;
+            double ox = w.opensNorthSouth() ? 6 : 8, oz = w.opensNorthSouth() ? 8 : 6;
+            shots.add(lookAt(w.x() + 0.5 + ox, w.y() + 3.5, w.z() + 0.5 + oz, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
+            names.add("r5_warp_gate_scale_" + w.name());
+        }
+        // #93 round 7 (62 on): each gate's island, hall or landing seen whole from fixed cameras (the same before and after
+        // the gates moved to the middle), then every gate front-on and at an angle
+        int dF = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.DREAM.floor;
+        double[][] isl = {{0, 80, 20, 30, 38}, {-165, dF, 20, 14, 17}, {-10, 79, 175, 7.5, 9}, {-300, 100, -230, 36, 40}, {-390, 96, 30, 34, 38}};
+        String[] islN = {"sky_plaza", "dream_gate_landing", "water_gatehouse", "dream_north", "dream_west"};
+        for (int k = 0; k < isl.length; k++) {
+            double[] c = isl[k];
+            shots.add(lookAt(c[0] + 0.5 + c[3], c[1] + c[4], c[2] + 0.5 + c[3], c[0] + 0.5, c[1] + 1, c[2] + 0.5));
+            names.add("r7_island_" + islN[k]);
+        }
+        for (var w : lay.warps()) {
+            // the Sky pair: from outside, not through the other; the arrival caves' return gates from the arrival side
+            // (their backs are close to the cave wall, round 9)
+            double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : w.name().endsWith("_entry") ? -1 : 1;
+            double fx = w.opensNorthSouth() ? 0 : sg, fz = w.opensNorthSouth() ? sg : 0, ux = w.opensNorthSouth() ? 1 : 0, uz = w.opensNorthSouth() ? 0 : 1;
+            shots.add(lookAt(w.x() + 0.5 + fx * 9, w.y() + 2.6, w.z() + 0.5 + fz * 9, w.x() + 0.5, w.y() + 3.2, w.z() + 0.5));
+            names.add("r7_gate_front_" + w.name());
+            shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
+            names.add("r7_gate_oblique_" + w.name());
+        }
+        // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
+        // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
+        java.util.Set<String> seenRoom = new java.util.HashSet<>();
+        var sampler = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        // rooms whose every anchor is boxed in keep their first one (the Waterworks junction is small)
+        java.util.Map<String, com.pryuan.mcslime.world.labyrinth.SpawnAnchor> firstOf = new java.util.LinkedHashMap<>();
+        java.util.Set<String> anyClear = new java.util.HashSet<>();
+        for (var a : lay.spawnAnchors()) {
+            firstOf.putIfAbsent(a.room(), a);
+            boolean bx = false;
+            for (int dx = -1; dx <= 1 && !bx; dx++) for (int dz = -1; dz <= 1 && !bx; dz++) for (int dy = 1; dy <= 2 && !bx; dy++) {
+                var c = sampler.at(a.x() + dx, a.y() + dy, a.z() + dz);
+                bx = c != null && !c.passable();
+            }
+            if (!bx) anyClear.add(a.room());
+        }
+        for (var a : lay.spawnAnchors()) {
+            if (a.zone() == com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY || seenRoom.contains(a.room())) continue;
+            // round 11: skip an anchor with leaves or rock right round the lens (dream_central_in looked into a canopy)
+            boolean boxed = false;
+            for (int dx = -1; dx <= 1 && !boxed; dx++) for (int dz = -1; dz <= 1 && !boxed; dz++) for (int dy = 1; dy <= 2 && !boxed; dy++) {
+                var c = sampler.at(a.x() + dx, a.y() + dy, a.z() + dz);
+                boxed = c != null && !c.passable();
+            }
+            if (boxed && (anyClear.contains(a.room()) || firstOf.get(a.room()) != a)) continue;
+            seenRoom.add(a.room());
+            var mod = lay.modules().stream().filter(m -> m.name().equals(a.room())).findFirst().orElse(null);
+            double tx = mod != null ? mod.cx() + 0.5 : a.x() + 10.5, tz = mod != null ? mod.cz() + 0.5 : a.z() + 0.5;
+            if (Math.hypot(tx - a.x() - 0.5, tz - a.z() - 0.5) < 4) { tx = a.x() + 12.5; }
+            double ex = a.x() + 0.5, ey = a.y() + 1.62, ez = a.z() + 0.5;
+            String zn = a.zone().name().toLowerCase(java.util.Locale.ROOT);
+            // round 9 ("cameras that look at walls"): turn each look toward the clearest line of sight near it
+            double[] in = clearLook(sampler, ex, ey, ez, Math.atan2(tz - ez, tx - ex));
+            double[] outL = clearLook(sampler, ex, ey, ez, Math.atan2(ez - tz, ex - tx));
+            shots.add(lookAt(ex, ey, ez, ex + in[0] * 12, ey - 0.8, ez + in[1] * 12)); names.add("r8_" + zn + "_" + a.room() + "_in");
+            shots.add(lookAt(ex, ey, ez, ex + outL[0] * 12, ey - 0.8, ez + outL[1] * 12)); names.add("r8_" + zn + "_" + a.room() + "_out");
+        }
+        // #93 round 10: walking Dream Land's main paths at eye level: on each big island, the path cell farthest out
+        // (two thirds of the way to the rim) in the direction that sees furthest, looking along it to the middle
+        for (String dIsl : new String[]{"dream_central", "dream_north", "dream_west"}) {
+            var mod = lay.modules().stream().filter(m -> m.name().equals(dIsl)).findFirst().orElse(null);
+            if (mod == null) continue;
+            double R = Math.min(mod.x1() - mod.x0(), mod.z1() - mod.z0()) / 2.0, best = -1; double[] pick = null;
+            for (int k = 0; k < 16; k++) {
+                double ang = k * Math.PI / 8;
+                for (double r = R * 0.75; r >= R * 0.4; r -= 1) {
+                    int x = (int) Math.floor(mod.cx() + 0.5 + Math.cos(ang) * r), z = (int) Math.floor(mod.cz() + 0.5 + Math.sin(ang) * r);
+                    int y = mod.y1();
+                    while (y > mod.y0() && (sampler.at(x, y, z) == null || sampler.at(x, y, z).passable())) y--;
+                    var fl = sampler.at(x, y, z);
+                    if (fl == null || fl.name().equals("MOSS") || fl.name().equals("SOIL") || fl.name().equals("RAINBOW_GRASS")
+                            || fl.name().startsWith("FALL") || fl.name().equals("WATER")) continue;
+                    if (sampler.at(x, y + 1, z) != null && !sampler.at(x, y + 1, z).passable() || sampler.at(x, y + 2, z) != null && !sampler.at(x, y + 2, z).passable()) continue;
+                    double ex = x + 0.5, ey = y + 1.62, ez = z + 0.5;
+                    double want = Math.atan2(mod.cz() + 0.5 - ez, mod.cx() + 0.5 - ex);
+                    int d = 0;
+                    while (d < 40) {
+                        var m = sampler.at((int) Math.floor(ex + Math.cos(want) * (d + 1) * 0.5), (int) Math.floor(ey), (int) Math.floor(ez + Math.sin(want) * (d + 1) * 0.5));
+                        if (m != null && !m.passable()) break;
+                        d++;
+                    }
+                    if (d > best) { best = d; pick = new double[]{ex, ey, ez, want}; }
+                    break;
+                }
+            }
+            if (pick == null) continue;
+            shots.add(lookAt(pick[0], pick[1], pick[2], pick[0] + Math.cos(pick[3]) * 12, pick[1] - 0.6, pick[2] + Math.sin(pick[3]) * 12));
+            names.add("r8_dream_path_" + dIsl);
+        }
+        // round 8 exit gates: where the Twin gordo's and the Sloomber gordo's gates land in the overworld (the camera is
+        // placed from the landing worked out in the running world, see tickStageRouteAM4)
+        shots.add(new double[]{0, 0, 0, 0, 12}); names.add("r8_land_rainbow_fields");
+        shots.add(new double[]{0, 0, 0, 0, 12}); names.add("r8_land_ranch");
         l1Shots = shots.toArray(new double[0][]);
         l1Names = names.toArray(new String[0]);
         for (int k = L1_SHOTS.length; k < l1Shots.length; k++)
@@ -6638,7 +6765,11 @@ public final class StageCaptureHelper {
         double[][] shots = l1 ? l1Shots : M4_SHOTS;
         String[] names = l1 ? l1Names : M4_NAMES;
         java.util.List<Integer> order = new java.util.ArrayList<>();
-        if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
+        String match = System.getenv("MCSLIME_M4_MATCH");   // a name regex instead of indices (indices shift)
+        if (match != null && !match.isBlank()) {
+            java.util.regex.Pattern pm = java.util.regex.Pattern.compile(match);
+            for (int k = 0; k < shots.length; k++) if (pm.matcher(names[k]).find()) order.add(k);
+        } else if (sel == null || sel.isBlank()) for (int k = 0; k < shots.length; k++) order.add(k);
         else for (String part : sel.split(",")) order.add(Integer.parseInt(part.trim()) - 1);
         int n = (t - 20) / M4_STEP, local = (t - 20) % M4_STEP;
         if (n >= order.size()) {
@@ -6648,7 +6779,18 @@ public final class StageCaptureHelper {
         final int i = order.get(n);
         double[] c = shots[i];
         String name = (l1 ? "labyrinth_l1_" : "route_a_m4_") + String.format("%02d", i + 1) + "_" + names[i];
-        if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+        if (local == 0 && name.contains("r8_land_")) server.execute(() -> {
+            // what the player sees on arrival (round 10): standing on the landing at eye height, looking south over it
+            var land = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.landing(server, name.endsWith("ranch")
+                    ? com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RANCH : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Warp.EXIT_RAINBOW);
+            double[] e = lookAt(land.floor().getX() + 0.5, land.floor().getY() + 2.62, land.floor().getZ() + 0.5,
+                    land.floor().getX() + 0.5, land.floor().getY() + 1.4, land.floor().getZ() + 12.5);
+            System.arraycopy(e, 0, c, 0, 5);
+            McSlimeMod.LOGGER.info("[L1] {} lands at {}", name, land.floor());
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                    String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4]));
+        });
+        else if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
         if (local == 260) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
@@ -6690,6 +6832,16 @@ public final class StageCaptureHelper {
             if (st != null && st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthBounceBloomBlock)
                 lv.setBlock(o, st.setValue(com.pryuan.mcslime.block.LabyrinthBounceBloomBlock.FLING, name.charAt(name.length() - 1) - '0'), 2);
             McSlimeMod.LOGGER.info("[L1] bloom {} at {} = {}", name, o, st);
+        });
+        // round 5: a player-sized mannequin on the floor in front of the gate's west column, for scale
+        if (local == 300 && name.contains("r5_warp_gate_scale_")) server.execute(() -> {
+            var w = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().warps().stream()
+                    .filter(v -> name.endsWith(v.name())).findFirst().orElse(null);
+            if (w == null) return;
+            double mx = w.x() + 0.5 + (w.opensNorthSouth() ? -2 : 1), mz = w.z() + 0.5 + (w.opensNorthSouth() ? 1 : -2);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), String.format(java.util.Locale.ROOT,
+                    "execute in mcslime:grey_labyrinth run summon minecraft:mannequin %.1f %d %.1f {Rotation:[150f,0f]}", mx, w.y() + 1, mz));
+            McSlimeMod.LOGGER.info("[L1] mannequin for scale at {} {} {}", mx, w.y() + 1, mz);
         });
         if (local == 360) grab(mc, name + ".png");
     }
