@@ -6815,7 +6815,7 @@ public final class StageCaptureHelper {
                     boolean ok = true;
                     for (int dx = -1; dx <= 1 && ok; dx++) for (int dz = -1; dz <= 1 && ok; dz++) {
                         ok = !open.test(smp.at(a.x() + dx, a.y() - 1, a.z() + dz))
-                                && open.test(smp.at(a.x() + dx, a.y(), a.z() + dz)) && open.test(smp.at(a.x() + dx, a.y() + 1, a.z() + dz))
+                                && open.test(smp.at(a.x() + dx, a.y(), a.z() + dz)) && open.test(smp.at(a.x() + dx, a.y() + 1, a.z() + dz));
                     }
                     if (!ok) continue;
                     int best = 0; int[] bd = null;           // the direction with the longest clear eye-level line (for the wide shot)
