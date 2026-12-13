@@ -3268,8 +3268,11 @@ public final class LabyrinthLayout {
             {-66, 127, 4, 93}, {-74, 137, 5, 96}};
     /** Which of {@link #HOP_DECKS} carries the decorative Radiant Projector. */
     static final int HOP_PROJECTOR = 2;
-    /** The wheel window's centre on the south wall (x, y): over the last deck, between the towers at x -90 and -54. */
-    static final int WHEEL_X = -74, WHEEL_Y = 112;
+    /**
+     * The wheel window's centre on the south wall (x, y): behind the last deck, between the towers at x -90 and -54,
+     * its foot level with the deck's curb (8:04:42: the window stands down among the decks, not over them).
+     */
+    static final int WHEEL_X = -74, WHEEL_Y = 104;
     /** The wheel window's radius to its bronze rim (8 spokes inside, a hub and an inner ring). */
     static final double WHEEL_R = 7.5;
 
