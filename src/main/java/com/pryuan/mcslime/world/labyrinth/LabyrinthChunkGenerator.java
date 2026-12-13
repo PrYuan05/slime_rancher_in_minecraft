@@ -373,10 +373,10 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         BlockState indigo = McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get().defaultBlockState();
         for (LabyrinthLayout.Warp w : layout.warps()) {
             // round 13 (coordinator: "a lighter stone that belongs to each zone; SR2's ring is pale stone"): the Sky's
-            // cream, the Lava Depths' warm polished granite, the Waterworks' blue-grey stone, Dream Land's lilac
+            // cream, the Lava Depths' pale warm sandstone, the Sky's grey-blue (#100 repainted the cream brick), the Waterworks' blue-grey stone, Dream Land's lilac
             LabyrinthZone gz = LabyrinthZone.at(w.x(), w.z());
             BlockState[] ring = switch (gz) {
-                case LAVA -> new BlockState[]{Blocks.POLISHED_GRANITE.defaultBlockState(), Blocks.POLISHED_GRANITE_STAIRS.defaultBlockState()};
+                case LAVA -> new BlockState[]{Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_SANDSTONE_STAIRS.defaultBlockState()};   // round 14: the lightest warm stone (granite read maroon)
                 case WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_STONE_BRICK_STAIRS.get().defaultBlockState()};
                 case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
                 default -> new BlockState[]{McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()};

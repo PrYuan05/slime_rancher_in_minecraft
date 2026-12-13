@@ -2035,22 +2035,24 @@ public final class LabyrinthLayout {
          */
         public java.util.List<int[]> gate() {
             // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」,
-            // after SR2 014's background stone ring), made chunky and round in round 13 (coordinator: "reads like a thin
-            // wire frame ... pointed"): a pure stone ring 2 wide on its face and 2 deep (f = 0, 1) round an empty doorway
-            // 3 wide and 5 tall with a one-cell crown (u = 0, h6). Pillars u = +-2..3 up to h5; the head is a stepped
-            // semicircle, 7 / 5 / 3 wide at h6 / h7 / h8 with a stair on each end, and upside-down stairs round the
-            // doorway's top corners (h6, u = +-1). Square feet: a 3 x 4 plinth of the zone's floor stone under each pillar.
-            // The doorway (LIGHT, at f = 0 only) is a see-through veil that glows and sparkles; walking through it warps.
+            // after SR2 014's background stone ring), made round in round 14 (coordinator: "rasterize the outer edge from
+            // a circle"): a stone ring 2 deep (f = 0, 1) whose outer edge is a circle of radius 4.5 centred on the
+            // pillars' top (h5): rows h1..h7 are 9 wide (u = -4..4, flat shoulders), h8 7 wide, h9 5 wide, with a stair
+            // on each end of h7..h9 so the curve reads round. The doorway is 3 wide and 5 tall with a one-cell crown
+            // (u = 0, h6) and upside-down stairs rounding its top corners (h6, u = +-1). Square feet: a 3 x 4 plinth of
+            // the zone's floor stone under each pillar. The doorway (LIGHT, at f = 0 only) is a see-through veil that glows
+            // and sparkles; walking through it warps.
             java.util.List<int[]> out = new ArrayList<>();
-            for (int f = -1; f <= 2; f++) for (int u = -4; u <= 4; u++) for (int h = 0; h <= 8; h++) {
+            for (int f = -1; f <= 2; f++) for (int u = -4; u <= 4; u++) for (int h = 0; h <= 9; h++) {
                 int a = Math.abs(u), kind = -1;
+                int half = h <= 5 ? 4 : (int) Math.floor(Math.sqrt(4.5 * 4.5 - (h - 5) * (h - 5)));   // the circle's half-width
                 if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the feet; the pad is the floor between
-                else if (f < 0 || f > 1 || a >= 4) kind = -1;
-                else if (h <= 5) kind = a >= 2 ? TRIM : f == 0 ? LIGHT : -1;  // pillars, doorway
-                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM
-                        : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : f == 0 ? LIGHT : -1;
-                else if (h == 7) kind = a == 2 ? (u < 0 ? STEP_POS : STEP_NEG) : a <= 1 ? TRIM : -1;
-                else kind = a == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 0 ? TRIM : -1;
+                else if (f < 0 || f > 1 || a > half) kind = -1;
+                else if (a <= 1 && h <= 5) kind = f == 0 ? LIGHT : -1;         // the doorway
+                else if (a == 0 && h == 6) kind = f == 0 ? LIGHT : -1;         // its crown
+                else if (a == 1 && h == 6) kind = u < 0 ? INNER_NEG : INNER_POS;
+                else if (a == half && h >= 7) kind = u < 0 ? STEP_POS : STEP_NEG;   // the outer curve's ends
+                else kind = TRIM;
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
