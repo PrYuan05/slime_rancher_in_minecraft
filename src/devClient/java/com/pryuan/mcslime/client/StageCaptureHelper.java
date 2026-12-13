@@ -6553,8 +6553,9 @@ public final class StageCaptureHelper {
             {300.5, 72, 241.5, 180, 4}, {305.5, 73, 230.5, 140, 8}, {300.5, 72, 216.5, 180, -10},
             {-139.5, 80, 451.5, 180, 4}, {-134.5, 81, 440.5, 140, 8}, {-139.5, 80, 426.5, 180, -10},
             // Lava Depths caves (28-32): tunnel into the great cave, the cave, the lava river and bridge, the statue
-            // door and statues, the exit to the Impossible Sky seen from bridge 3
-            {300.5, 64, 46.5, 180, 4}, {318.5, 69, 38.5, 135, 18}, {311.5, 63, 21.5, 120, 14},
+            // door and statues, the exit to the Impossible Sky seen from bridge 3 (28 is 1 west and 2 forward of where it
+            // was: #114's step blocked its right)
+            {299.5, 64, 44.5, -177, 4}, {318.5, 69, 38.5, 135, 18}, {311.5, 63, 21.5, 120, 14},
             {297.5, 63, 31.5, 70, 6}, {140.5, 84, 23.5, -100, 4}};
     private static final String[] L1_NAMES = {"lava_entry_cave", "water_entry_cave", "lava_corridor", "water_corridor",
             "lava_hub", "water_hub", "sky_bridge_east", "sky_plaza", "core_approach", "core_hall", "dream_central", "dream_north",
@@ -6957,9 +6958,11 @@ public final class StageCaptureHelper {
         double[][] layCam = {
                 {-120, 82, 272, -150, 70, 262}, {-122, 82, 250, -150, 81, 282}, {-140, 80.62, 370, -140, 80, 340},
                 {-190, 130, 60, -240, 92, 10}, {-215, 103, 32, -240, 92, 10}, {-252, 100, 40, -244, 86, 24},
-                {0, 61.62, -205, 0, 77, -236}, {55, 118, -150, 0, 82, -215}, {110, 75, -40, 150, 70, -80}};
+                {0, 61.62, -205, 0, 77, -236}, {55, 118, -150, 0, 82, -215}, {110, 75, -40, 150, 70, -80},
+                // #110 follow-ups: the Terrarium's cobalt court from above and from its floor, ruby grass at the Lava floor's steps
+                {203, 102, -136, 219, 80, -149}, {208, 81.62, -149, 228, 85, -150}, {303.5, 64.12, 27.5, 308.5, 62, 33.5}};
         String[] layN = {"water_pool", "water_balcony", "water_tube", "dream_over", "dream_walk", "dream_basin",
-                "core_gallery", "core_outside", "pipes_outside"};
+                "core_gallery", "core_outside", "pipes_outside", "court_hi", "court_lo", "lava_cracks"};
         for (int k = 0; k < layCam.length; k++) {
             double[] m = layCam[k];
             shots.add(lookAt(m[0], m[1], m[2], m[3], m[4], m[5]));
