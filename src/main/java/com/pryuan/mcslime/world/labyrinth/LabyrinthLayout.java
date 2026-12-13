@@ -3881,6 +3881,12 @@ public final class LabyrinthLayout {
                             : noise2((x + d.dx) / 3.0, (y + h) / 3.0, 421) > 0.5 ? Mat.WARM_STONE_Y : Mat.WARM_STONE);
                 }
             }
+            // #110: a little ruby grass in the floor's cracks and joints - on cracked stone, and at the foot of a 1-high
+            // step - single tufts, not the beds by the walls
+            if (lavaD > 2 && sc.at(x, y + 1, z) == null && hash(x, 429, z) < 0.16 && (sc.at(x, y, z) == Mat.CRACK || stepFoot(sc, x, y, z))) {
+                put(x, y + 1, z, Mat.EMBER_SHRUB);
+                continue;
+            }
             if (!nearWall(sc, x, y, z, 2) || lavaD <= 2) continue;
             double g = hash(x, 407, z);
             // crystal clusters every so often by the walls; ember plant beds (red roots, spike flowers, fungus) in clumps
@@ -3890,6 +3896,15 @@ public final class LabyrinthLayout {
                 put(x, y + 1, z, k < 0.45 ? Mat.EMBER_SHRUB : k < 0.8 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
             }
         }
+    }
+
+    /** The floor at (x, y, z) sits at the foot of a 1-high step: a neighbour is solid one up and open two up. */
+    private static boolean stepFoot(Sampler sc, int x, int y, int z) {
+        for (Dir d : Dir.values()) {
+            Mat up = sc.at(x + d.dx, y + 1, z + d.dz);
+            if (up != null && up.supports() && !up.plant() && sc.at(x + d.dx, y + 2, z + d.dz) == null) return true;
+        }
+        return false;
     }
 
     private void dressWater(Module m, Sampler sc, Set<Long> keep) {
