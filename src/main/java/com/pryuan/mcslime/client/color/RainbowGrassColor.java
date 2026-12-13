@@ -40,6 +40,15 @@ public final class RainbowGrassColor {
     private RainbowGrassColor() {}
 
     /**
+     * In the Grey Labyrinth the rainbow grass is each zone's own lawn, not the Rainbow Fields' rainbow wash: it takes
+     * the zone's biome grass colour (teal in the Impossible Sky), as do its GPU blades (GrassBladeRenderer).
+     */
+    static boolean inLabyrinth() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        return level != null && level.dimension() == com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL;
+    }
+
+    /**
      * Samples a smooth, deterministic, fully opaque ARGB color at world block (x, z).
      */
     public static int sampleColor(int x, int z) {
@@ -88,6 +97,7 @@ public final class RainbowGrassColor {
 
             @Override
             public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (inLabyrinth()) return 0xFF000000 | net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, pos);
                 return sampleColor(pos.getX(), pos.getZ());
             }
 
@@ -107,6 +117,7 @@ public final class RainbowGrassColor {
 
             @Override
             public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (inLabyrinth()) return 0xFF000000 | net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, pos);
                 return sampleColor(pos.getX(), pos.getZ());
             }
 
@@ -129,6 +140,7 @@ public final class RainbowGrassColor {
                 BlockPos samplePos = state.hasProperty(DoublePlantBlock.HALF)
                         && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER
                         ? pos.below() : pos;
+                if (inLabyrinth()) return 0xFF000000 | net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, samplePos);
                 return sampleColor(samplePos.getX(), samplePos.getZ());
             }
 

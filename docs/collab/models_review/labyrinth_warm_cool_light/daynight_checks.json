@@ -1,0 +1,742 @@
+{
+ "Prisma Core hall": {
+  "before, day": {
+   "mean": [
+    74,
+    68,
+    134
+   ],
+   "luma": 74.0,
+   "darker_half": [
+    48,
+    35,
+    99
+   ],
+   "lighter_half": [
+    100,
+    101,
+    170
+   ],
+   "top_white": 0.74
+  },
+  "after, day": {
+   "mean": [
+    76,
+    79,
+    130
+   ],
+   "luma": 81.9,
+   "darker_half": [
+    46,
+    42,
+    90
+   ],
+   "lighter_half": [
+    107,
+    115,
+    169
+   ],
+   "top_white": 0.56
+  },
+  "before, midnight": {
+   "mean": [
+    74,
+    68,
+    135
+   ],
+   "luma": 74.4,
+   "darker_half": [
+    48,
+    35,
+    99
+   ],
+   "lighter_half": [
+    101,
+    102,
+    170
+   ],
+   "top_white": 0.76
+  },
+  "after, midnight": {
+   "mean": [
+    48,
+    53,
+    116
+   ],
+   "luma": 56.6,
+   "darker_half": [
+    25,
+    21,
+    81
+   ],
+   "lighter_half": [
+    71,
+    85,
+    151
+   ],
+   "top_white": 0.7
+  }
+ },
+ "Lava Depths hub": {
+  "before, day": {
+   "mean": [
+    145,
+    54,
+    60
+   ],
+   "luma": 74.1,
+   "darker_half": [
+    112,
+    32,
+    49
+   ],
+   "lighter_half": [
+    178,
+    77,
+    71
+   ],
+   "top_white": 0.0
+  },
+  "after, day": {
+   "mean": [
+    127,
+    59,
+    64
+   ],
+   "luma": 73.6,
+   "darker_half": [
+    87,
+    38,
+    53
+   ],
+   "lighter_half": [
+    168,
+    79,
+    74
+   ],
+   "top_white": 0.0
+  },
+  "before, midnight": {
+   "mean": [
+    145,
+    54,
+    60
+   ],
+   "luma": 74.1,
+   "darker_half": [
+    112,
+    32,
+    49
+   ],
+   "lighter_half": [
+    178,
+    77,
+    71
+   ],
+   "top_white": 0.0
+  },
+  "after, midnight": {
+   "mean": [
+    118,
+    55,
+    63
+   ],
+   "luma": 69.2,
+   "darker_half": [
+    78,
+    35,
+    53
+   ],
+   "lighter_half": [
+    158,
+    76,
+    72
+   ],
+   "top_white": 0.0
+  }
+ },
+ "Waterworks hub": {
+  "before, day": {
+   "mean": [
+    56,
+    51,
+    123
+   ],
+   "luma": 57.3,
+   "darker_half": [
+    38,
+    37,
+    103
+   ],
+   "lighter_half": [
+    73,
+    66,
+    143
+   ],
+   "top_white": 0.0
+  },
+  "after, day": {
+   "mean": [
+    55,
+    53,
+    111
+   ],
+   "luma": 57.7,
+   "darker_half": [
+    37,
+    39,
+    90
+   ],
+   "lighter_half": [
+    73,
+    68,
+    132
+   ],
+   "top_white": 0.0
+  },
+  "before, midnight": {
+   "mean": [
+    56,
+    51,
+    123
+   ],
+   "luma": 57.3,
+   "darker_half": [
+    38,
+    37,
+    103
+   ],
+   "lighter_half": [
+    73,
+    66,
+    143
+   ],
+   "top_white": 0.0
+  },
+  "after, midnight": {
+   "mean": [
+    33,
+    32,
+    105
+   ],
+   "luma": 37.6,
+   "darker_half": [
+    22,
+    22,
+    89
+   ],
+   "lighter_half": [
+    45,
+    42,
+    121
+   ],
+   "top_white": 0.0
+  }
+ },
+ "Dream Land central": {
+  "before, day": {
+   "mean": [
+    167,
+    114,
+    175
+   ],
+   "luma": 129.9,
+   "darker_half": [
+    119,
+    69,
+    148
+   ],
+   "lighter_half": [
+    216,
+    159,
+    201
+   ],
+   "top_white": 2.44
+  },
+  "after, day": {
+   "mean": [
+    173,
+    130,
+    163
+   ],
+   "luma": 141.6,
+   "darker_half": [
+    117,
+    70,
+    144
+   ],
+   "lighter_half": [
+    230,
+    190,
+    182
+   ],
+   "top_white": 5.17
+  },
+  "before, midnight": {
+   "mean": [
+    167,
+    114,
+    175
+   ],
+   "luma": 129.8,
+   "darker_half": [
+    119,
+    69,
+    148
+   ],
+   "lighter_half": [
+    216,
+    159,
+    201
+   ],
+   "top_white": 2.44
+  },
+  "after, midnight": {
+   "mean": [
+    62,
+    44,
+    125
+   ],
+   "luma": 53.9,
+   "darker_half": [
+    39,
+    33,
+    102
+   ],
+   "lighter_half": [
+    85,
+    56,
+    148
+   ],
+   "top_white": 0.0
+  }
+ },
+ "Terrarium outside": {
+  "before, day": {
+   "mean": [
+    146,
+    164,
+    174
+   ],
+   "luma": 160.9,
+   "darker_half": [
+    108,
+    129,
+    141
+   ],
+   "lighter_half": [
+    184,
+    199,
+    205
+   ],
+   "top_white": 2.35
+  },
+  "after, day": {
+   "mean": [
+    181,
+    197,
+    199
+   ],
+   "luma": 193.7,
+   "darker_half": [
+    142,
+    160,
+    164
+   ],
+   "lighter_half": [
+    221,
+    234,
+    234
+   ],
+   "top_white": 16.88
+  },
+  "before, midnight": {
+   "mean": [
+    146,
+    164,
+    174
+   ],
+   "luma": 160.9,
+   "darker_half": [
+    108,
+    129,
+    141
+   ],
+   "lighter_half": [
+    184,
+    199,
+    206
+   ],
+   "top_white": 2.35
+  },
+  "after, midnight": {
+   "mean": [
+    49,
+    64,
+    108
+   ],
+   "luma": 64.2,
+   "darker_half": [
+    29,
+    46,
+    84
+   ],
+   "lighter_half": [
+    68,
+    83,
+    132
+   ],
+   "top_white": 0.0
+  }
+ },
+ "Sky: across the clouds": {
+  "before, day": {
+   "mean": [
+    181,
+    188,
+    205
+   ],
+   "luma": 187.9,
+   "darker_half": [
+    157,
+    162,
+    177
+   ],
+   "lighter_half": [
+    206,
+    214,
+    233
+   ],
+   "top_white": 1.9
+  },
+  "after, day": {
+   "mean": [
+    182,
+    188,
+    205
+   ],
+   "luma": 187.9,
+   "darker_half": [
+    157,
+    162,
+    177
+   ],
+   "lighter_half": [
+    207,
+    214,
+    233
+   ],
+   "top_white": 1.86
+  },
+  "before, midnight": {
+   "mean": [
+    182,
+    188,
+    205
+   ],
+   "luma": 188.1,
+   "darker_half": [
+    157,
+    162,
+    177
+   ],
+   "lighter_half": [
+    206,
+    214,
+    233
+   ],
+   "top_white": 2.25
+  },
+  "after, midnight": {
+   "mean": [
+    51,
+    57,
+    116
+   ],
+   "luma": 60.0,
+   "darker_half": [
+    34,
+    39,
+    97
+   ],
+   "lighter_half": [
+    69,
+    75,
+    134
+   ],
+   "top_white": 0.04
+  }
+ },
+ "Sky: lamp": {
+  "before, day": {
+   "mean": [
+    169,
+    177,
+    193
+   ],
+   "luma": 176.2,
+   "darker_half": [
+    146,
+    150,
+    162
+   ],
+   "lighter_half": [
+    191,
+    203,
+    223
+   ],
+   "top_white": 0.02
+  },
+  "after, day": {
+   "mean": [
+    169,
+    177,
+    192
+   ],
+   "luma": 176.2,
+   "darker_half": [
+    147,
+    150,
+    162
+   ],
+   "lighter_half": [
+    192,
+    203,
+    222
+   ],
+   "top_white": 0.02
+  },
+  "before, midnight": {
+   "mean": [
+    169,
+    177,
+    193
+   ],
+   "luma": 176.1,
+   "darker_half": [
+    146,
+    150,
+    162
+   ],
+   "lighter_half": [
+    191,
+    203,
+    223
+   ],
+   "top_white": 0.01
+  },
+  "after, midnight": {
+   "mean": [
+    80,
+    80,
+    126
+   ],
+   "luma": 83.7,
+   "darker_half": [
+    36,
+    41,
+    101
+   ],
+   "lighter_half": [
+    124,
+    120,
+    151
+   ],
+   "top_white": 2.07
+  }
+ },
+ "Sky: low over the clouds": {
+  "before, day": {
+   "mean": [
+    194,
+    201,
+    215
+   ],
+   "luma": 200.8,
+   "darker_half": [
+    157,
+    174,
+    196
+   ],
+   "lighter_half": [
+    231,
+    228,
+    234
+   ],
+   "top_white": 20.36
+  },
+  "after, day": {
+   "mean": [
+    195,
+    201,
+    214
+   ],
+   "luma": 200.8,
+   "darker_half": [
+    157,
+    174,
+    195
+   ],
+   "lighter_half": [
+    232,
+    228,
+    233
+   ],
+   "top_white": 20.08
+  },
+  "before, midnight": {
+   "mean": [
+    194,
+    201,
+    215
+   ],
+   "luma": 200.9,
+   "darker_half": [
+    157,
+    174,
+    196
+   ],
+   "lighter_half": [
+    231,
+    228,
+    234
+   ],
+   "top_white": 20.33
+  },
+  "after, midnight": {
+   "mean": [
+    71,
+    76,
+    135
+   ],
+   "luma": 79.2,
+   "darker_half": [
+    45,
+    50,
+    108
+   ],
+   "lighter_half": [
+    97,
+    103,
+    163
+   ],
+   "top_white": 0.1
+  }
+ },
+ "Sky: overview (l6_overview_se)": {
+  "before, day": {
+   "mean": [
+    199,
+    192,
+    213
+   ],
+   "luma": 195.2,
+   "darker_half": [
+    182,
+    175,
+    195
+   ],
+   "lighter_half": [
+    216,
+    210,
+    230
+   ],
+   "top_white": 0.23
+  },
+  "after, day": {
+   "mean": [
+    200,
+    192,
+    212
+   ],
+   "luma": 195.1,
+   "darker_half": [
+    183,
+    175,
+    194
+   ],
+   "lighter_half": [
+    217,
+    209,
+    229
+   ],
+   "top_white": 0.05
+  },
+  "before, midnight": {
+   "mean": [
+    199,
+    192,
+    213
+   ],
+   "luma": 195.2,
+   "darker_half": [
+    182,
+    175,
+    195
+   ],
+   "lighter_half": [
+    216,
+    209,
+    230
+   ],
+   "top_white": 0.06
+  },
+  "after, midnight": {
+   "mean": [
+    56,
+    62,
+    123
+   ],
+   "luma": 65.0,
+   "darker_half": [
+    44,
+    50,
+    113
+   ],
+   "lighter_half": [
+    67,
+    73,
+    133
+   ],
+   "top_white": 0.02
+  }
+ },
+ "lava hub shadows (luma < 110)": {
+  "before, day": {
+   "mean": [
+    137,
+    47,
+    55
+   ],
+   "red_over_blue": 2.49,
+   "n": 50711
+  },
+  "after, day": {
+   "mean": [
+    118,
+    52,
+    59
+   ],
+   "red_over_blue": 2.0,
+   "n": 50967
+  },
+  "before, midnight": {
+   "mean": [
+    137,
+    47,
+    55
+   ],
+   "red_over_blue": 2.49,
+   "n": 50666
+  },
+  "after, midnight": {
+   "mean": [
+    111,
+    50,
+    60
+   ],
+   "red_over_blue": 1.85,
+   "n": 52570
+  }
+ }
+}

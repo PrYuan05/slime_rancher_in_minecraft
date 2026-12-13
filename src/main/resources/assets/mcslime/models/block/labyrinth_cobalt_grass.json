@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mcslime:block/labyrinth_cobalt_grass_top",
+    "side": "mcslime:block/labyrinth_cobalt_grass_side",
+    "bottom": "minecraft:block/dirt",
+    "particle": "minecraft:block/dirt"
+  }
+}

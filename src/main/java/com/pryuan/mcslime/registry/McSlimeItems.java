@@ -310,6 +310,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_light", McSlimeBlocks.SR2_SOFT_ROCK_LIGHT);
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock", McSlimeBlocks.SR2_SOFT_ROCK);
     public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_DARK_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_dark", McSlimeBlocks.SR2_SOFT_ROCK_DARK);
+    public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_EMBER_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_ember", McSlimeBlocks.SR2_SOFT_ROCK_EMBER);
+    public static final DeferredItem<BlockItem> SR2_SOFT_ROCK_EMBER_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("sr2_soft_rock_ember_light", McSlimeBlocks.SR2_SOFT_ROCK_EMBER_LIGHT);
     public static final DeferredItem<BlockItem> SR2_SANDSTONE_ITEM = ITEMS.registerSimpleBlockItem("sr2_sandstone", McSlimeBlocks.SR2_SANDSTONE);
     public static final DeferredItem<BlockItem> SR2_SAND_ITEM = ITEMS.registerSimpleBlockItem("sr2_sand", McSlimeBlocks.SR2_SAND);
     public static final DeferredItem<BlockItem> GORDO_GEYSER_ITEM = ITEMS.registerSimpleBlockItem("gordo_geyser", McSlimeBlocks.GORDO_GEYSER);
@@ -435,6 +437,10 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_BRICK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_brick_stairs", McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_BRICK_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_brick_slab", McSlimeBlocks.LABYRINTH_LILAC_BRICK_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_LILAC_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lilac_brick_wall", McSlimeBlocks.LABYRINTH_LILAC_BRICK_WALL);
+    public static final DeferredItem<BlockItem> LABYRINTH_EMBER_BRICK_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_brick", McSlimeBlocks.LABYRINTH_EMBER_BRICK);
+    public static final DeferredItem<BlockItem> LABYRINTH_EMBER_BRICK_STAIRS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_brick_stairs", McSlimeBlocks.LABYRINTH_EMBER_BRICK_STAIRS);
+    public static final DeferredItem<BlockItem> LABYRINTH_EMBER_BRICK_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_brick_slab", McSlimeBlocks.LABYRINTH_EMBER_BRICK_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_EMBER_BRICK_WALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_brick_wall", McSlimeBlocks.LABYRINTH_EMBER_BRICK_WALL);
     public static final DeferredItem<BlockItem> DREAM_GRASS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("dream_grass_block", McSlimeBlocks.DREAM_GRASS_BLOCK);
     public static final DeferredItem<BlockItem> DREAM_TUFT_ITEM = ITEMS.registerSimpleBlockItem("dream_tuft", McSlimeBlocks.DREAM_TUFT);
     public static final DeferredItem<BlockItem> DREAM_CANOPY_ITEM = ITEMS.registerSimpleBlockItem("dream_canopy", McSlimeBlocks.DREAM_CANOPY);
@@ -458,6 +464,12 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_PAVING_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_paving_slab", McSlimeBlocks.LABYRINTH_SKY_PAVING_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_TEAL_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_teal_moss", McSlimeBlocks.LABYRINTH_TEAL_MOSS);
     public static final DeferredItem<BlockItem> LABYRINTH_TEAL_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_teal_moss_carpet", McSlimeBlocks.LABYRINTH_TEAL_MOSS_CARPET);
+    public static final DeferredItem<BlockItem> LABYRINTH_TERRARIUM_MOSS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_terrarium_moss", McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS);
+    public static final DeferredItem<BlockItem> LABYRINTH_TERRARIUM_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_terrarium_moss_carpet", McSlimeBlocks.LABYRINTH_TERRARIUM_MOSS_CARPET);
+    public static final DeferredItem<BlockItem> LABYRINTH_COBALT_GRASS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cobalt_grass", McSlimeBlocks.LABYRINTH_COBALT_GRASS);
+    public static final DeferredItem<BlockItem> LABYRINTH_COBALT_LEAVES_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_cobalt_leaves", McSlimeBlocks.LABYRINTH_COBALT_LEAVES);
+    public static final DeferredItem<BlockItem> LABYRINTH_RUBY_GRASS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ruby_grass", McSlimeBlocks.LABYRINTH_RUBY_GRASS);
+    public static final DeferredItem<BlockItem> LABYRINTH_EMBER_FUNGUS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_fungus", McSlimeBlocks.LABYRINTH_EMBER_FUNGUS);
     public static final DeferredItem<BlockItem> LABYRINTH_BOUNCE_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bounce_bloom", McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_LAMP_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lamp_bloom", McSlimeBlocks.LABYRINTH_LAMP_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_WARP_PAD_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_warp_pad", McSlimeBlocks.LABYRINTH_WARP_PAD);

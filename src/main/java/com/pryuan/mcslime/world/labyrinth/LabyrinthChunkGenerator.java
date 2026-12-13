@@ -236,9 +236,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.GLASS_SKY, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
         // the cloud sea's pillars (round 6: blue-grey slate, clay and some packed-ice shafts, so they read blue
         // even in shade; lighter caps and bands)
-        m.put(Mat.SLATE_PILLAR, Blocks.CLAY.defaultBlockState());   // light blue-grey; terracotta read near-black in shade
-        m.put(Mat.SLATE_TEAL, Blocks.PACKED_ICE.defaultBlockState());   // pale blue shafts; terracotta read near-black
-        m.put(Mat.SLATE_CAP, Blocks.POLISHED_ANDESITE.defaultBlockState());
+        // the cloud sea's pillars in one stone (user: 石柱分兩色太奇怪): shaft, bands and capital all the Sky's
+        // grey-blue brick (#100), the capital and the bands told apart by their shape, not by a second colour
+        BlockState pillarStone = McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState();
+        m.put(Mat.SLATE_PILLAR, pillarStone);
+        m.put(Mat.SLATE_TEAL, pillarStone);
+        m.put(Mat.SLATE_CAP, pillarStone);
         m.put(Mat.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
         m.put(Mat.GOLD_PALE, Blocks.DYED_TERRACOTTA.yellow().defaultBlockState());
         // L1 vegetation: vanilla and existing mod plants until L3's labyrinth plants land (swap here and in ZonePalette.Flora)
@@ -287,8 +290,9 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         m.put(Mat.WARM_STONE, McSlimeBlocks.EMBER_CLAY_ORANGE.get().defaultBlockState());
         m.put(Mat.WARM_STONE_Y, McSlimeBlocks.EMBER_CLAY_YELLOW.get().defaultBlockState());
         // round 10: the ember plants are cross plants, not the leafy cube (it read as debris in the caves)
-        m.put(Mat.EMBER_SHRUB, Blocks.CRIMSON_ROOTS.defaultBlockState());
-        m.put(Mat.EMBER_FUNGUS, Blocks.CRIMSON_FUNGUS.defaultBlockState());
+        m.put(Mat.EMBER_SHRUB, McSlimeBlocks.LABYRINTH_RUBY_GRASS.get().defaultBlockState());     // was vanilla crimson_roots
+        m.put(Mat.EMBER_FUNGUS, McSlimeBlocks.LABYRINTH_EMBER_FUNGUS.get().defaultBlockState());   // was vanilla crimson_fungus
+        m.put(Mat.WART, Blocks.NETHER_WART_BLOCK.defaultBlockState());
         m.put(Mat.CORAL_STEM, McSlimeBlocks.LABYRINTH_CORAL_BLOCK.get().defaultBlockState());
         m.put(Mat.HANG_LANTERN, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         m.put(Mat.GLOW_SHROOM_PINK, McSlimeBlocks.STARLIGHT_GLOW_SHROOM_PINK.get().defaultBlockState());
@@ -437,26 +441,21 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     private static void multiblocks(ChunkAccess chunk, int bx, int bz) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         LabyrinthLayout layout = LabyrinthLayout.get();
-        Block warp = McSlimeBlocks.LABYRINTH_WARP_PAD.get();
-        for (LabyrinthLayout.Warp w : layout.warps())
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                int x = w.x() + dx, z = w.z() + dz;
-                if (x - bx < 0 || x - bx > 15 || z - bz < 0 || z - bz > 15) continue;
-                chunk.setBlockState(pos.set(x, w.y(), z), warp.defaultBlockState()
-                        .setValue(com.pryuan.mcslime.block.StoryPortalBlock.PART, com.pryuan.mcslime.block.LabyrinthWarpPadBlock.partOf(dx, dz)));
-            }
+        // #93 round 15: the exit gates stand on a flush sill of their ring's stone, no 3 x 3 warp pad
         // the upright brick gate over each portal (#91 round 5), in the same lilac / indigo whatever the zone
         Block light = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
         BlockState lilac = McSlimeBlocks.LABYRINTH_LILAC_BRICK.get().defaultBlockState();
         BlockState indigo = McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get().defaultBlockState();
         for (LabyrinthLayout.Warp w : layout.warps()) {
             // round 13 (coordinator: "a lighter stone that belongs to each zone; SR2's ring is pale stone"): the Sky's
-            // cream, the Lava Depths' warm polished granite, the Waterworks' blue-grey stone, Dream Land's lilac
+            // cream, the Lava Depths' pale warm sandstone, the Sky's grey-blue (#100 repainted the cream brick), the Waterworks' blue-grey stone, Dream Land's lilac
             LabyrinthZone gz = LabyrinthZone.at(w.x(), w.z());
             BlockState[] ring = switch (gz) {
-                case LAVA -> new BlockState[]{Blocks.POLISHED_GRANITE.defaultBlockState(), Blocks.POLISHED_GRANITE_STAIRS.defaultBlockState()};
-                case WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_STONE_BRICK_STAIRS.get().defaultBlockState()};
-                case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
+                // round 15 (user, of the Dream gate: 「這個的配色可以 其他的改一下」): every ring a muted, mid-light brick of the
+                // zone's family like Dream's lilac; Lava and Water take the desaturated pale brick (Lava's until 材質's
+                // warm grey-peach brick lands)
+                case LAVA, WATER -> new BlockState[]{McSlimeBlocks.LABYRINTH_PALE_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_PALE_BRICK_STAIRS.get().defaultBlockState()};
+                                case DREAM -> new BlockState[]{lilac, McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState()};
                 default -> new BlockState[]{McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState(), McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()};
             };
             BlockState trim = ring[0], stairs = ring[1];
@@ -467,7 +466,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 if (c[0] - bx < 0 || c[0] - bx > 15 || c[2] - bz < 0 || c[2] - bz > 15) continue;
                 BlockState st = switch (c[3]) {
                     case LabyrinthLayout.Warp.STONE -> lilac;
-                    case LabyrinthLayout.Warp.TRIM -> trim;
+                    case LabyrinthLayout.Warp.TRIM -> c[5] == 0 && w.on().endsWith("_cave") ? state(Mat.CAVE_ROCK, gz) : trim;   // in a cave the ring sinks into the rock
                     case LabyrinthLayout.Warp.STEP_POS -> stairs.setValue(StairBlock.FACING, plusU);
                     case LabyrinthLayout.Warp.STEP_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite());
                     // round 11: the opening's rounded head, upside-down, full side away from the opening
@@ -475,13 +474,14 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
                     case LabyrinthLayout.Warp.INNER_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite())
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
-                    case LabyrinthLayout.Warp.PLINTH -> state(ZonePalette.of(LabyrinthZone.at(w.x(), w.z())).floor(), LabyrinthZone.at(w.x(), w.z()));
+                    // the ring's foot sits in the ground it stands on: cave rock in the arrival caves (round 15), else paving
+                    case LabyrinthLayout.Warp.PLINTH -> state(w.on().endsWith("_cave") ? Mat.CAVE_ROCK : ZonePalette.of(gz).floor(), gz);
                     // buttress caps and cornice corbels keep their back to the gate (f = 0)
                     case LabyrinthLayout.Warp.CAP -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF);
                     case LabyrinthLayout.Warp.CORBEL -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF)
                             .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
                     default -> com.pryuan.mcslime.block.LabyrinthWarpLightBlock.state(light,
-                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(c[4], Math.min(c[5], 5)), axis);   // the crown is veil too
+                            com.pryuan.mcslime.block.LabyrinthWarpLightBlock.partAt(Math.max(-1, Math.min(1, c[4])), Math.max(1, Math.min(5, c[5]))), axis);   // every veil block draws the whole veil
                 };
                 chunk.setBlockState(pos.set(c[0], c[1], c[2]), st);
             }
@@ -623,6 +623,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                         maps[i] = new EnumMap<>(Mat.class);
                         bricks(maps[i], f, f);
                         skyWalls(maps[i], f);
+                        // the cloud-sea pillars (one stone, 石柱分兩色太奇怪) climb the same gradient as the walls
+                        for (Mat p : new Mat[]{Mat.SLATE_PILLAR, Mat.SLATE_TEAL, Mat.SLATE_CAP}) maps[i].put(p, f.brick().defaultBlockState());
                     }
                     skyTones = maps;
                 }

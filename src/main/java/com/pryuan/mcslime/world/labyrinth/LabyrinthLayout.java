@@ -160,7 +160,9 @@ public final class LabyrinthLayout {
         // #93 round 9 (zone dressing): glowing blocks set into walls and floors, the Lava Depths' warm light stone by the
         // lava and its red ember shrubs, Dream Land's glowing mushrooms and glow vines, the Waterworks' sand floors
         SHROOMLIGHT, WARM_STONE, WARM_STONE_Y, EMBER_SHRUB, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, SAND,
-        EMBER_FUNGUS, CORAL_STEM, HANG_LANTERN;
+        EMBER_FUNGUS, CORAL_STEM, HANG_LANTERN,
+        // #103 (SR2 footage review): the Lava Depths' only foliage is warm (nether wart stands in for leaves there)
+        WART;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -306,6 +308,8 @@ public final class LabyrinthLayout {
     /** Vegetation laid over the finished pieces (by chunk, then {x, y, z, mat}), see {@link #vegetation}. */
     private final Map<Long, List<int[]>> overlay = new HashMap<>();
     private final Map<Long, Mat> overlayAt = new HashMap<>();
+    /** The last word on a cell, laid after every piece and overlay (later entries win): the zones' finishing rules. */
+    private final Map<Long, List<int[]>> forced = new HashMap<>();
     private static final Mat[] ALL_MATS = Mat.values();
 
     /**
@@ -402,6 +406,11 @@ public final class LabyrinthLayout {
         for (int i = 0; i < out.length; i++) if (out[i] == Mat.AIR) out[i] = null;
         List<int[]> ov = overlay.get(chunkKey(cx, cz));
         if (ov != null) for (int[] e : ov) out[(e[0] - bx) + 16 * ((e[2] - bz) + 16 * e[1])] = ALL_MATS[e[3]];
+        List<int[]> fo = forced.get(chunkKey(cx, cz));
+        if (fo != null) for (int[] e : fo) {
+            Mat m = ALL_MATS[e[3]];
+            out[(e[0] - bx) + 16 * ((e[2] - bz) + 16 * e[1])] = m == Mat.AIR ? null : m;
+        }
         return out;
     }
 
@@ -536,6 +545,8 @@ public final class LabyrinthLayout {
         dress();
         vegetation();
         skyWall();
+        mossGarden();
+        finishZones();
         resolveAnchors();
     }
 
@@ -3971,24 +3982,54 @@ public final class LabyrinthLayout {
          * (f = -1..1), so the doorway is a 3-wide, 3-deep passage shaped like the door (3 wide to h4, 1 wide at h5) whose
          * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
          */
+        /** Round 14: the gate ring's outer and inner radius and its centre's height over the floor block (h). */
+        public static final double RING_OUT = 6.5, RING_IN = 4.5;
+        public static final int RING_CY = 4;
+
+        static double ringDist(int u, int h) { return Math.hypot(u, h - RING_CY); }
+
+        /** Whether (u, h) (h >= 1, in the gate's plane f = 0) is in the ring's hole: the doorway you walk through. */
+        public static boolean inHole(int u, int h) { return h >= 1 && ringDist(u, h) < RING_IN; }
+
+        /**
+         * A ring cell's kind: a stair where the curve runs diagonally (its empty corner toward the hole on the inner edge,
+         * away from the centre on the outer edge), else plain stone. STEP_* are bottom-half stairs (empty corner up),
+         * INNER_* top-half (empty corner down); POS / NEG face +u / -u (the full side).
+         */
+        static int ringEdge(int u, int h) {
+            boolean inner = false, outer = false;
+            int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int[] n : nb) {
+                double dn = ringDist(u + n[0], h + n[1]);
+                if (dn < RING_IN && h + n[1] >= 1) inner = true;
+                if (dn > RING_OUT) outer = true;
+            }
+            if (inner == outer) return TRIM;
+            double vx = u, vy = h - RING_CY, len = Math.hypot(vx, vy);
+            double ex = (inner ? -vx : vx) / len, ey = (inner ? -vy : vy) / len;   // toward the empty side
+            if (Math.abs(ex) < 0.35 || Math.abs(ey) < 0.35) return TRIM;
+            if (ey > 0) return ex > 0 ? STEP_NEG : STEP_POS;
+            return ex > 0 ? INNER_NEG : INNER_POS;
+        }
+
         public java.util.List<int[]> gate() {
-            // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」,
-            // after SR2 014's background stone ring), made chunky and round in round 13 (coordinator: "reads like a thin
-            // wire frame ... pointed"): a pure stone ring 2 wide on its face and 2 deep (f = 0, 1) round an empty doorway
-            // 3 wide and 5 tall with a one-cell crown (u = 0, h6). Pillars u = +-2..3 up to h5; the head is a stepped
-            // semicircle, 7 / 5 / 3 wide at h6 / h7 / h8 with a stair on each end, and upside-down stairs round the
-            // doorway's top corners (h6, u = +-1). Square feet: a 3 x 4 plinth of the zone's floor stone under each pillar.
-            // The doorway (LIGHT, at f = 0 only) is a see-through veil that glows and sparkles; walking through it warps.
+            // #93 round 12 (user: 「純石環，看的到一點傳送門：圓拱是空的，玩家走過門洞就自動被傳送，加一點明顯的光暈與粒子提示」)
+            // and round 14 (user: 「圓環不夠圓 在大一點」; coordinator: an O like SR2 014's ring, not an arch on pillars): a
+            // full stone circle standing in the gate's plane, 2 deep (f = 0, 1): stone where RING_IN <= d <= RING_OUT
+            // from a centre RING_CY over the floor, so the ring's foot sinks into the floor (h0, with a plinth of the
+            // zone's floor stone before and behind it) and the hole is round all the way up, 7 wide at your feet. Stairs on
+            // the curve's diagonal edges, inner and outer, so it reads smooth from afar. The hole (LIGHT, f = 0 only,
+            // h >= 1) is a see-through veil that glows and sparkles; walking through it warps.
             java.util.List<int[]> out = new ArrayList<>();
-            for (int f = -1; f <= 2; f++) for (int u = -4; u <= 4; u++) for (int h = 0; h <= 8; h++) {
-                int a = Math.abs(u), kind = -1;
-                if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the feet; the pad is the floor between
-                else if (f < 0 || f > 1 || a >= 4) kind = -1;
-                else if (h <= 5) kind = a >= 2 ? TRIM : f == 0 ? LIGHT : -1;  // pillars, doorway
-                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM
-                        : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : f == 0 ? LIGHT : -1;
-                else if (h == 7) kind = a == 2 ? (u < 0 ? STEP_POS : STEP_NEG) : a <= 1 ? TRIM : -1;
-                else kind = a == 1 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 0 ? TRIM : -1;
+            int reach = (int) Math.ceil(RING_OUT);
+            for (int f = -1; f <= 2; f++) for (int u = -reach; u <= reach; u++) for (int h = 0; h <= RING_CY + reach; h++) {
+                double d = ringDist(u, h);
+                boolean stone = d >= RING_IN && d <= RING_OUT, hole = d < RING_IN;
+                int kind = -1;
+                if (h == 0) kind = f == 0 || f == 1 ? (d <= RING_OUT ? TRIM : -1) : stone ? PLINTH : -1;   // round 15: a flush sill of the ring's stone across the threshold (no pad)
+                else if (f < 0 || f > 1) kind = -1;
+                else if (hole) kind = f == 0 ? LIGHT : -1;
+                else if (stone) kind = ringEdge(u, h);
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
@@ -4009,9 +4050,13 @@ public final class LabyrinthLayout {
      * and 3 blocks of approach on both sides are cleared to 6 high and floored, so it fits whatever ground it is put on.
      */
     private void exitGate(String name, String on, int x, int y, int z, boolean opensNorthSouth, String exit) {
-        Mat floor = ZonePalette.of(LabyrinthZone.at(x, z)).trim();
-        int ru = opensNorthSouth ? 2 : 5, rf = opensNorthSouth ? 5 : 2;   // half-sizes along x and z
-        add(x - ru, y - 1, z - rf, x + ru, y + 6, z + rf, (a, b, c) -> b == y ? floor : b == y - 1 ? Mat.BRICK : Mat.AIR);
+        // round 14: room for the ring (13 wide, 11 tall) and a walk round it: 17 across, 9 through, 13 up
+        int ru = opensNorthSouth ? 8 : 4, rf = opensNorthSouth ? 4 : 8;   // half-sizes along x and z
+        // round 15 (user: 「熔岩區地面不該突然轉成石板很突兀」「其他區的也檢討一下」): no paved rectangle anywhere. In the
+        // arrival caves the cleared ground is cave rock (levelling the rough cave floor); on the Sky plaza and Dream
+        // Land's island the ground is left as it is (paving, path, grass) and only the air over it is cleared
+        boolean cave = on.endsWith("_cave");
+        add(x - ru, y - 1, z - rf, x + ru, y + 12, z + rf, (a, b, c) -> b > y ? Mat.AIR : cave ? Mat.CAVE_ROCK : null);
         warp(new Warp(name, x, y, z, 0, 0, 0, opensNorthSouth, on, exit));
     }
 
@@ -4020,7 +4065,7 @@ public final class LabyrinthLayout {
         warpList.add(w);
         // a 3 x 3 portal (SR2's labyrinth teleporters, user #91 round 3) centred on (x, z), flush with the floor, under
         // an upright brick gate across its middle row (round 5)
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) block(x + dx, y, z + dz, Mat.WARP);
+        // round 15 (user: 「底盤很突兀 改大小或讓它融入 不要這麼明顯的紫色」): no pad; the threshold is the ring's own stone
         for (int[] c : w.gate()) block(c[0], c[1], c[2], c[3] == Warp.LIGHT || c[3] == Warp.KEY ? Mat.WARP_LIGHT : Mat.WARP_STONE);
     }
 
@@ -4747,6 +4792,260 @@ public final class LabyrinthLayout {
      * blue flowers in the Terrarium. Corridors carry their own planter troughs; the Prisma Core stays bare. Run once
      * the architecture is final, as an overlay, so it only fills air (or water) the pieces left.
      */
+    /** Floor a moss patch may spread onto: plain stone, brick or soil, never paving, steps, sand or glass. */
+    private static boolean mossable(Mat m) {
+        return m == Mat.BRICK || m == Mat.DARK || m == Mat.CRACK || m == Mat.CAVE_ROCK || m == Mat.CAVE_ROCK_LIGHT
+                || m == Mat.SOIL || m == Mat.RAINBOW_GRASS || m == Mat.MOSSY_BRICK || m == Mat.CALCITE || m == Mat.EMBER_ROCK || m == Mat.BASALT;
+    }
+
+    private static boolean lowPlant(Mat m) {
+        return m == Mat.SHORT_GRASS || m == Mat.FERN || m.plant() && m != Mat.AZALEA && m != Mat.AZALEA_FLOWERING;
+    }
+
+    private static boolean wet(Mat m) {
+        return m == Mat.WATER || m == Mat.FALL_WATER || m == Mat.LAVA || m == Mat.FALL_LAVA;
+    }
+
+    /** The plants that grow on a zone's moss (light, low, in little groups), or null for none. */
+    private static Mat mossPlant(LabyrinthZone zn, double k) {
+        return switch (zn) {
+            case WATER -> k < 0.55 ? Mat.FERN : k < 0.8 ? Mat.BLUE_FLOWER : Mat.PURPLE_FLOWER;
+            case TERRARIUM, CORE -> k < 0.45 ? Mat.SHORT_GRASS : k < 0.75 ? Mat.FERN : k < 0.82 ? Mat.AZALEA
+                    : k < 0.92 ? Mat.FLOWER_WHITE : Mat.FLOWER_YELLOW;
+            case DREAM -> k < 0.6 ? Mat.PETALS : Mat.PURPLE_FLOWER;
+            case LAVA -> k < 0.6 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS;
+            default -> null;
+        };
+    }
+
+    /**
+     * #103 (user: 「請你讓各區的蘚苔方塊上面可以稍微放一些植物 然後在大區一點」): every zone's moss patches but the Impossible
+     * Sky's (地形's, #94) grow about half again: moss blocks spread over the plain floor beside them and moss carpets
+     * over the floor beside them, with ragged edges and a few satellite patches, never onto paving, steps, sand, by
+     * water or lava, or near a gate or a puzzle. Then a few of the zone's own low plants stand on the moss tops in little
+     * groups (about a fifth of them), each on a full moss block with two clear over it and floor all round it.
+     */
+    private void mossGarden() {
+        Set<Long> keep = new HashSet<>();
+        for (Warp w : warpList) for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) keep.add(((long) (w.x() + dx) << 32) ^ ((w.z() + dz) & 0xffffffffL));
+        for (Mech m : mechs) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) keep.add(((long) (m.x() + dx) << 32) ^ ((m.z() + dz) & 0xffffffffL));
+        for (Module m : modules) if (m.zone() == LabyrinthZone.SKY)
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) keep.add(((long) x << 32) ^ (z & 0xffffffffL));
+        // 1. grow: collect against one view of the world, then lay it all
+        Sampler sc = new Sampler(this);
+        Map<Long, int[]> grow = new java.util.LinkedHashMap<>();
+        Set<Long> seen = new HashSet<>();
+        for (Module m : modules) {
+            if (m.zone() == LabyrinthZone.SKY || m.kind().equals("gate")) continue;
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                if (keepClear(keep, x, z) || LabyrinthZone.at(x, z) == LabyrinthZone.SKY) continue;
+                for (int y = Math.max(2, m.y0()); y <= Math.min(HEIGHT - 3, m.y1() + 1); y++) {
+                    Mat at = sc.at(x, y, z);
+                    boolean block = at == Mat.MOSS && sc.at(x, y + 1, z) == null, carpet = at == Mat.MOSS_CARPET;
+                    if ((!block && !carpet) || !seen.add(posKey(x, y, z))) continue;
+                    // the patch reaches out 1-2 (ragged), and now and then a satellite 3-4 off
+                    for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+                        int d = Math.max(Math.abs(dx), Math.abs(dz)), nx = x + dx, nz = z + dz;
+                        if (d == 0 || keepClear(keep, nx, nz) || LabyrinthZone.at(nx, nz) == LabyrinthZone.SKY) continue;
+                        double n = noise2(nx / 2.3, nz / 2.3, 611);
+                        boolean take = d == 1 ? n > 0.36 : d == 2 ? n > 0.62 : noise2(nx / 1.7, nz / 1.7, 613) > 0.86;
+                        if (!take) continue;
+                        int fy = block ? y : y - 1;                                   // the floor block's height
+                        Mat fl = sc.at(nx, fy, nz);
+                        Mat up1 = sc.at(nx, fy + 1, nz), up2 = sc.at(nx, fy + 2, nz);   // open over it, or only low plants
+                        if (!mossable(fl) || up1 != null && !lowPlant(up1) || up2 != null && !lowPlant(up2)) continue;
+                        if (!block && up1 != null) continue;                          // a carpet needs the cell itself
+                        boolean dry = true;
+                        for (int ax = -1; ax <= 1 && dry; ax++) for (int az = -1; az <= 1 && dry; az++)
+                            for (int ay = 0; ay <= 1 && dry; ay++) dry = !wet(sc.at(nx + ax, fy + ay, nz + az));
+                        if (!dry) continue;
+                        if (block) grow.putIfAbsent(posKey(nx, fy, nz), new int[]{nx, fy, nz, 0});
+                        else grow.putIfAbsent(posKey(nx, fy + 1, nz), new int[]{nx, fy + 1, nz, 1});
+                    }
+                }
+            }
+        }
+        for (int[] g : grow.values()) put(g[0], g[1], g[2], g[3] == 0 ? Mat.MOSS : Mat.MOSS_CARPET);
+        // 2. plants on the moss tops, in little groups
+        Sampler pc = new Sampler(this);
+        seen.clear();
+        for (Module m : modules) {
+            if (m.zone() == LabyrinthZone.SKY || m.kind().equals("gate")) continue;
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                LabyrinthZone zn = LabyrinthZone.at(x, z);
+                if (keepClear(keep, x, z) || zn == LabyrinthZone.SKY) continue;
+                for (int y = Math.max(2, m.y0()); y <= Math.min(HEIGHT - 4, m.y1() + 1); y++) {
+                    if (pc.at(x, y, z) != Mat.MOSS || pc.at(x, y + 1, z) != null || pc.at(x, y + 2, z) != null) continue;
+                    if (!seen.add(posKey(x, y, z))) continue;
+                    if (noise2(x / 2.2, z / 2.2, 617) < 0.4 || hash(x, y + 619, z) > 0.78) continue;
+                    int floor = 0;                                                    // no narrow ledges
+                    for (int ax = -1; ax <= 1; ax++) for (int az = -1; az <= 1; az++) if (solidAt(pc.at(x + ax, y, z + az))) floor++;
+                    if (floor < 7) continue;
+                    Mat p = mossPlant(zn, hash(x, y + 621, z));
+                    if (p != null) put(x, y + 1, z, p);
+                }
+            }
+        }
+    }
+
+    /** Floor paving open on top with the floor running on round it (not a planter rim, a step or a wall top). */
+    static boolean openPaving(Sampler sc, int x, int y, int z) {
+        if (!paving(sc.at(x, y, z)) || sc.at(x, y + 2, z) != null) return false;
+        Mat up = sc.at(x, y + 1, z);
+        if (up != null && up.supports()) return false;
+        int n = 0;
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            Mat b = sc.at(x + d[0], y, z + d[1]), b1 = sc.at(x + d[0], y + 1, z + d[1]);
+            if (solidAt(b) && (b1 == null || !b1.supports())) n++;
+        }
+        return n >= 3;
+    }
+
+    /** How many of the 8 cells round (x, y, z) are open floor paving. */
+    static int pavedRound(Sampler sc, int x, int y, int z) {
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            if ((dx != 0 || dz != 0) && openPaving(sc, x + dx, y, z + dz)) n++;
+        return n;
+    }
+
+    /** True at the foot of a wall: a block standing 2 high beside the cell's open top. */
+    static boolean wallFoot(Sampler sc, int x, int y, int z) {
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+            if (solidAt(sc.at(x + d[0], y + 1, z + d[1])) && solidAt(sc.at(x + d[0], y + 2, z + d[1]))) return true;
+        return false;
+    }
+
+    private void force(int x, int y, int z, Mat m) {
+        if (y < 0 || y >= HEIGHT) return;
+        forced.computeIfAbsent(chunkKey(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[]{x, y, z, m.ordinal()});
+    }
+
+    /** Green things that never grow in the Lava Depths (SR2 footage review: the zone shows no green at all). */
+    static boolean lavaForbidden(Mat m) {
+        return switch (m) {
+            case MOSS, MOSS_CARPET, SHORT_GRASS, FERN, LEAVES, FLOWER_LEAVES, AZALEA, AZALEA_FLOWERING, BLUE_FLOWER,
+                 FLOWER_WHITE, FLOWER_YELLOW, RAINBOW_GRASS, VINE_N, VINE_E, VINE_S, VINE_W, GLOW_F, GLOW_C, GLOW_VINE,
+                 LILY_0, LILY_1, LILY_2, LILY_3 -> true;
+            default -> false;
+        };
+    }
+
+    /** Plants that make a grass bed (Dream Land's tufts and flowers), kept off the paths. */
+    static boolean bedPlant(Mat m) {
+        return m == Mat.PETALS || m == Mat.PURPLE_FLOWER || m == Mat.SHORT_GRASS || m == Mat.FERN || m == Mat.BLUE_FLOWER
+                || m == Mat.FLOWER_WHITE || m == Mat.FLOWER_YELLOW;
+    }
+
+    /** Paving: the zone's brick floor (main and trim tone). */
+    static boolean paving(Mat m) {
+        return m == Mat.PALE || m == Mat.BRICK;
+    }
+
+    /** A path's own stone (the main tone): the trim brick of curbs and inlay lines is its edge, not the path. */
+    static boolean pathStone(Mat m) {
+        return m == Mat.PALE;
+    }
+
+    /** True where water or the Waterworks' glass tubes lie within 3 across and 2 up or down. */
+    static boolean nearWater(Sampler sc, int x, int y, int z) {
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 2; dy++) {
+            Mat b = sc.at(x + dx, y + dy, z + dz);
+            if (b == Mat.WATER || b == Mat.FALL_WATER || b == Mat.GLASS) return true;
+        }
+        return false;
+    }
+
+    /**
+     * #103, from the SR2 footage review the user approved: the zones' finishing rules, laid over everything else.
+     * <ul>
+     * <li>The Lava Depths show no green: grass, ferns and green flowers become ember shrubs, leaves become wart, moss
+     *     becomes cave rock, and moss carpets, vines and lichen go.</li>
+     * <li>The Waterworks' lilac moss stays on dry ground only: within 3 of water or a glass tube a moss block takes its
+     *     floor's stone back and a carpet becomes a fern, a land coral or bare floor.</li>
+     * <li>Dream Land's paths stay clear: a curb of the darker trim brick runs where a grass bed meets the walkable
+     *     paving, and no tuft or flower stands on the paving.</li>
+     * </ul>
+     */
+    private void finishZones() {
+        Sampler sc = new Sampler(this);
+        Set<Long> seen = new HashSet<>();
+        for (Module m : modules) {
+            for (int x = m.x0() - 2; x <= m.x1() + 2; x++) for (int z = m.z0() - 2; z <= m.z1() + 2; z++) {
+                LabyrinthZone zn = LabyrinthZone.at(x, z);
+                if (zn == LabyrinthZone.SKY) continue;
+                for (int y = Math.max(1, m.y0() - 2); y <= Math.min(HEIGHT - 3, m.y1() + 2); y++) {
+                    Mat a = sc.at(x, y, z);
+                    if (a == null || !seen.add(posKey(x, y, z))) continue;
+                    if (zn == LabyrinthZone.LAVA) {
+                        if (!lavaForbidden(a)) continue;
+                        if (a == Mat.GLOW_F || a == Mat.GLOW_C) {
+                            // the lichen's pale green glow becomes a warm light set flush in the rock it clung to
+                            int sy = a == Mat.GLOW_F ? y - 1 : y + 1;
+                            Mat rock = sc.at(x, sy, z);
+                            if (hash(x, y + 633, z) < 0.34 && rock != null && rock.supports() && !rock.name().startsWith("WARP"))
+                                force(x, sy, z, Mat.SHROOMLIGHT);
+                        }
+                        Mat to = switch (a) {
+                            case MOSS, RAINBOW_GRASS -> Mat.CAVE_ROCK;
+                            case LEAVES, FLOWER_LEAVES -> Mat.WART;
+                            case SHORT_GRASS, FERN, AZALEA, AZALEA_FLOWERING, BLUE_FLOWER, FLOWER_WHITE, FLOWER_YELLOW -> Mat.EMBER_SHRUB;
+                            default -> Mat.AIR;
+                        };
+                        force(x, y, z, to);
+                    } else if (zn == LabyrinthZone.TERRARIUM || zn == LabyrinthZone.CORE) {
+                        // open paving stays clean: plants and carpets only in planters, on mounds and (Terrarium) in
+                        // clumps at the wall feet
+                        boolean foot = zn == LabyrinthZone.TERRARIUM && wallFoot(sc, x, y, z);
+                        if (openPaving(sc, x, y, z)) {
+                            Mat up = sc.at(x, y + 1, z);
+                            if (up != null && (up.plant() || bedPlant(up) || up == Mat.MOSS_CARPET || up == Mat.CORAL_STEM) && !foot) {
+                                force(x, y + 1, z, Mat.AIR);
+                                if (up == Mat.CORAL_STEM) force(x, y + 2, z, Mat.AIR);
+                            }
+                            else if (foot && up == null && noise2(x / 2.0, z / 2.0, 641) > 0.42) {
+                                force(x, y, z, Mat.MOSS);   // a clump at the wall's foot
+                                double k = hash(x, y + 643, z);
+                                force(x, y + 1, z, k < 0.45 ? Mat.FERN : k < 0.8 ? Mat.SHORT_GRASS : Mat.FLOWER_WHITE);
+                            }
+                        } else if (a == Mat.MOSS && !foot && pavedRound(sc, x, y, z) >= 5) {
+                            // moss that crept into the plaza goes back to paving, with whatever grew on it
+                            force(x, y, z, Mat.PALE);
+                            Mat up = sc.at(x, y + 1, z);
+                            if (up != null && !up.supports()) force(x, y + 1, z, Mat.AIR);
+                        }
+                    } else if (zn == LabyrinthZone.WATER) {
+                        if (a != Mat.MOSS && a != Mat.MOSS_CARPET || !nearWater(sc, x, y, z)) continue;
+                        if (a == Mat.MOSS) {
+                            Map<Mat, Integer> nb = new HashMap<>();
+                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) {
+                                Mat b = sc.at(x + d[0], y, z + d[1]);
+                                if (b != null && b != Mat.MOSS && mossable(b)) nb.merge(b, 1, Integer::sum);
+                            }
+                            Mat to = nb.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(Mat.CAVE_ROCK);
+                            force(x, y, z, to);
+                        } else {
+                            double k = hash(x, y + 631, z);
+                            force(x, y, z, k < 0.3 ? Mat.FERN : k < 0.45 ? Mat.CORAL_LAND : Mat.AIR);
+                        }
+                    } else {
+                        Mat up = sc.at(x, y + 1, z);
+                        if (paving(a) && up != null && bedPlant(up)) { force(x, y + 1, z, Mat.AIR); continue; }
+                        if (a != Mat.RAINBOW_GRASS || up != null && up.supports()) continue;
+                        boolean edge = false;
+                        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                            Mat b = sc.at(x + d[0], y, z + d[1]), b1 = sc.at(x + d[0], y + 1, z + d[1]), b2 = sc.at(x + d[0], y + 2, z + d[1]);
+                            if (pathStone(b) && (b1 == null || !b1.supports()) && b2 == null) { edge = true; break; }
+                        }
+                        if (!edge) continue;
+                        force(x, y, z, Mat.BRICK);
+                        if (up != null) force(x, y + 1, z, Mat.AIR);
+                    }
+                }
+            }
+        }
+    }
+
     private void vegetation() {
         Set<Long> nearMech = new HashSet<>();
         for (Mech m : mechs)

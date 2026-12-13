@@ -32,6 +32,7 @@ public final class GrassTuftModels {
         int wrapped = 0;
         java.util.List<Block> plants = new java.util.ArrayList<>(List.of(McSlimeBlocks.RAINBOW_SHORT_GRASS.get(), McSlimeBlocks.RAINBOW_TALL_GRASS.get()));
         plants.addAll(List.of(GrassBladeRenderer.isleTuftBlocks()));   // Ember Valley / Starlight tufts too
+        plants.addAll(List.of(GrassBladeRenderer.labyrinthTuftBlocks()));   // the Dream Land's petal tufts
         plants.addAll(List.of(GrassBladeRenderer.vanillaShortPlants()));   // vanilla grass and ferns (Labyrinth, Powderfall)
         plants.addAll(List.of(GrassBladeRenderer.vanillaTallPlants()));
         plants.addAll(List.of(GrassBladeRenderer.flowerBlocks()));   // GPU flower patches

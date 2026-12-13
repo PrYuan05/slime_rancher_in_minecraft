@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/labyrinth_cobalt_grass"
+      },
+      {
+        "model": "mcslime:block/labyrinth_cobalt_grass",
+        "y": 90
+      },
+      {
+        "model": "mcslime:block/labyrinth_cobalt_grass",
+        "y": 180
+      },
+      {
+        "model": "mcslime:block/labyrinth_cobalt_grass",
+        "y": 270
+      }
+    ]
+  }
+}

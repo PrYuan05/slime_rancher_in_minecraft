@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcslime:block/labyrinth_ruby_grass",
+        "weight": 3
+      },
+      {
+        "model": "mcslime:block/labyrinth_ruby_grass_short",
+        "weight": 2
+      }
+    ]
+  }
+}

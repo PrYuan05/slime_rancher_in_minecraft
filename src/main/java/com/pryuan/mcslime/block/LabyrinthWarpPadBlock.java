@@ -194,20 +194,26 @@ public class LabyrinthWarpPadBlock extends Block {
     private static final Map<UUID, double[]> LAST = new ConcurrentHashMap<>();
 
     /**
-     * The middle pad block under the doorway whose veil is at {@code pos}, or null when {@code pos} holds no doorway veil.
+     * The middle pad block of the gate whose doorway veil is at {@code pos}, or null when {@code pos} holds no veil. In
+     * the labyrinth the gate whose ring hole holds {@code pos} (round 14: the hole is a 9-wide disc, wider than the
+     * pad); elsewhere (GameTests) the pad straight below.
      */
     public static BlockPos doorwayMiddle(Level level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
-        if (!(st.getBlock() instanceof LabyrinthWarpLightBlock)) return null;
-        int part = st.getValue(LabyrinthWarpLightBlock.PART);
-        if (part == LabyrinthWarpLightBlock.KEYSTONE) return null;
-        int u, h;
-        if (part == 12) { u = 0; h = 5; }
-        else if (part == LabyrinthWarpLightBlock.TOP_WEST) { u = -1; h = 5; }
-        else if (part == LabyrinthWarpLightBlock.TOP_EAST) { u = 1; h = 5; }
-        else { u = part % 3 - 1; h = part / 3 + 1; }
-        boolean alongX = st.getValue(LabyrinthWarpLightBlock.AXIS) == net.minecraft.core.Direction.Axis.X;
-        return pos.offset(alongX ? -u : 0, -h, alongX ? 0 : -u);
+        if (!(st.getBlock() instanceof LabyrinthWarpLightBlock) || st.getValue(LabyrinthWarpLightBlock.PART) == LabyrinthWarpLightBlock.KEYSTONE) return null;
+        if (level.dimension().equals(LabyrinthDimension.LEVEL))
+            for (LabyrinthLayout.Warp w : LabyrinthLayout.get().warps()) {
+                int du = w.opensNorthSouth() ? pos.getX() - w.x() : pos.getZ() - w.z();
+                int df = w.opensNorthSouth() ? pos.getZ() - w.z() : pos.getX() - w.x();
+                if (df == 0 && LabyrinthLayout.Warp.inHole(du, pos.getY() - w.y())) return new BlockPos(w.x(), w.y(), w.z());
+            }
+        for (int dy = 1; dy <= 12; dy++) {
+            BlockPos q = pos.below(dy);
+            BlockState qs = level.getBlockState(q);
+            if (qs.getBlock() instanceof LabyrinthWarpPadBlock) return middle(qs, q);
+            if (!(qs.getBlock() instanceof LabyrinthWarpLightBlock)) return null;
+        }
+        return null;
     }
 
     /**
