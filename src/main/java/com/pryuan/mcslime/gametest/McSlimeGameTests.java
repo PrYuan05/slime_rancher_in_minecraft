@@ -2580,6 +2580,52 @@ public final class McSlimeGameTests {
                 }
             }
         }
+        // round 10: the pierced balustrades (the plaza's rim and the climbs of bridge 7) and the drifting stones, as
+        // placed, are all Sky stone and take its tones
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        var smp = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
+        java.util.List<int[]> probes = new java.util.ArrayList<>();
+        for (int[] d : lay.skyDebris()) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -4; dy <= 2; dy++)
+            probes.add(new int[]{d[0] + dx, d[1] + dy, d[2] + dz});
+        for (int x = -32; x <= 32; x++) for (int z = -12; z <= 52; z++) for (int y = 81; y <= 82; y++) probes.add(new int[]{x, y, z});
+        int seen = 0;
+        for (int[] q : probes) {
+            var m = smp.at(q[0], q[1], q[2]);
+            if (m == null || !(m == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.PALE || m.name().startsWith("PSTAIR_T"))) continue;
+            seen++;
+            var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyBlock(m, q[0], q[1], q[2]);
+            var id = st == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+            if (id == null || !id.getNamespace().equals("mcslime") || !ok.matcher(id.getPath()).matches()) {
+                helper.fail("the Sky's balustrade or drifting stone " + m + " at " + q[0] + "," + q[1] + "," + q[2] + " is " + id);
+                return;
+            }
+        }
+        if (lay.skyDebris().size() < 2 || seen < 100) {
+            helper.fail("the Sky has " + lay.skyDebris().size() + " drifting stones and " + seen + " balustrade blocks");
+            return;
+        }
+        // no bright pink cloud anywhere in the Sky (user: 上面粉色的雲刪掉): the sea, its mounds, the banks and the
+        // wall-foot collars are all white, mist or shade
+        int clouds = 0;
+        for (int x = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.x0 - 30; x <= com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.x1 + 30; x += 6)
+            for (int z = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.z0 - 30; z <= com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY.z1 + 30; z += 5) {
+                if (com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.blockZone(x, z) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY) continue;
+                var col = lay.column(x, z);
+                for (int y = 24; y < 120; y++) {
+                    var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.cloudBlockAt(col, x, y, z);
+                    if (st == null) continue;
+                    clouds++;
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+                    if (!id.getPath().matches("labyrinth_cloud_(white|mist|shade)")) {
+                        helper.fail("pink or stray cloud in the Sky at " + x + "," + y + "," + z + ": " + id);
+                        return;
+                    }
+                }
+            }
+        if (clouds < 1000) {
+            helper.fail("only " + clouds + " cloud blocks sampled in the Sky");
+            return;
+        }
         helper.succeed();
     }
 }
