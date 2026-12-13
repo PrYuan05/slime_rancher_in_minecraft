@@ -82,7 +82,7 @@ def single16():
         K.RING = K.ring()
         K.vnoise = lambda s, cell: orig(s, min(cell, 8))
         rnd = random.Random(986)
-        st = K.courses(rnd, (8,), (1,), 7, 12, gap=3)
+        st = K.courses(rnd, (8,), (1,), 16, 16, gap=6)       # 兩層、每層一條直縫（錯開），遠看和大圖一樣
         for s in st:
             s.off = rnd.choice((0, 0, 1, -1))
         idx = K.paint(st, 987, levels, vjoint=1, hjoint=0, fine_w=0.6, micro=0.5)
