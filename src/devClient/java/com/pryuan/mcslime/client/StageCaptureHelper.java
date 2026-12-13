@@ -6671,7 +6671,15 @@ public final class StageCaptureHelper {
         java.util.Set<String> seenRoom = new java.util.HashSet<>();
         var sampler = new com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Sampler(lay);
         for (var a : lay.spawnAnchors()) {
-            if (a.zone() == com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY || !seenRoom.add(a.room())) continue;
+            if (a.zone() == com.pryuan.mcslime.world.labyrinth.LabyrinthZone.SKY || seenRoom.contains(a.room())) continue;
+            // round 11: skip an anchor with leaves or rock right round the lens (dream_central_in looked into a canopy)
+            boolean boxed = false;
+            for (int dx = -1; dx <= 1 && !boxed; dx++) for (int dz = -1; dz <= 1 && !boxed; dz++) for (int dy = 1; dy <= 2 && !boxed; dy++) {
+                var c = sampler.at(a.x() + dx, a.y() + dy, a.z() + dz);
+                boxed = c != null && !c.passable();
+            }
+            if (boxed) continue;
+            seenRoom.add(a.room());
             var mod = lay.modules().stream().filter(m -> m.name().equals(a.room())).findFirst().orElse(null);
             double tx = mod != null ? mod.cx() + 0.5 : a.x() + 10.5, tz = mod != null ? mod.cz() + 0.5 : a.z() + 0.5;
             if (Math.hypot(tx - a.x() - 0.5, tz - a.z() - 0.5) < 4) { tx = a.x() + 12.5; }

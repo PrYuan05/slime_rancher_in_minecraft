@@ -2015,7 +2015,8 @@ public final class LabyrinthLayout {
          * buttresses in front of and behind the gate) a lilac stair sloping away from the gate and an upside-down lilac
          * stair under the cornice, both with their back to the gate.
          */
-        public static final int STONE = 0, TRIM = 1, STEP_POS = 2, STEP_NEG = 3, LIGHT = 4, KEY = 5, CAP = 6, CORBEL = 7;
+        public static final int STONE = 0, TRIM = 1, STEP_POS = 2, STEP_NEG = 3, LIGHT = 4, KEY = 5, CAP = 6, CORBEL = 7,
+                INNER_POS = 8, INNER_NEG = 9, PLINTH = 10;   // round 11: upside-down stairs rounding the opening's head; the zone's floor stone
 
         /**
          * The upright gate over the portal's middle row (SR2's labyrinth teleporter, user #91 round 5: at least five blocks
@@ -2030,17 +2031,20 @@ public final class LabyrinthLayout {
          * floor is exactly the 3 x 3 pad; the buttresses stand at f = +-2 with a corbelled hood between them at h7.
          */
         public java.util.List<int[]> gate() {
-            // #93 round 10 (coordinator, after SR2 014: "a big open ring", "no roof or hut"): a slim round arch. The door
-            // of light fills the whole 3 x 5 doorway (its round head is drawn in the texture) over the 3 x 3 pad; round it
-            // the indigo jambs, three deep beside the pad, then the head: a stair at each shoulder (h6), stairs either side
-            // of the crown (h7) and a glowing keystone (h6) under a crown block (h7). 5 wide and 8 tall in all.
+            // #93 round 11 (coordinator, after SR2 014: a free-standing open ring, no box, no roof): two indigo pillars
+            // 2 wide and 6 tall (u = +-2, +-3) with the 3-wide door of light between them (3 x 5 over the 3 x 3 pad), a
+            // round head over the gap (an upside-down stair rounding each upper corner of the opening, a glowing keystone
+            // over its middle, stairs rounding the outer shoulders), on a 7 x 3 plinth of the zone's floor stone. One
+            // course thick: you see past it on both sides. INNER_POS faces +u (the stair's full side toward +u).
             java.util.List<int[]> out = new ArrayList<>();
-            for (int f = -1; f <= 1; f++) for (int u = -2; u <= 2; u++) for (int h = 0; h <= 7; h++) {
-                int a = Math.abs(u), kind;
-                int step = u < 0 ? STEP_POS : STEP_NEG;
-                if (a == 2) kind = h <= 5 ? TRIM : h == 6 ? (f == 0 ? step : -1) : -1;
-                else if (a == 1) kind = h == 0 ? -1 : h <= 5 ? (f == 0 ? LIGHT : -1) : h == 6 ? (f == 0 ? STONE : -1) : (f == 0 ? step : -1);
-                else kind = h == 0 ? -1 : h <= 5 ? (f == 0 ? LIGHT : -1) : h == 6 ? (f == 0 ? KEY : -1) : (f == 0 ? STONE : -1);
+            for (int f = -1; f <= 1; f++) for (int u = -3; u <= 3; u++) for (int h = 0; h <= 7; h++) {
+                int a = Math.abs(u), kind = -1;
+                if (h == 0) kind = a >= 2 ? PLINTH : -1;                       // the pad is the floor between the pillars
+                else if (f != 0) kind = -1;
+                else if (a >= 2 && h <= 5) kind = TRIM;                        // the pillars
+                else if (a <= 1 && h <= 5) kind = LIGHT;                       // the door of light
+                else if (h == 6) kind = a == 3 ? (u < 0 ? STEP_POS : STEP_NEG) : a == 2 ? TRIM : a == 1 ? (u < 0 ? INNER_NEG : INNER_POS) : KEY;
+                else if (h == 7) kind = a == 2 ? (u < 0 ? STEP_POS : STEP_NEG) : a <= 1 ? TRIM : -1;
                 if (kind < 0) continue;
                 out.add(new int[]{x + (opensNorthSouth ? u : f), y + h, z + (opensNorthSouth ? f : u), kind, u, h, f});
             }
@@ -2331,7 +2335,7 @@ public final class LabyrinthLayout {
             for (int t = 1; t <= hgt; t++) put(ax, y + t, az, Mat.AMETHYST);
             put(ax, y + hgt + 1, az, Mat.AMETHYST_CLUSTER);
         }
-        put(x, y, z, Mat.SHROOMLIGHT);   // lit from its foot, so it glows
+        if (seed != 465) put(x, y, z, Mat.SHROOMLIGHT);   // lit from its foot, so it glows (round 11: not on Dream's grass)
     }
 
     private void dressLava(Module m, Sampler sc, Set<Long> keep) {
@@ -2344,6 +2348,32 @@ public final class LabyrinthLayout {
         if (cave) roofFalls(m, sc, keep, Mat.LAVA, Mat.FALL_LAVA, 1, 10);
         // the rock glows: shroomlight veins in the walls, more in the floor (SR2's lava zone is bright orange-pink)
         glowWalls(m, sc, keep, Mat.SHROOMLIGHT, corridor ? 0.30 : 0.26, 0.035, 401);
+        // round 11 ("still mostly purple"): every face of cave rock within 3 of lava is warm stone (and glowing magma
+        // right at it), and the cave roofs carry clusters of shroomlight
+        for (int x = m.x0(); x <= m.x1(); x++) for (int z = m.z0(); z <= m.z1(); z++) {
+            if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
+            for (int y = m.y0(); y <= m.y1(); y++) {
+                Mat c = sc.at(x, y, z);
+                if (c != Mat.CAVE_ROCK && c != Mat.CAVE_ROCK_LIGHT) continue;
+                boolean exposed = false;
+                for (int[] o : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                    Mat q = sc.at(x + o[0], y + o[1], z + o[2]);
+                    if (q == null || q == Mat.AIR || q.plant()) { exposed = true; break; }
+                }
+                if (!exposed) continue;
+                int d = 9;
+                for (int dx = -3; dx <= 3 && d > 1; dx++) for (int dz = -3; dz <= 3 && d > 1; dz++) for (int dy = -3; dy <= 1 && d > 1; dy++)
+                    if (sc.at(x + dx, y + dy, z + dz) == Mat.LAVA) d = Math.min(d, Math.max(Math.abs(dx), Math.max(Math.abs(dz), Math.abs(dy))));
+                if (d <= 3) put(x, y, z, d == 1 && noise2(x / 2.0, (z + y) / 2.0, 423) > 0.6 ? Mat.MAGMA
+                        : noise2((x + y) / 3.0, (z - y) / 3.0, 425) > 0.5 ? Mat.WARM_STONE_Y : Mat.WARM_STONE);
+            }
+            // the roof over this column: the first rock above a floor with 5 clear
+            int fl = floorAt(m, sc, x, z, 5);
+            if (fl == Integer.MIN_VALUE) continue;
+            int r = fl + 6;
+            while (r < m.y1() && sc.at(x, r, z) == null) r++;
+            if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 3.0, z / 3.0, 427) > 0.68) put(x, r, z, Mat.SHROOMLIGHT);
+        }
         int count = 0;
         for (int x = m.x0() + 2; x <= m.x1() - 2; x++) for (int z = m.z0() + 2; z <= m.z1() - 2; z++) {
             if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
@@ -2461,13 +2491,14 @@ public final class LabyrinthLayout {
             } else if (g > 0.9975 && crys < 6) { crystals(sc, x, y, z, 465); crys++; }
         }
         // round 10: ruined arches (two pillars and a broken lintel) and small pools on the grass
-        int arches = 0, pools = 0;
+        // round 11: enough of them, and big enough, to show from above: 3 arches, 3 pools, 3 lantern clusters
+        int arches = 0, pools = 0, lamps = 0;
         for (int x = m.x0() + 5; x <= m.x1() - 9; x += 3) for (int z = m.z0() + 5; z <= m.z1() - 9; z += 3) {
-            if (arches >= 2 && pools >= 2) break;
+            if (arches >= 3 && pools >= 3 && lamps >= 3) break;
             double g = hash(x, 491, z);
             if (Math.hypot(x - cx, z - cz) < 7) continue;
             boolean alongX = hash(x, 493, z) < 0.5;
-            if (arches < 2 && g < 0.05) {
+            if (arches < 3 && g < 0.06) {
                 int ax = alongX ? 4 : 0, az = alongX ? 0 : 4;
                 int y = grassFloor(m, sc, keep, x, z), y2 = grassFloor(m, sc, keep, x + ax, z + az);
                 if (y == Integer.MIN_VALUE || y != y2) continue;
@@ -2481,13 +2512,34 @@ public final class LabyrinthLayout {
                     put(x + (alongX ? t : 0), y + 5, z + (alongX ? 0 : t), t == 2 ? Mat.BRICK : Mat.SLAB);
                 put(x + (alongX ? broken : 0) + (alongX ? 0 : 1), y + 1, z + (alongX ? 1 : broken), Mat.BRICK);   // the fallen block
                 arches++;
-            } else if (pools < 2 && g > 0.95) {
+            } else if (lamps < 3 && g > 0.5 && g < 0.53) {
+                // a lantern cluster: three or four lantern posts of different heights round a ring of glow mushrooms
                 int y = grassFloor(m, sc, keep, x, z);
                 if (y == Integer.MIN_VALUE) continue;
-                double ra = 2.2 + hash(x, 499, z) * 1.3, rb = 1.6 + hash(x, 501, z);
+                int[][] posts = {{0, 0}, {2, 1}, {-1, 2}, {1, -2}};
+                int placed = 0;
+                for (int k = 0; k < posts.length; k++) {
+                    int px = x + posts[k][0], pz = z + posts[k][1];
+                    if (grassFloor(m, sc, keep, px, pz) != y) continue;
+                    int ht = 1 + (k + (int) (hash(px, 505, pz) * 2)) % 3;
+                    boolean clear = true;
+                    for (int t = 1; t <= ht + 1 && clear; t++) clear = sc.at(px, y + t, pz) == null && !overlayAt.containsKey(posKey(px, y + t, pz));
+                    if (!clear) continue;
+                    for (int t = 1; t <= ht; t++) put(px, y + t, pz, Mat.LOG);
+                    put(px, y + ht + 1, pz, Mat.LANTERN);
+                    placed++;
+                }
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+                    if (hash(x + dx, 507, z + dz) < 0.4 && grassFloor(m, sc, keep, x + dx, z + dz) == y)
+                        put(x + dx, y + 1, z + dz, hash(x + dx, 509, z + dz) < 0.5 ? Mat.GLOW_SHROOM_PINK : Mat.GLOW_SHROOM_BLUE);
+                if (placed >= 2) lamps++;
+            } else if (pools < 3 && g > 0.94) {
+                int y = grassFloor(m, sc, keep, x, z);
+                if (y == Integer.MIN_VALUE) continue;
+                double ra = 3.0 + hash(x, 499, z) * 2.0, rb = 2.2 + hash(x, 501, z) * 1.5;
                 java.util.List<int[]> cells = new ArrayList<>();
                 boolean ok = true;
-                for (int dx = -5; dx <= 5 && ok; dx++) for (int dz = -5; dz <= 5 && ok; dz++) {
+                for (int dx = -8; dx <= 8 && ok; dx++) for (int dz = -8; dz <= 8 && ok; dz++) {
                     double e = Math.sqrt(dx * dx / (ra * ra) + dz * dz / (rb * rb));
                     if (e > 1.45) continue;
                     int yy = grassFloor(m, sc, keep, x + dx, z + dz);
@@ -2592,13 +2644,19 @@ public final class LabyrinthLayout {
                 else if (hash(x, 483, z) < 0.3) put(x, F + 2, z, Mat.FLAME_GRASS);
             }
         }
-        // round 10 (SR2 039): a green beam of light hanging from the dome down over the pedestal: a froglight core in
-        // lime glass, from the roof to 7 over the floor, clear of the fight
-        int roof = F + 8;
+        // round 11 (SR2 039, "the beam floats"): the Prismacore's pedestal, a ring of pale stone with green-lit
+        // corners round the centre, and the green beam rising from it to the hanging lamp. The centre (PRISMACORE) stays
+        // standable with three clear (the finale's landing point, and the step down from the ring), so the beam's
+        // froglight core starts at F + 4 and its lime glass arms at F + 5, clear of anyone standing on the ring
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            if ((dx != 0 || dz != 0) && sc.at(CX + dx, F + 1, CZ + dz) == null)
+                put(CX + dx, F + 1, CZ + dz, Math.abs(dx) + Math.abs(dz) == 2 ? Mat.LIGHT_GREEN : Mat.PALE);
+        int roof = F + 4;
         while (roof < F + 60 && sc.at(CX, roof, CZ) == null) roof++;
-        if (roof < F + 60) for (int y = F + 7; y < roof; y++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+        if (roof < F + 60) for (int y = F + 4; y < roof; y++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             if (sc.at(CX + dx, y, CZ + dz) != null || Math.abs(dx) + Math.abs(dz) == 2) continue;
-            put(CX + dx, y, CZ + dz, dx == 0 && dz == 0 ? Mat.LIGHT_GREEN : Mat.GLASS_LIME);
+            if (dx == 0 && dz == 0) put(CX, y, CZ, Mat.LIGHT_GREEN);
+            else if (y >= F + 5) put(CX + dx, y, CZ + dz, Mat.GLASS_LIME);
         }
         // ivy up the hall's wall, in clumps between the doors and niches
         for (int x = CX - 24; x <= CX + 24; x++) for (int z = CZ - 24; z <= CZ + 24; z++) {

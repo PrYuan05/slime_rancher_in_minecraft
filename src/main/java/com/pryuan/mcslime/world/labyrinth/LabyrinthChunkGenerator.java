@@ -367,7 +367,8 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         Block light = McSlimeBlocks.LABYRINTH_WARP_LIGHT.get();
         BlockState lilac = McSlimeBlocks.LABYRINTH_LILAC_BRICK.get().defaultBlockState();
         BlockState indigo = McSlimeBlocks.LABYRINTH_INDIGO_BRICK.get().defaultBlockState();
-        BlockState stairs = McSlimeBlocks.LABYRINTH_LILAC_BRICK_STAIRS.get().defaultBlockState();
+        // round 11: the ring is one indigo piece, so its stairs are indigo too
+        BlockState stairs = McSlimeBlocks.LABYRINTH_INDIGO_BRICK_STAIRS.get().defaultBlockState();
         for (LabyrinthLayout.Warp w : layout.warps()) {
             Direction.Axis axis = w.opensNorthSouth() ? Direction.Axis.X : Direction.Axis.Z;
             Direction plusU = w.opensNorthSouth() ? Direction.EAST : Direction.SOUTH;
@@ -379,6 +380,12 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                     case LabyrinthLayout.Warp.TRIM -> indigo;
                     case LabyrinthLayout.Warp.STEP_POS -> stairs.setValue(StairBlock.FACING, plusU);
                     case LabyrinthLayout.Warp.STEP_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite());
+                    // round 11: the opening's rounded head, upside-down, full side away from the opening
+                    case LabyrinthLayout.Warp.INNER_POS -> stairs.setValue(StairBlock.FACING, plusU)
+                            .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+                    case LabyrinthLayout.Warp.INNER_NEG -> stairs.setValue(StairBlock.FACING, plusU.getOpposite())
+                            .setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+                    case LabyrinthLayout.Warp.PLINTH -> state(ZonePalette.of(LabyrinthZone.at(w.x(), w.z())).floor(), LabyrinthZone.at(w.x(), w.z()));
                     // buttress caps and cornice corbels keep their back to the gate (f = 0)
                     case LabyrinthLayout.Warp.CAP -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF);
                     case LabyrinthLayout.Warp.CORBEL -> stairs.setValue(StairBlock.FACING, c[6] > 0 ? plusF.getOpposite() : plusF)

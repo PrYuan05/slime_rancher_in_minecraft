@@ -460,26 +460,26 @@ class LabyrinthLayoutTest {
     }
 
     @Test
-    void warpGateIsAThreeDeepDoorwayAsWideAsItsPad() {
-        // the gate kept for the labyrinth's ways in and out (#93 round 7): the door-shaped passage over the 3 x 3 pad
+    void warpGateIsAnOpenRingAsWideAsItsPad() {
+        // #93 round 11: a free-standing ring: pillars 2 wide and 6 tall either side of a 3-wide door of light 5 tall over
+        // the 3 x 3 pad, a rounded head with a keystone, on a 7 x 3 plinth; nothing in front of or behind it above the plinth
         for (boolean ns : new boolean[]{true, false}) {
             LabyrinthLayout.Warp w = new LabyrinthLayout.Warp("t", 0, 0, 0, 9, 0, 9, ns, "t");
-            int doorTop = 0;
-            java.util.Set<String> cells = new java.util.HashSet<>();
+            java.util.Map<String, Integer> kind = new java.util.HashMap<>();
             for (int[] c : w.gate()) {
-                cells.add(c[4] + "," + c[5] + "," + c[6]);
+                kind.put(c[4] + "," + c[5] + "," + c[6], c[3]);
                 assertEquals(c[6], ns ? c[2] : c[0], "f runs through the door");
                 assertEquals(c[4], ns ? c[0] : c[2], "u runs across the door");
-                if (c[3] == LabyrinthLayout.Warp.LIGHT || c[3] == LabyrinthLayout.Warp.KEY) assertEquals(0, c[6], "the door is in the gate's plane");
-                if (c[3] == LabyrinthLayout.Warp.LIGHT) doorTop = Math.max(doorTop, c[5]);
-                if (Math.abs(c[4]) <= 1 && c[3] != LabyrinthLayout.Warp.LIGHT && c[3] != LabyrinthLayout.Warp.KEY)
-                    assertTrue(c[5] >= (c[4] == 0 ? 6 : 5), "the doorway is open over the whole pad, door-shaped, all through the gate");
+                if (c[5] >= 1) assertEquals(0, c[6], "one course thick above the plinth: " + java.util.Arrays.toString(c));
             }
-            assertTrue(doorTop >= 5, "the door of light is at least five blocks tall: " + doorTop);
-            for (int f = -1; f <= 1; f++) {   // the doorway's sides are the gate's jambs all the way through: pad = door width
-                assertTrue(cells.contains("-2,1," + f) && cells.contains("2,1," + f), "jambs at u = +-2 through f " + f);
-                if (f != 0) for (int u = -1; u <= 1; u++) assertFalse(cells.contains(u + ",1," + f), "open doorway at " + u + "," + f);
+            for (int u = -1; u <= 1; u++) for (int h = 1; h <= 5; h++)
+                assertEquals(LabyrinthLayout.Warp.LIGHT, kind.get(u + "," + h + ",0"), "door of light fills 3 x 5 at " + u + "," + h);
+            for (int u : new int[]{-3, -2, 2, 3}) {
+                for (int h = 1; h <= 6; h++) assertNotNull(kind.get(u + "," + h + ",0"), "pillar at " + u + "," + h);
+                for (int f = -1; f <= 1; f++) assertEquals(LabyrinthLayout.Warp.PLINTH, kind.get(u + ",0," + f), "plinth at " + u + "," + f);
             }
+            assertEquals(LabyrinthLayout.Warp.KEY, kind.get("0,6,0"), "keystone over the door");
+            for (int u = -1; u <= 1; u++) for (int f = -1; f <= 1; f++) assertNull(kind.get(u + ",0," + f), "the pad is the floor");
         }
     }
 
@@ -683,6 +683,7 @@ class LabyrinthLayoutTest {
         }
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
             assertTrue(s.at(cx + dx, 59, cz + dz) != null && s.at(cx + dx, 59, cz + dz).stopsBeam(), "arena floor hole at " + dx + "," + dz);
+            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && (dx != 0 || dz != 0)) continue;   // round 11: the Prismacore's pedestal ring
             assertNull(s.at(cx + dx, 60, cz + dz), "arena clutter at " + dx + "," + dz);
         }
     }
