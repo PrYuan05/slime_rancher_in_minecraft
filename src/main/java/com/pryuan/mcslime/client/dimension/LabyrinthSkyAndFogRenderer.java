@@ -101,7 +101,7 @@ public final class LabyrinthSkyAndFogRenderer {
         }
         if (skyShare > 0.0F) {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.level != null) {
+            if (mc.level != null && !NO_SHEETS) {
                 LabyrinthCloudTops.update(mc.level, cam.x, cam.z);
                 renderSkyCloudStack(collector, poseStack, cam.x, cam.y, cam.z, LabyrinthCloudTops.FADE_END + 2.0F, LabyrinthCloudLight.TILE,
                         skyShare, timeSec * 0.012F, timeSec * 0.008F, blend);
@@ -211,6 +211,9 @@ public final class LabyrinthSkyAndFogRenderer {
             }
         });
     }
+
+    /** Review aid, {@code MCSLIME_CLOUD_SHEETS=0}: no cloud sheets, only the cloud blocks (before/after in one build). */
+    private static final boolean NO_SHEETS = "0".equals(System.getenv("MCSLIME_CLOUD_SHEETS"));
 
     /** Review aid, {@code MCSLIME_CLOUD_DEBUG=1}: each sheet a strong hue by its height (red low .. violet high). */
     private static final boolean DEBUG_SHEETS = "1".equals(System.getenv("MCSLIME_CLOUD_DEBUG"));
