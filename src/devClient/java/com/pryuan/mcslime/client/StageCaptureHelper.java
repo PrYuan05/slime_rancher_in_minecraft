@@ -7042,6 +7042,14 @@ public final class StageCaptureHelper {
             mc.options.fov().set(70);
             mc.options.fovEffectScale().set(0.0D);
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamemode spectator @a"));
+            // the Rainbow Island clock the labyrinth's night follows: MCSLIME_SL_TIME (18000 = midnight), noon by default, held
+            String tm = System.getenv("MCSLIME_SL_TIME");
+            String time = tm == null || tm.isBlank() ? "6000" : tm.trim();
+            server.execute(() -> {
+                var src = server.createCommandSourceStack().withSuppressedOutput();
+                server.getCommands().performPrefixedCommand(src, "time set " + time);
+                server.getCommands().performPrefixedCommand(src, "gamerule advance_time false");
+            });
         }
         if (t < 20) return;
         double[][] shots = slShots();
@@ -7059,7 +7067,13 @@ public final class StageCaptureHelper {
         String name = "sky_light_" + String.format("%02d", i + 1) + "_" + SL_NAMES[i];
         if (local == 0) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(java.util.Locale.ROOT, "execute in mcslime:grey_labyrinth run tp @a %.1f %.1f %.1f %.1f %.1f", c[0], c[1], c[2], c[3], c[4])));
-        if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        // set the camera, then again just before the grab with no drift left over from the teleport (a run once caught the
+        // west wall shot 9 blocks off and the cloud view turned), the same view in every pass
+        if (local == 280 || local == 330 || local == 348) server.execute(() -> {
+            if (!server.getPlayerList().getPlayers().isEmpty()) server.getPlayerList().getPlayers().getFirst().setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        });
+        if (local == 280 || local == 330 || local == 348) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
+        if (local == 352 && mc.player != null) mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         // the lamp shot: a walkway lantern near the plaza, the camera 8 blocks south of it at its height looking north, so the
         // north ring wall ~100 blocks out sits in the same frame (the default shot stays if none is found)
         if (local == 270 && name.endsWith("_lamp")) server.execute(() -> {
@@ -7117,7 +7131,9 @@ public final class StageCaptureHelper {
             java.nio.file.Path out = mc.gameDirectory.toPath().resolve("screenshots").resolve(name + ".rays.csv");
             java.nio.file.Files.createDirectories(out.getParent());
             java.nio.file.Files.writeString(out, sb.toString());
-            McSlimeMod.LOGGER.info("[SkyLight] {} eye={} rays written", name, eye);
+            McSlimeMod.LOGGER.info("[SkyLight] {} eye={} yaw={} pitch={} night={} rays written", name, eye,
+                    String.format(java.util.Locale.ROOT, "%.1f", cam.yRot()), String.format(java.util.Locale.ROOT, "%.1f", cam.xRot()),
+                    com.pryuan.mcslime.client.dimension.LabyrinthNight.current());
         } catch (java.io.IOException e) {
             McSlimeMod.LOGGER.warn("[SkyLight] rays for {} failed: {}", name, e.toString());
         }

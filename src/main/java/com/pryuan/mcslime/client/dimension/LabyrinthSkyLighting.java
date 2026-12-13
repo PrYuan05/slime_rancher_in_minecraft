@@ -70,17 +70,33 @@ public final class LabyrinthSkyLighting {
         return (float) (t * t * (3.0D - 2.0D * t));
     }
 
+    // Each colour below is the daytime one moved toward its midnight colour by tonight's amount
+    // ({@link LabyrinthNight#current()}, 0 by day and in the unit tests unless they pass one).
+
     public static float[] fogRgb(double camY) {
-        return mix(rgb(FOG_LOW), rgb(FOG_HIGH), heightT(camY));
+        return fogRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] fogRgb(double camY, float night) {
+        return LabyrinthNight.toward(mix(rgb(FOG_LOW), rgb(FOG_HIGH), heightT(camY)), LabyrinthNight.NIGHT_SKY_FOG, night);
     }
 
     public static float[] horizonRgb(double camY) {
-        return mix(rgb(HORIZON_LOW), rgb(HORIZON_HIGH), heightT(camY));
+        return horizonRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] horizonRgb(double camY, float night) {
+        return LabyrinthNight.toward(mix(rgb(HORIZON_LOW), rgb(HORIZON_HIGH), heightT(camY)), LabyrinthNight.SKY_HORIZON_NIGHT, night);
     }
 
     /** The zone's own sky colour ({@link LabyrinthZone#SKY}), leaning a little toward lavender up high. */
     public static float[] zenithRgb(double camY) {
-        return mix(LabyrinthZone.SKY.fogRgbF(), rgb(ZENITH_HIGH_TINT), heightT(camY) * ZENITH_HIGH_MIX);
+        return zenithRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] zenithRgb(double camY, float night) {
+        return LabyrinthNight.toward(mix(LabyrinthZone.SKY.fogRgbF(), rgb(ZENITH_HIGH_TINT), heightT(camY) * ZENITH_HIGH_MIX),
+                LabyrinthNight.SKY_ZENITH_NIGHT, night);
     }
 
     /** Sky dome, horizon layer opacity: none well below the horizon, full from just under it up. */
@@ -105,7 +121,11 @@ public final class LabyrinthSkyLighting {
 
     /** The cloud sea's own colour straight below: a light blue-white (the layers' puffs are white on it). */
     public static float[] cloudBaseRgb(double camY) {
-        return mix(rgb(CLOUD_BASE), cloudHazeRgb(camY), 0.1F);
+        return cloudBaseRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] cloudBaseRgb(double camY, float night) {
+        return mix(LabyrinthNight.toward(rgb(CLOUD_BASE), LabyrinthNight.CLOUD_BASE_NIGHT, night), cloudHazeRgb(camY, night), 0.1F);
     }
 
     private static float smooth(float t) {
@@ -118,7 +138,11 @@ public final class LabyrinthSkyLighting {
 
     /** The far cloud sea's colour: the horizon's light blue-purple / lavender with a touch of the haze. */
     public static float[] cloudHazeRgb(double camY) {
-        return mix(horizonRgb(camY), fogRgb(camY), 0.15F);
+        return cloudHazeRgb(camY, LabyrinthNight.current());
+    }
+
+    public static float[] cloudHazeRgb(double camY, float night) {
+        return mix(horizonRgb(camY, night), fogRgb(camY, night), 0.15F);
     }
 
     /** How far a cloud vertex {@code dist} blocks away has faded toward {@link #cloudHazeRgb}: 0 near, 1 at the rim. */

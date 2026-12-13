@@ -4,7 +4,7 @@
 // Grey Labyrinth soft light, final pass: zone grading (LabyrinthSoftLight.grade mirrors this), soft bloom, vignette.
 // Parameter texture (4 x 1, RGBA):
 //   0: shadow tint rgb, amount      1: highlight tint rgb, amount
-//   2: contrast, saturation / 2, bloom, bloom threshold      3: vignette, master amount
+//   2: contrast, saturation / 2, bloom, bloom threshold      3: vignette, master amount, shadow desaturation
 
 uniform sampler2D InSampler;
 uniform sampler2D BloomSampler;
@@ -33,6 +33,10 @@ void main() {
 
     // shadows lean toward the zone's tint hue, luminance kept; pure black barely moves
     float sw = (1.0 - smoothstep(0.1, 0.75, l)) * smoothstep(0.0, 0.12, l);
+    // first some of the true shadows' own colour out (the Lava Depths' red rock reads cool whatever its block light; the
+    // mid-tones and lit rock keep their warm pink), then the tint
+    float dw = (1.0 - smoothstep(0.22, 0.38, l)) * smoothstep(0.0, 0.12, l);
+    c = vec3(l) + (c - vec3(l)) * (1.0 - p3.b * dw);
     vec3 st = p0.rgb - dot(p0.rgb, LUMA);
     // lit faces warm a little, but blue things (the sky, the cloud sea) keep their colour
     float blue = clamp((c.b - c.r) * 4.0, 0.0, 1.0);
