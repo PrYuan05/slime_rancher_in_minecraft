@@ -4635,7 +4635,8 @@ public final class LabyrinthLayout {
             if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 9.0, z / 9.0, 427) > (cave ? 0.85 : 0.9)) put(x, r, z, Mat.SHROOMLIGHT);
         }
         int count = 0;
-        List<int[]> focal = new ArrayList<>();
+        List<int[]> focal = new ArrayList<>(), patches = new ArrayList<>();
+        int clumps = 0;
         for (int x = m.x0() + 2; x <= m.x1() - 2; x++) for (int z = m.z0() + 2; z <= m.z1() - 2; z++) {
             if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
             int y = floorAt(m, sc, x, z, 6);
@@ -4665,15 +4666,22 @@ public final class LabyrinthLayout {
                 put(px, y + 1, pz, Mat.SHROOMLIGHT);
             }
             if (sc.at(x, y + 1, z) != null) continue;
-            // the floor's plants grow in two places only, two kinds each, in clumps; the open floor between stays bare:
-            // ruby grass and ember fungus beside the lava, ruby grass and flame grass at the walls' feet
-            if (lavaD >= 2 && lavaD <= 3 && noise2(x / 3.0, z / 3.0, 433) > 0.55 && hash(x, 435, z) < 0.75) {
+            // the floor's plants grow in clumps, two kinds each, ruby grass the base: beside the lava with ember fungus,
+            // at the walls' feet with flame grass (user, after the calm-down: 「植物還要在阿」 - wider, denser clumps)
+            if (lavaD >= 2 && lavaD <= 4 && noise2(x / 3.5, z / 3.5, 433) > 0.45 && hash(x, 435, z) < 0.85) {
                 put(x, y + 1, z, hash(x, 415, z) < 0.8 ? Mat.EMBER_SHRUB : Mat.EMBER_FUNGUS);
                 continue;
             }
-            if (lavaD > 3 && nearWall(sc, x, y, z, 1) && noise2(x / 4.0, z / 4.0, 413) > 0.62 && hash(x, 437, z) < 0.7) {
-                put(x, y + 1, z, hash(x, 415, z) < 0.55 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS);
+            if (lavaD > 4 && nearWall(sc, x, y, z, 2) && noise2(x / 4.0, z / 4.0, 413) > 0.56 && hash(x, 437, z) < 0.85) {
+                put(x, y + 1, z, hash(x, 415, z) < 0.7 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS);
                 continue;
+            }
+            // and a few big clumps out on the open floor (4-8 across), so it is not bare: ruby grass with one other kind
+            if (lavaD > 4 && !nearWall(sc, x, y, z, 1) && hash(x, 439, z) < 0.03 && clumps < (cave ? 5 : 2)) {
+                boolean apart = true;
+                for (int[] c : patches) apart &= Math.hypot(c[0] - x, c[1] - z) > 12;
+                for (int[] c : focal) apart &= Math.hypot(c[0] - x, c[1] - z) > 8;
+                if (apart) { floorClump(sc, keep, x, y, z); patches.add(new int[]{x, z}); clumps++; continue; }
             }
             // a few big crystal formations as focal points, out in the open, well apart (SR2 048)
             if (lavaD > 4 && !nearWall(sc, x, y, z, 2) && hash(x, 407, z) < 0.03 && count < (cave ? 3 : 1)) {
@@ -4681,6 +4689,18 @@ public final class LabyrinthLayout {
                 for (int[] c : focal) apart &= Math.hypot(c[0] - x, c[1] - z) > 16;
                 if (apart) { crystals(sc, x, y, z, 411); focal.add(new int[]{x, z}); count++; }
             }
+        }
+    }
+
+    /** A ragged round clump of ruby grass, 4-8 across, on the floor level y round (cx, cz), with flame grass or ember fungus. */
+    private void floorClump(Sampler sc, Set<Long> keep, int cx, int y, int cz) {
+        double r = 2 + 2 * hash(cx, 441, cz);
+        Mat other = hash(cx, 443, cz) < 0.5 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            int x = cx + dx, z = cz + dz;
+            if (Math.hypot(dx, dz) > r * (0.75 + 0.5 * noise2(x / 2.0, z / 2.0, 445)) || keepClear(keep, x, z)) continue;
+            if (!solidAt(sc.at(x, y, z)) || sc.at(x, y + 1, z) != null || sc.at(x, y + 2, z) != null) continue;
+            if (hash(x, 447, z) < 0.82) put(x, y + 1, z, hash(x, 449, z) < 0.72 ? Mat.EMBER_SHRUB : other);
         }
     }
 
