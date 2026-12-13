@@ -1034,8 +1034,37 @@ public final class LabyrinthLayout {
                     if (tv == 2 && h == 1) yield p.band();
                 }
                 if (adu == N - 5 && tv <= 2 && h == 1) yield p.band();
-                // fountain
                 double rf = Math.sqrt(du * du + v * v);
+                // layered terrain (SR2 footage review P0): a shallow pool sunk 5 into the floor between the channels, a pale
+                // marble floor under a hand of water, tiered curved steps down to it; the fountain stands up out of it
+                double e = Math.pow(du / (N - 8.5), 4) + Math.pow(v / 6.5, 4);
+                if (e < 1 && h <= 0 && h >= -6 && !(rf < 4.5 && h >= -4)) {
+                    int top = e < 0.55 ? -5 : e < 0.7 ? -3 : e < 0.85 ? -2 : -1;
+                    if (top == -5) yield h == -4 ? Mat.WATER : h == -5 ? Mat.CALCITE : h > -4 ? Mat.AIR : p.wallBack();
+                    if (h > top) yield Mat.AIR;
+                    if (h == top) yield top == -3 && e >= 0.66 || top == -2 && e >= 0.82 || top == -1 && e >= 0.97 ? p.trim() : Mat.CALCITE;
+                    yield p.wallBack();
+                }
+                if (rf < 4.5 && h >= -4 && h <= -1) yield rf >= 3.5 ? p.trim() : p.band();   // the fountain's pedestal
+                // an arcade and a balcony (+7) along both long walls, a stair up to each at the closed end
+                if (av >= N - 7 && av <= N - 4 && h >= 1 && h <= 8) {
+                    if (du >= -18 && du <= -13) {
+                        int st = du + 19;
+                        if (h == st) yield stair(true, f.alongU(1), false);
+                        if (h < st) yield p.wallBack();
+                        yield null;
+                    }
+                    if (du >= -12 && du <= N - 6) {
+                        if (h == 7) yield p.trim();
+                        if (h == 8) yield av == N - 7 && (du & 1) == 0 ? p.band() : null;
+                        if (av == N - 7 && Math.abs(du) > 7 && Math.abs(du - 18) > 3) {
+                            int d = Math.abs(Math.floorMod(du, 6) - 3);
+                            if (d == 3 || h == 6 || (h == 5 && d >= 2)) yield p.trim();
+                        }
+                        yield null;
+                    }
+                }
+                // fountain
                 if (rf < 4.5) {
                     if (rf >= 3.5) yield h == 1 ? p.trim() : null;
                     if (h == 0) yield Mat.WATER;
@@ -1969,7 +1998,11 @@ public final class LabyrinthLayout {
         LabyrinthZone W = LabyrinthZone.WATER;
         int FE = 79, FH = W.floor;
         // arrive in a dim purple-grey cave with shallow pools; its far end meets the corridor at a half-buried arch
-        corridor("water_corridor_entry", W, new Frame(-140, 450 - CAVE_MOUTH, Dir.NORTH), 150 - (CAVE_MOUTH - 13), FE, FH, true, false);
+        Frame ce = new Frame(-140, 450 - CAVE_MOUTH, Dir.NORTH);
+        corridor("water_corridor_entry", W, ce, 150 - (CAVE_MOUTH - 13), FE, FH, true, false);
+        // the route alternates (SR2 footage review P0): the low wet grotto, then a glass tube with water all round it and
+        // overhead, then the tall domed pool hall
+        glassTube(W, ce, 40, 76, FE);
         cave("water_entry_cave", W, new Frame(-140, 450, Dir.NORTH), FE, false);
         Frame hub = new Frame(-140, 265, Dir.EAST);
         hall("water_hub", W, hub, 24, 20, FH, OPEN_UP | OPEN_VP | OPEN_VN, Theme.WATER_FOUNTAIN);
@@ -1986,6 +2019,26 @@ public final class LabyrinthLayout {
         hall("water_gatehouse", W, new Frame(-10, 175, Dir.NORTH), 10, 16, 79, OPEN_UP | OPEN_UN, Theme.PLAIN);
         roomAt(W, hub, 18, +1, FH, RoomKind.GATE_VAULT);
         roomAt(W, hub, 18, -1, FH, RoomKind.TREASURE);
+    }
+
+    /**
+     * A stretch of corridor (u0..u1 on its frame, floor at F) turned into a glass tube through water: a path on a glass
+     * floor, a ring of glass, a ring of water 2 thick all round and over it, an outer ring of glass, stone collars every
+     * 8 (and at both ends, which seal the water in). The corridor's own walls and vault are cleared along it.
+     */
+    private void glassTube(LabyrinthZone zn, Frame f, int u0, int u1, int F) {
+        ZonePalette p = ZonePalette.of(zn);
+        local(f, u0, u1, -9, 9, F - 6, F + 17, (u, v, y) -> {
+            int h = y - F, av = Math.abs(v);
+            double r = Math.hypot(v, h - 3.5);
+            if (h == 0 && av <= 3) return av <= 1 ? Mat.PALE : Mat.GLASS;
+            if (r < 4.2 && h >= 1) return Mat.AIR;
+            if (r >= 8.2) return Mat.AIR;
+            if (u == u0 || u == u1 || Math.floorMod(u - u0, 8) == 0) return r >= 7.2 || r < 5.2 ? p.trim() : p.band();
+            if (r < 5.2) return Mat.GLASS;
+            if (r < 7.2) return Mat.WATER;
+            return Mat.GLASS;
+        });
     }
 
     /** Dream Land: gate landing (5), central island, north and west islands behind 4-projector doors, shortcut 6. */
