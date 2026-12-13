@@ -6800,15 +6800,44 @@ public final class StageCaptureHelper {
             // (their backs are close to the cave wall, round 9)
             double sg = w.name().startsWith("sky") ? Math.signum(w.x()) : w.name().endsWith("_entry") ? -1 : 1;
             double fx = w.opensNorthSouth() ? 0 : sg, fz = w.opensNorthSouth() ? sg : 0, ux = w.opensNorthSouth() ? 1 : 0, uz = w.opensNorthSouth() ? 0 : 1;
-            shots.add(lookAt(w.x() + 0.5 + fx * 9, w.y() + 2.6, w.z() + 0.5 + fz * 9, w.x() + 0.5, w.y() + 3.2, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 12, w.y() + 2.62, w.z() + 0.5 + fz * 12, w.x() + 0.5, w.y() + 4, w.z() + 0.5));   // round 14: 12 off, the whole ring
             names.add("r7_gate_front_" + w.name());
-            shots.add(lookAt(w.x() + 0.5 + fx * 7 + ux * 6, w.y() + 6, w.z() + 0.5 + fz * 7 + uz * 6, w.x() + 0.5, w.y() + 1.5, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 10 + ux * 8, w.y() + 6, w.z() + 0.5 + fz * 10 + uz * 8, w.x() + 0.5, w.y() + 3.5, w.z() + 0.5));
             names.add("r7_gate_oblique_" + w.name());
             // round 12 (the empty ring): close up at eye height, and straight from the side
-            shots.add(lookAt(w.x() + 0.5 + fx * 4, w.y() + 2.62, w.z() + 0.5 + fz * 4, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + fx * 7, w.y() + 2.62, w.z() + 0.5 + fz * 7, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
             names.add("r12_gate_near_" + w.name());
-            shots.add(lookAt(w.x() + 0.5 + ux * 7 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 7 + fz * 0.6, w.x() + 0.5, w.y() + 3, w.z() + 0.5));
+            shots.add(lookAt(w.x() + 0.5 + ux * 11 + fx * 0.6, w.y() + 2.62, w.z() + 0.5 + uz * 11 + fz * 0.6, w.x() + 0.5, w.y() + 4, w.z() + 0.5));
             names.add("r12_gate_side_" + w.name());
+            // round 15: the threshold, close at eye height looking down at it
+            shots.add(lookAt(w.x() + 0.5 + fx * 3.5, w.y() + 2.62, w.z() + 0.5 + fz * 3.5, w.x() + 0.5, w.y() + 0.6, w.z() + 0.5));
+            names.add("r15_gate_floor_" + w.name());
+        }
+        // #103 moss: the mossiest spots of the Waterworks and the Terrarium (and the Core's planters), from 6 off at eye
+        // height, the same before and after the moss grows
+        int[][] moss = {{-148, 79, 417, 6, 0}, {187, 86, -196, 0, 6}, {3, 60, -215, 5, 5}};
+        String[] mossN = {"water", "terrarium", "core"};
+        for (int k = 0; k < moss.length; k++) {
+            int[] m = moss[k];
+            shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 1.2, m[2] + 0.5));
+            names.add("r16_moss_" + mossN[k]);
+        }
+        // #103 SR2 footage review fixes, the same spot before and after: green in the Lava Depths, moss by the
+        // Waterworks' pools, a Dream Land path meeting its grass bed
+        int[][] fix = {{161, 70, 22, -7, 0}, {-137, 79, 438, 7, 0}, {-379, 96, 38, -7, 0}};
+        String[] fixN = {"lava_green", "water_wet_moss", "dream_curb"};
+        for (int k = 0; k < fix.length; k++) {
+            int[] m = fix[k];
+            shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
+            names.add("r18_fix_" + fixN[k]);
+        }
+        // #103 clean centres: the Terrarium's plaza, a Terrarium wall foot, the Core's aisle
+        int[][] cln = {{151, 87, -189, 7, 0}, {204, 86, -206, 0, 7}, {1, 60, -182, 7, 0}};
+        String[] clnN = {"terrarium_plaza", "terrarium_wall_foot", "core_aisle"};
+        for (int k = 0; k < cln.length; k++) {
+            int[] m = cln[k];
+            shots.add(lookAt(m[0] + 0.5 + m[3], m[1] + 2.62, m[2] + 0.5 + m[4], m[0] + 0.5, m[1] + 0.6, m[2] + 0.5));
+            names.add("r19_clean_" + clnN[k]);
         }
         // #93 round 8 audit: what a player sees standing in each room of every zone but the Sky, from the room's first
         // spawn anchor (floor, headroom checked) at eye height toward the room's middle; plus a second look the other way
