@@ -192,7 +192,7 @@ public final class StageCaptureHelper {
                 server.execute(() -> setupStudioVacuum(server));
             } else if ("review_labyrinth_l3".equals(CAPTURE_STAGE) || "review_labyrinth_l3_walls".equals(CAPTURE_STAGE) || "review_sky_stone".equals(CAPTURE_STAGE)
                     || "review_sky_paving".equals(CAPTURE_STAGE) || "review_zone_plants".equals(CAPTURE_STAGE)
-                    || "review_gate_bricks".equals(CAPTURE_STAGE)) {
+                    || "review_gate_bricks".equals(CAPTURE_STAGE) || "review_entry_blocks".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));   // material session: L3 labyrinth blocks beside vanilla
             } else if ("review_models".equals(CAPTURE_STAGE)) {
                 server.execute(() -> setupStudioVacuum(server));
@@ -355,7 +355,9 @@ public final class StageCaptureHelper {
         } else if ("review_zone_plants".equals(CAPTURE_STAGE)) {
             tickStageZonePlants(mc, server, t);      // material session: terrarium moss, lilac moss, cobalt grass, ruby grass
         } else if ("review_gate_bricks".equals(CAPTURE_STAGE)) {
-            tickStageGateBricks(mc, server, t);      // material session: lilac vs ember gate brick, same lightness
+            tickStageGateBricks(mc, server, t);
+        } else if ("review_entry_blocks".equals(CAPTURE_STAGE)) {
+            tickStageEntryBlocks(mc, server, t);     // material session: Labyrinth entry-route blocks (capsule lamp) on a brick wall      // material session: lilac vs ember gate brick, same lightness
         } else if ("review_sky_paving".equals(CAPTURE_STAGE)) {
             tickStageSkyPaving(mc, server, t);       // material session: L6 grey-blue paving deck (full, slab, stairs) and teal moss
         } else if ("review_lab_bricks".equals(CAPTURE_STAGE)) {
@@ -10475,6 +10477,72 @@ public final class StageCaptureHelper {
         if (t == 230) setCamera(server, 14.5, gy + 2.0, 8.0, 180.0F, 24.0F);
         if (t == 280) grab(mc, "zp_4_ruby.png");
         if (t == 320) mc.stop();
+    }
+
+    // 材質 session：迷宮入口路線的新方塊（MCSLIME_CAPTURE_STAGE=review_entry_blocks）。一面 17 寬 × 6 高的磚牆
+    // （西半暗磚、東半暮色磚），南面掛六盞膠囊壁燈（兩排、高低錯開），東端一根柱子側面也掛一盞看側面。白天一張；
+    // 夜裡加上屋頂和三面牆擋掉天光，只剩燈照著牆，拍三張；最後拆掉屋頂再拍一張白天側面。
+    private static void tickStageEntryBlocks(Minecraft mc, IntegratedServer server, int t) {
+        double gy = groundY;
+        if (t == 14) {
+            setTime(server, 6000);
+            server.execute(() -> {
+                var lv = server.overworld();
+                int g = groundY;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b = id ->
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id(id)).defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+                for (int x = -14; x <= 14; x++) for (int z = -8; z <= 10; z++) for (int y = g; y <= g + 10; y++) {
+                    lv.setBlock(new BlockPos(x, y, z), air, 2);
+                }
+                for (int x = -14; x <= 14; x++) for (int z = -8; z <= 10; z++) lv.setBlock(new BlockPos(x, g - 1, z), b.apply("labyrinth_stone_brick"), 2);
+                for (int x = -8; x <= 8; x++) for (int y = 0; y < 6; y++) {
+                    lv.setBlock(new BlockPos(x, g + y, -2), b.apply(x < 0 ? "labyrinth_dark_brick" : "labyrinth_dusk_brick"), 2);
+                }
+                for (int y = 0; y < 6; y++) lv.setBlock(new BlockPos(10, g + y, 0), b.apply("labyrinth_dusk_brick"), 2);
+                var lamp = b.apply("labyrinth_capsule_lamp");
+                for (int x : new int[]{-6, -2, 2, 6}) lv.setBlock(new BlockPos(x, g + 2, -1), lamp.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                for (int x : new int[]{-4, 4}) lv.setBlock(new BlockPos(x, g + 4, -1), lamp.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+                lv.setBlock(new BlockPos(9, g + 2, 0), lamp.setValue(FACING, net.minecraft.core.Direction.WEST), 2);
+                lv.setBlock(new BlockPos(10, g + 2, 1), lamp.setValue(FACING, net.minecraft.core.Direction.SOUTH), 2);
+            });
+        }
+        if (t == 40) setCamera(server, 0.5, gy + 3.0, 9.5, 180.0F, 4.0F);
+        if (t == 90) grab(mc, "eb_1_day.png");
+        if (t == 100) {
+            setTime(server, 18000);
+            server.execute(() -> {   // a roof over the scene so only the lamps light the wall at night
+                var lv = server.overworld();
+                var roof = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(com.pryuan.mcslime.McSlimeMod.id("labyrinth_dark_brick")).defaultBlockState();
+                for (int x = -16; x <= 16; x++) for (int z = -4; z <= 14; z++) lv.setBlock(new BlockPos(x, groundY + 7, z), roof, 2);
+                for (int x = -16; x <= 16; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, groundY + y, 14), roof, 2);
+                for (int z = -4; z <= 14; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(-16, groundY + y, z), roof, 2);
+                    lv.setBlock(new BlockPos(16, groundY + y, z), roof, 2);
+                }
+            });
+        }
+        if (t == 150) grab(mc, "eb_2_night.png");
+        if (t == 160) setCamera(server, -0.5, gy + 2.6, 2.6, 200.0F, 8.0F);
+        if (t == 210) grab(mc, "eb_3_night_close.png");
+        if (t == 220) setCamera(server, 6.5, gy + 2.8, 3.5, 125.0F, 8.0F);
+        if (t == 270) grab(mc, "eb_4_night_side.png");
+        if (t == 280) {
+            setTime(server, 6000);
+            server.execute(() -> {   // take the roof and the hall's walls off again for the daylight side view
+                var lv = server.overworld();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = -16; x <= 16; x++) for (int z = -4; z <= 14; z++) lv.setBlock(new BlockPos(x, groundY + 7, z), air, 2);
+                for (int x = -16; x <= 16; x++) for (int y = 0; y < 7; y++) lv.setBlock(new BlockPos(x, groundY + y, 14), air, 2);
+                for (int z = -4; z <= 14; z++) for (int y = 0; y < 7; y++) {
+                    lv.setBlock(new BlockPos(-16, groundY + y, z), air, 2);
+                    lv.setBlock(new BlockPos(16, groundY + y, z), air, 2);
+                }
+            });
+        }
+        if (t == 330) grab(mc, "eb_5_day_side.png");
+        if (t == 370) mc.stop();
     }
 
     // 材質 session：出口門的磚（MCSLIME_CAPTURE_STAGE=review_gate_bricks）。夢境門的淡紫磚和熔岩門的餘燼磚各一座

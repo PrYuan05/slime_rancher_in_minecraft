@@ -472,6 +472,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_EMBER_FUNGUS_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ember_fungus", McSlimeBlocks.LABYRINTH_EMBER_FUNGUS);
     public static final DeferredItem<BlockItem> LABYRINTH_BOUNCE_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bounce_bloom", McSlimeBlocks.LABYRINTH_BOUNCE_BLOOM);
     public static final DeferredItem<BlockItem> LABYRINTH_LAMP_BLOOM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_lamp_bloom", McSlimeBlocks.LABYRINTH_LAMP_BLOOM);
+    public static final DeferredItem<BlockItem> LABYRINTH_CAPSULE_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_capsule_lamp", McSlimeBlocks.LABYRINTH_CAPSULE_LAMP);
     public static final DeferredItem<BlockItem> LABYRINTH_WARP_PAD_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_warp_pad", McSlimeBlocks.LABYRINTH_WARP_PAD);
 
     /** Spawn eggs for the other SR2 chicken breeds, keyed by variant id (item id = variant + "_spawn_egg"). */

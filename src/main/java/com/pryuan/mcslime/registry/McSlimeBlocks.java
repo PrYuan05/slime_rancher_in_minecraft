@@ -878,6 +878,13 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLampBloomBlock> LABYRINTH_LAMP_BLOOM = BLOCKS.registerBlock("labyrinth_lamp_bloom",
             p -> new com.pryuan.mcslime.block.LabyrinthLampBloomBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.CAVE_VINES).noCollision().noOcclusion()));
+    /** Labyrinth capsule lamp (SR2 entry routes; RPOdy1XP2WI 9:17:48 and 7:40:03): a salmon-orange crystal capsule
+     *  in a dark charcoal wall bracket. Hangs on a wall face like a wall torch. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWallMountBlock> LABYRINTH_CAPSULE_LAMP = BLOCKS.registerBlock("labyrinth_capsule_lamp",
+            p -> new com.pryuan.mcslime.block.LabyrinthWallMountBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.0F, 3.0F)
+                    .sound(SoundType.LANTERN).lightLevel(s -> 13).noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED),
+                    net.minecraft.world.phys.shapes.Shapes.or(Block.box(5, 0, 10, 11, 3, 16), Block.box(6, 3, 11, 10, 16, 16))));
     /** Labyrinth warp pad: a glowing floor ring linking the labyrinth's sub-zones. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWarpPadBlock> LABYRINTH_WARP_PAD = BLOCKS.registerBlock("labyrinth_warp_pad",
             p -> new com.pryuan.mcslime.block.LabyrinthWarpPadBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
