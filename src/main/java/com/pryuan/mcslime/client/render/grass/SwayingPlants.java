@@ -60,7 +60,7 @@ import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 
 /**
- * Plants that sway a little in the wind: the garden crops ({@link #swayBlocks()}). Their own block
+ * Plants that sway a little in the wind: the garden crops and the Lava Depths' lava plant ({@link #swayBlocks()}). Their own block
  * models, unchanged, are drawn by {@code sway_plants.vsh}, which pushes each vertex sideways by its height above the
  * block's base, so the roots stay put and the tops move. Same three stages as {@link GrassBladeRenderer}: scan on
  * the chunk build thread, upload before the frame, draw in the solid pass; while it is on, the plants are left out of
@@ -110,7 +110,8 @@ public final class SwayingPlants {
     static Block[] swayBlocks() {
         return new Block[]{McSlimeBlocks.SLIME_CARROT_CROP.get(), McSlimeBlocks.WATER_LETTUCE_CROP.get(),
                 McSlimeBlocks.HEART_BEET_CROP.get(), McSlimeBlocks.OCA_OCA_CROP.get(), McSlimeBlocks.ODD_ONION_CROP.get(),
-                McSlimeBlocks.SILVER_PARSNIP_CROP.get(), McSlimeBlocks.GILDED_GINGER_CROP.get(), McSlimeBlocks.TURBO_TATER_CROP.get()};   // the islands' flowers and mushrooms are GPU plants (FlowerPatches)
+                McSlimeBlocks.SILVER_PARSNIP_CROP.get(), McSlimeBlocks.GILDED_GINGER_CROP.get(), McSlimeBlocks.TURBO_TATER_CROP.get(),
+                McSlimeBlocks.LABYRINTH_LAVA_PLANT.get()};   // user: 新的岩漿植物和金色草叢要能隨風擺動 (the amber tuft is already a GPU tuft)   // the islands' flowers and mushrooms are GPU plants (FlowerPatches)
     }
 
     private static boolean active() {

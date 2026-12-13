@@ -241,8 +241,11 @@ class LabyrinthLayoutTest {
                 if (m != null) n.merge(m, 1, Integer::sum);
             }
             int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
-            // one grey-purple rock: no black rock, the light shade only in patches
-            for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
+            // one rock: no black basalt or grey boulder rock, the light shade only in patches; the Lava cave's shadows
+            // (the user's SR2 analysis: back-lit roof and deep walls in dark plum) stay the lesser part of its rock
+            for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock in the cave: " + black);
+            assertTrue(lavaCave || n.getOrDefault(Mat.EMBER_DARK, 0) == 0, "the Water cave has no dark plum rock");
+            assertTrue(n.getOrDefault(Mat.EMBER_DARK, 0) < 0.6 * rock, "the dark rock is shadow, not the cave: " + n.getOrDefault(Mat.EMBER_DARK, 0));
             assertTrue(n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0) < 0.3 * rock, "the light rock should stay patches");
             int pool = n.getOrDefault(lavaCave ? Mat.LAVA : Mat.WATER, 0);
             // the Lava cave's glow is warm shroomlight in the rock (round 12), never green lichen (SR2 footage review)
@@ -258,6 +261,41 @@ class LabyrinthLayoutTest {
     // ------------------------------------------------------------------ spawn anchors (L2 API)
 
     @Test
+    void lavaDepthsGreatPipes() {
+        // the user's SR2 Lava Depths analysis: a great pipe across the river as a bridge, its top at the walk, over lava
+        // for a good stretch, and a second out of the north wall spilling a sheet of lava into the river
+        int fh = LabyrinthZone.LAVA.floor, overLava = 0, walkable = 0, spoutAir = 0, falls = 0;
+        LabyrinthLayout.PipeRun bridge = null, spout = null;
+        for (LabyrinthLayout.PipeRun r : layout.pipes()) {
+            if (LabyrinthZone.at(r.x(), r.z()) != LabyrinthZone.LAVA) continue;
+            if (r.y() == fh - 1) bridge = r; else if (r.y() > fh) spout = r;
+        }
+        assertNotNull(bridge, "a pipe bridge in the great cave");
+        assertNotNull(spout, "a spout pipe in the great cave");
+        for (int i = 0; i < bridge.len(); i++) for (int a = 0; a < 2; a++) {
+            int[] top = bridge.at(i, a, 1);
+            Mat here = s.at(top[0], top[1], top[2]);
+            if (here != null && here != Mat.AIR) continue;              // in the rock: not drawn
+            boolean over = false;
+            for (int d = 1; d <= 10 && !over; d++) over = s.at(top[0], top[1] - d, top[2]) == Mat.LAVA;
+            if (over) overLava++;
+            if (pass(s.at(top[0], top[1] + 1, top[2])) && pass(s.at(top[0], top[1] + 2, top[2]))) walkable++;
+        }
+        for (int i = 0; i < spout.len(); i++) {
+            int[] p = spout.at(i, 0, 1);
+            Mat here = s.at(p[0], p[1], p[2]);
+            if (here == null || here == Mat.AIR) spoutAir++;
+        }
+        for (int x = 280; x <= 320; x++) for (int z = -10; z <= 30; z++) for (int y = fh; y <= fh + 9; y++)
+            if (s.at(x, y, z) == Mat.FALL_LAVA) falls++;
+        System.out.println("[LabPipes] bridge " + bridge + " over lava " + overLava + " walkable " + walkable + "; spout " + spout + " in the air " + spoutAir + "; falling lava " + falls);
+        assertTrue(overLava >= 16, "the pipe bridge spans the river: " + overLava);
+        assertTrue(walkable >= overLava, "two clear over the pipe bridge's back: " + walkable);
+        assertTrue(spoutAir >= 3, "the spout pipe stands out of the wall: " + spoutAir);
+        assertTrue(falls >= 20, "lava falling from the spout: " + falls);
+    }
+
+    @Test
     void lavaDepthsAreOneCaveWithALavaRiver() {
         // the great cave (old hub at 300,20): grey-purple rock, a lava river under a stone bridge, no black rock
         Map<Mat, Integer> n = new EnumMap<>(Mat.class);
@@ -269,7 +307,9 @@ class LabyrinthLayoutTest {
         int rock = n.getOrDefault(Mat.CAVE_ROCK, 0) + n.getOrDefault(Mat.CAVE_ROCK_LIGHT, 0);
         assertTrue(rock > 20_000, "the Lava Depths should be a rock cave: " + rock);
         assertTrue(n.getOrDefault(Mat.LAVA, 0) > 150, "a lava river through the cave: " + n.getOrDefault(Mat.LAVA, 0));
-        for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_DARK, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock: " + black);
+        for (Mat black : new Mat[]{Mat.BASALT, Mat.EMBER_ROCK}) assertEquals(0, n.getOrDefault(black, 0), "black rock: " + black);
+        // the shadows in dark plum (and the river's islands) stay the lesser part of the cave's rock
+        assertTrue(n.getOrDefault(Mat.EMBER_DARK, 0) < 0.6 * rock, "the dark rock is shadow, not the cave: " + n.getOrDefault(Mat.EMBER_DARK, 0));
         // the bridge to the north vault crosses the river at x 297-303; since the layered-terrain rework the river runs
         // in a gorge, so the lava lies some way under the deck
         int deck = 0;

@@ -164,7 +164,10 @@ public final class LabyrinthLayout {
         // #103 (SR2 footage review): the Lava Depths' only foliage is warm (nether wart stands in for leaves there)
         WART,
         // #110 zone plants: the Terrarium court's cobalt grass ground and the blue leaves of its trees (SR2 #479BE6)
-        COBALT_GRASS, COBALT_LEAVES;
+        COBALT_GRASS, COBALT_LEAVES,
+        // L1 Lava plants in the mod's own blocks (user: 改成多用模組內的方塊): the lava plant (brightest), Ember Valley's
+        // amber tuft, and the ember grass laid under a clump
+        LAVA_PLANT, AMBER_TUFT, EMBER_TURF;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -173,7 +176,7 @@ public final class LabyrinthLayout {
                      LILY_0, LILY_1, LILY_2, LILY_3, BLUE_FLOWER, PURPLE_FLOWER, GLOW_F, GLOW_C,
                      WISTERIA, WISTERIA_TOP, GLILY_0, GLILY_1, GLILY_2, GLILY_3, GLILY_4, GLILY_5, GLILY_6, GLILY_7, GLILY_8,
                      POTTED_LAVA, BOUNCE, LAMP, WARP_LIGHT, CORAL_LAND, CORAL_FAN_LAND, ANEMONE_LAND, FLOWER_YELLOW,
-                     FLOWER_WHITE, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, EMBER_SHRUB, EMBER_FUNGUS -> true;
+                     FLOWER_WHITE, GLOW_SHROOM_PINK, GLOW_SHROOM_BLUE, GLOW_VINE, EMBER_SHRUB, EMBER_FUNGUS, LAVA_PLANT, AMBER_TUFT -> true;
                 default -> false;
             };
         }
@@ -3834,6 +3837,25 @@ public final class LabyrinthLayout {
     }
 
     /**
+     * The great cave's two great pipes (user's SR2 Lava Depths analysis): one laid across the river's gorge as a bridge,
+     * its round back flush with the walk on both sides and its ends sunk in the rock, and one out of the north wall
+     * over the river, its mouth spilling lava (HubVol's spout). Pipes are drawn into air only, so they stop at the rock.
+     */
+    private void lavaPipes(Frame hub, int FH) {
+        // the bridge: frame columns u -8 and -7 (between the stone bridge and the broken one), v -1 to 24, its top row at
+        // the walk's height
+        int[] a = {hub.x(-8, -1), hub.z(-8, -1)}, b = {hub.x(-7, 24), hub.z(-7, 24)};
+        boolean alongZ = hub.x(0, 1) == hub.x(0, 0);
+        pipes.add(alongZ ? new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 2, Math.abs(b[1] - a[1]) + 1)
+                : new PipeRun(Math.min(a[0], b[0]), FH - 1, Math.min(a[1], b[1]), 0, Math.abs(b[0] - a[0]) + 1));
+        // the spout: two columns from u = SPOUT_U, from its mouth at v = SPOUT_V back 8, its end sunk in the wall
+        int su = HubVol.SPOUT_U, sv = HubVol.SPOUT_V;
+        int[] c = {hub.x(su, sv), hub.z(su, sv)}, d = {hub.x(su + 1, sv + 7), hub.z(su + 1, sv + 7)};
+        pipes.add(alongZ ? new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 2, Math.abs(d[1] - c[1]) + 1)
+                : new PipeRun(Math.min(c[0], d[0]), FH + HubVol.SPOUT_H, Math.min(c[1], d[1]), 0, Math.abs(d[0] - c[0]) + 1));
+    }
+
+    /**
      * Lava Depths (video 9:09-9:21, 11:20-11:26): one natural cave system. The arrival cave opens into a rock tunnel
      * down to the great cave, where a lava river runs across under a stone bridge; a rock tunnel climbs from it to the
      * Impossible Sky. Stone is kept for what the mechanisms need, as ruins sunk into the rock: the statue door, the
@@ -3850,6 +3872,7 @@ public final class LabyrinthLayout {
         sys.add(new HubVol(L, hub, FH, 73));
         sys.add(new TunnelVol(L, c2, len2, FH, 80, false, true, 3, 79));
         caveSystem(sys);
+        lavaPipes(hub, FH);
         module("lava_corridor_entry", L, "corridor", c1, 0, len1, -7, 7, FH - 5, FE + 17);
         anchor("lava_corridor_entry", c1.x(len1 / 2, 2), runFloor(len1 / 2, len1, FE, FH), c1.z(len1 / 2, 2), 6);
         module("lava_hub", L, "cave", hub, -27, 27, -26, 26, FH - 8, FH + 27);
@@ -4083,6 +4106,8 @@ public final class LabyrinthLayout {
         }
         /** The lava river's surface, down in its gorge, relative to the walk. */
         static final int RIVER_H = -7;
+        /** The spout's pipe: its two columns from u = SPOUT_U, its lower row at height SPOUT_H, its bronze mouth at v = SPOUT_V. */
+        static final int SPOUT_U = 6, SPOUT_V = 12, SPOUT_H = 9;
         /** {u near the river's end, first v of the sheet, direction}: the river's east end and west end. */
         final int[][] FALLS = {{20, 10, 1}, {-24, 12, -1}};
         public Mat at(int x, int y, int z) {
@@ -4091,6 +4116,15 @@ public final class LabyrinthLayout {
             int fk = fall(u, v);
             if (fk == 1 && h > RIVER_H && y < roof(u, v)) return Mat.FALL_LAVA;
             if (fk == 1 && (h == RIVER_H || h == RIVER_H - 1)) return Mat.LAVA;   // it lands in the river down in its gorge
+            // the spout (user's SR2 Lava Depths analysis, 「牆壁巨管口噴出熔岩瀑布」): a great pipe out of the north wall
+            // (lavaPipes) ends in a 4 x 4 bronze mouth full of lava, and a 2-wide sheet pours from its lip into the river
+            // (capture review: the bare 2 x 2 end read as a lava column hanging in the air)
+            if (u >= SPOUT_U - 1 && u <= SPOUT_U + 2 && rr(u, v) < 1) {
+                boolean core = u >= SPOUT_U && u <= SPOUT_U + 1;
+                if (v == SPOUT_V && h >= SPOUT_H - 1 && h <= SPOUT_H + 2)
+                    return core && h >= SPOUT_H && h <= SPOUT_H + 1 ? Mat.LAVA : Mat.BRONZE;
+                if (core && v == SPOUT_V - 1 && h > RIVER_H && h <= SPOUT_H + 1) return Mat.FALL_LAVA;
+            }
             if (fk == 2) {
                 int src = roof(u - (u > 0 ? 1 : -1), v) - 1;
                 if (y == src) return Mat.LAVA;
@@ -4119,6 +4153,10 @@ public final class LabyrinthLayout {
                     if (h == 1 && (Math.abs(u) == 3 || u == -14 || u == -11) && hash(x, y, z) > 0.25) return p.trim();
                     if (h < 0 && h >= belly) return p.wall();
                 }
+                // a few dark rock islands in the river, clear of its banks, the bridges and the falls
+                if (riverHere && h <= RIVER_H + 1 && Math.abs(rv) < rw - 1.5 && Math.abs(u) > 5 && (u < -16 || u > -9)
+                        && Math.abs(u - SPOUT_U - 0.5) > 3
+                        && fk == 0 && noise2(x / 3.0, z / 3.0, seed + 21) > 0.74) return Mat.EMBER_DARK;
                 if (riverHere && h == RIVER_H) return Mat.LAVA;
                 // a ruin wall leaning into the gorge's south cliff, a window in it
                 if (u >= 6 && u <= 13 && h >= RIVER_H && h <= 3 && Math.abs(rv + rw + 2.2 + 0.4 * (h + 2)) < 0.7
@@ -4142,6 +4180,9 @@ public final class LabyrinthLayout {
                 return g != null ? g : Mat.AIR;
             }
             if (riverHere && h == RIVER_H - 1) return Mat.LAVA;
+            // sand banks: a thin skirt of sand on the low ledge where it meets the lava, in a few patches
+            if (rr < 1 && !riverHere && !bridge && !broken && off == -4 && h == -4 && Math.abs(rv) < rw + 1.6
+                    && noise2(x / 5.0, z / 5.0, seed + 23) > 0.62) return Mat.SAND;
             // the shell seen from outside: underneath, a keel drawn in in steps
             double shell0 = 1 + (3.5 + 1.5 * noise2(x / 4.0, z / 4.0, seed + 2)) / 22.0;
             double shell = shell0;
@@ -4718,14 +4759,20 @@ public final class LabyrinthLayout {
                 if (!exposed) continue;
                 // a rock crumb of one or two blocks only plants held on to (they are thinner now) falls away
                 if (rockLinks(sc, x, y, z) == 0 || (rockLinks(sc, x, y, z) == 1 && loneNeighbour(sc, x, y, z))) { put(x, y, z, Mat.AIR); continue; }
-                // one dark stone over the roof; on the walls the lighter shade in wide strata, not dots
+                // one dark stone over the roof; on the walls the lighter shade in wide strata, not dots, and nowhere else
+                // (the floors' light patches too: the user's SR2 analysis, light shade as strata only)
                 boolean roofFace = sc.at(x, y - 1, z) == null, floorFace = sc.at(x, y + 1, z) == null;
-                Mat tone = floorFace && !roofFace ? c : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
-                        ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
-                if (tone != c) put(x, y, z, tone);
                 int d = 9;
                 for (int dx = -3; dx <= 3 && d > 1; dx++) for (int dz = -3; dz <= 3 && d > 1; dz++) for (int dy = -3; dy <= 1 && d > 1; dy++)
                     if (sc.at(x + dx, y + dy, z + dz) == Mat.LAVA) d = Math.min(d, Math.max(Math.abs(dx), Math.max(Math.abs(dz), Math.abs(dy))));
+                Mat tone = floorFace && !roofFace ? Mat.CAVE_ROCK : !roofFace && Math.floorMod(y + (int) Math.floor(4 * noise2(x / 14.0, z / 14.0, 431)), 9) == 0
+                        ? Mat.CAVE_ROCK_LIGHT : Mat.CAVE_ROCK;
+                // light and shadow (user's SR2 analysis: only what the lava lights is warm; the back-lit roof and the deep
+                // walls sink to dark plum): wide areas of the dark boulder rock over the roof and on the walls away from
+                // the lava, never dotted
+                if (d > 3 && !floorFace && (roofFace ? noise2(x / 12.0, z / 12.0, 453) > 0.42
+                        : noise2((x + z) / 12.0, y / 7.0, 451) > 0.55)) tone = Mat.EMBER_DARK;
+                if (tone != c) put(x, y, z, tone);
                 if (d <= 3) put(x, y, z, d == 1 && noise2(x / 2.0, (z + y) / 2.0, 423) > 0.6 ? Mat.MAGMA
                         : noise2((x + y) / 3.0, (z - y) / 3.0, 425) > 0.5 ? Mat.WARM_STONE_Y : Mat.WARM_STONE);
             }
@@ -4737,7 +4784,8 @@ public final class LabyrinthLayout {
             if (r < m.y1() && solidAt(sc.at(x, r, z)) && noise2(x / 9.0, z / 9.0, 427) > (cave ? 0.85 : 0.9)) put(x, r, z, Mat.SHROOMLIGHT);
         }
         int count = 0;
-        List<int[]> focal = new ArrayList<>();
+        List<int[]> focal = new ArrayList<>(), patches = new ArrayList<>();
+        int clumps = 0;
         for (int x = m.x0() + 2; x <= m.x1() - 2; x++) for (int z = m.z0() + 2; z <= m.z1() - 2; z++) {
             if (keepClear(keep, x, z) || offZone(m, x, z)) continue;
             int y = floorAt(m, sc, x, z, 6);
@@ -4767,15 +4815,24 @@ public final class LabyrinthLayout {
                 put(px, y + 1, pz, Mat.SHROOMLIGHT);
             }
             if (sc.at(x, y + 1, z) != null) continue;
-            // the floor's plants grow in two places only, two kinds each, in clumps; the open floor between stays bare:
-            // ruby grass and ember fungus beside the lava, ruby grass and flame grass at the walls' feet
-            if (lavaD >= 2 && lavaD <= 3 && noise2(x / 3.0, z / 3.0, 433) > 0.55 && hash(x, 435, z) < 0.75) {
-                put(x, y + 1, z, hash(x, 415, z) < 0.8 ? Mat.EMBER_SHRUB : Mat.EMBER_FUNGUS);
+            // the floor's plants grow in clumps (user, after the calm-down: 「植物還要在阿」), in the mod's brighter plants
+            // (「改成多用模組內的方塊」): two kinds in a clump's middle on ember grass, ruby grass round its edge - spike
+            // flowers and ember fungus beside the lava, spike flowers and amber tufts at the walls' feet
+            double nl = noise2(x / 3.5, z / 3.5, 433), nw = noise2(x / 4.0, z / 4.0, 413);
+            if (lavaD >= 2 && lavaD <= 4 && nl > 0.45 && hash(x, 435, z) < 0.85) {
+                clumpCell(sc, x, y, z, nl < 0.53, hash(x, 415, z) < 0.65 ? Mat.FLAME_GRASS : Mat.EMBER_FUNGUS);
                 continue;
             }
-            if (lavaD > 3 && nearWall(sc, x, y, z, 1) && noise2(x / 4.0, z / 4.0, 413) > 0.62 && hash(x, 437, z) < 0.7) {
-                put(x, y + 1, z, hash(x, 415, z) < 0.55 ? Mat.EMBER_SHRUB : Mat.FLAME_GRASS);
+            if (lavaD > 4 && nearWall(sc, x, y, z, 2) && nw > 0.56 && hash(x, 437, z) < 0.85) {
+                clumpCell(sc, x, y, z, nw < 0.63, hash(x, 415, z) < 0.5 ? Mat.FLAME_GRASS : Mat.AMBER_TUFT);
                 continue;
+            }
+            // and a few big clumps out on the open floor (4-8 across), so it is not bare: lava plants and amber tufts
+            if (lavaD > 4 && !nearWall(sc, x, y, z, 1) && hash(x, 439, z) < 0.03 && clumps < (cave ? 5 : 2)) {
+                boolean apart = true;
+                for (int[] c : patches) apart &= Math.hypot(c[0] - x, c[1] - z) > 12;
+                for (int[] c : focal) apart &= Math.hypot(c[0] - x, c[1] - z) > 8;
+                if (apart) { floorClump(sc, keep, x, y, z); patches.add(new int[]{x, z}); clumps++; continue; }
             }
             // a few big crystal formations as focal points, out in the open, well apart (SR2 048)
             if (lavaD > 4 && !nearWall(sc, x, y, z, 2) && hash(x, 407, z) < 0.03 && count < (cave ? 3 : 1)) {
@@ -4784,6 +4841,27 @@ public final class LabyrinthLayout {
                 if (apart) { crystals(sc, x, y, z, 411); focal.add(new int[]{x, z}); count++; }
             }
         }
+    }
+
+    /** A ragged round clump, 4-8 across, on the floor level y round (cx, cz): lava plants and amber tufts on ember grass in
+     *  the middle, ruby grass round the edge. */
+    private void floorClump(Sampler sc, Set<Long> keep, int cx, int y, int cz) {
+        double r = 2 + 2 * hash(cx, 441, cz);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            int x = cx + dx, z = cz + dz;
+            double reach = r * (0.75 + 0.5 * noise2(x / 2.0, z / 2.0, 445)), d = Math.hypot(dx, dz);
+            if (d > reach || keepClear(keep, x, z)) continue;
+            if (!solidAt(sc.at(x, y, z)) || sc.at(x, y + 1, z) != null || sc.at(x, y + 2, z) != null) continue;
+            if (hash(x, 447, z) < 0.85) clumpCell(sc, x, y, z, d > 0.7 * reach, hash(x, 449, z) < 0.4 ? Mat.LAVA_PLANT : Mat.AMBER_TUFT);
+        }
+    }
+
+    /** One cell of a Lava clump: ruby grass on its edge; in its middle {@code plant} on ember grass (on cave rock only). */
+    private void clumpCell(Sampler sc, int x, int y, int z, boolean edge, Mat plant) {
+        if (edge) { put(x, y + 1, z, Mat.EMBER_SHRUB); return; }
+        Mat ground = sc.at(x, y, z);
+        if (ground == Mat.CAVE_ROCK || ground == Mat.CAVE_ROCK_LIGHT) put(x, y, z, Mat.EMBER_TURF);
+        put(x, y + 1, z, plant);
     }
 
     private static final int[][] FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
