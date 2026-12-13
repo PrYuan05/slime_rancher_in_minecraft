@@ -145,7 +145,7 @@ def lilac_moss():
 COBALT = [hsv(221, .62, .62), hsv(216, .60, .70), hsv(212, .58, .77), hsv(209, .55, .82), hsv(206, .51, .86)]
 
 
-def cobalt_top(seed=4711):
+def cobalt_top(seed=4711, cols=None):
     """溫潤的草頂：中間階鋪底，放 4~7 px 的暗、亮大軟簇（環面無縫、同階不相黏）；
     最暗階只墊在暗簇的右下緣、最亮階只墊在亮簇的左上緣，各 1~2 px，所以沒有孤立的小點，對比也收在簇的邊上。"""
     import random
@@ -175,11 +175,12 @@ def cobalt_top(seed=4711):
                 lvl[q] = deep
     img = Image.new('RGBA', (16, 16))
     for (x, y), l in lvl.items():
-        img.putpixel((x, y), COBALT[l])
+        img.putpixel((x, y), (cols or COBALT)[l])
     return img
 
 
-LEAF = [hsv(236, .65, .30), hsv(229, .62, .40), hsv(221, .60, .51), hsv(213, .56, .61), hsv(204, .50, .72)]   # 第二輪：S ×0.85
+# 第二輪（審查者：葉子 3×3 還是深藍底上亮青點的格子）：明度跨度從 .30~.72 收到 .31~.55，比草（.62~.86）暗、偏靛
+LEAF = [hsv(234, .62, .31), hsv(228, .60, .38), hsv(222, .58, .44), hsv(216, .55, .50), hsv(210, .52, .55)]
 
 
 def cobalt_grass():
@@ -192,7 +193,14 @@ def cobalt_grass():
 
 
 def cobalt_leaves():
-    return rank_recolor(R3.vanilla('block/oak_leaves.png'), LEAF)
+    """和草頂同樣的大軟簇（cobalt_top 的排法、另一個種子），只借原版橡木葉的透明孔洞，顏色不再依橡木葉明度排名。"""
+    img = cobalt_top(seed=5203, cols=LEAF)
+    holes = R3.vanilla('block/oak_leaves.png').convert('RGBA')
+    for y in range(16):
+        for x in range(16):
+            if not holes.getpixel((x, y))[3]:
+                img.putpixel((x, y), (0, 0, 0, 0))
+    return img
 
 
 # ------------------------------------------------------------------ 4. ruby grass (hand-shape spikes)
