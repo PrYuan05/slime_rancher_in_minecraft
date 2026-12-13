@@ -591,9 +591,41 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             }
         }
         if (!t[0].containsKey(m)) return st;
+        return t[skyToneAt(x, y, z)].get(m);
+    }
+
+    /** Which of the four Sky stone tones (0 grey-blue ... 3 pink-cream) block (x, y, z) takes, its band edge dithered. */
+    public static int skyToneAt(int x, int y, int z) {
         double yy = y + (hash01(x, y * 3 + 1, z) - 0.5) * 3.0;
-        int tone = yy <= 82.5 ? 0 : yy <= 88.5 ? 1 : yy <= 94.5 ? 2 : 3;
-        return t[tone].get(m);
+        return yy <= 82.5 ? 0 : yy <= 88.5 ? 1 : yy <= 94.5 ? 2 : 3;
+    }
+
+    private static volatile Block[][] skyToneBlocks;   // [tone][brick, stairs, slab, wall]
+
+    /**
+     * The temple gates' and pillars' stone in the Sky (the arch kit's cream tier) in the same tones by height as the
+     * layout's: {@code st} of the cream family (block, stairs, slab, wall) moved to tone {@link #skyToneAt}, its shape
+     * kept; anything else unchanged.
+     */
+    public static BlockState skyToneState(BlockState st, int x, int y, int z) {
+        Block[][] t = skyToneBlocks;
+        if (t == null) {
+            String[] names = {"labyrinth_cream_brick", "labyrinth_dusk_brick", "labyrinth_rose_brick", "labyrinth_blush_brick"};
+            Block[][] b = new Block[4][];
+            for (int i = 0; i < 4; i++) {
+                Block base = opt(names[i], McSlimeBlocks.LABYRINTH_CREAM_BRICK.get());
+                b[i] = new Block[]{base, opt(names[i] + "_stairs", McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get()),
+                        opt(names[i] + "_slab", McSlimeBlocks.LABYRINTH_CREAM_BRICK_SLAB.get()), opt(names[i] + "_wall", McSlimeBlocks.LABYRINTH_CREAM_BRICK_WALL.get())};
+            }
+            t = skyToneBlocks = b;
+        }
+        Block blk = st.getBlock();
+        for (int role = 0; role < 4; role++) {
+            if (blk != t[0][role]) continue;
+            Block to = t[skyToneAt(x, y, z)][role];
+            return to == blk ? st : to.withPropertiesOf(st);
+        }
+        return st;
     }
 
     /** Ground plants (grass, ferns, flowers, carpets) the layout set over a bottom slab, a stair, a wall top or air

@@ -1155,6 +1155,9 @@ public final class McSlimeGameTests {
         // the Grey Labyrinth's rainbow arch (LabyrinthGateway): its rainbow lights when the beam receiver opens the gate
         event.registerTest(McSlimeMod.id("rainbow_arch_lights"), new FunctionGameTestInstance(FN_RAINBOW_ARCH_LIGHTS.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 120, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // L6 round 9: the Sky's temple gates take the stone's tones by height (grey-blue low, pink-cream high)
+        event.registerTest(McSlimeMod.id("sky_gate_stone_tones"), new FunctionGameTestInstance(FN_SKY_GATE_STONE_TONES.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 20, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -2478,5 +2481,38 @@ public final class McSlimeGameTests {
             if (side.getCollisionShape(level, abs).isEmpty()) { helper.fail("the rainbow's side panel lets you through"); return; }
             helper.succeed();
         });
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SKY_GATE_STONE_TONES =
+            TEST_FUNCTIONS.register("sky_gate_stone_tones", () -> McSlimeGameTests::testSkyGateStoneTones);
+
+    /**
+     * L6 round 9: the arch kit's cream stone written through the Sky's tone sink shades by height - the cream (grey-blue)
+     * block at the decks, the blush (pink-cream) family high up, stairs keeping their facing and half - and anything
+     * not of the cream family passes through unchanged.
+     */
+    private static void testSkyGateStoneTones(GameTestHelper helper) {
+        net.minecraft.world.level.block.state.BlockState brick = McSlimeBlocks.LABYRINTH_CREAM_BRICK.get().defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState stairs = McSlimeBlocks.LABYRINTH_CREAM_BRICK_STAIRS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST)
+                .setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+        for (int x = 0; x < 8; x++) {
+            if (!com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(brick, x, 70, 0).is(McSlimeBlocks.LABYRINTH_CREAM_BRICK.get())) {
+                helper.fail("a gate's stone at y 70 is not the grey-blue cream brick"); return;
+            }
+            var high = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(brick, x, 110, 0);
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(high.getBlock()).getPath().equals("labyrinth_blush_brick")) {
+                helper.fail("a gate's stone at y 110 is " + high + ", not the blush brick"); return;
+            }
+            var st = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(stairs, x, 110, 0);
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().equals("labyrinth_blush_brick_stairs")
+                    || st.getValue(net.minecraft.world.level.block.StairBlock.FACING) != net.minecraft.core.Direction.EAST
+                    || st.getValue(net.minecraft.world.level.block.StairBlock.HALF) != net.minecraft.world.level.block.state.properties.Half.TOP) {
+                helper.fail("a high gate stair lost its tone or shape: " + st); return;
+            }
+        }
+        var gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
+        if (com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.skyToneState(gold, 0, 110, 0) != gold) { helper.fail("a gilded block was retoned"); return; }
+        helper.succeed();
     }
 }
